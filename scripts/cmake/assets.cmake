@@ -31,7 +31,7 @@ set(data_xml
 	"games/descriptions/astrosmash.xml"
 	"games/descriptions/lunarlander.xml"
 	"games/descriptions/asteroids.xml"
-	"games/descriptions/berserk.xml"
+	"games/descriptions/robothalls.xml"
 	"games/descriptions/demonattack.xml"
 	"games/descriptions/frostbite.xml"
 	"games/descriptions/scaffold.xml"

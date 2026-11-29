@@ -78,6 +78,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a falling-shapes puzzle | `quadfall` | a glass well twelve by eighteen, shapes of four pebbles drawn as discs, its own colours, pace and tunes |
 | a dot-eating maze chase | `crumbs` | a mouse, four cats and a kitchen maze of its own, crumbs, cheese and a cookie, its own pictures and tunes |
 | a worm-and-mushroom shooter | `mossworm` | a worm through a bed of stones of its own layout, a gardener throwing seeds, stones worn to nothing as discs, its own colours, picture and tunes |
+| a robot-maze shooter | `robothalls` | a scout in the halls of a robot works, live-wire walls, robots of its own drawing, a spiked warden, its own words and tunes |
 | a jungle runner of many screens | `vinerun` | an explorer in an overgrown temple garden, stone wheels, a mud pit, hippos in a pool, a thorn bush, a spider in the crypt, four relics, its own pictures and tunes |
 | a two-brother pest-bumping game | `cellarpests` | two cellar keepers on brick shelves, beetles, rats and frogs out of drainpipes, a BANG crate, a coin rush, its own pictures and tunes |
 | a barrel-rolling girder climb | `scaffold` | a builder climbing a building site's scaffold to fetch a kitten, a goat kicking tyres, a brazier spitting embers, a wrench for a weapon, its own pictures and tunes |
@@ -104,7 +105,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 
 ### What the test showed
 
-The author asked another AI to write three games (Berserk, Demon Attack, Frostbite) from `xgedef.xsd` alone. All three passed the schema and loaded; none could be played. Every error was something the schema accepts where the engine does nothing:
+The author asked another AI to write three games (a robot-maze shooter, Demon Attack, Frostbite) from `xgedef.xsd` alone. All three passed the schema and loaded; none could be played. Every error was something the schema accepts where the engine does nothing:
 
 - colours like `#00ff00` (a colour is one of the engine's names);
 - key names the engine lacks (`button="fire"`);
@@ -121,7 +122,7 @@ The author asked another AI to write three games (Berserk, Demon Attack, Frostbi
 
 - **Demon Attack:** three waves; demons that `<spawn>` two small ones when shot; big demons with `whole` and `hurt` looks; the shot steered over the cannon by a timer that sets `laser.x`, as the original does.
 - **Frostbite:** three nights as scenes of a `from=` chain giving the drift; the four rows one group whose `sprite="white"` rule turns its row blue and builds a block of the igloo; the igloo built bottom up by `<reveal>` in order.
-- **Berserk:** after Stern's 1980 game. Four rooms as scenes, each a `<map>` of the arcade's five-by-three frame on half-cell tiles; robots a group piece with a member per robot per room; Otto out of play until a room timer reveals him.
+- **The robot-maze shooter** (now Robot Halls): four rooms as scenes, each a `<map>` of a five-by-three frame on half-cell tiles; robots a group piece with a member per robot per room; the chaser out of play until a room timer reveals it.
   - **Every rule that costs a life is the man's own:** `<reset object="player" />` from another's rule would reset his score and lives too, since a reset object resets every variable.
   - He comes in opposite the exit he took, and that doorway shuts behind him.
   - Eight directions by two keys held; robots fire only when lined up (`<aim>` with `<lined>`).
@@ -134,7 +135,7 @@ The author asked another AI to write three games (Berserk, Demon Attack, Frostbi
 
 ### How the list started
 
-The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: Kaboom!, Asteroids, Space Invaders (since replaced by the original Prism Fall), Demon Attack, Frogger, Freeway, Frostbite, Berzerk, Super Breakout. The five were a jungle runner (now Vine Run), Missile Command, Combat, Air-Sea Battle and Megamania; the games after them each tried a new word.
+The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: Kaboom!, Asteroids, Space Invaders (since replaced by the original Prism Fall), Demon Attack, Frogger, Freeway, Frostbite, a robot-maze shooter (now Robot Halls), Super Breakout. The five were a jungle runner (now Vine Run), Missile Command, Combat, Air-Sea Battle and Megamania; the games after them each tried a new word.
 
 | Game | Written for | Left out |
 |---|---|---|

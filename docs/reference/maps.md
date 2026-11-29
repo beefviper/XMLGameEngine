@@ -26,7 +26,7 @@ A `<map>` is level data drawn as text: each `<row>` is a row of tiles, one chara
 - **An object** picks a character found on exactly one tile, where it starts, or on two side by side, and starts between them (Crumbs' `@@`, half a tile off the grid). It sits in the middle of its place by its first look, or by its largest when the first is empty, so a cookie that starts as nothing still shows centred when it comes. Not on a cell map, where a piece is always on a cell.
 - A character nothing picks is an empty tile; two pieces may not pick one character. Rows are trimmed, so an empty tile at an end is a character nobody picks (Crumbs' `,`), not a space.
 - The map's name means everything on it (`<reset object="maze" />`).
-- **A map piece.** Maps that share their tile, place and pieces (Berserk's rooms) take one map piece and give only what differs, usually the rows: `<map name="maze"><row>+-+x+-+</row> ... </map>`.
+- **A map piece.** Maps that share their tile, place and pieces (Robot Halls' rooms) take one map piece and give only what differs, usually the rows: `<map name="maze"><row>+-+x+-+</row> ... </map>`.
 
 ## Walking a map
 

@@ -1,78 +1,76 @@
-<!-- berserk.xml -->
+<!-- robothalls.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Oct 4, 2026 -->
+<!-- date: Nov 29, 2026 -->
 
 <!--
-  Berserk, after Stern's 1980 arcade game Berzerk. A man runs through rooms
-  of electrified walls with robots in them. The walls kill him, the robots
-  kill him, the robots' shots kill him, and so does Evil Otto, the grinning
-  face that turns up if he lingers and cannot be shot. He shoots back, one
-  shot at a time, and the only way out of a room is through one of the gaps
-  in its outer wall. The robots come for him, and blunder into the walls and
-  into one another as they do, which destroys them as surely as his shots.
-  Every robot is 50 points, and a room with none left is worth 10 more for
-  each. An extra man for every 2000 points. Four rooms, two by two, and off
-  one side is the room on the other, with the robots quicker and quicker to
-  fire and Otto to arrive the more rooms he has been through. The
-  first room's yellow robots do not fire at all.
+  Robot Halls: a scout slips through the halls of a robot works, room by
+  room, walled in by live wires. The walls kill, the robots kill, the
+  robots' shots kill, and so does the warden, a spiked orb that rolls in
+  if the scout lingers and cannot be shot. The scout shoots back, one shot
+  at a time, and the only way out of a room is through one of the gaps in
+  its outer wall. The robots come after the scout, and blunder into the
+  walls and into one another as they do, which wrecks them as surely as a
+  shot. Every robot is 50 points, and a room with none left is worth 10
+  more for each. An extra life for every 2000 points. Four rooms, two by
+  two, and off one side is the room on the other, with the robots quicker
+  and quicker to fire and the warden to arrive the more rooms the scout
+  has been through. The first room's grey robots do not fire at all.
 
   W A S D or the arrow keys walk, two at once on a diagonal, and Space
-  fires the way he last walked, diagonals too. Pause pauses.
+  fires the way the scout last walked, diagonals too. Pause pauses.
 
   How it is written:
-  * The rooms are the <scenes> of the playing state. The man, his shot, the
-    robots' shots, Evil Otto and the score are the state's own objects,
-    there in every room.
-  * Each room is the arcade's five cells across and three down, written as
-    a <map>: a pillar (+) at every corner of a cell and a wall (- or |)
-    between two, on tiles half a cell across, so the file shows the room as
-    it looks. The map piece "maze" says what each character is, and each
-    room takes it and gives only its <row>s. n, s, w and e are the gaps of
-    the outer wall, the exits, never drawn, each a class of its side and a
-    way of its own. The four rooms are a square of two by two that goes
-    round: room 1 is top left, 2 top right, 3 bottom left, 4 bottom right,
-    so going west or east from room 1 is room 2, north or south room 3.
-    (The arcade's rooms are a far bigger grid, each maze worked out from
-    where its room is.) Each room's <ways> name the room each side leads
-    to; walking into an exit puts that room back as it started (<reset
-    way="west" />), with its robots, and <enter>s it. The man's own rule for each side's exit counts
-    the room in player.depth, puts him in at the side opposite, as the
-    arcade does, and shuts that doorway behind him: the state's group
-    "doors" has one just inside each gap, out of play until revealed, and
-    electrified like the walls. No robot starts where he comes in.
+  * The rooms are the <scenes> of the playing state. The scout, its shot,
+    the robots' shots, the warden and the score are the state's own
+    objects, there in every room.
+  * Each room is five cells across and three down, written as a <map>: a
+    pillar (+) at every corner of a cell and a wall (- or |) between two,
+    on tiles half a cell across, so the file shows the room as it looks.
+    The map piece "maze" says what each character is, and each the outer
+    wall, the exits, never drawn, each a class of its side and a way of its
+    own. The four rooms are a square of two by two that goes round: room 1
+    is top left, 2 top right, 3 bottom left, 4 bottom right, so going west
+    or east from room 1 is room 2, north or south room 3. Each room's
+    <ways> name the room each side leads to; walking into an exit puts that
+    room back as it started (<reset way="west" />), with its robots, and
+    <enter>s it. The scout's own rule for each side's exit counts the room
+    in player.depth, puts the scout in at the side opposite, and shuts that
+    doorway behind: the state's group "doors" has one just inside each gap,
+    out of play until revealed, and live like the walls. No robot starts
+    where the scout comes in.
   * The robots are one group piece, a member for every robot of every
     room, each room taking its own by name and saying where it stands. An
     inner group gives each room's robots their colour, and every group but
     the first room's an <aim> and <fire> timer, whose wait is drawn again
     after every shot, between ends that shrink as player.depth grows.
-  * A robot fires only when it can see the man past the walls (<sees>) and
-    is lined up with him, across, up or down or on a diagonal, within 8
-    pixels (<aim> with <lined>), as the arcade's do.
+  * A robot fires only when it can see the scout past the walls (<sees>)
+    and is lined up, across, up or down or on a diagonal, within 8 pixels
+    (<aim> with <lined>).
   * Now and then (every 1 to 2.5 seconds, so it stands a while first) a
-    robot turns to <chase> the man, a little faster the deeper he has gone; a
-    robot that touches a wall or another robot is destroyed (its action
-    "destroyed", which a shot runs too).
-  * The man has four looks, one for each way he faces, and <become> in his
-    actions picks it; <facing> makes <fire> leave the way he looks.
-  * Every rule that costs the man a life is his own: he goes out of play
+    robot turns to <chase> the scout, a little faster the deeper the scout
+    has gone; a robot that touches a wall or another robot is wrecked (its
+    action "destroyed", which a shot runs too).
+  * The scout has four looks, one for each way it faces, and <become> in
+    its actions picks it; <facing> makes <fire> leave the way it looks.
+  * Every rule that costs a life is the scout's own: it goes out of play
     and the state zapped stands the room still while a stand-in flashes
-    (a <once /> animation). Its timer takes the life and <reveal>s him at
-    the start, which keeps his variables, where a <reset object="player" />
-    would put them back too.
-  * player.kills counts the robots destroyed in this room; once none is left
+    (a <once /> animation). Its timer takes the life and <reveal>s the
+    scout at the start, which keeps its variables, where a
+    <reset object="player" /> would put them back too.
+  * player.kills counts the robots wrecked in this room; once none is left
     the state's condition pays 10 for each and clears the count, and
-    another brings Otto at once. player.lifepoints is the score since the
-    last extra man.
-  * Evil Otto is revealed by a timer of each room whose wait is an
-    expression of player.depth; he <chase>s the man over the walls, at his
-    variable speed, which the room's last robot going doubles.
+    another brings the warden at once. player.lifepoints is the score
+    since the last extra life.
+  * The warden is revealed by a timer of each room whose wait is an
+    expression of player.depth; it <chase>s the scout over the walls, at
+    its variable speed, which the room's last robot going doubles.
   * Paused and game over draw the room and the score still underneath
     (<show state>).
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Berserk">
+  <window name="Robot Halls">
     <width>568</width>
     <height>440</height>
   </window>
@@ -88,21 +86,21 @@
 
   <styles>
     <style name="banner"><size>96</size></style>
-    <style name="prompt"><size>32</size><color>green</color></style>
+    <style name="prompt"><size>32</size><color>gold</color></style>
     <style name="help"><size>20</size><color>lightgrey</color></style>
     <style name="hud"><size>28</size></style>
-    <style name="player"><scale>2</scale><color>green</color></style>
+    <style name="player"><scale>2</scale><color>gold</color></style>
   </styles>
   <objects>
-    <!-- his shot: one at a time, like the arcade game -->
+    <!-- the scout's shot: one at a time -->
     <object name="bullet" class="bullet">
-      <sprite><rectangle><width>5</width><height>5</height><color>green</color></rectangle></sprite>
+      <sprite><rectangle><width>5</width><height>5</height><color>gold</color></rectangle></sprite>
       <velocity><y>-480</y></velocity>
       <most>1</most>
       <collisions>
         <collision edge="all"><despawn /></collision>
         <collision class="wall"><despawn /></collision>
-        <collision class="otto"><despawn /></collision>
+        <collision class="warden"><despawn /></collision>
       </collisions>
     </object>
     <!-- every robot of every room: each room takes its own by name -->
@@ -157,10 +155,10 @@
         <member name="y2" />
         <member name="y3" />
       </group>
-      <!-- the rest aim at the man and fire, sooner the deeper he is -->
+      <!-- the rest aim at the scout and fire, sooner the deeper it is -->
       <group name="armed">
         <actions>
-          <!-- only at a man it can see, past the walls -->
+          <!-- only at a scout it can see, past the walls -->
           <action name="shoot">
             <condition>
               <sees object="player"><past class="wall" /></sees>
@@ -201,26 +199,26 @@
             <trigger action="shoot" />
           </timer>
         </timers>
-        <group name="red">
-          <sprite name="a"><bitmap><color>red</color></bitmap></sprite>
-          <sprite name="b"><bitmap><color>red</color></bitmap></sprite>
+        <group name="orange">
+          <sprite name="a"><bitmap><color>orange</color></bitmap></sprite>
+          <sprite name="b"><bitmap><color>orange</color></bitmap></sprite>
           <member name="r1" />
           <member name="r2" />
           <member name="r3" />
           <member name="r4" />
         </group>
-        <group name="cyan">
-          <sprite name="a"><bitmap><color>cyan</color></bitmap></sprite>
-          <sprite name="b"><bitmap><color>cyan</color></bitmap></sprite>
+        <group name="green">
+          <sprite name="a"><bitmap><color>green</color></bitmap></sprite>
+          <sprite name="b"><bitmap><color>green</color></bitmap></sprite>
           <member name="c1" />
           <member name="c2" />
           <member name="c3" />
           <member name="c4" />
           <member name="c5" />
         </group>
-        <group name="green">
-          <sprite name="a"><bitmap><color>green</color></bitmap></sprite>
-          <sprite name="b"><bitmap><color>green</color></bitmap></sprite>
+        <group name="red">
+          <sprite name="a"><bitmap><color>red</color></bitmap></sprite>
+          <sprite name="b"><bitmap><color>red</color></bitmap></sprite>
           <member name="g1" />
           <member name="g2" />
           <member name="g3" />
@@ -232,7 +230,7 @@
     </group>
     <!-- a robot's shot: spawned when one fires, four at most in the room -->
     <object name="robotshot" class="robotshot">
-      <sprite><rectangle><width>5</width><height>5</height><color>orange</color></rectangle></sprite>
+      <sprite><rectangle><width>5</width><height>5</height><color>white</color></rectangle></sprite>
       <velocity><y>180</y></velocity>
       <most>4</most>
       <collisions>
@@ -261,13 +259,13 @@
         </subtract>
       </y></position>
       <group name="walls" class="wall">
-        <sprite><rectangle><width>margin</width><height>margin</height><color>blue</color></rectangle></sprite>
+        <sprite><rectangle><width>margin</width><height>margin</height><color>magenta</color></rectangle></sprite>
         <collisions />
         <group name="post" char="+" />
         <group name="across" char="-"><sprite><rectangle><width><subtract><value>wide</value><value>margin</value></subtract></width></rectangle></sprite></group>
         <group name="down" char="|"><sprite><rectangle><height><subtract><value>tall</value><value>margin</value></subtract></height></rectangle></sprite></group>
       </group>
-      <!-- the gaps, a class for each side, so the man knows which side to
+      <!-- the gaps, a class for each side, so the scout knows which side to
            come in at in the next room -->
       <group name="exits">
         <sprite><rectangle><width><subtract><value>wide</value><value>margin</value></subtract></width><height>margin</height><color>black</color></rectangle></sprite>
@@ -294,11 +292,11 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>BERSERK</content></text></sprite>
+          <sprite><text style="banner"><content>ROBOT HALLS</content></text></sprite>
           <position><x><centered /></x><y>70</y></position>
         </object>
         <object name="taunt">
-          <sprite><text><content>Chicken! Fight like a robot!</content><size>30</size><color>yellow</color></text></sprite>
+          <sprite><text><content>Intruder in the works! Wreck them all!</content><size>30</size><color>orange</color></text></sprite>
           <position><x><centered /></x><y>205</y></position>
         </object>
         <group name="help">
@@ -307,7 +305,7 @@
           <sprite><text style="help" /></sprite>
           <position><x><centered /></x><y>270</y></position>
           <row number="1"><sprite><text><content>W A S D or the arrow keys walk, Space fires the way you face</content></text></sprite></row>
-          <row number="2"><sprite><text><content>The walls are electrified: leave by any gap. Pause pauses.</content></text></sprite></row>
+          <row number="2"><sprite><text><content>The walls are live wires: leave by any gap. Pause pauses.</content></text></sprite></row>
         </group>
         <object name="start">
           <sprite><text style="prompt"><content>Press 1 to start</content></text></sprite>
@@ -321,8 +319,8 @@
 
     <state name="playing">
       <objects>
-        <!-- the man. He faces the way he last walked (<facing>), shows it with one of
-             four looks, and shoots that way. -->
+        <!-- the scout. It faces the way it last walked (<facing>), shows it with one
+             of four looks, and shoots that way. -->
         <object name="player" class="player">
           <sprite name="down">
             <bitmap from="player-down" />
@@ -339,13 +337,13 @@
           <position><x>21</x><y>233</y></position>
           <facing>right</facing>
           <collisions>
-            <!-- the walls are electrified, and so is everything else that touches him -->
+            <!-- the walls are live, and so is everything else that touches the scout -->
             <collision class="wall"><trigger action="lose" /></collision>
             <collision class="robotshot"><trigger action="lose" /></collision>
-            <collision class="otto"><trigger action="lose" /></collision>
+            <collision class="warden"><trigger action="lose" /></collision>
             <collision class="robot"><trigger action="lose" /></collision>
             <!-- through an exit (the exit's own rule goes on to the next room):
-                 in at the side opposite, with that doorway shut behind him -->
+                 in at the side opposite, with that doorway shut behind -->
             <collision class="northexit">
               <trigger action="through" />
               <set variable="player.x">277</set>
@@ -370,14 +368,14 @@
             <collision edge="all"><stick /></collision>
           </collisions>
           <actions>
-            <!-- out of play while he is zapped (the state zapped) -->
+            <!-- out of play while zapped (the state zapped) -->
             <action name="lose">
               <die />
               <play sound="zap" />
               <set variable="player.zapped">1</set>
             </action>
-            <!-- one room deeper, and the room tidied: the man back at the
-                 start, the doorways open, until a rule shuts the one he came by -->
+            <!-- one room deeper, and the room tidied: the scout back at the
+                 start, the doorways open, until a rule shuts the one it came by -->
             <action name="through">
               <inc variable="player.depth">1</inc>
               <set variable="player.kills">0</set>
@@ -385,7 +383,7 @@
               <reset />
               <despawn object="bullet" />
               <despawn object="robotshot" />
-              <reset object="otto" />
+              <reset object="warden" />
               <reset object="doors" />
             </action>
             <action name="up"><move direction="up">walk</move><become sprite="up" /></action>
@@ -408,11 +406,11 @@
           </variables>
         </object>
 
-        <!-- the doorway he came in by, shut behind him: electrified like
-             the walls, out of play until he goes through an exit; just
-             inside the gap, so he touches it before the way out -->
+        <!-- the doorway the scout came in by, shut behind: live like the
+             walls, out of play until the scout goes through an exit; just
+             inside the gap, so the scout touches it before the way out -->
         <group name="doors" class="wall">
-          <sprite><rectangle><width><subtract><value>wide</value><value>margin</value></subtract></width><height>margin</height><color>blue</color></rectangle></sprite>
+          <sprite><rectangle><width><subtract><value>wide</value><value>margin</value></subtract></width><height>margin</height><color>magenta</color></rectangle></sprite>
           <waiting />
           <collisions />
           <member name="northdoor"><position><x>232</x><y>56</y></position></member>
@@ -427,10 +425,10 @@
           </member>
         </group>
 
-        <!-- Evil Otto: comes straight for the man over the walls, cannot be shot -->
-        <object name="otto" class="otto">
+        <!-- the warden: rolls straight for the scout over the walls, cannot be shot -->
+        <object name="warden" class="warden">
           <sprite>
-            <bitmap from="otto" />
+            <bitmap from="warden" />
           </sprite>
           <position><x>504</x><y>72</y></position>
           <velocity><x>-72</x><y>54</y></velocity>
@@ -446,18 +444,18 @@
           <timers>
             <timer>
               <every>0.1</every>
-              <chase object="player">otto.speed</chase>
+              <chase object="player">warden.speed</chase>
             </timer>
           </timers>
         </object>
 
-        <!-- the score, and the men left -->
+        <!-- the score, and the lives left -->
         <object name="score">
-          <sprite><text style="hud"><number>player.score</number><color>green</color></text></sprite>
+          <sprite><text style="hud"><number>player.score</number><color>gold</color></text></sprite>
           <position><x>margin</x><y>margin</y></position>
         </object>
         <object name="lives">
-          <sprite><text style="hud"><number>player.lives</number><color>green</color></text></sprite>
+          <sprite><text style="hud"><number>player.lives</number><color>gold</color></text></sprite>
           <position><x><right><offset>margin</offset></right></x><y>margin</y></position>
         </object>
         <object name="liveicon">
@@ -495,12 +493,12 @@
               <row>|     |   |</row>
               <row>+-+-+s+-+-+</row>
             </map>
-            <!-- 3 robots, yellow, and they do not fire -->
+            <!-- 3 robots, grey, and they do not fire -->
             <object name="y1"><position><x>389</x><y>107</y></position></object>
             <object name="y2"><position><x>501</x><y>363</y></position></object>
             <object name="y3"><position><x>389</x><y>235</y></position></object>
           </objects>
-          <!-- Otto comes if the man lingers: sooner the deeper he has gone -->
+          <!-- the warden comes if the scout lingers: sooner the deeper it has gone -->
           <timers>
             <timer>
               <every>
@@ -509,8 +507,8 @@
                   <value><subtract><value>14</value><value>player.depth</value></subtract></value>
                 </largest>
               </every>
-              <reveal object="otto" />
-              <play sound="otto" />
+              <reveal object="warden" />
+              <play sound="warden" />
             </timer>
           </timers>
         </scene>
@@ -533,13 +531,13 @@
               <row>|       | |</row>
               <row>+-+-+s+-+-+</row>
             </map>
-            <!-- 4 robots, red -->
+            <!-- 4 robots, orange -->
             <object name="r1"><position><x>165</x><y>107</y></position></object>
             <object name="r2"><position><x>389</x><y>235</y></position></object>
             <object name="r3"><position><x>165</x><y>363</y></position></object>
             <object name="r4"><position><x>389</x><y>363</y></position></object>
           </objects>
-          <!-- Otto comes if the man lingers: sooner the deeper he has gone -->
+          <!-- the warden comes if the scout lingers: sooner the deeper it has gone -->
           <timers>
             <timer>
               <every>
@@ -548,8 +546,8 @@
                   <value><subtract><value>14</value><value>player.depth</value></subtract></value>
                 </largest>
               </every>
-              <reveal object="otto" />
-              <play sound="otto" />
+              <reveal object="warden" />
+              <play sound="warden" />
             </timer>
           </timers>
         </scene>
@@ -572,14 +570,14 @@
               <row>|   |     |</row>
               <row>+-+-+s+-+-+</row>
             </map>
-            <!-- 5 robots, cyan -->
+            <!-- 5 robots, green -->
             <object name="c1"><position><x>165</x><y>107</y></position></object>
             <object name="c2"><position><x>501</x><y>107</y></position></object>
             <object name="c3"><position><x>277</x><y>235</y></position></object>
             <object name="c4"><position><x>165</x><y>363</y></position></object>
             <object name="c5"><position><x>389</x><y>363</y></position></object>
           </objects>
-          <!-- Otto comes if the man lingers: sooner the deeper he has gone -->
+          <!-- the warden comes if the scout lingers: sooner the deeper it has gone -->
           <timers>
             <timer>
               <every>
@@ -588,8 +586,8 @@
                   <value><subtract><value>14</value><value>player.depth</value></subtract></value>
                 </largest>
               </every>
-              <reveal object="otto" />
-              <play sound="otto" />
+              <reveal object="warden" />
+              <play sound="warden" />
             </timer>
           </timers>
         </scene>
@@ -612,7 +610,7 @@
               <row>|   |     |</row>
               <row>+-+-+s+-+-+</row>
             </map>
-            <!-- 6 robots, green -->
+            <!-- 6 robots, red -->
             <object name="g1"><position><x>165</x><y>107</y></position></object>
             <object name="g2"><position><x>501</x><y>107</y></position></object>
             <object name="g3"><position><x>277</x><y>235</y></position></object>
@@ -620,7 +618,7 @@
             <object name="g5"><position><x>165</x><y>363</y></position></object>
             <object name="g6"><position><x>389</x><y>363</y></position></object>
           </objects>
-          <!-- Otto comes if the man lingers: sooner the deeper he has gone -->
+          <!-- the warden comes if the scout lingers: sooner the deeper it has gone -->
           <timers>
             <timer>
               <every>
@@ -629,8 +627,8 @@
                   <value><subtract><value>14</value><value>player.depth</value></subtract></value>
                 </largest>
               </every>
-              <reveal object="otto" />
-              <play sound="otto" />
+              <reveal object="warden" />
+              <play sound="warden" />
             </timer>
           </timers>
         </scene>
@@ -653,14 +651,14 @@
           <atmost>0</atmost>
           <push state="over" />
         </condition>
-        <!-- an extra man for every 2000 points: lifepoints is the score since the last one -->
+        <!-- an extra life for every 2000 points: lifepoints is the score since the last one -->
         <condition object="player" variable="lifepoints">
           <atleast>2000</atleast>
           <inc variable="player.lives">1</inc>
           <dec variable="player.lifepoints">2000</dec>
           <play sound="extralife" />
         </condition>
-        <!-- no robot left in the room: ten more for each destroyed -->
+        <!-- no robot left in the room: ten more for each wrecked -->
         <condition class="robot"><remaining>0</remaining>
           <condition object="player" variable="kills"><atleast>1</atleast>
             <inc variable="player.score"><multiply><value>10</value><value>player.kills</value></multiply></inc>
@@ -669,17 +667,17 @@
             <play sound="bonus" />
           </condition>
         </condition>
-        <!-- and Otto comes at once, and faster -->
+        <!-- and the warden comes at once, and faster -->
         <condition class="robot">
           <remaining>0</remaining>
-          <reveal object="otto" />
-          <set variable="otto.speed">120</set>
+          <reveal object="warden" />
+          <set variable="warden.speed">120</set>
         </condition>
       </conditions>
     </state>
 
     <!-- the room still underneath -->
-    <!-- electrocuted: he flashes, everything standing still -->
+    <!-- zapped: the scout flashes, everything standing still -->
     <state name="zapped">
       <objects>
         <object name="shock">
@@ -759,133 +757,200 @@
     </state>
   </states>
   <sounds>
-    <sound name="shoot" wave="square">
-      <volume>0.15</volume>
-      <note pitch="A5" to="A4">0.07</note>
+    <sound name="shoot" wave="triangle">
+      <volume>0.25</volume>
+      <note pitch="E6" to="E5">0.06</note>
     </sound>
-    <sound name="robotshoot" wave="square">
-      <volume>0.1</volume>
-      <note pitch="E4" to="E3">0.1</note>
+    <sound name="robotshoot" wave="triangle">
+      <volume>0.2</volume>
+      <note pitch="A3" to="D3">0.1</note>
     </sound>
     <sound name="boom" wave="noise">
       <volume>0.4</volume>
-      <note pitch="3000" to="200">0.3</note>
+      <note pitch="2000" to="150">0.35</note>
     </sound>
     <sound name="zap" wave="noise">
-      <volume>0.45</volume>
-      <note pitch="8000" to="400">0.5</note>
-    </sound>
-    <sound name="otto" wave="triangle">
       <volume>0.4</volume>
-      <note pitch="C4" to="C5">0.12</note>
-      <note pitch="C5" to="C4">0.12</note>
-      <note pitch="C4" to="C5">0.12</note>
+      <note pitch="6000" to="900">0.3</note>
+      <note pitch="6000" to="300">0.3</note>
     </sound>
-    <sound name="door" wave="square">
-      <volume>0.15</volume>
-      <note pitch="C5">0.05</note>
-      <note pitch="G5">0.08</note>
-    </sound>
-    <sound name="bonus" wave="square">
+    <!-- the warden rolling in: a low wobble -->
+    <sound name="warden" wave="square">
       <volume>0.2</volume>
-      <note pitch="G5">0.06</note>
-      <note pitch="C6">0.12</note>
+      <note pitch="A2" to="E3">0.15</note>
+      <note pitch="E3" to="A2">0.15</note>
+      <note pitch="A2" to="E3">0.15</note>
+      <note pitch="E3" to="A2">0.15</note>
     </sound>
-    <sound name="extralife" wave="square">
-      <volume>0.2</volume>
-      <note pitch="C5">0.08</note>
-      <note pitch="E5">0.08</note>
-      <note pitch="G5">0.08</note>
-      <note pitch="C6">0.2</note>
+    <sound name="door" wave="triangle">
+      <volume>0.25</volume>
+      <note pitch="D5">0.05</note>
+      <note pitch="A5">0.08</note>
+    </sound>
+    <sound name="bonus" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="A5">0.06</note>
+      <note pitch="D6">0.12</note>
+    </sound>
+    <sound name="extralife" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="D5">0.08</note>
+      <note pitch="F#5">0.08</note>
+      <note pitch="A5">0.08</note>
+      <note pitch="D6">0.2</note>
     </sound>
   </sounds>
   <pictures>
     <bitmap name="zap-red">
-      <row>..***..</row>
       <row>.*.*.*.</row>
-      <row>..***..</row>
-      <row>...*...</row>
+      <row>*.***.*</row>
       <row>.*****.</row>
       <row>*..*..*</row>
-      <row>*..*..*</row>
-      <row>..*.*..</row>
-      <row>..*.*..</row>
-      <row>..*.*..</row>
-      <row>.**.**.</row>
+      <row>*******</row>
+      <row>.*****.</row>
+      <row>*.***.*</row>
+      <row>.*****.</row>
+      <row>.*...*.</row>
+      <row>*.....*</row>
+      <row>**...**</row>
       <scale>2</scale>
       <color>red</color>
     </bitmap>
     <bitmap name="zap-white">
-      <row>*.***.*</row>
       <row>.*.*.*.</row>
-      <row>..***..</row>
-      <row>*..*..*</row>
+      <row>*.***.*</row>
       <row>.*****.</row>
-      <row>...*...</row>
-      <row>...*...</row>
-      <row>..*.*..</row>
+      <row>*..*..*</row>
+      <row>*******</row>
+      <row>.*****.</row>
+      <row>*.***.*</row>
+      <row>.*****.</row>
       <row>.*...*.</row>
       <row>*.....*</row>
-      <row>*.....*</row>
+      <row>**...**</row>
       <scale>2</scale>
       <color>white</color>
     </bitmap>
     <bitmap name="zap-yellow">
-      <row>..***..</row>
       <row>.*.*.*.</row>
-      <row>..***..</row>
-      <row>...*...</row>
+      <row>*.***.*</row>
       <row>.*****.</row>
       <row>*..*..*</row>
-      <row>*..*..*</row>
-      <row>..*.*..</row>
-      <row>..*.*..</row>
-      <row>..*.*..</row>
-      <row>.**.**.</row>
+      <row>*******</row>
+      <row>.*****.</row>
+      <row>*.***.*</row>
+      <row>.*****.</row>
+      <row>.*...*.</row>
+      <row>*.....*</row>
+      <row>**...**</row>
       <scale>2</scale>
       <color>yellow</color>
     </bitmap>
     <bitmap name="zap-cyan">
-      <row>*.***.*</row>
       <row>.*.*.*.</row>
-      <row>..***..</row>
-      <row>*..*..*</row>
+      <row>*.***.*</row>
       <row>.*****.</row>
-      <row>...*...</row>
-      <row>...*...</row>
-      <row>..*.*..</row>
+      <row>*..*..*</row>
+      <row>*******</row>
+      <row>.*****.</row>
+      <row>*.***.*</row>
+      <row>.*****.</row>
       <row>.*...*.</row>
       <row>*.....*</row>
-      <row>*.....*</row>
+      <row>**...**</row>
       <scale>2</scale>
       <color>cyan</color>
     </bitmap>
     <bitmap name="robots-a">
-      <row>.*****.</row><row>.*.*.*.</row><row>.*****.</row><row>..***..</row><row>*******</row><row>*.***.*</row><row>..*.*..</row><row>..*.*..</row><row>.**.**.</row>
+      <row>..***..</row>
+      <row>.*****.</row>
+      <row>**.*.**</row>
+      <row>*******</row>
+      <row>.*****.</row>
+      <row>*.***.*</row>
+      <row>*******</row>
+      <row>.*...*.</row>
+      <row>**...**</row>
       <scale>2</scale>
-      <color>yellow</color>
+      <color>lightgrey</color>
     </bitmap>
     <bitmap name="robots-b">
-      <row>.*****.</row><row>.*.*.*.</row><row>.*****.</row><row>..***..</row><row>.*****.</row><row>*.***.*</row><row>.*...*.</row><row>.*...*.</row><row>**...**</row>
+      <row>..***..</row>
+      <row>.*****.</row>
+      <row>**.*.**</row>
+      <row>*******</row>
+      <row>.*****.</row>
+      <row>*.***.*</row>
+      <row>*******</row>
+      <row>*.....*</row>
+      <row>**...**</row>
       <scale>2</scale>
-      <color>yellow</color>
+      <color>lightgrey</color>
     </bitmap>
     <bitmap name="player-down" style="player">
-      <row>..***..</row><row>.*.*.*.</row><row>..***..</row><row>...*...</row><row>.*****.</row><row>*..*..*</row><row>*..*..*</row><row>..*.*..</row><row>..*.*..</row><row>..*.*..</row><row>.**.**.</row>
+      <row>.*****.</row>
+      <row>**.*.**</row>
+      <row>.*****.</row>
+      <row>...*...</row>
+      <row>*******</row>
+      <row>*.***.*</row>
+      <row>*.***.*</row>
+      <row>.*****.</row>
+      <row>.*...*.</row>
+      <row>.*...*.</row>
+      <row>**...**</row>
     </bitmap>
     <bitmap name="player-up" style="player">
-      <row>..***..</row><row>.*****.</row><row>..***..</row><row>*..*..*</row><row>*.***.*</row><row>*..*..*</row><row>...*...</row><row>..*.*..</row><row>..*.*..</row><row>..*.*..</row><row>.**.**.</row>
+      <row>.*****.</row>
+      <row>*******</row>
+      <row>.*****.</row>
+      <row>...*...</row>
+      <row>*******</row>
+      <row>*.***.*</row>
+      <row>*.***.*</row>
+      <row>.*****.</row>
+      <row>.*...*.</row>
+      <row>.*...*.</row>
+      <row>**...**</row>
     </bitmap>
     <bitmap name="player-left" style="player">
-      <row>..***..</row><row>.**.**.</row><row>..***..</row><row>...*...</row><row>*****..</row><row>*..*...</row><row>...*...</row><row>..*.*..</row><row>..*.*..</row><row>..*.*..</row><row>.**.**.</row>
+      <row>..****.</row>
+      <row>.**.**.</row>
+      <row>.*****.</row>
+      <row>...*...</row>
+      <row>******.</row>
+      <row>..***..</row>
+      <row>..***..</row>
+      <row>..***..</row>
+      <row>..*.*..</row>
+      <row>.*...*.</row>
+      <row>**...**</row>
     </bitmap>
     <bitmap name="player-right" style="player">
-      <row>..***..</row><row>.**.**.</row><row>..***..</row><row>...*...</row><row>..*****</row><row>...*..*</row><row>...*...</row><row>..*.*..</row><row>..*.*..</row><row>..*.*..</row><row>.**.**.</row>
+      <row>.****..</row>
+      <row>.**.**.</row>
+      <row>.*****.</row>
+      <row>...*...</row>
+      <row>.******</row>
+      <row>..***..</row>
+      <row>..***..</row>
+      <row>..***..</row>
+      <row>..*.*..</row>
+      <row>.*...*.</row>
+      <row>**...**</row>
     </bitmap>
-    <bitmap name="otto">
-      <row>..*****..</row><row>.*.....*.</row><row>*.**.**.*</row><row>*.**.**.*</row><row>*.......*</row><row>*.*...*.*</row><row>*..***..*</row><row>.*.....*.</row><row>..*****..</row>
+    <bitmap name="warden">
+      <row>*...*...*</row>
+      <row>.*.***.*.</row>
+      <row>..*****..</row>
+      <row>.**.*.**.</row>
+      <row>*********</row>
+      <row>.**...**.</row>
+      <row>..*****..</row>
+      <row>.*.***.*.</row>
+      <row>*...*...*</row>
       <scale>3</scale>
-      <color>yellow</color>
+      <color>orange</color>
     </bitmap>
   </pictures>
 </game>

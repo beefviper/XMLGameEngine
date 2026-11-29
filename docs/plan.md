@@ -84,7 +84,7 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 | [x] 6 | `donkeykong` | `scaffold` | a builder climbing scaffold planks to fetch a kitten while a goat kicks tyres down |
 | [x] 7 | `mariobros` | `cellarpests` | two caretakers knocking pests off cellar floors from below |
 | [x] 8 | `pitfall` | `vinerun` | an explorer running through temple-garden screens: stone wheels, mud, hippos, four relics |
-| [ ] 9 | `berserk` | `robothalls` | rooms of robots that line up and fire, and a bouncer who never stops |
+| [x] 9 | `berserk` | `robothalls` | a scout in a robot works: rooms of robots that line up and fire, and a warden who never stops |
 | [ ] 10 | `adventure` | `threekeys` | five rooms, three keys, serpents that wake, a crown to bring home |
 | [ ] 11 | `hauntedhouse` | `darkmanor` | a manor seen only by match light |
 | [ ] 12 | `asteroids` | `voiddrift` | a ship turning and thrusting among drifting boulders |
@@ -174,7 +174,7 @@ Games the vocabulary cannot say yet: [near misses](designs/54-games.md#near-miss
 - **Values** ([arithmetic](designs/03-arithmetic.md)): tangent, square root, power, `pick`, when a game needs one.
 - **Conditions** ([states-and-conditions](designs/07-states-and-conditions.md)): object-level conditions, a total inside a value, conditions on edge rules.
 - **Starting between tiles** (the author): a doubled character (`@@`) starts an object half a tile over, which does for now; a better way is wanted, such as the map holding only the maze and an object placing itself at a column like 13.5.
-- **Scenes** ([scenes](designs/12-scenes.md)): Berserk's larger grid of rooms, which needs maps made while playing.
+- **Scenes** ([scenes](designs/12-scenes.md)): Robot Halls' larger grid of rooms, which needs maps made while playing.
 - **Demos** ([time](designs/29-time.md#open)): the shipped games have none; record them again (`xgecli <game> --record`), about thirty seconds each.
 
 ### The games

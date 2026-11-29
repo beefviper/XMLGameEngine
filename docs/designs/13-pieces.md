@@ -27,7 +27,7 @@ The wish: define objects once, up top, and customize them lower down.
 - **A change is only of what came from elsewhere.** The rule first also merged two siblings of one name in one `<objects>`, so a copied object left unrenamed vanished without a word. Now a name written twice in one list stops the load (`layOut`, before the merge), as two states of one name, two scenes of one name in a state, and one key bound twice at one moment in a state do.
 - **`<spawn>` and `<fire>` name a piece;** its waiting copies sit beside the spawner, so they read its scene's variables (Kaboom's bombs fall at their wave's speed).
 - A member taken alone keeps its group's class, rules and picture.
-- **A map is a piece too:** Berserk's four rooms share tile, place, walls and exits, and each gives only its rows. Rejected: a scene `from=` the first room (it copies the robots, and a copy cannot be dropped).
+- **A map is a piece too:** Robot Halls' four rooms share tile, place, walls and exits, and each gives only its rows. Rejected: a scene `from=` the first room (it copies the robots, and a copy cannot be dropped).
 
 ## How it was built
 

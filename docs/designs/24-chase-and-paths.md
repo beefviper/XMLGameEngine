@@ -4,11 +4,11 @@
 
 ## Chasing and aiming
 
-- The ask: "chase to get close, then aim to target, then fire". Berserk's Otto should come for the man, its robots shoot at him.
+- The ask: "chase to get close, then aim to target, then fire". Robot Halls' warden should come for the scout, its robots shoot at it.
 - Looked at: a behaviour property running every frame (needs its own frame order); **verbs that act once, run by a timer or a rule**; an `at=` on `<fire>` (could not face without firing). **Chosen: verbs,** so the timer says how often the chaser looks again, which is also how sluggish it is.
 - `<chase object>speed<near>8</near></chase>` sets the velocity at the nearest one of a name; a heading turns to it.
 - `<aim object />` stores the way; the next `<fire>`s go along it. `<lined>` refuses unless the target is on one of eight lines.
-- **Seeing:** a condition test `<sees object><past class /></sees>`, true when the straight line between middles crosses nothing of those classes (`lineCrosses`: shapes by sweeping a point, pixel walls half a pixel at a time). Berserk's robots fire only at a man they see. A test rather than a verb, so it gates anything.
+- **Seeing:** a condition test `<sees object><past class /></sees>`, true when the straight line between middles crosses nothing of those classes (`lineCrosses`: shapes by sweeping a point, pixel walls half a pixel at a time). Robot Halls' robots fire only at a scout they see. A test rather than a verb, so it gates anything.
 - Open: chasing round walls, leading a moving target.
 
 ## Walking a maze

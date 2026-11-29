@@ -1,18 +1,16 @@
-// test_berserk.cpp
+// test_robothalls.cpp
 // XML Game Engine
 // author: beefviper
-// date: Oct 4, 2026
+// date: Nov 29, 2026
 //
-// Catch2 tests for games/descriptions/berserk.xml, rewritten on 2026-10-04 after Stern's
-// Berzerk (the first version was one of the games another AI wrote from the
-// schema alone, see docs/designs/54-games.md). Played frame by frame through a real
-// xge::Engine with no window, with the keys a player would press: Space
-// starts, W, A, S, D (or the arrows) walk and set which way the man faces,
-// Space fires, P pauses.
+// Catch2 tests for games/descriptions/robothalls.xml, played frame by frame
+// through a real xge::Engine with no window, with the keys a player would
+// press: Space starts, W, A, S, D (or the arrows) walk and set which way the
+// scout faces, Space fires, P pauses.
 //
 // The rooms are the scenes of the playing state (playing.room1 to room4),
 // each with its own maze of walls and exits and its own robots, named by
-// room and colour: y1 to y3 in room one, r1 to r4, c1 to c5, g1 to g6
+// room: y1 to y3 in room one, r1 to r4, c1 to c5, g1 to g6
 // (playing.room2.r3).
 //
 // Window::init() normally measures each object's size once a backend exists;
@@ -38,10 +36,10 @@ namespace
 {
 	// A room is 5 cells across and 3 down, each cell 112 by 128 with an 8
 	// pixel wall, starting 48 pixels down the window (below the score); the
-	// exits are the middle of each side. The man is 14 by 22 and the robots
+	// exits are the middle of each side. The scout is 14 by 22 and the robots
 	// 14 by 18. Every room keeps the cell of the left exit and the one
 	// beside it (cells 0 and 1 of row 1) open between them, and no robot
-	// stands in a cell the man comes in at (the middle of each side).
+	// stands in a cell the scout comes in at (the middle of each side).
 	constexpr float cellWidth = 112.0f;
 	constexpr float cellHeight = 128.0f;
 	constexpr float mazeTop = 48.0f;
@@ -53,7 +51,7 @@ namespace
 		Game game;
 		Engine engine;
 
-		explicit Play(const char* file = "descriptions/berserk.xml")
+		explicit Play(const char* file = "descriptions/robothalls.xml")
 			: game(file), engine(game, std::make_unique<NullWindow>())
 		{
 			for (auto& object : game.getCurrentObjects())
@@ -82,7 +80,7 @@ namespace
 		}
 
 		std::string state() { return game.getCurrentState().name; }
-		// The room the man is in: 1 to 4, or 0 when the game is not being played.
+		// The room the scout is in: 1 to 4, or 0 when the game is not being played.
 		int room()
 		{
 			if (state() != "playing") { return 0; }
@@ -94,10 +92,10 @@ namespace
 		// the first of rooms one to four.
 		static std::string robot(int n, int member) { return inRoom(n, std::string(1, "yrcg"[n - 1]) + std::to_string(member)); }
 		Object& object(const std::string& name) { return game.object(name); }
-		Object& man() { return object("player"); }
+		Object& scout() { return object("player"); }
 		// His shot, a copy of the bullet piece, while one is out.
 		Object& bullet() { return object("bullet.1"); }
-		float variable(const char* name) { return man().variable.at(name); }
+		float variable(const char* name) { return scout().variable.at(name); }
 		float lives() { return variable("lives"); }
 		float score() { return variable("score"); }
 
@@ -127,11 +125,11 @@ namespace
 			return k;
 		}
 
-		// Puts the man in the middle of a cell, counting cells from 0 across
+		// Puts the scout in the middle of a cell, counting cells from 0 across
 		// and down, without a walk.
-		void placeMan(int cellX, int cellY)
+		void placeScout(int cellX, int cellY)
 		{
-			man().position = { static_cast<float>(cellX) * cellWidth + 53.0f, mazeTop + static_cast<float>(cellY) * cellHeight + 57.0f };
+			scout().position = { static_cast<float>(cellX) * cellWidth + 53.0f, mazeTop + static_cast<float>(cellY) * cellHeight + 57.0f };
 		}
 
 		void placeRobot(const std::string& name, int cellX, int cellY)
@@ -154,11 +152,11 @@ namespace
 		}
 
 		// Plays a frame with the robots standing where they are (they keep
-		// their timers, so they still fire), and the man's lives kept up.
+		// their timers, so they still fire), and the scout's lives kept up.
 		void standingFrame()
 		{
 			frames(1);
-			man().variable.at("lives") = 3.0f;
+			scout().variable.at("lives") = 3.0f;
 			for (auto& object : game.getCurrentObjects())
 			{
 				if (object.objClass == "robot") { object.velocity = { 0.0f, 0.0f }; }
@@ -183,12 +181,12 @@ namespace
 		}
 
 		// Walks out of the room by one of the exits from just in front of it,
-		// and stops once through (the man is put back at the start of the
+		// and stops once through (the scout is put back at the start of the
 		// next room, still walking, so a longer walk would go out again).
-		void leaveByTheLeft() { placeMan(0, 1); man().position.x = 10.0f; walk(KeyCode::A, 6); }
-		void leaveByTheRight() { placeMan(4, 1); man().position.x = roomRight - 24.0f; walk(KeyCode::D, 6); }
-		void leaveByTheTop() { placeMan(2, 0); man().position.y = mazeTop + 10.0f; walk(KeyCode::W, 6); }
-		void leaveByTheBottom() { placeMan(2, 2); man().position.y = roomBottom - 34.0f; walk(KeyCode::S, 6); }
+		void leaveByTheLeft() { placeScout(0, 1); scout().position.x = 10.0f; walk(KeyCode::A, 6); }
+		void leaveByTheRight() { placeScout(4, 1); scout().position.x = roomRight - 24.0f; walk(KeyCode::D, 6); }
+		void leaveByTheTop() { placeScout(2, 0); scout().position.y = mazeTop + 10.0f; walk(KeyCode::W, 6); }
+		void leaveByTheBottom() { placeScout(2, 2); scout().position.y = roomBottom - 34.0f; walk(KeyCode::S, 6); }
 
 		// The rooms are two by two, going round: 1 and 2 on top, 3 and 4
 		// below. On round all four, 1, 2, 4, 3 and 1 again: west from the
@@ -200,13 +198,13 @@ namespace
 		}
 
 		// Walks into the top wall of the second cell of the first row.
-		void touchTheWall() { placeMan(1, 0); man().position.y = mazeTop + 9.0f; walk(KeyCode::W, 2); }
+		void touchTheWall() { placeScout(1, 0); scout().position.y = mazeTop + 9.0f; walk(KeyCode::W, 2); }
 
-		// The man in the cell of the left exit facing the robot he has put
+		// The scout in the cell of the left exit facing the robot it has put
 		// in the next cell, and a shot fired at it.
 		void shootRobot(const std::string& name)
 		{
-			placeMan(0, 1);
+			placeScout(0, 1);
 			placeRobot(name, 1, 1);
 			walk(KeyCode::D, 1);
 			tap(KeyCode::Space);
@@ -227,22 +225,22 @@ namespace
 
 // ------------------------------------------------------------------ the game
 
-TEST_CASE("berserk.xml loads the man, four rooms of robots, exits, an Otto and a robot shot to copy", "[berserk]")
+TEST_CASE("robothalls.xml loads the scout, four rooms of robots, exits, a warden and a robot shot to copy", "[robothalls]")
 {
 	Play play;
 
 	CHECK(play.state() == "title");
-	CHECK(play.man().isVisible);
+	CHECK(play.scout().isVisible);
 	CHECK(play.lives() == 3.0f);
 	CHECK(play.score() == 0.0f);
 	CHECK(play.alive("bullet") == 0);
-	CHECK_FALSE(play.object("otto").isVisible);
+	CHECK_FALSE(play.object("warden").isVisible);
 	CHECK(play.alive("robotshot") == 0);
 	CHECK(play.game.currentScene("playing") == "playing.room1");
 
-	// The man and what is his are the playing state's, there in every room.
-	CHECK(play.man().ownerState == "playing");
-	CHECK(play.man().ownerScene.empty());
+	// The scout and what is its are the playing state's, there in every room.
+	CHECK(play.scout().ownerState == "playing");
+	CHECK(play.scout().ownerScene.empty());
 	CHECK(play.object("score").ownerState == "playing");
 	CHECK_FALSE(play.game.isShown(play.object("score")));
 
@@ -272,40 +270,40 @@ TEST_CASE("berserk.xml loads the man, four rooms of robots, exits, an Otto and a
 	CHECK(play.object("playing.robotshot").most == 4);
 }
 
-TEST_CASE("Space starts Berserk, and the man walks the four ways and faces the way he walked", "[berserk]")
+TEST_CASE("Space starts Robot Halls, and the scout walks the four ways and faces the way it walked", "[robothalls]")
 {
 	Play play;
 	play.begin();
 	CHECK(play.room() == 1);
 
-	Object& man = play.man();
-	play.placeMan(1, 1);
-	const Vector2f start = man.position;
+	Object& scout = play.scout();
+	play.placeScout(1, 1);
+	const Vector2f start = scout.position;
 
 	play.walk(KeyCode::D, 5);
-	CHECK(man.position.x > start.x);
-	CHECK(man.facing == Direction::Right);
-	CHECK(man.lookName() == "right");
+	CHECK(scout.position.x > start.x);
+	CHECK(scout.facing == Direction::Right);
+	CHECK(scout.lookName() == "right");
 
 	play.walk(KeyCode::Up, 5);
-	CHECK(man.position.y < start.y);
-	CHECK(man.facing == Direction::Up);
-	CHECK(man.lookName() == "up");
+	CHECK(scout.position.y < start.y);
+	CHECK(scout.facing == Direction::Up);
+	CHECK(scout.lookName() == "up");
 
 	play.walk(KeyCode::A, 5);
-	CHECK(man.facing == Direction::Left);
-	CHECK(man.lookName() == "left");
+	CHECK(scout.facing == Direction::Left);
+	CHECK(scout.lookName() == "left");
 
 	play.walk(KeyCode::S, 5);
-	CHECK(man.facing == Direction::Down);
-	CHECK(man.lookName() == "down");
+	CHECK(scout.facing == Direction::Down);
+	CHECK(scout.lookName() == "down");
 }
 
-TEST_CASE("the man shoots the way he faces, one shot at a time", "[berserk]")
+TEST_CASE("the scout shoots the way it faces, one shot at a time", "[robothalls]")
 {
 	Play play;
 	play.begin();
-	play.placeMan(1, 1);
+	play.placeScout(1, 1);
 
 	struct Way { KeyCode key; float vx; float vy; };
 	for (const Way& way : { Way{ KeyCode::A, -1.0f, 0.0f }, Way{ KeyCode::D, 1.0f, 0.0f }, Way{ KeyCode::W, 0.0f, -1.0f }, Way{ KeyCode::S, 0.0f, 1.0f } })
@@ -323,7 +321,7 @@ TEST_CASE("the man shoots the way he faces, one shot at a time", "[berserk]")
 		// It flies on until it meets a wall (or the edge of the window).
 		play.frames(120);
 		CHECK(play.alive("bullet") == 0);
-		play.placeMan(1, 1);
+		play.placeScout(1, 1);
 	}
 
 	// While one is in flight another cannot be fired.
@@ -339,7 +337,7 @@ TEST_CASE("the man shoots the way he faces, one shot at a time", "[berserk]")
 	CHECK(bullet.position.y == Approx(flying.y + bullet.velocity.y / 60.0f).margin(0.01));
 }
 
-TEST_CASE("a shot robot is gone and scores fifty, and the shot goes with it", "[berserk]")
+TEST_CASE("a shot robot is gone and scores fifty, and the shot goes with it", "[robothalls]")
 {
 	Play play;
 	play.begin();
@@ -351,49 +349,49 @@ TEST_CASE("a shot robot is gone and scores fifty, and the shot goes with it", "[
 	CHECK_FALSE(robot.isVisible);
 	CHECK(play.robotsLeft(1) == 2);
 	CHECK(play.score() == 50.0f);
-	// The man counts the robots gone in this room.
+	// The scout counts the robots gone in this room.
 	CHECK(play.variable("kills") == 1.0f);
 	CHECK(play.alive("bullet") == 0);
 }
 
-TEST_CASE("a robot touching the man costs a life and sends him back to the start", "[berserk]")
+TEST_CASE("a robot touching the scout costs a life and sends it back to the start", "[robothalls]")
 {
 	Play play;
 	play.begin();
 
-	Object& man = play.man();
-	const Vector2f start = man.position;
+	Object& scout = play.scout();
+	const Vector2f start = scout.position;
 	const std::string robot = Play::robot(1, 1);
-	play.placeMan(0, 1);
+	play.placeScout(0, 1);
 	play.placeRobot(robot, 1, 1);
-	man.position.x = play.object(robot).position.x - 20.0f;
+	scout.position.x = play.object(robot).position.x - 20.0f;
 	play.walk(KeyCode::D, 4);
 	CHECK(play.state() == "zapped");
 	play.frames(90); // zapped first, the room standing still
 
 	CHECK(play.lives() == 2.0f);
-	CHECK(man.position.x == Approx(start.x).margin(10.0));
-	CHECK(man.position.y == Approx(start.y).margin(4.0));
+	CHECK(scout.position.x == Approx(start.x).margin(10.0));
+	CHECK(scout.position.y == Approx(start.y).margin(4.0));
 	CHECK(play.object(robot).isVisible);
 	CHECK(play.score() == 0.0f);
 }
 
-TEST_CASE("the walls are electrified", "[berserk]")
+TEST_CASE("the walls are live", "[robothalls]")
 {
 	Play play;
 	play.begin();
-	Object& man = play.man();
-	const Vector2f start = man.position;
+	Object& scout = play.scout();
+	const Vector2f start = scout.position;
 
 	// The top wall of the second cell (the exit is the third's).
 	play.touchTheWall();
 	play.frames(90); // zapped first, the room standing still
 	CHECK(play.lives() == 2.0f);
-	CHECK(man.position.x == Approx(start.x).margin(4.0));
-	CHECK(man.position.y == Approx(start.y).margin(4.0));
+	CHECK(scout.position.x == Approx(start.x).margin(4.0));
+	CHECK(scout.position.y == Approx(start.y).margin(4.0));
 }
 
-TEST_CASE("the man is safe at the start of every room, and can walk out of each", "[berserk]")
+TEST_CASE("the scout is safe at the start of every room, and can walk out of each", "[robothalls]")
 {
 	Play play;
 	play.begin();
@@ -412,12 +410,12 @@ TEST_CASE("the man is safe at the start of every room, and can walk out of each"
 
 // ---------------------------------------------------------------- the robots
 
-TEST_CASE("robots stand a while, then come for the man, and one that walks into a wall is destroyed", "[berserk]")
+TEST_CASE("robots stand a while, then come for the scout, and one that walks into a wall is destroyed", "[robothalls]")
 {
 	Play play;
 	play.begin(false);
 
-	// Each first turns to the man between one and two and a half seconds in.
+	// Each first turns to the scout between one and two and a half seconds in.
 	const std::string robot = Play::robot(1, 1);
 	const Vector2f started = play.object(robot).position;
 	play.frames(59);
@@ -425,10 +423,10 @@ TEST_CASE("robots stand a while, then come for the man, and one that walks into 
 	CHECK(play.object(robot).position.y == started.y);
 	CHECK(play.object(robot).velocity.x == 0.0f);
 
-	const auto apart = [&](const Object& object) { return std::hypot(object.position.x - play.man().position.x, object.position.y - play.man().position.y); };
+	const auto apart = [&](const Object& object) { return std::hypot(object.position.x - play.scout().position.x, object.position.y - play.scout().position.y); };
 	const float before = apart(play.object(robot));
 	play.frames(150);
-	play.man().variable.at("lives") = 3.0f;
+	play.scout().variable.at("lives") = 3.0f;
 	CHECK(apart(play.object(robot)) < before);
 
 	// One walked into the wall between the first two cells of row one is gone,
@@ -445,7 +443,7 @@ TEST_CASE("robots stand a while, then come for the man, and one that walks into 
 	CHECK(again.robotsLeft(1) == 2);
 }
 
-TEST_CASE("a robot fires only when it sees the man and is lined up with him, across, up or down or on a diagonal", "[berserk]")
+TEST_CASE("a robot fires only when it sees the scout and is lined up with it, across, up or down or on a diagonal", "[robothalls]")
 {
 	Play play;
 	play.begin(false);
@@ -459,7 +457,7 @@ TEST_CASE("a robot fires only when it sees the man and is lined up with him, acr
 		bool fired = false;
 		for (int frame = 0; frame < frames && !fired; ++frame)
 		{
-			play.man().position = at;
+			play.scout().position = at;
 			play.standingFrame();
 			fired = play.alive("robotshot") > 0;
 		}
@@ -468,7 +466,7 @@ TEST_CASE("a robot fires only when it sees the man and is lined up with him, acr
 	CHECK_FALSE(still({ 53.0f, 263.0f }, 600));
 
 	// Level with the first, but in the top middle cell, the wall between
-	// them: it cannot see him, so it does not fire.
+	// them: it cannot see it, so it does not fire.
 	CHECK_FALSE(still({ 277.0f, 105.0f }, 600));
 
 	// Level with it in its own cell: it fires straight across.
@@ -483,7 +481,7 @@ TEST_CASE("a robot fires only when it sees the man and is lined up with him, acr
 	}
 }
 
-TEST_CASE("the first room's robots never fire; the next room's fire at the man, and a shot that reaches him costs a life", "[berserk]")
+TEST_CASE("the first room's robots never fire; the next room's fire at the scout, and a shot that reaches it costs a life", "[robothalls]")
 {
 	Play play;
 	play.begin(false);
@@ -501,17 +499,17 @@ TEST_CASE("the first room's robots never fire; the next room's fire at the man, 
 	}
 	REQUIRE(fired);
 
-	// Straight at him (<aim>), along one of the eight ways he is lined up on:
-	// towards his middle.
+	// Straight at it (<aim>), along one of the eight ways it is lined up on:
+	// towards its middle.
 	Object* shot = nullptr;
 	for (auto& object : play.game.getCurrentObjects())
 	{
 		if (object.objClass == "robotshot" && object.isVisible) { shot = &object; break; }
 	}
 	REQUIRE(shot);
-	const Vector2f toMan = (play.man().position + play.man().size * 0.5f) - (shot->position + shot->size * 0.5f);
-	const float along = (toMan.x * shot->velocity.x + toMan.y * shot->velocity.y)
-		/ (std::hypot(toMan.x, toMan.y) * std::hypot(shot->velocity.x, shot->velocity.y));
+	const Vector2f toScout = (play.scout().position + play.scout().size * 0.5f) - (shot->position + shot->size * 0.5f);
+	const float along = (toScout.x * shot->velocity.x + toScout.y * shot->velocity.y)
+		/ (std::hypot(toScout.x, toScout.y) * std::hypot(shot->velocity.x, shot->velocity.y));
 	CHECK(along > 0.99f);
 
 	// Nothing else fires while this is looked at: the robots' waits are random,
@@ -522,9 +520,9 @@ TEST_CASE("the first room's robots never fire; the next room's fire at the man, 
 		if (auto* clocks = play.game.clocksOf(object)) for (auto& timer : *clocks) { timer.counting = true; timer.secondsLeft = 100000.0; }
 	}
 
-	// And one that meets the man ends a life (a wall in the way would do as much).
-	play.man().variable.at("lives") = 3.0f;
-	play.man().position = { shot->position.x - 4.0f, shot->position.y - 8.0f };
+	// And one that meets the scout ends a life (a wall in the way would do as much).
+	play.scout().variable.at("lives") = 3.0f;
+	play.scout().position = { shot->position.x - 4.0f, shot->position.y - 8.0f };
 	const std::string shotName = shot->name;
 	play.frames(3);
 	CHECK(play.state() == "zapped");
@@ -533,13 +531,13 @@ TEST_CASE("the first room's robots never fire; the next room's fire at the man, 
 	CHECK_FALSE(play.game.find(shotName));
 }
 
-TEST_CASE("robots fire more often, and Otto comes sooner, the deeper the man has gone", "[berserk]")
+TEST_CASE("robots fire more often, and the warden comes sooner, the deeper the scout has gone", "[robothalls]")
 {
 	// A robot's wait is worked out when its timer starts, from player.depth:
 	// between 2.75 and 6.5 seconds at depth 1, between 0.8 and 2 at depth 12
 	// (every robot's first wait starts on the first frame of the room, so
-	// the depth is given before the man goes into room two and it counts one
-	// more). Otto's wait is 14 seconds, less the depth, but never under 6.
+	// the depth is given before the scout goes into room two and it counts one
+	// more). The warden's wait is 14 seconds, less the depth, but never under 6.
 	const auto firstShot = [](float depth)
 	{
 		Play play;
@@ -557,27 +555,27 @@ TEST_CASE("robots fire more often, and Otto comes sooner, the deeper the man has
 	CHECK(firstShot(0.0f) >= 155);
 	CHECK(firstShot(11.0f) <= 2 * 60 + 2);
 
-	const auto ottoAt = [](float depth)
+	const auto wardenAt = [](float depth)
 	{
 		Play play;
 		play.game.addTo({ "player", "depth" }, depth);
 		play.begin();
 		int frame = 0;
-		while (!play.object("otto").isVisible && frame < 2000)
+		while (!play.object("warden").isVisible && frame < 2000)
 		{
 			play.frames(1);
 			++frame;
 		}
 		return frame;
 	};
-	CHECK(ottoAt(0.0f) == Approx(14 * 60).margin(2));
-	CHECK(ottoAt(5.0f) == Approx(9 * 60).margin(2));
-	CHECK(ottoAt(20.0f) == Approx(6 * 60).margin(2));
+	CHECK(wardenAt(0.0f) == Approx(14 * 60).margin(2));
+	CHECK(wardenAt(5.0f) == Approx(9 * 60).margin(2));
+	CHECK(wardenAt(20.0f) == Approx(6 * 60).margin(2));
 }
 
 // ------------------------------------------------------------ rooms and exits
 
-TEST_CASE("walking through a gap leaves the room: the next room, the man in at the side opposite, that doorway shut", "[berserk]")
+TEST_CASE("walking through a gap leaves the room: the next room, the scout in at the side opposite, that doorway shut", "[robothalls]")
 {
 	Play play;
 	play.begin();
@@ -590,8 +588,8 @@ TEST_CASE("walking through a gap leaves the room: the next room, the man in at t
 	CHECK(play.room() == 2);
 	CHECK(play.variable("depth") == 1.0f);
 	CHECK(play.lives() == 3.0f);
-	CHECK(play.man().position.x > 500.0f);
-	CHECK(play.man().position.y == Approx(233));
+	CHECK(play.scout().position.x > 500.0f);
+	CHECK(play.scout().position.y == Approx(233));
 	CHECK(shut("eastdoor"));
 	CHECK_FALSE(shut("westdoor"));
 
@@ -599,34 +597,34 @@ TEST_CASE("walking through a gap leaves the room: the next room, the man in at t
 	// opens again.
 	play.leaveByTheTop();
 	CHECK(play.room() == 4);
-	CHECK(play.man().position.x == Approx(277));
-	CHECK(play.man().position.y > 380.0f);
+	CHECK(play.scout().position.x == Approx(277));
+	CHECK(play.scout().position.y > 380.0f);
 	CHECK(shut("southdoor"));
 	CHECK_FALSE(shut("eastdoor"));
 
 	// East of the bottom right is the bottom left, round the side.
 	play.leaveByTheRight();
 	CHECK(play.room() == 3);
-	CHECK(play.man().position.x < 40.0f);
+	CHECK(play.scout().position.x < 40.0f);
 	CHECK(shut("westdoor"));
 
 	// South of the bottom left is the top left, round the bottom.
 	play.leaveByTheBottom();
 	CHECK(play.room() == 1);
-	CHECK(play.man().position.y < 100.0f);
+	CHECK(play.scout().position.y < 100.0f);
 	CHECK(shut("northdoor"));
 	CHECK(play.variable("depth") == 4.0f);
 	CHECK(play.lives() == 3.0f);
 
-	// The shut doorway is electrified like the walls.
-	play.man().position.y = mazeTop + 20.0f;
+	// The shut doorway is live like the walls.
+	play.scout().position.y = mazeTop + 20.0f;
 	play.walk(KeyCode::W, 4);
 	play.frames(90); // zapped first, the room standing still
 	CHECK(play.lives() == 2.0f);
 	CHECK(play.room() == 1);
 }
 
-TEST_CASE("only the room the man is in plays: the others' robots are away and stand still", "[berserk]")
+TEST_CASE("only the room the scout is in plays: the others' robots are away and stand still", "[robothalls]")
 {
 	Play play;
 	play.begin();
@@ -646,7 +644,7 @@ TEST_CASE("only the room the man is in plays: the others' robots are away and st
 	CHECK(left.position.y == robotBefore.y);
 }
 
-TEST_CASE("a room left keeps where it was, and is put back as it started when the man comes in again", "[berserk]")
+TEST_CASE("a room left keeps where it was, and is put back as it started when the scout comes in again", "[robothalls]")
 {
 	Play play;
 	play.begin(false);
@@ -655,7 +653,7 @@ TEST_CASE("a room left keeps where it was, and is put back as it started when th
 	Object& robot = play.object(Play::robot(1, 1));
 	const Vector2f started = robot.position;
 	play.frames(200);
-	play.man().variable.at("lives") = 3.0f;
+	play.scout().variable.at("lives") = 3.0f;
 
 	// Away, it stands where it was left.
 	play.leaveByTheLeft();
@@ -674,7 +672,7 @@ TEST_CASE("a room left keeps where it was, and is put back as it started when th
 	CHECK(robot.position.y == Approx(started.y).margin(4));
 }
 
-TEST_CASE("a room with no robot left pays ten more for each destroyed in it, and leaving puts the count back", "[berserk]")
+TEST_CASE("a room with no robot left pays ten more for each destroyed in it, and leaving puts the count back", "[robothalls]")
 {
 	Play play;
 	play.begin();
@@ -699,7 +697,7 @@ TEST_CASE("a room with no robot left pays ten more for each destroyed in it, and
 	CHECK(play.score() == 40.0f);
 }
 
-TEST_CASE("three shots at three robots clear room one and make the bonus", "[berserk]")
+TEST_CASE("three shots at three robots clear room one and make the bonus", "[robothalls]")
 {
 	Play play;
 	play.begin();
@@ -716,7 +714,7 @@ TEST_CASE("three shots at three robots clear room one and make the bonus", "[ber
 	CHECK(play.score() == 3 * 50.0f + 30.0f);
 }
 
-TEST_CASE("coming round again, the rooms have their robots back", "[berserk]")
+TEST_CASE("coming round again, the rooms have their robots back", "[robothalls]")
 {
 	Play play;
 	play.begin();
@@ -728,34 +726,34 @@ TEST_CASE("coming round again, the rooms have their robots back", "[berserk]")
 	CHECK(play.robotsLeft(1) == 3);
 }
 
-// ----------------------------------------------------------------- Evil Otto
+// ----------------------------------------------------------------- the warden
 
-TEST_CASE("Evil Otto turns up after a while, and one touch costs the man a life", "[berserk]")
+TEST_CASE("the warden turns up after a while, and one touch costs the scout a life", "[robothalls]")
 {
 	Play play;
 	play.begin();
-	Object& otto = play.object("otto");
-	CHECK_FALSE(otto.isVisible);
+	Object& warden = play.object("warden");
+	CHECK_FALSE(warden.isVisible);
 
 	play.frames(13 * 60);
-	CHECK_FALSE(otto.isVisible);
+	CHECK_FALSE(warden.isVisible);
 	play.frames(2 * 60);
-	REQUIRE(otto.isVisible);
+	REQUIRE(warden.isVisible);
 
-	// He comes for the man (<chase>), and meeting him is the end of one life.
-	const auto apart = [&] { return std::hypot(otto.position.x - play.man().position.x, otto.position.y - play.man().position.y); };
+	// It comes for the scout (<chase>), and meeting it is the end of one life.
+	const auto apart = [&] { return std::hypot(warden.position.x - play.scout().position.x, warden.position.y - play.scout().position.y); };
 	const float before = apart();
 	play.frames(30);
 	CHECK(apart() < before - 25.0f);
-	play.placeMan(0, 1);
-	otto.position = { play.man().position.x + 20.0f, play.man().position.y - 2.0f };
-	otto.velocity = { 0.0f, 0.0f };
+	play.placeScout(0, 1);
+	warden.position = { play.scout().position.x + 20.0f, play.scout().position.y - 2.0f };
+	warden.velocity = { 0.0f, 0.0f };
 	play.walk(KeyCode::D, 4);
 	play.frames(90); // zapped first, the room standing still
 	CHECK(play.lives() == 2.0f);
 }
 
-TEST_CASE("each room's wait for Otto starts when the man comes in", "[berserk]")
+TEST_CASE("each room's wait for the warden starts when the scout comes in", "[robothalls]")
 {
 	Play play;
 	play.begin();
@@ -765,10 +763,10 @@ TEST_CASE("each room's wait for Otto starts when the man comes in", "[berserk]")
 	play.frames(10 * 60);
 	play.leaveByTheLeft();
 	REQUIRE(play.room() == 2);
-	Object& otto = play.object("otto");
-	REQUIRE_FALSE(otto.isVisible);
+	Object& warden = play.object("warden");
+	REQUIRE_FALSE(warden.isVisible);
 	int frame = 0;
-	while (!otto.isVisible && frame < 2000)
+	while (!warden.isVisible && frame < 2000)
 	{
 		play.frames(1);
 		++frame;
@@ -776,49 +774,49 @@ TEST_CASE("each room's wait for Otto starts when the man comes in", "[berserk]")
 	CHECK(frame == Approx(13 * 60).margin(6));
 }
 
-TEST_CASE("Otto comes at once and faster when every robot is gone, goes when the man leaves, and cannot be shot", "[berserk]")
+TEST_CASE("the warden comes at once and faster when every robot is gone, goes when the scout leaves, and cannot be shot", "[robothalls]")
 {
 	Play play;
 	play.begin();
-	CHECK_FALSE(play.object("otto").isVisible);
+	CHECK_FALSE(play.object("warden").isVisible);
 
 	play.killRobots(1);
 	play.frames(2);
-	REQUIRE(play.object("otto").isVisible);
-	CHECK(play.object("otto").variable.at("speed") == Approx(120.0f)); // and faster than when he lingers
+	REQUIRE(play.object("warden").isVisible);
+	CHECK(play.object("warden").variable.at("speed") == Approx(120.0f)); // and faster than when it lingers
 
-	// He goes when the man leaves the room, and room two's robots keep him away.
+	// It goes when the scout leaves the room, and room two's robots keep it away.
 	play.leaveByTheLeft();
 	CHECK(play.room() == 2);
-	CHECK(play.object("otto").variable.at("speed") == Approx(66.0f)); // and he is slow again
-	CHECK_FALSE(play.object("otto").isVisible);
+	CHECK(play.object("warden").variable.at("speed") == Approx(66.0f)); // and it is slow again
+	CHECK_FALSE(play.object("warden").isVisible);
 	play.frames(2);
-	CHECK_FALSE(play.object("otto").isVisible);
+	CHECK_FALSE(play.object("warden").isVisible);
 
-	// A shot meeting him is put away and he stays.
-	Object& otto = play.object("otto");
-	otto.isVisible = true;
-	otto.collisionsOn = true;
-	otto.velocity = { 0.0f, 0.0f };
-	play.placeMan(0, 1);
-	otto.position = { play.man().position.x + 60.0f, play.man().position.y - 2.0f };
+	// A shot meeting it is put away and it stays.
+	Object& warden = play.object("warden");
+	warden.isVisible = true;
+	warden.collisionsOn = true;
+	warden.velocity = { 0.0f, 0.0f };
+	play.placeScout(0, 1);
+	warden.position = { play.scout().position.x + 60.0f, play.scout().position.y - 2.0f };
 	play.walk(KeyCode::D, 1);
 	play.tap(KeyCode::Space);
 	play.frames(40);
-	CHECK(otto.isVisible);
+	CHECK(warden.isVisible);
 	CHECK(play.alive("bullet") == 0);
 	CHECK(play.lives() == 3.0f);
 }
 
-// ------------------------------------------------------------- score and men
+// ------------------------------------------------------------- score and lives
 
-TEST_CASE("an extra man at every two thousand points", "[berserk]")
+TEST_CASE("an extra life at every two thousand points", "[robothalls]")
 {
 	Play play;
 	play.begin();
 
-	// A robot is fifty points; the fortieth makes the man.
-	play.man().variable.at("lifepoints") = 1950.0f;
+	// A robot is fifty points; the fortieth makes the scout.
+	play.scout().variable.at("lifepoints") = 1950.0f;
 	play.shootRobot(Play::robot(1, 1));
 	CHECK(play.lives() == 4.0f);
 	CHECK(play.variable("lifepoints") == 0.0f);
@@ -826,14 +824,14 @@ TEST_CASE("an extra man at every two thousand points", "[berserk]")
 	CHECK(play.lives() == 4.0f);
 }
 
-TEST_CASE("no men left is game over, over the room standing still, and Space plays again", "[berserk]")
+TEST_CASE("no lives left is game over, over the room standing still, and Space plays again", "[robothalls]")
 {
 	Play play;
 	play.begin();
 	play.leaveByTheLeft();
 	REQUIRE(play.room() == 2);
 
-	play.man().variable.at("lives") = 1.0f;
+	play.scout().variable.at("lives") = 1.0f;
 	play.touchTheWall();
 	play.frames(92);
 	CHECK(play.state() == "over");
@@ -850,7 +848,7 @@ TEST_CASE("no men left is game over, over the room standing still, and Space pla
 	CHECK(play.game.currentScene("playing") == "playing.room1");
 }
 
-TEST_CASE("Pause pauses over the room standing still, and only Pause carries on", "[berserk]")
+TEST_CASE("Pause pauses over the room standing still, and only Pause carries on", "[robothalls]")
 {
 	Play play;
 	play.begin(false);
@@ -862,9 +860,9 @@ TEST_CASE("Pause pauses over the room standing still, and only Pause carries on"
 	play.frames(60);
 	CHECK(play.object(robot).position.x == standing.x);
 
-	// The room, the man and the score are drawn still under PAUSED.
+	// The room, the scout and the score are drawn still under PAUSED.
 	CHECK(play.game.isStill(play.object(robot)));
-	CHECK(play.game.isStill(play.man()));
+	CHECK(play.game.isStill(play.scout()));
 	CHECK(play.game.isStill(play.object(Play::inRoom(1, "maze.post.1"))));
 	CHECK_FALSE(play.game.isStill(play.object(Play::inRoom(2, "maze.post.1"))));
 	CHECK(play.game.isShown(play.object("paused")));
