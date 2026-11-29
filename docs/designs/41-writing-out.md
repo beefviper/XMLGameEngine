@@ -195,3 +195,21 @@ Each is an idea, to be weighed when the game that needs it is written out.
 
 - **A big verb can be small written out.** In the engine `<slide>` is a step-and-touch loop over every piece; for one list alone on its map it is a sort and a loop of about twenty lines. The cover is narrow on purpose: one list, alone on its map, its rule `<merge>` first.
 - **The order of the press is the reader's.** "Slide, and only when one moved the rest" reads in the code as `if (!slideTiles(...)) { return; }`, the same refused-verb rule every action keeps.
+
+## What Minefield added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A map piece with no letter, laid by `<spawn into>` | a list of spots (`mines`), filled while fewer than ten |
+| A piece with looks and numbers on every cell | a list of records (`Square`: spot, look, `open`, `mine`, `near`), its actions functions on one (`open(square)`) |
+| `<count around>` with nothing in it | the mines touching it, across, down or on a slant (`touching(a, b)`) |
+| `<trigger class action><around />` | the same function on each square touching it: the flood is plain recursion |
+| `<trigger class action>` with no `<around />` | the function on every square (`show(square)`) |
+| `<trigger class><here />` in the cursor's action | the square under the cursor told (`cursorOpen()`) |
+| `<track />` on `mouse.x` and `mouse.y` of a map piece | `mouse(at)`: the cursor to the cell under the pointer |
+| `mouse.left`, `mouse.right` in `<inputs>` | `click(button, pressed)`, pressing what a key presses |
+| looks of words, boxes and discs on a list | one `drawSquare` with a `switch` on the look |
+
+- **A flood fill is small when the rule says it.** The engine's flood is a rule calling itself on its neighbours, so written out it is a function calling itself; nothing about flood fills had to be taught.
+- **One name per thing in JavaScript.** A style and an action both called `flag` are two names in C++ (the style lives in `main.cpp`) but one in a page; the style takes `Style` after it only then.
+- **Writing it out found an engine fault.** A piece on cells kept the corner its first look put it at, so a number shown later sat at the top left of its cell; it now stays in the middle whatever its look.

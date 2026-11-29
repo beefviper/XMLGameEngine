@@ -13,7 +13,7 @@
     <xsl:variable name="action" select=".." />
     <xsl:variable name="object" select="ancestor::object[1]" />
     <xsl:variable name="by" select="$states/inputs//input/trigger[@object = $object/@name and @action = $action/@name]" />
-    <xsl:if test="count($action/*) != 1 or not($by) or $by[not(../@axis = 'mouse.x' or ../@axis = 'pad1.x')]">
+    <xsl:if test="count($action/*) != 1 or not($by) or $by[not(../@axis = 'mouse.x' or ../@axis = 'pad1.x' or (../@axis = 'mouse.y' and $object/parent::map))]">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;track /&gt; other than alone in an action the mouse or a stick triggers'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>

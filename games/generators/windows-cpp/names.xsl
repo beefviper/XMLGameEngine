@@ -181,9 +181,16 @@
        number of that name (left). -->
   <xsl:template name="action-name">
     <xsl:param name="action" />
+    <!-- whose action: the action's own owner, or what a trigger names, or
+         the one the trigger is in -->
+    <xsl:param name="owner" select="self::action/../.. | ($everything | $map-pieces | $map-lists)[@name = current()[self::trigger]/@object] | self::trigger[not(@object)]/ancestor::*[actions][1]" />
     <xsl:choose>
       <xsl:when test="/game/variables/variable[@name = $action]">
         <xsl:call-template name="camel"><xsl:with-param name="name" select="concat((//actions/action[@name = $action])[1]/../../@name, ' ', $action)" /></xsl:call-template>
+      </xsl:when>
+      <!-- a thing's action named as one of a map's lists' is named for its owner too: cursorOpen() beside open(square) -->
+      <xsl:when test="$owner and count($owner | $map-lists) != count($map-lists) and $map-lists/actions/action[@name = $action]">
+        <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($owner/@name, ' ', $action)" /></xsl:call-template>
       </xsl:when>
       <xsl:otherwise><xsl:call-template name="camel"><xsl:with-param name="name" select="$action" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>

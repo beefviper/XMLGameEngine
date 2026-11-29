@@ -150,7 +150,7 @@
   <xsl:template match="member/variables | member/sprite" mode="covers" priority="2">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;', local-name(), '&gt; of a member')" /></xsl:call-template>
   </xsl:template>
-  <xsl:template match="text[count(content) &gt; 1 or count(number) &gt; 1 or number/following-sibling::content
+  <xsl:template match="text[count(content) &gt; 2 or count(number) &gt; 1 or (number/following-sibling::content and not(*[1][self::content]))
         or (not(content | number) and not(parent::sprite/parent::group[rows]/row/sprite/text/content))] | text[not(@style)][not(parent::sprite/parent::row)]
       | row/sprite/text[@style or count(content) != 1 or number] | style[font or (not(size) and @name = //text/@style)]" mode="covers" priority="2">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'a text other than a &lt;content&gt;, a &lt;number&gt; or the two in a style with a size'" /></xsl:call-template>
@@ -176,8 +176,10 @@
   </xsl:template>
   <!-- The mouse, or pad 1's stick, across the window, steering a thing. -->
   <xsl:template match="input[@axis]" mode="covers" priority="3">
-    <xsl:if test="(@axis != 'mouse.x' and @axis != 'pad1.x') or * [not(self::trigger)] or count(trigger) != 1
-        or not($things[@name = current()/trigger/@object]/actions/action[@name = current()/trigger/@action][count(*) = 1]/track[not(node())])">
+    <xsl:variable name="piece" select="$map-pieces[@name = current()/trigger/@object]" />
+    <xsl:if test="* [not(self::trigger)] or count(trigger) != 1
+        or ((@axis != 'mouse.x' and @axis != 'pad1.x') and not(@axis = 'mouse.y' and $piece))
+        or not(($things | $piece)[@name = current()/trigger/@object]/actions/action[@name = current()/trigger/@action][count(*) = 1]/track[not(node())])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'an axis other than mouse.x or pad1.x steering a thing by &lt;track /&gt;'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -261,10 +263,10 @@
 
   <!-- A grid's cells, any of them (highest, lowest) or how many (count). -->
   <xsl:template match="conditions/condition/@total | conditions/condition/condition/@total" mode="covers" priority="2">
-    <xsl:variable name="list" select="$record-lists[@class = current()/../@class]" />
+    <xsl:variable name="list" select="$map-lists[@class = current()/../@class]" />
     <xsl:if test="$list">
-      <!-- of a map's list: any, every, how many, or a number of theirs added up -->
-      <xsl:if test="../@object or not(. = 'highest' or . = 'lowest' or . = 'count' or . = 'sum') or (. = 'count') = boolean(../@variable)
+      <!-- of a map's list: any, every, how many, or a number of theirs added up; a plain list how many -->
+      <xsl:if test="(. != 'count' and count($list | $record-lists) != count($record-lists)) or ../@object or not(. = 'highest' or . = 'lowest' or . = 'count' or . = 'sum') or (. = 'count') = boolean(../@variable)
           or (. != 'count' and not($list/variables/variable[@name = current()/../@variable])) or ((. = 'highest' or . = 'lowest') and ../*[self::equal or self::unequal])">
         <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('total=', $quote, ., $quote, ' on a list of a map other than the highest, lowest or sum of a number of its own, or how many')" /></xsl:call-template>
       </xsl:if>
@@ -403,11 +405,17 @@
     <xsl:apply-templates select="@* | * | text()" mode="covers" />
   </xsl:template>
   <!-- a piece's look: a rectangle or a circle of one colour -->
-  <xsl:template match="map/group[count(sprite) != 1][not(sprite[2]) or sprite[not(@name) or not(rectangle)]
-        or sprite/rectangle[normalize-space(width) != normalize-space(../../sprite[1]/rectangle/width) or normalize-space(height) != normalize-space(../../sprite[1]/rectangle/height)]]
-      | map/object[count(sprite) != 1] | map/*/sprite[not(rectangle or circle or text[@style and count(*) = 1 and number[count(*) = 1 and self]]) or count(*) != 1 or @*[local-name() != 'name' or count(../../sprite) = 1]]" mode="covers" priority="3">
+  <xsl:template match="map/group[count(sprite) != 1][not(sprite[2]) or sprite[not(@name) or not(rectangle or circle or text[@style and count(*) = 1 and content])]]
+      | map/object[count(sprite) != 1]
+      | map/*/sprite[not(rectangle or circle or text[@style and count(*) = 1 and number[count(*) = 1 and self]] or text[@style and count(*) = 1 and content][../../sprite[2]] or bitmap[@from and not(node())][parent::sprite/parent::object])
+          or count(*) != 1 or @*[local-name() != 'name' or count(../../sprite) = 1]]" mode="covers" priority="3">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'a piece of a map other than a rectangle or a circle, or the looks of a list other than rectangles alike but for their colour'" /></xsl:call-template>
   </xsl:template>
+  <!-- a list of looks each a rectangle, a circle or words in a style
+       (Minefield's squares), drawn by its look; a piece a picture -->
+  <xsl:template match="map/group[sprite[2]]/sprite/text[@style and count(*) = 1 and content] | map/object/sprite/bitmap[@from and not(node())]" mode="covers" priority="2" />
+  <!-- a list never drawn: Minefield's mines -->
+  <xsl:template match="map/group/hidden[not(node() or @*)]" mode="covers" priority="2" />
   <!-- or its own number in a style: Doubles' tiles -->
   <xsl:template match="map/group/sprite/text[@style and count(*) = 1 and number[count(*) = 1 and self[not(* or @*)]]][count(../../sprite) = 1]" mode="covers" priority="2" />
   <xsl:template match="map/*/sprite/circle | circle/radius | circle/color" mode="covers" priority="2">
@@ -442,8 +450,9 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="map/object/actions/action" mode="covers" priority="2">
-    <xsl:if test="(go and (*[not(self::go)] or count(go) != 1)) or (hop and (count(hop) != 1 or *[1][not(self::hop)])) or not(go or hop)">
-      <xsl:call-template name="gap"><xsl:with-param name="what" select="'an action of a piece of a map other than one &lt;go&gt;, or a &lt;hop&gt; and what follows it'" /></xsl:call-template>
+    <xsl:if test="(go and (*[not(self::go)] or count(go) != 1)) or (hop and (count(hop) != 1 or *[1][not(self::hop)])) or (track and count(*) != 1)
+        or (trigger[@class] and *[1][not(self::trigger)]) or not(go or hop or track or trigger[@class])">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'an action of a piece of a map other than one &lt;go&gt;, a &lt;hop&gt; and what follows it, a &lt;track /&gt;, or a &lt;trigger&gt; of what is in its cell and what follows it'" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="@* | *" mode="covers" />
   </xsl:template>
@@ -540,7 +549,8 @@
   <xsl:template mode="covers" match="input/button/text() | input/@button" priority="2">
     <xsl:variable name="button"><xsl:call-template name="button-of"><xsl:with-param name="button" select="(self::text()/.. | self::*)[1] | self::text()/.." /></xsl:call-template></xsl:variable>
     <xsl:variable name="padded" select="starts-with($button, 'pad1.') or starts-with($button, 'pad2.')" />
-    <xsl:if test="starts-with($button, 'mouse') or (starts-with($button, 'pad') and not($padded))
+    <xsl:if test="(starts-with($button, 'mouse') and not(($button = 'mouse.left' or $button = 'mouse.right') and ancestor::input[1][not(trigger) or trigger/@action = $hoppers/actions/action/@name]))
+        or (starts-with($button, 'pad') and not($padded))
         or translate($button, concat($lower, $digits, '.'), '') != ''">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('the button ', $quote, $button, $quote)" /></xsl:call-template>
     </xsl:if>

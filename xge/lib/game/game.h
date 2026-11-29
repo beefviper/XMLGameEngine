@@ -246,11 +246,14 @@ namespace xge
 		// How it started (Parts::starts); startFor gives it one.
 		const Moment& startOf(const Object& object) const noexcept { return xge::startOf(objectParts, object); }
 		// Its look of that name, its timers that follow it started over
-		// (showLookNamed); false if it has none.
+		// (showLookNamed); false if it has none. A piece on cells stays in
+		// the middle of its cell whatever the size of the new look.
 		bool showLook(Object& object, Name name)
 		{
+			const Vector2f middle = object.position + object.size * 0.5f;
 			const bool shown = showLookNamed(objectParts, object, name);
 			if (shown && objectParts.boundTexts.has(object.id)) { relabel(object); }
+			if (shown && object.onCells) { object.position = middle - object.size * 0.5f; }
 			return shown;
 		}
 		// How far each of its timers has counted: none for one without.

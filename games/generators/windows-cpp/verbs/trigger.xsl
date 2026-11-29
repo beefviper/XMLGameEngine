@@ -30,6 +30,68 @@
     </xsl:if>
   </xsl:template>
 
+  <!-- covered: in an action of a map's list, another of its own on itself,
+       on each of it around it, or an action of a list on each of that -->
+  <xsl:template match="map/group/actions/action//trigger[@action and not(node()) and not(@class)] | map/group/actions/action//trigger[@action and @class and not(@object)][count(*) = 1][around[not(node() or @*)]]" mode="covers">
+    <xsl:variable name="list" select="ancestor::group[1]" />
+    <xsl:if test="(@object and not($map-lists[@name = current()/@object]/actions/action[@name = current()/@action]))
+        or (not(@object) and not($list/actions/action[@name = current()/@action])) or (@class and @class != $list/@class)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;trigger&gt; of ', $quote, @action, $quote, ' in a list', $quote, 's action, not its own or a list', $quote, 's')" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="trigger/@class" mode="covers" />
+  <!-- its own: reveal(square); each of it around it: open(other) -->
+  <xsl:template match="map/group/actions/action//trigger[not(@object)]" mode="cell">
+    <xsl:param name="who" />
+    <xsl:choose>
+      <xsl:when test="around">
+        <xsl:variable name="list" select="ancestor::group[1]" />
+        <xsl:text>for (</xsl:text>
+        <xsl:for-each select="$list"><xsl:call-template name="map-piece-type" /></xsl:for-each>
+        <xsl:text>&amp; other : </xsl:text>
+        <xsl:call-template name="object-name"><xsl:with-param name="object" select="$list" /></xsl:call-template>
+        <xsl:value-of select="concat(') { if (touching(other.spot, ', $who, '.spot)) { ')" />
+        <xsl:call-template name="action-name"><xsl:with-param name="action" select="@action" /></xsl:call-template>
+        <xsl:text>(other); } }</xsl:text>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:call-template name="action-name"><xsl:with-param name="action" select="@action" /></xsl:call-template>
+        <xsl:value-of select="concat('(', $who, ');')" />
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <!-- each of a list: for (Square& other : squares) { show(other); } -->
+  <xsl:template match="map/group/actions/action//trigger[@object]" mode="cell">
+    <xsl:variable name="list" select="$map-lists[@name = current()/@object]" />
+    <xsl:text>for (</xsl:text>
+    <xsl:for-each select="$list"><xsl:call-template name="map-piece-type" /></xsl:for-each>
+    <xsl:text>&amp; other : </xsl:text>
+    <xsl:call-template name="object-name"><xsl:with-param name="object" select="$list" /></xsl:call-template>
+    <xsl:text>) { </xsl:text>
+    <xsl:call-template name="action-name"><xsl:with-param name="action" select="@action" /></xsl:call-template>
+    <xsl:text>(other); }</xsl:text>
+  </xsl:template>
+
+  <!-- covered: in a map piece's action, the action of a list's piece in
+       its cell: if (const auto square = ...; square != squares.end()) { open(*square); } -->
+  <xsl:template match="map/object/actions/action/trigger[@action and @class and not(@object)][count(*) = 1][here[not(node() or @*)]]" mode="covers">
+    <xsl:variable name="list" select="$record-lists[@class = current()/@class]" />
+    <xsl:if test="count($list) != 1 or not($list/actions/action[@name = current()/@action]) or preceding-sibling::*">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;trigger&gt; by a map piece other than first, of the action of a list with numbers in its cell'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="map/object/actions/action/trigger[@class]" mode="do">
+    <xsl:variable name="list" select="$record-lists[@class = current()/@class]" />
+    <xsl:variable name="one"><xsl:call-template name="map-one-name"><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="named"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$list" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="piece"><xsl:call-template name="object-name"><xsl:with-param name="object" select="ancestor::object[1]" /></xsl:call-template></xsl:variable>
+    <xsl:value-of select="concat('if (const auto ', $one, ' = std::find_if(', $named, '.begin(), ', $named, '.end(), [&amp;](const ')" />
+    <xsl:for-each select="$list"><xsl:call-template name="map-piece-type" /></xsl:for-each>
+    <xsl:value-of select="concat('&amp; one) { return one.spot == ', $piece, '; }); ', $one, ' != ', $named, '.end()) { ')" />
+    <xsl:call-template name="action-name"><xsl:with-param name="action" select="@action" /><xsl:with-param name="owner" select="$list" /></xsl:call-template>
+    <xsl:value-of select="concat('(*', $one, '); }')" />
+  </xsl:template>
+
   <!-- an action of one of a map's lists: look(*crate) -->
   <xsl:template match="map/group/collisions/collision/trigger[not(@object)]" mode="cell">
     <xsl:param name="who" />

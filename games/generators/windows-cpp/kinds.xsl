@@ -78,7 +78,7 @@
 
   <!-- Pictures: bitmaps of the game's things, square pixels a row a line. -->
   <xsl:variable name="pictures" select="/game/pictures/bitmap[@name = ($everything | $fired)/sprite/bitmap/@from or @name = $everything/parent::group/sprite/bitmap/@from
-      or @name = $grids/descendant::bitmap/@from]" />
+      or @name = $grids/descendant::bitmap/@from or @name = $cell-maps/*/sprite/bitmap/@from]" />
 
   <!-- Rows of words: a group of texts, a row's words each. -->
   <xsl:variable name="text-rows" select="$states/objects/group[not(member)][sprite/text]" />

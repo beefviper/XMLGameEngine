@@ -607,15 +607,15 @@
     <xsl:text>&#9;&#9;&#9;{ return a.spot.column * way.column + a.spot.row * way.row &gt; b.spot.column * way.column + b.spot.row * way.row; });&#10;</xsl:text>
     <xsl:text>&#9;&#9;std::vector&lt;Spot&gt; made; // where one took another in this slide&#10;</xsl:text>
     <xsl:text>&#9;&#9;bool moved = false;&#10;</xsl:text>
-    <xsl:value-of select="concat('&#9;&#9;for (auto ', $one, ' = ', $named, '.begin(); ', $one, ' != ', $named, '.end(); ++', $one, ')&#10;&#9;&#9;{&#10;')" />
-    <xsl:value-of select="concat('&#9;&#9;&#9;if (', $one, '-&gt;', $number, ' == 0) { continue; } // taken in already&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;for (', $type, '&amp; ', $one, ' : ', $named, ')&#10;&#9;&#9;{&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;if (', $one, '.', $number, ' == 0) { continue; } // taken in already&#10;')" />
     <xsl:text>&#9;&#9;&#9;for (;;)&#10;&#9;&#9;&#9;{&#10;</xsl:text>
-    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;const Spot next{ ', $one, '-&gt;spot.column + way.column, ', $one, '-&gt;spot.row + way.row };&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;const Spot next{ ', $one, '.spot.column + way.column, ', $one, '.spot.row + way.row };&#10;')" />
     <xsl:value-of select="concat('&#9;&#9;&#9;&#9;if (next.column &lt; 0 || next.row &lt; 0 || next.column &gt;= ', $map-name, 'Columns || next.row &gt;= ', $map-name, 'Rows) { break; }&#10;')" />
     <xsl:value-of select="concat('&#9;&#9;&#9;&#9;const auto met = std::find_if(', $named, '.begin(), ', $named, '.end(), [&amp;](const ', $type, '&amp; other) { return other.spot == next &amp;&amp; other.', $number, ' != 0; });&#10;')" />
     <xsl:value-of select="concat('&#9;&#9;&#9;&#9;if (met != ', $named, '.end())&#10;&#9;&#9;&#9;&#9;{&#10;')" />
-    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;&#9;if (met-&gt;', $number, ' != ', $one, '-&gt;', $number, ' || contains(made, next) || contains(made, ', $one, '-&gt;spot)) { break; }&#10;')" />
-    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;&#9;', $one, '-&gt;', $number, ' += met-&gt;', $number, ';&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;&#9;if (met-&gt;', $number, ' != ', $one, '.', $number, ' || contains(made, next) || contains(made, ', $one, '.spot)) { break; }&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;&#9;', $one, '.', $number, ' += met-&gt;', $number, ';&#10;')" />
     <xsl:value-of select="concat('&#9;&#9;&#9;&#9;&#9;met-&gt;', $number, ' = 0; // taken away below&#10;')" />
     <xsl:text>&#9;&#9;&#9;&#9;&#9;made.push_back(next);&#10;</xsl:text>
     <xsl:for-each select="$rule/merge/following-sibling::*">
@@ -624,7 +624,7 @@
       <xsl:text>&#10;</xsl:text>
     </xsl:for-each>
     <xsl:text>&#9;&#9;&#9;&#9;}&#10;</xsl:text>
-    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;', $one, '-&gt;spot = next;&#10;&#9;&#9;&#9;&#9;moved = true;&#10;&#9;&#9;&#9;}&#10;&#9;&#9;}&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;', $one, '.spot = next;&#10;&#9;&#9;&#9;&#9;moved = true;&#10;&#9;&#9;&#9;}&#10;&#9;&#9;}&#10;')" />
     <xsl:value-of select="concat('&#9;&#9;std::erase_if(', $named, ', [](const ', $type, '&amp; ', $one, ') { return ', $one, '.', $number, ' == 0; });&#10;')" />
     <xsl:text>&#9;&#9;return moved;&#10;&#9;}&#10;</xsl:text>
   </xsl:template>
@@ -748,7 +748,7 @@
   <!-- The drawing of a map's pieces, each in the middle of its cell. -->
   <xsl:template name="map-draw-lines">
     <xsl:variable name="map"><xsl:call-template name="type-word"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:variable>
-    <xsl:for-each select="group | object">
+    <xsl:for-each select="group[not(hidden)] | object">
       <xsl:variable name="named"><xsl:call-template name="object-name" /></xsl:variable>
       <xsl:variable name="record" select="count(. | $record-lists) = count($record-lists)" />
       <xsl:variable name="one"><xsl:call-template name="map-one-name" /></xsl:variable>
@@ -762,6 +762,25 @@
       </xsl:variable>
       <xsl:variable name="shape">
         <xsl:choose>
+          <xsl:when test="count(. | $looked-lists) = count($looked-lists)">
+            <xsl:text>draw</xsl:text>
+            <xsl:call-template name="record-name" />
+            <xsl:value-of select="concat('(picture, ', $one, ');')" />
+          </xsl:when>
+          <xsl:when test="sprite/bitmap">
+            <xsl:variable name="bitmap" select="/game/pictures/bitmap[@name = current()/sprite/bitmap/@from]" />
+            <xsl:variable name="style" select="/game/styles/style[@name = $bitmap/@style]" />
+            <xsl:variable name="scale" select="normalize-space(($bitmap/scale | $style/scale)[1])" />
+            <xsl:variable name="size" select="concat('{ ', string-length(normalize-space($bitmap/row[1])) * $scale, ', ', count($bitmap/row) * $scale, ' }')" />
+            <xsl:text>picture.pixels(</xsl:text>
+            <xsl:call-template name="picture-name"><xsl:with-param name="bitmap" select="$bitmap" /></xsl:call-template>
+            <xsl:value-of select="concat(', on', $map, '(', $spot, ', ', $size, '), ', $size)" />
+            <xsl:if test="($bitmap/color | $style/color)[not(@char)]">
+              <xsl:text>, </xsl:text>
+              <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(($bitmap/color[not(@char)] | $style/color)[1])" /></xsl:call-template>
+            </xsl:if>
+            <xsl:text>);</xsl:text>
+          </xsl:when>
           <xsl:when test="sprite/text">
             <!-- its own number, in the middle of its cell -->
             <xsl:variable name="style"><xsl:call-template name="camel"><xsl:with-param name="name" select="sprite/text/@style" /></xsl:call-template></xsl:variable>
@@ -824,9 +843,58 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- Lists whose looks differ in more than colour: drawn by a function each. -->
+  <xsl:variable name="looked-lists" select="$map-lists[not(hidden)][sprite[2]][sprite[not(rectangle)] or sprite/rectangle[normalize-space(width) != normalize-space(../../sprite[1]/rectangle/width) or normalize-space(height) != normalize-space(../../sprite[1]/rectangle/height)]]" />
+
+  <!-- drawSquare(): one of a list as its look draws it, in the middle of its cell. -->
+  <xsl:template name="map-look-functions">
+    <xsl:for-each select="$looked-lists">
+      <xsl:variable name="list" select="." />
+      <xsl:variable name="one"><xsl:call-template name="map-one-name" /></xsl:variable>
+      <xsl:variable name="type"><xsl:call-template name="record-name" /></xsl:variable>
+      <xsl:variable name="map"><xsl:call-template name="type-word"><xsl:with-param name="name" select="../@name" /></xsl:call-template></xsl:variable>
+      <xsl:value-of select="concat('&#10;&#9;// One of the ', @name, ' as its look draws it, in the middle of its cell.&#10;&#9;void draw', $type, '(Picture&amp; picture, const ', $type, '&amp; ', $one, ')&#10;&#9;{&#10;')" />
+      <xsl:value-of select="concat('&#9;&#9;switch (', $one, '.look)&#10;&#9;&#9;{&#10;')" />
+      <xsl:for-each select="sprite">
+        <xsl:text>&#9;&#9;case </xsl:text>
+        <xsl:call-template name="look-name"><xsl:with-param name="object" select="$list" /><xsl:with-param name="look" select="@name" /></xsl:call-template>
+        <xsl:text>: </xsl:text>
+        <xsl:choose>
+          <xsl:when test="text">
+            <xsl:variable name="style"><xsl:call-template name="camel"><xsl:with-param name="name" select="text/@style" /></xsl:call-template></xsl:variable>
+            <xsl:variable name="words"><xsl:call-template name="string"><xsl:with-param name="text" select="text/content" /></xsl:call-template></xsl:variable>
+            <xsl:value-of select="concat('picture.text(', $words, ', ', $style, ', on', $map, '(', $one, '.spot, picture.measure(', $words, ', ', $style, ')));')" />
+          </xsl:when>
+          <xsl:when test="circle">
+            <xsl:value-of select="concat('picture.disc(on', $map, '(', $one, '.spot, {}), ')" />
+            <xsl:call-template name="value"><xsl:with-param name="node" select="circle/radius" /></xsl:call-template>
+            <xsl:text>, </xsl:text>
+            <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(circle/color)" /></xsl:call-template>
+            <xsl:text>);</xsl:text>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:variable name="size">
+              <xsl:text>{ </xsl:text>
+              <xsl:call-template name="value"><xsl:with-param name="node" select="rectangle/width" /></xsl:call-template>
+              <xsl:text>, </xsl:text>
+              <xsl:call-template name="value"><xsl:with-param name="node" select="rectangle/height" /></xsl:call-template>
+              <xsl:text> }</xsl:text>
+            </xsl:variable>
+            <xsl:value-of select="concat('picture.box(on', $map, '(', $one, '.spot, ', $size, '), ', $size, ', ')" />
+            <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(rectangle/color)" /></xsl:call-template>
+            <xsl:text>);</xsl:text>
+          </xsl:otherwise>
+        </xsl:choose>
+        <xsl:text> break;&#10;</xsl:text>
+      </xsl:for-each>
+      <xsl:text>&#9;&#9;}&#10;&#9;}&#10;</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
+
   <!-- onField(): where something that big sits, in the middle of its cell. -->
   <xsl:template name="map-place-functions">
-    <xsl:for-each select="$cell-maps">
+    <!-- the maps with something drawn on them -->
+    <xsl:for-each select="$cell-maps[group[not(hidden)] | object]">
       <xsl:variable name="map"><xsl:call-template name="object-name" /></xsl:variable>
       <xsl:value-of select="concat('&#10;&#9;// Where something that big sits on the ', @name, ': in the middle of its cell.&#10;&#9;sf::Vector2f on')" />
       <xsl:call-template name="type-word"><xsl:with-param name="name" select="@name" /></xsl:call-template>

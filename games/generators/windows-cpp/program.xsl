@@ -255,6 +255,7 @@ namespace
       </xsl:if>
     </xsl:if>
     <xsl:call-template name="map-place-functions" />
+    <xsl:call-template name="map-look-functions" />
     <xsl:if test="$colored-pictures">
       <xsl:call-template name="palettes" />
     </xsl:if>
@@ -389,6 +390,14 @@ int main(</xsl:text>
 </xsl:text>
     <xsl:if test="$mouse-input[@axis = 'mouse.x']">
       <xsl:text>			if (const auto* moved = event-&gt;getIf&lt;sf::Event::MouseMoved&gt;()) { game.mouse(window.mapPixelToCoords(moved-&gt;position).x); }&#10;</xsl:text>
+    </xsl:if>
+    <xsl:if test="$pointing">
+      <xsl:text>			if (const auto* moved = event-&gt;getIf&lt;sf::Event::MouseMoved&gt;()) { game.mouse(window.mapPixelToCoords(moved-&gt;position)); }&#10;</xsl:text>
+    </xsl:if>
+    <xsl:if test="$uses-clicks">
+      <xsl:text>			if (const auto* click = event-&gt;getIf&lt;sf::Event::MouseButtonPressed&gt;()) { game.click(click-&gt;button, true); }
+			if (const auto* click = event-&gt;getIf&lt;sf::Event::MouseButtonReleased&gt;()) { game.click(click-&gt;button, false); }
+</xsl:text>
     </xsl:if>
     <xsl:if test="$stick-input">
       <xsl:text>			// pad 1's stick across, -100 to 100, is the mouse across the window
@@ -1127,6 +1136,14 @@ int main(</xsl:text>
             <xsl:text> : </xsl:text>
           </xsl:for-each>
           <xsl:call-template name="string"><xsl:with-param name="text" select="sprite[1]/text/content" /></xsl:call-template>
+        </xsl:when>
+        <xsl:when test="sprite/text/number/following-sibling::content">
+          <!-- words, the number, words: "flags " + std::to_string(game.status.flags) + " of 10" -->
+          <xsl:call-template name="string"><xsl:with-param name="text" select="sprite/text/content[1]" /></xsl:call-template>
+          <xsl:text> + </xsl:text>
+          <xsl:call-template name="number-words"><xsl:with-param name="number" select="sprite/text/number" /></xsl:call-template>
+          <xsl:text> + </xsl:text>
+          <xsl:call-template name="string"><xsl:with-param name="text" select="sprite/text/content[2]" /></xsl:call-template>
         </xsl:when>
         <xsl:when test="sprite/text/number and sprite/text/content">
           <xsl:call-template name="string"><xsl:with-param name="text" select="concat(normalize-space(sprite/text/content), ' ')" /></xsl:call-template>

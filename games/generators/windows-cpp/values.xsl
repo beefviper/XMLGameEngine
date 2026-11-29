@@ -43,6 +43,12 @@
         <xsl:call-template name="value"><xsl:with-param name="node" select="$tag/max" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
         <xsl:text>)</xsl:text>
       </xsl:when>
+      <xsl:when test="$op = 'self' and count($self | $map-lists) = count($map-lists)">
+        <!-- a number of one of a map's list: square.open -->
+        <xsl:call-template name="map-one-name"><xsl:with-param name="list" select="$self" /></xsl:call-template>
+        <xsl:text>.</xsl:text>
+        <xsl:call-template name="camel"><xsl:with-param name="name" select="normalize-space($tag)" /></xsl:call-template>
+      </xsl:when>
       <xsl:when test="$op = 'self' and $self/self::group">
         <!-- a number of a grid's cell or a group's member, in the loop over them -->
         <xsl:call-template name="loop-name"><xsl:with-param name="group" select="$self" /></xsl:call-template>
@@ -278,6 +284,12 @@
     <xsl:param name="path" />
     <xsl:param name="self" />
     <xsl:choose>
+      <xsl:when test="count($self | $map-lists) = count($map-lists) and not(contains($path, '.'))">
+        <!-- of one of a map's list: square.open -->
+        <xsl:call-template name="map-one-name"><xsl:with-param name="list" select="$self" /></xsl:call-template>
+        <xsl:text>.</xsl:text>
+        <xsl:call-template name="camel"><xsl:with-param name="name" select="$path" /></xsl:call-template>
+      </xsl:when>
       <xsl:when test="$self/self::group and not(contains($path, '.'))">
         <!-- of the member or cell the loop is at -->
         <xsl:call-template name="loop-name"><xsl:with-param name="group" select="$self" /></xsl:call-template>

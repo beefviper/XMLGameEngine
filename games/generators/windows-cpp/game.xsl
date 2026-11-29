@@ -24,7 +24,7 @@
   <xsl:variable name="class"><xsl:call-template name="class-name" /></xsl:variable>
   <xsl:variable name="inputs" select="$states/inputs//input" />
   <!-- actions a key presses once, each a function: those that hop or fire -->
-  <xsl:variable name="pressed" select="($everything/actions/action | $states/objects/group/actions/action)[hop or fire or slide] | $goers/actions/action[go] | $hoppers/actions/action" />
+  <xsl:variable name="pressed" select="($everything/actions/action | $states/objects/group/actions/action)[hop or fire or slide] | $goers/actions/action[go] | $hoppers/actions/action[not(track)]" />
   <xsl:variable name="held-inputs" select="$inputs[trigger][not(trigger/@action = $pressed/@name)]" />
   <xsl:variable name="press-inputs" select="$inputs[not(trigger) or trigger/@action = $pressed/@name]" />
   <xsl:variable name="held-list">
@@ -41,6 +41,10 @@
     </xsl:for-each>
   </xsl:variable>
   <xsl:variable name="uses-pads" select="boolean(exsl:node-set($all-list)/b[starts-with(., 'pad')])" />
+  <!-- cells meeting on a slant too: touching() -->
+  <xsl:variable name="touching" select="boolean($map-lists//*[self::count or self::trigger]/around[not(*)])" />
+  <!-- mouse buttons pressed: click() -->
+  <xsl:variable name="uses-clicks" select="boolean(exsl:node-set($all-list)/b[starts-with(., 'mouse.')])" />
   <xsl:variable name="computer" select="$played/computer" />
   <xsl:variable name="moved" select="$things[@name = $held-inputs/trigger/@object]" />
   <xsl:variable name="owners" select="$taken[count(. | $things) = count($things)] | $shared[count(. | $things) = count($things)] | $played/objects/object[count(. | $things) = count($things)] | $played/objects/group[member[count(. | $things) = count($things)]]" />
@@ -94,7 +98,9 @@
   <xsl:variable name="uses-angles" select="boolean($everything//sine | $everything//cosine | $deflects)" />
   <xsl:variable name="touch-bounces" select="$played/objects/object/collisions/collision[not(@edge)]/bounce" />
   <!-- the mouse, or pad 1's stick, steering a thing across: mouse() -->
-  <xsl:variable name="mouse-input" select="$states/inputs//input[@axis = 'mouse.x' or @axis = 'pad1.x']" />
+  <xsl:variable name="mouse-input" select="$states/inputs//input[@axis = 'mouse.x' or @axis = 'pad1.x'][not(trigger/@object = $map-pieces/@name)]" />
+  <!-- the mouse pointing a piece of a map to a cell: mouse(at) -->
+  <xsl:variable name="pointing" select="$states/inputs//input[@axis = 'mouse.x' or @axis = 'mouse.y'][trigger/@object = $map-pieces/@name]" />
   <xsl:variable name="stick-input" select="$mouse-input[@axis = 'pad1.x']" />
   <!-- the actions rules run, each a function of the game's -->
   <xsl:variable name="called" select="$everything/actions/action[count(. | $pressed) != count($pressed)][@name = //trigger[not(parent::input)]/@action]" />
@@ -110,6 +116,7 @@
 #include &lt;SFML/System/Vector2.hpp&gt;
 #include &lt;SFML/Window/Keyboard.hpp&gt;
 </xsl:text>
+    <xsl:if test="$uses-clicks"><xsl:text>#include &lt;SFML/Window/Mouse.hpp&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$uses-random or $kept or $screens or $sounds or $grids or $pictures or $fired or $scenes or $cell-maps or $once-timers">
       <xsl:text>&#10;</xsl:text>
       <xsl:if test="$scenes"><xsl:text>#include &lt;cstddef&gt;&#10;</xsl:text></xsl:if>
@@ -221,8 +228,14 @@
     <xsl:if test="$uses-pads">
       <xsl:text>&#9;&#9;void pad(unsigned pad, PadButton button, bool pressed);&#10;</xsl:text>
     </xsl:if>
+    <xsl:if test="$uses-clicks">
+      <xsl:text>&#9;&#9;void click(sf::Mouse::Button button, bool pressed);&#10;</xsl:text>
+    </xsl:if>
     <xsl:if test="$mouse-input">
       <xsl:text>&#9;&#9;void mouse(float x);&#10;</xsl:text>
+    </xsl:if>
+    <xsl:if test="$pointing">
+      <xsl:text>&#9;&#9;void mouse(sf::Vector2f at);&#10;</xsl:text>
     </xsl:if>
     <xsl:text>&#9;&#9;void frame(float elapsed);&#10;</xsl:text>
     <xsl:if test="$screens or $sounds or $scenes">
@@ -490,12 +503,12 @@
     <xsl:call-template name="header"><xsl:with-param name="file" select="concat($name, '.cpp')" /></xsl:call-template>
     <xsl:value-of select="concat('&#10;#include &quot;', $name, '.h&quot;&#10;')" />
     <xsl:variable name="uses-algorithm" select="$cell-maps or $deflects or $mouse-input or $unless-grids or $marching or $played/conditions/condition/@total[. != 'count'] or $fired-touchers[@name = $on-fired/@object or collisions/collision[@class = $grids/@class or @class = $grids/@name or @object = $fired/@name or @class = $fired/@class]]" />
-    <xsl:variable name="uses-cmath" select="$deflects or $uses-angles or $edge-owners//bounce or $touch-bounces or //ceiling" />
+    <xsl:variable name="uses-cmath" select="$pointing or $deflects or $uses-angles or $edge-owners//bounce or $touch-bounces or //ceiling" />
     <xsl:if test="$uses-algorithm or $uses-cmath or $kept or $sounds">
       <xsl:text>&#10;</xsl:text>
       <xsl:if test="$uses-algorithm"><xsl:text>#include &lt;algorithm&gt;&#10;</xsl:text></xsl:if>
       <xsl:if test="$uses-cmath"><xsl:text>#include &lt;cmath&gt;&#10;</xsl:text></xsl:if>
-      <xsl:if test="$goers/chain or $map-lists//count/around"><xsl:text>#include &lt;cstdlib&gt;&#10;</xsl:text></xsl:if>
+      <xsl:if test="$goers/chain or $map-lists//count/around or $touching"><xsl:text>#include &lt;cstdlib&gt;&#10;</xsl:text></xsl:if>
       <xsl:if test="$kept"><xsl:text>#include &lt;fstream&gt;&#10;</xsl:text></xsl:if>
       <xsl:if test="$played//condition[@total = 'sum']"><xsl:text>#include &lt;numeric&gt;&#10;</xsl:text></xsl:if>
       <xsl:if test="$sounds"><xsl:text>#include &lt;utility&gt;&#10;</xsl:text></xsl:if>
@@ -529,6 +542,12 @@
     <xsl:call-template name="key-function" />
     <xsl:if test="$uses-pads">
       <xsl:call-template name="pad-function" />
+    </xsl:if>
+    <xsl:if test="$uses-clicks">
+      <xsl:call-template name="click-function" />
+    </xsl:if>
+    <xsl:if test="$pointing">
+      <xsl:call-template name="pointing-function" />
     </xsl:if>
     <xsl:if test="$mouse-input">
       <xsl:call-template name="mouse-function" />
@@ -572,6 +591,14 @@
           <part>		bool contains(const std::vector&lt;Spot&gt;&amp; spots, Spot spot)
 		{
 			return std::find(spots.begin(), spots.end(), spot) != spots.end();
+		}
+</part>
+        </xsl:if>
+        <xsl:if test="$touching">
+          <part>		// Whether two cells meet, across, down or on a slant.
+		bool touching(Spot a, Spot b)
+		{
+			return !(a == b) &amp;&amp; std::abs(a.column - b.column) &lt;= 1 &amp;&amp; std::abs(a.row - b.row) &lt;= 1;
 		}
 </part>
         </xsl:if>
@@ -962,7 +989,7 @@
   <xsl:template name="key-function">
     <xsl:variable name="keys" select="$held-buttons[not(starts-with(., 'pad'))]" />
     <xsl:variable name="presses">
-      <xsl:call-template name="presses"><xsl:with-param name="pads" select="false()" /></xsl:call-template>
+      <xsl:call-template name="presses"><xsl:with-param name="kind" select="'key'" /></xsl:call-template>
     </xsl:variable>
     <xsl:choose>
       <xsl:when test="not($keys) and string($presses) = ''">
@@ -1003,7 +1030,7 @@
       <xsl:text> = pressed; }&#10;</xsl:text>
     </xsl:for-each>
     <xsl:variable name="presses">
-      <xsl:call-template name="presses"><xsl:with-param name="pads" select="true()" /></xsl:call-template>
+      <xsl:call-template name="presses"><xsl:with-param name="kind" select="'pad'" /></xsl:call-template>
     </xsl:variable>
     <xsl:if test="string($presses) != ''">
       <xsl:text>&#9;&#9;if (!pressed) { return; }&#10;&#10;</xsl:text>
@@ -1015,7 +1042,8 @@
   <!-- The presses of key() (or of pad()): with screens, a case for each
        screen that answers some. -->
   <xsl:template name="presses">
-    <xsl:param name="pads" />
+    <xsl:param name="kind" />
+    <xsl:variable name="pads" select="$kind = 'pad'" />
     <xsl:variable name="cases">
       <xsl:for-each select="$states">
         <xsl:variable name="lines">
@@ -1023,10 +1051,21 @@
             <xsl:variable name="test">
               <xsl:for-each select="@button | button">
                 <xsl:variable name="button"><xsl:call-template name="button-of" /></xsl:variable>
-                <xsl:if test="starts-with($button, 'pad') = $pads">
+                <xsl:variable name="its-kind">
+                  <xsl:choose>
+                    <xsl:when test="starts-with($button, 'pad')">pad</xsl:when>
+                    <xsl:when test="starts-with($button, 'mouse.')">mouse</xsl:when>
+                    <xsl:otherwise>key</xsl:otherwise>
+                  </xsl:choose>
+                </xsl:variable>
+                <xsl:if test="$its-kind = $kind">
                   <xsl:text>|</xsl:text>
                   <xsl:choose>
                     <xsl:when test="$pads"><xsl:call-template name="pad-test"><xsl:with-param name="button" select="$button" /></xsl:call-template></xsl:when>
+                    <xsl:when test="$kind = 'mouse'">
+                      <xsl:text>button == sf::Mouse::Button::</xsl:text>
+                      <xsl:call-template name="type-word"><xsl:with-param name="name" select="substring-after($button, '.')" /></xsl:call-template>
+                    </xsl:when>
                     <xsl:otherwise>
                       <xsl:text>key == </xsl:text>
                       <xsl:call-template name="key-code"><xsl:with-param name="button" select="$button" /></xsl:call-template>
@@ -1724,6 +1763,31 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- click(): the mouse's buttons, the presses the screen on top answers. -->
+  <xsl:template name="click-function">
+    <xsl:value-of select="concat('&#10;&#9;void ', $class, '::click(sf::Mouse::Button button, bool pressed)&#10;&#9;{&#10;&#9;&#9;if (!pressed) { return; }&#10;&#10;')" />
+    <xsl:call-template name="presses"><xsl:with-param name="kind" select="'mouse'" /></xsl:call-template>
+    <xsl:text>	}&#10;</xsl:text>
+  </xsl:template>
+
+  <!-- mouse(at): the piece the mouse points to the cell under it, across
+       and down each while the mouse is over its map. -->
+  <xsl:template name="pointing-function">
+    <xsl:variable name="piece" select="$map-pieces[@name = $pointing[1]/trigger/@object]" />
+    <xsl:variable name="named"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$piece" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="map"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$piece/.." /></xsl:call-template></xsl:variable>
+    <xsl:value-of select="concat('&#10;&#9;// The mouse over the ', $piece/../@name, ': the ', $piece/@name, ' to the cell under it, across and down each&#10;&#9;// while the mouse is over the ', $piece/../@name, '.&#10;&#9;void ', $class, '::mouse(sf::Vector2f at)&#10;&#9;{&#10;')" />
+    <xsl:if test="$screens">
+      <xsl:text>&#9;&#9;if (screen() != </xsl:text>
+      <xsl:call-template name="screen-name"><xsl:with-param name="state" select="$pointing[1]/ancestor::state/@name" /></xsl:call-template>
+      <xsl:text>) { return; }&#10;</xsl:text>
+    </xsl:if>
+    <xsl:value-of select="concat('&#9;&#9;const int column = static_cast&lt;int&gt;(std::floor((at.x - ', $map, 'Position.x) / ', $map, 'Tile.x));&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;const int row = static_cast&lt;int&gt;(std::floor((at.y - ', $map, 'Position.y) / ', $map, 'Tile.y));&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;if (column &gt;= 0 &amp;&amp; column &lt; ', $map, 'Columns) { ', $named, '.column = column; }&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;if (row &gt;= 0 &amp;&amp; row &lt; ', $map, 'Rows) { ', $named, '.row = row; }&#10;&#9;}&#10;')" />
+  </xsl:template>
+
   <!-- mouse(): the thing the mouse steers, its middle at the mouse, kept in the window. -->
   <xsl:template name="mouse-function">
     <xsl:variable name="input" select="$mouse-input[1]" />
@@ -1802,6 +1866,9 @@
     </xsl:for-each>
     <xsl:for-each select="go">
       <xsl:value-of select="concat('on ', @direction, ', ', normalize-space(.), ' cells a second')" />
+    </xsl:for-each>
+    <xsl:for-each select="trigger[@class][here]">
+      <xsl:value-of select="concat('the ', $map-lists[@class = current()/@class]/@name, ' in its cell told to ', @action)" />
     </xsl:for-each>
     <xsl:for-each select="slide">
       <xsl:value-of select="concat('every one of the ', $slid[@class = current()/@class]/@name, ' as far as it goes ', @direction)" />
@@ -2458,9 +2525,9 @@
             <xsl:otherwise><xsl:value-of select="concat($list, '.size() &lt;= ', normalize-space($condition/remaining))" /></xsl:otherwise>
           </xsl:choose>
         </xsl:when>
-        <xsl:when test="$condition/@class and $record-lists[@class = $condition/@class]">
+        <xsl:when test="$condition/@class and $map-lists[@class = $condition/@class] and ($condition/@total = 'count' or $record-lists[@class = $condition/@class])">
           <!-- of a map's list: how many, a number of theirs added up, any of them or all -->
-          <xsl:variable name="list" select="$record-lists[@class = $condition/@class]" />
+          <xsl:variable name="list" select="$map-lists[@class = $condition/@class]" />
           <xsl:variable name="named"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$list" /></xsl:call-template></xsl:variable>
           <xsl:variable name="one"><xsl:call-template name="map-one-name"><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:variable>
           <xsl:variable name="type"><xsl:call-template name="record-name"><xsl:with-param name="object" select="$list" /></xsl:call-template></xsl:variable>

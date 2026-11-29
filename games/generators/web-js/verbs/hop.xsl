@@ -48,7 +48,8 @@
 
   <xsl:template match="map/object/actions/action/hop" mode="do">
     <xsl:param name="self" />
-    <xsl:text>if (!</xsl:text>
+    <!-- alone: stepCursor({ column: 0, row: -1 }); -->
+    <xsl:if test="following-sibling::*"><xsl:text>if (!</xsl:text></xsl:if>
     <xsl:call-template name="step-name"><xsl:with-param name="piece" select="$self" /></xsl:call-template>
     <xsl:choose>
       <xsl:when test="@direction = 'up'">({ column: 0, row: -1 })</xsl:when>
@@ -56,6 +57,9 @@
       <xsl:when test="@direction = 'left'">({ column: -1, row: 0 })</xsl:when>
       <xsl:otherwise>({ column: 1, row: 0 })</xsl:otherwise>
     </xsl:choose>
-    <xsl:text>) { return; }</xsl:text>
+    <xsl:choose>
+      <xsl:when test="following-sibling::*">) { return; }</xsl:when>
+      <xsl:otherwise>;</xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 </xsl:stylesheet>

@@ -11,8 +11,8 @@
 // the file does, frame by frame, is in test_generated_games.cpp, which
 // compiles it. The windows-cpp target (games/generators/windows-cpp) writes
 // pong_min, pong, breakout, spacerace, kaboom, freeway, frogger, prismfall,
-// snake, crates and doubles, web-js the same as a page of plain JavaScript each, and
-// web-asm what engine-cpp does for a web page.
+// snake, crates, doubles and minefield, web-js the same as a page of plain
+// JavaScript each, and web-asm what engine-cpp does for a web page.
 
 #include "scratch.h"
 #include "game/game.h"
@@ -312,7 +312,7 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	// main.cpp takes in the game's namespace whole, so a parameter named as a
 	// constant hides it: MSVC warns (C4459), GCC and Clang do not
 	const std::regex constant(R"(constexpr \S+ (\w+) =)");
-	for (const std::string game : { "pong_min", "pong", "breakout", "spacerace", "kaboom", "freeway", "frogger", "prismfall", "snake", "crates", "doubles" })
+	for (const std::string game : { "pong_min", "pong", "breakout", "spacerace", "kaboom", "freeway", "frogger", "prismfall", "snake", "crates", "doubles", "minefield" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_names_" + game);
@@ -333,9 +333,9 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	}
 }
 
-TEST_CASE("windows-cpp writes pong_min, pong, breakout, spacerace, kaboom, freeway, frogger, prismfall, snake, crates and doubles as stand-alone SFML games", "[generate]")
+TEST_CASE("windows-cpp writes pong_min, pong, breakout, spacerace, kaboom, freeway, frogger, prismfall, snake, crates, doubles and minefield as stand-alone SFML games", "[generate]")
 {
-	for (const std::string game : { "pong_min", "pong", "breakout", "spacerace", "kaboom", "freeway", "frogger", "prismfall", "snake", "crates", "doubles" })
+	for (const std::string game : { "pong_min", "pong", "breakout", "spacerace", "kaboom", "freeway", "frogger", "prismfall", "snake", "crates", "doubles", "minefield" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_" + game);
@@ -400,7 +400,7 @@ TEST_CASE("windows-cpp lists every part of a game it has no words for yet, then 
 	CHECK_FALSE(fs::exists(folder.path / "out"));
 }
 
-TEST_CASE("web-js writes pong_min, pong, breakout, spacerace, kaboom, freeway, frogger, prismfall, snake, crates and doubles as one page of plain JavaScript each that names nothing of the engine", "[generate]")
+TEST_CASE("web-js writes pong_min, pong, breakout, spacerace, kaboom, freeway, frogger, prismfall, snake, crates, doubles and minefield as one page of plain JavaScript each that names nothing of the engine", "[generate]")
 {
 	// a line or two of each, in the page's own words
 	const std::map<std::string, std::vector<std::string>> lines{
@@ -527,8 +527,23 @@ TEST_CASE("web-js writes pong_min, pong, breakout, spacerace, kaboom, freeway, f
 			"else if (tiles.length === 16 && tiles.reduce((sum, tile) => sum + tile.pairs, 0) === 0) {",
 			"function statusLeft() {\n\tif (!slideTiles({ column: -1, row: 0 })) { return; }\n\tnext();",
 			"for (const tile of tiles) { textOnBoard(tile.spot, String(tile.value), number); }" } },
+		{ "minefield", {
+			"function touching(a, b) { return !same(a, b) && Math.abs(a.column - b.column) <= 1 && Math.abs(a.row - b.row) <= 1; }",
+			"case \"#\": squares.push({ spot, look: \"closed\", open: 0, mine: 0, near: 0 }); break;",
+			"square.near = mines.filter((mine) => touching(mine, square.spot)).length;",
+			"for (const other of squares) { if (touching(other.spot, square.spot)) { open(other); } }",
+			"if (square.mine === 1) { if (square.look === \"closed\") { square.look = \"mine\"; } }",
+			"function cursorOpen() {\n\tconst square = squares.find((one) => same(one.spot, cursor));\n\tif (square) { open(square); }",
+			"function click(button, pressed) {",
+			"\t\tif (button === \"right\") { cursorFlag(); }",
+			"function mouse(at) {\n\tif (screen() !== \"playing\") { return; }\n\tconst column = Math.floor((at.x - pointerPosition.x) / pointerTile.x);",
+			"if (mines.length < 10) {\n\t\tconst spot = freeSpot();",
+			"const flagStyle = { size: 32, color: ",
+			"function drawSquare(square) {\n\tswitch (square.look) {",
+			"case \"flag\": textOnField(square.spot, \"F\", flagStyle); break;",
+			"text(\"flags \" + String(status.flags) + \" of 10\", hud, " } },
 	};
-	const std::map<std::string, std::string> titles{ { "pong_min", "Pong" }, { "pong", "Pong" }, { "breakout", "Breakout" }, { "spacerace", "Space Race" }, { "kaboom", "Kaboom!" }, { "freeway", "Freeway" }, { "frogger", "Frogger" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" } };
+	const std::map<std::string, std::string> titles{ { "pong_min", "Pong" }, { "pong", "Pong" }, { "breakout", "Breakout" }, { "spacerace", "Space Race" }, { "kaboom", "Kaboom!" }, { "freeway", "Freeway" }, { "frogger", "Frogger" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" }, { "minefield", "Minefield" } };
 	for (const auto& [game, wanted] : lines)
 	{
 		INFO(game);
@@ -580,7 +595,7 @@ TEST_CASE("web-js lists every part of a game it has no words for yet, then stops
 TEST_CASE("the games windows-cpp and web-js cover: the rest stop with their list", "[.long][generate]")
 {
 	// A line here for each game they learn to write (plan A5).
-	const std::set<std::string> covered{ "pong_min", "pong", "breakout", "spacerace", "kaboom", "freeway", "frogger", "prismfall", "snake", "crates", "doubles" };
+	const std::set<std::string> covered{ "pong_min", "pong", "breakout", "spacerace", "kaboom", "freeway", "frogger", "prismfall", "snake", "crates", "doubles", "minefield" };
 
 	for (const std::string target : { "windows-cpp", "web-js" })
 	{

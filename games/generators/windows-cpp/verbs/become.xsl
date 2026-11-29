@@ -25,16 +25,23 @@
 
   <!-- covered: bare in an action of a map's list, to a look of its own:
        crate.look = Crate::Look::Home; -->
-  <xsl:template match="map/group/actions/action//become[@sprite and not(@object or @from or node())]" mode="covers">
-    <xsl:if test="not(ancestor::group[1]/sprite[@name = current()/@sprite])">
+  <xsl:template match="map/group/actions/action//become[@sprite and not(@object or node())]" mode="covers">
+    <xsl:if test="not(ancestor::group[1]/sprite[@name = current()/@sprite]) or (@from and not(ancestor::group[1]/sprite[@name = current()/@from]))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;become&gt; to ', $quote, @sprite, $quote, ', a look it has not')" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
   <xsl:template match="map/group/actions/action//become[not(@object)]" mode="cell">
     <xsl:param name="who" />
+    <xsl:if test="@from">
+      <!-- only from that look: if (square.look == Square::Look::Flag) { ... } -->
+      <xsl:value-of select="concat('if (', $who, '.look == ')" />
+      <xsl:call-template name="look-name"><xsl:with-param name="object" select="ancestor::group[1]" /><xsl:with-param name="look" select="@from" /></xsl:call-template>
+      <xsl:text>) { </xsl:text>
+    </xsl:if>
     <xsl:value-of select="concat($who, '.look = ')" />
     <xsl:call-template name="look-name"><xsl:with-param name="object" select="ancestor::group[1]" /><xsl:with-param name="look" select="@sprite" /></xsl:call-template>
     <xsl:text>;</xsl:text>
+    <xsl:if test="@from"><xsl:text> }</xsl:text></xsl:if>
   </xsl:template>
 
   <!-- A grid's cell (a kind's) to one of its looks: one.look = River::Look::Turtlerow3Under;

@@ -18,7 +18,11 @@
        colours of the one it stands for, written out on the kind.
 
      Whatever a group says that one inside it says too, the inside one's
-     wins; their rules are both kept, the inside one's first. -->
+     wins; their rules are both kept, the inside one's first.
+
+     * A piece of a map of cells with no letter is only ever spawned:
+       it is a list of them, as a group holding the piece by name
+       (Minefield's mine, as Doubles' tiles hold their two). -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:exsl="http://exslt.org/common"
@@ -38,7 +42,7 @@
   <xsl:template name="plainer">
     <xsl:param name="game" />
     <xsl:choose>
-      <xsl:when test="$game//group[group/group]">
+      <xsl:when test="$game//group[group/group] or $game//map[cells]/object[not(@char)]">
         <xsl:variable name="once"><xsl:apply-templates select="$game/node()" /></xsl:variable>
         <xsl:call-template name="plainer">
           <xsl:with-param name="game" select="exsl:node-set($once)" />
@@ -50,6 +54,14 @@
 
   <xsl:template match="@* | node()">
     <xsl:copy><xsl:apply-templates select="@* | node()" /></xsl:copy>
+  </xsl:template>
+
+  <!-- a map's piece with no letter: a list of it, the piece named in it -->
+  <xsl:template match="map[cells]/object[not(@char)]">
+    <group name="{concat(@name, 's')}">
+      <xsl:apply-templates select="@*[name() != 'name'] | node()" />
+      <group name="{@name}" />
+    </group>
   </xsl:template>
 
   <!-- a holder: its groups take its place -->

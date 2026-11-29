@@ -133,12 +133,27 @@
        number of that name (left). -->
   <xsl:template name="action-name">
     <xsl:param name="action" />
+    <!-- whose action: the action's own owner, or what a trigger names, or
+         the one the trigger is in -->
+    <xsl:param name="owner" select="self::action/../.. | ($everything | $map-pieces | $map-lists)[@name = current()[self::trigger]/@object] | self::trigger[not(@object)]/ancestor::*[actions][1]" />
     <xsl:choose>
       <xsl:when test="/game/variables/variable[@name = $action]">
         <xsl:call-template name="camel"><xsl:with-param name="name" select="concat((//actions/action[@name = $action])[1]/../../@name, ' ', $action)" /></xsl:call-template>
       </xsl:when>
+      <!-- a thing's action named as one of a map's lists' is named for its owner too: cursorOpen() beside open(square) -->
+      <xsl:when test="$owner and count($owner | $map-lists) != count($map-lists) and $map-lists/actions/action[@name = $action]">
+        <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($owner/@name, ' ', $action)" /></xsl:call-template>
+      </xsl:when>
       <xsl:otherwise><xsl:call-template name="camel"><xsl:with-param name="name" select="$action" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
+  </xsl:template>
+
+  <!-- A words' style is called by its name, with Style after it where one of
+       a map's lists' actions has that name: flagStyle beside flag(square). -->
+  <xsl:template name="style-name">
+    <xsl:param name="style" />
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="$style" /></xsl:call-template>
+    <xsl:if test="$map-lists/actions/action[@name = $style]">Style</xsl:if>
   </xsl:template>
 
   <!-- A screen, a sound and a look are each called by their name in the
