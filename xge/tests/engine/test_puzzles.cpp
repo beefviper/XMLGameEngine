@@ -104,7 +104,7 @@ TEST_CASE("Crates: <undo /> takes back moves one at a time, the count with them"
 	CHECK(cellOf(play, worker) == std::pair{ 3, 3 });
 }
 
-TEST_CASE("Crates: every room can be finished, and the last one wins the game", "[puzzles][crates]")
+TEST_CASE("Crates: every room can be finished, the last one wins the game, and a new game forgets the moves", "[puzzles][crates]")
 {
 	Played play("descriptions/crates.xml");
 	play.tap(KeyCode::Num1);
@@ -123,6 +123,14 @@ TEST_CASE("Crates: every room can be finished, and the last one wins the game", 
 		play.frames(2);
 	}
 	CHECK(play.state() == "over");
+
+	// A new game cannot take back a move of the last one.
+	play.tap(KeyCode::Space); play.frames(1);
+	play.tap(KeyCode::Num1); play.frames(1);
+	play.tap(KeyCode::U); play.frames(1);
+	CHECK(play.get("status").variable.at("room") == 1.0f);
+	CHECK(cellOf(play, inRoom(play, "room1", "worker")) == std::pair{ 3, 3 });
+	CHECK(cellOf(play, inRoom(play, "room1", "board.crates.1")) == std::pair{ 4, 3 });
 }
 
 namespace

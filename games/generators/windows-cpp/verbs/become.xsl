@@ -23,6 +23,20 @@
     </xsl:if>
   </xsl:template>
 
+  <!-- covered: bare in an action of a map's list, to a look of its own:
+       crate.look = Crate::Look::Home; -->
+  <xsl:template match="map/group/actions/action//become[@sprite and not(@object or @from or node())]" mode="covers">
+    <xsl:if test="not(ancestor::group[1]/sprite[@name = current()/@sprite])">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;become&gt; to ', $quote, @sprite, $quote, ', a look it has not')" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="map/group/actions/action//become[not(@object)]" mode="cell">
+    <xsl:param name="who" />
+    <xsl:value-of select="concat($who, '.look = ')" />
+    <xsl:call-template name="look-name"><xsl:with-param name="object" select="ancestor::group[1]" /><xsl:with-param name="look" select="@sprite" /></xsl:call-template>
+    <xsl:text>;</xsl:text>
+  </xsl:template>
+
   <!-- A grid's cell (a kind's) to one of its looks: one.look = River::Look::Turtlerow3Under;
        how long it has looked so back to nothing, and its size when its
        looks differ in size. -->

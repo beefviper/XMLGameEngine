@@ -261,8 +261,14 @@
 
   <!-- A grid's cells, any of them (highest, lowest) or how many (count). -->
   <xsl:template match="conditions/condition/@total" mode="covers" priority="2">
-    <xsl:if test="not($grids[@class = current()/../@class]) or ../@object or not(. = 'highest' or . = 'lowest' or . = 'count') or (. = 'count' and ../@variable) or (. != 'count' and not(../@variable = 'x' or ../@variable = 'y'))
-        or ../*[self::equal or self::unequal]">
+    <xsl:variable name="list" select="$record-lists[@class = current()/../@class]" />
+    <xsl:if test="$list">
+      <xsl:if test="../@object or not(. = 'highest' or . = 'lowest') or not($list/variables/variable[@name = current()/../@variable]) or ../*[self::equal or self::unequal]">
+        <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('total=', $quote, ., $quote, ' on a list of a map other than the highest or lowest of a number of its own')" /></xsl:call-template>
+      </xsl:if>
+    </xsl:if>
+    <xsl:if test="not($list) and (not($grids[@class = current()/../@class]) or ../@object or not(. = 'highest' or . = 'lowest' or . = 'count') or (. = 'count' and ../@variable) or (. != 'count' and not(../@variable = 'x' or ../@variable = 'y'))
+        or ../*[self::equal or self::unequal])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('total=', $quote, ., $quote, ' other than the highest, lowest or count of a grid', $quote, 's cells')" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -281,15 +287,15 @@
   <xsl:template match="scenes/scene" mode="covers" priority="2">
     <xsl:variable name="before" select="preceding-sibling::scene[1]" />
     <xsl:variable name="named" select="variables/variable/@name" />
-    <xsl:if test="($before and objects) or ($before and string(@from) != string($before/@name)) or (not($before) and @from)
+    <xsl:if test="($before and objects/*[not(self::map)]) or ($before and string(@from) != string($before/@name) and string(@from) != string($scenes[1]/@name)) or (not($before) and @from)
         or timers or count($named) != count($scene-numbers) or $scene-numbers[not(@name = $named)]">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;scene&gt; other than one from= the one before it, naming the same numbers, the first with the objects'" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="@* | * | text()" mode="covers" />
   </xsl:template>
   <xsl:template match="scene/ways/way" mode="covers" priority="2">
-    <xsl:if test="string(@scene) != string(../../following-sibling::scene[1]/@name)">
-      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;way&gt; to a scene other than the next'" /></xsl:call-template>
+    <xsl:if test="string(@scene) != string(../../following-sibling::scene[1]/@name) and string(@scene) != string(../../@name)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;way&gt; to a scene other than the next, or itself again'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
   <xsl:template match="scene/variables/variable[*]" mode="covers" priority="2">
@@ -298,6 +304,13 @@
   <xsl:template match="scene/objects/object" mode="covers" priority="2">
     <xsl:if test="* or @*[local-name() != 'name'] or not($pieces[@name = current()/@name])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'an object of a scene other than a piece it takes as it is'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <!-- the rows of a map of cells, each scene its own -->
+  <xsl:template match="scene/objects/map" mode="covers" priority="2">
+    <xsl:if test="*[not(self::row)] or not(row) or @*[local-name() != 'name'] or not($scene-maps[@name = current()/@name])
+        or $scene-maps[not(@name = current()/../map/@name)]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;map&gt; of a scene other than the rows of a map of cells, every scene giving each'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
   <!-- A piece: one a scene takes, or one that is fired. -->
@@ -368,24 +381,26 @@
   </xsl:template>
 
   <!-- Maps of cells (cells.xsl). -->
-  <!-- covered: one map of cells in the played state, each piece one cell
-       picked by its letter -->
-  <xsl:template match="objects/map" mode="covers" priority="2">
+  <!-- covered: a map of cells in the played state, or one whose rows each
+       scene gives, each piece one cell picked by its letter -->
+  <xsl:template match="state/objects/map | game/objects/map" mode="covers" priority="2">
     <xsl:choose>
-      <xsl:when test="not(cells) or cells/node() or cells/@* or count(../.. | $played) != 1 or count($cell-maps) != 1 or *[not(self::tile or self::position or self::cells or self::row or self::group or self::object)]
-          or not(row) or (group | object)[not(@char) or string-length(@char) != 1]">
-        <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;map&gt; other than one of cells in the played state, its pieces each one cell picked by a letter'" /></xsl:call-template>
+      <xsl:when test="not(cells) or cells/node() or cells/@* or count(. | $cell-maps) != count($cell-maps) or *[not(self::tile or self::position or self::cells or self::row or self::group or self::object)]
+          or (count(. | $scene-maps) = count($scene-maps)) = boolean(row) or (group | object)[not(@char) or string-length(@char) != 1]">
+        <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;map&gt; other than one of cells in the played state or one each scene gives the rows of, its pieces each one cell picked by a letter'" /></xsl:call-template>
       </xsl:when>
       <xsl:otherwise><xsl:apply-templates select="@* | tile | position | group | object" mode="covers" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="map/@name | map/group/@char | map/object/@char | chain/@object" mode="covers" />
-  <xsl:template match="map/group | map/object | map/tile | tile/width | tile/height | map/position | map/group/sprite | map/object/sprite | map/group/collisions | map/object/collisions | map/object/actions" mode="covers" priority="2">
+  <xsl:template match="map/group | map/object | map/tile | tile/width | tile/height | map/position | map/group/sprite | map/object/sprite | map/group/collisions | map/object/collisions | map/object/actions | map/group/actions | map/group/variables" mode="covers" priority="2">
     <xsl:apply-templates select="@* | * | text()" mode="covers" />
   </xsl:template>
   <!-- a piece's look: a rectangle or a circle of one colour -->
-  <xsl:template match="map/group[count(sprite) != 1] | map/object[count(sprite) != 1] | map/*/sprite[not(rectangle or circle) or count(*) != 1 or @*]" mode="covers" priority="3">
-    <xsl:call-template name="gap"><xsl:with-param name="what" select="'a piece of a map other than a rectangle or a circle'" /></xsl:call-template>
+  <xsl:template match="map/group[count(sprite) != 1][not(sprite[2]) or sprite[not(@name) or not(rectangle)]
+        or sprite/rectangle[normalize-space(width) != normalize-space(../../sprite[1]/rectangle/width) or normalize-space(height) != normalize-space(../../sprite[1]/rectangle/height)]]
+      | map/object[count(sprite) != 1] | map/*/sprite[not(rectangle or circle) or count(*) != 1 or @*[local-name() != 'name' or count(../../sprite) = 1]]" mode="covers" priority="3">
+    <xsl:call-template name="gap"><xsl:with-param name="what" select="'a piece of a map other than a rectangle or a circle, or the looks of a list other than rectangles alike but for their colour'" /></xsl:call-template>
   </xsl:template>
   <xsl:template match="map/*/sprite/circle | circle/radius | circle/color" mode="covers" priority="2">
     <xsl:apply-templates select="@* | * | text()" mode="covers" />
@@ -407,18 +422,28 @@
     <xsl:variable name="owner" select="../.." />
     <xsl:variable name="classes" select="$owner/../*[self::group or self::object]/@class" />
     <xsl:choose>
-      <xsl:when test="@*[local-name() != 'class'] or not(@class) or (count($owner | $goers) = count($goers) and not($classes = @class))
-          or (count($owner | $goers) != count($goers) and not($goers/@class = @class))">
+      <xsl:when test="@*[local-name() != 'class'] or not(@class) or (count($owner | $steppers) = count($steppers) and not($classes = @class))
+          or (count($owner | $steppers) != count($steppers) and not($steppers/@class = @class))">
         <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;collision&gt; on a map other than by the class of what is stepped into, or of what steps'" /></xsl:call-template>
       </xsl:when>
       <xsl:otherwise><xsl:apply-templates select="*" mode="covers" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="map/object/actions/action" mode="covers" priority="2">
-    <xsl:if test="*[not(self::go)] or count(go) != 1">
-      <xsl:call-template name="gap"><xsl:with-param name="what" select="'an action of a piece of a map other than one &lt;go&gt;'" /></xsl:call-template>
+    <xsl:if test="(go and (*[not(self::go)] or count(go) != 1)) or (hop and (count(hop) != 1 or *[1][not(self::hop)])) or not(go or hop)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'an action of a piece of a map other than one &lt;go&gt;, or a &lt;hop&gt; and what follows it'" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="@* | *" mode="covers" />
+  </xsl:template>
+  <!-- an action of a list, its verbs and tests done to one of it -->
+  <xsl:template match="map/group/actions/action" mode="covers" priority="2">
+    <xsl:if test="count(. | $map-lists/actions/action) != count($map-lists/actions/action) or condition[@*[local-name() != 'variable'] or not(@variable) or condition or any]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'an action of a list of a map other than verbs and tests of its own numbers'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="@* | *" mode="covers" />
+  </xsl:template>
+  <xsl:template match="map/group/actions/action/condition" mode="covers" priority="2">
+    <xsl:apply-templates select="*" mode="covers" />
   </xsl:template>
 
   <!-- The parts covered: the game, its window and numbers, its states of

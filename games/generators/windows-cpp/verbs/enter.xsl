@@ -22,5 +22,6 @@
     <xsl:text>start</xsl:text>
     <xsl:call-template name="type-word"><xsl:with-param name="name" select="$word" /></xsl:call-template>
     <xsl:value-of select="concat('(', $at, ' + 1);')" />
+    <xsl:if test="$undoes">&#10;history.clear();</xsl:if>
   </xsl:template>
 </xsl:stylesheet>

@@ -3230,7 +3230,7 @@ function draw() {
           <xsl:call-template name="string"><xsl:with-param name="text" select="sprite[1]/text/content" /></xsl:call-template>
         </xsl:when>
         <xsl:when test="sprite/text/number and sprite/text/content">
-          <xsl:call-template name="string"><xsl:with-param name="text" select="concat(sprite/text/content, ' ')" /></xsl:call-template>
+          <xsl:call-template name="string"><xsl:with-param name="text" select="concat(normalize-space(sprite/text/content), ' ')" /></xsl:call-template>
           <xsl:text> + String(</xsl:text>
           <xsl:call-template name="value"><xsl:with-param name="node" select="sprite/text/number" /><xsl:with-param name="self" select="." /></xsl:call-template>
           <xsl:text>)</xsl:text>

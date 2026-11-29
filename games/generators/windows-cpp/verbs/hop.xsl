@@ -20,6 +20,9 @@
     <xsl:apply-templates select="text()" mode="covers" />
   </xsl:template>
   <xsl:template match="hop/@direction" mode="covers" />
+  <!-- covered: by a piece of a map, a cell that way, the rest of the action
+       only when it went: if (!stepWorker({ 0, -1 })) { return; } -->
+  <xsl:template match="map/object/actions/action/hop[@direction = 'up' or @direction = 'down' or @direction = 'left' or @direction = 'right'][not(node())]" mode="covers" priority="2" />
 
   <xsl:template match="hop" mode="do">
     <xsl:param name="who" />
@@ -41,5 +44,18 @@
         <xsl:value-of select="concat('if (', $at, ' + ', $distance, ' &gt; ', $edge, ' - ', $who, '.size.', $axis, ') { return; }&#10;', $at, ' += ', $distance, ';')" />
       </xsl:otherwise>
     </xsl:choose>
+  </xsl:template>
+
+  <xsl:template match="map/object/actions/action/hop" mode="do">
+    <xsl:param name="self" />
+    <xsl:text>if (!</xsl:text>
+    <xsl:call-template name="step-name"><xsl:with-param name="piece" select="$self" /></xsl:call-template>
+    <xsl:choose>
+      <xsl:when test="@direction = 'up'">({ 0, -1 })</xsl:when>
+      <xsl:when test="@direction = 'down'">({ 0, 1 })</xsl:when>
+      <xsl:when test="@direction = 'left'">({ -1, 0 })</xsl:when>
+      <xsl:otherwise>({ 1, 0 })</xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>) { return; }</xsl:text>
   </xsl:template>
 </xsl:stylesheet>

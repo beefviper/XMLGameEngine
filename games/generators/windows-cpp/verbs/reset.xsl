@@ -24,6 +24,14 @@
     </xsl:if>
   </xsl:template>
   <xsl:template match="reset/@object" mode="covers" />
+  <!-- covered: by a way on a key of the played screen, every scene's way
+       of that name leading back to itself: the scene again, startRoom(roomAt) -->
+  <xsl:template match="input/reset[@way and not(@object or @scene or node())]" mode="covers">
+    <xsl:if test="count(ancestor::state[1] | $played) != 1 or $scenes[not(ways/way[@name = current()/@way][@scene = ../../@name])]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;reset way&gt; other than of every scene back to itself, on a key of the played screen'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="reset/@way" mode="covers" />
 
   <xsl:template match="reset[not(@object)][ancestor::group[member]]" mode="edge">
     <xsl:param name="of" />
@@ -47,6 +55,7 @@
         <xsl:variable name="thing"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$self" /></xsl:call-template></xsl:variable>
         <xsl:value-of select="concat($thing, '.position = ', $thing, '.start;&#10;', $thing, '.velocity = {};')" />
       </xsl:when>
+      <xsl:when test="@way"><xsl:value-of select="concat($scene-start, '(', $scene-at, ');')" /></xsl:when>
       <xsl:when test="@object">
         <xsl:call-template name="start-name"><xsl:with-param name="object" select="$everything[@name = current()/@object] | $grids[@name = current()/@object]" /></xsl:call-template>
         <xsl:text>();</xsl:text>

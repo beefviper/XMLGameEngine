@@ -610,7 +610,7 @@ int main(</xsl:text>
     <xsl:variable name="state" select="." />
     <xsl:variable name="played-here" select="count(. | $played) = 1" />
     <xsl:if test="$played-here">
-      <xsl:for-each select="$taken">
+      <xsl:for-each select="$taken | $scene-maps">
         <xsl:call-template name="draw-lines" />
       </xsl:for-each>
     </xsl:if>
@@ -1129,7 +1129,7 @@ int main(</xsl:text>
           <xsl:call-template name="string"><xsl:with-param name="text" select="sprite[1]/text/content" /></xsl:call-template>
         </xsl:when>
         <xsl:when test="sprite/text/number and sprite/text/content">
-          <xsl:call-template name="string"><xsl:with-param name="text" select="concat(sprite/text/content, ' ')" /></xsl:call-template>
+          <xsl:call-template name="string"><xsl:with-param name="text" select="concat(normalize-space(sprite/text/content), ' ')" /></xsl:call-template>
           <xsl:text> + </xsl:text>
           <xsl:call-template name="number-words"><xsl:with-param name="number" select="sprite/text/number" /></xsl:call-template>
         </xsl:when>

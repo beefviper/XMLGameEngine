@@ -25,7 +25,14 @@
 
   <!-- struct Wave { ... }; and the table of them. -->
   <xsl:template name="scene-table">
-    <xsl:value-of select="concat('&#10;&#9;// A ', $scene-word, ': its numbers, a row each in ', $scene-list, ', the first first.&#10;&#9;struct ', $scene-type, '&#10;&#9;{&#10;')" />
+    <xsl:value-of select="concat('&#10;&#9;// A ', $scene-word, ': its ')" />
+    <xsl:if test="$scene-numbers">numbers</xsl:if>
+    <xsl:if test="$scene-numbers and $scene-maps"> and </xsl:if>
+    <xsl:for-each select="$scene-maps">
+      <xsl:if test="position() &gt; 1"> and </xsl:if>
+      <xsl:value-of select="concat(@name, &quot;'s rows&quot;)" />
+    </xsl:for-each>
+    <xsl:value-of select="concat(', a row each in ', $scene-list, ', the first first.&#10;&#9;struct ', $scene-type, '&#10;&#9;{&#10;')" />
     <xsl:for-each select="$scene-numbers">
       <xsl:variable name="whole"><xsl:call-template name="scene-number-whole" /></xsl:variable>
       <xsl:text>&#9;&#9;</xsl:text>
@@ -36,15 +43,47 @@
       <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
       <xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
-    <xsl:value-of select="concat('&#9;};&#10;&#10;&#9;inline constexpr ', $scene-type, ' ', $scene-list, '[]{&#10;')" />
+    <xsl:for-each select="$scene-maps">
+      <xsl:text>&#9;&#9;std::vector&lt;std::string&gt; </xsl:text>
+      <xsl:call-template name="object-name" />
+      <xsl:text>;&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:choose>
+      <xsl:when test="$scene-maps"><xsl:value-of select="concat('&#9;};&#10;&#10;&#9;inline const ', $scene-type, ' ', $scene-list, '[]{&#10;')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('&#9;};&#10;&#10;&#9;inline constexpr ', $scene-type, ' ', $scene-list, '[]{&#10;')" /></xsl:otherwise>
+    </xsl:choose>
     <xsl:for-each select="$scenes">
       <xsl:variable name="scene" select="." />
-      <xsl:text>&#9;&#9;{ </xsl:text>
-      <xsl:for-each select="$scene-numbers">
-        <xsl:if test="position() &gt; 1">, </xsl:if>
-        <xsl:call-template name="name-or-number"><xsl:with-param name="text" select="normalize-space($scene/variables/variable[@name = current()/@name])" /></xsl:call-template>
-      </xsl:for-each>
-      <xsl:text> },&#10;</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$scene-maps">
+          <!-- a scene's rows, each map's as the file draws it -->
+          <xsl:text>&#9;&#9;{&#10;</xsl:text>
+          <xsl:if test="$scene-numbers">
+            <xsl:text>&#9;&#9;&#9;</xsl:text>
+            <xsl:for-each select="$scene-numbers">
+              <xsl:call-template name="name-or-number"><xsl:with-param name="text" select="normalize-space($scene/variables/variable[@name = current()/@name])" /></xsl:call-template>
+              <xsl:text>, </xsl:text>
+            </xsl:for-each>
+            <xsl:text>&#10;</xsl:text>
+          </xsl:if>
+          <xsl:for-each select="$scene-maps">
+            <xsl:text>&#9;&#9;&#9;{&#10;</xsl:text>
+            <xsl:for-each select="$scene/objects/map[@name = current()/@name]/row">
+              <xsl:value-of select="concat('&#9;&#9;&#9;&#9;&quot;', ., '&quot;,&#10;')" />
+            </xsl:for-each>
+            <xsl:text>&#9;&#9;&#9;},&#10;</xsl:text>
+          </xsl:for-each>
+          <xsl:text>&#9;&#9;},&#10;</xsl:text>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:text>&#9;&#9;{ </xsl:text>
+          <xsl:for-each select="$scene-numbers">
+            <xsl:if test="position() &gt; 1">, </xsl:if>
+            <xsl:call-template name="name-or-number"><xsl:with-param name="text" select="normalize-space($scene/variables/variable[@name = current()/@name])" /></xsl:call-template>
+          </xsl:for-each>
+          <xsl:text> },&#10;</xsl:text>
+        </xsl:otherwise>
+      </xsl:choose>
     </xsl:for-each>
     <xsl:text>&#9;};&#10;</xsl:text>
   </xsl:template>
@@ -55,6 +94,11 @@
     <xsl:for-each select="$taken[count(. | $started) = count($started)]">
       <xsl:text>&#9;&#9;</xsl:text>
       <xsl:call-template name="start-name" />
+      <xsl:text>();&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:for-each select="$scene-maps">
+      <xsl:text>&#9;&#9;</xsl:text>
+      <xsl:call-template name="map-start-name" />
       <xsl:text>();&#10;</xsl:text>
     </xsl:for-each>
     <xsl:text>&#9;}&#10;</xsl:text>
@@ -84,7 +128,7 @@
     </xsl:variable>
     <xsl:variable name="all" select="exsl:node-set($written)/scene" />
     <xsl:variable name="count" select="count($all)" />
-    <xsl:if test="$all[@code != '']">
+    <xsl:if test="$all[@code != ''] and $after">
       <xsl:value-of select="concat('&#9;&#9;// then the ', $scene-word, $quote, 's own&#10;')" />
     </xsl:if>
     <xsl:for-each select="$all[@code != ''][not(preceding-sibling::scene[1]/@code = @code)]">

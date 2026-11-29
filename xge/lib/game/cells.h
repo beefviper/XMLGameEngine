@@ -199,7 +199,7 @@ namespace xge
 		void pressBegins();
 		void pressEnds();
 		void keepUndo() noexcept { keepsUndo = true; }
-		void forgetUndo() noexcept { undoSteps.clear(); }
+		void forgetUndo() noexcept { undoSteps.clear(); pressKept.clear(); }
 
 	private:
 		Game& game;

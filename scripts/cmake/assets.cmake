@@ -150,6 +150,7 @@ set(data_generators
 	"games/generators/windows-cpp/verbs/become.xsl"
 	"games/generators/windows-cpp/verbs/bounce.xsl"
 	"games/generators/windows-cpp/verbs/copy.xsl"
+	"games/generators/windows-cpp/verbs/count.xsl"
 	"games/generators/windows-cpp/verbs/dec.xsl"
 	"games/generators/windows-cpp/verbs/deflect.xsl"
 	"games/generators/windows-cpp/verbs/despawn.xsl"
@@ -172,10 +173,12 @@ set(data_generators
 	"games/generators/windows-cpp/verbs/reverse.xsl"
 	"games/generators/windows-cpp/verbs/ride.xsl"
 	"games/generators/windows-cpp/verbs/set.xsl"
+	"games/generators/windows-cpp/verbs/shove.xsl"
 	"games/generators/windows-cpp/verbs/spawn.xsl"
 	"games/generators/windows-cpp/verbs/stick.xsl"
 	"games/generators/windows-cpp/verbs/track.xsl"
 	"games/generators/windows-cpp/verbs/trigger.xsl"
+	"games/generators/windows-cpp/verbs/undo.xsl"
 	"games/generators/windows-cpp/verbs/wrap.xsl")
 
 set(data_outputs "")

@@ -1806,6 +1806,8 @@ namespace xge
 		// A new game starts quiet: whatever loop the last one left on (music,
 		// a thrust held into the game over) stops.
 		soundBoard.stopLoops();
+		// Nor can a move of the last game be taken back.
+		cellMapping.forgetUndo();
 		++resets;
 		turns.clear();
 		turnHandedOver = false;

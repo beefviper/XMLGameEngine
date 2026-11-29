@@ -106,11 +106,20 @@
 
   <!-- maps of cells (cells.xsl): each kind of piece a list, or one piece
        of its own; those that go -->
-  <xsl:variable name="cell-maps" select="$states/objects/map[cells]" />
-  <!-- each kind of piece a list, or one piece of its own; those that go -->
+  <xsl:variable name="cell-maps" select="$states/objects/map[cells] | $scene-maps" />
+  <!-- maps whose rows each scene gives: a row of the scenes' table each -->
+  <xsl:variable name="scene-maps" select="/game/objects/map[cells][@name = $scenes/objects/map/@name]" />
+  <!-- each kind of piece a list, or one piece of its own; those that go
+       by themselves, those that hop a cell a press, those shoved -->
   <xsl:variable name="map-lists" select="$cell-maps/group" />
   <xsl:variable name="map-pieces" select="$cell-maps/object" />
   <xsl:variable name="goers" select="$map-pieces[actions/action/go]" />
+  <xsl:variable name="hoppers" select="$map-pieces[actions/action/hop]" />
+  <xsl:variable name="steppers" select="$goers | $hoppers" />
+  <xsl:variable name="shoved" select="$map-lists[@class = $steppers/collisions/collision[shove]/@class]" />
+  <!-- a list whose pieces each have a look or numbers of their own: a
+       record each (Crate), not just a cell -->
+  <xsl:variable name="record-lists" select="$map-lists[variables or count(sprite) &gt; 1]" />
   <xsl:variable name="free-spawns" select="$cell-maps//spawn[free]" />
   <xsl:variable name="kept" select="$everything[@name = /game/keeps/keep/@object]" />
 
@@ -174,7 +183,7 @@
     <xsl:variable name="named" select="$variable/@name" />
     <xsl:choose>
       <xsl:when test="$written[substring-after(., '.') = $named and (substring-before(., '.') = $owner/@name or substring-before(., '.') = $owner/member/@name)]
-          or $owner//*[self::set or self::inc or self::dec][@variable = $named]">live</xsl:when>
+          or $owner//*[self::set or self::inc or self::dec][@variable = $named] or $owner/actions//count[@into = $named]">live</xsl:when>
       <!-- drawn at random, and read by a rule: kept, drawn again as it starts again -->
       <xsl:when test="$variable//random and ($owner/collisions//self[normalize-space(.) = $named] or $owner/actions//self[normalize-space(.) = $named])">live</xsl:when>
       <xsl:when test="$variable//random">start</xsl:when>
