@@ -120,9 +120,9 @@ TEST_CASE("Pong's first point comes as soon at every step length", "[.long][step
 	});
 }
 
-TEST_CASE("Asteroids' ship goes as far after a second of thrust at every step length", "[.long][steps][asteroids]")
+TEST_CASE("Void Drift's ship goes as far after a second of thrust at every step length", "[.long][steps][voiddrift]")
 {
-	agreeAtEveryRate("descriptions/asteroids.xml", "pixels gone in 3 seconds after 1 second of thrust", 0.05, true, [](Played& play, Pacer& pacer)
+	agreeAtEveryRate("descriptions/voiddrift.xml", "pixels gone in 3 seconds after 1 second of thrust", 0.05, true, [](Played& play, Pacer& pacer)
 	{
 		play.tap(KeyCode::Num1);
 		REQUIRE(play.state() == "playing");

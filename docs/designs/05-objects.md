@@ -25,7 +25,7 @@
   - This is the litmus test above applied to the sprite; `<position>` is still required wherever there is a picture.
 - Element naming options seen: `position`/`velocity` (chosen: they belong to a physics part), `at`/`moving` (reads as English), `heading`/`speed` (maybe for rotating ships; `<heading>` now exists for that, [motion](22-motion.md)).
 - Collision responses as a block: one element holding named effects (reads like a game description; chosen) vs a list of response elements each with a command and target (easier to validate and extend).
-- Shapes as reusable named outlines (a few asteroid outlines at several scales) would add a polygon sprite kind; unbuilt.
+- Shapes as reusable named outlines (a few shard outlines at several scales) would add a polygon sprite kind; unbuilt.
 
 
 ## Start, before and now

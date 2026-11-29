@@ -508,10 +508,10 @@ TEST_CASE("Depth Charge and Astrosmash have their sounds, and each is played som
 	hasItsSounds("astrosmash", { "pop", "thud", "boom", "shoot", "start", "spare", "gameover" });
 }
 
-TEST_CASE("Lunar Lander and Asteroids have their sounds, and each is played somewhere", "[sound][games]")
+TEST_CASE("Lunar Lander and Void Drift have their sounds, and each is played somewhere", "[sound][games]")
 {
 	hasItsSounds("lunarlander", { "thrust", "land", "crash", "start" });
-	hasItsSounds("asteroids", { "beat", "thrust", "shoot", "bangbig", "bangmedium", "bangsmall", "boom", "saucer", "extra", "gameover" });
+	hasItsSounds("voiddrift", { "pulse", "thrust", "shoot", "bangbig", "bangmedium", "bangsmall", "boom", "hunter", "extra", "gameover" });
 }
 
 TEST_CASE("a sound that loops is read from the file, and a silence beside it", "[sound][xml]")
@@ -618,9 +618,9 @@ TEST_CASE("Lunar Lander: the engine hums while thrust is held, and stops when le
 	CHECK(log.looped == std::vector<std::string>{ "thrust", "thrust" });
 }
 
-TEST_CASE("Asteroids: the heartbeat plays in play, and the ship's engine hums while thrust is held", "[sound][engine][asteroids]")
+TEST_CASE("Void Drift: the pulse plays in play, and the ship's engine hums while thrust is held", "[sound][engine][voiddrift]")
 {
-	Game game{ "descriptions/asteroids.xml" };
+	Game game{ "descriptions/voiddrift.xml" };
 	AudioLog log;
 	Engine engine(game, std::make_unique<NullWindow>(), std::make_unique<RecordingAudio>(log));
 
@@ -628,7 +628,7 @@ TEST_CASE("Asteroids: the heartbeat plays in play, and the ship's engine hums wh
 	engine.handleKeyReleased(KeyCode::Num1);
 	engine.input(); engine.update(xge::kSixtieth);
 	REQUIRE(game.getCurrentState().name == "playing");
-	CHECK(log.looped == std::vector<std::string>{ "beat" });
+	CHECK(log.looped == std::vector<std::string>{ "pulse" });
 	log.looped.clear();
 
 	engine.handleKeyPressed(KeyCode::Up);

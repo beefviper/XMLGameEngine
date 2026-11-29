@@ -1,15 +1,15 @@
-// test_asteroids.cpp
+// test_voiddrift.cpp
 // XML Game Engine
 // author: beefviper
 // date: Oct 1, 2026
 //
-// Catch2 tests for games/descriptions/asteroids.xml and for what it added to the language,
+// Catch2 tests for games/descriptions/voiddrift.xml and for what it added to the language,
 // played frame by frame by a real xge::Game with no window: an object with a
 // <heading> that turns (<turn>), is pushed along the way it faces (<thrust>)
 // and loses speed to <drag>; a drawing of lines made at every heading
 // (rasterizeTurned, whole degrees) and the picture for the current heading
 // being the one that is shown and tested; <fire> along the heading, each shot
-// a copy of a shot that does not <exist>; <spawn> with a <count>, which is how a rock that
+// a copy of a shot that does not <exist>; <spawn> with a <count>, which is how a shard that
 // breaks spawns two smaller ones; and wrapping round the screen.
 //
 // Window::init() normally measures each object's size once a backend exists;
@@ -56,7 +56,7 @@ namespace
 	// A game in the "playing" state, ready to be stepped a frame at a time.
 	struct Field
 	{
-		Game game{ "descriptions/asteroids.xml" };
+		Game game{ "descriptions/voiddrift.xml" };
 		CommandExecutor executor{ game };
 
 		Field()
@@ -83,7 +83,7 @@ namespace
 			return members;
 		}
 
-		// A copy of a rock or shot, made as a <spawn> or <fire> would make it,
+		// A copy of a shard or shot, made as a <spawn> or <fire> would make it,
 		// in the game at once.
 		Object& spawn(const std::string& name)
 		{
@@ -116,38 +116,38 @@ namespace
 			for (int i = 0; i < count; ++i)
 			{
 				game.updateObjects(xge::kSixtieth);
-				if (saucersKeptOut) { hideSaucers(); }
+				if (huntersKeptOut) { hideHunters(); }
 			}
 		}
 
-		// Whether a saucer that comes in is sent straight out again, for a
-		// test longer than the 12 to 24 seconds between saucers, whose rocks
-		// a saucer would break.
-		bool saucersKeptOut{ false };
+		// Whether a hunter that comes in is sent straight out again, for a
+		// test longer than the 12 to 24 seconds between hunters, whose shards
+		// a hunter would break.
+		bool huntersKeptOut{ false };
 
-		// Stops every rock in play, so that only what a test does moves anything.
-		void freezeRocks()
+		// Stops every shard in play, so that only what a test does moves anything.
+		void freezeShards()
 		{
-			for (const char* name : { "bigrocks", "mediumrocks", "smallrocks" })
+			for (const char* name : { "bigshards", "mediumshards", "smallshards" })
 			{
-				for (Object* rock : group(name)) { rock->velocity = {}; }
+				for (Object* shard : group(name)) { shard->velocity = {}; }
 			}
 		}
 
-		// Moves every rock in play out of the way, to the far corner, and the
-		// saucers and their shots out of play.
+		// Moves every shard in play out of the way, to the far corner, and the
+		// hunters and their shots out of play.
 		void clearTheMiddle()
 		{
-			for (const char* name : { "bigrocks", "mediumrocks", "smallrocks" })
+			for (const char* name : { "bigshards", "mediumshards", "smallshards" })
 			{
-				for (Object* rock : group(name)) { rock->position = { 740, 540 }; rock->velocity = {}; }
+				for (Object* shard : group(name)) { shard->position = { 740, 540 }; shard->velocity = {}; }
 			}
-			hideSaucers();
+			hideHunters();
 		}
 
-		void hideSaucers()
+		void hideHunters()
 		{
-			for (const char* name : { "saucer", "smallsaucer", "saucershot", "wildshot" })
+			for (const char* name : { "hunter", "smallhunter", "huntershot", "wildshot" })
 			{
 				for (auto& object : game.getCurrentObjects())
 				{
@@ -203,7 +203,7 @@ namespace
 
 // ------------------------------------------------------------ the drawing, turned
 
-TEST_CASE("a drawing of lines can be made at every heading, all the same size", "[asteroids][bitmap]")
+TEST_CASE("a drawing of lines can be made at every heading, all the same size", "[voiddrift][bitmap]")
 {
 	// An arrow pointing up: a shaft and a head.
 	const std::vector<LineSegment> arrow = { line(10, 0, 10, 24), line(10, 0, 4, 8), line(10, 0, 16, 8) };
@@ -239,7 +239,7 @@ TEST_CASE("a drawing of lines can be made at every heading, all the same size", 
 	CHECK(three.solidAt(extentOf(three).left, three.height / 2));
 }
 
-TEST_CASE("the middle of the drawing stays at the middle of the picture at every heading", "[asteroids][bitmap]")
+TEST_CASE("the middle of the drawing stays at the middle of the picture at every heading", "[voiddrift][bitmap]")
 {
 	// A dot-like cross about (10, 10): its middle must stay put as it turns.
 	const std::vector<LineSegment> cross = { line(0, 10, 20, 10), line(10, 0, 10, 20) };
@@ -251,7 +251,7 @@ TEST_CASE("the middle of the drawing stays at the middle of the picture at every
 	}
 }
 
-TEST_CASE("a heading is taken to the nearest whole degree and wrapped round", "[asteroids][bitmap]")
+TEST_CASE("a heading is taken to the nearest whole degree and wrapped round", "[voiddrift][bitmap]")
 {
 	const std::vector<LineSegment> arrow = { line(10, 0, 10, 24), line(10, 0, 4, 8), line(10, 0, 16, 8) };
 	const auto same = [&](float a, float b) { return rasterizeTurned(arrow, a).rgba == rasterizeTurned(arrow, b).rgba; };
@@ -269,7 +269,7 @@ TEST_CASE("a heading is taken to the nearest whole degree and wrapped round", "[
 	CHECK(rasterizeTurned(pole, 10.0f).rgba != rasterizeTurned(pole, 11.0f).rgba);
 }
 
-TEST_CASE("no lines, or a negative coordinate, are turned away", "[asteroids][bitmap]")
+TEST_CASE("no lines, or a negative coordinate, are turned away", "[voiddrift][bitmap]")
 {
 	CHECK(rasterizeTurned({}, 0.0f).width == 0);
 	CHECK_THROWS_AS(rasterizeTurned({ line(-1, 0, 5, 5) }, 0.0f), std::invalid_argument);
@@ -277,7 +277,7 @@ TEST_CASE("no lines, or a negative coordinate, are turned away", "[asteroids][bi
 
 // ------------------------------------------------------------ the game loads
 
-TEST_CASE("asteroids.xml loads with a ship that has a heading, shots, rocks and pools", "[asteroids]")
+TEST_CASE("voiddrift.xml loads with a ship that has a heading, shots, shards and pools", "[voiddrift]")
 {
 	Field field;
 	const Object& ship = field.ship();
@@ -296,16 +296,16 @@ TEST_CASE("asteroids.xml loads with a ship that has a heading, shots, rocks and 
 	CHECK_THAT(field.centre(ship).x, WithinAbs(400.0f, 1.0f));
 	CHECK_THAT(field.centre(ship).y, WithinAbs(300.0f, 1.0f));
 
-	CHECK(field.group("bigrocks").size() == 4);
+	CHECK(field.group("bigshards").size() == 4);
 
-	// Only the big rocks exist to begin with; the shots and the smaller rocks
+	// Only the big shards exist to begin with; the shots and the smaller shards
 	// are descriptions, copied when they are fired or spawned.
 	CHECK_FALSE(field.named("shot").exists);
 	CHECK_FALSE(field.named("mediumA").exists);
 	CHECK_FALSE(field.named("smallC").exists);
-	CHECK(field.inPlay("bigrocks") == 4);
-	CHECK(field.inPlay("mediumrocks") == 0);
-	CHECK(field.inPlay("smallrocks") == 0);
+	CHECK(field.inPlay("bigshards") == 4);
+	CHECK(field.inPlay("mediumshards") == 0);
+	CHECK(field.inPlay("smallshards") == 0);
 	CHECK(field.inPlay("shot") == 0);
 
 	CHECK(field.lives() == 3.0f);
@@ -313,11 +313,11 @@ TEST_CASE("asteroids.xml loads with a ship that has a heading, shots, rocks and 
 	CHECK(field.state() == "playing");
 }
 
-TEST_CASE("asteroids.xml loads under every XML backend, checked against the schema", "[asteroids]")
+TEST_CASE("voiddrift.xml loads under every XML backend, checked against the schema", "[voiddrift]")
 {
 	for (const XmlBackend backend : { XmlBackend::Xerces, XmlBackend::TinyXml2, XmlBackend::PugiXml, XmlBackend::RapidXml })
 	{
-		Game game{ readGame("descriptions/asteroids.xml", backend) };
+		Game game{ readGame("descriptions/voiddrift.xml", backend) };
 
 		const Object& ship = game.object("ship");
 		CHECK(ship.turning.hasHeading);
@@ -348,16 +348,16 @@ TEST_CASE("asteroids.xml loads under every XML backend, checked against the sche
 			}
 		}
 
-		CHECK(descriptions == 3 + 3 + 3 + 1); // three shapes of each smaller rock, the three shots, and the ship's wreck
+		CHECK(descriptions == 3 + 3 + 3 + 1); // three shapes of each smaller shard, the three shots, and the ship's wreck
 		CHECK(turns == 2);
 		CHECK(thrusts == 1);
-		CHECK(breaks == (4 + 3) * 2 + 1); // every big rock and medium shape hands out smaller ones, hit by a shot or a saucer; a hit ship its wreck
+		CHECK(breaks == (4 + 3) * 2 + 1); // every big shard and medium shape hands out smaller ones, hit by a shot or a hunter; a hit ship its wreck
 	}
 }
 
 // ------------------------------------------------------------ turning
 
-TEST_CASE("holding a turn key turns the ship by the turn rate every frame, and letting go stops it", "[asteroids][heading]")
+TEST_CASE("holding a turn key turns the ship by the turn rate every frame, and letting go stops it", "[voiddrift][heading]")
 {
 	Field field;
 
@@ -379,7 +379,7 @@ TEST_CASE("holding a turn key turns the ship by the turn rate every frame, and l
 	CHECK_THAT(field.ship().heading, WithinAbs(340.0f, 1e-3f));
 }
 
-TEST_CASE("the picture shown and tested is the one for the heading", "[asteroids][heading]")
+TEST_CASE("the picture shown and tested is the one for the heading", "[voiddrift][heading]")
 {
 	Field field;
 	Object& ship = field.ship();
@@ -414,7 +414,7 @@ TEST_CASE("the picture shown and tested is the one for the heading", "[asteroids
 	CHECK(ship.drawn.bitmap->rgba == upright->rgba);
 }
 
-TEST_CASE("turning does not move the ship or change its size", "[asteroids][heading]")
+TEST_CASE("turning does not move the ship or change its size", "[voiddrift][heading]")
 {
 	Field field;
 	const Vector2f where = field.ship().position;
@@ -428,7 +428,7 @@ TEST_CASE("turning does not move the ship or change its size", "[asteroids][head
 	CHECK(field.ship().velocity == Vector2f{});
 }
 
-TEST_CASE("held thrust shows the flickering flame, turned with the ship; letting go puts it out", "[asteroids][heading]")
+TEST_CASE("held thrust shows the flickering flame, turned with the ship; letting go puts it out", "[voiddrift][heading]")
 {
 	Field field;
 	field.clearTheMiddle();
@@ -466,7 +466,7 @@ TEST_CASE("held thrust shows the flickering flame, turned with the ship; letting
 
 // ------------------------------------------------------------ thrust and drag
 
-TEST_CASE("thrust pushes the ship along the way it faces", "[asteroids][heading]")
+TEST_CASE("thrust pushes the ship along the way it faces", "[voiddrift][heading]")
 {
 	const float rate = (std::log(2.0f) / 0.57f);
 	const float kept = std::exp(-rate / 60.0f);
@@ -518,7 +518,7 @@ TEST_CASE("thrust pushes the ship along the way it faces", "[asteroids][heading]
 	CHECK_THAT(field.ship().velocity.x, WithinAbs(-field.ship().velocity.y, 1e-4f));
 }
 
-TEST_CASE("the heading it turned to is the way it is pushed", "[asteroids][heading]")
+TEST_CASE("the heading it turned to is the way it is pushed", "[voiddrift][heading]")
 {
 	Field field;
 	field.clearTheMiddle();
@@ -535,7 +535,7 @@ TEST_CASE("the heading it turned to is the way it is pushed", "[asteroids][headi
 	CHECK(std::abs(field.ship().velocity.y) < 3.0f);
 }
 
-TEST_CASE("with no thrust the ship drifts, losing half its speed in 0.57 seconds", "[asteroids][heading]")
+TEST_CASE("with no thrust the ship drifts, losing half its speed in 0.57 seconds", "[voiddrift][heading]")
 {
 	Field field;
 	field.clearTheMiddle();
@@ -548,7 +548,7 @@ TEST_CASE("with no thrust the ship drifts, losing half its speed in 0.57 seconds
 	CHECK(field.ship().position.x > 300.0f + 10.0f);
 }
 
-TEST_CASE("held thrust has a top speed instead of speeding up for ever", "[asteroids][heading]")
+TEST_CASE("held thrust has a top speed instead of speeding up for ever", "[voiddrift][heading]")
 {
 	Field field;
 	field.clearTheMiddle();
@@ -566,7 +566,7 @@ TEST_CASE("held thrust has a top speed instead of speeding up for ever", "[aster
 	CHECK_THAT(field.ship().velocity.x, WithinAbs(top, 3.0f));
 }
 
-TEST_CASE("a thrust held across a pause is still held afterwards", "[asteroids][heading]")
+TEST_CASE("a thrust held across a pause is still held afterwards", "[voiddrift][heading]")
 {
 	Field field;
 	field.clearTheMiddle();
@@ -584,7 +584,7 @@ TEST_CASE("a thrust held across a pause is still held afterwards", "[asteroids][
 
 // ------------------------------------------------------------ wrapping
 
-TEST_CASE("the ship leaves one side of the screen and comes back in the other", "[asteroids][wrap]")
+TEST_CASE("the ship leaves one side of the screen and comes back in the other", "[voiddrift][wrap]")
 {
 	Field field;
 	field.clearTheMiddle();
@@ -607,7 +607,7 @@ TEST_CASE("the ship leaves one side of the screen and comes back in the other", 
 	CHECK(field.ship().position.x + field.ship().size.x > 0.0f);
 }
 
-TEST_CASE("it wraps top and bottom too", "[asteroids][wrap]")
+TEST_CASE("it wraps top and bottom too", "[voiddrift][wrap]")
 {
 	Field field;
 	field.clearTheMiddle();
@@ -627,29 +627,29 @@ TEST_CASE("it wraps top and bottom too", "[asteroids][wrap]")
 	CHECK(field.ship().position.y > 500.0f); // back in at the bottom
 }
 
-TEST_CASE("a rock wraps as well", "[asteroids][wrap]")
+TEST_CASE("a shard wraps as well", "[voiddrift][wrap]")
 {
 	Field field;
-	Object& rock = *field.group("bigrocks")[0];
+	Object& shard = *field.group("bigshards")[0];
 
-	rock.position = { 780, 300 };
-	rock.velocity = { 120.0f, 0.0f };
+	shard.position = { 780, 300 };
+	shard.velocity = { 120.0f, 0.0f };
 
 	bool wrapped = false;
 	for (int i = 0; i < 100 && !wrapped; ++i)
 	{
-		const float before = rock.position.x;
+		const float before = shard.position.x;
 		field.frames(1);
-		if (rock.position.x < before) { wrapped = true; }
+		if (shard.position.x < before) { wrapped = true; }
 	}
 
 	CHECK(wrapped);
-	CHECK(rock.isVisible);
+	CHECK(shard.isVisible);
 }
 
 // ------------------------------------------------------------ shooting
 
-TEST_CASE("a shot leaves the nose along the heading, at the shot's own speed", "[asteroids][fire]")
+TEST_CASE("a shot leaves the nose along the heading, at the shot's own speed", "[voiddrift][fire]")
 {
 	Field field;
 	field.clearTheMiddle();
@@ -679,7 +679,7 @@ TEST_CASE("a shot leaves the nose along the heading, at the shot's own speed", "
 	CHECK(second.position.x + second.size.x / 2 > field.centre(field.ship()).x + 10.0f);
 }
 
-TEST_CASE("only four shots can be in the air; a fifth does nothing until one is gone", "[asteroids][fire]")
+TEST_CASE("only four shots can be in the air; a fifth does nothing until one is gone", "[voiddrift][fire]")
 {
 	Field field;
 	field.clearTheMiddle();
@@ -707,7 +707,7 @@ TEST_CASE("only four shots can be in the air; a fifth does nothing until one is 
 	CHECK(field.inPlay("shot") == 1);
 }
 
-TEST_CASE("a shot wraps round the screen, and a second on it is gone from the game", "[asteroids][fire]")
+TEST_CASE("a shot wraps round the screen, and a second on it is gone from the game", "[voiddrift][fire]")
 {
 	Field field;
 	field.clearTheMiddle();
@@ -728,21 +728,21 @@ TEST_CASE("a shot wraps round the screen, and a second on it is gone from the ga
 	CHECK(field.game.getCurrentObjects().size() == before);
 }
 
-TEST_CASE("a hit ship waits for the middle to be clear before it comes back", "[asteroids][ship]")
+TEST_CASE("a hit ship waits for the middle to be clear before it comes back", "[voiddrift][ship]")
 {
 	Field field;
 	field.clearTheMiddle();
 	field.ship().position = { 100, 100 };
 	field.ship().velocity = { 60.0f, 30.0f };
-	Object& rock = *field.group("bigrocks")[0];
-	rock.position = { 105, 105 };
-	rock.velocity = {};
+	Object& shard = *field.group("bigshards")[0];
+	shard.position = { 105, 105 };
+	shard.velocity = {};
 	field.frames(2);
 	REQUIRE_FALSE(field.ship().isVisible);
 
-	// A rock parked by the middle keeps it away, however long.
+	// A shard parked by the middle keeps it away, however long.
 	field.clearTheMiddle();
-	Object& other = *field.group("bigrocks")[1];
+	Object& other = *field.group("bigshards")[1];
 	other.isVisible = true;
 	other.collisionsOn = true;
 	other.position = { 400.0f - other.size.x / 2.0f + 60.0f, 300.0f - other.size.y / 2.0f };
@@ -756,21 +756,21 @@ TEST_CASE("a hit ship waits for the middle to be clear before it comes back", "[
 	CHECK(field.ship().position == field.game.startOf(field.ship()).position);
 }
 
-// ------------------------------------------------------------ breaking rocks
+// ------------------------------------------------------------ breaking shards
 
 namespace
 {
-	// A shot meets a rock: stands the ship below the rock, facing it, with
-	// every other rock out of the way, and fires.
-	void shoot(Field& field, Object& rock)
+	// A shot meets a shard: stands the ship below the shard, facing it, with
+	// every other shard out of the way, and fires.
+	void shoot(Field& field, Object& shard)
 	{
 		field.clearTheMiddle();
 		field.ship().position = { 300, 480 };
 		field.ship().velocity = {};
 		field.ship().heading = 0.0f;
 
-		rock.position = { field.centre(field.ship()).x - rock.size.x / 2, 200 };
-		rock.velocity = {};
+		shard.position = { field.centre(field.ship()).x - shard.size.x / 2, 200 };
+		shard.velocity = {};
 
 		field.key("fire", true);
 		field.key("fire", false);
@@ -778,21 +778,21 @@ namespace
 	}
 }
 
-TEST_CASE("a shot breaks a big rock into two medium ones where it was", "[asteroids][break]")
+TEST_CASE("a shot breaks a big shard into two medium ones where it was", "[voiddrift][break]")
 {
 	Field field;
-	Object& rock = *field.group("bigrocks")[0];
+	Object& shard = *field.group("bigshards")[0];
 
-	shoot(field, rock);
-	const Vector2f from = field.centre(rock); // it stood still, so this is where it was hit
+	shoot(field, shard);
+	const Vector2f from = field.centre(shard); // it stood still, so this is where it was hit
 
-	CHECK_FALSE(rock.isVisible);
+	CHECK_FALSE(shard.isVisible);
 	CHECK(field.inPlay("shot") == 0);
-	CHECK(field.inPlay("mediumrocks") == 2);
+	CHECK(field.inPlay("mediumshards") == 2);
 	CHECK(field.score() == 20.0f);
 
-	// Both of them where the big rock was, and moving, each at its own velocity.
-	for (Object* medium : field.group("mediumrocks"))
+	// Both of them where the big shard was, and moving, each at its own velocity.
+	for (Object* medium : field.group("mediumshards"))
 	{
 		if (!medium->isVisible) { continue; }
 		CHECK(medium->collisionsOn);
@@ -802,26 +802,26 @@ TEST_CASE("a shot breaks a big rock into two medium ones where it was", "[astero
 	}
 }
 
-TEST_CASE("the two medium rocks are spawned the moment of the hit, centred on the big one", "[asteroids][break]")
+TEST_CASE("the two medium shards are spawned the moment of the hit, centred on the big one", "[voiddrift][break]")
 {
 	Field field;
-	Object& rock = *field.group("bigrocks")[1];
+	Object& shard = *field.group("bigshards")[1];
 	field.clearTheMiddle();
 
-	// A shot already touching the rock: the first frame is the hit.
-	rock.position = { 500, 200 };
-	rock.velocity = {};
-	const Vector2f from = field.centre(rock);
+	// A shot already touching the shard: the first frame is the hit.
+	shard.position = { 500, 200 };
+	shard.velocity = {};
+	const Vector2f from = field.centre(shard);
 
 	Object& shot = field.spawn("shot");
-	shot.position = { from.x - 1.0f, from.y + rock.size.y / 2 + 6.0f }; // just below the rock's edge
+	shot.position = { from.x - 1.0f, from.y + shard.size.y / 2 + 6.0f }; // just below the shard's edge
 	shot.velocity = { 0.0f, -240.0f };
 
 	field.frames(4);
 
-	REQUIRE(field.inPlay("mediumrocks") == 2);
+	REQUIRE(field.inPlay("mediumshards") == 2);
 	int found = 0;
-	for (Object* medium : field.group("mediumrocks"))
+	for (Object* medium : field.group("mediumshards"))
 	{
 		if (!medium->isVisible) { continue; }
 		++found;
@@ -833,43 +833,43 @@ TEST_CASE("the two medium rocks are spawned the moment of the hit, centred on th
 	CHECK(found == 2);
 }
 
-TEST_CASE("a medium rock breaks into two small ones, and a small one into none", "[asteroids][break]")
+TEST_CASE("a medium shard breaks into two small ones, and a small one into none", "[voiddrift][break]")
 {
 	Field field;
-	// Bring one medium rock into play (as a hit on a big rock would) and shoot it.
-	Object& medium = field.spawn("mediumrocks");
+	// Bring one medium shard into play (as a hit on a big shard would) and shoot it.
+	Object& medium = field.spawn("mediumshards");
 	const std::string mediumName = medium.name;
 	shoot(field, medium);
 
 	CHECK_FALSE(field.has(mediumName)); // despawned, and gone
-	CHECK(field.inPlay("smallrocks") == 2);
+	CHECK(field.inPlay("smallshards") == 2);
 	CHECK(field.score() == 50.0f);
 
 	// Now a small one: a hundred points and nothing comes out of it.
-	Object& small = field.spawn("smallrocks");
+	Object& small = field.spawn("smallshards");
 	const std::string smallName = small.name;
 	shoot(field, small);
 
 	CHECK_FALSE(field.has(smallName));
 	CHECK(field.score() == 150.0f);
-	CHECK(field.inPlay("smallrocks") == 2); // the two from before, which clearTheMiddle moved aside
+	CHECK(field.inPlay("smallshards") == 2); // the two from before, which clearTheMiddle moved aside
 }
 
-TEST_CASE("every rock of a wave can be broken down to nothing, and the next wave comes", "[asteroids][break]")
+TEST_CASE("every shard of a wave can be broken down to nothing, and the next wave comes", "[voiddrift][break]")
 {
 	Field field;
-	field.saucersKeptOut = true;
+	field.huntersKeptOut = true;
 
-	// Break everything in play, one rock at a time, until nothing is left.
+	// Break everything in play, one shard at a time, until nothing is left.
 	int broken = 0;
 	for (int guard = 0; guard < 100; ++guard)
 	{
 		Object* next = nullptr;
-		for (const char* name : { "smallrocks", "mediumrocks", "bigrocks" })
+		for (const char* name : { "smallshards", "mediumshards", "bigshards" })
 		{
-			for (Object* rock : field.group(name))
+			for (Object* shard : field.group(name))
 			{
-				if (rock->isVisible) { next = rock; break; }
+				if (shard->isVisible) { next = shard; break; }
 			}
 			if (next) { break; }
 		}
@@ -882,29 +882,29 @@ TEST_CASE("every rock of a wave can be broken down to nothing, and the next wave
 	CHECK(broken == 4 + 8 + 16);
 	CHECK(field.score() == 4 * 20 + 8 * 50 + 16 * 100);
 	CHECK(field.state() == "playing");
-	CHECK(field.inPlay("bigrocks") == 4); // a new wave
-	CHECK(field.inPlay("mediumrocks") + field.inPlay("smallrocks") == 0);
+	CHECK(field.inPlay("bigshards") == 4); // a new wave
+	CHECK(field.inPlay("mediumshards") + field.inPlay("smallshards") == 0);
 }
 
-TEST_CASE("there is no limit to the smaller rocks: a break always spawns two more", "[asteroids][break]")
+TEST_CASE("there is no limit to the smaller shards: a break always spawns two more", "[voiddrift][break]")
 {
 	Field field;
 
-	// Eight medium rocks already out: a break adds two more, the shapes in turn.
-	for (int i = 0; i < 8; ++i) { field.spawn("mediumrocks"); }
+	// Eight medium shards already out: a break adds two more, the shapes in turn.
+	for (int i = 0; i < 8; ++i) { field.spawn("mediumshards"); }
 	CHECK(field.has("playing.mediumA.3"));
 	CHECK(field.has("playing.mediumB.3"));
 	CHECK(field.has("playing.mediumC.2"));
 
-	Object& big = *field.group("bigrocks")[0];
+	Object& big = *field.group("bigshards")[0];
 	shoot(field, big);
 
-	CHECK(field.inPlay("mediumrocks") == 10);
+	CHECK(field.inPlay("mediumshards") == 10);
 }
 
 // ------------------------------------------------------------ the ship is hit
 
-TEST_CASE("a rock hitting the ship costs a ship and breaks, and the ship comes back at the middle, at rest, facing up", "[asteroids][ship]")
+TEST_CASE("a shard hitting the ship costs a ship and breaks, and the ship comes back at the middle, at rest, facing up", "[voiddrift][ship]")
 {
 	Field field;
 	field.clearTheMiddle();
@@ -914,9 +914,9 @@ TEST_CASE("a rock hitting the ship costs a ship and breaks, and the ship comes b
 	field.ship().heading = 135.0f;
 	field.ship().showHeading();
 
-	Object& rock = *field.group("bigrocks")[2];
-	rock.position = { 105, 105 };
-	rock.velocity = { 0.0f, 0.0f };
+	Object& shard = *field.group("bigshards")[2];
+	shard.position = { 105, 105 };
+	shard.velocity = { 0.0f, 0.0f };
 
 	field.frames(2);
 
@@ -925,8 +925,8 @@ TEST_CASE("a rock hitting the ship costs a ship and breaks, and the ship comes b
 	CHECK(field.ship().velocity == Vector2f{});
 	CHECK(field.ship().heading == 0.0f);
 	CHECK(field.ship().drawn.turnedDegrees == 0);
-	CHECK_FALSE(rock.isVisible); // the ship breaks it, as a shot would
-	CHECK(field.inPlay("mediumrocks") == 2);
+	CHECK_FALSE(shard.isVisible); // the ship breaks it, as a shot would
+	CHECK(field.inPlay("mediumshards") == 2);
 	CHECK(field.score() == 20.0f);
 
 	// The ship is out of play for a moment, then back.
@@ -937,25 +937,25 @@ TEST_CASE("a rock hitting the ship costs a ship and breaks, and the ship comes b
 	CHECK(field.ship().position == field.game.startOf(field.ship()).position);
 }
 
-TEST_CASE("the pixels decide: the boxes overlap long before a rock touches the ship", "[asteroids][ship]")
+TEST_CASE("the pixels decide: the boxes overlap long before a shard touches the ship", "[voiddrift][ship]")
 {
 	Field field;
 	field.clearTheMiddle();
 
-	// The ship's picture is a triangle in a square: a rock sitting in the empty
+	// The ship's picture is a triangle in a square: a shard sitting in the empty
 	// corner of the square is inside the box and nowhere near a pixel.
 	field.ship().position = { 100, 100 };
 	field.ship().velocity = {};
 
-	Object& rock = *field.group("bigrocks")[3];
-	rock.velocity = { 0.0f, 0.0f };
-	rock.position = { 100.0f + field.ship().size.x - 4.0f, 100.0f + 2.0f }; // by the top right corner, away from the nose
+	Object& shard = *field.group("bigshards")[3];
+	shard.velocity = { 0.0f, 0.0f };
+	shard.position = { 100.0f + field.ship().size.x - 4.0f, 100.0f + 2.0f }; // by the top right corner, away from the nose
 	field.frames(3);
 
 	CHECK(field.lives() == 3.0f);
 }
 
-TEST_CASE("three ships and then it is game over; space plays again from the start", "[asteroids][ship]")
+TEST_CASE("three ships and then it is game over; space plays again from the start", "[voiddrift][ship]")
 {
 	Field field;
 
@@ -963,91 +963,91 @@ TEST_CASE("three ships and then it is game over; space plays again from the star
 	{
 		field.clearTheMiddle();
 		field.frames(121); // back after the last hit, the middle clear
-		Object& rock = *field.group("bigrocks")[static_cast<std::size_t>(hit)];
+		Object& shard = *field.group("bigshards")[static_cast<std::size_t>(hit)];
 		field.ship().position = { 100, 100 }; // it starts again in the middle after each hit
 		field.ship().velocity = { 60.0f, 30.0f }; // contact is found as things move into each other
-		rock.position = { 105, 105 };
-		rock.velocity = { 0.0f, 0.0f };
+		shard.position = { 105, 105 };
+		shard.velocity = { 0.0f, 0.0f };
 		field.frames(3);
 	}
 
 	CHECK(field.lives() == 0.0f);
 	CHECK(field.state() == "over");
 
-	// The ship is gone and the rocks that drift on cannot cost it more ships.
+	// The ship is gone and the shards that drift on cannot cost it more ships.
 	field.frames(240);
 	CHECK(field.lives() == 0.0f);
 	CHECK_FALSE(field.game.isShown(field.ship()));
 
-	// Space starts it all over: every rock, shot, score and ship back.
+	// Space starts it all over: every shard, shot, score and ship back.
 	field.executor.executeInput(Command{ CmdReset{} }, true);
 	CHECK(field.state() == "title");
 	CHECK(field.lives() == 3.0f);
 	CHECK(field.score() == 0.0f);
-	CHECK(field.inPlay("bigrocks") == 4);
+	CHECK(field.inPlay("bigshards") == 4);
 }
 
 // ------------------------------------------------------------ winning
 
-TEST_CASE("when every rock is gone the next wave comes in", "[asteroids][states]")
+TEST_CASE("when every shard is gone the next wave comes in", "[voiddrift][states]")
 {
 	Field field;
 
-	for (const char* name : { "bigrocks", "mediumrocks", "smallrocks" })
+	for (const char* name : { "bigshards", "mediumshards", "smallshards" })
 	{
-		for (Object* rock : field.group(name)) { rock->isVisible = false; }
+		for (Object* shard : field.group(name)) { shard->isVisible = false; }
 	}
 	field.frames(1);
 
 	CHECK(field.state() == "playing");
-	CHECK(field.inPlay("bigrocks") == 4);
+	CHECK(field.inPlay("bigshards") == 4);
 }
 
-TEST_CASE("with rocks still left, even small ones, the wave goes on", "[asteroids][states]")
+TEST_CASE("with shards still left, even small ones, the wave goes on", "[voiddrift][states]")
 {
 	Field field;
 
-	for (Object* rock : field.group("bigrocks")) { rock->isVisible = false; }
-	Object& small = field.spawn("smallrocks");
+	for (Object* shard : field.group("bigshards")) { shard->isVisible = false; }
+	Object& small = field.spawn("smallshards");
 	small.velocity = {};
 	small.position = { 700, 500 };
 	field.frames(1);
 
 	CHECK(field.state() == "playing");
-	CHECK(field.inPlay("bigrocks") == 0);
+	CHECK(field.inPlay("bigshards") == 0);
 }
 
-TEST_CASE("paused, the field is drawn still: the rocks and the ship stop where they are", "[asteroids][states]")
+TEST_CASE("paused, the field is drawn still: the shards and the ship stop where they are", "[voiddrift][states]")
 {
 	Field field;
 	field.frames(5);
-	Object& rock = *field.group("bigrocks")[0];
-	const Vector2f rockAt = rock.position;
+	Object& shard = *field.group("bigshards")[0];
+	const Vector2f shardAt = shard.position;
 	const Vector2f shipAt = field.ship().position;
 
 	field.game.pushState("paused");
 	field.frames(60);
-	CHECK(rock.position == rockAt);
+	CHECK(shard.position == shardAt);
 	CHECK(field.ship().position == shipAt);
-	CHECK(field.game.isStill(rock));
+	CHECK(field.game.isStill(shard));
 	CHECK(field.game.isStill(field.ship()));
 	CHECK(field.game.isStill(field.named("score")));
-	CHECK_FALSE(field.game.isShown(rock));
+	CHECK_FALSE(field.game.isShown(shard));
 	CHECK(field.game.isShown(field.named("paused")));
 
-	// A rock that does not exist is not drawn, even still.
+	// A shard that does not exist is not drawn, even still.
 	CHECK_FALSE(field.game.isStill(field.named("mediumA")));
 
 	field.game.popState();
 	field.frames(1);
-	CHECK(rock.position != rockAt);
+	CHECK(shard.position != shardAt);
 }
 
-TEST_CASE("each state owns what it draws, and game over draws the field still under its message", "[asteroids][states]")
+TEST_CASE("each state owns what it draws, and game over draws the field still under its message", "[voiddrift][states]")
 {
 	Field field;
 	CHECK(field.ship().ownerState == "playing");
-	CHECK(field.group("bigrocks")[0]->ownerState == "playing");
+	CHECK(field.group("bigshards")[0]->ownerState == "playing");
 	CHECK(field.named("title").ownerState == "title");
 	CHECK(field.named("again").ownerState == "over");
 	CHECK(field.named("best").ownerState.empty());
@@ -1062,21 +1062,21 @@ TEST_CASE("each state owns what it draws, and game over draws the field still un
 	CHECK(field.game.isShown(field.named("again")));
 }
 
-TEST_CASE("playing again puts everything back: rocks, shots, score and ships", "[asteroids][states]")
+TEST_CASE("playing again puts everything back: shards, shots, score and ships", "[voiddrift][states]")
 {
 	Field field;
 
-	field.group("bigrocks")[0]->isVisible = false;
-	field.spawn("mediumrocks");
+	field.group("bigshards")[0]->isVisible = false;
+	field.spawn("mediumshards");
 	field.spawn("shot");
 	field.ship().variable.at("score") = 55.0f;
 	field.ship().variable.at("lives") = 0.0f;
 	field.ship().heading = 90.0f;
 	field.game.resetAll();
 
-	CHECK(field.inPlay("bigrocks") == 4);
-	CHECK(field.inPlay("mediumrocks") == 0);
-	CHECK(field.inPlay("smallrocks") == 0);
+	CHECK(field.inPlay("bigshards") == 4);
+	CHECK(field.inPlay("mediumshards") == 0);
+	CHECK(field.inPlay("smallshards") == 0);
 	CHECK(field.group("shot").empty()); // the copies are gone
 	CHECK(field.score() == 0.0f);
 	CHECK(field.lives() == 3.0f);
@@ -1085,21 +1085,21 @@ TEST_CASE("playing again puts everything back: rocks, shots, score and ships", "
 	CHECK(field.state() == "title");
 }
 
-// ------------------------------------------------------------ the saucer, hyperspace, extra ships
+// ------------------------------------------------------------ the hunter, warp, extra ships
 
-TEST_CASE("the big saucer comes in from the left now and then, and shoots", "[asteroids][saucer]")
+TEST_CASE("the big hunter comes in from the left now and then, and shoots", "[voiddrift][hunter]")
 {
 	Field field;
 	field.clearTheMiddle();
-	Object& saucer = field.named("saucer");
-	CHECK_FALSE(saucer.isVisible);
+	Object& hunter = field.named("hunter");
+	CHECK_FALSE(hunter.isVisible);
 
 	// Within half a minute it is in, coming from the left.
 	int waited = 0;
-	while (!saucer.isVisible && waited < 60 * 30) { field.frames(1); ++waited; }
-	REQUIRE(saucer.isVisible);
-	CHECK(saucer.position.x < 0.0f);
-	CHECK(saucer.velocity.x > 0.0f);
+	while (!hunter.isVisible && waited < 60 * 30) { field.frames(1); ++waited; }
+	REQUIRE(hunter.isVisible);
+	CHECK(hunter.position.x < 0.0f);
+	CHECK(hunter.velocity.x > 0.0f);
 
 	// A second on, it has fired a shot, off any way.
 	field.frames(61);
@@ -1111,78 +1111,78 @@ TEST_CASE("the big saucer comes in from the left now and then, and shoots", "[as
 	CHECK(flying >= 1);
 }
 
-TEST_CASE("a shot that hits the big saucer is 200 points", "[asteroids][saucer]")
+TEST_CASE("a shot that hits the big hunter is 200 points", "[voiddrift][hunter]")
 {
 	Field field;
 	field.clearTheMiddle();
 	field.ship().position = { 300, 480 };
-	Object& saucer = field.named("saucer");
-	saucer.isVisible = true;
-	saucer.collisionsOn = true;
-	saucer.position = { field.centre(field.ship()).x - saucer.size.x / 2, 200 };
-	saucer.velocity = {};
+	Object& hunter = field.named("hunter");
+	hunter.isVisible = true;
+	hunter.collisionsOn = true;
+	hunter.position = { field.centre(field.ship()).x - hunter.size.x / 2, 200 };
+	hunter.velocity = {};
 	field.key("fire", true);
 	field.key("fire", false);
 	field.frames(40);
 
-	CHECK_FALSE(saucer.isVisible);
+	CHECK_FALSE(hunter.isVisible);
 	CHECK(field.score() == 200.0f);
 }
 
-TEST_CASE("a rock that meets a saucer breaks it, and breaks itself for no points", "[asteroids][saucer]")
+TEST_CASE("a shard that meets a hunter breaks it, and breaks itself for no points", "[voiddrift][hunter]")
 {
-	for (const std::string which : { "saucer", "smallsaucer" })
+	for (const std::string which : { "hunter", "smallhunter" })
 	{
 		Field field;
 		field.clearTheMiddle();
 		field.ship().position = { 60, 60 };
-		Object& saucer = field.named(which);
-		saucer.isVisible = true;
-		saucer.collisionsOn = true;
-		saucer.position = { 380, 300 };
-		saucer.velocity = {};
-		Object& rock = *field.group("bigrocks").front();
-		rock.position = { saucer.position.x - 20, saucer.position.y - 20 };
-		rock.velocity = { 60, 60 };
-		const std::size_t medium = field.group("mediumrocks").size();
+		Object& hunter = field.named(which);
+		hunter.isVisible = true;
+		hunter.collisionsOn = true;
+		hunter.position = { 380, 300 };
+		hunter.velocity = {};
+		Object& shard = *field.group("bigshards").front();
+		shard.position = { hunter.position.x - 20, hunter.position.y - 20 };
+		shard.velocity = { 60, 60 };
+		const std::size_t medium = field.group("mediumshards").size();
 		field.frames(30);
 
-		CHECK_FALSE(saucer.isVisible);
-		CHECK_FALSE(rock.isVisible);
-		CHECK(field.group("mediumrocks").size() == medium + 2);
+		CHECK_FALSE(hunter.isVisible);
+		CHECK_FALSE(shard.isVisible);
+		CHECK(field.group("mediumshards").size() == medium + 2);
 		CHECK(field.score() == 0.0f);
 	}
 }
 
-TEST_CASE("the small saucer aims at the ship and is a thousand points; the higher the score, the likelier it comes", "[asteroids][saucer]")
+TEST_CASE("the small hunter aims at the ship and is a thousand points; the higher the score, the likelier it comes", "[voiddrift][hunter]")
 {
 	Field field;
 	field.clearTheMiddle();
-	Object& saucer = field.named("saucer");
-	Object& small = field.named("smallsaucer");
+	Object& hunter = field.named("hunter");
+	Object& small = field.named("smallhunter");
 
 	// At no score it is always the big one.
-	field.game.setVariable("playing.saucers", "luck", 0.1f);
-	field.game.setVariable("playing.saucers", "due", 1.0f);
+	field.game.setVariable("playing.hunting", "luck", 0.1f);
+	field.game.setVariable("playing.hunting", "due", 1.0f);
 	field.frames(1);
-	CHECK(saucer.isVisible);
+	CHECK(hunter.isVisible);
 	CHECK_FALSE(small.isVisible);
-	CHECK(field.named("saucers").variable.at("due") == 0.0f);
+	CHECK(field.named("hunting").variable.at("due") == 0.0f);
 
 	// At 8000 a luck below a fifth sends the small one, once the big is gone.
-	saucer.isVisible = false;
+	hunter.isVisible = false;
 	field.game.setVariable("playing.ship", "score", 8000.0f);
-	field.game.setVariable("playing.saucers", "luck", 0.1f);
-	field.game.setVariable("playing.saucers", "due", 1.0f);
+	field.game.setVariable("playing.hunting", "luck", 0.1f);
+	field.game.setVariable("playing.hunting", "due", 1.0f);
 	field.frames(1);
 	CHECK(small.isVisible);
-	CHECK_FALSE(saucer.isVisible);
-	CHECK(small.size.x < saucer.size.x);
+	CHECK_FALSE(hunter.isVisible);
+	CHECK(small.size.x < hunter.size.x);
 
 	// It aims: a second on, its shot is going toward the ship.
 	field.frames(61);
 	int flying = 0;
-	for (Object* shot : field.group("saucershot"))
+	for (Object* shot : field.group("huntershot"))
 	{
 		if (!shot->isVisible) { continue; }
 		++flying;
@@ -1196,7 +1196,7 @@ TEST_CASE("the small saucer aims at the ship and is a thousand points; the highe
 	field.ship().position = { field.ship().position.x, 480 };
 	field.ship().velocity = {};
 	field.ship().heading = 0.0f;
-	for (Object* shot : field.group("saucershot")) { shot->position = { 10, 10 }; shot->velocity = {}; }
+	for (Object* shot : field.group("huntershot")) { shot->position = { 10, 10 }; shot->velocity = {}; }
 	field.key("fire", true);
 	field.key("fire", false);
 	field.frames(40);
@@ -1204,13 +1204,13 @@ TEST_CASE("the small saucer aims at the ship and is a thousand points; the highe
 	CHECK(field.score() == 9000.0f);
 }
 
-TEST_CASE("hyperspace puts the ship somewhere else at random, inside the window", "[asteroids][ship]")
+TEST_CASE("warp puts the ship somewhere else at random, inside the window", "[voiddrift][ship]")
 {
 	Field field;
 	field.clearTheMiddle();
 	const Vector2f before = field.ship().position;
-	field.key("hyperspace", true);
-	field.key("hyperspace", false);
+	field.key("warp", true);
+	field.key("warp", false);
 
 	const Vector2f after = field.ship().position;
 	CHECK(after != before);
@@ -1220,7 +1220,7 @@ TEST_CASE("hyperspace puts the ship somewhere else at random, inside the window"
 	CHECK(after.y <= 540.0f);
 }
 
-TEST_CASE("every ten thousand points is another ship, and the best score follows the score", "[asteroids][ship]")
+TEST_CASE("every ten thousand points is another ship, and the best score follows the score", "[voiddrift][ship]")
 {
 	Field field;
 	field.clearTheMiddle();
@@ -1237,9 +1237,9 @@ TEST_CASE("every ten thousand points is another ship, and the best score follows
 
 namespace
 {
-	std::string asteroidsWith(const std::string& from, const std::string& to)
+	std::string voiddriftWith(const std::string& from, const std::string& to)
 	{
-		std::ifstream in("descriptions/asteroids.xml");
+		std::ifstream in("descriptions/voiddrift.xml");
 		REQUIRE(in.good());
 		std::string xml = fileText(in);
 		xml.erase(std::remove(xml.begin(), xml.end(), '\r'), xml.end());
@@ -1253,7 +1253,7 @@ namespace
 	// Game, and removes it again.
 	struct Scratch
 	{
-		std::filesystem::path path{ scratchName("descriptions/asteroids_scratch.xml") };
+		std::filesystem::path path{ scratchName("descriptions/voiddrift_scratch.xml") };
 
 		explicit Scratch(const std::string& xml)
 		{
@@ -1270,27 +1270,27 @@ namespace
 	};
 }
 
-TEST_CASE("a turn or a thrust on an object with no heading is reported when the game loads", "[asteroids][errors]")
+TEST_CASE("a turn or a thrust on an object with no heading is reported when the game loads", "[voiddrift][errors]")
 {
-	const Scratch scratch{ asteroidsWith("<heading>0</heading>", "") };
+	const Scratch scratch{ voiddriftWith("<heading>0</heading>", "") };
 	CHECK_THROWS_WITH(Game{ scratch.path.string() }, ContainsSubstring("heading"));
 }
 
-TEST_CASE("a spawn of something that is not in the game is reported when it loads", "[asteroids][errors]")
+TEST_CASE("a spawn of something that is not in the game is reported when it loads", "[voiddrift][errors]")
 {
-	const Scratch scratch{ asteroidsWith("<spawn object=\"mediumrocks\">", "<spawn object=\"nosuchrocks\">") };
-	CHECK_THROWS_WITH(Game{ scratch.path.string() }, ContainsSubstring("nosuchrocks"));
+	const Scratch scratch{ voiddriftWith("<spawn object=\"mediumshards\">", "<spawn object=\"nosuchshards\">") };
+	CHECK_THROWS_WITH(Game{ scratch.path.string() }, ContainsSubstring("nosuchshards"));
 }
 
-TEST_CASE("a drag that is not a half-life of 0 or more is reported when it loads", "[asteroids][errors]")
+TEST_CASE("a drag that is not a half-life of 0 or more is reported when it loads", "[voiddrift][errors]")
 {
-	const Scratch scratch{ asteroidsWith("<drag>drag</drag>", "<drag>-1</drag>") };
+	const Scratch scratch{ voiddriftWith("<drag>drag</drag>", "<drag>-1</drag>") };
 	CHECK_THROWS_WITH(Game{ scratch.path.string() }, ContainsSubstring("drag"));
 }
 
-TEST_CASE("both schema checkers turn away a turn that is not clockwise or counterclockwise", "[asteroids][schema]")
+TEST_CASE("both schema checkers turn away a turn that is not clockwise or counterclockwise", "[voiddrift][schema]")
 {
-	const Scratch scratch{ asteroidsWith("<turn direction=\"counterclockwise\">", "<turn direction=\"up\">") };
+	const Scratch scratch{ voiddriftWith("<turn direction=\"counterclockwise\">", "<turn direction=\"up\">") };
 
 	auto weak = XmlDocumentFactory::create(XmlBackend::TinyXml2);
 	REQUIRE(weak->load(scratch.path.string()));
@@ -1302,9 +1302,9 @@ TEST_CASE("both schema checkers turn away a turn that is not clockwise or counte
 	CHECK_FALSE(strong->load(scratch.path.string()));
 }
 
-TEST_CASE("a heading, a drag and an active are read from the file", "[asteroids][parsing]")
+TEST_CASE("a heading, a drag and an active are read from the file", "[voiddrift][parsing]")
 {
-	Game game{ "descriptions/asteroids.xml" };
+	Game game{ "descriptions/voiddrift.xml" };
 
 	const Object& ship = game.object("ship");
 	CHECK(ship.turning.hasHeading);
@@ -1314,7 +1314,7 @@ TEST_CASE("a heading, a drag and an active are read from the file", "[asteroids]
 
 	for (const Object& object : game.getCurrentObjects())
 	{
-		if (object.groupName == "playing.mediumrocks" || object.groupName == "playing.smallrocks" || object.groupName == "playing.shot")
+		if (object.groupName == "playing.mediumshards" || object.groupName == "playing.smallshards" || object.groupName == "playing.shot")
 		{
 			CHECK_FALSE(object.isVisible);
 		}

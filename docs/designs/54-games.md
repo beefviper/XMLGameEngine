@@ -24,7 +24,7 @@ Every game was written to try the language: what each one forced, in three parts
 | Depth Charge | many charges against a clock | nothing | the charges' depth setting |
 | Astrosmash | Kaboom's pieces plus a gun | nothing | levels, guided missiles, the UFO |
 | Lunar Lander | gravity, limited thrust, landing by speed, pixel terrain | lines, pixel, acceleration, `burn`, `stop`, a condition on `speed` | scrolling close-up, abort, hard landings |
-| Asteroids | facing, coasting, wrapping, breaking | heading, turn, thrust, drag, piece copies, despawn, a distance total, a thrusting pose | saucer shots breaking rocks |
+| Void Drift | facing, coasting, wrapping, breaking | heading, turn, thrust, drag, piece copies, despawn, a distance total, a thrusting pose | hunter shots cracking shards |
 | Crumbs | a tile maze, steering, four cats | `<map>`, `<maze>`, `<go>`, `<hunt>`, `<wander>`, look timers, `<become from>` | later levels' schedules, other fruit |
 
 ### Frogger
@@ -52,11 +52,11 @@ Lanes are groups inside one `lanes` group that gives the `<wrap />`; each lays i
 - Astrosmash: a big rock's rule `<spawn>`s two chips; worth is `self.worth` so one rule serves every size. A check in a rule once failed on `variable="self.worth"`; checks take `self` now.
 - Lunar Lander: a landing is one rule about the pads, slower than `safespeed` and nearly upright (an `<any>` of two heading tests). The next lander is the same one reset, so fuel is copied out and back around the reset.
 
-### Asteroids
+### Void Drift
 
-- Rocks are one group with a group per size and shape; ship and shots share class `breaker`, so each size has one rule for being broken.
+- Shards are one group with a group per size and shape; ship and shots share class `breaker`, so each size has one rule for being broken.
 - A hit ship returns when the nearest hazard is over 150 away: `distance=` with `total="lowest"`.
-- Two saucers, the small one `from=` the big with its timers replaced; they are one group piece `ufos` so rocks can break them.
+- Two hunters, the small one `from=` the big with its timers replaced; they are one group piece `hunters` so shards can break them.
 - **The flame** is a `thrusting` pose over a two-frame animation. That needed looks with a `<heading>`: each look now keeps its own turned pictures. Chosen over a tethered flame object (needs its heading kept in step) and a `<become>` on the key (nothing puts it back).
 
 ### Prism Fall
@@ -85,6 +85,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a two-brother pest-bumping game | `cellarpests` | two cellar keepers on brick shelves, beetles, rats and frogs out of drainpipes, a BANG crate, a coin rush, its own pictures and tunes |
 | a barrel-rolling girder climb | `scaffold` | a builder climbing a building site's scaffold to fetch a kitten, a goat kicking tyres, a brazier spitting embers, a wrench for a weapon, its own pictures and tunes |
 | a cube-hopping pyramid game | `cubehop` | Pip, a golden sprout, on a stack of stone blocks that grow moss, a pebble, an egg that hatches into a hornet, balloons that lift Pip to the top, its own pictures and tunes |
+| a drifting-rocks shooter | `voiddrift` | a notched dart of a ship in a field of ice shards that crack into middling ones and splinters, two hunters, its own pictures and tunes |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs
@@ -137,7 +138,7 @@ The author asked another AI to write three games (a robot-maze shooter, Demon At
 
 ### How the list started
 
-The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: Kaboom!, Asteroids, Space Invaders (since replaced by the original Prism Fall), Demon Attack, Frogger, Freeway, Frostbite, a robot-maze shooter (now Robot Halls), Super Breakout. The five were a jungle runner (now Vine Run), Missile Command, Combat, Air-Sea Battle and Megamania; the games after them each tried a new word.
+The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: Kaboom!, a drifting-rocks shooter (now Void Drift), Space Invaders (since replaced by the original Prism Fall), Demon Attack, Frogger, Freeway, Frostbite, a robot-maze shooter (now Robot Halls), Super Breakout. The five were a jungle runner (now Vine Run), Missile Command, Combat, Air-Sea Battle and Megamania; the games after them each tried a new word.
 
 | Game | Written for | Left out |
 |---|---|---|

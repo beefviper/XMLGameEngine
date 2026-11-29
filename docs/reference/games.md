@@ -30,7 +30,7 @@ The tables list only keys beyond that.
 | `prismfall` | A/D, Space fires | an original marching-fleet game: a [lockstep](collisions.md#lockstep) lattice of crystal shards, sparks on timers, a comet, pylons chipped by [`<hole>`](commands.md#touching); `windows-cpp` and `web-js` write it out |
 | `prismfall2` | as above | the same game drawn from its own [SVG](pictures.md#svg-pictures) sprite sheet, the shards turning on three frames |
 | `astrosmash` | A/D, Space fires | rocks that split, spinners, a spare base each 1,000 |
-| `asteroids` | Left/Right turn, Up thrusts, Space fires, Down hyperspace | headings, rocks that break, two saucers, a flame [pose](pictures.md#poses-mirror-grip-and-blinking), the best score kept |
+| `voiddrift` | Left/Right turn, Up thrusts, Space fires, Down warps | headings, ice shards that crack, two hunters, a flame [pose](pictures.md#poses-mirror-grip-and-blinking), the best score kept |
 | `demonattack` | A/D, Space fires | three waves of demons that fire back and split |
 | `galaxian` | A/D, Space fires; title 1 or 2 players, taking turns | [paths](timers.md#paths), a swaying fleet, escorts, [alternating games](states.md#alternating-games), a top five |
 | `megamania` | A/D, Space fires | eight wrapping waves; energy as a [timer's time left](timers.md#time-left) |

@@ -26,7 +26,7 @@ An object is anything drawn, moved or touched. `name` is required; `class` is op
 | `<acceleration>` | pixels a second gained each second: gravity is a `<y>`. `<stop />` takes it away, a reset gives it back |
 | `<heading>` | degrees clockwise from straight up. Lets `<turn>`, `<thrust>`, `<swing>` work, and turns the picture. `update="live"`: [follows](format.md#live-numbers-of-an-object) what it reads |
 | `<pivot>` | the point the picture turns about ([turning about a pivot](pictures.md#turning-about-a-pivot)); the position is then where that point sits |
-| `<drag>` | a half-life: the seconds it takes to lose half its speed (`0.57` in Asteroids); 0 or more, 0 is at once |
+| `<drag>` | a half-life: the seconds it takes to lose half its speed (`0.57` in Void Drift); 0 or more, 0 is at once |
 | `<friction>` | 0 or more: how much a still surface holds it back, and what brings it to [rest](collisions.md#knocks) |
 | `<mass>` | above 0: how hard it is to [knock](collisions.md#knocks). None: a knock does not move it |
 | `<surface>` | this is ground: a `<drag>` and `<grip>` that a gripping thing over it takes ([surfaces](pictures.md#surfaces)) |
@@ -187,7 +187,7 @@ The game's top-level `<objects>` holds objects, groups and maps written once, ca
 
 - **Taking.** `from="piece"` takes a piece under the name written, changed by what is written. An object with no `from=` named like a piece takes it as it is (`<object name="topwall" />`).
 - A named member of a group piece can be taken alone; it keeps the group's class, rules and picture.
-- A piece can be `from=` an earlier piece (Asteroids' medium and small rocks are `from="rock"`). A group `from=` an object piece is a group whose members all have what the object has (Cannon Hill's two barrels, `<group name="barrels" from="barrel">`).
+- A piece can be `from=` an earlier piece (Void Drift's medium and small shards are `from="shard"`). A group `from=` an object piece is a group whose members all have what the object has (Cannon Hill's two barrels, `<group name="barrels" from="barrel">`).
 - **Where it is taken says how long it lasts:** the game's, a state's or a scene's `<objects>`.
 - **Only ever spawned.** A piece a `<spawn>` or `<fire>` names and nothing takes is put beside its spawner, so its copies belong where the spawner does and read that scene's variables.
 
@@ -241,4 +241,4 @@ Objects can be made and taken away while the game runs, and **a copy is the same
 - A full reset takes every copy away; `<reset object>` and `<reset scene>` take away copies of what they reset.
 - Any object can be spawned: `<spawn object="ball">` makes a second ball.
 
-`<fire>` sends only copies of a piece. An object that starts `<waiting />` waits out of play for a `<reveal>`, and `<die />` puts it back out: that suits fixed things that come back where they were (Frostbite's igloo blocks, a door, a saucer).
+`<fire>` sends only copies of a piece. An object that starts `<waiting />` waits out of play for a `<reveal>`, and `<die />` puts it back out: that suits fixed things that come back where they were (Frostbite's igloo blocks, a door, a hunter).

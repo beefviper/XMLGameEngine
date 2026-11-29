@@ -12,7 +12,7 @@ The wish: define objects once, up top, and customize them lower down.
 
 | Option | Verdict |
 |---|---|
-| Top-level definitions by `class=`, an object made where a name with that class is written | `class=` is a rule category shared by unlike things (Asteroids' `hazard` is rocks, saucer and shot), so every enemy of one class would be written out in full |
+| Top-level definitions by `class=`, an object made where a name with that class is written | `class=` is a rule category shared by unlike things (Void Drift's `hazard` is shards, hunter and shot), so every enemy of one class would be written out in full |
 | **The scene kit moved up to the game,** taken by name or `from=` | Chosen first, as a `<kit>` beside the game's `<objects>`: it matches what `from=` already means on states and scenes |
 | Keeping `<exists>false</exists>` beside it | Two ways to say "only spawned"; dropped |
 | A nameless object with only a class, as a partly made one | Takes, spawns and rules all point at a name; a class is shared by unlike things, so it cannot pick one pattern |

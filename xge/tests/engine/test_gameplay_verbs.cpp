@@ -1144,7 +1144,7 @@ TEST_CASE("a condition can test how far each object it matches is from the neare
 	CHECK(closing.fires());
 
 	// With a total: the nearest or farthest of them all, so "none within
-	// 60" is the lowest above 60 (Asteroids' ship waiting for a clear middle).
+	// 60" is the lowest above 60 (Void Drift's ship waiting for a clear middle).
 	CHECK(Coins("class=\"coin\" distance=\"ball\" total=\"lowest\"><equal>50</equal>").fires());
 	CHECK(Coins("class=\"coin\" distance=\"ball\" total=\"highest\"><equal>150</equal>").fires());
 	Coins clear("class=\"coin\" distance=\"ball\" total=\"lowest\"><above>60</above>");

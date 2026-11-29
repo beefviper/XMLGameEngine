@@ -134,7 +134,7 @@ A condition is checked every frame while its state (or scene) is current. It hol
 - **`<any>`** holds when one of its tests does. Inside it a `<condition>` is a test alone, with no commands; an `<any>` can hold another. There is no `<all>`: an "or" whose choice needs two tests is two conditions, one for each way (Tennis: five points, or four against thirty or less).
 
 ```xml
-<condition>                                  <!-- Asteroids: the field clear, or the rocks far from the middle -->
+<condition>                                  <!-- Void Drift: the field clear, or the shards far from the middle -->
   <any>
     <condition class="hazard"><remaining>0</remaining></condition>
     <condition class="hazard" distance="centre" total="lowest"><above>150</above></condition>

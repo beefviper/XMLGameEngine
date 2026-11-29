@@ -30,7 +30,7 @@ Text and `<image>` files are made by the engine as well (plutovg reads both), so
   - One picture shown by two sprites is written once.
   - The author offered `<video>` (and `<audio>`); `<pictures>` and the old `<sounds>` were proposed for being what the engine already calls them.
   - Maps stay in the objects: their rows are where things are.
-- **Drawings at the bottom too** (the author: keep all the art together): a `<drawing name>` of `<line>`s or `<polygon>`s in `<pictures>`, taken whole by a sprite's `<drawing from>` (the author picked it over a whole `<sprite name>` in `<pictures>`, which would be a second way to take a bitmap). Asteroids' rocks, ships and saucers, the lander, the ladder and the card games' empty-place outlines moved; lines that are layout (Pinball's walls, Putt Park's holes, the moon, the tennis court) stay in their objects, like maps.
+- **Drawings at the bottom too** (the author: keep all the art together): a `<drawing name>` of `<line>`s or `<polygon>`s in `<pictures>`, taken whole by a sprite's `<drawing from>` (the author picked it over a whole `<sprite name>` in `<pictures>`, which would be a second way to take a bitmap). Void Drift's shards, ships and hunters, the lander, the ladder and the card games' empty-place outlines moved; lines that are layout (Pinball's walls, Putt Park's holes, the moon, the tennis court) stay in their objects, like maps.
 - **Palette swap:** `<become style="angry">` puts a style's colours on. Each palette an object can reach is drawn at load and shared by copies, so a swap only points at other pictures. Rejected: recolouring at run time (a pixel does not know its character). Not for an object with a heading.
 
 ## SVG parts

@@ -15,7 +15,7 @@
 | `bounce`, `stick`, `die`, `reset`, `inc` | Pong, Breakout, Prism Fall |
 | `dec`, `atmost`, `hop`, `wrap`, `ride`, `unless` | Frogger |
 | `<line>`, `pixel`, `<acceleration>`, `<accelerate burn>`, `<stop />`, a condition on `speed` | Lunar Lander |
-| `<heading>`, `<turn>`, `<thrust>`, `<drag>`, `<spawn>` with a `<count>`, amounts on `inc`/`dec` | Asteroids |
+| `<heading>`, `<turn>`, `<thrust>`, `<drag>`, `<spawn>` with a `<count>`, amounts on `inc`/`dec` | Void Drift |
 | `<knock>`, `<mass>` | Trick Shot, Cellar Pests |
 | timers, `<facing>`, timed `<hop>`, `<reverse />`, looks, `<reveal>` | a read of every game for workarounds |
 | `<paths>`, `<follow>` | Galaxian |

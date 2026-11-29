@@ -30,7 +30,7 @@ set(data_xml
 	"games/descriptions/depthcharge.xml"
 	"games/descriptions/astrosmash.xml"
 	"games/descriptions/lunarlander.xml"
-	"games/descriptions/asteroids.xml"
+	"games/descriptions/voiddrift.xml"
 	"games/descriptions/robothalls.xml"
 	"games/descriptions/demonattack.xml"
 	"games/descriptions/frostbite.xml"

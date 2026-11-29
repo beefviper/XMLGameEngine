@@ -36,7 +36,7 @@ With steps of any length, the sums must give the same answer however a second is
 - **Constant pull:** the position moves by `velocity * t + acceleration * t * t / 2`, then the velocity gains `acceleration * t`. A jump is the same height at any rate.
 - **Losses:** a half-life `h` is read as a rate `k = ln 2 / h` (0 is an infinite rate); what is kept over a step is `e^(-k t)`.
 - **Easing toward a wanted speed** (`<grip>`): the same, on the gap.
-- **Drag with a pull** is the exact sum of `v' = a - k v` over the step (`k` the drag's rate): Asteroids' thrust then came out 6% short at 8 steps a second, and the same at every rate with it. The sweep goes the step's true mean speed.
+- **Drag with a pull** is the exact sum of `v' = a - k v` over the step (`k` the drag's rate): Void Drift's thrust then came out 6% short at 8 steps a second, and the same at every rate with it. The sweep goes the step's true mean speed.
 
 ## Things that count time
 
