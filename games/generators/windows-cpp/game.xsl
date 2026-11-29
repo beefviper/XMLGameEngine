@@ -743,7 +743,10 @@
       <xsl:text>&#9;&#9;</xsl:text>
       <xsl:call-template name="timer-name" />
       <xsl:text> = </xsl:text>
-      <xsl:call-template name="value"><xsl:with-param name="node" select="every | after" /></xsl:call-template>
+      <xsl:variable name="seconds"><xsl:call-template name="value"><xsl:with-param name="node" select="every | after" /></xsl:call-template></xsl:variable>
+      <xsl:value-of select="$seconds" />
+      <!-- a whole number into a std::optional<float> as a float: MSVC warns on int -->
+      <xsl:if test="after and string(number($seconds)) != 'NaN' and not(contains($seconds, '.'))">.0f</xsl:if>
       <xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
     <xsl:for-each select="$marching">
