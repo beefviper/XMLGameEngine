@@ -48,7 +48,7 @@ set(data_xml
 	"games/descriptions/trickshot.xml"
 	"games/descriptions/mariobros.xml"
 	"games/descriptions/fishingderby.xml"
-	"games/descriptions/qbert.xml"
+	"games/descriptions/cubehop.xml"
 	"games/descriptions/yarsrevenge.xml"
 	"games/descriptions/tennis.xml"
 	"games/descriptions/hauntedhouse.xml"

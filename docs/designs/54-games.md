@@ -78,6 +78,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a falling-shapes puzzle | `quadfall` | a glass well twelve by eighteen, shapes of four pebbles drawn as discs, its own colours, pace and tunes |
 | a dot-eating maze chase | `crumbs` | a mouse, four cats and a kitchen maze of its own, crumbs, cheese and a cookie, its own pictures and tunes |
 | a worm-and-mushroom shooter | `mossworm` | a worm through a bed of stones of its own layout, a gardener throwing seeds, stones worn to nothing as discs, its own colours, picture and tunes |
+| a cube-hopping pyramid game | `cubehop` | Pip, a golden sprout, on a stack of stone blocks that grow moss, a pebble, an egg that hatches into a hornet, balloons that lift Pip to the top, its own pictures and tunes |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs
@@ -143,7 +144,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 | Adventure | carrying, rooms as scenes | most of the kingdom, the bat, the magnet |
 | Trick Shot | `<knock>` and `<mass>` | a cue to aim, spin |
 | Mario Bros. | a knock through a floor | fireballs, icicles, later phases |
-| Q*bert | diagonal hops, a map pyramid | Slick and Sam, Ugg and Wrongway |
+| Cube Hop | diagonal hops, a map stack | more rounds, more kinds of enemy |
 | Yars' Revenge | `<seek>` | the ghost of Yar |
 | Tennis | altitude, shadows, a computer player | serving, the net stopping a low ball |
 | Haunted House | light and dark | the scepter, the nine variations |
@@ -160,7 +161,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 - **Atlantis.** The third wave keeps the second's scene but replaces its `launch` timer and `quota` condition by name. Ships drop a lane at the right edge; a ship cannot leave the screen first, since `<wrap />` is the only edge rule that waits until it is off.
 - **Adventure.** One `<carry />` rule for class `item`; dragons wake by a distance holding a flag's test (a condition in a condition). A room's walls in another colour must be written again, since a take replaces a whole sprite.
 - **Trick Shot.** The cue tip has no mass, so its knock sends the white ball at up to twice its speed and passes over other balls.
-- **Q*bert.** Cubes touch only on their tops (`<solid char>`); Q*bert and Coily touch by their feet (`<hitbox>`); Coily `<hunt>`s by hops.
+- **Cube Hop.** Blocks touch only on their tops (`<solid char>`); Pip and the hornet touch by their feet (`<hitbox>`); the hornet `<hunt>`s by hops.
 - **Yars' Revenge.** The neutral zone is `unless="zone"`. The Zorlon cannon is out of play until revealed, so its action does nothing before.
 - **Tennis.** Each racket's rule checks the ball's `altitude`. Points are said with `<choose>`.
 - **Haunted House.** Light is a variable a match sets and a timer burns down. Floors are map scenes with stairs as ways.

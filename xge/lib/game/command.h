@@ -334,14 +334,14 @@ namespace xge
 		std::vector<Name> onto;
 	};
 
-	// <hunt object="qbert"><hop><x>32</x><y>48</y><seconds>0.3</seconds></hop></hunt>
+	// <hunt object="pip"><hop><x>32</x><y>48</y><seconds>0.3</seconds></hop></hunt>
 	// - a hunt by hops, for an object that walks no maze: of the four hops
 	// it could make (the diagonals with an <x> and a <y>, else up, down,
 	// left and right by its distance), the one that lands nearest the
 	// middle of the nearest in play of that name or <group>, among those that
 	// stay in the window; a tie goes up before down, then left before right.
 	// One hop each time it runs (a timer), so it hunts at its own pace:
-	// Coily. A hop under way, or nothing to hunt, and it stays.
+	// the hornet in Cube Hop. A hop under way, or nothing to hunt, and it stays.
 	struct CmdHuntHop
 	{
 		Name target;

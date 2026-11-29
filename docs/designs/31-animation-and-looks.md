@@ -33,7 +33,7 @@
 
 ## Looks that move
 
-- Mario walking, Coily an egg then a snake: an animation that is also one look among others.
+- Mario walking, the Cube Hop hornet an egg then a hornet: an animation that is also one look among others.
 - **A named `<animation>` is a look,** picked by `<become>`, `<poses>` and `from=` like a sprite. Animations are all named or none, so old files read as before.
 - Rejected: frames inside `<sprite>` (a second way to say `<animation>`), animations as a layer over looks (two switches for one picture).
 

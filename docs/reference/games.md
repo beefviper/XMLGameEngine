@@ -65,7 +65,7 @@ The tables list only keys beyond that.
 | `berserk` | W A S D walk and face, Space fires | rooms as [maps](maps.md), robots that line up and fire, Evil Otto |
 | `adventure` | W A S D walk, Space drops | five rooms, [`<carry />`](commands.md#touching), dragons that wake |
 | `hauntedhouse` | W A S D walk, Space strikes a match | a house seen only by [light](pictures.md#light-and-dark) |
-| `qbert` | W D S A hop up-right, down-right, down-left, up-left | a pyramid map, timed hops with an `<arc>`, Coily hunting by hops |
+| `cubehop` | W D S A hop up-right, down-right, down-left, up-left | an original hop-and-colour game: a stack of blocks drawn as a [map](maps.md), timed hops with an `<arc>`, a hornet hunting by hops, balloons |
 | `crumbs` | W A S D steer | an original maze chase: a mouse, crumbs and cheese in a kitchen maze drawn as a [map](maps.md), four cats hunting their own ways ([walking a map](maps.md#walking-a-map)) |
 
 ## Grid puzzles

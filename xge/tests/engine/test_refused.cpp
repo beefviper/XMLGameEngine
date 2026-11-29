@@ -41,23 +41,23 @@ TEST_CASE("prismfall.xml: a press of shine while the beam is in flight makes no 
 	CHECK(play.game.sounds().takeRequests().empty());
 }
 
-TEST_CASE("qbert.xml: a key pressed in the air changes neither Q*bert's look nor makes a sound", "[refused][qbert]")
+TEST_CASE("cubehop.xml: a key pressed in the air changes neither Pip's look nor makes a sound", "[refused][cubehop]")
 {
-	Played play("descriptions/qbert.xml");
+	Played play("descriptions/cubehop.xml");
 	play.tap(KeyCode::Num1);
 	REQUIRE(play.state() == "playing");
 	play.frames(1);
 	(void)play.game.sounds().takeRequests();
 
 	play.tap(KeyCode::D);
-	CHECK(play.get("qbert").lookName() == "front");
+	CHECK(play.get("pip").lookName() == "front");
 	CHECK(play.game.sounds().takeRequests().size() == 1);
 
 	play.frames(4);
-	REQUIRE(play.get("qbert").isAirborne());
+	REQUIRE(play.get("pip").isAirborne());
 	(void)play.game.sounds().takeRequests();
 	play.tap(KeyCode::A);
-	CHECK(play.get("qbert").lookName() == "front");
+	CHECK(play.get("pip").lookName() == "front");
 	CHECK(play.game.sounds().takeRequests().empty());
 }
 

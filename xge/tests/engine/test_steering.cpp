@@ -4,8 +4,8 @@
 // date: Oct 17, 2026
 //
 // Catch2 tests for being pulled toward something (<pull>), turning toward
-// it (<seek>, a homing missile), hopping on a diagonal (Q*bert), hops that
-// take time and hunting by hops (Coily), and a control moving an object
+// it (<seek>, a homing missile), hopping on a diagonal (Cube Hop), hops that
+// take time and hunting by hops (the hornet), and a control moving an object
 // along a path (<track path>).
 
 #include "scratch.h"
@@ -173,29 +173,29 @@ TEST_CASE("<seek> turns a missile toward its target a few degrees a frame, headi
 
 TEST_CASE("a diagonal <hop> goes one distance along both, or its own across and down", "[steering]")
 {
-	const Scratch file(box("qbert", 300, 300, "<actions><action name=\"downright\"><hop direction=\"down-right\"><x>32</x><y>48</y></hop></action>"
+	const Scratch file(box("pip", 300, 300, "<actions><action name=\"downright\"><hop direction=\"down-right\"><x>32</x><y>48</y></hop></action>"
 		"<action name=\"upleft\"><hop direction=\"up-left\">20</hop></action></actions>"),
-		"<trigger object=\"qbert\" action=\"downright\" />");
+		"<trigger object=\"pip\" action=\"downright\" />");
 	Played play(file.path);
 
 	play.tap(KeyCode::Space);
 	play.frames(1);
-	CHECK(play.get("qbert").position.x == Approx(332));
-	CHECK(play.get("qbert").position.y == Approx(348));
-	CHECK(play.get("qbert").facing == Direction::Down);
+	CHECK(play.get("pip").position.x == Approx(332));
+	CHECK(play.get("pip").position.y == Approx(348));
+	CHECK(play.get("pip").facing == Direction::Down);
 
 	CommandExecutor executor(play.game);
-	executor.executeInput(CmdTriggerAction{ "qbert", "upleft" }, true);
+	executor.executeInput(CmdTriggerAction{ "pip", "upleft" }, true);
 	play.frames(1);
-	CHECK(play.get("qbert").position.x == Approx(312));
-	CHECK(play.get("qbert").position.y == Approx(328));
+	CHECK(play.get("pip").position.x == Approx(312));
+	CHECK(play.get("pip").position.y == Approx(328));
 
 	const auto load = [](const std::string& objects)
 	{
 		const Scratch bad(objects, "<pop />");
 		Game game(bad.path);
 	};
-	CHECK_THROWS_WITH(load(box("qbert", 0, 0, "<actions><action name=\"down\"><hop direction=\"down\"><x>1</x><y>2</y></hop></action></actions>")),
+	CHECK_THROWS_WITH(load(box("pip", 0, 0, "<actions><action name=\"down\"><hop direction=\"down\"><x>1</x><y>2</y></hop></action></actions>")),
 		ContainsSubstring("is not diagonal"));
 }
 

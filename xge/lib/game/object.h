@@ -1266,7 +1266,7 @@ namespace xge
 		// Loaded or reset since the last frame ended: where it is when the
 		// next frame starts is its place, not a move (playOneFrame). One
 		// reset by a rule in the middle of a frame has moved, there and then:
-		// Q*bert set down on the top cube by a disc lands on it.
+		// Pip set down on the top block by a balloon lands on it.
 		bool placed{ true };
 
 		// Whether its start (position, velocity or a <variable>) draws a

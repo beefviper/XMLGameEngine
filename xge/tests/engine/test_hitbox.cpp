@@ -4,8 +4,8 @@
 // date: Oct 18, 2026
 //
 // Catch2 tests for what an object touches with: only some characters of
-// its bitmap (<solid char>), or a shape of its own (<hitbox>), as Q*bert's
-// cubes touch by their tops and Q*bert by his feet.
+// its bitmap (<solid char>), or a shape of its own (<hitbox>), as Cube Hop's
+// blocks touch by their tops and Pip by its feet.
 
 #include "scratch.h"
 #include "engine/engine.h"

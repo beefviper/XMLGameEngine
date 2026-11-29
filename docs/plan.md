@@ -80,7 +80,7 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 | [x] 2 | `columns` | `beaddrop` | falling rods of three beads, three alike in a line clear |
 | [x] 3 | `centipede` | `mossworm` | a worm winding down through stones, a wand at the bottom |
 | [x] 4 | `pacman` | `crumbs` | a mouse eating crumbs in its own maze, four cats with their own ways |
-| [ ] 5 | `qbert` | `cubehop` | a spring-legged creature turning cube tops on a pyramid |
+| [x] 5 | `qbert` | `cubehop` | Pip, a golden sprout, turning stone blocks mossy on a stack |
 | [ ] 6 | `donkeykong` | `scaffold` | a builder climbing scaffolds while a goat kicks paint cans down |
 | [ ] 7 | `mariobros` | `cellarpests` | two caretakers knocking pests off cellar floors from below |
 | [ ] 8 | `pitfall` | `vinerun` | a runner through jungle screens: logs, tar, swinging vines |
