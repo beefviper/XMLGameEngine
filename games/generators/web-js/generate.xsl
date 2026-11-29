@@ -36,6 +36,7 @@
   <xsl:include href="verbs/become.xsl" />
   <xsl:include href="verbs/bounce.xsl" />
   <xsl:include href="verbs/copy.xsl" />
+  <xsl:include href="verbs/count.xsl" />
   <xsl:include href="verbs/dec.xsl" />
   <xsl:include href="verbs/deflect.xsl" />
   <xsl:include href="verbs/despawn.xsl" />
@@ -58,10 +59,12 @@
   <xsl:include href="verbs/reverse.xsl" />
   <xsl:include href="verbs/ride.xsl" />
   <xsl:include href="verbs/set.xsl" />
+  <xsl:include href="verbs/shove.xsl" />
   <xsl:include href="verbs/spawn.xsl" />
   <xsl:include href="verbs/stick.xsl" />
   <xsl:include href="verbs/track.xsl" />
   <xsl:include href="verbs/trigger.xsl" />
+  <xsl:include href="verbs/undo.xsl" />
   <xsl:include href="verbs/wrap.xsl" />
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />

@@ -177,9 +177,16 @@
   </xsl:template>
 
   <!-- An action written as a function of its own: faster. -->
+  <!-- An action's function: faster(); workerLeft() when the game has a
+       number of that name (left). -->
   <xsl:template name="action-name">
     <xsl:param name="action" />
-    <xsl:call-template name="camel"><xsl:with-param name="name" select="$action" /></xsl:call-template>
+    <xsl:choose>
+      <xsl:when test="/game/variables/variable[@name = $action]">
+        <xsl:call-template name="camel"><xsl:with-param name="name" select="concat((//actions/action[@name = $action])[1]/../../@name, ' ', $action)" /></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise><xsl:call-template name="camel"><xsl:with-param name="name" select="$action" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <!-- Screen::Playing, Sound::Wall, Computer::Look::Smart. -->

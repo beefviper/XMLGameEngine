@@ -18,5 +18,6 @@
 
   <xsl:template match="enter" mode="do">
     <xsl:value-of select="concat($scene-start, '(', $scene-at, ' + 1);')" />
+    <xsl:if test="$undoes">&#10;history = [];</xsl:if>
   </xsl:template>
 </xsl:stylesheet>

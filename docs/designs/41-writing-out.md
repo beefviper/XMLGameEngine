@@ -165,3 +165,18 @@ Each is an idea, to be weighed when the game that needs it is written out.
 
 - **The map stays a picture.** Its rows go in as the file draws them, so a reader sees the field; the code reads them once at the start, rather than the generator writing a list of numbers nobody can check by eye.
 - **Hidden rules again.** A step into the tail is no bite, because the tail moves on in the same step; a link grown stays where the tail was. Both are one line each in the written game, and the checks pin them.
+
+## What Crates added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A map whose rows each scene gives | the rows in the scenes' table (`room().board`), read as the room starts |
+| A group with two looks and a number | a list of records (`Crate`: spot, look, `home`) |
+| `<hop>` by a piece of a map | `stepWorker(way)`: a cell that way, and whether it went; the rest of the action only if it did |
+| `<shove />` in a rule | `shoveCrate(crate, way)`, refused when anything is in the cell beyond; then the step is refused if the crate stayed |
+| `<trigger>` of a list's own action, `<count><here />` | `look(crate)`: the spots under it counted, its look by that |
+| `<undo />` | a `Moment` kept before each press that moved a piece, `undo()` putting the last one back |
+| `<reset way>` that leads back to its own scene | `startRoom(roomAt)`, which a later undo takes back |
+
+- **Undo is cheap to write out when its rule is plain.** "Before each press that moved a cell piece" is one copy at the top of the press and one comparison at the bottom. Writing it out showed the engine kept the last game's moves past a new game; it no longer does.
+- **Names collide across kinds.** `left` is a number of the game (where the board sits) and an action of the worker; C++ lets a member function hide it, JavaScript does not. The action takes its owner's name (`workerLeft()`) only when the clash is there.
