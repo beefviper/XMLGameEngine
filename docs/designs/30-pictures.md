@@ -24,7 +24,7 @@ Text and `<image>` files are made by the engine as well (plutovg reads both), so
 - Chunky arcade sprites are small grids; an image file is not in the XML (cannot be read or diffed with the game).
 - **`<bitmap>`** of `<row>`s, `.` clear and `*` solid, a whole `<scale>`, a `<color>`. Strict: an unnamed character or unequal rows stop the load. One element per row, since whitespace in text differs between the four XML libraries.
 - **Inks:** more `<color char="w">`s, so a cat's eyes follow its body's looks. Rejected: two or three objects on top of each other.
-- **Styles as palettes:** `<bitmap style="mario">` takes the style's scale and inks, its own winning. About 150 lines repeated another bitmap's colours. Rejected: a separate `<palettes>` container, taking another sprite's colours by name.
+- **Styles as palettes:** `<bitmap style="keeper">` takes the style's scale and inks, its own winning. About 150 lines repeated another bitmap's colours. Rejected: a separate `<palettes>` container, taking another sprite's colours by name.
 - **Pictures at the bottom** (the author: bitmaps are visually noisy at the top of a file): `<pictures>` after the states holds each `<bitmap name>` and the sheets, and a sprite takes one with `<bitmap from>`, changing what it gives by the take rule.
   - Worked out on the XML before reading (`withPictures`), so nothing after it changed.
   - One picture shown by two sprites is written once.

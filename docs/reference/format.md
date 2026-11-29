@@ -209,7 +209,7 @@ Names are dotted, and every dot means "inside":
 | Element | Default | Meaning |
 |---|---|---|
 | `<width>`, `<height>` | required | the game's size in pixels, plain whole numbers, 1 or more |
-| `<scale>` | 1 | each game pixel drawn this many window pixels across. Mario Bros. is 256 by 224 at `<scale>3</scale>`. The mouse is read back in game pixels |
+| `<scale>` | 1 | each game pixel drawn this many window pixels across. Cellar Pests is 256 by 224 at `<scale>3</scale>`. The mouse is read back in game pixels |
 | `<background>` | `black` | a [colour](#colours) |
 | `<fullscreen />` | a window | the whole screen |
 | `<framerate>` | 60 | the most frames a second, 1 or more. Each frame plays the time that passed, so the game's speed does not change with it; a slow game keeps 60 and steps on a timer |
@@ -233,7 +233,7 @@ A style is a named look taken by `<text style="...">` or `<bitmap style="...">`.
 ```xml
 <styles>
   <style name="banner"><size>64</size><color>red</color><font>assets/pressstart2p.ttf</font></style>
-  <style name="mario">
+  <style name="keeper">
     <scale>3</scale>
     <color>red</color>              <!-- the * pixels -->
     <color char="b">blue</color>    <!-- each b pixel -->
@@ -259,7 +259,7 @@ A `style=` naming no style, or a text left with no size, stops the load. The gam
 - Every palette a `<become>` can give is drawn at load, so a swap costs nothing in play.
 - A style naming nothing, an object with no styled bitmap, or one with a `<heading>`, stops the load.
 
-Mario Bros.' pests are drawn once per kind; one that gets up by itself does `<become style="angry" />`, and one `angry` style recolours every kind.
+Cellar Pests' pests are drawn once per kind; one that gets up by itself does `<become style="angry" />`, and one `angry` style recolours every kind.
 
 ## Colours
 

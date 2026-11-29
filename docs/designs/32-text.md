@@ -18,7 +18,7 @@
   - The first version used one scale for both axes and ran off the screen.
 - Rejected: embedding `tuffy.ttf` (about 600 KB of source, a generation step since C++20 has no `#embed`), an embedded PNG atlas (needs a decoder in a fallback), each library's default font (only raylib has one).
 - **Font files:** a game picks a font file with `<font>` in a text or, usually, its style; the file is the text's `Picture::font` (empty for the standard `assets/tuffy.ttf`), opened once and kept by file.
-  - Shipped: Press Start 2P (`assets/pressstart2p.ttf`, SIL OFL, its licence beside it as `pressstart2p-ofl.txt`, which `--generate` copies with any font it copies), letters 8 by 8 at size 8, used by Mario Bros. and Cube Hop (at their own small screens, size 8 and 16), Crumbs and Scaffold.
+  - Shipped: Press Start 2P (`assets/pressstart2p.ttf`, SIL OFL, its licence beside it as `pressstart2p-ofl.txt`, which `--generate` copies with any font it copies), letters 8 by 8 at size 8, used by Cellar Pests and Cube Hop (at their own small screens, size 8 and 16), Crumbs and Scaffold.
   - Looked at: switching the built-in font on by name (its letters are stretched half as wide again, it was drawn as a fallback), a bitmap font as rows in the game file (each game standalone would carry the alphabet).
 - The fix for the cause rather than the symptom: the data-folder search that puts `assets/` in the working directory ([cli](52-cli.md)).
 

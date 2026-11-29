@@ -82,7 +82,7 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 | [x] 4 | `pacman` | `crumbs` | a mouse eating crumbs in its own maze, four cats with their own ways |
 | [x] 5 | `qbert` | `cubehop` | Pip, a golden sprout, turning stone blocks mossy on a stack |
 | [x] 6 | `donkeykong` | `scaffold` | a builder climbing scaffold planks to fetch a kitten while a goat kicks tyres down |
-| [ ] 7 | `mariobros` | `cellarpests` | two caretakers knocking pests off cellar floors from below |
+| [x] 7 | `mariobros` | `cellarpests` | two caretakers knocking pests off cellar floors from below |
 | [ ] 8 | `pitfall` | `vinerun` | a runner through jungle screens: logs, tar, swinging vines |
 | [ ] 9 | `berserk` | `robothalls` | rooms of robots that line up and fire, and a bouncer who never stops |
 | [ ] 10 | `adventure` | `threekeys` | five rooms, three keys, serpents that wake, a crown to bring home |

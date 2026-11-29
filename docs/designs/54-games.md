@@ -6,7 +6,7 @@ Every game was written to try the language: what each one forced, in three parts
 |---|---|
 | [The first games](#the-first-games) | what each early game forced |
 | [Games written by another AI](#games-written-by-another-ai) | three games from the schema alone |
-| [The Atari 2600 list and after](#the-atari-2600-list-and-after) | the 2600 list, Mario Bros., near misses |
+| [The Atari 2600 list and after](#the-atari-2600-list-and-after) | the 2600 list, Cellar Pests, near misses |
 
 ## The first games
 
@@ -78,6 +78,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a falling-shapes puzzle | `quadfall` | a glass well twelve by eighteen, shapes of four pebbles drawn as discs, its own colours, pace and tunes |
 | a dot-eating maze chase | `crumbs` | a mouse, four cats and a kitchen maze of its own, crumbs, cheese and a cookie, its own pictures and tunes |
 | a worm-and-mushroom shooter | `mossworm` | a worm through a bed of stones of its own layout, a gardener throwing seeds, stones worn to nothing as discs, its own colours, picture and tunes |
+| a two-brother pest-bumping game | `cellarpests` | two cellar keepers on brick shelves, beetles, rats and frogs out of drainpipes, a BANG crate, a coin rush, its own pictures and tunes |
 | a barrel-rolling girder climb | `scaffold` | a builder climbing a building site's scaffold to fetch a kitten, a goat kicking tyres, a brazier spitting embers, a wrench for a weapon, its own pictures and tunes |
 | a cube-hopping pyramid game | `cubehop` | Pip, a golden sprout, on a stack of stone blocks that grow moss, a pebble, an egg that hatches into a hornet, balloons that lift Pip to the top, its own pictures and tunes |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
@@ -144,7 +145,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 | Atlantis | named timers and conditions | the bandit bomber |
 | Adventure | carrying, rooms as scenes | most of the kingdom, the bat, the magnet |
 | Trick Shot | `<knock>` and `<mass>` | a cue to aim, spin |
-| Mario Bros. | a knock through a floor | fireballs, icicles, later phases |
+| Cellar Pests | a knock through a floor | fireballs, icicles, later phases |
 | Cube Hop | diagonal hops, a map stack | more rounds, more kinds of enemy |
 | Yars' Revenge | `<seek>` | the ghost of Yar |
 | Tennis | altitude, shadows, a computer player | serving, the net stopping a low ball |
@@ -168,13 +169,13 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 - **Haunted House.** Light is a variable a match sets and a timer burns down. Floors are map scenes with stairs as ways.
 - **Fishing Derby.** The hook's `line` goes 0, 1, 2 so a rising hook takes no second fish; hooks are written before fish so their rule runs first.
 
-### Mario Bros.
+### Cellar Pests
 
-- **The knock through a floor:** Mario and the floors have no mass, so a bump from below is a `<knock>0</knock>` passed through the tile to the creeper on it, whose `side="bottom" through="floor"` rule flips it. A creeper hanging off a ledge touched directly is not flipped.
+- **The knock through a floor:** a keeper and the shelves have no mass, so a bump from below is a `<knock>0</knock>` passed through the tile to the pest on it, whose `side="bottom" through="floor"` rule flips it. A pest hanging off a ledge touched directly is not flipped.
 - **Six phases** as scenes, each counting kicks up to its `upto`.
-- **One piece per kind from one `pest`** that holds what they share. A sidestepper goes `mad` on the first bump; a fighter fly hops, so a bump reaches it only between hops. Rejected: one group of all kinds (bump rules differ by kind, and rules are a group's).
+- **One piece per kind from one `pest`** that holds what they share. A rat goes `mad` on the first bump; a frog hops, so a bump reaches it only between hops. Rejected: one group of all kinds (bump rules differ by kind, and rules are a group's).
 - **A flip** is a hop that keeps its sideways way. One that gets up by itself turns red by a palette swap; a second time, blue, by a rule on the floor. Rejected: `from=` on a style-only `<become>` (a second meaning for `from=`).
-- **Two players at once:** Mario and Luigi are one piece taken twice; Luigi wears green by `<become style="luigi">`. A pest's rules about a brother are written once, for class `brother`, naming him `other`.
+- **Two players at once:** Tam and Bess are one piece taken twice; Bess wears magenta by `<become style="bess">`. A pest's rules about a keeper are written once, for class `keeper`, naming it `other`.
 - Drawn at 256 by 224 with `<scale>3</scale>`; `<poses>` with `<mirror>`, a `<grip>` of 0.07 seconds.
 
 ### Found on the way

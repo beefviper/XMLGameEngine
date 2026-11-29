@@ -66,12 +66,12 @@ Pong's rule: the paddle's middle sends the ball straight back, its ends at 45 de
 
 - **A contact is worked out once per touch** (`contactOf`): edges, point, normal, where along each side, depth, time. Each side's rules see it from their own side, through the verbs (bounce, knock, deflect). Its numbers were once names a rule could read (`touch.x`, `touch.normal.x`); no game read them, so they went. Chosen over every sweep returning it, or each verb measuring for itself.
 - **`<knock>`** is a one-dimensional collision along the normal by `<mass>`, its content the bounce. Nothing happens unless closing, so both sides may say it. No mass is as heavy as can be. Chains of balls pass a knock on with no extra mechanism.
-- **Through a thing with no mass** (Mario Bros.' bumped floor): the knock goes to what rests on its far side, which then runs its rules as touched from below. A rule's `through="class"` takes only such felt-through touches.
+- **Through a thing with no mass** (Cellar Pests' bumped shelf): the knock goes to what rests on its far side, which then runs its rules as touched from below. A rule's `through="class"` takes only such felt-through touches.
 - Open: spin, rolling friction apart from `<drag>`.
 
 ## Bounce by the normal
 
 - Pinball, golf and track walls are not square. **`<bounce>` mirrors the velocity about the touch normal**, as off a surface standing still, keeping its content's share of speed (above 1, a bumper). A box side faces straight out, so every box game plays as before; the tests passed unchanged.
-- **Off a still surface, not a moving one.** Counting the other's velocity made two Mario Bros. creepers meeting fling each other. A moving surface is `<knock>`'s job.
+- **Off a still surface, not a moving one.** Counting the other's velocity made two Cellar Pests beetles meeting fling each other. A moving surface is `<knock>`'s job.
 - **The pixel normal** (`pixelContactAt`): round the touch point, each side's solid pixels are measured for how they spread; the flattest is the surface. Otherwise middle to middle, which handles the end of a gun barrel.
 - Rejected: a normal written on the object, the gradient alone (a thin line gives none). Open: push-out along the normal.

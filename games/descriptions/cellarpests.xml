@@ -1,86 +1,83 @@
-<!-- mariobros.xml -->
+<!-- cellarpests.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Oct 16, 2026 -->
+<!-- date: Nov 29, 2026 -->
 
 <!--
-  Mario Bros., after the 1983 arcade game: Mario, and Luigi for a second
-  player, in the sewer under three levels of brick floor, on the arcade's
-  own small screen (256 by 224), shown three times as big. Pests come out
-  of the pipes at the top, one after another, walk off the ends of the
-  floors down to the bottom and go into the pipes there, to come out at the
-  top again. Jump up and bump the floor under one to turn it on its back,
-  then run into it to kick it off for 800 points; bump it again first and
-  it gets back up. One still on its feet costs a life: everything stands
-  still while the brother flips over and drops off the bottom, then he
-  comes back blinking, safe for two seconds. Each pest kicked off sends a coin
-  out of a top pipe, 800 more for whoever catches it.
+  Cellar Pests: Tam, and Bess for a second player, keep an old cellar of
+  three levels of brick shelf, on a small screen (256 by 224), shown three
+  times as big. Pests come out of the drainpipes at the top, one after
+  another, walk off the ends of the shelves down to the floor and go into
+  the drains there, to come out at the top again. Jump up and bump the
+  shelf under one to turn it on its back, then run into it to kick it off
+  for 800 points; bump it again first and it gets back up. One still on
+  its feet costs a life: everything stands still while the keeper flips
+  over and drops off the bottom, then comes back blinking, safe for two
+  seconds. Each pest kicked off sends a coin out of a top pipe, 800 more
+  for whoever catches it.
 
-  Six phases: shellcreepers (two phases), a bonus phase, sidesteppers, then
-  sidesteppers with shellcreepers, then fighter flies; clear the last to
-  win. The high score is kept.
-  * A shellcreeper goes over with one bump.
-  * A sidestepper takes two: the first only makes it mad (claws up, twice
-    as fast), the second turns it over.
-  * A fighter fly hops along, and can be turned over only when it has
-    landed: a bump reaches only what stands on the floor.
+  Six phases: beetles (two phases), a coin rush, rats, then rats with
+  beetles, then frogs; clear the last to win. The high score is kept.
+  * A beetle goes over with one bump.
+  * A rat takes two: the first only makes it mad (teeth bared, twice as
+    fast), the second turns it over.
+  * A frog hops along, and can be turned over only when it has landed: a
+    bump reaches only what stands on a shelf.
   * Left on its back too long, any pest gets up where it lies, faster and
     in other colours: red the first time, blue the second (palette swaps,
     <become style>).
-  * The POW block turns over every pest standing on a floor, three times
-    (a sidestepper only gets mad).
-  * TEST YOUR SKILL!: ten coins on the floors and twenty seconds to catch
-    them.
+  * The BANG crate turns over every pest standing on a shelf, three times
+    (a rat only gets mad).
+  * COIN RUSH: ten coins on the shelves and twenty seconds to catch them.
 
-  1 starts one player, 2 starts two. Mario: A and D walk, W or Space
-  jumps. Luigi, seat 2: the left and right arrows walk, Up jumps. Pause
-  pauses.
+  1 starts one player, 2 starts two. Tam: A and D walk, W or Space jumps.
+  Bess, seat 2: the left and right arrows walk, Up jumps. Pause pauses.
 
   How it is written:
-  * Mario and Luigi are one piece, the brother, taken twice; Luigi
-    wears the same pictures in green (<become style="luigi">). He is out of
-    play until the title's 2 key sets players.count to 2, and a condition
-    of the playing state brings him in.
+  * Tam and Bess are one piece, the keeper, taken twice; Bess wears the
+    same pictures in magenta (<become style="bess">). Bess is out of play
+    until the title's 2 key sets players.count to 2, and a condition of the
+    playing state brings Bess in.
   * Every pest is a group piece from one piece, the pest, which holds what
-    they share: landing, wrapping, the pipes at the bottom, lying still
-    once down, kicked off by a brother, deadly to one on its feet, getting
+    they share: landing, wrapping, the drains at the bottom, lying still
+    once down, kicked off by a keeper, deadly to one on its feet, getting
     up by itself after eight seconds, the third colour once it has got up
     twice. Each kind adds the pictures and the bump rules of its own. A
     pest's rules for one touch run in order and see a look an earlier rule
     gave, so each kind writes the look a bump leads to last first.
-  * Mario has no <mass>, and nor has a floor: his head hitting a floor from
-    below is a <knock> that goes through it, to whatever with a mass stands
-    on that piece of floor, which runs its rules about him with
-    through="floor". Any other touch is a brother himself running, jumping
-    or falling into it.
-  * The floors are bricks, one bitmap in a group of floors laid out in
+  * A keeper has no <mass>, and nor has a shelf: a head hitting a shelf
+    from below is a <knock> that goes through it, to whatever with a mass
+    stands on that piece of shelf, which runs its rules about the keeper
+    with through="floor". Any other touch is a keeper running, jumping or
+    falling into it.
+  * The shelves are bricks, one bitmap in a group of floors laid out in
     columns, so a bump reaches only what stands over the brick hit.
   * The phases are the scenes of the playing state; each counts the pests
     kicked (tally.kicked) up to its own `upto`, then enters the next.
   * Everything wraps round the sides of the screen.
-  * A brother hit goes out of play and sets his `down`; the state down
-    stands everything still while a stand-in, put where he was, flips over
-    (a <once /> animation) and falls. Its conditions take the life and
-    <reveal> him; Luigi's stand-in is green.
+  * A keeper hit goes out of play and sets its `down`; the state down
+    stands everything still while a stand-in, put where the keeper was,
+    flips over (a <once /> animation) and falls. Its conditions take the
+    life and <reveal> the keeper; Bess's stand-in is magenta.
   No fireballs or icicles: see docs/designs/54-games.md.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Mario Bros.">
+  <window name="Cellar Pests">
     <width>256</width>
     <height>224</height>
     <scale>3</scale>
   </window>
   <variables>
     <variable name="pull">1080</variable>
-    <!-- Mario's own pull: the arcade's slow, floaty jump, about a second
-         up and down, as high as with the shellcreepers' pull -->
+    <!-- a keeper's own pull: a slow, floaty jump, about a second up and
+         down, as high as with the pests' pull -->
     <variable name="float">468</variable>
     <variable name="walk">75</variable>
     <variable name="crawl">30</variable>
     <variable name="hop">150</variable>
-    <!-- a fighter fly's hop -->
-    <variable name="flyhop">18</variable>
+    <!-- a frog's hop -->
+    <variable name="froghop">18</variable>
     <variable name="jumpheight">56</variable>
     <!-- the top of each level of floor -->
     <variable name="top">64</variable>
@@ -89,34 +86,34 @@
     <variable name="ground">208</variable>
   </variables>
   <styles>
-    <style name="banner"><size>16</size><color>red</color><font>assets/pressstart2p.ttf</font></style>
+    <style name="banner"><size>16</size><color>orange</color><font>assets/pressstart2p.ttf</font></style>
     <style name="text"><size>8</size><font>assets/pressstart2p.ttf</font></style>
-    <style name="mario">
-      <color char="r">red</color>
-      <color char="b">blue</color>
-      <color char="s">orange</color>
+    <style name="keeper">
+      <color char="r">cyan</color>
+      <color char="b">grey</color>
+      <color char="s">peach</color>
       <color char="k">brown</color>
       <color char="y">yellow</color>
     </style>
-    <!-- Luigi: Mario's pictures, green where Mario's are red -->
-    <style name="luigi">
-      <color char="r">green</color>
+    <!-- Bess: Tam's pictures, magenta where Tam's are cyan -->
+    <style name="bess">
+      <color char="r">magenta</color>
     </style>
-    <style name="creeper">
-      <color char="G">darkgreen</color>
-      <color char="g">green</color>
-      <color char="o">orange</color>
-      <color char="w">white</color>
+    <style name="beetle">
+      <color char="G">forestgreen</color>
+      <color char="g">gold</color>
+      <color char="o">brown</color>
+      <color char="w">lightgrey</color>
     </style>
-    <style name="sidestepper">
-      <color char="C">red</color>
-      <color char="c">orange</color>
+    <style name="rat">
+      <color char="C">grey</color>
+      <color char="c">peach</color>
       <color char="e">white</color>
     </style>
-    <style name="fly">
-      <color char="F">grey</color>
-      <color char="f">lightgrey</color>
-      <color char="e">red</color>
+    <style name="frog">
+      <color char="F">green</color>
+      <color char="f">darkgreen</color>
+      <color char="e">yellow</color>
     </style>
     <!-- a pest that got up by itself: the same pictures in other colours,
          the first time and the second (every kind's characters in one) -->
@@ -138,35 +135,35 @@
       <color char="y">orange</color>
       <color char="Y">yellow</color>
     </style>
-    <style name="pow">
-      <color>cyan</color>
-      <color char="b">blue</color>
-      <color char="w">darkblue</color>
+    <style name="bang">
+      <color>orange</color>
+      <color char="b">brown</color>
+      <color char="w">black</color>
     </style>
   </styles>
   <objects>
-    <!-- Mario or Luigi: a look for each way he moves, all facing right -->
-    <object name="brother" class="brother">
+    <!-- Tam or Bess: a look for each way a keeper moves, all facing right -->
+    <object name="keeper" class="keeper">
       <sprite name="stand">
-        <bitmap from="brother-stand" />
+        <bitmap from="keeper-stand" />
       </sprite>
       <sprite name="stepa">
-        <bitmap from="brother-stepa" />
+        <bitmap from="keeper-stepa" />
       </sprite>
       <sprite name="stepb">
-        <bitmap from="brother-stepb" />
+        <bitmap from="keeper-stepb" />
       </sprite>
       <sprite name="stepc">
-        <bitmap from="brother-stepc" />
+        <bitmap from="keeper-stepc" />
       </sprite>
       <sprite name="skid">
-        <bitmap from="brother-skid" />
+        <bitmap from="keeper-skid" />
       </sprite>
       <sprite name="rising">
-        <bitmap from="brother-rising" />
+        <bitmap from="keeper-rising" />
       </sprite>
       <sprite name="falling">
-        <bitmap from="brother-falling" />
+        <bitmap from="keeper-falling" />
       </sprite>
       <animation name="walking">
         <seconds>0.08</seconds>
@@ -188,8 +185,8 @@
       <mirror>left</mirror>
       <grip>0.07</grip>
       <collisions>
-        <!-- he touches with his body, a little in from his outline, and his feet
-             clear a pest by more: a near miss is a miss -->
+        <!-- a keeper touches with the body, a little in from the outline, and
+             the feet clear a pest by more: a near miss is a miss -->
         <hitbox><horizontal>2</horizontal><top>3</top><bottom>3</bottom></hitbox>
         <collision edge="horizontal">
           <wrap />
@@ -197,16 +194,16 @@
         <collision class="floor">
           <land />
         </collision>
-        <collision class="pow">
+        <collision class="bang">
           <land />
         </collision>
-        <!-- his head against a floor from below: the bump goes through it -->
+        <!-- a head against a shelf from below: the bump goes through it -->
         <collision class="floor" side="top">
           <knock>0</knock>
           <bounce />
           <play sound="bump" />
         </collision>
-        <collision class="pow" side="top">
+        <collision class="bang" side="top">
           <bounce />
         </collision>
       </collisions>
@@ -221,7 +218,7 @@
           <jump>jumpheight</jump>
           <play sound="jump" />
         </action>
-        <!-- out of play while he drops (the state down), a stand-in in his place -->
+        <!-- out of play while dropping (the state down), a stand-in in its place -->
         <action name="lose">
           <play sound="hit" />
           <set variable="down.downed.x"><self>x</self></set>
@@ -302,19 +299,19 @@
         </collision>
         <!-- on its back: it slides on with the hop that turned it over
              (off a ledge, bumped near one) and lies still once down; a
-             brother himself, from any side, kicks it off -->
+             keeper, from any side, kicks it off -->
         <collision sprite="flipped">
           <collision class="floor">
             <condition variable="down"><atleast>1</atleast></condition>
             <set who="self" variable="velocity.x">0</set>
           </collision>
-          <collision class="brother">
+          <collision class="keeper">
             <inc who="other" variable="score">800</inc>
             <trigger action="kicked" />
           </collision>
         </collision>
         <!-- on its feet: got up by itself twice, the third colours; two that
-             meet turn round; deadly to a brother unless he is blinking -->
+             meet turn round; deadly to a keeper unless blinking -->
         <collision sprite="walking">
           <collision class="floor">
             <condition variable="ups"><atleast>2</atleast></condition>
@@ -323,7 +320,7 @@
           <collision class="enemy" side="horizontal">
             <bounce />
           </collision>
-          <collision class="brother">
+          <collision class="keeper">
             <condition who="other" variable="blink"><atmost>0</atmost></condition>
             <trigger who="other" action="lose" />
           </collision>
@@ -335,9 +332,9 @@
           <set who="self" variable="velocity.x"><multiply><value><self>way</self></value><value><self>speed</self></value></multiply></set>
           <set who="self" variable="down">0</set>
         </action>
-        <!-- the POW: one standing on a floor hops, and on its feet goes
+        <!-- the BANG: one standing on a floor hops, and on its feet goes
              over; one in the air cannot jump, and is left alone -->
-        <action name="powed">
+        <action name="shaken">
           <jump>10</jump>
           <become sprite="flipped" from="walking" />
         </action>
@@ -359,13 +356,13 @@
         <variable name="ups">0</variable>
       </variables>
       <timers>
-        <!-- let out of its pipe on its feet, whatever a POW did while it
+        <!-- let out of its pipe on its feet, whatever a BANG did while it
              waited -->
         <timer>
           <after>0</after>
           <become sprite="walking" />
         </timer>
-        <!-- over on its back (bumped, or the POW): it keeps its way, and
+        <!-- over on its back (bumped, or the BANG): it keeps its way, and
              once down lies still (the rule for a floor) -->
         <timer sprite="flipped">
           <after>0</after>
@@ -388,12 +385,12 @@
       </timers>
       <member />
     </group>
-    <!-- shellcreepers: one bump turns one over -->
-    <group name="shellcreepers" from="pest">
+    <!-- beetles: one bump turns one over -->
+    <group name="beetles" from="pest">
       <collisions>
         <!-- bumped from below through a floor, a little hop: on its feet
              it goes over, on its back it gets up -->
-        <collision class="brother" through="floor">
+        <collision class="keeper" through="floor">
           <collision sprite="walking">
             <become sprite="flipped" />
             <set who="self" variable="velocity.y"><subtract><value>0</value><value>hop</value></subtract></set>
@@ -407,26 +404,26 @@
         </collision>
       </collisions>
     </group>
-    <!-- sidesteppers: the first bump makes one mad (claws up, twice as
+    <!-- rats: the first bump makes one mad (teeth bared, twice as
          fast), the second turns it over -->
-    <group name="sidesteppers" from="pest">
+    <group name="rats" from="pest">
       <sprite name="a">
-        <bitmap from="sidesteppers-a" />
+        <bitmap from="rats-a" />
       </sprite>
       <sprite name="b">
-        <bitmap from="sidesteppers-b" />
+        <bitmap from="rats-b" />
       </sprite>
       <sprite name="ma">
-        <bitmap from="sidesteppers-ma" />
+        <bitmap from="rats-ma" />
       </sprite>
       <sprite name="mb">
-        <bitmap from="sidesteppers-mb" />
+        <bitmap from="rats-mb" />
       </sprite>
       <sprite name="fa">
-        <bitmap from="sidesteppers-fa" />
+        <bitmap from="rats-fa" />
       </sprite>
       <sprite name="fb">
-        <bitmap from="sidesteppers-fb" />
+        <bitmap from="rats-fb" />
       </sprite>
       <animation name="mad">
         <seconds>0.1</seconds>
@@ -439,14 +436,14 @@
           <collision class="enemy" side="horizontal">
             <bounce />
           </collision>
-          <collision class="brother">
+          <collision class="keeper">
             <condition who="other" variable="blink"><atmost>0</atmost></condition>
             <trigger who="other" action="lose" />
           </collision>
         </collision>
         <!-- bumped from below through a floor, the look it leads to first:
              mad goes over, on its feet goes mad, on its back gets up -->
-        <collision class="brother" through="floor">
+        <collision class="keeper" through="floor">
           <collision sprite="mad">
             <become sprite="flipped" />
             <set who="self" variable="velocity.y"><subtract><value>0</value><value>hop</value></subtract></set>
@@ -472,33 +469,33 @@
         </collision>
       </collisions>
       <actions>
-        <!-- the POW counts as a bump: mad goes over, on its feet goes mad -->
-        <action name="powed">
+        <!-- the BANG counts as a bump: mad goes over, on its feet goes mad -->
+        <action name="shaken">
           <jump>10</jump>
           <become sprite="flipped" from="mad" />
           <become sprite="mad" from="walking" />
         </action>
       </actions>
     </group>
-    <!-- fighter flies: hop along, and can be turned over only between
+    <!-- frogs: hop along, and can be turned over only between
          hops, standing on a floor -->
-    <group name="fighterflies" from="pest">
+    <group name="frogs" from="pest">
       <sprite name="a">
-        <bitmap from="fighterflies-a" />
+        <bitmap from="frogs-a" />
       </sprite>
       <sprite name="b">
-        <bitmap from="fighterflies-b" />
+        <bitmap from="frogs-b" />
       </sprite>
       <sprite name="fa">
-        <bitmap from="fighterflies-fa" />
+        <bitmap from="frogs-fa" />
       </sprite>
       <sprite name="fb">
-        <bitmap from="fighterflies-fb" />
+        <bitmap from="frogs-fb" />
       </sprite>
       <collisions>
         <!-- bumped from below through a floor, a little hop: on its feet
              it goes over, on its back it gets up -->
-        <collision class="brother" through="floor">
+        <collision class="keeper" through="floor">
           <collision sprite="walking">
             <become sprite="flipped" />
             <set who="self" variable="velocity.y"><subtract><value>0</value><value>hop</value></subtract></set>
@@ -513,7 +510,7 @@
       </collisions>
       <actions>
         <action name="hop">
-          <jump>flyhop</jump>
+          <jump>froghop</jump>
         </action>
       </actions>
       <timers>
@@ -554,7 +551,7 @@
           </any>
           <despawn />
         </collision>
-        <collision class="brother">
+        <collision class="keeper">
           <inc who="other" variable="score">800</inc>
           <play sound="coin" />
           <despawn />
@@ -591,7 +588,7 @@
         </variables>
       </object>
       <!-- how many play: the title's 2 key makes it 2, and the playing
-           state brings Luigi in (then 3, so only once) -->
+           state brings Bess in (then 3, so only once) -->
       <object name="players">
         <variables>
           <variable name="count">1</variable>
@@ -601,7 +598,7 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>MARIO BROS.</content></text></sprite>
+          <sprite><text style="banner"><content>CELLAR PESTS</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-56</offset></centered></y></position>
         </object>
         <group name="help">
@@ -609,7 +606,7 @@
           <padding><y>12</y></padding>
           <sprite><text style="text" /></sprite>
           <position><x><centered /></x><y><centered><offset>-12</offset></centered></y></position>
-          <row number="1"><sprite><text><content>bump a shellcreeper from below</content></text></sprite></row>
+          <row number="1"><sprite><text><content>bump a beetle from below</content></text></sprite></row>
           <row number="2"><sprite><text><content>then kick it off</content></text></sprite></row>
           <row number="3"><sprite><text><content>a d walk, w or space jumps</content><color>lightgrey</color></text></sprite><padding><y>20</y></padding></row>
           <row number="4"><sprite><text><content>1 player  2 two</content></text></sprite><padding><y>28</y></padding></row>
@@ -636,8 +633,8 @@
     </state>
     <state name="playing">
       <objects>
-        <!-- the floors, in bricks, so that a bump is felt only over the brick
-             that was hit: the ground, then three levels of blue -->
+        <!-- the shelves, in bricks, so that a bump is felt only over the brick
+             that was hit: the stone floor, then three levels of brick -->
         <group name="floors" class="floor">
           <columns>6</columns>
           <rows>1</rows>
@@ -677,27 +674,27 @@
             <position><x><subtract><value><window><right /></window></value><value>96</value></subtract></x><y>top</y></position>
           </group>
         </group>
-        <!-- POW: bumped from below, every pest on a floor goes over;
+        <!-- BANG: bumped from below, every pest on a shelf goes over;
              it shrinks with each bump, and is gone after three -->
-        <object name="pow" class="pow">
+        <object name="bang" class="bang">
           <sprite name="three">
-            <bitmap from="pow-three" />
+            <bitmap from="bang-three" />
           </sprite>
           <sprite name="two">
-            <bitmap from="pow-two" />
+            <bitmap from="bang-two" />
           </sprite>
           <sprite name="one">
-            <bitmap from="pow-one" />
+            <bitmap from="bang-one" />
           </sprite>
           <position><x><subtract><value><window><x><center /></x></window></value><value>8</value></subtract></x><y>low</y></position>
           <collisions>
             <!-- each bump: everything on the floors flipped, and the block a look smaller -->
-            <collision class="brother" side="bottom">
+            <collision class="keeper" side="bottom">
               <first>
-                <trigger object="shellcreepers" action="powed" />
-                <trigger object="sidesteppers" action="powed" />
-                <trigger object="fighterflies" action="powed" />
-                <play sound="pow" />
+                <trigger object="beetles" action="shaken" />
+                <trigger object="rats" action="shaken" />
+                <trigger object="frogs" action="shaken" />
+                <play sound="bang" />
               </first>
               <collision sprite="three"><become sprite="two" /></collision>
               <collision sprite="two"><become sprite="one" /></collision>
@@ -705,7 +702,7 @@
             </collision>
           </collisions>
         </object>
-        <!-- the pipes, drawn over the shellcreepers: two at the top they come
+        <!-- the drainpipes, drawn over the pests: two at the top they come
              out of, two at the bottom they go into -->
         <group name="pipes">
           <sprite>
@@ -728,11 +725,11 @@
             </member>
           </group>
         </group>
-        <object name="mario" from="brother">
+        <object name="tam" from="keeper">
           <position><x><subtract><value><window><x><center /></x></window></value><value>40</value></subtract></x></position>
         </object>
         <!-- in play only for two players -->
-        <object name="luigi" from="brother">
+        <object name="bess" from="keeper">
           <position><x><add><value><window><x><center /></x></window></value><value>28</value></add></x></position>
           <waiting />
           <variables>
@@ -741,7 +738,7 @@
           <timers>
             <timer>
               <after>0</after>
-              <become style="luigi" />
+              <become style="bess" />
             </timer>
           </timers>
         </object>
@@ -752,20 +749,20 @@
           </variables>
         </object>
         <object name="score">
-          <sprite><text style="text"><content>I</content><number>mario.score</number></text></sprite>
+          <sprite><text style="text"><content>I</content><number>tam.score</number></text></sprite>
           <position><x>8</x><y>4</y></position>
         </object>
         <object name="lives">
-          <sprite><text style="text"><content>M x</content><number>mario.lives</number><color>red</color></text></sprite>
+          <sprite><text style="text"><content>T x</content><number>tam.lives</number><color>cyan</color></text></sprite>
           <position><x>8</x><y>14</y></position>
         </object>
         <object name="score2">
-          <sprite><text style="text"><content>II</content><number>luigi.score</number></text></sprite>
+          <sprite><text style="text"><content>II</content><number>bess.score</number></text></sprite>
           <position><x><right><offset>8</offset></right></x><y>4</y></position>
           <waiting />
         </object>
         <object name="lives2">
-          <sprite><text style="text"><content>L x</content><number>luigi.lives</number><color>green</color></text></sprite>
+          <sprite><text style="text"><content>B x</content><number>bess.lives</number><color>magenta</color></text></sprite>
           <position><x><right><offset>8</offset></right></x><y>14</y></position>
           <waiting />
         </object>
@@ -781,7 +778,7 @@
             <object name="label" />
             <!-- the odd ones out of the left pipe going right, the even ones
                  out of the right pipe going left -->
-            <group name="shellcreepers">
+            <group name="beetles">
               <member />
               <member>
                 <position><x><subtract><value><window><right /></window></value><value>18</value></subtract></x></position>
@@ -802,10 +799,10 @@
             </condition>
           </conditions>
           <timers>
-            <timer><after>1</after><reveal object="shellcreepers.1" /></timer>
-            <timer><after>3</after><reveal object="shellcreepers.2" /></timer>
-            <timer><after>7</after><reveal object="shellcreepers.3" /></timer>
-            <timer><after>9</after><reveal object="shellcreepers.4" /></timer>
+            <timer><after>1</after><reveal object="beetles.1" /></timer>
+            <timer><after>3</after><reveal object="beetles.2" /></timer>
+            <timer><after>7</after><reveal object="beetles.3" /></timer>
+            <timer><after>9</after><reveal object="beetles.4" /></timer>
           </timers>
         </scene>
         <scene name="phase2" from="phase1">
@@ -815,7 +812,7 @@
             <variable name="upto">10</variable>
           </variables>
           <objects>
-            <group name="shellcreepers">
+            <group name="beetles">
               <member />
               <member>
                 <position><x><subtract><value><window><right /></window></value><value>18</value></subtract></x></position>
@@ -834,16 +831,16 @@
             </group>
           </objects>
           <timers>
-            <timer><after>13</after><reveal object="shellcreepers.5" /></timer>
-            <timer><after>15</after><reveal object="shellcreepers.6" /></timer>
+            <timer><after>13</after><reveal object="beetles.5" /></timer>
+            <timer><after>15</after><reveal object="beetles.6" /></timer>
           </timers>
         </scene>
-        <!-- TEST YOUR SKILL!: ten coins and twenty seconds -->
+        <!-- COIN RUSH: ten coins and twenty seconds -->
         <scene name="phase3">
           <ways><way name="next" scene="phase4" /></ways>
           <objects>
             <object name="label">
-              <sprite><text style="text"><content>TEST YOUR SKILL!</content></text></sprite>
+              <sprite><text style="text"><content>COIN RUSH!</content></text></sprite>
               <position><x><centered /></x><y><centered><offset>-24</offset></centered></y></position>
             </object>
             <!-- the time left, a named timer read as clock.left -->
@@ -871,7 +868,7 @@
                 <frame sprite="b" />
               </animation>
               <collisions>
-                <collision class="brother">
+                <collision class="keeper">
                   <inc who="other" variable="score">800</inc>
                   <play sound="coin" />
                   <despawn />
@@ -906,7 +903,7 @@
           </variables>
           <objects>
             <object name="label" />
-            <group name="sidesteppers">
+            <group name="rats">
               <member />
               <member>
                 <position><x><subtract><value><window><right /></window></value><value>18</value></subtract></x></position>
@@ -927,13 +924,13 @@
             </condition>
           </conditions>
           <timers>
-            <timer><after>1</after><reveal object="sidesteppers.1" /></timer>
-            <timer><after>3</after><reveal object="sidesteppers.2" /></timer>
-            <timer><after>7</after><reveal object="sidesteppers.3" /></timer>
-            <timer><after>9</after><reveal object="sidesteppers.4" /></timer>
+            <timer><after>1</after><reveal object="rats.1" /></timer>
+            <timer><after>3</after><reveal object="rats.2" /></timer>
+            <timer><after>7</after><reveal object="rats.3" /></timer>
+            <timer><after>9</after><reveal object="rats.4" /></timer>
           </timers>
         </scene>
-        <!-- sidesteppers, and two shellcreepers after them -->
+        <!-- rats, and two beetles after them -->
         <scene name="phase5" from="phase4">
           <ways><way name="next" scene="phase6" /></ways>
           <variables>
@@ -941,7 +938,7 @@
             <variable name="upto">20</variable>
           </variables>
           <objects>
-            <group name="shellcreepers">
+            <group name="beetles">
               <member />
               <member>
                 <position><x><subtract><value><window><right /></window></value><value>18</value></subtract></x></position>
@@ -950,11 +947,11 @@
             </group>
           </objects>
           <timers>
-            <timer><after>13</after><reveal object="shellcreepers.1" /></timer>
-            <timer><after>15</after><reveal object="shellcreepers.2" /></timer>
+            <timer><after>13</after><reveal object="beetles.1" /></timer>
+            <timer><after>15</after><reveal object="beetles.2" /></timer>
           </timers>
         </scene>
-        <!-- fighter flies; the last pest kicked off wins -->
+        <!-- frogs; the last pest kicked off wins -->
         <scene name="phase6">
           <variables>
             <variable name="phase">6</variable>
@@ -962,7 +959,7 @@
           </variables>
           <objects>
             <object name="label" />
-            <group name="fighterflies">
+            <group name="frogs">
               <member />
               <member>
                 <position><x><subtract><value><window><right /></window></value><value>18</value></subtract></x></position>
@@ -983,10 +980,10 @@
             </condition>
           </conditions>
           <timers>
-            <timer><after>1</after><reveal object="fighterflies.1" /></timer>
-            <timer><after>3</after><reveal object="fighterflies.2" /></timer>
-            <timer><after>7</after><reveal object="fighterflies.3" /></timer>
-            <timer><after>9</after><reveal object="fighterflies.4" /></timer>
+            <timer><after>1</after><reveal object="frogs.1" /></timer>
+            <timer><after>3</after><reveal object="frogs.2" /></timer>
+            <timer><after>7</after><reveal object="frogs.3" /></timer>
+            <timer><after>9</after><reveal object="frogs.4" /></timer>
           </timers>
         </scene>
       </scenes>
@@ -995,69 +992,69 @@
       </shows>
       <inputs>
         <seat number="1">
-          <input><button>a</button><button>pad.left</button><trigger object="mario" action="left" /></input>
-          <input><button>d</button><button>pad.right</button><trigger object="mario" action="right" /></input>
-          <input><button>w</button><button>space</button><button>pad.a</button><trigger object="mario" action="jump" /></input>
+          <input><button>a</button><button>pad.left</button><trigger object="tam" action="left" /></input>
+          <input><button>d</button><button>pad.right</button><trigger object="tam" action="right" /></input>
+          <input><button>w</button><button>space</button><button>pad.a</button><trigger object="tam" action="jump" /></input>
         </seat>
         <seat number="2">
-          <input><button>left</button><button>pad.left</button><trigger object="luigi" action="left" /></input>
-          <input><button>right</button><button>pad.right</button><trigger object="luigi" action="right" /></input>
-          <input><button>up</button><button>pad.a</button><trigger object="luigi" action="jump" /></input>
+          <input><button>left</button><button>pad.left</button><trigger object="bess" action="left" /></input>
+          <input><button>right</button><button>pad.right</button><trigger object="bess" action="right" /></input>
+          <input><button>up</button><button>pad.a</button><trigger object="bess" action="jump" /></input>
         </seat>
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
-        <condition object="mario" variable="lives"><atmost>0</atmost>
-          <condition object="luigi" variable="lives"><atmost>0</atmost>
+        <condition object="tam" variable="lives"><atmost>0</atmost>
+          <condition object="bess" variable="lives"><atmost>0</atmost>
             <become object="over.message" sprite="lost" />
             <push state="over" />
           </condition>
         </condition>
-        <!-- two players: Luigi comes in, once -->
+        <!-- two players: Bess comes in, once -->
         <condition object="players" variable="count">
           <equal>2</equal>
-          <set variable="luigi.lives">3</set>
-          <reveal object="luigi" />
+          <set variable="bess.lives">3</set>
+          <reveal object="bess" />
           <reveal object="score2" />
           <reveal object="lives2" />
           <set variable="players.count">3</set>
         </condition>
-        <!-- a brother with no lives left is out; the other plays on -->
-        <condition object="mario" variable="lives"><atmost>0</atmost>
-          <condition object="mario" total="count"><atleast>1</atleast>
-            <despawn object="mario" />
+        <!-- a keeper with no lives left is out; the other plays on -->
+        <condition object="tam" variable="lives"><atmost>0</atmost>
+          <condition object="tam" total="count"><atleast>1</atleast>
+            <despawn object="tam" />
           </condition>
         </condition>
-        <condition object="luigi" variable="lives"><atmost>0</atmost>
-          <condition object="luigi" total="count"><atleast>1</atleast>
-            <despawn object="luigi" />
+        <condition object="bess" variable="lives"><atmost>0</atmost>
+          <condition object="bess" total="count"><atleast>1</atleast>
+            <despawn object="bess" />
           </condition>
         </condition>
-        <condition object="mario" variable="down"><equal>1</equal>
-          <set variable="mario.down">2</set>
+        <condition object="tam" variable="down"><equal>1</equal>
+          <set variable="tam.down">2</set>
           <push state="down" />
         </condition>
-        <condition object="luigi" variable="down"><equal>1</equal>
-          <set variable="luigi.down">2</set>
+        <condition object="bess" variable="down"><equal>1</equal>
+          <set variable="bess.down">2</set>
           <push state="down" />
         </condition>
-        <condition object="mario" variable="score">
+        <condition object="tam" variable="score">
           <above>best.score</above>
-          <copy variable="mario.score" into="best.score" />
+          <copy variable="tam.score" into="best.score" />
         </condition>
-        <condition object="luigi" variable="score">
+        <condition object="bess" variable="score">
           <above>best.score</above>
-          <copy variable="luigi.score" into="best.score" />
+          <copy variable="bess.score" into="best.score" />
         </condition>
       </conditions>
     </state>
-    <!-- a brother hit: everything stands still while he flips over and drops
-         off the bottom; then he comes back blinking, if he has a life left -->
+    <!-- a keeper hit: everything stands still while the keeper flips over
+         and drops off the bottom, then comes back blinking, with a life left -->
     <state name="down">
       <objects>
         <object name="downed">
-          <sprite name="stand"><bitmap from="brother-stand" /></sprite>
-          <sprite name="upside"><bitmap from="brother-upside" /></sprite>
+          <sprite name="stand"><bitmap from="keeper-stand" /></sprite>
+          <sprite name="upside"><bitmap from="keeper-upside" /></sprite>
           <animation>
             <seconds>0.15</seconds>
             <once />
@@ -1069,7 +1066,7 @@
           <position><x>0</x><y>0</y></position>
           <acceleration><x>0</x><y>float</y></acceleration>
           <variables>
-            <!-- time to bring him back -->
+            <!-- time to bring the keeper back -->
             <variable name="back">0</variable>
           </variables>
         </object>
@@ -1081,33 +1078,33 @@
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
-        <!-- Luigi's in green -->
-        <condition object="luigi" variable="down"><equal>2</equal>
-          <become object="downed" style="luigi" />
-          <set variable="luigi.down">3</set>
+        <!-- Bess's in magenta -->
+        <condition object="bess" variable="down"><equal>2</equal>
+          <become object="downed" style="bess" />
+          <set variable="bess.down">3</set>
         </condition>
-        <!-- time up: the life taken, and back blinking if he has one left -->
-        <condition object="mario" variable="down"><atleast>2</atleast>
+        <!-- time up: the life taken, and back blinking with one left -->
+        <condition object="tam" variable="down"><atleast>2</atleast>
           <condition object="downed" variable="back"><atleast>1</atleast>
             <first>
-              <set variable="mario.down">0</set>
-              <dec variable="mario.lives" />
+              <set variable="tam.down">0</set>
+              <dec variable="tam.lives" />
             </first>
-            <condition object="mario" variable="lives"><atleast>1</atleast>
-              <set variable="mario.blink">2</set>
-              <reveal object="mario" />
+            <condition object="tam" variable="lives"><atleast>1</atleast>
+              <set variable="tam.blink">2</set>
+              <reveal object="tam" />
             </condition>
           </condition>
         </condition>
-        <condition object="luigi" variable="down"><atleast>2</atleast>
+        <condition object="bess" variable="down"><atleast>2</atleast>
           <condition object="downed" variable="back"><atleast>1</atleast>
             <first>
-              <set variable="luigi.down">0</set>
-              <dec variable="luigi.lives" />
+              <set variable="bess.down">0</set>
+              <dec variable="bess.lives" />
             </first>
-            <condition object="luigi" variable="lives"><atleast>1</atleast>
-              <set variable="luigi.blink">2</set>
-              <reveal object="luigi" />
+            <condition object="bess" variable="lives"><atleast>1</atleast>
+              <set variable="bess.blink">2</set>
+              <reveal object="bess" />
             </condition>
           </condition>
         </condition>
@@ -1157,397 +1154,393 @@
     </state>
   </states>
   <sounds>
-    <!-- the arcade's start: the opening of Eine kleine Nachtmusik -->
-    <sound name="start" wave="square">
-      <volume>0.2</volume>
-      <note pitch="G5">0.24</note>
-      <rest>0.06</rest>
-      <note pitch="D5">0.12</note>
-      <note pitch="G5">0.24</note>
-      <rest>0.06</rest>
-      <note pitch="D5">0.12</note>
-      <note pitch="G5">0.12</note>
-      <note pitch="D5">0.12</note>
-      <note pitch="G5">0.12</note>
-      <note pitch="B5">0.12</note>
-      <note pitch="D6">0.36</note>
-    </sound>
-    <sound name="jump" wave="square">
-      <volume>0.15</volume>
-      <note pitch="C5" to="C6">0.12</note>
-    </sound>
-    <sound name="bump" wave="square">
+    <!-- a start: a little march up -->
+    <sound name="start" wave="triangle">
       <volume>0.3</volume>
-      <note pitch="C3">0.06</note>
+      <note pitch="C5">0.15</note>
+      <note pitch="C5">0.1</note>
+      <note pitch="E5">0.15</note>
+      <note pitch="C5">0.1</note>
+      <note pitch="F5">0.15</note>
+      <note pitch="A5">0.15</note>
+      <note pitch="G5">0.4</note>
     </sound>
-    <sound name="flip" wave="square">
-      <volume>0.2</volume>
-      <note pitch="G5" to="G4">0.15</note>
+    <sound name="jump" wave="triangle">
+      <volume>0.25</volume>
+      <note pitch="E5" to="B5">0.12</note>
     </sound>
-    <sound name="kick" wave="square">
-      <volume>0.2</volume>
-      <note pitch="C5">0.06</note>
-      <note pitch="E5">0.06</note>
-      <note pitch="G5">0.06</note>
-      <note pitch="C6">0.12</note>
-    </sound>
-    <sound name="pow" wave="noise">
+    <sound name="bump" wave="triangle">
       <volume>0.4</volume>
-      <note pitch="400" to="40">0.4</note>
+      <note pitch="A2">0.07</note>
+    </sound>
+    <sound name="flip" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="D6" to="D5">0.15</note>
+    </sound>
+    <sound name="kick" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="G4">0.06</note>
+      <note pitch="D5">0.06</note>
+      <note pitch="G5">0.12</note>
+    </sound>
+    <sound name="bang" wave="noise">
+      <volume>0.4</volume>
+      <note pitch="250" to="30">0.5</note>
     </sound>
     <sound name="hit">
       <volume>0.3</volume>
-      <part wave="square">
-        <note pitch="C5">0.1</note>
-        <note pitch="G4">0.1</note>
-        <note pitch="E4">0.1</note>
-        <note pitch="C4">0.3</note>
-      </part>
       <part wave="triangle">
-        <note pitch="E4" to="E2">0.6</note>
+        <note pitch="A5">0.1</note>
+        <note pitch="F5">0.1</note>
+        <note pitch="D5">0.1</note>
+        <note pitch="A4">0.35</note>
+      </part>
+      <part wave="square">
+        <note pitch="A3" to="A1">0.65</note>
       </part>
     </sound>
-    <sound name="coin" wave="square">
-      <volume>0.15</volume>
-      <note pitch="B5">0.05</note>
-      <note pitch="E6">0.15</note>
+    <sound name="coin" wave="triangle">
+      <volume>0.25</volume>
+      <note pitch="A5">0.05</note>
+      <note pitch="A6">0.12</note>
     </sound>
     <sound name="mad" wave="square">
-      <volume>0.2</volume>
-      <note pitch="C4" to="C5">0.1</note>
-      <note pitch="C4" to="C5">0.1</note>
+      <volume>0.15</volume>
+      <note pitch="F4" to="B4">0.08</note>
+      <note pitch="F4" to="B4">0.08</note>
+      <note pitch="F4" to="B4">0.08</note>
     </sound>
-    <sound name="phase" wave="square">
-      <volume>0.2</volume>
-      <note pitch="C5">0.1</note>
-      <note pitch="E5">0.1</note>
-      <note pitch="G5">0.1</note>
-      <note pitch="C6">0.1</note>
-      <note pitch="G5">0.1</note>
-      <note pitch="C6">0.3</note>
+    <sound name="phase" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="D5">0.1</note>
+      <note pitch="F#5">0.1</note>
+      <note pitch="A5">0.1</note>
+      <note pitch="D6">0.2</note>
+      <note pitch="A5">0.1</note>
+      <note pitch="D6">0.3</note>
     </sound>
   </sounds>
   <pictures>
-    <bitmap name="brother-upside" style="mario">
-      <row>kkkk....kkkk</row>
-      <row>.kkk....kkk.</row>
-      <row>..bbb..bbb..</row>
-      <row>ssbbbbbbbbss</row>
-      <row>sssbbbbbbsss</row>
-      <row>ssrbybbybrss</row>
-      <row>rrrrbbbbrrrr</row>
-      <row>.rrrbrrbrrr.</row>
-      <row>..rrbrrr....</row>
-      <row>...ssssss...</row>
-      <row>.kksssskkkk.</row>
-      <row>.kskksssksss</row>
-      <row>.ksksssskss.</row>
-      <row>..kkksskk...</row>
-      <row>..rrrrrrrrr.</row>
-      <row>...rrrrr....</row>
+    <bitmap name="keeper-upside" style="keeper">
+      <row>.kkk..kkkk..</row>
+      <row>.kkk..kkk...</row>
+      <row>..bb..bb....</row>
+      <row>..bb..bb....</row>
+      <row>..bbbbbb....</row>
+      <row>ssrrryrrss..</row>
+      <row>srrryrrrrs..</row>
+      <row>.rrrrrrrr...</row>
+      <row>..rrrrrr....</row>
+      <row>...ssss.....</row>
+      <row>..ssssssk...</row>
+      <row>.kssskssk...</row>
+      <row>..kksssk....</row>
+      <row>..rrrrrrrr..</row>
+      <row>..rrrrrrr...</row>
+      <row>....rrr.....</row>
     </bitmap>
-    <bitmap name="brother-stand" style="mario">
-      <row>...rrrrr....</row>
-      <row>..rrrrrrrrr.</row>
-      <row>..kkksskk...</row>
-      <row>.ksksssskss.</row>
-      <row>.kskksssksss</row>
-      <row>.kksssskkkk.</row>
-      <row>...ssssss...</row>
-      <row>..rrbrrr....</row>
-      <row>.rrrbrrbrrr.</row>
-      <row>rrrrbbbbrrrr</row>
-      <row>ssrbybbybrss</row>
-      <row>sssbbbbbbsss</row>
-      <row>ssbbbbbbbbss</row>
-      <row>..bbb..bbb..</row>
-      <row>.kkk....kkk.</row>
-      <row>kkkk....kkkk</row>
+    <bitmap name="keeper-stand" style="keeper">
+      <row>....rrr.....</row>
+      <row>..rrrrrrr...</row>
+      <row>..rrrrrrrr..</row>
+      <row>..kksssk....</row>
+      <row>.kssskssk...</row>
+      <row>..ssssssk...</row>
+      <row>...ssss.....</row>
+      <row>..rrrrrr....</row>
+      <row>.rrrrrrrr...</row>
+      <row>srrryrrrrs..</row>
+      <row>ssrrryrrss..</row>
+      <row>..bbbbbb....</row>
+      <row>..bb..bb....</row>
+      <row>..bb..bb....</row>
+      <row>.kkk..kkk...</row>
+      <row>.kkk..kkkk..</row>
     </bitmap>
-    <bitmap name="brother-stepa" style="mario">
-      <row>...rrrrr....</row>
-      <row>..rrrrrrrrr.</row>
-      <row>..kkksskk...</row>
-      <row>.ksksssskss.</row>
-      <row>.kskksssksss</row>
-      <row>.kksssskkkk.</row>
-      <row>...ssssss...</row>
-      <row>..rrbrrr....</row>
-      <row>.rrrbrrbrr..</row>
-      <row>.rrrbbbbrrs.</row>
-      <row>.ssbybbybss.</row>
-      <row>.ssbbbbbbss.</row>
-      <row>..bbbbbbbb..</row>
-      <row>.bbb....bbb.</row>
-      <row>kkk......kkk</row>
-      <row>kk........kk</row>
+    <bitmap name="keeper-stepa" style="keeper">
+      <row>....rrr.....</row>
+      <row>..rrrrrrr...</row>
+      <row>..rrrrrrrr..</row>
+      <row>..kksssk....</row>
+      <row>.kssskssk...</row>
+      <row>..ssssssk...</row>
+      <row>...ssss.....</row>
+      <row>..rrrrrr....</row>
+      <row>.rrrrrrrr...</row>
+      <row>srrryrrrrs..</row>
+      <row>ssrrryrrss..</row>
+      <row>..bbbbbb....</row>
+      <row>..bb...bb...</row>
+      <row>.bb....bb...</row>
+      <row>.kk.....kk..</row>
+      <row>kkk.....kkk.</row>
     </bitmap>
-    <bitmap name="brother-stepb" style="mario">
-      <row>...rrrrr....</row>
-      <row>..rrrrrrrrr.</row>
-      <row>..kkksskk...</row>
-      <row>.ksksssskss.</row>
-      <row>.kskksssksss</row>
-      <row>.kksssskkkk.</row>
-      <row>...ssssss...</row>
-      <row>...rrbrr....</row>
-      <row>..rrrbbrr...</row>
-      <row>..rrbbbbrr..</row>
-      <row>..sbybbybs..</row>
-      <row>..sbbbbbbs..</row>
-      <row>...bbbbbb...</row>
-      <row>....bbbb....</row>
-      <row>...kkkkkk...</row>
-      <row>...kkkkkk...</row>
+    <bitmap name="keeper-stepb" style="keeper">
+      <row>....rrr.....</row>
+      <row>..rrrrrrr...</row>
+      <row>..rrrrrrrr..</row>
+      <row>..kksssk....</row>
+      <row>.kssskssk...</row>
+      <row>..ssssssk...</row>
+      <row>...ssss.....</row>
+      <row>..rrrrrr....</row>
+      <row>.rrrrrrrr...</row>
+      <row>srrryrrrrs..</row>
+      <row>ssrrryrrss..</row>
+      <row>..bbbbbb....</row>
+      <row>...bbbb.....</row>
+      <row>...bb.bb....</row>
+      <row>..kkk.kkk...</row>
+      <row>..kkk.kkk...</row>
     </bitmap>
-    <bitmap name="brother-stepc" style="mario">
-      <row>...rrrrr....</row>
-      <row>..rrrrrrrrr.</row>
-      <row>..kkksskk...</row>
-      <row>.ksksssskss.</row>
-      <row>.kskksssksss</row>
-      <row>.kksssskkkk.</row>
-      <row>...ssssss...</row>
-      <row>..rrbrrr....</row>
-      <row>.rrrbrrbrr..</row>
-      <row>rrrrbbbbrs..</row>
-      <row>ssrbybbybs..</row>
-      <row>ssbbbbbbbb..</row>
-      <row>..bbbbbbbbk.</row>
-      <row>..bbb..kkkk.</row>
-      <row>.kkkk..kkk..</row>
-      <row>.kkk........</row>
+    <bitmap name="keeper-stepc" style="keeper">
+      <row>....rrr.....</row>
+      <row>..rrrrrrr...</row>
+      <row>..rrrrrrrr..</row>
+      <row>..kksssk....</row>
+      <row>.kssskssk...</row>
+      <row>..ssssssk...</row>
+      <row>...ssss.....</row>
+      <row>..rrrrrr....</row>
+      <row>.rrrrrrrr...</row>
+      <row>srrryrrrrs..</row>
+      <row>ssrrryrrss..</row>
+      <row>..bbbbbb....</row>
+      <row>..bb.bb.....</row>
+      <row>..bbb.bb....</row>
+      <row>.kkk..kkk...</row>
+      <row>......kkk...</row>
     </bitmap>
-    <bitmap name="brother-skid" style="mario">
-      <row>...rrrrr....</row>
-      <row>..rrrrrrrrr.</row>
-      <row>..kkksskk...</row>
-      <row>.ksksssskss.</row>
-      <row>.kskksssksss</row>
-      <row>.kksssskkkk.</row>
-      <row>...ssssss...</row>
-      <row>...rrbrrr...</row>
-      <row>..rrrbbrrrr.</row>
-      <row>..rrbbbbrrss</row>
-      <row>...bybbybsss</row>
-      <row>..bbbbbbbbss</row>
-      <row>.bbbbbbbbb..</row>
-      <row>kbbbb..bbb..</row>
-      <row>kkk....kkkk.</row>
-      <row>kk.....kkkkk</row>
+    <bitmap name="keeper-skid" style="keeper">
+      <row>.....rrr....</row>
+      <row>...rrrrrrr..</row>
+      <row>...rrrrrrrr.</row>
+      <row>...kksssk...</row>
+      <row>..kssskssk..</row>
+      <row>...ssssssk..</row>
+      <row>....ssss....</row>
+      <row>..rrrrrrr...</row>
+      <row>srrrrrrrr...</row>
+      <row>srrryrrrrs..</row>
+      <row>.srrrryrrs..</row>
+      <row>..bbbbbbb...</row>
+      <row>.bbb...bb...</row>
+      <row>bbb.....bb..</row>
+      <row>kkk.....kkk.</row>
+      <row>kk.......kk.</row>
     </bitmap>
-    <bitmap name="brother-rising" style="mario">
-      <row>...rrrrr..s.</row>
-      <row>..rrrrrrrrs.</row>
-      <row>..kkksskk.r.</row>
-      <row>.ksksssskrr.</row>
-      <row>.kskksssksss</row>
-      <row>.kksssskkkk.</row>
-      <row>...ssssssr..</row>
-      <row>..rrbrrrr...</row>
-      <row>.rrrbbrr....</row>
-      <row>rrrrbbbb....</row>
-      <row>ssrbybbyb...</row>
-      <row>sssbbbbbbb..</row>
-      <row>ssbbbbbbbbk.</row>
-      <row>..bbbb.bbkk.</row>
-      <row>.kkk....kkk.</row>
-      <row>kkk.........</row>
+    <bitmap name="keeper-rising" style="keeper">
+      <row>....rrr...ss</row>
+      <row>..rrrrrrr.ss</row>
+      <row>..rrrrrrrrrr</row>
+      <row>..kksssk.rr.</row>
+      <row>.kssskssk.r.</row>
+      <row>..ssssssk.r.</row>
+      <row>...ssss..rr.</row>
+      <row>..rrrrrrrr..</row>
+      <row>.rrrrrrrr...</row>
+      <row>srrryrrrr...</row>
+      <row>ssrrryrr....</row>
+      <row>..bbbbbb....</row>
+      <row>..bb..bbb...</row>
+      <row>.bb.....bb..</row>
+      <row>kkk......kk.</row>
+      <row>kk.......kk.</row>
     </bitmap>
-    <bitmap name="brother-falling" style="mario">
-      <row>...rrrrr....</row>
-      <row>..rrrrrrrrr.</row>
-      <row>..kkksskk...</row>
-      <row>.ksksssskss.</row>
-      <row>.kskksssksss</row>
-      <row>.kksssskkkk.</row>
-      <row>...ssssss...</row>
-      <row>s.rrbrrr..s.</row>
-      <row>srrrbrrbrrs.</row>
-      <row>.rrrbbbbrr..</row>
-      <row>..rbybbybr..</row>
-      <row>..bbbbbbbb..</row>
-      <row>.bbbbbbbbbb.</row>
-      <row>.bbb....bbb.</row>
-      <row>kkk......kkk</row>
-      <row>kk........kk</row>
+    <bitmap name="keeper-falling" style="keeper">
+      <row>....rrr.....</row>
+      <row>..rrrrrrr...</row>
+      <row>..rrrrrrrr..</row>
+      <row>..kksssk....</row>
+      <row>.kssskssk...</row>
+      <row>ss.ssssk..ss</row>
+      <row>sr.ssss...rs</row>
+      <row>.rrrrrrrrrr.</row>
+      <row>..rrrrrrrr..</row>
+      <row>..rrryrrr...</row>
+      <row>..rrrryrr...</row>
+      <row>..bbbbbb....</row>
+      <row>.bbb..bbb...</row>
+      <row>.bb....bb...</row>
+      <row>.kkk...kkk..</row>
+      <row>.kk.....kk..</row>
     </bitmap>
-    <bitmap name="pest-a" style="creeper">
-      <row>......GGGG......</row>
-      <row>....GGgGGgGG....</row>
-      <row>...GgggGGgggG...</row>
-      <row>..GGGGGGGGGGGG..</row>
-      <row>..GgggGGGGgggGoo</row>
-      <row>..GGGGGGGGGGGGow</row>
-      <row>...wwwwwwwwwwwoo</row>
-      <row>....oo....oooo..</row>
-      <row>...ooo.....ooo..</row>
-      <row>...oo.......oo..</row>
-    </bitmap>
-    <bitmap name="pest-b" style="creeper">
-      <row>......GGGG......</row>
-      <row>....GGgGGgGG....</row>
-      <row>...GgggGGgggG...</row>
-      <row>..GGGGGGGGGGGG..</row>
-      <row>..GgggGGGGgggGoo</row>
-      <row>..GGGGGGGGGGGGow</row>
-      <row>...wwwwwwwwwwwoo</row>
-      <row>.....oooo.ooo...</row>
-      <row>.....ooo..ooo...</row>
-      <row>......oo...oo...</row>
-    </bitmap>
-    <bitmap name="pest-fa" style="creeper">
-      <row>................</row>
-      <row>...o..o..o..o...</row>
-      <row>...o..o..o..o...</row>
-      <row>..wwwwwwwwwwww..</row>
-      <row>.GGGGGGGGGGGGGG.</row>
-      <row>.GgggGGGGGgggGG.</row>
-      <row>.GGGGGGGGGGGGGG.</row>
-      <row>..GGgggGGgggGG..</row>
-      <row>...GGGGGGGGGG...</row>
-      <row>.....GGGGGG.....</row>
-    </bitmap>
-    <bitmap name="pest-fb" style="creeper">
-      <row>................</row>
-      <row>....o..o..o..o..</row>
+    <bitmap name="pest-a" style="beetle">
+      <row>.....GGGGG......</row>
+      <row>...GGgGGGGGG....</row>
+      <row>..GGgGGGGGGGG...</row>
+      <row>.GGGGGGGGGGGGG..</row>
+      <row>.GGGGGGGGGGGGGoo</row>
+      <row>.GwwwwwwwwwwwGow</row>
+      <row>..o..o..o..o..oo</row>
       <row>..o..o..o..o....</row>
+      <row>.o..o..o..o.....</row>
+      <row>................</row>
+    </bitmap>
+    <bitmap name="pest-b" style="beetle">
+      <row>.....GGGGG......</row>
+      <row>...GGgGGGGGG....</row>
+      <row>..GGgGGGGGGGG...</row>
+      <row>.GGGGGGGGGGGGG..</row>
+      <row>.GGGGGGGGGGGGGoo</row>
+      <row>.GwwwwwwwwwwwGow</row>
+      <row>...o..o..o..o.oo</row>
+      <row>...o..o..o..o...</row>
+      <row>....o..o..o..o..</row>
+      <row>................</row>
+    </bitmap>
+    <bitmap name="pest-fa" style="beetle">
+      <row>................</row>
+      <row>..o..o....o..o..</row>
+      <row>...o..o..o..o...</row>
       <row>..wwwwwwwwwwww..</row>
       <row>.GGGGGGGGGGGGGG.</row>
-      <row>.GgggGGGGGgggGG.</row>
-      <row>.GGGGGGGGGGGGGG.</row>
-      <row>..GGgggGGgggGG..</row>
+      <row>.GGGGGGGGGGGgGG.</row>
+      <row>..GGGGGGGGgGGG..</row>
       <row>...GGGGGGGGGG...</row>
       <row>.....GGGGGG.....</row>
-    </bitmap>
-    <bitmap name="sidesteppers-a" style="sidestepper">
       <row>................</row>
-      <row>...e........e...</row>
-      <row>...C........C...</row>
-      <row>..cC.CCCCCC.Cc..</row>
-      <row>.cc.CCCCCCCC.cc.</row>
-      <row>.c.CCCCCCCCCC.c.</row>
-      <row>...CCcCCCCcCC...</row>
-      <row>..C.CCCCCCCC.C..</row>
-      <row>.C..C......C..C.</row>
-      <row>C..C........C..C</row>
     </bitmap>
-    <bitmap name="sidesteppers-b" style="sidestepper">
+    <bitmap name="pest-fb" style="beetle">
       <row>................</row>
-      <row>...e........e...</row>
-      <row>...C........C...</row>
-      <row>..cC.CCCCCC.Cc..</row>
-      <row>.cc.CCCCCCCC.cc.</row>
-      <row>.c.CCCCCCCCCC.c.</row>
-      <row>...CCcCCCCcCC...</row>
-      <row>...CCCCCCCCCC...</row>
-      <row>..C.C......C.C..</row>
-      <row>.C..C......C..C.</row>
+      <row>.o..o......o..o.</row>
+      <row>..o..o....o..o..</row>
+      <row>..wwwwwwwwwwww..</row>
+      <row>.GGGGGGGGGGGGGG.</row>
+      <row>.GGGGGGGGGGGgGG.</row>
+      <row>..GGGGGGGGgGGG..</row>
+      <row>...GGGGGGGGGG...</row>
+      <row>.....GGGGGG.....</row>
+      <row>................</row>
     </bitmap>
-    <bitmap name="sidesteppers-ma" style="sidestepper">
-      <row>.cc..........cc.</row>
-      <row>.c.e........e.c.</row>
-      <row>.c.C........C.c.</row>
-      <row>..cC.CCCCCC.Cc..</row>
+    <bitmap name="rats-a" style="rat">
+      <row>................</row>
+      <row>...........CC...</row>
+      <row>..........CCCC..</row>
+      <row>c....CCCCCCCeCC.</row>
+      <row>.c.CCCCCCCCCCCCc</row>
+      <row>..cCCCCCCCCCCCC.</row>
+      <row>...CCCCCCCCCCC..</row>
+      <row>....CC....CC....</row>
+      <row>...C.C....C.C...</row>
+      <row>................</row>
+    </bitmap>
+    <bitmap name="rats-b" style="rat">
+      <row>................</row>
+      <row>...........CC...</row>
+      <row>..........CCCC..</row>
+      <row>.....CCCCCCCeCC.</row>
+      <row>cc.CCCCCCCCCCCCc</row>
+      <row>..cCCCCCCCCCCCC.</row>
+      <row>...CCCCCCCCCCC..</row>
+      <row>.....CC..CC.....</row>
+      <row>.....C.CC.C.....</row>
+      <row>................</row>
+    </bitmap>
+    <bitmap name="rats-ma" style="rat">
+      <row>..........C..C..</row>
+      <row>...........CC...</row>
+      <row>..........CCCC..</row>
+      <row>c....CCCCCCCeCC.</row>
+      <row>.c.CCCCCCCCCCCee</row>
+      <row>..cCCCCCCCCCCCe.</row>
+      <row>...CCCCCCCCCCC..</row>
+      <row>....CC....CC....</row>
+      <row>...C.C....C.C...</row>
+      <row>................</row>
+    </bitmap>
+    <bitmap name="rats-mb" style="rat">
+      <row>..........C..C..</row>
+      <row>...........CC...</row>
+      <row>..........CCCC..</row>
+      <row>.....CCCCCCCeCC.</row>
+      <row>cc.CCCCCCCCCCCee</row>
+      <row>..cCCCCCCCCCCCe.</row>
+      <row>...CCCCCCCCCCC..</row>
+      <row>.....CC..CC.....</row>
+      <row>.....C.CC.C.....</row>
+      <row>................</row>
+    </bitmap>
+    <bitmap name="rats-fa" style="rat">
+      <row>................</row>
+      <row>....C.C..C.C....</row>
+      <row>....CC....CC....</row>
+      <row>..CCCCCCCCCCC...</row>
+      <row>.CCCCCCCCCCCCCC.</row>
+      <row>cCCCCCCCCCCCCCC.</row>
+      <row>.c.CCCCCCCCeCC..</row>
       <row>....CCCCCCCC....</row>
-      <row>...CCCCCCCCCC...</row>
-      <row>...CCeCCCCeCC...</row>
-      <row>..C.CCCCCCCC.C..</row>
-      <row>.C..C......C..C.</row>
-      <row>C..C........C..C</row>
+      <row>...........CC...</row>
+      <row>................</row>
     </bitmap>
-    <bitmap name="sidesteppers-mb" style="sidestepper">
-      <row>.cc..........cc.</row>
-      <row>.c.e........e.c.</row>
-      <row>.c.C........C.c.</row>
-      <row>..cC.CCCCCC.Cc..</row>
+    <bitmap name="rats-fb" style="rat">
+      <row>................</row>
+      <row>...C.C....C.C...</row>
+      <row>....CC....CC....</row>
+      <row>..CCCCCCCCCCC...</row>
+      <row>.CCCCCCCCCCCCCC.</row>
+      <row>.cCCCCCCCCCCCCC.</row>
+      <row>c..CCCCCCCCeCC..</row>
       <row>....CCCCCCCC....</row>
-      <row>...CCCCCCCCCC...</row>
-      <row>...CCeCCCCeCC...</row>
-      <row>...CCCCCCCCCC...</row>
-      <row>..C.C......C.C..</row>
-      <row>.C..C......C..C.</row>
-    </bitmap>
-    <bitmap name="sidesteppers-fa" style="sidestepper">
+      <row>...........CC...</row>
       <row>................</row>
-      <row>C..C........C..C</row>
-      <row>.C..C......C..C.</row>
-      <row>..C.CCCCCCCC.C..</row>
-      <row>...CCcCCCCcCC...</row>
-      <row>...CCCCCCCCCC...</row>
-      <row>.c..CCCCCCCC..c.</row>
-      <row>.cc..CCCCCC..cc.</row>
-      <row>..cC........Cc..</row>
-      <row>...e........e...</row>
     </bitmap>
-    <bitmap name="sidesteppers-fb" style="sidestepper">
+    <bitmap name="frogs-a" style="frog">
       <row>................</row>
-      <row>.C..C......C..C.</row>
-      <row>..C.C......C.C..</row>
-      <row>...CCCCCCCCCC...</row>
-      <row>...CCcCCCCcCC...</row>
-      <row>...CCCCCCCCCC...</row>
-      <row>.c..CCCCCCCC..c.</row>
-      <row>.cc..CCCCCC..cc.</row>
-      <row>..cC........Cc..</row>
-      <row>...e........e...</row>
+      <row>...........ee...</row>
+      <row>..........FeeF..</row>
+      <row>.....FFFFFFFFFF.</row>
+      <row>...FFfFFFfFFFFFF</row>
+      <row>..FFFFFFFFFFFFF.</row>
+      <row>.FFFFFFFFFFFFF..</row>
+      <row>.FF.FF.....FF...</row>
+      <row>FF..F......F....</row>
+      <row>................</row>
     </bitmap>
-    <bitmap name="fighterflies-a" style="fly">
-      <row>..ff........ff..</row>
-      <row>.ffff......ffff.</row>
-      <row>.fffff.FF.fffff.</row>
-      <row>..ffffFFFFffff..</row>
-      <row>.....FFeeFF.....</row>
+    <bitmap name="frogs-b" style="frog">
+      <row>...........ee...</row>
+      <row>..........FeeF..</row>
+      <row>.....FFFFFFFFFF.</row>
+      <row>...FFfFFFfFFFFFF</row>
+      <row>..FFFFFFFFFFFFF.</row>
+      <row>.FFFFFFFFFFFFF..</row>
+      <row>FF...........F..</row>
+      <row>F.............FF</row>
+      <row>................</row>
+      <row>................</row>
+    </bitmap>
+    <bitmap name="frogs-fa" style="frog">
+      <row>................</row>
+      <row>FF............FF</row>
+      <row>.FF..........FF.</row>
+      <row>..FFFFFFFFFFFF..</row>
+      <row>.FFFFFFFFFFFFFF.</row>
+      <row>.FFfFFFFFfFFFFF.</row>
+      <row>..FFFFFFFFFFFeF.</row>
+      <row>...FFFFFFFFFee..</row>
       <row>.....FFFFFF.....</row>
-      <row>......FFFF......</row>
-      <row>.....F.FF.F.....</row>
-      <row>....F..FF..F....</row>
-      <row>...F...FF...F...</row>
-    </bitmap>
-    <bitmap name="fighterflies-b" style="fly">
       <row>................</row>
+    </bitmap>
+    <bitmap name="frogs-fb" style="frog">
+      <row>.F............F.</row>
+      <row>..F..........F..</row>
+      <row>..FF........FF..</row>
+      <row>..FFFFFFFFFFFF..</row>
+      <row>.FFFFFFFFFFFFFF.</row>
+      <row>.FFfFFFFFfFFFFF.</row>
+      <row>..FFFFFFFFFFFeF.</row>
+      <row>...FFFFFFFFFee..</row>
+      <row>.....FFFFFF.....</row>
       <row>................</row>
-      <row>.......FF.......</row>
-      <row>......FFFF......</row>
-      <row>..fffFFeeFFfff..</row>
-      <row>.ffffFFFFFFffff.</row>
-      <row>.fffffFFFFfffff.</row>
-      <row>..ff.F.FF.F.ff..</row>
-      <row>....F..FF..F....</row>
-      <row>...F...FF...F...</row>
-    </bitmap>
-    <bitmap name="fighterflies-fa" style="fly">
-      <row>...F...FF...F...</row>
-      <row>....F..FF..F....</row>
-      <row>.....F.FF.F.....</row>
-      <row>......FFFF......</row>
-      <row>.....FFFFFF.....</row>
-      <row>.....FFeeFF.....</row>
-      <row>..ffffFFFFffff..</row>
-      <row>.fffff.FF.fffff.</row>
-      <row>.ffff......ffff.</row>
-      <row>..ff........ff..</row>
-    </bitmap>
-    <bitmap name="fighterflies-fb" style="fly">
-      <row>....F..FF..F....</row>
-      <row>...F...FF...F...</row>
-      <row>.....F.FF.F.....</row>
-      <row>......FFFF......</row>
-      <row>.....FFFFFF.....</row>
-      <row>.....FFeeFF.....</row>
-      <row>..ffffFFFFffff..</row>
-      <row>.fffff.FF.fffff.</row>
-      <row>.ffff......ffff.</row>
-      <row>..ff........ff..</row>
     </bitmap>
     <bitmap name="coin-a" style="coin">
       <row>..yyyy..</row>
       <row>.yYYYYy.</row>
+      <row>yYYYYYYy</row>
       <row>yYYyyYYy</row>
       <row>yYyYYyYy</row>
-      <row>yYyYYyYy</row>
-      <row>yYyYYyYy</row>
       <row>yYYyyYYy</row>
+      <row>yYYYYYYy</row>
       <row>.yYYYYy.</row>
       <row>..yyyy..</row>
     </bitmap>
@@ -1555,101 +1548,103 @@
       <row>...yy...</row>
       <row>..yYYy..</row>
       <row>..yYYy..</row>
-      <row>..yYYy..</row>
-      <row>..yYYy..</row>
-      <row>..yYYy..</row>
+      <row>..yyYy..</row>
+      <row>..yYyy..</row>
+      <row>..yyYy..</row>
       <row>..yYYy..</row>
       <row>..yYYy..</row>
       <row>...yy...</row>
     </bitmap>
     <bitmap name="floors">
       <row>****************</row>
-      <row>***.*******.****</row>
+      <row>**.*******.*****</row>
       <row>****************</row>
-      <row>.*******.*******</row>
+      <row>******.*******.*</row>
       <row>****************</row>
-      <row>**.*****.****.**</row>
+      <row>**.*******.*****</row>
       <row>****************</row>
-      <row>.*.*.*.*.*.*.*.*</row>
-      <color>blue</color>
+      <row>................</row>
+      <color>brown</color>
     </bitmap>
     <bitmap name="ground">
-      <row>****************</row>
-      <row>****.*******.***</row>
-      <row>****.*******.***</row>
-      <row>****************</row>
-      <row>********.*******</row>
-      <row>********.*******</row>
-      <row>****************</row>
-      <row>****************</row>
-      <row>**.*******.*****</row>
-      <row>**.*******.*****</row>
-      <row>****************</row>
-      <row>****************</row>
-      <row>******.*******.*</row>
-      <row>******.*******.*</row>
-      <row>****************</row>
-      <row>****************</row>
-      <color>orange</color>
+      <row>ggggggggGggggggg</row>
+      <row>ggggggggGggggggg</row>
+      <row>ggggggggGggggggg</row>
+      <row>GGGGGGGGGGGGGGGG</row>
+      <row>ggggGgggggggggGg</row>
+      <row>ggggGgggggggggGg</row>
+      <row>ggggGgggggggggGg</row>
+      <row>GGGGGGGGGGGGGGGG</row>
+      <row>ggggggggGggggggg</row>
+      <row>ggggggggGggggggg</row>
+      <row>ggggggggGggggggg</row>
+      <row>GGGGGGGGGGGGGGGG</row>
+      <row>gggGgggggggGgggg</row>
+      <row>gggGgggggggGgggg</row>
+      <row>gggGgggggggGgggg</row>
+      <row>GGGGGGGGGGGGGGGG</row>
+      <color char="g">grey</color>
+      <color char="G">darkgrey</color>
     </bitmap>
-    <bitmap name="pow-three" style="pow">
+    <bitmap name="bang-three" style="bang">
       <row>bbbbbbbbbbbbbbbb</row>
       <row>b**************b</row>
-      <row>b**************b</row>
-      <row>b**************b</row>
-      <row>b**************b</row>
-      <row>b*www*www*w***wb</row>
-      <row>b*w*w*w*w*w***wb</row>
-      <row>b*www*w*w*w*w*wb</row>
-      <row>b*w***w*w*w*w*wb</row>
-      <row>b*w***www**w*w*b</row>
-      <row>b**************b</row>
-      <row>b**************b</row>
-      <row>b**************b</row>
-      <row>b**************b</row>
-      <row>b**************b</row>
-      <row>bbbbbbbbbbbbbbbb</row>
-    </bitmap>
-    <bitmap name="pow-two" style="pow">
-      <row>bbbbbbbbbbbbbbbb</row>
-      <row>b**************b</row>
-      <row>b**************b</row>
-      <row>b*www*www*w***wb</row>
-      <row>b*w*w*w*w*w***wb</row>
-      <row>b*www*w*w*w*w*wb</row>
-      <row>b*w***w*w*w*w*wb</row>
-      <row>b*w***www**w*w*b</row>
+      <row>b******w*******b</row>
+      <row>b**w***w***w***b</row>
+      <row>b***w**w**w****b</row>
+      <row>b****wwwww*****b</row>
+      <row>b*****www******b</row>
+      <row>b*wwwwwwwwwww**b</row>
+      <row>b*****www******b</row>
+      <row>b****wwwww*****b</row>
+      <row>b***w**w**w****b</row>
+      <row>b**w***w***w***b</row>
+      <row>b******w*******b</row>
       <row>b**************b</row>
       <row>b**************b</row>
       <row>bbbbbbbbbbbbbbbb</row>
     </bitmap>
-    <bitmap name="pow-one" style="pow">
+    <bitmap name="bang-two" style="bang">
       <row>bbbbbbbbbbbbbbbb</row>
-      <row>b*www*www*w***wb</row>
-      <row>b*www*w*w*w*w*wb</row>
-      <row>b*w***www**w*w*b</row>
+      <row>b**************b</row>
+      <row>b***w**w**w****b</row>
+      <row>b****wwwww*****b</row>
+      <row>b**wwwwwwwww***b</row>
+      <row>b****wwwww*****b</row>
+      <row>b***w**w**w****b</row>
+      <row>b******w*******b</row>
+      <row>b**************b</row>
+      <row>b**************b</row>
+      <row>bbbbbbbbbbbbbbbb</row>
+    </bitmap>
+    <bitmap name="bang-one" style="bang">
+      <row>bbbbbbbbbbbbbbbb</row>
+      <row>b****w*w*w*****b</row>
+      <row>b**wwwwwwwww***b</row>
+      <row>b****w*w*w*****b</row>
       <row>b**************b</row>
       <row>bbbbbbbbbbbbbbbb</row>
     </bitmap>
     <bitmap name="pipes">
-      <row>..................gggggg</row>
-      <row>..................gGGGGg</row>
-      <row>..................gGGGGg</row>
-      <row>gggggggggggggggggggGGGGg</row>
-      <row>GGGGGGGGGGGGGGGGGggGGGGg</row>
-      <row>gggggggggggggggggggGGGGg</row>
-      <row>GGGGGGGGGGGGGGGGGggGGGGg</row>
-      <row>GGGGGGGGGGGGGGGGGggGGGGg</row>
-      <row>GGGGGGGGGGGGGGGGGggGGGGg</row>
-      <row>GGGGGGGGGGGGGGGGGggGGGGg</row>
-      <row>GGGGGGGGGGGGGGGGGggGGGGg</row>
-      <row>GGGGGGGGGGGGGGGGGggGGGGg</row>
-      <row>gggggggggggggggggggGGGGg</row>
-      <row>..................gGGGGg</row>
-      <row>..................gGGGGg</row>
-      <row>..................gggggg</row>
-      <color char="g">green</color>
-      <color char="G">darkgreen</color>
+      <row>..................lggggl</row>
+      <row>..................lgGGgl</row>
+      <row>..................lgGGgl</row>
+      <row>lllllllllllllllllllgGGgl</row>
+      <row>ggggggggggggggggglggGGgl</row>
+      <row>GGGGGGGGGGGGGGGGGlggGGgl</row>
+      <row>GGGGGGGGGGGGGGGGGlggGGgl</row>
+      <row>ggggggggggggggggglggGGgl</row>
+      <row>ggggggggggggggggglggGGgl</row>
+      <row>GGGGGGGGGGGGGGGGGlggGGgl</row>
+      <row>GGGGGGGGGGGGGGGGGlggGGgl</row>
+      <row>ggggggggggggggggglggGGgl</row>
+      <row>lllllllllllllllllllgGGgl</row>
+      <row>..................lgGGgl</row>
+      <row>..................lgGGgl</row>
+      <row>..................lggggl</row>
+      <color char="l">lightgrey</color>
+      <color char="g">grey</color>
+      <color char="G">darkgrey</color>
     </bitmap>
   </pictures>
 </game>

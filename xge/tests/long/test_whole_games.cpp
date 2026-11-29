@@ -149,33 +149,33 @@ TEST_CASE("Asteroids' ship goes as far after a second of thrust at every step le
 	});
 }
 
-TEST_CASE("Mario's jump goes as high and is in the air as long at every step length", "[.long][steps][mariobros]")
+TEST_CASE("Tam's jump goes as high and is in the air as long at every step length", "[.long][steps][cellarpests]")
 {
-	// From the ground between the low left floor and the POW, where nothing
+	// From the ground between the low left floor and the BANG, where nothing
 	// is overhead for a whole jump. The landing is worked out inside the
-	// step it came in, from where he was before it, his speed and his
+	// step it came in, from where Tam was before it, the speed and the
 	// pull (per frame in this game), so the time is not rounded to a step.
 	const auto jump = [](Played& play, Pacer& pacer, bool height)
 	{
 		play.tap(KeyCode::Num1);
 		REQUIRE(play.state() == "playing");
-		xge::Object& mario = play.get("mario");
-		mario.position.x = 100.0f;
+		xge::Object& tam = play.get("tam");
+		tam.position.x = 100.0f;
 		pacer.advance(0.5);
-		const float ground = mario.position.y;
+		const float ground = tam.position.y;
 		float top = ground;
 		play.tap(KeyCode::W);
 		const double start = pacer.now();
 		double before = start;
-		xge::Vector2f was = mario.position;
-		xge::Vector2f speed = mario.velocity;
+		xge::Vector2f was = tam.position;
+		xge::Vector2f speed = tam.velocity;
 		double landed = 0.0;
 		pacer.advance(3.0, [&]
 		{
-			top = std::min(top, mario.position.y);
-			if (mario.position.y >= ground && pacer.now() - start > 0.1)
+			top = std::min(top, tam.position.y);
+			if (tam.position.y >= ground && pacer.now() - start > 0.1)
 			{
-				const double pull = mario.acceleration.y;
+				const double pull = tam.acceleration.y;
 				const double rise = static_cast<double>(ground - was.y);
 				const double going = speed.y;
 				const double rest = pull > 0.0 ? (-going + std::sqrt(going * going + 2.0 * pull * rise)) / pull : rise / going;
@@ -183,15 +183,15 @@ TEST_CASE("Mario's jump goes as high and is in the air as long at every step len
 				return true;
 			}
 			before = pacer.now();
-			was = mario.position;
-			speed = mario.velocity;
+			was = tam.position;
+			speed = tam.velocity;
 			return false;
 		});
 		REQUIRE(landed > 0.0);
 		return height ? static_cast<double>(ground - top) : landed;
 	};
-	agreeAtEveryRate("descriptions/mariobros.xml", "pixels high", 3.0, false, [&](Played& play, Pacer& pacer) { return jump(play, pacer, true); });
-	agreeAtEveryRate("descriptions/mariobros.xml", "seconds in the air", 0.05, true, [&](Played& play, Pacer& pacer) { return jump(play, pacer, false); });
+	agreeAtEveryRate("descriptions/cellarpests.xml", "pixels high", 3.0, false, [&](Played& play, Pacer& pacer) { return jump(play, pacer, true); });
+	agreeAtEveryRate("descriptions/cellarpests.xml", "seconds in the air", 0.05, true, [&](Played& play, Pacer& pacer) { return jump(play, pacer, false); });
 }
 
 TEST_CASE("Prism Fall's lattice is in the same place after 10 seconds at every step length", "[.long][steps][prismfall]")

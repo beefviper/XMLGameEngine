@@ -46,7 +46,7 @@ set(data_xml
 	"games/descriptions/megamania.xml"
 	"games/descriptions/adventure.xml"
 	"games/descriptions/trickshot.xml"
-	"games/descriptions/mariobros.xml"
+	"games/descriptions/cellarpests.xml"
 	"games/descriptions/fishingderby.xml"
 	"games/descriptions/cubehop.xml"
 	"games/descriptions/yarsrevenge.xml"

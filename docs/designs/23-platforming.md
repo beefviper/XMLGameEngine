@@ -1,6 +1,6 @@
 # Standing, jumping and climbing
 
-**Status:** Built for Scaffold, Pitfall!, Mario Bros. and Cube Hop: `<land />`, `<jump>`, `<climb>`, slopes, `<arc>`, `<grip>`. Air control is an idea. Reference: [moving](../reference/commands.md#moving).
+**Status:** Built for Scaffold, Pitfall!, Cellar Pests and Cube Hop: `<land />`, `<jump>`, `<climb>`, slopes, `<arc>`, `<grip>`. Air control is an idea. Reference: [moving](../reference/commands.md#moving).
 
 ## What we looked for
 
@@ -36,7 +36,7 @@ Scaffold: the builder and the tyres stand on planks, a tyre rolls off an open en
 
 ## Jumps (idea)
 
-- Two types: **static** (same arc every time; Castlevania) and **dynamic** (height from how long it is held, steering in the air; Super Mario Bros.).
+- Two types: **static** (same arc every time) and **dynamic** (height from how long it is held, steering in the air).
 - Refined into **a jump model plus an air-control ladder**: none, steer, accelerate, brake, reverse, full. Mega Man can stall but not reverse.
 - Better still, **movement as capabilities:** describe the ground (how input becomes speed) and the air (how much control), not a jump type.
 - Open: tyres choosing ladders by where the builder is, dying from too long a fall, more screens, a held variable-height jump, grip in the air.

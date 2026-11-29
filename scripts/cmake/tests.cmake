@@ -148,7 +148,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_spawn.cpp"
 	"xge/tests/engine/test_poses.cpp"
 	"xge/tests/games/test_cubehop.cpp"
-	"xge/tests/games/test_mariobros.cpp"
+	"xge/tests/games/test_cellarpests.cpp"
 	"xge/cli/source/cli.cpp"
 	"xge/cli/source/generate.cpp"
 	"xge/tests/long/test_random_keys.cpp"

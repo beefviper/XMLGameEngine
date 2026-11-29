@@ -7,7 +7,7 @@
 // apart, where along each side, how deep), two circles meeting as circles,
 // and <knock> with <mass>: the arithmetic on its own, then played in
 // games/descriptions/trickshot.xml (balls knocking balls, a cue tip with no
-// mass) and games/descriptions/mariobros.xml (a knock through a floor turns
+// mass) and games/descriptions/cellarpests.xml (a knock through a floor turns
 // over what walks on it).
 
 #include "scratch.h"
@@ -297,33 +297,33 @@ TEST_CASE("trickshot.xml: a ball in a pocket scores, and the white one there com
 
 namespace
 {
-	struct Mario : Played
+	struct Cellar : Played
 	{
-		Mario() : Played("descriptions/mariobros.xml")
+		Cellar() : Played("descriptions/cellarpests.xml")
 		{
 			tap(KeyCode::Num1);
 			REQUIRE(state() == "playing");
 			// One let out early, onto the low left floor; the others are still
 			// in their pipe when the tests are done.
-			game.reveal(creeper().name, 1);
-			creeper().position = { 40.0f, 160.0f - creeper().size.y };
-			creeper().velocity.x = 0.0f;
+			game.reveal(beetle().name, 1);
+			beetle().position = { 40.0f, 160.0f - beetle().size.y };
+			beetle().velocity.x = 0.0f;
 			frames(5);
 		}
 
-		Object& mario() { return get("mario"); }
-		Object& creeper() { return get("phase1.shellcreepers.3"); }
+		Object& tam() { return get("tam"); }
+		Object& beetle() { return get("phase1.beetles.3"); }
 	};
 }
 
-TEST_CASE("mariobros.xml: a bump under the floor turns over what stands on it, and kicking it scores", "[knock][mariobros]")
+TEST_CASE("cellarpests.xml: a bump under the floor turns over what stands on it, and kicking it scores", "[knock][cellarpests]")
 {
-	Mario play;
-	REQUIRE(play.creeper().lookName() == "walking");
-	const float standing = play.creeper().position.y;
+	Cellar play;
+	REQUIRE(play.beetle().lookName() == "walking");
+	const float standing = play.beetle().position.y;
 
-	// Under the creeper, on the ground, and up.
-	play.mario().position.x = play.creeper().position.x;
+	// Under the beetle, on the ground, and up.
+	play.tam().position.x = play.beetle().position.x;
 	play.frames(2);
 	play.tap(KeyCode::Space);
 
@@ -331,104 +331,104 @@ TEST_CASE("mariobros.xml: a bump under the floor turns over what stands on it, a
 	for (int i = 0; i < 40; ++i)
 	{
 		play.frames(1);
-		highest = std::min(highest, play.creeper().position.y);
+		highest = std::min(highest, play.beetle().position.y);
 	}
-	CHECK(play.creeper().lookName() == "flipped");
+	CHECK(play.beetle().lookName() == "flipped");
 	CHECK(highest < standing - 6.0f);     // knocked up off the floor
-	CHECK(play.mario().variable.at("lives") == Approx(3.0f));
+	CHECK(play.tam().variable.at("lives") == Approx(3.0f));
 
 	// It comes down where it was and lies there.
 	play.frames(60);
-	CHECK(play.creeper().position.y == Approx(standing));
-	CHECK(play.creeper().velocity.x == Approx(0.0f));
-	CHECK(play.creeper().velocity.y == Approx(0.0f));
+	CHECK(play.beetle().position.y == Approx(standing));
+	CHECK(play.beetle().velocity.x == Approx(0.0f));
+	CHECK(play.beetle().velocity.y == Approx(0.0f));
 
 	// Up on its floor and into it: kicked off.
-	play.mario().position = { play.creeper().position.x - 30.0f, 160.0f - play.mario().size.y };
-	play.mario().velocity = {};
+	play.tam().position = { play.beetle().position.x - 30.0f, 160.0f - play.tam().size.y };
+	play.tam().velocity = {};
 	play.frames(2);
 	play.engine.handleKeyPressed(KeyCode::D);
 	play.frames(50);
 	play.engine.handleKeyReleased(KeyCode::D);
 	play.frames(30); // its kicking over
-	CHECK_FALSE(play.creeper().isVisible);
-	CHECK(play.mario().variable.at("score") == Approx(800.0f));
-	CHECK(play.mario().variable.at("lives") == Approx(3.0f));
+	CHECK_FALSE(play.beetle().isVisible);
+	CHECK(play.tam().variable.at("score") == Approx(800.0f));
+	CHECK(play.tam().variable.at("lives") == Approx(3.0f));
 }
 
-TEST_CASE("mariobros.xml: a shellcreeper on its feet costs a life, and a bump reaches only its own tile", "[knock][mariobros]")
+TEST_CASE("cellarpests.xml: a beetle on its feet costs a life, and a bump reaches only its own tile", "[knock][cellarpests]")
 {
-	Mario play;
+	Cellar play;
 
 	// A bump two tiles along does not reach it.
-	play.mario().position.x = play.creeper().position.x + 40.0f;
+	play.tam().position.x = play.beetle().position.x + 40.0f;
 	play.frames(2);
 	play.tap(KeyCode::Space);
 	play.frames(80);
-	CHECK(play.creeper().lookName() == "walking");
+	CHECK(play.beetle().lookName() == "walking");
 
 	// Walked into on its feet.
-	play.mario().position = { play.creeper().position.x - 30.0f, 160.0f - play.mario().size.y };
-	play.mario().velocity = {};
+	play.tam().position = { play.beetle().position.x - 30.0f, 160.0f - play.tam().size.y };
+	play.tam().velocity = {};
 	play.frames(2);
 	play.engine.handleKeyPressed(KeyCode::D);
 	play.frames(50);
 	play.engine.handleKeyReleased(KeyCode::D);
-	CHECK(play.creeper().isVisible);
-	CHECK(play.state() == "down"); // he flips over and drops, everything standing still
+	CHECK(play.beetle().isVisible);
+	CHECK(play.state() == "down"); // Tam flips over and drops, everything standing still
 	play.frames(115);
 	CHECK(play.state() == "playing");
-	CHECK(play.mario().variable.at("lives") == Approx(2.0f));
+	CHECK(play.tam().variable.at("lives") == Approx(2.0f));
 
-	// Back at his start, blinking and safe for a moment: walked into again, nothing.
-	CHECK(play.mario().blink > 0.0f);
-	play.mario().position = { play.creeper().position.x - 14.0f, 160.0f - play.mario().size.y };
-	play.mario().velocity = {};
+	// Back at the start, blinking and safe for a moment: walked into again, nothing.
+	CHECK(play.tam().blink > 0.0f);
+	play.tam().position = { play.beetle().position.x - 14.0f, 160.0f - play.tam().size.y };
+	play.tam().velocity = {};
 	play.frames(30);
-	CHECK(play.mario().variable.at("lives") == Approx(2.0f));
+	CHECK(play.tam().variable.at("lives") == Approx(2.0f));
 	play.frames(120);
-	CHECK(play.mario().blink == 0.0f);
+	CHECK(play.tam().blink == 0.0f);
 }
 
-TEST_CASE("mariobros.xml: the POW block turns over every shellcreeper on its feet, three times", "[knock][mariobros]")
+TEST_CASE("cellarpests.xml: the BANG block turns over every beetle on its feet, three times", "[knock][cellarpests]")
 {
-	Mario play;
-	Object& pow = play.get("pow");
-	REQUIRE(pow.lookName() == "three");
+	Cellar play;
+	Object& bang = play.get("bang");
+	REQUIRE(bang.lookName() == "three");
 
 	for (const char* left : { "two", "one" })
 	{
-		play.mario().position.x = pow.position.x + 2.0f;
+		play.tam().position.x = bang.position.x + 2.0f;
 		play.frames(2);
 		play.tap(KeyCode::Space);
 		play.frames(80);
-		CHECK(pow.lookName() == left);
-		CHECK(play.creeper().lookName() == "flipped");
+		CHECK(bang.lookName() == left);
+		CHECK(play.beetle().lookName() == "flipped");
 		// It gets up again before the next bump.
-		play.game.clocksOf(play.creeper())->at(2).counting = true; play.game.clocksOf(play.creeper())->at(2).secondsLeft = 1.0 / 60.0;
+		play.game.clocksOf(play.beetle())->at(2).counting = true; play.game.clocksOf(play.beetle())->at(2).secondsLeft = 1.0 / 60.0;
 		play.frames(2);
-		play.creeper().velocity.x = 0.0f;
+		play.beetle().velocity.x = 0.0f;
 		play.frames(60);
-		REQUIRE(play.creeper().lookName() == "walking");
+		REQUIRE(play.beetle().lookName() == "walking");
 	}
-	play.mario().position.x = pow.position.x + 2.0f;
+	play.tam().position.x = bang.position.x + 2.0f;
 	play.frames(2);
 	play.tap(KeyCode::Space);
 	play.frames(80);
-	CHECK_FALSE(pow.isVisible);
-	CHECK(play.creeper().lookName() == "flipped");
-	CHECK(play.mario().variable.at("lives") == Approx(3.0f));
+	CHECK_FALSE(bang.isVisible);
+	CHECK(play.beetle().lookName() == "flipped");
+	CHECK(play.tam().variable.at("lives") == Approx(3.0f));
 }
 
 
-TEST_CASE("mariobros.xml: the shellcreepers come out of the top pipes, fall floor by floor and go back in at the bottom", "[mariobros]")
+TEST_CASE("cellarpests.xml: the beetles come out of the top pipes, fall floor by floor and go back in at the bottom", "[cellarpests]")
 {
-	Played play("descriptions/mariobros.xml");
+	Played play("descriptions/cellarpests.xml");
 	play.tap(KeyCode::Num1);
-	play.get("mario").isVisible = false;     // out of their way
-	play.get("mario").collisionsOn = false;
-	Object& first = play.get("phase1.shellcreepers.1");
-	Object& second = play.get("phase1.shellcreepers.2");
+	play.get("tam").isVisible = false;     // out of their way
+	play.get("tam").collisionsOn = false;
+	Object& first = play.get("phase1.beetles.1");
+	Object& second = play.get("phase1.beetles.2");
 
 	play.frames(30);
 	CHECK_FALSE(first.isVisible);
@@ -466,71 +466,71 @@ TEST_CASE("mariobros.xml: the shellcreepers come out of the top pipes, fall floo
 	CHECK(first.velocity.x > 0.0f);
 }
 
-TEST_CASE("mariobros.xml: a shellcreeper bumped over lies still on its own floor, and a second bump gets it up going its way", "[knock][mariobros]")
+TEST_CASE("cellarpests.xml: a beetle bumped over lies still on its own floor, and a second bump gets it up going its way", "[knock][cellarpests]")
 {
-	Mario play;
-	play.creeper().velocity.x = 30.0f;
+	Cellar play;
+	play.beetle().velocity.x = 30.0f;
 	play.frames(2);
-	const float standing = play.creeper().position.y;
+	const float standing = play.beetle().position.y;
 
-	play.mario().position.x = play.creeper().position.x;
+	play.tam().position.x = play.beetle().position.x;
 	play.frames(2);
-	const float bumpedAt = play.creeper().position.x;
+	const float bumpedAt = play.beetle().position.x;
 	play.tap(KeyCode::Space);
 	float highest = standing;
 	for (int i = 0; i < 40; ++i)
 	{
 		play.frames(1);
-		highest = std::min(highest, play.creeper().position.y);
+		highest = std::min(highest, play.beetle().position.y);
 	}
-	REQUIRE(play.creeper().lookName() == "flipped");
+	REQUIRE(play.beetle().lookName() == "flipped");
 	CHECK(highest < standing - 6.0f);
 	CHECK(highest > 112.0f + 8.0f);          // a hop, nowhere near the floor above
 	play.frames(20);
-	const float lying = play.creeper().position.x;
+	const float lying = play.beetle().position.x;
 	CHECK(lying > bumpedAt + 4.0f);          // carried on along through the hop
 	play.frames(60);
-	CHECK(play.creeper().position.y == Approx(standing));
-	CHECK(play.creeper().position.x == Approx(lying));
-	CHECK(play.creeper().velocity.x == Approx(0.0f));
+	CHECK(play.beetle().position.y == Approx(standing));
+	CHECK(play.beetle().position.x == Approx(lying));
+	CHECK(play.beetle().velocity.x == Approx(0.0f));
 
 	// Bumped again from below: up on its feet, going right as before.
-	play.mario().position.x = play.creeper().position.x;
+	play.tam().position.x = play.beetle().position.x;
 	play.frames(2);
 	play.tap(KeyCode::Space);
 	play.frames(40);
-	CHECK(play.creeper().lookName() == "walking");
-	CHECK(play.creeper().velocity.x == Approx(30.0f));
-	CHECK(play.creeper().position.x > lying);
+	CHECK(play.beetle().lookName() == "walking");
+	CHECK(play.beetle().velocity.x == Approx(30.0f));
+	CHECK(play.beetle().position.x > lying);
 	play.frames(40);
-	CHECK(play.creeper().position.y == Approx(standing));
+	CHECK(play.beetle().position.y == Approx(standing));
 }
 
-TEST_CASE("mariobros.xml: the POW leaves a shellcreeper in the air alone, and two that meet turn round", "[knock][mariobros]")
+TEST_CASE("cellarpests.xml: the BANG leaves a beetle in the air alone, and two that meet turn round", "[knock][cellarpests]")
 {
-	Mario play;
-	Object& pow = play.get("pow");
+	Cellar play;
+	Object& bang = play.get("bang");
 
-	// In the air (falling off a floor) when the POW is bumped: still on its feet.
-	const float standing = play.creeper().position.y;
-	play.mario().position.x = pow.position.x + 2.0f;
+	// In the air (falling off a floor) when the BANG is bumped: still on its feet.
+	const float standing = play.beetle().position.y;
+	play.tam().position.x = bang.position.x + 2.0f;
 	play.frames(2);
 	play.tap(KeyCode::Space);
-	for (int i = 0; i < 80 && pow.lookName() == "three"; ++i)
+	for (int i = 0; i < 80 && bang.lookName() == "three"; ++i)
 	{
-		play.creeper().position.y = standing - 30.0f;
-		play.creeper().velocity = { 0.0f, -60.0f };
+		play.beetle().position.y = standing - 30.0f;
+		play.beetle().velocity = { 0.0f, -60.0f };
 		play.frames(1);
 	}
-	CHECK(pow.lookName() == "two");
-	CHECK(play.creeper().lookName() == "walking");
+	CHECK(bang.lookName() == "two");
+	CHECK(play.beetle().lookName() == "walking");
 
 	// Two on their feet walking at each other on one floor turn round.
-	Played meet("descriptions/mariobros.xml");
+	Played meet("descriptions/cellarpests.xml");
 	meet.tap(KeyCode::Num1);
-	meet.get("mario").position.x = 200.0f;
-	Object& one = meet.get("phase1.shellcreepers.3");
-	Object& two = meet.get("phase1.shellcreepers.4");
+	meet.get("tam").position.x = 200.0f;
+	Object& one = meet.get("phase1.beetles.3");
+	Object& two = meet.get("phase1.beetles.4");
 	meet.game.reveal(one.name, 1);
 	meet.game.reveal(two.name, 1);
 	one.position = { 40.0f, 160.0f - one.size.y };
@@ -543,60 +543,60 @@ TEST_CASE("mariobros.xml: the POW leaves a shellcreeper in the air alone, and tw
 	CHECK(two.position.x - one.position.x > 10.0f);
 }
 
-TEST_CASE("mariobros.xml: left on its back, a shellcreeper gets up where it lies and goes on faster, red", "[knock][mariobros]")
+TEST_CASE("cellarpests.xml: left on its back, a beetle gets up where it lies and goes on faster, red", "[knock][cellarpests]")
 {
-	Mario play;
-	play.creeper().velocity.x = -30.0f;
-	play.mario().position.x = play.creeper().position.x;
+	Cellar play;
+	play.beetle().velocity.x = -30.0f;
+	play.tam().position.x = play.beetle().position.x;
 	play.frames(2);
 	play.tap(KeyCode::Space);
 	play.frames(60);
-	REQUIRE(play.creeper().lookName() == "flipped");
-	const float lying = play.creeper().position.x;
+	REQUIRE(play.beetle().lookName() == "flipped");
+	const float lying = play.beetle().position.x;
 
-	play.mario().position.x = 200.0f;        // out from under it
+	play.tam().position.x = 200.0f;        // out from under it
 	play.frames(8 * 60 - 40);                // eight seconds after it went over
-	CHECK(play.creeper().lookName() == "walking");
-	CHECK(play.creeper().velocity.x == Approx(-45.0f));
-	REQUIRE_FALSE(play.creeper().looks.set->palettes.empty());
-	CHECK(play.creeper().looks.set->palettes.at(play.creeper().looks.worn).name == "angry");   // and red
-	CHECK(play.creeper().position.x < lying);
-	CHECK(play.creeper().position.x > lying - 30.0f);
+	CHECK(play.beetle().lookName() == "walking");
+	CHECK(play.beetle().velocity.x == Approx(-45.0f));
+	REQUIRE_FALSE(play.beetle().looks.set->palettes.empty());
+	CHECK(play.beetle().looks.set->palettes.at(play.beetle().looks.worn).name == "angry");   // and red
+	CHECK(play.beetle().position.x < lying);
+	CHECK(play.beetle().position.x > lying - 30.0f);
 }
 
-TEST_CASE("mariobros.xml: only a bump through a floor turns a shellcreeper over; Mario himself hitting it does not", "[knock][mariobros]")
+TEST_CASE("cellarpests.xml: only a bump through a floor turns a beetle over; Tam running into it does not", "[knock][cellarpests]")
 {
-	Mario play;
-	const float lives = play.mario().variable.at("lives");
+	Cellar play;
+	const float lives = play.tam().variable.at("lives");
 
 	// Walking off the end of the low left floor, half over the edge, and
-	// Mario jumping straight up into it from beside the floor.
-	play.creeper().position.x = 96.0f - 8.0f;
-	play.mario().position.x = 98.0f;
+	// Tam jumping straight up into it from beside the floor.
+	play.beetle().position.x = 96.0f - 8.0f;
+	play.tam().position.x = 98.0f;
 	play.frames(3);
 	play.tap(KeyCode::Space);
 	int turns = 0;
-	std::string last = play.creeper().lookName();
+	std::string last = play.beetle().lookName();
 	for (int i = 0; i < 30; ++i)
 	{
 		play.frames(1);
-		if (play.creeper().lookName() != last) { ++turns; last = play.creeper().lookName(); }
+		if (play.beetle().lookName() != last) { ++turns; last = play.beetle().lookName(); }
 	}
 	CHECK(turns == 0);
-	play.frames(115); // he flips over and drops first
-	CHECK(play.mario().variable.at("lives") == Approx(lives - 1.0f));
+	play.frames(115); // Tam flips over and drops first
+	CHECK(play.tam().variable.at("lives") == Approx(lives - 1.0f));
 
 	// On its back over the edge, the same jump kicks it off.
-	Mario again;
-	again.creeper().position.x = 96.0f - 8.0f;
-	again.game.become(again.creeper().name, "flipped");
-	again.mario().position.x = 98.0f;
+	Cellar again;
+	again.beetle().position.x = 96.0f - 8.0f;
+	again.game.become(again.beetle().name, "flipped");
+	again.tam().position.x = 98.0f;
 	again.frames(3);
 	again.tap(KeyCode::Space);
 	again.frames(30);
-	CHECK(again.creeper().lookName() == "kicked");
+	CHECK(again.beetle().lookName() == "kicked");
 	// Gone once its kicking has played out.
 	again.frames(30);
-	CHECK_FALSE(again.creeper().isVisible);
+	CHECK_FALSE(again.beetle().isVisible);
 	CHECK(again.get("tally").variable.at("kicked") == Approx(1.0f));
 }
