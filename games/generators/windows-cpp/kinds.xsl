@@ -120,7 +120,12 @@
   <!-- a list whose pieces each have a look or numbers of their own: a
        record each (Crate), not just a cell -->
   <xsl:variable name="record-lists" select="$map-lists[variables or count(sprite) &gt; 1]" />
-  <xsl:variable name="free-spawns" select="$cell-maps//spawn[free]" />
+  <!-- spawned into a free cell: on stepping into one (Snake's food), or by
+       the game into a map it names (Doubles' twos) -->
+  <xsl:variable name="free-spawns" select="$cell-maps//spawn[free] | $states//spawn[free][@into]" />
+  <xsl:variable name="free-map" select="($free-spawns[1]/ancestor::map[1] | $cell-maps[@name = $free-spawns[1]/@into])[1]" />
+  <!-- lists slid as far as they go by <slide class> -->
+  <xsl:variable name="slid" select="$map-lists[@class = $states//slide/@class]" />
   <xsl:variable name="kept" select="$everything[@name = /game/keeps/keep/@object]" />
 
   <!-- The scenes' numbers: those of the first, which every scene names. -->

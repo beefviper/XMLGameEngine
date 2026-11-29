@@ -24,7 +24,7 @@
   <xsl:variable name="class"><xsl:call-template name="class-name" /></xsl:variable>
   <xsl:variable name="inputs" select="$states/inputs//input" />
   <!-- actions a key presses once, each a function: those that hop or fire -->
-  <xsl:variable name="pressed" select="($everything/actions/action | $states/objects/group/actions/action)[hop or fire] | $goers/actions/action[go] | $hoppers/actions/action" />
+  <xsl:variable name="pressed" select="($everything/actions/action | $states/objects/group/actions/action)[hop or fire or slide] | $goers/actions/action[go] | $hoppers/actions/action" />
   <xsl:variable name="held-inputs" select="$inputs[trigger][not(trigger/@action = $pressed/@name)]" />
   <xsl:variable name="press-inputs" select="$inputs[not(trigger) or trigger/@action = $pressed/@name]" />
   <xsl:variable name="held-list">
@@ -495,8 +495,9 @@
       <xsl:text>&#10;</xsl:text>
       <xsl:if test="$uses-algorithm"><xsl:text>#include &lt;algorithm&gt;&#10;</xsl:text></xsl:if>
       <xsl:if test="$uses-cmath"><xsl:text>#include &lt;cmath&gt;&#10;</xsl:text></xsl:if>
-      <xsl:if test="$goers/chain"><xsl:text>#include &lt;cstdlib&gt;&#10;</xsl:text></xsl:if>
+      <xsl:if test="$goers/chain or $map-lists//count/around"><xsl:text>#include &lt;cstdlib&gt;&#10;</xsl:text></xsl:if>
       <xsl:if test="$kept"><xsl:text>#include &lt;fstream&gt;&#10;</xsl:text></xsl:if>
+      <xsl:if test="$played//condition[@total = 'sum']"><xsl:text>#include &lt;numeric&gt;&#10;</xsl:text></xsl:if>
       <xsl:if test="$sounds"><xsl:text>#include &lt;utility&gt;&#10;</xsl:text></xsl:if>
     </xsl:if>
     <xsl:text>&#10;namespace </xsl:text>
@@ -1294,7 +1295,7 @@
     </xsl:if>
     <xsl:if test="$played/conditions/condition or $scenes/conditions/condition">
       <!-- after what came before it, a line between -->
-      <xsl:if test="$moved or $timed or $state-timers or $timed-cells or $moves or $goers or $edge-owners or $fired-edges or $touch-owners or $fired-touchers">
+      <xsl:if test="$moved or $moves or $goers or $edge-owners or $fired-edges or $touch-owners or $fired-touchers">
         <xsl:text>&#10;</xsl:text>
       </xsl:if>
       <xsl:choose>
@@ -1798,6 +1799,10 @@
     </xsl:for-each>
     <xsl:for-each select="go">
       <xsl:value-of select="concat('on ', @direction, ', ', normalize-space(.), ' cells a second')" />
+    </xsl:for-each>
+    <xsl:for-each select="slide">
+      <xsl:value-of select="concat('every one of the ', $slid[@class = current()/@class]/@name, ' as far as it goes ', @direction)" />
+      <xsl:if test="following-sibling::*">, and only when one moved the rest</xsl:if>
     </xsl:for-each>
     <xsl:for-each select="fire[not(preceding-sibling::hop)]">
       <xsl:variable name="most" select="normalize-space($fired[@name = current()/@object]/most)" />
@@ -2450,30 +2455,38 @@
             <xsl:otherwise><xsl:value-of select="concat($list, '.size() &lt;= ', normalize-space($condition/remaining))" /></xsl:otherwise>
           </xsl:choose>
         </xsl:when>
-        <xsl:when test="$condition/@total and $record-lists[@class = $condition/@class]">
-          <!-- of a map's list: any of them, or all -->
+        <xsl:when test="$condition/@class and $record-lists[@class = $condition/@class]">
+          <!-- of a map's list: how many, a number of theirs added up, any of them or all -->
           <xsl:variable name="list" select="$record-lists[@class = $condition/@class]" />
           <xsl:variable name="named"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$list" /></xsl:call-template></xsl:variable>
           <xsl:variable name="one"><xsl:call-template name="map-one-name"><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:variable>
-          <xsl:variable name="compare" select="$condition/*[self::atleast or self::atmost or self::above or self::below][1]" />
+          <xsl:variable name="type"><xsl:call-template name="record-name"><xsl:with-param name="object" select="$list" /></xsl:call-template></xsl:variable>
+          <xsl:variable name="number"><xsl:call-template name="camel"><xsl:with-param name="name" select="$condition/@variable" /></xsl:call-template></xsl:variable>
+          <xsl:variable name="compare" select="$condition/*[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal][1]" />
           <xsl:variable name="sign">
             <xsl:choose>
               <xsl:when test="$compare/self::atleast"> &gt;= </xsl:when>
               <xsl:when test="$compare/self::atmost"> &lt;= </xsl:when>
               <xsl:when test="$compare/self::above"> &gt; </xsl:when>
-              <xsl:otherwise> &lt; </xsl:otherwise>
+              <xsl:when test="$compare/self::below"> &lt; </xsl:when>
+              <xsl:when test="$compare/self::equal"> == </xsl:when>
+              <xsl:otherwise> != </xsl:otherwise>
             </xsl:choose>
           </xsl:variable>
           <xsl:variable name="against"><xsl:call-template name="value"><xsl:with-param name="node" select="$compare" /><xsl:with-param name="self" select="$self" /></xsl:call-template></xsl:variable>
           <xsl:choose>
-            <xsl:when test="($condition/@total = 'highest') = boolean($compare/self::atleast or $compare/self::above)">std::any_of(</xsl:when>
-            <xsl:otherwise>std::all_of(</xsl:otherwise>
+            <xsl:when test="$condition/@total = 'count'"><xsl:value-of select="concat($named, '.size()', $sign, $against)" /></xsl:when>
+            <xsl:when test="$condition/@total = 'sum'">
+              <xsl:value-of select="concat('std::accumulate(', $named, '.begin(), ', $named, '.end(), 0, [](int sum, const ', $type, '&amp; ', $one, ') { return sum + ', $one, '.', $number, '; })', $sign, $against)" />
+            </xsl:when>
+            <xsl:otherwise>
+              <xsl:choose>
+                <xsl:when test="not($condition/@total) or ($condition/@total = 'highest') = boolean($compare/self::atleast or $compare/self::above)">std::any_of(</xsl:when>
+                <xsl:otherwise>std::all_of(</xsl:otherwise>
+              </xsl:choose>
+              <xsl:value-of select="concat($named, '.begin(), ', $named, '.end(), [&amp;](const ', $type, '&amp; ', $one, ') { return ', $one, '.', $number, $sign, $against, '; })')" />
+            </xsl:otherwise>
           </xsl:choose>
-          <xsl:value-of select="concat($named, '.begin(), ', $named, '.end(), [&amp;](const ')" />
-          <xsl:call-template name="record-name"><xsl:with-param name="object" select="$list" /></xsl:call-template>
-          <xsl:value-of select="concat('&amp; ', $one, ') { return ', $one, '.')" />
-          <xsl:call-template name="camel"><xsl:with-param name="name" select="$condition/@variable" /></xsl:call-template>
-          <xsl:value-of select="concat($sign, $against, '; })')" />
         </xsl:when>
         <xsl:when test="$condition/@total">
           <!-- of a grid's cells: how many, or any of them -->

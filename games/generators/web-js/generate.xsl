@@ -48,6 +48,7 @@
   <xsl:include href="verbs/hold.xsl" />
   <xsl:include href="verbs/hole.xsl" />
   <xsl:include href="verbs/inc.xsl" />
+  <xsl:include href="verbs/merge.xsl" />
   <xsl:include href="verbs/hop.xsl" />
   <xsl:include href="verbs/move.xsl" />
   <xsl:include href="verbs/people.xsl" />
@@ -60,6 +61,7 @@
   <xsl:include href="verbs/ride.xsl" />
   <xsl:include href="verbs/set.xsl" />
   <xsl:include href="verbs/shove.xsl" />
+  <xsl:include href="verbs/slide.xsl" />
   <xsl:include href="verbs/spawn.xsl" />
   <xsl:include href="verbs/stick.xsl" />
   <xsl:include href="verbs/track.xsl" />

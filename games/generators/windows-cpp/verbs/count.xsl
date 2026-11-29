@@ -21,8 +21,27 @@
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;count&gt; other than of a plain list of a map laid the same, in its own cell, into its own number'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
-  <xsl:template match="count/@who | count/@class | count/@into" mode="covers" />
+  <!-- covered: of its own list, side by side with it, alike in a number:
+       tile.pairs = static_cast<int>(std::count_if(tiles.begin(), tiles.end(), [&](const Tile& one) { ... })); -->
+  <xsl:template match="map/group/actions/action//count[@who = 'self' and @class and @into][count(*) = 1 and around[not(@*) and count(*) = 2 and straight[not(@* or node())] and alike[@variable and not(node())]]]" mode="covers">
+    <xsl:variable name="list" select="ancestor::group[1]" />
+    <xsl:if test="@class != $list/@class or count($list | $record-lists) != count($record-lists) or not($list/variables/variable[@name = current()/@into]) or not($list/variables/variable[@name = current()/around/alike/@variable])">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;count&gt; around other than of its own list, side by side, alike in a number of its own'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="count/@who | count/@class | count/@into | alike/@variable" mode="covers" />
 
+  <xsl:template match="count[around]" mode="cell" priority="2">
+    <xsl:param name="who" />
+    <xsl:variable name="list" select="ancestor::group[1]" />
+    <xsl:variable name="named"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$list" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="alike"><xsl:call-template name="camel"><xsl:with-param name="name" select="around/alike/@variable" /></xsl:call-template></xsl:variable>
+    <xsl:value-of select="concat($who, '.')" />
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="@into" /></xsl:call-template>
+    <xsl:value-of select="concat(' = static_cast&lt;int&gt;(std::count_if(', $named, '.begin(), ', $named, '.end(), [&amp;](const ')" />
+    <xsl:call-template name="record-name"><xsl:with-param name="object" select="$list" /></xsl:call-template>
+    <xsl:value-of select="concat('&amp; one) { return one.', $alike, ' == ', $who, '.', $alike, ' &amp;&amp; std::abs(one.spot.column - ', $who, '.spot.column) + std::abs(one.spot.row - ', $who, '.spot.row) == 1; }));')" />
+  </xsl:template>
   <xsl:template match="count" mode="cell">
     <xsl:param name="who" />
     <xsl:variable name="counted"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$map-lists[@class = current()/@class]" /></xsl:call-template></xsl:variable>

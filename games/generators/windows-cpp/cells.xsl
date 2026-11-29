@@ -29,15 +29,31 @@
 </xsl:text>
     <xsl:for-each select="$cell-maps">
       <xsl:variable name="map"><xsl:call-template name="object-name" /></xsl:variable>
-      <xsl:value-of select="concat('&#10;&#9;// The ', @name, ', a cell a letter: ')" />
-      <xsl:for-each select="group | object">
-        <xsl:if test="position() &gt; 1">, </xsl:if>
-        <xsl:value-of select="concat(@char, ' ', @name)" />
-      </xsl:for-each>
-      <xsl:text>.&#10;</xsl:text>
+      <xsl:choose>
+        <xsl:when test="(group | object)[@char]">
+          <xsl:value-of select="concat('&#10;&#9;// The ', @name, ', a cell a letter: ')" />
+          <xsl:for-each select="group | object">
+            <xsl:if test="position() &gt; 1">, </xsl:if>
+            <xsl:value-of select="concat(@char, ' ', @name)" />
+          </xsl:for-each>
+          <xsl:text>.&#10;</xsl:text>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:value-of select="concat('&#10;&#9;// The ', @name, ', empty as it starts: its ')" />
+          <xsl:for-each select="group">
+            <xsl:if test="position() &gt; 1"> and </xsl:if>
+            <xsl:value-of select="@name" />
+          </xsl:for-each>
+          <xsl:text> come as the game goes.&#10;</xsl:text>
+        </xsl:otherwise>
+      </xsl:choose>
       <xsl:if test="row">
         <xsl:value-of select="concat('&#9;constexpr int ', $map, 'Columns = ', string-length(row[1]), ';&#10;')" />
         <xsl:value-of select="concat('&#9;constexpr int ', $map, 'Rows = ', count(row), ';&#10;')" />
+      </xsl:if>
+      <xsl:if test="columns and rows">
+        <xsl:value-of select="concat('&#9;constexpr int ', $map, 'Columns = ', normalize-space(columns), ';&#10;')" />
+        <xsl:value-of select="concat('&#9;constexpr int ', $map, 'Rows = ', normalize-space(rows), ';&#10;')" />
       </xsl:if>
       <xsl:value-of select="concat('&#9;constexpr sf::Vector2f ', $map, 'Tile{ ')" />
       <xsl:call-template name="value"><xsl:with-param name="node" select="tile/width" /></xsl:call-template>
@@ -157,6 +173,11 @@
     <xsl:text>shove</xsl:text>
     <xsl:call-template name="record-name"><xsl:with-param name="object" select="$list" /></xsl:call-template>
   </xsl:template>
+  <xsl:template name="slide-name">
+    <xsl:param name="list" select="." />
+    <xsl:text>slide</xsl:text>
+    <xsl:call-template name="type-word"><xsl:with-param name="name" select="$list/@name" /></xsl:call-template>
+  </xsl:template>
   <xsl:template name="map-start-name">
     <xsl:text>start</xsl:text>
     <xsl:call-template name="type-word"><xsl:with-param name="name" select="@name" /></xsl:call-template>
@@ -183,6 +204,11 @@
       <xsl:call-template name="map-one-name" />
       <xsl:text>, Spot way);&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:for-each select="$slid">
+      <xsl:text>&#9;&#9;bool </xsl:text>
+      <xsl:call-template name="slide-name" />
+      <xsl:text>(Spot way);&#10;</xsl:text>
+    </xsl:for-each>
     <xsl:for-each select="$map-lists/actions/action">
       <xsl:text>&#9;&#9;void </xsl:text>
       <xsl:call-template name="action-name"><xsl:with-param name="action" select="@name" /></xsl:call-template>
@@ -206,7 +232,9 @@
       </xsl:if>
     </xsl:for-each>
     <xsl:if test="$free-spawns">
-      <xsl:text>&#9;&#9;std::optional&lt;Spot&gt; freeSpot(Spot stepping);&#10;</xsl:text>
+      <xsl:text>&#9;&#9;std::optional&lt;Spot&gt; freeSpot(</xsl:text>
+      <xsl:if test="$free-stepping">Spot stepping</xsl:if>
+      <xsl:text>);&#10;</xsl:text>
     </xsl:if>
   </xsl:template>
 
@@ -289,6 +317,9 @@
     <xsl:for-each select="$shoved">
       <xsl:call-template name="shove-function" />
     </xsl:for-each>
+    <xsl:for-each select="$slid">
+      <xsl:call-template name="slide-function" />
+    </xsl:for-each>
     <xsl:for-each select="$map-lists/actions/action">
       <xsl:call-template name="map-action-function" />
     </xsl:for-each>
@@ -300,7 +331,10 @@
   <!-- startField(): every piece where its letter is. -->
   <xsl:template name="map-start-function">
     <xsl:variable name="map"><xsl:call-template name="object-name" /></xsl:variable>
-    <xsl:value-of select="concat('&#10;&#9;// The ', @name, ' as its map draws it, a cell a letter.&#10;&#9;void ', $class, '::')" />
+    <xsl:choose>
+      <xsl:when test="row or count(. | $scene-maps) = count($scene-maps)"><xsl:value-of select="concat('&#10;&#9;// The ', @name, ' as its map draws it, a cell a letter.&#10;&#9;void ', $class, '::')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('&#10;&#9;// The ', @name, ' empty, as it starts.&#10;&#9;void ', $class, '::')" /></xsl:otherwise>
+    </xsl:choose>
     <xsl:call-template name="map-start-name" />
     <xsl:text>()&#10;&#9;{&#10;</xsl:text>
     <xsl:for-each select="group | object">
@@ -311,6 +345,7 @@
         <xsl:otherwise> = {};&#10;</xsl:otherwise>
       </xsl:choose>
     </xsl:for-each>
+    <xsl:if test="row or count(. | $scene-maps) = count($scene-maps)">
     <!-- its rows: its own, or the scene's -->
     <xsl:variable name="rows">
       <xsl:choose>
@@ -336,6 +371,7 @@
       </xsl:choose>
     </xsl:for-each>
     <xsl:text>&#9;&#9;&#9;&#9;default: break;&#10;&#9;&#9;&#9;&#9;}&#10;&#9;&#9;&#9;}&#10;&#9;&#9;}&#10;</xsl:text>
+    </xsl:if>
     <xsl:for-each select="object[chain]">
       <xsl:variable name="head"><xsl:call-template name="object-name" /></xsl:variable>
       <xsl:variable name="links"><xsl:call-template name="object-name"><xsl:with-param name="object" select="../group[@name = current()/chain/@object]" /></xsl:call-template></xsl:variable>
@@ -551,6 +587,48 @@
     <xsl:value-of select="concat(') { return false; }&#10;&#9;&#9;', $spot, ' = next;&#10;&#9;&#9;return true;&#10;&#9;}&#10;')" />
   </xsl:template>
 
+  <!-- slideTiles(way): every one of a list as far as it goes that way, the
+       nearest that way first so the rest come up behind it; one meeting
+       its own kind runs the list's rule, whose <merge> takes the one met
+       away and leaves the mover the sum, each once a slide. Whether any
+       moved. -->
+  <xsl:template name="slide-function">
+    <xsl:variable name="list" select="." />
+    <xsl:variable name="named"><xsl:call-template name="object-name" /></xsl:variable>
+    <xsl:variable name="one"><xsl:call-template name="map-one-name" /></xsl:variable>
+    <xsl:variable name="type"><xsl:call-template name="map-piece-type" /></xsl:variable>
+    <xsl:variable name="map-name"><xsl:call-template name="object-name"><xsl:with-param name="object" select=".." /></xsl:call-template></xsl:variable>
+    <xsl:variable name="rule" select="collisions/collision[@class = current()/@class]" />
+    <xsl:variable name="number"><xsl:call-template name="camel"><xsl:with-param name="name" select="$rule/merge/@variable" /></xsl:call-template></xsl:variable>
+    <xsl:value-of select="concat('&#10;&#9;// Every one of the ', @name, ' as far as it goes that way, the nearest that way first so the&#10;&#9;// rest come up behind it. One meeting its like takes it in, once a slide. Whether any moved.&#10;&#9;bool ', $class, '::')" />
+    <xsl:call-template name="slide-name" />
+    <xsl:text>(Spot way)&#10;&#9;{&#10;</xsl:text>
+    <xsl:value-of select="concat('&#9;&#9;std::stable_sort(', $named, '.begin(), ', $named, '.end(), [&amp;](const ', $type, '&amp; a, const ', $type, '&amp; b)&#10;')" />
+    <xsl:text>&#9;&#9;&#9;{ return a.spot.column * way.column + a.spot.row * way.row &gt; b.spot.column * way.column + b.spot.row * way.row; });&#10;</xsl:text>
+    <xsl:text>&#9;&#9;std::vector&lt;Spot&gt; made; // where one took another in this slide&#10;</xsl:text>
+    <xsl:text>&#9;&#9;bool moved = false;&#10;</xsl:text>
+    <xsl:value-of select="concat('&#9;&#9;for (auto ', $one, ' = ', $named, '.begin(); ', $one, ' != ', $named, '.end(); ++', $one, ')&#10;&#9;&#9;{&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;if (', $one, '-&gt;', $number, ' == 0) { continue; } // taken in already&#10;')" />
+    <xsl:text>&#9;&#9;&#9;for (;;)&#10;&#9;&#9;&#9;{&#10;</xsl:text>
+    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;const Spot next{ ', $one, '-&gt;spot.column + way.column, ', $one, '-&gt;spot.row + way.row };&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;if (next.column &lt; 0 || next.row &lt; 0 || next.column &gt;= ', $map-name, 'Columns || next.row &gt;= ', $map-name, 'Rows) { break; }&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;const auto met = std::find_if(', $named, '.begin(), ', $named, '.end(), [&amp;](const ', $type, '&amp; other) { return other.spot == next &amp;&amp; other.', $number, ' != 0; });&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;if (met != ', $named, '.end())&#10;&#9;&#9;&#9;&#9;{&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;&#9;if (met-&gt;', $number, ' != ', $one, '-&gt;', $number, ' || contains(made, next) || contains(made, ', $one, '-&gt;spot)) { break; }&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;&#9;', $one, '-&gt;', $number, ' += met-&gt;', $number, ';&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;&#9;met-&gt;', $number, ' = 0; // taken away below&#10;')" />
+    <xsl:text>&#9;&#9;&#9;&#9;&#9;made.push_back(next);&#10;</xsl:text>
+    <xsl:for-each select="$rule/merge/following-sibling::*">
+      <xsl:text>&#9;&#9;&#9;&#9;&#9;</xsl:text>
+      <xsl:apply-templates select="." mode="cell"><xsl:with-param name="self" select="$list" /></xsl:apply-templates>
+      <xsl:text>&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:text>&#9;&#9;&#9;&#9;}&#10;</xsl:text>
+    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;', $one, '-&gt;spot = next;&#10;&#9;&#9;&#9;&#9;moved = true;&#10;&#9;&#9;&#9;}&#10;&#9;&#9;}&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;std::erase_if(', $named, ', [](const ', $type, '&amp; ', $one, ') { return ', $one, '.', $number, ' == 0; });&#10;')" />
+    <xsl:text>&#9;&#9;return moved;&#10;&#9;}&#10;</xsl:text>
+  </xsl:template>
+
   <!-- look(crate): an action of one of a list, its verbs on that one. -->
   <xsl:template name="map-action-function">
     <xsl:variable name="list" select="../.." />
@@ -622,22 +700,24 @@
     <xsl:value-of select="concat('&#9;&#9;return std::find(', $links, '.begin(), end, spot) != end;&#10;&#9;}&#10;')" />
   </xsl:template>
 
-  <!-- freeSpot(): a cell at random that nothing is in. -->
+  <!-- freeSpot(): a cell at random that nothing is in; nor the cell a
+       piece steps into, when it comes of a step (Snake's food). -->
+  <xsl:variable name="free-stepping" select="boolean($cell-maps//spawn[free])" />
   <xsl:template name="free-spot-function">
-    <xsl:variable name="map" select="$cell-maps[1]" />
+    <xsl:variable name="map" select="$free-map" />
     <xsl:variable name="map-name"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$map" /></xsl:call-template></xsl:variable>
-    <xsl:value-of select="concat('&#10;&#9;// A cell of the ', $map/@name, ' at random that nothing is in, nor stepping into; none when it is full.&#10;')" />
-    <xsl:value-of select="concat('&#9;std::optional&lt;Spot&gt; ', $class, '::freeSpot(Spot stepping)&#10;&#9;{&#10;&#9;&#9;std::vector&lt;Spot&gt; free;&#10;')" />
+    <xsl:value-of select="concat('&#10;&#9;// A cell of the ', $map/@name, ' at random that nothing is in')" />
+    <xsl:if test="$free-stepping">, nor stepping into</xsl:if>
+    <xsl:value-of select="concat('; none when it is full.&#10;&#9;std::optional&lt;Spot&gt; ', $class, '::freeSpot(')" />
+    <xsl:if test="$free-stepping">Spot stepping</xsl:if>
+    <xsl:text>)&#10;&#9;{&#10;&#9;&#9;std::vector&lt;Spot&gt; free;&#10;</xsl:text>
     <xsl:value-of select="concat('&#9;&#9;for (int row = 0; row &lt; ', $map-name, 'Rows; ++row)&#10;&#9;&#9;{&#10;')" />
     <xsl:value-of select="concat('&#9;&#9;&#9;for (int column = 0; column &lt; ', $map-name, 'Columns; ++column)&#10;&#9;&#9;&#9;{&#10;')" />
-    <xsl:text>&#9;&#9;&#9;&#9;const Spot spot{ column, row };&#10;&#9;&#9;&#9;&#9;if (spot == stepping</xsl:text>
+    <xsl:text>&#9;&#9;&#9;&#9;const Spot spot{ column, row };&#10;&#9;&#9;&#9;&#9;if (</xsl:text>
+    <xsl:if test="$free-stepping">spot == stepping || </xsl:if>
     <xsl:for-each select="$map/group | $map/object">
-      <xsl:variable name="named"><xsl:call-template name="object-name" /></xsl:variable>
-      <xsl:choose>
-        <xsl:when test="self::group"><xsl:value-of select="concat(' || contains(', $named, ', spot)')" /></xsl:when>
-        <xsl:when test="count(. | $goers) = count($goers)"><xsl:value-of select="concat(' || spot == ', $named, '.spot')" /></xsl:when>
-        <xsl:otherwise><xsl:value-of select="concat(' || spot == ', $named)" /></xsl:otherwise>
-      </xsl:choose>
+      <xsl:if test="position() &gt; 1"> || </xsl:if>
+      <xsl:call-template name="spot-test"><xsl:with-param name="spot" select="'spot'" /></xsl:call-template>
     </xsl:for-each>
     <xsl:text>) { continue; }&#10;&#9;&#9;&#9;&#9;free.push_back(spot);&#10;&#9;&#9;&#9;}&#10;&#9;&#9;}&#10;</xsl:text>
     <xsl:text>&#9;&#9;if (free.empty()) { return std::nullopt; }&#10;</xsl:text>
@@ -682,6 +762,12 @@
       </xsl:variable>
       <xsl:variable name="shape">
         <xsl:choose>
+          <xsl:when test="sprite/text">
+            <!-- its own number, in the middle of its cell -->
+            <xsl:variable name="style"><xsl:call-template name="camel"><xsl:with-param name="name" select="sprite/text/@style" /></xsl:call-template></xsl:variable>
+            <xsl:variable name="number"><xsl:call-template name="camel"><xsl:with-param name="name" select="sprite/text/number/self" /></xsl:call-template></xsl:variable>
+            <xsl:value-of select="concat('const std::string words = std::to_string(', $one, '.', $number, '); picture.text(words, ', $style, ', on', $map, '(', $spot, ', picture.measure(words, ', $style, ')));')" />
+          </xsl:when>
           <xsl:when test="sprite/circle">
             <xsl:value-of select="concat(substring-before($box, 'box('), 'disc(on', $map, '(', $spot, ', {}), ')" />
             <xsl:call-template name="value"><xsl:with-param name="node" select="sprite/circle/radius" /></xsl:call-template>

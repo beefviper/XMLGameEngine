@@ -37,6 +37,27 @@
     <xsl:value-of select="concat('(', $who, ');')" />
   </xsl:template>
 
+  <!-- covered: in a thing's action, another of its own actions, or an
+       action of a map's list, done to each of it -->
+  <xsl:template match="object/actions/action/trigger[@action and not(node())]" mode="covers">
+    <xsl:if test="(not(@object) and not(ancestor::object[1]/actions/action[@name = current()/@action]))
+        or (@object and not($map-lists[@name = current()/@object]/actions/action[@name = current()/@action]))">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;trigger&gt; of ', $quote, @action, $quote, ', not its own action or a list', $quote, 's')" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <!-- each of a map's list: for (Tile&amp; tile : tiles) { count(tile); } -->
+  <xsl:template match="object/actions/action/trigger[@object]" mode="do" priority="2">
+    <xsl:variable name="list" select="$map-lists[@name = current()/@object]" />
+    <xsl:variable name="one"><xsl:call-template name="map-one-name"><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:variable>
+    <xsl:text>for (</xsl:text>
+    <xsl:for-each select="$list"><xsl:call-template name="map-piece-type" /></xsl:for-each>
+    <xsl:value-of select="concat('&amp; ', $one, ' : ')" />
+    <xsl:call-template name="object-name"><xsl:with-param name="object" select="$list" /></xsl:call-template>
+    <xsl:text>) { </xsl:text>
+    <xsl:call-template name="action-name"><xsl:with-param name="action" select="@action" /></xsl:call-template>
+    <xsl:value-of select="concat('(', $one, '); }')" />
+  </xsl:template>
+
   <xsl:template match="trigger" mode="do">
     <xsl:call-template name="action-name"><xsl:with-param name="action" select="@action" /></xsl:call-template>
     <xsl:text>();</xsl:text>

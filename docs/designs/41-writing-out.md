@@ -180,3 +180,18 @@ Each is an idea, to be weighed when the game that needs it is written out.
 
 - **Undo is cheap to write out when its rule is plain.** "Before each press that moved a cell piece" is one copy at the top of the press and one comparison at the bottom. Writing it out showed the engine kept the last game's moves past a new game; it no longer does.
 - **Names collide across kinds.** `left` is a number of the game (where the board sits) and an action of the worker; C++ lets a member function hide it, JavaScript does not. The action takes its owner's name (`workerLeft()`) only when the clash is there.
+
+## What Doubles added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A map with `<columns>` and `<rows>`, no rows of its own | a board empty as it starts (`startBoard()` only clears it) |
+| A group whose look is its own `<number>` in a style | a list of records (`Tile`: spot, `value`, `pairs`), each drawn as its number in the middle of its cell |
+| `<slide class direction>` and the list's `<merge>` rule | `slideTiles(way)`: nearest that way first, each as far as it goes, an equal one met taken in once a slide; whether any moved |
+| `<spawn object into><free /></spawn>` | `freeSpot()` and a new `Tile` pushed, if the board has room |
+| `<trigger object action>` of a list's action | a loop over the list calling it (`count(tile)`) |
+| `<count><around>` with `<straight />` and `<alike>` | the equal neighbours side by side, by `count_if` |
+| `total="count"` and `total="sum"` on the list | `tiles.size() == 16`, `std::accumulate(...)` |
+
+- **A big verb can be small written out.** In the engine `<slide>` is a step-and-touch loop over every piece; for one list alone on its map it is a sort and a loop of about twenty lines. The cover is narrow on purpose: one list, alone on its map, its rule `<merge>` first.
+- **The order of the press is the reader's.** "Slide, and only when one moved the rest" reads in the code as `if (!slideTiles(...)) { return; }`, the same refused-verb rule every action keeps.

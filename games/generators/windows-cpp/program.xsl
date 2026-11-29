@@ -41,7 +41,7 @@
       <xsl:otherwise>box(window, </xsl:otherwise>
     </xsl:choose>
   </xsl:variable>
-  <xsl:variable name="styles" select="/game/styles/style[@name = ($texts | $text-rows)/sprite/text/@style]" />
+  <xsl:variable name="styles" select="/game/styles/style[@name = ($texts | $text-rows | $map-lists)/sprite/text/@style]" />
   <xsl:variable name="basic-colors" select="'|white|black|red|green|blue|yellow|magenta|cyan|'" />
 
   <!-- Sounds: plain ones are a square wave at the usual volume; the rest

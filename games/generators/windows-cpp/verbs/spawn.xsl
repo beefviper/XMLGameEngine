@@ -33,6 +33,25 @@
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;spawn&gt; on a map other than of a list of it, in a free cell'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
+  <!-- covered: by the game, in an action or the played screen's timer, one
+       of a list of the map it names in a free cell at random, if there is
+       one: if (const auto spot = freeSpot()) { tiles.push_back({ *spot }); } -->
+  <xsl:template match="object/actions/action/spawn[@object and @into][count(*) = 1][free[not(@* or node())]] | state/timers/timer/spawn[@object and @into][count(*) = 1][free[not(@* or node())]]" mode="covers">
+    <xsl:if test="not($cell-maps[@name = current()/@into]/group/group[@name = current()/@object]) or $cell-maps//spawn[free] or count(ancestor::state[1] | $played) != 1">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;spawn into&gt; other than of a list of that map, in a free cell, in the played screen'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="spawn/@into" mode="covers" />
+  <xsl:template match="spawn[@into]" mode="do">
+    <xsl:variable name="list" select="$cell-maps[@name = current()/@into]/group[group/@name = current()/@object]" />
+    <xsl:text>if (const auto spot = freeSpot()) { </xsl:text>
+    <xsl:call-template name="object-name"><xsl:with-param name="object" select="$list" /></xsl:call-template>
+    <xsl:choose>
+      <xsl:when test="count($list | $record-lists) = count($record-lists)">.push_back({ *spot }); }</xsl:when>
+      <xsl:otherwise>.push_back(*spot); }</xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <xsl:template match="spawn" mode="cell">
     <xsl:text>if (const auto spot = freeSpot(next)) { </xsl:text>
     <xsl:call-template name="object-name"><xsl:with-param name="object" select="ancestor::map[1]/group[@name = current()/@object]" /></xsl:call-template>
