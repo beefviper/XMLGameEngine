@@ -61,7 +61,7 @@ The tables list only keys beyond that.
 |---|---|---|
 | `scaffold` | A/D walk, W/S climb, Space jumps | an original climbing game: a goat kicking tyres down sloping planks, ladders, a brazier spitting embers, a kitten to fetch |
 | `cellarpests` | A/D walk, W or Space jumps; title 1 one player, 2 for Bess on the arrows | an original pest-bumping game for one or two: a knock through a shelf, [`<poses>`](pictures.md#poses-mirror-grip-and-blinking), a window [`<scale>`](format.md#window), [palette swaps](format.md#palette-swap), six phases |
-| `pitfall` | A/D run, Space jumps, W/S climb | screens built from [pieces](objects.md#pieces-and-from), logs, tar, crocodiles |
+| `vinerun` | A/D run, Space jumps, W/S climb | an original explorer game: screens built from [pieces](objects.md#pieces-and-from), stone wheels, mud, hippos, four relics |
 | `berserk` | W A S D walk and face, Space fires | rooms as [maps](maps.md), robots that line up and fire, Evil Otto |
 | `adventure` | W A S D walk, Space drops | five rooms, [`<carry />`](commands.md#touching), dragons that wake |
 | `hauntedhouse` | W A S D walk, Space strikes a match | a house seen only by [light](pictures.md#light-and-dark) |

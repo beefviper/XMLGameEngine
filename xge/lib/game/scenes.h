@@ -18,7 +18,7 @@ namespace xge
 	// scene) with what it changes in them, and its own. Each copy is its own
 	// object, named by its path: the state, the scene and the name as
 	// written (playing.room1.robots.3); a state's own objects by the state and
-	// the name (playing.harry). They join the game's objects after the game's
+	// the name (playing.ivy). They join the game's objects after the game's
 	// own, each state's scenes' first and then its own, so a state's objects
 	// are drawn over its scenes'. A scene's <variables> join the game's,
 	// named by its path too (playing.wave2.pace).

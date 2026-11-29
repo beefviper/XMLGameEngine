@@ -37,7 +37,7 @@ set(data_xml
 	"games/descriptions/scaffold.xml"
 	"games/descriptions/galaxian.xml"
 	"games/descriptions/pong_min.xml"
-	"games/descriptions/pitfall.xml"
+	"games/descriptions/vinerun.xml"
 	"games/descriptions/missilecommand.xml"
 	"games/descriptions/combat.xml"
 	"games/descriptions/airseabattle.xml"

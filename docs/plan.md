@@ -83,7 +83,7 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 | [x] 5 | `qbert` | `cubehop` | Pip, a golden sprout, turning stone blocks mossy on a stack |
 | [x] 6 | `donkeykong` | `scaffold` | a builder climbing scaffold planks to fetch a kitten while a goat kicks tyres down |
 | [x] 7 | `mariobros` | `cellarpests` | two caretakers knocking pests off cellar floors from below |
-| [ ] 8 | `pitfall` | `vinerun` | a runner through jungle screens: logs, tar, swinging vines |
+| [x] 8 | `pitfall` | `vinerun` | an explorer running through temple-garden screens: stone wheels, mud, hippos, four relics |
 | [ ] 9 | `berserk` | `robothalls` | rooms of robots that line up and fire, and a bouncer who never stops |
 | [ ] 10 | `adventure` | `threekeys` | five rooms, three keys, serpents that wake, a crown to bring home |
 | [ ] 11 | `hauntedhouse` | `darkmanor` | a manor seen only by match light |

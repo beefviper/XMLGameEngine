@@ -78,6 +78,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a falling-shapes puzzle | `quadfall` | a glass well twelve by eighteen, shapes of four pebbles drawn as discs, its own colours, pace and tunes |
 | a dot-eating maze chase | `crumbs` | a mouse, four cats and a kitchen maze of its own, crumbs, cheese and a cookie, its own pictures and tunes |
 | a worm-and-mushroom shooter | `mossworm` | a worm through a bed of stones of its own layout, a gardener throwing seeds, stones worn to nothing as discs, its own colours, picture and tunes |
+| a jungle runner of many screens | `vinerun` | an explorer in an overgrown temple garden, stone wheels, a mud pit, hippos in a pool, a thorn bush, a spider in the crypt, four relics, its own pictures and tunes |
 | a two-brother pest-bumping game | `cellarpests` | two cellar keepers on brick shelves, beetles, rats and frogs out of drainpipes, a BANG crate, a coin rush, its own pictures and tunes |
 | a barrel-rolling girder climb | `scaffold` | a builder climbing a building site's scaffold to fetch a kitten, a goat kicking tyres, a brazier spitting embers, a wrench for a weapon, its own pictures and tunes |
 | a cube-hopping pyramid game | `cubehop` | Pip, a golden sprout, on a stack of stone blocks that grow moss, a pebble, an egg that hatches into a hornet, balloons that lift Pip to the top, its own pictures and tunes |
@@ -133,11 +134,11 @@ The author asked another AI to write three games (Berserk, Demon Attack, Frostbi
 
 ### How the list started
 
-The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: Kaboom!, Asteroids, Space Invaders (since replaced by the original Prism Fall), Demon Attack, Frogger, Freeway, Frostbite, Berzerk, Super Breakout. The five were Pitfall!, Missile Command, Combat, Air-Sea Battle and Megamania; the games after them each tried a new word.
+The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: Kaboom!, Asteroids, Space Invaders (since replaced by the original Prism Fall), Demon Attack, Frogger, Freeway, Frostbite, Berzerk, Super Breakout. The five were a jungle runner (now Vine Run), Missile Command, Combat, Air-Sea Battle and Megamania; the games after them each tried a new word.
 
 | Game | Written for | Left out |
 |---|---|---|
-| Pitfall! | scenes from pieces, jumps, ladders | vines, quicksand, the tunnel, 255 screens |
+| Vine Run | scenes from pieces, jumps, ladders | swinging, quicksand, a long crypt, many screens |
 | Missile Command | aiming, tethers, waves as scenes | limited missiles, bombers, smart bombs |
 | Combat | headings, thrust, knocks | guided shells, the plane games |
 | Air-Sea Battle | shells at an angle, wrapping lanes | the other games on the cartridge |
@@ -155,7 +156,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 
 ### Decisions in the games
 
-- **Pitfall!** Screens are scenes built from pieces; each is entered through an unseen strip at each side. A never-drawn `status` object holds score, lives and clock, so resetting Harry costs nothing. A rolling log knocks Harry back, so only a jump passes. Crocodiles are two looks with a timer each.
+- **Vine Run.** Screens are scenes built from pieces; each is entered through an unseen strip at each side. A never-drawn `status` object holds score, lives and clock, so resetting Ivy costs nothing. A rolling wheel knocks Ivy back, so only a jump passes. Hippos are two looks with a timer each.
 - **Missile Command.** The base `<aim>`s at the sight and fires; each counter-missile trails a `<tether>`. Its burst is an animation tested by pixel. Waves are scenes, each `from=` the one before.
 - **Combat.** One group of tanks with an inner group per player; shells `<knock>` the tank back; pixel tanks bounce off box walls.
 - **Air-Sea Battle.** Guns with a heading, pointed by `<set who="self" variable="heading">`. Plane lanes start off the side they fly in from, so a revealed plane comes back from there.
@@ -180,7 +181,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 
 ### Found on the way
 
-- **A rule can stop the touch that would come next.** Harry's `<land />` on a crocodile and its jaws meet at one moment; touches at one moment run in file order and a still pair is not looked at again, so the jaws are written before the crocodiles.
+- **A rule can stop the touch that would come next.** Ivy's `<land />` on a hippo and its open mouth meet at one moment; touches at one moment run in file order and a still pair is not looked at again, so the open mouths are written before the hippos.
 - **The tar pit is 6 pixels tall,** 1 pixel into the path: a taller one was touched by a jump just leaving the ground.
 
 ### Near misses
@@ -188,4 +189,4 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 - **Seaquest:** `<facing>` follows up and down too, so a torpedo would leave upward; it needs a fire kept to left and right.
 - **Dodge 'Em:** cars turning at given corners. **Warlords:** shields sliding round a castle corner.
 - **Keystone Kapers** scrolls; **Starmaster** is first person.
-- Close to one already written: Solar Storm (Megamania with a paddle), Dragonfire and Montezuma's Revenge (Pitfall's pieces with keys and doors), Boxing.
+- Close to one already written: a paddle-steered wave shooter (Megamania with a paddle), a treasure-room crawler (Vine Run's pieces with keys and doors), boxing.

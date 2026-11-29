@@ -1200,7 +1200,7 @@ namespace xge
 
 		// What it showed when the last frame ended: a picture that changed
 		// can touch what the old one did not, though nothing moved (a
-		// crocodile's jaws opening under Harry).
+		// hippo's mouth opening under Ivy in Vine Run).
 		struct Shown
 		{
 			std::size_t look{};

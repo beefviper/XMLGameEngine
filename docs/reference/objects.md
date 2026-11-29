@@ -49,7 +49,7 @@ A group's member, a map's piece and a piece of the top-level `<objects>` have th
 
 ### Numbers only
 
-An object with no `<sprite>` only holds numbers or cards: never drawn, at 0, 0 unless it gives a `<position>` (where a hand it `<holds>` spreads from), and it must have `<variables>`, `<timers>` or `<holds>`. Keep score, lives and clock on one that no state draws (Pitfall's `status`), so resetting the player does not touch them.
+An object with no `<sprite>` only holds numbers or cards: never drawn, at 0, 0 unless it gives a `<position>` (where a hand it `<holds>` spreads from), and it must have `<variables>`, `<timers>` or `<holds>`. Keep score, lives and clock on one that no state draws (Vine Run's `status`), so resetting the player does not touch them.
 
 An empty `<sprite name="dealing" />` is a look that draws nothing.
 

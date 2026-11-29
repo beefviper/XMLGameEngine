@@ -4,7 +4,7 @@
 
 ## What we looked for
 
-Games made of several places, one screen each: Berserk's rooms, Pitfall's screens, Kaboom's waves, Adventure's castles. Before scenes each place was a `<state>`, so states did two jobs: **modes** (title, game, pause), which a stack suits, and **places**, which were states only because there was nowhere else to put them. That cost:
+Games made of several places, one screen each: Berserk's rooms, Vine Run's screens, Kaboom's waves, Adventure's castles. Before scenes each place was a `<state>`, so states did two jobs: **modes** (title, game, pause), which a stack suits, and **places**, which were states only because there was nowhere else to put them. That cost:
 
 - **Copies.** Every object was global, so each room's walls and robots were written again under new names. About 600 of Berserk's 1,613 lines were second and later copies.
 - **No pause over a place,** since being shown was what made an object move.
@@ -37,7 +37,7 @@ It had to need no XSLT to load, and pack nothing into strings.
 ## How it was built
 
 - **One layout pass before evaluation** (`layOutScenes`, `game/scenes.cpp`) turns owned objects into ordinary objects with owners and full names. Everything after it, generated programs included, sees plain objects. Takes and `from=` are worked out on the XML first ([pieces](13-pieces.md)).
-- **Ways, for exits written once.** A scene names its ways (`<way name="east" scene="screen2" />`) and an exit piece says `<enter way="east" />`, looked up in the current scene as it runs. Rejected: an edge map on the scene (fits Pitfall's sides, not Berserk's gaps), letting a take rewrite rules, a computed scene name (a string to parse).
+- **Ways, for exits written once.** A scene names its ways (`<way name="east" scene="screen2" />`) and an exit piece says `<enter way="east" />`, looked up in the current scene as it runs. Rejected: an edge map on the scene (fits Vine Run's sides, not Berserk's gaps), letting a take rewrite rules, a computed scene name (a string to parse).
 - **`from=` copies everything** (objects, variables, ways, conditions, timers), read in the new scene. A `name=` on a condition or timer lets the copy replace it in place (`mergedByName`). Rejected: a scene's own list replacing the copied one whole (cannot keep one and change another). Atlantis's third wave is written this way.
 - **What a condition counts:** a class, or a name every scene shares, counts what is in play; a path (`room2.robots`) counts that scene wherever the game is. Rejected: a `scene=` attribute (a second way to say the path), counting every scene for a class (breaks every wave game).
 - `<random>` is drawn again when its object comes back into play, not on entering a scene, which finds the scene as it was left.
@@ -45,6 +45,6 @@ It had to need no XSLT to load, and pack nothing into strings.
 ## Open
 
 - Whether entering a scene fresh should draw its `<random>`s again.
-- Maps of many screens: ways are enough for four, maybe not for Pitfall's 255.
+- Maps of many screens: ways are enough for four, maybe not for a jungle of 255.
 - Who entered, and from which side.
 - Taking a copied condition or timer away.

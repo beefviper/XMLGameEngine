@@ -262,7 +262,7 @@ TEST_CASE("once all four rows are blue, they all turn white again, and the one h
 	play.frames(1);
 	// All white again; the row he stands on changed under him, so he meets
 	// it white and it is his at once, as a crocodile's jaws opening under a
-	// still Harry bite.
+	// still Ivy bite.
 	play.frames(1);
 	CHECK(play.variable("score") == 50);
 	CHECK(play.visible("igloo") == 5);

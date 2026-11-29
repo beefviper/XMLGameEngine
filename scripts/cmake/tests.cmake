@@ -115,7 +115,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_data_folder.cpp"
 	"xge/tests/engine/test_generate.cpp"
 	"xge/tests/games/test_galaxian.cpp"
-	"xge/tests/games/test_pitfall.cpp"
+	"xge/tests/games/test_vinerun.cpp"
 	"xge/tests/engine/test_places.cpp"
 	"xge/tests/engine/test_verbs.cpp"
 	"xge/tests/games/test_missilecommand.cpp"

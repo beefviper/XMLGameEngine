@@ -1,14 +1,14 @@
-// test_pitfall.cpp
+// test_vinerun.cpp
 // XML Game Engine
 // author: beefviper
-// date: Oct 7, 2026
+// date: Nov 29, 2026
 //
-// Catch2 tests for games/descriptions/pitfall.xml, played through a real xge::Engine with
-// no window and the keys a player would press: Harry running from screen to
+// Catch2 tests for games/descriptions/vinerun.xml, played through a real xge::Engine with
+// no window and the keys a player would press: Ivy running from screen to
 // screen (the scenes of the playing state, entered through the unseen strip
-// down each side), a screen kept as it was when left, the logs, the tar pit
-// jumped over and fallen into, the crocodiles opening their jaws, the ladder down
-// to the tunnel, the treasures, the clock, and the jungle still under the
+// down each side), a screen kept as it was when left, the stone wheels, the mud
+// pit jumped over and fallen into, the hippos opening their mouths, the ladder
+// down to the crypt, the relics, the clock, and the garden still under the
 // pause.
 //
 // Window::init() normally measures each object's size once a backend exists;
@@ -35,12 +35,12 @@ namespace
 	constexpr float kFloor = 440.0f;
 
 
-	struct Pitfall
+	struct VineRun
 	{
-		Game game{ "descriptions/pitfall.xml" };
+		Game game{ "descriptions/vinerun.xml" };
 		Engine engine{ game, std::make_unique<NullWindow>() };
 
-		Pitfall()
+		VineRun()
 		{
 			for (auto& object : game.getCurrentObjects())
 			{
@@ -69,15 +69,15 @@ namespace
 
 		std::string state() { return game.getCurrentState().name; }
 		std::string screen() { return game.currentScene("playing"); }
-		Object& harry() { return game.object("harry"); }
-		float feet() { return harry().position.y + harry().size.y; }
+		Object& ivy() { return game.object("ivy"); }
+		float feet() { return ivy().position.y + ivy().size.y; }
 		float status(const char* name) { return game.object("status").variable.at(name); }
 
-		// Puts Harry standing at `x`, on the path or the tunnel floor.
+		// Puts Ivy standing at `x`, on the path or the crypt floor.
 		void standAt(float x, float top = kSurface)
 		{
-			harry().position = { x, top - harry().size.y };
-			harry().velocity = { 0.0f, 0.0f };
+			ivy().position = { x, top - ivy().size.y };
+			ivy().velocity = { 0.0f, 0.0f };
 			frames(2);
 		}
 
@@ -89,7 +89,7 @@ namespace
 			engine.handleKeyReleased(key);
 		}
 
-		// Goes to a screen as if run into, Harry where he is.
+		// Goes to a screen as if run into, Ivy where Ivy is.
 		void enter(const char* scene)
 		{
 			game.enterScene(scene);
@@ -109,38 +109,38 @@ namespace
 	};
 }
 
-TEST_CASE("pitfall.xml loads, and Harry stands on the jungle path", "[pitfall]")
+TEST_CASE("vinerun.xml loads, and Ivy stands on the garden path", "[vinerun]")
 {
-	Pitfall play;
+	VineRun play;
 	CHECK(play.state() == "title");
 	play.start();
 
 	play.frames(60);
 	CHECK(play.feet() == Approx(kSurface));
-	CHECK(play.harry().footing.grounded);
+	CHECK(play.ivy().footing.grounded);
 	CHECK(play.status("lives") == 3);
 	CHECK(play.status("score") == 2000);
 }
 
-TEST_CASE("running off one side of a screen is the next screen, and the jungle goes round", "[pitfall]")
+TEST_CASE("running off one side of a screen is the next screen, and the garden goes round", "[vinerun]")
 {
-	Pitfall play;
+	VineRun play;
 	play.start();
 
 	play.runRight();
 	CHECK(play.state() == "playing");
 	CHECK(play.screen() == "playing.screen2");
-	CHECK(play.harry().position.x < 100.0f);
+	CHECK(play.ivy().position.x < 100.0f);
 	CHECK(play.feet() == Approx(kSurface));
 
-	// Back the way he came.
+	// Back the way Ivy came.
 	play.standAt(10.0f);
 	play.engine.handleKeyPressed(KeyCode::A);
 	play.frames(20);
 	play.engine.handleKeyReleased(KeyCode::A);
 	play.frames(2);
 	CHECK(play.screen() == "playing.screen1");
-	CHECK(play.harry().position.x > 500.0f);
+	CHECK(play.ivy().position.x > 500.0f);
 
 	// Left of the first screen is the fourth.
 	play.standAt(10.0f);
@@ -156,59 +156,59 @@ TEST_CASE("running off one side of a screen is the next screen, and the jungle g
 	CHECK(play.state() == "playing");
 }
 
-TEST_CASE("a log knocks Harry back and costs points; a jump clears it", "[pitfall]")
+TEST_CASE("a wheel knocks Ivy back and costs points; a jump clears it", "[vinerun]")
 {
-	Pitfall play;
+	VineRun play;
 	play.start();
-	Object& log = play.game.object("playing.screen1.logs.1");
+	Object& wheel = play.game.object("playing.screen1.wheels.1");
 
-	// Running at it, he is thrown back the way it rolls, again and again,
+	// Running at it, Ivy is thrown back the way it rolls, again and again,
 	// and never gets past it.
-	play.standAt(log.position.x - 40.0f);
+	play.standAt(wheel.position.x - 40.0f);
 	for (int i = 0; i < 60; ++i)
 	{
 		play.engine.handleKeyPressed(KeyCode::D);
 		play.frames(1);
-		CHECK(play.harry().position.x < log.position.x + log.size.x);
+		CHECK(play.ivy().position.x < wheel.position.x + wheel.size.x);
 	}
 	play.engine.handleKeyReleased(KeyCode::D);
 	CHECK(play.status("score") < 2000);
 	CHECK(play.status("lives") == 3);
 
-	// Jumping as he runs at it, he lands past it with nothing taken.
-	Pitfall jump;
+	// Jumping while running at it, Ivy lands past it with nothing taken.
+	VineRun jump;
 	jump.start();
-	Object& rolling = jump.game.object("playing.screen1.logs.1");
+	Object& rolling = jump.game.object("playing.screen1.wheels.1");
 	jump.standAt(rolling.position.x - 40.0f);
 	jump.engine.handleKeyPressed(KeyCode::D);
 	jump.tap(KeyCode::Space);
 	jump.frames(30);
 	jump.engine.handleKeyReleased(KeyCode::D);
 	jump.frames(2);
-	CHECK(jump.harry().position.x > rolling.position.x + rolling.size.x);
+	CHECK(jump.ivy().position.x > rolling.position.x + rolling.size.x);
 	CHECK(jump.status("score") == 2000);
 }
 
-TEST_CASE("the tar pit costs a life, unless Harry jumps over it", "[pitfall]")
+TEST_CASE("the mud pit costs a life, unless Ivy jumps over it", "[vinerun]")
 {
-	Pitfall play;
+	VineRun play;
 	play.start();
 	play.runRight();
 	REQUIRE(play.screen() == "playing.screen2");
-	const float tar = play.game.object("tar").position.x;
+	const float mud = play.game.object("mud").position.x;
 
 	// Walking in.
-	play.standAt(tar - 40.0f);
+	play.standAt(mud - 40.0f);
 	play.engine.handleKeyPressed(KeyCode::D);
 	play.frames(30);
 	play.engine.handleKeyReleased(KeyCode::D);
 	CHECK(play.game.getCurrentState().name == "caught");
-	play.frames(100); // he flickers first, the jungle standing still
+	play.frames(100); // Ivy flickers first, the garden standing still
 	CHECK(play.status("lives") == 2);
-	CHECK(play.harry().position.x < 100.0f);
+	CHECK(play.ivy().position.x < 100.0f);
 
 	// Jumping from just short of it.
-	play.standAt(tar - 20.0f);
+	play.standAt(mud - 20.0f);
 	play.engine.handleKeyPressed(KeyCode::D);
 	play.frames(1);
 	play.tap(KeyCode::Space);
@@ -216,41 +216,41 @@ TEST_CASE("the tar pit costs a life, unless Harry jumps over it", "[pitfall]")
 	play.engine.handleKeyReleased(KeyCode::D);
 	play.frames(5);
 	CHECK(play.status("lives") == 2);
-	CHECK(play.harry().position.x > tar + 48.0f);
+	CHECK(play.ivy().position.x > mud + 48.0f);
 	CHECK(play.feet() == Approx(kSurface));
 }
 
-TEST_CASE("a crocodile can be stood on until its jaws open; the water drowns", "[pitfall]")
+TEST_CASE("a hippo can be stood on until its mouth opens; the water drowns", "[vinerun]")
 {
-	Pitfall play;
+	VineRun play;
 	play.start();
 	play.enter("playing.screen3");
 
 	// On the first head, between bites.
-	const Object& croc = play.game.object("crocs.1");
-	play.standAt(croc.position.x + 7.0f, croc.position.y);
+	const Object& hippo = play.game.object("hippos.1");
+	play.standAt(hippo.position.x + 7.0f, hippo.position.y);
 	play.frames(60);
 	CHECK(play.status("lives") == 3);
-	CHECK(play.feet() == Approx(croc.position.y));
+	CHECK(play.feet() == Approx(hippo.position.y));
 
-	// The jaws open every three seconds.
+	// The mouth opens every three seconds.
 	play.frames(130);
-	play.frames(100); // he flickers first, the jungle standing still
+	play.frames(100); // Ivy flickers first, the garden standing still
 	CHECK(play.status("lives") == 2);
-	CHECK(play.harry().position.x < 100.0f);
+	CHECK(play.ivy().position.x < 100.0f);
 
-	// And off the bank into the pond.
+	// And off the bank into the pool.
 	play.standAt(190.0f);
 	play.engine.handleKeyPressed(KeyCode::D);
 	play.frames(40);
 	play.engine.handleKeyReleased(KeyCode::D);
-	play.frames(100); // he flickers first, the jungle standing still
+	play.frames(100); // Ivy flickers first, the garden standing still
 	CHECK(play.status("lives") == 1);
 }
 
-TEST_CASE("the ladder takes Harry down to the tunnel and back up", "[pitfall]")
+TEST_CASE("the ladder takes Ivy down to the crypt and back up", "[vinerun]")
 {
-	Pitfall play;
+	VineRun play;
 	play.start();
 	play.enter("playing.screen4");
 
@@ -271,56 +271,56 @@ TEST_CASE("the ladder takes Harry down to the tunnel and back up", "[pitfall]")
 	play.engine.handleKeyReleased(KeyCode::W);
 	play.frames(5);
 	CHECK(play.feet() == Approx(kSurface));
-	CHECK(play.harry().footing.grounded);
+	CHECK(play.ivy().footing.grounded);
 }
 
-TEST_CASE("a treasure is taken once, a screen left keeps it taken, and all four win", "[pitfall]")
+TEST_CASE("a relic is taken once, a screen left keeps it taken, and all four win", "[vinerun]")
 {
-	Pitfall play;
+	VineRun play;
 	play.start();
 
 	play.runRight();
 	REQUIRE(play.screen() == "playing.screen2");
-	const Object& silver = play.game.object("playing.screen2.treasure");
-	CHECK(silver.position.x == Approx(570.0f));
-	CHECK(silver.position.y + silver.size.y == Approx(kSurface));
+	const Object& scroll = play.game.object("playing.screen2.treasure");
+	CHECK(scroll.position.x == Approx(570.0f));
+	CHECK(scroll.position.y + scroll.size.y == Approx(kSurface));
 	play.standAt(540.0f);
 	play.hold(KeyCode::D, 15);
 	CHECK(play.status("score") == 5000);
 	CHECK(play.status("found") == 1);
-	CHECK_FALSE(silver.isVisible);
+	CHECK_FALSE(scroll.isVisible);
 
-	// On to the pond and back: the silver bar is still gone, and the screen
+	// On to the pool and back: the scroll scroll is still gone, and the screen
 	// left is away, its pieces out of play.
 	play.runRight();
 	REQUIRE(play.screen() == "playing.screen3");
-	CHECK(play.game.isAway(silver));
+	CHECK(play.game.isAway(scroll));
 	play.standAt(10.0f);
 	play.hold(KeyCode::A, 20);
 	play.frames(2);
 	REQUIRE(play.screen() == "playing.screen2");
-	CHECK_FALSE(silver.isVisible);
+	CHECK_FALSE(scroll.isVisible);
 	CHECK(play.status("found") == 1);
 	CHECK(play.status("score") == 5000);
 
-	// The gold bar on the far bank, and the ring in the tunnel.
+	// The gold crown on the far bank, and the star gem in the crypt.
 	play.enter("playing.screen3");
 	play.standAt(540.0f);
 	play.hold(KeyCode::D, 15);
 	CHECK(play.status("score") == 9000);
 	play.enter("playing.screen4");
-	const Object& ring = play.game.object("playing.screen4.treasure");
-	CHECK(ring.position.y + ring.size.y == Approx(kFloor));
+	const Object& gem = play.game.object("playing.screen4.treasure");
+	CHECK(gem.position.y + gem.size.y == Approx(kFloor));
 	play.standAt(540.0f, kFloor);
 	play.hold(KeyCode::D, 15);
 	CHECK(play.status("score") == 14000);
 	CHECK(play.status("found") == 3);
 	CHECK(play.state() == "playing");
 
-	// The money bag, past the logs, is the fourth, once they have rolled by.
+	// The jade idol, past the wheels, is the fourth, once they have rolled by.
 	play.enter("playing.screen1");
-	play.game.object("playing.screen1.logs.1").position.x = 100.0f;
-	play.game.object("playing.screen1.logs.2").position.x = 200.0f;
+	play.game.object("playing.screen1.wheels.1").position.x = 100.0f;
+	play.game.object("playing.screen1.wheels.2").position.x = 200.0f;
 	play.standAt(560.0f);
 	play.hold(KeyCode::D, 15);
 	CHECK(play.state() == "over");
@@ -328,9 +328,9 @@ TEST_CASE("a treasure is taken once, a screen left keeps it taken, and all four 
 	CHECK(play.status("found") == 4);
 }
 
-TEST_CASE("the clock counts down a second at a time, and running out ends the game", "[pitfall]")
+TEST_CASE("the clock counts down a second at a time, and running out ends the game", "[vinerun]")
 {
-	Pitfall play;
+	VineRun play;
 	play.start();
 	const float time = play.status("time");
 	play.frames(120);
@@ -347,15 +347,15 @@ TEST_CASE("the clock counts down a second at a time, and running out ends the ga
 	CHECK(play.screen() == "playing.screen1");
 }
 
-TEST_CASE("the pond can be crossed by jumping from head to head between bites", "[pitfall]")
+TEST_CASE("the pool can be crossed by jumping from head to head between bites", "[vinerun]")
 {
-	Pitfall play;
+	VineRun play;
 	play.start();
 	play.enter("playing.screen3");
 	// The next bite a good while off, so the crossing is clear.
-	for (const char* croc : { "crocs.1", "crocs.2", "crocs.3" })
+	for (const char* hippo : { "hippos.1", "hippos.2", "hippos.3" })
 	{
-		play.game.clocksOf(play.game.object(croc))->at(0).counting = true; play.game.clocksOf(play.game.object(croc))->at(0).secondsLeft = 170.0 / 60.0;
+		play.game.clocksOf(play.game.object(hippo))->at(0).counting = true; play.game.clocksOf(play.game.object(hippo))->at(0).secondsLeft = 170.0 / 60.0;
 	}
 
 	// From the edge of the bank, one jump to each head and one to the far bank.
@@ -369,27 +369,27 @@ TEST_CASE("the pond can be crossed by jumping from head to head between bites", 
 	play.engine.handleKeyReleased(KeyCode::D);
 	play.frames(5);
 	CHECK(play.status("lives") == 3);
-	CHECK(play.harry().position.x > 490.0f);
+	CHECK(play.ivy().position.x > 490.0f);
 	CHECK(play.feet() == Approx(kSurface));
 }
 
-TEST_CASE("paused, the jungle is drawn still underneath and the clock stops", "[pitfall]")
+TEST_CASE("paused, the garden is drawn still underneath and the clock stops", "[vinerun]")
 {
-	Pitfall play;
+	VineRun play;
 	play.start();
 	play.frames(30);
 	const float time = play.status("time");
-	const float x = play.harry().position.x;
+	const float x = play.ivy().position.x;
 
 	play.tap(KeyCode::Pause);
 	REQUIRE(play.state() == "paused");
-	CHECK(play.game.isStill(play.harry()));
-	CHECK(play.game.isStill(play.game.object("playing.screen1.logs.1")));
+	CHECK(play.game.isStill(play.ivy()));
+	CHECK(play.game.isStill(play.game.object("playing.screen1.wheels.1")));
 	play.frames(180);
 	CHECK(play.status("time") == Approx(time));
-	CHECK(play.harry().position.x == Approx(x));
+	CHECK(play.ivy().position.x == Approx(x));
 
 	play.tap(KeyCode::Pause);
 	CHECK(play.state() == "playing");
-	CHECK_FALSE(play.game.isStill(play.harry()));
+	CHECK_FALSE(play.game.isStill(play.ivy()));
 }

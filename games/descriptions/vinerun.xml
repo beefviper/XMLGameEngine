@@ -1,73 +1,70 @@
-<!-- pitfall.xml -->
+<!-- vinerun.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Oct 7, 2026 -->
+<!-- date: Nov 29, 2026 -->
 
 <!--
-  Pitfall!, after David Crane's 1982 Atari 2600 game. Pitfall Harry runs
-  through the jungle, one screen at a time, after the treasures hidden in it,
-  with a tunnel running under every screen. Logs roll along the path (one that
-  rolls over Harry costs points while it does), a tar pit and a fire burn him,
-  the crocodiles in the pond can be stood on until they open their jaws, the
-  water drowns him, and a scorpion guards the tunnel. Four screens, a treasure
-  in each, and the jungle goes round: off the right of the fourth is the
-  first again. Take all four treasures before the clock runs out to win.
+  Vine Run: Ivy the explorer runs through an overgrown temple garden, one
+  screen at a time, after the four relics lost in it, with a crypt running
+  under every screen. Stone wheels roll along the path (one that rolls
+  over Ivy costs points while it does), a mud pit and a thorn bush stop
+  Ivy dead, the hippos in the pool can be stood on until they open their
+  mouths, the water drowns, and a spider guards the crypt. Four screens, a
+  relic in each, and the garden goes round: off the right of the fourth is
+  the first again. Take all four relics before the clock runs out to win.
   Three lives, and the best score is kept.
 
   A and D (or the arrows) run, Space jumps, W and S climb the ladder, Pause
   pauses.
 
   How it is written:
-  * Harry, the jungle behind him (the canopy, the trunks, the earth and the
-    tunnel floor), the score, the clock and the lives are the playing
-    state's own objects, there on every screen. The clock is a timer of the
-    state taking a second off status.time.
-  * The four jungle screens are the <scenes> of the playing state. The
+  * Ivy, the garden behind (the vines, the pillars, the earth and the crypt
+    floor), the score, the clock and the lives are the playing state's own
+    objects, there on every screen. The clock is a timer of the state
+    taking a second off status.time.
+  * The four garden screens are the <scenes> of the playing state. The
     pieces (top-level <objects>) are what a screen is made of: the whole
-    path, the banks of a pond, a path with a ladder hole, the ladder, the
-    logs, a tar pit, the pond with its crocodiles, a fire, a scorpion and a
-    treasure. Each screen takes what it has and changes what differs: the
-    fourth screen's scorpion is further along, and each treasure has its own
-    look and place. What a screen's treasure is worth is the screen's
-    variable `worth`.
-  * The pieces also hold an unseen strip (<hidden />) for each side,
-    and every screen takes both. Harry walking into one goes that way: each
+    path, the banks of a pool, a path with a ladder hole, the ladder, the
+    stone wheels, a mud pit, the pool with its hippos, a thorn bush, a
+    spider and a relic. Each screen takes what it has and changes what
+    differs: the fourth screen's spider is further along, and each relic
+    has its own look and place. What a screen's relic is worth is the
+    screen's variable `worth`.
+  * The pieces also hold an unseen strip (<hidden />) for each side, and
+    every screen takes both. Ivy walking into one goes that way: each
     screen's <ways> say which screen lies east and which west, and the
-    strip says <enter way="east" />. His own rule for that side <move>s him
-    in at the far side. East of the fourth screen is the first, so the
-    jungle goes round. A screen left stays as it was:
-    a treasure taken stays taken, a log rolls on from where it was.
-  * Harry falls (an <acceleration>), stands on the ground with <land />,
+    strip says <enter way="east" />. Ivy's own rule for that side <move>s
+    Ivy in at the far side. East of the fourth screen is the first, so the
+    garden goes round. A screen left stays as it was: a relic taken stays
+    taken, a wheel rolls on from where it was.
+  * Ivy falls (an <acceleration>), stands on the ground with <land />,
     jumps (<jump>) and climbs the ladder of the fourth screen with
     <climb>, as the builder does in Scaffold.
-  * The score, the lives, the clock and the treasures found are variables
-    of `status`, an object never drawn, so any rule can put Harry back where
-    he started with <reset object="harry" /> without losing them. A treasure
-    taken counts itself in status.found and four win: a condition counting
-    the treasures left would see only the screen Harry is on.
-  * Caught, Harry goes out of play and the state caught stands the jungle
+  * The score, the lives, the clock and the relics found are variables of
+    `status`, an object never drawn, so any rule can put Ivy back at the
+    start with <reset object="ivy" /> without losing them. A relic taken
+    counts itself in status.found and four win: a condition counting the
+    relics left would see only the screen Ivy is on.
+  * Caught, Ivy goes out of play and the state caught stands the garden
     still while a stand-in flickers (a <once /> animation); its timer takes
-    the life and puts Harry back.
-  * The crocodiles are platforms with two looks, shut and open, each with a
+    the life and puts Ivy back.
+  * The hippos are platforms with two looks, shut and open, each with a
     timer that turns it to the other: three seconds shut, one open, and
     open they bite whoever stands on them.
-  * Drawn as on the 2600: a canopy of leaf tiles (a group in cells), Harry,
-    the logs, the tar pit, the crocodiles, the flickering fire (an
-    <animation>) and the treasures as bitmaps of several inks, the ladder
-    as <line>s.
-  * Paused and over draw the jungle still underneath (<show state>).
-  Not in it: the swinging vines, quicksand, the wall at the end of the tunnel,
-  and a tunnel that goes three screens at a time.
+  * Drawn in blocky pixels: a roof of hanging vines (a group in cells), Ivy,
+    the wheels, the mud, the hippos, the swaying thorns (an <animation>)
+    and the relics as bitmaps of several inks, the ladder as <line>s.
+  * Paused and over draw the garden still underneath (<show state>).
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Pitfall!">
+  <window name="Vine Run">
     <width>640</width>
     <height>480</height>
   </window>
   <variables>
     <variable name="margin">10</variable>
-    <!-- the top of the jungle path and of the tunnel floor -->
+    <!-- the top of the garden path and of the crypt floor -->
     <variable name="surface">300</variable>
     <variable name="tunnel">440</variable>
     <variable name="thick">16</variable>
@@ -77,32 +74,32 @@
     <variable name="jumpheight">48</variable>
     <variable name="roll">90</variable>
     <variable name="crawl">60</variable>
-    <!-- what a rolling log does to Harry each time it knocks into him: the
-         points it takes away and how far back it throws him -->
+    <!-- what a rolling wheel does to Ivy each time it knocks into Ivy: the
+         points it takes away and how far back it throws -->
     <variable name="bump">50</variable>
     <variable name="knock">24</variable>
   </variables>
   <styles>
-    <style name="banner"><size>100</size><color>yellow</color></style>
+    <style name="banner"><size>100</size><color>green</color></style>
     <style name="prompt"><size>40</size></style>
     <style name="hud"><size>28</size></style>
-    <style name="fire">
+    <style name="thorns">
       <scale>2</scale>
+      <color char="g">forestgreen</color>
+      <color char="l">green</color>
       <color char="r">red</color>
-      <color char="o">orange</color>
-      <color char="y">yellow</color>
       <color char="k">brown</color>
     </style>
   </styles>
   <objects>
-    <!-- what Harry stands on: the whole path, the banks of a pond, or a
+    <!-- what Ivy stands on: the whole path, the banks of a pool, or a
          path with a ladder hole too narrow to fall down -->
     <object name="path" class="ground">
       <sprite>
         <rectangle>
           <width><window><right /></window></width>
           <height>thick</height>
-          <color>yellow</color>
+          <color>orange</color>
         </rectangle>
       </sprite>
       <position><x>0</x><y>surface</y></position>
@@ -113,7 +110,7 @@
         <rectangle>
           <width>220</width>
           <height>thick</height>
-          <color>yellow</color>
+          <color>orange</color>
         </rectangle>
       </sprite>
       <position><y>surface</y></position>
@@ -124,7 +121,7 @@
           <rectangle>
             <width>150</width>
             <height>thick</height>
-            <color>yellow</color>
+            <color>orange</color>
           </rectangle>
         </sprite>
         <position><x>490</x></position>
@@ -135,7 +132,7 @@
         <rectangle>
           <width>314</width>
           <height>thick</height>
-          <color>yellow</color>
+          <color>orange</color>
         </rectangle>
       </sprite>
       <position><y>surface</y></position>
@@ -143,16 +140,16 @@
       <member><position><x>0</x></position></member>
       <member><position><x>326</x></position></member>
     </group>
-    <!-- the ladder from the path down to the tunnel -->
+    <!-- the ladder from the path down to the crypt -->
     <object name="ladder" class="ladder">
       <sprite><drawing from="ladder" /></sprite>
       <position><x>310</x><y>surface</y></position>
     </object>
 
-    <!-- two logs rolling along the path -->
-    <group name="logs" class="log">
+    <!-- two stone wheels rolling along the path -->
+    <group name="wheels" class="wheel">
       <sprite>
-        <bitmap from="logs" />
+        <bitmap from="wheels" />
       </sprite>
       <position><y><subtract><value>surface</value><value>21</value></subtract></y></position>
       <velocity><x><negate><value>roll</value></negate></x></velocity>
@@ -165,46 +162,46 @@
       <member><position><x>560</x></position></member>
     </group>
 
-    <!-- a tar pit on the path -->
-    <object name="tar" class="hazard">
+    <!-- a mud pit on the path -->
+    <object name="mud" class="hazard">
       <sprite>
-        <bitmap from="tar" />
+        <bitmap from="mud" />
       </sprite>
       <position><x>300</x><y><subtract><value>surface</value><value>1</value></subtract></y></position>
       <collisions />
     </object>
 
-    <!-- the pond, and three crocodiles to cross it on: shut, a head to
+    <!-- the pool, and three hippos to cross it on: shut, a head to
          stand on; open, they bite, every three seconds for one -->
-    <object name="pond" class="water">
+    <object name="pool" class="water">
       <sprite>
         <rectangle>
           <width>270</width>
           <height>32</height>
-          <color>blue</color>
+          <color>darkblue</color>
         </rectangle>
       </sprite>
       <position><x>220</x><y><add><value>surface</value><value>4</value></add></y></position>
       <collisions />
     </object>
-    <group name="crocs" class="croc">
+    <group name="hippos" class="hippo">
       <sprite name="shut">
-        <bitmap from="crocs-shut" />
+        <bitmap from="hippos-shut" />
       </sprite>
       <sprite name="open">
-        <bitmap from="crocs-open" />
+        <bitmap from="hippos-open" />
       </sprite>
       <position><y><subtract><value>surface</value><value>2</value></subtract></y></position>
       <collisions>
-        <collision object="harry" sprite="open">
-          <trigger object="harry" action="lose" />
+        <collision object="ivy" sprite="open">
+          <trigger object="ivy" action="lose" />
         </collision>
       </collisions>
       <timers>
         <timer sprite="shut">
           <after>3</after>
           <become sprite="open" />
-          <play sound="snap" />
+          <play sound="chomp" />
         </timer>
         <timer sprite="open">
           <after>1</after>
@@ -216,27 +213,27 @@
       <member><position><x>420</x></position></member>
     </group>
 
-    <!-- a fire on the path -->
-    <object name="fire" class="hazard">
+    <!-- a thorn bush on the path, swaying -->
+    <object name="thorns" class="hazard">
       <sprite name="high">
-        <bitmap from="fire-high" />
+        <bitmap from="thorns-high" />
       </sprite>
       <sprite name="low">
-        <bitmap from="fire-low" />
+        <bitmap from="thorns-low" />
       </sprite>
       <animation>
         <seconds>0.12</seconds>
         <frame sprite="high" />
         <frame sprite="low" />
       </animation>
-      <position><x>170</x><y><subtract><value>surface</value><value>fire.height</value></subtract></y></position>
+      <position><x>170</x><y><subtract><value>surface</value><value>thorns.height</value></subtract></y></position>
       <collisions />
     </object>
 
-    <!-- a scorpion pacing the tunnel -->
-    <object name="scorpion" class="hazard">
+    <!-- a spider pacing the crypt -->
+    <object name="spider" class="hazard">
       <sprite>
-        <bitmap from="scorpion" />
+        <bitmap from="spider" />
       </sprite>
       <position><x>200</x><y><subtract><value>tunnel</value><value>12</value></subtract></y></position>
       <velocity><x>crawl</x></velocity>
@@ -247,7 +244,7 @@
       </collisions>
     </object>
 
-    <!-- the screen's treasure, a money bag unless the screen says
+    <!-- the screen's relic, a jade idol unless the screen says
          otherwise, worth the screen's `worth` -->
     <object name="treasure" class="treasure">
       <sprite>
@@ -255,7 +252,7 @@
       </sprite>
       <position><x>580</x><y><subtract><value>surface</value><value>treasure.height</value></subtract></y></position>
       <collisions>
-        <collision object="harry">
+        <collision object="ivy">
           <inc variable="status.score">worth</inc>
           <inc variable="status.found" />
           <play sound="treasure" />
@@ -274,7 +271,7 @@
       <position><x><subtract><value><window><right /></window></value><value>4</value></subtract></x><y>0</y></position>
       <hidden />
       <collisions>
-        <collision object="harry">
+        <collision object="ivy">
           <enter way="east" />
         </collision>
       </collisions>
@@ -290,7 +287,7 @@
       <position><x>0</x><y>0</y></position>
       <hidden />
       <collisions>
-        <collision object="harry">
+        <collision object="ivy">
           <enter way="west" />
         </collision>
       </collisions>
@@ -318,14 +315,14 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>PITFALL!</content></text></sprite>
+          <sprite><text style="banner"><content>VINE RUN</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-140</offset></centered></y></position>
         </object>
         <group name="help">
           <rows>2</rows>
           <padding><y>50</y></padding>
           <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
-          <row number="1"><sprite><text><content>find the four treasures before time runs out</content><size>26</size><color>white</color></text></sprite></row>
+          <row number="1"><sprite><text><content>find the four relics before time runs out</content><size>26</size><color>white</color></text></sprite></row>
           <row number="2"><sprite><text><content>a and d run, space jumps, w and s climb</content><size>22</size><color>lightgrey</color></text></sprite></row>
         </group>
         <object name="start">
@@ -355,22 +352,22 @@
           </variables>
         </object>
 
-        <!-- the jungle behind it all: the canopy, the trunks, the earth between
-             the path and the tunnel, and the tunnel floor under every screen -->
-        <group name="canopy">
+        <!-- the garden behind it all: the vines, the pillars, the earth between
+             the path and the crypt, and the crypt floor under every screen -->
+        <group name="vines">
           <columns>20</columns>
           <rows>3</rows>
           <sprite>
-            <bitmap from="canopy" />
+            <bitmap from="vines" />
           </sprite>
           <position><x>0</x><y>44</y></position>
         </group>
-        <group name="trunks">
+        <group name="pillars">
           <sprite>
             <rectangle>
               <width>14</width>
               <height><subtract><value>surface</value><value>140</value></subtract></height>
-              <color>brown</color>
+              <color>grey</color>
             </rectangle>
           </sprite>
           <position><y>140</y></position>
@@ -399,7 +396,7 @@
           </sprite>
           <position><x>0</x><y><add><value>tunnel</value><value>thick</value></add></y></position>
         </object>
-        <object name="tunnelfloor" class="ground">
+        <object name="cryptfloor" class="ground">
           <sprite>
             <rectangle>
               <width><window><right /></window></width>
@@ -411,22 +408,22 @@
           <collisions />
         </object>
 
-        <!-- Pitfall Harry -->
-        <object name="harry">
+        <!-- Ivy the explorer -->
+        <object name="ivy">
           <sprite>
-            <bitmap from="harry" />
+            <bitmap from="ivy" />
           </sprite>
-          <position><x>24</x><y><subtract><value>surface</value><value>harry.height</value></subtract></y></position>
+          <position><x>24</x><y><subtract><value>surface</value><value>ivy.height</value></subtract></y></position>
           <acceleration><x>0</x><y>pull</y></acceleration>
           <collisions>
-            <!-- touched by its body, not his arms and hair; his feet still meet the tar -->
+            <!-- touched by the body, not the arms and hat; the feet still meet the mud -->
             <hitbox><horizontal>2</horizontal><top>2</top></hitbox>
             <!-- through a side of a screen: in at the other side of the next -->
             <collision class="eastside">
               <move direction="left">
                 <subtract>
                   <value><window><right /></window></value>
-                  <value><multiply><value>2</value><value>harry.width</value></multiply></value>
+                  <value><multiply><value>2</value><value>ivy.width</value></multiply></value>
                 </subtract>
               </move>
             </collision>
@@ -434,19 +431,19 @@
               <move direction="right">
                 <subtract>
                   <value><window><right /></window></value>
-                  <value><multiply><value>2</value><value>harry.width</value></multiply></value>
+                  <value><multiply><value>2</value><value>ivy.width</value></multiply></value>
                 </subtract>
               </move>
             </collision>
             <collision class="ground">
               <land />
             </collision>
-            <collision class="croc">
+            <collision class="hippo">
               <land />
             </collision>
-            <!-- a log knocks Harry back the way it rolls; only a jump gets
-                 him over it -->
-            <collision class="log">
+            <!-- a wheel knocks Ivy back the way it rolls; only a jump gets
+                 Ivy over it -->
+            <collision class="wheel">
               <dec variable="status.score">bump</dec>
               <move direction="left">knock</move>
               <play sound="thud" />
@@ -455,7 +452,7 @@
             <collision class="water"><trigger action="lose" /></collision>
           </collisions>
           <actions>
-            <!-- out of play while he flickers (the state caught) -->
+            <!-- out of play while flickering (the state caught) -->
             <action name="lose">
               <die />
               <play sound="die" />
@@ -486,7 +483,7 @@
           <position><x>margin</x><y>margin</y></position>
         </object>
         <object name="clock">
-          <sprite><text style="hud"><number>status.time</number><color>yellow</color></text></sprite>
+          <sprite><text style="hud"><number>status.time</number><color>orange</color></text></sprite>
           <position><x><centered /></x><y>margin</y></position>
         </object>
         <object name="lives">
@@ -496,7 +493,7 @@
       </objects>
       <scenes>
 
-        <!-- screen 1: rolling logs, and the money bag -->
+        <!-- screen 1: rolling wheels, and the jade idol -->
         <scene name="screen1">
           <ways>
             <way name="east" scene="screen2" />
@@ -507,14 +504,14 @@
           </variables>
           <objects>
             <object name="path" />
-            <group name="logs" />
+            <group name="wheels" />
             <object name="treasure" />
             <object name="east" />
             <object name="west" />
           </objects>
         </scene>
 
-        <!-- screen 2: the tar pit, the silver bar, and a scorpion below -->
+        <!-- screen 2: the mud pit, the silver scroll, and a spider below -->
         <scene name="screen2">
           <ways>
             <way name="east" scene="screen3" />
@@ -525,8 +522,8 @@
           </variables>
           <objects>
             <object name="path" />
-            <object name="tar" />
-            <object name="scorpion" />
+            <object name="mud" />
+            <object name="spider" />
             <object name="treasure">
               <sprite>
                 <bitmap from="treasure2" />
@@ -538,7 +535,7 @@
           </objects>
         </scene>
 
-        <!-- screen 3: the crocodile pond, and the gold bar on the far bank -->
+        <!-- screen 3: the hippo pool, and the gold crown on the far bank -->
         <scene name="screen3">
           <ways>
             <way name="east" scene="screen4" />
@@ -549,8 +546,8 @@
           </variables>
           <objects>
             <group name="banks" />
-            <object name="pond" />
-            <group name="crocs" />
+            <object name="pool" />
+            <group name="hippos" />
             <object name="treasure">
               <sprite>
                 <bitmap from="treasure3" />
@@ -561,8 +558,8 @@
           </objects>
         </scene>
 
-        <!-- screen 4: a fire, the ladder down, and the ring in the tunnel past
-             a scorpion -->
+        <!-- screen 4: a thorn bush, the ladder down, and the star gem in the
+             crypt past a spider -->
         <scene name="screen4">
           <ways>
             <way name="east" scene="screen1" />
@@ -574,14 +571,14 @@
           <objects>
             <group name="holepath" />
             <object name="ladder" />
-            <object name="fire" />
+            <object name="thorns" />
             <object name="treasure">
               <sprite>
                 <bitmap from="treasure4" />
               </sprite>
               <position><y><subtract><value>tunnel</value><value>treasure.height</value></subtract></y></position>
             </object>
-            <object name="scorpion">
+            <object name="spider">
               <position><x>400</x></position>
             </object>
             <object name="east" />
@@ -593,14 +590,14 @@
         <show object="best" />
       </shows>
       <inputs>
-        <input><button>a</button><button>left</button><trigger object="harry" action="left" /></input>
-        <input><button>d</button><button>right</button><trigger object="harry" action="right" /></input>
-        <input><button>w</button><button>up</button><trigger object="harry" action="up" /></input>
-        <input><button>s</button><button>down</button><trigger object="harry" action="down" /></input>
-        <input button="space"><trigger object="harry" action="jump" /></input>
+        <input><button>a</button><button>left</button><trigger object="ivy" action="left" /></input>
+        <input><button>d</button><button>right</button><trigger object="ivy" action="right" /></input>
+        <input><button>w</button><button>up</button><trigger object="ivy" action="up" /></input>
+        <input><button>s</button><button>down</button><trigger object="ivy" action="down" /></input>
+        <input button="space"><trigger object="ivy" action="jump" /></input>
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
-      <!-- how a game ends: out of lives or time, or every treasure found -->
+      <!-- how a game ends: out of lives or time, or every relic found -->
       <conditions>
         <condition object="status" variable="caught"><atleast>1</atleast>
           <set variable="status.caught">0</set>
@@ -634,12 +631,12 @@
       </timers>
     </state>
 
-    <!-- caught: Harry flickers, the jungle standing still -->
+    <!-- caught: Ivy flickers, the garden standing still -->
     <state name="caught">
       <objects>
         <object name="flicker">
-          <sprite name="seen"><bitmap from="harry" /></sprite>
-          <sprite name="blank"><bitmap from="harry-gone" /></sprite>
+          <sprite name="seen"><bitmap from="ivy" /></sprite>
+          <sprite name="blank"><bitmap from="ivy-gone" /></sprite>
           <animation>
             <seconds>0.12</seconds>
             <once />
@@ -656,7 +653,7 @@
             <frame sprite="seen" />
             <frame sprite="blank" />
           </animation>
-          <position><x update="live">harry.x</x><y update="live">harry.y</y></position>
+          <position><x update="live">ivy.x</x><y update="live">ivy.y</y></position>
         </object>
       </objects>
       <shows>
@@ -669,7 +666,7 @@
         <timer>
           <after>1.5</after>
           <dec variable="status.lives" />
-          <reset object="harry" />
+          <reset object="ivy" />
           <reset object="flicker" />
           <pop />
         </timer>
@@ -707,137 +704,137 @@
     </state>
   </states>
   <sounds>
-    <sound name="jump" wave="square">
-      <volume>0.2</volume>
-      <note pitch="C5" to="G5">0.1</note>
+    <sound name="jump" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="D5" to="A5">0.1</note>
     </sound>
-    <sound name="treasure" wave="square">
-      <volume>0.25</volume>
-      <note pitch="E5">0.08</note>
-      <note pitch="G5">0.08</note>
-      <note pitch="C6">0.08</note>
-      <note pitch="E6">0.2</note>
+    <sound name="treasure" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="A5">0.08</note>
+      <note pitch="E6">0.08</note>
+      <note pitch="C#6">0.08</note>
+      <note pitch="A6">0.25</note>
     </sound>
-    <!-- caught: the 2600's falling tune -->
-    <sound name="die" wave="square">
-      <volume>0.25</volume>
-      <note pitch="G4">0.12</note>
-      <note pitch="E4">0.12</note>
-      <note pitch="C4">0.12</note>
-      <note pitch="G3">0.12</note>
-      <note pitch="E3">0.12</note>
-      <note pitch="C3">0.36</note>
+    <!-- caught: a stumble down -->
+    <sound name="die" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="B4" to="A4">0.15</note>
+      <note pitch="F4" to="E4">0.15</note>
+      <note pitch="C4" to="B3">0.15</note>
+      <note pitch="F3" to="E2">0.4</note>
     </sound>
     <sound name="thud" wave="noise">
       <volume>0.3</volume>
-      <note pitch="400" to="80">0.12</note>
+      <note pitch="250" to="60">0.15</note>
     </sound>
-    <sound name="snap" wave="noise">
-      <volume>0.2</volume>
-      <note pitch="2000" to="600">0.1</note>
+    <sound name="chomp" wave="square">
+      <volume>0.15</volume>
+      <note pitch="C3" to="F2">0.08</note>
+      <note pitch="C3" to="F2">0.08</note>
     </sound>
   </sounds>
   <pictures>
-    <bitmap name="logs">
+    <bitmap name="wheels">
       <row>...******...</row>
-      <row>.*******ooo.</row>
-      <row>**.***.*obbo</row>
-      <row>***.***obbbo</row>
-      <row>**.***.*obbo</row>
-      <row>.*******ooo.</row>
+      <row>.**gggggg**.</row>
+      <row>*gg**gg**gg*</row>
+      <row>*gg**ww**gg*</row>
+      <row>*gg**gg**gg*</row>
+      <row>.**gggggg**.</row>
       <row>...******...</row>
       <scale>3</scale>
-      <color>brown</color>
-      <color char="o">orange</color>
-      <color char="b">yellow</color>
+      <color>darkgrey</color>
+      <color char="g">grey</color>
+      <color char="w">lightgrey</color>
     </bitmap>
-    <bitmap name="tar">
-      <row>...******************...</row>
+    <bitmap name="mud">
+      <row>..o.......o......o......</row>
+      <row>*o*o****oo*o****o*o***o*</row>
       <row>************************</row>
       <row>.**********************.</row>
-      <row>....****************....</row>
       <scale>2</scale>
-      <color>black</color>
+      <color>brown</color>
+      <color char="o">orange</color>
     </bitmap>
-    <bitmap name="crocs-shut">
-      <row>....g..g.......</row>
-      <row>.ggwkggwkgggggg</row>
-      <row>ggggggggggggggg</row>
-      <row>.ggggggggggggg.</row>
+    <bitmap name="hippos-shut">
+      <row>...pp.....pp...</row>
+      <row>.ppwkpppppkwpp.</row>
+      <row>ppppppppppppppp</row>
+      <row>.ppppppppppppp.</row>
       <scale>2</scale>
-      <color char="g">darkgreen</color>
+      <color char="p">purple</color>
       <color char="w">white</color>
       <color char="k">black</color>
     </bitmap>
-    <bitmap name="crocs-open">
-      <row>....g..g...gggg</row>
-      <row>.ggwkggwkggrrrr</row>
-      <row>ggggggggggrrrrr</row>
-      <row>.ggggggggggwwww</row>
+    <bitmap name="hippos-open">
+      <row>ppw.w.w.w.w.wpp</row>
+      <row>pr...........rp</row>
+      <row>prrrrrrrrrrrrrp</row>
+      <row>.pw.w.w.w.w.wp.</row>
       <scale>2</scale>
-      <color char="g">darkgreen</color>
+      <color char="p">purple</color>
       <color char="w">white</color>
-      <color char="k">black</color>
       <color char="r">red</color>
     </bitmap>
-    <bitmap name="fire-high" style="fire">
-      <row>...r....</row>
-      <row>..rr..r.</row>
-      <row>..ror.r.</row>
-      <row>.roooor.</row>
-      <row>.rooyor.</row>
-      <row>rooyyoor</row>
-      <row>royyyyor</row>
-      <row>.kkkkkk.</row>
+    <bitmap name="thorns-high" style="thorns">
+      <row>..l..l..</row>
+      <row>.lgrlgl.</row>
+      <row>lgglggrl</row>
+      <row>.gglggl.</row>
+      <row>lgrgglgl</row>
+      <row>.gglggg.</row>
+      <row>..gkkg..</row>
+      <row>...kk...</row>
     </bitmap>
-    <bitmap name="fire-low" style="fire">
-      <row>........</row>
-      <row>....r...</row>
-      <row>.r..rr..</row>
-      <row>.rr.ror.</row>
-      <row>.roooor.</row>
-      <row>rooyyoor</row>
-      <row>royyyyor</row>
-      <row>.kkkkkk.</row>
+    <bitmap name="thorns-low" style="thorns">
+      <row>...l..l.</row>
+      <row>..lgrlgl</row>
+      <row>.lgglggr</row>
+      <row>.gglggl.</row>
+      <row>lgglgrgl</row>
+      <row>.gggggg.</row>
+      <row>..gkkg..</row>
+      <row>...kk...</row>
     </bitmap>
-    <bitmap name="scorpion">
-      <row>.......**.</row>
-      <row>........*.</row>
-      <row>.**.....*.</row>
-      <row>*..******.</row>
-      <row>.********.</row>
-      <row>*.*.*.*.*.</row>
+    <bitmap name="spider">
+      <row>w..w..w..w</row>
+      <row>.w.wwww.w.</row>
+      <row>..wwwwww..</row>
+      <row>wwwrwwrwww</row>
+      <row>..wwwwww..</row>
+      <row>.w.w..w.w.</row>
       <scale>2</scale>
-      <color>white</color>
+      <color char="w">white</color>
+      <color char="r">red</color>
     </bitmap>
     <bitmap name="treasure">
-      <row>..k**k..</row>
-      <row>...kk...</row>
-      <row>.******.</row>
-      <row>***dd***</row>
-      <row>**d*****</row>
-      <row>***dd***</row>
-      <row>*****d**</row>
-      <row>.**dd**.</row>
+      <row>..gggg..</row>
+      <row>.gkggkg.</row>
+      <row>.gggggg.</row>
+      <row>..gwwg..</row>
+      <row>.gggggg.</row>
+      <row>gg.gg.gg</row>
+      <row>..gggg..</row>
+      <row>.gg..gg.</row>
       <scale>2</scale>
-      <color>lightgrey</color>
-      <color char="k">brown</color>
-      <color char="d">darkgrey</color>
+      <color char="g">green</color>
+      <color char="k">black</color>
+      <color char="w">forestgreen</color>
     </bitmap>
-    <bitmap name="canopy">
-      <row>.gGgg.gG</row>
-      <row>gggGgggg</row>
+    <bitmap name="vines">
       <row>gGgggGgg</row>
-      <row>ggggggGg</row>
-      <row>GgggGggg</row>
       <row>ggGggggG</row>
-      <row>gggggGgg</row>
-      <row>.ggGggg.</row>
+      <row>g.gGg.gg</row>
+      <row>g..g..g.</row>
+      <row>G..g..G.</row>
+      <row>g.....g.</row>
+      <row>g.....G.</row>
+      <row>......g.</row>
       <scale>4</scale>
       <color char="g">forestgreen</color>
       <color char="G">green</color>
     </bitmap>
-    <bitmap name="harry-gone">
+    <bitmap name="ivy-gone">
       <row>........</row>
       <row>........</row>
       <row>........</row>
@@ -857,69 +854,73 @@
       <scale>2</scale>
       <color>black</color>
     </bitmap>
-    <bitmap name="harry">
-      <row>...hhh..</row>
-      <row>..hssss.</row>
-      <row>...sss..</row>
-      <row>...ss...</row>
-      <row>.gggggg.</row>
-      <row>s.gggg.s</row>
-      <row>s.gggg.s</row>
-      <row>s.gggg.s</row>
-      <row>..gggg..</row>
-      <row>..wwww..</row>
-      <row>..w..w..</row>
-      <row>..w..w..</row>
-      <row>..w..w..</row>
-      <row>..w..w..</row>
-      <row>..w..w..</row>
-      <row>.kk..kk.</row>
+    <bitmap name="ivy">
+      <row>.oooooo.</row>
+      <row>oooooooo</row>
+      <row>..sssbb.</row>
+      <row>..sksbb.</row>
+      <row>..sssbb.</row>
+      <row>...ss.b.</row>
+      <row>.wwwww..</row>
+      <row>wwwwwww.</row>
+      <row>s.www.s.</row>
+      <row>s.www.s.</row>
+      <row>..ddd...</row>
+      <row>..d.d...</row>
+      <row>..d.d...</row>
+      <row>.dd.dd..</row>
+      <row>.k..k...</row>
+      <row>kk..kk..</row>
       <scale>2</scale>
-      <color char="h">brown</color>
-      <color char="s">orange</color>
-      <color char="g">green</color>
+      <color char="o">orange</color>
+      <color char="s">peach</color>
+      <color char="k">brown</color>
+      <color char="b">brown</color>
       <color char="w">white</color>
-      <color char="k">darkgrey</color>
+      <color char="d">darkblue</color>
     </bitmap>
     <bitmap name="treasure2">
-      <row>..********</row>
-      <row>.********.</row>
-      <row>**********</row>
-      <row>*********.</row>
-      <row>********..</row>
+      <row>.wwwwwwww.</row>
+      <row>wwgwgwgwww</row>
+      <row>wwwwwwwwww</row>
+      <row>wwgwgwgwww</row>
+      <row>.wwwwwwww.</row>
       <scale>2</scale>
       <color>white</color>
+      <color char="w">lightgrey</color>
+      <color char="g">grey</color>
     </bitmap>
     <bitmap name="treasure3">
-      <row>..********</row>
-      <row>.********.</row>
-      <row>**********</row>
-      <row>*********.</row>
-      <row>********..</row>
+      <row>y..y..y..y</row>
+      <row>yy.yy.yy.y</row>
+      <row>yyyyyyyyyy</row>
+      <row>yryyyyyryy</row>
+      <row>yyyyyyyyyy</row>
       <scale>2</scale>
-      <color>yellow</color>
+      <color char="y">gold</color>
+      <color char="r">red</color>
     </bitmap>
     <bitmap name="treasure4">
-      <row>...**...</row>
-      <row>..****..</row>
-      <row>...**...</row>
-      <row>.yy..yy.</row>
-      <row>y......y</row>
-      <row>y......y</row>
-      <row>.yy..yy.</row>
-      <row>...yy...</row>
+      <row>...cc...</row>
+      <row>..cwcc..</row>
+      <row>.cwcccc.</row>
+      <row>cccccccc</row>
+      <row>.cccccc.</row>
+      <row>..cccc..</row>
+      <row>...cc...</row>
+      <row>........</row>
       <scale>2</scale>
-      <color>cyan</color>
-      <color char="y">yellow</color>
+      <color char="c">cyan</color>
+      <color char="w">white</color>
     </bitmap>
     <drawing name="ladder">
-      <line><from><x>0</x><y>0</y></from><to><x>0</x><y><subtract><value>tunnel</value><value>surface</value><value>2</value></subtract></y></to><color>lightgrey</color><thickness>2</thickness></line>
-      <line><from><x>18</x><y>0</y></from><to><x>18</x><y><subtract><value>tunnel</value><value>surface</value><value>2</value></subtract></y></to><color>lightgrey</color><thickness>2</thickness></line>
-      <line><from><x>0</x><y>20</y></from><to><x>18</x><y>20</y></to><color>lightgrey</color><thickness>2</thickness></line>
-      <line><from><x>0</x><y>44</y></from><to><x>18</x><y>44</y></to><color>lightgrey</color><thickness>2</thickness></line>
-      <line><from><x>0</x><y>68</y></from><to><x>18</x><y>68</y></to><color>lightgrey</color><thickness>2</thickness></line>
-      <line><from><x>0</x><y>92</y></from><to><x>18</x><y>92</y></to><color>lightgrey</color><thickness>2</thickness></line>
-      <line><from><x>0</x><y>116</y></from><to><x>18</x><y>116</y></to><color>lightgrey</color><thickness>2</thickness></line>
+      <line><from><x>0</x><y>0</y></from><to><x>0</x><y><subtract><value>tunnel</value><value>surface</value><value>2</value></subtract></y></to><color>brown</color><thickness>2</thickness></line>
+      <line><from><x>18</x><y>0</y></from><to><x>18</x><y><subtract><value>tunnel</value><value>surface</value><value>2</value></subtract></y></to><color>brown</color><thickness>2</thickness></line>
+      <line><from><x>0</x><y>20</y></from><to><x>18</x><y>20</y></to><color>brown</color><thickness>2</thickness></line>
+      <line><from><x>0</x><y>44</y></from><to><x>18</x><y>44</y></to><color>brown</color><thickness>2</thickness></line>
+      <line><from><x>0</x><y>68</y></from><to><x>18</x><y>68</y></to><color>brown</color><thickness>2</thickness></line>
+      <line><from><x>0</x><y>92</y></from><to><x>18</x><y>92</y></to><color>brown</color><thickness>2</thickness></line>
+      <line><from><x>0</x><y>116</y></from><to><x>18</x><y>116</y></to><color>brown</color><thickness>2</thickness></line>
     </drawing>
   </pictures>
 </game>
