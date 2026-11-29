@@ -279,21 +279,21 @@ TEST_CASE("every shipped game follows the shared key conventions", "[engine_inpu
 	CHECK(checked >= 10);
 }
 
-TEST_CASE("Pac-Man sets off left as READY! ends, or the way a key held through it asks", "[engine_input][pacman]")
+TEST_CASE("The mouse of Crumbs sets off left as GET READY ends, or the way a key held through it asks", "[engine_input][crumbs]")
 {
 	const auto setOff = [](bool holdRight)
 	{
-		Game game{ "descriptions/pacman.xml" };
+		Game game{ "descriptions/crumbs.xml" };
 		Engine engine(game, std::make_unique<NullWindow>());
 		tap(engine, KeyCode::Num1); // title -> playing, under READY!
 		if (holdRight) { engine.handleKeyPressed(KeyCode::D); }
 		engine.input(); engine.update(xge::kSixtieth);
 		CHECK(game.getCurrentState().name == "ready");
-		const float start = game.object("playing.pacman").position.x;
+		const float start = game.object("playing.mouse").position.x;
 		for (int frame = 0; frame < 300 && game.getCurrentState().name != "playing"; ++frame) { engine.input(); engine.update(xge::kSixtieth); }
 		CHECK(game.getCurrentState().name == "playing");
 		for (int frame = 0; frame < 10; ++frame) { engine.input(); engine.update(xge::kSixtieth); }
-		return game.object("playing.pacman").position.x - start;
+		return game.object("playing.mouse").position.x - start;
 	};
 
 	// About ten frames at his speed of 2, from where he stood (a held key

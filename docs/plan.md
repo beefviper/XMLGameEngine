@@ -79,7 +79,7 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 | [x] 1 | `tetris` | `quadfall` | falling shapes of four cells in a glass well |
 | [x] 2 | `columns` | `beaddrop` | falling rods of three beads, three alike in a line clear |
 | [x] 3 | `centipede` | `mossworm` | a worm winding down through stones, a wand at the bottom |
-| [ ] 4 | `pacman` | `crumbs` | a mouse eating crumbs in its own maze, four cats with their own ways |
+| [x] 4 | `pacman` | `crumbs` | a mouse eating crumbs in its own maze, four cats with their own ways |
 | [ ] 5 | `qbert` | `cubehop` | a spring-legged creature turning cube tops on a pyramid |
 | [ ] 6 | `donkeykong` | `scaffold` | a builder climbing scaffolds while a goat kicks paint cans down |
 | [ ] 7 | `mariobros` | `cellarpests` | two caretakers knocking pests off cellar floors from below |
@@ -166,7 +166,7 @@ Games the vocabulary cannot say yet: [near misses](designs/54-games.md#near-miss
 
 - **Steering** ([chase-and-paths](designs/24-chase-and-paths.md)): leading a target, chasing round walls, a real maze search as another verb, curved path legs.
 - **Platforms** ([platforming](designs/23-platforming.md)): Donkey Kong's barrels choosing ladders by where Jumpman is, the other three screens, air control.
-- **Cells** ([groups](designs/06-groups.md#cells)): gliding between cells; Quadfall hold, lock delay, ghost piece, row scoring; Bead Drop chain scoring; more creatures in Mossworm's bed.
+- **Cells** ([groups](designs/06-groups.md#cells)): gliding between cells; Quadfall hold, lock delay, drop shadow, row scoring; Bead Drop chain scoring; more creatures in Mossworm's bed.
 - **Cell puzzles** ([cell-puzzles](designs/28-cell-puzzles.md#open)): undo of despawned copies, a weighted spawn, a safe first square, conditions in a condition in an action.
 - **Pictures** ([pictures](designs/30-pictures.md), [animation-and-looks](designs/31-animation-and-looks.md)): decals, a hole the shape of a bitmap.
 - **Sound** ([sound](designs/33-sound.md)): the rest of an envelope (attack, sustain, release) beside `<decay>`.
@@ -181,7 +181,7 @@ Games the vocabulary cannot say yet: [near misses](designs/54-games.md#near-miss
 
 - Galaxian: escorts' points. Asteroids: the saucers' shots breaking rocks. Lunar Lander: hard landings.
 - A Lode Runner kind of chase is now possible: a `<hunt>` with `<search />` finds the way round.
-- Pac-Man: the later levels' schedules, the other fruit. Adventure: the bat, Rhindle, the rest of the kingdom.
+- Crumbs: the later levels' schedules, other treats. Adventure: the bat, Rhindle, the rest of the kingdom.
 - Putt Park: a cup that takes only a slow ball wholly over it. Cannon Hill: cannons falling into craters.
 - Pinball at 10 frames a second (the author, after DT4): the ball never fully settles, and once a flipper went on turning round and round on the game over screen, as if it started turning as the ball went out and never stopped.
 

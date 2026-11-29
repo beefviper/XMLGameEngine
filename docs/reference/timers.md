@@ -22,7 +22,7 @@ A `<timer>` goes off `<every>` so many seconds, again and again, or once `<after
 - **The interval is worked out again each round**, after the commands, so a `<random>` waits a new time each time (Kaboom's bomber turns whenever he likes).
 - A timer counts down the seconds of each step. A step longer than what is left sets it off as many times as it owes, in order, its commands each time, and what is over counts toward the next round. `<after>0</after>` goes off on the first step it counts, and an `<every>` of 0 once a step.
 - Conditions run last in a frame, so a scene a condition puts back is drawn once before its timers count: what must happen first goes in that condition.
-- **Look timers.** `<timer sprite="blue">` counts only while its object shows that look, and starts over whenever a `<become>` gives it that look. Pac-Man's blue ghosts turn back `<after>fright</after>`, and a second pellet starts the fright over.
+- **Look timers.** `<timer sprite="scared">` counts only while its object shows that look, and starts over whenever a `<become>` gives it that look. Crumbs' scared cats turn back `<after>fright</after>`, and a second wedge of cheese starts the fright over.
 - A `name=` on a state's or scene's timer lets a [`from=`](states.md#scenes) replace it.
 
 ### Time left

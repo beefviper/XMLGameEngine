@@ -253,7 +253,7 @@ An object with several named sprites and no unnamed animation has **looks**. It 
 - **A look is a state the player can see.** A rule with `sprite=` runs only while its object shows that look, as it was when the touch happened (so rule order does not matter, and one touch can turn a look back and forth).
 - **A look can count hits**: a brick `whole` then `cracked`, the second hit `<die />`.
 - **A look tells the next state something**: an end state's `winner` gets `<become object="winner" sprite="player2" />` before it is pushed.
-- `<become object="ghosts" sprite="blue" from="normal" />` changes only those showing `normal`.
+- `<become object="cats" sprite="scared" from="normal" />` changes only those showing `normal`.
 - With a `<heading>` every look is kept to turn.
 - **A look can show live numbers**, each look its own, so a number changes color with its state: a box shows the roll's offer in yellow while open, its score in white once written, and nothing while it waits.
 

@@ -14,7 +14,7 @@ The language had a pass that asked of every word whether it was needed. The C++ 
 | One object as written (`WrittenObject`) | 14,600 bytes |
 | One command as written (`WrittenCommand`) | 3,328 bytes: 61 fields shared by every verb, most of them empty for any one (2,496 after CR7, each verb's own). A `Command` is 184 |
 | Pictures | Rows, SVGs and sheet cells are already drawn once per description (`drawOnce`), so Prism Fall's 58 objects hold 17 pictures. Lines and polygons are drawn per object; circles, rectangles and texts are drawn again each time a window asks. Five caches share them: `drawOnce`, the flips, the open sheets, each `Turnable`'s turned pictures and a static map of image files |
-| Textures | Each window keeps a texture per object name and builds it again whenever the object's picture changes: in 600 frames Pac-Man kept 777 textures for 35 pictures |
+| Textures | Each window keeps a texture per object name and builds it again whenever the object's picture changes: in 600 frames the maze chase kept 777 textures for 35 pictures |
 | `before` | A whole `Moment` (its variables map and three vectors included) copied for every object every frame, read in one place for its position and two flags |
 | The reader | Looks each child up by name from the first child again (about 40 lookups an object), making a new node object for every sibling it passes, after the whole tree was copied once |
 | One tag | Written in about twelve places: `<drag>` was in the schema, the object reader, the group reader, the written object, `load/build.cpp`, `Object::Motion`, the frame, the printer and the generator's second reader |
@@ -25,7 +25,7 @@ The language had a pass that asked of every word whether it was needed. The C++ 
 | Game | Objects | Pictures held | Picture KB | Textures | Textures built | KB built |
 |---|---|---|---|---|---|---|
 | Pong | 29 | 0 | 0 | 29 | 32 | 1,310 |
-| Pac-Man | 777 | 35 | 85 | 777 | 1,037 | 1,445 |
+| the maze chase | 777 | 35 | 85 | 777 | 1,037 | 1,445 |
 | Klondike | 76 | 55 | 2,903 | 76 | 76 | 3,938 |
 
 With textures kept a picture (CR2 step 5) the same games keep 11, 43 and 20 textures, and build 14, 57 and 20 of them; Prism Fall keeps 27 and builds 28.
@@ -40,7 +40,7 @@ A4 put an object's fields into parts by feature, which made it readable. It did 
 | CR3 | parts in a store each (`Store`, `Parts`), a handle with a generation (`ObjectId`); what a piece shares in one `Kind` and `LookSet`; names as ids; an object 4,752 to 536 bytes; features in their own classes (`CellMaps`, `Holders`, `Players`, `Sounds`, `Thinker`), `game.h` 1,172 to 845 lines |
 | CR2 | `Resources` (`engine/resources.h`): each picture and sound held once, named by an id; windows keep a texture a picture |
 | CR4 | `Engine::run` is `input()`, `update(seconds)`, `render()`; `Game::updateObjects` and `playOneFrame` are named stages only |
-| CR5 | every game checked by a schema; the reader trusts it (`fail(` 251 to 156) and walks each element once (`Children`); Pac-Man's `--check` 3.69G to 2.07G instructions |
+| CR5 | every game checked by a schema; the reader trusts it (`fail(` 251 to 156) and walks each element once (`Children`); the maze chase's `--check` 3.69G to 2.07G instructions |
 | CR6 | the generator's second reader (`data.xsl`, `merge.xsl`, about 6,000 lines) gone: a generated program holds its game as a tree and runs the engine's reader |
 | CR7 | each verb owns its data; `WrittenCommand` 3,328 to 2,496 bytes |
 | CR8 | verb-name checks 14 to 2; names as ids while playing, frames about 10% faster |

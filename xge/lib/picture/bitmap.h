@@ -151,7 +151,7 @@ namespace xge
 
 	// The same, with more colors than one: a character `inks` has a color for
 	// (a bitmap's <color char="w">) is a solid pixel of that color, so a
-	// ghost's eyes are white on its red body. '.' is still clear and '*' still
+	// cat's eyes are green on its orange face. '.' is still clear and '*' still
 	// `color`; any character neither of those nor in `inks` is the error.
 	Bitmap rasterizeRows(const std::vector<std::string>& rows, int scale, const Color& color, const std::map<char, Color>& inks);
 

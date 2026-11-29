@@ -857,16 +857,16 @@ TEST_CASE("a state's music names a sound of the game", "[sound][xml][music][erro
 	CHECK_THROWS_WITH(loadSounds(game), ContainsSubstring("state 'playing': <music sound=\"bleep\" /> names no sound of the game"));
 }
 
-TEST_CASE("Pac-Man's music: the opening tune plays over READY!, the siren loops while play is current, and the loss plays once", "[sound][engine][music][pacman]")
+TEST_CASE("Crumbs' music: the opening tune plays over GET READY, the patter loops while play is current, and the loss plays once", "[sound][engine][music][crumbs]")
 {
-	Game game{ "descriptions/pacman.xml" };
+	Game game{ "descriptions/crumbs.xml" };
 	AudioLog log;
 	Engine engine(game, std::make_unique<NullWindow>(), std::make_unique<RecordingAudio>(log));
 
 	engine.input(); engine.update(xge::kSixtieth);
 	CHECK(log.looped.empty()); // the title is quiet
 
-	// Space: play, with READY! over it and the opening tune; no siren yet.
+	// 1: play, with GET READY over it and the opening tune; no patter yet.
 	engine.handleKeyPressed(KeyCode::Num1);
 	engine.handleKeyReleased(KeyCode::Num1);
 	engine.input(); engine.update(xge::kSixtieth);
@@ -874,10 +874,10 @@ TEST_CASE("Pac-Man's music: the opening tune plays over READY!, the siren loops 
 	CHECK(log.played == std::vector<std::string>{ "start" });
 	CHECK(log.looped.empty());
 
-	// READY! goes, and the siren starts, once.
+	// GET READY goes, and the patter starts, once.
 	for (int i = 0; i < 300 && game.getCurrentState().name == "ready"; ++i) { engine.input(); engine.update(xge::kSixtieth); }
 	REQUIRE(game.getCurrentState().name == "playing");
-	CHECK(log.looped == std::vector<std::string>{ "siren" });
+	CHECK(log.looped == std::vector<std::string>{ "patter" });
 	engine.input(); engine.update(xge::kSixtieth);
 	CHECK(log.looped.size() == 1);
 
@@ -886,19 +886,19 @@ TEST_CASE("Pac-Man's music: the opening tune plays over READY!, the siren loops 
 	engine.handleKeyReleased(KeyCode::Pause);
 	engine.input(); engine.update(xge::kSixtieth);
 	REQUIRE(game.getCurrentState().name == "paused");
-	CHECK(log.stopped == std::vector<std::string>{ "siren" });
+	CHECK(log.stopped == std::vector<std::string>{ "patter" });
 	engine.handleKeyPressed(KeyCode::Pause);
 	engine.handleKeyReleased(KeyCode::Pause);
 	engine.input(); engine.update(xge::kSixtieth);
 	REQUIRE(game.getCurrentState().name == "playing");
-	CHECK(log.looped == std::vector<std::string>{ "siren", "siren" });
+	CHECK(log.looped == std::vector<std::string>{ "patter", "patter" });
 	CHECK(log.played.size() == 1); // coming back to play is not beginning it
 
-	// The last life lost: the siren stops and the loss plays, once.
+	// The last life lost: the patter stops and the loss plays, once.
 	game.object("status").variable.at("lives") = 0.0f;
 	engine.input(); engine.update(xge::kSixtieth);
 	REQUIRE(game.getCurrentState().name == "over");
-	CHECK(log.stopped == std::vector<std::string>{ "siren", "siren" });
+	CHECK(log.stopped == std::vector<std::string>{ "patter", "patter" });
 	CHECK(log.played == std::vector<std::string>{ "start", "lose" });
 	engine.input(); engine.update(xge::kSixtieth);
 	CHECK(log.played.size() == 2);

@@ -24,7 +24,7 @@ Rules, build and test commands: [AGENTS.md](../../AGENTS.md). How the engine wor
 
 You cannot see a window, but you can see a frame. From `games/`:
 
-- `xgecli pacman --frames 600 --seed 1 --picture p.png --dump p.xml`, then read `p.png` (an image) and `p.xml` (every object in play, with its look and position).
+- `xgecli crumbs --frames 600 --seed 1 --picture p.png --dump p.xml`, then read `p.png` (an image) and `p.xml` (every object in play, with its look and position).
 - Most games wait on a title: get past it with `--keys start.xml`, a file holding only a `<demo>` (`<seed>1</seed><frames>600</frames><press button="space">5</press><release button="space">8</release>`). Add presses to steer.
 - A real window under `xvfb-run -a` with `import -window root` also works, but the picture is the same drawing every window shows and needs neither.
 

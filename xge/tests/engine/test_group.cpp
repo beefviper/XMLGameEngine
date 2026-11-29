@@ -866,9 +866,9 @@ TEST_CASE("both schema checkers accept the games written with groups", "[group][
 
 TEST_CASE("both schema checkers take every object part on a group on a map", "[group][schema][map]")
 {
-	const Verdict verdict = judge(gameWith("descriptions/pacman.xml", "<color>magenta</color></bitmap></sprite>",
-		"<color>magenta</color></bitmap></sprite><heading>0</heading><drag>1</drag><mass>1</mass>"
-		"<pull object=\"pacman\">0</pull><seek object=\"pacman\">0</seek><facing>left</facing>"));
+	const Verdict verdict = judge(gameWith("descriptions/crumbs.xml", "<color>lightgrey</color></bitmap></sprite>",
+		"<color>lightgrey</color></bitmap></sprite><heading>0</heading><drag>1</drag><mass>1</mass>"
+		"<pull object=\"mouse\">0</pull><seek object=\"mouse\">0</seek><facing>left</facing>"));
 
 	CHECK(verdict.weakAccepts);
 	CHECK(verdict.strongAccepts);

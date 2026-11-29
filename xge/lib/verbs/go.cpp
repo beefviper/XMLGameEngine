@@ -32,7 +32,7 @@ namespace xge
 	}
 
 	// The way a maze walker is asked to go, while the key asking is still
-	// down: Pac-Man held right through READY! sets off right.
+	// down: the mouse of Crumbs held right through GET READY sets off right.
 	static bool keepGoing(const CmdGo& go, const Doer& doer)
 	{
 		if (!doer.self || doer.self->onCells) { return false; }

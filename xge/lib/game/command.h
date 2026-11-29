@@ -398,22 +398,22 @@ namespace xge
 	// once for each press, for an object that walks a <maze>: it turns that
 	// way at the first gap there is and keeps going, `speed` pixels a second,
 	// until a wall stops it; turned straight round, it goes back at once.
-	// Pac-Man's stick. See play/maze.h.
+	// The mouse's stick in Crumbs. See play/maze.h.
 	struct CmdGo
 	{
 		Direction direction{};
 		float speed{};
 	};
 
-	// <hunt object="pacman">2<ahead>4</ahead><with object="blinky"
+	// <hunt object="mouse">2<ahead>4</ahead><with object="ginger"
 	// /><retreat object="corner">8</retreat></hunt> - for an object that walks
 	// a <maze>: from now on, at every tile, it takes the open way (never back
-	// the way it came) whose next tile is nearest its target, as the arcade's
-	// ghosts do. The target is the middle of the nearest one in play of that
+	// the way it came) whose next tile is nearest its target, as Crumbs'
+	// cats do. The target is the middle of the nearest one in play of that
 	// name or <group>; `ahead` tiles in front of the way that one faces;
 	// with a partner, as far past that point again as the partner is short of
-	// it (Inky's pincer); and while the hunter is within `retreatWithin`
-	// tiles of what it hunts, the middle of `retreatTo` instead (Clyde backing
+	// it (Patch's pincer); and while the hunter is within `retreatWithin`
+	// tiles of what it hunts, the middle of `retreatTo` instead (Socks backing
 	// off). Kept until another <hunt>, a <go>, a <wander> or a reset. See
 	// play/maze.h.
 	struct CmdHunt
@@ -431,7 +431,7 @@ namespace xge
 
 	// <wander>1</wander> - for an object that walks a <maze>:
 	// at every tile it takes an open way at random, never back the way it
-	// came: a frightened ghost. Kept as a <hunt> is.
+	// came: a frightened cat. Kept as a <hunt> is.
 	struct CmdWander
 	{
 		float speed{};
@@ -457,8 +457,8 @@ namespace xge
 	// ice turning blue when it is stood on, a light going green. A collision
 	// rule with sprite="..." runs only while its object shows that sprite, so
 	// a look is also a simple state. With from="normal", only an object
-	// showing that look changes: the ghosts turn blue, but not the eyes of
-	// one already eaten. See Object::looks. With style="angry" (beside or
+	// showing that look changes: the cats take fright, but not the eyes of
+	// one already chased off. See Object::looks. With style="angry" (beside or
 	// instead of sprite=) its bitmaps that take a style take that one instead:
 	// the same pictures in other colors, a palette swap (Object::Looks::palettes).
 	struct CmdBecome

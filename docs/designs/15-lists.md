@@ -9,7 +9,7 @@ Four games want one thing: a sequence the game adds to and reads by place.
 | Game | What it does with the sequence |
 |---|---|
 | Quadfall | a bag of seven shapes, shuffled, dealt one at a time, refilled when empty |
-| Pac-Man | the wave lengths (scatter 7, chase 20, ...), read one after another, then chase for good |
+| Crumbs | the wave lengths (scatter 7, chase 20, ...), read one after another, then chase for good |
 | Simon | a colour added at random each round, the presses compared with it in order |
 | Mastermind | a hidden row compared with a guess, place by place |
 
@@ -57,9 +57,9 @@ What read badly:
 - **`<top sprite>` is not kept up by `<send>` or `<order>`.** It turns only after a deal or a picker's laying, so it could not single out the top. This looks like a gap in the engine, not a design choice.
 - **A spawn lands at the end of the frame,** so the start needed two timers: the first piece is dealt, then a later timer sends it to the well and deals the next.
 
-## Trial 2: Pac-Man's schedule
+## Trial 2: the maze chase's schedule
 
-A scratch copy of Pac-Man, no engine change. Its scatter-and-chase test passes on every seed tried. The mode's two timers now read `mode.for`, and each switch draws the next length:
+A scratch copy of the maze chase, no engine change. Its scatter-and-chase test passes on every seed tried. The mode's two timers now read `mode.for`, and each switch draws the next length:
 
 ```xml
 <group name="waves" class="wave">
@@ -99,7 +99,7 @@ Neither can be said today, even badly.
 
 Also: a held member may have one look or none (a token no one sees); two were required before.
 
-The bag is now about twenty lines: the tokens, `bag`, `used`, and in the land action a `<spawn>`, a `<send>` and the refill. Pac-Man's mode lost its variables and the arithmetic, its timers reading `schedule.top.seconds`, each ending by sending the top wave off.
+The bag is now about twenty lines: the tokens, `bag`, `used`, and in the land action a `<spawn>`, a `<send>` and the refill. The maze chase's mode lost its variables and the arithmetic, its timers reading `schedule.top.seconds`, each ending by sending the top wave off.
 
 Rejected: a separate `<list>` of bare numbers. It would repeat `<send>`, `<order>` and `held` under new names, and two ways to hold an order is the kind of emerged assumption to reduce.
 

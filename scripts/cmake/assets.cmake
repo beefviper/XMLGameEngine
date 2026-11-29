@@ -42,7 +42,7 @@ set(data_xml
 	"games/descriptions/combat.xml"
 	"games/descriptions/airseabattle.xml"
 	"games/descriptions/atlantis.xml"
-	"games/descriptions/pacman.xml"
+	"games/descriptions/crumbs.xml"
 	"games/descriptions/megamania.xml"
 	"games/descriptions/adventure.xml"
 	"games/descriptions/trickshot.xml"

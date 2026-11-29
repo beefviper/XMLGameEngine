@@ -13,12 +13,12 @@ xgecli galaxian --record     # play, then write what was played into the file as
 xgecli pong --generate engine-cpp -o out/pong
 xgecli --check               # load every game, a line each: ok or what is wrong
 xgecli pong frogger --check -x tinyxml2
-xgecli pacman --frames 600 --seed 1  # play 600 frames with no window, then stop
+xgecli crumbs --frames 600 --seed 1  # play 600 frames with no window, then stop
 xgecli galaxian --frames 3600 --keys galaxian.xml  # play the <demo> --record wrote back
 xgecli pong --frames 600 --seed 1 --dump pong-state.xml --dump-every 60
 xgecli pong --frames 80 --step 0.1  # eight seconds in steps of a tenth
 xgecli pong --framerate 8           # in a window, at most 8 frames a second
-xgecli pacman --frames 600 --keys start.xml --picture pacman.png  # draw the last frame
+xgecli crumbs --frames 600 --keys start.xml --picture crumbs.png  # draw the last frame
 ```
 
 | Option | Means |
@@ -29,7 +29,7 @@ xgecli pacman --frames 600 --keys start.xml --picture pacman.png  # draw the las
 | `-a`, `--audio` | `sfml3` (default), `raylib`, `sdl2`, `none` |
 | `--record` | play from a new seed; when the window closes, write the play into the game file as its [`<demo>`](states.md#attract-mode) |
 | `--check` | load the games given (several allowed; none: every game in `descriptions/`) as for play, with a null window and no sound, and print `pong.xml: ok` or what stopped it, a line each. Exits 1 if any failed. Takes `-x`; not `-w`, `-a`, `--record` or `--generate` |
-| `--frames <n>` | play n steps (each `--step` long) as fast as they go, with no window and no sound, then print `played 600 frames of pacman.xml; the state is playing` and exit (1, with the message, when the game throws). The window and sound are `none` without saying; naming another is an error. Not with `--record`, `--check` or `--generate` |
+| `--frames <n>` | play n steps (each `--step` long) as fast as they go, with no window and no sound, then print `played 600 frames of crumbs.xml; the state is playing` and exit (1, with the message, when the game throws). The window and sound are `none` without saying; naming another is an error. Not with `--record`, `--check` or `--generate` |
 | `--step <seconds>` | with `--frames`: the length of each step, above 0 and at most a quarter second (default a sixtieth) |
 | `--framerate <n>` | in a window: at most n frames a second, in place of the game's `<framerate>`. Each frame plays the time that passed, so the game's speed stays the same. Not with `--frames` |
 | `--seed <n>` | the random numbers start from n, from the moment the game loads, so the same command plays the same game every time. With or without `--frames`; not with `--check` or `--generate` |

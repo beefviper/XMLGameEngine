@@ -116,7 +116,7 @@ TEST_CASE("The size of the engine's things", "[.long][size]")
 
 	xge::fixRandomSeed(1);
 	std::printf("%-14s %8s %9s %12s %9s %9s %12s\n", "game", "objects", "pictures", "picture KB", "textures", "builds", "built KB");
-	for (const std::string name : { "pong", "prismfall", "pacman", "klondike" })
+	for (const std::string name : { "pong", "prismfall", "crumbs", "klondike" })
 	{
 		xge::Game game{ "descriptions/" + name + ".xml" };
 		auto counting = std::make_unique<CountingWindow>();

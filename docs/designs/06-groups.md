@@ -42,8 +42,8 @@
 
 ## Maps
 
-- **Problem:** Pac-Man's maze is hundreds of pieces; as groups the file would not show the maze.
-- **Chosen: `<map>`, rows of characters.** Pieces pick their character with `char=`; a group gets a member on every tile of it, an object takes the one tile it is on, or starts between two side by side (Pac-Man starts between two tiles in the arcade; a second character for "half a tile right" was the other way, and the doubled character reads as what it is). A piece is centred by its first look, or its largest when the first is empty: Pac-Man's cherry starts as an empty look and was placed by its corner. Centring every piece by its largest moved the ghosts, whose scores are bigger than they are. Any character can be any piece.
+- **Problem:** a maze game's maze is hundreds of pieces; as groups the file would not show the maze.
+- **Chosen: `<map>`, rows of characters.** Pieces pick their character with `char=`; a group gets a member on every tile of it, an object takes the one tile it is on, or starts between two side by side (the mouse of Crumbs starts between two tiles; a second character for "half a tile right" was the other way, and the doubled character reads as what it is). A piece is centred by its first look, or its largest when the first is empty: Crumbs' cookie starts as an empty look and was placed by its corner. Centring every piece by its largest moved the cats, whose scores are bigger than they are. Any character can be any piece.
 - A map's members are named under the map (`maze.dots.17`), so two maps can each have `walls`; the group's own name still means all of them.
 - The layout is shared code (`WrittenMap`, `tilesOf`, `placeOnMap`), so a generated game lays a map out the same.
 - Rejected: one element per piece kind, a separate legend. Open: a map taking pieces one by one from the pieces.
@@ -52,7 +52,7 @@
 
 The grid puzzles (Quadfall, Bead Drop, Snake, Mossworm, Capsules) needed pieces that move a cell at a time, turn, settle, and a playfield that answers questions ("is this row full").
 
-- **Folded into `<map>`** rather than a new `<grid>`: a map is already a grid with tile size and position, and Pac-Man's walkers already ask whether the next tile is a wall. A map gains `<columns>`/`<rows>`, a `<cells />` switch, `<checks>`, spawning into a cell, live `column`/`row`. Code: `game/cells.cpp`.
+- **Folded into `<map>`** rather than a new `<grid>`: a map is already a grid with tile size and position, and the maze walkers already ask whether the next tile is a wall. A map gains `<columns>`/`<rows>`, a `<cells />` switch, `<checks>`, spawning into a cell, live `column`/`row`. Code: `game/cells.cpp`.
 - **A piece waiting:** a piece on a cell map that picks no tile is out of play until a `<spawn>` with `<column>`/`<row>`; `<random />` picks a member.
 - **`<shape>`** is rows of characters; each character is the map's piece, so colour comes from the blocks. The shape is an undrawn holder; its cells stay when it `<settle />`s.
 - **A refused move is a touch.** A step into a taken cell or off the map is not made, and both sides' rules run, so landing, eating and turning are ordinary rules.
@@ -62,4 +62,4 @@ The grid puzzles (Quadfall, Bead Drop, Snake, Mossworm, Capsules) needed pieces 
 - **Snake:** `<go>` on cells, `<chain object>` (links drawn in the rows, kept as a list), `<grow />`, `<spawn><free />`. Eating needed no word: a refused step whose touch removes the blocker goes on.
 - **Mossworm:** `<split />` cuts a chain and the link behind becomes a head. Turning is a refused step whose rules `<reverse />` and hop down. `<through />` makes a refused step anyway, sharing the cell, so heads are never stuck. The gardener's patch is a row of undrawn pieces.
 - **Capsules:** two-cell shapes stay joined once settled and fall together; `<joins>` gives a look by where the other half lies; `<line><straight /><alike variable="hue" />` matches across classes; `<fall class="pill" />` lets only halves fall.
-- Open: hold, lock delay, ghost piece, hidden rows, a bag of seven, scoring by rows at once, chain rounds for Bead Drop, gliding between cells, wrapping chains, more creatures in the bed.
+- Open: hold, lock delay, a drop shadow, hidden rows, a bag of seven, scoring by rows at once, chain rounds for Bead Drop, gliding between cells, wrapping chains, more creatures in the bed.

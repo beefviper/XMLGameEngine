@@ -21,7 +21,7 @@ namespace xge
 	namespace
 	{
 		// The four ways in the order a tie between them goes to the first, as
-		// the arcade's ghosts break one: up, left, down, right.
+		// the classic maze chases break one: up, left, down, right.
 		constexpr Direction ways[]{ Direction::Up, Direction::Left, Direction::Down, Direction::Right };
 
 		Direction opposite(Direction way) noexcept
@@ -68,7 +68,7 @@ namespace xge
 
 				// Standing still: on a tile, it starts from the middle of it,
 				// any way open (a <go>: only the way wished). One off the
-				// middle only along that way (Pac-Man, between two tiles)
+				// middle only along that way (the mouse of Crumbs, between two tiles)
 				// starts from where it is, and chooses at the next middle.
 				if (walker.velocity.x == 0.0f && walker.velocity.y == 0.0f)
 				{

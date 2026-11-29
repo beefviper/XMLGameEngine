@@ -470,7 +470,7 @@ namespace xge
 		int mapColumn{ 0 };
 		int mapRow{ 0 };
 		// Its character is on two tiles side by side, and it starts between
-		// them (half a tile right of mapColumn), as the arcade's Pac-Man does.
+		// them (half a tile right of mapColumn), as the mouse of Crumbs does.
 		bool between{ false };
 		int mapColumns{ 0 };
 		int mapRows{ 0 };

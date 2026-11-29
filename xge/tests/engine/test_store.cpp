@@ -179,9 +179,9 @@ TEST_CASE("only an object written with <maze> has a maze part", "[store]")
 		played::Played pong("descriptions/pong.xml");
 		CHECK(pong.game.parts().mazes.size() == 0);
 	}
-	played::Played pacman("descriptions/pacman.xml");
-	CHECK(pacman.game.mazeOf(pacman.get("playing.pacman")) != nullptr);
-	CHECK(pacman.game.mazeOf(pacman.get("playing.status")) == nullptr);
+	played::Played crumbs("descriptions/crumbs.xml");
+	CHECK(crumbs.game.mazeOf(crumbs.get("playing.mouse")) != nullptr);
+	CHECK(crumbs.game.mazeOf(crumbs.get("playing.status")) == nullptr);
 }
 
 TEST_CASE("only a piece of a cell map, a chain or a shape has a cell part", "[store]")
@@ -191,10 +191,10 @@ TEST_CASE("only a piece of a cell map, a chain or a shape has a cell part", "[st
 		CHECK(pong.game.parts().cells.size() == 0);
 		CHECK_FALSE(pong.game.isShape(pong.get("ball")));
 	}
-	// Pac-Man's maze is a map of tiles, not of cells.
+	// Crumbs' maze is a map of tiles, not of cells.
 	{
-		played::Played pacman("descriptions/pacman.xml");
-		CHECK(pacman.game.parts().cells.size() == 0);
+		played::Played crumbs("descriptions/crumbs.xml");
+		CHECK(crumbs.game.parts().cells.size() == 0);
 	}
 	played::Played quadfall("descriptions/quadfall.xml");
 	CHECK(quadfall.game.parts().cells.size() > 0);

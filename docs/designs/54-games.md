@@ -25,7 +25,7 @@ Every game was written to try the language: what each one forced, in three parts
 | Astrosmash | Kaboom's pieces plus a gun | nothing | levels, guided missiles, the UFO |
 | Lunar Lander | gravity, limited thrust, landing by speed, pixel terrain | lines, pixel, acceleration, `burn`, `stop`, a condition on `speed` | scrolling close-up, abort, hard landings |
 | Asteroids | facing, coasting, wrapping, breaking | heading, turn, thrust, drag, piece copies, despawn, a distance total, a thrusting pose | saucer shots breaking rocks |
-| Pac-Man | a tile maze, steering, four ghosts | `<map>`, `<maze>`, `<go>`, `<hunt>`, `<wander>`, look timers, `<become from>` | later levels' schedules, other fruit |
+| Crumbs | a tile maze, steering, four cats | `<map>`, `<maze>`, `<go>`, `<hunt>`, `<wander>`, look timers, `<become from>` | later levels' schedules, other fruit |
 
 ### Frogger
 
@@ -76,15 +76,16 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | Was | Now | What changed |
 |---|---|---|
 | a falling-shapes puzzle | `quadfall` | a glass well twelve by eighteen, shapes of four pebbles drawn as discs, its own colours, pace and tunes |
+| a dot-eating maze chase | `crumbs` | a mouse, four cats and a kitchen maze of its own, crumbs, cheese and a cookie, its own pictures and tunes |
 | a worm-and-mushroom shooter | `mossworm` | a worm through a bed of stones of its own layout, a gardener throwing seeds, stones worn to nothing as discs, its own colours, picture and tunes |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
-### Pac-Man
+### Crumbs
 
 - The arcade's own maze, 28 by 31 tiles of 16 pixels. Walls are outlined through the middle of their edge tiles, as the arcade does.
-- Each ghost's chase is a `<hunt>` variant (ahead, doubled from Blinky, shy within eight tiles). They leave the house by dot counts, with a four-second nudge.
-- **Scatter and chase are looks of a `mode` object**, whose look timers run the first level's schedule; each switch turns ghosts round with `<trigger from="normal">`. Chosen over a mode verb: looks already are modes, and the schedule stays in the game.
-- A ghost eaten is worth `status.worth`, doubled each time. READY! is a state over the still maze.
+- Each cat's chase is a `<hunt>` variant (ahead, doubled from Ginger, shy within eight tiles). They leave the basket by crumb counts, with a four-second nudge.
+- **Scatter and chase are looks of a `mode` object**, whose look timers run the first level's schedule; each switch turns cats round with `<trigger from="normal">`. Chosen over a mode verb: looks already are modes, and the schedule stays in the game.
+- A cat chased off is worth `status.worth`, doubled each time. GET READY is a state over the still maze.
 - Kept simple: one schedule for every level, one fruit, eyes that do not look where they go.
 
 ### Paddle and ball

@@ -13,11 +13,11 @@
 
 ## Walking a maze
 
-- Pac-Man and four ghosts on a tile maze. **A `<maze map>` on the walker and three verbs for how it chooses at a tile:** `<go>` (a player's stick, taken at the first open tile), `<hunt>` (arcade targeting), `<wander>` (random). The walking itself is one engine pass, the same for all three (`play/maze.cpp`).
-- **Arcade targeting, not a search:** of the open ways other than back, the one whose next tile is nearest the target; ties up, left, down, right. The four ghosts are four targets on one verb (the quarry, `<ahead>`, doubled `<with>` a partner, `<retreat>` within a range). A* was rejected as the default: getting stuck and doubling back is how the game plays. **`<search />`** in a `<hunt>` is the opt-in: breadth-first steps out from the target's tile (`mazeDistances`; a few thousand tiles at most), kept until the target changes tile, then the open way with fewest steps; the nearest rule again when none leads there. Not A*: one count from the target serves every tile the hunter passes. Open: walls that change (a door) are not seen until the target moves tile.
-- **Walls are the walker's own list**, by class and look, so the ghost house door is a wall to a hunter and open to eyes going home.
-- **`<slow class>`** in the maze, as the ghosts crawl through the tunnel. Rejected: a rule that changes speed and must change it back.
-- Rejected: one `<ai targeting>` attribute with a mode per ghost (packs choices into attributes), a verb per ghost (names a ghost, not a behaviour).
+- A mouse and four cats on a tile maze (Crumbs). **A `<maze map>` on the walker and three verbs for how it chooses at a tile:** `<go>` (a player's stick, taken at the first open tile), `<hunt>` (arcade targeting), `<wander>` (random). The walking itself is one engine pass, the same for all three (`play/maze.cpp`).
+- **Arcade targeting, not a search:** of the open ways other than back, the one whose next tile is nearest the target; ties up, left, down, right. The four cats are four targets on one verb (the quarry, `<ahead>`, doubled `<with>` a partner, `<retreat>` within a range). A* was rejected as the default: getting stuck and doubling back is how the game plays. **`<search />`** in a `<hunt>` is the opt-in: breadth-first steps out from the target's tile (`mazeDistances`; a few thousand tiles at most), kept until the target changes tile, then the open way with fewest steps; the nearest rule again when none leads there. Not A*: one count from the target serves every tile the hunter passes. Open: walls that change (a door) are not seen until the target moves tile.
+- **Walls are the walker's own list**, by class and look, so the basket's flap is a wall to a hunter and open to eyes going home.
+- **`<slow class>`** in the maze, as the cats crawl through the tunnel. Rejected: a rule that changes speed and must change it back.
+- Rejected: one `<ai targeting>` attribute with a mode per cat (packs choices into attributes), a verb per cat (names a character, not a behaviour).
 
 ## Paths and formations
 

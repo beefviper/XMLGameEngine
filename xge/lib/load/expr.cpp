@@ -1193,8 +1193,8 @@ namespace xge
 			const std::string& text = writtenTimer.interval.text;
 			const bool plainNumber = writtenTimer.interval.kind == WrittenValue::Kind::Expression && !text.empty()
 				&& (std::strtof(text.c_str(), &end), end == text.c_str() + text.size());
-			// An <after> of 0 goes off on the first frame it counts (a ghost
-			// told what to do the moment it turns blue); an <every> of 0 would
+			// An <after> of 0 goes off on the first frame it counts (a cat
+			// told what to do the moment it takes fright); an <every> of 0 would
 			// be every frame, which a frame-counting timer cannot say.
 			if (plainNumber && (writtenTimer.repeat ? !(seconds > 0.0f) : seconds < 0.0f))
 			{
