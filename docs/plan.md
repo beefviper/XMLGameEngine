@@ -78,7 +78,7 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 |---|---|---|---|
 | [x] 1 | `tetris` | `quadfall` | falling shapes of four cells in a glass well |
 | [x] 2 | `columns` | `beaddrop` | falling rods of three beads, three alike in a line clear |
-| [ ] 3 | `centipede` | `mossworm` | a worm winding down through stones, a wand at the bottom |
+| [x] 3 | `centipede` | `mossworm` | a worm winding down through stones, a wand at the bottom |
 | [ ] 4 | `pacman` | `crumbs` | a mouse eating crumbs in its own maze, four cats with their own ways |
 | [ ] 5 | `qbert` | `cubehop` | a spring-legged creature turning cube tops on a pyramid |
 | [ ] 6 | `donkeykong` | `scaffold` | a builder climbing scaffolds while a goat kicks paint cans down |
@@ -166,7 +166,7 @@ Games the vocabulary cannot say yet: [near misses](designs/54-games.md#near-miss
 
 - **Steering** ([chase-and-paths](designs/24-chase-and-paths.md)): leading a target, chasing round walls, a real maze search as another verb, curved path legs.
 - **Platforms** ([platforming](designs/23-platforming.md)): Donkey Kong's barrels choosing ladders by where Jumpman is, the other three screens, air control.
-- **Cells** ([groups](designs/06-groups.md#cells)): gliding between cells; Quadfall hold, lock delay, ghost piece, row scoring; Bead Drop chain scoring; Centipede's flea, spider and scorpion.
+- **Cells** ([groups](designs/06-groups.md#cells)): gliding between cells; Quadfall hold, lock delay, ghost piece, row scoring; Bead Drop chain scoring; more creatures in Mossworm's bed.
 - **Cell puzzles** ([cell-puzzles](designs/28-cell-puzzles.md#open)): undo of despawned copies, a weighted spawn, a safe first square, conditions in a condition in an action.
 - **Pictures** ([pictures](designs/30-pictures.md), [animation-and-looks](designs/31-animation-and-looks.md)): decals, a hole the shape of a bitmap.
 - **Sound** ([sound](designs/33-sound.md)): the rest of an envelope (attack, sustain, release) beside `<decay>`.

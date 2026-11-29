@@ -104,7 +104,7 @@ A map with `<cells />` is a playfield such as Quadfall's well: pieces move a who
 
 - **A refused move is a touch.** A step into a taken cell or off the map is not made, and runs both sides' rules: `<collision class="block" side="bottom">`, `<collision edge="bottom">`. If the rules take away what was in the way (`<despawn />`), the step goes on: that is how Snake eats. A [`<through />`](commands.md#touching) makes the step into the taken cell anyway, the two sharing it.
 - Cell pieces touch only this way, never by pixels, and the window's edges do not apply.
-- A step whose touch rules moved the piece (Centipede: reverse and hop down) is not also made.
+- A step whose touch rules moved the piece (Mossworm: reverse and hop down) is not also made.
 - **Turning** is the standard rule (SRS): a shape turns about the middle of its square (3x3 for T S Z J L, 4x4 for I) and tries the standard kicks. A two-cell shape turns about its bottom left cell.
 
 ### Chains

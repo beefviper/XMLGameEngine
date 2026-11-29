@@ -727,8 +727,8 @@ namespace xge
 	struct CmdSplit {};
 
 	// <through />: in a rule for a refused cell step, the step is made
-	// after all, into the cell with what is there (Centipede's turn down
-	// onto a mushroom).
+	// after all, into the cell with what is there (Mossworm's turn down
+	// onto a stone).
 	struct CmdThrough {};
 
 	// <shove />: in a rule for a refused cell step, what is in the way is

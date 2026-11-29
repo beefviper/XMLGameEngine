@@ -342,7 +342,7 @@ namespace xge
 			stepping.resize(steppingBefore);
 
 			// A touch that took what was in the way away (food eaten) lets
-			// the step go on; one that moved the mover (a centipede turning)
+			// the step go on; one that moved the mover (a worm turning)
 			// has made its own step instead.
 			// A <through /> in the rules makes it anyway.
 			const bool moved = whole(game.place(mover).column) != beforeColumn || whole(game.place(mover).row) != beforeRow;

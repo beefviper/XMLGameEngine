@@ -75,7 +75,7 @@ set(data_xml
 	"games/descriptions/gin.xml"
 	"games/descriptions/pyramid.xml"
 	"games/descriptions/snake.xml"
-	"games/descriptions/centipede.xml"
+	"games/descriptions/mossworm.xml"
 	"games/descriptions/crates.xml"
 	"games/descriptions/doubles.xml"
 	"games/descriptions/minefield.xml")

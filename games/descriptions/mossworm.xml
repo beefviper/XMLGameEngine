@@ -1,40 +1,40 @@
-<!-- centipede.xml -->
+<!-- mossworm.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Oct 31, 2026 -->
+<!-- date: Nov 29, 2026 -->
 
 <!--
-  Centipede, after Atari's 1981 arcade game: a centipede of twelve pieces
-  winds down through a field of mushrooms, a row lower each time it meets
-  a mushroom or the side. Shot, a piece becomes a mushroom and the
-  centipede is cut in two there: the part behind gets a head of its own.
-  At the bottom it winds back up through the player's zone, the bottom
-  six rows, and down again. A mushroom takes four shots. Clear the centipede and another
+  Mossworm, an original garden shooter: a worm of twelve segments winds
+  down through a bed of stones, a row lower each time it meets a stone or
+  the side. Hit by a seed, a segment turns to stone and the worm is cut in
+  two there: the part behind gets a head of its own. At the bottom it winds
+  back up through the gardener's patch, the bottom six rows, and down
+  again. A stone takes four seeds to wear away. Clear the worm and another
   comes; three lives.
 
-  W A S D or the arrows move the wand about its zone, Space fires. Pause pauses;
-  1 starts, Space plays again.
+  W A S D or the arrows move the gardener about the patch, Space throws a
+  seed. Pause pauses; 1 starts, Space plays again.
 
   How it is written:
-  * The field is a <map> of <cells />: m a mushroom, o the centipede's
-    body, @ its head. The wand and its shot move freely, by pixels, and
-    touch the cells' pieces as anything touches anything.
-  * The head <go>es a cell at a time; <chain object="centipede" /> brings
-    the body after it. A step into a mushroom or off the side is refused,
-    and is a touch: the head turns round and hops a row down. Its look
-    says which way it winds: falling, or rising after the bottom, until
-    the line over the player's zone, a row of unseen pieces (-) that only
-    a rising head cannot pass, and the wand cannot cross.
-  * Shot, a piece runs <split />: the links behind it are a centipede of
-    their own, led by the first of them, which takes the head's look and
-    way. Then the piece goes and a mushroom is spawned in its cell.
-  * Caught, the wand goes out of play and the state caught stands the field
-    still while a burst plays over it (a <once /> animation); its timer
-    takes the life and starts the centipede again.
+  * The bed is a <map> of <cells />: x a stone, o the worm's body, @ its
+    head. The gardener and the seed move freely, by pixels, and touch the
+    cells' pieces as anything touches anything.
+  * The head <go>es a cell at a time; <chain object="worm" /> brings the
+    body after it. A step into a stone or off the side is refused, and is a
+    touch: the head turns round and hops a row down. Its look says which
+    way it winds: falling, or rising after the bottom, until the line over
+    the patch, a row of unseen pieces (-) that only a rising head cannot
+    pass, and the gardener cannot cross.
+  * Hit, a segment runs <split />: the links behind it are a worm of their
+    own, led by the first of them, which takes the head's look and way.
+    Then the segment goes and a stone is spawned in its cell.
+  * Caught, the gardener goes out of play and the state caught stands the
+    bed still while a burst plays over it (a <once /> animation); its timer
+    takes the life and starts the worm again.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Centipede">
+  <window name="Mossworm">
     <width>480</width>
     <height>552</height>
   </window>
@@ -43,21 +43,21 @@
     <variable name="top">40</variable>
   </variables>
   <styles>
-    <style name="banner"><size>72</size><color>magenta</color></style>
+    <style name="banner"><size>72</size><color>green</color></style>
     <style name="prompt"><size>28</size></style>
     <style name="help"><size>20</size><color>lightgrey</color></style>
     <style name="hud"><size>24</size></style>
   </styles>
   <objects>
-    <!-- the wand's shot: one at a time, straight up -->
-    <object name="shot" class="shot">
-      <sprite><rectangle><width>2</width><height>8</height><color>white</color></rectangle></sprite>
+    <!-- the gardener's seed: one at a time, straight up -->
+    <object name="seed" class="shot">
+      <sprite><rectangle><width>4</width><height>6</height><color>yellow</color></rectangle></sprite>
       <velocity><y>-720</y></velocity>
       <most>1</most>
       <collisions>
         <collision edge="top"><despawn /></collision>
-        <collision class="mushroom"><despawn /></collision>
-        <collision class="centipede"><despawn /></collision>
+        <collision class="stone"><despawn /></collision>
+        <collision class="worm"><despawn /></collision>
       </collisions>
     </object>
   </objects>
@@ -71,11 +71,11 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>CENTIPEDE</content></text></sprite>
+          <sprite><text style="banner"><content>MOSSWORM</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-100</offset></centered></y></position>
         </object>
         <object name="help">
-          <sprite><text style="help"><content>a and d or the arrows move, spacebar fires, pause key pauses</content></text></sprite>
+          <sprite><text style="help"><content>w a s d or the arrows move, spacebar throws a seed</content></text></sprite>
           <position><x><centered /></x><y><centered /></y></position>
         </object>
         <object name="start">
@@ -109,45 +109,45 @@
           <tile><width>cell</width><height>cell</height></tile>
           <position><x>0</x><y>top</y></position>
           <cells />
-          <row>...ooooooooooo@...............</row>
+          <row>.ooooooooooo@.................</row>
           <row>..............................</row>
+          <row>.....x.............x........x.</row>
+          <row>..x..x....x......x.......xx...</row>
+          <row>.....................x.x....xx</row>
           <row>..............................</row>
-          <row>...mm.................m.......</row>
-          <row>............m...m........mmm..</row>
-          <row>...m..........m..m.......m....</row>
-          <row>.......................m......</row>
-          <row>........................m.m..m</row>
-          <row>....m.........................</row>
-          <row>..............................</row>
-          <row>........................m.....</row>
-          <row>..............................</row>
-          <row>m.........................m...</row>
-          <row>.....m......m.................</row>
-          <row>..m.....m........m......m.....</row>
-          <row>m....m........................</row>
-          <row>..........m........m..........</row>
-          <row>.........................m....</row>
-          <row>.....m..............m.........</row>
-          <row>............m.................</row>
-          <row>...........m......m...........</row>
-          <row>..............m....m..........</row>
-          <row>...........m...........m......</row>
-          <row>m................m....m.......</row>
-          <row>..m..........m..m..........m..</row>
+          <row>.x....x...............xx......</row>
+          <row>.x............................</row>
+          <row>............x.................</row>
+          <row>..........................x...</row>
+          <row>.................x...x........</row>
+          <row>.........................x....</row>
+          <row>.x.............x..............</row>
+          <row>.............x.....x..........</row>
+          <row>.x..............x...x..x......</row>
+          <row>......x.......................</row>
+          <row>.................x............</row>
+          <row>...............x...........x.x</row>
+          <row>.x....x......x............x.xx</row>
+          <row>.....x....................x...</row>
+          <row>......x....x.................x</row>
+          <row>.......x......................</row>
+          <row>x......................x......</row>
+          <row>.x..........x.................</row>
+          <row>...............x.....x........</row>
           <row>------------------------------</row>
-          <row>..............m.......mm......</row>
+          <row>.....x........x...........x...</row>
           <row>..............................</row>
-          <row>..............................</row>
-          <row>..............................</row>
+          <row>.........x....................</row>
+          <row>........................x.....</row>
           <row>..............................</row>
           <row>..............................</row>
 
-          <!-- a mushroom takes four shots, a look worn away each -->
-          <group name="mushrooms" class="mushroom" char="m">
-            <sprite name="whole"><rectangle><width>cell</width><height><subtract><value>cell</value><value>2</value></subtract></height><color>orange</color></rectangle></sprite>
-            <sprite name="worn"><rectangle><width>cell</width><height><subtract><value>cell</value><value>6</value></subtract></height><color>orange</color></rectangle></sprite>
-            <sprite name="half"><rectangle><width>cell</width><height><subtract><value>cell</value><value>9</value></subtract></height><color>orange</color></rectangle></sprite>
-            <sprite name="stub"><rectangle><width>cell</width><height><subtract><value>cell</value><value>12</value></subtract></height><color>orange</color></rectangle></sprite>
+          <!-- a stone takes four seeds, a look worn away each -->
+          <group name="stones" class="stone" char="x">
+            <sprite name="whole"><circle><radius>7</radius><color>grey</color></circle></sprite>
+            <sprite name="worn"><circle><radius>6</radius><color>grey</color></circle></sprite>
+            <sprite name="half"><circle><radius>4</radius><color>grey</color></circle></sprite>
+            <sprite name="stub"><circle><radius>2</radius><color>grey</color></circle></sprite>
             <collisions>
               <collision class="shot">
                 <collision sprite="stub"><despawn /><inc variable="status.score">1</inc></collision>
@@ -158,49 +158,49 @@
             </collisions>
           </group>
 
-          <!-- the top of the player's zone: unseen, it turns a rising head
-               back down and holds the wand in -->
+          <!-- the top of the gardener's patch: unseen, it turns a rising
+               head back down and holds the gardener in -->
           <group name="line" class="line" char="-">
             <sprite><rectangle><width>cell</width><height>cell</height><color>black</color></rectangle></sprite>
             <hidden />
             <collisions />
           </group>
 
-          <!-- the centipede: a head and its body, every piece able to lead -->
-          <group name="centipede" class="centipede">
-            <chain object="centipede" />
+          <!-- the worm: a head and its body, every segment able to lead -->
+          <group name="worm" class="worm">
+            <chain object="worm" />
             <collisions>
-              <!-- turned by the side, a mushroom or another centipede: round,
+              <!-- turned by the side, a stone or another worm: round,
                    and a row down, or up while rising -->
               <collision sprite="rising">
                 <collision edge="horizontal"><trigger action="rise" /></collision>
-                <collision class="mushroom" side="horizontal"><trigger action="rise" /></collision>
-                <collision class="centipede" side="horizontal"><trigger action="rise" /></collision>
+                <collision class="stone" side="horizontal"><trigger action="rise" /></collision>
+                <collision class="worm" side="horizontal"><trigger action="rise" /></collision>
               </collision>
               <collision sprite="falling">
                 <collision edge="horizontal"><trigger action="fall" /></collision>
-                <collision class="mushroom" side="horizontal"><trigger action="fall" /></collision>
-                <collision class="centipede" side="horizontal"><trigger action="fall" /></collision>
+                <collision class="stone" side="horizontal"><trigger action="fall" /></collision>
+                <collision class="worm" side="horizontal"><trigger action="fall" /></collision>
               </collision>
               <!-- turning down or up, nothing stops it -->
               <collision side="vertical">
-                <collision class="mushroom"><through /></collision>
-                <collision class="centipede"><through /></collision>
+                <collision class="stone"><through /></collision>
+                <collision class="worm"><through /></collision>
               </collision>
-              <!-- the zone's line: crossed going across or down; rising, back down -->
+              <!-- the patch's line: crossed going across or down; rising, back down -->
               <collision class="line" side="top" sprite="rising"><become sprite="falling" /><hop direction="down" /></collision>
               <collision class="line"><through /></collision>
               <!-- at the bottom it starts back up, and at the top down again -->
               <collision edge="bottom"><become sprite="rising" /><hop direction="up" /></collision>
               <collision edge="top"><become sprite="falling" /></collision>
-              <!-- shot: cut in two here, and a mushroom where it was; a head is worth 100 -->
+              <!-- hit: cut in two here, and a stone where it was; a head is worth 100 -->
               <collision class="shot">
                 <collision sprite="falling"><inc variable="status.score">90</inc></collision>
                 <collision sprite="rising"><inc variable="status.score">90</inc></collision>
                 <collision>
                   <split />
                   <despawn />
-                  <spawn object="mushrooms" />
+                  <spawn object="stones" />
                   <inc variable="status.score">10</inc>
                   <play sound="pop" />
                 </collision>
@@ -218,19 +218,19 @@
                   <value><divide><value>cell</value><value>2</value></divide></value>
                   <value>1</value>
                 </subtract>
-              </radius><color>red</color></circle></sprite>
+              </radius><color>gold</color></circle></sprite>
               <sprite name="rising"><circle><radius>
                 <subtract>
                   <value><divide><value>cell</value><value>2</value></divide></value>
                   <value>1</value>
                 </subtract>
-              </radius><color>magenta</color></circle></sprite>
+              </radius><color>orange</color></circle></sprite>
               <sprite name="body"><circle><radius>
                 <subtract>
                   <value><divide><value>cell</value><value>2</value></divide></value>
                   <value>1</value>
                 </subtract>
-              </radius><color>green</color></circle></sprite>
+              </radius><color>peach</color></circle></sprite>
             </group>
             <group name="bodies" char="o">
               <sprite name="body"><circle><radius>
@@ -238,26 +238,26 @@
                   <value><divide><value>cell</value><value>2</value></divide></value>
                   <value>1</value>
                 </subtract>
-              </radius><color>green</color></circle></sprite>
+              </radius><color>peach</color></circle></sprite>
               <sprite name="falling"><circle><radius>
                 <subtract>
                   <value><divide><value>cell</value><value>2</value></divide></value>
                   <value>1</value>
                 </subtract>
-              </radius><color>red</color></circle></sprite>
+              </radius><color>gold</color></circle></sprite>
               <sprite name="rising"><circle><radius>
                 <subtract>
                   <value><divide><value>cell</value><value>2</value></divide></value>
                   <value>1</value>
                 </subtract>
-              </radius><color>magenta</color></circle></sprite>
+              </radius><color>orange</color></circle></sprite>
             </group>
           </group>
         </map>
 
-        <!-- the wand, about the player's zone -->
-        <object name="wand" class="player">
-          <sprite><rectangle><width>12</width><height>12</height><color>cyan</color></rectangle></sprite>
+        <!-- the gardener, about the patch -->
+        <object name="gardener" class="player">
+          <sprite><bitmap from="gardener" /></sprite>
           <position><x>
             <add>
               <value><multiply><value>14</value><value>cell</value></multiply></value>
@@ -273,9 +273,9 @@
           <collisions>
             <collision edge="all"><stick /></collision>
             <collision class="line"><stick /></collision>
-            <collision class="mushroom"><stick /></collision>
+            <collision class="stone"><stick /></collision>
             <!-- out of play while it bursts (the state caught) -->
-            <collision class="centipede">
+            <collision class="worm">
               <set variable="status.hit">1</set>
               <play sound="hit" />
               <die />
@@ -286,20 +286,20 @@
             <action name="right"><move direction="right">240</move></action>
             <action name="up"><move direction="up">240</move></action>
             <action name="down"><move direction="down">240</move></action>
-            <action name="fire"><fire object="shot" /><play sound="zap" /></action>
+            <action name="fire"><fire object="seed" /><play sound="throw" /></action>
           </actions>
         </object>
       </objects>
       <inputs>
-        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="wand" action="left" /></input>
-        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="wand" action="right" /></input>
-        <input><button>w</button><button>up</button><button>pad1.up</button><trigger object="wand" action="up" /></input>
-        <input><button>s</button><button>down</button><button>pad1.down</button><trigger object="wand" action="down" /></input>
-        <input><button>space</button><button>pad1.a</button><trigger object="wand" action="fire" /></input>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="gardener" action="left" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="gardener" action="right" /></input>
+        <input><button>w</button><button>up</button><button>pad1.up</button><trigger object="gardener" action="up" /></input>
+        <input><button>s</button><button>down</button><button>pad1.down</button><trigger object="gardener" action="down" /></input>
+        <input><button>space</button><button>pad1.a</button><trigger object="gardener" action="fire" /></input>
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
-        <!-- caught: the wand bursts, then a life is gone and the centipede starts again -->
+        <!-- caught: the gardener bursts, then a life is gone and the worm starts again -->
         <condition object="status" variable="hit">
           <equal>1</equal>
           <set variable="status.hit">0</set>
@@ -310,9 +310,9 @@
           <push state="over" />
         </condition>
         <!-- all shot: another comes -->
-        <condition class="centipede">
+        <condition class="worm">
           <remaining>0</remaining>
-          <reset object="centipede" />
+          <reset object="worm" />
           <trigger object="heads" action="start" />
         </condition>
       </conditions>
@@ -320,7 +320,7 @@
         <timer><after>0</after><trigger object="heads" action="start" /></timer>
       </timers>
     </state>
-    <!-- caught: the wand bursts, everything standing still -->
+    <!-- caught: the gardener bursts, everything standing still -->
     <state name="caught">
       <objects>
         <object name="wreck">
@@ -338,7 +338,7 @@
             <frame sprite="c" />
             <frame sprite="d"><seconds>0.4</seconds></frame>
           </animation>
-          <position><x update="live">wand.x</x><y update="live">wand.y</y></position>
+          <position><x update="live">gardener.x</x><y update="live">gardener.y</y></position>
         </object>
       </objects>
       <shows>
@@ -351,8 +351,8 @@
         <timer>
           <after>1.4</after>
           <dec variable="status.lives" />
-          <reveal object="wand" />
-          <reset object="centipede" />
+          <reveal object="gardener" />
+          <reset object="worm" />
           <trigger object="heads" action="start" />
           <reset object="wreck" />
           <pop />
@@ -376,7 +376,7 @@
     <state name="over">
       <objects>
         <object name="message">
-          <sprite><text style="banner"><content>GAME OVER</content><color>red</color></text></sprite>
+          <sprite><text style="banner"><content>OVERRUN</content><color>red</color></text></sprite>
           <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
         </object>
       </objects>
@@ -390,11 +390,23 @@
     </state>
   </states>
   <sounds>
-    <sound name="zap"><note pitch="A6" to="A5">0.04</note></sound>
-    <sound name="pop" wave="noise"><note pitch="C4">0.05</note></sound>
-    <sound name="hit" wave="triangle"><note pitch="G4" to="C2">0.6</note></sound>
+    <sound name="throw" wave="triangle"><note pitch="E6" to="B5">0.05</note></sound>
+    <sound name="pop"><note pitch="G3" to="C3">0.06</note></sound>
+    <sound name="hit" wave="noise"><note pitch="A3" to="A1">0.7</note></sound>
   </sounds>
   <pictures>
+    <!-- the gardener: a wide hat over a round face -->
+    <bitmap name="gardener">
+      <row>..****..</row>
+      <row>********</row>
+      <row>.oooooo.</row>
+      <row>.o.oo.o.</row>
+      <row>.oooooo.</row>
+      <row>..o..o..</row>
+      <scale>2</scale>
+      <color>forestgreen</color>
+      <color char="o">peach</color>
+    </bitmap>
     <!-- a burst, four pictures: a flash, a ball, its pieces flying, the last sparks -->
     <bitmap name="wreck-a">
       <row>.........</row>
@@ -407,8 +419,8 @@
       <row>.........</row>
       <row>.........</row>
       <scale>2</scale>
-      <color>white</color>
-      <color char="o">red</color>
+      <color>yellow</color>
+      <color char="o">green</color>
     </bitmap>
     <bitmap name="wreck-b">
       <row>.........</row>
@@ -421,8 +433,8 @@
       <row>..*...*..</row>
       <row>.........</row>
       <scale>2</scale>
-      <color>white</color>
-      <color char="o">red</color>
+      <color>yellow</color>
+      <color char="o">green</color>
     </bitmap>
     <bitmap name="wreck-c">
       <row>*...*...*</row>
@@ -435,8 +447,8 @@
       <row>.*.....*.</row>
       <row>*...*...*</row>
       <scale>2</scale>
-      <color>white</color>
-      <color char="o">red</color>
+      <color>yellow</color>
+      <color char="o">green</color>
     </bitmap>
     <bitmap name="wreck-d">
       <row>o.......o</row>
@@ -449,8 +461,8 @@
       <row>.........</row>
       <row>o.......o</row>
       <scale>2</scale>
-      <color>red</color>
-      <color char="o">red</color>
+      <color>green</color>
+      <color char="o">green</color>
     </bitmap>
   </pictures>
 </game>

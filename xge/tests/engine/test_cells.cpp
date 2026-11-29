@@ -732,20 +732,20 @@ TEST_CASE("Snake plays: it goes, eats the food in its way and dies on the wall",
 	CHECK(play.state() == "title");
 }
 
-TEST_CASE("Centipede plays: the wand's shot wears the mushroom above it away", "[cells][centipede]")
+TEST_CASE("Mossworm plays: the gardener's seed wears the stone above it away", "[cells][mossworm]")
 {
-	Played play("descriptions/centipede.xml");
+	Played play("descriptions/mossworm.xml");
 	play.tap(KeyCode::Num1);
 	play.frames(2);
 	CHECK(play.state() == "playing");
 
-	// Four shots up the wand's column: the lowest mushroom there is gone.
+	// Four seeds up the gardener's column: the lowest stone there is gone.
 	const auto lowest = [&]() -> std::string
 	{
 		const Object* low = nullptr;
 		for (const Object& object : play.game.getCurrentObjects())
 		{
-			if (object.exists && object.objClass == "mushroom" && static_cast<int>(play.game.place(object).column) == 15 && (!low || play.game.place(object).row > play.game.place(*low).row)) { low = &object; }
+			if (object.exists && object.objClass == "stone" && static_cast<int>(play.game.place(object).column) == 15 && (!low || play.game.place(object).row > play.game.place(*low).row)) { low = &object; }
 		}
 		return low ? low->name.str() : std::string();
 	};
@@ -763,40 +763,40 @@ TEST_CASE("Centipede plays: the wand's shot wears the mushroom above it away", "
 	CHECK(play.get("playing.status").variable.at("score") == 1.0f);
 }
 
-TEST_CASE("Centipede plays: the wand keeps to its zone, and slides along the top of it", "[cells][centipede]")
+TEST_CASE("Mossworm plays: the gardener keeps to the patch, and slides along the top of it", "[cells][mossworm]")
 {
-	Played play("descriptions/centipede.xml");
+	Played play("descriptions/mossworm.xml");
 	play.tap(KeyCode::Num1);
 	play.frames(2);
-	Object& wand = play.get("playing.wand");
+	Object& gardener = play.get("playing.gardener");
 	const float zoneTop = play.get("playing.field.line.1").position.y + 16.0f;
 
-	// Over to a column with no mushroom in the zone, then up to the line.
+	// Over to a column with no stone in the patch, then up to the line.
 	play.engine.handleKeyPressed(KeyCode::D);
 	play.frames(20);
 	play.engine.handleKeyReleased(KeyCode::D);
 	play.engine.handleKeyPressed(KeyCode::W);
 	play.frames(60);
-	CHECK(std::fabs(wand.position.y - zoneTop) < 0.5f);
+	CHECK(std::fabs(gardener.position.y - zoneTop) < 0.5f);
 
 	// Still holding up, it slides along the line.
-	const float x = wand.position.x;
+	const float x = gardener.position.x;
 	play.engine.handleKeyPressed(KeyCode::A);
 	play.frames(5);
 	play.engine.handleKeyReleased(KeyCode::A);
 	play.engine.handleKeyReleased(KeyCode::W);
-	CHECK(wand.position.x < x - 10.0f);
-	CHECK(std::fabs(wand.position.y - zoneTop) < 0.5f);
+	CHECK(gardener.position.x < x - 10.0f);
+	CHECK(std::fabs(gardener.position.y - zoneTop) < 0.5f);
 }
 
-TEST_CASE("Centipede: a head rising meets the zone's line and winds back down a row", "[cells][centipede]")
+TEST_CASE("Mossworm: a head rising meets the patch's line and winds back down a row", "[cells][mossworm]")
 {
-	Played play("descriptions/centipede.xml");
+	Played play("descriptions/mossworm.xml");
 	play.tap(KeyCode::Num1);
 	play.frames(2);
-	// The wand out of the way, the centipede reaches the bottom and winds back up, never
-	// over the zone's top row (27, under the line).
-	play.get("playing.wand").collisionsOn = false;
+	// The gardener out of the way, the worm reaches the bottom and winds back up, never
+	// over the patch's top row (27, under the line).
+	play.get("playing.gardener").collisionsOn = false;
 	int highest = 33;
 	for (int f = 0; f < 60 * 120; ++f)
 	{
@@ -809,26 +809,26 @@ TEST_CASE("Centipede: a head rising meets the zone's line and winds back down a 
 	CHECK(highest == 27);
 }
 
-TEST_CASE("Centipede plays: a head that meets the wand bursts it, everything standing still, then a life is gone", "[cells][centipede]")
+TEST_CASE("Mossworm plays: a head that meets the gardener bursts it, everything standing still, then a life is gone", "[cells][mossworm]")
 {
-	Played play("descriptions/centipede.xml");
+	Played play("descriptions/mossworm.xml");
 	play.tap(KeyCode::Num1);
 	play.frames(2);
 	const auto lives = [&] { return play.get("status").variable.at("lives"); };
 	for (int f = 0; f < 60 * 120 && play.state() == "playing"; ++f) { play.frames(1); }
 	REQUIRE(play.state() == "caught");
 	CHECK(lives() == 3.0f);
-	CHECK_FALSE(play.get("playing.wand").isVisible);
+	CHECK_FALSE(play.get("playing.gardener").isVisible);
 
 	play.frames(90);
 	CHECK(play.state() == "playing");
 	CHECK(lives() == 2.0f);
-	CHECK(play.get("playing.wand").isVisible);
+	CHECK(play.get("playing.gardener").isVisible);
 }
 
-TEST_CASE("Centipede plays: the shot goes up whichever way the wand last moved, and another follows", "[cells][centipede]")
+TEST_CASE("Mossworm plays: the seed goes up whichever way the gardener last moved, and another follows", "[cells][mossworm]")
 {
-	Played play("descriptions/centipede.xml");
+	Played play("descriptions/mossworm.xml");
 	play.tap(KeyCode::Num1);
 	play.frames(2);
 	const auto shot = [&]() -> const Object*
@@ -860,7 +860,7 @@ namespace
 {
 	// A worm on a field of cells: every piece of group "worm" can lead
 	// (a head @, and its body o), a cell a second to the right on Space;
-	// a mushroom (m), the side or another worm turns it round and a row
+	// a stone (m), the side or another worm turns it round and a row
 	// down, through whatever is there. C cuts the piece wormKeys names,
 	// which then goes; L sends that piece left.
 	std::string worm(const std::vector<std::string>& rows)
@@ -868,12 +868,12 @@ namespace
 		std::string map = "<map name=\"field\"><tile><width>10</width><height>10</height></tile><position><x>0</x><y>0</y></position><cells />";
 		for (const std::string& row : rows) { map += "<row>" + row + "</row>"; }
 		const std::string looks = "<sprite name=\"head\"><circle><radius>4</radius></circle></sprite><sprite name=\"body\"><circle><radius>4</radius></circle></sprite>";
-		return map + "<group name=\"mushrooms\" class=\"mushroom\" char=\"m\"><sprite><rectangle><width>8</width><height>8</height></rectangle></sprite></group>"
+		return map + "<group name=\"stones\" class=\"stone\" char=\"m\"><sprite><rectangle><width>8</width><height>8</height></rectangle></sprite></group>"
 			"<group name=\"worm\" class=\"worm\"><chain object=\"worm\" />"
 			"<collisions><collision edge=\"horizontal\"><trigger action=\"turn\" /></collision>"
-			"<collision class=\"mushroom\" side=\"horizontal\"><trigger action=\"turn\" /></collision>"
+			"<collision class=\"stone\" side=\"horizontal\"><trigger action=\"turn\" /></collision>"
 			"<collision class=\"worm\" side=\"horizontal\"><trigger action=\"turn\" /></collision>"
-			"<collision class=\"mushroom\" side=\"vertical\"><through /></collision></collisions>"
+			"<collision class=\"stone\" side=\"vertical\"><through /></collision></collisions>"
 			"<actions><action name=\"start\"><go direction=\"right\">1</go></action>"
 			"<action name=\"turn\"><reverse /><hop direction=\"down\" /></action>"
 			"<action name=\"cut\"><split /><despawn /></action>"
@@ -889,29 +889,29 @@ namespace
 	}
 }
 
-TEST_CASE("A head that meets the side or a mushroom turns round and goes a row down, the body after it", "[cells][chain]")
+TEST_CASE("A head that meets the side or a stone turns round and goes a row down, the body after it", "[cells][chain]")
 {
 	played::Scratch file(worm({ "..........", ".oo@...m..", ".........." }), wormKeys("worm"));
 	Played play(file.path);
 	play.tap(KeyCode::Space);
 	play.frames(61 + 3 * 60);
-	// Three steps right, then the mushroom: down a row, now going left.
+	// Three steps right, then the stone: down a row, now going left.
 	CHECK(snakeOf(play, "playing.field.heads.1") == Snake{ { 7, 3 }, { 7, 2 }, { 6, 2 } });
 	play.frames(60);
 	CHECK(snakeOf(play, "playing.field.heads.1") == Snake{ { 6, 3 }, { 7, 3 }, { 7, 2 } });
 }
 
-TEST_CASE("A head turning down onto a mushroom goes through it, never stuck at the side", "[cells][chain]")
+TEST_CASE("A head turning down onto a stone goes through it, never stuck at the side", "[cells][chain]")
 {
 	played::Scratch file(worm({ "......", ".oo@m.", "...m..", "......" }), wormKeys("worm"));
 	Played play(file.path);
 	play.tap(KeyCode::Space);
 	play.frames(61);
-	// Turned by the mushroom ahead, down into the one under it.
+	// Turned by the stone ahead, down into the one under it.
 	CHECK(snakeOf(play, "playing.field.heads.1") == Snake{ { 4, 3 }, { 4, 2 }, { 3, 2 } });
 	play.frames(60);
 	CHECK(snakeOf(play, "playing.field.heads.1") == Snake{ { 3, 3 }, { 4, 3 }, { 4, 2 } });
-	CHECK(play.get("playing.field.mushrooms.2").exists);
+	CHECK(play.get("playing.field.stones.2").exists);
 }
 
 TEST_CASE("Two heads that meet both turn down, and go on apart", "[cells][chain]")
