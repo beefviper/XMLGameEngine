@@ -105,9 +105,9 @@ TEST_CASE("every XML library loads these games the same: robothalls, asteroids, 
 	for (const char* game : { "robothalls", "asteroids", "megamania", "pinball" }) { loadsTheSame(game); }
 }
 
-TEST_CASE("every XML library loads these games the same: vinerun, adventure, demonattack, mossworm", "[.long][xml_format][backends]")
+TEST_CASE("every XML library loads these games the same: vinerun, threekeys, demonattack, mossworm", "[.long][xml_format][backends]")
 {
-	for (const char* game : { "vinerun", "adventure", "demonattack", "mossworm" }) { loadsTheSame(game); }
+	for (const char* game : { "vinerun", "threekeys", "demonattack", "mossworm" }) { loadsTheSame(game); }
 }
 
 TEST_CASE("every XML library loads these games the same: hauntedhouse, frogger, frostbite, missilecommand", "[.long][xml_format][backends]")

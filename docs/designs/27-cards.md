@@ -14,7 +14,7 @@
   - A pack is a `<group>` in rows and columns; `<rows name="suit">` and `<columns name="rank">` let a game call them suit and rank (the author's idea: it stays row and column for everything, and the author picks the words that read better); a pile anything that `<holds>` a class; the hand a picker (`<pick>`, `<place>`, `<drop>`).
   - The first form had `<deck>`, `<pile>`, `<hand>` and card verbs (`<take>`, `<lay>`, `<deal>`, `<collect>`, `<shuffle>`, `<redeal />`, `<reveal pile>`); all eight games moved, then the old words left the schema, reader and generator.
 - **Verbs say what they do:** `<send>`, `<distribute>` (the author's word over deal), `<order>` with `<random />` (over shuffle: it says what becomes random), `<become>` on a holder turning what it holds. They work in any action, timer or condition; `<starts>` in a state is the deal.
-- **`<carry />`**, once `<run />`: a picked card takes those on it, the word Adventure carries with, so "run" means only cards in a row.
+- **`<carry />`**, once `<run />`: a picked card takes those on it, the word Three Keys carries with, so "run" means only cards in a row.
 - **Placing rules are conditions** on the arriving one, which compare its variables, so no word knows suits or colours.
   - The card under it is `top` (`<equal>top.rank - 1</equal>`, `<unequal>top.color</unequal>`); `total="sum"` is over what is laid at once (Pyramid's pairs), `total="count"` how many.
   - They were once words of their own (`<same>`, `<differs>`, `<step>`, `<total>`, `<one />`) that read as "a random list of tags" (the author); now anyone who reads conditions reads them.

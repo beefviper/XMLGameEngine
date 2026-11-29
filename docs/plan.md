@@ -85,7 +85,7 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 | [x] 7 | `mariobros` | `cellarpests` | two caretakers knocking pests off cellar floors from below |
 | [x] 8 | `pitfall` | `vinerun` | an explorer running through temple-garden screens: stone wheels, mud, hippos, four relics |
 | [x] 9 | `berserk` | `robothalls` | a scout in a robot works: rooms of robots that line up and fire, and a warden who never stops |
-| [ ] 10 | `adventure` | `threekeys` | five rooms, three keys, serpents that wake, a crown to bring home |
+| [x] 10 | `adventure` | `threekeys` | five rooms, a sun key, a moon key and a star key to bring home, trolls that wake |
 | [ ] 11 | `hauntedhouse` | `darkmanor` | a manor seen only by match light |
 | [ ] 12 | `asteroids` | `voiddrift` | a ship turning and thrusting among drifting boulders |
 | [ ] 13 | `astrosmash` | `rockfall` | rocks and spinners falling on a sliding base |
@@ -181,7 +181,7 @@ Games the vocabulary cannot say yet: [near misses](designs/54-games.md#near-miss
 
 - Galaxian: escorts' points. Asteroids: the saucers' shots breaking rocks. Lunar Lander: hard landings.
 - A Lode Runner kind of chase is now possible: a `<hunt>` with `<search />` finds the way round.
-- Crumbs: the later levels' schedules, other treats. Adventure: the bat, Rhindle, the rest of the kingdom.
+- Crumbs: the later levels' schedules, other treats. Three Keys: a thief that moves things, a third troll, more rooms.
 - Putt Park: a cup that takes only a slow ball wholly over it. Cannon Hill: cannons falling into craters.
 - Pinball at 10 frames a second (the author, after DT4): the ball never fully settles, and once a flipper went on turning round and round on the game over screen, as if it started turning as the ball went out and never stopped.
 

@@ -1,56 +1,53 @@
-<!-- adventure.xml -->
+<!-- threekeys.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Oct 14, 2026 -->
+<!-- date: Nov 29, 2026 -->
 
 <!--
-  Adventure, after Warren Robinett's 1980 game for the Atari 2600: five rooms
-  of a small kingdom. A square hero starts in front of the gold castle, its
-  portcullis down. East is a field where Yorgle, the yellow dragon, sleeps by
-  the gold key; further east the black castle, shut too. The black key lies
-  in the gold castle's hall, and the enchanted chalice in the black castle's
-  dungeon, which Grundle, the green dragon, guards. Pick a thing up by
-  walking into it, one at a time; carry it, put it down. A key raises its
-  castle's portcullis, the sword slays a dragon that runs into it, and a
-  dragon that catches the hero eats him. Bring the chalice into the gold
-  castle's hall to win.
+  Three Keys: five rooms of a small valley. A round hero starts in front of
+  the sun tower, its door shut. East is a meadow where Lump, the brown
+  troll, sleeps by the sun key; further east the moon tower, shut too. The
+  moon key lies in the sun tower's hall, and the star key in the moon
+  tower's crypt, which Gruff, the purple troll, guards. Pick a thing up by
+  walking into it, one at a time; carry it, put it down. A key opens its
+  tower's door, the sword fells a troll that runs into it, and a troll
+  that catches the hero ends the game. Bring the star key into the sun
+  tower's hall to win.
 
-          hall                         dungeon
+          hall                          crypt
            |                              |
-        castle  =====  field  =====  blackcastle
+       suntower =====  meadow  =====  moontower
 
   W A S D or the arrow keys walk, Space puts down what is carried, Pause
   pauses, 1 starts.
 
   How it is written:
   * The rooms are the <scenes> of the playing state, and the hero and the
-    score he plays for (status) the state's own, there in every room. A room
-    left stays as it was until he comes back.
-  * The pieces: the walls (one group; a room takes the walls it has, a member
-    at a time, in its own colour), the two castles (members of one group),
-    the two dragons (members of one group, each in its own colours), and
-    four unseen strips, the ways out: east, west, in through a castle's
-    gate and out through the bottom of a hall. Each room's <ways> say where
-    they lead; the hero's own rule for each puts him in at the far side.
-    What he carries goes with him.
-  * The castles are bitmaps with <type>pixel</type>, so the towers and the
-    gate's arch stop him where they are drawn.
-  * The hero <carry />s any object of class item he touches. One thing at a
-    time: picking up another puts the first down. <drop /> puts it down, and
-    he does not pick it up again until he has walked off it.
-  * A portcullis <die />s when its key touches it, carried or not; a carried
-    key is swept like anything that moves, so it meets the gate first.
-  * A dragon sleeps (its first look) until the hero comes near: a condition
+    score it plays for (status) the state's own, there in every room. A
+    room left stays as it was until the hero comes back.
+  * The pieces: the walls (one group; a room takes the walls it has, a
+    member at a time, in its own colour), the two towers (members of one
+    group), the two trolls (members of one group, each in its own colours),
+    and four unseen strips, the ways out: east, west, in through a tower's
+    door and out through the bottom of a hall. Each room's <ways> say where
+    they lead; the hero's own rule for each puts the hero in at the far
+    side. What it carries goes with it.
+  * The towers are bitmaps with <type>pixel</type>, so the spire, the
+    turrets and the door's arch stop the hero where they are drawn.
+  * The hero <carry />s any object of class item it touches. One thing at
+    a time: picking up another puts the first down. <drop /> puts it down,
+    and the hero does not pick it up again until it has walked off it.
+  * A door <die />s when its key touches it, carried or not; a carried key
+    is swept like anything that moves, so it meets the door first.
+  * A troll sleeps (its first look) until the hero comes near: a condition
     of its room, how far the hero is (distance=) holding that it is still
-    asleep, wakes it with a roar. Its timer follows the awake look, so
-    only then does it <chase> him, at its room's dragonspeed.
+    asleep, wakes it with a grunt. Its timer follows the awake look, so
+    only then does it <chase> the hero, at its room's trollspeed.
   * Paused and over draw the room still underneath (<show state>).
-  Not in it: the other rooms and the blue labyrinth, the white castle, Rhindle
-  the red dragon, the bat, the bridge, the magnet and the hidden dot.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Adventure">
+  <window name="Three Keys">
     <width>640</width>
     <height>480</height>
   </window>
@@ -60,14 +57,14 @@
     <variable name="gap">120</variable>
   </variables>
   <styles>
-    <style name="banner"><size>50</size><color>yellow</color></style>
+    <style name="banner"><size>50</size><color>gold</color></style>
     <style name="prompt"><size>36</size></style>
     <style name="help"><size>22</size><color>white</color></style>
   </styles>
   <objects>
     <!-- the walls a room can have, taken a member at a time -->
     <group name="walls" class="wall">
-      <sprite><rectangle><width><window><right /></window></width><height>wall</height><color>yellow</color></rectangle></sprite>
+      <sprite><rectangle><width><window><right /></window></width><height>wall</height><color>gold</color></rectangle></sprite>
       <collisions />
       <member name="top"><position><x>0</x><y>0</y></position></member>
       <member name="bottom"><position><x>0</x><y><subtract><value><window><bottom /></window></value><value>wall</value></subtract></y></position></member>
@@ -105,26 +102,26 @@
       </member>
     </group>
 
-    <!-- the castles: towers, a keep, and an arch for the gate -->
-    <group name="castles" class="wall">
+    <!-- the towers: a spire, two turrets, and an arch for the door -->
+    <group name="towers" class="wall">
       <sprite>
-        <bitmap from="castles" />
+        <bitmap from="towers" />
       </sprite>
       <position><x><subtract><value><window><x><center /></x></window></value><value>128</value></subtract></x><y>40</y></position>
       <collisions>
         <type>pixel</type>
       </collisions>
-      <member name="gold" />
-      <member name="black"><sprite><bitmap><color>darkgrey</color></bitmap></sprite></member>
+      <member name="sun" />
+      <member name="moon"><sprite><bitmap><color>lightgrey</color><color char="w">darkblue</color></bitmap></sprite></member>
     </group>
 
-    <!-- the dragons: asleep until the hero comes near, then after him -->
-    <group name="dragons" class="dragon">
+    <!-- the trolls: asleep until the hero comes near, then after the hero -->
+    <group name="trolls" class="troll">
       <sprite name="asleep">
-        <bitmap from="dragons-asleep" />
+        <bitmap from="trolls-asleep" />
       </sprite>
       <sprite name="awake">
-        <bitmap from="dragons-asleep" />
+        <bitmap from="trolls-asleep" />
       </sprite>
       <collisions>
         <collision edge="all"><stick /></collision>
@@ -140,17 +137,17 @@
       <timers>
         <timer sprite="awake">
           <every>0.3</every>
-          <chase object="hero">dragonspeed</chase>
+          <chase object="hero">trollspeed</chase>
         </timer>
       </timers>
-      <member name="yorgle">
-        <sprite name="asleep"><bitmap><color>orange</color></bitmap></sprite>
-        <sprite name="awake"><bitmap><color>yellow</color></bitmap></sprite>
+      <member name="lump">
+        <sprite name="asleep"><bitmap><color>brown</color></bitmap></sprite>
+        <sprite name="awake"><bitmap><color>orange</color></bitmap></sprite>
         <position><x>420</x><y>160</y></position>
       </member>
-      <member name="grundle">
-        <sprite name="asleep"><bitmap><color>darkgreen</color></bitmap></sprite>
-        <sprite name="awake"><bitmap><color>green</color></bitmap></sprite>
+      <member name="gruff">
+        <sprite name="asleep"><bitmap><color>purple</color></bitmap></sprite>
+        <sprite name="awake"><bitmap><color>magenta</color></bitmap></sprite>
         <position><x>460</x><y>240</y></position>
       </member>
     </group>
@@ -172,7 +169,7 @@
         <collision object="hero"><enter way="west" /></collision>
       </collisions>
     </object>
-    <!-- just inside a castle's arch -->
+    <!-- just inside a tower's arch -->
     <object name="doorway" class="inside">
       <sprite><rectangle><width>64</width><height>6</height><color>black</color></rectangle></sprite>
       <position><x><subtract><value><window><x><center /></x></window></value><value>32</value></subtract></x><y>136</y></position>
@@ -200,7 +197,7 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>ADVENTURE</content><size>72</size></text></sprite>
+          <sprite><text style="banner"><content>THREE KEYS</content><size>72</size></text></sprite>
           <position><x><centered /></x><y><centered><offset>-130</offset></centered></y></position>
         </object>
         <group name="help">
@@ -208,7 +205,7 @@
           <padding><y>40</y></padding>
           <sprite><text style="help" /></sprite>
           <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
-          <row number="1"><sprite><text><content>bring the chalice home to the gold castle</content></text></sprite></row>
+          <row number="1"><sprite><text><content>bring the star key home to the sun tower</content></text></sprite></row>
           <row number="2"><sprite><text><content>w a s d or arrows walk, space puts down</content></text></sprite></row>
         </group>
         <object name="start">
@@ -230,13 +227,13 @@
         <object name="status">
           <variables>
             <variable name="won">0</variable>
-            <variable name="eaten">0</variable>
+            <variable name="caught">0</variable>
           </variables>
         </object>
 
-        <!-- the hero: walks, stops at walls, carries what he walks into -->
+        <!-- the hero: walks, stops at walls, carries what it walks into -->
         <object name="hero">
-          <sprite><rectangle><width>10</width><height>10</height><color>orange</color></rectangle></sprite>
+          <sprite><circle><radius>5</radius><color>cyan</color></circle></sprite>
           <position><x><subtract><value><window><x><center /></x></window></value><value>5</value></subtract></x><y>400</y></position>
           <collisions>
             <collision edge="all"><stick /></collision>
@@ -247,9 +244,9 @@
             <collision class="westside"><move direction="right"><subtract><value><window><right /></window></value><value>40</value></subtract></move></collision>
             <collision class="inside"><move direction="down">270</move></collision>
             <collision class="outside"><move direction="up">260</move></collision>
-            <collision class="dragon">
+            <collision class="troll">
               <die />
-              <inc variable="status.eaten" />
+              <inc variable="status.caught" />
             </collision>
           </collisions>
           <actions>
@@ -266,10 +263,10 @@
       </objects>
       <scenes>
 
-        <!-- in front of the gold castle, the sword by the moat -->
-        <scene name="castle">
+        <!-- in front of the sun tower, the sword by the path -->
+        <scene name="suntower">
           <ways>
-            <way name="east" scene="field" />
+            <way name="east" scene="meadow" />
             <way name="in" scene="hall" />
           </ways>
           <objects>
@@ -277,15 +274,15 @@
             <object name="bottom" />
             <object name="west" />
             <object name="eastexit" />
-            <object name="gold" />
+            <object name="sun" />
             <object name="doorway" />
-            <object name="goldgate" class="wall">
+            <object name="sundoor" class="wall">
               <sprite>
-                <bitmap from="goldgate" />
+                <bitmap from="doors" />
               </sprite>
               <position><x><subtract><value><window><x><center /></x></window></value><value>32</value></subtract></x><y>136</y></position>
               <collisions>
-                <collision object="goldkey"><die /><play sound="open" /></collision>
+                <collision object="sunkey"><die /><play sound="open" /></collision>
               </collisions>
             </object>
             <object name="sword" class="item">
@@ -298,10 +295,10 @@
           </objects>
         </scene>
 
-        <!-- inside the gold castle: the black key, and where the chalice belongs -->
+        <!-- inside the sun tower: the moon key, and where the star key belongs -->
         <scene name="hall">
           <ways>
-            <way name="out" scene="castle" />
+            <way name="out" scene="suntower" />
           </ways>
           <objects>
             <object name="top" />
@@ -325,12 +322,12 @@
               <position><x>wall</x><y>wall</y></position>
               <hidden />
               <collisions>
-                <collision object="chalice"><inc variable="status.won" /></collision>
+                <collision object="starkey"><inc variable="status.won" /></collision>
               </collisions>
             </object>
-            <object name="blackkey" class="item">
+            <object name="moonkey" class="item">
               <sprite>
-                <bitmap from="blackkey" />
+                <bitmap from="moonkey" />
               </sprite>
               <position><x>300</x><y>200</y></position>
               <collisions />
@@ -338,72 +335,72 @@
           </objects>
         </scene>
 
-        <!-- the field between the castles: Yorgle asleep by the gold key -->
-        <scene name="field">
+        <!-- the meadow between the towers: Lump asleep by the sun key -->
+        <scene name="meadow">
           <ways>
-            <way name="west" scene="castle" />
-            <way name="east" scene="blackcastle" />
+            <way name="west" scene="suntower" />
+            <way name="east" scene="moontower" />
           </ways>
           <variables>
-            <variable name="dragonspeed">72</variable>
+            <variable name="trollspeed">72</variable>
           </variables>
           <objects>
-            <object name="top"><sprite><rectangle><width><window><right /></window></width><height>wall</height><color>green</color></rectangle></sprite></object>
-            <object name="bottom"><sprite><rectangle><width><window><right /></window></width><height>wall</height><color>green</color></rectangle></sprite></object>
+            <object name="top"><sprite><rectangle><width><window><right /></window></width><height>wall</height><color>forestgreen</color></rectangle></sprite></object>
+            <object name="bottom"><sprite><rectangle><width><window><right /></window></width><height>wall</height><color>forestgreen</color></rectangle></sprite></object>
             <object name="westexit" />
             <object name="eastexit" />
-            <object name="goldkey" class="item">
+            <object name="sunkey" class="item">
               <sprite>
-                <bitmap from="goldkey" />
+                <bitmap from="sunkey" />
               </sprite>
               <position><x>480</x><y>300</y></position>
               <collisions />
             </object>
-            <object name="yorgle" />
+            <object name="lump" />
           </objects>
           <conditions>
-            <condition object="yorgle" distance="hero"><below>160</below>
-              <condition object="yorgle" variable="awake"><equal>0</equal>
-                <inc variable="yorgle.awake" />
-                <become object="yorgle" sprite="awake" />
-                <play sound="roar" />
+            <condition object="lump" distance="hero"><below>160</below>
+              <condition object="lump" variable="awake"><equal>0</equal>
+                <inc variable="lump.awake" />
+                <become object="lump" sprite="awake" />
+                <play sound="grunt" />
               </condition>
             </condition>
           </conditions>
         </scene>
 
-        <!-- in front of the black castle -->
-        <scene name="blackcastle">
+        <!-- in front of the moon tower -->
+        <scene name="moontower">
           <ways>
-            <way name="west" scene="field" />
-            <way name="in" scene="dungeon" />
+            <way name="west" scene="meadow" />
+            <way name="in" scene="crypt" />
           </ways>
           <objects>
             <object name="top"><sprite><rectangle><width><window><right /></window></width><height>wall</height><color>lightgrey</color></rectangle></sprite></object>
             <object name="bottom"><sprite><rectangle><width><window><right /></window></width><height>wall</height><color>lightgrey</color></rectangle></sprite></object>
             <object name="east"><sprite><rectangle><width>wall</width><height><window><bottom /></window></height><color>lightgrey</color></rectangle></sprite></object>
             <object name="westexit" />
-            <object name="black" />
+            <object name="moon" />
             <object name="doorway" />
-            <object name="blackgate" class="wall">
+            <object name="moondoor" class="wall">
               <sprite>
-                <bitmap from="goldgate" />
+                <bitmap from="doors" />
               </sprite>
               <position><x><subtract><value><window><x><center /></x></window></value><value>32</value></subtract></x><y>136</y></position>
               <collisions>
-                <collision object="blackkey"><die /><play sound="open" /></collision>
+                <collision object="moonkey"><die /><play sound="open" /></collision>
               </collisions>
             </object>
           </objects>
         </scene>
 
-        <!-- inside the black castle: the chalice, and Grundle -->
-        <scene name="dungeon">
+        <!-- inside the moon tower: the star key, and Gruff -->
+        <scene name="crypt">
           <ways>
-            <way name="out" scene="blackcastle" />
+            <way name="out" scene="moontower" />
           </ways>
           <variables>
-            <variable name="dragonspeed">96</variable>
+            <variable name="trollspeed">96</variable>
           </variables>
           <objects>
             <object name="top"><sprite><rectangle><width><window><right /></window></width><height>wall</height><color>lightgrey</color></rectangle></sprite></object>
@@ -422,13 +419,13 @@
               </divide>
             </width><height>wall</height><color>lightgrey</color></rectangle></sprite></object>
             <object name="doorout" />
-            <!-- the chalice, flashing -->
-            <object name="chalice" class="item">
+            <!-- the star key, twinkling -->
+            <object name="starkey" class="item">
               <sprite name="bright">
-                <bitmap from="chalice-bright" />
+                <bitmap from="starkey-bright" />
               </sprite>
               <sprite name="dim">
-                <bitmap from="chalice-dim" />
+                <bitmap from="starkey-dim" />
               </sprite>
               <animation>
                 <seconds>0.15</seconds>
@@ -438,14 +435,14 @@
               <position><x>300</x><y>120</y></position>
               <collisions />
             </object>
-            <object name="grundle" />
+            <object name="gruff" />
           </objects>
           <conditions>
-            <condition object="grundle" distance="hero"><below>200</below>
-              <condition object="grundle" variable="awake"><equal>0</equal>
-                <inc variable="grundle.awake" />
-                <become object="grundle" sprite="awake" />
-                <play sound="roar" />
+            <condition object="gruff" distance="hero"><below>200</below>
+              <condition object="gruff" variable="awake"><equal>0</equal>
+                <inc variable="gruff.awake" />
+                <become object="gruff" sprite="awake" />
+                <play sound="grunt" />
               </condition>
             </condition>
           </conditions>
@@ -460,7 +457,7 @@
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
-        <condition object="status" variable="eaten">
+        <condition object="status" variable="caught">
           <atleast>1</atleast>
           <play sound="gameover" />
           <become object="over.message" sprite="lost" />
@@ -493,8 +490,8 @@
     <state name="over">
       <objects>
         <object name="message">
-          <sprite name="won"><text style="banner"><content>THE CHALICE IS HOME</content><color>magenta</color></text></sprite>
-          <sprite name="lost"><text style="banner"><content>EATEN BY A DRAGON</content><color>green</color></text></sprite>
+          <sprite name="won"><text style="banner"><content>ALL THREE KEYS HOME</content><color>gold</color></text></sprite>
+          <sprite name="lost"><text style="banner"><content>CAUGHT BY A TROLL</content><color>orange</color></text></sprite>
           <position><x><centered /></x><y><centered><offset>20</offset></centered></y></position>
         </object>
         <object name="again">
@@ -512,136 +509,145 @@
 
   </states>
   <sounds>
-    <sound name="pickup" wave="square">
-      <volume>0.15</volume>
-      <note pitch="E5">0.04</note>
-      <note pitch="A5">0.05</note>
+    <sound name="pickup" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="D5">0.04</note>
+      <note pitch="G5">0.06</note>
     </sound>
     <sound name="drop" wave="triangle">
       <volume>0.3</volume>
-      <note pitch="A3">0.06</note>
+      <note pitch="G3">0.06</note>
     </sound>
-    <sound name="open" wave="square">
-      <volume>0.15</volume>
-      <note pitch="C4" to="C5">0.4</note>
+    <sound name="open" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="D4" to="A4">0.2</note>
+      <note pitch="A4" to="D5">0.2</note>
     </sound>
     <sound name="slay" wave="noise">
       <volume>0.4</volume>
-      <note pitch="2000" to="150">0.5</note>
+      <note pitch="1500" to="100">0.4</note>
     </sound>
-    <sound name="roar" wave="sawtooth">
-      <volume>0.25</volume>
-      <note pitch="A1" to="E2">0.5</note>
-    </sound>
-    <sound name="start" wave="square">
+    <sound name="grunt" wave="square">
       <volume>0.2</volume>
-      <note pitch="C5">0.07</note>
-      <note pitch="E5">0.07</note>
-      <note pitch="G5">0.07</note>
-      <note pitch="C6">0.14</note>
+      <note pitch="D2" to="A1">0.25</note>
+      <note pitch="E2" to="A1">0.3</note>
     </sound>
-    <sound name="win" wave="square">
+    <sound name="start" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="G4">0.08</note>
+      <note pitch="D5">0.08</note>
+      <note pitch="G5">0.16</note>
+    </sound>
+    <sound name="win" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="D5">0.1</note>
+      <note pitch="F#5">0.1</note>
+      <note pitch="A5">0.1</note>
+      <note pitch="D6">0.15</note>
+      <note pitch="A5">0.1</note>
+      <note pitch="D6">0.35</note>
+    </sound>
+    <sound name="gameover" wave="square">
       <volume>0.2</volume>
-      <note pitch="C5">0.1</note>
-      <note pitch="E5">0.1</note>
-      <note pitch="G5">0.1</note>
-      <note pitch="C6">0.1</note>
-      <note pitch="G5">0.1</note>
-      <note pitch="C6">0.3</note>
-    </sound>
-    <sound name="gameover" wave="triangle">
-      <volume>0.4</volume>
-      <note pitch="G4">0.25</note>
-      <note pitch="E4">0.25</note>
-      <note pitch="C4" to="C3">0.7</note>
+      <note pitch="A4">0.2</note>
+      <note pitch="F4">0.2</note>
+      <note pitch="D4" to="D3">0.6</note>
     </sound>
   </sounds>
   <pictures>
-    <bitmap name="castles">
-      <row>*.*.*.*..................*.*.*.*</row>
-      <row>*******..................*******</row>
-      <row>*******..................*******</row>
-      <row>*******..................*******</row>
-      <row>********.*.*.*.*.*.*.*.*.*******</row>
+    <bitmap name="towers">
+      <row>...............**...............</row>
+      <row>..............****..............</row>
+      <row>.....**......******......**.....</row>
+      <row>....****.....******.....****....</row>
+      <row>....****....********....****....</row>
+      <row>***************w****************</row>
+      <row>****************************w***</row>
+      <row>****w***************************</row>
       <row>********************************</row>
+      <row>***********w********************</row>
+      <row>**********************w*********</row>
       <row>********************************</row>
-      <row>********************************</row>
-      <row>********************************</row>
-      <row>********************************</row>
-      <row>********************************</row>
-      <row>********************************</row>
+      <row>************........************</row>
+      <row>****w*******........********w***</row>
       <row>************........************</row>
       <row>************........************</row>
       <row>************........************</row>
-      <row>************........************</row>
-      <row>************........************</row>
-      <row>************........************</row>
-      <row>************........************</row>
+      <row>******w*****........************</row>
+      <row>************........*****w******</row>
       <row>************........************</row>
       <scale>8</scale>
-      <color>yellow</color>
+      <color>gold</color>
+      <color char="w">orange</color>
     </bitmap>
-    <bitmap name="dragons-asleep">
-      <row>....***.</row>
-      <row>....*.**</row>
-      <row>....****</row>
-      <row>....*...</row>
-      <row>*...**..</row>
-      <row>**..***.</row>
-      <row>.*****..</row>
+    <bitmap name="trolls-asleep">
       <row>..****..</row>
-      <row>...**...</row>
-      <row>...*.*..</row>
-      <row>..**.**.</row>
+      <row>.*.**.*.</row>
+      <row>.******.</row>
+      <row>..*..*..</row>
+      <row>*.****.*</row>
+      <row>********</row>
+      <row>.******.</row>
+      <row>..****..</row>
+      <row>..*..*..</row>
+      <row>..*..*..</row>
+      <row>.**..**.</row>
       <scale>5</scale>
     </bitmap>
-    <bitmap name="goldgate">
-      <row>*.*.*.*.</row><row>********</row><row>*.*.*.*.</row><row>*.*.*.*.</row><row>********</row><row>*.*.*.*.</row><row>*.*.*.*.</row><row>********</row>
+    <bitmap name="doors">
+      <row>.******.</row>
+      <row>********</row>
+      <row>**.**.**</row>
+      <row>********</row>
+      <row>********</row>
+      <row>**.**.**</row>
+      <row>********</row>
+      <row>********</row>
       <scale>8</scale>
-      <color>lightgrey</color>
+      <color>brown</color>
     </bitmap>
     <bitmap name="sword">
-      <row>.*......</row>
+      <row>..*.....</row>
       <row>********</row>
-      <row>.*......</row>
+      <row>..*.....</row>
       <scale>3</scale>
-      <color>yellow</color>
+      <color>white</color>
     </bitmap>
-    <bitmap name="blackkey">
+    <bitmap name="moonkey">
       <row>.***.....</row>
       <row>**.******</row>
       <row>.***..*.*</row>
       <scale>3</scale>
-      <color>darkgrey</color>
+      <color>lightgrey</color>
     </bitmap>
-    <bitmap name="goldkey">
+    <bitmap name="sunkey">
       <row>.***.....</row>
       <row>**.******</row>
       <row>.***..*.*</row>
       <scale>3</scale>
-      <color>yellow</color>
+      <color>gold</color>
     </bitmap>
-    <bitmap name="chalice-bright">
-      <row>*.....*</row>
-      <row>*.....*</row>
-      <row>.*...*.</row>
+    <bitmap name="starkey-bright">
+      <row>...*...</row>
       <row>..***..</row>
-      <row>...*...</row>
-      <row>...*...</row>
+      <row>*******</row>
       <row>.*****.</row>
+      <row>..***..</row>
+      <row>.**.**.</row>
+      <row>**...**</row>
       <scale>3</scale>
-      <color>magenta</color>
+      <color>cyan</color>
     </bitmap>
-    <bitmap name="chalice-dim">
-      <row>*.....*</row>
-      <row>*.....*</row>
-      <row>.*...*.</row>
+    <bitmap name="starkey-dim">
+      <row>...*...</row>
       <row>..***..</row>
-      <row>...*...</row>
-      <row>...*...</row>
+      <row>*******</row>
       <row>.*****.</row>
+      <row>..***..</row>
+      <row>.**.**.</row>
+      <row>**...**</row>
       <scale>3</scale>
-      <color>purple</color>
+      <color>white</color>
     </bitmap>
   </pictures>
 </game>

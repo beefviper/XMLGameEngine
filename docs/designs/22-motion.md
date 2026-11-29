@@ -47,7 +47,7 @@
 
 - **`<pull>` and `<seek>` are properties, not verbs:** they act every frame, as acceleration does; a verb run by a timer would make a smooth pull a staircase.
 - `<seek>` turns the way of travel by at most so many degrees a frame, keeping speed, so a missile overshoots and comes round.
-- Open: a pull that falls off with distance (a Spacewar sun), a range (Adventure's magnet), a turret that seeks with no velocity.
+- Open: a pull that falls off with distance (a Spacewar sun), a range (a magnet that draws things), a turret that seeks with no velocity.
 
 ## Height and shadows
 

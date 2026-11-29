@@ -78,6 +78,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a falling-shapes puzzle | `quadfall` | a glass well twelve by eighteen, shapes of four pebbles drawn as discs, its own colours, pace and tunes |
 | a dot-eating maze chase | `crumbs` | a mouse, four cats and a kitchen maze of its own, crumbs, cheese and a cookie, its own pictures and tunes |
 | a worm-and-mushroom shooter | `mossworm` | a worm through a bed of stones of its own layout, a gardener throwing seeds, stones worn to nothing as discs, its own colours, picture and tunes |
+| a castle-and-dragons quest | `threekeys` | a round hero, a sun tower and a moon tower, two trolls, three keys (the star key brought home wins), its own pictures and tunes |
 | a robot-maze shooter | `robothalls` | a scout in the halls of a robot works, live-wire walls, robots of its own drawing, a spiked warden, its own words and tunes |
 | a jungle runner of many screens | `vinerun` | an explorer in an overgrown temple garden, stone wheels, a mud pit, hippos in a pool, a thorn bush, a spider in the crypt, four relics, its own pictures and tunes |
 | a two-brother pest-bumping game | `cellarpests` | two cellar keepers on brick shelves, beetles, rats and frogs out of drainpipes, a BANG crate, a coin rush, its own pictures and tunes |
@@ -145,7 +146,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 | Air-Sea Battle | shells at an angle, wrapping lanes | the other games on the cartridge |
 | Megamania | waves by `from=`, an energy timer | faster waves after the eighth |
 | Atlantis | named timers and conditions | the bandit bomber |
-| Adventure | carrying, rooms as scenes | most of the kingdom, the bat, the magnet |
+| Three Keys | carrying, rooms as scenes | more rooms, a thief that moves things, a magnet |
 | Trick Shot | `<knock>` and `<mass>` | a cue to aim, spin |
 | Cellar Pests | a knock through a floor | fireballs, icicles, later phases |
 | Cube Hop | diagonal hops, a map stack | more rounds, more kinds of enemy |
@@ -163,7 +164,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 - **Air-Sea Battle.** Guns with a heading, pointed by `<set who="self" variable="heading">`. Plane lanes start off the side they fly in from, so a revealed plane comes back from there.
 - **Megamania.** Eight waves as a `from=` chain. Energy is a named timer (`energy.level`) drawn as a bar.
 - **Atlantis.** The third wave keeps the second's scene but replaces its `launch` timer and `quota` condition by name. Ships drop a lane at the right edge; a ship cannot leave the screen first, since `<wrap />` is the only edge rule that waits until it is off.
-- **Adventure.** One `<carry />` rule for class `item`; dragons wake by a distance holding a flag's test (a condition in a condition). A room's walls in another colour must be written again, since a take replaces a whole sprite.
+- **Three Keys.** One `<carry />` rule for class `item`; trolls wake by a distance holding a flag's test (a condition in a condition). A room's walls in another colour must be written again, since a take replaces a whole sprite.
 - **Trick Shot.** The cue tip has no mass, so its knock sends the white ball at up to twice its speed and passes over other balls.
 - **Cube Hop.** Blocks touch only on their tops (`<solid char>`); Pip and the hornet touch by their feet (`<hitbox>`); the hornet `<hunt>`s by hops.
 - **Yars' Revenge.** The neutral zone is `unless="zone"`. The Zorlon cannon is out of play until revealed, so its action does nothing before.

@@ -122,7 +122,7 @@ add_executable(xgetest
 	"xge/tests/games/test_combat.cpp"
 	"xge/tests/games/test_airseabattle.cpp"
 	"xge/tests/games/test_megamania.cpp"
-	"xge/tests/games/test_adventure.cpp"
+	"xge/tests/games/test_threekeys.cpp"
 	"xge/tests/engine/test_knock.cpp"
 	"xge/tests/engine/test_slopes_and_keys.cpp"
 	"xge/tests/games/test_puttpark.cpp"
