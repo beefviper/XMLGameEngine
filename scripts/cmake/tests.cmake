@@ -41,7 +41,7 @@ endif()
 # games, a program of their own).
 #
 # The slowest tests' files come first (the XML libraries loading every game,
-# then Crumbs, sound, Donkey Kong and Berserk), so a ctest run with no timings
+# then Crumbs, sound, Scaffold and Berserk), so a ctest run with no timings
 # from before starts them first.
 #
 # A second executable: the test files plus the engine library itself (the
@@ -58,7 +58,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_command_values.cpp"
 	"xge/tests/games/test_crumbs.cpp"
 	"xge/tests/engine/test_sound.cpp"
-	"xge/tests/games/test_donkeykong.cpp"
+	"xge/tests/games/test_scaffold.cpp"
 	"xge/tests/games/test_berserk.cpp"
 	"xge/tests/engine/test_command_parsing.cpp"
 	"xge/tests/engine/test_object_variables.cpp"

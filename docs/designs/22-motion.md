@@ -19,7 +19,7 @@
 | `<knock>`, `<mass>` | Trick Shot, Mario Bros. |
 | timers, `<facing>`, timed `<hop>`, `<reverse />`, looks, `<reveal>` | a read of every game for workarounds |
 | `<paths>`, `<follow>` | Galaxian |
-| `<land />`, `<jump>`, `<climb>` | Donkey Kong |
+| `<land />`, `<jump>`, `<climb>` | Scaffold |
 | `<chase>`, `<aim>` | Berserk |
 | `<pull>`, `<seek>`, diagonal hops, `<track path>` | Yars' Revenge, Cube Hop |
 | nothing new | Space Race, Freeway, Depth Charge, Astrosmash |

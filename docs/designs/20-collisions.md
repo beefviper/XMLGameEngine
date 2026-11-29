@@ -20,7 +20,7 @@
 
 ## Fewer checks
 
-Donkey Kong lagged: about 50,000 pairs compared each frame. Kept every touch and its order exactly, and:
+Scaffold lagged: about 50,000 pairs compared each frame. Kept every touch and its order exactly, and:
 
 1. which pairs a rule answers for is found once per game (`FrameRules::partners`);
 2. each pair first checks whether the boxes they cover over the frame meet;

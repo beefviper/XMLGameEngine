@@ -34,7 +34,7 @@ set(data_xml
 	"games/descriptions/berserk.xml"
 	"games/descriptions/demonattack.xml"
 	"games/descriptions/frostbite.xml"
-	"games/descriptions/donkeykong.xml"
+	"games/descriptions/scaffold.xml"
 	"games/descriptions/galaxian.xml"
 	"games/descriptions/pong_min.xml"
 	"games/descriptions/pitfall.xml"

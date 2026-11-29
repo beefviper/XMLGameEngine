@@ -363,7 +363,7 @@ namespace xge
 	// under the object's own pull (its <acceleration>), rising `height`
 	// pixels before it falls again. Only from the ground (after a <land />),
 	// and the way across is fixed at the take-off: a held key does not steer
-	// it until it lands. Donkey Kong's jump. See CommandExecutor::jump.
+	// it until it lands. Scaffold's jump. See CommandExecutor::jump.
 	struct CmdJump
 	{
 		float height{};

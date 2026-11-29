@@ -1,0 +1,1132 @@
+<!-- scaffold.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Nov 29, 2026 -->
+
+<!--
+  Scaffold: a billy goat has climbed to the top of a building site's
+  scaffold, six sloping planks high, and kicks old tyres down at the
+  builder, who climbs to fetch the kitten stranded on the short board at
+  the top. The tyres roll down each plank and drop off its open end onto
+  the one below, or now and then go down a ladder; at the bottom they land
+  in the brazier, which spits out an ember. Embers wander the planks and
+  climb ladders. A tyre or an ember that touches the builder costs a life,
+  unless the builder swings the big wrench, which smashes a tyre for 300
+  and an ember for 500. A tyre jumped is 100. The bonus counts down from
+  5000 during the climb: reaching the kitten scores what is left of it and
+  starts the climb again, with the goat kicking faster; let it run out and
+  a life is lost. Fetch the kitten three times to win. The high score is
+  kept.
+
+  A and D (or the arrows) walk, W and S climb, 1 starts, Space jumps, Pause
+  pauses.
+
+  It is the game the standing verbs were made for:
+  * The builder and the tyres fall (an <acceleration> with only a <y>) and
+    <land /> on the planks: coming down onto a plank's top, they stand on
+    it, and a plank can be walked past or jumped up through from below.
+  * <jump> is the builder's jump: up under its own pull, from the ground
+    only, and the way across fixed until landing.
+  * <climb class="ladder"> takes the builder up and down a ladder while
+    standing at one; on it nothing pulls and there is no walking off.
+  * The goat <fire>s a tyre from its right side (it has <facing>right)
+    every `goat.wait` seconds, a variable that each rescue takes some off.
+  * A tyre at the top of a ladder (a hidden laddertop marker) goes down it
+    if its luck, drawn when it is kicked and again at each wall and ladder,
+    is under 0.3: the <climb> of an action a rule triggers takes it down one
+    ladder and lets go. Off the foot of the ladder it stands still, which its
+    rule for the plank sees, and it rolls on the other way. An ember climbs
+    up the same way.
+  * Jumping a tyre: a condition sees a tyre near the builder while the jump
+    lasts (builder.jumped) and marks it (builder.over); landing scores it.
+
+  How it is written:
+  * Each plank is a row of board pieces, one bitmap, in a group of planks
+    laid out in columns (<columns>), so the plank's length is its count,
+    and each piece half a pixel lower or higher than the one before
+    (<slope>), so it slopes.
+  * A ladder is a column of rung pieces (<rows>), climbed as one; a broken
+    ladder is two short ones with a gap.
+  * The wrench is a look: touching the wrench gives the builder the look
+    "wrench" and sets builder.wrench, which a tyre's rule <condition>s; the
+    look plays <once /> for nine seconds and <then> takes it away again,
+    with the wrench's tune.
+  * Hit, the builder goes out of play and the state fallen stands the
+    planks still while a stand-in tumbles, lies flat and sees stars (one
+    <once /> animation); its timer takes the life and brings the builder
+    back at the bottom.
+  * Paused and over draw the planks still underneath
+    (<show state="playing" />), the tyres stopped where they were.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Scaffold">
+    <width>800</width>
+    <height>700</height>
+  </window>
+  <variables>
+    <variable name="piece">16</variable>
+    <variable name="pull">1440</variable>
+    <variable name="walk">150</variable>
+    <variable name="climbstep">120</variable>
+    <variable name="jumpheight">44</variable>
+    <variable name="roll">150</variable>
+    <variable name="margin">16</variable>
+    <variable name="goal">3</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>48</size><color>gold</color><font>assets/pressstart2p.ttf</font></style>
+    <style name="prompt"><size>24</size><font>assets/pressstart2p.ttf</font></style>
+    <style name="help"><size>16</size><font>assets/pressstart2p.ttf</font></style>
+    <style name="hud"><size>24</size><font>assets/pressstart2p.ttf</font></style>
+    <style name="rubber">
+      <scale>2</scale>
+      <color>darkgrey</color>
+      <color char="#">grey</color>
+      <color char="g">lightgrey</color>
+      <color char="w">white</color>
+    </style>
+    <style name="steel">
+      <scale>2</scale>
+      <color>lightgrey</color>
+    </style>
+  </styles>
+  <objects>
+    <!-- a tyre, there once the goat kicks it, eight at most,
+         rolling as it goes, and seen tread on going down a ladder -->
+    <object name="tyre" class="tyre">
+      <sprite name="side">
+        <bitmap from="tyre-side" />
+      </sprite>
+      <sprite name="turned">
+        <bitmap from="tyre-turned" />
+      </sprite>
+      <sprite name="down">
+        <bitmap from="tyre-tread" />
+      </sprite>
+      <animation name="rolling">
+        <seconds>0.15</seconds>
+        <frame sprite="side" />
+        <frame sprite="turned" />
+      </animation>
+      <velocity><x>roll</x></velocity>
+      <acceleration><x>0</x><y>pull</y></acceleration>
+      <most>8</most>
+      <collisions>
+        <!-- touched by its tread, not its rim -->
+        <hitbox><all>2</all></hitbox>
+        <collision edge="horizontal">
+          <bounce />
+          <set who="self" variable="luck"><random><min>0</min><max>1</max></random></set>
+        </collision>
+        <collision edge="bottom">
+          <despawn />
+        </collision>
+        <collision class="plank">
+          <land />
+        </collision>
+        <!-- at the top of a ladder, the unlucky ones go down -->
+        <collision class="laddertop" sprite="rolling">
+          <condition variable="luck"><below>0.3</below></condition>
+          <trigger action="descend" />
+        </collision>
+        <!-- landed off the foot of it: it rolls on the other way (going
+             down the ladder it passes through planks, still moving down) -->
+        <collision class="plank" sprite="down">
+          <condition variable="velocity.x"><equal>0</equal></condition>
+          <condition variable="velocity.y"><equal>0</equal></condition>
+          <set who="self" variable="velocity.x"><self>way</self></set>
+          <set who="self" variable="luck"><random><min>0</min><max>1</max></random></set>
+          <become sprite="rolling" />
+        </collision>
+        <!-- into the brazier: it flares up, and spits out an ember -->
+        <collision object="brazier">
+          <spawn object="ember"><position><x><add><value>brazier.x</value><value>4</value></add></x><y><subtract><value>brazier.y</value><value>24</value></subtract></y></position></spawn>
+        </collision>
+        <collision object="brazier">
+          <despawn />
+        </collision>
+        <!-- swung at with the wrench -->
+        <collision object="builder">
+          <condition object="builder" variable="wrench"><atleast>1</atleast></condition>
+          <inc variable="builder.score">300</inc>
+          <play sound="smash" />
+          <despawn />
+        </collision>
+      </collisions>
+      <actions>
+        <action name="descend">
+          <set who="self" variable="way"><subtract><value>0</value><value><self>velocity.x</self></value></subtract></set>
+          <become sprite="down" />
+          <climb direction="down" class="ladder">90</climb>
+        </action>
+      </actions>
+      <variables>
+        <variable name="luck"><random><min>0</min><max>1</max></random></variable>
+        <variable name="way">0</variable>
+      </variables>
+    </object>
+    <!-- an ember out of the brazier, three at most: it wanders the
+         planks, turning now and then, and climbs ladders -->
+    <object name="ember" class="ember">
+      <sprite name="a">
+        <bitmap from="ember-a" />
+      </sprite>
+      <sprite name="b">
+        <bitmap from="ember-b" />
+      </sprite>
+      <animation name="burning">
+        <seconds>0.12</seconds>
+        <frame sprite="a" />
+        <frame sprite="b" />
+      </animation>
+      <animation name="climbing">
+        <seconds>0.12</seconds>
+        <frame sprite="b" />
+        <frame sprite="a" />
+      </animation>
+      <velocity><x>60</x></velocity>
+      <acceleration><x>0</x><y>pull</y></acceleration>
+      <most>3</most>
+      <collisions>
+        <!-- touched by its core, not its flicker -->
+        <hitbox><all>3</all></hitbox>
+        <collision edge="horizontal">
+          <bounce />
+        </collision>
+        <collision edge="bottom">
+          <despawn />
+        </collision>
+        <collision class="plank">
+          <land />
+        </collision>
+        <!-- walking into a ladder, now and then it climbs -->
+        <collision class="ladder" side="horizontal" sprite="burning">
+          <condition variable="luck"><below>0.5</below></condition>
+          <trigger action="rise" />
+        </collision>
+        <!-- landed at the top of it, it burns on along the plank -->
+        <collision class="plank" sprite="climbing">
+          <condition variable="velocity.x"><equal>0</equal></condition>
+          <condition variable="velocity.y"><equal>0</equal></condition>
+          <set who="self" variable="velocity.x"><self>way</self></set>
+          <set who="self" variable="luck"><random><min>0</min><max>1</max></random></set>
+          <become sprite="burning" />
+        </collision>
+        <collision object="builder">
+          <condition object="builder" variable="wrench"><atleast>1</atleast></condition>
+          <inc variable="builder.score">500</inc>
+          <play sound="smash" />
+          <despawn />
+        </collision>
+      </collisions>
+      <actions>
+        <action name="rise">
+          <set who="self" variable="way"><self>velocity.x</self></set>
+          <become sprite="climbing" />
+          <climb direction="up" class="ladder">60</climb>
+        </action>
+      </actions>
+      <variables>
+        <variable name="luck"><random><min>0</min><max>1</max></random></variable>
+        <variable name="way">0</variable>
+      </variables>
+      <timers>
+        <timer sprite="burning">
+          <every><random><min>1.5</min><max>4</max></random></every>
+          <reverse />
+          <set who="self" variable="luck"><random><min>0</min><max>1</max></random></set>
+        </timer>
+      </timers>
+    </object>
+  </objects>
+  <keeps>
+    <keep object="best" />
+  </keeps>
+  <states>
+    <objects>
+      <!-- after a game, in both endings -->
+      <object name="again">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>70</offset></centered></y></position>
+      </object>
+      <!-- the best score, kept from game to game -->
+      <object name="best">
+        <sprite><text style="hud"><content>HIGH SCORE</content><number>best.score</number></text></sprite>
+        <position><x><centered /></x><y>margin</y></position>
+        <variables>
+          <variable name="score">0</variable>
+        </variables>
+      </object>
+    </objects>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>SCAFFOLD</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-150</offset></centered></y></position>
+        </object>
+        <group name="help">
+          <rows>2</rows>
+          <padding><y>50</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
+          <row number="1"><sprite><text><content>fetch the kitten from the top</content></text></sprite></row>
+          <row number="2"><sprite><text><content>a d walk, w s climb (or arrows), space jumps</content><color>lightgrey</color></text></sprite></row>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>120</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show object="best" />
+      </shows>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button>
+          <push state="playing" />
+        </input>
+      </inputs>
+    </state>
+    <state name="playing">
+      <objects>
+        <!-- the ladders, behind the planks: each a column of rungs from the
+             top of one plank to the top of the next, named for where it
+             goes and how far across; a broken one is two short ones -->
+        <group name="ladders" class="ladder">
+          <columns>1</columns>
+          <sprite>
+            <bitmap from="ladders" />
+          </sprite>
+          <collisions />
+          <group name="first520"><rows>11</rows><position><x>510</x><y>564</y></position></group>
+          <group name="second216"><rows>11</rows><position><x>206</x><y>466.5</y></position></group>
+          <group name="second472"><rows>13</rows><position><x>462</x><y>458.5</y></position></group>
+          <group name="third184"><rows>14</rows><position><x>174</x><y>355.5</y></position></group>
+          <group name="third568"><rows>11</rows><position><x>558</x><y>367.5</y></position></group>
+          <group name="fourth344"><rows>12</rows><position><x>334</x><y>264.5</y></position></group>
+          <group name="fourth600"><rows>14</rows><position><x>590</x><y>256.5</y></position></group>
+          <group name="top568"><rows>10</rows><position><x>558</x><y>177.5</y></position></group>
+          <group name="perch424"><rows>11</rows><position><x>414</x><y>85</y></position></group>
+          <group name="first264a"><rows>5</rows><position><x>254</x><y>556</y></position></group>
+          <group name="first264b"><rows>2</rows><position><x>254</x><y>640</y></position></group>
+          <group name="third440a"><rows>5</rows><position><x>430</x><y>363.5</y></position></group>
+          <group name="third440b"><rows>2</rows><position><x>430</x><y>443.5</y></position></group>
+          <group name="fourth216a"><rows>5</rows><position><x>206</x><y>268.5</y></position></group>
+          <group name="fourth216b"><rows>2</rows><position><x>206</x><y>340.5</y></position></group>
+          <group name="top312a"><rows>5</rows><position><x>302</x><y>169.5</y></position></group>
+          <group name="top312b"><rows>2</rows><position><x>302</x><y>249.5</y></position></group>
+        </group>
+        <!-- the tops of the ladders a tyre may go down -->
+        <group name="laddertops" class="laddertop">
+          <sprite><rectangle><width>2</width><height>6</height><color>black</color></rectangle></sprite>
+          <hidden />
+          <collisions />
+          <member><position><x>519</x><y>558</y></position></member>
+          <member><position><x>215</x><y>460.5</y></position></member>
+          <member><position><x>471</x><y>452.5</y></position></member>
+          <member><position><x>183</x><y>349.5</y></position></member>
+          <member><position><x>567</x><y>361.5</y></position></member>
+          <member><position><x>343</x><y>258.5</y></position></member>
+          <member><position><x>599</x><y>250.5</y></position></member>
+          <member><position><x>567</x><y>171.5</y></position></member>
+          <member><position><x>263</x><y>550</y></position></member>
+          <member><position><x>439</x><y>357.5</y></position></member>
+          <member><position><x>215</x><y>262.5</y></position></member>
+          <member><position><x>311</x><y>163.5</y></position></member>
+        </group>
+        <!-- six planks from the floor up, each open at one end in turn and
+             sloping down to it, and the short board the kitten sits on: rows
+             of boards on tubes -->
+        <group name="planks" class="plank">
+          <columns>45</columns>
+          <rows>1</rows>
+          <slope>0.5</slope>
+          <sprite>
+            <bitmap from="planks" />
+          </sprite>
+          <collisions />
+          <group name="floor">
+            <columns>50</columns>
+            <slope>-0.25</slope>
+            <position><x>0</x><y>660</y></position>
+          </group>
+          <group name="first"><position><x>0</x><y>548</y></position></group>
+          <group name="second">
+            <columns>44</columns>
+            <slope>-0.5</slope>
+            <position><x>96</x><y>470</y></position>
+          </group>
+          <group name="third"><position><x>0</x><y>350</y></position></group>
+          <group name="fourth">
+            <columns>44</columns>
+            <slope>-0.5</slope>
+            <position><x>96</x><y>272</y></position>
+          </group>
+          <group name="top"><position><x>0</x><y>160</y></position></group>
+          <group name="perch">
+            <columns>13</columns>
+            <slope>0</slope>
+            <position><x>260</x><y>85</y></position>
+          </group>
+        </group>
+        <object name="brazier">
+          <sprite>
+            <bitmap from="brazier" />
+          </sprite>
+          <position><x>4</x><y><subtract><value>660</value><value>brazier.height</value></subtract></y></position>
+          <collisions />
+        </object>
+        <object name="goat">
+          <sprite>
+            <bitmap from="goat" />
+          </sprite>
+          <position><x>20</x><y><subtract><value>160</value><value>goat.height</value></subtract></y></position>
+          <facing>right</facing>
+          <collisions />
+          <variables>
+            <variable name="wait">2.8</variable>
+          </variables>
+          <timers>
+            <timer>
+              <every>goat.wait</every>
+              <fire object="tyre" />
+            </timer>
+          </timers>
+        </object>
+        <object name="kitten">
+          <sprite>
+            <bitmap from="kitten" />
+          </sprite>
+          <position><x>300</x><y><subtract><value>85</value><value>kitten.height</value></subtract></y></position>
+          <collisions />
+        </object>
+        <!-- the wrench, on the third plank -->
+        <object name="wrench">
+          <sprite>
+            <bitmap from="wrench" />
+          </sprite>
+          <position><x>100</x><y><subtract><value>353</value><value>40</value><value>wrench.height</value></subtract></y></position>
+          <collisions>
+            <collision object="builder">
+              <die />
+            </collision>
+          </collisions>
+        </object>
+        <object name="builder">
+          <sprite name="plain">
+            <bitmap from="builder-plain" />
+          </sprite>
+          <sprite name="holding">
+            <bitmap from="builder-wrench" />
+          </sprite>
+          <!-- the wrench, for nine seconds -->
+          <animation name="wrench">
+            <seconds>9</seconds>
+            <once />
+            <frame sprite="holding" />
+            <then sprite="plain">
+              <set variable="builder.wrench">0</set>
+              <silence sound="clatter" />
+            </then>
+          </animation>
+          <position><x>100</x><y><subtract><value>656</value><value>builder.height</value></subtract></y></position>
+          <acceleration><x>0</x><y>pull</y></acceleration>
+          <collisions>
+            <!-- the body, without the arms -->
+            <hitbox>
+              <rectangle><width>14</width><height>32</height></rectangle>
+              <position><x>5</x><y>0</y></position>
+            </hitbox>
+            <collision edge="horizontal">
+              <stick />
+            </collision>
+            <collision class="plank">
+              <land />
+              <set who="self" variable="jumped">0</set>
+            </collision>
+            <!-- down from a jump over a tyre -->
+            <collision class="plank">
+              <condition variable="over"><equal>1</equal></condition>
+              <set who="self" variable="over">0</set>
+              <inc who="self" variable="score">100</inc>
+              <play sound="points" />
+            </collision>
+            <collision class="tyre">
+              <condition variable="wrench"><equal>0</equal></condition>
+              <trigger action="lose" />
+            </collision>
+            <collision class="ember">
+              <condition variable="wrench"><equal>0</equal></condition>
+              <trigger action="lose" />
+            </collision>
+            <collision object="wrench">
+              <become sprite="wrench" />
+              <set variable="builder.wrench">1</set>
+              <play sound="clatter" />
+            </collision>
+            <collision object="kitten">
+              <inc variable="builder.score">builder.bonus</inc>
+              <inc variable="builder.rescues" />
+              <dec variable="goat.wait">0.6</dec>
+              <play sound="rescue" />
+              <set variable="builder.bonus">5000</set>
+              <reset />
+              <despawn object="tyre" />
+              <despawn object="ember" />
+            </collision>
+          </collisions>
+          <actions>
+            <action name="left">
+              <move direction="left">walk</move>
+            </action>
+            <action name="right">
+              <move direction="right">walk</move>
+            </action>
+            <action name="up">
+              <climb direction="up" class="ladder">climbstep</climb>
+            </action>
+            <action name="down">
+              <climb direction="down" class="ladder">climbstep</climb>
+            </action>
+            <action name="jump">
+              <jump>jumpheight</jump>
+              <set variable="builder.jumped">1</set>
+              <play sound="jump" />
+            </action>
+            <!-- out of play while tumbling (the state fallen) -->
+            <action name="lose">
+              <die />
+              <play sound="hit" />
+              <silence sound="clatter" />
+              <set variable="builder.wrench">0</set>
+              <set variable="builder.bonus">5000</set>
+              <set variable="builder.over">0</set>
+              <set variable="builder.fallen">1</set>
+            </action>
+          </actions>
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="lives">3</variable>
+            <variable name="rescues">0</variable>
+            <variable name="wrench">0</variable>
+            <variable name="bonus">5000</variable>
+            <!-- in a jump, and a tyre passed under it -->
+            <variable name="jumped">0</variable>
+            <variable name="over">0</variable>
+            <!-- hit: the state fallen comes next -->
+            <variable name="fallen">0</variable>
+          </variables>
+        </object>
+        <object name="score">
+          <sprite><text style="hud"><number>builder.score</number></text></sprite>
+          <position><x>margin</x><y>margin</y></position>
+        </object>
+        <object name="bonus">
+          <sprite><text style="hud"><content>BONUS</content><number>builder.bonus</number><color>cyan</color></text></sprite>
+          <position><x><right><offset>margin</offset></right></x><y><add><value>margin</value><value>36</value></add></y></position>
+        </object>
+        <object name="lives">
+          <sprite><text style="hud"><content>LIVES</content><number>builder.lives</number><color>red</color></text></sprite>
+          <position><x><right><offset>margin</offset></right></x><y>margin</y></position>
+        </object>
+      </objects>
+      <shows>
+        <show object="best" />
+      </shows>
+      <music sound="clank" />
+      <inputs>
+        <input><button>a</button><button>left</button><trigger object="builder" action="left" /></input>
+        <input><button>d</button><button>right</button><trigger object="builder" action="right" /></input>
+        <input><button>w</button><button>up</button><trigger object="builder" action="up" /></input>
+        <input><button>s</button><button>down</button><trigger object="builder" action="down" /></input>
+        <input button="space"><trigger object="builder" action="jump" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition object="builder" variable="rescues">
+          <atleast>goal</atleast>
+          <become object="over.message" sprite="won" />
+          <push state="over" />
+        </condition>
+        <condition object="builder" variable="lives">
+          <atmost>0</atmost>
+          <become object="over.message" sprite="lost" />
+          <push state="over" />
+        </condition>
+        <condition object="builder" variable="fallen"><atleast>1</atleast>
+          <set variable="builder.fallen">0</set>
+          <push state="fallen" />
+        </condition>
+        <!-- the bonus run out -->
+        <condition object="builder" variable="bonus">
+          <atmost>0</atmost>
+          <trigger object="builder" action="lose" />
+        </condition>
+        <!-- a tyre underneath in a jump: scored on landing -->
+        <condition object="builder" variable="jumped"><equal>1</equal>
+          <condition class="tyre" distance="builder"><below>64</below>
+            <set variable="builder.jumped">0</set>
+            <set variable="builder.over">1</set>
+          </condition>
+        </condition>
+        <condition object="builder" variable="score">
+          <above>best.score</above>
+          <copy variable="builder.score" into="best.score" />
+        </condition>
+      </conditions>
+      <timers>
+        <timer>
+          <every>2</every>
+          <dec variable="builder.bonus">100</dec>
+        </timer>
+      </timers>
+    </state>
+    <!-- the builder tumbles, lies flat and sees stars; then the climb starts again -->
+    <state name="fallen">
+      <objects>
+        <object name="tumble">
+          <sprite name="a"><bitmap from="fall-a" /></sprite>
+          <sprite name="b"><bitmap from="fall-b" /></sprite>
+          <sprite name="c"><bitmap from="fall-c" /></sprite>
+          <sprite name="d"><bitmap from="fall-d" /></sprite>
+          <sprite name="flat"><bitmap from="fall-flat" /></sprite>
+          <sprite name="stars"><bitmap from="fall-stars" /></sprite>
+          <animation>
+            <seconds>0.1</seconds>
+            <once />
+            <frame sprite="a"><seconds>0.4</seconds></frame>
+            <frame sprite="b" />
+            <frame sprite="c" />
+            <frame sprite="d" />
+            <frame sprite="a" />
+            <frame sprite="b" />
+            <frame sprite="c" />
+            <frame sprite="d" />
+            <frame sprite="flat"><seconds>0.5</seconds></frame>
+            <frame sprite="stars"><seconds>0.8</seconds></frame>
+          </animation>
+          <position><x update="live">builder.x</x><y update="live">builder.y</y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button>
+          <push state="paused" />
+        </input>
+      </inputs>
+      <timers>
+        <timer>
+          <after>2.5</after>
+          <dec variable="builder.lives" />
+          <reveal object="builder" />
+          <despawn object="tyre" />
+          <despawn object="ember" />
+          <reset object="tumble" />
+          <pop />
+        </timer>
+      </timers>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite name="won"><text style="banner"><content>KITTEN SAFE</content><color>green</color></text></sprite>
+          <sprite name="lost"><text style="banner"><content>GAME OVER</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input button="space"><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="jump" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="G4" to="D5">0.1</note>
+    </sound>
+    <!-- a tyre jumped -->
+    <sound name="points" wave="triangle">
+      <volume>0.25</volume>
+      <note pitch="C6">0.05</note>
+      <note pitch="G6">0.07</note>
+    </sound>
+    <sound name="smash" wave="noise">
+      <volume>0.3</volume>
+      <note pitch="900" to="120">0.25</note>
+    </sound>
+    <!-- knocked down: a wobble down, then two bumps -->
+    <sound name="hit" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="A5" to="E5">0.12</note>
+      <note pitch="F5" to="C5">0.12</note>
+      <note pitch="D5" to="A4">0.12</note>
+      <note pitch="B4" to="E4">0.2</note>
+      <rest>0.15</rest>
+      <note pitch="E3">0.12</note>
+      <rest>0.08</rest>
+      <note pitch="A2">0.35</note>
+    </sound>
+    <sound name="rescue">
+      <volume>0.2</volume>
+      <part wave="triangle">
+        <note pitch="A4">0.1</note>
+        <note pitch="C#5">0.1</note>
+        <note pitch="E5">0.1</note>
+        <note pitch="A5">0.2</note>
+        <note pitch="E5">0.1</note>
+        <note pitch="A5">0.3</note>
+      </part>
+      <part wave="square">
+        <note pitch="A2">0.3</note>
+        <note pitch="E3">0.3</note>
+        <note pitch="A3">0.3</note>
+      </part>
+    </sound>
+    <!-- play's music: a building site's clank and knock -->
+    <sound name="clank">
+      <loop />
+      <volume>0.2</volume>
+      <part wave="triangle">
+        <note pitch="E3">0.1</note>
+        <rest>0.2</rest>
+        <note pitch="E3">0.1</note>
+        <rest>0.1</rest>
+        <note pitch="B2">0.1</note>
+        <rest>0.2</rest>
+        <note pitch="D3">0.1</note>
+        <rest>0.3</rest>
+      </part>
+      <part wave="noise">
+        <rest>0.15</rest>
+        <note pitch="2000">0.03</note>
+        <rest>0.42</rest>
+        <note pitch="2000">0.03</note>
+        <rest>0.57</rest>
+      </part>
+    </sound>
+    <!-- while the wrench swings -->
+    <sound name="clatter" wave="triangle">
+      <loop />
+      <volume>0.15</volume>
+      <note pitch="D5">0.08</note>
+      <note pitch="A4">0.08</note>
+      <note pitch="F5">0.08</note>
+      <note pitch="A4">0.08</note>
+    </sound>
+  </sounds>
+  <pictures>
+    <bitmap name="tyre-side" style="rubber">
+      <row>...*****...</row>
+      <row>.**#####**.</row>
+      <row>.*#*****#*.</row>
+      <row>*#**ggg**#*</row>
+      <row>*#*ggwgg*#*</row>
+      <row>*#*gwwwg*#*</row>
+      <row>*#*ggwgg*#*</row>
+      <row>*#**ggg**#*</row>
+      <row>.*#*****#*.</row>
+      <row>.**#####**.</row>
+      <row>...*****...</row>
+    </bitmap>
+    <bitmap name="tyre-turned" style="rubber">
+      <row>....***....</row>
+      <row>...*###*...</row>
+      <row>..*#***#*..</row>
+      <row>..*#*g*#*..</row>
+      <row>.*#*ggg*#*.</row>
+      <row>.*#*gwg*#*.</row>
+      <row>.*#*ggg*#*.</row>
+      <row>..*#*g*#*..</row>
+      <row>..*#***#*..</row>
+      <row>...*###*...</row>
+      <row>....***....</row>
+    </bitmap>
+    <bitmap name="tyre-tread" style="rubber">
+      <row>..*******..</row>
+      <row>.*#*#*#*#*.</row>
+      <row>*#*#*#*#*#*</row>
+      <row>**#*#*#*#**</row>
+      <row>*#*#*#*#*#*</row>
+      <row>**#*#*#*#**</row>
+      <row>*#*#*#*#*#*</row>
+      <row>**#*#*#*#**</row>
+      <row>*#*#*#*#*#*</row>
+      <row>.*#*#*#*#*.</row>
+      <row>..*******..</row>
+    </bitmap>
+    <bitmap name="ember-a">
+      <row>....r.....</row>
+      <row>...rr..r..</row>
+      <row>..r**.rr..</row>
+      <row>.r***r**r.</row>
+      <row>.**yy****.</row>
+      <row>r*yyyy**r.</row>
+      <row>r*ywwy***.</row>
+      <row>.**yyy**r.</row>
+      <row>..r****r..</row>
+      <row>...rrrr...</row>
+      <scale>2</scale>
+      <color>orange</color>
+      <color char="y">yellow</color>
+      <color char="r">red</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="ember-b">
+      <row>......r...</row>
+      <row>..r..rr...</row>
+      <row>..rr.**r..</row>
+      <row>.r**r***r.</row>
+      <row>.***yy***.</row>
+      <row>.r*yyyy**r</row>
+      <row>.**ywwy**r</row>
+      <row>.r*yyy***.</row>
+      <row>..r****r..</row>
+      <row>...rrrr...</row>
+      <scale>2</scale>
+      <color>orange</color>
+      <color char="y">yellow</color>
+      <color char="r">red</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="ladders">
+      <row>*........*</row>
+      <row>*........*</row>
+      <row>*oooooooo*</row>
+      <row>*........*</row>
+      <scale>2</scale>
+      <color>brown</color>
+      <color char="o">orange</color>
+    </bitmap>
+    <bitmap name="planks">
+      <row>oooooooo</row>
+      <row>bbbbbbbb</row>
+      <row>..g..g..</row>
+      <row>..g..g..</row>
+      <row>gggggggg</row>
+      <row>.g....g.</row>
+      <scale>2</scale>
+      <color char="o">orange</color>
+      <color char="b">brown</color>
+      <color char="g">lightgrey</color>
+    </bitmap>
+    <bitmap name="brazier">
+      <row>..y....y...y...</row>
+      <row>.yry..yry.yry..</row>
+      <row>.yrry.yrryyrry.</row>
+      <row>yrrrryrrrrrrry.</row>
+      <row>ggggggggggggggg</row>
+      <row>*.*.*.*.*.*.*.*</row>
+      <row>*******.*******</row>
+      <row>*.*.*.*.*.*.*.*</row>
+      <row>***************</row>
+      <row>*r*r*r*r*r*r*r*</row>
+      <row>***************</row>
+      <row>*.*.*.*.*.*.*.*</row>
+      <row>*******.*******</row>
+      <row>*.*.*.*.*.*.*.*</row>
+      <row>***************</row>
+      <row>.g...........g.</row>
+      <row>.g...........g.</row>
+      <row>gg...........gg</row>
+      <scale>2</scale>
+      <color>darkgrey</color>
+      <color char="g">grey</color>
+      <color char="r">red</color>
+      <color char="y">yellow</color>
+    </bitmap>
+    <bitmap name="goat">
+      <row>...........hh...hh......</row>
+      <row>..........hh.hhh........</row>
+      <row>..........h..h..........</row>
+      <row>...........wwww.........</row>
+      <row>..........wwwwwwk.......</row>
+      <row>.........wwwwwwwwww.....</row>
+      <row>........wwwwwwwwwwwpp...</row>
+      <row>.......wwwwwwwwwwwwppp..</row>
+      <row>..w...wwwwwwwwwwwww.ll..</row>
+      <row>.wwwwwwwwwwwwwwwwww..l..</row>
+      <row>wwwwwwwwwwwwwwwwwwww....</row>
+      <row>wwwwwwwwwwwwwwwwwww.....</row>
+      <row>wwwwwwwwwwwwwwwwwww.....</row>
+      <row>.wwwwwwwwwwwwwwwwww.....</row>
+      <row>..wwwwwwwwwwwwwwwww.....</row>
+      <row>..ww..ww.....ww..ww.....</row>
+      <row>..ww..ww.....ww..ww.....</row>
+      <row>..ww..ww.....ww..ww.....</row>
+      <row>..gg..gg.....gg..gg.....</row>
+      <row>.ggg.ggg....ggg.ggg.....</row>
+      <scale>3</scale>
+      <color char="w">lightgrey</color>
+      <color char="h">brown</color>
+      <color char="k">black</color>
+      <color char="p">peach</color>
+      <color char="l">white</color>
+      <color char="g">darkgrey</color>
+    </bitmap>
+    <bitmap name="kitten">
+      <row>..........</row>
+      <row>..........</row>
+      <row>.o...o....</row>
+      <row>.oo.oo....</row>
+      <row>.ooooo....</row>
+      <row>.okoko....</row>
+      <row>.ooppo....</row>
+      <row>..ooo.....</row>
+      <row>..oooo....</row>
+      <row>.oowooo...</row>
+      <row>.oowwoo...</row>
+      <row>.oowwooo..</row>
+      <row>.oooooo.o.</row>
+      <row>.oooooo.o.</row>
+      <row>.oo..oooo.</row>
+      <row>.ww..ww...</row>
+      <scale>2</scale>
+      <color char="o">orange</color>
+      <color char="k">black</color>
+      <color char="p">peach</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="wrench" style="steel">
+      <row>.**..**.</row>
+      <row>.**..**.</row>
+      <row>.******.</row>
+      <row>..****..</row>
+      <row>...**...</row>
+      <row>...**...</row>
+      <row>...**...</row>
+      <row>...**...</row>
+      <row>..****..</row>
+      <row>..****..</row>
+    </bitmap>
+    <bitmap name="builder-plain">
+      <row>...yyyy.....</row>
+      <row>..yyyyyy....</row>
+      <row>.yyyyyyyyy..</row>
+      <row>..pppkp.....</row>
+      <row>..ppppp.....</row>
+      <row>...ppp......</row>
+      <row>..vvwvvv....</row>
+      <row>.vvvwvvvv...</row>
+      <row>pvvvwvvvvp..</row>
+      <row>pvwwwwwwvp..</row>
+      <row>p.vvvvvv.p..</row>
+      <row>..dddddd....</row>
+      <row>..ddd.ddd...</row>
+      <row>..dd...dd...</row>
+      <row>.bbb...bbb..</row>
+      <row>bbbb...bbbb.</row>
+      <scale>2</scale>
+      <color char="y">yellow</color>
+      <color char="p">peach</color>
+      <color char="k">black</color>
+      <color char="v">orange</color>
+      <color char="w">white</color>
+      <color char="d">darkblue</color>
+      <color char="b">brown</color>
+    </bitmap>
+    <bitmap name="builder-wrench">
+      <row>.........g.g</row>
+      <row>...yyyy..ggg</row>
+      <row>..yyyyyy..g.</row>
+      <row>.yyyyyyyyyg.</row>
+      <row>..pppkp..g..</row>
+      <row>..pppppp.g..</row>
+      <row>...pppp.p...</row>
+      <row>..vvwvvvp...</row>
+      <row>pvvvwvvv....</row>
+      <row>pvwwwwwwv...</row>
+      <row>p.vvvvvv....</row>
+      <row>..dddddd....</row>
+      <row>..ddd.ddd...</row>
+      <row>.bbb...bbb..</row>
+      <row>bbbb...bbbb.</row>
+      <row>............</row>
+      <scale>2</scale>
+      <color char="y">yellow</color>
+      <color char="p">peach</color>
+      <color char="k">black</color>
+      <color char="v">orange</color>
+      <color char="w">white</color>
+      <color char="d">darkblue</color>
+      <color char="b">brown</color>
+      <color char="g">grey</color>
+    </bitmap>
+    <bitmap name="fall-a">
+      <row>.....yyyy.......</row>
+      <row>....yyyyyy......</row>
+      <row>...yyyyyyyyy....</row>
+      <row>....pppkp.......</row>
+      <row>....ppppp.......</row>
+      <row>.....ppp........</row>
+      <row>....vvwvvv......</row>
+      <row>...vvvwvvvv.....</row>
+      <row>..pvvvwvvvvp....</row>
+      <row>..pvwwwwwwvp....</row>
+      <row>..p.vvvvvv.p....</row>
+      <row>....dddddd......</row>
+      <row>....ddd.ddd.....</row>
+      <row>....dd...dd.....</row>
+      <row>...bbb...bbb....</row>
+      <row>..bbbb...bbbb...</row>
+      <scale>2</scale>
+      <color char="y">yellow</color>
+      <color char="p">peach</color>
+      <color char="k">black</color>
+      <color char="v">orange</color>
+      <color char="w">white</color>
+      <color char="d">darkblue</color>
+      <color char="b">brown</color>
+    </bitmap>
+    <bitmap name="fall-b">
+      <row>................</row>
+      <row>................</row>
+      <row>b....ppp........</row>
+      <row>bb....vvv....y..</row>
+      <row>bbdddvwvvv.ppyy.</row>
+      <row>bbdddvwvvvpppyyy</row>
+      <row>...ddvwwwwpppyyy</row>
+      <row>....dvwvvvppkyyy</row>
+      <row>...ddvwvvv.ppyyy</row>
+      <row>bbdddvwvvv...yy.</row>
+      <row>bbdd..vvv....y..</row>
+      <row>bb...ppp.....y..</row>
+      <row>b...............</row>
+      <row>................</row>
+      <row>................</row>
+      <row>................</row>
+      <scale>2</scale>
+      <color char="y">yellow</color>
+      <color char="p">peach</color>
+      <color char="k">black</color>
+      <color char="v">orange</color>
+      <color char="w">white</color>
+      <color char="d">darkblue</color>
+      <color char="b">brown</color>
+    </bitmap>
+    <bitmap name="fall-c">
+      <row>...bbbb...bbbb..</row>
+      <row>....bbb...bbb...</row>
+      <row>.....dd...dd....</row>
+      <row>.....ddd.ddd....</row>
+      <row>......dddddd....</row>
+      <row>....p.vvvvvv.p..</row>
+      <row>....pvwwwwwwvp..</row>
+      <row>....pvvvvwvvvp..</row>
+      <row>.....vvvvwvvv...</row>
+      <row>......vvvwvv....</row>
+      <row>........ppp.....</row>
+      <row>.......ppppp....</row>
+      <row>.......pkppp....</row>
+      <row>....yyyyyyyyy...</row>
+      <row>......yyyyyy....</row>
+      <row>.......yyyy.....</row>
+      <scale>2</scale>
+      <color char="y">yellow</color>
+      <color char="p">peach</color>
+      <color char="k">black</color>
+      <color char="v">orange</color>
+      <color char="w">white</color>
+      <color char="d">darkblue</color>
+      <color char="b">brown</color>
+    </bitmap>
+    <bitmap name="fall-d">
+      <row>................</row>
+      <row>................</row>
+      <row>................</row>
+      <row>...............b</row>
+      <row>..y.....ppp...bb</row>
+      <row>..y....vvv..ddbb</row>
+      <row>.yy...vvvwvdddbb</row>
+      <row>yyypp.vvvwvdd...</row>
+      <row>yyykppvvvwvd....</row>
+      <row>yyypppwwwwvdd...</row>
+      <row>yyypppvvvwvdddbb</row>
+      <row>.yypp.vvvwvdddbb</row>
+      <row>..y....vvv....bb</row>
+      <row>........ppp....b</row>
+      <row>................</row>
+      <row>................</row>
+      <scale>2</scale>
+      <color char="y">yellow</color>
+      <color char="p">peach</color>
+      <color char="k">black</color>
+      <color char="v">orange</color>
+      <color char="w">white</color>
+      <color char="d">darkblue</color>
+      <color char="b">brown</color>
+    </bitmap>
+    <bitmap name="fall-flat">
+      <row>................</row>
+      <row>................</row>
+      <row>................</row>
+      <row>................</row>
+      <row>b....ppp........</row>
+      <row>bb....vvv....y..</row>
+      <row>bbdddvwvvv.ppyy.</row>
+      <row>bbdddvwvvvpppyyy</row>
+      <row>...ddvwwwwpppyyy</row>
+      <row>....dvwvvvppkyyy</row>
+      <row>...ddvwvvv.ppyyy</row>
+      <row>bbdddvwvvv...yy.</row>
+      <row>bbdd..vvv....y..</row>
+      <row>bb...ppp.....y..</row>
+      <row>b...............</row>
+      <row>................</row>
+      <scale>2</scale>
+      <color char="y">yellow</color>
+      <color char="p">peach</color>
+      <color char="k">black</color>
+      <color char="v">orange</color>
+      <color char="w">white</color>
+      <color char="d">darkblue</color>
+      <color char="b">brown</color>
+    </bitmap>
+    <bitmap name="fall-stars">
+      <row>..s.........s...</row>
+      <row>.......s........</row>
+      <row>....s.....s.....</row>
+      <row>................</row>
+      <row>b....ppp........</row>
+      <row>bb....vvv....y..</row>
+      <row>bbdddvwvvv.ppyy.</row>
+      <row>bbdddvwvvvpppyyy</row>
+      <row>...ddvwwwwpppyyy</row>
+      <row>....dvwvvvppkyyy</row>
+      <row>...ddvwvvv.ppyyy</row>
+      <row>bbdddvwvvv...yy.</row>
+      <row>bbdd..vvv....y..</row>
+      <row>bb...ppp.....y..</row>
+      <row>b...............</row>
+      <row>................</row>
+      <scale>2</scale>
+      <color char="y">yellow</color>
+      <color char="p">peach</color>
+      <color char="k">black</color>
+      <color char="v">orange</color>
+      <color char="w">white</color>
+      <color char="d">darkblue</color>
+      <color char="b">brown</color>
+      <color char="s">gold</color>
+    </bitmap>
+  </pictures>
+</game>

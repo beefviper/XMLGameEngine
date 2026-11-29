@@ -39,7 +39,7 @@
     a treasure taken stays taken, a log rolls on from where it was.
   * Harry falls (an <acceleration>), stands on the ground with <land />,
     jumps (<jump>) and climbs the ladder of the fourth screen with
-    <climb>, as Jumpman does in Donkey Kong.
+    <climb>, as the builder does in Scaffold.
   * The score, the lives, the clock and the treasures found are variables
     of `status`, an object never drawn, so any rule can put Harry back where
     he started with <reset object="harry" /> without losing them. A treasure
