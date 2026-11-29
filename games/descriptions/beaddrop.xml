@@ -1,44 +1,47 @@
-<!-- columns.xml -->
+<!-- beaddrop.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Oct 31, 2026 -->
+<!-- date: Nov 29, 2026 -->
 
 <!--
-  Columns, after Jay Geertsen's 1989 game: a column of three jewels falls
-  into a well six cells wide and thirteen deep. Three or more alike in a
-  line, across, down or on a slant, vanish, and the jewels above drop into
-  the gaps, which can make new lines: a chain. Every ten lines the jewels
-  fall faster. The game is over when a new column has no room to come in.
+  Bead Drop, an original game of matching beads: a rod of three beads
+  falls into a tray seven cells wide and twelve deep. Three or more of a
+  colour in a line, across, down or on a slant, burst, and the beads above
+  drop into the gaps, which can make new lines: a chain. Every eight
+  matches the beads fall faster. The game is over when a new rod has no
+  room to come in.
 
-  A and D or the arrows move the column; W, Up, E, X or Space cycles its
-  jewels (each one down, the bottom one to the top), Q the other way; S or Down drops it
-  faster while held. Pause pauses; 1 starts, Space plays again.
+  A and D or the arrows move the rod; W, Up, E, X or Space turns its beads
+  round (each one down, the bottom one to the top), Q the other way; S or
+  Down drops it faster while held. Pause pauses; 1 starts, Space plays
+  again.
 
   How it is written:
-  * The well is a <map> of <cells />, as Quadfall's is. The jewels are one
-    group picking the character j, with a group inside for each colour:
-    a cell of j in a shape is any one of them, at random.
-  * The column is a <shape> of three j cells; <cycle /> moves its jewels
+  * The tray is a <map> of <cells />, as Quadfall's well is. The beads are
+    one group picking the character o, with a group inside for each
+    colour: a cell of o in a shape is any one of them, at random.
+  * The rod is a <shape> of three o cells; <cycle /> moves its beads
     round. Landing is a refused hop down, as in Quadfall.
-  * The well's <line> check finds every line of three or more alike at
+  * The tray's <line> check finds every line of three or more alike at
     once; <clear /> takes them, <fall /> drops what is left onto what is
     under it, and the check is asked again until no line is left.
-  * The next column waits in a second map, only shown, until it is sent in.
+  * The next rod waits on a peg, a second map, only shown, until it is
+    sent in.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Columns">
-    <width>640</width>
-    <height>640</height>
+  <window name="Bead Drop">
+    <width>600</width>
+    <height>620</height>
   </window>
   <variables>
     <variable name="cell">40</variable>
-    <variable name="left">80</variable>
-    <variable name="top">60</variable>
-    <variable name="panel">420</variable>
+    <variable name="left">60</variable>
+    <variable name="top">80</variable>
+    <variable name="panel">400</variable>
   </variables>
   <styles>
-    <style name="banner"><size>88</size><color>yellow</color></style>
+    <style name="banner"><size>80</size><color>cyan</color></style>
     <style name="prompt"><size>32</size></style>
     <style name="help"><size>22</size><color>lightgrey</color></style>
     <style name="label"><size>24</size><color>lightgrey</color></style>
@@ -54,7 +57,7 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>COLUMNS</content></text></sprite>
+          <sprite><text style="banner"><content>BEAD DROP</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-140</offset></centered></y></position>
         </object>
         <group name="help">
@@ -62,7 +65,7 @@
           <padding><y>36</y></padding>
           <sprite><text style="help" /></sprite>
           <position><x><centered /></x><y><centered><offset>-20</offset></centered></y></position>
-          <row number="1"><sprite><text><content>a and d or the arrows move, w, e or spacebar cycles, q cycles back</content></text></sprite></row>
+          <row number="1"><sprite><text><content>a and d or the arrows move, w, e or spacebar turns the beads, q turns them back</content></text></sprite></row>
           <row number="2"><sprite><text><content>s or down drops faster, pause key pauses</content></text></sprite></row>
         </group>
         <object name="start">
@@ -81,27 +84,27 @@
             <variable name="score">0</variable>
             <variable name="lines">0</variable>
             <variable name="level">1</variable>
-            <variable name="next">10</variable>
-            <variable name="gravity">0.8</variable>
+            <variable name="next">8</variable>
+            <variable name="gravity">0.75</variable>
             <variable name="over">0</variable>
           </variables>
         </object>
         <object name="frame">
           <sprite><rectangle><width>
             <add>
-              <value><multiply><value>6</value><value>cell</value></multiply></value>
+              <value><multiply><value>7</value><value>cell</value></multiply></value>
               <value>8</value>
             </add>
           </width><height>
             <add>
-              <value><multiply><value>13</value><value>cell</value></multiply></value>
+              <value><multiply><value>12</value><value>cell</value></multiply></value>
               <value>8</value>
             </add>
-          </height><color>darkgrey</color></rectangle></sprite>
+          </height><color>brown</color></rectangle></sprite>
           <position><x><subtract><value>left</value><value>4</value></subtract></x><y><subtract><value>top</value><value>4</value></subtract></y></position>
         </object>
         <object name="well">
-          <sprite><rectangle><width><multiply><value>6</value><value>cell</value></multiply></width><height><multiply><value>13</value><value>cell</value></multiply></height><color>black</color></rectangle></sprite>
+          <sprite><rectangle><width><multiply><value>7</value><value>cell</value></multiply></width><height><multiply><value>12</value><value>cell</value></multiply></height><color>darkblue</color></rectangle></sprite>
           <position><x>left</x><y>top</y></position>
         </object>
         <object name="scorelabel">
@@ -113,7 +116,7 @@
           <position><x>panel</x><y><add><value>top</value><value>30</value></add></y></position>
         </object>
         <object name="lineslabel">
-          <sprite><text style="label"><content>LINES</content></text></sprite>
+          <sprite><text style="label"><content>MATCHES</content></text></sprite>
           <position><x>panel</x><y><add><value>top</value><value>100</value></add></y></position>
         </object>
         <object name="lines">
@@ -129,7 +132,7 @@
           <position><x>panel</x><y><add><value>top</value><value>230</value></add></y></position>
         </object>
         <object name="nextlabel">
-          <sprite><text style="label"><content>NEXT</content></text></sprite>
+          <sprite><text style="label"><content>PEG</content></text></sprite>
           <position><x>panel</x><y><add><value>top</value><value>300</value></add></y></position>
         </object>
         <object name="nextbox">
@@ -138,7 +141,7 @@
               <value><multiply><value>3</value><value>cell</value></multiply></value>
               <value>16</value>
             </add>
-          </height><color>darkgrey</color></rectangle></sprite>
+          </height><color>brown</color></rectangle></sprite>
           <position><x><subtract><value>panel</value><value>8</value></subtract></x><y><add><value>top</value><value>332</value></add></y></position>
         </object>
         <object name="nextwell">
@@ -147,11 +150,11 @@
               <value><multiply><value>3</value><value>cell</value></multiply></value>
               <value>8</value>
             </add>
-          </height><color>black</color></rectangle></sprite>
+          </height><color>darkblue</color></rectangle></sprite>
           <position><x><subtract><value>panel</value><value>4</value></subtract></x><y><add><value>top</value><value>336</value></add></y></position>
         </object>
 
-        <!-- the next column waits here, only shown, until it is sent to the well -->
+        <!-- the next rod waits on its peg, only shown, until it is sent to the tray -->
         <map name="next">
           <tile><width>cell</width><height>cell</height></tile>
           <position><x>panel</x><y><add><value>top</value><value>340</value></add></y></position>
@@ -160,35 +163,32 @@
           <cells />
         </map>
 
-        <!-- the well: six cells across, thirteen down -->
+        <!-- the tray: seven cells across, twelve down -->
         <map name="board">
           <tile><width>cell</width><height>cell</height></tile>
           <position><x>left</x><y>top</y></position>
-          <columns>6</columns>
-          <rows>13</rows>
+          <columns>7</columns>
+          <rows>12</rows>
           <cells />
 
-          <!-- a jewel of each colour; j in a shape is any one of them -->
-          <group name="jewels" class="jewel" char="j">
-            <sprite><circle><radius>
-              <subtract>
-                <value><divide><value>cell</value><value>2</value></divide></value>
-                <value>3</value>
-              </subtract>
-            </radius></circle></sprite>
-            <group name="red"><sprite><circle><color>red</color></circle></sprite></group>
-            <group name="yellow"><sprite><circle><color>yellow</color></circle></sprite></group>
-            <group name="orange"><sprite><circle><color>orange</color></circle></sprite></group>
-            <group name="green"><sprite><circle><color>green</color></circle></sprite></group>
-            <group name="blue"><sprite><circle><color>blue</color></circle></sprite></group>
-            <group name="purple"><sprite><circle><color>magenta</color></circle></sprite></group>
+          <!-- a bead of each colour; o in a shape is any one of them -->
+          <group name="beads" class="bead" char="o">
+            <sprite><rectangle>
+              <width><subtract><value>cell</value><value>10</value></subtract></width>
+              <height><subtract><value>cell</value><value>4</value></subtract></height>
+            </rectangle></sprite>
+            <group name="white"><sprite><rectangle><color>white</color></rectangle></sprite></group>
+            <group name="peach"><sprite><rectangle><color>peach</color></rectangle></sprite></group>
+            <group name="gold"><sprite><rectangle><color>gold</color></rectangle></sprite></group>
+            <group name="green"><sprite><rectangle><color>green</color></rectangle></sprite></group>
+            <group name="cyan"><sprite><rectangle><color>cyan</color></rectangle></sprite></group>
           </group>
 
-          <!-- the falling column of three -->
+          <!-- the falling rod of three -->
           <group name="pieces" class="falling">
             <collisions>
-              <!-- a fall refused by a jewel or the floor: it lands -->
-              <collision class="jewel" side="bottom"><trigger action="land" /></collision>
+              <!-- a fall refused by a bead or the floor: it lands -->
+              <collision class="bead" side="bottom"><trigger action="land" /></collision>
               <collision edge="bottom"><trigger action="land" /></collision>
             </collisions>
             <actions>
@@ -201,7 +201,7 @@
                 <settle />
                 <play sound="land" />
                 <set variable="status.over">1</set>
-                <send object="pieces" from="next" into="board"><column>3</column><row>1</row></send>
+                <send object="pieces" from="next" into="board"><column>4</column><row>1</row></send>
                 <spawn object="pieces" into="next"><random /></spawn>
                 <set variable="status.over">0</set>
               </action>
@@ -209,23 +209,23 @@
             <timers>
               <timer><every>status.gravity</every><hop direction="down" /></timer>
             </timers>
-            <group name="column">
+            <group name="rod">
               <shape>
-                <row>j</row>
-                <row>j</row>
-                <row>j</row>
+                <row>o</row>
+                <row>o</row>
+                <row>o</row>
               </shape>
             </group>
           </group>
 
           <!-- three or more alike in a line go; what is above drops; again -->
           <checks>
-            <line class="jewel">
+            <line class="bead">
               <atleast>3</atleast>
               <clear />
               <fall />
               <inc variable="status.lines" />
-              <inc variable="status.score"><multiply><value>30</value><value>status.level</value></multiply></inc>
+              <inc variable="status.score"><multiply><value>25</value><value>status.level</value></multiply></inc>
               <play sound="match" />
             </line>
           </checks>
@@ -245,18 +245,18 @@
           <play sound="over" />
           <push state="over" />
         </condition>
-        <!-- every ten lines: the next level, faster -->
+        <!-- every eight matches: the next level, faster -->
         <condition object="status" variable="lines">
           <atleast>status.next</atleast>
           <inc variable="status.level" />
-          <inc variable="status.next">10</inc>
-          <set variable="status.gravity"><multiply><value>status.gravity</value><value>0.85</value></multiply></set>
+          <inc variable="status.next">8</inc>
+          <set variable="status.gravity"><multiply><value>status.gravity</value><value>0.8</value></multiply></set>
         </condition>
       </conditions>
       <timers>
         <timer>
           <after>0</after>
-          <spawn object="pieces"><random /><column>3</column><row>1</row></spawn>
+          <spawn object="pieces"><random /><column>4</column><row>1</row></spawn>
           <spawn object="pieces" into="next"><random /></spawn>
         </timer>
       </timers>
@@ -278,7 +278,7 @@
     <state name="over">
       <objects>
         <object name="message">
-          <sprite><text style="banner"><content>GAME OVER</content><color>red</color></text></sprite>
+          <sprite><text style="banner"><content>NO ROOM</content><color>red</color></text></sprite>
           <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
         </object>
       </objects>
@@ -292,15 +292,16 @@
     </state>
   </states>
   <sounds>
-    <sound name="cycle"><note pitch="A5">0.02</note></sound>
-    <sound name="land" wave="triangle"><note pitch="D3">0.06</note></sound>
-    <sound name="match">
-      <note pitch="E5">0.04</note>
-      <note pitch="A5">0.04</note>
-      <note pitch="E6">0.08</note>
+    <sound name="cycle" wave="triangle"><note pitch="G5">0.03</note></sound>
+    <sound name="land"><note pitch="G2">0.05</note></sound>
+    <sound name="match" wave="triangle">
+      <note pitch="C6">0.03</note>
+      <note pitch="G5">0.03</note>
+      <note pitch="C6">0.03</note>
+      <note pitch="G6">0.08</note>
     </sound>
-    <sound name="over" wave="triangle">
-      <note pitch="A4" to="A1">0.9</note>
+    <sound name="over">
+      <note pitch="C5" to="C2">1.1</note>
     </sound>
   </sounds>
 </game>

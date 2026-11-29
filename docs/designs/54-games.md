@@ -76,6 +76,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | Was | Now | What changed |
 |---|---|---|
 | a falling-shapes puzzle | `quadfall` | a glass well twelve by eighteen, shapes of four pebbles drawn as discs, its own colours, pace and tunes |
+| a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Pac-Man
 

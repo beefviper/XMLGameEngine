@@ -552,22 +552,22 @@ TEST_CASE("A group of groups picking one character is any of them in a shape", "
 	}
 }
 
-TEST_CASE("Columns plays: a column comes in, cycles, lands and the next comes", "[cells][columns]")
+TEST_CASE("Bead Drop plays: a rod comes in, turns its beads, lands and the next comes", "[cells][beaddrop]")
 {
-	Played play("descriptions/columns.xml");
+	Played play("descriptions/beaddrop.xml");
 	play.tap(KeyCode::Num1);
 	play.frames(2);
 	CHECK(play.state() == "playing");
 
-	Object* column = falling(play.game);
-	REQUIRE(column);
-	REQUIRE(play.game.cellPart(*column).shapeParts.size() == 3);
-	const std::string name = column->name;
-	const std::string top = play.game.cellPart(*column).shapeParts.front();
+	Object* rod = falling(play.game);
+	REQUIRE(rod);
+	REQUIRE(play.game.cellPart(*rod).shapeParts.size() == 3);
+	const std::string name = rod->name;
+	const std::string top = play.game.cellPart(*rod).shapeParts.front();
 	play.tap(KeyCode::W);
 	play.frames(1);
 	CHECK(play.game.cellPart(*falling(play.game)).shapeParts[1] == top);
-	// E cycles the same way, Q back: the top jewel is in the middle, then back on top.
+	// E turns the same way, Q back: the top bead is in the middle, then back on top.
 	play.tap(KeyCode::E);
 	play.frames(1);
 	CHECK(play.game.cellPart(*falling(play.game)).shapeParts[2] == top);
@@ -577,8 +577,8 @@ TEST_CASE("Columns plays: a column comes in, cycles, lands and the next comes", 
 	play.frames(1);
 	CHECK(play.game.cellPart(*falling(play.game)).shapeParts[0] == top);
 
-	// Left to fall, it lands within thirteen rows' time, and the next comes.
-	for (int i = 0; i < 13 * 50 && falling(play.game) && falling(play.game)->name == name; ++i) { play.frames(1); }
+	// Left to fall, it lands within twelve rows' time, and the next comes.
+	for (int i = 0; i < 12 * 50 && falling(play.game) && falling(play.game)->name == name; ++i) { play.frames(1); }
 	REQUIRE(falling(play.game));
 	CHECK(falling(play.game)->name != name);
 	// Three alike in the column are cleared as they land.

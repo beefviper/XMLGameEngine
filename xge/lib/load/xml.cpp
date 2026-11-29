@@ -2131,7 +2131,7 @@ namespace xge
 			// character it picks.
 			const MapLayout* map = nullptr;
 			// On a map of cells: the character a group around it picks for
-			// all its members (Columns' jewels), each waiting to be spawned.
+			// all its members (Bead Drop's beads), each waiting to be spawned.
 			char character = '\0';
 		};
 

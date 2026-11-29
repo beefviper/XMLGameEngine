@@ -50,7 +50,7 @@
 
 ## Cells
 
-The grid puzzles (Quadfall, Columns, Snake, Centipede, Capsules) needed pieces that move a cell at a time, turn, settle, and a playfield that answers questions ("is this row full").
+The grid puzzles (Quadfall, Bead Drop, Snake, Centipede, Capsules) needed pieces that move a cell at a time, turn, settle, and a playfield that answers questions ("is this row full").
 
 - **Folded into `<map>`** rather than a new `<grid>`: a map is already a grid with tile size and position, and Pac-Man's walkers already ask whether the next tile is a wall. A map gains `<columns>`/`<rows>`, a `<cells />` switch, `<checks>`, spawning into a cell, live `column`/`row`. Code: `game/cells.cpp`.
 - **A piece waiting:** a piece on a cell map that picks no tile is out of play until a `<spawn>` with `<column>`/`<row>`; `<random />` picks a member.
@@ -62,4 +62,4 @@ The grid puzzles (Quadfall, Columns, Snake, Centipede, Capsules) needed pieces t
 - **Snake:** `<go>` on cells, `<chain object>` (links drawn in the rows, kept as a list), `<grow />`, `<spawn><free />`. Eating needed no word: a refused step whose touch removes the blocker goes on.
 - **Centipede:** `<split />` cuts a chain and the link behind becomes a head. Turning is a refused step whose rules `<reverse />` and hop down. `<through />` makes a refused step anyway, sharing the cell, so heads are never stuck. The player's zone is a row of undrawn pieces.
 - **Capsules:** two-cell shapes stay joined once settled and fall together; `<joins>` gives a look by where the other half lies; `<line><straight /><alike variable="hue" />` matches across classes; `<fall class="pill" />` lets only halves fall.
-- Open: hold, lock delay, ghost piece, hidden rows, a bag of seven, scoring by rows at once, chain rounds for Columns, gliding between cells, wrapping chains, the flea, spider and scorpion.
+- Open: hold, lock delay, ghost piece, hidden rows, a bag of seven, scoring by rows at once, chain rounds for Bead Drop, gliding between cells, wrapping chains, the flea, spider and scorpion.

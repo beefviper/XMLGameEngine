@@ -2156,7 +2156,7 @@
       <xs:element name="slide" type="slideType" />
       <xs:element name="cycle">
         <xs:annotation>
-          <xs:documentation><![CDATA[cycle: on a map with <cells />, a shape's cells each move on to the next cell of its outline, in reading order, the last to the first (Columns' jewels); direction="backward" the other way]]></xs:documentation>
+          <xs:documentation><![CDATA[cycle: on a map with <cells />, a shape's cells each move on to the next cell of its outline, in reading order, the last to the first (Bead Drop's beads); direction="backward" the other way]]></xs:documentation>
         </xs:annotation>
         <xs:complexType>
           <xs:attribute name="direction" type="cycleDirectionType" />

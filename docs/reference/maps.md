@@ -85,7 +85,7 @@ A map with `<cells />` is a playfield such as Quadfall's well: pieces move a who
 - **In the middle of its cell.** A piece sits centred in its cell, and stays centred when `<become>` gives it a look of another size (a square that opens to show a number).
 - **A piece waiting.** A group or object that picks no character, or one on no tile, is a piece out of play (`board.cyan`) until spawned into a cell.
 - **Spawning into a cell**: `<spawn object="pieces"><random /><column>4</column><row>1</row></spawn>`. Column and row count from 1; left out, they are the spawner's cell. `<free />` is a free cell at random (`<free><below>6</below></free>`: under row 6). `<random />` picks one member of a group. A spawn into a taken cell or off the map is refused.
-- **A `<shape>`** is a piece of several cells drawn as rows; each character is the map's piece that picks it, `.` is no cell. A group of groups may pick one character for all of them: a shape's cell of that character is any one at random (Columns' jewels). Live numbers `column` and `row` are a piece's cell.
+- **A `<shape>`** is a piece of several cells drawn as rows; each character is the map's piece that picks it, `.` is no cell. A group of groups may pick one character for all of them: a shape's cell of that character is any one at random (Bead Drop's beads). Live numbers `column` and `row` are a piece's cell.
 
 ### Tall cells
 
@@ -99,7 +99,7 @@ A map with `<cells />` is a playfield such as Quadfall's well: pieces move a who
 | `<move direction="left">12<wait>0.2</wait></move>` | held: one step, waits, then 12 cells a second |
 | `<slide direction="down" />` | cell by cell at once until refused (Quadfall's hard drop). `class="tile"`: every piece of that class, the one nearest that way first; refused if none moved (Doubles) |
 | `<turn direction="clockwise" />` | a quarter turn of a shape, once a press |
-| `<cycle />` | each cell of a shape moves on along its outline (Columns); `direction="backward"` the other way |
+| `<cycle />` | each cell of a shape moves on along its outline (Bead Drop); `direction="backward"` the other way |
 | `<go direction="up">8</go>` | keeps going 8 cells a second until another `<go>` |
 
 - **A refused move is a touch.** A step into a taken cell or off the map is not made, and runs both sides' rules: `<collision class="block" side="bottom">`, `<collision edge="bottom">`. If the rules take away what was in the way (`<despawn />`), the step goes on: that is how Snake eats. A [`<through />`](commands.md#touching) makes the step into the taken cell anyway, the two sharing it.
@@ -127,7 +127,7 @@ Asked after each settle or put:
 | Check | Finds | Then |
 |---|---|---|
 | `<full class="block">` | each row whose every cell holds that class | its commands run once a row, bottom up; `<clear />` takes the row away, `<collapse />` brings everything above down a row |
-| `<line class="jewel"><atleast>3</atleast>` | every line of that many alike, across, down or slanting (`<straight />`: no slants) | its commands run once for all; asked again until nothing is taken (chains) |
+| `<line class="bead"><atleast>3</atleast>` | every line of that many alike, across, down or slanting (`<straight />`: no slants) | its commands run once for all; asked again until nothing is taken (chains) |
 
 - Alike is the same group (a copy is of its piece's group), or with `<alike variable="hue" />` the same value of that variable.
 - `<fall />` drops every loose piece down its column; `<fall class="pill" />` only that class, the rest holding things up.

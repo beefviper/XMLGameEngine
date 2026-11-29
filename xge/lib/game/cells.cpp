@@ -687,7 +687,7 @@ namespace xge
 	void CellMaps::askLines(const Object::CellCheck& check, Name map, int columns, int rows, CommandExecutor& executor)
 	{
 		// Every line of so many alike at once, then again on what its
-		// commands leave (a fall makes new lines: Columns' chains), until
+		// commands leave (a fall makes new lines: Bead Drop's chains), until
 		// there is none or nothing is taken away.
 		for (int round = 0; round < columns * rows; ++round)
 		{
