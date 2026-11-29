@@ -78,6 +78,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a falling-shapes puzzle | `quadfall` | a glass well twelve by eighteen, shapes of four pebbles drawn as discs, its own colours, pace and tunes |
 | a dot-eating maze chase | `crumbs` | a mouse, four cats and a kitchen maze of its own, crumbs, cheese and a cookie, its own pictures and tunes |
 | a worm-and-mushroom shooter | `mossworm` | a worm through a bed of stones of its own layout, a gardener throwing seeds, stones worn to nothing as discs, its own colours, picture and tunes |
+| a dark-mansion search by match light | `darkmanor` | a candle flame in a shuttered manor, rats, moths and a shade, a three-part locket, its own colours, pictures and tunes |
 | a castle-and-dragons quest | `threekeys` | a round hero, a sun tower and a moon tower, two trolls, three keys (the star key brought home wins), its own pictures and tunes |
 | a robot-maze shooter | `robothalls` | a scout in the halls of a robot works, live-wire walls, robots of its own drawing, a spiked warden, its own words and tunes |
 | a jungle runner of many screens | `vinerun` | an explorer in an overgrown temple garden, stone wheels, a mud pit, hippos in a pool, a thorn bush, a spider in the crypt, four relics, its own pictures and tunes |
@@ -152,7 +153,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 | Cube Hop | diagonal hops, a map stack | more rounds, more kinds of enemy |
 | Yars' Revenge | `<seek>` | the ghost of Yar |
 | Tennis | altitude, shadows, a computer player | serving, the net stopping a low ball |
-| Haunted House | light and dark | the scepter, the nine variations |
+| Dark Manor | light and dark | a second treasure to guard, harder floors |
 | Fishing Derby | values read when used, tethers | the shark's dive |
 | Prism Fall's pylons | `<hole>` | shards eating the pylons |
 
@@ -169,7 +170,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 - **Cube Hop.** Blocks touch only on their tops (`<solid char>`); Pip and the hornet touch by their feet (`<hitbox>`); the hornet `<hunt>`s by hops.
 - **Yars' Revenge.** The neutral zone is `unless="zone"`. The Zorlon cannon is out of play until revealed, so its action does nothing before.
 - **Tennis.** Each racket's rule checks the ball's `altitude`. Points are said with `<choose>`.
-- **Haunted House.** Light is a variable a match sets and a timer burns down. Floors are map scenes with stairs as ways.
+- **Dark Manor.** Light is a variable a match sets and a timer burns down. Floors are map scenes with stairs as ways.
 - **Fishing Derby.** The hook's `line` goes 0, 1, 2 so a rising hook takes no second fish; hooks are written before fish so their rule runs first.
 
 ### Cellar Pests

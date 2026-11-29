@@ -214,8 +214,8 @@ TEST_CASE("board moves, a swing and a light's pasts are parts of only the object
 		CHECK(checkers.game.parts().moves.size() > 0);
 		CHECK(checkers.game.parts().moves.size() < checkers.game.getCurrentObjects().size());
 	}
-	played::Played hauntedhouse("descriptions/hauntedhouse.xml");
-	CHECK(hauntedhouse.game.parts().lightPasts.size() > 0);
+	played::Played darkmanor("descriptions/darkmanor.xml");
+	CHECK(darkmanor.game.parts().lightPasts.size() > 0);
 }
 
 TEST_CASE("a path under way is a part of only the objects flying one", "[store][paths]")

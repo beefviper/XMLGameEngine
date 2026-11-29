@@ -1,20 +1,20 @@
-<!-- hauntedhouse.xml -->
+<!-- darkmanor.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Oct 17, 2026 -->
+<!-- date: Nov 29, 2026 -->
 
 <!--
-  Haunted House, after Atari's 1982 game for the 2600. You are a pair of eyes
-  in the dark mansion of old Zachary Graves: four floors joined by stairs,
-  each with walls of its own colour that show only close by, or for a moment
-  further off by the light of a match. The three pieces of an urn lie on the
-  upper floors, each in a room locked shut; the master key that opens them
-  lies on the ground floor. Find all three and bring them back to the door
-  you came in by. Tarantulas run at you along the halls, vampire bats flit
-  about them, and on the top floors the ghost of Zachary Graves himself comes
-  straight through the walls. Each one that reaches you costs a life (you
-  have nine) and blows out your match; so does the wind upstairs. Matches
-  are not limited, but every one struck counts against you.
+  Dark Manor: you are a candle flame carried through a shuttered manor at
+  midnight: four floors joined by stairs, each with walls of its own colour
+  that show only close by, or for a moment further off by the light of a
+  match. The three parts of a silver locket lie on the upper floors, each
+  in a room locked shut; the old key that opens them lies on the ground
+  floor. Find all three and bring them back to the door you came in by.
+  Rats run at you along the halls, moths flutter about them, and on the
+  top floors a shade comes straight through the walls. Each one that
+  reaches you costs a life (you have nine) and blows out your match; so
+  does the draught upstairs. Matches are not limited, but every one struck
+  counts against you.
 
   W A S D or the arrow keys walk, Space strikes a match (and starts and plays
   again), Pause pauses.
@@ -24,34 +24,34 @@
     wall, ^ the stairs up and v the stairs down (a way of the floor's own,
     <enter way>), and D marks where a locked door piece is put. Each
     floor's map takes the map piece "house" (its tile, place and walls) and
-    gives its rows, its stairs and the colour of its walls. The eyes pick
-    the key up by touching it (<carry />, so it goes with them up and down
-    the stairs), and a door opens to the eyes while the key is by them (its
-    rule's <condition distance>).
+    gives its rows, its stairs and the colour of its walls. The candle
+    picks the key up by touching it (<carry />, so it goes with it up and
+    down the stairs), and a door opens to the candle while the key is by
+    it (its rule's <condition distance>).
     The stairs of one floor are a few tiles from where the next floor's
-    lead back, so the eyes do not arrive on them.
+    lead back, so the candle does not arrive on them.
   * The creatures are pieces, each floor taking the ones it has and
-    saying where they start. The tarantula <hunt>s the eyes the shortest
-    way along the halls (<search />) and the bat <wander>s them (both
-    walk the floor's map, <maze>); the ghost <chase>s through the walls.
-    One that touches the eyes goes back to its start (<reset />), and
-    the eyes' own rule for class creature takes the life and shows their
-    look "scared": they flash red and blink, an animation played
-    <once />, then look as before.
-  * The eyes have a <light>, how far round them things can be seen; it does
-    not shine through the walls (<past class="wall" />). A match
-    puts it up (<set variable="player.light">), and a timer of the eyes
-    burns it back down, a little every tenth of a second.
+    saying where they start. The rat <hunt>s the candle the shortest way
+    along the halls (<search />) and the moth <wander>s them (both walk the
+    floor's map, <maze>); the shade <chase>s through the walls. One that
+    touches the candle goes back to its start (<reset />), and the
+    candle's own rule for class creature takes the life and shows its look
+    "scared": it flares red and gutters, an animation played <once />, then
+    looks as before.
+  * The candle has a <light>, how far round it things can be seen; it does
+    not shine through the walls (<past class="wall" />). A match puts it
+    up (<set variable="player.light">), and a timer of the candle burns it
+    back down, a little every tenth of a second.
   * The walls, the stairs and the creatures are <dark>unlit</dark>: drawn
-    only while a light reaches them. The key, the doors and the urn pieces
-    are <dark>unseen</dark>: once a light has found one it stays on the
-    map, as a fog of war.
-  * The win is a condition of all three pieces found and the eyes back at
-    the door they came in by (<condition distance=>).
+    only while a light reaches them. The key, the doors and the locket
+    parts are <dark>unseen</dark>: once a light has found one it stays on
+    the map, as a fog of war.
+  * The win is a condition of all three parts found and the candle back at
+    the door it came in by (<condition distance=>).
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Haunted House">
+  <window name="Dark Manor">
     <width>800</width>
     <height>600</height>
   </window>
@@ -62,15 +62,15 @@
     <variable name="match">260</variable>
   </variables>
   <styles>
-    <style name="banner"><size>90</size><color>orange</color></style>
+    <style name="banner"><size>90</size><color>gold</color></style>
     <style name="hud"><size>28</size><color>lightgrey</color></style>
     <style name="prompt"><size>40</size></style>
   </styles>
   <objects>
-    <!-- the tarantula: runs along the halls straight for the eyes -->
-    <object name="spider" class="creature">
+    <!-- the rat: runs along the halls straight for the candle -->
+    <object name="rat" class="creature">
       <sprite>
-        <bitmap from="spider" />
+        <bitmap from="rat" />
       </sprite>
       <position><x>0</x><y>0</y></position>
       <dark>unlit</dark>
@@ -82,10 +82,10 @@
         <timer><after>0</after><hunt object="player">54<search /></hunt></timer>
       </timers>
     </object>
-    <!-- the vampire bat: flits about the halls this way and that -->
-    <object name="bat" class="creature">
+    <!-- the moth: flutters about the halls this way and that -->
+    <object name="moth" class="creature">
       <sprite>
-        <bitmap from="bat" />
+        <bitmap from="moth" />
       </sprite>
       <position><x>0</x><y>0</y></position>
       <dark>unlit</dark>
@@ -97,10 +97,10 @@
         <timer><after>0</after><wander>96</wander></timer>
       </timers>
     </object>
-    <!-- the ghost of Zachary Graves: drifts through the walls toward the eyes -->
-    <object name="ghost" class="creature">
+    <!-- the shade: drifts through the walls toward the candle -->
+    <object name="shade" class="creature">
       <sprite>
-        <bitmap from="ghost" />
+        <bitmap from="shade" />
       </sprite>
       <position><x>0</x><y>0</y></position>
       <dark>unlit</dark>
@@ -114,7 +114,7 @@
         </timer>
       </timers>
     </object>
-    <!-- a locked door: opens to the eyes while the key is by them -->
+    <!-- a locked door: opens to the candle while the key is by it -->
     <object name="door" class="door">
       <sprite><rectangle><width><divide><value>tile</value><value>4</value></divide></width><height>tile</height><color>cyan</color></rectangle></sprite>
       <position><x>0</x><y>0</y></position>
@@ -127,21 +127,21 @@
         </collision>
       </collisions>
     </object>
-    <!-- the wind upstairs: blows out the match now and then -->
-    <object name="wind">
+    <!-- the draught upstairs: blows out the match now and then -->
+    <object name="draught">
       <position><x>0</x><y>0</y></position>
       <timers>
         <timer>
           <every><random><min>5</min><max>10</max></random></every>
           <set variable="player.light">near</set>
-          <play sound="wind" />
+          <play sound="draught" />
         </timer>
       </timers>
     </object>
-    <!-- the pieces of the urn, one on each upper floor -->
-    <group name="urn" class="urn">
+    <!-- the parts of the locket, one on each upper floor -->
+    <group name="locket" class="locket">
       <sprite>
-        <bitmap from="urn" />
+        <bitmap from="locket" />
       </sprite>
       <position><x>0</x><y>0</y></position>
       <dark>unseen</dark>
@@ -158,7 +158,7 @@
       <tile><width>tile</width><height>tile</height></tile>
       <position><x>0</x><y>tile</y></position>
       <group name="walls" char="#" class="wall">
-        <sprite><rectangle><width>tile</width><height>tile</height><color>purple</color></rectangle></sprite>
+        <sprite><rectangle><width>tile</width><height>tile</height><color>brown</color></rectangle></sprite>
         <dark>unlit</dark>
         <collisions />
       </group>
@@ -174,7 +174,7 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>HAUNTED HOUSE</content></text></sprite>
+          <sprite><text style="banner"><content>DARK MANOR</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-80</offset></centered></y></position>
         </object>
         <object name="start">
@@ -189,7 +189,7 @@
 
     <state name="playing">
       <objects>
-        <!-- the eyes: always seen, and they light a little round them -->
+        <!-- the candle: always seen, and it lights a little round it -->
         <object name="player">
           <sprite name="open">
             <bitmap from="player" />
@@ -200,7 +200,7 @@
           <sprite name="red">
             <bitmap from="player-red" />
           </sprite>
-          <!-- caught: the eyes flash red and blink, once -->
+          <!-- caught: the flame flares red and gutters, once -->
           <animation name="scared">
             <seconds>0.1</seconds>
             <once />
@@ -223,8 +223,8 @@
             <collision class="wall"><stop /></collision>
             <collision class="door"><stop /></collision>
             <collision class="key"><carry /></collision>
-            <collision class="urn">
-              <inc variable="player.urns" />
+            <collision class="locket">
+              <inc variable="player.parts" />
               <play sound="found" />
             </collision>
             <collision class="creature">
@@ -257,7 +257,7 @@
           <variables>
             <variable name="matches">0</variable>
             <variable name="lives">9</variable>
-            <variable name="urns">0</variable>
+            <variable name="parts">0</variable>
           </variables>
           <timers>
             <timer>
@@ -278,8 +278,8 @@
               <number>player.matches</number>
               <content>LIVES</content>
               <number>player.lives</number>
-              <content>URN</content>
-              <number>player.urns</number>
+              <content>LOCKET</content>
+              <number>player.parts</number>
               <content>OF 3</content>
             </text>
           </sprite>
@@ -315,7 +315,7 @@
                 <dark>unlit</dark>
                 <collisions />
               </group>
-              <!-- the door to the outside, where the urn must come -->
+              <!-- the door to the outside, where the locket must come -->
               <object name="entrance" char="E">
                 <sprite><rectangle><width>tile</width><height><divide><value>tile</value><value>4</value></divide></height><color>brown</color></rectangle></sprite>
               </object>
@@ -328,7 +328,7 @@
                 <collisions />
               </object>
             </map>
-            <object name="spider"><position><x>
+            <object name="rat"><position><x>
               <add>
                 <value><multiply><value>tile</value><value>15</value></multiply></value>
                 <value>8</value>
@@ -364,7 +364,7 @@
               <row>#        ##        #</row>
               <row>#    #         #   #</row>
               <row>####################</row>
-              <group name="walls"><sprite><rectangle><width>tile</width><height>tile</height><color>blue</color></rectangle></sprite></group>
+              <group name="walls"><sprite><rectangle><width>tile</width><height>tile</height><color>darkblue</color></rectangle></sprite></group>
               <group name="upstairs" char="^" class="up">
                 <sprite><bitmap from="upstairs" /></sprite>
                 <dark>unlit</dark>
@@ -393,7 +393,7 @@
                 <value>12</value>
               </add>
             </y></position></object>
-            <object name="spider"><position><x>
+            <object name="rat"><position><x>
               <add>
                 <value><multiply><value>tile</value><value>17</value></multiply></value>
                 <value>8</value>
@@ -404,7 +404,7 @@
                 <value>12</value>
               </add>
             </y></position></object>
-            <object name="bat"><position><x>
+            <object name="moth"><position><x>
               <add>
                 <value><multiply><value>tile</value><value>9</value></multiply></value>
                 <value>8</value>
@@ -440,7 +440,7 @@
               <row>#      #       #   #</row>
               <row>#      #       #   #</row>
               <row>####################</row>
-              <group name="walls"><sprite><rectangle><width>tile</width><height>tile</height><color>forestgreen</color></rectangle></sprite></group>
+              <group name="walls"><sprite><rectangle><width>tile</width><height>tile</height><color>darkgreen</color></rectangle></sprite></group>
               <group name="upstairs" char="^" class="up">
                 <sprite><bitmap from="stairs" /></sprite>
                 <dark>unlit</dark>
@@ -458,7 +458,7 @@
                 <value>15</value>
               </add>
             </x><y><multiply><value>tile</value><value>6</value></multiply></y></position></object>
-            <object name="wind" />
+            <object name="draught" />
             <object name="piece2"><position><x>
               <add>
                 <value><multiply><value>tile</value><value>5</value></multiply></value>
@@ -470,7 +470,7 @@
                 <value>12</value>
               </add>
             </y></position></object>
-            <object name="bat"><position><x>
+            <object name="moth"><position><x>
               <add>
                 <value><multiply><value>tile</value><value>13</value></multiply></value>
                 <value>8</value>
@@ -481,7 +481,7 @@
                 <value>14</value>
               </add>
             </y></position></object>
-            <object name="ghost"><position><x>
+            <object name="shade"><position><x>
               <add>
                 <value><multiply><value>tile</value><value>17</value></multiply></value>
                 <value>8</value>
@@ -516,7 +516,7 @@
               <row>#                  #</row>
               <row>#   #     ##     # #</row>
               <row>####################</row>
-              <group name="walls"><sprite><rectangle><width>tile</width><height>tile</height><color>red</color></rectangle></sprite></group>
+              <group name="walls"><sprite><rectangle><width>tile</width><height>tile</height><color>purple</color></rectangle></sprite></group>
               <group name="downstairs" char="v" class="down">
                 <sprite><bitmap from="downstairs" /></sprite>
                 <dark>unlit</dark>
@@ -532,7 +532,7 @@
                 </add>
               </y></position>
             </object>
-            <object name="wind" />
+            <object name="draught" />
             <object name="piece3"><position><x>
               <add>
                 <value><multiply><value>tile</value><value>10</value></multiply></value>
@@ -544,7 +544,7 @@
                 <value>12</value>
               </add>
             </y></position></object>
-            <object name="spider"><position><x>
+            <object name="rat"><position><x>
               <add>
                 <value><multiply><value>tile</value><value>2</value></multiply></value>
                 <value>8</value>
@@ -555,7 +555,7 @@
                 <value>12</value>
               </add>
             </y></position></object>
-            <object name="bat"><position><x>
+            <object name="moth"><position><x>
               <add>
                 <value><multiply><value>tile</value><value>9</value></multiply></value>
                 <value>8</value>
@@ -566,7 +566,7 @@
                 <value>14</value>
               </add>
             </y></position></object>
-            <object name="ghost"><position><x>
+            <object name="shade"><position><x>
               <add>
                 <value><multiply><value>tile</value><value>1</value></multiply></value>
                 <value>8</value>
@@ -589,8 +589,8 @@
         <input><button>d</button><button>right</button><trigger object="player" action="right" /></input>
       </inputs>
       <conditions>
-        <!-- the whole urn, carried out of the door it came in by -->
-        <condition object="player" variable="urns"><atleast>3</atleast>
+        <!-- the whole locket, carried back to the door it came in by -->
+        <condition object="player" variable="parts"><atleast>3</atleast>
           <condition object="player" distance="entrance"><below><multiply><value>tile</value><value>1.5</value></multiply></below>
             <become object="over.message" sprite="won" />
             <push state="over" />
@@ -621,8 +621,8 @@
     <state name="over">
       <objects>
         <object name="message">
-          <sprite name="lost"><text style="banner"><content>THE HOUSE WINS</content><color>red</color></text></sprite>
-          <sprite name="won"><text style="banner"><content>THE URN IS WHOLE</content><color>yellow</color></text></sprite>
+          <sprite name="lost"><text style="banner"><content>THE MANOR WINS</content><color>red</color></text></sprite>
+          <sprite name="won"><text style="banner"><content>THE LOCKET IS WHOLE</content><color>gold</color></text></sprite>
           <position><x><centered /></x><y><subtract><value><window><y><center /></y></window></value><value>150</value></subtract></y></position>
         </object>
       </objects>
@@ -638,75 +638,84 @@
   <sounds>
     <sound name="strike" wave="noise">
       <volume>0.3</volume>
-      <note pitch="3000" to="800">0.2</note>
+      <note pitch="2500" to="600">0.25</note>
     </sound>
-    <sound name="found" wave="square">
+    <sound name="found" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="E5">0.08</note>
+      <note pitch="B5">0.14</note>
+    </sound>
+    <sound name="caught" wave="square">
       <volume>0.2</volume>
-      <note pitch="C5">0.08</note>
-      <note pitch="G5">0.12</note>
+      <note pitch="F3" to="B2">0.45</note>
     </sound>
-    <sound name="caught" wave="triangle">
-      <volume>0.4</volume>
-      <note pitch="A3" to="A2">0.5</note>
-    </sound>
-    <sound name="stairs" wave="square">
-      <volume>0.15</volume>
-      <note pitch="C4">0.06</note>
-      <note pitch="E4">0.06</note>
-      <note pitch="G4">0.06</note>
-    </sound>
-    <sound name="unlock" wave="square">
-      <volume>0.2</volume>
-      <note pitch="G4">0.06</note>
-      <note pitch="G5">0.1</note>
-    </sound>
-    <sound name="wind" wave="noise">
+    <sound name="stairs" wave="triangle">
       <volume>0.25</volume>
-      <note pitch="400" to="1200">0.4</note>
-      <note pitch="1200" to="300">0.5</note>
+      <note pitch="D4">0.06</note>
+      <note pitch="F4">0.06</note>
+      <note pitch="A4">0.06</note>
+    </sound>
+    <sound name="unlock" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="A4">0.06</note>
+      <note pitch="E5">0.1</note>
+    </sound>
+    <sound name="draught" wave="noise">
+      <volume>0.25</volume>
+      <note pitch="300" to="900">0.5</note>
+      <note pitch="900" to="200">0.6</note>
     </sound>
   </sounds>
   <pictures>
-    <bitmap name="spider">
-      <row>*.*..*.*</row><row>.******.</row><row>********</row><row>.******.</row><row>*.*..*.*</row>
+    <bitmap name="rat">
+      <row>.....**.</row><row>*.*****w</row><row>.*******</row><row>..******</row><row>..*..*..</row>
       <scale>3</scale>
-      <color>orange</color>
+      <color>lightgrey</color>
+      <color char="w">red</color>
     </bitmap>
-    <bitmap name="bat">
-      <row>*......*</row><row>**.**.**</row><row>.******.</row><row>...**...</row>
+    <bitmap name="moth">
+      <row>**....**</row><row>***..***</row><row>.******.</row><row>**.**.**</row>
       <scale>3</scale>
-      <color>magenta</color>
+      <color>peach</color>
     </bitmap>
-    <bitmap name="ghost">
-      <row>..****..</row><row>.******.</row><row>**.**.**</row><row>********</row><row>********</row><row>*.*..*.*</row>
-      <scale>3</scale>
-    </bitmap>
-    <bitmap name="urn">
-      <row>.****.</row><row>******</row><row>.****.</row><row>..**..</row><row>.****.</row>
-      <scale>3</scale>
-      <color>yellow</color>
-    </bitmap>
-    <bitmap name="player">
-      <row>**..**</row><row>*.**.*</row><row>**..**</row>
-      <scale>3</scale>
-    </bitmap>
-    <bitmap name="player-shut">
-      <row>......</row><row>******</row><row>......</row>
-      <scale>3</scale>
-    </bitmap>
-    <bitmap name="player-red">
-      <row>**..**</row><row>*.**.*</row><row>**..**</row>
-      <scale>3</scale>
-      <color>red</color>
-    </bitmap>
-    <bitmap name="stairs"><row>...*</row><row>..**</row><row>.***</row><row>****</row><scale>8</scale><color>brown</color></bitmap>
-    <bitmap name="key">
-      <row>.**.....</row><row>*..*****</row><row>.**..*.*</row>
+    <bitmap name="shade">
+      <row>..****..</row><row>.*.**.*.</row><row>.******.</row><row>********</row><row>.******.</row><row>**.**.**</row>
       <scale>3</scale>
       <color>cyan</color>
     </bitmap>
-    <bitmap name="upstairs"><row>*...</row><row>**..</row><row>***.</row><row>****</row><scale>8</scale><color>brown</color></bitmap>
-    <bitmap name="downstairs"><row>****</row><row>.***</row><row>..**</row><row>...*</row><scale>8</scale><color>brown</color></bitmap>
-    <bitmap name="downstairs2"><row>****</row><row>***.</row><row>**..</row><row>*...</row><scale>8</scale><color>brown</color></bitmap>
+    <bitmap name="locket">
+      <row>..**..</row><row>.*..*.</row><row>******</row><row>**ww**</row><row>.****.</row>
+      <scale>3</scale>
+      <color>lightgrey</color>
+      <color char="w">cyan</color>
+    </bitmap>
+    <bitmap name="player">
+      <row>..**..</row><row>.*yy*.</row><row>..ww..</row>
+      <scale>3</scale>
+      <color>orange</color>
+      <color char="y">yellow</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="player-shut">
+      <row>......</row><row>..**..</row><row>..ww..</row>
+      <scale>3</scale>
+      <color>orange</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="player-red">
+      <row>..**..</row><row>.****.</row><row>..ww..</row>
+      <scale>3</scale>
+      <color>red</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="stairs"><row>...*</row><row>..**</row><row>.***</row><row>****</row><scale>8</scale><color>grey</color></bitmap>
+    <bitmap name="key">
+      <row>.**.....</row><row>*..*****</row><row>.**..*.*</row>
+      <scale>3</scale>
+      <color>gold</color>
+    </bitmap>
+    <bitmap name="upstairs"><row>*...</row><row>**..</row><row>***.</row><row>****</row><scale>8</scale><color>grey</color></bitmap>
+    <bitmap name="downstairs"><row>****</row><row>.***</row><row>..**</row><row>...*</row><scale>8</scale><color>grey</color></bitmap>
+    <bitmap name="downstairs2"><row>****</row><row>***.</row><row>**..</row><row>*...</row><scale>8</scale><color>grey</color></bitmap>
   </pictures>
 </game>

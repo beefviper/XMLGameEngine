@@ -5,7 +5,7 @@
 //
 // Catch2 tests for <light> and <dark>: what is dark is drawn only where a
 // light reaches it, or, unseen, from the first time one does; then the dark
-// house of games/descriptions/hauntedhouse.xml.
+// manor of games/descriptions/darkmanor.xml.
 
 #include "played.h"
 
@@ -111,24 +111,24 @@ TEST_CASE("a <dark> is unlit or unseen, and a <light> reaches 0 or more", "[dark
 
 namespace
 {
-	// Haunted House started, one frame played. Tiles are 40 pixels and the
+	// Dark Manor started, one frame played. Tiles are 40 pixels and the
 	// floor's map starts a tile down the window.
-	struct House : Played
+	struct Manor : Played
 	{
-		House() : Played("descriptions/hauntedhouse.xml")
+		Manor() : Played("descriptions/darkmanor.xml")
 		{
 			tap(KeyCode::Num1);
 			frames(1);
 		}
 
-		Object& eyes() { return get("player"); }
-		float variable(const char* name) { return eyes().variable.at(name); }
+		Object& candle() { return get("player"); }
+		float variable(const char* name) { return candle().variable.at(name); }
 		std::string floor() { return game.currentScene("playing"); }
 
-		// Puts the eyes in the middle of a tile of the map, column and row.
+		// Puts the candle in the middle of a tile of the map, column and row.
 		void place(int column, int row)
 		{
-			eyes().position = { static_cast<float>(column) * 40.0f + 11.0f, static_cast<float>(row + 1) * 40.0f + 15.0f };
+			candle().position = { static_cast<float>(column) * 40.0f + 11.0f, static_cast<float>(row + 1) * 40.0f + 15.0f };
 		}
 
 		void walk(KeyCode key, int count)
@@ -163,14 +163,14 @@ namespace
 	};
 }
 
-TEST_CASE("hauntedhouse.xml: the walls show near the eyes, and a match shows more, burns down and is counted", "[dark][hauntedhouse]")
+TEST_CASE("darkmanor.xml: the walls show near the candle, and a match shows more, burns down and is counted", "[dark][darkmanor]")
 {
-	House play;
+	Manor play;
 	REQUIRE(play.state() == "playing");
 	CHECK(play.floor() == "playing.floor1");
 	CHECK(play.variable("lives") == Approx(9));
 
-	// Beside the eyes at the door the walls are lit; across the house they are dark.
+	// Beside the candle at the door the walls are lit; across the manor they are dark.
 	const int bySelf = play.lit("wall");
 	CHECK(bySelf > 0);
 	CHECK(bySelf < 10);
@@ -178,29 +178,29 @@ TEST_CASE("hauntedhouse.xml: the walls show near the eyes, and a match shows mor
 	// A match lights much further, and burns down again.
 	play.tap(KeyCode::Space);
 	play.frames(1);
-	CHECK(play.eyes().light == Approx(260));
+	CHECK(play.candle().light == Approx(260));
 	CHECK(play.variable("matches") == Approx(1));
 	CHECK(play.lit("wall") > bySelf * 2);
 	play.frames(300);
-	CHECK(play.eyes().light == Approx(40));
+	CHECK(play.candle().light == Approx(40));
 	CHECK(play.lit("wall") == bySelf);
 
 	// There are always more matches; each one counts.
 	for (int i = 0; i < 12; ++i) { play.tap(KeyCode::Space); }
 	CHECK(play.variable("matches") == Approx(13));
-	CHECK(play.eyes().light > 200);
+	CHECK(play.candle().light > 200);
 }
 
-TEST_CASE("hauntedhouse.xml: the stairs lead up and down the four floors, each walls of its own colour", "[dark][hauntedhouse]")
+TEST_CASE("darkmanor.xml: the stairs lead up and down the four floors, each walls of its own colour", "[dark][darkmanor]")
 {
-	House play;
+	Manor play;
 	play.stillCreatures();
 	const std::string groundWall = play.get("playing.floor1.house.walls.1").drawn.picture->color;
 
 	play.climb(18);
 	REQUIRE(play.floor() == "playing.floor2");
 	CHECK(play.get("playing.floor2.house.walls.1").drawn.picture->color != groundWall);
-	// Up the stairs the eyes are where they were, which on this floor is no stairs.
+	// Up the stairs the candle is where it was, which on this floor is no stairs.
 	play.frames(30);
 	CHECK(play.floor() == "playing.floor2");
 
@@ -217,14 +217,14 @@ TEST_CASE("hauntedhouse.xml: the stairs lead up and down the four floors, each w
 	CHECK(play.floor() == "playing.floor3");
 }
 
-TEST_CASE("hauntedhouse.xml: the key goes with the eyes and opens a locked door, and an urn piece found stays on the map", "[dark][hauntedhouse]")
+TEST_CASE("darkmanor.xml: the key goes with the candle and opens a locked door, and a locket part found stays on the map", "[dark][darkmanor]")
 {
-	House play;
+	Manor play;
 	play.stillCreatures();
 
-	// A locked door stops the eyes without the key.
+	// A locked door stops the candle without the key.
 	{
-		House keyless;
+		Manor keyless;
 		keyless.stillCreatures();
 		keyless.climb(18);
 		REQUIRE(keyless.floor() == "playing.floor2");
@@ -232,7 +232,7 @@ TEST_CASE("hauntedhouse.xml: the key goes with the eyes and opens a locked door,
 		keyless.place(14, 5);
 		keyless.walk(KeyCode::A, 40);
 		CHECK(keyless.get("playing.floor2.door").isVisible);
-		CHECK(keyless.eyes().position.x > 12 * 40.0f);
+		CHECK(keyless.candle().position.x > 12 * 40.0f);
 	}
 
 	// The key, picked up on the ground floor, is carried up the stairs.
@@ -243,7 +243,7 @@ TEST_CASE("hauntedhouse.xml: the key goes with the eyes and opens a locked door,
 	REQUIRE(play.floor() == "playing.floor2");
 	CHECK(play.game.isShown(key));
 
-	// The door of the locked room opens to the eyes with the key.
+	// The door of the locked room opens to the candle with the key.
 	Object& door = play.get("playing.floor2.door");
 	REQUIRE(door.isVisible);
 	play.stillCreatures();
@@ -251,7 +251,7 @@ TEST_CASE("hauntedhouse.xml: the key goes with the eyes and opens a locked door,
 	play.walk(KeyCode::A, 40);
 	CHECK_FALSE(door.isVisible);
 
-	// The piece inside: dark until a light finds it, then always seen.
+	// The part inside: dark until a light finds it, then always seen.
 	Object& piece = play.get("playing.floor2.piece1");
 	REQUIRE(piece.isVisible);
 	play.place(12, 7);
@@ -265,41 +265,41 @@ TEST_CASE("hauntedhouse.xml: the key goes with the eyes and opens a locked door,
 	CHECK_FALSE(piece.dark.hidden);
 	play.frames(300);
 	CHECK_FALSE(piece.dark.hidden);
-	play.eyes().position = { piece.position.x + 25.0f, piece.position.y };
+	play.candle().position = { piece.position.x + 25.0f, piece.position.y };
 	play.walk(KeyCode::A, 15);
-	CHECK(play.variable("urns") == Approx(1));
+	CHECK(play.variable("parts") == Approx(1));
 	CHECK_FALSE(piece.isVisible);
 }
 
-TEST_CASE("hauntedhouse.xml: a creature that reaches the eyes costs a life, makes them flash, blows out the match and goes back", "[dark][hauntedhouse]")
+TEST_CASE("darkmanor.xml: a creature that reaches the candle costs a life, makes it flare, blows out the match and goes back", "[dark][darkmanor]")
 {
-	House play;
-	Object& spider = play.get("playing.floor1.spider");
-	const Vector2f start = spider.position;
+	Manor play;
+	Object& rat = play.get("playing.floor1.rat");
+	const Vector2f start = rat.position;
 	play.frames(120);
-	CHECK(spider.position.x != start.x);
+	CHECK(rat.position.x != start.x);
 
 	play.tap(KeyCode::Space);
 	play.frames(1);
-	REQUIRE(play.eyes().light > 200);
-	spider.position = { play.eyes().position.x + 4.0f, play.eyes().position.y };
+	REQUIRE(play.candle().light > 200);
+	rat.position = { play.candle().position.x + 4.0f, play.candle().position.y };
 	play.frames(2);
 	CHECK(play.variable("lives") == Approx(8));
-	CHECK(play.eyes().light == Approx(40));
-	CHECK(spider.position.x == Approx(start.x));
-	CHECK(spider.position.y == Approx(start.y));
+	CHECK(play.candle().light == Approx(40));
+	CHECK(rat.position.x == Approx(start.x));
+	CHECK(rat.position.y == Approx(start.y));
 
-	// The eyes flash red and blink, then look as before.
-	CHECK(play.eyes().lookName() == "scared");
+	// The candle flares red and gutters, then looks as before.
+	CHECK(play.candle().lookName() == "scared");
 	play.frames(60);
-	CHECK(play.eyes().lookName() == "open");
+	CHECK(play.candle().lookName() == "open");
 }
 
-TEST_CASE("hauntedhouse.xml: the whole urn brought back to the door wins, and no lives left loses", "[dark][hauntedhouse]")
+TEST_CASE("darkmanor.xml: the whole locket brought back to the door wins, and no lives left loses", "[dark][darkmanor]")
 {
-	House play;
+	Manor play;
 	play.stillCreatures();
-	play.game.addTo({ "player", "urns" }, 3.0f);
+	play.game.addTo({ "player", "parts" }, 3.0f);
 	play.place(10, 10);
 	play.frames(2);
 	CHECK(play.state() == "playing");
@@ -310,7 +310,7 @@ TEST_CASE("hauntedhouse.xml: the whole urn brought back to the door wins, and no
 	play.tap(KeyCode::Space);
 	CHECK(play.state() == "title");
 
-	House again;
+	Manor again;
 	again.game.addTo({ "player", "lives" }, -9.0f);
 	again.frames(2);
 	CHECK(again.state() == "over");

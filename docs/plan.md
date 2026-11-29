@@ -86,7 +86,7 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 | [x] 8 | `pitfall` | `vinerun` | an explorer running through temple-garden screens: stone wheels, mud, hippos, four relics |
 | [x] 9 | `berserk` | `robothalls` | a scout in a robot works: rooms of robots that line up and fire, and a warden who never stops |
 | [x] 10 | `adventure` | `threekeys` | five rooms, a sun key, a moon key and a star key to bring home, trolls that wake |
-| [ ] 11 | `hauntedhouse` | `darkmanor` | a manor seen only by match light |
+| [x] 11 | `hauntedhouse` | `darkmanor` | a candle in a manor seen only by match light, a locket in three parts |
 | [ ] 12 | `asteroids` | `voiddrift` | a ship turning and thrusting among drifting boulders |
 | [ ] 13 | `astrosmash` | `rockfall` | rocks and spinners falling on a sliding base |
 | [ ] 14 | `demonattack` | `nightwings` | waves of moths that fire back and split |

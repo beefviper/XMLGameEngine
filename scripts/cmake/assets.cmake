@@ -51,7 +51,7 @@ set(data_xml
 	"games/descriptions/cubehop.xml"
 	"games/descriptions/yarsrevenge.xml"
 	"games/descriptions/tennis.xml"
-	"games/descriptions/hauntedhouse.xml"
+	"games/descriptions/darkmanor.xml"
 	"games/descriptions/quadfall.xml"
 	"games/descriptions/beaddrop.xml"
 	"games/descriptions/capsules.xml"
