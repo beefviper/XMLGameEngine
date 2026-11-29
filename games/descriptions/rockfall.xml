@@ -1,44 +1,42 @@
-<!-- astrosmash.xml -->
+<!-- rockfall.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Sept 30, 2026 -->
+<!-- date: Nov 29, 2026 -->
 
 <!--
-  Astrosmash, after the 1981 Intellivision game. Rocks rain down at a slant
-  and you shoot them from a laser base that slides along the ground. A big
-  rock scores 10 and breaks into two small ones; a small rock scores 20. A
-  rock that lands takes half its worth off the score, and one that hits the
-  base costs it. Spinners score 40, but one that lands blows up the base
-  too. A spare base every 1,000 points; the game goes on until the last
-  base is gone, and the peak score reached is shown beside the score.
+  Rockfall: stones tumble at a slant from the cliffs of a canyon, and a
+  sling cart rolling along the canyon floor knocks them out of the air. A
+  boulder scores 10 and breaks into two chips; a pebble scores 20. A stone
+  that lands takes half its worth off the score, and one that hits the cart
+  wrecks it. Burrs, spiked seed pods that spin as they drop, score 40, but
+  one that lands rolls under the cart and wrecks it too. A spare cart every
+  1,000 points; the game goes on until the last cart is gone, and the peak
+  score reached is shown beside the score.
 
-  A and D or the arrows move, Space fires, Pause pauses.
+  A and D or the arrows roll, Space slings, Pause pauses.
 
   How it is written:
-  * Every falling rock is of one <group>, `rocks`, holding two groups of
-    columns, the big ones and the small ones, which take its rules and give
+  * Every falling stone is of one <group>, `rocks`, holding two groups of
+    columns, the boulders and the pebbles, which take its rules and give
     their own picture and worth (self.worth, read as the rule runs). Their
     fall speeds, slants and starting heights are <random>, drawn again each
     time one is reset to the top.
-  * A big rock (worth 10, a <condition> in the rocks' rule about the shot)
-    <spawn>s two chips where it is hit, small rocks that do not exist
+  * A boulder (worth 10, a <condition> in the rocks' rule about the shot)
+    <spawn>s two chips where it is hit, small stones that do not exist
     until then.
-  * A hit on the base resets every rock and spinner (<reset object>): the
-    sky clears, as it does on the Intellivision.
-  * The spare bases: the ship's `spare` is the next 1,000, and a condition
-    comparing the score with it adds a base and moves it on.
-  * Paused and game over draw the sky still underneath (<show state>).
-  * A hit base <spawn>s a wreck and <die>s: the wreck's burst plays
-    <once /> and <then> counts the loss, clears the sky and <reveal>s it
-    again. What is shot leaves a smaller burst, a "boom", that despawns
+  * A hit on the cart resets every stone and burr (<reset object>): the
+    canyon clears.
+  * The spare carts: the cart's `spare` is the next 1,000, and a condition
+    comparing the score with it adds a cart and moves it on.
+  * Paused and game over draw the canyon still underneath (<show state>).
+  * A hit cart <spawn>s a wreck and <die>s: the wreck's dust cloud plays
+    <once /> and <then> counts the loss, clears the canyon and <reveal>s it
+    again. What is shot leaves a smaller puff, a "boom", that despawns
     itself.
-  Not in it: the levels (faster rocks, a higher multiplier and a new sky
-  colour at 5,000, 20,000 ...), the guided missiles and the UFO, and
-  holding Space for rapid fire.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Astrosmash">
+  <window name="Rockfall">
     <width>800</width>
     <height>600</height>
   </window>
@@ -49,22 +47,22 @@
     <variable name="slant">60</variable>
   </variables>
   <styles>
-    <style name="banner"><size>120</size><color>orange</color></style>
+    <style name="banner"><size>120</size><color>peach</color></style>
     <style name="line"><size>32</size><color>white</color></style>
     <style name="hud"><size>40</size><color>white</color></style>
   </styles>
   <objects>
     <object name="shot" class="projectile">
-      <sprite><rectangle><width>4</width><height>16</height><color>white</color></rectangle></sprite>
+      <sprite><rectangle><width>6</width><height>6</height><color>lightgrey</color></rectangle></sprite>
       <velocity><y>-660</y></velocity>
       <most>1</most>
       <collisions>
         <collision edge="all"><despawn /></collision>
         <collision class="rocks"><despawn /></collision>
-        <collision class="spinner"><despawn /></collision>
+        <collision class="burr"><despawn /></collision>
       </collisions>
     </object>
-    <!-- what a big rock breaks into: small ones flying apart, eight at most -->
+    <!-- what a boulder breaks into: chips flying apart, eight at most -->
     <object name="chip" class="rocks">
       <sprite>
         <bitmap from="chip" />
@@ -74,21 +72,21 @@
       <collisions>
         <collision edge="horizontal"><bounce /></collision>
         <collision object="ground">
-          <set variable="ship.score">
+          <set variable="cart.score">
             <largest>
               <value>0</value>
-              <value><subtract><value>ship.score</value><value>10</value></subtract></value>
+              <value><subtract><value>cart.score</value><value>10</value></subtract></value>
             </largest>
           </set>
           <despawn />
           <play sound="thud" />
         </collision>
         <collision object="shot">
-          <inc variable="ship.score">20</inc>
-          <set variable="ship.peak">
+          <inc variable="cart.score">20</inc>
+          <set variable="cart.peak">
             <largest>
-              <value>ship.peak</value>
-              <value>ship.score</value>
+              <value>cart.peak</value>
+              <value>cart.score</value>
             </largest>
           </set>
           <spawn object="boom" />
@@ -97,12 +95,12 @@
         </collision>
       </collisions>
     </object>
-    <!-- what a hit rock or spinner leaves: a burst that grows and scatters -->
+    <!-- what a hit stone or burr leaves: a puff of dust that grows and scatters -->
     <object name="boom">
-      <sprite name="a"><bitmap from="burst-a" /></sprite>
-      <sprite name="b"><bitmap from="burst-b" /></sprite>
-      <sprite name="c"><bitmap from="burst-c" /></sprite>
-      <sprite name="d"><bitmap from="burst-d" /></sprite>
+      <sprite name="a"><bitmap from="dust-a" /></sprite>
+      <sprite name="b"><bitmap from="dust-b" /></sprite>
+      <sprite name="c"><bitmap from="dust-c" /></sprite>
+      <sprite name="d"><bitmap from="dust-d" /></sprite>
       <animation>
         <seconds>0.07</seconds>
         <once />
@@ -114,12 +112,12 @@
       </animation>
       <most>8</most>
     </object>
-    <!-- the base hit: it bursts, and only then is it lost and the sky cleared -->
+    <!-- the cart hit: it goes up in dust, and only then is it lost and the canyon cleared -->
     <object name="wreck">
-      <sprite name="a"><bitmap from="burst-a" /></sprite>
-      <sprite name="b"><bitmap from="burst-b" /></sprite>
-      <sprite name="c"><bitmap from="burst-c" /></sprite>
-      <sprite name="d"><bitmap from="burst-d" /></sprite>
+      <sprite name="a"><bitmap from="dust-a" /></sprite>
+      <sprite name="b"><bitmap from="dust-b" /></sprite>
+      <sprite name="c"><bitmap from="dust-c" /></sprite>
+      <sprite name="d"><bitmap from="dust-d" /></sprite>
       <animation>
         <seconds>0.15</seconds>
         <once />
@@ -130,11 +128,11 @@
         <frame sprite="c" />
         <frame sprite="d"><seconds>0.4</seconds></frame>
         <then>
-          <dec variable="ship.lives" />
+          <dec variable="cart.lives" />
           <reset object="rocks" />
           <despawn object="chip" />
-          <reset object="spinners" />
-          <reveal object="ship" />
+          <reset object="burrs" />
+          <reveal object="cart" />
           <despawn />
         </then>
       </animation>
@@ -145,7 +143,7 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>ASTROSMASH</content></text></sprite>
+          <sprite><text style="banner"><content>ROCKFALL</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-140</offset></centered></y></position>
         </object>
         <group name="help">
@@ -153,8 +151,8 @@
           <padding><y>50</y></padding>
           <sprite><text style="line" /></sprite>
           <position><x><centered /></x><y><centered><offset>-30</offset></centered></y></position>
-          <row number="1"><sprite><text><content>big rocks 10, small rocks 20, spinners 40</content></text></sprite></row>
-          <row number="2"><sprite><text><content>a and d, or the arrow keys, to move; space to fire</content><size>26</size><color>lightgrey</color></text></sprite></row>
+          <row number="1"><sprite><text><content>boulders 10, pebbles 20, burrs 40</content></text></sprite></row>
+          <row number="2"><sprite><text><content>a and d, or the arrow keys, to roll; space to sling</content><size>26</size><color>lightgrey</color></text></sprite></row>
         </group>
         <object name="start">
           <sprite><text style="line"><content>1 to start</content><size>48</size></text></sprite>
@@ -168,12 +166,12 @@
     <state name="playing">
       <objects>
         <object name="ground" class="ground">
-          <sprite><rectangle><width><window><right /></window></width><height>ground</height><color>darkgrey</color></rectangle></sprite>
+          <sprite><rectangle><width><window><right /></window></width><height>ground</height><color>brown</color></rectangle></sprite>
           <position><x>0</x><y><subtract><value><window><bottom /></window></value><value>ground</value></subtract></y></position>
           <collisions />
         </object>
-        <!-- the falling rocks: four big and four small, falling at a slant from
-             above the screen, each starting over at the top when shot or landed -->
+        <!-- the falling stones: four boulders and four pebbles, tumbling at a slant
+             from above the screen, each starting over at the top when shot or landed -->
         <group name="rocks" class="rocks">
           <columns>4</columns>
           <rows>1</rows>
@@ -182,12 +180,12 @@
           <collisions>
             <collision edge="horizontal"><bounce /></collision>
             <collision object="ground">
-              <set variable="ship.score">
+              <set variable="cart.score">
                 <largest>
                   <value>0</value>
                   <value>
                     <subtract>
-                      <value>ship.score</value>
+                      <value>cart.score</value>
                       <value><divide><value><self>worth</self></value><value>2</value></divide></value>
                     </subtract>
                   </value>
@@ -196,17 +194,17 @@
               <reset />
               <play sound="thud" />
             </collision>
-            <!-- a big rock breaks where the shot hits it -->
+            <!-- a boulder breaks where the shot hits it -->
             <collision object="shot">
               <condition variable="worth"><equal>10</equal></condition>
               <spawn object="chip"><count>2</count></spawn>
             </collision>
             <collision object="shot">
-              <inc variable="ship.score"><self>worth</self></inc>
-              <set variable="ship.peak">
+              <inc variable="cart.score"><self>worth</self></inc>
+              <set variable="cart.peak">
                 <largest>
-                  <value>ship.peak</value>
-                  <value>ship.score</value>
+                  <value>cart.peak</value>
+                  <value>cart.score</value>
                 </largest>
               </set>
               <spawn object="boom" />
@@ -232,16 +230,16 @@
             <variables><variable name="worth">20</variable></variables>
           </group>
         </group>
-        <!-- spinners: two, now and then, that blow up the base if they land -->
-        <group name="spinners" class="spinner">
+        <!-- burrs: two, now and then, that wreck the cart if they land -->
+        <group name="burrs" class="burr">
           <columns>2</columns>
           <rows>1</rows>
           <padding><x>320</x></padding>
           <sprite name="a">
-            <bitmap from="spinners-a" />
+            <bitmap from="burrs-a" />
           </sprite>
           <sprite name="b">
-            <bitmap from="spinners-b" />
+            <bitmap from="burrs-b" />
           </sprite>
           <animation>
             <seconds>0.1</seconds>
@@ -251,13 +249,13 @@
           <position><x>200</x><y><random><min>-2400</min><max>-900</max></random></y></position>
           <velocity><x>0</x><y><random><min>90</min><max>150</max></random></y></velocity>
           <collisions>
-            <collision object="ground"><trigger object="ship" action="lose" /></collision>
+            <collision object="ground"><trigger object="cart" action="lose" /></collision>
             <collision object="shot">
-              <inc variable="ship.score">40</inc>
-              <set variable="ship.peak">
+              <inc variable="cart.score">40</inc>
+              <set variable="cart.peak">
                 <largest>
-                  <value>ship.peak</value>
-                  <value>ship.score</value>
+                  <value>cart.peak</value>
+                  <value>cart.score</value>
                 </largest>
               </set>
               <spawn object="boom" />
@@ -266,25 +264,25 @@
             </collision>
           </collisions>
         </group>
-        <!-- the laser base -->
-        <object name="ship">
+        <!-- the sling cart -->
+        <object name="cart">
           <sprite>
-            <bitmap from="ship" />
+            <bitmap from="cart" />
           </sprite>
           <position><x><centered /></x><y><bottom><offset>ground</offset></bottom></y></position>
           <collisions>
-            <!-- touched by its body, not the wingtips and the thin nose -->
+            <!-- touched by its body, not the wheel ends and the sling's fork -->
             <hitbox><horizontal>5</horizontal><top>5</top></hitbox>
             <collision edge="horizontal"><stick /></collision>
             <collision class="rocks"><trigger action="lose" /></collision>
-            <collision class="spinner"><trigger action="lose" /></collision>
+            <collision class="burr"><trigger action="lose" /></collision>
           </collisions>
           <actions>
             <action name="left"><move direction="left">step</move></action>
             <action name="right"><move direction="right">step</move></action>
             <action name="gun"><fire object="shot" /><play sound="shoot" /></action>
-            <!-- the base blown up: out of play while its wreck bursts, then
-                 the sky clears and the next comes on -->
+            <!-- the cart wrecked: out of play while its dust settles, then
+                 the canyon clears and the next comes on -->
             <action name="lose">
               <spawn object="wreck" />
               <play sound="boom" />
@@ -299,32 +297,32 @@
           </variables>
         </object>
         <object name="score">
-          <sprite><text style="hud"><number>ship.score</number></text></sprite>
+          <sprite><text style="hud"><number>cart.score</number></text></sprite>
           <position><x>margin</x><y>margin</y></position>
         </object>
         <object name="peak">
-          <sprite><text style="hud"><content>PEAK </content><number>ship.peak</number><size>28</size><color>lightgrey</color></text></sprite>
+          <sprite><text style="hud"><content>PEAK </content><number>cart.peak</number><size>28</size><color>lightgrey</color></text></sprite>
           <position><x><centered /></x><y><add><value>margin</value><value>6</value></add></y></position>
         </object>
         <object name="lives">
-          <sprite><text style="hud"><number>ship.lives</number><color>cyan</color></text></sprite>
+          <sprite><text style="hud"><number>cart.lives</number><color>orange</color></text></sprite>
           <position><x><right><offset>margin</offset></right></x><y>margin</y></position>
         </object>
       </objects>
       <inputs>
-        <input><button>a</button><button>left</button><trigger object="ship" action="left" /></input>
-        <input><button>d</button><button>right</button><trigger object="ship" action="right" /></input>
-        <input button="space"><trigger object="ship" action="gun" /></input>
+        <input><button>a</button><button>left</button><trigger object="cart" action="left" /></input>
+        <input><button>d</button><button>right</button><trigger object="cart" action="right" /></input>
+        <input button="space"><trigger object="cart" action="gun" /></input>
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
-        <condition object="ship" variable="score">
-          <atleast>ship.spare</atleast>
-          <inc variable="ship.lives" />
-          <inc variable="ship.spare">1000</inc>
+        <condition object="cart" variable="score">
+          <atleast>cart.spare</atleast>
+          <inc variable="cart.lives" />
+          <inc variable="cart.spare">1000</inc>
           <play sound="spare" />
         </condition>
-        <condition object="ship" variable="lives">
+        <condition object="cart" variable="lives">
           <atmost>0</atmost>
           <push state="over" />
           <play sound="gameover" />
@@ -348,7 +346,7 @@
     <state name="over">
       <objects>
         <object name="message">
-          <sprite><text style="banner"><content>GAME OVER</content><color>red</color></text></sprite>
+          <sprite><text style="banner"><content>GAME OVER</content><color>orange</color></text></sprite>
           <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
         </object>
         <object name="again">
@@ -365,139 +363,146 @@
     </state>
   </states>
   <sounds>
-    <sound name="pop" wave="noise"><volume>0.3</volume><note pitch="3000" to="800">0.1</note></sound>
-    <sound name="thud" wave="noise"><volume>0.3</volume><note pitch="800" to="100">0.25</note></sound>
-    <sound name="boom" wave="noise"><volume>0.5</volume><note pitch="1500" to="60">0.9</note></sound>
-    <sound name="shoot" wave="square"><volume>0.15</volume><note pitch="C6" to="C4">0.1</note></sound>
-    <sound name="start" wave="square">
-      <volume>0.2</volume>
-      <note pitch="C5">0.07</note>
-      <note pitch="E5">0.07</note>
-      <note pitch="G5">0.07</note>
-      <note pitch="C6">0.14</note>
+    <sound name="pop" wave="noise"><volume>0.3</volume><note pitch="2200" to="500">0.12</note></sound>
+    <sound name="thud" wave="noise"><volume>0.35</volume><note pitch="500" to="60">0.3</note></sound>
+    <sound name="boom" wave="noise"><volume>0.5</volume><note pitch="900" to="40">1.1</note></sound>
+    <!-- the sling's twang -->
+    <sound name="shoot" wave="triangle"><volume>0.3</volume><note pitch="D5" to="G4">0.09</note></sound>
+    <sound name="start" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="D4">0.1</note>
+      <note pitch="A4">0.1</note>
+      <note pitch="D5">0.1</note>
+      <note pitch="F#5">0.2</note>
     </sound>
-    <!-- a spare base -->
-    <sound name="spare" wave="square">
-      <volume>0.2</volume>
-      <note pitch="G5">0.08</note>
-      <note pitch="C6">0.08</note>
-      <note pitch="G6">0.16</note>
+    <!-- a spare cart -->
+    <sound name="spare" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="A5">0.08</note>
+      <note pitch="D6">0.08</note>
+      <note pitch="A5">0.08</note>
+      <note pitch="D6">0.16</note>
     </sound>
-    <sound name="gameover" wave="triangle">
-      <volume>0.4</volume>
-      <note pitch="G4">0.25</note>
-      <note pitch="E4">0.25</note>
-      <note pitch="C4" to="C3">0.7</note>
+    <sound name="gameover" wave="square">
+      <volume>0.2</volume>
+      <note pitch="D4">0.3</note>
+      <note pitch="C4">0.3</note>
+      <note pitch="A3">0.3</note>
+      <note pitch="D3">0.8</note>
     </sound>
   </sounds>
   <pictures>
-    <!-- a burst, four pictures: a flash, a ball, its pieces flying, the last sparks -->
-    <bitmap name="burst-a">
+    <!-- a cloud of dust, four pictures: a puff, a billow, its edges drifting, the last specks -->
+    <bitmap name="dust-a">
       <row>.........</row>
       <row>.........</row>
-      <row>....*....</row>
-      <row>...*o*...</row>
-      <row>..*ooo*..</row>
-      <row>...*o*...</row>
-      <row>....*....</row>
-      <row>.........</row>
-      <row>.........</row>
-      <scale>3</scale>
-      <color>yellow</color>
-      <color char="o">orange</color>
-    </bitmap>
-    <bitmap name="burst-b">
-      <row>.........</row>
-      <row>..*...*..</row>
-      <row>...*o*...</row>
-      <row>..*ooo*..</row>
-      <row>.*oo.oo*.</row>
-      <row>..*ooo*..</row>
-      <row>...*o*...</row>
-      <row>..*...*..</row>
-      <row>.........</row>
-      <scale>3</scale>
-      <color>yellow</color>
-      <color char="o">orange</color>
-    </bitmap>
-    <bitmap name="burst-c">
-      <row>*...*...*</row>
-      <row>.*.....*.</row>
       <row>...o.o...</row>
-      <row>..o...o..</row>
-      <row>*.......*</row>
-      <row>..o...o..</row>
+      <row>..o***o..</row>
+      <row>...***...</row>
+      <row>..o***o..</row>
       <row>...o.o...</row>
-      <row>.*.....*.</row>
-      <row>*...*...*</row>
+      <row>.........</row>
+      <row>.........</row>
       <scale>3</scale>
-      <color>yellow</color>
-      <color char="o">orange</color>
+      <color>peach</color>
+      <color char="o">brown</color>
     </bitmap>
-    <bitmap name="burst-d">
-      <row>o.......o</row>
+    <bitmap name="dust-b">
       <row>.........</row>
+      <row>..o..o...</row>
+      <row>.o*****..</row>
+      <row>.*******o</row>
+      <row>o*******.</row>
+      <row>.*******o</row>
+      <row>..*****o.</row>
+      <row>...o..o..</row>
       <row>.........</row>
-      <row>.........</row>
-      <row>....o....</row>
-      <row>.........</row>
-      <row>.........</row>
-      <row>.........</row>
-      <row>o.......o</row>
       <scale>3</scale>
-      <color>orange</color>
-      <color char="o">orange</color>
+      <color>peach</color>
+      <color char="o">brown</color>
+    </bitmap>
+    <bitmap name="dust-c">
+      <row>o...o...o</row>
+      <row>..*.*.*..</row>
+      <row>.*.*o*.*.</row>
+      <row>o.*...*.o</row>
+      <row>.*o...o*.</row>
+      <row>o.*...*.o</row>
+      <row>.*.*o*.*.</row>
+      <row>..*.*.*..</row>
+      <row>o...o...o</row>
+      <scale>3</scale>
+      <color>peach</color>
+      <color char="o">brown</color>
+    </bitmap>
+    <bitmap name="dust-d">
+      <row>*.......o</row>
+      <row>.........</row>
+      <row>..o...*..</row>
+      <row>.........</row>
+      <row>o...*...*</row>
+      <row>.........</row>
+      <row>..*...o..</row>
+      <row>.........</row>
+      <row>o...*...*</row>
+      <scale>3</scale>
+      <color>brown</color>
+      <color char="o">brown</color>
     </bitmap>
     <bitmap name="chip">
-      <row>.**.</row>
+      <row>**..</row>
       <row>****</row>
       <row>.**.</row>
       <scale>5</scale>
-      <color>yellow</color>
+      <color>peach</color>
     </bitmap>
     <bitmap name="boulders">
+      <row>...oo*..</row>
+      <row>.*o****.</row>
+      <row>*o*****.</row>
+      <row>********</row>
+      <row>.*******</row>
       <row>..****..</row>
-      <row>.******.</row>
-      <row>********</row>
-      <row>********</row>
-      <row>.******.</row>
-      <row>..***...</row>
       <scale>5</scale>
-      <color>lightgrey</color>
+      <color>brown</color>
+      <color char="o">peach</color>
     </bitmap>
     <bitmap name="pebbles">
       <row>.**.</row>
-      <row>****</row>
       <row>***.</row>
+      <row>.***</row>
       <scale>5</scale>
-      <color>orange</color>
+      <color>lightgrey</color>
     </bitmap>
-    <bitmap name="spinners-a">
-      <row>*...*</row>
+    <bitmap name="burrs-a">
       <row>.*.*.</row>
-      <row>..*..</row>
-      <row>.*.*.</row>
-      <row>*...*</row>
-      <scale>4</scale>
-      <color>magenta</color>
-    </bitmap>
-    <bitmap name="spinners-b">
-      <row>..*..</row>
-      <row>..*..</row>
       <row>*****</row>
-      <row>..*..</row>
-      <row>..*..</row>
+      <row>.*o*.</row>
+      <row>*****</row>
+      <row>.*.*.</row>
       <scale>4</scale>
-      <color>magenta</color>
+      <color>green</color>
+      <color char="o">forestgreen</color>
     </bitmap>
-    <bitmap name="ship">
+    <bitmap name="burrs-b">
+      <row>*.*.*</row>
+      <row>.***.</row>
+      <row>**o**</row>
+      <row>.***.</row>
+      <row>*.*.*</row>
+      <scale>4</scale>
+      <color>green</color>
+      <color char="o">forestgreen</color>
+    </bitmap>
+    <bitmap name="cart">
+      <row>....*..*....</row>
       <row>.....**.....</row>
-      <row>.....**.....</row>
-      <row>....****....</row>
       <row>.**********.</row>
       <row>************</row>
+      <row>.oo......oo.</row>
       <scale>5</scale>
-      <color>cyan</color>
+      <color>orange</color>
+      <color char="o">lightgrey</color>
     </bitmap>
   </pictures>
 </game>

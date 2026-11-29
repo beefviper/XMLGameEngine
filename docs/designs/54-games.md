@@ -22,7 +22,7 @@ Every game was written to try the language: what each one forced, in three parts
 | Sparring | a reach that exists only on some frames | a `<hitbox>` on a `<frame>`, hitbox names, `hitbox=` and `by=`, mirrored shape hitboxes | key sequences, hit-stun, rounds, a computer boxer |
 | Kaboom | `<random>` in a group; states that differ only in what they show | timers, `<facing>` fire, `<reset object>` in a rule | speed-up within a wave |
 | Depth Charge | many charges against a clock | nothing | the charges' depth setting |
-| Astrosmash | Kaboom's pieces plus a gun | nothing | levels, guided missiles, the UFO |
+| Rockfall | Kaboom's pieces plus a gun | nothing | levels, faster stones |
 | Lunar Lander | gravity, limited thrust, landing by speed, pixel terrain | lines, pixel, acceleration, `burn`, `stop`, a condition on `speed` | scrolling close-up, abort, hard landings |
 | Void Drift | facing, coasting, wrapping, breaking | heading, turn, thrust, drag, piece copies, despawn, a distance total, a thrusting pose | hunter shots cracking shards |
 | Crumbs | a tile maze, steering, four cats | `<map>`, `<maze>`, `<go>`, `<hunt>`, `<wander>`, look timers, `<become from>` | later levels' schedules, other fruit |
@@ -47,9 +47,9 @@ Lanes are groups inside one `lanes` group that gives the `<wrap />`; each lays i
 - The bomber `<reverse />`s on a random timer and `<fire>`s bombs from under him, so they trail him. A bomb on the ground resets every falling bomb.
 - Open: eight scenes of one shape are a case for numbered bundles.
 
-### Astrosmash and Lunar Lander
+### Rockfall and Lunar Lander
 
-- Astrosmash: a big rock's rule `<spawn>`s two chips; worth is `self.worth` so one rule serves every size. A check in a rule once failed on `variable="self.worth"`; checks take `self` now.
+- Rockfall: a boulder's rule `<spawn>`s two chips; worth is `self.worth` so one rule serves every size. A check in a rule once failed on `variable="self.worth"`; checks take `self` now.
 - Lunar Lander: a landing is one rule about the pads, slower than `safespeed` and nearly upright (an `<any>` of two heading tests). The next lander is the same one reset, so fuel is copied out and back around the reset.
 
 ### Void Drift
@@ -86,6 +86,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a barrel-rolling girder climb | `scaffold` | a builder climbing a building site's scaffold to fetch a kitten, a goat kicking tyres, a brazier spitting embers, a wrench for a weapon, its own pictures and tunes |
 | a cube-hopping pyramid game | `cubehop` | Pip, a golden sprout, on a stack of stone blocks that grow moss, a pebble, an egg that hatches into a hornet, balloons that lift Pip to the top, its own pictures and tunes |
 | a drifting-rocks shooter | `voiddrift` | a notched dart of a ship in a field of ice shards that crack into middling ones and splinters, two hunters, its own pictures and tunes |
+| a falling-rocks base shooter | `rockfall` | a sling cart on a canyon floor, boulders, pebbles and chips, spinning burrs, dust clouds, its own pictures and tunes |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs

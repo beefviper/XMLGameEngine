@@ -1,12 +1,12 @@
-// test_astrosmash.cpp
+// test_rockfall.cpp
 // XML Game Engine
 // author: beefviper
 // date: Sept 30, 2026
 //
-// Catch2 tests for games/descriptions/astrosmash.xml, played frame by frame by a real
+// Catch2 tests for games/descriptions/rockfall.xml, played frame by frame by a real
 // xge::Game with no window: rocks falling at a slant from <random> heights,
-// big ones breaking into chips, a rock landing taking half its worth off the
-// score, spinners and rocks costing a base, a spare base every 1,000 points,
+// boulders breaking into chips, a rock landing taking half its worth off the
+// score, burrs and rocks costing a cart, a spare cart every 1,000 points,
 // the peak score, and game over.
 //
 // Window::init() normally measures each object's size once a backend exists;
@@ -42,7 +42,7 @@ namespace
 
 	struct Table
 	{
-		Game game{ "descriptions/astrosmash.xml" };
+		Game game{ "descriptions/rockfall.xml" };
 		CommandExecutor executor{ game };
 
 		Table()
@@ -51,23 +51,23 @@ namespace
 			game.setCurrentState("playing");
 		}
 
-		Object& ship() { return game.object("ship"); }
+		Object& cart() { return game.object("cart"); }
 		// The shot in flight, a copy of the shot piece.
 		Object& shot() { return game.object("shot.1"); }
-		float score() { return ship().variable.at("score"); }
-		float lives() { return ship().variable.at("lives"); }
+		float score() { return cart().variable.at("score"); }
+		float lives() { return cart().variable.at("lives"); }
 		bool inFlight() { return copies::count(game, "shot") == 1; }
 
 		// For tests that play for a while: enough lives that no run of bad luck
 		// ends the game.
 		void keepPlaying()
 		{
-			ship().variable.at("lives") = 1000.0f;
+			cart().variable.at("lives") = 1000.0f;
 		}
 
 		void press(const char* action)
 		{
-			executor.executeInput(Command{ CmdTriggerAction{ "ship", action } }, true);
+			executor.executeInput(Command{ CmdTriggerAction{ "cart", action } }, true);
 			// What it fires joins at once, measured as the rest were.
 			game.settleSpawns();
 			measure(game);
@@ -75,7 +75,7 @@ namespace
 
 		void key(const char* direction, bool down)
 		{
-			executor.executeInput(Command{ CmdTriggerAction{ "ship", direction } }, down);
+			executor.executeInput(Command{ CmdTriggerAction{ "cart", direction } }, down);
 		}
 
 		void frames(int count)
@@ -88,7 +88,7 @@ namespace
 			std::vector<Object*> found;
 			for (auto& object : game.getCurrentObjects())
 			{
-				if (object.objClass == "rocks" || object.objClass == "spinner") { found.push_back(&object); }
+				if (object.objClass == "rocks" || object.objClass == "burr") { found.push_back(&object); }
 			}
 			return found;
 		}
@@ -125,7 +125,7 @@ namespace
 
 }
 
-TEST_CASE("astrosmash.xml loads a base, four big rocks, four small, two spinners and four bases", "[astrosmash]")
+TEST_CASE("rockfall.xml loads a cart, four boulders, four pebbles, two burrs and four carts", "[rockfall]")
 {
 	Table table;
 
@@ -143,17 +143,17 @@ TEST_CASE("astrosmash.xml loads a base, four big rocks, four small, two spinners
 	CHECK(boulders == 4);
 	CHECK(pebbles == 4);
 	CHECK(chips == 1); // only the one written; chips are made as rocks break
-	CHECK(table.game.object("spinners.2.1").objClass == "spinner");
+	CHECK(table.game.object("burrs.2.1").objClass == "burr");
 	CHECK(table.score() == 0.0f);
 	CHECK(table.lives() == 4.0f);
 	CHECK(!table.inFlight());
 
 	// Centered on the ground.
-	CHECK(table.ship().position.x + table.ship().size.x / 2.0f == kWindowWidth / 2.0f);
-	CHECK(table.ship().position.y + table.ship().size.y == kWindowHeight - 40.0f);
+	CHECK(table.cart().position.x + table.cart().size.x / 2.0f == kWindowWidth / 2.0f);
+	CHECK(table.cart().position.y + table.cart().size.y == kWindowHeight - 40.0f);
 }
 
-TEST_CASE("every rock starts above the screen and falls at a slant drawn from its range", "[astrosmash][random]")
+TEST_CASE("every rock starts above the screen and falls at a slant drawn from its range", "[rockfall][random]")
 {
 	for (int load = 0; load < 20; ++load)
 	{
@@ -175,7 +175,7 @@ TEST_CASE("every rock starts above the screen and falls at a slant drawn from it
 	}
 }
 
-TEST_CASE("the rocks do not all draw the same fall", "[astrosmash][random]")
+TEST_CASE("the rocks do not all draw the same fall", "[rockfall][random]")
 {
 	Table table;
 
@@ -192,41 +192,41 @@ TEST_CASE("the rocks do not all draw the same fall", "[astrosmash][random]")
 	CHECK(heightsDiffer);
 }
 
-TEST_CASE("held keys slide the base and it stops at the sides", "[astrosmash]")
+TEST_CASE("held keys slide the cart and it stops at the sides", "[rockfall]")
 {
 	Table table;
 	table.keepPlaying();
 	table.parkRocks();
-	const float startX = table.ship().position.x;
+	const float startX = table.cart().position.x;
 
 	table.key("right", true);
 	table.frames(10);
-	CHECK(table.ship().position.x == startX + 70.0f);
+	CHECK(table.cart().position.x == startX + 70.0f);
 
 	table.key("right", false);
 	table.frames(10);
-	CHECK(table.ship().position.x == startX + 70.0f);
+	CHECK(table.cart().position.x == startX + 70.0f);
 
 	table.key("left", true);
 	table.frames(200);
-	CHECK(table.ship().position.x == 0.0f);
+	CHECK(table.cart().position.x == 0.0f);
 
 	table.key("left", false);
 	table.key("right", true);
 	table.frames(200);
-	CHECK(table.ship().position.x + table.ship().size.x == kWindowWidth);
+	CHECK(table.cart().position.x + table.cart().size.x == kWindowWidth);
 }
 
-TEST_CASE("firing launches a shot up from the base, one at a time", "[astrosmash]")
+TEST_CASE("firing launches a shot up from the cart, one at a time", "[rockfall]")
 {
 	Table table;
 	table.parkRocks();
 
 	table.press("gun");
 	CHECK(table.inFlight());
-	// Leaves the middle of the base: the shot's own middle over the base's.
-	CHECK(table.shot().position.x + table.shot().size.x / 2.0f == table.ship().position.x + table.ship().size.x / 2.0f);
-	CHECK(table.shot().position.y == table.ship().position.y);
+	// Leaves the middle of the cart: the shot's own middle over the cart's.
+	CHECK(table.shot().position.x + table.shot().size.x / 2.0f == table.cart().position.x + table.cart().size.x / 2.0f);
+	CHECK(table.shot().position.y == table.cart().position.y);
 	CHECK(table.shot().velocity.y == -660.0f);
 
 	table.frames(5);
@@ -236,10 +236,10 @@ TEST_CASE("firing launches a shot up from the base, one at a time", "[astrosmash
 	table.key("right", false);
 	table.press("gun"); // ignored: the first shot is still going
 	CHECK(table.shot().position.y == y - 33.0f);
-	CHECK(table.shot().position.x != table.ship().position.x + table.ship().size.x / 2.0f);
+	CHECK(table.shot().position.x != table.cart().position.x + table.cart().size.x / 2.0f);
 }
 
-TEST_CASE("a shot that reaches the top of the screen is gone and the gun is ready again", "[astrosmash]")
+TEST_CASE("a shot that reaches the top of the screen is gone and the gun is ready again", "[rockfall]")
 {
 	Table table;
 	table.parkRocks();
@@ -252,7 +252,7 @@ TEST_CASE("a shot that reaches the top of the screen is gone and the gun is read
 	CHECK(table.inFlight());
 }
 
-TEST_CASE("a big rock shot scores 10, starts over and breaks into two chips", "[astrosmash]")
+TEST_CASE("a boulder shot scores 10, starts over and breaks into two chips", "[rockfall]")
 {
 	Table table;
 	table.parkRocks();
@@ -279,7 +279,7 @@ TEST_CASE("a big rock shot scores 10, starts over and breaks into two chips", "[
 	CHECK(table.game.find("chip.1") == nullptr);
 }
 
-TEST_CASE("a small rock shot scores 20 and breaks into nothing", "[astrosmash]")
+TEST_CASE("a pebble shot scores 20 and breaks into nothing", "[rockfall]")
 {
 	Table table;
 	table.parkRocks();
@@ -290,12 +290,12 @@ TEST_CASE("a small rock shot scores 20 and breaks into nothing", "[astrosmash]")
 	CHECK(table.game.find("chip.1") == nullptr);
 }
 
-TEST_CASE("a rock that lands takes half its worth off the score and starts over", "[astrosmash]")
+TEST_CASE("a rock that lands takes half its worth off the score and starts over", "[rockfall]")
 {
 	Table table;
 	table.parkRocks();
-	table.ship().position.x = 700.0f; // well away from the rock below
-	table.game.setVariable("ship", "score", 100.0f);
+	table.cart().position.x = 700.0f; // well away from the rock below
+	table.game.setVariable("cart", "score", 100.0f);
 
 	Object& rock = table.game.object("pebbles.1.1");
 	rock.velocity = { 0.0f, 120.0f };
@@ -307,7 +307,7 @@ TEST_CASE("a rock that lands takes half its worth off the score and starts over"
 	CHECK(rock.position.y < 0.0f);
 
 	// never below nought
-	table.game.setVariable("ship", "score", 2.0f);
+	table.game.setVariable("cart", "score", 2.0f);
 	rock.velocity = { 0.0f, 120.0f };
 	rock.position.y = kWindowHeight - 40.0f - rock.size.y - 1.0f;
 	table.frames(3);
@@ -315,22 +315,22 @@ TEST_CASE("a rock that lands takes half its worth off the score and starts over"
 	CHECK(table.game.getCurrentState().name == "playing");
 }
 
-TEST_CASE("a rock on the base costs it, and the sky clears", "[astrosmash]")
+TEST_CASE("a rock on the cart costs it, and the canyon clears", "[rockfall]")
 {
 	Table table;
 	table.parkRocks();
 
 	Object& rock = table.game.object("pebbles.1.1");
 	rock.velocity = { 0.0f, 180.0f };
-	rock.position = { table.ship().position.x + 10.0f, table.ship().position.y - rock.size.y + 6.0f }; // into its body, under the pulled-in top
+	rock.position = { table.cart().position.x + 10.0f, table.cart().position.y - rock.size.y + 6.0f }; // into its body, under the pulled-in top
 	Object& other = table.game.object("boulders.2.1");
 	other.position.y = 300.0f;
 	table.frames(1);
-	// The base bursts, out of play, and only then is it lost.
-	CHECK_FALSE(table.ship().isVisible);
+	// The cart goes up in dust, out of play, and only then is it lost.
+	CHECK_FALSE(table.cart().isVisible);
 	CHECK(table.lives() == 4.0f);
 	table.frames(70);
-	CHECK(table.ship().isVisible);
+	CHECK(table.cart().isVisible);
 
 	CHECK(table.lives() == 3.0f);
 	CHECK(table.score() == 0.0f);
@@ -338,69 +338,69 @@ TEST_CASE("a rock on the base costs it, and the sky clears", "[astrosmash]")
 	CHECK(other.position.y < 0.0f);
 }
 
-TEST_CASE("a spinner that lands blows up the base, and one shot scores 40", "[astrosmash]")
+TEST_CASE("a burr that lands wrecks the cart, and one shot scores 40", "[rockfall]")
 {
 	Table table;
 	table.parkRocks();
-	table.ship().position.x = 0.0f;
+	table.cart().position.x = 0.0f;
 
-	Object& spinner = table.game.object("spinners.2.1");
-	spinner.velocity = { 0.0f, 120.0f };
-	spinner.position.y = kWindowHeight - 40.0f - spinner.size.y - 1.0f;
+	Object& burr = table.game.object("burrs.2.1");
+	burr.velocity = { 0.0f, 120.0f };
+	burr.position.y = kWindowHeight - 40.0f - burr.size.y - 1.0f;
 	table.frames(73);
 	CHECK(table.lives() == 3.0f);
-	CHECK(spinner.position.y < 0.0f);
+	CHECK(burr.position.y < 0.0f);
 
 	table.parkRocks();
-	table.fireAt("spinners.1.1");
+	table.fireAt("burrs.1.1");
 	table.frames(1);
 	CHECK(table.score() == 40.0f);
 }
 
-TEST_CASE("every 1,000 points is a spare base, and the peak stays when the score falls", "[astrosmash]")
+TEST_CASE("every 1,000 points is a spare cart, and the peak stays when the score falls", "[rockfall]")
 {
 	Table table;
 	table.parkRocks();
-	table.game.setVariable("ship", "score", 995.0f);
+	table.game.setVariable("cart", "score", 995.0f);
 	table.fireAt("boulders.1.1");
 	table.frames(2);
 	CHECK(table.score() == 1005.0f);
 	CHECK(table.lives() == 5.0f);
-	CHECK(table.ship().variable.at("spare") == 2000.0f);
-	CHECK(table.ship().variable.at("peak") == 1005.0f);
+	CHECK(table.cart().variable.at("spare") == 2000.0f);
+	CHECK(table.cart().variable.at("peak") == 1005.0f);
 
-	table.ship().position.x = 700.0f;
+	table.cart().position.x = 700.0f;
 	Object& rock = table.game.object("boulders.1.1");
 	rock.velocity = { 0.0f, 120.0f };
 	rock.position.y = kWindowHeight - 40.0f - rock.size.y - 1.0f;
 	table.frames(3);
 	CHECK(table.score() == 1000.0f);
-	CHECK(table.ship().variable.at("peak") == 1005.0f);
+	CHECK(table.cart().variable.at("peak") == 1005.0f);
 	CHECK(table.lives() == 5.0f);
 }
 
-TEST_CASE("the last base ends the game", "[astrosmash]")
+TEST_CASE("the last cart ends the game", "[rockfall]")
 {
 	Table table;
 	table.parkRocks();
-	table.ship().variable.at("lives") = 1.0f;
+	table.cart().variable.at("lives") = 1.0f;
 
 	Object& rock = table.game.object("pebbles.1.1");
 	rock.velocity = { 0.0f, 180.0f };
-	rock.position = { table.ship().position.x + 10.0f, table.ship().position.y - rock.size.y + 1.0f };
+	rock.position = { table.cart().position.x + 10.0f, table.cart().position.y - rock.size.y + 1.0f };
 	table.frames(72);
 
 	CHECK(table.lives() == 0.0f);
 	CHECK(table.game.getCurrentState().name == "over");
 }
 
-TEST_CASE("space starts a new game from game over with everything back", "[astrosmash]")
+TEST_CASE("space starts a new game from game over with everything back", "[rockfall]")
 {
 	Table table;
 	table.parkRocks();
 	table.fireAt("boulders.3.1");
 	table.frames(1);
-	table.ship().variable.at("lives") = 0.0f;
+	table.cart().variable.at("lives") = 0.0f;
 	table.frames(1);
 	REQUIRE(table.game.getCurrentState().name == "over");
 
@@ -416,12 +416,12 @@ TEST_CASE("space starts a new game from game over with everything back", "[astro
 	CHECK(table.game.object("boulders.1.1").position.y < 0.0f);
 }
 
-TEST_CASE("the keys play the game through the engine", "[astrosmash][engine_input]")
+TEST_CASE("the keys play the game through the engine", "[rockfall][engine_input]")
 {
-	Game game{ "descriptions/astrosmash.xml" };
+	Game game{ "descriptions/rockfall.xml" };
 	measure(game);
 	Engine engine(game, std::make_unique<NullWindow>());
-	Object& ship = game.object("ship");
+	Object& cart = game.object("cart");
 
 	CHECK(game.getCurrentState().name == "title");
 	engine.handleKeyPressed(KeyCode::Num1); // space starts the game
@@ -435,15 +435,15 @@ TEST_CASE("the keys play the game through the engine", "[astrosmash][engine_inpu
 	game.settleSpawns();
 	CHECK(copies::count(game, "shot") == 1);
 
-	const float startX = ship.position.x;
+	const float startX = cart.position.x;
 	engine.handleKeyPressed(KeyCode::A);
 	game.updateObjects(xge::kSixtieth);
-	CHECK(ship.position.x == startX - 7.0f);
+	CHECK(cart.position.x == startX - 7.0f);
 	engine.handleKeyReleased(KeyCode::A);
 	engine.handleKeyPressed(KeyCode::Right);
 	game.updateObjects(xge::kSixtieth);
 	game.updateObjects(xge::kSixtieth);
-	CHECK(ship.position.x == startX + 7.0f);
+	CHECK(cart.position.x == startX + 7.0f);
 	engine.handleKeyReleased(KeyCode::Right);
 
 	engine.handleKeyPressed(KeyCode::Pause);
@@ -454,10 +454,10 @@ TEST_CASE("the keys play the game through the engine", "[astrosmash][engine_inpu
 	CHECK(game.getCurrentState().name == "playing");
 }
 
-TEST_CASE("a crude player who shoots the lowest rock in the sights scores", "[astrosmash][play]")
+TEST_CASE("a crude player who shoots the lowest rock in the sights scores", "[rockfall][play]")
 {
-	// Sit under the lowest rock above the ship and fire whenever the gun is
-	// ready. Over twenty seconds a ship that is always trying must hit
+	// Sit under the lowest rock above the cart and fire whenever the gun is
+	// ready. Over twenty seconds a cart that is always trying must hit
 	// something; the score itself can still fall, as rocks that land take
 	// points off.
 	Table table;
@@ -470,13 +470,13 @@ TEST_CASE("a crude player who shoots the lowest rock in the sights scores", "[as
 		float lowest = -10000.0f;
 		for (Object* rock : table.rocks())
 		{
-			if (rock->position.y > lowest && rock->position.y < table.ship().position.y)
+			if (rock->position.y > lowest && rock->position.y < table.cart().position.y)
 			{
 				lowest = rock->position.y;
 				targetX = rock->position.x + rock->size.x / 2.0f;
 			}
 		}
-		const float centre = table.ship().position.x + table.ship().size.x / 2.0f;
+		const float centre = table.cart().position.x + table.cart().size.x / 2.0f;
 		table.key("left", centre > targetX + 6.0f);
 		table.key("right", centre < targetX - 6.0f);
 		if (!table.inFlight() && centre > targetX - 10.0f && centre < targetX + 10.0f) { table.press("gun"); }
@@ -489,22 +489,22 @@ TEST_CASE("a crude player who shoots the lowest rock in the sights scores", "[as
 	CHECK(hits > 0);
 }
 
-TEST_CASE("each state has its own objects: the title, the sky, the signs", "[astrosmash][states]")
+TEST_CASE("each state has its own objects: the title, the canyon, the signs", "[rockfall][states]")
 {
-	Game game{ "descriptions/astrosmash.xml" };
+	Game game{ "descriptions/rockfall.xml" };
 	game.setCurrentState("title");
 	CHECK(game.isShown(game.object("help")));
-	CHECK_FALSE(game.isShown(game.object("ship")));
+	CHECK_FALSE(game.isShown(game.object("cart")));
 
 	game.pushState("playing");
-	CHECK(game.object("ship").name == "playing.ship");
+	CHECK(game.object("cart").name == "playing.cart");
 	CHECK(game.object("pebbles.3.1").name == "playing.pebbles.3.1");
 	CHECK(game.isShown(game.object("pebbles.3.1")));
 	CHECK(game.isShown(game.object("playing.lives")));
 	CHECK_FALSE(game.isShown(game.object("help")));
 }
 
-TEST_CASE("paused and the endings draw the sky still underneath, with the score", "[astrosmash][states]")
+TEST_CASE("paused and the endings draw the canyon still underneath, with the score", "[rockfall][states]")
 {
 	Table table;
 	Object& rock = table.game.object("boulders.1.1");
@@ -514,15 +514,15 @@ TEST_CASE("paused and the endings draw the sky still underneath, with the score"
 	table.frames(30);
 	CHECK(rock.position.y == y);
 	CHECK(table.game.isStill(rock));
-	CHECK(table.game.isStill(table.ship()));
+	CHECK(table.game.isStill(table.cart()));
 	CHECK(table.game.isShown(table.game.object("paused.paused")));
 	table.game.popState();
 	CHECK(table.game.isShown(rock));
 
-	table.ship().variable.at("lives") = 0.0f;
+	table.cart().variable.at("lives") = 0.0f;
 	table.frames(1);
 	REQUIRE(table.game.getCurrentState().name == "over");
-	CHECK(table.game.isStill(table.ship()));
+	CHECK(table.game.isStill(table.cart()));
 	CHECK(table.game.isStill(table.game.object("playing.score")));
 	CHECK(table.game.isShown(table.game.object("over.message")));
 	CHECK(table.game.isShown(table.game.object("over.again")));

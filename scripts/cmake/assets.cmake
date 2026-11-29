@@ -28,7 +28,7 @@ set(data_xml
 	"games/descriptions/kaboom.xml"
 	"games/descriptions/freeway.xml"
 	"games/descriptions/depthcharge.xml"
-	"games/descriptions/astrosmash.xml"
+	"games/descriptions/rockfall.xml"
 	"games/descriptions/lunarlander.xml"
 	"games/descriptions/voiddrift.xml"
 	"games/descriptions/robothalls.xml"

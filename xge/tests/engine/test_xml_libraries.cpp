@@ -32,13 +32,13 @@ using namespace xge;
 namespace
 {
 	// What is compared for one object. Anything whose position or velocity is a
-	// <random> (the ball, Kaboom's bombs, Astrosmash's rocks) comes out different on
+	// <random> (the ball, Kaboom's bombs, Rockfall's stones) comes out different on
 	// every load, so only its name is compared (Missile Command's missiles, and Demon Attack's small demons, too).
 	std::string comparable(const Object& object)
 	{
 		// Named by their paths where a state or a scene owns them (playing.ball, playing.wave2.half).
 		const auto endsWith = [&](const std::string& end) { return object.name == end || (object.name.size() > end.size() && object.name.str().compare(object.name.size() - end.size() - 1, end.size() + 1, "." + end) == 0); };
-		const bool drawn = endsWith("ball") || endsWith("half") || object.objClass == "bomb" || object.objClass == "rocks" || object.objClass == "spinner" || object.objClass == "missile" || object.objClass == "ufo";
+		const bool drawn = endsWith("ball") || endsWith("half") || object.objClass == "bomb" || object.objClass == "rocks" || object.objClass == "burr" || object.objClass == "missile" || object.objClass == "ufo";
 		if (drawn) { return object.name; }
 		std::ostringstream text;
 		text << object;
@@ -90,9 +90,9 @@ TEST_CASE("every XML library loads these games the same: scaffold, kaboom, depth
 	for (const char* game : { "scaffold", "kaboom", "depthcharge", "beaddrop", "capsules", "lunarlander", "puttpark" }) { loadsTheSame(game); }
 }
 
-TEST_CASE("every XML library loads these games the same: galaxian, astrosmash, combat, tennis", "[.long][xml_format][backends]")
+TEST_CASE("every XML library loads these games the same: galaxian, rockfall, combat, tennis", "[.long][xml_format][backends]")
 {
-	for (const char* game : { "galaxian", "astrosmash", "combat", "tennis" }) { loadsTheSame(game); }
+	for (const char* game : { "galaxian", "rockfall", "combat", "tennis" }) { loadsTheSame(game); }
 }
 
 TEST_CASE("every XML library loads these games the same: cubehop, prismfall, prismfall2, airseabattle", "[.long][xml_format][backends]")
