@@ -32,7 +32,7 @@ set(data_xml
 	"games/descriptions/lunarlander.xml"
 	"games/descriptions/voiddrift.xml"
 	"games/descriptions/robothalls.xml"
-	"games/descriptions/demonattack.xml"
+	"games/descriptions/nightwings.xml"
 	"games/descriptions/frostbite.xml"
 	"games/descriptions/scaffold.xml"
 	"games/descriptions/galaxian.xml"

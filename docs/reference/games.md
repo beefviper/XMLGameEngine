@@ -31,7 +31,7 @@ The tables list only keys beyond that.
 | `prismfall2` | as above | the same game drawn from its own [SVG](pictures.md#svg-pictures) sprite sheet, the shards turning on three frames |
 | `rockfall` | A/D, Space slings | stones that split, spinning burrs, a spare cart each 1,000 |
 | `voiddrift` | Left/Right turn, Up thrusts, Space fires, Down warps | headings, ice shards that crack, two hunters, a flame [pose](pictures.md#poses-mirror-grip-and-blinking), the best score kept |
-| `demonattack` | A/D, Space fires | three waves of demons that fire back and split |
+| `nightwings` | A/D, Space shines | three waves of moths that shake down spores and split |
 | `galaxian` | A/D, Space fires; title 1 or 2 players, taking turns | [paths](timers.md#paths), a swaying fleet, escorts, [alternating games](states.md#alternating-games), a top five |
 | `megamania` | A/D, Space fires | eight wrapping waves; energy as a [timer's time left](timers.md#time-left) |
 | `atlantis` | A, W, D fire the three posts | waves whose named timers and conditions [`from=`](states.md#scenes) replaces |

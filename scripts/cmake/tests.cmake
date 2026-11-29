@@ -99,7 +99,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_svg_sprites.cpp"
 	"xge/tests/games/test_lunarlander.cpp"
 	"xge/tests/games/test_voiddrift.cpp"
-	"xge/tests/games/test_demonattack.cpp"
+	"xge/tests/games/test_nightwings.cpp"
 	"xge/tests/engine/test_builtin_font.cpp"
 	"xge/tests/engine/test_drawn_text.cpp"
 	"xge/tests/engine/test_picture_scale.cpp"

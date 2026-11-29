@@ -89,7 +89,7 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 | [x] 11 | `hauntedhouse` | `darkmanor` | a candle in a manor seen only by match light, a locket in three parts |
 | [x] 12 | `asteroids` | `voiddrift` | a ship turning and thrusting among drifting boulders |
 | [x] 13 | `astrosmash` | `rockfall` | rocks and spinners falling on a sliding base |
-| [ ] 14 | `demonattack` | `nightwings` | waves of moths that fire back and split |
+| [x] 14 | `demonattack` | `nightwings` | waves of moths that fire back and split |
 | [ ] 15 | `galaxian` | `swarmdive` | a swaying hive of hornets diving with escorts |
 | [ ] 16 | `megamania` | `junkstorm` | eight wrapping waves of space junk |
 | [ ] 17 | `atlantis` | `coralkeep` | an undersea keep firing from three posts |

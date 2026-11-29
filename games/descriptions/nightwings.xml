@@ -1,47 +1,46 @@
-<!-- demonattack.xml -->
+<!-- nightwings.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Oct 10, 2026 -->
+<!-- date: Nov 29, 2026 -->
 
 <!--
-  Demon Attack, after Imagic's 1982 Atari 2600 game. Your laser cannon slides
-  along the surface of an ice planet and fires up at the demons that flap
-  about the sky and drop bombs. Three waves: flapping demons that sweep from
-  side to side; demons that split into two small ones, which dive at you,
-  when they are shot; and big demons that take two hits. A bomb or a demon
-  on the cannon costs it; three cannons, and a spare for every wave cleared,
-  up to six. Clear the three waves to win.
+  Night Wings: a lantern cart rolls along the edge of a moonlit marsh and
+  shoots beams of light up at the moths that flutter about the night sky
+  shaking down spores. Three waves: fluttering moths that sweep from side to
+  side; luna moths that split into two mothlings, which drift down at you,
+  when they are hit; and big hawk moths that take two hits. A spore or a
+  moth on the lantern puts it out; three lanterns, and a spare for every
+  wave cleared, up to six. Clear the three waves to win.
 
-  A and D (or the arrows) slide, Space fires, Pause pauses.
+  A and D (or the arrows) roll, Space shines, Pause pauses.
 
   How it is written:
-  * The cannon, its shot, the bombs, the ground and the score are the playing
-    state's own objects, there in every wave. The three waves are its
-    <scenes>, each with its own demons and its own speed (a scene variable
-    read by plain name).
-  * As on the 2600, the shot goes where the cannon goes: its x is
-    update="live", worked out from the cannon's every frame.
-  * A wave is a <group> of demons, each with a velocity of its own, bouncing
-    off the sides, turning round on a timer drawn anew each time and dropping
-    bombs from under it (<facing>down</facing>, <fire>) on another.
-  * The second wave's demons <spawn> two small demons where they were
-    shot, copies of a piece (top-level <objects>) that is not in play until then. A
-    wave is over when none of the class is left in play, small ones too.
-  * The third wave's demons have two looks, whole and hurt: a hit turns the
-    first into the second, and the next takes it out (Breakout's bricks).
-  * Every demon is of one class, so the cannon and the shot each have one
+  * The lantern, its beam, the spores, the ground and the score are the
+    playing state's own objects, there in every wave. The three waves are
+    its <scenes>, each with its own moths and its own speed (a scene
+    variable read by plain name).
+  * The beam goes where the lantern goes: its x is update="live", worked
+    out from the lantern's every frame.
+  * A wave is a <group> of moths, each with a velocity of its own, bouncing
+    off the sides, turning round on a timer drawn anew each time and
+    shaking down spores from under it (<facing>down</facing>, <fire>) on
+    another.
+  * The second wave's moths <spawn> two mothlings where they were hit,
+    copies of a piece (top-level <objects>) that is not in play until then.
+    A wave is over when none of the class is left in play, mothlings too.
+  * The third wave's moths have two looks, whole and singed: a hit turns
+    the first into the second, and the next takes it out.
+  * Every moth is of one class, so the lantern and the beam each have one
     rule for them, and a wave's condition that none of the class is left
     (which counts only the wave being played) <enter>s the next.
   * Paused and the two endings draw the game still underneath (<show state>).
-  * A hit cannon <spawn>s a wreck and <die>s: the wreck's burst plays
-    <once /> and <then> counts the loss and <reveal>s it again. What is
-    shot leaves a smaller burst, a "boom", that despawns itself.
-  Not in it: the demons that materialize one by one, the later waves'
-  colors, and the demons that swoop down at you.
+  * A lantern put out <spawn>s a wreck and <die>s: the wreck's puff of smoke
+    plays <once /> and <then> counts the loss and <reveal>s it again. What
+    is hit leaves a smaller puff of powder, a "boom", that despawns itself.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Demon Attack">
+  <window name="Night Wings">
     <width>640</width>
     <height>480</height>
   </window>
@@ -49,33 +48,33 @@
     <variable name="margin">10</variable>
     <variable name="slide">300</variable>
     <variable name="ground">30</variable>
-    <!-- a demon drops a bomb every drop - 1 to drop + 2 seconds; the big ones a second sooner -->
+    <!-- a moth shakes down a spore every drop - 1 to drop + 2 seconds; the big ones a second sooner -->
     <variable name="drop">3</variable>
-    <!-- what the small demons do as they come down -->
+    <!-- what the mothlings do as they come down -->
     <variable name="dive">150</variable>
     <variable name="sway">120</variable>
   </variables>
   <styles>
-    <style name="banner"><size>100</size><color>orange</color></style>
+    <style name="banner"><size>100</size><color>yellow</color></style>
     <style name="line"><size>24</size><color>white</color></style>
     <style name="prompt"><size>40</size></style>
-    <style name="hud"><size>28</size><color>yellow</color></style>
+    <style name="hud"><size>28</size><color>peach</color></style>
   </styles>
   <objects>
-    <!-- one shot at a time, kept over the cannon as it flies -->
-    <object name="laser" class="laser">
-      <sprite><rectangle><width>3</width><height>18</height><color>yellow</color></rectangle></sprite>
+    <!-- one beam at a time, kept over the lantern as it flies -->
+    <object name="beam" class="beam">
+      <sprite><rectangle><width>3</width><height>18</height><color>white</color></rectangle></sprite>
       <position><x update="live"><add><value>player.x</value><value>18</value></add></x><y>0</y></position>
       <velocity><y>-540</y></velocity>
       <most>1</most>
       <collisions>
         <collision edge="all"><despawn /></collision>
-        <collision class="demon"><despawn /></collision>
+        <collision class="moth"><despawn /></collision>
       </collisions>
     </object>
-    <!-- a demon's bomb, there once one is dropped: eight at most -->
-    <object name="bomb" class="bomb">
-      <sprite><rectangle><width>4</width><height>12</height><color>red</color></rectangle></sprite>
+    <!-- a moth's spore, there once one is shaken down: eight at most -->
+    <object name="spore" class="spore">
+      <sprite><rectangle><width>4</width><height>12</height><color>green</color></rectangle></sprite>
       <velocity><y>240</y></velocity>
       <most>8</most>
       <collisions>
@@ -83,19 +82,19 @@
         <collision object="player"><despawn /></collision>
       </collisions>
     </object>
-    <!-- what a split demon leaves: small demons, eight at most, two
-         released where it was, which fall at the cannon, swaying from side
+    <!-- what a split moth leaves: mothlings, eight at most, two released
+         where it was, which drift down at the lantern, swaying from side
          to side, and are gone at the ground -->
-    <object name="half" class="demon">
+    <object name="mothling" class="moth">
       <sprite>
-        <bitmap from="half" />
+        <bitmap from="mothling" />
       </sprite>
       <velocity><x><random><min><negate><value>sway</value></negate></min><max>sway</max></random></x><y>dive</y></velocity>
       <most>8</most>
       <collisions>
         <collision edge="horizontal"><bounce /></collision>
         <collision edge="bottom"><despawn /></collision>
-        <collision object="laser">
+        <collision object="beam">
           <inc variable="player.score">25</inc>
           <play sound="hit" />
           <spawn object="boom" />
@@ -104,12 +103,12 @@
         <collision object="player"><despawn /></collision>
       </collisions>
     </object>
-    <!-- what a hit demon leaves: a burst that grows and scatters -->
+    <!-- what a hit moth leaves: a puff of powder that grows and scatters -->
     <object name="boom">
-      <sprite name="a"><bitmap from="burst-a" /></sprite>
-      <sprite name="b"><bitmap from="burst-b" /></sprite>
-      <sprite name="c"><bitmap from="burst-c" /></sprite>
-      <sprite name="d"><bitmap from="burst-d" /></sprite>
+      <sprite name="a"><bitmap from="puff-a" /></sprite>
+      <sprite name="b"><bitmap from="puff-b" /></sprite>
+      <sprite name="c"><bitmap from="puff-c" /></sprite>
+      <sprite name="d"><bitmap from="puff-d" /></sprite>
       <animation>
         <seconds>0.07</seconds>
         <once />
@@ -121,12 +120,12 @@
       </animation>
       <most>8</most>
     </object>
-    <!-- the cannon hit: it bursts, and only then is it lost -->
+    <!-- the lantern hit: it goes out in a puff of smoke, and only then is it lost -->
     <object name="wreck">
-      <sprite name="a"><bitmap from="burst-a" /></sprite>
-      <sprite name="b"><bitmap from="burst-b" /></sprite>
-      <sprite name="c"><bitmap from="burst-c" /></sprite>
-      <sprite name="d"><bitmap from="burst-d" /></sprite>
+      <sprite name="a"><bitmap from="puff-a" /></sprite>
+      <sprite name="b"><bitmap from="puff-b" /></sprite>
+      <sprite name="c"><bitmap from="puff-c" /></sprite>
+      <sprite name="d"><bitmap from="puff-d" /></sprite>
       <animation>
         <seconds>0.15</seconds>
         <once />
@@ -138,7 +137,7 @@
         <frame sprite="d"><seconds>0.4</seconds></frame>
         <then>
           <dec variable="player.lives" />
-          <despawn object="bomb" />
+          <despawn object="spore" />
           <reveal object="player" />
           <despawn />
         </then>
@@ -157,7 +156,7 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>DEMON ATTACK</content><size>80</size></text></sprite>
+          <sprite><text style="banner"><content>NIGHT WINGS</content><size>80</size></text></sprite>
           <position><x><centered /></x><y><centered><offset>-140</offset></centered></y></position>
         </object>
         <group name="help">
@@ -165,8 +164,8 @@
           <padding><y>50</y></padding>
           <sprite><text style="line" /></sprite>
           <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
-          <row number="1"><sprite><text><content>shoot every demon before it bombs you</content></text></sprite></row>
-          <row number="2"><sprite><text><content>a and d (or the arrows) slide, space fires</content><color>lightgrey</color></text></sprite></row>
+          <row number="1"><sprite><text><content>light up every moth before its spores reach you</content></text></sprite></row>
+          <row number="2"><sprite><text><content>a and d (or the arrows) roll, space shines</content><color>lightgrey</color></text></sprite></row>
         </group>
         <object name="start">
           <sprite><text style="prompt"><content>1 to start</content></text></sprite>
@@ -180,31 +179,31 @@
 
     <state name="playing">
       <objects>
-        <!-- the ice planet's surface, in two bands -->
+        <!-- the marsh's edge, in two bands -->
         <object name="ground">
-          <sprite><rectangle><width><window><right /></window></width><height>ground</height><color>blue</color></rectangle></sprite>
+          <sprite><rectangle><width><window><right /></window></width><height>ground</height><color>darkgreen</color></rectangle></sprite>
           <position><x>0</x><y><subtract><value><window><bottom /></window></value><value>ground</value></subtract></y></position>
         </object>
         <object name="horizon">
-          <sprite><rectangle><width><window><right /></window></width><height>4</height><color>cyan</color></rectangle></sprite>
+          <sprite><rectangle><width><window><right /></window></width><height>4</height><color>forestgreen</color></rectangle></sprite>
           <position><x>0</x><y><subtract><value><window><bottom /></window></value><value>ground</value></subtract></y></position>
         </object>
 
-        <!-- the laser cannon -->
+        <!-- the lantern cart -->
         <object name="player" class="player">
           <sprite>
             <bitmap from="player" />
           </sprite>
           <position><x><centered /></x><y><bottom><offset>ground</offset></bottom></y></position>
           <collisions>
-            <!-- touched by its body, not the wingtips and the thin nose -->
+            <!-- touched by its body, not the wheels and the lamp's thin top -->
             <hitbox><horizontal>3</horizontal><top>6</top></hitbox>
             <collision edge="horizontal"><stick /></collision>
-            <collision class="bomb"><trigger action="lose" /></collision>
-            <collision class="demon"><trigger action="lose" /></collision>
+            <collision class="spore"><trigger action="lose" /></collision>
+            <collision class="moth"><trigger action="lose" /></collision>
           </collisions>
           <actions>
-            <!-- out of play while its wreck bursts -->
+            <!-- out of play while its smoke clears -->
             <action name="lose">
               <spawn object="wreck" />
               <play sound="lost" />
@@ -212,7 +211,7 @@
             </action>
             <action name="left"><move direction="left">slide</move></action>
             <action name="right"><move direction="right">slide</move></action>
-            <action name="fire"><fire object="laser" /><play sound="fire" /></action>
+            <action name="fire"><fire object="beam" /><play sound="fire" /></action>
           </actions>
           <variables>
             <variable name="score">0</variable>
@@ -225,7 +224,7 @@
           <position><x>margin</x><y>margin</y></position>
         </object>
         <object name="lives">
-          <sprite><text style="hud"><number>player.lives</number><color>magenta</color></text></sprite>
+          <sprite><text style="hud"><number>player.lives</number><color>yellow</color></text></sprite>
           <position><x><right><offset>margin</offset></right></x><y>margin</y></position>
         </object>
       </objects>
@@ -235,13 +234,13 @@
             <variable name="speed">120</variable>
           </variables>
           <objects>
-            <!-- the first wave: six flapping demons, each at a speed of its own, three to a row -->
-            <group name="demons" class="demon">
+            <!-- the first wave: six fluttering moths, each at a speed of its own, three to a row -->
+            <group name="moths" class="moth">
               <sprite name="up">
-                <bitmap from="demons-up" />
+                <bitmap from="moths-up" />
               </sprite>
               <sprite name="down">
-                <bitmap from="demons-down" />
+                <bitmap from="moths-down" />
               </sprite>
               <animation>
                 <seconds>0.25</seconds>
@@ -252,7 +251,7 @@
               <facing>down</facing>
               <collisions>
                 <collision edge="horizontal"><bounce /></collision>
-                <collision object="laser">
+                <collision object="beam">
                   <inc variable="player.score">30</inc>
                   <play sound="hit" />
                   <die />
@@ -261,7 +260,7 @@
               </collisions>
               <timers>
                 <timer><every><random><min>1</min><max>3</max></random></every><reverse /></timer>
-                <timer><every><random><min><subtract><value>drop</value><value>1</value></subtract></min><max><add><value>drop</value><value>2</value></add></max></random></every><fire object="bomb" /></timer>
+                <timer><every><random><min><subtract><value>drop</value><value>1</value></subtract></min><max><add><value>drop</value><value>2</value></add></max></random></every><fire object="spore" /></timer>
               </timers>
               <member><position><x>70</x><y>70</y></position></member>
               <member><position><x>260</x><y>70</y></position><velocity><x>
@@ -282,11 +281,11 @@
             </group>
           </objects>
           <conditions>
-            <condition name="cleared" class="demon">
+            <condition name="cleared" class="moth">
               <remaining>0</remaining>
               <play sound="wave" />
-              <despawn object="bomb" />
-              <despawn object="laser" />
+              <despawn object="spore" />
+              <despawn object="beam" />
               <set variable="player.lives">
                 <smallest>
                   <value>6</value>
@@ -303,13 +302,13 @@
             <variable name="speed">150</variable>
           </variables>
           <objects>
-            <!-- the second wave: four demons that split in two when they are shot -->
-            <group name="demons" class="demon">
+            <!-- the second wave: four luna moths that split in two when they are hit -->
+            <group name="moths" class="moth">
               <sprite name="walk">
-                <bitmap from="demons-walk" />
+                <bitmap from="moths-walk" />
               </sprite>
               <sprite name="step">
-                <bitmap from="demons-step" />
+                <bitmap from="moths-step" />
               </sprite>
               <animation>
                 <seconds>0.25</seconds>
@@ -320,17 +319,17 @@
               <facing>down</facing>
               <collisions>
                 <collision edge="horizontal"><bounce /></collision>
-                <collision object="laser">
+                <collision object="beam">
                   <inc variable="player.score">50</inc>
                   <play sound="split" />
-                  <spawn object="half"><count>2</count></spawn>
+                  <spawn object="mothling"><count>2</count></spawn>
                   <die />
                   <spawn object="boom" />
                 </collision>
               </collisions>
               <timers>
                 <timer><every><random><min>1</min><max>3</max></random></every><reverse /></timer>
-                <timer><every><random><min><subtract><value>drop</value><value>1</value></subtract></min><max><add><value>drop</value><value>2</value></add></max></random></every><fire object="bomb" /></timer>
+                <timer><every><random><min><subtract><value>drop</value><value>1</value></subtract></min><max><add><value>drop</value><value>2</value></add></max></random></every><fire object="spore" /></timer>
               </timers>
               <member><position><x>100</x><y>70</y></position></member>
               <member><position><x>380</x><y>70</y></position><velocity><x><negate><value>speed</value></negate></x></velocity></member>
@@ -345,12 +344,12 @@
 
           </objects>
           <conditions>
-            <!-- the demons and the small ones they leave are one class -->
-            <condition name="cleared" class="demon">
+            <!-- the moths and the mothlings they leave are one class -->
+            <condition name="cleared" class="moth">
               <remaining>0</remaining>
               <play sound="wave" />
-              <despawn object="bomb" />
-              <despawn object="laser" />
+              <despawn object="spore" />
+              <despawn object="beam" />
               <set variable="player.lives">
                 <smallest>
                   <value>6</value>
@@ -367,21 +366,21 @@
             <variable name="speed">180</variable>
           </variables>
           <objects>
-            <!-- the third wave: three big demons that take two hits -->
-            <group name="demons" class="demon">
+            <!-- the third wave: three big hawk moths that take two hits -->
+            <group name="moths" class="moth">
               <sprite name="full">
-                <bitmap from="demons-full" />
+                <bitmap from="moths-full" />
               </sprite>
-              <sprite name="hurt">
-                <bitmap from="demons-hurt" />
+              <sprite name="singed">
+                <bitmap from="moths-singed" />
               </sprite>
               <velocity><x>speed</x></velocity>
               <facing>down</facing>
               <collisions>
                 <collision edge="horizontal"><bounce /></collision>
-                <!-- the hurt look first: a hit on a whole one only turns it -->
-                <collision object="laser">
-                  <collision sprite="hurt">
+                <!-- the singed look first: a hit on a whole one only turns it -->
+                <collision object="beam">
+                  <collision sprite="singed">
                     <inc variable="player.score">100</inc>
                     <play sound="hit" />
                     <die />
@@ -389,13 +388,13 @@
                   <collision sprite="full">
                     <inc variable="player.score">20</inc>
                     <play sound="hurt" />
-                    <become sprite="hurt" />
+                    <become sprite="singed" />
                   </collision>
                 </collision>
               </collisions>
               <timers>
                 <timer><every><random><min>1</min><max>2.5</max></random></every><reverse /></timer>
-                <timer><every><random><min><subtract><value>drop</value><value>2</value></subtract></min><max>drop</max></random></every><fire object="bomb" /></timer>
+                <timer><every><random><min><subtract><value>drop</value><value>2</value></subtract></min><max>drop</max></random></every><fire object="spore" /></timer>
               </timers>
               <member><position><x>120</x><y>70</y></position></member>
               <member><position><x>300</x><y>130</y></position><velocity><x><negate><value>speed</value></negate></x></velocity></member>
@@ -403,7 +402,7 @@
             </group>
           </objects>
           <conditions>
-            <condition class="demon">
+            <condition class="moth">
               <remaining>0</remaining>
               <play sound="wave" />
               <become object="over.message" sprite="won" />
@@ -419,7 +418,7 @@
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
-        <!-- out of cannons -->
+        <!-- out of lanterns -->
         <condition object="player" variable="lives">
           <atmost>0</atmost>
           <become object="over.message" sprite="lost" />
@@ -445,7 +444,7 @@
     <state name="over">
       <objects>
         <object name="message">
-          <sprite name="won"><text style="banner"><content>YOU WIN</content><color>green</color></text></sprite>
+          <sprite name="won"><text style="banner"><content>DAWN</content><color>yellow</color></text></sprite>
           <sprite name="lost"><text style="banner"><content>GAME OVER</content><color>red</color></text></sprite>
           <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
         </object>
@@ -460,26 +459,34 @@
     </state>
   </states>
   <sounds>
-    <sound name="fire" wave="square"><volume>0.15</volume><note pitch="E6" to="E5">0.07</note></sound>
-    <sound name="hit" wave="noise"><volume>0.3</volume><note pitch="3000" to="300">0.25</note></sound>
-    <sound name="hurt" wave="sawtooth"><volume>0.2</volume><note pitch="A3" to="A2">0.15</note></sound>
-    <sound name="lost" wave="noise"><volume>0.45</volume><note pitch="2000" to="80">0.8</note></sound>
-    <sound name="split" wave="triangle">
-      <volume>0.3</volume>
-      <note pitch="C5" to="G5">0.12</note>
-      <note pitch="G5" to="C5">0.12</note>
+    <sound name="fire" wave="sine"><volume>0.25</volume><note pitch="B5" to="B6">0.08</note></sound>
+    <sound name="hit" wave="noise"><volume>0.25</volume><note pitch="5000" to="1500">0.18</note></sound>
+    <sound name="hurt" wave="triangle"><volume>0.3</volume><note pitch="E5" to="B4">0.12</note></sound>
+    <sound name="lost" wave="triangle">
+      <volume>0.4</volume>
+      <note pitch="G4" to="G3">0.5</note>
+      <note pitch="D3" to="G2">0.6</note>
     </sound>
-    <sound name="wave" wave="square">
-      <volume>0.2</volume>
-      <note pitch="C5">0.08</note>
-      <note pitch="E5">0.08</note>
-      <note pitch="G5">0.08</note>
-      <note pitch="C6">0.2</note>
+    <sound name="split" wave="sine">
+      <volume>0.35</volume>
+      <note pitch="A5">0.06</note>
+      <note pitch="E5">0.06</note>
+      <note pitch="A5">0.06</note>
+      <note pitch="E6">0.1</note>
+    </sound>
+    <!-- a wave cleared, and the start: a little night song -->
+    <sound name="wave" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="E5">0.12</note>
+      <note pitch="G5">0.12</note>
+      <note pitch="B5">0.12</note>
+      <note pitch="A5">0.12</note>
+      <note pitch="E6">0.3</note>
     </sound>
   </sounds>
   <pictures>
-    <!-- a burst, four pictures: a flash, a ball, its pieces flying, the last sparks -->
-    <bitmap name="burst-a">
+    <!-- a puff, four pictures: a flash, a cloud, its wisps drifting, the last of it -->
+    <bitmap name="puff-a">
       <row>.........</row>
       <row>.........</row>
       <row>....*....</row>
@@ -490,10 +497,10 @@
       <row>.........</row>
       <row>.........</row>
       <scale>3</scale>
-      <color>yellow</color>
-      <color char="o">magenta</color>
+      <color>white</color>
+      <color char="o">lightgrey</color>
     </bitmap>
-    <bitmap name="burst-b">
+    <bitmap name="puff-b">
       <row>.........</row>
       <row>..*...*..</row>
       <row>...*o*...</row>
@@ -504,10 +511,10 @@
       <row>..*...*..</row>
       <row>.........</row>
       <scale>3</scale>
-      <color>yellow</color>
-      <color char="o">magenta</color>
+      <color>white</color>
+      <color char="o">lightgrey</color>
     </bitmap>
-    <bitmap name="burst-c">
+    <bitmap name="puff-c">
       <row>*...*...*</row>
       <row>.*.....*.</row>
       <row>...o.o...</row>
@@ -518,10 +525,10 @@
       <row>.*.....*.</row>
       <row>*...*...*</row>
       <scale>3</scale>
-      <color>yellow</color>
-      <color char="o">magenta</color>
+      <color>lightgrey</color>
+      <color char="o">grey</color>
     </bitmap>
-    <bitmap name="burst-d">
+    <bitmap name="puff-d">
       <row>o.......o</row>
       <row>.........</row>
       <row>.........</row>
@@ -532,96 +539,104 @@
       <row>.........</row>
       <row>o.......o</row>
       <scale>3</scale>
-      <color>magenta</color>
-      <color char="o">magenta</color>
+      <color>grey</color>
+      <color char="o">darkgrey</color>
     </bitmap>
-    <bitmap name="half">
-      <row>.*...*.</row>
-      <row>*******</row>
-      <row>*.***.*</row>
-      <row>*******</row>
-      <row>.*...*.</row>
+    <bitmap name="mothling">
+      <row>**...**</row>
+      <row>***.***</row>
+      <row>.*****.</row>
+      <row>***.***</row>
+      <row>**...**</row>
       <scale>3</scale>
-      <color>yellow</color>
+      <color>peach</color>
     </bitmap>
     <bitmap name="player">
       <row>......*......</row>
       <row>.....***.....</row>
-      <row>.....***.....</row>
+      <row>....*ooo*....</row>
+      <row>....*ooo*....</row>
       <row>..*********..</row>
       <row>.***********.</row>
-      <row>*************</row>
-      <row>***.......***</row>
+      <row>**.........**</row>
+      <scale>3</scale>
+      <color>lightgrey</color>
+      <color char="o">yellow</color>
+    </bitmap>
+    <!-- a fluttering moth, wings up and down -->
+    <bitmap name="moths-up">
+      <row>*.........*</row>
+      <row>**.......**</row>
+      <row>***.*.*.***</row>
+      <row>.***.*.***.</row>
+      <row>..*.***.*..</row>
+      <row>.....*.....</row>
+      <row>.....*.....</row>
+      <scale>3</scale>
+      <color>peach</color>
+    </bitmap>
+    <bitmap name="moths-down">
+      <row>...........</row>
+      <row>...........</row>
+      <row>....*.*....</row>
+      <row>**..***..**</row>
+      <row>***********</row>
+      <row>.**..*..**.</row>
+      <row>.....*.....</row>
+      <scale>3</scale>
+      <color>peach</color>
+    </bitmap>
+    <!-- a luna moth, its wings open and closing -->
+    <bitmap name="moths-walk">
+      <row>....*...*....</row>
+      <row>.....*.*.....</row>
+      <row>.***..*..***.</row>
+      <row>*****.*.*****</row>
+      <row>*o***.*.***o*</row>
+      <row>.***..*..***.</row>
+      <row>..*...*...*..</row>
+      <scale>3</scale>
+      <color>cyan</color>
+      <color char="o">darkblue</color>
+    </bitmap>
+    <bitmap name="moths-step">
+      <row>...*.....*...</row>
+      <row>.....*.*.....</row>
+      <row>..**..*..**..</row>
+      <row>.****.*.****.</row>
+      <row>*o***.*.***o*</row>
+      <row>*****.*.*****</row>
+      <row>.**...*...**.</row>
+      <scale>3</scale>
+      <color>cyan</color>
+      <color char="o">darkblue</color>
+    </bitmap>
+    <!-- a hawk moth, whole and singed -->
+    <bitmap name="moths-full">
+      <row>......*.*......</row>
+      <row>*......*......*</row>
+      <row>***...***...***</row>
+      <row>*o***.***.***o*</row>
+      <row>*****.***.*****</row>
+      <row>.****.***.****.</row>
+      <row>..**..***..**..</row>
+      <row>......*.*......</row>
       <scale>3</scale>
       <color>magenta</color>
+      <color char="o">yellow</color>
     </bitmap>
-    <bitmap name="demons-up">
-      <row>.*.......*.</row>
-      <row>.**.....**.</row>
-      <row>..*.***.*..</row>
-      <row>..*******..</row>
-      <row>...*.*.*...</row>
-      <row>...*****...</row>
-      <row>....*.*....</row>
-      <scale>3</scale>
-      <color>orange</color>
-    </bitmap>
-    <bitmap name="demons-down">
-      <row>...........</row>
-      <row>..*.....*..</row>
-      <row>.**.***.**.</row>
-      <row>.*.*****.*.</row>
-      <row>...*.*.*...</row>
-      <row>...*****...</row>
-      <row>....*.*....</row>
-      <scale>3</scale>
-      <color>orange</color>
-    </bitmap>
-    <bitmap name="demons-walk">
-      <row>..***...***..</row>
-      <row>.*****.*****.</row>
-      <row>*.*.*****.*.*</row>
-      <row>*************</row>
-      <row>.*.*.***.*.*.</row>
-      <row>..*.*...*.*..</row>
-      <row>.*...*.*...*.</row>
-      <scale>3</scale>
-      <color>green</color>
-    </bitmap>
-    <bitmap name="demons-step">
-      <row>..***...***..</row>
-      <row>.*****.*****.</row>
-      <row>*.*.*****.*.*</row>
-      <row>*************</row>
-      <row>.*.*.***.*.*.</row>
-      <row>.*..*...*..*.</row>
-      <row>*....*.*....*</row>
-      <scale>3</scale>
-      <color>green</color>
-    </bitmap>
-    <bitmap name="demons-full">
-      <row>..*.........*..</row>
-      <row>.**..*****..**.</row>
-      <row>***.*******.***</row>
-      <row>*****.***.*****</row>
-      <row>.***.*****.***.</row>
-      <row>..*.*.***.*.*..</row>
-      <row>.*...*...*...*.</row>
-      <row>*...*.....*...*</row>
-      <scale>3</scale>
-      <color>purple</color>
-    </bitmap>
-    <bitmap name="demons-hurt">
-      <row>..*.........*..</row>
-      <row>.**..*****..**.</row>
-      <row>***.*******.***</row>
-      <row>*****.***.*****</row>
-      <row>.***.*****.***.</row>
-      <row>..*.*.***.*.*..</row>
-      <row>.*...*...*...*.</row>
-      <row>*...*.....*...*</row>
+    <bitmap name="moths-singed">
+      <row>......*.*......</row>
+      <row>*......*......*</row>
+      <row>*.*...***...*.*</row>
+      <row>*o.**.***.**.o*</row>
+      <row>**.**.***.*.***</row>
+      <row>.*.**.***.*.**.</row>
+      <row>..*...***...*..</row>
+      <row>......*.*......</row>
       <scale>3</scale>
       <color>red</color>
+      <color char="o">yellow</color>
     </bitmap>
   </pictures>
 </game>
