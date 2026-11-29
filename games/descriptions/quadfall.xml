@@ -1,13 +1,14 @@
-<!-- tetris.xml -->
+<!-- quadfall.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Oct 30, 2026 -->
+<!-- date: Nov 29, 2026 -->
 
 <!--
-  Tetris, after Alexey Pajitnov's 1984 game: seven shapes of four cells
-  fall into a well ten cells wide and twenty deep; a row filled from wall
-  to wall goes, and what is above it comes down. Every ten rows the shapes
-  fall faster. The game is over when a new shape has no room to come in.
+  Quadfall, an original game of falling shapes: shapes of four pebbles
+  drop into a glass well twelve wide and eighteen deep; a row filled from
+  wall to wall goes, and what is above it comes down. Every eight rows the
+  shapes fall faster. The game is over when a new shape has no room to
+  come in.
 
   A and D or the arrows move the shape (held, it steps once, waits, then
   slides along); W, Up, E or X turns it clockwise, Q the other way; S or
@@ -17,39 +18,39 @@
   How it is written:
   * The well is a <map> with no rows of its own: <columns> and <rows> say
     how big it is, and <cells /> makes its pieces move a cell at a time.
-  * Each colour of block is a group picking a character (i, o, t, ...) that
-    is on no tile, so it waits to be spawned, as a piece does.
+  * Each colour of pebble is a group picking a character (b, q, t, ...)
+    that is on no tile, so it waits to be spawned, as a piece does.
   * Each shape is drawn in the smallest square it turns in, with those
-    characters, and turns as the modern rules have it (the standard kicks
-    off walls and the floor). Its cells are blocks, spawned with it.
+    characters, and turns by the standard rule (the standard kicks off
+    walls and the floor). Its cells are pebbles, spawned with it.
   * A hop down that is refused is a touch: the shape's rule for touching a
-    block, or the bottom of the well, settles it and brings the next.
+    pebble, or the bottom of the well, settles it and brings the next.
   * The well's <checks> find full rows: each is cleared, everything above
-    comes down a row, and the line counts.
-  * The next shape waits in a second map of cells, the box beside the
+    comes down a row, and the row counts.
+  * The next shape waits in a second map of cells, the tray beside the
     well. Away from the map it was written on it is only shown: it does
     not fall or answer the keys. <send> brings it to the well.
-  * Shapes come from a bag of seven, as in the modern rules: a token for
-    each shape in a holder, shuffled; the top one's number (bag.top.shape)
-    picks the shape <spawn> makes, then it goes to "used", and an empty bag
-    takes them all back and shuffles again.
+  * Shapes come from a bag of seven: a token for each shape in a holder,
+    shuffled; the top one's number (bag.top.shape) picks the shape <spawn>
+    makes, then it goes to "used", and an empty bag takes them all back and
+    shuffles again.
   * If the next shape cannot come in, the send is refused and the rest of
     the action is not done, so status.over is left at 1: game over.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Tetris">
+  <window name="Quadfall">
     <width>640</width>
-    <height>720</height>
+    <height>680</height>
   </window>
   <variables>
     <variable name="cell">32</variable>
     <variable name="left">40</variable>
-    <variable name="top">40</variable>
-    <variable name="panel">400</variable>
+    <variable name="top">60</variable>
+    <variable name="panel">472</variable>
   </variables>
   <styles>
-    <style name="banner"><size>88</size><color>cyan</color></style>
+    <style name="banner"><size>80</size><color>orange</color></style>
     <style name="prompt"><size>32</size></style>
     <style name="help"><size>22</size><color>lightgrey</color></style>
     <style name="label"><size>24</size><color>lightgrey</color></style>
@@ -65,7 +66,7 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>TETRIS</content></text></sprite>
+          <sprite><text style="banner"><content>QUADFALL</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-140</offset></centered></y></position>
         </object>
         <group name="help">
@@ -92,27 +93,27 @@
             <variable name="score">0</variable>
             <variable name="lines">0</variable>
             <variable name="level">1</variable>
-            <variable name="next">10</variable>
-            <variable name="gravity">0.8</variable>
+            <variable name="next">8</variable>
+            <variable name="gravity">0.9</variable>
             <variable name="over">0</variable>
           </variables>
         </object>
         <object name="frame">
           <sprite><rectangle><width>
             <add>
-              <value><multiply><value>10</value><value>cell</value></multiply></value>
+              <value><multiply><value>12</value><value>cell</value></multiply></value>
               <value>8</value>
             </add>
           </width><height>
             <add>
-              <value><multiply><value>20</value><value>cell</value></multiply></value>
+              <value><multiply><value>18</value><value>cell</value></multiply></value>
               <value>8</value>
             </add>
-          </height><color>darkgrey</color></rectangle></sprite>
+          </height><color>lightgrey</color></rectangle></sprite>
           <position><x><subtract><value>left</value><value>4</value></subtract></x><y><subtract><value>top</value><value>4</value></subtract></y></position>
         </object>
         <object name="well">
-          <sprite><rectangle><width><multiply><value>10</value><value>cell</value></multiply></width><height><multiply><value>20</value><value>cell</value></multiply></height><color>black</color></rectangle></sprite>
+          <sprite><rectangle><width><multiply><value>12</value><value>cell</value></multiply></width><height><multiply><value>18</value><value>cell</value></multiply></height><color>darkgrey</color></rectangle></sprite>
           <position><x>left</x><y>top</y></position>
         </object>
         <object name="scorelabel">
@@ -124,7 +125,7 @@
           <position><x>panel</x><y><add><value>top</value><value>30</value></add></y></position>
         </object>
         <object name="lineslabel">
-          <sprite><text style="label"><content>LINES</content></text></sprite>
+          <sprite><text style="label"><content>ROWS</content></text></sprite>
           <position><x>panel</x><y><add><value>top</value><value>110</value></add></y></position>
         </object>
         <object name="lines">
@@ -140,7 +141,7 @@
           <position><x>panel</x><y><add><value>top</value><value>250</value></add></y></position>
         </object>
         <object name="nextlabel">
-          <sprite><text style="label"><content>NEXT</content></text></sprite>
+          <sprite><text style="label"><content>TRAY</content></text></sprite>
           <position><x>panel</x><y><add><value>top</value><value>330</value></add></y></position>
         </object>
         <object name="nextbox">
@@ -154,7 +155,7 @@
               <value><multiply><value>2</value><value>cell</value></multiply></value>
               <value>16</value>
             </add>
-          </height><color>darkgrey</color></rectangle></sprite>
+          </height><color>lightgrey</color></rectangle></sprite>
           <position><x><subtract><value>panel</value><value>8</value></subtract></x><y><add><value>top</value><value>362</value></add></y></position>
         </object>
         <object name="nextwell">
@@ -168,7 +169,7 @@
               <value><multiply><value>2</value><value>cell</value></multiply></value>
               <value>8</value>
             </add>
-          </height><color>black</color></rectangle></sprite>
+          </height><color>darkgrey</color></rectangle></sprite>
           <position><x><subtract><value>panel</value><value>4</value></subtract></x><y><add><value>top</value><value>366</value></add></y></position>
         </object>
 
@@ -200,31 +201,31 @@
           <cells />
         </map>
 
-        <!-- the well: ten cells across, twenty down -->
+        <!-- the well: twelve cells across, eighteen down -->
         <map name="board">
           <tile><width>cell</width><height>cell</height></tile>
           <position><x>left</x><y>top</y></position>
-          <columns>10</columns>
-          <rows>20</rows>
+          <columns>12</columns>
+          <rows>18</rows>
           <cells />
 
-          <!-- a block of each colour, picked by its character -->
-          <group name="blocks" class="block">
-            <sprite><rectangle><width><subtract><value>cell</value><value>2</value></subtract></width><height><subtract><value>cell</value><value>2</value></subtract></height></rectangle></sprite>
-            <group name="cyan" char="i"><sprite><rectangle><color>cyan</color></rectangle></sprite></group>
-            <group name="yellow" char="o"><sprite><rectangle><color>yellow</color></rectangle></sprite></group>
-            <group name="magenta" char="t"><sprite><rectangle><color>magenta</color></rectangle></sprite></group>
-            <group name="green" char="s"><sprite><rectangle><color>green</color></rectangle></sprite></group>
-            <group name="red" char="z"><sprite><rectangle><color>red</color></rectangle></sprite></group>
-            <group name="blue" char="j"><sprite><rectangle><color>blue</color></rectangle></sprite></group>
-            <group name="orange" char="l"><sprite><rectangle><color>orange</color></rectangle></sprite></group>
+          <!-- a pebble of each colour, picked by its character -->
+          <group name="pebbles" class="pebble">
+            <sprite><circle><radius><subtract><value><divide><value>cell</value><value>2</value></divide></value><value>2</value></subtract></radius></circle></sprite>
+            <group name="green" char="b"><sprite><circle><color>green</color></circle></sprite></group>
+            <group name="white" char="q"><sprite><circle><color>white</color></circle></sprite></group>
+            <group name="orange" char="t"><sprite><circle><color>orange</color></circle></sprite></group>
+            <group name="cyan" char="s"><sprite><circle><color>cyan</color></circle></sprite></group>
+            <group name="peach" char="z"><sprite><circle><color>peach</color></circle></sprite></group>
+            <group name="gold" char="h"><sprite><circle><color>gold</color></circle></sprite></group>
+            <group name="magenta" char="k"><sprite><circle><color>magenta</color></circle></sprite></group>
           </group>
 
           <!-- the seven shapes, each in the square it turns in -->
           <group name="pieces" class="falling">
             <collisions>
-              <!-- a fall refused by a block or the floor: it lands -->
-              <collision class="block" side="bottom"><trigger action="land" /></collision>
+              <!-- a fall refused by a pebble or the floor: it lands -->
+              <collision class="pebble" side="bottom"><trigger action="land" /></collision>
               <collision edge="bottom"><trigger action="land" /></collision>
             </collisions>
             <actions>
@@ -238,7 +239,7 @@
                 <settle />
                 <play sound="land" />
                 <set variable="status.over">1</set>
-                <send object="pieces" from="next" into="board"><column>4</column><row>1</row></send>
+                <send object="pieces" from="next" into="board"><column>5</column><row>1</row></send>
                 <spawn object="pieces" into="next"><member>bag.top.shape</member></spawn>
                 <send from="bag" into="used">1</send>
                 <!-- the bag empty: all seven back in, shuffled -->
@@ -253,52 +254,52 @@
             <timers>
               <timer><every>status.gravity</every><hop direction="down" /></timer>
             </timers>
-            <group name="i">
+            <group name="bar">
               <shape>
                 <row>....</row>
-                <row>iiii</row>
+                <row>bbbb</row>
                 <row>....</row>
                 <row>....</row>
               </shape>
             </group>
-            <group name="o">
+            <group name="block">
               <shape>
-                <row>oo</row>
-                <row>oo</row>
+                <row>qq</row>
+                <row>qq</row>
               </shape>
             </group>
-            <group name="t">
+            <group name="tee">
               <shape>
                 <row>.t.</row>
                 <row>ttt</row>
                 <row>...</row>
               </shape>
             </group>
-            <group name="s">
+            <group name="stair">
               <shape>
                 <row>.ss</row>
                 <row>ss.</row>
                 <row>...</row>
               </shape>
             </group>
-            <group name="z">
+            <group name="stairback">
               <shape>
                 <row>zz.</row>
                 <row>.zz</row>
                 <row>...</row>
               </shape>
             </group>
-            <group name="j">
+            <group name="hook">
               <shape>
-                <row>j..</row>
-                <row>jjj</row>
+                <row>h..</row>
+                <row>hhh</row>
                 <row>...</row>
               </shape>
             </group>
-            <group name="l">
+            <group name="hookback">
               <shape>
-                <row>..l</row>
-                <row>lll</row>
+                <row>..k</row>
+                <row>kkk</row>
                 <row>...</row>
               </shape>
             </group>
@@ -306,11 +307,11 @@
 
           <!-- a full row goes, and what is above comes down -->
           <checks>
-            <full class="block">
+            <full class="pebble">
               <clear />
               <collapse />
               <inc variable="status.lines" />
-              <inc variable="status.score"><multiply><value>100</value><value>status.level</value></multiply></inc>
+              <inc variable="status.score"><multiply><value>120</value><value>status.level</value></multiply></inc>
               <play sound="row" />
             </full>
           </checks>
@@ -336,18 +337,18 @@
           <play sound="over" />
           <push state="over" />
         </condition>
-        <!-- every ten rows: the next level, a fifth faster -->
+        <!-- every eight rows: the next level, a little faster -->
         <condition object="status" variable="lines">
           <atleast>status.next</atleast>
           <inc variable="status.level" />
           <inc variable="status.next">10</inc>
-          <set variable="status.gravity"><multiply><value>status.gravity</value><value>0.8</value></multiply></set>
+          <set variable="status.gravity"><multiply><value>status.gravity</value><value>0.85</value></multiply></set>
         </condition>
       </conditions>
       <timers>
         <timer>
           <after>0</after>
-          <spawn object="pieces"><member>bag.top.shape</member><column>4</column><row>1</row></spawn>
+          <spawn object="pieces"><member>bag.top.shape</member><column>5</column><row>1</row></spawn>
           <send from="bag" into="used">1</send>
           <spawn object="pieces" into="next"><member>bag.top.shape</member></spawn>
           <send from="bag" into="used">1</send>
@@ -371,7 +372,7 @@
     <state name="over">
       <objects>
         <object name="message">
-          <sprite><text style="banner"><content>GAME OVER</content><color>red</color></text></sprite>
+          <sprite><text style="banner"><content>WELL FULL</content><color>red</color></text></sprite>
           <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
         </object>
       </objects>
@@ -385,15 +386,15 @@
     </state>
   </states>
   <sounds>
-    <sound name="turn"><note pitch="E5">0.02</note></sound>
-    <sound name="land" wave="triangle"><note pitch="C3">0.06</note></sound>
-    <sound name="row">
-      <note pitch="C5">0.05</note>
-      <note pitch="E5">0.05</note>
-      <note pitch="G5">0.08</note>
+    <sound name="turn" wave="triangle"><note pitch="A5">0.03</note></sound>
+    <sound name="land"><note pitch="D3">0.05</note></sound>
+    <sound name="row" wave="triangle">
+      <note pitch="A4">0.04</note>
+      <note pitch="D5">0.04</note>
+      <note pitch="A5">0.1</note>
     </sound>
-    <sound name="over" wave="triangle">
-      <note pitch="G4" to="C2">0.8</note>
+    <sound name="over">
+      <note pitch="E4" to="A1">1</note>
     </sound>
   </sounds>
 </game>

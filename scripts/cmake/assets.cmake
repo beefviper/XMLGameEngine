@@ -52,7 +52,7 @@ set(data_xml
 	"games/descriptions/yarsrevenge.xml"
 	"games/descriptions/tennis.xml"
 	"games/descriptions/hauntedhouse.xml"
-	"games/descriptions/tetris.xml"
+	"games/descriptions/quadfall.xml"
 	"games/descriptions/columns.xml"
 	"games/descriptions/capsules.xml"
 	"games/descriptions/puttpark.xml"

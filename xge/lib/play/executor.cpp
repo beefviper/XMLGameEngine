@@ -148,7 +148,7 @@ namespace xge
 		// A group's name: every member, each its own press (by place, since an
 		// action may spawn and so grow the list). Those it reaches are found
 		// first: a piece one of them sends onto its map (the next shape of
-		// Tetris) does not answer the same press.
+		// Quadfall) does not answer the same press.
 		std::vector<Object>& objects = game.getCurrentObjects();
 		std::vector<std::size_t> reached;
 		// Players taking turns: a key reaches the one on its turn, and only

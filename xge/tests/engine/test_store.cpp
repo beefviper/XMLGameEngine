@@ -196,9 +196,9 @@ TEST_CASE("only a piece of a cell map, a chain or a shape has a cell part", "[st
 		played::Played pacman("descriptions/pacman.xml");
 		CHECK(pacman.game.parts().cells.size() == 0);
 	}
-	played::Played tetris("descriptions/tetris.xml");
-	CHECK(tetris.game.parts().cells.size() > 0);
-	CHECK(tetris.game.parts().cells.size() < tetris.game.getCurrentObjects().size());
+	played::Played quadfall("descriptions/quadfall.xml");
+	CHECK(quadfall.game.parts().cells.size() > 0);
+	CHECK(quadfall.game.parts().cells.size() < quadfall.game.getCurrentObjects().size());
 }
 
 TEST_CASE("board moves, a swing and a light's pasts are parts of only the objects that have them", "[store]")

@@ -50,7 +50,7 @@
 
 ## Cells
 
-The grid puzzles (Tetris, Columns, Snake, Centipede, Capsules) needed pieces that move a cell at a time, turn, settle, and a playfield that answers questions ("is this row full").
+The grid puzzles (Quadfall, Columns, Snake, Centipede, Capsules) needed pieces that move a cell at a time, turn, settle, and a playfield that answers questions ("is this row full").
 
 - **Folded into `<map>`** rather than a new `<grid>`: a map is already a grid with tile size and position, and Pac-Man's walkers already ask whether the next tile is a wall. A map gains `<columns>`/`<rows>`, a `<cells />` switch, `<checks>`, spawning into a cell, live `column`/`row`. Code: `game/cells.cpp`.
 - **A piece waiting:** a piece on a cell map that picks no tile is out of play until a `<spawn>` with `<column>`/`<row>`; `<random />` picks a member.
@@ -58,7 +58,7 @@ The grid puzzles (Tetris, Columns, Snake, Centipede, Capsules) needed pieces tha
 - **A refused move is a touch.** A step into a taken cell or off the map is not made, and both sides' rules run, so landing, eating and turning are ordinary rules.
 - **Turning** is SRS: each shape in the smallest square it turns in, the standard kick tables. A 4x4 box for every piece was rejected (no middle cell).
 - **Checks** run after a settle: `<full>` rows bottom up with `<clear />`/`<collapse />`; `<line>` of alike pieces, all at once and asked again until nothing goes (the chain); `<fall />` is gravity per column. **Alike** is a group, not a look, since a look can change.
-- **A second map** (Tetris's next box): `<send object from into>` and `<spawn into>`. A piece away from its home map is only shown, so the file needs no word for "this one is not played".
+- **A second map** (Quadfall's tray): `<send object from into>` and `<spawn into>`. A piece away from its home map is only shown, so the file needs no word for "this one is not played".
 - **Snake:** `<go>` on cells, `<chain object>` (links drawn in the rows, kept as a list), `<grow />`, `<spawn><free />`. Eating needed no word: a refused step whose touch removes the blocker goes on.
 - **Centipede:** `<split />` cuts a chain and the link behind becomes a head. Turning is a refused step whose rules `<reverse />` and hop down. `<through />` makes a refused step anyway, sharing the cell, so heads are never stuck. The player's zone is a row of undrawn pieces.
 - **Capsules:** two-cell shapes stay joined once settled and fall together; `<joins>` gives a look by where the other half lies; `<line><straight /><alike variable="hue" />` matches across classes; `<fall class="pill" />` lets only halves fall.

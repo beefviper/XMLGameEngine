@@ -15,11 +15,11 @@
   faster while held. Pause pauses; 1 starts, Space plays again.
 
   How it is written:
-  * The well is a <map> of <cells />, as Tetris's is. The jewels are one
+  * The well is a <map> of <cells />, as Quadfall's is. The jewels are one
     group picking the character j, with a group inside for each colour:
     a cell of j in a shape is any one of them, at random.
   * The column is a <shape> of three j cells; <cycle /> moves its jewels
-    round. Landing is a refused hop down, as in Tetris.
+    round. Landing is a refused hop down, as in Quadfall.
   * The well's <line> check finds every line of three or more alike at
     once; <clear /> takes them, <fall /> drops what is left onto what is
     under it, and the check is asked again until no line is left.

@@ -5,7 +5,7 @@
 //
 // Catch2 tests for maps with <cells />: pieces that move a cell at a time,
 // a move refused as a touch, shapes and their turns, <settle />, <slide>,
-// and the map's checks. Tetris (games/descriptions/tetris.xml) is played,
+// and the map's checks. Quadfall (games/descriptions/quadfall.xml) is played,
 // and small wells written out here test one thing each.
 
 #include "played.h"
@@ -287,9 +287,9 @@ TEST_CASE("A turn against a wall kicks the shape away from it", "[cells]")
 	CHECK(cellsOf(play.game, *falling(play.game)) == std::set<std::pair<int, int>>{ { 2, 2 }, { 1, 3 }, { 2, 3 }, { 3, 3 } });
 }
 
-TEST_CASE("Tetris plays: a shape comes in, falls, lands and the next comes", "[cells][tetris]")
+TEST_CASE("Quadfall plays: a shape comes in, falls, lands and the next comes", "[cells][quadfall]")
 {
-	Played play("descriptions/tetris.xml");
+	Played play("descriptions/quadfall.xml");
 	CHECK(play.state() == "title");
 	play.tap(KeyCode::Num1);
 	play.frames(2);
@@ -306,13 +306,13 @@ TEST_CASE("Tetris plays: a shape comes in, falls, lands and the next comes", "[c
 	Object* next = falling(play.game);
 	REQUIRE(next);
 	CHECK(loose(play.game).size() == 4);
-	for (const auto& [column, row] : loose(play.game)) { CHECK(row >= 19); }
+	for (const auto& [column, row] : loose(play.game)) { CHECK(row >= 17); }
 	CHECK(play.get("playing.status").variable.at("over") == 0.0f);
 }
 
-TEST_CASE("Tetris deals from a bag of seven: every seven shapes are the seven, and an empty bag is shuffled again", "[cells][tetris][holders]")
+TEST_CASE("Quadfall deals from a bag of seven: every seven shapes are the seven, and an empty bag is shuffled again", "[cells][quadfall][holders]")
 {
-	Played play("descriptions/tetris.xml");
+	Played play("descriptions/quadfall.xml");
 	play.tap(KeyCode::Num1);
 	play.frames(2);
 	const Object& bag = play.get("playing.bag");
@@ -335,9 +335,9 @@ TEST_CASE("Tetris deals from a bag of seven: every seven shapes are the seven, a
 	CHECK(play.holderOf("playing.used").items.size() == 2);
 }
 
-TEST_CASE("Tetris turns clockwise on W, Up, E or X and counterclockwise on Q", "[cells][tetris]")
+TEST_CASE("Quadfall turns clockwise on W, Up, E or X and counterclockwise on Q", "[cells][quadfall]")
 {
-	Played play("descriptions/tetris.xml");
+	Played play("descriptions/quadfall.xml");
 	play.tap(KeyCode::Num1);
 	play.frames(2);
 	const std::vector<std::pair<KeyCode, int>> turns{ { KeyCode::W, 1 }, { KeyCode::E, 2 }, { KeyCode::Up, 3 }, { KeyCode::X, 0 }, { KeyCode::Q, 3 }, { KeyCode::Q, 2 } };
@@ -350,9 +350,9 @@ TEST_CASE("Tetris turns clockwise on W, Up, E or X and counterclockwise on Q", "
 	}
 }
 
-TEST_CASE("Tetris shows the next shape in its box, still, and sends it in when one lands", "[cells][tetris]")
+TEST_CASE("Quadfall shows the next shape in its box, still, and sends it in when one lands", "[cells][quadfall]")
 {
-	Played play("descriptions/tetris.xml");
+	Played play("descriptions/quadfall.xml");
 	play.tap(KeyCode::Num1);
 	play.frames(2);
 
@@ -382,21 +382,21 @@ TEST_CASE("Tetris shows the next shape in its box, still, and sends it in when o
 	CHECK(waiting()->name == nextName);
 	CHECK(cellsOf(play.game, *waiting()) == shown);
 
-	// Dropped: the shape that was next comes into the well at column 4,
+	// Dropped: the shape that was next comes into the well at column 5,
 	// and another takes its place in the box.
 	play.tap(KeyCode::Space);
 	play.frames(2);
 	REQUIRE(falling(play.game));
 	CHECK(falling(play.game)->name == nextName);
 	CHECK(play.game.mapOf(*falling(play.game)).name == "playing.board");
-	CHECK(static_cast<int>(play.game.place(*falling(play.game)).column) == 4);
+	CHECK(static_cast<int>(play.game.place(*falling(play.game)).column) == 5);
 	REQUIRE(waiting());
 	CHECK(waiting()->name != nextName);
 }
 
-TEST_CASE("Tetris is over when the next shape has no room to come in", "[cells][tetris]")
+TEST_CASE("Quadfall is over when the next shape has no room to come in", "[cells][quadfall]")
 {
-	Played play("descriptions/tetris.xml");
+	Played play("descriptions/quadfall.xml");
 	play.tap(KeyCode::Num1);
 	play.frames(2);
 

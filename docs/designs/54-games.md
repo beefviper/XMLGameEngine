@@ -69,6 +69,14 @@ Lanes are groups inside one `lanes` group that gives the `<wrap />`; each lays i
 - **A crack holds the game** for a second: a state over it, still, popped by an `<after>` timer.
 - Left: sparks only from a column's lowest shard.
 
+### Originals for copied games
+
+The author's ruling: every game that copied a commercial one is rewritten as an original of its kind, with its own name, theme, pictures, layouts and tunes, and the same kind of play; none is skipped. The old file and every mention go, and its tests move to the new one ([plan G1](../plan.md#g1-an-original-for-every-copied-game)).
+
+| Was | Now | What changed |
+|---|---|---|
+| a falling-shapes puzzle | `quadfall` | a glass well twelve by eighteen, shapes of four pebbles drawn as discs, its own colours, pace and tunes |
+
 ### Pac-Man
 
 - The arcade's own maze, 28 by 31 tiles of 16 pixels. Walls are outlined through the middle of their edge tiles, as the arcade does.

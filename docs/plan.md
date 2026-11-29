@@ -11,7 +11,7 @@ What is next, and nothing else. The ordered tasks come first, each written to be
 
 One task at a time, top to bottom. A task's steps are done in their own order, and the tests are green after every step. Where a line says "steps 1 to 4", the rest of that task comes back further down.
 
-Nothing is ordered now: [F9](#f9-sound-files) waits on the author, and the next task is picked from [the backlog](#backlog).
+[G1](#g1-an-original-for-every-copied-game), a game a step, then A5 goes on. [F9](#f9-sound-files) waits on the author.
 
 **Under way:** [A5](#a5-a-game-written-out-as-if-by-hand), the stand-alone generator, a game a step. It writes `pong_min`, `pong`, `breakout`, `spacerace`, `kaboom`, `freeway`, `frogger`, `prismfall`, `snake`, `crates`, `doubles` and `minefield`; the author reads Minefield's output next.
 
@@ -65,6 +65,53 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 - **Not doing.** Cards, the board-game search and the larger cell puzzles (falling shapes, chains) in this target: they are large engines in themselves, and a "weekend" version would be those files copied. They stay on `engine-cpp` until the author asks otherwise. Another platform is a later task: [targets](designs/57-ideas.md).
 - **Files.** `games/generators/windows-cpp/`, `xge/cli/source/generate.cpp` (targets are folders already; add the coverage check), `xge/tests/generated/test_generated_games.cpp`, `scripts/cmake/assets.cmake` (`data_generators`), `scripts/cmake/build_generated.cmake` (a target argument), `docs/reference/programs.md`, `docs/designs/40-generator.md`.
 - **Done, first milestone:** `xgecli pong --generate windows-cpp` writes a program under 300 lines of its own code that builds with no warnings at `/W4` and GCC's strict set, and does what the file says, by its behaviour checks.
+
+### Games
+
+#### G1. An original for every copied game
+
+- **Why.** The repository is public and MIT-licensed, so a game that copies a commercial one (its name, characters, pictures, layouts or tunes) is rewritten as an original of the same kind: a new name, a new theme, new pictures, its own layouts and tunes, the same kind of play. The author's ruling: none is skipped for being a copy. Prism Fall (for Space Invaders) and Capsules (for Dr. Mario) are the pattern.
+- **Each step**, one game: write the new file from the old one; keep what it teaches the engine; move every test, fixture and doc mention onto it; delete the old file and every old part; a line in [games as tests](designs/54-games.md) saying what it replaced. A game the generators write out also moves its `xge/tests/written/` checks and its `test_generate.cpp` lines. **Check:** its game tests, and nothing in the repository names the old game but that history line.
+- **Steps**, the grid games first, as A5 needs them next:
+
+| Step | Was | Becomes | The new game |
+|---|---|---|---|
+| [x] 1 | `tetris` | `quadfall` | falling shapes of four cells in a glass well |
+| [ ] 2 | `columns` | `beaddrop` | falling rods of three beads, three alike in a line clear |
+| [ ] 3 | `centipede` | `mossworm` | a worm winding down through stones, a wand at the bottom |
+| [ ] 4 | `pacman` | `crumbs` | a mouse eating crumbs in its own maze, four cats with their own ways |
+| [ ] 5 | `qbert` | `cubehop` | a spring-legged creature turning cube tops on a pyramid |
+| [ ] 6 | `donkeykong` | `scaffold` | a builder climbing scaffolds while a goat kicks paint cans down |
+| [ ] 7 | `mariobros` | `cellarpests` | two caretakers knocking pests off cellar floors from below |
+| [ ] 8 | `pitfall` | `vinerun` | a runner through jungle screens: logs, tar, swinging vines |
+| [ ] 9 | `berserk` | `robothalls` | rooms of robots that line up and fire, and a bouncer who never stops |
+| [ ] 10 | `adventure` | `threekeys` | five rooms, three keys, serpents that wake, a crown to bring home |
+| [ ] 11 | `hauntedhouse` | `darkmanor` | a manor seen only by match light |
+| [ ] 12 | `asteroids` | `voiddrift` | a ship turning and thrusting among drifting boulders |
+| [ ] 13 | `astrosmash` | `rockfall` | rocks and spinners falling on a sliding base |
+| [ ] 14 | `demonattack` | `nightwings` | waves of moths that fire back and split |
+| [ ] 15 | `galaxian` | `swarmdive` | a swaying hive of hornets diving with escorts |
+| [ ] 16 | `megamania` | `junkstorm` | eight wrapping waves of space junk |
+| [ ] 17 | `atlantis` | `coralkeep` | an undersea keep firing from three posts |
+| [ ] 18 | `missilecommand` | `skyshield` | a sight launching counter-shots over towns |
+| [ ] 19 | `depthcharge` | `subhunt` | a ship dropping charges on submarines |
+| [ ] 20 | `yarsrevenge` | `hivebreaker` | a wasp eating through a hive wall to fire at its queen |
+| [ ] 21 | `frostbite` | `snowhouse` | hopping ice floes to build a snow house |
+| [ ] 22 | `lunarlander` | `touchdown` | landing a craft on fuel and thrust |
+| [ ] 23 | `combat` | `tankduel` | two tanks in a field of walls |
+| [ ] 24 | `airseabattle` | `flaklanes` | two guns against four lanes of planes |
+| [ ] 25 | `fishingderby` | `dockside` | two anglers on a dock, a shark after the catch |
+| [ ] 26 | `tennis` | `baseline` | a court seen from above, a ball with a shadow |
+| [ ] 27 | `sparring` | `sparring` | the same name, two robots for boxers |
+| [ ] 28 | `trickshot` | `cueball` | a pool table of balls that knock |
+| [ ] 29 | `frogger` | `lilyrun` | a duckling over road and river to five nests |
+| [ ] 30 | `freeway` | `hedgehop` | two hedgehogs across a ten-lane road |
+| [ ] 31 | `kaboom` | `embers` | a fire sprite dropping embers, pails of water catching them |
+| [ ] 32 | `spacerace` | `cometrun` | two rockets crossing a comet stream |
+| [ ] 33 | `breakout` | `brickbat` | a wall of bricks and a paddle |
+| [ ] 34 | `pong`, `pong_min` | `volley`, `volley_min` | two paddles and a ball |
+
+- **Files.** `games/descriptions/`, `scripts/cmake/assets.cmake` and `tests.cmake`, `xge/tests/games/` and every test that loads the game, `docs/reference/games.md` and every page naming it, `readme.md`.
 
 ### Additions
 

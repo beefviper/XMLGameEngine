@@ -50,7 +50,7 @@ An object with `<maze map="maze">` walks that map's tiles: it keeps to the middl
 
 ## Cells
 
-A map with `<cells />` is a playfield such as Tetris's well: pieces move a whole cell at a time, it knows which cell holds what, and it can be asked about its rows.
+A map with `<cells />` is a playfield such as Quadfall's well: pieces move a whole cell at a time, it knows which cell holds what, and it can be asked about its rows.
 
 ```xml
 <map name="board">
@@ -97,7 +97,7 @@ A map with `<cells />` is a playfield such as Tetris's well: pieces move a whole
 |---|---|
 | `<hop direction="down" />` | one cell (its content: that many) |
 | `<move direction="left">12<wait>0.2</wait></move>` | held: one step, waits, then 12 cells a second |
-| `<slide direction="down" />` | cell by cell at once until refused (Tetris's hard drop). `class="tile"`: every piece of that class, the one nearest that way first; refused if none moved (Doubles) |
+| `<slide direction="down" />` | cell by cell at once until refused (Quadfall's hard drop). `class="tile"`: every piece of that class, the one nearest that way first; refused if none moved (Doubles) |
 | `<turn direction="clockwise" />` | a quarter turn of a shape, once a press |
 | `<cycle />` | each cell of a shape moves on along its outline (Columns); `direction="backward"` the other way |
 | `<go direction="up">8</go>` | keeps going 8 cells a second until another `<go>` |

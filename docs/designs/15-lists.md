@@ -8,7 +8,7 @@ Four games want one thing: a sequence the game adds to and reads by place.
 
 | Game | What it does with the sequence |
 |---|---|
-| Tetris | a bag of seven shapes, shuffled, dealt one at a time, refilled when empty |
+| Quadfall | a bag of seven shapes, shuffled, dealt one at a time, refilled when empty |
 | Pac-Man | the wave lengths (scatter 7, chase 20, ...), read one after another, then chase for good |
 | Simon | a colour added at random each round, the presses compared with it in order |
 | Mastermind | a hidden row compared with a guess, place by place |
@@ -17,7 +17,7 @@ A [holder](27-cards.md) is already an ordered collection: `<send>` moves the top
 
 ## Trial 1: the bag of seven
 
-A scratch copy of Tetris, no engine change. It works: over many runs every seven pieces are the seven shapes, then a new shuffle.
+A scratch copy of the falling-shapes game, no engine change. It works: over many runs every seven pieces are the seven shapes, then a new shuffle.
 
 ```xml
 <group name="tokens" class="token">
