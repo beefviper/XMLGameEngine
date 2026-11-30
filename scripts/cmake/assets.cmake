@@ -35,7 +35,7 @@ set(data_xml
 	"games/descriptions/nightwings.xml"
 	"games/descriptions/frostbite.xml"
 	"games/descriptions/scaffold.xml"
-	"games/descriptions/galaxian.xml"
+	"games/descriptions/swarmdive.xml"
 	"games/descriptions/pong_min.xml"
 	"games/descriptions/vinerun.xml"
 	"games/descriptions/missilecommand.xml"

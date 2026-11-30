@@ -18,7 +18,7 @@
 | `<heading>`, `<turn>`, `<thrust>`, `<drag>`, `<spawn>` with a `<count>`, amounts on `inc`/`dec` | Void Drift |
 | `<knock>`, `<mass>` | Trick Shot, Cellar Pests |
 | timers, `<facing>`, timed `<hop>`, `<reverse />`, looks, `<reveal>` | a read of every game for workarounds |
-| `<paths>`, `<follow>` | Galaxian |
+| `<paths>`, `<follow>` | Swarm Dive |
 | `<land />`, `<jump>`, `<climb>` | Scaffold |
 | `<chase>`, `<aim>` | Robot Halls |
 | `<pull>`, `<seek>`, diagonal hops, `<track path>` | Yars' Revenge, Cube Hop |

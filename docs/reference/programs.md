@@ -9,12 +9,12 @@ xgecli                       # loads "pong"
 xgecli breakout              # a bare name gets ".xml" added
 xgecli path/to/pong.xml      # a name with an extension is used as given
 xgecli pong -w sdl2 -x tinyxml2 -a none
-xgecli galaxian --record     # play, then write what was played into the file as its <demo>
+xgecli swarmdive --record    # play, then write what was played into the file as its <demo>
 xgecli pong --generate engine-cpp -o out/pong
 xgecli --check               # load every game, a line each: ok or what is wrong
 xgecli pong frogger --check -x tinyxml2
 xgecli crumbs --frames 600 --seed 1  # play 600 frames with no window, then stop
-xgecli galaxian --frames 3600 --keys galaxian.xml  # play the <demo> --record wrote back
+xgecli swarmdive --frames 3600 --keys swarmdive.xml  # play the <demo> --record wrote back
 xgecli pong --frames 600 --seed 1 --dump pong-state.xml --dump-every 60
 xgecli pong --frames 80 --step 0.1  # eight seconds in steps of a tenth
 xgecli pong --framerate 8           # in a window, at most 8 frames a second

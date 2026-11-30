@@ -44,7 +44,7 @@ A **state** is a mode of the game. Every game names its four the same: `title`, 
 `<state name="initial2" from="initial1">` is a copy of an earlier state with what it writes over it, by the [one change rule](objects.md#the-one-change-rule). Its objects are named by the new state (`initial2.cursor`). Its `<input>`s replace the copied ones of the same key, conditions and timers those of the same `name=`, music the copied. A state with scenes cannot be copied yet.
 
 ```xml
-<state name="initial2" from="initial1">     <!-- Galaxian: the second letter of a high score -->
+<state name="initial2" from="initial1">     <!-- Swarm Dive: the second letter of a high score -->
   <objects>
     <object name="cursor"><position><x><add><value>letters</value><value>letterstep</value></add></x></position></object>
   </objects>

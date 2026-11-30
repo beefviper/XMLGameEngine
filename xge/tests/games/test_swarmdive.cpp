@@ -1,16 +1,16 @@
-// test_galaxian.cpp
+// test_swarmdive.cpp
 // XML Game Engine
 // author: beefviper
 // date: Oct 5, 2026
 //
 // Catch2 tests for <paths> and <follow> (Game::follow, Game::applyPaths) and
-// for games/descriptions/galaxian.xml, the game they were made for: a path flown step by
+// for games/descriptions/swarmdive.xml, the game they were made for: a path flown step by
 // step at its speed, home, a start, a stagger, the commands of a step, what
-// ends a path, the mistakes a game file can make with them, and Galaxian
-// played frame by frame through a real xge::Engine with no window: the fleet
+// ends a path, the mistakes a game file can make with them, and Swarm Dive
+// played frame by frame through a real xge::Engine with no window: the swarm
 // flying in to its places (none drawn there first), a dive that weaves down,
-// wraps and comes home, a shot alien scoring, a new fleet when the last one
-// is down (the fleet is the playing state's one scene, put back with
+// wraps and comes home, a shot hornet scoring, a new swarm when the last one
+// is down (the swarm is the playing state's one scene, put back with
 // <reset scene>), the pause
 // drawing the game still, and the table of the best five: initials asked
 // for, ranked, and kept in a file, two players taking turns, and the demo
@@ -94,7 +94,7 @@ namespace
 			int n = 0;
 			for (auto& object : game.getCurrentObjects())
 			{
-				if (object.objClass == "alien" && test(object)) { ++n; }
+				if (object.objClass == "hornet" && test(object)) { ++n; }
 			}
 			return n;
 		}
@@ -375,20 +375,20 @@ TEST_CASE("mistakes with paths are turned away when the game loads, saying where
 	fails(kSquare, both, "<timers><timer><after>1</after><follow path=\"square\" object=\"b\"><nearest>0</nearest></follow></timer></timers>", "<nearest>");
 }
 
-// ---------------------------------------------------------------- Galaxian
+// ---------------------------------------------------------------- Swarm Dive
 
-TEST_CASE("galaxian.xml loads 46 aliens in six rows, a ship and six paths", "[galaxian]")
+TEST_CASE("swarmdive.xml loads 46 hornets in six rows, a dragonfly and six paths", "[swarmdive]")
 {
-	Play play("descriptions/galaxian.xml");
+	Play play("descriptions/swarmdive.xml");
 
 	CHECK(play.state() == "title");
 	CHECK(play.count([](const Object& object) { return object.isVisible; }) == 46);
 	CHECK(play.game.getPaths().size() == 6);
-	CHECK(play.object("ship").variable.at("lives") == 3.0f);
+	CHECK(play.object("dragonfly").variable.at("lives") == 3.0f);
 
-	// The dive swings out 48 to the left, then turns toward the ship in two
+	// The dive swings out 48 to the left, then turns toward the dragonfly in two
 	// steps worked out as they start; down it adds up to the window's height
-	// and an alien's, which is what wrapping at the bottom takes off again.
+	// and a hornet's, which is what wrapping at the bottom takes off again.
 	float across = 0.0f;
 	float down = 0.0f;
 	int aimed = 0;
@@ -400,54 +400,54 @@ TEST_CASE("galaxian.xml loads 46 aliens in six rows, a ship and six paths", "[ga
 	}
 	CHECK(across == Approx(-48.0f));
 	CHECK(aimed == 2);
-	CHECK(down == Approx(640.0f + play.object("blues1.1.1").size.y));
+	CHECK(down == Approx(640.0f + play.object("drones1.1.1").size.y));
 }
 
-TEST_CASE("galaxian.xml loads with every XML library, so both schema checkers take <paths>", "[galaxian]")
+TEST_CASE("swarmdive.xml loads with every XML library, so both schema checkers take <paths>", "[swarmdive]")
 {
 	for (const XmlBackend backend : XmlDocumentFactory::availableBackends())
 	{
 		INFO(XmlDocumentFactory::name(backend));
-		Game game(readGame("descriptions/galaxian.xml", backend));
+		Game game(readGame("descriptions/swarmdive.xml", backend));
 		CHECK(game.getPaths().size() == 6);
 		CHECK(game.getPaths().at("dive").steps.back().home);
 	}
 }
 
-TEST_CASE("the fleet flies in on its paths, one behind another, and settles into formation", "[galaxian]")
+TEST_CASE("the swarm flies in on its paths, one behind another, and settles into formation", "[swarmdive]")
 {
-	Play play("descriptions/galaxian.xml");
+	Play play("descriptions/swarmdive.xml");
 	play.tap(KeyCode::Num1);
 	CHECK(play.state() == "playing");
 
 	// The first frame sends all six rows off from where their paths start;
-	// the last row of blues waits there behind the first, a line of twenty.
+	// the last row of drones waits there behind the first, a line of twenty.
 	play.frames(1);
 	CHECK(play.count([&](const Object& object) { return play.game.isFollowing(object); }) == 46);
-	CHECK(play.object("blues2.10.1").position.x == Approx(567.0f));
-	CHECK(play.object("blues1.10.1").position.x == Approx(-40.0f));
-	CHECK(play.object("blues3.1.1").position.x == Approx(-40.0f));
-	CHECK(play.game.parts().onPaths.get(play.object("blues1.10.1").id).wait > play.game.parts().onPaths.get(play.object("blues1.2.1").id).wait);
-	CHECK(play.game.parts().onPaths.get(play.object("blues3.1.1").id).wait > play.game.parts().onPaths.get(play.object("blues1.10.1").id).wait);
+	CHECK(play.object("drones2.10.1").position.x == Approx(567.0f));
+	CHECK(play.object("drones1.10.1").position.x == Approx(-40.0f));
+	CHECK(play.object("drones3.1.1").position.x == Approx(-40.0f));
+	CHECK(play.game.parts().onPaths.get(play.object("drones1.10.1").id).wait > play.game.parts().onPaths.get(play.object("drones1.2.1").id).wait);
+	CHECK(play.game.parts().onPaths.get(play.object("drones3.1.1").id).wait > play.game.parts().onPaths.get(play.object("drones1.10.1").id).wait);
 
 	play.frames(400);
 	CHECK(play.count([&](const Object& object) { return play.game.isFollowing(object); }) == 0);
 	CHECK(play.count([&](const Object& object) { return isHome(play.game, object); }) == 46);
 }
 
-TEST_CASE("a diver weaves down, drops bombs, goes off the bottom and comes back to its place from the top", "[galaxian]")
+TEST_CASE("a diver weaves down, drops stings, goes off the bottom and comes back to its place from the top", "[swarmdive]")
 {
-	Play play("descriptions/galaxian.xml");
+	Play play("descriptions/swarmdive.xml");
 	play.tap(KeyCode::Num1);
 	play.frames(400);
 
-	// The ship, far to the right, is out of play so nothing hits it; the
+	// The dragonfly, far to the right, is out of play so nothing hits it; the
 	// dive still steers at it.
-	Object& ship = play.object("ship");
-	ship.position.x = 700.0f;
-	ship.isVisible = false;
+	Object& dragonfly = play.object("dragonfly");
+	dragonfly.position.x = 700.0f;
+	dragonfly.isVisible = false;
 
-	Object& diver = play.object("escorts.1.1");
+	Object& diver = play.object("guards.1.1");
 	REQUIRE(isHome(play.game, diver));
 	play.game.follow(diver, "dive");
 
@@ -456,20 +456,20 @@ TEST_CASE("a diver weaves down, drops bombs, goes off the bottom and comes back 
 	float leftmost = diver.position.x;
 	float rightmost = diver.position.x;
 	bool cameFromTop = false;
-	int bombs = 0;
+	int stings = 0;
 	int frames = 0;
 	while (play.game.isFollowing(diver) && frames < 1000)
 	{
 		play.frames(1);
 		++frames;
 		lowest = std::max(lowest, diver.position.y);
-		if (diver.position.y > 400.0f && diver.position.y < ship.position.y) { closest = std::min(closest, std::abs(diver.position.x - ship.position.x)); }
+		if (diver.position.y > 400.0f && diver.position.y < dragonfly.position.y) { closest = std::min(closest, std::abs(diver.position.x - dragonfly.position.x)); }
 		leftmost = std::min(leftmost, diver.position.x);
 		rightmost = std::max(rightmost, diver.position.x);
 		if (diver.position.y < 0.0f) { cameFromTop = true; }
 		for (auto& object : play.game.getCurrentObjects())
 		{
-			if (object.objClass == "bomb" && object.isVisible) { ++bombs; break; }
+			if (object.objClass == "sting" && object.isVisible) { ++stings; break; }
 		}
 	}
 
@@ -480,105 +480,105 @@ TEST_CASE("a diver weaves down, drops bombs, goes off the bottom and comes back 
 	CHECK(cameFromTop);
 	CHECK(rightmost - leftmost > 60.0f);
 	CHECK(closest < 1.0f);
-	CHECK(bombs > 0);
+	CHECK(stings > 0);
 }
 
-TEST_CASE("the formation sways from side to side, and a diver comes home to where its place has gone", "[galaxian]")
+TEST_CASE("the formation sways from side to side, and a diver comes home to where its place has gone", "[swarmdive]")
 {
-	Play play("descriptions/galaxian.xml");
+	Play play("descriptions/swarmdive.xml");
 	play.tap(KeyCode::Num1);
 	play.frames(400);
 
-	Object& alien = play.object("blues1.1.1");
-	const float before = alien.position.x;
+	Object& hornet = play.object("drones1.1.1");
+	const float before = hornet.position.x;
 	float leftmost = before;
 	float rightmost = before;
 	for (int frame = 0; frame < 300; ++frame)
 	{
 		play.frames(1);
-		leftmost = std::min(leftmost, alien.position.x);
-		rightmost = std::max(rightmost, alien.position.x);
+		leftmost = std::min(leftmost, hornet.position.x);
+		rightmost = std::max(rightmost, hornet.position.x);
 	}
 	CHECK(rightmost - leftmost > 20.0f);
 	CHECK(rightmost - leftmost < 60.0f);
 	CHECK(play.count([&](const Object& object) { return play.game.isFollowing(object) || isHome(play.game, object); }) == play.count([](const Object& object) { return object.isVisible; }));
 }
 
-TEST_CASE("a flagship dives with the two escorts nearest it, and a diver shot pays more", "[galaxian]")
+TEST_CASE("a queen dives with the two guards nearest it, and a diver shot pays more", "[swarmdive]")
 {
-	Play play("descriptions/galaxian.xml");
+	Play play("descriptions/swarmdive.xml");
 	play.tap(KeyCode::Num1);
 	play.frames(400);
 
-	Object& flagship = play.object("flagships.1.1");
-	play.game.follow("playing.fleet.escorts", "dive", 0.0f, 2, &flagship);
+	Object& queen = play.object("queens.1.1");
+	play.game.follow("playing.hive.guards", "dive", 0.0f, 2, &queen);
 	int following = 0;
 	for (auto& object : play.game.getCurrentObjects())
 	{
-		if (play.game.isFollowing(object) && object.name.str().rfind("playing.fleet.escorts.", 0) == 0) { ++following; }
+		if (play.game.isFollowing(object) && object.name.str().rfind("playing.hive.guards.", 0) == 0) { ++following; }
 	}
 	CHECK(following == 2);
-	CHECK(play.game.isFollowing(play.object("escorts.1.1")));
-	CHECK_FALSE(play.game.isFollowing(play.object("escorts.6.1")));
+	CHECK(play.game.isFollowing(play.object("guards.1.1")));
+	CHECK_FALSE(play.game.isFollowing(play.object("guards.6.1")));
 
-	// In the formation an escort pays 50; diving, even taken along, 100,
+	// In the formation a guard pays 50; diving, even taken along, 100,
 	// from the dive's first step until it wraps.
-	Object& escort = play.object("escorts.1.1");
-	CHECK(play.object("escorts.6.1").variable.at("pays") == 50.0f);
+	Object& guard = play.object("guards.1.1");
+	CHECK(play.object("guards.6.1").variable.at("pays") == 50.0f);
 	play.frames(1);
-	CHECK(escort.variable.at("pays") == 100.0f);
+	CHECK(guard.variable.at("pays") == 100.0f);
 	// A shot, spawned as the gun does, joins at the end of the frame.
 	Object* fired = play.game.spawn(play.object("shot").name);
 	REQUIRE(fired);
 	Object& shot = *fired;
-	// Put on it (the purples are just below, in the way of one fired).
-	shot.position = { escort.position.x + escort.size.x / 2.0f, escort.position.y + escort.size.y / 2.0f };
+	// Put on it (the wasps are just below, in the way of one fired).
+	shot.position = { guard.position.x + guard.size.x / 2.0f, guard.position.y + guard.size.y / 2.0f };
 	shot.velocity = {};
-	const float before = play.object("ship").variable.at("score");
+	const float before = play.object("dragonfly").variable.at("score");
 	play.frames(2);
-	CHECK(play.object("ship").variable.at("score") - before == 100.0f);
+	CHECK(play.object("dragonfly").variable.at("score") - before == 100.0f);
 }
 
-TEST_CASE("a shot alien scores, and when the fleet is down the next one flies in", "[galaxian]")
+TEST_CASE("a shot hornet scores, and when the swarm is down the next one flies in", "[swarmdive]")
 {
-	Play play("descriptions/galaxian.xml");
+	Play play("descriptions/swarmdive.xml");
 	play.tap(KeyCode::Num1);
 	play.frames(400);
 
-	Object& alien = play.object("blues3.5.1");
-	Object& ship = play.object("ship");
-	ship.position.x = alien.position.x + alien.size.x / 2.0f - ship.size.x / 2.0f;
+	Object& hornet = play.object("drones3.5.1");
+	Object& dragonfly = play.object("dragonfly");
+	dragonfly.position.x = hornet.position.x + hornet.size.x / 2.0f - dragonfly.size.x / 2.0f;
 	play.tap(KeyCode::Space);
 	play.frames(60);
-	CHECK_FALSE(alien.isVisible);
-	CHECK(ship.variable.at("score") == 30.0f);
+	CHECK_FALSE(hornet.isVisible);
+	CHECK(dragonfly.variable.at("score") == 30.0f);
 
 	for (auto& object : play.game.getCurrentObjects())
 	{
-		if (object.objClass == "alien") { object.isVisible = false; play.game.parts().onPaths.remove(object.id); }
+		if (object.objClass == "hornet") { object.isVisible = false; play.game.parts().onPaths.remove(object.id); }
 	}
 	play.frames(1);
 	CHECK(play.count([](const Object& object) { return object.isVisible; }) == 46);
 	CHECK(play.count([&](const Object& object) { return play.game.isFollowing(object); }) == 46);
-	CHECK(play.object("flagships.1.1").position.y < 0.0f);
-	// the ship and its score are the state's, not the fleet's: kept
-	CHECK(ship.variable.at("score") == 30.0f);
-	CHECK(ship.variable.at("lives") == 3.0f);
+	CHECK(play.object("queens.1.1").position.y < 0.0f);
+	// the dragonfly and its score are the state's, not the swarm's: kept
+	CHECK(dragonfly.variable.at("score") == 30.0f);
+	CHECK(dragonfly.variable.at("lives") == 3.0f);
 }
 
-TEST_CASE("a hit ship bursts, out of play, and only then is it lost", "[galaxian]")
+TEST_CASE("a hit dragonfly bursts, out of play, and only then is it lost", "[swarmdive]")
 {
-	Play play("descriptions/galaxian.xml");
+	Play play("descriptions/swarmdive.xml");
 	play.tap(KeyCode::Num1);
 	play.frames(130);
 	REQUIRE(play.state() == "playing");
-	Object& ship = play.object("ship");
-	ship.position.x = 100.0f;
+	Object& dragonfly = play.object("dragonfly");
+	dragonfly.position.x = 100.0f;
 
-	CommandExecutor(play.game).triggerObjectAction(ship.name, "lose", true, true);
+	CommandExecutor(play.game).triggerObjectAction(dragonfly.name, "lose", true, true);
 	play.game.settleSpawns();
-	CHECK_FALSE(ship.isVisible);
-	CHECK(ship.variable.at("lives") == 3.0f);
+	CHECK_FALSE(dragonfly.isVisible);
+	CHECK(dragonfly.variable.at("lives") == 3.0f);
 	bool burst = false;
 	for (const Object& object : play.game.getCurrentObjects())
 	{
@@ -586,89 +586,89 @@ TEST_CASE("a hit ship bursts, out of play, and only then is it lost", "[galaxian
 	}
 	CHECK(burst);
 
-	// Its burst over, a ship is lost and a fresh one is back in the middle.
+	// Its burst over, a dragonfly is lost and a fresh one is back in the middle.
 	play.frames(80);
-	CHECK(ship.isVisible);
-	CHECK(ship.variable.at("lives") == 2.0f);
-	CHECK(ship.position.x != Approx(100.0f));
+	CHECK(dragonfly.isVisible);
+	CHECK(dragonfly.variable.at("lives") == 2.0f);
+	CHECK(dragonfly.position.x != Approx(100.0f));
 }
 
-TEST_CASE("the fleet is the playing state's scene, and the ship and its shot are the state's own", "[galaxian]")
+TEST_CASE("the swarm is the playing state's scene, and the dragonfly and its shot are the state's own", "[swarmdive]")
 {
-	Play play("descriptions/galaxian.xml");
-	CHECK(play.game.currentScene("playing") == "playing.fleet");
-	CHECK(play.object("blues2.5.1").name == "playing.fleet.blues2.5.1");
-	CHECK(play.object("ship").name == "playing.ship");
+	Play play("descriptions/swarmdive.xml");
+	CHECK(play.game.currentScene("playing") == "playing.hive");
+	CHECK(play.object("drones2.5.1").name == "playing.hive.drones2.5.1");
+	CHECK(play.object("dragonfly").name == "playing.dragonfly");
 	CHECK(play.object("shot").name == "playing.shot");
 	CHECK(play.object("title").name == "title.title");
-	CHECK_FALSE(play.game.isShown(play.object("ship")));
+	CHECK_FALSE(play.game.isShown(play.object("dragonfly")));
 	play.tap(KeyCode::Num1);
-	CHECK(play.game.isShown(play.object("ship")));
-	CHECK(play.game.isShown(play.object("flagships.1.1")));
+	CHECK(play.game.isShown(play.object("dragonfly")));
+	CHECK(play.game.isShown(play.object("queens.1.1")));
 }
 
-TEST_CASE("paused, the fleet is drawn still underneath and stops where it is", "[galaxian]")
+TEST_CASE("paused, the swarm is drawn still underneath and stops where it is", "[swarmdive]")
 {
-	Play play("descriptions/galaxian.xml");
+	Play play("descriptions/swarmdive.xml");
 	play.tap(KeyCode::Num1);
 	play.frames(30);
 
-	Object& alien = play.object("blues1.1.1");
-	REQUIRE(play.game.isFollowing(alien));
-	const Vector2f where = alien.position;
+	Object& hornet = play.object("drones1.1.1");
+	REQUIRE(play.game.isFollowing(hornet));
+	const Vector2f where = hornet.position;
 	play.tap(KeyCode::Pause);
 	REQUIRE(play.state() == "paused");
 	play.frames(60);
-	CHECK(alien.position.x == Approx(where.x));
-	CHECK(alien.position.y == Approx(where.y));
-	CHECK(play.game.isStill(alien));
-	CHECK(play.game.isStill(play.object("ship")));
+	CHECK(hornet.position.x == Approx(where.x));
+	CHECK(hornet.position.y == Approx(where.y));
+	CHECK(play.game.isStill(hornet));
+	CHECK(play.game.isStill(play.object("dragonfly")));
 
 	play.tap(KeyCode::Pause);
 	play.frames(1);
 	CHECK(play.state() == "playing");
-	CHECK((alien.position.x != Approx(where.x) || alien.position.y != Approx(where.y)));
+	CHECK((hornet.position.x != Approx(where.x) || hornet.position.y != Approx(where.y)));
 }
 
-TEST_CASE("the best score follows the score up, and a new game keeps it", "[galaxian][keeps]")
+TEST_CASE("the best score follows the score up, and a new game keeps it", "[swarmdive][keeps]")
 {
-	Play play("descriptions/galaxian.xml");
+	Play play("descriptions/swarmdive.xml");
 	Object& best = play.object("best");
 	CHECK(best.kept);
 	CHECK(play.game.isShown(best)); // on the title
 	play.tap(KeyCode::Num1);
 	CHECK(play.game.isShown(best));
 
-	Object& ship = play.object("ship");
-	ship.variable.at("score") = 240.0f;
+	Object& dragonfly = play.object("dragonfly");
+	dragonfly.variable.at("score") = 240.0f;
 	play.frames(1);
 	CHECK(best.variable.at("score") == 240.0f);
 	CHECK(best.drawn.picture->text == "240");
 
 	// Game over, then Space: the score starts again, the best does not.
-	ship.variable.at("lives") = 0.0f;
+	dragonfly.variable.at("lives") = 0.0f;
 	play.frames(1);
 	REQUIRE(play.state() == "over");
 	CHECK(play.game.isStill(best));
 	play.tap(KeyCode::Space);
 	REQUIRE(play.state() == "title");
-	CHECK(ship.variable.at("score") == 0.0f);
+	CHECK(dragonfly.variable.at("score") == 0.0f);
 	CHECK(best.variable.at("score") == 240.0f);
 	CHECK(best.drawn.picture->text == "240");
 
 	// A lower score leaves it alone; a higher one moves it on.
 	play.tap(KeyCode::Num1);
-	ship.variable.at("score") = 100.0f;
+	dragonfly.variable.at("score") = 100.0f;
 	play.frames(1);
 	CHECK(best.variable.at("score") == 240.0f);
-	ship.variable.at("score") = 300.0f;
+	dragonfly.variable.at("score") = 300.0f;
 	play.frames(1);
 	CHECK(best.variable.at("score") == 300.0f);
 }
 
-TEST_CASE("a game above the fifth best asks for initials and takes its place in the table", "[galaxian][scores]")
+TEST_CASE("a game above the fifth best asks for initials and takes its place in the table", "[swarmdive][scores]")
 {
-	Play play("descriptions/galaxian.xml");
+	Play play("descriptions/swarmdive.xml");
 	Object& first = play.object("table.1");
 	CHECK(first.kept);
 	CHECK(play.game.isShown(first)); // on the title
@@ -678,8 +678,8 @@ TEST_CASE("a game above the fifth best asks for initials and takes its place in 
 	{
 		play.tap(KeyCode::Num1);
 		REQUIRE(play.state() == "playing");
-		play.object("ship").variable.at("score") = score;
-		play.object("ship").variable.at("lives") = 0.0f;
+		play.object("dragonfly").variable.at("score") = score;
+		play.object("dragonfly").variable.at("lives") = 0.0f;
 		play.frames(2); // game over, then above the fifth
 	};
 
@@ -733,12 +733,12 @@ TEST_CASE("a game above the fifth best asks for initials and takes its place in 
 	CHECK(play.state() == "over");
 }
 
-TEST_CASE("what Galaxian keeps lasts in a file from one run to the next", "[galaxian][scores][keeps]")
+TEST_CASE("what Swarm Dive keeps lasts in a file from one run to the next", "[swarmdive][scores][keeps]")
 {
-	const std::filesystem::path file = scratchName("saves/galaxian_test.xml");
+	const std::filesystem::path file = scratchName("saves/swarmdive_test.xml");
 	std::filesystem::remove(file);
 	{
-		Play play("descriptions/galaxian.xml");
+		Play play("descriptions/swarmdive.xml");
 		play.engine.keepIn(file.string());
 		CHECK_FALSE(std::filesystem::exists(file)); // nothing to read yet
 		play.object("table.1").variable.at("score") = 500.0f;
@@ -749,7 +749,7 @@ TEST_CASE("what Galaxian keeps lasts in a file from one run to the next", "[gala
 		REQUIRE(std::filesystem::exists(file));
 	}
 	{
-		Play play("descriptions/galaxian.xml");
+		Play play("descriptions/swarmdive.xml");
 		CHECK(play.object("table.1").variable.at("score") == 0.0f);
 		play.engine.keepIn(file.string());
 		CHECK(play.object("table.1").variable.at("score") == 500.0f);
@@ -762,44 +762,44 @@ TEST_CASE("what Galaxian keeps lasts in a file from one run to the next", "[gala
 	std::filesystem::remove(file.parent_path(), notEmpty);
 }
 
-TEST_CASE("two players take turns, each with a game of their own", "[galaxian][turns]")
+TEST_CASE("two players take turns, each with a game of their own", "[swarmdive][turns]")
 {
-	Play play("descriptions/galaxian.xml");
+	Play play("descriptions/swarmdive.xml");
 	play.tap(KeyCode::Num2);
 	REQUIRE(play.state() == "player1");
 	CHECK(play.game.playerCount() == 2);
 	CHECK(play.game.currentPlayer() == 1);
-	CHECK(play.game.isStill(play.object("ship"))); // their game, under the screen
+	CHECK(play.game.isStill(play.object("dragonfly"))); // their game, under the screen
 
 	// Two seconds, and player 1 plays.
 	play.frames(121);
 	REQUIRE(play.state() == "playing");
-	Object& ship = play.object("ship");
-	ship.variable.at("score") = 120.0f;
-	ship.position.x = 40.0f;
+	Object& dragonfly = play.object("dragonfly");
+	dragonfly.variable.at("score") = 120.0f;
+	dragonfly.position.x = 40.0f;
 
-	// A ship lost: player 2's turn, with a game of their own from the start.
-	play.game.addTo({ "ship", "lives" }, -1.0f);
-	play.game.addTo({ "ship", "lost" });
+	// A dragonfly lost: player 2's turn, with a game of their own from the start.
+	play.game.addTo({ "dragonfly", "lives" }, -1.0f);
+	play.game.addTo({ "dragonfly", "lost" });
 	play.frames(1);
 	REQUIRE(play.state() == "player2");
 	CHECK(play.game.currentPlayer() == 2);
-	CHECK(ship.variable.at("score") == 0.0f);
-	CHECK(ship.variable.at("lives") == 3.0f);
+	CHECK(dragonfly.variable.at("score") == 0.0f);
+	CHECK(dragonfly.variable.at("lives") == 3.0f);
 	CHECK(play.object("score").drawn.picture->text == "0");
 	play.tap(KeyCode::Space);
 	REQUIRE(play.state() == "playing");
-	ship.variable.at("score") = 30.0f;
+	dragonfly.variable.at("score") = 30.0f;
 
 	// Player 2 loses one: player 1's game comes back as they left it.
-	play.game.addTo({ "ship", "lives" }, -1.0f);
-	play.game.addTo({ "ship", "lost" });
+	play.game.addTo({ "dragonfly", "lives" }, -1.0f);
+	play.game.addTo({ "dragonfly", "lost" });
 	play.frames(1);
 	REQUIRE(play.state() == "player1");
-	CHECK(ship.variable.at("score") == 120.0f);
-	CHECK(ship.variable.at("lives") == 2.0f);
-	CHECK(ship.variable.at("lost") == 0.0f);
-	CHECK(ship.position.x == Approx(40.0f));
+	CHECK(dragonfly.variable.at("score") == 120.0f);
+	CHECK(dragonfly.variable.at("lives") == 2.0f);
+	CHECK(dragonfly.variable.at("lost") == 0.0f);
+	CHECK(dragonfly.position.x == Approx(40.0f));
 	CHECK(play.object("score").drawn.picture->text == "120");
 
 	// Player 1 runs out (not above the table's fifth, so no initials): Space
@@ -809,20 +809,20 @@ TEST_CASE("two players take turns, each with a game of their own", "[galaxian][t
 		play.object(("table." + std::to_string(i)).c_str()).variable.at("score") = 1000.0f;
 	}
 	play.tap(KeyCode::Space);
-	ship.variable.at("lives") = 0.0f;
+	dragonfly.variable.at("lives") = 0.0f;
 	play.frames(1);
 	REQUIRE(play.state() == "over");
 	play.tap(KeyCode::Space);
 	REQUIRE(play.state() == "player2");
-	CHECK(ship.variable.at("score") == 30.0f);
+	CHECK(dragonfly.variable.at("score") == 30.0f);
 	play.tap(KeyCode::Space);
-	play.game.addTo({ "ship", "lost" });
+	play.game.addTo({ "dragonfly", "lost" });
 	play.frames(1);
 	CHECK(play.state() == "playing"); // no one to pass to
 	CHECK(play.game.currentPlayer() == 2);
 
 	// Player 2 out too: a new game.
-	ship.variable.at("lives") = 0.0f;
+	dragonfly.variable.at("lives") = 0.0f;
 	play.frames(1);
 	REQUIRE(play.state() == "over");
 	play.tap(KeyCode::Space);
@@ -830,31 +830,31 @@ TEST_CASE("two players take turns, each with a game of their own", "[galaxian][t
 	CHECK(play.game.playerCount() == 0);
 }
 
-TEST_CASE("one player: <pass /> does nothing and <out /> lets what follows run", "[galaxian][turns]")
+TEST_CASE("one player: <pass /> does nothing and <out /> lets what follows run", "[swarmdive][turns]")
 {
-	Play play("descriptions/galaxian.xml");
+	Play play("descriptions/swarmdive.xml");
 	play.tap(KeyCode::Num1);
-	Object& ship = play.object("ship");
-	ship.variable.at("score") = 10.0f;
-	play.game.addTo({ "ship", "lost" });
+	Object& dragonfly = play.object("dragonfly");
+	dragonfly.variable.at("score") = 10.0f;
+	play.game.addTo({ "dragonfly", "lost" });
 	play.frames(1);
 	CHECK(play.state() == "playing");
-	CHECK(ship.variable.at("score") == 10.0f);
-	CHECK(ship.variable.at("lost") == 0.0f);
+	CHECK(dragonfly.variable.at("score") == 10.0f);
+	CHECK(dragonfly.variable.at("lost") == 0.0f);
 	for (int i = 1; i <= 5; ++i)
 	{
 		play.object(("table." + std::to_string(i)).c_str()).variable.at("score") = 1000.0f;
 	}
-	ship.variable.at("lives") = 0.0f;
+	dragonfly.variable.at("lives") = 0.0f;
 	play.frames(1);
 	REQUIRE(play.state() == "over");
 	play.tap(KeyCode::Space);
 	CHECK(play.state() == "title");
 }
 
-TEST_CASE("a demo given to Galaxian plays to its end, or until a key is pressed, and the title comes back", "[galaxian][demo]")
+TEST_CASE("a demo given to Swarm Dive plays to its end, or until a key is pressed, and the title comes back", "[swarmdive][demo]")
 {
-	// The game ships with none (the author: new ones are recorded later);
+	// The game dragonflies with none (the author: new ones are recorded later);
 	// one given to it, 1 then Left held.
 	WrittenDemo demo;
 	demo.recorded = true;
@@ -863,7 +863,7 @@ TEST_CASE("a demo given to Galaxian plays to its end, or until a key is pressed,
 	demo.keys = { { "num1", true, 0.5 }, { "num1", false, 0.567 }, { "left", true, 3.333 }, { "left", false, 4.333 } };
 	const auto given = [&]
 	{
-		GameData data = readGame("descriptions/galaxian.xml");
+		GameData data = readGame("descriptions/swarmdive.xml");
 		data.demo = demo;
 		return data;
 	};
@@ -879,9 +879,9 @@ TEST_CASE("a demo given to Galaxian plays to its end, or until a key is pressed,
 	// The recording presses 1, and then plays.
 	play.frames(40);
 	CHECK(play.state() == "playing");
-	const float startX = play.object("ship").position.x;
+	const float startX = play.object("dragonfly").position.x;
 	play.frames(230);
-	CHECK(play.object("ship").position.x != Approx(startX)); // it moved the ship
+	CHECK(play.object("dragonfly").position.x != Approx(startX)); // it moved the dragonfly
 
 	// To its end, and the title comes back.
 	play.frames(300 - 271);
@@ -889,7 +889,7 @@ TEST_CASE("a demo given to Galaxian plays to its end, or until a key is pressed,
 	play.frames(1);
 	CHECK_FALSE(play.engine.isPlayingDemo());
 	CHECK(play.state() == "title");
-	CHECK(play.object("ship").variable.at("score") == 0.0f);
+	CHECK(play.object("dragonfly").variable.at("score") == 0.0f);
 
 	// A key pressed: the demo ends, without the key doing anything, and
 	// the game is as it was before it.
@@ -908,9 +908,9 @@ TEST_CASE("a demo given to Galaxian plays to its end, or until a key is pressed,
 	CHECK(stopped.object("best").drawn.picture->text == "70");
 }
 
-TEST_CASE("a game recorded plays back the same as it was played", "[galaxian][demo]")
+TEST_CASE("a game recorded plays back the same as it was played", "[swarmdive][demo]")
 {
-	Play played("descriptions/galaxian.xml");
+	Play played("descriptions/swarmdive.xml");
 	played.engine.record();
 	played.tap(KeyCode::Num1);
 	played.frames(150);
@@ -934,7 +934,7 @@ TEST_CASE("a game recorded plays back the same as it was played", "[galaxian][de
 		seen.push_back({ object.name, object.position.x, object.position.y, object.isVisible });
 	}
 	const std::string state = played.state();
-	const float score = played.object("ship").variable.at("score");
+	const float score = played.object("dragonfly").variable.at("score");
 	played.frames(1);
 
 	const WrittenDemo demo = played.engine.recorded();
@@ -949,7 +949,7 @@ TEST_CASE("a game recorded plays back the same as it was played", "[galaxian][de
 	CHECK(demo.keys.back().button == "right");
 
 	// Played back, frame for frame.
-	GameData data = readGame("descriptions/galaxian.xml");
+	GameData data = readGame("descriptions/swarmdive.xml");
 	data.demo = demo;
 	Play replay(std::move(data));
 	replay.game.requestDemo();
@@ -959,7 +959,7 @@ TEST_CASE("a game recorded plays back the same as it was played", "[galaxian][de
 	REQUIRE(replay.engine.isPlayingDemo());
 
 	CHECK(replay.state() == state);
-	CHECK(replay.object("ship").variable.at("score") == score);
+	CHECK(replay.object("dragonfly").variable.at("score") == score);
 	int same = 0;
 	for (const Seen& was : seen)
 	{
@@ -971,45 +971,45 @@ TEST_CASE("a game recorded plays back the same as it was played", "[galaxian][de
 	CHECK(seen.size() > 36);
 }
 
-TEST_CASE("a key held when the turn passes does not keep moving that player's ship when their turn comes back", "[galaxian][turns]")
+TEST_CASE("a key held when the turn passes does not keep moving that player's dragonfly when their turn comes back", "[swarmdive][turns]")
 {
-	Play play("descriptions/galaxian.xml");
+	Play play("descriptions/swarmdive.xml");
 	play.tap(KeyCode::Num2);
 	play.frames(121);
 	REQUIRE(play.state() == "playing");
-	Object& ship = play.object("ship");
+	Object& dragonfly = play.object("dragonfly");
 
 	// Player 1 dies moving left, the key still held.
 	play.engine.handleKeyPressed(KeyCode::Left);
 	play.frames(5);
-	REQUIRE(ship.velocity.x != 0.0f);
-	play.game.addTo({ "ship", "lives" }, -1.0f);
-	play.game.addTo({ "ship", "lost" });
+	REQUIRE(dragonfly.velocity.x != 0.0f);
+	play.game.addTo({ "dragonfly", "lives" }, -1.0f);
+	play.game.addTo({ "dragonfly", "lost" });
 	play.frames(1);
 	REQUIRE(play.state() == "player2");
 	play.engine.handleKeyReleased(KeyCode::Left);
 	play.tap(KeyCode::Space);
 	REQUIRE(play.state() == "playing");
-	CHECK(ship.velocity.x == 0.0f);
+	CHECK(dragonfly.velocity.x == 0.0f);
 
-	// Player 2 dies standing still: player 1's ship comes back still.
-	play.game.addTo({ "ship", "lives" }, -1.0f);
-	play.game.addTo({ "ship", "lost" });
+	// Player 2 dies standing still: player 1's dragonfly comes back still.
+	play.game.addTo({ "dragonfly", "lives" }, -1.0f);
+	play.game.addTo({ "dragonfly", "lost" });
 	play.frames(1);
 	REQUIRE(play.state() == "player1");
 	play.tap(KeyCode::Space);
 	REQUIRE(play.state() == "playing");
-	const float x = ship.position.x;
+	const float x = dragonfly.position.x;
 	play.frames(10);
-	CHECK(ship.velocity.x == 0.0f);
-	CHECK(ship.position.x == Approx(x));
+	CHECK(dragonfly.velocity.x == 0.0f);
+	CHECK(dragonfly.position.x == Approx(x));
 }
 
-TEST_CASE("no alien is drawn in its place before it has flown in, at the start or in a new fleet", "[galaxian]")
+TEST_CASE("no hornet is drawn in its place before it has flown in, at the start or in a new swarm", "[swarmdive]")
 {
-	Play play("descriptions/galaxian.xml");
+	Play play("descriptions/swarmdive.xml");
 	play.tap(KeyCode::Num1);
-	for (int fleet = 0; fleet < 2; ++fleet)
+	for (int swarm = 0; swarm < 2; ++swarm)
 	{
 		std::set<std::string> flown;
 		int early = 0;
@@ -1018,7 +1018,7 @@ TEST_CASE("no alien is drawn in its place before it has flown in, at the start o
 			play.frames(1);
 			for (auto& object : play.game.getCurrentObjects())
 			{
-				if (object.objClass != "alien" || !play.game.isShown(object)) { continue; }
+				if (object.objClass != "hornet" || !play.game.isShown(object)) { continue; }
 				if (play.game.isFollowing(object)) { flown.insert(object.name); }
 				else if (!flown.count(object.name)) { ++early; }
 			}
@@ -1026,10 +1026,10 @@ TEST_CASE("no alien is drawn in its place before it has flown in, at the start o
 		CHECK(early == 0);
 		CHECK(flown.size() == 46);
 
-		// The fleet shot down: the condition puts the next one back.
+		// The swarm shot down: the condition puts the next one back.
 		for (auto& object : play.game.getCurrentObjects())
 		{
-			if (object.objClass == "alien") { object.isVisible = false; play.game.parts().onPaths.remove(object.id); }
+			if (object.objClass == "hornet") { object.isVisible = false; play.game.parts().onPaths.remove(object.id); }
 		}
 	}
 }

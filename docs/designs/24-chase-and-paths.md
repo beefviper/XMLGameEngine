@@ -21,15 +21,15 @@
 
 ## Paths and formations
 
-- Galaxian's aliens fly in, hold a formation, then dive: scripted motion flown by many objects.
+- Swarm Dive's hornets fly in, hold a formation, then dive: scripted motion flown by many objects.
 - Looked at: a table of steps, a parametric curve, Bezier curves, a turtle command sequence. **Chosen: steps, the simplest.**
-- **Relative steps, not points:** the same dive is flown from any slot, and a `<wrap />` mid-step does not upset it. Galaxian's dive adds up to the window's height plus an alien's, so a diver that misses wraps home.
+- **Relative steps, not points:** the same dive is flown from any slot, and a `<wrap />` mid-step does not upset it. Swarm Dive's dive adds up to the window's height plus a hornet's, so a diver that misses wraps home.
 - **Home is the formation:** `<home />` flies back to the object's position. A formation needs no grid of slots.
 - **A step can run commands** as it sets off (bombs on the way down).
 - **A path sets the velocity,** so the follower moves, wraps and collides as anything does.
 - **`<stagger>`** sends a group one behind another; an object on a path ignores another `<follow>`.
 - **Sway** is `<shift>` on a timer, moving objects and their home places together. **Aim** is a step whose `<x>` names something live, worked out as the step starts. **Escorts** are `<follow><nearest>2</nearest>`. A step's `self` is made for each object that can fly it, at load.
-- Open: curves, easing, Galaga's capture beam.
+- Open: curves, easing, a capture beam that takes the player's piece.
 
 ## Computer players
 

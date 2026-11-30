@@ -1,73 +1,76 @@
-<!-- galaxian.xml -->
+<!-- swarmdive.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Oct 5, 2026 -->
+<!-- date: Nov 29, 2026 -->
 
 <!--
-  Galaxian, after Namco's 1979 arcade game. Over a field of drifting stars a
-  fleet of 46 flies in and settles into formation: two yellow flagships, six
-  red escorts, eight purples and three rows of blues. One at a time they
-  break away and dive at the ship, swinging toward it and dropping bombs,
-  then loop round from the top back into their places; a flagship takes the
-  two escorts nearest it along. The formation sways from side to side.
-  Blues score 30 in formation and 60 diving, purples 40 and 80, escorts 50
-  and 100, flagships 60 and 150. Shoot them all and the next fleet flies in;
-  lose three ships and it is over.
+  Swarm Dive: a dragonfly guards the meadow at dusk, pollen drifting down
+  around it, while a swarm of 46 hornets flies in and settles into a hive
+  formation: two gold queens, six orange guards, eight red wasps and three
+  rows of yellow drones. One at a time they break away and dive at the
+  dragonfly, swinging toward it and dropping stings, then loop round from
+  the top back into their places; a queen takes the two guards nearest her
+  along. The swarm sways from side to side. Drones score 30 in formation
+  and 60 diving, wasps 40 and 80, guards 50 and 100, queens 60 and 150.
+  Shoot them all and the next swarm flies in; lose three dragonflies and
+  it is over.
 
   A and D or the arrows move, Space fires, Pause pauses. On the title 1
   starts one player and 2 two, taking turns on the same keys.
 
   How it is written:
-  * The stars are a <map>: each character is a star of one colour, and all
-    of them drift down and <wrap /> at the bottom, blinking on an
+  * The pollen is a <map>: each character is a mote of one colour, and all
+    of them drift down and <wrap /> at the bottom, glinting on an
     <animation> of their own colour's pace.
-  * The fleet is one group of six rows, each an inner group laid out in
-    <columns>: what every alien does (wrap at the bottom, die to the shot
+  * The swarm is one group of six rows, each an inner group laid out in
+    <columns>: what every hornet does (wrap at the bottom, die to the shot
     and score its own worth, dive on a timer) is said once, and each row
-    says its picture, its height and its worth. The three rows of blues
+    says its picture, its height and its worth. The three rows of drones
     share their picture in a group of their own.
-  * The fleet flies in on <paths>, a row to a path (the top and bottom
-    blues share one, as a line of twenty), the aliens of a row <stagger>ed
-    one behind another, waiting off screen at the path's start for their
-    turn; <home /> flies each to its <position>.
-    The dive's steps add up to the window's height plus the alien's down,
+  * The swarm flies in on <paths>, a row to a path (the top and bottom
+    drones share one, as a line of twenty), the hornets of a row
+    <stagger>ed one behind another, waiting off screen at the path's start
+    for their turn; <home /> flies each to its <position>.
+    The dive's steps add up to the window's height plus the hornet's down,
     which is what the <wrap /> takes off, so a diver that misses comes back
     in from the top to its own place. Two of its steps aim: their <x> is
-    ship.x - self.x, worked out as the step sets off (self is the diver).
-  * A diver is sent by its own dive action, which a timer of the fleet's
-    triggers; the flagships' dive action also sends the two escorts nearest
-    (<follow object="escorts"><nearest>2</nearest></follow>). What a diver
-    pays (self.pays) is its diving worth from the dive's first step (so an
-    escort taken along pays it too) until the wrap.
-  * The sway is a <shift> of the whole fleet a pixel at a time, turning every
-    two seconds: the aliens and the places they fly home to move together.
-  * The fleet is the playing state's one scene: when it is shot down a
-    condition <reset scene>s it and sends the next in at once, so it is
-    never drawn sitting in its places first.
+    dragonfly.x - self.x, worked out as the step sets off (self is the
+    diver).
+  * A diver is sent by its own dive action, which a timer of the swarm's
+    triggers; the queens' dive action also sends the two guards nearest
+    (<follow object="guards"><nearest>2</nearest></follow>). What a diver
+    pays (self.pays) is its diving worth from the dive's first step (so a
+    guard taken along pays it too) until the wrap.
+  * The sway is a <shift> of the whole swarm a pixel at a time, turning
+    every two seconds: the hornets and the places they fly home to move
+    together.
+  * The hive is the playing state's one scene: when it is shot down a
+    condition <reset scene>s it and sends the next swarm in at once, so it
+    is never drawn sitting in its places first.
   * The best score and the table of the best five are <keeps>, written to
-    saves/galaxian.xml. A game over above the fifth asks for initials, a
+    saves/swarmdive.xml. A game over above the fifth asks for initials, a
     letter a state; the second and third letters are the first's state
     (from=) with the cursor moved and their own keys.
   * Two players take turns (<alternate>, <pass />, <out />); each turn begins
     with a screen saying whose it is, player 2's a copy of player 1's.
-  * A hit ship <spawn>s a wreck and <die>s: the wreck's burst plays
+  * A hit dragonfly <spawn>s a wreck and <die>s: the wreck's burst plays
     <once /> and <then> counts the loss and <reveal>s it again. What is
     shot leaves a smaller burst, a "boom", that despawns itself.
-  * The swarm hums under play (the playing state's <music>); a short tune
+  * The swarm buzzes under play (the playing state's <music>); a short tune
     plays as a game starts.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Galaxian">
+  <window name="Swarm Dive">
     <width>560</width>
     <height>640</height>
   </window>
   <variables>
     <variable name="pixel">3</variable>
-    <variable name="alienheight"><multiply><value>8</value><value>pixel</value></multiply></variable>
+    <variable name="hornetheight"><multiply><value>8</value><value>pixel</value></multiply></variable>
     <variable name="left">83</variable>
     <variable name="gap">40</variable>
-    <!-- the space between two aliens side by side -->
+    <!-- the space between two hornets side by side -->
     <variable name="apart">
       <subtract>
         <value>gap</value>
@@ -86,7 +89,7 @@
     <variable name="startlives">3</variable>
   </variables>
   <paths>
-    <!-- the flagships: straight down the middle, a loop to the left, and up into place -->
+    <!-- the queens: straight down the middle, a loop to the left, and up into place -->
     <path name="fromtop">
       <speed>enterspeed</speed>
       <start><x><subtract><value><window><x><center /></x></window></value><value>16</value></subtract></x><y>-30</y></start>
@@ -96,7 +99,7 @@
       <step><x>60</x><y>-80</y></step>
       <home />
     </path>
-    <!-- the red escorts: in from the top left and round -->
+    <!-- the guards: in from the top left and round -->
     <path name="fromtopleft">
       <speed>enterspeed</speed>
       <start><x>100</x><y>-30</y></start>
@@ -105,7 +108,7 @@
       <step><x>40</x><y>-80</y></step>
       <home />
     </path>
-    <!-- the purples: the same from the top right -->
+    <!-- the wasps: the same from the top right -->
     <path name="fromtopright">
       <speed>enterspeed</speed>
       <start><x><subtract><value><window><right /></window></value><value>133</value></subtract></x><y>-30</y></start>
@@ -114,7 +117,7 @@
       <step><x>-40</x><y>-80</y></step>
       <home />
     </path>
-    <!-- the blues: in low from the left and up -->
+    <!-- the drones: in low from the left and up -->
     <path name="fromleft">
       <speed>enterspeed</speed>
       <start><x>-40</x><y>330</y></start>
@@ -133,28 +136,28 @@
       <home />
     </path>
     <!--
-      The dive: a peel off up and to the left, then down at the ship, aimed
-      twice (half the way across to it, then the rest from wherever it is
-      by then), dropping a bomb each time, then straight down off the bottom
-      of the screen. The steps add up to window.bottom + alienheight down,
+      The dive: a peel off up and to the left, then down at the dragonfly,
+      aimed twice (half the way across to it, then the rest from wherever it
+      is by then), dropping a sting each time, then straight down off the bottom
+      of the screen. The steps add up to window.bottom + hornetheight down,
       which is what the <wrap /> at the bottom takes off again, and the last
       <home /> flies it back across to its place.
     -->
     <path name="dive">
       <speed>divespeed</speed>
-      <!-- whoever dives, alone or taken along by a flagship, is worth more until it wraps -->
+      <!-- whoever dives, alone or taken along by a queen, is worth more until it wraps -->
       <step><x>-24</x><y>-24</y><play sound="dive" /><set who="self" variable="pays"><self>diving</self></set></step>
       <step><x>-24</x><y>40</y></step>
       <step><x>
         <divide>
-          <value><subtract><value>ship.x</value><value><self>x</self></value></subtract></value>
+          <value><subtract><value>dragonfly.x</value><value><self>x</self></value></subtract></value>
           <value>2</value>
         </divide>
-      </x><y>160</y><fire object="bomb" /></step>
-      <step><x><subtract><value>ship.x</value><value><self>x</self></value></subtract></x><y>160</y><fire object="bomb" /></step>
+      </x><y>160</y><fire object="sting" /></step>
+      <step><x><subtract><value>dragonfly.x</value><value><self>x</self></value></subtract></x><y>160</y><fire object="sting" /></step>
       <step><x>0</x><y>
         <subtract>
-          <value><add><value><window><bottom /></window></value><value>alienheight</value></add></value>
+          <value><add><value><window><bottom /></window></value><value>hornetheight</value></add></value>
           <value>336</value>
         </subtract>
       </y></step>
@@ -162,33 +165,33 @@
     </path>
   </paths>
   <styles>
-    <style name="banner"><size>96</size><color>yellow</color></style>
+    <style name="banner"><size>96</size><color>gold</color></style>
     <style name="prompt"><size>36</size><color>white</color></style>
     <style name="hud"><size>36</size><color>white</color></style>
-    <style name="letter"><size>60</size><color>cyan</color></style>
+    <style name="letter"><size>60</size><color>yellow</color></style>
   </styles>
   <objects>
-    <!-- the ship's shot: one at a time, straight up -->
+    <!-- the dragonfly's shot: one at a time, straight up -->
     <object name="shot" class="projectile">
-      <sprite><rectangle><width>3</width><height>12</height><color>white</color></rectangle></sprite>
+      <sprite><rectangle><width>3</width><height>12</height><color>green</color></rectangle></sprite>
       <velocity><y>-600</y></velocity>
       <most>1</most>
       <collisions>
         <collision edge="all"><despawn /></collision>
-        <collision class="alien"><despawn /></collision>
+        <collision class="hornet"><despawn /></collision>
       </collisions>
     </object>
-    <!-- an alien's bomb, dropped by divers: six at most -->
-    <object name="bomb" class="bomb">
-      <sprite><rectangle><width>3</width><height>9</height><color>yellow</color></rectangle></sprite>
+    <!-- a hornet's sting, dropped by divers: six at most -->
+    <object name="sting" class="sting">
+      <sprite><rectangle><width>3</width><height>9</height><color>orange</color></rectangle></sprite>
       <velocity><y>360</y></velocity>
       <most>6</most>
       <collisions>
         <collision edge="all"><despawn /></collision>
-        <collision object="ship"><despawn /></collision>
+        <collision object="dragonfly"><despawn /></collision>
       </collisions>
     </object>
-    <!-- what a hit alien leaves: a burst that grows and scatters, then is gone -->
+    <!-- what a hit hornet leaves: a burst that grows and scatters, then is gone -->
     <object name="boom">
       <sprite name="a"><bitmap from="burst-a" /></sprite>
       <sprite name="b"><bitmap from="burst-b" /></sprite>
@@ -205,7 +208,7 @@
       </animation>
       <most>6</most>
     </object>
-    <!-- the ship hit: it bursts, slower, and only then is the ship lost -->
+    <!-- the dragonfly hit: it bursts, slower, and only then is it lost -->
     <object name="wreck">
       <sprite name="a"><bitmap from="burst-a" /></sprite>
       <sprite name="b"><bitmap from="burst-b" /></sprite>
@@ -221,9 +224,9 @@
         <frame sprite="c" />
         <frame sprite="d"><seconds>0.4</seconds></frame>
         <then>
-          <reveal object="ship" />
-          <dec variable="ship.lives" />
-          <inc variable="ship.lost" />
+          <reveal object="dragonfly" />
+          <dec variable="dragonfly.lives" />
+          <inc variable="dragonfly.lost" />
           <despawn />
         </then>
       </animation>
@@ -237,49 +240,49 @@
   </keeps>
   <states>
     <objects>
-      <!-- the stars, drifting down behind everything, each colour blinking at its own pace -->
+      <!-- the pollen, drifting down behind everything, each colour glinting at its own pace -->
       <map name="sky">
         <tile><width>40</width><height>40</height></tile>
         <position><x>0</x><y>0</y></position>
-        <row>..r.......w...</row>
-        <row>.......b......</row>
-        <row>y..........r..</row>
+        <row>....o......g..</row>
+        <row>y.......w.....</row>
+        <row>.....g.....o..</row>
+        <row>..w..........y</row>
+        <row>.........o....</row>
+        <row>g...y.........</row>
+        <row>......w....g..</row>
+        <row>.o............</row>
+        <row>.....y...o....</row>
+        <row>..........w...</row>
+        <row>w...g.........</row>
+        <row>.......o.....y</row>
+        <row>..y.......g...</row>
         <row>.....w........</row>
-        <row>.b.........y..</row>
-        <row>........r.....</row>
-        <row>...y.........b</row>
-        <row>.........w....</row>
-        <row>r....b........</row>
-        <row>...........y..</row>
-        <row>..w....r......</row>
-        <row>.............w</row>
-        <row>.y.....b......</row>
-        <row>.........r....</row>
-        <row>....w.......b.</row>
-        <row>b.........y...</row>
-        <group name="stars">
-          <sprite name="on"><bitmap from="stars-on" /></sprite>
-          <sprite name="off"><bitmap from="stars-off" /></sprite>
+        <row>o.........y...</row>
+        <row>...g......w...</row>
+        <group name="motes">
+          <sprite name="on"><bitmap from="motes-on" /></sprite>
+          <sprite name="off"><bitmap from="motes-off" /></sprite>
           <animation><seconds>0.4</seconds><frame sprite="on" /><frame sprite="on" /><frame sprite="off" /></animation>
           <velocity><y>30</y></velocity>
           <collisions>
             <collision edge="bottom"><wrap /></collision>
           </collisions>
-          <group name="redstars" char="r"><sprite name="on"><bitmap><color>red</color></bitmap></sprite></group>
-          <group name="bluestars" char="b">
-            <sprite name="on"><bitmap><color>cyan</color></bitmap></sprite>
+          <group name="orangemotes" char="o"><sprite name="on"><bitmap><color>orange</color></bitmap></sprite></group>
+          <group name="greenmotes" char="g">
+            <sprite name="on"><bitmap><color>green</color></bitmap></sprite>
             <animation><seconds>0.3</seconds><frame sprite="on" /><frame sprite="off" /></animation>
           </group>
-          <group name="yellowstars" char="y">
+          <group name="yellowmotes" char="y">
             <sprite name="on"><bitmap><color>yellow</color></bitmap></sprite>
             <animation><seconds>0.5</seconds><frame sprite="off" /><frame sprite="on" /><frame sprite="on" /></animation>
           </group>
-          <group name="whitestars" char="w" />
+          <group name="peachmotes" char="w"><sprite name="on"><bitmap><color>peach</color></bitmap></sprite></group>
         </group>
       </map>
       <!-- the best score, at the top in the middle on the title and in play -->
       <object name="best">
-        <sprite><text style="hud"><number>best.score</number><color>red</color></text></sprite>
+        <sprite><text style="hud"><number>best.score</number><color>orange</color></text></sprite>
         <position><x><centered /></x><y>margin</y></position>
         <variables><variable name="score">0</variable></variables>
       </object>
@@ -292,7 +295,7 @@
             <letter>table.third</letter>
             <number>table.score</number>
             <size>28</size>
-            <color>cyan</color>
+            <color>yellow</color>
           </text>
         </sprite>
         <position><x><subtract><value><window><x><center /></x></window></value><value>60</value></subtract></x></position>
@@ -325,7 +328,7 @@
       </group>
       <!-- a score for the table, and the initials it is given -->
       <object name="entry">
-        <sprite><text style="letter"><content>NEW BEST</content><color>yellow</color></text></sprite>
+        <sprite><text style="letter"><content>NEW BEST</content><color>gold</color></text></sprite>
         <position><x><centered /></x><y>120</y></position>
         <variables>
           <variable name="first">0</variable>
@@ -363,14 +366,14 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>GALAXIAN</content></text></sprite>
+          <sprite><text style="banner"><content>SWARM DIVE</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-230</offset></centered></y></position>
         </object>
         <group name="help">
           <rows>2</rows>
           <padding><y>35</y></padding>
           <position><x><centered /></x><y><centered><offset>-150</offset></centered></y></position>
-          <row number="1"><sprite><text><content>blue 30  purple 40  red 50  flagship 60</content><size>26</size><color>white</color></text></sprite></row>
+          <row number="1"><sprite><text><content>drone 30  wasp 40  guard 50  queen 60</content><size>26</size><color>white</color></text></sprite></row>
           <row number="2"><sprite><text><content>a and d, or the arrows, to move; space to fire; pause key to pause</content><size>20</size><color>lightgrey</color></text></sprite></row>
         </group>
         <object name="start">
@@ -405,23 +408,23 @@
     </state>
     <state name="playing">
       <objects>
-        <object name="ship">
+        <object name="dragonfly">
           <sprite>
-            <bitmap from="ship" />
+            <bitmap from="dragonfly" />
           </sprite>
           <position><x><centered /></x><y>
             <subtract>
               <value><window><bottom /></window></value>
-              <value>ship.height</value>
+              <value>dragonfly.height</value>
               <value><multiply><value>margin</value><value>3</value></multiply></value>
             </subtract>
           </y></position>
           <collisions>
-            <!-- touched by its body, not the wingtips and the thin nose -->
+            <!-- touched by its body, not the wingtips and the thin head -->
             <hitbox><horizontal>3</horizontal><top>6</top></hitbox>
             <collision edge="horizontal"><stick /></collision>
-            <collision class="alien"><trigger action="lose" /></collision>
-            <collision class="bomb"><trigger action="lose" /></collision>
+            <collision class="hornet"><trigger action="lose" /></collision>
+            <collision class="sting"><trigger action="lose" /></collision>
           </collisions>
           <actions>
             <!-- out of play while its wreck bursts, which then counts it lost -->
@@ -444,19 +447,19 @@
           </variables>
         </object>
         <object name="score">
-          <sprite><text style="hud"><number>ship.score</number></text></sprite>
+          <sprite><text style="hud"><number>dragonfly.score</number></text></sprite>
           <position><x>margin</x><y>margin</y></position>
         </object>
         <object name="lives">
-          <sprite><text style="hud"><number>ship.lives</number><color>cyan</color></text></sprite>
+          <sprite><text style="hud"><number>dragonfly.lives</number><color>green</color></text></sprite>
           <position><x><right><offset>margin</offset></right></x><y>margin</y></position>
         </object>
       </objects>
       <scenes>
-        <!-- the fleet: six rows that fly in and take their places -->
-        <scene name="fleet">
+        <!-- the swarm: six rows that fly in and take their places -->
+        <scene name="hive">
           <objects>
-            <group name="aliens" class="alien">
+            <group name="swarm" class="hornet">
               <collisions>
                 <!-- back in at the top, on its way home -->
                 <collision edge="bottom">
@@ -465,11 +468,11 @@
                 </collision>
                 <collision object="shot">
                   <die />
-                  <inc variable="ship.score"><self>pays</self></inc>
+                  <inc variable="dragonfly.score"><self>pays</self></inc>
                   <play sound="hit" />
                   <spawn object="boom" />
                 </collision>
-                <collision object="ship">
+                <collision object="dragonfly">
                   <die />
                   <spawn object="boom" />
                 </collision>
@@ -485,7 +488,7 @@
                   <trigger action="dive" />
                 </timer>
               </timers>
-              <group name="flagships">
+              <group name="queens">
                 <columns>2</columns>
                 <rows>1</rows>
                 <padding><x>
@@ -495,7 +498,7 @@
                   </subtract>
                 </x><y>0</y></padding>
                 <sprite>
-                  <bitmap from="flagships" />
+                  <bitmap from="queens" />
                 </sprite>
                 <position><x>
                   <add>
@@ -503,21 +506,21 @@
                     <value><multiply><value>gap</value><value>3</value></multiply></value>
                   </add>
                 </x><y>70</y></position>
-                <!-- a flagship dives with the two escorts nearest it -->
+                <!-- a queen dives with the two guards nearest her -->
                 <actions>
                   <action name="dive">
                     <follow path="dive" />
-                    <follow path="dive" object="escorts"><nearest>2</nearest></follow>
+                    <follow path="dive" object="guards"><nearest>2</nearest></follow>
                   </action>
                 </actions>
                 <variables><variable name="worth">60</variable><variable name="diving">150</variable><variable name="pays">60</variable></variables>
               </group>
-              <group name="escorts">
+              <group name="guards">
                 <columns>6</columns>
                 <rows>1</rows>
                 <padding><x>apart</x><y>0</y></padding>
                 <sprite>
-                  <bitmap from="escorts" />
+                  <bitmap from="guards" />
                 </sprite>
                 <position><x>
                   <add>
@@ -527,69 +530,69 @@
                 </x><y>100</y></position>
                 <variables><variable name="worth">50</variable><variable name="diving">100</variable><variable name="pays">50</variable></variables>
               </group>
-              <group name="purples">
+              <group name="wasps">
                 <columns>8</columns>
                 <rows>1</rows>
                 <padding><x>apart</x><y>0</y></padding>
                 <sprite>
-                  <bitmap from="purples" />
+                  <bitmap from="wasps" />
                 </sprite>
                 <position><x><add><value>left</value><value>gap</value></add></x><y>130</y></position>
                 <variables><variable name="worth">40</variable><variable name="diving">80</variable><variable name="pays">40</variable></variables>
               </group>
-              <!-- three rows of blues, ten each -->
-              <group name="blues">
+              <!-- three rows of drones, ten each -->
+              <group name="drones">
                 <columns>10</columns>
                 <rows>1</rows>
                 <padding><x>apart</x><y>0</y></padding>
                 <sprite>
-                  <bitmap from="blues" />
+                  <bitmap from="drones" />
                 </sprite>
                 <variables><variable name="worth">30</variable><variable name="diving">60</variable><variable name="pays">30</variable></variables>
                 <!-- the top and bottom rows fly in from the left as one line of twenty -->
-                <group name="leftblues">
-                  <group name="blues1"><position><x>left</x><y>160</y></position></group>
-                  <group name="blues3"><position><x>left</x><y>220</y></position></group>
+                <group name="leftdrones">
+                  <group name="drones1"><position><x>left</x><y>160</y></position></group>
+                  <group name="drones3"><position><x>left</x><y>220</y></position></group>
                 </group>
-                <group name="blues2"><position><x>left</x><y>190</y></position></group>
+                <group name="drones2"><position><x>left</x><y>190</y></position></group>
               </group>
             </group>
-            <!-- the sway: the fleet a pixel to one side every twentieth of a
+            <!-- the sway: the swarm a pixel to one side every twentieth of a
                  second, turning every two seconds -->
             <object name="sway">
               <variables><variable name="way">1</variable></variables>
               <timers>
-                <timer><every>0.05</every><shift object="aliens"><x>sway.way</x></shift></timer>
+                <timer><every>0.05</every><shift object="swarm"><x>sway.way</x></shift></timer>
                 <timer><every>2</every><set variable="sway.way"><subtract><value>0</value><value>sway.way</value></subtract></set></timer>
               </timers>
             </object>
           </objects>
           <conditions>
-            <!-- the whole fleet shot down: the next one flies in -->
-            <condition class="alien">
+            <!-- the whole swarm shot down: the next one flies in -->
+            <condition class="hornet">
               <remaining>0</remaining>
-              <reset scene="fleet" />
-              <follow path="fromtop" object="flagships"><stagger>spacing</stagger></follow>
-              <follow path="fromtopleft" object="escorts"><stagger>spacing</stagger></follow>
-              <follow path="fromtopright" object="purples"><stagger>spacing</stagger></follow>
-              <follow path="fromleft" object="leftblues"><stagger>spacing</stagger></follow>
-              <follow path="fromright" object="blues2"><stagger>spacing</stagger></follow>
+              <reset scene="hive" />
+              <follow path="fromtop" object="queens"><stagger>spacing</stagger></follow>
+              <follow path="fromtopleft" object="guards"><stagger>spacing</stagger></follow>
+              <follow path="fromtopright" object="wasps"><stagger>spacing</stagger></follow>
+              <follow path="fromleft" object="leftdrones"><stagger>spacing</stagger></follow>
+              <follow path="fromright" object="drones2"><stagger>spacing</stagger></follow>
             </condition>
           </conditions>
           <timers>
             <!--
-              Sends the fleet in, row by row, as the scene starts; each row waits
-              off screen, at its path's start, for its turn. A new fleet is sent
+              Sends the swarm in, row by row, as the scene starts; each row waits
+              off screen, at its path's start, for its turn. A new swarm is sent
               by the condition above, in the frame it is put back, so it is never
               drawn sitting in its places first.
             -->
             <timer>
               <after>0.01</after>
-              <follow path="fromtop" object="flagships"><stagger>spacing</stagger></follow>
-              <follow path="fromtopleft" object="escorts"><stagger>spacing</stagger></follow>
-              <follow path="fromtopright" object="purples"><stagger>spacing</stagger></follow>
-              <follow path="fromleft" object="leftblues"><stagger>spacing</stagger></follow>
-              <follow path="fromright" object="blues2"><stagger>spacing</stagger></follow>
+              <follow path="fromtop" object="queens"><stagger>spacing</stagger></follow>
+              <follow path="fromtopleft" object="guards"><stagger>spacing</stagger></follow>
+              <follow path="fromtopright" object="wasps"><stagger>spacing</stagger></follow>
+              <follow path="fromleft" object="leftdrones"><stagger>spacing</stagger></follow>
+              <follow path="fromright" object="drones2"><stagger>spacing</stagger></follow>
             </timer>
           </timers>
         </scene>
@@ -600,26 +603,26 @@
       </shows>
       <music sound="swarm" />
       <inputs>
-        <input><button>a</button><button>left</button><trigger object="ship" action="left" /></input>
-        <input><button>d</button><button>right</button><trigger object="ship" action="right" /></input>
-        <input button="space"><trigger object="ship" action="gun" /></input>
+        <input><button>a</button><button>left</button><trigger object="dragonfly" action="left" /></input>
+        <input><button>d</button><button>right</button><trigger object="dragonfly" action="right" /></input>
+        <input button="space"><trigger object="dragonfly" action="gun" /></input>
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
-        <condition object="ship" variable="lives">
+        <condition object="dragonfly" variable="lives">
           <atmost>0</atmost>
           <push state="over" />
         </condition>
-        <!-- a ship lost: the other player's turn, with two -->
-        <condition object="ship" variable="lost">
+        <!-- a dragonfly lost: the other player's turn, with two -->
+        <condition object="dragonfly" variable="lost">
           <atleast>1</atleast>
-          <dec variable="ship.lost" />
+          <dec variable="dragonfly.lost" />
           <pass />
         </condition>
         <!-- a new best: the score is copied into it as it goes up -->
-        <condition object="ship" variable="score">
+        <condition object="dragonfly" variable="score">
           <above>best.score</above>
-          <copy variable="ship.score" into="best.score" />
+          <copy variable="dragonfly.score" into="best.score" />
         </condition>
       </conditions>
     </state>
@@ -640,7 +643,7 @@
     <state name="over">
       <objects>
         <object name="gameover">
-          <sprite><text style="banner"><content>GAME OVER</content><size>80</size><color>red</color></text></sprite>
+          <sprite><text style="banner"><content>GAME OVER</content><size>80</size><color>orange</color></text></sprite>
           <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
         </object>
         <object name="again">
@@ -660,9 +663,9 @@
       </inputs>
       <conditions>
         <!-- above the fifth of the table: initials for it -->
-        <condition object="ship" variable="score">
+        <condition object="dragonfly" variable="score">
           <above>table.5.score</above>
-          <copy variable="ship.score" into="entry.score" />
+          <copy variable="dragonfly.score" into="entry.score" />
           <pop state="initial1" />
         </condition>
       </conditions>
@@ -688,7 +691,7 @@
     <state name="player2" from="player1">
       <objects>
         <object name="whose">
-          <sprite><text style="banner"><content>PLAYER 2</content><size>80</size><color>cyan</color></text></sprite>
+          <sprite><text style="banner"><content>PLAYER 2</content><size>80</size><color>green</color></text></sprite>
         </object>
       </objects>
     </state>
@@ -696,7 +699,7 @@
     <state name="initial1">
       <objects>
         <object name="cursor">
-          <sprite><rectangle><width>36</width><height>4</height><color>yellow</color></rectangle></sprite>
+          <sprite><rectangle><width>36</width><height>4</height><color>green</color></rectangle></sprite>
           <position><x>letters</x><y>375</y></position>
         </object>
       </objects>
@@ -746,39 +749,41 @@
     </state>
   </states>
   <sounds>
-    <sound name="shoot" wave="square"><volume>0.15</volume><note pitch="E6" to="E5">0.06</note></sound>
-    <sound name="hit" wave="noise"><volume>0.3</volume><note pitch="2000" to="200">0.2</note></sound>
-    <sound name="dive" wave="triangle"><volume>0.2</volume><note pitch="C6" to="C4">0.4</note></sound>
-    <sound name="boom" wave="noise"><volume>0.4</volume><note pitch="3000" to="100">0.6</note></sound>
-    <!-- the swarm, humming under play -->
-    <sound name="swarm" wave="triangle">
+    <sound name="shoot" wave="triangle"><volume>0.25</volume><note pitch="G6" to="D6">0.05</note></sound>
+    <sound name="hit" wave="noise"><volume>0.3</volume><note pitch="4000" to="600">0.15</note></sound>
+    <!-- a hornet peeling off: a falling whine -->
+    <sound name="dive" wave="sawtooth"><volume>0.12</volume><note pitch="A5" to="D4">0.5</note></sound>
+    <sound name="boom" wave="noise"><volume>0.4</volume><note pitch="2500" to="80">0.7</note></sound>
+    <!-- the swarm, buzzing under play -->
+    <sound name="swarm" wave="sawtooth">
       <loop />
-      <volume>0.1</volume>
-      <note pitch="A2" to="C3">0.3</note>
-      <note pitch="C3" to="A2">0.3</note>
+      <volume>0.06</volume>
+      <note pitch="D3" to="E3">0.2</note>
+      <note pitch="E3" to="D3">0.2</note>
+      <note pitch="D3" to="C#3">0.2</note>
     </sound>
     <!-- a game starting -->
     <sound name="start">
       <volume>0.2</volume>
-      <part wave="square">
-        <note pitch="C5">0.12</note>
-        <note pitch="E5">0.12</note>
-        <note pitch="G5">0.12</note>
-        <note pitch="C6">0.12</note>
-        <note pitch="B5">0.12</note>
-        <note pitch="G5">0.12</note>
-        <note pitch="A5">0.12</note>
-        <note pitch="C6">0.36</note>
-      </part>
       <part wave="triangle">
-        <note pitch="C3">0.48</note>
-        <note pitch="G2">0.48</note>
-        <note pitch="C3">0.36</note>
+        <note pitch="D5">0.12</note>
+        <note pitch="F#5">0.12</note>
+        <note pitch="A5">0.12</note>
+        <note pitch="F#5">0.12</note>
+        <note pitch="G5">0.12</note>
+        <note pitch="B5">0.12</note>
+        <note pitch="A5">0.12</note>
+        <note pitch="D6">0.36</note>
+      </part>
+      <part wave="sine">
+        <note pitch="D3">0.48</note>
+        <note pitch="A2">0.48</note>
+        <note pitch="D3">0.36</note>
       </part>
     </sound>
   </sounds>
   <pictures>
-    <!-- a burst, four pictures: a flash, a ball, its pieces flying, the last sparks -->
+    <!-- a burst, four pictures: a flash, a ball, its pieces flying, the last flecks -->
     <bitmap name="burst-a">
       <row>.........</row>
       <row>.........</row>
@@ -804,8 +809,8 @@
       <row>..*...*..</row>
       <row>.........</row>
       <scale>pixel</scale>
-      <color>yellow</color>
-      <color char="o">red</color>
+      <color>gold</color>
+      <color char="o">orange</color>
     </bitmap>
     <bitmap name="burst-c">
       <row>*...*...*</row>
@@ -818,8 +823,8 @@
       <row>.*.....*.</row>
       <row>*...*...*</row>
       <scale>pixel</scale>
-      <color>yellow</color>
-      <color char="o">red</color>
+      <color>orange</color>
+      <color char="o">brown</color>
     </bitmap>
     <bitmap name="burst-d">
       <row>o.......o</row>
@@ -832,74 +837,82 @@
       <row>.........</row>
       <row>o.......o</row>
       <scale>pixel</scale>
-      <color>red</color>
-      <color char="o">red</color>
+      <color>brown</color>
+      <color char="o">brown</color>
     </bitmap>
-    <bitmap name="stars-on"><row>*</row><scale>2</scale></bitmap>
-    <bitmap name="stars-off"><row>.</row><scale>2</scale></bitmap>
-    <bitmap name="ship">
+    <bitmap name="motes-on">
+      <row>*</row>
+      <scale>2</scale>
+    </bitmap>
+    <bitmap name="motes-off">
+      <row>.</row>
+      <scale>2</scale>
+    </bitmap>
+    <!-- the dragonfly, head up, wings spread -->
+    <bitmap name="dragonfly">
       <row>.....*.....</row>
-      <row>....***....</row>
-      <row>....*r*....</row>
-      <row>.r.*****.r.</row>
-      <row>***********</row>
-      <row>*****.*****</row>
-      <row>**.......**</row>
+      <row>....o*o....</row>
+      <row>***..*..***</row>
+      <row>****.*.****</row>
+      <row>.***.*.***.</row>
+      <row>.....*.....</row>
+      <row>.....*.....</row>
       <scale>pixel</scale>
-      <color>cyan</color>
-      <color char="r">red</color>
+      <color>green</color>
+      <color char="o">yellow</color>
     </bitmap>
-    <bitmap name="flagships">
-      <row>...*...*...</row>
+    <!-- the hornets, a picture a row: queen, guard, wasp, drone -->
+    <bitmap name="queens">
+      <row>..*.....*..</row>
+      <row>...*.*.*...</row>
       <row>....***....</row>
-      <row>..*******..</row>
-      <row>.**.*r*.**.</row>
-      <row>***********</row>
-      <row>*.rrrrrrr.*</row>
-      <row>*.*.....*.*</row>
-      <row>...**.**...</row>
+      <row>.**r***r**.</row>
+      <row>****.*.****</row>
+      <row>..*rrrrr*..</row>
+      <row>...*****...</row>
+      <row>....*.*....</row>
+      <scale>pixel</scale>
+      <color>gold</color>
+      <color char="r">brown</color>
+    </bitmap>
+    <bitmap name="guards">
+      <row>...*...*...</row>
+      <row>....*.*....</row>
+      <row>.**.***.**.</row>
+      <row>****bbb****</row>
+      <row>.**.*b*.**.</row>
+      <row>....***....</row>
+      <row>....*b*....</row>
+      <row>.....*.....</row>
+      <scale>pixel</scale>
+      <color>orange</color>
+      <color char="b">yellow</color>
+    </bitmap>
+    <bitmap name="wasps">
+      <row>..*.....*..</row>
+      <row>...*...*...</row>
+      <row>*...***...*</row>
+      <row>**.*b*b*.**</row>
+      <row>***.***.***</row>
+      <row>.*..*b*..*.</row>
+      <row>....***....</row>
+      <row>.....*.....</row>
+      <scale>pixel</scale>
+      <color>red</color>
+      <color char="b">yellow</color>
+    </bitmap>
+    <bitmap name="drones">
+      <row>....*.*....</row>
+      <row>.....*.....</row>
+      <row>.**.***.**.</row>
+      <row>***yyyyy***</row>
+      <row>.*.*****.*.</row>
+      <row>...yyyyy...</row>
+      <row>....***....</row>
+      <row>.....*.....</row>
       <scale>pixel</scale>
       <color>yellow</color>
-      <color char="r">red</color>
-    </bitmap>
-    <bitmap name="escorts">
-      <row>...*...*...</row>
-      <row>..*******..</row>
-      <row>.**.*b*.**.</row>
-      <row>***********</row>
-      <row>*.*******.*</row>
-      <row>*.*.....*.*</row>
-      <row>...*...*...</row>
-      <row>..*.....*..</row>
-      <scale>pixel</scale>
-      <color>red</color>
-      <color char="b">cyan</color>
-    </bitmap>
-    <bitmap name="purples">
-      <row>..*.....*..</row>
-      <row>...*...*...</row>
-      <row>..*******..</row>
-      <row>.**.*b*.**.</row>
-      <row>***********</row>
-      <row>*.*******.*</row>
-      <row>*.*.....*.*</row>
-      <row>...**.**...</row>
-      <scale>pixel</scale>
-      <color>magenta</color>
-      <color char="b">cyan</color>
-    </bitmap>
-    <bitmap name="blues">
-      <row>....*.*....</row>
-      <row>...*****...</row>
-      <row>..**y*y**..</row>
-      <row>.*********.</row>
-      <row>*.*******.*</row>
-      <row>*.*.....*.*</row>
-      <row>..*.....*..</row>
-      <row>.*.......*.</row>
-      <scale>pixel</scale>
-      <color>cyan</color>
-      <color char="y">yellow</color>
+      <color char="y">brown</color>
     </bitmap>
   </pictures>
 </game>

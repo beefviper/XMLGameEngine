@@ -634,10 +634,10 @@ namespace xge
 		int nearest{ 0 };
 	};
 
-	// <shift object="aliens"><x>2</x></shift> - moves every object of that
+	// <shift object="swarm"><x>2</x></shift> - moves every object of that
 	// name or group by x across and y down, and the place each goes home to
 	// (a path's <home />) with it. One on a path keeps on its path, and comes
-	// home to the shifted place: Galaxian's formation sways. A reset puts
+	// home to the shifted place: Swarm Dive's formation sways. A reset puts
 	// the place back. See Game::shift.
 	struct CmdShift
 	{
@@ -1417,7 +1417,7 @@ namespace xge
 	};
 
 	// A path: a way through the window that objects <follow>, written once
-	// and flown by any number of them (Galaxian's aliens flying in and
+	// and flown by any number of them (Swarm Dive's hornets flying in and
 	// diving). It is a list of legs flown one after the other at `speed`
 	// pixels a second: a step moves the object by `by` from wherever the step
 	// began, and runs its commands (an object's own, as on a timer: firing,

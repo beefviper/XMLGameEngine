@@ -225,11 +225,11 @@ TEST_CASE("a path under way is a part of only the objects flying one", "[store][
 		pong.frames(60);
 		CHECK(pong.game.parts().onPaths.size() == 0);
 	}
-	played::Played galaxian("descriptions/galaxian.xml");
-	galaxian.tap(KeyCode::Num1);
-	galaxian.frames(2);
-	CHECK(galaxian.game.parts().onPaths.size() > 0);
-	CHECK(galaxian.game.parts().onPaths.size() < galaxian.game.getCurrentObjects().size());
+	played::Played swarm("descriptions/swarmdive.xml");
+	swarm.tap(KeyCode::Num1);
+	swarm.frames(2);
+	CHECK(swarm.game.parts().onPaths.size() > 0);
+	CHECK(swarm.game.parts().onPaths.size() < swarm.game.getCurrentObjects().size());
 }
 
 TEST_CASE("objects whose looks come out the same share one set of them", "[store][kind]")

@@ -90,7 +90,7 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 | [x] 12 | `asteroids` | `voiddrift` | a ship turning and thrusting among drifting boulders |
 | [x] 13 | `astrosmash` | `rockfall` | rocks and spinners falling on a sliding base |
 | [x] 14 | `demonattack` | `nightwings` | waves of moths that fire back and split |
-| [ ] 15 | `galaxian` | `swarmdive` | a swaying hive of hornets diving with escorts |
+| [x] 15 | `galaxian` | `swarmdive` | a swaying hive of hornets diving with escorts |
 | [ ] 16 | `megamania` | `junkstorm` | eight wrapping waves of space junk |
 | [ ] 17 | `atlantis` | `coralkeep` | an undersea keep firing from three posts |
 | [ ] 18 | `missilecommand` | `skyshield` | a sight launching counter-shots over towns |
@@ -179,7 +179,7 @@ Games the vocabulary cannot say yet: [near misses](designs/54-games.md#near-miss
 
 ### The games
 
-- Galaxian: escorts' points. Void Drift: the hunters' shots cracking shards. Lunar Lander: hard landings.
+- Swarm Dive: guards' points. Void Drift: the hunters' shots cracking shards. Lunar Lander: hard landings.
 - A Lode Runner kind of chase is now possible: a `<hunt>` with `<search />` finds the way round.
 - Crumbs: the later levels' schedules, other treats. Three Keys: a thief that moves things, a third troll, more rooms.
 - Putt Park: a cup that takes only a slow ball wholly over it. Cannon Hill: cannons falling into craters.

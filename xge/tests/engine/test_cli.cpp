@@ -243,11 +243,11 @@ TEST_CASE("generate needs a known target and output needs generate", "[cli]")
 
 TEST_CASE("record writes the game played into the game file, once and not when generating", "[cli][demo]")
 {
-	CHECK_FALSE(parseCommandLine({ "galaxian" }).record);
-	CHECK(parseCommandLine({ "galaxian", "--record" }).record);
-	CHECK(parseCommandLine({ "-g", "galaxian", "--record" }).record);
+	CHECK_FALSE(parseCommandLine({ "swarmdive" }).record);
+	CHECK(parseCommandLine({ "swarmdive", "--record" }).record);
+	CHECK(parseCommandLine({ "-g", "swarmdive", "--record" }).record);
 	CHECK_THROWS_AS(parseCommandLine({ "-r" }), CliError); // long form only, as --generate
-	CHECK(parseCommandLine({ "--record", "galaxian" }).game == "galaxian");
+	CHECK(parseCommandLine({ "--record", "swarmdive" }).game == "swarmdive");
 	CHECK_THROWS_AS(parseCommandLine({ "--record", "--record" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "--record", "--generate", "engine-cpp" }), CliError);
 	CHECK(usageText().find("--record") != std::string::npos);

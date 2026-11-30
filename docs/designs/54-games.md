@@ -88,6 +88,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a drifting-rocks shooter | `voiddrift` | a notched dart of a ship in a field of ice shards that crack into middling ones and splinters, two hunters, its own pictures and tunes |
 | a falling-rocks base shooter | `rockfall` | a sling cart on a canyon floor, boulders, pebbles and chips, spinning burrs, dust clouds, its own pictures and tunes |
 | a winged-waves shooter | `nightwings` | a lantern cart on a moonlit marsh, fluttering moths, luna moths that split into mothlings, hawk moths that singe, spores, its own pictures and tunes |
+| a formation diving shooter | `swarmdive` | a dragonfly at dusk under drifting pollen, a swarm of hornets (queens, guards, wasps, drones) that dives with stings, its own pictures and tunes |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs
