@@ -5,8 +5,8 @@
 //
 // Catch2 tests for the mouse and the gamepads: their buttons pressed and
 // released as keys are (pad1.a, mouse.left), a pad's stick as its
-// directions, and <input axis="..."> with <track /> (Kaboom's bucket on the
-// mouse, as the Atari's paddle). Engine::handleControls is given what a
+// directions, and <input axis="..."> with <track /> (Embers's pail on the
+// mouse, as a paddle). Engine::handleControls is given what a
 // window would report.
 
 #include "scratch.h"
@@ -122,11 +122,11 @@ TEST_CASE("the mouse's and the pads' buttons and the controls that point have na
 	CHECK(axisToString(Axis::Pad1X) == "pad1.x");
 }
 
-TEST_CASE("a pad's start button starts Kaboom and its d-pad moves the bucket", "[controls]")
+TEST_CASE("a pad's start button starts Embers and its d-pad moves the pail", "[controls]")
 {
-	Game game{ "descriptions/kaboom.xml" };
+	Game game{ "descriptions/embers.xml" };
 	Engine engine(game, std::make_unique<NullWindow>());
-	Object& bucket = game.object("bucket");
+	Object& pail = game.object("pail");
 
 	engine.handleControls(Controls{});  // the first look only notes where things are
 	engine.handleControls(padWith(PadButton::Start));
@@ -134,40 +134,40 @@ TEST_CASE("a pad's start button starts Kaboom and its d-pad moves the bucket", "
 	REQUIRE(game.getCurrentState().name == "playing");
 
 	engine.handleControls(padWith(PadButton::Left));
-	CHECK(bucket.velocity.x < 0.0f);
+	CHECK(pail.velocity.x < 0.0f);
 	engine.handleControls(Controls{});
-	CHECK(bucket.velocity.x == 0.0f);
+	CHECK(pail.velocity.x == 0.0f);
 }
 
 TEST_CASE("a pad's stick pushed past halfway is its direction", "[controls]")
 {
-	Game game{ "descriptions/kaboom.xml" };
+	Game game{ "descriptions/embers.xml" };
 	Engine engine(game, std::make_unique<NullWindow>());
-	Object& bucket = game.object("bucket");
+	Object& pail = game.object("pail");
 	engine.handleControls(Controls{});
 	engine.handleKeyPressed(KeyCode::Num1);
 	engine.handleKeyReleased(KeyCode::Num1);
 	REQUIRE(game.getCurrentState().name == "playing");
 
-	// Kaboom also tracks pad1.x as a paddle; the stick held right moves the
-	// bucket there and holds the right direction down.
+	// Embers also tracks pad1.x as a paddle; the stick held right moves the
+	// pail there and holds the right direction down.
 	Controls pushed;
 	pushed.pads[0].connected = true;
 	pushed.pads[0].x = 0.4f;
 	engine.handleControls(pushed);
-	CHECK(bucket.velocity.x == 0.0f);
+	CHECK(pail.velocity.x == 0.0f);
 	pushed.pads[0].x = 0.9f;
 	engine.handleControls(pushed);
-	CHECK(bucket.velocity.x > 0.0f);
+	CHECK(pail.velocity.x > 0.0f);
 }
 
-TEST_CASE("the mouse moves Kaboom's bucket across the window as the paddle did", "[controls]")
+TEST_CASE("the mouse moves Embers's pail across the window as the paddle did", "[controls]")
 {
-	Game game{ "descriptions/kaboom.xml" };
+	Game game{ "descriptions/embers.xml" };
 	Engine engine(game, std::make_unique<NullWindow>());
-	Object& bucket = game.object("bucket");
+	Object& pail = game.object("pail");
 	const float width = game.getWindowDesc().width;
-	const float start = bucket.position.x;
+	const float start = pail.position.x;
 
 	// Resting where it was when the game started, the mouse moves nothing.
 	engine.handleControls(mouseAt(30.0f, 300.0f));
@@ -175,23 +175,23 @@ TEST_CASE("the mouse moves Kaboom's bucket across the window as the paddle did",
 	engine.handleKeyReleased(KeyCode::Num1);
 	REQUIRE(game.getCurrentState().name == "playing");
 	engine.handleControls(mouseAt(30.0f, 300.0f));
-	CHECK(bucket.position.x == start);
+	CHECK(pail.position.x == start);
 
-	// Moved, the bucket's middle goes to it...
+	// Moved, the pail's middle goes to it...
 	engine.handleControls(mouseAt(300.0f, 300.0f));
-	CHECK(bucket.position.x + sizeOf(bucket).x / 2 == Catch::Approx(300.0f));
+	CHECK(pail.position.x + sizeOf(pail).x / 2 == Catch::Approx(300.0f));
 
 	// ...and stays whole inside the window at either side.
 	engine.handleControls(mouseAt(1.0f, 300.0f));
-	CHECK(bucket.position.x == 0.0f);
+	CHECK(pail.position.x == 0.0f);
 	engine.handleControls(mouseAt(width - 1.0f, 300.0f));
-	CHECK(bucket.position.x + sizeOf(bucket).x == Catch::Approx(width));
+	CHECK(pail.position.x + sizeOf(pail).x == Catch::Approx(width));
 
 	// Off the window, it is left where it was.
-	const float before = bucket.position.x;
+	const float before = pail.position.x;
 	Controls away;
 	engine.handleControls(away);
-	CHECK(bucket.position.x == before);
+	CHECK(pail.position.x == before);
 }
 
 TEST_CASE("a mouse button is a key", "[controls]")

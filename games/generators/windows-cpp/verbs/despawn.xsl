@@ -4,7 +4,7 @@
 <!-- author: beefviper -->
 <!-- date: Nov 25, 2026 -->
 
-<!-- <despawn object /> takes every one of a fired piece away: bombs.clear(),
+<!-- <despawn object /> takes every one of a fired piece away: embers.clear(),
      and out of the loop over them when it is in one; a bare <despawn /> in
      the piece's own rule on a meeting or at an edge takes that one away,
      erased from its list (game.xsl). -->

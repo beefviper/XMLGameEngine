@@ -482,7 +482,7 @@ namespace xge
 	};
 
 	// <reverse /> - the object's velocity turns round, both ways at once: a
-	// bomber pacing the top of the screen changing its mind (from a <timer>),
+	// fire imp dancing along the top of the screen changing its mind (from a <timer>),
 	// or anything bouncing back off something it has no edge to bounce from.
 	struct CmdReverse {};
 

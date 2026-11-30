@@ -43,7 +43,7 @@ Tips for changing values, objects, frames, touches, spawning and loading. Back t
 
 - A verb's own numbers (`WrittenSpawn`, `WrittenHop`...) are renamed for `self`, a copy's name and a scene's names only through `forEachValue`: a new number goes in its struct's `eachValue`, and nowhere else.
 - Copies wait in `Game::spawned` and join, and despawned ones go, in `settleSpawns()`, which calls `rosterChanged()` and drops every cache.
-- A spawned piece lands beside its spawner, so copies are named by that list (`playing.wave1.bomb.1`).
+- A spawned piece lands beside its spawner, so copies are named by that list (`playing.wave1.ember.1`).
 - New state that points into `objects` must be rebuilt in `rosterChanged()`.
 
 ## Caches

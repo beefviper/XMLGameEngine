@@ -127,7 +127,7 @@
     </xsl:choose>
   </xsl:template>
 
-  <!-- The list of a fired piece in flight: bombs, splashes. -->
+  <!-- The list of a fired piece in flight: embers, splashes. -->
   <xsl:template name="fired-list-name">
     <xsl:param name="piece" select="." />
     <xsl:call-template name="camel">
@@ -135,7 +135,7 @@
     </xsl:call-template>
   </xsl:template>
 
-  <!-- What one in flight is: its record (Bomb) when it has an animation or
+  <!-- What one in flight is: its record (Ember) when it has an animation or
        numbers of its own, else a Thing. -->
   <xsl:template name="fired-type">
     <xsl:param name="piece" select="." />

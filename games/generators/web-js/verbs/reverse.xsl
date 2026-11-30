@@ -4,7 +4,7 @@
 <!-- author: beefviper -->
 <!-- date: Nov 25, 2026 -->
 
-<!-- <reverse /> sends a thing back the way it came: bomber.velocity = { x: -bomber.velocity.x, y: -bomber.velocity.y }. -->
+<!-- <reverse /> sends a thing back the way it came: imp.velocity = { x: -imp.velocity.x, y: -imp.velocity.y }. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 

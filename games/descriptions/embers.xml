@@ -1,42 +1,43 @@
-<!-- kaboom.xml -->
+<!-- embers.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Sept 30, 2026 -->
+<!-- date: Nov 30, 2026 -->
 
 <!--
-  Kaboom!, after Activision's 1981 game for the Atari 2600. The Mad Bomber
-  paces the rooftop at the top of the screen, changing direction whenever he
-  likes, and drops bombs as he goes; you move a stack of three buckets along
-  the bottom to catch them. Because the bombs leave from wherever he is, they
-  come down in trails and clusters that follow his path. A bomb that reaches
-  the ground sets off every bomb still falling and takes a bucket off the
-  stack; with none left it is game over. There are eight waves, as on the
-  cartridge, each with a quicker bomber, faster bombs and more of them, and
-  each worth a point more a bomb, one in the first, eight in the last. Get
-  through the eighth to win.
+  Embers: a fire imp dances along the ridge of a barn at night, changing
+  direction whenever it likes, and flicks down embers as it goes; you move
+  a stack of three pails of water along the bottom to catch them. Because
+  the embers leave from wherever the imp is, they come down in trails and
+  clusters that follow its path. An ember that reaches the ground flares up,
+  puts out every ember still falling and costs a pail; with none left the
+  barn burns and the game is over. There are eight waves, each with a
+  quicker imp, faster embers and more of them, and each worth a point more
+  an ember, one in the first, eight in the last. Get through the eighth to
+  win.
 
-  A and D, the arrows, a pad or the mouse (the Atari's paddle) move the
-  buckets; 1 starts; Pause pauses.
+  A and D, the arrows, a pad or the mouse move the pails; 1 starts; Pause
+  pauses.
 
   How it is written:
-  * The buckets are one object with three looks, a stack of three, two and
-    one. A bomb on the ground makes the stack one shorter with two
+  * The pails are one object with three looks, a stack of three, two and
+    one. An ember on the ground makes the stack one shorter with two
     <become from=>s, the two of them first, so only one of them changes it.
     A shorter stack is a smaller picture, so it catches less.
-  * The waves are the <scenes> of the playing state. The bomber, his
-    bombs and the wave's label are pieces (top-level <objects>); the first wave takes them, and
-    each later wave is the one before (from=) with its own <variables>: its
-    number, the score it ends at, how fast the bomber paces, how often he
-    drops a bomb (drop, seconds), how fast it falls and what it is worth,
-    read by plain names in the pieces (the label shows <number>wave</number>).
-  * The bomber has two <timers>. One <reverse />s him after a random wait
-    (worked out again each time), so his path is never the same; the other
-    <fire>s a bomb every `drop` seconds. He has <facing>down</facing>, so a
-    bomb leaves from under him and falls at its own speed.
-  * A bomb is not in play until the bomber <fire>s one, its fuse fizzing
+  * The waves are the <scenes> of the playing state. The imp, its embers
+    and the wave's label are pieces (top-level <objects>); the first wave
+    takes them, and each later wave is the one before (from=) with its own
+    <variables>: its number, the score it ends at, how fast the imp dances,
+    how often it flicks an ember (drop, seconds), how fast it falls and
+    what it is worth, read by plain names in the pieces (the label shows
+    <number>wave</number>).
+  * The imp has two <timers>. One <reverse />s it after a random wait
+    (worked out again each time), so its path is never the same; the other
+    <fire>s an ember every `drop` seconds. It has <facing>down</facing>, so
+    an ember leaves from under it and falls at its own speed.
+  * An ember is not in play until the imp <fire>s one, glowing and flaring
     (an <animation>), and it <despawn>s when caught. One that hits the
-    ground runs <despawn object="bomb" />, which takes away every bomb of
-    the wave at once: the explosion.
+    ground runs <despawn object="ember" />, which takes away every ember of
+    the wave at once.
   * A <condition name="reached"> of the first wave enters its way "next" once
     the score is `upto`. Each later wave copies it (from=), saying only its
     own `upto` and where its "next" leads; the last writes a condition of
@@ -45,43 +46,43 @@
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Kaboom!">
+  <window name="Embers">
     <width>800</width>
     <height>600</height>
-    <background>forestgreen</background>
+    <background>darkblue</background>
   </window>
   <variables>
     <variable name="step">540</variable>
     <variable name="margin">20</variable>
-    <variable name="roof">104</variable>
+    <variable name="eaves">104</variable>
   </variables>
   <styles>
-    <style name="banner"><size>128</size><color>red</color></style>
+    <style name="banner"><size>128</size><color>orange</color></style>
     <style name="prompt"><size>48</size></style>
     <style name="help"><size>34</size></style>
-    <style name="hud"><size>30</size><color>yellow</color></style>
-    <style name="bucket">
+    <style name="hud"><size>30</size><color>gold</color></style>
+    <style name="pail">
       <scale>5</scale>
-      <color>cyan</color>
-      <color char="b">blue</color>
+      <color>lightgrey</color>
+      <color char="b">cyan</color>
     </style>
   </styles>
   <objects>
-    <!-- the wall of the building, and the ledge the bomber walks along -->
-    <object name="rooftop">
-      <sprite><rectangle><width><window><right /></window></width><height>roof</height><color>darkgrey</color></rectangle></sprite>
+    <!-- the wall of the barn, and the ridge the imp dances along -->
+    <object name="barn">
+      <sprite><rectangle><width><window><right /></window></width><height>eaves</height><color>brown</color></rectangle></sprite>
       <position><x>0</x><y>0</y></position>
     </object>
-    <object name="ledge">
-      <sprite><rectangle><width><window><right /></window></width><height>6</height><color>lightgrey</color></rectangle></sprite>
-      <position><x>0</x><y>roof</y></position>
+    <object name="ridge">
+      <sprite><rectangle><width><window><right /></window></width><height>6</height><color>darkgrey</color></rectangle></sprite>
+      <position><x>0</x><y>eaves</y></position>
     </object>
-    <!-- the Mad Bomber: black hat, grin and striped convict's shirt -->
-    <object name="bomber" class="bomber">
+    <!-- the fire imp: a flame with eyes, a grin and two stubby feet -->
+    <object name="imp" class="imp">
       <sprite>
-        <bitmap from="bomber" />
+        <bitmap from="imp" />
       </sprite>
-      <position><x><centered /></x><y><subtract><value>roof</value><value>bomber.height</value></subtract></y></position>
+      <position><x><centered /></x><y><subtract><value>eaves</value><value>imp.height</value></subtract></y></position>
       <velocity><x>pace</x></velocity>
       <facing>down</facing>
       <collisions>
@@ -94,36 +95,36 @@
         </timer>
         <timer>
           <every>drop</every>
-          <fire object="bomb" />
+          <fire object="ember" />
         </timer>
       </timers>
     </object>
-    <!-- a bomb, there once the bomber drops it: ten at most -->
-    <object name="bomb" class="bomb">
-      <sprite name="fizz">
-        <bitmap from="bomb-fizz" />
+    <!-- an ember, there once the imp flicks it: ten at most -->
+    <object name="ember" class="ember">
+      <sprite name="glow">
+        <bitmap from="ember-glow" />
       </sprite>
-      <sprite name="spark">
-        <bitmap from="bomb-spark" />
+      <sprite name="flare">
+        <bitmap from="ember-flare" />
       </sprite>
       <animation>
         <seconds>0.1</seconds>
-        <frame sprite="fizz" />
-        <frame sprite="spark" />
+        <frame sprite="glow" />
+        <frame sprite="flare" />
       </animation>
       <velocity><y>fall</y></velocity>
       <most>10</most>
       <collisions>
         <collision edge="bottom">
-          <dec variable="bucket.buckets" />
-          <become object="bucket" from="two" sprite="one" />
-          <become object="bucket" from="three" sprite="two" />
-          <play sound="boom" />
-          <despawn object="bomb" />
+          <dec variable="pail.pails" />
+          <become object="pail" from="two" sprite="one" />
+          <become object="pail" from="three" sprite="two" />
+          <play sound="blaze" />
+          <despawn object="ember" />
         </collision>
-        <collision object="bucket">
-          <inc variable="bucket.score">points</inc>
-          <play sound="catch" />
+        <collision object="pail">
+          <inc variable="pail.score">points</inc>
+          <play sound="hiss" />
           <despawn />
         </collision>
       </collisions>
@@ -137,7 +138,7 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>KABOOM!</content></text></sprite>
+          <sprite><text style="banner"><content>EMBERS</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-110</offset></centered></y></position>
         </object>
         <group name="help">
@@ -145,8 +146,8 @@
           <padding><y>50</y></padding>
           <sprite><text style="help" /></sprite>
           <position><x><centered /></x><y><centered><offset>-10</offset></centered></y></position>
-          <row number="1"><sprite><text><content>the mad bomber drops them; catch every one</content></text></sprite></row>
-          <row number="2"><sprite><text><content>a and d, the arrows or the mouse move the buckets</content><size>30</size><color>lightgrey</color></text></sprite></row>
+          <row number="1"><sprite><text><content>the fire imp flicks them down; catch every one</content></text></sprite></row>
+          <row number="2"><sprite><text><content>a and d, the arrows or the mouse move the pails</content><size>30</size><color>lightgrey</color></text></sprite></row>
         </group>
         <object name="start">
           <sprite><text style="prompt"><content>1 to start</content></text></sprite>
@@ -163,16 +164,16 @@
 
     <state name="playing">
       <objects>
-        <!-- the buckets: a stack of three, then two, then one -->
-        <object name="bucket">
+        <!-- the pails of water: a stack of three, then two, then one -->
+        <object name="pail">
           <sprite name="three">
-            <bitmap from="bucket-three" />
+            <bitmap from="pail-three" />
           </sprite>
           <sprite name="two">
-            <bitmap from="bucket-two" />
+            <bitmap from="pail-two" />
           </sprite>
           <sprite name="one">
-            <bitmap from="bucket-one" />
+            <bitmap from="pail-one" />
           </sprite>
           <position><x><centered /></x><y>420</y></position>
           <collisions>
@@ -185,11 +186,11 @@
           </actions>
           <variables>
             <variable name="score">0</variable>
-            <variable name="buckets">3</variable>
+            <variable name="pails">3</variable>
           </variables>
         </object>
         <object name="score">
-          <sprite><text style="hud"><content>SCORE</content><number>bucket.score</number><color>white</color></text></sprite>
+          <sprite><text style="hud"><content>SCORE</content><number>pail.score</number><color>white</color></text></sprite>
           <position><x>margin</x><y>12</y></position>
         </object>
       </objects>
@@ -206,21 +207,21 @@
             <variable name="points">1</variable>
           </variables>
           <objects>
-            <object name="rooftop" />
-            <object name="ledge" />
-            <object name="bomber" />
+            <object name="barn" />
+            <object name="ridge" />
+            <object name="imp" />
             <object name="wavelabel" />
           </objects>
           <conditions>
-            <condition name="reached" object="bucket" variable="score">
+            <condition name="reached" object="pail" variable="score">
               <atleast>upto</atleast>
-              <despawn object="bomb" />
+              <despawn object="ember" />
               <enter way="next" />
               <play sound="wave" />
             </condition>
           </conditions>
         </scene>
-        <!-- each wave the same man, quicker, and twice the bombs, worth more each -->
+        <!-- each wave the same imp, quicker, and twice the embers, worth more each -->
         <scene name="wave2" from="wave1">
           <ways><way name="next" scene="wave3" /></ways>
           <variables>
@@ -298,9 +299,9 @@
           </variables>
           <conditions>
             <!-- in place of the copied "reached": the last wave wins -->
-            <condition name="reached" object="bucket" variable="score">
+            <condition name="reached" object="pail" variable="score">
               <atleast>upto</atleast>
-              <despawn object="bomb" />
+              <despawn object="ember" />
               <become object="over.message" sprite="won" />
               <push state="over" />
               <play sound="wave" />
@@ -309,15 +310,15 @@
         </scene>
       </scenes>
       <inputs>
-        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="bucket" action="left" /></input>
-        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="bucket" action="right" /></input>
-        <!-- the mouse, or a pad's stick, is the Atari's paddle -->
-        <input axis="mouse.x"><trigger object="bucket" action="steer" /></input>
-        <input axis="pad1.x"><trigger object="bucket" action="steer" /></input>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="pail" action="left" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="pail" action="right" /></input>
+        <!-- the mouse, or a pad's stick, steers the pails as a paddle would -->
+        <input axis="mouse.x"><trigger object="pail" action="steer" /></input>
+        <input axis="pad1.x"><trigger object="pail" action="steer" /></input>
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
-        <condition object="bucket" variable="buckets">
+        <condition object="pail" variable="pails">
           <atmost>0</atmost>
           <become object="over.message" sprite="lost" />
           <push state="over" />
@@ -361,76 +362,78 @@
     </state>
   </states>
   <sounds>
-    <sound name="catch" wave="square">
-      <volume>0.2</volume>
-      <note pitch="C5" to="G5">0.05</note>
+    <sound name="hiss" wave="noise">
+      <volume>0.25</volume>
+      <note pitch="5000" to="2000">0.08</note>
     </sound>
-    <sound name="boom" wave="noise">
+    <sound name="blaze" wave="noise">
       <volume>0.45</volume>
-      <note pitch="3000" to="200">0.6</note>
-      <note pitch="600" to="60">0.6</note>
+      <note pitch="400" to="1800">0.3</note>
+      <note pitch="1800" to="100">0.8</note>
     </sound>
     <sound name="wave" wave="triangle">
       <volume>0.4</volume>
-      <note pitch="C4">0.08</note>
-      <note pitch="E4">0.08</note>
       <note pitch="G4">0.08</note>
-      <note pitch="C5">0.16</note>
+      <note pitch="B4">0.08</note>
+      <note pitch="D5">0.08</note>
+      <note pitch="G5">0.16</note>
     </sound>
     <sound name="gameover" wave="square">
       <volume>0.2</volume>
-      <note pitch="E4">0.2</note>
-      <note pitch="D#4">0.2</note>
+      <note pitch="A4">0.2</note>
+      <note pitch="F4">0.2</note>
       <note pitch="D4">0.2</note>
-      <note pitch="C#4" to="C3">0.6</note>
+      <note pitch="A3" to="A2">0.6</note>
     </sound>
   </sounds>
   <pictures>
-    <bitmap name="bomber">
-      <row>...kkkkkk...</row>
-      <row>...kkkkkk...</row>
-      <row>.kkkkkkkkkk.</row>
-      <row>...ffffff...</row>
-      <row>...fkffkf...</row>
-      <row>...ffffff...</row>
-      <row>...fkkkkf...</row>
-      <row>....ffff....</row>
-      <row>..********..</row>
-      <row>.kkkkkkkkkk.</row>
-      <row>f**********f</row>
-      <row>.kkkkkkkkkk.</row>
-      <row>..********..</row>
+    <bitmap name="imp">
+      <row>.....r......</row>
+      <row>....rr...r..</row>
+      <row>...rro..rr..</row>
+      <row>..rrooo.ro..</row>
+      <row>..roo*ooor..</row>
+      <row>.roo****oor.</row>
+      <row>.ro*k**k*or.</row>
+      <row>ro********or</row>
+      <row>ro*k****k*or</row>
+      <row>ro**kkkk**or</row>
+      <row>.ro******or.</row>
+      <row>..rooooooor.</row>
+      <row>...rrrrrr...</row>
       <row>...kk..kk...</row>
       <scale>4</scale>
-      <color>white</color>
+      <color>yellow</color>
+      <color char="r">red</color>
+      <color char="o">orange</color>
       <color char="k">black</color>
-      <color char="f">orange</color>
     </bitmap>
-    <bitmap name="bomb-fizz">
-      <row>....y.</row>
-      <row>...o..</row>
-      <row>.kkk..</row>
-      <row>kkkkk.</row>
-      <row>kkkkk.</row>
-      <row>.kkk..</row>
+    <bitmap name="ember-glow">
+      <row>......</row>
+      <row>..oo..</row>
+      <row>.oyyo.</row>
+      <row>.oyyo.</row>
+      <row>..oo..</row>
+      <row>......</row>
       <scale>4</scale>
+      <color>yellow</color>
+      <color char="o">orange</color>
+      <color char="y">gold</color>
+    </bitmap>
+    <bitmap name="ember-flare">
+      <row>..r...</row>
+      <row>..o.r.</row>
+      <row>.oyyo.</row>
+      <row>royyor</row>
+      <row>.oyyo.</row>
+      <row>..oo..</row>
+      <scale>4</scale>
+      <color>yellow</color>
+      <color char="o">orange</color>
+      <color char="r">red</color>
       <color char="y">yellow</color>
-      <color char="o">lightgrey</color>
-      <color char="k">black</color>
     </bitmap>
-    <bitmap name="bomb-spark">
-      <row>...y.y</row>
-      <row>...oy.</row>
-      <row>.kkk..</row>
-      <row>kkkkk.</row>
-      <row>kkkkk.</row>
-      <row>.kkk..</row>
-      <scale>4</scale>
-      <color char="y">red</color>
-      <color char="o">lightgrey</color>
-      <color char="k">black</color>
-    </bitmap>
-    <bitmap name="bucket-three" style="bucket">
+    <bitmap name="pail-three" style="pail">
       <row>bbbbbbbbbbbbbbbbbbbbbb</row>
       <row>.********************.</row>
       <row>..******************..</row>
@@ -443,7 +446,7 @@
       <row>.********************.</row>
       <row>..******************..</row>
     </bitmap>
-    <bitmap name="bucket-two" style="bucket">
+    <bitmap name="pail-two" style="pail">
       <row>bbbbbbbbbbbbbbbbbbbbbb</row>
       <row>.********************.</row>
       <row>..******************..</row>
@@ -452,7 +455,7 @@
       <row>.********************.</row>
       <row>..******************..</row>
     </bitmap>
-    <bitmap name="bucket-one" style="bucket">
+    <bitmap name="pail-one" style="pail">
       <row>bbbbbbbbbbbbbbbbbbbbbb</row>
       <row>.********************.</row>
       <row>..******************..</row>

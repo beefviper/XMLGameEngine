@@ -5,7 +5,7 @@
 <!-- date: Nov 25, 2026 -->
 
 <!-- <fire object /> sends a new one of a piece from a thing: onto its list
-     (bombs), from the middle of the side the thing faces, just clear of it,
+     (embers), from the middle of the side the thing faces, just clear of it,
      that way at the piece's own speed; with no facing, from its top middle at
      the piece's own way. None when the piece's <most> are in flight: in an
      action, nothing after it is done then either. -->

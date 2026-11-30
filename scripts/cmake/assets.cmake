@@ -25,7 +25,7 @@ set(data_xml
 	"games/descriptions/lilyrun.xml"
 	"games/descriptions/spacerace.xml"
 	"games/descriptions/sparring.xml"
-	"games/descriptions/kaboom.xml"
+	"games/descriptions/embers.xml"
 	"games/descriptions/hedgehop.xml"
 	"games/descriptions/subhunt.xml"
 	"games/descriptions/rockfall.xml"

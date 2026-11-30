@@ -500,7 +500,7 @@ int main(</xsl:text>
     <xsl:value-of select="substring-before(substring-after($table, concat('|', $color, ' ')), '|')" />
   </xsl:template>
 
-  <!-- const Colors bomberColors{ sf::Color::White, { { 'k', sf::Color::Black } } }:
+  <!-- const Colors impColors{ sf::Color::Yellow, { { 'r', sf::Color::Red } } }:
        each picture's palette, or its style's, once. -->
   <xsl:template name="palettes">
     <xsl:text>&#10;</xsl:text>

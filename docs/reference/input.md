@@ -82,7 +82,7 @@ So remapping a key is one edit in one state, a key can do different things in di
 ```xml
 <action name="steer"><track /></action>
 ...
-<input axis="mouse.x"><trigger object="bucket" action="steer" /></input>
+<input axis="mouse.x"><trigger object="pail" action="steer" /></input>
 ```
 
 - It runs only when the control moves, so keys can move the same object while the mouse rests.

@@ -19,7 +19,7 @@ The code is the truth, then the reference. The root [readme.md](readme.md) is th
 ```
 cmake -B build -DBUILD_TESTING=ON
 cmake --build build --parallel
-output/Debug/xgetest            # Catch2 filters work, e.g. "[kaboom]"
+output/Debug/xgetest            # Catch2 filters work, e.g. "[embers]"
 cd build && ctest -j16          # each case its own run, side by side
 ctest --test-dir build/generated -j16   # generated games, and each built as a program: long
 ctest --test-dir build/long -j16    # xgetest's hidden [.long] tests: minutes

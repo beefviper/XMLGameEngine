@@ -2796,7 +2796,7 @@ addEventListener("pagehide", keep);
     </xsl:choose>
   </xsl:template>
 
-  <!-- const bomberColors = { rest: "white", letters: { k: "black" } }: each
+  <!-- const impColors = { rest: "yellow", letters: { r: "red" } }: each
        picture's palette, or its style's, once. -->
   <!-- const trafficDrawings = { lane1: ... }: a grid's picture and colours
        by look, each kind's colour in place of its picture's own. -->

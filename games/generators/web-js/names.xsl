@@ -75,7 +75,7 @@
     </xsl:choose>
   </xsl:template>
 
-  <!-- The list of a fired piece in flight: bombs, splashes. -->
+  <!-- The list of a fired piece in flight: embers, splashes. -->
   <xsl:template name="fired-list-name">
     <xsl:param name="piece" select="." />
     <xsl:call-template name="camel">

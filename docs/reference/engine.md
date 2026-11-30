@@ -98,7 +98,7 @@ cmake -B build                      # SFML 3 and Xerces
 cmake --build build --parallel
 output/Debug/xgecli lilyrun
 cmake -B build -DBUILD_TESTING=ON   # every backend, and the tests
-output/Debug/xgetest                # Catch2 filters work: "[kaboom]"
+output/Debug/xgetest                # Catch2 filters work: "[embers]"
 ctest --test-dir build/generated -j16
 ctest --test-dir build/long -j16   # xgetest's hidden [.long] tests: minutes
 xvfb-run -a output/Debug/xgetest "[window]"   # opens every window backend (no xvfb-run on Windows)

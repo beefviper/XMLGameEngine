@@ -246,7 +246,7 @@
     </xsl:choose>
   </xsl:template>
 
-  <!-- More than one: bombs, splashes. -->
+  <!-- More than one: embers, splashes. -->
   <xsl:template name="plural">
     <xsl:param name="name" />
     <xsl:variable name="last" select="substring($name, string-length($name))" />
@@ -449,7 +449,7 @@
     </xsl:choose>
   </xsl:template>
 
-  <!-- bomberColors: a picture's palette, by its name, or by its style's when
+  <!-- impColors: a picture's palette, by its name, or by its style's when
        it has none of its own. -->
   <xsl:template name="palette-name">
     <xsl:param name="bitmap" select="." />

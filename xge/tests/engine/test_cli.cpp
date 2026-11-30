@@ -98,7 +98,7 @@ TEST_CASE("the game option names the game in its short and attached and long for
 {
 	CHECK(parseCommandLine({ "-g", "pong" }).game == "pong");
 	CHECK(parseCommandLine({ "-gbreakout" }).game == "breakout");
-	CHECK(parseCommandLine({ "--game", "kaboom.xml" }).game == "kaboom.xml");
+	CHECK(parseCommandLine({ "--game", "embers.xml" }).game == "embers.xml");
 }
 
 TEST_CASE("a long option needs a space and not an equals sign", "[cli]")
@@ -162,8 +162,8 @@ TEST_CASE("all three options together in any order and either form", "[cli]")
 	CHECK(spaced.window == WindowBackend::Raylib);
 	CHECK(spaced.xml == XmlBackend::PugiXml);
 
-	const CliOptions mixed = parseCommandLine({ "--xml", "rapidxml", "-wsfml3", "kaboom" });
-	CHECK(mixed.game == "kaboom");
+	const CliOptions mixed = parseCommandLine({ "--xml", "rapidxml", "-wsfml3", "embers" });
+	CHECK(mixed.game == "embers");
 	CHECK(mixed.window == WindowBackend::SFML3);
 	CHECK(mixed.xml == XmlBackend::RapidXml);
 }

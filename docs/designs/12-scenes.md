@@ -4,7 +4,7 @@
 
 ## What we looked for
 
-Games made of several places, one screen each: Robot Halls' rooms, Vine Run's screens, Kaboom's waves, Three Keys' towers. Before scenes each place was a `<state>`, so states did two jobs: **modes** (title, game, pause), which a stack suits, and **places**, which were states only because there was nowhere else to put them. That cost:
+Games made of several places, one screen each: Robot Halls' rooms, Vine Run's screens, Embers' waves, Three Keys' towers. Before scenes each place was a `<state>`, so states did two jobs: **modes** (title, game, pause), which a stack suits, and **places**, which were states only because there was nowhere else to put them. That cost:
 
 - **Copies.** Every object was global, so each room's walls and robots were written again under new names. About 600 of the robot-maze game's 1,613 lines were second and later copies.
 - **No pause over a place,** since being shown was what made an object move.

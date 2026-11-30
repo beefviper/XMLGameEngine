@@ -32,7 +32,7 @@ using namespace xge;
 namespace
 {
 	// What is compared for one object. Anything whose position or velocity is a
-	// <random> (the ball, Kaboom's bombs, Rockfall's stones) comes out different on
+	// <random> (the ball, the imp's embers, Rockfall's stones) comes out different on
 	// every load, so only its name is compared (Sky Shield's meteors, and Night Wings' mothlings, too).
 	std::string comparable(const Object& object)
 	{
@@ -85,9 +85,9 @@ TEST_CASE("every XML library loads these games the same: cellarpests, breakout, 
 	for (const char* game : { "cellarpests", "breakout", "spacerace", "hedgehop" }) { loadsTheSame(game); }
 }
 
-TEST_CASE("every XML library loads these games the same: scaffold, kaboom, subhunt, beaddrop, capsules, touchdown, puttpark", "[.long][xml_format][backends]")
+TEST_CASE("every XML library loads these games the same: scaffold, embers, subhunt, beaddrop, capsules, touchdown, puttpark", "[.long][xml_format][backends]")
 {
-	for (const char* game : { "scaffold", "kaboom", "subhunt", "beaddrop", "capsules", "touchdown", "puttpark" }) { loadsTheSame(game); }
+	for (const char* game : { "scaffold", "embers", "subhunt", "beaddrop", "capsules", "touchdown", "puttpark" }) { loadsTheSame(game); }
 }
 
 TEST_CASE("every XML library loads these games the same: swarmdive, rockfall, tankduel, baseline", "[.long][xml_format][backends]")

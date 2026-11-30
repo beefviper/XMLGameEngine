@@ -10,7 +10,7 @@
 // them but no XML library and none of the other libraries. That it plays as
 // the file does, frame by frame, is in test_generated_games.cpp, which
 // compiles it. The windows-cpp target (games/generators/windows-cpp) writes
-// pong_min, pong, breakout, spacerace, kaboom, hedgehop, lilyrun, prismfall,
+// pong_min, pong, breakout, spacerace, embers, hedgehop, lilyrun, prismfall,
 // snake, crates, doubles and minefield, web-js the same as a page of plain
 // JavaScript each, and web-asm what engine-cpp does for a web page.
 
@@ -312,7 +312,7 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	// main.cpp takes in the game's namespace whole, so a parameter named as a
 	// constant hides it: MSVC warns (C4459), GCC and Clang do not
 	const std::regex constant(R"(constexpr \S+ (\w+) =)");
-	for (const std::string game : { "pong_min", "pong", "breakout", "spacerace", "kaboom", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" })
+	for (const std::string game : { "pong_min", "pong", "breakout", "spacerace", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_names_" + game);
@@ -333,9 +333,9 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	}
 }
 
-TEST_CASE("windows-cpp writes pong_min, pong, breakout, spacerace, kaboom, hedgehop, lilyrun, prismfall, snake, crates, doubles and minefield as stand-alone SFML games", "[generate]")
+TEST_CASE("windows-cpp writes pong_min, pong, breakout, spacerace, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles and minefield as stand-alone SFML games", "[generate]")
 {
-	for (const std::string game : { "pong_min", "pong", "breakout", "spacerace", "kaboom", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" })
+	for (const std::string game : { "pong_min", "pong", "breakout", "spacerace", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_" + game);
@@ -400,7 +400,7 @@ TEST_CASE("windows-cpp lists every part of a game it has no words for yet, then 
 	CHECK_FALSE(fs::exists(folder.path / "out"));
 }
 
-TEST_CASE("web-js writes pong_min, pong, breakout, spacerace, kaboom, hedgehop, lilyrun, prismfall, snake, crates, doubles and minefield as one page of plain JavaScript each that names nothing of the engine", "[generate]")
+TEST_CASE("web-js writes pong_min, pong, breakout, spacerace, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles and minefield as one page of plain JavaScript each that names nothing of the engine", "[generate]")
 {
 	// a line or two of each, in the page's own words
 	const std::map<std::string, std::vector<std::string>> lines{
@@ -445,18 +445,18 @@ TEST_CASE("web-js writes pong_min, pong, breakout, spacerace, kaboom, hedgehop, 
 			"\tif (screen() === \"over\") {\n\t\t// the over screen's own tests, the first that holds\n\t\tif (rocket1.score > rocket2.score) { winner.look = \"player1\"; }",
 			"crash: { hertz: 2500, seconds: 0.35, wave: \"noise\", to: 200, volume: 0.4 },",
 			"text(winnerText, { ...banner, size: 80 }," } },
-		{ "kaboom", {
+		{ "embers", {
 			"\t{ wave: 2, upto: 50, pace: 180, drop: 0.6, fall: 180, points: 2 },",
 			"function wave() { return waves[waveAt]; }",
-			"function startWave(at) {\n\twaveAt = at;\n\tbomber = startBomber();\n}",
-			"\twhile (bomber.untilFire <= 0) {\n\t\tif (bombs.length < 10) {\n\t\t\tbombs.push({",
-			"bomber.velocity = { x: -bomber.velocity.x, y: -bomber.velocity.y };",
-			"\t\t\tif (bucket.look === \"two\") {\n\t\t\t\tbucket.look = \"one\";\n\t\t\t\tbucket.size.y = 15;",
-			"bombs.splice(bombs.indexOf(bomb), 1);",
-			"else if (waveAt < 7 && bucket.score >= wave().upto) {",
-			"const bucketColors = { rest: \"cyan\", letters: { b: \"blue\" } };",
-			"const frame = Math.floor(bomb.age / 0.1) % 2;",
-			"text(\"SCORE \" + String(bucket.score)," } },
+			"function startWave(at) {\n\twaveAt = at;\n\timp = startImp();\n}",
+			"\twhile (imp.untilFire <= 0) {\n\t\tif (embers.length < 10) {\n\t\t\tembers.push({",
+			"imp.velocity = { x: -imp.velocity.x, y: -imp.velocity.y };",
+			"\t\t\tif (pail.look === \"two\") {\n\t\t\t\tpail.look = \"one\";\n\t\t\t\tpail.size.y = 15;",
+			"embers.splice(embers.indexOf(ember), 1);",
+			"else if (waveAt < 7 && pail.score >= wave().upto) {",
+			"const pailColors = { rest: \"rgb(192, 192, 192)\", letters: { b: \"cyan\" } };",
+			"const frame = Math.floor(ember.age / 0.1) % 2;",
+			"text(\"SCORE \" + String(pail.score)," } },
 		{ "hedgehop", {
 			"addTraffics(traffics, \"lane2\", { x: 150, y: 2 * cell + 11 }, { x: 88, y: 28 }, -90, 2, 400 + 44 - 88);",
 			"function addTraffics(traffics, look, first, size, speed, count, gap) {",
@@ -543,7 +543,7 @@ TEST_CASE("web-js writes pong_min, pong, breakout, spacerace, kaboom, hedgehop, 
 			"case \"flag\": textOnField(square.spot, \"F\", flagStyle); break;",
 			"text(\"flags \" + String(status.flags) + \" of 10\", hud, " } },
 	};
-	const std::map<std::string, std::string> titles{ { "pong_min", "Pong" }, { "pong", "Pong" }, { "breakout", "Breakout" }, { "spacerace", "Space Race" }, { "kaboom", "Kaboom!" }, { "hedgehop", "Hedgehop" }, { "lilyrun", "Lily Run" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" }, { "minefield", "Minefield" } };
+	const std::map<std::string, std::string> titles{ { "pong_min", "Pong" }, { "pong", "Pong" }, { "breakout", "Breakout" }, { "spacerace", "Space Race" }, { "embers", "Embers" }, { "hedgehop", "Hedgehop" }, { "lilyrun", "Lily Run" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" }, { "minefield", "Minefield" } };
 	for (const auto& [game, wanted] : lines)
 	{
 		INFO(game);
@@ -595,7 +595,7 @@ TEST_CASE("web-js lists every part of a game it has no words for yet, then stops
 TEST_CASE("the games windows-cpp and web-js cover: the rest stop with their list", "[.long][generate]")
 {
 	// A line here for each game they learn to write (plan A5).
-	const std::set<std::string> covered{ "pong_min", "pong", "breakout", "spacerace", "kaboom", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" };
+	const std::set<std::string> covered{ "pong_min", "pong", "breakout", "spacerace", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" };
 
 	for (const std::string target : { "windows-cpp", "web-js" })
 	{
