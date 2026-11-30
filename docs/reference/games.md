@@ -37,7 +37,7 @@ The tables list only keys beyond that.
 | `coralkeep` | A, W, D fire the three harpoon posts | waves whose named timers and conditions [`from=`](states.md#scenes) replaces |
 | `skyshield` | W A S D move the sight, Space sends a flare | `<aim>`, flares trailing a [`<tether>`](pictures.md#sprites), waves as scenes |
 | `subhunt` | A/D, Space rolls barrels | barrels off both sides, submarines laying mines, 90 seconds |
-| `yarsrevenge` | W A S D fly, Space fires | a missile that [`<seek>`](objects.md#parts-of-an-object)s, the shield a moving map |
+| `hivebreaker` | W A S D fly, Space fires | a guard bee that [`<seek>`](objects.md#parts-of-an-object)s, the comb a moving map |
 | `mossworm` | W A S D move the gardener, Space throws a seed | an original garden shooter: a worm, a [chain](maps.md#cells) that [splits](maps.md#cells) where hit, through a bed of stones; an unseen line holding the gardener in the patch |
 
 ## Crossing, catching, duelling

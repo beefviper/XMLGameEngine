@@ -49,7 +49,7 @@ set(data_xml
 	"games/descriptions/cellarpests.xml"
 	"games/descriptions/fishingderby.xml"
 	"games/descriptions/cubehop.xml"
-	"games/descriptions/yarsrevenge.xml"
+	"games/descriptions/hivebreaker.xml"
 	"games/descriptions/tennis.xml"
 	"games/descriptions/darkmanor.xml"
 	"games/descriptions/quadfall.xml"

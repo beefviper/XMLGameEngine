@@ -21,7 +21,7 @@
 | `<paths>`, `<follow>` | Swarm Dive |
 | `<land />`, `<jump>`, `<climb>` | Scaffold |
 | `<chase>`, `<aim>` | Robot Halls |
-| `<pull>`, `<seek>`, diagonal hops, `<track path>` | Yars' Revenge, Cube Hop |
+| `<pull>`, `<seek>`, diagonal hops, `<track path>` | Hive Breaker, Cube Hop |
 | nothing new | Space Race, Freeway, Sub Hunt, Rockfall |
 
 ## Gravity and thrust

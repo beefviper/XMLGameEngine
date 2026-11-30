@@ -1,47 +1,45 @@
-<!-- yarsrevenge.xml -->
+<!-- hivebreaker.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Oct 17, 2026 -->
+<!-- date: Nov 29, 2026 -->
 
 <!--
-  After Howard Scott Warshaw's Yars' Revenge for the Atari 2600: Yar, a fly,
-  nibbles through the shield around the Qotile while the Qotile's destroyer
-  missile homes in on him. A bite of the shield, or a touch of the Qotile,
-  brings the Zorlon cannon to the left edge, where it follows Yar up and
-  down; Space fires it across the screen. Get a shot through the gap into
-  the Qotile. Now and then the Qotile becomes the Swirl and flies at Yar;
-  shoot it in flight for 6000. The flickering neutral zone down the middle
-  is safe from the missile. Yar flies off the top and comes in at the bottom.
+  Hive Breaker: a wasp chews through the wax comb walling in the queen of a
+  hive while a guard bee homes in on it. A bite of the comb, or a touch of
+  the queen, brings the stinger to the left edge, where it follows the wasp
+  up and down; Space fires it across the screen. Get a shot through the
+  gap into the queen. Now and then the queen flies into a fury and darts at
+  the wasp; hit her in flight for 6000. The shimmering haze of honey down
+  the middle is safe from the guard. The wasp flies off the top and comes
+  in at the bottom.
 
-  W A S D or the arrows fly Yar (two at once go diagonally), Space fires
-  his energy missile the way he last flew, and the cannon when it is there,
+  W A S D or the arrows fly the wasp (two at once go diagonally), Space
+  fires its dart the way it last flew, and the stinger when it is there,
   Pause pauses, 1 starts, Space plays again.
 
   How it is written:
-  * The shield is a <map>: the cells are drawn as the shape they make, with
-    the Qotile in its cup as the map's one Q. Cells and Qotile go up and
+  * The comb is a <map>: the cells are drawn as the shape they make, with
+    the queen in its hollow as the map's one Q. Cells and queen go up and
     down at the same speed and turn round on the same timer, so they keep
-    together; <reset object="shield" /> puts the whole map back.
-  * The destroyer missile has a <seek object="yar">; Yar's rule about it
-    has unless="zone", so in the zone it does nothing.
-  * The cannon is out of play until a bite <reveal>s it; its y is
-    update="live", level with Yar's every frame, and its action fires the blast and puts it away.
-    An object out of play does not act on a key, so Space without the
-    cannon fires only Yar's missile.
-  * The Swirl does not exist until the Qotile <spawn>s it where it is
-    (one at a time: <most>1</most>); it waits, then <chase>s where Yar is
-    at that moment, in a straight line, and <despawn>s at an edge or hit.
-  * The neutral zone is a column of bands, each an <animation> of two
-    bitmaps of colors; the even bands run it the other way round.
-  * Hit, Yar goes out of play and the state hit stands everything still
-    while a burst plays where he was (a <once /> animation); its timer
-    takes the life and puts Yar, the missile and the Swirl back.
-  Not in it: the ghost of Yar, the Qotile's ion zone colors, Yar bouncing
-  off the shield, the cannon hitting Yar, the levels getting harder.
+    together; <reset object="comb" /> puts the whole map back.
+  * The guard has a <seek object="wasp">; the wasp's rule about it has
+    unless="zone", so in the haze it does nothing.
+  * The stinger is out of play until a bite <reveal>s it; its y is
+    update="live", level with the wasp's every frame, and its action fires
+    the blast and puts it away. An object out of play does not act on a
+    key, so Space without the stinger fires only the wasp's dart.
+  * The fury does not exist until the queen <spawn>s it where she is
+    (one at a time: <most>1</most>); it waits, then <chase>s where the wasp
+    is at that moment, in a straight line, and <despawn>s at an edge or hit.
+  * The haze is a column of bands, each an <animation> of two bitmaps of
+    colours; the even bands run it the other way round.
+  * Hit, the wasp goes out of play and the state hit stands everything
+    still while a burst plays where it was (a <once /> animation); its
+    timer takes the life and puts the wasp, the guard and the fury back.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Yars' Revenge">
+  <window name="Hive Breaker">
     <width>800</width>
     <height>600</height>
   </window>
@@ -51,48 +49,48 @@
     <variable name="turnround">6</variable>
   </variables>
   <styles>
-    <style name="banner"><size>90</size><color>green</color></style>
+    <style name="banner"><size>90</size><color>gold</color></style>
     <style name="help"><size>28</size><color>white</color></style>
     <style name="hud"><size>32</size><color>white</color></style>
     <style name="zone">
       <scale>20</scale>
-      <color char="r">red</color>
-      <color char="g">green</color>
-      <color char="b">blue</color>
-      <color char="m">magenta</color>
+      <color char="r">orange</color>
+      <color char="g">gold</color>
+      <color char="b">brown</color>
+      <color char="m">peach</color>
       <color char="y">yellow</color>
     </style>
   </styles>
   <objects>
-    <!-- the Zorlon cannon's blast, straight across -->
+    <!-- the stinger's blast, straight across -->
     <object name="blast">
-      <sprite><rectangle><width>24</width><height>10</height><color>yellow</color></rectangle></sprite>
+      <sprite><rectangle><width>24</width><height>10</height><color>white</color></rectangle></sprite>
       <velocity><x>480</x><y>0</y></velocity>
       <most>1</most>
       <collisions>
         <collision edge="right"><despawn /></collision>
-        <collision class="shield"><despawn /></collision>
-        <collision object="qotile"><despawn /></collision>
-        <collision object="swirl"><despawn /></collision>
+        <collision class="comb"><despawn /></collision>
+        <collision object="queen"><despawn /></collision>
+        <collision object="fury"><despawn /></collision>
       </collisions>
     </object>
-    <!-- Yar's energy missile: one at a time, the way he last flew -->
-    <object name="energy">
-      <sprite><rectangle><width>6</width><height>4</height><color>white</color></rectangle></sprite>
+    <!-- the wasp's dart: one at a time, the way it last flew -->
+    <object name="dart">
+      <sprite><rectangle><width>6</width><height>4</height><color>yellow</color></rectangle></sprite>
       <velocity><x>420</x><y>0</y></velocity>
       <most>1</most>
       <collisions>
         <collision edge="all"><despawn /></collision>
-        <collision class="shield"><despawn /></collision>
+        <collision class="comb"><despawn /></collision>
       </collisions>
     </object>
-    <!-- the Swirl: a spinning Qotile that waits a moment, then flies at where Yar is -->
-    <object name="swirl">
+    <!-- the fury: the queen spinning, who waits a moment, then flies at where the wasp is -->
+    <object name="fury">
       <sprite name="one">
-        <bitmap from="swirl-one" />
+        <bitmap from="fury-one" />
       </sprite>
       <sprite name="two">
-        <bitmap from="swirl-two" />
+        <bitmap from="fury-two" />
       </sprite>
       <animation>
         <seconds>0.06</seconds>
@@ -110,7 +108,7 @@
         </collision>
       </collisions>
       <timers>
-        <timer><after>1</after><chase object="yar">240</chase></timer>
+        <timer><after>1</after><chase object="wasp">240</chase></timer>
       </timers>
     </object>
   </objects>
@@ -118,7 +116,7 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>YARS' REVENGE</content></text></sprite>
+          <sprite><text style="banner"><content>HIVE BREAKER</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-140</offset></centered></y></position>
         </object>
         <group name="help">
@@ -126,7 +124,7 @@
           <padding><y>50</y></padding>
           <sprite><text style="help" /></sprite>
           <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
-          <row number="1"><sprite><text><content>eat through the shield, then fire the cannon into the qotile</content></text></sprite></row>
+          <row number="1"><sprite><text><content>chew through the comb, then fire the stinger into the queen</content></text></sprite></row>
           <row number="2"><sprite><text><content>w a s d or the arrows fly, space fires, pause key pauses</content><color>lightgrey</color></text></sprite></row>
         </group>
         <object name="start">
@@ -140,7 +138,7 @@
     </state>
     <state name="playing">
       <objects>
-        <!-- the neutral zone, drawn first so everything goes over it -->
+        <!-- the haze of honey, drawn first so everything goes over it -->
         <group name="zone" class="zone">
           <columns>1</columns>
           <rows>10</rows>
@@ -178,44 +176,44 @@
           <position><x>40</x><y>12</y></position>
         </object>
         <object name="lives">
-          <sprite><text style="hud"><content>YARS </content><number>player.lives</number></text></sprite>
+          <sprite><text style="hud"><content>WASPS </content><number>player.lives</number></text></sprite>
           <position><x><right><offset>40</offset></right></x><y>12</y></position>
         </object>
-        <!-- the shield, in the shape it is, and the Qotile in its cup -->
-        <map name="shield">
+        <!-- the comb, in the shape it is, and the queen in its hollow -->
+        <map name="comb">
           <tile><width>12</width><height>14</height></tile>
           <position><x>668</x><y>60</y></position>
           <row>....######</row>
-          <row>..########</row>
-          <row>.####.....</row>
-          <row>.###......</row>
-          <row>###.......</row>
-          <row>###...Q...</row>
-          <row>###.......</row>
-          <row>.###......</row>
-          <row>.####.....</row>
-          <row>..########</row>
+          <row>...#######</row>
+          <row>..##......</row>
+          <row>.##.......</row>
+          <row>##........</row>
+          <row>##....Q...</row>
+          <row>##........</row>
+          <row>.##.......</row>
+          <row>..##......</row>
+          <row>...#######</row>
           <row>....######</row>
-          <group name="cells" char="#" class="shield">
-            <sprite><rectangle><width>11</width><height>13</height><color>orange</color></rectangle></sprite>
+          <group name="cells" char="#" class="comb">
+            <sprite><rectangle><width>11</width><height>13</height><color>gold</color></rectangle></sprite>
             <velocity><x>0</x><y>sway</y></velocity>
             <collisions>
-              <collision object="yar">
+              <collision object="wasp">
                 <inc variable="player.score">69</inc>
                 <play sound="nibble" />
-                <reveal object="cannon" />
+                <reveal object="stinger" />
                 <die />
               </collision>
-              <collision object="energy"><die /></collision>
+              <collision object="dart"><die /></collision>
               <collision object="blast"><die /></collision>
             </collisions>
             <timers>
               <timer><every>turnround</every><reverse /></timer>
             </timers>
           </group>
-          <object name="qotile" char="Q">
+          <object name="queen" char="Q">
             <sprite>
-              <bitmap from="qotile" />
+              <bitmap from="queen" />
             </sprite>
             <velocity><x>0</x><y>sway</y></velocity>
             <collisions>
@@ -229,18 +227,18 @@
               <timer><every>turnround</every><reverse /></timer>
               <timer>
                 <every><random><min>5</min><max>9</max></random></every>
-                <spawn object="swirl"><position><x>qotile.x</x><y>qotile.y</y></position></spawn>
-                <play sound="swirl" />
+                <spawn object="fury"><position><x>queen.x</x><y>queen.y</y></position></spawn>
+                <play sound="fury" />
               </timer>
             </timers>
           </object>
         </map>
-        <object name="yar">
+        <object name="wasp">
           <sprite name="up">
-            <bitmap from="yar-up" />
+            <bitmap from="wasp-up" />
           </sprite>
           <sprite name="down">
-            <bitmap from="yar-down" />
+            <bitmap from="wasp-down" />
           </sprite>
           <animation>
             <seconds>0.08</seconds>
@@ -252,12 +250,12 @@
           <collisions>
             <collision edge="horizontal"><stick /></collision>
             <collision edge="vertical"><wrap /></collision>
-            <collision object="qotile"><reveal object="cannon" /></collision>
+            <collision object="queen"><reveal object="stinger" /></collision>
             <!-- out of play while it bursts (the state hit) -->
-            <collision object="missile" unless="zone">
+            <collision object="guard" unless="zone">
               <trigger action="lose" />
             </collision>
-            <collision object="swirl">
+            <collision object="fury">
               <trigger action="lose" />
             </collision>
           </collisions>
@@ -267,7 +265,7 @@
             <action name="left"><move direction="left">fly</move></action>
             <action name="right"><move direction="right">fly</move></action>
             <action name="fire">
-              <fire object="energy" />
+              <fire object="dart" />
               <play sound="shoot" />
             </action>
             <action name="lose">
@@ -277,26 +275,26 @@
             </action>
           </actions>
         </object>
-        <!-- the destroyer missile: always turning toward Yar -->
-        <object name="missile">
-          <sprite><rectangle><width>6</width><height>6</height><color>white</color></rectangle></sprite>
+        <!-- the guard bee: always turning toward the wasp -->
+        <object name="guard">
+          <sprite><rectangle><width>6</width><height>6</height><color>orange</color></rectangle></sprite>
           <position><x>700</x><y>296</y></position>
           <velocity><x>-96</x><y>0</y></velocity>
-          <seek object="yar">120</seek>
+          <seek object="wasp">120</seek>
           <collisions />
         </object>
-        <!-- the Zorlon cannon at the left edge, level with Yar while it is there -->
-        <object name="cannon">
+        <!-- the stinger at the left edge, level with the wasp while it is there -->
+        <object name="stinger">
           <sprite>
-            <bitmap from="cannon" />
+            <bitmap from="stinger" />
           </sprite>
-          <position><x>0</x><y update="live"><add><value>yar.y</value><value>4</value></add></y></position>
+          <position><x>0</x><y update="live"><add><value>wasp.y</value><value>4</value></add></y></position>
           <facing>right</facing>
           <waiting />
           <actions>
             <action name="fire">
               <fire object="blast" />
-              <play sound="cannon" />
+              <play sound="stinger" />
               <die />
             </action>
           </actions>
@@ -304,13 +302,13 @@
       </objects>
       <music sound="hum" />
       <inputs>
-        <input><button>w</button><button>up</button><trigger object="yar" action="up" /></input>
-        <input><button>s</button><button>down</button><trigger object="yar" action="down" /></input>
-        <input><button>a</button><button>left</button><trigger object="yar" action="left" /></input>
-        <input><button>d</button><button>right</button><trigger object="yar" action="right" /></input>
+        <input><button>w</button><button>up</button><trigger object="wasp" action="up" /></input>
+        <input><button>s</button><button>down</button><trigger object="wasp" action="down" /></input>
+        <input><button>a</button><button>left</button><trigger object="wasp" action="left" /></input>
+        <input><button>d</button><button>right</button><trigger object="wasp" action="right" /></input>
         <input button="space">
-          <trigger object="cannon" action="fire" />
-          <trigger object="yar" action="fire" />
+          <trigger object="stinger" action="fire" />
+          <trigger object="wasp" action="fire" />
         </input>
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
@@ -323,7 +321,7 @@
           <atmost>0</atmost>
           <push state="over" />
         </condition>
-        <condition object="qotile">
+        <condition object="queen">
           <remaining>0</remaining>
           <push state="destroyed" />
         </condition>
@@ -343,14 +341,14 @@
         <input><button>pause</button><button>pad1.start</button><pop /></input>
       </inputs>
     </state>
-    <!-- hit: the Yar bursts, everything standing still -->
+    <!-- hit: the wasp bursts, everything standing still -->
     <state name="hit">
       <objects>
         <object name="wreck">
-          <sprite name="a"><bitmap from="wreck-a" /></sprite>
-          <sprite name="b"><bitmap from="wreck-b" /></sprite>
-          <sprite name="c"><bitmap from="wreck-c" /></sprite>
-          <sprite name="d"><bitmap from="wreck-d" /></sprite>
+          <sprite name="a"><bitmap from="burst-a" /></sprite>
+          <sprite name="b"><bitmap from="burst-b" /></sprite>
+          <sprite name="c"><bitmap from="burst-c" /></sprite>
+          <sprite name="d"><bitmap from="burst-d" /></sprite>
           <animation>
             <seconds>0.12</seconds>
             <once />
@@ -361,7 +359,7 @@
             <frame sprite="c" />
             <frame sprite="d"><seconds>0.4</seconds></frame>
           </animation>
-          <position><x update="live">yar.x</x><y update="live">yar.y</y></position>
+          <position><x update="live">wasp.x</x><y update="live">wasp.y</y></position>
         </object>
       </objects>
       <shows>
@@ -374,19 +372,19 @@
         <timer>
           <after>1.4</after>
           <dec variable="player.lives" />
-          <reset object="yar" />
-          <reset object="missile" />
-          <reset object="swirl" />
+          <reset object="wasp" />
+          <reset object="guard" />
+          <reset object="fury" />
           <reset object="wreck" />
           <pop />
         </timer>
       </timers>
     </state>
-    <!-- the Qotile hit: a moment to see it, then the shield is back whole -->
+    <!-- the queen hit: a moment to see it, then the comb is back whole -->
     <state name="destroyed">
       <objects>
         <object name="message">
-          <sprite><text style="banner"><content>QOTILE DESTROYED</content><size>70</size></text></sprite>
+          <sprite><text style="banner"><content>QUEEN DOWN</content><size>80</size></text></sprite>
           <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
         </object>
       </objects>
@@ -399,10 +397,10 @@
       <timers>
         <timer>
           <every>2</every>
-          <reset object="shield" />
-          <reset object="missile" />
-          <reset object="swirl" />
-          <reset object="yar" />
+          <reset object="comb" />
+          <reset object="guard" />
+          <reset object="fury" />
+          <reset object="wasp" />
           <pop />
         </timer>
       </timers>
@@ -410,7 +408,7 @@
     <state name="over">
       <objects>
         <object name="message">
-          <sprite><text style="banner"><content>GAME OVER</content><color>red</color></text></sprite>
+          <sprite><text style="banner"><content>GAME OVER</content><color>orange</color></text></sprite>
           <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
         </object>
         <object name="again">
@@ -427,40 +425,42 @@
     </state>
   </states>
   <sounds>
-    <!-- the low buzz the game makes all the while -->
-    <sound name="hum" wave="noise">
+    <!-- the drone of the hive all the while -->
+    <sound name="hum" wave="sawtooth">
       <loop />
-      <volume>0.05</volume>
-      <note pitch="90">1</note>
+      <volume>0.04</volume>
+      <note pitch="A2" to="B2">0.5</note>
+      <note pitch="B2" to="A2">0.5</note>
     </sound>
-    <sound name="nibble" wave="square">
+    <sound name="nibble" wave="triangle">
+      <volume>0.25</volume>
+      <note pitch="D6">0.03</note>
+    </sound>
+    <sound name="shoot" wave="triangle">
       <volume>0.2</volume>
-      <note pitch="G5">0.03</note>
+      <note pitch="A6" to="A5">0.05</note>
     </sound>
-    <sound name="shoot" wave="square">
+    <sound name="stinger" wave="sawtooth">
+      <volume>0.2</volume>
+      <note pitch="E3" to="E5">0.25</note>
+    </sound>
+    <sound name="fury" wave="square">
       <volume>0.15</volume>
-      <note pitch="C6" to="C5">0.06</note>
+      <note pitch="D4" to="D6">0.25</note>
+      <note pitch="D6" to="D4">0.25</note>
     </sound>
-    <sound name="cannon" wave="noise">
-      <volume>0.3</volume>
-      <note pitch="900" to="200">0.3</note>
-    </sound>
-    <sound name="swirl" wave="sawtooth">
-      <volume>0.2</volume>
-      <note pitch="C3" to="C6">0.5</note>
-    </sound>
-    <sound name="hit" wave="triangle">
+    <sound name="hit" wave="sine">
       <volume>0.4</volume>
-      <note pitch="C5" to="C2">0.4</note>
+      <note pitch="A5" to="A2">0.5</note>
     </sound>
     <sound name="boom" wave="noise">
       <volume>0.5</volume>
-      <note pitch="2000" to="60">1.5</note>
+      <note pitch="1500" to="50">1.4</note>
     </sound>
   </sounds>
   <pictures>
-    <!-- a burst, four pictures: a flash, a ball, its pieces flying, the last sparks -->
-    <bitmap name="wreck-a">
+    <!-- a burst, four pictures: a flash, a ball, its pieces flying, the last flecks -->
+    <bitmap name="burst-a">
       <row>.........</row>
       <row>.........</row>
       <row>....*....</row>
@@ -471,10 +471,10 @@
       <row>.........</row>
       <row>.........</row>
       <scale>4</scale>
-      <color>white</color>
-      <color char="o">magenta</color>
+      <color>yellow</color>
+      <color char="o">orange</color>
     </bitmap>
-    <bitmap name="wreck-b">
+    <bitmap name="burst-b">
       <row>.........</row>
       <row>..*...*..</row>
       <row>...*o*...</row>
@@ -485,10 +485,10 @@
       <row>..*...*..</row>
       <row>.........</row>
       <scale>4</scale>
-      <color>white</color>
-      <color char="o">magenta</color>
+      <color>yellow</color>
+      <color char="o">orange</color>
     </bitmap>
-    <bitmap name="wreck-c">
+    <bitmap name="burst-c">
       <row>*...*...*</row>
       <row>.*.....*.</row>
       <row>...o.o...</row>
@@ -499,10 +499,10 @@
       <row>.*.....*.</row>
       <row>*...*...*</row>
       <scale>4</scale>
-      <color>white</color>
-      <color char="o">magenta</color>
+      <color>gold</color>
+      <color char="o">brown</color>
     </bitmap>
-    <bitmap name="wreck-d">
+    <bitmap name="burst-d">
       <row>o.......o</row>
       <row>.........</row>
       <row>.........</row>
@@ -513,33 +513,35 @@
       <row>.........</row>
       <row>o.......o</row>
       <scale>4</scale>
-      <color>magenta</color>
-      <color char="o">magenta</color>
+      <color>brown</color>
+      <color char="o">brown</color>
     </bitmap>
-    <bitmap name="swirl-one">
-      <row>..**....</row>
+    <!-- the fury, spinning -->
+    <bitmap name="fury-one">
       <row>...**...</row>
-      <row>*...**.*</row>
-      <row>**.**.**</row>
-      <row>**.**.**</row>
-      <row>*.**...*</row>
+      <row>.*.**.*.</row>
+      <row>..****..</row>
+      <row>********</row>
+      <row>********</row>
+      <row>..****..</row>
+      <row>.*.**.*.</row>
       <row>...**...</row>
-      <row>....**..</row>
       <scale>3</scale>
-      <color>magenta</color>
+      <color>orange</color>
     </bitmap>
-    <bitmap name="swirl-two">
-      <row>....**..</row>
-      <row>...**...</row>
-      <row>*.**...*</row>
-      <row>**.**.**</row>
-      <row>**.**.**</row>
-      <row>*...**.*</row>
-      <row>...**...</row>
-      <row>..**....</row>
+    <bitmap name="fury-two">
+      <row>*..**..*</row>
+      <row>.******.</row>
+      <row>..****..</row>
+      <row>.******.</row>
+      <row>.******.</row>
+      <row>..****..</row>
+      <row>.******.</row>
+      <row>*..**..*</row>
       <scale>3</scale>
-      <color>magenta</color>
+      <color>orange</color>
     </bitmap>
+    <!-- the haze, in two pictures -->
     <bitmap name="zone-a" style="zone">
       <row>rbgm</row>
       <row>gmrb</row>
@@ -550,49 +552,53 @@
       <row>rbmg</row>
       <row>gmrb</row>
     </bitmap>
-    <bitmap name="qotile">
-      <row>..****..</row>
-      <row>.******.</row>
-      <row>**.**.**</row>
-      <row>********</row>
-      <row>.*.**.*.</row>
-      <row>*......*</row>
-      <scale>4</scale>
-      <color>red</color>
-    </bitmap>
-    <bitmap name="yar-up">
-      <row>**....**</row>
-      <row>.**..**.</row>
-      <row>..****..</row>
-      <row>.*****o.</row>
-      <row>..****..</row>
-      <row>...**...</row>
+    <!-- the queen -->
+    <bitmap name="queen">
       <row>..*..*..</row>
-      <row>........</row>
-      <scale>3</scale>
-      <color>green</color>
-      <color char="o">white</color>
-    </bitmap>
-    <bitmap name="yar-down">
-      <row>........</row>
-      <row>........</row>
-      <row>..****..</row>
-      <row>******o*</row>
-      <row>..****..</row>
-      <row>.**..**.</row>
-      <row>**....**</row>
-      <row>........</row>
-      <scale>3</scale>
-      <color>green</color>
-      <color char="o">white</color>
-    </bitmap>
-    <bitmap name="cannon">
-      <row>****....</row>
-      <row>********</row>
-      <row>********</row>
-      <row>****....</row>
+      <row>...**...</row>
+      <row>.******.</row>
+      <row>*o*oo*o*</row>
+      <row>.******.</row>
+      <row>..*o*o..</row>
       <scale>4</scale>
+      <color>gold</color>
+      <color char="o">brown</color>
+    </bitmap>
+    <!-- the wasp, wings up and down -->
+    <bitmap name="wasp-up">
+      <row>**..**..</row>
+      <row>.**.**..</row>
+      <row>..**....</row>
+      <row>.*o*o**.</row>
+      <row>*o*o*o**</row>
+      <row>.*o*o**.</row>
+      <row>..*.*...</row>
+      <row>........</row>
+      <scale>3</scale>
       <color>yellow</color>
+      <color char="o">brown</color>
+    </bitmap>
+    <bitmap name="wasp-down">
+      <row>........</row>
+      <row>........</row>
+      <row>..**....</row>
+      <row>.*o*o**.</row>
+      <row>*o*o*o**</row>
+      <row>.*o*o**.</row>
+      <row>.**.**..</row>
+      <row>**..**..</row>
+      <scale>3</scale>
+      <color>yellow</color>
+      <color char="o">brown</color>
+    </bitmap>
+    <!-- the stinger -->
+    <bitmap name="stinger">
+      <row>*.......</row>
+      <row>*******.</row>
+      <row>********</row>
+      <row>*.......</row>
+      <scale>4</scale>
+      <color>lightgrey</color>
     </bitmap>
   </pictures>
 </game>

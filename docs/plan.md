@@ -95,7 +95,7 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 | [x] 17 | `atlantis` | `coralkeep` | an undersea keep firing from three posts |
 | [x] 18 | `missilecommand` | `skyshield` | a sight launching counter-shots over towns |
 | [x] 19 | `depthcharge` | `subhunt` | a ship dropping charges on submarines |
-| [ ] 20 | `yarsrevenge` | `hivebreaker` | a wasp eating through a hive wall to fire at its queen |
+| [x] 20 | `yarsrevenge` | `hivebreaker` | a wasp eating through a hive wall to fire at its queen |
 | [ ] 21 | `frostbite` | `snowhouse` | hopping ice floes to build a snow house |
 | [ ] 22 | `lunarlander` | `touchdown` | landing a craft on fuel and thrust |
 | [ ] 23 | `combat` | `tankduel` | two tanks in a field of walls |

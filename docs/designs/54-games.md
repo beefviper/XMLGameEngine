@@ -93,6 +93,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a city-defence lane shooter | `coralkeep` | an undersea keep of coral domes and shell towers, harpoon posts, eels, sharks and squid in lanes loosing sparking bolts, its own pictures and tunes |
 | a sight-and-counter-shot defence | `skyshield` | a meteor shower over six hamlets, an observatory sending flares that open into shields of light, its own pictures and tunes |
 | a ship-and-submarines charge dropper | `subhunt` | a patrol boat on a murky green bay rolling barrels, submarines in four lanes laying mines, water plumes, its own pictures and tunes |
+| a shield-eating cannon duel | `hivebreaker` | a wasp chewing through a hive's wax comb to fire a stinger at the queen, a homing guard bee, a haze of honey, its own pictures and tunes |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs
@@ -159,7 +160,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 | Trick Shot | `<knock>` and `<mass>` | a cue to aim, spin |
 | Cellar Pests | a knock through a floor | fireballs, icicles, later phases |
 | Cube Hop | diagonal hops, a map stack | more rounds, more kinds of enemy |
-| Yars' Revenge | `<seek>` | the ghost of Yar |
+| Hive Breaker | `<seek>` | a ghost of the wasp |
 | Tennis | altitude, shadows, a computer player | serving, the net stopping a low ball |
 | Dark Manor | light and dark | a second treasure to guard, harder floors |
 | Fishing Derby | values read when used, tethers | the shark's dive |
@@ -176,7 +177,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 - **Three Keys.** One `<carry />` rule for class `item`; trolls wake by a distance holding a flag's test (a condition in a condition). A room's walls in another colour must be written again, since a take replaces a whole sprite.
 - **Trick Shot.** The cue tip has no mass, so its knock sends the white ball at up to twice its speed and passes over other balls.
 - **Cube Hop.** Blocks touch only on their tops (`<solid char>`); Pip and the hornet touch by their feet (`<hitbox>`); the hornet `<hunt>`s by hops.
-- **Yars' Revenge.** The neutral zone is `unless="zone"`. The Zorlon cannon is out of play until revealed, so its action does nothing before.
+- **Hive Breaker.** The haze is `unless="zone"`. The stinger is out of play until revealed, so its action does nothing before.
 - **Tennis.** Each racket's rule checks the ball's `altitude`. Points are said with `<choose>`.
 - **Dark Manor.** Light is a variable a match sets and a timer burns down. Floors are map scenes with stairs as ways.
 - **Fishing Derby.** The hook's `line` goes 0, 1, 2 so a rising hook takes no second fish; hooks are written before fish so their rule runs first.

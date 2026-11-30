@@ -341,146 +341,146 @@ TEST_CASE("<track path> puts the object that far along the path a control moves 
 	CHECK_THROWS_WITH(load("loose"), ContainsSubstring("the path needs a <start>"));
 }
 
-TEST_CASE("yarsrevenge.xml: the missile homes on Yar, and the neutral zone keeps him safe", "[steering][yarsrevenge]")
+TEST_CASE("hivebreaker.xml: the guard homes on the wasp, and the haze keeps it safe", "[steering][hivebreaker]")
 {
-	Played play("descriptions/yarsrevenge.xml");
+	Played play("descriptions/hivebreaker.xml");
 	play.tap(KeyCode::Num1);
 	REQUIRE(play.state() == "playing");
 
-	// The missile turns toward Yar, wherever he is.
-	play.get("yar").position = { 100, 500 };
+	// The guard turns toward the wasp, wherever it is.
+	play.get("wasp").position = { 100, 500 };
 	play.frames(30);
-	CHECK(play.get("missile").velocity.y > 0.5f);
+	CHECK(play.get("guard").velocity.y > 0.5f);
 
-	// In the neutral zone it goes over him.
-	play.get("yar").position = { 320, 300 };
-	play.get("missile").position = { 322, 302 };
+	// In the haze the guard goes over the wasp.
+	play.get("wasp").position = { 320, 300 };
+	play.get("guard").position = { 322, 302 };
 	play.frames(2);
 	CHECK(play.get("player").variable.at("lives") == Approx(4));
 
-	// Out of it, it bursts Yar, costs one and goes back to the Qotile.
-	play.get("yar").position = { 100, 300 };
-	play.get("missile").position = { 104, 304 };
+	// Out of the haze, it bursts the wasp, costs one and goes back to the queen.
+	play.get("wasp").position = { 100, 300 };
+	play.get("guard").position = { 104, 304 };
 	play.frames(2);
-	CHECK(play.state() == "hit"); // he bursts first, everything standing still
+	CHECK(play.state() == "hit"); // the wasp bursts first, everything standing still
 	CHECK(play.get("player").variable.at("lives") == Approx(4));
 	play.frames(90);
 	CHECK(play.state() == "playing");
 	CHECK(play.get("player").variable.at("lives") == Approx(3));
-	CHECK(play.get("yar").position.x == Approx(60));
-	CHECK(play.get("missile").position.x > 600.0f);
+	CHECK(play.get("wasp").position.x == Approx(60));
+	CHECK(play.get("guard").position.x > 600.0f);
 
-	// Off the top, Yar comes in at the bottom.
-	play.get("missile").position = { 700, 500 };
-	play.get("yar").position = { 100, 4 };
+	// Off the top, the wasp comes in at the bottom.
+	play.get("guard").position = { 700, 500 };
+	play.get("wasp").position = { 100, 4 };
 	play.engine.handleKeyPressed(KeyCode::W);
 	play.frames(12);
 	play.engine.handleKeyReleased(KeyCode::W);
-	CHECK(play.get("yar").position.y > 500.0f);
+	CHECK(play.get("wasp").position.y > 500.0f);
 }
 
-TEST_CASE("yarsrevenge.xml: the shield and the Qotile go up and down together", "[steering][yarsrevenge]")
+TEST_CASE("hivebreaker.xml: the comb and the queen go up and down together", "[steering][hivebreaker]")
 {
-	Played play("descriptions/yarsrevenge.xml");
+	Played play("descriptions/hivebreaker.xml");
 	play.tap(KeyCode::Num1);
-	play.get("missile").position = { 10, 10 };
-	const Object& qotile = play.get("qotile");
+	play.get("guard").position = { 10, 10 };
+	const Object& queen = play.get("queen");
 	const Object& cell = play.get("cells.1");
-	const float gap = qotile.position.y - cell.position.y;
+	const float gap = queen.position.y - cell.position.y;
 	const float top = cell.position.y;
 
 	play.frames(180);
 	CHECK(cell.position.y > top + 100.0f);
-	CHECK(qotile.position.y - cell.position.y == Approx(gap));
+	CHECK(queen.position.y - cell.position.y == Approx(gap));
 
 	// Past the turn: on the way back up, still together.
 	play.frames(300);
 	CHECK(cell.velocity.y < 0.0f);
-	CHECK(qotile.velocity.y < 0.0f);
-	CHECK(qotile.position.y - cell.position.y == Approx(gap));
+	CHECK(queen.velocity.y < 0.0f);
+	CHECK(queen.position.y - cell.position.y == Approx(gap));
 }
 
-TEST_CASE("yarsrevenge.xml: a bite brings the cannon level with Yar, and its blast takes the Qotile", "[steering][yarsrevenge]")
+TEST_CASE("hivebreaker.xml: a bite brings the stinger level with the wasp, and its blast takes the queen", "[steering][hivebreaker]")
 {
-	Played play("descriptions/yarsrevenge.xml");
+	Played play("descriptions/hivebreaker.xml");
 	play.tap(KeyCode::Num1);
-	play.get("missile").position = { 10, 10 };
+	play.get("guard").position = { 10, 10 };
 
-	// With no cannon, Space fires only Yar's energy missile.
+	// With no stinger, Space fires only the wasp's dart.
 	play.tap(KeyCode::Space);
 	play.frames(1);
-	CHECK(play.count("energy") == 1);
-	CHECK_FALSE(play.get("cannon").isVisible);
+	CHECK(play.count("dart") == 1);
+	CHECK_FALSE(play.get("stinger").isVisible);
 	CHECK(play.count("blast") == 0);
 
-	// Yar eats a cell of the shield.
+	// The wasp eats a cell of the comb.
 	const Object& cell = play.get("cells.1");
-	play.get("yar").position = cell.position - Vector2f{ 26, 0 };
+	play.get("wasp").position = cell.position - Vector2f{ 26, 0 };
 	play.engine.handleKeyPressed(KeyCode::D);
 	play.frames(3);
 	play.engine.handleKeyReleased(KeyCode::D);
 	CHECK_FALSE(cell.isVisible);
 	CHECK(play.get("player").variable.at("score") >= 69.0f);
 
-	// The cannon is in at the left edge, following him up and down.
-	const Object& cannon = play.get("cannon");
-	REQUIRE(cannon.isVisible);
-	CHECK(cannon.position.x == Approx(0));
-	play.get("yar").position = { 120, 400 };
+	// The stinger is in at the left edge, following it up and down.
+	const Object& stinger = play.get("stinger");
+	REQUIRE(stinger.isVisible);
+	CHECK(stinger.position.x == Approx(0));
+	play.get("wasp").position = { 120, 400 };
 	play.frames(2);
-	CHECK(cannon.position.y == Approx(404));
+	CHECK(stinger.position.y == Approx(404));
 
 	// Space fires it, and it is gone until the next bite.
 	play.tap(KeyCode::Space);
 	play.frames(1);
 	CHECK(play.count("blast") == 1);
-	CHECK_FALSE(cannon.isVisible);
+	CHECK_FALSE(stinger.isVisible);
 
-	// Into the Qotile: 1000, and a moment later the shield is back whole.
-	Object& qotile = play.get("qotile");
-	play.get("blast.1").position = { qotile.position.x - 25, qotile.position.y + 4 };
+	// Into the queen: 1000, and a moment later the comb is back whole.
+	Object& queen = play.get("queen");
+	play.get("blast.1").position = { queen.position.x - 25, queen.position.y + 4 };
 	play.frames(4);
-	CHECK_FALSE(qotile.isVisible);
+	CHECK_FALSE(queen.isVisible);
 	CHECK(play.get("player").variable.at("score") >= 1069.0f);
 	play.frames(1);
 	CHECK(play.state() == "destroyed");
 	play.frames(130);
 	CHECK(play.state() == "playing");
-	CHECK(qotile.isVisible);
+	CHECK(queen.isVisible);
 	CHECK(cell.isVisible);
 }
 
-TEST_CASE("yarsrevenge.xml: the Swirl leaves the Qotile and flies at where Yar is", "[steering][yarsrevenge]")
+TEST_CASE("hivebreaker.xml: the fury leaves the queen and flies at where the wasp is", "[steering][hivebreaker]")
 {
-	Played play("descriptions/yarsrevenge.xml");
+	Played play("descriptions/hivebreaker.xml");
 	play.tap(KeyCode::Num1);
-	// The Swirls there are: none until the Qotile spawns one.
-	const auto swirls = [&]()
+	// The furies there are: none until the queen spawns one.
+	const auto furies = [&]()
 	{
 		std::vector<const Object*> found;
 		for (const Object& object : play.game.getCurrentObjects())
 		{
-			if (object.exists && object.copyOf == "playing.swirl") { found.push_back(&object); }
+			if (object.exists && object.copyOf == "playing.fury") { found.push_back(&object); }
 		}
 		return found;
 	};
-	CHECK(swirls().empty());
+	CHECK(furies().empty());
 
 	int waited = 0;
-	for (; waited < 600 && swirls().empty(); ++waited)
+	for (; waited < 600 && furies().empty(); ++waited)
 	{
-		play.get("missile").position = { 10, 10 };
+		play.get("guard").position = { 10, 10 };
 		play.frames(1);
 	}
-	REQUIRE(swirls().size() == 1);
+	REQUIRE(furies().size() == 1);
 	CHECK(waited >= 5 * 60 - 1);
-	CHECK(swirls().front()->position.x > 600.0f);
-	CHECK(swirls().front()->velocity.x == 0.0f);
+	CHECK(furies().front()->position.x > 600.0f);
+	CHECK(furies().front()->velocity.x == 0.0f);
 
-	play.get("missile").position = { 10, 10 };
+	play.get("guard").position = { 10, 10 };
 	play.frames(61);
-	REQUIRE(swirls().size() == 1); // one at a time
-	CHECK(swirls().front()->velocity.x < -3.0f);
+	REQUIRE(furies().size() == 1); // one at a time
+	CHECK(furies().front()->velocity.x < -3.0f);
 }
 
 TEST_CASE("mazeDistances: the fewest steps from every tile to one, round walls, and none where there is no way", "[steering][maze]")
