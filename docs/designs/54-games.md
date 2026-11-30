@@ -97,6 +97,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a floe-hopping igloo builder | `snowhouse` | Pim the penguin hopping drifting floes to build a snow house, gulls, a fish, its own pictures and tunes |
 | a moon-landing game | `touchdown` | a cargo pod set down on the lit pads of a dusty red world, its own drawing, messages and tunes |
 | a tank duel | `tankduel` | orange and white tanks in a yard of logs and stumps, a two-minute duel, its own tank picture and sounds |
+| an anti-aircraft game | `flaklanes` | two flak guns on a hill at dusk against biplanes, gliders, balloons and gyrocopters, a two-minute round, its own pictures and sounds |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs
@@ -149,14 +150,14 @@ The author asked another AI to write three games (a robot-maze shooter, a winged
 
 ### How the list started
 
-The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: Kaboom!, a drifting-rocks shooter (now Void Drift), Space Invaders (since replaced by the original Prism Fall), a winged-waves shooter (now Night Wings), Frogger, Freeway, a floe-hopping igloo builder (now Snow House), a robot-maze shooter (now Robot Halls), Super Breakout. The five were a jungle runner (now Vine Run), a sight-and-counter-shot defence (now Sky Shield), a tank duel (now Tank Duel), Air-Sea Battle and a wave shooter of flying junk (now Junk Storm); the games after them each tried a new word.
+The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: Kaboom!, a drifting-rocks shooter (now Void Drift), Space Invaders (since replaced by the original Prism Fall), a winged-waves shooter (now Night Wings), Frogger, Freeway, a floe-hopping igloo builder (now Snow House), a robot-maze shooter (now Robot Halls), Super Breakout. The five were a jungle runner (now Vine Run), a sight-and-counter-shot defence (now Sky Shield), a tank duel (now Tank Duel), an anti-aircraft game (now Flak Lanes) and a wave shooter of flying junk (now Junk Storm); the games after them each tried a new word.
 
 | Game | Written for | Left out |
 |---|---|---|
 | Vine Run | scenes from pieces, jumps, ladders | swinging, quicksand, a long crypt, many screens |
 | Sky Shield | aiming, tethers, waves as scenes | limited flares, meteors that split |
 | a tank duel (now Tank Duel) | headings, thrust, knocks | guided shells, the plane games |
-| Air-Sea Battle | shells at an angle, wrapping lanes | the other games on the cartridge |
+| an anti-aircraft game (now Flak Lanes) | shells at an angle, wrapping lanes | the other games on the cartridge |
 | Junk Storm | waves by `from=`, a fuel timer | faster waves after the eighth |
 | Coral Keep | named timers and conditions | a raider that dives at the posts |
 | Three Keys | carrying, rooms as scenes | more rooms, a thief that moves things, a magnet |
@@ -174,7 +175,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 - **Vine Run.** Screens are scenes built from pieces; each is entered through an unseen strip at each side. A never-drawn `status` object holds score, lives and clock, so resetting Ivy costs nothing. A rolling wheel knocks Ivy back, so only a jump passes. Hippos are two looks with a timer each.
 - **Sky Shield.** The tower `<aim>`s at the sight and fires; each flare trails a `<tether>`. Its shield is an animation tested by pixel. Showers are scenes, each `from=` the one before.
 - **The tank duel (now Tank Duel).** One group of tanks with an inner group per player; shells `<knock>` the tank back; pixel tanks bounce off box walls (logs and stumps now).
-- **Air-Sea Battle.** Guns with a heading, pointed by `<set who="self" variable="heading">`. Plane lanes start off the side they fly in from, so a revealed plane comes back from there.
+- **The anti-aircraft game (now Flak Lanes).** Guns with a heading, pointed by `<set who="self" variable="heading">`. Flier lanes start off the side they fly in from, so a revealed flier comes back from there.
 - **Junk Storm.** Eight waves as a `from=` chain. Fuel is a named timer (`fuel.level`) drawn as a gauge.
 - **Coral Keep.** The third wave keeps the second's scene but replaces its `launch` timer and `quota` condition by name. Raiders drop a lane at the right edge; a raider cannot leave the screen first, since `<wrap />` is the only edge rule that waits until it is off.
 - **Three Keys.** One `<carry />` rule for class `item`; trolls wake by a distance holding a flag's test (a condition in a condition). A room's walls in another colour must be written again, since a take replaces a whole sprite.

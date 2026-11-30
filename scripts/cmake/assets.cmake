@@ -40,7 +40,7 @@ set(data_xml
 	"games/descriptions/vinerun.xml"
 	"games/descriptions/skyshield.xml"
 	"games/descriptions/tankduel.xml"
-	"games/descriptions/airseabattle.xml"
+	"games/descriptions/flaklanes.xml"
 	"games/descriptions/coralkeep.xml"
 	"games/descriptions/crumbs.xml"
 	"games/descriptions/junkstorm.xml"

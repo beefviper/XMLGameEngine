@@ -1,13 +1,13 @@
-// test_airseabattle.cpp
+// test_flaklanes.cpp
 // XML Game Engine
 // author: beefviper
 // date: Oct 7, 2026
 //
-// Catch2 tests for games/descriptions/airseabattle.xml, played through a real
+// Catch2 tests for games/descriptions/flaklanes.xml, played through a real
 // xge::Engine with no window and the keys two players would press: the
-// lanes of planes going round, a gun pointed one of three ways (<set> of
-// its heading) and fired along it, a plane brought down scoring for the right player and coming back
-// (<reveal>), and the clock ending the battle.
+// lanes of fliers going round, a gun pointed one of three ways (<set> of
+// its heading) and fired along it, a flier brought down scoring for the right player and coming back
+// (<reveal>), and the clock ending the round.
 //
 // Window::init() normally measures each object's size once a backend exists;
 // the helper gives every shape the size its sprite implies instead.
@@ -29,12 +29,12 @@ using Catch::Approx;
 
 namespace
 {
-	struct AirSeaBattle
+	struct Flak
 	{
-		Game game{ "descriptions/airseabattle.xml" };
+		Game game{ "descriptions/flaklanes.xml" };
 		Engine engine{ game, std::make_unique<NullWindow>() };
 
-		AirSeaBattle()
+		Flak()
 		{
 			for (auto& object : game.getCurrentObjects())
 			{
@@ -71,31 +71,31 @@ namespace
 	};
 }
 
-TEST_CASE("airseabattle.xml loads, and the planes fly in and go round", "[airseabattle]")
+TEST_CASE("flaklanes.xml loads, and the fliers fly in and go round", "[flaklanes]")
 {
-	AirSeaBattle play;
+	Flak play;
 	CHECK(play.state() == "title");
 	play.start();
 
-	Object& jet = play.game.object("jets.1");
-	CHECK(jet.position.x < 0.0f);
+	Object& biplane = play.game.object("biplanes.1");
+	CHECK(biplane.position.x < 0.0f);
 	play.frames(120);
-	CHECK(jet.position.x > 0.0f);
-	CHECK(jet.position.x < 640.0f);
+	CHECK(biplane.position.x > 0.0f);
+	CHECK(biplane.position.x < 640.0f);
 
 	// Off the right and back in from the left, in its own lane.
 	play.frames(240);
-	CHECK(jet.isVisible);
-	CHECK(jet.position.x < 400.0f);
-	CHECK(jet.position.y == Approx(60.0f));
+	CHECK(biplane.isVisible);
+	CHECK(biplane.position.x < 400.0f);
+	CHECK(biplane.position.y == Approx(60.0f));
 
-	Object& bomber = play.game.object("bombers.1");
-	CHECK(bomber.velocity.x < 0.0f);
+	Object& glider = play.game.object("gliders.1");
+	CHECK(glider.velocity.x < 0.0f);
 }
 
-TEST_CASE("a gun points left, up or right, and fires along the way it points", "[airseabattle]")
+TEST_CASE("a gun points left, up or right, and fires along the way it points", "[flaklanes]")
 {
-	AirSeaBattle play;
+	Flak play;
 	play.start();
 
 	play.tap(KeyCode::W);
@@ -132,41 +132,41 @@ TEST_CASE("a gun points left, up or right, and fires along the way it points", "
 	CHECK(play.game.object("gun1").heading == Approx(0.0f));
 }
 
-TEST_CASE("a plane shot down scores for whoever shot it, and comes back", "[airseabattle]")
+TEST_CASE("a flier shot down scores for whoever shot it, and comes back", "[flaklanes]")
 {
-	AirSeaBattle play;
+	Flak play;
 	play.start();
 
-	// A blimp over player two's gun.
-	Object& blimp = play.game.object("blimps.1");
+	// A balloon over player two's gun.
+	Object& balloon = play.game.object("balloons.1");
 	const Object& gun = play.game.object("gun2");
-	blimp.position.x = gun.position.x + gun.size.x / 2 - blimp.size.x / 2;
-	blimp.velocity = { 0.0f, 0.0f };
+	balloon.position.x = gun.position.x + gun.size.x / 2 - balloon.size.x / 2;
+	balloon.velocity = { 0.0f, 0.0f };
 	play.tap(KeyCode::Up);
 	play.frames(60);
 	CHECK(play.score("gun2") == 1);
 	CHECK(play.score("gun1") == 0);
-	CHECK_FALSE(blimp.isVisible);
+	CHECK_FALSE(balloon.isVisible);
 
 	// Back off the side it came from.
 	play.frames(90);
-	CHECK(blimp.isVisible);
-	CHECK(blimp.position.x < 30.0f);
-	CHECK(blimp.position.y == Approx(200.0f));
+	CHECK(balloon.isVisible);
+	CHECK(balloon.position.x < 30.0f);
+	CHECK(balloon.position.y == Approx(200.0f));
 }
 
-TEST_CASE("the battle lasts 2:16", "[airseabattle]")
+TEST_CASE("the round lasts two minutes", "[flaklanes]")
 {
-	AirSeaBattle play;
+	Flak play;
 	play.start();
 	play.frames(120);
-	CHECK(play.game.object("status").variable.at("time") == Approx(134.0f));
+	CHECK(play.game.object("status").variable.at("time") == Approx(118.0f));
 
 	play.tap(KeyCode::Pause);
 	CHECK(play.state() == "paused");
 	play.frames(120);
 	play.tap(KeyCode::Pause);
-	CHECK(play.game.object("status").variable.at("time") == Approx(134.0f));
+	CHECK(play.game.object("status").variable.at("time") == Approx(118.0f));
 
 	play.game.object("status").variable.at("time") = 1;
 	play.frames(61);
@@ -176,13 +176,13 @@ TEST_CASE("the battle lasts 2:16", "[airseabattle]")
 	CHECK(play.state() == "title");
 }
 
-TEST_CASE("at time up the scores are compared, and the screen says who won", "[airseabattle][conditions]")
+TEST_CASE("at time up the scores are compared, and the screen says who won", "[flaklanes][conditions]")
 {
-	const auto endWith = [](float yellow, float white)
+	const auto endWith = [](float orange, float white)
 	{
-		AirSeaBattle play;
+		Flak play;
 		play.start();
-		play.game.object("gun1").variable.at("score") = yellow;
+		play.game.object("gun1").variable.at("score") = orange;
 		play.game.object("gun2").variable.at("score") = white;
 		play.game.object("status").variable.at("time") = 1;
 		play.frames(62);
@@ -190,32 +190,32 @@ TEST_CASE("at time up the scores are compared, and the screen says who won", "[a
 		return play.game.object("over.outcome").lookName();
 	};
 
-	CHECK(endWith(7, 3) == "yellow");
+	CHECK(endWith(7, 3) == "orange");
 	CHECK(endWith(3, 7) == "white");
 	CHECK(endWith(5, 5) == "draw");
 	CHECK(endWith(0, 1) == "white");
 }
 
-TEST_CASE("paused, the battle is drawn still: the planes stop and the clock never shows", "[airseabattle]")
+TEST_CASE("paused, the round is drawn still: the fliers stop and the clock never shows", "[flaklanes]")
 {
-	AirSeaBattle play;
+	Flak play;
 	play.start();
 	play.frames(30);
-	Object& jet = play.game.object("jets.1");
-	const Vector2f jetAt = jet.position;
+	Object& biplane = play.game.object("biplanes.1");
+	const Vector2f biplaneAt = biplane.position;
 
 	play.tap(KeyCode::Pause);
 	REQUIRE(play.state() == "paused");
 	play.frames(60);
-	CHECK(jet.position == jetAt);
-	CHECK(play.game.isStill(jet));
+	CHECK(biplane.position == biplaneAt);
+	CHECK(play.game.isStill(biplane));
 	CHECK(play.game.isStill(play.game.object("gun1")));
 	CHECK(play.game.isStill(play.game.object("clock")));
-	CHECK_FALSE(play.game.isShown(jet));
+	CHECK_FALSE(play.game.isShown(biplane));
 	CHECK(play.game.isShown(play.game.object("paused")));
 	CHECK_FALSE(play.game.isStill(play.game.object("shell1"))); // never fired itself
 
-	// The clock's holder runs in the battle but is never drawn.
+	// The clock's holder runs in the round but is never drawn.
 	Object& status = play.game.object("status");
 	CHECK(status.ownerState == "playing");
 	CHECK_FALSE(status.isDrawn);
@@ -223,12 +223,12 @@ TEST_CASE("paused, the battle is drawn still: the planes stop and the clock neve
 	play.tap(KeyCode::Pause);
 	REQUIRE(play.state() == "playing");
 	play.frames(1);
-	CHECK(jet.position != jetAt);
+	CHECK(biplane.position != biplaneAt);
 }
 
-TEST_CASE("each end screen draws the battle still under TIME UP and its message", "[airseabattle]")
+TEST_CASE("each end screen draws the round still under TIME UP and its message", "[flaklanes]")
 {
-	AirSeaBattle play;
+	Flak play;
 	CHECK(play.game.object("keys.1").ownerState == "title");
 	CHECK(play.game.object("timeup").ownerState.empty());
 	CHECK_FALSE(play.game.isShown(play.game.object("timeup")));
@@ -239,9 +239,9 @@ TEST_CASE("each end screen draws the battle still under TIME UP and its message"
 	play.frames(62);
 	REQUIRE(play.state() == "over");
 	CHECK(play.game.isStill(play.game.object("score1")));
-	CHECK(play.game.isStill(play.game.object("sea")));
+	CHECK(play.game.isStill(play.game.object("hill")));
 	CHECK(play.game.isShown(play.game.object("timeup")));
 	CHECK(play.game.isShown(play.game.object("again")));
 	CHECK(play.game.isShown(play.game.object("outcome")));
-	CHECK(play.game.object("outcome").lookName() == "yellow");
+	CHECK(play.game.object("outcome").lookName() == "orange");
 }
