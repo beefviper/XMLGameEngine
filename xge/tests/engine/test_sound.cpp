@@ -502,9 +502,9 @@ TEST_CASE("Space Race and Freeway have their sounds, and each is played somewher
 	hasItsSounds("freeway", { "hop", "hit", "cross", "start", "end" });
 }
 
-TEST_CASE("Depth Charge and Rockfall have their sounds, and each is played somewhere", "[sound][games]")
+TEST_CASE("Sub Hunt and Rockfall have their sounds, and each is played somewhere", "[sound][games]")
 {
-	hasItsSounds("depthcharge", { "sonar", "drop", "sink", "boom", "start", "gameover" });
+	hasItsSounds("subhunt", { "sonar", "drop", "sink", "boom", "start", "gameover" });
 	hasItsSounds("rockfall", { "pop", "thud", "boom", "shoot", "start", "spare", "gameover" });
 }
 

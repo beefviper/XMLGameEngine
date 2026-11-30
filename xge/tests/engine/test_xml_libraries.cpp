@@ -85,9 +85,9 @@ TEST_CASE("every XML library loads these games the same: cellarpests, breakout, 
 	for (const char* game : { "cellarpests", "breakout", "spacerace", "freeway" }) { loadsTheSame(game); }
 }
 
-TEST_CASE("every XML library loads these games the same: scaffold, kaboom, depthcharge, beaddrop, capsules, lunarlander, puttpark", "[.long][xml_format][backends]")
+TEST_CASE("every XML library loads these games the same: scaffold, kaboom, subhunt, beaddrop, capsules, lunarlander, puttpark", "[.long][xml_format][backends]")
 {
-	for (const char* game : { "scaffold", "kaboom", "depthcharge", "beaddrop", "capsules", "lunarlander", "puttpark" }) { loadsTheSame(game); }
+	for (const char* game : { "scaffold", "kaboom", "subhunt", "beaddrop", "capsules", "lunarlander", "puttpark" }) { loadsTheSame(game); }
 }
 
 TEST_CASE("every XML library loads these games the same: swarmdive, rockfall, combat, tennis", "[.long][xml_format][backends]")

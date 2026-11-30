@@ -94,7 +94,7 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 | [x] 16 | `megamania` | `junkstorm` | eight wrapping waves of space junk |
 | [x] 17 | `atlantis` | `coralkeep` | an undersea keep firing from three posts |
 | [x] 18 | `missilecommand` | `skyshield` | a sight launching counter-shots over towns |
-| [ ] 19 | `depthcharge` | `subhunt` | a ship dropping charges on submarines |
+| [x] 19 | `depthcharge` | `subhunt` | a ship dropping charges on submarines |
 | [ ] 20 | `yarsrevenge` | `hivebreaker` | a wasp eating through a hive wall to fire at its queen |
 | [ ] 21 | `frostbite` | `snowhouse` | hopping ice floes to build a snow house |
 | [ ] 22 | `lunarlander` | `touchdown` | landing a craft on fuel and thrust |

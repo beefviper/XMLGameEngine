@@ -1,13 +1,13 @@
-// test_depthcharge.cpp
+// test_subhunt.cpp
 // XML Game Engine
 // author: beefviper
 // date: Sept 30, 2026
 //
-// Catch2 tests for games/descriptions/depthcharge.xml, played through a real
+// Catch2 tests for games/descriptions/subhunt.xml, played through a real
 // xge::Engine with no window and the keys a player would press: a pair of
-// charges <spawn>ed off both sides of the destroyer, submarines in four lanes
+// barrels <spawn>ed off both sides of the boat, submarines in four lanes
 // worth more the deeper they run, the mines they lay rising under the
-// destroyer, a burst where a boat goes down, the clock and the ships.
+// boat, a plume where a submarine goes down, the clock and the boats.
 
 #include "played.h"
 
@@ -24,7 +24,7 @@ namespace
 {
 	struct Hunt : Played
 	{
-		Hunt() : Played("descriptions/depthcharge.xml")
+		Hunt() : Played("descriptions/subhunt.xml")
 		{
 			tap(KeyCode::Num1);
 			REQUIRE(state() == "playing");
@@ -32,7 +32,7 @@ namespace
 
 		float status(const char* name) { return get("status").variable.at(name); }
 
-		// Every boat held still where it is.
+		// Every submarine held still where it is.
 		void stillWater()
 		{
 			for (auto& object : game.getCurrentObjects())
@@ -43,7 +43,7 @@ namespace
 	};
 }
 
-TEST_CASE("depthcharge.xml loads a destroyer, ten submarines in four lanes, and no charges or mines until they are spawned", "[depthcharge]")
+TEST_CASE("subhunt.xml loads a boat, ten submarines in four lanes, and no barrels or mines until they are spawned", "[subhunt]")
 {
 	Hunt hunt;
 
@@ -53,11 +53,11 @@ TEST_CASE("depthcharge.xml loads a destroyer, ten submarines in four lanes, and 
 		if (object.objClass == "sub") { ++subs; }
 	}
 	CHECK(subs == 10);
-	CHECK(hunt.count("charge") == 0);
+	CHECK(hunt.count("barrel") == 0);
 	CHECK(hunt.count("mine") == 0);
-	CHECK_FALSE(hunt.get("charge").exists);
+	CHECK_FALSE(hunt.get("barrel").exists);
 	CHECK(hunt.status("time") == 90.0f);
-	CHECK(hunt.status("ships") == 3.0f);
+	CHECK(hunt.status("boats") == 3.0f);
 
 	// Deeper lanes are worth more.
 	CHECK(hunt.get("lane1.1").variable.at("worth") == 20.0f);
@@ -65,20 +65,20 @@ TEST_CASE("depthcharge.xml loads a destroyer, ten submarines in four lanes, and 
 	CHECK(hunt.get("lane4.1").position.y > hunt.get("lane1.1").position.y);
 }
 
-TEST_CASE("Space drops a pair, one off each side of the destroyer, sinking slowly", "[depthcharge]")
+TEST_CASE("Space drops a pair, one off each side of the boat, sinking slowly", "[subhunt]")
 {
 	Hunt hunt;
-	const Object& ship = hunt.get("ship");
+	const Object& boat = hunt.get("boat");
 
 	hunt.tap(KeyCode::Space);
 	hunt.frames(1);
 
-	REQUIRE(hunt.count("charge") == 2);
-	const Object& left = hunt.get("charge.1");
-	const Object& right = hunt.get("charge.2");
-	CHECK(left.objClass == "charge");
-	CHECK(left.position.x + left.size.x / 2 == Approx(ship.position.x + 6));
-	CHECK(right.position.x + right.size.x / 2 == Approx(ship.position.x + ship.size.x - 6));
+	REQUIRE(hunt.count("barrel") == 2);
+	const Object& left = hunt.get("barrel.1");
+	const Object& right = hunt.get("barrel.2");
+	CHECK(left.objClass == "barrel");
+	CHECK(left.position.x + left.size.x / 2 == Approx(boat.position.x + 6));
+	CHECK(right.position.x + right.size.x / 2 == Approx(boat.position.x + boat.size.x - 6));
 	CHECK(left.velocity.y == Approx(120));
 
 	// Three pairs in the water at most.
@@ -86,26 +86,26 @@ TEST_CASE("Space drops a pair, one off each side of the destroyer, sinking slowl
 	hunt.tap(KeyCode::Space);
 	hunt.tap(KeyCode::Space);
 	hunt.frames(1);
-	CHECK(hunt.count("charge") == 6);
-	CHECK(hunt.has("charge.6"));
-	CHECK_FALSE(hunt.has("charge.7"));
+	CHECK(hunt.count("barrel") == 6);
+	CHECK(hunt.has("barrel.6"));
+	CHECK_FALSE(hunt.has("barrel.7"));
 }
 
-TEST_CASE("held keys slide the destroyer, and it stops at the sides", "[depthcharge]")
+TEST_CASE("held keys slide the boat, and it stops at the sides", "[subhunt]")
 {
 	Hunt hunt;
-	const Object& ship = hunt.get("ship");
-	const float start = ship.position.x;
+	const Object& boat = hunt.get("boat");
+	const float start = boat.position.x;
 
 	hunt.engine.handleKeyPressed(KeyCode::A);
 	hunt.frames(10);
-	CHECK(ship.position.x == Approx(start - 40));
+	CHECK(boat.position.x == Approx(start - 40));
 	hunt.frames(200);
 	hunt.engine.handleKeyReleased(KeyCode::A);
-	CHECK(ship.position.x == Approx(0));
+	CHECK(boat.position.x == Approx(0));
 }
 
-TEST_CASE("a charge sinks a submarine for its lane's worth, with a burst where it went down", "[depthcharge]")
+TEST_CASE("a barrel sinks a submarine for its lane's worth, with a plume where it went down", "[subhunt]")
 {
 	Hunt hunt;
 	hunt.stillWater();
@@ -114,17 +114,17 @@ TEST_CASE("a charge sinks a submarine for its lane's worth, with a burst where i
 
 	hunt.tap(KeyCode::Space);
 	hunt.frames(1);
-	hunt.get("charge.1").position = { deep.position.x + deep.size.x / 2, deep.position.y - 10 };
-	hunt.game.despawn(hunt.get("charge.2")); // out of the way
+	hunt.get("barrel.1").position = { deep.position.x + deep.size.x / 2, deep.position.y - 10 };
+	hunt.game.despawn(hunt.get("barrel.2")); // out of the way
 	hunt.frames(10);
 
 	CHECK_FALSE(deep.isVisible);
 	CHECK(hunt.status("score") == 80.0f);
-	CHECK_FALSE(hunt.has("charge.1"));
-	CHECK(hunt.count("charge") == 0);
-	CHECK(hunt.has("burst.1"));
+	CHECK_FALSE(hunt.has("barrel.1"));
+	CHECK(hunt.count("barrel") == 0);
+	CHECK(hunt.has("plume.1"));
 	hunt.frames(40);
-	CHECK_FALSE(hunt.has("burst.1"));
+	CHECK_FALSE(hunt.has("plume.1"));
 
 	// It comes back into its lane, on the playing state's timer at two seconds.
 	hunt.frames(80);
@@ -132,11 +132,11 @@ TEST_CASE("a charge sinks a submarine for its lane's worth, with a burst where i
 	CHECK(deep.position.y == Approx(440));
 }
 
-TEST_CASE("a mine laid by a submarine rises, and one under the destroyer costs a ship", "[depthcharge]")
+TEST_CASE("a mine laid by a submarine rises, and one under the boat costs a boat", "[subhunt]")
 {
 	Hunt hunt;
 	hunt.stillWater();
-	const Object& ship = hunt.get("ship");
+	const Object& boat = hunt.get("boat");
 
 	// Out in the open it goes off at the top of the water.
 	const auto lay = [&](float x)
@@ -152,15 +152,15 @@ TEST_CASE("a mine laid by a submarine rises, and one under the destroyer costs a
 	CHECK(hunt.get(open).velocity.y == Approx(-72.0f));
 	hunt.frames(40);
 	CHECK_FALSE(hunt.has(open));
-	CHECK(hunt.status("ships") == 3.0f);
+	CHECK(hunt.status("boats") == 3.0f);
 
-	// Under the destroyer it costs a ship.
-	const std::string under = lay(ship.position.x + ship.size.x / 2);
+	// Under the boat it costs a boat.
+	const std::string under = lay(boat.position.x + boat.size.x / 2);
 	hunt.frames(40);
 	CHECK_FALSE(hunt.has(under));
-	CHECK(hunt.status("ships") == 2.0f);
+	CHECK(hunt.status("boats") == 2.0f);
 
-	// The boats lay them on their own.
+	// The submarines lay them on their own.
 	int laid = 0;
 	for (int frame = 0; frame < 600 && laid == 0; ++frame)
 	{
@@ -170,20 +170,20 @@ TEST_CASE("a mine laid by a submarine rises, and one under the destroyer costs a
 	CHECK(laid > 0);
 }
 
-TEST_CASE("the hunt ends when the clock runs out or the ships are gone, Space goes back to the title, and 1 starts again", "[depthcharge]")
+TEST_CASE("the hunt ends when the clock runs out or the boats are gone, Space goes back to the title, and 1 starts again", "[subhunt]")
 {
 	Hunt hunt;
 	hunt.frames(120);
 	CHECK(hunt.status("time") == 88.0f);
 
-	hunt.get("status").variable.at("ships") = 0;
+	hunt.get("status").variable.at("boats") = 0;
 	hunt.frames(1);
 	CHECK(hunt.state() == "over");
-	CHECK(hunt.game.isStill(hunt.get("ship")));
+	CHECK(hunt.game.isStill(hunt.get("boat")));
 
 	hunt.tap(KeyCode::Space);
 	CHECK(hunt.state() == "title");
-	CHECK(hunt.status("ships") == 3.0f);
+	CHECK(hunt.status("boats") == 3.0f);
 	CHECK(hunt.status("time") == 90.0f);
 
 	hunt.tap(KeyCode::Num1);
@@ -192,7 +192,7 @@ TEST_CASE("the hunt ends when the clock runs out or the ships are gone, Space go
 	CHECK(hunt.state() == "over");
 }
 
-TEST_CASE("paused, the sea is drawn still", "[depthcharge]")
+TEST_CASE("paused, the sea is drawn still", "[subhunt]")
 {
 	Hunt hunt;
 	const Object& sub = hunt.get("lane1.1");

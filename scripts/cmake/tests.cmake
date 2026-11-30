@@ -91,7 +91,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_cells.cpp"
 	"xge/tests/engine/test_puzzles.cpp"
 	"xge/tests/games/test_freeway.cpp"
-	"xge/tests/games/test_depthcharge.cpp"
+	"xge/tests/games/test_subhunt.cpp"
 	"xge/tests/games/test_rockfall.cpp"
 	"xge/tests/games/test_coralkeep.cpp"
 	"xge/tests/engine/test_lines_and_pixels.cpp"

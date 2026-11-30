@@ -22,7 +22,7 @@
 | `<land />`, `<jump>`, `<climb>` | Scaffold |
 | `<chase>`, `<aim>` | Robot Halls |
 | `<pull>`, `<seek>`, diagonal hops, `<track path>` | Yars' Revenge, Cube Hop |
-| nothing new | Space Race, Freeway, Depth Charge, Rockfall |
+| nothing new | Space Race, Freeway, Sub Hunt, Rockfall |
 
 ## Gravity and thrust
 

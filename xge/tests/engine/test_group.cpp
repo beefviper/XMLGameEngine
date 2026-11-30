@@ -850,7 +850,7 @@ namespace
 
 TEST_CASE("both schema checkers accept the games written with groups", "[group][schema]")
 {
-	for (const char* file : { "descriptions/frogger.xml", "descriptions/spacerace.xml", "descriptions/kaboom.xml", "descriptions/freeway.xml", "descriptions/depthcharge.xml", "descriptions/rockfall.xml",
+	for (const char* file : { "descriptions/frogger.xml", "descriptions/spacerace.xml", "descriptions/kaboom.xml", "descriptions/freeway.xml", "descriptions/subhunt.xml", "descriptions/rockfall.xml",
 		"descriptions/breakout.xml", "descriptions/prismfall.xml", "descriptions/prismfall2.xml", "descriptions/pong.xml", "descriptions/pong_min.xml",
 		"descriptions/combat.xml", "descriptions/tennis.xml", "descriptions/trickshot.xml", "descriptions/airseabattle.xml" })
 	{

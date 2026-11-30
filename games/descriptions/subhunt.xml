@@ -1,37 +1,35 @@
-<!-- depthcharge.xml -->
+<!-- subhunt.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Sept 30, 2026 -->
+<!-- date: Nov 29, 2026 -->
 
 <!--
-  Depth Charge, after the 1977 arcade game: a destroyer crosses the surface
-  and rolls depth charges off both sides onto the submarines cruising below.
-  The deeper a submarine, the more it is worth. The submarines lay mines
-  that rise to the surface; one that comes up under the destroyer costs a
-  ship. The game lasts 90 seconds, or three ships.
+  Sub Hunt: a patrol boat crosses a murky green bay at dawn and rolls
+  barrels off both sides onto the submarines prowling below. The deeper a
+  submarine, the more it is worth. The submarines lay mines that rise to
+  the surface; one that comes up under the boat costs a boat. The hunt
+  lasts 90 seconds, or three boats.
 
-  A and D or the arrows move, Space drops a pair of charges, one off each
+  A and D or the arrows move, Space rolls a pair of barrels, one off each
   side, Pause pauses.
 
   How it is written:
-  * A charge does not exist until the destroyer <spawn>s a pair of them at
-    its two sides (positions read as Space is pressed); six at most are in
-    the water, and one that hits a boat or the bottom is <despawn>ed.
+  * A barrel does not exist until the boat <spawn>s a pair of them at its
+    two sides (positions read as Space is pressed); six at most are in the
+    water, and one that hits a submarine or the bottom is <despawn>ed.
   * The submarines are one group, which says once what every submarine
     does (wrap round, lay a mine now and then with <spawn>, sink to a
-    charge for its lane's worth, self.worth), with a group inside it for
-    each lane: its color, depth, speed, worth and boats. A sunk boat comes
-    back where it started, on a timer of the playing state.
-  * A sunk boat <spawn>s a burst, an animation played <once />, where
-    it sank, which <then> <despawn>s itself. Mines are spawned the same
-    way.
+    barrel for its lane's worth, self.worth), with a group inside it for
+    each lane: its colour, depth, speed, worth and submarines. A sunk one
+    comes back where it started, on a timer of the playing state.
+  * A sunk submarine <spawn>s a plume, an animation played <once />,
+    where it sank, which <then> <despawn>s itself. Mines are spawned the
+    same way.
   * The sonar ping is the playing state's <music>.
-  Not in it: the time given back for a high score, the charges' depth
-  setting.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Depth Charge">
+  <window name="Sub Hunt">
     <width>800</width>
     <height>600</height>
   </window>
@@ -41,15 +39,15 @@
     <variable name="margin">20</variable>
   </variables>
   <styles>
-    <style name="banner"><size>110</size><color>cyan</color></style>
+    <style name="banner"><size>110</size><color>green</color></style>
     <style name="line"><size>30</size><color>white</color></style>
     <style name="hud"><size>30</size><color>white</color></style>
   </styles>
   <objects>
-    <!-- a charge, sinking slowly; six at most in the water -->
-    <object name="charge" class="charge">
+    <!-- a barrel, sinking slowly; six at most in the water -->
+    <object name="barrel" class="barrel">
       <sprite>
-        <bitmap from="charge" />
+        <bitmap from="barrel" />
       </sprite>
       <velocity><y>120</y></velocity>
       <most>6</most>
@@ -58,7 +56,7 @@
         <collision class="sub"><despawn /></collision>
       </collisions>
     </object>
-    <!-- the mines the submarines lay: they rise, and go off at the top of the water or under the destroyer -->
+    <!-- the mines the submarines lay: they rise, and go off at the top of the water or under the boat -->
     <object name="mine" class="mine">
       <sprite>
         <bitmap from="mine" />
@@ -66,17 +64,17 @@
       <velocity><y>-72</y></velocity>
       <most>6</most>
       <collisions>
-        <collision object="ship"><despawn /></collision>
+        <collision object="boat"><despawn /></collision>
         <collision object="waterline"><despawn /></collision>
       </collisions>
     </object>
-    <!-- a submarine going down -->
-    <object name="burst">
+    <!-- a submarine going down: a plume of water -->
+    <object name="plume">
       <sprite name="flash">
-        <bitmap from="burst-flash" />
+        <bitmap from="plume-flash" />
       </sprite>
       <sprite name="spray">
-        <bitmap from="burst-spray" />
+        <bitmap from="plume-spray" />
       </sprite>
       <animation>
         <seconds>0.1</seconds>
@@ -95,7 +93,7 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>DEPTH CHARGE</content></text></sprite>
+          <sprite><text style="banner"><content>SUB HUNT</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-130</offset></centered></y></position>
         </object>
         <group name="help">
@@ -104,7 +102,7 @@
           <sprite><text style="line" /></sprite>
           <position><x><centered /></x><y><centered><offset>-20</offset></centered></y></position>
           <row number="1"><sprite><text><content>the deeper the submarine, the more it is worth</content></text></sprite></row>
-          <row number="2"><sprite><text><content>a and d or the arrows move, space drops a pair</content><size>28</size><color>lightgrey</color></text></sprite></row>
+          <row number="2"><sprite><text><content>a and d or the arrows move, space rolls two barrels</content><size>28</size><color>lightgrey</color></text></sprite></row>
         </group>
         <object name="start">
           <sprite><text style="line"><content>1 to start</content><size>48</size></text></sprite>
@@ -121,12 +119,12 @@
     <state name="playing">
       <objects>
         <object name="sea">
-          <sprite><rectangle><width><window><right /></window></width><height><subtract><value><window><bottom /></window></value><value>surface</value></subtract></height><color>darkblue</color></rectangle></sprite>
+          <sprite><rectangle><width><window><right /></window></width><height><subtract><value><window><bottom /></window></value><value>surface</value></subtract></height><color>darkgreen</color></rectangle></sprite>
           <position><x>0</x><y>surface</y></position>
         </object>
         <!-- the top of the water, where a mine that has come up goes off -->
         <object name="waterline">
-          <sprite><rectangle><width><window><right /></window></width><height>2</height><color>cyan</color></rectangle></sprite>
+          <sprite><rectangle><width><window><right /></window></width><height>2</height><color>green</color></rectangle></sprite>
           <position><x>0</x><y>surface</y></position>
           <collisions />
         </object>
@@ -134,7 +132,7 @@
           <variables>
             <variable name="score">0</variable>
             <variable name="time">90</variable>
-            <variable name="ships">3</variable>
+            <variable name="boats">3</variable>
           </variables>
         </object>
         <!-- the submarines: four lanes, each deeper, slower to reach and worth more -->
@@ -145,10 +143,10 @@
           <collisions>
             <type>pixel</type>
             <collision edge="horizontal"><wrap /></collision>
-            <collision class="charge">
+            <collision class="barrel">
               <inc variable="status.score"><self>worth</self></inc>
               <play sound="sink" />
-              <spawn object="burst" />
+              <spawn object="plume" />
               <die />
             </collision>
           </collisions>
@@ -164,7 +162,7 @@
             <member><position><x>540</x></position></member>
           </group>
           <group name="lane2">
-            <sprite><bitmap><color>green</color></bitmap></sprite>
+            <sprite><bitmap><color>peach</color></bitmap></sprite>
             <position><y>260</y></position>
             <velocity><x>-120</x></velocity>
             <variables><variable name="worth">40</variable></variables>
@@ -173,7 +171,7 @@
             <member><position><x>680</x></position></member>
           </group>
           <group name="lane3">
-            <sprite><bitmap><color>orange</color></bitmap></sprite>
+            <sprite><bitmap><color>magenta</color></bitmap></sprite>
             <position><y>350</y></position>
             <velocity><x>150</x></velocity>
             <variables><variable name="worth">60</variable></variables>
@@ -181,7 +179,7 @@
             <member><position><x>390</x></position></member>
           </group>
           <group name="lane4">
-            <sprite><bitmap><color>red</color></bitmap></sprite>
+            <sprite><bitmap><color>white</color></bitmap></sprite>
             <position><y>440</y></position>
             <velocity><x>-180</x></velocity>
             <variables><variable name="worth">80</variable></variables>
@@ -189,16 +187,16 @@
             <member><position><x>600</x></position></member>
           </group>
         </group>
-        <object name="ship">
+        <object name="boat">
           <sprite>
-            <bitmap from="ship" />
+            <bitmap from="boat" />
           </sprite>
           <position><x><centered /></x><y><subtract><value>surface</value><value>20</value></subtract></y></position>
           <collisions>
             <type>pixel</type>
             <collision edge="horizontal"><stick /></collision>
             <collision class="mine">
-              <dec variable="status.ships" />
+              <dec variable="status.boats" />
               <play sound="boom" />
             </collision>
           </collisions>
@@ -206,13 +204,13 @@
             <action name="left"><move direction="left">step</move></action>
             <action name="right"><move direction="right">step</move></action>
             <action name="drop">
-              <spawn object="charge"><position><x><centered><add><value>ship.x</value><value>6</value></add></centered></x><y><add><value>ship.y</value><value>12</value></add></y></position></spawn>
-              <spawn object="charge"><position><x><centered>
+              <spawn object="barrel"><position><x><centered><add><value>boat.x</value><value>6</value></add></centered></x><y><add><value>boat.y</value><value>12</value></add></y></position></spawn>
+              <spawn object="barrel"><position><x><centered>
                 <subtract>
-                  <value><add><value>ship.x</value><value>ship.width</value></add></value>
+                  <value><add><value>boat.x</value><value>boat.width</value></add></value>
                   <value>6</value>
                 </subtract>
-              </centered></x><y><add><value>ship.y</value><value>12</value></add></y></position></spawn>
+              </centered></x><y><add><value>boat.y</value><value>12</value></add></y></position></spawn>
               <play sound="drop" />
             </action>
           </actions>
@@ -222,19 +220,19 @@
           <position><x>margin</x><y>margin</y></position>
         </object>
         <object name="clock">
-          <sprite><text style="hud"><content>TIME </content><number>status.time</number><color>yellow</color></text></sprite>
+          <sprite><text style="hud"><content>TIME </content><number>status.time</number><color>peach</color></text></sprite>
           <position><x><centered /></x><y>margin</y></position>
         </object>
-        <object name="ships">
-          <sprite><text style="hud"><content>SHIPS </content><number>status.ships</number></text></sprite>
+        <object name="boats">
+          <sprite><text style="hud"><content>BOATS </content><number>status.boats</number></text></sprite>
           <position><x><subtract><value><window><right /></window></value><value>140</value></subtract></x><y>margin</y></position>
         </object>
       </objects>
       <music sound="sonar" />
       <inputs>
-        <input><button>a</button><button>left</button><trigger object="ship" action="left" /></input>
-        <input><button>d</button><button>right</button><trigger object="ship" action="right" /></input>
-        <input button="space"><trigger object="ship" action="drop" /></input>
+        <input><button>a</button><button>left</button><trigger object="boat" action="left" /></input>
+        <input><button>d</button><button>right</button><trigger object="boat" action="right" /></input>
+        <input button="space"><trigger object="boat" action="drop" /></input>
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
@@ -243,7 +241,7 @@
           <push state="over" />
           <play sound="gameover" />
         </condition>
-        <condition object="status" variable="ships">
+        <condition object="status" variable="boats">
           <atmost>0</atmost>
           <push state="over" />
           <play sound="gameover" />
@@ -251,7 +249,7 @@
       </conditions>
       <timers>
         <timer><every>1</every><dec variable="status.time" /></timer>
-        <!-- a sunk boat back in its lane -->
+        <!-- a sunk submarine back in its lane -->
         <timer><every>2</every><reveal object="subs" /></timer>
       </timers>
     </state>
@@ -272,7 +270,7 @@
     <state name="over">
       <objects>
         <object name="message">
-          <sprite><text style="banner"><content>GAME OVER</content><color>red</color></text></sprite>
+          <sprite><text style="banner"><content>GAME OVER</content><color>orange</color></text></sprite>
           <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
         </object>
         <object name="again">
@@ -290,95 +288,103 @@
   </states>
   <sounds>
     <!-- the sonar, pinging all through the hunt -->
-    <sound name="sonar" wave="sine">
+    <sound name="sonar" wave="triangle">
       <loop />
-      <volume>0.15</volume>
-      <note pitch="B5" to="A5">0.15</note>
-      <rest>1.6</rest>
-    </sound>
-    <sound name="drop" wave="square">
       <volume>0.2</volume>
-      <note pitch="G3" to="C3">0.1</note>
+      <note pitch="E5">0.1</note>
+      <note pitch="E5" to="D5">0.25</note>
+      <rest>1.4</rest>
+    </sound>
+    <sound name="drop" wave="noise">
+      <volume>0.25</volume>
+      <note pitch="300" to="120">0.15</note>
     </sound>
     <sound name="sink" wave="noise">
-      <volume>0.45</volume>
-      <note pitch="2500" to="150">0.5</note>
+      <volume>0.4</volume>
+      <note pitch="1500" to="300">0.3</note>
+      <note pitch="300" to="80">0.4</note>
     </sound>
     <sound name="boom" wave="noise">
       <volume>0.5</volume>
-      <note pitch="1200" to="60">0.9</note>
+      <note pitch="900" to="50">1.1</note>
     </sound>
-    <sound name="start" wave="square">
-      <volume>0.2</volume>
-      <note pitch="C5">0.07</note>
-      <note pitch="E5">0.07</note>
-      <note pitch="G5">0.07</note>
-      <note pitch="C6">0.14</note>
+    <sound name="start" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="A4">0.1</note>
+      <note pitch="D5">0.1</note>
+      <note pitch="F#5">0.1</note>
+      <note pitch="A5">0.2</note>
     </sound>
-    <sound name="gameover" wave="triangle">
+    <sound name="gameover" wave="sine">
       <volume>0.4</volume>
-      <note pitch="G4">0.25</note>
-      <note pitch="E4">0.25</note>
-      <note pitch="C4" to="C3">0.7</note>
+      <note pitch="A4">0.3</note>
+      <note pitch="E4">0.3</note>
+      <note pitch="A3" to="A2">0.8</note>
     </sound>
   </sounds>
   <pictures>
-    <bitmap name="charge">
-      <row>.**.</row>
+    <!-- a barrel, a mine, a plume of water in two pictures, a submarine and the patrol boat -->
+    <bitmap name="barrel">
       <row>****</row>
+      <row>*oo*</row>
+      <row>*oo*</row>
       <row>****</row>
-      <row>.**.</row>
       <scale>3</scale>
-      <color>orange</color>
+      <color>brown</color>
+      <color char="o">orange</color>
     </bitmap>
     <bitmap name="mine">
-      <row>*.*.*</row>
-      <row>.***.</row>
+      <row>.*.*.</row>
       <row>*****</row>
-      <row>.***.</row>
-      <row>*.*.*</row>
+      <row>.*o*.</row>
+      <row>*****</row>
+      <row>.*.*.</row>
       <scale>2</scale>
-      <color>white</color>
+      <color>grey</color>
+      <color char="o">red</color>
     </bitmap>
-    <bitmap name="burst-flash">
-      <row>.*..*..*.</row>
+    <bitmap name="plume-flash">
+      <row>....*....</row>
       <row>..*.*.*..</row>
-      <row>*..***..*</row>
-      <row>..*.*.*..</row>
-      <row>.*..*..*.</row>
+      <row>.*.***.*.</row>
+      <row>*.*****.*</row>
+      <row>*********</row>
       <scale>4</scale>
       <color>white</color>
     </bitmap>
-    <bitmap name="burst-spray">
+    <bitmap name="plume-spray">
       <row>*...*...*</row>
-      <row>.*.....*.</row>
-      <row>...*.*...</row>
-      <row>.*.....*.</row>
+      <row>..*...*..</row>
       <row>*...*...*</row>
+      <row>.*.*.*.*.</row>
+      <row>*.*...*.*</row>
       <scale>4</scale>
-      <color>cyan</color>
+      <color>green</color>
     </bitmap>
     <bitmap name="subs">
-      <row>.........**.........</row>
-      <row>........****........</row>
+      <row>...........*........</row>
+      <row>..........***.......</row>
+      <row>..*****************.</row>
+      <row>***o***o***o********</row>
       <row>.******************.</row>
-      <row>********************</row>
-      <row>.******************.</row>
-      <row>..****************..</row>
-      <scale>3</scale>
-      <color>yellow</color>
-    </bitmap>
-    <bitmap name="ship">
-      <row>..........*...................</row>
-      <row>.........***......*...........</row>
-      <row>....**..*****....***..........</row>
-      <row>..**************************..</row>
-      <row>******************************</row>
-      <row>.****************************.</row>
-      <row>..**************************..</row>
-      <row>...************************...</row>
+      <row>....************....</row>
       <scale>3</scale>
       <color>lightgrey</color>
+      <color char="o">yellow</color>
+    </bitmap>
+    <bitmap name="boat">
+      <row>................*.............</row>
+      <row>...............***............</row>
+      <row>............*o*o*o**..........</row>
+      <row>...........**********.........</row>
+      <row>******************************</row>
+      <row>.*****************************</row>
+      <row>..rrrrrrrrrrrrrrrrrrrrrrrrrr..</row>
+      <row>....rrrrrrrrrrrrrrrrrrrrrr....</row>
+      <scale>3</scale>
+      <color>white</color>
+      <color char="o">cyan</color>
+      <color char="r">red</color>
     </bitmap>
   </pictures>
 </game>

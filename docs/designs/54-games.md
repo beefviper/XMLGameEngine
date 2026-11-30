@@ -21,7 +21,7 @@ Every game was written to try the language: what each one forced, in three parts
 | Space Race, Freeway | a second game on the same words | nothing | lives in Freeway (kept apart from Frogger) |
 | Sparring | a reach that exists only on some frames | a `<hitbox>` on a `<frame>`, hitbox names, `hitbox=` and `by=`, mirrored shape hitboxes | key sequences, hit-stun, rounds, a computer boxer |
 | Kaboom | `<random>` in a group; states that differ only in what they show | timers, `<facing>` fire, `<reset object>` in a rule | speed-up within a wave |
-| Depth Charge | many charges against a clock | nothing | the charges' depth setting |
+| Sub Hunt | many barrels against a clock | nothing | the charges' depth setting |
 | Rockfall | Kaboom's pieces plus a gun | nothing | levels, faster stones |
 | Lunar Lander | gravity, limited thrust, landing by speed, pixel terrain | lines, pixel, acceleration, `burn`, `stop`, a condition on `speed` | scrolling close-up, abort, hard landings |
 | Void Drift | facing, coasting, wrapping, breaking | heading, turn, thrust, drag, piece copies, despawn, a distance total, a thrusting pose | hunter shots cracking shards |
@@ -92,6 +92,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a wave shooter of flying junk | `junkstorm` | a salvage tug in a junk-filled orbit, eight waves (bolts, soup cans, spanners, gears, light bulbs, old boots, umbrellas, rubber ducks) dripping oil, fuel for energy, its own pictures and tunes |
 | a city-defence lane shooter | `coralkeep` | an undersea keep of coral domes and shell towers, harpoon posts, eels, sharks and squid in lanes loosing sparking bolts, its own pictures and tunes |
 | a sight-and-counter-shot defence | `skyshield` | a meteor shower over six hamlets, an observatory sending flares that open into shields of light, its own pictures and tunes |
+| a ship-and-submarines charge dropper | `subhunt` | a patrol boat on a murky green bay rolling barrels, submarines in four lanes laying mines, water plumes, its own pictures and tunes |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs

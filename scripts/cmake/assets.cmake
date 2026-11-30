@@ -27,7 +27,7 @@ set(data_xml
 	"games/descriptions/sparring.xml"
 	"games/descriptions/kaboom.xml"
 	"games/descriptions/freeway.xml"
-	"games/descriptions/depthcharge.xml"
+	"games/descriptions/subhunt.xml"
 	"games/descriptions/rockfall.xml"
 	"games/descriptions/lunarlander.xml"
 	"games/descriptions/voiddrift.xml"
