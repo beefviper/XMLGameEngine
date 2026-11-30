@@ -107,7 +107,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_pieces.cpp"
 	"xge/tests/engine/test_scenes.cpp"
 	"xge/tests/engine/test_text.cpp"
-	"xge/tests/games/test_frostbite.cpp"
+	"xge/tests/games/test_snowhouse.cpp"
 	"xge/tests/engine/test_pictures.cpp"
 	"xge/tests/engine/test_resources.cpp"
 	"xge/tests/engine/test_store.cpp"

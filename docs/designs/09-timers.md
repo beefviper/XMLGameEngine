@@ -6,7 +6,7 @@
 
 The same workarounds kept appearing, each standing in for something the language could not say:
 
-- **No clock.** Frostbite's cold was a one-pixel sky-coloured object crossing the screen once a second so its edge rule could take a degree. Freeway and Space Race gave up timed rounds. No enemy could fire back. Kaboom's bomber was decoration, because nothing happens unless a key, a touch or a condition makes it.
+- **No clock.** The floe-hopping game's cold was a one-pixel sky-coloured object crossing the screen once a second so its edge rule could take a degree. Freeway and Space Race gave up timed rounds. No enemy could fire back. Kaboom's bomber was decoration, because nothing happens unless a key, a touch or a condition makes it.
 - **No facing.** The maze shooter's scout walked four ways but could only shoot up.
 - **Copied key bindings** in every play state of a game with waves or rooms (key sets, [input](08-input.md#three-layers)).
 - **Commands a context ignored** (`<inc>`/`<dec>` in a condition, `<reset object>` in a collision), so Kaboom kept an invisible `tally` object only so a condition could do the reset a collision could not.
@@ -35,6 +35,6 @@ The same workarounds kept appearing, each standing in for something the language
 
 Conditions and keys run `<inc>`, `<dec>`, `<become>`, `<reveal>`; collisions run `<reset object>`, `<reverse />`, `<become>`, `<reveal>`; an action can do a bare `<reset />` (object back to start), so a condition can send the player home through a `<trigger>`.
 
-- Kaboom's `tally` and Frostbite's clock object are gone.
+- Kaboom's `tally` and the floe-hopping game's clock object are gone.
 - The loader checks the names they use.
 - Now the schema says which place takes which command, in nine groups ([file-format](02-file-format.md#commands-in-groups)).

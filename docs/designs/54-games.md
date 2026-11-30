@@ -94,6 +94,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a sight-and-counter-shot defence | `skyshield` | a meteor shower over six hamlets, an observatory sending flares that open into shields of light, its own pictures and tunes |
 | a ship-and-submarines charge dropper | `subhunt` | a patrol boat on a murky green bay rolling barrels, submarines in four lanes laying mines, water plumes, its own pictures and tunes |
 | a shield-eating cannon duel | `hivebreaker` | a wasp chewing through a hive's wax comb to fire a stinger at the queen, a homing guard bee, a haze of honey, its own pictures and tunes |
+| a floe-hopping igloo builder | `snowhouse` | Pim the penguin hopping drifting floes to build a snow house, gulls, a fish, its own pictures and tunes |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs
@@ -116,7 +117,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 
 ### What the test showed
 
-The author asked another AI to write three games (a robot-maze shooter, a winged-waves shooter, Frostbite) from `xgedef.xsd` alone. All three passed the schema and loaded; none could be played. Every error was something the schema accepts where the engine does nothing:
+The author asked another AI to write three games (a robot-maze shooter, a winged-waves shooter, a floe-hopping igloo builder) from `xgedef.xsd` alone. All three passed the schema and loaded; none could be played. Every error was something the schema accepts where the engine does nothing:
 
 - colours like `#00ff00` (a colour is one of the engine's names);
 - key names the engine lacks (`button="fire"`);
@@ -132,7 +133,7 @@ The author asked another AI to write three games (a robot-maze shooter, a winged
 ### The rewrites
 
 - **The winged-waves shooter (now Night Wings):** three waves; foes that `<spawn>` two small ones when shot; big ones with `whole` and `hurt` looks; the shot steered over the gun by a timer that sets its x.
-- **Frostbite:** three nights as scenes of a `from=` chain giving the drift; the four rows one group whose `sprite="white"` rule turns its row blue and builds a block of the igloo; the igloo built bottom up by `<reveal>` in order.
+- **The floe-hopping builder (now Snow House):** three nights as scenes of a `from=` chain giving the drift; the four rows one group whose `sprite="white"` rule turns its row blue and builds a block of the house; the house built bottom up by `<reveal>` in order.
 - **The robot-maze shooter** (now Robot Halls): four rooms as scenes, each a `<map>` of a five-by-three frame on half-cell tiles; robots a group piece with a member per robot per room; the chaser out of play until a room timer reveals it.
   - **Every rule that costs a life is the man's own:** `<reset object="player" />` from another's rule would reset his score and lives too, since a reset object resets every variable.
   - He comes in opposite the exit he took, and that doorway shuts behind him.
@@ -146,7 +147,7 @@ The author asked another AI to write three games (a robot-maze shooter, a winged
 
 ### How the list started
 
-The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: Kaboom!, a drifting-rocks shooter (now Void Drift), Space Invaders (since replaced by the original Prism Fall), a winged-waves shooter (now Night Wings), Frogger, Freeway, Frostbite, a robot-maze shooter (now Robot Halls), Super Breakout. The five were a jungle runner (now Vine Run), a sight-and-counter-shot defence (now Sky Shield), Combat, Air-Sea Battle and a wave shooter of flying junk (now Junk Storm); the games after them each tried a new word.
+The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: Kaboom!, a drifting-rocks shooter (now Void Drift), Space Invaders (since replaced by the original Prism Fall), a winged-waves shooter (now Night Wings), Frogger, Freeway, a floe-hopping igloo builder (now Snow House), a robot-maze shooter (now Robot Halls), Super Breakout. The five were a jungle runner (now Vine Run), a sight-and-counter-shot defence (now Sky Shield), Combat, Air-Sea Battle and a wave shooter of flying junk (now Junk Storm); the games after them each tried a new word.
 
 | Game | Written for | Left out |
 |---|---|---|

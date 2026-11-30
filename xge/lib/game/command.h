@@ -469,12 +469,12 @@ namespace xge
 		Name style;  // empty: the colors stay
 	};
 
-	// <reveal object="igloo">count</reveal> - brings back the first `count`
+	// <reveal object="house">count</reveal> - brings back the first `count`
 	// (1 when left out) objects of that name or <group> that are out of play
 	// (inactive at the start, or taken out by <die />), each where it started
 	// and at its own starting velocity. Where <release> puts them in the
 	// middle of the object running it (rocks breaking), this puts them where
-	// they belong: an igloo built a block at a time, a door that appears.
+	// they belong: a snow house built a block at a time, a door that appears.
 	struct CmdReveal
 	{
 		Name target;

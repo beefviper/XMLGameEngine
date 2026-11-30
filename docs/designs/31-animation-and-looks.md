@@ -21,7 +21,7 @@
 
 ## Looks
 
-- Frostbite's ice turns blue when landed on; Frogger had faked a filled home with a frog under each pad.
+- Snow House's ice turns blue when landed on; Frogger had faked a filled home with a frog under each pad.
 - **Several named sprites and no animation are looks.** `<become sprite>` switches; a reset shows the first. A rule with `sprite="white"` runs only while its object shows that look.
 - **The look is the state: what the player sees is what the rule tests.** Chosen over `<become class>` (invisible, and colour would need its own command) and per-object state variables.
 - **Looks count hits:** Breakout's two-hit row is `whole` then `cracked`. A variable could count, but `<die />` has no condition; a look can end the brick, and the player sees the count.

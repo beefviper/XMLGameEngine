@@ -244,9 +244,9 @@ A `<text>` is pieces, in any order, then `<size>`, `<color>` and `<font>` (or a 
 An object with several named sprites and no unnamed animation has **looks**. It starts as the first; `<become sprite="name" />` shows another; a reset brings back the first.
 
 ```xml
-<collision object="bailey" sprite="white">     <!-- only while this floe is white -->
+<collision object="pim" sprite="white">     <!-- only while this floe is white -->
   <become object="row1" sprite="blue" />
-  <inc variable="bailey.score">10</inc>
+  <inc variable="pim.score">10</inc>
 </collision>
 ```
 

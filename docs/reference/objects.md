@@ -241,4 +241,4 @@ Objects can be made and taken away while the game runs, and **a copy is the same
 - A full reset takes every copy away; `<reset object>` and `<reset scene>` take away copies of what they reset.
 - Any object can be spawned: `<spawn object="ball">` makes a second ball.
 
-`<fire>` sends only copies of a piece. An object that starts `<waiting />` waits out of play for a `<reveal>`, and `<die />` puts it back out: that suits fixed things that come back where they were (Frostbite's igloo blocks, a door, a hunter).
+`<fire>` sends only copies of a piece. An object that starts `<waiting />` waits out of play for a `<reveal>`, and `<die />` puts it back out: that suits fixed things that come back where they were (Snow House's blocks, a door, a hunter).

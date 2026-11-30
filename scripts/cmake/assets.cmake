@@ -33,7 +33,7 @@ set(data_xml
 	"games/descriptions/voiddrift.xml"
 	"games/descriptions/robothalls.xml"
 	"games/descriptions/nightwings.xml"
-	"games/descriptions/frostbite.xml"
+	"games/descriptions/snowhouse.xml"
 	"games/descriptions/scaffold.xml"
 	"games/descriptions/swarmdive.xml"
 	"games/descriptions/pong_min.xml"

@@ -1,50 +1,51 @@
-<!-- frostbite.xml -->
+<!-- snowhouse.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Oct 3, 2026 -->
+<!-- date: Nov 29, 2026 -->
 
 <!--
-  Frostbite, after Activision's 1983 game for the Atari 2600. Frostbite Bailey
-  lives on the snowy shore along the top of the screen, and builds his igloo
-  there from blocks of ice he gets by jumping down onto the floes drifting
-  below. Every row of ice he lands on while it is white turns blue and puts
-  one more block on the igloo; once all four rows are blue they all turn
-  white again, and the row under him is his at once. Land in the water and he is lost; the temperature drops a
-  degree every second, and at zero he freezes. Snow geese fly along two of
-  the rows and push him along if they catch him, off the ice if he is not
-  quick. A fish swims along the third row, a bonus if he catches it. When the
-  igloo is finished its door appears: walk in, and what is left of the
-  temperature is a bonus, and the next night begins, the ice faster. Get home
-  three nights running to win.
+  Snow House: Pim, a penguin, lives on the snowy shore along the top of the
+  screen, and builds a snow house there from blocks of ice it gets by
+  hopping down onto the floes drifting below. Every row of ice it lands on
+  while it is white turns blue and puts one more block on the house; once
+  all four rows are blue they all turn white again, and the row under it
+  is its own at once. Land in the water and Pim is lost; the temperature
+  drops a degree every second, and at zero Pim freezes. Gulls fly along
+  two of the rows and carry Pim along if they catch it, off the ice if it
+  is not quick. A fish swims along the third row, a bonus if Pim catches
+  it. When the house is finished its door appears: waddle in, and what is
+  left of the temperature is a bonus, and the next night begins, the ice
+  faster. Get home three nights running to win.
 
-  W or Up jumps up a row, S or Down jumps down one, A and D or Left and Right
-  walk. Pause pauses.
+  W or Up hops up a row, S or Down hops down one, A and D or Left and Right
+  waddle. Pause pauses.
 
   How it is written:
   * <hop> with <seconds>: a hop between rows takes a moment and passes over
-    the water; he only meets what he lands on. Water drowns him unless he is on a floe
-    (unless="floe"), and he rides a floe (<ride />).
-  * The nights are the <scenes> of the playing state. The ice, the igloo and
-    its door are pieces, taken by the first night; each later night is the
-    one before (from=) with its own <variables>: how fast the ice drifts and
-    what a floe is worth. Walking in through the door goes the way "next".
-  * The ice is one <group> of four rows, each with two looks, white and blue,
-    and a rule sprite="white" that turns its whole row blue and runs
-    Bailey's action "block": the score, the counts, a block of the igloo.
-  * The igloo is a pool of hidden blocks, laid out a course at a time, the
+    the water; Pim meets only what it lands on. Water drowns it unless it
+    is on a floe (unless="floe"), and it rides a floe (<ride />).
+  * The nights are the <scenes> of the playing state. The ice, the house
+    and its door are pieces, taken by the first night; each later night is
+    the one before (from=) with its own <variables>: how fast the ice
+    drifts and what a floe is worth. Waddling in through the door goes the
+    way "next".
+  * The ice is one <group> of four rows, each with two looks, white and
+    blue, and a rule sprite="white" that turns its whole row blue and runs
+    Pim's action "block": the score, the counts, a block of the house.
+  * The house is a pool of hidden blocks, laid out a course at a time, the
     bottom course first, so <reveal> builds it from the ground up.
   * The cold is a state <timer> taking a degree a second off the
     thermometer; another brings the fish back from time to time.
-  * In the water or out of warmth, Bailey goes out of play and the state
+  * In the water or out of warmth, Pim goes out of play and the state
     sinking or frozen stands everything still while a stand-in sinks or
     shivers blue (a <once /> animation); its timer takes the life and
-    <reveal>s him on the shore, which keeps his variables.
+    <reveal>s Pim on the shore, which keeps its variables.
   * Paused, over, sinking and frozen draw the shore and the ice still
     underneath (<show state="playing" />).
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Frostbite">
+  <window name="Snow House">
     <width>800</width>
     <height>600</height>
     <background>darkblue</background>
@@ -55,12 +56,12 @@
     <variable name="rowgap">90</variable>
     <variable name="walk">120</variable>
     <variable name="hoptime">0.35</variable>
-    <variable name="igloox">520</variable>
-    <variable name="iglooground">112</variable>
+    <variable name="housex">520</variable>
+    <variable name="houseground">112</variable>
     <variable name="margin">10</variable>
   </variables>
   <styles>
-    <style name="banner"><size>110</size><color>cyan</color></style>
+    <style name="banner"><size>110</size><color>white</color></style>
     <style name="prompt"><size>40</size></style>
     <style name="help"><size>30</size></style>
     <style name="hud"><size>26</size><color>darkblue</color></style>
@@ -102,10 +103,10 @@
       </collisions>
       <actions>
         <action name="block">
-          <inc variable="bailey.score">points</inc>
-          <inc variable="bailey.blocks" />
-          <inc variable="bailey.blue" />
-          <reveal object="igloo" />
+          <inc variable="pim.score">points</inc>
+          <inc variable="pim.blocks" />
+          <inc variable="pim.blue" />
+          <reveal object="house" />
           <play sound="block" />
         </action>
       </actions>
@@ -113,14 +114,14 @@
         <position><x>0</x><y>row1</y></position>
         <velocity><x><multiply><value>72</value><value>drift</value></multiply></x></velocity>
         <collisions>
-          <collision object="bailey" sprite="white"><become object="row1" sprite="blue" /><trigger action="block" /></collision>
+          <collision object="pim" sprite="white"><become object="row1" sprite="blue" /><trigger action="block" /></collision>
         </collisions>
       </group>
       <group name="row2">
         <position><x>60</x><y><add><value>row1</value><value>rowgap</value></add></y></position>
         <velocity><x><multiply><value>-96</value><value>drift</value></multiply></x></velocity>
         <collisions>
-          <collision object="bailey" sprite="white"><become object="row2" sprite="blue" /><trigger action="block" /></collision>
+          <collision object="pim" sprite="white"><become object="row2" sprite="blue" /><trigger action="block" /></collision>
         </collisions>
       </group>
       <group name="row3">
@@ -132,7 +133,7 @@
         </y></position>
         <velocity><x><multiply><value>120</value><value>drift</value></multiply></x></velocity>
         <collisions>
-          <collision object="bailey" sprite="white"><become object="row3" sprite="blue" /><trigger action="block" /></collision>
+          <collision object="pim" sprite="white"><become object="row3" sprite="blue" /><trigger action="block" /></collision>
         </collisions>
       </group>
       <group name="row4">
@@ -144,26 +145,26 @@
         </y></position>
         <velocity><x><multiply><value>-84</value><value>drift</value></multiply></x></velocity>
         <collisions>
-          <collision object="bailey" sprite="white"><become object="row4" sprite="blue" /><trigger action="block" /></collision>
+          <collision object="pim" sprite="white"><become object="row4" sprite="blue" /><trigger action="block" /></collision>
         </collisions>
       </group>
     </group>
-    <!-- the igloo: fifteen blocks hidden until earned, laid a course at a time from the ground up -->
-    <group name="igloo" class="igloo">
+    <!-- the snow house: fifteen blocks hidden until earned, laid a course at a time from the ground up -->
+    <group name="house" class="house">
       <columns>4</columns>
       <rows>1</rows>
       <padding><x>2</x></padding>
-      <sprite><rectangle><width>30</width><height>14</height><color>lightgrey</color></rectangle></sprite>
+      <sprite><rectangle><width>30</width><height>14</height><color>cyan</color></rectangle></sprite>
       <waiting />
-      <group name="course1"><position><x>igloox</x><y><subtract><value>iglooground</value><value>14</value></subtract></y></position></group>
-      <group name="course2"><position><x>igloox</x><y><subtract><value>iglooground</value><value>30</value></subtract></y></position></group>
-      <group name="course3"><position><x>igloox</x><y><subtract><value>iglooground</value><value>46</value></subtract></y></position></group>
-      <group name="dome"><columns>3</columns><position><x><add><value>igloox</value><value>16</value></add></x><y><subtract><value>iglooground</value><value>62</value></subtract></y></position></group>
+      <group name="course1"><position><x>housex</x><y><subtract><value>houseground</value><value>14</value></subtract></y></position></group>
+      <group name="course2"><position><x>housex</x><y><subtract><value>houseground</value><value>30</value></subtract></y></position></group>
+      <group name="course3"><position><x>housex</x><y><subtract><value>houseground</value><value>46</value></subtract></y></position></group>
+      <group name="dome"><columns>3</columns><position><x><add><value>housex</value><value>16</value></add></x><y><subtract><value>houseground</value><value>62</value></subtract></y></position></group>
     </group>
-    <!-- the door, which appears once the igloo is finished -->
+    <!-- the door, which appears once the house is finished -->
     <object name="door" class="door">
-      <sprite><rectangle><width>24</width><height>30</height><color>black</color></rectangle></sprite>
-      <position><x><add><value>igloox</value><value>51</value></add></x><y><subtract><value>iglooground</value><value>30</value></subtract></y></position>
+      <sprite><rectangle><width>24</width><height>30</height><color>darkblue</color></rectangle></sprite>
+      <position><x><add><value>housex</value><value>51</value></add></x><y><subtract><value>houseground</value><value>30</value></subtract></y></position>
       <waiting />
       <collisions />
     </object>
@@ -172,7 +173,7 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>FROSTBITE</content></text></sprite>
+          <sprite><text style="banner"><content>SNOW HOUSE</content></text></sprite>
           <position><x><centered /></x><y>170</y></position>
         </object>
         <group name="help">
@@ -180,8 +181,8 @@
           <padding><y>50</y></padding>
           <sprite><text style="help" /></sprite>
           <position><x><centered /></x><y>320</y></position>
-          <row number="1"><sprite><text><content>land on white ice to build the igloo, then walk in</content></text></sprite></row>
-          <row number="2"><sprite><text><content>w and s jump, a and d walk</content><color>lightgrey</color></text></sprite></row>
+          <row number="1"><sprite><text><content>land on white ice to build the house, then waddle in</content></text></sprite></row>
+          <row number="2"><sprite><text><content>w and s hop, a and d waddle</content><color>lightgrey</color></text></sprite></row>
         </group>
         <object name="start">
           <sprite><text style="prompt"><content>1 to start</content></text></sprite>
@@ -204,13 +205,13 @@
             <variable name="degrees">45</variable>
           </variables>
         </object>
-        <!-- snow geese: they push Bailey along with them if they catch him -->
-        <group name="geese" class="goose">
+        <!-- gulls: they carry Pim along with them if they catch it -->
+        <group name="gulls" class="gull">
           <sprite name="up">
-            <bitmap from="geese-up" />
+            <bitmap from="gulls-up" />
           </sprite>
           <sprite name="down">
-            <bitmap from="geese-down" />
+            <bitmap from="gulls-down" />
           </sprite>
           <animation>
             <seconds>0.2</seconds>
@@ -257,35 +258,35 @@
           <velocity><x>-60</x></velocity>
           <collisions>
             <collision edge="horizontal"><wrap /></collision>
-            <collision object="bailey"><die /></collision>
+            <collision object="pim"><die /></collision>
           </collisions>
         </object>
-        <!-- Frostbite Bailey, in his fur hat and parka -->
-        <object name="bailey" class="player">
+        <!-- Pim the penguin -->
+        <object name="pim" class="player">
           <sprite>
-            <bitmap from="bailey" />
+            <bitmap from="pim" />
           </sprite>
           <position><x>110</x><y><subtract><value>shore</value><value>40</value><value>5</value></subtract></y></position>
           <collisions>
             <collision edge="horizontal"><stick /></collision>
             <collision class="floe"><ride /></collision>
-            <collision class="goose"><ride /></collision>
-            <!-- out of play while he sinks (the state sinking) -->
+            <collision class="gull"><ride /></collision>
+            <!-- out of play while it sinks (the state sinking) -->
             <collision class="water" unless="floe">
               <die />
               <play sound="splash" />
-              <set variable="bailey.sank">1</set>
+              <set variable="pim.sank">1</set>
             </collision>
             <collision class="fish">
-              <inc variable="bailey.score">200</inc>
+              <inc variable="pim.score">200</inc>
               <play sound="bonus" />
             </collision>
             <!-- in at the door: the warmth left is a bonus, and the next night -->
             <collision class="door">
-              <inc variable="bailey.score"><multiply><value>thermometer.degrees</value><value>10</value></multiply></inc>
-              <inc variable="bailey.nights" />
-              <set variable="bailey.blocks">0</set>
-              <set variable="bailey.blue">0</set>
+              <inc variable="pim.score"><multiply><value>thermometer.degrees</value><value>10</value></multiply></inc>
+              <inc variable="pim.nights" />
+              <set variable="pim.blocks">0</set>
+              <set variable="pim.blue">0</set>
               <reset object="thermometer" />
               <reset way="next" />
               <enter way="next" />
@@ -318,11 +319,11 @@
         </object>
         <!-- along the top -->
         <object name="score">
-          <sprite><text style="hud"><content>SCORE</content><number>bailey.score</number></text></sprite>
+          <sprite><text style="hud"><content>SCORE</content><number>pim.score</number></text></sprite>
           <position><x>margin</x><y>margin</y></position>
         </object>
         <object name="lives">
-          <sprite><text style="hud"><content>LIVES</content><number>bailey.lives</number></text></sprite>
+          <sprite><text style="hud"><content>LIVES</content><number>pim.lives</number></text></sprite>
           <position><x>230</x><y>margin</y></position>
         </object>
         <object name="degrees">
@@ -343,7 +344,7 @@
             <object name="snow" />
             <object name="water" />
             <group name="ice" />
-            <group name="igloo" />
+            <group name="house" />
             <object name="door" />
           </objects>
         </scene>
@@ -367,41 +368,41 @@
         </scene>
       </scenes>
       <inputs>
-        <input><button>a</button><button>left</button><trigger object="bailey" action="left" /></input>
-        <input><button>d</button><button>right</button><trigger object="bailey" action="right" /></input>
-        <input><button>w</button><button>up</button><trigger object="bailey" action="up" /></input>
-        <input><button>s</button><button>down</button><trigger object="bailey" action="down" /></input>
+        <input><button>a</button><button>left</button><trigger object="pim" action="left" /></input>
+        <input><button>d</button><button>right</button><trigger object="pim" action="right" /></input>
+        <input><button>w</button><button>up</button><trigger object="pim" action="up" /></input>
+        <input><button>s</button><button>down</button><trigger object="pim" action="down" /></input>
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
-        <condition object="bailey" variable="lives">
+        <condition object="pim" variable="lives">
           <atmost>0</atmost>
           <become object="over.message" sprite="lost" />
           <push state="over" />
           <play sound="gameover" />
         </condition>
-        <condition object="bailey" variable="nights">
+        <condition object="pim" variable="nights">
           <atleast>3</atleast>
           <become object="over.message" sprite="won" />
           <push state="over" />
         </condition>
-        <!-- out of warmth: out of play while he freezes (the state frozen) -->
+        <!-- out of warmth: out of play while it freezes (the state frozen) -->
         <condition object="thermometer" variable="degrees">
           <atmost>0</atmost>
-          <trigger object="bailey" action="freeze" />
+          <trigger object="pim" action="freeze" />
           <play sound="freeze" />
           <push state="frozen" />
         </condition>
-        <condition object="bailey" variable="sank"><atleast>1</atleast>
-          <set variable="bailey.sank">0</set>
+        <condition object="pim" variable="sank"><atleast>1</atleast>
+          <set variable="pim.sank">0</set>
           <push state="sinking" />
         </condition>
-        <condition object="bailey" variable="blue">
+        <condition object="pim" variable="blue">
           <atleast>4</atleast>
           <become object="ice" sprite="white" />
-          <dec variable="bailey.blue">4</dec>
+          <dec variable="pim.blue">4</dec>
         </condition>
-        <condition object="bailey" variable="blocks">
+        <condition object="pim" variable="blocks">
           <atleast>15</atleast>
           <reveal object="door" />
         </condition>
@@ -417,11 +418,11 @@
         </timer>
       </timers>
     </state>
-    <!-- in the water: Bailey sinks, everything standing still -->
+    <!-- in the water: Pim sinks, everything standing still -->
     <state name="sinking">
       <objects>
         <object name="sinker">
-          <sprite name="a"><bitmap from="bailey" /></sprite>
+          <sprite name="a"><bitmap from="pim" /></sprite>
           <sprite name="b"><bitmap from="sink-1" /></sprite>
           <sprite name="c"><bitmap from="sink-2" /></sprite>
           <sprite name="d"><bitmap from="sink-3" /></sprite>
@@ -435,7 +436,7 @@
             <frame sprite="d" />
             <frame sprite="e"><seconds>0.6</seconds></frame>
           </animation>
-          <position><x update="live">bailey.x</x><y update="live">bailey.y</y></position>
+          <position><x update="live">pim.x</x><y update="live">pim.y</y></position>
         </object>
       </objects>
       <shows>
@@ -447,15 +448,15 @@
       <timers>
         <timer>
           <after>1.3</after>
-          <dec variable="bailey.lives" />
+          <dec variable="pim.lives" />
           <reset object="thermometer" />
-          <reveal object="bailey" />
+          <reveal object="pim" />
           <reset object="sinker" />
           <pop />
         </timer>
       </timers>
     </state>
-    <!-- out of warmth: Bailey freezes blue and shivers, everything standing still -->
+    <!-- out of warmth: Pim freezes blue and shivers, everything standing still -->
     <state name="frozen">
       <objects>
         <object name="shiver">
@@ -478,7 +479,7 @@
             <frame sprite="b" />
             <frame sprite="a"><seconds>0.4</seconds></frame>
           </animation>
-          <position><x update="live">bailey.x</x><y update="live">bailey.y</y></position>
+          <position><x update="live">pim.x</x><y update="live">pim.y</y></position>
         </object>
       </objects>
       <shows>
@@ -490,9 +491,9 @@
       <timers>
         <timer>
           <after>1.5</after>
-          <dec variable="bailey.lives" />
+          <dec variable="pim.lives" />
           <reset object="thermometer" />
-          <reveal object="bailey" />
+          <reveal object="pim" />
           <reset object="shiver" />
           <pop />
         </timer>
@@ -515,8 +516,8 @@
     <state name="over">
       <objects>
         <object name="message">
-          <sprite name="won"><text style="banner"><content>HOME AND WARM</content><size>90</size><color>yellow</color></text></sprite>
-          <sprite name="lost"><text style="banner"><content>FROZEN SOLID</content><size>90</size></text></sprite>
+          <sprite name="won"><text style="banner"><content>SNUG AT HOME</content><size>90</size><color>yellow</color></text></sprite>
+          <sprite name="lost"><text style="banner"><content>FROZEN SOLID</content><size>90</size><color>cyan</color></text></sprite>
           <position><x><centered /></x><y>230</y></position>
         </object>
         <object name="again">
@@ -533,61 +534,63 @@
     </state>
   </states>
   <sounds>
-    <sound name="jump" wave="square">
-      <volume>0.15</volume>
-      <note pitch="C5" to="C6">0.08</note>
+    <sound name="jump" wave="triangle">
+      <volume>0.25</volume>
+      <note pitch="E5" to="B5">0.08</note>
     </sound>
-    <sound name="block" wave="triangle">
+    <sound name="block" wave="sine">
       <volume>0.4</volume>
-      <note pitch="G5">0.05</note>
-      <note pitch="C6">0.08</note>
+      <note pitch="A5">0.05</note>
+      <note pitch="E6">0.08</note>
     </sound>
     <sound name="splash" wave="noise">
       <volume>0.4</volume>
-      <note pitch="5000" to="300">0.5</note>
+      <note pitch="3500" to="200">0.6</note>
     </sound>
-    <sound name="freeze" wave="sine">
+    <sound name="freeze" wave="triangle">
       <volume>0.4</volume>
-      <note pitch="E6" to="E4">0.8</note>
+      <note pitch="B6" to="B4">0.9</note>
     </sound>
-    <sound name="bonus" wave="square">
-      <volume>0.2</volume>
-      <note pitch="C6">0.05</note>
-      <note pitch="E6">0.05</note>
-      <note pitch="G6">0.1</note>
+    <sound name="bonus" wave="sine">
+      <volume>0.3</volume>
+      <note pitch="D6">0.05</note>
+      <note pitch="F#6">0.05</note>
+      <note pitch="A6">0.1</note>
     </sound>
-    <sound name="home" wave="square">
-      <volume>0.2</volume>
-      <note pitch="C5">0.1</note>
-      <note pitch="E5">0.1</note>
-      <note pitch="G5">0.1</note>
-      <note pitch="C6">0.1</note>
-      <note pitch="G5">0.1</note>
-      <note pitch="C6">0.3</note>
+    <!-- home: a little waltz -->
+    <sound name="home" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="D5">0.15</note>
+      <note pitch="F#5">0.1</note>
+      <note pitch="A5">0.1</note>
+      <note pitch="D6">0.15</note>
+      <note pitch="A5">0.1</note>
+      <note pitch="D6">0.3</note>
     </sound>
-    <sound name="gameover" wave="triangle">
+    <sound name="gameover" wave="sine">
       <volume>0.4</volume>
-      <note pitch="G4">0.25</note>
-      <note pitch="E4">0.25</note>
-      <note pitch="C4" to="C3">0.7</note>
+      <note pitch="F4">0.3</note>
+      <note pitch="D4">0.3</note>
+      <note pitch="A3" to="D3">0.8</note>
     </sound>
   </sounds>
   <pictures>
+    <!-- Pim sinking, a picture at a time -->
     <bitmap name="sink-1">
       <row>......</row>
       <row>......</row>
       <row>......</row>
-      <row>..bb..</row>
-      <row>.bbbb.</row>
-      <row>.ffff.</row>
-      <row>..ff..</row>
+      <row>..**..</row>
       <row>.****.</row>
-      <row>******</row>
-      <row>f.**.f</row>
+      <row>.*ww*.</row>
+      <row>..oo..</row>
+      <row>.*ww*.</row>
+      <row>**ww**</row>
+      <row>**ww**</row>
       <scale>4</scale>
-      <color>orange</color>
-      <color char="b">brown</color>
-      <color char="f">yellow</color>
+      <color>grey</color>
+      <color char="w">white</color>
+      <color char="o">orange</color>
     </bitmap>
     <bitmap name="sink-2">
       <row>......</row>
@@ -596,14 +599,14 @@
       <row>......</row>
       <row>......</row>
       <row>......</row>
-      <row>..bb..</row>
-      <row>.bbbb.</row>
-      <row>.ffff.</row>
-      <row>..ff..</row>
+      <row>..**..</row>
+      <row>.****.</row>
+      <row>.*ww*.</row>
+      <row>..oo..</row>
       <scale>4</scale>
-      <color>orange</color>
-      <color char="b">brown</color>
-      <color char="f">yellow</color>
+      <color>grey</color>
+      <color char="w">white</color>
+      <color char="o">orange</color>
     </bitmap>
     <bitmap name="sink-3">
       <row>......</row>
@@ -614,12 +617,12 @@
       <row>......</row>
       <row>......</row>
       <row>......</row>
-      <row>..bb..</row>
-      <row>.bbbb.</row>
+      <row>..**..</row>
+      <row>.****.</row>
       <scale>4</scale>
-      <color>orange</color>
-      <color char="b">brown</color>
-      <color char="f">yellow</color>
+      <color>grey</color>
+      <color char="w">white</color>
+      <color char="o">orange</color>
     </bitmap>
     <bitmap name="sink-4">
       <row>......</row>
@@ -633,112 +636,118 @@
       <row>......</row>
       <row>......</row>
       <scale>4</scale>
-      <color>orange</color>
-      <color char="b">brown</color>
-      <color char="f">yellow</color>
+      <color>grey</color>
+      <color char="w">white</color>
+      <color char="o">orange</color>
     </bitmap>
+    <!-- Pim frozen, shivering from side to side -->
     <bitmap name="frozen-a">
-      <row>..bb...</row>
-      <row>.bbbb..</row>
-      <row>.ffff..</row>
-      <row>..ff...</row>
+      <row>..**...</row>
       <row>.****..</row>
-      <row>******.</row>
-      <row>f.**.f.</row>
-      <row>.****..</row>
-      <row>.b..b..</row>
-      <row>bb..bb.</row>
+      <row>.*ww*..</row>
+      <row>..oo...</row>
+      <row>.*ww*..</row>
+      <row>**ww**.</row>
+      <row>**ww**.</row>
+      <row>.*ww*..</row>
+      <row>..**...</row>
+      <row>oo..oo.</row>
       <scale>4</scale>
       <color>cyan</color>
-      <color char="b">blue</color>
-      <color char="f">white</color>
+      <color char="w">white</color>
+      <color char="o">blue</color>
     </bitmap>
     <bitmap name="frozen-b">
-      <row>...bb..</row>
-      <row>..bbbb.</row>
-      <row>..ffff.</row>
-      <row>...ff..</row>
+      <row>...**..</row>
       <row>..****.</row>
-      <row>.******</row>
-      <row>.f.**.f</row>
-      <row>..****.</row>
-      <row>..b..b.</row>
-      <row>.bb..bb</row>
+      <row>..*ww*.</row>
+      <row>...oo..</row>
+      <row>..*ww*.</row>
+      <row>.**ww**</row>
+      <row>.**ww**</row>
+      <row>..*ww*.</row>
+      <row>...**..</row>
+      <row>.oo..oo</row>
       <scale>4</scale>
       <color>cyan</color>
-      <color char="b">blue</color>
-      <color char="f">white</color>
+      <color char="w">white</color>
+      <color char="o">blue</color>
     </bitmap>
+    <!-- a row of floes, white and landed on -->
     <bitmap name="ice-white">
-      <row>.******..******..*****.</row>
+      <row>..*.**...**.**...*.**..</row>
       <row>*******.*******.*******</row>
       <row>ccccccc.ccccccc.ccccccc</row>
-      <row>.ccccc...ccccc...ccccc.</row>
+      <row>..ccc.....ccc.....ccc..</row>
       <scale>5</scale>
       <color>white</color>
-      <color char="c">cyan</color>
+      <color char="c">lightgrey</color>
     </bitmap>
     <bitmap name="ice-blue">
-      <row>.******..******..*****.</row>
+      <row>..*.**...**.**...*.**..</row>
       <row>*******.*******.*******</row>
       <row>ccccccc.ccccccc.ccccccc</row>
-      <row>.ccccc...ccccc...ccccc.</row>
+      <row>..ccc.....ccc.....ccc..</row>
       <scale>5</scale>
-      <color>blue</color>
-      <color char="c">darkblue</color>
+      <color>cyan</color>
+      <color char="c">blue</color>
     </bitmap>
+    <!-- the thermometer -->
     <bitmap name="thermometer">
-      <row>.ww.</row>
-      <row>.w*.</row>
-      <row>.w*.</row>
-      <row>.w*.</row>
-      <row>****</row>
-      <row>****</row>
+      <row>..w.</row>
+      <row>.w*w</row>
+      <row>.w*w</row>
+      <row>.w*w</row>
+      <row>w**w</row>
+      <row>.**.</row>
       <scale>4</scale>
       <color>red</color>
       <color char="w">lightgrey</color>
     </bitmap>
-    <bitmap name="geese-up">
+    <!-- a gull, wings up and down -->
+    <bitmap name="gulls-up">
       <row>*......*</row>
-      <row>.*....*.</row>
-      <row>..****o.</row>
-      <row>...**...</row>
-      <scale>4</scale>
-      <color>lightgrey</color>
-      <color char="o">orange</color>
-    </bitmap>
-    <bitmap name="geese-down">
+      <row>.**..**.</row>
+      <row>...***o.</row>
       <row>........</row>
-      <row>..****o.</row>
-      <row>.*.**.*.</row>
+      <scale>4</scale>
+      <color>white</color>
+      <color char="o">yellow</color>
+    </bitmap>
+    <bitmap name="gulls-down">
+      <row>........</row>
+      <row>...***o.</row>
+      <row>.**..**.</row>
       <row>*......*</row>
       <scale>4</scale>
-      <color>lightgrey</color>
-      <color char="o">orange</color>
+      <color>white</color>
+      <color char="o">yellow</color>
     </bitmap>
+    <!-- the fish -->
     <bitmap name="fish">
-      <row>.***..*</row>
-      <row>*k*****</row>
-      <row>.***..*</row>
-      <scale>4</scale>
-      <color>green</color>
-      <color char="k">black</color>
-    </bitmap>
-    <bitmap name="bailey">
-      <row>..bb..</row>
-      <row>.bbbb.</row>
-      <row>.ffff.</row>
-      <row>..ff..</row>
-      <row>.****.</row>
-      <row>******</row>
-      <row>f.**.f</row>
-      <row>.****.</row>
-      <row>.b..b.</row>
-      <row>bb..bb</row>
+      <row>..**..*</row>
+      <row>k*****.</row>
+      <row>..**..*</row>
       <scale>4</scale>
       <color>orange</color>
-      <color char="b">brown</color>
-      <color char="f">yellow</color>
+      <color char="k">black</color>
+    </bitmap>
+    <!-- Pim -->
+    <bitmap name="pim">
+      <row>..**..</row>
+      <row>.****.</row>
+      <row>.*ww*.</row>
+      <row>..oo..</row>
+      <row>.*ww*.</row>
+      <row>**ww**</row>
+      <row>**ww**</row>
+      <row>.*ww*.</row>
+      <row>..**..</row>
+      <row>oo..oo</row>
+      <scale>4</scale>
+      <color>grey</color>
+      <color char="w">white</color>
+      <color char="o">orange</color>
     </bitmap>
   </pictures>
 </game>
