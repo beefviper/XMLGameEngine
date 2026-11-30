@@ -11,7 +11,7 @@ What is next, and nothing else. The ordered tasks come first, each written to be
 
 One task at a time, top to bottom. A task's steps are done in their own order, and the tests are green after every step. Where a line says "steps 1 to 4", the rest of that task comes back further down.
 
-[G1](#g1-an-original-for-every-copied-game), a game a step, then A5 goes on. [F9](#f9-sound-files) waits on the author.
+[G1](#g1-an-original-for-every-copied-game) is done, all 34 steps; A5 goes on. [F9](#f9-sound-files) waits on the author.
 
 **Under way:** [A5](#a5-a-game-written-out-as-if-by-hand), the stand-alone generator, a game a step. It writes `volley_min`, `volley`, `brickbat`, `cometrun`, `embers`, `hedgehop`, `lilyrun`, `prismfall`, `snake`, `crates`, `doubles` and `minefield`; the author reads Minefield's output next.
 
