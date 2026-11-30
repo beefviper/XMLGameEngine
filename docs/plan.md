@@ -91,7 +91,7 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 | [x] 13 | `astrosmash` | `rockfall` | rocks and spinners falling on a sliding base |
 | [x] 14 | `demonattack` | `nightwings` | waves of moths that fire back and split |
 | [x] 15 | `galaxian` | `swarmdive` | a swaying hive of hornets diving with escorts |
-| [ ] 16 | `megamania` | `junkstorm` | eight wrapping waves of space junk |
+| [x] 16 | `megamania` | `junkstorm` | eight wrapping waves of space junk |
 | [ ] 17 | `atlantis` | `coralkeep` | an undersea keep firing from three posts |
 | [ ] 18 | `missilecommand` | `skyshield` | a sight launching counter-shots over towns |
 | [ ] 19 | `depthcharge` | `subhunt` | a ship dropping charges on submarines |

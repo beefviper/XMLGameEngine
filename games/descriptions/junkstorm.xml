@@ -1,65 +1,62 @@
-<!-- megamania.xml -->
+<!-- junkstorm.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Oct 7, 2026 -->
+<!-- date: Nov 29, 2026 -->
 
 <!--
-  Megamania, after Activision's 1982 Atari 2600 game. Your blaster slides
-  along the bottom of the screen and fires up at eight waves of strange
-  things that sweep across the sky and drop bombs: hamburgers, cookies, bugs,
-  radial tires, diamonds, steam irons, bow ties and space dice, each worth
-  more than the last. All the while your energy bar runs down; shoot the
-  whole wave before it is gone, and what is left of it is a bonus. A bomb,
-  anything you fly into, or running out of energy costs a blaster; three
-  blasters. Clear the eight waves to win.
+  Junk Storm: a salvage tug drifts along the bottom of an orbit full of
+  rubbish and zaps eight waves of junk that sweep across the sky dripping
+  oil: bolts, soup cans, spanners, gears, light bulbs, old boots, umbrellas
+  and rubber ducks, each worth more than the last. All the while the tug's
+  fuel runs down; zap the whole wave before it is gone, and what is left of
+  it is a bonus. A drip, anything you fly into, or running out of fuel
+  costs a tug; three tugs. Clear the eight waves to win.
 
-  A and D (or the arrows) slide, Space fires, Pause pauses.
+  A and D (or the arrows) slide, Space zaps, Pause pauses.
 
   How it is written:
-  * The eight waves are the <scenes> of the playing state. The blaster, its
-    shot, the energy bar and the numbers along the top are the state's own
-    objects, there in every wave. The bomb is a piece, so each wave has
-    the bombs its enemies drop.
+  * The eight waves are the <scenes> of the playing state. The tug, its
+    zap, the fuel gauge and the numbers along the top are the state's own
+    objects, there in every wave. The drip is a piece, so each wave has
+    the drips its junk lets fall.
   * A wave is a <group> piece of eight, moving with one velocity and
     <wrap />ping round the sides, so the formation goes off one side and
     comes back on the other, and <bounce />ing off the top and bottom (only
     the waves that come down at a slant ever reach them). Each wave takes it
     with a picture of its own and changes its velocity; the heights of its
     two rows and what a hit scores are the wave's <variables>.
-  * Each member drops bombs from under it (<facing>down</facing>, <fire>)
-    on a timer of its own, every few seconds, the wait drawn again each time.
-  * As on the 2600, the shot is steered: its x is update="live", worked
-    out from the blaster's every frame.
-  * The energy is a timer of its own object, named "level", so energy.level
-    is the seconds it has left; when it goes off a blaster is lost, and a
-    <reset object="energy" /> fills it again at the start of each wave and
-    when a blaster is lost another way. The bar is
-    drawn as a green strip with a black cover laid over it, which another
-    timer slides along to where the energy has got to.
+  * Each member drips from under it (<facing>down</facing>, <fire>) on a
+    timer of its own, every few seconds, the wait drawn again each time.
+  * The zap is steered: its x is update="live", worked out from the tug's
+    every frame.
+  * The fuel is a timer of its own object, named "level", so fuel.level is
+    the seconds it has left; when it goes off a tug is lost, and a
+    <reset object="fuel" /> fills it again at the start of each wave and
+    when a tug is lost another way. The gauge is drawn as a green strip with
+    a black cover laid over it, which another timer slides along to where
+    the fuel has got to.
   * A wave's condition that none of it is left (a class counts the wave in
-    play, not the others), named "cleared", scores the energy left and
+    play, not the others), named "cleared", scores the fuel left and
     <enter>s its way "next". The later waves are the first (from=), so they
     have that condition too and say only where "next" leads; the last writes
     a "cleared" of its own, which takes the copied one's place and wins.
   * Paused and over draw the game still underneath (<show state>).
-  * A hit blaster (or one out of energy) <spawn>s a wreck and <die>s: the wreck's burst plays
-    <once /> and <then> counts the loss and <reveal>s it again. What is
-    shot leaves a smaller burst, a "boom", that despawns itself.
-  Not in it: the waves coming round again faster after the eighth, and a
-  blaster for every 10,000 points.
+  * A hit tug (or one out of fuel) <spawn>s a wreck and <die>s: the wreck's
+    burst plays <once /> and <then> counts the loss and <reveal>s it again.
+    What is zapped leaves a smaller burst, a "boom", that despawns itself.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Megamania">
+  <window name="Junk Storm">
     <width>640</width>
     <height>480</height>
   </window>
   <variables>
     <variable name="margin">10</variable>
     <variable name="slide">240</variable>
-    <!-- a member of a wave drops a bomb every drop - 1 to drop + 2 seconds -->
+    <!-- a piece of junk drips every drop - 1 to drop + 2 seconds -->
     <variable name="drop">3</variable>
-    <!-- the energy bar: seconds of energy, and how wide it is drawn -->
+    <!-- the fuel gauge: seconds of fuel, and how wide it is drawn -->
     <variable name="full">45</variable>
     <variable name="barwidth">360</variable>
     <variable name="barleft">
@@ -70,24 +67,24 @@
     </variable>
   </variables>
   <styles>
-    <style name="banner"><size>100</size><color>orange</color></style>
+    <style name="banner"><size>100</size><color>cyan</color></style>
     <style name="line"><size>24</size><color>white</color></style>
     <style name="prompt"><size>40</size></style>
-    <style name="hud"><size>28</size><color>yellow</color></style>
+    <style name="hud"><size>28</size><color>lightgrey</color></style>
   </styles>
   <objects>
-    <!-- one shot at a time, steered with the blaster -->
-    <object name="laser" class="laser">
-      <sprite><rectangle><width>3</width><height>14</height><color>cyan</color></rectangle></sprite>
+    <!-- one zap at a time, steered with the tug -->
+    <object name="zap" class="zap">
+      <sprite><rectangle><width>3</width><height>14</height><color>white</color></rectangle></sprite>
       <position><x update="live"><add><value>player.x</value><value>16.5</value></add></x><y>0</y></position>
       <velocity><y>-540</y></velocity>
       <most>1</most>
       <collisions>
         <collision edge="all"><despawn /></collision>
-        <collision class="enemy"><despawn /></collision>
+        <collision class="junk"><despawn /></collision>
       </collisions>
     </object>
-    <group name="enemies" class="enemy">
+    <group name="junk" class="junk">
       <sprite>
         <bitmap from="wave1" />
       </sprite>
@@ -96,7 +93,7 @@
       <collisions>
         <collision edge="horizontal"><wrap /></collision>
         <collision edge="vertical"><bounce /></collision>
-        <collision object="laser">
+        <collision object="zap">
           <inc variable="player.score">points</inc>
           <play sound="hit" />
           <die />
@@ -104,7 +101,7 @@
         </collision>
       </collisions>
       <timers>
-        <timer><every><random><min><subtract><value>drop</value><value>1</value></subtract></min><max><add><value>drop</value><value>2</value></add></max></random></every><fire object="bomb" /></timer>
+        <timer><every><random><min><subtract><value>drop</value><value>1</value></subtract></min><max><add><value>drop</value><value>2</value></add></max></random></every><fire object="drip" /></timer>
       </timers>
       <member><position><x>40</x><y>row1</y></position></member>
       <member><position><x>200</x><y>row1</y></position></member>
@@ -115,9 +112,9 @@
       <member><position><x>440</x><y>row2</y></position></member>
       <member><position><x>600</x><y>row2</y></position></member>
     </group>
-    <!-- a bomb: six at most -->
-    <object name="bomb" class="bomb">
-      <sprite><rectangle><width>4</width><height>10</height><color>red</color></rectangle></sprite>
+    <!-- a drip of oil: six at most -->
+    <object name="drip" class="drip">
+      <sprite><rectangle><width>4</width><height>8</height><color>purple</color></rectangle></sprite>
       <velocity><y>240</y></velocity>
       <most>6</most>
       <collisions>
@@ -125,7 +122,7 @@
         <collision object="player"><despawn /></collision>
       </collisions>
     </object>
-    <!-- what a hit enemy leaves: a burst that grows and scatters -->
+    <!-- what a zapped piece of junk leaves: a burst that grows and scatters -->
     <object name="boom">
       <sprite name="a"><bitmap from="burst-a" /></sprite>
       <sprite name="b"><bitmap from="burst-b" /></sprite>
@@ -142,7 +139,7 @@
       </animation>
       <most>8</most>
     </object>
-    <!-- the blaster hit or out of energy: it bursts, and only then is it lost -->
+    <!-- the tug hit or out of fuel: it bursts, and only then is it lost -->
     <object name="wreck">
       <sprite name="a"><bitmap from="burst-a" /></sprite>
       <sprite name="b"><bitmap from="burst-b" /></sprite>
@@ -159,8 +156,8 @@
         <frame sprite="d"><seconds>0.4</seconds></frame>
         <then>
           <dec variable="player.lives" />
-          <despawn object="bomb" />
-          <reset object="energy" />
+          <despawn object="drip" />
+          <reset object="fuel" />
           <reveal object="player" />
           <despawn />
         </then>
@@ -179,7 +176,7 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>MEGAMANIA</content></text></sprite>
+          <sprite><text style="banner"><content>JUNK STORM</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-140</offset></centered></y></position>
         </object>
         <group name="help">
@@ -187,8 +184,8 @@
           <padding><y>50</y></padding>
           <sprite><text style="line" /></sprite>
           <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
-          <row number="1"><sprite><text><content>shoot every wave before your energy runs out</content></text></sprite></row>
-          <row number="2"><sprite><text><content>a and d (or the arrows) slide, space fires</content><color>lightgrey</color></text></sprite></row>
+          <row number="1"><sprite><text><content>zap every wave before your fuel runs out</content></text></sprite></row>
+          <row number="2"><sprite><text><content>a and d (or the arrows) slide, space zaps</content><color>lightgrey</color></text></sprite></row>
         </group>
         <object name="start">
           <sprite><text style="prompt"><content>1 to start</content></text></sprite>
@@ -202,18 +199,18 @@
 
     <state name="playing">
       <objects>
-        <!-- the blaster -->
+        <!-- the salvage tug -->
         <object name="player" class="player">
           <sprite>
             <bitmap from="player" />
           </sprite>
           <position><x><centered /></x><y><bottom><offset>40</offset></bottom></y></position>
           <collisions>
-            <!-- touched by its body, not the wingtips and the thin nose -->
+            <!-- touched by its body, not the claw and the skids -->
             <hitbox><horizontal>3</horizontal><top>6</top></hitbox>
             <collision edge="horizontal"><stick /></collision>
-            <collision class="bomb"><trigger action="lose" /></collision>
-            <collision class="enemy"><trigger action="lose" /></collision>
+            <collision class="drip"><trigger action="lose" /></collision>
+            <collision class="junk"><trigger action="lose" /></collision>
           </collisions>
           <actions>
             <!-- out of play while its wreck bursts -->
@@ -224,7 +221,7 @@
             </action>
             <action name="left"><move direction="left">slide</move></action>
             <action name="right"><move direction="right">slide</move></action>
-            <action name="fire"><fire object="laser" /><play sound="fire" /></action>
+            <action name="fire"><fire object="zap" /><play sound="fire" /></action>
           </actions>
           <variables>
             <variable name="score">0</variable>
@@ -232,11 +229,11 @@
           </variables>
         </object>
 
-        <!-- the energy that runs down, and its bar: a green strip, and a black
+        <!-- the fuel that runs down, and its gauge: a green strip, and a black
              cover over what is spent -->
-        <object name="energy">
+        <object name="fuel">
           <timers>
-            <!-- out of energy: a blaster lost, and the energy filled again -->
+            <!-- out of fuel: a tug lost, and the tank filled again -->
             <timer name="level">
               <after>full</after>
               <trigger object="player" action="lose" />
@@ -257,13 +254,13 @@
           <position><x>margin</x><y>margin</y></position>
         </object>
         <object name="lives">
-          <sprite><text style="hud"><number>player.lives</number><color>red</color></text></sprite>
+          <sprite><text style="hud"><number>player.lives</number><color>cyan</color></text></sprite>
           <position><x><right><offset>margin</offset></right></x><y>margin</y></position>
         </object>
       </objects>
       <scenes>
 
-        <!-- hamburgers, crossing straight over -->
+        <!-- bolts, crossing straight over -->
         <scene name="wave1">
           <ways><way name="next" scene="wave2" /></ways>
           <variables>
@@ -272,22 +269,22 @@
             <variable name="points">20</variable>
           </variables>
           <objects>
-            <group name="enemies" />
+            <group name="junk" />
           </objects>
           <conditions>
-            <condition name="cleared" class="enemy">
+            <condition name="cleared" class="junk">
               <remaining>0</remaining>
-              <inc variable="player.score"><multiply><value>energy.level</value><value>10</value></multiply></inc>
+              <inc variable="player.score"><multiply><value>fuel.level</value><value>10</value></multiply></inc>
               <play sound="wave" />
-              <reset object="energy" />
-              <despawn object="bomb" />
-              <despawn object="laser" />
+              <reset object="fuel" />
+              <despawn object="drip" />
+              <despawn object="zap" />
               <enter way="next" />
             </condition>
           </conditions>
         </scene>
 
-        <!-- cookies, coming down at a slant and bouncing back up -->
+        <!-- soup cans, coming down at a slant and bouncing back up -->
         <scene name="wave2" from="wave1">
           <ways><way name="next" scene="wave3" /></ways>
           <variables>
@@ -296,7 +293,7 @@
             <variable name="points">30</variable>
           </variables>
           <objects>
-            <group name="enemies">
+            <group name="junk">
               <sprite>
                 <bitmap from="wave2" />
               </sprite>
@@ -305,7 +302,7 @@
           </objects>
         </scene>
 
-        <!-- bugs, rushing the other way -->
+        <!-- spanners, rushing the other way -->
         <scene name="wave3" from="wave1">
           <ways><way name="next" scene="wave4" /></ways>
           <variables>
@@ -314,7 +311,7 @@
             <variable name="points">40</variable>
           </variables>
           <objects>
-            <group name="enemies">
+            <group name="junk">
               <sprite>
                 <bitmap from="wave3" />
               </sprite>
@@ -323,7 +320,7 @@
           </objects>
         </scene>
 
-        <!-- radial tires, rolling down at a slant -->
+        <!-- gears, rolling down at a slant -->
         <scene name="wave4" from="wave1">
           <ways><way name="next" scene="wave5" /></ways>
           <variables>
@@ -332,7 +329,7 @@
             <variable name="points">50</variable>
           </variables>
           <objects>
-            <group name="enemies">
+            <group name="junk">
               <sprite>
                 <bitmap from="wave4" />
               </sprite>
@@ -340,7 +337,7 @@
             </group>
           </objects>
         </scene>
-        <!-- diamonds, weaving back the other way -->
+        <!-- light bulbs, weaving back the other way -->
         <scene name="wave5" from="wave1">
           <ways><way name="next" scene="wave6" /></ways>
           <variables>
@@ -349,7 +346,7 @@
             <variable name="points">60</variable>
           </variables>
           <objects>
-            <group name="enemies">
+            <group name="junk">
               <sprite>
                 <bitmap from="wave5" />
               </sprite>
@@ -357,7 +354,7 @@
             </group>
           </objects>
         </scene>
-        <!-- steam irons, pressing straight across -->
+        <!-- old boots, stamping straight across -->
         <scene name="wave6" from="wave1">
           <ways><way name="next" scene="wave7" /></ways>
           <variables>
@@ -366,7 +363,7 @@
             <variable name="points">70</variable>
           </variables>
           <objects>
-            <group name="enemies">
+            <group name="junk">
               <sprite>
                 <bitmap from="wave6" />
               </sprite>
@@ -374,7 +371,7 @@
             </group>
           </objects>
         </scene>
-        <!-- bow ties, flapping down and up -->
+        <!-- umbrellas, flapping down and up -->
         <scene name="wave7" from="wave1">
           <ways><way name="next" scene="wave8" /></ways>
           <variables>
@@ -383,7 +380,7 @@
             <variable name="points">80</variable>
           </variables>
           <objects>
-            <group name="enemies">
+            <group name="junk">
               <sprite>
                 <bitmap from="wave7" />
               </sprite>
@@ -391,7 +388,7 @@
             </group>
           </objects>
         </scene>
-        <!-- space dice, tumbling fast -->
+        <!-- rubber ducks, tumbling fast -->
         <scene name="wave8" from="wave1">
           <variables>
             <variable name="row1">70</variable>
@@ -399,7 +396,7 @@
             <variable name="points">90</variable>
           </variables>
           <objects>
-            <group name="enemies">
+            <group name="junk">
               <sprite>
                 <bitmap from="wave8" />
               </sprite>
@@ -407,9 +404,9 @@
             </group>
           </objects>
           <conditions>
-            <condition name="cleared" class="enemy">
+            <condition name="cleared" class="junk">
               <remaining>0</remaining>
-              <inc variable="player.score"><multiply><value>energy.level</value><value>10</value></multiply></inc>
+              <inc variable="player.score"><multiply><value>fuel.level</value><value>10</value></multiply></inc>
               <play sound="wave" />
               <become object="over.message" sprite="won" />
               <push state="over" />
@@ -424,7 +421,7 @@
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
-        <!-- out of blasters -->
+        <!-- out of tugs -->
         <condition object="player" variable="lives">
           <atmost>0</atmost>
           <become object="over.message" sprite="lost" />
@@ -437,7 +434,7 @@
             <value>barleft</value>
             <value>
               <divide>
-                <value><multiply><value>barwidth</value><value>energy.level</value></multiply></value>
+                <value><multiply><value>barwidth</value><value>fuel.level</value></multiply></value>
                 <value>full</value>
               </divide>
             </value>
@@ -464,7 +461,7 @@
     <state name="over">
       <objects>
         <object name="message">
-          <sprite name="won"><text style="banner"><content>YOU WIN</content><color>green</color></text></sprite>
+          <sprite name="won"><text style="banner"><content>ALL CLEAR</content><color>green</color></text></sprite>
           <sprite name="lost"><text style="banner"><content>GAME OVER</content><color>red</color></text></sprite>
           <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
         </object>
@@ -480,15 +477,18 @@
 
   </states>
   <sounds>
-    <sound name="fire" wave="square"><volume>0.15</volume><note pitch="E6" to="E5">0.07</note></sound>
-    <sound name="hit" wave="noise"><volume>0.3</volume><note pitch="3000" to="300">0.25</note></sound>
-    <sound name="lost" wave="noise"><volume>0.45</volume><note pitch="2000" to="80">0.8</note></sound>
-    <sound name="wave" wave="square">
-      <volume>0.2</volume>
-      <note pitch="C5">0.08</note>
-      <note pitch="E5">0.08</note>
+    <sound name="fire" wave="sine"><volume>0.25</volume><note pitch="C7" to="C6">0.06</note></sound>
+    <!-- junk zapped: a clank -->
+    <sound name="hit" wave="square"><volume>0.15</volume><note pitch="G3" to="D3">0.05</note><note pitch="2500" wave="noise" to="600">0.15</note></sound>
+    <sound name="lost" wave="sawtooth"><volume>0.2</volume><note pitch="A4" to="A1">0.9</note></sound>
+    <!-- a wave cleared, and the start -->
+    <sound name="wave" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="G4">0.08</note>
+      <note pitch="D5">0.08</note>
       <note pitch="G5">0.08</note>
-      <note pitch="C6">0.2</note>
+      <note pitch="F5">0.08</note>
+      <note pitch="G5">0.2</note>
     </sound>
   </sounds>
   <pictures>
@@ -504,8 +504,8 @@
       <row>.........</row>
       <row>.........</row>
       <scale>3</scale>
-      <color>yellow</color>
-      <color char="o">red</color>
+      <color>white</color>
+      <color char="o">cyan</color>
     </bitmap>
     <bitmap name="burst-b">
       <row>.........</row>
@@ -518,8 +518,8 @@
       <row>..*...*..</row>
       <row>.........</row>
       <scale>3</scale>
-      <color>yellow</color>
-      <color char="o">red</color>
+      <color>white</color>
+      <color char="o">cyan</color>
     </bitmap>
     <bitmap name="burst-c">
       <row>*...*...*</row>
@@ -532,8 +532,8 @@
       <row>.*.....*.</row>
       <row>*...*...*</row>
       <scale>3</scale>
-      <color>yellow</color>
-      <color char="o">red</color>
+      <color>cyan</color>
+      <color char="o">lightgrey</color>
     </bitmap>
     <bitmap name="burst-d">
       <row>o.......o</row>
@@ -546,101 +546,108 @@
       <row>.........</row>
       <row>o.......o</row>
       <scale>3</scale>
-      <color>red</color>
-      <color char="o">red</color>
+      <color>lightgrey</color>
+      <color char="o">grey</color>
     </bitmap>
+    <!-- the junk, a picture a wave: a bolt, a soup can, a spanner, a gear, a light bulb, an old boot, an umbrella, a rubber duck -->
     <bitmap name="wave1">
-      <row>..******..</row>
-      <row>.********.</row>
+      <row>***.......</row>
+      <row>****.*.*.*</row>
       <row>**********</row>
-      <row>..........</row>
       <row>**********</row>
-      <row>.********.</row>
+      <row>****.*.*.*</row>
+      <row>***.......</row>
       <scale>3</scale>
-      <color>orange</color>
+      <color>lightgrey</color>
     </bitmap>
     <bitmap name="player">
       <row>.....**.....</row>
-      <row>.....**.....</row>
-      <row>....****....</row>
-      <row>.**.****.**.</row>
+      <row>....*oo*....</row>
+      <row>....*oo*....</row>
+      <row>..********..</row>
+      <row>.**********.</row>
       <row>************</row>
-      <row>************</row>
-      <row>**...**...**</row>
-      <scale>3</scale>
-      <color>lightgrey</color>
-    </bitmap>
-    <bitmap name="wave2">
-      <row>..****..</row>
-      <row>.**.***.</row>
-      <row>****.***</row>
-      <row>*.******</row>
-      <row>***.**.*</row>
-      <row>.******.</row>
-      <row>..****..</row>
-      <scale>3</scale>
-      <color>yellow</color>
-    </bitmap>
-    <bitmap name="wave3">
-      <row>*..*..*..*</row>
-      <row>.*.****.*.</row>
-      <row>..******..</row>
-      <row>.********.</row>
-      <row>*.*....*.*</row>
-      <scale>3</scale>
-      <color>green</color>
-    </bitmap>
-    <bitmap name="wave4">
-      <row>..****..</row>
-      <row>.*.**.*.</row>
-      <row>**.**.**</row>
-      <row>********</row>
-      <row>**.**.**</row>
-      <row>.*.**.*.</row>
-      <row>..****..</row>
-      <scale>3</scale>
-      <color>lightgrey</color>
-    </bitmap>
-    <bitmap name="wave5">
-      <row>....*....</row>
-      <row>...***...</row>
-      <row>..*****..</row>
-      <row>.*******.</row>
-      <row>..*****..</row>
-      <row>...***...</row>
-      <row>....*....</row>
+      <row>**.**..**.**</row>
       <scale>3</scale>
       <color>cyan</color>
+      <color char="o">white</color>
     </bitmap>
-    <bitmap name="wave6">
-      <row>....******</row>
-      <row>...*******</row>
-      <row>..********</row>
-      <row>.*********</row>
-      <row>**********</row>
-      <row>**********</row>
+    <bitmap name="wave2">
+      <row>.******.</row>
+      <row>*......*</row>
+      <row>********</row>
+      <row>*oooooo*</row>
+      <row>*oooooo*</row>
+      <row>********</row>
+      <row>.******.</row>
       <scale>3</scale>
       <color>lightgrey</color>
+      <color char="o">red</color>
+    </bitmap>
+    <bitmap name="wave3">
+      <row>*.......*.</row>
+      <row>**.....***</row>
+      <row>.********.</row>
+      <row>**.....***</row>
+      <row>*.......*.</row>
+      <scale>3</scale>
+      <color>orange</color>
+    </bitmap>
+    <bitmap name="wave4">
+      <row>..*..*..</row>
+      <row>.******.</row>
+      <row>***..***</row>
+      <row>**....**</row>
+      <row>***..***</row>
+      <row>.******.</row>
+      <row>..*..*..</row>
+      <scale>3</scale>
+      <color>gold</color>
+    </bitmap>
+    <bitmap name="wave5">
+      <row>...***...</row>
+      <row>..*****..</row>
+      <row>.***o***.</row>
+      <row>.**o.o**.</row>
+      <row>..*****..</row>
+      <row>...ooo...</row>
+      <row>...ooo...</row>
+      <scale>3</scale>
+      <color>yellow</color>
+      <color char="o">grey</color>
+    </bitmap>
+    <bitmap name="wave6">
+      <row>...****...</row>
+      <row>...****...</row>
+      <row>...****...</row>
+      <row>..*****...</row>
+      <row>.********.</row>
+      <row>oooooooooo</row>
+      <scale>3</scale>
+      <color>brown</color>
+      <color char="o">darkgrey</color>
     </bitmap>
     <bitmap name="wave7">
-      <row>**......**</row>
-      <row>****..****</row>
+      <row>...****...</row>
+      <row>.********.</row>
       <row>**********</row>
-      <row>****..****</row>
-      <row>**......**</row>
+      <row>*.*.**.*.*</row>
+      <row>....*.....</row>
       <scale>3</scale>
       <color>magenta</color>
     </bitmap>
     <bitmap name="wave8">
-      <row>*********</row>
-      <row>*.*****.*</row>
-      <row>*********</row>
-      <row>****.****</row>
-      <row>*********</row>
-      <row>*.*****.*</row>
-      <row>*********</row>
+      <row>...**....</row>
+      <row>..*o**...</row>
+      <row>..****rr.</row>
+      <row>...**....</row>
+      <row>.*******.</row>
+      <row>********.</row>
+      <row>.******..</row>
       <scale>3</scale>
-      <color>white</color>
+      <color>yellow</color>
+      <color char="o">darkgrey</color>
+      <color char="r">orange</color>
     </bitmap>
   </pictures>
 </game>

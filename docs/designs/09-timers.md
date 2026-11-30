@@ -25,7 +25,7 @@ The same workarounds kept appearing, each standing in for something the language
 - Rejected for now: a global **event queue** with named events raised by rules and timers and handled in states (a second way to say "when X, do Y" next to rules and conditions; the likely next step if timers and conditions start chaining). Every shipped event is "after a while" or "when this touches that".
 
 - **Time left:** an object's `<timer name="level">` is also the object's number `energy.level`, its seconds left rounded up to whole seconds, written by `Game::showTimeLeft` each frame it counts.
-  - Need: Megamania's energy was a variable a second timer took down and a condition watched, three parts for one countdown; a game clock or a fuse on screen had the same three.
+  - Need: Junk Storm's fuel was a variable a second timer took down and a condition watched, three parts for one countdown; a game clock or a fuse on screen had the same three.
   - Chosen over a new name form (`energy.timer.level`, or a `<left timer>` text piece): as an ordinary number of the object, text, conditions, checks and values read it with nothing new.
   - Whole seconds rounded up, because the numbers shown are what it is for (a fractional one prints six decimals) and a countdown reads 3, 2, 1.
   - Only an object's timers: a state or a scene has no object to hold the number, and a sprite-less object of the state counts while that state is current, as the state's timers do.

@@ -89,6 +89,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a falling-rocks base shooter | `rockfall` | a sling cart on a canyon floor, boulders, pebbles and chips, spinning burrs, dust clouds, its own pictures and tunes |
 | a winged-waves shooter | `nightwings` | a lantern cart on a moonlit marsh, fluttering moths, luna moths that split into mothlings, hawk moths that singe, spores, its own pictures and tunes |
 | a formation diving shooter | `swarmdive` | a dragonfly at dusk under drifting pollen, a swarm of hornets (queens, guards, wasps, drones) that dives with stings, its own pictures and tunes |
+| a wave shooter of flying junk | `junkstorm` | a salvage tug in a junk-filled orbit, eight waves (bolts, soup cans, spanners, gears, light bulbs, old boots, umbrellas, rubber ducks) dripping oil, fuel for energy, its own pictures and tunes |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs
@@ -141,7 +142,7 @@ The author asked another AI to write three games (a robot-maze shooter, a winged
 
 ### How the list started
 
-The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: Kaboom!, a drifting-rocks shooter (now Void Drift), Space Invaders (since replaced by the original Prism Fall), a winged-waves shooter (now Night Wings), Frogger, Freeway, Frostbite, a robot-maze shooter (now Robot Halls), Super Breakout. The five were a jungle runner (now Vine Run), Missile Command, Combat, Air-Sea Battle and Megamania; the games after them each tried a new word.
+The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: Kaboom!, a drifting-rocks shooter (now Void Drift), Space Invaders (since replaced by the original Prism Fall), a winged-waves shooter (now Night Wings), Frogger, Freeway, Frostbite, a robot-maze shooter (now Robot Halls), Super Breakout. The five were a jungle runner (now Vine Run), Missile Command, Combat, Air-Sea Battle and a wave shooter of flying junk (now Junk Storm); the games after them each tried a new word.
 
 | Game | Written for | Left out |
 |---|---|---|
@@ -149,7 +150,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 | Missile Command | aiming, tethers, waves as scenes | limited missiles, bombers, smart bombs |
 | Combat | headings, thrust, knocks | guided shells, the plane games |
 | Air-Sea Battle | shells at an angle, wrapping lanes | the other games on the cartridge |
-| Megamania | waves by `from=`, an energy timer | faster waves after the eighth |
+| Junk Storm | waves by `from=`, a fuel timer | faster waves after the eighth |
 | Atlantis | named timers and conditions | the bandit bomber |
 | Three Keys | carrying, rooms as scenes | more rooms, a thief that moves things, a magnet |
 | Trick Shot | `<knock>` and `<mass>` | a cue to aim, spin |
@@ -167,7 +168,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 - **Missile Command.** The base `<aim>`s at the sight and fires; each counter-missile trails a `<tether>`. Its burst is an animation tested by pixel. Waves are scenes, each `from=` the one before.
 - **Combat.** One group of tanks with an inner group per player; shells `<knock>` the tank back; pixel tanks bounce off box walls.
 - **Air-Sea Battle.** Guns with a heading, pointed by `<set who="self" variable="heading">`. Plane lanes start off the side they fly in from, so a revealed plane comes back from there.
-- **Megamania.** Eight waves as a `from=` chain. Energy is a named timer (`energy.level`) drawn as a bar.
+- **Junk Storm.** Eight waves as a `from=` chain. Fuel is a named timer (`fuel.level`) drawn as a gauge.
 - **Atlantis.** The third wave keeps the second's scene but replaces its `launch` timer and `quota` condition by name. Ships drop a lane at the right edge; a ship cannot leave the screen first, since `<wrap />` is the only edge rule that waits until it is off.
 - **Three Keys.** One `<carry />` rule for class `item`; trolls wake by a distance holding a flag's test (a condition in a condition). A room's walls in another colour must be written again, since a take replaces a whole sprite.
 - **Trick Shot.** The cue tip has no mass, so its knock sends the white ball at up to twice its speed and passes over other balls.
@@ -196,4 +197,4 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 - **Seaquest:** `<facing>` follows up and down too, so a torpedo would leave upward; it needs a fire kept to left and right.
 - **Dodge 'Em:** cars turning at given corners. **Warlords:** shields sliding round a castle corner.
 - **Keystone Kapers** scrolls; **Starmaster** is first person.
-- Close to one already written: a paddle-steered wave shooter (Megamania with a paddle), a treasure-room crawler (Vine Run's pieces with keys and doors), boxing.
+- Close to one already written: a paddle-steered wave shooter (Junk Storm with a paddle), a treasure-room crawler (Vine Run's pieces with keys and doors), boxing.
