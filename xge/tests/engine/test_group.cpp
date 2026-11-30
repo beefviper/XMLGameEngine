@@ -893,7 +893,7 @@ TEST_CASE("both schema checkers turn away the same mistakes in a group", "[group
 		{ "a group with no name", "descriptions/tankduel.xml", "<group name=\"orange\">", "<group>", "missing required attribute 'name'" },
 		{ "a member in a group of cells", "descriptions/spacerace.xml", "<row><number>1</number><number>5</number><number>9</number>", "<member /><row><number>1</number><number>5</number><number>9</number>", "row" },
 		{ "a member beside a group inside a group", "descriptions/tankduel.xml", "<group name=\"orange\">", "<member /><group name=\"orange\">", "group" },
-		{ "a member's tether that leaves out an end", "descriptions/fishingderby.xml", "<member name=\"rod1\"><position><x>206</x></position></member>",
+		{ "a member's tether that leaves out an end", "descriptions/dockside.xml", "<member name=\"rod1\"><position><x>206</x></position></member>",
 			"<member name=\"rod1\"><sprite><tether from=\"rod1\" /></sprite><position><x>206</x></position></member>", "missing required attribute 'to'" },
 		{ "a cell with no column", "descriptions/spacerace.xml", "<row><number>1</number><number>5</number><number>9</number>", "<cell row=\"1\" /><row><number>1</number><number>5</number><number>9</number>", "missing required attribute 'column'" },
 	};

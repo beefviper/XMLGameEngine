@@ -98,6 +98,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a moon-landing game | `touchdown` | a cargo pod set down on the lit pads of a dusty red world, its own drawing, messages and tunes |
 | a tank duel | `tankduel` | orange and white tanks in a yard of logs and stumps, a two-minute duel, its own tank picture and sounds |
 | an anti-aircraft game | `flaklanes` | two flak guns on a hill at dusk against biplanes, gliders, balloons and gyrocopters, a two-minute round, its own pictures and sounds |
+| a fishing contest | `dockside` | two anglers in rain gear on harbour docks at dawn, herring, bream and grouper, a shark, first to 75 pounds, its own pictures and tunes |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs
@@ -167,7 +168,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 | Hive Breaker | `<seek>` | a ghost of the wasp |
 | Tennis | altitude, shadows, a computer player | serving, the net stopping a low ball |
 | Dark Manor | light and dark | a second treasure to guard, harder floors |
-| Fishing Derby | values read when used, tethers | the shark's dive |
+| a fishing contest (now Dockside) | values read when used, tethers | the shark's dive |
 | Prism Fall's pylons | `<hole>` | shards eating the pylons |
 
 ### Decisions in the games
@@ -184,7 +185,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 - **Hive Breaker.** The haze is `unless="zone"`. The stinger is out of play until revealed, so its action does nothing before.
 - **Tennis.** Each racket's rule checks the ball's `altitude`. Points are said with `<choose>`.
 - **Dark Manor.** Light is a variable a match sets and a timer burns down. Floors are map scenes with stairs as ways.
-- **Fishing Derby.** The hook's `line` goes 0, 1, 2 so a rising hook takes no second fish; hooks are written before fish so their rule runs first.
+- **The fishing contest (now Dockside).** The hook's `line` goes 0, 1, 2 so a rising hook takes no second fish; hooks are written before fish so their rule runs first.
 
 ### Cellar Pests
 

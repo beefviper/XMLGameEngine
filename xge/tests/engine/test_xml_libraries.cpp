@@ -115,9 +115,9 @@ TEST_CASE("every XML library loads these games the same: darkmanor, frogger, sky
 	for (const char* game : { "darkmanor", "frogger", "skyshield", "snowhouse" }) { loadsTheSame(game); }
 }
 
-TEST_CASE("every XML library loads these games the same: trickshot, fishingderby, hivebreaker, coralkeep", "[.long][xml_format][backends]")
+TEST_CASE("every XML library loads these games the same: trickshot, dockside, hivebreaker, coralkeep", "[.long][xml_format][backends]")
 {
-	for (const char* game : { "trickshot", "fishingderby", "hivebreaker", "coralkeep" }) { loadsTheSame(game); }
+	for (const char* game : { "trickshot", "dockside", "hivebreaker", "coralkeep" }) { loadsTheSame(game); }
 }
 
 TEST_CASE("an element knows the line its tag starts on", "[xml_format][backends][line_numbers]")

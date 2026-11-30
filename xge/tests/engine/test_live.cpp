@@ -8,7 +8,7 @@
 // it is now, the touch a rule answers), <set>, <spawn> and a <tether>
 // (more of <spawn> in test_spawn.cpp); what an object says update="live"
 // of, worked out again every frame;
-// then played in games/descriptions/fishingderby.xml.
+// then played in games/descriptions/dockside.xml.
 
 #include "scratch.h"
 #include "engine/engine.h"
@@ -303,16 +303,16 @@ TEST_CASE("an object out of play does not act on a key", "[live]")
 	CHECK(copies::count(play.game, "shot") == 1);
 }
 
-TEST_CASE("fishingderby.xml: a fish that bites is claimed by that hook, landed for its worth, and back in its row", "[live][fishingderby]")
+TEST_CASE("dockside.xml: a fish that bites is claimed by that hook, landed for its worth, and back in its row", "[live][dockside]")
 {
-	Played play("descriptions/fishingderby.xml");
+	Played play("descriptions/dockside.xml");
 	play.tap(KeyCode::Num1);
 	REQUIRE(play.state() == "playing");
 
-	// Keep the shark well away, and put the hook just over the first cod.
+	// Keep the shark well away, and put the hook just over the first grouper.
 	play.get("shark").position = { 700, 195 };
 	play.get("shark").velocity = { 0, 0 };
-	Object& fish = play.get("cod.1");
+	Object& fish = play.get("grouper.1");
 	REQUIRE(fish.variable.at("worth") == Approx(6));
 	const Vector2f start = fish.position;
 	Object& hook = play.get("hook1");
@@ -332,50 +332,50 @@ TEST_CASE("fishingderby.xml: a fish that bites is claimed by that hook, landed f
 	CHECK(play.get("right").variable.at("score") == Approx(0));
 	CHECK(play.game.carrying(play.get("hook1")).empty());
 	CHECK(play.get("hook1").variable.at("line") == Approx(0));
-	const Object& again = play.get("cod.1");
+	const Object& again = play.get("grouper.1");
 	CHECK(again.isVisible);
 	CHECK(again.variable.at("by") == Approx(0));
 	CHECK(again.position.y == Approx(start.y).margin(2));
 }
 
-TEST_CASE("fishingderby.xml: a hook on its way up takes no second fish, and the shark eats the one on it", "[live][fishingderby]")
+TEST_CASE("dockside.xml: a hook on its way up takes no second fish, and the shark eats the one on it", "[live][dockside]")
 {
-	Played play("descriptions/fishingderby.xml");
+	Played play("descriptions/dockside.xml");
 	play.tap(KeyCode::Num1);
 	play.get("shark").position = { 700, 195 };
 	play.get("shark").velocity = { 0, 0 };
 
-	Object& cod = play.get("cod.1");
+	Object& grouper = play.get("grouper.1");
 	Object& hook = play.get("hook1");
-	hook.position = { cod.position.x + 10, cod.position.y - 6 };
+	hook.position = { grouper.position.x + 10, grouper.position.y - 6 };
 	play.frames(2);
-	REQUIRE(play.game.carrying(hook) == cod.name);
+	REQUIRE(play.game.carrying(hook) == grouper.name);
 
-	// Reel up through a perch: the hook keeps the cod.
-	Object& perch = play.get("perch.2");
-	perch.position = { hook.position.x - 10, hook.position.y - 30 };
-	perch.velocity = { 0, 0 };
+	// Reel up through a bream: the hook keeps the grouper.
+	Object& bream = play.get("bream.2");
+	bream.position = { hook.position.x - 10, hook.position.y - 30 };
+	bream.velocity = { 0, 0 };
 	play.engine.handleKeyPressed(KeyCode::W);
 	play.frames(20);
 	play.engine.handleKeyReleased(KeyCode::W);
-	CHECK(play.game.carrying(play.get("hook1")) == cod.name);
-	CHECK(play.get("perch.2").variable.at("by") == Approx(0));
+	CHECK(play.game.carrying(play.get("hook1")) == grouper.name);
+	CHECK(play.get("bream.2").variable.at("by") == Approx(0));
 
-	// The shark swims into the cod: gone, back in its row, the hook put back.
+	// The shark swims into the grouper: gone, back in its row, the hook put back.
 	Object& shark = play.get("shark");
-	shark.position = { play.get("cod.1").position.x - 100, play.get("cod.1").position.y - 4 };
+	shark.position = { play.get("grouper.1").position.x - 100, play.get("grouper.1").position.y - 4 };
 	shark.velocity = { 240, 0 };
 	play.frames(30);
 	CHECK(play.game.carrying(play.get("hook1")).empty());
 	CHECK(play.get("hook1").variable.at("line") == Approx(0));
-	CHECK(play.get("cod.1").variable.at("by") == Approx(0));
-	CHECK(play.get("cod.1").position.y == Approx(470).margin(2));
+	CHECK(play.get("grouper.1").variable.at("by") == Approx(0));
+	CHECK(play.get("grouper.1").position.y == Approx(470).margin(2));
 	CHECK(play.get("left").variable.at("score") == Approx(0));
 }
 
-TEST_CASE("fishingderby.xml: the computer takes its hook down and lands what bites", "[live][fishingderby]")
+TEST_CASE("dockside.xml: the computer takes its hook down and lands what bites", "[live][dockside]")
 {
-	Played play("descriptions/fishingderby.xml");
+	Played play("descriptions/dockside.xml");
 	play.tap(KeyCode::Num1);
 	play.get("shark").velocity = { 0, 0 };
 	play.get("shark").position = { 0, 195 };
