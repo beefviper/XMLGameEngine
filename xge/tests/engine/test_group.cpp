@@ -725,7 +725,7 @@ TEST_CASE("a group with groups inside it has no members of its own", "[group][ne
 		ContainsSubstring("group: unexpected element <group>"));
 }
 
-TEST_CASE("lilyrun.xml and spacerace.xml are made of the groups they are written as", "[group][shipped]")
+TEST_CASE("lilyrun.xml and cometrun.xml are made of the groups they are written as", "[group][shipped]")
 {
 	const auto census = [](const char* file)
 	{
@@ -743,14 +743,14 @@ TEST_CASE("lilyrun.xml and spacerace.xml are made of the groups they are written
 	CHECK(lilyrun.at("hazard") == 14 + 1);
 	CHECK(lilyrun.at("nests") == 5);
 
-	// Space Race's debris is a group of 8 columns and 12 rows.
-	const auto race = census("descriptions/spacerace.xml");
+	// Comet Run's comets are a group of 8 columns and 12 rows.
+	const auto race = census("descriptions/cometrun.xml");
 	CHECK(race.at("all") == 107);
-	CHECK(race.at("debris") == 96);
+	CHECK(race.at("comet") == 96);
 	CHECK(race.at("rocket") == 2);
 }
 
-TEST_CASE("every lane of lilyrun is a group of the members it had, and space race's debris a cell for each place", "[group][shipped]")
+TEST_CASE("every lane of lilyrun is a group of the members it had, and comet run's comets a cell for each place", "[group][shipped]")
 {
 	// Lily Run's lanes are laid out in columns, one row each: playing.logrow2.3.1
 	// is the third log of the lane, inside the river group and the lanes group.
@@ -781,11 +781,11 @@ TEST_CASE("every lane of lilyrun is a group of the members it had, and space rac
 	}
 	CHECK(lanes == 15 + 14);
 
-	Game race{ "descriptions/spacerace.xml" };
+	Game race{ "descriptions/cometrun.xml" };
 	for (int row = 1; row <= 12; ++row)
 	{
 		const auto cells = std::count_if(race.getCurrentObjects().begin(), race.getCurrentObjects().end(),
-			[&](const Object& object) { return object.groupName == "playing.debris"
+			[&](const Object& object) { return object.groupName == "playing.comets"
 				&& object.name.str().substr(object.name.str().rfind('.') + 1) == std::to_string(row); });
 		INFO(row);
 		CHECK(cells == 8);
@@ -850,7 +850,7 @@ namespace
 
 TEST_CASE("both schema checkers accept the games written with groups", "[group][schema]")
 {
-	for (const char* file : { "descriptions/lilyrun.xml", "descriptions/spacerace.xml", "descriptions/embers.xml", "descriptions/hedgehop.xml", "descriptions/subhunt.xml", "descriptions/rockfall.xml",
+	for (const char* file : { "descriptions/lilyrun.xml", "descriptions/cometrun.xml", "descriptions/embers.xml", "descriptions/hedgehop.xml", "descriptions/subhunt.xml", "descriptions/rockfall.xml",
 		"descriptions/breakout.xml", "descriptions/prismfall.xml", "descriptions/prismfall2.xml", "descriptions/pong.xml", "descriptions/pong_min.xml",
 		"descriptions/tankduel.xml", "descriptions/baseline.xml", "descriptions/cueball.xml", "descriptions/flaklanes.xml" })
 	{
@@ -887,15 +887,15 @@ TEST_CASE("both schema checkers turn away the same mistakes in a group", "[group
 
 	const Mistake mistakes[] = {
 		{ "a member that gives collisions", "descriptions/tankduel.xml", "<member><position>", "<member><collisions></collisions><position>", "collisions" },
-		{ "a group with something it cannot hold", "descriptions/spacerace.xml", "<columns>8</columns>", "<columns>8</columns><speed />", "speed" },
+		{ "a group with something it cannot hold", "descriptions/cometrun.xml", "<columns>8</columns>", "<columns>8</columns><speed />", "speed" },
 		{ "a member with something it cannot hold", "descriptions/tankduel.xml", "<member><position>", "<member><speed /><position>", "speed" },
-		{ "a position that is not an x and a y", "descriptions/spacerace.xml", "<y>50</y>", "<z>50</z>", "z" },
+		{ "a position that is not an x and a y", "descriptions/cometrun.xml", "<y>50</y>", "<z>50</z>", "z" },
 		{ "a group with no name", "descriptions/tankduel.xml", "<group name=\"orange\">", "<group>", "missing required attribute 'name'" },
-		{ "a member in a group of cells", "descriptions/spacerace.xml", "<row><number>1</number><number>5</number><number>9</number>", "<member /><row><number>1</number><number>5</number><number>9</number>", "row" },
+		{ "a member in a group of cells", "descriptions/cometrun.xml", "<row><number>1</number><number>5</number><number>9</number>", "<member /><row><number>1</number><number>5</number><number>9</number>", "row" },
 		{ "a member beside a group inside a group", "descriptions/tankduel.xml", "<group name=\"orange\">", "<member /><group name=\"orange\">", "group" },
 		{ "a member's tether that leaves out an end", "descriptions/dockside.xml", "<member name=\"rod1\"><position><x>206</x></position></member>",
 			"<member name=\"rod1\"><sprite><tether from=\"rod1\" /></sprite><position><x>206</x></position></member>", "missing required attribute 'to'" },
-		{ "a cell with no column", "descriptions/spacerace.xml", "<row><number>1</number><number>5</number><number>9</number>", "<cell row=\"1\" /><row><number>1</number><number>5</number><number>9</number>", "missing required attribute 'column'" },
+		{ "a cell with no column", "descriptions/cometrun.xml", "<row><number>1</number><number>5</number><number>9</number>", "<cell row=\"1\" /><row><number>1</number><number>5</number><number>9</number>", "missing required attribute 'column'" },
 	};
 
 	for (const Mistake& mistake : mistakes)

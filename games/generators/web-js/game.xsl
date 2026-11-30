@@ -2918,7 +2918,7 @@ function draw() {
 </xsl:text>
   </xsl:template>
 
-  <!-- Words run together, each with a capital: space race SpaceRace. -->
+  <!-- Words run together, each with a capital: comet run CometRun. -->
   <xsl:template name="type-word">
     <xsl:param name="name" />
     <xsl:variable name="camel">

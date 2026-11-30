@@ -1,11 +1,11 @@
-// spacerace.h
+// cometrun.h
 // XML Game Engine
 // author: beefviper
 // date: Nov 25, 2026
 //
-// What spacerace.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the debris and its
-// wrap, the rockets by keys, a point off the top, a crash by the picture's
+// What cometrun.xml written out must do, whoever wrote it, run on the one
+// windows-cpp writes (test_written_games.cpp): the title, the comets and their
+// wrap, the rockets by keys, a point off the top, a hit by the picture's
 // lit pixels, the clock ending the race, the winner or a draw, a pause and
 // a new game. It shares no code with the engine, so this checks what
 // happens, not every frame.
@@ -21,14 +21,14 @@
 #include <cmath>
 #include <utility>
 
-template <typename SpaceRace>
-void spacerace_plays()
+template <typename CometRun>
+void cometrun_plays()
 {
 	using Key = sf::Keyboard::Key;
 	using Catch::Matchers::WithinAbs;
-	using Screen = decltype(std::declval<const SpaceRace&>().screen());
-	using Sound = typename decltype(std::declval<SpaceRace&>().takeSounds())::value_type;
-	using WinnerLook = decltype(std::declval<SpaceRace&>().winner.look);
+	using Screen = decltype(std::declval<const CometRun&>().screen());
+	using Sound = typename decltype(std::declval<CometRun&>().takeSounds())::value_type;
+	using WinnerLook = decltype(std::declval<CometRun&>().winner.look);
 
 	constexpr float width = 800;
 	constexpr float height = 600;
@@ -40,26 +40,26 @@ void spacerace_plays()
 	constexpr float across = 101; // a piece and its padding, (800 + 8) / 8
 	constexpr float sixtieth = 1.0f / 60; // a step at 60 frames a second
 
-	const auto tap = [](SpaceRace& game, Key key)
+	const auto tap = [](CometRun& game, Key key)
 	{
 		game.key(key, true);
 		game.key(key, false);
 	};
-	const auto frames = [](SpaceRace& game, int count)
+	const auto frames = [](CometRun& game, int count)
 	{
 		for (int i = 0; i < count; ++i) { game.frame(sixtieth); }
 	};
-	const auto heard = [](SpaceRace& game, Sound sound)
+	const auto heard = [](CometRun& game, Sound sound)
 	{
 		const auto sounds = game.takeSounds();
 		return std::find(sounds.begin(), sounds.end(), sound) != sounds.end();
 	};
-	// Racing, with no debris in the way unless a check puts some there.
+	// Racing, with no comets in the way unless a check puts some there.
 	const auto racing = [&]()
 	{
-		SpaceRace game;
+		CometRun game;
 		tap(game, Key::Num1);
-		game.debris.clear();
+		game.comets.clear();
 		game.takeSounds();
 		return game;
 	};
@@ -69,7 +69,7 @@ void spacerace_plays()
 		CHECK_THAT(rocket.position.y, WithinAbs(startY, 0.01));
 	};
 	// Until the clock has sunk out of sight: the frames it took.
-	const auto toTheEnd = [&](SpaceRace& game)
+	const auto toTheEnd = [&](CometRun& game)
 	{
 		int count = 0;
 		while (game.screen() == Screen::Playing && count < 4000)
@@ -82,7 +82,7 @@ void spacerace_plays()
 
 	SECTION("the title waits for 1, and the race is for two")
 	{
-		SpaceRace game;
+		CometRun game;
 		CHECK(game.screen() == Screen::Title);
 		frames(game, 30);
 		tap(game, Key::Space);
@@ -94,14 +94,14 @@ void spacerace_plays()
 
 	SECTION("twelve rows of eight pieces, each row at its own speed")
 	{
-		SpaceRace game;
-		REQUIRE(game.debris.size() == 96);
+		CometRun game;
+		REQUIRE(game.comets.size() == 96);
 		const float speeds[] = { 90, -150, 120, -60 };
 		for (int row = 0; row < 12; ++row)
 		{
 			for (int column = 0; column < 8; ++column)
 			{
-				const auto& piece = game.debris[static_cast<std::size_t>(row * 8 + column)];
+				const auto& piece = game.comets[static_cast<std::size_t>(row * 8 + column)];
 				CHECK_THAT(piece.position.x, WithinAbs(static_cast<float>(column) * across, 0.01));
 				CHECK_THAT(piece.position.y, WithinAbs(50 + static_cast<float>(row) * 32, 0.01));
 				CHECK(piece.size.x == 8);
@@ -114,11 +114,11 @@ void spacerace_plays()
 
 	SECTION("a piece gone off one side comes back in at the other")
 	{
-		SpaceRace game;
+		CometRun game;
 		tap(game, Key::Num1);
-		auto& right = game.debris[0]; // 90 across
+		auto& right = game.comets[0]; // 90 across
 		right.position.x = width - 0.5f;
-		auto& left = game.debris[8]; // -150 across
+		auto& left = game.comets[8]; // -150 across
 		left.position.x = -7.5f;
 		frames(game, 1);
 		CHECK_THAT(right.position.x, WithinAbs(width - 0.5f + 1.5f - width - 8, 0.01));
@@ -126,7 +126,7 @@ void spacerace_plays()
 
 		// and, however long the race, every piece stays within a piece of the window
 		frames(game, 600);
-		for (const auto& piece : game.debris)
+		for (const auto& piece : game.comets)
 		{
 			CHECK(piece.position.x >= -8);
 			CHECK(piece.position.x <= width);
@@ -135,7 +135,7 @@ void spacerace_plays()
 
 	SECTION("the rockets start at the bottom, a quarter in from each side")
 	{
-		SpaceRace game;
+		CometRun game;
 		CHECK(game.rocket1.size.x == rocketWidth);
 		CHECK(game.rocket1.size.y == rocketHeight);
 		atStart(game.rocket1, width / 4 - rocketWidth / 2);
@@ -146,7 +146,7 @@ void spacerace_plays()
 
 	SECTION("W and S fly rocket 1, the arrows rocket 2, and the bottom holds them")
 	{
-		SpaceRace game = racing();
+		CometRun game = racing();
 		game.key(Key::W, true);
 		game.key(Key::Down, true);
 		frames(game, 60);
@@ -166,7 +166,7 @@ void spacerace_plays()
 
 	SECTION("off the top is a point, and back to the start")
 	{
-		SpaceRace game = racing();
+		CometRun game = racing();
 		game.rocket2.position.y = 2;
 		game.key(Key::Up, true);
 		frames(game, 1);
@@ -177,22 +177,22 @@ void spacerace_plays()
 		atStart(game.rocket2, width * 3 / 4 - rocketWidth / 2);
 	}
 
-	SECTION("debris on a lit pixel sends a rocket back, its points kept")
+	SECTION("a comet on a lit pixel sends a rocket back, its points kept")
 	{
-		SpaceRace game = racing();
+		CometRun game = racing();
 		game.rocket1.score = 3;
 		game.rocket1.position.y = 300;
 
 		// the picture's top left pixel is dark: a piece there misses
-		game.debris.push_back({ { game.rocket1.position.x - 6, 300 - 2 }, {}, { 8, 4 } });
+		game.comets.push_back({ { game.rocket1.position.x - 6, 300 - 2 }, {}, { 8, 4 } });
 		frames(game, 1);
 		CHECK_THAT(game.rocket1.position.y, WithinAbs(300, 0.01));
-		CHECK_FALSE(heard(game, Sound::Crash));
+		CHECK_FALSE(heard(game, Sound::Smash));
 
 		// its nose is lit
-		game.debris.back().position = { game.rocket1.position.x + 2 * pixel, 300 };
+		game.comets.back().position = { game.rocket1.position.x + 2 * pixel, 300 };
 		frames(game, 1);
-		CHECK(heard(game, Sound::Crash));
+		CHECK(heard(game, Sound::Smash));
 		atStart(game.rocket1, width / 4 - rocketWidth / 2);
 		CHECK(game.rocket1.score == 3);
 		atStart(game.rocket2, width * 3 / 4 - rocketWidth / 2);
@@ -200,7 +200,7 @@ void spacerace_plays()
 
 	SECTION("the clock sinks out of sight in a minute, and the race is over")
 	{
-		SpaceRace game = racing();
+		CometRun game = racing();
 		CHECK_THAT(game.clock.position.y, WithinAbs(0, 0.01));
 		CHECK_THAT(game.clock.size.y, WithinAbs(height, 0.01));
 		frames(game, 1800);
@@ -214,7 +214,7 @@ void spacerace_plays()
 
 	SECTION("the most points win, and the same is a draw")
 	{
-		SpaceRace game = racing();
+		CometRun game = racing();
 		toTheEnd(game);
 		frames(game, 2);
 		CHECK(game.winner.look == WinnerLook::Draw);
@@ -241,7 +241,7 @@ void spacerace_plays()
 
 	SECTION("Pause stops the race until Pause again")
 	{
-		SpaceRace game = racing();
+		CometRun game = racing();
 		game.key(Key::W, true);
 		frames(game, 10);
 		tap(game, Key::Pause);
@@ -259,7 +259,7 @@ void spacerace_plays()
 
 	SECTION("Space after the race is a new game, from the title")
 	{
-		SpaceRace game = racing();
+		CometRun game = racing();
 		game.rocket1.score = 2;
 		toTheEnd(game);
 		frames(game, 1);
@@ -271,6 +271,6 @@ void spacerace_plays()
 		CHECK(game.rocket1.score == 0);
 		CHECK(game.winner.look == WinnerLook::Draw);
 		CHECK_THAT(game.clock.position.y, WithinAbs(0, 0.01));
-		CHECK(game.debris.size() == 96);
+		CHECK(game.comets.size() == 96);
 	}
 }

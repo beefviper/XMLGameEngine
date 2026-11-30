@@ -18,7 +18,7 @@ Every game was written to try the language: what each one forced, in three parts
 |---|---|---|---|
 | Pong, Breakout, a fleet shooter | the core: bounce, stick, die, fire, lockstep | `<deflect>`, bitmaps, animation, SVG sprites, enemy fire | Breakout's two-hit row and marching block (kept in tests) |
 | a road-and-river crossing (now Lily Run) | hazards, loops, riding, lives, one-step moves | `dec`, `atmost`, `hop`, `wrap`, `ride`, `unless`, verbs in object rules, colours | snapping hazards, a stray to rescue, insects, speed-up |
-| Space Race, a chicken-crossing game (now Hedgehop) | a second game on the same words | nothing | lives in Hedgehop (kept apart from the crossing) |
+| a rockets-through-debris race (now Comet Run), a chicken-crossing game (now Hedgehop) | a second game on the same words | nothing | lives in Hedgehop (kept apart from the crossing) |
 | Sparring | a reach that exists only on some frames | a `<hitbox>` on a `<frame>`, hitbox names, `hitbox=` and `by=`, mirrored shape hitboxes | key sequences, hit-stun, rounds, a computer boxer |
 | Embers | `<random>` in a group; states that differ only in what they show | timers, `<facing>` fire, `<reset object>` in a rule | speed-up within a wave |
 | Sub Hunt | many barrels against a clock | nothing | the charges' depth setting |
@@ -105,6 +105,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a road-and-river crossing | `lilyrun` | a duckling over a road and a river of logs and sinking lily pads to five nests in the reeds, its own pictures and tunes |
 | a two-player road crossing | `hedgehop` | two hedgehogs across ten lanes of cars, buses and lorries between meadows, a two-minute clock, its own pictures and sounds |
 | a bucket-catching game | `embers` | a fire imp on a barn's ridge at night flicking embers down, three pails of water to catch them, eight waves, its own pictures and sounds |
+| a rockets-through-debris race | `cometrun` | two rockets through a stream of comets under a dark blue sky, a gold clock bar, its own picture and sounds |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs
@@ -119,7 +120,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 
 - **Pong** follows Atari's arcade: square ball, dashed net, first to eleven, faster at the fourth and twelfth hit.
 - **Breakout**: eight rows of fourteen, worth 7, 5, 3, 1, each colour an inner group with its worth and pitch; a `half` paddle look once the ball reaches the top.
-- **Space Race**: twelve rows of debris as one 8 by 12 group; the win screen picks its words by its own conditions.
+- **Comet Run**: twelve rows of comets as one 8 by 12 group; the win screen picks its words by its own conditions.
 
 ## Games written by another AI
 

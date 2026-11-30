@@ -496,9 +496,9 @@ TEST_CASE("Breakout and Lily Run have their sounds, and each is played somewhere
 	hasItsSounds("lilyrun", { "hop", "squash", "splash", "home", "start", "win", "gameover" });
 }
 
-TEST_CASE("Space Race and Hedgehop have their sounds, and each is played somewhere", "[sound][games]")
+TEST_CASE("Comet Run and Hedgehop have their sounds, and each is played somewhere", "[sound][games]")
 {
-	hasItsSounds("spacerace", { "score", "crash", "end" });
+	hasItsSounds("cometrun", { "score", "smash", "end" });
 	hasItsSounds("hedgehop", { "hop", "hit", "cross", "start", "end" });
 }
 

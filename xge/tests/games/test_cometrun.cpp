@@ -1,10 +1,10 @@
-// test_spacerace.cpp
+// test_cometrun.cpp
 // XML Game Engine
 // author: beefviper
 // date: Sept 30, 2026
 //
-// Catch2 tests for games/descriptions/spacerace.xml, played frame by frame by a real
-// xge::Game with no window: two rockets, a group of twelve rows of debris, and a
+// Catch2 tests for games/descriptions/cometrun.xml, played frame by frame by a real
+// xge::Game with no window: two rockets, a group of twelve rows of comets, and a
 // clock bar whose y ends the race. These tests are about the game working, not
 // about anything new.
 //
@@ -30,7 +30,7 @@ namespace
 
 	struct Table
 	{
-		Game game{ "descriptions/spacerace.xml" };
+		Game game{ "descriptions/cometrun.xml" };
 		CommandExecutor executor{ game };
 
 		Table()
@@ -70,16 +70,16 @@ namespace
 	};
 }
 
-TEST_CASE("spacerace.xml loads two rockets, a field of debris and the clock", "[spacerace]")
+TEST_CASE("cometrun.xml loads two rockets, a stream of comets and the clock", "[cometrun]")
 {
 	Table table;
 
-	int debris = 0;
+	int comets = 0;
 	for (const auto& object : table.game.getCurrentObjects())
 	{
-		if (object.objClass == "debris") { ++debris; }
+		if (object.objClass == "comet") { ++comets; }
 	}
-	CHECK(debris == 96);
+	CHECK(comets == 96);
 	CHECK(table.score(1) == 0.0f);
 	CHECK(table.score(2) == 0.0f);
 
@@ -95,7 +95,7 @@ TEST_CASE("spacerace.xml loads two rockets, a field of debris and the clock", "[
 	CHECK(table.game.object("clock").velocity.y * 60.0f == Catch::Approx(600.0f));
 }
 
-TEST_CASE("a held key flies a rocket up and stops at the bottom of the screen", "[spacerace]")
+TEST_CASE("a held key flies a rocket up and stops at the bottom of the screen", "[cometrun]")
 {
 	Table table;
 	const float startY = table.rocket(1).position.y;
@@ -114,19 +114,19 @@ TEST_CASE("a held key flies a rocket up and stops at the bottom of the screen", 
 	CHECK(table.rocket(1).position.y + table.rocket(1).size.y <= 600.0f);
 }
 
-TEST_CASE("a rocket hit by debris goes back to the start", "[spacerace]")
+TEST_CASE("a rocket hit by a comet goes back to the start", "[cometrun]")
 {
 	Table table;
-	const Object& debris = table.game.object("debris.4.5");
+	const Object& comet = table.game.object("comets.4.5");
 
-	table.rocket(2).position = { debris.position.x - 4.0f, debris.position.y - 10.0f };
+	table.rocket(2).position = { comet.position.x - 4.0f, comet.position.y - 10.0f };
 	table.frames(1);
 
 	CHECK(table.atStart(2));
 	CHECK(table.score(2) == 0.0f);
 }
 
-TEST_CASE("the rockets do not hurt each other", "[spacerace]")
+TEST_CASE("the rockets do not hurt each other", "[cometrun]")
 {
 	Table table;
 
@@ -139,11 +139,11 @@ TEST_CASE("the rockets do not hurt each other", "[spacerace]")
 	CHECK(table.rocket(2).position.y == 500.0f);
 }
 
-TEST_CASE("getting off the top scores a point and sends the rocket back", "[spacerace]")
+TEST_CASE("getting off the top scores a point and sends the rocket back", "[cometrun]")
 {
 	Table table;
 
-	// Above the debris, a few frames from the edge.
+	// Above the comets, a few frames from the edge.
 	table.rocket(2).position.y = 10.0f;
 	table.key(2, "up", true);
 	for (int frame = 0; frame < 10 && table.score(2) == 0.0f; ++frame) { table.frames(1); }
@@ -156,7 +156,7 @@ TEST_CASE("getting off the top scores a point and sends the rocket back", "[spac
 	CHECK(table.game.getCurrentState().name == "playing");
 }
 
-TEST_CASE("when the clock runs out, the most crossings win", "[spacerace]")
+TEST_CASE("when the clock runs out, the most crossings win", "[cometrun]")
 {
 	SECTION("the race runs until the bar is gone")
 	{
@@ -205,19 +205,19 @@ TEST_CASE("when the clock runs out, the most crossings win", "[spacerace]")
 	}
 }
 
-TEST_CASE("the debris loops round without losing its spacing", "[spacerace][wrap]")
+TEST_CASE("the comets loop round without losing their spacing", "[cometrun][wrap]")
 {
 	Table table;
 
 	// Eight to a row, a window width plus their own apart: 808 / 8 = 101.
 	const auto spacing = [&](int row)
 	{
-		const Object& first = table.game.object("debris.1." + std::to_string(row));
+		const Object& first = table.game.object("comets.1." + std::to_string(row));
 		const float loop = kWindowWidth + first.size.x;
 		std::vector<float> gaps;
 		for (int column = 2; column <= 8; ++column)
 		{
-			const Object& other = table.game.object("debris." + std::to_string(column) + "." + std::to_string(row));
+			const Object& other = table.game.object("comets." + std::to_string(column) + "." + std::to_string(row));
 			gaps.push_back(std::fmod(other.position.x - first.position.x + 2 * loop, loop));
 		}
 		return gaps;
@@ -230,11 +230,11 @@ TEST_CASE("the debris loops round without losing its spacing", "[spacerace][wrap
 	for (int frame = 0; frame < 2000; ++frame)
 	{
 		table.frames(1);
-		for (const auto& debris : table.game.getCurrentObjects())
+		for (const auto& comet : table.game.getCurrentObjects())
 		{
-			if (debris.objClass != "debris") { continue; }
-			REQUIRE(debris.position.x > -debris.size.x - 4.0f);
-			REQUIRE(debris.position.x < kWindowWidth + 4.0f);
+			if (comet.objClass != "comet") { continue; }
+			REQUIRE(comet.position.x > -comet.size.x - 4.0f);
+			REQUIRE(comet.position.x < kWindowWidth + 4.0f);
 		}
 	}
 
@@ -249,40 +249,40 @@ TEST_CASE("the debris loops round without losing its spacing", "[spacerace][wrap
 	}
 }
 
-TEST_CASE("each state has its own objects: the title, the race, the signs", "[spacerace][states]")
+TEST_CASE("each state has its own objects: the title, the race, the signs", "[cometrun][states]")
 {
-	Game game{ "descriptions/spacerace.xml" };
+	Game game{ "descriptions/cometrun.xml" };
 	game.setCurrentState("title");
 	CHECK(game.isShown(game.object("title")));
 	CHECK_FALSE(game.isShown(game.object("rocket1")));
 
 	game.pushState("playing");
 	CHECK(game.object("rocket1").name == "playing.rocket1");
-	CHECK(game.object("debris.4.5").name == "playing.debris.4.5");
-	CHECK(game.isShown(game.object("debris.4.5")));
+	CHECK(game.object("comets.4.5").name == "playing.comets.4.5");
+	CHECK(game.isShown(game.object("comets.4.5")));
 	CHECK(game.isShown(game.object("score2")));
 	CHECK_FALSE(game.isShown(game.object("title")));
 }
 
-TEST_CASE("paused and the win screen draw the race still underneath", "[spacerace][states]")
+TEST_CASE("paused and the win screen draw the race still underneath", "[cometrun][states]")
 {
 	Table table;
-	Object& debris = table.game.object("debris.4.5"); // row 5: +1.5 a frame
+	Object& comet = table.game.object("comets.4.5"); // row 5: +1.5 a frame
 	Object& clock = table.game.object("clock");
-	const float x = debris.position.x;
+	const float x = comet.position.x;
 	const float y = clock.position.y;
 
 	table.game.pushState("paused");
 	table.frames(30);
-	CHECK(debris.position.x == x);
+	CHECK(comet.position.x == x);
 	CHECK(clock.position.y == y);
-	CHECK(table.game.isStill(debris));
+	CHECK(table.game.isStill(comet));
 	CHECK(table.game.isStill(table.rocket(1)));
 	CHECK(table.game.isShown(table.game.object("paused.paused")));
 	table.game.popState();
 	table.frames(2);
-	CHECK(debris.position.x == Catch::Approx(x + 3.0f));
-	CHECK(table.game.isShown(debris));
+	CHECK(comet.position.x == Catch::Approx(x + 3.0f));
+	CHECK(table.game.isShown(comet));
 
 	table.game.setVariable("rocket2", "score", 2.0f);
 	table.timeUp();

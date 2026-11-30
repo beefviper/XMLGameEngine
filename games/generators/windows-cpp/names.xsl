@@ -12,14 +12,14 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <!-- The class the game is: its window's name, in words run together
-       (Pong, SpaceRace). -->
+       (Pong, CometRun). -->
   <xsl:template name="class-name">
     <xsl:call-template name="type-word">
       <xsl:with-param name="name" select="/game/window/@name" />
     </xsl:call-template>
   </xsl:template>
 
-  <!-- Words run together, each with a capital: space race SpaceRace. -->
+  <!-- Words run together, each with a capital: comet run CometRun. -->
   <xsl:template name="type-word">
     <xsl:param name="name" />
     <xsl:variable name="camel">

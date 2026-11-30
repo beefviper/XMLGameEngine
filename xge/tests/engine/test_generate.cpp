@@ -10,7 +10,7 @@
 // them but no XML library and none of the other libraries. That it plays as
 // the file does, frame by frame, is in test_generated_games.cpp, which
 // compiles it. The windows-cpp target (games/generators/windows-cpp) writes
-// pong_min, pong, breakout, spacerace, embers, hedgehop, lilyrun, prismfall,
+// pong_min, pong, breakout, cometrun, embers, hedgehop, lilyrun, prismfall,
 // snake, crates, doubles and minefield, web-js the same as a page of plain
 // JavaScript each, and web-asm what engine-cpp does for a web page.
 
@@ -312,7 +312,7 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	// main.cpp takes in the game's namespace whole, so a parameter named as a
 	// constant hides it: MSVC warns (C4459), GCC and Clang do not
 	const std::regex constant(R"(constexpr \S+ (\w+) =)");
-	for (const std::string game : { "pong_min", "pong", "breakout", "spacerace", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" })
+	for (const std::string game : { "pong_min", "pong", "breakout", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_names_" + game);
@@ -333,9 +333,9 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	}
 }
 
-TEST_CASE("windows-cpp writes pong_min, pong, breakout, spacerace, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles and minefield as stand-alone SFML games", "[generate]")
+TEST_CASE("windows-cpp writes pong_min, pong, breakout, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles and minefield as stand-alone SFML games", "[generate]")
 {
-	for (const std::string game : { "pong_min", "pong", "breakout", "spacerace", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" })
+	for (const std::string game : { "pong_min", "pong", "breakout", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_" + game);
@@ -400,7 +400,7 @@ TEST_CASE("windows-cpp lists every part of a game it has no words for yet, then 
 	CHECK_FALSE(fs::exists(folder.path / "out"));
 }
 
-TEST_CASE("web-js writes pong_min, pong, breakout, spacerace, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles and minefield as one page of plain JavaScript each that names nothing of the engine", "[generate]")
+TEST_CASE("web-js writes pong_min, pong, breakout, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles and minefield as one page of plain JavaScript each that names nothing of the engine", "[generate]")
 {
 	// a line or two of each, in the page's own words
 	const std::map<std::string, std::vector<std::string>> lines{
@@ -435,15 +435,15 @@ TEST_CASE("web-js writes pong_min, pong, breakout, spacerace, embers, hedgehop, 
 			"\t\tplayer.look = \"half\";\n\t\tplayer.size.x = paddle / 2;",
 			"mouse((event.clientX - area.left) * windowWidth / area.width);",
 			"for (const cell of wall) { box(cell.position.x, cell.position.y, cell.size.x, cell.size.y, brickColors[cell.look]); }" } },
-		{ "spacerace", {
-			"const rocketsPicture = [\"..*..\", \"..*..\", \".***.\"",
+		{ "cometrun", {
+			"const rocketsPicture = [\"..*..\", \".***.\", \".*b*.\"",
 			"const rowSpeeds = [90, -150, 120, -60, 90,",
-			"for (const thing of [clock, rocket1, rocket2, ...debris]) {",
-			"if (cell.velocity.x < 0 && cell.position.x + cell.size.x <= 0) { cell.position.x += windowWidth + cell.size.x; }",
-			"\tfor (const rocket of [rocket1, rocket2]) {\n\t\tfor (const cell of debris) {\n\t\t\tif (touchingPixels(rocket, rocketsPicture, cell)) {",
+			"for (const thing of [clock, rocket1, rocket2, ...comets]) {",
+			"if (comet.velocity.x < 0 && comet.position.x + comet.size.x <= 0) { comet.position.x += windowWidth + comet.size.x; }",
+			"\tfor (const rocket of [rocket1, rocket2]) {\n\t\tfor (const comet of comets) {\n\t\t\tif (touchingPixels(rocket, rocketsPicture, comet)) {",
 			"rocket.position = { ...rocket.start };",
 			"\tif (screen() === \"over\") {\n\t\t// the over screen's own tests, the first that holds\n\t\tif (rocket1.score > rocket2.score) { winner.look = \"player1\"; }",
-			"crash: { hertz: 2500, seconds: 0.35, wave: \"noise\", to: 200, volume: 0.4 },",
+			"smash: { hertz: 1200, seconds: 0.4, wave: \"noise\", to: 80, volume: 0.4 },",
 			"text(winnerText, { ...banner, size: 80 }," } },
 		{ "embers", {
 			"\t{ wave: 2, upto: 50, pace: 180, drop: 0.6, fall: 180, points: 2 },",
@@ -543,7 +543,7 @@ TEST_CASE("web-js writes pong_min, pong, breakout, spacerace, embers, hedgehop, 
 			"case \"flag\": textOnField(square.spot, \"F\", flagStyle); break;",
 			"text(\"flags \" + String(status.flags) + \" of 10\", hud, " } },
 	};
-	const std::map<std::string, std::string> titles{ { "pong_min", "Pong" }, { "pong", "Pong" }, { "breakout", "Breakout" }, { "spacerace", "Space Race" }, { "embers", "Embers" }, { "hedgehop", "Hedgehop" }, { "lilyrun", "Lily Run" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" }, { "minefield", "Minefield" } };
+	const std::map<std::string, std::string> titles{ { "pong_min", "Pong" }, { "pong", "Pong" }, { "breakout", "Breakout" }, { "cometrun", "Comet Run" }, { "embers", "Embers" }, { "hedgehop", "Hedgehop" }, { "lilyrun", "Lily Run" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" }, { "minefield", "Minefield" } };
 	for (const auto& [game, wanted] : lines)
 	{
 		INFO(game);
@@ -595,7 +595,7 @@ TEST_CASE("web-js lists every part of a game it has no words for yet, then stops
 TEST_CASE("the games windows-cpp and web-js cover: the rest stop with their list", "[.long][generate]")
 {
 	// A line here for each game they learn to write (plan A5).
-	const std::set<std::string> covered{ "pong_min", "pong", "breakout", "spacerace", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" };
+	const std::set<std::string> covered{ "pong_min", "pong", "breakout", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" };
 
 	for (const std::string target : { "windows-cpp", "web-js" })
 	{

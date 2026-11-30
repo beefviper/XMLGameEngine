@@ -595,7 +595,7 @@ namespace xge
 			"                       engine's own code with the game's data built in),\n"
 			"                       web-asm (the same, built with Emscripten into one web\n"
 			"                       page), windows-cpp (the game as a person would write\n"
-			"                       it, on SFML 3: Pong, Breakout, Space Race, Embers,\n"
+			"                       it, on SFML 3: Pong, Breakout, Comet Run, Embers,\n"
 			"                       Hedgehop, Lily Run, Prism Fall and Snake for now) or\n"
 			"                       web-js (the same as one web page in plain JavaScript)\n"
 			"  -o, --output <dir>   where --generate writes it (default <game>-<target>)\n"
