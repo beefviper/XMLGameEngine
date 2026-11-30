@@ -4,12 +4,12 @@
 
 ## Groups
 
-- **Problem:** a Frogger lane is three logs sharing shape, speed, row and rule, differing only in start. As separate objects, 42 of Frogger's 59 objects repeated their neighbours.
+- **Problem:** a Lily Run lane is three logs sharing shape, speed, row and rule, differing only in start. As separate objects, 42 of Lily Run's 59 objects repeated their neighbours.
 - **Chosen: a `<group>` beside `<object>`, with one rule: whatever a member leaves out it takes from its group.** Then it must be complete like an object. Position and velocity can come in halves (the group gives `<y>`, each member `<x>`).
 - A member may give its own sprites, animation, position and velocity, never collisions, actions, variables or timers: members act alike, and one that acts differently is an object beside the group.
 - **Members are ordinary objects.** A group is read as one written object per member; the engine remembers only `groupName`. The group's name means every member wherever a name is taken.
 - **A variable names one member.** `variable="dice.kept"` once set a single die quietly (the first, or the player on its turn), so Five Dice kept its holds across turns. Now a group there stops the load: a member is named (`dice.2.kept`, `self.kept`, `players.current.score` for the one on its turn), or `<set group="dice" variable="kept">` sets every member's. The author wanted which members to be said, not guessed; `group=` was his. A range of members, or some by a test, is open until a game needs it.
-- Frogger and Space Race got about 30% smaller.
+- Lily Run and Space Race got about 30% smaller.
 
 | Option | Verdict |
 |---|---|
@@ -32,8 +32,8 @@
 
 ## Groups inside a group
 
-- **Problem:** one rule repeated over unrelated groups: Frogger's ten lanes each wrote the same `<wrap />`.
-- Looked at a group inside a group, and rules on a class. A class does not fit (Frogger's lanes are two classes sharing the wrap) and is a second place behaviour comes from. **Chosen: groups inside a group.**
+- **Problem:** one rule repeated over unrelated groups: Lily Run's ten lanes each wrote the same `<wrap />`.
+- Looked at a group inside a group, and rules on a class. A class does not fit (Lily Run's lanes are two classes sharing the wrap) and is a second place behaviour comes from. **Chosen: groups inside a group.**
 - **From the general to the particular.** A single thing (a half of position, columns, heading, class...) is replaced; a sprite is merged by name; lists add: collision rules run after the outer's, and actions, variables and timers join it, a repeated name replacing.
 - **Names:** members take their innermost group's name (`logrow3.2`), and every enclosing group's name means them too (`outerGroups`). Lockstep blocks are the innermost groups.
 - A group holds members, cells or groups, never two kinds. The schema's `innerGroupType` differs only in allowing partial sprites.

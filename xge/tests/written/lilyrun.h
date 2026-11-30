@@ -1,13 +1,13 @@
-// frogger.h
+// lilyrun.h
 // XML Game Engine
 // author: beefviper
 // date: Nov 27, 2026
 //
-// What frogger.xml written out must do, whoever wrote it, run on the one
+// What lilyrun.xml written out must do, whoever wrote it, run on the one
 // windows-cpp writes (test_written_games.cpp): the title, the lanes of the
 // river and the road and their wrap, a hop a press, being run over, falling
-// in, riding a log and being ridden off the side, the turtles diving, a frog
-// home and a bay filled, the hedge, the clock, the end, a pause and a new
+// in, riding a log and being ridden off the side, the lily pads sinking, a duckling
+// home and a nest filled, the reeds, the clock, the end, a pause and a new
 // game. It shares no code with the engine, so this checks what happens, not
 // every frame.
 
@@ -23,35 +23,35 @@
 #include <map>
 #include <utility>
 
-template <typename Frogger>
-void frogger_plays()
+template <typename LilyRun>
+void lilyrun_plays()
 {
 	using Key = sf::Keyboard::Key;
 	using Catch::Matchers::WithinAbs;
-	using Screen = decltype(std::declval<const Frogger&>().screen());
-	using Sound = typename decltype(std::declval<Frogger&>().takeSounds())::value_type;
-	using Log = typename decltype(std::declval<Frogger&>().river)::value_type;
-	using Car = typename decltype(std::declval<Frogger&>().traffic)::value_type;
-	using PadLook = typename decltype(std::declval<Frogger&>().pads)::value_type::Look;
-	using MessageLook = decltype(std::declval<Frogger&>().message.look);
+	using Screen = decltype(std::declval<const LilyRun&>().screen());
+	using Sound = typename decltype(std::declval<LilyRun&>().takeSounds())::value_type;
+	using Log = typename decltype(std::declval<LilyRun&>().river)::value_type;
+	using Car = typename decltype(std::declval<LilyRun&>().traffic)::value_type;
+	using NestLook = typename decltype(std::declval<LilyRun&>().nests)::value_type::Look;
+	using MessageLook = decltype(std::declval<LilyRun&>().message.look);
 
 	constexpr float width = 624;
 	constexpr float cell = 48;
 	constexpr float sixtieth = 1.0f / 60; // a step at 60 frames a second
-	// where the frog stands in a row: 8 down from the row's top
+	// where the duckling stands in a row: 8 down from the row's top
 	const auto rowY = [](int row) { return static_cast<float>(row) * cell + 8; };
 	constexpr float startX = 6 * cell + 4;
 
-	const auto tap = [](Frogger& game, Key key)
+	const auto tap = [](LilyRun& game, Key key)
 	{
 		game.key(key, true);
 		game.key(key, false);
 	};
-	const auto frames = [](Frogger& game, int count)
+	const auto frames = [](LilyRun& game, int count)
 	{
 		for (int i = 0; i < count; ++i) { game.frame(sixtieth); }
 	};
-	const auto heard = [](Frogger& game, Sound sound)
+	const auto heard = [](LilyRun& game, Sound sound)
 	{
 		const auto sounds = game.takeSounds();
 		return std::find(sounds.begin(), sounds.end(), sound) != sounds.end();
@@ -59,30 +59,30 @@ void frogger_plays()
 	// Playing, with nothing on the river or the road unless a check puts it there.
 	const auto crossing = [&]()
 	{
-		Frogger game;
+		LilyRun game;
 		tap(game, Key::Num1);
 		game.river.clear();
 		game.traffic.clear();
 		game.takeSounds();
 		return game;
 	};
-	// Something under the frog, as long as it, going `speed` across.
-	const auto under = [](const Frogger& game, auto one, float speed)
+	// Something under the duckling, as long as it, going `speed` across.
+	const auto under = [](const LilyRun& game, auto one, float speed)
 	{
-		one.position = game.frog.position;
+		one.position = game.duckling.position;
 		one.size = { 48, 36 };
 		one.velocity = { speed, 0 };
 		return one;
 	};
-	// The frog lost: what is left of it played out, the next one in.
-	const auto nextFrog = [&](Frogger& game)
+	// The duckling lost: what is left of it played out, the next one in.
+	const auto nextFrog = [&](LilyRun& game)
 	{
 		frames(game, 100);
 	};
 
 	SECTION("the title waits for 1")
 	{
-		Frogger game;
+		LilyRun game;
 		CHECK(game.screen() == Screen::Title);
 		tap(game, Key::Space);
 		CHECK(game.screen() == Screen::Title);
@@ -91,9 +91,9 @@ void frogger_plays()
 		CHECK(heard(game, Sound::Start));
 	}
 
-	SECTION("five lanes of logs and turtles and five of traffic, each its own way")
+	SECTION("five lanes of logs and lily pads and five of traffic, each its own way")
 	{
-		Frogger game;
+		LilyRun game;
 		const std::map<int, float> speeds{ { 2, 84 }, { 3, -96 }, { 4, 120 }, { 5, 60 }, { 6, -72 }, { 8, -78 }, { 9, 192 }, { 10, -96 }, { 11, 72 }, { 12, -60 } };
 		std::map<int, int> counts;
 		const auto lane = [&](const auto& one)
@@ -112,7 +112,7 @@ void frogger_plays()
 
 		// however long they go, each stays within its length of the window
 		tap(game, Key::Num1);
-		game.frog.position.y = rowY(7); // on the bank, out of the way
+		game.duckling.position.y = rowY(7); // on the bank, out of the way
 		frames(game, 1200);
 		for (const Log& one : game.river)
 		{
@@ -126,117 +126,117 @@ void frogger_plays()
 		}
 	}
 
-	SECTION("the frog starts at the bottom in the middle, three lives")
+	SECTION("the duckling starts at the bottom in the middle, three lives")
 	{
-		Frogger game;
-		CHECK(game.frog.position.x == startX);
-		CHECK(game.frog.position.y == rowY(13));
-		CHECK(game.frog.lives == 3);
-		CHECK(game.frog.homes == 0);
-		CHECK(game.frog.score == 0);
-		CHECK(game.frog.inPlay);
+		LilyRun game;
+		CHECK(game.duckling.position.x == startX);
+		CHECK(game.duckling.position.y == rowY(13));
+		CHECK(game.duckling.lives == 3);
+		CHECK(game.duckling.homes == 0);
+		CHECK(game.duckling.score == 0);
+		CHECK(game.duckling.inPlay);
 		CHECK(game.clock.time == 40);
-		for (const auto& pad : game.pads) { CHECK(pad.look == PadLook::Empty); }
-		CHECK(game.pads.size() == 5);
+		for (const auto& nest : game.nests) { CHECK(nest.look == NestLook::Empty); }
+		CHECK(game.nests.size() == 5);
 	}
 
 	SECTION("a press is one hop, by W A S D or the arrows, and not out of the window")
 	{
-		Frogger game = crossing();
+		LilyRun game = crossing();
 		tap(game, Key::S);
-		CHECK(game.frog.position.y == rowY(13));
+		CHECK(game.duckling.position.y == rowY(13));
 		CHECK_FALSE(heard(game, Sound::Hop));
 		game.key(Key::W, true);
 		frames(game, 30);
 		game.key(Key::W, false);
-		CHECK(game.frog.position.y == rowY(12));
+		CHECK(game.duckling.position.y == rowY(12));
 		CHECK(heard(game, Sound::Hop));
 		tap(game, Key::Up);
-		CHECK(game.frog.position.y == rowY(11));
+		CHECK(game.duckling.position.y == rowY(11));
 		tap(game, Key::Down);
-		CHECK(game.frog.position.y == rowY(12));
+		CHECK(game.duckling.position.y == rowY(12));
 		tap(game, Key::A);
-		CHECK(game.frog.position.x == startX - cell);
+		CHECK(game.duckling.position.x == startX - cell);
 		tap(game, Key::Right);
 		tap(game, Key::D);
-		CHECK(game.frog.position.x == startX + cell);
+		CHECK(game.duckling.position.x == startX + cell);
 	}
 
-	SECTION("run over: what is left of it, then the next frog and a life less")
+	SECTION("run over: what is left of it, then the next duckling and a life less")
 	{
-		Frogger game = crossing();
-		game.frog.position.y = rowY(10);
+		LilyRun game = crossing();
+		game.duckling.position.y = rowY(10);
 		game.traffic.push_back(under(game, Car{}, 0));
 		frames(game, 1);
-		CHECK_FALSE(game.frog.inPlay);
+		CHECK_FALSE(game.duckling.inPlay);
 		CHECK(game.splats.size() == 1);
 		CHECK(heard(game, Sound::Squash));
 		game.traffic.clear();
 
 		// out of play, a press does nothing
-		const float y = game.frog.position.y;
+		const float y = game.duckling.position.y;
 		tap(game, Key::W);
-		CHECK(game.frog.position.y == y);
-		CHECK(game.frog.lives == 3);
+		CHECK(game.duckling.position.y == y);
+		CHECK(game.duckling.lives == 3);
 
 		frames(game, 60);
-		CHECK_FALSE(game.frog.inPlay);
+		CHECK_FALSE(game.duckling.inPlay);
 		nextFrog(game);
-		CHECK(game.frog.inPlay);
-		CHECK(game.frog.lives == 2);
+		CHECK(game.duckling.inPlay);
+		CHECK(game.duckling.lives == 2);
 		CHECK(game.splats.empty());
-		CHECK(game.frog.position.x == startX);
-		CHECK(game.frog.position.y == rowY(13));
+		CHECK(game.duckling.position.x == startX);
+		CHECK(game.duckling.position.y == rowY(13));
 		CHECK(game.clock.time >= 39);
 	}
 
 	SECTION("a car that only grazes its legs misses it")
 	{
-		Frogger game = crossing();
-		game.frog.position.y = rowY(10);
+		LilyRun game = crossing();
+		game.duckling.position.y = rowY(10);
 		Car car = under(game, Car{}, 0);
 		car.size = { 40, 32 };
-		car.position.x = game.frog.position.x + 40 - 4; // over the tips of its legs
+		car.position.x = game.duckling.position.x + 40 - 4; // over the tips of its legs
 		game.traffic.push_back(car);
 		frames(game, 1);
-		CHECK(game.frog.inPlay);
+		CHECK(game.duckling.inPlay);
 	}
 
 	SECTION("in the water with nothing under it: a splash, and a life less")
 	{
-		Frogger game = crossing();
-		game.frog.position.y = rowY(5);
+		LilyRun game = crossing();
+		game.duckling.position.y = rowY(5);
 		frames(game, 1);
-		CHECK_FALSE(game.frog.inPlay);
+		CHECK_FALSE(game.duckling.inPlay);
 		CHECK(game.splashes.size() == 1);
 		CHECK(heard(game, Sound::Splash));
 		nextFrog(game);
-		CHECK(game.frog.inPlay);
-		CHECK(game.frog.lives == 2);
+		CHECK(game.duckling.inPlay);
+		CHECK(game.duckling.lives == 2);
 		CHECK(game.splashes.empty());
 	}
 
 	SECTION("on a log it is carried along, and safe")
 	{
-		Frogger game = crossing();
-		game.frog.position.y = rowY(4);
+		LilyRun game = crossing();
+		game.duckling.position.y = rowY(4);
 		game.river.push_back(under(game, Log{}, 60));
 		frames(game, 60);
-		CHECK(game.frog.inPlay);
-		CHECK_THAT(game.frog.position.x, WithinAbs(startX + 60, 1.5));
-		CHECK_THAT(game.frog.position.x - game.river.back().position.x, WithinAbs(0, 1.5));
+		CHECK(game.duckling.inPlay);
+		CHECK_THAT(game.duckling.position.x, WithinAbs(startX + 60, 1.5));
+		CHECK_THAT(game.duckling.position.x - game.river.back().position.x, WithinAbs(0, 1.5));
 
 		// and ridden off the side, it is lost
 		frames(game, 240);
-		CHECK_FALSE(game.frog.inPlay);
+		CHECK_FALSE(game.duckling.inPlay);
 		CHECK(game.splats.size() == 1);
 	}
 
-	SECTION("the turtles of the third row dive for a while, and drown a frog on them")
+	SECTION("the lily pads of the third row sink for a while, and drown a duckling on them")
 	{
-		Frogger game;
+		LilyRun game;
 		tap(game, Key::Num1);
-		game.frog.position.y = rowY(7);
+		game.duckling.position.y = rowY(7);
 		const auto row3 = [&]()
 		{
 			for (const Log& one : game.river)
@@ -254,90 +254,90 @@ void frogger_plays()
 		frames(game, 92);
 		CHECK(row3() == up);
 
-		// a frog on one that is under goes in
-		Frogger other = crossing();
-		other.frog.position.y = rowY(3);
-		Log turtle = under(other, Log{}, 0);
-		turtle.look = down;
-		other.river.push_back(turtle);
+		// a duckling on one that is under goes in
+		LilyRun other = crossing();
+		other.duckling.position.y = rowY(3);
+		Log lily = under(other, Log{}, 0);
+		lily.look = down;
+		other.river.push_back(lily);
 		frames(other, 1);
-		CHECK_FALSE(other.frog.inPlay);
+		CHECK_FALSE(other.duckling.inPlay);
 		CHECK(other.splashes.size() == 1);
 
 		// and on one that is up, it is safe
-		Frogger safe = crossing();
-		safe.frog.position.y = rowY(3);
-		turtle = under(safe, Log{}, 0);
-		turtle.look = up;
-		safe.river.push_back(turtle);
+		LilyRun safe = crossing();
+		safe.duckling.position.y = rowY(3);
+		lily = under(safe, Log{}, 0);
+		lily.look = up;
+		safe.river.push_back(lily);
 		frames(safe, 10);
-		CHECK(safe.frog.inPlay);
+		CHECK(safe.duckling.inPlay);
 	}
 
-	SECTION("a frog in an empty bay is home: points, the bay filled, the next frog")
+	SECTION("a duckling in an empty nest is home: points, the nest filled, the next duckling")
 	{
-		Frogger game = crossing();
+		LilyRun game = crossing();
 		frames(game, 1);
-		game.frog.position.y = rowY(2);
+		game.duckling.position.y = rowY(2);
 		game.river.push_back(under(game, Log{}, 0));
 		tap(game, Key::W);
 		frames(game, 1);
-		CHECK(game.frog.homes == 1);
-		CHECK(game.frog.score == 50 + 10 * 40);
-		CHECK(game.pads[2].look == PadLook::Home);
-		CHECK(game.frog.inPlay);
-		CHECK(game.frog.position.y == rowY(13));
-		CHECK(game.frog.lives == 3);
+		CHECK(game.duckling.homes == 1);
+		CHECK(game.duckling.score == 50 + 10 * 40);
+		CHECK(game.nests[2].look == NestLook::Home);
+		CHECK(game.duckling.inPlay);
+		CHECK(game.duckling.position.y == rowY(13));
+		CHECK(game.duckling.lives == 3);
 		CHECK(heard(game, Sound::Home));
 	}
 
-	SECTION("a bay already filled, or the hedge, loses the frog")
+	SECTION("a nest already filled, or the reeds, loses the duckling")
 	{
-		Frogger game = crossing();
-		game.pads[2].look = PadLook::Home;
-		game.frog.position.y = rowY(1);
+		LilyRun game = crossing();
+		game.nests[2].look = NestLook::Home;
+		game.duckling.position.y = rowY(1);
 		frames(game, 1);
-		CHECK_FALSE(game.frog.inPlay);
+		CHECK_FALSE(game.duckling.inPlay);
 		CHECK(game.splats.size() == 1);
 
-		Frogger hedge = crossing();
-		hedge.frog.position = { 30, rowY(1) };
-		frames(hedge, 1);
-		CHECK_FALSE(hedge.frog.inPlay);
-		CHECK(hedge.frog.homes == 0);
+		LilyRun reeds = crossing();
+		reeds.duckling.position = { 30, rowY(1) };
+		frames(reeds, 1);
+		CHECK_FALSE(reeds.duckling.inPlay);
+		CHECK(reeds.duckling.homes == 0);
 	}
 
-	SECTION("the clock counts down a second at a time, and at none the frog is lost")
+	SECTION("the clock counts down a second at a time, and at none the duckling is lost")
 	{
-		Frogger game = crossing();
+		LilyRun game = crossing();
 		CHECK(game.clock.time == 40);
 		frames(game, 61);
 		CHECK(game.clock.time == 39);
 		frames(game, 38 * 60);
-		CHECK(game.frog.inPlay);
+		CHECK(game.duckling.inPlay);
 		frames(game, 62);
-		CHECK_FALSE(game.frog.inPlay);
+		CHECK_FALSE(game.duckling.inPlay);
 		nextFrog(game);
-		CHECK(game.frog.lives == 2);
+		CHECK(game.duckling.lives == 2);
 		CHECK(game.clock.time >= 39);
 	}
 
 	SECTION("the last life lost is game over, five home a win")
 	{
-		Frogger game = crossing();
-		game.frog.lives = 1;
-		game.frog.position.y = rowY(5);
+		LilyRun game = crossing();
+		game.duckling.lives = 1;
+		game.duckling.position.y = rowY(5);
 		frames(game, 1);
 		nextFrog(game);
 		CHECK(game.screen() == Screen::Over);
 		CHECK(game.message.look == MessageLook::Lost);
 		CHECK(heard(game, Sound::Gameover));
 
-		Frogger won = crossing();
-		won.frog.homes = 4;
-		won.frog.position.y = rowY(1);
+		LilyRun won = crossing();
+		won.duckling.homes = 4;
+		won.duckling.position.y = rowY(1);
 		frames(won, 1);
-		CHECK(won.frog.homes == 5);
+		CHECK(won.duckling.homes == 5);
 		frames(won, 1);
 		CHECK(won.screen() == Screen::Over);
 		CHECK(won.message.look == MessageLook::Won);
@@ -346,7 +346,7 @@ void frogger_plays()
 
 	SECTION("Pause stops the river, the road and the clock until Pause again")
 	{
-		Frogger game;
+		LilyRun game;
 		tap(game, Key::Num1);
 		frames(game, 10);
 		tap(game, Key::Pause);
@@ -357,7 +357,7 @@ void frogger_plays()
 		CHECK(game.traffic.front().position.x == carX);
 		CHECK(game.clock.time == time);
 		tap(game, Key::W);
-		CHECK(game.frog.position.y == rowY(13));
+		CHECK(game.duckling.position.y == rowY(13));
 		tap(game, Key::Pause);
 		CHECK(game.screen() == Screen::Playing);
 		frames(game, 1);
@@ -366,11 +366,11 @@ void frogger_plays()
 
 	SECTION("Space after the game is a new one, from the title")
 	{
-		Frogger game = crossing();
-		game.pads[0].look = PadLook::Home;
-		game.frog.lives = 1;
-		game.frog.score = 300;
-		game.frog.position.y = rowY(5);
+		LilyRun game = crossing();
+		game.nests[0].look = NestLook::Home;
+		game.duckling.lives = 1;
+		game.duckling.score = 300;
+		game.duckling.position.y = rowY(5);
 		frames(game, 1);
 		nextFrog(game);
 		REQUIRE(game.screen() == Screen::Over);
@@ -378,9 +378,9 @@ void frogger_plays()
 		CHECK(game.screen() == Screen::Over);
 		tap(game, Key::Space);
 		CHECK(game.screen() == Screen::Title);
-		CHECK(game.frog.lives == 3);
-		CHECK(game.frog.score == 0);
-		CHECK(game.pads[0].look == PadLook::Empty);
+		CHECK(game.duckling.lives == 3);
+		CHECK(game.duckling.score == 0);
+		CHECK(game.nests[0].look == NestLook::Empty);
 		CHECK(game.river.size() == 15);
 		CHECK(game.traffic.size() == 14);
 	}

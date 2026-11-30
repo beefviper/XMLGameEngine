@@ -490,10 +490,10 @@ namespace
 	}
 }
 
-TEST_CASE("Breakout and Frogger have their sounds, and each is played somewhere", "[sound][games]")
+TEST_CASE("Breakout and Lily Run have their sounds, and each is played somewhere", "[sound][games]")
 {
 	hasItsSounds("breakout", { "wall", "paddle", "red", "orange", "green", "yellow", "lost" });
-	hasItsSounds("frogger", { "hop", "squash", "splash", "home", "start", "win", "gameover" });
+	hasItsSounds("lilyrun", { "hop", "squash", "splash", "home", "start", "win", "gameover" });
 }
 
 TEST_CASE("Space Race and Freeway have their sounds, and each is played somewhere", "[sound][games]")

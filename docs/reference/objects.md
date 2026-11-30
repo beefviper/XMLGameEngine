@@ -91,7 +91,7 @@ A `<group>` is several objects written once. It gives what its members share, th
 
 ### Groups inside a group
 
-A group can hold groups instead of members; **an inner group takes from the one around it** the same way. Frogger writes `<wrap />` once for all ten lanes:
+A group can hold groups instead of members; **an inner group takes from the one around it** the same way. Lily Run writes `<wrap />` once for all ten lanes:
 
 ```xml
 <group name="lanes">

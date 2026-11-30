@@ -10,10 +10,10 @@
      it by hand would not keep them:
 
      * A group that only holds others (no class, no look of its own) gives
-       what it says to each of them and goes: Frogger's lanes give the
+       what it says to each of them and goes: Lily Run's lanes give the
        river and the traffic their row and their wrap.
      * A group in a grid that holds kinds of its own gives what it says to
-       each kind and goes: Frogger's logs give each row of logs their
+       each kind and goes: Lily Run's logs give each row of logs their
        picture. A kind's own picture of rows only takes the scale and the
        colours of the one it stands for, written out on the kind.
 

@@ -96,7 +96,7 @@ Design: [backends](../designs/50-backends.md), [gui](../designs/53-gui.md).
 ```
 cmake -B build                      # SFML 3 and Xerces
 cmake --build build --parallel
-output/Debug/xgecli frogger
+output/Debug/xgecli lilyrun
 cmake -B build -DBUILD_TESTING=ON   # every backend, and the tests
 output/Debug/xgetest                # Catch2 filters work: "[kaboom]"
 ctest --test-dir build/generated -j16

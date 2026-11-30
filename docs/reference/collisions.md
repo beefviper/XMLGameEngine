@@ -39,7 +39,7 @@ In order: `<off />` (no touches until a rule turns them on), `<lockstep />`, `<t
 |---|---|
 | `side="top"` (`bottom`, `left`, `right`, `horizontal`, `vertical`) | when touched on that side of its own object: a ball falling onto a block is touched on its bottom |
 | `sprite="cracked"` (edges too) | while its object shows that [look](pictures.md#looks), as the touch happened |
-| `unless="logs"` (edges too) | when not also touching something of that class right now. Frogger's river: `<collision class="water" unless="logs">` |
+| `unless="logs"` (edges too) | when not also touching something of that class right now. Lily Run's river: `<collision class="water" unless="logs">` |
 | `hitbox="fist"` | for a touch made with its own [hitbox](#how-a-touch-is-found) of that name: a punch that lands |
 | `by="fist"` | for a touch made by the other's hitbox of that name: being punched. With `hitbox="body"` too, a fist on the body, not on the guard |
 | `through="floor"` | for a touch felt [through](#knocks) something of that class; without it, only a direct touch |

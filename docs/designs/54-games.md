@@ -17,8 +17,8 @@ Every game was written to try the language: what each one forced, in three parts
 | Game | Chosen to test | Forced (new) | Left out |
 |---|---|---|---|
 | Pong, Breakout, a fleet shooter | the core: bounce, stick, die, fire, lockstep | `<deflect>`, bitmaps, animation, SVG sprites, enemy fire | Breakout's two-hit row and marching block (kept in tests) |
-| Frogger | hazards, loops, riding, lives, one-step moves | `dec`, `atmost`, `hop`, `wrap`, `ride`, `unless`, verbs in object rules, colours | crocodiles, lady frog, flies, speed-up |
-| Space Race, Freeway | a second game on the same words | nothing | lives in Freeway (kept apart from Frogger) |
+| a road-and-river crossing (now Lily Run) | hazards, loops, riding, lives, one-step moves | `dec`, `atmost`, `hop`, `wrap`, `ride`, `unless`, verbs in object rules, colours | snapping hazards, a stray to rescue, insects, speed-up |
+| Space Race, Freeway | a second game on the same words | nothing | lives in Freeway (kept apart from the crossing) |
 | Sparring | a reach that exists only on some frames | a `<hitbox>` on a `<frame>`, hitbox names, `hitbox=` and `by=`, mirrored shape hitboxes | key sequences, hit-stun, rounds, a computer boxer |
 | Kaboom | `<random>` in a group; states that differ only in what they show | timers, `<facing>` fire, `<reset object>` in a rule | speed-up within a wave |
 | Sub Hunt | many barrels against a clock | nothing | the charges' depth setting |
@@ -27,7 +27,7 @@ Every game was written to try the language: what each one forced, in three parts
 | Void Drift | facing, coasting, wrapping, breaking | heading, turn, thrust, drag, piece copies, despawn, a distance total, a thrusting pose | hunter shots cracking shards |
 | Crumbs | a tile maze, steering, four cats | `<map>`, `<maze>`, `<go>`, `<hunt>`, `<wander>`, look timers, `<become from>` | later levels' schedules, other fruit |
 
-### Frogger
+### The road-and-river crossing (now Lily Run)
 
 | Need | Chosen | Rejected |
 |---|---|---|
@@ -35,9 +35,9 @@ Every game was written to try the language: what each one forced, in three parts
 | One step per press | `hop`, queued and made at the start of the move | a held move stopped by a timer; a one-frame velocity (swept on the way) |
 | Looping lanes | `wrap`: acts once fully off screen and heading out, keeps overshoot | `reset` at the far edge (pops in whole) |
 | River kills unless on a log | `unless="logs"` | rule order |
-| Diving turtles | two looks and a look timer; the turtle's `sprite="under"` rule drowns the frog | a separate hazard fading in |
-| Bays that fill | the hedge is a hazard passed over on a bay; a bay has looks `empty` and `home` | a pad that dies |
-| Time | a clock object's variable, counted down by a state timer | a timer on the frog |
+| Sinking lily pads | two looks and a look timer; the lily pad's `sprite="under"` rule drowns the duckling | a separate hazard fading in |
+| Nests that fill | the reeds are a hazard passed over on a nest; a nest has looks `empty` and `home` | a nest that dies |
+| Time | a clock object's variable, counted down by a state timer | a timer on the duckling |
 
 Lanes are groups inside one `lanes` group that gives the `<wrap />`; each lays its cars out as columns spaced `(window.right + w) / n - w` round the loop.
 
@@ -50,7 +50,7 @@ Lanes are groups inside one `lanes` group that gives the `<wrap />`; each lays i
 ### Rockfall and Touchdown
 
 - Rockfall: a boulder's rule `<spawn>`s two chips; worth is `self.worth` so one rule serves every size. A check in a rule once failed on `variable="self.worth"`; checks take `self` now.
-- Touchdown: a landing is one rule about the pads, slower than `safespeed` and nearly upright (an `<any>` of two heading tests). The next pod is the same one reset, so fuel is copied out and back around the reset.
+- Touchdown: a landing is one rule about the nests, slower than `safespeed` and nearly upright (an `<any>` of two heading tests). The next pod is the same one reset, so fuel is copied out and back around the reset.
 
 ### Void Drift
 
@@ -102,6 +102,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a tennis game | `baseline` | a blue hard court with alleys, players in caps, a yellow ball and its shadow, its own picture and sounds |
 | a side-view boxing game | `sparring` | the same name, two boxing robots with visors and chest lights, red and green trim, a yellow-roped ring |
 | a pool game | `cueball` | a blue table with grey cushions, a rack of six new colours, its own sounds |
+| a road-and-river crossing | `lilyrun` | a duckling over a road and a river of logs and sinking lily pads to five nests in the reeds, its own pictures and tunes |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs
@@ -154,7 +155,7 @@ The author asked another AI to write three games (a robot-maze shooter, a winged
 
 ### How the list started
 
-The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: Kaboom!, a drifting-rocks shooter (now Void Drift), Space Invaders (since replaced by the original Prism Fall), a winged-waves shooter (now Night Wings), Frogger, Freeway, a floe-hopping igloo builder (now Snow House), a robot-maze shooter (now Robot Halls), Super Breakout. The five were a jungle runner (now Vine Run), a sight-and-counter-shot defence (now Sky Shield), a tank duel (now Tank Duel), an anti-aircraft game (now Flak Lanes) and a wave shooter of flying junk (now Junk Storm); the games after them each tried a new word.
+The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: Kaboom!, a drifting-rocks shooter (now Void Drift), Space Invaders (since replaced by the original Prism Fall), a winged-waves shooter (now Night Wings), a road-and-river crossing (now Lily Run), Freeway, a floe-hopping igloo builder (now Snow House), a robot-maze shooter (now Robot Halls), Super Breakout. The five were a jungle runner (now Vine Run), a sight-and-counter-shot defence (now Sky Shield), a tank duel (now Tank Duel), an anti-aircraft game (now Flak Lanes) and a wave shooter of flying junk (now Junk Storm); the games after them each tried a new word.
 
 | Game | Written for | Left out |
 |---|---|---|

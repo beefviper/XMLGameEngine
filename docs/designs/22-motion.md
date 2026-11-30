@@ -13,7 +13,7 @@
 | Words | Forced by |
 |---|---|
 | `bounce`, `stick`, `die`, `reset`, `inc` | Pong, Breakout, Prism Fall |
-| `dec`, `atmost`, `hop`, `wrap`, `ride`, `unless` | Frogger |
+| `dec`, `atmost`, `hop`, `wrap`, `ride`, `unless` | Lily Run |
 | `<line>`, `pixel`, `<acceleration>`, `<accelerate burn>`, `<stop />`, a condition on `speed` | Touchdown |
 | `<heading>`, `<turn>`, `<thrust>`, `<drag>`, `<spawn>` with a `<count>`, amounts on `inc`/`dec` | Void Drift |
 | `<knock>`, `<mass>` | Cue Ball, Cellar Pests |

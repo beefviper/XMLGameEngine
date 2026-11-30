@@ -259,9 +259,9 @@ TEST_CASE("check takes any number of games, and nothing that plays", "[cli][chec
 	const CliOptions none = parseCommandLine({ "--check" });
 	CHECK(none.check);
 	CHECK(none.games.empty());
-	const CliOptions several = parseCommandLine({ "pong", "frogger", "--check", "-x", "tinyxml2" });
+	const CliOptions several = parseCommandLine({ "pong", "lilyrun", "--check", "-x", "tinyxml2" });
 	CHECK(several.check);
-	CHECK(several.games == std::vector<std::string>{ "pong", "frogger" });
+	CHECK(several.games == std::vector<std::string>{ "pong", "lilyrun" });
 	CHECK(several.xml == XmlBackend::TinyXml2);
 
 	CHECK_THROWS_AS(parseCommandLine({ "-c" }), CliError); // long form only
@@ -284,10 +284,10 @@ TEST_CASE("check loads each game as for play and says ok or what is wrong", "[cl
 	}
 
 	std::ostringstream out;
-	CHECK(checkGames({ "descriptions/pong.xml", broken.string(), "descriptions/frogger.xml" }, XmlBackend::TinyXml2, out) == 1);
+	CHECK(checkGames({ "descriptions/pong.xml", broken.string(), "descriptions/lilyrun.xml" }, XmlBackend::TinyXml2, out) == 1);
 	const std::string said = out.str();
 	CHECK(said.find("pong.xml: ok\n") != std::string::npos);
-	CHECK(said.find("frogger.xml: ok\n") != std::string::npos);
+	CHECK(said.find("lilyrun.xml: ok\n") != std::string::npos);
 	CHECK(said.find(broken.filename().string() + ": ") != std::string::npos);
 	INFO(said);
 	CHECK(said.find("width") != std::string::npos);

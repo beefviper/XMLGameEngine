@@ -22,7 +22,7 @@ set(data_xml
 	"games/descriptions/breakout.xml"
 	"games/descriptions/prismfall.xml"
 	"games/descriptions/prismfall2.xml"
-	"games/descriptions/frogger.xml"
+	"games/descriptions/lilyrun.xml"
 	"games/descriptions/spacerace.xml"
 	"games/descriptions/sparring.xml"
 	"games/descriptions/kaboom.xml"

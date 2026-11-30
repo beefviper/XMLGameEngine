@@ -44,7 +44,7 @@
     <xsl:if test="@from"><xsl:text> }</xsl:text></xsl:if>
   </xsl:template>
 
-  <!-- A grid's cell (a kind's) to one of its looks: one.look = River::Look::Turtlerow3Under;
+  <!-- A grid's cell (a kind's) to one of its looks: one.look = River::Look::Lilyrow3Under;
        how long it has looked so back to nothing, and its size when its
        looks differ in size. -->
   <xsl:template match="become[not(@object)]" mode="touch">

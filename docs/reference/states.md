@@ -99,7 +99,7 @@ What several states share comes with [`from=`](#a-state-from-another); each stat
 ## Conditions
 
 ```xml
-<condition object="frog" variable="lives">
+<condition object="duckling" variable="lives">
   <atmost>0</atmost>
   <become object="over.message" sprite="lost" />
   <push state="over" />

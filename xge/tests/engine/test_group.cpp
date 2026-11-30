@@ -725,7 +725,7 @@ TEST_CASE("a group with groups inside it has no members of its own", "[group][ne
 		ContainsSubstring("group: unexpected element <group>"));
 }
 
-TEST_CASE("frogger.xml and spacerace.xml are made of the groups they are written as", "[group][shipped]")
+TEST_CASE("lilyrun.xml and spacerace.xml are made of the groups they are written as", "[group][shipped]")
 {
 	const auto census = [](const char* file)
 	{
@@ -736,12 +736,12 @@ TEST_CASE("frogger.xml and spacerace.xml are made of the groups they are written
 		return classes;
 	};
 
-	// Frogger: logs and turtles (class logs), trucks and cars and the hedge
-	// (hazard), and the five bays.
-	const auto frogger = census("descriptions/frogger.xml");
-	CHECK(frogger.at("logs") == 8 + 7);
-	CHECK(frogger.at("hazard") == 14 + 1);
-	CHECK(frogger.at("pads") == 5);
+	// Lily Run: logs and lily pads (class logs), lorries and cars and the
+	// reeds (hazard), and the five nests.
+	const auto lilyrun = census("descriptions/lilyrun.xml");
+	CHECK(lilyrun.at("logs") == 8 + 7);
+	CHECK(lilyrun.at("hazard") == 14 + 1);
+	CHECK(lilyrun.at("nests") == 5);
 
 	// Space Race's debris is a group of 8 columns and 12 rows.
 	const auto race = census("descriptions/spacerace.xml");
@@ -750,19 +750,19 @@ TEST_CASE("frogger.xml and spacerace.xml are made of the groups they are written
 	CHECK(race.at("rocket") == 2);
 }
 
-TEST_CASE("every lane of frogger is a group of the members it had, and space race's debris a cell for each place", "[group][shipped]")
+TEST_CASE("every lane of lilyrun is a group of the members it had, and space race's debris a cell for each place", "[group][shipped]")
 {
-	// Frogger's lanes are laid out in columns, one row each: playing.logrow2.3.1
+	// Lily Run's lanes are laid out in columns, one row each: playing.logrow2.3.1
 	// is the third log of the lane, inside the river group and the lanes group.
 	struct Lane { const char* group; int members; };
-	const Lane frogger[] = {
-		{ "pads", 5 },
-		{ "logrow2", 3 }, { "turtlerow3", 4 }, { "logrow4", 2 }, { "logrow5", 3 }, { "turtlerow6", 3 },
+	const Lane lilyrun[] = {
+		{ "nests", 5 },
+		{ "logrow2", 3 }, { "lilyrow3", 4 }, { "logrow4", 2 }, { "logrow5", 3 }, { "lilyrow6", 3 },
 		{ "truckrow8", 2 }, { "carrow9", 2 }, { "carrow10", 4 }, { "carrow11", 3 }, { "carrow12", 3 },
 	};
 
-	Game game{ "descriptions/frogger.xml" };
-	for (const Lane& lane : frogger)
+	Game game{ "descriptions/lilyrun.xml" };
+	for (const Lane& lane : lilyrun)
 	{
 		int found = 0;
 		for (const Object& object : game.getCurrentObjects())
@@ -850,7 +850,7 @@ namespace
 
 TEST_CASE("both schema checkers accept the games written with groups", "[group][schema]")
 {
-	for (const char* file : { "descriptions/frogger.xml", "descriptions/spacerace.xml", "descriptions/kaboom.xml", "descriptions/freeway.xml", "descriptions/subhunt.xml", "descriptions/rockfall.xml",
+	for (const char* file : { "descriptions/lilyrun.xml", "descriptions/spacerace.xml", "descriptions/kaboom.xml", "descriptions/freeway.xml", "descriptions/subhunt.xml", "descriptions/rockfall.xml",
 		"descriptions/breakout.xml", "descriptions/prismfall.xml", "descriptions/prismfall2.xml", "descriptions/pong.xml", "descriptions/pong_min.xml",
 		"descriptions/tankduel.xml", "descriptions/baseline.xml", "descriptions/cueball.xml", "descriptions/flaklanes.xml" })
 	{

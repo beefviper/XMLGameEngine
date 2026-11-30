@@ -95,7 +95,7 @@
     <xsl:call-template name="spawned"><xsl:with-param name="from" select="$from" /></xsl:call-template>
   </xsl:template>
 
-  <!-- The new one, from `from` (frog or shard), onto its list. -->
+  <!-- The new one, from `from` (duckling or shard), onto its list. -->
   <xsl:template name="spawned">
     <xsl:param name="from" />
     <xsl:variable name="piece" select="$fired[@name = current()/@object]" />

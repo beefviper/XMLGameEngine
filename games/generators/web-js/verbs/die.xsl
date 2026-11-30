@@ -6,7 +6,7 @@
 
 <!-- <die /> in a grid's rule: the cell that met goes from its list (grids.xsl): wall.splice(wall.indexOf(brick), 1);
      in a thing's action: out of play (not drawn, moved or met, and its
-     actions do nothing) until it is revealed: frog.inPlay = false; -->
+     actions do nothing) until it is revealed: duckling.inPlay = false; -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 

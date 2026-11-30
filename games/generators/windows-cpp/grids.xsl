@@ -478,7 +478,7 @@
   </xsl:template>
 
   <!-- A rule of a cell's by its look, the context: if (one.look ==
-       River::Look::Turtlerow3Under) { drown(); }, as one line of lines. -->
+       River::Look::Lilyrow3Under) { drown(); }, as one line of lines. -->
   <xsl:template name="look-rule">
     <xsl:param name="cell" />
     <xsl:param name="grid" />

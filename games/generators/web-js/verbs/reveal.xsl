@@ -6,7 +6,7 @@
 
 <!-- <reveal object /> puts a thing out of play (<die />, <waiting />) back
      in, where it started, going its first way, its numbers drawn at random
-     drawn again: frog.inPlay = true; frog.position = { ...frog.start }; -->
+     drawn again: duckling.inPlay = true; duckling.position = { ...duckling.start }; -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 

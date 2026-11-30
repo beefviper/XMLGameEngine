@@ -22,7 +22,7 @@
 
 ## The inspector
 
-- A tree like the XML: window, objects (a group once, its members under it), states. A value that can change has an editor acting on the running object at once (through `Game::setVariable()` so bound text follows). Editors are made only when a row opens (Frogger has thousands). Not done: editing states, saving edits to XML.
+- A tree like the XML: window, objects (a group once, its members under it), states. A value that can change has an editor acting on the running object at once (through `Game::setVariable()` so bound text follows). Editors are made only when a row opens (Lily Run has thousands). Not done: editing states, saving edits to XML.
 - A swap in progress must tolerate edits: a text box reporting an edit on losing focus once redrew a game with no window. `GameSession` ignores step, reset and redraw while loading or applying options.
 
 ## Options and settings

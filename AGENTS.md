@@ -24,7 +24,7 @@ cd build && ctest -j16          # each case its own run, side by side
 ctest --test-dir build/generated -j16   # generated games, and each built as a program: long
 ctest --test-dir build/long -j16    # xgetest's hidden [.long] tests: minutes
 xvfb-run -a output/Debug/xgetest "[window]"   # opens every window backend
-output/Debug/xgecli frogger     # -w window, -x xml, -a audio libraries
+output/Debug/xgecli lilyrun     # -w window, -x xml, -a audio libraries
 ```
 
 `BUILD_TESTING` turns every backend on. Backend code is compiled behind `XGE_WITH_<NAME>`, so build with no options as well when you touch the factories, `cli.cpp` or `session_options.cpp`. The rest is in [Building](docs/reference/engine.md#building).

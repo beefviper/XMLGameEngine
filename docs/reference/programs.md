@@ -12,7 +12,7 @@ xgecli pong -w sdl2 -x tinyxml2 -a none
 xgecli swarmdive --record    # play, then write what was played into the file as its <demo>
 xgecli pong --generate engine-cpp -o out/pong
 xgecli --check               # load every game, a line each: ok or what is wrong
-xgecli pong frogger --check -x tinyxml2
+xgecli pong lilyrun --check -x tinyxml2
 xgecli crumbs --frames 600 --seed 1  # play 600 frames with no window, then stop
 xgecli swarmdive --frames 3600 --keys swarmdive.xml  # play the <demo> --record wrote back
 xgecli pong --frames 600 --seed 1 --dump pong-state.xml --dump-every 60
@@ -127,13 +127,13 @@ In the page the canvas fills the browser's window, the game's proportions kept. 
 |---|---|---|
 | `source/<game>.h`, `source/<game>.cpp` | `game.xsl`, with `kinds.xsl`, `names.xsl`, `values.xsl`, `grids.xsl`, `cells.xsl` and a file per verb in `verbs/` | the game's numbers, class (`pong::Pong`) and rules |
 | `source/main.cpp`, `CMakeLists.txt`, `README.md`, `.gitignore` | `program.xsl` | the window: keys, pads and the mouse in, a step of the time since the last frame (at most a quarter of a second), the picture and the sounds out; the build finds or fetches SFML 3 |
-| (nothing: the game, reshaped) | `prepare.xsl`, run first | groups in groups made plain, each kind taking what it leaves out from the groups around it, so a river of logs and turtles is one list of logs |
+| (nothing: the game, reshaped) | `prepare.xsl`, run first | groups in groups made plain, each kind taking what it leaves out from the groups around it, so a river of logs and lily pads is one list of logs |
 | `assets/tuffy.ttf` | `xgecli` | the font, when the game has words |
 | `LICENSE` | `xgecli` | the repository's licence |
 
 `kinds.xsl` sorts the game's parts once for both targets: the things (what moves, meets or counts), the grids (rows and columns whose cells meet), the words and still pictures only drawn, the records (live variables, or more than one look), each variable a constant, a start value or a member, and what is kept.
 
-It writes `pong_min.xml`, `pong.xml`, `breakout.xml`, `spacerace.xml`, `kaboom.xml`, `freeway.xml`, `frogger.xml`, `prismfall.xml`, `snake.xml`, `crates.xml`, `doubles.xml` and `minefield.xml` for now; `ctest --test-dir build/generated` writes and builds each under `output/<config>/generated/windows-cpp/<game>/`. Before writing, it walks the game; for any other game it writes nothing and lists every part it has no words for yet, a line each with the object it is in:
+It writes `pong_min.xml`, `pong.xml`, `breakout.xml`, `spacerace.xml`, `kaboom.xml`, `freeway.xml`, `lilyrun.xml`, `prismfall.xml`, `snake.xml`, `crates.xml`, `doubles.xml` and `minefield.xml` for now; `ctest --test-dir build/generated` writes and builds each under `output/<config>/generated/windows-cpp/<game>/`. Before writing, it walks the game; for any other game it writes nothing and lists every part it has no words for yet, a line each with the object it is in:
 
 ```
 windows-cpp cannot write these parts of prismfall2.xml yet; use engine-cpp for this game:

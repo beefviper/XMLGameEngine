@@ -200,7 +200,7 @@ TEST_CASE("the schema is read once for every game that names it", "[resources][s
 	Game first{ readGame("descriptions/pong.xml", XmlBackend::PugiXml) };
 	const std::size_t reads = schemaReads();
 	Game second{ readGame("descriptions/pong.xml", XmlBackend::PugiXml) };
-	Game third{ readGame("descriptions/frogger.xml", XmlBackend::PugiXml) };
+	Game third{ readGame("descriptions/lilyrun.xml", XmlBackend::PugiXml) };
 	CHECK(schemaReads() == reads);
 	CHECK(reads >= 1);
 }

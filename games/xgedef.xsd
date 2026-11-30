@@ -3261,7 +3261,7 @@
     <xs:annotation>
       <xs:documentation><![CDATA[
         Objects that share a description: a lane of logs or cars, the pads at the
-        top of Frogger, a wall of bricks. The group says what its members have in
+        top of Lily Run, a wall of bricks. The group says what its members have in
         common (all of it optional) and each member says only what is its own; what
         a member leaves out it takes from its group, and after that it must be as
         complete as an object. The group's class is every member's, and the group's

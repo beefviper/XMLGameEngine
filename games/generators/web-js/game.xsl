@@ -1667,7 +1667,7 @@ function key(code, pressed) {
     <xsl:text>}&#10;</xsl:text>
   </xsl:template>
 
-  <!-- if (!frog.inPlay) { return; }: a thing out of play does nothing. -->
+  <!-- if (!duckling.inPlay) { return; }: a thing out of play does nothing. -->
   <xsl:template name="out-of-play">
     <xsl:param name="object" />
     <xsl:if test="count($object | $dying) = count($dying)">
@@ -2071,7 +2071,7 @@ function key(code, pressed) {
     </xsl:choose>
   </xsl:template>
 
-  <!-- inset(frog, 6, 4): the box a thing with a hitbox (the context)
+  <!-- inset(duckling, 6, 4): the box a thing with a hitbox (the context)
        touches with; a side each when any thing's sides differ. -->
   <xsl:template name="body">
     <xsl:param name="thing" />
@@ -2117,7 +2117,7 @@ function key(code, pressed) {
     <xsl:text>&#10;&#9;}&#10;</xsl:text>
   </xsl:template>
 
-  <!-- !touchingAny(frogBody, pads): whether a thing touches none of a
+  <!-- !touchingAny(ducklingBody, nests): whether a thing touches none of a
        class (or a grid by name) that a rule is passed over for. -->
   <xsl:template name="unless-test">
     <xsl:param name="object" />

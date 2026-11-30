@@ -1,49 +1,48 @@
-<!-- frogger.xml -->
+<!-- lilyrun.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Sept 30, 2026 -->
+<!-- date: Nov 30, 2026 -->
 
 <!--
-  Frogger, after Konami's 1981 arcade game, on a grid of 48 pixel cells, 13
-  across and 14 down:
+  Lily Run: a duckling crossing a road and a river to five nests in the
+  reeds, on a grid of 48 pixel cells, 13 across and 14 down:
 
     row  0        the score, the time and the lives
-    row  1        home: five bays between hedges
-    rows 2-6      the river: logs, and turtles, some of which dive
+    row  1        the nests: five gaps in the reeds
+    rows 2-6      the river: logs, and lily pads, some of which sink
     row  7        the grassy bank
-    rows 8-12     the road: a truck lane, a racing car, bulldozers and cars
-    row  13       the pavement where the frog starts
+    rows 8-12     the road: a lorry lane, a fast car, tractors and cars
+    row  13       the path where the duckling starts
 
-  The frog hops one cell for each press of W A S D or the arrows. It is lost,
-  and the next one starts at the bottom, when it is run over, falls in the
-  river (not on a log or a turtle, or on a turtle that has dived), is ridden
-  off the side, hops into a hedge or a bay already filled, or runs out of
-  time. A frog home is 50 points, and fills its bay; five home is a win.
-  1 starts; Pause pauses.
+  The duckling hops one cell for each press of W A S D or the arrows. It is
+  lost, and the next one starts at the bottom, when it is run over, falls
+  in the river (not on a log or a lily pad, or on a pad that has sunk), is
+  carried off the side, hops into the reeds or a nest already filled, or
+  runs out of time. A duckling in a nest is 50 points, and fills it; five
+  in their nests is a win. 1 starts; Pause pauses.
 
   How it is written:
   * Every lane of the river and the road is a group inside one group that
     gives the <wrap />. A lane says its row, its speed and its picture; its
     logs or cars are laid out as <columns>, evenly round the loop.
-  * The diving turtles have two looks and a <timer> on each: up for a while,
-    then under, then up again. A turtle that is under drowns a frog on it,
-    by its own rule (sprite="under"); the frog's water rule only asks
-    whether it is on a log or a turtle (unless="logs").
-  * The hedge is one strip along the home row; the frog's rule for it is
-    passed over while it is also on a bay (unless="pads").
-  * A bay has two looks, empty and home. Its rules, the filled one first,
-    run the frog's own actions: home, or lose.
+  * The sinking lily pads have two looks and a <timer> on each: up for a
+    while, then under, then up again. A pad that is under drowns a duckling
+    on it, by its own rule (sprite="under"); the duckling's water rule only
+    asks whether it is on a log or a pad (unless="logs").
+  * The reeds are one strip along the nest row; the duckling's rule for
+    them is passed over while it is also on a nest (unless="nests").
+  * A nest has two looks, empty and home. Its rules, the filled one first,
+    run the duckling's own actions: home, or lose.
   * The time is a variable of the clock that a state <timer> counts down;
-    every new frog puts the clock back (<reset object="clock" />).
-  * A lost frog <spawn>s what is left of it, flat or a splash, and <die>s;
-    that plays <once />, a skull last, and <then> counts the loss and
-    <reveal>s the next frog.
-  * Paused and over draw the board still underneath
-    (<show state>).
+    every new duckling puts the clock back (<reset object="clock" />).
+  * A lost duckling <spawn>s what is left of it, flat or a splash, and
+    <die>s; that plays <once />, a little halo last, and <then> counts the
+    loss and <reveal>s the next duckling.
+  * Paused and over draw the board still underneath (<show state>).
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Frogger">
+  <window name="Lily Run">
     <width>624</width>
     <height>672</height>
   </window>
@@ -52,45 +51,45 @@
     <variable name="time">40</variable>
   </variables>
   <styles>
-    <style name="banner"><size>96</size><color>green</color></style>
+    <style name="banner"><size>96</size><color>yellow</color></style>
     <style name="prompt"><size>32</size></style>
     <style name="hud"><size>30</size></style>
   </styles>
   <objects>
-    <!-- a frog run over: flat, then a skull; then the next frog -->
+    <!-- a duckling run over: flat, then a halo; then the next duckling -->
     <object name="splat">
       <sprite name="flat"><bitmap from="squashed" /></sprite>
-      <sprite name="skull"><bitmap from="skull" /></sprite>
+      <sprite name="halo"><bitmap from="halo" /></sprite>
       <animation>
         <seconds>0.4</seconds>
         <once />
         <frame sprite="flat" />
-        <frame sprite="skull"><seconds>1</seconds></frame>
+        <frame sprite="halo"><seconds>1</seconds></frame>
         <then>
-          <dec variable="frog.lives" />
-          <reveal object="frog" />
+          <dec variable="duckling.lives" />
+          <reveal object="duckling" />
           <reset object="clock" />
           <despawn />
         </then>
       </animation>
       <most>1</most>
     </object>
-    <!-- a frog in the water: rings spreading, then a skull; then the next frog -->
+    <!-- a duckling in the water: rings spreading, then a halo; then the next duckling -->
     <object name="splash">
       <sprite name="a"><bitmap from="splash-a" /></sprite>
       <sprite name="b"><bitmap from="splash-b" /></sprite>
       <sprite name="c"><bitmap from="splash-c" /></sprite>
-      <sprite name="skull"><bitmap from="skull" /></sprite>
+      <sprite name="halo"><bitmap from="halo" /></sprite>
       <animation>
         <seconds>0.2</seconds>
         <once />
         <frame sprite="a" />
         <frame sprite="b" />
         <frame sprite="c" />
-        <frame sprite="skull"><seconds>1</seconds></frame>
+        <frame sprite="halo"><seconds>1</seconds></frame>
         <then>
-          <dec variable="frog.lives" />
-          <reveal object="frog" />
+          <dec variable="duckling.lives" />
+          <reveal object="duckling" />
           <reset object="clock" />
           <despawn />
         </then>
@@ -102,7 +101,7 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>FROGGER</content></text></sprite>
+          <sprite><text style="banner"><content>LILY RUN</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
         </object>
         <object name="start">
@@ -119,28 +118,28 @@
     </state>
     <state name="playing">
       <objects>
-        <!-- scenery: the river, the bank, the road and the pavement -->
+        <!-- scenery: the river, the bank, the road and the path -->
         <object name="water" class="water">
-          <sprite><rectangle><width><window><right /></window></width><height><multiply><value>5</value><value>cell</value></multiply></height><color>darkblue</color></rectangle></sprite>
+          <sprite><rectangle><width><window><right /></window></width><height><multiply><value>5</value><value>cell</value></multiply></height><color>blue</color></rectangle></sprite>
           <position><x>0</x><y><multiply><value>2</value><value>cell</value></multiply></y></position>
           <collisions />
         </object>
         <object name="bank">
-          <sprite><rectangle><width><window><right /></window></width><height>cell</height><color>purple</color></rectangle></sprite>
+          <sprite><rectangle><width><window><right /></window></width><height>cell</height><color>forestgreen</color></rectangle></sprite>
           <position><x>0</x><y><multiply><value>7</value><value>cell</value></multiply></y></position>
         </object>
-        <object name="pavement">
-          <sprite><rectangle><width><window><right /></window></width><height>cell</height><color>purple</color></rectangle></sprite>
+        <object name="path">
+          <sprite><rectangle><width><window><right /></window></width><height>cell</height><color>brown</color></rectangle></sprite>
           <position><x>0</x><y><multiply><value>13</value><value>cell</value></multiply></y></position>
         </object>
 
-        <!-- home: five bays in a hedge -->
-        <object name="hedge" class="hazard">
-          <sprite><rectangle><width><window><right /></window></width><height>cell</height><color>forestgreen</color></rectangle></sprite>
+        <!-- home: five nests in the reeds -->
+        <object name="reeds" class="hazard">
+          <sprite><rectangle><width><window><right /></window></width><height>cell</height><color>darkgreen</color></rectangle></sprite>
           <position><x>0</x><y><multiply><value>1</value><value>cell</value></multiply></y></position>
           <collisions />
         </object>
-        <group name="pads" class="pads">
+        <group name="nests" class="nests">
           <columns>5</columns>
           <rows>1</rows>
           <padding><x>
@@ -149,9 +148,9 @@
               <value>40</value>
             </subtract>
           </x></padding>
-          <sprite name="empty"><rectangle><width>40</width><height>40</height><color>darkblue</color></rectangle></sprite>
+          <sprite name="empty"><rectangle><width>40</width><height>40</height><color>blue</color></rectangle></sprite>
           <sprite name="home">
-            <bitmap from="pads-home" />
+            <bitmap from="nests-home" />
           </sprite>
           <position><x>
             <add>
@@ -160,11 +159,11 @@
             </add>
           </x><y><add><value><multiply><value>1</value><value>cell</value></multiply></value><value>4</value></add></y></position>
           <collisions>
-            <collision object="frog">
-              <collision sprite="home"><trigger object="frog" action="lose" /></collision>
+            <collision object="duckling">
+              <collision sprite="home"><trigger object="duckling" action="lose" /></collision>
               <collision sprite="empty">
                 <become sprite="home" />
-                <trigger object="frog" action="home" />
+                <trigger object="duckling" action="home" />
               </collision>
             </collision>
           </collisions>
@@ -177,7 +176,7 @@
             <collision edge="horizontal"><wrap /></collision>
           </collisions>
 
-          <!-- the river: logs, and turtles -->
+          <!-- the river: logs, and lily pads -->
           <group name="river" class="logs">
             <group name="logs">
               <sprite>
@@ -249,7 +248,7 @@
                 <velocity><x>60</x></velocity>
               </group>
             </group>
-            <group name="turtlerow3">
+            <group name="lilyrow3">
               <columns>4</columns>
               <padding><x>
                 <subtract>
@@ -263,10 +262,10 @@
                 </subtract>
               </x></padding>
               <sprite name="up">
-                <bitmap from="turtlerow3-up" />
+                <bitmap from="lilyrow3-up" />
               </sprite>
               <sprite name="under">
-                <bitmap from="turtlerow3-under" />
+                <bitmap from="lilyrow3-under" />
               </sprite>
               <position><x>60</x><y>
                 <add>
@@ -276,14 +275,14 @@
               </y></position>
               <velocity><x>-96</x></velocity>
               <collisions>
-                <collision object="frog" sprite="under"><trigger object="frog" action="drown" /></collision>
+                <collision object="duckling" sprite="under"><trigger object="duckling" action="drown" /></collision>
               </collisions>
               <timers>
                 <timer sprite="up"><after>3.5</after><become sprite="under" /></timer>
                 <timer sprite="under"><after>1.5</after><become sprite="up" /></timer>
               </timers>
             </group>
-            <group name="turtlerow6">
+            <group name="lilyrow6">
               <columns>3</columns>
               <padding><x>
                 <subtract>
@@ -297,7 +296,7 @@
                 </subtract>
               </x></padding>
               <sprite>
-                <bitmap from="turtlerow6" />
+                <bitmap from="lilyrow6" />
               </sprite>
               <position><x>30</x><y>
                 <add>
@@ -309,7 +308,7 @@
             </group>
           </group>
 
-          <!-- the road: a car is 40 wide, the trucks 88 -->
+          <!-- the road: a car is 40 wide, the lorries 88 -->
           <group name="traffic" class="hazard">
             <sprite>
               <bitmap from="traffic" />
@@ -338,7 +337,7 @@
               </y></position>
               <velocity><x>-78</x></velocity>
             </group>
-            <!-- the white racing car, fast -->
+            <!-- the fast car -->
             <group name="carrow9">
               <columns>2</columns>
               <padding><x>
@@ -352,7 +351,7 @@
                   <value>40</value>
                 </subtract>
               </x></padding>
-              <sprite><bitmap><color>lightgrey</color></bitmap></sprite>
+              <sprite><bitmap><color>cyan</color></bitmap></sprite>
               <position><x>60</x><y>
                 <add>
                   <value><multiply><value>9</value><value>cell</value></multiply></value>
@@ -374,7 +373,7 @@
                   <value>40</value>
                 </subtract>
               </x></padding>
-              <sprite><bitmap><color>magenta</color></bitmap></sprite>
+              <sprite><bitmap><color>orange</color></bitmap></sprite>
               <position><x>40</x><y>
                 <add>
                   <value><multiply><value>10</value><value>cell</value></multiply></value>
@@ -383,7 +382,7 @@
               </y></position>
               <velocity><x>-96</x></velocity>
             </group>
-            <!-- bulldozers -->
+            <!-- tractors -->
             <group name="carrow11">
               <columns>3</columns>
               <padding><x>
@@ -397,7 +396,7 @@
                   <value>40</value>
                 </subtract>
               </x></padding>
-              <sprite><bitmap><color>green</color></bitmap></sprite>
+              <sprite><bitmap><color>red</color></bitmap></sprite>
               <position><x>100</x><y>
                 <add>
                   <value><multiply><value>11</value><value>cell</value></multiply></value>
@@ -419,7 +418,7 @@
                   <value>40</value>
                 </subtract>
               </x></padding>
-              <sprite><bitmap><color>yellow</color></bitmap></sprite>
+              <sprite><bitmap><color>lightgrey</color></bitmap></sprite>
               <position><x>30</x><y>
                 <add>
                   <value><multiply><value>12</value><value>cell</value></multiply></value>
@@ -431,10 +430,10 @@
           </group>
         </group>
 
-        <!-- the frog. Lives count down from 3; homes is how many are in. -->
-        <object name="frog" class="frog">
+        <!-- the duckling. Lives count down from 3; homes is how many are in their nests. -->
+        <object name="duckling" class="duckling">
           <sprite>
-            <bitmap from="frog" />
+            <bitmap from="duckling" />
           </sprite>
           <position><x>
             <add>
@@ -443,15 +442,15 @@
             </add>
           </x><y><add><value><multiply><value>13</value><value>cell</value></multiply></value><value>8</value></add></y></position>
           <collisions>
-            <!-- its body, not the tips of its legs: a car that only grazes them misses -->
+            <!-- its body, not the tips of its wings and feet: a car that only grazes them misses -->
             <hitbox><horizontal>6</horizontal><vertical>4</vertical></hitbox>
-            <collision class="hazard" unless="pads"><trigger action="lose" /></collision>
+            <collision class="hazard" unless="nests"><trigger action="lose" /></collision>
             <collision class="water" unless="logs"><trigger action="drown" /></collision>
             <collision class="logs"><ride /></collision>
             <collision edge="horizontal"><trigger action="lose" /></collision>
           </collisions>
           <actions>
-            <!-- out of play while what is left of it shows; then the next frog -->
+            <!-- out of play while what is left of it shows; then the next duckling -->
             <action name="lose">
               <spawn object="splat" />
               <play sound="squash" />
@@ -463,8 +462,8 @@
               <die />
             </action>
             <action name="home">
-              <inc variable="frog.homes" />
-              <inc variable="frog.score">
+              <inc variable="duckling.homes" />
+              <inc variable="duckling.score">
                 <add>
                   <value>50</value>
                   <value><multiply><value>10</value><value>clock.time</value></multiply></value>
@@ -498,7 +497,7 @@
           </variables>
         </object>
 
-        <!-- the time each frog has, counted down by the state's timer -->
+        <!-- the time each duckling has, counted down by the state's timer -->
         <object name="clock">
           <sprite><text style="hud"><content>TIME</content><number>clock.time</number><color>yellow</color></text></sprite>
           <position><x><centered /></x><y><centered><divide><value>cell</value><value>2</value></divide></centered></y></position>
@@ -507,29 +506,29 @@
           </variables>
         </object>
         <object name="score">
-          <sprite><text style="hud"><content>SCORE</content><number>frog.score</number></text></sprite>
+          <sprite><text style="hud"><content>SCORE</content><number>duckling.score</number></text></sprite>
           <position><x>12</x><y><centered><divide><value>cell</value><value>2</value></divide></centered></y></position>
         </object>
         <object name="lives">
-          <sprite><text style="hud"><content>LIVES</content><number>frog.lives</number><color>green</color></text></sprite>
+          <sprite><text style="hud"><content>LIVES</content><number>duckling.lives</number><color>yellow</color></text></sprite>
           <position><x><right><offset>12</offset></right></x><y><centered><divide><value>cell</value><value>2</value></divide></centered></y></position>
         </object>
       </objects>
       <inputs>
-        <input><button>w</button><button>up</button><trigger object="frog" action="up" /></input>
-        <input><button>s</button><button>down</button><trigger object="frog" action="down" /></input>
-        <input><button>a</button><button>left</button><trigger object="frog" action="left" /></input>
-        <input><button>d</button><button>right</button><trigger object="frog" action="right" /></input>
+        <input><button>w</button><button>up</button><trigger object="duckling" action="up" /></input>
+        <input><button>s</button><button>down</button><trigger object="duckling" action="down" /></input>
+        <input><button>a</button><button>left</button><trigger object="duckling" action="left" /></input>
+        <input><button>d</button><button>right</button><trigger object="duckling" action="right" /></input>
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
-        <condition object="frog" variable="lives">
+        <condition object="duckling" variable="lives">
           <atmost>0</atmost>
           <become object="over.message" sprite="lost" />
           <push state="over" />
           <play sound="gameover" />
         </condition>
-        <condition object="frog" variable="homes">
+        <condition object="duckling" variable="homes">
           <atleast>5</atleast>
           <become object="over.message" sprite="won" />
           <push state="over" />
@@ -537,7 +536,7 @@
         </condition>
         <condition object="clock" variable="time">
           <atmost>0</atmost>
-          <trigger object="frog" action="lose" />
+          <trigger object="duckling" action="lose" />
         </condition>
       </conditions>
       <timers>
@@ -565,7 +564,7 @@
       <objects>
         <object name="message">
           <sprite name="lost"><text style="banner"><content>GAME OVER</content><size>80</size><color>red</color></text></sprite>
-          <sprite name="won"><text style="banner"><content>YOU WIN</content></text></sprite>
+          <sprite name="won"><text style="banner"><content>ALL NESTED</content><size>80</size></text></sprite>
           <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
         </object>
         <object name="continue">
@@ -582,227 +581,232 @@
     </state>
   </states>
   <sounds>
-    <sound name="hop" wave="square">
-      <volume>0.15</volume>
-      <note pitch="C5" to="G5">0.05</note>
+    <sound name="hop" wave="triangle">
+      <volume>0.3</volume>
+      <note pitch="E5" to="A5">0.05</note>
     </sound>
     <sound name="squash" wave="noise">
       <volume>0.4</volume>
-      <note pitch="1200" to="150">0.3</note>
+      <note pitch="900" to="120">0.35</note>
     </sound>
     <sound name="splash" wave="noise">
       <volume>0.4</volume>
-      <note pitch="5000" to="300">0.5</note>
+      <note pitch="4000" to="500">0.6</note>
     </sound>
-    <sound name="home" wave="square">
-      <volume>0.2</volume>
-      <note pitch="C6">0.05</note>
-      <note pitch="E6">0.05</note>
-      <note pitch="G6">0.1</note>
+    <sound name="home" wave="triangle">
+      <volume>0.35</volume>
+      <note pitch="D6">0.05</note>
+      <note pitch="F#6">0.05</note>
+      <note pitch="A6">0.12</note>
     </sound>
-    <!-- the start: a few bars of the tune, over a bass -->
+    <!-- the start: a little walking tune, over a bass -->
     <sound name="start">
       <volume>0.15</volume>
       <part wave="square">
-        <note pitch="G5">0.12</note>
-        <note pitch="G5">0.12</note>
-        <note pitch="E5">0.12</note>
-        <note pitch="G5">0.12</note>
-        <note pitch="C6">0.24</note>
+        <note pitch="D5">0.12</note>
+        <note pitch="F#5">0.12</note>
         <note pitch="A5">0.12</note>
-        <note pitch="G5">0.24</note>
+        <note pitch="F#5">0.12</note>
+        <note pitch="E5">0.24</note>
+        <note pitch="D5">0.12</note>
+        <note pitch="A4">0.24</note>
       </part>
       <part wave="triangle">
-        <note pitch="C3">0.24</note>
-        <note pitch="G3">0.24</note>
-        <note pitch="C3">0.24</note>
-        <note pitch="G3">0.36</note>
+        <note pitch="D3">0.24</note>
+        <note pitch="A3">0.24</note>
+        <note pitch="D3">0.24</note>
+        <note pitch="A2">0.36</note>
       </part>
     </sound>
-    <sound name="win" wave="square">
-      <volume>0.2</volume>
-      <note pitch="C5">0.1</note>
-      <note pitch="E5">0.1</note>
-      <note pitch="G5">0.1</note>
-      <note pitch="C6">0.1</note>
-      <note pitch="G5">0.1</note>
-      <note pitch="C6">0.3</note>
+    <sound name="win" wave="triangle">
+      <volume>0.35</volume>
+      <note pitch="D5">0.1</note>
+      <note pitch="A5">0.1</note>
+      <note pitch="F#5">0.1</note>
+      <note pitch="D6">0.1</note>
+      <note pitch="A5">0.1</note>
+      <note pitch="D6">0.3</note>
     </sound>
-    <sound name="gameover" wave="triangle">
-      <volume>0.4</volume>
-      <note pitch="G4">0.25</note>
-      <note pitch="E4">0.25</note>
-      <note pitch="C4" to="C3">0.7</note>
+    <sound name="gameover" wave="square">
+      <volume>0.2</volume>
+      <note pitch="A4">0.25</note>
+      <note pitch="F4">0.25</note>
+      <note pitch="D4" to="D3">0.7</note>
     </sound>
   </sounds>
   <pictures>
-    <bitmap name="pads-home">
-      <row>.y......y.</row>
-      <row>yyy....yyy</row>
-      <row>.yy****yy.</row>
-      <row>..******..</row>
-      <row>.********.</row>
-      <row>.***yy***.</row>
-      <row>yy******yy</row>
-      <row>.y......y.</row>
+    <!-- a duckling sitting in its nest -->
+    <bitmap name="nests-home">
+      <row>..bbbbbb..</row>
+      <row>.b..oo..b.</row>
+      <row>b..****..b</row>
+      <row>b.*k**k*.b</row>
+      <row>b.******.b</row>
+      <row>b..****..b</row>
+      <row>.b......b.</row>
+      <row>..bbbbbb..</row>
       <scale>4</scale>
-      <color>green</color>
-      <color char="y">yellow</color>
+      <color>yellow</color>
+      <color char="b">brown</color>
+      <color char="o">orange</color>
+      <color char="k">black</color>
     </bitmap>
+    <!-- a log with streaks of bark -->
     <bitmap name="logs">
       <row>.****************************.</row>
       <row>******************************</row>
-      <row>**oo*******oo*********oo******</row>
-      <row>*******oo********oo*******oo**</row>
+      <row>**ddd******ddd******ddd******d</row>
+      <row>******ddd******ddd******ddd***</row>
       <row>******************************</row>
       <row>.****************************.</row>
       <scale>6</scale>
       <color>brown</color>
-      <color char="o">orange</color>
+      <color char="d">darkgrey</color>
     </bitmap>
-    <bitmap name="logrow4"><row>.************************************.</row><row>**************************************</row><row>**oo*******oo*********oo*******oo*****</row><row>*******oo********oo*******oo*******oo*</row><row>**************************************</row><row>.************************************.</row></bitmap>
-    <bitmap name="logrow5"><row>.********************.</row><row>**********************</row><row>**oo*******oo*********</row><row>*******oo********oo***</row><row>**********************</row><row>.********************.</row></bitmap>
-    <bitmap name="turtlerow3-up">
-      <row>....**........**....</row>
-      <row>.gg****gg..gg****gg.</row>
-      <row>..******....******..</row>
+    <bitmap name="logrow4"><row>.************************************.</row><row>**************************************</row><row>**ddd******ddd******ddd******ddd******</row><row>******ddd******ddd******ddd******ddd**</row><row>**************************************</row><row>.************************************.</row></bitmap>
+    <bitmap name="logrow5"><row>.********************.</row><row>**********************</row><row>**ddd******ddd******dd</row><row>******ddd******ddd****</row><row>**********************</row><row>.********************.</row></bitmap>
+    <!-- lily pads with a flower each; sunk, only their rims show -->
+    <bitmap name="lilyrow3-up">
+      <row>..***.***...***.***.</row>
+      <row>.****.****.****.****</row>
+      <row>*****p*********p****</row>
+      <row>****ppp*******ppp***</row>
+      <row>*****p*********p****</row>
+      <row>********************</row>
       <row>.********..********.</row>
-      <row>.********..********.</row>
       <row>..******....******..</row>
-      <row>.gg****gg..gg****gg.</row>
-      <row>....**........**....</row>
       <scale>4</scale>
-      <color>red</color>
-      <color char="g">green</color>
+      <color>green</color>
+      <color char="p">magenta</color>
     </bitmap>
-    <bitmap name="turtlerow3-under">
+    <bitmap name="lilyrow3-under">
       <row>....................</row>
       <row>....................</row>
-      <row>..******....******..</row>
-      <row>.*......*..*......*.</row>
-      <row>.*......*..*......*.</row>
-      <row>..******....******..</row>
+      <row>*....*...**....*...*</row>
+      <row>*........**........*</row>
+      <row>*........**........*</row>
+      <row>*........**........*</row>
       <row>....................</row>
       <row>....................</row>
       <scale>4</scale>
-      <color>blue</color>
+      <color>darkgreen</color>
     </bitmap>
-    <bitmap name="turtlerow6">
-      <row>....**........**........**....</row>
-      <row>.gg****gg..gg****gg..gg****gg.</row>
-      <row>..******....******....******..</row>
+    <bitmap name="lilyrow6">
+      <row>..***.***...***.***...***.***.</row>
+      <row>.****.****.****.****.****.****</row>
+      <row>*****p*********p*********p****</row>
+      <row>****ppp*******ppp*******ppp***</row>
+      <row>*****p*********p*********p****</row>
+      <row>******************************</row>
       <row>.********..********..********.</row>
-      <row>.********..********..********.</row>
       <row>..******....******....******..</row>
-      <row>.gg****gg..gg****gg..gg****gg.</row>
-      <row>....**........**........**....</row>
       <scale>4</scale>
-      <color>red</color>
-      <color char="g">green</color>
+      <color>green</color>
+      <color char="p">magenta</color>
     </bitmap>
+    <!-- a car, coloured by its lane, and a lorry -->
     <bitmap name="traffic">
       <row>..kk..kk..</row>
-      <row>**********</row>
-      <row>**ww***ww*</row>
-      <row>**********</row>
-      <row>**********</row>
-      <row>**ww***ww*</row>
-      <row>**********</row>
+      <row>.********.</row>
+      <row>**w****w**</row>
+      <row>*ww****ww*</row>
+      <row>*ww****ww*</row>
+      <row>**w****w**</row>
+      <row>.********.</row>
       <row>..kk..kk..</row>
       <scale>4</scale>
       <color char="k">black</color>
       <color char="w">white</color>
     </bitmap>
     <bitmap name="truckrow8">
-      <row>.kk..kk..........kk..kk.</row>
-      <row>****.***************....</row>
-      <row>*ww*.***************....</row>
-      <row>****.***************....</row>
-      <row>****.***************....</row>
-      <row>*ww*.***************....</row>
-      <row>****.***************....</row>
-      <row>.kk..kk..........kk..kk.</row>
-      <color>white</color>
+      <row>.kk.....kk.......kk..kk.</row>
+      <row>.****.******************</row>
+      <row>*ww**.******************</row>
+      <row>*w***.******************</row>
+      <row>*w***.******************</row>
+      <row>*ww**.******************</row>
+      <row>.****.******************</row>
+      <row>.kk.....kk.......kk..kk.</row>
+      <color>yellow</color>
     </bitmap>
-    <bitmap name="frog">
-      <row>.y......y.</row>
-      <row>yyy....yyy</row>
-      <row>.yy****yy.</row>
-      <row>..*k**k*..</row>
+    <!-- the duckling, seen from above -->
+    <bitmap name="duckling">
+      <row>....oo....</row>
+      <row>...****...</row>
+      <row>...k**k...</row>
+      <row>..******..</row>
       <row>.********.</row>
-      <row>.***yy***.</row>
-      <row>yy******yy</row>
-      <row>.y......y.</row>
+      <row>**********</row>
+      <row>.********.</row>
+      <row>..o....o..</row>
       <scale>4</scale>
-      <color>green</color>
-      <color char="y">yellow</color>
+      <color>yellow</color>
+      <color char="o">orange</color>
       <color char="k">black</color>
     </bitmap>
-    <!-- a frog lost: squashed flat, or a splash in rings, and then a skull -->
+    <!-- a duckling lost: flattened, or a splash in rings, and then a little halo -->
     <bitmap name="squashed">
       <row>..........</row>
       <row>..........</row>
-      <row>y........y</row>
-      <row>yy.****.yy</row>
+      <row>o........o</row>
+      <row>.*.****.*.</row>
+      <row>**********</row>
       <row>.********.</row>
-      <row>yy******yy</row>
-      <row>y.y.**.y.y</row>
+      <row>o.*.**.*.o</row>
       <row>..........</row>
       <scale>4</scale>
-      <color>green</color>
-      <color char="y">yellow</color>
+      <color>yellow</color>
+      <color char="o">orange</color>
     </bitmap>
-    <bitmap name="skull">
+    <bitmap name="halo">
+      <row>..gggggg..</row>
+      <row>..........</row>
       <row>...****...</row>
-      <row>..******..</row>
       <row>..*k**k*..</row>
       <row>..******..</row>
-      <row>...*kk*...</row>
-      <row>.*.****.*.</row>
-      <row>..*....*..</row>
-      <row>.*......*.</row>
+      <row>.********.</row>
+      <row>..******..</row>
+      <row>...*..*...</row>
       <scale>4</scale>
       <color>white</color>
+      <color char="g">gold</color>
       <color char="k">black</color>
     </bitmap>
     <bitmap name="splash-a">
       <row>..........</row>
-      <row>..........</row>
+      <row>....b.....</row>
+      <row>..b...b...</row>
       <row>....bb....</row>
-      <row>...b..b...</row>
-      <row>...b..b...</row>
+      <row>...bbbb...</row>
       <row>....bb....</row>
       <row>..........</row>
       <row>..........</row>
       <scale>4</scale>
-      <color>white</color>
-      <color char="b">cyan</color>
+      <color char="b">white</color>
     </bitmap>
     <bitmap name="splash-b">
       <row>..........</row>
-      <row>..bbbbbb..</row>
-      <row>.b......b.</row>
-      <row>b...bb...b</row>
-      <row>b...bb...b</row>
-      <row>.b......b.</row>
-      <row>..bbbbbb..</row>
+      <row>.b..b..b..</row>
       <row>..........</row>
+      <row>b..bbbb..b</row>
+      <row>.bb....bb.</row>
+      <row>b..bbbb..b</row>
+      <row>..........</row>
+      <row>.b..b..b..</row>
       <scale>4</scale>
-      <color>white</color>
-      <color char="b">cyan</color>
+      <color char="b">white</color>
     </bitmap>
     <bitmap name="splash-c">
-      <row>b..b..b..b</row>
-      <row>..........</row>
+      <row>bb......bb</row>
       <row>b........b</row>
-      <row>..........</row>
-      <row>..........</row>
+      <row>...bbbb...</row>
+      <row>..b....b..</row>
+      <row>..b....b..</row>
+      <row>...bbbb...</row>
       <row>b........b</row>
-      <row>..........</row>
-      <row>b..b..b..b</row>
+      <row>bb......bb</row>
       <scale>4</scale>
-      <color>white</color>
-      <color char="b">cyan</color>
+      <color char="b">white</color>
     </bitmap>
   </pictures>
 </game>

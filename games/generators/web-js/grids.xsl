@@ -375,8 +375,8 @@
     </xsl:if>
   </xsl:template>
 
-  <!-- A rule of a cell's by its look, the context: if (turtle.look ===
-       "turtlerow3-under") { drown(); }, as one line of lines. -->
+  <!-- A rule of a cell's by its look, the context: if (lily.look ===
+       "lilyrow3-under") { drown(); }, as one line of lines. -->
   <xsl:template name="look-rule">
     <xsl:param name="cell" />
     <xsl:param name="grid" />

@@ -16,7 +16,7 @@
 - **Object against object is swept.** Both motions reduce to one; box against box by slabs, circle against box with rounded corners, circle against circle by the two radii. Touching and moving apart is not a hit.
 - **The frame loop** (`moveObjects`, `play/frame.cpp`): each round the earliest touch anywhere wins, everything advances to it, that pair's rules run, and the rest of the frame plays on. A pair reacts at most once a frame.
 - **What has moved or changed.** A pair is looked at only when one has moved or changed: a velocity, a ride, being somewhere else than last frame (a hop, a `<set>` of `x`, a teleport, a spawn), showing another picture (look, animation frame, size, mirrored: `Object::shownBefore`), or coming into play or having its collisions turned on. The author's rule: two things that neither moved nor changed never need comparing. Rejected: an `<always />` word on a rule checked every frame (no game wanted "while touching", and gravity hid the gap: the Vine Run hippo only worked because Ivy's pull counts as motion). Each object keeps where last frame left it, and whether it was in play and in view, in `before`. Put somewhere by a load or a reset between frames is not a move (`placed`); reset in the middle of a frame is. Rejected: a list of verbs that move by place (one would be missed).
-- **Hops land before collisions** and are judged where they land: swept, a frog hopping onto a log would first touch the water.
+- **Hops land before collisions** and are judged where they land: swept, a duckling hopping onto a log would first touch the water.
 
 ## Fewer checks
 
@@ -33,7 +33,7 @@ A screen grid was rejected: it needs a cell size per game, and what is left afte
 
 - **`<ride />`** lends the other's velocity for the frame, recomputed from current touches, so stepping off needs no undo. Rejected: copying the velocity (must be undone), parent/child attachment (an ownership model the language lacks).
 - **`<carry />`** is the carrier's: it remembers what and where, lends its motion before the move (so the carried thing's touches run) and places it after. One thing at a time; taking another puts the first down. `<drop />` remembers the dropped thing until they part. Open: several things, a thief that steals only by rule.
-- **`unless="class"`** skips a rule while touching that class (Frogger's water unless on a log), so it does not depend on pair order. Rejected: rule order, a "safe" class overriding a "hazard".
+- **`unless="class"`** skips a rule while touching that class (Lily Run's water unless on a log), so it does not depend on pair order. Rejected: rule order, a "safe" class overriding a "hazard".
 - **`<stick />`** corrects only the touched axis, so a pushed object slides along.
 
 ## Pixel collisions

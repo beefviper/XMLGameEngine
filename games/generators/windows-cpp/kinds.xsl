@@ -338,7 +338,7 @@
   </xsl:template>
 
   <!-- A grid's looks, a <look> each: a kind's, or each of a kind's own
-       looks (turtlerow3-up), or with no kinds the grid's own looks. -->
+       looks (lilyrow3-up), or with no kinds the grid's own looks. -->
   <xsl:template name="grid-looks">
     <xsl:param name="grid" select="." />
     <xsl:choose>

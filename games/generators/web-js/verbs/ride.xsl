@@ -5,7 +5,7 @@
 <!-- date: Nov 27, 2026 -->
 
 <!-- <ride /> in a thing's rule on meeting another: carried along by it for
-     the frame, its speed lent: frog.position.x += one.velocity.x * elapsed; -->
+     the frame, its speed lent: duckling.position.x += one.velocity.x * elapsed; -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 

@@ -82,7 +82,7 @@ An object out of play does nothing when its action is pressed or triggered; lett
 | `<stick />` | stops only the velocity into the edge or side touched, so it slides along |
 | `<wrap />` | once wholly off a screen edge, put back in from the opposite one |
 | `<through />` | a refused [cell](maps.md#cells) step is made anyway; the two share the cell |
-| `<ride />` | lent the other's velocity this frame (a frog on a log) |
+| `<ride />` | lent the other's velocity this frame (a duckling on a log) |
 | `<carry />` | picks up what it touched and takes it along until a `<drop />`; one at a time |
 | `<drop />` | puts down what it carries; on a [picker](boards.md#the-picker) (a [hand](cards.md#holders) too), puts back |
 | `<hole>4<rough>0.5</rough></hole>` | cuts a round hole in its own picture where it was struck; a reset mends it. Lines, polygons or a plain bitmap only |
@@ -106,7 +106,7 @@ An object out of play does nothing when its action is pressed or triggered; lett
 | Command | Does |
 |---|---|
 | `<inc variable="ship.score" />`, `<inc variable="ship.score"><self>worth</self></inc>` | adds 1, or the amount |
-| `<dec variable="frog.lives" />` | takes 1, or the amount, off; may go below 0 |
+| `<dec variable="duckling.lives" />` | takes 1, or the amount, off; may go below 0 |
 | `<set variable="target">value</set>`, `<set group="dice" variable="kept">0</set>` | an object's variable or a live number (`x`, `y`, `velocity.x`, `velocity.y`, `heading`, `altitude`, `rise`, `light`, `blink`). With `group=`, every member's: `variable=` is then the members' own name for it |
 | `<copy variable="ship.score" into="best.score" />` | the second takes the first's number now |
 | `<count class="black" into="score.black" />` | how many of that class are in play; with [`<here />` or `<around>`](maps.md#pushing-merging-and-counting), how many in those cells |
