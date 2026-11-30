@@ -97,7 +97,7 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 | [x] 19 | `depthcharge` | `subhunt` | a ship dropping charges on submarines |
 | [x] 20 | `yarsrevenge` | `hivebreaker` | a wasp eating through a hive wall to fire at its queen |
 | [x] 21 | `frostbite` | `snowhouse` | hopping ice floes to build a snow house |
-| [ ] 22 | `lunarlander` | `touchdown` | landing a craft on fuel and thrust |
+| [x] 22 | `lunarlander` | `touchdown` | landing a craft on fuel and thrust |
 | [ ] 23 | `combat` | `tankduel` | two tanks in a field of walls |
 | [ ] 24 | `airseabattle` | `flaklanes` | two guns against four lanes of planes |
 | [ ] 25 | `fishingderby` | `dockside` | two anglers on a dock, a shark after the catch |
@@ -179,7 +179,7 @@ Games the vocabulary cannot say yet: [near misses](designs/54-games.md#near-miss
 
 ### The games
 
-- Swarm Dive: guards' points. Void Drift: the hunters' shots cracking shards. Lunar Lander: hard landings.
+- Swarm Dive: guards' points. Void Drift: the hunters' shots cracking shards. Touchdown: hard landings.
 - A Lode Runner kind of chase is now possible: a `<hunt>` with `<search />` finds the way round.
 - Crumbs: the later levels' schedules, other treats. Three Keys: a thief that moves things, a third troll, more rooms.
 - Putt Park: a cup that takes only a slow ball wholly over it. Cannon Hill: cannons falling into craters.

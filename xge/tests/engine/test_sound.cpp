@@ -508,9 +508,9 @@ TEST_CASE("Sub Hunt and Rockfall have their sounds, and each is played somewhere
 	hasItsSounds("rockfall", { "pop", "thud", "boom", "shoot", "start", "spare", "gameover" });
 }
 
-TEST_CASE("Lunar Lander and Void Drift have their sounds, and each is played somewhere", "[sound][games]")
+TEST_CASE("Touchdown and Void Drift have their sounds, and each is played somewhere", "[sound][games]")
 {
-	hasItsSounds("lunarlander", { "thrust", "land", "crash", "start" });
+	hasItsSounds("touchdown", { "thrust", "land", "crash", "start" });
 	hasItsSounds("voiddrift", { "pulse", "thrust", "shoot", "bangbig", "bangmedium", "bangsmall", "boom", "hunter", "extra", "gameover" });
 }
 
@@ -529,7 +529,7 @@ TEST_CASE("a sound that loops is read from the file, and a silence beside it", "
 
 TEST_CASE("a sound that loops stays on until it is silenced, and is asked for once", "[sound]")
 {
-	Game game{ "descriptions/lunarlander.xml" };
+	Game game{ "descriptions/touchdown.xml" };
 
 	CHECK(game.sounds().loops("thrust"));
 	CHECK_FALSE(game.sounds().loops("land"));
@@ -553,9 +553,9 @@ TEST_CASE("a sound that loops stays on until it is silenced, and is asked for on
 	CHECK(game.sounds().looping().empty());
 }
 
-TEST_CASE("Lunar Lander: the engine hums while thrust is held, and stops when let go, paused or out of fuel", "[sound][engine][lunarlander]")
+TEST_CASE("Touchdown: the engine hums while thrust is held, and stops when let go, paused or out of fuel", "[sound][engine][touchdown]")
 {
-	Game game{ "descriptions/lunarlander.xml" };
+	Game game{ "descriptions/touchdown.xml" };
 	AudioLog log;
 	Engine engine(game, std::make_unique<NullWindow>(), std::make_unique<RecordingAudio>(log));
 
@@ -602,14 +602,14 @@ TEST_CASE("Lunar Lander: the engine hums while thrust is held, and stops when le
 
 	// Out of fuel, nothing pushes, and nothing hums.
 	log.stopped.clear();
-	game.object("lander").variable.at("fuel") = 0.0f;
+	game.object("pod").variable.at("fuel") = 0.0f;
 	engine.input(); engine.update(xge::kSixtieth);
 	CHECK(game.sounds().looping().empty());
 	CHECK(log.stopped == std::vector<std::string>{ "thrust" });
 
 	// A front end pausing silences everything; the next frame plays again what is still on.
 	log.looped.clear();
-	game.object("lander").variable.at("fuel") = 100.0f;
+	game.object("pod").variable.at("fuel") = 100.0f;
 	game.sounds().request("thrust");
 	engine.input(); engine.update(xge::kSixtieth);
 	CHECK(log.looped == std::vector<std::string>{ "thrust" });

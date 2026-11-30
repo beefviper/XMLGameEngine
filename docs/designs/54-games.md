@@ -23,7 +23,7 @@ Every game was written to try the language: what each one forced, in three parts
 | Kaboom | `<random>` in a group; states that differ only in what they show | timers, `<facing>` fire, `<reset object>` in a rule | speed-up within a wave |
 | Sub Hunt | many barrels against a clock | nothing | the charges' depth setting |
 | Rockfall | Kaboom's pieces plus a gun | nothing | levels, faster stones |
-| Lunar Lander | gravity, limited thrust, landing by speed, pixel terrain | lines, pixel, acceleration, `burn`, `stop`, a condition on `speed` | scrolling close-up, abort, hard landings |
+| a moon-landing game (now Touchdown) | gravity, limited thrust, landing by speed, pixel terrain | lines, pixel, acceleration, `burn`, `stop`, a condition on `speed` | scrolling close-up, abort, hard landings |
 | Void Drift | facing, coasting, wrapping, breaking | heading, turn, thrust, drag, piece copies, despawn, a distance total, a thrusting pose | hunter shots cracking shards |
 | Crumbs | a tile maze, steering, four cats | `<map>`, `<maze>`, `<go>`, `<hunt>`, `<wander>`, look timers, `<become from>` | later levels' schedules, other fruit |
 
@@ -47,10 +47,10 @@ Lanes are groups inside one `lanes` group that gives the `<wrap />`; each lays i
 - The bomber `<reverse />`s on a random timer and `<fire>`s bombs from under him, so they trail him. A bomb on the ground resets every falling bomb.
 - Open: eight scenes of one shape are a case for numbered bundles.
 
-### Rockfall and Lunar Lander
+### Rockfall and Touchdown
 
 - Rockfall: a boulder's rule `<spawn>`s two chips; worth is `self.worth` so one rule serves every size. A check in a rule once failed on `variable="self.worth"`; checks take `self` now.
-- Lunar Lander: a landing is one rule about the pads, slower than `safespeed` and nearly upright (an `<any>` of two heading tests). The next lander is the same one reset, so fuel is copied out and back around the reset.
+- Touchdown: a landing is one rule about the pads, slower than `safespeed` and nearly upright (an `<any>` of two heading tests). The next pod is the same one reset, so fuel is copied out and back around the reset.
 
 ### Void Drift
 
@@ -95,6 +95,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a ship-and-submarines charge dropper | `subhunt` | a patrol boat on a murky green bay rolling barrels, submarines in four lanes laying mines, water plumes, its own pictures and tunes |
 | a shield-eating cannon duel | `hivebreaker` | a wasp chewing through a hive's wax comb to fire a stinger at the queen, a homing guard bee, a haze of honey, its own pictures and tunes |
 | a floe-hopping igloo builder | `snowhouse` | Pim the penguin hopping drifting floes to build a snow house, gulls, a fish, its own pictures and tunes |
+| a moon-landing game | `touchdown` | a cargo pod set down on the lit pads of a dusty red world, its own drawing, messages and tunes |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs

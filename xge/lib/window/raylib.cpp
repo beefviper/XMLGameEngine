@@ -109,7 +109,7 @@ namespace xge
 		}
 
 		// Raylib closes the window on Escape by default. Escape is just a key
-		// here (a game can bind it, Lunar Lander pauses with it), as it is on
+		// here (a game can bind it, Touchdown pauses with it), as it is on
 		// the other backends; closing is the window's own close button.
 		SetExitKey(KEY_NULL);
 

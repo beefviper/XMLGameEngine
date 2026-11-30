@@ -6,7 +6,7 @@
 // Catch2 tests for the <line> shape and for collisions of type pixel: lines
 // drawn into a bitmap when the game loads, a sprite made of them, and a
 // collision that sweeps the bounding boxes first and then asks whether pixels
-// really touch. Also the other things Lunar Lander needed that are small
+// really touch. Also the other things Touchdown needed that are small
 // enough to test here: <acceleration>, <thrust direction>, <stop /> and a
 // collision rule's condition on the speed as the touch happened.
 //
@@ -807,9 +807,9 @@ namespace
 	}
 }
 
-TEST_CASE("both schema checkers accept Lunar Lander", "[lines][schema]")
+TEST_CASE("both schema checkers accept Touchdown", "[lines][schema]")
 {
-	const Verdict verdict = judge(readFile("descriptions/lunarlander.xml"));
+	const Verdict verdict = judge(readFile("descriptions/touchdown.xml"));
 
 	CHECK(verdict.weakAccepts);
 	CHECK(verdict.strongAccepts);
@@ -837,7 +837,7 @@ TEST_CASE("both schema checkers turn away the same mistakes in lines, types and 
 	{
 		DYNAMIC_SECTION(mistake.what)
 		{
-			const Verdict verdict = judge(gameWith("descriptions/lunarlander.xml", mistake.from, mistake.to));
+			const Verdict verdict = judge(gameWith("descriptions/touchdown.xml", mistake.from, mistake.to));
 
 			CHECK_FALSE(verdict.weakAccepts);
 			CHECK_THAT(verdict.weakMessage, ContainsSubstring(mistake.weakSays));
@@ -848,7 +848,7 @@ TEST_CASE("both schema checkers turn away the same mistakes in lines, types and 
 
 TEST_CASE("an attribute the schema does not declare is turned away by both validators", "[lines][schema]")
 {
-	const Verdict verdict = judge(gameWith("descriptions/lunarlander.xml", "<thrust burn=\"fuel\">", "<thrust fuel=\"fuel\">"));
+	const Verdict verdict = judge(gameWith("descriptions/touchdown.xml", "<thrust burn=\"fuel\">", "<thrust fuel=\"fuel\">"));
 
 	CHECK_FALSE(verdict.weakAccepts);
 	CHECK_THAT(verdict.weakMessage, ContainsSubstring("is not declared for"));

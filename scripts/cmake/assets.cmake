@@ -29,7 +29,7 @@ set(data_xml
 	"games/descriptions/freeway.xml"
 	"games/descriptions/subhunt.xml"
 	"games/descriptions/rockfall.xml"
-	"games/descriptions/lunarlander.xml"
+	"games/descriptions/touchdown.xml"
 	"games/descriptions/voiddrift.xml"
 	"games/descriptions/robothalls.xml"
 	"games/descriptions/nightwings.xml"

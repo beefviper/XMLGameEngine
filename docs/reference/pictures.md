@@ -36,7 +36,7 @@ A `<radius>`, `<width>` or `<height>` below 0, or a text `<size>` of 0 or less, 
 
 - Points are pixels from the sprite's top left, never negative. `<thickness>` is at least 1 (default 1).
 - A thick line is a round-ended bar of that width at any angle, so turned it is the same shape turned (what a flipper touches with).
-- No fill, and no mixing with another shape. Lunar Lander's moon is one object of fifteen lines.
+- No fill, and no mixing with another shape. Touchdown's ground is one object of nineteen lines.
 
 ### Polygons
 
@@ -61,10 +61,10 @@ A `<radius>`, `<width>` or `<height>` below 0, or a text `<size>` of 0 or less, 
 Lines or polygons that draw a thing (a ship, a rock) are written once, by name, in the game's `<pictures>` at the bottom, and a sprite takes them with `<drawing from>`:
 
 ```xml
-<sprite><drawing from="lander" /></sprite>
+<sprite><drawing from="pod" /></sprite>
 ...
 <pictures>
-  <drawing name="lander">
+  <drawing name="pod">
     <line><from><x>4</x><y>0</y></from><to><x>12</x><y>0</y></to></line>
     ...
   </drawing>
@@ -72,7 +72,7 @@ Lines or polygons that draw a thing (a ship, a rock) are written once, by name, 
 ```
 
 - A drawing holds `<line>`s or `<polygon>`s, and is taken as it is: the sprite holds only the `<drawing from>`. A member that draws another rock takes another drawing.
-- Lines that are where things are (a table's walls, a course, the moon's ground) stay in their objects, as a map's rows do.
+- Lines that are where things are (a table's walls, a course, a planet's ground) stay in their objects, as a map's rows do.
 
 ### Bitmaps
 
