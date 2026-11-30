@@ -4,7 +4,7 @@
 // date: Nov 14, 2026
 //
 // Catch2 tests for games/descriptions/sparring.xml, played frame by frame by
-// a real xge::Game with no window: two boxers whose jab's middle frame holds
+// a real xge::Game with no window: two boxing robots whose jab's middle frame holds
 // a fist (a hitbox on a frame), scored by the rules of the one hit (by= and
 // hitbox=).
 
@@ -66,7 +66,7 @@ TEST_CASE("sparring.xml loads two boxers whose fists are out only mid-jab", "[sp
 	CHECK(names.size() == 2);
 }
 
-TEST_CASE("sparring.xml: a jab in reach scores, sets the other reeling and knocks him back", "[sparring]")
+TEST_CASE("sparring.xml: a jab in reach scores, sets the other reeling and knocks it back", "[sparring]")
 {
 	Ring ring;
 	ring.apart(30.0f);

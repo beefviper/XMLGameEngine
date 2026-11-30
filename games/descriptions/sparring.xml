@@ -4,26 +4,26 @@
 <!-- date: Nov 14, 2026 -->
 
 <!--
-  Sparring: two boxers in a ring, seen from the side. A jab that lands on
-  the other's body scores a point and knocks him back; a jab into a raised
-  guard only knocks him back. The first to ten points wins.
+  Sparring: two boxing robots in a ring, seen from the side. A jab that
+  lands on the other's body scores a point and knocks it back; a jab into a
+  raised guard only knocks it back. The first to ten points wins.
 
   Player 1 is A and D to step, W to jab and S to guard; player 2 the
   arrows the same way. 1 starts, Space plays again; Pause pauses.
 
   How it is written:
   * The boxer is a piece, taken twice. Player 2's pictures are player 1's
-    flipped (<flip>) in green trunks, and his jab puts its fist out the
+    flipped (<flip>) with green trim, and its jab puts its fist out the
     other way.
   * A jab is an animation that plays once, and only its middle frame holds
     a <hitbox name="fist">: the reach is there only while the arm is out.
     Each boxer's body is a <hitbox name="body">.
   * The rules are the one being hit's: by="fist" is the other's fist
-    landing; with hitbox="body", on his body. What his own look is as it
+    landing; with hitbox="body", on its body. What its own look is as it
     lands (sprite=) says whether it was guarded, hurt (no point while
     reeling) or a point.
   * A jab or a guard is only thrown from the guard (<trigger from>).
-  * Each knocks himself back the way he faces away, and two bodies that
+  * Each knocks itself back the way it faces away, and two bodies that
     meet push apart, so the boxers never pass through each other.
 -->
 
@@ -46,7 +46,7 @@
   </styles>
   <objects>
     <!-- a boxer, facing right: steps, jabs and guards; the looks after a
-         jab, a guard or a hit go back to his guard -->
+         jab, a guard or a hit go back to its guard -->
     <object name="boxer" class="boxer">
       <sprite name="guard"><bitmap from="guard" /></sprite>
       <sprite name="reach"><bitmap from="reach" /></sprite>
@@ -130,15 +130,15 @@
     <state name="playing">
       <objects>
         <object name="canvas">
-          <sprite><rectangle><width><window><right /></window></width><height>12</height><color>brown</color></rectangle></sprite>
+          <sprite><rectangle><width><window><right /></window></width><height>12</height><color>darkgrey</color></rectangle></sprite>
           <position><x>0</x><y>floor</y></position>
         </object>
         <object name="toprope">
-          <sprite><rectangle><width><window><right /></window></width><height>3</height><color>lightgrey</color></rectangle></sprite>
+          <sprite><rectangle><width><window><right /></window></width><height>3</height><color>yellow</color></rectangle></sprite>
           <position><x>0</x><y><subtract><value>floor</value><value>110</value></subtract></y></position>
         </object>
         <object name="lowrope">
-          <sprite><rectangle><width><window><right /></window></width><height>3</height><color>lightgrey</color></rectangle></sprite>
+          <sprite><rectangle><width><window><right /></window></width><height>3</height><color>yellow</color></rectangle></sprite>
           <position><x>0</x><y><subtract><value>floor</value><value>60</value></subtract></y></position>
         </object>
         <object name="boxer1" from="boxer">
@@ -153,7 +153,7 @@
           <sprite name="reach"><bitmap from="reach"><color char="t">green</color><flip>horizontal</flip></bitmap></sprite>
           <sprite name="block"><bitmap from="block"><color char="t">green</color><flip>horizontal</flip></bitmap></sprite>
           <sprite name="hurt"><bitmap from="hurt"><color char="t">green</color><flip>horizontal</flip></bitmap></sprite>
-          <!-- his jab: the fist out past his left side -->
+          <!-- its jab: the fist out past its left side -->
           <animation name="jab">
             <seconds>0.06</seconds>
             <once />
@@ -268,112 +268,117 @@
     </sound>
   </sounds>
   <pictures>
-    <!-- s skin, g gloves, t trunks; 16 by 20, four pixels each. Facing
-         right: both gloves up by the chin on guard; the jab puts the lead
-         arm straight out, the glove at the far right -->
+    <!-- a robot: m metal, e its visor and chest light, g fists, t trim;
+         16 by 20, four pixels each. Facing right: both fists up by the
+         head on guard; the jab puts the lead arm straight out, the fist at
+         the far right -->
     <bitmap name="guard">
-      <row>..ssss..........</row>
-      <row>.ssssss...ggg...</row>
-      <row>.ssssss...ggg...</row>
-      <row>..ssss.gg.ggg...</row>
-      <row>...ss..gg..s....</row>
-      <row>.ssssssssss.....</row>
-      <row>.sssssssss......</row>
-      <row>.ssssss.........</row>
-      <row>.ssssss.........</row>
-      <row>.ssssss.........</row>
-      <row>.ssssss.........</row>
-      <row>.ssssss.........</row>
+      <row>...m............</row>
+      <row>.mmeemm...ggg...</row>
+      <row>.mmeemm...ggg...</row>
+      <row>..mmmm.gg.ggg...</row>
+      <row>...mm..gg..m....</row>
+      <row>.mmmmmmmmmm.....</row>
+      <row>.mmmmmmmmm......</row>
+      <row>.mmmmmm.........</row>
+      <row>.mmemmm.........</row>
+      <row>.mmmmmm.........</row>
+      <row>.mmmmmm.........</row>
+      <row>.mmmmmm.........</row>
       <row>.tttttt.........</row>
       <row>.tttttt.........</row>
       <row>.tt..tt.........</row>
-      <row>.ss..ss.........</row>
-      <row>.ss..ss.........</row>
-      <row>.ss..ss.........</row>
-      <row>.ss..ss.........</row>
-      <row>sss..sss........</row>
+      <row>.mm..mm.........</row>
+      <row>.mm..mm.........</row>
+      <row>.mm..mm.........</row>
+      <row>.mm..mm.........</row>
+      <row>ttt..ttt........</row>
       <scale>4</scale>
-      <color char="s">peach</color>
-      <color char="g">red</color>
-      <color char="t">blue</color>
+      <color char="m">lightgrey</color>
+      <color char="e">cyan</color>
+      <color char="g">orange</color>
+      <color char="t">red</color>
     </bitmap>
     <bitmap name="reach">
-      <row>..ssss..........</row>
-      <row>.ssssss.........</row>
-      <row>.ssssss.........</row>
-      <row>..ssss.gg....ggg</row>
-      <row>...ss..ggssssggg</row>
-      <row>.sssssssssssssgg</row>
-      <row>.sssssssss......</row>
-      <row>.ssssss.........</row>
-      <row>.ssssss.........</row>
-      <row>.ssssss.........</row>
-      <row>.ssssss.........</row>
-      <row>.ssssss.........</row>
+      <row>...m............</row>
+      <row>.mmeemm.........</row>
+      <row>.mmeemm.........</row>
+      <row>..mmmm.gg....ggg</row>
+      <row>...mm..ggmmmmggg</row>
+      <row>.mmmmmmmmmmmmmgg</row>
+      <row>.mmmmmmmmm......</row>
+      <row>.mmmmmm.........</row>
+      <row>.mmemmm.........</row>
+      <row>.mmmmmm.........</row>
+      <row>.mmmmmm.........</row>
+      <row>.mmmmmm.........</row>
       <row>.tttttt.........</row>
       <row>.tttttt.........</row>
       <row>.tt..tt.........</row>
-      <row>.ss..ss.........</row>
-      <row>.ss..ss.........</row>
-      <row>.ss..ss.........</row>
-      <row>.ss..ss.........</row>
-      <row>sss..sss........</row>
+      <row>.mm..mm.........</row>
+      <row>.mm..mm.........</row>
+      <row>.mm..mm.........</row>
+      <row>.mm..mm.........</row>
+      <row>ttt..ttt........</row>
       <scale>4</scale>
-      <color char="s">peach</color>
-      <color char="g">red</color>
-      <color char="t">blue</color>
+      <color char="m">lightgrey</color>
+      <color char="e">cyan</color>
+      <color char="g">orange</color>
+      <color char="t">red</color>
     </bitmap>
     <bitmap name="block">
-      <row>..ssss.ggg......</row>
-      <row>.sssssgggg......</row>
-      <row>.sssssgggg......</row>
-      <row>..ssssggg.......</row>
-      <row>...ss.ss........</row>
-      <row>.sssssss........</row>
-      <row>.sssssss........</row>
-      <row>.ssssss.........</row>
-      <row>.ssssss.........</row>
-      <row>.ssssss.........</row>
-      <row>.ssssss.........</row>
-      <row>.ssssss.........</row>
+      <row>...m...ggg......</row>
+      <row>.mmeemgggg......</row>
+      <row>.mmeemgggg......</row>
+      <row>..mmmmggg.......</row>
+      <row>...mm.mm........</row>
+      <row>.mmmmmmm........</row>
+      <row>.mmmmmmm........</row>
+      <row>.mmmmmm.........</row>
+      <row>.mmemmm.........</row>
+      <row>.mmmmmm.........</row>
+      <row>.mmmmmm.........</row>
+      <row>.mmmmmm.........</row>
       <row>.tttttt.........</row>
       <row>.tttttt.........</row>
       <row>.tt..tt.........</row>
-      <row>.ss..ss.........</row>
-      <row>.ss..ss.........</row>
-      <row>.ss..ss.........</row>
-      <row>.ss..ss.........</row>
-      <row>sss..sss........</row>
+      <row>.mm..mm.........</row>
+      <row>.mm..mm.........</row>
+      <row>.mm..mm.........</row>
+      <row>.mm..mm.........</row>
+      <row>ttt..ttt........</row>
       <scale>4</scale>
-      <color char="s">peach</color>
-      <color char="g">red</color>
-      <color char="t">blue</color>
+      <color char="m">lightgrey</color>
+      <color char="e">cyan</color>
+      <color char="g">orange</color>
+      <color char="t">red</color>
     </bitmap>
     <bitmap name="hurt">
-      <row>ssss............</row>
-      <row>sssss...........</row>
-      <row>sssss...........</row>
-      <row>.sss............</row>
-      <row>..ss............</row>
-      <row>.ssssss.........</row>
-      <row>.sssssss........</row>
-      <row>.ssssss.s.......</row>
-      <row>.ssssss.gg......</row>
-      <row>.ssssssggg......</row>
-      <row>.ssssss.........</row>
-      <row>.ssssss.........</row>
+      <row>mmmm............</row>
+      <row>meemm...........</row>
+      <row>meemm...........</row>
+      <row>.mmm............</row>
+      <row>..mm............</row>
+      <row>.mmmmmm.........</row>
+      <row>.mmmmmmm........</row>
+      <row>.mmmmmm.m.......</row>
+      <row>.mmemmm.gg......</row>
+      <row>.mmmmmmggg......</row>
+      <row>.mmmmmm.........</row>
+      <row>.mmmmmm.........</row>
       <row>.tttttt.........</row>
       <row>.tttttt.........</row>
       <row>.tt..tt.........</row>
-      <row>.ss..ss.........</row>
-      <row>.ss..ss.........</row>
-      <row>.ss..ss.........</row>
-      <row>.ss..ss.........</row>
-      <row>sss..sss........</row>
+      <row>.mm..mm.........</row>
+      <row>.mm..mm.........</row>
+      <row>.mm..mm.........</row>
+      <row>.mm..mm.........</row>
+      <row>ttt..ttt........</row>
       <scale>4</scale>
-      <color char="s">peach</color>
-      <color char="g">red</color>
-      <color char="t">blue</color>
+      <color char="m">lightgrey</color>
+      <color char="e">cyan</color>
+      <color char="g">orange</color>
+      <color char="t">red</color>
     </bitmap>
   </pictures>
 </game>

@@ -100,6 +100,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | an anti-aircraft game | `flaklanes` | two flak guns on a hill at dusk against biplanes, gliders, balloons and gyrocopters, a two-minute round, its own pictures and sounds |
 | a fishing contest | `dockside` | two anglers in rain gear on harbour docks at dawn, herring, bream and grouper, a shark, first to 75 pounds, its own pictures and tunes |
 | a tennis game | `baseline` | a blue hard court with alleys, players in caps, a yellow ball and its shadow, its own picture and sounds |
+| a side-view boxing game | `sparring` | the same name, two boxing robots with visors and chest lights, red and green trim, a yellow-roped ring |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs
