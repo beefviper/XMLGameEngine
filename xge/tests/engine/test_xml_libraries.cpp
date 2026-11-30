@@ -33,7 +33,7 @@ namespace
 {
 	// What is compared for one object. Anything whose position or velocity is a
 	// <random> (the ball, Kaboom's bombs, Rockfall's stones) comes out different on
-	// every load, so only its name is compared (Missile Command's missiles, and Night Wings' mothlings, too).
+	// every load, so only its name is compared (Sky Shield's meteors, and Night Wings' mothlings, too).
 	std::string comparable(const Object& object)
 	{
 		// Named by their paths where a state or a scene owns them (playing.ball, playing.wave2.half).
@@ -110,9 +110,9 @@ TEST_CASE("every XML library loads these games the same: vinerun, threekeys, nig
 	for (const char* game : { "vinerun", "threekeys", "nightwings", "mossworm" }) { loadsTheSame(game); }
 }
 
-TEST_CASE("every XML library loads these games the same: darkmanor, frogger, frostbite, missilecommand", "[.long][xml_format][backends]")
+TEST_CASE("every XML library loads these games the same: darkmanor, frogger, frostbite, skyshield", "[.long][xml_format][backends]")
 {
-	for (const char* game : { "darkmanor", "frogger", "frostbite", "missilecommand" }) { loadsTheSame(game); }
+	for (const char* game : { "darkmanor", "frogger", "frostbite", "skyshield" }) { loadsTheSame(game); }
 }
 
 TEST_CASE("every XML library loads these games the same: trickshot, fishingderby, yarsrevenge, coralkeep", "[.long][xml_format][backends]")

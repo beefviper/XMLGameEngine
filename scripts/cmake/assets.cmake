@@ -38,7 +38,7 @@ set(data_xml
 	"games/descriptions/swarmdive.xml"
 	"games/descriptions/pong_min.xml"
 	"games/descriptions/vinerun.xml"
-	"games/descriptions/missilecommand.xml"
+	"games/descriptions/skyshield.xml"
 	"games/descriptions/combat.xml"
 	"games/descriptions/airseabattle.xml"
 	"games/descriptions/coralkeep.xml"

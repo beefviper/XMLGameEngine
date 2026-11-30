@@ -35,7 +35,7 @@ The tables list only keys beyond that.
 | `swarmdive` | A/D, Space fires; title 1 or 2 players, taking turns | [paths](timers.md#paths), a swaying swarm, guards, [alternating games](states.md#alternating-games), a top five |
 | `junkstorm` | A/D, Space zaps | eight wrapping waves of junk; fuel as a [timer's time left](timers.md#time-left) |
 | `coralkeep` | A, W, D fire the three harpoon posts | waves whose named timers and conditions [`from=`](states.md#scenes) replaces |
-| `missilecommand` | W A S D move the sight, Space launches | `<aim>`, counter-missiles trailing a [`<tether>`](pictures.md#sprites), waves as scenes |
+| `skyshield` | W A S D move the sight, Space sends a flare | `<aim>`, flares trailing a [`<tether>`](pictures.md#sprites), waves as scenes |
 | `depthcharge` | A/D, Space drops | charges off both sides, submarines laying mines, 90 seconds |
 | `yarsrevenge` | W A S D fly, Space fires | a missile that [`<seek>`](objects.md#parts-of-an-object)s, the shield a moving map |
 | `mossworm` | W A S D move the gardener, Space throws a seed | an original garden shooter: a worm, a [chain](maps.md#cells) that [splits](maps.md#cells) where hit, through a bed of stones; an unseen line holding the gardener in the patch |

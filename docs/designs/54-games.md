@@ -91,6 +91,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a formation diving shooter | `swarmdive` | a dragonfly at dusk under drifting pollen, a swarm of hornets (queens, guards, wasps, drones) that dives with stings, its own pictures and tunes |
 | a wave shooter of flying junk | `junkstorm` | a salvage tug in a junk-filled orbit, eight waves (bolts, soup cans, spanners, gears, light bulbs, old boots, umbrellas, rubber ducks) dripping oil, fuel for energy, its own pictures and tunes |
 | a city-defence lane shooter | `coralkeep` | an undersea keep of coral domes and shell towers, harpoon posts, eels, sharks and squid in lanes loosing sparking bolts, its own pictures and tunes |
+| a sight-and-counter-shot defence | `skyshield` | a meteor shower over six hamlets, an observatory sending flares that open into shields of light, its own pictures and tunes |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs
@@ -143,12 +144,12 @@ The author asked another AI to write three games (a robot-maze shooter, a winged
 
 ### How the list started
 
-The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: Kaboom!, a drifting-rocks shooter (now Void Drift), Space Invaders (since replaced by the original Prism Fall), a winged-waves shooter (now Night Wings), Frogger, Freeway, Frostbite, a robot-maze shooter (now Robot Halls), Super Breakout. The five were a jungle runner (now Vine Run), Missile Command, Combat, Air-Sea Battle and a wave shooter of flying junk (now Junk Storm); the games after them each tried a new word.
+The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: Kaboom!, a drifting-rocks shooter (now Void Drift), Space Invaders (since replaced by the original Prism Fall), a winged-waves shooter (now Night Wings), Frogger, Freeway, Frostbite, a robot-maze shooter (now Robot Halls), Super Breakout. The five were a jungle runner (now Vine Run), a sight-and-counter-shot defence (now Sky Shield), Combat, Air-Sea Battle and a wave shooter of flying junk (now Junk Storm); the games after them each tried a new word.
 
 | Game | Written for | Left out |
 |---|---|---|
 | Vine Run | scenes from pieces, jumps, ladders | swinging, quicksand, a long crypt, many screens |
-| Missile Command | aiming, tethers, waves as scenes | limited missiles, bombers, smart bombs |
+| Sky Shield | aiming, tethers, waves as scenes | limited flares, meteors that split |
 | Combat | headings, thrust, knocks | guided shells, the plane games |
 | Air-Sea Battle | shells at an angle, wrapping lanes | the other games on the cartridge |
 | Junk Storm | waves by `from=`, a fuel timer | faster waves after the eighth |
@@ -166,7 +167,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 ### Decisions in the games
 
 - **Vine Run.** Screens are scenes built from pieces; each is entered through an unseen strip at each side. A never-drawn `status` object holds score, lives and clock, so resetting Ivy costs nothing. A rolling wheel knocks Ivy back, so only a jump passes. Hippos are two looks with a timer each.
-- **Missile Command.** The base `<aim>`s at the sight and fires; each counter-missile trails a `<tether>`. Its burst is an animation tested by pixel. Waves are scenes, each `from=` the one before.
+- **Sky Shield.** The tower `<aim>`s at the sight and fires; each flare trails a `<tether>`. Its shield is an animation tested by pixel. Showers are scenes, each `from=` the one before.
 - **Combat.** One group of tanks with an inner group per player; shells `<knock>` the tank back; pixel tanks bounce off box walls.
 - **Air-Sea Battle.** Guns with a heading, pointed by `<set who="self" variable="heading">`. Plane lanes start off the side they fly in from, so a revealed plane comes back from there.
 - **Junk Storm.** Eight waves as a `from=` chain. Fuel is a named timer (`fuel.level`) drawn as a gauge.

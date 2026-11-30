@@ -118,7 +118,7 @@ add_executable(xgetest
 	"xge/tests/games/test_vinerun.cpp"
 	"xge/tests/engine/test_places.cpp"
 	"xge/tests/engine/test_verbs.cpp"
-	"xge/tests/games/test_missilecommand.cpp"
+	"xge/tests/games/test_skyshield.cpp"
 	"xge/tests/games/test_combat.cpp"
 	"xge/tests/games/test_airseabattle.cpp"
 	"xge/tests/games/test_junkstorm.cpp"

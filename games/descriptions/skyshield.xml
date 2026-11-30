@@ -1,45 +1,44 @@
-<!-- missilecommand.xml -->
+<!-- skyshield.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Oct 7, 2026 -->
+<!-- date: Nov 29, 2026 -->
 
 <!--
-  Missile Command, after the 1980 arcade game and its 1981 Atari 2600
-  version. Missiles streak down on six cities. You steer a sight about the
-  sky and launch counter-missiles from the base in the middle; each one
-  flies to the sight, trailing a line back to the base, and bursts there in
-  a fireball that swells and shrinks, and every missile that flies into it
-  is destroyed, for 25 points. Three waves, each in its own colour, with
-  more missiles and faster ones; survive them all to win, and lose every
-  city to lose.
+  Sky Shield: a meteor shower streaks down on six hamlets in a valley. You
+  steer a sight about the night sky and send up flares from the
+  observatory in the middle; each one flies to the sight, trailing a line
+  of light back to the tower, and opens there into a shield of light that
+  swells and fades, and every meteor that flies into it burns up, for 25
+  points. Three showers, each in its own colour, with more meteors and
+  faster ones; weather them all to win, and lose every hamlet to lose.
 
-  W A S D or the arrow keys move the sight, Space launches, Pause pauses.
+  W A S D or the arrow keys move the sight, Space sends a flare, Pause
+  pauses.
 
   How it is written:
-  * The three waves are the <scenes> of the playing state. The ground, the
-    cities, the base, the sight, the counter-missiles and their trails,
-    the bursts and the count of the game (status, never drawn) are the
-    state's own objects, there in every wave.
-  * The base <aim>s at the sight on a timer, all the time, so whatever it
+  * The three showers are the <scenes> of the playing state. The ground,
+    the hamlets, the tower, the sight, the flares and their trails, the
+    shields and the count of the game (status, never drawn) are the
+    state's own objects, there in every shower.
+  * The tower <aim>s at the sight on a timer, all the time, so whatever it
     <fire>s goes straight at where the sight is. Each trail is a <tether>
-    from the base to one counter-missile, in play while it is.
-  * A counter-missile that meets the sight <spawn>s a burst there, whose
-    <animation> grows and shrinks <once />, tested by its pixels, and
+    from the tower to one flare, in play while it is.
+  * A flare that meets the sight <spawn>s a shield there, whose
+    <animation> grows and fades <once />, tested by its pixels, and
     <then> <despawn />s.
-  * A missile is a streak of one line with a <heading>; it <chase>s the
-    nearest city still standing, worked out again on a timer, and turns
-    to point the way it goes. One that is done (shot down, or landed) is
+  * A meteor is a streak of one line with a <heading>; it <chase>s the
+    nearest hamlet still standing, worked out again on a timer, and turns
+    to point the way it goes. One that is done (burnt up, or landed) is
     <reset /> above the sky, drawn again from its <random>s, and counted.
-  * The missiles are a pool piece of eight, in three groups inside it:
-    the first wave has the salvo of four, the second two more and the third
-    the last two. Each wave is the one before it (from=) with its own speed
-    and total, colour and way on; the last one's "cleared" condition wins.
-  Not in it: the limited counter-missiles, the bonus for cities left,
-  splitting missiles, bombers and smart bombs.
+  * The meteors are a pool piece of eight, in three groups inside it:
+    the first shower has the salvo of four, the second two more and the
+    third the last two. Each shower is the one before it (from=) with its
+    own speed and total, colour and way on; the last one's "cleared"
+    condition wins.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Missile Command">
+  <window name="Sky Shield">
     <width>640</width>
     <height>480</height>
   </window>
@@ -47,19 +46,19 @@
     <variable name="margin">10</variable>
     <variable name="ground">450</variable>
     <variable name="sightstep">300</variable>
-    <variable name="abmspeed">420</variable>
-    <!-- how high above the sky a missile starts, at most -->
+    <variable name="flarespeed">420</variable>
+    <!-- how high above the sky a meteor starts, at most -->
     <variable name="sky">600</variable>
   </variables>
   <styles>
-    <style name="banner"><size>100</size><color>red</color></style>
+    <style name="banner"><size>100</size><color>cyan</color></style>
     <style name="prompt"><size>40</size><color>white</color></style>
     <style name="hud"><size>24</size><color>lightgrey</color></style>
   </styles>
   <objects>
-    <!-- the missiles: streaks that start somewhere above the sky and make for the nearest city, at the wave's speed -->
-    <group name="missiles" class="missile">
-      <sprite><line><from><x>0</x><y>0</y></from><to><x>0</x><y>14</y></to><color>red</color><thickness>2</thickness></line></sprite>
+    <!-- the meteors: streaks that start somewhere above the sky and make for the nearest hamlet, at the shower's speed -->
+    <group name="meteors" class="meteor">
+      <sprite><line><from><x>0</x><y>0</y></from><to><x>0</x><y>14</y></to><color>orange</color><thickness>2</thickness></line></sprite>
       <position>
         <x><random><min>margin</min><max><subtract><value><window><right /></window></value><value>margin</value></subtract></max></random></x>
         <y><random><min><negate><value>sky</value></negate></min><max>-10</max></random></y>
@@ -68,8 +67,8 @@
       <heading>180</heading>
       <collisions>
         <type>pixel</type>
-        <collision class="city"><inc variable="status.spent" /><reset /></collision>
-        <collision class="burst">
+        <collision class="hamlet"><inc variable="status.spent" /><reset /></collision>
+        <collision class="shield">
           <inc variable="status.score">25</inc>
           <inc variable="status.spent" />
           <reset />
@@ -77,36 +76,36 @@
         <collision edge="bottom"><inc variable="status.spent" /><reset /></collision>
       </collisions>
       <timers>
-        <timer><every>0.25</every><chase object="cities">speed</chase></timer>
+        <timer><every>0.25</every><chase object="hamlets">speed</chase></timer>
       </timers>
       <group name="salvo"><member /><member /><member /><member /></group>
       <group name="more"><member /><member /></group>
       <group name="most"><member /><member /></group>
     </group>
-    <!-- the counter-missiles, three in the air at once; each bursts where it meets the sight -->
-    <object name="abm" class="abm">
-      <sprite><rectangle><width>4</width><height>4</height></rectangle></sprite>
-      <velocity><y><negate><value>abmspeed</value></negate></y></velocity>
+    <!-- the flares, three in the air at once; each opens into a shield where it meets the sight -->
+    <object name="flare" class="flare">
+      <sprite><rectangle><width>4</width><height>4</height><color>yellow</color></rectangle></sprite>
+      <velocity><y><negate><value>flarespeed</value></negate></y></velocity>
       <most>3</most>
       <collisions>
         <collision edge="all"><despawn /></collision>
         <collision object="sight">
-          <spawn object="burst" />
-          <play sound="burst" />
+          <spawn object="shield" />
+          <play sound="bloom" />
           <despawn />
         </collision>
       </collisions>
     </object>
-    <!-- a burst: a fireball that swells, flashes and shrinks, then is gone -->
-    <object name="burst" class="burst">
+    <!-- a shield: a bubble of light that swells, glows and fades, then is gone -->
+    <object name="shield" class="shield">
       <sprite name="small">
-        <bitmap from="burst-small" />
+        <bitmap from="shield-small" />
       </sprite>
       <sprite name="middle">
-        <bitmap from="burst-middle" />
+        <bitmap from="shield-middle" />
       </sprite>
       <sprite name="full">
-        <bitmap from="burst-full" />
+        <bitmap from="shield-full" />
       </sprite>
       <animation>
         <seconds>0.15</seconds>
@@ -127,11 +126,11 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>MISSILE COMMAND</content><size>72</size></text></sprite>
+          <sprite><text style="banner"><content>SKY SHIELD</content><size>80</size></text></sprite>
           <position><x><centered /></x><y><centered><offset>-120</offset></centered></y></position>
         </object>
         <object name="keys">
-          <sprite><text style="hud"><content>w a s d or the arrows move the sight, space launches</content><size>20</size></text></sprite>
+          <sprite><text style="hud"><content>w a s d or the arrows move the sight, space sends a flare</content><size>20</size></text></sprite>
           <position><x><centered /></x><y><centered /></y></position>
         </object>
         <object name="start">
@@ -146,7 +145,7 @@
 
     <state name="playing">
       <objects>
-        <!-- the score, the wave, and the missiles done with in this wave; never drawn -->
+        <!-- the score, the shower, and the meteors done with in this shower; never drawn -->
         <object name="status">
           <variables>
             <variable name="score">0</variable>
@@ -155,17 +154,17 @@
           </variables>
         </object>
         <object name="ground">
-          <sprite><rectangle><width><window><right /></window></width><height><subtract><value><window><bottom /></window></value><value>ground</value></subtract></height><color>yellow</color></rectangle></sprite>
+          <sprite><rectangle><width><window><right /></window></width><height><subtract><value><window><bottom /></window></value><value>ground</value></subtract></height><color>forestgreen</color></rectangle></sprite>
           <position><x>0</x><y>ground</y></position>
         </object>
-        <!-- six cities, three either side of the base -->
-        <group name="cities" class="city">
+        <!-- six hamlets, three either side of the tower -->
+        <group name="hamlets" class="hamlet">
           <sprite>
-            <bitmap from="cities" />
+            <bitmap from="hamlets" />
           </sprite>
           <position><y><subtract><value>ground</value><value>14</value></subtract></y></position>
           <collisions>
-            <collision class="missile"><play sound="city" /><die /></collision>
+            <collision class="meteor"><play sound="crash" /><die /></collision>
           </collisions>
           <member><position><x>50</x></position></member>
           <member><position><x>130</x></position></member>
@@ -174,15 +173,15 @@
           <member><position><x>482</x></position></member>
           <member><position><x>562</x></position></member>
         </group>
-        <!-- the base: always aimed at the sight -->
-        <object name="base">
+        <!-- the observatory tower: always aimed at the sight -->
+        <object name="tower">
           <sprite>
-            <bitmap from="base" />
+            <bitmap from="tower" />
           </sprite>
-          <position><x><centered /></x><y><subtract><value>ground</value><value>base.height</value></subtract></y></position>
+          <position><x><centered /></x><y><subtract><value>ground</value><value>tower.height</value></subtract></y></position>
           <actions>
             <action name="launch">
-              <fire object="abm" />
+              <fire object="flare" />
               <play sound="launch" />
             </action>
           </actions>
@@ -190,10 +189,10 @@
             <timer><every>0.05</every><aim object="sight" /></timer>
           </timers>
         </object>
-        <!-- the counter-missiles' trails, back to the base -->
-        <object name="trail1"><sprite><tether from="base" to="abm.1"><color>blue</color></tether></sprite><position><x>0</x><y>0</y></position></object>
-        <object name="trail2"><sprite><tether from="base" to="abm.2"><color>blue</color></tether></sprite><position><x>0</x><y>0</y></position></object>
-        <object name="trail3"><sprite><tether from="base" to="abm.3"><color>blue</color></tether></sprite><position><x>0</x><y>0</y></position></object>
+        <!-- the flares' trails of light, back to the tower -->
+        <object name="trail1"><sprite><tether from="tower" to="flare.1"><color>yellow</color></tether></sprite><position><x>0</x><y>0</y></position></object>
+        <object name="trail2"><sprite><tether from="tower" to="flare.2"><color>yellow</color></tether></sprite><position><x>0</x><y>0</y></position></object>
+        <object name="trail3"><sprite><tether from="tower" to="flare.3"><color>yellow</color></tether></sprite><position><x>0</x><y>0</y></position></object>
         <!-- the sight the player steers -->
         <object name="sight">
           <sprite>
@@ -211,17 +210,17 @@
           </actions>
         </object>
         <object name="score">
-          <sprite><text style="hud"><number>status.score</number><size>28</size><color>red</color></text></sprite>
+          <sprite><text style="hud"><number>status.score</number><size>28</size><color>cyan</color></text></sprite>
           <position><x>margin</x><y>margin</y></position>
         </object>
         <object name="label">
-          <sprite><text style="hud"><content>WAVE</content><number>status.wave</number></text></sprite>
+          <sprite><text style="hud"><content>SHOWER</content><number>status.wave</number></text></sprite>
           <position><x><right><offset>margin</offset></right></x><y>margin</y></position>
         </object>
       </objects>
       <scenes>
 
-        <!-- four missiles at a time, twelve in all -->
+        <!-- four meteors at a time, twelve in all -->
         <scene name="wave1">
           <ways><way name="next" scene="wave2" /></ways>
           <variables>
@@ -229,7 +228,7 @@
             <variable name="total">12</variable>
           </variables>
           <objects>
-            <group name="missiles" />
+            <group name="meteors" />
             <group name="more"><waiting /></group>
             <group name="most"><waiting /></group>
           </objects>
@@ -252,8 +251,8 @@
             <variable name="total">18</variable>
           </variables>
           <objects>
-            <group name="missiles">
-              <sprite><line><from><x>0</x><y>0</y></from><to><x>0</x><y>14</y></to><color>magenta</color><thickness>2</thickness></line></sprite>
+            <group name="meteors">
+              <sprite><line><from><x>0</x><y>0</y></from><to><x>0</x><y>14</y></to><color>yellow</color><thickness>2</thickness></line></sprite>
             </group>
             <group name="more"><ready /></group>
           </objects>
@@ -266,8 +265,8 @@
             <variable name="total">24</variable>
           </variables>
           <objects>
-            <group name="missiles">
-              <sprite><line><from><x>0</x><y>0</y></from><to><x>0</x><y>14</y></to><color>green</color><thickness>2</thickness></line></sprite>
+            <group name="meteors">
+              <sprite><line><from><x>0</x><y>0</y></from><to><x>0</x><y>14</y></to><color>white</color><thickness>2</thickness></line></sprite>
             </group>
             <group name="most"><ready /></group>
           </objects>
@@ -286,12 +285,12 @@
         <input><button>s</button><button>down</button><trigger object="sight" action="down" /></input>
         <input><button>a</button><button>left</button><trigger object="sight" action="left" /></input>
         <input><button>d</button><button>right</button><trigger object="sight" action="right" /></input>
-        <input button="space"><trigger object="base" action="launch" /></input>
+        <input button="space"><trigger object="tower" action="launch" /></input>
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
-        <!-- every city gone -->
-        <condition class="city">
+        <!-- every hamlet gone -->
+        <condition class="hamlet">
           <remaining>0</remaining>
           <play sound="theend" />
           <become object="over.message" sprite="lost" />
@@ -318,8 +317,8 @@
     <state name="over">
       <objects>
         <object name="message">
-          <sprite name="won"><text style="banner"><content>YOU WIN</content><color>green</color></text></sprite>
-          <sprite name="lost"><text style="banner"><content>THE END</content></text></sprite>
+          <sprite name="won"><text style="banner"><content>DAYBREAK</content><color>yellow</color></text></sprite>
+          <sprite name="lost"><text style="banner"><content>THE END</content><color>orange</color></text></sprite>
           <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
         </object>
         <object name="again">
@@ -337,100 +336,116 @@
 
   </states>
   <sounds>
-    <sound name="launch" wave="noise">
-      <volume>0.2</volume>
-      <note pitch="400" to="2500">0.25</note>
+    <sound name="launch" wave="sine">
+      <volume>0.25</volume>
+      <note pitch="C5" to="C7">0.25</note>
     </sound>
-    <sound name="burst" wave="noise">
-      <volume>0.35</volume>
-      <note pitch="3000" to="200">0.6</note>
-    </sound>
-    <sound name="city" wave="noise">
-      <volume>0.45</volume>
-      <note pitch="800" to="60">0.9</note>
-    </sound>
-    <sound name="wave" wave="square">
-      <volume>0.2</volume>
-      <note pitch="G4">0.1</note>
-      <note pitch="C5">0.1</note>
-      <note pitch="E5">0.1</note>
-      <note pitch="G5">0.2</note>
-    </sound>
-    <sound name="theend" wave="sawtooth">
+    <!-- a shield opening: a shimmer -->
+    <sound name="bloom" wave="triangle">
       <volume>0.3</volume>
-      <note pitch="C4" to="C2">1.5</note>
+      <note pitch="E6">0.05</note>
+      <note pitch="B5">0.05</note>
+      <note pitch="E6">0.05</note>
+      <note pitch="B5">0.05</note>
+      <note pitch="E6" to="E5">0.3</note>
+    </sound>
+    <sound name="crash" wave="noise">
+      <volume>0.45</volume>
+      <note pitch="600" to="40">1</note>
+    </sound>
+    <sound name="wave" wave="sine">
+      <volume>0.3</volume>
+      <note pitch="D5">0.1</note>
+      <note pitch="A5">0.1</note>
+      <note pitch="F#5">0.1</note>
+      <note pitch="D6">0.25</note>
+    </sound>
+    <sound name="theend" wave="triangle">
+      <volume>0.35</volume>
+      <note pitch="D4">0.4</note>
+      <note pitch="A3">0.4</note>
+      <note pitch="D3" to="D2">1</note>
     </sound>
   </sounds>
   <pictures>
-    <bitmap name="burst-small">
+    <!-- a shield of light, small, swelling and full -->
+    <bitmap name="shield-small">
       <row>.........</row>
       <row>.........</row>
-      <row>.........</row>
-      <row>...***...</row>
-      <row>...***...</row>
-      <row>...***...</row>
-      <row>.........</row>
+      <row>....*....</row>
+      <row>...*o*...</row>
+      <row>..*ooo*..</row>
+      <row>...*o*...</row>
+      <row>....*....</row>
       <row>.........</row>
       <row>.........</row>
       <scale>6</scale>
       <color>white</color>
+      <color char="o">cyan</color>
     </bitmap>
-    <bitmap name="burst-middle">
+    <bitmap name="shield-middle">
       <row>.........</row>
       <row>...***...</row>
-      <row>..*****..</row>
-      <row>.***o***.</row>
-      <row>.**ooo**.</row>
-      <row>.***o***.</row>
-      <row>..*****..</row>
+      <row>..*ooo*..</row>
+      <row>.*ooooo*.</row>
+      <row>.*ooooo*.</row>
+      <row>.*ooooo*.</row>
+      <row>..*ooo*..</row>
       <row>...***...</row>
       <row>.........</row>
       <scale>6</scale>
+      <color>cyan</color>
+      <color char="o">blue</color>
+    </bitmap>
+    <bitmap name="shield-full">
+      <row>...***...</row>
+      <row>.**ooo**.</row>
+      <row>.*ooooo*.</row>
+      <row>*ooooooo*</row>
+      <row>*ooooooo*</row>
+      <row>*ooooooo*</row>
+      <row>.*ooooo*.</row>
+      <row>.**ooo**.</row>
+      <row>...***...</row>
+      <scale>6</scale>
+      <color>white</color>
+      <color char="o">darkblue</color>
+    </bitmap>
+    <!-- a hamlet: cottages with lit windows -->
+    <bitmap name="hamlets">
+      <row>...*.......*..</row>
+      <row>..***.....***.</row>
+      <row>.*****...*****</row>
+      <row>..*o*..*..*o*.</row>
+      <row>..***.***.***.</row>
+      <row>..***.*o*.***.</row>
+      <row>**************</row>
+      <scale>2</scale>
       <color>orange</color>
       <color char="o">yellow</color>
     </bitmap>
-    <bitmap name="burst-full">
-      <row>...***...</row>
-      <row>.*******.</row>
-      <row>.**ooo**.</row>
-      <row>**ooooo**</row>
-      <row>**ooooo**</row>
-      <row>**ooooo**</row>
-      <row>.**ooo**.</row>
-      <row>.*******.</row>
-      <row>...***...</row>
-      <scale>6</scale>
-      <color>red</color>
-      <color char="o">magenta</color>
-    </bitmap>
-    <bitmap name="cities">
-      <row>....*.........</row>
-      <row>....*....*....</row>
-      <row>.*..**...*..*.</row>
-      <row>.*.***..***.*.</row>
-      <row>**********.***</row>
-      <row>**************</row>
-      <row>**************</row>
-      <scale>2</scale>
-      <color>cyan</color>
-    </bitmap>
-    <bitmap name="base">
-      <row>.....**.....</row>
-      <row>.....**.....</row>
+    <!-- the observatory -->
+    <bitmap name="tower">
+      <row>....*..*....</row>
       <row>....****....</row>
+      <row>...**oo**...</row>
       <row>..********..</row>
       <row>************</row>
       <scale>2</scale>
+      <color>lightgrey</color>
+      <color char="o">yellow</color>
     </bitmap>
+    <!-- the sight -->
     <bitmap name="sight">
-      <row>...*...</row>
-      <row>...*...</row>
-      <row>.......</row>
-      <row>**...**</row>
-      <row>.......</row>
-      <row>...*...</row>
-      <row>...*...</row>
+      <row>..***..</row>
+      <row>.*...*.</row>
+      <row>*.....*</row>
+      <row>*..*..*</row>
+      <row>*.....*</row>
+      <row>.*...*.</row>
+      <row>..***..</row>
       <scale>2</scale>
+      <color>green</color>
     </bitmap>
   </pictures>
 </game>
