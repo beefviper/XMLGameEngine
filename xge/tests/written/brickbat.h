@@ -1,9 +1,9 @@
-// breakout.h
+// brickbat.h
 // XML Game Engine
 // author: beefviper
 // date: Nov 24, 2026
 //
-// What breakout.xml written out must do, whoever wrote it, run on the one
+// What brickbat.xml written out must do, whoever wrote it, run on the one
 // windows-cpp writes (test_written_games.cpp): the title, the wall, the
 // serve, the bounces, the paddle by keys and mouse, the bricks' worth and
 // sounds, the speed-ups, the half paddle, lost balls, the second wall, a
@@ -22,16 +22,16 @@
 #include <set>
 #include <utility>
 
-template <typename Breakout>
-void breakout_plays()
+template <typename Brickbat>
+void brickbat_plays()
 {
 	using Key = sf::Keyboard::Key;
 	using Catch::Matchers::WithinAbs;
-	using Screen = decltype(std::declval<const Breakout&>().screen());
-	using Sound = typename decltype(std::declval<Breakout&>().takeSounds())::value_type;
-	using BrickLook = decltype(std::declval<Breakout&>().wall.front().look);
-	using PlayerLook = decltype(std::declval<Breakout&>().player.look);
-	using MessageLook = decltype(std::declval<Breakout&>().message.look);
+	using Screen = decltype(std::declval<const Brickbat&>().screen());
+	using Sound = typename decltype(std::declval<Brickbat&>().takeSounds())::value_type;
+	using BrickLook = decltype(std::declval<Brickbat&>().wall.front().look);
+	using PlayerLook = decltype(std::declval<Brickbat&>().player.look);
+	using MessageLook = decltype(std::declval<Brickbat&>().message.look);
 
 	constexpr float width = 640;
 	constexpr float height = 720;
@@ -46,30 +46,30 @@ void breakout_plays()
 	constexpr float serve = 240;
 	constexpr float sixtieth = 1.0f / 60; // a step at 60 frames a second
 
-	const auto tap = [](Breakout& game, Key key)
+	const auto tap = [](Brickbat& game, Key key)
 	{
 		game.key(key, true);
 		game.key(key, false);
 	};
-	const auto frames = [](Breakout& game, int count)
+	const auto frames = [](Brickbat& game, int count)
 	{
 		for (int i = 0; i < count; ++i) { game.frame(sixtieth); }
 	};
 	const auto speedOf = [](const auto& ball) { return std::hypot(ball.velocity.x, ball.velocity.y); };
-	const auto heard = [](Breakout& game, Sound sound)
+	const auto heard = [](Brickbat& game, Sound sound)
 	{
 		const auto sounds = game.takeSounds();
 		return std::find(sounds.begin(), sounds.end(), sound) != sounds.end();
 	};
 	const auto playing = [&](unsigned seed)
 	{
-		Breakout game(seed);
+		Brickbat game(seed);
 		tap(game, Key::Num1);
 		game.takeSounds();
 		return game;
 	};
 	// Only the bricks at these rows and columns are left.
-	const auto keepOnly = [&](Breakout& game, std::set<std::pair<int, int>> kept)
+	const auto keepOnly = [&](Brickbat& game, std::set<std::pair<int, int>> kept)
 	{
 		std::erase_if(game.wall, [&](const auto& brick)
 		{
@@ -79,7 +79,7 @@ void breakout_plays()
 		});
 	};
 	// The ball just below the brick at this row and column, going up into it.
-	const auto under = [&](Breakout& game, int row, int column)
+	const auto under = [&](Brickbat& game, int row, int column)
 	{
 		game.ball.position = { left + across * static_cast<float>(column) + 14, top + down * static_cast<float>(row) + 14 + 1 };
 		game.ball.velocity = { 0, -serve };
@@ -87,21 +87,21 @@ void breakout_plays()
 
 	SECTION("1 starts the game from the title")
 	{
-		Breakout game(1);
+		Brickbat game(1);
 		CHECK(game.screen() == Screen::Title);
 		tap(game, Key::Num1);
 		CHECK(game.screen() == Screen::Playing);
 
-		Breakout other(1);
+		Brickbat other(1);
 		tap(other, Key::Numpad1);
 		CHECK(other.screen() == Screen::Playing);
 	}
 
 	SECTION("the wall is eight rows of fourteen, two of each colour, worth 7, 5, 3 and 1")
 	{
-		const Breakout game(1);
+		const Brickbat game(1);
 		REQUIRE(game.wall.size() == 112);
-		const BrickLook looks[] = { BrickLook::Red, BrickLook::Orange, BrickLook::Green, BrickLook::Yellow };
+		const BrickLook looks[] = { BrickLook::Magenta, BrickLook::Gold, BrickLook::Cyan, BrickLook::Peach };
 		const int worths[] = { 7, 5, 3, 1 };
 		std::set<std::pair<int, int>> places;
 		for (const auto& brick : game.wall)
@@ -129,7 +129,7 @@ void breakout_plays()
 	{
 		for (unsigned seed = 0; seed < 50; ++seed)
 		{
-			const Breakout game(seed);
+			const Brickbat game(seed);
 			CHECK(game.ball.position.x == width / 2 - ballSize / 2);
 			CHECK(game.ball.position.y == height / 2 - ballSize / 2);
 			CHECK(game.ball.velocity.y == serve);
@@ -139,7 +139,7 @@ void breakout_plays()
 
 	SECTION("the ball bounces off the sides and the top, and the top halves the paddle")
 	{
-		Breakout game = playing(1);
+		Brickbat game = playing(1);
 		game.ball.position = { 2, 400 };
 		game.ball.velocity = { -180, serve };
 		game.frame(sixtieth);
@@ -163,24 +163,24 @@ void breakout_plays()
 
 	SECTION("a brick hit scores its worth, sounds its colour, goes, and sends the ball back")
 	{
-		Breakout game = playing(1);
+		Brickbat game = playing(1);
 		under(game, 7, 5);
 		game.frame(sixtieth);
 		CHECK(game.status.score == 1);
 		CHECK(game.wall.size() == 111);
 		CHECK(game.ball.velocity.y == serve);
-		CHECK(heard(game, Sound::Yellow));
+		CHECK(heard(game, Sound::Peach));
 
 		under(game, 0, 3);
 		keepOnly(game, { { 0, 3 }, { 0, 4 } });
 		game.frame(sixtieth);
 		CHECK(game.status.score == 8);
-		CHECK(heard(game, Sound::Red));
+		CHECK(heard(game, Sound::Magenta));
 	}
 
 	SECTION("the fourth and the twelfth paddle hits make the ball faster")
 	{
-		Breakout game = playing(1);
+		Brickbat game = playing(1);
 		game.ball.velocity = { 0, serve };
 		const auto hit = [&]
 		{
@@ -192,7 +192,7 @@ void breakout_plays()
 		for (int i = 1; i <= 3; ++i) { hit(); }
 		CHECK(game.ball.hits == 3);
 		CHECK(game.ball.velocity.y < 0);
-		CHECK(heard(game, Sound::Paddle));
+		CHECK(heard(game, Sound::Bat));
 		CHECK_THAT(speedOf(game.ball), WithinAbs(serve, 0.01));
 		hit();
 		CHECK_THAT(speedOf(game.ball), WithinAbs(serve * 1.25f, 0.01));
@@ -205,7 +205,7 @@ void breakout_plays()
 
 	SECTION("a paddle hit off its end sends the ball out at an angle")
 	{
-		Breakout game = playing(1);
+		Brickbat game = playing(1);
 		game.ball.position = { game.player.position.x + paddle - ballSize, paddleY - ballSize + 2 };
 		game.ball.velocity = { 0, serve };
 		game.frame(sixtieth);
@@ -216,7 +216,7 @@ void breakout_plays()
 
 	SECTION("the first brick reached in the back four rows makes the ball faster, once")
 	{
-		Breakout game = playing(1);
+		Brickbat game = playing(1);
 		keepOnly(game, { { 7, 0 }, { 3, 5 }, { 3, 7 }, { 0, 13 } });
 		under(game, 7, 0);
 		game.frame(sixtieth);
@@ -236,7 +236,7 @@ void breakout_plays()
 
 	SECTION("the keys move the paddle, which stops at the sides")
 	{
-		Breakout game = playing(1);
+		Brickbat game = playing(1);
 		game.ball.velocity = {};
 		game.key(Key::A, true);
 		game.frame(sixtieth);
@@ -252,11 +252,11 @@ void breakout_plays()
 
 	SECTION("the mouse steers the paddle's middle, kept inside the window, only in play")
 	{
-		Breakout title(1);
+		Brickbat title(1);
 		title.mouse(100);
 		CHECK(title.player.position.x == width / 2 - paddle / 2);
 
-		Breakout game = playing(1);
+		Brickbat game = playing(1);
 		game.mouse(100);
 		CHECK(game.player.position.x == 100 - paddle / 2);
 		game.mouse(-50);
@@ -267,7 +267,7 @@ void breakout_plays()
 
 	SECTION("a lost ball costs one of three and serves again; the last ends the game")
 	{
-		Breakout game = playing(1);
+		Brickbat game = playing(1);
 		game.ball.position = { 300, height - ballSize - 2 };
 		game.ball.velocity = { 0, serve };
 		game.frame(sixtieth);
@@ -295,7 +295,7 @@ void breakout_plays()
 
 	SECTION("clearing the wall builds a second one; clearing that wins")
 	{
-		Breakout game = playing(1);
+		Brickbat game = playing(1);
 		game.status.score = 448;
 		game.player.look = PlayerLook::Half;
 		game.wall.clear();
@@ -314,7 +314,7 @@ void breakout_plays()
 
 	SECTION("a pause stops play")
 	{
-		Breakout game = playing(1);
+		Brickbat game = playing(1);
 		frames(game, 2);
 		tap(game, Key::Pause);
 		CHECK(game.screen() == Screen::Paused);
@@ -331,7 +331,7 @@ void breakout_plays()
 	{
 		for (unsigned seed = 0; seed < 5; ++seed)
 		{
-			Breakout game = playing(seed);
+			Brickbat game = playing(seed);
 			int games = 0;
 			for (int frame = 0; frame < 9000; ++frame)
 			{

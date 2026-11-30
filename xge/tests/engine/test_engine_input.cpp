@@ -4,11 +4,11 @@
 // date: Sept 29, 2026
 //
 // Catch2 tests for Engine's key handling (Engine::handleKeyPressed and
-// handleKeyReleased) against real xge::Games built from games/descriptions/breakout.xml
+// handleKeyReleased) against real xge::Games built from games/descriptions/brickbat.xml
 // and games/descriptions/prismfall.xml, driven through a fake Window so no real
 // window is opened.
 //
-// The current state decides what a held key means. Breakout's "paused"
+// The current state decides what a held key means. Brickbat's "paused"
 // state shows the player but binds only Space, so while it is up the
 // player must not respond to a held Left, and must pick Left back up on
 // return to "playing" if it is still down - and the other way round for a
@@ -49,7 +49,7 @@ namespace
 		std::vector<std::pair<KeyCode, bool>> queued;
 	};
 
-	// breakout.xml's <variable name="step">480</variable>.
+	// brickbat.xml's <variable name="step">480</variable>.
 	constexpr float kStep = 480.0f;
 
 	void tap(Engine& engine, KeyCode key)
@@ -61,7 +61,7 @@ namespace
 
 TEST_CASE("a held key stops driving the player while a state without it is up, and resumes on return", "[engine_input]")
 {
-	Game game{ "descriptions/breakout.xml" };
+	Game game{ "descriptions/brickbat.xml" };
 	Engine engine(game, std::make_unique<NullWindow>());
 	Object& player = game.object("player");
 
@@ -84,7 +84,7 @@ TEST_CASE("a held key stops driving the player while a state without it is up, a
 
 TEST_CASE("a key pressed in a state that does not bind it starts driving the player once a state that does is entered", "[engine_input]")
 {
-	Game game{ "descriptions/breakout.xml" };
+	Game game{ "descriptions/brickbat.xml" };
 	Engine engine(game, std::make_unique<NullWindow>());
 	Object& player = game.object("player");
 
@@ -103,7 +103,7 @@ TEST_CASE("a key pressed in a state that does not bind it starts driving the pla
 
 TEST_CASE("releasing a key while paused leaves the player stopped after unpausing", "[engine_input]")
 {
-	Game game{ "descriptions/breakout.xml" };
+	Game game{ "descriptions/brickbat.xml" };
 	Engine engine(game, std::make_unique<NullWindow>());
 	Object& player = game.object("player");
 
@@ -119,7 +119,7 @@ TEST_CASE("releasing a key while paused leaves the player stopped after unpausin
 
 TEST_CASE("a key pressed and released while paused never moves the player", "[engine_input]")
 {
-	Game game{ "descriptions/breakout.xml" };
+	Game game{ "descriptions/brickbat.xml" };
 	Engine engine(game, std::make_unique<NullWindow>());
 	Object& player = game.object("player");
 
@@ -134,7 +134,7 @@ TEST_CASE("a key pressed and released while paused never moves the player", "[en
 
 TEST_CASE("holding a state-changing key through the change does not trigger it again", "[engine_input]")
 {
-	Game game{ "descriptions/breakout.xml" };
+	Game game{ "descriptions/brickbat.xml" };
 	Engine engine(game, std::make_unique<NullWindow>());
 
 	// Space is bound to a state change in title and in the end screen. Held
@@ -148,7 +148,7 @@ TEST_CASE("holding a state-changing key through the change does not trigger it a
 
 TEST_CASE("an ordinary press and release in one state is unchanged", "[engine_input]")
 {
-	Game game{ "descriptions/breakout.xml" };
+	Game game{ "descriptions/brickbat.xml" };
 	Engine engine(game, std::make_unique<NullWindow>());
 	Object& player = game.object("player");
 
@@ -198,7 +198,7 @@ TEST_CASE("the key that starts Prism Fall does not also shine a beam", "[engine_
 
 TEST_CASE("a key pressed while pumped is dropped, and one let go is let go", "[engine_input]")
 {
-	Game game{ "descriptions/breakout.xml" };
+	Game game{ "descriptions/brickbat.xml" };
 	auto scripted = std::make_unique<ScriptedWindow>();
 	ScriptedWindow& window = *scripted;
 	Engine engine(game, std::move(scripted));
@@ -223,7 +223,7 @@ TEST_CASE("a key pressed while pumped is dropped, and one let go is let go", "[e
 
 TEST_CASE("the engine knows when its window has been closed", "[engine_input]")
 {
-	Game game{ "descriptions/breakout.xml" };
+	Game game{ "descriptions/brickbat.xml" };
 	auto scripted = std::make_unique<ScriptedWindow>();
 	ScriptedWindow& window = *scripted;
 	Engine engine(game, std::move(scripted));

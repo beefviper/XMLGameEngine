@@ -183,12 +183,12 @@ TEST_CASE("a game given by path is found as given", "[data_folder]")
 TEST_CASE("a game given by a wrong folder is found by its file name in the games directory", "[data_folder]")
 {
 	TempRoot temp;
-	temp.touch("data/games/descriptions/breakout.xml");
+	temp.touch("data/games/descriptions/brickbat.xml");
 
-	const auto found = locateGameFile("nowhere/breakout.xml", temp.path() / "data" / "games" / "descriptions");
+	const auto found = locateGameFile("nowhere/brickbat.xml", temp.path() / "data" / "games" / "descriptions");
 
 	REQUIRE(found.has_value());
-	CHECK(*found == temp.path() / "data" / "games" / "descriptions" / "breakout.xml");
+	CHECK(*found == temp.path() / "data" / "games" / "descriptions" / "brickbat.xml");
 }
 
 TEST_CASE("a game that is nowhere is not found", "[data_folder]")

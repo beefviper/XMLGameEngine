@@ -20,8 +20,8 @@
 
 ## Columns and rows
 
-- **Problem:** there were two ways to repeat things. A `<grid>` made identical cells; a group listed members. Breakout was six groups, each a whole grid, to change one colour.
-- **Chosen:** a group may have `<columns>`, `<rows>` and `<padding>` instead of members (`bricks.5.3`: column, then row). `<row number>`, `<column number>` and `<cell row column>` change what they pick, from the general to the particular. Breakout's bricks went from 104 lines to 29.
+- **Problem:** there were two ways to repeat things. A `<grid>` made identical cells; a group listed members. The brick game (now Brickbat) was six groups, each a whole grid, to change one colour.
+- **Chosen:** a group may have `<columns>`, `<rows>` and `<padding>` instead of members (`bricks.5.3`: column, then row). `<row number>`, `<column number>` and `<cell row column>` change what they pick, from the general to the particular. Its bricks went from 104 lines to 29.
 - **Picking:** `number="2"` picks one; several are a `<number>` each; `<odd />`, `<even />`.
 - **A sprite that changes one thing gives only that** (`<rectangle><color>orange</color></rectangle>`); another shape must be complete. This partial-sprite merge is what later made nesting possible.
 - **The gap is `<padding>`**, not `<x><inc>3</inc></x>`: a verb inside a value would break the format's one rule.

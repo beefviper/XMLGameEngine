@@ -24,7 +24,7 @@
 - Snow House's ice turns blue when landed on; the road-and-river crossing had once faked a filled nest with a player piece under each one.
 - **Several named sprites and no animation are looks.** `<become sprite>` switches; a reset shows the first. A rule with `sprite="white"` runs only while its object shows that look.
 - **The look is the state: what the player sees is what the rule tests.** Chosen over `<become class>` (invisible, and colour would need its own command) and per-object state variables.
-- **Looks count hits:** Breakout's two-hit row is `whole` then `cracked`. A variable could count, but `<die />` has no condition; a look can end the brick, and the player sees the count.
+- **Looks count hits:** The brick game's two-hit row is `whole` then `cracked`. A variable could count, but `<die />` has no condition; a look can end the brick, and the player sees the count.
 - **The look as the touch happened** is taken once before the rules run, as the speed is. Before, each rule saw what the rules before it left, so games wrote rules last look first, and a look changed inside a nested touch (Mossworm's turn) set off the next rule too.
 - **Edge rules too:** an edge's rules are one flat list of commands, so a `sprite=` rule is noted as where its commands start and end (`EdgeGuard`). Rejected: a list of rules per edge (every reader of the lists would change for one attribute).
 - **`<become from="look">`** changes only objects showing that look: cheese scares hunting cats and leaves eyes as eyes.

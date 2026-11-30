@@ -19,7 +19,7 @@ set(data_xsd
 
 set(data_xml
 	"games/descriptions/pong.xml"
-	"games/descriptions/breakout.xml"
+	"games/descriptions/brickbat.xml"
 	"games/descriptions/prismfall.xml"
 	"games/descriptions/prismfall2.xml"
 	"games/descriptions/lilyrun.xml"

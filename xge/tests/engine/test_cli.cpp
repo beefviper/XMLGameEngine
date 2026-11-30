@@ -89,7 +89,7 @@ TEST_CASE("no arguments means pong with the default backends", "[cli]")
 
 TEST_CASE("a single bare argument is the game", "[cli]")
 {
-	CHECK(parseCommandLine({ "breakout" }).game == "breakout");
+	CHECK(parseCommandLine({ "brickbat" }).game == "brickbat");
 	CHECK(parseCommandLine({ "pong.xml" }).game == "pong.xml");
 	CHECK(parseCommandLine({ "some/dir/pong.xml" }).window == WindowBackend::SFML3);
 }
@@ -97,7 +97,7 @@ TEST_CASE("a single bare argument is the game", "[cli]")
 TEST_CASE("the game option names the game in its short and attached and long forms", "[cli]")
 {
 	CHECK(parseCommandLine({ "-g", "pong" }).game == "pong");
-	CHECK(parseCommandLine({ "-gbreakout" }).game == "breakout");
+	CHECK(parseCommandLine({ "-gbrickbat" }).game == "brickbat");
 	CHECK(parseCommandLine({ "--game", "embers.xml" }).game == "embers.xml");
 }
 
@@ -143,8 +143,8 @@ TEST_CASE("the audio option picks the sound library, or none", "[cli]")
 	CHECK_THROWS_AS(parseCommandLine({ "--audio", "openal" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "-anone", "-asdl2" }), CliError);
 
-	const CliOptions all = parseCommandLine({ "-wraylib", "breakout", "--audio", "raylib", "-xpugixml" });
-	CHECK(all.game == "breakout");
+	const CliOptions all = parseCommandLine({ "-wraylib", "brickbat", "--audio", "raylib", "-xpugixml" });
+	CHECK(all.game == "brickbat");
 	CHECK(all.window == WindowBackend::Raylib);
 	CHECK(all.audio == AudioBackend::Raylib);
 	CHECK(all.xml == XmlBackend::PugiXml);
@@ -157,8 +157,8 @@ TEST_CASE("all three options together in any order and either form", "[cli]")
 	CHECK(attached.window == WindowBackend::SDL2);
 	CHECK(attached.xml == XmlBackend::TinyXml2);
 
-	const CliOptions spaced = parseCommandLine({ "-x", "pugixml", "-w", "raylib", "-g", "breakout" });
-	CHECK(spaced.game == "breakout");
+	const CliOptions spaced = parseCommandLine({ "-x", "pugixml", "-w", "raylib", "-g", "brickbat" });
+	CHECK(spaced.game == "brickbat");
 	CHECK(spaced.window == WindowBackend::Raylib);
 	CHECK(spaced.xml == XmlBackend::PugiXml);
 
@@ -170,9 +170,9 @@ TEST_CASE("all three options together in any order and either form", "[cli]")
 
 TEST_CASE("a bare game can come with options", "[cli]")
 {
-	const CliOptions options = parseCommandLine({ "-wsdl2", "breakout" });
+	const CliOptions options = parseCommandLine({ "-wsdl2", "brickbat" });
 
-	CHECK(options.game == "breakout");
+	CHECK(options.game == "brickbat");
 	CHECK(options.window == WindowBackend::SDL2);
 	CHECK(options.xml == XmlBackend::Xerces);
 }
@@ -193,8 +193,8 @@ TEST_CASE("unknown options and repeats are errors", "[cli]")
 	CHECK_THROWS_AS(parseCommandLine({ "-hx" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "-wsdl2", "-wraylib" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "-xtinyxml2", "--xml", "pugixml" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "pong", "breakout" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "pong", "-g", "breakout" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "pong", "brickbat" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "pong", "-g", "brickbat" }), CliError);
 }
 
 TEST_CASE("backend names read back the way the options take them", "[cli]")
@@ -646,10 +646,10 @@ TEST_CASE("a bare name gets .xml and is found in the working directory", "[cli]"
 TEST_CASE("a game is found in the games directory last", "[cli]")
 {
 	TempWorkingDirectory work;
-	TempWorkingDirectory::touch("games/descriptions/breakout.xml");
+	TempWorkingDirectory::touch("games/descriptions/brickbat.xml");
 
-	CHECK(std::filesystem::path(findGameFile("breakout")) == std::filesystem::path("games") / "descriptions" / "breakout.xml");
-	CHECK(std::filesystem::path(findGameFile("breakout.xml")) == std::filesystem::path("games") / "descriptions" / "breakout.xml");
+	CHECK(std::filesystem::path(findGameFile("brickbat")) == std::filesystem::path("games") / "descriptions" / "brickbat.xml");
+	CHECK(std::filesystem::path(findGameFile("brickbat.xml")) == std::filesystem::path("games") / "descriptions" / "brickbat.xml");
 }
 
 TEST_CASE("the working directory wins over the games directory", "[cli]")
@@ -676,10 +676,10 @@ TEST_CASE("a path that is not there falls back to the file name", "[cli]")
 {
 	TempWorkingDirectory work;
 	TempWorkingDirectory::touch("pong.xml");
-	TempWorkingDirectory::touch("games/descriptions/breakout.xml");
+	TempWorkingDirectory::touch("games/descriptions/brickbat.xml");
 
 	CHECK(findGameFile("nowhere/pong.xml") == "pong.xml");
-	CHECK(std::filesystem::path(findGameFile("nowhere/breakout.xml")) == std::filesystem::path("games") / "descriptions" / "breakout.xml");
+	CHECK(std::filesystem::path(findGameFile("nowhere/brickbat.xml")) == std::filesystem::path("games") / "descriptions" / "brickbat.xml");
 }
 
 TEST_CASE("a game that is nowhere is an error naming the file", "[cli]")

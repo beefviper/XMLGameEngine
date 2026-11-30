@@ -1,26 +1,26 @@
-<!-- breakout.xml -->
+<!-- brickbat.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Sept 18, 2020 -->
+<!-- date: Nov 30, 2026 -->
 
 <!--
-  Breakout, after Atari's 1976 arcade game: eight rows of bricks, two each
-  of red, orange, green and yellow, a square ball and a paddle. A yellow
-  brick is worth 1, green 3, orange 5 and red 7. Three balls; clear the wall
-  and a second one is built, clear that too and you win.
+  Brickbat: a garden wall of eight rows of bricks, two each of magenta,
+  gold, cyan and peach, a square ball and a bat. A peach brick is worth 1,
+  cyan 3, gold 5 and magenta 7. Three balls; clear the wall and a second
+  one is built, clear that too and you win.
 
-  A and D, the arrow keys, the mouse or a pad move the paddle; 1 starts,
+  A and D, the arrow keys, the mouse or a pad move the bat; 1 starts,
   Space plays again, Pause pauses.
 
   How it is written:
   * The wall is a group of four groups, a colour each: the wall gives the
     columns, the gap, the size and the rule every brick has (score its own
     worth, <inc>'d by self.worth, then go), and each colour its two rows,
-    its worth and its own pitch, higher the further back, as the arcade's.
-  * The ball <deflect>s off the paddle and <bounce>s off a brick. It counts
+    its worth and its own pitch, higher the further back.
+  * The ball <deflect>s off the bat and <bounce>s off a brick. It counts
     its hits, and the fourth and the twelfth make it faster, and so does the
     first brick it reaches in the back four rows (a <condition> of its own y).
-  * The paddle has two looks: once the ball has broken through to the top
+  * The bat has two looks: once the ball has broken through to the top
     wall, it is half as wide (<become>).
   * A ball lost costs one of three; the next is served from the middle.
   * The score, the balls and the walls cleared are numbers on an object
@@ -28,9 +28,10 @@
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Breakout">
+  <window name="Brickbat">
     <width>640</width>
     <height>720</height>
+    <background>darkgreen</background>
   </window>
   <variables>
     <variable name="brick">38</variable>
@@ -41,7 +42,7 @@
     <variable name="step">480</variable>
   </variables>
   <styles>
-    <style name="banner"><size>100</size><color>orange</color></style>
+    <style name="banner"><size>100</size><color>gold</color></style>
     <style name="prompt"><size>36</size></style>
     <style name="help"><size>26</size><color>lightgrey</color></style>
     <style name="hud"><size>64</size></style>
@@ -56,7 +57,7 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>BREAKOUT</content></text></sprite>
+          <sprite><text style="banner"><content>BRICKBAT</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-110</offset></centered></y></position>
         </object>
         <group name="help">
@@ -64,8 +65,8 @@
           <padding><y>40</y></padding>
           <sprite><text style="help" /></sprite>
           <position><x><centered /></x><y><centered><offset>-10</offset></centered></y></position>
-          <row number="1"><sprite><text><content>three balls, two walls: yellow 1, green 3, orange 5, red 7</content></text></sprite></row>
-          <row number="2"><sprite><text><content>a and d, the arrows or the mouse move the paddle</content></text></sprite></row>
+          <row number="1"><sprite><text><content>three balls, two walls: peach 1, cyan 3, gold 5, magenta 7</content></text></sprite></row>
+          <row number="2"><sprite><text><content>a and d, the arrows or the mouse move the bat</content></text></sprite></row>
         </group>
         <object name="start">
           <sprite><text style="prompt"><content>1 to start</content></text></sprite>
@@ -117,34 +118,34 @@
               <die />
             </collision>
           </collisions>
-          <group name="red">
-            <sprite><rectangle><color>red</color></rectangle></sprite>
+          <group name="magenta">
+            <sprite><rectangle><color>magenta</color></rectangle></sprite>
             <position><y>top</y></position>
-            <collisions><collision object="ball"><play sound="red" /></collision></collisions>
+            <collisions><collision object="ball"><play sound="magenta" /></collision></collisions>
             <variables><variable name="worth">7</variable></variables>
           </group>
-          <group name="orange">
-            <sprite><rectangle><color>orange</color></rectangle></sprite>
+          <group name="gold">
+            <sprite><rectangle><color>gold</color></rectangle></sprite>
             <position><y><add><value>top</value><value><multiply><value>2</value><value>line</value></multiply></value></add></y></position>
-            <collisions><collision object="ball"><play sound="orange" /></collision></collisions>
+            <collisions><collision object="ball"><play sound="gold" /></collision></collisions>
             <variables><variable name="worth">5</variable></variables>
           </group>
-          <group name="green">
-            <sprite><rectangle><color>green</color></rectangle></sprite>
+          <group name="cyan">
+            <sprite><rectangle><color>cyan</color></rectangle></sprite>
             <position><y><add><value>top</value><value><multiply><value>4</value><value>line</value></multiply></value></add></y></position>
-            <collisions><collision object="ball"><play sound="green" /></collision></collisions>
+            <collisions><collision object="ball"><play sound="cyan" /></collision></collisions>
             <variables><variable name="worth">3</variable></variables>
           </group>
-          <group name="yellow">
-            <sprite><rectangle><color>yellow</color></rectangle></sprite>
+          <group name="peach">
+            <sprite><rectangle><color>peach</color></rectangle></sprite>
             <position><y><add><value>top</value><value><multiply><value>6</value><value>line</value></multiply></value></add></y></position>
-            <collisions><collision object="ball"><play sound="yellow" /></collision></collisions>
+            <collisions><collision object="ball"><play sound="peach" /></collision></collisions>
             <variables><variable name="worth">1</variable></variables>
           </group>
         </group>
         <object name="player">
-          <sprite name="full"><rectangle><width>paddle</width><height>12</height><color>cyan</color></rectangle></sprite>
-          <sprite name="half"><rectangle><width><divide><value>paddle</value><value>2</value></divide></width><height>12</height><color>cyan</color></rectangle></sprite>
+          <sprite name="full"><rectangle><width>paddle</width><height>12</height><color>orange</color></rectangle></sprite>
+          <sprite name="half"><rectangle><width><divide><value>paddle</value><value>2</value></divide></width><height>12</height><color>orange</color></rectangle></sprite>
           <position><x><centered /></x><y><subtract><value><window><bottom /></window></value><value>60</value></subtract></y></position>
           <collisions>
             <collision edge="horizontal"><stick /></collision>
@@ -155,9 +156,9 @@
             <action name="steer"><track /></action>
           </actions>
         </object>
-        <!-- served from under the wall, down towards the paddle -->
+        <!-- served from under the wall, down towards the bat -->
         <object name="ball">
-          <sprite><rectangle><width>10</width><height>10</height></rectangle></sprite>
+          <sprite><rectangle><width>10</width><height>10</height><color>white</color></rectangle></sprite>
           <position><x><centered /></x><y><centered /></y></position>
           <velocity><x><random><min>-180</min><max>180</max></random></x><y>240</y></velocity>
           <collisions>
@@ -178,7 +179,7 @@
             <collision object="player">
               <deflect>60</deflect>
               <inc variable="ball.hits" />
-              <play sound="paddle" />
+              <play sound="bat" />
             </collision>
             <collision object="player">
               <any>
@@ -256,7 +257,7 @@
     <state name="over">
       <objects>
         <object name="message">
-          <sprite name="won"><text style="banner"><content>YOU WIN</content><color>green</color></text></sprite>
+          <sprite name="won"><text style="banner"><content>YOU WIN</content><color>gold</color></text></sprite>
           <sprite name="lost"><text style="banner"><content>GAME OVER</content><color>red</color></text></sprite>
           <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
         </object>
@@ -271,15 +272,15 @@
     </state>
   </states>
   <sounds>
-    <sound name="wall"><note pitch="A3">0.03</note></sound>
-    <sound name="paddle"><note pitch="A4">0.04</note></sound>
-    <sound name="red"><note pitch="C6">0.05</note></sound>
-    <sound name="orange"><note pitch="G5">0.05</note></sound>
-    <sound name="green"><note pitch="C5">0.05</note></sound>
-    <sound name="yellow"><note pitch="G4">0.05</note></sound>
+    <sound name="wall"><note pitch="D3">0.03</note></sound>
+    <sound name="bat"><note pitch="D4">0.04</note></sound>
+    <sound name="magenta"><note pitch="D6">0.05</note></sound>
+    <sound name="gold"><note pitch="A5">0.05</note></sound>
+    <sound name="cyan"><note pitch="D5">0.05</note></sound>
+    <sound name="peach"><note pitch="A4">0.05</note></sound>
     <sound name="lost" wave="triangle">
       <volume>0.4</volume>
-      <note pitch="E4" to="E2">0.4</note>
+      <note pitch="A4" to="A2">0.5</note>
     </sound>
   </sounds>
 </game>

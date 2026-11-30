@@ -9,7 +9,7 @@
 // brackets) still works beside it, and both must give the same number. Then what each mistake says, the
 // printed form, a divisor of 0 (a load error, and a warning instead once the
 // game is running), both schema checkers against the same good and bad files,
-// and the two shipped games written with it (Pong's and Breakout's titles),
+// and the two shipped games written with it (Pong's and Brickbat's titles),
 // against real xge::Games.
 //
 // Small games are written to a scratch file and loaded by a real xge::Game;
@@ -473,7 +473,7 @@ TEST_CASE("both schema checkers accept every spelling", "[formulas][schema]")
 		CHECK(verdict.strongAccepts);
 	}
 
-	for (const char* file : { "descriptions/pong.xml", "descriptions/breakout.xml" })
+	for (const char* file : { "descriptions/pong.xml", "descriptions/brickbat.xml" })
 	{
 		const Verdict verdict = judge(readFile(file));
 		CHECK(verdict.weakAccepts);
@@ -539,9 +539,9 @@ TEST_CASE("Pong's title is placed by an operation on its own size", "[formulas][
 	CHECK(title.position.x == 640.0f - 200.0f);
 }
 
-TEST_CASE("Breakout's title is placed by operations on its own size", "[formulas][games]")
+TEST_CASE("Brickbat's title is placed by operations on its own size", "[formulas][games]")
 {
-	Game game{ "descriptions/breakout.xml" };
+	Game game{ "descriptions/brickbat.xml" };
 	Object& title = game.object("title");
 
 	CHECK(game.usesSize(title));

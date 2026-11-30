@@ -26,7 +26,7 @@ The largest single step was not a language change. It was dropping the frame-for
 
 ## What was still hard
 
-- **What a part is for.** The file does not say which objects move or meet, which are only drawn, and which need a struct of their own. `kinds.xsl` works this out from use. It held for Pong and for Breakout's groups and looks.
+- **What a part is for.** The file does not say which objects move or meet, which are only drawn, and which need a struct of their own. `kinds.xsl` works this out from use. It held for Pong and for Brickbat's groups and looks.
 - **Centred words.** A centre needs the words' size, which only the window knows, so `main.cpp` measures before drawing.
 - **What the engine does without being told.** A target has to copy each of these, and nothing in the file shows them:
   - a state's conditions stop at the first that holds, but every matching touch rule runs;
@@ -34,7 +34,7 @@ The largest single step was not a language change. It was dropping the frame-for
   - live numbers are worked out once a frame;
   - a reset also clears what is in flight.
 
-## What Breakout added
+## What Brickbat added
 
 | Part of the file | What the written game does with it |
 |---|---|
@@ -47,7 +47,7 @@ The largest single step was not a language change. It was dropping the frame-for
 | Words in a row | each row measured on its own before centring |
 
 - **Names the platform owns.** A plain page script shares the window's names, so `const top` clashed with `window.top`. The page is now a module script, which keeps its names to itself. Each new target will have its own such names to keep clear of. The game's own names clash the same way with the code's: a `box(..., size)` parameter hid pong_min's `size` constant, which only MSVC flags (C4459), so `test_generate.cpp` now checks that no parameter or local takes a constant's name.
-- **The gap list held.** Every part Breakout needed showed up in `covers.xsl` first, and each was a few lines to cover.
+- **The gap list held.** Every part Brickbat needed showed up in `covers.xsl` first, and each was a few lines to cover.
 
 ## What Comet Run added
 

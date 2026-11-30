@@ -16,7 +16,7 @@ Every game was written to try the language: what each one forced, in three parts
 
 | Game | Chosen to test | Forced (new) | Left out |
 |---|---|---|---|
-| Pong, Breakout, a fleet shooter | the core: bounce, stick, die, fire, lockstep | `<deflect>`, bitmaps, animation, SVG sprites, enemy fire | Breakout's two-hit row and marching block (kept in tests) |
+| Pong, a brick-wall game (now Brickbat), a fleet shooter | the core: bounce, stick, die, fire, lockstep | `<deflect>`, bitmaps, animation, SVG sprites, enemy fire | the brick game's two-hit row and marching block (kept in tests) |
 | a road-and-river crossing (now Lily Run) | hazards, loops, riding, lives, one-step moves | `dec`, `atmost`, `hop`, `wrap`, `ride`, `unless`, verbs in object rules, colours | snapping hazards, a stray to rescue, insects, speed-up |
 | a rockets-through-debris race (now Comet Run), a chicken-crossing game (now Hedgehop) | a second game on the same words | nothing | lives in Hedgehop (kept apart from the crossing) |
 | Sparring | a reach that exists only on some frames | a `<hitbox>` on a `<frame>`, hitbox names, `hitbox=` and `by=`, mirrored shape hitboxes | key sequences, hit-stun, rounds, a computer boxer |
@@ -106,6 +106,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a two-player road crossing | `hedgehop` | two hedgehogs across ten lanes of cars, buses and lorries between meadows, a two-minute clock, its own pictures and sounds |
 | a bucket-catching game | `embers` | a fire imp on a barn's ridge at night flicking embers down, three pails of water to catch them, eight waves, its own pictures and sounds |
 | a rockets-through-debris race | `cometrun` | two rockets through a stream of comets under a dark blue sky, a gold clock bar, its own picture and sounds |
+| a brick-wall game | `brickbat` | a garden wall of magenta, gold, cyan and peach bricks on dark green, an orange bat, its own pitches |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs
@@ -119,7 +120,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 ### Paddle and ball
 
 - **Pong** follows Atari's arcade: square ball, dashed net, first to eleven, faster at the fourth and twelfth hit.
-- **Breakout**: eight rows of fourteen, worth 7, 5, 3, 1, each colour an inner group with its worth and pitch; a `half` paddle look once the ball reaches the top.
+- **Brickbat**: eight rows of fourteen, worth 7, 5, 3, 1, each colour an inner group with its worth and pitch; a `half` bat look once the ball reaches the top.
 - **Comet Run**: twelve rows of comets as one 8 by 12 group; the win screen picks its words by its own conditions.
 
 ## Games written by another AI
@@ -158,7 +159,7 @@ The author asked another AI to write three games (a robot-maze shooter, a winged
 
 ### How the list started
 
-The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: a bucket-catching game (now Embers), a drifting-rocks shooter (now Void Drift), Space Invaders (since replaced by the original Prism Fall), a winged-waves shooter (now Night Wings), a road-and-river crossing (now Lily Run), a chicken-crossing game (now Hedgehop), a floe-hopping igloo builder (now Snow House), a robot-maze shooter (now Robot Halls), Super Breakout. The five were a jungle runner (now Vine Run), a sight-and-counter-shot defence (now Sky Shield), a tank duel (now Tank Duel), an anti-aircraft game (now Flak Lanes) and a wave shooter of flying junk (now Junk Storm); the games after them each tried a new word.
+The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: a bucket-catching game (now Embers), a drifting-rocks shooter (now Void Drift), Space Invaders (since replaced by the original Prism Fall), a winged-waves shooter (now Night Wings), a road-and-river crossing (now Lily Run), a chicken-crossing game (now Hedgehop), a floe-hopping igloo builder (now Snow House), a robot-maze shooter (now Robot Halls), a brick-wall game (now Brickbat). The five were a jungle runner (now Vine Run), a sight-and-counter-shot defence (now Sky Shield), a tank duel (now Tank Duel), an anti-aircraft game (now Flak Lanes) and a wave shooter of flying junk (now Junk Storm); the games after them each tried a new word.
 
 | Game | Written for | Left out |
 |---|---|---|

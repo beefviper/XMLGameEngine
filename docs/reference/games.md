@@ -20,7 +20,7 @@ The tables list only keys beyond that.
 |---|---|---|
 | `pong` | W/S; on the title 1 plays the computer (A/D easy or smart), 2 two players on Up/Down | [`<deflect>`](commands.md#touching) off the paddles, a [computer](states.md#computer-players) of two levels in [seat](input.md#seats) 2, so Up and Down do nothing against it; `windows-cpp` and `web-js` write it out (`ctest --test-dir build/generated` puts it in [`output/<config>/generated/`](engine.md#building)) |
 | `pong_min` | W/S, Up/Down | two paddles and a ball, nothing else; the game [`--generate`](programs.md#generating-a-program) was grown on; `windows-cpp` and `web-js` write it out (`ctest --test-dir build/generated` puts it in [`output/<config>/generated/`](engine.md#building)) |
-| `breakout` | A/D, the mouse | eight rows of bricks as one group, a half paddle at the top, the mouse by [`<track />`](input.md#pointing-controls); `windows-cpp` and `web-js` write it out (`ctest --test-dir build/generated` puts it in [`output/<config>/generated/`](engine.md#building)) |
+| `brickbat` | A/D, the mouse | an original bat-and-ball game: eight rows of bricks as one group, a half bat at the top, the mouse by [`<track />`](input.md#pointing-controls); `windows-cpp` and `web-js` write it out (`ctest --test-dir build/generated` puts it in [`output/<config>/generated/`](engine.md#building)) |
 | `cometrun` | W/S, Up/Down | an original race: two rockets through a stream of comets, the most runs in a minute; `windows-cpp` and `web-js` write it out |
 
 ## Shooters
