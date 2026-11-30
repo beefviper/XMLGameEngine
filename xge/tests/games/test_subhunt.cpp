@@ -60,9 +60,9 @@ TEST_CASE("subhunt.xml loads a boat, ten submarines in four lanes, and no barrel
 	CHECK(hunt.status("boats") == 3.0f);
 
 	// Deeper lanes are worth more.
-	CHECK(hunt.get("lane1.1").variable.at("worth") == 20.0f);
-	CHECK(hunt.get("lane4.1").variable.at("worth") == 80.0f);
-	CHECK(hunt.get("lane4.1").position.y > hunt.get("lane1.1").position.y);
+	CHECK(hunt.get("lane1.1.1").variable.at("worth") == 20.0f);
+	CHECK(hunt.get("lane4.1.1").variable.at("worth") == 80.0f);
+	CHECK(hunt.get("lane4.1.1").position.y > hunt.get("lane1.1.1").position.y);
 }
 
 TEST_CASE("Space drops a pair, one off each side of the boat, sinking slowly", "[subhunt]")
@@ -109,7 +109,7 @@ TEST_CASE("a barrel sinks a submarine for its lane's worth, with a plume where i
 {
 	Hunt hunt;
 	hunt.stillWater();
-	Object& deep = hunt.get("lane4.1");
+	Object& deep = hunt.get("lane4.1.1");
 	deep.position.x = 300;
 
 	hunt.tap(KeyCode::Space);
@@ -195,7 +195,7 @@ TEST_CASE("the hunt ends when the clock runs out or the boats are gone, Space go
 TEST_CASE("paused, the sea is drawn still", "[subhunt]")
 {
 	Hunt hunt;
-	const Object& sub = hunt.get("lane1.1");
+	const Object& sub = hunt.get("lane1.1.1");
 	hunt.frames(5);
 	const float x = sub.position.x;
 

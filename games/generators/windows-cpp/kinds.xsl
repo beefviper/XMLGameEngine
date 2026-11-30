@@ -75,6 +75,13 @@
   <xsl:variable name="looking-grids" select="$grids[count(group) &gt; 1 or group[count(sprite) &gt; 1] or (not(group) and not(animation) and count(sprite) &gt; 1)]
       | $marching[row/sprite]" />
   <xsl:variable name="timed-grids" select="$grids[group/timers/timer[@sprite]]" />
+  <!-- Grids a <reveal> brings cells back to: a cell that dies waits out of
+       play on a list of its own (subsOut), and comes back where it started. -->
+  <xsl:variable name="revealed-grids" select="$grids[@name = //reveal/@object]" />
+  <xsl:template name="out-name">
+    <xsl:param name="grid" select="." />
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($grid/@name, ' out')" /></xsl:call-template>
+  </xsl:template>
 
   <!-- Pictures: bitmaps of the game's things, square pixels a row a line. -->
   <xsl:variable name="pictures" select="/game/pictures/bitmap[@name = ($everything | $fired)/sprite/bitmap/@from or @name = $everything/parent::group/sprite/bitmap/@from

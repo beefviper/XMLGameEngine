@@ -20,7 +20,8 @@
   * The submarines are one group, which says once what every submarine
     does (wrap round, lay a mine now and then with <spawn>, sink to a
     barrel for its lane's worth, self.worth), with a group inside it for
-    each lane: its colour, depth, speed, worth and submarines. A sunk one
+    each lane: its colour, depth, speed and worth. The submarines of a lane
+    are its <columns>, spaced alike, so the <wrap /> keeps them apart. A sunk one
     comes back where it started, on a timer of the playing state.
   * A sunk submarine <spawn>s a plume, an animation played <once />,
     where it sank, which <then> <despawn>s itself. Mines are spawned the
@@ -66,6 +67,8 @@
       <collisions>
         <collision object="boat"><despawn /></collision>
         <collision object="waterline"><despawn /></collision>
+        <!-- one laid by a submarine past the window's side rises out of the top -->
+        <collision edge="top"><despawn /></collision>
       </collisions>
     </object>
     <!-- a submarine going down: a plume of water -->
@@ -137,6 +140,10 @@
         </object>
         <!-- the submarines: four lanes, each deeper, slower to reach and worth more -->
         <group name="subs" class="sub">
+          <!-- three to a lane, 300 apart; the deep lanes say their own -->
+          <columns>3</columns>
+          <rows>1</rows>
+          <padding><x>240</x></padding>
           <sprite>
             <bitmap from="subs" />
           </sprite>
@@ -154,37 +161,32 @@
             <timer><every><random><min>3</min><max>9</max></random></every><spawn object="mine" /></timer>
           </timers>
           <group name="lane1">
-            <position><y>170</y></position>
+            <position><x>-60</x><y>170</y></position>
             <velocity><x>90</x></velocity>
             <variables><variable name="worth">20</variable></variables>
-            <member><position><x>-60</x></position></member>
-            <member><position><x>240</x></position></member>
-            <member><position><x>540</x></position></member>
           </group>
           <group name="lane2">
             <sprite><bitmap><color>peach</color></bitmap></sprite>
-            <position><y>260</y></position>
+            <position><x>80</x><y>260</y></position>
             <velocity><x>-120</x></velocity>
             <variables><variable name="worth">40</variable></variables>
-            <member><position><x>80</x></position></member>
-            <member><position><x>380</x></position></member>
-            <member><position><x>680</x></position></member>
           </group>
+          <!-- the deep lanes: two submarines each, further apart -->
           <group name="lane3">
+            <columns>2</columns>
+            <padding><x>340</x></padding>
             <sprite><bitmap><color>magenta</color></bitmap></sprite>
-            <position><y>350</y></position>
+            <position><x>-10</x><y>350</y></position>
             <velocity><x>150</x></velocity>
             <variables><variable name="worth">60</variable></variables>
-            <member><position><x>-10</x></position></member>
-            <member><position><x>390</x></position></member>
           </group>
           <group name="lane4">
+            <columns>2</columns>
+            <padding><x>340</x></padding>
             <sprite><bitmap><color>white</color></bitmap></sprite>
-            <position><y>440</y></position>
+            <position><x>200</x><y>440</y></position>
             <velocity><x>-180</x></velocity>
             <variables><variable name="worth">80</variable></variables>
-            <member><position><x>200</x></position></member>
-            <member><position><x>600</x></position></member>
           </group>
         </group>
         <object name="boat">

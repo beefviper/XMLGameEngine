@@ -4,19 +4,29 @@
 <!-- author: beefviper -->
 <!-- date: Nov 27, 2026 -->
 
-<!-- <spawn object /> in a thing's action: one of the piece onto its list
-     (splats), its middle on the thing's middle, at the piece's own speed.
+<!-- <spawn object /> in a thing's action or a grid's timer: one of the
+     piece onto its list (splats), its middle on the thing's (or cell's)
+     middle, or at a <position> of its own, at the piece's own speed.
      Its <most> there already, it is refused, and nothing after it in the
      action happens: if (splats.length >= 1) { return; } In a rule on a
      meeting, of a thing or a grid's cell, it is only left out then. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <!-- covered: bare, in an object's action, of a picture or a rectangle -->
-  <xsl:template match="object/actions/action/spawn[@object and not(node())]" mode="covers">
+  <!-- covered: in an object's action, bare or at a place of its own, of a
+       picture or a rectangle -->
+  <xsl:template match="object/actions/action/spawn[@object][not(node()) or (count(*) = 1 and position[x and y and count(*) = 2])]" mode="covers">
     <xsl:variable name="piece" select="$fired[@name = current()/@object]" />
     <xsl:if test="not($piece/sprite[1]/bitmap or $piece/sprite[1]/rectangle) or count(ancestor::object[1] | $things) != count($things)">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;spawn&gt; of other than a picture or a rectangle, by a thing'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="position/*/node()" mode="covers" />
+  </xsl:template>
+  <!-- covered: bare, in a grid's timer: one from each cell's middle -->
+  <xsl:template match="group/timers/timer/spawn[@object and not(node())]" mode="covers">
+    <xsl:variable name="piece" select="$fired[@name = current()/@object]" />
+    <xsl:if test="not($piece/sprite[1]/bitmap or $piece/sprite[1]/rectangle)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;spawn&gt; of other than a picture or a rectangle, by a grid'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
   <xsl:template match="collisions/collision[not(@edge)]/spawn[@object and not(node())]" mode="covers">
@@ -84,15 +94,31 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- In an action its <most> there already ends the action; in a cell's
+       timer only this one is left out. -->
   <xsl:template match="spawn" mode="do">
     <xsl:param name="self" />
+    <xsl:param name="who" select="''" />
     <xsl:variable name="piece" select="$fired[@name = current()/@object]" />
-    <xsl:variable name="from"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$self" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="from">
+      <xsl:choose>
+        <xsl:when test="$who != ''"><xsl:value-of select="$who" /></xsl:when>
+        <xsl:otherwise><xsl:call-template name="object-name"><xsl:with-param name="object" select="$self" /></xsl:call-template></xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
     <xsl:variable name="list"><xsl:call-template name="fired-list-name"><xsl:with-param name="piece" select="$piece" /></xsl:call-template></xsl:variable>
-    <xsl:if test="$piece/most">
-      <xsl:value-of select="concat('if (', $list, '.length &gt;= ', normalize-space($piece/most), ') { return; }&#10;')" />
-    </xsl:if>
-    <xsl:call-template name="spawned"><xsl:with-param name="from" select="$from" /></xsl:call-template>
+    <xsl:variable name="lines"><xsl:call-template name="spawned"><xsl:with-param name="from" select="$from" /></xsl:call-template></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="$piece/most and parent::action">
+        <xsl:value-of select="concat('if (', $list, '.length &gt;= ', normalize-space($piece/most), ') { return; }&#10;', $lines)" />
+      </xsl:when>
+      <xsl:when test="$piece/most">
+        <xsl:value-of select="concat('if (', $list, '.length &lt; ', normalize-space($piece/most), ') {&#10;&#9;')" />
+        <xsl:call-template name="replace"><xsl:with-param name="text" select="$lines" /><xsl:with-param name="from" select="'&#10;'" /><xsl:with-param name="to" select="'&#10;&#9;'" /></xsl:call-template>
+        <xsl:text>&#10;}</xsl:text>
+      </xsl:when>
+      <xsl:otherwise><xsl:value-of select="$lines" /></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <!-- The new one, from `from` (duckling or shard), onto its list. -->
@@ -103,7 +129,16 @@
     <xsl:variable name="width"><xsl:call-template name="own-size"><xsl:with-param name="self" select="$piece" /><xsl:with-param name="axis" select="'x'" /></xsl:call-template></xsl:variable>
     <xsl:variable name="height"><xsl:call-template name="own-size"><xsl:with-param name="self" select="$piece" /><xsl:with-param name="axis" select="'y'" /></xsl:call-template></xsl:variable>
     <xsl:value-of select="concat($list, '.push({&#10;')" />
-    <xsl:value-of select="concat('&#9;position: { x: ', $from, '.position.x + ', $from, '.size.x / 2 - ', $width div 2, ', y: ', $from, '.position.y + ', $from, '.size.y / 2 - ', $height div 2, ' },&#10;')" />
+    <xsl:choose>
+      <xsl:when test="position">
+        <xsl:text>&#9;position: </xsl:text>
+        <xsl:call-template name="pair"><xsl:with-param name="of" select="position" /><xsl:with-param name="self" select="$piece" /></xsl:call-template>
+        <xsl:text>,&#10;</xsl:text>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:value-of select="concat('&#9;position: { x: ', $from, '.position.x + ', $from, '.size.x / 2 - ', $width div 2, ', y: ', $from, '.position.y + ', $from, '.size.y / 2 - ', $height div 2, ' },&#10;')" />
+      </xsl:otherwise>
+    </xsl:choose>
     <xsl:text>&#9;velocity: </xsl:text>
     <xsl:choose>
       <xsl:when test="$piece/velocity"><xsl:call-template name="pair"><xsl:with-param name="of" select="$piece/velocity" /><xsl:with-param name="self" select="$piece" /></xsl:call-template></xsl:when>

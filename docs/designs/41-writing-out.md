@@ -213,3 +213,20 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **A flood fill is small when the rule says it.** The engine's flood is a rule calling itself on its neighbours, so written out it is a function calling itself; nothing about flood fills had to be taught.
 - **One name per thing in JavaScript.** A style and an action both called `flag` are two names in C++ (the style lives in `main.cpp`) but one in a page; the style takes `Style` after it only then.
 - **Writing it out found an engine fault.** A piece on cells kept the corner its first look put it at, so a number shown later sat at the top left of its cell; it now stays in the middle whatever its look.
+
+## What Sub Hunt added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A grid of kinds, each kind a number of its own (`worth`) | Hedgehop's list of kinds, the number a field of each cell (`sub.worth`) |
+| A grid's rule on meeting what is spawned | the barrel's loop finding the cell it touches by lit pixels, both rules, the cell erased |
+| A timer of a grid with kinds, every `<random>` while | a countdown in each cell (`untilSpawn = between(3, 9)`), drawn again each time |
+| `<spawn>` in a grid's timer | the mine from the cell's middle, while fewer than its `<most>` |
+| `<spawn>` with a `<position>`, twice in one action | one line each (`barrels.push_back(...)`); the first refused ends the action |
+| `<reveal>` of a grid whose cells die | the sunk kept on a list of their own (`subsOut`) with their `start`, the first put back, its timers anew |
+| The state's `<music>`, a sound with `<loop />` | `main.cpp` (or `keepMusic()`) plays it round while that screen is on top, from the start after a pause |
+| `<rest>` in a sound | a note of no pitch, silence as long |
+
+- **The game had to be said as a grid first.** Its lanes were four groups each of a few loose members; said as one grid whose kinds each give their own columns and spacing, it reads as Hedgehop's lanes, and the generator had words for most of it.
+- **Out of play is a list.** A thing out of play is a flag its loops wait on; for cells a second list is plainer: dying moves a cell there, a reveal moves it back, and nothing else looks at it.
+- **Writing it out found a fault in the game.** A submarine past the window's side lays a mine that rises past the waterline, which is as wide as the window, and stays forever, one of six. The mine now goes at the top edge too.

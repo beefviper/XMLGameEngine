@@ -24,7 +24,7 @@
   <!-- What the game has, and so what it is written with. -->
   <xsl:variable name="inputs" select="$states/inputs//input" />
   <!-- actions a key presses once, each a function: those that hop or fire -->
-  <xsl:variable name="pressed" select="($everything/actions/action | $states/objects/group/actions/action)[hop or fire or slide] | $goers/actions/action[go] | $hoppers/actions/action[not(track)]" />
+  <xsl:variable name="pressed" select="($everything/actions/action | $states/objects/group/actions/action)[hop or fire or spawn or slide] | $goers/actions/action[go] | $hoppers/actions/action[not(track)]" />
   <xsl:variable name="held-inputs" select="$inputs[trigger][not(trigger/@action = $pressed/@name)]" />
   <xsl:variable name="held-list">
     <xsl:for-each select="$held-inputs/@button | $held-inputs/button">
@@ -83,11 +83,13 @@
   <xsl:variable name="evenly-hitboxed" select="$hitboxed[collisions/hitbox[not(top or bottom or left or right) and (all or (horizontal and vertical))]]" />
   <!-- whether a rule passes over a touch while another is touched too -->
   <xsl:variable name="unless-grids" select="$grids[@class = //collision/@unless or @name = //collision/@unless]" />
-  <xsl:variable name="randoms" select="$everything//random" />
+  <xsl:variable name="randoms" select="$everything//random | $grids//random" />
   <!-- the played screen's timers that go off once: each a countdown still to go, or null -->
   <xsl:variable name="once-timers" select="$state-timers[after]" />
   <xsl:variable name="deflects" select="$played//deflect" />
   <xsl:variable name="sounds" select="/game/sounds/sound" />
+  <!-- The played screen's music, a sound that loops while it is on top. -->
+  <xsl:variable name="music" select="$played/music" />
   <xsl:variable name="uses-people" select="boolean(//people or $computer)" />
   <xsl:variable name="uses-angles" select="boolean($everything//sine | $everything//cosine | $deflects)" />
   <xsl:variable name="styles" select="/game/styles/style[@name = ($texts | $text-rows | $map-lists)/sprite/text/@style]" />
@@ -173,6 +175,11 @@ const windowWidth = </xsl:text>
       <xsl:text> = </xsl:text>
       <xsl:call-template name="start-value" />
       <xsl:text>;&#10;</xsl:text>
+      <xsl:if test="count(. | $revealed-grids) = count($revealed-grids)">
+        <xsl:text>let </xsl:text>
+        <xsl:call-template name="out-name" />
+        <xsl:value-of select="concat(' = []; // ', @name, ' out of play, until revealed&#10;')" />
+      </xsl:if>
     </xsl:for-each>
     <xsl:for-each select="$fired">
       <xsl:text>let </xsl:text>
@@ -219,6 +226,11 @@ function newGame() {
         <xsl:text> = </xsl:text>
         <xsl:call-template name="start-value" />
         <xsl:text>;&#10;</xsl:text>
+        <xsl:if test="count(. | $revealed-grids) = count($revealed-grids)">
+          <xsl:text>&#9;</xsl:text>
+          <xsl:call-template name="out-name" />
+          <xsl:text> = [];&#10;</xsl:text>
+        </xsl:if>
       </xsl:for-each>
       <xsl:for-each select="$cell-maps[count(. | $scene-maps) != count($scene-maps)]">
         <xsl:text>&#9;</xsl:text>
@@ -699,12 +711,14 @@ function play(sound) {
        their own. -->
   <xsl:template name="shaped-sound-function">
     <xsl:variable name="noisy" select="$sounds[@wave = 'noise' or note/@wave = 'noise']" />
-    <xsl:variable name="tunes" select="$sounds[count(note) &gt; 1 or part]" />
+    <xsl:variable name="tunes" select="$sounds[count(note | rest) &gt; 1 or part]" />
     <xsl:variable name="parted" select="$sounds[part]" />
     <xsl:text>
 // The sounds: how high, how long, and where a sound has its own, its wave,
 // the pitch it slides to and how loud it is</xsl:text>
     <xsl:if test="$tunes">; a tune is its notes, one after another</xsl:if>
+    <xsl:if test="$sounds/rest">, and a note
+// of no pitch is a rest</xsl:if>
     <xsl:if test="$parted">,
 // and a sound in parts plays its parts at once</xsl:if>
     <xsl:text>.
@@ -731,13 +745,16 @@ const sounds = {
           </xsl:for-each>
           <xsl:text>&#9;] },&#10;</xsl:text>
         </xsl:when>
-        <xsl:when test="count(note) &gt; 1">
+        <xsl:when test="count(note | rest) &gt; 1">
           <xsl:if test="@wave"><xsl:value-of select="concat(' wave: &quot;', @wave, '&quot;,')" /></xsl:if>
           <xsl:if test="volume"><xsl:value-of select="concat(' volume: ', normalize-space(volume), ',')" /></xsl:if>
           <xsl:text> notes: [&#10;</xsl:text>
-          <xsl:for-each select="note">
+          <xsl:for-each select="note | rest">
             <xsl:text>&#9;&#9;{ </xsl:text>
-            <xsl:call-template name="note-parts"><xsl:with-param name="wave" select="@wave" /></xsl:call-template>
+            <xsl:choose>
+              <xsl:when test="self::rest"><xsl:value-of select="concat('hertz: 0, seconds: ', normalize-space(.))" /></xsl:when>
+              <xsl:otherwise><xsl:call-template name="note-parts"><xsl:with-param name="wave" select="@wave" /></xsl:call-template></xsl:otherwise>
+            </xsl:choose>
             <xsl:text> },&#10;</xsl:text>
           </xsl:for-each>
           <xsl:text>&#9;] },&#10;</xsl:text>
@@ -782,12 +799,15 @@ function noise(hertz, to, seconds) {
     <xsl:text>, sliding evenly in pitch where it slides, faded in and
 // out over two thousandths of a second so it doesn't click, at half its
 // loudness as every sound here is. The browser lets a page make sounds once
-// a key has been pressed.
+// a key has been pressed.</xsl:text>
+    <xsl:if test="$music"><xsl:text> Its notes, and when they end, come back.</xsl:text></xsl:if>
+    <xsl:text>
 function play(name) {
 	audio ??= new AudioContext();
 	const sound = sounds[name];
 	const volume = sound.volume ?? 0.3;
 </xsl:text>
+    <xsl:if test="$music"><xsl:text>&#9;const tones = [];&#10;</xsl:text></xsl:if>
     <xsl:variable name="from">
       <xsl:choose>
         <xsl:when test="$parted">part</xsl:when>
@@ -805,6 +825,13 @@ function play(name) {
     </xsl:choose>
     <xsl:text>) {
 </xsl:text>
+    <xsl:if test="$sounds/rest">
+      <xsl:text>		if (hertz === 0) {
+			at += seconds;
+			continue;
+		}
+</xsl:text>
+    </xsl:if>
     <xsl:choose>
       <xsl:when test="$noisy">
         <xsl:text>		let tone;
@@ -834,7 +861,9 @@ function play(name) {
 		tone.connect(fade).connect(audio.destination);
 		tone.start(at);
 		tone.stop(at + seconds);
-		at += seconds;
+</xsl:text>
+    <xsl:if test="$music"><xsl:text>&#9;&#9;tones.push(tone);&#10;</xsl:text></xsl:if>
+    <xsl:text>		at += seconds;
 	}
 </xsl:text>
     </xsl:variable>
@@ -849,8 +878,25 @@ function play(name) {
       </xsl:when>
       <xsl:otherwise><xsl:value-of select="$notes" /></xsl:otherwise>
     </xsl:choose>
+    <xsl:if test="$music"><xsl:text>&#9;return { tones, end: at };&#10;</xsl:text></xsl:if>
     <xsl:text>}
 </xsl:text>
+    <xsl:if test="$music">
+      <xsl:value-of select="concat('&#10;// The ', $music/@sound, ', again each time it ends, while the ', $played/@name, ' screen is on top;&#10;// stopped, it starts over.&#10;let music = null;&#10;function keepMusic() {&#10;')" />
+      <xsl:if test="$screens">
+        <xsl:text>&#9;if (screen() !== </xsl:text>
+        <xsl:call-template name="screen-name"><xsl:with-param name="state" select="$played/@name" /></xsl:call-template>
+        <xsl:text>) {
+		if (music) {
+			for (const tone of music.tones) { tone.stop(); }
+			music = null;
+		}
+		return;
+	}
+</xsl:text>
+      </xsl:if>
+      <xsl:value-of select="concat('&#9;if (audio &amp;&amp; (!music || audio.currentTime &gt;= music.end)) { music = play(&quot;', $music/@sound, '&quot;); }&#10;}&#10;')" />
+    </xsl:if>
   </xsl:template>
 
   <!-- Lines a tab further in: each line break followed by a tab gets one
@@ -1465,6 +1511,12 @@ function key(code, pressed) {
           <xsl:with-param name="skip" select="despawn[not(@object)] | die[$kind = 'grid']" />
         </xsl:call-template>
       </xsl:for-each>
+      <xsl:if test="$kind = 'grid' and $theirs/die and count($target | $revealed-grids) = count($revealed-grids)">
+        <line>
+          <xsl:call-template name="out-name"><xsl:with-param name="grid" select="$target" /></xsl:call-template>
+          <xsl:value-of select="concat('.push(', $other, ');')" />
+        </line>
+      </xsl:if>
       <xsl:if test="$kind != 'thing' and $theirs/despawn[not(@object)] | $theirs/die[$kind = 'grid']">
         <line><xsl:value-of select="concat($pieces, '.splice(', $pieces, '.indexOf(', $other, '), 1);')" /></line>
       </xsl:if>
@@ -1706,6 +1758,16 @@ function key(code, pressed) {
     <xsl:for-each select="slide">
       <xsl:value-of select="concat('every one of the ', $slid[@class = current()/@class]/@name, ' as far as it goes ', @direction)" />
       <xsl:if test="following-sibling::*">, and only when one moved the rest</xsl:if>
+    </xsl:for-each>
+    <xsl:for-each select="spawn[not(@object = preceding-sibling::spawn/@object)]">
+      <xsl:variable name="many" select="count(../spawn[@object = current()/@object])" />
+      <xsl:variable name="most" select="normalize-space($fired[@name = current()/@object]/most)" />
+      <xsl:choose>
+        <xsl:when test="$many = 1"><xsl:value-of select="concat('a ', @object)" /></xsl:when>
+        <xsl:otherwise><xsl:value-of select="concat($many, ' ', @object, 's')" /></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text> let go</xsl:text>
+      <xsl:if test="$most != ''"><xsl:value-of select="concat(', while fewer than ', $most, ' are out')" /></xsl:if>
     </xsl:for-each>
     <xsl:for-each select="fire[not(preceding-sibling::hop)]">
       <xsl:variable name="most" select="normalize-space($fired[@name = current()/@object]/most)" />
@@ -2751,7 +2813,9 @@ function playFrame(now) {
     <xsl:if test="$uses-pads"><xsl:text>&#9;readPads();&#10;</xsl:text></xsl:if>
     <xsl:text>	frame(Math.min(Math.max(now - last, 0) / 1000, 0.25));
 	last = now;
-
+</xsl:text>
+    <xsl:if test="$music"><xsl:text>&#9;keepMusic();&#10;</xsl:text></xsl:if>
+    <xsl:text>
 	context.setTransform(canvas.width / windowWidth, 0, 0, canvas.height / windowHeight, 0, 0);
 	context.fillStyle = </xsl:text>
     <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(/game/window/background)" /><xsl:with-param name="none" select="'&quot;black&quot;'" /></xsl:call-template>

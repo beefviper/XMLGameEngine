@@ -24,7 +24,7 @@
   <xsl:variable name="class"><xsl:call-template name="class-name" /></xsl:variable>
   <xsl:variable name="inputs" select="$states/inputs//input" />
   <!-- actions a key presses once, each a function: those that hop or fire -->
-  <xsl:variable name="pressed" select="($everything/actions/action | $states/objects/group/actions/action)[hop or fire or slide] | $goers/actions/action[go] | $hoppers/actions/action[not(track)]" />
+  <xsl:variable name="pressed" select="($everything/actions/action | $states/objects/group/actions/action)[hop or fire or spawn or slide] | $goers/actions/action[go] | $hoppers/actions/action[not(track)]" />
   <xsl:variable name="held-inputs" select="$inputs[trigger][not(trigger/@action = $pressed/@name)]" />
   <xsl:variable name="press-inputs" select="$inputs[not(trigger) or trigger/@action = $pressed/@name]" />
   <xsl:variable name="held-list">
@@ -87,7 +87,7 @@
   <xsl:variable name="evenly-hitboxed" select="$hitboxed[collisions/hitbox[not(top or bottom or left or right) and (all or (horizontal and vertical))]]" />
   <!-- whether a rule passes over a touch while another is touched too -->
   <xsl:variable name="unless-grids" select="$grids[@class = //collision/@unless or @name = //collision/@unless]" />
-  <xsl:variable name="randoms" select="$everything//random" />
+  <xsl:variable name="randoms" select="$everything//random | $grids//random" />
   <xsl:variable name="uses-random" select="boolean($randoms or $free-spawns)" />
   <!-- the played screen's timers that go off once: each a countdown still to go, or none -->
   <xsl:variable name="once-timers" select="$state-timers[after]" />
@@ -265,6 +265,13 @@
       <xsl:text> </xsl:text>
       <xsl:call-template name="object-name" />
       <xsl:text>;&#10;</xsl:text>
+      <xsl:if test="count(. | $revealed-grids) = count($revealed-grids)">
+        <xsl:text>&#9;&#9;std::vector&lt;</xsl:text>
+        <xsl:call-template name="cell-type" />
+        <xsl:text>&gt; </xsl:text>
+        <xsl:call-template name="out-name" />
+        <xsl:value-of select="concat('; // ', @name, ' out of play, until revealed&#10;')" />
+      </xsl:if>
     </xsl:for-each>
     <xsl:call-template name="map-members" />
     <xsl:for-each select="$fired">
@@ -1684,6 +1691,12 @@
           <xsl:with-param name="skip" select="despawn[not(@object)] | die[$kind = 'grid']" />
         </xsl:call-template>
       </xsl:for-each>
+      <xsl:if test="$kind = 'grid' and $theirs/die and count($target | $revealed-grids) = count($revealed-grids)">
+        <line>
+          <xsl:call-template name="out-name"><xsl:with-param name="grid" select="$target" /></xsl:call-template>
+          <xsl:value-of select="concat('.push_back(*', $other, ');')" />
+        </line>
+      </xsl:if>
       <xsl:if test="$kind != 'thing' and $theirs/despawn[not(@object)] | $theirs/die[$kind = 'grid']">
         <line>
           <xsl:choose>
@@ -1873,6 +1886,16 @@
     <xsl:for-each select="slide">
       <xsl:value-of select="concat('every one of the ', $slid[@class = current()/@class]/@name, ' as far as it goes ', @direction)" />
       <xsl:if test="following-sibling::*">, and only when one moved the rest</xsl:if>
+    </xsl:for-each>
+    <xsl:for-each select="spawn[not(@object = preceding-sibling::spawn/@object)]">
+      <xsl:variable name="many" select="count(../spawn[@object = current()/@object])" />
+      <xsl:variable name="most" select="normalize-space($fired[@name = current()/@object]/most)" />
+      <xsl:choose>
+        <xsl:when test="$many = 1"><xsl:value-of select="concat('a ', @object)" /></xsl:when>
+        <xsl:otherwise><xsl:value-of select="concat($many, ' ', @object, 's')" /></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text> let go</xsl:text>
+      <xsl:if test="$most != ''"><xsl:value-of select="concat(', while fewer than ', $most, ' are out')" /></xsl:if>
     </xsl:for-each>
     <xsl:for-each select="fire[not(preceding-sibling::hop)]">
       <xsl:variable name="most" select="normalize-space($fired[@name = current()/@object]/most)" />

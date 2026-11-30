@@ -50,7 +50,8 @@
     <xsl:variable name="sound"><xsl:call-template name="kind-sound" /></xsl:variable>
     <xsl:variable name="own" select="variables/variable" />
     <xsl:variable name="looks" select="count(. | $looking-grids) = count($looking-grids)" />
-    <xsl:if test="$looks or $kinds/variables/variable or $sound = 'yes' or $own or collisions/collision/hole or timers/timer">
+    <xsl:variable name="revealed" select="count(. | $revealed-grids) = count($revealed-grids)" />
+    <xsl:if test="$looks or $kinds/variables/variable or $sound = 'yes' or $own or collisions/collision/hole or timers/timer or $revealed">
       <xsl:text>&#10;&#9;struct </xsl:text>
       <xsl:call-template name="record-name" />
       <xsl:text> : Thing&#10;&#9;{&#10;</xsl:text>
@@ -93,6 +94,7 @@
         <xsl:call-template name="timer-name" />
         <xsl:text>{ 0 };&#10;</xsl:text>
       </xsl:for-each>
+      <xsl:if test="$revealed"><xsl:text>&#9;&#9;sf::Vector2f start; // where it comes back when it is revealed&#10;</xsl:text></xsl:if>
       <xsl:text>&#9;};&#10;</xsl:text>
     </xsl:if>
   </xsl:template>
@@ -113,7 +115,7 @@
     <xsl:param name="grid" select="." />
     <xsl:choose>
       <xsl:when test="count($grid | $looking-grids) = count($looking-grids) or $grid/group/variables/variable or $grid/group/collisions/collision/play or $grid/variables/variable
-          or $grid/collisions/collision/hole or $grid/timers/timer">
+          or $grid/collisions/collision/hole or $grid/timers/timer or count($grid | $revealed-grids) = count($revealed-grids)">
         <xsl:call-template name="record-name"><xsl:with-param name="object" select="$grid" /></xsl:call-template>
       </xsl:when>
       <xsl:otherwise>Thing</xsl:otherwise>
@@ -187,6 +189,11 @@
     <xsl:value-of select="concat('&#9;void ', $class, '::')" />
     <xsl:call-template name="start-name" />
     <xsl:value-of select="concat('()&#10;&#9;{&#10;&#9;&#9;', $list, '.clear();&#10;')" />
+    <xsl:if test="count(. | $revealed-grids) = count($revealed-grids)">
+      <xsl:text>&#9;&#9;</xsl:text>
+      <xsl:call-template name="out-name" />
+      <xsl:text>.clear();&#10;</xsl:text>
+    </xsl:if>
     <xsl:choose>
       <xsl:when test="group">
         <xsl:for-each select="group">
@@ -351,6 +358,7 @@
         <xsl:text>, </xsl:text>
         <xsl:call-template name="value"><xsl:with-param name="node" select="every" /><xsl:with-param name="self" select="$grid" /></xsl:call-template>
       </xsl:for-each>
+      <xsl:if test="count(. | $revealed-grids) = count($revealed-grids)">, position</xsl:if>
     </xsl:variable>
     <xsl:variable name="velocity">
       <xsl:choose>

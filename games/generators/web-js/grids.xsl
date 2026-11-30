@@ -290,6 +290,7 @@
         <xsl:text>: </xsl:text>
         <xsl:call-template name="value"><xsl:with-param name="node" select="every" /><xsl:with-param name="self" select="$grid" /></xsl:call-template>
       </xsl:for-each>
+      <xsl:if test="count(. | $revealed-grids) = count($revealed-grids)"><xsl:value-of select="concat(', start: { x: ', $x, ', y: ', $y, ' }')" /></xsl:if>
       <xsl:text> });</xsl:text>
     </xsl:variable>
     <xsl:variable name="lines">

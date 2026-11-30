@@ -80,7 +80,7 @@
           <xsl:apply-templates select="*" mode="covers" />
         </xsl:for-each>
       </xsl:when>
-      <xsl:when test="count($grid | $grids) = count($grids) and not($grid/group) and ($fired[@name = current()/@object] or $fired[@class = current()/@class])">
+      <xsl:when test="count($grid | $grids) = count($grids) and ($fired[@name = current()/@object] or $fired[@class = current()/@class])">
         <xsl:apply-templates select="@* | * | text()" mode="covers" />
       </xsl:when>
       <xsl:when test="../../member and ((@class and ($grids[@class = current()/@class] or $things[@class = current()/@class])) or $things[@name = current()/@object])">
@@ -155,7 +155,24 @@
       | row/sprite/text[@style or count(content) != 1 or number] | style[font or (not(size) and @name = //text/@style)]" mode="covers" priority="2">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'a text other than a &lt;content&gt;, a &lt;number&gt; or the two in a style with a size'" /></xsl:call-template>
   </xsl:template>
-  <xsl:template match="sound[*[not(self::note or self::volume or self::part)] or (part and note) or part/@*[local-name() != 'wave'] or part/*[not(self::note)] or (note | part/note)/@*[not(local-name() = 'pitch' or local-name() = 'to' or local-name() = 'wave')]
+  <!-- A sound that loops: the played screen's music, played nowhere else. -->
+  <xsl:template match="sound/loop" mode="covers" priority="2">
+    <xsl:if test="@* or node() or ../part or not($played/music/@sound = ../@name) or //play/@sound = ../@name">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;sound&gt; that loops other than the music of the played screen'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <!-- The played screen's music: a sound that loops while it is on top. -->
+  <xsl:template match="state/music" mode="covers" priority="2">
+    <xsl:if test="count(.. | $played) != 1 or @*[local-name() != 'sound'] or node() or not(/game/sounds/sound[@name = current()/@sound]/loop)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;music&gt; other than a sound that loops on the played screen'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="sound/rest" mode="covers" priority="2">
+    <xsl:if test="@* or * or string(number(.)) = 'NaN'">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;rest&gt; other than a number of seconds'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="sound[*[not(self::note or self::volume or self::part or self::rest or self::loop)] or (part and note) or part/@*[local-name() != 'wave'] or part/*[not(self::note)] or (note | part/note)/@*[not(local-name() = 'pitch' or local-name() = 'to' or local-name() = 'wave')]
       or (@wave | part/@wave | (note | part/note)/@wave)[not(. = 'square' or . = 'triangle' or . = 'sine' or . = 'sawtooth' or . = 'noise')] or @*[not(local-name() = 'name' or local-name() = 'wave')]]" mode="covers" priority="2">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;sound&gt; other than notes of the usual waves'" /></xsl:call-template>
   </xsl:template>
@@ -248,7 +265,7 @@
   </xsl:template>
   <!-- Timers of a grid's cells, each its own, every so often. -->
   <xsl:template match="group/timers" mode="covers" priority="2">
-    <xsl:if test="count(.. | $grids) != count($grids) or ../group or timer[@* or not(every) or *[not(self::every or self::fire or self::play)]]">
+    <xsl:if test="count(.. | $grids) != count($grids) or timer[@* or not(every) or *[not(self::every or self::fire or self::spawn or self::play)]]">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;timers&gt; in a group other than every so often of a grid'" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="timer/*" mode="covers" />
