@@ -6,7 +6,7 @@
 
 The same workarounds kept appearing, each standing in for something the language could not say:
 
-- **No clock.** The floe-hopping game's cold was a one-pixel sky-coloured object crossing the screen once a second so its edge rule could take a degree. Freeway and Space Race gave up timed rounds. No enemy could fire back. Kaboom's bomber was decoration, because nothing happens unless a key, a touch or a condition makes it.
+- **No clock.** The floe-hopping game's cold was a one-pixel sky-coloured object crossing the screen once a second so its edge rule could take a degree. Hedgehop and Space Race gave up timed rounds. No enemy could fire back. Kaboom's bomber was decoration, because nothing happens unless a key, a touch or a condition makes it.
 - **No facing.** The maze shooter's scout walked four ways but could only shoot up.
 - **Copied key bindings** in every play state of a game with waves or rooms (key sets, [input](08-input.md#three-layers)).
 - **Commands a context ignored** (`<inc>`/`<dec>` in a condition, `<reset object>` in a collision), so Kaboom kept an invisible `tally` object only so a condition could do the reset a collision could not.

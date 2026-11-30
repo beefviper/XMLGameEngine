@@ -22,7 +22,7 @@
 | `<land />`, `<jump>`, `<climb>` | Scaffold |
 | `<chase>`, `<aim>` | Robot Halls |
 | `<pull>`, `<seek>`, diagonal hops, `<track path>` | Hive Breaker, Cube Hop |
-| nothing new | Space Race, Freeway, Sub Hunt, Rockfall |
+| nothing new | Space Race, Hedgehop, Sub Hunt, Rockfall |
 
 ## Gravity and thrust
 

@@ -10,7 +10,7 @@
 // them but no XML library and none of the other libraries. That it plays as
 // the file does, frame by frame, is in test_generated_games.cpp, which
 // compiles it. The windows-cpp target (games/generators/windows-cpp) writes
-// pong_min, pong, breakout, spacerace, kaboom, freeway, lilyrun, prismfall,
+// pong_min, pong, breakout, spacerace, kaboom, hedgehop, lilyrun, prismfall,
 // snake, crates, doubles and minefield, web-js the same as a page of plain
 // JavaScript each, and web-asm what engine-cpp does for a web page.
 
@@ -312,7 +312,7 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	// main.cpp takes in the game's namespace whole, so a parameter named as a
 	// constant hides it: MSVC warns (C4459), GCC and Clang do not
 	const std::regex constant(R"(constexpr \S+ (\w+) =)");
-	for (const std::string game : { "pong_min", "pong", "breakout", "spacerace", "kaboom", "freeway", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" })
+	for (const std::string game : { "pong_min", "pong", "breakout", "spacerace", "kaboom", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_names_" + game);
@@ -333,9 +333,9 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	}
 }
 
-TEST_CASE("windows-cpp writes pong_min, pong, breakout, spacerace, kaboom, freeway, lilyrun, prismfall, snake, crates, doubles and minefield as stand-alone SFML games", "[generate]")
+TEST_CASE("windows-cpp writes pong_min, pong, breakout, spacerace, kaboom, hedgehop, lilyrun, prismfall, snake, crates, doubles and minefield as stand-alone SFML games", "[generate]")
 {
-	for (const std::string game : { "pong_min", "pong", "breakout", "spacerace", "kaboom", "freeway", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" })
+	for (const std::string game : { "pong_min", "pong", "breakout", "spacerace", "kaboom", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_" + game);
@@ -400,7 +400,7 @@ TEST_CASE("windows-cpp lists every part of a game it has no words for yet, then 
 	CHECK_FALSE(fs::exists(folder.path / "out"));
 }
 
-TEST_CASE("web-js writes pong_min, pong, breakout, spacerace, kaboom, freeway, lilyrun, prismfall, snake, crates, doubles and minefield as one page of plain JavaScript each that names nothing of the engine", "[generate]")
+TEST_CASE("web-js writes pong_min, pong, breakout, spacerace, kaboom, hedgehop, lilyrun, prismfall, snake, crates, doubles and minefield as one page of plain JavaScript each that names nothing of the engine", "[generate]")
 {
 	// a line or two of each, in the page's own words
 	const std::map<std::string, std::vector<std::string>> lines{
@@ -457,15 +457,15 @@ TEST_CASE("web-js writes pong_min, pong, breakout, spacerace, kaboom, freeway, l
 			"const bucketColors = { rest: \"cyan\", letters: { b: \"blue\" } };",
 			"const frame = Math.floor(bomb.age / 0.1) % 2;",
 			"text(\"SCORE \" + String(bucket.score)," } },
-		{ "freeway", {
+		{ "hedgehop", {
 			"addTraffics(traffics, \"lane2\", { x: 150, y: 2 * cell + 11 }, { x: 88, y: 28 }, -90, 2, 400 + 44 - 88);",
 			"function addTraffics(traffics, look, first, size, speed, count, gap) {",
 			"let untilTick = 1;",
 			"\twhile (untilTick <= 0) {\n\t\tclock.seconds -= 1;\n\t\tuntilTick += 1;\n\t}",
-			"if (code === \"KeyW\") { up(chicken1); }",
-			"if (pad === 2 && button === \"up\") { up(chicken2); }",
-			"function up(chicken) {\n\tif (chicken.position.y - cell < 0) { return; }\n\tchicken.position.y -= cell;\n\tplay(\"hop\");\n}",
-			"\t\tfor (const one of traffic) {\n\t\t\tif (touching(chicken, one)) {\n\t\t\t\tchicken.position.y += cell;",
+			"if (code === \"KeyW\") { up(hedgehog1); }",
+			"if (pad === 2 && button === \"up\") { up(hedgehog2); }",
+			"function up(hedgehog) {\n\tif (hedgehog.position.y - cell < 0) { return; }\n\thedgehog.position.y -= cell;\n\tplay(\"hop\");\n}",
+			"\t\tfor (const one of traffic) {\n\t\t\tif (touching(hedgehog, one)) {\n\t\t\t\thedgehog.position.y += cell;",
 			"hit: { volume: 0.25, parts: [",
 			"for (const part of sound.parts ?? [sound]) {",
 			"\t\"lane9\": { rows: lane9Picture, colors: { rest: \"white\", letters: { k: \"black\" } } }," } },
@@ -543,7 +543,7 @@ TEST_CASE("web-js writes pong_min, pong, breakout, spacerace, kaboom, freeway, l
 			"case \"flag\": textOnField(square.spot, \"F\", flagStyle); break;",
 			"text(\"flags \" + String(status.flags) + \" of 10\", hud, " } },
 	};
-	const std::map<std::string, std::string> titles{ { "pong_min", "Pong" }, { "pong", "Pong" }, { "breakout", "Breakout" }, { "spacerace", "Space Race" }, { "kaboom", "Kaboom!" }, { "freeway", "Freeway" }, { "lilyrun", "Lily Run" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" }, { "minefield", "Minefield" } };
+	const std::map<std::string, std::string> titles{ { "pong_min", "Pong" }, { "pong", "Pong" }, { "breakout", "Breakout" }, { "spacerace", "Space Race" }, { "kaboom", "Kaboom!" }, { "hedgehop", "Hedgehop" }, { "lilyrun", "Lily Run" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" }, { "minefield", "Minefield" } };
 	for (const auto& [game, wanted] : lines)
 	{
 		INFO(game);
@@ -595,7 +595,7 @@ TEST_CASE("web-js lists every part of a game it has no words for yet, then stops
 TEST_CASE("the games windows-cpp and web-js cover: the rest stop with their list", "[.long][generate]")
 {
 	// A line here for each game they learn to write (plan A5).
-	const std::set<std::string> covered{ "pong_min", "pong", "breakout", "spacerace", "kaboom", "freeway", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" };
+	const std::set<std::string> covered{ "pong_min", "pong", "breakout", "spacerace", "kaboom", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" };
 
 	for (const std::string target : { "windows-cpp", "web-js" })
 	{

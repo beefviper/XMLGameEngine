@@ -18,7 +18,7 @@ Every game was written to try the language: what each one forced, in three parts
 |---|---|---|---|
 | Pong, Breakout, a fleet shooter | the core: bounce, stick, die, fire, lockstep | `<deflect>`, bitmaps, animation, SVG sprites, enemy fire | Breakout's two-hit row and marching block (kept in tests) |
 | a road-and-river crossing (now Lily Run) | hazards, loops, riding, lives, one-step moves | `dec`, `atmost`, `hop`, `wrap`, `ride`, `unless`, verbs in object rules, colours | snapping hazards, a stray to rescue, insects, speed-up |
-| Space Race, Freeway | a second game on the same words | nothing | lives in Freeway (kept apart from the crossing) |
+| Space Race, a chicken-crossing game (now Hedgehop) | a second game on the same words | nothing | lives in Hedgehop (kept apart from the crossing) |
 | Sparring | a reach that exists only on some frames | a `<hitbox>` on a `<frame>`, hitbox names, `hitbox=` and `by=`, mirrored shape hitboxes | key sequences, hit-stun, rounds, a computer boxer |
 | Kaboom | `<random>` in a group; states that differ only in what they show | timers, `<facing>` fire, `<reset object>` in a rule | speed-up within a wave |
 | Sub Hunt | many barrels against a clock | nothing | the charges' depth setting |
@@ -103,6 +103,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a side-view boxing game | `sparring` | the same name, two boxing robots with visors and chest lights, red and green trim, a yellow-roped ring |
 | a pool game | `cueball` | a blue table with grey cushions, a rack of six new colours, its own sounds |
 | a road-and-river crossing | `lilyrun` | a duckling over a road and a river of logs and sinking lily pads to five nests in the reeds, its own pictures and tunes |
+| a two-player road crossing | `hedgehop` | two hedgehogs across ten lanes of cars, buses and lorries between meadows, a two-minute clock, its own pictures and sounds |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs
@@ -155,7 +156,7 @@ The author asked another AI to write three games (a robot-maze shooter, a winged
 
 ### How the list started
 
-The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: Kaboom!, a drifting-rocks shooter (now Void Drift), Space Invaders (since replaced by the original Prism Fall), a winged-waves shooter (now Night Wings), a road-and-river crossing (now Lily Run), Freeway, a floe-hopping igloo builder (now Snow House), a robot-maze shooter (now Robot Halls), Super Breakout. The five were a jungle runner (now Vine Run), a sight-and-counter-shot defence (now Sky Shield), a tank duel (now Tank Duel), an anti-aircraft game (now Flak Lanes) and a wave shooter of flying junk (now Junk Storm); the games after them each tried a new word.
+The author listed about thirty non-scrolling Atari 2600 games and asked for five the engine could already say. Already built from the list: Kaboom!, a drifting-rocks shooter (now Void Drift), Space Invaders (since replaced by the original Prism Fall), a winged-waves shooter (now Night Wings), a road-and-river crossing (now Lily Run), a chicken-crossing game (now Hedgehop), a floe-hopping igloo builder (now Snow House), a robot-maze shooter (now Robot Halls), Super Breakout. The five were a jungle runner (now Vine Run), a sight-and-counter-shot defence (now Sky Shield), a tank duel (now Tank Duel), an anti-aircraft game (now Flak Lanes) and a wave shooter of flying junk (now Junk Storm); the games after them each tried a new word.
 
 | Game | Written for | Left out |
 |---|---|---|

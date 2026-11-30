@@ -1677,7 +1677,7 @@ function key(code, pressed) {
     </xsl:if>
   </xsl:template>
 
-  <!-- An action a key presses: up(chicken1), its verbs done once, a hop
+  <!-- An action a key presses: up(hedgehog1), its verbs done once, a hop
        that cannot land ending it. -->
   <xsl:template name="pressed-function">
     <xsl:variable name="owner" select="../.." />

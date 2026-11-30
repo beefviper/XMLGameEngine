@@ -45,7 +45,7 @@ The tables list only keys beyond that.
 | Game | Keys | Shows |
 |---|---|---|
 | `lilyrun` | W A S D hop | [`<ride />`](commands.md#touching), [`unless=`](collisions.md#rule-filters), sinking lily pads, five nests; `windows-cpp` and `web-js` write it out |
-| `freeway` | W/S, Up/Down | two chickens across ten lanes; a hit knocks one back a lane; `windows-cpp` and `web-js` write it out |
+| `hedgehop` | W/S, Up/Down | two hedgehogs across ten lanes; a hit knocks one back a lane; `windows-cpp` and `web-js` write it out |
 | `kaboom` | A/D, the mouse | eight waves as [scenes](states.md#scenes); the bucket stack as looks; `windows-cpp` and `web-js` write it out |
 | `snowhouse` | W/S hop rows, A/D waddle | timed [`<hop>`](commands.md#moving), looks that turn the floes, three nights |
 | `tankduel` | W/S drive, A/D turn, F or Left Shift fires; Up/Down, Left/Right, Right Shift or Right Control | two tanks in a yard of logs; a hit [knocks](collisions.md#knocks) the tank back |

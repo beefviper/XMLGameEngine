@@ -1649,7 +1649,7 @@ output\Release\</xsl:text>
 Without vcpkg, leave out the toolchain file: SFML is downloaded and built with the game.
 </xsl:text>
   </xsl:template>
-  <!-- std::to_string(game.chicken1.score): a shown number as words, a
+  <!-- std::to_string(game.hedgehog1.score): a shown number as words, a
        float one as the whole number it holds. -->
   <xsl:template name="number-words">
     <xsl:param name="number" />

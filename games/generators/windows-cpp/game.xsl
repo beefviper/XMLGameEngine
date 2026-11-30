@@ -1833,7 +1833,7 @@
     </xsl:if>
   </xsl:template>
 
-  <!-- Chicken&amp; chicken: what a pressed action of a group's is done to,
+  <!-- Hedgehog&amp; hedgehog: what a pressed action of a group's is done to,
        one of its members; none for an object's own. -->
   <xsl:template name="pressed-parameter">
     <xsl:variable name="group" select="parent::actions/parent::group" />
@@ -1844,7 +1844,7 @@
     </xsl:if>
   </xsl:template>
 
-  <!-- An action a key presses: up(chicken1), its verbs done once, a hop
+  <!-- An action a key presses: up(hedgehog1), its verbs done once, a hop
        that cannot land ending it. -->
   <xsl:template name="pressed-function">
     <xsl:variable name="owner" select="../.." />

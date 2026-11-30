@@ -7,7 +7,7 @@
 <!-- <hop direction>distance</hop> in an action its key presses: at once that
      far that way, or not at all when it would land outside the window, and
      then nothing after it in the action happens:
-     if (chicken.position.y - cell < 0) { return; } chicken.position.y -= cell; -->
+     if (hedgehog.position.y - cell < 0) { return; } hedgehog.position.y -= cell; -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
