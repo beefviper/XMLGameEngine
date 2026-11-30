@@ -41,7 +41,7 @@ set(data_xml
 	"games/descriptions/missilecommand.xml"
 	"games/descriptions/combat.xml"
 	"games/descriptions/airseabattle.xml"
-	"games/descriptions/atlantis.xml"
+	"games/descriptions/coralkeep.xml"
 	"games/descriptions/crumbs.xml"
 	"games/descriptions/junkstorm.xml"
 	"games/descriptions/threekeys.xml"

@@ -90,6 +90,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a winged-waves shooter | `nightwings` | a lantern cart on a moonlit marsh, fluttering moths, luna moths that split into mothlings, hawk moths that singe, spores, its own pictures and tunes |
 | a formation diving shooter | `swarmdive` | a dragonfly at dusk under drifting pollen, a swarm of hornets (queens, guards, wasps, drones) that dives with stings, its own pictures and tunes |
 | a wave shooter of flying junk | `junkstorm` | a salvage tug in a junk-filled orbit, eight waves (bolts, soup cans, spanners, gears, light bulbs, old boots, umbrellas, rubber ducks) dripping oil, fuel for energy, its own pictures and tunes |
+| a city-defence lane shooter | `coralkeep` | an undersea keep of coral domes and shell towers, harpoon posts, eels, sharks and squid in lanes loosing sparking bolts, its own pictures and tunes |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs
@@ -151,7 +152,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 | Combat | headings, thrust, knocks | guided shells, the plane games |
 | Air-Sea Battle | shells at an angle, wrapping lanes | the other games on the cartridge |
 | Junk Storm | waves by `from=`, a fuel timer | faster waves after the eighth |
-| Atlantis | named timers and conditions | the bandit bomber |
+| Coral Keep | named timers and conditions | a raider that dives at the posts |
 | Three Keys | carrying, rooms as scenes | more rooms, a thief that moves things, a magnet |
 | Trick Shot | `<knock>` and `<mass>` | a cue to aim, spin |
 | Cellar Pests | a knock through a floor | fireballs, icicles, later phases |
@@ -169,7 +170,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 - **Combat.** One group of tanks with an inner group per player; shells `<knock>` the tank back; pixel tanks bounce off box walls.
 - **Air-Sea Battle.** Guns with a heading, pointed by `<set who="self" variable="heading">`. Plane lanes start off the side they fly in from, so a revealed plane comes back from there.
 - **Junk Storm.** Eight waves as a `from=` chain. Fuel is a named timer (`fuel.level`) drawn as a gauge.
-- **Atlantis.** The third wave keeps the second's scene but replaces its `launch` timer and `quota` condition by name. Ships drop a lane at the right edge; a ship cannot leave the screen first, since `<wrap />` is the only edge rule that waits until it is off.
+- **Coral Keep.** The third wave keeps the second's scene but replaces its `launch` timer and `quota` condition by name. Raiders drop a lane at the right edge; a raider cannot leave the screen first, since `<wrap />` is the only edge rule that waits until it is off.
 - **Three Keys.** One `<carry />` rule for class `item`; trolls wake by a distance holding a flag's test (a condition in a condition). A room's walls in another colour must be written again, since a take replaces a whole sprite.
 - **Trick Shot.** The cue tip has no mass, so its knock sends the white ball at up to twice its speed and passes over other balls.
 - **Cube Hop.** Blocks touch only on their tops (`<solid char>`); Pip and the hornet touch by their feet (`<hitbox>`); the hornet `<hunt>`s by hops.

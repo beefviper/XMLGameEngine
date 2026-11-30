@@ -14,7 +14,7 @@
   - `<position>` stays required: an object at 0,0 by accident is a bug that a default would hide.
   - Litmus test for a core field: if any entity you can imagine lacks it, it is a component.
   - ID, generation and name pass; "renderable", "has health", "has a collider" do not (a trigger volume has none).
-- **Objects that only hold numbers.** Ten objects in eight games (a `status` with the score, Atlantis's `tally`, Mega Mania's `energy`) carried a 1 by 1 black rectangle at 0, 0 and `<drawn>false</drawn>` (now `<hidden />`): nine lines of picture for an object nobody sees.
+- **Objects that only hold numbers.** Ten objects in eight games (a `status` with the score, Coral Keep's `tally`, Junk Storm's `fuel`) carried a 1 by 1 black rectangle at 0, 0 and `<drawn>false</drawn>` (now `<hidden />`): nine lines of picture for an object nobody sees.
   - Chosen: an object with no `<sprite>` holds numbers.
   - It is never drawn, has an empty rectangle (`nothingSprite`), needs no `<position>`, and must have `<variables>` or `<timers>`, so an empty `<object name="rokc" />` (a mistyped take) is still an error.
   - A `<hidden />` on it is an error, as is a group with no sprite.

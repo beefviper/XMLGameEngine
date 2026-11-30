@@ -1,48 +1,46 @@
-<!-- atlantis.xml -->
+<!-- coralkeep.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Oct 15, 2026 -->
+<!-- date: Nov 29, 2026 -->
 
 <!--
-  Atlantis, after the 1982 Atari 2600 game (Imagic). The Gorgon ships cross
-  the sky over the city in four lanes, one lane lower on each pass, and from
-  the lowest lane they fire a death ray down at the city. Three gun posts
-  guard it: the left one fires up and to the right, the middle one straight
-  up, the right one up and to the left. Bring down enough ships and the next
-  wave comes, faster; clear the third wave to win. Lose every building of
-  the city and it is gone.
+  Coral Keep: deep under the sea a keep of coral domes and shell towers sits
+  on the sand, and raiders swim over it in four lanes, one lane lower on
+  each pass; from the lowest lane they loose sparking bolts down at the
+  keep. Three harpoon posts guard it: the left one fires up and to the
+  right, the middle one straight up, the right one up and to the left.
+  Bring down enough raiders and the next wave comes, faster: eels, then
+  sharks, then squid; hold off the third wave to win. Lose every building
+  of the keep and it is gone.
 
   A or Left fires the left post, W or Up the middle one, D or Right the right
   one. Pause pauses.
 
   How it is written:
-  * The city's six buildings, the three posts, their shells, the death rays,
-    the score and the tally of ships brought down in this wave are the
+  * The keep's six buildings, the three posts, their harpoons, the bolts,
+    the score and the tally of raiders brought down in this wave are the
     playing state's own objects, there in every wave.
-  * The ships are a pool piece, a <group> of four lanes, each a <group> of
-    hidden ships with its own height. A timer of the wave, named "launch",
-    <reveal>s a ship at the top. A ship that reaches the right edge <die />s
-    and <reveal>s one in the lane below; in the lowest lane it <wrap />s
-    round instead, and only there does it have a timer that <fire>s rays
-    (<facing>down</facing>).
-  * Each post has a <heading>, so its shell flies off at that angle.
-  * A ship or a building hit <spawn>s a burst where it was (boom, ruin):
+  * The raiders are a pool piece, a <group> of four lanes, each a <group> of
+    hidden raiders with its own depth. A timer of the wave, named "launch",
+    <reveal>s a raider at the top. A raider that reaches the right edge
+    <die />s and <reveal>s one in the lane below; in the lowest lane it
+    <wrap />s round instead, and only there does it have a timer that
+    <fire>s bolts (<facing>down</facing>).
+  * Each post has a <heading>, so its harpoon flies off at that angle.
+  * A raider or a building hit <spawn>s a cloud where it was (boom, ruin):
     an animation played <once /> whose <then> despawns it.
   * The waves are the <scenes> of the playing state. The first has the
-    timer "launch" and a condition named "quota": enough ships down this
+    timer "launch" and a condition named "quota": enough raiders down this
     wave <enter>s its way "next". The second is the first (from=), faster,
-    with its own numbers, ships of its own colour and its own "next". The
-    third is the second, and writes a "launch" and a "quota" of its own,
-    which take the copied ones' places: it launches into the top lane and
-    the third at once, and its quota wins.
+    with its own numbers, its own raiders and its own "next". The third is
+    the second, and writes a "launch" and a "quota" of its own, which take
+    the copied ones' places: it launches into the top lane and the third at
+    once, and its quota wins.
   * Paused and the two endings draw the game still underneath (<show state>).
-  Not in it: the bandit bomber, the posts and buildings being rebuilt, a
-  post's shot that goes up only while its button is held, the scores for the
-  ships that get away.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Atlantis">
+  <window name="Coral Keep">
     <width>640</width>
     <height>480</height>
   </window>
@@ -52,21 +50,21 @@
     <!-- the top lane, and how far below it each lane is -->
     <variable name="top">50</variable>
     <variable name="lane">55</variable>
-    <variable name="shellspeed">420</variable>
-    <variable name="rayspeed">300</variable>
+    <variable name="harpoonspeed">420</variable>
+    <variable name="boltspeed">300</variable>
   </variables>
   <styles>
-    <style name="banner"><size>100</size><color>cyan</color></style>
+    <style name="banner"><size>100</size><color>peach</color></style>
     <style name="prompt"><size>40</size></style>
     <style name="hud"><size>28</size></style>
   </styles>
   <objects>
-    <!-- what a hit Gorgon ship leaves: a burst that grows and scatters, then is gone -->
+    <!-- what a hit raider leaves: a burst of bubbles that rises and scatters, then is gone -->
     <object name="boom">
-      <sprite name="a"><bitmap from="burst-a" /></sprite>
-      <sprite name="b"><bitmap from="burst-b" /></sprite>
-      <sprite name="c"><bitmap from="burst-c" /></sprite>
-      <sprite name="d"><bitmap from="burst-d" /></sprite>
+      <sprite name="a"><bitmap from="bubbles-a" /></sprite>
+      <sprite name="b"><bitmap from="bubbles-b" /></sprite>
+      <sprite name="c"><bitmap from="bubbles-c" /></sprite>
+      <sprite name="d"><bitmap from="bubbles-d" /></sprite>
       <animation>
         <seconds>0.07</seconds>
         <once />
@@ -78,12 +76,12 @@
       </animation>
       <most>6</most>
     </object>
-    <!-- what a building hit leaves: a bigger burst, slower, then the gap -->
+    <!-- what a building hit leaves: a cloud of sand, slower, then the gap -->
     <object name="ruin">
-      <sprite name="a"><bitmap from="rubble-a" /></sprite>
-      <sprite name="b"><bitmap from="rubble-b" /></sprite>
-      <sprite name="c"><bitmap from="rubble-c" /></sprite>
-      <sprite name="d"><bitmap from="rubble-d" /></sprite>
+      <sprite name="a"><bitmap from="sandcloud-a" /></sprite>
+      <sprite name="b"><bitmap from="sandcloud-b" /></sprite>
+      <sprite name="c"><bitmap from="sandcloud-c" /></sprite>
+      <sprite name="d"><bitmap from="sandcloud-d" /></sprite>
       <animation>
         <seconds>0.12</seconds>
         <once />
@@ -97,17 +95,17 @@
       </animation>
       <most>4</most>
     </object>
-    <!-- the Gorgon ships: four lanes of hidden ships, a lane lower
+    <!-- the raiders: four lanes of hidden swimmers, a lane lower
          each pass; speed and points are the wave's -->
-    <group name="gorgons" class="gorgon">
+    <group name="raiders" class="raider">
       <sprite>
-        <bitmap from="gorgons" />
+        <bitmap from="raiders" />
       </sprite>
       <position><x>-50</x></position>
       <velocity><x>speed</x></velocity>
       <waiting />
       <collisions>
-        <collision class="shell">
+        <collision class="harpoon">
           <inc variable="status.score">points</inc>
           <inc variable="tally.downed" />
           <play sound="hit" />
@@ -145,7 +143,7 @@
         </collisions>
         <member /><member /><member />
       </group>
-      <!-- the lowest lane: round and round, firing at the city -->
+      <!-- the lowest lane: round and round, sparking bolts at the keep -->
       <group name="lane4">
         <position><y><add><value>top</value><value><multiply><value>lane</value><value>3</value></multiply></value></add></y></position>
         <facing>down</facing>
@@ -154,9 +152,9 @@
         </collisions>
         <timers>
           <timer>
-            <every><random><min><subtract><value>raygap</value><value>1</value></subtract></min><max><add><value>raygap</value><value>1</value></add></max></random></every>
-            <fire object="ray" />
-            <play sound="ray" />
+            <every><random><min><subtract><value>boltgap</value><value>1</value></subtract></min><max><add><value>boltgap</value><value>1</value></add></max></random></every>
+            <fire object="bolt" />
+            <play sound="bolt" />
           </timer>
         </timers>
         <member /><member /><member />
@@ -164,24 +162,24 @@
     </group>
     <!-- which wave it is, at the top right -->
     <object name="label">
-      <sprite><text style="hud"><content>WAVE 1</content><color>green</color></text></sprite>
+      <sprite><text style="hud"><content>EELS</content><color>green</color></text></sprite>
       <position><x><right><offset>margin</offset></right></x><y>margin</y></position>
     </object>
-    <!-- each post's shell, made when it fires: two each in the air at most -->
-    <group name="shells" class="shell">
-      <sprite><rectangle><width>4</width><height>4</height><color>yellow</color></rectangle></sprite>
-      <velocity><y><negate><value>shellspeed</value></negate></y></velocity>
+    <!-- each post's harpoon, made when it fires: two each in the water at most -->
+    <group name="harpoons" class="harpoon">
+      <sprite><rectangle><width>4</width><height>4</height><color>white</color></rectangle></sprite>
+      <velocity><y><negate><value>harpoonspeed</value></negate></y></velocity>
       <most>2</most>
       <collisions>
         <collision edge="all"><despawn /></collision>
-        <collision class="gorgon"><despawn /></collision>
+        <collision class="raider"><despawn /></collision>
       </collisions>
-      <member name="leftshell" /><member name="middleshell" /><member name="rightshell" />
+      <member name="leftharpoon" /><member name="middleharpoon" /><member name="rightharpoon" />
     </group>
-    <!-- the death rays, fired from the lowest lane -->
-    <object name="ray" class="ray">
-      <sprite><rectangle><width>3</width><height>16</height><color>magenta</color></rectangle></sprite>
-      <velocity><y>rayspeed</y></velocity>
+    <!-- the sparking bolts, loosed from the lowest lane -->
+    <object name="bolt" class="bolt">
+      <sprite><rectangle><width>3</width><height>16</height><color>yellow</color></rectangle></sprite>
+      <velocity><y>boltspeed</y></velocity>
       <most>4</most>
       <collisions>
         <collision edge="all"><despawn /></collision>
@@ -201,14 +199,14 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>ATLANTIS</content></text></sprite>
+          <sprite><text style="banner"><content>CORAL KEEP</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-140</offset></centered></y></position>
         </object>
         <group name="help">
           <rows>2</rows>
           <padding><y>50</y></padding>
           <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
-          <row number="1"><sprite><text><content>bring down the gorgon ships before they ray the city</content><size>22</size><color>white</color></text></sprite></row>
+          <row number="1"><sprite><text><content>bring down the raiders before their bolts break the keep</content><size>22</size><color>white</color></text></sprite></row>
           <row number="2"><sprite><text><content>a, w and d (or the arrows) fire the left, middle and right posts</content><size>20</size><color>lightgrey</color></text></sprite></row>
         </group>
         <object name="start">
@@ -227,24 +225,24 @@
         <object name="status">
           <variables><variable name="score">0</variable></variables>
         </object>
-        <!-- the ships brought down in this wave; put back for the next one -->
+        <!-- the raiders brought down in this wave; put back for the next one -->
         <object name="tally">
           <variables><variable name="downed">0</variable></variables>
         </object>
 
-        <object name="sea" class="ground">
-          <sprite><rectangle><width><window><right /></window></width><height><subtract><value><window><bottom /></window></value><value>ground</value></subtract></height><color>darkblue</color></rectangle></sprite>
+        <object name="sand" class="ground">
+          <sprite><rectangle><width><window><right /></window></width><height><subtract><value><window><bottom /></window></value><value>ground</value></subtract></height><color>brown</color></rectangle></sprite>
           <position><x>0</x><y>ground</y></position>
         </object>
-        <object name="surf">
-          <sprite><rectangle><width><window><right /></window></width><height>3</height><color>blue</color></rectangle></sprite>
+        <object name="weed">
+          <sprite><rectangle><width><window><right /></window></width><height>3</height><color>forestgreen</color></rectangle></sprite>
           <position><x>0</x><y><add><value>ground</value><value>8</value></add></y></position>
         </object>
 
-        <!-- the city: domes and towers between the posts -->
-        <group name="city" class="building">
+        <!-- the keep: coral domes and shell towers between the posts -->
+        <group name="keep" class="building">
           <collisions>
-            <collision class="ray">
+            <collision class="bolt">
               <play sound="lost" />
               <die />
               <spawn object="ruin" />
@@ -270,8 +268,8 @@
           </group>
         </group>
 
-        <!-- the three gun posts: a barrel turned to its <heading>, which a
-             shell leaves along -->
+        <!-- the three harpoon posts: a launcher turned to its <heading>, which
+             a harpoon leaves along -->
         <object name="leftpost" class="post">
           <sprite>
             <bitmap from="post" />
@@ -279,7 +277,7 @@
           <position><x>10</x><y><subtract><value>ground</value><value>leftpost.height</value></subtract></y></position>
           <heading>45</heading>
           <actions>
-            <action name="fire"><fire object="leftshell" /><play sound="fire" /></action>
+            <action name="fire"><fire object="leftharpoon" /><play sound="fire" /></action>
           </actions>
         </object>
         <object name="middlepost" class="post">
@@ -289,7 +287,7 @@
           <position><x><centered /></x><y><subtract><value>ground</value><value>middlepost.height</value></subtract></y></position>
           <heading>0</heading>
           <actions>
-            <action name="fire"><fire object="middleshell" /><play sound="fire" /></action>
+            <action name="fire"><fire object="middleharpoon" /><play sound="fire" /></action>
           </actions>
         </object>
         <object name="rightpost" class="post">
@@ -299,7 +297,7 @@
           <position><x><right><offset>10</offset></right></x><y><subtract><value>ground</value><value>rightpost.height</value></subtract></y></position>
           <heading>315</heading>
           <actions>
-            <action name="fire"><fire object="rightshell" /><play sound="fire" /></action>
+            <action name="fire"><fire object="rightharpoon" /><play sound="fire" /></action>
           </actions>
         </object>
 
@@ -310,18 +308,18 @@
       </objects>
       <scenes>
 
-        <!-- a ship every three seconds; twelve down and on to the next wave -->
+        <!-- an eel every three seconds; twelve down and on to the next wave -->
         <scene name="wave1">
           <ways><way name="next" scene="wave2" /></ways>
           <variables>
             <variable name="speed">120</variable>
             <variable name="gap">3</variable>
-            <variable name="raygap">3</variable>
+            <variable name="boltgap">3</variable>
             <variable name="quota">12</variable>
             <variable name="points">100</variable>
           </variables>
           <objects>
-            <group name="gorgons" />
+            <group name="raiders" />
             <object name="label" />
           </objects>
           <conditions>
@@ -329,8 +327,8 @@
               <atleast>quota</atleast>
               <play sound="wave" />
               <reset object="tally" />
-              <despawn object="ray" />
-              <despawn object="shells" />
+              <despawn object="bolt" />
+              <despawn object="harpoons" />
               <enter way="next" />
             </condition>
           </conditions>
@@ -339,29 +337,29 @@
           </timers>
         </scene>
 
-        <!-- the first wave, quicker: orange gunships -->
+        <!-- the first wave, quicker: grey sharks -->
         <scene name="wave2" from="wave1">
           <ways><way name="next" scene="wave3" /></ways>
           <variables>
             <variable name="speed">168</variable>
             <variable name="gap">2.2</variable>
-            <variable name="raygap">2.4</variable>
+            <variable name="boltgap">2.4</variable>
             <variable name="quota">16</variable>
             <variable name="points">200</variable>
           </variables>
           <objects>
-            <group name="gorgons">
+            <group name="raiders">
               <sprite>
-                <bitmap from="gorgons2" />
+                <bitmap from="raiders2" />
               </sprite>
             </group>
             <object name="label">
-              <sprite><text style="hud"><content>WAVE 2</content><color>orange</color></text></sprite>
+              <sprite><text style="hud"><content>SHARKS</content><color>lightgrey</color></text></sprite>
             </object>
           </objects>
         </scene>
 
-        <!-- the second, with red bandit ships, launching two lanes at once; its quota wins -->
+        <!-- the second, with red squid, launching two lanes at once; its quota wins -->
         <scene name="wave3" from="wave2">
           <variables>
             <variable name="speed">210</variable>
@@ -369,13 +367,13 @@
             <variable name="points">300</variable>
           </variables>
           <objects>
-            <group name="gorgons">
+            <group name="raiders">
               <sprite>
-                <bitmap from="gorgons3" />
+                <bitmap from="raiders3" />
               </sprite>
             </group>
             <object name="label">
-              <sprite><text style="hud"><content>WAVE 3</content><color>red</color></text></sprite>
+              <sprite><text style="hud"><content>SQUID</content><color>red</color></text></sprite>
             </object>
           </objects>
           <conditions>
@@ -402,7 +400,7 @@
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
-        <!-- the city gone -->
+        <!-- the keep gone -->
         <condition class="building">
           <remaining>0</remaining>
           <become object="over.message" sprite="lost" />
@@ -429,7 +427,7 @@
     <state name="over">
       <objects>
         <object name="message">
-          <sprite name="won"><text style="banner"><content>YOU WIN</content><color>green</color></text></sprite>
+          <sprite name="won"><text style="banner"><content>KEEP HELD</content><color>green</color></text></sprite>
           <sprite name="lost"><text style="banner"><content>GAME OVER</content><color>red</color></text></sprite>
           <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
         </object>
@@ -445,191 +443,200 @@
 
   </states>
   <sounds>
-    <sound name="fire" wave="square"><volume>0.15</volume><note pitch="A5" to="A4">0.08</note></sound>
-    <sound name="hit" wave="noise"><volume>0.3</volume><note pitch="2500" to="200">0.3</note></sound>
-    <sound name="ray" wave="sawtooth"><volume>0.15</volume><note pitch="C3" to="C2">0.25</note></sound>
-    <sound name="lost" wave="triangle"><volume>0.4</volume><note pitch="E4" to="E2">0.6</note></sound>
-    <sound name="wave" wave="square">
-      <volume>0.2</volume>
-      <note pitch="C5">0.08</note>
-      <note pitch="E5">0.08</note>
-      <note pitch="G5">0.08</note>
-      <note pitch="C6">0.2</note>
+    <sound name="fire" wave="triangle"><volume>0.25</volume><note pitch="D5" to="D4">0.1</note></sound>
+    <!-- a raider hit: bubbles -->
+    <sound name="hit" wave="sine"><volume>0.3</volume><note pitch="C5" to="C6">0.06</note><note pitch="E5" to="E6">0.06</note><note pitch="G5" to="G6">0.08</note></sound>
+    <sound name="bolt" wave="square"><volume>0.12</volume><note pitch="F#4" to="C4">0.08</note><note pitch="F#4" to="C4">0.08</note></sound>
+    <sound name="lost" wave="noise"><volume>0.35</volume><note pitch="700" to="80">0.7</note></sound>
+    <sound name="wave" wave="sine">
+      <volume>0.35</volume>
+      <note pitch="A4">0.1</note>
+      <note pitch="C5">0.1</note>
+      <note pitch="E5">0.1</note>
+      <note pitch="A5">0.25</note>
     </sound>
   </sounds>
   <pictures>
-    <!-- a burst, four pictures: a flash, a ball, its pieces flying, the last sparks -->
-    <bitmap name="burst-a">
+    <!-- a burst of bubbles, four pictures: a puff, a ring, rising wide, the last few -->
+    <bitmap name="bubbles-a">
       <row>.........</row>
       <row>.........</row>
-      <row>....*....</row>
-      <row>...*o*...</row>
-      <row>..*ooo*..</row>
-      <row>...*o*...</row>
-      <row>....*....</row>
-      <row>.........</row>
-      <row>.........</row>
-      <scale>3</scale>
-      <color>yellow</color>
-      <color char="o">red</color>
-    </bitmap>
-    <bitmap name="burst-b">
-      <row>.........</row>
-      <row>..*...*..</row>
-      <row>...*o*...</row>
-      <row>..*ooo*..</row>
-      <row>.*oo.oo*.</row>
-      <row>..*ooo*..</row>
-      <row>...*o*...</row>
-      <row>..*...*..</row>
-      <row>.........</row>
-      <scale>3</scale>
-      <color>yellow</color>
-      <color char="o">red</color>
-    </bitmap>
-    <bitmap name="burst-c">
-      <row>*...*...*</row>
-      <row>.*.....*.</row>
       <row>...o.o...</row>
-      <row>..o...o..</row>
-      <row>*.......*</row>
-      <row>..o...o..</row>
+      <row>..o.*.o..</row>
+      <row>...*o*...</row>
+      <row>..o.*.o..</row>
       <row>...o.o...</row>
-      <row>.*.....*.</row>
-      <row>*...*...*</row>
-      <scale>3</scale>
-      <color>yellow</color>
-      <color char="o">red</color>
-    </bitmap>
-    <bitmap name="burst-d">
-      <row>o.......o</row>
       <row>.........</row>
       <row>.........</row>
-      <row>.........</row>
-      <row>....o....</row>
-      <row>.........</row>
-      <row>.........</row>
-      <row>.........</row>
-      <row>o.......o</row>
-      <scale>3</scale>
-      <color>red</color>
-      <color char="o">red</color>
-    </bitmap>
-    <!-- a burst, four pictures: a flash, a ball, its pieces flying, the last sparks -->
-    <bitmap name="rubble-a">
-      <row>.........</row>
-      <row>.........</row>
-      <row>....*....</row>
-      <row>...*o*...</row>
-      <row>..*ooo*..</row>
-      <row>...*o*...</row>
-      <row>....*....</row>
-      <row>.........</row>
-      <row>.........</row>
-      <scale>4</scale>
-      <color>orange</color>
-      <color char="o">white</color>
-    </bitmap>
-    <bitmap name="rubble-b">
-      <row>.........</row>
-      <row>..*...*..</row>
-      <row>...*o*...</row>
-      <row>..*ooo*..</row>
-      <row>.*oo.oo*.</row>
-      <row>..*ooo*..</row>
-      <row>...*o*...</row>
-      <row>..*...*..</row>
-      <row>.........</row>
-      <scale>4</scale>
-      <color>orange</color>
-      <color char="o">white</color>
-    </bitmap>
-    <bitmap name="rubble-c">
-      <row>*...*...*</row>
-      <row>.*.....*.</row>
-      <row>...o.o...</row>
-      <row>..o...o..</row>
-      <row>*.......*</row>
-      <row>..o...o..</row>
-      <row>...o.o...</row>
-      <row>.*.....*.</row>
-      <row>*...*...*</row>
-      <scale>4</scale>
-      <color>orange</color>
-      <color char="o">white</color>
-    </bitmap>
-    <bitmap name="rubble-d">
-      <row>o.......o</row>
-      <row>.........</row>
-      <row>.........</row>
-      <row>.........</row>
-      <row>....o....</row>
-      <row>.........</row>
-      <row>.........</row>
-      <row>.........</row>
-      <row>o.......o</row>
-      <scale>4</scale>
-      <color>white</color>
-      <color char="o">white</color>
-    </bitmap>
-    <bitmap name="gorgons">
-      <row>....****....</row>
-      <row>..********..</row>
-      <row>************</row>
-      <row>.*.*.*.*.*.*</row>
-      <row>..********..</row>
-      <scale>3</scale>
-      <color>green</color>
-    </bitmap>
-    <bitmap name="domes">
-      <row>....****....</row>
-      <row>..********..</row>
-      <row>.**********.</row>
-      <row>************</row>
-      <row>**.**..**.**</row>
-      <row>************</row>
       <scale>3</scale>
       <color>cyan</color>
+      <color char="o">white</color>
+    </bitmap>
+    <bitmap name="bubbles-b">
+      <row>....o....</row>
+      <row>..o...o..</row>
+      <row>.o..*..o.</row>
+      <row>...o.o...</row>
+      <row>o.*...*.o</row>
+      <row>...o.o...</row>
+      <row>.o..*..o.</row>
+      <row>..o...o..</row>
+      <row>....o....</row>
+      <scale>3</scale>
+      <color>cyan</color>
+      <color char="o">white</color>
+    </bitmap>
+    <bitmap name="bubbles-c">
+      <row>.o..o..o.</row>
+      <row>o.......o</row>
+      <row>...o.o...</row>
+      <row>.*.....*.</row>
+      <row>o...o...o</row>
+      <row>.*.....*.</row>
+      <row>...o.o...</row>
+      <row>o.......o</row>
+      <row>.o..o..o.</row>
+      <scale>3</scale>
+      <color>cyan</color>
+      <color char="o">white</color>
+    </bitmap>
+    <bitmap name="bubbles-d">
+      <row>o...o...o</row>
+      <row>.........</row>
+      <row>..o...o..</row>
+      <row>.........</row>
+      <row>o.......o</row>
+      <row>.........</row>
+      <row>..o...o..</row>
+      <row>.........</row>
+      <row>o...o...o</row>
+      <scale>3</scale>
+      <color>cyan</color>
+      <color char="o">white</color>
+    </bitmap>
+    <!-- a cloud of sand, four pictures: the fall, the heap, it spreading, the last grains -->
+    <bitmap name="sandcloud-a">
+      <row>.........</row>
+      <row>.........</row>
+      <row>.........</row>
+      <row>...ooo...</row>
+      <row>..o***o..</row>
+      <row>.o*****o.</row>
+      <row>o*******o</row>
+      <row>*********</row>
+      <row>*********</row>
+      <scale>4</scale>
+      <color>peach</color>
+      <color char="o">brown</color>
+    </bitmap>
+    <bitmap name="sandcloud-b">
+      <row>.........</row>
+      <row>...o.o...</row>
+      <row>..o*o*o..</row>
+      <row>.o*****o.</row>
+      <row>o*******o</row>
+      <row>*********</row>
+      <row>*o*****o*</row>
+      <row>*********</row>
+      <row>*********</row>
+      <scale>4</scale>
+      <color>peach</color>
+      <color char="o">brown</color>
+    </bitmap>
+    <bitmap name="sandcloud-c">
+      <row>..o...o..</row>
+      <row>.o.*.*.o.</row>
+      <row>o.*****.o</row>
+      <row>.*******.</row>
+      <row>*.*****.*</row>
+      <row>.*******.</row>
+      <row>*.*.*.*.*</row>
+      <row>.*.*.*.*.</row>
+      <row>*********</row>
+      <scale>4</scale>
+      <color>peach</color>
+      <color char="o">brown</color>
+    </bitmap>
+    <bitmap name="sandcloud-d">
+      <row>o.......o</row>
+      <row>..o...o..</row>
+      <row>.........</row>
+      <row>...o.o...</row>
+      <row>.........</row>
+      <row>.o.....o.</row>
+      <row>.........</row>
+      <row>o.o.o.o.o</row>
+      <row>.o.o.o.o.</row>
+      <scale>4</scale>
+      <color>peach</color>
+      <color char="o">brown</color>
+    </bitmap>
+    <!-- the raiders, a picture a wave: an eel, a shark, a squid -->
+    <bitmap name="raiders">
+      <row>......****..</row>
+      <row>...***....**</row>
+      <row>***..*****o*</row>
+      <row>........****</row>
+      <row>............</row>
+      <scale>3</scale>
+      <color>green</color>
+      <color char="o">yellow</color>
+    </bitmap>
+    <!-- the keep: a coral dome and a shell tower -->
+    <bitmap name="domes">
+      <row>....*..*....</row>
+      <row>..**o**o**..</row>
+      <row>.**********.</row>
+      <row>****o**o****</row>
+      <row>************</row>
+      <row>**.**..**.**</row>
+      <scale>3</scale>
+      <color>peach</color>
+      <color char="o">orange</color>
     </bitmap>
     <bitmap name="towers">
       <row>...**...</row>
+      <row>...**...</row>
+      <row>..*oo*..</row>
       <row>..****..</row>
-      <row>..*..*..</row>
-      <row>..****..</row>
+      <row>.*oooo*.</row>
       <row>.******.</row>
-      <row>.*.**.*.</row>
-      <row>********</row>
+      <row>*oooooo*</row>
       <row>********</row>
       <scale>3</scale>
       <color>lightgrey</color>
+      <color char="o">peach</color>
     </bitmap>
+    <!-- a harpoon post -->
     <bitmap name="post">
       <row>...*...</row>
-      <row>...*...</row>
-      <row>...*...</row>
       <row>..***..</row>
+      <row>...*...</row>
+      <row>...*...</row>
       <row>.*****.</row>
       <row>*******</row>
       <scale>3</scale>
-      <color>yellow</color>
+      <color>gold</color>
     </bitmap>
-    <bitmap name="gorgons2">
-      <row>.....**.....</row>
-      <row>*...****...*</row>
-      <row>************</row>
-      <row>*...****...*</row>
-      <row>.....**.....</row>
+    <bitmap name="raiders2">
+      <row>....**......</row>
+      <row>...***.....*</row>
+      <row>*********o**</row>
+      <row>.***********</row>
+      <row>....*...**..</row>
       <scale>3</scale>
-      <color>orange</color>
+      <color>lightgrey</color>
+      <color char="o">black</color>
     </bitmap>
-    <bitmap name="gorgons3">
-      <row>**........**</row>
-      <row>.**.****.**.</row>
-      <row>..********..</row>
-      <row>.**.****.**.</row>
-      <row>**........**</row>
+    <bitmap name="raiders3">
+      <row>*.*.*.**....</row>
+      <row>.*.*.******.</row>
+      <row>******o*****</row>
+      <row>.*.*.******.</row>
+      <row>*.*.*.**....</row>
       <scale>3</scale>
       <color>red</color>
+      <color char="o">white</color>
     </bitmap>
   </pictures>
 </game>

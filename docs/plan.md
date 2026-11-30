@@ -92,7 +92,7 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 | [x] 14 | `demonattack` | `nightwings` | waves of moths that fire back and split |
 | [x] 15 | `galaxian` | `swarmdive` | a swaying hive of hornets diving with escorts |
 | [x] 16 | `megamania` | `junkstorm` | eight wrapping waves of space junk |
-| [ ] 17 | `atlantis` | `coralkeep` | an undersea keep firing from three posts |
+| [x] 17 | `atlantis` | `coralkeep` | an undersea keep firing from three posts |
 | [ ] 18 | `missilecommand` | `skyshield` | a sight launching counter-shots over towns |
 | [ ] 19 | `depthcharge` | `subhunt` | a ship dropping charges on submarines |
 | [ ] 20 | `yarsrevenge` | `hivebreaker` | a wasp eating through a hive wall to fire at its queen |
