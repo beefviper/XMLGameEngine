@@ -5,10 +5,10 @@
 //
 // Catch2 tests for CommandExecutor::triggerObjectAction/applyActionVelocity
 // (xge/lib/play/executor.cpp) against a real xge::Game built from
-// games/descriptions/tennis.xml - not a reimplementation. Game's constructor fully
+// games/descriptions/baseline.xml - not a reimplementation. Game's constructor fully
 // evaluates every object's <action> list (including each move's numeric
 // step) without needing a Window/backend first (see the comment on Game's
-// construction in xge/cli/source/main.cpp), so tennis.xml's player, who walks
+// construction in xge/cli/source/main.cpp), so baseline.xml's player, who walks
 // all four ways, is enough on its own; no Engine required.
 //
 // Regression covered: holding one direction and then tapping the opposite
@@ -25,14 +25,14 @@ using namespace xge;
 
 namespace
 {
-	// the player's own <action> step, straight from games/descriptions/tennis.xml's
+	// the player's own <action> step, straight from games/descriptions/baseline.xml's
 	// <variable name="step">180</variable>.
 	constexpr float kStep = 180.0f;
 }
 
 TEST_CASE("holding one direction and tapping the opposite cancels, then resumes on release", "[input_resolution]")
 {
-	Game game{ "descriptions/tennis.xml" };
+	Game game{ "descriptions/baseline.xml" };
 	CommandExecutor executor(game);
 	Object& player = game.object("player");
 
@@ -60,7 +60,7 @@ TEST_CASE("two independent axes combine into a diagonal", "[input_resolution]")
 	// The scenario an upcoming digital-D-pad game needs: two of the player's
 	// four bound directions held together should move it diagonally,
 	// each axis resolved independently of the other.
-	Game game{ "descriptions/tennis.xml" };
+	Game game{ "descriptions/baseline.xml" };
 	CommandExecutor executor(game);
 	Object& player = game.object("player");
 
@@ -82,7 +82,7 @@ TEST_CASE("a full-game reset clears any direction still recorded as held", "[inp
 	// across a reset() (e.g. the player was still holding it), a later,
 	// unrelated key event on the same object shouldn't be able to resurrect
 	// the old held direction from stale state.
-	Game game{ "descriptions/tennis.xml" };
+	Game game{ "descriptions/baseline.xml" };
 	CommandExecutor executor(game);
 	Object& player = game.object("player");
 

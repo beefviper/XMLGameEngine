@@ -45,7 +45,7 @@
 
 ## Words
 
-- Need: the author asked for "some stuff for strings and words": tennis's LOVE 15 30 40, a dragon asleep or awake, a rank's name.
+- Need: the author asked for "some stuff for strings and words": Baseline's LOVE 15 30 40, a dragon asleep or awake, a rank's name.
 - **Chosen: a `<choose>` piece of a `<text>`**, `<by>` a value then its `<word>`s, showing the word the number picks (the first for 0; a fraction goes down; past either end the end word), live like `<number>`. The words stay in the file as elements; nothing is packed in a string.
 - Looked at: string variables (a second kind of value through the arithmetic and every command), a game-level list of words named and indexed (one more thing to name for one text), formatting in the content (`{score}`; a string to parse).
 - Open: changing the words of a `<content>` at run time other than by a `<choose>` or a look.

@@ -51,7 +51,7 @@
 
 ## Height and shadows
 
-- Tennis needs a ball in the air over a court. **`<altitude>`** (`<start>`, `<rise>`, `<fall>`, `<bounce>`) raises only the drawing; the position stays the point on the ground, so touches and edges need nothing new. `<shadow object>` keeps an object under another.
+- Baseline needs a ball in the air over a court. **`<altitude>`** (`<start>`, `<rise>`, `<fall>`, `<bounce>`) raises only the drawing; the position stays the point on the ground, so touches and edges need nothing new. `<shadow object>` keeps an object under another.
 - `height` is already a size, so the number is `altitude`.
 - Rejected: the position as the drawn point (every ground rule would need the other), a third axis everywhere, the engine drawing shadows.
 - Open: touches that depend on height by themselves, shadows that shrink, perspective.

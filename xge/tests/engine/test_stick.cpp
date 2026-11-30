@@ -4,7 +4,7 @@
 // date: Sept 29, 2026
 //
 // Catch2 tests for stick() (CommandExecutor::stick, plus Game's post-move
-// re-application of it) against a real xge::Game built from games/descriptions/tennis.xml.
+// re-application of it) against a real xge::Game built from games/descriptions/baseline.xml.
 // Its player walks all four ways and stick()s at every edge of the window.
 //
 // Regressions covered: (1) a stick()ed object used to end a frame past the wall
@@ -43,7 +43,7 @@ namespace
 
 TEST_CASE("a stick()ed object never ends a frame outside the screen", "[stick]")
 {
-	Game game{ "descriptions/tennis.xml" };
+	Game game{ "descriptions/baseline.xml" };
 	CommandExecutor executor(game);
 	Object& player = startNearBottom(game);
 
@@ -63,7 +63,7 @@ TEST_CASE("a stick()ed object never ends a frame outside the screen", "[stick]")
 
 TEST_CASE("pressing sideways against the bottom wall still slides", "[stick]")
 {
-	Game game{ "descriptions/tennis.xml" };
+	Game game{ "descriptions/baseline.xml" };
 	CommandExecutor executor(game);
 	Object& player = startNearBottom(game);
 
@@ -97,7 +97,7 @@ TEST_CASE("sliding along the wall after letting go of the wall-ward key", "[stic
 {
 	// The reported bug: hold Down into the bottom wall, let go of Down, then
 	// hold Left. The player used to nudge up a couple of pixels and freeze.
-	Game game{ "descriptions/tennis.xml" };
+	Game game{ "descriptions/baseline.xml" };
 	CommandExecutor executor(game);
 	Object& player = startNearBottom(game);
 
@@ -118,7 +118,7 @@ TEST_CASE("sliding along the wall after letting go of the wall-ward key", "[stic
 
 TEST_CASE("the wall only cancels velocity heading into it", "[stick]")
 {
-	Game game{ "descriptions/tennis.xml" };
+	Game game{ "descriptions/baseline.xml" };
 	CommandExecutor executor(game);
 	Object& player = startNearBottom(game);
 

@@ -50,7 +50,7 @@ set(data_xml
 	"games/descriptions/dockside.xml"
 	"games/descriptions/cubehop.xml"
 	"games/descriptions/hivebreaker.xml"
-	"games/descriptions/tennis.xml"
+	"games/descriptions/baseline.xml"
 	"games/descriptions/darkmanor.xml"
 	"games/descriptions/quadfall.xml"
 	"games/descriptions/beaddrop.xml"

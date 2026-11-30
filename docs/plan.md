@@ -101,7 +101,7 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 | [x] 23 | `combat` | `tankduel` | two tanks in a field of walls |
 | [x] 24 | `airseabattle` | `flaklanes` | two guns against four lanes of planes |
 | [x] 25 | `fishingderby` | `dockside` | two anglers on a dock, a shark after the catch |
-| [ ] 26 | `tennis` | `baseline` | a court seen from above, a ball with a shadow |
+| [x] 26 | `tennis` | `baseline` | a court seen from above, a ball with a shadow |
 | [ ] 27 | `sparring` | `sparring` | the same name, two robots for boxers |
 | [ ] 28 | `trickshot` | `cueball` | a pool table of balls that knock |
 | [ ] 29 | `frogger` | `lilyrun` | a duckling over road and river to five nests |

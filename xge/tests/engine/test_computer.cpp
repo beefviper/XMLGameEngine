@@ -6,7 +6,7 @@
 // Catch2 tests for a state's <computer>: conditions tested every frame, each
 // holding down the buttons of its <hold>s while it holds, as a player would;
 // what a condition compares can be where things are and how they go. Then
-// the far player of games/descriptions/tennis.xml.
+// the far player of games/descriptions/baseline.xml.
 
 #include "scratch.h"
 #include "played.h"
@@ -130,9 +130,9 @@ TEST_CASE("a condition can test where an object is and how it goes, against a nu
 	CHECK(play.get("bat").position.y == Approx(0));
 }
 
-TEST_CASE("tennis.xml: the computer walks its racket under the ball", "[computer][tennis]")
+TEST_CASE("baseline.xml: the computer walks its racket under the ball", "[computer][baseline]")
 {
-	Played play("descriptions/tennis.xml");
+	Played play("descriptions/baseline.xml");
 	play.tap(KeyCode::Num1);
 	Object& ball = play.get("ball");
 	Object& cpu = play.get("cpu");
@@ -253,11 +253,11 @@ TEST_CASE("pad.left outside a seat, or in seat 3, stops the load", "[computer][s
 	}
 }
 
-TEST_CASE("tennis.xml: the set's banner says YOU and CPU against the computer, PLAYER 1 and 2 between people", "[computer][tennis][seats]")
+TEST_CASE("baseline.xml: the set's banner says YOU and CPU against the computer, PLAYER 1 and 2 between people", "[computer][baseline][seats]")
 {
 	const auto banner = [](KeyCode start, const char* winner)
 	{
-		Played play("descriptions/tennis.xml");
+		Played play("descriptions/baseline.xml");
 		play.tap(start);
 		play.frames(1);
 		play.game.setVariable(winner, "games", 6.0f);

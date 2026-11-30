@@ -1,21 +1,21 @@
-<!-- tennis.xml -->
+<!-- baseline.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Oct 17, 2026 -->
+<!-- date: Nov 30, 2026 -->
 
 <!--
-  Tennis, after Activision's 1981 game for the Atari 2600. The court is seen
-  from above, and the ball flies: it is drawn higher the higher it is, with
-  its shadow under it on the court, and it bounces where it lands. Walk into
-  the ball to hit it back, but only when it is low enough to reach. The
-  computer plays the far end, or a second person. Points go love, 15, 30, 40 and game, with
-  deuce and advantage; six games take the set and the match.
+  Baseline: a game of tennis on a blue hard court seen from above, and the
+  ball flies: it is drawn higher the higher it is, with its shadow under it
+  on the court, and it bounces where it lands. Walk into the ball to hit it
+  back, but only when it is low enough to reach. The computer plays the far
+  end, or a second person. Points go love, 15, 30, 40 and game, with deuce
+  and advantage; six games take the set and the match.
 
   W A S D walk. On the title 1 plays the computer and 2 is for two players,
   the second on the arrows; Space plays again, Pause pauses.
 
   How it is written:
-  * The two players are one group: the picture, a person and a white
+  * The two players are one group: the picture, a player in a cap with a
     racket, the <stick /> at the edges, the walking and the score are said
     once, and each says where it stands and the far one its colour.
   * The ball has an <altitude>: how high it is, how fast it rises (less each
@@ -23,26 +23,26 @@
     Its position is where it is over the court, so what it touches is what
     is under it, and it is drawn raised by its altitude. The shadow is an
     object of its own kept under it (<shadow object="ball" />).
-  * Each racket's rule on the ball has a <condition> of the ball's altitude, so
-    a ball over a player's head goes past. A hit sends it back up (rise) and
-    toward the other end, more to one side the further from the middle of
-    the racket it was hit (values read as the rule runs).
+  * Each racket's rule on the ball has a <condition> of the ball's altitude,
+    so a ball over a player's head goes past. A hit sends it back up (rise)
+    and toward the other end, more to one side the further from the middle
+    of the racket it was hit (values read as the rule runs).
   * The far player is seat 2's: a <computer seat="2"> holds Left or Right
     down while the ball is to one side of it, the keys a second player
     would use, and lets the second player have them after <people>2.
   * The score is words: a <choose> shows LOVE, 15, 30, 40 or AD from the
-    points. Conditions in conditions say who takes the game: four
-    points with the other on 30 or less, or five, after four all has gone
-    back to deuce (three all).
+    points. Conditions in conditions say who takes the game: four points
+    with the other on 30 or less, or five, after four all has gone back to
+    deuce (three all).
   * A ball out at the far end is a point to the near player, and the other
     way round; either way it is served again (<reset />).
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Tennis">
+  <window name="Baseline">
     <width>800</width>
     <height>600</height>
-    <background>forestgreen</background>
+    <background>blue</background>
   </window>
   <variables>
     <variable name="step">180</variable>
@@ -67,7 +67,7 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>TENNIS</content></text></sprite>
+          <sprite><text style="banner"><content>BASELINE</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-80</offset></centered></y></position>
         </object>
         <object name="start">
@@ -82,24 +82,26 @@
     </state>
     <state name="playing">
       <objects>
-        <!-- the court's lines: the sidelines, the service boxes and the line down the middle -->
+        <!-- the court's lines: the sidelines and the alleys, the service boxes and the line down the middle -->
         <object name="court">
           <sprite>
             <line><from><x>0</x><y>0</y></from><to><x>500</x><y>0</y></to><thickness>2</thickness></line>
             <line><from><x>500</x><y>0</y></from><to><x>500</x><y>440</y></to><thickness>2</thickness></line>
             <line><from><x>500</x><y>440</y></from><to><x>0</x><y>440</y></to><thickness>2</thickness></line>
             <line><from><x>0</x><y>440</y></from><to><x>0</x><y>0</y></to><thickness>2</thickness></line>
+            <line><from><x>50</x><y>0</y></from><to><x>50</x><y>440</y></to><thickness>2</thickness></line>
+            <line><from><x>450</x><y>0</y></from><to><x>450</x><y>440</y></to><thickness>2</thickness></line>
             <line><from><x>250</x><y>100</y></from><to><x>250</x><y>340</y></to><thickness>2</thickness></line>
-            <line><from><x>0</x><y>100</y></from><to><x>500</x><y>100</y></to><thickness>2</thickness></line>
-            <line><from><x>0</x><y>340</y></from><to><x>500</x><y>340</y></to><thickness>2</thickness></line>
+            <line><from><x>50</x><y>100</y></from><to><x>450</x><y>100</y></to><thickness>2</thickness></line>
+            <line><from><x>50</x><y>340</y></from><to><x>450</x><y>340</y></to><thickness>2</thickness></line>
           </sprite>
           <position><x>150</x><y>80</y></position>
         </object>
         <object name="net">
-          <sprite><rectangle><width>540</width><height>4</height><color>lightgrey</color></rectangle></sprite>
+          <sprite><rectangle><width>540</width><height>4</height><color>white</color></rectangle></sprite>
           <position><x>130</x><y>298</y></position>
         </object>
-        <!-- the players: a person with a racket; the far one is the computer's -->
+        <!-- the players: a player in a cap with a racket; the far one is the computer's -->
         <group name="players" class="racket">
           <sprite>
             <bitmap from="players" />
@@ -118,14 +120,14 @@
             <variable name="games">0</variable>
           </variables>
           <member name="cpu">
-            <sprite><bitmap><color>cyan</color></bitmap></sprite>
+            <sprite><bitmap><color>magenta</color></bitmap></sprite>
             <position><x>385</x><y>50</y></position>
           </member>
           <member name="player"><position><x>385</x><y>520</y></position></member>
         </group>
         <!-- the ball's shadow, on the court under it; written before the ball, so drawn under it -->
         <object name="shadow">
-          <sprite><circle><radius>6</radius><color>darkgreen</color></circle></sprite>
+          <sprite><circle><radius>6</radius><color>darkblue</color></circle></sprite>
           <position><x>0</x><y>0</y></position>
           <shadow object="ball" />
         </object>
@@ -299,7 +301,7 @@
       <objects>
         <object name="message">
           <sprite name="lost"><text style="banner"><choose><by>message.versus</by><word>SET, CPU</word><word>SET, PLAYER 2</word></choose><color>red</color></text></sprite>
-          <sprite name="won"><text style="banner"><choose><by>message.versus</by><word>SET, YOU</word><word>SET, PLAYER 1</word></choose><color>yellow</color></text></sprite>
+          <sprite name="won"><text style="banner"><choose><by>message.versus</by><word>SET, YOU</word><word>SET, PLAYER 1</word></choose><color>gold</color></text></sprite>
           <position><x><centered /></x><y><subtract><value><window><y><center /></y></window></value><value>150</value></subtract></y></position>
           <variables><variable name="versus" update="live"><subtract><value><people /></value><value>1</value></subtract></variable></variables>
         </object>
@@ -314,25 +316,27 @@
     </state>
   </states>
   <sounds>
-    <sound name="hit"><volume>0.2</volume><note pitch="C5">0.04</note></sound>
-    <sound name="point" wave="triangle">
-      <volume>0.3</volume>
-      <note pitch="E5" to="E4">0.25</note>
+    <sound name="hit" wave="triangle"><volume>0.35</volume><note pitch="G5">0.035</note></sound>
+    <sound name="point" wave="square">
+      <volume>0.18</volume>
+      <note pitch="C5">0.08</note>
+      <note pitch="G4">0.16</note>
     </sound>
   </sounds>
   <pictures>
+    <!-- a player in a cap, racket held out to the right -->
     <bitmap name="players">
-      <row>...**.....</row>
-      <row>...**...rr</row>
-      <row>.******.rr</row>
-      <row>...**..r..</row>
-      <row>...**.....</row>
-      <row>..*..*....</row>
-      <row>..*..*....</row>
-      <row>.**..**...</row>
+      <row>..***.....</row>
+      <row>.****..rr.</row>
+      <row>..**..r..r</row>
+      <row>.*****.rr.</row>
+      <row>*.***.*...</row>
+      <row>..***.....</row>
+      <row>..*.*.....</row>
+      <row>.**.**....</row>
       <scale>3</scale>
-      <color>orange</color>
-      <color char="r">white</color>
+      <color>red</color>
+      <color char="r">lightgrey</color>
     </bitmap>
   </pictures>
 </game>

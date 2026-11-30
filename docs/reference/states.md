@@ -131,7 +131,7 @@ A condition is checked every frame while its state (or scene) is current. It hol
 </condition>
 ```
 
-- **`<any>`** holds when one of its tests does. Inside it a `<condition>` is a test alone, with no commands; an `<any>` can hold another. There is no `<all>`: an "or" whose choice needs two tests is two conditions, one for each way (Tennis: five points, or four against thirty or less).
+- **`<any>`** holds when one of its tests does. Inside it a `<condition>` is a test alone, with no commands; an `<any>` can hold another. There is no `<all>`: an "or" whose choice needs two tests is two conditions, one for each way (Baseline: five points, or four against thirty or less).
 
 ```xml
 <condition>                                  <!-- Void Drift: the field clear, or the shards far from the middle -->

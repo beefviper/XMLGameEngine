@@ -99,6 +99,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a tank duel | `tankduel` | orange and white tanks in a yard of logs and stumps, a two-minute duel, its own tank picture and sounds |
 | an anti-aircraft game | `flaklanes` | two flak guns on a hill at dusk against biplanes, gliders, balloons and gyrocopters, a two-minute round, its own pictures and sounds |
 | a fishing contest | `dockside` | two anglers in rain gear on harbour docks at dawn, herring, bream and grouper, a shark, first to 75 pounds, its own pictures and tunes |
+| a tennis game | `baseline` | a blue hard court with alleys, players in caps, a yellow ball and its shadow, its own picture and sounds |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs
@@ -166,7 +167,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 | Cellar Pests | a knock through a floor | fireballs, icicles, later phases |
 | Cube Hop | diagonal hops, a map stack | more rounds, more kinds of enemy |
 | Hive Breaker | `<seek>` | a ghost of the wasp |
-| Tennis | altitude, shadows, a computer player | serving, the net stopping a low ball |
+| a tennis game (now Baseline) | altitude, shadows, a computer player | serving, the net stopping a low ball |
 | Dark Manor | light and dark | a second treasure to guard, harder floors |
 | a fishing contest (now Dockside) | values read when used, tethers | the shark's dive |
 | Prism Fall's pylons | `<hole>` | shards eating the pylons |
@@ -183,7 +184,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 - **Trick Shot.** The cue tip has no mass, so its knock sends the white ball at up to twice its speed and passes over other balls.
 - **Cube Hop.** Blocks touch only on their tops (`<solid char>`); Pip and the hornet touch by their feet (`<hitbox>`); the hornet `<hunt>`s by hops.
 - **Hive Breaker.** The haze is `unless="zone"`. The stinger is out of play until revealed, so its action does nothing before.
-- **Tennis.** Each racket's rule checks the ball's `altitude`. Points are said with `<choose>`.
+- **The tennis game (now Baseline).** Each racket's rule checks the ball's `altitude`. Points are said with `<choose>`.
 - **Dark Manor.** Light is a variable a match sets and a timer burns down. Floors are map scenes with stairs as ways.
 - **The fishing contest (now Dockside).** The hook's `line` goes 0, 1, 2 so a rising hook takes no second fish; hooks are written before fish so their rule runs first.
 

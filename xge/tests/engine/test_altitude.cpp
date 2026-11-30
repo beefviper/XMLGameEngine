@@ -6,7 +6,7 @@
 // Catch2 tests for <altitude>: a thing in the air over where it is, rising,
 // falling and bouncing, drawn raised by how high it is, with a <shadow>
 // under it; a rule's <condition> of how high it is; then a rally of
-// games/descriptions/tennis.xml.
+// games/descriptions/baseline.xml.
 
 #include "played.h"
 
@@ -122,9 +122,9 @@ TEST_CASE("an <altitude> is not below the ground, and only what has one has one 
 	CHECK_THROWS_WITH(load(box("ball", 0, 0, "<shadow object=\"bal\" />")), ContainsSubstring("there is no object named 'bal'"));
 }
 
-TEST_CASE("tennis.xml: the player hits a low ball back over the net, and the computer returns it", "[altitude][tennis]")
+TEST_CASE("baseline.xml: the player hits a low ball back over the net, and the computer returns it", "[altitude][baseline]")
 {
-	Played play("descriptions/tennis.xml");
+	Played play("descriptions/baseline.xml");
 	play.tap(KeyCode::Num1);
 	REQUIRE(play.state() == "playing");
 
@@ -155,9 +155,9 @@ TEST_CASE("tennis.xml: the player hits a low ball back over the net, and the com
 	CHECK(play.get("cpu").variable.at("points") == Approx(0));
 }
 
-TEST_CASE("tennis.xml: a ball let past is a point, said in words, and four take the game", "[altitude][tennis][choose]")
+TEST_CASE("baseline.xml: a ball let past is a point, said in words, and four take the game", "[altitude][baseline][choose]")
 {
-	Played play("descriptions/tennis.xml");
+	Played play("descriptions/baseline.xml");
 	play.tap(KeyCode::Num1);
 	Object& player = play.get("player");
 	CHECK(play.get("playerscore").drawn.picture->text == "YOU 0 LOVE");

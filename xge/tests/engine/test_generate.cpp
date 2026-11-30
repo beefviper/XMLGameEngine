@@ -304,7 +304,7 @@ TEST_CASE("the function a game is written as is named for its file", "[generate]
 {
 	CHECK(gameFunctionName("descriptions/pong_min.xml") == "pongMinGame");
 	CHECK(gameFunctionName("descriptions/prismfall2.xml") == "prismfall2Game");
-	CHECK(gameFunctionName("3d-tennis.xml") == "n3dTennisGame");
+	CHECK(gameFunctionName("3d-volley.xml") == "n3dVolleyGame");
 }
 
 TEST_CASE("windows-cpp names no parameter or local as one of the game's constants", "[generate]")
