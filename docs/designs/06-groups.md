@@ -38,7 +38,7 @@
 - **Names:** members take their innermost group's name (`logrow3.2`), and every enclosing group's name means them too (`outerGroups`). Lockstep blocks are the innermost groups.
 - A group holds members, cells or groups, never two kinds. The schema's `innerGroupType` differs only in allowing partial sprites.
 - Generated games make each group a function that takes the outer's `Member` and changes it, so the C++ reads like the file.
-- `<heading>` may be given by a group, so Combat's two tanks are one group.
+- `<heading>` may be given by a group, so Tank Duel's two tanks are one group.
 
 ## Maps
 

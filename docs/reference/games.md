@@ -48,7 +48,7 @@ The tables list only keys beyond that.
 | `freeway` | W/S, Up/Down | two chickens across ten lanes; a hit knocks one back a lane; `windows-cpp` and `web-js` write it out |
 | `kaboom` | A/D, the mouse | eight waves as [scenes](states.md#scenes); the bucket stack as looks; `windows-cpp` and `web-js` write it out |
 | `snowhouse` | W/S hop rows, A/D waddle | timed [`<hop>`](commands.md#moving), looks that turn the floes, three nights |
-| `combat` | W/S drive, A/D turn, F or Left Shift fires; Up/Down, Left/Right, Right Shift or Right Control | two tanks; a hit [knocks](collisions.md#knocks) the tank back |
+| `tankduel` | W/S drive, A/D turn, F or Left Shift fires; Up/Down, Left/Right, Right Shift or Right Control | two tanks in a yard of logs; a hit [knocks](collisions.md#knocks) the tank back |
 | `airseabattle` | A S D point, W fires; Left Down Right, Up | two guns, four lanes of planes, 2:16 |
 | `fishingderby` | W A S D move the hook; title 1 plays the computer, 2 two players on the arrows | tethers for lines, values [read when used](format.md#values-read-when-used), a computer fisherman in seat 2 |
 | `tennis` | W A S D walk; title 1 plays the computer, 2 two players on the arrows | an [altitude](pictures.md#height-and-shadows) and a shadow, a computer in seat 2 at the far end, points said in words |

@@ -98,7 +98,7 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 | [x] 20 | `yarsrevenge` | `hivebreaker` | a wasp eating through a hive wall to fire at its queen |
 | [x] 21 | `frostbite` | `snowhouse` | hopping ice floes to build a snow house |
 | [x] 22 | `lunarlander` | `touchdown` | landing a craft on fuel and thrust |
-| [ ] 23 | `combat` | `tankduel` | two tanks in a field of walls |
+| [x] 23 | `combat` | `tankduel` | two tanks in a field of walls |
 | [ ] 24 | `airseabattle` | `flaklanes` | two guns against four lanes of planes |
 | [ ] 25 | `fishingderby` | `dockside` | two anglers on a dock, a shark after the catch |
 | [ ] 26 | `tennis` | `baseline` | a court seen from above, a ball with a shadow |

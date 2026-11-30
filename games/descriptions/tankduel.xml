@@ -1,45 +1,41 @@
-<!-- combat.xml -->
+<!-- tankduel.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Oct 7, 2026 -->
+<!-- date: Nov 30, 2026 -->
 
 <!--
-  Combat, after the tank game of the 1977 Atari 2600 cartridge that came with
-  the console. Two players, a tank each, in a field of walls. A tank drives
-  forward and back the way it points and turns on the spot, its engine
-  rumbling; its shell flies straight from the gun until it hits a wall, a
-  tank or the edge of the field, one shell in the air at a time. A hit is a
-  point, and knocks the tank that was hit back across the field. The game
-  lasts two minutes and sixteen seconds, as the cartridge's did; the most
-  hits win.
+  Tank Duel: two players, a tank each, in a walled yard of logs. A tank
+  drives forward and back the way it points and turns on the spot, its
+  engine rumbling; its shell flies straight from the gun until it hits a
+  log, a tank or the edge of the yard, one shell in the air at a time. A
+  hit is a point, and knocks the tank that was hit back across the yard.
+  The duel lasts two minutes; the most hits win.
 
-  Player one: W and S drive, A and D turn, F or Left Shift fires.
-  Player two: Up and Down drive, Left and Right turn, Right Shift or Right
-  Control fires. Pause pauses.
+  Player one (orange): W and S drive, A and D turn, F or Left Shift fires.
+  Player two (white): Up and Down drive, Left and Right turn, Right Shift or
+  Right Control fires. Pause pauses.
 
   How it is written:
   * The tanks are one group: the picture, the <drag>, the rules and the
     driving are said once. Each player's tank is a group inside it, giving
-    its corner, its <heading> and the shell it fires, and the right one its
-    colour. <thrust> and <turn> work along the heading, and the picture
-    turns with it; the tanks are <type>pixel</type>, so a turned tank meets
-    a wall where it is drawn.
-  * The shells are one group of pieces too, each fired by one tank and
-    scoring a hit for it (the tanks count them). A shell is a
-    weight (<mass>), and the tank it hits <knock>s with it, so it is sent
-    back the way the shell flew.
-  * A state timer ends the game; the win screen's conditions pick its words,
+    its corner, its <heading>, its colour and the shell it fires. <thrust>
+    and <turn> work along the heading, and the picture turns with it; the
+    tanks are <type>pixel</type>, so a turned tank meets a log where it is
+    drawn.
+  * The shells are one piece, each tank's taken from it and scoring a hit
+    for that tank (the tanks count them). A shell is a weight (<mass>), and
+    the tank it hits <knock>s with it, so it is sent back the way the shell
+    flew.
+  * A state timer ends the duel; the win screen's conditions pick its words,
     a look for each player and one for a draw.
-  * Paused and the win screen draw the field still (<show state>).
-  Not in it: guided and bouncing shells, the plane and jet games, invisible
-  tanks, and the hit tank spinning.
+  * Paused and the win screen draw the yard still (<show state>).
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Combat">
+  <window name="Tank Duel">
     <width>640</width>
     <height>480</height>
-    <background>darkgreen</background>
+    <background>forestgreen</background>
   </window>
   <variables>
     <variable name="margin">10</variable>
@@ -49,16 +45,16 @@
     <variable name="shellspeed">360</variable>
   </variables>
   <styles>
-    <style name="banner"><size>100</size><color>yellow</color></style>
+    <style name="banner"><size>100</size><color>orange</color></style>
     <style name="prompt"><size>40</size><color>white</color></style>
-    <style name="keys"><size>22</size><color>yellow</color></style>
-    <style name="hud"><size>40</size><color>yellow</color></style>
+    <style name="keys"><size>22</size><color>orange</color></style>
+    <style name="hud"><size>40</size><color>orange</color></style>
   </styles>
   <objects>
     <!-- one shell each, there once fired, one in the air at a time; a hit
          scores for the tank that fired it -->
     <object name="shell" class="shell">
-      <sprite><rectangle><width>4</width><height>4</height><color>yellow</color></rectangle></sprite>
+      <sprite><rectangle><width>4</width><height>4</height><color>orange</color></rectangle></sprite>
       <velocity><y><negate><value>shellspeed</value></negate></y></velocity>
       <mass>1</mass>
       <most>1</most>
@@ -71,7 +67,7 @@
       <collisions><collision class="tank"><inc variable="tank1.hits" /><despawn /></collision></collisions>
     </object>
     <object name="shell2" from="shell">
-      <sprite><rectangle><width>4</width><height>4</height><color>cyan</color></rectangle></sprite>
+      <sprite><rectangle><width>4</width><height>4</height><color>white</color></rectangle></sprite>
       <collisions><collision class="tank"><inc variable="tank2.hits" /><despawn /></collision></collisions>
     </object>
   </objects>
@@ -79,11 +75,11 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>COMBAT</content><size>110</size></text></sprite>
+          <sprite><text style="banner"><content>TANK DUEL</content><size>100</size></text></sprite>
           <position><x><centered /></x><y><centered><offset>-140</offset></centered></y></position>
         </object>
         <object name="help">
-          <sprite><text style="prompt"><content>two players, the most hits in 2:16</content><size>30</size></text></sprite>
+          <sprite><text style="prompt"><content>two players, the most hits in two minutes</content><size>30</size></text></sprite>
           <position><x><centered /></x><y><centered><offset>-50</offset></centered></y></position>
         </object>
         <group name="keys">
@@ -91,8 +87,8 @@
           <padding><y>35</y></padding>
           <sprite><text style="keys" /></sprite>
           <position><x><centered /></x><y><centered /></y></position>
-          <row number="1"><sprite><text><content>yellow: w s drive, a d turn, f fires</content></text></sprite></row>
-          <row number="2"><sprite><text><content>blue: arrows drive and turn, right shift fires</content><color>cyan</color></text></sprite></row>
+          <row number="1"><sprite><text><content>orange: w s drive, a d turn, f fires</content></text></sprite></row>
+          <row number="2"><sprite><text><content>white: arrows drive and turn, right shift fires</content><color>white</color></text></sprite></row>
         </group>
         <object name="start">
           <sprite><text style="prompt"><content>1 to start</content></text></sprite>
@@ -105,17 +101,17 @@
     </state>
     <state name="playing">
       <objects>
-        <!-- the field: a bar in the middle, the same either side, and a beam across each end -->
+        <!-- the yard: a log upright in the middle, four stumps, and a log across each end -->
         <group name="walls" class="wall">
-          <sprite><rectangle><width>20</width><height>100</height><color>orange</color></rectangle></sprite>
+          <sprite><rectangle><width>40</width><height>40</height><color>brown</color></rectangle></sprite>
           <collisions />
-          <member><sprite><rectangle><height>140</height></rectangle></sprite><position><x>310</x><y>170</y></position></member>
-          <member><position><x>150</x><y>60</y></position></member>
-          <member><position><x>150</x><y>320</y></position></member>
-          <member><position><x>470</x><y>60</y></position></member>
-          <member><position><x>470</x><y>320</y></position></member>
-          <member><sprite><rectangle><width>100</width><height>20</height></rectangle></sprite><position><x>270</x><y>50</y></position></member>
-          <member><sprite><rectangle><width>100</width><height>20</height></rectangle></sprite><position><x>270</x><y>410</y></position></member>
+          <member><sprite><rectangle><width>20</width><height>140</height></rectangle></sprite><position><x>310</x><y>170</y></position></member>
+          <member><position><x>170</x><y>100</y></position></member>
+          <member><position><x>170</x><y>340</y></position></member>
+          <member><position><x>430</x><y>100</y></position></member>
+          <member><position><x>430</x><y>340</y></position></member>
+          <member><sprite><rectangle><width>160</width><height>20</height></rectangle></sprite><position><x>240</x><y>60</y></position></member>
+          <member><sprite><rectangle><width>160</width><height>20</height></rectangle></sprite><position><x>240</x><y>400</y></position></member>
         </group>
         <group name="tanks" class="tank">
           <sprite>
@@ -149,14 +145,14 @@
             <action name="right"><turn direction="clockwise">turnrate</turn></action>
           </actions>
           <variables><variable name="hits">0</variable></variables>
-          <group name="yellow">
+          <group name="orange">
             <position><x>40</x><y><centered /></y></position>
             <heading>90</heading>
             <actions><action name="fire"><fire object="shell1" /><play sound="fire" /></action></actions>
             <member name="tank1" />
           </group>
-          <group name="blue">
-            <sprite><bitmap><color>cyan</color></bitmap></sprite>
+          <group name="white">
+            <sprite><bitmap><color>white</color></bitmap></sprite>
             <position><x><centered><subtract><value><window><right /></window></value><value>60</value></subtract></centered></x><y><centered /></y></position>
             <heading>270</heading>
             <actions><action name="fire"><fire object="shell2" /><play sound="fire" /></action></actions>
@@ -168,7 +164,7 @@
           <position><x><subtract><value><window><x><center /></x></window></value><value>80</value></subtract></x><y>margin</y></position>
         </object>
         <object name="score2">
-          <sprite><text style="hud"><number>tank2.hits</number><color>cyan</color></text></sprite>
+          <sprite><text style="hud"><number>tank2.hits</number><color>white</color></text></sprite>
           <position><x>
             <subtract>
               <value><add><value><window><x><center /></x></window></value><value>80</value></add></value>
@@ -195,7 +191,7 @@
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <timers>
-        <timer><after>136</after><push state="over" /></timer>
+        <timer><after>120</after><push state="over" /></timer>
       </timers>
     </state>
     <state name="paused">
@@ -216,8 +212,8 @@
       <objects>
         <object name="winner">
           <sprite name="draw"><text style="banner"><content>A DRAW</content><color>white</color></text></sprite>
-          <sprite name="yellow"><text style="banner"><content>YELLOW WINS</content><size>90</size></text></sprite>
-          <sprite name="blue"><text style="banner"><content>BLUE WINS</content><size>90</size><color>cyan</color></text></sprite>
+          <sprite name="orange"><text style="banner"><content>ORANGE WINS</content><size>90</size></text></sprite>
+          <sprite name="white"><text style="banner"><content>WHITE WINS</content><size>90</size><color>white</color></text></sprite>
           <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
         </object>
         <object name="again">
@@ -234,11 +230,11 @@
       <conditions>
         <condition object="tank1" variable="hits">
           <above>tank2.hits</above>
-          <become object="winner" sprite="yellow" />
+          <become object="winner" sprite="orange" />
         </condition>
         <condition object="tank2" variable="hits">
           <above>tank1.hits</above>
-          <become object="winner" sprite="blue" />
+          <become object="winner" sprite="white" />
         </condition>
       </conditions>
     </state>
@@ -246,35 +242,36 @@
   <sounds>
     <sound name="fire" wave="noise">
       <volume>0.25</volume>
-      <note pitch="1500" to="300">0.15</note>
+      <note pitch="2200" to="500">0.12</note>
     </sound>
     <sound name="hit" wave="noise">
       <volume>0.45</volume>
-      <note pitch="600" to="40">0.6</note>
+      <note pitch="900" to="60">0.5</note>
     </sound>
-    <sound name="thud"><volume>0.1</volume><note pitch="C3">0.04</note></sound>
+    <sound name="thud"><volume>0.1</volume><note pitch="E3">0.05</note></sound>
     <!-- the engines, while a tank is driven -->
     <sound name="engine" wave="noise">
       <loop />
-      <volume>0.12</volume>
-      <note pitch="90">0.5</note>
+      <volume>0.1</volume>
+      <note pitch="120">0.5</note>
     </sound>
   </sounds>
   <pictures>
+    <!-- a round-turreted tank on treads, gun up -->
     <bitmap name="tanks">
       <row>.....*.....</row>
       <row>.....*.....</row>
-      <row>.....*.....</row>
-      <row>**..***..**</row>
-      <row>**.*****.**</row>
+      <row>.*.*.*.*.*.</row>
       <row>***********</row>
-      <row>**.*****.**</row>
-      <row>**.*****.**</row>
+      <row>*..*****..*</row>
+      <row>*.**...**.*</row>
+      <row>*.**...**.*</row>
+      <row>*.*******.*</row>
+      <row>*..*****..*</row>
       <row>***********</row>
-      <row>**.......**</row>
-      <row>**.......**</row>
+      <row>.*.*.*.*.*.</row>
       <scale>3</scale>
-      <color>yellow</color>
+      <color>orange</color>
     </bitmap>
   </pictures>
 </game>

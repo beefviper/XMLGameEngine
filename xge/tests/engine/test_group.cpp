@@ -662,7 +662,7 @@ TEST_CASE("a group inside a group takes what it leaves out from the one around i
 
 TEST_CASE("a group's <heading> is where its members face, and a group inside it can give its own", "[group][nested][heading]")
 {
-	// Combat's tanks: one group, each player's a group inside it.
+	// Tank Duel's tanks: one group, each player's a group inside it.
 	const std::string tanks =
 		"<group name=\"tanks\" class=\"tank\">"
 		"<sprite><rectangle><width>10</width><height>10</height></rectangle></sprite>"
@@ -852,7 +852,7 @@ TEST_CASE("both schema checkers accept the games written with groups", "[group][
 {
 	for (const char* file : { "descriptions/frogger.xml", "descriptions/spacerace.xml", "descriptions/kaboom.xml", "descriptions/freeway.xml", "descriptions/subhunt.xml", "descriptions/rockfall.xml",
 		"descriptions/breakout.xml", "descriptions/prismfall.xml", "descriptions/prismfall2.xml", "descriptions/pong.xml", "descriptions/pong_min.xml",
-		"descriptions/combat.xml", "descriptions/tennis.xml", "descriptions/trickshot.xml", "descriptions/airseabattle.xml" })
+		"descriptions/tankduel.xml", "descriptions/tennis.xml", "descriptions/trickshot.xml", "descriptions/airseabattle.xml" })
 	{
 		DYNAMIC_SECTION(file)
 		{
@@ -886,13 +886,13 @@ TEST_CASE("both schema checkers turn away the same mistakes in a group", "[group
 	};
 
 	const Mistake mistakes[] = {
-		{ "a member that gives collisions", "descriptions/combat.xml", "<member><position>", "<member><collisions></collisions><position>", "collisions" },
+		{ "a member that gives collisions", "descriptions/tankduel.xml", "<member><position>", "<member><collisions></collisions><position>", "collisions" },
 		{ "a group with something it cannot hold", "descriptions/spacerace.xml", "<columns>8</columns>", "<columns>8</columns><speed />", "speed" },
-		{ "a member with something it cannot hold", "descriptions/combat.xml", "<member><position>", "<member><speed /><position>", "speed" },
+		{ "a member with something it cannot hold", "descriptions/tankduel.xml", "<member><position>", "<member><speed /><position>", "speed" },
 		{ "a position that is not an x and a y", "descriptions/spacerace.xml", "<y>50</y>", "<z>50</z>", "z" },
-		{ "a group with no name", "descriptions/combat.xml", "<group name=\"yellow\">", "<group>", "missing required attribute 'name'" },
+		{ "a group with no name", "descriptions/tankduel.xml", "<group name=\"orange\">", "<group>", "missing required attribute 'name'" },
 		{ "a member in a group of cells", "descriptions/spacerace.xml", "<row><number>1</number><number>5</number><number>9</number>", "<member /><row><number>1</number><number>5</number><number>9</number>", "row" },
-		{ "a member beside a group inside a group", "descriptions/combat.xml", "<group name=\"yellow\">", "<member /><group name=\"yellow\">", "group" },
+		{ "a member beside a group inside a group", "descriptions/tankduel.xml", "<group name=\"orange\">", "<member /><group name=\"orange\">", "group" },
 		{ "a member's tether that leaves out an end", "descriptions/fishingderby.xml", "<member name=\"rod1\"><position><x>206</x></position></member>",
 			"<member name=\"rod1\"><sprite><tether from=\"rod1\" /></sprite><position><x>206</x></position></member>", "missing required attribute 'to'" },
 		{ "a cell with no column", "descriptions/spacerace.xml", "<row><number>1</number><number>5</number><number>9</number>", "<cell row=\"1\" /><row><number>1</number><number>5</number><number>9</number>", "missing required attribute 'column'" },

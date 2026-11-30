@@ -1,13 +1,13 @@
-// test_combat.cpp
+// test_tankduel.cpp
 // XML Game Engine
 // author: beefviper
 // date: Oct 7, 2026
 //
-// Catch2 tests for games/descriptions/combat.xml, played through a real xge::Engine with
+// Catch2 tests for games/descriptions/tankduel.xml, played through a real xge::Engine with
 // no window and the keys two players would press: driving and backing along
 // the heading (<thrust>), turning (<turn>) and stopping (<drag>), a shell
 // fired from the gun along the heading, a hit scoring and knocking the tank
-// back the way the shell flew, the walls, and the clock ending the game with
+// back the way the shell flew, the logs, and the clock ending the game with
 // the most hits winning.
 //
 // Window::init() normally measures each object's size once a backend exists;
@@ -31,12 +31,12 @@ using Catch::Approx;
 
 namespace
 {
-	struct Combat
+	struct Duel
 	{
-		Game game{ "descriptions/combat.xml" };
+		Game game{ "descriptions/tankduel.xml" };
 		Engine engine{ game, std::make_unique<NullWindow>() };
 
-		Combat()
+		Duel()
 		{
 			for (auto& object : game.getCurrentObjects())
 			{
@@ -83,9 +83,9 @@ namespace
 	};
 }
 
-TEST_CASE("combat.xml loads with the tanks facing each other", "[combat]")
+TEST_CASE("tankduel.xml loads with the tanks facing each other", "[tankduel]")
 {
-	Combat play;
+	Duel play;
 	CHECK(play.state() == "title");
 	play.start();
 	CHECK(play.tank1().heading == Approx(90.0f));
@@ -93,9 +93,9 @@ TEST_CASE("combat.xml loads with the tanks facing each other", "[combat]")
 	CHECK(play.tank1().position.x < play.tank2().position.x);
 }
 
-TEST_CASE("a tank drives the way it points, backs up, and stops when let go", "[combat]")
+TEST_CASE("a tank drives the way it points, backs up, and stops when let go", "[tankduel]")
 {
-	Combat play;
+	Duel play;
 	play.start();
 	const Vector2f from = play.tank1().position;
 
@@ -110,7 +110,7 @@ TEST_CASE("a tank drives the way it points, backs up, and stops when let go", "[
 	play.frames(60);
 	CHECK(play.tank1().position.x < forward - 10.0f);
 
-	// A quarter turn to the right points it down the field.
+	// A quarter turn to the right points it down the yard.
 	play.hold(KeyCode::D, 30);
 	CHECK(play.tank1().heading == Approx(180.0f));
 	const float y = play.tank1().position.y;
@@ -118,11 +118,11 @@ TEST_CASE("a tank drives the way it points, backs up, and stops when let go", "[
 	CHECK(play.tank1().position.y > y + 15.0f);
 }
 
-TEST_CASE("a shell flies from the gun, one at a time, and a hit scores and knocks the tank back", "[combat]")
+TEST_CASE("a shell flies from the gun, one at a time, and a hit scores and knocks the tank back", "[tankduel]")
 {
-	Combat play;
+	Duel play;
 	play.start();
-	// The two tanks face each other along the middle, with the middle wall
+	// The two tanks face each other along the middle, with the middle log
 	// in between: take it away for this.
 	play.game.object("walls.1").isVisible = false;
 
@@ -155,9 +155,9 @@ TEST_CASE("a shell flies from the gun, one at a time, and a hit scores and knock
 	CHECK(play.tank2().heading == Approx(270.0f)); // knocked, not turned
 }
 
-TEST_CASE("a shell stops at a wall, and a tank bounces off one", "[combat]")
+TEST_CASE("a shell stops at a log, and a tank bounces off one", "[tankduel]")
 {
-	Combat play;
+	Duel play;
 	play.start();
 
 	play.tap(KeyCode::RShift);
@@ -166,7 +166,7 @@ TEST_CASE("a shell stops at a wall, and a tank bounces off one", "[combat]")
 	CHECK(play.tank1().variable.at("hits") == 0);
 	CHECK(play.tank2().variable.at("hits") == 0);
 
-	// Straight at the middle wall.
+	// Straight at the middle log.
 	const Object& wall = play.game.object("walls.1");
 	play.engine.handleKeyPressed(KeyCode::W);
 	play.frames(240);
@@ -174,9 +174,9 @@ TEST_CASE("a shell stops at a wall, and a tank bounces off one", "[combat]")
 	CHECK(play.tank1().position.x + play.tank1().size.x < wall.position.x + 10.0f);
 }
 
-TEST_CASE("after two minutes sixteen the most hits win, and space plays again", "[combat]")
+TEST_CASE("after two minutes the most hits win, and space plays again", "[tankduel]")
 {
-	Combat play;
+	Duel play;
 	play.start();
 
 	play.tap(KeyCode::Pause);
@@ -185,20 +185,20 @@ TEST_CASE("after two minutes sixteen the most hits win, and space plays again", 
 	CHECK(play.state() == "playing");
 
 	play.tank2().variable.at("hits") = 3;
-	play.frames(135 * 60);
+	play.frames(119 * 60);
 	CHECK(play.state() == "playing");
 	play.frames(62);
 	REQUIRE(play.state() == "over");
-	CHECK(play.game.object("over.winner").lookName() == "blue");
+	CHECK(play.game.object("over.winner").lookName() == "white");
 	play.tap(KeyCode::Space);
 	CHECK(play.state() == "title");
 	CHECK(play.tank2().variable.at("hits") == 0);
 	CHECK(play.game.object("over.winner").lookName() == "draw");
 }
 
-TEST_CASE("paused, the field is drawn still: a shell in flight stops where it is", "[combat]")
+TEST_CASE("paused, the yard is drawn still: a shell in flight stops where it is", "[tankduel]")
 {
-	Combat play;
+	Duel play;
 	play.start();
 	play.game.object("walls.1").isVisible = false;
 	play.tap(KeyCode::F);
@@ -224,9 +224,9 @@ TEST_CASE("paused, the field is drawn still: a shell in flight stops where it is
 	CHECK(shell.position != shellAt);
 }
 
-TEST_CASE("each state owns what it draws, and a win draws the field still under its message", "[combat]")
+TEST_CASE("each state owns what it draws, and a win draws the yard still under its message", "[tankduel]")
 {
-	Combat play;
+	Duel play;
 	CHECK(play.tank1().ownerState == "playing");
 	CHECK(play.game.object("keys.1").ownerState == "title");
 	CHECK(play.game.object("again").ownerState == "over");
@@ -241,6 +241,6 @@ TEST_CASE("each state owns what it draws, and a win draws the field still under 
 	CHECK(play.game.isStill(play.tank2()));
 	CHECK(play.game.isStill(play.game.object("score1")));
 	CHECK(play.game.isShown(play.game.object("over.winner")));
-	CHECK(play.game.object("over.winner").lookName() == "yellow");
+	CHECK(play.game.object("over.winner").lookName() == "orange");
 	CHECK(play.game.isShown(play.game.object("again")));
 }
