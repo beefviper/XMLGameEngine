@@ -1,12 +1,12 @@
-<!-- pong.xml -->
+<!-- volley.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Sept 18, 2020 -->
+<!-- date: Nov 30, 2026 -->
 
 <!--
-  Pong, after Atari's 1972 arcade game: white on black, two paddles, a square
-  ball and a dashed net, the scores in big digits at the top. The first to
-  eleven wins.
+  Volley: a ball knocked across a green court between two gold paddles, a
+  white dashed net down the middle and the scores in big digits at the top.
+  The first to eleven wins.
 
   W and S move the left paddle. On the title, 1 plays the computer (A and D
   choose easy or smart), and 2 is for two players, the second on Up and
@@ -16,10 +16,10 @@
   * The paddles are one group: their size, the <stick /> at the top and the
     bottom, the moves and the score are said once, and each says where it is.
   * The ball <bounce>s off the top and the bottom and <deflect>s off a
-    paddle, steeper the further from its middle, as the arcade's paddle of
-    eight segments. It counts its hits, and the fourth and the twelfth make
-    it faster, as the arcade's did. Off either side it gives the other player
-    a point and is served again, its <random>s and its hits drawn anew.
+    paddle, steeper the further from its middle. It counts its hits, and the
+    fourth and the twelfth make it faster. Off either side it gives the
+    other player a point and is served again, its <random>s and its hits
+    drawn anew.
   * The net is a group of one column and many rows.
   * Paused and game over draw the game still underneath (<show state>).
   * The keys sit in two <seat>s, and the title says with <people> how many
@@ -33,9 +33,10 @@
     faster than a paddle at the top can get down to meet it.
 -->
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Pong">
+  <window name="Volley">
     <width>1280</width>
     <height>720</height>
+    <background>forestgreen</background>
   </window>
   <variables>
     <variable name="margin">30</variable>
@@ -44,7 +45,7 @@
     <variable name="step">300</variable>
   </variables>
   <styles>
-    <style name="banner"><size>160</size></style>
+    <style name="banner"><size>160</size><color>gold</color></style>
     <style name="prompt"><size>48</size><color>lightgrey</color></style>
     <style name="hud"><size>128</size></style>
   </styles>
@@ -66,7 +67,7 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>PONG</content></text></sprite>
+          <sprite><text style="banner"><content>VOLLEY</content></text></sprite>
           <position><x><centered /></x><y><multiply><value>margin</value><value>4</value></multiply></y></position>
         </object>
         <object name="start">
@@ -91,11 +92,11 @@
           <columns>1</columns>
           <rows>18</rows>
           <padding><y>20</y></padding>
-          <sprite><rectangle><width>6</width><height>20</height><color>lightgrey</color></rectangle></sprite>
+          <sprite><rectangle><width>6</width><height>20</height><color>white</color></rectangle></sprite>
           <position><x><centered /></x><y>10</y></position>
         </group>
         <group name="paddles" class="paddle">
-          <sprite><rectangle><width>width</width><height>height</height></rectangle></sprite>
+          <sprite><rectangle><width>width</width><height>height</height><color>gold</color></rectangle></sprite>
           <collisions>
             <collision edge="vertical"><stick /></collision>
           </collisions>
@@ -328,10 +329,10 @@
       </inputs>
     </state>
   </states>
-  <!-- the arcade's three tones: a paddle hit, the wall an octave lower, and a long one for a point -->
+  <!-- three tones: a paddle hit, the wall lower, and a long one for a point -->
   <sounds>
-    <sound name="paddle"><note pitch="459">0.1</note></sound>
-    <sound name="wall"><note pitch="226">0.02</note></sound>
-    <sound name="score"><note pitch="490">0.26</note></sound>
+    <sound name="paddle"><note pitch="523">0.08</note></sound>
+    <sound name="wall"><note pitch="262">0.03</note></sound>
+    <sound name="score"><note pitch="392" to="784">0.25</note></sound>
   </sounds>
 </game>

@@ -74,7 +74,7 @@ namespace
 		return std::nullopt;
 	}
 
-	// pong.xml's actual shape: two paddles sharing class "paddle", each with
+	// volley.xml's actual shape: two paddles sharing class "paddle", each with
 	// its own "score" variable.
 	const std::vector<Candidate> kPaddles = {
 		{ "paddle", "paddle1", { { "score", 12.0f } } },

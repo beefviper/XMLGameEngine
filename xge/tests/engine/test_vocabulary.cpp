@@ -44,7 +44,7 @@ namespace
 	std::set<std::string> schemaWords()
 	{
 		auto schema = XmlDocumentFactory::create(XmlBackend::TinyXml2);
-		REQUIRE(schema->load(findSchema("descriptions/pong.xml", "../xgedef.xsd").string()));
+		REQUIRE(schema->load(findSchema("descriptions/volley.xml", "../xgedef.xsd").string()));
 		std::set<std::string> words;
 		collect(*schema->getRootElement(), words, "xs:element");
 		REQUIRE(words.size() > 100);

@@ -75,9 +75,9 @@ namespace
 	}
 }
 
-TEST_CASE("every XML library loads these games the same: crumbs, pong, pong_min, quadfall, snake", "[.long][xml_format][backends]")
+TEST_CASE("every XML library loads these games the same: crumbs, volley, volley_min, quadfall, snake", "[.long][xml_format][backends]")
 {
-	for (const char* game : { "crumbs", "pong", "pong_min", "quadfall", "snake" }) { loadsTheSame(game); }
+	for (const char* game : { "crumbs", "volley", "volley_min", "quadfall", "snake" }) { loadsTheSame(game); }
 }
 
 TEST_CASE("every XML library loads these games the same: cellarpests, brickbat, cometrun, hedgehop", "[.long][xml_format][backends]")

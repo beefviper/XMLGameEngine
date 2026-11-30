@@ -1,9 +1,9 @@
-// pong_min.h
+// volley_min.h
 // XML Game Engine
 // author: beefviper
 // date: Nov 13, 2026
 //
-// What pong_min.xml written out must do, whoever wrote it, run on the one
+// What volley_min.xml written out must do, whoever wrote it, run on the one
 // windows-cpp writes (test_written_games.cpp). The written game shares no
 // code with the engine, so this checks what happens, not every frame.
 
@@ -16,8 +16,8 @@
 
 #include <cmath>
 
-template <typename Pong>
-void pong_min_plays()
+template <typename Volley>
+void volley_min_plays()
 {
 	using Key = sf::Keyboard::Key;
 	using Catch::Matchers::WithinAbs;
@@ -36,13 +36,13 @@ void pong_min_plays()
 	// served from the middle, within 30 degrees of straight left or right
 	for (unsigned seed = 0; seed < 30; ++seed)
 	{
-		const Pong game(seed);
+		const Volley game(seed);
 		CHECK(served(game.ball));
 	}
 
 	// off the top and the bottom
 	{
-		Pong game(1);
+		Volley game(1);
 		game.ball.position = { 600, 3 };
 		game.ball.velocity = { 180, -300 };
 		game.frame(sixtieth);
@@ -54,7 +54,7 @@ void pong_min_plays()
 
 	// past either side, served again
 	{
-		Pong game(1);
+		Volley game(1);
 		game.ball.position = { 3, 100 };
 		game.ball.velocity = { -360, 0 };
 		game.frame(sixtieth);
@@ -68,7 +68,7 @@ void pong_min_plays()
 	// W and S the left paddle, Up and Down the right, 300 a second, held;
 	// they stop at the top and the bottom
 	{
-		Pong game(1);
+		Volley game(1);
 		game.ball.velocity = {};
 		const float middle = game.paddle1.position.y;
 		game.key(Key::W, true);
@@ -88,8 +88,8 @@ void pong_min_plays()
 
 	// a second goes as far at 8 steps as at 60
 	{
-		Pong slow(1);
-		Pong quick(1);
+		Volley slow(1);
+		Volley quick(1);
 		slow.ball.velocity = {};
 		quick.ball.velocity = {};
 		slow.key(Key::S, true);
@@ -102,7 +102,7 @@ void pong_min_plays()
 
 	// a paddle sends it back, up off its top half, at the same speed
 	{
-		Pong game(1);
+		Volley game(1);
 		const auto& paddle = game.paddle1;
 		game.ball.position = { paddle.position.x + 20 + 2, paddle.position.y + 10 };
 		game.ball.velocity = { -360, 0 };
@@ -116,7 +116,7 @@ void pong_min_plays()
 	// played a while: the ball stays about the window, is returned, and is
 	// served again
 	{
-		Pong game(7);
+		Volley game(7);
 		const Key keys[] = { Key::W, Key::Down, Key::S, Key::Up };
 		int returns = 0;
 		int serves = 0;

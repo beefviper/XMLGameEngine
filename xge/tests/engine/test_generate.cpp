@@ -10,7 +10,7 @@
 // them but no XML library and none of the other libraries. That it plays as
 // the file does, frame by frame, is in test_generated_games.cpp, which
 // compiles it. The windows-cpp target (games/generators/windows-cpp) writes
-// pong_min, pong, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall,
+// volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall,
 // snake, crates, doubles and minefield, web-js the same as a page of plain
 // JavaScript each, and web-asm what engine-cpp does for a web page.
 
@@ -93,13 +93,13 @@ namespace
 	}
 }
 
-TEST_CASE("generating pong_min writes the game as a tree of data, a main that runs the engine on it, and the engine's own files", "[generate]")
+TEST_CASE("generating volley_min writes the game as a tree of data, a main that runs the engine on it, and the engine's own files", "[generate]")
 {
-	TempFolder folder("xge_test_generate_pong_min");
-	const GeneratedProgram program = generateGame(requestFor(fs::current_path() / "descriptions/pong_min.xml", folder.path / "out"));
+	TempFolder folder("xge_test_generate_volley_min");
+	const GeneratedProgram program = generateGame(requestFor(fs::current_path() / "descriptions/volley_min.xml", folder.path / "out"));
 	const fs::path out = folder.path / "out";
 
-	for (const char* file : { "source/pong_min.cpp", "source/main.cpp", "CMakeLists.txt", "README.md", ".gitignore" })
+	for (const char* file : { "source/volley_min.cpp", "source/main.cpp", "CMakeLists.txt", "README.md", ".gitignore" })
 	{
 		INFO(file);
 		CHECK(fs::exists(out / file));
@@ -109,24 +109,24 @@ TEST_CASE("generating pong_min writes the game as a tree of data, a main that ru
 	// main plays the game with the engine's Game and Engine, on SFML's window and sound
 	const std::string main = readFile(out / "source/main.cpp");
 	CHECK(main.rfind("// main.cpp\n// XML Game Engine\n// author: beefviper\n// date: ", 0) == 0);
-	CHECK(main.find("xge::GameData pongMinGame();") != std::string::npos);
-	CHECK(main.find("xge::Game game{ pongMinGame() };") != std::string::npos);
+	CHECK(main.find("xge::GameData volleyMinGame();") != std::string::npos);
+	CHECK(main.find("xge::Game game{ volleyMinGame() };") != std::string::npos);
 	CHECK(main.find("std::make_unique<xge::SFMLWindow>(game.getWindowDesc())") != std::string::npos);
 	CHECK(main.find("audio = std::make_unique<xge::SFMLAudio>();") != std::string::npos);
 	CHECK(main.find("engine.run();") != std::string::npos);
 
 	// the game is the file as a tree, read by the engine's own reader
-	const std::string data = readFile(out / "source/pong_min.cpp");
-	CHECK(data.rfind("// pong_min.cpp\n// XML Game Engine\n", 0) == 0);
+	const std::string data = readFile(out / "source/volley_min.cpp");
+	CHECK(data.rfind("// volley_min.cpp\n// XML Game Engine\n", 0) == 0);
 	CHECK(data.find("#include \"load/xml.h\"\n#include \"xml/tree.h\"") != std::string::npos);
-	CHECK(data.find("xge::GameData pongMinGame()\n{\n\treturn xge::readGame(*xge::viewOfTree(file));\n}") != std::string::npos);
+	CHECK(data.find("xge::GameData volleyMinGame()\n{\n\treturn xge::readGame(*xge::viewOfTree(file));\n}") != std::string::npos);
 	CHECK(data.find("{ { \"name\", \"ball\" } }") != std::string::npos);
 	CHECK(data.find("{ \"sprite\", ") != std::string::npos);
 	CHECK(data.find("\tconst TreeElement file{ \"game\", ") != std::string::npos);
 
 	// the build compiles the engine's files beside them, with the engine's warnings
 	const std::string cmake = readFile(out / "CMakeLists.txt");
-	CHECK(cmake.find("\tsource/pong_min.cpp\n") != std::string::npos);
+	CHECK(cmake.find("\tsource/volley_min.cpp\n") != std::string::npos);
 	CHECK(cmake.find("\tengine/game/game.cpp\n") != std::string::npos);
 	CHECK(cmake.find("\tengine/engine/engine.cpp\n") != std::string::npos);
 	CHECK(cmake.find("\tengine/load/xml.cpp\n") != std::string::npos);
@@ -138,7 +138,7 @@ TEST_CASE("generating pong_min writes the game as a tree of data, a main that ru
 TEST_CASE("a generated program carries the engine's files unchanged, its reader among them, and no XML library or library choosing", "[generate]")
 {
 	TempFolder folder("xge_test_generate_engine_files");
-	const GeneratedProgram program = generateGame(requestFor(fs::current_path() / "descriptions/pong.xml", folder.path / "out"));
+	const GeneratedProgram program = generateGame(requestFor(fs::current_path() / "descriptions/volley.xml", folder.path / "out"));
 	const fs::path engine = folder.path / "out/engine";
 
 	std::set<std::string> copied;
@@ -205,10 +205,10 @@ TEST_CASE("a generated program copies the font and pictures its game uses", "[ge
 TEST_CASE("web-asm writes the game as engine-cpp does, played on the page's canvas and Web Audio, built by Emscripten into one page", "[generate]")
 {
 	TempFolder folder("xge_test_generate_web");
-	const GeneratedProgram program = generateGame(requestFor(fs::current_path() / "descriptions/pong.xml", folder.path / "out", "web-asm"));
+	const GeneratedProgram program = generateGame(requestFor(fs::current_path() / "descriptions/volley.xml", folder.path / "out", "web-asm"));
 	const fs::path out = folder.path / "out";
 
-	for (const char* file : { "source/pong.cpp", "source/main.cpp", "source/page.html", "CMakeLists.txt", "README.md", ".gitignore" })
+	for (const char* file : { "source/volley.cpp", "source/main.cpp", "source/page.html", "CMakeLists.txt", "README.md", ".gitignore" })
 	{
 		INFO(file);
 		CHECK(fs::exists(out / file));
@@ -216,8 +216,8 @@ TEST_CASE("web-asm writes the game as engine-cpp does, played on the page's canv
 
 	// the same tree of data engine-cpp writes
 	TempFolder engineCpp("xge_test_generate_web_engine_cpp");
-	generateGame(requestFor(fs::current_path() / "descriptions/pong.xml", engineCpp.path / "out"));
-	CHECK(readFile(out / "source/pong.cpp") == readFile(engineCpp.path / "out/source/pong.cpp"));
+	generateGame(requestFor(fs::current_path() / "descriptions/volley.xml", engineCpp.path / "out"));
+	CHECK(readFile(out / "source/volley.cpp") == readFile(engineCpp.path / "out/source/volley.cpp"));
 
 	// played by a frame each time the browser draws, on the page's window and sound
 	const std::string main = readFile(out / "source/main.cpp");
@@ -286,7 +286,7 @@ TEST_CASE("a game the engine will not load is not generated, and the folder made
 	CHECK_THROWS_AS(generateGame(requestFor(folder.path / "broken.xml", folder.path / "out")), GenerateError);
 	CHECK_FALSE(fs::exists(folder.path / "out"));
 
-	CHECK_THROWS_AS(generateGame(requestFor(fs::current_path() / "descriptions/pong.xml", folder.path / "other", "amiga-asm")), GenerateError);
+	CHECK_THROWS_AS(generateGame(requestFor(fs::current_path() / "descriptions/volley.xml", folder.path / "other", "amiga-asm")), GenerateError);
 	CHECK_FALSE(fs::exists(folder.path / "other"));
 
 	// a stylesheet that stops leaves no half a program behind
@@ -294,7 +294,7 @@ TEST_CASE("a game the engine will not load is not generated, and the folder made
 	std::ofstream(folder.path / "generators/stops/generate.xsl")
 		<< "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\">"
 		   "<xsl:template match=\"/\"><xsl:message terminate=\"yes\">cannot</xsl:message></xsl:template></xsl:stylesheet>";
-	GenerateRequest stops = requestFor(fs::current_path() / "descriptions/pong.xml", folder.path / "stopped", "stops");
+	GenerateRequest stops = requestFor(fs::current_path() / "descriptions/volley.xml", folder.path / "stopped", "stops");
 	stops.generators = folder.path / "generators";
 	CHECK_THROWS_AS(generateGame(stops), GenerateError);
 	CHECK_FALSE(fs::exists(folder.path / "stopped"));
@@ -302,7 +302,7 @@ TEST_CASE("a game the engine will not load is not generated, and the folder made
 
 TEST_CASE("the function a game is written as is named for its file", "[generate]")
 {
-	CHECK(gameFunctionName("descriptions/pong_min.xml") == "pongMinGame");
+	CHECK(gameFunctionName("descriptions/volley_min.xml") == "volleyMinGame");
 	CHECK(gameFunctionName("descriptions/prismfall2.xml") == "prismfall2Game");
 	CHECK(gameFunctionName("3d-volley.xml") == "n3dVolleyGame");
 }
@@ -312,7 +312,7 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	// main.cpp takes in the game's namespace whole, so a parameter named as a
 	// constant hides it: MSVC warns (C4459), GCC and Clang do not
 	const std::regex constant(R"(constexpr \S+ (\w+) =)");
-	for (const std::string game : { "pong_min", "pong", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" })
+	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_names_" + game);
@@ -333,9 +333,9 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	}
 }
 
-TEST_CASE("windows-cpp writes pong_min, pong, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles and minefield as stand-alone SFML games", "[generate]")
+TEST_CASE("windows-cpp writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles and minefield as stand-alone SFML games", "[generate]")
 {
-	for (const std::string game : { "pong_min", "pong", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" })
+	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_" + game);
@@ -357,10 +357,10 @@ TEST_CASE("windows-cpp writes pong_min, pong, brickbat, cometrun, embers, hedgeh
 		CHECK(fs::exists(out / "LICENSE"));
 	}
 
-	// pong's words are drawn in the engine's font, copied beside it, and its
+	// volley's words are drawn in the engine's font, copied beside it, and its
 	// sounds need SFML's audio
-	TempFolder folder("xge_test_generate_windows_cpp_pong_parts");
-	generateGame(requestFor(fs::current_path() / "descriptions/pong.xml", folder.path / "out", "windows-cpp"));
+	TempFolder folder("xge_test_generate_windows_cpp_volley_parts");
+	generateGame(requestFor(fs::current_path() / "descriptions/volley.xml", folder.path / "out", "windows-cpp"));
 	CHECK(fs::exists(folder.path / "out/assets/tuffy.ttf"));
 	CHECK(readFile(folder.path / "out/CMakeLists.txt").find("SFML::Audio") != std::string::npos);
 }
@@ -400,11 +400,11 @@ TEST_CASE("windows-cpp lists every part of a game it has no words for yet, then 
 	CHECK_FALSE(fs::exists(folder.path / "out"));
 }
 
-TEST_CASE("web-js writes pong_min, pong, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles and minefield as one page of plain JavaScript each that names nothing of the engine", "[generate]")
+TEST_CASE("web-js writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles and minefield as one page of plain JavaScript each that names nothing of the engine", "[generate]")
 {
 	// a line or two of each, in the page's own words
 	const std::map<std::string, std::vector<std::string>> lines{
-		{ "pong_min", {
+		{ "volley_min", {
 			"const margin = 30;",
 			"function startBall() {",
 			"let paddle2 = { position: { x: windowWidth - margin - width, y: windowHeight / 2 - height / 2 }",
@@ -413,7 +413,7 @@ TEST_CASE("web-js writes pong_min, pong, brickbat, cometrun, embers, hedgehop, l
 			"if (ball.position.x < 0 || ball.position.x > windowWidth - ball.size.x) { ball = startBall(); }",
 			"if (touching(ball, other)) { deflect(ball, other, 45); }",
 			"requestAnimationFrame(playFrame);" } },
-		{ "pong", {
+		{ "volley", {
 			"let computer = { look: \"easy\", level: 1 };",
 			"let screens = [\"title\"];",
 			"if (code === \"Digit1\" || code === \"Numpad1\") { people = 1; screens.push(\"playing\"); }",
@@ -422,7 +422,7 @@ TEST_CASE("web-js writes pong_min, pong, brickbat, cometrun, embers, hedgehop, l
 			"\t\tpaddle2.score += 1;\n\t\tplay(\"score\");\n\t\tball = startBall();",
 			"ball.velocity.x *= 1.3;",
 			"if (paddle1.score >= 11 || paddle2.score >= 11) { screens.push(\"over\"); }",
-			"localStorage.setItem(\"pong-kept\"",
+			"localStorage.setItem(\"volley-kept\"",
 			"case \"paused\": drawPlaying(); drawPaused(); break;" } },
 		{ "brickbat", {
 			"<script type=\"module\">",
@@ -543,7 +543,7 @@ TEST_CASE("web-js writes pong_min, pong, brickbat, cometrun, embers, hedgehop, l
 			"case \"flag\": textOnField(square.spot, \"F\", flagStyle); break;",
 			"text(\"flags \" + String(status.flags) + \" of 10\", hud, " } },
 	};
-	const std::map<std::string, std::string> titles{ { "pong_min", "Pong" }, { "pong", "Pong" }, { "brickbat", "Brickbat" }, { "cometrun", "Comet Run" }, { "embers", "Embers" }, { "hedgehop", "Hedgehop" }, { "lilyrun", "Lily Run" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" }, { "minefield", "Minefield" } };
+	const std::map<std::string, std::string> titles{ { "volley_min", "Volley" }, { "volley", "Volley" }, { "brickbat", "Brickbat" }, { "cometrun", "Comet Run" }, { "embers", "Embers" }, { "hedgehop", "Hedgehop" }, { "lilyrun", "Lily Run" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" }, { "minefield", "Minefield" } };
 	for (const auto& [game, wanted] : lines)
 	{
 		INFO(game);
@@ -595,7 +595,7 @@ TEST_CASE("web-js lists every part of a game it has no words for yet, then stops
 TEST_CASE("the games windows-cpp and web-js cover: the rest stop with their list", "[.long][generate]")
 {
 	// A line here for each game they learn to write (plan A5).
-	const std::set<std::string> covered{ "pong_min", "pong", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" };
+	const std::set<std::string> covered{ "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield" };
 
 	for (const std::string target : { "windows-cpp", "web-js" })
 	{

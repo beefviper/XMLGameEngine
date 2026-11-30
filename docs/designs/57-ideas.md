@@ -34,7 +34,7 @@
 
 ## Game and mechanic ideas
 
-- **Pong variants.** Contact-point angle with velocity transfer (partly built as `<deflect>`, [collisions](20-collisions.md)); energy Pong (paddles that move a little toward or away from the ball, absorbing or adding speed, small horizontal range); a third paddle driven by both players (many-to-one bindings; fairness: shorter, or solid only for the defender).
+- **Volley variants.** Contact-point angle with velocity transfer (partly built as `<deflect>`, [collisions](20-collisions.md)); energy Volley (paddles that move a little toward or away from the ball, absorbing or adding speed, small horizontal range); a third paddle driven by both players (many-to-one bindings; fairness: shorter, or solid only for the defender).
 - **A game that mocks bad play:** doing badly earns power-ups with sarcastic messages, doing well takes things away (dynamic difficulty made visible); needs conditions that read performance and change stats. **Unwinnable starts:** guarantee a solvable setup or flag one that is not.
 - **Combat resolution styles** (candidates for a battle verb): pairwise (matched one to one, the weaker dies), aggregate/attrition (each side loses a share by strength ratio; the stronger loses less but never nothing), dominance (the stronger wins with near-zero loss). RPG variants: using the target's stat against it, damage as a fraction of max health, reflecting a share of damage.
 - **Placement and packing:** large bases on a grid; with a one-cell gap a destroyed base leaves a hole that fits one enemy base, with two cells it fits four. Footprint and spacing are game parameters worth exposing; failure modes depend non-linearly on spacing.

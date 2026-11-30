@@ -827,7 +827,7 @@ namespace
 		auto weak = XmlDocumentFactory::create(XmlBackend::TinyXml2);
 		REQUIRE(weak->load(scratch.path.string()));
 		XsdLiteValidator validator;
-		REQUIRE(validator.loadSchema(findSchema("descriptions/pong.xml", "../xgedef.xsd").string(), XmlBackend::TinyXml2));
+		REQUIRE(validator.loadSchema(findSchema("descriptions/volley.xml", "../xgedef.xsd").string(), XmlBackend::TinyXml2));
 		verdict.weakAccepts = validator.validate(*weak->getRootElement());
 		verdict.weakMessage = validator.getErrorMessage();
 
@@ -851,7 +851,7 @@ namespace
 TEST_CASE("both schema checkers accept the games written with groups", "[group][schema]")
 {
 	for (const char* file : { "descriptions/lilyrun.xml", "descriptions/cometrun.xml", "descriptions/embers.xml", "descriptions/hedgehop.xml", "descriptions/subhunt.xml", "descriptions/rockfall.xml",
-		"descriptions/brickbat.xml", "descriptions/prismfall.xml", "descriptions/prismfall2.xml", "descriptions/pong.xml", "descriptions/pong_min.xml",
+		"descriptions/brickbat.xml", "descriptions/prismfall.xml", "descriptions/prismfall2.xml", "descriptions/volley.xml", "descriptions/volley_min.xml",
 		"descriptions/tankduel.xml", "descriptions/baseline.xml", "descriptions/cueball.xml", "descriptions/flaklanes.xml" })
 	{
 		DYNAMIC_SECTION(file)

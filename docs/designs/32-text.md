@@ -34,7 +34,7 @@
 - **`<centered>`, chosen:** a value tag of a position only, holding where the middle goes (empty: the window's middle on that axis).
   - `centerOnOwnSize` turns it into `(where) - name.width / 2` once the object's name is final, so groups, members and scene changes need nothing of their own.
   - Looked at: a `centered` keyword in the expression (a string to parse), an anchor or origin per object (the parked "anchors" idea in [values-and-names](04-values-and-names.md); centering is the common case), and `self.width` (a name whose meaning changes with the object).
-- The shipped games were rewritten on both (styles named by role: `banner`, `prompt`, `help`, `keys`, `hud`). Pong's and Brickbat's titles keep their operations as the examples of those tags.
+- The shipped games were rewritten on both (styles named by role: `banner`, `prompt`, `help`, `keys`, `hud`). Volley's and Brickbat's titles keep their operations as the examples of those tags.
 - A centered text that changes width (a score gaining a digit) is centered again, as any position naming a size is (`resolveSizeDependentPositions`).
 
 - **Lines of text** (the author: help lines were each an object repeating their style and centring): a group in `<rows>` alone, the group's `<text style>` with no words, each row its words; cells named by row (`help.2`).

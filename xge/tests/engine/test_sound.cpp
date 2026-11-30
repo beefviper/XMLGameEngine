@@ -5,7 +5,7 @@
 //
 // Catch2 tests for the sound system: pitch names, the synthesizer
 // (audio/sound.h), reading <sounds> and <play> from a game file, the checks made
-// when it loads, Pong asking for its sounds when the ball bounces and
+// when it loads, Volley asking for its sounds when the ball bounces and
 // scores, the eight games that were silent now having sounds, and Engine
 // handing what was asked for to its Audio (audio/audio.h), and a WAV file
 // read into the same samples (audio/wave.h). No test opens a sound device:
@@ -140,14 +140,14 @@ namespace
 		return sound;
 	}
 
-	// Pong, in play, with nothing moving but what the test moves.
-	struct PongInPlay
+	// Volley, in play, with nothing moving but what the test moves.
+	struct VolleyInPlay
 	{
-		Game game{ "descriptions/pong.xml" };
+		Game game{ "descriptions/volley.xml" };
 		Object& ball;
 		Object& paddle1;
 
-		PongInPlay() :
+		VolleyInPlay() :
 			ball(game.object("ball")),
 			paddle1(game.object("paddle1"))
 		{
@@ -340,11 +340,11 @@ TEST_CASE("a sound the game cannot use is turned away when it loads, saying wher
 		"<pop />", "already a sound of that name");
 }
 
-TEST_CASE("Pong's sounds load with every XML library, checked against the schema", "[sound][pong]")
+TEST_CASE("Volley's sounds load with every XML library, checked against the schema", "[sound][volley]")
 {
 	for (const XmlBackend backend : { XmlBackend::Xerces, XmlBackend::TinyXml2, XmlBackend::PugiXml, XmlBackend::RapidXml })
 	{
-		Game game{ readGame("descriptions/pong.xml", backend) };
+		Game game{ readGame("descriptions/volley.xml", backend) };
 
 		std::vector<std::string> names;
 		for (const auto& sound : game.getSounds()) { names.push_back(sound.name); }
@@ -352,53 +352,53 @@ TEST_CASE("Pong's sounds load with every XML library, checked against the schema
 	}
 }
 
-TEST_CASE("Pong: the ball off the top wall asks for the wall sound, once", "[sound][pong]")
+TEST_CASE("Volley: the ball off the top wall asks for the wall sound, once", "[sound][volley]")
 {
-	PongInPlay pong;
-	pong.ball.position = { 600, 4 };
-	pong.ball.velocity = { 0, -180 };
+	VolleyInPlay volley;
+	volley.ball.position = { 600, 4 };
+	volley.ball.velocity = { 0, -180 };
 
-	CHECK(pong.run(10) == std::vector<std::string>{ "wall" });
-	CHECK(pong.ball.velocity.y > 0);
+	CHECK(volley.run(10) == std::vector<std::string>{ "wall" });
+	CHECK(volley.ball.velocity.y > 0);
 }
 
-TEST_CASE("Pong: the ball off the bottom wall asks for the wall sound too", "[sound][pong]")
+TEST_CASE("Volley: the ball off the bottom wall asks for the wall sound too", "[sound][volley]")
 {
-	PongInPlay pong;
-	pong.ball.position = { 600, 720 - 16 - 2 };
-	pong.ball.velocity = { 0, 180 };
+	VolleyInPlay volley;
+	volley.ball.position = { 600, 720 - 16 - 2 };
+	volley.ball.velocity = { 0, 180 };
 
-	CHECK(pong.run(10) == std::vector<std::string>{ "wall" });
-	CHECK(pong.ball.velocity.y < 0);
+	CHECK(volley.run(10) == std::vector<std::string>{ "wall" });
+	CHECK(volley.ball.velocity.y < 0);
 }
 
-TEST_CASE("Pong: the ball off a paddle asks for the paddle sound", "[sound][pong]")
+TEST_CASE("Volley: the ball off a paddle asks for the paddle sound", "[sound][volley]")
 {
-	PongInPlay pong;
-	pong.ball.position = { pong.paddle1.position.x + 20 + 10, pong.paddle1.position.y + 50 };
-	pong.ball.velocity = { -240, 0 };
+	VolleyInPlay volley;
+	volley.ball.position = { volley.paddle1.position.x + 20 + 10, volley.paddle1.position.y + 50 };
+	volley.ball.velocity = { -240, 0 };
 
-	CHECK(pong.run(10) == std::vector<std::string>{ "paddle" });
-	CHECK(pong.ball.velocity.x > 0);
+	CHECK(volley.run(10) == std::vector<std::string>{ "paddle" });
+	CHECK(volley.ball.velocity.x > 0);
 }
 
-TEST_CASE("Pong: a point scored asks for the score sound", "[sound][pong]")
+TEST_CASE("Volley: a point scored asks for the score sound", "[sound][volley]")
 {
-	PongInPlay pong;
-	pong.ball.position = { 600, 300 };
-	pong.ball.velocity = { 420, 0 };
+	VolleyInPlay volley;
+	volley.ball.position = { 600, 300 };
+	volley.ball.velocity = { 420, 0 };
 
 	// Clear of both paddles, out through the right: a point to player one.
-	pong.ball.position.y = 30;
-	const auto asked = pong.run(120);
+	volley.ball.position.y = 30;
+	const auto asked = volley.run(120);
 
 	CHECK(asked == std::vector<std::string>{ "score" });
-	CHECK(pong.game.object("paddle1").variable.at("score") == 1);
+	CHECK(volley.game.object("paddle1").variable.at("score") == 1);
 }
 
 TEST_CASE("a sound asked for twice in a frame is played once", "[sound]")
 {
-	Game game{ "descriptions/pong.xml" };
+	Game game{ "descriptions/volley.xml" };
 	game.sounds().request("wall");
 	game.sounds().request("paddle");
 	game.sounds().request("wall");
@@ -409,7 +409,7 @@ TEST_CASE("a sound asked for twice in a frame is played once", "[sound]")
 
 TEST_CASE("Engine loads the game's sounds into its Audio and plays what each frame asks for", "[sound][engine]")
 {
-	Game game{ "descriptions/pong.xml" };
+	Game game{ "descriptions/volley.xml" };
 	AudioLog log;
 	Engine engine(game, std::make_unique<NullWindow>(), std::make_unique<RecordingAudio>(log));
 
@@ -432,7 +432,7 @@ TEST_CASE("Engine loads the game's sounds into its Audio and plays what each fra
 
 TEST_CASE("Engine without an Audio is silent, and replaceAudio hands the sounds over", "[sound][engine]")
 {
-	Game game{ "descriptions/pong.xml" };
+	Game game{ "descriptions/volley.xml" };
 	Engine engine(game, std::make_unique<NullWindow>());
 
 	REQUIRE(engine.currentAudio() != nullptr);
@@ -456,8 +456,8 @@ TEST_CASE("Engine without an Audio is silent, and replaceAudio hands the sounds 
 TEST_CASE("the silent backend needs no sound device", "[sound][engine]")
 {
 	auto audio = AudioFactory::create(AudioBackend::None);
-	Game pong{ "descriptions/pong.xml" };
-	audio->load(pong.getSounds(), pong.resources());
+	Game volley{ "descriptions/volley.xml" };
+	audio->load(volley.getSounds(), volley.resources());
 	audio->play("wall");
 	audio->stopAll();
 	CHECK(dynamic_cast<NullAudio*>(audio.get()) != nullptr);

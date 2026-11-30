@@ -113,6 +113,6 @@ echo   with a game, just that one.
 echo.
 call :list_generators
 echo.
-echo   e.g.  xgegen web-js pong_min
+echo   e.g.  xgegen web-js volley_min
 echo         xgegen engine-cpp
 exit /b 1

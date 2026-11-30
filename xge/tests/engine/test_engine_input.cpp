@@ -238,7 +238,7 @@ TEST_CASE("every shipped game follows the shared key conventions", "[engine_inpu
 {
 	// 1 starts, Space plays again (never Enter), the Pause key (or the pad's
 	// Start) pauses and plays on, and player one is on W, A, S and D (never Z;
-	// Q turns or cycles back beside E). A game of one screen (pong_min) has
+	// Q turns or cycles back beside E). A game of one screen (volley_min) has
 	// nothing for 1 or Space to do.
 	int checked = 0;
 	for (const auto& entry : std::filesystem::directory_iterator("descriptions"))

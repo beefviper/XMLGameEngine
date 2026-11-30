@@ -532,7 +532,7 @@ namespace xge
 	// it hit. How far the mover's middle is from the middle of the touched
 	// side, as a share of half that side's length (-1 at one end, 1 at the
 	// other, held there past the ends), times maxDegrees, is the angle away
-	// from straight back out, towards the end it hit nearer to: off a Pong
+	// from straight back out, towards the end it hit nearer to: off a Volley
 	// paddle's top half the ball goes back up, off its bottom half down.
 	Vector2f deflected(const Vector2f& velocity, const Box& mover, const Box& other, Edge edge, float maxDegrees) noexcept;
 

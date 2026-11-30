@@ -309,7 +309,7 @@ A state's `<computer>` is a player the game plays itself, pressing the state's k
 </computer>
 ```
 
-A condition can hold conditions, so a mode the title sets (`level`) is written once above what it governs: Pong's levels are each a condition holding its two moves. Since every one that holds counts, one holding conditions has no buttons of its own.
+A condition can hold conditions, so a mode the title sets (`level`) is written once above what it governs: Volley's levels are each a condition holding its two moves. Since every one that holds counts, one holding conditions has no buttons of its own.
 
 ### Thinking
 

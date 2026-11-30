@@ -197,9 +197,9 @@ TEST_CASE("a sheet is opened once to cut its cells, and let go once the game has
 
 TEST_CASE("the schema is read once for every game that names it", "[resources][schema]")
 {
-	Game first{ readGame("descriptions/pong.xml", XmlBackend::PugiXml) };
+	Game first{ readGame("descriptions/volley.xml", XmlBackend::PugiXml) };
 	const std::size_t reads = schemaReads();
-	Game second{ readGame("descriptions/pong.xml", XmlBackend::PugiXml) };
+	Game second{ readGame("descriptions/volley.xml", XmlBackend::PugiXml) };
 	Game third{ readGame("descriptions/lilyrun.xml", XmlBackend::PugiXml) };
 	CHECK(schemaReads() == reads);
 	CHECK(reads >= 1);

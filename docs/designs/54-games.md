@@ -16,7 +16,7 @@ Every game was written to try the language: what each one forced, in three parts
 
 | Game | Chosen to test | Forced (new) | Left out |
 |---|---|---|---|
-| Pong, a brick-wall game (now Brickbat), a fleet shooter | the core: bounce, stick, die, fire, lockstep | `<deflect>`, bitmaps, animation, SVG sprites, enemy fire | the brick game's two-hit row and marching block (kept in tests) |
+| a paddle-and-ball game (now Volley), a brick-wall game (now Brickbat), a fleet shooter | the core: bounce, stick, die, fire, lockstep | `<deflect>`, bitmaps, animation, SVG sprites, enemy fire | the brick game's two-hit row and marching block (kept in tests) |
 | a road-and-river crossing (now Lily Run) | hazards, loops, riding, lives, one-step moves | `dec`, `atmost`, `hop`, `wrap`, `ride`, `unless`, verbs in object rules, colours | snapping hazards, a stray to rescue, insects, speed-up |
 | a rockets-through-debris race (now Comet Run), a chicken-crossing game (now Hedgehop) | a second game on the same words | nothing | lives in Hedgehop (kept apart from the crossing) |
 | Sparring | a reach that exists only on some frames | a `<hitbox>` on a `<frame>`, hitbox names, `hitbox=` and `by=`, mirrored shape hitboxes | key sequences, hit-stun, rounds, a computer boxer |
@@ -107,6 +107,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a bucket-catching game | `embers` | a fire imp on a barn's ridge at night flicking embers down, three pails of water to catch them, eight waves, its own pictures and sounds |
 | a rockets-through-debris race | `cometrun` | two rockets through a stream of comets under a dark blue sky, a gold clock bar, its own picture and sounds |
 | a brick-wall game | `brickbat` | a garden wall of magenta, gold, cyan and peach bricks on dark green, an orange bat, its own pitches |
+| a paddle-and-ball game | `volley`, `volley_min` | gold paddles and a square ball on a green court, a white net, its own tones |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs
@@ -119,7 +120,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 
 ### Paddle and ball
 
-- **Pong** follows Atari's arcade: square ball, dashed net, first to eleven, faster at the fourth and twelfth hit.
+- **Volley**: gold paddles on a green court, square ball, dashed net, first to eleven, faster at the fourth and twelfth hit.
 - **Brickbat**: eight rows of fourteen, worth 7, 5, 3, 1, each colour an inner group with its worth and pitch; a `half` bat look once the ball reaches the top.
 - **Comet Run**: twelve rows of comets as one 8 by 12 group; the win screen picks its words by its own conditions.
 

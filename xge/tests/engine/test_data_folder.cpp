@@ -149,22 +149,22 @@ TEST_CASE("the program folder is a folder that exists", "[data_folder]")
 
 TEST_CASE("a game name with no extension gets xml added", "[data_folder]")
 {
-	CHECK(gameFileGiven("pong") == fs::path("pong.xml"));
-	CHECK(gameFileGiven("pong.xml") == fs::path("pong.xml"));
-	CHECK(gameFileGiven("games/pong") == fs::path("games") / "pong.xml");
+	CHECK(gameFileGiven("volley") == fs::path("volley.xml"));
+	CHECK(gameFileGiven("volley.xml") == fs::path("volley.xml"));
+	CHECK(gameFileGiven("games/volley") == fs::path("games") / "volley.xml");
 	CHECK(gameFileGiven("mine.txt") == fs::path("mine.txt"));
 }
 
 TEST_CASE("a game is found in the games directory", "[data_folder]")
 {
 	TempRoot temp;
-	temp.touch("data/games/descriptions/pong.xml");
+	temp.touch("data/games/descriptions/volley.xml");
 
-	const auto found = locateGameFile("pong", temp.path() / "data" / "games" / "descriptions");
+	const auto found = locateGameFile("volley", temp.path() / "data" / "games" / "descriptions");
 
 	REQUIRE(found.has_value());
-	CHECK(*found == temp.path() / "data" / "games" / "descriptions" / "pong.xml");
-	CHECK(locateGameFile("pong.xml", temp.path() / "data" / "games" / "descriptions").has_value());
+	CHECK(*found == temp.path() / "data" / "games" / "descriptions" / "volley.xml");
+	CHECK(locateGameFile("volley.xml", temp.path() / "data" / "games" / "descriptions").has_value());
 }
 
 TEST_CASE("a game given by path is found as given", "[data_folder]")
@@ -205,9 +205,9 @@ TEST_CASE("a game's schema is found where the game names it", "[data_folder]")
 	TempRoot temp;
 	temp.touch("games/xgedef.xsd");
 	temp.touch("xgedef.xsd");
-	temp.touch("games/descriptions/pong.xml");
+	temp.touch("games/descriptions/volley.xml");
 
-	CHECK(findSchema(temp.path() / "games/descriptions/pong.xml", "../xgedef.xsd") == temp.path() / "games/descriptions/../xgedef.xsd");
+	CHECK(findSchema(temp.path() / "games/descriptions/volley.xml", "../xgedef.xsd") == temp.path() / "games/descriptions/../xgedef.xsd");
 }
 
 TEST_CASE("a game's schema is found by its file name in a folder above the game", "[data_folder]")
@@ -216,15 +216,15 @@ TEST_CASE("a game's schema is found by its file name in a folder above the game"
 	// nearest schema of that name above it.
 	TempRoot temp;
 	temp.touch("output/games/xgedef.xsd");
-	temp.touch("output/games/descriptions/mine/pong.xml");
+	temp.touch("output/games/descriptions/mine/volley.xml");
 
-	CHECK(findSchema(temp.path() / "output/games/descriptions/mine/pong.xml", "../../xge/xgedef.xsd") == temp.path() / "output/games/xgedef.xsd");
+	CHECK(findSchema(temp.path() / "output/games/descriptions/mine/volley.xml", "../../xge/xgedef.xsd") == temp.path() / "output/games/xgedef.xsd");
 }
 
 TEST_CASE("a game's schema that is nowhere is the path the game names", "[data_folder]")
 {
 	TempRoot temp;
-	temp.touch("games/descriptions/pong.xml");
+	temp.touch("games/descriptions/volley.xml");
 
-	CHECK(findSchema(temp.path() / "games/descriptions/pong.xml", "../../xge/nothere.xsd") == temp.path() / "games/descriptions/../../xge/nothere.xsd");
+	CHECK(findSchema(temp.path() / "games/descriptions/volley.xml", "../../xge/nothere.xsd") == temp.path() / "games/descriptions/../../xge/nothere.xsd");
 }

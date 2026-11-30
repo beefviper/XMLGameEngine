@@ -749,10 +749,10 @@ namespace
 		return text;
 	}
 
-	// pong.xml with the first occurrence of `from` replaced by `to`.
-	std::string pongWith(const std::string& from, const std::string& to)
+	// volley.xml with the first occurrence of `from` replaced by `to`.
+	std::string volleyWith(const std::string& from, const std::string& to)
 	{
-		std::string xml = readFile("descriptions/pong.xml");
+		std::string xml = readFile("descriptions/volley.xml");
 		const auto at = xml.find(from);
 		REQUIRE(at != std::string::npos);
 		xml.replace(at, from.size(), to);
@@ -782,7 +782,7 @@ namespace
 		auto weak = XmlDocumentFactory::create(XmlBackend::TinyXml2);
 		REQUIRE(weak->load(scratch.path.string()));
 		XsdLiteValidator validator;
-		REQUIRE(validator.loadSchema(findSchema("descriptions/pong.xml", "../xgedef.xsd").string(), XmlBackend::TinyXml2));
+		REQUIRE(validator.loadSchema(findSchema("descriptions/volley.xml", "../xgedef.xsd").string(), XmlBackend::TinyXml2));
 		verdict.weakAccepts = validator.validate(*weak->getRootElement());
 		verdict.weakMessage = validator.getErrorMessage();
 
@@ -795,7 +795,7 @@ namespace
 
 TEST_CASE("both schema checkers accept a good game", "[xml_format][schema]")
 {
-	const Verdict verdict = judge(readFile("descriptions/pong.xml"));
+	const Verdict verdict = judge(readFile("descriptions/volley.xml"));
 
 	CHECK(verdict.weakAccepts);
 	CHECK(verdict.strongAccepts);
@@ -803,12 +803,12 @@ TEST_CASE("both schema checkers accept a good game", "[xml_format][schema]")
 
 TEST_CASE("both schema checkers take a sound that is a recording, and refuse one that is also notes", "[xml_format][schema][wave]")
 {
-	const char* const note = "<sound name=\"paddle\"><note pitch=\"459\">0.1</note></sound>";
-	const Verdict recording = judge(pongWith(note, "<sound name=\"paddle\"><volume>0.5</volume><path>assets/paddle.wav</path></sound>"));
+	const char* const note = "<sound name=\"paddle\"><note pitch=\"523\">0.08</note></sound>";
+	const Verdict recording = judge(volleyWith(note, "<sound name=\"paddle\"><volume>0.5</volume><path>assets/paddle.wav</path></sound>"));
 	CHECK(recording.weakAccepts);
 	CHECK(recording.strongAccepts);
 
-	const Verdict both = judge(pongWith(note, "<sound name=\"paddle\"><note pitch=\"459\">0.1</note><path>assets/paddle.wav</path></sound>"));
+	const Verdict both = judge(volleyWith(note, "<sound name=\"paddle\"><note pitch=\"523\">0.08</note><path>assets/paddle.wav</path></sound>"));
 	CHECK_FALSE(both.weakAccepts);
 	CHECK_FALSE(both.strongAccepts);
 }
@@ -845,7 +845,7 @@ TEST_CASE("both schema checkers turn away the same mistakes", "[xml_format][sche
 	{
 		DYNAMIC_SECTION(mistake.what)
 		{
-			const Verdict verdict = judge(pongWith(mistake.from, mistake.to));
+			const Verdict verdict = judge(volleyWith(mistake.from, mistake.to));
 
 			CHECK_FALSE(verdict.weakAccepts);
 			CHECK_THAT(verdict.weakMessage, ContainsSubstring(mistake.weakSays));

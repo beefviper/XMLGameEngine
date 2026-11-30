@@ -76,7 +76,7 @@ An object out of play does nothing when its action is pressed or triggered; lett
 | Command | Does |
 |---|---|
 | `<bounce />`, `<bounce>0.8</bounce>` | mirrors the velocity about the way the surface faces, keeping that share of its speed (above 1: a bumper). A box's side or screen edge gives the plain flip; a `pixel` picture its drawn slope |
-| `<deflect>45</deflect>` | off another object at up to that angle, by where along the side it hit; speed kept (Pong) |
+| `<deflect>45</deflect>` | off another object at up to that angle, by where along the side it hit; speed kept (Volley) |
 | `<knock />`, `<knock>0.5</knock>` | the two meet as things with weight ([knocks](collisions.md#knocks)) |
 | `<shove />`, `<merge variable="value" />` | on cells: pushes the piece in the way on a cell, or joins two equal ones ([pushing and merging](maps.md#pushing-merging-and-counting)) |
 | `<stick />` | stops only the velocity into the edge or side touched, so it slides along |

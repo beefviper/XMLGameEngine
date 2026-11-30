@@ -655,19 +655,19 @@ TEST_CASE("the light schema checker and Xerces agree on every game with a value 
 
 TEST_CASE("a game that names no schema is checked against the engine's own", "[schema][checker]")
 {
-	std::ifstream in("descriptions/pong.xml");
-	std::string pong{ std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>() };
+	std::ifstream in("descriptions/volley.xml");
+	std::string volley{ std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>() };
 	const std::string named = " xsi:noNamespaceSchemaLocation=\"../xgedef.xsd\"";
-	REQUIRE(pong.find(named) != std::string::npos);
-	pong.erase(pong.find(named), named.size());
-	std::string wrong = pong;
+	REQUIRE(volley.find(named) != std::string::npos);
+	volley.erase(volley.find(named), named.size());
+	std::string wrong = volley;
 	wrong.replace(wrong.find("<variables>"), 0, "<colour />");
 
 	for (const XmlBackend backend : XmlDocumentFactory::availableBackends())
 	{
 		INFO(XmlDocumentFactory::name(backend));
 		const ScratchFile good{ std::filesystem::temp_directory_path() / scratchName("xge_unnamed_good.xml") };
-		std::ofstream(good.path) << pong;
+		std::ofstream(good.path) << volley;
 		CHECK(readGame(good.path.string(), backend).validation.find("weak") == 0);
 
 		const ScratchFile bad{ std::filesystem::temp_directory_path() / scratchName("xge_unnamed_bad.xml") };

@@ -15,7 +15,7 @@ How a game is loaded and played, the libraries behind it, how to build it, and w
 
 - **What every object has** is in `Object` (`game/object.h`): its `Moment` (place, speed, look, light, variables and the rest that change as it plays), its picture, and its handle, an `ObjectId`.
 - **What alike objects share** and never change while playing (rules, actions, timers) is one `Kind`, held once for the members of a group or a piece and its copies.
-- **Everything else is a part**, kept in a `Store` (`game/store.h`), one store per kind of part (`Game::parts()`, `game/parts.h`). Only an object that uses a part has one: Pong's ball has no holder, hand or cells. A part that a reset puts back keeps its start in its store.
+- **Everything else is a part**, kept in a `Store` (`game/store.h`), one store per kind of part (`Game::parts()`, `game/parts.h`). Only an object that uses a part has one: Volley's ball has no holder, hand or cells. A part that a reset puts back keeps its start in its store.
 - **A handle** is a slot and a generation. A slot freed by a despawn is used again a generation on, so an old handle finds nothing (`Game::find(ObjectId)`).
 - **Names** (an object's, its group's, a variable's) are `Name`s: ids into one table for the program, made once at load and compared as ids while playing (`game/name.h`).
 - **Pictures and sounds** are the game's `Resources` (`engine/resources.h`), each held once and named by an id, however many objects use it.

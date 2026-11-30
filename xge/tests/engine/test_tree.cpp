@@ -97,7 +97,7 @@ namespace
 
 TEST_CASE("a game held as a tree of C++ data reads as its file does", "[.long][tree]")
 {
-	for (const char* game : { "pong", "crumbs", "klondike", "cellarpests" }) { readsTheSame(game); }
+	for (const char* game : { "volley", "crumbs", "klondike", "cellarpests" }) { readsTheSame(game); }
 }
 
 TEST_CASE("a tree's element gives its name, attributes, text, line and children in order", "[tree]")

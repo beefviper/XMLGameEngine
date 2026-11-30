@@ -33,7 +33,7 @@ namespace xge
 	std::filesystem::path enterDataFolder();
 
 	// A game name or path from the user with the extension it needs: a name
-	// with none gets ".xml" ("pong" is "pong.xml"); anything else is as given.
+	// with none gets ".xml" ("volley" is "volley.xml"); anything else is as given.
 	std::filesystem::path gameFileGiven(const std::string& game);
 
 	// A game file: as given, else its file name in the working directory,

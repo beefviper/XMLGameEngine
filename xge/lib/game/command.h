@@ -139,7 +139,7 @@ namespace xge
 	// bounce whose angle depends on where along the touched side of the other
 	// object it hit. Square in the middle goes straight back out; at either
 	// end it leaves at maxAngle degrees, towards that end; in between, in
-	// proportion. The speed is kept (see CommandExecutor::deflect). A Pong
+	// proportion. The speed is kept (see CommandExecutor::deflect). A Volley
 	// paddle.
 	struct CmdDeflect
 	{

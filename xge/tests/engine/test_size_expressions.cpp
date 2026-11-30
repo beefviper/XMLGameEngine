@@ -6,7 +6,7 @@
 // Catch2 tests for an object's size in <position> expressions - name.width and
 // name.height, its own or another object's - e.g. centring a text with
 // window.width.center - title.width / 2 - against real xge::Games built from
-// games/descriptions/pong.xml, and a small game of its own.
+// games/descriptions/volley.xml, and a small game of its own.
 //
 // Every size is known when the game loads, with no window: a shape's from its
 // sprite, a text's as the engine draws it (drawText), an image file's by its
@@ -51,12 +51,12 @@ namespace
 
 TEST_CASE("a text's size and the position made from it are known when the game loads", "[size_expressions]")
 {
-	Game game{ "descriptions/pong.xml" };
+	Game game{ "descriptions/volley.xml" };
 	const Object& title = game.object("title"); // x = the middle - title.width / 2
 
 	CHECK(game.usesSize(title));
 	REQUIRE(title.size.x > 0.0f);
-	const Bitmap drawn = drawText("PONG", title.drawn.picture->textSize, Color{}, textFontFile(title.drawn.picture->font));
+	const Bitmap drawn = drawText("VOLLEY", title.drawn.picture->textSize, Color{}, textFontFile(title.drawn.picture->font));
 	CHECK(title.size.x == static_cast<float>(drawn.width));
 	CHECK(title.size.y == static_cast<float>(drawn.height));
 	CHECK(title.position.x == 640.0f - title.size.x / 2.0f); // 1280 wide window
@@ -66,7 +66,7 @@ TEST_CASE("a text's size and the position made from it are known when the game l
 
 TEST_CASE("a position is worked out again when the text's words change its size", "[size_expressions]")
 {
-	Game game{ "descriptions/pong.xml" };
+	Game game{ "descriptions/volley.xml" };
 	game.setCurrentState(0);
 	Object& score1 = game.object("score1"); // x = the middle - 80 - score1.width
 	const float one = score1.size.x;            // "0"
@@ -102,7 +102,7 @@ namespace
     </objects>
     <state name="title">
       <objects>
-        <object name="title"><sprite><text><content>PONG</content><size>128</size></text></sprite><position><x>0</x><y>0</y></position></object>
+        <object name="title"><sprite><text><content>VOLLEY</content><size>128</size></text></sprite><position><x>0</x><y>0</y></position></object>
       </objects>
       <shows><show object="logo" /></shows>
       <inputs><input button="space"><push state="playing" /></input></inputs>

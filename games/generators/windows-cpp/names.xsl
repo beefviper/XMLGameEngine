@@ -12,7 +12,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <!-- The class the game is: its window's name, in words run together
-       (Pong, CometRun). -->
+       (Volley, CometRun). -->
   <xsl:template name="class-name">
     <xsl:call-template name="type-word">
       <xsl:with-param name="name" select="/game/window/@name" />
@@ -30,7 +30,7 @@
     <xsl:value-of select="concat(translate(substring($camel, 1, 1), $lower, $upper), substring($camel, 2))" />
   </xsl:template>
 
-  <!-- The program's namespace: its name, made a C++ name (pong_min). -->
+  <!-- The program's namespace: its name, made a C++ name (volley_min). -->
   <xsl:template name="namespace-name">
     <xsl:value-of select="translate($name, '-. ', '___')" />
   </xsl:template>

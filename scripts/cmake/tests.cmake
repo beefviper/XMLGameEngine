@@ -81,7 +81,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_calc.cpp"
 	"xge/tests/engine/test_backends.cpp"
 	"xge/tests/engine/test_group.cpp"
-	"xge/tests/games/test_pong.cpp"
+	"xge/tests/games/test_volley.cpp"
 	"xge/tests/games/test_brickbat.cpp"
 	"xge/tests/games/test_lilyrun.cpp"
 	"xge/tests/games/test_prismfall.cpp"
@@ -313,8 +313,8 @@ add_executable(xgetest-generated EXCLUDE_FROM_ALL
 	"xge/tests/helpers/test_main.cpp"
 	"xge/tests/generated/test_generated_games.cpp"
 	"xge/tests/generated/test_written_games.cpp"
-	"xge/tests/written/pong_min.h"
-	"xge/tests/written/pong.h"
+	"xge/tests/written/volley_min.h"
+	"xge/tests/written/volley.h"
 	"xge/tests/written/brickbat.h"
 	"xge/tests/written/cometrun.h"
 	"xge/tests/written/embers.h"
@@ -395,8 +395,8 @@ target_include_directories(xgetest-generated PRIVATE "${XGE_GENERATED_DIR}" xge/
 # and compiled in, so test_written_games.cpp plays each with its checks
 # (xge/tests/written/<game>.h). test_generate.cpp holds the same list.
 set(windows_cpp_games
-	"pong_min=pong_min::Pong"
-	"pong=pong::Pong"
+	"volley_min=volley_min::Volley"
+	"volley=volley::Volley"
 	"brickbat=brickbat::Brickbat"
 	"cometrun=cometrun::CometRun"
 	"embers=embers::Embers"

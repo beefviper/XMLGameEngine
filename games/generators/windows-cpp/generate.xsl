@@ -71,8 +71,8 @@
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />
 
-  <!-- The program's name (pong_min), the game file it is made from
-       (pong_min.xml) and the date for the files' headers. -->
+  <!-- The program's name (volley_min), the game file it is made from
+       (volley_min.xml) and the date for the files' headers. -->
   <xsl:param name="name" select="'game'" />
   <xsl:param name="source" select="concat($name, '.xml')" />
   <xsl:param name="function" select="'game'" />

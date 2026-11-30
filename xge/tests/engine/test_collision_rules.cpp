@@ -34,10 +34,10 @@ using namespace xge;
 
 TEST_CASE("a collision with no selector still matches anything", "[collision_rules]")
 {
-	Game game{ "descriptions/pong_min.xml" };
+	Game game{ "descriptions/volley_min.xml" };
 	const Object& ball = game.object("ball");
 
-	// pong_min.xml's ball: <collision><deflect>45</deflect></collision>
+	// volley_min.xml's ball: <collision><deflect>45</deflect></collision>
 	REQUIRE(ball.kind->collisionData.others.size() == 1);
 	CHECK(ball.kind->collisionData.others[0].filterClass.empty());
 	CHECK(ball.kind->collisionData.others[0].filterObject.empty());

@@ -67,7 +67,7 @@ namespace
 		auto document = XmlDocumentFactory::create(XmlBackend::TinyXml2);
 		REQUIRE(document->load(file.path));
 		XsdLiteValidator validator;
-		REQUIRE(validator.loadSchema(findSchema("descriptions/pong.xml", "../xgedef.xsd").string(), XmlBackend::TinyXml2));
+		REQUIRE(validator.loadSchema(findSchema("descriptions/volley.xml", "../xgedef.xsd").string(), XmlBackend::TinyXml2));
 		return validator.validate(*document->getRootElement());
 	}
 }

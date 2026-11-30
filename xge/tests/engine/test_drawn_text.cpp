@@ -48,16 +48,16 @@ TEST_CASE("a text is measured with no window, by the box its ink covers", "[text
 
 TEST_CASE("a text's ink touches every side of its box", "[text]")
 {
-	const Bitmap pong = drawText("Pong", 48, white, smoothFont);
-	REQUIRE(pong.width > 0);
-	CHECK(columnsInked(pong, 0) > 0);
-	CHECK(columnsInked(pong, pong.width - 1) > 0);
+	const Bitmap volley = drawText("Volley", 48, white, smoothFont);
+	REQUIRE(volley.width > 0);
+	CHECK(columnsInked(volley, 0) > 0);
+	CHECK(columnsInked(volley, volley.width - 1) > 0);
 	bool top = false;
 	bool bottom = false;
-	for (int x = 0; x < pong.width; ++x)
+	for (int x = 0; x < volley.width; ++x)
 	{
-		top = top || pong.solidAt(x, 0);
-		bottom = bottom || pong.solidAt(x, pong.height - 1);
+		top = top || volley.solidAt(x, 0);
+		bottom = bottom || volley.solidAt(x, volley.height - 1);
 	}
 	CHECK(top);
 	CHECK(bottom);

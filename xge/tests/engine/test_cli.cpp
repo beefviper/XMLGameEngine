@@ -76,11 +76,11 @@ namespace
 	};
 }
 
-TEST_CASE("no arguments means pong with the default backends", "[cli]")
+TEST_CASE("no arguments means volley with the default backends", "[cli]")
 {
 	const CliOptions options = parseCommandLine({});
 
-	CHECK(options.game == "pong");
+	CHECK(options.game == "volley");
 	CHECK(options.window == WindowBackend::SFML3);
 	CHECK(options.xml == XmlBackend::Xerces);
 	CHECK(options.audio == AudioBackend::SFML3);
@@ -90,21 +90,21 @@ TEST_CASE("no arguments means pong with the default backends", "[cli]")
 TEST_CASE("a single bare argument is the game", "[cli]")
 {
 	CHECK(parseCommandLine({ "brickbat" }).game == "brickbat");
-	CHECK(parseCommandLine({ "pong.xml" }).game == "pong.xml");
-	CHECK(parseCommandLine({ "some/dir/pong.xml" }).window == WindowBackend::SFML3);
+	CHECK(parseCommandLine({ "volley.xml" }).game == "volley.xml");
+	CHECK(parseCommandLine({ "some/dir/volley.xml" }).window == WindowBackend::SFML3);
 }
 
 TEST_CASE("the game option names the game in its short and attached and long forms", "[cli]")
 {
-	CHECK(parseCommandLine({ "-g", "pong" }).game == "pong");
+	CHECK(parseCommandLine({ "-g", "volley" }).game == "volley");
 	CHECK(parseCommandLine({ "-gbrickbat" }).game == "brickbat");
 	CHECK(parseCommandLine({ "--game", "embers.xml" }).game == "embers.xml");
 }
 
 TEST_CASE("a long option needs a space and not an equals sign", "[cli]")
 {
-	CHECK_THROWS_AS(parseCommandLine({ "--game=pong" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "--gamepong" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "--game=volley" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "--gamevolley" }), CliError);
 }
 
 TEST_CASE("the game options fail with no game", "[cli]")
@@ -152,8 +152,8 @@ TEST_CASE("the audio option picks the sound library, or none", "[cli]")
 
 TEST_CASE("all three options together in any order and either form", "[cli]")
 {
-	const CliOptions attached = parseCommandLine({ "-gpong", "-wsdl2", "-xtinyxml2" });
-	CHECK(attached.game == "pong");
+	const CliOptions attached = parseCommandLine({ "-gvolley", "-wsdl2", "-xtinyxml2" });
+	CHECK(attached.game == "volley");
 	CHECK(attached.window == WindowBackend::SDL2);
 	CHECK(attached.xml == XmlBackend::TinyXml2);
 
@@ -193,8 +193,8 @@ TEST_CASE("unknown options and repeats are errors", "[cli]")
 	CHECK_THROWS_AS(parseCommandLine({ "-hx" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "-wsdl2", "-wraylib" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "-xtinyxml2", "--xml", "pugixml" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "pong", "brickbat" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "pong", "-g", "brickbat" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "brickbat" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "-g", "brickbat" }), CliError);
 }
 
 TEST_CASE("backend names read back the way the options take them", "[cli]")
@@ -215,8 +215,8 @@ TEST_CASE("backend names read back the way the options take them", "[cli]")
 
 TEST_CASE("generate takes a target and output a folder", "[cli]")
 {
-	const CliOptions options = parseCommandLine({ "pong", "--generate", "engine-cpp" });
-	CHECK(options.game == "pong");
+	const CliOptions options = parseCommandLine({ "volley", "--generate", "engine-cpp" });
+	CHECK(options.game == "volley");
 	CHECK(options.generate == "engine-cpp");
 	CHECK(options.output.empty());
 
@@ -226,7 +226,7 @@ TEST_CASE("generate takes a target and output a folder", "[cli]")
 	CHECK(parseCommandLine({ "--output", "out", "--generate", "engine-cpp" }).output == "out");
 
 	// -g is still the game, not generate.
-	CHECK(parseCommandLine({ "-g", "pong" }).generate.empty());
+	CHECK(parseCommandLine({ "-g", "volley" }).generate.empty());
 
 	CHECK(parseCommandLine({}).generate.empty());
 }
@@ -255,13 +255,13 @@ TEST_CASE("record writes the game played into the game file, once and not when g
 
 TEST_CASE("check takes any number of games, and nothing that plays", "[cli][check]")
 {
-	CHECK_FALSE(parseCommandLine({ "pong" }).check);
+	CHECK_FALSE(parseCommandLine({ "volley" }).check);
 	const CliOptions none = parseCommandLine({ "--check" });
 	CHECK(none.check);
 	CHECK(none.games.empty());
-	const CliOptions several = parseCommandLine({ "pong", "lilyrun", "--check", "-x", "tinyxml2" });
+	const CliOptions several = parseCommandLine({ "volley", "lilyrun", "--check", "-x", "tinyxml2" });
 	CHECK(several.check);
-	CHECK(several.games == std::vector<std::string>{ "pong", "lilyrun" });
+	CHECK(several.games == std::vector<std::string>{ "volley", "lilyrun" });
 	CHECK(several.xml == XmlBackend::TinyXml2);
 
 	CHECK_THROWS_AS(parseCommandLine({ "-c" }), CliError); // long form only
@@ -277,16 +277,16 @@ TEST_CASE("check loads each game as for play and says ok or what is wrong", "[cl
 {
 	const std::filesystem::path broken = scratchName("descriptions/check_broken.xml");
 	{
-		std::ifstream in("descriptions/pong.xml");
+		std::ifstream in("descriptions/volley.xml");
 		std::string text = fileText(in);
 		text.replace(text.find("<width>1280</width>"), 19, "<width>0</width>");
 		std::ofstream(broken) << text;
 	}
 
 	std::ostringstream out;
-	CHECK(checkGames({ "descriptions/pong.xml", broken.string(), "descriptions/lilyrun.xml" }, XmlBackend::TinyXml2, out) == 1);
+	CHECK(checkGames({ "descriptions/volley.xml", broken.string(), "descriptions/lilyrun.xml" }, XmlBackend::TinyXml2, out) == 1);
 	const std::string said = out.str();
-	CHECK(said.find("pong.xml: ok\n") != std::string::npos);
+	CHECK(said.find("volley.xml: ok\n") != std::string::npos);
 	CHECK(said.find("lilyrun.xml: ok\n") != std::string::npos);
 	CHECK(said.find(broken.filename().string() + ": ") != std::string::npos);
 	INFO(said);
@@ -302,16 +302,16 @@ TEST_CASE("check loads each game as for play and says ok or what is wrong", "[cl
 
 TEST_CASE("frames plays with no window and no sound and seed fixes the numbers", "[cli][frames]")
 {
-	const CliOptions played = parseCommandLine({ "pong", "--frames", "600", "--seed", "1" });
+	const CliOptions played = parseCommandLine({ "volley", "--frames", "600", "--seed", "1" });
 	CHECK(played.frames == 600);
 	REQUIRE(played.seed);
 	CHECK(*played.seed == 1u);
 	CHECK(played.window == WindowBackend::None);
 	CHECK(played.audio == AudioBackend::None);
-	CHECK(parseCommandLine({ "pong", "--frames", "1", "-w", "none", "-a", "none" }).frames == 1);
-	CHECK(parseCommandLine({ "pong" }).frames == 0);
-	CHECK_FALSE(parseCommandLine({ "pong" }).seed);
-	CHECK(parseCommandLine({ "pong", "--seed", "0" }).seed == 0u); // a seed alone plays in a window
+	CHECK(parseCommandLine({ "volley", "--frames", "1", "-w", "none", "-a", "none" }).frames == 1);
+	CHECK(parseCommandLine({ "volley" }).frames == 0);
+	CHECK_FALSE(parseCommandLine({ "volley" }).seed);
+	CHECK(parseCommandLine({ "volley", "--seed", "0" }).seed == 0u); // a seed alone plays in a window
 
 	CHECK_THROWS_AS(parseCommandLine({ "--frames" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "--frames", "0" }), CliError);
@@ -329,25 +329,25 @@ TEST_CASE("frames plays with no window and no sound and seed fixes the numbers",
 
 TEST_CASE("step sets the length of each step frames plays, and framerate a window's most frames a second", "[cli][frames]")
 {
-	CHECK_FALSE(parseCommandLine({ "pong", "--frames", "10" }).step);
-	CHECK(parseCommandLine({ "pong", "--frames", "10", "--step", "0.1" }).step == 0.1f);
-	CHECK(parseCommandLine({ "pong", "--framerate", "8" }).framerate == 8);
-	CHECK(parseCommandLine({ "pong" }).framerate == 0);
+	CHECK_FALSE(parseCommandLine({ "volley", "--frames", "10" }).step);
+	CHECK(parseCommandLine({ "volley", "--frames", "10", "--step", "0.1" }).step == 0.1f);
+	CHECK(parseCommandLine({ "volley", "--framerate", "8" }).framerate == 8);
+	CHECK(parseCommandLine({ "volley" }).framerate == 0);
 
-	CHECK_THROWS_AS(parseCommandLine({ "pong", "--step", "0.1" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "pong", "--frames", "10", "--step", "0" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "pong", "--frames", "10", "--step", "1" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "pong", "--frames", "10", "--step", "fast" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "pong", "--frames", "10", "--step", "0.1", "--step", "0.1" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "pong", "--framerate", "0" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "pong", "--frames", "10", "--framerate", "30" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--step", "0.1" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--frames", "10", "--step", "0" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--frames", "10", "--step", "1" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--frames", "10", "--step", "fast" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--frames", "10", "--step", "0.1", "--step", "0.1" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--framerate", "0" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--frames", "10", "--framerate", "30" }), CliError);
 	CHECK(usageText().find("--step") != std::string::npos);
 	CHECK(usageText().find("--framerate") != std::string::npos);
 
 	// Ten steps of a tenth: a second, as sixty of a sixtieth are.
 	const std::filesystem::path file = std::filesystem::temp_directory_path() / scratchName("xge_step_dump.xml");
 	std::ostringstream out;
-	CHECK(playFrames("descriptions/pong.xml", parseCommandLine({ "pong", "--frames", "10", "--step", "0.1", "--dump", file.string() }), out) == EXIT_SUCCESS);
+	CHECK(playFrames("descriptions/volley.xml", parseCommandLine({ "volley", "--frames", "10", "--step", "0.1", "--dump", file.string() }), out) == EXIT_SUCCESS);
 	const std::string text = [&] { std::ifstream in(file); return fileText(in); }();
 	CHECK(text.find("<frame>10</frame>\n    <seconds>1</seconds>") != std::string::npos);
 	std::error_code ignored;
@@ -356,16 +356,16 @@ TEST_CASE("step sets the length of each step frames plays, and framerate a windo
 
 TEST_CASE("frames plays the game to the end and says how far it got", "[cli][frames]")
 {
-	const CliOptions options = parseCommandLine({ "pong", "--frames", "600", "--seed", "1", "-x", "tinyxml2" });
+	const CliOptions options = parseCommandLine({ "volley", "--frames", "600", "--seed", "1", "-x", "tinyxml2" });
 	std::ostringstream out;
-	CHECK(playFrames("descriptions/pong.xml", options, out) == EXIT_SUCCESS);
+	CHECK(playFrames("descriptions/volley.xml", options, out) == EXIT_SUCCESS);
 	INFO(out.str());
-	CHECK(out.str().find("played 600 frames of pong.xml") != std::string::npos);
+	CHECK(out.str().find("played 600 frames of volley.xml") != std::string::npos);
 
 	// A game that will not load is a message and a failure.
 	const std::filesystem::path broken = scratchName("descriptions/frames_broken.xml");
 	{
-		std::ifstream in("descriptions/pong.xml");
+		std::ifstream in("descriptions/volley.xml");
 		std::string text = fileText(in);
 		text.replace(text.find("<width>1280</width>"), 19, "<width>0</width>");
 		std::ofstream(broken) << text;
@@ -380,8 +380,8 @@ TEST_CASE("frames plays the game to the end and says how far it got", "[cli][fra
 
 TEST_CASE("keys takes a file and goes with neither seed nor record", "[cli][frames]")
 {
-	CHECK(parseCommandLine({ "pong", "--keys", "play.xml" }).keys == "play.xml");
-	CHECK(parseCommandLine({ "pong", "--keys", "play.xml", "--frames", "10" }).frames == 10);
+	CHECK(parseCommandLine({ "volley", "--keys", "play.xml" }).keys == "play.xml");
+	CHECK(parseCommandLine({ "volley", "--keys", "play.xml", "--frames", "10" }).frames == 10);
 	CHECK_THROWS_AS(parseCommandLine({ "--keys" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "--keys", "a.xml", "--keys", "b.xml" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "--keys", "a.xml", "--seed", "1" }), CliError);
@@ -412,13 +412,13 @@ using Catch::Approx;
 
 TEST_CASE("keys plays back what record recorded and ends the same", "[cli][frames][demo]")
 {
-	// Ten seconds of Pong played and recorded, keys pressed between frames
+	// Ten seconds of Volley played and recorded, keys pressed between frames
 	// as a window would report them.
 	WrittenDemo recording;
 	std::string atEnd;
 	float paddleAtEnd = 0;
 	{
-		Game game{ readGame("descriptions/pong.xml", XmlBackend::TinyXml2) };
+		Game game{ readGame("descriptions/volley.xml", XmlBackend::TinyXml2) };
 		Engine engine(game, WindowBackend::None, AudioBackend::None);
 		engine.record();
 		const std::vector<std::pair<int, std::pair<KeyCode, bool>>> keys = {
@@ -448,7 +448,7 @@ TEST_CASE("keys plays back what record recorded and ends the same", "[cli][frame
 	// Written into a copy of the game, as --record writes it, and read back.
 	const std::filesystem::path recorded = scratchName("descriptions/keys_recorded.xml");
 	{
-		std::ifstream in("descriptions/pong.xml");
+		std::ifstream in("descriptions/volley.xml");
 		std::ofstream(recorded) << withDemo(fileText(in), recording);
 	}
 	for (const XmlBackend xml : XmlDocumentFactory::availableBackends())
@@ -462,7 +462,7 @@ TEST_CASE("keys plays back what record recorded and ends the same", "[cli][frame
 
 	// Played back, it ends where the recording did.
 	{
-		Game game{ readGame("descriptions/pong.xml", XmlBackend::TinyXml2) };
+		Game game{ readGame("descriptions/volley.xml", XmlBackend::TinyXml2) };
 		Engine engine(game, WindowBackend::None, AudioBackend::None);
 		engine.replay(readDemo(recorded.string(), XmlBackend::TinyXml2));
 		for (int frame = 0; frame < 600; ++frame) { engine.input(); engine.update(xge::kSixtieth); }
@@ -472,7 +472,7 @@ TEST_CASE("keys plays back what record recorded and ends the same", "[cli][frame
 	// On other steps, uneven ones from 9 to 24 ms, each key still lands at
 	// its own time: the paddle, moved only by them, ends where it did.
 	{
-		Game game{ readGame("descriptions/pong.xml", XmlBackend::TinyXml2) };
+		Game game{ readGame("descriptions/volley.xml", XmlBackend::TinyXml2) };
 		Engine engine(game, WindowBackend::None, AudioBackend::None);
 		engine.replay(readDemo(recorded.string(), XmlBackend::TinyXml2));
 		const float steps[] = { 0.009f, 0.017f, 0.024f, 0.013f, 0.021f };
@@ -488,7 +488,7 @@ TEST_CASE("keys plays back what record recorded and ends the same", "[cli][frame
 
 	// The keys made the difference: the same seed with none ends elsewhere.
 	{
-		Game game{ readGame("descriptions/pong.xml", XmlBackend::TinyXml2) };
+		Game game{ readGame("descriptions/volley.xml", XmlBackend::TinyXml2) };
 		Engine engine(game, WindowBackend::None, AudioBackend::None);
 		WrittenDemo noKeys = recording;
 		noKeys.keys.clear();
@@ -504,13 +504,13 @@ TEST_CASE("keys plays back what record recorded and ends the same", "[cli][frame
 		std::ofstream(alone) << game.substr(game.find("<demo>"), game.find("</demo>") + 7 - game.find("<demo>")) << '\n';
 	}
 	std::ostringstream out;
-	CHECK(playFrames("descriptions/pong.xml", parseCommandLine({ "pong", "--frames", "600", "--keys", alone.string() }), out) == EXIT_SUCCESS);
+	CHECK(playFrames("descriptions/volley.xml", parseCommandLine({ "volley", "--frames", "600", "--keys", alone.string() }), out) == EXIT_SUCCESS);
 	INFO(out.str());
 	CHECK(out.str().find("played 600 frames") != std::string::npos);
 
 	// A file with no <demo> says so.
 	std::ostringstream none;
-	CHECK(playFrames("descriptions/pong.xml", parseCommandLine({ "pong", "--frames", "10", "--keys", "descriptions/pong.xml" }), none) == EXIT_FAILURE);
+	CHECK(playFrames("descriptions/volley.xml", parseCommandLine({ "volley", "--frames", "10", "--keys", "descriptions/volley.xml" }), none) == EXIT_FAILURE);
 	CHECK(none.str().find("has no <demo>") != std::string::npos);
 
 	std::filesystem::remove(recorded);
@@ -519,7 +519,7 @@ TEST_CASE("keys plays back what record recorded and ends the same", "[cli][frame
 
 TEST_CASE("describe writes the state and every object in play as XML", "[cli][dump]")
 {
-	Game game{ readGame("descriptions/pong.xml", XmlBackend::TinyXml2) };
+	Game game{ readGame("descriptions/volley.xml", XmlBackend::TinyXml2) };
 	Engine engine(game, WindowBackend::None, AudioBackend::None);
 	engine.handleKeyPressed(KeyCode::Num1);
 	engine.handleKeyReleased(KeyCode::Num1);
@@ -547,17 +547,17 @@ TEST_CASE("describe writes the state and every object in play as XML", "[cli][du
 
 TEST_CASE("dump writes what frames played into a file its schema passes", "[cli][dump]")
 {
-	CHECK(parseCommandLine({ "pong", "--frames", "10", "--dump", "d.xml" }).dump == "d.xml");
-	CHECK(parseCommandLine({ "pong", "--frames", "10", "--dump", "d.xml", "--dump-every", "5" }).dumpEvery == 5);
-	CHECK_THROWS_AS(parseCommandLine({ "pong", "--dump", "d.xml" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "pong", "--frames", "10", "--dump-every", "5" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "pong", "--frames", "10", "--dump", "d.xml", "--dump-every", "0" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "pong", "--frames", "10", "--dump", "a.xml", "--dump", "b.xml" }), CliError);
+	CHECK(parseCommandLine({ "volley", "--frames", "10", "--dump", "d.xml" }).dump == "d.xml");
+	CHECK(parseCommandLine({ "volley", "--frames", "10", "--dump", "d.xml", "--dump-every", "5" }).dumpEvery == 5);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--dump", "d.xml" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--frames", "10", "--dump-every", "5" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--frames", "10", "--dump", "d.xml", "--dump-every", "0" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--frames", "10", "--dump", "a.xml", "--dump", "b.xml" }), CliError);
 	CHECK(usageText().find("--dump-every") != std::string::npos);
 
 	const std::filesystem::path file = std::filesystem::temp_directory_path() / scratchName("xge_dump.xml");
 	std::ostringstream out;
-	CHECK(playFrames("descriptions/pong.xml", parseCommandLine({ "pong", "--frames", "100", "--seed", "3", "--dump", file.string(), "--dump-every", "30" }), out) == EXIT_SUCCESS);
+	CHECK(playFrames("descriptions/volley.xml", parseCommandLine({ "volley", "--frames", "100", "--seed", "3", "--dump", file.string(), "--dump-every", "30" }), out) == EXIT_SUCCESS);
 	const std::string text = [&] { std::ifstream in(file); return fileText(in); }();
 	INFO(text);
 	CHECK(text.find("<frame>30</frame>") != std::string::npos);
@@ -637,10 +637,10 @@ TEST_CASE("the help options ask for the usage", "[cli]")
 TEST_CASE("a bare name gets .xml and is found in the working directory", "[cli]")
 {
 	TempWorkingDirectory work;
-	TempWorkingDirectory::touch("pong.xml");
+	TempWorkingDirectory::touch("volley.xml");
 
-	CHECK(findGameFile("pong") == "pong.xml");
-	CHECK(findGameFile("pong.xml") == "pong.xml");
+	CHECK(findGameFile("volley") == "volley.xml");
+	CHECK(findGameFile("volley.xml") == "volley.xml");
 }
 
 TEST_CASE("a game is found in the games directory last", "[cli]")
@@ -655,30 +655,30 @@ TEST_CASE("a game is found in the games directory last", "[cli]")
 TEST_CASE("the working directory wins over the games directory", "[cli]")
 {
 	TempWorkingDirectory work;
-	TempWorkingDirectory::touch("pong.xml");
-	TempWorkingDirectory::touch("games/descriptions/pong.xml");
+	TempWorkingDirectory::touch("volley.xml");
+	TempWorkingDirectory::touch("games/descriptions/volley.xml");
 
-	CHECK(findGameFile("pong") == "pong.xml");
+	CHECK(findGameFile("volley") == "volley.xml");
 }
 
 TEST_CASE("a path as given wins over the working and games directories", "[cli]")
 {
 	TempWorkingDirectory work;
-	TempWorkingDirectory::touch("mine/pong.xml");
-	TempWorkingDirectory::touch("pong.xml");
-	TempWorkingDirectory::touch("games/descriptions/pong.xml");
+	TempWorkingDirectory::touch("mine/volley.xml");
+	TempWorkingDirectory::touch("volley.xml");
+	TempWorkingDirectory::touch("games/descriptions/volley.xml");
 
-	CHECK(std::filesystem::path(findGameFile("mine/pong.xml")) == std::filesystem::path("mine") / "pong.xml");
-	CHECK(std::filesystem::path(findGameFile("mine/pong")) == std::filesystem::path("mine") / "pong.xml");
+	CHECK(std::filesystem::path(findGameFile("mine/volley.xml")) == std::filesystem::path("mine") / "volley.xml");
+	CHECK(std::filesystem::path(findGameFile("mine/volley")) == std::filesystem::path("mine") / "volley.xml");
 }
 
 TEST_CASE("a path that is not there falls back to the file name", "[cli]")
 {
 	TempWorkingDirectory work;
-	TempWorkingDirectory::touch("pong.xml");
+	TempWorkingDirectory::touch("volley.xml");
 	TempWorkingDirectory::touch("games/descriptions/brickbat.xml");
 
-	CHECK(findGameFile("nowhere/pong.xml") == "pong.xml");
+	CHECK(findGameFile("nowhere/volley.xml") == "volley.xml");
 	CHECK(std::filesystem::path(findGameFile("nowhere/brickbat.xml")) == std::filesystem::path("games") / "descriptions" / "brickbat.xml");
 }
 
@@ -700,18 +700,18 @@ TEST_CASE("a game that is nowhere is an error naming the file", "[cli]")
 
 TEST_CASE("picture draws the last frame frames played into a PNG", "[cli][picture]")
 {
-	CHECK(parseCommandLine({ "pong", "--frames", "10", "--picture", "p.png" }).picture == "p.png");
-	CHECK_THROWS_AS(parseCommandLine({ "pong", "--picture", "p.png" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "pong", "--frames", "10", "--picture", "a.png", "--picture", "b.png" }), CliError);
+	CHECK(parseCommandLine({ "volley", "--frames", "10", "--picture", "p.png" }).picture == "p.png");
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--picture", "p.png" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--frames", "10", "--picture", "a.png", "--picture", "b.png" }), CliError);
 	CHECK(usageText().find("--picture") != std::string::npos);
 
 	const std::filesystem::path file = std::filesystem::temp_directory_path() / scratchName("xge_picture.png");
 	std::ostringstream out;
-	REQUIRE(playFrames("descriptions/pong.xml", parseCommandLine({ "pong", "--frames", "30", "--seed", "1", "--picture", file.string() }), out) == EXIT_SUCCESS);
+	REQUIRE(playFrames("descriptions/volley.xml", parseCommandLine({ "volley", "--frames", "30", "--seed", "1", "--picture", file.string() }), out) == EXIT_SUCCESS);
 
-	// Read back, it is Pong's window: its size times its scale, its
+	// Read back, it is Volley's window: its size times its scale, its
 	// background in the corner, and something drawn on it.
-	Game game{ readGame("descriptions/pong.xml", XmlBackend::Xerces) };
+	Game game{ readGame("descriptions/volley.xml", XmlBackend::Xerces) };
 	const WindowDesc& window = game.getWindowDesc();
 	const std::shared_ptr<const Bitmap> picture = std::make_shared<const Bitmap>(readPictureFile(file.string()));
 	const int scale = std::max(1, window.scale);

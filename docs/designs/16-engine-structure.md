@@ -10,7 +10,7 @@ The language had a pass that asked of every word whether it was needed. The C++ 
 
 | Thing | Found |
 |---|---|
-| One `Object` | 4,736 bytes, whatever it is. A Pong ball carries a card holder (776 bytes), a hand (192), cell-map state (184) and key-drive state (224) |
+| One `Object` | 4,736 bytes, whatever it is. A Volley ball carries a card holder (776 bytes), a hand (192), cell-map state (184) and key-drive state (224) |
 | One object as written (`WrittenObject`) | 14,600 bytes |
 | One command as written (`WrittenCommand`) | 3,328 bytes: 61 fields shared by every verb, most of them empty for any one (2,496 after CR7, each verb's own). A `Command` is 184 |
 | Pictures | Rows, SVGs and sheet cells are already drawn once per description (`drawOnce`), so Prism Fall's 58 objects hold 17 pictures. Lines and polygons are drawn per object; circles, rectangles and texts are drawn again each time a window asks. Five caches share them: `drawOnce`, the flips, the open sheets, each `Turnable`'s turned pictures and a static map of image files |
@@ -24,7 +24,7 @@ The language had a pass that asked of every word whether it was needed. The C++ 
 
 | Game | Objects | Pictures held | Picture KB | Textures | Textures built | KB built |
 |---|---|---|---|---|---|---|
-| Pong | 29 | 0 | 0 | 29 | 32 | 1,310 |
+| Volley | 29 | 0 | 0 | 29 | 32 | 1,310 |
 | the maze chase | 777 | 35 | 85 | 777 | 1,037 | 1,445 |
 | Klondike | 76 | 55 | 2,903 | 76 | 76 | 3,938 |
 

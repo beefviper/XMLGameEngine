@@ -29,7 +29,7 @@ output/Debug/xgecli lilyrun     # -w window, -x xml, -a audio libraries
 
 `BUILD_TESTING` turns every backend on. Backend code is compiled behind `XGE_WITH_<NAME>`, so build with no options as well when you touch the factories, `cli.cpp` or `session_options.cpp`. The rest is in [Building](docs/reference/engine.md#building).
 
-The programs make `games/` their working directory, so paths in a game file (`assets/paddle.jpg`) and in a test (`descriptions/pong.xml`) are relative to it.
+The programs make `games/` their working directory, so paths in a game file (`assets/paddle.jpg`) and in a test (`descriptions/volley.xml`) are relative to it.
 
 ## Rules
 

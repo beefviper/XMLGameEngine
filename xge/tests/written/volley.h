@@ -1,9 +1,9 @@
-// pong.h
+// volley.h
 // XML Game Engine
 // author: beefviper
 // date: Nov 24, 2026
 //
-// What pong.xml written out must do, whoever wrote it, run on the one
+// What volley.xml written out must do, whoever wrote it, run on the one
 // windows-cpp writes (test_written_games.cpp): the title's choices, the
 // serve, the bounces, the paddles, the points, a pause, game over, the
 // computer and the kept choices. It shares no code with the engine, so
@@ -22,14 +22,14 @@
 #include <string>
 #include <utility>
 
-template <typename Pong>
-void pong_plays()
+template <typename Volley>
+void volley_plays()
 {
 	using Key = sf::Keyboard::Key;
 	using Catch::Matchers::WithinAbs;
-	using Screen = decltype(std::declval<const Pong&>().screen());
-	using Sound = typename decltype(std::declval<Pong&>().takeSounds())::value_type;
-	using Look = decltype(std::declval<Pong&>().computer.look);
+	using Screen = decltype(std::declval<const Volley&>().screen());
+	using Sound = typename decltype(std::declval<Volley&>().takeSounds())::value_type;
+	using Look = decltype(std::declval<Volley&>().computer.look);
 
 	constexpr float width = 1280;
 	constexpr float height = 720;
@@ -41,17 +41,17 @@ void pong_plays()
 	constexpr float ballSpeed = 540;
 	constexpr float sixtieth = 1.0f / 60; // a step at 60 frames a second
 
-	const auto tap = [](Pong& game, Key key)
+	const auto tap = [](Volley& game, Key key)
 	{
 		game.key(key, true);
 		game.key(key, false);
 	};
-	const auto frames = [](Pong& game, int count)
+	const auto frames = [](Volley& game, int count)
 	{
 		for (int i = 0; i < count; ++i) { game.frame(sixtieth); }
 	};
 	const auto speedOf = [](const auto& ball) { return std::hypot(ball.velocity.x, ball.velocity.y); };
-	const auto heard = [](Pong& game, Sound sound)
+	const auto heard = [](Volley& game, Sound sound)
 	{
 		const auto sounds = game.takeSounds();
 		return std::find(sounds.begin(), sounds.end(), sound) != sounds.end();
@@ -59,14 +59,14 @@ void pong_plays()
 	// Playing against the computer.
 	const auto playing = [&](unsigned seed)
 	{
-		Pong game(seed);
+		Volley game(seed);
 		tap(game, Key::Num1);
 		return game;
 	};
 
 	SECTION("the title chooses who plays and how well")
 	{
-		Pong game(1);
+		Volley game(1);
 		CHECK(game.screen() == Screen::Title);
 		CHECK(game.computer.look == Look::Easy);
 		tap(game, Key::D);
@@ -80,7 +80,7 @@ void pong_plays()
 		CHECK(game.screen() == Screen::Playing);
 		CHECK(game.people == 2);
 
-		Pong other(1);
+		Volley other(1);
 		tap(other, Key::Numpad1);
 		CHECK(other.screen() == Screen::Playing);
 		CHECK(other.people == 1);
@@ -90,7 +90,7 @@ void pong_plays()
 	{
 		for (unsigned seed = 0; seed < 50; ++seed)
 		{
-			const Pong game(seed);
+			const Volley game(seed);
 			CHECK(game.ball.position.x == width / 2 - ballSize / 2);
 			CHECK(game.ball.position.y == height / 2 - ballSize / 2);
 			CHECK_THAT(speedOf(game.ball), WithinAbs(ballSpeed, 0.01));
@@ -100,7 +100,7 @@ void pong_plays()
 
 	SECTION("the ball bounces off the top and the bottom")
 	{
-		Pong game = playing(1);
+		Volley game = playing(1);
 		game.takeSounds();
 		game.ball.position = { 600, 4 };
 		game.ball.velocity = { 180, -360 };
@@ -116,7 +116,7 @@ void pong_plays()
 
 	SECTION("a paddle sends the ball back, steeper off its ends, faster on the fourth hit")
 	{
-		Pong game = playing(1);
+		Volley game = playing(1);
 		game.takeSounds();
 		const auto hitLeft = [&](float offset)
 		{
@@ -146,7 +146,7 @@ void pong_plays()
 
 	SECTION("a paddle stops at the top and the bottom")
 	{
-		Pong game = playing(1);
+		Volley game = playing(1);
 		game.ball.velocity = {};
 		game.key(Key::W, true);
 		frames(game, 200);
@@ -162,7 +162,7 @@ void pong_plays()
 
 	SECTION("past a paddle is a point to the other side and a new serve")
 	{
-		Pong game = playing(1);
+		Volley game = playing(1);
 		game.ball.position = { 3, 100 };
 		game.ball.velocity = { -540, 0 };
 		game.ball.hits = 5;
@@ -181,7 +181,7 @@ void pong_plays()
 
 	SECTION("eleven ends the game, and Space starts a new one from the title")
 	{
-		Pong game = playing(1);
+		Volley game = playing(1);
 		game.paddle1.score = 10;
 		game.ball.position = { width - ballSize - 3, 100 };
 		game.ball.velocity = { 540, 0 };
@@ -200,7 +200,7 @@ void pong_plays()
 
 	SECTION("a pause stops play, and a paddle key held through it moves again")
 	{
-		Pong game = playing(1);
+		Volley game = playing(1);
 		game.ball.velocity = {};
 		game.key(Key::S, true);
 		frames(game, 2);
@@ -218,14 +218,14 @@ void pong_plays()
 
 	SECTION("Up and Down move the right paddle only for two players")
 	{
-		Pong one = playing(1);
+		Volley one = playing(1);
 		one.ball.position = { 100, one.paddle2.position.y + paddleHeight / 2 - ballSize / 2 };
 		one.ball.velocity = {};
 		one.key(Key::Up, true);
 		frames(one, 10);
 		CHECK(one.paddle2.position.y == height / 2 - paddleHeight / 2);
 
-		Pong two(1);
+		Volley two(1);
 		tap(two, Key::Num2);
 		two.ball.velocity = {};
 		two.key(Key::Up, true);
@@ -238,13 +238,13 @@ void pong_plays()
 
 	SECTION("the computer follows the ball; smart waits in the middle until it comes")
 	{
-		Pong easy = playing(1);
+		Volley easy = playing(1);
 		easy.ball.position = { 300, 50 };
 		easy.ball.velocity = {};
 		frames(easy, 100);
 		CHECK(easy.paddle2.position.y < 50);
 
-		Pong smart(1);
+		Volley smart(1);
 		tap(smart, Key::D);
 		tap(smart, Key::Num1);
 		smart.ball.position = { 300, 50 };
@@ -260,10 +260,10 @@ void pong_plays()
 
 	SECTION("how well the computer plays is kept from one game to the next")
 	{
-		const std::filesystem::path file = std::filesystem::temp_directory_path() / "xge_test_pong_kept.txt";
+		const std::filesystem::path file = std::filesystem::temp_directory_path() / "xge_test_volley_kept.txt";
 		std::filesystem::remove(file);
 
-		Pong game(1);
+		Volley game(1);
 		game.keepIn(file.string());
 		tap(game, Key::D);
 		tap(game, Key::Num1);
@@ -272,7 +272,7 @@ void pong_plays()
 		tap(game, Key::Space);
 		CHECK(game.computer.look == Look::Smart);
 
-		Pong next(1);
+		Volley next(1);
 		next.keepIn(file.string());
 		CHECK(next.computer.look == Look::Smart);
 		CHECK(next.computer.level == 2);
@@ -283,7 +283,7 @@ void pong_plays()
 	{
 		for (unsigned seed = 0; seed < 5; ++seed)
 		{
-			Pong game = playing(seed);
+			Volley game = playing(seed);
 			int games = 0;
 			for (int frame = 0; frame < 9000; ++frame)
 			{

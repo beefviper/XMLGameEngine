@@ -16,7 +16,7 @@ using namespace xge;
 
 TEST_CASE("parseVariableReference recognizes an owner.variable reference", "[object_variables]")
 {
-	// pong.xml: score1/score2's <number> - a single "owner.variable".
+	// volley.xml: score1/score2's <number> - a single "owner.variable".
 	SECTION("paddle1.score")
 	{
 		auto binding = parseVariableReference("paddle1.score");

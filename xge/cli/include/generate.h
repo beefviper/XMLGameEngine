@@ -24,7 +24,7 @@ namespace xge
 
 	struct GenerateRequest
 	{
-		std::filesystem::path gameFile;      // the game (games/descriptions/pong.xml)
+		std::filesystem::path gameFile;      // the game (games/descriptions/volley.xml)
 		std::string target;                  // the generator ("engine-cpp")
 		std::filesystem::path generators;    // the folder holding a folder of stylesheets per target (games/generators/)
 		std::filesystem::path dataFolder;    // where the game's assets/ are looked for (games/)
@@ -45,7 +45,7 @@ namespace xge
 	bool canGenerate() noexcept;
 
 	// The name of the C++ function a generated program's data is: the game
-	// file's name in camel case and "Game" (pong_min.xml is pongMinGame).
+	// file's name in camel case and "Game" (volley_min.xml is volleyMinGame).
 	std::string gameFunctionName(const std::filesystem::path& gameFile);
 
 	// Turns a game into a program with the target's stylesheet

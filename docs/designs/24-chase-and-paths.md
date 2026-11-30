@@ -33,7 +33,7 @@
 
 ## Computer players
 
-- Baseline and Pong need a computer player. **A state's `<computer>`:** conditions whose commands are `<hold button>`; every one is tested each frame and the engine presses keys as a person would (`Engine::playComputer`). A second person could take its place, and no verbs are new.
+- Baseline and Volley need a computer player. **A state's `<computer>`:** conditions whose commands are `<hold button>`; every one is tested each frame and the engine presses keys as a person would (`Engine::playComputer`). A second person could take its place, and no verbs are new.
 - What made it possible: a condition reads an object's live numbers (`x`, `velocity.x`) when it has no variable of that name.
 - Rejected: AI verbs on the object (a second vocabulary), a script of moves (a program), the demo stream (cannot react).
 - Board games search instead ([board games](26-board-games.md#the-computer)). Open: a reaction delay.

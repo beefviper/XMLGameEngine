@@ -124,11 +124,11 @@ TEST_CASE("a store holds a part for only the objects given one, in object order"
 
 TEST_CASE("only the objects that hold others have a holder part", "[store]")
 {
-	// Pong holds nothing: no holder parts at all.
+	// Volley holds nothing: no holder parts at all.
 	{
-		played::Played pong("descriptions/pong.xml");
-		CHECK(pong.game.parts().holders.size() == 0);
-		CHECK_FALSE(pong.game.isHolder(pong.get("ball")));
+		played::Played volley("descriptions/volley.xml");
+		CHECK(volley.game.parts().holders.size() == 0);
+		CHECK_FALSE(volley.game.isHolder(volley.get("ball")));
 	}
 
 	// Klondike's piles are holders; its cards are not.
@@ -145,28 +145,28 @@ TEST_CASE("only the objects that hold others have a holder part", "[store]")
 
 TEST_CASE("a part a key gives is added on the first press, and a reset takes it away", "[store]")
 {
-	played::Played pong("descriptions/pong.xml");
-	pong.tap(KeyCode::Num2);
-	pong.frames(1);
-	REQUIRE(pong.state() == "playing");
-	const ObjectId paddle = pong.get("paddle2").id;
-	CHECK_FALSE(pong.game.parts().drives.has(paddle));
+	played::Played volley("descriptions/volley.xml");
+	volley.tap(KeyCode::Num2);
+	volley.frames(1);
+	REQUIRE(volley.state() == "playing");
+	const ObjectId paddle = volley.get("paddle2").id;
+	CHECK_FALSE(volley.game.parts().drives.has(paddle));
 
-	pong.engine.handleKeyPressed(KeyCode::Down);
-	pong.frames(2);
-	REQUIRE(pong.game.parts().drives.has(paddle));
+	volley.engine.handleKeyPressed(KeyCode::Down);
+	volley.frames(2);
+	REQUIRE(volley.game.parts().drives.has(paddle));
 	// Nothing drives the ball, ever.
-	CHECK_FALSE(pong.game.parts().drives.has(pong.get("ball").id));
+	CHECK_FALSE(volley.game.parts().drives.has(volley.get("ball").id));
 
-	pong.game.resetObject("paddle2");
-	CHECK_FALSE(pong.game.parts().drives.has(paddle));
+	volley.game.resetObject("paddle2");
+	CHECK_FALSE(volley.game.parts().drives.has(paddle));
 }
 
 TEST_CASE("only an object whose keys pick up held items has a hand part", "[store]")
 {
 	{
-		played::Played pong("descriptions/pong.xml");
-		CHECK(pong.game.parts().hands.size() == 0);
+		played::Played volley("descriptions/volley.xml");
+		CHECK(volley.game.parts().hands.size() == 0);
 	}
 	played::Played klondike("descriptions/klondike.xml");
 	CHECK(klondike.game.isHand(klondike.get("hand")));
@@ -176,8 +176,8 @@ TEST_CASE("only an object whose keys pick up held items has a hand part", "[stor
 TEST_CASE("only an object written with <maze> has a maze part", "[store]")
 {
 	{
-		played::Played pong("descriptions/pong.xml");
-		CHECK(pong.game.parts().mazes.size() == 0);
+		played::Played volley("descriptions/volley.xml");
+		CHECK(volley.game.parts().mazes.size() == 0);
 	}
 	played::Played crumbs("descriptions/crumbs.xml");
 	CHECK(crumbs.game.mazeOf(crumbs.get("playing.mouse")) != nullptr);
@@ -187,9 +187,9 @@ TEST_CASE("only an object written with <maze> has a maze part", "[store]")
 TEST_CASE("only a piece of a cell map, a chain or a shape has a cell part", "[store]")
 {
 	{
-		played::Played pong("descriptions/pong.xml");
-		CHECK(pong.game.parts().cells.size() == 0);
-		CHECK_FALSE(pong.game.isShape(pong.get("ball")));
+		played::Played volley("descriptions/volley.xml");
+		CHECK(volley.game.parts().cells.size() == 0);
+		CHECK_FALSE(volley.game.isShape(volley.get("ball")));
 	}
 	// Crumbs' maze is a map of tiles, not of cells.
 	{
@@ -204,10 +204,10 @@ TEST_CASE("only a piece of a cell map, a chain or a shape has a cell part", "[st
 TEST_CASE("board moves, a swing and a light's pasts are parts of only the objects that have them", "[store]")
 {
 	{
-		played::Played pong("descriptions/pong.xml");
-		CHECK(pong.game.parts().moves.size() == 0);
-		CHECK(pong.game.parts().swings.size() == 0);
-		CHECK(pong.game.parts().lightPasts.size() == 0);
+		played::Played volley("descriptions/volley.xml");
+		CHECK(volley.game.parts().moves.size() == 0);
+		CHECK(volley.game.parts().swings.size() == 0);
+		CHECK(volley.game.parts().lightPasts.size() == 0);
 	}
 	{
 		played::Played checkers("descriptions/checkers.xml");
@@ -221,9 +221,9 @@ TEST_CASE("board moves, a swing and a light's pasts are parts of only the object
 TEST_CASE("a path under way is a part of only the objects flying one", "[store][paths]")
 {
 	{
-		played::Played pong("descriptions/pong.xml");
-		pong.frames(60);
-		CHECK(pong.game.parts().onPaths.size() == 0);
+		played::Played volley("descriptions/volley.xml");
+		volley.frames(60);
+		CHECK(volley.game.parts().onPaths.size() == 0);
 	}
 	played::Played swarm("descriptions/swarmdive.xml");
 	swarm.tap(KeyCode::Num1);

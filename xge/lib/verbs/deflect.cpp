@@ -33,7 +33,7 @@ namespace xge
 	// How far the object's middle is from the middle of the touched side, as
 	// a share of half that side's length (-1 at one end, 1 at the other, held
 	// there past the ends), times maxDegrees, is the angle away from straight
-	// back out, towards the end it hit nearer to: off a Pong paddle's top
+	// back out, towards the end it hit nearer to: off a Volley paddle's top
 	// half the ball goes back up, off its bottom half down.
 	static void deflect(Object& object, const Object& other, Edge edge, float maxDegrees)
 	{

@@ -80,7 +80,7 @@
   </xsl:template>
 
   <!-- A name in the game as a C++ name: its words (split at anything not a
-       letter or a digit) run together in camel case, so pong_min is pongMin,
+       letter or a digit) run together in camel case, so volley_min is volleyMin,
        and never starting with a digit. -->
   <xsl:template name="camel">
     <xsl:param name="name" />

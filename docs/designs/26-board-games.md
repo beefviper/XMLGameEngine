@@ -59,7 +59,7 @@ Turn games on cells. Maps of cells already knew which piece is where; missing we
 - **It thinks beside the game:** in a window the search runs on a thread on a copied board, so the player's move is drawn first. With no window it runs in the frame, so tests replay the same.
 - A piece put in the same frame was once missed from the copied board, and Tic-Tac-Toe's smart level could lose; fixed.
 - **Along a route** (backgammon) the search is of the turn, not of moves ahead: every way to play the dice that uses as many as the rules want, each final board weighed for the race (pips still to go, the other's counted again for a hit), points held (more in the home six), and each lone piece by how many of the other's 36 rolls hit it times what it would lose. The other's rolls are averaged by a table of how many rolls reach each distance, not by searching its moves: cheap, and enough to play sensibly. Asked for no move (dice not rolled, or none fits) it presses the button where it is, which rolls or passes.
-- Pong's levels are plain `<computer>` conditions with no search; a paddle at the top must not reach a corner-to-corner ball.
+- Volley's levels are plain `<computer>` conditions with no search; a paddle at the top must not reach a corner-to-corner ball.
 
 ## Open
 

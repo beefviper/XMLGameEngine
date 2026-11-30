@@ -30,9 +30,9 @@ namespace xge
 	// What the command line asked for.
 	struct CliOptions
 	{
-		// The game as given (a name like "pong", or a file or path like
-		// "pong.xml"), not yet looked for on disk - see findGameFile().
-		std::string game = "pong";
+		// The game as given (a name like "volley", or a file or path like
+		// "volley.xml"), not yet looked for on disk - see findGameFile().
+		std::string game = "volley";
 
 		// What this program was built with, the first of them (SFML 3, Xerces and
 		// SFML 3's sound unless they were left out; see options.cmake).
@@ -88,10 +88,10 @@ namespace xge
 
 	// Reads the arguments (without the program name):
 	//
-	//   pong                   a single bare argument is the game, as it
-	//                          always was ("pong", "pong.xml", "a/b/pong.xml")
-	//   -g pong  -gpong        the game, same as the bare argument
-	//   --game pong
+	//   volley                 a single bare argument is the game, as it
+	//                          always was ("volley", "volley.xml", "a/b/volley.xml")
+	//   -g volley  -gvolley    the game, same as the bare argument
+	//   --game volley
 	//   -w sfml3 -wsfml3       the window library: sfml3 (default), raylib, sdl2, opengl,
 	//                          vulkan, direct3d9, direct3d10, direct3d11, direct3d12 (Windows)
 	//   --window sfml3
@@ -118,15 +118,15 @@ namespace xge
 	//   -h  --help             show the usage and exit
 	//
 	// A short option takes its value attached or after a space; a long option
-	// needs the space ("--game=pong" is an error, not accepted). Backend names
+	// needs the space ("--game=volley" is an error, not accepted). Backend names
 	// are not case sensitive. Each option may be given once, and so may the
-	// game, whether bare or with -g/--game. With no game at all it is "pong".
+	// game, whether bare or with -g/--game. With no game at all it is "volley".
 	//
 	// Throws CliError for anything it cannot use. Does not look at the disk.
 	CliOptions parseCommandLine(const std::vector<std::string>& args);
 
 	// Finds the game file for a name or path from the command line. A name
-	// with no extension gets ".xml" added ("pong" is "pong.xml"); anything
+	// with no extension gets ".xml" added ("volley" is "volley.xml"); anything
 	// else is used as given. It is looked for, in this order:
 	//
 	//   1. exactly as given (a path, or a name in the current directory)
@@ -159,8 +159,8 @@ namespace xge
 
 	// Loads each game file as for play (the reader, then the engine with a
 	// null window and no sound, so sizes and the positions made from them are
-	// worked out too), and writes a line each to `out`: "pong.xml: ok", or
-	// "pong.xml: " and what stopped it. What the libraries say while reading is
+	// worked out too), and writes a line each to `out`: "volley.xml: ok", or
+	// "volley.xml: " and what stopped it. What the libraries say while reading is
 	// not shown; warnings still go to std::cerr. Gives back how many failed.
 	int checkGames(const std::vector<std::string>& files, XmlBackend xml, std::ostream& out);
 

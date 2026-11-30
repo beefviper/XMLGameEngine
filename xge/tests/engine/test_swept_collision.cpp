@@ -145,7 +145,7 @@ TEST_CASE("the bullet also hits a cell in the middle of the block, not just the 
 
 TEST_CASE("the rest of the step is played after a bounce", "[swept_collision]")
 {
-	Game game{ "descriptions/pong.xml" };
+	Game game{ "descriptions/volley.xml" };
 	game.setCurrentState("playing");
 
 	Object& ball = game.object("ball");
@@ -168,7 +168,7 @@ TEST_CASE("the rest of the step is played after a bounce", "[swept_collision]")
 
 TEST_CASE("a ball fast enough to pass the paddle in one step bounces off it instead", "[swept_collision]")
 {
-	Game game{ "descriptions/pong.xml" };
+	Game game{ "descriptions/volley.xml" };
 	game.setCurrentState("playing");
 
 	Object& ball = game.object("ball");

@@ -9,7 +9,7 @@
 // brackets) still works beside it, and both must give the same number. Then what each mistake says, the
 // printed form, a divisor of 0 (a load error, and a warning instead once the
 // game is running), both schema checkers against the same good and bad files,
-// and the two shipped games written with it (Pong's and Brickbat's titles),
+// and the two shipped games written with it (Volley's and Brickbat's titles),
 // against real xge::Games.
 //
 // Small games are written to a scratch file and loaded by a real xge::Game;
@@ -432,7 +432,7 @@ namespace
 		auto weak = XmlDocumentFactory::create(XmlBackend::TinyXml2);
 		REQUIRE(weak->load(scratch.path.string()));
 		XsdLiteValidator validator;
-		REQUIRE(validator.loadSchema(findSchema("descriptions/pong.xml", "../xgedef.xsd").string(), XmlBackend::TinyXml2));
+		REQUIRE(validator.loadSchema(findSchema("descriptions/volley.xml", "../xgedef.xsd").string(), XmlBackend::TinyXml2));
 		verdict.weakAccepts = validator.validate(*weak->getRootElement());
 		verdict.weakMessage = validator.getErrorMessage();
 
@@ -442,12 +442,12 @@ namespace
 		return verdict;
 	}
 
-	// pong.xml with its title's <x> replaced by `value` (the whole
+	// volley.xml with its title's <x> replaced by `value` (the whole
 	// <x>...</x> element's inner text). The title is the main menu's own, so
 	// it is written inside that state.
-	std::string pongTitleX(const std::string& value)
+	std::string volleyTitleX(const std::string& value)
 	{
-		std::string xml = readFile("descriptions/pong.xml");
+		std::string xml = readFile("descriptions/volley.xml");
 		const std::string open = "<x>\n              ";
 		const std::string close = "\n            </x>";
 		const auto from = xml.find(open);
@@ -466,14 +466,14 @@ TEST_CASE("both schema checkers accept every spelling", "[formulas][schema]")
 	const std::string drawn = "<random><min><add><value>1</value><value>2</value></add></min><max>9</max></random>";
 	for (const std::string& value : { std::string("window.width.center - title.width / 2"), kFormula, picked, drawn })
 	{
-		// kFormula uses the variables w and xoffset, which pong does not have; the
+		// kFormula uses the variables w and xoffset, which volley does not have; the
 		// schema does not look at names, only at shape.
-		const Verdict verdict = judge(pongTitleX(value));
+		const Verdict verdict = judge(volleyTitleX(value));
 		CHECK(verdict.weakAccepts);
 		CHECK(verdict.strongAccepts);
 	}
 
-	for (const char* file : { "descriptions/pong.xml", "descriptions/brickbat.xml" })
+	for (const char* file : { "descriptions/volley.xml", "descriptions/brickbat.xml" })
 	{
 		const Verdict verdict = judge(readFile(file));
 		CHECK(verdict.weakAccepts);
@@ -504,7 +504,7 @@ TEST_CASE("both schema checkers turn away the same mistakes in an operation", "[
 	{
 		DYNAMIC_SECTION(mistake.what)
 		{
-			const Verdict verdict = judge(pongTitleX(mistake.value));
+			const Verdict verdict = judge(volleyTitleX(mistake.value));
 
 			CHECK_FALSE(verdict.weakAccepts);
 			CHECK_THAT(verdict.weakMessage, ContainsSubstring(mistake.weakSays));
@@ -522,9 +522,9 @@ namespace
 	}
 }
 
-TEST_CASE("Pong's title is placed by an operation on its own size", "[formulas][games]")
+TEST_CASE("Volley's title is placed by an operation on its own size", "[formulas][games]")
 {
-	Game game{ "descriptions/pong.xml" };
+	Game game{ "descriptions/volley.xml" };
 	Object& title = game.object("title");
 
 	// Known when the game loads, from the text as drawn.

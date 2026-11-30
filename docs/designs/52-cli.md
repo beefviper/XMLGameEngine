@@ -22,8 +22,8 @@ xgecli [game] [options]
   -h, --help
 ```
 
-- The simplest use stays the simplest: `xgecli pong`, `xgecli pong.xml`, or nothing (runs `pong`). Every option is optional; defaults match the C++ defaults.
-- A short option takes its value attached or spaced (`-gpong`, `-g pong`); a long one needs the space (`--game pong`; `--game=pong` is an error that says so, the author prefers the spaced form).
+- The simplest use stays the simplest: `xgecli volley`, `xgecli volley.xml`, or nothing (runs `volley`). Every option is optional; defaults match the C++ defaults.
+- A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a long one needs the space (`--game volley`; `--game=volley` is an error that says so, the author prefers the spaced form).
   - Names are not case sensitive.
   - A repeated option or game is an error (not "last wins": a quiet way to run the wrong backend); unknown option or backend errors list the valid names.
   - A value starting with `-` is never taken as the previous option's value.
@@ -44,4 +44,4 @@ xgecli [game] [options]
 - **Playing keys back** (`--keys`): the file is a `<demo>`, the format `--record` already writes, so a person's recording is an agent's input and the other way round; no second key format. A game file is taken too (its `<demo>` is a child of the root), so `--record` then `--keys` on the same file needs nothing in between. `Engine::replay` starts a new game from the demo's seed, as `record()` started the one recorded, and presses each key at the start of its frame, where a window's key would have been handled. The demo's seed is the only one that replays it, so `--seed` with it is refused.
 - **Dumping** (`--dump`, `Game::describe`): XML because the project's tools are XML, so a dump is read with the same libraries and checked with a schema of its own (`games/xgedump.xsd`). Numbers are element content and names are attributes, as in a game file. It holds what is in play only, the things a player could see, not every field of `Object`: a test that compares whole dumps would freeze every game, so none is kept.
 - **The picture** (`--picture`): a `PictureWindow` the engine draws into, from the pictures every window shows, at the game's size times its `<scale>`, written as a PNG with plutovg (already there for text). It is not a `-w` choice: it has no keys and no screen, so it only goes with `--frames`, and it draws once, at the end, so a long run costs nothing extra. One picture rather than one per frame: an agent looks at a moment, and a dump says what changed between moments.
-- Rejected: `-g` for generate (it is the game); `--game=pong`; last-one-wins; short backend aliases (`sfml`, `xerxes`).
+- Rejected: `-g` for generate (it is the game); `--game=volley`; last-one-wins; short backend aliases (`sfml`, `xerxes`).

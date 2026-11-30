@@ -12,9 +12,9 @@
      Run by xgecli (xge/cli/source/generate.cpp) with libxslt, after
      the engine has read and checked the game, or by hand:
 
-       xsltproc -o pong_min-engine-cpp/manifest.xml
-         - -stringparam name pong_min - -stringparam function pongMinGame
-         games/generators/engine-cpp/generate.xsl games/descriptions/pong_min.xml
+       xsltproc -o volley_min-engine-cpp/manifest.xml
+         - -stringparam name volley_min - -stringparam function volleyMinGame
+         games/generators/engine-cpp/generate.xsl games/descriptions/volley_min.xml
 
      (with "- -" written as two dashes). It writes the program's own files
      with EXSLT's exsl:document, relative to the output named: source/<game>.cpp
@@ -34,8 +34,8 @@
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />
 
-  <!-- The program's name (pong_min), the game file it is made from
-       (pong_min.xml), the C++ function that returns the game (pongMinGame),
+  <!-- The program's name (volley_min), the game file it is made from
+       (volley_min.xml), the C++ function that returns the game (volleyMinGame),
        and the date for the files' headers. -->
   <xsl:param name="name" select="'game'" />
   <xsl:param name="source" select="concat($name, '.xml')" />

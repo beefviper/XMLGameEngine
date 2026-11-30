@@ -18,7 +18,7 @@ set(data_xsd
 	"games/xgedump.xsd")
 
 set(data_xml
-	"games/descriptions/pong.xml"
+	"games/descriptions/volley.xml"
 	"games/descriptions/brickbat.xml"
 	"games/descriptions/prismfall.xml"
 	"games/descriptions/prismfall2.xml"
@@ -36,7 +36,7 @@ set(data_xml
 	"games/descriptions/snowhouse.xml"
 	"games/descriptions/scaffold.xml"
 	"games/descriptions/swarmdive.xml"
-	"games/descriptions/pong_min.xml"
+	"games/descriptions/volley_min.xml"
 	"games/descriptions/vinerun.xml"
 	"games/descriptions/skyshield.xml"
 	"games/descriptions/tankduel.xml"

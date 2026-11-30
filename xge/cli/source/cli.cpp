@@ -380,7 +380,7 @@ namespace xge
 					std::string message = "unknown option '" + arg + "'";
 					if (arg.find('=') != std::string::npos)
 					{
-						message += " (a long option takes its value after a space, like --game pong)";
+						message += " (a long option takes its value after a space, like --game volley)";
 					}
 					throw CliError(message);
 				}
@@ -579,11 +579,11 @@ namespace xge
 		return
 			"usage: xgecli [game] [options]\n"
 			"\n"
-			"  game                 a game name (pong) or file (pong.xml, path/to/pong.xml);\n"
+			"  game                 a game name (volley) or file (volley.xml, path/to/volley.xml);\n"
 			"                       looked for as given, then in the working directory,\n"
 			"                       then in games/descriptions/ (in the working directory,\n"
 			"                       next to the program, or one folder above it).\n"
-			"                       Default: pong\n"
+			"                       Default: volley\n"
 			"\n"
 			"options:\n"
 			"  -g, --game <game>    the game, same as giving it bare\n"
@@ -595,7 +595,7 @@ namespace xge
 			"                       engine's own code with the game's data built in),\n"
 			"                       web-asm (the same, built with Emscripten into one web\n"
 			"                       page), windows-cpp (the game as a person would write\n"
-			"                       it, on SFML 3: Pong, Brickbat, Comet Run, Embers,\n"
+			"                       it, on SFML 3: Volley, Brickbat, Comet Run, Embers,\n"
 			"                       Hedgehop, Lily Run, Prism Fall and Snake for now) or\n"
 			"                       web-js (the same as one web page in plain JavaScript)\n"
 			"  -o, --output <dir>   where --generate writes it (default <game>-<target>)\n"
@@ -620,8 +620,8 @@ namespace xge
 			"                       (the game's size times its <scale>)\n"
 			"  -h, --help           show this text\n"
 			"\n"
-			"A short option can have its value attached (-gpong -wsdl2 -xtinyxml2 -anone); a\n"
-			"long option needs a space (--game pong).\n";
+			"A short option can have its value attached (-gvolley -wsdl2 -xtinyxml2 -anone); a\n"
+			"long option needs a space (--game volley).\n";
 	}
 
 	std::vector<std::string> gameFilesIn(const std::filesystem::path& gamesDirectory)

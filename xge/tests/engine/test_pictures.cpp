@@ -182,7 +182,7 @@ TEST_CASE("Prism Fall 2's sparks are the sheet's spark turned upside down, to fa
 
 TEST_CASE("an image file is read by the engine", "[pictures]")
 {
-	// Pong's paddle (the tests run in games/).
+	// Volley's paddle (the tests run in games/).
 	const Bitmap paddle = readPictureFile("assets/paddle.jpg");
 	CHECK(paddle.width == 30);
 	CHECK(paddle.height == 150);

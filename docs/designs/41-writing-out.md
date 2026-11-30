@@ -4,13 +4,13 @@
 
 ## Why this matters most
 
-- The description is the point. A game file should play on any platform. The engine is for testing the games and playing them, and is not the only way to run them (the author, after `pong.xml` was written out).
+- The description is the point. A game file should play on any platform. The engine is for testing the games and playing them, and is not the only way to run them (the author, after `volley.xml` was written out).
 - So a change to the language is also weighed by how easily `windows-cpp` and `web-js` can write the game out as plain code, and not only by how easily the engine can run it.
 - The gap list from `covers.xsl` is the measure: a part that is hard to write out shows up there first.
 
-## What made Pong easy to write out
+## What made Volley easy to write out
 
-Pong had been written by hand on the engine's frame a month earlier, at about 530 lines that read as engine code. These changes since then are what let XSLT write it in the shape a person would:
+Volley had been written by hand on the engine's frame a month earlier, at about 530 lines that read as engine code. These changes since then are what let XSLT write it in the shape a person would:
 
 | Change | What it gave the written game |
 |---|---|
@@ -26,7 +26,7 @@ The largest single step was not a language change. It was dropping the frame-for
 
 ## What was still hard
 
-- **What a part is for.** The file does not say which objects move or meet, which are only drawn, and which need a struct of their own. `kinds.xsl` works this out from use. It held for Pong and for Brickbat's groups and looks.
+- **What a part is for.** The file does not say which objects move or meet, which are only drawn, and which need a struct of their own. `kinds.xsl` works this out from use. It held for Volley and for Brickbat's groups and looks.
 - **Centred words.** A centre needs the words' size, which only the window knows, so `main.cpp` measures before drawing.
 - **What the engine does without being told.** A target has to copy each of these, and nothing in the file shows them:
   - a state's conditions stop at the first that holds, but every matching touch rule runs;
@@ -46,7 +46,7 @@ The largest single step was not a language change. It was dropping the frame-for
 | Pitch names (`A4`) | hertz, worked out by XSLT at writing time |
 | Words in a row | each row measured on its own before centring |
 
-- **Names the platform owns.** A plain page script shares the window's names, so `const top` clashed with `window.top`. The page is now a module script, which keeps its names to itself. Each new target will have its own such names to keep clear of. The game's own names clash the same way with the code's: a `box(..., size)` parameter hid pong_min's `size` constant, which only MSVC flags (C4459), so `test_generate.cpp` now checks that no parameter or local takes a constant's name.
+- **Names the platform owns.** A plain page script shares the window's names, so `const top` clashed with `window.top`. The page is now a module script, which keeps its names to itself. Each new target will have its own such names to keep clear of. The game's own names clash the same way with the code's: a `box(..., size)` parameter hid volley_min's `size` constant, which only MSVC flags (C4459), so `test_generate.cpp` now checks that no parameter or local takes a constant's name.
 - **The gap list held.** Every part Brickbat needed showed up in `covers.xsl` first, and each was a few lines to cover.
 
 ## What Comet Run added

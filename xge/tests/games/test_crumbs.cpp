@@ -713,7 +713,7 @@ TEST_CASE("crumbs: both schema checkers take the game", "[crumbs][schema]")
 	auto weak = XmlDocumentFactory::create(XmlBackend::TinyXml2);
 	REQUIRE(weak->load("descriptions/crumbs.xml"));
 	XsdLiteValidator validator;
-	REQUIRE(validator.loadSchema(findSchema("descriptions/pong.xml", "../xgedef.xsd").string(), XmlBackend::TinyXml2));
+	REQUIRE(validator.loadSchema(findSchema("descriptions/volley.xml", "../xgedef.xsd").string(), XmlBackend::TinyXml2));
 	CHECK(validator.validate(*weak->getRootElement()));
 
 	auto strong = XmlDocumentFactory::create(XmlBackend::Xerces);

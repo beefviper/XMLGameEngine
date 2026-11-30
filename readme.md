@@ -37,13 +37,13 @@ The aim is to describe the non-scrolling 2D games of the late 1970s and early 19
 
 A ball bounces round the window, and Space puts it back. A collision rule reads like a sentence: this ball, when it touches an edge, bounces.
 
-Pong is about 80 lines ([pong_min.xml](games/descriptions/pong_min.xml)). The [documentation](docs/readme.md) has a short tour of the language and a page for every part of it.
+Volley is about 80 lines ([volley_min.xml](games/descriptions/volley_min.xml)). The [documentation](docs/readme.md) has a short tour of the language and a page for every part of it.
 
 ## The games
 
 59 games come with it, in [games/descriptions/](games/descriptions/), each with a test that plays it frame by frame:
 
-- **Arcade:** Pong, Brickbat, Prism Fall, Void Drift, Crumbs, Lily Run, Scaffold, Cube Hop, Mossworm, a boxing match and more.
+- **Arcade:** Volley, Brickbat, Prism Fall, Void Drift, Crumbs, Lily Run, Scaffold, Cube Hop, Mossworm, a boxing match and more.
 - **Puzzles:** Quadfall, Bead Drop, Snake, and pushing, merging and mine-finding games.
 - **Tables and tracks:** mini golf, artillery, pinball, a racer.
 - **Boards and cards:** Checkers, Reversi, Klondike, Hearts, Texas Hold'em and others, with computer players.

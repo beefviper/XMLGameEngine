@@ -43,7 +43,7 @@ Built by a state change count compared in `Engine::syncHeldKeysToState()` after 
 
 ## Seats
 
-- **Wanted:** the computer plays a person's side without keys of its own, and the other person's keys do nothing against it, with no rules gating them. Before, Pong's computer held F11 and F12, and Up and Down ran actions that tested `players` first.
+- **Wanted:** the computer plays a person's side without keys of its own, and the other person's keys do nothing against it, with no rules gating them. Before, Volley's computer held F11 and F12, and Up and Down ran actions that tested `players` first.
 - **Chosen:** inputs sit in numbered `<seat>`s, `<people>N</people>` gives seats 1 to N to people, and `<computer seat>` presses the rest virtually. The engine refuses a keyboard press in a computer's seat and a computer's press in a person's, at the one place keys come in (`Engine::handleKeyPressed`).
 - **Words by who plays:** `<people />` is a value, so Baseline and Dockside say YOU and THE COMPUTER against the computer and PLAYER 1 and PLAYER 2 between people, by `<choose>` on a live variable holding it (a text's `<by>` reads only a name). A value tag, not a name, as the engine's own things are ([no reserved names](04-values-and-names.md)).
 - **Looked at:** a toggle key on the title for person or computer in seat 2. Not needed yet: 1 and 2 on the title say it.

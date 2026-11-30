@@ -2262,7 +2262,7 @@
       <xs:element name="carry" type="emptyType" />
       <xs:element name="deflect" type="deflectType">
         <xs:annotation>
-          <xs:documentation>Bounces off the object touched, leaving at up to this many degrees (the content) by where along the side it hit: straight back at the middle, the widest at the ends. The speed is kept (Pong).</xs:documentation>
+          <xs:documentation>Bounces off the object touched, leaving at up to this many degrees (the content) by where along the side it hit: straight back at the middle, the widest at the ends. The speed is kept (Volley).</xs:documentation>
         </xs:annotation>
       </xs:element>
       <xs:element name="hole" type="holeType" />

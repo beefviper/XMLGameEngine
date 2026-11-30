@@ -157,7 +157,7 @@ A `<text>` is pieces, in any order, then `<size>`, `<color>` and `<font>` (or a 
 
 | Piece | Shows |
 |---|---|
-| `<content>PONG</content>` | the words as written |
+| `<content>VOLLEY</content>` | the words as written |
 | `<number>paddle1.score</number>` | a number; one `owner.variable` is live and redraws when it changes (`<self>score</self>` is the object's own, also in a group's piece taken by `from=`), anything else is worked out once |
 | `<letter>entry.first</letter>` | a number as a letter, 0 is A and 25 Z, wrapping: initials are three variables |
 | `<choose><by>value</by><word>LOVE</word><word>15</word>...</choose>` | one of its words, the first for 0 (past either end, the end word), live like a number |

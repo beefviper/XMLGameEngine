@@ -4,7 +4,7 @@
 
 ## Why XML
 
-- **Chosen: XML and XSD, one file.** Familiar (a reader of HTML can follow `pong.xml`; `name` and `class` are HTML's), validated before the game runs, and transformable (XSLT makes a program of it, [generator](40-generator.md)).
+- **Chosen: XML and XSD, one file.** Familiar (a reader of HTML can follow `volley.xml`; `name` and `class` are HTML's), validated before the game runs, and transformable (XSLT makes a program of it, [generator](40-generator.md)).
 - Looked at: VGDL (compact, unfamiliar, no schema tooling), YAML (weaker validation), JSON (no comments).
 - **One file, not rules plus level:** blocks are a group in columns and rows or an ASCII `<map>`; pictures are bitmaps. No level files, XInclude or shared files across games.
 - **One list of object parts** (`objectParts`), used by objects, groups and map pieces, so they cannot drift apart. Before, four copies had drifted.

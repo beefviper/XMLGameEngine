@@ -47,7 +47,7 @@ namespace
 
 TEST_CASE("a text drawn at twice the scale has twice the pixels and the same game size", "[picture_scale]")
 {
-	const Object title = text("PONG", 64);
+	const Object title = text("VOLLEY", 64);
 	const Vector2f size = title.pictureSize();
 	const Bitmap once = shownAt(title, 1.0f);
 	const Bitmap twice = shownAt(title, 2.0f);

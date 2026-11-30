@@ -74,7 +74,7 @@ TEST_CASE("<reset object=\"name\" /> makes a targeted CmdResetObject", "[command
 
 TEST_CASE("a realistic gameover-screen list of commands comes out in order", "[command_parsing]")
 {
-	// What games/descriptions/pong.xml's gameover state used to do on spacebar, before it
+	// What games/descriptions/volley.xml's gameover state used to do on spacebar, before it
 	// was simplified to the single global <reset />.
 	const auto commands = makeCommands({ resetOf("paddle1"), resetOf("paddle2"), pushOf("title") }, evaluatePlainNumber);
 

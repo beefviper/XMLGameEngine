@@ -102,12 +102,12 @@ namespace
 	xge::Vector2f middleOf(const xge::Object& object) { return object.position + object.size * 0.5f; }
 }
 
-TEST_CASE("Pong's first point comes as soon at every step length", "[.long][steps][pong]")
+TEST_CASE("Volley's first point comes as soon at every step length", "[.long][steps][volley]")
 {
 	// Two players, neither pressing a key: the computer's paddle, held to
 	// a band about the ball, would send it back at angles that change with
 	// where in the band it is at the touch.
-	agreeAtEveryRate("descriptions/pong.xml", "seconds from the serve to the first point", 0.10, true, [](Played& play, Pacer& pacer)
+	agreeAtEveryRate("descriptions/volley.xml", "seconds from the serve to the first point", 0.10, true, [](Played& play, Pacer& pacer)
 	{
 		play.tap(KeyCode::Num2);
 		REQUIRE(play.state() == "playing");

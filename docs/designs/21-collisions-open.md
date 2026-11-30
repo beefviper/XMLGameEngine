@@ -14,7 +14,7 @@
 
 ## Response alternatives (ideas)
 
-- Classic reversal (built); contact-point angle (built as `<deflect>`); velocity transfer from a moving paddle (energy Pong: moving away absorbs speed, toward adds it); a mapping from contact (where, how fast, with what) as the rule itself.
+- Classic reversal (built); contact-point angle (built as `<deflect>`); velocity transfer from a moving paddle (energy Volley: moving away absorbs speed, toward adds it); a mapping from contact (where, how fast, with what) as the rule itself.
 - Whose property is reflection: the ball, the paddle, the pair or the rule? That is the open question behind escalation.
 
 
@@ -26,8 +26,8 @@
 - Today's engine is at the first rung: `class` and `object` filters on a rule.
 
 
-## Reference Pong (C++ prototype)
+## Reference Volley (C++ prototype)
 
-- A single-file SFML 3 Pong kept as the yardstick: named tunables at the top (they became `<variables>`), generic per-object helpers instead of per-object functions, one test point for optional output (text with no font).
+- A single-file SFML 3 Volley kept as the yardstick: named tunables at the top (they became `<variables>`), generic per-object helpers instead of per-object functions, one test point for optional output (text with no font).
 - Techniques that fed the engine: swept collision against a moving frame of reference (slab method), sweeping *both* objects, clamping back inside after a wall bounce (otherwise it re-triggers and jitters), a frame-time cap, variable bounce by contact point (now `<deflect>`). Not yet in the engine: speed-up per hit with a cap, paddle motion adding to the angle, push-out along the contact normal.
 - A hand-tuned nudge (shifting a score glyph a few pixels) is the polish a declarative text vocabulary would need a per-glyph offset for.
