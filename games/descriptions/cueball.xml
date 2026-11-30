@@ -1,14 +1,14 @@
-<!-- trickshot.xml -->
+<!-- cueball.xml -->
 <!-- XML Game Engine -->
 <!-- author: beefviper -->
-<!-- date: Oct 16, 2026 -->
+<!-- date: Nov 30, 2026 -->
 
 <!--
-  Pool, after Imagic's Trick Shot for the Atari 2600: six balls racked on a
-  green table with brown cushions and six pockets, and a cue tip the player
-  steers. Push the white ball with the tip, knock the others into the
-  pockets. Sink all six before the two minutes run out; the white ball in a
-  pocket costs a point and comes back to its spot.
+  Cue Ball: six balls racked on a blue table with grey cushions and six
+  pockets, and a cue tip the player steers. Push the white ball with the
+  tip, knock the others into the pockets. Sink all six before the two
+  minutes run out; the white ball in a pocket costs a point and comes back
+  to its spot.
 
   W A S D or the arrows move the cue tip (two at once go diagonally), Pause
   pauses, 1 starts, Space plays again.
@@ -31,10 +31,10 @@
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
-  <window name="Trick Shot">
+  <window name="Cue Ball">
     <width>800</width>
     <height>600</height>
-    <background>darkgreen</background>
+    <background>darkblue</background>
   </window>
   <variables>
     <variable name="ball">12</variable>
@@ -46,7 +46,7 @@
     <variable name="margin">60</variable>
   </variables>
   <styles>
-    <style name="banner"><size>110</size><color>yellow</color></style>
+    <style name="banner"><size>110</size><color>cyan</color></style>
     <style name="prompt"><size>40</size></style>
     <style name="help"><size>28</size></style>
     <style name="hud"><size>32</size><color>lightgrey</color></style>
@@ -61,7 +61,7 @@
     <state name="title">
       <objects>
         <object name="title">
-          <sprite><text style="banner"><content>TRICK SHOT</content></text></sprite>
+          <sprite><text style="banner"><content>CUE BALL</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-140</offset></centered></y></position>
         </object>
         <group name="help">
@@ -84,7 +84,7 @@
     <state name="playing">
       <objects>
         <group name="cushions" class="cushion">
-          <sprite><rectangle><width><window><right /></window></width><height>rail</height><color>brown</color></rectangle></sprite>
+          <sprite><rectangle><width><window><right /></window></width><height>rail</height><color>darkgrey</color></rectangle></sprite>
           <collisions />
           <member><position><x>0</x><y>0</y></position></member>
           <member><position><x>0</x><y><subtract><value><window><bottom /></window></value><value>rail</value></subtract></y></position></member>
@@ -150,17 +150,17 @@
                 <die />
               </collision>
             </collisions>
-            <member><position><x>500</x><y>288</y></position></member>
-            <member><sprite><circle><color>yellow</color></circle></sprite><position><x>521</x><y>276</y></position></member>
-            <member><sprite><circle><color>blue</color></circle></sprite><position><x>521</x><y>300</y></position></member>
-            <member><sprite><circle><color>orange</color></circle></sprite><position><x>542</x><y>264</y></position></member>
-            <member><sprite><circle><color>black</color></circle></sprite><position><x>542</x><y>288</y></position></member>
-            <member><sprite><circle><color>purple</color></circle></sprite><position><x>542</x><y>312</y></position></member>
+            <member><sprite><circle><color>green</color></circle></sprite><position><x>500</x><y>288</y></position></member>
+            <member><sprite><circle><color>orange</color></circle></sprite><position><x>521</x><y>276</y></position></member>
+            <member><sprite><circle><color>magenta</color></circle></sprite><position><x>521</x><y>300</y></position></member>
+            <member><sprite><circle><color>gold</color></circle></sprite><position><x>542</x><y>264</y></position></member>
+            <member><sprite><circle><color>cyan</color></circle></sprite><position><x>542</x><y>288</y></position></member>
+            <member><sprite><circle><color>red</color></circle></sprite><position><x>542</x><y>312</y></position></member>
           </group>
         </group>
         <!-- the cue tip: no mass, so it knocks the white ball and is not knocked back -->
         <object name="cue">
-          <sprite><circle><radius>tip</radius><color>lightgrey</color></circle></sprite>
+          <sprite><circle><radius>tip</radius><color>peach</color></circle></sprite>
           <position><x>150</x><y>293</y></position>
           <collisions>
             <collision edge="all"><stick /></collision>
@@ -232,15 +232,16 @@
     </state>
   </states>
   <sounds>
-    <sound name="click"><volume>0.2</volume><note pitch="C6">0.03</note></sound>
-    <sound name="cushion"><volume>0.1</volume><note pitch="C4">0.03</note></sound>
-    <sound name="drop" wave="triangle">
-      <volume>0.4</volume>
-      <note pitch="G4" to="C4">0.2</note>
+    <sound name="click" wave="triangle"><volume>0.35</volume><note pitch="E6">0.025</note></sound>
+    <sound name="cushion" wave="triangle"><volume>0.2</volume><note pitch="A3">0.04</note></sound>
+    <sound name="drop" wave="square">
+      <volume>0.2</volume>
+      <note pitch="E5">0.06</note>
+      <note pitch="B4" to="E4">0.16</note>
     </sound>
     <sound name="scratch" wave="noise">
       <volume>0.3</volume>
-      <note pitch="800">0.25</note>
+      <note pitch="1200" to="300">0.3</note>
     </sound>
   </sounds>
 </game>

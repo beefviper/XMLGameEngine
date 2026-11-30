@@ -103,7 +103,7 @@ Every task has the same shape: why, then numbered steps with a box each, then th
 | [x] 25 | `fishingderby` | `dockside` | two anglers on a dock, a shark after the catch |
 | [x] 26 | `tennis` | `baseline` | a court seen from above, a ball with a shadow |
 | [x] 27 | `sparring` | `sparring` | the same name, two robots for boxers |
-| [ ] 28 | `trickshot` | `cueball` | a pool table of balls that knock |
+| [x] 28 | `trickshot` | `cueball` | a pool table of balls that knock |
 | [ ] 29 | `frogger` | `lilyrun` | a duckling over road and river to five nests |
 | [ ] 30 | `freeway` | `hedgehop` | two hedgehogs across a ten-lane road |
 | [ ] 31 | `kaboom` | `embers` | a fire sprite dropping embers, pails of water catching them |

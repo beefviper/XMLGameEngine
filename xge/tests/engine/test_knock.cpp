@@ -6,7 +6,7 @@
 // Catch2 tests for a touch worked out once (contactOf: where, the way
 // apart, where along each side, how deep), two circles meeting as circles,
 // and <knock> with <mass>: the arithmetic on its own, then played in
-// games/descriptions/trickshot.xml (balls knocking balls, a cue tip with no
+// games/descriptions/cueball.xml (balls knocking balls, a cue tip with no
 // mass) and games/descriptions/cellarpests.xml (a knock through a floor turns
 // over what walks on it).
 
@@ -221,9 +221,9 @@ TEST_CASE("a mass is more than 0, and a knock's bounce 0 up to 1", "[knock]")
 		"<mass>2</mass><collisions><collision object=\"wall\"><knock>0.5</knock></collision></collisions></object>"));
 }
 
-TEST_CASE("trickshot.xml: the white ball straight into the rack stops, and the rack takes it on", "[knock][trickshot]")
+TEST_CASE("cueball.xml: the white ball straight into the rack stops, and the rack takes it on", "[knock][cueball]")
 {
-	Played play("descriptions/trickshot.xml");
+	Played play("descriptions/cueball.xml");
 	play.tap(KeyCode::Num1);
 	REQUIRE(play.state() == "playing");
 
@@ -257,9 +257,9 @@ TEST_CASE("trickshot.xml: the white ball straight into the rack stops, and the r
 	CHECK(total > carried * 0.8f);
 }
 
-TEST_CASE("trickshot.xml: the cue tip has no mass, so it sends the white ball off at twice its speed", "[knock][trickshot]")
+TEST_CASE("cueball.xml: the cue tip has no mass, so it sends the white ball off at twice its speed", "[knock][cueball]")
 {
-	Played play("descriptions/trickshot.xml");
+	Played play("descriptions/cueball.xml");
 	play.tap(KeyCode::Num1);
 
 	play.engine.handleKeyPressed(KeyCode::D);
@@ -274,9 +274,9 @@ TEST_CASE("trickshot.xml: the cue tip has no mass, so it sends the white ball of
 	CHECK(play.get("cue").velocity.x == Approx(0.0f));
 }
 
-TEST_CASE("trickshot.xml: a ball in a pocket scores, and the white one there comes back", "[knock][trickshot]")
+TEST_CASE("cueball.xml: a ball in a pocket scores, and the white one there comes back", "[knock][cueball]")
 {
-	Played play("descriptions/trickshot.xml");
+	Played play("descriptions/cueball.xml");
 	play.tap(KeyCode::Num1);
 
 	Object& ball = play.get("rack.4");

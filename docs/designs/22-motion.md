@@ -16,7 +16,7 @@
 | `dec`, `atmost`, `hop`, `wrap`, `ride`, `unless` | Frogger |
 | `<line>`, `pixel`, `<acceleration>`, `<accelerate burn>`, `<stop />`, a condition on `speed` | Touchdown |
 | `<heading>`, `<turn>`, `<thrust>`, `<drag>`, `<spawn>` with a `<count>`, amounts on `inc`/`dec` | Void Drift |
-| `<knock>`, `<mass>` | Trick Shot, Cellar Pests |
+| `<knock>`, `<mass>` | Cue Ball, Cellar Pests |
 | timers, `<facing>`, timed `<hop>`, `<reverse />`, looks, `<reveal>` | a read of every game for workarounds |
 | `<paths>`, `<follow>` | Swarm Dive |
 | `<land />`, `<jump>`, `<climb>` | Scaffold |

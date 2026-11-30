@@ -45,7 +45,7 @@ set(data_xml
 	"games/descriptions/crumbs.xml"
 	"games/descriptions/junkstorm.xml"
 	"games/descriptions/threekeys.xml"
-	"games/descriptions/trickshot.xml"
+	"games/descriptions/cueball.xml"
 	"games/descriptions/cellarpests.xml"
 	"games/descriptions/dockside.xml"
 	"games/descriptions/cubehop.xml"

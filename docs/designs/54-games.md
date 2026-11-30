@@ -101,6 +101,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a fishing contest | `dockside` | two anglers in rain gear on harbour docks at dawn, herring, bream and grouper, a shark, first to 75 pounds, its own pictures and tunes |
 | a tennis game | `baseline` | a blue hard court with alleys, players in caps, a yellow ball and its shadow, its own picture and sounds |
 | a side-view boxing game | `sparring` | the same name, two boxing robots with visors and chest lights, red and green trim, a yellow-roped ring |
+| a pool game | `cueball` | a blue table with grey cushions, a rack of six new colours, its own sounds |
 | a falling-jewels puzzle | `beaddrop` | a tray seven by twelve, rods of three beads in five colours, its own pace and tunes |
 
 ### Crumbs
@@ -164,7 +165,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 | Junk Storm | waves by `from=`, a fuel timer | faster waves after the eighth |
 | Coral Keep | named timers and conditions | a raider that dives at the posts |
 | Three Keys | carrying, rooms as scenes | more rooms, a thief that moves things, a magnet |
-| Trick Shot | `<knock>` and `<mass>` | a cue to aim, spin |
+| a pool game (now Cue Ball) | `<knock>` and `<mass>` | a cue to aim, spin |
 | Cellar Pests | a knock through a floor | fireballs, icicles, later phases |
 | Cube Hop | diagonal hops, a map stack | more rounds, more kinds of enemy |
 | Hive Breaker | `<seek>` | a ghost of the wasp |
@@ -182,7 +183,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 - **Junk Storm.** Eight waves as a `from=` chain. Fuel is a named timer (`fuel.level`) drawn as a gauge.
 - **Coral Keep.** The third wave keeps the second's scene but replaces its `launch` timer and `quota` condition by name. Raiders drop a lane at the right edge; a raider cannot leave the screen first, since `<wrap />` is the only edge rule that waits until it is off.
 - **Three Keys.** One `<carry />` rule for class `item`; trolls wake by a distance holding a flag's test (a condition in a condition). A room's walls in another colour must be written again, since a take replaces a whole sprite.
-- **Trick Shot.** The cue tip has no mass, so its knock sends the white ball at up to twice its speed and passes over other balls.
+- **The pool game (now Cue Ball).** The cue tip has no mass, so its knock sends the white ball at up to twice its speed and passes over other balls.
 - **Cube Hop.** Blocks touch only on their tops (`<solid char>`); Pip and the hornet touch by their feet (`<hitbox>`); the hornet `<hunt>`s by hops.
 - **Hive Breaker.** The haze is `unless="zone"`. The stinger is out of play until revealed, so its action does nothing before.
 - **The tennis game (now Baseline).** Each racket's rule checks the ball's `altitude`. Points are said with `<choose>`.
