@@ -32,7 +32,7 @@
       <xsl:choose>
         <xsl:when test="(group | object)[@char]">
           <xsl:value-of select="concat('&#10;&#9;// The ', @name, ', a cell a letter: ')" />
-          <xsl:for-each select="group | object">
+          <xsl:for-each select="group[@char] | object | group[count(. | $chain-lists) = count($chain-lists)]/group">
             <xsl:if test="position() &gt; 1">, </xsl:if>
             <xsl:value-of select="concat(@char, ' ', @name)" />
           </xsl:for-each>
@@ -135,7 +135,7 @@
     <xsl:for-each select="$cell-maps/group | $cell-maps/object">
       <xsl:text>&#9;&#9;</xsl:text>
       <xsl:choose>
-        <xsl:when test="count(. | $record-lists) = count($record-lists)">std::vector&lt;<xsl:call-template name="record-name" />&gt;</xsl:when>
+        <xsl:when test="count(. | $record-lists) = count($record-lists) or count(. | $chain-lists) = count($chain-lists)">std::vector&lt;<xsl:call-template name="record-name" />&gt;</xsl:when>
         <xsl:when test="self::group">std::vector&lt;Spot&gt;</xsl:when>
         <xsl:when test="count(. | $goers) = count($goers)"><xsl:call-template name="type-word"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:when>
         <xsl:otherwise>Spot</xsl:otherwise>
@@ -149,7 +149,10 @@
   <!-- What a list's piece is called in a loop or a function: crate. -->
   <xsl:template name="map-one-name">
     <xsl:param name="list" select="." />
-    <xsl:call-template name="cell-name"><xsl:with-param name="grid" select="$list" /></xsl:call-template>
+    <xsl:choose>
+      <xsl:when test="count($list | $chain-lists) = count($chain-lists)"><xsl:call-template name="chain-one"><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:when>
+      <xsl:otherwise><xsl:call-template name="cell-name"><xsl:with-param name="grid" select="$list" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <!-- go, step, a chain's test and a free cell: their names. -->
@@ -189,6 +192,9 @@
       <xsl:text>&#9;&#9;void </xsl:text>
       <xsl:call-template name="map-start-name" />
       <xsl:text>();&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:for-each select="$chain-lists">
+      <xsl:call-template name="chain-declarations" />
     </xsl:for-each>
     <xsl:for-each select="$hoppers">
       <xsl:text>&#9;&#9;bool </xsl:text>
@@ -296,7 +302,7 @@
   <!-- What one of a list is: Crate, or a plain Spot. -->
   <xsl:template name="map-piece-type">
     <xsl:choose>
-      <xsl:when test="count(. | $record-lists) = count($record-lists)"><xsl:call-template name="record-name" /></xsl:when>
+      <xsl:when test="count(. | $record-lists) = count($record-lists) or count(. | $chain-lists) = count($chain-lists)"><xsl:call-template name="record-name" /></xsl:when>
       <xsl:otherwise>Spot</xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -305,6 +311,9 @@
   <xsl:template name="map-functions">
     <xsl:for-each select="$cell-maps">
       <xsl:call-template name="map-start-function" />
+    </xsl:for-each>
+    <xsl:for-each select="$chain-lists">
+      <xsl:call-template name="chain-functions" />
     </xsl:for-each>
     <xsl:for-each select="$goers">
       <xsl:call-template name="go-function" />
@@ -337,7 +346,7 @@
     </xsl:choose>
     <xsl:call-template name="map-start-name" />
     <xsl:text>()&#10;&#9;{&#10;</xsl:text>
-    <xsl:for-each select="group | object">
+    <xsl:for-each select="(group | object)[count(. | $chain-lists) != count($chain-lists)]">
       <xsl:text>&#9;&#9;</xsl:text>
       <xsl:call-template name="object-name" />
       <xsl:choose>
@@ -360,7 +369,7 @@
     <xsl:value-of select="concat('&#9;&#9;&#9;for (std::size_t column = 0; column &lt; ', $rows, '[row].size(); ++column)&#10;&#9;&#9;&#9;{&#10;')" />
     <xsl:text>&#9;&#9;&#9;&#9;const Spot spot{ static_cast&lt;int&gt;(column), static_cast&lt;int&gt;(row) };&#10;</xsl:text>
     <xsl:value-of select="concat('&#9;&#9;&#9;&#9;switch (', $rows, '[row][column])&#10;&#9;&#9;&#9;&#9;{&#10;')" />
-    <xsl:for-each select="group | object">
+    <xsl:for-each select="(group | object)[count(. | $chain-lists) != count($chain-lists)]">
       <xsl:variable name="named"><xsl:call-template name="object-name" /></xsl:variable>
       <xsl:value-of select="concat('&#9;&#9;&#9;&#9;case ', $quote, @char, $quote, ': ')" />
       <xsl:choose>
@@ -382,6 +391,11 @@
       <xsl:value-of select="concat('&#9;&#9;&#9;if (next == ', $links, '.end()) { break; }&#10;')" />
       <xsl:value-of select="concat('&#9;&#9;&#9;last = *next;&#10;&#9;&#9;&#9;links.push_back(last);&#10;&#9;&#9;&#9;', $links, '.erase(next);&#10;&#9;&#9;}&#10;')" />
       <xsl:value-of select="concat('&#9;&#9;', $links, ' = links;&#10;')" />
+    </xsl:for-each>
+    <xsl:for-each select="group[count(. | $chain-lists) = count($chain-lists)]">
+      <xsl:text>&#9;&#9;start</xsl:text>
+      <xsl:call-template name="type-word"><xsl:with-param name="name"><xsl:call-template name="object-name" /></xsl:with-param></xsl:call-template>
+      <xsl:text>();&#10;</xsl:text>
     </xsl:for-each>
     <xsl:text>&#9;}&#10;</xsl:text>
   </xsl:template>
@@ -633,7 +647,10 @@
   <xsl:template name="map-action-function">
     <xsl:variable name="list" select="../.." />
     <xsl:variable name="one"><xsl:call-template name="map-one-name"><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:variable>
-    <xsl:value-of select="concat('&#10;&#9;// ', @name, ': what one of the ', $list/@name, ' does when told.&#10;&#9;void ', $class, '::')" />
+    <xsl:choose>
+      <xsl:when test="count($list | $chain-lists) = count($chain-lists)"><xsl:value-of select="concat('&#10;&#9;// ', @name, ': what a ', $one, ' does when told.&#10;&#9;void ', $class, '::')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('&#10;&#9;// ', @name, ': what one of the ', $list/@name, ' does when told.&#10;&#9;void ', $class, '::')" /></xsl:otherwise>
+    </xsl:choose>
     <xsl:call-template name="action-name"><xsl:with-param name="action" select="@name" /></xsl:call-template>
     <xsl:text>(</xsl:text>
     <xsl:for-each select="$list"><xsl:call-template name="map-piece-type" /></xsl:for-each>
@@ -736,6 +753,10 @@
       <xsl:call-template name="step-name" />
       <xsl:text>();&#10;&#9;&#9;&#9;}&#10;&#9;&#9;}&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:for-each select="$chain-lists">
+      <xsl:if test="$after or $goers or position() &gt; 1"><xsl:text>&#10;</xsl:text></xsl:if>
+      <xsl:call-template name="chain-steps" />
+    </xsl:for-each>
   </xsl:template>
 
   <!-- A verb on stepping into a cell is written as anywhere else, but
@@ -749,6 +770,14 @@
   <xsl:template name="map-draw-lines">
     <xsl:variable name="map"><xsl:call-template name="type-word"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:variable>
     <xsl:for-each select="group[not(hidden)] | object">
+      <xsl:choose>
+      <xsl:when test="count(. | $chain-lists) = count($chain-lists)">
+        <xsl:variable name="named"><xsl:call-template name="object-name" /></xsl:variable>
+        <xsl:variable name="one"><xsl:call-template name="chain-one" /></xsl:variable>
+        <xsl:variable name="type"><xsl:call-template name="chain-type" /></xsl:variable>
+        <line><xsl:value-of select="concat('for (const ', $type, '&amp; ', $one, ' : game.', $named, ') { draw', $type, '(picture, ', $one, '); }')" /></line>
+      </xsl:when>
+      <xsl:otherwise>
       <xsl:variable name="named"><xsl:call-template name="object-name" /></xsl:variable>
       <xsl:variable name="record" select="count(. | $record-lists) = count($record-lists)" />
       <xsl:variable name="one"><xsl:call-template name="map-one-name" /></xsl:variable>
@@ -819,6 +848,8 @@
           <xsl:otherwise><xsl:value-of select="$shape" /></xsl:otherwise>
         </xsl:choose>
       </line>
+      </xsl:otherwise>
+      </xsl:choose>
     </xsl:for-each>
   </xsl:template>
 
@@ -848,6 +879,9 @@
 
   <!-- drawSquare(): one of a list as its look draws it, in the middle of its cell. -->
   <xsl:template name="map-look-functions">
+    <xsl:for-each select="$chain-lists">
+      <xsl:call-template name="chain-draw-function" />
+    </xsl:for-each>
     <xsl:for-each select="$looked-lists">
       <xsl:variable name="list" select="." />
       <xsl:variable name="one"><xsl:call-template name="map-one-name" /></xsl:variable>

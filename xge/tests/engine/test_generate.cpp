@@ -11,8 +11,8 @@
 // the file does, frame by frame, is in test_generated_games.cpp, which
 // compiles it. The windows-cpp target (games/generators/windows-cpp) writes
 // volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall,
-// snake, crates, doubles, minefield and subhunt, web-js the same as a page of plain
-// JavaScript each, and web-asm what engine-cpp does for a web page.
+// snake, crates, doubles, minefield, subhunt and mossworm, web-js the same as a
+// page of plain JavaScript each, and web-asm what engine-cpp does for a web page.
 
 #include "scratch.h"
 #include "game/game.h"
@@ -312,7 +312,7 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	// main.cpp takes in the game's namespace whole, so a parameter named as a
 	// constant hides it: MSVC warns (C4459), GCC and Clang do not
 	const std::regex constant(R"(constexpr \S+ (\w+) =)");
-	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt" })
+	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_names_" + game);
@@ -333,9 +333,9 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	}
 }
 
-TEST_CASE("windows-cpp writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield and subhunt as stand-alone SFML games", "[generate]")
+TEST_CASE("windows-cpp writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield, subhunt and mossworm as stand-alone SFML games", "[generate]")
 {
-	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt" })
+	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_" + game);
@@ -400,7 +400,7 @@ TEST_CASE("windows-cpp lists every part of a game it has no words for yet, then 
 	CHECK_FALSE(fs::exists(folder.path / "out"));
 }
 
-TEST_CASE("web-js writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield and subhunt as one page of plain JavaScript each that names nothing of the engine", "[generate]")
+TEST_CASE("web-js writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield, subhunt and mossworm as one page of plain JavaScript each that names nothing of the engine", "[generate]")
 {
 	// a line or two of each, in the page's own words
 	const std::map<std::string, std::vector<std::string>> lines{
@@ -554,8 +554,25 @@ TEST_CASE("web-js writes volley_min, volley, brickbat, cometrun, embers, hedgeho
 			"\t\t{ hertz: 0, seconds: 1.4 },",
 			"if (audio && (!music || audio.currentTime >= music.end)) { music = play(\"sonar\"); }",
 			"\tkeepMusic();" } },
+		{ "mossworm", {
+			"// The field, a cell a letter: x stones, - line, @ heads, o bodies.",
+			"worms.push({ segments: [spot], look: \"falling\", way: { column: 0, row: 0 }, going: false, every: 0, wait: 0 });",
+			"function segmentLook(worm, segment) { return segment === 0 ? worm.look : \"body\"; }",
+			"\tif (next.column < 0 || next.column >= fieldColumns) {\n\t\tif (look === \"rising\") { rise(worm); }",
+			"\telse if (met) {\n\t\tblocked = true;",
+			"\t\tconst other = met.worm;\n\t\tconst otherLook = segmentLook(other, met.segment);",
+			"\tconst behind = { ...worm, segments: worm.segments.slice(at.segment + 1) };",
+			"\tcutWorm(at);\n\tremoveSegment(at);\n\tstones.push({ spot, look: \"whole\" });",
+			"for (const worm of worms) { start(worm); }",
+			"\t\tconst stone = stones.find((each) => touchingCell(seed, each.spot));",
+			"\t\tconst at = wormTouching(seed);\n\t\tif (at) {\n\t\t\thitWorm(at);",
+			"\t\tgardener.position.x -= gardener.velocity.x * elapsed;",
+			"else if (worms.length === 0) {",
+			"const frame = caughtTime < 0.12 ? 0 : caughtTime < 0.24 ? 1 :",
+			"frame === 5 ? wreckDColors : wreckColors);",
+			"for (const worm of worms) { drawWorm(worm); }" } },
 	};
-	const std::map<std::string, std::string> titles{ { "volley_min", "Volley" }, { "volley", "Volley" }, { "brickbat", "Brickbat" }, { "cometrun", "Comet Run" }, { "embers", "Embers" }, { "hedgehop", "Hedgehop" }, { "lilyrun", "Lily Run" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" }, { "minefield", "Minefield" }, { "subhunt", "Sub Hunt" } };
+	const std::map<std::string, std::string> titles{ { "volley_min", "Volley" }, { "volley", "Volley" }, { "brickbat", "Brickbat" }, { "cometrun", "Comet Run" }, { "embers", "Embers" }, { "hedgehop", "Hedgehop" }, { "lilyrun", "Lily Run" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" }, { "minefield", "Minefield" }, { "subhunt", "Sub Hunt" }, { "mossworm", "Mossworm" } };
 	for (const auto& [game, wanted] : lines)
 	{
 		INFO(game);
@@ -607,7 +624,7 @@ TEST_CASE("web-js lists every part of a game it has no words for yet, then stops
 TEST_CASE("the games windows-cpp and web-js cover: the rest stop with their list", "[.long][generate]")
 {
 	// A line here for each game they learn to write (plan A5).
-	const std::set<std::string> covered{ "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt" };
+	const std::set<std::string> covered{ "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm" };
 
 	for (const std::string target : { "windows-cpp", "web-js" })
 	{

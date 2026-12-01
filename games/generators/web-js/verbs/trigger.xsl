@@ -17,7 +17,8 @@
   <!-- covered: in a rule or a test of the game's, an action of the object
        it names, or of its own -->
   <xsl:template match="collision/trigger[@action and not(node())] | conditions/condition/trigger[@action and @object and not(node())]" mode="covers">
-    <xsl:variable name="object" select="$everything[@name = current()/@object] | ancestor::object[1][not(current()/@object)] | ancestor::group[1][not(current()/@object)][count(. | $map-lists) = count($map-lists)]" />
+    <xsl:variable name="object" select="$everything[@name = current()/@object] | ancestor::object[1][not(current()/@object)] | ancestor::group[1][not(current()/@object)][count(. | $map-lists) = count($map-lists)]
+        | $chain-heads[@name = current()/@object]/.." />
     <xsl:if test="not($object/actions/action[@name = current()/@action])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;trigger&gt; of ', $quote, @action, $quote, ', an action it has not')" /></xsl:call-template>
     </xsl:if>
@@ -25,8 +26,8 @@
 
   <!-- covered: in a timer of the played state, an action a key presses -->
   <xsl:template match="state/timers/timer/trigger[@object and @action and not(node())]" mode="covers">
-    <xsl:if test="count(ancestor::state[1] | $played) != 1 or not($pressed[@name = current()/@action][../../@name = current()/@object])">
-      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;trigger&gt; in a timer other than of an action a key presses, in the played state'" /></xsl:call-template>
+    <xsl:if test="count(ancestor::state[1] | $played) != 1 and not(ancestor::state[1]/timers/timer[1]/*[last()][self::pop]) or not($pressed[@name = current()/@action][../../@name = current()/@object] | $chain-heads[@name = current()/@object]/../actions/action[@name = current()/@action])">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;trigger&gt; in a timer other than of an action a key presses or of the heads of a list of chains, in the played state or one that goes back to it'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
 
@@ -113,7 +114,21 @@
   </xsl:template>
 
   <xsl:template match="trigger" mode="do">
-    <xsl:call-template name="action-name"><xsl:with-param name="action" select="@action" /></xsl:call-template>
-    <xsl:text>();</xsl:text>
+    <xsl:choose>
+      <!-- the heads of a list of chains: each of it -->
+      <xsl:when test="$chain-heads[@name = current()/@object]">
+        <xsl:variable name="list" select="$chain-heads[@name = current()/@object]/.." />
+        <xsl:variable name="one"><xsl:call-template name="chain-one"><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:variable>
+        <xsl:value-of select="concat('for (const ', $one, ' of ')" />
+        <xsl:call-template name="object-name"><xsl:with-param name="object" select="$list" /></xsl:call-template>
+        <xsl:text>) { </xsl:text>
+        <xsl:call-template name="action-name"><xsl:with-param name="action" select="@action" /></xsl:call-template>
+        <xsl:value-of select="concat('(', $one, '); }')" />
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:call-template name="action-name"><xsl:with-param name="action" select="@action" /></xsl:call-template>
+        <xsl:text>();</xsl:text>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 </xsl:stylesheet>

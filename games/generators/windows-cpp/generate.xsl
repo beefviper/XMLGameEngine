@@ -31,6 +31,7 @@
   <xsl:include href="game.xsl" />
   <xsl:include href="grids.xsl" />
   <xsl:include href="cells.xsl" />
+  <xsl:include href="chains.xsl" />
   <xsl:include href="scenes.xsl" />
   <xsl:include href="program.xsl" />
   <xsl:include href="verbs/become.xsl" />

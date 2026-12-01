@@ -39,7 +39,13 @@
   <xsl:template name="object-name">
     <xsl:param name="object" select="." />
     <xsl:call-template name="camel">
-      <xsl:with-param name="name" select="$object/@name" />
+      <xsl:with-param name="name">
+        <xsl:choose>
+          <!-- a list of chains, each a record: worms -->
+          <xsl:when test="$object and count($object | $chain-lists) = count($chain-lists) and substring($object/@name, string-length($object/@name)) != 's'"><xsl:call-template name="plural"><xsl:with-param name="name" select="$object/@name" /></xsl:call-template></xsl:when>
+          <xsl:otherwise><xsl:value-of select="$object/@name" /></xsl:otherwise>
+        </xsl:choose>
+      </xsl:with-param>
     </xsl:call-template>
   </xsl:template>
 

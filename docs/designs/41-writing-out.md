@@ -230,3 +230,20 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **The game had to be said as a grid first.** Its lanes were four groups each of a few loose members; said as one grid whose kinds each give their own columns and spacing, it reads as Hedgehop's lanes, and the generator had words for most of it.
 - **Out of play is a list.** A thing out of play is a flag its loops wait on; for cells a second list is plainer: dying moves a cell there, a reveal moves it back, and nothing else looks at it.
 - **Writing it out found a fault in the game.** A submarine past the window's side lays a mine that rises past the waterline, which is as wide as the window, and stays forever, one of six. The mine now goes at the top edge too.
+
+## What Moss Worm added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A list of a map whose every piece can lead a `<chain>` of its own kind | a record a chain (`Worm`: segments from the head, look, way), read from each head and the links beside it (`startWorms()`) |
+| Its rules on stepping into a piece or off the map, by class, edge, side and look | `stepWorm(worm, way)`: a test each, both sides' rules, the one met touched on the other side |
+| `<through />` | the step goes on (`blocked = false`) |
+| `<split />` where it is hit | `cutWorm`: the segments behind a worm of their own, toward the cut when it lies across |
+| A thing that moves by pixels meeting a map's pieces | by the cell each is in (`touching(thing, spot)`, `wormTouching(thing)`) |
+| `<stick />` on such a touch | the thing put back the way it came this frame |
+| A state's timer on the heads' action | a loop over the worms (`for (Worm& worm : worms) { start(worm); }`) |
+| A `<once />` animation on a screen, with no `<then>` | its picture by the screen's own time, the last kept |
+
+- **A chain whose links can lead is a list of records.** Snake's body follows one head, so it is a list of spots; a worm cut in two has two heads, so each worm is a record of its segments and a cut is a new record.
+- **The touch is one function.** The engine runs both sides' rules on a touch; written out, the mover's tests and the met worm's tests sit in one `if` per kind of piece, which reads as the rules do.
+- **Pixels meet cells by the cell.** Nothing new was needed to say the seed hitting a stone: the stone's cell is a box like any other thing's.

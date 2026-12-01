@@ -133,6 +133,11 @@
   <xsl:variable name="free-map" select="($free-spawns[1]/ancestor::map[1] | $cell-maps[@name = $free-spawns[1]/@into])[1]" />
   <!-- lists slid as far as they go by <slide class> -->
   <xsl:variable name="slid" select="$map-lists[@class = $states//slide/@class]" />
+  <!-- lists whose every piece can lead a chain of its own kind: worms,
+       each a record of its segments from its head; the kind its heads are
+       (the one a trigger names: heads), and its links' kinds -->
+  <xsl:variable name="chain-lists" select="$map-lists[chain/@object = @name][group]" />
+  <xsl:variable name="chain-heads" select="$chain-lists/group[@name = //trigger/@object]" />
   <xsl:variable name="kept" select="$everything[@name = /game/keeps/keep/@object]" />
 
   <!-- The scenes' numbers: those of the first, which every scene names. -->

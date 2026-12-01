@@ -716,11 +716,30 @@ int main(</xsl:text>
         <xsl:variable name="y"><xsl:call-template name="value"><xsl:with-param name="node" select="position/y" /><xsl:with-param name="self" select="." /><xsl:with-param name="axis" select="'y'" /><xsl:with-param name="in" select="'game.'" /></xsl:call-template></xsl:variable>
         <xsl:variable name="size"><xsl:call-template name="size" /></xsl:variable>
         <xsl:variable name="time"><xsl:call-template name="screen-time"><xsl:with-param name="state" select="../.." /></xsl:call-template></xsl:variable>
-        <line>
-          <xsl:value-of select="concat('const int frame = static_cast&lt;int&gt;(game.', $time, ' / ')" />
-          <xsl:call-template name="value"><xsl:with-param name="node" select="animation/seconds" /><xsl:with-param name="self" select="." /><xsl:with-param name="in" select="'game.'" /><xsl:with-param name="wrap" select="4" /></xsl:call-template>
-          <xsl:value-of select="concat(') % ', count(animation/frame), ';')" />
-        </line>
+        <xsl:choose>
+          <xsl:when test="animation/once">
+            <!-- once through, each picture as long as it says, the last kept -->
+            <xsl:variable name="each" select="number(animation/seconds)" />
+            <line>
+              <xsl:text>const int frame = </xsl:text>
+              <xsl:for-each select="animation/frame[position() &lt; last()]">
+                <xsl:variable name="so-far" select="preceding-sibling::frame | ." />
+                <xsl:variable name="ends" select="sum($so-far/seconds) + count($so-far[not(seconds)]) * $each" />
+                <xsl:value-of select="concat('game.', $time, ' &lt; ', format-number($ends, '0.###'))" />
+                <xsl:if test="floor($ends) != $ends">f</xsl:if>
+                <xsl:value-of select="concat(' ? ', position() - 1, ' : ')" />
+              </xsl:for-each>
+              <xsl:value-of select="concat(count(animation/frame) - 1, ';')" />
+            </line>
+          </xsl:when>
+          <xsl:otherwise>
+            <line>
+              <xsl:value-of select="concat('const int frame = static_cast&lt;int&gt;(game.', $time, ' / ')" />
+              <xsl:call-template name="value"><xsl:with-param name="node" select="animation/seconds" /><xsl:with-param name="self" select="." /><xsl:with-param name="in" select="'game.'" /><xsl:with-param name="wrap" select="4" /></xsl:call-template>
+              <xsl:value-of select="concat(') % ', count(animation/frame), ';')" />
+            </line>
+          </xsl:otherwise>
+        </xsl:choose>
         <xsl:variable name="frames">
           <xsl:for-each select="animation/frame[position() &gt; 1]">
             <look test="frame == {position()}" at="{count(../../sprite[@name = current()/@sprite]/preceding-sibling::sprite) + 1}" />
@@ -1090,7 +1109,7 @@ int main(</xsl:text>
       <xsl:otherwise>
         <xsl:for-each select="$looks[position() &lt; last()]">
           <xsl:variable name="at" select="position()" />
-          <xsl:if test="not($ordered and $all[$at] = $all[$at + 1])">
+          <xsl:if test="not($ordered and $all[$at] = $all[$at + 1]) and not(not($ordered) and $all[$at] = $all[last()])">
             <xsl:value-of select="concat(@test, ' ? ', $all[$at], ' : ')" />
           </xsl:if>
         </xsl:for-each>

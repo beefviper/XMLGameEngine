@@ -19,7 +19,7 @@
   <!-- and bare in a thing's action: back where it started (its start) -->
   <xsl:template match="object/actions/action/reset[not(@* or node())]" mode="covers" />
   <xsl:template match="reset[@object and not(node())]" mode="covers">
-    <xsl:if test="not($everything[@name = current()/@object] | $grids[@name = current()/@object])">
+    <xsl:if test="not($everything[@name = current()/@object] | $grids[@name = current()/@object] | $chain-lists[@name = current()/@object])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;reset&gt; of ', $quote, @object, $quote, ', not an object')" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -63,6 +63,14 @@
         <xsl:value-of select="concat($thing, '.position = { ...', $thing, '.start };&#10;', $thing, '.velocity = { x: 0, y: 0 };')" />
       </xsl:when>
       <xsl:when test="@way"><xsl:value-of select="concat($scene-start, '(', $scene-at, ');')" /></xsl:when>
+      <!-- a list of chains: as the map draws them -->
+      <xsl:when test="$chain-lists[@name = current()/@object]">
+        <xsl:text>start</xsl:text>
+        <xsl:call-template name="type-word"><xsl:with-param name="name"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$chain-lists[@name = current()/@object]" /></xsl:call-template></xsl:with-param></xsl:call-template>
+        <xsl:text>();</xsl:text>
+      </xsl:when>
+      <!-- pictures a screen shows by how long it has been on top start again as it comes back: nothing to do -->
+      <xsl:when test="$screen-animated[@name = current()/@object]" />
       <xsl:when test="@object">
         <xsl:call-template name="restart"><xsl:with-param name="object" select="$everything[@name = current()/@object] | $grids[@name = current()/@object]" /></xsl:call-template>
       </xsl:when>

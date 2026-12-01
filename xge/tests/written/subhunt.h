@@ -275,7 +275,9 @@ void subhunt_plays()
 			for (const auto& mine : game.mines)
 			{
 				CHECK(mine.velocity.y == -72);
-				CHECK(mine.position.y > surface - mine.size.y);
+				// one laid by a submarine off the side rises past the water, and goes at the top
+				const bool across = mine.position.x + mine.size.x > 0 && mine.position.x < width;
+				CHECK((!across || mine.position.y > surface - mine.size.y));
 			}
 		}
 		CHECK(most >= 1);
