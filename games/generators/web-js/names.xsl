@@ -51,6 +51,8 @@
     <xsl:variable name="named"><xsl:call-template name="cell-word"><xsl:with-param name="grid" select="$grid" /></xsl:call-template></xsl:variable>
     <xsl:choose>
       <xsl:when test="not(/game/variables/variable[@name = $named] or $everything[@name = $named] or $grid/@name = $named)"><xsl:value-of select="$named" /></xsl:when>
+      <!-- a squad's member: a piece of junk -->
+      <xsl:when test="count($grid | $squads) = count($squads) and not(/game/variables/variable[@name = 'piece'] or $everything[@name = 'piece'])">piece</xsl:when>
       <xsl:when test="/game/variables/variable[@name = 'cell'] or $everything[@name = 'cell']">one</xsl:when>
       <xsl:otherwise>cell</xsl:otherwise>
     </xsl:choose>
@@ -96,8 +98,13 @@
     <xsl:param name="timer" select="." />
     <xsl:call-template name="camel">
       <xsl:with-param name="name">
-        <xsl:text>until </xsl:text>
         <xsl:choose>
+          <!-- an object's, once, named: its time left by its name (fuel.level) -->
+          <xsl:when test="$timer/after and $timer/@name and $timer/parent::timers/parent::object"><xsl:value-of select="$timer/@name" /></xsl:when>
+          <xsl:otherwise><xsl:text>until </xsl:text></xsl:otherwise>
+        </xsl:choose>
+        <xsl:choose>
+          <xsl:when test="$timer/after and $timer/@name and $timer/parent::timers/parent::object" />
           <xsl:when test="$timer/@name"><xsl:value-of select="$timer/@name" /></xsl:when>
           <xsl:when test="$timer/../parent::state and $timer/*[not(self::every or self::after)][1][self::trigger]"><xsl:value-of select="$timer/trigger[1]/@action" /></xsl:when>
           <xsl:when test="$timer/../parent::state and $timer/*[not(self::every or self::after)][1]/@object"><xsl:value-of select="$timer/*[not(self::every or self::after)][1]/@object" /></xsl:when>

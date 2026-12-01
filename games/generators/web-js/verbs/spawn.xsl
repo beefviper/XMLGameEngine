@@ -32,7 +32,7 @@
   <xsl:template match="collisions/collision[not(@edge)]/spawn[@object and not(node())]" mode="covers">
     <xsl:variable name="piece" select="$fired[@name = current()/@object]" />
     <xsl:variable name="owner" select="ancestor::*[self::object or self::group][1]" />
-    <xsl:if test="not($piece/sprite[1]/bitmap or $piece/sprite[1]/rectangle) or (count($owner | $things) != count($things) and count($owner | $grids) != count($grids))">
+    <xsl:if test="not($piece/sprite[1]/bitmap or $piece/sprite[1]/rectangle) or (count($owner | $things) != count($things) and count($owner | $grids | $squads) != count($grids | $squads))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;spawn&gt; of other than a picture or a rectangle, on a meeting of a thing or a grid'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>

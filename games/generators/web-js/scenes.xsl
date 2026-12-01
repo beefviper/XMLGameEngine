@@ -27,6 +27,14 @@
   <xsl:template name="scene-table">
     <xsl:value-of select="concat('&#10;// The ', $scene-word, 's: their ')" />
     <xsl:if test="$scene-numbers">numbers</xsl:if>
+    <xsl:for-each select="$looked-squads | $sped-squads">
+      <xsl:value-of select="concat(', the ', @name, $quote, 's ')" />
+      <xsl:variable name="looked" select="count(. | $looked-squads) = count($looked-squads)" />
+      <xsl:variable name="sped" select="count(. | $sped-squads) = count($sped-squads)" />
+      <xsl:if test="$looked">look</xsl:if>
+      <xsl:if test="$looked and $sped"> and </xsl:if>
+      <xsl:if test="$sped">way</xsl:if>
+    </xsl:for-each>
     <xsl:if test="$scene-numbers and $scene-maps"> and </xsl:if>
     <xsl:for-each select="$scene-maps">
       <xsl:if test="position() &gt; 1"> and </xsl:if>
@@ -45,6 +53,7 @@
         <xsl:text>: </xsl:text>
         <xsl:value-of select="normalize-space($scene/variables/variable[@name = current()/@name])" />
       </xsl:for-each>
+      <xsl:call-template name="squad-scene-values"><xsl:with-param name="scene" select="$scene" /></xsl:call-template>
       <!-- a scene's rows, each map's as the file draws it -->
       <xsl:if test="$scene-maps and $scene-numbers">,</xsl:if>
       <xsl:for-each select="$scene-maps">
@@ -68,6 +77,13 @@
   <xsl:template name="scene-start-function">
     <xsl:value-of select="concat('&#10;// A ', $scene-word, ' starts: the things it takes, anew.&#10;function ', $scene-start, '(at) {&#10;&#9;', $scene-at, ' = at;&#10;')" />
     <xsl:for-each select="$taken[count(. | $started) = count($started)]">
+      <xsl:text>&#9;</xsl:text>
+      <xsl:call-template name="object-name" />
+      <xsl:text> = </xsl:text>
+      <xsl:call-template name="start-name" />
+      <xsl:text>();&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:for-each select="$squads">
       <xsl:text>&#9;</xsl:text>
       <xsl:call-template name="object-name" />
       <xsl:text> = </xsl:text>

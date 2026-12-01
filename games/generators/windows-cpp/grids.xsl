@@ -115,7 +115,7 @@
     <xsl:param name="grid" select="." />
     <xsl:choose>
       <xsl:when test="count($grid | $looking-grids) = count($looking-grids) or $grid/group/variables/variable or $grid/group/collisions/collision/play or $grid/variables/variable
-          or $grid/collisions/collision/hole or $grid/timers/timer or count($grid | $revealed-grids) = count($revealed-grids)">
+          or $grid/collisions/collision/hole or $grid/timers/timer or count($grid | $revealed-grids) = count($revealed-grids) or count($grid | $squads) = count($squads)">
         <xsl:call-template name="record-name"><xsl:with-param name="object" select="$grid" /></xsl:call-template>
       </xsl:when>
       <xsl:otherwise>Thing</xsl:otherwise>

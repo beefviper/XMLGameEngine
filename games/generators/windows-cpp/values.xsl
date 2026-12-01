@@ -239,6 +239,14 @@
         <xsl:value-of select="concat($in, $scene-one, '().')" />
         <xsl:call-template name="camel"><xsl:with-param name="name" select="$text" /></xsl:call-template>
       </xsl:when>
+      <xsl:when test="$owner/timers/timer[after][@name = $rest]">
+        <!-- an object's timer's time left, in whole seconds rounded up -->
+        <xsl:value-of select="concat('static_cast&lt;int&gt;(std::ceil(', $in)" />
+        <xsl:call-template name="object-name"><xsl:with-param name="object" select="$owner" /></xsl:call-template>
+        <xsl:text>.</xsl:text>
+        <xsl:call-template name="timer-name"><xsl:with-param name="timer" select="$owner/timers/timer[after][@name = $rest]" /></xsl:call-template>
+        <xsl:text>))</xsl:text>
+      </xsl:when>
       <xsl:when test="$variable">
         <xsl:variable name="kind"><xsl:call-template name="variable-kind"><xsl:with-param name="variable" select="$variable" /></xsl:call-template></xsl:variable>
         <xsl:choose>

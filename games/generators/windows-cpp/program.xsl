@@ -63,7 +63,8 @@
   <xsl:variable name="looked-grids" select="$looking-grids[group][(sprite | group/sprite)/bitmap]" />
   <xsl:variable name="colored-pictures" select="$pictures[color or @style = /game/styles/style[color]/@name]
       [@name = ($everything | $fired)/sprite/bitmap/@from or @name = $everything/parent::group/sprite/bitmap/@from
-        or @name = $grids[count(. | $looked-grids) != count($looked-grids)]/sprite/bitmap/@from or @name = $marching/row/sprite/bitmap/@from]" />
+        or @name = $grids[count(. | $looked-grids) != count($looked-grids)]/sprite/bitmap/@from or @name = $marching/row/sprite/bitmap/@from
+        or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from]" />
   <!-- Pictures drawn in colours: a palette a picture, or a grid's by look. -->
   <xsl:variable name="painted" select="boolean($colored-pictures | $looked-grids)" />
 
@@ -85,7 +86,7 @@
 
 #include &lt;algorithm&gt;
 </xsl:text>
-    <xsl:if test="$uses-pads or $colored-grids or $looked-grids"><xsl:text>#include &lt;array&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$uses-pads or $colored-grids or $looked-grids or $looked-squads"><xsl:text>#include &lt;array&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$sounds"><xsl:text>#include &lt;cmath&gt;&#10;#include &lt;cstdint&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$texts-drawn"><xsl:text>#include &lt;filesystem&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$texts-drawn or $sounds"><xsl:text>#include &lt;iostream&gt;&#10;</xsl:text></xsl:if>
@@ -111,7 +112,7 @@ namespace
 	};
 </xsl:text>
     </xsl:if>
-    <xsl:if test="$looked-grids">
+    <xsl:if test="$looked-grids or $looked-squads">
       <xsl:text>
 	// How one look is drawn: its picture's rows, in its colours.
 	struct Drawing
@@ -276,6 +277,9 @@ namespace
     </xsl:for-each>
     <xsl:for-each select="$looked-grids">
       <xsl:call-template name="grid-drawings" />
+    </xsl:for-each>
+    <xsl:for-each select="$looked-squads">
+      <xsl:call-template name="squad-drawings" />
     </xsl:for-each>
     <xsl:if test="$screens">
       <xsl:call-template name="draw-functions" />
@@ -637,7 +641,7 @@ int main(</xsl:text>
     <xsl:variable name="state" select="." />
     <xsl:variable name="played-here" select="count(. | $played) = 1" />
     <xsl:if test="$played-here">
-      <xsl:for-each select="$taken | $scene-maps">
+      <xsl:for-each select="$taken | $squads | $scene-maps">
         <xsl:call-template name="draw-lines" />
       </xsl:for-each>
     </xsl:if>
@@ -690,6 +694,9 @@ int main(</xsl:text>
       </xsl:when>
       <xsl:when test="count(. | $marching) = count($marching)">
         <xsl:call-template name="march-draw-lines" />
+      </xsl:when>
+      <xsl:when test="count(. | $squads) = count($squads)">
+        <xsl:call-template name="squad-draw-lines" />
       </xsl:when>
       <xsl:when test="self::map">
         <xsl:call-template name="map-draw-lines" />

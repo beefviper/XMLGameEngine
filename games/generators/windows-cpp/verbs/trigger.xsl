@@ -14,9 +14,9 @@
   </xsl:template>
   <xsl:template match="trigger/@object | trigger/@action" mode="covers" />
 
-  <!-- covered: in a rule or a test of the game's, an action of the object
-       it names, or of its own -->
-  <xsl:template match="collision/trigger[@action and not(node())] | conditions/condition/trigger[@action and @object and not(node())]" mode="covers">
+  <!-- covered: in a rule, a test of the game's or an object's timer, an
+       action of the object it names, or of its own -->
+  <xsl:template match="collision/trigger[@action and not(node())] | conditions/condition/trigger[@action and @object and not(node())] | object/timers/timer/trigger[@action and @object and not(node())]" mode="covers">
     <xsl:variable name="object" select="$everything[@name = current()/@object] | ancestor::object[1][not(current()/@object)] | ancestor::group[1][not(current()/@object)][count(. | $map-lists) = count($map-lists)]
         | $chain-heads[@name = current()/@object]/.." />
     <xsl:if test="not($object/actions/action[@name = current()/@action])">

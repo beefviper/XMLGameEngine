@@ -247,3 +247,18 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **A chain whose links can lead is a list of records.** Snake's body follows one head, so it is a list of spots; a worm cut in two has two heads, so each worm is a record of its segments and a cut is a new record.
 - **The touch is one function.** The engine runs both sides' rules on a touch; written out, the mover's tests and the met worm's tests sit in one `if` per kind of piece, which reads as the rules do.
 - **Pixels meet cells by the cell.** Nothing new was needed to say the seed hitting a stone: the stone's cell is a box like any other thing's.
+
+## What Junk Storm added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A group piece of members that every scene takes, each scene giving it a picture and a way | a list of records (`Junk`: look, own timers), the scenes' table a column each (`wave().junkVelocity`), `startJunk()` as a scene starts |
+| Its timers, edges and meetings | a grid's, looped over the list; one that dies is taken off it |
+| A named `<after>` timer on an object | a number counting down (`fuel.level`), the action when it reaches 0 |
+| Its time left, read as `fuel.level` | whole seconds rounded up (`std::ceil`, `Math.ceil`) |
+| A fired piece whose place has `update="live"` | set again each frame from its owner (`zap.position.x = player.position.x + 16.5f`) |
+| A thing only a command puts anywhere (`cover.x`) | a thing that never moves |
+
+- **A squad is a grid said another way.** The members are loose objects in the file, but every scene restarts them and changes them together, so written out they are a list like a grid's cells, and the code for grids carried them.
+- **What a scene changes is the scene's table.** Each wave gives the junk a picture and a speed; as columns beside the wave's numbers they read as a level table would by hand.
+- **Writing it out found a fault in the generator.** A thing out of play still moved by the keys held; the dead ship slid. It moves now only while in play, which changed Moss Worm's and Prism Fall's output too.

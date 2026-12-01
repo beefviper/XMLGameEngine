@@ -40,6 +40,16 @@
   <xsl:variable name="taken" select="$pieces[@name = $scenes/objects/object/@name]" />
   <xsl:variable name="fired" select="$pieces[@name = //fire/@object or @name = //spawn/@object]" />
 
+  <!-- Squads: a group piece of members every scene takes, each scene giving
+       it a picture and a way of its own; its members a list, each its own
+       record, taken away when it dies. -->
+  <xsl:variable name="squads" select="/game/objects/group[member][@name = $scenes/objects/group/@name]" />
+
+  <!-- squads some scene gives a picture of its own: a look a picture -->
+  <xsl:variable name="looked-squads" select="$squads[@name = $scenes/objects/group[sprite]/@name]" />
+  <!-- squads some scene gives a way of its own -->
+  <xsl:variable name="sped-squads" select="$squads[@name = $scenes/objects/group[velocity]/@name]" />
+
   <!-- every object and member in the game, the pieces the scenes take and
        the shared ones first, in the file's order; not what is fired -->
   <xsl:variable name="everything" select="$taken | /game/states/objects/object | $states/objects/object | $states/objects/group/member" />
@@ -50,13 +60,18 @@
   <!-- the classes rules meet -->
   <xsl:variable name="met-classes" select="//collision/@class" />
 
-  <!-- Things: rectangles or pictures that move, meet or count, in the
-       file's order. -->
+  <!-- the objects whose place a command sets: cover for cover.x -->
+  <xsl:variable name="placed-list">
+    <xsl:for-each select="$written[substring-after(., '.') = 'x' or substring-after(., '.') = 'y']"><n><xsl:value-of select="substring-before(., '.')" /></n></xsl:for-each>
+  </xsl:variable>
+
+  <!-- Things: rectangles or pictures that move, meet, count or are put
+       somewhere, in the file's order. -->
   <xsl:variable name="things" select="$everything[(sprite | parent::group/sprite)[1][rectangle or bitmap]]
       [velocity or collisions or actions or variables or timers
        or parent::group[velocity or collisions or actions or variables]
        or (@class | parent::group/@class) = $met-classes
-       or @name = //trigger/@object]" />
+       or @name = //trigger/@object or @name = exsl:node-set($placed-list)/n]" />
 
   <!-- Grids: a group of cells in rows and columns, in groups of its own
        (one kind of cell each) or not, whose cells meet: a list of them. -->
@@ -85,7 +100,8 @@
 
   <!-- Pictures: bitmaps of the game's things, square pixels a row a line. -->
   <xsl:variable name="pictures" select="/game/pictures/bitmap[@name = ($everything | $fired)/sprite/bitmap/@from or @name = $everything/parent::group/sprite/bitmap/@from
-      or @name = $grids/descendant::bitmap/@from or @name = $cell-maps/*/sprite/bitmap/@from]" />
+      or @name = $grids/descendant::bitmap/@from or @name = $cell-maps/*/sprite/bitmap/@from
+      or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from]" />
 
   <!-- Rows of words: a group of texts, a row's words each. -->
   <xsl:variable name="text-rows" select="$states/objects/group[not(member)][sprite/text]" />
@@ -139,6 +155,32 @@
   <xsl:variable name="chain-lists" select="$map-lists[chain/@object = @name][group]" />
   <xsl:variable name="chain-heads" select="$chain-lists/group[@name = //trigger/@object]" />
   <xsl:variable name="kept" select="$everything[@name = /game/keeps/keep/@object]" />
+
+  <!-- The picture a scene gives a squad: its own, the scene's it is from=,
+       or the squad's. -->
+  <xsl:template name="squad-picture">
+    <xsl:param name="squad" select="." />
+    <xsl:param name="scene" />
+    <xsl:variable name="own" select="$scene/objects/group[@name = $squad/@name]/sprite/bitmap/@from" />
+    <xsl:choose>
+      <xsl:when test="$own"><xsl:value-of select="$own" /></xsl:when>
+      <xsl:when test="$scene/@from"><xsl:call-template name="squad-picture"><xsl:with-param name="squad" select="$squad" /><xsl:with-param name="scene" select="$scenes[@name = $scene/@from]" /></xsl:call-template></xsl:when>
+      <xsl:otherwise><xsl:value-of select="$squad/sprite/bitmap/@from" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- A squad's looks, a <look picture> each in the file's order: its own
+       picture, then each a scene gives it that is new. -->
+  <xsl:template name="squad-looks">
+    <xsl:param name="squad" select="." />
+    <xsl:variable name="all">
+      <look picture="{$squad/sprite/bitmap/@from}" />
+      <xsl:for-each select="$scenes">
+        <look><xsl:attribute name="picture"><xsl:call-template name="squad-picture"><xsl:with-param name="squad" select="$squad" /><xsl:with-param name="scene" select="." /></xsl:call-template></xsl:attribute></look>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:copy-of select="exsl:node-set($all)/look[not(@picture = preceding-sibling::look/@picture)]" />
+  </xsl:template>
 
   <!-- The scenes' numbers: those of the first, which every scene names. -->
   <xsl:variable name="scene-numbers" select="$scenes[1]/variables/variable" />
