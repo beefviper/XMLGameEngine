@@ -328,6 +328,7 @@ add_executable(xgetest-generated EXCLUDE_FROM_ALL
 	"xge/tests/written/subhunt.h"
 	"xge/tests/written/mossworm.h"
 	"xge/tests/written/junkstorm.h"
+	"xge/tests/written/nightwings.h"
 )
 # Visual Studio's Build Solution leaves it out too.
 # In an IDE, out of the way in a folder of its own.
@@ -412,7 +413,8 @@ set(windows_cpp_games
 	"minefield=minefield::Minefield"
 	"subhunt=subhunt::SubHunt"
 	"mossworm=mossworm::Mossworm"
-	"junkstorm=junkstorm::JunkStorm")
+	"junkstorm=junkstorm::JunkStorm"
+	"nightwings=nightwings::NightWings")
 set(written_includes "")
 set(written_entries "")
 set(written_tests "")

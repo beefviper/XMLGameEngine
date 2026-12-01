@@ -25,4 +25,12 @@
     <xsl:call-template name="object-name"><xsl:with-param name="object" select="$self" /></xsl:call-template>
     <xsl:text>.inPlay = false;</xsl:text>
   </xsl:template>
+  <!-- in a squad's rule by look, on meeting what is fired: the one met
+       taken off its list -->
+  <xsl:template match="group/collisions/collision/collision[@sprite]/die" mode="touch">
+    <xsl:param name="who" />
+    <xsl:variable name="list"><xsl:call-template name="object-name"><xsl:with-param name="object" select="ancestor::group[1]" /></xsl:call-template></xsl:variable>
+    <xsl:value-of select="$list" />
+    <xsl:value-of select="concat('.erase(', translate($who, '*', ''), ');')" />
+  </xsl:template>
 </xsl:stylesheet>

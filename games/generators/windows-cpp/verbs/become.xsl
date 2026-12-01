@@ -55,6 +55,12 @@
       <xsl:when test="$owner[count(. | $grids) = count($grids) or parent::group[count(. | $grids) = count($grids)]]">
         <xsl:call-template name="cell-becomes"><xsl:with-param name="cell" select="translate($who, '*', '')" /></xsl:call-template>
       </xsl:when>
+      <xsl:when test="count($owner | $squads) = count($squads)">
+        <!-- one of a squad -->
+        <xsl:value-of select="concat(translate($who, '*', ''), '-&gt;look = ')" />
+        <xsl:call-template name="look-name"><xsl:with-param name="object" select="$owner" /><xsl:with-param name="look" select="@sprite" /></xsl:call-template>
+        <xsl:text>;</xsl:text>
+      </xsl:when>
       <xsl:otherwise><xsl:apply-templates select="." mode="do"><xsl:with-param name="self" select="$self" /></xsl:apply-templates></xsl:otherwise>
     </xsl:choose>
   </xsl:template>

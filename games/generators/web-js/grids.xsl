@@ -401,6 +401,7 @@
       </xsl:for-each>
     </xsl:variable>
     <xsl:variable name="header">
+      <xsl:if test="count($grid | $squads) = count($squads) and preceding-sibling::collision[@sprite]">else </xsl:if>
       <xsl:value-of select="concat('if (', $cell, '.look === ')" />
       <xsl:call-template name="look-name"><xsl:with-param name="object" select="$grid" /><xsl:with-param name="look" select="$named" /></xsl:call-template>
       <xsl:text>)</xsl:text>

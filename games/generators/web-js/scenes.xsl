@@ -83,13 +83,34 @@
       <xsl:call-template name="start-name" />
       <xsl:text>();&#10;</xsl:text>
     </xsl:for-each>
-    <xsl:for-each select="$squads">
+    <xsl:for-each select="$taken-squads">
       <xsl:text>&#9;</xsl:text>
       <xsl:call-template name="object-name" />
       <xsl:text> = </xsl:text>
       <xsl:call-template name="start-name" />
       <xsl:text>();&#10;</xsl:text>
     </xsl:for-each>
+    <!-- a scene's own groups: those of the others gone, its own started -->
+    <xsl:for-each select="$scene-squads">
+      <xsl:text>&#9;</xsl:text>
+      <xsl:call-template name="object-name" />
+      <xsl:text> = [];&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:if test="$scene-squads">
+      <xsl:text>&#9;switch (at) {&#10;</xsl:text>
+      <xsl:for-each select="$scenes[objects/group[count(. | $scene-squads) = count($scene-squads)]]">
+        <xsl:value-of select="concat('&#9;case ', count(preceding-sibling::scene), ':')" />
+        <xsl:for-each select="objects/group[count(. | $scene-squads) = count($scene-squads)]">
+          <xsl:text> </xsl:text>
+          <xsl:call-template name="object-name" />
+          <xsl:text> = </xsl:text>
+          <xsl:call-template name="start-name" />
+          <xsl:text>();</xsl:text>
+        </xsl:for-each>
+        <xsl:text> break;&#10;</xsl:text>
+      </xsl:for-each>
+      <xsl:text>&#9;}&#10;</xsl:text>
+    </xsl:if>
     <xsl:for-each select="$scene-maps">
       <xsl:text>&#9;</xsl:text>
       <xsl:call-template name="map-start-name" />

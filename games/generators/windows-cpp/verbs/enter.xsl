@@ -16,6 +16,14 @@
     </xsl:if>
   </xsl:template>
 
+  <!-- covered: by name, the next scene, in a scene's test -->
+  <xsl:template match="scene/conditions/condition/enter[@scene and not(@way or node())]" mode="covers">
+    <xsl:if test="string(@scene) != string(ancestor::scene/following-sibling::scene[1]/@name)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;enter scene&gt; of a scene other than the next'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="enter/@scene" mode="covers" />
+
   <xsl:template match="enter" mode="do">
     <xsl:variable name="word"><xsl:call-template name="scene-word" /></xsl:variable>
     <xsl:variable name="at"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat($word, ' at')" /></xsl:call-template></xsl:variable>

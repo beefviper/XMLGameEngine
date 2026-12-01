@@ -86,7 +86,7 @@
 
 #include &lt;algorithm&gt;
 </xsl:text>
-    <xsl:if test="$uses-pads or $colored-grids or $looked-grids or $looked-squads"><xsl:text>#include &lt;array&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$uses-pads or $colored-grids or $looked-grids or $drawn-squads"><xsl:text>#include &lt;array&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$sounds"><xsl:text>#include &lt;cmath&gt;&#10;#include &lt;cstdint&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$texts-drawn"><xsl:text>#include &lt;filesystem&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$texts-drawn or $sounds"><xsl:text>#include &lt;iostream&gt;&#10;</xsl:text></xsl:if>
@@ -112,7 +112,7 @@ namespace
 	};
 </xsl:text>
     </xsl:if>
-    <xsl:if test="$looked-grids or $looked-squads">
+    <xsl:if test="$looked-grids or $drawn-squads">
       <xsl:text>
 	// How one look is drawn: its picture's rows, in its colours.
 	struct Drawing
@@ -278,7 +278,7 @@ namespace
     <xsl:for-each select="$looked-grids">
       <xsl:call-template name="grid-drawings" />
     </xsl:for-each>
-    <xsl:for-each select="$looked-squads">
+    <xsl:for-each select="$squads[generate-id() = $squad-types[not(. = preceding-sibling::s)]/@id][count(. | $drawn-squads) = count($drawn-squads)]">
       <xsl:call-template name="squad-drawings" />
     </xsl:for-each>
     <xsl:if test="$screens">

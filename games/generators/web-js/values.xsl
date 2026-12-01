@@ -131,6 +131,22 @@
         </xsl:if>
         <xsl:if test="$wrap &gt;= 2">)</xsl:if>
       </xsl:when>
+      <xsl:when test="$op = 'negate'">
+        <!-- below nothing: a minus, binding before anything else -->
+        <xsl:text>-</xsl:text>
+        <xsl:call-template name="value"><xsl:with-param name="node" select="$tag/value" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /><xsl:with-param name="wrap" select="5" /></xsl:call-template>
+      </xsl:when>
+      <xsl:when test="$op = 'smallest' or $op = 'largest'">
+        <xsl:choose>
+          <xsl:when test="$op = 'smallest'"><xsl:text>Math.min(</xsl:text></xsl:when>
+          <xsl:otherwise><xsl:text>Math.max(</xsl:text></xsl:otherwise>
+        </xsl:choose>
+        <xsl:for-each select="$tag/value">
+          <xsl:if test="position() &gt; 1">, </xsl:if>
+          <xsl:call-template name="value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
+        </xsl:for-each>
+        <xsl:text>)</xsl:text>
+      </xsl:when>
       <xsl:when test="$op = 'ceiling'">
         <xsl:text>Math.ceil(</xsl:text>
         <xsl:call-template name="value"><xsl:with-param name="node" select="$tag/value" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>

@@ -262,3 +262,20 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **A squad is a grid said another way.** The members are loose objects in the file, but every scene restarts them and changes them together, so written out they are a list like a grid's cells, and the code for grids carried them.
 - **What a scene changes is the scene's table.** Each wave gives the junk a picture and a speed; as columns beside the wave's numbers they read as a level table would by hand.
 - **Writing it out found a fault in the generator.** A thing out of play still moved by the keys held; the dead ship slid. It moves now only while in play, which changed Moss Worm's and Prism Fall's output too.
+
+## What Night Wings added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A group a scene has of its own | a list per scene (`wave2Moths`), started by its own function from the members' places and speeds (`startWave2Moths()`), the scene's start calling the one for its scene |
+| The same kind of group in several scenes, each with its sprites | one record (`Moth`), every sprite of every scene a look |
+| A group's `<animation>` | one timer for the scene's list (`untilWave1MothsPicture`), every member's picture turned together |
+| `<reverse />` in a group's timer | each member sent back (`moth.velocity = -moth.velocity`) |
+| A fired piece meeting a member, by the member's look | an `if`/`else if` on `moth->look`, `<become>` and `<die />` on the one met |
+| `<spawn>` with a `<count>` | a loop that stops at the count or the `<most>` |
+| `<remaining>` of a group's class | the scene's list and what it fired both empty |
+| `<smallest>`, `<largest>`, `<negate>` | `std::min`, `std::max`, `-` (`Math.min`, `Math.max` in JavaScript) |
+
+- **A scene's own group is the squad again.** Junk Storm's junk is a piece every scene takes; Night Wings' moths are written in each scene. Both are a list of records restarted as the scene starts, so the same templates carry both, and only where the list lives differs.
+- **One record for all the scenes' moths.** Three structs with the same fields would read as copied code; a look per sprite keeps one `Moth` and lets the meeting rules test the look.
+- **A whole number stays whole through `<smallest>`.** Capping the lives at six must not turn them into a float, so the minimum of whole values is whole.

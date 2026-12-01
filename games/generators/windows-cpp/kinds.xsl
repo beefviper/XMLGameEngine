@@ -43,12 +43,21 @@
   <!-- Squads: a group piece of members every scene takes, each scene giving
        it a picture and a way of its own; its members a list, each its own
        record, taken away when it dies. -->
-  <xsl:variable name="squads" select="/game/objects/group[member][@name = $scenes/objects/group/@name]" />
+  <xsl:variable name="taken-squads" select="/game/objects/group[member][@name = $scenes/objects/group/@name]" />
+  <!-- and a scene's own group of members, there only in that scene: its
+       list named for the scene too (wave2Moths), empty in the others -->
+  <xsl:variable name="scene-squads" select="$scenes/objects/group[member][not(@name = /game/objects/group/@name)]" />
+  <xsl:variable name="squads" select="$taken-squads | $scene-squads" />
 
   <!-- squads some scene gives a picture of its own: a look a picture -->
-  <xsl:variable name="looked-squads" select="$squads[@name = $scenes/objects/group[sprite]/@name]" />
+  <xsl:variable name="looked-squads" select="$taken-squads[@name = $scenes/objects/group[sprite]/@name]" />
+  <!-- squads drawn by their look: those some scene gives a picture, and
+       a scene's own group with more than one -->
+  <xsl:variable name="drawn-squads" select="$looked-squads | $scene-squads[count(sprite) &gt; 1]" />
+  <!-- a scene's own groups whose pictures go in turn, all together -->
+  <xsl:variable name="animated-squads" select="$scene-squads[animation]" />
   <!-- squads some scene gives a way of its own -->
-  <xsl:variable name="sped-squads" select="$squads[@name = $scenes/objects/group[velocity]/@name]" />
+  <xsl:variable name="sped-squads" select="$taken-squads[@name = $scenes/objects/group[velocity]/@name]" />
 
   <!-- every object and member in the game, the pieces the scenes take and
        the shared ones first, in the file's order; not what is fired -->
@@ -169,17 +178,34 @@
     </xsl:choose>
   </xsl:template>
 
-  <!-- A squad's looks, a <look picture> each in the file's order: its own
-       picture, then each a scene gives it that is new. -->
+  <!-- A squad's looks, a <look name picture> each in the file's order: a
+       scene's own group's, each of its pictures by its name; a squad the
+       scenes take, its own picture, then each a scene gives it that is
+       new, named for the picture. With $kin, every squad's of the same
+       record (wave1Moths, wave2Moths: Moth), each look once. -->
   <xsl:template name="squad-looks">
     <xsl:param name="squad" select="." />
+    <xsl:param name="kin" select="$squad" />
     <xsl:variable name="all">
-      <look picture="{$squad/sprite/bitmap/@from}" />
-      <xsl:for-each select="$scenes">
-        <look><xsl:attribute name="picture"><xsl:call-template name="squad-picture"><xsl:with-param name="squad" select="$squad" /><xsl:with-param name="scene" select="." /></xsl:call-template></xsl:attribute></look>
+      <xsl:for-each select="$kin">
+        <xsl:variable name="one" select="." />
+        <xsl:choose>
+          <xsl:when test="count(. | $scene-squads) = count($scene-squads)">
+            <xsl:for-each select="sprite">
+              <look name="{@name | self::*[not(@name)]/bitmap/@from}" picture="{bitmap/@from}" />
+            </xsl:for-each>
+          </xsl:when>
+          <xsl:otherwise>
+            <look name="{sprite/bitmap/@from}" picture="{sprite/bitmap/@from}" />
+            <xsl:for-each select="$scenes">
+              <xsl:variable name="picture"><xsl:call-template name="squad-picture"><xsl:with-param name="squad" select="$one" /><xsl:with-param name="scene" select="." /></xsl:call-template></xsl:variable>
+              <look name="{$picture}" picture="{$picture}" />
+            </xsl:for-each>
+          </xsl:otherwise>
+        </xsl:choose>
       </xsl:for-each>
     </xsl:variable>
-    <xsl:copy-of select="exsl:node-set($all)/look[not(@picture = preceding-sibling::look/@picture)]" />
+    <xsl:copy-of select="exsl:node-set($all)/look[not(@name = preceding-sibling::look/@name)]" />
   </xsl:template>
 
   <!-- The scenes' numbers: those of the first, which every scene names. -->

@@ -295,9 +295,9 @@
     </xsl:if>
   </xsl:template>
 
-  <!-- Scenes: of the state that is played, each from= the one before it,
-       its ways leading to the next, naming the first's numbers; the first
-       takes the pieces. -->
+  <!-- Scenes: of the state that is played, each from= the one before it
+       (or from none, when none takes a piece), its ways leading to the
+       next, naming the first's numbers; the first takes the pieces. -->
   <xsl:template match="state/scenes" mode="covers" priority="2">
     <xsl:choose>
       <xsl:when test="count(.. | $played) != 1">
@@ -309,7 +309,7 @@
   <xsl:template match="scenes/scene" mode="covers" priority="2">
     <xsl:variable name="before" select="preceding-sibling::scene[1]" />
     <xsl:variable name="named" select="variables/variable/@name" />
-    <xsl:if test="($before and objects/*[not(self::map or self::group[@name = $squads/@name])]) or ($before and string(@from) != string($before/@name) and string(@from) != string($scenes[1]/@name)) or (not($before) and @from)
+    <xsl:if test="($before and objects/*[not(self::map or self::group[@name = $squads/@name])]) or ($before and (@from or $taken or $taken-squads or $scene-maps) and string(@from) != string($before/@name) and string(@from) != string($scenes[1]/@name)) or (not($before) and @from)
         or timers or count($named) != count($scene-numbers) or $scene-numbers[not(@name = $named)]">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;scene&gt; other than one from= the one before it, naming the same numbers, the first with the objects'" /></xsl:call-template>
     </xsl:if>
@@ -375,6 +375,54 @@
   <xsl:template match="game/objects/group/timers" mode="covers" priority="3">
     <xsl:if test="timer[@* or not(every) or *[not(self::every or self::fire or self::play)]]">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;timers&gt; of a squad other than every so often'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="timer/*" mode="covers" />
+  </xsl:template>
+  <!-- Covered: a scene's own group of members (kinds.xsl), each at a
+       place and with a way of its own; its pictures, by look or in turn;
+       a way and a facing; rules at the edges and on meeting what is fired,
+       by its looks too; timers every so often. -->
+  <xsl:template match="scenes/scene/objects/group[member]" mode="covers" priority="4">
+    <xsl:choose>
+      <xsl:when test="count(. | $scene-squads) != count($scene-squads) or @*[not(local-name() = 'name' or local-name() = 'class')]
+          or *[not(self::sprite or self::animation or self::velocity or self::facing or self::collisions or self::timers or self::member)]
+          or sprite[@*[local-name() != 'name'] or *[not(self::bitmap)] or count(bitmap) != 1 or bitmap[node() or @*[local-name() != 'from']]] or (count(sprite) &gt; 1 and sprite[not(@name)])
+          or member[@* or *[not(self::position or self::velocity)]] or member/*/*[not(self::x or self::y)]">
+        <xsl:call-template name="gap"><xsl:with-param name="what" select="'a group of a scene other than members at places and ways, its pictures, a way, a facing, rules and timers'" /></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="*[not(self::sprite)] | member/*/*/node()" mode="covers" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="scenes/scene/objects/group[member]/member" mode="covers" priority="4" />
+  <xsl:template match="scenes/scene/objects/group[member]/animation" mode="covers" priority="4">
+    <xsl:if test="@* or *[not(self::seconds or self::frame)] or count(seconds) != 1 or seconds/@* or frame[@*[local-name() != 'sprite'] or node()] or frame[not(../../sprite/@name = @sprite)]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'an &lt;animation&gt; of a group of a scene other than its pictures in turn'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="seconds/node()" mode="covers" />
+  </xsl:template>
+  <xsl:template match="scenes/scene/objects/group[member]/velocity | scenes/scene/objects/group[member]/facing" mode="covers" priority="4">
+    <xsl:if test="(self::velocity and (@* or *[not(self::x or self::y)])) or (self::facing and not(. = 'up' or . = 'down' or . = 'left' or . = 'right'))">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('a &lt;', local-name(), '&gt; of a group of a scene other than a plain one')" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="self::velocity/*/node()" mode="covers" />
+  </xsl:template>
+  <xsl:template match="scenes/scene/objects/group[member]/collisions/collision[@edge]" mode="covers" priority="4">
+    <xsl:if test="not(@edge = 'horizontal' or @edge = 'vertical' or @edge = 'all') or @*[local-name() != 'edge'] or count(*) != 1 or not(bounce[not(@* or node())])">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;collision&gt; at the edges of a group of a scene other than a bounce'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="scenes/scene/objects/group[member]/collisions/collision[not(@edge)]" mode="covers" priority="4">
+    <xsl:variable name="by-look" select="collision[@sprite]" />
+    <xsl:if test="@*[local-name() != 'object'] or not($fired[@name = current()/@object]) or (collision and *[not(self::collision)])
+        or (*|collision/*)[not(self::collision or self::inc or self::play or self::die or self::spawn or self::become)] or collision[@*[local-name() != 'sprite'] or not(../../../sprite/@name = @sprite) or collision]
+        or count(die) &gt; 1">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;collision&gt; of a group of a scene on a touch other than of what is fired, scoring, sounding, dying, spawning and by its looks'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="*[not(self::die or self::collision)] | collision/*[not(self::die)]" mode="covers" />
+  </xsl:template>
+  <xsl:template match="scenes/scene/objects/group[member]/timers" mode="covers" priority="4">
+    <xsl:if test="timer[@* or not(every) or *[not(self::every or self::fire or self::play or self::reverse)]]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;timers&gt; of a group of a scene other than every so often'" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="timer/*" mode="covers" />
   </xsl:template>
@@ -631,7 +679,7 @@
       | collisions/collision | collision/any | collision/condition | condition/any | any/condition | any/any
       | condition/atleast | condition/atmost | condition/above | condition/below | condition/equal | condition/unequal
       | actions/action | inputs/input | inputs/seat | seat/input | input/button
-      | add | subtract | multiply | divide | sign | sine | cosine | ceiling | value
+      | add | subtract | multiply | divide | sign | sine | cosine | ceiling | negate | smallest | largest | value
       | random | random/min | random/max | centered | centered/offset
       | value/window | x/window | y/window | width/window | height/window | min/window | max/window
       | atleast/window | atmost/window | above/window | below/window | equal/window | unequal/window

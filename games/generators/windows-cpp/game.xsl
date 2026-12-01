@@ -54,7 +54,7 @@
   <!-- rules on meeting what is fired, by its name or its class: written
        with what is fired (fired-meetings) -->
   <xsl:variable name="on-fired" select="//collision[not(@edge)][not(ancestor::map)][@object = $fired/@name or @class = $fired/@class]" />
-  <xsl:variable name="touch-owners" select="$owners[self::object][collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired)][not(@class = $map-lists/@class)] or @name = $grids/collisions/collision/@object]
+  <xsl:variable name="touch-owners" select="$owners[self::object][collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired) or @class = $squads/@class][not(@class = $map-lists/@class)] or @name = $grids/collisions/collision/@object]
       | $owners[self::group][collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired)]]" />
   <!-- what is fired and meets the window's edges, or things -->
   <xsl:variable name="fired-edges" select="$fired[collisions/collision[@edge]]" />
@@ -178,7 +178,7 @@
       <xsl:text> };&#10;</xsl:text>
     </xsl:for-each>
     <xsl:if test="$cell-maps"><xsl:call-template name="map-constants" /></xsl:if>
-    <xsl:for-each select="$squads">
+    <xsl:for-each select="$squads[generate-id() = $squad-types[not(. = preceding-sibling::s)]/@id]">
       <xsl:call-template name="squad-record" />
     </xsl:for-each>
     <xsl:if test="$scenes"><xsl:call-template name="scene-table" /></xsl:if>
@@ -302,7 +302,7 @@
       <xsl:value-of select="concat('{ 0 }; // how long the ', @name, ' screen has been on top&#10;')" />
     </xsl:for-each>
     <xsl:variable name="private">
-      <xsl:if test="$screens or $sounds or $kept or $scenes or $state-timers or $marching or $undoes">
+      <xsl:if test="$screens or $sounds or $kept or $scenes or $state-timers or $marching or $undoes or $animated-squads">
         <part>
           <xsl:if test="$screens">
             <xsl:text>&#9;&#9;std::vector&lt;Screen&gt; screens{ </xsl:text>
@@ -323,6 +323,11 @@
               <xsl:when test="after"><xsl:text>; // until it goes off, once&#10;</xsl:text></xsl:when>
               <xsl:otherwise><xsl:text>{ 0 };&#10;</xsl:text></xsl:otherwise>
             </xsl:choose>
+          </xsl:for-each>
+          <xsl:for-each select="$animated-squads">
+            <xsl:text>&#9;&#9;float </xsl:text>
+            <xsl:call-template name="squad-picture-timer" />
+            <xsl:value-of select="concat('{ 0 }; // until the ', ../../@name, $quote, 's ', @name, ' show their next picture&#10;')" />
           </xsl:for-each>
           <xsl:for-each select="$marching">
             <xsl:text>&#9;&#9;float </xsl:text>
@@ -508,7 +513,7 @@
       <xsl:when test="not(*) and floor(number(.)) = number(.) and not($changes[self or (not(*) and normalize-space(.) != '' and floor(number(.)) != number(.) and not(contains($whole-scene-numbers, concat('|', normalize-space(.), '|'))))])">
         <xsl:variable name="unwhole">
           <xsl:for-each select="$changes[*]">
-            <xsl:variable name="whole"><xsl:call-template name="whole-value"><xsl:with-param name="node" select="." /></xsl:call-template></xsl:variable>
+            <xsl:variable name="whole"><xsl:call-template name="whole-value"><xsl:with-param name="node" select="." /><xsl:with-param name="itself" select="string(@variable)" /></xsl:call-template></xsl:variable>
             <xsl:if test="$whole != 'yes'">x</xsl:if>
           </xsl:for-each>
         </xsl:variable>
@@ -522,21 +527,27 @@
   </xsl:template>
 
   <!-- 'yes' when a value is a whole number: a whole number, a scene's
-       whole number, an object's timer's whole seconds left, or a sum,
-       difference or product of them. -->
+       whole number, an object's timer's whole seconds left, the variable
+       itself it is given to, or a sum, difference, product, smallest or
+       largest of them. -->
   <xsl:template name="whole-value">
     <xsl:param name="node" />
+    <xsl:param name="itself" select="''" />
     <xsl:variable name="tag" select="$node/*[1]" />
     <xsl:variable name="text" select="normalize-space($node)" />
     <xsl:choose>
       <xsl:when test="not($tag)">
         <xsl:if test="(string(number($text)) != 'NaN' and floor(number($text)) = number($text)) or contains($whole-scene-numbers, concat('|', $text, '|'))
-            or $everything[@name = substring-before($text, '.')]/timers/timer[after][@name = substring-after($text, '.')]">yes</xsl:if>
+            or $everything[@name = substring-before($text, '.')]/timers/timer[after][@name = substring-after($text, '.')] or ($itself != '' and $text = $itself)">yes</xsl:if>
       </xsl:when>
-      <xsl:when test="count($node/*) = 1 and ($tag/self::add or $tag/self::subtract or $tag/self::multiply)">
-        <xsl:variable name="first"><xsl:call-template name="whole-value"><xsl:with-param name="node" select="$tag/value[1]" /></xsl:call-template></xsl:variable>
-        <xsl:variable name="second"><xsl:call-template name="whole-value"><xsl:with-param name="node" select="$tag/value[2]" /></xsl:call-template></xsl:variable>
-        <xsl:if test="$first = 'yes' and $second = 'yes' and count($tag/value) = 2">yes</xsl:if>
+      <xsl:when test="count($node/*) = 1 and ($tag/self::add or $tag/self::subtract or $tag/self::multiply or $tag/self::smallest or $tag/self::largest)">
+        <xsl:variable name="unwhole">
+          <xsl:for-each select="$tag/value">
+            <xsl:variable name="whole"><xsl:call-template name="whole-value"><xsl:with-param name="node" select="." /><xsl:with-param name="itself" select="$itself" /></xsl:call-template></xsl:variable>
+            <xsl:if test="$whole != 'yes'">x</xsl:if>
+          </xsl:for-each>
+        </xsl:variable>
+        <xsl:if test="$unwhole = '' and (count($tag/value) = 2 or $tag/self::smallest or $tag/self::largest)">yes</xsl:if>
       </xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -545,7 +556,7 @@
   <xsl:template name="start-name">
     <xsl:param name="object" select="." />
     <xsl:text>start</xsl:text>
-    <xsl:call-template name="type-word"><xsl:with-param name="name" select="$object/@name" /></xsl:call-template>
+    <xsl:call-template name="type-word"><xsl:with-param name="name" select="concat($object[count(. | $scene-squads) = count($scene-squads)]/../../@name, ' ', $object/@name)" /></xsl:call-template>
   </xsl:template>
 
   <!-- source/<game>.cpp -->
@@ -1302,7 +1313,7 @@
       </xsl:for-each>
       <xsl:text>&#10;</xsl:text>
     </xsl:if>
-    <xsl:if test="$timed or $state-timers or $timed-cells or $once-owners">
+    <xsl:if test="$timed or $state-timers or $timed-cells or $once-owners or $animated-squads">
       <xsl:text>&#9;&#9;// the timers: each, as often as the time owes it&#10;</xsl:text>
       <xsl:for-each select="$timed | $played[timers/timer[every]]">
         <xsl:call-template name="timer-lines" />
@@ -1313,6 +1324,7 @@
       <xsl:for-each select="$once-owners/timers/timer">
         <xsl:call-template name="own-once-timer-lines" />
       </xsl:for-each>
+      <xsl:for-each select="$animated-squads"><xsl:call-template name="squad-animation-lines" /></xsl:for-each>
       <xsl:for-each select="$timed-cells">
         <xsl:variable name="cell"><xsl:call-template name="cell-name" /></xsl:variable>
         <xsl:variable name="lines"><xsl:call-template name="timer-lines"><xsl:with-param name="who" select="$cell" /></xsl:call-template></xsl:variable>
@@ -1650,19 +1662,32 @@
     <xsl:variable name="one"><xsl:call-template name="object-name" /></xsl:variable>
     <xsl:choose>
       <xsl:when test="not(collisions/collision[@edge][not(count(*) = 1 and despawn[not(@* or node())])])">
-        <xsl:text>&#9;&#9;std::erase_if(</xsl:text>
-        <xsl:call-template name="fired-list-name" />
-        <xsl:text>, [](const </xsl:text>
-        <xsl:call-template name="fired-type" />
-        <xsl:value-of select="concat('&amp; ', $one, ') { return ')" />
-        <xsl:for-each select="collisions/collision[@edge]">
-          <xsl:if test="position() &gt; 1"> || </xsl:if>
-          <xsl:call-template name="edge-tests"><xsl:with-param name="of" select="concat($one, '.')" /></xsl:call-template>
-        </xsl:for-each>
-        <xsl:text>; });&#10;</xsl:text>
+        <xsl:call-template name="fired-edges-gone"><xsl:with-param name="one" select="$one" /><xsl:with-param name="rules" select="collisions/collision[@edge]" /></xsl:call-template>
       </xsl:when>
-      <xsl:otherwise><xsl:call-template name="fired-edges-loop"><xsl:with-param name="one" select="$one" /></xsl:call-template></xsl:otherwise>
+      <xsl:otherwise>
+        <!-- the rest in a loop, then those taken away at an edge -->
+        <xsl:call-template name="fired-edges-loop"><xsl:with-param name="one" select="$one" /><xsl:with-param name="rules" select="collisions/collision[@edge][not(count(*) = 1 and despawn[not(@* or node())])]" /></xsl:call-template>
+        <xsl:if test="collisions/collision[@edge][count(*) = 1 and despawn[not(@* or node())]]">
+          <xsl:call-template name="fired-edges-gone"><xsl:with-param name="one" select="$one" /><xsl:with-param name="rules" select="collisions/collision[@edge][count(*) = 1 and despawn[not(@* or node())]]" /></xsl:call-template>
+        </xsl:if>
+      </xsl:otherwise>
     </xsl:choose>
+  </xsl:template>
+
+  <!-- Those past the edges the rules name taken off the list. -->
+  <xsl:template name="fired-edges-gone">
+    <xsl:param name="one" />
+    <xsl:param name="rules" />
+    <xsl:text>&#9;&#9;std::erase_if(</xsl:text>
+    <xsl:call-template name="fired-list-name" />
+    <xsl:text>, [](const </xsl:text>
+    <xsl:call-template name="fired-type" />
+    <xsl:value-of select="concat('&amp; ', $one, ') { return ')" />
+    <xsl:for-each select="$rules">
+      <xsl:if test="position() &gt; 1"> || </xsl:if>
+      <xsl:call-template name="edge-tests"><xsl:with-param name="of" select="concat($one, '.')" /></xsl:call-template>
+    </xsl:for-each>
+    <xsl:text>; });&#10;</xsl:text>
   </xsl:template>
 
   <!-- a.position.y < 0 || ...: whether a thing is past the edges a rule names. -->
@@ -1694,12 +1719,13 @@
 
   <xsl:template name="fired-edges-loop">
     <xsl:param name="one" />
+    <xsl:param name="rules" select="collisions/collision[@edge]" />
     <xsl:text>&#9;&#9;for (</xsl:text>
     <xsl:call-template name="fired-type" />
     <xsl:value-of select="concat('&amp; ', $one, ' : ')" />
     <xsl:call-template name="fired-list-name" />
     <xsl:text>)&#10;&#9;&#9;{&#10;</xsl:text>
-    <xsl:for-each select="collisions/collision[@edge]">
+    <xsl:for-each select="$rules">
       <xsl:call-template name="edge-rule">
         <xsl:with-param name="of" select="concat($one, '.')" />
         <xsl:with-param name="self" select="../.." />
@@ -2331,7 +2357,7 @@
   <xsl:template name="object-meetings">
     <xsl:param name="thing"><xsl:call-template name="object-name" /></xsl:param>
     <xsl:variable name="object" select="." />
-    <xsl:variable name="touches" select="collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired)][not(@class = $map-lists/@class)]" />
+    <xsl:variable name="touches" select="collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired) or @class = $squads/@class][not(@class = $map-lists/@class)]" />
     <xsl:variable name="all">
       <xsl:if test="count(. | $hitboxed) = count($hitboxed)">
         <xsl:value-of select="concat('&#9;&#9;const Thing ', $thing, 'Body = ')" />
@@ -2633,8 +2659,22 @@
         </xsl:when>
         <xsl:when test="$condition/remaining">
           <!-- no more than so many of a grid's cells left -->
-          <xsl:variable name="list"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$grids[@name = $condition/@object] | $grids[@class = $condition/@class] | $chain-lists[@class = $condition/@class] | $squads[@class = $condition/@class]" /></xsl:call-template></xsl:variable>
+          <xsl:variable name="squad-lists" select="$taken-squads[@class = $condition/@class] | $condition/ancestor::scene[1]/objects/group[@class = $condition/@class][count(. | $scene-squads) = count($scene-squads)]" />
+          <xsl:variable name="list"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$grids[@name = $condition/@object] | $grids[@class = $condition/@class] | $chain-lists[@class = $condition/@class] | $squad-lists[1]" /></xsl:call-template></xsl:variable>
           <xsl:choose>
+            <xsl:when test="normalize-space($condition/remaining) = '0' and $squad-lists">
+              <!-- none of the class: its squads in this scene, and those of it in flight -->
+              <xsl:for-each select="$squad-lists">
+                <xsl:if test="position() &gt; 1"> &amp;&amp; </xsl:if>
+                <xsl:call-template name="object-name" />
+                <xsl:text>.empty()</xsl:text>
+              </xsl:for-each>
+              <xsl:for-each select="$fired[@class = $condition/@class]">
+                <xsl:text> &amp;&amp; </xsl:text>
+                <xsl:call-template name="fired-list-name" />
+                <xsl:text>.empty()</xsl:text>
+              </xsl:for-each>
+            </xsl:when>
             <xsl:when test="normalize-space($condition/remaining) = '0'"><xsl:value-of select="concat($list, '.empty()')" /></xsl:when>
             <xsl:otherwise><xsl:value-of select="concat($list, '.size() &lt;= ', normalize-space($condition/remaining))" /></xsl:otherwise>
           </xsl:choose>

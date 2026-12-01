@@ -29,11 +29,11 @@
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;spawn&gt; of other than a picture or a rectangle, by a grid'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
-  <xsl:template match="collisions/collision[not(@edge)]/spawn[@object and not(node())]" mode="covers">
+  <xsl:template match="collisions/collision[not(@edge)]/spawn[@object][not(node()) or (count(*) = 1 and count[not(*) and floor(.) = number(.)])]" mode="covers">
     <xsl:variable name="piece" select="$fired[@name = current()/@object]" />
     <xsl:variable name="owner" select="ancestor::*[self::object or self::group][1]" />
-    <xsl:if test="not($piece/sprite[1]/bitmap or $piece/sprite[1]/rectangle) or (count($owner | $things) != count($things) and count($owner | $grids | $squads) != count($grids | $squads))">
-      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;spawn&gt; of other than a picture or a rectangle, on a meeting of a thing or a grid'" /></xsl:call-template>
+    <xsl:if test="not($piece/sprite[1]/bitmap or $piece/sprite[1]/rectangle) or (count($owner | $things) != count($things) and count($owner | $grids | $squads | $fired) != count($grids | $squads | $fired))">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;spawn&gt; of other than a picture or a rectangle, on a meeting of a thing, a grid or what is fired'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
   <!-- covered: in a rule of a list of a map, one more of a list of it in
@@ -81,6 +81,14 @@
     </xsl:variable>
     <xsl:variable name="lines"><xsl:call-template name="spawned"><xsl:with-param name="from" select="$from" /></xsl:call-template></xsl:variable>
     <xsl:choose>
+      <xsl:when test="count">
+        <!-- so many, each its own, while there is room -->
+        <xsl:value-of select="concat('for (int i = 0; i &lt; ', normalize-space(count))" />
+        <xsl:if test="$piece/most"><xsl:value-of select="concat(' &amp;&amp; ', $list, '.size() &lt; ', normalize-space($piece/most))" /></xsl:if>
+        <xsl:value-of select="concat('; ++i)&#10;{&#10;&#9;', '')" />
+        <xsl:call-template name="replace"><xsl:with-param name="text" select="$lines" /><xsl:with-param name="from" select="'&#10;'" /><xsl:with-param name="to" select="'&#10;&#9;'" /></xsl:call-template>
+        <xsl:text>&#10;}</xsl:text>
+      </xsl:when>
       <xsl:when test="$piece/most">
         <xsl:value-of select="concat('if (', $list, '.size() &lt; ', normalize-space($piece/most), ')&#10;{&#10;&#9;')" />
         <xsl:call-template name="replace"><xsl:with-param name="text" select="$lines" /><xsl:with-param name="from" select="'&#10;'" /><xsl:with-param name="to" select="'&#10;&#9;'" /></xsl:call-template>
@@ -108,6 +116,14 @@
     <xsl:choose>
       <xsl:when test="$piece/most and parent::action">
         <xsl:value-of select="concat('if (', $list, '.size() &gt;= ', normalize-space($piece/most), ') { return; }&#10;', $lines)" />
+      </xsl:when>
+      <xsl:when test="count">
+        <!-- so many, each its own, while there is room -->
+        <xsl:value-of select="concat('for (int i = 0; i &lt; ', normalize-space(count))" />
+        <xsl:if test="$piece/most"><xsl:value-of select="concat(' &amp;&amp; ', $list, '.size() &lt; ', normalize-space($piece/most))" /></xsl:if>
+        <xsl:value-of select="concat('; ++i)&#10;{&#10;&#9;', '')" />
+        <xsl:call-template name="replace"><xsl:with-param name="text" select="$lines" /><xsl:with-param name="from" select="'&#10;'" /><xsl:with-param name="to" select="'&#10;&#9;'" /></xsl:call-template>
+        <xsl:text>&#10;}</xsl:text>
       </xsl:when>
       <xsl:when test="$piece/most">
         <xsl:value-of select="concat('if (', $list, '.size() &lt; ', normalize-space($piece/most), ')&#10;{&#10;&#9;')" />

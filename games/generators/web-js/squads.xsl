@@ -16,6 +16,12 @@
     xmlns:exsl="http://exslt.org/common"
     extension-element-prefixes="exsl">
 
+  <!-- each squad's kind: wave1Moths and wave2Moths are both of moths -->
+  <xsl:variable name="squad-type-list">
+    <xsl:for-each select="$squads"><s id="{generate-id()}"><xsl:call-template name="cell-word" /></s></xsl:for-each>
+  </xsl:variable>
+  <xsl:variable name="squad-types" select="exsl:node-set($squad-type-list)/s" />
+
   <!-- One axis of the way a scene gives a squad, written out: its own, the
        scene's it is from=, or the squad's (0 when none says). -->
   <xsl:template name="squad-speed">
@@ -68,20 +74,51 @@
   </xsl:template>
 
   <!-- startJunk(): the list anew, each member where the file puts it, as
-       the scene has it, its timers wound up. -->
+       the scene has it, its timers wound up; a scene's own group's, each
+       its own way too when the file gives one. -->
   <xsl:template name="squad-start-function">
     <xsl:variable name="squad" select="." />
-    <xsl:variable name="one"><xsl:call-template name="cell-name" /></xsl:variable>
-    <xsl:value-of select="concat('&#10;// The ', @name, ' as a ', $scene-word, ' starts: each where the file puts it, as the ', $scene-word, ' has it.&#10;function ')" />
+    <xsl:variable name="own-ways" select="boolean(member/velocity)" />
+    <xsl:variable name="word"><xsl:call-template name="cell-word" /></xsl:variable>
+    <xsl:variable name="kin-looks"><xsl:call-template name="squad-looks"><xsl:with-param name="kin" select="$squads[generate-id() = $squad-types[. = $word]/@id]" /></xsl:call-template></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="count(. | $scene-squads) = count($scene-squads)">
+        <xsl:value-of select="concat('&#10;// The ', ../../@name, $quote, 's ', @name, ': each where the file puts it.&#10;function ')" />
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:value-of select="concat('&#10;// The ', @name, ' as a ', $scene-word, ' starts: each where the file puts it, as the ', $scene-word, ' has it.&#10;function ')" />
+      </xsl:otherwise>
+    </xsl:choose>
     <xsl:call-template name="start-name" />
-    <xsl:text>() {&#10;&#9;const spots = [&#10;</xsl:text>
+    <xsl:choose>
+      <xsl:when test="$own-ways"><xsl:text>() {&#10;&#9;const starts = [&#10;</xsl:text></xsl:when>
+      <xsl:otherwise><xsl:text>() {&#10;&#9;const spots = [&#10;</xsl:text></xsl:otherwise>
+    </xsl:choose>
     <xsl:for-each select="member">
       <xsl:text>&#9;&#9;</xsl:text>
+      <xsl:if test="$own-ways"><xsl:text>{ position: </xsl:text></xsl:if>
       <xsl:call-template name="pair"><xsl:with-param name="of" select="position | $squad/position[not(current()/position)]" /><xsl:with-param name="self" select="$squad" /></xsl:call-template>
+      <xsl:if test="$own-ways">
+        <xsl:text>, velocity: </xsl:text>
+        <xsl:call-template name="pair"><xsl:with-param name="of" select="velocity | $squad/velocity[not(current()/velocity)]" /><xsl:with-param name="self" select="." /></xsl:call-template>
+        <xsl:text> }</xsl:text>
+      </xsl:if>
       <xsl:text>,&#10;</xsl:text>
     </xsl:for-each>
-    <xsl:text>&#9;];&#10;&#9;return spots.map((spot) =&gt; ({&#10;&#9;&#9;position: spot,&#10;&#9;&#9;velocity: </xsl:text>
+    <xsl:text>&#9;];&#10;</xsl:text>
+    <xsl:if test="count(. | $animated-squads) = count($animated-squads)">
+      <xsl:text>&#9;</xsl:text>
+      <xsl:call-template name="squad-picture-timer" />
+      <xsl:text> = </xsl:text>
+      <xsl:call-template name="value"><xsl:with-param name="node" select="animation/seconds" /><xsl:with-param name="self" select="." /></xsl:call-template>
+      <xsl:text>;&#10;</xsl:text>
+    </xsl:if>
     <xsl:choose>
+      <xsl:when test="$own-ways"><xsl:text>&#9;return starts.map((start) =&gt; ({&#10;&#9;&#9;position: start.position,&#10;&#9;&#9;velocity: start.velocity</xsl:text></xsl:when>
+      <xsl:otherwise><xsl:text>&#9;return spots.map((spot) =&gt; ({&#10;&#9;&#9;position: spot,&#10;&#9;&#9;velocity: </xsl:text></xsl:otherwise>
+    </xsl:choose>
+    <xsl:choose>
+      <xsl:when test="$own-ways" />
       <xsl:when test="count(. | $sped-squads) = count($sped-squads)">
         <xsl:value-of select="concat('{ ...', $scene-one, '().')" />
         <xsl:call-template name="squad-column"><xsl:with-param name="what" select="'velocity'" /></xsl:call-template>
@@ -100,6 +137,11 @@
       <xsl:otherwise><xsl:call-template name="size" /></xsl:otherwise>
     </xsl:choose>
     <xsl:text>,&#10;</xsl:text>
+    <xsl:if test="count(. | $scene-squads) = count($scene-squads) and count(exsl:node-set($kin-looks)/look) &gt; 1">
+      <xsl:text>&#9;&#9;look: </xsl:text>
+      <xsl:call-template name="look-name"><xsl:with-param name="object" select="." /><xsl:with-param name="look" select="(animation/frame/@sprite | sprite[1]/@name)[1]" /></xsl:call-template>
+      <xsl:text>,&#10;</xsl:text>
+    </xsl:if>
     <xsl:for-each select="timers/timer">
       <xsl:text>&#9;&#9;</xsl:text>
       <xsl:call-template name="timer-name" />
@@ -110,17 +152,19 @@
     <xsl:text>&#9;}));&#10;}&#10;</xsl:text>
   </xsl:template>
 
-  <!-- const junkDrawings = { "wave1": ... }: a squad's picture and colours by look. -->
+  <!-- const junkDrawings = { "wave1": ... }: a squad's picture and colours
+       by look, one for the squads of a kind (mothDrawings). -->
   <xsl:template name="squad-drawings">
     <xsl:variable name="squad" select="." />
-    <xsl:variable name="named"><xsl:call-template name="squad-looks" /></xsl:variable>
+    <xsl:variable name="word"><xsl:call-template name="cell-word" /></xsl:variable>
+    <xsl:variable name="named"><xsl:call-template name="squad-looks"><xsl:with-param name="kin" select="$squads[generate-id() = $squad-types[. = $word]/@id]" /></xsl:call-template></xsl:variable>
     <xsl:value-of select="concat('&#10;// one of the ', @name, ': its picture and colours by its look&#10;const ')" />
-    <xsl:call-template name="squad-column"><xsl:with-param name="what" select="'drawings'" /></xsl:call-template>
+    <xsl:call-template name="squad-drawings-name" />
     <xsl:text> = {&#10;</xsl:text>
     <xsl:for-each select="exsl:node-set($named)/look">
       <xsl:variable name="bitmap" select="$pictures[@name = current()/@picture]" />
       <xsl:text>&#9;</xsl:text>
-      <xsl:call-template name="look-name"><xsl:with-param name="object" select="$squad" /><xsl:with-param name="look" select="@picture" /></xsl:call-template>
+      <xsl:call-template name="look-name"><xsl:with-param name="object" select="$squad" /><xsl:with-param name="look" select="@name" /></xsl:call-template>
       <xsl:text>: { rows: </xsl:text>
       <xsl:call-template name="picture-name"><xsl:with-param name="bitmap" select="$bitmap" /></xsl:call-template>
       <xsl:text>, colors: </xsl:text>
@@ -133,14 +177,47 @@
     <xsl:text>};&#10;</xsl:text>
   </xsl:template>
 
+  <!-- junkDrawings, mothDrawings: by the kind, which squads may share. -->
+  <xsl:template name="squad-drawings-name">
+    <xsl:call-template name="cell-word" />
+    <xsl:text>Drawings</xsl:text>
+  </xsl:template>
+
+  <!-- untilWave1MothsPicture: until a scene's own group show their next picture. -->
+  <xsl:template name="squad-picture-timer">
+    <xsl:variable name="list"><xsl:call-template name="object-name" /></xsl:variable>
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="concat('until ', $list, ' picture')" /></xsl:call-template>
+  </xsl:template>
+
+  <!-- A scene's own group's pictures in turn, all of them together, every so long. -->
+  <xsl:template name="squad-animation-lines">
+    <xsl:variable name="squad" select="." />
+    <xsl:variable name="timer"><xsl:call-template name="squad-picture-timer" /></xsl:variable>
+    <xsl:variable name="one"><xsl:call-template name="cell-name" /></xsl:variable>
+    <xsl:variable name="list"><xsl:call-template name="object-name" /></xsl:variable>
+    <xsl:variable name="frames" select="animation/frame" />
+    <xsl:value-of select="concat('&#9;', $timer, ' -= elapsed;&#10;&#9;while (', $timer, ' &lt;= 0) {&#10;&#9;&#9;for (const ', $one, ' of ', $list, ') { ', $one, '.look = ')" />
+    <xsl:for-each select="$frames[position() &lt; last()]">
+      <xsl:value-of select="concat($one, '.look === ')" />
+      <xsl:call-template name="look-name"><xsl:with-param name="object" select="$squad" /><xsl:with-param name="look" select="@sprite" /></xsl:call-template>
+      <xsl:text> ? </xsl:text>
+      <xsl:call-template name="look-name"><xsl:with-param name="object" select="$squad" /><xsl:with-param name="look" select="following-sibling::frame[1]/@sprite" /></xsl:call-template>
+      <xsl:text> : </xsl:text>
+    </xsl:for-each>
+    <xsl:call-template name="look-name"><xsl:with-param name="object" select="$squad" /><xsl:with-param name="look" select="$frames[1]/@sprite" /></xsl:call-template>
+    <xsl:value-of select="concat('; }&#10;&#9;&#9;', $timer, ' += ')" />
+    <xsl:call-template name="value"><xsl:with-param name="node" select="animation/seconds" /><xsl:with-param name="self" select="$squad" /></xsl:call-template>
+    <xsl:text>;&#10;&#9;}&#10;</xsl:text>
+  </xsl:template>
+
   <!-- Each of a squad drawn: its picture by its look, or its one picture. -->
   <xsl:template name="squad-draw-lines">
     <xsl:variable name="one"><xsl:call-template name="cell-name" /></xsl:variable>
     <xsl:variable name="list"><xsl:call-template name="object-name" /></xsl:variable>
     <xsl:variable name="place" select="concat($one, '.position.x, ', $one, '.position.y, ', $one, '.size.x, ', $one, '.size.y')" />
     <xsl:choose>
-      <xsl:when test="count(. | $looked-squads) = count($looked-squads)">
-        <xsl:variable name="drawings"><xsl:call-template name="squad-column"><xsl:with-param name="what" select="'drawings'" /></xsl:call-template></xsl:variable>
+      <xsl:when test="count(. | $drawn-squads) = count($drawn-squads)">
+        <xsl:variable name="drawings"><xsl:call-template name="squad-drawings-name" /></xsl:variable>
         <line><xsl:value-of select="concat('for (const ', $one, ' of ', $list, ') {')" /></line>
         <line><xsl:value-of select="concat('&#9;const drawing = ', $drawings, '[', $one, '.look];')" /></line>
         <line><xsl:value-of select="concat('&#9;pixels(drawing.rows, ', $place, ', drawing.colors);')" /></line>

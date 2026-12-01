@@ -510,7 +510,15 @@
       </xsl:for-each>
     </xsl:variable>
     <xsl:variable name="header">
-      <xsl:value-of select="concat('if (', translate($cell, '*', ''), '.look == ')" />
+      <xsl:choose>
+        <!-- one of a squad met by what is fired, found in its list; one look
+             after another, as a rule sees the look it met -->
+        <xsl:when test="count($grid | $squads) = count($squads)">
+          <xsl:if test="preceding-sibling::collision[@sprite]">else </xsl:if>
+          <xsl:value-of select="concat('if (', translate($cell, '*', ''), '-&gt;look == ')" />
+        </xsl:when>
+        <xsl:otherwise><xsl:value-of select="concat('if (', translate($cell, '*', ''), '.look == ')" /></xsl:otherwise>
+      </xsl:choose>
       <xsl:call-template name="look-name"><xsl:with-param name="object" select="$grid" /><xsl:with-param name="look" select="$named" /></xsl:call-template>
       <xsl:text>)</xsl:text>
     </xsl:variable>
