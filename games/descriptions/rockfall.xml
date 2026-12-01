@@ -43,7 +43,7 @@
   <variables>
     <variable name="step">420</variable>
     <variable name="margin">20</variable>
-    <variable name="ground">40</variable>
+    <variable name="groundheight">40</variable>
     <variable name="slant">60</variable>
   </variables>
   <styles>
@@ -166,8 +166,8 @@
     <state name="playing">
       <objects>
         <object name="ground" class="ground">
-          <sprite><rectangle><width><window><right /></window></width><height>ground</height><color>brown</color></rectangle></sprite>
-          <position><x>0</x><y><subtract><value><window><bottom /></window></value><value>ground</value></subtract></y></position>
+          <sprite><rectangle><width><window><right /></window></width><height>groundheight</height><color>brown</color></rectangle></sprite>
+          <position><x>0</x><y><subtract><value><window><bottom /></window></value><value>groundheight</value></subtract></y></position>
           <collisions />
         </object>
         <!-- the falling stones: four boulders and four pebbles, tumbling at a slant
@@ -269,7 +269,7 @@
           <sprite>
             <bitmap from="cart" />
           </sprite>
-          <position><x><centered /></x><y><bottom><offset>ground</offset></bottom></y></position>
+          <position><x><centered /></x><y><bottom><offset>groundheight</offset></bottom></y></position>
           <collisions>
             <!-- touched by its body, not the wheel ends and the sling's fork -->
             <hitbox><horizontal>5</horizontal><top>5</top></hitbox>

@@ -279,3 +279,19 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **A scene's own group is the squad again.** Junk Storm's junk is a piece every scene takes; Night Wings' moths are written in each scene. Both are a list of records restarted as the scene starts, so the same templates carry both, and only where the list lives differs.
 - **One record for all the scenes' moths.** Three structs with the same fields would read as copied code; a look per sprite keeps one `Moth` and lets the meeting rules test the look.
 - **A whole number stays whole through `<smallest>`.** Capping the lives at six must not turn them into a float, so the minimum of whole values is whole.
+
+## What Rockfall added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A grid whose rules start a cell again (a bare `<reset />`) | a list of loose records (`Rock`: look, `worth`, `start`), each moved, turned at the sides and met on its own |
+| A `<random>` place or way of the grid's or a kind's | drawn per cell by its own start (`startRock(rock)`), at first and each time it starts again; by look where the kinds differ |
+| `<reset object="rocks" />` | the whole list built again (`startRocks()`) |
+| The grid's `<animation>` | one timer for the list (`untilBurrsPicture`), every cell's picture turned together |
+| A condition on the cell's own number in its rule | `rock->worth == 10` |
+| `<largest>` of `0` and a float | `std::max(0.0f, ...)`; JavaScript has one number type |
+| `<divide>` of a cell's whole number | `static_cast<float>(rock.worth) / 2`, as the engine divides |
+
+- **A grid is a list of records, however its cells move.** Prism Fall's cells march together and Sub Hunt's lanes slide; Rockfall's each fall on their own. The list, the record and the loops stay; only each cell's start becomes a function of its own, because a rule calls it for one cell.
+- **A kind's random range is the kind's.** Boulders and pebbles fall from different heights at different speeds, so the start tests the look; when every kind starts the same, the test is left out.
+- **Two names met.** The game's number `ground` and the ground thing would be one name in any language, so the file's number is now `groundheight`. A file is easier to write out when a number and a thing never share a name.

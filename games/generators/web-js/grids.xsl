@@ -19,10 +19,12 @@
        give one. -->
   <xsl:template name="kind-axis">
     <xsl:param name="grid" select="." />
+    <!-- a loose cell's place drawn at random is its own start's -->
+    <xsl:variable name="placed" select="$grid/group/position/*[not(.//random and count($grid | $loose-grids) = count($loose-grids))]" />
     <xsl:choose>
-      <xsl:when test="$grid/group/position/x and $grid/group/position/y">xy</xsl:when>
-      <xsl:when test="$grid/group/position/y">y</xsl:when>
-      <xsl:when test="$grid/group/position/x">x</xsl:when>
+      <xsl:when test="$placed/self::x and $placed/self::y">xy</xsl:when>
+      <xsl:when test="$placed/self::y">y</xsl:when>
+      <xsl:when test="$placed/self::x">x</xsl:when>
     </xsl:choose>
   </xsl:template>
 
@@ -141,6 +143,7 @@
         <xsl:text>&#10;// </xsl:text>
         <xsl:choose>
           <xsl:when test="$count = 'yes'">count</xsl:when>
+          <xsl:when test="normalize-space(rows) = '1'"><xsl:value-of select="concat('a row of ', normalize-space(columns))" /></xsl:when>
           <xsl:otherwise><xsl:value-of select="concat(normalize-space(rows), ' rows of ', normalize-space(columns))" /></xsl:otherwise>
         </xsl:choose>
         <xsl:value-of select="concat(' ', $cells)" />
@@ -160,8 +163,91 @@
       </xsl:when>
       <xsl:otherwise>
         <xsl:call-template name="cell-loops" />
+        <xsl:if test="count(. | $animated-grids) = count($animated-grids)">
+          <xsl:text>&#9;</xsl:text>
+          <xsl:call-template name="squad-picture-timer" />
+          <xsl:text> = </xsl:text>
+          <xsl:call-template name="value"><xsl:with-param name="node" select="animation/seconds" /><xsl:with-param name="self" select="." /></xsl:call-template>
+          <xsl:text>;&#10;</xsl:text>
+        </xsl:if>
         <xsl:value-of select="concat('&#9;return ', $cells, ';&#10;}&#10;')" />
       </xsl:otherwise>
+    </xsl:choose>
+    <xsl:if test="count(. | $loose-grids) = count($loose-grids)"><xsl:call-template name="cell-start-function" /></xsl:if>
+  </xsl:template>
+
+  <!-- startRock(rock): one of a grid's loose cells started again from where
+       it was put, its <random>s drawn anew; by its look when its kinds
+       start apart. -->
+  <xsl:template name="cell-start-function">
+    <xsl:variable name="grid" select="." />
+    <xsl:variable name="cell"><xsl:call-template name="cell-name" /></xsl:variable>
+    <xsl:variable name="starts">
+      <xsl:for-each select="group | self::*[not(group)]">
+        <xsl:variable name="kind" select="." />
+        <start>
+          <xsl:attribute name="look">
+            <xsl:if test="generate-id($kind) != generate-id($grid)">
+              <xsl:call-template name="look-name"><xsl:with-param name="object" select="$grid" /><xsl:with-param name="look"><xsl:call-template name="kind-look" /></xsl:with-param></xsl:call-template>
+            </xsl:if>
+          </xsl:attribute>
+          <line>
+            <xsl:value-of select="concat($cell, '.position = { x: ')" />
+            <xsl:call-template name="cell-start-part"><xsl:with-param name="of" select="($grid/position/x | $kind/position/x)[last()]" /><xsl:with-param name="start" select="concat($cell, '.start.x')" /><xsl:with-param name="self" select="$grid" /></xsl:call-template>
+            <xsl:text>, y: </xsl:text>
+            <xsl:call-template name="cell-start-part"><xsl:with-param name="of" select="($grid/position/y | $kind/position/y)[last()]" /><xsl:with-param name="start" select="concat($cell, '.start.y')" /><xsl:with-param name="self" select="$grid" /></xsl:call-template>
+            <xsl:text> };</xsl:text>
+          </line>
+          <line>
+            <xsl:value-of select="concat($cell, '.velocity = { x: ')" />
+            <xsl:call-template name="cell-start-part"><xsl:with-param name="of" select="($grid/velocity/x | $kind/velocity/x)[last()]" /><xsl:with-param name="self" select="$grid" /></xsl:call-template>
+            <xsl:text>, y: </xsl:text>
+            <xsl:call-template name="cell-start-part"><xsl:with-param name="of" select="($grid/velocity/y | $kind/velocity/y)[last()]" /><xsl:with-param name="self" select="$grid" /></xsl:call-template>
+            <xsl:text> };</xsl:text>
+          </line>
+        </start>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:variable name="all" select="exsl:node-set($starts)/start" />
+    <xsl:variable name="apart" select="$all[concat(line[1], line[2]) != concat($all[1]/line[1], $all[1]/line[2])]" />
+    <xsl:value-of select="concat('&#10;// One of the ', @name, ' started again from where it was put, drawn anew.&#10;function ')" />
+    <xsl:call-template name="cell-start-name" />
+    <xsl:value-of select="concat('(', $cell, ') {&#10;')" />
+    <xsl:choose>
+      <xsl:when test="$apart">
+        <xsl:variable name="lines">
+          <xsl:for-each select="$all">
+            <xsl:variable name="block">
+              <xsl:call-template name="block-lines">
+                <xsl:with-param name="header">
+                  <xsl:if test="position() &gt; 1">else</xsl:if>
+                  <xsl:if test="position() &gt; 1 and position() &lt; last()"><xsl:text> </xsl:text></xsl:if>
+                  <xsl:if test="position() &lt; last()"><xsl:value-of select="concat('if (', $cell, '.look === ', @look, ')')" /></xsl:if>
+                </xsl:with-param>
+                <xsl:with-param name="lines" select="line" />
+              </xsl:call-template>
+            </xsl:variable>
+            <xsl:copy-of select="exsl:node-set($block)/line" />
+          </xsl:for-each>
+        </xsl:variable>
+        <xsl:call-template name="print-lines"><xsl:with-param name="lines" select="exsl:node-set($lines)/line" /><xsl:with-param name="indent" select="'&#9;'" /></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:call-template name="print-lines"><xsl:with-param name="lines" select="$all[1]/line" /><xsl:with-param name="indent" select="'&#9;'" /></xsl:call-template>
+      </xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>}&#10;</xsl:text>
+  </xsl:template>
+  <!-- One part of a loose cell's start: drawn at random, or where it was put
+       ($start), or 0. -->
+  <xsl:template name="cell-start-part">
+    <xsl:param name="of" />
+    <xsl:param name="start" select="''" />
+    <xsl:param name="self" />
+    <xsl:choose>
+      <xsl:when test="$of[.//random] or ($of and $start = '')"><xsl:call-template name="value"><xsl:with-param name="node" select="$of" /><xsl:with-param name="self" select="$self" /></xsl:call-template></xsl:when>
+      <xsl:when test="$start != ''"><xsl:value-of select="$start" /></xsl:when>
+      <xsl:otherwise>0</xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 
@@ -249,6 +335,7 @@
       <xsl:choose>
         <xsl:when test="$row-speeds">{ x: rowSpeeds[row], y: 0 }</xsl:when>
         <xsl:when test="$speed = 'yes'">{ x: speed, y: 0 }</xsl:when>
+        <xsl:when test="count(. | $loose-grids) = count($loose-grids)">{ x: 0, y: 0 }</xsl:when>
         <xsl:when test="velocity"><xsl:call-template name="pair"><xsl:with-param name="of" select="velocity" /><xsl:with-param name="self" select="$grid" /></xsl:call-template></xsl:when>
         <xsl:otherwise>{ x: 0, y: 0 }</xsl:otherwise>
       </xsl:choose>
@@ -290,8 +377,13 @@
         <xsl:text>: </xsl:text>
         <xsl:call-template name="value"><xsl:with-param name="node" select="every" /><xsl:with-param name="self" select="$grid" /></xsl:call-template>
       </xsl:for-each>
-      <xsl:if test="count(. | $revealed-grids) = count($revealed-grids)"><xsl:value-of select="concat(', start: { x: ', $x, ', y: ', $y, ' }')" /></xsl:if>
+      <xsl:if test="count(. | $revealed-grids) = count($revealed-grids) or count(. | $loose-grids) = count($loose-grids)"><xsl:value-of select="concat(', start: { x: ', $x, ', y: ', $y, ' }')" /></xsl:if>
       <xsl:text> });</xsl:text>
+      <xsl:if test="count(. | $loose-grids) = count($loose-grids)">
+        <xsl:text>&#10;</xsl:text>
+        <xsl:call-template name="cell-start-name" />
+        <xsl:value-of select="concat('(', $cells, '.at(-1));')" />
+      </xsl:if>
     </xsl:variable>
     <xsl:variable name="lines">
       <xsl:choose>
@@ -352,7 +444,7 @@
     <xsl:param name="index" />
     <xsl:param name="first" select="false()" />
     <xsl:param name="gap" select="false()" />
-    <xsl:variable name="start" select="position/*[local-name() = $along][* or normalize-space(.) != '0']" />
+    <xsl:variable name="start" select="position/*[local-name() = $along][* or normalize-space(.) != '0'][not(.//random and count(current() | $loose-grids) = count($loose-grids))]" />
     <xsl:choose>
       <xsl:when test="$given and $first"><xsl:value-of select="concat('first.', $along)" /></xsl:when>
       <xsl:when test="$given"><xsl:value-of select="$along" /></xsl:when>

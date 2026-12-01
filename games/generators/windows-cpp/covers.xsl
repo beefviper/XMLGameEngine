@@ -83,6 +83,9 @@
       <xsl:when test="count($grid | $grids) = count($grids) and ($fired[@name = current()/@object] or $fired[@class = current()/@class])">
         <xsl:apply-templates select="@* | * | text()" mode="covers" />
       </xsl:when>
+      <xsl:when test="count($grid | $loose-grids) = count($loose-grids) and not(ancestor::group[2]) and @object and not(@*[local-name() != 'object']) and $things[@name = current()/@object]">
+        <xsl:apply-templates select="@* | * | text()" mode="covers" />
+      </xsl:when>
       <xsl:when test="../../member and ((@class and ($grids[@class = current()/@class] or $things[@class = current()/@class])) or $things[@name = current()/@object])">
         <xsl:apply-templates select="@* | * | text()" mode="covers" />
       </xsl:when>
@@ -129,7 +132,10 @@
     </xsl:for-each>
   </xsl:template>
   <xsl:template match="group/group/rows | group/group/group | group/group/velocity/y | group/group/padding/y" mode="covers" priority="3">
-    <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;', local-name(), '&gt; in a grid group')" /></xsl:call-template>
+    <xsl:if test="not(self::y and parent::velocity and count(../../.. | $loose-grids) = count($loose-grids))">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;', local-name(), '&gt; in a grid group')" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="self::y/node()" mode="covers" />
   </xsl:template>
   <!-- a kind's own columns, spacing across and way across: a lane -->
   <xsl:template match="group/group/columns | group/group/padding | group/group/velocity" mode="covers" priority="3">
@@ -244,6 +250,13 @@
   <!-- A grid that marches (kinds.xsl): its pictures in turn, every so long,
        each step its sounds; its way across, the way it faces, and at the
        window's sides back, round and down, all together. -->
+  <!-- a grid whose cells are loose: its pictures in turn, all together -->
+  <xsl:template match="group[collisions/collision/reset[not(@* or node())]]/animation" mode="covers" priority="3">
+    <xsl:if test="count(.. | $loose-grids) != count($loose-grids) or @* or *[not(self::seconds or self::frame)] or count(seconds) != 1 or seconds/@* or seconds/* or string(number(seconds)) = 'NaN'
+        or frame/@*[local-name() != 'sprite'] or frame[not(../../sprite/@name = @sprite)] or frame/* or count(frame) &lt; 2">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'an &lt;animation&gt; of a grid of loose cells other than its pictures in turn'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
   <xsl:template match="group/animation" mode="covers" priority="2">
     <xsl:if test="count(.. | $marching) != count($marching) or @* or *[not(self::seconds or self::stepped or self::frame)] or count(seconds) != 1 or seconds/@*[not(local-name() = 'update' and . = 'live')]
         or stepped/node() or frame/@*[local-name() != 'sprite'] or frame[not(../../sprite/@name = @sprite)] or frame/*[not(self::play)] or (frame/play and frame[count(play) != 1]) or frame/play/@*[local-name() != 'sound']">
@@ -252,13 +265,13 @@
     <xsl:apply-templates select="seconds/node()" mode="covers" />
   </xsl:template>
   <xsl:template match="group/velocity | group/facing | group/collisions/lockstep" mode="covers" priority="2">
-    <xsl:if test="count(ancestor::group[1] | $marching) != count($marching) or (self::velocity and *[not(self::x)]) or (self::facing and not(. = 'up' or . = 'down' or . = 'left' or . = 'right')) or (self::lockstep and node())">
+    <xsl:if test="(count(ancestor::group[1] | $marching) != count($marching) and not(self::velocity and count(.. | $loose-grids) = count($loose-grids))) or (self::velocity and *[not(self::x)] and count(.. | $loose-grids) != count($loose-grids)) or (self::facing and not(. = 'up' or . = 'down' or . = 'left' or . = 'right')) or (self::lockstep and node())">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;', local-name(), '&gt; in a group other than a grid that marches')" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="self::velocity/*" mode="covers" />
   </xsl:template>
   <xsl:template match="group/collisions/collision[@edge = 'horizontal'][bounce]" mode="covers" priority="3">
-    <xsl:if test="count(ancestor::group[1] | $marching) != count($marching) or @*[local-name() != 'edge'] or *[1][not(self::bounce[not(@* or node())])] or *[position() &gt; 1][not(self::move[@direction = 'down'])]">
+    <xsl:if test="(count(ancestor::group[1] | $loose-grids) = count($loose-grids) and (@*[local-name() != 'edge'] or count(*) != 1)) or (count(ancestor::group[1] | $loose-grids) != count($loose-grids) and count(ancestor::group[1] | $marching) != count($marching)) or @*[local-name() != 'edge'] or *[1][not(self::bounce[not(@* or node())])] or *[position() &gt; 1][not(self::move[@direction = 'down'])]">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;collision&gt; at the sides of a grid that marches, other than a bounce and moves down'" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="move/node()" mode="covers" />

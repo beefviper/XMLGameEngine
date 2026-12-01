@@ -96,12 +96,18 @@
   <!-- Grids whose cells look more than one way: by kind, or by looks of
        a kind's own or of the grid's, or by row as they march; and those
        whose looks last a while, a kind's timer on one of them changing it. -->
-  <xsl:variable name="looking-grids" select="$grids[count(group) &gt; 1 or group[count(sprite) &gt; 1] or (not(group) and not(animation) and count(sprite) &gt; 1)]
+  <xsl:variable name="looking-grids" select="$grids[count(group) &gt; 1 or group[count(sprite) &gt; 1] or (not(group) and count(sprite) &gt; 1 and (not(animation) or collisions/collision/reset[not(@* or node())]))]
       | $marching[row/sprite]" />
   <xsl:variable name="timed-grids" select="$grids[group/timers/timer[@sprite]]" />
   <!-- Grids a <reveal> brings cells back to: a cell that dies waits out of
        play on a list of its own (subsOut), and comes back where it started. -->
   <xsl:variable name="revealed-grids" select="$grids[@name = //reveal/@object]" />
+  <!-- Grids whose cells each move on their own and start again by
+       themselves (a bare <reset /> in a rule of the grid's): each put back
+       by its own start (startRock(rock)), its <random>s drawn anew, and
+       their pictures in turn all together. -->
+  <xsl:variable name="loose-grids" select="$grids[collisions/collision/reset[not(@* or node())]]" />
+  <xsl:variable name="animated-grids" select="$loose-grids[animation]" />
   <xsl:template name="out-name">
     <xsl:param name="grid" select="." />
     <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($grid/@name, ' out')" /></xsl:call-template>
@@ -343,7 +349,7 @@
        another size. Shared by the grids of each target. -->
   <xsl:template name="kind-speed">
     <xsl:param name="grid" select="." />
-    <xsl:if test="$grid/group/velocity">yes</xsl:if>
+    <xsl:if test="$grid/group/velocity and count($grid | $loose-grids) != count($loose-grids)">yes</xsl:if>
   </xsl:template>
   <xsl:template name="kind-count">
     <xsl:param name="grid" select="." />

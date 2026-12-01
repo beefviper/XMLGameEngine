@@ -150,9 +150,12 @@
           <xsl:when test="$op = 'smallest'"><xsl:text>std::min(</xsl:text></xsl:when>
           <xsl:otherwise><xsl:text>std::max(</xsl:text></xsl:otherwise>
         </xsl:choose>
+        <!-- std::max takes two of one type: a whole number beside others that are not is written as a float -->
+        <xsl:variable name="whole"><xsl:call-template name="int-value"><xsl:with-param name="node" select="$node" /><xsl:with-param name="self" select="$self" /></xsl:call-template></xsl:variable>
         <xsl:for-each select="$tag/value">
           <xsl:if test="position() &gt; 1">, </xsl:if>
           <xsl:call-template name="value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
+          <xsl:if test="$whole != 'yes' and not(*) and string(number(.)) != 'NaN' and not(contains(., '.'))">.0f</xsl:if>
         </xsl:for-each>
         <xsl:text>)</xsl:text>
       </xsl:when>
@@ -183,9 +186,18 @@
         </xsl:variable>
         <xsl:variable name="bracketed" select="$wrap &gt; $binds" />
         <xsl:if test="$bracketed">(</xsl:if>
+        <xsl:variable name="int-first">
+          <xsl:if test="$op = 'divide' and $tag/value[1]/*"><xsl:call-template name="int-value"><xsl:with-param name="node" select="$tag/value[1]" /><xsl:with-param name="self" select="$self" /></xsl:call-template></xsl:if>
+        </xsl:variable>
         <xsl:for-each select="$tag/value">
           <xsl:if test="position() &gt; 1"><xsl:value-of select="$sign" /></xsl:if>
           <xsl:choose>
+            <!-- static_cast<float>(rock.worth) / 2: a whole number of a thing's divided is not cut to a whole one either -->
+            <xsl:when test="$op = 'divide' and position() = 1 and $int-first = 'yes'">
+              <xsl:text>static_cast&lt;float&gt;(</xsl:text>
+              <xsl:call-template name="value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
+              <xsl:text>)</xsl:text>
+            </xsl:when>
             <!-- 800.0f / 3: whole numbers divided are not cut to a whole one -->
             <xsl:when test="$op = 'divide' and position() = 1 and not(*) and floor(number(.)) = number(.)
                 and not(../value[2]/*) and floor(number(../value[2])) = number(../value[2])">
@@ -233,6 +245,42 @@
        (its constant), or an object's: its constant, the local of its start,
        or its member; or what an object is: x and y its place, velocity.x
        and .y its way, width and height its size. -->
+  <!-- 'yes' when a value is an int as written: a whole number, a number
+       of an object's or a cell's that is an int, or a sum, difference,
+       product, smallest or largest of them. -->
+  <xsl:template name="int-value">
+    <xsl:param name="node" />
+    <xsl:param name="self" />
+    <xsl:variable name="tag" select="$node/*[1]" />
+    <xsl:variable name="text" select="normalize-space($node)" />
+    <xsl:choose>
+      <xsl:when test="not($tag)">
+        <xsl:variable name="variable" select="$everything[@name = substring-before($text, '.')]/variables/variable[@name = substring-after($text, '.')][1]" />
+        <xsl:choose>
+          <xsl:when test="string(number($text)) != 'NaN'"><xsl:if test="floor(number($text)) = number($text)">yes</xsl:if></xsl:when>
+          <xsl:when test="$variable">
+            <xsl:variable name="type"><xsl:for-each select="$variable"><xsl:call-template name="variable-type" /></xsl:for-each></xsl:variable>
+            <xsl:if test="$type = 'int'">yes</xsl:if>
+          </xsl:when>
+        </xsl:choose>
+      </xsl:when>
+      <xsl:when test="$tag/self::self and $self/self::group">
+        <xsl:variable name="named" select="normalize-space($tag)" />
+        <xsl:variable name="type"><xsl:for-each select="($self/variables/variable | $self/group/variables/variable)[@name = $named][1]"><xsl:call-template name="grid-variable-type"><xsl:with-param name="grid" select="$self" /></xsl:call-template></xsl:for-each></xsl:variable>
+        <xsl:if test="$type = 'int'">yes</xsl:if>
+      </xsl:when>
+      <xsl:when test="count($node/*) = 1 and ($tag/self::add or $tag/self::subtract or $tag/self::multiply or $tag/self::smallest or $tag/self::largest)">
+        <xsl:variable name="unwhole">
+          <xsl:for-each select="$tag/value">
+            <xsl:variable name="each"><xsl:call-template name="int-value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /></xsl:call-template></xsl:variable>
+            <xsl:if test="$each != 'yes'">x</xsl:if>
+          </xsl:for-each>
+        </xsl:variable>
+        <xsl:if test="$unwhole = ''">yes</xsl:if>
+      </xsl:when>
+    </xsl:choose>
+  </xsl:template>
+
   <xsl:template name="name-or-number">
     <xsl:param name="text" />
     <xsl:param name="self" />

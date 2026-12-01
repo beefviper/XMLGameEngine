@@ -16,6 +16,8 @@
   <!-- and bare in a rule of a group of members that start still: each back
        where it started (its start, kept in its record) -->
   <xsl:template match="group[member][not(velocity or member/velocity)]/collisions/collision/reset[not(@* or node())]" mode="covers" />
+  <!-- and bare in a grid's rule on a touch: that cell started again, startRock(rock) -->
+  <xsl:template match="objects/group[not(member)]/collisions/collision[not(@edge)]/reset[not(@* or node())]" mode="covers" />
   <!-- and bare in a thing's action: back where it started (its start) -->
   <xsl:template match="object/actions/action/reset[not(@* or node())]" mode="covers" />
   <xsl:template match="reset[@object and not(node())]" mode="covers">
@@ -41,6 +43,12 @@
     <xsl:param name="who" />
     <xsl:variable name="of" select="concat(substring($who, 2), '-&gt;')" />
     <xsl:value-of select="concat($of, 'position = ', $of, 'start;&#10;', $of, 'velocity = {};')" />
+  </xsl:template>
+
+  <xsl:template match="reset[not(@object)][ancestor::group[not(member)]]" mode="touch">
+    <xsl:param name="who" />
+    <xsl:call-template name="cell-start-name"><xsl:with-param name="grid" select="ancestor::group[parent::objects]" /></xsl:call-template>
+    <xsl:value-of select="concat('(', $who, ');')" />
   </xsl:template>
 
   <xsl:template match="reset" mode="edge">

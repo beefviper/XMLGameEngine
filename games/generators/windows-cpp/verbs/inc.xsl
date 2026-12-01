@@ -26,7 +26,7 @@
         <!-- a count added to a number that is not one: said outright -->
         <xsl:variable name="target" select="$everything[@name = substring-before(current()/@variable, '.')]/variables/variable[@name = substring-after(current()/@variable, '.')][1]" />
         <xsl:variable name="target-type"><xsl:for-each select="$target"><xsl:call-template name="variable-type" /></xsl:for-each></xsl:variable>
-        <xsl:variable name="source" select="($self/variables/variable | $self/parent::group/variables/variable)[@name = normalize-space(current()/self)][1]" />
+        <xsl:variable name="source" select="($self/variables/variable | $self/parent::group/variables/variable | $self/group/variables/variable)[@name = normalize-space(current()/self)][1]" />
         <xsl:variable name="source-type"><xsl:for-each select="$source"><xsl:call-template name="variable-type" /></xsl:for-each></xsl:variable>
         <xsl:variable name="cast" select="count(*) = 1 and self and $target-type = 'float' and $source-type = 'int'" />
         <xsl:if test="$cast">static_cast&lt;float&gt;(</xsl:if>

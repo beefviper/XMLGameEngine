@@ -137,6 +137,13 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- startRock: the function that starts one of a grid's loose cells again. -->
+  <xsl:template name="cell-start-name">
+    <xsl:param name="grid" select="." />
+    <xsl:text>start</xsl:text>
+    <xsl:call-template name="type-word"><xsl:with-param name="name"><xsl:call-template name="cell-name"><xsl:with-param name="grid" select="$grid" /></xsl:call-template></xsl:with-param></xsl:call-template>
+  </xsl:template>
+
   <!-- The list of a fired piece in flight: embers, splashes. -->
   <xsl:template name="fired-list-name">
     <xsl:param name="piece" select="." />

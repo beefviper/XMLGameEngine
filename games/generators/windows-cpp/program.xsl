@@ -555,9 +555,15 @@ int main(</xsl:text>
        colour in place of its picture's own. -->
   <xsl:template name="grid-drawings">
     <xsl:variable name="grid" select="." />
+    <xsl:variable name="one">
+      <xsl:choose>
+        <xsl:when test="count(. | $loose-grids) = count($loose-grids)"><xsl:call-template name="cell-name" /></xsl:when>
+        <xsl:otherwise><xsl:value-of select="(@class | @name[not(../@class)])" /></xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
     <xsl:text>&#10;&#9;// a</xsl:text>
-    <xsl:if test="contains('aeiou', substring(@class, 1, 1))">n</xsl:if>
-    <xsl:value-of select="concat(' ', (@class | @name[not(../@class)]), &quot;'s picture and colours by its look&#10;&quot;)" />
+    <xsl:if test="contains('aeiou', substring($one, 1, 1))">n</xsl:if>
+    <xsl:value-of select="concat(' ', $one, &quot;'s picture and colours by its look&#10;&quot;)" />
     <xsl:variable name="named"><xsl:call-template name="grid-looks" /></xsl:variable>
     <xsl:variable name="looks" select="exsl:node-set($named)/look" />
     <xsl:value-of select="concat('&#9;const std::array&lt;Drawing, ', count($looks), '&gt; ')" />

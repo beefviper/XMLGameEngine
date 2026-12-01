@@ -49,11 +49,11 @@
   <xsl:variable name="owners" select="$taken[count(. | $things) = count($things)] | $shared[count(. | $things) = count($things)] | $played/objects/object[count(. | $things) = count($things)] | $played/objects/group[member[count(. | $things) = count($things)]]" />
   <xsl:variable name="edge-owners" select="$owners[collisions/collision[@edge]] | $grids[collisions/collision[@edge]] | $squads[collisions/collision[@edge]]" />
   <!-- grids whose cells move: the way across of their rows -->
-  <xsl:variable name="moving-grids" select="$grids[row/velocity or group/velocity] | $squads" />
+  <xsl:variable name="moving-grids" select="$grids[row/velocity or group/velocity] | $squads | $loose-grids" />
   <!-- rules on meeting what is fired, by its name or its class: written
        with what is fired (fired-meetings) -->
   <xsl:variable name="on-fired" select="//collision[not(@edge)][not(ancestor::map)][@object = $fired/@name or @class = $fired/@class]" />
-  <xsl:variable name="touch-owners" select="$owners[self::object][collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired) or @class = $squads/@class][not(@class = $map-lists/@class)] or @name = $grids/collisions/collision/@object]
+  <xsl:variable name="touch-owners" select="$owners[self::object][collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired) or @class = $squads/@class or @class = $loose-grids/@class][not(@class = $map-lists/@class)] or @name = $grids/collisions/collision/@object]
       | $owners[self::group][collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired)]]" />
   <!-- what is fired and meets the window's edges, or things -->
   <xsl:variable name="fired-edges" select="$fired[collisions/collision[@edge]]" />
@@ -170,14 +170,14 @@ const windowWidth = </xsl:text>
       </xsl:choose>
     </xsl:for-each>
     <xsl:call-template name="map-functions" />
-    <xsl:if test="$animated-squads">
+    <xsl:if test="$animated-squads or $animated-grids">
       <xsl:text>&#10;// The pictures of a group that flaps, all together.&#10;</xsl:text>
-      <xsl:for-each select="$animated-squads">
+      <xsl:for-each select="$animated-squads | $animated-grids">
         <xsl:text>let </xsl:text>
         <xsl:call-template name="squad-picture-timer" />
         <xsl:text> = </xsl:text>
         <xsl:call-template name="value"><xsl:with-param name="node" select="animation/seconds" /><xsl:with-param name="self" select="." /></xsl:call-template>
-        <xsl:value-of select="concat('; // until the ', ../../@name, $quote, 's ', @name, ' show their next picture&#10;')" />
+        <xsl:value-of select="concat('; // until the ', substring(concat(../../@name, $quote, 's '), 1, number(count(. | $scene-squads) = count($scene-squads)) * 99), @name, ' show their next picture&#10;')" />
       </xsl:for-each>
     </xsl:if>
     <xsl:text>
@@ -1214,7 +1214,7 @@ function key(code, pressed) {
       </xsl:for-each>
       <xsl:text>&#10;</xsl:text>
     </xsl:if>
-    <xsl:if test="$timed or $state-timers or $timed-cells or $once-owners or $animated-squads">
+    <xsl:if test="$timed or $state-timers or $timed-cells or $once-owners or $animated-squads or $animated-grids">
       <xsl:text>&#9;// the timers: each, as often as the time owes it&#10;</xsl:text>
       <xsl:for-each select="$timed | $played[timers/timer[every]]">
         <xsl:call-template name="timer-lines" />
@@ -1225,7 +1225,7 @@ function key(code, pressed) {
       <xsl:for-each select="$once-owners/timers/timer">
         <xsl:call-template name="own-once-timer-lines" />
       </xsl:for-each>
-      <xsl:for-each select="$animated-squads"><xsl:call-template name="squad-animation-lines" /></xsl:for-each>
+      <xsl:for-each select="$animated-squads | $animated-grids"><xsl:call-template name="squad-animation-lines" /></xsl:for-each>
       <xsl:for-each select="$timed-cells">
         <xsl:variable name="cell"><xsl:call-template name="cell-name" /></xsl:variable>
         <xsl:variable name="lines"><xsl:call-template name="timer-lines"><xsl:with-param name="who" select="$cell" /></xsl:call-template></xsl:variable>
@@ -2184,7 +2184,7 @@ function key(code, pressed) {
   <xsl:template name="object-meetings">
     <xsl:param name="thing"><xsl:call-template name="object-name" /></xsl:param>
     <xsl:variable name="object" select="." />
-    <xsl:variable name="touches" select="collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired) or @class = $squads/@class][not(@class = $map-lists/@class)]" />
+    <xsl:variable name="touches" select="collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired) or @class = $squads/@class or @class = $loose-grids/@class][not(@class = $map-lists/@class)]" />
     <xsl:variable name="all">
       <xsl:if test="count(. | $hitboxed) = count($hitboxed)">
         <xsl:value-of select="concat('&#9;const ', $thing, 'Body = ')" />
@@ -2563,7 +2563,14 @@ function key(code, pressed) {
             <xsl:call-template name="value"><xsl:with-param name="node" select="$compare" /><xsl:with-param name="self" select="$self" /></xsl:call-template>
           </xsl:variable>
           <xsl:variable name="looked" select="$things[$condition/@class and (@class | parent::group/@class) = $condition/@class]
-              | $everything[@name = $condition/@object] | $self[not($condition/@object or $condition/@class)][count(. | $map-lists) != count($map-lists)]" />
+              | $everything[@name = $condition/@object] | $self[not($condition/@object or $condition/@class)][count(. | $map-lists) != count($map-lists)][count(. | $grids) != count($grids)]" />
+          <xsl:if test="$self[count(. | $grids) = count($grids)] and not($condition/@object or $condition/@class)">
+            <!-- a number of a grid's cell, in the loop over them: rock.worth -->
+            <xsl:call-template name="loop-name"><xsl:with-param name="group" select="$self" /></xsl:call-template>
+            <xsl:text>.</xsl:text>
+            <xsl:call-template name="camel"><xsl:with-param name="name" select="$condition/@variable" /></xsl:call-template>
+            <xsl:value-of select="concat($sign, $against)" />
+          </xsl:if>
           <xsl:if test="$self[count(. | $map-lists) = count($map-lists)] and not($condition/@object or $condition/@class)">
             <!-- one of a map's list, in a function of its own: crate.home -->
             <xsl:call-template name="map-one-name"><xsl:with-param name="list" select="$self" /></xsl:call-template>
