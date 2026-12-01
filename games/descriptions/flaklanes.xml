@@ -18,7 +18,8 @@
   How it is written:
   * The fliers are one group, which says once what every flier does (wrap
     round at the sides, fall to either player's shells), with a group
-    inside it for each lane: its picture, height, speed and fliers.
+    inside it for each lane: its picture, place and speed, laid out three
+    to a lane in columns (the gyros two).
   * The guns are one group with a <heading>; pointing is <set> on the
     gun's own heading (self.heading), and each player's gun is a group
     inside it with its colour and the shell it fires. The shells are one
@@ -46,7 +47,7 @@
     <style name="prompt"><size>40</size><color>white</color></style>
     <style name="keys"><size>22</size><color>orange</color></style>
     <style name="hud"><size>40</size><color>orange</color></style>
-    <style name="outcome"><size>50</size><color>white</color></style>
+    <style name="result"><size>50</size><color>white</color></style>
   </styles>
   <objects>
     <!-- each gun's shell, made when it fires: two each in the air at most -->
@@ -115,6 +116,10 @@
         </object>
         <!-- four lanes of fliers going round and round the sky: they start off the side they fly in from, and one shot down comes back from there -->
         <group name="fliers" class="flier">
+          <!-- three to a lane, the gyros two and further apart -->
+          <columns>3</columns>
+          <rows>1</rows>
+          <padding><x>180</x></padding>
           <collisions>
             <collision edge="horizontal"><wrap /></collision>
             <collision object="shell1">
@@ -129,43 +134,27 @@
             </collision>
           </collisions>
           <group name="biplanes">
-            <sprite>
-              <bitmap from="biplanes" />
-            </sprite>
-            <position><y>60</y></position>
+            <sprite><bitmap from="biplanes" /></sprite>
+            <position><x>-500</x><y>60</y></position>
             <velocity><x>150</x></velocity>
-            <member><position><x>-60</x></position></member>
-            <member><position><x>-280</x></position></member>
-            <member><position><x>-500</x></position></member>
           </group>
           <group name="gliders">
-            <sprite>
-              <bitmap from="gliders" />
-            </sprite>
-            <position><y>130</y></position>
+            <sprite><bitmap from="gliders" /></sprite>
+            <position><x><add><value><window><right /></window></value><value>40</value></add></x><y>130</y></position>
             <velocity><x>-90</x></velocity>
-            <member><position><x><add><value><window><right /></window></value><value>40</value></add></x></position></member>
-            <member><position><x><add><value><window><right /></window></value><value>260</value></add></x></position></member>
-            <member><position><x><add><value><window><right /></window></value><value>480</value></add></x></position></member>
           </group>
           <group name="balloons">
-            <sprite>
-              <bitmap from="balloons" />
-            </sprite>
-            <position><y>200</y></position>
+            <padding><x>200</x></padding>
+            <sprite><bitmap from="balloons" /></sprite>
+            <position><x>-540</x><y>200</y></position>
             <velocity><x>60</x></velocity>
-            <member><position><x>-60</x></position></member>
-            <member><position><x>-300</x></position></member>
-            <member><position><x>-540</x></position></member>
           </group>
           <group name="gyros">
-            <sprite>
-              <bitmap from="gyros" />
-            </sprite>
-            <position><y>270</y></position>
+            <columns>2</columns>
+            <padding><x>280</x></padding>
+            <sprite><bitmap from="gyros" /></sprite>
+            <position><x><add><value><window><right /></window></value><value>40</value></add></x><y>270</y></position>
             <velocity><x>-120</x></velocity>
-            <member><position><x><add><value><window><right /></window></value><value>40</value></add></x></position></member>
-            <member><position><x><add><value><window><right /></window></value><value>360</value></add></x></position></member>
           </group>
         </group>
         <!-- the two guns on the hill, pointing straight up to start with -->
@@ -289,9 +278,9 @@
       <objects>
         <!-- who won, or a draw: under TIME UP -->
         <object name="outcome">
-          <sprite name="orange"><text style="outcome"><content>ORANGE WINS</content><color>orange</color></text></sprite>
-          <sprite name="white"><text style="outcome"><content>WHITE WINS</content></text></sprite>
-          <sprite name="draw"><text style="outcome"><content>A DRAW</content></text></sprite>
+          <sprite name="orange"><text style="result"><content>ORANGE WINS</content><color>orange</color></text></sprite>
+          <sprite name="white"><text style="result"><content>WHITE WINS</content></text></sprite>
+          <sprite name="draw"><text style="result"><content>A DRAW</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>10</offset></centered></y></position>
         </object>
       </objects>

@@ -295,3 +295,18 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **A grid is a list of records, however its cells move.** Prism Fall's cells march together and Sub Hunt's lanes slide; Rockfall's each fall on their own. The list, the record and the loops stay; only each cell's start becomes a function of its own, because a rule calls it for one cell.
 - **A kind's random range is the kind's.** Boulders and pebbles fall from different heights at different speeds, so the start tests the look; when every kind starts the same, the test is left out.
 - **Two names met.** The game's number `ground` and the ground thing would be one name in any language, so the file's number is now `groundheight`. A file is easier to write out when a number and a thing never share a name.
+
+## What Flak Lanes added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A `<heading>` on a thing | `heading` in its record; drawn turned about its middle in the square every turn fits (`picture.turned(...)`, the canvas turned in JavaScript) |
+| `<set who="self" variable="heading">` in a key's action | `gun.heading = 315` on the member the key gives |
+| `<fire>` from a thing with a heading | from its nose the way it points (`way{ sine(heading), -cosine(heading) }`), at the shot's own speed |
+| A member's own action and colour | a function named for it (`fireGun1()`); the group's picture in its colour |
+| `<reveal>` of one kind of a grid | the first of that look taken off the out list (`fliersOut`) |
+| A state's last condition holding several | its test, and an `if`/`else if` of the ones it holds inside |
+
+- **Groups of one are members.** Each player's gun is a group holding one member, so that each can say its own shell and colour. Written out, that is one `Gun` record and two guns, the differences each gun's own; `prepare.xsl` makes the guns one group of members first, and the group piece of shells a piece per player.
+- **A lane is a row of cells.** The fliers were written as members at places worked out by hand; a lane of three evenly apart is what `<columns>` and `<padding>` say, as Sub Hunt's lanes do. The file is shorter, and the written game builds each lane with one call.
+- **A name is one thing.** The words' style and the object showing them were both `outcome`; in JavaScript a style and an object share one space of names, so the style is now `result`.

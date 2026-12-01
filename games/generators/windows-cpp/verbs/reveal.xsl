@@ -10,10 +10,10 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <!-- covered: one, of a thing that dies or waits, or of a grid whose
-       cells die only on meeting what is fired -->
+  <!-- covered: one, of a thing that dies or waits, or of a grid (or a
+       kind of its cells) whose cells die only on meeting what is fired -->
   <xsl:template match="reveal[@object and not(node())]" mode="covers">
-    <xsl:variable name="grid" select="$grids[@name = current()/@object]" />
+    <xsl:variable name="grid" select="$grids[@name = current()/@object or group/@name = current()/@object]" />
     <xsl:if test="not($things[@name = current()/@object][actions/action/die or collisions/collision/die or waiting])
         and not($grid[.//die] and not($grid//die[count(.. | $on-fired) != count($on-fired)]))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;reveal&gt; of ', $quote, @object, $quote, ', not a thing that dies')" /></xsl:call-template>
@@ -42,10 +42,27 @@
     <xsl:value-of select="concat('.push_back(', $cell, ');&#10;}')" />
   </xsl:template>
 
+  <!-- a kind's: the first of its cells out of play, by its look -->
+  <xsl:template name="kind-reveal">
+    <xsl:param name="kind" />
+    <xsl:variable name="grid" select="$kind/.." />
+    <xsl:variable name="out"><xsl:call-template name="out-name"><xsl:with-param name="grid" select="$grid" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="cell"><xsl:call-template name="camel"><xsl:with-param name="name"><xsl:call-template name="singular"><xsl:with-param name="name" select="$kind/@name" /></xsl:call-template></xsl:with-param></xsl:call-template></xsl:variable>
+    <xsl:variable name="type"><xsl:call-template name="cell-type"><xsl:with-param name="grid" select="$grid" /></xsl:call-template></xsl:variable>
+    <xsl:value-of select="concat('const auto ', $cell, ' = std::find_if(', $out, '.begin(), ', $out, '.end(), [](const ', $type, '&amp; out) { return out.look == ')" />
+    <xsl:call-template name="look-name"><xsl:with-param name="object" select="$grid" /><xsl:with-param name="look"><xsl:for-each select="$kind"><xsl:call-template name="kind-look" /></xsl:for-each></xsl:with-param></xsl:call-template>
+    <xsl:value-of select="concat('; });&#10;if (', $cell, ' != ', $out, '.end())&#10;{&#10;&#9;', $cell, '-&gt;position = ', $cell, '-&gt;start;&#10;&#9;')" />
+    <xsl:call-template name="object-name"><xsl:with-param name="object" select="$grid" /></xsl:call-template>
+    <xsl:value-of select="concat('.push_back(*', $cell, ');&#10;&#9;', $out, '.erase(', $cell, ');&#10;}')" />
+  </xsl:template>
+
   <xsl:template match="reveal" mode="do">
     <xsl:choose>
       <xsl:when test="$revealed-grids[@name = current()/@object]">
         <xsl:call-template name="grid-reveal"><xsl:with-param name="grid" select="$revealed-grids[@name = current()/@object]" /></xsl:call-template>
+      </xsl:when>
+      <xsl:when test="$revealed-grids/group[@name = current()/@object]">
+        <xsl:call-template name="kind-reveal"><xsl:with-param name="kind" select="$revealed-grids/group[@name = current()/@object]" /></xsl:call-template>
       </xsl:when>
       <xsl:otherwise><xsl:call-template name="thing-reveal" /></xsl:otherwise>
     </xsl:choose>

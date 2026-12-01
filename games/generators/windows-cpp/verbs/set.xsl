@@ -34,8 +34,18 @@
 
   <xsl:template match="set" mode="do">
     <xsl:param name="self" select="/.." />
+    <xsl:param name="who" select="''" />
     <xsl:variable name="path" select="@variable" />
-    <xsl:call-template name="variable-target"><xsl:with-param name="path" select="$path" /><xsl:with-param name="self" select="$self" /></xsl:call-template>
+    <xsl:choose>
+      <!-- of the member a key's action is given: gun.heading -->
+      <xsl:when test="$who != '' and $self/self::group and not(contains($path, '.'))">
+        <xsl:value-of select="concat($who, '.')" />
+        <xsl:call-template name="camel"><xsl:with-param name="name" select="$path" /></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:call-template name="variable-target"><xsl:with-param name="path" select="$path" /><xsl:with-param name="self" select="$self" /></xsl:call-template>
+      </xsl:otherwise>
+    </xsl:choose>
     <xsl:choose>
       <!-- itself times something: *= -->
       <xsl:when test="multiply and count(multiply/value) = 2 and normalize-space(multiply/value[1]) = $path and not(multiply/value[1]/*)">

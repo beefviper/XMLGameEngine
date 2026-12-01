@@ -201,6 +201,54 @@ namespace
 		}
 </xsl:text>
       </xsl:if>
+      <xsl:if test="$turners and $painted">
+        <xsl:text>
+		// The same about `middle`, turned `degrees` clockwise.
+		void turned(const std::vector&lt;std::string&gt;&amp; rows, sf::Vector2f middle, sf::Vector2f extent, float degrees, const Colors&amp; colors = {})
+		{
+			sf::Transform turn;
+			turn.rotate(sf::degrees(degrees), middle);
+			const sf::Vector2f corner = middle - extent / 2.0f;
+			const sf::Vector2f pixelSize{ extent.x / static_cast&lt;float&gt;(rows.front().size()), extent.y / static_cast&lt;float&gt;(rows.size()) };
+			for (std::size_t row = 0; row &lt; rows.size(); ++row)
+			{
+				for (std::size_t column = 0; column &lt; rows[row].size(); ++column)
+				{
+					const char letter = rows[row][column];
+					if (letter == '.') { continue; }
+					sf::RectangleShape shape(pixelSize);
+					shape.setPosition(corner + sf::Vector2f{ static_cast&lt;float&gt;(column) * pixelSize.x, static_cast&lt;float&gt;(row) * pixelSize.y });
+					const auto own = colors.letters.find(letter);
+					shape.setFillColor(own != colors.letters.end() ? own-&gt;second : colors.rest);
+					window.draw(shape, sf::RenderStates(turn));
+				}
+			}
+		}
+</xsl:text>
+      </xsl:if>
+      <xsl:if test="$turners and not($painted)">
+        <xsl:text>
+		// The same about `middle`, turned `degrees` clockwise.
+		void turned(const std::vector&lt;std::string&gt;&amp; rows, sf::Vector2f middle, sf::Vector2f extent, float degrees, sf::Color color = sf::Color::White)
+		{
+			sf::Transform turn;
+			turn.rotate(sf::degrees(degrees), middle);
+			const sf::Vector2f corner = middle - extent / 2.0f;
+			const sf::Vector2f pixelSize{ extent.x / static_cast&lt;float&gt;(rows.front().size()), extent.y / static_cast&lt;float&gt;(rows.size()) };
+			for (std::size_t row = 0; row &lt; rows.size(); ++row)
+			{
+				for (std::size_t column = 0; column &lt; rows[row].size(); ++column)
+				{
+					if (rows[row][column] == '.') { continue; }
+					sf::RectangleShape shape(pixelSize);
+					shape.setPosition(corner + sf::Vector2f{ static_cast&lt;float&gt;(column) * pixelSize.x, static_cast&lt;float&gt;(row) * pixelSize.y });
+					shape.setFillColor(color);
+					window.draw(shape, sf::RenderStates(turn));
+				}
+			}
+		}
+</xsl:text>
+      </xsl:if>
       <xsl:text>
 		// How big these words are drawn: the box their letters cover.
 		sf::Vector2f measure(const std::string&amp; words, const Style&amp; style) const
@@ -1082,8 +1130,22 @@ int main(</xsl:text>
     <xsl:param name="rows" select="''" />
     <xsl:param name="object" select="." />
     <xsl:param name="ordered" select="false()" />
-    <xsl:variable name="colors"><xsl:call-template name="look-choice"><xsl:with-param name="looks" select="$looks" /><xsl:with-param name="part" select="'colors'" /><xsl:with-param name="object" select="$object" /><xsl:with-param name="ordered" select="$ordered" /></xsl:call-template></xsl:variable>
+    <!-- a member's own colour of its group's picture -->
+    <xsl:variable name="own-color" select="$object/sprite/bitmap[not(@from)]/color" />
+    <xsl:variable name="colors">
+      <xsl:choose>
+        <xsl:when test="$own-color and $painted">
+          <xsl:text>{ </xsl:text>
+          <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space($own-color)" /></xsl:call-template>
+          <xsl:text>, { } }</xsl:text>
+        </xsl:when>
+        <xsl:when test="$own-color"><xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space($own-color)" /></xsl:call-template></xsl:when>
+        <xsl:otherwise><xsl:call-template name="look-choice"><xsl:with-param name="looks" select="$looks" /><xsl:with-param name="part" select="'colors'" /><xsl:with-param name="object" select="$object" /><xsl:with-param name="ordered" select="$ordered" /></xsl:call-template></xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
+    <xsl:variable name="turned" select="count($object | $turners) = count($turners)" />
     <xsl:choose>
+      <xsl:when test="$turned">picture.turned(</xsl:when>
       <xsl:when test="$texts-drawn">picture.pixels(</xsl:when>
       <xsl:otherwise>pixels(window, </xsl:otherwise>
     </xsl:choose>
@@ -1091,7 +1153,16 @@ int main(</xsl:text>
       <xsl:when test="$rows != ''"><xsl:value-of select="$rows" /></xsl:when>
       <xsl:otherwise><xsl:call-template name="look-choice"><xsl:with-param name="looks" select="$looks" /><xsl:with-param name="part" select="'picture'" /><xsl:with-param name="object" select="$object" /><xsl:with-param name="ordered" select="$ordered" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
-    <xsl:value-of select="concat(', ', $thing, '.position, ', $thing, '.size')" />
+    <xsl:choose>
+      <xsl:when test="$turned">
+        <!-- about its middle, the picture its own size -->
+        <xsl:variable name="bitmap" select="$pictures[@name = ($object/sprite | $object/parent::group/sprite)/bitmap/@from]" />
+        <xsl:variable name="width"><xsl:call-template name="picture-extent"><xsl:with-param name="bitmap" select="$bitmap" /><xsl:with-param name="axis" select="'x'" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="height"><xsl:call-template name="picture-extent"><xsl:with-param name="bitmap" select="$bitmap" /><xsl:with-param name="axis" select="'y'" /></xsl:call-template></xsl:variable>
+        <xsl:value-of select="concat(', ', $thing, '.position + ', $thing, '.size / 2.0f, { ', $width, ', ', $height, ' }, ', $thing, '.heading')" />
+      </xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat(', ', $thing, '.position, ', $thing, '.size')" /></xsl:otherwise>
+    </xsl:choose>
     <xsl:if test="$colors != ''"><xsl:value-of select="concat(', ', $colors)" /></xsl:if>
     <xsl:text>);</xsl:text>
   </xsl:template>
@@ -1107,7 +1178,7 @@ int main(</xsl:text>
     <xsl:param name="ordered" select="false()" />
     <xsl:variable name="names">
       <xsl:for-each select="$looks">
-        <xsl:variable name="bitmap" select="$pictures[@name = ($object/sprite | $object/parent::group[not($object/sprite)]/sprite)[number(current()/@at)]/bitmap/@from]" />
+        <xsl:variable name="bitmap" select="$pictures[@name = ($object/sprite[bitmap/@from or not(bitmap)] | $object/parent::group[not($object/sprite[bitmap/@from or not(bitmap)])]/sprite)[number(current()/@at)]/bitmap/@from]" />
         <n>
           <xsl:choose>
             <xsl:when test="$part = 'picture'"><xsl:call-template name="picture-name"><xsl:with-param name="bitmap" select="$bitmap" /></xsl:call-template></xsl:when>

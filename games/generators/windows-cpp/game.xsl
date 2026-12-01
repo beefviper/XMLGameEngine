@@ -24,7 +24,7 @@
   <xsl:variable name="class"><xsl:call-template name="class-name" /></xsl:variable>
   <xsl:variable name="inputs" select="$states/inputs//input" />
   <!-- actions a key presses once, each a function: those that hop or fire -->
-  <xsl:variable name="pressed" select="($everything/actions/action | $states/objects/group/actions/action)[hop or fire or spawn or slide] | $goers/actions/action[go] | $hoppers/actions/action[not(track)]" />
+  <xsl:variable name="pressed" select="($everything/actions/action | $states/objects/group/actions/action)[hop or fire or spawn or slide or (set and @name = //input/trigger/@action)] | $goers/actions/action[go] | $hoppers/actions/action[not(track)]" />
   <xsl:variable name="held-inputs" select="$inputs[trigger][not(trigger/@action = $pressed/@name)]" />
   <xsl:variable name="press-inputs" select="$inputs[not(trigger) or trigger/@action = $pressed/@name]" />
   <xsl:variable name="held-list">
@@ -99,7 +99,7 @@
   <xsl:variable name="sounds" select="/game/sounds/sound" />
   <xsl:variable name="uses-people" select="boolean(//people or $computer)" />
   <xsl:variable name="uses-sign" select="boolean($everything//sign)" />
-  <xsl:variable name="uses-angles" select="boolean($everything//sine | $everything//cosine | $deflects)" />
+  <xsl:variable name="uses-angles" select="boolean($everything//sine | $everything//cosine | $deflects | $turners//fire | $turners/parent::group//fire)" />
   <xsl:variable name="touch-bounces" select="$played/objects/object/collisions/collision[not(@edge)]/bounce" />
   <!-- the mouse, or pad 1's stick, steering a thing across: mouse() -->
   <xsl:variable name="mouse-input" select="$states/inputs//input[@axis = 'mouse.x' or @axis = 'pad1.x'][not(trigger/@object = $map-pieces/@name)]" />
@@ -479,6 +479,9 @@
     </xsl:if>
     <xsl:if test="count(. | $dying) = count($dying)">
       <xsl:text>&#9;&#9;bool inPlay{ true };&#10;</xsl:text>
+    </xsl:if>
+    <xsl:if test="count(. | $turners) = count($turners)">
+      <xsl:text>&#9;&#9;float heading{ 0 }; // degrees clockwise from straight up&#10;</xsl:text>
     </xsl:if>
     <xsl:for-each select="variables/variable | parent::group/variables/variable">
       <xsl:variable name="kind"><xsl:call-template name="variable-kind" /></xsl:variable>
@@ -907,14 +910,17 @@
     </xsl:choose>
   </xsl:template>
 
-  <!-- { width, height } of its rectangle or picture, or its group's. -->
+  <!-- { width, height } of its rectangle or picture, or its group's, or
+       its kinds' when they are all one size. -->
   <xsl:template name="size">
-    <xsl:variable name="sprite" select="(sprite | parent::group/sprite)[1]" />
+    <xsl:variable name="sprite" select="(sprite | parent::group/sprite | group[1]/sprite)[1]" />
     <xsl:variable name="bitmap" select="$pictures[@name = $sprite/bitmap/@from]" />
     <xsl:choose>
       <xsl:when test="$bitmap">
-        <xsl:variable name="scale"><xsl:call-template name="picture-scale"><xsl:with-param name="bitmap" select="$bitmap" /></xsl:call-template></xsl:variable>
-        <xsl:value-of select="concat('{ ', string-length(normalize-space($bitmap/row[1])) * $scale, ', ', count($bitmap/row) * $scale, ' }')" />
+        <xsl:variable name="turned" select="count(. | $turners) = count($turners)" />
+        <xsl:variable name="x"><xsl:call-template name="picture-extent"><xsl:with-param name="bitmap" select="$bitmap" /><xsl:with-param name="axis" select="'x'" /><xsl:with-param name="turned" select="$turned" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="y"><xsl:call-template name="picture-extent"><xsl:with-param name="bitmap" select="$bitmap" /><xsl:with-param name="axis" select="'y'" /><xsl:with-param name="turned" select="$turned" /></xsl:call-template></xsl:variable>
+        <xsl:value-of select="concat('{ ', $x, ', ', $y, ' }')" />
       </xsl:when>
       <xsl:otherwise>
         <xsl:text>{ </xsl:text>
@@ -962,6 +968,9 @@
       <xsl:text>;&#10;</xsl:text>
       <xsl:if test="count(. | $dying) = count($dying)">
         <xsl:value-of select="concat('&#9;&#9;', $thing, '.inPlay = ', string(not(waiting)), ';&#10;')" />
+      </xsl:if>
+      <xsl:if test="count(. | $turners) = count($turners)">
+        <xsl:value-of select="concat('&#9;&#9;', $thing, '.heading = ', normalize-space((heading | parent::group/heading)[last()]), ';&#10;')" />
       </xsl:if>
     </xsl:if>
     <xsl:if test="count(sprite) &gt; 1">
@@ -1172,7 +1181,7 @@
                   <xsl:text> </xsl:text>
                   <xsl:call-template name="action-name"><xsl:with-param name="action" select="@action" /></xsl:call-template>
                   <xsl:text>(</xsl:text>
-                  <xsl:if test="$done/parent::group"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$done" /></xsl:call-template></xsl:if>
+                  <xsl:if test="$done/parent::group and not($done/actions/action[@name = current()/@action])"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$done" /></xsl:call-template></xsl:if>
                   <xsl:text>);</xsl:text>
                 </xsl:for-each>
                 <xsl:text> }</xsl:text>
@@ -1474,10 +1483,27 @@
       <xsl:value-of select="$test" />
     </xsl:variable>
     <xsl:choose>
+      <!-- the last test holding several: the test, and the first of them
+           that holds inside it -->
+      <xsl:when test="count(condition) &gt; 1 and $tests = '' and not(following-sibling::condition) and not($scenes)">
+        <xsl:value-of select="concat($indent, $before, 'if (', $test, ')&#10;', $indent, '{&#10;')" />
+        <xsl:for-each select="condition">
+          <xsl:call-template name="state-condition">
+            <xsl:with-param name="before"><xsl:if test="position() &gt; 1">else </xsl:if></xsl:with-param>
+            <xsl:with-param name="indent" select="concat($indent, '&#9;')" />
+          </xsl:call-template>
+        </xsl:for-each>
+        <xsl:value-of select="concat($indent, '}&#10;')" />
+      </xsl:when>
       <xsl:when test="condition">
         <xsl:for-each select="condition">
           <xsl:call-template name="state-condition">
-            <xsl:with-param name="before" select="$before" />
+            <xsl:with-param name="before">
+              <xsl:choose>
+                <xsl:when test="position() &gt; 1">else </xsl:when>
+                <xsl:otherwise><xsl:value-of select="$before" /></xsl:otherwise>
+              </xsl:choose>
+            </xsl:with-param>
             <xsl:with-param name="tests" select="$all" />
             <xsl:with-param name="indent" select="$indent" />
           </xsl:call-template>
@@ -2008,6 +2034,10 @@
     </xsl:for-each>
     <xsl:for-each select="go">
       <xsl:value-of select="concat('on ', @direction, ', ', normalize-space(.), ' cells a second')" />
+    </xsl:for-each>
+    <xsl:for-each select="set[not(*) and not(contains(@variable, '.'))]">
+      <xsl:if test="position() &gt; 1">, </xsl:if>
+      <xsl:value-of select="concat('its ', @variable, ' set to ', normalize-space(.))" />
     </xsl:for-each>
     <xsl:for-each select="trigger[@class][here]">
       <xsl:value-of select="concat('the ', $map-lists[@class = current()/@class]/@name, ' in its cell told to ', @action)" />

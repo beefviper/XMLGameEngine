@@ -99,9 +99,10 @@
   <xsl:variable name="looking-grids" select="$grids[count(group) &gt; 1 or group[count(sprite) &gt; 1] or (not(group) and count(sprite) &gt; 1 and (not(animation) or collisions/collision/reset[not(@* or node())]))]
       | $marching[row/sprite]" />
   <xsl:variable name="timed-grids" select="$grids[group/timers/timer[@sprite]]" />
-  <!-- Grids a <reveal> brings cells back to: a cell that dies waits out of
-       play on a list of its own (subsOut), and comes back where it started. -->
-  <xsl:variable name="revealed-grids" select="$grids[@name = //reveal/@object]" />
+  <!-- Grids a <reveal> brings cells back to, or a kind of their cells: a
+       cell that dies waits out of play on a list of its own (subsOut), and
+       comes back where it started. -->
+  <xsl:variable name="revealed-grids" select="$grids[@name = //reveal/@object or group/@name = //reveal/@object]" />
   <!-- Grids whose cells each move on their own and start again by
        themselves (a bare <reset /> in a rule of the grid's): each put back
        by its own start (startRock(rock)), its <random>s drawn anew, and
@@ -293,7 +294,8 @@
       </xsl:for-each>
     </xsl:variable>
     <xsl:if test="contains($kinds, 'live') or (count($object/sprite) &gt; 1 and not($object/animation)) or $object/timers/timer
-        or $object/waiting or $object/collisions/collision/die or $object/actions/action/die or $object/@name = //reveal/@object">yes</xsl:if>
+        or $object/waiting or $object/collisions/collision/die or $object/actions/action/die or $object/@name = //reveal/@object
+        or $object/heading or $object/parent::group/heading">yes</xsl:if>
   </xsl:template>
 
   <!-- The object a name's first part names, or its group: ball, paddle1, paddles. -->
@@ -479,6 +481,26 @@
     <xsl:choose>
       <xsl:when test="count($kind/sprite) &gt; 1"><xsl:value-of select="concat($kind/@name, '-', $sprite/@name)" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="$kind/@name" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- Things that turn: their picture drawn turned by their heading, in
+       a square every turn of it fits (its diagonal across, as the engine's). -->
+  <xsl:variable name="turners" select="$things[heading or parent::group/heading]" />
+
+  <!-- How wide (x) or high (y) a picture is drawn: the square it turns
+       in, for a thing that turns. -->
+  <xsl:template name="picture-extent">
+    <xsl:param name="bitmap" />
+    <xsl:param name="axis" />
+    <xsl:param name="turned" select="false()" />
+    <xsl:variable name="scale"><xsl:call-template name="picture-scale"><xsl:with-param name="bitmap" select="$bitmap" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="width" select="string-length(normalize-space($bitmap/row[1])) * $scale" />
+    <xsl:variable name="height" select="count($bitmap/row) * $scale" />
+    <xsl:choose>
+      <xsl:when test="$turned"><xsl:value-of select="ceiling(math:sqrt($width * $width + $height * $height))" /></xsl:when>
+      <xsl:when test="$axis = 'x'"><xsl:value-of select="$width" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="$height" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 

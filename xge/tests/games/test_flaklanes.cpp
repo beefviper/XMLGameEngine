@@ -77,7 +77,8 @@ TEST_CASE("flaklanes.xml loads, and the fliers fly in and go round", "[flaklanes
 	CHECK(play.state() == "title");
 	play.start();
 
-	Object& biplane = play.game.object("biplanes.1");
+	// The lead biplane: the last of its lane's three, the one nearest in.
+	Object& biplane = play.game.object("biplanes.3.1");
 	CHECK(biplane.position.x < 0.0f);
 	play.frames(120);
 	CHECK(biplane.position.x > 0.0f);
@@ -89,7 +90,7 @@ TEST_CASE("flaklanes.xml loads, and the fliers fly in and go round", "[flaklanes
 	CHECK(biplane.position.x < 400.0f);
 	CHECK(biplane.position.y == Approx(60.0f));
 
-	Object& glider = play.game.object("gliders.1");
+	Object& glider = play.game.object("gliders.1.1");
 	CHECK(glider.velocity.x < 0.0f);
 }
 
@@ -138,7 +139,7 @@ TEST_CASE("a flier shot down scores for whoever shot it, and comes back", "[flak
 	play.start();
 
 	// A balloon over player two's gun.
-	Object& balloon = play.game.object("balloons.1");
+	Object& balloon = play.game.object("balloons.1.1");
 	const Object& gun = play.game.object("gun2");
 	balloon.position.x = gun.position.x + gun.size.x / 2 - balloon.size.x / 2;
 	balloon.velocity = { 0.0f, 0.0f };
@@ -201,7 +202,7 @@ TEST_CASE("paused, the round is drawn still: the fliers stop and the clock never
 	Flak play;
 	play.start();
 	play.frames(30);
-	Object& biplane = play.game.object("biplanes.1");
+	Object& biplane = play.game.object("biplanes.1.1");
 	const Vector2f biplaneAt = biplane.position;
 
 	play.tap(KeyCode::Pause);

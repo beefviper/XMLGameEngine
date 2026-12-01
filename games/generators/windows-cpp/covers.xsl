@@ -153,6 +153,19 @@
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;sprite&gt; in a grid group other than a colour or a picture'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
+  <!-- Covered: a thing's heading, a number of degrees clockwise from
+       straight up, its one picture turned that far -->
+  <xsl:template match="object/heading | group[member]/heading" mode="covers" priority="2">
+    <xsl:if test="* or string(number(.)) = 'NaN' or count(../sprite) != 1 or not(../sprite/bitmap/@from) or ../animation">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;heading&gt; other than a number on a thing of one picture'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <!-- Covered: a member drawn in a colour of its own, and a key's action
+       of its own -->
+  <xsl:template match="member/sprite[not(@*) and count(*) = 1 and bitmap[not(@*) and count(*) = 1]/color[not(@*) and not(*)]][../../sprite/bitmap/@from]" mode="covers" priority="3" />
+  <xsl:template match="member/actions" mode="covers" priority="2">
+    <xsl:apply-templates select="*" mode="covers" />
+  </xsl:template>
   <xsl:template match="member/variables | member/sprite" mode="covers" priority="2">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;', local-name(), '&gt; of a member')" /></xsl:call-template>
   </xsl:template>
@@ -190,7 +203,7 @@
   <xsl:template match="computer[not(@seat)] | state[count(computer) &gt; 1]/computer" mode="covers" priority="2">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;computer&gt; other than one for a seat'" /></xsl:call-template>
   </xsl:template>
-  <xsl:template match="conditions/condition[count(condition) &gt; 1 or first or otherwise or (condition and *[not(self::condition or self::any or self::remaining
+  <xsl:template match="conditions/condition[first or otherwise or (condition and *[not(self::condition or self::any or self::remaining
       or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal)])]" mode="covers" priority="2">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'a state &lt;condition&gt; holding conditions'" /></xsl:call-template>
   </xsl:template>

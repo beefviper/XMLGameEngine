@@ -30,7 +30,7 @@
 
   <xsl:output method="xml" encoding="UTF-8" />
 
-  <xsl:key name="picture" match="/game/pictures/bitmap" use="@name" />
+  <xsl:variable name="game-pictures" select="/game/pictures/bitmap" />
 
   <!-- a group at a time, until none holds groups of groups -->
   <xsl:template match="/">
@@ -42,7 +42,9 @@
   <xsl:template name="plainer">
     <xsl:param name="game" />
     <xsl:choose>
-      <xsl:when test="$game//group[group/group] or $game//map[cells]/object[not(@char)]">
+      <xsl:when test="$game//group[group/group] or $game//map[cells]/object[not(@char)]
+          or $game/game/objects/group[member][not(@name = $game//scenes/scene/objects/group/@name)]
+          or $game//objects/group[group][not(member)][not(group[count(member) != 1 or group])]">
         <xsl:variable name="once"><xsl:apply-templates select="$game/node()" /></xsl:variable>
         <xsl:call-template name="plainer">
           <xsl:with-param name="game" select="exsl:node-set($once)" />
@@ -62,6 +64,41 @@
       <xsl:apply-templates select="@*[name() != 'name'] | node()" />
       <group name="{@name}" />
     </group>
+  </xsl:template>
+
+  <!-- a group piece of members no scene takes: each member a piece -->
+  <xsl:template match="game/objects/group[member][not(@name = //scenes/scene/objects/group/@name)]">
+    <xsl:for-each select="member">
+      <xsl:call-template name="member-object">
+        <xsl:with-param name="from" select=".." />
+      </xsl:call-template>
+    </xsl:for-each>
+  </xsl:template>
+
+  <!-- a group of groups of one member each: the members its own, each
+       with what its group says -->
+  <xsl:template match="objects/group[group][not(member)][not(group[count(member) != 1 or group])]">
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()[not(self::group)]" />
+      <xsl:for-each select="group/member">
+        <xsl:call-template name="given">
+          <xsl:with-param name="from" select=".." />
+        </xsl:call-template>
+      </xsl:for-each>
+    </xsl:copy>
+  </xsl:template>
+
+  <!-- This member, given what $from says, as an object. -->
+  <xsl:template name="member-object">
+    <xsl:param name="from" />
+    <xsl:variable name="whole">
+      <xsl:call-template name="given">
+        <xsl:with-param name="from" select="$from" />
+      </xsl:call-template>
+    </xsl:variable>
+    <object>
+      <xsl:copy-of select="exsl:node-set($whole)/member/@* | exsl:node-set($whole)/member/node()" />
+    </object>
   </xsl:template>
 
   <!-- a holder: its groups take its place -->
@@ -100,7 +137,7 @@
       <xsl:copy-of select="$from/@*[not(name() = 'name')]" />
       <xsl:apply-templates select="@*" />
       <!-- what the outer one says that this one does not -->
-      <xsl:for-each select="$from/*[not(self::group or self::collisions)]">
+      <xsl:for-each select="$from/*[not(self::group or self::member or self::collisions)]">
         <xsl:variable name="tag" select="name()" />
         <xsl:if test="not($here/*[name() = $tag])">
           <xsl:copy-of select="." />
@@ -111,6 +148,11 @@
           <xsl:when test="self::sprite and $from/sprite">
             <xsl:call-template name="sprite-given">
               <xsl:with-param name="outer" select="$from/sprite[1]" />
+            </xsl:call-template>
+          </xsl:when>
+          <xsl:when test="(self::position or self::velocity or self::actions or self::variables) and $from/*[name() = name(current())]">
+            <xsl:call-template name="part-given">
+              <xsl:with-param name="outer" select="$from/*[name() = name(current())]" />
             </xsl:call-template>
           </xsl:when>
           <xsl:otherwise><xsl:apply-templates select="." /></xsl:otherwise>
@@ -125,16 +167,32 @@
     </xsl:copy>
   </xsl:template>
 
+  <!-- A place or a way with the axes the outer one gives that it does not,
+       actions or variables with the ones it does not name. -->
+  <xsl:template name="part-given">
+    <xsl:param name="outer" />
+    <xsl:variable name="here" select="." />
+    <xsl:copy>
+      <xsl:copy-of select="@*" />
+      <xsl:for-each select="$outer/*">
+        <xsl:if test="not($here/*[name() = name(current()) and string(@name) = string(current()/@name)])">
+          <xsl:copy-of select="." />
+        </xsl:if>
+      </xsl:for-each>
+      <xsl:apply-templates select="node()" />
+    </xsl:copy>
+  </xsl:template>
+
   <!-- A kind's picture with what the outer one's gives that it does not. -->
   <xsl:template name="sprite-given">
     <xsl:param name="outer" />
-    <xsl:variable name="outer-picture" select="key('picture', $outer/bitmap/@from)" />
+    <xsl:variable name="outer-picture" select="$game-pictures[@name = $outer/bitmap/@from]" />
     <xsl:copy>
       <xsl:copy-of select="@*" />
       <xsl:for-each select="*">
         <xsl:choose>
           <xsl:when test="self::bitmap[@from] and $outer-picture">
-            <xsl:variable name="own" select="key('picture', @from) | ." />
+            <xsl:variable name="own" select="$game-pictures[@name = current()/@from] | ." />
             <xsl:copy>
               <xsl:copy-of select="@* | node()" />
               <xsl:if test="not($own/scale)">
@@ -148,6 +206,32 @@
                   <xsl:copy-of select="." />
                 </xsl:if>
               </xsl:for-each>
+            </xsl:copy>
+          </xsl:when>
+          <!-- a rectangle of its own colour: the outer one's size -->
+          <xsl:when test="self::rectangle and $outer/rectangle">
+            <xsl:variable name="own" select="." />
+            <xsl:copy>
+              <xsl:copy-of select="@*" />
+              <xsl:for-each select="$outer/rectangle/*">
+                <xsl:if test="not($own/*[name() = name(current())])">
+                  <xsl:copy-of select="." />
+                </xsl:if>
+              </xsl:for-each>
+              <xsl:copy-of select="node()" />
+            </xsl:copy>
+          </xsl:when>
+          <!-- a bitmap of its own colour: the outer one's picture -->
+          <xsl:when test="self::bitmap[not(@from) and not(row)] and $outer/bitmap/@from">
+            <xsl:variable name="own" select="." />
+            <xsl:copy>
+              <xsl:copy-of select="$outer/bitmap/@* | @*" />
+              <xsl:for-each select="$outer/bitmap/*">
+                <xsl:if test="not($own/*[name() = name(current())])">
+                  <xsl:copy-of select="." />
+                </xsl:if>
+              </xsl:for-each>
+              <xsl:copy-of select="node()" />
             </xsl:copy>
           </xsl:when>
           <xsl:otherwise><xsl:copy-of select="." /></xsl:otherwise>

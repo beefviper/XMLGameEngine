@@ -116,6 +116,8 @@
           <xsl:when test="$timer/after and $timer/@name and $timer/parent::timers/parent::object" />
           <xsl:when test="$timer/@name"><xsl:value-of select="$timer/@name" /></xsl:when>
           <xsl:when test="$timer/../parent::state and $timer/*[not(self::every or self::after)][1][self::trigger]"><xsl:value-of select="$timer/trigger[1]/@action" /></xsl:when>
+          <!-- bringing back a grid's kinds: the grid's (untilFliers) -->
+          <xsl:when test="$timer/../parent::state and $timer/*[not(self::every or self::after)][1][self::reveal] and $grids/group[@name = $timer/reveal[1]/@object]"><xsl:value-of select="$grids/group[@name = $timer/reveal[1]/@object]/../@name" /></xsl:when>
           <xsl:when test="$timer/../parent::state and $timer/*[not(self::every or self::after)][1]/@object"><xsl:value-of select="$timer/*[not(self::every or self::after)][1]/@object" /></xsl:when>
           <xsl:when test="$timer/../parent::state">tick</xsl:when>
           <xsl:otherwise><xsl:value-of select="local-name($timer/*[not(self::every)][1])" /></xsl:otherwise>
@@ -152,7 +154,7 @@
 
   <!-- An action written as a function of its own: faster. -->
   <!-- An action's function: faster(); workerLeft() when the game has a
-       number of that name (left). -->
+       number of that name (left); fireGun1() when it is one member's own. -->
   <xsl:template name="action-name">
     <xsl:param name="action" />
     <!-- whose action: the action's own owner, or what a trigger names, or
@@ -165,6 +167,10 @@
       <!-- a thing's action named as one of a map's lists' is named for its owner too: cursorOpen() beside open(square) -->
       <xsl:when test="$owner and count($owner | $map-lists) != count($map-lists) and $map-lists/actions/action[@name = $action]">
         <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($owner/@name, ' ', $action)" /></xsl:call-template>
+      </xsl:when>
+      <!-- a member's own: named for it too, fireGun1() -->
+      <xsl:when test="$owner/self::member[actions/action[@name = $action]]">
+        <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($action, ' ', $owner/@name)" /></xsl:call-template>
       </xsl:when>
       <xsl:otherwise><xsl:call-template name="camel"><xsl:with-param name="name" select="$action" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>

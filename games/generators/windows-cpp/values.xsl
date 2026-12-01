@@ -404,12 +404,11 @@
         <xsl:value-of select="concat('Size.', $axis)" />
       </xsl:when>
       <xsl:when test="$sprite/bitmap">
-        <xsl:variable name="bitmap" select="$pictures[@name = $sprite/bitmap/@from]" />
-        <xsl:variable name="scale"><xsl:call-template name="picture-scale"><xsl:with-param name="bitmap" select="$bitmap" /></xsl:call-template></xsl:variable>
-        <xsl:choose>
-          <xsl:when test="$axis = 'x'"><xsl:value-of select="string-length(normalize-space($bitmap/row[1])) * $scale" /></xsl:when>
-          <xsl:otherwise><xsl:value-of select="count($bitmap/row) * $scale" /></xsl:otherwise>
-        </xsl:choose>
+        <xsl:call-template name="picture-extent">
+          <xsl:with-param name="bitmap" select="$pictures[@name = $sprite/bitmap/@from]" />
+          <xsl:with-param name="axis" select="$axis" />
+          <xsl:with-param name="turned" select="count($self | $turners) = count($turners)" />
+        </xsl:call-template>
       </xsl:when>
       <xsl:when test="$sprite/rectangle">
         <xsl:variable name="one">
