@@ -46,8 +46,13 @@
   <xsl:variable name="taken-squads" select="/game/objects/group[member or group/member][@name = $scenes/objects/group/@name]" />
   <!-- squads in lanes: groups of waiting members, each lane its own place
        and rules, one let in at a time (a record's lane, revealRaider) -->
-  <xsl:variable name="laned-squads" select="$taken-squads[group]" />
+  <xsl:variable name="laned-squads" select="$taken-squads[group][waiting]" />
   <xsl:variable name="lanes" select="$laned-squads/group" />
+  <!-- squads in parts: groups of members a scene makes ready or keeps
+       waiting, all alike, each started on its own (startMeteor), as many
+       as the scene lets in (wave().meteorsCount) -->
+  <xsl:variable name="parted-squads" select="$taken-squads[group][not(waiting)]" />
+  <xsl:variable name="parts" select="$parted-squads/group" />
   <!-- and a scene's own group of members, there only in that scene: its
        list named for the scene too (wave2Moths), empty in the others -->
   <xsl:variable name="scene-squads" select="$scenes/objects/group[member][not(@name = /game/objects/group/@name)]" />
@@ -531,8 +536,46 @@
   <!-- Things that turn: their picture drawn turned by their heading, in
        a square every turn of it fits (its diagonal across, as the engine's). -->
   <xsl:variable name="turners" select="$things[heading or parent::group/heading]" />
-  <!-- whether any heading changes: else each is the number the file gives -->
-  <xsl:variable name="headings-change" select="boolean(//*[self::set or self::inc or self::dec][@variable = 'heading' or substring-after(@variable, '.') = 'heading'])" />
+  <!-- and squads that turn: each its heading, in its record -->
+  <xsl:variable name="turning-squads" select="$squads[heading]" />
+  <!-- How many of a squad in parts a scene lets in: the members of each
+       part it, or the scene it is from=, makes ready, or that none keeps
+       waiting. -->
+  <xsl:template name="parted-count">
+    <xsl:param name="squad" select="." />
+    <xsl:param name="scene" />
+    <xsl:param name="from" select="1" />
+    <xsl:param name="total" select="0" />
+    <xsl:choose>
+      <xsl:when test="$from &gt; count($squad/group)"><xsl:value-of select="$total" /></xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="part" select="$squad/group[$from]" />
+        <xsl:variable name="ready"><xsl:call-template name="part-ready"><xsl:with-param name="part" select="$part" /><xsl:with-param name="scene" select="$scene" /></xsl:call-template></xsl:variable>
+        <xsl:call-template name="parted-count">
+          <xsl:with-param name="squad" select="$squad" />
+          <xsl:with-param name="scene" select="$scene" />
+          <xsl:with-param name="from" select="$from + 1" />
+          <xsl:with-param name="total" select="$total + number($ready = 'yes') * count($part/member)" />
+        </xsl:call-template>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="part-ready">
+    <xsl:param name="part" />
+    <xsl:param name="scene" />
+    <xsl:variable name="said" select="$scene/objects/group[@name = $part/@name]/*[self::waiting or self::ready]" />
+    <xsl:choose>
+      <xsl:when test="$said/self::ready">yes</xsl:when>
+      <xsl:when test="$said/self::waiting">no</xsl:when>
+      <xsl:when test="$scene/@from"><xsl:call-template name="part-ready"><xsl:with-param name="part" select="$part" /><xsl:with-param name="scene" select="$scenes[@name = $scene/@from]" /></xsl:call-template></xsl:when>
+      <xsl:when test="$part/waiting">no</xsl:when>
+      <xsl:otherwise>yes</xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- whether any heading changes, set or by a turn to chase or aim: else
+       each is the number the file gives -->
+  <xsl:variable name="headings-change" select="boolean(//*[self::set or self::inc or self::dec][@variable = 'heading' or substring-after(@variable, '.') = 'heading'] | //*[heading]/timers/timer/*[self::chase or self::aim])" />
   <!-- gun1.heading, or 45 when no heading changes -->
   <xsl:template name="heading-of">
     <xsl:param name="thing" />

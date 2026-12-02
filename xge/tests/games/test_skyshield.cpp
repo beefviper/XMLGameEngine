@@ -193,7 +193,7 @@ TEST_CASE("a meteor that reaches a hamlet destroys it, and losing them all is th
 	play.start();
 	play.holdMissiles("wave1");
 
-	Object& hamlet = play.game.object("hamlets.1");
+	Object& hamlet = play.game.object("hamlets.1.1");
 	Object& meteor = play.meteor("wave1", 1);
 	meteor.position = { middleOf(hamlet).x, hamlet.position.y - 20.0f };
 	meteor.velocity = { 0.0f, 120.0f };
@@ -297,7 +297,7 @@ TEST_CASE("a meteor is a streak that points the way it flies", "[skyshield]")
 	CHECK(meteor.heading == Approx(180.0f));
 
 	// Above and to the left of the first hamlet, it turns toward it.
-	const Object& first = play.game.object("hamlets.1");
+	const Object& first = play.game.object("hamlets.1.1");
 	meteor.position = { middleOf(first).x - 200.0f, 100.0f };
 	play.frames(20);
 	CHECK(meteor.velocity.x > 0.0f);
@@ -375,14 +375,14 @@ TEST_CASE("when its hamlet is gone a meteor turns for another", "[skyshield]")
 
 	// One meteor above the first hamlet, heading for it.
 	Object& meteor = play.meteor("wave1", 2);
-	const Object& first = play.game.object("hamlets.1");
+	const Object& first = play.game.object("hamlets.1.1");
 	*play.game.clocksOf(meteor) = chasing;
 	meteor.position = { middleOf(first).x - 2.0f, 100.0f };
 	meteor.velocity = { 0.0f, 48.0f };
 	play.frames(20);
 	CHECK(meteor.velocity.x == Approx(0.0f).margin(3.0f));
 
-	play.game.object("hamlets.1").isVisible = false;
+	play.game.object("hamlets.1.1").isVisible = false;
 	play.frames(20);
 	CHECK(meteor.velocity.x > 0.1f);
 }

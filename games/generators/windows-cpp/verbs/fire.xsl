@@ -8,7 +8,8 @@
      (embers), from the middle of the side the thing faces, just clear of it,
      that way at the piece's own speed; from a thing that turns, from its
      nose the way it points; with no facing, from its top middle at
-     the piece's own way. None when the piece's <most> are in flight: in an
+     the piece's own way; from a thing that aims, from its middle along its
+     aim (aim.xsl). None when the piece's <most> are in flight: in an
      action, nothing after it is done then either. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
@@ -39,6 +40,7 @@
     <xsl:variable name="height"><xsl:call-template name="own-size"><xsl:with-param name="self" select="$piece" /><xsl:with-param name="axis" select="'y'" /></xsl:call-template></xsl:variable>
     <xsl:variable name="facing" select="normalize-space($self/facing)" />
     <xsl:variable name="turning" select="count($self | $turners) = count($turners) or boolean($self/self::group/heading)" />
+    <xsl:variable name="aiming" select="boolean($self/timers/timer/aim)" />
     <!-- how fast, along the way a thing that turns points -->
     <xsl:variable name="magnitude">
       <xsl:choose>
@@ -59,6 +61,7 @@
         <xsl:when test="$facing = 'up'"><xsl:value-of select="concat('{ ', $across, ', ', $from, '.position.y - ', $height, ' }')" /></xsl:when>
         <xsl:when test="$facing = 'left'"><xsl:value-of select="concat('{ ', $from, '.position.x - ', $width, ', ', $down, ' }')" /></xsl:when>
         <xsl:when test="$facing = 'right'"><xsl:value-of select="concat('{ ', $from, '.position.x + ', $from, '.size.x, ', $down, ' }')" /></xsl:when>
+        <xsl:when test="$aiming"><xsl:value-of select="concat($from, '.position + ', $from, '.size / 2.0f + ', $from, '.aim * (', $from, '.size.y / 2) - ', $shot, '.size / 2.0f')" /></xsl:when>
         <xsl:when test="$turning"><xsl:value-of select="concat($from, '.position + ', $from, '.size / 2.0f + way * (', $from, '.size.x / 2) - ', $shot, '.size / 2.0f')" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="concat('{ ', $across, ', ', $from, '.position.y }')" /></xsl:otherwise>
       </xsl:choose>
@@ -69,6 +72,7 @@
         <xsl:when test="$facing = 'up'"><xsl:value-of select="concat('{ 0, -', $speed, ' }')" /></xsl:when>
         <xsl:when test="$facing = 'left'"><xsl:value-of select="concat('{ -', $speed, ', 0 }')" /></xsl:when>
         <xsl:when test="$facing = 'right'"><xsl:value-of select="concat('{ ', $speed, ', 0 }')" /></xsl:when>
+        <xsl:when test="$aiming"><xsl:value-of select="concat($from, '.aim * ', $magnitude)" /></xsl:when>
         <xsl:when test="$turning"><xsl:value-of select="concat('way * ', $magnitude)" /></xsl:when>
         <xsl:otherwise><xsl:call-template name="pair"><xsl:with-param name="of" select="$piece/velocity" /><xsl:with-param name="self" select="$piece" /></xsl:call-template></xsl:otherwise>
       </xsl:choose>

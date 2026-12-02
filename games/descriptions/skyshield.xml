@@ -26,9 +26,9 @@
   * A flare that meets the sight <spawn>s a shield there, whose
     <animation> grows and fades <once />, tested by its pixels, and
     <then> <despawn />s.
-  * A meteor is a streak of one line with a <heading>; it <chase>s the
-    nearest hamlet still standing, worked out again on a timer, and turns
-    to point the way it goes. One that is done (burnt up, or landed) is
+  * A meteor is a streak, a picture of its head and tail, with a
+    <heading>; it <chase>s the nearest hamlet still standing, worked out
+    again on a timer, and turns to point the way it goes. One that is done (burnt up, or landed) is
     <reset /> above the sky, drawn again from its <random>s, and counted.
   * The meteors are a pool piece of eight, in three groups inside it:
     the first shower has the salvo of four, the second two more and the
@@ -58,7 +58,7 @@
   <objects>
     <!-- the meteors: streaks that start somewhere above the sky and make for the nearest hamlet, at the shower's speed -->
     <group name="meteors" class="meteor">
-      <sprite><line><from><x>0</x><y>0</y></from><to><x>0</x><y>14</y></to><color>orange</color><thickness>2</thickness></line></sprite>
+      <sprite><bitmap from="meteor" /></sprite>
       <position>
         <x><random><min>margin</min><max><subtract><value><window><right /></window></value><value>margin</value></subtract></max></random></x>
         <y><random><min><negate><value>sky</value></negate></min><max>-10</max></random></y>
@@ -157,21 +157,18 @@
           <sprite><rectangle><width><window><right /></window></width><height><subtract><value><window><bottom /></window></value><value>ground</value></subtract></height><color>forestgreen</color></rectangle></sprite>
           <position><x>0</x><y>ground</y></position>
         </object>
-        <!-- six hamlets, three either side of the tower -->
+        <!-- six hamlets in a row, three either side of the tower -->
         <group name="hamlets" class="hamlet">
+          <columns>6</columns>
+          <rows>1</rows>
+          <padding><x>74</x></padding>
           <sprite>
             <bitmap from="hamlets" />
           </sprite>
-          <position><y><subtract><value>ground</value><value>14</value></subtract></y></position>
+          <position><x>50</x><y><subtract><value>ground</value><value>14</value></subtract></y></position>
           <collisions>
             <collision class="meteor"><play sound="crash" /><die /></collision>
           </collisions>
-          <member><position><x>50</x></position></member>
-          <member><position><x>130</x></position></member>
-          <member><position><x>210</x></position></member>
-          <member><position><x>402</x></position></member>
-          <member><position><x>482</x></position></member>
-          <member><position><x>562</x></position></member>
         </group>
         <!-- the observatory tower: always aimed at the sight -->
         <object name="tower">
@@ -252,7 +249,7 @@
           </variables>
           <objects>
             <group name="meteors">
-              <sprite><line><from><x>0</x><y>0</y></from><to><x>0</x><y>14</y></to><color>yellow</color><thickness>2</thickness></line></sprite>
+              <sprite><bitmap from="meteor2" /></sprite>
             </group>
             <group name="more"><ready /></group>
           </objects>
@@ -266,7 +263,7 @@
           </variables>
           <objects>
             <group name="meteors">
-              <sprite><line><from><x>0</x><y>0</y></from><to><x>0</x><y>14</y></to><color>white</color><thickness>2</thickness></line></sprite>
+              <sprite><bitmap from="meteor3" /></sprite>
             </group>
             <group name="most"><ready /></group>
           </objects>
@@ -368,6 +365,25 @@
     </sound>
   </sounds>
   <pictures>
+    <!-- a meteor, its head at the top: each shower its own colour -->
+    <bitmap name="meteor">
+      <row>o</row><row>o</row><row>*</row><row>*</row><row>*</row><row>*</row><row>*</row>
+      <scale>2</scale>
+      <color>orange</color>
+      <color char="o">yellow</color>
+    </bitmap>
+    <bitmap name="meteor2">
+      <row>o</row><row>o</row><row>*</row><row>*</row><row>*</row><row>*</row><row>*</row>
+      <scale>2</scale>
+      <color>yellow</color>
+      <color char="o">white</color>
+    </bitmap>
+    <bitmap name="meteor3">
+      <row>o</row><row>o</row><row>*</row><row>*</row><row>*</row><row>*</row><row>*</row>
+      <scale>2</scale>
+      <color>white</color>
+      <color char="o">cyan</color>
+    </bitmap>
     <!-- a shield of light, small, swelling and full -->
     <bitmap name="shield-small">
       <row>.........</row>

@@ -328,3 +328,19 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **A lane is a value, not a list.** Four lists, one per lane, would need four copies of every loop and moving a raider from one to the next; one list with a `lane` field keeps a single loop and a single meeting with the harpoons.
 - **A building row is two lanes.** The keep's buildings stood at places worked out by hand; a dome lane and a tower lane, each three evenly apart, is what `<columns>` and `<padding>` say, as Flak Lanes' fliers. Its help text is a block in one style, and its number `lane` is now `spacing`, so that it never meets the record's `lane`.
 - **Same-named actions.** Each post has its own `fire`; three functions named `fire` cannot sit in one class, so each is named for its owner (`fireLeftpost()`), as a member's own already was.
+
+## What Sky Shield added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A group piece of inner groups a scene makes `<ready />` or keeps `<waiting />` | one list, as many as the scene lets in, a column of the table (`wave().meteorsCount`) |
+| `<random>`s in a squad's place, and a bare `<reset />` in its rules | one start function a member (`startMeteor(meteor)`), called again on a reset |
+| `<chase object="hamlets">` on a squad's timer | `wayToNearest(meteor, hamlets)`, the way times the speed, the heading turned to it (`headingOf`) |
+| `<aim object="sight" />` on a thing's timer | a way in its record (`tower.aim`), and `<fire>` along it |
+| `<tether from="tower" to="flare.2">` | a line from the tower's middle to the second flare's, while there is one |
+| A squad meeting a grid by class | one loop over the squad, the first cell it touches, both sides' rules, the cell erased |
+
+- **Which part is not kept.** The engine keeps eight meteors in three groups and wakes a group per shower. Written out, the members are alike, so a shower is only how many there are: the table says 4, 6 and 8, and nothing says salvo or most.
+- **A line is a picture.** A meteor was a turned `<line>`; as a picture of a head and a tail it is drawn turned the way Flak Lanes' guns are, and its colour per shower is a picture per shower, as Junk Storm's. A writer of lines would need a line drawn turned and a touch by a line, which only this game asked for.
+- **Hamlets in a row.** Six members at hand-set places are six evenly apart (`<columns>`, `<padding>`), so they are a grid: a list, its touch and its `remaining` the grid's.
+- **A tether names a copy by number.** `flare.2` is the engine's name for the second flare in flight; written out it is the second in the list. That is close, not the same: the engine's numbers stay with a flare, the list's shift when one ahead of it goes.

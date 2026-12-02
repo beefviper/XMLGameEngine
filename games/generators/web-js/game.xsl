@@ -57,6 +57,10 @@
       | $owners[self::group][collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired)]]" />
   <!-- what is fired and meets the window's edges, or things -->
   <xsl:variable name="fired-edges" select="$fired[collisions/collision[@edge]]" />
+  <!-- squads in parts meeting a grid by class -->
+  <xsl:variable name="grid-squads" select="$parted-squads[collisions/collision/@class = $grids/@class or @class = $grids/collisions/collision/@class]" />
+  <!-- turning to chase or aim at another: wayTo(), wayToNearest() -->
+  <xsl:variable name="steering" select="($everything | $squads)/timers/timer/*[self::chase or self::aim]" />
   <xsl:variable name="fired-touchers" select="$fired[collisions/collision[not(@edge)][not(@class = $map-lists/@class)] or @name = $on-fired/@object or @class = $on-fired/@class]" />
   <!-- things with timers, and grids whose cells each have them -->
   <xsl:variable name="timed" select="$things[timers/timer]" />
@@ -442,7 +446,39 @@ function cosine(degrees) { return Math.cos(degrees * Math.PI / 180); }
         <part>function between(min, max) { return min + Math.random() * (max - min); }
 </part>
       </xsl:if>
-      <xsl:if test="$touch-owners or $fired-touchers or $cell-touchers">
+      <xsl:if test="$steering">
+        <part>// The way from a thing's middle to another's, one long; none when they are at one place.
+function wayTo(thing, other) {
+	const x = other.position.x + other.size.x / 2 - (thing.position.x + thing.size.x / 2);
+	const y = other.position.y + other.size.y / 2 - (thing.position.y + thing.size.y / 2);
+	const distance = Math.hypot(x, y);
+	return distance === 0 ? null : { x: x / distance, y: y / distance };
+}
+</part>
+      </xsl:if>
+      <xsl:if test="$steering[@object = $grids/@name or @object = $grids/@class]">
+        <part>// The way to the nearest of a list; none when it is empty.
+function wayToNearest(thing, list) {
+	let nearest = null;
+	let closest = 0;
+	for (const one of list) {
+		const x = one.position.x + one.size.x / 2 - (thing.position.x + thing.size.x / 2);
+		const y = one.position.y + one.size.y / 2 - (thing.position.y + thing.size.y / 2);
+		if (!nearest || x * x + y * y &lt; closest) {
+			nearest = one;
+			closest = x * x + y * y;
+		}
+	}
+	return nearest ? wayTo(thing, nearest) : null;
+}
+</part>
+      </xsl:if>
+      <xsl:if test="$steering[ancestor::*[heading]]">
+        <part>// The heading a way points: degrees clockwise from straight up.
+function headingOf(way) { return Math.atan2(way.x, -way.y) * 180 / Math.PI; }
+</part>
+      </xsl:if>
+      <xsl:if test="$touch-owners or $fired-touchers or $cell-touchers or $grid-squads">
         <part>function touching(a, b) {
 	return a.position.x &lt; b.position.x + b.size.x &amp;&amp; b.position.x &lt; a.position.x + a.size.x
 		&amp;&amp; a.position.y &lt; b.position.y + b.size.y &amp;&amp; b.position.y &lt; a.position.y + a.size.y;
@@ -650,6 +686,7 @@ function deflect(thing, other, degrees) {
       <xsl:value-of select="normalize-space((heading | parent::group/heading)[last()])" />
       <xsl:text>, // degrees clockwise from straight up&#10;</xsl:text>
     </xsl:if>
+    <xsl:if test="timers/timer/aim"><xsl:text>&#9;&#9;aim: { x: 0, y: -1 }, // the way what it fires goes&#10;</xsl:text></xsl:if>
     <xsl:variable name="parts"><xsl:call-template name="record-parts"><xsl:with-param name="start" select="true()" /></xsl:call-template></xsl:variable>
     <xsl:for-each select="exsl:node-set($parts)/part">
       <xsl:value-of select="concat('&#9;&#9;', ., ',&#10;')" />
@@ -1314,7 +1351,7 @@ function key(code, pressed) {
         <xsl:call-template name="fired-edges" />
       </xsl:for-each>
     </xsl:if>
-    <xsl:if test="$touch-owners or $fired-touchers or $cell-touchers">
+    <xsl:if test="$touch-owners or $fired-touchers or $cell-touchers or $grid-squads">
       <xsl:text>
 	// what meets what
 </xsl:text>
@@ -1324,11 +1361,14 @@ function key(code, pressed) {
       <xsl:for-each select="$fired-touchers">
         <xsl:call-template name="fired-meetings" />
       </xsl:for-each>
+      <xsl:for-each select="$grid-squads">
+        <xsl:call-template name="squad-grid-meetings" />
+      </xsl:for-each>
       <xsl:call-template name="cell-meetings" />
     </xsl:if>
     <xsl:if test="$played/conditions/condition or $scenes/conditions/condition">
       <!-- after what came before it, a line between -->
-      <xsl:if test="$moved or $moves or $goers or $chain-lists or $edge-owners or $fired-edges or $touch-owners or $fired-touchers or $cell-touchers">
+      <xsl:if test="$moved or $moves or $goers or $chain-lists or $edge-owners or $fired-edges or $touch-owners or $fired-touchers or $cell-touchers or $grid-squads">
         <xsl:text>&#10;</xsl:text>
       </xsl:if>
       <xsl:choose>
@@ -1651,7 +1691,7 @@ function key(code, pressed) {
     <xsl:if test="$kind != 'thing'">
       <xsl:value-of select="concat('&#9;&#9;const ', $other, ' = ', $pieces, '.find((each) =&gt; ')" />
       <xsl:choose>
-        <xsl:when test="$kind = 'grid' and $target/collisions/type = 'pixel'">
+        <xsl:when test="$kind = 'grid' and $target/collisions/type = 'pixel' and count($target | $turning-squads) != count($turning-squads)">
           <xsl:text>touchingPixels(each, </xsl:text>
           <xsl:choose>
             <xsl:when test="$target/collisions/collision/hole">each.picture</xsl:when>
@@ -2952,7 +2992,20 @@ function pixels(rows, x, y, width, height, color = "white") {
 }
 </xsl:text>
     </xsl:if>
-    <xsl:if test="$turners">
+    <xsl:if test="$states/objects/object/sprite/tether">
+      <xsl:text>
+// A line from x, y to toX, toY, a pixel wide.
+function line(x, y, toX, toY, color = "white") {
+	context.strokeStyle = color;
+	context.lineWidth = 1;
+	context.beginPath();
+	context.moveTo(x, y);
+	context.lineTo(toX, toY);
+	context.stroke();
+}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$turners or $turning-squads">
       <xsl:text>
 // The same about the middle x, y, turned degrees clockwise.
 function turned(rows, x, y, width, height, degrees, colors) {
@@ -3168,6 +3221,22 @@ function draw() {
       </xsl:if>
     </xsl:variable>
     <xsl:choose>
+      <xsl:when test="sprite/tether">
+        <!-- a line to one of what is fired, while it is in flight -->
+        <xsl:variable name="tether" select="sprite/tether" />
+        <xsl:variable name="from"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$things[@name = $tether/@from]" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="list"><xsl:call-template name="fired-list-name"><xsl:with-param name="piece" select="$fired[@name = substring-before($tether/@to, '.')]" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="number" select="number(substring-after($tether/@to, '.'))" />
+        <xsl:variable name="one" select="concat($list, '[', $number - 1, ']')" />
+        <line>
+          <xsl:value-of select="concat('if (', $list, '.length &gt;= ', $number, ') { line(', $from, '.position.x + ', $from, '.size.x / 2, ', $from, '.position.y + ', $from, '.size.y / 2, ', $one, '.position.x + ', $one, '.size.x / 2, ', $one, '.position.y + ', $one, '.size.y / 2')" />
+          <xsl:if test="$tether/color">
+            <xsl:text>, </xsl:text>
+            <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space($tether/color)" /></xsl:call-template>
+          </xsl:if>
+          <xsl:text>); }</xsl:text>
+        </line>
+      </xsl:when>
       <xsl:when test="count(. | $dying) = count($dying) and not($in-play)">
         <!-- only while it is in play -->
         <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
@@ -3303,6 +3372,20 @@ function draw() {
             <line><xsl:value-of select="concat('&#9;const drawing = ', $drawings, '[', $cell, '.look];')" /></line>
             <line><xsl:value-of select="concat('&#9;pixels(drawing.rows, ', $cell, '.position.x, ', $cell, '.position.y, ', $cell, '.size.x, ', $cell, '.size.y, drawing.colors);')" /></line>
             <line>}</line>
+          </xsl:when>
+          <xsl:when test="not(group) and sprite/bitmap/@from">
+            <!-- each its one picture -->
+            <xsl:variable name="bitmap" select="$pictures[@name = current()/sprite/bitmap/@from]" />
+            <line>
+              <xsl:value-of select="concat('for (const ', $cell, ' of ', $list, ') { pixels(')" />
+              <xsl:call-template name="picture-name"><xsl:with-param name="bitmap" select="$bitmap" /></xsl:call-template>
+              <xsl:value-of select="concat(', ', $cell, '.position.x, ', $cell, '.position.y, ', $cell, '.size.x, ', $cell, '.size.y')" />
+              <xsl:if test="count($bitmap | $colored-pictures) = count($colored-pictures)">
+                <xsl:text>, </xsl:text>
+                <xsl:call-template name="palette-name"><xsl:with-param name="bitmap" select="$bitmap" /></xsl:call-template>
+              </xsl:if>
+              <xsl:text>); }</xsl:text>
+            </line>
           </xsl:when>
           <xsl:otherwise>
             <line><xsl:value-of select="concat('for (const ', $cell, ' of ', $list, ') { box(', $cell, '.position.x, ', $cell, '.position.y, ', $cell, '.size.x, ', $cell, '.size.y', $cell-color, '); }')" /></line>

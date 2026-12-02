@@ -60,6 +60,8 @@
   <xsl:include href="verbs/reset.xsl" />
   <xsl:include href="verbs/reveal.xsl" />
   <xsl:include href="verbs/reverse.xsl" />
+  <xsl:include href="verbs/chase.xsl" />
+  <xsl:include href="verbs/aim.xsl" />
   <xsl:include href="verbs/ride.xsl" />
   <xsl:include href="verbs/set.xsl" />
   <xsl:include href="verbs/shove.xsl" />

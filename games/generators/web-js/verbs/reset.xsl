@@ -49,6 +49,12 @@
     <xsl:call-template name="cell-start-name"><xsl:with-param name="grid" select="ancestor::group[parent::objects]" /></xsl:call-template>
     <xsl:value-of select="concat('(', $who, ');')" />
   </xsl:template>
+  <!-- one of a squad in parts at an edge: started again, startMeteor(meteor) -->
+  <xsl:template match="reset[not(@object)][ancestor::group[group/member][parent::objects]]" mode="edge">
+    <xsl:param name="of" />
+    <xsl:call-template name="cell-start-name"><xsl:with-param name="grid" select="ancestor::group[parent::objects]" /></xsl:call-template>
+    <xsl:value-of select="concat('(', substring($of, 1, string-length($of) - 1), ');')" />
+  </xsl:template>
   <xsl:template match="reset" mode="edge">
     <xsl:call-template name="restart"><xsl:with-param name="object" select="($everything[@name = current()/@object] | ../../parent::*[not(current()/@object)])[1]" /></xsl:call-template>
   </xsl:template>

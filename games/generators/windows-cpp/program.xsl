@@ -152,6 +152,16 @@ namespace
 			window.draw(shape);
 		}
 </xsl:text>
+      <xsl:if test="$states/objects/object/sprite/tether">
+        <xsl:text>
+		// A line from `from` to `to`, a pixel wide.
+		void line(sf::Vector2f from, sf::Vector2f to, sf::Color color = sf::Color::White)
+		{
+			const sf::Vertex ends[]{ { from, color }, { to, color } };
+			window.draw(ends, 2, sf::PrimitiveType::Lines);
+		}
+</xsl:text>
+      </xsl:if>
       <xsl:if test="$cell-maps//circle">
         <xsl:text>
 		void disc(sf::Vector2f middle, float radius, sf::Color color = sf::Color::White)
@@ -201,7 +211,7 @@ namespace
 		}
 </xsl:text>
       </xsl:if>
-      <xsl:if test="$turners and $painted">
+      <xsl:if test="($turners or $turning-squads) and $painted">
         <xsl:text>
 		// The same about `middle`, turned `degrees` clockwise.
 		void turned(const std::vector&lt;std::string&gt;&amp; rows, sf::Vector2f middle, sf::Vector2f extent, float degrees, const Colors&amp; colors = {})
@@ -226,7 +236,7 @@ namespace
 		}
 </xsl:text>
       </xsl:if>
-      <xsl:if test="$turners and not($painted)">
+      <xsl:if test="($turners or $turning-squads) and not($painted)">
         <xsl:text>
 		// The same about `middle`, turned `degrees` clockwise.
 		void turned(const std::vector&lt;std::string&gt;&amp; rows, sf::Vector2f middle, sf::Vector2f extent, float degrees, sf::Color color = sf::Color::White)
@@ -737,6 +747,22 @@ int main(</xsl:text>
       </xsl:if>
     </xsl:variable>
     <xsl:choose>
+      <xsl:when test="sprite/tether">
+        <!-- a line to one of what is fired, while it is in flight -->
+        <xsl:variable name="tether" select="sprite/tether" />
+        <xsl:variable name="from"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$things[@name = $tether/@from]" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="list"><xsl:call-template name="fired-list-name"><xsl:with-param name="piece" select="$fired[@name = substring-before($tether/@to, '.')]" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="number" select="number(substring-after($tether/@to, '.'))" />
+        <xsl:variable name="one" select="concat('game.', $list, '[', $number - 1, ']')" />
+        <line>
+          <xsl:value-of select="concat('if (game.', $list, '.size() &gt;= ', $number, ') { picture.line(game.', $from, '.position + game.', $from, '.size / 2.0f, ', $one, '.position + ', $one, '.size / 2.0f')" />
+          <xsl:if test="$tether/color">
+            <xsl:text>, </xsl:text>
+            <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space($tether/color)" /></xsl:call-template>
+          </xsl:if>
+          <xsl:text>); }</xsl:text>
+        </line>
+      </xsl:when>
       <xsl:when test="count(. | $dying) = count($dying) and not($in-play)">
         <!-- only while it is in play -->
         <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
@@ -897,6 +923,22 @@ int main(</xsl:text>
             <line><xsl:value-of select="concat('&#9;const Drawing&amp; drawing = ', $drawings, '[static_cast&lt;std::size_t&gt;(', $cell, '.look)];')" /></line>
             <line><xsl:value-of select="concat('&#9;picture.pixels(drawing.rows, ', $cell, '.position, ', $cell, '.size, drawing.colors);')" /></line>
             <line>}</line>
+          </xsl:when>
+          <xsl:when test="not(group) and sprite/bitmap/@from">
+            <!-- each its one picture -->
+            <xsl:variable name="bitmap" select="$pictures[@name = current()/sprite/bitmap/@from]" />
+            <line>
+              <xsl:text>for (const </xsl:text>
+              <xsl:call-template name="cell-type" />
+              <xsl:value-of select="concat('&amp; ', $cell, ' : game.', $list, ') { ', substring-before($box, 'box('), 'pixels(')" />
+              <xsl:call-template name="picture-name"><xsl:with-param name="bitmap" select="$bitmap" /></xsl:call-template>
+              <xsl:value-of select="concat(', ', $cell, '.position, ', $cell, '.size')" />
+              <xsl:if test="count($bitmap | $colored-pictures) = count($colored-pictures)">
+                <xsl:text>, </xsl:text>
+                <xsl:call-template name="palette-name"><xsl:with-param name="bitmap" select="$bitmap" /></xsl:call-template>
+              </xsl:if>
+              <xsl:text>); }</xsl:text>
+            </line>
           </xsl:when>
           <xsl:otherwise>
             <line>
