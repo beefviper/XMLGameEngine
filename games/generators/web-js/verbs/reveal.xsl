@@ -11,11 +11,12 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <!-- covered: one, of a thing that dies or waits, or of a grid (or a
-       kind of its cells) whose cells die only on meeting what is fired -->
+       kind of its cells) whose cells die only on meeting what is fired,
+       or wait one after another to be let in -->
   <xsl:template match="reveal[@object and not(node())]" mode="covers">
     <xsl:variable name="grid" select="$grids[@name = current()/@object or group/@name = current()/@object]" />
     <xsl:if test="not($things[@name = current()/@object][actions/action/die or collisions/collision/die or waiting]) and not($lanes[@name = current()/@object])
-        and not($grid[.//die] and not($grid//die[count(.. | $on-fired) != count($on-fired)]))">
+        and not($grid[.//die] and not($grid//die[count(.. | $on-fired) != count($on-fired)])) and not($grid[waiting][not(.//die)])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;reveal&gt; of ', $quote, @object, $quote, ', not a thing that dies')" /></xsl:call-template>
     </xsl:if>
   </xsl:template>

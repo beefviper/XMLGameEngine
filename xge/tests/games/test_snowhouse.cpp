@@ -178,10 +178,10 @@ TEST_CASE("a jump into the water costs a life, the warmth comes back, and Pim is
 	REQUIRE(play.degrees() < 45);
 
 	play.jump(KeyCode::S);
-	CHECK(play.state() == "sinking");
+	CHECK_FALSE(play.game.isShown(play.pim()));
 	CHECK(play.variable("lives") == 4);
-	play.frames(85); // Pim sinks first, everything standing still
-	CHECK(play.state() == "playing");
+	play.frames(85); // Pim sinks first
+	CHECK(play.game.isShown(play.pim()));
 	CHECK(play.variable("lives") == 3);
 	CHECK(play.degrees() == 45);
 	CHECK(play.pim().position.x == Approx(home.x));
@@ -197,7 +197,7 @@ TEST_CASE("nothing is touched in mid-air: jumping across a row with a gull in it
 	REQUIRE(play.variable("lives") == 4);
 
 	// The first gull sits on row 2, right where Pim would pass by and land.
-	Object& gull = play.game.object("gulls.1");
+	Object& gull = play.game.object("gull1");
 	Object& floe = play.game.object("night1.row2.1.1");
 	floe.position.x = play.pim().position.x - 40.0f;
 	gull.position.x = play.pim().position.x + 30.0f;
@@ -233,7 +233,7 @@ TEST_CASE("Pim rides a floe, and a gull pushes it", "[snowhouse]")
 	CHECK(play.pim().position.x == Approx(x + 30 * 1.2f).margin(2));
 
 	// A gull catching Pim takes it along at the gull's own speed (Pim rides it).
-	Object& gull = play.game.object("gulls.1");
+	Object& gull = play.game.object("gull1");
 	gull.position = { play.pim().position.x - 30.0f, play.pim().position.y + 10.0f };
 	const float before = play.pim().position.x;
 	play.frames(5);
@@ -284,7 +284,7 @@ TEST_CASE("the cold takes a degree a second; at zero Pim freezes, loses a life a
 	play.pim().position.x = 300;
 	play.game.object("thermometer").variable.at("degrees") = 1;
 	play.frames(kFramerate + 1);
-	CHECK(play.state() == "frozen");
+	CHECK_FALSE(play.game.isShown(play.pim()));
 	CHECK(play.variable("lives") == 4);
 	play.frames(95); // Pim freezes blue and shivers first
 
@@ -399,7 +399,7 @@ TEST_CASE("paused, the shore and the ice are drawn still and nothing drifts", "[
 	CHECK(floe.position.x != floeAt);
 }
 
-TEST_CASE("each state owns what it draws, and frozen draws the ice still under its message", "[snowhouse]")
+TEST_CASE("each state owns what it draws, and over draws the ice still under its message", "[snowhouse]")
 {
 	Shore play;
 	CHECK(play.pim().ownerState == "playing");

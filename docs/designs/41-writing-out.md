@@ -344,3 +344,20 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **A line is a picture.** A meteor was a turned `<line>`; as a picture of a head and a tail it is drawn turned the way Flak Lanes' guns are, and its colour per shower is a picture per shower, as Junk Storm's. A writer of lines would need a line drawn turned and a touch by a line, which only this game asked for.
 - **Hamlets in a row.** Six members at hand-set places are six evenly apart (`<columns>`, `<padding>`), so they are a grid: a list, its touch and its `remaining` the grid's.
 - **A tether names a copy by number.** `flare.2` is the engine's name for the second flare in flight; written out it is the second in the list. That is close, not the same: the engine's numbers stay with a flare, the list's shift when one ahead of it goes.
+
+## What Snow House added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A grid piece the scenes take | started anew as each night starts (`startIce()`, `startHouse()`) |
+| Rows of a grid that are each one kind, alike but for place and speed | one list, each floe's `kind` in its record, the rule written once |
+| `<become>` of its own kind | `for (Floe& kin : ice) { if (kin.kind == floe.kind) { ... } }` |
+| A grid whose cells all `<waiting />` | an out list filled at the start (`houseOut`), a `<reveal>` moving the first across |
+| `<hop>` with `<seconds>` | a hop under way in the record (`pim.hop`, `pim.airTime`), a share of it each frame, meetings skipped until it lands |
+| A member's own looping `<animation>` | its picture by its age (`gull1Frame = age / 0.2 % 2`) |
+| A `<way>` from the last scene back to the first | `startNight((nightAt + 1) % std::size(nights))` |
+| A thing that can die, met by another's rule | `other.inPlay &&` in the test |
+
+- **States that only wait are pieces.** Sinking and frozen were states that played a picture and then took a life. Written out, a state is a screen; a penguin sinking is not one. As pieces Pim `<spawn>`s, each with a `<once />` animation whose `<then>` takes the life, they are a list each (`sinkers`, `shivers`) played in the frame like Embers' sparks.
+- **One rule pays.** Pim's rule and the fish's own both met the fish; the engine ran both, a writer runs one. The fish now pays its own bonus, and Pim's rule is gone.
+- **A taken thing still starts.** The water is a piece every night takes but nothing changes; its place is set once in `newGame()`, not left empty.

@@ -629,7 +629,8 @@ int main(</xsl:text>
     <xsl:text>{ {</xsl:text>
     <xsl:for-each select="$looks">
       <xsl:variable name="look" select="." />
-      <xsl:for-each select="$grid/group[generate-id() = $look/@kind]">
+      <!-- a kind's, or the grid's own when its kinds have none -->
+      <xsl:for-each select="$grid/group[generate-id() = $look/@kind] | $grid[$look/@kind = '']">
         <xsl:variable name="sprite" select="sprite[generate-id() = $look/@sprite] | self::*[not(sprite)]/../sprite[1]" />
         <xsl:variable name="picture"><xsl:call-template name="kind-picture"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:variable>
         <xsl:variable name="bitmap" select="/game/pictures/bitmap[@name = $picture]" />
@@ -705,7 +706,7 @@ int main(</xsl:text>
     <xsl:variable name="state" select="." />
     <xsl:variable name="played-here" select="count(. | $played) = 1" />
     <xsl:if test="$played-here">
-      <xsl:for-each select="$taken | $squads | $scene-maps">
+      <xsl:for-each select="$taken | $taken-grids | $squads | $scene-maps">
         <xsl:call-template name="draw-lines" />
       </xsl:for-each>
     </xsl:if>
@@ -1005,6 +1006,23 @@ int main(</xsl:text>
           <line depth="1"><xsl:value-of select="." /></line>
         </xsl:for-each>
         <line>}</line>
+      </xsl:when>
+      <xsl:when test="count(. | $flapping) = count($flapping)">
+        <!-- its pictures in turn, by how long it has been about -->
+        <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
+        <xsl:variable name="animation" select="(animation | parent::group/animation)[1]" />
+        <xsl:variable name="frame" select="concat($thing, 'Frame')" />
+        <line>
+          <xsl:value-of select="concat('const int ', $frame, ' = static_cast&lt;int&gt;(game.', $thing, '.age / ')" />
+          <xsl:call-template name="value"><xsl:with-param name="node" select="$animation/seconds" /><xsl:with-param name="self" select="." /><xsl:with-param name="in" select="'game.'" /><xsl:with-param name="wrap" select="4" /></xsl:call-template>
+          <xsl:value-of select="concat(') % ', count($animation/frame), ';')" />
+        </line>
+        <xsl:variable name="frames">
+          <xsl:for-each select="$animation/frame">
+            <look test="{$frame} == {position() - 1}" at="{count(../../sprite[@name = current()/@sprite]/preceding-sibling::sprite) + 1}" />
+          </xsl:for-each>
+        </xsl:variable>
+        <line><xsl:call-template name="pixels-call"><xsl:with-param name="looks" select="exsl:node-set($frames)/look" /><xsl:with-param name="thing" select="concat('game.', $thing)" /></xsl:call-template></line>
       </xsl:when>
       <xsl:when test="count(. | $things) = count($things) and $pictures[@name = $sprite/bitmap/@from]">
         <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>

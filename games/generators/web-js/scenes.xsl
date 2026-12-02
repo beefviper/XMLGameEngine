@@ -116,6 +116,9 @@
       <xsl:call-template name="start-name" />
       <xsl:text>();&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:for-each select="$taken-grids">
+      <xsl:call-template name="grid-starts" />
+    </xsl:for-each>
     <!-- a scene's own groups: those of the others gone, its own started -->
     <xsl:for-each select="$scene-squads">
       <xsl:text>&#9;</xsl:text>

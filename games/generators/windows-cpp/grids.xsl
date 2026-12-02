@@ -68,6 +68,16 @@
         <xsl:text> };&#10;&#9;&#9;Look look{ Look::</xsl:text>
         <xsl:call-template name="type-word"><xsl:with-param name="name" select="exsl:node-set($named)/look[1]/@name" /></xsl:call-template>
         <xsl:text> };&#10;</xsl:text>
+        <xsl:if test="count(. | $kinded-grids) = count($kinded-grids)">
+          <xsl:text>&#9;&#9;enum class Kind { </xsl:text>
+          <xsl:for-each select="group">
+            <xsl:if test="position() &gt; 1">, </xsl:if>
+            <xsl:call-template name="type-word"><xsl:with-param name="name" select="@name" /></xsl:call-template>
+          </xsl:for-each>
+          <xsl:text> };&#10;&#9;&#9;Kind kind{ Kind::</xsl:text>
+          <xsl:call-template name="type-word"><xsl:with-param name="name" select="group[1]/@name" /></xsl:call-template>
+          <xsl:text> };&#10;</xsl:text>
+        </xsl:if>
         <xsl:if test="count(. | $timed-grids) = count($timed-grids)">
           <xsl:text>&#9;&#9;float lookTime{ 0 }; // how long it has looked as it does&#10;</xsl:text>
         </xsl:if>
@@ -148,9 +158,14 @@
     <xsl:variable name="count"><xsl:call-template name="kind-count" /></xsl:variable>
     <xsl:variable name="gap"><xsl:call-template name="kind-gap" /></xsl:variable>
     <xsl:variable name="parts">
-      <xsl:if test="group and count(. | $looking-grids) = count($looking-grids)">
-        <p><xsl:call-template name="record-name" /><xsl:text>::Look look</xsl:text></p>
-      </xsl:if>
+      <xsl:choose>
+        <xsl:when test="count(. | $kinded-grids) = count($kinded-grids)">
+          <p><xsl:call-template name="record-name" /><xsl:text>::Kind kind</xsl:text></p>
+        </xsl:when>
+        <xsl:when test="group and count(. | $looking-grids) = count($looking-grids)">
+          <p><xsl:call-template name="record-name" /><xsl:text>::Look look</xsl:text></p>
+        </xsl:when>
+      </xsl:choose>
       <xsl:choose>
         <xsl:when test="$axis = 'xy'"><p>sf::Vector2f first</p></xsl:when>
         <xsl:when test="$axis != ''"><p><xsl:value-of select="concat('float ', $axis)" /></p></xsl:when>
@@ -203,9 +218,14 @@
         <xsl:for-each select="group">
           <xsl:value-of select="concat('&#9;&#9;', $add, '(')" />
           <xsl:variable name="arguments">
-            <xsl:if test="count($grid | $looking-grids) = count($looking-grids)">
-              <a><xsl:call-template name="look-name"><xsl:with-param name="object" select="$grid" /><xsl:with-param name="look"><xsl:call-template name="kind-look" /></xsl:with-param></xsl:call-template></a>
-            </xsl:if>
+            <xsl:choose>
+              <xsl:when test="count($grid | $kinded-grids) = count($kinded-grids)">
+                <a><xsl:call-template name="kind-name" /></a>
+              </xsl:when>
+              <xsl:when test="count($grid | $looking-grids) = count($looking-grids)">
+                <a><xsl:call-template name="look-name"><xsl:with-param name="object" select="$grid" /><xsl:with-param name="look"><xsl:call-template name="kind-look" /></xsl:with-param></xsl:call-template></a>
+              </xsl:when>
+            </xsl:choose>
             <xsl:choose>
               <xsl:when test="$axis = 'xy'">
                 <a>
@@ -255,7 +275,10 @@
           <xsl:when test="@class"><xsl:value-of select="@class" />s</xsl:when>
           <xsl:otherwise><xsl:call-template name="singular"><xsl:with-param name="name" select="@name" /></xsl:call-template>s</xsl:otherwise>
         </xsl:choose>
-        <xsl:if test="count(. | $looking-grids) = count($looking-grids)"> of one look</xsl:if>
+        <xsl:choose>
+          <xsl:when test="count(. | $kinded-grids) = count($kinded-grids)"> of one kind</xsl:when>
+          <xsl:when test="count(. | $looking-grids) = count($looking-grids)"> of one look</xsl:when>
+        </xsl:choose>
         <xsl:if test="$axis = 'y'">, the first row's top at y</xsl:if>
         <xsl:if test="$axis = 'x'">, the first column's left at x</xsl:if>
         <xsl:if test="$axis = 'xy'">, the first at first</xsl:if>
@@ -361,7 +384,13 @@
   <xsl:template name="cell-loops">
     <xsl:param name="axis" select="''" />
     <xsl:variable name="grid" select="." />
-    <xsl:variable name="list"><xsl:call-template name="object-name" /></xsl:variable>
+    <!-- cells that wait start on the list of those out of play -->
+    <xsl:variable name="list">
+      <xsl:choose>
+        <xsl:when test="waiting"><xsl:call-template name="out-name" /></xsl:when>
+        <xsl:otherwise><xsl:call-template name="object-name" /></xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
     <xsl:variable name="rows" select="number(concat('0', normalize-space(rows)))" />
     <xsl:variable name="columns" select="number(concat('0', normalize-space(columns)))" />
     <xsl:variable name="sound"><xsl:call-template name="kind-sound" /></xsl:variable>
@@ -420,7 +449,14 @@
     <xsl:variable name="loose" select="count(. | $loose-grids) = count($loose-grids)" />
     <xsl:variable name="later" select="$row-looks or $row-numbers or collisions/collision/hole or timers/timer" />
     <xsl:variable name="parts">
-      <xsl:if test="group and count(. | $looking-grids) = count($looking-grids)">, look</xsl:if>
+      <xsl:choose>
+        <xsl:when test="count(. | $kinded-grids) = count($kinded-grids)">
+          <xsl:text>, </xsl:text>
+          <xsl:call-template name="look-name"><xsl:with-param name="object" select="." /><xsl:with-param name="look" select="sprite[1]/@name" /></xsl:call-template>
+          <xsl:text>, kind</xsl:text>
+        </xsl:when>
+        <xsl:when test="group and count(. | $looking-grids) = count($looking-grids)">, look</xsl:when>
+      </xsl:choose>
       <xsl:if test="not(group) and $loose and count(. | $looking-grids) = count($looking-grids)">
         <xsl:text>, </xsl:text>
         <xsl:call-template name="look-name"><xsl:with-param name="object" select="." /><xsl:with-param name="look" select="(animation/frame/@sprite | sprite[1]/@name)[1]" /></xsl:call-template>
@@ -590,7 +626,7 @@
     <xsl:param name="cell" />
     <xsl:param name="grid" />
     <xsl:param name="other" />
-    <xsl:variable name="kind" select="ancestor::group[1][count(. | $grid) != count($grid)]" />
+    <xsl:variable name="kind" select="ancestor::group[1][count(. | $grid) != count($grid)][count($grid | $kinded-grids) != count($kinded-grids)]" />
     <xsl:variable name="named">
       <xsl:choose>
         <xsl:when test="$kind"><xsl:call-template name="kind-look"><xsl:with-param name="kind" select="$kind" /><xsl:with-param name="sprite" select="$kind/sprite[@name = current()/@sprite]" /></xsl:call-template></xsl:when>
@@ -678,7 +714,8 @@
           <xsl:with-param name="skip" select="die" />
         </xsl:call-template>
       </xsl:for-each>
-      <xsl:for-each select="$grid/group/collisions/collision[@object = $object/@name][@sprite]">
+      <!-- one rule for every kind when its looks are the grid's own -->
+      <xsl:for-each select="$grid/group/collisions/collision[@object = $object/@name][@sprite][count($grid | $kinded-grids) != count($kinded-grids) or count(../.. | $grid/group[1]) = 1]">
         <line>
           <xsl:call-template name="look-rule">
             <xsl:with-param name="cell" select="$cell" />

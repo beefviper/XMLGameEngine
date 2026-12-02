@@ -132,7 +132,7 @@
       <xsl:call-template name="start-name" />
       <xsl:text>();&#10;</xsl:text>
     </xsl:for-each>
-    <xsl:for-each select="$taken-squads">
+    <xsl:for-each select="$taken-squads | $taken-grids">
       <xsl:text>&#9;&#9;</xsl:text>
       <xsl:call-template name="start-name" />
       <xsl:text>();&#10;</xsl:text>

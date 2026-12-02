@@ -18,6 +18,7 @@
        action of the object it names, or of its own -->
   <xsl:template match="collision/trigger[@action and not(node())] | conditions/condition/trigger[@action and @object and not(node())] | object/timers/timer/trigger[@action and @object and not(node())]" mode="covers">
     <xsl:variable name="object" select="$everything[@name = current()/@object] | ancestor::object[1][not(current()/@object)] | ancestor::group[1][not(current()/@object)][count(. | $map-lists) = count($map-lists)]
+        | ancestor::group[last()][not(current()/@object)][count(. | $kinded-grids) = count($kinded-grids)]
         | $chain-heads[@name = current()/@object]/.." />
     <xsl:if test="not($object/actions/action[@name = current()/@action])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;trigger&gt; of ', $quote, @action, $quote, ', an action it has not')" /></xsl:call-template>

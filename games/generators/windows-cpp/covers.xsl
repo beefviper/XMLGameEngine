@@ -54,7 +54,9 @@
   <xsl:template match="object[count(sprite) &gt; 1] | group[count(sprite) &gt; 1]" mode="covers" priority="2">
     <xsl:variable name="color" select="string(sprite[1]/rectangle/color)" />
     <xsl:variable name="animated" select="animation and (count(. | $fired) = count($fired) or count(. | $screen-animated) = count($screen-animated))" />
-    <xsl:if test="(self::group and (count(. | $grids) != count($grids) or group or sprite[not(rectangle or bitmap)] or sprite/rectangle/*[not(self::width or self::height or self::color)]))
+    <!-- or a group of members whose pictures go round and round -->
+    <xsl:variable name="flapping-group" select="self::group[member][animation][not(sprite[not(bitmap/@from)])][member[count(. | $flapping) = count($flapping)]]" />
+    <xsl:if test="(self::group and not($flapping-group) and (count(. | $grids) != count($grids) or group or sprite[not(rectangle or bitmap)] or sprite/rectangle/*[not(self::width or self::height or self::color)]))
         or (self::object and not(not(sprite[not(text/content)])
         or (not(sprite[not(rectangle)]) and not(sprite/rectangle[string(color) != $color]))
         or (not(sprite[not(bitmap)]) and not(animation))
@@ -118,6 +120,20 @@
        thing while it has one of its own looks -->
   <xsl:template match="group/group/collisions/collision" mode="covers" priority="3">
     <xsl:choose>
+      <!-- in a grid whose looks are its own, one rule by look every kind has alike -->
+      <xsl:when test="count(../../.. | $kinded-grids) = count($kinded-grids)">
+        <xsl:variable name="key"><xsl:call-template name="kind-rule-key" /></xsl:variable>
+        <xsl:variable name="unlike">
+          <xsl:for-each select="../../../group">
+            <xsl:variable name="each"><xsl:call-template name="kind-rule-key"><xsl:with-param name="rule" select="collisions/collision[1]" /></xsl:call-template></xsl:variable>
+            <xsl:if test="$each != $key or count(collisions/collision) != 1">x</xsl:if>
+          </xsl:for-each>
+        </xsl:variable>
+        <xsl:if test="not(@sprite) or @edge or @class or not($things[@name = current()/@object]) or not(../../../sprite[@name = current()/@sprite]) or $unlike != ''">
+          <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;collision&gt; of a kind of a grid with looks of its own other than one rule on a thing by look, alike in every kind'" /></xsl:call-template>
+        </xsl:if>
+        <xsl:apply-templates select="*" mode="covers" />
+      </xsl:when>
       <xsl:when test="@sprite and not(@edge or @class) and $things[@name = current()/@object] and ../../sprite[@name = current()/@sprite]">
         <xsl:apply-templates select="*" mode="covers" />
       </xsl:when>
@@ -278,6 +294,13 @@
   <!-- A grid that marches (kinds.xsl): its pictures in turn, every so long,
        each step its sounds; its way across, the way it faces, and at the
        window's sides back, round and down, all together. -->
+  <!-- a group of members in play: each its pictures in turn, round and round -->
+  <xsl:template match="state/objects/group[member]/animation" mode="covers" priority="3">
+    <xsl:if test="not(../member[count(. | $flapping) = count($flapping)]) or @* or *[not(self::seconds or self::frame)] or count(seconds) != 1 or seconds/@* or seconds/* or string(number(seconds)) = 'NaN'
+        or frame/@*[local-name() != 'sprite'] or frame[not(../../sprite/@name = @sprite)] or frame/* or count(frame) &lt; 2">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'an &lt;animation&gt; of a group of members other than its pictures in turn'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
   <!-- a grid whose cells are loose: its pictures in turn, all together -->
   <xsl:template match="group[collisions/collision/reset[not(@* or node())]]/animation" mode="covers" priority="3">
     <xsl:if test="count(.. | $loose-grids) != count($loose-grids) or @* or *[not(self::seconds or self::frame)] or count(seconds) != 1 or seconds/@* or seconds/* or string(number(seconds)) = 'NaN'
@@ -375,8 +398,9 @@
     </xsl:for-each>
   </xsl:template>
   <xsl:template match="scene/ways/way" mode="covers" priority="2">
-    <xsl:if test="string(@scene) != string(../../following-sibling::scene[1]/@name) and string(@scene) != string(../../@name)">
-      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;way&gt; to a scene other than the next, or itself again'" /></xsl:call-template>
+    <xsl:if test="string(@scene) != string(../../following-sibling::scene[1]/@name) and string(@scene) != string(../../@name)
+        and not(not(../../following-sibling::scene) and string(@scene) = string($scenes[1]/@name))">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;way&gt; to a scene other than the next, round from the last to the first, or itself again'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
   <xsl:template match="scene/variables/variable[*]" mode="covers" priority="2">
@@ -409,8 +433,10 @@
        and a way of its own. -->
   <xsl:template match="game/objects/group" mode="covers" priority="3">
     <xsl:choose>
+      <!-- a grid every scene takes as it is -->
+      <xsl:when test="count(. | $taken-grids) = count($taken-grids)"><xsl:apply-templates select="@* | * | text()" mode="covers" /></xsl:when>
       <xsl:when test="count(. | $squads) != count($squads)">
-        <xsl:call-template name="gap"><xsl:with-param name="what" select="'a group piece other than one of members every scene takes'" /></xsl:call-template>
+        <xsl:call-template name="gap"><xsl:with-param name="what" select="'a group piece other than one of members every scene takes, or a grid'" /></xsl:call-template>
       </xsl:when>
       <!-- in parts: bare members, each part ready or waiting in a scene -->
       <xsl:when test="count(. | $parted-squads) = count($parted-squads) and (*[not(self::sprite or self::velocity or self::position or self::heading or self::collisions or self::timers or self::group)]
@@ -437,7 +463,7 @@
   </xsl:template>
   <!-- a lane's: at an edge, round again, or gone and another let in;
        a facing; timers every so often -->
-  <xsl:template match="game/objects/group/group/collisions" mode="covers" priority="4">
+  <xsl:template match="game/objects/group[member or group/member]/group/collisions" mode="covers" priority="4">
     <xsl:for-each select="collision">
       <xsl:if test="@*[local-name() != 'edge'] or not(@edge = 'left' or @edge = 'right' or @edge = 'top' or @edge = 'bottom' or @edge = 'horizontal')
           or (wrap and *[not(self::wrap)]) or *[not(self::wrap or self::die or self::reveal or self::play or self::inc)] or count(die) &gt; 1
@@ -447,24 +473,24 @@
       <xsl:apply-templates select="play | inc" mode="covers" />
     </xsl:for-each>
   </xsl:template>
-  <xsl:template match="game/objects/group/group/facing" mode="covers" priority="4">
+  <xsl:template match="game/objects/group[member or group/member]/group/facing" mode="covers" priority="4">
     <xsl:if test="not(. = 'up' or . = 'down' or . = 'left' or . = 'right')">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;facing&gt; of a lane other than a plain one'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
-  <xsl:template match="game/objects/group/group/timers" mode="covers" priority="4">
+  <xsl:template match="game/objects/group[member or group/member]/group/timers" mode="covers" priority="4">
     <xsl:if test="timer[@* or not(every) or *[not(self::every or self::fire or self::play)]]">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;timers&gt; of a lane other than every so often'" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="timer/*" mode="covers" />
   </xsl:template>
-  <xsl:template match="game/objects/group/velocity | game/objects/group/facing" mode="covers" priority="3">
+  <xsl:template match="game/objects/group[member or group/member]/velocity | game/objects/group[member or group/member]/facing" mode="covers" priority="3">
     <xsl:if test="(self::velocity and (@* or *[not(self::x or self::y)])) or (self::facing and not(. = 'up' or . = 'down' or . = 'left' or . = 'right'))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('a &lt;', local-name(), '&gt; of a squad other than a plain one')" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="self::velocity/*" mode="covers" />
   </xsl:template>
-  <xsl:template match="game/objects/group/collisions/collision[not(@edge)]" mode="covers" priority="3">
+  <xsl:template match="game/objects/group[member or group/member]/collisions/collision[not(@edge)]" mode="covers" priority="3">
     <xsl:variable name="parted" select="count(../.. | $parted-squads) = count($parted-squads)" />
     <xsl:if test="count(@*) != 1 or not($fired[@name = current()/@object] or $fired[@class = current()/@class] or ($parted and $grids[@class = current()/@class]))
         or *[not(self::inc or self::play or self::die or self::spawn or (self::reset[not(@* or node())] and $parted))] or count(die) &gt; 1">
@@ -480,7 +506,7 @@
     </xsl:if>
     <xsl:apply-templates select="*[not(self::reset)]" mode="covers" />
   </xsl:template>
-  <xsl:template match="game/objects/group/timers" mode="covers" priority="3">
+  <xsl:template match="game/objects/group[member or group/member]/timers" mode="covers" priority="3">
     <xsl:if test="timer[@* or not(every) or *[not(self::every or self::fire or self::play or self::chase)]]">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;timers&gt; of a squad other than every so often'" /></xsl:call-template>
     </xsl:if>
@@ -540,10 +566,10 @@
     <xsl:if test="$parts[@name = current()/@name] and (@*[local-name() != 'name'] or *[not(self::waiting or self::ready)] or count(*) != 1 or */node() or */@*)">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a part of a squad in a scene other than ready or waiting'" /></xsl:call-template>
     </xsl:if>
-    <xsl:if test="not($parts[@name = current()/@name]) and (not($squads[@name = current()/@name]) or @*[local-name() != 'name'] or *[not(self::sprite or self::velocity)] or count(sprite) &gt; 1
+    <xsl:if test="not($parts[@name = current()/@name]) and ($taken-grids[@name = current()/@name] and (@*[local-name() != 'name'] or node())) or not($parts[@name = current()/@name] or $taken-grids[@name = current()/@name]) and (not($squads[@name = current()/@name]) or @*[local-name() != 'name'] or *[not(self::sprite or self::velocity)] or count(sprite) &gt; 1
         or sprite[@* or *[not(self::bitmap)] or count(bitmap) != 1] or sprite/bitmap[node() or @*[local-name() != 'from'] or not(@from = /game/pictures/bitmap/@name)]
         or velocity[@* or *[not(self::x or self::y)]])">
-      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;group&gt; of a scene other than a squad it takes, with a picture and a way of its own'" /></xsl:call-template>
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;group&gt; of a scene other than a squad it takes, with a picture and a way of its own, or a grid as it is'" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="velocity/*/node()" mode="covers" />
   </xsl:template>
@@ -593,6 +619,13 @@
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'an &lt;animation&gt; other than of what is fired or shown on a screen that is not played, each picture as long, or once through then taken away or kept on its last'" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="seconds | then/*" mode="covers" />
+  </xsl:template>
+  <!-- A grid whose cells all start out of play, each let in by a <reveal>
+       in the order they are laid out. -->
+  <xsl:template match="objects/group[not(member)]/waiting" mode="covers" priority="2">
+    <xsl:if test="@* or node() or count(.. | $revealed-grids) != count($revealed-grids) or ..//die">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;waiting /&gt; of a grid other than one revealed a cell at a time'" /></xsl:call-template>
+    </xsl:if>
   </xsl:template>
   <!-- A thing that starts out of play, waiting for a <reveal>. -->
   <xsl:template match="object/waiting" mode="covers" priority="2">

@@ -11,7 +11,9 @@
   <!-- covered: anywhere, naming an object with that look -->
   <xsl:template match="become[@object and @sprite and not(node())]" mode="covers">
     <xsl:variable name="object" select="$everything[@name = current()/@object] | $states[@name = substring-before(current()/@object, '.')]/objects/object[@name = substring-after(current()/@object, '.')]" />
-    <xsl:if test="not($object/sprite[@name = current()/@sprite]) or (@from and not($object/sprite[@name = current()/@from]))">
+    <!-- or a whole grid whose looks are its own, or in a kind's rule the kind itself -->
+    <xsl:variable name="grid" select="$kinded-grids[@name = current()/@object] | $kinded-grids/group[@name = current()/@object][count(. | current()/ancestor::group[1]) = 1]/.." />
+    <xsl:if test="not($object/sprite[@name = current()/@sprite] or $grid/sprite[@name = current()/@sprite]) or (@from and not($object/sprite[@name = current()/@from]))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;become&gt; of ', $quote, @object, $quote, ' to a look it has not')" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -102,7 +104,38 @@
     <xsl:if test="$differ != ''"><xsl:value-of select="concat('&#10;', $cell, '.size.', $axis, ' = ', $size, ';')" /></xsl:if>
   </xsl:template>
 
+  <!-- In a kind's rule, every cell of the kind the one met is:
+       for (const kin of ice) { if (kin.kind === floe.kind) { kin.look = "blue"; } } -->
+  <xsl:template match="become[@object = ancestor::group[1]/@name]" mode="touch" priority="2">
+    <xsl:param name="who" />
+    <xsl:variable name="grid" select="ancestor::group[2]" />
+    <xsl:text>for (const kin of </xsl:text>
+    <xsl:call-template name="object-name"><xsl:with-param name="object" select="$grid" /></xsl:call-template>
+    <xsl:value-of select="concat(') { if (kin.kind === ', translate($who, '*', ''), '.kind) { kin.look = ')" />
+    <xsl:call-template name="look-name"><xsl:with-param name="object" select="$grid" /><xsl:with-param name="look" select="@sprite" /></xsl:call-template>
+    <xsl:text>; } }</xsl:text>
+  </xsl:template>
+
+  <!-- Every cell of a grid: for (const floe of ice) { floe.look = "white"; } -->
+  <xsl:template name="grid-become">
+    <xsl:param name="grid" />
+    <xsl:variable name="cell"><xsl:call-template name="cell-name"><xsl:with-param name="grid" select="$grid" /></xsl:call-template></xsl:variable>
+    <xsl:value-of select="concat('for (const ', $cell, ' of ')" />
+    <xsl:call-template name="object-name"><xsl:with-param name="object" select="$grid" /></xsl:call-template>
+    <xsl:value-of select="concat(') { ', $cell, '.look = ')" />
+    <xsl:call-template name="look-name"><xsl:with-param name="object" select="$grid" /><xsl:with-param name="look" select="@sprite" /></xsl:call-template>
+    <xsl:text>; }</xsl:text>
+  </xsl:template>
+
   <xsl:template match="become" mode="do">
+    <xsl:choose>
+      <xsl:when test="$kinded-grids[@name = current()/@object]">
+        <xsl:call-template name="grid-become"><xsl:with-param name="grid" select="$kinded-grids[@name = current()/@object]" /></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise><xsl:call-template name="thing-become" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="thing-become">
     <xsl:variable name="object" select="$everything[@name = current()/@object] | $states[@name = substring-before(current()/@object, '.')]/objects/object[@name = substring-after(current()/@object, '.')]" />
     <xsl:variable name="thing"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$object" /></xsl:call-template></xsl:variable>
     <xsl:variable name="look" select="$object/sprite[@name = current()/@sprite]" />

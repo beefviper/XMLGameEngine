@@ -93,8 +93,10 @@
 
   <!-- Grids: a group of cells in rows and columns, in groups of its own
        (one kind of cell each) or not, whose cells meet: a list of them. -->
-  <xsl:variable name="grids" select="$states/objects/group[not(member)][(sprite | group/sprite)/*[self::rectangle or self::bitmap]]
-      [collisions or group/collisions or @class = $met-classes or @name = //collision/@object]" />
+  <xsl:variable name="grids" select="($states/objects/group[not(member)] | $taken-grids)[(sprite | group/sprite)/*[self::rectangle or self::bitmap]]
+      [collisions or group/collisions or @class = $met-classes or @name = //collision/@object or count(. | $taken-grids) = count($taken-grids)]" />
+  <!-- grids that are pieces the scenes take: started anew with each scene -->
+  <xsl:variable name="taken-grids" select="/game/objects/group[not(member or group/member)][@name = $scenes/objects/group/@name]" />
 
   <!-- Grids that march: their cells all step together as their pictures
        change (<stepped />), turning as one (<lockstep />). Their own
@@ -105,9 +107,13 @@
   <!-- Grids whose cells look more than one way: by kind, or by looks of
        a kind's own or of the grid's, or by row as they march; and those
        whose looks last a while, a kind's timer on one of them changing it. -->
-  <xsl:variable name="looking-grids" select="$grids[count(group) &gt; 1 or group[count(sprite) &gt; 1] or (not(group) and count(sprite) &gt; 1 and (not(animation) or collisions/collision/reset[not(@* or node())]))]
+  <xsl:variable name="looking-grids" select="$grids[(count(group) &gt; 1 and (group/sprite or group/collisions or group/timers or group/@name = //reveal/@object or count(sprite) &gt; 1)) or group[count(sprite) &gt; 1]
+      or (not(group) and count(sprite) &gt; 1 and (not(animation) or collisions/collision/reset[not(@* or node())]))]
       | $marching[row/sprite]" />
   <xsl:variable name="timed-grids" select="$grids[group/timers/timer[@sprite]]" />
+  <!-- Grids whose kinds give only places, ways and rules, the looks the
+       grid's own: each cell a look and a kind of its record. -->
+  <xsl:variable name="kinded-grids" select="$grids[group][count(sprite) &gt; 1][not(group/sprite)]" />
   <!-- Grids a <reveal> brings cells back to, or a kind of their cells: a
        cell that dies waits out of play on a list of its own (subsOut), and
        comes back where it started. -->
@@ -226,6 +232,8 @@
 
   <!-- The scenes' numbers: those of the first, which every scene names. -->
   <xsl:variable name="scene-numbers" select="$scenes[1]/variables/variable" />
+  <!-- whether the last scene's way leads round to the first again -->
+  <xsl:variable name="scenes-round" select="boolean($scenes[last()]/ways/way[@scene = $scenes[1]/@name][count($scenes) &gt; 1])" />
 
   <!-- A scene's number, as it says it: its own, or the scene's it is from=. -->
   <xsl:template name="scene-number">
@@ -335,6 +343,11 @@
   <!-- Whether the object (or member) that is the context has a record:
        live variables, its own or its group's, looks, timers, or a time out
        of play. -->
+  <!-- Things whose hops take a while through the air, touching nothing
+       until they land; and things whose pictures go round and round. -->
+  <xsl:variable name="fliers" select="$things[actions/action/hop[seconds]]" />
+  <xsl:variable name="flapping" select="$things[(animation | parent::group/animation)[not(once)]]" />
+
   <xsl:template name="has-record">
     <xsl:param name="object" select="." />
     <xsl:variable name="kinds">
@@ -344,7 +357,8 @@
     </xsl:variable>
     <xsl:if test="contains($kinds, 'live') or (count($object/sprite) &gt; 1 and not($object/animation)) or $object/timers/timer
         or $object/waiting or $object/collisions/collision/die or $object/actions/action/die or $object/@name = //reveal/@object
-        or (($object/heading or $object/parent::group/heading) and $headings-change)">yes</xsl:if>
+        or (($object/heading or $object/parent::group/heading) and $headings-change)
+        or count($object | $fliers | $flapping) = count($fliers | $flapping)">yes</xsl:if>
   </xsl:template>
 
   <!-- The object a name's first part names, or its group: ball, paddle1, paddles. -->
@@ -489,7 +503,7 @@
         </xsl:variable>
         <xsl:copy-of select="exsl:node-set($named)/look[not(@name = preceding-sibling::look/@name)]" />
       </xsl:when>
-      <xsl:when test="$grid/group">
+      <xsl:when test="$grid/group and count($grid | $kinded-grids) != count($kinded-grids)">
         <xsl:for-each select="$grid/group">
           <xsl:choose>
             <xsl:when test="count(sprite) &gt; 1">
@@ -520,6 +534,31 @@
       <xsl:when test="substring($picture, string-length($picture) - string-length($end) + 1) = $end"><xsl:value-of select="substring($picture, 1, string-length($picture) - string-length($end))" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="$picture" /></xsl:otherwise>
     </xsl:choose>
+  </xsl:template>
+
+  <!-- A kind's rule written so its kind is "kin": the same for every kind
+       of a grid whose looks are its own when one rule serves them all. -->
+  <xsl:template name="kind-rule-key">
+    <xsl:param name="rule" select="." />
+    <xsl:value-of select="concat($rule/@object, '|', $rule/@sprite, '|')" />
+    <xsl:for-each select="$rule/*">
+      <xsl:value-of select="local-name()" />
+      <xsl:for-each select="@*">
+        <xsl:choose>
+          <xsl:when test="local-name() = 'object' and . = $rule/../../@name"> object=kin</xsl:when>
+          <xsl:otherwise><xsl:value-of select="concat(' ', local-name(), '=', .)" /></xsl:otherwise>
+        </xsl:choose>
+      </xsl:for-each>
+      <xsl:value-of select="concat('[', normalize-space(.), '];')" />
+    </xsl:for-each>
+  </xsl:template>
+
+  <!-- Floe::Kind::Row1: a kind of a grid whose looks are its own. -->
+  <xsl:template name="kind-name">
+    <xsl:param name="kind" select="." />
+    <xsl:call-template name="record-name"><xsl:with-param name="object" select="$kind/.." /></xsl:call-template>
+    <xsl:text>::Kind::</xsl:text>
+    <xsl:call-template name="type-word"><xsl:with-param name="name" select="$kind/@name" /></xsl:call-template>
   </xsl:template>
 
   <!-- The look a kind's cells start with, or one of its own looks: its
