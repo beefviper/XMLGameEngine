@@ -79,7 +79,8 @@
       <xsl:value-of select="concat('if (', $list, '.length &lt; ', normalize-space($piece/most), ') {&#10;')" />
     </xsl:if>
     <xsl:if test="$turning">
-      <xsl:value-of select="concat($tab, 'const way = { x: sine(', $from, '.heading), y: -cosine(', $from, '.heading) }; // the way it points&#10;')" />
+      <xsl:variable name="heading"><xsl:call-template name="heading-of"><xsl:with-param name="thing" select="$self" /><xsl:with-param name="named" select="$from" /></xsl:call-template></xsl:variable>
+      <xsl:value-of select="concat($tab, 'const way = { x: sine(', $heading, '), y: -cosine(', $heading, ') }; // the way it points&#10;')" />
     </xsl:if>
     <xsl:value-of select="concat($tab, $list, '.push({&#10;')" />
     <xsl:value-of select="concat($tab, '&#9;position: ', $position, ',&#10;')" />

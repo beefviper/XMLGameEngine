@@ -43,7 +43,11 @@
   <!-- Squads: a group piece of members every scene takes, each scene giving
        it a picture and a way of its own; its members a list, each its own
        record, taken away when it dies. -->
-  <xsl:variable name="taken-squads" select="/game/objects/group[member][@name = $scenes/objects/group/@name]" />
+  <xsl:variable name="taken-squads" select="/game/objects/group[member or group/member][@name = $scenes/objects/group/@name]" />
+  <!-- squads in lanes: groups of waiting members, each lane its own place
+       and rules, one let in at a time (a record's lane, revealRaider) -->
+  <xsl:variable name="laned-squads" select="$taken-squads[group]" />
+  <xsl:variable name="lanes" select="$laned-squads/group" />
   <!-- and a scene's own group of members, there only in that scene: its
        list named for the scene too (wave2Moths), empty in the others -->
   <xsl:variable name="scene-squads" select="$scenes/objects/group[member][not(@name = /game/objects/group/@name)]" />
@@ -218,6 +222,46 @@
   <!-- The scenes' numbers: those of the first, which every scene names. -->
   <xsl:variable name="scene-numbers" select="$scenes[1]/variables/variable" />
 
+  <!-- A scene's number, as it says it: its own, or the scene's it is from=. -->
+  <xsl:template name="scene-number">
+    <xsl:param name="scene" />
+    <xsl:param name="named" />
+    <xsl:variable name="own" select="$scene/variables/variable[@name = $named]" />
+    <xsl:choose>
+      <xsl:when test="$own"><xsl:value-of select="normalize-space($own)" /></xsl:when>
+      <xsl:when test="$scene/@from"><xsl:call-template name="scene-number"><xsl:with-param name="scene" select="$scenes[@name = $scene/@from]" /><xsl:with-param name="named" select="$named" /></xsl:call-template></xsl:when>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- Pieces the scenes take each with a look of its own (prepare.xsl
+       names each look for the scene that gives it), and the look a scene
+       gives one: its own, the scene's it is from=, or the first. -->
+  <xsl:variable name="scene-looked" select="$taken[sprite/@name = $scenes/@name]" />
+  <xsl:template name="scene-look">
+    <xsl:param name="piece" />
+    <xsl:param name="scene" />
+    <xsl:choose>
+      <xsl:when test="$piece/sprite[@name = $scene/@name]"><xsl:value-of select="$scene/@name" /></xsl:when>
+      <xsl:when test="$scene/@from"><xsl:call-template name="scene-look"><xsl:with-param name="piece" select="$piece" /><xsl:with-param name="scene" select="$scenes[@name = $scene/@from]" /></xsl:call-template></xsl:when>
+      <xsl:otherwise><xsl:value-of select="$piece/sprite[1]/@name" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- The scenes' timers, each name once: a timer a scene runs while it
+       is played, wound up as it starts. -->
+  <xsl:variable name="scene-timers" select="$scenes/timers/timer[not(@name = preceding::timer[parent::timers/parent::scene]/@name)]" />
+
+  <!-- A scene's timer of a name: its own, or the scene's it is from=. -->
+  <xsl:template name="scene-timer-id">
+    <xsl:param name="scene" />
+    <xsl:param name="named" />
+    <xsl:variable name="own" select="$scene/timers/timer[@name = $named]" />
+    <xsl:choose>
+      <xsl:when test="$own"><xsl:value-of select="generate-id($own)" /></xsl:when>
+      <xsl:when test="$scene/@from"><xsl:call-template name="scene-timer-id"><xsl:with-param name="scene" select="$scenes[@name = $scene/@from]" /><xsl:with-param name="named" select="$named" /></xsl:call-template></xsl:when>
+    </xsl:choose>
+  </xsl:template>
+
   <!-- One of the scenes, as many of them are called: wave for wave1, or
        scene. -->
   <xsl:template name="scene-word">
@@ -295,7 +339,7 @@
     </xsl:variable>
     <xsl:if test="contains($kinds, 'live') or (count($object/sprite) &gt; 1 and not($object/animation)) or $object/timers/timer
         or $object/waiting or $object/collisions/collision/die or $object/actions/action/die or $object/@name = //reveal/@object
-        or $object/heading or $object/parent::group/heading">yes</xsl:if>
+        or (($object/heading or $object/parent::group/heading) and $headings-change)">yes</xsl:if>
   </xsl:template>
 
   <!-- The object a name's first part names, or its group: ball, paddle1, paddles. -->
@@ -487,6 +531,17 @@
   <!-- Things that turn: their picture drawn turned by their heading, in
        a square every turn of it fits (its diagonal across, as the engine's). -->
   <xsl:variable name="turners" select="$things[heading or parent::group/heading]" />
+  <!-- whether any heading changes: else each is the number the file gives -->
+  <xsl:variable name="headings-change" select="boolean(//*[self::set or self::inc or self::dec][@variable = 'heading' or substring-after(@variable, '.') = 'heading'])" />
+  <!-- gun1.heading, or 45 when no heading changes -->
+  <xsl:template name="heading-of">
+    <xsl:param name="thing" />
+    <xsl:param name="named" />
+    <xsl:choose>
+      <xsl:when test="$headings-change"><xsl:value-of select="concat($named, '.heading')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="normalize-space(($thing/heading | $thing/parent::group/heading)[last()])" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
 
   <!-- How wide (x) or high (y) a picture is drawn: the square it turns
        in, for a thing that turns. -->

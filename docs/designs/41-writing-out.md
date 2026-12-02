@@ -310,3 +310,21 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **Groups of one are members.** Each player's gun is a group holding one member, so that each can say its own shell and colour. Written out, that is one `Gun` record and two guns, the differences each gun's own; `prepare.xsl` makes the guns one group of members first, and the group piece of shells a piece per player.
 - **A lane is a row of cells.** The fliers were written as members at places worked out by hand; a lane of three evenly apart is what `<columns>` and `<padding>` say, as Sub Hunt's lanes do. The file is shorter, and the written game builds each lane with one call.
 - **A name is one thing.** The words' style and the object showing them were both `outcome`; in JavaScript a style and an object share one space of names, so the style is now `result`.
+
+## What Coral Keep added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A group piece of lanes, each a group of waiting members | one list of records with a `lane` each (`Raider`), empty as a wave starts |
+| `<reveal object="lane2" />` | one into that lane at its start while it has fewer in play than its members (`revealRaider(Raider::Lane::Lane2)`) |
+| A lane's `<collision edge>` with `<die />` and `<reveal>` | in one loop over the list by index: erased where it is, the next lane's let in, `continue` |
+| A lane's own `<timers>` and `<facing>` | its timers in the record, run behind `if (raider.lane != Raider::Lane::Lane4) { continue; }` |
+| A scene's named `<timers>`, replaced by name down `from=` | one countdown (`untilLaunch`), wound up as a scene starts, runs of scenes alike sharing one body (`if (waveAt < 2)`) |
+| A number a `from=` scene leaves out | the row takes the one it is from |
+| A look a scene gives a piece it takes | a look per scene, a column of the table (`wave().labelLook`) |
+| A `<heading>` nothing changes | the number itself (`sine(45)`, drawn turned by 45), no field |
+
+- **The hidden pool is a count.** The engine keeps twelve raiders out of play and reveals the first free one of a lane. Written out, nothing is hidden: a lane has room while fewer than its members are in it, and one that leaves the lane is gone. The file's three `<member />`s a lane are the count.
+- **A lane is a value, not a list.** Four lists, one per lane, would need four copies of every loop and moving a raider from one to the next; one list with a `lane` field keeps a single loop and a single meeting with the harpoons.
+- **A building row is two lanes.** The keep's buildings stood at places worked out by hand; a dome lane and a tower lane, each three evenly apart, is what `<columns>` and `<padding>` say, as Flak Lanes' fliers. Its help text is a block in one style, and its number `lane` is now `spacing`, so that it never meets the record's `lane`.
+- **Same-named actions.** Each post has its own `fire`; three functions named `fire` cannot sit in one class, so each is named for its owner (`fireLeftpost()`), as a member's own already was.

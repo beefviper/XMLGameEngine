@@ -1159,7 +1159,8 @@ int main(</xsl:text>
         <xsl:variable name="bitmap" select="$pictures[@name = ($object/sprite | $object/parent::group/sprite)/bitmap/@from]" />
         <xsl:variable name="width"><xsl:call-template name="picture-extent"><xsl:with-param name="bitmap" select="$bitmap" /><xsl:with-param name="axis" select="'x'" /></xsl:call-template></xsl:variable>
         <xsl:variable name="height"><xsl:call-template name="picture-extent"><xsl:with-param name="bitmap" select="$bitmap" /><xsl:with-param name="axis" select="'y'" /></xsl:call-template></xsl:variable>
-        <xsl:value-of select="concat(', ', $thing, '.position + ', $thing, '.size / 2.0f, { ', $width, ', ', $height, ' }, ', $thing, '.heading')" />
+        <xsl:value-of select="concat(', ', $thing, '.position + ', $thing, '.size / 2.0f, { ', $width, ', ', $height, ' }, ')" />
+        <xsl:call-template name="heading-of"><xsl:with-param name="thing" select="$object" /><xsl:with-param name="named" select="$thing" /></xsl:call-template>
       </xsl:when>
       <xsl:otherwise><xsl:value-of select="concat(', ', $thing, '.position, ', $thing, '.size')" /></xsl:otherwise>
     </xsl:choose>

@@ -17,9 +17,11 @@
   one. Pause pauses.
 
   How it is written:
-  * The keep's six buildings, the three posts, their harpoons, the bolts,
-    the score and the tally of raiders brought down in this wave are the
-    playing state's own objects, there in every wave.
+  * The keep is a <group> of two grids of three, the domes and the towers
+    between them, each lying a spacing apart. Its buildings, the three
+    posts, their harpoons, the bolts, the score and the tally of raiders
+    brought down in this wave are the playing state's own objects, there
+    in every wave. The lanes lie the variable "spacing" apart.
   * The raiders are a pool piece, a <group> of four lanes, each a <group> of
     hidden raiders with its own depth. A timer of the wave, named "launch",
     <reveal>s a raider at the top. A raider that reaches the right edge
@@ -49,7 +51,7 @@
     <variable name="ground">420</variable>
     <!-- the top lane, and how far below it each lane is -->
     <variable name="top">50</variable>
-    <variable name="lane">55</variable>
+    <variable name="spacing">55</variable>
     <variable name="harpoonspeed">420</variable>
     <variable name="boltspeed">300</variable>
   </variables>
@@ -57,6 +59,7 @@
     <style name="banner"><size>100</size><color>peach</color></style>
     <style name="prompt"><size>40</size></style>
     <style name="hud"><size>28</size></style>
+    <style name="line"><size>22</size><color>white</color></style>
   </styles>
   <objects>
     <!-- what a hit raider leaves: a burst of bubbles that rises and scatters, then is gone -->
@@ -124,7 +127,7 @@
         <member /><member /><member />
       </group>
       <group name="lane2">
-        <position><y><add><value>top</value><value>lane</value></add></y></position>
+        <position><y><add><value>top</value><value>spacing</value></add></y></position>
         <collisions>
           <collision edge="right">
             <die />
@@ -134,7 +137,7 @@
         <member /><member /><member />
       </group>
       <group name="lane3">
-        <position><y><add><value>top</value><value><multiply><value>lane</value><value>2</value></multiply></value></add></y></position>
+        <position><y><add><value>top</value><value><multiply><value>spacing</value><value>2</value></multiply></value></add></y></position>
         <collisions>
           <collision edge="right">
             <die />
@@ -145,7 +148,7 @@
       </group>
       <!-- the lowest lane: round and round, sparking bolts at the keep -->
       <group name="lane4">
-        <position><y><add><value>top</value><value><multiply><value>lane</value><value>3</value></multiply></value></add></y></position>
+        <position><y><add><value>top</value><value><multiply><value>spacing</value><value>3</value></multiply></value></add></y></position>
         <facing>down</facing>
         <collisions>
           <collision edge="right"><wrap /></collision>
@@ -205,8 +208,9 @@
         <group name="help">
           <rows>2</rows>
           <padding><y>50</y></padding>
+          <sprite><text style="line" /></sprite>
           <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
-          <row number="1"><sprite><text><content>bring down the raiders before their bolts break the keep</content><size>22</size><color>white</color></text></sprite></row>
+          <row number="1"><sprite><text><content>bring down the raiders before their bolts break the keep</content></text></sprite></row>
           <row number="2"><sprite><text><content>a, w and d (or the arrows) fire the left, middle and right posts</content><size>20</size><color>lightgrey</color></text></sprite></row>
         </group>
         <object name="start">
@@ -239,32 +243,30 @@
           <position><x>0</x><y><add><value>ground</value><value>8</value></add></y></position>
         </object>
 
-        <!-- the keep: coral domes and shell towers between the posts -->
+        <!-- the keep: three coral domes and three shell towers, between the posts -->
         <group name="keep" class="building">
+          <columns>3</columns>
+          <rows>1</rows>
           <collisions>
             <collision class="bolt">
               <play sound="lost" />
-              <die />
               <spawn object="ruin" />
+              <die />
             </collision>
           </collisions>
           <group name="domes">
+            <padding><x>144</x></padding>
             <sprite>
               <bitmap from="domes" />
             </sprite>
-            <position><y><subtract><value>ground</value><value>18</value></subtract></y></position>
-            <member><position><x>80</x></position></member>
-            <member><position><x>250</x></position></member>
-            <member><position><x>460</x></position></member>
+            <position><x>70</x><y><subtract><value>ground</value><value>18</value></subtract></y></position>
           </group>
           <group name="towers">
+            <padding><x>176</x></padding>
             <sprite>
               <bitmap from="towers" />
             </sprite>
-            <position><y><subtract><value>ground</value><value>24</value></subtract></y></position>
-            <member><position><x>150</x></position></member>
-            <member><position><x>380</x></position></member>
-            <member><position><x>540</x></position></member>
+            <position><x>160</x><y><subtract><value>ground</value><value>24</value></subtract></y></position>
           </group>
         </group>
 

@@ -34,7 +34,7 @@ The tables list only keys beyond that.
 | `nightwings` | A/D, Space shines | three waves of moths that shake down spores and split; `windows-cpp` and `web-js` write it out |
 | `swarmdive` | A/D, Space fires; title 1 or 2 players, taking turns | [paths](timers.md#paths), a swaying swarm, guards, [alternating games](states.md#alternating-games), a top five |
 | `junkstorm` | A/D, Space zaps | eight wrapping waves of junk; fuel as a [timer's time left](timers.md#time-left); `windows-cpp` and `web-js` write it out |
-| `coralkeep` | A, W, D fire the three harpoon posts | waves whose named timers and conditions [`from=`](states.md#scenes) replaces |
+| `coralkeep` | A, W, D fire the three harpoon posts | waves whose named timers and conditions [`from=`](states.md#scenes) replaces; `windows-cpp` and `web-js` write it out |
 | `skyshield` | W A S D move the sight, Space sends a flare | `<aim>`, flares trailing a [`<tether>`](pictures.md#sprites), waves as scenes |
 | `subhunt` | A/D, Space rolls barrels | barrels off both sides, submarines laying mines, 90 seconds; `windows-cpp` and `web-js` write it out |
 | `hivebreaker` | W A S D fly, Space fires | a guard bee that [`<seek>`](objects.md#parts-of-an-object)s, the comb a moving map |

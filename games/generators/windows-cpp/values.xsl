@@ -339,6 +339,10 @@
           <xsl:otherwise>Size.y</xsl:otherwise>
         </xsl:choose>
       </xsl:when>
+      <!-- its own size, where it starts: its picture's -->
+      <xsl:when test="not($start) and $owner and count($owner | $self) = 1 and count($owner | $things) = count($things) and ($rest = 'width' or $rest = 'height') and count($owner/sprite) = 1 and $owner/sprite/bitmap and not($owner/parent::group)">
+        <xsl:call-template name="own-size"><xsl:with-param name="self" select="$owner" /><xsl:with-param name="axis" select="substring('xy', 1 + number($rest = 'height'), 1)" /></xsl:call-template>
+      </xsl:when>
       <xsl:when test="$owner and count($owner | $things) = count($things) and ($rest = 'x' or $rest = 'y' or $rest = 'velocity.x' or $rest = 'velocity.y' or $rest = 'width' or $rest = 'height')">
         <xsl:value-of select="$in" />
         <xsl:call-template name="object-name"><xsl:with-param name="object" select="$owner" /></xsl:call-template>

@@ -82,6 +82,21 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- revealRaider: one of a squad in lanes let into a lane. -->
+  <xsl:template name="reveal-name">
+    <xsl:param name="squad" select="." />
+    <xsl:text>reveal</xsl:text>
+    <xsl:call-template name="record-name"><xsl:with-param name="object" select="$squad" /></xsl:call-template>
+  </xsl:template>
+
+  <!-- Raider::Lane::Lane1: a lane of a squad. -->
+  <xsl:template name="lane-name">
+    <xsl:param name="lane" select="." />
+    <xsl:call-template name="record-name"><xsl:with-param name="object" select="$lane/.." /></xsl:call-template>
+    <xsl:text>::Lane::</xsl:text>
+    <xsl:call-template name="type-word"><xsl:with-param name="name" select="$lane/@name" /></xsl:call-template>
+  </xsl:template>
+
   <!-- An object's variable that nothing changes: ballSize, or paddleSpeed
        for a group's. -->
   <xsl:template name="constant-name">
@@ -218,6 +233,10 @@
       </xsl:when>
       <!-- a member's own: named for it too, fireGun1() -->
       <xsl:when test="$owner/self::member[actions/action[@name = $action]]">
+        <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($action, ' ', $owner/@name)" /></xsl:call-template>
+      </xsl:when>
+      <!-- one of several things' each with its own of that name: named for it too, fireLeftpost() -->
+      <xsl:when test="$owner/self::object[actions/action[@name = $action]] and count($everything[actions/action[@name = $action]]) &gt; 1">
         <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($action, ' ', $owner/@name)" /></xsl:call-template>
       </xsl:when>
       <xsl:otherwise><xsl:call-template name="camel"><xsl:with-param name="name" select="$action" /></xsl:call-template></xsl:otherwise>

@@ -22,7 +22,11 @@
 
      * A piece of a map of cells with no letter is only ever spawned:
        it is a list of them, as a group holding the piece by name
-       (Minefield's mine, as Doubles' tiles hold their two). -->
+       (Minefield's mine, as Doubles' tiles hold their two).
+     * A group piece of members no scene takes is its members, each a
+       piece; taking all of it away takes away each (Coral Keep's harpoons).
+     * A piece with one look that a scene gives another look has a look
+       named for each scene (Coral Keep's label, a wave's name each). -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:exsl="http://exslt.org/common"
@@ -44,7 +48,8 @@
     <xsl:choose>
       <xsl:when test="$game//group[group/group] or $game//map[cells]/object[not(@char)]
           or $game/game/objects/group[member][not(@name = $game//scenes/scene/objects/group/@name)]
-          or $game//objects/group[group][not(member)][not(group[count(member) != 1 or group])]">
+          or $game//objects/group[group][not(member)][not(group[count(member) != 1 or group])]
+          or $game//scenes/scene/objects/object[sprite][@name = $game/game/objects/object[count(sprite) = 1][not(sprite/@name)]/@name]">
         <xsl:variable name="once"><xsl:apply-templates select="$game/node()" /></xsl:variable>
         <xsl:call-template name="plainer">
           <xsl:with-param name="game" select="exsl:node-set($once)" />
@@ -73,6 +78,36 @@
         <xsl:with-param name="from" select=".." />
       </xsl:call-template>
     </xsl:for-each>
+  </xsl:template>
+
+  <!-- all of such a group taken away: each of its pieces -->
+  <xsl:template match="despawn[@object = /game/objects/group[member][not(@name = //scenes/scene/objects/group/@name)]/@name][not(node())]">
+    <xsl:for-each select="/game/objects/group[@name = current()/@object]/member">
+      <despawn object="{@name}" />
+    </xsl:for-each>
+  </xsl:template>
+
+  <!-- a piece a scene takes with a look of its own: that look the
+       piece's, named for the scene, its own named for the first scene -->
+  <xsl:template match="game/objects/object[count(sprite) = 1][not(sprite/@name)][@name = //scenes/scene/objects/object[sprite]/@name]">
+    <xsl:variable name="piece" select="." />
+    <xsl:copy>
+      <xsl:apply-templates select="@*" />
+      <xsl:for-each select="node()">
+        <xsl:choose>
+          <xsl:when test="self::sprite">
+            <sprite name="{(//scenes/scene[objects/object[@name = $piece/@name][not(sprite)]])[1]/@name}"><xsl:apply-templates select="node()" /></sprite>
+            <xsl:for-each select="//scenes/scene/objects/object[@name = $piece/@name]/sprite">
+              <sprite name="{../../../@name}"><xsl:apply-templates select="node()" /></sprite>
+            </xsl:for-each>
+          </xsl:when>
+          <xsl:otherwise><xsl:apply-templates select="." /></xsl:otherwise>
+        </xsl:choose>
+      </xsl:for-each>
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="scenes/scene/objects/object[sprite][@name = /game/objects/object[count(sprite) = 1][not(sprite/@name)]/@name]">
+    <xsl:copy><xsl:apply-templates select="@* | *[not(self::sprite)]" /></xsl:copy>
   </xsl:template>
 
   <!-- a group of groups of one member each: the members its own, each

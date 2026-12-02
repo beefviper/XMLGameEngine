@@ -14,7 +14,7 @@
        kind of its cells) whose cells die only on meeting what is fired -->
   <xsl:template match="reveal[@object and not(node())]" mode="covers">
     <xsl:variable name="grid" select="$grids[@name = current()/@object or group/@name = current()/@object]" />
-    <xsl:if test="not($things[@name = current()/@object][actions/action/die or collisions/collision/die or waiting])
+    <xsl:if test="not($things[@name = current()/@object][actions/action/die or collisions/collision/die or waiting]) and not($lanes[@name = current()/@object])
         and not($grid[.//die] and not($grid//die[count(.. | $on-fired) != count($on-fired)]))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;reveal&gt; of ', $quote, @object, $quote, ', not a thing that dies')" /></xsl:call-template>
     </xsl:if>
@@ -28,6 +28,14 @@
       </xsl:when>
       <xsl:when test="$revealed-grids/group[@name = current()/@object]">
         <xsl:call-template name="kind-reveal"><xsl:with-param name="kind" select="$revealed-grids/group[@name = current()/@object]" /></xsl:call-template>
+      </xsl:when>
+      <!-- a lane's: one into it, revealRaider("lane1") (squads.xsl) -->
+      <xsl:when test="$lanes[@name = current()/@object]">
+        <xsl:variable name="lane" select="$lanes[@name = current()/@object]" />
+        <xsl:call-template name="reveal-name"><xsl:with-param name="squad" select="$lane/.." /></xsl:call-template>
+        <xsl:text>(</xsl:text>
+        <xsl:call-template name="lane-name"><xsl:with-param name="lane" select="$lane" /></xsl:call-template>
+        <xsl:text>);</xsl:text>
       </xsl:when>
       <xsl:otherwise><xsl:call-template name="thing-reveal" /></xsl:otherwise>
     </xsl:choose>

@@ -127,13 +127,13 @@ In the page the canvas fills the browser's window, the game's proportions kept. 
 |---|---|---|
 | `source/<game>.h`, `source/<game>.cpp` | `game.xsl`, with `kinds.xsl`, `names.xsl`, `values.xsl`, `grids.xsl`, `cells.xsl` and a file per verb in `verbs/` | the game's numbers, class (`volley::Volley`) and rules |
 | `source/main.cpp`, `CMakeLists.txt`, `README.md`, `.gitignore` | `program.xsl` | the window: keys, pads and the mouse in, a step of the time since the last frame (at most a quarter of a second), the picture and the sounds out; the build finds or fetches SFML 3 |
-| (nothing: the game, reshaped) | `prepare.xsl`, run first | groups in groups made plain, each kind taking what it leaves out from the groups around it, so a river of logs and lily pads is one list of logs; a group piece's members pieces of their own |
+| (nothing: the game, reshaped) | `prepare.xsl`, run first | groups in groups made plain, each kind taking what it leaves out from the groups around it, so a river of logs and lily pads is one list of logs; a group piece's members pieces of their own, and a look a scene gives a piece one of the piece's |
 | `assets/tuffy.ttf` | `xgecli` | the font, when the game has words |
 | `LICENSE` | `xgecli` | the repository's licence |
 
 `kinds.xsl` sorts the game's parts once for both targets: the things (what moves, meets or counts), the grids (rows and columns whose cells meet), the words and still pictures only drawn, the records (live variables, or more than one look), each variable a constant, a start value or a member, and what is kept.
 
-It writes `volley_min.xml`, `volley.xml`, `brickbat.xml`, `cometrun.xml`, `embers.xml`, `hedgehop.xml`, `lilyrun.xml`, `prismfall.xml`, `snake.xml`, `crates.xml`, `doubles.xml`, `minefield.xml`, `subhunt.xml`, `mossworm.xml`, `junkstorm.xml`, `nightwings.xml`, `rockfall.xml` and `flaklanes.xml` for now; `ctest --test-dir build/generated` writes and builds each under `output/<config>/generated/windows-cpp/<game>/`. Before writing, it walks the game; for any other game it writes nothing and lists every part it has no words for yet, a line each with the object it is in:
+It writes `volley_min.xml`, `volley.xml`, `brickbat.xml`, `cometrun.xml`, `embers.xml`, `hedgehop.xml`, `lilyrun.xml`, `prismfall.xml`, `snake.xml`, `crates.xml`, `doubles.xml`, `minefield.xml`, `subhunt.xml`, `mossworm.xml`, `junkstorm.xml`, `nightwings.xml`, `rockfall.xml`, `flaklanes.xml` and `coralkeep.xml` for now; `ctest --test-dir build/generated` writes and builds each under `output/<config>/generated/windows-cpp/<game>/`. Before writing, it walks the game; for any other game it writes nothing and lists every part it has no words for yet, a line each with the object it is in:
 
 ```
 windows-cpp cannot write these parts of prismfall2.xml yet; use engine-cpp for this game:

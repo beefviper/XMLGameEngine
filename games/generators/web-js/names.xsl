@@ -172,6 +172,10 @@
       <xsl:when test="$owner/self::member[actions/action[@name = $action]]">
         <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($action, ' ', $owner/@name)" /></xsl:call-template>
       </xsl:when>
+      <!-- one of several things' each with its own of that name: named for it too, fireLeftpost() -->
+      <xsl:when test="$owner/self::object[actions/action[@name = $action]] and count($everything[actions/action[@name = $action]]) &gt; 1">
+        <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($action, ' ', $owner/@name)" /></xsl:call-template>
+      </xsl:when>
       <xsl:otherwise><xsl:call-template name="camel"><xsl:with-param name="name" select="$action" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -194,6 +198,19 @@
     <xsl:param name="sound" />
     <xsl:value-of select="concat('&quot;', $sound, '&quot;')" />
   </xsl:template>
+  <!-- revealRaider: one of a squad in lanes let into a lane. -->
+  <xsl:template name="reveal-name">
+    <xsl:param name="squad" select="." />
+    <xsl:text>reveal</xsl:text>
+    <xsl:call-template name="type-word"><xsl:with-param name="name"><xsl:call-template name="cell-name"><xsl:with-param name="grid" select="$squad" /></xsl:call-template></xsl:with-param></xsl:call-template>
+  </xsl:template>
+
+  <!-- "lane1": a lane of a squad. -->
+  <xsl:template name="lane-name">
+    <xsl:param name="lane" select="." />
+    <xsl:value-of select="concat('&quot;', $lane/@name, '&quot;')" />
+  </xsl:template>
+
   <xsl:template name="look-name">
     <xsl:param name="object" />
     <xsl:param name="look" />

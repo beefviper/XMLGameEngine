@@ -48,7 +48,7 @@
   <xsl:variable name="computer" select="$played/computer" />
   <xsl:variable name="moved" select="$things[@name = $held-inputs/trigger/@object]" />
   <xsl:variable name="owners" select="$taken[count(. | $things) = count($things)] | $shared[count(. | $things) = count($things)] | $played/objects/object[count(. | $things) = count($things)] | $played/objects/group[member[count(. | $things) = count($things)]]" />
-  <xsl:variable name="edge-owners" select="$owners[collisions/collision[@edge]] | $grids[collisions/collision[@edge]] | $squads[collisions/collision[@edge]]" />
+  <xsl:variable name="edge-owners" select="$owners[collisions/collision[@edge]] | $grids[collisions/collision[@edge]] | $squads[(collisions | group/collisions)/collision[@edge]]" />
   <!-- grids whose cells move: the way across of their rows -->
   <xsl:variable name="moving-grids" select="$grids[row/velocity or group/velocity] | $squads | $loose-grids" />
   <!-- rules on meeting what is fired, by its name or its class: written
@@ -62,6 +62,7 @@
   <!-- things with timers, and grids whose cells each have them -->
   <xsl:variable name="timed" select="$things[timers/timer]" />
   <xsl:variable name="timed-cells" select="$grids[timers/timer] | $squads[timers/timer]" />
+  <xsl:variable name="timed-lanes" select="$laned-squads[group/timers/timer]" />
   <!-- what has a timer of its own that goes off once: each its time left -->
   <xsl:variable name="once-owners" select="$everything[timers/timer/after]" />
   <!-- the played screen's own timers; the screens that keep time while
@@ -181,8 +182,10 @@
     <xsl:for-each select="$squads[generate-id() = $squad-types[not(. = preceding-sibling::s)]/@id]">
       <xsl:call-template name="squad-record" />
     </xsl:for-each>
+    <!-- the records the scenes' table names, before it -->
+    <xsl:for-each select="$scene-looked"><xsl:call-template name="record" /></xsl:for-each>
     <xsl:if test="$scenes"><xsl:call-template name="scene-table" /></xsl:if>
-    <xsl:for-each select="$records[not(self::member) or not(preceding-sibling::member[count(. | $records) = count($records)])] | $grids">
+    <xsl:for-each select="($records[not(self::member) or not(preceding-sibling::member[count(. | $records) = count($records)])] | $grids)[count(. | $scene-looked) != count($scene-looked)]">
       <xsl:choose>
         <xsl:when test="self::group"><xsl:call-template name="grid-record" /></xsl:when>
         <xsl:otherwise><xsl:call-template name="record" /></xsl:otherwise>
@@ -324,6 +327,11 @@
               <xsl:otherwise><xsl:text>{ 0 };&#10;</xsl:text></xsl:otherwise>
             </xsl:choose>
           </xsl:for-each>
+          <xsl:for-each select="$scene-timers">
+            <xsl:text>&#9;&#9;float </xsl:text>
+            <xsl:call-template name="timer-name" />
+            <xsl:value-of select="concat('{ 0 }; // the ', $scene-word, $quote, 's ', @name, ' timer&#10;')" />
+          </xsl:for-each>
           <xsl:for-each select="$animated-squads | $animated-grids">
             <xsl:text>&#9;&#9;float </xsl:text>
             <xsl:call-template name="squad-picture-timer" />
@@ -373,7 +381,14 @@
               <xsl:call-template name="cell-name" />
               <xsl:text>);&#10;</xsl:text>
             </xsl:if>
-            <xsl:if test="self::group[group]">
+            <xsl:if test="count(. | $laned-squads) = count($laned-squads)">
+              <xsl:text>&#9;&#9;void </xsl:text>
+              <xsl:call-template name="reveal-name" />
+              <xsl:text>(</xsl:text>
+              <xsl:call-template name="record-name" />
+              <xsl:text>::Lane lane);&#10;</xsl:text>
+            </xsl:if>
+            <xsl:if test="self::group[group][count(. | $squads) != count($squads)]">
               <xsl:text>&#9;&#9;void </xsl:text>
               <xsl:call-template name="add-name" />
               <xsl:text>(</xsl:text>
@@ -480,7 +495,7 @@
     <xsl:if test="count(. | $dying) = count($dying)">
       <xsl:text>&#9;&#9;bool inPlay{ true };&#10;</xsl:text>
     </xsl:if>
-    <xsl:if test="count(. | $turners) = count($turners)">
+    <xsl:if test="count(. | $turners) = count($turners) and $headings-change">
       <xsl:text>&#9;&#9;float heading{ 0 }; // degrees clockwise from straight up&#10;</xsl:text>
     </xsl:if>
     <xsl:for-each select="variables/variable | parent::group/variables/variable">
@@ -969,7 +984,7 @@
       <xsl:if test="count(. | $dying) = count($dying)">
         <xsl:value-of select="concat('&#9;&#9;', $thing, '.inPlay = ', string(not(waiting)), ';&#10;')" />
       </xsl:if>
-      <xsl:if test="count(. | $turners) = count($turners)">
+      <xsl:if test="count(. | $turners) = count($turners) and $headings-change">
         <xsl:value-of select="concat('&#9;&#9;', $thing, '.heading = ', normalize-space((heading | parent::group/heading)[last()]), ';&#10;')" />
       </xsl:if>
     </xsl:if>
@@ -1334,11 +1349,12 @@
       </xsl:for-each>
       <xsl:text>&#10;</xsl:text>
     </xsl:if>
-    <xsl:if test="$timed or $state-timers or $timed-cells or $once-owners or $animated-squads or $animated-grids">
+    <xsl:if test="$timed or $state-timers or $scene-timers or $timed-cells or $timed-lanes or $once-owners or $animated-squads or $animated-grids">
       <xsl:text>&#9;&#9;// the timers: each, as often as the time owes it&#10;</xsl:text>
       <xsl:for-each select="$timed | $played[timers/timer[every]]">
         <xsl:call-template name="timer-lines" />
       </xsl:for-each>
+      <xsl:call-template name="scene-timer-lines" />
       <xsl:for-each select="$once-timers">
         <xsl:call-template name="once-timer-lines" />
       </xsl:for-each>
@@ -1346,6 +1362,7 @@
         <xsl:call-template name="own-once-timer-lines" />
       </xsl:for-each>
       <xsl:for-each select="$animated-squads | $animated-grids"><xsl:call-template name="squad-animation-lines" /></xsl:for-each>
+      <xsl:for-each select="$timed-lanes"><xsl:call-template name="lane-timer-lines" /></xsl:for-each>
       <xsl:for-each select="$timed-cells">
         <xsl:variable name="cell"><xsl:call-template name="cell-name" /></xsl:variable>
         <xsl:variable name="lines"><xsl:call-template name="timer-lines"><xsl:with-param name="who" select="$cell" /></xsl:call-template></xsl:variable>
@@ -2184,6 +2201,7 @@
        members in turn. -->
   <xsl:template name="edges">
     <xsl:choose>
+      <xsl:when test="count(. | $laned-squads) = count($laned-squads)"><xsl:call-template name="lane-edges" /></xsl:when>
       <xsl:when test="count(. | $marching) = count($marching)"><xsl:call-template name="marching-edges" /></xsl:when>
       <xsl:when test="count(. | $grids | $squads) = count($grids | $squads)">
         <xsl:variable name="cell"><xsl:call-template name="cell-name" /></xsl:variable>

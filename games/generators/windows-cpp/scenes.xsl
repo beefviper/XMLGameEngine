@@ -28,12 +28,15 @@
     <xsl:value-of select="concat('&#10;&#9;// A ', $scene-word, ': its ')" />
     <xsl:if test="$scene-numbers">numbers</xsl:if>
     <xsl:for-each select="$looked-squads | $sped-squads">
-      <xsl:value-of select="concat(', the ', @name, $quote, 's ')" />
+      <xsl:value-of select="concat(', the ', @name, $quote, substring('s', 1, number(substring(@name, string-length(@name)) != 's')), ' ')" />
       <xsl:variable name="looked" select="count(. | $looked-squads) = count($looked-squads)" />
       <xsl:variable name="sped" select="count(. | $sped-squads) = count($sped-squads)" />
       <xsl:if test="$looked">look</xsl:if>
       <xsl:if test="$looked and $sped"> and </xsl:if>
       <xsl:if test="$sped">way</xsl:if>
+    </xsl:for-each>
+    <xsl:for-each select="$scene-looked">
+      <xsl:value-of select="concat(', the ', @name, $quote, 's look')" />
     </xsl:for-each>
     <xsl:if test="$scene-numbers and $scene-maps"> and </xsl:if>
     <xsl:for-each select="$scene-maps">
@@ -52,6 +55,13 @@
       <xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
     <xsl:call-template name="squad-scene-fields" />
+    <xsl:for-each select="$scene-looked">
+      <xsl:text>&#9;&#9;</xsl:text>
+      <xsl:call-template name="type-name" />
+      <xsl:text>::Look </xsl:text>
+      <xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' look')" /></xsl:call-template>
+      <xsl:text>;&#10;</xsl:text>
+    </xsl:for-each>
     <xsl:for-each select="$scene-maps">
       <xsl:text>&#9;&#9;std::vector&lt;std::string&gt; </xsl:text>
       <xsl:call-template name="object-name" />
@@ -70,7 +80,7 @@
           <xsl:if test="$scene-numbers">
             <xsl:text>&#9;&#9;&#9;</xsl:text>
             <xsl:for-each select="$scene-numbers">
-              <xsl:call-template name="name-or-number"><xsl:with-param name="text" select="normalize-space($scene/variables/variable[@name = current()/@name])" /></xsl:call-template>
+              <xsl:call-template name="name-or-number"><xsl:with-param name="text"><xsl:call-template name="scene-number"><xsl:with-param name="scene" select="$scene" /><xsl:with-param name="named" select="@name" /></xsl:call-template></xsl:with-param></xsl:call-template>
               <xsl:text>, </xsl:text>
             </xsl:for-each>
             <xsl:text>&#10;</xsl:text>
@@ -88,9 +98,16 @@
           <xsl:text>&#9;&#9;{ </xsl:text>
           <xsl:for-each select="$scene-numbers">
             <xsl:if test="position() &gt; 1">, </xsl:if>
-            <xsl:call-template name="name-or-number"><xsl:with-param name="text" select="normalize-space($scene/variables/variable[@name = current()/@name])" /></xsl:call-template>
+            <xsl:call-template name="name-or-number"><xsl:with-param name="text"><xsl:call-template name="scene-number"><xsl:with-param name="scene" select="$scene" /><xsl:with-param name="named" select="@name" /></xsl:call-template></xsl:with-param></xsl:call-template>
           </xsl:for-each>
           <xsl:call-template name="squad-scene-values"><xsl:with-param name="scene" select="$scene" /></xsl:call-template>
+          <xsl:for-each select="$scene-looked">
+            <xsl:text>, </xsl:text>
+            <xsl:call-template name="look-name">
+              <xsl:with-param name="object" select="." />
+              <xsl:with-param name="look"><xsl:call-template name="scene-look"><xsl:with-param name="piece" select="." /><xsl:with-param name="scene" select="$scene" /></xsl:call-template></xsl:with-param>
+            </xsl:call-template>
+          </xsl:for-each>
           <xsl:text> },&#10;</xsl:text>
         </xsl:otherwise>
       </xsl:choose>
@@ -101,6 +118,15 @@
   <!-- startWave(): which one it is, and what it takes as it starts. -->
   <xsl:template name="scene-start-function">
     <xsl:value-of select="concat('&#10;&#9;// A ', $scene-word, ' starts: the things it takes, anew.&#10;&#9;void ', $class, '::', $scene-start, '(std::size_t at)&#10;&#9;{&#10;&#9;&#9;', $scene-at, ' = at;&#10;')" />
+    <xsl:call-template name="scene-timer-starts" />
+    <xsl:for-each select="$scene-looked">
+      <xsl:text>&#9;&#9;</xsl:text>
+      <xsl:call-template name="object-name" />
+      <xsl:text>.look = </xsl:text>
+      <xsl:value-of select="concat($scene-one, '().')" />
+      <xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' look')" /></xsl:call-template>
+      <xsl:text>;&#10;</xsl:text>
+    </xsl:for-each>
     <xsl:for-each select="$taken[count(. | $started) = count($started)]">
       <xsl:text>&#9;&#9;</xsl:text>
       <xsl:call-template name="start-name" />
@@ -202,6 +228,73 @@
           </xsl:call-template>
         </xsl:for-each>
       </xsl:for-each>
+    </xsl:for-each>
+  </xsl:template>
+
+  <!-- The scenes' timers: untilLaunch, wound up as a scene starts, by its
+       own every, the same in each. -->
+  <xsl:template name="scene-timer-starts">
+    <xsl:for-each select="$scene-timers">
+      <xsl:text>&#9;&#9;</xsl:text>
+      <xsl:call-template name="timer-name" />
+      <xsl:text> = </xsl:text>
+      <xsl:call-template name="value"><xsl:with-param name="node" select="every" /></xsl:call-template>
+      <xsl:text>;&#10;</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
+
+  <!-- Each of the scenes' timers counted down; what it does, scenes one
+       after another that do the same sharing it, each run behind a test of
+       which it is at. -->
+  <xsl:template name="scene-timer-lines">
+    <xsl:for-each select="$scene-timers">
+      <xsl:variable name="timer" select="." />
+      <xsl:variable name="until"><xsl:call-template name="timer-name" /></xsl:variable>
+      <xsl:variable name="written">
+        <xsl:for-each select="$scenes">
+          <xsl:variable name="id"><xsl:call-template name="scene-timer-id"><xsl:with-param name="scene" select="." /><xsl:with-param name="named" select="$timer/@name" /></xsl:call-template></xsl:variable>
+          <xsl:variable name="lines">
+            <xsl:for-each select="$scenes/timers/timer[generate-id() = $id]/*[not(self::every)]">
+              <line><xsl:apply-templates select="." mode="do" /></line>
+            </xsl:for-each>
+          </xsl:variable>
+          <scene at="{position() - 1}">
+            <xsl:attribute name="code"><xsl:for-each select="exsl:node-set($lines)/line"><xsl:value-of select="concat(., '|')" /></xsl:for-each></xsl:attribute>
+            <xsl:copy-of select="exsl:node-set($lines)/line" />
+          </scene>
+        </xsl:for-each>
+      </xsl:variable>
+      <xsl:variable name="all" select="exsl:node-set($written)/scene" />
+      <xsl:variable name="runs" select="$all[not(preceding-sibling::scene[1]/@code = @code)]" />
+      <xsl:value-of select="concat('&#9;&#9;', $until, ' -= elapsed;&#10;&#9;&#9;while (', $until, ' &lt;= 0)&#10;&#9;&#9;{&#10;')" />
+      <xsl:for-each select="$runs">
+        <xsl:variable name="code" select="@code" />
+        <xsl:variable name="ends" select="following-sibling::scene[@code != $code][1]/@at" />
+        <xsl:choose>
+          <xsl:when test="count($runs) = 1">
+            <xsl:call-template name="print-lines"><xsl:with-param name="lines" select="line" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:call-template>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:variable name="header">
+              <xsl:if test="position() &gt; 1">else </xsl:if>
+              <xsl:choose>
+                <xsl:when test="position() = last()" />
+                <xsl:when test="@at = 0"><xsl:value-of select="concat('if (', $scene-at, ' &lt; ', $ends, ')')" /></xsl:when>
+                <xsl:when test="$ends - 1 = @at"><xsl:value-of select="concat('if (', $scene-at, ' == ', @at, ')')" /></xsl:when>
+                <xsl:otherwise><xsl:value-of select="concat('if (', $scene-at, ' &gt;= ', @at, ' &amp;&amp; ', $scene-at, ' &lt; ', $ends, ')')" /></xsl:otherwise>
+              </xsl:choose>
+            </xsl:variable>
+            <xsl:call-template name="write-block">
+              <xsl:with-param name="header" select="normalize-space($header)" />
+              <xsl:with-param name="lines" select="line" />
+              <xsl:with-param name="indent" select="'&#9;&#9;&#9;'" />
+            </xsl:call-template>
+          </xsl:otherwise>
+        </xsl:choose>
+      </xsl:for-each>
+      <xsl:value-of select="concat('&#9;&#9;&#9;', $until, ' += ')" />
+      <xsl:call-template name="value"><xsl:with-param name="node" select="every" /></xsl:call-template>
+      <xsl:text>;&#10;&#9;&#9;}&#10;</xsl:text>
     </xsl:for-each>
   </xsl:template>
 </xsl:stylesheet>

@@ -77,6 +77,96 @@
        the scene has it, its timers wound up; a scene's own group's, each
        its own way too when the file gives one. -->
   <xsl:template name="squad-start-function">
+    <xsl:if test="count(. | $laned-squads) = count($laned-squads)"><xsl:call-template name="laned-start-functions" /></xsl:if>
+    <xsl:if test="count(. | $laned-squads) != count($laned-squads)"><xsl:call-template name="member-start-function" /></xsl:if>
+  </xsl:template>
+
+  <!-- startRaiders(): a squad in lanes, none in play as a scene starts;
+       revealRaider(lane): one let into a lane at its start, while the lane
+       has fewer in play than its members, as the scene has it, its timers
+       wound up. -->
+  <xsl:template name="laned-start-functions">
+    <xsl:variable name="squad" select="." />
+    <xsl:variable name="list"><xsl:call-template name="object-name" /></xsl:variable>
+    <xsl:variable name="one"><xsl:call-template name="cell-name" /></xsl:variable>
+    <xsl:value-of select="concat('&#10;// The ', @name, ' as a ', $scene-word, ' starts: none in play until a lane lets one in.&#10;function ')" />
+    <xsl:call-template name="start-name" />
+    <xsl:text>() {&#10;&#9;return [];&#10;}&#10;</xsl:text>
+    <xsl:variable name="counts" select="group[count(member) != count($squad/group[1]/member)]" />
+    <xsl:value-of select="concat('&#10;// One of the ', @name, ' into a lane at its start, while fewer than ')" />
+    <xsl:choose>
+      <xsl:when test="$counts">its own</xsl:when>
+      <xsl:otherwise><xsl:value-of select="count(group[1]/member)" /></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text> are in it.&#10;function </xsl:text>
+    <xsl:call-template name="reveal-name" />
+    <xsl:text>(lane) {&#10;&#9;const starts = { </xsl:text>
+    <xsl:for-each select="group">
+      <xsl:if test="position() &gt; 1">, </xsl:if>
+      <xsl:value-of select="concat(@name, ': ')" />
+      <xsl:call-template name="pair"><xsl:with-param name="of" select="position | $squad/position[not(current()/position)]" /><xsl:with-param name="self" select="." /></xsl:call-template>
+    </xsl:for-each>
+    <xsl:text> };&#10;</xsl:text>
+    <xsl:if test="$counts">
+      <xsl:text>&#9;const most = { </xsl:text>
+      <xsl:for-each select="group">
+        <xsl:if test="position() &gt; 1">, </xsl:if>
+        <xsl:value-of select="concat(@name, ': ', count(member))" />
+      </xsl:for-each>
+      <xsl:text> };&#10;</xsl:text>
+    </xsl:if>
+    <xsl:value-of select="concat('&#9;if (', $list, '.filter((each) =&gt; each.lane === lane).length &gt;= ')" />
+    <xsl:choose>
+      <xsl:when test="$counts">most[lane]</xsl:when>
+      <xsl:otherwise><xsl:value-of select="count(group[1]/member)" /></xsl:otherwise>
+    </xsl:choose>
+    <xsl:value-of select="concat(') { return; }&#10;&#9;const ', $one, ' = {&#10;&#9;&#9;lane,&#10;&#9;&#9;position: { ...starts[lane] },&#10;&#9;&#9;velocity: ')" />
+    <xsl:choose>
+      <xsl:when test="count(. | $sped-squads) = count($sped-squads)">
+        <xsl:value-of select="concat('{ ...', $scene-one, '().')" />
+        <xsl:call-template name="squad-column"><xsl:with-param name="what" select="'velocity'" /></xsl:call-template>
+        <xsl:text> }</xsl:text>
+      </xsl:when>
+      <xsl:otherwise><xsl:call-template name="pair"><xsl:with-param name="of" select="velocity" /><xsl:with-param name="self" select="$squad" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>,&#10;&#9;&#9;size: </xsl:text>
+    <xsl:choose>
+      <xsl:when test="count(. | $looked-squads) = count($looked-squads)">
+        <xsl:value-of select="concat('{ ...', $scene-one, '().')" />
+        <xsl:call-template name="squad-column"><xsl:with-param name="what" select="'size'" /></xsl:call-template>
+        <xsl:value-of select="concat(' },&#10;&#9;&#9;look: ', $scene-one, '().')" />
+        <xsl:call-template name="squad-column"><xsl:with-param name="what" select="'look'" /></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise><xsl:call-template name="size" /></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>,&#10;</xsl:text>
+    <xsl:for-each select="timers/timer">
+      <xsl:text>&#9;&#9;</xsl:text>
+      <xsl:call-template name="timer-name" />
+      <xsl:text>: </xsl:text>
+      <xsl:call-template name="value"><xsl:with-param name="node" select="every" /><xsl:with-param name="self" select="$squad" /></xsl:call-template>
+      <xsl:text>,&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:text>&#9;};&#10;</xsl:text>
+    <xsl:for-each select="group[timers/timer]">
+      <xsl:variable name="lane" select="." />
+      <xsl:text>&#9;if (lane === </xsl:text>
+      <xsl:call-template name="lane-name" />
+      <xsl:text>) { </xsl:text>
+      <xsl:for-each select="timers/timer">
+        <xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if>
+        <xsl:value-of select="concat($one, '.')" />
+        <xsl:call-template name="timer-name" />
+        <xsl:text> = </xsl:text>
+        <xsl:call-template name="value"><xsl:with-param name="node" select="every" /><xsl:with-param name="self" select="$lane" /></xsl:call-template>
+        <xsl:text>;</xsl:text>
+      </xsl:for-each>
+      <xsl:text> }&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:value-of select="concat('&#9;', $list, '.push(', $one, ');&#10;}&#10;')" />
+  </xsl:template>
+
+  <xsl:template name="member-start-function">
     <xsl:variable name="squad" select="." />
     <xsl:variable name="own-ways" select="boolean(member/velocity)" />
     <xsl:variable name="word"><xsl:call-template name="cell-word" /></xsl:variable>
@@ -239,4 +329,104 @@
     </xsl:choose>
   </xsl:template>
 
+
+  <!-- A squad in lanes at the window's edges: each in turn, its lane's
+       rules; one gone is spliced out where it is, the loop going on from
+       the same place. -->
+  <xsl:template name="lane-edges">
+    <xsl:variable name="one"><xsl:call-template name="cell-name" /></xsl:variable>
+    <xsl:variable name="list"><xsl:call-template name="object-name" /></xsl:variable>
+    <xsl:value-of select="concat('&#9;for (let at = 0; at &lt; ', $list, '.length;) {&#10;&#9;&#9;const ', $one, ' = ', $list, '[at];&#10;')" />
+    <xsl:for-each select="group/collisions/collision[@edge]">
+      <xsl:variable name="rule" select="." />
+      <xsl:variable name="in-lane">
+        <xsl:value-of select="concat($one, '.lane === ')" />
+        <xsl:call-template name="lane-name"><xsl:with-param name="lane" select="../.." /></xsl:call-template>
+      </xsl:variable>
+      <xsl:variable name="named">
+        <xsl:choose>
+          <xsl:when test="@edge = 'horizontal'"><edge>left</edge><edge>right</edge></xsl:when>
+          <xsl:otherwise><edge><xsl:value-of select="@edge" /></edge></xsl:otherwise>
+        </xsl:choose>
+      </xsl:variable>
+      <xsl:choose>
+        <xsl:when test="wrap">
+          <xsl:for-each select="exsl:node-set($named)/edge">
+            <xsl:variable name="line"><xsl:apply-templates select="$rule/wrap" mode="edge"><xsl:with-param name="of" select="concat($one, '.')" /><xsl:with-param name="edge" select="string(.)" /></xsl:apply-templates></xsl:variable>
+            <xsl:value-of select="concat('&#9;&#9;if (', $in-lane, ' &amp;&amp; ', substring-after($line, 'if ('), '&#10;')" />
+          </xsl:for-each>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:variable name="tests">
+            <xsl:for-each select="exsl:node-set($named)/edge">
+              <xsl:if test="position() &gt; 1"> || </xsl:if>
+              <xsl:choose>
+                <xsl:when test=". = 'top'"><xsl:value-of select="concat($one, '.position.y &lt; 0')" /></xsl:when>
+                <xsl:when test=". = 'bottom'"><xsl:value-of select="concat($one, '.position.y &gt; windowHeight - ', $one, '.size.y')" /></xsl:when>
+                <xsl:when test=". = 'left'"><xsl:value-of select="concat($one, '.position.x &lt; 0')" /></xsl:when>
+                <xsl:otherwise><xsl:value-of select="concat($one, '.position.x &gt; windowWidth - ', $one, '.size.x')" /></xsl:otherwise>
+              </xsl:choose>
+            </xsl:for-each>
+          </xsl:variable>
+          <xsl:variable name="body">
+            <xsl:for-each select="*">
+              <line>
+                <xsl:choose>
+                  <xsl:when test="self::die"><xsl:value-of select="concat($list, '.splice(at, 1);')" /></xsl:when>
+                  <xsl:otherwise><xsl:apply-templates select="." mode="do"><xsl:with-param name="self" select="$rule/../.." /><xsl:with-param name="who" select="$one" /></xsl:apply-templates></xsl:otherwise>
+                </xsl:choose>
+              </line>
+            </xsl:for-each>
+            <xsl:if test="die"><line>continue;</line></xsl:if>
+          </xsl:variable>
+          <xsl:call-template name="write-block">
+            <xsl:with-param name="header">
+              <xsl:value-of select="concat('if (', $in-lane, ' &amp;&amp; ')" />
+              <xsl:if test="count(exsl:node-set($named)/edge) &gt; 1">(</xsl:if>
+              <xsl:value-of select="$tests" />
+              <xsl:if test="count(exsl:node-set($named)/edge) &gt; 1">)</xsl:if>
+              <xsl:text>)</xsl:text>
+            </xsl:with-param>
+            <xsl:with-param name="lines" select="exsl:node-set($body)/line" />
+            <xsl:with-param name="indent" select="'&#9;&#9;'" />
+          </xsl:call-template>
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:for-each>
+    <xsl:text>&#9;&#9;++at;&#10;&#9;}&#10;</xsl:text>
+  </xsl:template>
+
+  <!-- A squad in lanes' timers: those of a lane, each of it its own. -->
+  <xsl:template name="lane-timer-lines">
+    <xsl:variable name="one"><xsl:call-template name="cell-name" /></xsl:variable>
+    <xsl:value-of select="concat('&#9;for (const ', $one, ' of ')" />
+    <xsl:call-template name="object-name" />
+    <xsl:text>) {&#10;</xsl:text>
+    <xsl:variable name="timed" select="group[timers/timer]" />
+    <xsl:for-each select="$timed">
+      <xsl:variable name="lines"><xsl:call-template name="timer-lines"><xsl:with-param name="who" select="$one" /></xsl:call-template></xsl:variable>
+      <xsl:variable name="lane"><xsl:call-template name="lane-name" /></xsl:variable>
+      <xsl:choose>
+        <xsl:when test="count($timed) = 1">
+          <xsl:value-of select="concat('&#9;&#9;if (', $one, '.lane !== ', $lane, ') { continue; }&#10;&#9;')" />
+          <xsl:call-template name="replace">
+            <xsl:with-param name="text" select="substring($lines, 1, string-length($lines) - 1)" />
+            <xsl:with-param name="from" select="'&#10;'" />
+            <xsl:with-param name="to" select="'&#10;&#9;'" />
+          </xsl:call-template>
+          <xsl:text>&#10;</xsl:text>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:value-of select="concat('&#9;&#9;if (', $one, '.lane === ', $lane, ') {&#10;&#9;&#9;')" />
+          <xsl:call-template name="replace">
+            <xsl:with-param name="text" select="substring($lines, 1, string-length($lines) - 1)" />
+            <xsl:with-param name="from" select="'&#10;'" />
+            <xsl:with-param name="to" select="'&#10;&#9;&#9;'" />
+          </xsl:call-template>
+          <xsl:text>&#10;&#9;&#9;}&#10;</xsl:text>
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:for-each>
+    <xsl:text>&#9;}&#10;</xsl:text>
+  </xsl:template>
 </xsl:stylesheet>

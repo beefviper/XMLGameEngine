@@ -205,7 +205,7 @@ TEST_CASE("the lowest lane goes round and round and fires bolts that take the ke
 	CHECK(bolts[0]->position.y >= raider.position.y + raider.size.y - 1.0f);
 
 	// One over a dome takes it.
-	Object& dome = keep.game.object("playing.domes.1");
+	Object& dome = keep.game.object("playing.domes.1.1");
 	bolts[0]->position = { dome.position.x + 10.0f, dome.position.y - bolts[0]->size.y - 2.0f };
 	keep.frames(2);
 	CHECK_FALSE(dome.isVisible);
@@ -332,5 +332,5 @@ TEST_CASE("the keys fire the posts, and Pause pauses over the keep drawn still",
 	engine.handleKeyReleased(KeyCode::Pause);
 	REQUIRE(game.getCurrentState().name == "paused");
 	CHECK(game.isStill(game.object("middlepost")));
-	CHECK(game.isStill(game.object("playing.domes.1")));
+	CHECK(game.isStill(game.object("playing.domes.1.1")));
 }
