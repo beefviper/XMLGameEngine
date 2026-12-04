@@ -103,7 +103,10 @@
           </xsl:when>
           <xsl:otherwise><xsl:value-of select="concat($window, ' / 2 - ')" /></xsl:otherwise>
         </xsl:choose>
+        <xsl:variable name="circle" select="($self/sprite | $self/parent::group/sprite)[1]/circle" />
         <xsl:choose>
+          <!-- a circle: its radius -->
+          <xsl:when test="$circle"><xsl:call-template name="value"><xsl:with-param name="node" select="$circle/radius" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="wrap" select="2" /></xsl:call-template></xsl:when>
           <xsl:when test="string(number($size)) != 'NaN'">
             <xsl:value-of select="$size div 2" />
             <xsl:if test="contains(string($size div 2), '.')">f</xsl:if>
@@ -397,6 +400,18 @@
 
   <!-- The object's own width (x) or height (y): its rectangle's, its
        block's, or its text's as measured. -->
+  <!-- 2 * ballradius: how far across a circle is. -->
+  <xsl:template name="circle-across">
+    <xsl:param name="circle" />
+    <xsl:param name="self" />
+    <xsl:param name="in" select="''" />
+    <xsl:variable name="radius"><xsl:call-template name="value"><xsl:with-param name="node" select="$circle/radius" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="wrap" select="3" /></xsl:call-template></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="string(number($radius)) != 'NaN'"><xsl:value-of select="2 * $radius" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('2 * ', $radius)" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <xsl:template name="own-size">
     <xsl:param name="self" />
     <xsl:param name="axis" />
@@ -413,6 +428,9 @@
           <xsl:with-param name="axis" select="$axis" />
           <xsl:with-param name="turned" select="count($self | $turners) = count($turners)" />
         </xsl:call-template>
+      </xsl:when>
+      <xsl:when test="$sprite/circle">
+        <xsl:call-template name="circle-across"><xsl:with-param name="circle" select="$sprite/circle" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /></xsl:call-template>
       </xsl:when>
       <xsl:when test="$sprite/rectangle">
         <xsl:variable name="one">

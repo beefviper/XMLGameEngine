@@ -128,6 +128,12 @@
   <xsl:template name="cell-type">
     <xsl:param name="grid" select="." />
     <xsl:choose>
+      <xsl:when test="count($grid | $member-lists) = count($member-lists)">
+        <xsl:choose>
+          <xsl:when test="$grid/member/sprite/*/color"><xsl:call-template name="record-name"><xsl:with-param name="object" select="$grid" /></xsl:call-template></xsl:when>
+          <xsl:otherwise>Thing</xsl:otherwise>
+        </xsl:choose>
+      </xsl:when>
       <xsl:when test="count($grid | $looking-grids) = count($looking-grids) or $grid/group/variables/variable or $grid/group/collisions/collision/play or $grid/variables/variable
           or $grid/collisions/collision/hole or $grid/timers/timer or count($grid | $revealed-grids) = count($revealed-grids) or count($grid | $squads) = count($squads) or count($grid | $loose-grids) = count($loose-grids)">
         <xsl:call-template name="record-name"><xsl:with-param name="object" select="$grid" /></xsl:call-template>

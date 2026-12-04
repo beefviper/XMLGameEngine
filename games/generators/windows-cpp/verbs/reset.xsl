@@ -13,6 +13,8 @@
   <!-- covered: bare, in an object's rule at an edge or on a key; naming an
        object that starts again, anywhere -->
   <xsl:template match="object/collisions/collision[@edge]/reset[not(@* or node())] | input/reset[not(@* or node())]" mode="covers" />
+  <!-- and bare in an object's rule on a touch: it starts again, startCueball() -->
+  <xsl:template match="object/collisions/collision[not(@edge)]/reset[not(@* or node())]" mode="covers" />
   <!-- and bare in a rule of a group of members that start still: each back
        where it started (its start, kept in its record) -->
   <xsl:template match="group[member][not(velocity or member/velocity)]/collisions/collision/reset[not(@* or node())]" mode="covers" />
@@ -50,6 +52,11 @@
     <xsl:param name="who" />
     <xsl:variable name="of" select="concat(substring($who, 2), '-&gt;')" />
     <xsl:value-of select="concat($of, 'position = ', $of, 'start;&#10;', $of, 'velocity = {};')" />
+  </xsl:template>
+
+  <xsl:template match="reset[not(@object)][parent::collision[not(@edge)]][not(ancestor::group)]" mode="touch">
+    <xsl:call-template name="start-name"><xsl:with-param name="object" select="ancestor::object[1]" /></xsl:call-template>
+    <xsl:text>();</xsl:text>
   </xsl:template>
 
   <xsl:template match="reset[not(@object)][ancestor::group[not(member)]]" mode="touch">

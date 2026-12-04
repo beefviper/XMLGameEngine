@@ -27,6 +27,9 @@
        piece; taking all of it away takes away each (Coral Keep's harpoons).
      * A piece with one look that a scene gives another look has a look
        named for each scene (Coral Keep's label, a wave's name each).
+     * A group of groups of members (not a grid) gives what it says to
+       each and goes; one of a single member is that member, a piece of
+       its own (Cue Ball's white ball beside its rack).
      * An object of a state from= a piece is the piece changed by it, as
        the engine merges them (Sparring's boxers); a piece only taken so
        goes. -->
@@ -52,6 +55,7 @@
       <xsl:when test="$game//group[group/group] or $game//map[cells]/object[not(@char)]
           or $game/game/objects/group[member][not(@name = $game//scenes/scene/objects/group/@name)]
           or $game//objects/group[group][not(member)][not(group[count(member) != 1 or group])]
+          or $game/game/states/state/objects/group[group][not(member)][not(group/group)][group[count(member) != 1]][not(.//rows or .//columns)]
           or $game//scenes/scene/objects/object[sprite][@name = $game/game/objects/object[count(sprite) = 1][not(sprite/@name)]/@name]
           or $game/game/states/state/objects/object[@from = $game/game/objects/object/@name]">
         <xsl:variable name="once"><xsl:apply-templates select="$game/node()" /></xsl:variable>
@@ -178,6 +182,30 @@
     </xsl:copy>
   </xsl:template>
 
+  <!-- a group of groups of members, not a grid, some of more than one:
+       each its own group, given what this one says, and one of a single
+       member that member, a piece of its own (Cue Ball's white ball and
+       its rack) -->
+  <xsl:template match="states/state/objects/group[group][not(member)][not(group/group)][group[count(member) != 1]][not(.//rows or .//columns)]">
+    <xsl:for-each select="group">
+      <xsl:variable name="whole">
+        <xsl:call-template name="given">
+          <xsl:with-param name="from" select=".." />
+        </xsl:call-template>
+      </xsl:variable>
+      <xsl:choose>
+        <xsl:when test="count(member) = 1">
+          <xsl:for-each select="exsl:node-set($whole)/group/member">
+            <xsl:call-template name="member-object">
+              <xsl:with-param name="from" select=".." />
+            </xsl:call-template>
+          </xsl:for-each>
+        </xsl:when>
+        <xsl:otherwise><xsl:copy-of select="$whole" /></xsl:otherwise>
+      </xsl:choose>
+    </xsl:for-each>
+  </xsl:template>
+
   <!-- This member, given what $from says, as an object. -->
   <xsl:template name="member-object">
     <xsl:param name="from" />
@@ -298,12 +326,12 @@
               </xsl:for-each>
             </xsl:copy>
           </xsl:when>
-          <!-- a rectangle of its own colour: the outer one's size -->
-          <xsl:when test="self::rectangle and $outer/rectangle">
+          <!-- a rectangle or a circle of its own colour: the outer one's size -->
+          <xsl:when test="(self::rectangle and $outer/rectangle) or (self::circle and $outer/circle)">
             <xsl:variable name="own" select="." />
             <xsl:copy>
               <xsl:copy-of select="@*" />
-              <xsl:for-each select="$outer/rectangle/*">
+              <xsl:for-each select="$outer/*[name() = name(current())]/*">
                 <xsl:if test="not($own/*[name() = name(current())])">
                   <xsl:copy-of select="." />
                 </xsl:if>

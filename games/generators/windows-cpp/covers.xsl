@@ -77,6 +77,14 @@
   <xsl:template match="group/collisions/collision[not(@edge)]" mode="covers" priority="2">
     <xsl:variable name="grid" select="ancestor::group[parent::objects]" />
     <xsl:choose>
+      <!-- a list's rule (tables.xsl) on things or lists, by class or name -->
+      <xsl:when test="count(../.. | $member-lists) = count($member-lists)">
+        <xsl:if test="@*[not(local-name() = 'class' or local-name() = 'object')] or (@class and @object) or (die and (knock or bounce))
+            or not(($things | $member-lists)[(@class | parent::group/@class) = current()/@class or @name = current()/@object])">
+          <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;collision&gt; of a list other than on things or lists by class or name, dying only where it does nothing to them'" /></xsl:call-template>
+        </xsl:if>
+        <xsl:apply-templates select="*" mode="covers" />
+      </xsl:when>
       <xsl:when test="count($grid | $grids) = count($grids) and @object and $things[@name = current()/@object] and *[last()][self::die] and not(ancestor::group[2])">
         <xsl:apply-templates select="@* | * | text()" mode="covers" />
       </xsl:when>
@@ -256,7 +264,7 @@
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'an axis other than mouse.x or pad1.x steering a thing by &lt;track /&gt;'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
-  <xsl:template match="centered[offset and *[not(self::offset)]] | centered[count(*[not(self::offset)]) &gt; 1] | centered[not(ancestor::*[sprite][1]/sprite/rectangle or ancestor::*[sprite][1]/sprite/text or ancestor::*[sprite][1]/sprite/bitmap)]" mode="covers" priority="2">
+  <xsl:template match="centered[offset and *[not(self::offset)]] | centered[count(*[not(self::offset)]) &gt; 1] | centered[not(ancestor::*[sprite][1]/sprite/rectangle or ancestor::*[sprite][1]/sprite/text or ancestor::*[sprite][1]/sprite/bitmap or ancestor::*[sprite][1]/sprite/circle)]" mode="covers" priority="2">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;centered&gt; other than on a rectangle, a text or a picture, on the window or on a value'" /></xsl:call-template>
   </xsl:template>
   <xsl:template match="group[not(member) and not(sprite/text)][(columns &gt; 1 and position/x//centered) or (rows &gt; 1 and position/y//centered)]" mode="covers" priority="3">
@@ -393,7 +401,7 @@
 
   <!-- No more than so many of a grid's cells left, the grid by name or class. -->
   <xsl:template match="condition/remaining" mode="covers" priority="2">
-    <xsl:if test="(not($grids[@name = current()/../@object] or $grids[@class = current()/../@class]) and not(($chain-lists | $squads)[@class = current()/../@class] and normalize-space(.) = '0'))
+    <xsl:if test="(not($grids[@name = current()/../@object] or $grids[@class = current()/../@class]) and not(($chain-lists | $squads)[@class = current()/../@class] and normalize-space(.) = '0') and not($member-lists[@name = current()/../@object] and normalize-space(.) = '0'))
         or (../@class and ../@object) or string(number(.)) = 'NaN'">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;remaining&gt; other than of a grid'" /></xsl:call-template>
     </xsl:if>
@@ -859,6 +867,31 @@
   </xsl:template>
   <xsl:template match="map/group/actions/action/condition" mode="covers" priority="2">
     <xsl:apply-templates select="*" mode="covers" />
+  </xsl:template>
+
+  <!-- Things on a table (tables.xsl): a circle of a radius and a colour on
+       an object or a list; a member of a list in its own colour, or a
+       rectangle of its own size; the cloth's drag and a mass, each a number
+       or a game number. -->
+  <xsl:template match="sprite/circle | circle/radius | circle/color" mode="covers">
+    <xsl:choose>
+      <xsl:when test="self::circle and not(../parent::object or ../parent::group[count(. | $member-lists) = count($member-lists)])">
+        <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;circle&gt; other than on an object or a list'" /></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="@* | * | text()" mode="covers" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="member/sprite[not(@*) and count(*) = 1][../../sprite]
+      [circle[not(@*) and count(*) = 1 and color] or rectangle[not(@*) and not(*[not(self::width or self::height or self::color)])]]" mode="covers" priority="3">
+    <xsl:choose>
+      <xsl:when test="count(../.. | $member-lists) = count($member-lists)"><xsl:apply-templates select="*/*" mode="covers" /></xsl:when>
+      <xsl:otherwise><xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;sprite&gt; of a member'" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="object/drag | object/mass | group[member]/drag | group[member]/mass" mode="covers">
+    <xsl:if test="@* or * or not(string(number(.)) != 'NaN' or /game/variables/variable[@name = normalize-space(current())])">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;', local-name(), '&gt; other than a number or a game number')" /></xsl:call-template>
+    </xsl:if>
   </xsl:template>
 
   <!-- The parts covered: the game, its window and numbers, its states of

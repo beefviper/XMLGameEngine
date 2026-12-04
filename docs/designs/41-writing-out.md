@@ -379,3 +379,21 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **Whole against whole.** `wins` is met only by `points`, a whole number, so it is written `constexpr int`; as a float the test warned.
 - **Merging is the writer's job.** The engine merges `from=` as it loads; written out, the merged object is what a person would have typed, so `prepare.xsl` does the same merge before anything else sees it. Hitboxes are the one part replaced whole, as boxer 2's sides are the other way about.
 - **Flipping is drawing.** Boxer 2's pictures are boxer 1's flipped. Reversing each row once at the top of the file reads plainer than a flip at every draw, and keeps `pixels` one function.
+
+## What Cue Ball added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A group of groups, one inner group a single named member | a thing of its own (`cueball`) and a list of the rest (`rack`) |
+| A group of unnamed members | a `std::vector` started from a table, a record with a look if the members have their own colours |
+| `<circle>` with `<radius>` | a thing as wide as it is round, drawn as a disc, its touch by distance (`touchingRound`) |
+| `<drag>` on a group | the speed of each ball kept by `std::pow(0.5f, elapsed / cloth)` each frame |
+| `<knock />` with `<mass>` | `knock(cueball, 1, ball, 1)`, sharing along the line through the touch; a thing with no mass knocks as `0`, as heavy as can be |
+| A list's rule against a class | a loop by number over the list, `die` taking the ball out and going on with the next |
+| A list's rule against itself | each pair met once, `next = at + 1` |
+| `<reset />` in a thing's rule | `startCueball();` |
+| `<remaining>` of a list | `rack.empty()` |
+
+- **A name the generator has.** The numbers `ball`, `pocket` and `tip` met names the written game makes for the things themselves; they are `ballradius`, `pocketradius` and `tipradius` now, which also says what they are.
+- **One pair, met once.** The engine meets ball against ball from both sides and knocks once; a writer loops over each pair a single time, so the knock is written once and needs no guard.
+- **Dying only where it does nothing to them.** A list rule may `<die />`, but not when the same rule knocks or bounces the other: taking a ball out halfway through a pair would leave the other's half undone. Cue Ball's pockets only score and take the ball, so it is never met.

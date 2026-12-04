@@ -70,7 +70,10 @@
 
   <!-- every object and member in the game, the pieces the scenes take and
        the shared ones first, in the file's order; not what is fired -->
-  <xsl:variable name="everything" select="$taken | /game/states/objects/object | $states/objects/object | $states/objects/group/member" />
+  <xsl:variable name="everything" select="$taken | /game/states/objects/object | $states/objects/object | $states/objects/group[count(. | $member-lists) != count($member-lists)]/member" />
+  <!-- groups of members with no names of their own, shapes at places of
+       the file's: a list of them (Cue Ball's cushions, pockets and rack) -->
+  <xsl:variable name="member-lists" select="$states/objects/group[member][not(member/@name)][(sprite | member/sprite)/*[self::rectangle or self::circle]]" />
 
   <!-- the names commands change: set, inc and dec say a variable, copy into one -->
   <xsl:variable name="written" select="//set/@variable | //inc/@variable | //dec/@variable | //copy/@into" />
@@ -85,7 +88,7 @@
 
   <!-- Things: rectangles or pictures that move, meet, count or are put
        somewhere, in the file's order. -->
-  <xsl:variable name="things" select="$everything[(sprite | parent::group/sprite)[1][rectangle or bitmap]]
+  <xsl:variable name="things" select="$everything[(sprite | parent::group/sprite)[1][rectangle or bitmap or circle]]
       [velocity or collisions or actions or variables or timers
        or parent::group[velocity or collisions or actions or variables]
        or (@class | parent::group/@class) = $met-classes

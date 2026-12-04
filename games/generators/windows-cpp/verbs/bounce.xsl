@@ -12,6 +12,12 @@
   <xsl:template match="collision[@edge]/bounce[not(@* or node())]" mode="covers" />
   <!-- and bare, in an object's rule on a touch -->
   <xsl:template match="object/collisions/collision[not(@edge)]/bounce[not(@* or node())]" mode="covers" />
+  <!-- and bare, in a list's rule on a touch -->
+  <xsl:template match="group[member]/collisions/collision[not(@edge)]/bounce[not(@* or node())]" mode="covers">
+    <xsl:if test="count(../../.. | $member-lists) != count($member-lists)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;bounce&gt; in &lt;collision&gt;'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
 
   <xsl:template match="bounce" mode="touch">
     <xsl:param name="who" />

@@ -103,6 +103,7 @@ namespace
     <xsl:call-template name="namespace-name" />
     <xsl:text>;&#10;</xsl:text>
     <xsl:call-template name="color-constants" />
+    <xsl:call-template name="list-color-constants" />
     <xsl:if test="$painted">
       <xsl:text>
 	// A picture's colours: a letter's own, or the rest's.
@@ -163,7 +164,7 @@ namespace
 		}
 </xsl:text>
       </xsl:if>
-      <xsl:if test="$cell-maps//circle">
+      <xsl:if test="$cell-maps//circle or $things/sprite/circle or $member-lists/sprite/circle">
         <xsl:text>
 		void disc(sf::Vector2f middle, float radius, sf::Color color = sf::Color::White)
 		{
@@ -952,6 +953,7 @@ int main(</xsl:text>
           </xsl:otherwise>
         </xsl:choose>
       </xsl:when>
+      <xsl:when test="count(. | $member-lists) = count($member-lists)"><xsl:call-template name="list-draw-lines" /></xsl:when>
       <xsl:when test="self::group[member]">
         <xsl:for-each select="member"><xsl:call-template name="draw-lines" /></xsl:for-each>
       </xsl:when>
@@ -1060,6 +1062,15 @@ int main(</xsl:text>
             <line><xsl:call-template name="pixels-call"><xsl:with-param name="looks" select="exsl:node-set($looks)/look" /><xsl:with-param name="thing" select="concat('game.', $thing)" /></xsl:call-template></line>
           </xsl:otherwise>
         </xsl:choose>
+      </xsl:when>
+      <xsl:when test="count(. | $things) = count($things) and $sprite/circle">
+        <!-- a disc as wide as its box -->
+        <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
+        <line>
+          <xsl:value-of select="concat(substring-before($box, 'box('), 'disc(game.', $thing, '.position + game.', $thing, '.size / 2.0f, game.', $thing, '.size.x / 2, ')" />
+          <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space($sprite/circle/color)" /></xsl:call-template>
+          <xsl:text>);</xsl:text>
+        </line>
       </xsl:when>
       <xsl:when test="count(. | $things) = count($things)">
         <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
