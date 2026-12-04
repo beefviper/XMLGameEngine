@@ -12,8 +12,8 @@
 // compiles it. The windows-cpp target (games/generators/windows-cpp) writes
 // volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall,
 // snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings,
-// rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball and
-// tankduel,
+// rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball,
+// tankduel and speedway,
 // web-js the same as a page of plain JavaScript each, and web-asm what
 // engine-cpp does for a web page.
 
@@ -315,7 +315,7 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	// main.cpp takes in the game's namespace whole, so a parameter named as a
 	// constant hides it: MSVC warns (C4459), GCC and Clang do not
 	const std::regex constant(R"(constexpr \S+ (\w+) =)");
-	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel" })
+	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel", "speedway" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_names_" + game);
@@ -336,9 +336,9 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	}
 }
 
-TEST_CASE("windows-cpp writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings, rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball and tankduel as stand-alone SFML games", "[generate]")
+TEST_CASE("windows-cpp writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings, rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball, tankduel and speedway as stand-alone SFML games", "[generate]")
 {
-	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel" })
+	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel", "speedway" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_" + game);
@@ -403,7 +403,7 @@ TEST_CASE("windows-cpp lists every part of a game it has no words for yet, then 
 	CHECK_FALSE(fs::exists(folder.path / "out"));
 }
 
-TEST_CASE("web-js writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings, rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball and tankduel as one page of plain JavaScript each that names nothing of the engine", "[generate]")
+TEST_CASE("web-js writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings, rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball, tankduel and speedway as one page of plain JavaScript each that names nothing of the engine", "[generate]")
 {
 	// a line or two of each, in the page's own words
 	const std::map<std::string, std::vector<std::string>> lines{
@@ -663,8 +663,18 @@ TEST_CASE("web-js writes volley_min, volley, brickbat, cometrun, embers, hedgeho
 			"\t\tif (touchingAny(shell1, walls)) { shell1s.splice(shell1s.indexOf(shell1), 1); }",
 			"\t\t\tknock(tank2, 1, shell1, 1);",
 			"\tconst clear = Math.min((tank1.size.x + 4) / 2 / Math.abs(way.x), (tank1.size.y + 4) / 2 / Math.abs(way.y)); // just clear of tank1" } },
+		{ "speedway", {
+			"\tconst p1Ground = groundUnder(p1, { drag: tarmac, grip: hold });",
+			"\tgrip(p1, p1.heading, p1Ground.grip, elapsed);",
+			"\tcase \"o\": return { drag: 2.3, grip: 0.57 }; // oil",
+			"\tfollow(cpu1, outerPath, elapsed);",
+			"\t\tlegLeft: { ...outerPath.legs[0] }, // how far it has still to go on that leg",
+			"\tif (sHeld || pad1DownHeld) { speedUp(p1, (0 - brake) * elapsed); }",
+			"\t\t\tbounce(p1, wall, 0.4);",
+			"\t\tknock(p1, 1, p2, 1, 0.5);",
+			"\tdrawTrack();" } },
 	};
-	const std::map<std::string, std::string> titles{ { "volley_min", "Volley" }, { "volley", "Volley" }, { "brickbat", "Brickbat" }, { "cometrun", "Comet Run" }, { "embers", "Embers" }, { "hedgehop", "Hedgehop" }, { "lilyrun", "Lily Run" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" }, { "minefield", "Minefield" }, { "subhunt", "Sub Hunt" }, { "mossworm", "Mossworm" }, { "junkstorm", "Junk Storm" }, { "nightwings", "Night Wings" }, { "rockfall", "Rockfall" }, { "flaklanes", "Flak Lanes" }, { "coralkeep", "Coral Keep" }, { "skyshield", "Sky Shield" }, { "snowhouse", "Snow House" }, { "sparring", "Sparring" }, { "cueball", "Cue Ball" }, { "tankduel", "Tank Duel" } };
+	const std::map<std::string, std::string> titles{ { "volley_min", "Volley" }, { "volley", "Volley" }, { "brickbat", "Brickbat" }, { "cometrun", "Comet Run" }, { "embers", "Embers" }, { "hedgehop", "Hedgehop" }, { "lilyrun", "Lily Run" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" }, { "minefield", "Minefield" }, { "subhunt", "Sub Hunt" }, { "mossworm", "Mossworm" }, { "junkstorm", "Junk Storm" }, { "nightwings", "Night Wings" }, { "rockfall", "Rockfall" }, { "flaklanes", "Flak Lanes" }, { "coralkeep", "Coral Keep" }, { "skyshield", "Sky Shield" }, { "snowhouse", "Snow House" }, { "sparring", "Sparring" }, { "cueball", "Cue Ball" }, { "tankduel", "Tank Duel" }, { "speedway", "Speedway" } };
 	for (const auto& [game, wanted] : lines)
 	{
 		INFO(game);
@@ -716,7 +726,7 @@ TEST_CASE("web-js lists every part of a game it has no words for yet, then stops
 TEST_CASE("the games windows-cpp and web-js cover: the rest stop with their list", "[.long][generate]")
 {
 	// A line here for each game they learn to write (plan A5).
-	const std::set<std::string> covered{ "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel" };
+	const std::set<std::string> covered{ "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel", "speedway" };
 
 	for (const std::string target : { "windows-cpp", "web-js" })
 	{

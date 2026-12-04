@@ -10,7 +10,7 @@
 
   <!-- covered: bare, in a rule of a thing, a list or named members on a
        table, on things, lists or what is fired of one mass -->
-  <xsl:template match="collision[not(@edge)]/knock[not(@* or node())]" mode="covers">
+  <xsl:template match="collision[not(@edge)]/knock[not(@* or *)]" mode="covers">
     <xsl:variable name="owner" select="../../.." />
     <xsl:variable name="targets" select="($things | $member-lists | $fired)[generate-id() != generate-id($owner)][(@class | parent::group/@class) = current()/../@class or @name = current()/../@object] | $owner[@class = current()/../@class]" />
     <xsl:variable name="mass" select="string(($targets[1]/mass | $targets[1]/parent::group/mass)[1])" />
@@ -29,6 +29,13 @@
     <xsl:call-template name="mass"><xsl:with-param name="of" select="$self" /></xsl:call-template>
     <xsl:value-of select="concat(', ', $other, ', ')" />
     <xsl:call-template name="mass"><xsl:with-param name="of" select="$target" /></xsl:call-template>
+    <xsl:if test="$knock-bounces">
+      <xsl:text>, </xsl:text>
+      <xsl:choose>
+        <xsl:when test="normalize-space(.) != ''"><xsl:call-template name="value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /></xsl:call-template></xsl:when>
+        <xsl:otherwise>1</xsl:otherwise>
+      </xsl:choose>
+    </xsl:if>
     <xsl:text>);</xsl:text>
   </xsl:template>
 </xsl:stylesheet>

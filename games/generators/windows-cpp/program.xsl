@@ -342,6 +342,7 @@ namespace
     <xsl:for-each select="$squads[generate-id() = $squad-types[not(. = preceding-sibling::s)]/@id][count(. | $drawn-squads) = count($drawn-squads)]">
       <xsl:call-template name="squad-drawings" />
     </xsl:for-each>
+    <xsl:call-template name="track-drawings" />
     <xsl:if test="$screens">
       <xsl:call-template name="draw-functions" />
     </xsl:if>
@@ -793,6 +794,12 @@ int main(</xsl:text>
       </xsl:when>
       <xsl:when test="count(. | $squads) = count($squads)">
         <xsl:call-template name="squad-draw-lines" />
+      </xsl:when>
+      <xsl:when test="count(. | $ground-maps) = count($ground-maps)">
+        <line>
+          <xsl:call-template name="camel"><xsl:with-param name="name" select="concat('draw ', @name)" /></xsl:call-template>
+          <xsl:value-of select="concat('(', $canvas-name, ');')" />
+        </line>
       </xsl:when>
       <xsl:when test="self::map">
         <xsl:call-template name="map-draw-lines" />

@@ -63,7 +63,8 @@
   <xsl:variable name="steering" select="($everything | $squads)/timers/timer/*[self::chase or self::aim]" />
   <xsl:variable name="fired-touchers" select="$fired[collisions/collision[not(@edge)][not(@class = $map-lists/@class)] or @name = $on-fired/@object or @class = $on-fired/@class]" />
   <!-- things with timers, and grids whose cells each have them -->
-  <xsl:variable name="timed" select="$things[timers/timer]" />
+  <!-- (a timer that only sends a thing round its path again is the path's: tracks.xsl) -->
+  <xsl:variable name="timed" select="$things[timers/timer[not(follow)]]" />
   <xsl:variable name="timed-cells" select="$grids[timers/timer] | $squads[timers/timer]" />
   <xsl:variable name="timed-lanes" select="$laned-squads[group/timers/timer]" />
   <!-- what has a timer of its own that goes off once: each its time left -->
@@ -106,9 +107,11 @@
   <!-- sounds that loop while a key is held (Tank Duel's engines): engineSounding() -->
   <xsl:variable name="looped" select="/game/sounds/sound[loop][@name = //action/play/@sound]" />
   <xsl:variable name="thrusts" select="boolean($things/actions/action/thrust | $things/parent::group/actions/action/thrust)" />
-  <xsl:variable name="uses-angles" select="boolean($everything//sine | $everything//cosine | $deflects | $turners//fire | $turners/parent::group//fire) or $thrusts" />
+  <xsl:variable name="uses-angles" select="boolean($everything//sine | $everything//cosine | $deflects | $turners//fire | $turners/parent::group//fire | $grippers) or $thrusts" />
   <xsl:variable name="styles" select="/game/styles/style[@name = ($texts | $text-rows | $map-lists)/sprite/text/@style]" />
   <xsl:variable name="touch-bounces" select="$played/objects/object/collisions/collision[not(@edge)]/bounce | $member-lists/collisions/collision[not(@edge)]/bounce | $table-owners/parent::group/collisions/collision[not(@edge)]/bounce" />
+  <!-- bounces that keep a share of the speed (Speedway's barriers): bounce(car, wall, 0.4) -->
+  <xsl:variable name="bounce-shares" select="$touch-bounces[normalize-space(.) != '']" />
   <!-- the mouse, or pad 1's stick, steering a thing across: mouse() -->
   <xsl:variable name="mouse-input" select="$states/inputs//input[@axis = 'mouse.x' or @axis = 'pad1.x'][not(trigger/@object = $map-pieces/@name)]" />
   <!-- the mouse pointing a piece of a map to a cell: mouse(at) -->
@@ -174,6 +177,7 @@ const windowWidth = </xsl:text>
     </xsl:for-each>
     <xsl:call-template name="flipped-pictures" />
     <xsl:if test="$cell-maps"><xsl:call-template name="map-constants" /></xsl:if>
+    <xsl:call-template name="track-constants" />
     <xsl:if test="$scenes"><xsl:call-template name="scene-table" /></xsl:if>
     <xsl:for-each select="$started">
       <xsl:choose>
@@ -514,7 +518,7 @@ function wayToNearest(thing, list) {
 }
 </part>
       </xsl:if>
-      <xsl:if test="$steering[ancestor::*[heading]]">
+      <xsl:if test="$steering[ancestor::*[heading]] or $followers">
         <part>// The heading a way points: degrees clockwise from straight up.
 function headingOf(way) { return Math.atan2(way.x, -way.y) * 180 / Math.PI; }
 </part>
@@ -578,7 +582,23 @@ function touchingPixels(thing, picture, other) {
 </part>
       </xsl:if>
       <xsl:call-template name="table-helpers" />
-      <xsl:if test="$touch-bounces">
+      <xsl:call-template name="track-helpers" />
+      <xsl:if test="$bounce-shares">
+        <part>// Off the side of `other` it hit, if it is going into it: its speed into
+// that side turned round, keeping `share` of it.
+function bounce(thing, other, share) {
+	const apart = {
+		x: thing.position.x + thing.size.x / 2 - (other.position.x + other.size.x / 2),
+		y: thing.position.y + thing.size.y / 2 - (other.position.y + other.size.y / 2),
+	};
+	const reach = { x: (thing.size.x + other.size.x) / 2, y: (thing.size.y + other.size.y) / 2 };
+	if (reach.x - Math.abs(apart.x) &lt; reach.y - Math.abs(apart.y)) {
+		if ((apart.x &lt; 0) === (thing.velocity.x &gt; 0)) { thing.velocity.x *= -share; }
+	} else if ((apart.y &lt; 0) === (thing.velocity.y &gt; 0)) { thing.velocity.y *= -share; }
+}
+</part>
+      </xsl:if>
+      <xsl:if test="$touch-bounces and not($bounce-shares)">
         <part>// Off the side of `other` it hit: its speed into that side turned round.
 function bounce(thing, other) {
 	const apart = {
@@ -733,6 +753,7 @@ function deflect(thing, other, degrees) {
       <xsl:value-of select="normalize-space((heading | parent::group/heading)[last()])" />
       <xsl:text>, // degrees clockwise from straight up&#10;</xsl:text>
     </xsl:if>
+    <xsl:call-template name="follower-start" />
     <xsl:if test="timers/timer/aim"><xsl:text>&#9;&#9;aim: { x: 0, y: -1 }, // the way what it fires goes&#10;</xsl:text></xsl:if>
     <xsl:if test="count(. | $fliers) = count($fliers)">
       <xsl:text>&#9;&#9;hop: { x: 0, y: 0 }, // the hop under way, the whole of it&#10;</xsl:text>
@@ -743,7 +764,7 @@ function deflect(thing, other, degrees) {
     <xsl:for-each select="exsl:node-set($parts)/part">
       <xsl:value-of select="concat('&#9;&#9;', ., ',&#10;')" />
     </xsl:for-each>
-    <xsl:for-each select="timers/timer">
+    <xsl:for-each select="timers/timer[not(follow)]">
       <xsl:text>&#9;&#9;</xsl:text>
       <xsl:call-template name="timer-name" />
       <xsl:text>: </xsl:text>
@@ -1393,6 +1414,7 @@ function key(code, pressed) {
       <xsl:text>&#10;</xsl:text>
     </xsl:if>
     <xsl:variable name="going" select="$things[count(. | $dying) = count($dying) and (velocity or count(. | $moved) = count($moved))]" />
+    <xsl:call-template name="track-lines" />
     <xsl:call-template name="drag-lines" />
     <xsl:variable name="moves" select="$things or $moving-grids or $fired or $rolling-lists" />
     <xsl:if test="$moves">
@@ -2538,7 +2560,7 @@ function key(code, pressed) {
     <xsl:param name="thing" />
     <xsl:param name="other" />
     <xsl:choose>
-      <xsl:when test="$object/collisions/type = 'pixel'">
+      <xsl:when test="$object/collisions/type = 'pixel' and not($object/heading)">
         <xsl:value-of select="concat('touchingPixels(', $thing, ', ')" />
         <xsl:call-template name="picture-name"><xsl:with-param name="bitmap" select="$pictures[@name = $object/sprite/bitmap/@from]" /></xsl:call-template>
         <xsl:value-of select="concat(', ', $other, ')')" />
@@ -3101,6 +3123,7 @@ function box(x, y, width, height, color = "white") {
 </xsl:text>
     <xsl:call-template name="map-draw-helpers" />
     <xsl:call-template name="table-draw-helpers" />
+    <xsl:call-template name="track-drawings" />
     <xsl:if test="$painted">
       <xsl:if test="$colored-pictures">
         <xsl:text>
@@ -3407,6 +3430,12 @@ function draw() {
       </xsl:when>
       <xsl:when test="count(. | $squads) = count($squads)">
         <xsl:call-template name="squad-draw-lines" />
+      </xsl:when>
+      <xsl:when test="count(. | $ground-maps) = count($ground-maps)">
+        <line>
+          <xsl:call-template name="camel"><xsl:with-param name="name" select="concat('draw ', @name)" /></xsl:call-template>
+          <xsl:text>();</xsl:text>
+        </line>
       </xsl:when>
       <xsl:when test="self::map">
         <xsl:call-template name="map-draw-lines" />

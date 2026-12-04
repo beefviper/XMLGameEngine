@@ -148,11 +148,11 @@
           </variables>
         </object>
         <object name="lap1shown">
-          <sprite><text style="hud"><content>PLAYER 1  LAP</content><number>p1.lap</number><content>OF 3</content><color>orange</color></text></sprite>
+          <sprite><text style="hud"><content>PLAYER 1  LAP </content><number>p1.lap</number><content> OF 3</content><color>orange</color></text></sprite>
           <position><x>20</x><y>10</y></position>
         </object>
         <object name="lap2shown">
-          <sprite><text style="hud"><content>PLAYER 2  LAP</content><number>p2.lap</number><content>OF 3</content><color>cyan</color></text></sprite>
+          <sprite><text style="hud"><content>PLAYER 2  LAP </content><number>p2.lap</number><content> OF 3</content><color>cyan</color></text></sprite>
           <position><x>560</x><y>10</y></position>
         </object>
 

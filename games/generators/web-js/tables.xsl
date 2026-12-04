@@ -23,7 +23,7 @@
     exclude-result-prefixes="exsl">
 
   <!-- things and lists the cloth slows -->
-  <xsl:variable name="dragged" select="$things[drag or parent::group/drag] | $member-lists[drag]" />
+  <xsl:variable name="dragged" select="$things[drag or parent::group/drag][count(. | $grippers) != count($grippers)] | $member-lists[drag]" />
   <!-- lists that move: slowed, knocked or with rules of their own -->
   <xsl:variable name="rolling-lists" select="$member-lists[drag or mass or velocity or collisions/collision]" />
   <!-- things whose rules meet a list or knock, or that have a mass -->
@@ -34,6 +34,8 @@
   <xsl:variable name="tables" select="boolean($table-owners or $ruled-lists)" />
   <!-- whether anything on the table knocks: knock() -->
   <xsl:variable name="knocks" select="boolean(($table-owners | $table-owners/parent::group | $ruled-lists)/collisions/collision/knock)" />
+  <!-- knocks that say how bouncy: knock(p1, 1, p2, 1, 0.5) -->
+  <xsl:variable name="knock-bounces" select="($table-owners | $table-owners/parent::group | $ruled-lists)/collisions/collision/knock[normalize-space(.) != '']" />
 
   <!-- Whether a thing or a list touches as a circle. -->
   <xsl:template name="round">
@@ -87,6 +89,10 @@
   <!-- startRack(): the list as the file has it, each where it says, its own
        size and its colour's look, or the group's. -->
   <xsl:template name="list-start-function">
+    <xsl:if test="parent::map"><xsl:call-template name="ground-walls-start" /></xsl:if>
+    <xsl:if test="not(parent::map)"><xsl:call-template name="list-start-from-file" /></xsl:if>
+  </xsl:template>
+  <xsl:template name="list-start-from-file">
     <xsl:variable name="list" select="." />
     <xsl:variable name="looks" select="boolean(member/sprite/*/color)" />
     <xsl:value-of select="concat('&#10;// The ', @name, ', each where the file puts it.&#10;function ')" />
@@ -344,13 +350,18 @@ function touchingRound(a, b) {
 </part>
     </xsl:if>
     <xsl:if test="$knocks">
+      <!-- with a bounciness when some knock says how bouncy (Speedway's cars) -->
+      <xsl:variable name="bouncy" select="boolean($knock-bounces)" />
+      <xsl:variable name="e"><xsl:if test="$bouncy">bounciness * </xsl:if></xsl:variable>
       <part>// Two things that meet, as round ones: first put apart where they went
 // into each other, the lighter moved more, then, if they are closing, what
 // each carries along the line through their middles shared out as balls
 // do, so a straight hit stops one dead and sends the other on. A mass of 0
 // is as heavy as can be: never moved, it sends the other off at up to
-// twice its own speed.
-function knock(a, aMass, b, bMass) {
+// twice its own speed.<xsl:if test="$bouncy"><xsl:text>
+// `bounciness`, 0 to 1, is how much of their closing speed they part at:
+// 1 is pool balls, 0 sends them on together.</xsl:text></xsl:if><xsl:text>
+function knock(a, aMass, b, bMass</xsl:text><xsl:if test="$bouncy">, bounciness</xsl:if><xsl:text>) {
 	const apart = { x: middleOf(b).x - middleOf(a).x, y: middleOf(b).y - middleOf(a).y };
 	const distance = Math.hypot(apart.x, apart.y);
 	if (distance === 0) { return; }
@@ -373,17 +384,17 @@ function knock(a, aMass, b, bMass) {
 	let bAfter = bAlong;
 	if (aMass &gt; 0 &amp;&amp; bMass &gt; 0) {
 		const carried = aMass * aAlong + bMass * bAlong;
-		aAfter = (carried - bMass * closing) / (aMass + bMass);
-		bAfter = (carried + aMass * closing) / (aMass + bMass);
+		aAfter = (carried - bMass * </xsl:text><xsl:value-of select="$e" /><xsl:text>closing) / (aMass + bMass);
+		bAfter = (carried + aMass * </xsl:text><xsl:value-of select="$e" /><xsl:text>closing) / (aMass + bMass);
 	}
-	else if (bMass &gt; 0) { bAfter = aAlong + closing; }
-	else if (aMass &gt; 0) { aAfter = bAlong - closing; }
+	else if (bMass &gt; 0) { bAfter = aAlong + </xsl:text><xsl:value-of select="$e" /><xsl:text>closing; }
+	else if (aMass &gt; 0) { aAfter = bAlong - </xsl:text><xsl:value-of select="$e" /><xsl:text>closing; }
 	a.velocity.x += way.x * (aAfter - aAlong);
 	a.velocity.y += way.y * (aAfter - aAlong);
 	b.velocity.x += way.x * (bAfter - bAlong);
 	b.velocity.y += way.y * (bAfter - bAlong);
 }
-</part>
+</xsl:text></part>
     </xsl:if>
   </xsl:template>
 

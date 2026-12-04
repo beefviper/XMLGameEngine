@@ -414,3 +414,19 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **A turned picture touches by its box.** The file says `<type>pixel</type>` so a turned tank meets a log where it is drawn. Written out, its box is the one any turn fits in, and a tank stops a little short of a log at a slant. Pixels turned with the picture would be exact; no game has needed it yet.
 - **A shot just clear of its box.** The engine fires from the nose, half the tank's size out, and lets the pixels keep a shell off its own tank. A box is bigger than the tank's lit pixels, so the written shell starts just clear of the box, the way it points (`clear`), or it would hit its own tank at a slant.
 - **Thrust keeps the speed.** What the keys `<move>` is still each frame until a key is held. What they `<thrust>` keeps its speed, and `<drag>` takes it away, so the speed is not set to nothing first.
+
+## What Speedway added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A `<map>` of plain tiles, no cells | `trackRows`, drawn by `drawTrack`; the barriers a list `startBarriers()` makes from it |
+| A `<surface>` on a tile | a `case` in `groundUnder(p1, { tarmac, hold })`: that ground's drag and grip |
+| `<grip>` with a heading | `grip(p1, p1.heading, p1Ground.grip, elapsed)` after the ground's drag |
+| A timer that `<follow>`s a `<path>` | `follow(cpu1, outerPath, elapsed)` every frame, the path a table of legs |
+| `<bounce>0.4</bounce>` | `bounce(p1, wall, 0.4f)`: back off the side met, keeping that share |
+| `<knock>0.5</knock>` | `knock(p1, 1, p2, 1, 0.5f)`: half the closing speed kept |
+| `<thrust>` of a sum | `pointing(p1.heading) * ((0 - brake) * elapsed)` |
+
+- **A path timer is the path's.** The file sends a car round its lane again each tenth of a second once it has come home; the engine rests it at the end till then. Written out, `follow` goes straight on to the first leg, so a lap is a frame or so quicker. Nothing in the race turns on it.
+- **The ground is read, not met.** Grass, sand and oil are not things in the written game: a car asks the rows what is under its middle. That is how a person would write a track, and why the file's tarmac can be no piece at all.
+- **Spaces in a text are the writer's.** A `<content>` is kept as written, in the engine and written out, so Speedway's lap counter has its spaces inside the contents round the number (`"LAP " + std::to_string(game.p1.lap) + " OF 3"`).

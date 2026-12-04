@@ -37,6 +37,7 @@
   <xsl:include href="squads.xsl" />
   <xsl:include href="bouts.xsl" />
   <xsl:include href="tables.xsl" />
+  <xsl:include href="tracks.xsl" />
   <xsl:include href="verbs/become.xsl" />
   <xsl:include href="verbs/bounce.xsl" />
   <xsl:include href="verbs/copy.xsl" />

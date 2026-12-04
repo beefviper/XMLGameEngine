@@ -62,7 +62,8 @@
   <xsl:variable name="grid-squads" select="$parted-squads[collisions/collision/@class = $grids/@class or @class = $grids/collisions/collision/@class]" />
   <xsl:variable name="fired-touchers" select="$fired[collisions/collision[not(@edge)][not(@class = $map-lists/@class)] or @name = $on-fired/@object or @class = $on-fired/@class]" />
   <!-- things with timers, and grids whose cells each have them -->
-  <xsl:variable name="timed" select="$things[timers/timer]" />
+  <!-- (a timer that only sends a thing round its path again is the path's: tracks.xsl) -->
+  <xsl:variable name="timed" select="$things[timers/timer[not(follow)]]" />
   <xsl:variable name="timed-cells" select="$grids[timers/timer] | $squads[timers/timer]" />
   <xsl:variable name="timed-lanes" select="$laned-squads[group/timers/timer]" />
   <!-- what has a timer of its own that goes off once: each its time left -->
@@ -111,8 +112,10 @@
   <!-- sounds that loop while a key is held (Tank Duel's engines): heard(Sound::Engine) -->
   <xsl:variable name="looped" select="/game/sounds/sound[loop][@name = //action/play/@sound]" />
   <xsl:variable name="thrusts" select="boolean($things/actions/action/thrust | $things/parent::group/actions/action/thrust)" />
-  <xsl:variable name="uses-angles" select="boolean($everything//sine | $everything//cosine | $deflects | $turners//fire | $turners/parent::group//fire) or $thrusts" />
+  <xsl:variable name="uses-angles" select="boolean($everything//sine | $everything//cosine | $deflects | $turners//fire | $turners/parent::group//fire | $grippers) or $thrusts" />
   <xsl:variable name="touch-bounces" select="$played/objects/object/collisions/collision[not(@edge)]/bounce | $member-lists/collisions/collision[not(@edge)]/bounce | $table-owners/parent::group/collisions/collision[not(@edge)]/bounce" />
+  <!-- bounces that keep a share of the speed (Speedway's barriers): bounce(car, wall, 0.4f) -->
+  <xsl:variable name="bounce-shares" select="$touch-bounces[normalize-space(.) != '']" />
   <!-- the mouse, or pad 1's stick, steering a thing across: mouse() -->
   <xsl:variable name="mouse-input" select="$states/inputs//input[@axis = 'mouse.x' or @axis = 'pad1.x'][not(trigger/@object = $map-pieces/@name)]" />
   <!-- the mouse pointing a piece of a map to a cell: mouse(at) -->
@@ -138,8 +141,8 @@
       <xsl:if test="$scenes"><xsl:text>#include &lt;cstddef&gt;&#10;</xsl:text></xsl:if>
       <xsl:if test="$free-spawns or $once-timers"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>
       <xsl:if test="$uses-random"><xsl:text>#include &lt;random&gt;&#10;</xsl:text></xsl:if>
-      <xsl:if test="$kept or $pictures or $cell-maps"><xsl:text>#include &lt;string&gt;&#10;</xsl:text></xsl:if>
-      <xsl:if test="$screens or $sounds or $grids or $pictures or $fired or $cell-maps or $member-lists"><xsl:text>#include &lt;vector&gt;&#10;</xsl:text></xsl:if>
+      <xsl:if test="$kept or $pictures or $cell-maps or $ground-maps"><xsl:text>#include &lt;string&gt;&#10;</xsl:text></xsl:if>
+      <xsl:if test="$screens or $sounds or $grids or $pictures or $fired or $cell-maps or $member-lists or $flown"><xsl:text>#include &lt;vector&gt;&#10;</xsl:text></xsl:if>
     </xsl:if>
     <xsl:text>&#10;namespace </xsl:text>
     <xsl:call-template name="namespace-name" />
@@ -191,6 +194,7 @@
     </xsl:for-each>
     <xsl:call-template name="flipped-pictures" />
     <xsl:if test="$cell-maps"><xsl:call-template name="map-constants" /></xsl:if>
+    <xsl:call-template name="track-constants" />
     <xsl:for-each select="$squads[generate-id() = $squad-types[not(. = preceding-sibling::s)]/@id]">
       <xsl:call-template name="squad-record" />
     </xsl:for-each>
@@ -535,6 +539,7 @@
     <xsl:if test="count(. | $turners) = count($turners) and $headings-change">
       <xsl:text>&#9;&#9;float heading{ 0 }; // degrees clockwise from straight up&#10;</xsl:text>
     </xsl:if>
+    <xsl:call-template name="follower-fields" />
     <xsl:if test="timers/timer/aim">
       <xsl:text>&#9;&#9;sf::Vector2f aim{ 0, -1 }; // the way what it fires goes&#10;</xsl:text>
     </xsl:if>
@@ -564,7 +569,7 @@
         <xsl:text> };&#10;</xsl:text>
       </xsl:if>
     </xsl:for-each>
-    <xsl:for-each select="timers/timer">
+    <xsl:for-each select="timers/timer[not(follow)]">
       <xsl:text>&#9;&#9;float </xsl:text>
       <xsl:call-template name="timer-name" />
       <xsl:text>{ 0 };&#10;</xsl:text>
@@ -640,7 +645,7 @@
     <xsl:call-template name="header"><xsl:with-param name="file" select="concat($name, '.cpp')" /></xsl:call-template>
     <xsl:value-of select="concat('&#10;#include &quot;', $name, '.h&quot;&#10;')" />
     <xsl:variable name="uses-algorithm" select="$fliers or $grid-squads or $fired-touchers[@class = $squads/collisions/collision/@class] or $cell-maps or $deflects or $mouse-input or $unless-grids or $marching or $played/conditions/condition/@total[. != 'count'] or $fired-touchers[@name = $on-fired/@object or collisions/collision[@class = $grids/@class or @class = $grids/@name or @object = $fired/@name or @class = $fired/@class]] or $tables" />
-    <xsl:variable name="uses-cmath" select="$pointing or $deflects or $uses-angles or $edge-owners//bounce or $touch-bounces or //ceiling or $once-owners or $steering or $dragged or $knocks" />
+    <xsl:variable name="uses-cmath" select="$pointing or $deflects or $uses-angles or $edge-owners//bounce or $touch-bounces or //ceiling or $once-owners or $steering or $dragged or $knocks or $grippers or $followers" />
     <xsl:if test="$uses-algorithm or $uses-cmath or $kept or $sounds or $steering or $scenes-round">
       <xsl:text>&#10;</xsl:text>
       <xsl:if test="$uses-algorithm"><xsl:text>#include &lt;algorithm&gt;&#10;</xsl:text></xsl:if>
@@ -716,7 +721,7 @@
 
   <!-- The small functions the rules are written with, those they use. -->
   <xsl:template name="helpers">
-    <xsl:if test="$uses-sign or $uses-angles or $touch-owners or $touch-bounces or $fired-touchers or $cell-maps or $steering or $grid-squads or $tables">
+    <xsl:if test="$uses-sign or $uses-angles or $touch-owners or $touch-bounces or $fired-touchers or $cell-maps or $steering or $grid-squads or $tables or $grippers or $followers">
       <xsl:text>	namespace
 	{
 </xsl:text>
@@ -728,7 +733,7 @@
 		float cosine(float degrees) { return std::cos(degrees * pi / 180); }
 </part>
         </xsl:if>
-        <xsl:if test="$thrusts">
+        <xsl:if test="$thrusts or $grippers">
           <part>		// The way a heading points, one long.
 		sf::Vector2f pointing(float degrees) { return { sine(degrees), -cosine(degrees) }; }
 </part>
@@ -762,7 +767,7 @@
 		}
 </part>
         </xsl:if>
-        <xsl:if test="$steered-headings">
+        <xsl:if test="$steered-headings or $followers">
           <part>
             <xsl:if test="not($uses-angles)"><xsl:text>		constexpr float pi = 3.14159265358979f;
 
@@ -851,7 +856,22 @@
 		}
 </part>
         </xsl:if>
-        <xsl:if test="$touch-bounces">
+        <xsl:if test="$bounce-shares">
+          <part>		// Off the side of `other` it hit, if it is going into it: its speed into
+		// that side turned round, keeping `share` of it.
+		void bounce(Thing&amp; thing, const Thing&amp; other, float share)
+		{
+			const sf::Vector2f apart = (thing.position + thing.size / 2.0f) - (other.position + other.size / 2.0f);
+			const sf::Vector2f reach = (thing.size + other.size) / 2.0f;
+			if (reach.x - std::abs(apart.x) &lt; reach.y - std::abs(apart.y))
+			{
+				if ((apart.x &lt; 0) == (thing.velocity.x &gt; 0)) { thing.velocity.x *= -share; }
+			}
+			else if ((apart.y &lt; 0) == (thing.velocity.y &gt; 0)) { thing.velocity.y *= -share; }
+		}
+</part>
+        </xsl:if>
+        <xsl:if test="$touch-bounces and not($bounce-shares)">
           <part>		// Off the side of `other` it hit: its speed into that side turned round.
 		void bounce(Thing&amp; thing, const Thing&amp; other)
 		{
@@ -869,6 +889,7 @@
 </part>
         </xsl:if>
         <xsl:call-template name="table-helpers" />
+        <xsl:call-template name="track-helpers" />
         <xsl:if test="$deflects">
           <part>		// Off the side of `other` it hit, at the same speed, up to `degrees` off
 		// straight out: steeper the further from that side's middle, towards
@@ -1090,6 +1111,7 @@
       <xsl:if test="count(. | $turners) = count($turners) and $headings-change">
         <xsl:value-of select="concat('&#9;&#9;', $thing, '.heading = ', normalize-space((heading | parent::group/heading)[last()]), ';&#10;')" />
       </xsl:if>
+      <xsl:call-template name="follower-start"><xsl:with-param name="thing" select="$thing" /></xsl:call-template>
       <xsl:if test="count(. | $fliers) = count($fliers)">
         <xsl:value-of select="concat('&#9;&#9;', $thing, '.airTime = 0;&#10;')" />
       </xsl:if>
@@ -1112,7 +1134,7 @@
         <xsl:text>;&#10;</xsl:text>
       </xsl:if>
     </xsl:for-each>
-    <xsl:for-each select="timers/timer">
+    <xsl:for-each select="timers/timer[not(follow)]">
       <xsl:value-of select="concat('&#9;&#9;', $thing, '.')" />
       <xsl:call-template name="timer-name" />
       <xsl:text> = </xsl:text>
@@ -1500,6 +1522,7 @@
       </xsl:for-each>
       <xsl:text>&#10;</xsl:text>
     </xsl:if>
+    <xsl:call-template name="track-lines" />
     <xsl:call-template name="drag-lines" />
     <xsl:variable name="moves" select="$things or $moving-grids or $fired or $marching or $timed-grids or $fired[animation/once] or $rolling-lists" />
     <xsl:if test="$moves">
@@ -2757,7 +2780,7 @@
     <xsl:param name="thing" />
     <xsl:param name="other" />
     <xsl:choose>
-      <xsl:when test="$object/collisions/type = 'pixel'">
+      <xsl:when test="$object/collisions/type = 'pixel' and not($object/heading)">
         <xsl:value-of select="concat('touchingPixels(', $thing, ', ')" />
         <xsl:call-template name="picture-name"><xsl:with-param name="bitmap" select="$pictures[@name = $object/sprite/bitmap/@from]" /></xsl:call-template>
         <xsl:value-of select="concat(', ', $other, ')')" />

@@ -73,7 +73,15 @@
   <xsl:variable name="everything" select="$taken | /game/states/objects/object | $states/objects/object | $states/objects/group[count(. | $member-lists) != count($member-lists)]/member" />
   <!-- groups of members with no names of their own, shapes at places of
        the file's: a list of them (Cue Ball's cushions, pockets and rack) -->
-  <xsl:variable name="member-lists" select="$states/objects/group[member][not(member/@name)][(sprite | member/sprite)/*[self::rectangle or self::circle]]" />
+  <xsl:variable name="member-lists" select="$states/objects/group[member][not(member/@name)][(sprite | member/sprite)/*[self::rectangle or self::circle]] | $ground-maps/group[collisions]" />
+  <!-- maps of ground, not cells: a tile a letter, each piece a coloured
+       tile that is a surface (its drag and grip) or a wall things meet,
+       the walls a list made from the rows (Speedway's track) -->
+  <xsl:variable name="ground-maps" select="$states/objects/map[not(cells)][group][not(object)][not(group[not(@char) or string-length(@char) != 1 or count(sprite) != 1 or not(sprite/rectangle/color) or group or member or *[not(self::sprite or self::surface or self::collisions)] or (surface and collisions) or not(surface or collisions)])]" />
+  <!-- things that fly a path round and round, facing the way they go -->
+  <xsl:variable name="followers" select="$things[timers/timer[every]/follow]" />
+  <!-- things with a wheel's grip, and the ground's under them -->
+  <xsl:variable name="grippers" select="$things[grip][heading]" />
 
   <!-- the names commands change: set, inc and dec say a variable, copy into one -->
   <xsl:variable name="written" select="//set/@variable | //inc/@variable | //dec/@variable | //copy/@into" />
@@ -640,7 +648,7 @@
 
   <!-- whether any heading changes, set or by a turn to chase or aim: else
        each is the number the file gives -->
-  <xsl:variable name="headings-change" select="boolean(//*[self::set or self::inc or self::dec][@variable = 'heading' or substring-after(@variable, '.') = 'heading'] | //*[heading]/timers/timer/*[self::chase or self::aim] | //action/turn)" />
+  <xsl:variable name="headings-change" select="boolean(//*[self::set or self::inc or self::dec][@variable = 'heading' or substring-after(@variable, '.') = 'heading'] | //*[heading]/timers/timer/*[self::chase or self::aim or self::follow] | //action/turn)" />
   <!-- gun1.heading, or 45 when no heading changes -->
   <xsl:template name="heading-of">
     <xsl:param name="thing" />

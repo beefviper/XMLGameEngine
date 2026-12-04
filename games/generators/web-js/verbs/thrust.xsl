@@ -10,10 +10,10 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <!-- covered: bare, in an action of a thing that turns -->
+  <!-- covered: an amount, in an action of a thing that turns -->
   <xsl:template match="action/thrust" mode="covers" priority="2">
-    <xsl:if test="@* or * or not(ancestor::*[self::object or self::group][1][heading or member/heading])">
-      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;thrust&gt; other than an amount, along the heading of a thing that turns'" /></xsl:call-template>
+    <xsl:if test="@* or not(ancestor::*[self::object or self::group][1][heading or member/heading])">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;thrust&gt; other than an amount along the heading of a thing that turns'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
 
@@ -21,7 +21,7 @@
     <xsl:param name="who" />
     <xsl:param name="self" />
     <xsl:value-of select="concat('speedUp(', $who, ', ')" />
-    <xsl:call-template name="value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /></xsl:call-template>
+    <xsl:call-template name="value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="3" /></xsl:call-template>
     <xsl:text> * elapsed);</xsl:text>
   </xsl:template>
 </xsl:stylesheet>

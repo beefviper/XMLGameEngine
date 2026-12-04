@@ -671,6 +671,28 @@
     </xsl:if>
     <xsl:apply-templates select="*[not(self::after)]" mode="covers" />
   </xsl:template>
+  <!-- A path a thing flies round and round: a speed, then legs each so
+       far across and down, nothing done on the way. -->
+  <xsl:template match="game/paths" mode="covers" priority="2">
+    <xsl:for-each select="path">
+      <xsl:if test="@*[local-name() != 'name'] or *[not(self::speed or self::step)] or not(speed) or speed/* or step[*[not(self::x or self::y)] or count(*) != 2 or */*]
+          or not(//timer/follow/@path = @name)">
+        <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;path&gt; other than a speed and legs, nothing done on the way'" /></xsl:call-template>
+      </xsl:if>
+    </xsl:for-each>
+  </xsl:template>
+  <xsl:template match="object/timers/timer[every]/follow" mode="covers" priority="2">
+    <xsl:if test="@*[local-name() != 'path'] or node() or not(/game/paths/path[@name = current()/@path]) or not(ancestor::object[1]/heading)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;follow&gt; other than of a path by a thing with a heading'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <!-- A wheel's grip on a thing with a heading: its speed across the way it points halved in so long. -->
+  <xsl:template match="object/grip" mode="covers" priority="2">
+    <xsl:if test="@* or * or not(../heading)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;grip&gt; other than a number on a thing with a heading'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+
   <!-- Timers: a thing's, every so often; or an object's of the played
        screen, named, once after a while, its time left read by its name
        (fuel.level). -->
@@ -684,7 +706,8 @@
         <xsl:apply-templates select="after/node() | *[not(self::after)]" mode="covers" />
       </xsl:when>
       <xsl:otherwise>
-        <xsl:if test="@* or not(every) or *[not(self::every)][not(self::fire or self::reverse or self::play or self::inc or self::dec or self::set or self::aim or self::chase)] or count(../.. | $things) != count($things)">
+        <xsl:if test="@* or not(every) or *[not(self::every)][not(self::fire or self::reverse or self::play or self::inc or self::dec or self::set or self::aim or self::chase or self::follow)] or count(../.. | $things) != count($things)
+            or (follow and count(*) != 2)">
           <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;timer&gt; other than every so often of a thing'" /></xsl:call-template>
         </xsl:if>
         <xsl:apply-templates select="*" mode="covers" />
@@ -744,9 +767,16 @@
 
   <!-- Maps of cells (cells.xsl). -->
   <!-- covered: a map of cells in the played state, or one whose rows each
-       scene gives, each piece one cell picked by its letter -->
+       scene gives, each piece one cell picked by its letter; or a map of
+       ground (kinds.xsl, $ground-maps) -->
   <xsl:template match="state/objects/map | game/objects/map" mode="covers" priority="2">
     <xsl:choose>
+      <xsl:when test="count(. | $ground-maps) = count($ground-maps)">
+        <xsl:if test="@*[local-name() != 'name'] or *[not(self::tile or self::position or self::row or self::group)] or count(row) = 0 or ../../../objects[count(map) &gt; 1]
+            or group/collisions[node()] or group/surface[@* or *[not(self::drag or self::grip)] or count(*) != 2]">
+          <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;map&gt; of ground other than tiles of a colour each, a surface with a drag and a grip or a wall'" /></xsl:call-template>
+        </xsl:if>
+      </xsl:when>
       <xsl:when test="not(cells) or cells/node() or cells/@* or count(. | $cell-maps) != count($cell-maps) or *[not(self::tile or self::position or self::cells or self::row or self::columns or self::rows or self::group or self::object)]
           or (count(. | $scene-maps) = count($scene-maps) and (row or columns or rows)) or (count(. | $scene-maps) != count($scene-maps) and boolean(row) = boolean(columns and rows))
           or (columns and rows and (columns/* or rows/* or string(number(columns)) = 'NaN' or string(number(rows)) = 'NaN'))

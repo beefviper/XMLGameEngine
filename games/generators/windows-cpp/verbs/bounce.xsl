@@ -10,8 +10,8 @@
 
   <!-- covered: bare, in a rule at an edge -->
   <xsl:template match="collision[@edge]/bounce[not(@* or node())]" mode="covers" />
-  <!-- and bare, in an object's rule on a touch -->
-  <xsl:template match="object/collisions/collision[not(@edge)]/bounce[not(@* or node())]" mode="covers" />
+  <!-- and in an object's rule on a touch, bare or keeping a share of its speed -->
+  <xsl:template match="object/collisions/collision[not(@edge)]/bounce[not(@* or *)]" mode="covers" />
   <!-- and bare, in a list's rule on a touch, or of named members on a table -->
   <xsl:template match="group[member]/collisions/collision[not(@edge)]/bounce[not(@* or node())]" mode="covers">
     <xsl:if test="count(../../.. | $member-lists) != count($member-lists) and not(../../../member[count(. | $table-owners) = count($table-owners)])">
@@ -22,7 +22,16 @@
   <xsl:template match="bounce" mode="touch">
     <xsl:param name="who" />
     <xsl:param name="other" />
-    <xsl:value-of select="concat('bounce(', $who, ', ', $other, ');')" />
+    <xsl:param name="self" />
+    <xsl:value-of select="concat('bounce(', $who, ', ', $other)" />
+    <xsl:if test="$bounce-shares">
+      <xsl:text>, </xsl:text>
+      <xsl:choose>
+        <xsl:when test="normalize-space(.) != ''"><xsl:call-template name="value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /></xsl:call-template></xsl:when>
+        <xsl:otherwise>1</xsl:otherwise>
+      </xsl:choose>
+    </xsl:if>
+    <xsl:text>);</xsl:text>
   </xsl:template>
 
   <xsl:template match="bounce" mode="edge">
