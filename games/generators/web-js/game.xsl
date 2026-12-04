@@ -54,7 +54,7 @@
        with what is fired (fired-meetings) -->
   <xsl:variable name="on-fired" select="//collision[not(@edge)][not(ancestor::map)][@object = $fired/@name or @class = $fired/@class]" />
   <xsl:variable name="touch-owners" select="$owners[self::object][collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired) or @class = $squads/@class or @class = $loose-grids/@class][not(@class = $map-lists/@class)] or @name = $grids/collisions/collision/@object][count(. | $table-owners) != count($table-owners)]
-      | $owners[self::group][collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired)]]" />
+      | $owners[self::group][collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired)]][not(member[count(. | $table-owners) = count($table-owners)])]" />
   <!-- what is fired and meets the window's edges, or things -->
   <xsl:variable name="fired-edges" select="$fired[collisions/collision[@edge]]" />
   <!-- squads in parts meeting a grid by class -->
@@ -73,7 +73,8 @@
   <xsl:variable name="state-timers" select="$played/timers/timer" />
   <xsl:variable name="timed-screens" select="$states[count(. | $played) != 1][timers/timer/after or objects/object[count(. | $screen-animated) = count($screen-animated)]]" />
   <!-- what touches by its picture's lit pixels -->
-  <xsl:variable name="pixel-touchers" select="$owners[collisions/type = 'pixel'] | $grids[collisions/type = 'pixel'][@name = $on-fired/../../@name]" />
+  <!-- touching by lit pixels; a picture that turns touches by its box -->
+  <xsl:variable name="pixel-touchers" select="$owners[collisions/type = 'pixel'][not(heading or member/heading)] | $grids[collisions/type = 'pixel'][@name = $on-fired/../../@name]" />
   <!-- grids whose cells are chipped by holes, each its own picture -->
   <xsl:variable name="holed" select="$grids[collisions/collision/hole]" />
   <xsl:variable name="new-game" select="boolean($inputs/reset[not(@object)])" />
@@ -92,6 +93,8 @@
   <xsl:variable name="evenly-hitboxed" select="$hitboxed[collisions/hitbox[not(top or bottom or left or right) and (all or (horizontal and vertical))]]" />
   <!-- whether a rule passes over a touch while another is touched too -->
   <xsl:variable name="unless-grids" select="$grids[@class = //collision/@unless or @name = //collision/@unless]" />
+  <!-- what is fired meeting a list (Tank Duel's shells and its logs): touchingAny() -->
+  <xsl:variable name="fired-on-lists" select="$fired/collisions/collision[not(@edge)][@class = $member-lists/@class or @object = $member-lists/@name]" />
   <xsl:variable name="randoms" select="$everything//random | $grids//random | $squads//random" />
   <!-- the played screen's timers that go off once: each a countdown still to go, or null -->
   <xsl:variable name="once-timers" select="$state-timers[after]" />
@@ -100,9 +103,12 @@
   <!-- The played screen's music, a sound that loops while it is on top. -->
   <xsl:variable name="music" select="$played/music" />
   <xsl:variable name="uses-people" select="boolean(//people or $computer)" />
-  <xsl:variable name="uses-angles" select="boolean($everything//sine | $everything//cosine | $deflects | $turners//fire | $turners/parent::group//fire)" />
+  <!-- sounds that loop while a key is held (Tank Duel's engines): engineSounding() -->
+  <xsl:variable name="looped" select="/game/sounds/sound[loop][@name = //action/play/@sound]" />
+  <xsl:variable name="thrusts" select="boolean($things/actions/action/thrust | $things/parent::group/actions/action/thrust)" />
+  <xsl:variable name="uses-angles" select="boolean($everything//sine | $everything//cosine | $deflects | $turners//fire | $turners/parent::group//fire) or $thrusts" />
   <xsl:variable name="styles" select="/game/styles/style[@name = ($texts | $text-rows | $map-lists)/sprite/text/@style]" />
-  <xsl:variable name="touch-bounces" select="$played/objects/object/collisions/collision[not(@edge)]/bounce | $member-lists/collisions/collision[not(@edge)]/bounce" />
+  <xsl:variable name="touch-bounces" select="$played/objects/object/collisions/collision[not(@edge)]/bounce | $member-lists/collisions/collision[not(@edge)]/bounce | $table-owners/parent::group/collisions/collision[not(@edge)]/bounce" />
   <!-- the mouse, or pad 1's stick, steering a thing across: mouse() -->
   <xsl:variable name="mouse-input" select="$states/inputs//input[@axis = 'mouse.x' or @axis = 'pad1.x'][not(trigger/@object = $map-pieces/@name)]" />
   <!-- the mouse pointing a piece of a map to a cell: mouse(at) -->
@@ -468,6 +474,14 @@ function newGame() {
 function cosine(degrees) { return Math.cos(degrees * Math.PI / 180); }
 </part>
       </xsl:if>
+      <xsl:if test="$thrusts">
+        <part>// Faster by `amount` the way a thing points.
+function speedUp(thing, amount) {
+	thing.velocity.x += sine(thing.heading) * amount;
+	thing.velocity.y -= cosine(thing.heading) * amount;
+}
+</part>
+      </xsl:if>
       <xsl:if test="$cell-maps"><xsl:call-template name="map-helpers" /></xsl:if>
       <xsl:if test="$randoms">
         <part>function between(min, max) { return min + Math.random() * (max - min); }
@@ -543,7 +557,7 @@ function inset(thing, across, down) {
 }
 </part>
       </xsl:if>
-      <xsl:if test="$unless-grids">
+      <xsl:if test="$unless-grids or $fired-on-lists">
         <part>function touchingAny(thing, list) { return list.some(one =&gt; touching(thing, one)); }
 </part>
       </xsl:if>
@@ -926,14 +940,14 @@ function noise(hertz, to, seconds) {
 // out over two thousandths of a second so it doesn't click, at half its
 // loudness as every sound here is. The browser lets a page make sounds once
 // a key has been pressed.</xsl:text>
-    <xsl:if test="$music"><xsl:text> Its notes, and when they end, come back.</xsl:text></xsl:if>
+    <xsl:if test="$music or $looped"><xsl:text> Its notes, and when they end, come back.</xsl:text></xsl:if>
     <xsl:text>
 function play(name) {
 	audio ??= new AudioContext();
 	const sound = sounds[name];
 	const volume = sound.volume ?? 0.3;
 </xsl:text>
-    <xsl:if test="$music"><xsl:text>&#9;const tones = [];&#10;</xsl:text></xsl:if>
+    <xsl:if test="$music or $looped"><xsl:text>&#9;const tones = [];&#10;</xsl:text></xsl:if>
     <xsl:variable name="from">
       <xsl:choose>
         <xsl:when test="$parted">part</xsl:when>
@@ -988,7 +1002,7 @@ function play(name) {
 		tone.start(at);
 		tone.stop(at + seconds);
 </xsl:text>
-    <xsl:if test="$music"><xsl:text>&#9;&#9;tones.push(tone);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$music or $looped"><xsl:text>&#9;&#9;tones.push(tone);&#10;</xsl:text></xsl:if>
     <xsl:text>		at += seconds;
 	}
 </xsl:text>
@@ -1004,7 +1018,7 @@ function play(name) {
       </xsl:when>
       <xsl:otherwise><xsl:value-of select="$notes" /></xsl:otherwise>
     </xsl:choose>
-    <xsl:if test="$music"><xsl:text>&#9;return { tones, end: at };&#10;</xsl:text></xsl:if>
+    <xsl:if test="$music or $looped"><xsl:text>&#9;return { tones, end: at };&#10;</xsl:text></xsl:if>
     <xsl:text>}
 </xsl:text>
     <xsl:if test="$music">
@@ -1023,6 +1037,40 @@ function play(name) {
       </xsl:if>
       <xsl:value-of select="concat('&#9;if (audio &amp;&amp; (!music || audio.currentTime &gt;= music.end)) { music = play(&quot;', $music/@sound, '&quot;); }&#10;}&#10;')" />
     </xsl:if>
+    <xsl:for-each select="$looped"><xsl:call-template name="keep-looped" /></xsl:for-each>
+  </xsl:template>
+
+  <!-- A sound that loops while a key that plays it is held: whether one
+       is (engineSounding), and keepEngine, playing it again each time it
+       ends while one is, stopping it when none is. -->
+  <xsl:template name="keep-looped">
+    <xsl:variable name="sound" select="@name" />
+    <xsl:variable name="named"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="sounding"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' sounding')" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="keep"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat('keep ', @name)" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="tests">
+      <xsl:for-each select="$played/inputs//input/trigger">
+        <xsl:variable name="owner" select="$things[@name = current()/@object]" />
+        <xsl:if test="($owner/actions/action | $owner/parent::group/actions/action)[@name = current()/@action]/play/@sound = $sound">
+          <t><xsl:call-template name="held-test"><xsl:with-param name="input" select=".." /></xsl:call-template></t>
+        </xsl:if>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:value-of select="concat('&#10;// Whether the ', @name, ' sounds: a key that plays it held.&#10;function ', $sounding, '() {&#10;&#9;return ')" />
+    <xsl:if test="$screens">
+      <xsl:text>screen() === </xsl:text>
+      <xsl:call-template name="screen-name"><xsl:with-param name="state" select="$played/@name" /></xsl:call-template>
+      <xsl:text> &amp;&amp; (</xsl:text>
+    </xsl:if>
+    <xsl:for-each select="exsl:node-set($tests)/t">
+      <xsl:if test="position() &gt; 1"> || </xsl:if>
+      <xsl:value-of select="." />
+    </xsl:for-each>
+    <xsl:if test="$screens">)</xsl:if>
+    <xsl:text>;&#10;}&#10;</xsl:text>
+    <xsl:value-of select="concat('&#10;// The ', @name, ', again each time it ends, while it sounds; let go, it stops.&#10;let ', $named, ' = null;&#10;function ', $keep, '() {&#10;')" />
+    <xsl:value-of select="concat('&#9;if (!', $sounding, '()) {&#10;&#9;&#9;if (', $named, ') {&#10;&#9;&#9;&#9;for (const tone of ', $named, '.tones) { tone.stop(); }&#10;&#9;&#9;&#9;', $named, ' = null;&#10;&#9;&#9;}&#10;&#9;&#9;return;&#10;&#9;}&#10;')" />
+    <xsl:value-of select="concat('&#9;if (audio &amp;&amp; (!', $named, ' || audio.currentTime &gt;= ', $named, '.end)) { ', $named, ' = play(&quot;', $sound, '&quot;); }&#10;}&#10;')" />
   </xsl:template>
 
   <!-- Lines a tab further in: each line break followed by a tab gets one
@@ -1680,13 +1728,14 @@ function key(code, pressed) {
         <xsl:for-each select="$things[@name = $rule/@object or ($rule/@class and (@class | parent::group/@class) = $rule/@class)]"><t kind="thing" id="{generate-id()}" /></xsl:for-each>
         <xsl:for-each select="($grids | $squads)[@name = $rule/@object or ($rule/@class and (@class = $rule/@class or @name = $rule/@class))]"><t kind="grid" id="{generate-id()}" /></xsl:for-each>
         <xsl:for-each select="$fired[@name = $rule/@object or ($rule/@class and @class = $rule/@class)]"><t kind="fired" id="{generate-id()}" /></xsl:for-each>
+        <xsl:for-each select="$member-lists[@name = $rule/@object or ($rule/@class and @class = $rule/@class)]"><t kind="list" id="{generate-id()}" /></xsl:for-each>
       </xsl:for-each>
-      <xsl:for-each select="$things[collisions/collision[count(. | $on-fired) = count($on-fired)][@object = $piece/@name or @class = $piece/@class]]"><t kind="thing" id="{generate-id()}" /></xsl:for-each>
+      <xsl:for-each select="$things[(collisions | parent::group/collisions)/collision[count(. | $on-fired) = count($on-fired)][@object = $piece/@name or @class = $piece/@class]]"><t kind="thing" id="{generate-id()}" /></xsl:for-each>
       <xsl:for-each select="($grids | $squads)[collisions/collision[count(. | $on-fired) = count($on-fired)][@object = $piece/@name or @class = $piece/@class]]"><t kind="grid" id="{generate-id()}" /></xsl:for-each>
       <xsl:for-each select="$fired[collisions/collision[not(@edge)][@object = $piece/@name or @class = $piece/@class]]"><t kind="fired" id="{generate-id()}" /></xsl:for-each>
     </xsl:variable>
     <xsl:for-each select="exsl:node-set($named)/t[not(@id = preceding-sibling::t/@id)]">
-      <xsl:variable name="target" select="$things[generate-id() = current()/@id] | $grids[generate-id() = current()/@id] | $squads[generate-id() = current()/@id] | $fired[generate-id() = current()/@id]" />
+      <xsl:variable name="target" select="$things[generate-id() = current()/@id] | $grids[generate-id() = current()/@id] | $squads[generate-id() = current()/@id] | $fired[generate-id() = current()/@id] | $member-lists[generate-id() = current()/@id]" />
       <xsl:if test="not(@kind = 'fired' and (count($target | $earlier) = count($earlier) or generate-id($target) = generate-id($piece)))">
         <xsl:call-template name="fired-pair">
           <xsl:with-param name="piece" select="$piece" />
@@ -1705,7 +1754,7 @@ function key(code, pressed) {
     <xsl:variable name="one"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$piece" /></xsl:call-template></xsl:variable>
     <xsl:variable name="list"><xsl:call-template name="fired-list-name"><xsl:with-param name="piece" select="$piece" /></xsl:call-template></xsl:variable>
     <xsl:variable name="mine" select="$piece/collisions/collision[not(@edge)][@object = $target/@name or ($target/@class and @class = $target/@class) or ($kind = 'thing' and @class = $target/parent::group/@class) or ($kind = 'grid' and @class = $target/@name)]" />
-    <xsl:variable name="theirs" select="$target/collisions/collision[not(@edge)][@object = $piece/@name or ($piece/@class and @class = $piece/@class)]" />
+    <xsl:variable name="theirs" select="($target/collisions | $target[$kind = 'thing']/parent::group/collisions)/collision[not(@edge)][@object = $piece/@name or ($piece/@class and @class = $piece/@class)]" />
     <xsl:variable name="gone" select="boolean($mine/despawn[not(@object)])" />
     <xsl:variable name="other">
       <xsl:choose>
@@ -1755,6 +1804,8 @@ function key(code, pressed) {
           </xsl:choose>
           <xsl:text>)</xsl:text>
         </xsl:when>
+        <!-- any of a list, which has no rules of its own on it -->
+        <xsl:when test="$kind = 'list'"><xsl:value-of select="concat('touchingAny(', $one, ', ', $other, ')')" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="$other" /></xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
@@ -1764,7 +1815,7 @@ function key(code, pressed) {
       <xsl:otherwise><xsl:value-of select="$list" /></xsl:otherwise>
     </xsl:choose>
     <xsl:text>) {&#10;</xsl:text>
-    <xsl:if test="$kind != 'thing'">
+    <xsl:if test="$kind = 'grid' or $kind = 'fired'">
       <xsl:value-of select="concat('&#9;&#9;const ', $other, ' = ', $pieces, '.find((each) =&gt; ')" />
       <xsl:choose>
         <xsl:when test="$kind = 'grid' and $target/collisions/type = 'pixel' and count($target | $turning-squads) != count($turning-squads)">
@@ -2086,7 +2137,10 @@ function key(code, pressed) {
   <xsl:template name="held-moves">
     <xsl:variable name="object" select="." />
     <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
-    <xsl:value-of select="concat('&#9;', $thing, '.velocity = { x: 0, y: 0 };&#10;')" />
+    <!-- the keys set the speed of what they <move>; what they <thrust> keeps it -->
+    <xsl:if test="not(($object/actions/action | $object/parent::group/actions/action)[thrust or turn]) or ($object/actions/action | $object/parent::group/actions/action)/move">
+      <xsl:value-of select="concat('&#9;', $thing, '.velocity = { x: 0, y: 0 };&#10;')" />
+    </xsl:if>
     <xsl:for-each select="$played/inputs//input[not(@axis)][trigger/@object = $object/@name][not(trigger/@action = $pressed/@name)]">
       <xsl:text>&#9;if (</xsl:text>
       <xsl:choose>
@@ -2103,7 +2157,8 @@ function key(code, pressed) {
         <xsl:if test="not($done)">
           <xsl:message terminate="yes">web-js cannot find the action '<xsl:value-of select="$action" />' of '<xsl:value-of select="$object/@name" />'</xsl:message>
         </xsl:if>
-        <xsl:for-each select="$done/*">
+        <!-- a looping sound sounds while the key is held (keepEngine) -->
+        <xsl:for-each select="$done/*[not(self::play[@sound = $looped/@name])]">
           <xsl:text> </xsl:text>
           <xsl:apply-templates select="." mode="held">
             <xsl:with-param name="who" select="$thing" />
@@ -3126,6 +3181,11 @@ function playFrame(now) {
 	last = now;
 </xsl:text>
     <xsl:if test="$music"><xsl:text>&#9;keepMusic();&#10;</xsl:text></xsl:if>
+    <xsl:for-each select="$looped">
+      <xsl:text>&#9;</xsl:text>
+      <xsl:call-template name="camel"><xsl:with-param name="name" select="concat('keep ', @name)" /></xsl:call-template>
+      <xsl:text>();&#10;</xsl:text>
+    </xsl:for-each>
     <xsl:text>
 	context.setTransform(canvas.width / windowWidth, 0, 0, canvas.height / windowHeight, 0, 0);
 	context.fillStyle = </xsl:text>

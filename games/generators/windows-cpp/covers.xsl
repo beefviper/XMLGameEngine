@@ -106,6 +106,14 @@
       <xsl:when test="count($grid | $loose-grids) = count($loose-grids) and not(ancestor::group[2]) and @object and not(@*[local-name() != 'object']) and $things[@name = current()/@object]">
         <xsl:apply-templates select="@* | * | text()" mode="covers" />
       </xsl:when>
+      <!-- named members on a table (tables.xsl): rules on things, lists or what is fired -->
+      <xsl:when test="../../member[count(. | $table-owners) = count($table-owners)]">
+        <xsl:if test="@*[not(local-name() = 'class' or local-name() = 'object')] or (@class and @object) or die
+            or not(($things | $member-lists)[(@class | parent::group/@class) = current()/@class or @name = current()/@object] or $fired[@class = current()/@class or @name = current()/@object])">
+          <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;collision&gt; of members on a table other than on things, lists or what is fired, by class or name'" /></xsl:call-template>
+        </xsl:if>
+        <xsl:apply-templates select="*" mode="covers" />
+      </xsl:when>
       <xsl:when test="../../member and ((@class and ($grids[@class = current()/@class] or $things[@class = current()/@class])) or $things[@name = current()/@object])">
         <xsl:apply-templates select="@* | * | text()" mode="covers" />
       </xsl:when>
@@ -205,6 +213,12 @@
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;heading&gt; other than a number on a thing of one picture'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
+  <!-- and a member's own heading, its group's one picture turned that far -->
+  <xsl:template match="member/heading" mode="covers" priority="2">
+    <xsl:if test="* or string(number(.)) = 'NaN' or count(../../sprite) != 1 or not(../../sprite/bitmap/@from) or ../../animation or ../animation">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;heading&gt; of a member other than a number, its group of one picture'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
   <!-- Covered: a member drawn in a colour of its own, and a key's action
        of its own -->
   <xsl:template match="member/sprite[not(@*) and count(*) = 1 and bitmap[not(@*) and count(*) = 1]/color[not(@*) and not(*)]][../../sprite/bitmap/@from]" mode="covers" priority="3" />
@@ -219,9 +233,13 @@
       | row/sprite/text[@style or count(content) != 1 or number] | style[font or (not(size) and @name = //text/@style)]" mode="covers" priority="2">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'a text other than a &lt;content&gt;, a &lt;number&gt; or the two in a style with a size'" /></xsl:call-template>
   </xsl:template>
-  <!-- A sound that loops: the played screen's music, played nowhere else. -->
+  <!-- A sound that loops: the played screen's music, played nowhere else,
+       or one only played by actions of the played screen's held keys,
+       sounding while any of them is held (Tank Duel's engines). -->
   <xsl:template match="sound/loop" mode="covers" priority="2">
-    <xsl:if test="@* or node() or ../part or not($played/music/@sound = ../@name) or //play/@sound = ../@name">
+    <xsl:variable name="plays" select="//play[@sound = current()/../@name]" />
+    <xsl:variable name="held" select="$plays[parent::action[not(@name = $pressed/@name)][@name = $played/inputs//input/trigger/@action]]" />
+    <xsl:if test="@* or node() or ../part or (not($played/music/@sound = ../@name) or $plays) and not($plays and count($held) = count($plays) and not(//music/@sound = ../@name))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;sound&gt; that loops other than the music of the played screen'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -647,7 +665,7 @@
     <xsl:apply-templates select="*" mode="covers" />
   </xsl:template>
   <xsl:template match="state/timers/timer" mode="covers" priority="2">
-    <xsl:if test="@* or not(every or after) or (every and after) or *[not(self::every or self::after)][not(self::play or self::inc or self::dec or self::set or self::reveal or self::despawn or self::pop or self::trigger or self::spawn[@into] or self::reset[@object])]
+    <xsl:if test="@* or not(every or after) or (every and after) or *[not(self::every or self::after)][not(self::play or self::inc or self::dec or self::set or self::reveal or self::despawn or self::pop or self::push or self::trigger or self::spawn[@into] or self::reset[@object])]
         or after[* or string(number(.)) = 'NaN']">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;timer&gt; of a state other than every so often, or once after a while'" /></xsl:call-template>
     </xsl:if>

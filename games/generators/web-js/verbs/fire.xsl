@@ -39,6 +39,8 @@
     <xsl:variable name="facing" select="normalize-space($self/facing)" />
     <xsl:variable name="turning" select="count($self | $turners) = count($turners) or boolean($self/self::group/heading)" />
     <xsl:variable name="aiming" select="boolean($self/timers/timer/aim)" />
+    <!-- a shot that could hit what fires it starts just clear of it (Tank Duel's shells) -->
+    <xsl:variable name="clear" select="$turning and boolean($piece/collisions/collision[not(@edge)][@class = ($self/@class | $self/parent::group/@class) or @object = $self/@name])" />
     <!-- how fast, along the way a thing that turns points -->
     <xsl:variable name="magnitude">
       <xsl:choose>
@@ -58,6 +60,7 @@
         <xsl:when test="$facing = 'left'"><xsl:value-of select="concat('{ x: ', $from, '.position.x - ', $width, ', y: ', $down, ' }')" /></xsl:when>
         <xsl:when test="$facing = 'right'"><xsl:value-of select="concat('{ x: ', $from, '.position.x + ', $from, '.size.x, y: ', $down, ' }')" /></xsl:when>
         <xsl:when test="$aiming"><xsl:value-of select="concat('{ x: ', $from, '.position.x + ', $from, '.size.x / 2 + ', $from, '.aim.x * ', $from, '.size.y / 2 - ', $width div 2, ', y: ', $from, '.position.y + ', $from, '.size.y / 2 + ', $from, '.aim.y * ', $from, '.size.y / 2 - ', $height div 2, ' }')" /></xsl:when>
+        <xsl:when test="$clear"><xsl:value-of select="concat('{ x: ', $from, '.position.x + ', $from, '.size.x / 2 + way.x * clear - ', $width div 2, ', y: ', $from, '.position.y + ', $from, '.size.y / 2 + way.y * clear - ', $height div 2, ' }')" /></xsl:when>
         <xsl:when test="$turning"><xsl:value-of select="concat('{ x: ', $from, '.position.x + ', $from, '.size.x / 2 + way.x * ', $from, '.size.x / 2 - ', $width div 2, ', y: ', $from, '.position.y + ', $from, '.size.y / 2 + way.y * ', $from, '.size.x / 2 - ', $height div 2, ' }')" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="concat('{ x: ', $across, ', y: ', $from, '.position.y }')" /></xsl:otherwise>
       </xsl:choose>
@@ -85,6 +88,9 @@
     <xsl:if test="$turning">
       <xsl:variable name="heading"><xsl:call-template name="heading-of"><xsl:with-param name="thing" select="$self" /><xsl:with-param name="named" select="$from" /></xsl:call-template></xsl:variable>
       <xsl:value-of select="concat($tab, 'const way = { x: sine(', $heading, '), y: -cosine(', $heading, ') }; // the way it points&#10;')" />
+    </xsl:if>
+    <xsl:if test="$clear">
+      <xsl:value-of select="concat($tab, 'const clear = Math.min((', $from, '.size.x + ', $width, ') / 2 / Math.abs(way.x), (', $from, '.size.y + ', $height, ') / 2 / Math.abs(way.y)); // just clear of ', $from, '&#10;')" />
     </xsl:if>
     <xsl:value-of select="concat($tab, $list, '.push({&#10;')" />
     <xsl:value-of select="concat($tab, '&#9;position: ', $position, ',&#10;')" />

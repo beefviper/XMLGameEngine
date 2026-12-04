@@ -442,6 +442,12 @@ int main(</xsl:text>
         <xsl:call-template name="sound-name"><xsl:with-param name="sound" select="$music/@sound" /></xsl:call-template>
         <xsl:text>);&#10;&#9;music.setLooping(true);&#10;</xsl:text>
       </xsl:if>
+      <xsl:for-each select="$looped">
+        <xsl:variable name="named"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:variable>
+        <xsl:value-of select="concat('&#9;sf::Sound&amp; ', $named, ' = sounds.at(')" />
+        <xsl:call-template name="sound-name"><xsl:with-param name="sound" select="@name" /></xsl:call-template>
+        <xsl:value-of select="concat(');&#10;&#9;', $named, '.setLooping(true);&#10;')" />
+      </xsl:for-each>
     </xsl:if>
     <xsl:text>&#10;&#9;</xsl:text>
     <xsl:value-of select="$class" />
@@ -513,6 +519,12 @@ int main(</xsl:text>
         <xsl:otherwise><xsl:text>&#9;&#9;if (music.getStatus() != sf::Sound::Status::Playing) { music.play(); }&#10;</xsl:text></xsl:otherwise>
       </xsl:choose>
     </xsl:if>
+    <xsl:for-each select="$looped">
+      <xsl:variable name="named"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:variable>
+      <xsl:value-of select="concat('&#10;&#9;&#9;// the ', @name, ', round and round, while a key that plays it is held&#10;&#9;&#9;if (!game.')" />
+      <xsl:call-template name="sounding-name" />
+      <xsl:value-of select="concat('()) { ', $named, '.stop(); }&#10;&#9;&#9;else if (', $named, '.getStatus() != sf::Sound::Status::Playing) { ', $named, '.play(); }&#10;')" />
+    </xsl:for-each>
     <xsl:text>
 		window.clear(</xsl:text>
     <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(/game/window/background)" /><xsl:with-param name="none" select="'sf::Color::Black'" /></xsl:call-template>

@@ -41,6 +41,8 @@
     <xsl:variable name="facing" select="normalize-space($self/facing)" />
     <xsl:variable name="turning" select="count($self | $turners) = count($turners) or boolean($self/self::group/heading)" />
     <xsl:variable name="aiming" select="boolean($self/timers/timer/aim)" />
+    <!-- a shot that could hit what fires it starts just clear of it (Tank Duel's shells) -->
+    <xsl:variable name="clear" select="$turning and boolean($piece/collisions/collision[not(@edge)][@class = ($self/@class | $self/parent::group/@class) or @object = $self/@name])" />
     <!-- how fast, along the way a thing that turns points -->
     <xsl:variable name="magnitude">
       <xsl:choose>
@@ -62,6 +64,7 @@
         <xsl:when test="$facing = 'left'"><xsl:value-of select="concat('{ ', $from, '.position.x - ', $width, ', ', $down, ' }')" /></xsl:when>
         <xsl:when test="$facing = 'right'"><xsl:value-of select="concat('{ ', $from, '.position.x + ', $from, '.size.x, ', $down, ' }')" /></xsl:when>
         <xsl:when test="$aiming"><xsl:value-of select="concat($from, '.position + ', $from, '.size / 2.0f + ', $from, '.aim * (', $from, '.size.y / 2) - ', $shot, '.size / 2.0f')" /></xsl:when>
+        <xsl:when test="$clear"><xsl:value-of select="concat($from, '.position + ', $from, '.size / 2.0f + way * clear - ', $shot, '.size / 2.0f')" /></xsl:when>
         <xsl:when test="$turning"><xsl:value-of select="concat($from, '.position + ', $from, '.size / 2.0f + way * (', $from, '.size.x / 2) - ', $shot, '.size / 2.0f')" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="concat('{ ', $across, ', ', $from, '.position.y }')" /></xsl:otherwise>
       </xsl:choose>
@@ -92,6 +95,9 @@
     </xsl:if>
     <xsl:value-of select="concat($tab, $type, ' ', $shot, ';&#10;')" />
     <xsl:value-of select="concat($tab, $shot, '.size = { ', $width, ', ', $height, ' };&#10;')" />
+    <xsl:if test="$clear">
+      <xsl:value-of select="concat($tab, 'const float clear = std::min((', $from, '.size.x + ', $shot, '.size.x) / 2 / std::abs(way.x), (', $from, '.size.y + ', $shot, '.size.y) / 2 / std::abs(way.y)); // just clear of ', $from, '&#10;')" />
+    </xsl:if>
     <xsl:value-of select="concat($tab, $shot, '.position = ', $position, ';&#10;')" />
     <xsl:value-of select="concat($tab, $shot, '.velocity = ', $velocity, ';&#10;')" />
     <xsl:value-of select="concat($tab, $list, '.push_back(', $shot, ');')" />

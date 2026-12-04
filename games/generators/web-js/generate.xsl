@@ -71,8 +71,10 @@
   <xsl:include href="verbs/slide.xsl" />
   <xsl:include href="verbs/spawn.xsl" />
   <xsl:include href="verbs/stick.xsl" />
+  <xsl:include href="verbs/thrust.xsl" />
   <xsl:include href="verbs/track.xsl" />
   <xsl:include href="verbs/trigger.xsl" />
+  <xsl:include href="verbs/turn.xsl" />
   <xsl:include href="verbs/undo.xsl" />
   <xsl:include href="verbs/wrap.xsl" />
 

@@ -48,7 +48,7 @@ The tables list only keys beyond that.
 | `hedgehop` | W/S, Up/Down | two hedgehogs across ten lanes; a hit knocks one back a lane; `windows-cpp` and `web-js` write it out |
 | `embers` | A/D, the mouse | an original catching game: a fire imp flicking embers, pails of water; eight waves as [scenes](states.md#scenes); the pail stack as looks; `windows-cpp` and `web-js` write it out |
 | `snowhouse` | W/S hop rows, A/D waddle | timed [`<hop>`](commands.md#moving), looks that turn the floes, three nights; `windows-cpp` and `web-js` write it out |
-| `tankduel` | W/S drive, A/D turn, F or Left Shift fires; Up/Down, Left/Right, Right Shift or Right Control | two tanks in a yard of logs; a hit [knocks](collisions.md#knocks) the tank back |
+| `tankduel` | W/S drive, A/D turn, F or Left Shift fires; Up/Down, Left/Right, Right Shift or Right Control | two tanks in a yard of logs; a hit [knocks](collisions.md#knocks) the tank back; `windows-cpp` and `web-js` write it out |
 | `flaklanes` | A S D point, W fires; Left Down Right, Up | two flak guns, four lanes of fliers, two minutes; `windows-cpp` and `web-js` write it out |
 | `dockside` | W A S D move the hook; title 1 plays the computer, 2 two players on the arrows | tethers for lines, values [read when used](format.md#values-read-when-used), a computer angler in seat 2 |
 | `baseline` | W A S D walk; title 1 plays the computer, 2 two players on the arrows | an [altitude](pictures.md#height-and-shadows) and a shadow, a computer in seat 2 at the far end, points said in words |

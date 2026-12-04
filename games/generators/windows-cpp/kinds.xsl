@@ -640,7 +640,7 @@
 
   <!-- whether any heading changes, set or by a turn to chase or aim: else
        each is the number the file gives -->
-  <xsl:variable name="headings-change" select="boolean(//*[self::set or self::inc or self::dec][@variable = 'heading' or substring-after(@variable, '.') = 'heading'] | //*[heading]/timers/timer/*[self::chase or self::aim])" />
+  <xsl:variable name="headings-change" select="boolean(//*[self::set or self::inc or self::dec][@variable = 'heading' or substring-after(@variable, '.') = 'heading'] | //*[heading]/timers/timer/*[self::chase or self::aim] | //action/turn)" />
   <!-- gun1.heading, or 45 when no heading changes -->
   <xsl:template name="heading-of">
     <xsl:param name="thing" />

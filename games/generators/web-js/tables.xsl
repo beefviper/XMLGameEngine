@@ -27,10 +27,13 @@
   <!-- lists that move: slowed, knocked or with rules of their own -->
   <xsl:variable name="rolling-lists" select="$member-lists[drag or mass or velocity or collisions/collision]" />
   <!-- things whose rules meet a list or knock, or that have a mass -->
-  <xsl:variable name="table-owners" select="$owners[self::object][mass or collisions/collision[not(@edge)][knock or @class = $member-lists/@class or @object = $member-lists/@name]]" />
+  <xsl:variable name="table-owners" select="$owners[self::object][mass or collisions/collision[not(@edge)][knock or @class = $member-lists/@class or @object = $member-lists/@name]]
+      | $owners[self::group][mass or collisions/collision[not(@edge)][knock or @class = $member-lists/@class or @object = $member-lists/@name]]/member[count(. | $things) = count($things)]" />
   <!-- lists with rules of their own -->
   <xsl:variable name="ruled-lists" select="$member-lists[collisions/collision[not(@edge)]]" />
   <xsl:variable name="tables" select="boolean($table-owners or $ruled-lists)" />
+  <!-- whether anything on the table knocks: knock() -->
+  <xsl:variable name="knocks" select="boolean(($table-owners | $table-owners/parent::group | $ruled-lists)/collisions/collision/knock)" />
 
   <!-- Whether a thing or a list touches as a circle. -->
   <xsl:template name="round">
@@ -108,7 +111,7 @@
        all with one half-life together. -->
   <xsl:template name="drag-lines">
     <xsl:if test="$dragged">
-      <xsl:text>&#9;// the cloth slows what rolls on it&#10;</xsl:text>
+      <xsl:text>&#9;// the drag: each speed halved in its half-life&#10;</xsl:text>
       <xsl:variable name="half-lives">
         <xsl:for-each select="$dragged">
           <h><xsl:call-template name="value"><xsl:with-param name="node" select="(drag | parent::group/drag)[1]" /><xsl:with-param name="self" select="." /><xsl:with-param name="wrap" select="4" /></xsl:call-template></h>
@@ -305,7 +308,7 @@
       <xsl:otherwise>
         <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
         <xsl:variable name="body">
-          <xsl:for-each select="collisions/collision[not(@edge)]">
+          <xsl:for-each select="(collisions | parent::group/collisions)/collision[not(@edge)]">
             <xsl:call-template name="table-rule">
               <xsl:with-param name="owner" select="$owner" />
               <xsl:with-param name="thing" select="$thing" />
@@ -323,10 +326,12 @@
   <!-- The helpers the table needs, as parts of the helpers. -->
   <xsl:template name="table-helpers">
     <xsl:variable name="rounds" select="($table-owners | $ruled-lists)[sprite/circle or parent::group/sprite/circle]" />
-    <xsl:if test="$rounds">
+    <xsl:if test="$rounds or $knocks">
       <part>function middleOf(thing) { return { x: thing.position.x + thing.size.x / 2, y: thing.position.y + thing.size.y / 2 }; }
-
-// Two round things, each as wide as its box, closer than their radii.
+</part>
+    </xsl:if>
+    <xsl:if test="$rounds">
+      <part>// Two round things, each as wide as its box, closer than their radii.
 function touchingRound(a, b) {
 	const apart = { x: middleOf(b).x - middleOf(a).x, y: middleOf(b).y - middleOf(a).y };
 	const reach = (a.size.x + b.size.x) / 2;
@@ -338,13 +343,13 @@ function touchingRound(a, b) {
       <part>function touchingAnyRound(thing, list) { return list.some((one) =&gt; touchingRound(thing, one)); }
 </part>
     </xsl:if>
-    <xsl:if test="($table-owners | $ruled-lists)/collisions/collision/knock">
-      <part>// Two round things that meet: first put apart where they went into each
-// other, the lighter moved more, then, if they are closing, what each
-// carries along the line through their middles shared out as balls do, so
-// a straight hit stops one dead and sends the other on. A mass of 0 is as
-// heavy as can be: never moved, it sends the other off at up to twice its
-// own speed.
+    <xsl:if test="$knocks">
+      <part>// Two things that meet, as round ones: first put apart where they went
+// into each other, the lighter moved more, then, if they are closing, what
+// each carries along the line through their middles shared out as balls
+// do, so a straight hit stops one dead and sends the other on. A mass of 0
+// is as heavy as can be: never moved, it sends the other off at up to
+// twice its own speed.
 function knock(a, aMass, b, bMass) {
 	const apart = { x: middleOf(b).x - middleOf(a).x, y: middleOf(b).y - middleOf(a).y };
 	const distance = Math.hypot(apart.x, apart.y);

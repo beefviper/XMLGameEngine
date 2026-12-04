@@ -144,8 +144,10 @@ set(data_generators
 	"games/generators/web-js/verbs/slide.xsl"
 	"games/generators/web-js/verbs/spawn.xsl"
 	"games/generators/web-js/verbs/stick.xsl"
+	"games/generators/web-js/verbs/thrust.xsl"
 	"games/generators/web-js/verbs/track.xsl"
 	"games/generators/web-js/verbs/trigger.xsl"
+	"games/generators/web-js/verbs/turn.xsl"
 	"games/generators/web-js/verbs/undo.xsl"
 	"games/generators/web-js/verbs/wrap.xsl"
 	"games/generators/windows-cpp/generate.xsl"
@@ -197,8 +199,10 @@ set(data_generators
 	"games/generators/windows-cpp/verbs/slide.xsl"
 	"games/generators/windows-cpp/verbs/spawn.xsl"
 	"games/generators/windows-cpp/verbs/stick.xsl"
+	"games/generators/windows-cpp/verbs/thrust.xsl"
 	"games/generators/windows-cpp/verbs/track.xsl"
 	"games/generators/windows-cpp/verbs/trigger.xsl"
+	"games/generators/windows-cpp/verbs/turn.xsl"
 	"games/generators/windows-cpp/verbs/undo.xsl"
 	"games/generators/windows-cpp/verbs/wrap.xsl")
 

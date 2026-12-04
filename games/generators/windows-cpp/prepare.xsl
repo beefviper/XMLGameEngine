@@ -31,8 +31,8 @@
        each and goes; one of a single member is that member, a piece of
        its own (Cue Ball's white ball beside its rack).
      * An object of a state from= a piece is the piece changed by it, as
-       the engine merges them (Sparring's boxers); a piece only taken so
-       goes. -->
+       the engine merges them (Sparring's boxers), and so is a piece
+       from= another (Tank Duel's shells); a piece only taken so goes. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:exsl="http://exslt.org/common"
@@ -57,7 +57,8 @@
           or $game//objects/group[group][not(member)][not(group[count(member) != 1 or group])]
           or $game/game/states/state/objects/group[group][not(member)][not(group/group)][group[count(member) != 1]][not(.//rows or .//columns)]
           or $game//scenes/scene/objects/object[sprite][@name = $game/game/objects/object[count(sprite) = 1][not(sprite/@name)]/@name]
-          or $game/game/states/state/objects/object[@from = $game/game/objects/object/@name]">
+          or $game/game/states/state/objects/object[@from = $game/game/objects/object/@name]
+          or $game/game/objects/object[@from = $game/game/objects/object[not(@from)]/@name]">
         <xsl:variable name="once"><xsl:apply-templates select="$game/node()" /></xsl:variable>
         <xsl:call-template name="plainer">
           <xsl:with-param name="game" select="exsl:node-set($once)" />
@@ -119,13 +120,13 @@
   </xsl:template>
 
   <!-- an object from= a piece: the piece, changed by what it says -->
-  <xsl:template match="states/state/objects/object[@from = /game/objects/object/@name]">
+  <xsl:template match="states/state/objects/object[@from = /game/objects/object/@name] | game/objects/object[@from = /game/objects/object[not(@from)]/@name]">
     <xsl:call-template name="merged">
       <xsl:with-param name="base" select="/game/objects/object[@name = current()/@from]" />
     </xsl:call-template>
   </xsl:template>
   <!-- a piece only taken by from=: what took it holds it now -->
-  <xsl:template match="game/objects/object[@name = /game/states/state/objects/object/@from][not(@name = //scenes/scene/objects/object/@name or @name = //@object)]" />
+  <xsl:template match="game/objects/object[not(@from)][@name = /game/states/state/objects/object/@from or @name = /game/objects/object/@from][not(@name = //scenes/scene/objects/object/@name or @name = //@object)]" />
 
   <!-- This object over $base, as the engine merges them: a look or an
        animation by name whole, a place by axis, numbers, actions and timers

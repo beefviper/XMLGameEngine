@@ -397,3 +397,20 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **A name the generator has.** The numbers `ball`, `pocket` and `tip` met names the written game makes for the things themselves; they are `ballradius`, `pocketradius` and `tipradius` now, which also says what they are.
 - **One pair, met once.** The engine meets ball against ball from both sides and knocks once; a writer loops over each pair a single time, so the knock is written once and needs no guard.
 - **Dying only where it does nothing to them.** A list rule may `<die />`, but not when the same rule knocks or bounces the other: taking a ball out halfway through a pair would leave the other's half undone. Cue Ball's pockets only score and take the ball, so it is never met.
+
+## What Tank Duel added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A piece `from=` another piece | the piece merged in, as a state object's is; the piece only taken so goes (`prepare.xsl`) |
+| Two groups of one member each in a group | two things of one record (`Tank`), each its own `<heading>`, colour and shell |
+| `<thrust>` held | `tank1.velocity += pointing(tank1.heading) * (drive * elapsed)` |
+| `<turn>` held | `tank1.heading += turnrate * elapsed` |
+| A looping sound a held key plays | `engineSounding()`, which `main.cpp` asks each frame to start or stop the loop |
+| A shell's rule on a list of logs | `touchingAny(*shell1, walls)` |
+| A tank's `<knock />` on a shell | written with the shell's own rule: `tank1.hits += 1; knock(tank1, 1, *shell1, 1);` |
+| A state timer that `<push>`es | the time left, the screen pushed when it runs out |
+
+- **A turned picture touches by its box.** The file says `<type>pixel</type>` so a turned tank meets a log where it is drawn. Written out, its box is the one any turn fits in, and a tank stops a little short of a log at a slant. Pixels turned with the picture would be exact; no game has needed it yet.
+- **A shot just clear of its box.** The engine fires from the nose, half the tank's size out, and lets the pixels keep a shell off its own tank. A box is bigger than the tank's lit pixels, so the written shell starts just clear of the box, the way it points (`clear`), or it would hit its own tank at a slant.
+- **Thrust keeps the speed.** What the keys `<move>` is still each frame until a key is held. What they `<thrust>` keeps its speed, and `<drag>` takes it away, so the speed is not set to nothing first.
