@@ -24,7 +24,7 @@
   <!-- What the game has, and so what it is written with. -->
   <xsl:variable name="inputs" select="$states/inputs//input" />
   <!-- actions a key presses once, each a function: those that hop or fire -->
-  <xsl:variable name="pressed" select="($everything/actions/action | $states/objects/group/actions/action)[hop or fire or spawn or slide or (set and @name = //input/trigger/@action)] | $goers/actions/action[go] | $hoppers/actions/action[not(track)]" />
+  <xsl:variable name="pressed" select="($everything/actions/action | $states/objects/group/actions/action)[hop or fire or spawn or slide or ((set or become) and @name = //input/trigger/@action)] | $goers/actions/action[go] | $hoppers/actions/action[not(track)]" />
   <xsl:variable name="held-inputs" select="$inputs[trigger][not(trigger/@action = $pressed/@name)]" />
   <xsl:variable name="held-list">
     <xsl:for-each select="$held-inputs/@button | $held-inputs/button">
@@ -114,7 +114,8 @@
   <xsl:variable name="colored-pictures" select="$pictures[color or @style = /game/styles/style[color]/@name]
       [@name = ($everything | $fired)/sprite/bitmap/@from or @name = $everything/parent::group/sprite/bitmap/@from
         or @name = $grids[count(. | $looked-grids) != count($looked-grids)]/sprite/bitmap/@from or @name = $marching/row/sprite/bitmap/@from
-        or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from]" />
+        or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from]
+      [not(@name = $posing/sprite[position() &gt; 1]/bitmap/@from) or @name = ($everything[count(. | $posing) != count($posing)] | $fired | $posing/sprite[1])/descendant-or-self::sprite/bitmap/@from]" />
   <xsl:variable name="painted" select="boolean($colored-pictures | $looked-grids)" />
   <!-- the actions rules run, each a function of its own -->
   <xsl:variable name="called" select="($everything | $kinded-grids)/actions/action[count(. | $pressed) != count($pressed)][@name = //trigger[not(parent::input)]/@action]" />
@@ -165,6 +166,7 @@ const windowWidth = </xsl:text>
       </xsl:for-each>
       <xsl:text>];&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:call-template name="flipped-pictures" />
     <xsl:if test="$cell-maps"><xsl:call-template name="map-constants" /></xsl:if>
     <xsl:if test="$scenes"><xsl:call-template name="scene-table" /></xsl:if>
     <xsl:for-each select="$started">
@@ -315,7 +317,7 @@ function newGame() {
     <xsl:for-each select="$called">
       <xsl:call-template name="action-function" />
     </xsl:for-each>
-    <xsl:for-each select="$pressed">
+    <xsl:for-each select="$pressed[count(../.. | $classed) != count($classed) or count(../.. | $classed-first) = count($classed-first)]">
       <xsl:call-template name="pressed-function" />
     </xsl:for-each>
     <xsl:for-each select="$holed">
@@ -715,7 +717,7 @@ function deflect(thing, other, degrees) {
       <xsl:text>&#9;&#9;hop: { x: 0, y: 0 }, // the hop under way, the whole of it&#10;</xsl:text>
       <xsl:text>&#9;&#9;airTime: 0, // how long until it lands, touching nothing till then&#10;</xsl:text>
     </xsl:if>
-    <xsl:if test="count(. | $flapping) = count($flapping)"><xsl:text>&#9;&#9;age: 0, // how long, for the picture it shows&#10;</xsl:text></xsl:if>
+    <xsl:if test="count(. | $aging) = count($aging)"><xsl:text>&#9;&#9;age: 0, // how long, for the picture it shows&#10;</xsl:text></xsl:if>
     <xsl:variable name="parts"><xsl:call-template name="record-parts"><xsl:with-param name="start" select="true()" /></xsl:call-template></xsl:variable>
     <xsl:for-each select="exsl:node-set($parts)/part">
       <xsl:value-of select="concat('&#9;&#9;', ., ',&#10;')" />
@@ -1142,7 +1144,19 @@ function key(code, pressed) {
             <xsl:if test="$test != ''">
               <line>
                 <xsl:text>if (</xsl:text>
-                <xsl:call-template name="join-tests"><xsl:with-param name="tests" select="substring($test, 2)" /><xsl:with-param name="bracket" select="$pads" /></xsl:call-template>
+                <xsl:variable name="parts" select="substring($test, 2)" />
+                <xsl:variable name="from" select="trigger[@from][1]" />
+                <xsl:if test="$from and contains($parts, '|')">(</xsl:if>
+                <xsl:call-template name="join-tests"><xsl:with-param name="tests" select="$parts" /><xsl:with-param name="bracket" select="$pads" /></xsl:call-template>
+                <xsl:if test="$from and contains($parts, '|')">)</xsl:if>
+                <xsl:for-each select="$from">
+                  <!-- only from that look -->
+                  <xsl:variable name="done" select="$everything[@name = current()/@object]" />
+                  <xsl:text> &amp;&amp; </xsl:text>
+                  <xsl:call-template name="object-name"><xsl:with-param name="object" select="$done" /></xsl:call-template>
+                  <xsl:text>.look === </xsl:text>
+                  <xsl:call-template name="look-name"><xsl:with-param name="object" select="$done" /><xsl:with-param name="look" select="@from" /></xsl:call-template>
+                </xsl:for-each>
                 <xsl:text>) {</xsl:text>
                 <xsl:for-each select="*[not(self::button or self::people or self::trigger)] | people">
                   <xsl:text> </xsl:text>
@@ -1153,7 +1167,7 @@ function key(code, pressed) {
                   <xsl:text> </xsl:text>
                   <xsl:call-template name="action-name"><xsl:with-param name="action" select="@action" /></xsl:call-template>
                   <xsl:text>(</xsl:text>
-                  <xsl:if test="$done/parent::group and not($done/actions/action[@name = current()/@action])"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$done" /></xsl:call-template></xsl:if>
+                  <xsl:if test="($done/parent::group and not($done/actions/action[@name = current()/@action])) or ($done and count($done | $classed) = count($classed))"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$done" /></xsl:call-template></xsl:if>
                   <xsl:text>);</xsl:text>
                 </xsl:for-each>
                 <xsl:text> }</xsl:text>
@@ -1357,7 +1371,7 @@ function key(code, pressed) {
       <xsl:call-template name="march" />
     </xsl:for-each>
     <xsl:call-template name="map-steps"><xsl:with-param name="after" select="$moves" /></xsl:call-template>
-    <xsl:for-each select="$flapping">
+    <xsl:for-each select="$aging">
       <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
       <xsl:value-of select="concat('&#9;', $thing, '.age += elapsed;&#10;')" />
     </xsl:for-each>
@@ -1383,6 +1397,10 @@ function key(code, pressed) {
     <xsl:for-each select="$fired[animation/once]">
       <xsl:call-template name="played-through" />
     </xsl:for-each>
+    <xsl:if test="$posing">
+      <xsl:text>&#10;&#9;// a pose played through: back to the first look&#10;</xsl:text>
+      <xsl:for-each select="$posing"><xsl:call-template name="poses-through" /></xsl:for-each>
+    </xsl:if>
     <xsl:if test="$edge-owners or $fired-edges">
       <xsl:text>
 	// at the window's edges
@@ -1398,6 +1416,10 @@ function key(code, pressed) {
       <xsl:text>
 	// what meets what
 </xsl:text>
+      <xsl:if test="$boxed">
+        <xsl:call-template name="boxes" />
+        <xsl:call-template name="box-touches" />
+      </xsl:if>
       <xsl:for-each select="$touch-owners">
         <xsl:call-template name="meetings" />
       </xsl:for-each>
@@ -1940,10 +1962,14 @@ function key(code, pressed) {
     <xsl:variable name="who">
       <xsl:choose>
         <xsl:when test="$owner/self::group"><xsl:call-template name="loop-name"><xsl:with-param name="group" select="$owner" /></xsl:call-template></xsl:when>
+        <xsl:when test="count($owner | $classed) = count($classed)"><xsl:call-template name="camel"><xsl:with-param name="name" select="$owner/@class" /></xsl:call-template></xsl:when>
         <xsl:otherwise><xsl:call-template name="object-name"><xsl:with-param name="object" select="$owner" /></xsl:call-template></xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
-    <xsl:value-of select="concat('&#10;// ', $owner/@name, ' ', @name, ': ')" />
+    <xsl:choose>
+      <xsl:when test="count($owner | $classed) = count($classed)"><xsl:value-of select="concat('&#10;// A ', $owner/@class, $quote, 's ', @name, ': ')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('&#10;// ', $owner/@name, ' ', @name, ': ')" /></xsl:otherwise>
+    </xsl:choose>
     <xsl:for-each select="hop[not(ancestor::map)]">
       <xsl:if test="position() &gt; 1">, then </xsl:if>
       <xsl:value-of select="concat('a hop ', @direction)" />
@@ -1977,6 +2003,9 @@ function key(code, pressed) {
       <xsl:text> let go</xsl:text>
       <xsl:if test="$most != ''"><xsl:value-of select="concat(', while fewer than ', $most, ' are out')" /></xsl:if>
     </xsl:for-each>
+    <xsl:for-each select="become[not(@object)]">
+      <xsl:value-of select="concat('its ', @sprite, ' from the start')" />
+    </xsl:for-each>
     <xsl:for-each select="fire[not(preceding-sibling::hop)]">
       <xsl:variable name="most" select="normalize-space($fired[@name = current()/@object]/most)" />
       <xsl:value-of select="concat('a ', @object, ' fired')" />
@@ -1988,7 +2017,7 @@ function key(code, pressed) {
     <xsl:text>.&#10;function </xsl:text>
     <xsl:call-template name="action-name"><xsl:with-param name="action" select="@name" /></xsl:call-template>
     <xsl:text>(</xsl:text>
-    <xsl:if test="$owner/self::group"><xsl:value-of select="$who" /></xsl:if>
+    <xsl:if test="$owner/self::group or count($owner | $classed) = count($classed)"><xsl:value-of select="$who" /></xsl:if>
     <xsl:text>) {&#10;</xsl:text>
     <xsl:call-template name="out-of-play"><xsl:with-param name="object" select="$owner" /></xsl:call-template>
     <xsl:variable name="body">
@@ -2305,9 +2334,12 @@ function key(code, pressed) {
   <xsl:template name="object-meetings">
     <xsl:param name="thing"><xsl:call-template name="object-name" /></xsl:param>
     <xsl:variable name="object" select="." />
-    <xsl:variable name="touches" select="collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired) or @class = $squads/@class or @class = $loose-grids/@class][not(@class = $map-lists/@class)]" />
+    <xsl:variable name="touches" select="collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired) or @class = $squads/@class or @class = $loose-grids/@class][not(@class = $map-lists/@class)][not(@by or @hitbox or collision)]" />
     <xsl:variable name="all">
-      <xsl:if test="count(. | $hitboxed) = count($hitboxed)">
+      <xsl:if test="count(. | $boxed) = count($boxed)">
+        <xsl:call-template name="boxed-meetings"><xsl:with-param name="thing" select="$thing" /></xsl:call-template>
+      </xsl:if>
+      <xsl:if test="count(. | $hitboxed) = count($hitboxed) and count(. | $boxed) != count($boxed)">
         <xsl:value-of select="concat('&#9;const ', $thing, 'Body = ')" />
         <xsl:call-template name="body"><xsl:with-param name="thing" select="$thing" /></xsl:call-template>
         <xsl:text>;&#10;</xsl:text>
@@ -3009,6 +3041,7 @@ function box(x, y, width, height, color = "white") {
 </xsl:text>
         <xsl:call-template name="palettes" />
       </xsl:if>
+      <xsl:call-template name="pose-palettes" />
       <xsl:for-each select="$looked-grids">
         <xsl:call-template name="grid-drawings" />
       </xsl:for-each>
@@ -3496,6 +3529,7 @@ function draw() {
           </xsl:otherwise>
         </xsl:choose>
       </xsl:when>
+      <xsl:when test="count(. | $posing) = count($posing)"><xsl:call-template name="pose-drawing" /></xsl:when>
       <xsl:when test="count(. | $flapping) = count($flapping)">
         <!-- its pictures in turn, by how long it has been about -->
         <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>

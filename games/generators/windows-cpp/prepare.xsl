@@ -26,7 +26,10 @@
      * A group piece of members no scene takes is its members, each a
        piece; taking all of it away takes away each (Coral Keep's harpoons).
      * A piece with one look that a scene gives another look has a look
-       named for each scene (Coral Keep's label, a wave's name each). -->
+       named for each scene (Coral Keep's label, a wave's name each).
+     * An object of a state from= a piece is the piece changed by it, as
+       the engine merges them (Sparring's boxers); a piece only taken so
+       goes. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:exsl="http://exslt.org/common"
@@ -49,7 +52,8 @@
       <xsl:when test="$game//group[group/group] or $game//map[cells]/object[not(@char)]
           or $game/game/objects/group[member][not(@name = $game//scenes/scene/objects/group/@name)]
           or $game//objects/group[group][not(member)][not(group[count(member) != 1 or group])]
-          or $game//scenes/scene/objects/object[sprite][@name = $game/game/objects/object[count(sprite) = 1][not(sprite/@name)]/@name]">
+          or $game//scenes/scene/objects/object[sprite][@name = $game/game/objects/object[count(sprite) = 1][not(sprite/@name)]/@name]
+          or $game/game/states/state/objects/object[@from = $game/game/objects/object/@name]">
         <xsl:variable name="once"><xsl:apply-templates select="$game/node()" /></xsl:variable>
         <xsl:call-template name="plainer">
           <xsl:with-param name="game" select="exsl:node-set($once)" />
@@ -108,6 +112,57 @@
   </xsl:template>
   <xsl:template match="scenes/scene/objects/object[sprite][@name = /game/objects/object[count(sprite) = 1][not(sprite/@name)]/@name]">
     <xsl:copy><xsl:apply-templates select="@* | *[not(self::sprite)]" /></xsl:copy>
+  </xsl:template>
+
+  <!-- an object from= a piece: the piece, changed by what it says -->
+  <xsl:template match="states/state/objects/object[@from = /game/objects/object/@name]">
+    <xsl:call-template name="merged">
+      <xsl:with-param name="base" select="/game/objects/object[@name = current()/@from]" />
+    </xsl:call-template>
+  </xsl:template>
+  <!-- a piece only taken by from=: what took it holds it now -->
+  <xsl:template match="game/objects/object[@name = /game/states/state/objects/object/@from][not(@name = //scenes/scene/objects/object/@name or @name = //@object)]" />
+
+  <!-- This object over $base, as the engine merges them: a look or an
+       animation by name whole, a place by axis, numbers, actions and timers
+       by name, the hitboxes all or none, the rules after the piece's, any
+       other part in place of the piece's. -->
+  <xsl:template name="merged">
+    <xsl:param name="base" />
+    <xsl:variable name="over" select="." />
+    <object>
+      <xsl:copy-of select="$base/@*[not(name() = 'name')]" />
+      <xsl:copy-of select="@*[not(name() = 'from')]" />
+      <xsl:for-each select="$base/*">
+        <xsl:variable name="like" select="$over/*[name() = name(current())][not(self::sprite or self::animation) or string(@name) = string(current()/@name)]" />
+        <xsl:choose>
+          <xsl:when test="not($like)"><xsl:apply-templates select="." /></xsl:when>
+          <xsl:when test="self::position or self::velocity or self::variables or self::actions or self::timers">
+            <xsl:copy>
+              <xsl:copy-of select="@*" />
+              <xsl:for-each select="*">
+                <xsl:if test="not($like/*[name() = name(current()) and string(@name) = string(current()/@name)])"><xsl:apply-templates select="." /></xsl:if>
+              </xsl:for-each>
+              <xsl:apply-templates select="$like/node()" />
+            </xsl:copy>
+          </xsl:when>
+          <xsl:when test="self::collisions">
+            <xsl:copy>
+              <xsl:for-each select="*">
+                <xsl:if test="self::collision or not($like/*[name() = name(current()) or (current()/self::solid or current()/self::hitbox) and (self::solid or self::hitbox) and name() = name(current())])"><xsl:apply-templates select="." /></xsl:if>
+              </xsl:for-each>
+              <xsl:apply-templates select="$like/*" />
+            </xsl:copy>
+          </xsl:when>
+          <xsl:when test="not(preceding-sibling::*[name() = name(current())][not(self::sprite or self::animation)])"><xsl:apply-templates select="$like[last()]" /></xsl:when>
+        </xsl:choose>
+      </xsl:for-each>
+      <xsl:for-each select="*">
+        <xsl:if test="not($base/*[name() = name(current())][not(self::sprite or self::animation) or string(@name) = string(current()/@name)])">
+          <xsl:apply-templates select="." />
+        </xsl:if>
+      </xsl:for-each>
+    </object>
   </xsl:template>
 
   <!-- a group of groups of one member each: the members its own, each

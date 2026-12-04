@@ -64,7 +64,8 @@
   <xsl:variable name="colored-pictures" select="$pictures[color or @style = /game/styles/style[color]/@name]
       [@name = ($everything | $fired)/sprite/bitmap/@from or @name = $everything/parent::group/sprite/bitmap/@from
         or @name = $grids[count(. | $looked-grids) != count($looked-grids)]/sprite/bitmap/@from or @name = $marching/row/sprite/bitmap/@from
-        or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from]" />
+        or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from]
+      [not(@name = $posing/sprite[position() &gt; 1]/bitmap/@from) or @name = ($everything[count(. | $posing) != count($posing)] | $fired | $posing/sprite[1])/descendant-or-self::sprite/bitmap/@from]" />
   <!-- Pictures drawn in colours: a palette a picture, or a grid's by look. -->
   <xsl:variable name="painted" select="boolean($colored-pictures | $looked-grids)" />
 
@@ -320,6 +321,7 @@ namespace
     <xsl:if test="$colored-pictures">
       <xsl:call-template name="palettes" />
     </xsl:if>
+    <xsl:call-template name="pose-palettes" />
     <xsl:for-each select="$colored-grids">
       <xsl:variable name="colors"><xsl:call-template name="grid-colors-name" /></xsl:variable>
       <xsl:text>&#10;&#9;// a</xsl:text>
@@ -1007,6 +1009,7 @@ int main(</xsl:text>
         </xsl:for-each>
         <line>}</line>
       </xsl:when>
+      <xsl:when test="count(. | $posing) = count($posing)"><xsl:call-template name="pose-drawing" /></xsl:when>
       <xsl:when test="count(. | $flapping) = count($flapping)">
         <!-- its pictures in turn, by how long it has been about -->
         <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>

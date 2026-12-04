@@ -54,6 +54,7 @@
     <xsl:param name="self" />
     <xsl:variable name="owner" select="ancestor::group[1]" />
     <xsl:choose>
+      <xsl:when test="not($owner)"><xsl:apply-templates select="." mode="do"><xsl:with-param name="self" select="$self" /></xsl:apply-templates></xsl:when>
       <xsl:when test="$owner[count(. | $grids) = count($grids) or parent::group[count(. | $grids) = count($grids)]]">
         <xsl:call-template name="cell-becomes"><xsl:with-param name="cell" select="translate($who, '*', '')" /></xsl:call-template>
       </xsl:when>
@@ -138,16 +139,24 @@
   </xsl:template>
 
   <xsl:template match="become" mode="do">
+    <xsl:param name="who" select="''" />
     <xsl:choose>
       <xsl:when test="$kinded-grids[@name = current()/@object]">
         <xsl:call-template name="grid-become"><xsl:with-param name="grid" select="$kinded-grids[@name = current()/@object]" /></xsl:call-template>
       </xsl:when>
-      <xsl:otherwise><xsl:call-template name="thing-become" /></xsl:otherwise>
+      <xsl:otherwise><xsl:call-template name="thing-become"><xsl:with-param name="who" select="$who" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
   <xsl:template name="thing-become">
-    <xsl:variable name="object" select="$everything[@name = current()/@object] | $states[@name = substring-before(current()/@object, '.')]/objects/object[@name = substring-after(current()/@object, '.')]" />
-    <xsl:variable name="thing"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$object" /></xsl:call-template></xsl:variable>
+    <xsl:param name="who" select="''" />
+    <xsl:variable name="object" select="$everything[@name = current()/@object] | $states[@name = substring-before(current()/@object, '.')]/objects/object[@name = substring-after(current()/@object, '.')] | ancestor::object[1][not(current()/@object)]" />
+    <!-- its own, in a function of its record's: the one it is done to -->
+    <xsl:variable name="thing">
+      <xsl:choose>
+        <xsl:when test="not(@object) and $who != ''"><xsl:value-of select="$who" /></xsl:when>
+        <xsl:otherwise><xsl:call-template name="object-name"><xsl:with-param name="object" select="$object" /></xsl:call-template></xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
     <xsl:variable name="look" select="$object/sprite[@name = current()/@sprite]" />
     <xsl:variable name="width"><xsl:call-template name="look-size"><xsl:with-param name="look" select="$look" /><xsl:with-param name="axis" select="'x'" /></xsl:call-template></xsl:variable>
     <xsl:variable name="height"><xsl:call-template name="look-size"><xsl:with-param name="look" select="$look" /><xsl:with-param name="axis" select="'y'" /></xsl:call-template></xsl:variable>
@@ -168,8 +177,10 @@
       <xsl:value-of select="concat($thing, '.look = ')" />
       <xsl:call-template name="look-name"><xsl:with-param name="object" select="$object" /><xsl:with-param name="look" select="@sprite" /></xsl:call-template>
       <xsl:text>;</xsl:text>
-      <xsl:if test="$widths != ''"><xsl:value-of select="concat('&#10;', $thing, '.size.x = ', $width, ';')" /></xsl:if>
-      <xsl:if test="$heights != ''"><xsl:value-of select="concat('&#10;', $thing, '.size.y = ', $height, ';')" /></xsl:if>
+      <xsl:if test="$widths != '' and $look"><xsl:value-of select="concat('&#10;', $thing, '.size.x = ', $width, ';')" /></xsl:if>
+      <xsl:if test="$heights != '' and $look"><xsl:value-of select="concat('&#10;', $thing, '.size.y = ', $height, ';')" /></xsl:if>
+      <!-- a pose from its start -->
+      <xsl:if test="count($object | $posing) = count($posing)"><xsl:value-of select="concat('&#10;', $thing, '.age = 0;')" /></xsl:if>
     </xsl:variable>
     <xsl:choose>
       <xsl:when test="@from">

@@ -52,6 +52,12 @@
   <!-- Looks: texts, rectangles of one colour (only their size differs) or
        pictures; or the pictures of an animation of what is fired. -->
   <xsl:template match="object[count(sprite) &gt; 1] | group[count(sprite) &gt; 1]" mode="covers" priority="2">
+    <xsl:choose>
+      <xsl:when test="count(. | $posing) = count($posing)"><xsl:call-template name="posing-covers" /></xsl:when>
+      <xsl:otherwise><xsl:call-template name="looks-covers" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="looks-covers">
     <xsl:variable name="color" select="string(sprite[1]/rectangle/color)" />
     <xsl:variable name="animated" select="animation and (count(. | $fired) = count($fired) or count(. | $screen-animated) = count($screen-animated))" />
     <!-- or a group of members whose pictures go round and round -->
@@ -257,12 +263,62 @@
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;centered&gt; across a block of more than one'" /></xsl:call-template>
   </xsl:template>
 
-  <!-- A box pulled in from an object's picture's sides, each by a number. -->
+  <!-- A box pulled in from an object's picture's sides, each by a number,
+       named or not. -->
   <xsl:template match="object/collisions/hitbox" mode="covers" priority="2">
-    <xsl:if test="@* or *[not(self::all or self::horizontal or self::vertical or self::top or self::bottom or self::left or self::right)] or *[string(number(.)) = 'NaN'] or ../type">
+    <xsl:if test="@*[local-name() != 'name'] or *[not(self::all or self::horizontal or self::vertical or self::top or self::bottom or self::left or self::right)] or *[string(number(.)) = 'NaN'] or ../type">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;hitbox&gt; other than one pulled in from the sides by numbers'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
+  <!-- A thing that poses (kinds.xsl): its first look and the pictures of its
+       poses, each a picture flipped across or in colours of its own or not;
+       each pose played once, a frame's own time and its own box. -->
+  <xsl:template name="posing-covers">
+    <xsl:if test="sprite[@*[local-name() != 'name'] or *[not(self::bitmap)] or count(bitmap) != 1 or bitmap[not(@from) or @*[local-name() != 'from'] or *[not(self::color[@char] or self::flip)]] or bitmap/flip[normalize-space(.) != 'horizontal']]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'looks of a thing that poses other than pictures, flipped across or in colours of their own'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="@* | *[not(self::sprite)]" mode="covers" />
+  </xsl:template>
+  <xsl:template name="pose-covers">
+    <xsl:if test="@*[local-name() != 'name'] or *[not(self::seconds or self::once or self::frame)] or once/node() or string(number(seconds)) = 'NaN'
+        or frame[not(@sprite = ../../sprite/@name)] or frame/@*[local-name() != 'sprite'] or frame/*[not(self::seconds or self::hitbox)] or frame/seconds[string(number(.)) = 'NaN']
+        or frame/hitbox[not(@name) or @*[local-name() != 'name'] or *[not(self::rectangle or self::position)] or rectangle/*[not(self::width or self::height)] or position/*[not(self::x or self::y)] or (rectangle | position)/*[string(number(.)) = 'NaN']]
+        or frame/hitbox/@name = ../../collisions/hitbox/@name or frame/hitbox/@name = preceding-sibling::animation/frame/hitbox/@name or count(frame/hitbox) &gt; 1">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a pose other than pictures played once, a frame its own time and one box of its own'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <!-- A rule on a touch with the one other thing of a class: by its box or
+       the other's, by name; inside it, rules by its own look as it lands,
+       and by its own box. -->
+  <xsl:template match="object/collisions/collision[@by or @hitbox or collision][not(@edge)]" mode="covers" priority="3">
+    <xsl:variable name="object" select="../.." />
+    <xsl:variable name="others" select="$things[@class = current()/@class][generate-id() != generate-id($object)]" />
+    <xsl:variable name="looks" select="$object/sprite/@name | $object/animation/@name" />
+    <xsl:if test="@*[not(local-name() = 'class' or local-name() = 'by' or local-name() = 'hitbox')] or not(@class) or count($others) != 1 or count($object | $posing) != count($posing)
+        or (@by and not($others//hitbox/@name = @by)) or (@hitbox and not($object//hitbox/@name = @hitbox)) or (collision and *[not(self::collision)])
+        or collision[@*[not(local-name() = 'sprite' or local-name() = 'hitbox')] or not(@sprite = $looks) or collision or (@hitbox and not($object//hitbox/@name = @hitbox)) or @sprite = preceding-sibling::collision/@sprite]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;collision&gt; by a box other than with the one other thing of a class, inside it by its own looks'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="*[not(self::collision)] | collision/*" mode="covers" />
+  </xsl:template>
+  <!-- a thing that poses taking one of its poses in its own action or rule -->
+  <xsl:template match="object/actions/action/become[@sprite and not(@object or @from or node())] | object/collisions/collision//become[@sprite and not(@object or @from or node())]" mode="covers" priority="3">
+    <xsl:if test="count(ancestor::object[1] | $posing) != count($posing) or not(@sprite = ancestor::object[1]/animation/@name)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;become&gt; of itself other than a pose of a thing that poses'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <!-- a key's action only from one of the thing's looks -->
+  <xsl:template match="input/trigger/@from" mode="covers" priority="2">
+    <xsl:variable name="object" select="$things[@name = current()/../@object]" />
+    <xsl:if test="not($object/sprite[1]/@name = . or $object/animation/@name = .) or count($object | $posing) != count($posing)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'from= on the &lt;trigger&gt; of a key other than a look of a thing that poses'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <!-- a thing put a way by so much when it is met -->
+  <xsl:template match="object/collisions/collision[not(@edge)]/move[@direction = 'up' or @direction = 'down' or @direction = 'left' or @direction = 'right'][not(*)]" mode="covers" priority="2">
+    <xsl:apply-templates select="text()" mode="covers" />
+  </xsl:template>
+
   <!-- A rule passed over while a class (or grid) is touched too. -->
   <xsl:template match="object/collisions/collision[not(@edge)]/@unless" mode="covers" priority="2">
     <xsl:if test="not($grids[@class = current() or @name = current()] or $things[(@class | parent::group/@class) = current() or @name = current()])">
@@ -613,6 +669,12 @@
        long; or once through, each as long as it says, then what it does
        last of all, ending taken away. -->
   <xsl:template match="object/animation" mode="covers" priority="2">
+    <xsl:choose>
+      <xsl:when test="count(.. | $posing) = count($posing)"><xsl:call-template name="pose-covers" /></xsl:when>
+      <xsl:otherwise><xsl:call-template name="animation-covers" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="animation-covers">
     <xsl:variable name="on-screen" select="count(.. | $screen-animated) = count($screen-animated)" />
     <xsl:if test="(count(.. | $fired) != count($fired) and (not($on-screen) or (once and then))) or *[not(self::seconds or self::frame or self::once or self::then)] or frame/@*[local-name() != 'sprite'] or not(seconds)
         or frame/*[not(self::seconds)] or (not(once) and (frame/* or then)) or (once and not($on-screen) and not(then/*[last()][self::despawn])) or frame/seconds[string(number(.)) = 'NaN'] or string(number(seconds)) = 'NaN' or once/node()">

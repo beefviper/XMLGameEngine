@@ -361,3 +361,21 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **States that only wait are pieces.** Sinking and frozen were states that played a picture and then took a life. Written out, a state is a screen; a penguin sinking is not one. As pieces Pim `<spawn>`s, each with a `<once />` animation whose `<then>` takes the life, they are a list each (`sinkers`, `shivers`) played in the frame like Embers' sparks.
 - **One rule pays.** Pim's rule and the fish's own both met the fish; the engine ran both, a writer runs one. The fish now pays its own bonus, and Pim's rule is gone.
 - **A taken thing still starts.** The water is a piece every night takes but nothing changes; its place is set once in `newGame()`, not left empty.
+
+## What Sparring added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A state object `from=` a piece, with parts of its own | the piece with its parts merged in, by name (`prepare.xsl`) |
+| Two things of one class, alike but for place, pictures and boxes | one record (`Boxer`), one function an action taking the one pressed for (`jab(boxer1)`) |
+| An `<animation>` with `<once />` that a key's `<become>` starts | a look of its own, its picture by its `age`, back to the guard when played through |
+| A `<hitbox>` in a frame | a box and a test that it is out (`boxer1FistOut = look == Jab && age >= 0.06 && age < 0.21`) |
+| `by="fist"`, and inner rules with `hitbox=` and `sprite=` | each touch found before anything moves, then an `if` a touch, the inner rules by its own look, the first that holds |
+| `<inc who="other">` | `boxer2.points += 1` |
+| `<trigger from="guard">` | the key's test and `boxer1.look == Boxer::Look::Guard` |
+| `<flip>` and `<color char>` in a sprite's bitmap | the picture's rows back to front (`guardFlippedPicture`), and a palette for its own letters (`boxer2Colors`) |
+
+- **A name the language has.** The game's number `floor` met C's `floor` in the written C++; it is `ringfloor` now. A writer names numbers for what they are in the game, so this is rare, but a generator could rename a clash rather than the file.
+- **Whole against whole.** `wins` is met only by `points`, a whole number, so it is written `constexpr int`; as a float the test warned.
+- **Merging is the writer's job.** The engine merges `from=` as it loads; written out, the merged object is what a person would have typed, so `prepare.xsl` does the same merge before anything else sees it. Hitboxes are the one part replaced whole, as boxer 2's sides are the other way about.
+- **Flipping is drawing.** Boxer 2's pictures are boxer 1's flipped. Reversing each row once at the top of the file reads plainer than a flip at every draw, and keeps `pixels` one function.

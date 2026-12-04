@@ -172,8 +172,9 @@
       <xsl:when test="$owner/self::member[actions/action[@name = $action]]">
         <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($action, ' ', $owner/@name)" /></xsl:call-template>
       </xsl:when>
-      <!-- one of several things' each with its own of that name: named for it too, fireLeftpost() -->
-      <xsl:when test="$owner/self::object[actions/action[@name = $action]] and count($everything[actions/action[@name = $action]]) &gt; 1">
+      <!-- one of several things' each with its own of that name: named for it too, fireLeftpost();
+           things of one class share one, jab(boxer1) -->
+      <xsl:when test="$owner/self::object[actions/action[@name = $action]] and count($everything[actions/action[@name = $action]]) &gt; 1 and count($owner | $classed) != count($classed)">
         <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($action, ' ', $owner/@name)" /></xsl:call-template>
       </xsl:when>
       <xsl:otherwise><xsl:call-template name="camel"><xsl:with-param name="name" select="$action" /></xsl:call-template></xsl:otherwise>

@@ -157,6 +157,21 @@
     </xsl:for-each>
   </xsl:variable>
   <xsl:variable name="records" select="$everything[@name = exsl:node-set($record-list)/name]" />
+  <!-- Things of one class with the same looks and numbers: one record,
+       named for the class (Sparring's two boxers, a Boxer each). -->
+  <xsl:variable name="class-signs">
+    <xsl:for-each select="$records[self::object][@class]">
+      <r name="{@name}">
+        <xsl:attribute name="sign">
+          <xsl:value-of select="@class" />
+          <xsl:for-each select="sprite | animation | variables/variable"><xsl:value-of select="concat('|', name(), ':', @name)" /></xsl:for-each>
+        </xsl:attribute>
+      </r>
+    </xsl:for-each>
+  </xsl:variable>
+  <xsl:variable name="classed" select="$records[@name = exsl:node-set($class-signs)/r[@sign = (preceding-sibling::r | following-sibling::r)/@sign]/@name]" />
+  <!-- the first of each such class: what is written once for them all -->
+  <xsl:variable name="classed-first" select="$classed[@name = exsl:node-set($class-signs)/r[not(@sign = preceding-sibling::r/@sign)]/@name]" />
 
   <!-- maps of cells (cells.xsl): each kind of piece a list, or one piece
        of its own; those that go -->
@@ -347,6 +362,14 @@
        until they land; and things whose pictures go round and round. -->
   <xsl:variable name="fliers" select="$things[actions/action/hop[seconds]]" />
   <xsl:variable name="flapping" select="$things[(animation | parent::group/animation)[not(once)]]" />
+  <!-- Things that strike poses: looks played through once (a jab, a guard),
+       each back to the first look when done, the other pictures only their
+       frames. Both count how long their picture has shown. -->
+  <xsl:variable name="posing" select="$things[animation[@name]][not(animation[not(@name) or not(once) or then])][not(sprite[position() &gt; 1][@name = ..//become/@sprite])]" />
+  <xsl:variable name="aging" select="$flapping | $posing" />
+  <!-- Things whose rules on a touch go by boxes of their own, by name:
+       their touches found before anything moves (bouts.xsl). -->
+  <xsl:variable name="boxed" select="$things[collisions/collision[not(@edge)][@by or @hitbox or collision]]" />
 
   <xsl:template name="has-record">
     <xsl:param name="object" select="." />
@@ -358,7 +381,7 @@
     <xsl:if test="contains($kinds, 'live') or (count($object/sprite) &gt; 1 and not($object/animation)) or $object/timers/timer
         or $object/waiting or $object/collisions/collision/die or $object/actions/action/die or $object/@name = //reveal/@object
         or (($object/heading or $object/parent::group/heading) and $headings-change)
-        or count($object | $fliers | $flapping) = count($fliers | $flapping)">yes</xsl:if>
+        or count($object | $fliers | $aging) = count($fliers | $aging)">yes</xsl:if>
   </xsl:template>
 
   <!-- The object a name's first part names, or its group: ball, paddle1, paddles. -->

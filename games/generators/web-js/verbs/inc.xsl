@@ -16,6 +16,20 @@
   <!-- who="self": the one the rule is of, as without it -->
   <xsl:template match="inc/@who[. = 'self']" mode="covers" />
 
+  <!-- who="other" in a rule on a touch: the one met's own number -->
+  <xsl:template match="inc[@who = 'other']" mode="touch">
+    <xsl:param name="other" />
+    <xsl:param name="self" />
+    <xsl:value-of select="concat(translate($other, '*', ''), '.')" />
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="@variable" /></xsl:call-template>
+    <xsl:text> += </xsl:text>
+    <xsl:choose>
+      <xsl:when test="normalize-space(.) = '' and not(*)">1</xsl:when>
+      <xsl:otherwise><xsl:call-template name="value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>;</xsl:text>
+  </xsl:template>
+
   <xsl:template match="inc" mode="do">
     <xsl:param name="self" select="/.." />
     <xsl:call-template name="variable-target"><xsl:with-param name="path" select="@variable" /><xsl:with-param name="self" select="$self" /></xsl:call-template>

@@ -36,7 +36,7 @@
     <variable name="step">240</variable>
     <variable name="shove">4</variable>
     <variable name="knock">30</variable>
-    <variable name="floor">340</variable>
+    <variable name="ringfloor">340</variable>
     <variable name="wins">10</variable>
   </variables>
   <styles>
@@ -75,7 +75,7 @@
         <once />
         <frame sprite="hurt" />
       </animation>
-      <position><y><subtract><value>floor</value><value>80</value></subtract></y></position>
+      <position><y><subtract><value>ringfloor</value><value>80</value></subtract></y></position>
       <collisions>
         <hitbox name="body"><left>4</left><right>22</right></hitbox>
         <collision edge="horizontal"><stick /></collision>
@@ -131,15 +131,15 @@
       <objects>
         <object name="canvas">
           <sprite><rectangle><width><window><right /></window></width><height>12</height><color>darkgrey</color></rectangle></sprite>
-          <position><x>0</x><y>floor</y></position>
+          <position><x>0</x><y>ringfloor</y></position>
         </object>
         <object name="toprope">
           <sprite><rectangle><width><window><right /></window></width><height>3</height><color>yellow</color></rectangle></sprite>
-          <position><x>0</x><y><subtract><value>floor</value><value>110</value></subtract></y></position>
+          <position><x>0</x><y><subtract><value>ringfloor</value><value>110</value></subtract></y></position>
         </object>
         <object name="lowrope">
           <sprite><rectangle><width><window><right /></window></width><height>3</height><color>yellow</color></rectangle></sprite>
-          <position><x>0</x><y><subtract><value>floor</value><value>60</value></subtract></y></position>
+          <position><x>0</x><y><subtract><value>ringfloor</value><value>60</value></subtract></y></position>
         </object>
         <object name="boxer1" from="boxer">
           <position><x>180</x></position>
