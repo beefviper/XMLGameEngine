@@ -145,9 +145,13 @@
     <xsl:param name="group" />
     <xsl:choose>
       <xsl:when test="$group/member">
-        <xsl:call-template name="camel">
-          <xsl:with-param name="name"><xsl:call-template name="singular"><xsl:with-param name="name" select="$group/@name" /></xsl:call-template></xsl:with-param>
-        </xsl:call-template>
+        <xsl:variable name="one"><xsl:call-template name="singular"><xsl:with-param name="name" select="$group/@name" /></xsl:call-template></xsl:variable>
+        <xsl:choose>
+          <!-- not a member's own name (players, a player): its class's, or one -->
+          <xsl:when test="$group/member[@name = $one] and $group/@class"><xsl:call-template name="camel"><xsl:with-param name="name" select="$group/@class" /></xsl:call-template></xsl:when>
+          <xsl:when test="$group/member[@name = $one]">one</xsl:when>
+          <xsl:otherwise><xsl:call-template name="camel"><xsl:with-param name="name" select="$one" /></xsl:call-template></xsl:otherwise>
+        </xsl:choose>
       </xsl:when>
       <xsl:otherwise><xsl:call-template name="cell-name"><xsl:with-param name="grid" select="$group" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>

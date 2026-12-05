@@ -468,12 +468,22 @@ function knock(a, aMass, b, bMass</xsl:text><xsl:if test="$bouncy">, bounciness<
   <xsl:template name="table-draw-helpers">
     <xsl:if test="$things/sprite/circle or $member-lists/sprite/circle or $scene-lists/sprite/circle">
       <xsl:text>
-// A disc as wide as a thing's box, in its middle.
+// A disc as wide as a thing's box, in its middle</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$aloft"><xsl:text>, drawn `raised` higher.
+function disc(thing, color, raised = 0) {
+	context.fillStyle = color;
+	context.beginPath();
+	context.arc(thing.position.x + thing.size.x / 2, thing.position.y + thing.size.y / 2 - raised, thing.size.x / 2, 0, 2 * Math.PI);
+</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>.
 function disc(thing, color) {
 	context.fillStyle = color;
 	context.beginPath();
 	context.arc(thing.position.x + thing.size.x / 2, thing.position.y + thing.size.y / 2, thing.size.x / 2, 0, 2 * Math.PI);
-	context.fill();
+</xsl:text></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>	context.fill();
 }
 </xsl:text>
     </xsl:if>

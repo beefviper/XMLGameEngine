@@ -57,6 +57,8 @@
           <xsl:with-param name="start" select="$start" />
         </xsl:call-template>
       </xsl:when>
+      <!-- how many people play -->
+      <xsl:when test="$op = 'people'"><xsl:value-of select="concat($in, 'people')" /></xsl:when>
       <xsl:when test="$op = 'window'">
         <xsl:variable name="measure" select="local-name($tag/*)" />
         <xsl:choose>
@@ -265,6 +267,11 @@
             <xsl:text>.</xsl:text>
             <xsl:call-template name="camel"><xsl:with-param name="name" select="$rest" /></xsl:call-template>
           </xsl:when>
+          <xsl:when test="$kind = 'worked'">
+            <xsl:text>(</xsl:text>
+            <xsl:call-template name="value"><xsl:with-param name="node" select="$variable" /><xsl:with-param name="self" select="$owner" /><xsl:with-param name="in" select="$in" /></xsl:call-template>
+            <xsl:text>)</xsl:text>
+          </xsl:when>
           <xsl:otherwise>
             <xsl:message terminate="yes">web-js cannot read '<xsl:value-of select="$text" />' outside where its object starts yet; use web-asm for this game</xsl:message>
           </xsl:otherwise>
@@ -299,6 +306,12 @@
         <xsl:value-of select="$in" />
         <xsl:call-template name="object-name"><xsl:with-param name="object" select="$owner" /></xsl:call-template>
         <xsl:text>.heading</xsl:text>
+      </xsl:when>
+      <!-- how high it is over the court, and how fast it rises -->
+      <xsl:when test="$owner/altitude and ($rest = 'altitude' or $rest = 'rise')">
+        <xsl:value-of select="$in" />
+        <xsl:call-template name="object-name"><xsl:with-param name="object" select="$owner" /></xsl:call-template>
+        <xsl:value-of select="concat('.', $rest)" />
       </xsl:when>
       <xsl:otherwise>
         <xsl:message terminate="yes">web-js cannot write the name '<xsl:value-of select="$text" />' yet; use web-asm for this game</xsl:message>

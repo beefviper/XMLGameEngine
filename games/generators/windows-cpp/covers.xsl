@@ -63,7 +63,7 @@
     <!-- or a group of members whose pictures go round and round -->
     <xsl:variable name="flapping-group" select="self::group[member][animation][not(sprite[not(bitmap/@from)])][member[count(. | $flapping) = count($flapping)]]" />
     <xsl:if test="(self::group and not($flapping-group) and (count(. | $grids) != count($grids) or group or sprite[not(rectangle or bitmap)] or sprite/rectangle/*[not(self::width or self::height or self::color)]))
-        or (self::object and not(not(sprite[not(text/content)])
+        or (self::object and not(not(sprite[not(text/content or text/choose)])
         or (not(sprite[not(rectangle)]) and not(sprite/rectangle[string(color) != $color]))
         or (not(sprite[not(bitmap)]) and not(animation))
         or ($animated and not(sprite[not(@name = current()/animation/frame/@sprite)]) and not(sprite[not(bitmap)]))))">
@@ -229,7 +229,7 @@
     <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;', local-name(), '&gt; of a member')" /></xsl:call-template>
   </xsl:template>
   <xsl:template match="text[count(content) &gt; 2 or count(number) &gt; 1 or (number/following-sibling::content and not(*[1][self::content]))
-        or (not(content | number) and not(parent::sprite/parent::group[rows]/row/sprite/text/content))] | text[not(@style)][not(parent::sprite/parent::row)]
+        or (not(content | number | choose) and not(parent::sprite/parent::group[rows]/row/sprite/text/content))] | text[not(@style)][not(parent::sprite/parent::row)]
       | row/sprite/text[@style or count(content) != 1 or number] | style[font or (not(size) and @name = //text/@style)]" mode="covers" priority="2">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'a text other than a &lt;content&gt;, a &lt;number&gt; or the two in a style with a size'" /></xsl:call-template>
   </xsl:template>
@@ -368,6 +368,43 @@
         or normalize-space(color) != normalize-space($first/color) or normalize-space(thickness) != normalize-space($first/thickness) or string(number(thickness)) = 'NaN'">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;line&gt; in &lt;sprite&gt; other than of a course, from a place to a place, of one colour and thickness'" /></xsl:call-template>
     </xsl:if>
+  </xsl:template>
+
+  <!-- A picture of lines only drawn, met by nothing (Baseline's court):
+       from a place to a place, one thickness, one colour or none -->
+  <xsl:template match="state/objects/object/sprite/line" mode="covers" priority="3">
+    <xsl:variable name="first" select="../line[1]" />
+    <xsl:if test="../../collisions or ../*[not(self::line)] or @* or *[not(self::from or self::to or self::thickness or self::color)] or (from | to)[@* or *[not(self::x or self::y)]] or (from | to)/*/* or (from | to)/*[string(number(.)) = 'NaN']
+        or normalize-space(thickness) != normalize-space($first/thickness) or normalize-space(color) != normalize-space($first/color) or ../../position/*[string(number(.)) = 'NaN']">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;line&gt; in &lt;sprite&gt; other than of a course or of a picture only drawn, from a place to a place, of one colour and thickness'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+
+  <!-- How high a thing is (Baseline's ball): where it starts, how fast it
+       falls and how much it keeps when it lands, numbers or game numbers -->
+  <xsl:template match="object/altitude" mode="covers" priority="2">
+    <xsl:if test="@* or *[not(self::start or self::fall or self::bounce)] or not(fall) or */* or */@*">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;altitude&gt; other than a start, a fall and a bounce, each a number'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="*/text()" mode="covers" />
+  </xsl:template>
+  <!-- and its shadow, kept under it -->
+  <xsl:template match="object/shadow" mode="covers" priority="2">
+    <xsl:if test="node() or @*[local-name() != 'object'] or not($things[@name = current()/@object]/altitude) or not(../sprite/circle or ../sprite/rectangle)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;shadow&gt; other than a circle or rectangle under a thing with an altitude'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <!-- How many people play, read; a number worked out each time it is
+       read from others (update="live") -->
+  <xsl:template match="value/people[not(node() or @*)]" mode="covers" priority="2" />
+  <xsl:template match="object/variables/variable/@update[. = 'live']" mode="covers" priority="2" />
+  <!-- Words chosen by a number (Baseline's LOVE, 15, 30, 40, AD): by a
+       variable of a thing, words only -->
+  <xsl:template match="text/choose" mode="covers" priority="2">
+    <xsl:if test="@* or count(by) != 1 or by/* or *[not(self::by or self::word)] or word/* or word/@* or not(word)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;choose&gt; other than words by a number'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="by/text()" mode="covers" />
   </xsl:template>
 
   <!-- Touching by the lit pixels of a picture. -->
@@ -1032,7 +1069,7 @@
   <xsl:template mode="covers" match="text()[normalize-space(.) != ''][parent::width or parent::height or parent::x or parent::y
       or parent::value or parent::min or parent::max or parent::variable or parent::move or parent::bounce or parent::deflect
       or parent::offset or parent::number or parent::set or parent::inc or parent::atleast or parent::atmost or parent::above
-      or parent::below or parent::equal or parent::unequal or parent::every or parent::after or parent::seconds or parent::go or parent::radius]">
+      or parent::below or parent::equal or parent::unequal or parent::every or parent::after or parent::seconds or parent::go or parent::radius or parent::start[parent::altitude] or parent::fall or parent::bounce[parent::altitude] or parent::by]">
     <xsl:variable name="text" select="normalize-space(.)" />
     <xsl:variable name="first" select="substring-before($text, '.')" />
     <xsl:variable name="rest" select="substring-after($text, '.')" />

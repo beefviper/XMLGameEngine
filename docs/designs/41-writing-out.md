@@ -448,3 +448,19 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **Lines are walls, not pixels.** The engine draws the course and tests the ball against its lit pixels, finding the normal from them. A person writes the walls as the lines the file gives and finds the nearest point on each; the bounce comes out the same, and a bank at 45 degrees turns a putt a quarter round in both.
 - **A name the table takes.** The file's count `holes` met the table of holes the written game keeps; it is `holecount` now.
 - **Let go is a press too.** `on="release"` is the key's own moment, so `key()` answers it before the presses, from the screen on top, and only while the arrow shows its ready look.
+
+## What Baseline added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| `<altitude>` with a start, fall and bounce | `ball.altitude` and `ball.rise`, worked after the ball moves; drawn `- sf::Vector2f{ 0, game.ball.altitude }` |
+| `<shadow object="ball" />` | `shadow.position = ball.position + ball.size / 2.0f - shadow.size / 2.0f;` each frame |
+| An object of `<line>`s met by nothing | `picture.line({ 150, 80 }, { 650, 80 }, 2, sf::Color::White);` a line each |
+| `<choose>` of words by a number | `wordOf({ "LOVE", "15", "30", "40", "AD" }, game.cpu.points)` |
+| `update="live"` of `<people />` | `(game.people - 1)` where the variable is read |
+| `<set group="players">` | `cpu.points = 0; player.points = 0;` |
+| `<condition variable="altitude">` on a touch | `if (ball.altitude < reach)` inside the touch |
+
+- **Height is the thing's own.** The engine keeps altitude beside position and draws by it; written out it is two fields of the ball, so what the ball meets is what it is over, and a ball over a head goes past because the touch asks how high it is.
+- **The words are a list.** A `<choose>` is the words in order and a number to pick by, clamped to the list as the engine does; the pieces of a text are joined with one space, as the engine joins them.
+- **A loop is named for what it holds.** The group is `players` and one of them is `player`, so the edge loop over the two is named for the group's class: `for (Player* racket : { &cpu, &player })`.

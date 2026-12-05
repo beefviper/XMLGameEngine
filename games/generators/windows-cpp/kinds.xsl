@@ -74,6 +74,8 @@
   <xsl:variable name="scene-things" select="$scenes[1]/objects/object[not(@from)][not(@name = $pieces/@name)]" />
   <!-- courses: a scene's own thing of lines only, met by its pixels: a
        list of walls, each scene its own (Putt Park's course) -->
+  <!-- Pictures of lines only drawn (Baseline's court). -->
+  <xsl:variable name="line-pictures" select="$states/objects/object[sprite/line][not(collisions)]" />
   <xsl:variable name="courses" select="$scene-things[sprite/line][not(sprite/*[not(self::line)])][collisions/type = 'pixel']" />
   <!-- scene things some later scene puts somewhere of its own: its place a
        number of the scenes' table (hole().cupPosition) -->
@@ -111,7 +113,7 @@
   <!-- Things: rectangles or pictures that move, meet, count or are put
        somewhere, in the file's order. -->
   <xsl:variable name="things" select="$everything[(sprite | parent::group/sprite)[1][rectangle or bitmap or circle]]
-      [velocity or collisions or actions or variables or timers
+      [velocity or collisions or actions or variables or timers or shadow
        or parent::group[velocity or collisions or actions or variables]
        or (@class | parent::group/@class) = $met-classes
        or @name = //trigger/@object or @name = exsl:node-set($placed-list)/n]" />
@@ -390,6 +392,8 @@
     <xsl:variable name="owner" select="$variable/../.." />
     <xsl:variable name="named" select="$variable/@name" />
     <xsl:choose>
+      <!-- worked out from others each time it is read (update="live") -->
+      <xsl:when test="$variable/@update = 'live'">worked</xsl:when>
       <xsl:when test="$written[substring-after(., '.') = $named and (substring-before(., '.') = $owner/@name or substring-before(., '.') = $owner/member/@name)]
           or $owner//*[self::set or self::inc or self::dec][@variable = $named] or $owner/actions//count[@into = $named]">live</xsl:when>
       <!-- drawn at random, and read by a rule: kept, drawn again as it starts again -->
@@ -404,6 +408,9 @@
        of play. -->
   <!-- Things whose hops take a while through the air, touching nothing
        until they land; and things whose pictures go round and round. -->
+  <!-- Things that fly over the ground, and the shadows kept under them. -->
+  <xsl:variable name="aloft" select="$things[altitude]" />
+  <xsl:variable name="shadows" select="$things[shadow]" />
   <xsl:variable name="fliers" select="$things[actions/action/hop[seconds]]" />
   <xsl:variable name="flapping" select="$things[(animation | parent::group/animation)[not(once)]]" />
   <!-- Things that strike poses: looks played through once (a jab, a guard),
@@ -423,7 +430,7 @@
       </xsl:for-each>
     </xsl:variable>
     <xsl:if test="contains($kinds, 'live') or (count($object/sprite) &gt; 1 and not($object/animation)) or $object/timers/timer
-        or $object/waiting or $object/collisions/collision/die or $object/actions/action/die or $object/@name = //reveal/@object
+        or $object/waiting or $object/altitude or $object/collisions/collision/die or $object/actions/action/die or $object/@name = //reveal/@object
         or (($object/heading or $object/parent::group/heading) and $headings-change)
         or count($object | $fliers | $aging) = count($fliers | $aging)">yes</xsl:if>
   </xsl:template>

@@ -339,6 +339,7 @@ add_executable(xgetest-generated EXCLUDE_FROM_ALL
 	"xge/tests/written/tankduel.h"
 	"xge/tests/written/speedway.h"
 	"xge/tests/written/puttpark.h"
+	"xge/tests/written/baseline.h"
 )
 # Visual Studio's Build Solution leaves it out too.
 # In an IDE, out of the way in a folder of its own.
@@ -434,7 +435,8 @@ set(windows_cpp_games
 	"cueball=cueball::CueBall"
 	"tankduel=tankduel::TankDuel"
 	"speedway=speedway::Speedway"
-	"puttpark=puttpark::PuttPark")
+	"puttpark=puttpark::PuttPark"
+	"baseline=baseline::Baseline")
 set(written_includes "")
 set(written_entries "")
 set(written_tests "")

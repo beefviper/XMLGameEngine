@@ -765,6 +765,11 @@ function deflect(thing, other, degrees) {
       <xsl:text>&#9;&#9;airTime: 0, // how long until it lands, touching nothing till then&#10;</xsl:text>
     </xsl:if>
     <xsl:if test="count(. | $aging) = count($aging)"><xsl:text>&#9;&#9;age: 0, // how long, for the picture it shows&#10;</xsl:text></xsl:if>
+    <xsl:if test="altitude">
+      <xsl:text>&#9;&#9;altitude: </xsl:text>
+      <xsl:call-template name="value"><xsl:with-param name="node" select="altitude/start" /><xsl:with-param name="self" select="." /></xsl:call-template>
+      <xsl:text>, // how high it is over the ground&#10;&#9;&#9;rise: 0, // how fast it goes up&#10;</xsl:text>
+    </xsl:if>
     <xsl:variable name="parts"><xsl:call-template name="record-parts"><xsl:with-param name="start" select="true()" /></xsl:call-template></xsl:variable>
     <xsl:for-each select="exsl:node-set($parts)/part">
       <xsl:value-of select="concat('&#9;&#9;', ., ',&#10;')" />
@@ -1440,7 +1445,7 @@ function key(code, pressed) {
     <xsl:if test="$moves">
       <xsl:text>	// everything moves
 	for (const thing of </xsl:text>
-      <xsl:call-template name="all-things"><xsl:with-param name="things" select="$things[count(. | $going | $put) != count($going | $put)]" /><xsl:with-param name="spread" select="$moving-grids | $fired | $rolling-lists" /></xsl:call-template>
+      <xsl:call-template name="all-things"><xsl:with-param name="things" select="$things[count(. | $going | $put) != count($going | $put)][not(shadow)]" /><xsl:with-param name="spread" select="$moving-grids | $fired | $rolling-lists" /></xsl:call-template>
       <xsl:text>) {
 		thing.position.x += thing.velocity.x * elapsed;
 		thing.position.y += thing.velocity.y * elapsed;
@@ -1482,6 +1487,27 @@ function key(code, pressed) {
       <xsl:value-of select="concat('&#9;&#9;', $thing, '.position.x += ', $thing, '.hop.x * share;&#10;')" />
       <xsl:value-of select="concat('&#9;&#9;', $thing, '.position.y += ', $thing, '.hop.y * share;&#10;')" />
       <xsl:value-of select="concat('&#9;&#9;', $thing, '.airTime -= elapsed;&#10;&#9;}&#10;')" />
+    </xsl:for-each>
+    <xsl:for-each select="$aloft">
+      <!-- in the air: rising less each step by its fall, bouncing where it
+           lands with some of its speed, and staying down once that is too
+           little to leave the ground -->
+      <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
+      <xsl:variable name="fall"><xsl:call-template name="value"><xsl:with-param name="node" select="altitude/fall" /><xsl:with-param name="self" select="." /></xsl:call-template></xsl:variable>
+      <xsl:variable name="bounce"><xsl:call-template name="value"><xsl:with-param name="node" select="altitude/bounce" /><xsl:with-param name="self" select="." /></xsl:call-template></xsl:variable>
+      <xsl:value-of select="concat('&#9;', $thing, '.altitude += (', $thing, '.rise - ', $fall, ' * elapsed / 2) * elapsed;&#10;')" />
+      <xsl:value-of select="concat('&#9;', $thing, '.rise -= ', $fall, ' * elapsed;&#10;')" />
+      <xsl:value-of select="concat('&#9;if (', $thing, '.altitude &lt;= 0) {&#10;')" />
+      <xsl:value-of select="concat('&#9;&#9;', $thing, '.altitude = 0;&#10;')" />
+      <xsl:value-of select="concat('&#9;&#9;const up = -', $thing, '.rise * ', $bounce, ';&#10;')" />
+      <xsl:value-of select="concat('&#9;&#9;', $thing, '.rise = up &gt; ', $fall, ' / 60 ? up : 0;&#10;&#9;}&#10;')" />
+    </xsl:for-each>
+    <xsl:for-each select="$shadows">
+      <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
+      <xsl:variable name="caster"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$things[@name = current()/shadow/@object]" /></xsl:call-template></xsl:variable>
+      <xsl:value-of select="concat('&#9;// the ', @name, ' under the ', shadow/@object, ' on the ground&#10;')" />
+      <xsl:value-of select="concat('&#9;', $thing, '.position.x = ', $caster, '.position.x + ', $caster, '.size.x / 2 - ', $thing, '.size.x / 2;&#10;')" />
+      <xsl:value-of select="concat('&#9;', $thing, '.position.y = ', $caster, '.position.y + ', $caster, '.size.y / 2 - ', $thing, '.size.y / 2;&#10;')" />
     </xsl:for-each>
     <xsl:for-each select="$fired[animation]">
       <xsl:variable name="one"><xsl:call-template name="object-name" /></xsl:variable>
@@ -2244,11 +2270,7 @@ function key(code, pressed) {
         <xsl:text>&#9;}&#10;</xsl:text>
       </xsl:when>
       <xsl:when test="self::group">
-        <xsl:variable name="one">
-          <xsl:call-template name="camel">
-            <xsl:with-param name="name"><xsl:call-template name="singular"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:with-param>
-          </xsl:call-template>
-        </xsl:variable>
+        <xsl:variable name="one"><xsl:call-template name="loop-name"><xsl:with-param name="group" select="." /></xsl:call-template></xsl:variable>
         <xsl:value-of select="concat('&#9;for (const ', $one, ' of ')" />
         <xsl:call-template name="all-things"><xsl:with-param name="things" select="member" /></xsl:call-template>
         <xsl:text>) {&#10;</xsl:text>
@@ -3196,7 +3218,16 @@ function pixels(rows, x, y, width, height, color = "white") {
 }
 </xsl:text>
     </xsl:if>
-    <xsl:if test="$courses">
+    <xsl:if test="$texts/sprite/text/choose">
+      <xsl:text>
+// One of the words by a number: the first for 0 or less, the last for as
+// many as there are or more.
+function wordOf(words, which) {
+	return words[Math.min(Math.max(Math.floor(which), 0), words.length - 1)];
+}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$courses or $line-pictures">
       <xsl:text>
 // A line from one place to another, `thickness` wide.
 function thickLine(from, to, thickness, color = "white") {
@@ -3748,11 +3779,22 @@ function draw() {
           </xsl:otherwise>
         </xsl:choose>
       </xsl:when>
+      <xsl:when test="count(. | $line-pictures) = count($line-pictures)">
+        <!-- each line where the picture is put -->
+        <xsl:variable name="x" select="number(position/x)" />
+        <xsl:variable name="y" select="number(position/y)" />
+        <xsl:variable name="thickness" select="normalize-space($sprite/line[1]/thickness)" />
+        <xsl:variable name="line-color"><xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space($sprite/line[1]/color)" /></xsl:call-template></xsl:variable>
+        <xsl:for-each select="$sprite/line">
+          <line><xsl:value-of select="concat('thickLine({ x: ', $x + from/x, ', y: ', $y + from/y, ' }, { x: ', $x + to/x, ', y: ', $y + to/y, ' }, ', $thickness, ', ', $line-color, ');')" /></line>
+        </xsl:for-each>
+      </xsl:when>
       <xsl:when test="count(. | $things) = count($things) and $sprite/circle">
         <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
         <line>
           <xsl:value-of select="concat('disc(', $thing, ', ')" />
           <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space($sprite/circle/color)" /></xsl:call-template>
+          <xsl:if test="altitude"><xsl:value-of select="concat(', ', $thing, '.altitude')" /></xsl:if>
           <xsl:text>);</xsl:text>
         </line>
       </xsl:when>
@@ -3994,6 +4036,15 @@ function draw() {
     </xsl:variable>
     <xsl:variable name="words">
       <xsl:choose>
+        <xsl:when test="sprite/text/choose">
+          <!-- words chosen by a number among the rest, a space between each -->
+          <xsl:for-each select="sprite[position() &gt; 1]">
+            <xsl:value-of select="concat($named, '.look === &quot;', @name, '&quot; ? ')" />
+            <xsl:call-template name="text-pieces"><xsl:with-param name="text" select="text" /></xsl:call-template>
+            <xsl:text> : </xsl:text>
+          </xsl:for-each>
+          <xsl:call-template name="text-pieces"><xsl:with-param name="text" select="sprite[1]/text" /></xsl:call-template>
+        </xsl:when>
         <xsl:when test="count(sprite) &gt; 1">
           <xsl:for-each select="sprite[position() &gt; 1]">
             <xsl:value-of select="concat($named, '.look === &quot;', @name, '&quot; ? ')" />
@@ -4029,7 +4080,7 @@ function draw() {
     <xsl:variable name="x"><xsl:call-template name="value"><xsl:with-param name="node" select="position/x" /><xsl:with-param name="self" select="." /><xsl:with-param name="axis" select="'x'" /></xsl:call-template></xsl:variable>
     <xsl:variable name="y"><xsl:call-template name="value"><xsl:with-param name="node" select="position/y" /><xsl:with-param name="self" select="." /><xsl:with-param name="axis" select="'y'" /></xsl:call-template></xsl:variable>
     <xsl:variable name="measured" select="contains(concat($x, $y), concat($named, 'Size'))" />
-    <xsl:variable name="literal" select="not(sprite/text/number) and count(sprite) = 1" />
+    <xsl:variable name="literal" select="not(sprite/text/number or sprite/text/choose) and count(sprite) = 1" />
     <xsl:variable name="shown">
       <xsl:choose>
         <xsl:when test="$measured and not($literal)"><xsl:value-of select="concat($named, 'Text')" /></xsl:when>
@@ -4055,6 +4106,33 @@ function draw() {
       <line><xsl:value-of select="concat('const ', $named, 'Size = measure(', $shown, ', ', $style, ');')" /></line>
     </xsl:if>
     <line><xsl:value-of select="concat('text(', $shown, ', ', $style, ', ', $x, ', ', $y, ');')" /></line>
+  </xsl:template>
+
+  <!-- A text's pieces joined, a space between each: "LOVE" for a word, or
+       wordOf(["LOVE", "15"], cpu.points) for words chosen by a number. -->
+  <xsl:template name="text-pieces">
+    <xsl:param name="text" />
+    <xsl:for-each select="$text/content | $text/number | $text/choose">
+      <xsl:if test="position() &gt; 1"> + " " + </xsl:if>
+      <xsl:choose>
+        <xsl:when test="self::content"><xsl:call-template name="string"><xsl:with-param name="text" select="normalize-space(.)" /></xsl:call-template></xsl:when>
+        <xsl:when test="self::number">
+          <xsl:text>String(</xsl:text>
+          <xsl:call-template name="shown-number"><xsl:with-param name="number" select="." /></xsl:call-template>
+          <xsl:text>)</xsl:text>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:text>wordOf([</xsl:text>
+          <xsl:for-each select="word">
+            <xsl:if test="position() &gt; 1">, </xsl:if>
+            <xsl:call-template name="string"><xsl:with-param name="text" select="normalize-space(.)" /></xsl:call-template>
+          </xsl:for-each>
+          <xsl:text>], </xsl:text>
+          <xsl:call-template name="value"><xsl:with-param name="node" select="by" /><xsl:with-param name="self" select="ancestor::object[1]" /></xsl:call-template>
+          <xsl:text>)</xsl:text>
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:for-each>
   </xsl:template>
 
   <!-- A text's style: the style it names, or that style with a size or

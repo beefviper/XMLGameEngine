@@ -8,10 +8,11 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <!-- covered: anywhere, of a variable it can name; with group=, the way
-       across or down of every cell of a grid, by itself times a number -->
+  <!-- covered: anywhere, of a variable it can name; with group=, each
+       named member's to a number, or the way across or down of every cell
+       of a grid, by itself times a number -->
   <xsl:template match="set[@variable]" mode="covers">
-    <xsl:if test="@group and (not($grids[@name = current()/@group]) or not(@variable = 'velocity.x' or @variable = 'velocity.y')
+    <xsl:if test="@group and not($things[parent::group/@name = current()/@group] and not(*)) and (not($grids[@name = current()/@group]) or not(@variable = 'velocity.x' or @variable = 'velocity.y')
         or not(multiply[count(value) = 2]/value[1][not(*)][normalize-space(.) = concat(current()/@group, '.1.1.', current()/@variable)])
         or multiply/value[2][* or string(number(.)) = 'NaN'])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;set group&gt; other than the way of every cell of a grid by itself times a number'" /></xsl:call-template>
@@ -20,7 +21,26 @@
   </xsl:template>
   <xsl:template match="set/@variable" mode="covers" />
 
+  <!-- each named member's: cpu.points = 0; player.points = 0; -->
+  <xsl:template name="set-members">
+    <xsl:variable name="set" select="." />
+    <xsl:for-each select="$things[parent::group/@name = current()/@group]">
+      <xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if>
+      <xsl:call-template name="object-name" />
+      <xsl:text>.</xsl:text>
+      <xsl:call-template name="camel"><xsl:with-param name="name" select="$set/@variable" /></xsl:call-template>
+      <xsl:text> = </xsl:text>
+      <xsl:call-template name="value"><xsl:with-param name="node" select="$set" /><xsl:with-param name="self" select="." /></xsl:call-template>
+      <xsl:text>;</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
   <xsl:template match="set[@group]" mode="do">
+    <xsl:choose>
+      <xsl:when test="$things[parent::group/@name = current()/@group]"><xsl:call-template name="set-members" /></xsl:when>
+      <xsl:otherwise><xsl:call-template name="set-cells" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="set-cells">
     <xsl:variable name="grid" select="$grids[@name = current()/@group]" />
     <xsl:variable name="cell"><xsl:call-template name="cell-name"><xsl:with-param name="grid" select="$grid" /></xsl:call-template></xsl:variable>
     <xsl:text>for (</xsl:text>

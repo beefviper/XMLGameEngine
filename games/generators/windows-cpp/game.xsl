@@ -481,7 +481,7 @@
           <xsl:variable name="unwhole">
             <xsl:for-each select="$uses">
               <xsl:variable name="test" select="parent::condition[@object and @variable][count(current() | atleast | atmost | above | below | equal | unequal) = count(atleast | atmost | above | below | equal | unequal)]" />
-              <xsl:variable name="type"><xsl:for-each select="$everything[@name = $test/@object]/variables/variable[@name = $test/@variable]"><xsl:call-template name="variable-type" /></xsl:for-each></xsl:variable>
+              <xsl:variable name="type"><xsl:for-each select="($everything[@name = $test/@object]/variables/variable | $everything[@name = $test/@object]/parent::group/variables/variable)[@name = $test/@variable][1]"><xsl:call-template name="variable-type" /></xsl:for-each></xsl:variable>
               <xsl:if test="$type != 'int'">x</xsl:if>
             </xsl:for-each>
           </xsl:variable>
@@ -550,6 +550,10 @@
     <xsl:if test="count(. | $fliers) = count($fliers)">
       <xsl:text>&#9;&#9;sf::Vector2f hop; // the hop under way, the whole of it&#10;</xsl:text>
       <xsl:text>&#9;&#9;float airTime{ 0 }; // how long until it lands, touching nothing till then&#10;</xsl:text>
+    </xsl:if>
+    <xsl:if test="altitude">
+      <xsl:text>&#9;&#9;float altitude{ 0 }; // how high it is over the ground&#10;</xsl:text>
+      <xsl:text>&#9;&#9;float rise{ 0 }; // how fast it goes up&#10;</xsl:text>
     </xsl:if>
     <xsl:if test="count(. | $aging) = count($aging)">
       <xsl:text>&#9;&#9;float age{ 0 }; // how long, for the picture it shows&#10;</xsl:text>
@@ -1120,6 +1124,11 @@
       <xsl:if test="count(. | $fliers) = count($fliers)">
         <xsl:value-of select="concat('&#9;&#9;', $thing, '.airTime = 0;&#10;')" />
       </xsl:if>
+      <xsl:if test="altitude">
+        <xsl:value-of select="concat('&#9;&#9;', $thing, '.altitude = ')" />
+        <xsl:call-template name="value"><xsl:with-param name="node" select="altitude/start" /><xsl:with-param name="self" select="." /></xsl:call-template>
+        <xsl:value-of select="concat(';&#10;&#9;&#9;', $thing, '.rise = 0;&#10;')" />
+      </xsl:if>
       <xsl:if test="count(. | $aging) = count($aging)">
         <xsl:value-of select="concat('&#9;&#9;', $thing, '.age = 0;&#10;')" />
       </xsl:if>
@@ -1549,7 +1558,7 @@
       <xsl:text>		// everything moves
 </xsl:text>
     </xsl:if>
-    <xsl:for-each select="$things[count(. | $put) != count($put)]">
+    <xsl:for-each select="$things[count(. | $put) != count($put)][not(shadow)]">
       <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
       <xsl:choose>
         <!-- a thing with a way of its own goes only while it is in play -->
@@ -1564,8 +1573,16 @@
       <xsl:if test="count(. | $fliers) = count($fliers)">
         <xsl:call-template name="flight" />
       </xsl:if>
+      <xsl:if test="altitude">
+        <xsl:call-template name="rise-and-fall" />
+      </xsl:if>
     </xsl:for-each>
     <xsl:call-template name="list-moves" />
+    <xsl:for-each select="$shadows">
+      <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
+      <xsl:variable name="caster"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$things[@name = current()/shadow/@object]" /></xsl:call-template></xsl:variable>
+      <xsl:value-of select="concat('&#9;&#9;', $thing, '.position = ', $caster, '.position + ', $caster, '.size / 2.0f - ', $thing, '.size / 2.0f; // under it on the ground&#10;')" />
+    </xsl:for-each>
     <xsl:for-each select="$moving-grids">
       <xsl:variable name="cell"><xsl:call-template name="cell-name" /></xsl:variable>
       <xsl:text>&#9;&#9;for (</xsl:text>
@@ -2466,11 +2483,7 @@
         <xsl:text>&#9;&#9;}&#10;</xsl:text>
       </xsl:when>
       <xsl:when test="self::group">
-        <xsl:variable name="one">
-          <xsl:call-template name="camel">
-            <xsl:with-param name="name"><xsl:call-template name="singular"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:with-param>
-          </xsl:call-template>
-        </xsl:variable>
+        <xsl:variable name="one"><xsl:call-template name="loop-name"><xsl:with-param name="group" select="." /></xsl:call-template></xsl:variable>
         <xsl:text>&#9;&#9;for (</xsl:text>
         <xsl:call-template name="type-name"><xsl:with-param name="object" select="member[1]" /></xsl:call-template>
         <xsl:value-of select="concat('* ', $one, ' : { ')" />
@@ -2717,6 +2730,21 @@
     <xsl:value-of select="concat('&#9;&#9;&#9;const float share = std::min(elapsed, ', $thing, '.airTime) / ', $seconds, ';&#10;')" />
     <xsl:value-of select="concat('&#9;&#9;&#9;', $thing, '.position += ', $thing, '.hop * share;&#10;')" />
     <xsl:value-of select="concat('&#9;&#9;&#9;', $thing, '.airTime -= elapsed;&#10;&#9;&#9;}&#10;')" />
+  </xsl:template>
+
+  <!-- A thing in the air rises, less each frame by its fall, and bounces
+       where it lands, keeping some of its speed; it stays down once that
+       is too little to leave the ground. -->
+  <xsl:template name="rise-and-fall">
+    <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
+    <xsl:variable name="fall"><xsl:call-template name="value"><xsl:with-param name="node" select="altitude/fall" /><xsl:with-param name="self" select="." /></xsl:call-template></xsl:variable>
+    <xsl:variable name="bounce"><xsl:call-template name="value"><xsl:with-param name="node" select="altitude/bounce" /><xsl:with-param name="self" select="." /></xsl:call-template></xsl:variable>
+    <xsl:value-of select="concat('&#9;&#9;', $thing, '.altitude += (', $thing, '.rise - ', $fall, ' * elapsed / 2) * elapsed;&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;', $thing, '.rise -= ', $fall, ' * elapsed;&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;if (', $thing, '.altitude &lt;= 0)&#10;&#9;&#9;{&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;', $thing, '.altitude = 0;&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;const float up = -', $thing, '.rise * ', $bounce, ';&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;', $thing, '.rise = up &gt; ', $fall, ' / 60.0f ? up : 0;&#10;&#9;&#9;}&#10;')" />
   </xsl:template>
 
   <!-- inset(duckling, 6, 4): the box a thing with a hitbox (the context) touches with. -->
