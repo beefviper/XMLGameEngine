@@ -26,6 +26,13 @@
     </xsl:if>
   </xsl:template>
 
+  <!-- covered: by a way every scene has, in a thing's rule on a touch -->
+  <xsl:template match="object/collisions/collision[not(@edge)]/enter[@way and not(@scene or node())]" mode="covers">
+    <xsl:if test="$scenes[not(ways/way[@name = current()/@way])] or $scenes-round">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;enter way=', $quote, @way, $quote, '&gt; in a rule other than a way every scene has, not round')" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+
   <!-- covered: by name, the next scene, in a scene's test -->
   <xsl:template match="scene/conditions/condition/enter[@scene and not(@way or node())]" mode="covers">
     <xsl:if test="string(@scene) != string(ancestor::scene/following-sibling::scene[1]/@name)">
@@ -44,6 +51,12 @@
         <xsl:value-of select="concat('((', $at, ' + 1) % std::size(')" />
         <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($word, 's')" /></xsl:call-template>
         <xsl:text>));</xsl:text>
+      </xsl:when>
+      <xsl:when test="$scenes-again and $scenes[last()]/ways/way[@name = current()/@way][@scene = $scenes[last()]/@name]">
+        <!-- the last again -->
+        <xsl:value-of select="concat('(std::min(', $at, ' + 1, std::size(')" />
+        <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($word, 's')" /></xsl:call-template>
+        <xsl:text>) - 1));</xsl:text>
       </xsl:when>
       <xsl:otherwise><xsl:value-of select="concat('(', $at, ' + 1);')" /></xsl:otherwise>
     </xsl:choose>

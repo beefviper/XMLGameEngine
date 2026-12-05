@@ -68,9 +68,23 @@
   <!-- squads some scene gives a way of its own -->
   <xsl:variable name="sped-squads" select="$taken-squads[@name = $scenes/objects/group[velocity]/@name]" />
 
+  <!-- a scene's own things: objects of the first scene that are not
+       pieces, in every scene, each later one maybe putting one somewhere
+       of its own (Putt Park's cup, and its par shown) -->
+  <xsl:variable name="scene-things" select="$scenes[1]/objects/object[not(@from)][not(@name = $pieces/@name)]" />
+  <!-- courses: a scene's own thing of lines only, met by its pixels: a
+       list of walls, each scene its own (Putt Park's course) -->
+  <xsl:variable name="courses" select="$scene-things[sprite/line][not(sprite/*[not(self::line)])][collisions/type = 'pixel']" />
+  <!-- scene things some later scene puts somewhere of its own: its place a
+       number of the scenes' table (hole().cupPosition) -->
+  <xsl:variable name="scene-placed" select="$scene-things[@name = $scenes[position() &gt; 1]/objects/object[position]/@name][count(. | $courses) != count($courses)]" />
+  <!-- pieces the scenes take by from= under names of their own, as many
+       as each likes: a list each, each scene's its own (Putt Park's posts) -->
+  <xsl:variable name="scene-lists" select="$pieces[@name = $scenes/objects/object[@from][not(@name = $pieces/@name)]/@from]" />
+
   <!-- every object and member in the game, the pieces the scenes take and
        the shared ones first, in the file's order; not what is fired -->
-  <xsl:variable name="everything" select="$taken | /game/states/objects/object | $states/objects/object | $states/objects/group[count(. | $member-lists) != count($member-lists)]/member" />
+  <xsl:variable name="everything" select="$taken | /game/states/objects/object | $states/objects/object | $states/objects/group[count(. | $member-lists) != count($member-lists)]/member | $scene-things[count(. | $courses) != count($courses)]" />
   <!-- groups of members with no names of their own, shapes at places of
        the file's: a list of them (Cue Ball's cushions, pockets and rack) -->
   <xsl:variable name="member-lists" select="$states/objects/group[member][not(member/@name)][(sprite | member/sprite)/*[self::rectangle or self::circle]] | $ground-maps/group[collisions]" />
@@ -260,7 +274,25 @@
   <xsl:variable name="scene-numbers" select="$scenes[1]/variables/variable" />
   <!-- whether the last scene's way leads round to the first again -->
   <xsl:variable name="scenes-round" select="boolean($scenes[last()]/ways/way[@scene = $scenes[1]/@name][count($scenes) &gt; 1])" />
+  <!-- the last scene's ways lead to itself again (Putt Park's last hole) -->
+  <xsl:variable name="scenes-again" select="boolean($scenes[last()]/ways/way[@scene = $scenes[last()]/@name][count($scenes) &gt; 1])" />
 
+  <!-- whether the scenes' table holds things of each scene's own -->
+  <xsl:variable name="scene-owns" select="boolean($courses or $scene-placed or $scene-lists)" />
+  <!-- posts: the list of a piece the scenes take by from= -->
+  <xsl:template name="scene-list-name">
+    <xsl:param name="piece" select="." />
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($piece/@name, 's')" /></xsl:call-template>
+  </xsl:template>
+  <!-- A scene's own object by name, or the one of the scene it is from=. -->
+  <xsl:template name="scene-own-id">
+    <xsl:param name="scene" />
+    <xsl:param name="named" />
+    <xsl:choose>
+      <xsl:when test="$scene/objects/object[@name = $named]"><xsl:value-of select="generate-id($scene/objects/object[@name = $named])" /></xsl:when>
+      <xsl:when test="$scene/@from"><xsl:call-template name="scene-own-id"><xsl:with-param name="scene" select="$scenes[@name = $scene/@from]" /><xsl:with-param name="named" select="$named" /></xsl:call-template></xsl:when>
+    </xsl:choose>
+  </xsl:template>
   <!-- A scene's number, as it says it: its own, or the scene's it is from=. -->
   <xsl:template name="scene-number">
     <xsl:param name="scene" />
@@ -317,7 +349,8 @@
     <xsl:param name="named" select="@name" />
     <xsl:variable name="values" select="$scenes/variables/variable[@name = $named]" />
     <xsl:if test="not($values[* or floor(number(.)) != number(.)])
-        and not(//*[self::velocity or self::position or self::every or self::move or self::seconds]//text()[normalize-space(.) = $named])">yes</xsl:if>
+        and not(//*[self::velocity or self::position or self::every or self::move or self::seconds]//text()[normalize-space(.) = $named])
+        and not(//set[substring(@variable, string-length(@variable) - 1) = '.x' or substring(@variable, string-length(@variable) - 1) = '.y']//text()[normalize-space(.) = $named])">yes</xsl:if>
   </xsl:template>
 
   <!-- |wave|upto|: the scenes' whole numbers. -->

@@ -30,7 +30,7 @@
   <xsl:variable name="rolling-lists" select="$member-lists[drag or mass or velocity or collisions/collision]" />
   <!-- things whose rules meet a list or knock, or that have a mass, and
        the named members of a group that does (Tank Duel's tanks) -->
-  <xsl:variable name="table-owners" select="$owners[self::object][mass or collisions/collision[not(@edge)][knock or @class = $member-lists/@class or @object = $member-lists/@name]]
+  <xsl:variable name="table-owners" select="$owners[self::object][mass or collisions/collision[not(@edge)][knock or @class = $member-lists/@class or @object = $member-lists/@name or @class = $courses/@class or @class = $scene-lists/@class]]
       | $owners[self::group][mass or collisions/collision[not(@edge)][knock or @class = $member-lists/@class or @object = $member-lists/@name]]/member[count(. | $things) = count($things)]" />
   <!-- lists with rules of their own -->
   <xsl:variable name="ruled-lists" select="$member-lists[collisions/collision[not(@edge)]]" />
@@ -301,6 +301,48 @@
           </xsl:call-template>
         </xsl:otherwise>
       </xsl:choose>
+    </xsl:for-each>
+    <!-- a scene's own course of walls, or its own pieces of a list (courses.xsl) -->
+    <xsl:for-each select="$courses[@class = $rule/@class] | $scene-lists[@class = $rule/@class]">
+      <xsl:variable name="course" select="count(. | $courses) = count($courses)" />
+      <xsl:variable name="list">
+        <xsl:choose>
+          <xsl:when test="$course"><xsl:call-template name="object-name" /></xsl:when>
+          <xsl:otherwise><xsl:call-template name="scene-list-name" /></xsl:otherwise>
+        </xsl:choose>
+      </xsl:variable>
+      <xsl:variable name="one">
+        <xsl:choose>
+          <xsl:when test="$course">wall</xsl:when>
+          <xsl:otherwise><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:otherwise>
+        </xsl:choose>
+      </xsl:variable>
+      <xsl:variable name="body">
+        <xsl:call-template name="table-rule-block">
+          <xsl:with-param name="rule" select="$rule" />
+          <xsl:with-param name="owner" select="$owner" />
+          <xsl:with-param name="thing" select="$thing" />
+          <xsl:with-param name="other" select="$one" />
+          <xsl:with-param name="skip" select="$skip" />
+          <xsl:with-param name="test">
+            <xsl:choose>
+              <xsl:when test="$course"><xsl:value-of select="concat('touchingWall(', $thing, ', wall)')" /></xsl:when>
+              <xsl:otherwise><xsl:call-template name="table-touch"><xsl:with-param name="owner" select="$owner" /><xsl:with-param name="target" select="." /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="other" select="$one" /></xsl:call-template></xsl:otherwise>
+            </xsl:choose>
+          </xsl:with-param>
+        </xsl:call-template>
+      </xsl:variable>
+      <xsl:call-template name="block-lines">
+        <xsl:with-param name="header">
+          <xsl:text>for (const </xsl:text>
+          <xsl:choose>
+            <xsl:when test="$course">Wall</xsl:when>
+            <xsl:otherwise>Thing</xsl:otherwise>
+          </xsl:choose>
+          <xsl:value-of select="concat('&amp; ', $one, ' : ', $list, ')')" />
+        </xsl:with-param>
+        <xsl:with-param name="lines" select="exsl:node-set($body)/line" />
+      </xsl:call-template>
     </xsl:for-each>
   </xsl:template>
 

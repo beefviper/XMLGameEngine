@@ -164,12 +164,27 @@ namespace
 		}
 </xsl:text>
       </xsl:if>
-      <xsl:if test="$cell-maps//circle or $things/sprite/circle or $member-lists/sprite/circle">
+      <xsl:if test="$courses">
         <xsl:text>
-		void disc(sf::Vector2f middle, float radius, sf::Color color = sf::Color::White)
+		// A line from `from` to `to`, `thickness` wide.
+		void line(sf::Vector2f from, sf::Vector2f to, float thickness, sf::Color color = sf::Color::White)
 		{
-			sf::CircleShape shape(radius);
-			shape.setPosition(middle - sf::Vector2f{ radius, radius });
+			const sf::Vector2f along = to - from;
+			sf::RectangleShape shape({ std::hypot(along.x, along.y), thickness });
+			shape.setOrigin({ 0, thickness / 2 });
+			shape.setPosition(from);
+			shape.setRotation(sf::radians(std::atan2(along.y, along.x)));
+			shape.setFillColor(color);
+			window.draw(shape);
+		}
+</xsl:text>
+      </xsl:if>
+      <xsl:if test="$cell-maps//circle or $things/sprite/circle or $member-lists/sprite/circle or $scene-lists/sprite/circle">
+        <xsl:text>
+		void disc(sf::Vector2f middle, float halfWidth, sf::Color color = sf::Color::White)
+		{
+			sf::CircleShape shape(halfWidth);
+			shape.setPosition(middle - sf::Vector2f{ halfWidth, halfWidth });
 			shape.setFillColor(color);
 			window.draw(shape);
 		}
@@ -558,7 +573,7 @@ int main(</xsl:text>
   <!-- const sf::Color lightgrey{ 192, 192, 192 }: the colours SFML has no
        name for. -->
   <xsl:template name="color-constants">
-    <xsl:variable name="used" select="(//rectangle/color | //circle/color | //text/color | $styles/color | /game/window/background | $colored-pictures/color
+    <xsl:variable name="used" select="(//rectangle/color | //circle/color | //text/color | $courses/sprite/line[1]/color | $styles/color | /game/window/background | $colored-pictures/color
         | /game/styles/style[@name = $colored-pictures/@style]/color
         | /game/pictures/bitmap[@name = $looked-grids/descendant::bitmap/@from]/color | $looked-grids/descendant::bitmap/color)[not(contains($basic-colors, concat('|', normalize-space(.), '|')))]" />
     <xsl:variable name="list">
@@ -722,7 +737,7 @@ int main(</xsl:text>
     <xsl:variable name="state" select="." />
     <xsl:variable name="played-here" select="count(. | $played) = 1" />
     <xsl:if test="$played-here">
-      <xsl:for-each select="$taken | $taken-grids | $squads | $scene-maps">
+      <xsl:for-each select="$taken | $taken-grids | $squads | $scene-maps | $scene-things | $scene-lists">
         <xsl:call-template name="draw-lines" />
       </xsl:for-each>
     </xsl:if>
@@ -973,6 +988,23 @@ int main(</xsl:text>
         </xsl:choose>
       </xsl:when>
       <xsl:when test="count(. | $member-lists) = count($member-lists)"><xsl:call-template name="list-draw-lines" /></xsl:when>
+      <xsl:when test="count(. | $courses) = count($courses)">
+        <xsl:call-template name="course-draw-lines"><xsl:with-param name="in" select="'game.'" /><xsl:with-param name="box" select="concat(substring-before($box, 'box('), 'line(')" /></xsl:call-template>
+      </xsl:when>
+      <xsl:when test="count(. | $scene-lists) = count($scene-lists)">
+        <!-- the scene's own of a piece, each a disc or a box -->
+        <xsl:variable name="list"><xsl:call-template name="scene-list-name" /></xsl:variable>
+        <xsl:variable name="one"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:variable>
+        <line>
+          <xsl:value-of select="concat('for (const Thing&amp; ', $one, ' : game.', $list, ') { ')" />
+          <xsl:choose>
+            <xsl:when test="sprite/circle"><xsl:value-of select="concat(substring-before($box, 'box('), 'disc(', $one, '.position + ', $one, '.size / 2.0f, ', $one, '.size.x / 2, ')" /></xsl:when>
+            <xsl:otherwise><xsl:value-of select="concat($box, $one, '.position, ', $one, '.size, ')" /></xsl:otherwise>
+          </xsl:choose>
+          <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(sprite/*/color)" /></xsl:call-template>
+          <xsl:text>); }</xsl:text>
+        </line>
+      </xsl:when>
       <xsl:when test="self::group[member]">
         <xsl:for-each select="member"><xsl:call-template name="draw-lines" /></xsl:for-each>
       </xsl:when>
@@ -1288,10 +1320,10 @@ int main(</xsl:text>
         <xsl:for-each select="$looks[position() &lt; last()]">
           <xsl:variable name="at" select="position()" />
           <xsl:if test="not($ordered and $all[$at] = $all[$at + 1]) and not(not($ordered) and $all[$at] = $all[last()])">
-            <xsl:value-of select="concat(@test, ' ? ', $all[$at], ' : ')" />
+            <xsl:value-of select="concat(@test, ' ? ', $all[$at], substring('Colors{}', 1, 8 * ($all[$at] = '')), ' : ')" />
           </xsl:if>
         </xsl:for-each>
-        <xsl:value-of select="$all[last()]" />
+        <xsl:value-of select="concat($all[last()], substring('Colors{}', 1, 8 * ($all[last()] = '')))" />
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>

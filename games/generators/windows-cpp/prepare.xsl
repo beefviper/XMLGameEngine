@@ -32,7 +32,9 @@
        its own (Cue Ball's white ball beside its rack).
      * An object of a state from= a piece is the piece changed by it, as
        the engine merges them (Sparring's boxers), and so is a piece
-       from= another (Tank Duel's shells); a piece only taken so goes. -->
+       from= another (Tank Duel's shells); a piece only taken so goes.
+     * A thing of looks and no poses that takes a look in its own action
+       names itself (Putt Park's arrow). -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:exsl="http://exslt.org/common"
@@ -58,7 +60,8 @@
           or $game/game/states/state/objects/group[group][not(member)][not(group/group)][group[count(member) != 1]][not(.//rows or .//columns)]
           or $game//scenes/scene/objects/object[sprite][@name = $game/game/objects/object[count(sprite) = 1][not(sprite/@name)]/@name]
           or $game/game/states/state/objects/object[@from = $game/game/objects/object/@name]
-          or $game/game/objects/object[@from = $game/game/objects/object[not(@from)]/@name]">
+          or $game/game/objects/object[@from = $game/game/objects/object[not(@from)]/@name]
+          or $game//object[sprite[2]][not(animation)]/actions/action//become[@sprite][not(@object)]">
         <xsl:variable name="once"><xsl:apply-templates select="$game/node()" /></xsl:variable>
         <xsl:call-template name="plainer">
           <xsl:with-param name="game" select="exsl:node-set($once)" />
@@ -70,6 +73,14 @@
 
   <xsl:template match="@* | node()">
     <xsl:copy><xsl:apply-templates select="@* | node()" /></xsl:copy>
+  </xsl:template>
+
+  <!-- a thing of looks, no poses, taking one in its own action: that
+       thing named (Putt Park's arrow) -->
+  <xsl:template match="object[sprite[2]][not(animation)]/actions/action//become[@sprite][not(@object)]">
+    <become object="{ancestor::object[1]/@name}">
+      <xsl:apply-templates select="@* | node()" />
+    </become>
   </xsl:template>
 
   <!-- a map's piece with no letter: a list of it, the piece named in it -->

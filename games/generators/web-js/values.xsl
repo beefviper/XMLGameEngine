@@ -294,6 +294,12 @@
         <xsl:call-template name="object-name"><xsl:with-param name="object" select="$owner" /></xsl:call-template>
         <xsl:call-template name="part-name"><xsl:with-param name="part" select="$rest" /></xsl:call-template>
       </xsl:when>
+      <!-- the way it points -->
+      <xsl:when test="$owner/heading and $rest = 'heading'">
+        <xsl:value-of select="$in" />
+        <xsl:call-template name="object-name"><xsl:with-param name="object" select="$owner" /></xsl:call-template>
+        <xsl:text>.heading</xsl:text>
+      </xsl:when>
       <xsl:otherwise>
         <xsl:message terminate="yes">web-js cannot write the name '<xsl:value-of select="$text" />' yet; use web-asm for this game</xsl:message>
       </xsl:otherwise>

@@ -209,7 +209,7 @@
   <!-- Covered: a thing's heading, a number of degrees clockwise from
        straight up, its one picture turned that far -->
   <xsl:template match="object/heading | group[member]/heading | game/objects/group[group/member]/heading" mode="covers" priority="2">
-    <xsl:if test="* or string(number(.)) = 'NaN' or count(../sprite) != 1 or not(../sprite/bitmap/@from) or ../animation">
+    <xsl:if test="* or string(number(.)) = 'NaN' or ../sprite[not(bitmap/@from)] or (count(../sprite) &gt; 1 and ../sprite[not(@name)]) or ../animation">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;heading&gt; other than a number on a thing of one picture'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -271,8 +271,16 @@
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'a state &lt;condition&gt; holding conditions'" /></xsl:call-template>
   </xsl:template>
   <xsl:template match="input[trigger and *[not(self::button or self::trigger)]] | input[@on]" mode="covers" priority="2">
-    <xsl:call-template name="gap"><xsl:with-param name="what" select="'a key that triggers and does more, or on= a moment'" /></xsl:call-template>
+    <!-- a key of the played state held (its action every frame, what it
+         adds by the time) or let go, one action of a thing -->
+    <xsl:if test="not(@on = 'hold' or @on = 'release') or *[not(self::button or self::trigger)] or count(trigger) != 1 or count(.. | $played/inputs) != count($played/inputs)
+        or (@button | button)[starts-with(., 'pad') or starts-with(., 'mouse')] or not($things[@name = current()/trigger/@object])
+        or (@on = 'hold' and $things[@name = current()/trigger/@object]/actions/action[@name = current()/trigger/@action]/*[not(self::inc or self::set)])">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a key that triggers and does more, or on= a moment'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="trigger/@from" mode="covers" />
   </xsl:template>
+  <xsl:template match="input/@on" mode="covers" />
   <!-- The mouse, or pad 1's stick, across the window, steering a thing. -->
   <xsl:template match="input[@axis]" mode="covers" priority="3">
     <xsl:variable name="piece" select="$map-pieces[@name = current()/trigger/@object]" />
@@ -336,7 +344,7 @@
   <!-- a key's action only from one of the thing's looks -->
   <xsl:template match="input/trigger/@from" mode="covers" priority="2">
     <xsl:variable name="object" select="$things[@name = current()/../@object]" />
-    <xsl:if test="not($object/sprite[1]/@name = . or $object/animation/@name = .) or count($object | $posing) != count($posing)">
+    <xsl:if test="(not($object/sprite[1]/@name = . or $object/animation/@name = .) or count($object | $posing) != count($posing)) and not(count($object | $posing) != count($posing) and $object/sprite[@name = current()])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'from= on the &lt;trigger&gt; of a key other than a look of a thing that poses'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -352,9 +360,19 @@
     </xsl:if>
   </xsl:template>
 
+  <!-- A course's lines (kinds.xsl): each from a place to a place, all of
+       one colour and thickness, its first scene's. -->
+  <xsl:template match="scene/objects/object/sprite/line" mode="covers" priority="3">
+    <xsl:variable name="first" select="$courses[@name = current()/../../@name]/sprite/line[1]" />
+    <xsl:if test="not($first) or @* or *[not(self::from or self::to or self::color or self::thickness)] or (from | to)/*[not(self::x or self::y)] or (from | to)/*/*[string(number(.)) = 'NaN'] or (from | to)/*[string(number(.)) = 'NaN']
+        or normalize-space(color) != normalize-space($first/color) or normalize-space(thickness) != normalize-space($first/thickness) or string(number(thickness)) = 'NaN'">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;line&gt; in &lt;sprite&gt; other than of a course, from a place to a place, of one colour and thickness'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+
   <!-- Touching by the lit pixels of a picture. -->
   <xsl:template match="collisions/type" mode="covers" priority="2">
-    <xsl:if test="normalize-space(.) != 'pixel' or not(../../sprite/bitmap)">
+    <xsl:if test="normalize-space(.) != 'pixel' or not(../../sprite/bitmap or count(../.. | $courses) = count($courses))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a collision &lt;type&gt; other than pixel on a picture'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -455,7 +473,8 @@
   <xsl:template match="scenes/scene" mode="covers" priority="2">
     <xsl:variable name="before" select="preceding-sibling::scene[1]" />
     <xsl:variable name="named" select="variables/variable/@name" />
-    <xsl:if test="($before and objects/*[not(self::map or self::group[@name = $squads/@name or @name = $parts/@name] or self::object[not(* or @*[local-name() != 'name'])][@name = $scene-looked/@name])]) or ($before and (@from or $taken or $taken-squads or $scene-maps) and string(@from) != string($before/@name) and string(@from) != string($scenes[1]/@name)) or (not($before) and @from)
+    <xsl:if test="($before and objects/*[not(self::map or self::group[@name = $squads/@name or @name = $parts/@name] or self::object[not(* or @*[local-name() != 'name'])][@name = $scene-looked/@name]
+        or self::object[@name = $scene-things/@name] or self::object[@from = $scene-lists/@name])]) or ($before and (@from or $taken or $taken-squads or $scene-maps) and string(@from) != string($before/@name) and string(@from) != string($scenes[1]/@name)) or (not($before) and @from)
         or variables/variable[not(@name = $scene-numbers/@name)] or (not(@from) and $scene-numbers[not(@name = $named)])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;scene&gt; other than one from= the one before it, naming the numbers of the first or taking them from= it, the first with the objects'" /></xsl:call-template>
     </xsl:if>
@@ -489,9 +508,27 @@
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'a number of a scene other than a plain one'" /></xsl:call-template>
   </xsl:template>
   <xsl:template match="scene/objects/object" mode="covers" priority="2">
-    <xsl:if test="* or @*[local-name() != 'name'] or not($pieces[@name = current()/@name])">
-      <xsl:call-template name="gap"><xsl:with-param name="what" select="'an object of a scene other than a piece it takes as it is'" /></xsl:call-template>
-    </xsl:if>
+    <xsl:variable name="first" select="$scene-things[@name = current()/@name]" />
+    <xsl:choose>
+      <!-- the first scene's own thing, as any thing of the played state -->
+      <xsl:when test="count(. | $scene-things) = count($scene-things)"><xsl:apply-templates select="@* | * | text()" mode="covers" /></xsl:when>
+      <!-- a later scene's place for it, or its own lines for a course -->
+      <xsl:when test="$first">
+        <xsl:if test="@*[local-name() != 'name'] or (count($first | $courses) = count($courses) and (*[not(self::sprite)] or sprite/*[not(self::line)] or sprite/line[normalize-space(color) != normalize-space($first/sprite/line[1]/color) or normalize-space(thickness) != normalize-space($first/sprite/line[1]/thickness)]))
+            or (count($first | $courses) != count($courses) and (*[not(self::position)] or position/*/*))">
+          <xsl:call-template name="gap"><xsl:with-param name="what" select="'an object of a scene other than a piece it takes as it is, a place for a thing of the first, or a course its own lines'" /></xsl:call-template>
+        </xsl:if>
+      </xsl:when>
+      <!-- one of a piece's list: its place, maybe its own size -->
+      <xsl:when test="@from = $scene-lists/@name and not(@name = $pieces/@name)">
+        <xsl:if test="@*[not(local-name() = 'name' or local-name() = 'from')] or *[not(self::position or self::sprite)] or position/*/* or sprite/*[not(self::rectangle)] or sprite/rectangle/*[not(self::width or self::height)] or sprite[not(rectangle)] or count(sprite/*) &gt; 1 or (sprite and not($scene-lists[@name = current()/@from]/sprite/rectangle))">
+          <xsl:call-template name="gap"><xsl:with-param name="what" select="'one of a piece a scene takes by from= other than at a place, maybe its own size'" /></xsl:call-template>
+        </xsl:if>
+      </xsl:when>
+      <xsl:when test="* or @*[local-name() != 'name'] or not($pieces[@name = current()/@name])">
+        <xsl:call-template name="gap"><xsl:with-param name="what" select="'an object of a scene other than a piece it takes as it is'" /></xsl:call-template>
+      </xsl:when>
+    </xsl:choose>
   </xsl:template>
   <!-- the rows of a map of cells, each scene its own -->
   <xsl:template match="scene/objects/map" mode="covers" priority="2">
@@ -503,6 +540,12 @@
   <!-- A piece: one a scene takes, or one that is fired. -->
   <xsl:template match="game/objects/object" mode="covers" priority="2">
     <xsl:choose>
+      <!-- one the scenes take by from=, many times: a list of plain shapes -->
+      <xsl:when test="count(. | $scene-lists) = count($scene-lists)">
+        <xsl:if test="count(. | $taken | $fired) = count($taken | $fired) or @*[not(local-name() = 'name' or local-name() = 'class')] or not(@class) or *[not(self::sprite or self::collisions)] or collisions/node()[normalize-space(.) != ''] or collisions/* or count(sprite/*) != 1 or not(sprite/circle or sprite/rectangle) or sprite/*/*[not(self::radius or self::width or self::height or self::color)]">
+          <xsl:call-template name="gap"><xsl:with-param name="what" select="'a piece the scenes take by from= other than a plain shape of a class'" /></xsl:call-template>
+        </xsl:if>
+      </xsl:when>
       <xsl:when test="count(. | $taken | $fired) != count($taken | $fired) or (count(. | $taken) = count($taken) and count(. | $fired) = count($fired))">
         <xsl:call-template name="gap"><xsl:with-param name="what" select="'a piece other than one the scenes take or one that is fired'" /></xsl:call-template>
       </xsl:when>
@@ -1004,6 +1047,7 @@
         or $owner/timers/timer[after][@name = $rest]
         or ($variable and (not($variable//random) or $random-here or $written[. = $text]))
         or ($owner and count($owner | $things) = count($things) and ($rest = 'x' or $rest = 'y' or $rest = 'velocity.x' or $rest = 'velocity.y' or $rest = 'width' or $rest = 'height'))
+        or ($owner/heading and $rest = 'heading')
         or ($owner and count($owner | $texts) = count($texts) and ($rest = 'width' or $rest = 'height') and generate-id($here) = generate-id($owner) and ancestor::position))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('the name ', $quote, $text, $quote)" /></xsl:call-template>
     </xsl:if>

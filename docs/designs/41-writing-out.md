@@ -430,3 +430,21 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **A path timer is the path's.** The file sends a car round its lane again each tenth of a second once it has come home; the engine rests it at the end till then. Written out, `follow` goes straight on to the first leg, so a lap is a frame or so quicker. Nothing in the race turns on it.
 - **The ground is read, not met.** Grass, sand and oil are not things in the written game: a car asks the rows what is under its middle. That is how a person would write a track, and why the file's tarmac can be no piece at all.
 - **Spaces in a text are the writer's.** A `<content>` is kept as written, in the engine and written out, so Speedway's lap counter has its spaces inside the contents round the number (`"LAP " + std::to_string(game.p1.lap) + " OF 3"`).
+
+## What Putt Park added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A scene's own object of `<line>`s, `<type>pixel</type>` | the hole's `course`, a list of `Wall`s in the `Hole` table |
+| `<bounce>0.8</bounce>` on a course | `bounceOff(ball, awayFrom(wall, ball), 0.8f)`: off the nearest point of the wall |
+| `<bounce>1.3</bounce>` round on round | `bounceOff(ball, awayFrom(post, ball), 1.3f)`: off the post's middle |
+| Pieces a scene takes by `from=` | the hole's `posts` and `cushions`, each a list of `Thing`s |
+| The cup placed again by each hole | `cupPosition` in the table, put on the cup as the hole starts |
+| `on="hold"` with an `<inc>` | `arrow.power += charge * elapsed` while Space is down |
+| `on="release"` | `if (!pressed) { ... putt(); }` in `key()` |
+| A last way that leads to itself | `startHole(std::min(holeAt + 1, std::size(holes) - 1))` |
+| `<bounce>0.8</bounce>` at an edge | turned round only while going out, keeping that share |
+
+- **Lines are walls, not pixels.** The engine draws the course and tests the ball against its lit pixels, finding the normal from them. A person writes the walls as the lines the file gives and finds the nearest point on each; the bounce comes out the same, and a bank at 45 degrees turns a putt a quarter round in both.
+- **A name the table takes.** The file's count `holes` met the table of holes the written game keeps; it is `holecount` now.
+- **Let go is a press too.** `on="release"` is the key's own moment, so `key()` answers it before the presses, from the screen on top, and only while the arrow shows its ready look.

@@ -42,7 +42,7 @@
     <variable name="most">100</variable>
     <variable name="pace">6</variable>
     <variable name="still">4.8</variable>
-    <variable name="holes">6</variable>
+    <variable name="holecount">6</variable>
   </variables>
   <styles>
     <style name="banner"><size>100</size><color>yellow</color></style>
@@ -421,7 +421,7 @@
           </condition>
         </condition>
         <condition object="card" variable="sunk">
-          <atleast>holes</atleast>
+          <atleast>holecount</atleast>
           <push state="over" />
         </condition>
       </conditions>

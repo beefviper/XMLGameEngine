@@ -38,6 +38,15 @@
     <xsl:for-each select="$scene-looked">
       <xsl:value-of select="concat(', the ', @name, $quote, 's look')" />
     </xsl:for-each>
+    <xsl:for-each select="$courses">
+      <xsl:value-of select="concat(', its ', @name, $quote, 's walls')" />
+    </xsl:for-each>
+    <xsl:for-each select="$scene-placed">
+      <xsl:value-of select="concat(', its ', @name, $quote, 's place')" />
+    </xsl:for-each>
+    <xsl:for-each select="$scene-lists">
+      <xsl:value-of select="concat(', its ', @name, 's')" />
+    </xsl:for-each>
     <xsl:if test="$scene-numbers and $scene-maps"> and </xsl:if>
     <xsl:for-each select="$scene-maps">
       <xsl:if test="position() &gt; 1"> and </xsl:if>
@@ -67,13 +76,17 @@
       <xsl:call-template name="object-name" />
       <xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:call-template name="scene-own-fields" />
     <xsl:choose>
-      <xsl:when test="$scene-maps"><xsl:value-of select="concat('&#9;};&#10;&#10;&#9;inline const ', $scene-type, ' ', $scene-list, '[]{&#10;')" /></xsl:when>
+      <xsl:when test="$scene-maps or $scene-owns"><xsl:value-of select="concat('&#9;};&#10;&#10;&#9;inline const ', $scene-type, ' ', $scene-list, '[]{&#10;')" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat('&#9;};&#10;&#10;&#9;inline constexpr ', $scene-type, ' ', $scene-list, '[]{&#10;')" /></xsl:otherwise>
     </xsl:choose>
     <xsl:for-each select="$scenes">
       <xsl:variable name="scene" select="." />
       <xsl:choose>
+        <xsl:when test="$scene-owns">
+          <xsl:call-template name="scene-own-row"><xsl:with-param name="scene" select="$scene" /></xsl:call-template>
+        </xsl:when>
         <xsl:when test="$scene-maps">
           <!-- a scene's rows, each map's as the file draws it -->
           <xsl:text>&#9;&#9;{&#10;</xsl:text>
@@ -162,6 +175,7 @@
       <xsl:call-template name="map-start-name" />
       <xsl:text>();&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:call-template name="scene-own-starts" />
     <xsl:text>&#9;}&#10;</xsl:text>
   </xsl:template>
 
@@ -295,6 +309,88 @@
       <xsl:value-of select="concat('&#9;&#9;&#9;', $until, ' += ')" />
       <xsl:call-template name="value"><xsl:with-param name="node" select="every" /></xsl:call-template>
       <xsl:text>;&#10;&#9;&#9;}&#10;</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
+  <!-- A scene's own things in its row (Putt Park's holes): its course's
+       walls, where its thing of the first scene is, and its pieces of each
+       list, each its own or the one its scene is from='s. -->
+  <xsl:template name="scene-own-fields">
+    <xsl:for-each select="$courses">
+      <xsl:text>&#9;&#9;std::vector&lt;Wall&gt; </xsl:text>
+      <xsl:call-template name="object-name" />
+      <xsl:text>;&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:for-each select="$scene-placed">
+      <xsl:text>&#9;&#9;sf::Vector2f </xsl:text>
+      <xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' position')" /></xsl:call-template>
+      <xsl:text>;&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:for-each select="$scene-lists">
+      <xsl:text>&#9;&#9;std::vector&lt;Thing&gt; </xsl:text>
+      <xsl:call-template name="scene-list-name" />
+      <xsl:text>;&#10;</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
+  <xsl:template name="scene-own-row">
+    <xsl:param name="scene" />
+    <xsl:text>&#9;&#9;{&#10;&#9;&#9;&#9;</xsl:text>
+    <xsl:for-each select="$scene-numbers">
+      <xsl:call-template name="name-or-number"><xsl:with-param name="text"><xsl:call-template name="scene-number"><xsl:with-param name="scene" select="$scene" /><xsl:with-param name="named" select="@name" /></xsl:call-template></xsl:with-param></xsl:call-template>
+      <xsl:text>,</xsl:text>
+      <xsl:if test="position() != last()"><xsl:text> </xsl:text></xsl:if>
+    </xsl:for-each>
+    <xsl:text>&#10;</xsl:text>
+    <xsl:for-each select="$courses">
+      <xsl:variable name="id"><xsl:call-template name="scene-own-id"><xsl:with-param name="scene" select="$scene" /><xsl:with-param name="named" select="@name" /></xsl:call-template></xsl:variable>
+      <xsl:value-of select="concat('&#9;&#9;&#9;{ // ', @name, '&#10;')" />
+      <xsl:for-each select="$scenes/objects/object[generate-id() = $id]/sprite/line">
+        <xsl:value-of select="concat('&#9;&#9;&#9;&#9;{ { ', normalize-space(from/x), ', ', normalize-space(from/y), ' }, { ', normalize-space(to/x), ', ', normalize-space(to/y), ' } },&#10;')" />
+      </xsl:for-each>
+      <xsl:text>&#9;&#9;&#9;},&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:for-each select="$scene-placed">
+      <xsl:variable name="id"><xsl:call-template name="scene-own-id"><xsl:with-param name="scene" select="$scene" /><xsl:with-param name="named" select="@name" /></xsl:call-template></xsl:variable>
+      <xsl:variable name="place" select="$scenes/objects/object[generate-id() = $id]/position" />
+      <xsl:value-of select="concat('&#9;&#9;&#9;{ ', normalize-space($place/x), ', ', normalize-space($place/y), ' }, // ', @name, '&#10;')" />
+    </xsl:for-each>
+    <xsl:for-each select="$scene-lists">
+      <xsl:variable name="piece" select="." />
+      <xsl:variable name="ones" select="$scene/objects/object[@from = $piece/@name]" />
+      <xsl:variable name="named"><xsl:call-template name="scene-list-name" /></xsl:variable>
+      <xsl:choose>
+        <xsl:when test="not($ones)"><xsl:value-of select="concat('&#9;&#9;&#9;{}, // no ', $named, '&#10;')" /></xsl:when>
+        <xsl:otherwise>
+          <xsl:value-of select="concat('&#9;&#9;&#9;{ // ', $named, '&#10;')" />
+          <xsl:for-each select="$ones">
+            <xsl:value-of select="concat('&#9;&#9;&#9;&#9;{ { ', normalize-space(position/x), ', ', normalize-space(position/y), ' }, {}, ')" />
+            <xsl:choose>
+              <xsl:when test="sprite/rectangle"><xsl:value-of select="concat('{ ', normalize-space(sprite/rectangle/width), ', ', normalize-space(sprite/rectangle/height), ' }')" /></xsl:when>
+              <xsl:when test="$piece/sprite/rectangle"><xsl:value-of select="concat('{ ', normalize-space($piece/sprite/rectangle/width), ', ', normalize-space($piece/sprite/rectangle/height), ' }')" /></xsl:when>
+              <xsl:otherwise><xsl:value-of select="concat('{ ', 2 * number($piece/sprite/circle/radius), ', ', 2 * number($piece/sprite/circle/radius), ' }')" /></xsl:otherwise>
+            </xsl:choose>
+            <xsl:text> },&#10;</xsl:text>
+          </xsl:for-each>
+          <xsl:text>&#9;&#9;&#9;},&#10;</xsl:text>
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:for-each>
+    <xsl:text>&#9;&#9;},&#10;</xsl:text>
+  </xsl:template>
+  <!-- and taken as the scene starts -->
+  <xsl:template name="scene-own-starts">
+    <xsl:for-each select="$courses">
+      <xsl:variable name="named"><xsl:call-template name="object-name" /></xsl:variable>
+      <xsl:value-of select="concat('&#9;&#9;', $named, ' = ', $scene-one, '().', $named, ';&#10;')" />
+    </xsl:for-each>
+    <xsl:for-each select="$scene-placed">
+      <xsl:variable name="named"><xsl:call-template name="object-name" /></xsl:variable>
+      <xsl:value-of select="concat('&#9;&#9;', $named, '.position = ', $scene-one, '().')" />
+      <xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' position')" /></xsl:call-template>
+      <xsl:text>;&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:for-each select="$scene-lists">
+      <xsl:variable name="named"><xsl:call-template name="scene-list-name" /></xsl:variable>
+      <xsl:value-of select="concat('&#9;&#9;', $named, ' = ', $scene-one, '().', $named, ';&#10;')" />
     </xsl:for-each>
   </xsl:template>
 </xsl:stylesheet>
