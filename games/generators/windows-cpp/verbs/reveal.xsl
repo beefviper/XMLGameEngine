@@ -79,6 +79,24 @@
   <xsl:template name="thing-reveal">
     <xsl:variable name="object" select="$things[@name = current()/@object]" />
     <xsl:variable name="thing"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$object" /></xsl:call-template></xsl:variable>
+    <xsl:choose>
+      <!-- words: shown, their timers starting over -->
+      <xsl:when test="count($object | $word-things) = count($word-things)">
+        <xsl:value-of select="concat($thing, '.inPlay = true;')" />
+        <xsl:for-each select="$object/timers/timer[every]">
+          <xsl:value-of select="concat('&#10;', $thing, '.')" />
+          <xsl:call-template name="timer-name" />
+          <xsl:text> = </xsl:text>
+          <xsl:call-template name="value"><xsl:with-param name="node" select="every" /><xsl:with-param name="self" select="$object" /></xsl:call-template>
+          <xsl:text>;</xsl:text>
+        </xsl:for-each>
+      </xsl:when>
+      <xsl:otherwise><xsl:call-template name="thing-reveal-back" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="thing-reveal-back">
+    <xsl:variable name="object" select="$things[@name = current()/@object]" />
+    <xsl:variable name="thing"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$object" /></xsl:call-template></xsl:variable>
     <xsl:value-of select="concat($thing, '.inPlay = true;&#10;', $thing, '.position = ', $thing, '.start;&#10;', $thing, '.velocity = ')" />
     <xsl:call-template name="pair"><xsl:with-param name="of" select="$object/velocity" /><xsl:with-param name="self" select="$object" /></xsl:call-template>
     <xsl:text>;</xsl:text>

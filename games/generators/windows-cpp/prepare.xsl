@@ -23,8 +23,8 @@
      * A piece of a map of cells with no letter is only ever spawned:
        it is a list of them, as a group holding the piece by name
        (Minefield's mine, as Doubles' tiles hold their two).
-     * A group piece of members no scene takes is its members, each a
-       piece; taking all of it away takes away each (Coral Keep's harpoons).
+     * A group piece of members no scene takes, nor spawns whole, is its
+       members, each a piece; taking all of it away takes away each (Coral Keep's harpoons).
      * A piece with one look that a scene gives another look has a look
        named for each scene (Coral Keep's label, a wave's name each).
      * A group of groups of members (not a grid) gives what it says to
@@ -55,7 +55,7 @@
     <xsl:param name="game" />
     <xsl:choose>
       <xsl:when test="$game//group[group/group] or $game//map[cells]/object[not(@char)]
-          or $game/game/objects/group[member][not(@name = $game//scenes/scene/objects/group/@name)]
+          or $game/game/objects/group[member][not(@name = $game//scenes/scene/objects/group/@name or @name = $game//spawn/@object)]
           or $game//objects/group[group][not(member)][not(group[count(member) != 1 or group])]
           or $game/game/states/state/objects/group[group][not(member)][not(group/group)][group[count(member) != 1]][not(.//rows or .//columns)]
           or $game//scenes/scene/objects/object[sprite][@name = $game/game/objects/object[count(sprite) = 1][not(sprite/@name)]/@name]
@@ -91,8 +91,8 @@
     </group>
   </xsl:template>
 
-  <!-- a group piece of members no scene takes: each member a piece -->
-  <xsl:template match="game/objects/group[member][not(@name = //scenes/scene/objects/group/@name)]">
+  <!-- a group piece of members no scene takes, nor spawns whole: each member a piece -->
+  <xsl:template match="game/objects/group[member][not(@name = //scenes/scene/objects/group/@name or @name = //spawn/@object)]">
     <xsl:for-each select="member">
       <xsl:call-template name="member-object">
         <xsl:with-param name="from" select=".." />
@@ -101,7 +101,7 @@
   </xsl:template>
 
   <!-- all of such a group taken away: each of its pieces -->
-  <xsl:template match="despawn[@object = /game/objects/group[member][not(@name = //scenes/scene/objects/group/@name)]/@name][not(node())]">
+  <xsl:template match="despawn[@object = /game/objects/group[member][not(@name = //scenes/scene/objects/group/@name or @name = //spawn/@object)]/@name][not(node())]">
     <xsl:for-each select="/game/objects/group[@name = current()/@object]/member">
       <despawn object="{@name}" />
     </xsl:for-each>

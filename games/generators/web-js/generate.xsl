@@ -39,6 +39,8 @@
   <xsl:include href="tables.xsl" />
   <xsl:include href="tracks.xsl" />
   <xsl:include href="courses.xsl" />
+  <xsl:include href="../windows-cpp/lines.xsl" />
+  <xsl:include href="shapes.xsl" />
   <xsl:include href="verbs/become.xsl" />
   <xsl:include href="verbs/bounce.xsl" />
   <xsl:include href="verbs/copy.xsl" />
@@ -72,7 +74,9 @@
   <xsl:include href="verbs/shove.xsl" />
   <xsl:include href="verbs/slide.xsl" />
   <xsl:include href="verbs/spawn.xsl" />
+  <xsl:include href="verbs/silence.xsl" />
   <xsl:include href="verbs/stick.xsl" />
+  <xsl:include href="verbs/stop.xsl" />
   <xsl:include href="verbs/thrust.xsl" />
   <xsl:include href="verbs/track.xsl" />
   <xsl:include href="verbs/trigger.xsl" />

@@ -364,6 +364,11 @@
         <xsl:call-template name="object-name"><xsl:with-param name="object" select="$owner" /></xsl:call-template>
         <xsl:text>.heading</xsl:text>
       </xsl:when>
+      <!-- how fast it goes, whichever way -->
+      <xsl:when test="$owner and count($owner | $things) = count($things) and $rest = 'speed' and not($owner/variables/variable[@name = 'speed'])">
+        <xsl:variable name="named"><xsl:value-of select="$in" /><xsl:call-template name="object-name"><xsl:with-param name="object" select="$owner" /></xsl:call-template></xsl:variable>
+        <xsl:value-of select="concat('std::hypot(', $named, '.velocity.x, ', $named, '.velocity.y)')" />
+      </xsl:when>
       <!-- how high it is over the court, and how fast it rises -->
       <xsl:when test="$owner/altitude and ($rest = 'altitude' or $rest = 'rise')">
         <xsl:value-of select="$in" />

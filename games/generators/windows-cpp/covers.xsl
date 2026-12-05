@@ -209,7 +209,7 @@
   <!-- Covered: a thing's heading, a number of degrees clockwise from
        straight up, its one picture turned that far -->
   <xsl:template match="object/heading | group[member]/heading | game/objects/group[group/member]/heading" mode="covers" priority="2">
-    <xsl:if test="* or string(number(.)) = 'NaN' or ../sprite[not(bitmap/@from)] or (count(../sprite) &gt; 1 and ../sprite[not(@name)]) or ../animation">
+    <xsl:if test="* or string(number(.)) = 'NaN' or ../sprite[not(bitmap/@from or drawing)] or (count(../sprite) &gt; 1 and ../sprite[not(@name)]) or ../animation">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;heading&gt; other than a number on a thing of one picture'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -225,10 +225,18 @@
   <xsl:template match="member/actions" mode="covers" priority="2">
     <xsl:apply-templates select="*" mode="covers" />
   </xsl:template>
+  <!-- Covered: words each at a place of their own, a group of them only
+       shown (Touchdown's 5X, 2X, 3X) -->
+  <xsl:template match="member/sprite[text]" mode="covers" priority="3">
+    <xsl:if test="@* or count(*) != 1 or ../../*[not(self::member)] or ../../@*[local-name() != 'name'] or ../*[not(self::sprite or self::position)] or ../@*">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;sprite&gt; of a member'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="*" mode="covers" />
+  </xsl:template>
   <xsl:template match="member/variables | member/sprite" mode="covers" priority="2">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;', local-name(), '&gt; of a member')" /></xsl:call-template>
   </xsl:template>
-  <xsl:template match="text[count(content) &gt; 2 or count(number) &gt; 1 or (number/following-sibling::content and not(*[1][self::content]))
+  <xsl:template match="text[count(content) &gt; 2 or count(number) &gt; 1 or (number/following-sibling::content and not(*[1][self::content]) and not(count(*[not(self::size or self::color)]) = 2 and *[1][self::number]))
         or (not(content | number | choose) and not(parent::sprite/parent::group[rows]/row/sprite/text/content))] | text[not(@style)][not(parent::sprite/parent::row)]
       | row/sprite/text[@style or count(content) != 1 or number] | style[font or (not(size) and @name = //text/@style)]" mode="covers" priority="2">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'a text other than a &lt;content&gt;, a &lt;number&gt; or the two in a style with a size'" /></xsl:call-template>
@@ -374,6 +382,13 @@
        from a place to a place, one thickness, one colour or none -->
   <xsl:template match="state/objects/object/sprite/line" mode="covers" priority="3">
     <xsl:variable name="first" select="../line[1]" />
+    <xsl:choose>
+      <xsl:when test="count(../.. | $shaped) = count($shaped)"><xsl:call-template name="shape-line-covers" /></xsl:when>
+      <xsl:otherwise><xsl:call-template name="drawn-line-covers" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="drawn-line-covers">
+    <xsl:variable name="first" select="../line[1]" />
     <xsl:if test="../../collisions or ../*[not(self::line)] or @* or *[not(self::from or self::to or self::thickness or self::color)] or (from | to)[@* or *[not(self::x or self::y)]] or (from | to)/*/* or (from | to)/*[string(number(.)) = 'NaN']
         or normalize-space(thickness) != normalize-space($first/thickness) or normalize-space(color) != normalize-space($first/color) or ../../position/*[string(number(.)) = 'NaN']">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;line&gt; in &lt;sprite&gt; other than of a course or of a picture only drawn, from a place to a place, of one colour and thickness'" /></xsl:call-template>
@@ -387,6 +402,14 @@
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;altitude&gt; other than a start, a fall and a bounce, each a number'" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="*/text()" mode="covers" />
+  </xsl:template>
+  <!-- A pull (Touchdown's gravity): how much faster it goes each second,
+       across and down, on a thing that moves -->
+  <xsl:template match="object/acceleration" mode="covers" priority="2">
+    <xsl:if test="@* or *[not(self::x or self::y)] or count(.. | $things) != count($things)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'an &lt;acceleration&gt; other than of a thing'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="*/node()" mode="covers" />
   </xsl:template>
   <!-- and its shadow, kept under it -->
   <xsl:template match="object/shadow" mode="covers" priority="2">
@@ -409,7 +432,7 @@
 
   <!-- Touching by the lit pixels of a picture. -->
   <xsl:template match="collisions/type" mode="covers" priority="2">
-    <xsl:if test="normalize-space(.) != 'pixel' or not(../../sprite/bitmap or count(../.. | $courses) = count($courses))">
+    <xsl:if test="normalize-space(.) != 'pixel' or not(../../sprite/bitmap or count(../.. | $courses) = count($courses) or count(../.. | $shaped) = count($shaped) or count(../../member | $shaped) = count($shaped))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a collision &lt;type&gt; other than pixel on a picture'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -739,7 +762,7 @@
   <!-- Timers of the state that is played, every so often; of another, one
        after a while that ends with leaving it. -->
   <xsl:template match="state/timers" mode="covers" priority="2">
-    <xsl:if test="count(.. | $played) != 1 and (count(timer) != 1 or timer[not(after) or not(*[last()][self::pop])])">
+    <xsl:if test="count(.. | $played) != 1 and (count(timer) != 1 or timer[not(after or every) or not(*[last()][self::pop])])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;timers&gt; in a &lt;state&gt; that is not played, other than one after a while that pops it'" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="*" mode="covers" />
@@ -786,7 +809,7 @@
         <xsl:apply-templates select="after/node() | *[not(self::after)]" mode="covers" />
       </xsl:when>
       <xsl:otherwise>
-        <xsl:if test="@* or not(every) or *[not(self::every)][not(self::fire or self::reverse or self::play or self::inc or self::dec or self::set or self::aim or self::chase or self::follow)] or count(../.. | $things) != count($things)
+        <xsl:if test="@* or not(every) or *[not(self::every)][not(self::fire or self::reverse or self::play or self::inc or self::dec or self::set or self::aim or self::chase or self::follow or self::die[not(following-sibling::*)])] or count(../.. | $things) != count($things)
             or (follow and count(*) != 2)">
           <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;timer&gt; other than every so often of a thing'" /></xsl:call-template>
         </xsl:if>

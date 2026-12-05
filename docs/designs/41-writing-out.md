@@ -464,3 +464,21 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **Height is the thing's own.** The engine keeps altitude beside position and draws by it; written out it is two fields of the ball, so what the ball meets is what it is over, and a ball over a head goes past because the touch asks how high it is.
 - **The words are a list.** A `<choose>` is the words in order and a number to pick by, clamped to the list as the engine does; the pieces of a text are joined with one space, as the engine joins them.
 - **A loop is named for what it holds.** The group is `players` and one of them is `player`, so the edge loop over the two is named for the group's class: `for (Player* racket : { &cpu, &player })`.
+
+## What Touchdown added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| An object of `<line>`s met by its pixels | `terrainLines`, its lines where they lie; `meet(podLines, terrainLines)` |
+| A `<drawing>` and a `<heading>` | `podDrawing` about its middle, `placed(podDrawing, middleOf(pod), pod.heading)` each frame |
+| `<collision object="pads">`, a group | `for (const std::vector<Line>* pad : { &pad5Lines, &pad2Lines, &pad3Lines })` |
+| `<acceleration>` | `pod.pull`, added to the speed before the move |
+| `<thrust burn="fuel">` | `if (pod.fuel > 0) { ...; pod.fuel = std::max(0.0f, pod.fuel - 60 * elapsed); }` |
+| `<stop />` | `pod.velocity = {}; pod.pull = {};` |
+| `<spawn object="scrap">` of a group of members | `scraps.push_back(...)` a member's way each, from the pod's middle |
+| A screen's `<timer>` that ends in `<pop />` | `landedTime`, the screen popped once it reaches 2.5 |
+| `<silence sound="thrust" />` | nothing: the engine sounds only while the pod is in play and has fuel |
+
+- **Pixels of lines are lines.** The engine draws the lines and tests their pixels; written out, two shapes meet where their lines come within half their thicknesses, the same answer without a picture. A pod's lines are kept about the middle it turns about, so turning it is turning its lines.
+- **A heading a test reads wraps.** The engine keeps a heading from 0 to 360; written out it is only kept there where a test asks (`pod.heading >= 360 - upright`), with `std::fmod`.
+- **The fuel goes round.** The pod's fuel is copied out, the pod put back, and copied in again; the two numbers each keep their own type rather than chase each other, and the score a pad's worth is added to stays whole.

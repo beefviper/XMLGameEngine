@@ -164,7 +164,7 @@ namespace
 		}
 </xsl:text>
       </xsl:if>
-      <xsl:if test="$courses or $line-pictures">
+      <xsl:if test="$courses or $line-pictures or $shaped or $scattered">
         <xsl:text>
 		// A line from `from` to `to`, `thickness` wide.
 		void line(sf::Vector2f from, sf::Vector2f to, float thickness, sf::Color color = sf::Color::White)
@@ -584,7 +584,7 @@ int main(</xsl:text>
   <!-- const sf::Color lightgrey{ 192, 192, 192 }: the colours SFML has no
        name for. -->
   <xsl:template name="color-constants">
-    <xsl:variable name="used" select="(//rectangle/color | //circle/color | //text/color | $courses/sprite/line[1]/color | $styles/color | /game/window/background | $colored-pictures/color
+    <xsl:variable name="used" select="(//rectangle/color | //circle/color | //text/color | $courses/sprite/line[1]/color | $shaped/sprite/line[1]/color | $drawings/line[1]/color | $styles/color | /game/window/background | $colored-pictures/color
         | /game/styles/style[@name = $colored-pictures/@style]/color
         | /game/pictures/bitmap[@name = $looked-grids/descendant::bitmap/@from]/color | $looked-grids/descendant::bitmap/color)[not(contains($basic-colors, concat('|', normalize-space(.), '|')))]" />
     <xsl:variable name="list">
@@ -759,7 +759,7 @@ int main(</xsl:text>
       <xsl:call-template name="draw-lines" />
     </xsl:for-each>
     <xsl:if test="$played-here">
-      <xsl:for-each select="$fired">
+      <xsl:for-each select="$fired | $scattered">
         <xsl:call-template name="draw-lines" />
       </xsl:for-each>
     </xsl:if>
@@ -1002,6 +1002,12 @@ int main(</xsl:text>
       <xsl:when test="count(. | $courses) = count($courses)">
         <xsl:call-template name="course-draw-lines"><xsl:with-param name="in" select="'game.'" /><xsl:with-param name="box" select="concat(substring-before($box, 'box('), 'line(')" /></xsl:call-template>
       </xsl:when>
+      <xsl:when test="count(. | $shaped) = count($shaped)">
+        <xsl:call-template name="shape-draw-lines"><xsl:with-param name="box" select="concat(substring-before($box, 'box('), 'line(')" /></xsl:call-template>
+      </xsl:when>
+      <xsl:when test="count(. | $scattered) = count($scattered)">
+        <xsl:call-template name="scattered-draw-lines"><xsl:with-param name="box" select="concat(substring-before($box, 'box('), 'line(')" /></xsl:call-template>
+      </xsl:when>
       <xsl:when test="count(. | $scene-lists) = count($scene-lists)">
         <!-- the scene's own of a piece, each a disc or a box -->
         <xsl:variable name="list"><xsl:call-template name="scene-list-name" /></xsl:variable>
@@ -1147,6 +1153,9 @@ int main(</xsl:text>
           <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space($sprite/circle/color)" /></xsl:call-template>
           <xsl:text>);</xsl:text>
         </line>
+      </xsl:when>
+      <xsl:when test="count(. | $word-things) = count($word-things)">
+        <xsl:call-template name="text-lines" />
       </xsl:when>
       <xsl:when test="count(. | $things) = count($things)">
         <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
@@ -1399,7 +1408,7 @@ int main(</xsl:text>
     </xsl:variable>
     <xsl:variable name="words">
       <xsl:choose>
-        <xsl:when test="sprite/text/choose">
+        <xsl:when test="sprite/text/choose or sprite/text/*[1][self::number]/following-sibling::content">
           <!-- words chosen by a number among the rest, a space between each -->
           <xsl:for-each select="sprite[position() &gt; 1]">
             <xsl:value-of select="concat('game.', $named, '.look == ')" />

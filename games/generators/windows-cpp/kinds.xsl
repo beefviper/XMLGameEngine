@@ -74,6 +74,15 @@
   <xsl:variable name="scene-things" select="$scenes[1]/objects/object[not(@from)][not(@name = $pieces/@name)]" />
   <!-- courses: a scene's own thing of lines only, met by its pixels: a
        list of walls, each scene its own (Putt Park's course) -->
+  <!-- Things drawn by lines and met by them (Touchdown's ground, pads and
+       pod; shapes.xsl), and pieces of lines scattered all at once, each
+       member its own way (the scrap). -->
+  <xsl:variable name="drawings" select="/game/pictures/drawing" />
+  <!-- Words that wait to be shown, a thing only for being in play
+       (Touchdown's THE POD IS SCRAP): no place or size of their own. -->
+  <xsl:variable name="word-things" select="$things[(sprite | parent::group/sprite)[1]/text]" />
+  <xsl:variable name="shaped" select="$things[(sprite | parent::group/sprite)[1][line or drawing]]" />
+  <xsl:variable name="scattered" select="/game/objects/group[member][sprite/drawing][@name = //spawn/@object]" />
   <!-- Pictures of lines only drawn (Baseline's court). -->
   <xsl:variable name="line-pictures" select="$states/objects/object[sprite/line][not(collisions)]" />
   <xsl:variable name="courses" select="$scene-things[sprite/line][not(sprite/*[not(self::line)])][collisions/type = 'pixel']" />
@@ -112,7 +121,7 @@
 
   <!-- Things: rectangles or pictures that move, meet, count or are put
        somewhere, in the file's order. -->
-  <xsl:variable name="things" select="$everything[(sprite | parent::group/sprite)[1][rectangle or bitmap or circle]]
+  <xsl:variable name="things" select="$everything[(sprite | parent::group/sprite)[1][rectangle or bitmap or circle or line or drawing or (text and ../waiting)]]
       [velocity or collisions or actions or variables or timers or shadow
        or parent::group[velocity or collisions or actions or variables]
        or (@class | parent::group/@class) = $met-classes
@@ -430,7 +439,7 @@
       </xsl:for-each>
     </xsl:variable>
     <xsl:if test="contains($kinds, 'live') or (count($object/sprite) &gt; 1 and not($object/animation)) or $object/timers/timer
-        or $object/waiting or $object/altitude or $object/collisions/collision/die or $object/actions/action/die or $object/@name = //reveal/@object
+        or $object/waiting or $object/altitude or $object/acceleration or $object/collisions/collision/die or $object/actions/action/die or $object/@name = //reveal/@object
         or (($object/heading or $object/parent::group/heading) and $headings-change)
         or count($object | $fliers | $aging) = count($fliers | $aging)">yes</xsl:if>
   </xsl:template>

@@ -367,7 +367,7 @@
   <!-- The helpers the table needs, as parts of the helpers. -->
   <xsl:template name="table-helpers">
     <xsl:variable name="rounds" select="($table-owners | $ruled-lists)[sprite/circle or parent::group/sprite/circle]" />
-    <xsl:if test="$rounds or $knocks">
+    <xsl:if test="$rounds or $knocks or $shaped or $scattered">
       <part>function middleOf(thing) { return { x: thing.position.x + thing.size.x / 2, y: thing.position.y + thing.size.y / 2 }; }
 </part>
     </xsl:if>
