@@ -482,3 +482,21 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **Pixels of lines are lines.** The engine draws the lines and tests their pixels; written out, two shapes meet where their lines come within half their thicknesses, the same answer without a picture. A pod's lines are kept about the middle it turns about, so turning it is turning its lines.
 - **A heading a test reads wraps.** The engine keeps a heading from 0 to 360; written out it is only kept there where a test asks (`pod.heading >= 360 - upright`), with `std::fmod`.
 - **The fuel goes round.** The pod's fuel is copied out, the pod put back, and copied in again; the two numbers each keep their own type rather than chase each other, and the score a pad's worth is added to stays whole.
+
+## What Three Keys added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| Scenes joined by `<way>`s | `Room room`, and `roomEast()` a `switch` on it, the room itself where there is no way east |
+| A scene's own `<variable>` | `trollspeed()`, the room's number |
+| A scene's own `<conditions>` | `if (room == Room::Meadow) { ... }` after the game's own tests |
+| An object in some scenes and not others | `keep(lump, room == Room::Meadow)`: in play here, away elsewhere until the hero is back |
+| `<enter way="east" />` | `going = roomEast();`, gone through once all have met |
+| `<carry />` | `hero.carried`, `hero.held`; what is carried follows and goes into the room it is carried to |
+| `<drop />` | `hero.dropped = hero.carried; hero.carried = nullptr;` |
+| `<condition distance="hero" object="lump">` | `if (distance(lump, hero) < 160)` |
+| A room's `<color>` for an object | `game.room == Room::Meadow ? forestgreen : gold` |
+
+- **What is left waits.** The engine keeps every room's things as they were; written out each has `away` beside `inPlay`, so a room left with a sleeping troll finds it asleep where it was, and a thing that died there stays gone.
+- **A way out is taken last.** The engine changes scene after the frame's meetings; written out `going` is set and `goTo(going)` runs once all have met, so the hero's step back from the edge and the exit's way out both happen in the room being left.
+- **Put down is let be.** The engine does not take up again what was just dropped until the carrier steps off it; written out that is `dropped`, cleared once the two no longer touch.

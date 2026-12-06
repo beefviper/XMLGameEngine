@@ -439,9 +439,10 @@
       </xsl:for-each>
     </xsl:variable>
     <xsl:if test="contains($kinds, 'live') or (count($object/sprite) &gt; 1 and not($object/animation)) or $object/timers/timer
-        or $object/waiting or $object/altitude or $object/acceleration or $object/collisions/collision/die or $object/actions/action/die or $object/@name = //reveal/@object
+        or $object/waiting or $object/altitude or $object/acceleration or (not(//rooms) and ($object/collisions/collision/die or $object/actions/action/die or $object/@name = //reveal/@object))
         or (($object/heading or $object/parent::group/heading) and $headings-change)
-        or count($object | $fliers | $aging) = count($fliers | $aging)">yes</xsl:if>
+        or count($object | $fliers | $aging) = count($fliers | $aging)
+        or $object/collisions/collision[@class]/carry or ($object/room and $object/@class = //collision[carry]/@class)">yes</xsl:if>
   </xsl:template>
 
   <!-- The object a name's first part names, or its group: ball, paddle1, paddles. -->

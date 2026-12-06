@@ -244,6 +244,11 @@
         <xsl:value-of select="concat($scene-one, '().')" />
         <xsl:call-template name="camel"><xsl:with-param name="name" select="$text" /></xsl:call-template>
       </xsl:when>
+      <xsl:when test="$room-numbers[@name = $text]">
+        <!-- the room's, of the one the hero is in -->
+        <xsl:call-template name="camel"><xsl:with-param name="name" select="$text" /></xsl:call-template>
+        <xsl:text>()</xsl:text>
+      </xsl:when>
       <xsl:when test="$owner/timers/timer[after][@name = $rest]">
         <!-- an object's timer's time left, in whole seconds rounded up -->
         <xsl:value-of select="concat('Math.ceil(', $in)" />

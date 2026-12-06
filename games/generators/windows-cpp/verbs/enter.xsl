@@ -41,6 +41,12 @@
   </xsl:template>
   <xsl:template match="enter/@scene" mode="covers" />
 
+  <!-- in rooms: the room that way, gone to once all have met (ways.xsl) -->
+  <xsl:template match="state[rooms]//enter" mode="do" priority="2">
+    <xsl:text>going = </xsl:text>
+    <xsl:call-template name="way-function"><xsl:with-param name="way" select="@way" /></xsl:call-template>
+    <xsl:text>();</xsl:text>
+  </xsl:template>
   <xsl:template match="enter" mode="do">
     <xsl:variable name="word"><xsl:call-template name="scene-word" /></xsl:variable>
     <xsl:variable name="at"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat($word, ' at')" /></xsl:call-template></xsl:variable>

@@ -59,7 +59,7 @@
   </xsl:template>
   <xsl:template name="looks-covers">
     <xsl:variable name="color" select="string(sprite[1]/rectangle/color)" />
-    <xsl:variable name="animated" select="animation and (count(. | $fired) = count($fired) or count(. | $screen-animated) = count($screen-animated))" />
+    <xsl:variable name="animated" select="animation and (count(. | $fired) = count($fired) or count(. | $screen-animated) = count($screen-animated) or count(. | $flapping) = count($flapping))" />
     <!-- or a group of members whose pictures go round and round -->
     <xsl:variable name="flapping-group" select="self::group[member][animation][not(sprite[not(bitmap/@from)])][member[count(. | $flapping) = count($flapping)]]" />
     <xsl:if test="(self::group and not($flapping-group) and (count(. | $grids) != count($grids) or group or sprite[not(rectangle or bitmap)] or sprite/rectangle/*[not(self::width or self::height or self::color)]))
@@ -357,8 +357,8 @@
     </xsl:if>
   </xsl:template>
   <!-- a thing put a way by so much when it is met -->
-  <xsl:template match="object/collisions/collision[not(@edge)]/move[@direction = 'up' or @direction = 'down' or @direction = 'left' or @direction = 'right'][not(*)]" mode="covers" priority="2">
-    <xsl:apply-templates select="text()" mode="covers" />
+  <xsl:template match="object/collisions/collision[not(@edge)]/move[@direction = 'up' or @direction = 'down' or @direction = 'left' or @direction = 'right']" mode="covers" priority="2">
+    <xsl:apply-templates select="node()" mode="covers" />
   </xsl:template>
 
   <!-- A rule passed over while a class (or grid) is touched too. -->
@@ -809,7 +809,7 @@
         <xsl:apply-templates select="after/node() | *[not(self::after)]" mode="covers" />
       </xsl:when>
       <xsl:otherwise>
-        <xsl:if test="@* or not(every) or *[not(self::every)][not(self::fire or self::reverse or self::play or self::inc or self::dec or self::set or self::aim or self::chase or self::follow or self::die[not(following-sibling::*)])] or count(../.. | $things) != count($things)
+        <xsl:if test="@*[not(local-name() = 'sprite' and . = ../../../sprite/@name)] or not(every) or *[not(self::every)][not(self::fire or self::reverse or self::play or self::inc or self::dec or self::set or self::aim or self::chase or self::follow or self::die[not(following-sibling::*)])] or count(../.. | $things) != count($things)
             or (follow and count(*) != 2)">
           <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;timer&gt; other than every so often of a thing'" /></xsl:call-template>
         </xsl:if>
@@ -828,7 +828,7 @@
   </xsl:template>
   <xsl:template name="animation-covers">
     <xsl:variable name="on-screen" select="count(.. | $screen-animated) = count($screen-animated)" />
-    <xsl:if test="(count(.. | $fired) != count($fired) and (not($on-screen) or (once and then))) or *[not(self::seconds or self::frame or self::once or self::then)] or frame/@*[local-name() != 'sprite'] or not(seconds)
+    <xsl:if test="(count(.. | $fired) != count($fired) and count(.. | $flapping) != count($flapping) and (not($on-screen) or (once and then))) or *[not(self::seconds or self::frame or self::once or self::then)] or frame/@*[local-name() != 'sprite'] or not(seconds)
         or frame/*[not(self::seconds)] or (not(once) and (frame/* or then)) or (once and not($on-screen) and not(then/*[last()][self::despawn])) or frame/seconds[string(number(.)) = 'NaN'] or string(number(seconds)) = 'NaN' or once/node()">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'an &lt;animation&gt; other than of what is fired or shown on a screen that is not played, each picture as long, or once through then taken away or kept on its last'" /></xsl:call-template>
     </xsl:if>

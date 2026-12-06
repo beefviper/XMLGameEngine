@@ -34,7 +34,14 @@
        the engine merges them (Sparring's boxers), and so is a piece
        from= another (Tank Duel's shells); a piece only taken so goes.
      * A thing of looks and no poses that takes a look in its own action
-       names itself (Putt Park's arrow). -->
+       names itself (Putt Park's arrow).
+
+     Last, scenes that are rooms (a way out other than to the next or
+     the same again: Three Keys' east, west, in and out) become rooms:
+     what each takes is the state's own, marked with each room it is in
+     (<room name="meadow" />, with the colour a room gives it of its
+     own), and the scenes are <rooms>, each its ways,
+     its numbers and its tests. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:exsl="http://exslt.org/common"
@@ -58,7 +65,7 @@
           or $game/game/objects/group[member][not(@name = $game//scenes/scene/objects/group/@name or @name = $game//spawn/@object)]
           or $game//objects/group[group][not(member)][not(group[count(member) != 1 or group])]
           or $game/game/states/state/objects/group[group][not(member)][not(group/group)][group[count(member) != 1]][not(.//rows or .//columns)]
-          or $game//scenes/scene/objects/object[sprite][@name = $game/game/objects/object[count(sprite) = 1][not(sprite/@name)]/@name]
+          or $game//scenes[not(scene/ways/way[not(@name = 'next' or @name = 'again')])]/scene/objects/object[sprite][@name = $game/game/objects/object[count(sprite) = 1][not(sprite/@name)]/@name]
           or $game/game/states/state/objects/object[@from = $game/game/objects/object/@name]
           or $game/game/objects/object[@from = $game/game/objects/object[not(@from)]/@name]
           or $game//object[sprite[2]][not(animation)]/actions/action//become[@sprite][not(@object)]">
@@ -67,8 +74,61 @@
           <xsl:with-param name="game" select="exsl:node-set($once)" />
         </xsl:call-template>
       </xsl:when>
+      <xsl:when test="$game//scenes[scene/ways/way[not(@name = 'next' or @name = 'again')]]">
+        <xsl:apply-templates select="$game/node()" mode="rooms" />
+      </xsl:when>
       <xsl:otherwise><xsl:copy-of select="$game/node()" /></xsl:otherwise>
     </xsl:choose>
+  </xsl:template>
+
+  <!-- rooms: what they take the state's own, each marked with its rooms -->
+  <xsl:template match="@* | node()" mode="rooms">
+    <xsl:copy><xsl:apply-templates select="@* | node()" mode="rooms" /></xsl:copy>
+  </xsl:template>
+  <xsl:template match="game/objects/object[@name = //scenes[scene/ways/way[not(@name = 'next' or @name = 'again')]]/scene/objects/object/@name]" mode="rooms" />
+  <xsl:template match="state[scenes/scene/ways/way[not(@name = 'next' or @name = 'again')]]/objects" mode="rooms">
+    <xsl:variable name="rooms" select="../scenes/scene" />
+    <!-- the rooms' first: what a way out does is done in the room left -->
+    <xsl:copy>
+      <xsl:apply-templates select="@*" mode="rooms" />
+      <xsl:for-each select="$rooms/objects/object">
+        <xsl:variable name="named" select="@name" />
+        <xsl:if test="not(preceding::object[@name = $named][ancestor::scenes[1] = current()/ancestor::scenes[1]])">
+          <xsl:variable name="piece" select="/game/objects/object[@name = $named]" />
+          <object>
+            <xsl:choose>
+              <xsl:when test="$piece">
+                <xsl:copy-of select="$piece/@*" />
+                <xsl:copy-of select="$piece/node()" />
+              </xsl:when>
+              <xsl:otherwise>
+                <xsl:copy-of select="@*" />
+                <xsl:copy-of select="node()" />
+              </xsl:otherwise>
+            </xsl:choose>
+            <!-- a piece a room gives a colour of its own: that colour there -->
+            <xsl:for-each select="$rooms/objects/object[@name = $named]">
+              <room name="{../../@name}">
+                <xsl:if test="$piece and sprite">
+                  <xsl:copy-of select="sprite//color" />
+                </xsl:if>
+              </room>
+            </xsl:for-each>
+          </object>
+        </xsl:if>
+      </xsl:for-each>
+      <xsl:apply-templates select="node()" mode="rooms" />
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="scenes[scene/ways/way[not(@name = 'next' or @name = 'again')]]" mode="rooms">
+    <rooms>
+      <xsl:for-each select="scene">
+        <room>
+          <xsl:copy-of select="@*" />
+          <xsl:copy-of select="*[not(self::objects)]" />
+        </room>
+      </xsl:for-each>
+    </rooms>
   </xsl:template>
 
   <xsl:template match="@* | node()">
@@ -109,7 +169,7 @@
 
   <!-- a piece a scene takes with a look of its own: that look the
        piece's, named for the scene, its own named for the first scene -->
-  <xsl:template match="game/objects/object[count(sprite) = 1][not(sprite/@name)][@name = //scenes/scene/objects/object[sprite]/@name]">
+  <xsl:template match="game/objects/object[count(sprite) = 1][not(sprite/@name)][@name = //scenes[not(scene/ways/way[not(@name = 'next' or @name = 'again')])]/scene/objects/object[sprite]/@name]">
     <xsl:variable name="piece" select="." />
     <xsl:copy>
       <xsl:apply-templates select="@*" />
@@ -126,7 +186,7 @@
       </xsl:for-each>
     </xsl:copy>
   </xsl:template>
-  <xsl:template match="scenes/scene/objects/object[sprite][@name = /game/objects/object[count(sprite) = 1][not(sprite/@name)]/@name]">
+  <xsl:template match="scenes[not(scene/ways/way[not(@name = 'next' or @name = 'again')])]/scene/objects/object[sprite][@name = /game/objects/object[count(sprite) = 1][not(sprite/@name)]/@name]">
     <xsl:copy><xsl:apply-templates select="@* | *[not(self::sprite)]" /></xsl:copy>
   </xsl:template>
 

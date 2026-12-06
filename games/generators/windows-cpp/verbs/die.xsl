@@ -15,8 +15,8 @@
   <xsl:template match="object/actions/action/die[not(@* or node())]" mode="covers" />
   <!-- and bare, last in a thing's timer: out of play, its timer with it -->
   <xsl:template match="object/timers/timer/die[not(@* or node())][not(following-sibling::*)]" mode="covers" />
-  <!-- and bare, last in a thing's rule -->
-  <xsl:template match="object/collisions/collision/die[not(@* or node())][not(following-sibling::*)]" mode="covers">
+  <!-- and bare, in a thing's rule -->
+  <xsl:template match="object/collisions/collision/die[not(@* or node())]" mode="covers">
     <xsl:if test="count(ancestor::object[1] | $things) != count($things)">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;die&gt; in a rule of other than a thing'" /></xsl:call-template>
     </xsl:if>

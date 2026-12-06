@@ -586,7 +586,7 @@ int main(</xsl:text>
   <xsl:template name="color-constants">
     <xsl:variable name="used" select="(//rectangle/color | //circle/color | //text/color | $courses/sprite/line[1]/color | $shaped/sprite/line[1]/color | $drawings/line[1]/color | $styles/color | /game/window/background | $colored-pictures/color
         | /game/styles/style[@name = $colored-pictures/@style]/color
-        | /game/pictures/bitmap[@name = $looked-grids/descendant::bitmap/@from]/color | $looked-grids/descendant::bitmap/color)[not(contains($basic-colors, concat('|', normalize-space(.), '|')))]" />
+        | /game/pictures/bitmap[@name = $looked-grids/descendant::bitmap/@from]/color | $looked-grids/descendant::bitmap/color | $things/sprite/bitmap[@from]/color | $roomed/room/color)[not(contains($basic-colors, concat('|', normalize-space(.), '|')))]" />
     <xsl:variable name="list">
       <xsl:for-each select="$used">
         <c><xsl:value-of select="normalize-space(.)" /></c>
@@ -786,10 +786,27 @@ int main(</xsl:text>
     <xsl:variable name="color">
       <xsl:if test="$sprite/rectangle/color">
         <xsl:text>, </xsl:text>
+        <!-- in a room that gives it a colour of its own, that -->
+        <xsl:for-each select="room/color[not(. = preceding::color[parent::room/parent::object = $object])]">
+          <xsl:variable name="hue" select="normalize-space(.)" />
+          <xsl:variable name="where" select="$object/room[normalize-space(color) = $hue]" />
+          <xsl:if test="count($where) &gt; 1">(</xsl:if>
+          <xsl:for-each select="$where">
+            <xsl:if test="position() &gt; 1"> || </xsl:if>
+            <xsl:text>game.room == </xsl:text>
+            <xsl:call-template name="room-name"><xsl:with-param name="room" select="@name" /></xsl:call-template>
+          </xsl:for-each>
+          <xsl:if test="count($where) &gt; 1">)</xsl:if>
+          <xsl:text> ? </xsl:text>
+          <xsl:call-template name="color"><xsl:with-param name="color" select="$hue" /></xsl:call-template>
+          <xsl:text> : </xsl:text>
+        </xsl:for-each>
         <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space($sprite/rectangle/color)" /></xsl:call-template>
       </xsl:if>
     </xsl:variable>
     <xsl:choose>
+      <!-- never drawn -->
+      <xsl:when test="hidden" />
       <xsl:when test="sprite/tether">
         <!-- a line to one of what is fired, while it is in flight -->
         <xsl:variable name="tether" select="sprite/tether" />
@@ -1338,10 +1355,25 @@ int main(</xsl:text>
     <xsl:param name="ordered" select="false()" />
     <xsl:variable name="names">
       <xsl:for-each select="$looks">
-        <xsl:variable name="bitmap" select="$pictures[@name = ($object/sprite[bitmap/@from or not(bitmap)] | $object/parent::group[not($object/sprite[bitmap/@from or not(bitmap)])]/sprite)[number(current()/@at)]/bitmap/@from]" />
+        <xsl:variable name="sprite" select="($object/sprite[bitmap/@from or not(bitmap)] | $object/parent::group[not($object/sprite[bitmap/@from or not(bitmap)])]/sprite)[number(current()/@at)]" />
+        <xsl:variable name="bitmap" select="$pictures[@name = $sprite/bitmap/@from]" />
         <n>
           <xsl:choose>
             <xsl:when test="$part = 'picture'"><xsl:call-template name="picture-name"><xsl:with-param name="bitmap" select="$bitmap" /></xsl:call-template></xsl:when>
+            <!-- a picture in colours of its own: those -->
+            <xsl:when test="$sprite/bitmap[@from]/color">
+              <xsl:variable name="own" select="$sprite/bitmap/color" />
+              <xsl:text>Colors{ </xsl:text>
+              <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(($own[not(@char)] | $bitmap/color[not(@char)])[1])" /></xsl:call-template>
+              <xsl:text>, {</xsl:text>
+              <xsl:for-each select="$own[@char] | $bitmap/color[@char][not(@char = $own/@char)]">
+                <xsl:if test="position() &gt; 1">,</xsl:if>
+                <xsl:value-of select="concat(' { ', $quote, @char, $quote, ', ')" />
+                <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(.)" /></xsl:call-template>
+                <xsl:text> }</xsl:text>
+              </xsl:for-each>
+              <xsl:text> } }</xsl:text>
+            </xsl:when>
             <xsl:when test="$bitmap and count($bitmap | $colored-pictures) = count($colored-pictures)"><xsl:call-template name="palette-name"><xsl:with-param name="bitmap" select="$bitmap" /></xsl:call-template></xsl:when>
           </xsl:choose>
         </n>
