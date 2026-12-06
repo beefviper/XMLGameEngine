@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- arcade.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 6, 2026 -->
+
+<!-- What the arcade games brought (Swarm Dive's swarm, sky, table of the
+     best and players taking turns), covered and named the same for both
+     targets; each target's swarms.xsl, skies.xsl, ranks.xsl and turns.xsl
+     write them. -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:exsl="http://exslt.org/common"
+    extension-element-prefixes="exsl">
+
+  <!-- the paths a swarm flies, and those of them whose legs work something out or do something -->
+  <xsl:variable name="swarm-paths" select="/game/paths/path[@name = ($swarms | $swarms/ancestor::scene)//follow/@path]" />
+  <xsl:variable name="leg-paths" select="$swarm-paths[step[* [not(self::x or self::y)]] or step/*[self::x or self::y][.//self or .//value[contains(., '.') and string(number(.)) = 'NaN']]]" />
+
+  <!-- Covered: a swarm of rows in columns, each its picture, place and
+       numbers, the swarm's rules at the bottom (wrapping) and on meeting
+       a thing or what is fired, its actions sending it along a path (a
+       row's own in its place), and a timer every so often; a <follow>
+       of a row or a holder of rows; a <shift> of the swarm; a path out
+       and home. -->
+  <xsl:template match="scenes/scene/objects/group[group[columns]][not(member)]" mode="covers" priority="5">
+    <xsl:choose>
+      <xsl:when test="count(. | $swarms) != count($swarms) or @*[not(local-name() = 'name' or local-name() = 'class')] or not(@class)
+          or *[not(self::collisions or self::actions or self::timers or self::group)]
+          or group[@*[local-name() != 'name'] or *[not(self::columns or self::rows or self::padding or self::sprite or self::position or self::variables or self::actions or self::within)]
+            or not(columns and sprite and position) or sprite[@* or count(*) != 1 or not(bitmap[@from][not(node())])] or count(sprite) != 1
+            or (columns | rows)[@* or * or string(number(.)) = 'NaN'] or padding/*[not(self::x or self::y)] or position/*[not(self::x or self::y)]
+            or variables/variable[not(@name = ../../../group[1]/variables/variable/@name)] or ../group[1]/variables/variable[not(@name = current()/group/variables/variable/@name)]]">
+        <xsl:call-template name="gap"><xsl:with-param name="what" select="'a swarm other than rows in columns, each a picture, a place and numbers, with rules, actions and timers'" /></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:apply-templates select="collisions/collision | actions/action | timers/timer | group/actions/action | group/position/*/node() | group/padding/*/node() | group/variables/variable/node()" mode="swarm-covers" />
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="*" mode="swarm-covers">
+    <xsl:apply-templates select="." mode="covers" />
+  </xsl:template>
+  <xsl:template match="text()" mode="swarm-covers" />
+  <!-- at the bottom: back in at the top, and its own numbers set -->
+  <xsl:template match="collision[@edge]" mode="swarm-covers">
+    <xsl:if test="@edge != 'bottom' or @*[local-name() != 'edge'] or not(*[1][self::wrap[not(@* or node())]]) or *[position() &gt; 1][not(self::set[@who = 'self'][not(contains(@variable, '.'))])]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;collision&gt; of a swarm at an edge other than wrapping at the bottom'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="set/node()" mode="covers" />
+  </xsl:template>
+  <!-- on meeting a thing or what is fired: dying, scoring, sounding, spawning -->
+  <xsl:template match="collision[not(@edge)]" mode="swarm-covers">
+    <xsl:if test="@*[local-name() != 'object'] or not(($things | $fired)[@name = current()/@object]) or *[not(self::die or self::inc or self::play or self::spawn)] or count(die) != 1 or spawn[@*[local-name() != 'object'] or node() or not(@object = $fired/@name)]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;collision&gt; of a swarm other than with a thing or what is fired, dying, scoring, sounding and spawning'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="*[not(self::die or self::spawn)]" mode="covers" />
+  </xsl:template>
+  <xsl:template match="action" mode="swarm-covers">
+    <xsl:if test="*[not(self::follow)] or follow[@object][not(nearest) or stagger or @object = current()/../../@name]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'an action of a swarm other than following paths, itself or the nearest of a row'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="follow/nearest/node()" mode="covers" />
+  </xsl:template>
+  <xsl:template match="timer" mode="swarm-covers">
+    <xsl:if test="@* or not(every) or *[not(self::every or self::trigger)] or count(trigger) != 1 or trigger[@*[local-name() != 'action'] or node()] or not(../../actions/action/@name = trigger/@action)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;timer&gt; of a swarm other than one of its actions every so often'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="every/node()" mode="covers" />
+  </xsl:template>
+  <xsl:template match="group/within" mode="covers" priority="5" />
+
+  <!-- a <follow> of a row, or a holder of rows, in turn so far apart; a swarm's own -->
+  <xsl:template match="follow" mode="covers" priority="3">
+    <xsl:variable name="swarm" select="ancestor::scene[1]/objects/group[count(. | $swarms) = count($swarms)] | ancestor::group[count(. | $swarms) = count($swarms)]" />
+    <xsl:if test="not($swarm) and (not(parent::timer[every]/parent::timers/parent::object) or @*[local-name() != 'path'] or node() or not(/game/paths/path[@name = current()/@path]) or not(ancestor::object[1]/heading))">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;follow&gt; other than of a path by a thing with a heading'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:if test="$swarm and not($swarm-paths[@name = current()/@path]) or @*[not(local-name() = 'path' or local-name() = 'object')]
+        or (@object and not($swarm/group[@name = current()/@object or within/@name = current()/@object]))
+        or *[not(self::stagger or self::nearest)] or (stagger | nearest)[@* or *] or (nearest and not(ancestor::actions))">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;follow&gt; other than of a swarm or its rows'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="stagger/node() | nearest/node()" mode="covers" />
+  </xsl:template>
+  <!-- a path a swarm flies: a speed, where it starts, legs, and home last -->
+  <xsl:template name="swarm-path-covers">
+    <xsl:if test="@*[local-name() != 'name'] or *[not(self::speed or self::start or self::step or self::home)] or not(speed) or not(*[last()][self::home]) or count(home) != 1
+        or start[@* or *[not(self::x or self::y)]] or step[@* or not(x and y) or *[not(self::x or self::y or self::play or self::set[@who = 'self'][not(contains(@variable, '.'))] or self::fire)]]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;path&gt; other than a speed, a start, legs that set numbers, sound and fire, and home'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="speed/node() | start/*/node() | step/*[self::x or self::y]/node() | step/*[not(self::x or self::y)]" mode="covers" />
+  </xsl:template>
+  <xsl:template match="path/step/set | path/step/fire" mode="covers" priority="3">
+    <xsl:apply-templates select="node()" mode="covers" />
+  </xsl:template>
+
+  <!-- a swarm's scene started again from a test -->
+  <xsl:template match="condition/reset[@scene]" mode="covers" priority="3">
+    <xsl:if test="@*[local-name() != 'scene'] or node() or not($scenes[@name = current()/@scene]/objects/group[count(. | $swarms) = count($swarms)])">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;reset scene&gt; other than of the scene of a swarm'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="reset[@scene]" mode="do" priority="3">
+    <xsl:for-each select="$scenes[@name = current()/@scene]/objects/group[count(. | $swarms) = count($swarms)]">
+      <xsl:variable name="named"><xsl:call-template name="object-name" /></xsl:variable>
+      <xsl:value-of select="concat('start', translate(substring($named, 1, 1), $lower, $upper), substring($named, 2), '();')" />
+    </xsl:for-each>
+  </xsl:template>
+  <!-- follows in a test: the same as the scene's sending, that again -->
+  <xsl:template match="condition/follow" mode="do" priority="3">
+    <xsl:variable name="swarm" select="ancestor::scene[1]/objects/group[count(. | $swarms) = count($swarms)]" />
+    <xsl:variable name="named"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$swarm" /></xsl:call-template></xsl:variable>
+    <xsl:if test="not(preceding-sibling::follow)">
+      <xsl:value-of select="concat('send', translate(substring($named, 1, 1), $lower, $upper), substring($named, 2), '();')" />
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="condition[follow]" mode="covers" priority="3">
+    <xsl:variable name="mine"><xsl:for-each select="follow"><xsl:value-of select="concat(@path, ' ', @object, ' ', normalize-space(stagger), ';')" /></xsl:for-each></xsl:variable>
+    <xsl:variable name="sent"><xsl:for-each select="ancestor::scene[1]/timers/timer[after]/follow"><xsl:value-of select="concat(@path, ' ', @object, ' ', normalize-space(stagger), ';')" /></xsl:for-each></xsl:variable>
+    <xsl:if test="$mine != $sent">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;follow&gt; in a test other than the scene sending its swarm in again'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="*[not(self::follow)] | @*" mode="covers" />
+  </xsl:template>
+
+  <!-- names: hornet, Hornet, untilDive, untilSendSwarm, diveLeg -->
+  <xsl:template name="swarm-one">
+    <xsl:param name="swarm" select="$swarms[1]" />
+    <xsl:call-template name="camel"><xsl:with-param name="name"><xsl:call-template name="one-of-class"><xsl:with-param name="class" select="$swarm/@class" /></xsl:call-template></xsl:with-param></xsl:call-template>
+  </xsl:template>
+  <xsl:template name="swarm-type">
+    <xsl:param name="swarm" select="$swarms[1]" />
+    <xsl:call-template name="record-name"><xsl:with-param name="object" select="$swarm" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template name="leg-name">
+    <xsl:param name="path" />
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($path, ' leg')" /></xsl:call-template>
+  </xsl:template>
+  <!-- untilDive: a swarm's timer, by the action it triggers -->
+  <xsl:template name="swarm-timer-name">
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="concat('until ', trigger/@action)" /></xsl:call-template>
+  </xsl:template>
+  <!-- untilSwarm: the time until the swarm's scene sends it in -->
+  <xsl:template name="sending-name">
+    <xsl:param name="swarm" select="." />
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="concat('until send ', $swarm/@name)" /></xsl:call-template>
+  </xsl:template>
+
+  <!-- Covered: a map of one group of kinds by letter, each kind a colour
+       of its own and its own animation if it likes, drifting and wrapping. -->
+  <xsl:template match="game/states/objects/map" mode="covers" priority="2">
+    <xsl:variable name="motes" select="group" />
+    <xsl:if test="count(. | $skies) != count($skies) or @*[local-name() != 'name'] or *[not(self::tile or self::position or self::row or self::group)] or count(group) != 1
+        or $motes/@* [local-name() != 'name'] or $motes/*[not(self::sprite or self::animation or self::velocity or self::collisions or self::group)]
+        or $motes/sprite[not(@name) or count(*) != 1 or not(bitmap[@from][not(node())])] or not($motes/animation) or $motes/animation[@* or *[not(self::seconds or self::frame)]]
+        or $motes/velocity/*[not(self::x or self::y)] or $motes/collisions/*[not(self::collision[@edge][count(@*) = 1][count(*) = 1][wrap[not(@* or node())]])]
+        or $motes/group[not(@char) or string-length(@char) != 1 or *[not(self::sprite or self::animation)] or count(sprite) != 1 or not(sprite/@name = $motes/sprite/@name) or not(sprite/bitmap[not(@from)][count(*) = 1]/color)]
+        or ($motes/animation | $motes/group/animation)/frame[@*[local-name() != 'sprite'] or node() or not(@sprite = $motes/sprite/@name)]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a map shared by the states other than motes of colours drifting'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="tile/*/node() | position/*/node() | $motes/velocity/*/node()" mode="covers" />
+  </xsl:template>
+
+  <!-- Covered: places of a place each, one text of letters and numbers of
+       their own, a size and a colour, at an x of the group's. -->
+  <xsl:template match="game/states/objects/group[member]" mode="covers" priority="3">
+    <xsl:if test="count(. | $ranked) != count($ranked) or @*[local-name() != 'name'] or *[not(self::sprite or self::position or self::variables or self::member)]
+        or count(sprite) != 1 or sprite[@* or count(*) != 1] or sprite/text[@* or *[not(self::letter or self::number or self::size or self::color)]] or (sprite/text/letter | sprite/text/number)[* or not(starts-with(normalize-space(.), concat(current()/@name, '.')))]
+        or position/*[not(self::x)] or member[@* or *[not(self::position)] or position/*[not(self::y)]] or variables/variable[*]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a group shared by the states other than a table of the best'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="position/x/node() | member/position/y/node() | sprite/text/*/node()" mode="covers" />
+  </xsl:template>
+  <!-- letters of a thing's text: entry.first as a letter -->
+  <xsl:template match="text[letter][not(content or choose)]" mode="covers" priority="3">
+    <xsl:if test="*[not(self::letter or self::number or self::size or self::color)] or not(@style or size) or letter/* or number/*">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a text of letters other than letters and numbers'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="*/node()" mode="covers" />
+  </xsl:template>
+  <!-- the entry into a table, on a key -->
+  <xsl:template match="input/rank" mode="covers" priority="2">
+    <xsl:variable name="entry" select="$everything[@name = substring-before(current()/@variable, '.')]" />
+    <xsl:if test="not($ranked[@name = current()/@into]) or @*[not(local-name() = 'variable' or local-name() = 'into')] or node() or not($entry)
+        or $ranked[@name = current()/@into]/variables/variable[not(@name = $entry/variables/variable/@name)]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;rank&gt; other than of an entry with the numbers of a table'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+
+  <xsl:variable name="alternates" select="//input/alternate" />
+
+  <!-- Covered: on a key, each player a screen pushed as their turn
+       begins; passing in a test; out on a key, what follows it the game
+       once no one is left. -->
+  <xsl:template match="input/alternate" mode="covers" priority="2">
+    <xsl:if test="@* or *[not(self::player)] or player[@*[local-name() != 'state'] or node() or not(@state = $states/@name)] or count(player) &lt; 2 or count($alternates) != 1">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'an &lt;alternate&gt; other than players each with a screen'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="condition/pass | action/pass[not(ancestor::group[turns])]" mode="covers" priority="2">
+    <xsl:if test="@* or node() or not($alternates)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;pass /&gt; other than of players taking turns'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="input/out" mode="covers" priority="2">
+    <xsl:if test="@* or node()">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'an &lt;out /&gt; other than bare'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+
+  <!-- table[4].score: a place's number -->
+  <xsl:template name="ranked-name">
+    <xsl:param name="table" />
+    <xsl:param name="place" />
+    <xsl:param name="variable" />
+    <xsl:param name="in" select="''" />
+    <xsl:value-of select="$in" />
+    <xsl:call-template name="object-name"><xsl:with-param name="object" select="$table" /></xsl:call-template>
+    <xsl:value-of select="concat('[', $place - 1, '].')" />
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="$variable" /></xsl:call-template>
+  </xsl:template>
+
+  <!-- mote, startSky: one of a sky, and its start -->
+  <xsl:template name="sky-one">
+    <xsl:call-template name="singular"><xsl:with-param name="name" select="group/@name" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template name="sky-start-name">
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="concat('start ', @name)" /></xsl:call-template>
+  </xsl:template>
+
+</xsl:stylesheet>

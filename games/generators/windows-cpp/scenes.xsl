@@ -23,6 +23,12 @@
   <xsl:variable name="scene-one"><xsl:call-template name="camel"><xsl:with-param name="name" select="$scene-word" /></xsl:call-template></xsl:variable>
   <xsl:variable name="scene-start" select="concat('start', $scene-type)" />
 
+  <!-- One scene with nothing of its own to say is no table at all. -->
+  <xsl:variable name="scene-table-text"><xsl:if test="count($scenes) = 1"><xsl:call-template name="scene-table" /></xsl:if></xsl:variable>
+  <xsl:variable name="scene-start-text"><xsl:if test="count($scenes) = 1"><xsl:call-template name="scene-start-function" /></xsl:if></xsl:variable>
+  <xsl:variable name="bare-scene" select="count($scenes) = 1 and contains($scene-table-text, concat('struct ', $scene-type, '&#10;&#9;{&#10;&#9;};')) and substring-after($scene-start-text, concat($scene-at, ' = at;&#10;')) = '&#9;}&#10;'" />
+  <xsl:variable name="tabled-scenes" select="$scenes[not($bare-scene)]" />
+
   <!-- struct Wave { ... }; and the table of them. -->
   <xsl:template name="scene-table">
     <xsl:value-of select="concat('&#10;&#9;// A ', $scene-word, ': its ')" />

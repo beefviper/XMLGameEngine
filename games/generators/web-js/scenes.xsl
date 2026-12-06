@@ -24,6 +24,12 @@
   <xsl:variable name="scene-start" select="concat('start', $scene-type)" />
 
   <!-- const waves = [...], waveAt and wave(): the table of them, and the one it is at. -->
+  <!-- One scene with nothing of its own to say is no table at all. -->
+  <xsl:variable name="scene-table-text"><xsl:if test="count($scenes) = 1"><xsl:call-template name="scene-table" /></xsl:if></xsl:variable>
+  <xsl:variable name="scene-start-text"><xsl:if test="count($scenes) = 1"><xsl:call-template name="scene-start-function" /></xsl:if></xsl:variable>
+  <xsl:variable name="bare-scene" select="count($scenes) = 1 and contains($scene-table-text, concat($scene-list, ' = [&#10;&#9;{ },&#10;];')) and substring-after($scene-start-text, concat($scene-at, ' = at;&#10;')) = '}&#10;'" />
+  <xsl:variable name="tabled-scenes" select="$scenes[not($bare-scene)]" />
+
   <xsl:template name="scene-table">
     <xsl:value-of select="concat('&#10;// The ', $scene-word, 's: their ')" />
     <xsl:if test="$scene-numbers">numbers</xsl:if>

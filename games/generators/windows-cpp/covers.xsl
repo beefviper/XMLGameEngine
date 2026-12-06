@@ -279,7 +279,7 @@
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;sound&gt; other than notes of the usual waves'" /></xsl:call-template>
   </xsl:template>
   <xsl:template match="keeps/keep" mode="covers" priority="2">
-    <xsl:if test="not($everything[@name = current()/@object][count(. | $things) != count($things)])">
+    <xsl:if test="not($ranked[@name = current()/@object]) and not($everything[@name = current()/@object][count(. | $things) != count($things)])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;keep&gt; of a thing that moves'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -539,7 +539,7 @@
 
   <!-- No more than so many of a grid's cells left, the grid by name or class. -->
   <xsl:template match="condition/remaining" mode="covers" priority="2">
-    <xsl:if test="(not($grids[@name = current()/../@object] or $grids[@class = current()/../@class]) and not(($chain-lists | $squads | $crowds)[@class = current()/../@class] and normalize-space(.) = '0') and not($member-lists[@name = current()/../@object] and normalize-space(.) = '0') and not($dying[@name = current()/../@object] and normalize-space(.) = '0'))
+    <xsl:if test="(not($grids[@name = current()/../@object] or $grids[@class = current()/../@class]) and not(($chain-lists | $squads | $crowds | $swarms)[@class = current()/../@class] and normalize-space(.) = '0') and not($member-lists[@name = current()/../@object] and normalize-space(.) = '0') and not($dying[@name = current()/../@object] and normalize-space(.) = '0'))
         or (../@class and ../@object) or string(number(.)) = 'NaN'">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;remaining&gt; other than of a grid'" /></xsl:call-template>
     </xsl:if>
@@ -585,7 +585,14 @@
   <!-- a scene's timers, each named, every so often, each the same often in
        every scene, which has it or takes it from= -->
   <xsl:template match="scene/timers" mode="covers" priority="2">
-    <xsl:for-each select="timer">
+    <!-- a swarm's scene sending it in, once, as it starts (swarms.xsl) -->
+    <xsl:for-each select="timer[after][follow][../../objects/group[count(. | $swarms) = count($swarms)]]">
+      <xsl:if test="@* or after/@* or after/* or string(number(after)) = 'NaN' or *[not(self::after or self::follow)] or count(../timer[after]) != 1">
+        <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;timer&gt; of the scene of a swarm other than sending it in'" /></xsl:call-template>
+      </xsl:if>
+      <xsl:apply-templates select="follow" mode="covers" />
+    </xsl:for-each>
+    <xsl:for-each select="timer[not(after and follow and ../../objects/group[count(. | $swarms) = count($swarms)])]">
       <xsl:variable name="named" select="@name" />
       <xsl:variable name="missing">
         <xsl:for-each select="$scenes">
@@ -819,7 +826,8 @@
   <!-- A path a thing flies round and round: a speed, then legs each so
        far across and down, nothing done on the way. -->
   <xsl:template match="game/paths" mode="covers" priority="2">
-    <xsl:for-each select="path">
+    <xsl:for-each select="path[count(. | $swarm-paths) = count($swarm-paths)]"><xsl:call-template name="swarm-path-covers" /></xsl:for-each>
+    <xsl:for-each select="path[count(. | $swarm-paths) != count($swarm-paths)]">
       <xsl:if test="@*[local-name() != 'name'] or *[not(self::speed or self::step)] or not(speed) or speed/* or step[*[not(self::x or self::y)] or count(*) != 2 or */*]
           or not(//timer/follow/@path = @name)">
         <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;path&gt; other than a speed and legs, nothing done on the way'" /></xsl:call-template>
@@ -858,7 +866,7 @@
         <xsl:apply-templates select="after/node() | *[not(self::after)]" mode="covers" />
       </xsl:when>
       <xsl:otherwise>
-        <xsl:if test="@*[not(local-name() = 'sprite' and (. = ../../../sprite/@name or . = ../../../animation/@name))] or not(every) or *[not(self::every)][not(self::fire or self::spawn or self::reverse or self::play or self::inc or self::dec or self::set or self::aim or self::chase or self::follow or self::die[not(following-sibling::*)] or self::become[@object = ancestor::object[1]/@name] or self::trigger[not(@object)] or self::hunt[hop])] or count(../.. | $things) != count($things)
+        <xsl:if test="@*[not(local-name() = 'sprite' and (. = ../../../sprite/@name or . = ../../../animation/@name))] or not(every) or *[not(self::every)][not(self::fire or self::spawn or self::reverse or self::play or self::inc or self::dec or self::set or self::aim or self::chase or self::follow or self::die[not(following-sibling::*)] or self::become[@object = ancestor::object[1]/@name] or self::trigger[not(@object)] or self::hunt[hop] or self::shift)] or count(../.. | $things) != count($things)
             or (follow and count(*) != 2)">
           <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;timer&gt; other than every so often of a thing'" /></xsl:call-template>
         </xsl:if>
@@ -1185,7 +1193,7 @@
   <xsl:template mode="covers" match="text()[normalize-space(.) != ''][parent::width or parent::height or parent::x or parent::y
       or parent::value or parent::min or parent::max or parent::variable or parent::move or parent::bounce or parent::deflect
       or parent::offset or parent::number or parent::set or parent::inc or parent::atleast or parent::atmost or parent::above
-      or parent::below or parent::equal or parent::unequal or parent::every or parent::after or parent::seconds or parent::go or parent::radius or parent::start[parent::altitude] or parent::fall or parent::bounce[parent::altitude] or parent::by]">
+      or parent::below or parent::equal or parent::unequal or parent::every or parent::after or parent::seconds or parent::go or parent::radius or parent::start[parent::altitude] or parent::fall or parent::bounce[parent::altitude] or parent::by or parent::letter]">
     <xsl:variable name="text" select="normalize-space(.)" />
     <xsl:variable name="first" select="substring-before($text, '.')" />
     <xsl:variable name="rest" select="substring-after($text, '.')" />
@@ -1198,6 +1206,8 @@
         or (ancestor::set[@group] and $text = concat(ancestor::set/@group, '.1.1.', ancestor::set/@variable))
         or $scene-numbers[@name = $text]
         or $room-numbers[@name = $text]
+        or ($ranked[@name = $first]/variables/variable[@name = substring-after($rest, '.')] and number(substring-before($rest, '.')) &gt;= 1 and number(substring-before($rest, '.')) &lt;= count($ranked[@name = $first]/member))
+        or ($ranked[@name = $first]/variables/variable[@name = $rest] and ancestor::group[1][@name = $first] and ancestor::text)
         or $owner/timers/timer[after][@name = $rest]
         or ($variable and (not($variable//random) or $random-here or $written[. = $text]))
         or ($owner and count($owner | $things) = count($things) and ($rest = 'x' or $rest = 'y' or $rest = 'velocity.x' or $rest = 'velocity.y' or $rest = 'width' or $rest = 'height'))
@@ -1216,7 +1226,10 @@
   <!-- <self> names one of the object's own variables, or a grid cell's. -->
   <xsl:template mode="covers" match="self">
     <xsl:variable name="self" select="ancestor::*[self::object or self::member or self::group[count(. | $grids | $map-lists) = count($grids | $map-lists)]][1]" />
-    <xsl:if test="not(($self/variables/variable | $self/parent::group/variables/variable | $self/group/variables/variable)[@name = normalize-space(current())])">
+    <!-- or, on a swarm's path or in its rules, one of its rows' numbers or where it is -->
+    <xsl:variable name="swarmed" select="(ancestor::path[count(. | $swarm-paths) = count($swarm-paths)] or ancestor::group[count(. | $swarms) = count($swarms)])
+        and ($swarm-rows/variables/variable/@name = normalize-space(.) or normalize-space(.) = 'x' or normalize-space(.) = 'y')" />
+    <xsl:if test="not($swarmed) and not(($self/variables/variable | $self/parent::group/variables/variable | $self/group/variables/variable)[@name = normalize-space(current())])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;self&gt;', normalize-space(.), '&lt;/self&gt;')" /></xsl:call-template>
     </xsl:if>
   </xsl:template>

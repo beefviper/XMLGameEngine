@@ -43,6 +43,17 @@
         <xsl:call-template name="value"><xsl:with-param name="node" select="$tag/max" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
         <xsl:text>)</xsl:text>
       </xsl:when>
+      <xsl:when test="$op = 'self' and count($self | $swarm-rows) = count($swarm-rows)">
+        <!-- a number of one of a swarm, or where it is: hornet.pays, hornet.position.x -->
+        <xsl:call-template name="swarm-one"><xsl:with-param name="swarm" select="$self/.." /></xsl:call-template>
+        <xsl:choose>
+          <xsl:when test="normalize-space($tag) = 'x' or normalize-space($tag) = 'y'"><xsl:value-of select="concat('.position.', normalize-space($tag))" /></xsl:when>
+          <xsl:otherwise>
+            <xsl:text>.</xsl:text>
+            <xsl:call-template name="camel"><xsl:with-param name="name" select="normalize-space($tag)" /></xsl:call-template>
+          </xsl:otherwise>
+        </xsl:choose>
+      </xsl:when>
       <xsl:when test="$op = 'self' and $self/self::group">
         <!-- a number of a grid's cell or a group's member, in the loop over them -->
         <xsl:call-template name="loop-name"><xsl:with-param name="group" select="$self" /></xsl:call-template>
@@ -238,6 +249,10 @@
       </xsl:when>
       <xsl:when test="/game/variables/variable[@name = $text]">
         <xsl:call-template name="camel"><xsl:with-param name="name" select="$text" /></xsl:call-template>
+      </xsl:when>
+      <xsl:when test="$ranked[@name = $first] and contains($rest, '.')">
+        <!-- a place's number of a table: table[4].score -->
+        <xsl:call-template name="ranked-name"><xsl:with-param name="table" select="$ranked[@name = $first]" /><xsl:with-param name="place" select="substring-before($rest, '.')" /><xsl:with-param name="variable" select="substring-after($rest, '.')" /><xsl:with-param name="in" select="$in" /></xsl:call-template>
       </xsl:when>
       <xsl:when test="$scene-numbers[@name = $text]">
         <!-- the scene's, of the one it is at -->

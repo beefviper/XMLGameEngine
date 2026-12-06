@@ -812,7 +812,7 @@
           </xsl:when>
           <xsl:when test="sprite/text">
             <!-- its own number, in the middle of its cell -->
-            <xsl:variable name="style"><xsl:call-template name="camel"><xsl:with-param name="name" select="sprite/text/@style" /></xsl:call-template></xsl:variable>
+            <xsl:variable name="style"><xsl:call-template name="style-name"><xsl:with-param name="style" select="sprite/text/@style" /></xsl:call-template></xsl:variable>
             <xsl:variable name="number"><xsl:call-template name="camel"><xsl:with-param name="name" select="sprite/text/number/self" /></xsl:call-template></xsl:variable>
             <xsl:value-of select="concat('const std::string words = std::to_string(', $one, '.', $number, '); picture.text(words, ', $style, ', on', $map, '(', $spot, ', picture.measure(words, ', $style, ')));')" />
           </xsl:when>
@@ -895,7 +895,7 @@
         <xsl:text>: </xsl:text>
         <xsl:choose>
           <xsl:when test="text">
-            <xsl:variable name="style"><xsl:call-template name="camel"><xsl:with-param name="name" select="text/@style" /></xsl:call-template></xsl:variable>
+            <xsl:variable name="style"><xsl:call-template name="style-name"><xsl:with-param name="style" select="text/@style" /></xsl:call-template></xsl:variable>
             <xsl:variable name="words"><xsl:call-template name="string"><xsl:with-param name="text" select="text/content" /></xsl:call-template></xsl:variable>
             <xsl:value-of select="concat('picture.text(', $words, ', ', $style, ', on', $map, '(', $one, '.spot, picture.measure(', $words, ', ', $style, ')));')" />
           </xsl:when>

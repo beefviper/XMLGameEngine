@@ -579,3 +579,19 @@ Each is an idea, to be weighed when the game that needs it is written out.
 
 - **Nothing flies through.** A thing in the air meets nothing, and nothing meets it: the hornet and Pip pass each other mid-hop.
 - **The page has no font file.** The C++ writes the game's font beside the program; the page draws its words in the browser's own sans-serif, so it stays one file.
+
+## What Swarm Dive added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A swarm of rows, each member a home in its place | `swarm`, a list of `Hornet`, each its `row`, `home` and `worth` |
+| `<path>`s with `<leg>`s, and `<follow>` | `paths` by name, each its speed, start and legs; `follow(hornet, fromleftPath, wait)`, and `fly()` along it until home |
+| A dive, its legs aimed at the dragonfly | `diveLeg()` made when the dive starts, from where the dragonfly is then |
+| `<nearest>` guards going along | the two guards nearest the queen, sorted by distance, sent with her |
+| `<shift>` of the swarm | `home.x` moved a pixel each way in turn, and the position of any not flying |
+| A sky of motes, a map of letters | `motes` from the rows, drifting and wrapping, lit by one clock (`motesTime`) |
+| A ranked group and `<letter>` texts | `table` of the best five, `rank()` and initials a letter at a time |
+| `<alternate>`, `<pass>` and `<out>` | each player's game a copy, swapped at a turn's end (`bringBack()`) |
+
+- **The swarm needs no scene table.** A game of one bare scene keeps no table of scenes at all: the swarm's start is the scene's start.
+- **Taking turns copies everything that is one player's.** The C++ copies the whole game object; the page names the globals that are one player's and copies them with `structuredClone` (`thisGame()`).

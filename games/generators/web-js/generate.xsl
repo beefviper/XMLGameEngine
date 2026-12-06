@@ -45,6 +45,11 @@
   <xsl:include href="ways.xsl" />
   <xsl:include href="crowds.xsl" />
   <xsl:include href="stacks.xsl" />
+  <xsl:include href="../windows-cpp/arcade.xsl" />
+  <xsl:include href="swarms.xsl" />
+  <xsl:include href="skies.xsl" />
+  <xsl:include href="ranks.xsl" />
+  <xsl:include href="turns.xsl" />
   <xsl:include href="mazes.xsl" />
   <xsl:include href="lights.xsl" />
   <xsl:include href="homing.xsl" />
@@ -71,6 +76,7 @@
   <xsl:include href="verbs/knock.xsl" />
   <xsl:include href="verbs/merge.xsl" />
   <xsl:include href="verbs/hop.xsl" />
+  <xsl:include href="verbs/shift.xsl" />
   <xsl:include href="verbs/move.xsl" />
   <xsl:include href="verbs/people.xsl" />
   <xsl:include href="verbs/play.xsl" />

@@ -75,7 +75,8 @@
           or $game//object/timers/timer[@sprite][after][become[not(@object)][@sprite != ../@sprite]]
           or $game/game/objects/group[member]/timers/timer[@sprite][after][become[not(@object)][@sprite != ../@sprite]]
           or $game/game/states/state/objects/map[not(cells or room)][object[@char]]
-          or $game//object/collisions/hitbox[rectangle and position]">
+          or $game//object/collisions/hitbox[rectangle and position]
+          or $game/game/states/state[@from][not(scenes)]">
         <xsl:variable name="once"><xsl:apply-templates select="$game/node()" /></xsl:variable>
         <xsl:call-template name="plainer">
           <xsl:with-param name="game" select="exsl:node-set($once)" />
@@ -700,6 +701,83 @@
     </object>
   </xsl:template>
 
+  <!-- A state from another: a copy of it with its own written over, an
+       object of the same name changed part by part (a place axis by
+       axis), a key of its own in place of the copied one of the same
+       buttons, a timer or condition by name; shows and music its own if
+       it has any. -->
+  <xsl:template match="states/state[@from][not(scenes)]">
+    <xsl:variable name="own" select="." />
+    <xsl:variable name="from" select="../state[@name = current()/@from]" />
+    <xsl:copy>
+      <xsl:copy-of select="@*[local-name() != 'from']" />
+      <xsl:if test="$from/objects or objects">
+        <objects>
+          <xsl:for-each select="$from/objects/*">
+            <xsl:variable name="mine" select="$own/objects/*[@name = current()/@name]" />
+            <xsl:choose>
+              <xsl:when test="$mine">
+                <xsl:copy>
+                  <xsl:copy-of select="@*" />
+                  <xsl:for-each select="*">
+                    <xsl:variable name="tag" select="name()" />
+                    <xsl:variable name="over" select="$mine/*[name() = $tag]" />
+                    <xsl:choose>
+                      <xsl:when test="$over and (self::position or self::velocity)">
+                        <xsl:copy>
+                          <xsl:copy-of select="$over/*" />
+                          <xsl:for-each select="*">
+                            <xsl:variable name="axis" select="name()" />
+                            <xsl:if test="not($over/*[name() = $axis])"><xsl:copy-of select="." /></xsl:if>
+                          </xsl:for-each>
+                        </xsl:copy>
+                      </xsl:when>
+                      <xsl:when test="$over"><xsl:copy-of select="$over" /></xsl:when>
+                      <xsl:otherwise><xsl:copy-of select="." /></xsl:otherwise>
+                    </xsl:choose>
+                  </xsl:for-each>
+                  <xsl:variable name="theirs" select="." />
+                  <xsl:for-each select="$mine/*">
+                    <xsl:variable name="tag" select="name()" />
+                    <xsl:if test="not($theirs/*[name() = $tag])"><xsl:copy-of select="." /></xsl:if>
+                  </xsl:for-each>
+                </xsl:copy>
+              </xsl:when>
+              <xsl:otherwise><xsl:copy-of select="." /></xsl:otherwise>
+            </xsl:choose>
+          </xsl:for-each>
+          <xsl:copy-of select="objects/*[not(@name = $from/objects/*/@name)]" />
+        </objects>
+      </xsl:if>
+      <xsl:for-each select="$from/*[not(self::objects or self::inputs or self::timers or self::conditions)] | *[not(self::objects or self::inputs or self::timers or self::conditions)]">
+        <xsl:variable name="tag" select="name()" />
+        <xsl:if test="generate-id(..) = generate-id($own) or not($own/*[name() = $tag])"><xsl:copy-of select="." /></xsl:if>
+      </xsl:for-each>
+      <xsl:if test="$from/inputs or inputs">
+        <inputs>
+          <xsl:for-each select="$from/inputs/input">
+            <xsl:variable name="buttons" select="@button | button" />
+            <xsl:if test="not($own/inputs/input[(@button | button) = $buttons])"><xsl:copy-of select="." /></xsl:if>
+          </xsl:for-each>
+          <xsl:copy-of select="inputs/input" />
+        </inputs>
+      </xsl:if>
+      <xsl:for-each select="$from/timers | $from/conditions">
+        <xsl:variable name="tag" select="name()" />
+        <xsl:element name="{$tag}">
+          <xsl:for-each select="*">
+            <xsl:if test="not(@name and $own/*[name() = $tag]/*[@name = current()/@name])"><xsl:copy-of select="." /></xsl:if>
+          </xsl:for-each>
+          <xsl:copy-of select="$own/*[name() = $tag]/*" />
+        </xsl:element>
+      </xsl:for-each>
+      <xsl:for-each select="timers | conditions">
+        <xsl:variable name="tag" select="name()" />
+        <xsl:if test="not($from/*[name() = $tag])"><xsl:copy-of select="." /></xsl:if>
+      </xsl:for-each>
+    </xsl:copy>
+  </xsl:template>
+
   <!-- a holder: its groups take its place -->
   <xsl:template match="group[group/group][not(@class) and not(sprite)]">
     <xsl:for-each select="group">
@@ -735,6 +813,11 @@
     <xsl:copy>
       <xsl:copy-of select="$from/@*[not(name() = 'name')]" />
       <xsl:apply-templates select="@*" />
+      <!-- a holder a <follow> sends: its name kept on each it held -->
+      <xsl:if test="$from/@name = //follow/@object">
+        <within name="{$from/@name}" />
+      </xsl:if>
+      <xsl:copy-of select="$from/within" />
       <!-- what the outer one says that this one does not -->
       <xsl:for-each select="$from/*[not(self::group or self::member or self::collisions)]">
         <xsl:variable name="tag" select="name()" />

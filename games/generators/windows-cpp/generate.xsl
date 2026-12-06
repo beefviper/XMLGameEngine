@@ -44,6 +44,11 @@
   <xsl:include href="ways.xsl" />
   <xsl:include href="crowds.xsl" />
   <xsl:include href="stacks.xsl" />
+  <xsl:include href="arcade.xsl" />
+  <xsl:include href="swarms.xsl" />
+  <xsl:include href="skies.xsl" />
+  <xsl:include href="ranks.xsl" />
+  <xsl:include href="turns.xsl" />
   <xsl:include href="mazes.xsl" />
   <xsl:include href="lights.xsl" />
   <xsl:include href="homing.xsl" />
@@ -79,6 +84,7 @@
   <xsl:include href="verbs/reset.xsl" />
   <xsl:include href="verbs/reveal.xsl" />
   <xsl:include href="verbs/reverse.xsl" />
+  <xsl:include href="verbs/shift.xsl" />
   <xsl:include href="verbs/chase.xsl" />
   <xsl:include href="verbs/aim.xsl" />
   <xsl:include href="verbs/ride.xsl" />

@@ -347,6 +347,7 @@ add_executable(xgetest-generated EXCLUDE_FROM_ALL
 	"xge/tests/written/darkmanor.h"
 	"xge/tests/written/hivebreaker.h"
 	"xge/tests/written/cubehop.h"
+	"xge/tests/written/swarmdive.h"
 )
 # Visual Studio's Build Solution leaves it out too.
 # In an IDE, out of the way in a folder of its own.
@@ -450,7 +451,8 @@ set(windows_cpp_games
 	"robothalls=robothalls::RobotHalls"
 	"darkmanor=darkmanor::DarkManor"
 	"hivebreaker=hivebreaker::HiveBreaker"
-	"cubehop=cubehop::CubeHop")
+	"cubehop=cubehop::CubeHop"
+	"swarmdive=swarmdive::SwarmDive")
 set(written_includes "")
 set(written_entries "")
 set(written_tests "")

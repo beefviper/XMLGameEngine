@@ -66,7 +66,7 @@
         or @name = $grids[count(. | $looked-grids) != count($looked-grids)]/sprite/bitmap/@from or @name = $marching/row/sprite/bitmap/@from
         or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from
         or @name = $states/objects/group[not(member)][columns or rows][count(. | $grids) != count($grids)]/sprite/bitmap/@from
-        or @name = $stack-lists/sprite/bitmap/@from]
+        or @name = $stack-lists/sprite/bitmap/@from or @name = $swarms/descendant::group/sprite/bitmap/@from]
       [not(@name = $posing/sprite[position() &gt; 1]/bitmap/@from) or @name = ($everything[count(. | $posing) != count($posing)] | $fired | $posing/sprite[1] | $pose-colored/sprite)/descendant-or-self::sprite/bitmap/@from]" />
   <!-- Pictures drawn in colours: a palette a picture, or a grid's by look. -->
   <xsl:variable name="painted" select="boolean($colored-pictures | $looked-grids)" />
@@ -137,7 +137,7 @@ namespace
 </xsl:text>
       <xsl:for-each select="$styles">
         <xsl:text>&#9;const Style </xsl:text>
-        <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
+        <xsl:call-template name="style-name"><xsl:with-param name="style" select="@name" /></xsl:call-template>
         <xsl:value-of select="concat('{ ', normalize-space(size), ', ')" />
         <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(color)" /></xsl:call-template>
         <xsl:text> };&#10;</xsl:text>
@@ -384,6 +384,15 @@ namespace
 	}
 </xsl:text>
     </xsl:if>
+    <xsl:if test="//text/letter">
+      <xsl:text>
+	// A number as a letter: 0 is A and 25 Z, round again past either end.
+	std::string letterOf(int number)
+	{
+		return std::string(1, static_cast&lt;char&gt;('A' + (number % 26 + 26) % 26));
+	}
+</xsl:text>
+    </xsl:if>
     <xsl:if test="$screens">
       <xsl:call-template name="draw-functions" />
     </xsl:if>
@@ -616,7 +625,7 @@ int main(</xsl:text>
   <xsl:template name="color-constants">
     <xsl:variable name="used" select="(//rectangle/color | //circle/color | //text/color | $courses/sprite/line[1]/color | $shaped/sprite/line[1]/color | $drawings/line[1]/color | $styles/color | /game/window/background | $colored-pictures/color
         | /game/styles/style[@name = $colored-pictures/@style]/color
-        | /game/pictures/bitmap[@name = $looked-grids/descendant::bitmap/@from]/color | $looked-grids/descendant::bitmap/color | $things/sprite/bitmap[@from]/color | $roomed/room/color | $room-lists/room/color | $crowds//bitmap/color | /game/pictures/bitmap[@name = $crowds/sprite/bitmap/@from]/color)[not(contains($basic-colors, concat('|', normalize-space(.), '|')))]" />
+        | /game/pictures/bitmap[@name = $looked-grids/descendant::bitmap/@from]/color | $looked-grids/descendant::bitmap/color | $things/sprite/bitmap[@from]/color | $roomed/room/color | $room-lists/room/color | $crowds//bitmap/color | /game/pictures/bitmap[@name = $crowds/sprite/bitmap/@from]/color | $skies//bitmap/color)[not(contains($basic-colors, concat('|', normalize-space(.), '|')))]" />
     <xsl:variable name="list">
       <xsl:for-each select="$used">
         <c><xsl:value-of select="normalize-space(.)" /></c>
@@ -777,15 +786,19 @@ int main(</xsl:text>
   <xsl:template name="state-draw-lines">
     <xsl:variable name="state" select="." />
     <xsl:variable name="played-here" select="count(. | $played) = 1" />
+    <!-- a sky behind everything -->
+    <xsl:for-each select="$skies[@name = $state/shows/show/@object]">
+      <xsl:call-template name="draw-lines" />
+    </xsl:for-each>
     <xsl:if test="$played-here">
-      <xsl:for-each select="$taken | $taken-grids | $squads | $scene-maps | $scene-things | $scene-lists">
+      <xsl:for-each select="$taken | $taken-grids | $squads | $scene-maps | $scene-things | $scene-lists | $swarms">
         <xsl:call-template name="draw-lines" />
       </xsl:for-each>
     </xsl:if>
     <xsl:for-each select="objects/*">
       <xsl:call-template name="draw-lines" />
     </xsl:for-each>
-    <xsl:for-each select="$shared[@name = $state/shows/show/@object]">
+    <xsl:for-each select="($shared | $ranked)[@name = $state/shows/show/@object]">
       <xsl:call-template name="draw-lines" />
     </xsl:for-each>
     <xsl:if test="$played-here">
@@ -892,6 +905,15 @@ int main(</xsl:text>
       </xsl:when>
       <xsl:when test="count(. | $stacks) = count($stacks)">
         <xsl:call-template name="stack-draw-lines" />
+      </xsl:when>
+      <xsl:when test="count(. | $swarms) = count($swarms)">
+        <xsl:call-template name="swarm-draw-lines" />
+      </xsl:when>
+      <xsl:when test="count(. | $skies) = count($skies)">
+        <xsl:call-template name="sky-draw-lines" />
+      </xsl:when>
+      <xsl:when test="count(. | $ranked) = count($ranked)">
+        <xsl:call-template name="ranked-draw-lines" />
       </xsl:when>
       <xsl:when test="count(. | $room-maps) = count($room-maps)">
         <xsl:call-template name="room-map-draw-lines" />
@@ -1531,7 +1553,7 @@ int main(</xsl:text>
   <xsl:template name="text-lines">
     <xsl:variable name="object" select="." />
     <xsl:variable name="named"><xsl:call-template name="object-name" /></xsl:variable>
-    <xsl:variable name="base"><xsl:call-template name="camel"><xsl:with-param name="name" select="sprite[1]/text/@style" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="base"><xsl:call-template name="style-name"><xsl:with-param name="style" select="sprite[1]/text/@style" /></xsl:call-template></xsl:variable>
     <xsl:variable name="first-style"><xsl:call-template name="text-style"><xsl:with-param name="sprite" select="sprite[1]" /><xsl:with-param name="style" select="$base" /></xsl:call-template></xsl:variable>
     <xsl:variable name="styled">
       <xsl:for-each select="sprite[position() &gt; 1]">
@@ -1548,6 +1570,7 @@ int main(</xsl:text>
     </xsl:variable>
     <xsl:variable name="words">
       <xsl:choose>
+        <xsl:when test="sprite/text/letter"><xsl:call-template name="letter-words"><xsl:with-param name="text" select="sprite/text" /></xsl:call-template></xsl:when>
         <xsl:when test="sprite/text/choose or sprite/text/*[1][self::number]/following-sibling::content or sprite/text[count(content) &gt; 2 or count(number) &gt; 1]">
           <!-- words chosen by a number among the rest, or more than three, a space between each -->
           <xsl:for-each select="sprite[position() &gt; 1]">
@@ -1593,7 +1616,7 @@ int main(</xsl:text>
     <xsl:variable name="x"><xsl:call-template name="value"><xsl:with-param name="node" select="position/x" /><xsl:with-param name="self" select="." /><xsl:with-param name="axis" select="'x'" /><xsl:with-param name="in" select="'game.'" /></xsl:call-template></xsl:variable>
     <xsl:variable name="y"><xsl:call-template name="value"><xsl:with-param name="node" select="position/y" /><xsl:with-param name="self" select="." /><xsl:with-param name="axis" select="'y'" /><xsl:with-param name="in" select="'game.'" /></xsl:call-template></xsl:variable>
     <xsl:variable name="measured" select="contains(concat($x, $y), concat($named, 'Size'))" />
-    <xsl:variable name="literal" select="not(sprite/text/number or sprite/text/choose) and count(sprite) = 1" />
+    <xsl:variable name="literal" select="not(sprite/text/number or sprite/text/choose or sprite/text/letter) and count(sprite) = 1" />
     <xsl:variable name="shown">
       <xsl:choose>
         <xsl:when test="$measured and not($literal)"><xsl:value-of select="concat($named, 'Text')" /></xsl:when>
@@ -1678,7 +1701,7 @@ int main(</xsl:text>
   <xsl:template name="text-row-lines">
     <xsl:variable name="group" select="." />
     <xsl:variable name="named"><xsl:call-template name="object-name" /></xsl:variable>
-    <xsl:variable name="style"><xsl:call-template name="camel"><xsl:with-param name="name" select="sprite/text/@style" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="style"><xsl:call-template name="style-name"><xsl:with-param name="style" select="sprite/text/@style" /></xsl:call-template></xsl:variable>
     <xsl:variable name="x"><xsl:call-template name="value"><xsl:with-param name="node" select="position/x" /><xsl:with-param name="self" select="." /><xsl:with-param name="axis" select="'x'" /><xsl:with-param name="in" select="'game.'" /></xsl:call-template></xsl:variable>
     <xsl:variable name="y"><xsl:call-template name="value"><xsl:with-param name="node" select="position/y" /><xsl:with-param name="self" select="." /><xsl:with-param name="axis" select="'y'" /><xsl:with-param name="in" select="'game.'" /></xsl:call-template></xsl:variable>
     <xsl:variable name="size" select="concat($named, 'Size.')" />

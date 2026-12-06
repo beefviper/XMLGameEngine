@@ -32,7 +32,7 @@ The tables list only keys beyond that.
 | `rockfall` | A/D, Space slings | stones that split, spinning burrs, a spare cart each 1,000; `windows-cpp` and `web-js` write it out |
 | `voiddrift` | Left/Right turn, Up thrusts, Space fires, Down warps | headings, ice shards that crack, two hunters, a flame [pose](pictures.md#poses-mirror-grip-and-blinking), the best score kept |
 | `nightwings` | A/D, Space shines | three waves of moths that shake down spores and split; `windows-cpp` and `web-js` write it out |
-| `swarmdive` | A/D, Space fires; title 1 or 2 players, taking turns | [paths](timers.md#paths), a swaying swarm, guards, [alternating games](states.md#alternating-games), a top five |
+| `swarmdive` | A/D, Space fires; title 1 or 2 players, taking turns | [paths](timers.md#paths), a swaying swarm, guards, [alternating games](states.md#alternating-games), a top five; `windows-cpp` and `web-js` write it out |
 | `junkstorm` | A/D, Space zaps | eight wrapping waves of junk; fuel as a [timer's time left](timers.md#time-left); `windows-cpp` and `web-js` write it out |
 | `coralkeep` | A, W, D fire the three harpoon posts | waves whose named timers and conditions [`from=`](states.md#scenes) replaces; `windows-cpp` and `web-js` write it out |
 | `skyshield` | W A S D move the sight, Space sends a flare | `<aim>`, flares trailing a [`<tether>`](pictures.md#sprites), waves as scenes; `windows-cpp` and `web-js` write it out |

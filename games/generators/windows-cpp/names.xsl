@@ -258,6 +258,15 @@
   </xsl:template>
 
   <!-- Screen::Playing, Sound::Wall, Computer::Look::Smart. -->
+  <!-- A words' style is called by its name, with Style after it where the
+       drawing has a local of that name: letterStyle beside a picture's letter. -->
+  <xsl:template name="style-name">
+    <xsl:param name="style" />
+    <xsl:if test="string($style) != ''">
+      <xsl:call-template name="camel"><xsl:with-param name="name" select="$style" /></xsl:call-template>
+      <xsl:if test="$style = 'letter'">Style</xsl:if>
+    </xsl:if>
+  </xsl:template>
   <xsl:template name="screen-name">
     <xsl:param name="state" />
     <xsl:text>Screen::</xsl:text>

@@ -116,6 +116,16 @@
        and rules of its own (Cube Hop's stack) -->
   <xsl:variable name="stacks" select="$states/objects/map[not(cells)][not(room)][group][not(object)][count(. | $ground-maps) != count($ground-maps)]" />
   <xsl:variable name="stack-lists" select="$stacks/group" />
+  <!-- swarms: a scene's group of rows, each laid out in columns, its
+       members flying the game's paths out and home to their places
+       (Swarm Dive's hive) -->
+  <xsl:variable name="swarms" select="$scenes/objects/group[group[columns]][not(member)][/game/paths]" />
+  <xsl:variable name="swarm-rows" select="$swarms/group" />
+  <!-- the sky: a map shared by every state, of motes drifting -->
+  <xsl:variable name="skies" select="/game/states/objects/map[group][not(cells or room or object)]" />
+  <!-- tables of the best: a shared group of places, best first, that a
+       <rank> fills -->
+  <xsl:variable name="ranked" select="/game/states/objects/group[member][@name = //rank/@into]" />
   <!-- things that fly a path round and round, facing the way they go -->
   <xsl:variable name="followers" select="$things[timers/timer[every]/follow]" />
   <!-- things with a wheel's grip, and the ground's under them -->
@@ -139,7 +149,7 @@
        or parent::group[velocity or collisions or actions or variables]
        or (@class | parent::group/@class) = $met-classes
        or @name = //trigger/@object or @name = exsl:node-set($placed-list)/n or @name = //condition/@distance]
-      | $everything[not(sprite)][timers][room]" />
+      | $everything[not(sprite)][timers][room] | $swarms/../object[not(sprite)][timers]" />
 
   <!-- what stands on what it lands on and falls off it (Vine Run's Ivy),
        and what climbs a ladder -->
@@ -199,7 +209,8 @@
       or @name = $grids/descendant::bitmap/@from or @name = $cell-maps/*/sprite/bitmap/@from
       or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from
       or @name = $states/objects/group[not(member)][columns or rows][count(. | $grids) != count($grids)]/sprite/bitmap/@from
-      or @name = $crowds/sprite/bitmap/@from or @name = $stack-lists/sprite/bitmap/@from]" />
+      or @name = $crowds/sprite/bitmap/@from or @name = $stack-lists/sprite/bitmap/@from
+      or @name = $swarms/descendant::group/sprite/bitmap/@from]" />
 
   <!-- Rows of words: a group of texts, a row's words each. -->
   <xsl:variable name="text-rows" select="$states/objects/group[not(member)][sprite/text or row/sprite/text]" />
@@ -362,7 +373,7 @@
 
   <!-- The scenes' timers, each name once: a timer a scene runs while it
        is played, wound up as it starts. -->
-  <xsl:variable name="scene-timers" select="$scenes/timers/timer[not(@name = preceding::timer[parent::timers/parent::scene]/@name)]" />
+  <xsl:variable name="scene-timers" select="$scenes/timers/timer[not(@name = preceding::timer[parent::timers/parent::scene]/@name)][not(after and follow)]" />
 
   <!-- A scene's timer of a name: its own, or the scene's it is from=. -->
   <xsl:template name="scene-timer-id">
