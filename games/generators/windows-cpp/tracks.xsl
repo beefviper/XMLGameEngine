@@ -112,12 +112,56 @@
     <xsl:call-template name="start-name" />
     <xsl:text>()&#10;&#9;{&#10;</xsl:text>
     <xsl:value-of select="concat('&#9;&#9;', $named, '.clear();&#10;')" />
+    <xsl:if test="velocity">
+      <xsl:text>&#9;&#9;const sf::Vector2f size</xsl:text>
+      <xsl:call-template name="size" />
+      <xsl:text>;&#10;</xsl:text>
+    </xsl:if>
     <xsl:value-of select="concat('&#9;&#9;for (std::size_t row = 0; row &lt; ', $rows, '.size(); ++row)&#10;&#9;&#9;{&#10;')" />
     <xsl:value-of select="concat('&#9;&#9;&#9;for (std::size_t column = 0; column &lt; ', $rows, '[row].size(); ++column)&#10;&#9;&#9;&#9;{&#10;')" />
     <xsl:value-of select="concat('&#9;&#9;&#9;&#9;if (', $rows, '[row][column] != ', $quote, @char, $quote, ') { continue; }&#10;')" />
     <xsl:value-of select="concat('&#9;&#9;&#9;&#9;const sf::Vector2f corner{ static_cast&lt;float&gt;(column) * ', $map, 'Tile.x, static_cast&lt;float&gt;(row) * ', $map, 'Tile.y };&#10;')" />
-    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;', $named, '.push_back({ ', $map, 'Position + corner, {}, ', $map, 'Tile });&#10;')" />
-    <xsl:text>&#9;&#9;&#9;}&#10;&#9;&#9;}&#10;&#9;}&#10;</xsl:text>
+    <xsl:choose>
+      <!-- moving: its own size in the middle of its tile -->
+      <xsl:when test="velocity">
+        <xsl:variable name="velocity"><xsl:call-template name="pair"><xsl:with-param name="of" select="velocity" /><xsl:with-param name="self" select="." /></xsl:call-template></xsl:variable>
+        <xsl:value-of select="concat('&#9;&#9;&#9;&#9;', $named, '.push_back({ ', $map, 'Position + corner + (', $map, 'Tile - size) / 2.0f, ', $velocity, ', size });&#10;')" />
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:value-of select="concat('&#9;&#9;&#9;&#9;', $named, '.push_back({ ', $map, 'Position + corner, {}, ', $map, 'Tile });&#10;')" />
+      </xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>&#9;&#9;&#9;}&#10;&#9;&#9;}&#10;</xsl:text>
+    <xsl:for-each select="timers/timer">
+      <xsl:text>&#9;&#9;</xsl:text>
+      <xsl:call-template name="wall-timer-name" />
+      <xsl:text> = </xsl:text>
+      <xsl:call-template name="value"><xsl:with-param name="node" select="every" /><xsl:with-param name="self" select=".." /></xsl:call-template>
+      <xsl:text>;&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:text>&#9;}&#10;</xsl:text>
+  </xsl:template>
+
+  <!-- Walls of a map that turn round together, every so long. -->
+  <xsl:template name="wall-timer-name">
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="concat('until ', ../../@name, ' ', local-name(*[not(self::every)][1]))" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template name="wall-timer-fields">
+    <xsl:for-each select="$ground-maps/group/timers/timer">
+      <xsl:text>&#9;&#9;float </xsl:text>
+      <xsl:call-template name="wall-timer-name" />
+      <xsl:value-of select="concat('{ 0 }; // until the ', ../../@name, ' turn round&#10;')" />
+    </xsl:for-each>
+  </xsl:template>
+  <xsl:template name="wall-timer-lines">
+    <xsl:for-each select="$ground-maps/group/timers/timer">
+      <xsl:variable name="timer"><xsl:call-template name="wall-timer-name" /></xsl:variable>
+      <xsl:variable name="list"><xsl:for-each select="../.."><xsl:call-template name="object-name" /></xsl:for-each></xsl:variable>
+      <xsl:value-of select="concat('&#9;&#9;', $timer, ' -= elapsed;&#10;&#9;&#9;while (', $timer, ' &lt;= 0)&#10;&#9;&#9;{&#10;')" />
+      <xsl:value-of select="concat('&#9;&#9;&#9;for (Thing&amp; ', ../../@class, ' : ', $list, ') { ', ../../@class, '.velocity = -', ../../@class, '.velocity; }&#10;&#9;&#9;&#9;', $timer, ' += ')" />
+      <xsl:call-template name="value"><xsl:with-param name="node" select="every" /><xsl:with-param name="self" select="../.." /></xsl:call-template>
+      <xsl:text>;&#10;&#9;&#9;}&#10;</xsl:text>
+    </xsl:for-each>
   </xsl:template>
 
   <!-- The frame's share for gripping things and followers: the ground's
@@ -240,7 +284,7 @@
 
   <!-- drawTrack(picture): the track, a tile at a time in its ground's colour. -->
   <xsl:template name="track-drawings">
-    <xsl:for-each select="$ground-maps">
+    <xsl:for-each select="$ground-maps[not(group/velocity)]">
       <xsl:variable name="map"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:variable>
       <xsl:variable name="rows"><xsl:call-template name="rows-name" /></xsl:variable>
       <xsl:variable name="draw"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat('draw ', @name)" /></xsl:call-template></xsl:variable>

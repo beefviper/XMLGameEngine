@@ -176,12 +176,12 @@
     </xsl:call-template>
   </xsl:template>
 
-  <!-- What one in flight is: its record (Ember) when it has an animation or
-       numbers of its own, else a Thing. -->
+  <!-- What one in flight is: its record (Ember) when it has an animation,
+       numbers or timers of its own, else a Thing. -->
   <xsl:template name="fired-type">
     <xsl:param name="piece" select="." />
     <xsl:choose>
-      <xsl:when test="$piece/animation or $piece/variables/variable"><xsl:call-template name="type-word"><xsl:with-param name="name" select="$piece/@name" /></xsl:call-template></xsl:when>
+      <xsl:when test="$piece/animation or $piece/variables/variable or $piece/timers/timer"><xsl:call-template name="type-word"><xsl:with-param name="name" select="$piece/@name" /></xsl:call-template></xsl:when>
       <xsl:otherwise>Thing</xsl:otherwise>
     </xsl:choose>
   </xsl:template>

@@ -14,8 +14,8 @@
 // snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings,
 // rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball,
 // tankduel, speedway, puttpark, baseline, touchdown, threekeys, vinerun,
-// robothalls and darkmanor, web-js the same as a page of plain JavaScript each,
-// and web-asm what engine-cpp does for a web page.
+// robothalls, darkmanor and hivebreaker, web-js the same as a page of plain
+// JavaScript each, and web-asm what engine-cpp does for a web page.
 
 #include "scratch.h"
 #include "game/game.h"
@@ -315,7 +315,7 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	// main.cpp takes in the game's namespace whole, so a parameter named as a
 	// constant hides it: MSVC warns (C4459), GCC and Clang do not
 	const std::regex constant(R"(constexpr \S+ (\w+) =)");
-	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel", "speedway", "puttpark", "baseline", "touchdown", "threekeys", "vinerun", "robothalls", "darkmanor" })
+	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel", "speedway", "puttpark", "baseline", "touchdown", "threekeys", "vinerun", "robothalls", "darkmanor", "hivebreaker" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_names_" + game);
@@ -336,9 +336,9 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	}
 }
 
-TEST_CASE("windows-cpp writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings, rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball, tankduel, speedway, puttpark, baseline, touchdown, threekeys, vinerun, robothalls and darkmanor as stand-alone SFML games", "[generate]")
+TEST_CASE("windows-cpp writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings, rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball, tankduel, speedway, puttpark, baseline, touchdown, threekeys, vinerun, robothalls, darkmanor and hivebreaker as stand-alone SFML games", "[generate]")
 {
-	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel", "speedway", "puttpark", "baseline", "touchdown", "threekeys", "vinerun", "robothalls", "darkmanor" })
+	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel", "speedway", "puttpark", "baseline", "touchdown", "threekeys", "vinerun", "robothalls", "darkmanor", "hivebreaker" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_" + game);
@@ -403,7 +403,7 @@ TEST_CASE("windows-cpp lists every part of a game it has no words for yet, then 
 	CHECK_FALSE(fs::exists(folder.path / "out"));
 }
 
-TEST_CASE("web-js writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings, rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball, tankduel, speedway, puttpark, baseline, touchdown, threekeys, vinerun, robothalls and darkmanor as one page of plain JavaScript each that names nothing of the engine", "[generate]")
+TEST_CASE("web-js writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings, rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball, tankduel, speedway, puttpark, baseline, touchdown, threekeys, vinerun, robothalls, darkmanor and hivebreaker as one page of plain JavaScript each that names nothing of the engine", "[generate]")
 {
 	// a line or two of each, in the page's own words
 	const std::map<std::string, std::vector<std::string>> lines{
@@ -751,8 +751,19 @@ TEST_CASE("web-js writes volley_min, volley, brickbat, cometrun, embers, hedgeho
 			"\tconst wallColor = room === \"floor2\" ? \"rgb(0, 0, 139)\" :",
 			"\t\tif (lit(wall)) { box(wall.position.x, wall.position.y, wall.size.x, wall.size.y, wallColor); }",
 			"\tconst playerLookColors = player.look === \"scared\" ? (player.age < 0.1 ? playerRedColors :" } },
+		{ "hivebreaker", {
+			"\tif (wasp.inPlay) { seek(guard, wasp, 120, elapsed); }",
+			"\tturn -= Math.round(turn / (2 * Math.PI)) * 2 * Math.PI; // the short way round",
+			"look: row % 2 === 1 ? \"b\" : \"a\" });",
+			"\t\tfor (const comb of cells) { comb.velocity = { x: -comb.velocity.x, y: -comb.velocity.y }; }",
+			"\t\t\twalls.push({ position, velocity: { x: 0, y: sway }, size: { ...size } });",
+			"\t\tif (fury.untilAfter <= 0) { continue; } // gone off already",
+			"\tstinger.position.y = wasp.position.y + 4;",
+			"\t\tconst comb = cells.find((each) => touching(blast, each));",
+			"\t\t\tcells = startCells();",
+			"\tfor (const comb of cells) { box(comb.position.x, comb.position.y, comb.size.x, comb.size.y," } },
 	};
-	const std::map<std::string, std::string> titles{ { "volley_min", "Volley" }, { "volley", "Volley" }, { "brickbat", "Brickbat" }, { "cometrun", "Comet Run" }, { "embers", "Embers" }, { "hedgehop", "Hedgehop" }, { "lilyrun", "Lily Run" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" }, { "minefield", "Minefield" }, { "subhunt", "Sub Hunt" }, { "mossworm", "Mossworm" }, { "junkstorm", "Junk Storm" }, { "nightwings", "Night Wings" }, { "rockfall", "Rockfall" }, { "flaklanes", "Flak Lanes" }, { "coralkeep", "Coral Keep" }, { "skyshield", "Sky Shield" }, { "snowhouse", "Snow House" }, { "sparring", "Sparring" }, { "cueball", "Cue Ball" }, { "tankduel", "Tank Duel" }, { "speedway", "Speedway" }, { "puttpark", "Putt Park" }, { "baseline", "Baseline" }, { "touchdown", "Touchdown" }, { "threekeys", "Three Keys" }, { "vinerun", "Vine Run" }, { "robothalls", "Robot Halls" }, { "darkmanor", "Dark Manor" } };
+	const std::map<std::string, std::string> titles{ { "volley_min", "Volley" }, { "volley", "Volley" }, { "brickbat", "Brickbat" }, { "cometrun", "Comet Run" }, { "embers", "Embers" }, { "hedgehop", "Hedgehop" }, { "lilyrun", "Lily Run" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" }, { "minefield", "Minefield" }, { "subhunt", "Sub Hunt" }, { "mossworm", "Mossworm" }, { "junkstorm", "Junk Storm" }, { "nightwings", "Night Wings" }, { "rockfall", "Rockfall" }, { "flaklanes", "Flak Lanes" }, { "coralkeep", "Coral Keep" }, { "skyshield", "Sky Shield" }, { "snowhouse", "Snow House" }, { "sparring", "Sparring" }, { "cueball", "Cue Ball" }, { "tankduel", "Tank Duel" }, { "speedway", "Speedway" }, { "puttpark", "Putt Park" }, { "baseline", "Baseline" }, { "touchdown", "Touchdown" }, { "threekeys", "Three Keys" }, { "vinerun", "Vine Run" }, { "robothalls", "Robot Halls" }, { "darkmanor", "Dark Manor" }, { "hivebreaker", "Hive Breaker" } };
 	for (const auto& [game, wanted] : lines)
 	{
 		INFO(game);
@@ -804,7 +815,7 @@ TEST_CASE("web-js lists every part of a game it has no words for yet, then stops
 TEST_CASE("the games windows-cpp and web-js cover: the rest stop with their list", "[.long][generate]")
 {
 	// A line here for each game they learn to write (plan A5).
-	const std::set<std::string> covered{ "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel", "speedway", "puttpark", "baseline", "touchdown", "threekeys", "vinerun", "robothalls", "darkmanor" };
+	const std::set<std::string> covered{ "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel", "speedway", "puttpark", "baseline", "touchdown", "threekeys", "vinerun", "robothalls", "darkmanor", "hivebreaker" };
 
 	for (const std::string target : { "windows-cpp", "web-js" })
 	{

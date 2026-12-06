@@ -364,6 +364,17 @@
       </xsl:for-each>
       <xsl:choose>
         <xsl:when test="$row-looks">, look: rowLooks[row]</xsl:when>
+        <xsl:when test="count(. | $shimmering) = count($shimmering)">
+          <!-- odd or even rows a step apart -->
+          <xsl:variable name="first" select="animation/frame[1]/@sprite" />
+          <xsl:text>, look: </xsl:text>
+          <xsl:for-each select="row[even or odd]">
+            <xsl:value-of select="concat('row % 2 === ', number(boolean(even)), ' ? ')" />
+            <xsl:call-template name="look-name"><xsl:with-param name="object" select=".." /><xsl:with-param name="look" select="animation/frame[1]/@sprite" /></xsl:call-template>
+            <xsl:text> : </xsl:text>
+          </xsl:for-each>
+          <xsl:call-template name="look-name"><xsl:with-param name="object" select="." /><xsl:with-param name="look" select="$first" /></xsl:call-template>
+        </xsl:when>
         <xsl:when test="not(group) and count(. | $looking-grids) = count($looking-grids)">
           <xsl:variable name="named"><xsl:call-template name="grid-looks" /></xsl:variable>
           <xsl:text>, look: </xsl:text>

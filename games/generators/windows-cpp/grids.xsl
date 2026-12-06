@@ -468,6 +468,16 @@
         <xsl:call-template name="look-name"><xsl:with-param name="object" select="." /><xsl:with-param name="look" select="(animation/frame/@sprite | sprite[1]/@name)[1]" /></xsl:call-template>
       </xsl:if>
       <xsl:if test="$row-looks">, rowLooks[row]</xsl:if>
+      <xsl:if test="count(. | $shimmering) = count($shimmering)">
+        <xsl:variable name="first" select="animation/frame[1]/@sprite" />
+        <xsl:text>, </xsl:text>
+        <xsl:for-each select="row[even or odd]">
+          <xsl:value-of select="concat('row % 2 == ', number(boolean(even)), ' ? ')" />
+          <xsl:call-template name="look-name"><xsl:with-param name="object" select=".." /><xsl:with-param name="look" select="animation/frame[1]/@sprite" /></xsl:call-template>
+          <xsl:text> : </xsl:text>
+        </xsl:for-each>
+        <xsl:call-template name="look-name"><xsl:with-param name="object" select="." /><xsl:with-param name="look" select="$first" /></xsl:call-template>
+      </xsl:if>
       <xsl:for-each select="group[1]/variables/variable">
         <xsl:text>, </xsl:text>
         <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>

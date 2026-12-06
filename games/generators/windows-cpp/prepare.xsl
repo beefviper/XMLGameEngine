@@ -73,7 +73,8 @@
           or $game/game/pictures/drawing/line/*/*[*]
           or $game/game/states/state/objects/group[member][waiting]
           or $game//object/timers/timer[@sprite][after][become[not(@object)][@sprite != ../@sprite]]
-          or $game/game/objects/group[member]/timers/timer[@sprite][after][become[not(@object)][@sprite != ../@sprite]]">
+          or $game/game/objects/group[member]/timers/timer[@sprite][after][become[not(@object)][@sprite != ../@sprite]]
+          or $game/game/states/state/objects/map[not(cells or room)][object[@char]]">
         <xsl:variable name="once"><xsl:apply-templates select="$game/node()" /></xsl:variable>
         <xsl:call-template name="plainer">
           <xsl:with-param name="game" select="exsl:node-set($once)" />
@@ -483,6 +484,40 @@
       <xsl:when test="$node/self::value"><xsl:value-of select="$n[1]" /></xsl:when>
       <xsl:otherwise>NaN</xsl:otherwise>
     </xsl:choose>
+  </xsl:template>
+
+  <!-- A map with a thing of its own on it (Hive Breaker's comb and its
+       queen): the thing a piece of the state, where it starts on the map;
+       taking the map back takes it back too. -->
+  <xsl:template match="state/objects/map[not(cells or room)][object[@char]]">
+    <xsl:variable name="map" select="." />
+    <xsl:variable name="tile-width"><xsl:call-template name="folded-in"><xsl:with-param name="node" select="tile/width" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="tile-height"><xsl:call-template name="folded-in"><xsl:with-param name="node" select="tile/height" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="left"><xsl:call-template name="folded-in"><xsl:with-param name="node" select="position/x" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="top"><xsl:call-template name="folded-in"><xsl:with-param name="node" select="position/y" /></xsl:call-template></xsl:variable>
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()[not(self::object[@char])]" />
+    </xsl:copy>
+    <xsl:for-each select="object[@char]">
+      <xsl:variable name="char" select="@char" />
+      <xsl:variable name="row" select="$map/row[contains(., $char)][1]" />
+      <xsl:variable name="size"><xsl:call-template name="look-size"><xsl:with-param name="sprite" select="sprite[1]" /></xsl:call-template></xsl:variable>
+      <object>
+        <xsl:apply-templates select="@*[local-name() != 'char']" />
+        <xsl:apply-templates select="sprite" />
+        <position>
+          <x><xsl:value-of select="$left + (string-length(substring-before($row, $char)) + 0.5) * $tile-width - substring-before($size, ' ') div 2" /></x>
+          <y><xsl:value-of select="$top + (count($row/preceding-sibling::row) + 0.5) * $tile-height - substring-after($size, ' ') div 2" /></y>
+        </position>
+        <xsl:apply-templates select="node()[not(self::sprite or self::position)]" />
+      </object>
+    </xsl:for-each>
+  </xsl:template>
+  <xsl:template match="reset[@object = /game/states/state/objects/map[not(cells or room)][object[@char]]/@name]">
+    <xsl:copy-of select="." />
+    <xsl:for-each select="/game/states/state/objects/map[@name = current()/@object]/object[@char]">
+      <reset object="{@name}" />
+    </xsl:for-each>
   </xsl:template>
 
   <!-- a map's piece with no letter: a list of it, the piece named in it -->

@@ -23,7 +23,7 @@
   <!-- and bare in a thing's action: back where it started (its start) -->
   <xsl:template match="object/actions/action/reset[not(@* or node())]" mode="covers" />
   <xsl:template match="reset[@object and not(node())]" mode="covers">
-    <xsl:if test="not($everything[@name = current()/@object] | $grids[@name = current()/@object] | $chain-lists[@name = current()/@object])">
+    <xsl:if test="not($everything[@name = current()/@object] | $grids[@name = current()/@object] | $chain-lists[@name = current()/@object] | $fired[@name = current()/@object] | $ground-maps[@name = current()/@object])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;reset&gt; of ', $quote, @object, $quote, ', not an object')" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -97,6 +97,21 @@
         <xsl:text>start</xsl:text>
         <xsl:call-template name="type-word"><xsl:with-param name="name"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$chain-lists[@name = current()/@object]" /></xsl:call-template></xsl:with-param></xsl:call-template>
         <xsl:text>();</xsl:text>
+      </xsl:when>
+      <!-- what is fired: none of it left -->
+      <xsl:when test="$fired[@name = current()/@object]">
+        <xsl:call-template name="fired-list-name"><xsl:with-param name="piece" select="$fired[@name = current()/@object]" /></xsl:call-template>
+        <xsl:text> = [];</xsl:text>
+      </xsl:when>
+      <!-- a map of ground: its lists as its rows draw them -->
+      <xsl:when test="$ground-maps[@name = current()/@object]">
+        <xsl:for-each select="$ground-maps[@name = current()/@object]/group[count(. | $member-lists) = count($member-lists)]">
+          <xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if>
+          <xsl:call-template name="object-name" />
+          <xsl:text> = </xsl:text>
+          <xsl:call-template name="start-name" />
+          <xsl:text>();</xsl:text>
+        </xsl:for-each>
       </xsl:when>
       <!-- pictures a screen shows by how long it has been on top start again as it comes back: nothing to do -->
       <xsl:when test="$screen-animated[@name = current()/@object]" />

@@ -15,7 +15,7 @@
 
   <!-- covered: in an object's action, bare or at a place of its own, of a
        picture or a rectangle -->
-  <xsl:template match="object/actions/action/spawn[@object][not(node()) or (count(*) = 1 and position[x and y and count(*) = 2])]" mode="covers">
+  <xsl:template match="object/actions/action/spawn[@object][not(node()) or (count(*) = 1 and position[x and y and count(*) = 2])] | object/timers/timer/spawn[@object][not(node()) or (count(*) = 1 and position[x and y and count(*) = 2])]" mode="covers">
     <xsl:variable name="piece" select="$fired[@name = current()/@object]" />
     <xsl:if test="not($piece/sprite[1]/bitmap or $piece/sprite[1]/rectangle) or count(ancestor::object[1] | $things) != count($things)">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;spawn&gt; of other than a picture or a rectangle, by a thing'" /></xsl:call-template>

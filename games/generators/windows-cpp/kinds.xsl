@@ -110,7 +110,7 @@
   <!-- maps of ground, not cells: a tile a letter, each piece a coloured
        tile that is a surface (its drag and grip) or a wall things meet,
        the walls a list made from the rows (Speedway's track) -->
-  <xsl:variable name="ground-maps" select="$states/objects/map[not(cells)][not(room)][group][not(object)][not(group[not(@char) or string-length(@char) != 1 or count(sprite) != 1 or not(sprite/rectangle/color) or group or member or *[not(self::sprite or self::surface or self::collisions)] or (surface and collisions) or not(surface or collisions)])]" />
+  <xsl:variable name="ground-maps" select="$states/objects/map[not(cells)][not(room)][group][not(object)][not(group[not(@char) or string-length(@char) != 1 or count(sprite) != 1 or not(sprite/rectangle/color) or group or member or *[not(self::sprite or self::surface or self::collisions or self::velocity or self::timers)] or (surface and collisions) or not(surface or collisions)])]" />
   <!-- things that fly a path round and round, facing the way they go -->
   <xsl:variable name="followers" select="$things[timers/timer[every]/follow]" />
   <!-- things with a wheel's grip, and the ground's under them -->
@@ -159,7 +159,10 @@
        whose looks last a while, a kind's timer on one of them changing it. -->
   <xsl:variable name="looking-grids" select="$grids[(count(group) &gt; 1 and (group/sprite or group/collisions or group/timers or group/@name = //reveal/@object or count(sprite) &gt; 1)) or group[count(sprite) &gt; 1]
       or (not(group) and count(sprite) &gt; 1 and (not(animation) or collisions/collision/reset[not(@* or node())]))]
-      | $marching[row/sprite]" />
+      | $marching[row/sprite] | $shimmering" />
+  <!-- Grids that shimmer: still cells, their pictures in turn all together,
+       odd or even rows a step apart. -->
+  <xsl:variable name="shimmering" select="$grids[not(group)][animation[not(stepped)]][not(collisions/collision)]" />
   <xsl:variable name="timed-grids" select="$grids[group/timers/timer[@sprite]]" />
   <!-- Grids whose kinds give only places, ways and rules, the looks the
        grid's own: each cell a look and a kind of its record. -->
@@ -173,7 +176,7 @@
        by its own start (startRock(rock)), its <random>s drawn anew, and
        their pictures in turn all together. -->
   <xsl:variable name="loose-grids" select="$grids[collisions/collision/reset[not(@* or node())]]" />
-  <xsl:variable name="animated-grids" select="$loose-grids[animation]" />
+  <xsl:variable name="animated-grids" select="$loose-grids[animation] | $shimmering" />
   <xsl:template name="out-name">
     <xsl:param name="grid" select="." />
     <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($grid/@name, ' out')" /></xsl:call-template>

@@ -451,7 +451,7 @@
 		}
 </part>
     </xsl:if>
-    <xsl:if test="$ruled-lists/collisions/collision[not(@edge)][not(knock or bounce)] | $table-owners/collisions/collision[not(@edge)][not(knock or bounce)][@class = $member-lists/@class or @object = $member-lists/@name]">
+    <xsl:if test="$rounds and ($ruled-lists/collisions/collision[not(@edge)][not(knock or bounce)] | $table-owners/collisions/collision[not(@edge)][not(knock or bounce)][@class = $member-lists/@class or @object = $member-lists/@name])">
       <part>		template &lt;typename List&gt;
 		bool touchingAnyRound(const Thing&amp; thing, const List&amp; list)
 		{

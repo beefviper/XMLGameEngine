@@ -18,7 +18,7 @@
        axis when the thing faces some way -->
   <xsl:template match="object/timers/timer/fire[@object and not(node())] | object/actions/action/fire[@object and not(node())] | member/actions/action/fire[@object and not(node())] | group/timers/timer/fire[@object and not(node())] | action/condition/fire[@object and not(node())][preceding-sibling::aim[lined]]" mode="covers">
     <xsl:variable name="piece" select="$fired[@name = current()/@object]" />
-    <xsl:if test="not($piece/sprite[1]/bitmap or $piece/sprite[1]/rectangle) or (ancestor::*[self::object or self::group][1]/facing and count($piece/velocity/*) != 1)">
+    <xsl:if test="not($piece/sprite[1]/bitmap or $piece/sprite[1]/rectangle) or (ancestor::*[self::object or self::group][1]/facing and count($piece/velocity/*[normalize-space(.) != '0']) != 1)">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;fire&gt; of other than a picture or a rectangle moving along one axis'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -46,13 +46,13 @@
     <!-- how fast, along the way a thing that turns points -->
     <xsl:variable name="magnitude">
       <xsl:choose>
-        <xsl:when test="$piece/velocity/*/negate"><xsl:call-template name="value"><xsl:with-param name="node" select="$piece/velocity/*/negate/value" /><xsl:with-param name="self" select="$piece" /></xsl:call-template></xsl:when>
-        <xsl:when test="number($piece/velocity/*) &lt; 0"><xsl:value-of select="-number($piece/velocity/*)" /></xsl:when>
-        <xsl:otherwise><xsl:call-template name="value"><xsl:with-param name="node" select="$piece/velocity/*" /><xsl:with-param name="self" select="$piece" /></xsl:call-template></xsl:otherwise>
+        <xsl:when test="$piece/velocity/*[normalize-space(.) != '0']/negate"><xsl:call-template name="value"><xsl:with-param name="node" select="$piece/velocity/*[normalize-space(.) != '0']/negate/value" /><xsl:with-param name="self" select="$piece" /></xsl:call-template></xsl:when>
+        <xsl:when test="number($piece/velocity/*[normalize-space(.) != '0']) &lt; 0"><xsl:value-of select="-number($piece/velocity/*[normalize-space(.) != '0'])" /></xsl:when>
+        <xsl:otherwise><xsl:call-template name="value"><xsl:with-param name="node" select="$piece/velocity/*[normalize-space(.) != '0']" /><xsl:with-param name="self" select="$piece" /></xsl:call-template></xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
     <xsl:variable name="speed">
-      <xsl:call-template name="value"><xsl:with-param name="node" select="$piece/velocity/*" /><xsl:with-param name="self" select="$piece" /></xsl:call-template>
+      <xsl:call-template name="value"><xsl:with-param name="node" select="$piece/velocity/*[normalize-space(.) != '0']" /><xsl:with-param name="self" select="$piece" /></xsl:call-template>
     </xsl:variable>
     <xsl:variable name="across" select="concat($from, '.position.x + ', $from, '.size.x / 2 - ', $width div 2)" />
     <xsl:variable name="down" select="concat($from, '.position.y + ', $from, '.size.y / 2 - ', $height div 2)" />
@@ -106,6 +106,13 @@
     <xsl:value-of select="concat($tab, '&#9;velocity: ', $velocity, ',&#10;')" />
     <xsl:value-of select="concat($tab, '&#9;size: { x: ', $width, ', y: ', $height, ' },&#10;')" />
     <xsl:if test="$piece/animation"><xsl:value-of select="concat($tab, '&#9;age: 0,&#10;')" /></xsl:if>
+    <xsl:for-each select="$piece/timers/timer[after]">
+      <xsl:value-of select="concat($tab, '&#9;')" />
+      <xsl:call-template name="timer-name" />
+      <xsl:text>: </xsl:text>
+      <xsl:call-template name="value"><xsl:with-param name="node" select="after" /><xsl:with-param name="self" select="$piece" /></xsl:call-template>
+      <xsl:text>, // till it goes off, once&#10;</xsl:text>
+    </xsl:for-each>
     <xsl:value-of select="concat($tab, '});')" />
     <xsl:if test="$piece/most and not($returns)"><xsl:text>&#10;}</xsl:text></xsl:if>
   </xsl:template>

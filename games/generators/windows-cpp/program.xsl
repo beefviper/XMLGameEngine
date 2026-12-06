@@ -842,6 +842,20 @@ int main(</xsl:text>
       <xsl:when test="count(. | $squads) = count($squads)">
         <xsl:call-template name="squad-draw-lines" />
       </xsl:when>
+      <xsl:when test="count(. | $ground-maps) = count($ground-maps) and group/velocity">
+        <!-- walls that move: each where it is now -->
+        <xsl:for-each select="group">
+          <xsl:variable name="list"><xsl:call-template name="object-name" /></xsl:variable>
+          <line><xsl:value-of select="concat('for (const Thing&amp; ', @class, ' : game.', $list, ')')" /></line>
+          <line>{</line>
+          <line depth="1">
+            <xsl:value-of select="concat($box, @class, '.position, ', @class, '.size, ')" />
+            <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(sprite/rectangle/color)" /></xsl:call-template>
+            <xsl:text>);</xsl:text>
+          </line>
+          <line>}</line>
+        </xsl:for-each>
+      </xsl:when>
       <xsl:when test="count(. | $ground-maps) = count($ground-maps)">
         <line>
           <xsl:call-template name="camel"><xsl:with-param name="name" select="concat('draw ', @name)" /></xsl:call-template>

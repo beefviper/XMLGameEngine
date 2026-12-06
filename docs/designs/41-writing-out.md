@@ -549,3 +549,18 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **A walker turns only in the middle.** It is kept to the middle of its lane, so it never scrapes a wall; it chooses at each tile's middle and goes round the corner by what is left of its step.
 - **The hunt counts from the hunted.** One count of steps out from the candle tells every tile how far it is, so the rat takes the open way with the lowest count, ties going up, left, down, right.
 - **A wall does not hide itself.** The line from the light ends a pixel inside the nearest point of what it looks at, and that thing is not in its own way, so the face of a wall is lit and the walls behind it are not.
+
+## What Hive Breaker added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| `<seek object="wasp">120</seek>` | `seek(guard, wasp, 120.0f, elapsed)`: the way turned at most 120 degrees a second, the speed kept |
+| A map of cells that move, with the queen as its one letter | `cells` from the rows, each its own size in its tile; `queen` a thing of its own; `<reset object="comb" />` starts both |
+| `<timer><every>turnround</every><reverse /></timer>` on the cells | `untilCellsReverse`, every cell's way turned round at once |
+| A still grid of two pictures in turn, `<row><even />` the other way round | `Zone::Look` a cell, even rows starting on the second picture, all swapped every 0.05 s |
+| A spawned piece's `<timer><after>` | `untilAfter` in its record, counted down once (`if (fury.untilAfter <= 0) continue;`) |
+| `<y update="live">` on a thing | `stinger.position.y = wasp.position.y + 4;` after the moves |
+| `<remaining>0</remaining>` of one thing | `!queen.inPlay` |
+
+- **The haze is two looks.** The grid's frames and the even rows' frames are the same pictures from another start, so a cell keeps one look and every cell swaps on one timer; nothing counts frames.
+- **The comb is the map's own cells, moving.** A map that only stood (Speedway's walls) is drawn tile by tile from its rows; one whose cells move is drawn from its list, where each cell is now.

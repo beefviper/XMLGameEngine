@@ -80,7 +80,7 @@
       <!-- a list's rule (tables.xsl) on things or lists, by class or name -->
       <xsl:when test="count(../.. | $member-lists) = count($member-lists)">
         <xsl:if test="@*[not(local-name() = 'class' or local-name() = 'object')] or (@class and @object) or (die and (knock or bounce))
-            or not(($things | $member-lists)[(@class | parent::group/@class) = current()/@class or @name = current()/@object])">
+            or not(($things | $member-lists | $fired[current()/die])[(@class | parent::group/@class) = current()/@class or @name = current()/@object])">
           <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;collision&gt; of a list other than on things or lists by class or name, dying only where it does nothing to them'" /></xsl:call-template>
         </xsl:if>
         <xsl:apply-templates select="*" mode="covers" />
@@ -474,6 +474,23 @@
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'an &lt;animation&gt; of a grid of loose cells other than its pictures in turn'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
+  <!-- a grid that shimmers: its pictures in turn, each as long; rows odd or
+       even the same pictures from another one -->
+  <xsl:template match="group[rows][not(group or member)][animation[not(stepped)]][not(collisions/collision)]/animation | group/row[even or odd]/animation" mode="covers" priority="3">
+    <xsl:variable name="grid" select="ancestor::group[1]" />
+    <xsl:variable name="mine" select="frame" />
+    <xsl:if test="count($grid | $shimmering) != count($shimmering) or @* or *[not(self::seconds or self::frame)] or count(seconds) != 1 or seconds/@* or seconds/* or string(number(seconds)) = 'NaN'
+        or frame/@*[local-name() != 'sprite'] or frame/* or count(frame) &lt; 2 or frame[not($grid/sprite/@name = @sprite)]
+        or (parent::row and (number(seconds) != number($grid/animation/seconds) or count(frame) != count($grid/animation/frame) or $grid/animation/frame[not(@sprite = $mine/@sprite)]))">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'an &lt;animation&gt; of a still grid other than its pictures in turn, odd or even rows the same from another'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="group/row[even or odd]" mode="covers" priority="3">
+    <xsl:if test="count(.. | $shimmering) != count($shimmering) or @* or *[not(self::even or self::odd or self::animation)] or count(even | odd) != 1 or (even | odd)/node() or (even | odd)/@* or count(animation) != 1 or count(../row) != 1">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;row&gt; by odd or even other than the start of a still grid, its pictures'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="animation" mode="covers" />
+  </xsl:template>
   <xsl:template match="group/animation" mode="covers" priority="2">
     <xsl:if test="count(.. | $marching) != count($marching) or @* or *[not(self::seconds or self::stepped or self::frame)] or count(seconds) != 1 or seconds/@*[not(local-name() = 'update' and . = 'live')]
         or stepped/node() or frame/@*[local-name() != 'sprite'] or frame[not(../../sprite/@name = @sprite)] or frame/*[not(self::play)] or (frame/play and frame[count(play) != 1]) or frame/play/@*[local-name() != 'sound']">
@@ -503,7 +520,7 @@
 
   <!-- No more than so many of a grid's cells left, the grid by name or class. -->
   <xsl:template match="condition/remaining" mode="covers" priority="2">
-    <xsl:if test="(not($grids[@name = current()/../@object] or $grids[@class = current()/../@class]) and not(($chain-lists | $squads | $crowds)[@class = current()/../@class] and normalize-space(.) = '0') and not($member-lists[@name = current()/../@object] and normalize-space(.) = '0'))
+    <xsl:if test="(not($grids[@name = current()/../@object] or $grids[@class = current()/../@class]) and not(($chain-lists | $squads | $crowds)[@class = current()/../@class] and normalize-space(.) = '0') and not($member-lists[@name = current()/../@object] and normalize-space(.) = '0') and not($dying[@name = current()/../@object] and normalize-space(.) = '0'))
         or (../@class and ../@object) or string(number(.)) = 'NaN'">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;remaining&gt; other than of a grid'" /></xsl:call-template>
     </xsl:if>
@@ -807,6 +824,13 @@
        (fuel.level). -->
   <xsl:template match="object/timers/timer" mode="covers" priority="2">
     <xsl:choose>
+      <!-- of what is fired: each one's own, once -->
+      <xsl:when test="after and count(../.. | $fired) = count($fired)">
+        <xsl:if test="@* or every or after/@* or after/* or count(../timer) != 1 or *[not(self::after)][not(self::chase or self::play)]">
+          <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;timer&gt; of what is fired other than once after a while, its own'" /></xsl:call-template>
+        </xsl:if>
+        <xsl:apply-templates select="*[not(self::after)]" mode="covers" />
+      </xsl:when>
       <xsl:when test="after">
         <xsl:if test="@*[local-name() != 'name'] or not(@name) or every or after/@* or *[not(self::after)][not(self::trigger or self::play or self::inc or self::dec or self::set)]
             or count(ancestor::state[1] | $played) != 1 or count(../timer) != 1">
@@ -815,7 +839,7 @@
         <xsl:apply-templates select="after/node() | *[not(self::after)]" mode="covers" />
       </xsl:when>
       <xsl:otherwise>
-        <xsl:if test="@*[not(local-name() = 'sprite' and . = ../../../sprite/@name)] or not(every) or *[not(self::every)][not(self::fire or self::reverse or self::play or self::inc or self::dec or self::set or self::aim or self::chase or self::follow or self::die[not(following-sibling::*)] or self::become[@object = ancestor::object[1]/@name])] or count(../.. | $things) != count($things)
+        <xsl:if test="@*[not(local-name() = 'sprite' and . = ../../../sprite/@name)] or not(every) or *[not(self::every)][not(self::fire or self::spawn or self::reverse or self::play or self::inc or self::dec or self::set or self::aim or self::chase or self::follow or self::die[not(following-sibling::*)] or self::become[@object = ancestor::object[1]/@name])] or count(../.. | $things) != count($things)
             or (follow and count(*) != 2)">
           <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;timer&gt; other than every so often of a thing'" /></xsl:call-template>
         </xsl:if>
@@ -854,11 +878,11 @@
     </xsl:if>
   </xsl:template>
   <!-- update="live": where a picture on a screen that is not played is
-       drawn follows a thing's x or y; or what is fired is steered, worked
-       out anew every frame. -->
+       drawn follows a thing's x or y; or a thing, or what is fired, is
+       steered, worked out anew every frame. -->
   <xsl:template match="object/position/x/@update | object/position/y/@update" mode="covers" priority="2">
     <xsl:variable name="named" select="normalize-space(..)" />
-    <xsl:if test=". != 'live' or (count(../../.. | $fired) != count($fired) and (../* or count(../../.. | $screen-animated) != count($screen-animated)
+    <xsl:if test=". != 'live' or (count(../../.. | $fired) != count($fired) and count(../../.. | $things) != count($things) and (../* or count(../../.. | $screen-animated) != count($screen-animated)
         or not($things[@name = substring-before($named, '.')] and substring-after($named, '.') = local-name(current()/..))))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('update= on &lt;', local-name(..), '&gt; other than a picture on a screen that is not played at a thing', $quote, 's place')" /></xsl:call-template>
     </xsl:if>
@@ -882,9 +906,11 @@
     <xsl:choose>
       <xsl:when test="count(. | $ground-maps) = count($ground-maps)">
         <xsl:if test="@*[local-name() != 'name'] or *[not(self::tile or self::position or self::row or self::group)] or count(row) = 0 or ../../../objects[count(map) &gt; 1]
-            or group/collisions[node()] or group/surface[@* or *[not(self::drag or self::grip)] or count(*) != 2]">
-          <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;map&gt; of ground other than tiles of a colour each, a surface with a drag and a grip or a wall'" /></xsl:call-template>
+            or group/collisions[node()][not(../velocity)] or group/surface[@* or *[not(self::drag or self::grip)] or count(*) != 2]
+            or group/timers/timer[@* or not(every) or count(*) != 2 or not(reverse[not(@* or node())])] or group[velocity or timers][surface or not(velocity)]">
+          <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;map&gt; of ground other than tiles of a colour each, a surface with a drag and a grip or a wall, or pieces moving together'" /></xsl:call-template>
         </xsl:if>
+        <xsl:apply-templates select="group/collisions/collision | group/velocity/*/node()" mode="covers" />
       </xsl:when>
       <xsl:when test="not(cells) or cells/node() or cells/@* or count(. | $cell-maps) != count($cell-maps) or *[not(self::tile or self::position or self::cells or self::row or self::columns or self::rows or self::group or self::object)]
           or (count(. | $scene-maps) = count($scene-maps) and (row or columns or rows)) or (count(. | $scene-maps) != count($scene-maps) and boolean(row) = boolean(columns and rows))
@@ -928,6 +954,14 @@
     <xsl:if test="node() or @*[local-name() != 'object'] or not(../../group[@name = current()/@object]) or count(.. | $goers) != count($goers)">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;chain&gt; other than of a list of its map, on a piece that goes'" /></xsl:call-template>
     </xsl:if>
+  </xsl:template>
+  <!-- a rule of a map's pieces moving together: a list's (tables.xsl) -->
+  <xsl:template match="map[not(cells or room)]/group[velocity]/collisions/collision" mode="covers" priority="4">
+    <xsl:if test="@*[not(local-name() = 'class' or local-name() = 'object')] or (@class and @object) or knock or bounce
+        or not(($things | $member-lists | $fired[current()/die])[(@class | parent::group/@class) = current()/@class or @name = current()/@object])">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;collision&gt; of a list other than on things or lists by class or name, dying only where it does nothing to them'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="*" mode="covers" />
   </xsl:template>
   <!-- a rule on stepping into a cell: a piece that goes meeting a class of
        the map, or a list met by one that goes -->

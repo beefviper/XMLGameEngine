@@ -46,6 +46,7 @@
   <xsl:include href="crowds.xsl" />
   <xsl:include href="mazes.xsl" />
   <xsl:include href="lights.xsl" />
+  <xsl:include href="homing.xsl" />
   <xsl:include href="verbs/become.xsl" />
   <xsl:include href="verbs/bounce.xsl" />
   <xsl:include href="verbs/carry.xsl" />

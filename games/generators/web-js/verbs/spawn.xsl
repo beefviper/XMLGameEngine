@@ -15,7 +15,7 @@
 
   <!-- covered: in an object's action, bare or at a place of its own, of a
        picture or a rectangle -->
-  <xsl:template match="object/actions/action/spawn[@object][not(node()) or (count(*) = 1 and position[x and y and count(*) = 2])]" mode="covers">
+  <xsl:template match="object/actions/action/spawn[@object][not(node()) or (count(*) = 1 and position[x and y and count(*) = 2])] | object/timers/timer/spawn[@object][not(node()) or (count(*) = 1 and position[x and y and count(*) = 2])]" mode="covers">
     <xsl:variable name="piece" select="$fired[@name = current()/@object]" />
     <xsl:if test="not($piece/sprite[1]/bitmap or $piece/sprite[1]/rectangle) or count(ancestor::object[1] | $things) != count($things)">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;spawn&gt; of other than a picture or a rectangle, by a thing'" /></xsl:call-template>
@@ -163,6 +163,13 @@
     <xsl:text>,&#10;</xsl:text>
     <xsl:value-of select="concat('&#9;size: { x: ', $width, ', y: ', $height, ' },&#10;')" />
     <xsl:if test="$piece/animation"><xsl:text>&#9;age: 0,&#10;</xsl:text></xsl:if>
+    <xsl:for-each select="$piece/timers/timer[after]">
+      <xsl:value-of select="'&#9;'" />
+      <xsl:call-template name="timer-name" />
+      <xsl:text>: </xsl:text>
+      <xsl:call-template name="value"><xsl:with-param name="node" select="after" /><xsl:with-param name="self" select="$piece" /></xsl:call-template>
+      <xsl:text>, // till it goes off, once&#10;</xsl:text>
+    </xsl:for-each>
     <xsl:text>});</xsl:text>
   </xsl:template>
 </xsl:stylesheet>
