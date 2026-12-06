@@ -236,7 +236,7 @@
   <xsl:template match="member/variables | member/sprite" mode="covers" priority="2">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;', local-name(), '&gt; of a member')" /></xsl:call-template>
   </xsl:template>
-  <xsl:template match="text[count(content) &gt; 2 or count(number) &gt; 1 or (number/following-sibling::content and not(*[1][self::content]) and not(count(*[not(self::size or self::color)]) = 2 and *[1][self::number]))
+  <xsl:template match="text[(number/following-sibling::content and not(*[1][self::content]) and not(count(*[not(self::size or self::color)]) = 2 and *[1][self::number]))
         or (not(content | number | choose) and not(parent::sprite/parent::group[rows]/row/sprite/text/content))] | text[not(@style)][not(parent::sprite/parent::row)][not(size and color)]
       | row/sprite/text[@style or count(content) != 1 or number] | style[font or (not(size) and @name = //text/@style)]" mode="covers" priority="2">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'a text other than a &lt;content&gt;, a &lt;number&gt; or the two in a style with a size'" /></xsl:call-template>
@@ -1085,7 +1085,7 @@
   </xsl:template>
   <xsl:template mode="covers" match="
       game/@*[namespace-uri() != ''] | window/@name | variable/@name | state/@name | style/@name | sound/@name | note/@pitch
-      | object/@name | group/@name | member/@name | group/@class | object/@class | sprite/@name | text/@style
+      | object/@name | object/@piece | group/@name | member/@name | group/@class | object/@class | sprite/@name | text/@style
       | action/@name | collision/@edge | collision/@class | collision/@object | input/@button | seat/@number | computer/@seat
       | row/@number | part/@wave | bitmap/@name | bitmap/@from | note/@to | note/@wave | sound/@wave
       | show/@object | show/@state | condition/@object | condition/@class | condition/@variable
@@ -1115,6 +1115,7 @@
         or ($variable and (not($variable//random) or $random-here or $written[. = $text]))
         or ($owner and count($owner | $things) = count($things) and ($rest = 'x' or $rest = 'y' or $rest = 'velocity.x' or $rest = 'velocity.y' or $rest = 'width' or $rest = 'height'))
         or ($owner/heading and $rest = 'heading')
+        or ($owner/light and $rest = 'light')
         or ($owner and count($owner | $texts) = count($texts) and ($rest = 'width' or $rest = 'height') and generate-id($here) = generate-id($owner) and ancestor::position)
         or ($owner and count($owner | $texts) = count($texts) and ($rest = 'width' or $rest = 'height') and ancestor::position and count($here | $things) != count($things)
           and $owner/following-sibling::*[generate-id() = generate-id($here)] and $owner/position/*[right or left or centered]))">

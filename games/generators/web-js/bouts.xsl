@@ -335,59 +335,96 @@
   </xsl:template>
 
   <!-- A thing that poses drawn: the picture of its pose by how long it has
-       held it, else its first look's; its colours, one palette for all. -->
+       held it, else its first look's; its colours, one palette for all,
+       or each picture's own chosen the same way. -->
   <xsl:template name="pose-drawing">
     <xsl:variable name="object" select="." />
     <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
-    <xsl:variable name="game" select="$thing" />
-    <xsl:variable name="first"><xsl:call-template name="pose-picture"><xsl:with-param name="sprite" select="sprite[1]" /></xsl:call-template></xsl:variable>
     <line>
       <xsl:value-of select="concat('// ', @name, ': the picture of its pose, by how long it has held it')" />
     </line>
     <line>
       <xsl:value-of select="concat('const ', $thing, 'Look = ')" />
-      <xsl:for-each select="animation">
-        <xsl:variable name="names">
-          <xsl:for-each select="frame">
-            <n>
-              <xsl:attribute name="end">
-                <xsl:call-template name="float-literal"><xsl:with-param name="number" select="count((preceding-sibling::frame | .)[not(seconds)]) * number(../seconds) + sum((preceding-sibling::frame | .)/seconds)" /></xsl:call-template>
-              </xsl:attribute>
-              <xsl:call-template name="pose-picture"><xsl:with-param name="sprite" select="$object/sprite[@name = current()/@sprite]" /></xsl:call-template>
-            </n>
-          </xsl:for-each>
-        </xsl:variable>
-        <xsl:variable name="all" select="exsl:node-set($names)/n" />
-        <xsl:value-of select="concat($game, '.look === ')" />
-        <xsl:call-template name="look-name"><xsl:with-param name="object" select="$object" /><xsl:with-param name="look" select="@name" /></xsl:call-template>
-        <xsl:text> ? </xsl:text>
-        <xsl:choose>
-          <xsl:when test="not($all[. != $all[1]])"><xsl:value-of select="$all[1]" /></xsl:when>
-          <xsl:otherwise>
-            <xsl:text>(</xsl:text>
-            <xsl:for-each select="$all[position() &lt; last()]">
-              <xsl:variable name="at" select="position()" />
-              <xsl:if test=". != $all[$at + 1]"><xsl:value-of select="concat($game, '.age &lt; ', @end, ' ? ', ., ' : ')" /></xsl:if>
-            </xsl:for-each>
-            <xsl:value-of select="concat($all[last()], ')')" />
-          </xsl:otherwise>
-        </xsl:choose>
-        <xsl:text> : </xsl:text>
-      </xsl:for-each>
-      <xsl:value-of select="concat($first, ';')" />
+      <xsl:call-template name="pose-choice"><xsl:with-param name="game" select="$thing" /></xsl:call-template>
+      <xsl:text>;</xsl:text>
     </line>
     <xsl:variable name="keys">
       <xsl:for-each select="sprite"><k><xsl:call-template name="pose-palette-key"><xsl:with-param name="sprite" select="." /></xsl:call-template></k></xsl:for-each>
     </xsl:variable>
+    <xsl:variable name="unlike" select="exsl:node-set($keys)/k[. != exsl:node-set($keys)/k[1]]" />
     <xsl:variable name="colors">
       <xsl:choose>
+        <xsl:when test="$unlike"><xsl:value-of select="concat($thing, 'LookColors')" /></xsl:when>
         <xsl:when test="sprite/bitmap/color"><xsl:value-of select="concat(@name, 'Colors')" /></xsl:when>
         <xsl:otherwise><xsl:call-template name="palette-name"><xsl:with-param name="bitmap" select="$pictures[@name = current()/sprite[1]/bitmap/@from]" /></xsl:call-template></xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
-    <xsl:if test="exsl:node-set($keys)/k[. != exsl:node-set($keys)/k[1]]">
-      <xsl:message terminate="yes">web-js cannot draw a thing that poses in pictures of different colours yet; use web-asm for this game</xsl:message>
+    <xsl:if test="$unlike and sprite/bitmap/color">
+      <xsl:message terminate="yes">web-js cannot draw a thing that poses in pictures of different colours of its own yet; use web-asm for this game</xsl:message>
+    </xsl:if>
+    <xsl:if test="$unlike">
+      <line>
+        <xsl:value-of select="concat('const ', $thing, 'LookColors = ')" />
+        <xsl:call-template name="pose-choice"><xsl:with-param name="game" select="$thing" /><xsl:with-param name="palettes" select="true()" /></xsl:call-template>
+        <xsl:text>;</xsl:text>
+      </line>
     </xsl:if>
     <line><xsl:value-of select="concat('pixels(', $thing, 'Look, ', $thing, '.position.x, ', $thing, '.position.y, ', $thing, '.size.x, ', $thing, '.size.y, ', $colors, ');')" /></line>
+  </xsl:template>
+
+  <!-- things that pose in pictures each of its own colours -->
+  <xsl:variable name="pose-colored-list">
+    <xsl:for-each select="$posing[not(sprite/bitmap/color)]">
+      <xsl:variable name="keys">
+        <xsl:for-each select="sprite"><k><xsl:call-template name="pose-palette-key"><xsl:with-param name="sprite" select="." /></xsl:call-template></k></xsl:for-each>
+      </xsl:variable>
+      <xsl:if test="exsl:node-set($keys)/k[. != exsl:node-set($keys)/k[1]]"><n><xsl:value-of select="@name" /></n></xsl:if>
+    </xsl:for-each>
+  </xsl:variable>
+  <xsl:variable name="pose-colored" select="$posing[@name = exsl:node-set($pose-colored-list)/n]" />
+
+  <!-- the picture of a thing's pose, by how long it has held it, or that
+       picture's palette -->
+  <xsl:template name="pose-choice">
+    <xsl:param name="game" />
+    <xsl:param name="palettes" select="false()" />
+    <xsl:variable name="object" select="." />
+    <xsl:for-each select="animation">
+      <xsl:variable name="names">
+        <xsl:for-each select="frame">
+          <n>
+            <xsl:attribute name="end">
+              <xsl:call-template name="float-literal"><xsl:with-param name="number" select="count((preceding-sibling::frame | .)[not(seconds)]) * number(../seconds) + sum((preceding-sibling::frame | .)/seconds)" /></xsl:call-template>
+            </xsl:attribute>
+            <xsl:call-template name="pose-leaf"><xsl:with-param name="sprite" select="$object/sprite[@name = current()/@sprite]" /><xsl:with-param name="palettes" select="$palettes" /></xsl:call-template>
+          </n>
+        </xsl:for-each>
+      </xsl:variable>
+      <xsl:variable name="all" select="exsl:node-set($names)/n" />
+      <xsl:value-of select="concat($game, '.look === ')" />
+      <xsl:call-template name="look-name"><xsl:with-param name="object" select="$object" /><xsl:with-param name="look" select="@name" /></xsl:call-template>
+      <xsl:text> ? </xsl:text>
+      <xsl:choose>
+        <xsl:when test="not($all[. != $all[1]])"><xsl:value-of select="$all[1]" /></xsl:when>
+        <xsl:otherwise>
+          <xsl:text>(</xsl:text>
+          <xsl:for-each select="$all[position() &lt; last()]">
+            <xsl:variable name="at" select="position()" />
+            <xsl:if test=". != $all[$at + 1]"><xsl:value-of select="concat($game, '.age &lt; ', @end, ' ? ', ., ' : ')" /></xsl:if>
+          </xsl:for-each>
+          <xsl:value-of select="concat($all[last()], ')')" />
+        </xsl:otherwise>
+      </xsl:choose>
+      <xsl:text> : </xsl:text>
+    </xsl:for-each>
+    <xsl:call-template name="pose-leaf"><xsl:with-param name="sprite" select="sprite[1]" /><xsl:with-param name="palettes" select="$palettes" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template name="pose-leaf">
+    <xsl:param name="sprite" />
+    <xsl:param name="palettes" />
+    <xsl:choose>
+      <xsl:when test="$palettes"><xsl:call-template name="palette-name"><xsl:with-param name="bitmap" select="$pictures[@name = $sprite/bitmap/@from]" /></xsl:call-template></xsl:when>
+      <xsl:otherwise><xsl:call-template name="pose-picture"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 </xsl:stylesheet>

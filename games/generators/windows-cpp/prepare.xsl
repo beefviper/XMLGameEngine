@@ -157,7 +157,7 @@
             <xsl:variable name="own" select="concat($named, translate(substring($room, 1, 1), 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'), substring($room, 2))" />
             <xsl:variable name="here" select="." />
             <xsl:variable name="merged">
-              <object name="{$own}">
+              <object name="{$own}" piece="{$named}">
                 <xsl:copy-of select="$piece/@*[local-name() != 'name']" />
                 <xsl:for-each select="$piece/*">
                   <xsl:variable name="tag" select="local-name()" />
@@ -173,7 +173,8 @@
                     <xsl:otherwise><xsl:copy-of select="." /></xsl:otherwise>
                   </xsl:choose>
                 </xsl:for-each>
-                <xsl:copy-of select="$here/*[not(local-name() = local-name($piece/*))]" />
+                <xsl:variable name="tags"><xsl:for-each select="$piece/*"><xsl:value-of select="concat(' ', local-name(), ' ')" /></xsl:for-each></xsl:variable>
+                <xsl:copy-of select="$here/*[not(contains($tags, concat(' ', local-name(), ' ')))]" />
                 <room name="{$room}" />
               </object>
             </xsl:variable>
@@ -186,6 +187,12 @@
         <xsl:if test="not(preceding::object[@name = $named][ancestor::scenes[1] = current()/ancestor::scenes[1]])">
           <object>
             <xsl:choose>
+              <!-- a piece one room takes and places: where that room puts it -->
+              <xsl:when test="$piece and position and not(($rooms/objects/object[@name = $named])[2])">
+                <xsl:copy-of select="$piece/@*" />
+                <xsl:copy-of select="$piece/node()[not(self::position)]" />
+                <xsl:copy-of select="position" />
+              </xsl:when>
               <xsl:when test="$piece">
                 <xsl:copy-of select="$piece/@*" />
                 <xsl:copy-of select="$piece/node()" />
@@ -296,12 +303,41 @@
         </xsl:if>
       </object>
     </xsl:for-each>
+    <!-- what a room's map has of its own, a letter at one place in it: a
+         thing in that room, named for the room when others have one too
+         (Dark Manor's stairs, its key) -->
+    <xsl:for-each select="$taken/*[self::group or self::object][@char][not(@name = $piece//group/@name)]">
+      <xsl:variable name="room" select="../../../@name" />
+      <xsl:variable name="char" select="@char" />
+      <xsl:variable name="rows" select="$rooms-rows[@room = $room]/row" />
+      <xsl:variable name="row" select="$rows[contains(., $char)]" />
+      <xsl:if test="count($row) = 1 and string-length($row) - string-length(translate($row, $char, '')) = 1">
+        <xsl:variable name="named">
+          <xsl:value-of select="@name" />
+          <xsl:if test="$taken[../../@name != $room]/*[@name = current()/@name]">
+            <xsl:value-of select="concat(translate(substring($room, 1, 1), 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'), substring($room, 2))" />
+          </xsl:if>
+        </xsl:variable>
+        <xsl:variable name="size"><xsl:call-template name="look-size"><xsl:with-param name="sprite" select="sprite[1]" /></xsl:call-template></xsl:variable>
+        <object name="{$named}">
+          <xsl:copy-of select="@*[not(local-name() = 'name' or local-name() = 'char')]" />
+          <xsl:copy-of select="sprite" />
+          <position>
+            <x><xsl:value-of select="$left + (string-length(substring-before($row, $char)) + 0.5) * $tile-width - substring-before($size, ' ') div 2" /></x>
+            <y><xsl:value-of select="$top + (count($row/preceding-sibling::row) + 0.5) * $tile-height - substring-after($size, ' ') div 2" /></y>
+          </position>
+          <xsl:copy-of select="*[not(self::sprite or self::position)]" />
+          <room name="{$room}" />
+        </object>
+      </xsl:if>
+    </xsl:for-each>
     <map>
       <xsl:copy-of select="$piece/@*" />
       <tile><width><xsl:value-of select="$tile-width" /></width><height><xsl:value-of select="$tile-height" /></height></tile>
       <position><x><xsl:value-of select="$left" /></x><y><xsl:value-of select="$top" /></y></position>
       <xsl:apply-templates select="$piece/group" mode="room-map">
         <xsl:with-param name="ones" select="$ones" />
+        <xsl:with-param name="taken" select="$taken" />
       </xsl:apply-templates>
       <xsl:for-each select="$rooms-rows">
         <room name="{@room}"><xsl:copy-of select="row" /></room>
@@ -311,15 +347,39 @@
   <!-- a map's group of the rest: as it is, less what is a thing now -->
   <xsl:template match="group" mode="room-map">
     <xsl:param name="ones" />
+    <xsl:param name="taken" />
     <xsl:if test="not(@name = $ones/@name) and descendant-or-self::group[@char][not(@name = $ones/@name)]">
       <xsl:copy>
         <xsl:copy-of select="@*" />
         <xsl:copy-of select="*[not(self::group)]" />
+        <!-- a colour a room gives it of its own: that colour there -->
+        <xsl:for-each select="$taken/group[@name = current()/@name]">
+          <room name="{../../../@name}"><xsl:copy-of select="sprite/rectangle/color" /></room>
+        </xsl:for-each>
         <xsl:apply-templates select="group" mode="room-map">
           <xsl:with-param name="ones" select="$ones" />
+          <xsl:with-param name="taken" select="$taken" />
         </xsl:apply-templates>
       </xsl:copy>
     </xsl:if>
+  </xsl:template>
+  <!-- A look's width and height, a space between, worked out of the
+       game's numbers: a box's, or a picture's rows times its scale. -->
+  <xsl:template name="look-size">
+    <xsl:param name="sprite" />
+    <xsl:variable name="bitmap" select="$sprite/bitmap[not(@from)] | $game-pictures[@name = $sprite/bitmap/@from]" />
+    <xsl:choose>
+      <xsl:when test="$sprite/rectangle">
+        <xsl:call-template name="folded-in"><xsl:with-param name="node" select="$sprite/rectangle/width" /></xsl:call-template>
+        <xsl:text> </xsl:text>
+        <xsl:call-template name="folded-in"><xsl:with-param name="node" select="$sprite/rectangle/height" /></xsl:call-template>
+      </xsl:when>
+      <xsl:when test="$bitmap">
+        <xsl:variable name="scale" select="number(concat('0', substring('1', 1, number(not($bitmap/scale))), $bitmap/scale))" />
+        <xsl:value-of select="concat(string-length(normalize-space($bitmap/row[1])) * $scale, ' ', count($bitmap/row) * $scale)" />
+      </xsl:when>
+      <xsl:otherwise>0 0</xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
   <!-- A group's look, with what each group round it gives that it does not. -->
   <xsl:template name="chain-sprite">

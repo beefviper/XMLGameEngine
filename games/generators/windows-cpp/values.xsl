@@ -402,6 +402,12 @@
         <xsl:variable name="named"><xsl:value-of select="$in" /><xsl:call-template name="object-name"><xsl:with-param name="object" select="$owner" /></xsl:call-template></xsl:variable>
         <xsl:value-of select="concat('std::hypot(', $named, '.velocity.x, ', $named, '.velocity.y)')" />
       </xsl:when>
+      <!-- how far its light reaches -->
+      <xsl:when test="$owner/light and $rest = 'light'">
+        <xsl:value-of select="$in" />
+        <xsl:call-template name="object-name"><xsl:with-param name="object" select="$owner" /></xsl:call-template>
+        <xsl:text>.light</xsl:text>
+      </xsl:when>
       <!-- how high it is over the court, and how fast it rises -->
       <xsl:when test="$owner/altitude and ($rest = 'altitude' or $rest = 'rise')">
         <xsl:value-of select="$in" />

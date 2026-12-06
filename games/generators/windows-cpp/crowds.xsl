@@ -79,7 +79,7 @@
       <xsl:variable name="map" select="." />
       <xsl:variable name="named"><xsl:call-template name="object-name" /></xsl:variable>
       <xsl:value-of select="concat('&#10;&#9;// The ', @name, ', a tile a letter: ')" />
-      <xsl:for-each select="group/group">
+      <xsl:for-each select="group/descendant-or-self::group[@char]">
         <xsl:if test="position() &gt; 1">, </xsl:if>
         <xsl:value-of select="concat(@char, ' ', @name)" />
       </xsl:for-each>
@@ -199,7 +199,7 @@
 		}
 </part>
     </xsl:if>
-    <xsl:if test="$crowd-sights">
+    <xsl:if test="$crowd-sights or $light-past">
       <part>		// Whether the line from `from` to `to` crosses `box`.
 		bool crosses(sf::Vector2f from, sf::Vector2f to, const Thing&amp; box)
 		{
@@ -301,7 +301,7 @@
 			{
 </xsl:text>
       <xsl:value-of select="concat('&#9;&#9;&#9;&#9;Thing ', $one, ';&#10;&#9;&#9;&#9;&#9;switch (rows[row][column])&#10;&#9;&#9;&#9;&#9;{&#10;')" />
-      <xsl:for-each select="group">
+      <xsl:for-each select="descendant-or-self::group[@char]">
         <xsl:value-of select="concat('&#9;&#9;&#9;&#9;case ', $quote, @char, $quote, ': ', $one, '.size = { ')" />
         <xsl:call-template name="value"><xsl:with-param name="node" select="(sprite/rectangle/width | $list/sprite/rectangle/width)[last()]" /></xsl:call-template>
         <xsl:text>, </xsl:text>
@@ -658,11 +658,37 @@
     <xsl:for-each select="group">
       <xsl:variable name="named"><xsl:call-template name="object-name" /></xsl:variable>
       <xsl:variable name="one"><xsl:call-template name="singular"><xsl:with-param name="name" select="$named" /></xsl:call-template></xsl:variable>
-      <line>
-        <xsl:value-of select="concat('for (const Thing&amp; ', $one, ' : game.', $named, ') { ', $canvas-name, '.box(', $one, '.position, ', $one, '.size, ')" />
+      <xsl:variable name="color">
+        <!-- a colour each room gives it of its own: that there -->
+        <xsl:for-each select="room">
+          <xsl:text>game.room == </xsl:text>
+          <xsl:call-template name="room-name"><xsl:with-param name="room" select="@name" /></xsl:call-template>
+          <xsl:text> ? </xsl:text>
+          <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(color)" /></xsl:call-template>
+          <xsl:text> : </xsl:text>
+        </xsl:for-each>
         <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(sprite/rectangle/color)" /></xsl:call-template>
-        <xsl:text>); }</xsl:text>
-      </line>
+      </xsl:variable>
+      <xsl:variable name="hue">
+        <xsl:choose>
+          <xsl:when test="room"><xsl:value-of select="concat($one, 'Color')" /></xsl:when>
+          <xsl:otherwise><xsl:value-of select="$color" /></xsl:otherwise>
+        </xsl:choose>
+      </xsl:variable>
+      <xsl:if test="room">
+        <line><xsl:value-of select="concat('const sf::Color ', $hue, ' = ', $color, ';')" /></line>
+      </xsl:if>
+      <xsl:choose>
+        <xsl:when test="normalize-space(dark) = 'unlit'">
+          <line><xsl:value-of select="concat('for (const Thing&amp; ', $one, ' : game.', $named, ')')" /></line>
+          <line>{</line>
+          <line depth="1"><xsl:value-of select="concat('if (game.lit(', $one, ')) { ', $canvas-name, '.box(', $one, '.position, ', $one, '.size, ', $hue, '); }')" /></line>
+          <line>}</line>
+        </xsl:when>
+        <xsl:otherwise>
+          <line><xsl:value-of select="concat('for (const Thing&amp; ', $one, ' : game.', $named, ') { ', $canvas-name, '.box(', $one, '.position, ', $one, '.size, ', $hue, '); }')" /></line>
+        </xsl:otherwise>
+      </xsl:choose>
     </xsl:for-each>
   </xsl:template>
 

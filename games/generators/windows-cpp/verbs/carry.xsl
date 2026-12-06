@@ -41,6 +41,6 @@
     <xsl:variable name="one"><xsl:call-template name="carried-one"><xsl:with-param name="other" select="$other" /></xsl:call-template></xsl:variable>
     <xsl:value-of select="concat('if (', $who, '.carried) { ', $who, '.dropped = ', $who, '.carried; }&#10;')" />
     <xsl:value-of select="concat($who, '.carried = ', $one, ';&#10;')" />
-    <xsl:value-of select="concat($who, '.held = ', $one, '-&gt;position - ', $who, '.position;')" />
+    <xsl:value-of select="concat($who, '.held = ', $who, '.carried-&gt;position - ', $who, '.position;')" />
   </xsl:template>
 </xsl:stylesheet>

@@ -68,12 +68,12 @@
   <xsl:template match="state/objects/map[room]" mode="covers" priority="3">
     <xsl:if test="count(ancestor::state[1] | $played) != 1 or *[not(self::tile or self::position or self::group or self::room)]
         or string(number(tile/width)) = 'NaN' or string(number(tile/height)) = 'NaN' or string(number(position/x)) = 'NaN' or string(number(position/y)) = 'NaN'
-        or group[not(@class) or *[not(self::sprite or self::collisions or self::group)] or collisions/node() or count(sprite) != 1 or not(sprite/rectangle/color) or sprite/@* or sprite/*[not(self::rectangle)]
+        or group[not(@class) or *[not(self::sprite or self::collisions or self::group or self::dark or self::room[not(@*[local-name() != 'name'] or *[not(self::color)])])] or collisions/node() or (@char and group) or not(@char or group) or count(sprite) != 1 or not(sprite/rectangle/color) or sprite/@* or sprite/*[not(self::rectangle)]
           or group[not(@char) or string-length(@char) != 1 or @class or *[not(self::sprite)] or sprite/@* or sprite/*[not(self::rectangle)] or sprite/rectangle/*[not(self::width or self::height)]]]
         or count(room) != count($rooms) or room[@*[local-name() != 'name'] or *[not(self::row)]]">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a map of the rooms other than lists of boxes, a letter each, each room its rows'" /></xsl:call-template>
     </xsl:if>
-    <xsl:apply-templates select="group/sprite/rectangle/*/text() | group/group/sprite/rectangle/*//text()" mode="covers" />
+    <xsl:apply-templates select="group/sprite/rectangle/*/text() | group/group/sprite/rectangle/*//text() | group/dark" mode="covers" />
   </xsl:template>
 
   <!-- covered: a crowd, a group piece whose members the rooms take by
@@ -128,7 +128,7 @@
     </xsl:if>
   </xsl:template>
   <!-- how far one thing is from another, middle to middle -->
-  <xsl:template match="conditions/condition/@distance | conditions/condition/condition/@distance" mode="covers" priority="2">
+  <xsl:template match="conditions/condition/@distance | conditions/condition/condition/@distance | collision/condition/@distance" mode="covers" priority="2">
     <xsl:if test="not($things[@name = current()]) or not($things[@name = current()/../@object]) or ../@variable or ../@class">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'distance= on &lt;condition&gt; other than between two things'" /></xsl:call-template>
     </xsl:if>

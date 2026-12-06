@@ -133,7 +133,8 @@
       [velocity or collisions or actions or variables or timers or shadow
        or parent::group[velocity or collisions or actions or variables]
        or (@class | parent::group/@class) = $met-classes
-       or @name = //trigger/@object or @name = exsl:node-set($placed-list)/n]" />
+       or @name = //trigger/@object or @name = exsl:node-set($placed-list)/n or @name = //condition/@distance]
+      | $everything[not(sprite)][timers][room]" />
 
   <!-- what stands on what it lands on and falls off it (Vine Run's Ivy),
        and what climbs a ladder -->
@@ -211,10 +212,10 @@
   <!-- Things of one class with the same looks and numbers: one record,
        named for the class (Sparring's two boxers, a Boxer each). -->
   <xsl:variable name="class-signs">
-    <xsl:for-each select="$records[self::object][@class]">
+    <xsl:for-each select="$records[self::object][@class or @piece]">
       <r name="{@name}">
         <xsl:attribute name="sign">
-          <xsl:value-of select="@class" />
+          <xsl:value-of select="(@class | @piece[not(../@class)])[1]" />
           <xsl:for-each select="sprite | animation | variables/variable"><xsl:value-of select="concat('|', name(), ':', @name)" /></xsl:for-each>
         </xsl:attribute>
       </r>
@@ -456,11 +457,12 @@
         <xsl:call-template name="variable-kind" />
       </xsl:for-each>
     </xsl:variable>
-    <xsl:if test="contains($kinds, 'live') or (count($object/sprite) &gt; 1 and not($object/animation)) or $object/timers/timer
+    <xsl:if test="contains($kinds, 'live') or (count($object/sprite) &gt; 1 and not($object/animation)) or $object/timers/timer[not(../../maze)]
         or $object/waiting or $object/altitude or $object/acceleration or (not(//rooms) and ($object/collisions/collision/die or $object/actions/action/die or $object/@name = //reveal/@object))
         or (($object/heading or $object/parent::group/heading) and $headings-change)
         or count($object | $fliers | $aging | $facers) = count($fliers | $aging | $facers)
-        or $object/collisions/collision[@class]/carry or ($object/room and $object/@class = //collision[carry]/@class)">yes</xsl:if>
+        or $object/collisions/collision[@class]/carry or ($object/room and $object/@class = //collision[carry]/@class)
+        or $object/light or normalize-space($object/dark) = 'unseen'">yes</xsl:if>
   </xsl:template>
 
   <!-- The object a name's first part names, or its group: ball, paddle1, paddles. -->

@@ -45,6 +45,8 @@
           <xsl:when test="$object and count($object | $chain-lists) = count($chain-lists) and substring($object/@name, string-length($object/@name)) != 's'"><xsl:call-template name="plural"><xsl:with-param name="name" select="$object/@name" /></xsl:call-template></xsl:when>
           <!-- a scene's own group: wave2Moths -->
           <xsl:when test="$object and count($object | $scene-squads) = count($scene-squads)"><xsl:value-of select="concat($object/../../@name, ' ', $object/@name)" /></xsl:when>
+          <!-- one named as the class's own functions are: theKey -->
+          <xsl:when test="$object/@name = 'key' or $object/@name = 'frame' or $object/@name = 'screen'"><xsl:value-of select="concat('the ', $object/@name)" /></xsl:when>
           <xsl:otherwise><xsl:value-of select="$object/@name" /></xsl:otherwise>
         </xsl:choose>
       </xsl:with-param>
@@ -59,12 +61,14 @@
       <xsl:with-param name="name">
         <xsl:choose>
           <xsl:when test="$object/self::group[@class]"><xsl:call-template name="one-of-class"><xsl:with-param name="class" select="$object/@class" /></xsl:call-template></xsl:when>
+          <xsl:when test="$object/@name = 'key'">the key</xsl:when>
           <xsl:when test="$object/self::group">
             <xsl:call-template name="singular"><xsl:with-param name="name" select="$object/@name" /></xsl:call-template>
           </xsl:when>
           <xsl:when test="$object/self::member">
             <xsl:call-template name="singular"><xsl:with-param name="name" select="$object/../@name" /></xsl:call-template>
           </xsl:when>
+          <xsl:when test="count($object | $classed) = count($classed) and not($object/@class)"><xsl:value-of select="$object/@piece" /></xsl:when>
           <xsl:when test="count($object | $classed) = count($classed)"><xsl:call-template name="one-of-class"><xsl:with-param name="class" select="$object/@class" /></xsl:call-template></xsl:when>
           <xsl:otherwise><xsl:value-of select="$object/@name" /></xsl:otherwise>
         </xsl:choose>

@@ -533,3 +533,19 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **A kind is data, not a class.** Four robot classes differ only in colour and whether they fire, so written out they are one struct with a kind, and the colours a table by kind.
 - **Seeing is one line.** The engine's line of sight is the line between two middles crossing no wall; written out that is `crosses()`, a box clipped against the line, over the room's walls and the doorways in play.
 - **The bonus clears the count.** A cleared room pays ten a wreck and starts the count again in the same frame, so a test reads the score, not the kills.
+
+## What Dark Manor added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A room map's own letters (stairs, the key) | a thing each, in its room, named apart where rooms share a name (`upstairsFloor2`) |
+| `<maze>` with `<hunt><search /></hunt>` or `<wander>` | `walk(ratFloor1, 54.0f, &player, elapsed)` before anything moves; `wayOn()`, `stepsTo()`, `wallAt()`, `tileOf()` |
+| `<light>` past the walls | `float light` on the candle, `lit(thing)` from the nearest point, `crosses()` over the walls |
+| `<dark>unlit</dark>` | drawn inside `if (game.lit(wall))` |
+| `<dark>unseen</dark>` | `bool seen`, set the first frame it is lit, then drawn from then on |
+| A room's colour for the walls | `const sf::Color wallColor = game.room == Room::Floor2 ? darkblue : ...` |
+| Poses in pictures of different palettes | the palette chosen as the picture is (`playerLookColors`) |
+
+- **A walker turns only in the middle.** It is kept to the middle of its lane, so it never scrapes a wall; it chooses at each tile's middle and goes round the corner by what is left of its step.
+- **The hunt counts from the hunted.** One count of steps out from the candle tells every tile how far it is, so the rat takes the open way with the lowest count, ties going up, left, down, right.
+- **A wall does not hide itself.** The line from the light ends a pixel inside the nearest point of what it looks at, and that thing is not in its own way, so the face of a wall is lit and the walls behind it are not.
