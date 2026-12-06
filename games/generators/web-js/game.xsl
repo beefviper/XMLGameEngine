@@ -128,7 +128,8 @@
       [@name = ($everything | $fired)/sprite/bitmap/@from or @name = $everything/parent::group/sprite/bitmap/@from
         or @name = $grids[count(. | $looked-grids) != count($looked-grids)]/sprite/bitmap/@from or @name = $marching/row/sprite/bitmap/@from
         or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from
-        or @name = $states/objects/group[not(member)][columns or rows][count(. | $grids) != count($grids)]/sprite/bitmap/@from]
+        or @name = $states/objects/group[not(member)][columns or rows][count(. | $grids) != count($grids)]/sprite/bitmap/@from
+        or @name = $stack-lists/sprite/bitmap/@from]
       [not(@name = $posing/sprite[position() &gt; 1]/bitmap/@from) or @name = ($everything[count(. | $posing) != count($posing)] | $fired | $posing/sprite[1] | $pose-colored/sprite)/descendant-or-self::sprite/bitmap/@from]" />
   <xsl:variable name="painted" select="boolean($colored-pictures | $looked-grids)" />
   <!-- the actions rules run, each a function of its own -->
@@ -243,6 +244,7 @@ const windowWidth = </xsl:text>
     </xsl:for-each>
     <xsl:call-template name="course-lets" />
     <xsl:call-template name="map-lets" />
+    <xsl:call-template name="stack-state" />
     <xsl:if test="$undoes"><xsl:text>let history = []; // before each move, the last last&#10;</xsl:text></xsl:if>
     <xsl:for-each select="$scene-timers">
       <xsl:text>let </xsl:text>
@@ -292,6 +294,7 @@ function newGame() {
         <xsl:call-template name="map-start-name" />
         <xsl:text>();&#10;</xsl:text>
       </xsl:for-each>
+      <xsl:call-template name="stack-starts" />
       <xsl:if test="$scenes"><xsl:value-of select="concat('&#9;', $scene-start, '(0);&#10;')" /></xsl:if>
       <xsl:if test="$undoes"><xsl:text>&#9;history = [];&#10;</xsl:text></xsl:if>
       <xsl:for-each select="$fired | $scattered">
@@ -464,7 +467,7 @@ function newGame() {
     <xsl:param name="start" select="false()" />
     <xsl:variable name="object" select="." />
     <xsl:if test="count(sprite) &gt; 1">
-      <part><xsl:value-of select="concat('look: &quot;', sprite[1]/@name, '&quot;')" /></part>
+      <part><xsl:value-of select="concat('look: &quot;', (animation[count(current() | $looping-looks) = count($looping-looks)] | sprite[count(current() | $looping-looks) != count($looping-looks)])[1]/@name, '&quot;')" /></part>
     </xsl:if>
     <xsl:for-each select="variables/variable | parent::group/variables/variable">
       <xsl:variable name="kind"><xsl:call-template name="variable-kind" /></xsl:variable>
@@ -627,6 +630,8 @@ function touchingPixels(thing, picture, other) {
       <xsl:call-template name="room-helpers" />
       <xsl:call-template name="crowd-helpers" />
       <xsl:call-template name="seek-helpers" />
+      <xsl:call-template name="stack-helpers" />
+      <xsl:call-template name="hop-helpers" />
       <xsl:if test="$bounce-shares">
         <part>// Off the side of `other` it hit, if it is going into it: its speed into
 // that side turned round, keeping `share` of it.
@@ -817,6 +822,15 @@ function deflect(thing, other, degrees) {
     <xsl:if test="count(. | $fliers) = count($fliers)">
       <xsl:text>&#9;&#9;hop: { x: 0, y: 0 }, // the hop under way, the whole of it&#10;</xsl:text>
       <xsl:text>&#9;&#9;airTime: 0, // how long until it lands, touching nothing till then&#10;</xsl:text>
+    </xsl:if>
+    <xsl:if test="count(. | $arcing) = count($arcing)">
+      <xsl:text>&#9;&#9;altitude: 0, // how high it is drawn over its way&#10;</xsl:text>
+    </xsl:if>
+    <xsl:if test="count(. | $stack-meeters) = count($stack-meeters)">
+      <xsl:text>&#9;&#9;metAt: { x: NaN, y: NaN }, // where it last met the pieces under it: nowhere yet, put here as it starts&#10;</xsl:text>
+    </xsl:if>
+    <xsl:if test="count(. | $mirrorers) = count($mirrorers)">
+      <xsl:value-of select="concat('&#9;&#9;mirrored: ', normalize-space(mirror) = 'right', ', // drawn the other way round, as it last went ', normalize-space(mirror), '&#10;')" />
     </xsl:if>
     <xsl:if test="count(. | $aging) = count($aging)"><xsl:text>&#9;&#9;age: 0, // how long, for the picture it shows&#10;</xsl:text></xsl:if>
     <xsl:if test="acceleration">
@@ -1490,7 +1504,7 @@ function key(code, pressed) {
       </xsl:for-each>
       <xsl:text>&#10;</xsl:text>
     </xsl:if>
-    <xsl:if test="$timed or $state-timers or $scene-timers or $timed-lanes or $timed-cells or $once-owners or $animated-squads or $animated-grids or $room-timers or $crowds[timers or group/timers or animation] or $fired-once or $ground-maps/group/timers">
+    <xsl:if test="$timed or $state-timers or $scene-timers or $timed-lanes or $timed-cells or $once-owners or $animated-squads or $animated-grids or $room-timers or $crowds[timers or group/timers or animation] or $fired-once or $ground-maps/group/timers or $stack-lists[animation]">
       <xsl:text>&#9;// the timers: each, as often as the time owes it&#10;</xsl:text>
       <xsl:for-each select="$timed | $played[timers/timer[every]]">
         <xsl:call-template name="timer-lines" />
@@ -1498,6 +1512,7 @@ function key(code, pressed) {
       <xsl:call-template name="scene-timer-lines" />
       <xsl:call-template name="room-timer-lines" />
       <xsl:call-template name="crowd-timer-lines" />
+      <xsl:call-template name="stack-timer-lines" />
       <xsl:for-each select="$once-timers">
         <xsl:call-template name="once-timer-lines" />
       </xsl:for-each>
@@ -1619,7 +1634,14 @@ function key(code, pressed) {
       <xsl:value-of select="concat('&#9;&#9;const share = Math.min(elapsed, ', $thing, '.airTime) / ', $seconds, ';&#10;')" />
       <xsl:value-of select="concat('&#9;&#9;', $thing, '.position.x += ', $thing, '.hop.x * share;&#10;')" />
       <xsl:value-of select="concat('&#9;&#9;', $thing, '.position.y += ', $thing, '.hop.y * share;&#10;')" />
-      <xsl:value-of select="concat('&#9;&#9;', $thing, '.airTime -= elapsed;&#10;&#9;}&#10;')" />
+      <xsl:value-of select="concat('&#9;&#9;', $thing, '.airTime -= elapsed;&#10;')" />
+      <xsl:if test="count(. | $arcing) = count($arcing)">
+        <xsl:value-of select="concat('&#9;&#9;const flown = 1 - Math.max(', $thing, '.airTime, 0) / ', $seconds, '; // how far through the hop&#10;')" />
+        <xsl:value-of select="concat('&#9;&#9;', $thing, '.altitude = 4 * ')" />
+        <xsl:call-template name="value"><xsl:with-param name="node" select="actions/action/hop/arc" /><xsl:with-param name="self" select="." /></xsl:call-template>
+        <xsl:text> * flown * (1 - flown);&#10;</xsl:text>
+      </xsl:if>
+      <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:for-each>
     <xsl:for-each select="$aloft">
       <!-- in the air: rising less each step by its fall, bouncing where it
@@ -1692,6 +1714,7 @@ function key(code, pressed) {
         <xsl:call-template name="fired-meetings" />
       </xsl:for-each>
       <xsl:call-template name="crowd-meetings" />
+      <xsl:call-template name="stack-meetings" />
       <xsl:for-each select="$grid-squads">
         <xsl:call-template name="squad-grid-meetings" />
       </xsl:for-each>
@@ -1816,9 +1839,12 @@ function key(code, pressed) {
         <!-- a timer of words waiting to be shown runs only while they are -->
         <xsl:when test="(count($object | $word-things) = count($word-things) and $object/waiting) or @sprite or ($object and count($object | $roomed) = count($roomed))">
           <!-- one of a look, only while it shows it; one of a thing in a room, only while that is where the hero is -->
-          <xsl:value-of select="concat('&#9;if (', $thing, 'inPlay')" />
+          <xsl:variable name="lasting" select="@sprite and $object and count($object | $dying) != count($dying)" />
+          <xsl:text>&#9;if (</xsl:text>
+          <xsl:if test="not($lasting)"><xsl:value-of select="concat($thing, 'inPlay')" /></xsl:if>
           <xsl:if test="@sprite">
-            <xsl:value-of select="concat(' &amp;&amp; ', $thing, 'look === ')" />
+            <xsl:if test="not($lasting)"> &amp;&amp; </xsl:if>
+            <xsl:value-of select="concat($thing, 'look === ')" />
             <xsl:call-template name="look-name"><xsl:with-param name="object" select="$object" /><xsl:with-param name="look" select="@sprite" /></xsl:call-template>
           </xsl:if>
           <xsl:text>) {&#10;&#9;</xsl:text>
@@ -2714,12 +2740,12 @@ function key(code, pressed) {
   <xsl:template name="object-meetings">
     <xsl:param name="thing"><xsl:call-template name="object-name" /></xsl:param>
     <xsl:variable name="object" select="." />
-    <xsl:variable name="touches" select="collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired) or @class = $squads/@class or @class = $loose-grids/@class][not(@class = $map-lists/@class)][not(@by or @hitbox or collision)]" />
+    <xsl:variable name="touches" select="collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired) or @class = $squads/@class or @class = $loose-grids/@class][not(@class = $map-lists/@class)][not(@class = ($stack-lists | $stack-lists/group)/@class)][not(@by or @hitbox or collision)]" />
     <xsl:variable name="all">
       <xsl:if test="count(. | $boxed) = count($boxed)">
         <xsl:call-template name="boxed-meetings"><xsl:with-param name="thing" select="$thing" /></xsl:call-template>
       </xsl:if>
-      <xsl:if test="count(. | $hitboxed) = count($hitboxed) and count(. | $boxed) != count($boxed)">
+      <xsl:if test="count(. | $hitboxed) = count($hitboxed) and count(. | $boxed) != count($boxed) and ($touches or $grids[(collisions | group/collisions)/collision/@object = $object/@name])">
         <xsl:value-of select="concat('&#9;const ', $thing, 'Body = ')" />
         <xsl:call-template name="body"><xsl:with-param name="thing" select="$thing" /></xsl:call-template>
         <xsl:text>;&#10;</xsl:text>
@@ -2752,6 +2778,13 @@ function key(code, pressed) {
             <xsl:if test="count(. | $fliers) = count($fliers)"><xsl:value-of select="concat(' &amp;&amp; ', $thing, '.airTime &lt;= 0')" /></xsl:if>
             <xsl:text>)</xsl:text>
           </xsl:with-param>
+          <xsl:with-param name="text" select="$all" />
+        </xsl:call-template>
+      </xsl:when>
+      <!-- in the air, it touches nothing -->
+      <xsl:when test="count(. | $fliers) = count($fliers) and normalize-space($all) != ''">
+        <xsl:call-template name="wrapped">
+          <xsl:with-param name="header" select="concat('if (', $thing, '.airTime &lt;= 0)')" />
           <xsl:with-param name="text" select="$all" />
         </xsl:call-template>
       </xsl:when>
@@ -2976,6 +3009,8 @@ function key(code, pressed) {
               <xsl:text>if (</xsl:text>
               <!-- in rooms, one out of play is touched by nothing -->
               <xsl:if test="$rooms and $others[count(. | $dying) = count($dying)]"><xsl:value-of select="concat($other, '.inPlay &amp;&amp; ')" /></xsl:if>
+              <!-- nor one in the air -->
+              <xsl:if test="$others[count(. | $fliers) = count($fliers)] and count($object | $shaped) != count($shaped)"><xsl:value-of select="concat('!(', $other, '.airTime &gt; 0) &amp;&amp; ')" /></xsl:if>
               <xsl:call-template name="touch-test"><xsl:with-param name="object" select="$object" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="other" select="$other" /></xsl:call-template>
               <xsl:text>)</xsl:text>
             </xsl:with-param>
@@ -3574,6 +3609,14 @@ function pixels(rows, x, y, width, height, colors = { rest: "white", letters: {}
 }
 </xsl:text>
     </xsl:if>
+    <xsl:if test="$mirrorers">
+      <xsl:text>
+// A picture's rows the other way round when `mirror`, as they are when not.
+function mirroredIf(mirror, rows) {
+	return mirror ? rows.map((row) =&gt; [...row].reverse().join("")) : rows;
+}
+</xsl:text>
+    </xsl:if>
     <xsl:if test="$pictures and not($painted)">
       <xsl:text>
 // The lit pixels of a picture's rows over the box at x, y, width by height.
@@ -3740,7 +3783,7 @@ addEventListener("pagehide", keep);
         <xsl:text>, letters: {</xsl:text>
         <xsl:for-each select="exsl:node-set($colors)/letter">
           <xsl:if test="position() &gt; 1">,</xsl:if>
-          <xsl:value-of select="concat(' ', @char, ': ')" />
+          <xsl:call-template name="letter-key" />
           <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(.)" /></xsl:call-template>
         </xsl:for-each>
         <xsl:text> } } },&#10;</xsl:text>
@@ -3770,7 +3813,7 @@ addEventListener("pagehide", keep);
         <xsl:text>, letters: {</xsl:text>
         <xsl:for-each select="$colors[@char]">
           <xsl:if test="position() &gt; 1">,</xsl:if>
-          <xsl:value-of select="concat(' ', @char, ': ')" />
+          <xsl:call-template name="letter-key" />
           <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(.)" /></xsl:call-template>
         </xsl:for-each>
         <xsl:text> } };&#10;</xsl:text>
@@ -3943,7 +3986,10 @@ function draw() {
         <xsl:call-template name="room-map-draw-lines" />
       </xsl:when>
       <xsl:when test="self::map">
-        <xsl:call-template name="map-draw-lines" />
+        <xsl:choose>
+          <xsl:when test="count(. | $stacks) = count($stacks)"><xsl:call-template name="stack-draw-lines" /></xsl:when>
+          <xsl:otherwise><xsl:call-template name="map-draw-lines" /></xsl:otherwise>
+        </xsl:choose>
       </xsl:when>
       <xsl:when test="count(. | $crowds) = count($crowds)">
         <xsl:call-template name="crowd-draw-lines" />
@@ -4142,6 +4188,30 @@ function draw() {
         </xsl:choose>
       </xsl:when>
       <xsl:when test="count(. | $posing) = count($posing)"><xsl:call-template name="pose-drawing" /></xsl:when>
+      <xsl:when test="count(. | $looping-looks) = count($looping-looks)">
+        <!-- the pictures of its look's animation in turn, by how long it has shown it -->
+        <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
+        <xsl:variable name="frame" select="concat($thing, 'Frame')" />
+        <line>
+          <xsl:value-of select="concat('const ', $frame, ' = ')" />
+          <xsl:for-each select="animation">
+            <xsl:if test="position() &lt; last()">
+              <xsl:value-of select="concat($thing, '.look === &quot;', @name, '&quot; ? ')" />
+            </xsl:if>
+            <xsl:value-of select="concat('Math.floor(', $thing, '.age / ')" />
+            <xsl:call-template name="value"><xsl:with-param name="node" select="seconds" /><xsl:with-param name="self" select="$object" /><xsl:with-param name="wrap" select="4" /></xsl:call-template>
+            <xsl:value-of select="concat(') % ', count(frame))" />
+            <xsl:if test="position() &lt; last()"> : </xsl:if>
+          </xsl:for-each>
+          <xsl:text>;</xsl:text>
+        </line>
+        <xsl:variable name="frames">
+          <xsl:for-each select="animation/frame">
+            <look test="{$thing}.look === &quot;{../@name}&quot; &amp;&amp; {$frame} === {count(preceding-sibling::frame)}" at="{count(../../sprite[@name = current()/@sprite]/preceding-sibling::sprite) + 1}" />
+          </xsl:for-each>
+        </xsl:variable>
+        <line><xsl:call-template name="pixels-call"><xsl:with-param name="looks" select="exsl:node-set($frames)/look" /><xsl:with-param name="thing" select="$thing" /></xsl:call-template></line>
+      </xsl:when>
       <xsl:when test="count(. | $flapping) = count($flapping)">
         <!-- its pictures in turn, by how long it has been about -->
         <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
@@ -4307,10 +4377,13 @@ function draw() {
       <xsl:when test="$turned">turned(</xsl:when>
       <xsl:otherwise>pixels(</xsl:otherwise>
     </xsl:choose>
+    <xsl:variable name="mirrored" select="count($object | $mirrorers) = count($mirrorers)" />
+    <xsl:if test="$mirrored"><xsl:value-of select="concat('mirroredIf(', $thing, '.mirrored, ')" /></xsl:if>
     <xsl:choose>
       <xsl:when test="$rows != ''"><xsl:value-of select="$rows" /></xsl:when>
       <xsl:otherwise><xsl:call-template name="look-choice"><xsl:with-param name="looks" select="$looks" /><xsl:with-param name="part" select="'picture'" /><xsl:with-param name="object" select="$object" /><xsl:with-param name="ordered" select="$ordered" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
+    <xsl:if test="$mirrored">)</xsl:if>
     <xsl:choose>
       <xsl:when test="$turned">
         <!-- about its middle, the picture its own size -->
@@ -4320,6 +4393,8 @@ function draw() {
         <xsl:value-of select="concat(', ', $thing, '.position.x + ', $thing, '.size.x / 2, ', $thing, '.position.y + ', $thing, '.size.y / 2, ', $width, ', ', $height, ', ')" />
         <xsl:call-template name="heading-of"><xsl:with-param name="thing" select="$object" /><xsl:with-param name="named" select="$thing" /></xsl:call-template>
       </xsl:when>
+      <!-- drawn up off its way, as high as it is -->
+      <xsl:when test="count($object | $arcing) = count($arcing)"><xsl:value-of select="concat(', ', $thing, '.position.x, ', $thing, '.position.y - ', $thing, '.altitude, ', $thing, '.size.x, ', $thing, '.size.y')" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat(', ', $box)" /></xsl:otherwise>
     </xsl:choose>
     <xsl:choose>
@@ -4353,7 +4428,7 @@ function draw() {
               <xsl:text>, letters: {</xsl:text>
               <xsl:for-each select="$own[@char] | $bitmap/color[@char][not(@char = $own/@char)]">
                 <xsl:if test="position() &gt; 1">,</xsl:if>
-                <xsl:value-of select="concat(' ', @char, ': ')" />
+                <xsl:call-template name="letter-key" />
                 <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(.)" /></xsl:call-template>
               </xsl:for-each>
               <xsl:text> } }</xsl:text>

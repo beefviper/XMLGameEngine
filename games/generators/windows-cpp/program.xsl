@@ -65,7 +65,8 @@
       [@name = ($everything | $fired)/sprite/bitmap/@from or @name = $everything/parent::group/sprite/bitmap/@from
         or @name = $grids[count(. | $looked-grids) != count($looked-grids)]/sprite/bitmap/@from or @name = $marching/row/sprite/bitmap/@from
         or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from
-        or @name = $states/objects/group[not(member)][columns or rows][count(. | $grids) != count($grids)]/sprite/bitmap/@from]
+        or @name = $states/objects/group[not(member)][columns or rows][count(. | $grids) != count($grids)]/sprite/bitmap/@from
+        or @name = $stack-lists/sprite/bitmap/@from]
       [not(@name = $posing/sprite[position() &gt; 1]/bitmap/@from) or @name = ($everything[count(. | $posing) != count($posing)] | $fired | $posing/sprite[1] | $pose-colored/sprite)/descendant-or-self::sprite/bitmap/@from]" />
   <!-- Pictures drawn in colours: a palette a picture, or a grid's by look. -->
   <xsl:variable name="painted" select="boolean($colored-pictures | $looked-grids)" />
@@ -335,6 +336,18 @@ namespace
     </xsl:if>
     <xsl:call-template name="map-place-functions" />
     <xsl:call-template name="map-look-functions" />
+    <xsl:if test="$mirrorers">
+      <xsl:text>
+	// A picture's rows the other way round when `mirror`, as they are when not.
+	std::vector&lt;std::string&gt; mirroredIf(bool mirror, const std::vector&lt;std::string&gt;&amp; rows)
+	{
+		if (!mirror) { return rows; }
+		std::vector&lt;std::string&gt; mirrored;
+		for (const std::string&amp; row : rows) { mirrored.emplace_back(row.rbegin(), row.rend()); }
+		return mirrored;
+	}
+</xsl:text>
+    </xsl:if>
     <xsl:if test="$colored-pictures">
       <xsl:call-template name="palettes" />
     </xsl:if>
@@ -431,10 +444,19 @@ int main(</xsl:text>
     <xsl:if test="$texts-drawn">int, char* argv[]</xsl:if>
     <xsl:text>)
 {
-	sf::RenderWindow window(sf::VideoMode({ static_cast&lt;unsigned&gt;(windowWidth), static_cast&lt;unsigned&gt;(windowHeight) }), </xsl:text>
+	sf::RenderWindow window(sf::VideoMode({ static_cast&lt;unsigned&gt;(windowWidth</xsl:text>
+    <xsl:if test="/game/window/scale"> * windowScale</xsl:if>
+    <xsl:text>), static_cast&lt;unsigned&gt;(windowHeight</xsl:text>
+    <xsl:if test="/game/window/scale"> * windowScale</xsl:if>
+    <xsl:text>) }), </xsl:text>
     <xsl:call-template name="string"><xsl:with-param name="text" select="$title" /></xsl:call-template>
     <xsl:text>);
-	window.setFramerateLimit(</xsl:text>
+</xsl:text>
+    <xsl:if test="/game/window/scale">
+      <xsl:text>	window.setView(sf::View(sf::FloatRect({ 0, 0 }, { windowWidth, windowHeight })));
+</xsl:text>
+    </xsl:if>
+    <xsl:text>	window.setFramerateLimit(</xsl:text>
     <xsl:call-template name="framerate" />
     <xsl:text>);
 	window.setKeyRepeatEnabled(false);
@@ -443,10 +465,16 @@ int main(</xsl:text>
       <xsl:text>
 	// The font sits beside the program.
 	sf::Font font;
-	const std::filesystem::path beside = std::filesystem::path(argv[0]).parent_path() / "assets/tuffy.ttf";
-	if (!font.openFromFile(beside) &amp;&amp; !font.openFromFile("assets/tuffy.ttf"))
+	const std::filesystem::path beside = std::filesystem::path(argv[0]).parent_path() / "</xsl:text>
+    <xsl:value-of select="$font-file" />
+    <xsl:text>";
+	if (!font.openFromFile(beside) &amp;&amp; !font.openFromFile("</xsl:text>
+    <xsl:value-of select="$font-file" />
+    <xsl:text>"))
 	{
-		std::cerr &lt;&lt; "error: assets/tuffy.ttf is missing\n";
+		std::cerr &lt;&lt; "error: </xsl:text>
+    <xsl:value-of select="$font-file" />
+    <xsl:text> is missing\n";
 		return 1;
 	}
 </xsl:text>
@@ -862,6 +890,9 @@ int main(</xsl:text>
           <xsl:value-of select="concat('(', $canvas-name, ');')" />
         </line>
       </xsl:when>
+      <xsl:when test="count(. | $stacks) = count($stacks)">
+        <xsl:call-template name="stack-draw-lines" />
+      </xsl:when>
       <xsl:when test="count(. | $room-maps) = count($room-maps)">
         <xsl:call-template name="room-map-draw-lines" />
       </xsl:when>
@@ -1121,6 +1152,33 @@ int main(</xsl:text>
         <line>}</line>
       </xsl:when>
       <xsl:when test="count(. | $posing) = count($posing)"><xsl:call-template name="pose-drawing" /></xsl:when>
+      <xsl:when test="count(. | $looping-looks) = count($looping-looks)">
+        <!-- the pictures of its look's animation in turn, by how long it has shown it -->
+        <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
+        <xsl:variable name="frame" select="concat($thing, 'Frame')" />
+        <line>
+          <xsl:value-of select="concat('const int ', $frame, ' = ')" />
+          <xsl:for-each select="animation">
+            <xsl:if test="position() &lt; last()">
+              <xsl:value-of select="concat('game.', $thing, '.look == ')" />
+              <xsl:call-template name="look-name"><xsl:with-param name="object" select="$object" /><xsl:with-param name="look" select="@name" /></xsl:call-template>
+              <xsl:text> ? </xsl:text>
+            </xsl:if>
+            <xsl:value-of select="concat('static_cast&lt;int&gt;(game.', $thing, '.age / ')" />
+            <xsl:call-template name="value"><xsl:with-param name="node" select="seconds" /><xsl:with-param name="self" select="$object" /><xsl:with-param name="in" select="'game.'" /><xsl:with-param name="wrap" select="4" /></xsl:call-template>
+            <xsl:value-of select="concat(') % ', count(frame))" />
+            <xsl:if test="position() &lt; last()"> : </xsl:if>
+          </xsl:for-each>
+          <xsl:text>;</xsl:text>
+        </line>
+        <xsl:variable name="frames">
+          <xsl:for-each select="animation/frame">
+            <xsl:variable name="look"><xsl:call-template name="look-name"><xsl:with-param name="object" select="$object" /><xsl:with-param name="look" select="../@name" /></xsl:call-template></xsl:variable>
+            <look test="game.{$thing}.look == {$look} &amp;&amp; {$frame} == {count(preceding-sibling::frame)}" at="{count(../../sprite[@name = current()/@sprite]/preceding-sibling::sprite) + 1}" />
+          </xsl:for-each>
+        </xsl:variable>
+        <line><xsl:call-template name="pixels-call"><xsl:with-param name="looks" select="exsl:node-set($frames)/look" /><xsl:with-param name="thing" select="concat('game.', $thing)" /></xsl:call-template></line>
+      </xsl:when>
       <xsl:when test="count(. | $flapping) = count($flapping)">
         <!-- its pictures in turn, by how long it has been about -->
         <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
@@ -1370,10 +1428,13 @@ int main(</xsl:text>
       <xsl:when test="$texts-drawn">picture.pixels(</xsl:when>
       <xsl:otherwise>pixels(window, </xsl:otherwise>
     </xsl:choose>
+    <xsl:variable name="mirrored" select="count($object | $mirrorers) = count($mirrorers)" />
+    <xsl:if test="$mirrored"><xsl:value-of select="concat('mirroredIf(', $thing, '.mirrored, ')" /></xsl:if>
     <xsl:choose>
       <xsl:when test="$rows != ''"><xsl:value-of select="$rows" /></xsl:when>
       <xsl:otherwise><xsl:call-template name="look-choice"><xsl:with-param name="looks" select="$looks" /><xsl:with-param name="part" select="'picture'" /><xsl:with-param name="object" select="$object" /><xsl:with-param name="ordered" select="$ordered" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
+    <xsl:if test="$mirrored">)</xsl:if>
     <xsl:choose>
       <xsl:when test="$turned">
         <!-- about its middle, the picture its own size -->
@@ -1383,6 +1444,8 @@ int main(</xsl:text>
         <xsl:value-of select="concat(', ', $thing, '.position + ', $thing, '.size / 2.0f, { ', $width, ', ', $height, ' }, ')" />
         <xsl:call-template name="heading-of"><xsl:with-param name="thing" select="$object" /><xsl:with-param name="named" select="$thing" /></xsl:call-template>
       </xsl:when>
+      <!-- drawn up off its way, as high as it is -->
+      <xsl:when test="count($object | $arcing) = count($arcing)"><xsl:value-of select="concat(', ', $thing, '.position - sf::Vector2f{ 0, ', $thing, '.altitude }, ', $thing, '.size')" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat(', ', $thing, '.position, ', $thing, '.size')" /></xsl:otherwise>
     </xsl:choose>
     <xsl:if test="$colors != ''"><xsl:value-of select="concat(', ', $colors)" /></xsl:if>
@@ -1633,6 +1696,15 @@ int main(</xsl:text>
         <xsl:if test="$number &gt; 1 and $padding">
           <xsl:text> + </xsl:text>
           <xsl:choose>
+            <!-- a row with a step of its own before it -->
+            <xsl:when test="$group/row/padding/y">
+              <xsl:variable name="steps">
+                <xsl:for-each select="$group/row[@number &gt; 1 and @number &lt;= $number]">
+                  <s><xsl:value-of select="(padding/y | $padding[not(current()/padding/y)])[1]" /></s>
+                </xsl:for-each>
+              </xsl:variable>
+              <xsl:value-of select="sum(exsl:node-set($steps)/s)" />
+            </xsl:when>
             <xsl:when test="string(number($padding)) != 'NaN'"><xsl:value-of select="($number - 1) * number($padding)" /></xsl:when>
             <xsl:otherwise>
               <xsl:if test="$number &gt; 2"><xsl:value-of select="concat($number - 1, ' * ')" /></xsl:if>
@@ -2036,7 +2108,8 @@ endif()
     <xsl:text> out |
 </xsl:text>
     <xsl:if test="$texts-drawn">
-      <xsl:text>| `assets/tuffy.ttf` | the font, copied beside the program |
+      <xsl:value-of select="concat('| `', $font-file, '` | the font, copied beside the program |')" />
+      <xsl:text>
 </xsl:text>
     </xsl:if>
     <xsl:text>| `LICENSE` | the licence (MIT) |

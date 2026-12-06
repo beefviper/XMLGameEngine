@@ -44,6 +44,7 @@
   <xsl:include href="../windows-cpp/rooms.xsl" />
   <xsl:include href="ways.xsl" />
   <xsl:include href="crowds.xsl" />
+  <xsl:include href="stacks.xsl" />
   <xsl:include href="mazes.xsl" />
   <xsl:include href="lights.xsl" />
   <xsl:include href="homing.xsl" />

@@ -206,6 +206,8 @@
           <xsl:when test="$timer/../parent::state and $timer/*[not(self::every or self::after)][1][self::reveal] and $grids/group[@name = $timer/reveal[1]/@object]"><xsl:value-of select="$grids/group[@name = $timer/reveal[1]/@object]/../@name" /></xsl:when>
           <xsl:when test="($timer/../parent::state or $timer/../parent::room) and $timer/*[not(self::every or self::after)][1]/@object"><xsl:value-of select="$timer/*[not(self::every or self::after)][1]/@object" /></xsl:when>
           <xsl:when test="$timer/../parent::state">tick</xsl:when>
+          <!-- one of a thing's timers that set off actions: by the action (untilLeft) -->
+          <xsl:when test="$timer/parent::timers/parent::object and $timer/*[not(self::every or self::after)][1][self::trigger] and $timer/../timer[count(. | $timer) != 1]/*[not(self::every or self::after)][1][self::trigger]"><xsl:value-of select="$timer/trigger[1]/@action" /></xsl:when>
           <!-- a look's, ending it: until its next look (untilOpen) -->
           <xsl:when test="$timer/@sprite and $timer/*[not(self::every or self::after)][1][self::become][@sprite]"><xsl:value-of select="$timer/become[1]/@sprite" /></xsl:when>
           <xsl:otherwise><xsl:value-of select="local-name($timer/*[not(self::every)][1])" /></xsl:otherwise>

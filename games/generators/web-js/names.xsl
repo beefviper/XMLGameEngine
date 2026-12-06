@@ -126,6 +126,8 @@
           <xsl:when test="$timer/../parent::state and $timer/*[not(self::every or self::after)][1][self::reveal] and $grids/group[@name = $timer/reveal[1]/@object]"><xsl:value-of select="$grids/group[@name = $timer/reveal[1]/@object]/../@name" /></xsl:when>
           <xsl:when test="($timer/../parent::state or $timer/../parent::room) and $timer/*[not(self::every or self::after)][1]/@object"><xsl:value-of select="$timer/*[not(self::every or self::after)][1]/@object" /></xsl:when>
           <xsl:when test="$timer/../parent::state">tick</xsl:when>
+          <!-- one of a thing's timers that set off actions: by the action (untilLeft) -->
+          <xsl:when test="$timer/parent::timers/parent::object and $timer/*[not(self::every or self::after)][1][self::trigger] and $timer/../timer[count(. | $timer) != 1]/*[not(self::every or self::after)][1][self::trigger]"><xsl:value-of select="$timer/trigger[1]/@action" /></xsl:when>
           <!-- a look's, ending it: until its next look (untilOpen) -->
           <xsl:when test="$timer/@sprite and $timer/*[not(self::every or self::after)][1][self::become][@sprite]"><xsl:value-of select="$timer/become[1]/@sprite" /></xsl:when>
           <xsl:otherwise><xsl:value-of select="local-name($timer/*[not(self::every)][1])" /></xsl:otherwise>
@@ -189,13 +191,24 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- " r: " in a palette's letters, the letter in quotes when it is not one
+       a name can be: " "#": ". -->
+  <xsl:template name="letter-key">
+    <xsl:variable name="plain" select="translate(@char, 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_', '') = ''" />
+    <xsl:choose>
+      <xsl:when test="$plain"><xsl:value-of select="concat(' ', @char, ': ')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat(' &quot;', @char, '&quot;: ')" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <!-- A words' style is called by its name, with Style after it where one of
-       a map's lists' actions has that name: flagStyle beside flag(square). -->
+       a map's lists' actions or the page's drawing functions has that name:
+       flagStyle beside flag(square), textStyle beside text(). -->
   <xsl:template name="style-name">
     <xsl:param name="style" />
     <xsl:if test="string($style) != ''">
       <xsl:call-template name="camel"><xsl:with-param name="name" select="$style" /></xsl:call-template>
-      <xsl:if test="$map-lists/actions/action[@name = $style]">Style</xsl:if>
+      <xsl:if test="$map-lists/actions/action[@name = $style] or contains(' text box measure pixels ', concat(' ', $style, ' '))">Style</xsl:if>
     </xsl:if>
   </xsl:template>
 

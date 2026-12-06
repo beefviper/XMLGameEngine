@@ -564,3 +564,18 @@ Each is an idea, to be weighed when the game that needs it is written out.
 
 - **The haze is two looks.** The grid's frames and the even rows' frames are the same pictures from another start, so a cell keeps one look and every cell swaps on one timer; nothing counts frames.
 - **The comb is the map's own cells, moving.** A map that only stood (Speedway's walls) is drawn tile by tile from its rows; one whose cells move is drawn from its list, where each cell is now.
+
+## What Cube Hop added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A map of blocks that stand, and balloons beside them | `blocks` and `balloons` from the rows, each with its look; a block knows whether it is of the bottom |
+| `<hop direction="down-right">` with `<x>`, `<y>`, `<seconds>` and `<arc>` | `hop(pip, { across, down }, flight)`, and `pip.altitude` up off the straight line while `pip.airTime` lasts |
+| A meeting with the stack, and a `<hitbox>` at the feet | met once each landing (`pip.metAt`), a block where its solid pixels are under `inset(pip, 4, 12, 4, 0)` |
+| Rules nested inside a rule on the stack | `if` inside `if`, on the block's look, on whether it is of the bottom, and on the game's numbers |
+| `<hunt>` with a `<hop>` | `hop(hornet, nearestHop(hornet, pip, across, down), bounce)`: the diagonal landing nearest |
+| `<mirror>left</mirror>` | `pip.mirrored` set by the way it went, and `mirroredIf(pip.mirrored, rows)` when drawn |
+| Named `<animation>`s as looks | the look's frame by `age`, set back to 0 at each `<become>` |
+
+- **Nothing flies through.** A thing in the air meets nothing, and nothing meets it: the hornet and Pip pass each other mid-hop.
+- **The page has no font file.** The C++ writes the game's font beside the program; the page draws its words in the browser's own sans-serif, so it stays one file.

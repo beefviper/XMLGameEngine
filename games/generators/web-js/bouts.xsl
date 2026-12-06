@@ -326,7 +326,7 @@
       <xsl:text>, letters: {</xsl:text>
       <xsl:for-each select="$bitmap/color[@char]">
         <xsl:if test="position() &gt; 1">,</xsl:if>
-        <xsl:value-of select="concat(' ', @char, ': ')" />
+        <xsl:call-template name="letter-key" />
         <xsl:variable name="own" select="$sprite/bitmap/color[@char = current()/@char]" />
         <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space($own | current()[not($own)])" /></xsl:call-template>
       </xsl:for-each>

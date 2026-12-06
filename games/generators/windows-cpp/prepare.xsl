@@ -74,7 +74,8 @@
           or $game/game/states/state/objects/group[member][waiting]
           or $game//object/timers/timer[@sprite][after][become[not(@object)][@sprite != ../@sprite]]
           or $game/game/objects/group[member]/timers/timer[@sprite][after][become[not(@object)][@sprite != ../@sprite]]
-          or $game/game/states/state/objects/map[not(cells or room)][object[@char]]">
+          or $game/game/states/state/objects/map[not(cells or room)][object[@char]]
+          or $game//object/collisions/hitbox[rectangle and position]">
         <xsl:variable name="once"><xsl:apply-templates select="$game/node()" /></xsl:variable>
         <xsl:call-template name="plainer">
           <xsl:with-param name="game" select="exsl:node-set($once)" />
@@ -363,6 +364,21 @@
         </xsl:apply-templates>
       </xsl:copy>
     </xsl:if>
+  </xsl:template>
+  <!-- A hitbox given as a box at a place in the picture: the same, pulled
+       in from the picture's sides. -->
+  <xsl:template match="object/collisions/hitbox[rectangle and position and not(@* or *[not(self::rectangle or self::position)])]">
+    <xsl:variable name="size"><xsl:call-template name="look-size"><xsl:with-param name="sprite" select="../../sprite[1]" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="width"><xsl:call-template name="folded-in"><xsl:with-param name="node" select="rectangle/width" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="height"><xsl:call-template name="folded-in"><xsl:with-param name="node" select="rectangle/height" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="x"><xsl:call-template name="folded-in"><xsl:with-param name="node" select="position/x" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="y"><xsl:call-template name="folded-in"><xsl:with-param name="node" select="position/y" /></xsl:call-template></xsl:variable>
+    <hitbox>
+      <left><xsl:value-of select="$x" /></left>
+      <top><xsl:value-of select="$y" /></top>
+      <right><xsl:value-of select="substring-before($size, ' ') - $x - $width" /></right>
+      <bottom><xsl:value-of select="substring-after($size, ' ') - $y - $height" /></bottom>
+    </hitbox>
   </xsl:template>
   <!-- A look's width and height, a space between, worked out of the
        game's numbers: a box's, or a picture's rows times its scale. -->

@@ -111,6 +111,11 @@
        tile that is a surface (its drag and grip) or a wall things meet,
        the walls a list made from the rows (Speedway's track) -->
   <xsl:variable name="ground-maps" select="$states/objects/map[not(cells)][not(room)][group][not(object)][not(group[not(@char) or string-length(@char) != 1 or count(sprite) != 1 or not(sprite/rectangle/color) or group or member or *[not(self::sprite or self::surface or self::collisions or self::velocity or self::timers)] or (surface and collisions) or not(surface or collisions)])]" />
+  <!-- maps of pieces that look: each group a list the rows make, a piece
+       its own size in the middle of its tile, of looks, kinds by letter
+       and rules of its own (Cube Hop's stack) -->
+  <xsl:variable name="stacks" select="$states/objects/map[not(cells)][not(room)][group][not(object)][count(. | $ground-maps) != count($ground-maps)]" />
+  <xsl:variable name="stack-lists" select="$stacks/group" />
   <!-- things that fly a path round and round, facing the way they go -->
   <xsl:variable name="followers" select="$things[timers/timer[every]/follow]" />
   <!-- things with a wheel's grip, and the ground's under them -->
@@ -152,6 +157,13 @@
        change (<stepped />), turning as one (<lockstep />). Their own
        pictures are the steps of the march; rows by number may give them
        others, a look a row. -->
+  <!-- The font the words are drawn in: the styles' own, or one of ours. -->
+  <xsl:variable name="font-file">
+    <xsl:choose>
+      <xsl:when test="/game/styles/style/font"><xsl:value-of select="normalize-space(/game/styles/style/font)" /></xsl:when>
+      <xsl:otherwise>assets/tuffy.ttf</xsl:otherwise>
+    </xsl:choose>
+  </xsl:variable>
   <xsl:variable name="marching" select="$grids[not(group)][animation/stepped and collisions/lockstep]" />
 
   <!-- Grids whose cells look more than one way: by kind, or by looks of
@@ -187,7 +199,7 @@
       or @name = $grids/descendant::bitmap/@from or @name = $cell-maps/*/sprite/bitmap/@from
       or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from
       or @name = $states/objects/group[not(member)][columns or rows][count(. | $grids) != count($grids)]/sprite/bitmap/@from
-      or @name = $crowds/sprite/bitmap/@from]" />
+      or @name = $crowds/sprite/bitmap/@from or @name = $stack-lists/sprite/bitmap/@from]" />
 
   <!-- Rows of words: a group of texts, a row's words each. -->
   <xsl:variable name="text-rows" select="$states/objects/group[not(member)][sprite/text or row/sprite/text]" />
@@ -440,12 +452,21 @@
   <xsl:variable name="aloft" select="$things[altitude]" />
   <xsl:variable name="shadows" select="$things[shadow]" />
   <xsl:variable name="fliers" select="$things[actions/action/hop[seconds]]" />
+  <!-- hops on a diagonal, an <x> across and a <y> down, drawn up off their
+       way (<arc>): hop(), and what hunts by them, nearestHop() -->
+  <xsl:variable name="diagonal-hops" select="$things/actions/action/hop[x and y and seconds] | $things/timers/timer/hunt/hop" />
+  <xsl:variable name="arcing" select="$fliers[actions/action/hop/arc][not(altitude)]" />
+  <!-- things drawn the other way round as they go the other way (<mirror>) -->
+  <xsl:variable name="mirrorers" select="$things[mirror]" />
   <xsl:variable name="flapping" select="$things[(animation | parent::group/animation)[not(once)]]" />
   <!-- Things that strike poses: looks played through once (a jab, a guard),
        each back to the first look when done, the other pictures only their
        frames. Both count how long their picture has shown. -->
   <xsl:variable name="posing" select="$things[animation[@name]][not(animation[not(@name) or not(once) or then])][not(sprite[position() &gt; 1][@name = ..//become/@sprite])]" />
   <xsl:variable name="aging" select="$flapping | $posing" />
+  <!-- Things whose looks are animations that go round, one at a time (Cube
+       Hop's egg, then hornet): a look each, its pictures by its age. -->
+  <xsl:variable name="looping-looks" select="$things[count(animation[@name]) &gt; 1][not(animation[not(@name) or once or then])]" />
   <!-- Things that face the way their keys last moved them, diagonals too,
        and fire that way (Robot Halls' scout). -->
   <xsl:variable name="facers" select="$things[facing][actions/action/move][actions/action/fire]" />

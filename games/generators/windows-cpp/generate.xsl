@@ -43,6 +43,7 @@
   <xsl:include href="rooms.xsl" />
   <xsl:include href="ways.xsl" />
   <xsl:include href="crowds.xsl" />
+  <xsl:include href="stacks.xsl" />
   <xsl:include href="mazes.xsl" />
   <xsl:include href="lights.xsl" />
   <xsl:include href="homing.xsl" />
@@ -152,7 +153,7 @@ output/
       <file path="README.md" />
       <file path=".gitignore" />
       <license path="LICENSE" from="LICENSE" />
-      <xsl:if test="$texts"><asset path="assets/tuffy.ttf" /></xsl:if>
+      <xsl:if test="$texts"><asset path="{$font-file}" /></xsl:if>
     </generated>
   </xsl:template>
 

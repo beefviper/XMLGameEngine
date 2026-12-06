@@ -25,6 +25,14 @@
     </xsl:if>
   </xsl:template>
 
+  <!-- covered: bare in a rule of a stack's list, to a look of its own or a
+       named animation: block.look = "mossy"; -->
+  <xsl:template match="map/group/collisions//collision/become[@sprite and not(@object or @from or node())]" mode="covers" priority="2">
+    <xsl:if test="count(ancestor::group[1] | $stack-lists) != count($stack-lists) or not(ancestor::group[1]/sprite[@name = current()/@sprite] or ancestor::group[1]/animation[@name = current()/@sprite])">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;become&gt; to ', $quote, @sprite, $quote, ', a look it has not')" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+
   <!-- covered: bare in an action of a map's list, to a look of its own:
        crate.look = "home"; -->
   <xsl:template match="map/group/actions/action//become[@sprite and not(@object or node())]" mode="covers">
@@ -58,8 +66,8 @@
       <xsl:when test="$owner[count(. | $grids) = count($grids) or parent::group[count(. | $grids) = count($grids)]]">
         <xsl:call-template name="cell-becomes"><xsl:with-param name="cell" select="translate($who, '*', '')" /></xsl:call-template>
       </xsl:when>
-      <xsl:when test="count($owner | $squads) = count($squads)">
-        <!-- one of a squad -->
+      <xsl:when test="count($owner | $squads | $stack-lists) = count($squads | $stack-lists)">
+        <!-- one of a squad, or of a stack's list -->
         <xsl:value-of select="concat(translate($who, '*', ''), '.look = ')" />
         <xsl:call-template name="look-name"><xsl:with-param name="object" select="$owner" /><xsl:with-param name="look" select="@sprite" /></xsl:call-template>
         <xsl:text>;</xsl:text>
@@ -170,7 +178,7 @@
       <xsl:if test="$widths != '' and $look"><xsl:value-of select="concat('&#10;', $thing, '.size.x = ', $width, ';')" /></xsl:if>
       <xsl:if test="$heights != '' and $look"><xsl:value-of select="concat('&#10;', $thing, '.size.y = ', $height, ';')" /></xsl:if>
       <!-- a pose from its start -->
-      <xsl:if test="count($object | $posing) = count($posing)"><xsl:value-of select="concat('&#10;', $thing, '.age = 0;')" /></xsl:if>
+      <xsl:if test="count($object | $posing | $looping-looks) = count($posing | $looping-looks)"><xsl:value-of select="concat('&#10;', $thing, '.age = 0;')" /></xsl:if>
     </xsl:variable>
     <xsl:choose>
       <xsl:when test="@from">
