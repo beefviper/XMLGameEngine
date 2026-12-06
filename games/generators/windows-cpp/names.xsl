@@ -181,7 +181,7 @@
   <xsl:template name="fired-type">
     <xsl:param name="piece" select="." />
     <xsl:choose>
-      <xsl:when test="$piece/animation or $piece/variables/variable or $piece/timers/timer"><xsl:call-template name="type-word"><xsl:with-param name="name" select="$piece/@name" /></xsl:call-template></xsl:when>
+      <xsl:when test="$piece/animation or $piece/variables/variable or $piece/timers/timer or //spawn[@object = $piece/@name]/acceleration"><xsl:call-template name="type-word"><xsl:with-param name="name" select="$piece/@name" /></xsl:call-template></xsl:when>
       <xsl:otherwise>Thing</xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -210,6 +210,8 @@
           <xsl:when test="$timer/parent::timers/parent::object and $timer/*[not(self::every or self::after)][1][self::trigger] and $timer/../timer[count(. | $timer) != 1]/*[not(self::every or self::after)][1][self::trigger]"><xsl:value-of select="$timer/trigger[1]/@action" /></xsl:when>
           <!-- a look's, ending it: until its next look (untilOpen) -->
           <xsl:when test="$timer/@sprite and $timer/*[not(self::every or self::after)][1][self::become][@sprite]"><xsl:value-of select="$timer/become[1]/@sprite" /></xsl:when>
+          <!-- taking itself away: until it is gone (untilGone) -->
+          <xsl:when test="$timer/after and $timer/despawn[not(@* or node())]">gone</xsl:when>
           <xsl:otherwise><xsl:value-of select="local-name($timer/*[not(self::every)][1])" /></xsl:otherwise>
         </xsl:choose>
       </xsl:with-param>

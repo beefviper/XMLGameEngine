@@ -47,6 +47,9 @@
     <xsl:for-each select="$courses">
       <xsl:value-of select="concat(', its ', @name, $quote, 's walls')" />
     </xsl:for-each>
+    <xsl:for-each select="$grounds">
+      <xsl:value-of select="concat(', its ', @name, $quote, 's corners')" />
+    </xsl:for-each>
     <xsl:for-each select="$scene-placed">
       <xsl:value-of select="concat(', its ', @name, $quote, 's place')" />
     </xsl:for-each>
@@ -181,6 +184,7 @@
       <xsl:if test="position() != last()"><xsl:text> </xsl:text></xsl:if>
     </xsl:for-each>
     <xsl:text>&#10;</xsl:text>
+    <xsl:call-template name="ground-scene-row"><xsl:with-param name="scene" select="$scene" /></xsl:call-template>
     <xsl:for-each select="$courses">
       <xsl:variable name="id"><xsl:call-template name="scene-own-id"><xsl:with-param name="scene" select="$scene" /><xsl:with-param name="named" select="@name" /></xsl:call-template></xsl:variable>
       <xsl:text>&#9;&#9;</xsl:text>
@@ -224,6 +228,7 @@
   <!-- and taken as the scene starts: the walls and pieces as they are, a
        place copied, since the thing moves from it -->
   <xsl:template name="scene-own-starts">
+    <xsl:call-template name="ground-scene-starts" />
     <xsl:for-each select="$courses">
       <xsl:variable name="named"><xsl:call-template name="object-name" /></xsl:variable>
       <xsl:value-of select="concat('&#9;', $named, ' = ', $scene-one, '().', $named, ';&#10;')" />

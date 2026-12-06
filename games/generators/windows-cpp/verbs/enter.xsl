@@ -20,7 +20,7 @@
 
   <!-- covered: by a way every scene has, in an action, the scene it leads
        to put back as it started first when the ways go round -->
-  <xsl:template match="object/actions/action/enter[@way and not(@scene or node())]" mode="covers">
+  <xsl:template match="object/actions/action/enter[@way and not(@scene or node())] | state/conditions//condition/enter[@way and not(@scene or node())]" mode="covers">
     <xsl:if test="$scenes[not(ways/way[@name = current()/@way])] or ($scenes-round and not(preceding-sibling::reset[@way = current()/@way]))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;enter way=', $quote, @way, $quote, '&gt; in an action other than a way every scene has, put back first when they go round')" /></xsl:call-template>
     </xsl:if>

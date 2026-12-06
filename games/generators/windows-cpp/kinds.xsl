@@ -86,6 +86,10 @@
   <!-- Pictures of lines only drawn (Baseline's court). -->
   <xsl:variable name="line-pictures" select="$states/objects/object[sprite/line][not(collisions)]" />
   <xsl:variable name="courses" select="$scene-things[sprite/line][not(sprite/*[not(self::line)])][collisions/type = 'pixel']" />
+  <!-- grounds: a scene's own thing of one polygon, met by its pixels and
+       blown into holes: its picture filled from each scene's corners
+       (Cannon Hill's hill; grounds.xsl) -->
+  <xsl:variable name="grounds" select="$scene-things[count(sprite) = 1][sprite/polygon][count(sprite/*) = 1][collisions/type = 'pixel']" />
   <!-- scene things some later scene puts somewhere of its own: its place a
        number of the scenes' table (hole().cupPosition) -->
   <xsl:variable name="scene-placed" select="$scene-things[@name = $scenes[position() &gt; 1]/objects/object[position]/@name][count(. | $courses) != count($courses)]" />
@@ -144,7 +148,7 @@
 
   <!-- Things: rectangles or pictures that move, meet, count or are put
        somewhere, in the file's order. -->
-  <xsl:variable name="things" select="$everything[(sprite | parent::group/sprite)[1][rectangle or bitmap or circle or line or drawing or (text and ../waiting)]]
+  <xsl:variable name="things" select="$everything[(sprite | parent::group/sprite)[1][rectangle or bitmap or circle or line or drawing or polygon or (text and ../waiting)]]
       [velocity or collisions or actions or variables or timers or shadow
        or parent::group[velocity or collisions or actions or variables]
        or (@class | parent::group/@class) = $met-classes
@@ -331,7 +335,7 @@
   <xsl:variable name="scenes-again" select="boolean($scenes[last()]/ways/way[@scene = $scenes[last()]/@name][count($scenes) &gt; 1])" />
 
   <!-- whether the scenes' table holds things of each scene's own -->
-  <xsl:variable name="scene-owns" select="boolean($courses or $scene-placed or $scene-lists)" />
+  <xsl:variable name="scene-owns" select="boolean($courses or $scene-placed or $scene-lists or $grounds)" />
   <!-- posts: the list of a piece the scenes take by from= -->
   <xsl:template name="scene-list-name">
     <xsl:param name="piece" select="." />
@@ -449,6 +453,8 @@
           or $owner//*[self::set or self::inc or self::dec][@variable = $named] or $owner/actions//count[@into = $named]">live</xsl:when>
       <!-- drawn at random, and read by a rule: kept, drawn again as it starts again -->
       <xsl:when test="$variable//random and ($owner/collisions//self[normalize-space(.) = $named] or $owner/actions//self[normalize-space(.) = $named])">live</xsl:when>
+      <!-- read by a heading worked out live: kept on its record -->
+      <xsl:when test="$owner/heading[@update = 'live']//self[normalize-space(.) = $named]">live</xsl:when>
       <xsl:when test="$variable//random">start</xsl:when>
       <xsl:otherwise>constant</xsl:otherwise>
     </xsl:choose>
@@ -497,7 +503,7 @@
         or (($object/heading or $object/parent::group/heading) and $headings-change)
         or count($object | $fliers | $aging | $facers) = count($fliers | $aging | $facers)
         or $object/collisions/collision[@class]/carry or ($object/room and $object/@class = //collision[carry]/@class)
-        or $object/light or normalize-space($object/dark) = 'unseen'">yes</xsl:if>
+        or $object/light or normalize-space($object/dark) = 'unseen' or $object/sprite/polygon">yes</xsl:if>
   </xsl:template>
 
   <!-- The object a name's first part names, or its group: ball, paddle1, paddles. -->
@@ -759,6 +765,7 @@
     <xsl:param name="thing" />
     <xsl:param name="named" />
     <xsl:choose>
+      <xsl:when test="($thing/heading | $thing/parent::group/heading)[last()]/@update = 'live'"><xsl:value-of select="concat($named, '.heading()')" /></xsl:when>
       <xsl:when test="$headings-change"><xsl:value-of select="concat($named, '.heading')" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="normalize-space(($thing/heading | $thing/parent::group/heading)[last()])" /></xsl:otherwise>
     </xsl:choose>

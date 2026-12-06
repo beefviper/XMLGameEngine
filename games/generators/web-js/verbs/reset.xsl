@@ -38,7 +38,7 @@
   <xsl:template match="reset/@way" mode="covers" />
   <!-- covered: by a way in an action, just before it is entered, which
        starts it anew anyway: nothing to write -->
-  <xsl:template match="object/actions/action/reset[@way and not(@object or @scene or node())] | object/collisions/collision[not(@edge)]/reset[@way and not(@object or @scene or node())]" mode="covers">
+  <xsl:template match="object/actions/action/reset[@way and not(@object or @scene or node())] | object/collisions/collision[not(@edge)]/reset[@way and not(@object or @scene or node())] | state/conditions//condition/reset[@way and not(@object or @scene or node())]" mode="covers">
     <xsl:if test="not(following-sibling::*[1][self::enter[@way = current()/@way]])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;reset way&gt; in an action or a rule other than just before entering it'" /></xsl:call-template>
     </xsl:if>
@@ -86,7 +86,7 @@
   <xsl:template match="reset" mode="do">
     <xsl:param name="self" />
     <xsl:choose>
-      <xsl:when test="@way and (parent::action or parent::collision)" />
+      <xsl:when test="@way and (parent::action or parent::collision or (parent::condition and following-sibling::*[1][self::enter]))" />
       <xsl:when test="not(@object) and parent::action">
         <xsl:variable name="thing"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$self" /></xsl:call-template></xsl:variable>
         <xsl:value-of select="concat($thing, '.position = { ...', $thing, '.start };&#10;', $thing, '.velocity = { x: 0, y: 0 };')" />

@@ -16,7 +16,8 @@
     extension-element-prefixes="exsl">
 
   <xsl:template match="alternate" mode="do">alternate();</xsl:template>
-  <xsl:template match="pass[not(ancestor::group[turns])]" mode="do">pass();</xsl:template>
+  <xsl:template match="pass[not(ancestor::group[turns])][not(@object)]" mode="do">pass();</xsl:template>
+  <xsl:template match="pass[@object]" mode="do">giveTurn((turn + 1) % <xsl:value-of select="count($turn-takers[1]/member)" />);</xsl:template>
   <!-- what follows only once no one is left -->
   <xsl:template match="out" mode="do">if (!out()) { return; }</xsl:template>
 
@@ -69,6 +70,25 @@
   </xsl:template>
 
   <xsl:template name="turn-functions">
+    <xsl:for-each select="$turn-takers">
+      <xsl:variable name="off" select="@sprite" />
+      <xsl:value-of select="concat('&#10;// Whose turn it is of the ', @name, ', from 0: ')" />
+      <xsl:for-each select="member">
+        <xsl:if test="position() &gt; 1">, </xsl:if>
+        <xsl:value-of select="concat(@name, ' ', position() - 1)" />
+      </xsl:for-each>
+      <xsl:text>.&#10;let turn = 0;&#10;&#10;</xsl:text>
+      <xsl:value-of select="concat('// The turn to one of the ', @name, ': theirs shows its first look, the rest ', $off, '.&#10;function giveTurn(to) {&#10;&#9;turn = to;&#10;')" />
+      <xsl:for-each select="member">
+        <xsl:variable name="thing" select="$things[@name = current()/@name]" />
+        <xsl:value-of select="concat('&#9;', @name, '.look = turn === ', position() - 1, ' ? ')" />
+        <xsl:call-template name="look-name"><xsl:with-param name="object" select="$thing" /><xsl:with-param name="look" select="$thing/sprite[1]/@name" /></xsl:call-template>
+        <xsl:text> : </xsl:text>
+        <xsl:call-template name="look-name"><xsl:with-param name="object" select="$thing" /><xsl:with-param name="look" select="$off" /></xsl:call-template>
+        <xsl:text>;&#10;</xsl:text>
+      </xsl:for-each>
+      <xsl:text>}&#10;giveTurn(0);&#10;</xsl:text>
+    </xsl:for-each>
     <xsl:for-each select="$alternates">
       <xsl:variable name="players" select="player" />
       <xsl:variable name="names"><xsl:call-template name="turn-names" /></xsl:variable>

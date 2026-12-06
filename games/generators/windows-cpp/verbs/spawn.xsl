@@ -15,12 +15,12 @@
 
   <!-- covered: in an object's action, bare or at a place of its own, of a
        picture or a rectangle -->
-  <xsl:template match="object/actions/action/spawn[@object][not(node()) or (count(*) = 1 and position[x and y and count(*) = 2])] | object/timers/timer/spawn[@object][not(node()) or (count(*) = 1 and position[x and y and count(*) = 2])]" mode="covers">
+  <xsl:template match="object/actions/action/spawn[@object][not(node()) or (position[x and y and count(*) = 2] and not(*[not(self::position or self::velocity or self::acceleration)]) and not((velocity | acceleration)[not(x and y and count(*) = 2)]))] | object/timers/timer/spawn[@object][not(node()) or (count(*) = 1 and position[x and y and count(*) = 2])]" mode="covers">
     <xsl:variable name="piece" select="$fired[@name = current()/@object]" />
-    <xsl:if test="not($piece/sprite[1]/bitmap or $piece/sprite[1]/rectangle) or count(ancestor::object[1] | $things) != count($things)">
-      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;spawn&gt; of other than a picture or a rectangle, by a thing'" /></xsl:call-template>
+    <xsl:if test="not($piece/sprite[1]/bitmap or $piece/sprite[1]/rectangle or $piece/sprite[1]/circle) or count(ancestor::object[1] | $things) != count($things)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;spawn&gt; of other than a picture, a rectangle or a circle, by a thing'" /></xsl:call-template>
     </xsl:if>
-    <xsl:apply-templates select="position/*/node()" mode="covers" />
+    <xsl:apply-templates select="position/*/node() | velocity/*/node() | acceleration/*/node()" mode="covers" />
   </xsl:template>
   <!-- covered: bare, in a grid's timer: one from each cell's middle -->
   <xsl:template match="group/timers/timer/spawn[@object and not(node())]" mode="covers">
@@ -32,7 +32,7 @@
   <xsl:template match="collisions/collision[not(@edge)]/spawn[@object][not(node()) or (count(*) = 1 and count[not(*) and floor(.) = number(.)])]" mode="covers">
     <xsl:variable name="piece" select="$fired[@name = current()/@object]" />
     <xsl:variable name="owner" select="ancestor::*[self::object or self::group][1]" />
-    <xsl:if test="not($piece/sprite[1]/bitmap or $piece/sprite[1]/rectangle) or (count($owner | $things) != count($things) and count($owner | $grids | $squads | $fired) != count($grids | $squads | $fired))">
+    <xsl:if test="not($piece/sprite[1]/bitmap or $piece/sprite[1]/rectangle or $piece/sprite[1]/circle) or (count($owner | $things) != count($things) and count($owner | $grids | $squads | $fired) != count($grids | $squads | $fired))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;spawn&gt; of other than a picture or a rectangle, on a meeting of a thing, a grid or what is fired'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -147,21 +147,51 @@
       <!-- at a place of its own: one line, as an action may spawn more than one -->
       <xsl:value-of select="concat($list, '.push_back({ ')" />
       <xsl:if test="$type != 'Thing'">{ </xsl:if>
-      <xsl:call-template name="pair"><xsl:with-param name="of" select="position" /><xsl:with-param name="self" select="$piece" /></xsl:call-template>
+      <xsl:choose>
+        <!-- worked out from what spawns it, its middle there -->
+        <xsl:when test="position[x/centered//self and y/centered//self]">
+          <xsl:text>{ </xsl:text>
+          <xsl:for-each select="position/x | position/y">
+            <xsl:if test="position() &gt; 1">, </xsl:if>
+            <xsl:call-template name="value"><xsl:with-param name="node" select="centered" /><xsl:with-param name="self" select="ancestor::object[1]" /></xsl:call-template>
+            <xsl:value-of select="concat(' - ', (number(local-name() = 'x') * $width + number(local-name() = 'y') * $height) div 2)" />
+          </xsl:for-each>
+          <xsl:text> }</xsl:text>
+        </xsl:when>
+        <xsl:otherwise><xsl:call-template name="pair"><xsl:with-param name="of" select="position" /><xsl:with-param name="self" select="$piece" /></xsl:call-template></xsl:otherwise>
+      </xsl:choose>
       <xsl:text>, </xsl:text>
       <xsl:choose>
+        <xsl:when test="velocity"><xsl:call-template name="pair"><xsl:with-param name="of" select="velocity" /><xsl:with-param name="self" select="ancestor::object[1]" /></xsl:call-template></xsl:when>
         <xsl:when test="$piece/velocity"><xsl:call-template name="pair"><xsl:with-param name="of" select="$piece/velocity" /><xsl:with-param name="self" select="$piece" /></xsl:call-template></xsl:when>
         <xsl:otherwise>{}</xsl:otherwise>
       </xsl:choose>
       <xsl:value-of select="concat(', { ', $width, ', ', $height, ' }')" />
+      <xsl:if test="acceleration">
+        <xsl:text> }, </xsl:text>
+        <xsl:call-template name="pair"><xsl:with-param name="of" select="acceleration" /><xsl:with-param name="self" select="ancestor::object[1]" /></xsl:call-template>
+        <xsl:text> });</xsl:text>
+      </xsl:if>
+      <xsl:if test="not(acceleration)">
       <xsl:if test="$type != 'Thing'"> }</xsl:if>
       <xsl:text> });</xsl:text>
+      </xsl:if>
     </xsl:if>
     <xsl:if test="not(position)">
     <xsl:value-of select="concat($type, ' ', $one, ';&#10;')" />
     <xsl:value-of select="concat($one, '.size = { ', $width, ', ', $height, ' };&#10;')" />
-    <xsl:variable name="half-width"><xsl:call-template name="name-or-number"><xsl:with-param name="text" select="string($width div 2)" /></xsl:call-template></xsl:variable>
-    <xsl:variable name="half-height"><xsl:call-template name="name-or-number"><xsl:with-param name="text" select="string($height div 2)" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="half-width">
+      <xsl:choose>
+        <xsl:when test="string(number($width)) = 'NaN' and $piece/sprite[1]/circle"><xsl:call-template name="value"><xsl:with-param name="node" select="$piece/sprite[1]/circle/radius" /><xsl:with-param name="self" select="$piece" /></xsl:call-template></xsl:when>
+        <xsl:otherwise><xsl:call-template name="name-or-number"><xsl:with-param name="text" select="string($width div 2)" /></xsl:call-template></xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
+    <xsl:variable name="half-height">
+      <xsl:choose>
+        <xsl:when test="string(number($height)) = 'NaN' and $piece/sprite[1]/circle"><xsl:value-of select="$half-width" /></xsl:when>
+        <xsl:otherwise><xsl:call-template name="name-or-number"><xsl:with-param name="text" select="string($height div 2)" /></xsl:call-template></xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
     <xsl:value-of select="concat($one, '.position = { ', $from, 'position.x + ', $from, 'size.x / 2 - ', $half-width, ', ', $from, 'position.y + ', $from, 'size.y / 2 - ', $half-height, ' };&#10;')" />
     <xsl:if test="$piece/velocity">
       <xsl:value-of select="concat($one, '.velocity = ')" />

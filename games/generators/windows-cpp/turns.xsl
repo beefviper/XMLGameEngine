@@ -15,25 +15,62 @@
     extension-element-prefixes="exsl">
 
   <xsl:template match="alternate" mode="do">alternate();</xsl:template>
-  <xsl:template match="pass[not(ancestor::group[turns])]" mode="do">pass();</xsl:template>
+  <xsl:template match="pass[not(ancestor::group[turns])][not(@object)]" mode="do">pass();</xsl:template>
+  <xsl:template match="pass[@object]" mode="do">passTurn();</xsl:template>
   <!-- what follows only once no one is left -->
   <xsl:template match="out" mode="do">if (!out()) { return; }</xsl:template>
 
   <!-- the class's own -->
   <xsl:template name="turn-members">
+    <xsl:for-each select="$turn-takers">
+      <xsl:value-of select="concat('&#9;&#9;int turn{ 0 }; // whose turn it is of the ', @name, ', from 0: ')" />
+      <xsl:for-each select="member">
+        <xsl:if test="position() &gt; 1">, </xsl:if>
+        <xsl:value-of select="concat(@name, ' ', position() - 1)" />
+      </xsl:for-each>
+      <xsl:text>&#10;</xsl:text>
+    </xsl:for-each>
     <xsl:if test="$alternates">
       <xsl:value-of select="concat('&#9;&#9;std::vector&lt;', $class, '&gt; others; // the other players', $quote, ' games as they were left, the next first&#10;')" />
       <xsl:text>&#9;&#9;int player{ 0 }; // whose game this is, from 1, while players take turns&#10;</xsl:text>
     </xsl:if>
   </xsl:template>
   <xsl:template name="turn-private">
+    <xsl:if test="$turn-takers"><xsl:text>&#9;&#9;void passTurn();&#10;</xsl:text></xsl:if>
     <xsl:if test="$alternates">
       <xsl:text>&#9;&#9;void alternate();&#10;&#9;&#9;void pass();&#10;&#9;&#9;bool out();&#10;</xsl:text>
       <xsl:value-of select="concat('&#9;&#9;void bringBack(', $class, ' next);&#10;')" />
     </xsl:if>
   </xsl:template>
 
+  <!-- The turn to the next of the players on one field: the one on its
+       turn shows its first look, the rest the look off their turn. -->
+  <xsl:template name="turn-looks">
+    <xsl:param name="indent" select="'&#9;&#9;'" />
+    <xsl:variable name="off" select="@sprite" />
+    <xsl:for-each select="member">
+      <xsl:variable name="thing" select="$things[@name = current()/@name]" />
+      <xsl:value-of select="concat($indent, @name, '.look = turn == ', position() - 1, ' ? ')" />
+      <xsl:call-template name="look-name"><xsl:with-param name="object" select="$thing" /><xsl:with-param name="look" select="$thing/sprite[1]/@name" /></xsl:call-template>
+      <xsl:text> : </xsl:text>
+      <xsl:call-template name="look-name"><xsl:with-param name="object" select="$thing" /><xsl:with-param name="look" select="$off" /></xsl:call-template>
+      <xsl:text>;&#10;</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
+  <xsl:template name="turn-starts">
+    <xsl:for-each select="$turn-takers">
+      <xsl:text>&#9;&#9;turn = 0;&#10;</xsl:text>
+      <xsl:call-template name="turn-looks" />
+    </xsl:for-each>
+  </xsl:template>
+
   <xsl:template name="turn-functions">
+    <xsl:for-each select="$turn-takers">
+      <xsl:value-of select="concat('&#10;&#9;// The turn to the next of the ', @name, ', round to the first.&#10;&#9;void ', $class, '::passTurn()&#10;&#9;{&#10;')" />
+      <xsl:value-of select="concat('&#9;&#9;turn = (turn + 1) % ', count(member), ';&#10;')" />
+      <xsl:call-template name="turn-looks" />
+      <xsl:text>&#9;}&#10;</xsl:text>
+    </xsl:for-each>
     <xsl:for-each select="$alternates">
       <xsl:variable name="players" select="player" />
       <xsl:value-of select="concat('&#10;&#9;// Players take turns from here, each a game of their own as it is now.&#10;&#9;void ', $class, '::alternate()&#10;&#9;{&#10;')" />

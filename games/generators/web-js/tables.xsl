@@ -466,7 +466,7 @@ function knock(a, aMass, b, bMass</xsl:text><xsl:if test="$bouncy">, bounciness<
   <!-- The table's drawing helpers: a disc as wide as a thing's box, and
        each list's colours by look. -->
   <xsl:template name="table-draw-helpers">
-    <xsl:if test="$things/sprite/circle or $member-lists/sprite/circle or $scene-lists/sprite/circle">
+    <xsl:if test="$things/sprite/circle or $member-lists/sprite/circle or $scene-lists/sprite/circle or $fired/sprite/circle">
       <xsl:text>
 // A disc as wide as a thing's box, in its middle</xsl:text>
       <xsl:choose>

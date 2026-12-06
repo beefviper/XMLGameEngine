@@ -181,7 +181,8 @@ namespace
 		}
 </xsl:text>
       </xsl:if>
-      <xsl:if test="$cell-maps//circle or $things/sprite/circle or $member-lists/sprite/circle or $scene-lists/sprite/circle">
+      <xsl:call-template name="ground-picture-method" />
+      <xsl:if test="$cell-maps//circle or $things/sprite/circle or $member-lists/sprite/circle or $scene-lists/sprite/circle or $fired/sprite/circle">
         <xsl:text>
 		void disc(sf::Vector2f middle, float halfWidth, sf::Color color = sf::Color::White)
 		{
@@ -623,7 +624,7 @@ int main(</xsl:text>
   <!-- const sf::Color lightgrey{ 192, 192, 192 }: the colours SFML has no
        name for. -->
   <xsl:template name="color-constants">
-    <xsl:variable name="used" select="(//rectangle/color | //circle/color | //text/color | $courses/sprite/line[1]/color | $shaped/sprite/line[1]/color | $drawings/line[1]/color | $styles/color | /game/window/background | $colored-pictures/color
+    <xsl:variable name="used" select="(//rectangle/color | //circle/color | //text/color | //polygon/color | $courses/sprite/line[1]/color | $shaped/sprite/line[1]/color | $drawings/line[1]/color | $styles/color | /game/window/background | $colored-pictures/color
         | /game/styles/style[@name = $colored-pictures/@style]/color
         | /game/pictures/bitmap[@name = $looked-grids/descendant::bitmap/@from]/color | $looked-grids/descendant::bitmap/color | $things/sprite/bitmap[@from]/color | $roomed/room/color | $room-lists/room/color | $crowds//bitmap/color | /game/pictures/bitmap[@name = $crowds/sprite/bitmap/@from]/color | $skies//bitmap/color)[not(contains($basic-colors, concat('|', normalize-space(.), '|')))]" />
     <xsl:variable name="list">
@@ -845,6 +846,11 @@ int main(</xsl:text>
           <xsl:text> : </xsl:text>
         </xsl:for-each>
         <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space($sprite/rectangle/color)" /></xsl:call-template>
+      </xsl:if>
+      <!-- a circle of what is fired: its colour -->
+      <xsl:if test="$sprite/circle/color and count(. | $fired) = count($fired)">
+        <xsl:text>, </xsl:text>
+        <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space($sprite/circle/color)" /></xsl:call-template>
       </xsl:if>
     </xsl:variable>
     <xsl:choose>
@@ -1093,6 +1099,9 @@ int main(</xsl:text>
         </xsl:choose>
       </xsl:when>
       <xsl:when test="count(. | $member-lists) = count($member-lists)"><xsl:call-template name="list-draw-lines" /></xsl:when>
+      <xsl:when test="count(. | $grounds) = count($grounds)">
+        <xsl:call-template name="ground-draw-line"><xsl:with-param name="box" select="$box" /></xsl:call-template>
+      </xsl:when>
       <xsl:when test="count(. | $courses) = count($courses)">
         <xsl:call-template name="course-draw-lines"><xsl:with-param name="in" select="'game.'" /><xsl:with-param name="box" select="concat(substring-before($box, 'box('), 'line(')" /></xsl:call-template>
       </xsl:when>
@@ -1159,6 +1168,9 @@ int main(</xsl:text>
             </xsl:when>
             <xsl:when test="$sprite/rectangle">
               <line><xsl:value-of select="concat($box, $one, '.position, ', $one, '.size', $color, ');')" /></line>
+            </xsl:when>
+            <xsl:when test="$sprite/circle">
+              <line><xsl:value-of select="concat(substring-before($box, 'box('), 'disc(', $one, '.position + ', $one, '.size / 2.0f, ', $one, '.size.x / 2', $color, ');')" /></line>
             </xsl:when>
             <xsl:otherwise>
               <xsl:variable name="frames"><look at="1" /></xsl:variable>

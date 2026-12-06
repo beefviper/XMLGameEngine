@@ -595,3 +595,19 @@ Each is an idea, to be weighed when the game that needs it is written out.
 
 - **The swarm needs no scene table.** A game of one bare scene keeps no table of scenes at all: the swarm's start is the scene's start.
 - **Taking turns copies everything that is one player's.** The C++ copies the whole game object; the page names the globals that are one player's and copies them with `structuredClone` (`thisGame()`).
+
+## What Cannon Hill added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A players group of two barrels, `<seat>`s of inputs | one `Barrel` record for both; each key's action takes the barrel (`fire(Barrel& barrel)`) |
+| `<pass object>` | `turn`, and each barrel's look by whose turn it is (`passTurn()`, `giveTurn()` on the page) |
+| A heading `update="live"` | `heading()` worked out from the barrel's own numbers, never stored |
+| A `<polygon>` ground met by its pixels | the field's corners filled into rows (`filled()`), `touchingGround()` on the pixels under a shell |
+| `<hole>` in the ground | `cutHole()` clears the pixels round where the shell struck, the edge rough |
+| A spawn's `<velocity>` and `<acceleration>` | the shell's own speed and pull, the wind and the fall, added to its speed each frame |
+| `distance=` of a fired piece, `total="count"`, `sprite=` | `std::any_of` over the blasts, `blasts.size()`, and a test on the table's look |
+| `<clamp>` and `<round>` | `std::clamp` and `std::round`; `Math.min`/`Math.max` and `Math.round` on the page |
+
+- **The hill is a picture of the field's size.** Each field's corners fill it anew as the field starts, so a crater lasts only as long as its field.
+- **Shown numbers changed while a key is held are cut to whole ones.** The angle and the power grow by the time Space or W is held, and show as whole numbers.

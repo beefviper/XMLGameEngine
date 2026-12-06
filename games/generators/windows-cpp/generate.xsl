@@ -38,6 +38,7 @@
   <xsl:include href="tables.xsl" />
   <xsl:include href="tracks.xsl" />
   <xsl:include href="courses.xsl" />
+  <xsl:include href="grounds.xsl" />
   <xsl:include href="lines.xsl" />
   <xsl:include href="shapes.xsl" />
   <xsl:include href="rooms.xsl" />

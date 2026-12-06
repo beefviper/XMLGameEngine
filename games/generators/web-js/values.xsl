@@ -60,6 +60,11 @@
         <xsl:text>.</xsl:text>
         <xsl:call-template name="camel"><xsl:with-param name="name" select="normalize-space($tag)" /></xsl:call-template>
       </xsl:when>
+      <xsl:when test="$op = 'self' and normalize-space($tag) = 'heading' and $self/heading/@update = 'live'">
+        <xsl:value-of select="$in" />
+        <xsl:call-template name="object-name"><xsl:with-param name="object" select="$self" /></xsl:call-template>
+        <xsl:text>.heading()</xsl:text>
+      </xsl:when>
       <xsl:when test="$op = 'self'">
         <xsl:call-template name="name-or-number">
           <xsl:with-param name="text" select="concat($self/@name, '.', normalize-space($tag))" />
@@ -162,6 +167,23 @@
           <xsl:call-template name="value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
         </xsl:for-each>
         <xsl:text>)</xsl:text>
+      </xsl:when>
+      <xsl:when test="$op = 'round'">
+        <xsl:text>Math.round(</xsl:text>
+        <xsl:call-template name="value"><xsl:with-param name="node" select="$tag/value" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
+        <xsl:text>)</xsl:text>
+      </xsl:when>
+      <!-- kept between two: Math.min(Math.max(barrel1.elevation, 0), 90) -->
+      <xsl:when test="$op = 'clamp'">
+        <xsl:if test="$tag/atmost">Math.min(</xsl:if>
+        <xsl:if test="$tag/atleast">Math.max(</xsl:if>
+        <xsl:call-template name="value"><xsl:with-param name="node" select="$tag/value" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
+        <xsl:for-each select="$tag/atleast | $tag/atmost">
+          <xsl:sort select="number(self::atmost)" data-type="number" />
+          <xsl:text>, </xsl:text>
+          <xsl:call-template name="value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
+          <xsl:text>)</xsl:text>
+        </xsl:for-each>
       </xsl:when>
       <xsl:when test="$op = 'ceiling'">
         <xsl:text>Math.ceil(</xsl:text>

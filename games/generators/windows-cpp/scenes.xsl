@@ -47,6 +47,9 @@
     <xsl:for-each select="$courses">
       <xsl:value-of select="concat(', its ', @name, $quote, 's walls')" />
     </xsl:for-each>
+    <xsl:for-each select="$grounds">
+      <xsl:value-of select="concat(', its ', @name, $quote, 's corners')" />
+    </xsl:for-each>
     <xsl:for-each select="$scene-placed">
       <xsl:value-of select="concat(', its ', @name, $quote, 's place')" />
     </xsl:for-each>
@@ -321,6 +324,7 @@
        walls, where its thing of the first scene is, and its pieces of each
        list, each its own or the one its scene is from='s. -->
   <xsl:template name="scene-own-fields">
+    <xsl:call-template name="ground-scene-fields" />
     <xsl:for-each select="$courses">
       <xsl:text>&#9;&#9;std::vector&lt;Wall&gt; </xsl:text>
       <xsl:call-template name="object-name" />
@@ -346,6 +350,7 @@
       <xsl:if test="position() != last()"><xsl:text> </xsl:text></xsl:if>
     </xsl:for-each>
     <xsl:text>&#10;</xsl:text>
+    <xsl:call-template name="ground-scene-row"><xsl:with-param name="scene" select="$scene" /></xsl:call-template>
     <xsl:for-each select="$courses">
       <xsl:variable name="id"><xsl:call-template name="scene-own-id"><xsl:with-param name="scene" select="$scene" /><xsl:with-param name="named" select="@name" /></xsl:call-template></xsl:variable>
       <xsl:value-of select="concat('&#9;&#9;&#9;{ // ', @name, '&#10;')" />
@@ -384,6 +389,7 @@
   </xsl:template>
   <!-- and taken as the scene starts -->
   <xsl:template name="scene-own-starts">
+    <xsl:call-template name="ground-scene-starts" />
     <xsl:for-each select="$courses">
       <xsl:variable name="named"><xsl:call-template name="object-name" /></xsl:variable>
       <xsl:value-of select="concat('&#9;&#9;', $named, ' = ', $scene-one, '().', $named, ';&#10;')" />

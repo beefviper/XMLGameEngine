@@ -69,14 +69,15 @@
           or $game//scenes[not(scene/ways/way[not(@name = 'next' or @name = 'again')])]/scene/objects/object[sprite][@name = $game/game/objects/object[count(sprite) = 1][not(sprite/@name)]/@name]
           or $game/game/states/state/objects/object[@from = $game/game/objects/object/@name]
           or $game/game/objects/object[@from = $game/game/objects/object[not(@from)]/@name]
-          or $game//object[sprite[2]][not(animation)]/actions/action//become[@sprite][not(@object)]
+          or $game//object[sprite[2]][not(animation)][not(@name = $game/game/states/state/objects/group[member][turns]/@from)]/actions/action//become[@sprite][not(@object)]
           or $game/game/pictures/drawing/line/*/*[*]
           or $game/game/states/state/objects/group[member][waiting]
           or $game//object/timers/timer[@sprite][after][become[not(@object)][@sprite != ../@sprite]]
           or $game/game/objects/group[member]/timers/timer[@sprite][after][become[not(@object)][@sprite != ../@sprite]]
           or $game/game/states/state/objects/map[not(cells or room)][object[@char]]
           or $game//object/collisions/hitbox[rectangle and position]
-          or $game/game/states/state[@from][not(scenes)]">
+          or $game/game/states/state[@from][not(scenes)]
+          or $game/game/states/state/objects/group[@from = $game/game/objects/object/@name][member][turns]">
         <xsl:variable name="once"><xsl:apply-templates select="$game/node()" /></xsl:variable>
         <xsl:call-template name="plainer">
           <xsl:with-param name="game" select="exsl:node-set($once)" />
@@ -460,7 +461,7 @@
 
   <!-- a thing of looks, no poses, taking one in its own action: that
        thing named (Putt Park's arrow) -->
-  <xsl:template match="object[sprite[2]][not(animation)]/actions/action//become[@sprite][not(@object)]">
+  <xsl:template match="object[sprite[2]][not(animation)][not(@name = /game/states/state/objects/group[member][turns]/@from)]/actions/action//become[@sprite][not(@object)]">
     <become object="{ancestor::object[1]/@name}">
       <xsl:apply-templates select="@* | node()" />
     </become>
@@ -606,8 +607,68 @@
       <xsl:with-param name="base" select="/game/objects/object[@name = current()/@from]" />
     </xsl:call-template>
   </xsl:template>
+  <!-- players from= a piece, taking turns: each member the piece, changed
+       by what it says, and the state keeps who takes turns (Cannon Hill's
+       barrels) -->
+  <xsl:template match="states/state[objects/group[@from = /game/objects/object/@name][member][turns]]">
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()" />
+      <xsl:for-each select="objects/group[@from = /game/objects/object/@name][member][turns]">
+        <turns name="{@name}">
+          <xsl:copy-of select="turns/@*" />
+          <xsl:for-each select="member"><member name="{@name}" /></xsl:for-each>
+        </turns>
+      </xsl:for-each>
+    </xsl:copy>
+  </xsl:template>
+  <!-- Keys in seats that reach the players taking turns, only from the
+       look of the one on its turn: each seat's keys reach its member, the
+       one of its number, and only that look; off its turn it never shows
+       it, so the keys reach only the one on its turn. -->
+  <xsl:template match="states/state[objects/group[@from = /game/objects/object/@name][member][turns]]/inputs[seat]">
+    <xsl:variable name="group" select="../objects/group[member][turns]" />
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()[not(self::seat)]" />
+      <xsl:for-each select="seat">
+        <xsl:variable name="member" select="$group/member[position() = current()/@number]" />
+        <xsl:variable name="seat" select="@number" />
+        <xsl:for-each select="input | ../seat[@number = current()/@from]/input">
+          <xsl:copy>
+            <xsl:copy-of select="@*" />
+            <xsl:for-each select="node()">
+              <xsl:choose>
+                <xsl:when test="self::trigger[@object = $group/@name][@from][@from != $group/turns/@sprite]">
+                  <trigger object="{$member/@name}"><xsl:copy-of select="@*[local-name() != 'object']" /></trigger>
+                </xsl:when>
+                <!-- a seat's pad: the pad of its number -->
+                <xsl:when test="self::button[starts-with(normalize-space(.), 'pad.')]">
+                  <button><xsl:value-of select="concat('pad', $seat, '.', substring-after(normalize-space(.), 'pad.'))" /></button>
+                </xsl:when>
+                <xsl:otherwise><xsl:copy-of select="." /></xsl:otherwise>
+              </xsl:choose>
+            </xsl:for-each>
+          </xsl:copy>
+        </xsl:for-each>
+      </xsl:for-each>
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="states/state/objects/group[@from = /game/objects/object/@name][member][turns]">
+    <xsl:variable name="base" select="/game/objects/object[@name = current()/@from]" />
+    <xsl:variable name="group" select="." />
+    <xsl:for-each select="member">
+      <xsl:variable name="over">
+        <object name="{@name}">
+          <xsl:copy-of select="$group/@class" />
+          <xsl:copy-of select="node()" />
+        </object>
+      </xsl:variable>
+      <xsl:for-each select="exsl:node-set($over)/object">
+        <xsl:call-template name="merged"><xsl:with-param name="base" select="$base" /></xsl:call-template>
+      </xsl:for-each>
+    </xsl:for-each>
+  </xsl:template>
   <!-- a piece only taken by from=: what took it holds it now -->
-  <xsl:template match="game/objects/object[not(@from)][@name = /game/states/state/objects/object/@from or @name = /game/objects/object/@from][not(@name = //scenes/scene/objects/object/@name or @name = //@object)]" />
+  <xsl:template match="game/objects/object[not(@from)][@name = /game/states/state/objects/object/@from or @name = /game/states/state/objects/group/@from or @name = /game/objects/object/@from][not(@name = //scenes/scene/objects/object/@name or @name = //@object)]" />
 
   <!-- This object over $base, as the engine merges them: a look or an
        animation by name whole, a place by axis, numbers, actions and timers
@@ -626,10 +687,15 @@
           <xsl:when test="self::position or self::velocity or self::variables or self::actions or self::timers">
             <xsl:copy>
               <xsl:copy-of select="@*" />
+              <!-- in the piece's order, each its own where it says one -->
               <xsl:for-each select="*">
-                <xsl:if test="not($like/*[name() = name(current()) and string(@name) = string(current()/@name)])"><xsl:apply-templates select="." /></xsl:if>
+                <xsl:variable name="own" select="$like/*[name() = name(current()) and string(@name) = string(current()/@name)]" />
+                <xsl:choose>
+                  <xsl:when test="$own and self::variable"><xsl:apply-templates select="$own[1]" /></xsl:when>
+                  <xsl:when test="not($own)"><xsl:apply-templates select="." /></xsl:when>
+                </xsl:choose>
               </xsl:for-each>
-              <xsl:apply-templates select="$like/node()" />
+              <xsl:apply-templates select="$like/node()[not(self::variable and @name = current()/*/@name)]" />
             </xsl:copy>
           </xsl:when>
           <xsl:when test="self::collisions">

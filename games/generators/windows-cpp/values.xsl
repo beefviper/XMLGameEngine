@@ -66,6 +66,11 @@
         <xsl:text>-&gt;</xsl:text>
         <xsl:call-template name="camel"><xsl:with-param name="name" select="normalize-space($tag)" /></xsl:call-template>
       </xsl:when>
+      <xsl:when test="$op = 'self' and normalize-space($tag) = 'heading' and $self/heading/@update = 'live'">
+        <xsl:value-of select="$in" />
+        <xsl:call-template name="object-name"><xsl:with-param name="object" select="$self" /></xsl:call-template>
+        <xsl:text>.heading()</xsl:text>
+      </xsl:when>
       <xsl:when test="$op = 'self'">
         <xsl:call-template name="name-or-number">
           <xsl:with-param name="text" select="concat($self/@name, '.', normalize-space($tag))" />
@@ -170,6 +175,23 @@
         <xsl:variable name="whole"><xsl:call-template name="int-value"><xsl:with-param name="node" select="$node" /><xsl:with-param name="self" select="$self" /></xsl:call-template></xsl:variable>
         <xsl:for-each select="$tag/value">
           <xsl:if test="position() &gt; 1">, </xsl:if>
+          <xsl:call-template name="value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
+          <xsl:if test="$whole != 'yes' and not(*) and string(number(.)) != 'NaN' and not(contains(., '.'))">.0f</xsl:if>
+        </xsl:for-each>
+        <xsl:text>)</xsl:text>
+      </xsl:when>
+      <xsl:when test="$op = 'round'">
+        <xsl:text>std::round(</xsl:text>
+        <xsl:call-template name="value"><xsl:with-param name="node" select="$tag/value" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
+        <xsl:text>)</xsl:text>
+      </xsl:when>
+      <!-- kept between two: std::clamp(barrel1.elevation, 0.0f, 90.0f) -->
+      <xsl:when test="$op = 'clamp'">
+        <xsl:variable name="whole"><xsl:call-template name="int-value"><xsl:with-param name="node" select="$tag" /><xsl:with-param name="self" select="$self" /></xsl:call-template></xsl:variable>
+        <xsl:text>std::clamp(</xsl:text>
+        <xsl:call-template name="value"><xsl:with-param name="node" select="$tag/value" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
+        <xsl:for-each select="$tag/atleast | $tag/atmost">
+          <xsl:text>, </xsl:text>
           <xsl:call-template name="value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
           <xsl:if test="$whole != 'yes' and not(*) and string(number(.)) != 'NaN' and not(contains(., '.'))">.0f</xsl:if>
         </xsl:for-each>
@@ -293,6 +315,9 @@
         <xsl:variable name="named" select="normalize-space($tag)" />
         <xsl:variable name="type"><xsl:for-each select="($self/variables/variable | $self/group/variables/variable)[@name = $named][1]"><xsl:call-template name="grid-variable-type"><xsl:with-param name="grid" select="$self" /></xsl:call-template></xsl:for-each></xsl:variable>
         <xsl:if test="$type = 'int'">yes</xsl:if>
+      </xsl:when>
+      <xsl:when test="$node/self::clamp">
+        <xsl:call-template name="int-value"><xsl:with-param name="node" select="$node/value" /><xsl:with-param name="self" select="$self" /></xsl:call-template>
       </xsl:when>
       <xsl:when test="count($node/*) = 1 and ($tag/self::add or $tag/self::subtract or $tag/self::multiply or $tag/self::smallest or $tag/self::largest)">
         <xsl:variable name="unwhole">

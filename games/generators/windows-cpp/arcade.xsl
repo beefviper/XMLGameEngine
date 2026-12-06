@@ -189,6 +189,21 @@
   </xsl:template>
 
   <xsl:variable name="alternates" select="//input/alternate" />
+  <!-- players sharing one field, taking turns (prepare.xsl: Cannon Hill's barrels) -->
+  <xsl:variable name="turn-takers" select="$states/turns" />
+
+  <xsl:template match="state/turns" mode="covers" priority="2">
+    <xsl:variable name="off" select="@sprite" />
+    <xsl:variable name="unlooked"><xsl:for-each select="member"><xsl:if test="not($things[@name = current()/@name]/sprite[@name = $off])">x</xsl:if></xsl:for-each></xsl:variable>
+    <xsl:if test="count($turn-takers) != 1 or @*[not(local-name() = 'name' or local-name() = 'sprite')] or not(@sprite) or *[not(self::member)] or $unlooked != ''">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'players taking turns other than things with an off-turn look'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="condition/pass[@object]" mode="covers" priority="3">
+    <xsl:if test="@*[local-name() != 'object'] or node() or not($turn-takers[@name = current()/@object])">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;pass object&gt; other than of players taking turns on one field'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
 
   <!-- Covered: on a key, each player a screen pushed as their turn
        begins; passing in a test; out on a key, what follows it the game
@@ -207,6 +222,45 @@
     <xsl:if test="@* or node()">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'an &lt;out /&gt; other than bare'" /></xsl:call-template>
     </xsl:if>
+  </xsl:template>
+
+  <!-- a ground's corners in a scene's row (grounds.xsl): groundCorners -->
+  <xsl:template name="corners-name">
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' corners')" /></xsl:call-template>
+  </xsl:template>
+
+  <!-- its size: as far as any scene's corners reach -->
+  <xsl:template name="ground-size">
+    <xsl:param name="axis" />
+    <xsl:variable name="named" select="@name" />
+    <xsl:for-each select="$scenes/objects/object[@name = $named]/sprite/polygon/point/*[local-name() = $axis]">
+      <xsl:sort select="number(.)" data-type="number" order="descending" />
+      <xsl:if test="position() = 1"><xsl:value-of select="normalize-space(.)" /></xsl:if>
+    </xsl:for-each>
+  </xsl:template>
+
+  <!-- Ground (grounds.xsl): one polygon of a colour, at the top left, met
+       by its pixels, a hole blown in it by what it meets; a later scene's
+       own corners, the same colour. -->
+  <xsl:template match="sprite/polygon" mode="covers" priority="2">
+    <xsl:variable name="ground" select="$grounds[@name = current()/ancestor::object[1]/@name]" />
+    <xsl:if test="not($ground) or @* or *[not(self::point or self::color)] or count(color) != 1 or count(point) &lt; 3 or point[@* or *[not(self::x or self::y)] or count(*) != 2 or string(number(x)) = 'NaN' or string(number(y)) = 'NaN' or number(x) &lt; 0 or number(y) &lt; 0]
+        or normalize-space(color) != normalize-space($ground/sprite/polygon/color) or ../@* or ../preceding-sibling::sprite or ../following-sibling::sprite">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;polygon&gt; other than the ground of a scene, met by its pixels'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="color/text()" mode="covers" />
+  </xsl:template>
+  <xsl:template match="object/collisions/collision/hole" mode="covers" priority="2">
+    <xsl:if test="not($grounds[@name = current()/ancestor::object[1]/@name]) or @* or *[not(self::rough)] or rough/* or rough/@* or string(number(normalize-space(text()))) = 'NaN' and not(/game/variables/variable[@name = normalize-space(current()/text())]) or (rough and string(number(rough)) = 'NaN')
+        or ../@object or not($fired[@class = current()/../@class])">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;hole&gt; other than in the ground, by what is fired'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="scene/objects/object[sprite/polygon]" mode="covers" priority="3">
+    <xsl:if test="not($grounds[@name = current()/@name]) or (count(. | $scene-things) != count($scene-things) and (@*[local-name() != 'name'] or *[not(self::sprite)]))">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('an object of a later scene other than its ground', $quote, 's own corners')" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="@* | * | text()" mode="covers" />
   </xsl:template>
 
   <!-- table[4].score: a place's number -->

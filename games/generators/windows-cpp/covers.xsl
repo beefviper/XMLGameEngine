@@ -63,7 +63,7 @@
     <!-- or a group of members whose pictures go round and round -->
     <xsl:variable name="flapping-group" select="self::group[member][animation][not(sprite[not(bitmap/@from)])][member[count(. | $flapping) = count($flapping)]]" />
     <xsl:if test="(self::group and not($flapping-group) and (count(. | $grids) != count($grids) or group or sprite[not(rectangle or bitmap)] or sprite/rectangle/*[not(self::width or self::height or self::color)]))
-        or (self::object and not(not(sprite[not(text/content or text/choose)])
+        or (self::object and not(not(sprite[node()]) or not(sprite[not(text/content or text/choose)])
         or (not(sprite[not(rectangle)]) and not(sprite/rectangle[string(color) != $color]))
         or (not(sprite[not(bitmap)]) and not(animation))
         or ($animated and not(sprite[not(@name = current()/animation/frame/@sprite)]) and not(sprite[not(bitmap)]))))">
@@ -209,7 +209,7 @@
   <!-- Covered: a thing's heading, a number of degrees clockwise from
        straight up, its one picture turned that far -->
   <xsl:template match="object/heading | group[member]/heading | game/objects/group[group/member]/heading" mode="covers" priority="2">
-    <xsl:if test="* or string(number(.)) = 'NaN' or ../sprite[not(bitmap/@from or drawing)] or (count(../sprite) &gt; 1 and ../sprite[not(@name)]) or ../animation">
+    <xsl:if test="(@update = 'live' and (count(*) != 1 or @*[local-name() != 'update'])) or (not(@update) and (* or string(number(.)) = 'NaN')) or @update[. != 'live'] or ../sprite[not(bitmap/@from or drawing)] or (count(../sprite) &gt; 1 and ../sprite[not(@name)]) or ../animation">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;heading&gt; other than a number on a thing of one picture'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -294,8 +294,8 @@
     <!-- a key of the played state held (its action every frame, what it
          adds by the time) or let go, one action of a thing -->
     <xsl:if test="not(@on = 'hold' or @on = 'release') or *[not(self::button or self::trigger)] or count(trigger) != 1 or count(.. | $played/inputs) != count($played/inputs)
-        or (@button | button)[starts-with(., 'pad') or starts-with(., 'mouse')] or not($things[@name = current()/trigger/@object])
-        or (@on = 'hold' and $things[@name = current()/trigger/@object]/actions/action[@name = current()/trigger/@action]/*[not(self::inc or self::set)])">
+        or (@button | button)[(starts-with(., 'pad') and not(starts-with(., 'pad1.') or starts-with(., 'pad2.'))) or starts-with(., 'mouse')] or not($things[@name = current()/trigger/@object])
+        or (@on = 'hold' and $things[@name = current()/trigger/@object]/actions/action[@name = current()/trigger/@action]/*[not(self::inc or self::dec or self::set)])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a key that triggers and does more, or on= a moment'" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="trigger/@from" mode="covers" />
@@ -537,9 +537,17 @@
     <xsl:apply-templates select="timer/*" mode="covers" />
   </xsl:template>
 
+  <!-- The look a thing shows, in a state's condition. -->
+  <xsl:template match="conditions/condition/@sprite | conditions/condition/condition/@sprite" mode="covers" priority="2">
+    <xsl:variable name="looked" select="$everything[@name = current()/../@object]" />
+    <xsl:if test="not($looked/sprite[@name = current()]) or ../@variable or ../@class or ../@distance or ../@total or ../*[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'sprite= on &lt;condition&gt; other than a look of a thing'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+
   <!-- No more than so many of a grid's cells left, the grid by name or class. -->
   <xsl:template match="condition/remaining" mode="covers" priority="2">
-    <xsl:if test="(not($grids[@name = current()/../@object] or $grids[@class = current()/../@class]) and not(($chain-lists | $squads | $crowds | $swarms)[@class = current()/../@class] and normalize-space(.) = '0') and not($member-lists[@name = current()/../@object] and normalize-space(.) = '0') and not($dying[@name = current()/../@object] and normalize-space(.) = '0'))
+    <xsl:if test="(not($grids[@name = current()/../@object] or $grids[@class = current()/../@class]) and not(($chain-lists | $squads | $crowds | $swarms)[@class = current()/../@class] and normalize-space(.) = '0') and not($member-lists[@name = current()/../@object] and normalize-space(.) = '0') and not($dying[@name = current()/../@object] and normalize-space(.) = '0') and not($fired[@name = current()/../@object] and normalize-space(.) = '0'))
         or (../@class and ../@object) or string(number(.)) = 'NaN'">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;remaining&gt; other than of a grid'" /></xsl:call-template>
     </xsl:if>
@@ -555,7 +563,7 @@
         <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('total=', $quote, ., $quote, ' on a list of a map other than the highest, lowest or sum of a number of its own, or how many')" /></xsl:call-template>
       </xsl:if>
     </xsl:if>
-    <xsl:if test="not($list) and (not($grids[@class = current()/../@class]) or ../@object or not(. = 'highest' or . = 'lowest' or . = 'count') or (. = 'count' and ../@variable) or (. != 'count' and not(../@variable = 'x' or ../@variable = 'y'))
+    <xsl:if test="not($list) and not(. = 'count' and $fired[@name = current()/../@object] and not(../@variable or ../@class)) and (not($grids[@class = current()/../@class]) or ../@object or not(. = 'highest' or . = 'lowest' or . = 'count') or (. = 'count' and ../@variable) or (. != 'count' and not(../@variable = 'x' or ../@variable = 'y'))
         or ../*[self::equal or self::unequal])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('total=', $quote, ., $quote, ' other than the highest, lowest or count of a grid', $quote, 's cells')" /></xsl:call-template>
     </xsl:if>
@@ -853,7 +861,7 @@
     <xsl:choose>
       <!-- of what is fired: each one's own, once -->
       <xsl:when test="after and count(../.. | $fired) = count($fired)">
-        <xsl:if test="@* or every or after/@* or after/* or count(../timer) != 1 or *[not(self::after)][not(self::chase or self::play)]">
+        <xsl:if test="@* or every or after/@* or after/* or count(../timer) != 1 or *[not(self::after)][not(self::chase or self::play or self::despawn[not(@* or node())][count(../*) = 2])]">
           <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;timer&gt; of what is fired other than once after a while, its own'" /></xsl:call-template>
         </xsl:if>
         <xsl:apply-templates select="*[not(self::after)]" mode="covers" />
@@ -1171,7 +1179,8 @@
       | collisions/collision | collision/any | collision/condition | condition/any | any/condition | any/any
       | condition/atleast | condition/atmost | condition/above | condition/below | condition/equal | condition/unequal
       | actions/action | inputs/input | inputs/seat | seat/input | input/button
-      | add | subtract | multiply | divide | sign | sine | cosine | ceiling | negate | smallest | largest | value
+      | add | subtract | multiply | divide | sign | sine | cosine | ceiling | round | negate | smallest | largest | value
+      | clamp | clamp/atleast | clamp/atmost
       | random | random/min | random/max | centered | centered/offset
       | value/window | x/window | y/window | width/window | height/window | min/window | max/window
       | atleast/window | atmost/window | above/window | below/window | equal/window | unequal/window
@@ -1229,7 +1238,9 @@
     <!-- or, on a swarm's path or in its rules, one of its rows' numbers or where it is -->
     <xsl:variable name="swarmed" select="(ancestor::path[count(. | $swarm-paths) = count($swarm-paths)] or ancestor::group[count(. | $swarms) = count($swarms)])
         and ($swarm-rows/variables/variable/@name = normalize-space(.) or normalize-space(.) = 'x' or normalize-space(.) = 'y')" />
-    <xsl:if test="not($swarmed) and not(($self/variables/variable | $self/parent::group/variables/variable | $self/group/variables/variable)[@name = normalize-space(current())])">
+    <!-- or a thing's place, size, or heading worked out live -->
+    <xsl:variable name="placed" select="count($self | $things) = count($things) and $self/self::object and (normalize-space(.) = 'x' or normalize-space(.) = 'y' or normalize-space(.) = 'width' or normalize-space(.) = 'height' or (normalize-space(.) = 'heading' and $self/heading/@update = 'live'))" />
+    <xsl:if test="not($swarmed) and not($placed) and not(($self/variables/variable | $self/parent::group/variables/variable | $self/group/variables/variable)[@name = normalize-space(current())])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;self&gt;', normalize-space(.), '&lt;/self&gt;')" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
