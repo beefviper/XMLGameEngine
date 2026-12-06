@@ -68,7 +68,10 @@
           or $game//scenes[not(scene/ways/way[not(@name = 'next' or @name = 'again')])]/scene/objects/object[sprite][@name = $game/game/objects/object[count(sprite) = 1][not(sprite/@name)]/@name]
           or $game/game/states/state/objects/object[@from = $game/game/objects/object/@name]
           or $game/game/objects/object[@from = $game/game/objects/object[not(@from)]/@name]
-          or $game//object[sprite[2]][not(animation)]/actions/action//become[@sprite][not(@object)]">
+          or $game//object[sprite[2]][not(animation)]/actions/action//become[@sprite][not(@object)]
+          or $game/game/pictures/drawing/line/*/*[*]
+          or $game//object/timers/timer[@sprite][after][become[not(@object)][@sprite != ../@sprite]]
+          or $game/game/objects/group[member]/timers/timer[@sprite][after][become[not(@object)][@sprite != ../@sprite]]">
         <xsl:variable name="once"><xsl:apply-templates select="$game/node()" /></xsl:variable>
         <xsl:call-template name="plainer">
           <xsl:with-param name="game" select="exsl:node-set($once)" />
@@ -85,16 +88,92 @@
   <xsl:template match="@* | node()" mode="rooms">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="rooms" /></xsl:copy>
   </xsl:template>
-  <xsl:template match="game/objects/object[@name = //scenes[scene/ways/way[not(@name = 'next' or @name = 'again')]]/scene/objects/object/@name]" mode="rooms" />
+  <xsl:template match="game/objects/*[@name = //scenes[scene/ways/way[not(@name = 'next' or @name = 'again')]]/scene/objects/*/@name]" mode="rooms" />
   <xsl:template match="state[scenes/scene/ways/way[not(@name = 'next' or @name = 'again')]]/objects" mode="rooms">
     <xsl:variable name="rooms" select="../scenes/scene" />
     <!-- the rooms' first: what a way out does is done in the room left -->
     <xsl:copy>
       <xsl:apply-templates select="@*" mode="rooms" />
+      <!-- a group piece a room takes: each member a piece, named after it (wheels1) -->
+      <xsl:for-each select="$rooms/objects/group">
+        <xsl:variable name="named" select="@name" />
+        <xsl:if test="not(preceding::group[@name = $named][ancestor::scenes[1] = current()/ancestor::scenes[1]])">
+          <xsl:variable name="piece" select="/game/objects/group[@name = $named]" />
+          <xsl:for-each select="$piece/member">
+            <xsl:variable name="own-name" select="concat(@name, substring(concat($named, position()), 1, number(not(@name)) * 99))" />
+            <xsl:variable name="made">
+              <xsl:call-template name="member-object"><xsl:with-param name="from" select="$piece" /></xsl:call-template>
+            </xsl:variable>
+            <object>
+              <xsl:copy-of select="exsl:node-set($made)/object/@*" />
+              <xsl:attribute name="name"><xsl:value-of select="$own-name" /></xsl:attribute>
+              <xsl:copy-of select="$piece/collisions | $piece/actions" />
+              <!-- its own look taken in its timers: it, named -->
+              <xsl:for-each select="$piece/timers">
+                <timers>
+                  <xsl:for-each select="timer">
+                    <timer>
+                      <xsl:copy-of select="@*" />
+                      <xsl:for-each select="*">
+                        <xsl:choose>
+                          <xsl:when test="self::become[not(@object)]">
+                            <become object="{$own-name}">
+                              <xsl:copy-of select="@* | node()" />
+                            </become>
+                          </xsl:when>
+                          <xsl:otherwise><xsl:copy-of select="." /></xsl:otherwise>
+                        </xsl:choose>
+                      </xsl:for-each>
+                    </timer>
+                  </xsl:for-each>
+                </timers>
+              </xsl:for-each>
+              <xsl:copy-of select="exsl:node-set($made)/object/node()[not(self::collisions or self::timers or self::actions)]" />
+              <xsl:for-each select="$rooms/objects/group[@name = $named]">
+                <room name="{../../@name}" />
+              </xsl:for-each>
+            </object>
+          </xsl:for-each>
+        </xsl:if>
+      </xsl:for-each>
       <xsl:for-each select="$rooms/objects/object">
         <xsl:variable name="named" select="@name" />
+        <xsl:variable name="piece" select="/game/objects/object[@name = $named]" />
+        <xsl:choose>
+          <!-- a piece several rooms take that moves or goes: one of its own
+               in each, as that room gives it (each screen's relic) -->
+          <xsl:when test="$piece[velocity or .//die or timers] and ($rooms/objects/object[@name = $named])[2]">
+            <xsl:variable name="room" select="../../@name" />
+            <xsl:variable name="own" select="concat($named, translate(substring($room, 1, 1), 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'), substring($room, 2))" />
+            <xsl:variable name="here" select="." />
+            <xsl:variable name="merged">
+              <object name="{$own}">
+                <xsl:copy-of select="$piece/@*[local-name() != 'name']" />
+                <xsl:for-each select="$piece/*">
+                  <xsl:variable name="tag" select="local-name()" />
+                  <xsl:variable name="given" select="$here/*[local-name() = $tag]" />
+                  <xsl:choose>
+                    <xsl:when test="self::position and $given">
+                      <position>
+                        <xsl:copy-of select="$given/x | x[not($given/x)]" />
+                        <xsl:copy-of select="$given/y | y[not($given/y)]" />
+                      </position>
+                    </xsl:when>
+                    <xsl:when test="$given"><xsl:copy-of select="$given" /></xsl:when>
+                    <xsl:otherwise><xsl:copy-of select="." /></xsl:otherwise>
+                  </xsl:choose>
+                </xsl:for-each>
+                <xsl:copy-of select="$here/*[not(local-name() = local-name($piece/*))]" />
+                <room name="{$room}" />
+              </object>
+            </xsl:variable>
+            <xsl:apply-templates select="exsl:node-set($merged)/object" mode="renamed">
+              <xsl:with-param name="from" select="concat($named, '.')" />
+              <xsl:with-param name="to" select="concat($own, '.')" />
+            </xsl:apply-templates>
+          </xsl:when>
+          <xsl:otherwise>
         <xsl:if test="not(preceding::object[@name = $named][ancestor::scenes[1] = current()/ancestor::scenes[1]])">
-          <xsl:variable name="piece" select="/game/objects/object[@name = $named]" />
           <object>
             <xsl:choose>
               <xsl:when test="$piece">
@@ -116,9 +195,30 @@
             </xsl:for-each>
           </object>
         </xsl:if>
+          </xsl:otherwise>
+        </xsl:choose>
       </xsl:for-each>
       <xsl:apply-templates select="node()" mode="rooms" />
     </xsl:copy>
+  </xsl:template>
+  <!-- a copy of a piece under a name of its own: what it says of itself by name, of it -->
+  <xsl:template match="@* | node()" mode="renamed">
+    <xsl:param name="from" />
+    <xsl:param name="to" />
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()" mode="renamed">
+        <xsl:with-param name="from" select="$from" />
+        <xsl:with-param name="to" select="$to" />
+      </xsl:apply-templates>
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="text()" mode="renamed" priority="2">
+    <xsl:param name="from" />
+    <xsl:param name="to" />
+    <xsl:choose>
+      <xsl:when test="starts-with(normalize-space(.), $from)"><xsl:value-of select="concat($to, substring-after(normalize-space(.), $from))" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="." /></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
   <xsl:template match="scenes[scene/ways/way[not(@name = 'next' or @name = 'again')]]" mode="rooms">
     <rooms>
@@ -141,6 +241,41 @@
     <become object="{ancestor::object[1]/@name}">
       <xsl:apply-templates select="@* | node()" />
     </become>
+  </xsl:template>
+
+  <!-- a look's timer once after a while that ends the look: every so
+       often while the look holds, its count full again as the look comes
+       back (Vine Run's hippos) -->
+  <xsl:template match="object/timers/timer[@sprite][after][become[not(@object)][@sprite != ../@sprite]] | game/objects/group[member]/timers/timer[@sprite][after][become[not(@object)][@sprite != ../@sprite]]">
+    <xsl:copy>
+      <xsl:apply-templates select="@*" />
+      <every><xsl:apply-templates select="after/@* | after/node()" /></every>
+      <xsl:apply-templates select="node()[not(self::after)]" />
+    </xsl:copy>
+  </xsl:template>
+
+  <!-- a drawing's place worked out of the game's numbers: that number -->
+  <xsl:template match="pictures/drawing/line/*/*[*]">
+    <xsl:copy>
+      <xsl:apply-templates select="@*" />
+      <xsl:call-template name="folded"><xsl:with-param name="node" select="*[1]" /></xsl:call-template>
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template name="folded">
+    <xsl:param name="node" />
+    <xsl:variable name="parts">
+      <xsl:for-each select="$node/*"><n><xsl:call-template name="folded"><xsl:with-param name="node" select="." /></xsl:call-template></n></xsl:for-each>
+    </xsl:variable>
+    <xsl:variable name="n" select="exsl:node-set($parts)/n" />
+    <xsl:choose>
+      <xsl:when test="$node/self::add"><xsl:value-of select="sum($n)" /></xsl:when>
+      <xsl:when test="$node/self::subtract"><xsl:value-of select="$n[1] - sum($n[position() &gt; 1])" /></xsl:when>
+      <xsl:when test="$node/self::negate"><xsl:value-of select="-$n[1]" /></xsl:when>
+      <xsl:when test="$node/self::value and not($node/*) and /game/variables/variable[@name = normalize-space($node)]"><xsl:value-of select="number(/game/variables/variable[@name = normalize-space($node)])" /></xsl:when>
+      <xsl:when test="$node/self::value and not($node/*)"><xsl:value-of select="number($node)" /></xsl:when>
+      <xsl:when test="$node/self::value"><xsl:value-of select="$n[1]" /></xsl:when>
+      <xsl:otherwise>NaN</xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <!-- a map's piece with no letter: a list of it, the piece named in it -->

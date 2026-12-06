@@ -40,6 +40,10 @@
 
   <xsl:template match="move" mode="held">
     <xsl:param name="who" />
+    <xsl:param name="self" />
+    <!-- standing on things, not across in a jump -->
+    <xsl:variable name="footed" select="count($self | $footed) = count($footed) and (@direction = 'left' or @direction = 'right')" />
+    <xsl:if test="$footed"><xsl:value-of select="concat('if (!', $who, '.jumping) { ')" /></xsl:if>
     <xsl:variable name="along">
       <xsl:choose>
         <xsl:when test="@direction = 'up'">.velocity.y -= </xsl:when>
@@ -51,5 +55,6 @@
     <xsl:value-of select="concat($who, $along)" />
     <xsl:call-template name="value"><xsl:with-param name="node" select="." /></xsl:call-template>
     <xsl:text>;</xsl:text>
+    <xsl:if test="$footed"> }</xsl:if>
   </xsl:template>
 </xsl:stylesheet>

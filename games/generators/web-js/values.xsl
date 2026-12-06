@@ -384,7 +384,7 @@
     <xsl:param name="in" select="''" />
     <xsl:variable name="sprite" select="($self/sprite | $self/parent::group/sprite)[1]" />
     <xsl:choose>
-      <xsl:when test="$sprite/text">
+      <xsl:when test="$sprite/text or $self/row/sprite/text">
         <xsl:call-template name="object-name"><xsl:with-param name="object" select="$self" /></xsl:call-template>
         <xsl:value-of select="concat('Size.', $axis)" />
       </xsl:when>

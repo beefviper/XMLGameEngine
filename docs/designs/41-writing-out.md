@@ -500,3 +500,20 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **What is left waits.** The engine keeps every room's things as they were; written out each has `away` beside `inPlay`, so a room left with a sleeping troll finds it asleep where it was, and a thing that died there stays gone.
 - **A way out is taken last.** The engine changes scene after the frame's meetings; written out `going` is set and `goTo(going)` runs once all have met, so the hero's step back from the edge and the exit's way out both happen in the room being left.
 - **Put down is let be.** The engine does not take up again what was just dropped until the carrier steps off it; written out that is `dropped`, cleared once the two no longer touch.
+
+## What Vine Run added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| `<land />` on meeting a class | `if (!ivy.climbing && landOn(ivy, *ground, elapsed)) { ivy.grounded = true; ivy.jumping = false; }` |
+| `<jump>` in an action | `if (!ivy.grounded \|\| ivy.climbing) { return; }`, then up at `std::sqrt(2 * ivy.pull.y * jumpheight)` |
+| `<climb>` in a held action | `ivy.climb -= climbstep;`, and the frame takes Ivy up or down the ladder it is at |
+| A group piece a room takes | a piece a member: `wheels1`, `wheels2` |
+| A piece several rooms take that goes | a piece a room, as that room gives it: `treasureScreen2` |
+| `<timer sprite="shut"><after>` that ends the look | `hippos1.untilOpen`, counting only while the hippo is shut |
+| `<collision object="ivy" sprite="open">` | `if (hippos1.look == Hippo::Look::Open && touching(hippos1, ivy))` |
+| A group of rows and columns of one picture | two loops drawing `vinesPicture` in each place |
+
+- **Landing is from above.** The engine sweeps the move and lands what touches with its bottom edge; written out, a thing lands on what it overlaps when its feet were over that top before the step, which is the same answer at a walk or a jump's speed.
+- **Feet are wider than the body.** Ivy's hitbox keeps the arms and hat out of the hazards, but she stands on the hole's two edges with her whole width, as the engine stands her over the ladder.
+- **Each screen's relic is its own.** One piece in four rooms, each giving it a picture and a place, is four relics, so one taken stays taken while the others wait.

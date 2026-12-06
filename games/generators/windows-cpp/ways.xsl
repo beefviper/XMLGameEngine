@@ -97,7 +97,7 @@
   <xsl:template name="room-helpers">
     <xsl:if test="$rooms">
       <part>		// In play only in the room the hero is in; elsewhere away, as it was, until the hero is back.
-		void keep(Thing&amp; thing, bool here)
+		void keepToRoom(Thing&amp; thing, bool here)
 		{
 			if (here &amp;&amp; thing.away) { thing.inPlay = true; thing.away = false; }
 			else if (!here &amp;&amp; thing.inPlay) { thing.inPlay = false; thing.away = true; }
@@ -128,7 +128,7 @@
       </xsl:for-each>
       <xsl:for-each select="$roomed">
         <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
-        <xsl:value-of select="concat('&#9;&#9;keep(', $thing, ', ')" />
+        <xsl:value-of select="concat('&#9;&#9;keepToRoom(', $thing, ', ')" />
         <xsl:choose>
           <xsl:when test="count(. | $items) = count($items)"><xsl:value-of select="concat($thing, '.room == room')" /></xsl:when>
           <xsl:otherwise>

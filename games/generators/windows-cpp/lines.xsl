@@ -13,6 +13,9 @@
     xmlns:math="http://exslt.org/math"
     extension-element-prefixes="exsl math">
 
+  <!-- shapes that meet or are met, by their lines -->
+  <xsl:variable name="meeting-shapes" select="$shaped[collisions/collision[not(@edge)] or @class = //collision/@class or @name = //collision/@object]" />
+
   <!-- covered: a shape's lines, each from a place to a place, of one
        colour; standing still where it is put unless it is a drawing -->
   <xsl:template match="member/sprite/line | pictures/drawing/line" mode="covers" priority="4">

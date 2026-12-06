@@ -125,7 +125,7 @@
 
   <!-- The helpers they meet with, as parts of the helpers' namespace. -->
   <xsl:template name="shape-helpers">
-    <xsl:if test="$shaped">
+    <xsl:if test="$meeting-shapes">
       <part>		// The point of a line nearest to a place.
 		sf::Vector2f nearestOn(const Line&amp; stroke, sf::Vector2f place)
 		{
@@ -204,7 +204,7 @@
       <xsl:text>for (const Line&amp; stroke : </xsl:text>
       <xsl:choose>
         <xsl:when test="$turns = 'yes'"><xsl:value-of select="concat('placed(', $drawing, ', game.', $thing, '.position + game.', $thing, '.size / 2.0f, game.', $thing, '.heading)')" /></xsl:when>
-        <xsl:when test="velocity or actions"><xsl:value-of select="concat('placed(', $drawing, ', game.', $thing, '.position)')" /></xsl:when>
+        <xsl:when test="velocity or actions or $sprite/drawing"><xsl:value-of select="concat('placed(', $drawing, ', game.', $thing, '.position)')" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="$drawing" /></xsl:otherwise>
       </xsl:choose>
       <xsl:value-of select="concat(') { ', $box, 'stroke.from, stroke.to, stroke.thickness, ', $color, '); }')" />

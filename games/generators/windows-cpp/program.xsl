@@ -64,7 +64,8 @@
   <xsl:variable name="colored-pictures" select="$pictures[color or @style = /game/styles/style[color]/@name]
       [@name = ($everything | $fired)/sprite/bitmap/@from or @name = $everything/parent::group/sprite/bitmap/@from
         or @name = $grids[count(. | $looked-grids) != count($looked-grids)]/sprite/bitmap/@from or @name = $marching/row/sprite/bitmap/@from
-        or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from]
+        or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from
+        or @name = $states/objects/group[not(member)][columns or rows][count(. | $grids) != count($grids)]/sprite/bitmap/@from]
       [not(@name = $posing/sprite[position() &gt; 1]/bitmap/@from) or @name = ($everything[count(. | $posing) != count($posing)] | $fired | $posing/sprite[1])/descendant-or-self::sprite/bitmap/@from]" />
   <!-- Pictures drawn in colours: a palette a picture, or a grid's by look. -->
   <xsl:variable name="painted" select="boolean($colored-pictures | $looked-grids)" />
@@ -1177,6 +1178,27 @@ int main(</xsl:text>
       <xsl:when test="count(. | $things) = count($things)">
         <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
         <line><xsl:value-of select="concat($box, 'game.', $thing, '.position, game.', $thing, '.size', $color, ');')" /></line>
+      </xsl:when>
+      <xsl:when test="self::group[not(member)][columns or rows][not(padding/*/*)] and $sprite/bitmap/@from">
+        <!-- a block of one picture over and over, each in its place -->
+        <xsl:variable name="bitmap" select="$pictures[@name = $sprite/bitmap/@from]" />
+        <xsl:variable name="x"><xsl:call-template name="value"><xsl:with-param name="node" select="position/x" /><xsl:with-param name="self" select="." /><xsl:with-param name="in" select="'game.'" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="y"><xsl:call-template name="value"><xsl:with-param name="node" select="position/y" /><xsl:with-param name="self" select="." /><xsl:with-param name="in" select="'game.'" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="w"><xsl:call-template name="picture-extent"><xsl:with-param name="bitmap" select="$bitmap" /><xsl:with-param name="axis" select="'x'" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="h"><xsl:call-template name="picture-extent"><xsl:with-param name="bitmap" select="$bitmap" /><xsl:with-param name="axis" select="'y'" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="across" select="$w + number(concat('0', padding/x))" />
+        <xsl:variable name="down" select="$h + number(concat('0', padding/y))" />
+        <xsl:variable name="named"><xsl:call-template name="picture-name"><xsl:with-param name="bitmap" select="$bitmap" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="colors">
+          <xsl:if test="count($bitmap | $colored-pictures) = count($colored-pictures)">
+            <xsl:text>, </xsl:text>
+            <xsl:call-template name="palette-name"><xsl:with-param name="bitmap" select="$bitmap" /></xsl:call-template>
+          </xsl:if>
+        </xsl:variable>
+        <line><xsl:value-of select="concat('for (int row = 0; row &lt; ', number(concat('0', rows)) + number(not(rows)), '; ++row)')" /></line>
+        <line>{</line>
+        <line depth="1"><xsl:value-of select="concat('for (int column = 0; column &lt; ', number(concat('0', columns)) + number(not(columns)), '; ++column) { ', substring-before($box, 'box('), 'pixels(', $named, ', { ', $x, ' + ', $across, ' * static_cast&lt;float&gt;(column), ', $y, ' + ', $down, ' * static_cast&lt;float&gt;(row) }, { ', $w, ', ', $h, ' }', $colors, '); }')" /></line>
+        <line>}</line>
       </xsl:when>
       <xsl:when test="$sprite/rectangle">
         <xsl:variable name="x"><xsl:call-template name="value"><xsl:with-param name="node" select="position/x" /><xsl:with-param name="self" select="." /><xsl:with-param name="axis" select="'x'" /><xsl:with-param name="in" select="'game.'" /></xsl:call-template></xsl:variable>

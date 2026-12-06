@@ -112,7 +112,7 @@
   <xsl:variable name="written" select="//set/@variable | //inc/@variable | //dec/@variable | //copy/@into" />
 
   <!-- the classes rules meet -->
-  <xsl:variable name="met-classes" select="//collision/@class" />
+  <xsl:variable name="met-classes" select="//collision/@class | //climb/@class" />
 
   <!-- the objects whose place a command sets: cover for cover.x -->
   <xsl:variable name="placed-list">
@@ -126,6 +126,11 @@
        or parent::group[velocity or collisions or actions or variables]
        or (@class | parent::group/@class) = $met-classes
        or @name = //trigger/@object or @name = exsl:node-set($placed-list)/n]" />
+
+  <!-- what stands on what it lands on and falls off it (Vine Run's Ivy),
+       and what climbs a ladder -->
+  <xsl:variable name="footed" select="$things[collisions/collision/land]" />
+  <xsl:variable name="climbers" select="$things[actions/action/climb]" />
 
   <!-- Grids: a group of cells in rows and columns, in groups of its own
        (one kind of cell each) or not, whose cells meet: a list of them. -->
@@ -168,10 +173,11 @@
   <!-- Pictures: bitmaps of the game's things, square pixels a row a line. -->
   <xsl:variable name="pictures" select="/game/pictures/bitmap[@name = ($everything | $fired)/sprite/bitmap/@from or @name = $everything/parent::group/sprite/bitmap/@from
       or @name = $grids/descendant::bitmap/@from or @name = $cell-maps/*/sprite/bitmap/@from
-      or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from]" />
+      or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from
+      or @name = $states/objects/group[not(member)][columns or rows][count(. | $grids) != count($grids)]/sprite/bitmap/@from]" />
 
   <!-- Rows of words: a group of texts, a row's words each. -->
-  <xsl:variable name="text-rows" select="$states/objects/group[not(member)][sprite/text]" />
+  <xsl:variable name="text-rows" select="$states/objects/group[not(member)][sprite/text or row/sprite/text]" />
 
   <!-- The state that is played: its things move, its rules run. -->
   <xsl:variable name="played" select="($states[objects//*[count(. | $things | $grids) = count($things | $grids)] or conditions or computer or .//trigger])[1]" />

@@ -298,10 +298,10 @@
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'an axis other than mouse.x or pad1.x steering a thing by &lt;track /&gt;'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
-  <xsl:template match="centered[offset and *[not(self::offset)]] | centered[count(*[not(self::offset)]) &gt; 1] | centered[not(ancestor::*[sprite][1]/sprite/rectangle or ancestor::*[sprite][1]/sprite/text or ancestor::*[sprite][1]/sprite/bitmap or ancestor::*[sprite][1]/sprite/circle)]" mode="covers" priority="2">
+  <xsl:template match="centered[offset and *[not(self::offset)]] | centered[count(*[not(self::offset)]) &gt; 1] | centered[not(ancestor::*[sprite][1]/sprite/rectangle or ancestor::*[sprite][1]/sprite/text or ancestor::*[sprite][1]/sprite/bitmap or ancestor::*[sprite][1]/sprite/circle or ancestor::group[1][not(sprite) and rows]/row/sprite/text)]" mode="covers" priority="2">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;centered&gt; other than on a rectangle, a text or a picture, on the window or on a value'" /></xsl:call-template>
   </xsl:template>
-  <xsl:template match="group[not(member) and not(sprite/text)][(columns &gt; 1 and position/x//centered) or (rows &gt; 1 and position/y//centered)]" mode="covers" priority="3">
+  <xsl:template match="group[not(member) and not(sprite/text or row/sprite/text)][(columns &gt; 1 and position/x//centered) or (rows &gt; 1 and position/y//centered)]" mode="covers" priority="3">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;centered&gt; across a block of more than one'" /></xsl:call-template>
   </xsl:template>
 
@@ -362,6 +362,12 @@
   </xsl:template>
 
   <!-- A rule passed over while a class (or grid) is touched too. -->
+  <!-- only while it shows that look of its own -->
+  <xsl:template match="object/collisions/collision[not(@edge)][@object]/@sprite" mode="covers" priority="2">
+    <xsl:if test="not(../../../sprite[@name = current()]) or not($things[@name = current()/../@object]) or ../../collision[@object = current()/../@object][2]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'sprite= on &lt;collision&gt; other than a look of its own, in its one rule on a thing'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
   <xsl:template match="object/collisions/collision[not(@edge)]/@unless" mode="covers" priority="2">
     <xsl:if test="not($grids[@class = current() or @name = current()] or $things[(@class | parent::group/@class) = current() or @name = current()])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('unless=', $quote, ., $quote, ', not a class of things or grids')" /></xsl:call-template>
@@ -809,7 +815,7 @@
         <xsl:apply-templates select="after/node() | *[not(self::after)]" mode="covers" />
       </xsl:when>
       <xsl:otherwise>
-        <xsl:if test="@*[not(local-name() = 'sprite' and . = ../../../sprite/@name)] or not(every) or *[not(self::every)][not(self::fire or self::reverse or self::play or self::inc or self::dec or self::set or self::aim or self::chase or self::follow or self::die[not(following-sibling::*)])] or count(../.. | $things) != count($things)
+        <xsl:if test="@*[not(local-name() = 'sprite' and . = ../../../sprite/@name)] or not(every) or *[not(self::every)][not(self::fire or self::reverse or self::play or self::inc or self::dec or self::set or self::aim or self::chase or self::follow or self::die[not(following-sibling::*)] or self::become[@object = ancestor::object[1]/@name])] or count(../.. | $things) != count($things)
             or (follow and count(*) != 2)">
           <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;timer&gt; other than every so often of a thing'" /></xsl:call-template>
         </xsl:if>
@@ -1104,6 +1110,7 @@
         or /game/variables/variable[@name = $text]
         or (ancestor::set[@group] and $text = concat(ancestor::set/@group, '.1.1.', ancestor::set/@variable))
         or $scene-numbers[@name = $text]
+        or $room-numbers[@name = $text]
         or $owner/timers/timer[after][@name = $rest]
         or ($variable and (not($variable//random) or $random-here or $written[. = $text]))
         or ($owner and count($owner | $things) = count($things) and ($rest = 'x' or $rest = 'y' or $rest = 'velocity.x' or $rest = 'velocity.y' or $rest = 'width' or $rest = 'height'))

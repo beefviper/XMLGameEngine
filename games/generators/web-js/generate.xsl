@@ -46,6 +46,9 @@
   <xsl:include href="verbs/become.xsl" />
   <xsl:include href="verbs/bounce.xsl" />
   <xsl:include href="verbs/carry.xsl" />
+  <xsl:include href="verbs/climb.xsl" />
+  <xsl:include href="verbs/jump.xsl" />
+  <xsl:include href="verbs/land.xsl" />
   <xsl:include href="verbs/copy.xsl" />
   <xsl:include href="verbs/count.xsl" />
   <xsl:include href="verbs/dec.xsl" />

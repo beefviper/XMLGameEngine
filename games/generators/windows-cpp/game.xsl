@@ -24,7 +24,7 @@
   <xsl:variable name="class"><xsl:call-template name="class-name" /></xsl:variable>
   <xsl:variable name="inputs" select="$states/inputs//input" />
   <!-- actions a key presses once, each a function: those that hop or fire -->
-  <xsl:variable name="pressed" select="($everything/actions/action | $states/objects/group/actions/action)[hop or fire or spawn or slide or drop or ((set or become) and @name = //input/trigger/@action)][not(@name = //input[@on = 'hold']/trigger/@action)] | $goers/actions/action[go] | $hoppers/actions/action[not(track)]" />
+  <xsl:variable name="pressed" select="($everything/actions/action | $states/objects/group/actions/action)[hop or fire or spawn or slide or drop or jump or ((set or become) and @name = //input/trigger/@action)][not(@name = //input[@on = 'hold']/trigger/@action)] | $goers/actions/action[go] | $hoppers/actions/action[not(track)]" />
   <xsl:variable name="held-inputs" select="$inputs[trigger][not(trigger/@action = $pressed/@name)]" />
   <xsl:variable name="press-inputs" select="$inputs[not(trigger) or trigger/@action = $pressed/@name]" />
   <xsl:variable name="held-list">
@@ -563,6 +563,14 @@
     <xsl:if test="acceleration">
       <xsl:text>&#9;&#9;sf::Vector2f pull; // how much faster it goes each second, that way&#10;</xsl:text>
     </xsl:if>
+    <xsl:if test="count(. | $footed) = count($footed)">
+      <xsl:text>&#9;&#9;bool grounded{ false }; // standing on something&#10;</xsl:text>
+      <xsl:text>&#9;&#9;bool jumping{ false }; // in a jump: its way across kept till it lands&#10;</xsl:text>
+    </xsl:if>
+    <xsl:if test="count(. | $climbers) = count($climbers)">
+      <xsl:text>&#9;&#9;bool climbing{ false }; // on a ladder, nothing pulling it&#10;</xsl:text>
+      <xsl:text>&#9;&#9;float climb{ 0 }; // how fast the keys held climb it, down from up&#10;</xsl:text>
+    </xsl:if>
     <xsl:if test="altitude">
       <xsl:text>&#9;&#9;float altitude{ 0 }; // how high it is over the ground&#10;</xsl:text>
       <xsl:text>&#9;&#9;float rise{ 0 }; // how fast it goes up&#10;</xsl:text>
@@ -835,6 +843,29 @@
             <xsl:value-of select="concat('&#9;&#9;&#9;const sf::Vector2f corner{ static_cast&lt;float&gt;(spot.column) * ', $named, 'Tile.x, static_cast&lt;float&gt;(spot.row) * ', $named, 'Tile.y };&#10;')" />
             <xsl:value-of select="concat('&#9;&#9;&#9;return touching(thing, { ', $named, 'Position + corner, {}, ', $named, 'Tile });&#10;&#9;&#9;}&#10;')" />
           </part>
+        </xsl:if>
+        <xsl:if test="$footed">
+          <part>		// Coming down onto the top of what it meets (its feet above that
+		// before this step, not going up): put on it, its fall stopped.
+		bool landOn(Thing&amp; thing, const Thing&amp; onto, float elapsed)
+		{
+			if (thing.velocity.y &lt; 0 || thing.position.y + thing.size.y - thing.velocity.y * elapsed &gt; onto.position.y + 0.5f) { return false; }
+			thing.position.y = onto.position.y - thing.size.y;
+			thing.velocity.y = 0;
+			return true;
+		}
+</part>
+        </xsl:if>
+        <xsl:if test="$climbers">
+          <part>		// At a ladder: its middle across within it, its feet from its top to its bottom.
+		bool atLadder(const Thing&amp; climber, const Thing&amp; ladder)
+		{
+			const float middle = climber.position.x + climber.size.x / 2;
+			const float feet = climber.position.y + climber.size.y;
+			return middle &gt;= ladder.position.x &amp;&amp; middle &lt;= ladder.position.x + ladder.size.x
+				&amp;&amp; feet &gt;= ladder.position.y - 0.5f &amp;&amp; feet &lt;= ladder.position.y + ladder.size.y + 0.5f;
+		}
+</part>
         </xsl:if>
         <xsl:if test="$evenly-hitboxed">
           <part>		// A thing's box pulled in at the sides by `across` and at the top and bottom by `down`.
@@ -1153,6 +1184,12 @@
         <xsl:value-of select="concat('&#9;&#9;', $thing, '.pull = ')" />
         <xsl:call-template name="pair"><xsl:with-param name="of" select="acceleration" /><xsl:with-param name="self" select="." /></xsl:call-template>
         <xsl:text>;&#10;</xsl:text>
+      </xsl:if>
+      <xsl:if test="count(. | $footed) = count($footed)">
+        <xsl:value-of select="concat('&#9;&#9;', $thing, '.grounded = false;&#10;&#9;&#9;', $thing, '.jumping = false;&#10;')" />
+      </xsl:if>
+      <xsl:if test="count(. | $climbers) = count($climbers)">
+        <xsl:value-of select="concat('&#9;&#9;', $thing, '.climbing = false;&#10;')" />
       </xsl:if>
       <xsl:if test="altitude">
         <xsl:value-of select="concat('&#9;&#9;', $thing, '.altitude = ')" />
@@ -1592,6 +1629,29 @@
     <xsl:for-each select="$things[count(. | $put) != count($put)][not(shadow)][not((sprite | parent::group/sprite)[1]/text)][not(count(. | $shaped) = count($shaped) and not(velocity or actions or parent::group/actions))]">
       <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
       <xsl:choose>
+        <!-- standing on things: off the ground until it lands again; up or down a ladder, nothing pulling it -->
+        <xsl:when test="count(. | $footed) = count($footed)">
+          <xsl:variable name="lines">
+            <xsl:choose>
+              <xsl:when test="count(. | $climbers) = count($climbers)">
+                <xsl:call-template name="climb-lines" />
+                <xsl:value-of select="concat('&#9;&#9;', $thing, '.grounded = false;&#10;')" />
+                <xsl:value-of select="concat('&#9;&#9;if (!', $thing, '.climbing) { ', $thing, '.velocity += ', $thing, '.pull * elapsed; }&#10;')" />
+              </xsl:when>
+              <xsl:otherwise><xsl:value-of select="concat('&#9;&#9;', $thing, '.grounded = false;&#10;&#9;&#9;', $thing, '.velocity += ', $thing, '.pull * elapsed;&#10;')" /></xsl:otherwise>
+            </xsl:choose>
+            <xsl:value-of select="concat('&#9;&#9;', $thing, '.position += ', $thing, '.velocity * elapsed;&#10;')" />
+          </xsl:variable>
+          <xsl:choose>
+            <xsl:when test="count(. | $dying) = count($dying)">
+              <xsl:call-template name="wrapped">
+                <xsl:with-param name="header" select="concat('if (', $thing, '.inPlay)')" />
+                <xsl:with-param name="text" select="$lines" />
+              </xsl:call-template>
+            </xsl:when>
+            <xsl:otherwise><xsl:value-of select="$lines" /></xsl:otherwise>
+          </xsl:choose>
+        </xsl:when>
         <!-- pulled, its speed changed by its pull before it moves -->
         <xsl:when test="acceleration and count(. | $dying) = count($dying)">
           <xsl:value-of select="concat('&#9;&#9;if (', $thing, '.inPlay)&#10;&#9;&#9;{&#10;&#9;&#9;&#9;', $thing, '.velocity += ', $thing, '.pull * elapsed;&#10;&#9;&#9;&#9;', $thing, '.position += ', $thing, '.velocity * elapsed;&#10;&#9;&#9;}&#10;')" />
@@ -2340,6 +2400,7 @@
       <xsl:value-of select="concat('the ', $map-lists[@class = current()/@class]/@name, ' in its cell told to ', @action)" />
     </xsl:for-each>
     <xsl:if test="drop">what it carries put down where it is</xsl:if>
+    <xsl:if test="jump">up off the ground</xsl:if>
     <xsl:for-each select="slide">
       <xsl:value-of select="concat('every one of the ', $slid[@class = current()/@class]/@name, ' as far as it goes ', @direction)" />
       <xsl:if test="following-sibling::*">, and only when one moved the rest</xsl:if>
@@ -2500,13 +2561,47 @@
   </xsl:template>
 
   <!-- A thing the keys move: still, then each held key's moves. -->
+  <!-- Up or down a ladder of its class: a climb held from the ground at
+       one puts it on, at its middle; on it, its feet go the climb's way,
+       kept between the ladder's top and bottom, and off at either end. -->
+  <xsl:template name="climb-lines">
+    <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
+    <xsl:variable name="ladders" select="$things[@class = current()/actions/action/climb/@class]" />
+    <xsl:text>&#9;&#9;const Thing* at = nullptr; // the ladder it is at&#10;&#9;&#9;for (const Thing* each : { </xsl:text>
+    <xsl:for-each select="$ladders">
+      <xsl:if test="position() &gt; 1">, </xsl:if>
+      <xsl:text>static_cast&lt;const Thing*&gt;(&amp;</xsl:text>
+      <xsl:call-template name="object-name" />
+      <xsl:text>)</xsl:text>
+    </xsl:for-each>
+    <xsl:text> })&#10;&#9;&#9;{&#10;&#9;&#9;&#9;if (</xsl:text>
+    <xsl:if test="$ladders[count(. | $dying) = count($dying)]">each-&gt;inPlay &amp;&amp; </xsl:if>
+    <xsl:value-of select="concat('atLadder(', $thing, ', *each)) { at = each; }&#10;&#9;&#9;}&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;const float feet = ', $thing, '.position.y + ', $thing, '.size.y;&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;if (!at) { ', $thing, '.climbing = false; }&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;else if (', $thing, '.climbing || (', $thing, '.grounded &amp;&amp; ((', $thing, '.climb &lt; 0 &amp;&amp; feet &gt; at-&gt;position.y + 0.5f) || (', $thing, '.climb &gt; 0 &amp;&amp; feet &lt; at-&gt;position.y + at-&gt;size.y - 0.5f))))&#10;&#9;&#9;{&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;if (!', $thing, '.climbing)&#10;&#9;&#9;&#9;{&#10;&#9;&#9;&#9;&#9;', $thing, '.climbing = true;&#10;&#9;&#9;&#9;&#9;', $thing, '.jumping = false;&#10;&#9;&#9;&#9;&#9;', $thing, '.position.x = at-&gt;position.x + at-&gt;size.x / 2 - ', $thing, '.size.x / 2;&#10;&#9;&#9;&#9;}&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;const float to = std::clamp(feet + ', $thing, '.climb * elapsed, at-&gt;position.y, at-&gt;position.y + at-&gt;size.y);&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;', $thing, '.velocity = { 0, elapsed &gt; 0 ? (to - feet) / elapsed : 0 };&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;if (', $thing, '.climb != 0 &amp;&amp; (to &lt;= at-&gt;position.y || to &gt;= at-&gt;position.y + at-&gt;size.y)) { ', $thing, '.climbing = false; }&#10;&#9;&#9;}&#10;')" />
+  </xsl:template>
+
   <xsl:template name="held-moves">
     <xsl:variable name="object" select="." />
     <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
     <!-- the keys set the speed of what they <move>; what they <thrust> keeps it -->
-    <xsl:if test="not(($object/actions/action | $object/parent::group/actions/action)[thrust or turn]) or ($object/actions/action | $object/parent::group/actions/action)/move">
-      <xsl:value-of select="concat('&#9;&#9;', $thing, '.velocity = {};&#10;')" />
-    </xsl:if>
+    <xsl:choose>
+      <!-- standing on things, only the way across, and that not in a jump -->
+      <xsl:when test="count($object | $footed) = count($footed)">
+        <xsl:if test="count($object | $climbers) = count($climbers)">
+          <xsl:value-of select="concat('&#9;&#9;', $thing, '.climb = 0;&#10;')" />
+        </xsl:if>
+        <xsl:value-of select="concat('&#9;&#9;if (!', $thing, '.jumping) { ', $thing, '.velocity.x = 0; }&#10;')" />
+      </xsl:when>
+      <xsl:when test="not(($object/actions/action | $object/parent::group/actions/action)[thrust or turn]) or ($object/actions/action | $object/parent::group/actions/action)/move">
+        <xsl:value-of select="concat('&#9;&#9;', $thing, '.velocity = {};&#10;')" />
+      </xsl:when>
+    </xsl:choose>
     <xsl:for-each select="$played/inputs//input[not(@axis)][trigger/@object = $object/@name][not(trigger/@action = $pressed/@name)]">
       <xsl:text>&#9;&#9;if (</xsl:text>
       <xsl:variable name="bracketed" select="trigger[@object = $object/@name][@from] and count(@button | button) &gt; 1" />
@@ -2935,7 +3030,8 @@
         <xsl:call-template name="picture-name"><xsl:with-param name="bitmap" select="$pictures[@name = $object/sprite/bitmap/@from]" /></xsl:call-template>
         <xsl:value-of select="concat(', ', $other, ')')" />
       </xsl:when>
-      <xsl:when test="count($object | $hitboxed) = count($hitboxed)">
+      <!-- what it stands on, under its feet's whole width -->
+      <xsl:when test="count($object | $hitboxed) = count($hitboxed) and not(self::collision[land])">
         <xsl:value-of select="concat('touching(', $thing, 'Body, ', $other, ')')" />
       </xsl:when>
       <xsl:otherwise><xsl:value-of select="concat('touching(', $thing, ', ', $other, ')')" /></xsl:otherwise>
@@ -2995,6 +3091,12 @@
               <!-- one out of play is touched by nothing -->
               <xsl:if test="count($others | $dying) = count($dying)"><xsl:value-of select="concat($other, '.inPlay &amp;&amp; ')" /></xsl:if>
               <xsl:if test="count($others | $fliers) = count($fliers)"><xsl:value-of select="concat($other, '.airTime &lt;= 0 &amp;&amp; ')" /></xsl:if>
+              <!-- only while it shows that look -->
+              <xsl:for-each select="$rules[@sprite][1]">
+                <xsl:value-of select="concat($thing, '.look == ')" />
+                <xsl:call-template name="look-name"><xsl:with-param name="object" select="$object" /><xsl:with-param name="look" select="@sprite" /></xsl:call-template>
+                <xsl:text> &amp;&amp; </xsl:text>
+              </xsl:for-each>
               <xsl:call-template name="touch-test"><xsl:with-param name="object" select="$object" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="other" select="$other" /></xsl:call-template>
               <xsl:text>)</xsl:text>
             </xsl:with-param>

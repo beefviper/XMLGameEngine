@@ -94,7 +94,7 @@ function placed(lines, by, degrees = 0) {
 
   <!-- The helpers they meet with, as parts of the helpers. -->
   <xsl:template name="shape-helpers">
-    <xsl:if test="$shaped">
+    <xsl:if test="$meeting-shapes">
       <xsl:if test="not($courses)">
         <part>// The point of a line nearest to a place.
 function nearestOn(stroke, place) {
@@ -164,7 +164,7 @@ function meet(one, other) {
       <xsl:text>for (const stroke of </xsl:text>
       <xsl:choose>
         <xsl:when test="$turns = 'yes'"><xsl:value-of select="concat('placed(', $drawing, ', middleOf(', $thing, '), ', $thing, '.heading)')" /></xsl:when>
-        <xsl:when test="velocity or actions"><xsl:value-of select="concat('placed(', $drawing, ', ', $thing, '.position)')" /></xsl:when>
+        <xsl:when test="velocity or actions or $sprite/drawing"><xsl:value-of select="concat('placed(', $drawing, ', ', $thing, '.position)')" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="$drawing" /></xsl:otherwise>
       </xsl:choose>
       <xsl:value-of select="concat(') { thickLine(stroke.from, stroke.to, stroke.thickness, ', $color, '); }')" />
