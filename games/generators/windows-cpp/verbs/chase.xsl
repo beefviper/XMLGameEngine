@@ -35,7 +35,7 @@
       <xsl:otherwise>wayTo(</xsl:otherwise>
     </xsl:choose>
     <xsl:value-of select="concat($thing, ', ', $target, '))&#10;{&#10;&#9;', $thing, '.velocity = *way * ')" />
-    <xsl:call-template name="value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /></xsl:call-template>
+    <xsl:call-template name="float-value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /></xsl:call-template>
     <xsl:text>;&#10;</xsl:text>
     <xsl:if test="$self/heading and $headings-change">
       <xsl:value-of select="concat('&#9;', $thing, '.heading = headingOf(*way);&#10;')" />

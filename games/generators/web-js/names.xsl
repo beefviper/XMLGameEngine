@@ -122,7 +122,7 @@
           <xsl:when test="$timer/../parent::state and $timer/*[not(self::every or self::after)][1][self::trigger]"><xsl:value-of select="$timer/trigger[1]/@action" /></xsl:when>
           <!-- bringing back a grid's kinds: the grid's (untilFliers) -->
           <xsl:when test="$timer/../parent::state and $timer/*[not(self::every or self::after)][1][self::reveal] and $grids/group[@name = $timer/reveal[1]/@object]"><xsl:value-of select="$grids/group[@name = $timer/reveal[1]/@object]/../@name" /></xsl:when>
-          <xsl:when test="$timer/../parent::state and $timer/*[not(self::every or self::after)][1]/@object"><xsl:value-of select="$timer/*[not(self::every or self::after)][1]/@object" /></xsl:when>
+          <xsl:when test="($timer/../parent::state or $timer/../parent::room) and $timer/*[not(self::every or self::after)][1]/@object"><xsl:value-of select="$timer/*[not(self::every or self::after)][1]/@object" /></xsl:when>
           <xsl:when test="$timer/../parent::state">tick</xsl:when>
           <!-- a look's, ending it: until its next look (untilOpen) -->
           <xsl:when test="$timer/@sprite and $timer/*[not(self::every or self::after)][1][self::become][@sprite]"><xsl:value-of select="$timer/become[1]/@sprite" /></xsl:when>
@@ -191,8 +191,10 @@
        a map's lists' actions has that name: flagStyle beside flag(square). -->
   <xsl:template name="style-name">
     <xsl:param name="style" />
-    <xsl:call-template name="camel"><xsl:with-param name="name" select="$style" /></xsl:call-template>
-    <xsl:if test="$map-lists/actions/action[@name = $style]">Style</xsl:if>
+    <xsl:if test="string($style) != ''">
+      <xsl:call-template name="camel"><xsl:with-param name="name" select="$style" /></xsl:call-template>
+      <xsl:if test="$map-lists/actions/action[@name = $style]">Style</xsl:if>
+    </xsl:if>
   </xsl:template>
 
   <!-- A screen, a sound and a look are each called by their name in the

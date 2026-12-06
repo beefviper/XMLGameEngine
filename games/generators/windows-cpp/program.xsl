@@ -339,6 +339,7 @@ namespace
       <xsl:call-template name="palettes" />
     </xsl:if>
     <xsl:call-template name="pose-palettes" />
+    <xsl:call-template name="crowd-palettes" />
     <xsl:for-each select="$colored-grids">
       <xsl:variable name="colors"><xsl:call-template name="grid-colors-name" /></xsl:variable>
       <xsl:text>&#10;&#9;// a</xsl:text>
@@ -587,7 +588,7 @@ int main(</xsl:text>
   <xsl:template name="color-constants">
     <xsl:variable name="used" select="(//rectangle/color | //circle/color | //text/color | $courses/sprite/line[1]/color | $shaped/sprite/line[1]/color | $drawings/line[1]/color | $styles/color | /game/window/background | $colored-pictures/color
         | /game/styles/style[@name = $colored-pictures/@style]/color
-        | /game/pictures/bitmap[@name = $looked-grids/descendant::bitmap/@from]/color | $looked-grids/descendant::bitmap/color | $things/sprite/bitmap[@from]/color | $roomed/room/color)[not(contains($basic-colors, concat('|', normalize-space(.), '|')))]" />
+        | /game/pictures/bitmap[@name = $looked-grids/descendant::bitmap/@from]/color | $looked-grids/descendant::bitmap/color | $things/sprite/bitmap[@from]/color | $roomed/room/color | $crowds//bitmap/color | /game/pictures/bitmap[@name = $crowds/sprite/bitmap/@from]/color)[not(contains($basic-colors, concat('|', normalize-space(.), '|')))]" />
     <xsl:variable name="list">
       <xsl:for-each select="$used">
         <c><xsl:value-of select="normalize-space(.)" /></c>
@@ -845,8 +846,14 @@ int main(</xsl:text>
           <xsl:value-of select="concat('(', $canvas-name, ');')" />
         </line>
       </xsl:when>
+      <xsl:when test="count(. | $room-maps) = count($room-maps)">
+        <xsl:call-template name="room-map-draw-lines" />
+      </xsl:when>
       <xsl:when test="self::map">
         <xsl:call-template name="map-draw-lines" />
+      </xsl:when>
+      <xsl:when test="count(. | $crowds) = count($crowds)">
+        <xsl:call-template name="crowd-draw-lines" />
       </xsl:when>
       <xsl:when test="count(. | $holed) = count($holed)">
         <!-- each with its own picture, holes and all -->

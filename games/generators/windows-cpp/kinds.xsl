@@ -99,10 +99,18 @@
   <!-- groups of members with no names of their own, shapes at places of
        the file's: a list of them (Cue Ball's cushions, pockets and rack) -->
   <xsl:variable name="member-lists" select="$states/objects/group[member][not(member/@name)][(sprite | member/sprite)/*[self::rectangle or self::circle]] | $ground-maps/group[collisions]" />
+  <!-- maps each room gives its rows: each group a list the rows make,
+       its letters each a box of its own size (Robot Halls' walls) -->
+  <xsl:variable name="room-maps" select="$states/objects/map[room]" />
+  <xsl:variable name="room-lists" select="$room-maps/group" />
+  <!-- crowds: a group piece whose members the rooms take by name, a list
+       of the room's, each of a kind its inner group says (Robot Halls'
+       robots) -->
+  <xsl:variable name="crowds" select="$states/objects/group[.//member/room]" />
   <!-- maps of ground, not cells: a tile a letter, each piece a coloured
        tile that is a surface (its drag and grip) or a wall things meet,
        the walls a list made from the rows (Speedway's track) -->
-  <xsl:variable name="ground-maps" select="$states/objects/map[not(cells)][group][not(object)][not(group[not(@char) or string-length(@char) != 1 or count(sprite) != 1 or not(sprite/rectangle/color) or group or member or *[not(self::sprite or self::surface or self::collisions)] or (surface and collisions) or not(surface or collisions)])]" />
+  <xsl:variable name="ground-maps" select="$states/objects/map[not(cells)][not(room)][group][not(object)][not(group[not(@char) or string-length(@char) != 1 or count(sprite) != 1 or not(sprite/rectangle/color) or group or member or *[not(self::sprite or self::surface or self::collisions)] or (surface and collisions) or not(surface or collisions)])]" />
   <!-- things that fly a path round and round, facing the way they go -->
   <xsl:variable name="followers" select="$things[timers/timer[every]/follow]" />
   <!-- things with a wheel's grip, and the ground's under them -->
@@ -134,7 +142,7 @@
 
   <!-- Grids: a group of cells in rows and columns, in groups of its own
        (one kind of cell each) or not, whose cells meet: a list of them. -->
-  <xsl:variable name="grids" select="($states/objects/group[not(member)] | $taken-grids)[(sprite | group/sprite)/*[self::rectangle or self::bitmap]]
+  <xsl:variable name="grids" select="($states/objects/group[not(member)][count(. | $crowds) != count($crowds)] | $taken-grids)[(sprite | group/sprite)/*[self::rectangle or self::bitmap]]
       [collisions or group/collisions or @class = $met-classes or @name = //collision/@object or count(. | $taken-grids) = count($taken-grids)]" />
   <!-- grids that are pieces the scenes take: started anew with each scene -->
   <xsl:variable name="taken-grids" select="/game/objects/group[not(member or group/member)][@name = $scenes/objects/group/@name]" />
@@ -174,7 +182,8 @@
   <xsl:variable name="pictures" select="/game/pictures/bitmap[@name = ($everything | $fired)/sprite/bitmap/@from or @name = $everything/parent::group/sprite/bitmap/@from
       or @name = $grids/descendant::bitmap/@from or @name = $cell-maps/*/sprite/bitmap/@from
       or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from
-      or @name = $states/objects/group[not(member)][columns or rows][count(. | $grids) != count($grids)]/sprite/bitmap/@from]" />
+      or @name = $states/objects/group[not(member)][columns or rows][count(. | $grids) != count($grids)]/sprite/bitmap/@from
+      or @name = $crowds/sprite/bitmap/@from]" />
 
   <!-- Rows of words: a group of texts, a row's words each. -->
   <xsl:variable name="text-rows" select="$states/objects/group[not(member)][sprite/text or row/sprite/text]" />
@@ -433,6 +442,9 @@
        frames. Both count how long their picture has shown. -->
   <xsl:variable name="posing" select="$things[animation[@name]][not(animation[not(@name) or not(once) or then])][not(sprite[position() &gt; 1][@name = ..//become/@sprite])]" />
   <xsl:variable name="aging" select="$flapping | $posing" />
+  <!-- Things that face the way their keys last moved them, diagonals too,
+       and fire that way (Robot Halls' scout). -->
+  <xsl:variable name="facers" select="$things[facing][actions/action/move][actions/action/fire]" />
   <!-- Things whose rules on a touch go by boxes of their own, by name:
        their touches found before anything moves (bouts.xsl). -->
   <xsl:variable name="boxed" select="$things[collisions/collision[not(@edge)][@by or @hitbox or collision]]" />
@@ -447,7 +459,7 @@
     <xsl:if test="contains($kinds, 'live') or (count($object/sprite) &gt; 1 and not($object/animation)) or $object/timers/timer
         or $object/waiting or $object/altitude or $object/acceleration or (not(//rooms) and ($object/collisions/collision/die or $object/actions/action/die or $object/@name = //reveal/@object))
         or (($object/heading or $object/parent::group/heading) and $headings-change)
-        or count($object | $fliers | $aging) = count($fliers | $aging)
+        or count($object | $fliers | $aging | $facers) = count($fliers | $aging | $facers)
         or $object/collisions/collision[@class]/carry or ($object/room and $object/@class = //collision[carry]/@class)">yes</xsl:if>
   </xsl:template>
 

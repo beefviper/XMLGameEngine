@@ -196,7 +196,16 @@
         </xsl:variable>
         <xsl:for-each select="$tag/value">
           <xsl:if test="position() &gt; 1"><xsl:value-of select="$sign" /></xsl:if>
+          <xsl:variable name="int-named">
+            <xsl:if test="$op = 'multiply' and not(*) and string(number(.)) = 'NaN' and ../value[not(*) and string(number(.)) != 'NaN' and contains(., '.')]"><xsl:call-template name="int-value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /></xsl:call-template></xsl:if>
+          </xsl:variable>
           <xsl:choose>
+            <!-- static_cast<float>(player.depth) * 0.25f: a whole number of a thing's times a part of one -->
+            <xsl:when test="$int-named = 'yes'">
+              <xsl:text>static_cast&lt;float&gt;(</xsl:text>
+              <xsl:call-template name="value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
+              <xsl:text>)</xsl:text>
+            </xsl:when>
             <!-- static_cast<float>(rock.worth) / 2: a whole number of a thing's divided is not cut to a whole one either -->
             <xsl:when test="$op = 'divide' and position() = 1 and $int-first = 'yes'">
               <xsl:text>static_cast&lt;float&gt;(</xsl:text>
@@ -283,6 +292,24 @@
         </xsl:variable>
         <xsl:if test="$unwhole = ''">yes</xsl:if>
       </xsl:when>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- A value that a way is multiplied by, so a float: 480.0f, or
+       static_cast<float>(warden.speed) for an int. -->
+  <xsl:template name="float-value">
+    <xsl:param name="node" />
+    <xsl:param name="self" />
+    <xsl:variable name="int"><xsl:call-template name="int-value"><xsl:with-param name="node" select="$node" /><xsl:with-param name="self" select="$self" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="value"><xsl:call-template name="value"><xsl:with-param name="node" select="$node" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="3" /></xsl:call-template></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="$int != 'yes'"><xsl:value-of select="$value" /></xsl:when>
+      <xsl:when test="string(number($value)) != 'NaN'"><xsl:value-of select="concat($value, '.0f')" /></xsl:when>
+      <xsl:otherwise>
+        <xsl:text>static_cast&lt;float&gt;(</xsl:text>
+        <xsl:call-template name="value"><xsl:with-param name="node" select="$node" /><xsl:with-param name="self" select="$self" /></xsl:call-template>
+        <xsl:text>)</xsl:text>
+      </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 

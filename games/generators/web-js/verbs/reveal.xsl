@@ -89,6 +89,17 @@
           <xsl:text>;</xsl:text>
         </xsl:for-each>
       </xsl:when>
+      <!-- tested again and again: only one out of play comes back -->
+      <xsl:when test="ancestor::conditions or ancestor::timer[every]">
+        <xsl:variable name="back"><xsl:call-template name="thing-reveal-back" /></xsl:variable>
+        <xsl:value-of select="concat('if (!', $thing, '.inPlay) {&#10;&#9;')" />
+        <xsl:call-template name="replace">
+          <xsl:with-param name="text" select="$back" />
+          <xsl:with-param name="from" select="'&#10;'" />
+          <xsl:with-param name="to" select="'&#10;&#9;'" />
+        </xsl:call-template>
+        <xsl:text>&#10;}</xsl:text>
+      </xsl:when>
       <xsl:otherwise><xsl:call-template name="thing-reveal-back" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>

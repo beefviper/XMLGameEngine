@@ -50,6 +50,7 @@
   <xsl:output method="xml" encoding="UTF-8" />
 
   <xsl:variable name="game-pictures" select="/game/pictures/bitmap" />
+  <xsl:variable name="game-numbers" select="/game/variables/variable" />
 
   <!-- a group at a time, until none holds groups of groups -->
   <xsl:template match="/">
@@ -70,6 +71,7 @@
           or $game/game/objects/object[@from = $game/game/objects/object[not(@from)]/@name]
           or $game//object[sprite[2]][not(animation)]/actions/action//become[@sprite][not(@object)]
           or $game/game/pictures/drawing/line/*/*[*]
+          or $game/game/states/state/objects/group[member][waiting]
           or $game//object/timers/timer[@sprite][after][become[not(@object)][@sprite != ../@sprite]]
           or $game/game/objects/group[member]/timers/timer[@sprite][after][become[not(@object)][@sprite != ../@sprite]]">
         <xsl:variable name="once"><xsl:apply-templates select="$game/node()" /></xsl:variable>
@@ -89,6 +91,7 @@
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="rooms" /></xsl:copy>
   </xsl:template>
   <xsl:template match="game/objects/*[@name = //scenes[scene/ways/way[not(@name = 'next' or @name = 'again')]]/scene/objects/*/@name]" mode="rooms" />
+  <xsl:template match="game/objects/group[.//member/@name = //scenes[scene/ways/way[not(@name = 'next' or @name = 'again')]]/scene/objects/object/@name]" mode="rooms" />
   <xsl:template match="state[scenes/scene/ways/way[not(@name = 'next' or @name = 'again')]]/objects" mode="rooms">
     <xsl:variable name="rooms" select="../scenes/scene" />
     <!-- the rooms' first: what a way out does is done in the room left -->
@@ -136,7 +139,14 @@
           </xsl:for-each>
         </xsl:if>
       </xsl:for-each>
-      <xsl:for-each select="$rooms/objects/object">
+      <!-- a group piece whose members the rooms take by name: the group,
+           each member in its room, as the room has it (Robot Halls' robots) -->
+      <xsl:for-each select="/game/objects/group[.//member/@name = $rooms/objects/object/@name]">
+        <xsl:apply-templates select="." mode="room-members">
+          <xsl:with-param name="rooms" select="$rooms" />
+        </xsl:apply-templates>
+      </xsl:for-each>
+      <xsl:for-each select="$rooms/objects/object[not(@name = /game/objects/group//member/@name)]">
         <xsl:variable name="named" select="@name" />
         <xsl:variable name="piece" select="/game/objects/object[@name = $named]" />
         <xsl:choose>
@@ -198,9 +208,144 @@
           </xsl:otherwise>
         </xsl:choose>
       </xsl:for-each>
+      <!-- a map piece the rooms take: what is at one place in all of
+           them a thing there, the rest a list each room's rows make -->
+      <xsl:for-each select="$rooms/objects/map">
+        <xsl:variable name="named" select="@name" />
+        <xsl:if test="not(preceding::map[@name = $named][ancestor::scenes[1] = current()/ancestor::scenes[1]])">
+          <xsl:call-template name="room-map">
+            <xsl:with-param name="piece" select="/game/objects/map[@name = $named]" />
+            <xsl:with-param name="taken" select="$rooms/objects/map[@name = $named]" />
+          </xsl:call-template>
+        </xsl:if>
+      </xsl:for-each>
       <xsl:apply-templates select="node()" mode="rooms" />
     </xsl:copy>
   </xsl:template>
+  <xsl:template match="@* | node()" mode="room-members">
+    <xsl:param name="rooms" />
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()" mode="room-members">
+        <xsl:with-param name="rooms" select="$rooms" />
+      </xsl:apply-templates>
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="member" mode="room-members">
+    <xsl:param name="rooms" />
+    <xsl:variable name="taken" select="$rooms/objects/object[@name = current()/@name]" />
+    <xsl:copy>
+      <xsl:copy-of select="@* | node()" />
+      <xsl:copy-of select="$taken[1]/node()" />
+      <xsl:for-each select="$taken">
+        <room name="{../../@name}" />
+      </xsl:for-each>
+    </xsl:copy>
+  </xsl:template>
+
+  <!-- A map piece the rooms take, each its own rows: a letter at one
+       place in every room a thing of its own there (Robot Halls' exits);
+       the others a map of the played state, each room's rows marked. -->
+  <xsl:template name="room-map">
+    <xsl:param name="piece" />
+    <xsl:param name="taken" />
+    <xsl:variable name="all-rows">
+      <xsl:for-each select="$taken">
+        <rows room="{../../@name}">
+          <xsl:copy-of select="row | $piece/row[not(current()/row)]" />
+        </rows>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:variable name="rooms-rows" select="exsl:node-set($all-rows)/rows" />
+    <xsl:variable name="tile-width"><xsl:call-template name="folded-in"><xsl:with-param name="node" select="$piece/tile/width" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="tile-height"><xsl:call-template name="folded-in"><xsl:with-param name="node" select="$piece/tile/height" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="left"><xsl:call-template name="folded-in"><xsl:with-param name="node" select="$piece/position/x" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="top"><xsl:call-template name="folded-in"><xsl:with-param name="node" select="$piece/position/y" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="placed">
+      <xsl:for-each select="$piece//group[@char]">
+        <xsl:variable name="char" select="@char" />
+        <xsl:variable name="ats">
+          <xsl:for-each select="$rooms-rows">
+            <xsl:for-each select="row[contains(., $char)]">
+              <at><xsl:value-of select="concat(count(preceding-sibling::row), ':', string-length(substring-before(., $char)), ':', string-length(.) - string-length(translate(., $char, '')))" /></at>
+            </xsl:for-each>
+          </xsl:for-each>
+        </xsl:variable>
+        <xsl:variable name="at" select="exsl:node-set($ats)/at" />
+        <xsl:if test="count($at) = count($rooms-rows) and not($at[. != string($at[1])]) and substring-after(substring-after($at[1], ':'), ':') = '1'">
+          <one name="{@name}" row="{substring-before($at[1], ':')}" column="{substring-before(substring-after($at[1], ':'), ':')}" />
+        </xsl:if>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:variable name="ones" select="exsl:node-set($placed)/one" />
+    <xsl:for-each select="$piece//group[@char][@name = $ones/@name]">
+      <xsl:variable name="one" select="$ones[@name = current()/@name]" />
+      <xsl:variable name="looked"><xsl:call-template name="chain-sprite"><xsl:with-param name="group" select="." /></xsl:call-template></xsl:variable>
+      <xsl:variable name="sprite" select="exsl:node-set($looked)/sprite" />
+      <xsl:variable name="width"><xsl:call-template name="folded-in"><xsl:with-param name="node" select="$sprite/rectangle/width" /></xsl:call-template></xsl:variable>
+      <xsl:variable name="height"><xsl:call-template name="folded-in"><xsl:with-param name="node" select="$sprite/rectangle/height" /></xsl:call-template></xsl:variable>
+      <object name="{@name}">
+        <xsl:copy-of select="ancestor-or-self::*[@class][1]/@class" />
+        <xsl:copy-of select="$sprite" />
+        <position>
+          <x><xsl:value-of select="$left + ($one/@column + 0.5) * $tile-width - $width div 2" /></x>
+          <y><xsl:value-of select="$top + ($one/@row + 0.5) * $tile-height - $height div 2" /></y>
+        </position>
+        <xsl:if test="ancestor-or-self::group/hidden"><hidden /></xsl:if>
+        <xsl:if test="ancestor-or-self::group/collisions">
+          <collisions><xsl:copy-of select="ancestor-or-self::group/collisions/node()" /></collisions>
+        </xsl:if>
+      </object>
+    </xsl:for-each>
+    <map>
+      <xsl:copy-of select="$piece/@*" />
+      <tile><width><xsl:value-of select="$tile-width" /></width><height><xsl:value-of select="$tile-height" /></height></tile>
+      <position><x><xsl:value-of select="$left" /></x><y><xsl:value-of select="$top" /></y></position>
+      <xsl:apply-templates select="$piece/group" mode="room-map">
+        <xsl:with-param name="ones" select="$ones" />
+      </xsl:apply-templates>
+      <xsl:for-each select="$rooms-rows">
+        <room name="{@room}"><xsl:copy-of select="row" /></room>
+      </xsl:for-each>
+    </map>
+  </xsl:template>
+  <!-- a map's group of the rest: as it is, less what is a thing now -->
+  <xsl:template match="group" mode="room-map">
+    <xsl:param name="ones" />
+    <xsl:if test="not(@name = $ones/@name) and descendant-or-self::group[@char][not(@name = $ones/@name)]">
+      <xsl:copy>
+        <xsl:copy-of select="@*" />
+        <xsl:copy-of select="*[not(self::group)]" />
+        <xsl:apply-templates select="group" mode="room-map">
+          <xsl:with-param name="ones" select="$ones" />
+        </xsl:apply-templates>
+      </xsl:copy>
+    </xsl:if>
+  </xsl:template>
+  <!-- A group's look, with what each group round it gives that it does not. -->
+  <xsl:template name="chain-sprite">
+    <xsl:param name="group" />
+    <xsl:variable name="outer">
+      <xsl:if test="$group/parent::group"><xsl:call-template name="chain-sprite"><xsl:with-param name="group" select="$group/parent::group" /></xsl:call-template></xsl:if>
+    </xsl:variable>
+    <xsl:variable name="given" select="exsl:node-set($outer)/sprite" />
+    <xsl:choose>
+      <xsl:when test="$group/sprite and $given">
+        <xsl:for-each select="$group/sprite"><xsl:call-template name="sprite-given"><xsl:with-param name="outer" select="$given" /></xsl:call-template></xsl:for-each>
+      </xsl:when>
+      <xsl:when test="$group/sprite"><xsl:copy-of select="$group/sprite" /></xsl:when>
+      <xsl:otherwise><xsl:copy-of select="$given" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <!-- A number written in a part (a width), worked out of the game's numbers. -->
+  <xsl:template name="folded-in">
+    <xsl:param name="node" />
+    <xsl:choose>
+      <xsl:when test="$node/*"><xsl:call-template name="folded"><xsl:with-param name="node" select="$node/*[1]" /></xsl:call-template></xsl:when>
+      <xsl:when test="$game-numbers[@name = normalize-space($node)]"><xsl:value-of select="number($game-numbers[@name = normalize-space($node)])" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="number($node)" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <!-- a copy of a piece under a name of its own: what it says of itself by name, of it -->
   <xsl:template match="@* | node()" mode="renamed">
     <xsl:param name="from" />
@@ -271,7 +416,9 @@
       <xsl:when test="$node/self::add"><xsl:value-of select="sum($n)" /></xsl:when>
       <xsl:when test="$node/self::subtract"><xsl:value-of select="$n[1] - sum($n[position() &gt; 1])" /></xsl:when>
       <xsl:when test="$node/self::negate"><xsl:value-of select="-$n[1]" /></xsl:when>
-      <xsl:when test="$node/self::value and not($node/*) and /game/variables/variable[@name = normalize-space($node)]"><xsl:value-of select="number(/game/variables/variable[@name = normalize-space($node)])" /></xsl:when>
+      <xsl:when test="$node/self::multiply and count($n) = 2"><xsl:value-of select="$n[1] * $n[2]" /></xsl:when>
+      <xsl:when test="$node/self::divide and count($n) = 2"><xsl:value-of select="$n[1] div $n[2]" /></xsl:when>
+      <xsl:when test="$node/self::value and not($node/*) and $game-numbers[@name = normalize-space($node)]"><xsl:value-of select="number($game-numbers[@name = normalize-space($node)])" /></xsl:when>
       <xsl:when test="$node/self::value and not($node/*)"><xsl:value-of select="number($node)" /></xsl:when>
       <xsl:when test="$node/self::value"><xsl:value-of select="$n[1]" /></xsl:when>
       <xsl:otherwise>NaN</xsl:otherwise>
@@ -292,6 +439,22 @@
       <xsl:call-template name="member-object">
         <xsl:with-param name="from" select=".." />
       </xsl:call-template>
+    </xsl:for-each>
+  </xsl:template>
+
+  <!-- a state's group of waiting members: each a thing of its own,
+       waiting, and the group put back each of them put back (Robot
+       Halls' doors) -->
+  <xsl:template match="states/state/objects/group[member][waiting]">
+    <xsl:for-each select="member">
+      <xsl:call-template name="member-object">
+        <xsl:with-param name="from" select=".." />
+      </xsl:call-template>
+    </xsl:for-each>
+  </xsl:template>
+  <xsl:template match="reset[@object = /game/states/state/objects/group[member][waiting]/@name][not(node())]">
+    <xsl:for-each select="/game/states/state/objects/group[@name = current()/@object]/member">
+      <reset object="{@name}" />
     </xsl:for-each>
   </xsl:template>
 

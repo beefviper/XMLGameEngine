@@ -16,7 +16,7 @@
 
   <!-- covered: bare, in a thing's (or grid's) timer or a thing's action, of a piece that moves along one
        axis when the thing faces some way -->
-  <xsl:template match="object/timers/timer/fire[@object and not(node())] | object/actions/action/fire[@object and not(node())] | member/actions/action/fire[@object and not(node())] | group/timers/timer/fire[@object and not(node())]" mode="covers">
+  <xsl:template match="object/timers/timer/fire[@object and not(node())] | object/actions/action/fire[@object and not(node())] | member/actions/action/fire[@object and not(node())] | group/timers/timer/fire[@object and not(node())] | action/condition/fire[@object and not(node())][preceding-sibling::aim[lined]]" mode="covers">
     <xsl:variable name="piece" select="$fired[@name = current()/@object]" />
     <xsl:if test="not($piece/sprite[1]/bitmap or $piece/sprite[1]/rectangle) or (ancestor::*[self::object or self::group][1]/facing and count($piece/velocity/*) != 1)">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;fire&gt; of other than a picture or a rectangle moving along one axis'" /></xsl:call-template>
@@ -36,7 +36,9 @@
     <xsl:variable name="list"><xsl:call-template name="fired-list-name"><xsl:with-param name="piece" select="$piece" /></xsl:call-template></xsl:variable>
     <xsl:variable name="width"><xsl:call-template name="own-size"><xsl:with-param name="self" select="$piece" /><xsl:with-param name="axis" select="'x'" /></xsl:call-template></xsl:variable>
     <xsl:variable name="height"><xsl:call-template name="own-size"><xsl:with-param name="self" select="$piece" /><xsl:with-param name="axis" select="'y'" /></xsl:call-template></xsl:variable>
-    <xsl:variable name="facing" select="normalize-space($self/facing)" />
+    <xsl:variable name="facing" select="normalize-space($self[count(. | $facers) != count($facers)]/facing)" />
+    <xsl:variable name="facer" select="count($self | $facers) = count($facers)" />
+    <xsl:variable name="lined" select="boolean(preceding-sibling::aim[lined])" />
     <xsl:variable name="turning" select="count($self | $turners) = count($turners) or boolean($self/self::group/heading)" />
     <xsl:variable name="aiming" select="boolean($self/timers/timer/aim)" />
     <!-- a shot that could hit what fires it starts just clear of it (Tank Duel's shells) -->
@@ -45,6 +47,7 @@
     <xsl:variable name="magnitude">
       <xsl:choose>
         <xsl:when test="$piece/velocity/*/negate"><xsl:call-template name="value"><xsl:with-param name="node" select="$piece/velocity/*/negate/value" /><xsl:with-param name="self" select="$piece" /></xsl:call-template></xsl:when>
+        <xsl:when test="number($piece/velocity/*) &lt; 0"><xsl:value-of select="-number($piece/velocity/*)" /></xsl:when>
         <xsl:otherwise><xsl:call-template name="value"><xsl:with-param name="node" select="$piece/velocity/*" /><xsl:with-param name="self" select="$piece" /></xsl:call-template></xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
@@ -59,6 +62,8 @@
         <xsl:when test="$facing = 'up'"><xsl:value-of select="concat('{ x: ', $across, ', y: ', $from, '.position.y - ', $height, ' }')" /></xsl:when>
         <xsl:when test="$facing = 'left'"><xsl:value-of select="concat('{ x: ', $from, '.position.x - ', $width, ', y: ', $down, ' }')" /></xsl:when>
         <xsl:when test="$facing = 'right'"><xsl:value-of select="concat('{ x: ', $from, '.position.x + ', $from, '.size.x, y: ', $down, ' }')" /></xsl:when>
+        <xsl:when test="$facer"><xsl:value-of select="concat('{ x: ', $from, '.position.x + ', $from, '.size.x / 2 + ', $from, '.facing.x * ', $from, '.size.x / 2 - ', $width div 2, ', y: ', $from, '.position.y + ', $from, '.size.y / 2 + ', $from, '.facing.y * ', $from, '.size.y / 2 - ', $height div 2, ' }')" /></xsl:when>
+        <xsl:when test="$lined"><xsl:value-of select="concat('{ x: ', $from, '.position.x + ', $from, '.size.x / 2 + aim.x * ', $from, '.size.y / 2 - ', $width div 2, ', y: ', $from, '.position.y + ', $from, '.size.y / 2 + aim.y * ', $from, '.size.y / 2 - ', $height div 2, ' }')" /></xsl:when>
         <xsl:when test="$aiming"><xsl:value-of select="concat('{ x: ', $from, '.position.x + ', $from, '.size.x / 2 + ', $from, '.aim.x * ', $from, '.size.y / 2 - ', $width div 2, ', y: ', $from, '.position.y + ', $from, '.size.y / 2 + ', $from, '.aim.y * ', $from, '.size.y / 2 - ', $height div 2, ' }')" /></xsl:when>
         <xsl:when test="$clear"><xsl:value-of select="concat('{ x: ', $from, '.position.x + ', $from, '.size.x / 2 + way.x * clear - ', $width div 2, ', y: ', $from, '.position.y + ', $from, '.size.y / 2 + way.y * clear - ', $height div 2, ' }')" /></xsl:when>
         <xsl:when test="$turning"><xsl:value-of select="concat('{ x: ', $from, '.position.x + ', $from, '.size.x / 2 + way.x * ', $from, '.size.x / 2 - ', $width div 2, ', y: ', $from, '.position.y + ', $from, '.size.y / 2 + way.y * ', $from, '.size.x / 2 - ', $height div 2, ' }')" /></xsl:when>
@@ -71,18 +76,22 @@
         <xsl:when test="$facing = 'up'"><xsl:value-of select="concat('{ x: 0, y: -', $speed, ' }')" /></xsl:when>
         <xsl:when test="$facing = 'left'"><xsl:value-of select="concat('{ x: -', $speed, ', y: 0 }')" /></xsl:when>
         <xsl:when test="$facing = 'right'"><xsl:value-of select="concat('{ x: ', $speed, ', y: 0 }')" /></xsl:when>
+        <xsl:when test="$facer"><xsl:value-of select="concat('{ x: ', $from, '.facing.x * ', $magnitude, ', y: ', $from, '.facing.y * ', $magnitude, ' }')" /></xsl:when>
+        <xsl:when test="$lined"><xsl:value-of select="concat('{ x: aim.x * ', $magnitude, ', y: aim.y * ', $magnitude, ' }')" /></xsl:when>
         <xsl:when test="$aiming"><xsl:value-of select="concat('{ x: ', $from, '.aim.x * ', $magnitude, ', y: ', $from, '.aim.y * ', $magnitude, ' }')" /></xsl:when>
         <xsl:when test="$turning"><xsl:value-of select="concat('{ x: way.x * ', $magnitude, ', y: way.y * ', $magnitude, ' }')" /></xsl:when>
         <xsl:otherwise><xsl:call-template name="pair"><xsl:with-param name="of" select="$piece/velocity" /><xsl:with-param name="self" select="$piece" /></xsl:call-template></xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
+    <!-- in an action, or a test of one: nothing after it is done either -->
+    <xsl:variable name="returns" select="boolean(parent::action or parent::condition/parent::action)" />
     <xsl:variable name="tab">
-      <xsl:if test="$piece/most and not(parent::action)"><xsl:text>&#9;</xsl:text></xsl:if>
+      <xsl:if test="$piece/most and not($returns)"><xsl:text>&#9;</xsl:text></xsl:if>
     </xsl:variable>
-    <xsl:if test="$piece/most and parent::action">
+    <xsl:if test="$piece/most and $returns">
       <xsl:value-of select="concat('if (', $list, '.length &gt;= ', normalize-space($piece/most), ') { return; }&#10;')" />
     </xsl:if>
-    <xsl:if test="$piece/most and not(parent::action)">
+    <xsl:if test="$piece/most and not($returns)">
       <xsl:value-of select="concat('if (', $list, '.length &lt; ', normalize-space($piece/most), ') {&#10;')" />
     </xsl:if>
     <xsl:if test="$turning">
@@ -98,6 +107,6 @@
     <xsl:value-of select="concat($tab, '&#9;size: { x: ', $width, ', y: ', $height, ' },&#10;')" />
     <xsl:if test="$piece/animation"><xsl:value-of select="concat($tab, '&#9;age: 0,&#10;')" /></xsl:if>
     <xsl:value-of select="concat($tab, '});')" />
-    <xsl:if test="$piece/most and not(parent::action)"><xsl:text>&#10;}</xsl:text></xsl:if>
+    <xsl:if test="$piece/most and not($returns)"><xsl:text>&#10;}</xsl:text></xsl:if>
   </xsl:template>
 </xsl:stylesheet>

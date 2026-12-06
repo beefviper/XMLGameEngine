@@ -43,6 +43,7 @@
   <xsl:include href="shapes.xsl" />
   <xsl:include href="../windows-cpp/rooms.xsl" />
   <xsl:include href="ways.xsl" />
+  <xsl:include href="crowds.xsl" />
   <xsl:include href="verbs/become.xsl" />
   <xsl:include href="verbs/bounce.xsl" />
   <xsl:include href="verbs/carry.xsl" />

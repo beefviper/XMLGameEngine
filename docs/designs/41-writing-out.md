@@ -517,3 +517,19 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **Landing is from above.** The engine sweeps the move and lands what touches with its bottom edge; written out, a thing lands on what it overlaps when its feet were over that top before the step, which is the same answer at a walk or a jump's speed.
 - **Feet are wider than the body.** Ivy's hitbox keeps the arms and hat out of the hazards, but she stands on the hole's two edges with her whole width, as the engine stands her over the ladder.
 - **Each screen's relic is its own.** One piece in four rooms, each giving it a picture and a place, is four relics, so one taken stays taken while the others wait.
+
+## What Robot Halls added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A room's `<map>` of wall letters | `startWalls()` reads `mazeRows[room]`, a wall each letter, sized by a `switch` on it |
+| A `<group>` of robot classes | one `Robot` struct with `enum class Kind`, kept in `std::vector<Robot> robots` |
+| An action or timer only some kinds have | `if (robot.kind != Robot::Kind::Quiet)` |
+| `<fire>` lined up, past no wall | `if (!robot.inPlay \|\| !sees(robot, player)) { return; }`, then `const auto aim = linedUp(robot, player, 8.0f);` |
+| A robot meeting another robot | `destroyed(robot); destroyed(other);`, then `std::erase_if(robots, ...)` |
+| A room's `<timer>` | `untilWarden`, started again in `goTo()` |
+| A held key's way | the way faced, so a shot leaves that way |
+
+- **A kind is data, not a class.** Four robot classes differ only in colour and whether they fire, so written out they are one struct with a kind, and the colours a table by kind.
+- **Seeing is one line.** The engine's line of sight is the line between two middles crossing no wall; written out that is `crosses()`, a box clipped against the line, over the room's walls and the doorways in play.
+- **The bonus clears the count.** A cleared room pays ten a wreck and starts the count again in the same frame, so a test reads the score, not the kills.

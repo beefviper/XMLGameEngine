@@ -28,6 +28,8 @@
     <xsl:param name="way" select="@name" />
     <xsl:call-template name="camel"><xsl:with-param name="name" select="concat('room ', $way)" /></xsl:call-template>
   </xsl:template>
+  <!-- the rooms' timers, each room's alike (rooms.xsl): one count for all -->
+  <xsl:variable name="room-timers" select="$rooms[1]/timers/timer" />
   <!-- the ways out the rooms have, each once -->
   <xsl:variable name="room-ways" select="$rooms/ways/way[not(@name = preceding::way[ancestor::rooms]/@name)]" />
 
@@ -89,13 +91,18 @@
           <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
           <xsl:text>() const;&#10;</xsl:text>
         </xsl:for-each>
+        <xsl:for-each select="$room-timers">
+          <xsl:text>&#9;&#9;float </xsl:text>
+          <xsl:call-template name="timer-name" />
+          <xsl:text>{ 0 }; // started again in each room&#10;</xsl:text>
+        </xsl:for-each>
       </part>
     </xsl:if>
   </xsl:template>
 
   <!-- in the namespace's helpers -->
   <xsl:template name="room-helpers">
-    <xsl:if test="$rooms">
+    <xsl:if test="$roomed">
       <part>		// In play only in the room the hero is in; elsewhere away, as it was, until the hero is back.
 		void keepToRoom(Thing&amp; thing, bool here)
 		{
@@ -141,6 +148,14 @@
         </xsl:choose>
         <xsl:text>);&#10;</xsl:text>
       </xsl:for-each>
+      <xsl:for-each select="$room-timers">
+        <xsl:text>&#9;&#9;</xsl:text>
+        <xsl:call-template name="timer-name" />
+        <xsl:text> = </xsl:text>
+        <xsl:call-template name="float-value"><xsl:with-param name="node" select="every" /></xsl:call-template>
+        <xsl:text>;&#10;</xsl:text>
+      </xsl:for-each>
+      <xsl:call-template name="crowd-going" />
       <xsl:text>&#9;}&#10;</xsl:text>
       <xsl:for-each select="$room-ways">
         <xsl:variable name="way" select="@name" />
@@ -194,6 +209,29 @@
       <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
       <xsl:value-of select="concat('&#9;&#9;if (', $thing, '.carried) { ', $thing, '.carried-&gt;position = ', $thing, '.position + ', $thing, '.held; }&#10;')" />
       <xsl:value-of select="concat('&#9;&#9;if (', $thing, '.dropped &amp;&amp; !touching(', $thing, ', *', $thing, '.dropped)) { ', $thing, '.dropped = nullptr; } // walked off&#10;')" />
+    </xsl:for-each>
+  </xsl:template>
+
+  <!-- the rooms' timers, in whichever the hero is -->
+  <xsl:template name="room-timer-lines">
+    <xsl:for-each select="$room-timers">
+      <xsl:variable name="until"><xsl:call-template name="timer-name" /></xsl:variable>
+      <xsl:variable name="body">
+        <xsl:for-each select="*[not(self::every)]">
+          <line><xsl:apply-templates select="." mode="do" /></line>
+        </xsl:for-each>
+        <line>
+          <xsl:value-of select="concat($until, ' += ')" />
+          <xsl:call-template name="float-value"><xsl:with-param name="node" select="every" /></xsl:call-template>
+          <xsl:text>;</xsl:text>
+        </line>
+      </xsl:variable>
+      <xsl:value-of select="concat('&#9;&#9;', $until, ' -= elapsed;&#10;&#9;&#9;while (', $until, ' &lt;= 0)&#10;&#9;&#9;{&#10;')" />
+      <xsl:call-template name="print-lines">
+        <xsl:with-param name="lines" select="exsl:node-set($body)/line" />
+        <xsl:with-param name="indent" select="'&#9;&#9;&#9;'" />
+      </xsl:call-template>
+      <xsl:text>&#9;&#9;}&#10;</xsl:text>
     </xsl:for-each>
   </xsl:template>
 

@@ -38,9 +38,9 @@
   <xsl:template match="reset/@way" mode="covers" />
   <!-- covered: by a way in an action, just before it is entered, which
        starts it anew anyway: nothing to write -->
-  <xsl:template match="object/actions/action/reset[@way and not(@object or @scene or node())]" mode="covers">
+  <xsl:template match="object/actions/action/reset[@way and not(@object or @scene or node())] | object/collisions/collision[not(@edge)]/reset[@way and not(@object or @scene or node())]" mode="covers">
     <xsl:if test="not(following-sibling::*[1][self::enter[@way = current()/@way]])">
-      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;reset way&gt; in an action other than just before entering it'" /></xsl:call-template>
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;reset way&gt; in an action or a rule other than just before entering it'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
 
@@ -71,6 +71,8 @@
     <xsl:call-template name="cell-start-name"><xsl:with-param name="grid" select="ancestor::group[parent::objects]" /></xsl:call-template>
     <xsl:value-of select="concat('(', substring($of, 1, string-length($of) - 1), ');')" />
   </xsl:template>
+  <!-- by a way, in a rule just before entering it: nothing to write -->
+  <xsl:template match="reset[@way]" mode="touch" priority="3" />
   <xsl:template match="reset" mode="edge">
     <xsl:call-template name="start-name"><xsl:with-param name="object" select="($everything[@name = current()/@object] | ../../parent::*[not(current()/@object)])[1]" /></xsl:call-template>
     <xsl:text>();</xsl:text>
@@ -79,7 +81,7 @@
   <xsl:template match="reset" mode="do">
     <xsl:param name="self" />
     <xsl:choose>
-      <xsl:when test="@way and parent::action" />
+      <xsl:when test="@way and (parent::action or parent::collision)" />
       <xsl:when test="not(@object) and parent::action">
         <xsl:variable name="thing"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$self" /></xsl:call-template></xsl:variable>
         <xsl:value-of select="concat($thing, '.position = ', $thing, '.start;&#10;', $thing, '.velocity = {};')" />
