@@ -429,4 +429,17 @@
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;reset&gt; of a drift other than as it starts'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
+
+  <!-- A table of flippers (kinds.xsl): a flipper's hinge, a place on its
+       line; the friction of a round thing rolling among them. -->
+  <xsl:template match="object/pivot" mode="covers" priority="2">
+    <xsl:if test="count(.. | $swingers) != count($swingers) or @* or *[not(self::x or self::y)] or */* or *[string(number(.)) = 'NaN']">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;pivot&gt; other than the hinge of a flipper'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="object/friction" mode="covers" priority="2">
+    <xsl:if test="count(.. | $rollers) != count($rollers) or @* or * or string(number(.)) = 'NaN'">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;friction&gt; other than of a round thing on a table of flippers'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
 </xsl:stylesheet>

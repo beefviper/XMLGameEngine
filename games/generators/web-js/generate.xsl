@@ -51,6 +51,7 @@
   <xsl:include href="schools.xsl" />
   <xsl:include href="chases.xsl" />
   <xsl:include href="drifts.xsl" />
+  <xsl:include href="flippers.xsl" />
   <xsl:include href="skies.xsl" />
   <xsl:include href="ranks.xsl" />
   <xsl:include href="turns.xsl" />
@@ -97,6 +98,7 @@
   <xsl:include href="verbs/slide.xsl" />
   <xsl:include href="verbs/spawn.xsl" />
   <xsl:include href="verbs/silence.xsl" />
+  <xsl:include href="verbs/swing.xsl" />
   <xsl:include href="verbs/stick.xsl" />
   <xsl:include href="verbs/stop.xsl" />
   <xsl:include href="verbs/thrust.xsl" />

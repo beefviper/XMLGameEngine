@@ -352,6 +352,7 @@ add_executable(xgetest-generated EXCLUDE_FROM_ALL
 	"xge/tests/written/dockside.h"
 	"xge/tests/written/crumbs.h"
 	"xge/tests/written/voiddrift.h"
+	"xge/tests/written/pinball.h"
 )
 # Visual Studio's Build Solution leaves it out too.
 # In an IDE, out of the way in a folder of its own.
@@ -460,7 +461,8 @@ set(windows_cpp_games
 	"cannonhill=cannonhill::CannonHill"
 	"dockside=dockside::Dockside"
 	"crumbs=crumbs::Crumbs"
-	"voiddrift=voiddrift::VoidDrift")
+	"voiddrift=voiddrift::VoidDrift"
+	"pinball=pinball::Pinball")
 set(written_includes "")
 set(written_entries "")
 set(written_tests "")

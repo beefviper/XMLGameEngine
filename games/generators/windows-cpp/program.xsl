@@ -1348,7 +1348,10 @@ int main(</xsl:text>
           <xsl:value-of select="concat(substring-before($box, 'box('), 'disc(game.', $thing, '.position + game.', $thing, '.size / 2.0f')" />
           <xsl:if test="altitude"><xsl:value-of select="concat(' - sf::Vector2f{ 0, game.', $thing, '.altitude }')" /></xsl:if>
           <xsl:value-of select="concat(', game.', $thing, '.size.x / 2, ')" />
-          <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space($sprite/circle/color)" /></xsl:call-template>
+          <xsl:choose>
+            <xsl:when test="count(. | $colored-looks) = count($colored-looks)"><xsl:call-template name="look-color"><xsl:with-param name="thing" select="concat('game.', $thing)" /></xsl:call-template></xsl:when>
+            <xsl:otherwise><xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space($sprite/circle/color)" /></xsl:call-template></xsl:otherwise>
+          </xsl:choose>
           <xsl:text>);</xsl:text>
         </line>
       </xsl:when>
@@ -1357,7 +1360,14 @@ int main(</xsl:text>
       </xsl:when>
       <xsl:when test="count(. | $things) = count($things)">
         <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
-        <line><xsl:value-of select="concat($box, 'game.', $thing, '.position, game.', $thing, '.size', $color, ');')" /></line>
+        <xsl:choose>
+          <xsl:when test="count(. | $colored-looks) = count($colored-looks)">
+            <line><xsl:value-of select="concat($box, 'game.', $thing, '.position, game.', $thing, '.size, ')" /><xsl:call-template name="look-color"><xsl:with-param name="thing" select="concat('game.', $thing)" /></xsl:call-template><xsl:text>);</xsl:text></line>
+          </xsl:when>
+          <xsl:otherwise>
+            <line><xsl:value-of select="concat($box, 'game.', $thing, '.position, game.', $thing, '.size', $color, ');')" /></line>
+          </xsl:otherwise>
+        </xsl:choose>
       </xsl:when>
       <xsl:when test="self::group[not(member)][columns or rows][not(padding/*/*)] and $sprite/bitmap/@from">
         <!-- a block of one picture over and over, each in its place -->
@@ -1919,6 +1929,7 @@ int main(</xsl:text>
       <xsl:when test="$sound/volume"><xsl:value-of select="normalize-space($sound/volume)" /></xsl:when>
       <xsl:otherwise>0.3</xsl:otherwise>
     </xsl:choose>
+    <xsl:if test="$sound/decay"><xsl:value-of select="concat(', ', normalize-space($sound/decay))" /></xsl:if>
     <xsl:text>)</xsl:text>
   </xsl:template>
 
@@ -1970,13 +1981,19 @@ int main(</xsl:text>
     <xsl:text>
 	// The notes one after another, each faded in and out over two
 	// thousandths of a second so it doesn't click</xsl:text>
+    <xsl:if test="$sounds/decay">
+      <xsl:text>; with a decay, each note
+	// falls evenly from full to nothing over that many seconds</xsl:text>
+    </xsl:if>
     <xsl:if test="$noisy">
       <xsl:text>; noise is a new random
 	// level every half cycle, held in between, so the pitch sets how coarse
 	// the hiss is</xsl:text>
     </xsl:if>
     <xsl:text>.
-	sf::SoundBuffer tone(const std::vector&lt;Note&gt;&amp; notes, double volume)
+	sf::SoundBuffer tone(const std::vector&lt;Note&gt;&amp; notes, double volume</xsl:text>
+    <xsl:if test="$sounds/decay">, double decay = 0</xsl:if>
+    <xsl:text>)
 	{
 		constexpr unsigned rate = 44100;
 </xsl:text>
@@ -2014,7 +2031,12 @@ int main(</xsl:text>
     <xsl:text> * volume;
 				if (i &lt; fade) { value *= static_cast&lt;double&gt;(i) / static_cast&lt;double&gt;(fade); }
 				if (i &gt;= count - fade) { value *= static_cast&lt;double&gt;(count - 1 - i) / static_cast&lt;double&gt;(fade); }
-				samples.push_back(static_cast&lt;std::int16_t&gt;(std::lround(value * 32767)));
+</xsl:text>
+    <xsl:if test="$sounds/decay">
+      <xsl:text>				if (decay &gt; 0) { value *= std::max(0.0, 1 - static_cast&lt;double&gt;(i) / rate / decay); }
+</xsl:text>
+    </xsl:if>
+    <xsl:text>				samples.push_back(static_cast&lt;std::int16_t&gt;(std::lround(value * 32767)));
 
 				const double through = static_cast&lt;double&gt;(i) / static_cast&lt;double&gt;(count);
 				phase += note.hertz * std::pow(note.toHertz / note.hertz, through) / rate;
@@ -2244,6 +2266,22 @@ Without vcpkg, leave out the toolchain file: SFML is downloaded and built with t
       <xsl:when test="$type = 'float'"><xsl:value-of select="concat('std::to_string(static_cast&lt;int&gt;(', $value, '))')" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat('std::to_string(', $value, ')')" /></xsl:otherwise>
     </xsl:choose>
+  </xsl:template>
+
+
+  <!-- A thing whose looks differ only in colour: the colour of the look it
+       shows, lane1.look == Lane::Look::Lit ? sf::Color::Yellow : darkgrey -->
+  <xsl:template name="look-color">
+    <xsl:param name="thing" />
+    <xsl:variable name="object" select="." />
+    <xsl:for-each select="sprite[position() &gt; 1]">
+      <xsl:value-of select="concat($thing, '.look == ')" />
+      <xsl:call-template name="look-name"><xsl:with-param name="object" select="$object" /><xsl:with-param name="look" select="@name" /></xsl:call-template>
+      <xsl:text> ? </xsl:text>
+      <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(*/color)" /></xsl:call-template>
+      <xsl:text> : </xsl:text>
+    </xsl:for-each>
+    <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(sprite[1]/*/color)" /></xsl:call-template>
   </xsl:template>
 
 </xsl:stylesheet>

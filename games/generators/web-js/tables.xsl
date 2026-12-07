@@ -27,8 +27,9 @@
   <!-- lists that move: slowed, knocked or with rules of their own -->
   <xsl:variable name="rolling-lists" select="$member-lists[drag or mass or velocity or collisions/collision]" />
   <!-- things whose rules meet a list or knock, or that have a mass -->
-  <xsl:variable name="table-owners" select="$owners[self::object][mass or collisions/collision[not(@edge)][knock or @class = $member-lists/@class or @object = $member-lists/@name or @class = $courses/@class or @class = $scene-lists/@class]]
-      | $owners[self::group][mass or collisions/collision[not(@edge)][knock or @class = $member-lists/@class or @object = $member-lists/@name]]/member[count(. | $things) = count($things)]" />
+  <!-- (on a table of flippers, what rolls and what it meets: flippers.xsl) -->
+  <xsl:variable name="table-owners" select="($owners[self::object][mass or collisions/collision[not(@edge)][knock or @class = $member-lists/@class or @object = $member-lists/@name or @class = $courses/@class or @class = $scene-lists/@class]]
+      | $owners[self::group][mass or collisions/collision[not(@edge)][knock or @class = $member-lists/@class or @object = $member-lists/@name]]/member[count(. | $things) = count($things)])[count(. | $rollers) != count($rollers)][not(collisions/collision[not(@edge)][@class = $rollers/@class])]" />
   <!-- lists with rules of their own -->
   <xsl:variable name="ruled-lists" select="$member-lists[collisions/collision[not(@edge)]]" />
   <xsl:variable name="tables" select="boolean($table-owners or $ruled-lists)" />

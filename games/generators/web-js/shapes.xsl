@@ -60,6 +60,9 @@
         <xsl:if test="not($sprite/drawing) or not(preceding::*[count(. | $shaped | $scattered) = count($shaped | $scattered)][(sprite | parent::group/sprite)[1]/drawing/@from = $sprite/drawing/@from])">
           <xsl:text>&#10;</xsl:text>
           <xsl:choose>
+            <xsl:when test="count(. | $swingers) = count($swingers)">
+              <xsl:call-template name="swinger-constants"><xsl:with-param name="lines" select="$lines" /></xsl:call-template>
+            </xsl:when>
             <xsl:when test="$turns = 'yes'">
               <xsl:value-of select="concat('// The ', $sprite/drawing/@from, ' drawn, a line at a time, from the middle it turns about.&#10;')" />
               <xsl:variable name="mx"><xsl:call-template name="lines-middle"><xsl:with-param name="lines" select="$lines" /><xsl:with-param name="axis" select="'x'" /></xsl:call-template></xsl:variable>
@@ -78,7 +81,7 @@
               <xsl:call-template name="line-list"><xsl:with-param name="lines" select="$lines" /><xsl:with-param name="dx" select="number(position/x)" /><xsl:with-param name="dy" select="number(position/y)" /></xsl:call-template>
             </xsl:otherwise>
           </xsl:choose>
-          <xsl:text>;&#10;</xsl:text>
+          <xsl:if test="count(. | $swingers) != count($swingers)"><xsl:text>;&#10;</xsl:text></xsl:if>
           <xsl:call-template name="shape-inks"><xsl:with-param name="drawing" select="$drawings[@name = $sprite/drawing/@from]" /></xsl:call-template>
         </xsl:if>
         <!-- a thruster's flame, about the same middle, and when it shows -->
@@ -123,7 +126,8 @@ function placed(lines, by, degrees = 0) {
 
   <!-- The helpers they meet with, as parts of the helpers. -->
   <xsl:template name="shape-helpers">
-    <xsl:if test="$meeting-shapes">
+    <!-- (on a table of flippers the ball meets lines by the nearest point of each: flippers.xsl) -->
+    <xsl:if test="$meeting-shapes and not($rollers)">
       <xsl:if test="not($courses)">
         <part>// The point of a line nearest to a place.
 function nearestOn(stroke, place) {
@@ -158,7 +162,7 @@ function meet(one, other) {
 
   <!-- Where the moving shapes' lines are this frame, before what meets what. -->
   <xsl:template name="shape-lines">
-    <xsl:for-each select="$shaped[heading or velocity or actions][collisions/collision[not(@edge)]][not($drift-sizes)]">
+    <xsl:for-each select="$shaped[heading or velocity or actions][collisions/collision[not(@edge)]][not($drift-sizes)][count(. | $swingers) != count($swingers)]">
       <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
       <xsl:variable name="drawing"><xsl:call-template name="lines-name" /></xsl:variable>
       <xsl:variable name="turns"><xsl:call-template name="lines-turn" /></xsl:variable>
@@ -204,6 +208,11 @@ function meet(one, other) {
     <xsl:variable name="color"><xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(($sprite/line | $drawings[@name = $sprite/drawing/@from]/line)[1]/color)" /></xsl:call-template></xsl:variable>
     <xsl:variable name="placed">
       <xsl:choose>
+        <xsl:when test="count(. | $swingers) = count($swingers)">
+          <xsl:value-of select="concat('placed(', $drawing, ', ')" />
+          <xsl:call-template name="hinge-name" />
+          <xsl:value-of select="concat(', ', $thing, '.heading)')" />
+        </xsl:when>
         <xsl:when test="$turns = 'yes'"><xsl:value-of select="concat('placed(', $drawing, ', middleOf(', $thing, '), ', $thing, '.heading)')" /></xsl:when>
         <xsl:when test="velocity or actions or $sprite/drawing"><xsl:value-of select="concat('placed(', $drawing, ', ', $thing, '.position)')" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="$drawing" /></xsl:otherwise>

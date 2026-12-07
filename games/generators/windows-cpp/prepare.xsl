@@ -82,7 +82,8 @@
           or $game/game/states/state/objects/group[@from = $game/game/objects/object/@name][member][turns]
           or $game/game/states/state/objects/group[member][not(member[not(@name)])][not(@from or turns or rows or columns)][not(@name = //@group)][member/sprite/bitmap/flip or collisions/collision/carry]
           or $game/game/pictures/bitmap[flip]
-          or $game/game/states/state/objects/object[sprite[2]][not(animation)]/collisions/collision[@edge]/become[@sprite][not(@object)]
+          or $game/game/states/state/objects/object[sprite[2]][not(animation)]/collisions/collision/become[@sprite][not(@object)]
+          or $game/game/states/state/objects/object[sprite[2]][not(animation)]/timers/timer/become[@sprite][not(@object)]
           or $game/game/states/state/objects/object[count(sprite) = 1]/sprite/bitmap[flip][@from]
           or $game/game/states/state/objects/group[member][not(member/@name)][count(sprite) = 1][sprite/text][member/sprite/text][not(*[not(self::sprite or self::position or self::member)])]">
         <xsl:variable name="once"><xsl:apply-templates select="$game/node()" /></xsl:variable>
@@ -468,7 +469,7 @@
 
   <!-- a thing of looks, no poses, taking one in its own action: that
        thing named (Putt Park's arrow) -->
-  <xsl:template match="object[sprite[2]][not(animation)][not(@name = /game/states/state/objects/group[member][turns]/@from)]/actions/action//become[@sprite][not(@object)] | states/state/objects/object[sprite[2]][not(animation)]/collisions/collision[@edge]/become[@sprite][not(@object)]">
+  <xsl:template match="object[sprite[2]][not(animation)][not(@name = /game/states/state/objects/group[member][turns]/@from)]/actions/action//become[@sprite][not(@object)] | states/state/objects/object[sprite[2]][not(animation)]/collisions/collision/become[@sprite][not(@object)] | states/state/objects/object[sprite[2]][not(animation)]/timers/timer/become[@sprite][not(@object)]">
     <become object="{ancestor::object[1]/@name}">
       <xsl:apply-templates select="@* | node()" />
     </become>

@@ -82,6 +82,16 @@
        (Touchdown's THE POD IS SCRAP): no place or size of their own. -->
   <xsl:variable name="word-things" select="$things[(sprite | parent::group/sprite)[1]/text]" />
   <xsl:variable name="shaped" select="$things[(sprite | parent::group/sprite)[1][line or drawing]]" />
+  <!-- Things whose looks are one box or one disc in colours of their own
+       (Pinball's bumpers and lanes): drawn in the colour of their look. -->
+  <xsl:variable name="colored-looks" select="$things[count(sprite) &gt; 1][not(animation)][not(sprite[not(rectangle)]) or not(sprite[not(circle)])]
+      [not(sprite/*[string(width) != string(../../sprite[1]/*/width) or string(height) != string(../../sprite[1]/*/height) or string(radius) != string(../../sprite[1]/*/radius)])]
+      [sprite/*[string(color) != string(../../sprite[1]/*/color)]]" />
+  <!-- A table of flippers (Pinball; flippers.xsl): lines hinged at a pivot
+       that swing while their keys are held, and the round things of a mass
+       that roll among them, a short step at a time. -->
+  <xsl:variable name="swingers" select="$shaped[pivot][actions/action/swing]" />
+  <xsl:variable name="rollers" select="$things[mass][sprite/circle][$swingers]" />
   <xsl:variable name="scattered" select="/game/objects/group[member][sprite/drawing][@name = //spawn/@object][count(. | $drift-sizes) != count($drift-sizes)]" />
   <!-- Drifts: a field of shards in sizes, each size a group of members
        drawn by lines, wrapping round the edges, one size cracking into
@@ -535,7 +545,7 @@
         or (($object/heading or $object/parent::group/heading) and $headings-change)
         or count($object | $fliers | $aging | $facers) = count($fliers | $aging | $facers)
         or $object/collisions/collision[@class]/carry or ($object/room and $object/@class = //collision[carry]/@class)
-        or $object/light or normalize-space($object/dark) = 'unseen' or $object/sprite/polygon">yes</xsl:if>
+        or $object/light or normalize-space($object/dark) = 'unseen' or $object/sprite/polygon or $object/pivot">yes</xsl:if>
   </xsl:template>
 
   <!-- The object a name's first part names, or its group: ball, paddle1, paddles. -->
@@ -791,7 +801,7 @@
 
   <!-- whether any heading changes, set or by a turn to chase or aim: else
        each is the number the file gives -->
-  <xsl:variable name="headings-change" select="boolean(//*[self::set or self::inc or self::dec][@variable = 'heading' or substring-after(@variable, '.') = 'heading'] | //*[heading]/timers/timer/*[self::chase or self::aim or self::follow] | //action/turn)" />
+  <xsl:variable name="headings-change" select="boolean(//*[self::set or self::inc or self::dec][@variable = 'heading' or substring-after(@variable, '.') = 'heading'] | //*[heading]/timers/timer/*[self::chase or self::aim or self::follow] | //action/turn | //action/swing)" />
   <!-- gun1.heading, or 45 when no heading changes -->
   <xsl:template name="heading-of">
     <xsl:param name="thing" />

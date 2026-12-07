@@ -660,3 +660,17 @@ Each is an idea, to be weighed when the game that needs it is written out.
 
 - **Each pair meets once, both rules run.** A shard and a shot meeting both act, then both go; the sizes are tried smallest first, so a shard cracked out this frame meets nothing till the next.
 - **A member's own drawing and way win over its group's.** Each axis the member leaves out is the group's.
+
+## What Pinball added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A flipper's `<pivot>` and `<swing>` held | its lines from the hinge (`leftflipperHinge`), `swing(leftflipper, aHeld \|\| leftHeld, 30, -60, 0.1f, elapsed)`: the stroke eased, and how fast it turned |
+| A ball with a `<mass>` and a `<friction>` | `roll()`: eight short steps a frame, pulled and moved, then off what it touches in its rules' order |
+| `<bounce>` off lines, discs and a box; a flipper's `<knock>` | `bounceOffLines()`, `bounceOffRound()`, `bounceOffBox()`: put back out, then `rubOff()` keeps the share and rubs along it; a flipper lends the speed of the point that meets |
+| Looks that differ only in colour | drawn in the colour of the look shown (`lane1.look == Lane::Look::Lit ? ... : ...`) |
+| A key that triggers a swing and plays a sound | the sound as the key goes down; the swing in the keys held |
+| A sound's `<decay>` | the note fading to nothing over that long |
+
+- **Lines are met as drawn.** A line is a band as thick as it is drawn, square at its ends (`nearestIn()`), as the engine draws it; round ends made a notch by the right flipper's hinge where the ball came to rest.
+- **A box that moves onto the ball** (the plunger springing back) puts it out the way it is going, not the shorter way.

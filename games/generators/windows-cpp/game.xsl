@@ -56,7 +56,7 @@
   <xsl:variable name="on-fired" select="//collision[not(@edge)][not(ancestor::map)][@object = $fired/@name or @class = $fired/@class]" />
   <!-- (in a drift, everything meets by its outline: drifts.xsl) -->
   <xsl:variable name="touch-owners" select="($owners[self::object][collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired) or @class = $squads/@class or @class = $loose-grids/@class][not(@class = $map-lists/@class)] or @name = $grids/collisions/collision/@object][count(. | $table-owners) != count($table-owners)]
-      | $owners[self::group][collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired)]][not(member[count(. | $table-owners) = count($table-owners)])])[not($drift-sizes)]" />
+      | $owners[self::group][collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired)]][not(member[count(. | $table-owners) = count($table-owners)])])[not($drift-sizes)][count(. | $rollers) != count($rollers)][not(collisions/collision[not(@edge)][@class = $rollers/@class])]" />
   <!-- what is fired and meets the window's edges, or things -->
   <xsl:variable name="fired-edges" select="$fired[collisions/collision[@edge]]" />
   <!-- squads in parts meeting a grid by class -->
@@ -116,11 +116,11 @@
   <xsl:variable name="looped" select="/game/sounds/sound[loop][@name = //action/play/@sound]" />
   <xsl:variable name="thrusts" select="boolean($things/actions/action/thrust | $things/parent::group/actions/action/thrust)" />
   <xsl:variable name="uses-angles" select="boolean($everything//sine | $everything//cosine | $deflects | $turners//fire | $turners/parent::group//fire | $grippers) or $thrusts" />
-  <xsl:variable name="touch-bounces" select="$played/objects/object/collisions/collision[not(@edge)]/bounce | $member-lists/collisions/collision[not(@edge)]/bounce | $table-owners/parent::group/collisions/collision[not(@edge)]/bounce" />
+  <xsl:variable name="touch-bounces" select="$played/objects/object[count(. | $rollers) != count($rollers)]/collisions/collision[not(@edge)]/bounce | $member-lists/collisions/collision[not(@edge)]/bounce | $table-owners/parent::group/collisions/collision[not(@edge)]/bounce" />
   <!-- bounces that keep a share of the speed (Speedway's barriers): bounce(car, wall, 0.4f) -->
   <xsl:variable name="bounce-shares" select="$touch-bounces[normalize-space(.) != ''][not(../@class = $courses/@class)][count(. | $round-bounces) != count($round-bounces)]" />
   <!-- a round thing's bounces off round ones: bounceOff(ball, awayFrom(post, ball), 1.3f) -->
-  <xsl:variable name="round-bounces" select="$played/objects/object[sprite/circle]/collisions/collision[not(@edge)][@class = ($scene-lists | $things)[sprite/circle]/@class]/bounce" />
+  <xsl:variable name="round-bounces" select="$played/objects/object[sprite/circle][count(. | $rollers) != count($rollers)]/collisions/collision[not(@edge)][@class = ($scene-lists | $things)[sprite/circle]/@class]/bounce" />
   <!-- the mouse, or pad 1's stick, steering a thing across: mouse() -->
   <xsl:variable name="mouse-input" select="$states/inputs//input[@axis = 'mouse.x' or @axis = 'pad1.x'][not(trigger/@object = $map-pieces/@name)]" />
   <!-- the mouse pointing a piece of a map to a cell: mouse(at) -->
@@ -429,6 +429,7 @@
       <xsl:if test="$schools/actions/action"><part><xsl:call-template name="school-private" /></part></xsl:if>
       <xsl:if test="$chase-maps"><part><xsl:call-template name="chase-private" /></part></xsl:if>
       <xsl:if test="$drift-sizes"><part><xsl:call-template name="drift-private" /></part></xsl:if>
+      <xsl:if test="$rollers"><part><xsl:call-template name="flipper-private" /></part></xsl:if>
       <xsl:if test="$skies"><part><xsl:call-template name="sky-private" /></part></xsl:if>
       <xsl:if test="//input/rank"><part><xsl:call-template name="ranked-private" /></part></xsl:if>
       <xsl:if test="$alternates or $turn-takers"><part><xsl:call-template name="turn-private" /></part></xsl:if>
@@ -618,6 +619,7 @@
       </xsl:when>
     </xsl:choose>
     <xsl:call-template name="follower-fields" />
+    <xsl:call-template name="flipper-fields" />
     <xsl:if test="timers/timer/aim or (count(. | $classed) = count($classed) and $classed[@class = current()/@class]/timers/timer/aim)">
       <xsl:text>&#9;&#9;sf::Vector2f aim{ 0, -1 }; // the way what it fires goes&#10;</xsl:text>
     </xsl:if>
@@ -794,6 +796,7 @@
     <xsl:call-template name="school-functions" />
     <xsl:call-template name="chase-functions" />
     <xsl:call-template name="drift-functions" />
+    <xsl:call-template name="flipper-functions" />
     <xsl:call-template name="sky-functions" />
     <xsl:call-template name="ranked-functions" />
     <xsl:call-template name="turn-functions" />
@@ -927,7 +930,7 @@
 		}
 </part>
         </xsl:if>
-        <xsl:if test="$touch-owners[count(. | $shaped) != count($shaped)] or $schools or $chase-maps or $fired-touchers or $cell-touchers or $grid-squads or ($table-owners | $ruled-lists)/collisions/collision[not(@edge)][@class = ($member-lists | $scene-lists)[not(sprite/circle)]/@class]">
+        <xsl:if test="$touch-owners[count(. | $shaped) != count($shaped)] or $rollers or $schools or $chase-maps or $fired-touchers or $cell-touchers or $grid-squads or ($table-owners | $ruled-lists)/collisions/collision[not(@edge)][@class = ($member-lists | $scene-lists)[not(sprite/circle)]/@class]">
           <part>		bool touching(const Thing&amp; a, const Thing&amp; b)
 		{
 			return a.position.x &lt; b.position.x + b.size.x &amp;&amp; b.position.x &lt; a.position.x + a.size.x
@@ -1048,6 +1051,7 @@
         <xsl:call-template name="ground-helpers" />
         <xsl:call-template name="shape-helpers" />
         <xsl:call-template name="drift-helpers" />
+        <xsl:call-template name="flipper-helpers" />
         <xsl:call-template name="room-helpers" />
         <xsl:call-template name="crowd-helpers" />
         <xsl:call-template name="stack-helpers" />
@@ -1541,7 +1545,7 @@
     <xsl:variable name="cases">
       <xsl:for-each select="$states">
         <xsl:variable name="lines">
-          <xsl:for-each select="inputs//input[not(trigger) or trigger/@action = $pressed/@name][($moment = 'release' and @on = 'release') or ($moment = '' and not(@on = 'release'))]">
+          <xsl:for-each select="inputs//input[not(trigger) or trigger/@action = $pressed/@name or (play and trigger/@object = $swingers/@name)][($moment = 'release' and @on = 'release') or ($moment = '' and not(@on = 'release'))]">
             <xsl:variable name="test">
               <xsl:for-each select="@button | button">
                 <xsl:variable name="button"><xsl:call-template name="button-of" /></xsl:variable>
@@ -1589,7 +1593,7 @@
                   <xsl:text> </xsl:text>
                   <xsl:apply-templates select="." mode="do" />
                 </xsl:for-each>
-                <xsl:for-each select="trigger">
+                <xsl:for-each select="trigger[not(@object = $swingers/@name)]">
                   <xsl:variable name="done" select="$everything[@name = current()/@object]" />
                   <xsl:text> </xsl:text>
                   <xsl:call-template name="action-name"><xsl:with-param name="action" select="@action" /></xsl:call-template>
@@ -1802,8 +1806,9 @@
     <xsl:call-template name="school-move-lines" />
     <xsl:call-template name="chase-move-lines" />
     <xsl:call-template name="drift-move-lines" />
+    <xsl:call-template name="flipper-move-lines" />
     <xsl:call-template name="sky-move-lines" />
-    <xsl:for-each select="$things[count(. | $put) != count($put)][not(shadow)][sprite or parent::group/sprite][not((sprite | parent::group/sprite)[1]/text)][not(count(. | $shaped) = count($shaped) and not(velocity or actions or parent::group/actions))]">
+    <xsl:for-each select="$things[count(. | $put) != count($put)][count(. | $swingers | $rollers) != count($swingers | $rollers)][not(shadow)][sprite or parent::group/sprite][not((sprite | parent::group/sprite)[1]/text)][not(count(. | $shaped) = count($shaped) and not(velocity or actions or parent::group/actions))]">
       <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
       <xsl:choose>
         <!-- standing on things: off the ground until it lands again; up or down a ladder, nothing pulling it -->
@@ -2910,6 +2915,12 @@
   </xsl:template>
 
   <xsl:template name="held-moves">
+    <xsl:choose>
+      <xsl:when test="count(. | $swingers) = count($swingers)"><xsl:call-template name="swing-line" /></xsl:when>
+      <xsl:otherwise><xsl:call-template name="held-moves-of" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="held-moves-of">
     <xsl:variable name="object" select="." />
     <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
     <!-- the keys set the speed of what they <move>; what they <thrust> keeps it -->

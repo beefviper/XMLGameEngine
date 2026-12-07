@@ -55,6 +55,8 @@
     <xsl:choose>
       <xsl:when test="count(. | $thrusters) = count($thrusters)"><xsl:call-template name="thruster-covers" /></xsl:when>
       <xsl:when test="count(. | $posing) = count($posing)"><xsl:call-template name="posing-covers" /></xsl:when>
+      <!-- one box or disc in colours of its own -->
+      <xsl:when test="count(. | $colored-looks) = count($colored-looks)"><xsl:apply-templates select="@* | * | text()" mode="covers" /></xsl:when>
       <xsl:otherwise><xsl:call-template name="looks-covers" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -214,7 +216,8 @@
   <!-- Covered: a thing's heading, a number of degrees clockwise from
        straight up, its one picture turned that far -->
   <xsl:template match="object/heading | group[member]/heading | game/objects/group[group/member]/heading" mode="covers" priority="2">
-    <xsl:if test="not(normalize-space(.) = '0' and ../position/*/@update = 'live') and ((@update = 'live' and (count(*) != 1 or @*[local-name() != 'update'])) or (not(@update) and (* or string(number(.)) = 'NaN')) or @update[. != 'live'] or ../sprite[not(bitmap/@from or drawing)] or (count(../sprite) &gt; 1 and ../sprite[not(@name)]) or (../animation and count(.. | $thrusters) != count($thrusters)))">
+    <xsl:if test="not(normalize-space(.) = '0' and ../position/*/@update = 'live') and ((@update = 'live' and (count(*) != 1 or @*[local-name() != 'update'])) or (not(@update) and (* or string(number(.)) = 'NaN')) or @update[. != 'live'] or ../sprite[not(bitmap/@from or drawing)] or (count(../sprite) &gt; 1 and ../sprite[not(@name)]) or (../animation and count(.. | $thrusters) != count($thrusters)))
+        and not(count(.. | $swingers) = count($swingers) and not(@* or *) and string(number(.)) != 'NaN')">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;heading&gt; other than a number on a thing of one picture'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -279,7 +282,7 @@
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;rest&gt; other than a number of seconds'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
-  <xsl:template match="sound[*[not(self::note or self::volume or self::part or self::rest or self::loop)] or (part and note) or part/@*[local-name() != 'wave'] or part/*[not(self::note)] or (note | part/note)/@*[not(local-name() = 'pitch' or local-name() = 'to' or local-name() = 'wave')]
+  <xsl:template match="sound[*[not(self::note or self::volume or self::part or self::rest or self::loop or self::decay[preceding-sibling::*[1][self::volume]][not(@* or *)])] or (part and note) or part/@*[local-name() != 'wave'] or part/*[not(self::note)] or (note | part/note)/@*[not(local-name() = 'pitch' or local-name() = 'to' or local-name() = 'wave')]
       or (@wave | part/@wave | (note | part/note)/@wave)[not(. = 'square' or . = 'triangle' or . = 'sine' or . = 'sawtooth' or . = 'noise')] or @*[not(local-name() = 'name' or local-name() = 'wave')]]" mode="covers" priority="2">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;sound&gt; other than notes of the usual waves'" /></xsl:call-template>
   </xsl:template>
@@ -304,6 +307,14 @@
   <xsl:template match="conditions/condition[first or otherwise or (condition and *[not(self::condition or self::any or self::remaining
       or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal)])]" mode="covers" priority="2">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'a state &lt;condition&gt; holding conditions'" /></xsl:call-template>
+  </xsl:template>
+  <!-- a key that swings a flipper while held, and plays a sound as it is pressed -->
+  <xsl:template match="input[not(@on)][count(trigger) = 1][play][not(*[not(self::button or self::trigger or self::play)])]" mode="covers" priority="3">
+    <xsl:variable name="object" select="$swingers[@name = current()/trigger/@object]" />
+    <xsl:if test="not($object/actions/action[@name = current()/trigger/@action][count(*) = 1]/swing) or trigger/@*[not(local-name() = 'object' or local-name() = 'action')] or count(.. | $played/inputs) != count($played/inputs)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a key that triggers and does more, or on= a moment'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="play" mode="covers" />
   </xsl:template>
   <xsl:template match="input[trigger and *[not(self::button or self::trigger)]] | input[@on]" mode="covers" priority="2">
     <!-- a key of the played state held (its action every frame, what it
@@ -398,7 +409,9 @@
   <!-- or with a kind of a stack's pieces, only while it shows one of its
        looks that go round -->
   <xsl:template match="object/collisions/collision[not(@edge)][@class][not(@object)]/@sprite" mode="covers" priority="2">
-    <xsl:if test="count(../../.. | $looping-looks) != count($looping-looks) or not(../../../animation[@name = current()]) or not($stack-lists[@class = current()/../@class] | $stack-lists/group[@class = current()/../@class])">
+    <!-- or one of the round things on a table of flippers, while it shows a look of its own -->
+    <xsl:if test="not($rollers[@class = current()/../@class] and ../../../sprite[@name = current()])
+        and (count(../../.. | $looping-looks) != count($looping-looks) or not(../../../animation[@name = current()]) or not($stack-lists[@class = current()/../@class] | $stack-lists/group[@class = current()/../@class]))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'sprite= on &lt;collision&gt; other than a look of its own, in its one rule on a thing'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -1186,7 +1199,7 @@
       | object/sprite | object/position | object/velocity | object/collisions | object/variables | object/actions
       | group/sprite | group/position | group/collisions | group/actions | group/variables
       | group/columns | group/rows | group/padding | padding/x | padding/y | group/group | group/row | row/sprite
-      | sound/volume | sound/part | part/note | text/color | x/right | x/left | y/top | y/bottom | right/offset | left/offset | top/offset | bottom/offset
+      | sound/volume | sound/decay | sound/part | part/note | text/color | x/right | x/left | y/top | y/bottom | right/offset | left/offset | top/offset | bottom/offset
       | member/position | member/velocity
       | sprite/rectangle | rectangle/width | rectangle/height | rectangle/color
       | sprite/text | text/content | text/number | text/size

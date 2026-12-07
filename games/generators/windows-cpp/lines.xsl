@@ -27,7 +27,7 @@
     <xsl:if test="(parent::sprite and count($owner | $shaped) != count($shaped))
         or @* or *[not(self::from or self::to or self::thickness or self::color)] or (from | to)[@* or *[not(self::x or self::y)]] or (from | to)/*/* or (from | to)/*[string(number(.)) = 'NaN']
         or thickness[* or string(number(.)) = 'NaN'] or (parent::sprite and normalize-space(color) != normalize-space($first/color)) or ../*[not(self::line)]
-        or (parent::sprite and ($owner/heading or $owner/velocity or $owner/actions or $owner/position/*[string(number(.)) = 'NaN']))">
+        or (parent::sprite and count($owner | $swingers) != count($swingers) and ($owner/heading or $owner/velocity or $owner/actions or $owner/position/*[string(number(.)) = 'NaN']))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;line&gt; of a shape other than from a place to a place, of one colour, where it is put'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
