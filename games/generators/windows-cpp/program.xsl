@@ -66,7 +66,7 @@
         or @name = $grids[count(. | $looked-grids) != count($looked-grids)]/sprite/bitmap/@from or @name = $marching/row/sprite/bitmap/@from
         or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from
         or @name = $states/objects/group[not(member)][columns or rows][count(. | $grids) != count($grids)]/sprite/bitmap/@from
-        or @name = $stack-lists/sprite/bitmap/@from or @name = $swarms/descendant::group/sprite/bitmap/@from]
+        or @name = $stack-lists/sprite/bitmap/@from or @name = $swarms/descendant::group/sprite/bitmap/@from or @name = $chase-maps//sprite/bitmap/@from]
       [not(@name = $posing/sprite[position() &gt; 1]/bitmap/@from) or @name = ($everything[count(. | $posing) != count($posing)] | $fired | $posing/sprite[1] | $pose-colored/sprite)/descendant-or-self::sprite/bitmap/@from]" />
   <!-- Pictures drawn in colours: a palette a picture, or a grid's by look. -->
   <xsl:variable name="painted" select="boolean($colored-pictures | $looked-grids)" />
@@ -231,7 +231,7 @@ namespace
 		}
 </xsl:text>
       </xsl:if>
-      <xsl:if test="($turners or $turning-squads) and $painted">
+      <xsl:if test="($turners or $turning-squads or $chase-heroes/heading) and $painted">
         <xsl:text>
 		// The same about `middle`, turned `degrees` clockwise.
 		void turned(const std::vector&lt;std::string&gt;&amp; rows, sf::Vector2f middle, sf::Vector2f extent, float degrees, const Colors&amp; colors = {})
@@ -256,7 +256,7 @@ namespace
 		}
 </xsl:text>
       </xsl:if>
-      <xsl:if test="($turners or $turning-squads) and not($painted)">
+      <xsl:if test="($turners or $turning-squads or $chase-heroes/heading) and not($painted)">
         <xsl:text>
 		// The same about `middle`, turned `degrees` clockwise.
 		void turned(const std::vector&lt;std::string&gt;&amp; rows, sf::Vector2f middle, sf::Vector2f extent, float degrees, sf::Color color = sf::Color::White)
@@ -355,6 +355,7 @@ namespace
     <xsl:call-template name="pose-palettes" />
     <xsl:call-template name="crowd-palettes" />
     <xsl:call-template name="school-palettes" />
+    <xsl:call-template name="chase-palettes" />
     <xsl:for-each select="$colored-grids">
       <xsl:variable name="colors"><xsl:call-template name="grid-colors-name" /></xsl:variable>
       <xsl:text>&#10;&#9;// a</xsl:text>
@@ -933,6 +934,9 @@ int main(</xsl:text>
       </xsl:when>
       <xsl:when test="count(. | $schools) = count($schools)">
         <xsl:call-template name="school-draw-lines" />
+      </xsl:when>
+      <xsl:when test="count(. | $chase-maps) = count($chase-maps)">
+        <xsl:call-template name="chase-draw-lines" />
       </xsl:when>
       <xsl:when test="count(. | $skies) = count($skies)">
         <xsl:call-template name="sky-draw-lines" />

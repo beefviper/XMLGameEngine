@@ -74,14 +74,15 @@
           or $game/game/states/state/objects/group[member][waiting]
           or $game//object/timers/timer[@sprite][after][become[not(@object)][@sprite != ../@sprite]]
           or $game/game/objects/group[member]/timers/timer[@sprite][after][become[not(@object)][@sprite != ../@sprite]]
-          or $game/game/states/state/objects/map[not(cells or room)][object[@char]]
+          or $game/game/states/state/objects/map[not(cells or room)][object[@char]][not(group/maze)]
           or $game//object/collisions/hitbox[rectangle and position]
           or $game/game/states/state[@from][not(scenes)]
           or $game/game/states/state/objects/group[@from = $game/game/objects/object/@name][member][turns]
           or $game/game/states/state/objects/group[member][not(member[not(@name)])][not(@from or turns or rows or columns)][not(@name = //@group)][member/sprite/bitmap/flip or collisions/collision/carry]
           or $game/game/pictures/bitmap[flip]
           or $game/game/states/state/objects/object[sprite[2]][not(animation)]/collisions/collision[@edge]/become[@sprite][not(@object)]
-          or $game/game/states/state/objects/object[count(sprite) = 1]/sprite/bitmap[flip][@from]">
+          or $game/game/states/state/objects/object[count(sprite) = 1]/sprite/bitmap[flip][@from]
+          or $game/game/states/state/objects/group[member][not(member/@name)][count(sprite) = 1][sprite/text][member/sprite/text][not(*[not(self::sprite or self::position or self::member)])]">
         <xsl:variable name="once"><xsl:apply-templates select="$game/node()" /></xsl:variable>
         <xsl:call-template name="plainer">
           <xsl:with-param name="game" select="exsl:node-set($once)" />
@@ -508,10 +509,43 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- words, a member each, given their style and their place by the
+       group, each its own words or colour: each member its whole words and
+       place (Crumbs' cast) -->
+  <xsl:template match="states/state/objects/group[member][not(member/@name)][count(sprite) = 1][sprite/text][member/sprite/text][not(*[not(self::sprite or self::position or self::member)])]">
+    <xsl:variable name="group" select="." />
+    <xsl:copy>
+      <xsl:apply-templates select="@*" />
+      <xsl:for-each select="member">
+        <xsl:variable name="own" select="sprite/text" />
+        <member name="{concat($group/@name, position())}">
+          <sprite>
+            <text>
+              <xsl:copy-of select="$group/sprite/text/@*" />
+              <xsl:for-each select="$group/sprite/text/*">
+                <xsl:variable name="tag" select="local-name()" />
+                <xsl:if test="not($own/*[local-name() = $tag])"><xsl:copy-of select="." /></xsl:if>
+              </xsl:for-each>
+              <xsl:copy-of select="$own/*" />
+            </text>
+          </sprite>
+          <position>
+            <xsl:variable name="placed" select="position" />
+            <xsl:for-each select="$group/position/*">
+              <xsl:variable name="tag" select="local-name()" />
+              <xsl:if test="not($placed/*[local-name() = $tag])"><xsl:copy-of select="." /></xsl:if>
+            </xsl:for-each>
+            <xsl:copy-of select="position/*" />
+          </position>
+        </member>
+      </xsl:for-each>
+    </xsl:copy>
+  </xsl:template>
+
   <!-- A map with a thing of its own on it (Hive Breaker's comb and its
        queen): the thing a piece of the state, where it starts on the map;
        taking the map back takes it back too. -->
-  <xsl:template match="state/objects/map[not(cells or room)][object[@char]]">
+  <xsl:template match="state/objects/map[not(cells or room)][object[@char]][not(group/maze)]">
     <xsl:variable name="map" select="." />
     <xsl:variable name="tile-width"><xsl:call-template name="folded-in"><xsl:with-param name="node" select="tile/width" /></xsl:call-template></xsl:variable>
     <xsl:variable name="tile-height"><xsl:call-template name="folded-in"><xsl:with-param name="node" select="tile/height" /></xsl:call-template></xsl:variable>
@@ -535,7 +569,7 @@
       </object>
     </xsl:for-each>
   </xsl:template>
-  <xsl:template match="reset[@object = /game/states/state/objects/map[not(cells or room)][object[@char]]/@name]">
+  <xsl:template match="reset[@object = /game/states/state/objects/map[not(cells or room)][object[@char]][not(group/maze)]/@name]">
     <xsl:copy-of select="." />
     <xsl:for-each select="/game/states/state/objects/map[@name = current()/@object]/object[@char]">
       <reset object="{@name}" />

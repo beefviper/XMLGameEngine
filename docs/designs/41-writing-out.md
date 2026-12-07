@@ -627,3 +627,20 @@ Each is an idea, to be weighed when the game that needs it is written out.
 
 - **The hook's rule runs before the fish's, fish by fish.** A free hook carries the first fish it touches and that fish claims it at once, so the fish on a line is the one carried.
 - **The shark's turn swaps its looks through the third.** The three becomes run in turn, as in the file, so it ends facing the other way.
+
+## What Crumbs added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A `<map>` with walkers (`<maze>`) | its rows kept as they are: walls drawn from them, `crumbs` and `cheese` spread from them, `placeOf('G', size)` |
+| `<go>` in the walker's actions | `go(way, speed)`: the way wished, taken at the first gap; straight back at once |
+| `<hunt>` and `<wander>` by look and mode | `wayOf()` the open way nearest `targetOf()`, at random while scared, never back but at a dead end |
+| `<ahead>`, `<with>` and `<retreat>` in a chase | worked out in `targetOf()`: so many tiles ahead, doubled from another cat, the corner when near |
+| `<follow path>` out of the basket | `letOut()` and `takePath()`: home first, then each leg at the path's speed |
+| `<send from into>` the waves, the mode's timers | `schedule`, run down by `switchMode()`, every normal cat turned round |
+| `<become from>` on all the cats | `scare()`: each not chased off scared anew and turned round |
+| `remaining` and `total="count"` of the food | `crumbs.size() + cheese.size()` |
+| A nudge object's timer, `reset` of it | `untilNudge`, set back to its seconds |
+
+- **A walker rounds a corner at the tile's middle.** The step that reaches the middle chooses there and goes on along the new way, so nothing stalls a frame at a turn.
+- **The cats keep their names as a kind.** `Cat::Name` picks each one's colours and chase; the look picks the picture and the speed.

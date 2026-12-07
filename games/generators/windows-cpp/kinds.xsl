@@ -99,7 +99,7 @@
 
   <!-- every object and member in the game, the pieces the scenes take and
        the shared ones first, in the file's order; not what is fired -->
-  <xsl:variable name="everything" select="$taken | /game/states/objects/object | $states/objects/object | $states/objects/group[count(. | $member-lists) != count($member-lists)]/member | $scene-things[count(. | $courses) != count($courses)]" />
+  <xsl:variable name="everything" select="($taken | /game/states/objects/object | $states/objects/object | $states/objects/group[count(. | $member-lists) != count($member-lists)]/member | $scene-things[count(. | $courses) != count($courses)])[count(. | $chase-parts | $chase-parts/member) != count($chase-parts | $chase-parts/member)]" />
   <!-- groups of members with no names of their own, shapes at places of
        the file's: a list of them (Cue Ball's cushions, pockets and rack) -->
   <xsl:variable name="member-lists" select="$states/objects/group[member][not(member/@name)][(sprite | member/sprite)/*[self::rectangle or self::circle]] | $ground-maps/group[collisions]" />
@@ -130,6 +130,20 @@
        its own colours and numbers (Dockside's fish; schools.xsl) -->
   <xsl:variable name="schools" select="$states/objects/group[@class][collisions][not(member)][group[member]][not(group[not(member) or member/@name or group])][not(.//rows or .//columns)][sprite/bitmap]" />
   <xsl:variable name="school-kinds" select="$schools/group" />
+  <!-- chases: a map of pieces that one object walks by keys and a group of
+       kinds hunts (Crumbs' kitchen); beside it on its state, what runs the
+       chase: the mode a schedule of waves switches, what holds the waves,
+       the nudge and the corners hunted (chases.xsl) -->
+  <xsl:variable name="chase-maps" select="$states/objects/map[not(cells or room)][object/maze][group/maze]" />
+  <xsl:variable name="chase-heroes" select="$chase-maps/object[maze]" />
+  <xsl:variable name="chase-hunters" select="$chase-maps/group[maze]" />
+  <xsl:variable name="chase-parts" select="$chase-maps/../object[timers/timer/send or holds or (not(sprite) and timers and not(variables))] | $chase-maps/../group[@class = ../object/holds/@class or (hidden and member)]" />
+  <xsl:variable name="chase-mode" select="$chase-parts[timers/timer/send]" />
+  <xsl:variable name="chase-waves" select="$chase-parts[self::group][columns]" />
+  <xsl:variable name="chase-corners" select="$chase-parts[self::group][member]" />
+  <xsl:variable name="chase-paths" select="/game/paths/path[@name = $chase-hunters//follow/@path]" />
+  <xsl:variable name="chase-nudges" select="$chase-parts[self::object][not(sprite)][timers][not(timers/timer/send)]" />
+
   <!-- the sky: a map shared by every state, of motes drifting -->
   <xsl:variable name="skies" select="/game/states/objects/map[group][not(cells or room or object)]" />
   <!-- tables of the best: a shared group of places, best first, that a
@@ -219,7 +233,7 @@
       or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from
       or @name = $states/objects/group[not(member)][columns or rows][count(. | $grids) != count($grids)]/sprite/bitmap/@from
       or @name = $crowds/sprite/bitmap/@from or @name = $stack-lists/sprite/bitmap/@from
-      or @name = $swarms/descendant::group/sprite/bitmap/@from or @name = $schools/sprite/bitmap/@from]" />
+      or @name = $swarms/descendant::group/sprite/bitmap/@from or @name = $schools/sprite/bitmap/@from or @name = $chase-maps//sprite/bitmap/@from]" />
 
   <!-- Rows of words: a group of texts, a row's words each. -->
   <xsl:variable name="text-rows" select="$states/objects/group[not(member)][sprite/text or row/sprite/text]" />

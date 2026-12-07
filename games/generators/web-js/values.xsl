@@ -278,6 +278,9 @@
       <xsl:when test="/game/variables/variable[@name = $text]">
         <xsl:call-template name="camel"><xsl:with-param name="name" select="$text" /></xsl:call-template>
       </xsl:when>
+      <xsl:when test="$chase-heroes[@name = $first] and ($rest = 'x' or $rest = 'y')">
+        <xsl:value-of select="concat($in, $first, '.position.', $rest)" />
+      </xsl:when>
       <xsl:when test="$school-kinds[@name = $first] and contains($rest, '.')">
         <!-- one of a school by its kind and number: fish[5].position.y -->
         <xsl:variable name="kind" select="$school-kinds[@name = $first]" />

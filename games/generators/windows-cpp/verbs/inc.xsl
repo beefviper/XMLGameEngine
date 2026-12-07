@@ -45,7 +45,9 @@
         <xsl:variable name="target-type"><xsl:for-each select="$target"><xsl:call-template name="variable-type" /></xsl:for-each></xsl:variable>
         <xsl:variable name="source" select="($self/variables/variable | $self/parent::group/variables/variable | $self/group/variables/variable)[@name = normalize-space(current()/self)][1]" />
         <xsl:variable name="source-type"><xsl:for-each select="$source"><xsl:call-template name="variable-type" /></xsl:for-each></xsl:variable>
-        <xsl:variable name="cast" select="count(*) = 1 and self and $target-type = 'float' and $source-type = 'int'" />
+        <xsl:variable name="named" select="$everything[@name = substring-before(normalize-space(current()), '.')]/variables/variable[@name = substring-after(normalize-space(current()), '.')][1]" />
+        <xsl:variable name="named-type"><xsl:for-each select="$named"><xsl:call-template name="variable-type" /></xsl:for-each></xsl:variable>
+        <xsl:variable name="cast" select="$target-type = 'float' and ((count(*) = 1 and self and $source-type = 'int') or (not(*) and $named-type = 'int'))" />
         <xsl:if test="$cast">static_cast&lt;float&gt;(</xsl:if>
         <xsl:call-template name="value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /></xsl:call-template>
         <xsl:if test="$cast">)</xsl:if>

@@ -99,7 +99,7 @@
   <!-- what is fired meeting a list (Tank Duel's shells and its logs): touchingAny() -->
   <xsl:variable name="fired-on-lists" select="$fired/collisions/collision[not(@edge)][@class = ($member-lists | $room-lists)/@class or @object = $member-lists/@name]" />
   <xsl:variable name="randoms" select="$everything//random | $grids//random | $squads//random | $crowds//random | $swarms//random | $walkers/timers/timer/wander" />
-  <xsl:variable name="uses-random" select="boolean($randoms or $free-spawns)" />
+  <xsl:variable name="uses-random" select="boolean($randoms or $free-spawns or $chase-hunters/timers/timer/wander)" />
   <!-- the played screen's timers that go off once: each a countdown still to go, or none -->
   <xsl:variable name="once-timers" select="$state-timers[after]" />
   <xsl:variable name="deflects" select="$played//deflect" />
@@ -144,7 +144,8 @@
       <xsl:text>&#10;</xsl:text>
       <xsl:if test="$shaped or $scattered"><xsl:text>#include &lt;cmath&gt;&#10;</xsl:text></xsl:if>
       <xsl:if test="$scenes"><xsl:text>#include &lt;cstddef&gt;&#10;</xsl:text></xsl:if>
-      <xsl:if test="$free-spawns or $once-timers or $walkers or $swarm-paths"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>
+      <xsl:if test="$chase-maps"><xsl:text>#include &lt;functional&gt;&#10;</xsl:text></xsl:if>
+      <xsl:if test="$free-spawns or $once-timers or $walkers or $swarm-paths or $chase-maps"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>
       <xsl:if test="$uses-random"><xsl:text>#include &lt;random&gt;&#10;</xsl:text></xsl:if>
       <xsl:if test="$kept or $pictures or $cell-maps or $ground-maps"><xsl:text>#include &lt;string&gt;&#10;</xsl:text></xsl:if>
       <xsl:if test="$screens or $sounds or $grids or $pictures or $fired or $cell-maps or $member-lists or $flown or $walkers"><xsl:text>#include &lt;vector&gt;&#10;</xsl:text></xsl:if>
@@ -211,6 +212,7 @@
     <xsl:call-template name="stack-constants" />
     <xsl:call-template name="swarm-constants" />
     <xsl:call-template name="school-constants" />
+    <xsl:call-template name="chase-constants" />
     <xsl:call-template name="sky-constants" />
     <xsl:call-template name="ranked-constants" />
     <xsl:call-template name="track-constants" />
@@ -352,6 +354,7 @@
     <xsl:call-template name="stack-members" />
     <xsl:call-template name="swarm-members" />
     <xsl:call-template name="school-members" />
+    <xsl:call-template name="chase-members" />
     <xsl:call-template name="sky-members" />
     <xsl:call-template name="ranked-members" />
     <xsl:call-template name="turn-members" />
@@ -421,6 +424,7 @@
       <xsl:if test="$stacks"><part><xsl:call-template name="stack-private" /></part></xsl:if>
       <xsl:if test="$swarms"><part><xsl:call-template name="swarm-private" /></part></xsl:if>
       <xsl:if test="$schools/actions/action"><part><xsl:call-template name="school-private" /></part></xsl:if>
+      <xsl:if test="$chase-maps"><part><xsl:call-template name="chase-private" /></part></xsl:if>
       <xsl:if test="$skies"><part><xsl:call-template name="sky-private" /></part></xsl:if>
       <xsl:if test="//input/rank"><part><xsl:call-template name="ranked-private" /></part></xsl:if>
       <xsl:if test="$alternates or $turn-takers"><part><xsl:call-template name="turn-private" /></part></xsl:if>
@@ -759,7 +763,7 @@
       <xsl:if test="$kept"><xsl:text>#include &lt;fstream&gt;&#10;</xsl:text></xsl:if>
       <xsl:if test="$scenes-round"><xsl:text>#include &lt;iterator&gt;&#10;</xsl:text></xsl:if>
       <xsl:if test="$played//condition[@total = 'sum']"><xsl:text>#include &lt;numeric&gt;&#10;</xsl:text></xsl:if>
-      <xsl:if test="($steering or $crowds) and not($free-spawns or $once-timers or $walkers or $swarm-paths)"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>
+      <xsl:if test="($steering or $crowds) and not($free-spawns or $once-timers or $walkers or $swarm-paths or $chase-maps)"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>
       <xsl:if test="$sounds"><xsl:text>#include &lt;utility&gt;&#10;</xsl:text></xsl:if>
     </xsl:if>
     <xsl:text>&#10;namespace </xsl:text>
@@ -779,6 +783,7 @@
     <xsl:call-template name="stack-functions" />
     <xsl:call-template name="swarm-functions" />
     <xsl:call-template name="school-functions" />
+    <xsl:call-template name="chase-functions" />
     <xsl:call-template name="sky-functions" />
     <xsl:call-template name="ranked-functions" />
     <xsl:call-template name="turn-functions" />
@@ -837,7 +842,7 @@
 
   <!-- The small functions the rules are written with, those they use. -->
   <xsl:template name="helpers">
-    <xsl:if test="$shaped or $uses-sign or $uses-angles or $touch-owners or $touch-bounces or $fired-touchers or $cell-maps or $steering or $grid-squads or $tables or $grippers or $followers or $seekers or $diagonal-hops">
+    <xsl:if test="$shaped or $uses-sign or $uses-angles or $touch-owners or $touch-bounces or $fired-touchers or $cell-maps or $steering or $grid-squads or $tables or $grippers or $followers or $seekers or $diagonal-hops or $chase-maps">
       <xsl:text>	namespace
 	{
 </xsl:text>
@@ -912,7 +917,7 @@
 		}
 </part>
         </xsl:if>
-        <xsl:if test="$touch-owners[count(. | $shaped) != count($shaped)] or $schools or $fired-touchers or $cell-touchers or $grid-squads or ($table-owners | $ruled-lists)/collisions/collision[not(@edge)][@class = ($member-lists | $scene-lists)[not(sprite/circle)]/@class]">
+        <xsl:if test="$touch-owners[count(. | $shaped) != count($shaped)] or $schools or $chase-maps or $fired-touchers or $cell-touchers or $grid-squads or ($table-owners | $ruled-lists)/collisions/collision[not(@edge)][@class = ($member-lists | $scene-lists)[not(sprite/circle)]/@class]">
           <part>		bool touching(const Thing&amp; a, const Thing&amp; b)
 		{
 			return a.position.x &lt; b.position.x + b.size.x &amp;&amp; b.position.x &lt; a.position.x + a.size.x
@@ -1129,6 +1134,7 @@
     <xsl:call-template name="stack-starts" />
     <xsl:call-template name="swarm-starts" />
     <xsl:call-template name="school-starts" />
+    <xsl:call-template name="chase-starts" />
     <xsl:call-template name="sky-starts" />
     <xsl:if test="$tabled-scenes"><xsl:value-of select="concat('&#9;&#9;', $scene-start, '(0);&#10;')" /></xsl:if>
     <xsl:if test="$undoes"><xsl:text>&#9;&#9;history.clear();&#10;</xsl:text></xsl:if>
@@ -1417,7 +1423,8 @@
     <xsl:text>		}
 	}
 </xsl:text>
-    <xsl:value-of select="concat('&#10;&#9;void ', $class, '::keep() const&#10;&#9;{&#10;&#9;&#9;if (keptFile.empty()) { return; }&#10;&#9;&#9;std::ofstream out(keptFile);&#10;&#9;&#9;out')" />
+    <xsl:variable name="out" select="substring('outfile', 1 + 3 * number(/game/variables/variable/@name = 'out'), 3 + number(/game/variables/variable/@name = 'out'))" />
+    <xsl:value-of select="concat('&#10;&#9;void ', $class, '::keep() const&#10;&#9;{&#10;&#9;&#9;if (keptFile.empty()) { return; }&#10;&#9;&#9;std::ofstream ', $out, '(keptFile);&#10;&#9;&#9;', $out)" />
     <xsl:for-each select="$values">
       <xsl:if test="count($values) &gt; 4 and position() &gt; 1"><xsl:text>&#10;&#9;&#9;&#9;</xsl:text></xsl:if>
       <xsl:choose>
@@ -1729,7 +1736,7 @@
       </xsl:for-each>
       <xsl:text>&#10;</xsl:text>
     </xsl:if>
-    <xsl:if test="$timed or $state-timers or $scene-timers or $timed-cells or $timed-lanes or $once-owners or $animated-squads or $animated-grids or $room-timers or $crowds[timers or group/timers or animation] or $fired-once or $ground-maps/group/timers or $stack-lists[animation] or $swarms or $skies">
+    <xsl:if test="$timed or $state-timers or $scene-timers or $timed-cells or $timed-lanes or $once-owners or $animated-squads or $animated-grids or $room-timers or $crowds[timers or group/timers or animation] or $fired-once or $ground-maps/group/timers or $stack-lists[animation] or $swarms or $skies or $chase-maps">
       <xsl:text>&#9;&#9;// the timers: each, as often as the time owes it&#10;</xsl:text>
       <xsl:for-each select="$timed | $played[timers/timer[every]]">
         <xsl:call-template name="timer-lines" />
@@ -1740,6 +1747,7 @@
       <xsl:call-template name="stack-timer-lines" />
       <xsl:call-template name="swarm-timer-lines" />
       <xsl:call-template name="sky-timer-lines" />
+      <xsl:call-template name="chase-timer-lines" />
       <xsl:for-each select="$once-timers">
         <xsl:call-template name="once-timer-lines" />
       </xsl:for-each>
@@ -1780,6 +1788,7 @@
     </xsl:if>
     <xsl:call-template name="swarm-move-lines" />
     <xsl:call-template name="school-move-lines" />
+    <xsl:call-template name="chase-move-lines" />
     <xsl:call-template name="sky-move-lines" />
     <xsl:for-each select="$things[count(. | $put) != count($put)][not(shadow)][sprite or parent::group/sprite][not((sprite | parent::group/sprite)[1]/text)][not(count(. | $shaped) = count($shaped) and not(velocity or actions or parent::group/actions))]">
       <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
@@ -1912,7 +1921,7 @@
         <xsl:call-template name="fired-edges" />
       </xsl:for-each>
     </xsl:if>
-    <xsl:if test="$touch-owners or $fired-touchers or $cell-touchers or $grid-squads or $tables or $swarms or $schools">
+    <xsl:if test="$touch-owners or $fired-touchers or $cell-touchers or $grid-squads or $tables or $swarms or $schools or $chase-maps">
       <xsl:text>
 		// what meets what
 </xsl:text>
@@ -1938,6 +1947,7 @@
       <xsl:call-template name="stack-meetings" />
       <xsl:call-template name="swarm-meetings" />
       <xsl:call-template name="school-meetings" />
+      <xsl:call-template name="chase-meetings" />
       <xsl:for-each select="$grid-squads">
         <xsl:call-template name="squad-grid-meetings" />
       </xsl:for-each>
@@ -3623,6 +3633,16 @@
         </xsl:when>
         <xsl:when test="$condition/any">
           <xsl:call-template name="test"><xsl:with-param name="condition" select="$condition/any" /><xsl:with-param name="self" select="$self" /></xsl:call-template>
+        </xsl:when>
+        <xsl:when test="$condition/@class and $chase-maps/group[@class = $condition/@class]">
+          <!-- how much food is left in the maze -->
+          <xsl:variable name="compare" select="$condition/*[self::remaining or self::atmost][1]" />
+          <xsl:text>(</xsl:text>
+          <xsl:call-template name="chase-count"><xsl:with-param name="class" select="$condition/@class" /></xsl:call-template>
+          <xsl:choose>
+            <xsl:when test="normalize-space($compare) = '0'">) == 0</xsl:when>
+            <xsl:otherwise><xsl:value-of select="concat(') &lt;= ', normalize-space($compare))" /></xsl:otherwise>
+          </xsl:choose>
         </xsl:when>
         <xsl:when test="$condition/remaining">
           <!-- no more than so many of a grid's cells left -->

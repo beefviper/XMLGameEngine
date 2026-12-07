@@ -213,7 +213,7 @@
   <!-- Covered: a thing's heading, a number of degrees clockwise from
        straight up, its one picture turned that far -->
   <xsl:template match="object/heading | group[member]/heading | game/objects/group[group/member]/heading" mode="covers" priority="2">
-    <xsl:if test="(@update = 'live' and (count(*) != 1 or @*[local-name() != 'update'])) or (not(@update) and (* or string(number(.)) = 'NaN')) or @update[. != 'live'] or ../sprite[not(bitmap/@from or drawing)] or (count(../sprite) &gt; 1 and ../sprite[not(@name)]) or ../animation">
+    <xsl:if test="not(normalize-space(.) = '0' and ../position/*/@update = 'live') and ((@update = 'live' and (count(*) != 1 or @*[local-name() != 'update'])) or (not(@update) and (* or string(number(.)) = 'NaN')) or @update[. != 'live'] or ../sprite[not(bitmap/@from or drawing)] or (count(../sprite) &gt; 1 and ../sprite[not(@name)]) or ../animation)">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;heading&gt; other than a number on a thing of one picture'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -232,7 +232,7 @@
   <!-- Covered: words each at a place of their own, a group of them only
        shown (Touchdown's 5X, 2X, 3X) -->
   <xsl:template match="member/sprite[text]" mode="covers" priority="3">
-    <xsl:if test="@* or count(*) != 1 or ../../*[not(self::member)] or ../../@*[local-name() != 'name'] or ../*[not(self::sprite or self::position)] or ../@*">
+    <xsl:if test="@* or count(*) != 1 or ../../*[not(self::member)] or ../../@*[local-name() != 'name'] or ../*[not(self::sprite or self::position)] or ../@*[local-name() != 'name']">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;sprite&gt; of a member'" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="*" mode="covers" />
@@ -269,7 +269,7 @@
   </xsl:template>
   <!-- The played screen's music: a sound that loops while it is on top. -->
   <xsl:template match="state/music" mode="covers" priority="2">
-    <xsl:if test="count(.. | $played) != 1 or @*[local-name() != 'sound'] or node() or not(/game/sounds/sound[@name = current()/@sound]/loop)">
+    <xsl:if test="@*[local-name() != 'sound'] or node() or (count(.. | $played) = 1) != boolean(/game/sounds/sound[@name = current()/@sound]/loop)">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;music&gt; other than a sound that loops on the played screen'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -829,7 +829,7 @@
     <xsl:apply-templates select="*" mode="covers" />
   </xsl:template>
   <xsl:template match="state/timers/timer" mode="covers" priority="2">
-    <xsl:if test="@* or not(every or after) or (every and after) or *[not(self::every or self::after)][not(self::play or self::inc or self::dec or self::set or self::reveal or self::despawn or self::pop or self::push or self::trigger or self::spawn[@into] or self::reset[@object])]
+    <xsl:if test="@*[local-name() != 'name'] or not(every or after) or (every and after) or *[not(self::every or self::after)][not(self::play or self::inc or self::dec or self::set or self::reveal or self::despawn or self::pop or self::push or self::trigger or self::spawn[@into] or self::reset[@object] or self::become[@object])]
         or after[* or string(number(.)) = 'NaN']">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;timer&gt; of a state other than every so often, or once after a while'" /></xsl:call-template>
     </xsl:if>
@@ -839,7 +839,8 @@
        far across and down, nothing done on the way. -->
   <xsl:template match="game/paths" mode="covers" priority="2">
     <xsl:for-each select="path[count(. | $swarm-paths) = count($swarm-paths)]"><xsl:call-template name="swarm-path-covers" /></xsl:for-each>
-    <xsl:for-each select="path[count(. | $swarm-paths) != count($swarm-paths)]">
+    <xsl:for-each select="path[count(. | $chase-paths) = count($chase-paths)]"><xsl:call-template name="chase-path-covers" /></xsl:for-each>
+    <xsl:for-each select="path[count(. | $swarm-paths | $chase-paths) != count($swarm-paths | $chase-paths)]">
       <xsl:if test="@*[local-name() != 'name'] or *[not(self::speed or self::step)] or not(speed) or speed/* or step[*[not(self::x or self::y)] or count(*) != 2 or */*]
           or not(//timer/follow/@path = @name)">
         <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;path&gt; other than a speed and legs, nothing done on the way'" /></xsl:call-template>
@@ -937,7 +938,7 @@
   <xsl:template match="object/position/x/@update | object/position/y/@update" mode="covers" priority="2">
     <xsl:variable name="named" select="normalize-space(..)" />
     <xsl:if test=". != 'live' or (count(../../.. | $fired) != count($fired) and count(../../.. | $things) != count($things) and (../* or count(../../.. | $screen-animated) != count($screen-animated)
-        or not($things[@name = substring-before($named, '.')] and substring-after($named, '.') = local-name(current()/..))))">
+        or not(($things | $chase-heroes)[@name = substring-before($named, '.')] and substring-after($named, '.') = local-name(current()/..))))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('update= on &lt;', local-name(..), '&gt; other than a picture on a screen that is not played at a thing', $quote, 's place')" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -1226,6 +1227,7 @@
         or ($variable and (not($variable//random) or $random-here or $written[. = $text]))
         or ($owner and count($owner | $things) = count($things) and ($rest = 'x' or $rest = 'y' or $rest = 'velocity.x' or $rest = 'velocity.y' or $rest = 'width' or $rest = 'height'))
         or ($owner/heading and $rest = 'heading')
+        or ($chase-heroes[@name = $first] and ($rest = 'x' or $rest = 'y'))
         or ($owner/light and $rest = 'light')
         or ($owner and count($owner | $texts) = count($texts) and ($rest = 'width' or $rest = 'height') and generate-id($here) = generate-id($owner) and ancestor::position)
         or ($owner and count($owner | $texts) = count($texts) and ($rest = 'width' or $rest = 'height') and ancestor::position and count($here | $things) != count($things)

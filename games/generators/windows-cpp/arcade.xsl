@@ -125,6 +125,73 @@
     <xsl:apply-templates select="set[not(@who)]/node() | play" mode="covers" />
   </xsl:template>
 
+
+  <!-- Covered: a chase (chases.xsl). Its map: walls of pictures or boxes
+       by letter, food eaten on the walker's touch, slow ground, marks and
+       pieces with looks; the walker steered by <go> along the maze, the
+       hunters a group of kinds, each its colour, corner, chase and way
+       out, their moods looks with timers of their own. -->
+  <xsl:template match="states/state/objects/map[object/maze][group/maze]" mode="covers" priority="6">
+    <xsl:variable name="hero" select="object[maze]" />
+    <xsl:variable name="hunters" select="group[maze]" />
+    <xsl:if test="count(. | $chase-maps) != count($chase-maps) or count($hero) != 1 or count($hunters) != 1 or count(../../objects/map) != 1
+        or @*[local-name() != 'name'] or *[not(self::tile or self::position or self::row or self::group or self::object)]
+        or $hero/actions/action[not(go and count(*) = 1) and not(die and count(*) = 1)]
+        or $hunters/group[not(@char) or string-length(@char) != 1 or *[not(self::sprite or self::actions or self::timers)] or count(sprite) != 1 or sprite/bitmap/@* or sprite/bitmap/*[not(self::color[not(@char)])]]
+        or $hunters/group/actions/action[not(@name = 'out' or @name = 'scatter' or @name = 'chase') or count(*) != 1 or not(follow or hunt)]
+        or $hunters/group/timers/timer[not(after) or count(*) != 2 or not(trigger[@action = 'out'][not(@object)])]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a map walked other than one walker by keys and one group of kinds hunting it'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <!-- what runs the chase beside its map -->
+  <xsl:template match="state/objects/object[holds] | state/objects/object[timers/timer/send] | state/objects/group[@class = ../object/holds/@class] | state/objects/object[not(sprite)][timers][not(variables)][../map/object/maze] | state/objects/group[hidden][member][../map/object/maze]" mode="covers" priority="6">
+    <xsl:if test="count(. | $chase-parts) != count($chase-parts)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;', local-name(), '&gt; in &lt;objects&gt; other than what runs a chase')" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="state[objects/map/object/maze]/starts" mode="covers" priority="6">
+    <xsl:if test="@* or count(*) != 1 or not(send[@from = $chase-waves/@name][all][count(*) = 1][@into = $chase-parts/@name])">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;starts&gt; other than the waves of a chase into what holds them'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <!-- the chase's pieces asked for by name: the walker's keys in a timer,
+       a hunter let out, a list or the walker or the hunters or the mode
+       put back, a piece given a look; a test on what is left of a list -->
+  <xsl:template match="state/timers/timer/trigger[@object = ancestor::states//map[group/maze]/object[maze]/@name]" mode="covers" priority="7">
+    <xsl:if test="@*[not(local-name() = 'object' or local-name() = 'action')] or node() or not(ancestor::states//map/object[@name = current()/@object]/actions/action[@name = current()/@action]/go)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;trigger&gt; of the walker of a chase other than a way it goes'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="conditions//condition/trigger[@object = ancestor::state/objects/map[group/maze]/group[maze]/group/@name]" mode="covers" priority="7">
+    <xsl:if test="@*[not(local-name() = 'object' or local-name() = 'action')] or node() or @action != 'out'">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;trigger&gt; of a hunter other than letting it out'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="reset[@object = ancestor::states//map[group/maze]/group/@name or @object = ancestor::states//map[group/maze]/object/@name or @object = ancestor::states//objects/object[timers/timer/send]/@name]" mode="covers" priority="7">
+    <xsl:if test="@*[local-name() != 'object'] or node()">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;reset&gt; of a chase other than as it is'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="become[@object = ancestor::states//map[group/maze]/object/@name]" mode="covers" priority="7">
+    <xsl:if test="@*[not(local-name() = 'object' or local-name() = 'sprite')] or node() or not(ancestor::states//map/object[@name = current()/@object]/*[self::sprite or self::animation]/@name = @sprite)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;become&gt; of a piece of a chase other than a look of its own'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="conditions//condition[@class = ancestor::state/objects/map[group/maze]/group/@class]" mode="covers" priority="7">
+    <xsl:if test="@*[not(local-name() = 'class' or local-name() = 'total')] or @total[. != 'count'] or (remaining and (@total or remaining/@* or remaining/* or normalize-space(remaining) != '0'))
+        or (@total and not(atmost[not(*)]))">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a test of a list of a chase other than none left, or at most so many'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="*[not(self::remaining or self::atmost)]" mode="covers" />
+  </xsl:template>
+
+  <!-- a hunter's way out: home, then legs -->
+  <xsl:template name="chase-path-covers">
+    <xsl:if test="@*[local-name() != 'name'] or *[not(self::speed or self::home or self::step)] or not(*[2][self::home]) or count(home) != 1 or step[@* or count(*) != 2 or not(x and y)]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;path&gt; out of a chase other than home first, then legs'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+
   <!-- a <follow> of a row, or a holder of rows, in turn so far apart; a swarm's own -->
   <xsl:template match="follow" mode="covers" priority="3">
     <xsl:variable name="swarm" select="ancestor::scene[1]/objects/group[count(. | $swarms) = count($swarms)] | ancestor::group[count(. | $swarms) = count($swarms)]" />
