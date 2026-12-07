@@ -30,7 +30,7 @@ The tables list only keys beyond that.
 | `prismfall` | A/D, Space fires | an original marching-fleet game: a [lockstep](collisions.md#lockstep) lattice of crystal shards, sparks on timers, a comet, pylons chipped by [`<hole>`](commands.md#touching); `windows-cpp` and `web-js` write it out |
 | `prismfall2` | as above | the same game drawn from its own [SVG](pictures.md#svg-pictures) sprite sheet, the shards turning on three frames |
 | `rockfall` | A/D, Space slings | stones that split, spinning burrs, a spare cart each 1,000; `windows-cpp` and `web-js` write it out |
-| `voiddrift` | Left/Right turn, Up thrusts, Space fires, Down warps | headings, ice shards that crack, two hunters, a flame [pose](pictures.md#poses-mirror-grip-and-blinking), the best score kept |
+| `voiddrift` | Left/Right turn, Up thrusts, Space fires, Down warps | headings, ice shards that crack, two hunters, a flame [pose](pictures.md#poses-mirror-grip-and-blinking), the best score kept; `windows-cpp` and `web-js` write it out |
 | `nightwings` | A/D, Space shines | three waves of moths that shake down spores and split; `windows-cpp` and `web-js` write it out |
 | `swarmdive` | A/D, Space fires; title 1 or 2 players, taking turns | [paths](timers.md#paths), a swaying swarm, guards, [alternating games](states.md#alternating-games), a top five; `windows-cpp` and `web-js` write it out |
 | `junkstorm` | A/D, Space zaps | eight wrapping waves of junk; fuel as a [timer's time left](timers.md#time-left); `windows-cpp` and `web-js` write it out |

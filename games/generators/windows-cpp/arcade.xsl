@@ -405,4 +405,28 @@
     <xsl:call-template name="camel"><xsl:with-param name="name" select="concat('start ', @name)" /></xsl:call-template>
   </xsl:template>
 
+
+  <!-- Covered: a drift (drifts.xsl). Each size of shard a group of members
+       drawn by lines, at places and going ways of numbers or draws, all
+       wrapping round the edges, one class met by its outline; each rule of
+       a meeting takes the shard away first, then counts, sounds and cracks
+       it into two of another size, the shapes in turn. -->
+  <xsl:template match="objects/group[member][sprite/drawing][collisions/collision[@edge = 'all']/wrap][collisions/collision[not(@edge)]/*[self::die or self::despawn]]" mode="covers" priority="6">
+    <xsl:variable name="sizes" select="/game/objects/group[member][sprite/drawing][collisions/collision[@edge = 'all']/wrap] | /game/states/state/objects/group[member][sprite/drawing][collisions/collision[@edge = 'all']/wrap]" />
+    <xsl:if test="count(. | $drift-sizes) != count($drift-sizes) or @*[not(local-name() = 'name' or local-name() = 'class')] or not(@class)
+        or *[not(self::position or self::velocity or self::sprite or self::collisions or self::member)] or count(sprite) != 1 or sprite/@* or count(sprite/*) != 1
+        or position/*[* and not(self::x or self::y)] or member[@*[local-name() != 'name'] or *[not(self::position or self::velocity or self::sprite)] or count(sprite) &gt; 1 or sprite/@* or sprite[count(*) != 1]]
+        or collisions/*[not(self::type[. = 'pixel'] or self::collision[@edge = 'all'][count(*) = 1][wrap] or self::collision[not(@edge)][count(@*) = 1][@class or @object])]
+        or collisions/collision[not(@edge)][not(*[1][self::die or self::despawn][not(@* or node())]) or *[position() &gt; 1][not(self::inc[@variable][not(@who)] or self::play or self::spawn[count(*) = 1][count(@*) = 1][count | $sizes/@name = @object][number(count) = count] )]]
+        or (parent::objects/parent::game and not(@name = //spawn/@object)) or (parent::objects/parent::state and @name = //spawn/@object)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a drift of shards other than sizes of drawn members that wrap and crack into one another where they are met'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="(position | velocity | member/position | member/velocity)/*/node() | collisions/collision/inc/node() | collisions/collision/play" mode="covers" />
+  </xsl:template>
+  <!-- a size of a drift put back as it starts -->
+  <xsl:template match="reset[@object = /game/states/state/objects/group[member][sprite/drawing][collisions/collision[@edge = 'all']/wrap]/@name]" mode="covers" priority="7">
+    <xsl:if test="@*[local-name() != 'object'] or node()">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;reset&gt; of a drift other than as it starts'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
 </xsl:stylesheet>

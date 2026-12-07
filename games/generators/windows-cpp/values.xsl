@@ -231,7 +231,7 @@
         <xsl:variable name="bracketed" select="$wrap &gt; $binds" />
         <xsl:if test="$bracketed">(</xsl:if>
         <xsl:variable name="int-first">
-          <xsl:if test="$op = 'divide' and $tag/value[1]/*"><xsl:call-template name="int-value"><xsl:with-param name="node" select="$tag/value[1]" /><xsl:with-param name="self" select="$self" /></xsl:call-template></xsl:if>
+          <xsl:if test="$op = 'divide' and ($tag/value[1]/* or (string(number($tag/value[1])) = 'NaN' and //*[self::inc or self::dec or self::set][@variable = normalize-space($tag/value[1])]))"><xsl:call-template name="int-value"><xsl:with-param name="node" select="$tag/value[1]" /><xsl:with-param name="self" select="$self" /></xsl:call-template></xsl:if>
         </xsl:variable>
         <xsl:for-each select="$tag/value">
           <xsl:if test="position() &gt; 1"><xsl:value-of select="$sign" /></xsl:if>
@@ -556,6 +556,9 @@
           <xsl:with-param name="axis" select="$axis" />
           <xsl:with-param name="turned" select="count($self | $turners) = count($turners)" />
         </xsl:call-template>
+      </xsl:when>
+      <xsl:when test="$sprite/drawing or $sprite/line">
+        <xsl:call-template name="lines-extent"><xsl:with-param name="object" select="$self" /><xsl:with-param name="axis" select="$axis" /></xsl:call-template>
       </xsl:when>
       <xsl:when test="$sprite/circle">
         <xsl:call-template name="circle-across"><xsl:with-param name="circle" select="$sprite/circle" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /></xsl:call-template>

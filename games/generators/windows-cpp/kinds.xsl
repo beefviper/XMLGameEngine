@@ -82,7 +82,18 @@
        (Touchdown's THE POD IS SCRAP): no place or size of their own. -->
   <xsl:variable name="word-things" select="$things[(sprite | parent::group/sprite)[1]/text]" />
   <xsl:variable name="shaped" select="$things[(sprite | parent::group/sprite)[1][line or drawing]]" />
-  <xsl:variable name="scattered" select="/game/objects/group[member][sprite/drawing][@name = //spawn/@object]" />
+  <xsl:variable name="scattered" select="/game/objects/group[member][sprite/drawing][@name = //spawn/@object][count(. | $drift-sizes) != count($drift-sizes)]" />
+  <!-- Drifts: a field of shards in sizes, each size a group of members
+       drawn by lines, wrapping round the edges, one size cracking into
+       the next where it is met: a list each, the shapes in turn (Void
+       Drift's shards; drifts.xsl). -->
+  <xsl:variable name="drift-sizes" select="($states/objects/group | /game/objects/group)[member][sprite/drawing][collisions/collision[@edge = 'all']/wrap][collisions/collision[not(@edge)]/*[self::die or self::despawn]]" />
+  <!-- Shapes that show a flame while they thrust: two drawings, the
+       first standing, the second with the first in turn while thrusting
+       (Void Drift's ship, lines.xsl). -->
+  <!-- drawings of shapes in more than one colour: each line its ink -->
+  <xsl:variable name="inked-drawings" select="$drawings[@name = $shaped/sprite/drawing/@from][line[normalize-space(color) != normalize-space(../line[1]/color)]]" />
+  <xsl:variable name="thrusters" select="$shaped[count(sprite) = 2][poses/thrusting][heading]" />
   <!-- Pictures of lines only drawn (Baseline's court). -->
   <xsl:variable name="line-pictures" select="$states/objects/object[sprite/line][not(collisions)]" />
   <xsl:variable name="courses" select="$scene-things[sprite/line][not(sprite/*[not(self::line)])][collisions/type = 'pixel']" />
@@ -99,7 +110,7 @@
 
   <!-- every object and member in the game, the pieces the scenes take and
        the shared ones first, in the file's order; not what is fired -->
-  <xsl:variable name="everything" select="($taken | /game/states/objects/object | $states/objects/object | $states/objects/group[count(. | $member-lists) != count($member-lists)]/member | $scene-things[count(. | $courses) != count($courses)])[count(. | $chase-parts | $chase-parts/member) != count($chase-parts | $chase-parts/member)]" />
+  <xsl:variable name="everything" select="($taken | /game/states/objects/object | $states/objects/object | $states/objects/group[count(. | $member-lists | $drift-sizes) != count($member-lists | $drift-sizes)]/member | $scene-things[count(. | $courses) != count($courses)])[count(. | $chase-parts | $chase-parts/member) != count($chase-parts | $chase-parts/member)]" />
   <!-- groups of members with no names of their own, shapes at places of
        the file's: a list of them (Cue Ball's cushions, pockets and rack) -->
   <xsl:variable name="member-lists" select="$states/objects/group[member][not(member/@name)][(sprite | member/sprite)/*[self::rectangle or self::circle]] | $ground-maps/group[collisions]" />
@@ -172,7 +183,7 @@
        or parent::group[velocity or collisions or actions or variables]
        or (@class | parent::group/@class) = $met-classes
        or @name = //trigger/@object or @name = exsl:node-set($placed-list)/n or @name = //condition/@distance or @name = //tether/@from or @name = //tether/@to]
-      | $everything[not(sprite)][timers][room] | $swarms/../object[not(sprite)][timers]" />
+      | $everything[not(sprite)][timers][room] | $everything[not(sprite)][waiting] | $swarms/../object[not(sprite)][timers]" />
 
   <!-- what stands on what it lands on and falls off it (Vine Run's Ivy),
        and what climbs a ladder -->

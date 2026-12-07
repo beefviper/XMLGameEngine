@@ -121,6 +121,8 @@
         <xsl:choose>
           <xsl:when test="$timer/after and $timer/@name and $timer/parent::timers/parent::object" />
           <xsl:when test="$timer/@name"><xsl:value-of select="$timer/@name" /></xsl:when>
+          <!-- an object's, once, making a number of its own so: by the number (untilReady) -->
+          <xsl:when test="$timer/after and $timer/parent::timers/parent::object and $timer/*[2][self::set][substring-before(@variable, '.') = $timer/../../@name]"><xsl:value-of select="substring-after($timer/set/@variable, '.')" /></xsl:when>
           <xsl:when test="$timer/../parent::state and $timer/*[not(self::every or self::after)][1][self::trigger]"><xsl:value-of select="$timer/trigger[1]/@action" /></xsl:when>
           <!-- bringing back a grid's kinds: the grid's (untilFliers) -->
           <xsl:when test="$timer/../parent::state and $timer/*[not(self::every or self::after)][1][self::reveal] and $grids/group[@name = $timer/reveal[1]/@object]"><xsl:value-of select="$grids/group[@name = $timer/reveal[1]/@object]/../@name" /></xsl:when>

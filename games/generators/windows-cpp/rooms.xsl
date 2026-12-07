@@ -128,8 +128,10 @@
     </xsl:if>
   </xsl:template>
   <!-- how far one thing is from another, middle to middle -->
-  <xsl:template match="conditions/condition/@distance | conditions/condition/condition/@distance | collision/condition/@distance | computer//condition/@distance" mode="covers" priority="2">
-    <xsl:if test="not($things[@name = current()] or $fired[@name = current()]) or not($things[@name = current()/../@object]) or ../@variable or ../@class">
+  <xsl:template match="conditions//condition/@distance | collision/condition/@distance | computer//condition/@distance" mode="covers" priority="2">
+    <!-- or the nearest of a class with a drift in it (drifts.xsl) -->
+    <xsl:variable name="nearest" select="$things[@name = current()] and ../@total = 'lowest' and ../@class = $drift-sizes/@class and not(../@object or ../@variable) and ../*[self::above or self::below or self::atleast or self::atmost]" />
+    <xsl:if test="not($nearest) and (not($things[@name = current()] or $fired[@name = current()]) or not($things[@name = current()/../@object]) or ../@variable or ../@class)">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'distance= on &lt;condition&gt; other than between two things'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>

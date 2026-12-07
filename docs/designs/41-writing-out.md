@@ -644,3 +644,19 @@ Each is an idea, to be weighed when the game that needs it is written out.
 
 - **A walker rounds a corner at the tile's middle.** The step that reaches the middle chooses there and goes on along the new way, so nothing stalls a frame at a turn.
 - **The cats keep their names as a kind.** `Cat::Name` picks each one's colours and chase; the look picks the picture and the speed.
+
+## What Void Drift added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| Groups of shards with drawings, wrapping, cracked by spawns | a list a size of `Shard` (`shards`, `mediumshards`), each its own drawing; `spawnMediumshards(at, 2)` the shapes in turn |
+| `type="pixel"` collisions among drawings and shots | `meet(outlineOf(shard), shipLines)`: lines within half their thicknesses, a shot a dot |
+| One thing's rule that several sizes and shots meet | a function of its own (`shipMeetsHazard()`) |
+| `<condition distance total="lowest">` of a class | `nearestHazard(centre) > 150` |
+| `first` and `otherwise` in a test | the first commands, then the first inner test that holds, else the rest |
+| A ship's thrusting pose | a second drawing about the same middle, shown while a thrust key is held and the flicker is on (`flameShows()`) |
+| A drawing with lines in several colours | a colour a line (`hunterInks`) |
+| A once-timer setting its owner's number | `untilReady`, counting only while the centre is in play |
+
+- **Each pair meets once, both rules run.** A shard and a shot meeting both act, then both go; the sizes are tried smallest first, so a shard cracked out this frame meets nothing till the next.
+- **A member's own drawing and way win over its group's.** Each axis the member leaves out is the group's.

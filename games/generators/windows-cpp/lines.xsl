@@ -26,20 +26,20 @@
     <xsl:variable name="owner" select="ancestor::*[self::object or self::member][1]" />
     <xsl:if test="(parent::sprite and count($owner | $shaped) != count($shaped))
         or @* or *[not(self::from or self::to or self::thickness or self::color)] or (from | to)[@* or *[not(self::x or self::y)]] or (from | to)/*/* or (from | to)/*[string(number(.)) = 'NaN']
-        or thickness[* or string(number(.)) = 'NaN'] or normalize-space(color) != normalize-space($first/color) or ../*[not(self::line)]
+        or thickness[* or string(number(.)) = 'NaN'] or (parent::sprite and normalize-space(color) != normalize-space($first/color)) or ../*[not(self::line)]
         or (parent::sprite and ($owner/heading or $owner/velocity or $owner/actions or $owner/position/*[string(number(.)) = 'NaN']))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;line&gt; of a shape other than from a place to a place, of one colour, where it is put'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
   <xsl:template match="pictures/drawing" mode="covers" priority="2">
-    <xsl:if test="@*[local-name() != 'name'] or *[not(self::line)] or not(line) or not(@name = ($shaped/sprite | $scattered/sprite)/drawing/@from)">
+    <xsl:if test="@*[local-name() != 'name'] or *[not(self::line)] or not(line) or not(@name = ($shaped/sprite | $scattered/sprite | $drift-sizes//sprite)/drawing/@from)">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;drawing&gt; other than lines of a shape'" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="line" mode="covers" />
   </xsl:template>
   <!-- a shape's sprite: its lines, or a drawing by name -->
   <xsl:template match="sprite[drawing]" mode="covers" priority="4">
-    <xsl:if test="@* or count(*) != 1 or drawing/@*[local-name() != 'from'] or drawing/node() or not($drawings[@name = current()/drawing/@from])
+    <xsl:if test="@*[not(local-name() = 'name' and count(.. | $thrusters) = count($thrusters))] or count(*) != 1 or drawing/@*[local-name() != 'from'] or drawing/node() or not($drawings[@name = current()/drawing/@from])
         or not(count(.. | $shaped) = count($shaped) or count(.. | $scattered) = count($scattered))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;drawing&gt; in &lt;sprite&gt; other than of a shape or of scattered pieces'" /></xsl:call-template>
     </xsl:if>
@@ -57,6 +57,18 @@
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'scattered pieces other than members each with a way, one drawing and a pull'" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="sprite | acceleration/*/node() | member/velocity/*/node()" mode="covers" />
+  </xsl:template>
+
+  <!-- covered: a shape that thrusts, its flame flickering while it does:
+       two drawings, standing in the first, thrusting in turns of the two -->
+  <xsl:template name="thruster-covers">
+    <xsl:variable name="burning" select="animation[@name = current()/poses/thrusting/@sprite]" />
+    <xsl:if test="sprite[not(@name) or count(*) != 1 or not(drawing)] or count(animation) != 1 or count(poses/*) != 2 or poses/@* or poses/standing[@*[local-name() != 'sprite'] or node() or @sprite != current()/sprite[1]/@name]
+        or poses/thrusting[@*[local-name() != 'sprite'] or node()] or not($burning) or $burning/@*[local-name() != 'name'] or $burning/*[not(self::seconds or self::frame)] or count($burning/frame) != 2
+        or $burning/frame[1]/@sprite != sprite[2]/@name or $burning/frame[2]/@sprite != sprite[1]/@name or $burning/seconds[* or string(number(.)) = 'NaN'] or not(actions/action/thrust)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'looks of a shape other than two drawings, the second flickering with the first while it thrusts'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="@* | *[not(self::sprite or self::animation or self::poses)] | text()" mode="covers" />
   </xsl:template>
 
   <!-- the names: terrainLines, a shape that stays put; podDrawing, one that turns -->
@@ -88,7 +100,7 @@
   <xsl:template name="lines-extent">
     <xsl:param name="object" select="." />
     <xsl:param name="axis" />
-    <xsl:variable name="sprite" select="($object/sprite | $object/parent::group/sprite)[1]" />
+    <xsl:variable name="sprite" select="$object/sprite[1] | $object/parent::group/sprite[not($object/sprite)][1]" />
     <xsl:variable name="lines" select="$sprite/line | $drawings[@name = $sprite/drawing/@from]/line" />
     <xsl:variable name="turns"><xsl:call-template name="lines-turn"><xsl:with-param name="object" select="$object" /></xsl:call-template></xsl:variable>
     <xsl:choose>

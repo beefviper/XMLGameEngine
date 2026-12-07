@@ -462,6 +462,9 @@
           <xsl:with-param name="turned" select="count($self | $turners) = count($turners)" />
         </xsl:call-template>
       </xsl:when>
+      <xsl:when test="$sprite/drawing or $sprite/line">
+        <xsl:call-template name="lines-extent"><xsl:with-param name="object" select="$self" /><xsl:with-param name="axis" select="$axis" /></xsl:call-template>
+      </xsl:when>
       <xsl:when test="$sprite/circle">
         <xsl:call-template name="circle-across"><xsl:with-param name="circle" select="$sprite/circle" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /></xsl:call-template>
       </xsl:when>

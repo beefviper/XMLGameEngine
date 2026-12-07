@@ -69,6 +69,8 @@
           or $game//scenes[not(scene/ways/way[not(@name = 'next' or @name = 'again')])]/scene/objects/object[sprite][@name = $game/game/objects/object[count(sprite) = 1][not(sprite/@name)]/@name]
           or $game/game/states/state/objects/object[@from = $game/game/objects/object/@name]
           or $game/game/objects/object[@from = $game/game/objects/object[not(@from)]/@name]
+          or $game//objects/group[not(group)][@from = $game/game/objects/group[not(member or group or @from)]/@name]
+          or $game/game/states/state/objects/object[not(@from)][*][@name = $game/game/objects/object[not(@from)][waiting]/@name]
           or $game//object[sprite[2]][not(animation)][not(@name = $game/game/states/state/objects/group[member][turns]/@from)]/actions/action//become[@sprite][not(@object)]
           or $game/game/pictures/drawing/line/*/*[*]
           or $game/game/states/state/objects/group[member][waiting]
@@ -609,6 +611,17 @@
     </xsl:for-each>
   </xsl:template>
 
+  <!-- a rule on meeting such a group: one on meeting each of its pieces
+       (Void Drift's shards cracked by either hunter) -->
+  <xsl:template match="collision[@object = /game/objects/group[member][not(member[not(@name)])][not(@name = //scenes/scene/objects/group/@name or @name = //spawn/@object)]/@name]">
+    <xsl:variable name="rule" select="." />
+    <xsl:for-each select="/game/objects/group[@name = current()/@object]/member">
+      <collision object="{@name}">
+        <xsl:apply-templates select="$rule/@*[local-name() != 'object'] | $rule/node()" />
+      </collision>
+    </xsl:for-each>
+  </xsl:template>
+
   <!-- all of such a group taken away: each of its pieces -->
   <xsl:template match="despawn[@object = /game/objects/group[member][not(@name = //scenes/scene/objects/group/@name or @name = //spawn/@object)]/@name][not(node())]">
     <xsl:for-each select="/game/objects/group[@name = current()/@object]/member">
@@ -705,6 +718,24 @@
       </xsl:for-each>
     </xsl:for-each>
   </xsl:template>
+  <!-- a group from= a group piece of no members (what every shard is):
+       that piece, changed by what the group says (Void Drift's shards) -->
+  <xsl:template match="objects/group[not(group)][@from = /game/objects/group[not(member or group or @from)]/@name]">
+    <xsl:call-template name="merged">
+      <xsl:with-param name="base" select="/game/objects/group[@name = current()/@from]" />
+      <xsl:with-param name="tag" select="'group'" />
+    </xsl:call-template>
+  </xsl:template>
+  <xsl:template match="game/objects/group[not(member or group or @from)][@name = //objects/group/@from][not(@name = //objects/group[group]/@from or @name = //@object)]" />
+  <!-- a state's object named like a waiting piece and saying more: the
+       piece, changed by it (Void Drift's hunters, each its own rules and
+       timers in play) -->
+  <xsl:template match="states/state/objects/object[not(@from)][*][@name = /game/objects/object[not(@from)][waiting]/@name]">
+    <xsl:call-template name="merged">
+      <xsl:with-param name="base" select="/game/objects/object[@name = current()/@name]" />
+    </xsl:call-template>
+  </xsl:template>
+  <xsl:template match="game/objects/object[not(@from)][waiting][@name = /game/states/state/objects/object[not(@from)][*]/@name]" />
   <!-- a piece only taken by from=: what took it holds it now -->
   <xsl:template match="game/objects/object[not(@from)][@name = /game/states/state/objects/object/@from or @name = /game/states/state/objects/group/@from or @name = /game/objects/object/@from][not(@name = //scenes/scene/objects/object/@name or @name = //@object)]" />
 
@@ -714,8 +745,9 @@
        other part in place of the piece's. -->
   <xsl:template name="merged">
     <xsl:param name="base" />
+    <xsl:param name="tag" select="'object'" />
     <xsl:variable name="over" select="." />
-    <object>
+    <xsl:element name="{$tag}">
       <xsl:copy-of select="$base/@*[not(name() = 'name')]" />
       <xsl:copy-of select="@*[not(name() = 'from')]" />
       <xsl:for-each select="$base/*">
@@ -752,7 +784,7 @@
           <xsl:apply-templates select="." />
         </xsl:if>
       </xsl:for-each>
-    </object>
+    </xsl:element>
   </xsl:template>
 
   <!-- a picture flipped across: its rows back to front; one a thing of a
@@ -836,6 +868,14 @@
             <xsl:call-template name="member-object">
               <xsl:with-param name="from" select=".." />
             </xsl:call-template>
+          </xsl:for-each>
+        </xsl:when>
+        <!-- the only group, named only by the one holding it: that name
+             (Void Drift's shards, the big ones) -->
+        <xsl:when test="count(../group) = 1 and not(@name = //@object) and ../@name = //@object">
+          <xsl:variable name="outer" select="../@name" />
+          <xsl:for-each select="exsl:node-set($whole)/group">
+            <xsl:copy><xsl:copy-of select="@*" /><xsl:attribute name="name"><xsl:value-of select="$outer" /></xsl:attribute><xsl:copy-of select="node()" /></xsl:copy>
           </xsl:for-each>
         </xsl:when>
         <xsl:otherwise><xsl:copy-of select="$whole" /></xsl:otherwise>

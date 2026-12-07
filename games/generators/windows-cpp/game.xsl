@@ -54,13 +54,14 @@
   <!-- rules on meeting what is fired, by its name or its class: written
        with what is fired (fired-meetings) -->
   <xsl:variable name="on-fired" select="//collision[not(@edge)][not(ancestor::map)][@object = $fired/@name or @class = $fired/@class]" />
-  <xsl:variable name="touch-owners" select="$owners[self::object][collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired) or @class = $squads/@class or @class = $loose-grids/@class][not(@class = $map-lists/@class)] or @name = $grids/collisions/collision/@object][count(. | $table-owners) != count($table-owners)]
-      | $owners[self::group][collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired)]][not(member[count(. | $table-owners) = count($table-owners)])]" />
+  <!-- (in a drift, everything meets by its outline: drifts.xsl) -->
+  <xsl:variable name="touch-owners" select="($owners[self::object][collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired) or @class = $squads/@class or @class = $loose-grids/@class][not(@class = $map-lists/@class)] or @name = $grids/collisions/collision/@object][count(. | $table-owners) != count($table-owners)]
+      | $owners[self::group][collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired)]][not(member[count(. | $table-owners) = count($table-owners)])])[not($drift-sizes)]" />
   <!-- what is fired and meets the window's edges, or things -->
   <xsl:variable name="fired-edges" select="$fired[collisions/collision[@edge]]" />
   <!-- squads in parts meeting a grid by class -->
   <xsl:variable name="grid-squads" select="$parted-squads[collisions/collision/@class = $grids/@class or @class = $grids/collisions/collision/@class]" />
-  <xsl:variable name="fired-touchers" select="$fired[collisions/collision[not(@edge)][not(@class = $map-lists/@class)] or @name = $on-fired/@object or @class = $on-fired/@class]" />
+  <xsl:variable name="fired-touchers" select="$fired[collisions/collision[not(@edge)][not(@class = $map-lists/@class)] or @name = $on-fired/@object or @class = $on-fired/@class][not($drift-sizes)]" />
   <!-- things with timers, and grids whose cells each have them -->
   <!-- (a timer that only sends a thing round its path again is the path's: tracks.xsl) -->
   <xsl:variable name="timed" select="$things[timers/timer[not(follow)]][not(maze)]" />
@@ -223,6 +224,7 @@
     <xsl:for-each select="$scene-looked"><xsl:call-template name="record" /></xsl:for-each>
     <xsl:call-template name="course-constants" />
     <xsl:call-template name="shape-constants" />
+    <xsl:call-template name="drift-constants" />
     <xsl:if test="$tabled-scenes"><xsl:call-template name="scene-table" /></xsl:if>
     <xsl:for-each select="($records[not(self::member) or not(preceding-sibling::member[count(. | $records) = count($records)])][not(@class = preceding::object[count(. | $classed) = count($classed)]/@class and count(. | $classed) = count($classed))][not(not(@class) and @piece = preceding::object[count(. | $classed) = count($classed)]/@piece and count(. | $classed) = count($classed))] | $grids)[count(. | $scene-looked) != count($scene-looked)]">
       <xsl:choose>
@@ -355,6 +357,7 @@
     <xsl:call-template name="swarm-members" />
     <xsl:call-template name="school-members" />
     <xsl:call-template name="chase-members" />
+    <xsl:call-template name="drift-members" />
     <xsl:call-template name="sky-members" />
     <xsl:call-template name="ranked-members" />
     <xsl:call-template name="turn-members" />
@@ -425,6 +428,7 @@
       <xsl:if test="$swarms"><part><xsl:call-template name="swarm-private" /></part></xsl:if>
       <xsl:if test="$schools/actions/action"><part><xsl:call-template name="school-private" /></part></xsl:if>
       <xsl:if test="$chase-maps"><part><xsl:call-template name="chase-private" /></part></xsl:if>
+      <xsl:if test="$drift-sizes"><part><xsl:call-template name="drift-private" /></part></xsl:if>
       <xsl:if test="$skies"><part><xsl:call-template name="sky-private" /></part></xsl:if>
       <xsl:if test="//input/rank"><part><xsl:call-template name="ranked-private" /></part></xsl:if>
       <xsl:if test="$alternates or $turn-takers"><part><xsl:call-template name="turn-private" /></part></xsl:if>
@@ -576,7 +580,12 @@
     <xsl:call-template name="record-name" />
     <xsl:if test="count(. | $things) = count($things) and count(. | $word-things) != count($word-things)"> : Thing</xsl:if>
     <xsl:text>&#10;&#9;{&#10;</xsl:text>
-    <xsl:if test="count(sprite) &gt; 1">
+    <xsl:if test="count(. | $thrusters) = count($thrusters)">
+<xsl:variable name="beat" select="number(animation/seconds)" />
+      <xsl:text>&#9;&#9;bool thrusting{ false }; // its engine firing this frame&#10;</xsl:text>
+      <xsl:value-of select="concat('&#9;&#9;// its flame, flickering while it thrusts&#10;&#9;&#9;bool flameShows() const { return thrusting &amp;&amp; std::fmod(age, ', 2 * $beat, substring('f', 1, number(2 * $beat != floor(2 * $beat))), ') &lt; ', $beat, substring('f', 1, number($beat != floor($beat))), '; }&#10;')" />
+    </xsl:if>
+    <xsl:if test="count(sprite) &gt; 1 and count(. | $thrusters) != count($thrusters)">
       <xsl:text>&#9;&#9;enum class Look { </xsl:text>
       <!-- a thing that poses: its first look, then each pose -->
       <xsl:for-each select="sprite[not(count(current() | $posing) = count($posing) and position() &gt; 1)][count(current() | $looping-looks) != count($looping-looks)] | animation[count(current() | $posing | $looping-looks) = count($posing | $looping-looks)]">
@@ -609,7 +618,7 @@
       </xsl:when>
     </xsl:choose>
     <xsl:call-template name="follower-fields" />
-    <xsl:if test="timers/timer/aim">
+    <xsl:if test="timers/timer/aim or (count(. | $classed) = count($classed) and $classed[@class = current()/@class]/timers/timer/aim)">
       <xsl:text>&#9;&#9;sf::Vector2f aim{ 0, -1 }; // the way what it fires goes&#10;</xsl:text>
     </xsl:if>
     <xsl:if test="count(. | $facers) = count($facers)">
@@ -784,6 +793,7 @@
     <xsl:call-template name="swarm-functions" />
     <xsl:call-template name="school-functions" />
     <xsl:call-template name="chase-functions" />
+    <xsl:call-template name="drift-functions" />
     <xsl:call-template name="sky-functions" />
     <xsl:call-template name="ranked-functions" />
     <xsl:call-template name="turn-functions" />
@@ -1037,6 +1047,7 @@
         <xsl:call-template name="course-helpers" />
         <xsl:call-template name="ground-helpers" />
         <xsl:call-template name="shape-helpers" />
+        <xsl:call-template name="drift-helpers" />
         <xsl:call-template name="room-helpers" />
         <xsl:call-template name="crowd-helpers" />
         <xsl:call-template name="stack-helpers" />
@@ -1135,6 +1146,7 @@
     <xsl:call-template name="swarm-starts" />
     <xsl:call-template name="school-starts" />
     <xsl:call-template name="chase-starts" />
+    <xsl:call-template name="drift-starts" />
     <xsl:call-template name="sky-starts" />
     <xsl:if test="$tabled-scenes"><xsl:value-of select="concat('&#9;&#9;', $scene-start, '(0);&#10;')" /></xsl:if>
     <xsl:if test="$undoes"><xsl:text>&#9;&#9;history.clear();&#10;</xsl:text></xsl:if>
@@ -1309,7 +1321,7 @@
         <xsl:value-of select="concat('&#9;&#9;', $thing, '.age = 0;&#10;')" />
       </xsl:if>
     </xsl:if>
-    <xsl:if test="count(sprite) &gt; 1">
+    <xsl:if test="count(sprite) &gt; 1 and count(. | $thrusters) != count($thrusters)">
       <xsl:value-of select="concat('&#9;&#9;', $thing, '.look = ')" />
       <xsl:call-template name="look-name"><xsl:with-param name="object" select="." /><xsl:with-param name="look" select="(animation[count(current() | $looping-looks) = count($looping-looks)] | sprite[count(current() | $looping-looks) != count($looping-looks)])[1]/@name" /></xsl:call-template>
       <xsl:text>;&#10;</xsl:text>
@@ -1789,6 +1801,7 @@
     <xsl:call-template name="swarm-move-lines" />
     <xsl:call-template name="school-move-lines" />
     <xsl:call-template name="chase-move-lines" />
+    <xsl:call-template name="drift-move-lines" />
     <xsl:call-template name="sky-move-lines" />
     <xsl:for-each select="$things[count(. | $put) != count($put)][not(shadow)][sprite or parent::group/sprite][not((sprite | parent::group/sprite)[1]/text)][not(count(. | $shaped) = count($shaped) and not(velocity or actions or parent::group/actions))]">
       <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
@@ -1921,7 +1934,7 @@
         <xsl:call-template name="fired-edges" />
       </xsl:for-each>
     </xsl:if>
-    <xsl:if test="$touch-owners or $fired-touchers or $cell-touchers or $grid-squads or $tables or $swarms or $schools or $chase-maps">
+    <xsl:if test="$touch-owners or $fired-touchers or $cell-touchers or $grid-squads or $tables or $swarms or $schools or $chase-maps or $drift-sizes">
       <xsl:text>
 		// what meets what
 </xsl:text>
@@ -1948,6 +1961,7 @@
       <xsl:call-template name="swarm-meetings" />
       <xsl:call-template name="school-meetings" />
       <xsl:call-template name="chase-meetings" />
+      <xsl:call-template name="drift-meetings" />
       <xsl:for-each select="$grid-squads">
         <xsl:call-template name="squad-grid-meetings" />
       </xsl:for-each>
@@ -1993,6 +2007,34 @@
       <xsl:value-of select="$test" />
     </xsl:variable>
     <xsl:choose>
+      <!-- first doing something, then the first of those it holds that
+           holds, else what it does otherwise -->
+      <xsl:when test="first or otherwise">
+        <xsl:value-of select="concat($indent, $before, 'if (', $all, ')&#10;', $indent, '{&#10;')" />
+        <xsl:for-each select="first/*">
+          <xsl:value-of select="$indent" />
+          <xsl:text>&#9;</xsl:text>
+          <xsl:apply-templates select="." mode="do" />
+          <xsl:text>&#10;</xsl:text>
+        </xsl:for-each>
+        <xsl:for-each select="condition">
+          <xsl:call-template name="state-condition">
+            <xsl:with-param name="before"><xsl:if test="position() &gt; 1">else </xsl:if></xsl:with-param>
+            <xsl:with-param name="indent" select="concat($indent, '&#9;')" />
+          </xsl:call-template>
+        </xsl:for-each>
+        <xsl:if test="otherwise">
+          <xsl:variable name="body">
+            <xsl:for-each select="otherwise/*"><line><xsl:apply-templates select="." mode="do" /></line></xsl:for-each>
+          </xsl:variable>
+          <xsl:call-template name="write-block">
+            <xsl:with-param name="header" select="'else'" />
+            <xsl:with-param name="lines" select="exsl:node-set($body)/line" />
+            <xsl:with-param name="indent" select="concat($indent, '&#9;')" />
+          </xsl:call-template>
+        </xsl:if>
+        <xsl:value-of select="concat($indent, '}&#10;')" />
+      </xsl:when>
       <!-- the last test holding several: the test, and the first of them
            that holds inside it -->
       <xsl:when test="count(condition) &gt; 1 and $tests = '' and not(following-sibling::condition) and not($scenes)">
@@ -2069,7 +2111,7 @@
       </xsl:variable>
       <xsl:choose>
         <!-- a timer of words waiting to be shown runs only while they are -->
-        <xsl:when test="(count($object | $word-things) = count($word-things) and $object/waiting) or @sprite or ($object and count($object | $roomed) = count($roomed))">
+        <xsl:when test="(count($object | $word-things) = count($word-things) and $object/waiting) or @sprite or ($object and count($object | $roomed) = count($roomed)) or ($object/waiting and count($object | $things) = count($things))">
           <!-- one of a look, only while it shows it; one of a thing in a room, only while that is where the hero is -->
           <xsl:variable name="lasting" select="@sprite and $object and count($object | $dying) != count($dying)" />
           <xsl:text>&#9;&#9;if (</xsl:text>
@@ -2157,7 +2199,9 @@
         <line><xsl:apply-templates select="." mode="do"><xsl:with-param name="self" select="$owner" /></xsl:apply-templates></line>
       </xsl:for-each>
     </xsl:variable>
-    <xsl:value-of select="concat('&#9;&#9;if (', $left, ' &gt; 0)&#10;&#9;&#9;{&#10;&#9;&#9;&#9;', $left, ' -= elapsed;&#10;')" />
+    <!-- (one of a thing that waits to be let in counts only while it is in) -->
+    <xsl:variable name="waits"><xsl:if test="$owner/waiting and count($owner | $things) = count($things)"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$owner" /></xsl:call-template>.inPlay &amp;&amp; </xsl:if></xsl:variable>
+    <xsl:value-of select="concat('&#9;&#9;if (', $waits, $left, ' &gt; 0)&#10;&#9;&#9;{&#10;&#9;&#9;&#9;', $left, ' -= elapsed;&#10;')" />
     <xsl:call-template name="write-block">
       <xsl:with-param name="header" select="concat('if (', $left, ' &lt;= 0)')" />
       <xsl:with-param name="lines" select="exsl:node-set($body)/line" />
@@ -2686,6 +2730,7 @@
     <xsl:for-each select="set[$owner/light and @variable = concat($owner/@name, '.light')][1]">
       <xsl:value-of select="concat('its light out to ', normalize-space(.))" />
     </xsl:for-each>
+    <xsl:if test="set[@variable = concat($owner/@name, '.x')]//random and set[@variable = concat($owner/@name, '.y')]//random">somewhere else at random</xsl:if>
     <xsl:for-each select="set[starts-with(substring-after(@variable, '.'), 'velocity.')][1]">
       <xsl:value-of select="concat('the ', substring-before(@variable, '.'), ' sent on its way')" />
     </xsl:for-each>
@@ -2880,6 +2925,15 @@
         <xsl:value-of select="concat('&#9;&#9;', $thing, '.velocity = {};&#10;')" />
       </xsl:when>
     </xsl:choose>
+    <!-- a shape whose flame shows while it thrusts: whether a key held thrusts it -->
+    <xsl:if test="count($object | $thrusters) = count($thrusters)">
+      <xsl:value-of select="concat('&#9;&#9;', $thing, '.thrusting = ')" />
+      <xsl:for-each select="$played/inputs//input[not(@axis)][trigger[@object = $object/@name][@action = $object/actions/action[thrust]/@name]]">
+        <xsl:if test="position() &gt; 1"> || </xsl:if>
+        <xsl:call-template name="held-test" />
+      </xsl:for-each>
+      <xsl:text>;&#10;</xsl:text>
+    </xsl:if>
     <xsl:for-each select="$played/inputs//input[not(@axis)][trigger/@object = $object/@name][not(trigger/@action = $pressed/@name)]">
       <xsl:text>&#9;&#9;if (</xsl:text>
       <xsl:variable name="bracketed" select="trigger[@object = $object/@name][@from] and count(@button | button) &gt; 1" />
@@ -3642,6 +3696,14 @@
           <xsl:choose>
             <xsl:when test="normalize-space($compare) = '0'">) == 0</xsl:when>
             <xsl:otherwise><xsl:value-of select="concat(') &lt;= ', normalize-space($compare))" /></xsl:otherwise>
+          </xsl:choose>
+        </xsl:when>
+        <xsl:when test="($condition/remaining and ($drift-sizes[@name = $condition/@object] or $drift-sizes[@class = $condition/@class])) or ($condition/@distance and $condition/@total = 'lowest' and $drift-sizes[@class = $condition/@class])">
+          <!-- a drift: none of a size, or of its class, left; the nearest so far -->
+          <xsl:variable name="drift"><xsl:call-template name="drift-test"><xsl:with-param name="condition" select="$condition" /></xsl:call-template></xsl:variable>
+          <xsl:choose>
+            <xsl:when test="contains($drift, ' &amp;&amp; ') and $condition/parent::any"><xsl:value-of select="concat('(', $drift, ')')" /></xsl:when>
+            <xsl:otherwise><xsl:value-of select="$drift" /></xsl:otherwise>
           </xsl:choose>
         </xsl:when>
         <xsl:when test="$condition/remaining">

@@ -87,7 +87,7 @@
         <xsl:when test="$facing = 'right'"><xsl:value-of select="concat('{ ', $speed, ', 0 }')" /></xsl:when>
         <xsl:when test="$facer"><xsl:value-of select="concat($from, '.facing * ', $float-magnitude)" /></xsl:when>
         <xsl:when test="$lined"><xsl:value-of select="concat('*aim * ', $float-magnitude)" /></xsl:when>
-        <xsl:when test="$aiming"><xsl:value-of select="concat($from, '.aim * ', $magnitude)" /></xsl:when>
+        <xsl:when test="$aiming"><xsl:value-of select="concat($from, '.aim * ', $float-magnitude)" /></xsl:when>
         <xsl:when test="$turning"><xsl:value-of select="concat('way * ', $magnitude)" /></xsl:when>
         <xsl:otherwise><xsl:call-template name="pair"><xsl:with-param name="of" select="$piece/velocity" /><xsl:with-param name="self" select="$piece" /></xsl:call-template></xsl:otherwise>
       </xsl:choose>

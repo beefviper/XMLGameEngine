@@ -105,6 +105,7 @@ namespace
     <xsl:call-template name="namespace-name" />
     <xsl:text>;&#10;</xsl:text>
     <xsl:call-template name="color-constants" />
+    <xsl:call-template name="shape-inks" />
     <xsl:call-template name="list-color-constants" />
     <xsl:if test="$painted">
       <xsl:text>
@@ -178,6 +179,15 @@ namespace
 			shape.setRotation(sf::radians(std::atan2(along.y, along.x)));
 			shape.setFillColor(color);
 			window.draw(shape);
+		}
+</xsl:text>
+      </xsl:if>
+      <xsl:if test="$inked-drawings">
+        <xsl:text>
+		// Lines, each in its own ink.
+		void lines(const std::vector&lt;Line&gt;&amp; strokes, const std::vector&lt;sf::Color&gt;&amp; inks)
+		{
+			for (std::size_t at = 0; at &lt; strokes.size(); ++at) { line(strokes[at].from, strokes[at].to, strokes[at].thickness, inks[at]); }
 		}
 </xsl:text>
       </xsl:if>
@@ -626,7 +636,7 @@ int main(</xsl:text>
   <!-- const sf::Color lightgrey{ 192, 192, 192 }: the colours SFML has no
        name for. -->
   <xsl:template name="color-constants">
-    <xsl:variable name="used" select="(//rectangle/color | //circle/color | //text/color | //polygon/color | $courses/sprite/line[1]/color | $shaped/sprite/line[1]/color | $drawings/line[1]/color | $styles/color | /game/window/background | $colored-pictures/color
+    <xsl:variable name="used" select="(//rectangle/color | //circle/color | //text/color | //polygon/color | $courses/sprite/line[1]/color | $shaped/sprite/line[1]/color | $drawings/line[1]/color | $inked-drawings/line/color | $styles/color | /game/window/background | $colored-pictures/color
         | /game/styles/style[@name = $colored-pictures/@style]/color
         | /game/pictures/bitmap[@name = $looked-grids/descendant::bitmap/@from]/color | $looked-grids/descendant::bitmap/color | $things/sprite/bitmap[@from]/color | $roomed/room/color | $room-lists/room/color | $crowds//bitmap/color | /game/pictures/bitmap[@name = $crowds/sprite/bitmap/@from]/color | $skies//bitmap/color)[not(contains($basic-colors, concat('|', normalize-space(.), '|')))]" />
     <xsl:variable name="list">
@@ -805,7 +815,7 @@ int main(</xsl:text>
       <xsl:call-template name="draw-lines" />
     </xsl:for-each>
     <xsl:if test="$played-here">
-      <xsl:for-each select="$fired | $scattered">
+      <xsl:for-each select="$fired | $scattered | $drift-sizes[parent::objects/parent::game]">
         <xsl:call-template name="draw-lines" />
       </xsl:for-each>
     </xsl:if>
@@ -1130,6 +1140,9 @@ int main(</xsl:text>
       </xsl:when>
       <xsl:when test="count(. | $shaped) = count($shaped)">
         <xsl:call-template name="shape-draw-lines"><xsl:with-param name="box" select="concat(substring-before($box, 'box('), 'line(')" /></xsl:call-template>
+      </xsl:when>
+      <xsl:when test="count(. | $drift-sizes) = count($drift-sizes)">
+        <xsl:call-template name="drift-draw-lines"><xsl:with-param name="box" select="concat(substring-before($box, 'box('), 'line(')" /></xsl:call-template>
       </xsl:when>
       <xsl:when test="count(. | $scattered) = count($scattered)">
         <xsl:call-template name="scattered-draw-lines"><xsl:with-param name="box" select="concat(substring-before($box, 'box('), 'line(')" /></xsl:call-template>

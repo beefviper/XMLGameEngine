@@ -108,6 +108,16 @@
           </xsl:choose>
           <xsl:text> };&#10;</xsl:text>
         </xsl:if>
+        <!-- a thruster's flame, about the same middle -->
+        <xsl:if test="count(. | $thrusters) = count($thrusters)">
+          <xsl:variable name="mx"><xsl:call-template name="lines-middle"><xsl:with-param name="lines" select="$lines" /><xsl:with-param name="axis" select="'x'" /></xsl:call-template></xsl:variable>
+          <xsl:variable name="my"><xsl:call-template name="lines-middle"><xsl:with-param name="lines" select="$lines" /><xsl:with-param name="axis" select="'y'" /></xsl:call-template></xsl:variable>
+          <xsl:value-of select="concat('&#9;// The ', sprite[2]/drawing/@from, ' drawn, a line at a time, from the same middle.&#10;&#9;inline const std::vector&lt;Line&gt; ')" />
+          <xsl:call-template name="camel"><xsl:with-param name="name" select="concat(sprite[2]/drawing/@from, ' drawing')" /></xsl:call-template>
+          <xsl:text>{ </xsl:text>
+          <xsl:call-template name="line-list"><xsl:with-param name="lines" select="$drawings[@name = current()/sprite[2]/drawing/@from]/line" /><xsl:with-param name="dx" select="-$mx" /><xsl:with-param name="dy" select="-$my" /><xsl:with-param name="inset" select="false()" /></xsl:call-template>
+          <xsl:text> };&#10;</xsl:text>
+        </xsl:if>
       </xsl:for-each>
       <xsl:text>
 	// Lines turned `degrees` clockwise about where they are measured from, then moved by `by`.
@@ -168,7 +178,7 @@
 
   <!-- Where the moving shapes' lines are this frame, before what meets what. -->
   <xsl:template name="shape-lines">
-    <xsl:for-each select="$shaped[heading or velocity or actions][collisions/collision[not(@edge)]]">
+    <xsl:for-each select="$shaped[heading or velocity or actions][collisions/collision[not(@edge)]][not($drift-sizes)]">
       <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
       <xsl:variable name="drawing"><xsl:call-template name="lines-name" /></xsl:variable>
       <xsl:variable name="turns"><xsl:call-template name="lines-turn" /></xsl:variable>
@@ -192,22 +202,64 @@
     </xsl:choose>
   </xsl:template>
 
-  <!-- A shape drawn, a line at a time. -->
+  <!-- the inks of a drawing in more than one colour, a line each -->
+  <xsl:template name="shape-inks">
+    <xsl:for-each select="$inked-drawings">
+      <xsl:value-of select="concat('&#10;&#9;// The ', @name, ' drawing', $quote, 's colours, a line each.&#10;&#9;const std::vector&lt;sf::Color&gt; ')" />
+      <xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' inks')" /></xsl:call-template>
+      <xsl:text>{ </xsl:text>
+      <xsl:for-each select="line">
+        <xsl:if test="position() &gt; 1">, </xsl:if>
+        <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(color)" /></xsl:call-template>
+      </xsl:for-each>
+      <xsl:text> };&#10;</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
+
+  <!-- A shape drawn, a line at a time; one in inks, all at once; one
+       whose flame flickers while it thrusts, by whether it shows. -->
   <xsl:template name="shape-draw-lines">
     <xsl:param name="box" />
     <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
-    <xsl:variable name="drawing"><xsl:call-template name="lines-name" /></xsl:variable>
+    <xsl:variable name="plain-drawing"><xsl:call-template name="lines-name" /></xsl:variable>
+    <xsl:variable name="flame-drawing"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat(sprite[2]/drawing/@from, ' drawing')" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="thrusts" select="count(. | $thrusters) = count($thrusters)" />
+    <xsl:variable name="drawing">
+      <xsl:choose>
+        <xsl:when test="$thrusts"><xsl:value-of select="concat('game.', $thing, '.flameShows() ? ', $flame-drawing, ' : ', $plain-drawing)" /></xsl:when>
+        <xsl:otherwise><xsl:value-of select="$plain-drawing" /></xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
+    <xsl:variable name="inked" select="$inked-drawings[@name = current()/sprite/drawing/@from]" />
     <xsl:variable name="turns"><xsl:call-template name="lines-turn" /></xsl:variable>
     <xsl:variable name="sprite" select="(sprite | parent::group/sprite)[1]" />
     <xsl:variable name="color"><xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(($sprite/line | $drawings[@name = $sprite/drawing/@from]/line)[1]/color)" /></xsl:call-template></xsl:variable>
-    <line>
-      <xsl:text>for (const Line&amp; stroke : </xsl:text>
+    <xsl:variable name="placed">
       <xsl:choose>
         <xsl:when test="$turns = 'yes'"><xsl:value-of select="concat('placed(', $drawing, ', game.', $thing, '.position + game.', $thing, '.size / 2.0f, game.', $thing, '.heading)')" /></xsl:when>
         <xsl:when test="velocity or actions or $sprite/drawing"><xsl:value-of select="concat('placed(', $drawing, ', game.', $thing, '.position)')" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="$drawing" /></xsl:otherwise>
       </xsl:choose>
-      <xsl:value-of select="concat(') { ', $box, 'stroke.from, stroke.to, stroke.thickness, ', $color, '); }')" />
+    </xsl:variable>
+    <line>
+      <xsl:choose>
+        <xsl:when test="$inked">
+          <xsl:variable name="inks"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat((sprite | parent::group/sprite)[1]/drawing/@from, ' inks')" /></xsl:call-template></xsl:variable>
+          <xsl:value-of select="concat(substring-before($box, 'line('), 'lines(', $placed, ', ')" />
+          <xsl:choose>
+            <xsl:when test="$thrusts">
+              <xsl:value-of select="concat('game.', $thing, '.flameShows() ? ')" />
+              <xsl:call-template name="camel"><xsl:with-param name="name" select="concat(sprite[2]/drawing/@from, ' inks')" /></xsl:call-template>
+              <xsl:value-of select="concat(' : ', $inks)" />
+            </xsl:when>
+            <xsl:otherwise><xsl:value-of select="$inks" /></xsl:otherwise>
+          </xsl:choose>
+          <xsl:text>);</xsl:text>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:value-of select="concat('for (const Line&amp; stroke : ', $placed, ') { ', $box, 'stroke.from, stroke.to, stroke.thickness, ', $color, '); }')" />
+        </xsl:otherwise>
+      </xsl:choose>
     </line>
   </xsl:template>
   <!-- each piece from the thing's middle, its own way: for (const sf::Vector2f way : { ... }) -->
