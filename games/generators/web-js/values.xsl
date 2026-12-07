@@ -43,6 +43,12 @@
         <xsl:call-template name="value"><xsl:with-param name="node" select="$tag/max" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
         <xsl:text>)</xsl:text>
       </xsl:when>
+      <xsl:when test="$op = 'self' and count($self | $schools) = count($schools)">
+        <!-- a number of one of a school: one.worth -->
+        <xsl:call-template name="school-one"><xsl:with-param name="school" select="$self" /></xsl:call-template>
+        <xsl:text>.</xsl:text>
+        <xsl:call-template name="camel"><xsl:with-param name="name" select="normalize-space($tag)" /></xsl:call-template>
+      </xsl:when>
       <xsl:when test="$op = 'self' and count($self | $swarm-rows) = count($swarm-rows)">
         <!-- a number of one of a swarm, or where it is: hornet.pays, hornet.position.x -->
         <xsl:call-template name="swarm-one"><xsl:with-param name="swarm" select="$self/.." /></xsl:call-template>
@@ -271,6 +277,21 @@
       </xsl:when>
       <xsl:when test="/game/variables/variable[@name = $text]">
         <xsl:call-template name="camel"><xsl:with-param name="name" select="$text" /></xsl:call-template>
+      </xsl:when>
+      <xsl:when test="$school-kinds[@name = $first] and contains($rest, '.')">
+        <!-- one of a school by its kind and number: fish[5].position.y -->
+        <xsl:variable name="kind" select="$school-kinds[@name = $first]" />
+        <xsl:variable name="number" select="substring-before($rest, '.')" />
+        <xsl:variable name="part" select="substring-after($rest, '.')" />
+        <xsl:call-template name="object-name"><xsl:with-param name="object" select="$kind/.." /></xsl:call-template>
+        <xsl:value-of select="concat('[', count($kind/preceding-sibling::group/member) + number($number) - 1, ']')" />
+        <xsl:choose>
+          <xsl:when test="$part = 'x' or $part = 'y'"><xsl:value-of select="concat('.position.', $part)" /></xsl:when>
+          <xsl:otherwise>
+            <xsl:text>.</xsl:text>
+            <xsl:call-template name="camel"><xsl:with-param name="name" select="$part" /></xsl:call-template>
+          </xsl:otherwise>
+        </xsl:choose>
       </xsl:when>
       <xsl:when test="$ranked[@name = $first] and contains($rest, '.')">
         <!-- a place's number of a table: table[4].score -->

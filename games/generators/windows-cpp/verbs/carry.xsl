@@ -12,8 +12,8 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <!-- covered: bare, first in a rule of a thing on meeting a class -->
-  <xsl:template match="object/collisions/collision[@class][not(@edge or @object)]/carry[not(@* or node())][not(preceding-sibling::*)]" mode="covers">
+  <!-- covered: bare, first in a rule of a thing on meeting a class, after its test -->
+  <xsl:template match="object/collisions/collision[@class][not(@edge or @object)]/carry[not(@* or node())][not(preceding-sibling::*[not(self::condition)])]" mode="covers">
     <xsl:if test="count(ancestor::object[1] | $things) != count($things)">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;carry /&gt; other than of a thing'" /></xsl:call-template>
     </xsl:if>

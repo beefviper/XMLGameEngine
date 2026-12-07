@@ -156,7 +156,7 @@ namespace
 			window.draw(shape);
 		}
 </xsl:text>
-      <xsl:if test="$states/objects/object/sprite/tether">
+      <xsl:if test="$states/objects/object/sprite/tether[not(thickness)]">
         <xsl:text>
 		// A line from `from` to `to`, a pixel wide.
 		void line(sf::Vector2f from, sf::Vector2f to, sf::Color color = sf::Color::White)
@@ -166,7 +166,7 @@ namespace
 		}
 </xsl:text>
       </xsl:if>
-      <xsl:if test="$courses or $line-pictures or $shaped or $scattered">
+      <xsl:if test="$courses or $line-pictures or $shaped or $scattered or $states/objects/object/sprite/tether[thickness]">
         <xsl:text>
 		// A line from `from` to `to`, `thickness` wide.
 		void line(sf::Vector2f from, sf::Vector2f to, float thickness, sf::Color color = sf::Color::White)
@@ -354,6 +354,7 @@ namespace
     </xsl:if>
     <xsl:call-template name="pose-palettes" />
     <xsl:call-template name="crowd-palettes" />
+    <xsl:call-template name="school-palettes" />
     <xsl:for-each select="$colored-grids">
       <xsl:variable name="colors"><xsl:call-template name="grid-colors-name" /></xsl:variable>
       <xsl:text>&#10;&#9;// a</xsl:text>
@@ -856,6 +857,21 @@ int main(</xsl:text>
     <xsl:choose>
       <!-- never drawn, or with no look -->
       <xsl:when test="hidden or (self::object and not(sprite) and count(. | $things) = count($things))" />
+      <xsl:when test="sprite/tether[@to = $things/@name]">
+        <!-- a line between two things' middles -->
+        <xsl:variable name="tether" select="sprite/tether" />
+        <xsl:variable name="from"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$things[@name = $tether/@from]" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="to"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$things[@name = $tether/@to]" /></xsl:call-template></xsl:variable>
+        <line>
+          <xsl:value-of select="concat('picture.line(game.', $from, '.position + game.', $from, '.size / 2.0f, game.', $to, '.position + game.', $to, '.size / 2.0f')" />
+          <xsl:if test="$tether/thickness"><xsl:value-of select="concat(', ', normalize-space($tether/thickness))" /></xsl:if>
+          <xsl:if test="$tether/color">
+            <xsl:text>, </xsl:text>
+            <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space($tether/color)" /></xsl:call-template>
+          </xsl:if>
+          <xsl:text>);</xsl:text>
+        </line>
+      </xsl:when>
       <xsl:when test="sprite/tether">
         <!-- a line to one of what is fired, while it is in flight -->
         <xsl:variable name="tether" select="sprite/tether" />
@@ -914,6 +930,9 @@ int main(</xsl:text>
       </xsl:when>
       <xsl:when test="count(. | $swarms) = count($swarms)">
         <xsl:call-template name="swarm-draw-lines" />
+      </xsl:when>
+      <xsl:when test="count(. | $schools) = count($schools)">
+        <xsl:call-template name="school-draw-lines" />
       </xsl:when>
       <xsl:when test="count(. | $skies) = count($skies)">
         <xsl:call-template name="sky-draw-lines" />
@@ -1244,6 +1263,35 @@ int main(</xsl:text>
           <look at="1" />
         </xsl:variable>
         <xsl:choose>
+          <xsl:when test="count(sprite) &gt; 1 and sprite[rectangle]">
+            <!-- a plain box for a look that is one, else the picture of its look -->
+            <xsl:variable name="pictured">
+              <xsl:for-each select="sprite[bitmap][position() &gt; 1]">
+                <look at="{count(preceding-sibling::sprite) + 1}">
+                  <xsl:attribute name="test">
+                    <xsl:value-of select="concat('game.', $thing, '.look == ')" />
+                    <xsl:call-template name="look-name"><xsl:with-param name="object" select="$object" /><xsl:with-param name="look" select="@name" /></xsl:call-template>
+                  </xsl:attribute>
+                </look>
+              </xsl:for-each>
+              <look at="{count(sprite[bitmap][1]/preceding-sibling::sprite) + 1}" />
+            </xsl:variable>
+            <xsl:for-each select="sprite[rectangle]">
+              <line>
+                <xsl:if test="position() &gt; 1">else </xsl:if>
+                <xsl:value-of select="concat('if (game.', $thing, '.look == ')" />
+                <xsl:call-template name="look-name"><xsl:with-param name="object" select="$object" /><xsl:with-param name="look" select="@name" /></xsl:call-template>
+                <xsl:value-of select="concat(') { ', substring-before($box, 'box('), 'box(game.', $thing, '.position, game.', $thing, '.size, ')" />
+                <xsl:call-template name="color"><xsl:with-param name="color" select="normalize-space(rectangle/color)" /></xsl:call-template>
+                <xsl:text>); }</xsl:text>
+              </line>
+            </xsl:for-each>
+            <line>
+              <xsl:text>else { </xsl:text>
+              <xsl:call-template name="pixels-call"><xsl:with-param name="looks" select="exsl:node-set($pictured)/look" /><xsl:with-param name="thing" select="concat('game.', $thing)" /></xsl:call-template>
+              <xsl:text> }</xsl:text>
+            </line>
+          </xsl:when>
           <xsl:when test="count(sprite) &gt; 1">
             <!-- the picture of its look -->
             <line>

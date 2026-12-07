@@ -65,7 +65,7 @@
       <xsl:when test="$game//group[group/group] or $game//map[cells]/object[not(@char)]
           or $game/game/objects/group[member][not(@name = $game//scenes/scene/objects/group/@name or @name = $game//spawn/@object)]
           or $game//objects/group[group][not(member)][not(group[count(member) != 1 or group])]
-          or $game/game/states/state/objects/group[group][not(member)][not(group/group)][group[count(member) != 1]][not(.//rows or .//columns)]
+          or $game/game/states/state/objects/group[group][not(member)][not(group/group)][group[count(member) != 1]][not(.//rows or .//columns)][not(@class and collisions and .//sprite/bitmap)]
           or $game//scenes[not(scene/ways/way[not(@name = 'next' or @name = 'again')])]/scene/objects/object[sprite][@name = $game/game/objects/object[count(sprite) = 1][not(sprite/@name)]/@name]
           or $game/game/states/state/objects/object[@from = $game/game/objects/object/@name]
           or $game/game/objects/object[@from = $game/game/objects/object[not(@from)]/@name]
@@ -77,7 +77,11 @@
           or $game/game/states/state/objects/map[not(cells or room)][object[@char]]
           or $game//object/collisions/hitbox[rectangle and position]
           or $game/game/states/state[@from][not(scenes)]
-          or $game/game/states/state/objects/group[@from = $game/game/objects/object/@name][member][turns]">
+          or $game/game/states/state/objects/group[@from = $game/game/objects/object/@name][member][turns]
+          or $game/game/states/state/objects/group[member][not(member[not(@name)])][not(@from or turns or rows or columns)][not(@name = //@group)][member/sprite/bitmap/flip or collisions/collision/carry]
+          or $game/game/pictures/bitmap[flip]
+          or $game/game/states/state/objects/object[sprite[2]][not(animation)]/collisions/collision[@edge]/become[@sprite][not(@object)]
+          or $game/game/states/state/objects/object[count(sprite) = 1]/sprite/bitmap[flip][@from]">
         <xsl:variable name="once"><xsl:apply-templates select="$game/node()" /></xsl:variable>
         <xsl:call-template name="plainer">
           <xsl:with-param name="game" select="exsl:node-set($once)" />
@@ -461,7 +465,7 @@
 
   <!-- a thing of looks, no poses, taking one in its own action: that
        thing named (Putt Park's arrow) -->
-  <xsl:template match="object[sprite[2]][not(animation)][not(@name = /game/states/state/objects/group[member][turns]/@from)]/actions/action//become[@sprite][not(@object)]">
+  <xsl:template match="object[sprite[2]][not(animation)][not(@name = /game/states/state/objects/group[member][turns]/@from)]/actions/action//become[@sprite][not(@object)] | states/state/objects/object[sprite[2]][not(animation)]/collisions/collision[@edge]/become[@sprite][not(@object)]">
     <become object="{ancestor::object[1]/@name}">
       <xsl:apply-templates select="@* | node()" />
     </become>
@@ -717,6 +721,57 @@
     </object>
   </xsl:template>
 
+  <!-- a picture flipped across: its rows back to front; one a thing of a
+       single look shows flipped, a picture of its own beside it -->
+  <xsl:template match="game/pictures/bitmap[flip]">
+    <xsl:copy>
+      <xsl:apply-templates select="@*" />
+      <xsl:for-each select="*[not(self::flip)]">
+        <xsl:choose>
+          <xsl:when test="self::row"><row><xsl:call-template name="reversed"><xsl:with-param name="text" select="normalize-space(.)" /></xsl:call-template></row></xsl:when>
+          <xsl:otherwise><xsl:apply-templates select="." /></xsl:otherwise>
+        </xsl:choose>
+      </xsl:for-each>
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="game/pictures[/game/states/state/objects/object[count(sprite) = 1]/sprite/bitmap[flip][@from]]">
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()" />
+      <xsl:for-each select="bitmap[@name = /game/states/state/objects/object[count(sprite) = 1]/sprite/bitmap[flip]/@from]">
+        <bitmap name="{concat(@name, '-flipped')}">
+          <xsl:copy-of select="@*[local-name() != 'name']" />
+          <xsl:copy-of select="*[not(self::row)]" />
+          <xsl:for-each select="row"><row><xsl:call-template name="reversed"><xsl:with-param name="text" select="normalize-space(.)" /></xsl:call-template></row></xsl:for-each>
+        </bitmap>
+      </xsl:for-each>
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="states/state/objects/object[count(sprite) = 1]/sprite/bitmap[flip][@from]">
+    <bitmap from="{concat(@from, '-flipped')}">
+      <xsl:apply-templates select="node()[not(self::flip)]" />
+    </bitmap>
+  </xsl:template>
+  <xsl:template name="reversed">
+    <xsl:param name="text" />
+    <xsl:if test="$text != ''">
+      <xsl:call-template name="reversed"><xsl:with-param name="text" select="substring($text, 2)" /></xsl:call-template>
+      <xsl:value-of select="substring($text, 1, 1)" />
+    </xsl:if>
+  </xsl:template>
+
+  <!-- a group of named members that meet, act or count: each member a
+       thing of its own, given what the group says (Dockside's hooks and
+       anglers) -->
+  <xsl:template match="states/state/objects/group[member][not(member[not(@name)])][not(@from or turns or rows or columns)][not(@name = //@group)][member/sprite/bitmap/flip or collisions/collision/carry]">
+    <xsl:variable name="class" select="(@class | @name)[1]" />
+    <xsl:for-each select="member">
+      <xsl:variable name="one"><xsl:call-template name="member-object"><xsl:with-param name="from" select=".." /></xsl:call-template></xsl:variable>
+      <object class="{$class}">
+        <xsl:copy-of select="exsl:node-set($one)/object/@*[local-name() != 'class'] | exsl:node-set($one)/object/node()" />
+      </object>
+    </xsl:for-each>
+  </xsl:template>
+
   <!-- a group of groups of one member each: the members its own, each
        with what its group says -->
   <xsl:template match="objects/group[group][not(member)][not(group[count(member) != 1 or group])]">
@@ -734,7 +789,7 @@
        each its own group, given what this one says, and one of a single
        member that member, a piece of its own (Cue Ball's white ball and
        its rack) -->
-  <xsl:template match="states/state/objects/group[group][not(member)][not(group/group)][group[count(member) != 1]][not(.//rows or .//columns)]">
+  <xsl:template match="states/state/objects/group[group][not(member)][not(group/group)][group[count(member) != 1]][not(.//rows or .//columns)][not(@class and collisions and .//sprite/bitmap)]">
     <xsl:for-each select="group">
       <xsl:variable name="whole">
         <xsl:call-template name="given">
@@ -895,7 +950,7 @@
         <xsl:choose>
           <xsl:when test="self::sprite and $from/sprite">
             <xsl:call-template name="sprite-given">
-              <xsl:with-param name="outer" select="$from/sprite[1]" />
+              <xsl:with-param name="outer" select="$from/sprite[string(@name) = string(current()/@name)] | $from/sprite[1][not($from/sprite[string(@name) = string(current()/@name)])]" />
             </xsl:call-template>
           </xsl:when>
           <xsl:when test="(self::position or self::velocity or self::actions or self::variables) and $from/*[name() = name(current())]">

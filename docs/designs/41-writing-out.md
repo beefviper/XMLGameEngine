@@ -611,3 +611,19 @@ Each is an idea, to be weighed when the game that needs it is written out.
 
 - **The hill is a picture of the field's size.** Each field's corners fill it anew as the field starts, so a crater lasts only as long as its field.
 - **Shown numbers changed while a key is held are cut to whole ones.** The angle and the power grow by the time Space or W is held, and show as whole numbers.
+
+## What Dockside added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A group of a class of kinds, each a group of members (a school) | one `std::vector<Fish>`, each its `Kind`, `Look` and numbers; `fishStarts` where each starts |
+| A thing's rule on meeting the school's class, beside the school's own | in the loop over the fish, the thing's rule first, then the fish's (`hook1.carried = &one`) |
+| `<reset />` and `<trigger>` in a school's rules | `fish[at] = fishStarts[at];`, an action by the fish's place (`landed(at)`) |
+| `grouper.2.y` | `fish[5].position.y`: the kinds' members in order |
+| `<tether>` between two things | a line from one middle to the other, as thick as it says |
+| A look that is a rectangle beside pictures | a plain box for that look, the picture of the others |
+| A member's picture `<flip>`ped | the picture written out turned round (`anglersFlippedPicture`) |
+| An object named as a game number | `theSurface`, the number keeping its name |
+
+- **The hook's rule runs before the fish's, fish by fish.** A free hook carries the first fish it touches and that fish claims it at once, so the fish on a line is the one carried.
+- **The shark's turn swaps its looks through the third.** The three becomes run in turn, as in the file, so it ends facing the other way.

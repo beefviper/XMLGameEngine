@@ -47,6 +47,7 @@
   <xsl:include href="stacks.xsl" />
   <xsl:include href="arcade.xsl" />
   <xsl:include href="swarms.xsl" />
+  <xsl:include href="schools.xsl" />
   <xsl:include href="skies.xsl" />
   <xsl:include href="ranks.xsl" />
   <xsl:include href="turns.xsl" />

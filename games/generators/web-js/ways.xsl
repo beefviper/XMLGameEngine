@@ -60,7 +60,7 @@ function keepToRoom(thing, here) {
 }
 </part>
     </xsl:if>
-    <xsl:if test="//conditions//condition/@distance">
+    <xsl:if test="//conditions//condition/@distance or //computer//condition/@distance">
       <part>// How far apart two things' middles are.
 function distance(thing, other) {
 	return Math.hypot(other.position.x + other.size.x / 2 - (thing.position.x + thing.size.x / 2), other.position.y + other.size.y / 2 - (thing.position.y + thing.size.y / 2));

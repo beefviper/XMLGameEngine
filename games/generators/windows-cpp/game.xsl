@@ -210,6 +210,7 @@
     <xsl:call-template name="crowd-constants" />
     <xsl:call-template name="stack-constants" />
     <xsl:call-template name="swarm-constants" />
+    <xsl:call-template name="school-constants" />
     <xsl:call-template name="sky-constants" />
     <xsl:call-template name="ranked-constants" />
     <xsl:call-template name="track-constants" />
@@ -350,6 +351,7 @@
     <xsl:call-template name="crowd-members" />
     <xsl:call-template name="stack-members" />
     <xsl:call-template name="swarm-members" />
+    <xsl:call-template name="school-members" />
     <xsl:call-template name="sky-members" />
     <xsl:call-template name="ranked-members" />
     <xsl:call-template name="turn-members" />
@@ -418,6 +420,7 @@
       <xsl:if test="$grounds"><part><xsl:call-template name="ground-private" /></part></xsl:if>
       <xsl:if test="$stacks"><part><xsl:call-template name="stack-private" /></part></xsl:if>
       <xsl:if test="$swarms"><part><xsl:call-template name="swarm-private" /></part></xsl:if>
+      <xsl:if test="$schools/actions/action"><part><xsl:call-template name="school-private" /></part></xsl:if>
       <xsl:if test="$skies"><part><xsl:call-template name="sky-private" /></part></xsl:if>
       <xsl:if test="//input/rank"><part><xsl:call-template name="ranked-private" /></part></xsl:if>
       <xsl:if test="$alternates or $turn-takers"><part><xsl:call-template name="turn-private" /></part></xsl:if>
@@ -541,7 +544,7 @@
           <xsl:text>;&#10;</xsl:text>
         </xsl:if>
       </xsl:for-each>
-      <xsl:for-each select="$everything/variables/variable | $states/objects/group[count(. | $marching) != count($marching)]/variables/variable">
+      <xsl:for-each select="$everything/variables/variable | $states/objects/group[count(. | $marching | $schools) != count($marching | $schools)]/variables/variable">
         <xsl:variable name="kind"><xsl:call-template name="variable-kind" /></xsl:variable>
         <xsl:variable name="owner" select="../.." />
         <xsl:variable name="named" select="@name" />
@@ -775,6 +778,7 @@
     <xsl:call-template name="crowd-functions" />
     <xsl:call-template name="stack-functions" />
     <xsl:call-template name="swarm-functions" />
+    <xsl:call-template name="school-functions" />
     <xsl:call-template name="sky-functions" />
     <xsl:call-template name="ranked-functions" />
     <xsl:call-template name="turn-functions" />
@@ -908,7 +912,7 @@
 		}
 </part>
         </xsl:if>
-        <xsl:if test="$touch-owners[count(. | $shaped) != count($shaped)] or $fired-touchers or $cell-touchers or $grid-squads or ($table-owners | $ruled-lists)/collisions/collision[not(@edge)][@class = ($member-lists | $scene-lists)[not(sprite/circle)]/@class]">
+        <xsl:if test="$touch-owners[count(. | $shaped) != count($shaped)] or $schools or $fired-touchers or $cell-touchers or $grid-squads or ($table-owners | $ruled-lists)/collisions/collision[not(@edge)][@class = ($member-lists | $scene-lists)[not(sprite/circle)]/@class]">
           <part>		bool touching(const Thing&amp; a, const Thing&amp; b)
 		{
 			return a.position.x &lt; b.position.x + b.size.x &amp;&amp; b.position.x &lt; a.position.x + a.size.x
@@ -1124,6 +1128,7 @@
     </xsl:for-each>
     <xsl:call-template name="stack-starts" />
     <xsl:call-template name="swarm-starts" />
+    <xsl:call-template name="school-starts" />
     <xsl:call-template name="sky-starts" />
     <xsl:if test="$tabled-scenes"><xsl:value-of select="concat('&#9;&#9;', $scene-start, '(0);&#10;')" /></xsl:if>
     <xsl:if test="$undoes"><xsl:text>&#9;&#9;history.clear();&#10;</xsl:text></xsl:if>
@@ -1774,6 +1779,7 @@
 </xsl:text>
     </xsl:if>
     <xsl:call-template name="swarm-move-lines" />
+    <xsl:call-template name="school-move-lines" />
     <xsl:call-template name="sky-move-lines" />
     <xsl:for-each select="$things[count(. | $put) != count($put)][not(shadow)][sprite or parent::group/sprite][not((sprite | parent::group/sprite)[1]/text)][not(count(. | $shaped) = count($shaped) and not(velocity or actions or parent::group/actions))]">
       <xsl:variable name="thing"><xsl:call-template name="object-name" /></xsl:variable>
@@ -1906,7 +1912,7 @@
         <xsl:call-template name="fired-edges" />
       </xsl:for-each>
     </xsl:if>
-    <xsl:if test="$touch-owners or $fired-touchers or $cell-touchers or $grid-squads or $tables or $swarms">
+    <xsl:if test="$touch-owners or $fired-touchers or $cell-touchers or $grid-squads or $tables or $swarms or $schools">
       <xsl:text>
 		// what meets what
 </xsl:text>
@@ -1931,6 +1937,7 @@
       <xsl:call-template name="crowd-meetings" />
       <xsl:call-template name="stack-meetings" />
       <xsl:call-template name="swarm-meetings" />
+      <xsl:call-template name="school-meetings" />
       <xsl:for-each select="$grid-squads">
         <xsl:call-template name="squad-grid-meetings" />
       </xsl:for-each>
@@ -3127,7 +3134,7 @@
   <xsl:template name="object-meetings">
     <xsl:param name="thing"><xsl:call-template name="object-name" /></xsl:param>
     <xsl:variable name="object" select="." />
-    <xsl:variable name="touches" select="collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired) or @class = $squads/@class or @class = $loose-grids/@class][not(@class = $map-lists/@class)][not(@class = ($stack-lists | $stack-lists/group)/@class)][not(@class = $swarms/@class)][not(@by or @hitbox or collision)]" />
+    <xsl:variable name="touches" select="collisions/collision[not(@edge)][count(. | $on-fired) != count($on-fired) or @class = $squads/@class or @class = $loose-grids/@class][not(@class = $map-lists/@class)][not(@class = ($stack-lists | $stack-lists/group)/@class)][not(@class = $swarms/@class)][not(@class = $schools/@class)][not(@by or @hitbox or collision)]" />
     <xsl:variable name="all">
       <xsl:if test="count(. | $boxed) = count($boxed)">
         <xsl:call-template name="boxed-meetings"><xsl:with-param name="thing" select="$thing" /></xsl:call-template>

@@ -111,7 +111,7 @@
 		}
 </part>
     </xsl:if>
-    <xsl:if test="//conditions//condition/@distance">
+    <xsl:if test="//conditions//condition/@distance or //computer//condition/@distance">
       <part>		// How far apart two things' middles are.
 		float distance(const Thing&amp; thing, const Thing&amp; other)
 		{

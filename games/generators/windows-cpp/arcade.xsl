@@ -70,6 +70,61 @@
   </xsl:template>
   <xsl:template match="group/within" mode="covers" priority="5" />
 
+  <!-- Covered: a school of kinds, each a group of members swimming from a
+       place of its own (a speed across), its own colours and numbers; its
+       looks pictures, which way it swims; at the sides, turning about; on
+       meeting a thing, a test of its own numbers or the thing's, then
+       numbers set and added, a thing put back, stopping or an action of
+       its own; its actions setting numbers, sounding and putting it back
+       (schools.xsl). -->
+  <xsl:template match="states/state/objects/group[@class][collisions][not(member)][group[member]][not(group[not(member) or member/@name or group])][not(.//rows or .//columns)][sprite/bitmap]" mode="covers" priority="5">
+    <xsl:variable name="school" select="." />
+    <xsl:variable name="own" select="variables/variable/@name" />
+    <xsl:choose>
+      <xsl:when test="count(. | $schools) != count($schools) or @*[not(local-name() = 'name' or local-name() = 'class')]
+          or *[not(self::sprite or self::collisions or self::actions or self::variables or self::group)]
+          or sprite[not(@name) or @*[local-name() != 'name'] or count(*) != 1 or not(bitmap[@from][not(node())])]
+          or variables/variable[@* [local-name() != 'name'] or * or string(number(.)) = 'NaN']
+          or group[@*[local-name() != 'name'] or *[not(self::sprite or self::variables or self::member)]
+            or sprite[not(@name = $school/sprite/@name) or @*[local-name() != 'name'] or count(*) != 1 or bitmap[@* or *[not(self::color[not(@char)])] or count(color) != 1]]
+            or variables/variable[not(@name = $own) or @*[local-name() != 'name'] or * or string(number(.)) = 'NaN']
+            or member[@* or *[not(self::position or self::velocity)] or not(position/x and position/y) or position/*[not(self::x or self::y)] or velocity/*[not(self::x)]]]">
+        <xsl:call-template name="gap"><xsl:with-param name="what" select="'a school other than kinds of members swimming across, each its colour and numbers, with rules and actions'" /></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:apply-templates select="collisions/collision | actions/action" mode="school-covers" />
+        <xsl:apply-templates select="group/member/*/*/node()" mode="covers" />
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <!-- at a side: turning about, and the look that way -->
+  <xsl:template match="collision[@edge]" mode="school-covers">
+    <xsl:if test="not(@edge = 'left' or @edge = 'right') or @*[local-name() != 'edge'] or *[not(self::bounce[not(@* or node())] or self::become[@sprite][not(@object or @from or node())])] or count(bounce) != 1 or become[not(@sprite = ../../../sprite/@name)]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;collision&gt; of a school at a side other than turning about'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="collision[not(@edge)]" mode="school-covers">
+    <xsl:variable name="own" select="../../variables/variable/@name" />
+    <xsl:variable name="test" select="condition[1]" />
+    <xsl:if test="@*[local-name() != 'object'] or not($things[@name = current()/@object]) or count(condition) &gt; 1 or (condition and not(*[1][self::condition]))
+        or $test[@*[not(local-name() = 'object' or local-name() = 'variable')] or count(*) != 1 or not(equal[not(*) and string(number(.)) != 'NaN']) or (@object and not($things[@name = current()/condition/@object]/variables/variable/@name = $test/@variable)) or (not(@object) and not($test/@variable = $own))]
+        or *[not(self::condition or self::set or self::inc or self::stop or self::reset or self::trigger or self::play)]
+        or set[not((@who = 'self' and @variable = $own) or (not(@who) and $things/@name = substring-before(@variable, '.'))) or * or string(number(.)) = 'NaN']
+        or inc[@*[local-name() != 'variable'] or not($things/@name = substring-before(@variable, '.')) or not(self[normalize-space(.) = $own] or (not(*) and string(number(.)) != 'NaN')) or count(*) &gt; 1]
+        or stop[@* or node()] or reset[@*[local-name() != 'object'] or node() or not($things/@name = @object)]
+        or trigger[@*[local-name() != 'action'] or node() or not(@action = ../../../actions/action/@name)]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;collision&gt; of a school other than with a thing, a test of a number, then numbers, putting back, stopping, sounding or an action of its own'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="action" mode="school-covers">
+    <xsl:variable name="own" select="../../variables/variable/@name" />
+    <xsl:if test="@*[local-name() != 'name'] or *[not(self::set or self::play or self::reset)] or reset[@* or node() or following-sibling::*]
+        or set[not((@who = 'self' and @variable = $own and not(*) and string(number(.)) != 'NaN') or (not(@who) and $things/@name = substring-before(@variable, '.')))]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'an action of a school other than setting numbers, sounding and putting it back'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="set[not(@who)]/node() | play" mode="covers" />
+  </xsl:template>
+
   <!-- a <follow> of a row, or a holder of rows, in turn so far apart; a swarm's own -->
   <xsl:template match="follow" mode="covers" priority="3">
     <xsl:variable name="swarm" select="ancestor::scene[1]/objects/group[count(. | $swarms) = count($swarms)] | ancestor::group[count(. | $swarms) = count($swarms)]" />

@@ -66,6 +66,7 @@
         or (self::object and not(not(sprite[node()]) or not(sprite[not(text/content or text/choose)])
         or (not(sprite[not(rectangle)]) and not(sprite/rectangle[string(color) != $color]))
         or (not(sprite[not(bitmap)]) and not(animation))
+        or (not(sprite[not(bitmap or rectangle[not(*[not(self::width or self::height or self::color)])])]) and sprite/bitmap and not(animation))
         or ($animated and not(sprite[not(@name = current()/animation/frame/@sprite)]) and not(sprite[not(bitmap)]))))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'looks other than texts, pictures or rectangles of one colour'" /></xsl:call-template>
     </xsl:if>
@@ -196,13 +197,16 @@
     </xsl:if>
   </xsl:template>
   <!-- Covered: a line from a thing's middle to the middle of one of what
-       another fires, by its number, on a screen that draws words -->
+       another fires, by its number, on a screen that draws words; or to
+       another thing's middle, as thick as it says -->
   <xsl:template match="state/objects/object/sprite/tether" mode="covers" priority="2">
     <xsl:variable name="piece" select="$fired[@name = substring-before(current()/@to, '.')]" />
     <xsl:variable name="number" select="number(substring-after(@to, '.'))" />
-    <xsl:if test="not($things[@name = current()/@from]) or not($piece/most) or not($number &gt;= 1 and $number &lt;= number($piece/most)) or *[not(self::color)] or not($texts)
-        or ../@* or count(../*) != 1 or ../../*[not(self::sprite or self::position)] or count(../../sprite) != 1">
-      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;tether&gt; other than from a thing to one of what is fired, by its number'" /></xsl:call-template>
+    <xsl:variable name="alone" select="not(../@* or count(../*) != 1 or ../../*[not(self::sprite or self::position)] or count(../../sprite) != 1)" />
+    <xsl:variable name="between" select="$things[@name = current()/@to] and not(*[not(self::color or self::thickness)] or thickness[* or string(number(.)) = 'NaN'])" />
+    <xsl:variable name="to-fired" select="$piece/most and $number &gt;= 1 and $number &lt;= number($piece/most) and not(*[not(self::color)]) and $texts" />
+    <xsl:if test="not($things[@name = current()/@from]) or not($alone) or not($between or $to-fired)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;tether&gt; other than from a thing to another or to one of what is fired, by its number'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
   <xsl:template match="tether/@from | tether/@to" mode="covers" />
@@ -1216,6 +1220,7 @@
         or $scene-numbers[@name = $text]
         or $room-numbers[@name = $text]
         or ($ranked[@name = $first]/variables/variable[@name = substring-after($rest, '.')] and number(substring-before($rest, '.')) &gt;= 1 and number(substring-before($rest, '.')) &lt;= count($ranked[@name = $first]/member))
+        or ($school-kinds[@name = $first] and (substring-after($rest, '.') = 'x' or substring-after($rest, '.') = 'y') and number(substring-before($rest, '.')) &gt;= 1 and number(substring-before($rest, '.')) &lt;= count($school-kinds[@name = $first]/member))
         or ($ranked[@name = $first]/variables/variable[@name = $rest] and ancestor::group[1][@name = $first] and ancestor::text)
         or $owner/timers/timer[after][@name = $rest]
         or ($variable and (not($variable//random) or $random-here or $written[. = $text]))

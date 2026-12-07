@@ -125,6 +125,11 @@
        (Swarm Dive's hive) -->
   <xsl:variable name="swarms" select="$scenes/objects/group[group[columns]][not(member)][/game/paths]" />
   <xsl:variable name="swarm-rows" select="$swarms/group" />
+  <!-- schools: a group of a class whose kinds are each a group of members
+       swimming from places of their own, its rules for them all, each kind
+       its own colours and numbers (Dockside's fish; schools.xsl) -->
+  <xsl:variable name="schools" select="$states/objects/group[@class][collisions][not(member)][group[member]][not(group[not(member) or member/@name or group])][not(.//rows or .//columns)][sprite/bitmap]" />
+  <xsl:variable name="school-kinds" select="$schools/group" />
   <!-- the sky: a map shared by every state, of motes drifting -->
   <xsl:variable name="skies" select="/game/states/objects/map[group][not(cells or room or object)]" />
   <!-- tables of the best: a shared group of places, best first, that a
@@ -152,7 +157,7 @@
       [velocity or collisions or actions or variables or timers or shadow
        or parent::group[velocity or collisions or actions or variables]
        or (@class | parent::group/@class) = $met-classes
-       or @name = //trigger/@object or @name = exsl:node-set($placed-list)/n or @name = //condition/@distance]
+       or @name = //trigger/@object or @name = exsl:node-set($placed-list)/n or @name = //condition/@distance or @name = //tether/@from or @name = //tether/@to]
       | $everything[not(sprite)][timers][room] | $swarms/../object[not(sprite)][timers]" />
 
   <!-- what stands on what it lands on and falls off it (Vine Run's Ivy),
@@ -162,7 +167,7 @@
 
   <!-- Grids: a group of cells in rows and columns, in groups of its own
        (one kind of cell each) or not, whose cells meet: a list of them. -->
-  <xsl:variable name="grids" select="($states/objects/group[not(member)][count(. | $crowds) != count($crowds)] | $taken-grids)[(sprite | group/sprite)/*[self::rectangle or self::bitmap]]
+  <xsl:variable name="grids" select="($states/objects/group[not(member)][count(. | $crowds | $schools) != count($crowds | $schools)] | $taken-grids)[(sprite | group/sprite)/*[self::rectangle or self::bitmap]]
       [collisions or group/collisions or @class = $met-classes or @name = //collision/@object or count(. | $taken-grids) = count($taken-grids)]" />
   <!-- grids that are pieces the scenes take: started anew with each scene -->
   <xsl:variable name="taken-grids" select="/game/objects/group[not(member or group/member)][@name = $scenes/objects/group/@name]" />
@@ -214,7 +219,7 @@
       or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from
       or @name = $states/objects/group[not(member)][columns or rows][count(. | $grids) != count($grids)]/sprite/bitmap/@from
       or @name = $crowds/sprite/bitmap/@from or @name = $stack-lists/sprite/bitmap/@from
-      or @name = $swarms/descendant::group/sprite/bitmap/@from]" />
+      or @name = $swarms/descendant::group/sprite/bitmap/@from or @name = $schools/sprite/bitmap/@from]" />
 
   <!-- Rows of words: a group of texts, a row's words each. -->
   <xsl:variable name="text-rows" select="$states/objects/group[not(member)][sprite/text or row/sprite/text]" />
@@ -246,7 +251,9 @@
       <r name="{@name}">
         <xsl:attribute name="sign">
           <xsl:value-of select="(@class | @piece[not(../@class)])[1]" />
-          <xsl:for-each select="sprite | animation | variables/variable"><xsl:value-of select="concat('|', name(), ':', @name)" /></xsl:for-each>
+          <xsl:for-each select="sprite"><xsl:value-of select="concat('|sprite:', @name)" /></xsl:for-each>
+          <xsl:for-each select="animation"><xsl:value-of select="concat('|animation:', @name)" /></xsl:for-each>
+          <xsl:for-each select="variables/variable"><xsl:value-of select="concat('|variable:', @name)" /></xsl:for-each>
         </xsl:attribute>
       </r>
     </xsl:for-each>
