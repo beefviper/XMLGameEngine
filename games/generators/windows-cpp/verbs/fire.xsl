@@ -114,6 +114,12 @@
     </xsl:if>
     <xsl:value-of select="concat($tab, $shot, '.position = ', $position, ';&#10;')" />
     <xsl:value-of select="concat($tab, $shot, '.velocity = ', $velocity, ';&#10;')" />
+    <xsl:variable name="draws"><xsl:call-template name="faller-draws"><xsl:with-param name="piece" select="$piece[count(. | $fallers) = count($fallers)]" /><xsl:with-param name="one" select="$shot" /></xsl:call-template></xsl:variable>
+    <xsl:if test="$draws != ''">
+      <xsl:value-of select="$tab" />
+      <xsl:call-template name="replace"><xsl:with-param name="text" select="substring($draws, 2)" /><xsl:with-param name="from" select="'&#10;'" /><xsl:with-param name="to" select="concat('&#10;', $tab)" /></xsl:call-template>
+      <xsl:text>&#10;</xsl:text>
+    </xsl:if>
     <xsl:value-of select="concat($tab, $list, '.push_back(', $shot, ');')" />
     <xsl:if test="$piece/most and not($returns)"><xsl:text>&#10;}</xsl:text></xsl:if>
   </xsl:template>

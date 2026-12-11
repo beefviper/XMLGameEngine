@@ -176,6 +176,7 @@
       <xsl:if test="$type != 'Thing'"> }</xsl:if>
       <xsl:text> });</xsl:text>
       </xsl:if>
+      <xsl:call-template name="faller-draws"><xsl:with-param name="piece" select="$piece[count(. | $fallers) = count($fallers)]" /><xsl:with-param name="one" select="concat($list, '.back()')" /></xsl:call-template>
     </xsl:if>
     <xsl:if test="not(position)">
     <xsl:value-of select="concat($type, ' ', $one, ';&#10;')" />

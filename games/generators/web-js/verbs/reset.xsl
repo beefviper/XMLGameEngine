@@ -5,8 +5,9 @@
 <!-- date: Nov 13, 2026 -->
 
 <!-- <reset /> at an edge: the object starts again (its start function,
-     game.xsl), its <random>s drawn anew; <reset object /> that object; and
-     on a key, a new game, what is kept written first. -->
+     game.xsl), its <random>s drawn anew; on a touch, a thing with numbers
+     of its own only goes back where it started; <reset object /> that
+     object; and on a key, a new game, what is kept written first. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
@@ -53,8 +54,17 @@
     <xsl:value-of select="concat($who, '.position = { ...', $who, '.start };&#10;', $who, '.velocity = { x: 0, y: 0 };')" />
   </xsl:template>
 
+  <!-- a thing with numbers of its own that it keeps: only back where it
+       started, still (the builder at the kitten) -->
   <xsl:template match="reset[not(@object)][parent::collision[not(@edge)]][not(ancestor::group)]" mode="touch">
-    <xsl:call-template name="restart"><xsl:with-param name="object" select="ancestor::object[1]" /></xsl:call-template>
+    <xsl:variable name="object" select="ancestor::object[1]" />
+    <xsl:choose>
+      <xsl:when test="$object/variables/variable and count($object | $returners) = count($returners)">
+        <xsl:variable name="thing"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$object" /></xsl:call-template></xsl:variable>
+        <xsl:value-of select="concat($thing, '.position = { ...', $thing, '.start };&#10;', $thing, '.velocity = { x: 0, y: 0 };')" />
+      </xsl:when>
+      <xsl:otherwise><xsl:call-template name="restart"><xsl:with-param name="object" select="$object" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="reset[not(@object)][ancestor::group[not(member)]]" mode="touch">

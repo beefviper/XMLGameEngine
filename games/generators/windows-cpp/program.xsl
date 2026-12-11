@@ -521,7 +521,7 @@ int main(</xsl:text>
         <xsl:call-template name="sound-name"><xsl:with-param name="sound" select="$music/@sound" /></xsl:call-template>
         <xsl:text>);&#10;&#9;music.setLooping(true);&#10;</xsl:text>
       </xsl:if>
-      <xsl:for-each select="$looped">
+      <xsl:for-each select="$looped | $rule-looped">
         <xsl:variable name="named"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:variable>
         <xsl:value-of select="concat('&#9;sf::Sound&amp; ', $named, ' = sounds.at(')" />
         <xsl:call-template name="sound-name"><xsl:with-param name="sound" select="@name" /></xsl:call-template>
@@ -603,6 +603,17 @@ int main(</xsl:text>
       <xsl:value-of select="concat('&#10;&#9;&#9;// the ', @name, ', round and round, while a key that plays it is held&#10;&#9;&#9;if (!game.')" />
       <xsl:call-template name="sounding-name" />
       <xsl:value-of select="concat('()) { ', $named, '.stop(); }&#10;&#9;&#9;else if (', $named, '.getStatus() != sf::Sound::Status::Playing) { ', $named, '.play(); }&#10;')" />
+    </xsl:for-each>
+    <xsl:for-each select="$rule-looped">
+      <xsl:variable name="named"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:variable>
+      <xsl:variable name="on"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' on')" /></xsl:call-template></xsl:variable>
+      <xsl:value-of select="concat('&#10;&#9;&#9;// the ', @name, ', round and round, while it is on and the ', $played/@name, ' screen is on top&#10;&#9;&#9;if (')" />
+      <xsl:if test="$screens">
+        <xsl:text>game.screen() != </xsl:text>
+        <xsl:call-template name="screen-name"><xsl:with-param name="state" select="$played/@name" /></xsl:call-template>
+        <xsl:text> || </xsl:text>
+      </xsl:if>
+      <xsl:value-of select="concat('!game.', $on, ') { ', $named, '.stop(); }&#10;&#9;&#9;else if (', $named, '.getStatus() != sf::Sound::Status::Playing) { ', $named, '.play(); }&#10;')" />
     </xsl:for-each>
     <xsl:text>
 		window.clear(</xsl:text>
@@ -1106,7 +1117,26 @@ int main(</xsl:text>
             <line><xsl:value-of select="concat('&#9;picture.pixels(drawing.rows, ', $cell, '.position, ', $cell, '.size, drawing.colors);')" /></line>
             <line>}</line>
           </xsl:when>
-          <xsl:when test="not(group) and sprite/bitmap/@from">
+          <xsl:when test="count(. | $ladder-grids) = count($ladder-grids)">
+            <!-- each ladder its rungs, the picture again and again down it -->
+            <xsl:variable name="bitmap" select="$pictures[@name = current()/sprite/bitmap/@from]" />
+            <xsl:variable name="size"><xsl:call-template name="size" /></xsl:variable>
+            <xsl:variable name="height"><xsl:call-template name="picture-extent"><xsl:with-param name="bitmap" select="$bitmap" /><xsl:with-param name="axis" select="'y'" /></xsl:call-template></xsl:variable>
+            <line><xsl:value-of select="concat('for (const Thing&amp; ', $cell, ' : game.', $list, ')')" /></line>
+            <line>{</line>
+            <line depth="1">
+              <xsl:value-of select="concat('for (float down = 0; down &lt; ', $cell, '.size.y; down += ', $height, ') { ', substring-before($box, 'box('), 'pixels(')" />
+              <xsl:call-template name="picture-name"><xsl:with-param name="bitmap" select="$bitmap" /></xsl:call-template>
+              <xsl:value-of select="concat(', ', $cell, '.position + sf::Vector2f{ 0, down }, ', $size)" />
+              <xsl:if test="count($bitmap | $colored-pictures) = count($colored-pictures)">
+                <xsl:text>, </xsl:text>
+                <xsl:call-template name="palette-name"><xsl:with-param name="bitmap" select="$bitmap" /></xsl:call-template>
+              </xsl:if>
+              <xsl:text>); }</xsl:text>
+            </line>
+            <line>}</line>
+          </xsl:when>
+          <xsl:when test="(not(group) or count(. | $placed-grids) = count($placed-grids)) and sprite/bitmap/@from">
             <!-- each its one picture -->
             <xsl:variable name="bitmap" select="$pictures[@name = current()/sprite/bitmap/@from]" />
             <line>
@@ -1167,6 +1197,7 @@ int main(</xsl:text>
       <xsl:when test="count(. | $text-rows) = count($text-rows)">
         <xsl:call-template name="text-row-lines" />
       </xsl:when>
+      <xsl:when test="count(. | $fallers) = count($fallers)"><xsl:call-template name="faller-draw-lines" /></xsl:when>
       <xsl:when test="count(. | $fired) = count($fired)">
         <!-- each in flight, its picture by how long it has flown -->
         <xsl:variable name="one"><xsl:call-template name="object-name" /></xsl:variable>
@@ -1947,7 +1978,7 @@ int main(</xsl:text>
     <xsl:text> };
 
 	// A wave sliding evenly in pitch from `hertz` to `toHertz`</xsl:text>
-    <xsl:if test="$sounds/rest">; at no pitch, a rest</xsl:if>
+    <xsl:if test="$sounds//rest">; at no pitch, a rest</xsl:if>
     <xsl:text>.
 	struct Note
 	{
@@ -2009,7 +2040,7 @@ int main(</xsl:text>
 			const std::size_t count = static_cast&lt;std::size_t&gt;(note.duration * rate);
 			const std::size_t fade = std::min&lt;std::size_t&gt;(count / 4, rate / 500);
 </xsl:text>
-    <xsl:if test="$sounds/rest">
+    <xsl:if test="$sounds//rest">
       <xsl:text>			if (note.hertz == 0)
 			{
 				samples.insert(samples.end(), count, 0);

@@ -163,6 +163,8 @@
     <xsl:variable name="speed"><xsl:call-template name="kind-speed" /></xsl:variable>
     <xsl:variable name="count"><xsl:call-template name="kind-count" /></xsl:variable>
     <xsl:variable name="gap"><xsl:call-template name="kind-gap" /></xsl:variable>
+    <xsl:variable name="slope"><xsl:call-template name="kind-slope" /></xsl:variable>
+    <xsl:variable name="kind-rows"><xsl:call-template name="kind-rows" /></xsl:variable>
     <xsl:variable name="parts">
       <xsl:choose>
         <xsl:when test="count(. | $kinded-grids) = count($kinded-grids)">
@@ -179,6 +181,8 @@
       <xsl:if test="$own-size = 'yes'"><p>sf::Vector2f size</p></xsl:if>
       <xsl:if test="$speed = 'yes'"><p>float speed</p></xsl:if>
       <xsl:if test="$count = 'yes'"><p>int count</p></xsl:if>
+      <xsl:if test="$kind-rows = 'yes'"><p>int rows</p></xsl:if>
+      <xsl:if test="$slope = 'yes'"><p>float slope</p></xsl:if>
       <xsl:if test="$gap = 'yes'"><p>float gap</p></xsl:if>
       <xsl:for-each select="group[1]/variables/variable">
         <p>
@@ -207,6 +211,8 @@
     <xsl:variable name="speed"><xsl:call-template name="kind-speed" /></xsl:variable>
     <xsl:variable name="count"><xsl:call-template name="kind-count" /></xsl:variable>
     <xsl:variable name="gap"><xsl:call-template name="kind-gap" /></xsl:variable>
+    <xsl:variable name="slope"><xsl:call-template name="kind-slope" /></xsl:variable>
+    <xsl:variable name="kind-rows"><xsl:call-template name="kind-rows" /></xsl:variable>
     <xsl:text>&#10;</xsl:text>
     <xsl:if test="@name = $reset-names">
       <xsl:value-of select="concat('&#9;// Where the ', @name, ' starts, and starts again.&#10;')" />
@@ -251,6 +257,10 @@
               <a><xsl:call-template name="value"><xsl:with-param name="node" select="(velocity/x | ../velocity/x)[last()]" /></xsl:call-template></a>
             </xsl:if>
             <xsl:if test="$count = 'yes'"><a><xsl:value-of select="normalize-space((columns | ../columns)[last()])" /></a></xsl:if>
+            <xsl:if test="$kind-rows = 'yes'"><a><xsl:value-of select="normalize-space(rows)" /></a></xsl:if>
+            <xsl:if test="$slope = 'yes'">
+              <a><xsl:call-template name="value"><xsl:with-param name="node" select="(slope | ../slope)[last()]" /></xsl:call-template></a>
+            </xsl:if>
             <xsl:if test="$gap = 'yes'">
               <a><xsl:call-template name="value"><xsl:with-param name="node" select="(padding/x | ../padding/x)[last()]" /></xsl:call-template></a>
             </xsl:if>
@@ -271,12 +281,14 @@
         <xsl:text>&#9;}&#10;</xsl:text>
         <xsl:text>&#10;&#9;// </xsl:text>
         <xsl:choose>
+          <xsl:when test="$kind-rows = 'yes'">One ladder, its top at first, rows of rungs long</xsl:when>
           <xsl:when test="$count = 'yes'">count</xsl:when>
           <xsl:when test="normalize-space(rows) = '1'"><xsl:value-of select="concat('a row of ', normalize-space(columns))" /></xsl:when>
           <xsl:otherwise><xsl:value-of select="concat(normalize-space(rows), ' rows of ', normalize-space(columns))" /></xsl:otherwise>
         </xsl:choose>
-        <xsl:text> </xsl:text>
+        <xsl:if test="$kind-rows != 'yes'"><xsl:text> </xsl:text></xsl:if>
         <xsl:choose>
+          <xsl:when test="$kind-rows = 'yes'" />
           <xsl:when test="count(. | $loose-grids) = count($loose-grids)"><xsl:value-of select="@name" /></xsl:when>
           <xsl:when test="@class"><xsl:value-of select="@class" />s</xsl:when>
           <xsl:otherwise><xsl:call-template name="singular"><xsl:with-param name="name" select="@name" /></xsl:call-template>s</xsl:otherwise>
@@ -287,7 +299,8 @@
         </xsl:choose>
         <xsl:if test="$axis = 'y'">, the first row's top at y</xsl:if>
         <xsl:if test="$axis = 'x'">, the first column's left at x</xsl:if>
-        <xsl:if test="$axis = 'xy'">, the first at first</xsl:if>
+        <xsl:if test="$axis = 'xy' and $kind-rows != 'yes'">, the first at first</xsl:if>
+        <xsl:if test="$slope = 'yes'">, each slope lower than the one before</xsl:if>
         <xsl:if test="$gap = 'yes'">, gap apart</xsl:if>
         <xsl:if test="$speed = 'yes'">, going at speed</xsl:if>
         <xsl:value-of select="concat('.&#10;&#9;void ', $class, '::', $add, '(')" />
@@ -406,6 +419,8 @@
     <xsl:variable name="speed"><xsl:call-template name="kind-speed" /></xsl:variable>
     <xsl:variable name="count"><xsl:call-template name="kind-count" /></xsl:variable>
     <xsl:variable name="gap"><xsl:call-template name="kind-gap" /></xsl:variable>
+    <xsl:variable name="slope"><xsl:call-template name="kind-slope" /></xsl:variable>
+    <xsl:variable name="kind-rows"><xsl:call-template name="kind-rows" /></xsl:variable>
     <xsl:if test="$own-size != 'yes'">
       <xsl:text>&#9;&#9;const sf::Vector2f size</xsl:text>
       <xsl:call-template name="size" />
@@ -451,6 +466,7 @@
     </xsl:variable>
     <xsl:variable name="y">
       <xsl:call-template name="cell-place"><xsl:with-param name="along" select="'y'" /><xsl:with-param name="given" select="contains($axis, 'y')" /><xsl:with-param name="first" select="$axis = 'xy'" /><xsl:with-param name="count" select="$rows" /><xsl:with-param name="index" select="'row'" /></xsl:call-template>
+      <xsl:if test="$slope = 'yes'"> + static_cast&lt;float&gt;(column) * slope</xsl:if>
     </xsl:variable>
     <xsl:variable name="loose" select="count(. | $loose-grids) = count($loose-grids)" />
     <xsl:variable name="later" select="$row-looks or $row-numbers or collisions/collision/hole or timers/timer" />
@@ -517,6 +533,7 @@
     <xsl:variable name="push">
       <xsl:value-of select="concat('const sf::Vector2f position{ ', $x, ', ', $y, ' };&#10;')" />
       <xsl:choose>
+        <xsl:when test="$kind-rows = 'yes'"><xsl:value-of select="concat($list, '.push_back({ position, ', $velocity, ', { size.x, size.y * static_cast&lt;float&gt;(rows) } });')" /></xsl:when>
         <xsl:when test="$type = 'Thing'"><xsl:value-of select="concat($list, '.push_back({ position, ', $velocity, ', size });')" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="concat($list, '.push_back({ { position, ', $velocity, ', size }', $parts, ' });')" /></xsl:otherwise>
       </xsl:choose>

@@ -192,6 +192,7 @@
       <xsl:text>,&#10;</xsl:text>
     </xsl:if>
     <xsl:if test="$piece/animation"><xsl:text>&#9;age: 0,&#10;</xsl:text></xsl:if>
+    <xsl:call-template name="faller-fields"><xsl:with-param name="piece" select="$piece[count(. | $fallers) = count($fallers)]" /></xsl:call-template>
     <xsl:for-each select="$piece/timers/timer[after]">
       <xsl:value-of select="'&#9;'" />
       <xsl:call-template name="timer-name" />

@@ -15,7 +15,7 @@
 // rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball,
 // tankduel, speedway, puttpark, baseline, touchdown, threekeys, vinerun,
 // robothalls, darkmanor, hivebreaker, cubehop, swarmdive, cannonhill,
-// dockside, crumbs, voiddrift and pinball,
+// dockside, crumbs, voiddrift, pinball and scaffold,
 // web-js the same
 // as a page of plain JavaScript each, and web-asm what engine-cpp does for a
 // web page.
@@ -318,7 +318,7 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	// main.cpp takes in the game's namespace whole, so a parameter named as a
 	// constant hides it: MSVC warns (C4459), GCC and Clang do not
 	const std::regex constant(R"(constexpr \S+ (\w+) =)");
-	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel", "speedway", "puttpark", "baseline", "touchdown", "threekeys", "vinerun", "robothalls", "darkmanor", "hivebreaker", "cubehop", "swarmdive", "cannonhill", "dockside", "crumbs", "voiddrift", "pinball" })
+	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel", "speedway", "puttpark", "baseline", "touchdown", "threekeys", "vinerun", "robothalls", "darkmanor", "hivebreaker", "cubehop", "swarmdive", "cannonhill", "dockside", "crumbs", "voiddrift", "pinball", "scaffold" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_names_" + game);
@@ -339,9 +339,9 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	}
 }
 
-TEST_CASE("windows-cpp writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings, rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball, tankduel, speedway, puttpark, baseline, touchdown, threekeys, vinerun, robothalls, darkmanor, hivebreaker, cubehop, swarmdive, cannonhill, dockside, crumbs, voiddrift and pinball as stand-alone SFML games", "[generate]")
+TEST_CASE("windows-cpp writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings, rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball, tankduel, speedway, puttpark, baseline, touchdown, threekeys, vinerun, robothalls, darkmanor, hivebreaker, cubehop, swarmdive, cannonhill, dockside, crumbs, voiddrift, pinball and scaffold as stand-alone SFML games", "[generate]")
 {
-	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel", "speedway", "puttpark", "baseline", "touchdown", "threekeys", "vinerun", "robothalls", "darkmanor", "hivebreaker", "cubehop", "swarmdive", "cannonhill", "dockside", "crumbs", "voiddrift", "pinball" })
+	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel", "speedway", "puttpark", "baseline", "touchdown", "threekeys", "vinerun", "robothalls", "darkmanor", "hivebreaker", "cubehop", "swarmdive", "cannonhill", "dockside", "crumbs", "voiddrift", "pinball", "scaffold" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_" + game);
@@ -406,7 +406,7 @@ TEST_CASE("windows-cpp lists every part of a game it has no words for yet, then 
 	CHECK_FALSE(fs::exists(folder.path / "out"));
 }
 
-TEST_CASE("web-js writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings, rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball, tankduel, speedway, puttpark, baseline, touchdown, threekeys, vinerun, robothalls, darkmanor, hivebreaker, cubehop, swarmdive, cannonhill, dockside, crumbs, voiddrift and pinball as one page of plain JavaScript each that names nothing of the engine", "[generate]")
+TEST_CASE("web-js writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings, rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball, tankduel, speedway, puttpark, baseline, touchdown, threekeys, vinerun, robothalls, darkmanor, hivebreaker, cubehop, swarmdive, cannonhill, dockside, crumbs, voiddrift, pinball and scaffold as one page of plain JavaScript each that names nothing of the engine", "[generate]")
 {
 	// a line or two of each, in the page's own words
 	const std::map<std::string, std::vector<std::string>> lines{
@@ -831,8 +831,20 @@ TEST_CASE("web-js writes volley_min, volley, brickbat, cometrun, embers, hedgeho
 			"\t\tif (code === \"KeyA\" || code === \"ArrowLeft\") { play(\"flip\"); }",
 			"\tbumper: { hertz: 1318.51, seconds: 0.4, wave: \"triangle\", volume: 0.35, decay: 0.4 },",
 			"\tbox(lane1.position.x, lane1.position.y, lane1.size.x, lane1.size.y, lane1.look === \"lit\" ? \"yellow\" : lane1.look === \"flash\" ? \"white\" : \"rgb(64, 64, 64)\");" } },
+		{ "scaffold", {
+			"\t\tplanks.push({ position: { x: first.x + column * size.x, y: first.y + column * slope }, velocity: { x: 0, y: 0 }, size: { ...size } });",
+			"\tladders.push({ position: { x: first.x, y: first.y }, velocity: { x: 0, y: 0 }, size: { x: size.x, y: size.y * rows } });",
+			"function descend(tyre) {",
+			"\t\t\tconst at = ladders.find((ladder) => atLadder(ember, ladder));",
+			"\t\t\tif (touching(tyre, each) && (!plank || each.position.y > plank.position.y)) { plank = each; }",
+			"\t\tif (touchingAny(inset(tyre, 2, 2, 2, 2), laddertops)) { if (tyre.look === \"rolling\" && tyre.luck < 0.3) { descend(tyre); } }",
+			"\t\tif (ladder) { if (ember.look === \"burning\" && sideways(inset(ember, 3, 3, 3, 3), ladder) && ember.luck < 0.5) { rise(ember); } }",
+			"\t\t\tbuilder.wrenchFor = 9;",
+			"\tif (screen() !== \"playing\" || !clatterOn) {",
+			"\t\t\tif (builder.climb !== 0 && (to <= at.position.y || to >= at.position.y + at.size.y) && floorAt(builder, planks, to)) { builder.climbing = false; }",
+			"\t\tfor (let down = 0; down < ladder.size.y; down += 8) { pixels(laddersPicture, ladder.position.x, ladder.position.y + down, 20, 8, laddersColors); }" } },
 	};
-	const std::map<std::string, std::string> titles{ { "volley_min", "Volley" }, { "volley", "Volley" }, { "brickbat", "Brickbat" }, { "cometrun", "Comet Run" }, { "embers", "Embers" }, { "hedgehop", "Hedgehop" }, { "lilyrun", "Lily Run" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" }, { "minefield", "Minefield" }, { "subhunt", "Sub Hunt" }, { "mossworm", "Mossworm" }, { "junkstorm", "Junk Storm" }, { "nightwings", "Night Wings" }, { "rockfall", "Rockfall" }, { "flaklanes", "Flak Lanes" }, { "coralkeep", "Coral Keep" }, { "skyshield", "Sky Shield" }, { "snowhouse", "Snow House" }, { "sparring", "Sparring" }, { "cueball", "Cue Ball" }, { "tankduel", "Tank Duel" }, { "speedway", "Speedway" }, { "puttpark", "Putt Park" }, { "baseline", "Baseline" }, { "touchdown", "Touchdown" }, { "threekeys", "Three Keys" }, { "vinerun", "Vine Run" }, { "robothalls", "Robot Halls" }, { "darkmanor", "Dark Manor" }, { "hivebreaker", "Hive Breaker" }, { "cubehop", "Cube Hop" }, { "swarmdive", "Swarm Dive" }, { "cannonhill", "Cannon Hill" }, { "dockside", "Dockside" }, { "crumbs", "Crumbs" }, { "voiddrift", "Void Drift" }, { "pinball", "Pinball" } };
+	const std::map<std::string, std::string> titles{ { "volley_min", "Volley" }, { "volley", "Volley" }, { "brickbat", "Brickbat" }, { "cometrun", "Comet Run" }, { "embers", "Embers" }, { "hedgehop", "Hedgehop" }, { "lilyrun", "Lily Run" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" }, { "minefield", "Minefield" }, { "subhunt", "Sub Hunt" }, { "mossworm", "Mossworm" }, { "junkstorm", "Junk Storm" }, { "nightwings", "Night Wings" }, { "rockfall", "Rockfall" }, { "flaklanes", "Flak Lanes" }, { "coralkeep", "Coral Keep" }, { "skyshield", "Sky Shield" }, { "snowhouse", "Snow House" }, { "sparring", "Sparring" }, { "cueball", "Cue Ball" }, { "tankduel", "Tank Duel" }, { "speedway", "Speedway" }, { "puttpark", "Putt Park" }, { "baseline", "Baseline" }, { "touchdown", "Touchdown" }, { "threekeys", "Three Keys" }, { "vinerun", "Vine Run" }, { "robothalls", "Robot Halls" }, { "darkmanor", "Dark Manor" }, { "hivebreaker", "Hive Breaker" }, { "cubehop", "Cube Hop" }, { "swarmdive", "Swarm Dive" }, { "cannonhill", "Cannon Hill" }, { "dockside", "Dockside" }, { "crumbs", "Crumbs" }, { "voiddrift", "Void Drift" }, { "pinball", "Pinball" }, { "scaffold", "Scaffold" } };
 	for (const auto& [game, wanted] : lines)
 	{
 		INFO(game);
@@ -884,7 +896,7 @@ TEST_CASE("web-js lists every part of a game it has no words for yet, then stops
 TEST_CASE("the games windows-cpp and web-js cover: the rest stop with their list", "[.long][generate]")
 {
 	// A line here for each game they learn to write (plan A5).
-	const std::set<std::string> covered{ "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel", "speedway", "puttpark", "baseline", "touchdown", "threekeys", "vinerun", "robothalls", "darkmanor", "hivebreaker", "cubehop", "swarmdive", "cannonhill", "dockside", "crumbs", "voiddrift", "pinball" };
+	const std::set<std::string> covered{ "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel", "speedway", "puttpark", "baseline", "touchdown", "threekeys", "vinerun", "robothalls", "darkmanor", "hivebreaker", "cubehop", "swarmdive", "cannonhill", "dockside", "crumbs", "voiddrift", "pinball", "scaffold" };
 
 	for (const std::string target : { "windows-cpp", "web-js" })
 	{

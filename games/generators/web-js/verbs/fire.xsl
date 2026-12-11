@@ -106,6 +106,7 @@
     <xsl:value-of select="concat($tab, '&#9;velocity: ', $velocity, ',&#10;')" />
     <xsl:value-of select="concat($tab, '&#9;size: { x: ', $width, ', y: ', $height, ' },&#10;')" />
     <xsl:if test="$piece/animation"><xsl:value-of select="concat($tab, '&#9;age: 0,&#10;')" /></xsl:if>
+    <xsl:call-template name="faller-fields"><xsl:with-param name="piece" select="$piece[count(. | $fallers) = count($fallers)]" /><xsl:with-param name="tab" select="$tab" /></xsl:call-template>
     <xsl:for-each select="$piece/timers/timer[after]">
       <xsl:value-of select="concat($tab, '&#9;')" />
       <xsl:call-template name="timer-name" />

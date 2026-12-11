@@ -186,10 +186,27 @@
         <xsl:if test="$each != $height">x</xsl:if>
       </xsl:for-each>
     </xsl:variable>
+    <!-- a look shown a while: its picture, and how long -->
+    <xsl:variable name="timed" select="$timed-looks[count(.. | $object) = 1][@name = current()/@sprite]" />
     <xsl:variable name="lines">
       <xsl:value-of select="concat($thing, '.look = ')" />
-      <xsl:call-template name="look-name"><xsl:with-param name="object" select="$object" /><xsl:with-param name="look" select="@sprite" /></xsl:call-template>
+      <xsl:call-template name="look-name"><xsl:with-param name="object" select="$object" /><xsl:with-param name="look" select="@sprite[not($timed)] | $timed/frame/@sprite" /></xsl:call-template>
       <xsl:text>;</xsl:text>
+      <xsl:for-each select="$timed">
+        <xsl:value-of select="concat('&#10;', $thing, '.')" />
+        <xsl:call-template name="timed-look-name" />
+        <xsl:text> = </xsl:text>
+        <xsl:call-template name="value"><xsl:with-param name="node" select="seconds" /><xsl:with-param name="self" select="$object" /></xsl:call-template>
+        <xsl:text>;</xsl:text>
+      </xsl:for-each>
+      <!-- what falls: its timers that count in this look start over -->
+      <xsl:for-each select="$object[count(. | $fallers) = count($fallers)]/timers/timer[@sprite = current()/@sprite]">
+        <xsl:value-of select="concat('&#10;', $thing, '.')" />
+        <xsl:call-template name="faller-timer-name" />
+        <xsl:text> = </xsl:text>
+        <xsl:call-template name="value"><xsl:with-param name="node" select="every" /><xsl:with-param name="self" select="$object" /></xsl:call-template>
+        <xsl:text>;</xsl:text>
+      </xsl:for-each>
       <xsl:if test="$widths != '' and $look"><xsl:value-of select="concat('&#10;', $thing, '.size.x = ', $width, ';')" /></xsl:if>
       <xsl:if test="$heights != '' and $look"><xsl:value-of select="concat('&#10;', $thing, '.size.y = ', $height, ';')" /></xsl:if>
       <!-- a pose from its start -->
@@ -212,6 +229,11 @@
       </xsl:when>
       <xsl:otherwise><xsl:value-of select="$lines" /></xsl:otherwise>
     </xsl:choose>
+  </xsl:template>
+
+  <!-- wrenchFor: how long a look shown a while has left -->
+  <xsl:template name="timed-look-name">
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' for')" /></xsl:call-template>
   </xsl:template>
 
   <!-- A look's width (x) or height (y): its rectangle's, or its picture's. -->

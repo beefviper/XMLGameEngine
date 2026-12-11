@@ -411,6 +411,17 @@
         <xsl:call-template name="timer-name"><xsl:with-param name="timer" select="$owner/timers/timer[after][@name = $rest]" /></xsl:call-template>
         <xsl:text>))</xsl:text>
       </xsl:when>
+      <xsl:when test="$fallers[@name = $first] and ($fallers[@name = $first]/variables/variable/@name = $rest or $rest = 'velocity.x' or $rest = 'velocity.y')">
+        <!-- one of what falls, in the loop over them: tyre.luck -->
+        <xsl:value-of select="concat($in, $first)" />
+        <xsl:choose>
+          <xsl:when test="starts-with($rest, 'velocity.')"><xsl:call-template name="part-name"><xsl:with-param name="part" select="$rest" /></xsl:call-template></xsl:when>
+          <xsl:otherwise>
+            <xsl:text>.</xsl:text>
+            <xsl:call-template name="camel"><xsl:with-param name="name" select="$rest" /></xsl:call-template>
+          </xsl:otherwise>
+        </xsl:choose>
+      </xsl:when>
       <xsl:when test="$variable">
         <xsl:variable name="kind"><xsl:call-template name="variable-kind"><xsl:with-param name="variable" select="$variable" /></xsl:call-template></xsl:variable>
         <xsl:choose>

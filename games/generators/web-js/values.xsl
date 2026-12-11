@@ -318,6 +318,17 @@
         <xsl:call-template name="timer-name"><xsl:with-param name="timer" select="$owner/timers/timer[after][@name = $rest]" /></xsl:call-template>
         <xsl:text>)</xsl:text>
       </xsl:when>
+      <xsl:when test="$fallers[@name = $first] and ($fallers[@name = $first]/variables/variable/@name = $rest or $rest = 'velocity.x' or $rest = 'velocity.y')">
+        <!-- one of what falls, in the loop over them: tyre.luck -->
+        <xsl:value-of select="concat($in, $first)" />
+        <xsl:choose>
+          <xsl:when test="starts-with($rest, 'velocity.')"><xsl:call-template name="part-name"><xsl:with-param name="part" select="$rest" /></xsl:call-template></xsl:when>
+          <xsl:otherwise>
+            <xsl:text>.</xsl:text>
+            <xsl:call-template name="camel"><xsl:with-param name="name" select="$rest" /></xsl:call-template>
+          </xsl:otherwise>
+        </xsl:choose>
+      </xsl:when>
       <xsl:when test="$variable">
         <xsl:variable name="kind"><xsl:call-template name="variable-kind"><xsl:with-param name="variable" select="$variable" /></xsl:call-template></xsl:variable>
         <xsl:choose>
@@ -326,6 +337,10 @@
           </xsl:when>
           <xsl:when test="$kind = 'start' and $start and generate-id($owner) = generate-id($self)">
             <xsl:call-template name="camel"><xsl:with-param name="name" select="$rest" /></xsl:call-template>
+          </xsl:when>
+          <xsl:when test="$kind = 'live' and $start and generate-id($owner) = generate-id($self)">
+            <!-- in its own start: the number it starts at -->
+            <xsl:call-template name="value"><xsl:with-param name="node" select="$variable" /><xsl:with-param name="self" select="$owner" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
           </xsl:when>
           <xsl:when test="$kind = 'live'">
             <xsl:value-of select="$in" />

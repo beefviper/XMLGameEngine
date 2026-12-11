@@ -59,6 +59,8 @@
     <xsl:variable name="speed"><xsl:call-template name="kind-speed" /></xsl:variable>
     <xsl:variable name="count"><xsl:call-template name="kind-count" /></xsl:variable>
     <xsl:variable name="gap"><xsl:call-template name="kind-gap" /></xsl:variable>
+    <xsl:variable name="slope"><xsl:call-template name="kind-slope" /></xsl:variable>
+    <xsl:variable name="kind-rows"><xsl:call-template name="kind-rows" /></xsl:variable>
     <xsl:choose>
       <xsl:when test="count(. | $kinded-grids) = count($kinded-grids)">
         <p fixed="yes">
@@ -76,6 +78,8 @@
     <xsl:if test="$own-size = 'yes'"><p given="yes">size</p></xsl:if>
     <xsl:if test="$speed = 'yes'"><p given="yes">speed</p></xsl:if>
     <xsl:if test="$count = 'yes'"><p given="yes">count</p></xsl:if>
+    <xsl:if test="$kind-rows = 'yes'"><p given="yes">rows</p></xsl:if>
+    <xsl:if test="$slope = 'yes'"><p given="yes">slope</p></xsl:if>
     <xsl:if test="$gap = 'yes'"><p given="yes">gap</p></xsl:if>
     <xsl:for-each select="group[1]/variables/variable">
       <p><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></p>
@@ -96,6 +100,8 @@
     <xsl:variable name="speed"><xsl:call-template name="kind-speed" /></xsl:variable>
     <xsl:variable name="count"><xsl:call-template name="kind-count" /></xsl:variable>
     <xsl:variable name="gap"><xsl:call-template name="kind-gap" /></xsl:variable>
+    <xsl:variable name="slope"><xsl:call-template name="kind-slope" /></xsl:variable>
+    <xsl:variable name="kind-rows"><xsl:call-template name="kind-rows" /></xsl:variable>
     <xsl:text>&#10;</xsl:text>
     <xsl:if test="@name = $reset-names">
       <xsl:value-of select="concat('// The ', @name, ' as it starts, and starts again.&#10;')" />
@@ -138,6 +144,11 @@
             <xsl:call-template name="value"><xsl:with-param name="node" select="(velocity/x | ../velocity/x)[last()]" /></xsl:call-template>
           </xsl:if>
           <xsl:if test="$count = 'yes'"><xsl:value-of select="concat(', ', normalize-space((columns | ../columns)[last()]))" /></xsl:if>
+          <xsl:if test="$kind-rows = 'yes'"><xsl:value-of select="concat(', ', normalize-space(rows))" /></xsl:if>
+          <xsl:if test="$slope = 'yes'">
+            <xsl:text>, </xsl:text>
+            <xsl:call-template name="value"><xsl:with-param name="node" select="(slope | ../slope)[last()]" /></xsl:call-template>
+          </xsl:if>
           <xsl:if test="$gap = 'yes'">
             <xsl:text>, </xsl:text>
             <xsl:call-template name="value"><xsl:with-param name="node" select="(padding/x | ../padding/x)[last()]" /></xsl:call-template>
@@ -156,18 +167,21 @@
         <xsl:value-of select="concat('&#9;return ', $cells, ';&#10;}&#10;')" />
         <xsl:text>&#10;// </xsl:text>
         <xsl:choose>
+          <xsl:when test="$kind-rows = 'yes'">One ladder, its top at first, rows of rungs long</xsl:when>
           <xsl:when test="$count = 'yes'">count</xsl:when>
           <xsl:when test="normalize-space(rows) = '1'"><xsl:value-of select="concat('a row of ', normalize-space(columns))" /></xsl:when>
           <xsl:otherwise><xsl:value-of select="concat(normalize-space(rows), ' rows of ', normalize-space(columns))" /></xsl:otherwise>
         </xsl:choose>
-        <xsl:value-of select="concat(' ', $cells)" />
+        <xsl:if test="$kind-rows != 'yes'"><xsl:value-of select="concat(' ', $cells)" /></xsl:if>
         <xsl:choose>
+          <xsl:when test="$kind-rows = 'yes'" />
           <xsl:when test="count(. | $kinded-grids) = count($kinded-grids)"> of one kind</xsl:when>
           <xsl:when test="count(. | $looking-grids) = count($looking-grids)"> of one look</xsl:when>
         </xsl:choose>
         <xsl:if test="$axis = 'y'">, the first row's top at y</xsl:if>
         <xsl:if test="$axis = 'x'">, the first column's left at x</xsl:if>
-        <xsl:if test="$axis = 'xy'">, the first at first</xsl:if>
+        <xsl:if test="$axis = 'xy' and $kind-rows != 'yes'">, the first at first</xsl:if>
+        <xsl:if test="$slope = 'yes'">, each slope lower than the one before</xsl:if>
         <xsl:if test="$gap = 'yes'">, gap apart</xsl:if>
         <xsl:if test="$speed = 'yes'">, going at speed</xsl:if>
         <xsl:value-of select="concat('.&#10;function ', $add, '(', $cells)" />
@@ -303,6 +317,8 @@
     <xsl:variable name="speed"><xsl:call-template name="kind-speed" /></xsl:variable>
     <xsl:variable name="count"><xsl:call-template name="kind-count" /></xsl:variable>
     <xsl:variable name="gap"><xsl:call-template name="kind-gap" /></xsl:variable>
+    <xsl:variable name="slope"><xsl:call-template name="kind-slope" /></xsl:variable>
+    <xsl:variable name="kind-rows"><xsl:call-template name="kind-rows" /></xsl:variable>
     <xsl:if test="$own-size != 'yes'">
       <xsl:text>&#9;const size = </xsl:text>
       <xsl:call-template name="size" />
@@ -347,6 +363,7 @@
     </xsl:variable>
     <xsl:variable name="y">
       <xsl:call-template name="cell-place"><xsl:with-param name="along" select="'y'" /><xsl:with-param name="given" select="contains($axis, 'y')" /><xsl:with-param name="first" select="$axis = 'xy'" /><xsl:with-param name="count" select="$rows" /><xsl:with-param name="index" select="'row'" /></xsl:call-template>
+      <xsl:if test="$slope = 'yes'"> + column * slope</xsl:if>
     </xsl:variable>
     <xsl:variable name="velocity">
       <xsl:choose>
@@ -358,7 +375,10 @@
       </xsl:choose>
     </xsl:variable>
     <xsl:variable name="push">
-      <xsl:value-of select="concat($cells, '.push({ position: { x: ', $x, ', y: ', $y, ' }, velocity: ', $velocity, ', size: { ...size }')" />
+      <xsl:choose>
+        <xsl:when test="$kind-rows = 'yes'"><xsl:value-of select="concat($cells, '.push({ position: { x: ', $x, ', y: ', $y, ' }, velocity: ', $velocity, ', size: { x: size.x, y: size.y * rows }')" /></xsl:when>
+        <xsl:otherwise><xsl:value-of select="concat($cells, '.push({ position: { x: ', $x, ', y: ', $y, ' }, velocity: ', $velocity, ', size: { ...size }')" /></xsl:otherwise>
+      </xsl:choose>
       <xsl:for-each select="exsl:node-set($parts)/p[not(@given)]">
         <xsl:value-of select="concat(', ', .)" />
       </xsl:for-each>

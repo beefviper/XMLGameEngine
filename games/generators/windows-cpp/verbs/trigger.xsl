@@ -122,6 +122,18 @@
     <xsl:value-of select="concat('(', $one, '); }')" />
   </xsl:template>
 
+  <!-- an action of one of what falls, in its rule: descend(tyre) -->
+  <xsl:template match="object/collisions/collision/trigger[not(@object)]" mode="touch" priority="2">
+    <xsl:param name="who" />
+    <xsl:param name="self" />
+    <xsl:choose>
+      <xsl:when test="count(ancestor::object[1] | $fallers) = count($fallers)">
+        <xsl:for-each select="ancestor::object[1]/actions/action[@name = current()/@action]"><xsl:call-template name="faller-action-name" /></xsl:for-each>
+        <xsl:value-of select="concat('(', $who, ');')" />
+      </xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="." mode="do"><xsl:with-param name="self" select="$self" /></xsl:apply-templates></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
   <xsl:template match="trigger" mode="do">
     <xsl:choose>
       <!-- the heads of a list of chains: each of it -->

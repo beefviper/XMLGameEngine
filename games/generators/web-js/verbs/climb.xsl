@@ -13,7 +13,7 @@
   <!-- covered: up or down, alone in an action of a thing that lands, by a class some thing has -->
   <xsl:template match="object/actions/action/climb[@direction = 'up' or @direction = 'down'][@class]" mode="covers">
     <xsl:if test="@*[not(local-name() = 'direction' or local-name() = 'class')] or ../*[not(self::climb)] or count(ancestor::object[1] | $footed) != count($footed)
-        or not($things[@class = current()/@class]) or @class != $climbers/actions/action/climb/@class">
+        or not($things[@class = current()/@class] or $ladder-grids[@class = current()/@class]) or @class != $climbers/actions/action/climb/@class">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;climb&gt; other than alone, of a thing that lands, up or down a ladder of one class'" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="node()" mode="covers" />

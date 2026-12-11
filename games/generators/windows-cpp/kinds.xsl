@@ -199,6 +199,21 @@
        and what climbs a ladder -->
   <xsl:variable name="footed" select="$things[collisions/collision/land]" />
   <xsl:variable name="climbers" select="$things[actions/action/climb]" />
+  <!-- what is fired or spawned and falls, landing on what it meets and
+       going up or down a ladder when its rule starts a climb (Scaffold's
+       tyres and embers): fallers.xsl -->
+  <xsl:variable name="fallers" select="$fired[acceleration][collisions/collision/land]" />
+  <!-- grids of ladders: each kind one whole ladder, its rows of rungs one
+       under another; and grids whose kinds only place them, drawn by the
+       grid's one picture (Scaffold's planks, each a count and a slope) -->
+  <xsl:variable name="ladder-grids" select="$grids[@class = //climb/@class][group/rows][not(group/columns)]" />
+  <xsl:variable name="placed-grids" select="$grids[group][sprite/bitmap/@from][not(group/*[not(self::position or self::columns or self::rows or self::slope)])]" />
+  <!-- a look that shows a while, once, then gives way to another (the
+       builder's wrench): a time left on the thing -->
+  <!-- a sound that loops, started by a rule on a meeting and stopped by a
+       <silence> (Scaffold's clatter): sounding while it is on -->
+  <xsl:variable name="rule-looped" select="/game/sounds/sound[loop][@name = //collision//play/@sound][@name = //silence/@sound][not(@name = //action/play/@sound)]" />
+  <xsl:variable name="timed-looks" select="$things/animation[@name][once][count(frame) = 1][then/@sprite][seconds]" />
 
   <!-- Grids: a group of cells in rows and columns, in groups of its own
        (one kind of cell each) or not, whose cells meet: a list of them. -->
@@ -606,6 +621,16 @@
   <xsl:template name="kind-count">
     <xsl:param name="grid" select="." />
     <xsl:if test="$grid/group/columns">yes</xsl:if>
+  </xsl:template>
+  <!-- each piece of a kind's row so much lower than the one before (a
+       sloping plank); each kind a whole ladder of so many rows -->
+  <xsl:template name="kind-slope">
+    <xsl:param name="grid" select="." />
+    <xsl:if test="$grid/group/slope or ($grid/slope and $grid/group)">yes</xsl:if>
+  </xsl:template>
+  <xsl:template name="kind-rows">
+    <xsl:param name="grid" select="." />
+    <xsl:if test="count($grid | $ladder-grids) = count($ladder-grids)">yes</xsl:if>
   </xsl:template>
   <xsl:template name="kind-gap">
     <xsl:param name="grid" select="." />

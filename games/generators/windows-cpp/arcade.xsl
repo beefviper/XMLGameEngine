@@ -430,6 +430,40 @@
     </xsl:if>
   </xsl:template>
 
+  <!-- Covered: what falls (fallers.xsl). Fired or spawned, pulled down,
+       its looks pictures or pictures going round; its rules on meeting by
+       class or thing, by look and by side, land on what it meets, test its
+       own numbers, change them, count, sound, spawn, take it away last,
+       give it a look or start an action of its own; each action sets its
+       numbers, gives it a look and climbs a ladder; its timers by look
+       every while turn it round and set its numbers. -->
+  <xsl:template match="/game/objects/object[acceleration][collisions/collision/land]" mode="covers" priority="6">
+    <xsl:variable name="looks" select="sprite/@name | animation/@name" />
+    <xsl:variable name="own" select="variables/variable/@name" />
+    <xsl:variable name="mine" select="actions/action/@name" />
+    <xsl:if test="count(. | $fallers) != count($fallers) or @*[not(local-name() = 'name' or local-name() = 'class')]
+        or *[not(self::sprite or self::animation or self::velocity or self::acceleration or self::most or self::collisions or self::actions or self::variables or self::timers)]
+        or sprite[not(@name) or @*[local-name() != 'name'] or count(*) != 1 or not(bitmap/@from) or bitmap/@*[local-name() != 'from'] or bitmap/*]
+        or animation[not(@name) or @*[local-name() != 'name'] or *[not(self::seconds or self::frame)] or frame[@*[local-name() != 'sprite'] or * or not(@sprite = current()/sprite/@name)] or string(number(seconds)) = 'NaN']
+        or acceleration/*[not(self::x[normalize-space(.) = '0'] or self::y)] or velocity/*[not(self::x or self::y)]
+        or collisions/*[not(self::hitbox[count(*) = 1][all][not(all/* or all/@*)] or self::collision)]
+        or collisions/collision[not(@edge)][@*[not(local-name() = 'class' or local-name() = 'object' or local-name() = 'sprite' or local-name() = 'side')] or count(@class | @object) != 1 or (@sprite and not(@sprite = $looks)) or (@side and @side != 'horizontal')
+          or land[preceding-sibling::* or @* or node()]
+          or *[not(self::land or self::condition or self::set or self::inc or self::play or self::despawn or self::spawn or self::become or self::trigger)]
+          or condition[@*[not(local-name() = 'variable' or local-name() = 'object')] or not(@variable) or (not(@object) and not(@variable = $own or @variable = 'velocity.x' or @variable = 'velocity.y')) or count(*) != 1]
+          or set[@*[not(local-name() = 'who' or local-name() = 'variable')] or @who != 'self' or not(@variable = $own or @variable = 'velocity.x')]
+          or despawn[@* or node() or following-sibling::*] or become[@*[local-name() != 'sprite'] or node() or not(@sprite = $looks)]
+          or trigger[@*[local-name() != 'action'] or node() or not(@action = $mine)] or spawn[@*[local-name() != 'object'] or not(@object = $fired/@name) or *[not(self::position)]]]
+        or actions/action/*[not(self::set[@who = 'self'][@variable = $own][not(@*[not(local-name() = 'who' or local-name() = 'variable')])] or self::become[not(@*[local-name() != 'sprite'] or node())][@sprite = $looks]
+          or self::climb[@direction = 'up' or @direction = 'down'][@class = $ladder-grids/@class][not(following-sibling::*)])]
+        or variables/variable[@*[local-name() != 'name'] or *[not(self::random)]] or variables/variable[not(*)][string(number(.)) = 'NaN']
+        or timers/timer[@*[not(local-name() = 'sprite')] or (@sprite and not(@sprite = $looks)) or not(every) or *[not(self::every or self::reverse[not(@* or node())] or self::set[@who = 'self'][@variable = $own])]]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a thing that falls other than fired, landing, its rules by look and side, its actions climbing a ladder of a grid'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="(velocity | acceleration)/*/node() | most/node() | collisions/collision[@edge] | collisions/collision[not(@edge)]/*[self::condition or self::set or self::inc or self::play]/node() | collisions/collision[not(@edge)]/*[self::inc or self::play]
+        | collisions/collision/spawn/position/*/node() | actions/action/*[self::set or self::climb]/node() | variables/variable/node() | timers/timer/every/node() | timers/timer/set/node()" mode="covers" />
+  </xsl:template>
+
   <!-- A table of flippers (kinds.xsl): a flipper's hinge, a place on its
        line; the friction of a round thing rolling among them. -->
   <xsl:template match="object/pivot" mode="covers" priority="2">

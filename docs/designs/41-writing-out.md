@@ -674,3 +674,19 @@ Each is an idea, to be weighed when the game that needs it is written out.
 
 - **Lines are met as drawn.** A line is a band as thick as it is drawn, square at its ends (`nearestIn()`), as the engine draws it; round ends made a notch by the right flipper's hinge where the ball came to rest.
 - **A box that moves onto the ball** (the plunger springing back) puts it out the way it is going, not the shorter way.
+
+## What Scaffold added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A fired piece with a pull that lands (tyres, embers) | a list of a record with its look, numbers and how it stands; pulled down unless on a ladder, then moved |
+| An action of its own with `<climb>`, triggered by its rule | a function of it (`descend(tyre)`): the climb it starts, taken to the ladder's end, then let go |
+| A rule by look and by side (`sprite=`, `side=`) | tests on its look and on how it met (`sideways(ember, ladder)`) beside the rule's own |
+| A timer counting in one look | counted only while it shows it, started over when it becomes it again |
+| A group of ladders, each `<rows>` long; planks with a `<slope>` | `addLadders(first, rows)`: one whole ladder, drawn a rung at a time; `addPlanks(first, count, slope)` each a slope lower |
+| A look shown a while, then another (`<once>`, `<then>`) | `builder.wrenchFor` counting down, then the look and what it does |
+| A sound a rule plays that loops, silenced by another | `clatterOn`, the sound kept going round while it is on and the play screen is up |
+
+- **Overlapping cells land the lowest.** A slope's planks overlap their neighbours a little, so something falling onto them is landed on the lowest it touches; the first found could be one beside it whose top it has passed.
+- **A climb from a rule lets go at the end.** Its speed across is what it held before it climbed, worked out by the rule (`way`), not kept.
+- **Parts of a sound end together.** A tune in parts ends when the longest part does, so music that loops waits for it.
