@@ -72,6 +72,9 @@
        pieces, in every scene, each later one maybe putting one somewhere
        of its own (Putt Park's cup, and its par shown) -->
   <xsl:variable name="scene-things" select="$scenes[1]/objects/object[not(@from)][not(@name = $pieces/@name)]" />
+  <!-- a later scene's own words, there only in it: in play while it is
+       (Cellar Pests' clock in the coin rush) -->
+  <xsl:variable name="scene-only" select="$scenes[position() &gt; 1]/objects/object[not(@from)][not(@name = $pieces/@name)][not(@name = $scenes[1]/objects/object/@name)][count(sprite) = 1][sprite/text]" />
   <!-- courses: a scene's own thing of lines only, met by its pixels: a
        list of walls, each scene its own (Putt Park's course) -->
   <!-- Things drawn by lines and met by them (Touchdown's ground, pads and
@@ -120,7 +123,7 @@
 
   <!-- every object and member in the game, the pieces the scenes take and
        the shared ones first, in the file's order; not what is fired -->
-  <xsl:variable name="everything" select="($taken | /game/states/objects/object | $states/objects/object | $states/objects/group[count(. | $member-lists | $drift-sizes) != count($member-lists | $drift-sizes)]/member | $scene-things[count(. | $courses) != count($courses)])[count(. | $chase-parts | $chase-parts/member) != count($chase-parts | $chase-parts/member)]" />
+  <xsl:variable name="everything" select="($taken | /game/states/objects/object | $states/objects/object | $states/objects/group[count(. | $member-lists | $drift-sizes) != count($member-lists | $drift-sizes)]/member | $scene-things[count(. | $courses) != count($courses)] | $scene-only)[count(. | $chase-parts | $chase-parts/member) != count($chase-parts | $chase-parts/member)]" />
   <!-- groups of members with no names of their own, shapes at places of
        the file's: a list of them (Cue Ball's cushions, pockets and rack) -->
   <xsl:variable name="member-lists" select="$states/objects/group[member][not(member/@name)][(sprite | member/sprite)/*[self::rectangle or self::circle]] | $ground-maps/group[collisions]" />
@@ -188,8 +191,8 @@
 
   <!-- Things: rectangles or pictures that move, meet, count or are put
        somewhere, in the file's order. -->
-  <xsl:variable name="things" select="$everything[(sprite | parent::group/sprite)[1][rectangle or bitmap or circle or line or drawing or polygon or (text and ../waiting)]]
-      [velocity or collisions or actions or variables or timers or shadow
+  <xsl:variable name="things" select="$everything[(sprite | parent::group/sprite)[1][rectangle or bitmap or circle or line or drawing or polygon or (text and (../waiting or ../timers/timer/despawn or count(.. | $scene-only) = count($scene-only)))]]
+      [velocity or collisions or actions or variables or timers or shadow or (waiting and @name = //reveal/@object)
        or parent::group[velocity or collisions or actions or variables]
        or (@class | parent::group/@class) = $met-classes
        or @name = //trigger/@object or @name = exsl:node-set($placed-list)/n or @name = //condition/@distance or @name = //tether/@from or @name = //tether/@to]
@@ -203,6 +206,17 @@
        going up or down a ladder when its rule starts a climb (Scaffold's
        tyres and embers): fallers.xsl -->
   <xsl:variable name="fallers" select="$fired[acceleration][collisions/collision/land]" />
+  <!-- kinds of one piece of members, each a group from it with pictures and
+       rules of its own, let out of a pipe as its scene says and bumped from
+       below through a floor (Cellar Pests' beetles, rats and frogs), and
+       the things that bump them, easing to their keys and posing as they
+       go: bumps.xsl -->
+  <xsl:variable name="crawl-pieces" select="/game/objects/group[member][not(@from)][@name = /game/objects/group/@from]" />
+  <xsl:variable name="crawlers" select="/game/objects/group[@from = $crawl-pieces/@name]" />
+  <xsl:variable name="runners" select="$things[poses][grip][$crawlers]" />
+  <!-- things another style's colours are put on: the colours they have on -->
+  <xsl:variable name="restyled" select="$things[@name = //become[@style][not(@sprite)]/@object or timers/timer/become[@style][not(@object or @sprite)] or actions/action/become[@style][not(@object or @sprite)]
+      or (@class and @class = $things[@name = //become[@style][not(@sprite)]/@object or timers/timer/become[@style][not(@object or @sprite)]]/@class)]" />
   <!-- grids of ladders: each kind one whole ladder, its rows of rungs one
        under another; and grids whose kinds only place them, drawn by the
        grid's one picture (Scaffold's planks, each a count and a slope) -->
@@ -220,7 +234,7 @@
   <xsl:variable name="grids" select="($states/objects/group[not(member)][count(. | $crowds | $schools) != count($crowds | $schools)] | $taken-grids)[(sprite | group/sprite)/*[self::rectangle or self::bitmap]]
       [collisions or group/collisions or @class = $met-classes or @name = //collision/@object or count(. | $taken-grids) = count($taken-grids)]" />
   <!-- grids that are pieces the scenes take: started anew with each scene -->
-  <xsl:variable name="taken-grids" select="/game/objects/group[not(member or group/member)][@name = $scenes/objects/group/@name]" />
+  <xsl:variable name="taken-grids" select="/game/objects/group[not(member or group/member)][@name = $scenes/objects/group/@name][count(. | $crawlers) != count($crawlers)]" />
 
   <!-- Grids that march: their cells all step together as their pictures
        change (<stepped />), turning as one (<lockstep />). Their own
@@ -269,7 +283,8 @@
       or @name = $squads/sprite/bitmap/@from or @name = $scenes/objects/group[@name = $squads/@name]/sprite/bitmap/@from
       or @name = $states/objects/group[not(member)][columns or rows][count(. | $grids) != count($grids)]/sprite/bitmap/@from
       or @name = $crowds/sprite/bitmap/@from or @name = $stack-lists/sprite/bitmap/@from
-      or @name = $swarms/descendant::group/sprite/bitmap/@from or @name = $schools/sprite/bitmap/@from or @name = $chase-maps//sprite/bitmap/@from]" />
+      or @name = $swarms/descendant::group/sprite/bitmap/@from or @name = $schools/sprite/bitmap/@from or @name = $chase-maps//sprite/bitmap/@from
+      or @name = ($crawl-pieces | $crawlers)/sprite/bitmap/@from]" />
 
   <!-- Rows of words: a group of texts, a row's words each. -->
   <xsl:variable name="text-rows" select="$states/objects/group[not(member)][sprite/text or row/sprite/text]" />
@@ -279,7 +294,10 @@
 
   <!-- Pictures shown in turn on a screen that is not played, by how long
        it has been on top. -->
-  <xsl:variable name="screen-animated" select="$states[count(. | $played) != 1]/objects/object[animation][count(. | $things) != count($things)]" />
+  <xsl:variable name="screen-animated" select="$states[count(. | $played) != 1]/objects/object[animation][count(. | $things) != count($things) or count(. | $screen-fallers) = count($screen-fallers)]" />
+  <!-- things of a screen that is not played that only fall while it is on
+       top, from where a rule puts them -->
+  <xsl:variable name="screen-fallers" select="$states[count(. | $played) != 1]/objects/object[count(. | $things) = count($things)][acceleration][not(collisions or actions)]" />
 
   <!-- Texts. -->
   <xsl:variable name="texts" select="$everything[(sprite | parent::group/sprite)[1]/text]" />
@@ -415,6 +433,8 @@
     <xsl:choose>
       <xsl:when test="$own"><xsl:value-of select="normalize-space($own)" /></xsl:when>
       <xsl:when test="$scene/@from"><xsl:call-template name="scene-number"><xsl:with-param name="scene" select="$scenes[@name = $scene/@from]" /><xsl:with-param name="named" select="$named" /></xsl:call-template></xsl:when>
+      <!-- a scene without it: nothing of that scene reads it -->
+      <xsl:otherwise>0</xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 
@@ -434,7 +454,10 @@
 
   <!-- The scenes' timers, each name once: a timer a scene runs while it
        is played, wound up as it starts. -->
-  <xsl:variable name="scene-timers" select="$scenes/timers/timer[not(@name = preceding::timer[parent::timers/parent::scene]/@name)][not(after and follow)]" />
+  <xsl:variable name="scene-timers" select="$scenes/timers/timer[not(@name = preceding::timer[parent::timers/parent::scene]/@name)][not(after and follow)][not(after and not(every))]" />
+  <!-- The scenes' timers that go off once, a while after it starts: by
+       how long it has gone on (Cellar Pests' pests let out one by one). -->
+  <xsl:variable name="scene-once-timers" select="$scenes/timers/timer[after][not(every or follow)]" />
 
   <!-- A scene's timer of a name: its own, or the scene's it is from=. -->
   <xsl:template name="scene-timer-id">
@@ -508,6 +531,8 @@
       <xsl:when test="$variable/@update = 'live'">worked</xsl:when>
       <xsl:when test="$written[substring-after(., '.') = $named and (substring-before(., '.') = $owner/@name or substring-before(., '.') = $owner/member/@name)]
           or $owner//*[self::set or self::inc or self::dec][@variable = $named] or $owner/actions//count[@into = $named]">live</xsl:when>
+      <!-- changed by what meets it (<inc who="other">) -->
+      <xsl:when test="//collision//*[self::set or self::inc or self::dec][@who = 'other'][@variable = $named][ancestor::collision[@class or @object][1][@class = ($owner/@class | $owner/parent::group/@class) or @object = $owner/@name]]">live</xsl:when>
       <!-- drawn at random, and read by a rule: kept, drawn again as it starts again -->
       <xsl:when test="$variable//random and ($owner/collisions//self[normalize-space(.) = $named] or $owner/actions//self[normalize-space(.) = $named])">live</xsl:when>
       <!-- read by a heading worked out live: kept on its record -->
@@ -546,7 +571,7 @@
   <xsl:variable name="facers" select="$things[facing][actions/action/move][actions/action/fire]" />
   <!-- Things whose rules on a touch go by boxes of their own, by name:
        their touches found before anything moves (bouts.xsl). -->
-  <xsl:variable name="boxed" select="$things[collisions/collision[not(@edge)][@by or @hitbox or collision]]" />
+  <xsl:variable name="boxed" select="$things[collisions/collision[not(@edge)][@by or @hitbox or collision]][not($runners) or collisions/collision[not(@edge)][not(@class = $runners/@class)]]" />
 
   <xsl:template name="has-record">
     <xsl:param name="object" select="." />

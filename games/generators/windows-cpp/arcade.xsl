@@ -449,7 +449,8 @@
         or collisions/*[not(self::hitbox[count(*) = 1][all][not(all/* or all/@*)] or self::collision)]
         or collisions/collision[not(@edge)][@*[not(local-name() = 'class' or local-name() = 'object' or local-name() = 'sprite' or local-name() = 'side')] or count(@class | @object) != 1 or (@sprite and not(@sprite = $looks)) or (@side and @side != 'horizontal')
           or land[preceding-sibling::* or @* or node()]
-          or *[not(self::land or self::condition or self::set or self::inc or self::play or self::despawn or self::spawn or self::become or self::trigger)]
+          or *[not(self::land or self::condition or self::set or self::inc or self::play or self::despawn or self::spawn or self::become or self::trigger
+            or self::any[../@object = $grids//group/@name][not(@*)][not(*[not(self::condition[not(@*[local-name() != 'variable'])][@variable = 'x' or @variable = 'y'][count(*) = 1])])])]
           or condition[@*[not(local-name() = 'variable' or local-name() = 'object')] or not(@variable) or (not(@object) and not(@variable = $own or @variable = 'velocity.x' or @variable = 'velocity.y')) or count(*) != 1]
           or set[@*[not(local-name() = 'who' or local-name() = 'variable')] or @who != 'self' or not(@variable = $own or @variable = 'velocity.x')]
           or despawn[@* or node() or following-sibling::*] or become[@*[local-name() != 'sprite'] or node() or not(@sprite = $looks)]
@@ -460,7 +461,7 @@
         or timers/timer[@*[not(local-name() = 'sprite')] or (@sprite and not(@sprite = $looks)) or not(every) or *[not(self::every or self::reverse[not(@* or node())] or self::set[@who = 'self'][@variable = $own])]]">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a thing that falls other than fired, landing, its rules by look and side, its actions climbing a ladder of a grid'" /></xsl:call-template>
     </xsl:if>
-    <xsl:apply-templates select="(velocity | acceleration)/*/node() | most/node() | collisions/collision[@edge] | collisions/collision[not(@edge)]/*[self::condition or self::set or self::inc or self::play]/node() | collisions/collision[not(@edge)]/*[self::inc or self::play]
+    <xsl:apply-templates select="(velocity | acceleration)/*/node() | most/node() | collisions/collision[@edge] | collisions/collision[not(@edge)]/*[self::condition or self::set or self::inc or self::play]/node() | collisions/collision[not(@edge)]/any/condition/*/node() | collisions/collision[not(@edge)]/*[self::inc or self::play]
         | collisions/collision/spawn/position/*/node() | actions/action/*[self::set or self::climb]/node() | variables/variable/node() | timers/timer/every/node() | timers/timer/set/node()" mode="covers" />
   </xsl:template>
 
@@ -475,5 +476,87 @@
     <xsl:if test="count(.. | $rollers) != count($rollers) or @* or * or string(number(.)) = 'NaN'">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;friction&gt; other than of a round thing on a table of flippers'" /></xsl:call-template>
     </xsl:if>
+  </xsl:template>
+  <!-- a block the keepers bump from below (Cellar Pests' BANG): once a
+       bump, what it does to the pests, then a look smaller -->
+  <xsl:template match="states/state/objects/object[collisions/collision[@side = 'bottom'][first]]" mode="covers" priority="6">
+    <xsl:variable name="looks" select="sprite/@name" />
+    <xsl:variable name="rule" select="collisions/collision" />
+    <xsl:if test="not($runners) or *[not(self::sprite or self::position or self::collisions)] or @*[not(local-name() = 'name' or local-name() = 'class')]
+        or sprite[not(@name) or @* [local-name() != 'name'] or count(*) != 1 or not(bitmap/@from) or bitmap/@*[local-name() != 'from'] or bitmap/*]
+        or count($rule) != 1 or collisions/*[not(self::collision)] or $rule/@*[not(local-name() = 'class' or local-name() = 'side')] or $rule/@class != $runners[1]/@class
+        or $rule/*[not(self::first or self::collision)] or $rule/first/*[not(self::play or self::trigger[@object = $crawlers/@name][@action][not(node() or @who)])]
+        or $rule/collision[@*[local-name() != 'sprite'] or not(@sprite = $looks) or count(*) != 1 or not(become[@sprite = $looks][not(@*[local-name() != 'sprite'] or node())] or die[not(@* or node())])]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a block bumped from below other than shaking the pests and going a look smaller'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="position/*/node() | $rule/first/play" mode="covers" />
+  </xsl:template>
+  <!-- a phase of pests (scenes.xsl, bumps.xsl): the label, which pests
+       wait in it, each let out after a while; or a rush of its own coins
+       against a clock, its own label -->
+  <xsl:template match="state/scenes[scene/objects/group/@name = /game/objects/group[@from = /game/objects/group[member]/@name]/@name]/scene" mode="covers" priority="6">
+    <xsl:variable name="kinds" select="objects/group[count(. | $crawlers) = count($crawlers) or @name = $crawlers/@name]" />
+    <xsl:variable name="own" select="objects/*[count(. | $scene-only) = count($scene-only)]" />
+    <xsl:if test="not($crawlers) or @*[not(local-name() = 'name' or local-name() = 'from')] or (@from and @from != preceding-sibling::scene[1]/@name)
+        or *[not(self::ways or self::variables or self::objects or self::conditions or self::timers)]
+        or objects/*[not(count(. | $kinds | $own) = count($kinds | $own) or self::object[not(* or @*[local-name() != 'name'])][@name = $pieces/@name]
+          or self::object[@name = $scene-looked/@name][count(*) = 1][position] or count(. | $scene-squads) = count($scene-squads))]
+        or $kinds[@*[local-name() != 'name'] or *[not(self::member)]] or $kinds/member[@* or *[not(self::position[count(*) = 1][x] or self::velocity[count(*) = 1][x])]]
+        or $own[@*[local-name() != 'name'] or *[not(self::sprite or self::position or self::timers)] or count(sprite) != 1 or sprite/text/*[not(self::number)] or count(timers/timer) &gt; 1 or timers/timer[not(@name and after) or @*[local-name() != 'name'] or *[not(self::after or self::play or self::enter[@way = 'next'][not(node())])]]]
+        or timers/timer[@* or not(after) or *[not(self::after or self::reveal[@object][not(node())])] or count(reveal) != 1 or not(substring-before(reveal/@object, '.') = $crawlers/@name)]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a phase of pests other than its label, pests let out after a while, or coins of its own against a clock'" /></xsl:call-template>
+    </xsl:if>
+    <!-- a label of its own words (a look of its own), where the piece puts it -->
+    <xsl:for-each select="objects/object[position][@name = $scene-looked/@name]">
+      <xsl:if test="normalize-space(position) != normalize-space($pieces[@name = current()/@name]/position) or position/*/*[not(self::centered)] or position/*/centered/*[not(self::offset)]">
+        <xsl:call-template name="gap"><xsl:with-param name="what" select="'a label of a phase other than its own words where its piece puts it'" /></xsl:call-template>
+      </xsl:if>
+    </xsl:for-each>
+    <xsl:apply-templates select="ways | variables | conditions | $kinds/member/*/*/node() | $own/position/*/node() | $own/timers/timer/play | objects/group[count(. | $scene-squads) = count($scene-squads)]" mode="covers" />
+  </xsl:template>
+  <!-- Pests and keepers (bumps.xsl): a group piece of pests, each kind a
+       group from= it, crawling the floors; and the keepers who run, jump
+       and bump the floors from below. -->
+  <xsl:template match="/game/objects/group[member][@name = /game/objects/group/@from] | /game/objects/group[@from = /game/objects/group[member]/@name]" mode="covers" priority="6">
+    <xsl:variable name="rules" select="collisions//collision[not(collision)]" />
+    <xsl:variable name="verbs" select="($rules | actions/action | timers/timer)/*" />
+    <xsl:if test="count(. | $crawl-pieces | $crawlers) != count($crawl-pieces | $crawlers)
+        or @*[not(local-name() = 'name' or local-name() = 'class' or local-name() = 'from')]
+        or *[not(self::sprite or self::animation or self::position or self::velocity or self::acceleration or self::mass or self::mirror[. = 'left'] or self::waiting[not(node())] or self::collisions or self::actions or self::variables or self::timers or self::member[not(@* or node())])]
+        or sprite[not(@name) or @*[local-name() != 'name'] or count(*) != 1 or not(bitmap/@from) or bitmap/@*[local-name() != 'from'] or bitmap/*]
+        or animation[not(@name) or @*[local-name() != 'name'] or *[not(self::seconds or self::once[not(node())] or self::frame[not(*)] or self::then[count(*) = 1][die[not(@* or node())]])]]
+        or collisions/*[not(self::hitbox or self::collision)]
+        or collisions//collision[@*[not(local-name() = 'edge' or local-name() = 'class' or local-name() = 'object' or local-name() = 'sprite' or local-name() = 'through' or local-name() = 'side')] or (@side and @side != 'horizontal') or (collision and *[not(self::collision)])]
+        or $verbs[not(self::become[not(node())][not(@*[not(local-name() = 'sprite' or local-name() = 'from' or local-name() = 'style')])] or self::set[@who = 'self'] or self::inc[@who = 'self' or @who = 'other' or not(@who)] or self::trigger[not(node())][not(@object)]
+          or self::jump or self::play or self::spawn or self::reset[not(@* or node())] or self::bounce[not(@* or node())] or self::land[not(@* or node())] or self::wrap[not(@* or node())]
+          or self::condition[not(@*[not(local-name() = 'variable' or local-name() = 'who')])] or self::any[not(@*)][not(*[not(self::condition[not(@*[local-name() != 'variable'])])])]
+          or self::after or self::every or self::reverse[not(@* or node())])]
+        or timers/timer[@*[not(local-name() = 'name' or local-name() = 'sprite')]]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a pest other than crawling the floors, its rules by look, bumped through a floor, its timers by look'" /></xsl:call-template>
+    </xsl:if>
+    <!-- its own numbers (pest.speed) are read in its own functions -->
+    <xsl:apply-templates select="((position | velocity | acceleration)/*/node() | mass/node() | variables/variable/node()
+        | $verbs[self::set or self::inc or self::jump or self::after or self::every]/node() | $verbs[self::condition]/*/node() | $verbs[self::any]/condition/*/node()
+        | $verbs[self::spawn]/position/*/node())[not(descendant-or-self::self)] | $verbs[self::play]" mode="covers" />
+  </xsl:template>
+  <xsl:template match="states/state/objects/object[poses][grip]" mode="covers" priority="6">
+    <xsl:variable name="looks" select="sprite/@name | animation/@name" />
+    <xsl:variable name="verbs" select="(collisions/collision | actions/action | timers/timer)/*" />
+    <xsl:if test="count(. | $runners) != count($runners)
+        or @*[not(local-name() = 'name' or local-name() = 'class')]
+        or *[not(self::sprite or self::animation or self::position or self::acceleration or self::facing or self::poses or self::mirror[. = 'left'] or self::grip or self::waiting[not(node())] or self::collisions or self::actions or self::variables or self::timers)]
+        or sprite[not(@name) or @*[local-name() != 'name'] or count(*) != 1 or not(bitmap/@from) or bitmap/@*[local-name() != 'from'] or bitmap/*]
+        or animation[*[not(self::seconds or self::frame[not(*)][@sprite = current()/sprite/@name])]]
+        or poses/*[not(self::standing or self::walking or self::skidding or self::rising or self::falling)] or poses/*[not(@sprite = $looks) or node()]
+        or string(number(grip)) = 'NaN' or grip/*
+        or collisions/*[not(self::hitbox or self::collision)]
+        or collisions/collision[@*[not(local-name() = 'edge' or local-name() = 'class' or local-name() = 'side')] or (@side and @side != 'top') or (@edge and @edge != 'horizontal')]
+        or $verbs[not(self::land[not(@* or node())] or self::wrap[not(@* or node())] or self::knock[normalize-space(.) = '0'] or self::bounce[not(@* or node())] or self::play
+          or self::move[@direction = 'left' or @direction = 'right'] or self::jump or self::set or self::die[not(@* or node())] or self::after[normalize-space(.) = '0'] or self::become[@style][not(@object or @sprite or node())])]
+        or timers/timer[@* or count(*) != 2]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a keeper other than running, jumping and bumping the floors from below, its looks by poses'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="position/*/node() | acceleration/*/node() | variables/variable/node()
+        | $verbs[self::move or self::jump]/node() | $verbs[self::play or self::set]" mode="covers" />
   </xsl:template>
 </xsl:stylesheet>

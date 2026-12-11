@@ -14,7 +14,7 @@
   <!-- covered: of a fired piece, anywhere; bare, last in a fired piece's
        rule on meeting a thing, or alone in one at an edge -->
   <xsl:template match="despawn[@object and not(node())]" mode="covers">
-    <xsl:if test="not($fired[@name = current()/@object])">
+    <xsl:if test="not($fired[@name = current()/@object] or $things[@name = current()/@object][count(. | $dying) = count($dying)])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;despawn&gt; of ', $quote, @object, $quote, ', not a piece that is fired')" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
@@ -37,8 +37,18 @@
   </xsl:template>
 
   <xsl:template match="despawn" mode="do">
-    <xsl:call-template name="fired-list-name"><xsl:with-param name="piece" select="$fired[@name = current()/@object]" /></xsl:call-template>
-    <xsl:text> = [];</xsl:text>
+    <xsl:variable name="thing" select="$things[@name = current()/@object] | ancestor::object[1][not(current()/@object)][count(. | $things) = count($things)]" />
+    <xsl:choose>
+      <!-- a thing, out of play: tam.inPlay = false -->
+      <xsl:when test="$thing">
+        <xsl:call-template name="object-name"><xsl:with-param name="object" select="$thing" /></xsl:call-template>
+        <xsl:text>.inPlay = false;</xsl:text>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:call-template name="fired-list-name"><xsl:with-param name="piece" select="$fired[@name = current()/@object]" /></xsl:call-template>
+        <xsl:text> = [];</xsl:text>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
   <xsl:template match="despawn" mode="edge">
     <xsl:param name="of" />

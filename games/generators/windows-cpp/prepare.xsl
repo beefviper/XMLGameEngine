@@ -63,7 +63,7 @@
     <xsl:param name="game" />
     <xsl:choose>
       <xsl:when test="$game//group[group/group] or $game//map[cells]/object[not(@char)]
-          or $game/game/objects/group[member][not(@name = $game//scenes/scene/objects/group/@name or @name = $game//spawn/@object)]
+          or $game/game/objects/group[member][not(@name = $game//scenes/scene/objects/group/@name or @name = $game//spawn/@object or @name = $game//objects/group/@from)]
           or $game//objects/group[group][not(member)][not(group[count(member) != 1 or group])]
           or $game/game/states/state/objects/group[group][not(member)][not(group/group)][group[count(member) != 1]][not(.//rows or .//columns)][not(@class and collisions and .//sprite/bitmap)]
           or $game//scenes[not(scene/ways/way[not(@name = 'next' or @name = 'again')])]/scene/objects/object[sprite][@name = $game/game/objects/object[count(sprite) = 1][not(sprite/@name)]/@name]
@@ -82,6 +82,7 @@
           or $game/game/states/state/objects/group[@from = $game/game/objects/object/@name][member][turns]
           or $game/game/states/state/objects/group[member][not(member[not(@name)])][not(@from or turns or rows or columns)][not(@name = //@group)][member/sprite/bitmap/flip or collisions/collision/carry]
           or $game/game/pictures/bitmap[flip]
+          or $game/game/states/state/objects/group[member][not(member/@name)][count(sprite) = 1][sprite/bitmap/@from][member/sprite/bitmap[not(@from)][flip]][not(collisions or actions or timers or @from or @class)]
           or $game/game/states/state/objects/object[sprite[2]][not(animation)]/collisions/collision/become[@sprite][not(@object)]
           or $game/game/states/state/objects/object[sprite[2]][not(animation)]/timers/timer/become[@sprite][not(@object)]
           or $game/game/states/state/objects/object[count(sprite) = 1]/sprite/bitmap[flip][@from]
@@ -588,7 +589,7 @@
   </xsl:template>
 
   <!-- a group piece of members no scene takes, nor spawns whole: each member a piece -->
-  <xsl:template match="game/objects/group[member][not(@name = //scenes/scene/objects/group/@name or @name = //spawn/@object)]">
+  <xsl:template match="game/objects/group[member][not(@name = //scenes/scene/objects/group/@name or @name = //spawn/@object or @name = //objects/group/@from)]">
     <xsl:for-each select="member">
       <xsl:call-template name="member-object">
         <xsl:with-param name="from" select=".." />
@@ -624,7 +625,7 @@
   </xsl:template>
 
   <!-- all of such a group taken away: each of its pieces -->
-  <xsl:template match="despawn[@object = /game/objects/group[member][not(@name = //scenes/scene/objects/group/@name or @name = //spawn/@object)]/@name][not(node())]">
+  <xsl:template match="despawn[@object = /game/objects/group[member][not(@name = //scenes/scene/objects/group/@name or @name = //spawn/@object or @name = //objects/group/@from)]/@name][not(node())]">
     <xsl:for-each select="/game/objects/group[@name = current()/@object]/member">
       <despawn object="{@name}" />
     </xsl:for-each>
@@ -824,6 +825,23 @@
       <xsl:call-template name="reversed"><xsl:with-param name="text" select="substring($text, 2)" /></xsl:call-template>
       <xsl:value-of select="substring($text, 1, 1)" />
     </xsl:if>
+  </xsl:template>
+
+  <!-- a group of pictures only, some members flipped across: each
+       member a thing of its own, its picture flipped or not (Cellar Pests'
+       pipes) -->
+  <xsl:template match="states/state/objects/group[member][not(member/@name)][count(sprite) = 1][sprite/bitmap/@from][member/sprite/bitmap[not(@from)][flip]][not(collisions or actions or timers or @from or @class)]">
+    <xsl:variable name="named" select="@name" />
+    <xsl:variable name="from" select="sprite/bitmap/@from" />
+    <xsl:for-each select="member">
+      <xsl:variable name="one"><xsl:call-template name="member-object"><xsl:with-param name="from" select=".." /></xsl:call-template></xsl:variable>
+      <object name="{concat($named, position())}">
+        <sprite>
+          <bitmap from="{$from}"><xsl:copy-of select="sprite/bitmap/flip" /></bitmap>
+        </sprite>
+        <xsl:copy-of select="exsl:node-set($one)/object/node()[not(self::sprite)]" />
+      </object>
+    </xsl:for-each>
   </xsl:template>
 
   <!-- a group of named members that meet, act or count: each member a

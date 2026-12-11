@@ -15,7 +15,7 @@
        or wait one after another to be let in -->
   <xsl:template match="reveal[@object and not(node())]" mode="covers">
     <xsl:variable name="grid" select="$grids[@name = current()/@object or group/@name = current()/@object]" />
-    <xsl:if test="not($things[@name = current()/@object][actions/action/die or collisions/collision/die or waiting]) and not($lanes[@name = current()/@object])
+    <xsl:if test="not($things[@name = current()/@object][actions/action/die or collisions/collision/die or waiting]) and not($lanes[@name = current()/@object]) and not($crawlers[@name = substring-before(current()/@object, '.')])
         and not($grid[.//die] and not($grid//die[count(.. | $on-fired) != count($on-fired)])) and not($grid[waiting][not(.//die)])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;reveal&gt; of ', $quote, @object, $quote, ', not a thing that dies')" /></xsl:call-template>
     </xsl:if>
@@ -72,6 +72,10 @@
         <xsl:text>(</xsl:text>
         <xsl:call-template name="lane-name"><xsl:with-param name="lane" select="$lane" /></xsl:call-template>
         <xsl:text>);</xsl:text>
+      </xsl:when>
+      <!-- one of a kind of pests: let out of its pipe, letOut(beetles[0]) (bumps.xsl) -->
+      <xsl:when test="$crawlers[@name = substring-before(current()/@object, '.')]">
+        <xsl:value-of select="concat('letOut(', substring-before(@object, '.'), '[', substring-after(@object, '.') - 1, ']);')" />
       </xsl:when>
       <xsl:otherwise><xsl:call-template name="thing-reveal" /></xsl:otherwise>
     </xsl:choose>

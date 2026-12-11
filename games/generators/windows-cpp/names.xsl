@@ -35,6 +35,15 @@
     <xsl:value-of select="translate($name, '-. ', '___')" />
   </xsl:template>
 
+  <!-- A game number's name: its own, or theFloat for one named as a word of
+       the language is (float, new). -->
+  <xsl:template name="number-name">
+    <xsl:param name="name" />
+    <xsl:call-template name="camel">
+      <xsl:with-param name="name" select="concat(substring('the ', 1, 4 * number(contains(' auto bool break case char class const continue default delete do double else enum false float for if int long new private public return short static struct switch this true union var void while let ', concat(' ', $name, ' ')))), $name)" />
+    </xsl:call-template>
+  </xsl:template>
+
   <!-- An object's (or member's) name in C++: ball, paddle1. -->
   <xsl:template name="object-name">
     <xsl:param name="object" select="." />
@@ -60,6 +69,8 @@
     <xsl:call-template name="type-word">
       <xsl:with-param name="name">
         <xsl:choose>
+          <!-- a scene's own group of the class of what is fired: Phase3Coin -->
+          <xsl:when test="$object/self::group[@class][parent::objects/parent::scene] and $fired/@name = $object/@class"><xsl:value-of select="concat($object/../../@name, ' ', $object/@class)" /></xsl:when>
           <xsl:when test="$object/self::group[@class]"><xsl:call-template name="one-of-class"><xsl:with-param name="class" select="$object/@class" /></xsl:call-template></xsl:when>
           <xsl:when test="$object/@name = 'key'">the key</xsl:when>
           <xsl:when test="$object/self::group">

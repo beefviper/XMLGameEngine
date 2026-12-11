@@ -12,6 +12,15 @@
     xmlns:exsl="http://exslt.org/common"
     extension-element-prefixes="exsl">
 
+  <!-- A game number's name: its own, or theFloat for one named as a word of
+       the language is (float, new). -->
+  <xsl:template name="number-name">
+    <xsl:param name="name" />
+    <xsl:call-template name="camel">
+      <xsl:with-param name="name" select="concat(substring('the ', 1, 4 * number(contains(' auto bool break case char class const continue default delete do double else enum false float for if int long new private public return short static struct switch this true union var void while let ', concat(' ', $name, ' ')))), $name)" />
+    </xsl:call-template>
+  </xsl:template>
+
   <!-- An object's (or member's) name: ball, paddle1. -->
   <xsl:template name="object-name">
     <xsl:param name="object" select="." />

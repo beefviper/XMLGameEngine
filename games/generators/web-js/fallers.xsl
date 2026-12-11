@@ -97,7 +97,7 @@
 
   <!-- sideways(): met at its left or right -->
   <xsl:template name="faller-helpers">
-    <xsl:if test="$fallers/collisions/collision/@side">
+    <xsl:if test="$fallers/collisions/collision/@side or $crawlers">
       <part>// Met at one of its sides, left or right: it reaches into the other less
 // across than up or down.
 function sideways(thing, other) {

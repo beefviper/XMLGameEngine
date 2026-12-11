@@ -19,6 +19,12 @@
   </xsl:template>
 
   <!-- covered: bare in a grid's rule, or a kind's timer, to a look of its cells -->
+  <!-- covered: another colouring of a thing that has more than one -->
+  <xsl:template match="become[@object and @style and not(@sprite or @from or node())]" mode="covers">
+    <xsl:if test="not($restyled[@name = current()/@object])">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;become&gt; style= other than of a thing in colours of its own'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
   <xsl:template match="group/collisions/collision/collision/become[@sprite and not(@object or @from or node())]" mode="covers">
     <xsl:if test="not(ancestor::group[1]/sprite[@name = current()/@sprite])">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;become&gt; to ', $quote, @sprite, $quote, ', a look it has not')" /></xsl:call-template>
@@ -154,6 +160,19 @@
   <xsl:template match="become" mode="do">
     <xsl:param name="who" select="''" />
     <xsl:choose>
+      <!-- another style's colours put on: downed.colors = Downed::Colors::Bess (bumps.xsl) -->
+      <xsl:when test="@style and not(@sprite)">
+        <xsl:variable name="object" select="$everything[@name = current()/@object] | ancestor::object[1][not(current()/@object)]" />
+        <xsl:choose>
+          <xsl:when test="not(@object) and $who != ''"><xsl:value-of select="$who" /></xsl:when>
+          <xsl:otherwise><xsl:call-template name="object-name"><xsl:with-param name="object" select="$object" /></xsl:call-template></xsl:otherwise>
+        </xsl:choose>
+        <xsl:text>.colors = </xsl:text>
+        <xsl:call-template name="record-name"><xsl:with-param name="object" select="$object" /></xsl:call-template>
+        <xsl:text>::Colors::</xsl:text>
+        <xsl:call-template name="type-word"><xsl:with-param name="name" select="@style" /></xsl:call-template>
+        <xsl:text>;</xsl:text>
+      </xsl:when>
       <xsl:when test="$kinded-grids[@name = current()/@object]">
         <xsl:call-template name="grid-become"><xsl:with-param name="grid" select="$kinded-grids[@name = current()/@object]" /></xsl:call-template>
       </xsl:when>

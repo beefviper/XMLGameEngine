@@ -49,6 +49,11 @@
         <xsl:text>.</xsl:text>
         <xsl:call-template name="camel"><xsl:with-param name="name" select="normalize-space($tag)" /></xsl:call-template>
       </xsl:when>
+      <xsl:when test="$op = 'self' and count($self | $crawl-pieces | $crawlers) = count($crawl-pieces | $crawlers)">
+        <!-- a number of a pest, or how it goes: pest.speed, pest.velocity.x (bumps.xsl) -->
+        <xsl:call-template name="crawl-one" />
+        <xsl:call-template name="crawl-part"><xsl:with-param name="part" select="normalize-space($tag)" /></xsl:call-template>
+      </xsl:when>
       <xsl:when test="$op = 'self' and count($self | $swarm-rows) = count($swarm-rows)">
         <!-- a number of one of a swarm, or where it is: hornet.pays, hornet.position.x -->
         <xsl:call-template name="swarm-one"><xsl:with-param name="swarm" select="$self/.." /></xsl:call-template>
@@ -276,7 +281,7 @@
         <xsl:value-of select="$text" />
       </xsl:when>
       <xsl:when test="/game/variables/variable[@name = $text]">
-        <xsl:call-template name="camel"><xsl:with-param name="name" select="$text" /></xsl:call-template>
+        <xsl:call-template name="number-name"><xsl:with-param name="name" select="$text" /></xsl:call-template>
       </xsl:when>
       <xsl:when test="$chase-heroes[@name = $first] and ($rest = 'x' or $rest = 'y')">
         <xsl:value-of select="concat($in, $first, '.position.', $rest)" />
@@ -317,6 +322,10 @@
         <xsl:text>.</xsl:text>
         <xsl:call-template name="timer-name"><xsl:with-param name="timer" select="$owner/timers/timer[after][@name = $rest]" /></xsl:call-template>
         <xsl:text>)</xsl:text>
+      </xsl:when>
+      <xsl:when test="$runners[@name = $first] and $rest = 'blink'">
+        <!-- how long a runner blinks, untouchable (bumps.xsl) -->
+        <xsl:value-of select="concat($in, $first, '.blink')" />
       </xsl:when>
       <xsl:when test="$fallers[@name = $first] and ($fallers[@name = $first]/variables/variable/@name = $rest or $rest = 'velocity.x' or $rest = 'velocity.y')">
         <!-- one of what falls, in the loop over them: tyre.luck -->
@@ -422,6 +431,13 @@
         <xsl:call-template name="loop-name"><xsl:with-param name="group" select="$self" /></xsl:call-template>
         <xsl:text>.</xsl:text>
         <xsl:call-template name="camel"><xsl:with-param name="name" select="$path" /></xsl:call-template>
+      </xsl:when>
+      <!-- of an object of another screen, named by it: down.downed.x -->
+      <xsl:when test="$states[@name = substring-before($path, '.')]/objects/object[@name = substring-before(substring-after($path, '.'), '.')]">
+        <xsl:call-template name="name-or-number">
+          <xsl:with-param name="text" select="substring-after($path, '.')" />
+          <xsl:with-param name="self" select="$self" />
+        </xsl:call-template>
       </xsl:when>
       <xsl:otherwise>
         <xsl:call-template name="name-or-number">

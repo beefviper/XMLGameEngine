@@ -21,6 +21,7 @@
   <xsl:variable name="scene-list"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat($scene-word, 's')" /></xsl:call-template></xsl:variable>
   <xsl:variable name="scene-at"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat($scene-word, ' at')" /></xsl:call-template></xsl:variable>
   <xsl:variable name="scene-one"><xsl:call-template name="camel"><xsl:with-param name="name" select="$scene-word" /></xsl:call-template></xsl:variable>
+  <xsl:variable name="scene-time"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat($scene-word, ' time')" /></xsl:call-template></xsl:variable>
   <xsl:variable name="scene-start" select="concat('start', $scene-type)" />
 
   <!-- const waves = [...], waveAt and wave(): the table of them, and the one it is at. -->
@@ -116,19 +117,20 @@
       <xsl:call-template name="value"><xsl:with-param name="node" select="every" /></xsl:call-template>
       <xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
-    <xsl:for-each select="$scene-looked">
-      <xsl:text>&#9;</xsl:text>
-      <xsl:call-template name="object-name" />
-      <xsl:value-of select="concat('.look = ', $scene-one, '().')" />
-      <xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' look')" /></xsl:call-template>
-      <xsl:text>;&#10;</xsl:text>
-    </xsl:for-each>
+    <xsl:if test="$scene-once-timers"><xsl:value-of select="concat('&#9;', $scene-time, ' = 0;&#10;')" /></xsl:if>
     <xsl:for-each select="$taken[count(. | $started) = count($started)]">
       <xsl:text>&#9;</xsl:text>
       <xsl:call-template name="object-name" />
       <xsl:text> = </xsl:text>
       <xsl:call-template name="start-name" />
       <xsl:text>();&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:for-each select="$scene-looked">
+      <xsl:text>&#9;</xsl:text>
+      <xsl:call-template name="object-name" />
+      <xsl:value-of select="concat('.look = ', $scene-one, '().')" />
+      <xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' look')" /></xsl:call-template>
+      <xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
     <xsl:for-each select="$taken-squads">
       <xsl:text>&#9;</xsl:text>
@@ -139,6 +141,11 @@
     </xsl:for-each>
     <xsl:for-each select="$taken-grids">
       <xsl:call-template name="grid-starts" />
+    </xsl:for-each>
+    <xsl:for-each select="$crawlers">
+      <xsl:text>&#9;start</xsl:text>
+      <xsl:call-template name="type-word"><xsl:with-param name="name" select="@name" /></xsl:call-template>
+      <xsl:text>();&#10;</xsl:text>
     </xsl:for-each>
     <!-- a scene's own groups: those of the others gone, its own started -->
     <xsl:for-each select="$scene-squads">
@@ -167,6 +174,18 @@
       <xsl:text>();&#10;</xsl:text>
     </xsl:for-each>
     <xsl:call-template name="scene-own-starts" />
+    <!-- words of one scene's own: in play while it is, their timers anew -->
+    <xsl:for-each select="$scene-only">
+      <xsl:variable name="named"><xsl:call-template name="object-name" /></xsl:variable>
+      <xsl:value-of select="concat('&#9;', $named, '.inPlay = ', $scene-at, ' === ', count(../../preceding-sibling::scene), ';&#10;')" />
+      <xsl:for-each select="timers/timer[after]">
+        <xsl:value-of select="concat('&#9;', $named, '.')" />
+        <xsl:call-template name="timer-name" />
+        <xsl:text> = </xsl:text>
+        <xsl:call-template name="value"><xsl:with-param name="node" select="after" /></xsl:call-template>
+        <xsl:text>;&#10;</xsl:text>
+      </xsl:for-each>
+    </xsl:for-each>
     <xsl:text>}&#10;</xsl:text>
   </xsl:template>
 
@@ -314,6 +333,42 @@
   <!-- Each of the scenes' timers counted down; what it does, scenes one
        after another that do the same sharing it, each run behind a test of
        which it is at. -->
+  <!-- The scenes' timers that go off once: each as the scene's time
+       passes it, a scene's own and those of the scene it is from= -->
+  <xsl:template name="scene-once-lines">
+    <xsl:if test="$scene-once-timers">
+      <xsl:value-of select="concat('&#9;const ', $scene-one, 'Was = ', $scene-time, ';&#10;&#9;', $scene-time, ' += elapsed;&#10;')" />
+      <xsl:value-of select="concat('&#9;const passes = (at) =&gt; ', $scene-one, 'Was &lt; at &amp;&amp; ', $scene-time, ' &gt;= at;&#10;')" />
+      <xsl:value-of select="concat('&#9;switch (', $scene-at, ') {&#10;')" />
+      <xsl:for-each select="$scenes">
+        <xsl:variable name="lines"><xsl:call-template name="scene-once-of"><xsl:with-param name="scene" select="." /></xsl:call-template></xsl:variable>
+        <xsl:if test="exsl:node-set($lines)/line">
+          <xsl:value-of select="concat('&#9;case ', position() - 1, ':&#10;')" />
+          <xsl:call-template name="print-lines"><xsl:with-param name="lines" select="exsl:node-set($lines)/line" /><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:call-template>
+          <xsl:text>&#9;&#9;break;&#10;</xsl:text>
+        </xsl:if>
+      </xsl:for-each>
+      <xsl:text>&#9;}&#10;</xsl:text>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template name="scene-once-of">
+    <xsl:param name="scene" />
+    <xsl:if test="$scene/@from"><xsl:call-template name="scene-once-of"><xsl:with-param name="scene" select="$scenes[@name = $scene/@from]" /></xsl:call-template></xsl:if>
+    <xsl:for-each select="$scene/timers/timer[count(. | $scene-once-timers) = count($scene-once-timers)]">
+      <xsl:variable name="lines">
+        <xsl:for-each select="*[not(self::after)]"><line><xsl:apply-templates select="." mode="do" /></line></xsl:for-each>
+      </xsl:variable>
+      <xsl:call-template name="block-lines">
+        <xsl:with-param name="header">
+          <xsl:text>if (passes(</xsl:text>
+          <xsl:call-template name="value"><xsl:with-param name="node" select="after" /></xsl:call-template>
+          <xsl:text>))</xsl:text>
+        </xsl:with-param>
+        <xsl:with-param name="lines" select="exsl:node-set($lines)/line" />
+      </xsl:call-template>
+    </xsl:for-each>
+  </xsl:template>
+
   <xsl:template name="scene-timer-lines">
     <xsl:for-each select="$scene-timers">
       <xsl:variable name="timer" select="." />

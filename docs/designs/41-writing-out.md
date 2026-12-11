@@ -690,3 +690,18 @@ Each is an idea, to be weighed when the game that needs it is written out.
 - **Overlapping cells land the lowest.** A slope's planks overlap their neighbours a little, so something falling onto them is landed on the lowest it touches; the first found could be one beside it whose top it has passed.
 - **A climb from a rule lets go at the end.** Its speed across is what it held before it climbed, worked out by the rule (`way`), not kept.
 - **Parts of a sound end together.** A tune in parts ends when the longest part does, so music that loops waits for it.
+
+## What Cellar Pests added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| Pests in groups that wait in a pipe till a phase reveals them | a list per kind (`beetles`), each a record waiting off screen; `letOut(pest)` puts it in play at its pipe |
+| A keeper's jump that meets a floor from below | `bumpThrough(keeper, brick)`: every pest resting on that brick bumped over (`bumpedBeetle(pest)`) |
+| A pest's looks, timers and rules (walking, mad, flipped, kicked) | `pestTimers(pest)`, `pestMeets(pest)` and an action a function each (`getup`, `kicked`) |
+| `<become style>` on a pest or a keeper | its `colors` set to the style's name, drawn in that style's palette (`beetleAngryColors`, `keeperBessColors`) |
+| A keeper's poses and `<blink>` | `pose(keeper)` picks the picture; blink counts down while it plays and hides it every other moment |
+| A phase's once timers and a screen-only thing (the coin rush clock) | `phaseTime` counted from the phase's start, each timer run when it passes; the clock put in play by `startPhase` |
+| A picture an object shows where the file puts it (pipes) | `pixels(pipesPicture, x, y, width, height, pipesColors)` on the screen that has it |
+
+- **A bump goes through the floor.** What a jump meets from below is the brick over the keeper; the pests resting on that brick are bumped, not the keeper's own box.
+- **Blinking counts down.** A keeper back after a life lost blinks for its time and is then touchable again; the count runs only while it plays.

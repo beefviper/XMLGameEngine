@@ -18,6 +18,12 @@
     </xsl:if>
   </xsl:template>
 
+  <!-- covered: another colouring of a thing that has more than one -->
+  <xsl:template match="become[@object and @style and not(@sprite or @from or node())]" mode="covers">
+    <xsl:if test="not($restyled[@name = current()/@object])">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;become&gt; style= other than of a thing in colours of its own'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
   <!-- covered: bare in a grid's rule, or a kind's timer, to a look of its cells -->
   <xsl:template match="group/collisions/collision/collision/become[@sprite and not(@object or @from or node())]" mode="covers">
     <xsl:if test="not(ancestor::group[1]/sprite[@name = current()/@sprite])">
@@ -139,6 +145,14 @@
   <xsl:template match="become" mode="do">
     <xsl:param name="who" select="''" />
     <xsl:choose>
+      <!-- another style's colours put on: downed.colors = "bess" (bumps.xsl) -->
+      <xsl:when test="@style and not(@sprite)">
+        <xsl:choose>
+          <xsl:when test="not(@object) and $who != ''"><xsl:value-of select="$who" /></xsl:when>
+          <xsl:otherwise><xsl:call-template name="object-name"><xsl:with-param name="object" select="$everything[@name = current()/@object] | ancestor::object[1][not(current()/@object)]" /></xsl:call-template></xsl:otherwise>
+        </xsl:choose>
+        <xsl:value-of select="concat('.colors = &quot;', @style, '&quot;;')" />
+      </xsl:when>
       <xsl:when test="$kinded-grids[@name = current()/@object]">
         <xsl:call-template name="grid-become"><xsl:with-param name="grid" select="$kinded-grids[@name = current()/@object]" /></xsl:call-template>
       </xsl:when>
