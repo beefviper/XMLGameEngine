@@ -43,6 +43,31 @@
         <xsl:call-template name="value"><xsl:with-param name="node" select="$tag/max" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
         <xsl:text>)</xsl:text>
       </xsl:when>
+      <xsl:when test="$op = 'self' and count($self | $dice-groups) = count($dice-groups)">
+        <!-- a number of a die or a box: die.worth, offer(box) (dice.xsl) -->
+        <xsl:call-template name="dice-number"><xsl:with-param name="group" select="$self" /><xsl:with-param name="name" select="normalize-space($tag)" /></xsl:call-template>
+      </xsl:when>
+      <!-- 1 when the comparison holds, else 0 -->
+      <xsl:when test="$op = 'compare'">
+        <xsl:variable name="against" select="$tag/*[not(self::value)][1]" />
+        <xsl:text>(</xsl:text>
+        <xsl:call-template name="value"><xsl:with-param name="node" select="$tag/value" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /></xsl:call-template>
+        <xsl:choose>
+          <xsl:when test="$against/self::atleast"> &gt;= </xsl:when>
+          <xsl:when test="$against/self::atmost"> &lt;= </xsl:when>
+          <xsl:when test="$against/self::above"> &gt; </xsl:when>
+          <xsl:when test="$against/self::below"> &lt; </xsl:when>
+          <xsl:when test="$against/self::equal"> == </xsl:when>
+          <xsl:otherwise> != </xsl:otherwise>
+        </xsl:choose>
+        <xsl:call-template name="value"><xsl:with-param name="node" select="$against" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /></xsl:call-template>
+        <xsl:text> ? 1 : 0)</xsl:text>
+      </xsl:when>
+      <xsl:when test="$op = 'floor'">
+        <xsl:text>std::floor(</xsl:text>
+        <xsl:call-template name="value"><xsl:with-param name="node" select="$tag/value" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /></xsl:call-template>
+        <xsl:text>)</xsl:text>
+      </xsl:when>
       <xsl:when test="$op = 'self' and count($self | $map-lists) = count($map-lists)">
         <!-- a number of one of a map's list: square.open -->
         <xsl:call-template name="map-one-name"><xsl:with-param name="list" select="$self" /></xsl:call-template>
@@ -184,11 +209,14 @@
         </xsl:choose>
         <!-- std::max takes two of one type: a whole number beside others that are not is written as a float -->
         <xsl:variable name="whole"><xsl:call-template name="int-value"><xsl:with-param name="node" select="$node" /><xsl:with-param name="self" select="$self" /></xsl:call-template></xsl:variable>
+        <!-- more than two: a list of them -->
+        <xsl:if test="count($tag/value) &gt; 2">{ </xsl:if>
         <xsl:for-each select="$tag/value">
           <xsl:if test="position() &gt; 1">, </xsl:if>
           <xsl:call-template name="value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
           <xsl:if test="$whole != 'yes' and not(*) and string(number(.)) != 'NaN' and not(contains(., '.'))">.0f</xsl:if>
         </xsl:for-each>
+        <xsl:if test="count($tag/value) &gt; 2"> }</xsl:if>
         <xsl:text>)</xsl:text>
       </xsl:when>
       <xsl:when test="$op = 'round'">
@@ -243,9 +271,17 @@
           <xsl:variable name="int-named">
             <xsl:if test="$op = 'multiply' and not(*) and string(number(.)) = 'NaN' and ../value[not(*) and string(number(.)) != 'NaN' and contains(., '.')]"><xsl:call-template name="int-value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /></xsl:call-template></xsl:if>
           </xsl:variable>
+          <!-- on the dice table, a whole number times a part one: (card.player - 1) * (twox - onex) -->
+          <xsl:variable name="int-mixed">
+            <xsl:if test="$dice-state and $op = 'multiply' and $int-named != 'yes' and string(number(.)) = 'NaN'">
+              <xsl:variable name="mine"><xsl:call-template name="int-value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /></xsl:call-template></xsl:variable>
+              <xsl:variable name="others"><xsl:for-each select="../value"><xsl:variable name="each"><xsl:call-template name="int-value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /></xsl:call-template></xsl:variable><xsl:if test="$each != 'yes'">x</xsl:if></xsl:for-each></xsl:variable>
+              <xsl:if test="$mine = 'yes' and $others != ''">yes</xsl:if>
+            </xsl:if>
+          </xsl:variable>
           <xsl:choose>
             <!-- static_cast<float>(player.depth) * 0.25f: a whole number of a thing's times a part of one -->
-            <xsl:when test="$int-named = 'yes'">
+            <xsl:when test="$int-named = 'yes' or $int-mixed = 'yes'">
               <xsl:text>static_cast&lt;float&gt;(</xsl:text>
               <xsl:call-template name="value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
               <xsl:text>)</xsl:text>
@@ -316,12 +352,15 @@
         <xsl:variable name="variable" select="$everything[@name = substring-before($text, '.')]/variables/variable[@name = substring-after($text, '.')][1]" />
         <xsl:choose>
           <xsl:when test="string(number($text)) != 'NaN'"><xsl:if test="floor(number($text)) = number($text)">yes</xsl:if></xsl:when>
+          <!-- the dice's numbers, all whole -->
+          <xsl:when test="$dice-state and (($dice-groups | $judges | $cups | $dice-players/member)/@name = substring-before($text, '.') or $variable/@update = 'live')">yes</xsl:when>
           <xsl:when test="$variable">
             <xsl:variable name="type"><xsl:for-each select="$variable"><xsl:call-template name="variable-type" /></xsl:for-each></xsl:variable>
             <xsl:if test="$type = 'int'">yes</xsl:if>
           </xsl:when>
         </xsl:choose>
       </xsl:when>
+      <xsl:when test="$tag/self::compare or ($tag/self::self and count($self | $dice-groups) = count($dice-groups))">yes</xsl:when>
       <xsl:when test="$tag/self::self and $self/self::group">
         <xsl:variable name="named" select="normalize-space($tag)" />
         <xsl:variable name="type"><xsl:for-each select="($self/variables/variable | $self/group/variables/variable)[@name = $named][1]"><xsl:call-template name="grid-variable-type"><xsl:with-param name="grid" select="$self" /></xsl:call-template></xsl:for-each></xsl:variable>
@@ -376,6 +415,15 @@
       </xsl:when>
       <xsl:when test="/game/variables/variable[@name = $text]">
         <xsl:call-template name="number-name"><xsl:with-param name="name" select="$text" /></xsl:call-template>
+      </xsl:when>
+      <xsl:when test="$dice-state and ($dice-groups | $judges | $cups | $dice-players/member)[@name = $first]">
+        <xsl:call-template name="dice-name"><xsl:with-param name="first" select="$first" /><xsl:with-param name="rest" select="$rest" /><xsl:with-param name="in" select="$in" /></xsl:call-template>
+      </xsl:when>
+      <xsl:when test="$dice-state and $variable/@update = 'live'">
+        <!-- worked out by a function of its own (dice.xsl) -->
+        <xsl:value-of select="$in" />
+        <xsl:call-template name="worked-name"><xsl:with-param name="variable" select="$variable" /></xsl:call-template>
+        <xsl:text>()</xsl:text>
       </xsl:when>
       <xsl:when test="$ranked[@name = $first] and contains($rest, '.')">
         <!-- a place's number of a table: table[4].score -->

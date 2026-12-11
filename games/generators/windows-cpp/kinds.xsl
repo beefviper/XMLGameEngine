@@ -123,7 +123,28 @@
 
   <!-- every object and member in the game, the pieces the scenes take and
        the shared ones first, in the file's order; not what is fired -->
-  <xsl:variable name="everything" select="($taken | /game/states/objects/object | $states/objects/object | $states/objects/group[count(. | $member-lists | $drift-sizes) != count($member-lists | $drift-sizes)]/member | $scene-things[count(. | $courses) != count($courses)] | $scene-only)[count(. | $chase-parts | $chase-parts/member) != count($chase-parts | $chase-parts/member)]" />
+  <xsl:variable name="everything" select="($taken | /game/states/objects/object | $states/objects/object | $states/objects/group[count(. | $member-lists | $drift-sizes) != count($member-lists | $drift-sizes)]/member | $scene-things[count(. | $courses) != count($courses)] | $scene-only)[count(. | $chase-parts | $chase-parts/member) != count($chase-parts | $chase-parts/member)][count(. | $dice-parts) != count($dice-parts)]" />
+  <!-- A table of dice (Five Dice): a group of dice a cup holds and counts,
+       rolled by setting their worth; what judges them, a holder each scored
+       by a set of patterns; the columns of boxes a piece taken for each
+       player; the players taking turns. What they are is written by
+       dice.xsl, not by the rest. -->
+  <xsl:variable name="dice-state" select="$states[objects/object/holds[counts]/@class = objects/group/@class][1]" />
+  <xsl:variable name="cups" select="$dice-state/objects/object[holds/counts]" />
+  <xsl:variable name="dice" select="$dice-state/objects/group[@class = $cups/holds/@class]" />
+  <xsl:variable name="judges" select="$dice-state/objects/object[holds/score/@patterns]" />
+  <xsl:variable name="box-columns" select="$dice-state/objects/group[rows][@class][not(member)][@class = preceding-sibling::group/@class or @class = following-sibling::group/@class]" />
+  <xsl:variable name="dice-players" select="$dice-state/objects/group[turns]" />
+  <xsl:variable name="dice-parts" select="$cups | $judges | $dice-players/member" />
+  <!-- the groups of records there: the dice, and the columns of boxes (the
+       first of each class stands for its record) -->
+  <xsl:variable name="dice-groups" select="$dice | $box-columns" />
+  <xsl:variable name="dice-records" select="$dice | $box-columns[not(@class = preceding-sibling::group/@class)]" />
+  <!-- the objects there with actions or numbers of their own: the card -->
+  <xsl:variable name="dice-actions" select="$dice-state/objects/object[count(. | $dice-parts) != count($dice-parts)]/actions/action" />
+  <!-- every number worked out live while the dice are on the table -->
+  <xsl:variable name="dice-worked" select="($dice-groups/variables/variable | $everything/variables/variable)[@update = 'live']" />
+
   <!-- groups of members with no names of their own, shapes at places of
        the file's: a list of them (Cue Ball's cushions, pockets and rack) -->
   <xsl:variable name="member-lists" select="$states/objects/group[member][not(member/@name)][(sprite | member/sprite)/*[self::rectangle or self::circle]] | $ground-maps/group[collisions]" />
@@ -287,7 +308,7 @@
       or @name = ($crawl-pieces | $crawlers)/sprite/bitmap/@from]" />
 
   <!-- Rows of words: a group of texts, a row's words each. -->
-  <xsl:variable name="text-rows" select="$states/objects/group[not(member)][sprite/text or row/sprite/text]" />
+  <xsl:variable name="text-rows" select="$states/objects/group[not(member)][sprite/text or row/sprite/text][count(. | $box-columns) != count($box-columns)]" />
 
   <!-- The state that is played: its things move, its rules run. -->
   <xsl:variable name="played" select="($states[objects//*[count(. | $things | $grids) = count($things | $grids)] or conditions or computer or .//trigger])[1]" />

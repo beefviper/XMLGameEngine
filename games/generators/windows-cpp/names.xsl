@@ -279,7 +279,7 @@
     <xsl:param name="style" />
     <xsl:if test="string($style) != ''">
       <xsl:call-template name="camel"><xsl:with-param name="name" select="$style" /></xsl:call-template>
-      <xsl:if test="$style = 'letter'">Style</xsl:if>
+      <xsl:if test="$style = 'letter' or $style = 'note' or $style = 'box'">Style</xsl:if>
     </xsl:if>
   </xsl:template>
   <xsl:template name="screen-name">

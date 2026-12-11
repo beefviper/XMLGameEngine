@@ -221,7 +221,7 @@
     <xsl:param name="style" />
     <xsl:if test="string($style) != ''">
       <xsl:call-template name="camel"><xsl:with-param name="name" select="$style" /></xsl:call-template>
-      <xsl:if test="$map-lists/actions/action[@name = $style] or contains(' text box measure pixels ', concat(' ', $style, ' '))">Style</xsl:if>
+      <xsl:if test="$map-lists/actions/action[@name = $style] or $dice-worked/@name = $style or contains(' text box measure pixels ', concat(' ', $style, ' '))">Style</xsl:if>
     </xsl:if>
   </xsl:template>
 

@@ -41,7 +41,7 @@
       <xsl:otherwise>box(window, </xsl:otherwise>
     </xsl:choose>
   </xsl:variable>
-  <xsl:variable name="styles" select="/game/styles/style[@name = ($texts | $text-rows | $map-lists)/sprite/text/@style]" />
+  <xsl:variable name="styles" select="/game/styles/style[@name = ($texts | $text-rows | $map-lists | $box-columns)/sprite/text/@style]" />
   <xsl:variable name="basic-colors" select="'|white|black|red|green|blue|yellow|magenta|cyan|'" />
 
   <!-- Sounds: plain ones are a square wave at the usual volume; the rest
@@ -369,6 +369,7 @@ namespace
     <xsl:call-template name="restyle-palettes" />
     <xsl:if test="$crawlers"><xsl:call-template name="crawl-pictures" /></xsl:if>
     <xsl:call-template name="runner-pictures" />
+    <xsl:call-template name="dice-pictures" />
     <xsl:for-each select="$colored-grids">
       <xsl:variable name="colors"><xsl:call-template name="grid-colors-name" /></xsl:variable>
       <xsl:text>&#10;&#9;// a</xsl:text>
@@ -1181,6 +1182,7 @@ int main(</xsl:text>
           </xsl:otherwise>
         </xsl:choose>
       </xsl:when>
+      <xsl:when test="count(. | $dice-groups) = count($dice-groups)"><xsl:call-template name="dice-draw-lines" /></xsl:when>
       <xsl:when test="count(. | $member-lists) = count($member-lists)"><xsl:call-template name="list-draw-lines" /></xsl:when>
       <xsl:when test="count(. | $grounds) = count($grounds)">
         <xsl:call-template name="ground-draw-line"><xsl:with-param name="box" select="$box" /></xsl:call-template>
@@ -1874,6 +1876,10 @@ int main(</xsl:text>
         <xsl:if test="$number &gt; 1 and $padding">
           <xsl:text> + </xsl:text>
           <xsl:choose>
+            <!-- a row with a step of its own before it, worked out -->
+            <xsl:when test="$group/row/padding/y[string(number(.)) = 'NaN']">
+              <xsl:call-template name="row-offset"><xsl:with-param name="group" select="$group" /><xsl:with-param name="number" select="$number" /></xsl:call-template>
+            </xsl:when>
             <!-- a row with a step of its own before it -->
             <xsl:when test="$group/row/padding/y">
               <xsl:variable name="steps">
@@ -1895,6 +1901,25 @@ int main(</xsl:text>
         <line><xsl:value-of select="concat('const sf::Vector2f ', $named, $number, 'Size = picture.measure(', $words, ', ', $own, ');')" /></line>
       </xsl:if>
       <line><xsl:value-of select="concat('picture.text(', $words, ', ', $own, ', { ', $at-x, ', ', $at-y, ' });')" /></line>
+    </xsl:for-each>
+  </xsl:template>
+
+  <!-- How far below the first row of a group the row `number` is: each
+       step to it, the group's or a row's own: 5 * rowstep + (lowery - ...). -->
+  <xsl:template name="row-offset">
+    <xsl:param name="group" />
+    <xsl:param name="number" />
+    <xsl:param name="in" select="'game.'" />
+    <xsl:variable name="padding" select="$group/padding/y" />
+    <xsl:variable name="plain" select="count($group/row[@number &gt; 1 and @number &lt;= $number and padding/y]) " />
+    <xsl:variable name="steps" select="$number - 1 - $plain" />
+    <xsl:if test="$steps &gt; 0">
+      <xsl:if test="$steps &gt; 1"><xsl:value-of select="concat($steps, ' * ')" /></xsl:if>
+      <xsl:call-template name="value"><xsl:with-param name="node" select="$padding" /><xsl:with-param name="self" select="$group" /><xsl:with-param name="wrap" select="3" /><xsl:with-param name="in" select="$in" /></xsl:call-template>
+    </xsl:if>
+    <xsl:for-each select="$group/row[@number &gt; 1 and @number &lt;= $number]/padding/y">
+      <xsl:if test="$steps &gt; 0 or position() &gt; 1"> + </xsl:if>
+      <xsl:call-template name="value"><xsl:with-param name="node" select="." /><xsl:with-param name="self" select="$group" /><xsl:with-param name="wrap" select="1" /><xsl:with-param name="in" select="$in" /></xsl:call-template>
     </xsl:for-each>
   </xsl:template>
 
@@ -2331,7 +2356,7 @@ Without vcpkg, leave out the toolchain file: SFML is downloaded and built with t
     <xsl:variable name="type"><xsl:for-each select="$variable"><xsl:call-template name="variable-type" /></xsl:for-each></xsl:variable>
     <xsl:variable name="value"><xsl:call-template name="value"><xsl:with-param name="node" select="$number" /><xsl:with-param name="self" select="." /><xsl:with-param name="in" select="'game.'" /></xsl:call-template></xsl:variable>
     <xsl:choose>
-      <xsl:when test="$type = 'float'"><xsl:value-of select="concat('std::to_string(static_cast&lt;int&gt;(', $value, '))')" /></xsl:when>
+      <xsl:when test="$type = 'float' and not($dice-state and $variable/@update = 'live')"><xsl:value-of select="concat('std::to_string(static_cast&lt;int&gt;(', $value, '))')" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat('std::to_string(', $value, ')')" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>

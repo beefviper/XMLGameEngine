@@ -143,6 +143,56 @@
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a map walked other than one walker by keys and one group of kinds hunting it'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
+  <!-- A table of dice (dice.xsl): the cup and its judges, the patterns
+       they score by, the players taking turns, the dice and the columns of
+       boxes; the actions there of the verbs dice.xsl writes, the timers,
+       keys by seat and the computer. -->
+  <xsl:template match="state[objects/object/holds/counts]/objects/object[holds]" mode="covers" priority="7">
+    <xsl:if test="*[not(self::sprite or self::position or self::holds)] or holds/*[not(self::spread or self::counts or self::order or self::score)] or holds/score[not(@patterns = /game/patterns/@name)]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a holder of dice other than a cup that counts them or a judge that scores them'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="game[states/state/objects/object/holds/counts]/patterns" mode="covers" priority="7">
+    <xsl:if test="count(pattern) != 1 or pattern/*[not(self::alike or self::run)] or pattern/*/@variable != (pattern/*/@variable)[1]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a set of patterns other than one of alike dice and runs'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="state[objects/object/holds/counts]/objects/group[turns]" mode="covers" priority="7">
+    <xsl:if test="*[not(self::sprite or self::position or self::turns or self::member)] or member/*">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'players taking turns other than members with nothing of their own'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="state[objects/object/holds/counts]/starts" mode="covers" priority="7">
+    <xsl:if test="*[not(self::send[all][@into = ../../objects/object/@name][@from = ../../objects/group/@name])]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a start of the dice other than sending them all to the cup'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="state[objects/object/holds/counts]/objects/group[@class = ../object/holds/@class or (rows and @class and not(member) and (@class = preceding-sibling::group/@class or @class = following-sibling::group/@class))]" mode="covers" priority="7">
+    <xsl:if test="*[not(self::sprite or self::position or self::actions or self::variables or self::columns or self::rows or self::padding or self::row)] or row/*[not(self::padding or self::variables)]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'dice or a column of boxes with more than looks, numbers and actions'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="actions" mode="covers" />
+  </xsl:template>
+  <xsl:template match="state[objects/object/holds/counts]/objects/*/actions | state[objects/object/holds/counts]/objects/object/timers" mode="covers" priority="7">
+    <xsl:apply-templates select="*/*[not(self::every)]" mode="dice-covers" />
+  </xsl:template>
+  <xsl:template match="condition" mode="dice-covers">
+    <xsl:if test="@*[not(local-name() = 'object' or local-name() = 'variable')]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a condition in an action other than of a number'" /></xsl:call-template>
+    </xsl:if>
+    <xsl:apply-templates select="*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal)]" mode="dice-covers" />
+  </xsl:template>
+  <xsl:template match="set | inc | dec | copy | play | become[not(@object) or @sprite] | trigger[not(node())] | pass[@object]" mode="dice-covers" />
+  <xsl:template match="*" mode="dice-covers">
+    <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('&lt;', local-name(), '&gt; in an action at the dice')" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template match="state[objects/object/holds/counts]/computer" mode="covers" priority="7">
+    <xsl:if test=".//condition[@*[not(local-name() = 'object' or local-name() = 'variable' or local-name() = 'sprite' or local-name() = 'total')]] or .//condition/@total[. != 'sum'] or .//hold[not(@button = ancestor::state[1]/inputs/seat/input/button)]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('a computer at the dice other than one holding its seat', $quote, 's keys')" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="state[objects/object/holds/counts]/inputs/seat/@from | state[objects/object/holds/counts]/objects/object/position/*/@update" mode="covers" priority="7" />
+  <xsl:template match="state[objects/object/holds/counts]/objects/group/row/padding" mode="covers" priority="7" />
   <!-- what runs the chase beside its map -->
   <xsl:template match="state/objects/object[holds] | state/objects/object[timers/timer/send] | state/objects/group[@class = ../object/holds/@class] | state/objects/object[not(sprite)][timers][not(variables)][../map/object/maze] | state/objects/group[hidden][member][../map/object/maze]" mode="covers" priority="6">
     <xsl:if test="count(. | $chase-parts) != count($chase-parts)">

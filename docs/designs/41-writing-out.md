@@ -705,3 +705,20 @@ Each is an idea, to be weighed when the game that needs it is written out.
 
 - **A bump goes through the floor.** What a jump meets from below is the brick over the keeper; the pests resting on that brick are bumped, not the keeper's own box.
 - **Blinking counts down.** A keeper back after a life lost blinks for its time and is then touchable again; the count runs only while it plays.
+
+## What Five Dice added
+
+| Part of the file | What the written game does with it |
+|---|---|
+| A group of dice a cup holds and counts | an array of a record (`std::array<Die, 5> dice`, a list of objects in JavaScript); `cupWorth()` adds up their worth |
+| A die's `<set>` of a random worth and its looks by worth | `roll(die)`, `show(die)`: an action a function of the die it is done to |
+| Holders that judge the cup by `<patterns>` (`<alike>`, `<run>`) | `housePattern()` and the like, on `makesAlike(faces, sizes)` and `makesRun(faces, length)` over how many dice show each number |
+| A column of boxes taken twice from one piece, rows that override a live number | an array of `Box` a column; `offer(box)` a `switch` on its row, the rest by default |
+| Live numbers (`update="live"`) | a function each, worked out when read: `cardBest()`, `pick(box)`, `onecardTotal()` |
+| `<compare>` and `<floor>` in values | `(a >= b ? 1 : 0)`, `std::floor` / `Math.floor` |
+| A condition on a whole column with no total | holds when any of it does: `std::any_of` / `.some()` |
+| Seats with the same keys and a `<computer>` holding buttons | the keys answer only while a person has the seat on turn (`seated()`); `computerPlays()` calls what each held key would |
+| `<pass>` to the players | `playersTurn = playersTurn % 2 + 1` |
+
+- **A full house needs two numbers.** Each alike in a pattern takes a number of its own, the fewest dice that are enough; five alike is not a house.
+- **A row with a step of its own** is placed by every step before it, the group's and the rows' own, not the group's step times its number.

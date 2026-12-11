@@ -53,6 +53,7 @@
   <xsl:include href="flippers.xsl" />
   <xsl:include href="fallers.xsl" />
   <xsl:include href="bumps.xsl" />
+  <xsl:include href="dice.xsl" />
   <xsl:include href="skies.xsl" />
   <xsl:include href="ranks.xsl" />
   <xsl:include href="turns.xsl" />

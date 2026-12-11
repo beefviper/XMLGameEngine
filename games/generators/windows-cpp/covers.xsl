@@ -1238,7 +1238,7 @@
       | condition/atleast | condition/atmost | condition/above | condition/below | condition/equal | condition/unequal
       | actions/action | inputs/input | inputs/seat | seat/input | input/button
       | add | subtract | multiply | divide | sign | sine | cosine | ceiling | round | negate | smallest | largest | value
-      | clamp | clamp/atleast | clamp/atmost
+      | clamp | clamp/atleast | clamp/atmost | floor | value/compare | compare/value | compare/atleast | compare/atmost | compare/above | compare/below | compare/equal | compare/unequal
       | random | random/min | random/max | centered | centered/offset
       | value/window | x/window | y/window | width/window | height/window | min/window | max/window
       | atleast/window | atmost/window | above/window | below/window | equal/window | unequal/window
@@ -1277,6 +1277,7 @@
         or ($school-kinds[@name = $first] and (substring-after($rest, '.') = 'x' or substring-after($rest, '.') = 'y') and number(substring-before($rest, '.')) &gt;= 1 and number(substring-before($rest, '.')) &lt;= count($school-kinds[@name = $first]/member))
         or ($ranked[@name = $first]/variables/variable[@name = $rest] and ancestor::group[1][@name = $first] and ancestor::text)
         or $owner/timers/timer[after][@name = $rest]
+        or ($dice-state and ($dice-groups | $judges | $cups | $dice-players/member)/@name = $first)
         or ($variable and (not($variable//random) or $random-here or $written[. = $text]))
         or ($owner and count($owner | $things) = count($things) and ($rest = 'x' or $rest = 'y' or $rest = 'velocity.x' or $rest = 'velocity.y' or $rest = 'width' or $rest = 'height'))
         or ($owner/heading and $rest = 'heading')

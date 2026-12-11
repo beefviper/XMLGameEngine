@@ -43,6 +43,10 @@
         <xsl:call-template name="value"><xsl:with-param name="node" select="$tag/max" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /><xsl:with-param name="start" select="$start" /></xsl:call-template>
         <xsl:text>)</xsl:text>
       </xsl:when>
+      <xsl:when test="$op = 'self' and count($self | $dice-groups) = count($dice-groups)">
+        <!-- a number of a die or a box: die.worth, offer(box) (dice.xsl) -->
+        <xsl:call-template name="dice-number"><xsl:with-param name="group" select="$self" /><xsl:with-param name="name" select="normalize-space($tag)" /></xsl:call-template>
+      </xsl:when>
       <xsl:when test="$op = 'self' and count($self | $schools) = count($schools)">
         <!-- a number of one of a school: one.worth -->
         <xsl:call-template name="school-one"><xsl:with-param name="school" select="$self" /></xsl:call-template>
@@ -163,6 +167,27 @@
         </xsl:if>
         <xsl:if test="$wrap &gt;= 2">)</xsl:if>
       </xsl:when>
+      <!-- 1 when the comparison holds, else 0 -->
+      <xsl:when test="$op = 'compare'">
+        <xsl:variable name="against" select="$tag/*[not(self::value)][1]" />
+        <xsl:text>(</xsl:text>
+        <xsl:call-template name="value"><xsl:with-param name="node" select="$tag/value" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /></xsl:call-template>
+        <xsl:choose>
+          <xsl:when test="$against/self::atleast"> &gt;= </xsl:when>
+          <xsl:when test="$against/self::atmost"> &lt;= </xsl:when>
+          <xsl:when test="$against/self::above"> &gt; </xsl:when>
+          <xsl:when test="$against/self::below"> &lt; </xsl:when>
+          <xsl:when test="$against/self::equal"> === </xsl:when>
+          <xsl:otherwise> !== </xsl:otherwise>
+        </xsl:choose>
+        <xsl:call-template name="value"><xsl:with-param name="node" select="$against" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /></xsl:call-template>
+        <xsl:text> ? 1 : 0)</xsl:text>
+      </xsl:when>
+      <xsl:when test="$op = 'floor'">
+        <xsl:text>Math.floor(</xsl:text>
+        <xsl:call-template name="value"><xsl:with-param name="node" select="$tag/value" /><xsl:with-param name="self" select="$self" /><xsl:with-param name="in" select="$in" /></xsl:call-template>
+        <xsl:text>)</xsl:text>
+      </xsl:when>
       <xsl:when test="$op = 'negate'">
         <!-- below nothing: a minus, binding before anything else -->
         <xsl:text>-</xsl:text>
@@ -282,6 +307,15 @@
       </xsl:when>
       <xsl:when test="/game/variables/variable[@name = $text]">
         <xsl:call-template name="number-name"><xsl:with-param name="name" select="$text" /></xsl:call-template>
+      </xsl:when>
+      <xsl:when test="$dice-state and ($dice-groups | $judges | $cups | $dice-players/member)[@name = $first]">
+        <xsl:call-template name="dice-name"><xsl:with-param name="first" select="$first" /><xsl:with-param name="rest" select="$rest" /><xsl:with-param name="in" select="$in" /></xsl:call-template>
+      </xsl:when>
+      <xsl:when test="$dice-state and $variable/@update = 'live'">
+        <!-- worked out by a function of its own (dice.xsl) -->
+        <xsl:value-of select="$in" />
+        <xsl:call-template name="worked-name"><xsl:with-param name="variable" select="$variable" /></xsl:call-template>
+        <xsl:text>()</xsl:text>
       </xsl:when>
       <xsl:when test="$chase-heroes[@name = $first] and ($rest = 'x' or $rest = 'y')">
         <xsl:value-of select="concat($in, $first, '.position.', $rest)" />
