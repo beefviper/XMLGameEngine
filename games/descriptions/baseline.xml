@@ -134,13 +134,14 @@
           <position><x>0</x><y>0</y></position>
           <shadow object="ball" />
         </object>
-        <!-- served from the far end toward the player, falling from high up -->
+        <!-- served from the far end toward the player, tossed up high and falling -->
         <object name="ball">
           <sprite><circle><radius>6</radius><color>yellow</color></circle></sprite>
           <position><x>394</x><y>90</y></position>
           <velocity><x><random><min>-90</min><max>90</max></random></x><y>180</y></velocity>
           <altitude>
-            <start>80</start>
+            <start>60</start>
+            <rise>180</rise>
             <fall>900</fall>
             <bounce>0.7</bounce>
           </altitude>

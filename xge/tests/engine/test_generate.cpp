@@ -688,7 +688,8 @@ TEST_CASE("web-js writes volley_min, volley, brickbat, cometrun, embers, hedgeho
 			"\tif (ball.position.x < 0) { if (ball.velocity.x < 0) { ball.velocity.x *= -0.8; } }",
 			"\tfor (const wall of course) { thickLine(wall.from, wall.to, courseThickness, \"rgb(139, 69, 19)\"); }" } },
 		{ "baseline", {
-			"\t\taltitude: 80, // how high it is over the ground",
+			"\t\taltitude: 60, // how high it is over the ground",
+			"\t\trise: 180, // how fast it goes up",
 			"\tball.altitude += (ball.rise - 900 * elapsed / 2) * elapsed;",
 			"\t\tball.rise = up > 900 / 60 ? up : 0;",
 			"\tshadow.position.x = ball.position.x + ball.size.x / 2 - shadow.size.x / 2;",

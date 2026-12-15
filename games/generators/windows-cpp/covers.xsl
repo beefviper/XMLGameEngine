@@ -466,10 +466,11 @@
   </xsl:template>
 
   <!-- How high a thing is (Baseline's ball): where it starts, how fast it
-       falls and how much it keeps when it lands, numbers or game numbers -->
+       rises at first and falls, and how much it keeps when it lands, numbers
+       or game numbers -->
   <xsl:template match="object/altitude" mode="covers" priority="2">
-    <xsl:if test="@* or *[not(self::start or self::fall or self::bounce)] or not(fall) or */* or */@*">
-      <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;altitude&gt; other than a start, a fall and a bounce, each a number'" /></xsl:call-template>
+    <xsl:if test="@* or *[not(self::start or self::rise or self::fall or self::bounce)] or not(fall) or */* or */@*">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;altitude&gt; other than a start, a rise, a fall and a bounce, each a number'" /></xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="*/text()" mode="covers" />
   </xsl:template>

@@ -1,0 +1,313 @@
+<!-- homefold.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 15, 2026 -->
+
+<!--
+  Homefold: a shepherd brings a scattered flock of lambs into the fold
+  before the wolves get them. A lamb near the shepherd trots after them and
+  stops a step short; lead it to the fold on the right and it is safe, 100
+  points. Two wolves come in from the left for the nearest lamb. A wolf
+  that meets the shepherd is driven off; one that reaches a lamb carries it
+  away, and the rest of the flock bolts from where it was taken. A field
+  cleared brings a new flock and faster wolves. Five lambs lost ends it.
+
+  W A S D or the arrows walk. 1 starts, Pause pauses, Space plays again.
+
+  How it is written:
+  * A lamb follows by <chase> with <near>: straight at the shepherd, and
+    still once within the step it keeps. It follows only while the
+    shepherd is close: its action holds a condition on distance=.
+  * A taken lamb is a look of its own, <untouchable /> so nothing else
+    meets it, and gone a moment later. While it shows that look, a state
+    condition on class="lamb" sends each of the others (who="others") away
+    from it, by where each one is (<others>x</others>) against where it
+    was taken (<self>x</self>), the nearest slowest, none faster than a
+    bolt; their <drag> slows them again.
+  * The wolves' speed is a live number on the status, faster each field.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Homefold">
+    <width>800</width>
+    <height>600</height>
+    <background>forestgreen</background>
+  </window>
+  <variables>
+    <variable name="margin">10</variable>
+    <variable name="walk">170</variable>
+    <variable name="trot">120</variable>
+    <!-- how close the shepherd must be for a lamb to follow, and how near it comes -->
+    <variable name="calling">150</variable>
+    <variable name="heel">44</variable>
+    <variable name="bolt">160</variable>
+    <variable name="losses">5</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>90</size><color>white</color></style>
+    <style name="prompt"><size>32</size><color>white</color></style>
+    <style name="hud"><size>28</size><color>white</color></style>
+  </styles>
+  <states>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>HOMEFOLD</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-130</offset></centered></y></position>
+        </object>
+        <object name="help">
+          <sprite><text style="prompt"><content>lead the lambs to the fold before the wolves get them</content><size>24</size></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-30</offset></centered></y></position>
+        </object>
+        <object name="keys">
+          <sprite><text style="prompt"><content>w a s d or the arrows walk</content><size>24</size><color>lightgrey</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>20</offset></centered></y></position>
+        </object>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>110</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+      </inputs>
+    </state>
+    <state name="playing">
+      <objects>
+        <!-- the fold: a pen of hurdles on the right; a lamb that reaches it is safe -->
+        <object name="fold">
+          <sprite><bitmap from="fold" /></sprite>
+          <position><x><right><offset>margin</offset></right></x><y><centered /></y></position>
+          <collisions />
+        </object>
+        <object name="shepherd">
+          <sprite><bitmap from="shepherd" /></sprite>
+          <position><x>380</x><y><centered /></y></position>
+          <collisions>
+            <collision edge="all"><stick /></collision>
+          </collisions>
+          <actions>
+            <action name="up"><move direction="up">walk</move></action>
+            <action name="down"><move direction="down">walk</move></action>
+            <action name="left"><move direction="left">walk</move></action>
+            <action name="right"><move direction="right">walk</move></action>
+          </actions>
+        </object>
+        <!-- the flock, scattered over the left of the field -->
+        <group name="lambs" class="lamb">
+          <sprite name="lamb"><bitmap from="lamb" /></sprite>
+          <sprite name="taken"><bitmap from="lamb"><color>red</color></bitmap></sprite>
+          <position>
+            <x><random><min>40</min><max>520</max></random></x>
+            <y><random><min>60</min><max>540</max></random></y>
+          </position>
+          <drag>0.25</drag>
+          <collisions>
+            <collision edge="all"><stick /></collision>
+            <collision object="fold">
+              <inc variable="status.saved" />
+              <inc variable="status.score">100</inc>
+              <play sound="baa" />
+              <die />
+            </collision>
+            <collision object="wolves">
+              <inc variable="status.lost" />
+              <play sound="taken" />
+              <untouchable />
+              <become sprite="taken" />
+            </collision>
+          </collisions>
+          <actions>
+            <action name="follow">
+              <condition distance="shepherd"><below>calling</below>
+                <chase object="shepherd">trot<near>heel</near></chase>
+              </condition>
+            </action>
+          </actions>
+          <timers>
+            <timer sprite="lamb"><every>0.1</every><trigger action="follow" /></timer>
+            <timer sprite="taken"><after>0.25</after><die /></timer>
+          </timers>
+          <member name="lamb1" /><member name="lamb2" /><member name="lamb3" /><member name="lamb4" />
+          <member name="lamb5" /><member name="lamb6" /><member name="lamb7" /><member name="lamb8" />
+        </group>
+        <!-- two wolves from the left, each for the nearest lamb; driven off by the shepherd -->
+        <group name="wolves" class="wolf">
+          <sprite><bitmap from="wolf" /></sprite>
+          <collisions>
+            <collision object="shepherd">
+              <inc variable="status.score">20</inc>
+              <play sound="yelp" />
+              <reset />
+            </collision>
+            <collision object="lambs"><reset /></collision>
+          </collisions>
+          <timers>
+            <timer><every>0.15</every><chase object="lambs">status.pace</chase></timer>
+          </timers>
+          <member name="wolf1"><position><x>-40</x><y>80</y></position></member>
+          <member name="wolf2"><position><x>-40</x><y>500</y></position></member>
+        </group>
+        <object name="status">
+          <sprite><text style="hud"><content>SCORE </content><number>status.score</number></text></sprite>
+          <position><x>margin</x><y>margin</y></position>
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="saved">0</variable>
+            <variable name="lost">0</variable>
+            <variable name="pace">60</variable>
+          </variables>
+        </object>
+        <object name="lostcount">
+          <sprite><text style="hud"><content>LOST </content><number>status.lost</number></text></sprite>
+          <position><x><right><offset>margin</offset></right></x><y>margin</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>w</button><button>up</button><button>pad1.up</button><trigger object="shepherd" action="up" /></input>
+        <input><button>s</button><button>down</button><button>pad1.down</button><trigger object="shepherd" action="down" /></input>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="shepherd" action="left" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="shepherd" action="right" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <!-- a lamb taken: the rest bolt away from where it was -->
+        <condition class="lamb" sprite="taken">
+          <set who="others" variable="velocity.x">
+            <clamp>
+              <value><multiply><value><subtract><value><others>x</others></value><value><self>x</self></value></subtract></value><value>3</value></multiply></value>
+              <atleast><negate><value>bolt</value></negate></atleast>
+              <atmost>bolt</atmost>
+            </clamp>
+          </set>
+          <set who="others" variable="velocity.y">
+            <clamp>
+              <value><multiply><value><subtract><value><others>y</others></value><value><self>y</self></value></subtract></value><value>3</value></multiply></value>
+              <atleast><negate><value>bolt</value></negate></atleast>
+              <atmost>bolt</atmost>
+            </clamp>
+          </set>
+        </condition>
+        <!-- the field cleared: a new flock, and the wolves faster -->
+        <condition object="lambs">
+          <remaining>0</remaining>
+          <inc variable="status.pace">15</inc>
+          <play sound="cleared" />
+          <reset object="lambs" />
+          <reset object="wolves" />
+        </condition>
+        <condition object="status" variable="lost"><atleast>losses</atleast>
+          <push state="over" />
+        </condition>
+      </conditions>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>NIGHTFALL</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
+        </object>
+        <object name="again">
+          <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>60</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input button="space"><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="baa" wave="square">
+      <volume>0.2</volume>
+      <note pitch="620" to="560">0.12</note>
+      <note pitch="560" to="600">0.18</note>
+    </sound>
+    <sound name="taken" wave="noise">
+      <volume>0.35</volume>
+      <note pitch="500" to="80">0.35</note>
+    </sound>
+    <sound name="yelp" wave="square">
+      <volume>0.2</volume>
+      <note pitch="900" to="1300">0.08</note>
+    </sound>
+    <sound name="cleared">
+      <volume>0.25</volume>
+      <note pitch="C5">0.1</note>
+      <note pitch="E5">0.1</note>
+      <note pitch="G5">0.2</note>
+    </sound>
+  </sounds>
+  <pictures>
+    <!-- the shepherd: a hooded cloak and a crook -->
+    <bitmap name="shepherd">
+      <row>...**..*</row>
+      <row>..****.*</row>
+      <row>..*..*.*</row>
+      <row>.*****.*</row>
+      <row>.*****.*</row>
+      <row>.*****.*</row>
+      <row>.*****.*</row>
+      <row>..*.*..*</row>
+      <scale>4</scale>
+      <color>brown</color>
+    </bitmap>
+    <!-- a lamb: a fleece on four legs, a dark face -->
+    <bitmap name="lamb">
+      <row>.****...</row>
+      <row>******..</row>
+      <row>*******.</row>
+      <row>*******.</row>
+      <row>.*.*.*..</row>
+      <row>.*.*.*..</row>
+      <scale>3</scale>
+      <color>white</color>
+    </bitmap>
+    <!-- a wolf: long and low, ears up, a tail out behind -->
+    <bitmap name="wolf">
+      <row>........*.*.</row>
+      <row>*.......****</row>
+      <row>.*********..</row>
+      <row>..********..</row>
+      <row>..*.*..*.*..</row>
+      <row>..*.*..*.*..</row>
+      <scale>3</scale>
+      <color>grey</color>
+    </bitmap>
+    <!-- the fold: hurdles round three sides, open to the field -->
+    <bitmap name="fold">
+      <row>**********</row>
+      <row>*.........</row>
+      <row>*.........</row>
+      <row>*.........</row>
+      <row>*.........</row>
+      <row>*.........</row>
+      <row>*.........</row>
+      <row>*.........</row>
+      <row>*.........</row>
+      <row>**********</row>
+      <scale>12</scale>
+      <color>peach</color>
+    </bitmap>
+  </pictures>
+</game>

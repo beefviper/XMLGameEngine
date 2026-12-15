@@ -923,7 +923,12 @@ function deflect(thing, other, degrees) {
     <xsl:if test="altitude">
       <xsl:text>&#9;&#9;altitude: </xsl:text>
       <xsl:call-template name="value"><xsl:with-param name="node" select="altitude/start" /><xsl:with-param name="self" select="." /></xsl:call-template>
-      <xsl:text>, // how high it is over the ground&#10;&#9;&#9;rise: 0, // how fast it goes up&#10;</xsl:text>
+      <xsl:text>, // how high it is over the ground&#10;&#9;&#9;rise: </xsl:text>
+      <xsl:choose>
+        <xsl:when test="altitude/rise"><xsl:call-template name="value"><xsl:with-param name="node" select="altitude/rise" /><xsl:with-param name="self" select="." /></xsl:call-template></xsl:when>
+        <xsl:otherwise>0</xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>, // how fast it goes up&#10;</xsl:text>
     </xsl:if>
     <xsl:variable name="parts"><xsl:call-template name="record-parts"><xsl:with-param name="start" select="true()" /></xsl:call-template></xsl:variable>
     <xsl:for-each select="exsl:node-set($parts)/part">

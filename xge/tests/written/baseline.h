@@ -87,10 +87,11 @@ void baseline_plays()
 		CHECK(two.people == 2);
 	}
 
-	SECTION("the ball is served high, falls, bounces lower each time and settles, its shadow under it")
+	SECTION("the ball is tossed up, falls, bounces lower each time and settles, its shadow under it")
 	{
 		Baseline game = playing(Key::Num1);
-		CHECK_THAT(game.ball.altitude, WithinAbs(80, 0.01));
+		CHECK_THAT(game.ball.altitude, WithinAbs(60, 0.01));
+		CHECK_THAT(game.ball.rise, WithinAbs(180, 0.01));
 		CHECK(game.ball.velocity.y > 0);
 		float landed = -1;
 		float highest = 0;
@@ -103,8 +104,8 @@ void baseline_plays()
 			CHECK_THAT(middleX(game.shadow), WithinAbs(middleX(game.ball), 0.01));
 			CHECK_THAT(middleY(game.shadow), WithinAbs(middleY(game.ball), 0.01));
 		}
-		CHECK(landed > 20); // about 0.4 seconds down from 80
-		CHECK(landed < 32);
+		CHECK(landed > 26); // up to 78 by 0.2 seconds, then about 0.4 seconds down
+		CHECK(landed < 40);
 		CHECK(highest > 10); // up again
 		CHECK(highest < 80); // but lower
 
@@ -195,7 +196,7 @@ void baseline_plays()
 		frames(game, 2);
 		CHECK(game.player.points == 1);
 		CHECK(heard(game, Sound::Point));
-		CHECK_THAT(game.ball.altitude, WithinAbs(80, 2));
+		CHECK_THAT(game.ball.altitude, WithinAbs(63, 3));
 		CHECK(game.ball.position.y < 100);
 
 		put(game, 400, 598, 0);

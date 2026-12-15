@@ -8,7 +8,7 @@ What is next, and nothing else. This is the only list of work in the repository:
 
 ## Where things stand
 
-- **63 games** in `games/descriptions/`, every one an original: arcade, grid puzzles, tables and tracks, boards and cards ([the shipped games](reference/games.md)). Every game from a commercial original was replaced (G1, done).
+- **64 games** in `games/descriptions/`, every one an original: arcade, grid puzzles, tables and tracks, boards and cards ([the shipped games](reference/games.md)). Every game from a commercial original was replaced (G1, done).
 - **Generators:** `engine-cpp` and `web-asm` write every game; `windows-cpp` and `web-js` write 43 of them as plain code (A5, done to its scope: cards, the searched board games and the larger cell puzzles stay on `engine-cpp`, [generator](designs/40-generator.md)).
 - **Engine:** delta time, the C++ review, verbs a file each, parts in stores, windows on SFML, SDL2, raylib, GLFW, OpenGL, Vulkan, Win32 and Direct3D 9 to 12: all done.
 - **Version 1 is non-scrolling games.** A camera is [version 2](#a-camera-and-scrolling).
@@ -43,9 +43,9 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
 
 - **Why.** After 1.0 a word cannot change shape without an upgrade stylesheet, so whatever would change a file's shape is settled first.
 - **Steps.**
-  - **1. Words no game uses.** 18 words were in `kUnused` (`test_vocabulary.cpp`); `near`, `others` and `rise` are left besides V5's. The author: every word the schema has gets a game that uses it, new games where an old one would be bent to fit. `demo`, `press`, `release`, `seed` are V5's.
+  - **1. Words no game uses.** 18 words were in `kUnused` (`test_vocabulary.cpp`); `rise` is left besides V5's. The author: every word the schema has gets a game that uses it, new games where an old one would be bent to fit. `demo`, `press`, `release`, `seed` are V5's.
     - [x] **1a. A shooting gallery.** Tin Row (`tinrow.xml`): `<odd />`, `<image>`, `<margin>`, `<gap>`, `<other>`, `<absolute>`, `<remainder>`. Left: `<rise>`, likely Baseline's serve tossed up.
-    - [ ] **1b. A herding game (M).** An original: a dog brings sheep into a pen; sheep follow the dog and stop short of it (`<chase>` with `<near>`), wolves come for the sheep, a barked sheep scatters the rest (`<others>`).
+    - [x] **1b. A herding game.** Homefold (`homefold.xml`): lambs follow the shepherd by `<chase>` with `<near>`; a taken lamb sends the others bolting (`<others>`).
     - [x] **1c. A duel round a star.** Sunwell (`sunwell.xml`): `<pull>`, `<off />`, `<untouchable />`, `<touchable />`.
     - [x] **1d. The whole screen.** F11 in every game toggles it, from an `<inputs>` beside the states that every state answers (the author's idea); `<fullscreen />` is also a command now.
     - [x] **1e. Pinball's frame rate.** `<framerate>120</framerate>`.

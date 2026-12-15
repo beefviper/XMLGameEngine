@@ -1373,7 +1373,12 @@
       <xsl:if test="altitude">
         <xsl:value-of select="concat('&#9;&#9;', $thing, '.altitude = ')" />
         <xsl:call-template name="value"><xsl:with-param name="node" select="altitude/start" /><xsl:with-param name="self" select="." /></xsl:call-template>
-        <xsl:value-of select="concat(';&#10;&#9;&#9;', $thing, '.rise = 0;&#10;')" />
+        <xsl:value-of select="concat(';&#10;&#9;&#9;', $thing, '.rise = ')" />
+        <xsl:choose>
+          <xsl:when test="altitude/rise"><xsl:call-template name="value"><xsl:with-param name="node" select="altitude/rise" /><xsl:with-param name="self" select="." /></xsl:call-template></xsl:when>
+          <xsl:otherwise>0</xsl:otherwise>
+        </xsl:choose>
+        <xsl:text>;&#10;</xsl:text>
       </xsl:if>
       <xsl:if test="count(. | $aging) = count($aging)">
         <xsl:value-of select="concat('&#9;&#9;', $thing, '.age = 0;&#10;')" />

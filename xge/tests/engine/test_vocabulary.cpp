@@ -71,11 +71,8 @@ namespace
 	// each (plan V2): a game takes it up, or it goes from the schema and this list.
 	const std::map<std::string, std::string> kUnused{
 		{ "demo", "a recorded game, and the verb that plays it: no game ships one until new ones are recorded on the real steps" },
-		{ "near", "a chase that stops short" },
-		{ "others", "a pronoun beside self: each of the rest, as a value (games use who=\"others\")" },
 		{ "press", "a <demo>'s key going down" },
 		{ "release", "a <demo>'s key coming up" },
-		{ "rise", "a live number, how fast the altitude changes" },
 		{ "seed", "a <demo>'s random numbers" },
 	};
 }
