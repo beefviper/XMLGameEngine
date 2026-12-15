@@ -50,15 +50,13 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
     - [x] **1d. The whole screen.** F11 in every game toggles it, from an `<inputs>` beside the states that every state answers (the author's idea); `<fullscreen />` is also a command now.
     - [x] **1e. Pinball's frame rate.** `<framerate>120</framerate>`.
     - [x] **1f. `<untouchable />` and `<touchable />`.** The author: games need to turn collisions off and on (a player slipping behind the scenery). Self verbs with `object=`; Sunwell phases out with them.
-  - [ ] **2. Shapes that would break files later (M, the author picks).** Candidates found in the sweep, each of which changes how existing files are written if done after 1.0:
-    - win and lose as first-class words, in place of each game's own end states ([states-and-conditions](designs/07-states-and-conditions.md));
-    - a condition that holds once until it stops holding, in place of flag variables;
-    - conditions inside a condition in an action ([cell-puzzles](designs/28-cell-puzzles.md));
-    - a game `<variable>` that can be live, as an object's number can ([limits](reference/limits.md#values));
-    - anchors, "centred on that thing" ([values-and-names](designs/04-values-and-names.md));
-    - starting between tiles, in place of a doubled map letter (`@@`).
-    The author picks which go in before 1.0; the rest go to the backlog as additions that need no upgrade.
-  - [ ] **3. Each picked shape (M each).** One step a shape, the games moved, the old form refused with a message.
+  - [x] **2. Shapes that would break files later.** The author picked five; win and lose as built-in words waits (the shipped games share a title-play-over wrapper for convenience, which is not part of every game).
+  - [ ] **3. Each picked shape (M each).** One step a shape, the games moved, the old form refused with a message. Each is described to the author first.
+    - [ ] **3a. A condition that holds once** until it stops holding, in place of flag variables.
+    - [ ] **3b. More conditions, in more places:** conditions inside a condition in an action, and wherever else commands run ([cell-puzzles](designs/28-cell-puzzles.md)).
+    - [ ] **3c. A game `<variable>` that can be live**, as an object's number can ([limits](reference/limits.md#values)).
+    - [ ] **3d. Anchors**, "centred on that thing" ([values-and-names](designs/04-values-and-names.md)).
+    - [ ] **3e. Starting between tiles**, in place of a doubled map letter (`@@`).
 
 ### V3. A language version on every game
 
@@ -129,6 +127,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 
 ### Language and engine
 
+- **Win and lose as built-in words** (the author: wait). The shipped games share a title, play, over wrapper for convenience; it is not part of every game, so it may never need words of its own.
 - **Values** ([arithmetic](designs/03-arithmetic.md)): tangent, square root, power, a whole-number `random`, when a game needs one.
 - **Conditions** ([states-and-conditions](designs/07-states-and-conditions.md)): object-level conditions; a total or distance inside a value; comparing each object of a class with its own other variable; all players' scores at once; place numbers in a best table; a settings vocabulary; "no legal move" as a loss in action games.
 - **Demos** ([states-and-conditions](designs/07-states-and-conditions.md), [time](designs/29-time.md)): recording the mouse and pads; following game-level `<random>`s; noticing an older recording; a demo driving the step itself so it replays exactly at any rate; whether a window with no `<framerate>` follows the screen.
