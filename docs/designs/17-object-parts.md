@@ -1,6 +1,6 @@
 # An object's parts
 
-**Status:** Counted; parts go in a store each (the author). The per-part proposals were applied as each part moved; `Holder`, `Drive`, `Hand`, `Maze`, `Cells`, `Tether`, `Pull`, `Aloft`, `Rest`, `Carry`, `Picker` (with `marks` in it), `Turns`, `Item`, `SizeUse` (from `layout`), `Climb` (from `footing`), `Moves`, `Swing` (a part of its own, not in `turning`: only flippers swing), `LightPast` (from `lightPast`) and `MapPlace` (from `map`, leaving `onCells` in the object) `BoundText` (from `drawn`'s text pieces), `Follows`, `Unholed` (from `drawn`) `Surface` (leaving `ground` in the object), `OnPath` (from `path`), `Flight` (from `flight`, leaving `airborne`) and the start `Moment` (`starts`, given to every object as it loads) and its timers' `clocks` have moved, its own hitboxes are its kind's, and its outer groups a shared `NameList`. The collision rules and actions are one `Kind` shared by a group's members and its copies (step 5a); this table's "Kind" column is the older sense, a part's grouping. A piece's place on a map of cells (column, row, `<go>`, chain links, joins) is in its `Cells` part, not in the `Moment`, so only pieces of a cell map carry it. Why parts become components is in [engine-structure](16-engine-structure.md).
+**Status:** Built: parts go in a store each (the author). The per-part proposals were applied as each part moved; `Holder`, `Drive`, `Hand`, `Maze`, `Cells`, `Tether`, `Pull`, `Aloft`, `Rest`, `Carry`, `Picker` (with `marks` in it), `Turns`, `Item`, `SizeUse` (from `layout`), `Climb` (from `footing`), `Moves`, `Swing` (a part of its own, not in `turning`: only flippers swing), `LightPast` (from `lightPast`) and `MapPlace` (from `map`, leaving `onCells` in the object) `BoundText` (from `drawn`'s text pieces), `Follows`, `Unholed` (from `drawn`) `Surface` (leaving `ground` in the object), `OnPath` (from `path`), `Flight` (from `flight`, leaving `airborne`) and the start `Moment` (`starts`, given to every object as it loads) and its timers' `clocks` have moved, its own hitboxes are its kind's, and its outer groups a shared `NameList`. The collision rules and actions are one `Kind` shared by a group's members and its copies (step 5a); this table's "Kind" column is the older sense, a part's grouping. A piece's place on a map of cells (column, row, `<go>`, chain links, joins) is in its `Cells` part, not in the `Moment`, so only pieces of a cell map carry it. Why parts become components is in [engine-structure](16-engine-structure.md).
 
 ## How they were counted
 
@@ -64,8 +64,3 @@ Loose fields that stay in the object: `name`, `objClass`, `groupName` and `outer
 ## How a part is held
 
 **A store per part (the author).** Each kind of part lives in its own collection in the `Game`, found by the object's `ObjectId`: the storage of an ECS, done the right way rather than the cheapest. Looked at and not taken: a part held by pointer in the object, which saves the same memory with fewer changed call sites (about 1,400 reads of a part in the engine and 640 in the tests go through the game instead), but keeps the object the owner of its parts.
-
-## Open
-
-- The proposals above are the author's to change.
-

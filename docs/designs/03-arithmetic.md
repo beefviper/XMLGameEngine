@@ -52,4 +52,4 @@ An operation's operands hold operations, so the schema's types contain themselve
 
 ## Open
 
-`tangent`, square root, power and `pick`: added when a game needs one. A schedule (a list of lengths, one per wave) would say Crumbs' timings plainly.
+What is open here is in [the plan's backlog](../plan.md#backlog).

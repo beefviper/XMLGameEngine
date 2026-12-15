@@ -41,7 +41,7 @@ Volley is about 80 lines ([volley_min.xml](games/descriptions/volley_min.xml)). 
 
 ## The games
 
-59 games come with it, in [games/descriptions/](games/descriptions/), each with a test that plays it frame by frame:
+61 games come with it, all originals, in [games/descriptions/](games/descriptions/), each with tests that play it:
 
 - **Arcade:** Volley, Brickbat, Prism Fall, Void Drift, Crumbs, Lily Run, Scaffold, Cube Hop, Mossworm, a boxing match and more.
 - **Puzzles:** Quadfall, Bead Drop, Snake, and pushing, merging and mine-finding games.
@@ -60,7 +60,7 @@ output/Debug/xgecli lilyrun
 
 | Program | What |
 |---|---|
-| `xgecli` | plays a game from the command line; `--generate engine-cpp` writes one out as a C++ program of its own |
+| `xgecli` | plays a game from the command line; `--generate` writes one out as a program of its own: the engine with the game built in (`engine-cpp`, `web-asm` for one web page), or plain code a person could have written (`windows-cpp`, `web-js`) |
 | `xgegui` | a Qt 6 app that shows a game beside a tree of its data (built only when Qt 6 is found) |
 | `xgetest` | the tests: `cmake -B build -DBUILD_TESTING=ON`, then `output/Debug/xgetest` |
 

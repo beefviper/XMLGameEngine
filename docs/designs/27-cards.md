@@ -48,8 +48,4 @@
 
 ## Open
 
-- `<picked>` and `<starts>` take only the forms the deal needs; a trick follows a row or column, not any variable; a row's values are numbers (named values would read better); a held `<send>` gets no holder check at load; points and tricks on held members.
-- A deck of single cards; a pass when nothing goes and nothing is left to draw.
-- Hold'em with more players, no-limit, side pots, blinds; Blackjack doubling, splits, insurance, a shoe.
-- Hearts' passing and first-trick rules; nil bids; laying off in Gin Rummy; melds on the table.
-- Klondike's three-card deal, undo, automatic finish; TriPeaks and Golf.
+What is open here is in [the plan's backlog](../plan.md#backlog).

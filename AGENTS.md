@@ -64,5 +64,6 @@ Every C++ source or header starts with this block (real filename and date), ends
 ## Writing docs
 
 - Each fact has one home; other pages link to it.
-- Reference pages say what is: short sections, a small example each, no history. Design files say why: what was wanted, looked at, chosen, and what is open, near 6 KB each, with no dates, diaries or test logs.
+- Reference pages say what is: short sections, a small example each, no history. Design files say why: what was wanted, looked at and chosen, near 6 KB each, with no dates, diaries or test logs.
+- **One plan.** Work still to do is written only in `docs/plan.md`; a design file's Open section points there.
 - No walls of text. A paragraph makes one point; a list or a table is written as one.

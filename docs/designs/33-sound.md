@@ -52,6 +52,4 @@ Sound files as the only form; a loader per library; a tracker or MML string (`"t
 
 ## Open
 
-- The rest of an envelope (attack, sustain, release); a curved rather than straight decay; stereo (a mono sound would play the same on both sides); compressed recordings.
-- Silencing a state's music while it is current.
-- A faint pulse where a loop's end meets its start at the fades.
+What is open here is in [the plan's backlog](../plan.md#backlog).

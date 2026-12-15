@@ -107,5 +107,4 @@ Simon and Mastermind are a second step, decided when one of them is built: place
 
 ## Open
 
-- The frame-end spawn in trial 1 is general: a `<send>` cannot follow a `<spawn>` in one list. Not part of this choice.
-- The trial files (before the four changes) are kept outside the repository for reference.
+What is open here is in [the plan's backlog](../plan.md#backlog).

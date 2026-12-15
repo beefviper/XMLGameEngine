@@ -68,5 +68,4 @@ With steps of any length, the sums must give the same answer however a second is
 
 ## Open
 
-- Recording the shipped games' demos again.
-- Whether a window with no `<framerate>` follows the screen's refresh or stays at 60.
+What is open here is in [the plan's backlog](../plan.md#backlog).

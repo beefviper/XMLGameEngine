@@ -57,9 +57,4 @@ A state is a **mode**: menu, play, pause, game over. It says what is shown, whic
 
 ## Open
 
-- Object-level conditions (a colour above a speed, a death at 0 health); win and lose as first-class terms.
-- A total or distance as a value inside an expression; a condition that holds once until it stops holding, without a flag.
-- Comparing each object of a class with its own other variable.
-- Demos recording the mouse and pads, following game-level `<random>`s, noticing an older recording.
-- All players' scores shown at once; place numbers in a best table.
-- A settings vocabulary; "no legal move" as a loss in action games.
+What is open here is in [the plan's backlog](../plan.md#backlog).

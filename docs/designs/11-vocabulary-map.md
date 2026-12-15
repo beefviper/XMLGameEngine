@@ -29,7 +29,7 @@ Adverbs are each verb's own: there is no shared "how" vocabulary. Its likely mem
 | Data model: objects, groups, maps, cells, pieces, states and scenes, keeps | solid |
 | Appearance: shapes, bitmaps with inks, SVG, animation, looks, poses, turning, light, shadows, holes | solid |
 | Kinematics: velocity, acceleration, heading, drag, mass, pull, seek, altitude, grip, swing | good; no air control in a `<jump>` |
-| Steering: chase, aim, paths, maze walking | good; no search of a maze, straight legs only |
+| Steering: chase, aim, paths, maze walking | good; straight legs only, no lead |
 | Collision: edges, filters, conditions, pixel tests, the touching verbs | the largest layer, where verbs, adjectives and prepositions meet |
 | Time: timers, intervals, seconds | built; counts frames |
 | Sound: notes, parts, waves, music | built; no envelope, no stereo |
@@ -43,12 +43,12 @@ Adverbs are each verb's own: there is no shared "how" vocabulary. Its likely mem
 | Missing | Words it would hold | Where |
 |---|---|---|
 | More maths | power, square root, tangent, an integer `random` | [arithmetic](03-arithmetic.md) |
-| Planning | searching a maze, leading a target, curved paths | [chase-and-paths](24-chase-and-paths.md) |
-| Queries | line of sight; a total or distance inside a value | [states-and-conditions](07-states-and-conditions.md) |
+| Planning | leading a target, curved paths | [chase-and-paths](24-chase-and-paths.md) |
+| Queries | a total or distance inside a value | [states-and-conditions](07-states-and-conditions.md) |
 | Branching and events | `if`, `goto`, an event queue. Kept out on purpose: conditions join tests but have no else | [vision](01-vision.md) |
 | Presentation | a camera and scrolling (version 2), per-frame intervals, decals | [ideas](57-ideas.md) |
 
-Time, sound, conditions over many objects, maze walking, spawning, `negate`, `floor` and `sign` were all gaps once. Each closed the same way: a game could not be written, the word was added where commands already go, and the workaround objects were deleted.
+Time, sound, conditions over many objects, maze walking and searching, line of sight (`<sees>`), spawning, `negate`, `floor` and `sign` were all gaps once. Each closed the same way: a game could not be written, the word was added where commands already go, and the workaround objects were deleted.
 
 ## The shape this suggests
 

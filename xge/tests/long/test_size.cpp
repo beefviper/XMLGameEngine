@@ -6,7 +6,7 @@
 // How big the engine's things are, and how many pictures and textures a game
 // holds. Not a check, and hidden in xgetest ([.long]), so ordinary runs skip it: run
 // `xgetest "[size]"` to print the table, and compare a build before and
-// after a change (the C++ review in docs/plan.md).
+// after a change (the C++ review, docs/designs/16-engine-structure.md).
 
 #include "played.h"
 #include "game/random.h"

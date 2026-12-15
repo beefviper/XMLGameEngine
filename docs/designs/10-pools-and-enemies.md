@@ -33,4 +33,4 @@
 
 ## Open
 
-Only the front one of a column firing, an event queue, mutable game-wide variables (object variables did the job in every game), timers whose numbers follow variables beyond the interval.
+What is open here is in [the plan's backlog](../plan.md#backlog).

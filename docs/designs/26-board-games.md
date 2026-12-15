@@ -63,8 +63,4 @@ Turn games on cells. Maps of cells already knew which piece is where; missing we
 
 ## Open
 
-- **Lookahead for action games:** play the game forward a second or two on a copy of the objects' numbers for each choice of keys, scored by goals inferred from the conditions.
-- A stronger Dots and Boxes (chains) and Reversi (corners, mobility).
-- `<onto>` for Checkers' and Reversi's cursors; draws by repetition or forty quiet moves.
-- Backgammon's computer: doubling (it never doubles, and takes every double), and looking a roll deeper.
-- Halma (jumps that do not take), chess (sliding moves of any length, blocking pieces, stalemate).
+What is open here is in [the plan's backlog](../plan.md#backlog).

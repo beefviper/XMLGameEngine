@@ -910,7 +910,7 @@ TEST_CASE("web-js lists every part of a game it has no words for yet, then stops
 
 TEST_CASE("the games windows-cpp and web-js cover: the rest stop with their list", "[.long][generate]")
 {
-	// A line here for each game they learn to write (plan A5).
+	// A line here for each game they learn to write.
 	const std::set<std::string> covered{ "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel", "speedway", "puttpark", "baseline", "touchdown", "threekeys", "vinerun", "robothalls", "darkmanor", "hivebreaker", "cubehop", "swarmdive", "cannonhill", "dockside", "crumbs", "voiddrift", "pinball", "scaffold", "cellarpests", "fivedice" };
 
 	for (const std::string target : { "windows-cpp", "web-js" })

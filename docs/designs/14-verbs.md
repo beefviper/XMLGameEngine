@@ -37,4 +37,4 @@ One place for everything the engine knows about a verb.
 
 ## Open
 
-- **A verb added in one place.** A new verb still touches its file, the list in `all.cpp`, the generator's list in `engine.xml`, its `Cmd` and `Raw` structs and their variants in `game/command.h`, and the schema. The author wants to approach "a `.h` and `.cpp` per verb and one list" at some point: the structs move to the verb's header, one list builds both variants and the table, and the generator copies the folder. The schema keeps its element.
+What is open here is in [the plan's backlog](../plan.md#backlog).

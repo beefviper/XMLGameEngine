@@ -37,6 +37,4 @@ The wish: define objects once, up top, and customize them lower down.
 
 ## Open
 
-- Placing a waiting piece somewhere other than beside its spawner.
-- Generated code size: each take is written out whole in each scene.
-- A map's pieces taken from the pieces one by one; changing a numbered member (`rocks.2`) without naming it.
+What is open here is in [the plan's backlog](../plan.md#backlog).

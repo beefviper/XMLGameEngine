@@ -20,7 +20,4 @@ Turn-by-turn puzzles on cells, where nothing moves until a key is pressed: box p
 
 ## Open
 
-- Undo cannot bring back despawned copies, so it fits pushing puzzles, not Doubles.
-- A weighted pick for spawning (Doubles' one 4 in ten); a safe first square in Minefield.
-- Conditions inside a condition in an action; a live text as a look.
-- More rooms for Crates, and a best moves per room.
+What is open here is in [the plan's backlog](../plan.md#backlog).

@@ -44,6 +44,10 @@ The same thing has happened many times: a first form was built, grew by addition
 - **When a simpler form lands, finish the job in the same change.** Move every game, remove the old word from the schema, reader, generator, checker and docs, and rename the C++ to match. Each time this was skipped, the old form stayed alive somewhere.
 - **A feature that needs its third addition is a warning sign.** Stop and ask which assumption made the additions necessary. The author's phrase: test the assumptions that only emerged, and reduce like a fraction.
 
+## Version 1
+
+**Open, for the author** ([plan V1](../plan.md#v1-say-what-version-1-is)). Version 1 is the non-scrolling games; the proposal says which genres are in, that every word is frozen at 1.0 with a language version and upgrade stylesheets after it, and which targets ship. Once agreed, the definition replaces this paragraph.
+
 ## Open
 
-- Where the vocabulary boundary sits: scrolling as camera, world or verb (planned for version 2); gravity as a world setting or a per-object force (built per object, [motion](22-motion.md)).
+- Where the vocabulary boundary sits: scrolling as camera, world or verb (version 2).

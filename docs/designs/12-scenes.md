@@ -44,7 +44,4 @@ It had to need no XSLT to load, and pack nothing into strings.
 
 ## Open
 
-- Whether entering a scene fresh should draw its `<random>`s again.
-- Maps of many screens: ways are enough for four, maybe not for a jungle of 255.
-- Who entered, and from which side.
-- Taking a copied condition or timer away.
+What is open here is in [the plan's backlog](../plan.md#backlog).

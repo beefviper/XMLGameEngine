@@ -16,8 +16,8 @@ What the engine cannot do today. Why, and what might come, is in the [design fil
 - Crumbs' cats keep the first level's schedule on every level.
 - A path is straight legs at one speed. Enemies fire on timers from wherever they are (a shard behind others fires through them).
 - Cell pieces jump a cell at a time; nothing glides. A `<go>` on cells keeps its speed until the next turn; a chain cannot wrap round the map.
-- Cell checks cannot find touching groups of alike pieces (Puyo Puyo) or count a chain's rounds. No hold, lock delay, drop shadow or hidden rows; `<random />` is a plain pick, not a bag of seven.
-- `<undo />` cannot bring back a copy despawned since (Doubles' merged numbers), so it suits pushing puzzles. A `<condition>` in an action holds no conditions. A spawn picks no number by weight, so Doubles brings in only 2s. Minefield's first square can be a mine. A look cannot be a live text.
+- Cell checks cannot find touching groups of alike pieces (Puyo Puyo) or count a chain's rounds. No hold, lock delay, drop shadow or hidden rows; `<random />` is a plain pick; a bag of seven is a holder (Quadfall's).
+- `<undo />` cannot bring back a copy despawned since (Doubles' merged numbers), so it suits pushing puzzles. A `<condition>` in an action holds no conditions. A spawn picks no number by weight, so Doubles brings in only 2s. Minefield's first square can be a mine.
 - `<facing>` is one of four ways (diagonals only from two held keys) and never turns the picture.
 
 ## Pictures and sound
@@ -28,7 +28,7 @@ What the engine cannot do today. Why, and what might come, is in the [design fil
 - The built-in 8x8 font is only a fallback, and its widths differ from the real font's.
 - Text is one glyph after another: no hinting, kerning or shaping (no ligatures, nothing right to left). A font with CFF outlines may not load.
 - An object's own variable named `width` or `height` shadows its size.
-- Music is a chip's: one wave a part, no envelope, no stereo. A recording is an uncompressed WAV only (no MP3 or Ogg), played in mono, at most 60 seconds. A state's looping music restarts after a pause and cannot be silenced while current. A sound is made when the window opens, so notes cannot follow a variable.
+- Music is a chip's: one wave a part, a straight `<decay>` the only envelope, no stereo. A recording is an uncompressed WAV only (no MP3 or Ogg), played in mono, at most 60 seconds. A state's looping music restarts after a pause and cannot be silenced while current. A sound is made when the window opens, so notes cannot follow a variable.
 
 ## Values
 

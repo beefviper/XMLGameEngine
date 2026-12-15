@@ -71,7 +71,7 @@ Lanes are groups inside one `lanes` group that gives the `<wrap />`; each lays i
 
 ### Originals for copied games
 
-The author's ruling: every game that copied a commercial one is rewritten as an original of its kind, with its own name, theme, pictures, layouts and tunes, and the same kind of play; none is skipped. The old file and every mention go, and its tests move to the new one ([plan G1](../plan.md#g1-an-original-for-every-copied-game)).
+The author's ruling: every game that copied a commercial one is rewritten as an original of its kind, with its own name, theme, pictures, layouts and tunes, and the same kind of play; none is skipped. The old file and every mention go, and its tests move to the new one.
 
 | Was | Now | What changed |
 |---|---|---|

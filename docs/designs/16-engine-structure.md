@@ -93,7 +93,7 @@ There are four, and the names say which:
 | (no prefix) | now |
 | `before` | at the end of the last step |
 
-## Names (plan CR9)
+## Names
 
 The author approved these as a table, and each was made by tool, one commit a row, with the generator's files and the docs.
 
@@ -126,7 +126,7 @@ Then the comments, a folder at a time: those that told history, repeated a refer
 
 Each is a step in the plan only where it removes code.
 
-## Special rules (plan CR8)
+## Special rules
 
 Where one mechanic bent shared code for itself, and what each became (the author agreed the list).
 
@@ -147,7 +147,7 @@ Where one mechanic bent shared code for itself, and what each became (the author
 
 Verb-name checks outside `verbs/`: 14 before, 2 now (pick, condition).
 
-Built twice, and what became of it (plan CR8 step 3):
+Built twice, and what became of it:
 
 | What | Now |
 |---|---|
@@ -158,7 +158,7 @@ Built twice, and what became of it (plan CR8 step 3):
 | A shot by facing, worked out side by side | `shotAlong` the facing's way |
 | A null-safe `getAttribute` for nodes never null, and `readValueBody` in the header | Gone; the body is private to `readValue` |
 
-## Text looked up while playing (plan CR8 step 4)
+## Text looked up while playing
 
 The author: a name is looked up once, when it is read or when its object comes into being, and then held as an id; nothing is found by its text while playing. Measured with callgrind over `[speed]` (every game, 3,600 frames, only `Engine::update` counted): 555G instructions, of which string work alone (compare, copy, size) is 123G, 22%.
 
@@ -176,8 +176,3 @@ The names are the program's, not each game's (the author chose it on a card): on
 After the step (callgrind, same run): string work, copies included, fell from 184G of 555G instructions to 26G of 536G. Left, each small: a value that says `self` is copied and renamed for the object running it (`stepHalf`, `makeNow`); a text that shows a number is made again when the number changes, which is what it is for; a message's text is made only when something fails. Maps the frame iterates in order (`memberThinks`, an object's actions) stay sorted by text, so that play is the same each run; maps only looked up are hashed by id.
 
 Not a name, but found on the way: the card search (`meldDeadwood`, gin rummy's think) was 40% of all play. It now reads each card's values once and grows only groups that could still be a meld ([cards](27-cards.md)).
-
-## Open
-
-- The names table.
-- Whether parts are moved before or after the frame is reshaped; the plan moves storage first.

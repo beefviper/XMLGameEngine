@@ -1074,7 +1074,7 @@ namespace xge
 	// every command may have, each part named for what it is there and a
 	// std::optional when it may be left out. A struct is named for its tag
 	// (WrittenInc for <inc>). A verb without one yet reads into WrittenCommand's
-	// shared fields (plan CR7). values() lists its numbers, for
+	// shared fields. values() lists its numbers, for
 	// WrittenCommand::forEachValue.
 
 	// <bounce>N</bounce>: the share of its speed it keeps; left out, all.

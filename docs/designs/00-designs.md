@@ -1,6 +1,6 @@
 # Design index
 
-These files record **why**: what we looked for, what we looked at, what we chose, and what is still only an idea. How the engine works **today** is the [reference](../reference/); when the two disagree, the code and the reference win and the design file should be fixed.
+These files record **why**: what we looked for, what we looked at, what we chose, and what is still only an idea. Work still to do is in [the plan](../plan.md) only; a design file's Open section points there. How the engine works **today** is the [reference](../reference/); when the two disagree, the code and the reference win and the design file should be fixed.
 
 Status words: **Built** is in the code. **Decided** is chosen, not built. **Open** is undecided. **Idea** is floated, not adopted. Each file is one topic: scan the table and open only the one you need. What is next is in [the plan](../plan.md).
 
@@ -8,7 +8,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 
 | File | Topic | Status |
 |---|---|---|
-| [vision](01-vision.md) | What we want; declarative with triggers; the VGDL landscape | Built |
+| [vision](01-vision.md) | What we want; declarative with triggers; the VGDL landscape; version 1 | Built; version 1 Open |
 | [file-format](02-file-format.md) | Why XML; attributes name, content computes; commands in groups | Built |
 | [arithmetic](03-arithmetic.md) | Text arithmetic and operation tags | Built |
 | [values-and-names](04-values-and-names.md) | `<random>`, values read when used, evaluation order, variables, names | Built; anchors Idea |
@@ -22,9 +22,9 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [scenes](12-scenes.md) | Scenes inside a state, ways, what conditions count | Built |
 | [pieces](13-pieces.md) | Pieces (the top-level `<objects>`), `from=` and the one change rule | Built |
 | [verbs](14-verbs.md) | A file per verb, the list, and why it is written out | Built; reading open |
-| [lists](15-lists.md) | Sequences as holders: the bag of seven, Crumbs' schedule, `top.` variables, spawn by member | Built; Simon and Mastermind Open |
-| [engine-structure](16-engine-structure.md) | Resources held once, parts as components, input/update/render, names | Decided |
-| [object-parts](17-object-parts.md) | Every part of an object: size, how many objects use it, what to do with it | For the author |
+| [lists](15-lists.md) | Sequences as holders: the bag of seven, Crumbs' schedule, `top.` variables, spawn by member | Built; remembered sequences planned |
+| [engine-structure](16-engine-structure.md) | Resources held once, parts as components, input/update/render, names | Built |
+| [object-parts](17-object-parts.md) | Every part of an object: size, how many objects use it, how each is held | Built |
 
 ## Behaviour
 
@@ -54,8 +54,8 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 
 | File | Topic | Status |
 |---|---|---|
-| [generator](40-generator.md) | XSLT writes the game as the engine's data, or as plain code | Built; readable output Open |
-| [writing-out](41-writing-out.md) | Why a description must be easy to write out; what helped, what was hard, suggestions | Running record |
+| [generator](40-generator.md) | XSLT writes the game as the engine's data, or as plain code | Built |
+| [writing-out](41-writing-out.md) | Why a description must be easy to write out; what a target must copy; what makes a file easy to write out | Built |
 | [backends](50-backends.md) | Interfaces and factories, scale, the library | Built |
 | [build-and-layout](51-build-and-layout.md) | CMake, output, folders, pipeline | Built |
 | [cli](52-cli.md), [gui](53-gui.md) | `xgecli`; `xgegui` | Built |
