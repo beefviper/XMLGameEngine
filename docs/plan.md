@@ -43,7 +43,12 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
 
 - **Why.** After 1.0 a word cannot change shape without an upgrade stylesheet, so whatever would change a file's shape is settled first.
 - **Steps.**
-  - [ ] **1. Words no game uses (S).** 18 words are in `kUnused` (`test_vocabulary.cpp`), among them `pull`, `near`, `image`, `gap`, `margin`, `odd`, `off`. Each gets a game that uses it, or goes. `demo`, `press`, `release`, `seed` are V5's. **Check:** `kUnused` holds only words the author keeps on purpose.
+  - **1. Words no game uses.** 18 words are in `kUnused` (`test_vocabulary.cpp`). The author: every word the schema has gets a game that uses it, new games where an old one would be bent to fit. `demo`, `press`, `release`, `seed` are V5's.
+    - [ ] **1a. A shooting gallery (M).** An original fairground game: rows of tin targets sliding opposite ways (`<odd />` and `<even />` rows), clay discs thrown up with an `<altitude>` `<rise>` and a shadow, a sight on the mouse, a painted backdrop (`<image>`), targets cut from a sheet laid out with a `<margin>` and `<gap>`, a shot paying the target's own worth (`<other>`), more the nearer the middle (`<absolute>`), a reload every six shots (`<remainder>`).
+    - [ ] **1b. A herding game (M).** An original: a dog brings sheep into a pen; sheep follow the dog and stop short of it (`<chase>` with `<near>`), wolves come for the sheep, a barked sheep scatters the rest (`<others>`).
+    - [ ] **1c. A duel round a star (M).** An original two-ship duel in the pull of a star (`<pull>`), wrapping, a star that takes what falls in.
+    - [ ] **1d. Settings (S).** Pinball asks for `<framerate>120</framerate>`, as its ball settles better on short steps; one game the author names starts `<fullscreen />`.
+    - [ ] **1e. `<off />` (the author).** Collisions written but off are turned on only by `<fire>`; no verb turns them on otherwise, so the word says less than its documentation. Either a game that fires a piece written `<off />`, or a word that turns them on.
   - [ ] **2. Shapes that would break files later (M, the author picks).** Candidates found in the sweep, each of which changes how existing files are written if done after 1.0:
     - win and lose as first-class words, in place of each game's own end states ([states-and-conditions](designs/07-states-and-conditions.md));
     - a condition that holds once until it stops holding, in place of flag variables;
