@@ -46,7 +46,14 @@ The same thing has happened many times: a first form was built, grew by addition
 
 ## Version 1
 
-**Open, for the author** ([plan V1](../plan.md#v1-say-what-version-1-is)). Version 1 is the non-scrolling games; the proposal says which genres are in, that every word is frozen at 1.0 with a language version and upgrade stylesheets after it, and which targets ship. Once agreed, the definition replaces this paragraph.
+**Decided by the author.** Version 1 is the non-scrolling games: everything one screen can hold.
+
+- **Genres in:** single-screen action (paddles, shooters, crossing, duels, platforms and rooms, maze chases), grid puzzles, tables and tracks, board games, card and dice games; and, still to come, claiming area, digging, remembered sequences and sliding board moves ([plan](../plan.md#v4-the-genres-still-missing)).
+- **Out until version 2:** anything that scrolls, first person, typed words and text adventures, team sports, fighting beyond Sparring (combos, specials).
+- **Frozen at 1.0:** every word in the schema. After 1.0 a change that breaks a file raises the language version and ships a stylesheet that upgrades older files; a new word does not.
+- **Targets at 1.0:** `xgecli` and `xgegui` on every backend, `engine-cpp` and `web-asm` for every game, `windows-cpp` and `web-js` for the games they write.
+- **Not needed for 1.0:** computer players for action games beyond those that ship, more backends, sound files.
+- **Why:** each task had added to the language and nothing said when it was whole. A finish line makes "what is missing" a list that ends, and freezing is what makes a version number worth having.
 
 ## Open
 

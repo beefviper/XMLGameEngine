@@ -15,11 +15,10 @@ What is next, and nothing else. This is the only list of work in the repository:
 
 ## Order of work
 
-One task at a time, top to bottom. [V1](#v1-say-what-version-1-is) is the author's, and the rest depend on it, so they start once it is answered. [F9](#f9-sound-files) waits on the author and can be done at any point.
+One task at a time, top to bottom, toward 1.0 as [the vision](designs/01-vision.md#version-1) defines it (V1, done). [F9](#f9-sound-files) waits on the author and can be done at any point.
 
 | Task | What | Size |
 |---|---|---|
-| [V1](#v1-say-what-version-1-is) | Say what version 1 is: genres, frozen vocabulary, targets | the author |
 | [V2](#v2-the-vocabulary-before-it-freezes) | The vocabulary before it freezes: unused words, file-shape changes | M |
 | [V3](#v3-a-language-version-on-every-game) | A language version on every game, and the first upgrade stylesheet | M |
 | [V4](#v4-the-genres-still-missing) | The genres version 1 still misses, a new original game each | L, in steps |
@@ -39,17 +38,6 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
 - **Sizes:** **S** under two hours, **M** half a day, **L** more than a day (split before starting). **A step marked "the author" stops for the author.**
 
 ## Tasks
-
-### V1. Say what version 1 is
-
-- **Why.** The plan had no finish line: every task so far added to the language, and nothing said when version 1 is whole. A definition turns "what are we missing?" into a list that ends.
-- **Steps.**
-  - [ ] **1. The author: the definition.** Agree or change this proposal, then it goes into [vision](designs/01-vision.md#version-1) and the root readme's status:
-    - **Genres in:** single-screen action (paddles, shooters, crossing, duels, platforms and rooms, maze chases), grid puzzles, tables and tracks, board games, card and dice games: all shipped. To add: [V4](#v4-the-genres-still-missing).
-    - **Genres out until version 2:** anything that scrolls, first person, typed words and text adventures, team sports, fighting beyond Sparring (combos, specials).
-    - **Frozen at 1.0:** every word in `games/xgedef.xsd`. After 1.0 a change that breaks a file raises the language version and ships an upgrade stylesheet ([V3](#v3-a-language-version-on-every-game)); adding words does not.
-    - **Targets at 1.0:** `xgecli` and `xgegui` on every backend, `engine-cpp` and `web-asm` for every game, `windows-cpp` and `web-js` for the games they write today.
-    - **Not needed for 1.0:** computer players for action games beyond what ships, more backends, sound files (F9 may land before or after).
 
 ### V2. The vocabulary before it freezes
 

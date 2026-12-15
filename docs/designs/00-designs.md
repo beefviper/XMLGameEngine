@@ -8,7 +8,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 
 | File | Topic | Status |
 |---|---|---|
-| [vision](01-vision.md) | What we want; declarative with triggers; the VGDL landscape; version 1 | Built; version 1 Open |
+| [vision](01-vision.md) | What we want; declarative with triggers; the VGDL landscape; what version 1 is | Built; version 1 Decided |
 | [file-format](02-file-format.md) | Why XML; attributes name, content computes; commands in groups | Built |
 | [arithmetic](03-arithmetic.md) | Text arithmetic and operation tags | Built |
 | [values-and-names](04-values-and-names.md) | `<random>`, values read when used, evaluation order, variables, names | Built; anchors Idea |

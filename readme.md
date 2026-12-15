@@ -68,7 +68,7 @@ Everything needed to run lands in `output/<Config>/`, so the folder can be copie
 
 ## Status
 
-Version 1 is non-scrolling games; a camera for scrolling ones is planned for version 2. What it cannot do yet is in [known limitations](docs/reference/limits.md).
+Version 1 is non-scrolling games: arcade, puzzles, tables and tracks, boards, cards and dice ([what version 1 is](docs/designs/01-vision.md#version-1)). Its vocabulary freezes at 1.0; a camera for scrolling games is planned for version 2. What it cannot do yet is in [known limitations](docs/reference/limits.md).
 
 ## Credits and licence
 
