@@ -2034,6 +2034,29 @@
           <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
         </xs:complexType>
       </xs:element>
+      <xs:element name="untouchable">
+        <xs:annotation>
+          <xs:documentation>
+            untouchable: the object running it, or object= every one of that
+            name or group, touches nothing and nothing touches it; still drawn
+            and moving
+          </xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="touchable">
+        <xs:annotation>
+          <xs:documentation><![CDATA[
+            touchable: its collisions on again, as written (one written <off />
+            too); one out of play stays out
+          ]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
+        </xs:complexType>
+      </xs:element>
       <xs:element name="trigger">
         <xs:complexType>
           <!-- with <here /> or <around /> and class=: the action of each piece of that class in those cells about the object running it, each once a press however the actions call one another -->

@@ -1621,16 +1621,15 @@ namespace xge
 			const std::string collisionsHere = where + " > <collisions>";
 			WrittenCollisionData collisionData = std::move(base);
 
-			// A <collisions> is on unless it says <off />; <lockstep /> adds to
-			// what an outer group said. The characters of its bitmap that touch,
-			// each <solid char>, and what it touches with, if not its picture,
-			// its <hitbox>es, replace an outer group's.
-			collisionData.enabled = true;
+			// A <collisions> is on unless it, or an outer group's, says <off />;
+			// <lockstep /> adds to what an outer group said too. The characters
+			// of its bitmap that touch, each <solid char>, and what it touches
+			// with, if not its picture, its <hitbox>es, replace an outer group's.
 			std::string solid;
 			std::vector<WrittenHitbox> hitboxes;
 			for (const auto& [tag, child] : Children(collisions))
 			{
-				if (tag == "off") { collisionData.enabled = false; }
+				if (tag == "off") { collisionData.off = true; }
 				else if (tag == "lockstep") { collisionData.lockstep = true; }
 				else if (tag == "type") { collisionData.type = readText(*child) == "pixel" ? CollisionType::Pixel : CollisionType::Box; }
 				else if (tag == "solid")
@@ -1647,6 +1646,7 @@ namespace xge
 			}
 			if (!solid.empty()) { collisionData.solid = solid; }
 			if (!hitboxes.empty()) { collisionData.hitboxes = std::move(hitboxes); }
+			collisionData.enabled = !collisionData.off;
 
 			return collisionData;
 		}

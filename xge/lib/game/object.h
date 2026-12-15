@@ -172,6 +172,9 @@ namespace xge
 	struct WrittenCollisionData
 	{
 		bool enabled{ false };
+		// <off />, here or in an outer group: on only once <touchable />,
+		// <fire> or a <reveal> turns them on.
+		bool off{ false };
 		bool lockstep{ false };
 		CollisionType type{ CollisionType::Box };
 

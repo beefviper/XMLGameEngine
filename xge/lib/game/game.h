@@ -566,6 +566,11 @@ namespace xge
 		// <despawn object="name" />: every object of that name or group.
 		void despawn(Name target);
 
+		// <untouchable />, <touchable />: the object's collisions off or on.
+		// One out of play stays out (its collisions come on with it).
+		void setTouchable(Object& object, bool on);
+		void setTouchable(Name target, bool on);
+
 		// Whether the objects of that name (or group) are all ones the file
 		// says do not exist at the start (<exists>false</exists>): what a
 		// <fire> or a <release> makes copies of, rather than taking from a

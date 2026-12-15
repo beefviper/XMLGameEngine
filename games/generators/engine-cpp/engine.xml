@@ -117,6 +117,8 @@
   <file>lib/verbs/reset.cpp</file>
   <file>lib/verbs/spawn.cpp</file>
   <file>lib/verbs/despawn.cpp</file>
+  <file>lib/verbs/untouchable.cpp</file>
+  <file>lib/verbs/touchable.cpp</file>
   <file>lib/verbs/fire.cpp</file>
   <file>lib/verbs/reveal.cpp</file>
   <file>lib/verbs/drop.cpp</file>

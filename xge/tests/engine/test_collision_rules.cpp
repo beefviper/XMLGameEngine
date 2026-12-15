@@ -411,3 +411,55 @@ TEST_CASE("a rule about a screen edge can hold conditions: it runs only while th
 	play.frames(5);
 	CHECK(hits() >= 4.0f);
 }
+
+TEST_CASE("<untouchable /> turns an object's collisions off and <touchable /> on; one out of play stays out", "[collision_rules][touchable]")
+{
+	// A wall the box drifts through while untouchable, and stops at once touchable.
+	const played::Scratch file(
+		played::box("wall", 100, 0, "<collisions />")
+		+ played::box("mover", 0, 0, "<velocity><x>0</x><y>0</y></velocity><collisions><collision object=\"wall\"><inc variable=\"mover.hits\" /></collision></collisions>"
+			"<actions><action name=\"ghost\"><untouchable /></action><action name=\"solid\"><touchable /></action></actions>"
+			"<variables><variable name=\"hits\">0</variable></variables>")
+		+ played::box("gone", 300, 300, "<collisions />"),
+		"<untouchable object=\"wall\" />",
+		"");
+	played::Played play(file.path);
+	Object& mover = play.get("mover");
+	Object& wall = play.get("wall");
+	REQUIRE(mover.collisionsOn);
+
+	play.tap(KeyCode::Space);   // the wall, by object=
+	CHECK_FALSE(wall.collisionsOn);
+	mover.position = wall.position;
+	play.frames(2);
+	CHECK(mover.variable.at("hits") == 0.0f);
+
+	play.game.setTouchable("wall", true);
+	play.frames(2);
+	CHECK(mover.variable.at("hits") > 0.0f);
+
+	// One out of play is not brought back by <touchable />.
+	Object& gone = play.get("gone");
+	gone.isVisible = false;
+	gone.collisionsOn = false;
+	play.game.setTouchable("gone", true);
+	CHECK_FALSE(gone.collisionsOn);
+}
+
+TEST_CASE("<off /> in a group holds for the collisions its members and inner groups write", "[collision_rules][touchable]")
+{
+	const played::Scratch file(
+		"<group name=\"ships\"><sprite><rectangle><width>10</width><height>10</height></rectangle></sprite>"
+		"<collisions><off /><collision edge=\"all\"><wrap /></collision></collisions>"
+		"<group name=\"left\"><position><x>10</x><y>10</y></position><collisions><collision object=\"ships\"><bounce /></collision></collisions>"
+		"<member name=\"one\" /></group>"
+		"<group name=\"right\"><position><x>100</x><y>10</y></position><member name=\"two\" /></group>"
+		"</group>",
+		"<touchable object=\"ships\" />");
+	played::Played play(file.path);
+	CHECK_FALSE(play.get("one").collisionsOn);
+	CHECK_FALSE(play.get("two").collisionsOn);
+	play.tap(KeyCode::Space);
+	CHECK(play.get("one").collisionsOn);
+	CHECK(play.get("two").collisionsOn);
+}

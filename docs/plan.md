@@ -8,7 +8,7 @@ What is next, and nothing else. This is the only list of work in the repository:
 
 ## Where things stand
 
-- **62 games** in `games/descriptions/`, every one an original: arcade, grid puzzles, tables and tracks, boards and cards ([the shipped games](reference/games.md)). Every game from a commercial original was replaced (G1, done).
+- **63 games** in `games/descriptions/`, every one an original: arcade, grid puzzles, tables and tracks, boards and cards ([the shipped games](reference/games.md)). Every game from a commercial original was replaced (G1, done).
 - **Generators:** `engine-cpp` and `web-asm` write every game; `windows-cpp` and `web-js` write 43 of them as plain code (A5, done to its scope: cards, the searched board games and the larger cell puzzles stay on `engine-cpp`, [generator](designs/40-generator.md)).
 - **Engine:** delta time, the C++ review, verbs a file each, parts in stores, windows on SFML, SDL2, raylib, GLFW, OpenGL, Vulkan, Win32 and Direct3D 9 to 12: all done.
 - **Version 1 is non-scrolling games.** A camera is [version 2](#a-camera-and-scrolling).
@@ -43,13 +43,13 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
 
 - **Why.** After 1.0 a word cannot change shape without an upgrade stylesheet, so whatever would change a file's shape is settled first.
 - **Steps.**
-  - **1. Words no game uses.** 18 words are in `kUnused` (`test_vocabulary.cpp`). The author: every word the schema has gets a game that uses it, new games where an old one would be bent to fit. `demo`, `press`, `release`, `seed` are V5's.
+  - **1. Words no game uses.** 18 words were in `kUnused` (`test_vocabulary.cpp`); `near`, `others` and `rise` are left besides V5's. The author: every word the schema has gets a game that uses it, new games where an old one would be bent to fit. `demo`, `press`, `release`, `seed` are V5's.
     - [x] **1a. A shooting gallery.** Tin Row (`tinrow.xml`): `<odd />`, `<image>`, `<margin>`, `<gap>`, `<other>`, `<absolute>`, `<remainder>`. Left: `<rise>`, likely Baseline's serve tossed up.
     - [ ] **1b. A herding game (M).** An original: a dog brings sheep into a pen; sheep follow the dog and stop short of it (`<chase>` with `<near>`), wolves come for the sheep, a barked sheep scatters the rest (`<others>`).
-    - [ ] **1c. A duel round a star (M).** An original two-ship duel in the pull of a star (`<pull>`), wrapping, a star that takes what falls in.
+    - [x] **1c. A duel round a star.** Sunwell (`sunwell.xml`): `<pull>`, `<off />`, `<untouchable />`, `<touchable />`.
     - [x] **1d. The whole screen.** F11 in every game toggles it, from an `<inputs>` beside the states that every state answers (the author's idea); `<fullscreen />` is also a command now.
-    - [ ] **1e. Pinball's frame rate (S).** Pinball asks for `<framerate>120</framerate>`, as its ball settles better on short steps.
-    - [ ] **1f. `<untouchable />` and `<touchable />` (M).** The author: games need to turn collisions off and on (a player slipping behind the scenery). Two self verbs with `object=`, and a game that uses them with `<off />`.
+    - [x] **1e. Pinball's frame rate.** `<framerate>120</framerate>`.
+    - [x] **1f. `<untouchable />` and `<touchable />`.** The author: games need to turn collisions off and on (a player slipping behind the scenery). Self verbs with `object=`; Sunwell phases out with them.
   - [ ] **2. Shapes that would break files later (M, the author picks).** Candidates found in the sweep, each of which changes how existing files are written if done after 1.0:
     - win and lose as first-class words, in place of each game's own end states ([states-and-conditions](designs/07-states-and-conditions.md));
     - a condition that holds once until it stops holding, in place of flag variables;
@@ -163,6 +163,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 - **Controllers** (the author's idea): [seats](reference/input.md#seats) are built; a person or the computer plays each. Left: a demo driving the step itself (see Demos above).
 - **xgegui's Qt window on Windows** (the author): slow and uneven on some games, docked more than popped out, while SFML2 and SDL2 play them smoothly. A readout of step, draw and paint times would show where it goes.
 - `Engine::handleKeyPressed`/`handleKeyReleased` are public only because the tests and `played.h` press keys through them; a test seam would let them go private.
+- **A replayed demo can be off by a hair:** Baseline's, recorded on seed 1 with F11 among the random keys, came back 0.0000001 px from the recording (`demos` long test, which now leaves F11 out). The replay is meant to be exact on its own steps.
 - Objects not shown (`isShown`) are left out of the swept collision pass in `play/frame.cpp`; a game with invisible things that collide would need them in it.
 
 ## Waiting for a look on Windows

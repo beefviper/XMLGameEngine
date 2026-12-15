@@ -75,3 +75,11 @@ Volley's rule: the paddle's middle sends the ball straight back, its ends at 45 
 - **Off a still surface, not a moving one.** Counting the other's velocity made two Cellar Pests beetles meeting fling each other. A moving surface is `<knock>`'s job.
 - **The pixel normal** (`pixelContactAt`): round the touch point, each side's solid pixels are measured for how they spread; the flattest is the surface. Otherwise middle to middle, which handles the end of a gun barrel.
 - Rejected: a normal written on the object, the gradient alone (a thin line gives none). Open: push-out along the normal.
+
+## Turning collisions off and on
+
+- **Wanted** (the author): a game turns an object's collisions off and on, as a player slips behind the scenery. Before, only `<die />` turned them off, taking the object out of play with them, and only `<fire>` turned a written `<off />` on.
+- **Chosen:** `<untouchable />` and `<touchable />`, the author's pick over `<collisions off />`/`on`: they say what the object becomes, as `<become>` does, and read in a rule. Bare, the object running it; `object=` a name or group, as `<despawn>`.
+- `<touchable />` never brings back an object out of play: in play is `<reveal>`'s and `<fire>`'s to say, and a touchable ghost would touch while not drawn.
+- **`<off />` holds for the inner `<collisions>`,** like `<lockstep />`: a group writing `<off />` with each member writing its own rules (Sunwell's ships) starts every member off. Before, any inner `<collisions>` turned them on again; no game wrote `<off />` then.
+- A bare `<reset />` is a new serve (where, how fast, which way), not looks or collisions, so Sunwell phases a ship out again beside it.

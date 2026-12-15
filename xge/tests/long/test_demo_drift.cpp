@@ -86,7 +86,8 @@ namespace
 	};
 
 	// Thirty seconds of `file` on random keys from `seed`, a key going down
-	// or up about one frame in twenty; Pause and Escape are left out.
+	// or up about one frame in twenty; Pause, Escape and F11 (the whole
+	// screen, nothing to a game without a window) are left out.
 	Recording record(const std::string& file, unsigned seed)
 	{
 		std::mt19937 pick(seed);
@@ -94,7 +95,7 @@ namespace
 		std::vector<xge::KeyCode> keys;
 		for (const xge::KeyCode key : played::keysOf(play.game))
 		{
-			if (key != xge::KeyCode::Pause && key != xge::KeyCode::Escape) { keys.push_back(key); }
+			if (key != xge::KeyCode::Pause && key != xge::KeyCode::Escape && key != xge::KeyCode::F11) { keys.push_back(key); }
 		}
 
 		Recording recording;

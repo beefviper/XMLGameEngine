@@ -1,0 +1,345 @@
+<!-- sunwell.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 15, 2026 -->
+
+<!--
+  Sunwell: two players, a ship each, falling round a small hot star. The
+  star pulls at everything, ships and torpedoes alike, so a ship left alone
+  swings round it, and a torpedo fired across the well bends in toward it.
+  Flying into the star, or being hit, is a point for the other player; the
+  ship comes back where it started. The first to five wins.
+
+  A ship can phase out three times a round: for a second and a half it is a
+  grey shadow that nothing touches, not the star, not a torpedo, not the
+  other ship. A ship that comes back starts phased out too.
+
+  Player one (cyan): A and D turn, W thrusts, F fires, S phases out.
+  Player two (magenta): Left and Right turn, Up thrusts, Right Shift fires,
+  Down phases out. Pause pauses.
+
+  How it is written:
+  * The ships are one group: the pull of the star (<pull>), the turning,
+    the thrust and the phasing are said once. Each player's ship is a group
+    inside it, giving its side, its heading, its colour, its torpedo and
+    who scores when it is hit.
+  * Phasing out is <untouchable />, and a timer on the grey look turns the
+    ship <touchable /> again. The ships' collisions are written <off />, so
+    a ship starts phased; a ship that is hit is put back (<reset />) and
+    phased out the same way.
+  * Each ship starts on a circle round the star at the speed that keeps it
+    there: the pull times the distance is the speed squared.
+  * Paused and the win screen draw the field still (<show state>).
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Sunwell">
+    <width>640</width>
+    <height>480</height>
+  </window>
+  <variables>
+    <variable name="margin">10</variable>
+    <variable name="pull">60</variable>
+    <!-- on a circle 200 across from the star's middle: the square root of 60 times 200 -->
+    <variable name="orbit">110</variable>
+    <variable name="turnrate">200</variable>
+    <variable name="thrustpower">150</variable>
+    <variable name="torpedospeed">300</variable>
+    <variable name="torpedolife">1.6</variable>
+    <variable name="phasetime">1.5</variable>
+    <variable name="wins">5</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>90</size><color>yellow</color></style>
+    <style name="prompt"><size>36</size><color>white</color></style>
+    <style name="keys"><size>22</size><color>cyan</color></style>
+    <style name="hud"><size>36</size><color>cyan</color></style>
+    <style name="small"><size>18</size><color>cyan</color></style>
+  </styles>
+  <objects>
+    <!-- two torpedoes each in the air at most, pulled by the star like everything else -->
+    <object name="torpedo">
+      <sprite><circle><radius>2</radius><color>cyan</color></circle></sprite>
+      <velocity><y><negate><value>torpedospeed</value></negate></y></velocity>
+      <pull object="star">pull</pull>
+      <most>2</most>
+      <collisions>
+        <collision edge="all"><wrap /></collision>
+        <collision object="star"><despawn /></collision>
+      </collisions>
+      <timers>
+        <timer><after>torpedolife</after><despawn /></timer>
+      </timers>
+    </object>
+    <object name="torpedo1" class="cyanshot" from="torpedo">
+      <collisions><collision class="magentaship"><despawn /></collision></collisions>
+    </object>
+    <object name="torpedo2" class="magentashot" from="torpedo">
+      <sprite><circle><radius>2</radius><color>magenta</color></circle></sprite>
+      <collisions><collision class="cyanship"><despawn /></collision></collisions>
+    </object>
+  </objects>
+  <states>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>SUNWELL</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-150</offset></centered></y></position>
+        </object>
+        <object name="help">
+          <sprite><text style="prompt"><content>two players round a star, the first to five</content><size>26</size></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
+        </object>
+        <group name="keys">
+          <rows>2</rows>
+          <padding><y>32</y></padding>
+          <sprite><text style="keys" /></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+          <row number="1"><sprite><text><content>cyan: a d turn, w thrust, f fires, s phases out</content></text></sprite></row>
+          <row number="2"><sprite><text><content>magenta: arrows, right shift fires, down phases out</content><color>magenta</color></text></sprite></row>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>120</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>num2</button><button>numpad2</button><people>2</people><push state="playing" /></input>
+      </inputs>
+    </state>
+    <state name="playing">
+      <objects>
+        <object name="star">
+          <sprite><circle><radius>16</radius><color>yellow</color></circle></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+          <collisions />
+        </object>
+        <group name="ships">
+          <sprite name="phased"><drawing from="phased" /></sprite>
+          <pull object="star">pull</pull>
+          <collisions>
+            <off />
+            <type>pixel</type>
+            <collision edge="all"><wrap /></collision>
+            <collision object="ships">
+              <bounce />
+              <play sound="bump" />
+            </collision>
+          </collisions>
+          <actions>
+            <action name="left"><turn direction="counterclockwise">turnrate</turn></action>
+            <action name="right"><turn direction="clockwise">turnrate</turn></action>
+            <action name="thrust">
+              <thrust>thrustpower</thrust>
+              <play sound="engine" />
+            </action>
+          </actions>
+          <variables>
+            <variable name="hits">0</variable>
+            <variable name="phases">3</variable>
+          </variables>
+          <timers>
+            <!-- phased out: touchable again a second and a half on -->
+            <timer sprite="phased">
+              <after>phasetime</after>
+              <touchable />
+              <become sprite="ship" />
+            </timer>
+          </timers>
+          <group name="cyan" class="cyanship">
+            <sprite name="ship"><drawing from="cyanship" /></sprite>
+            <position><x><subtract><value><window><x><center /></x></window></value><value>212</value></subtract></x><y><centered /></y></position>
+            <velocity><y><negate><value>orbit</value></negate></y></velocity>
+            <heading>0</heading>
+            <collisions>
+              <collision object="star">
+                <inc variable="ship2.hits" />
+                <play sound="boom" />
+                <reset />
+                <untouchable />
+                <become sprite="phased" />
+              </collision>
+              <collision class="magentashot">
+                <inc variable="ship2.hits" />
+                <play sound="boom" />
+                <reset />
+                <untouchable />
+                <become sprite="phased" />
+              </collision>
+            </collisions>
+            <actions>
+              <action name="fire"><fire object="torpedo1" /><play sound="fire" /></action>
+              <action name="phase">
+                <condition variable="phases">
+                  <above>0</above>
+                  <dec variable="ship1.phases" />
+                  <untouchable />
+                  <become sprite="phased" />
+                  <play sound="phase" />
+                </condition>
+              </action>
+            </actions>
+            <member name="ship1" />
+          </group>
+          <group name="magenta" class="magentaship">
+            <sprite name="ship"><drawing from="magentaship" /></sprite>
+            <position><x><add><value><window><x><center /></x></window></value><value>188</value></add></x><y><centered /></y></position>
+            <velocity><y>orbit</y></velocity>
+            <heading>180</heading>
+            <collisions>
+              <collision object="star">
+                <inc variable="ship1.hits" />
+                <play sound="boom" />
+                <reset />
+                <untouchable />
+                <become sprite="phased" />
+              </collision>
+              <collision class="cyanshot">
+                <inc variable="ship1.hits" />
+                <play sound="boom" />
+                <reset />
+                <untouchable />
+                <become sprite="phased" />
+              </collision>
+            </collisions>
+            <actions>
+              <action name="fire"><fire object="torpedo2" /><play sound="fire" /></action>
+              <action name="phase">
+                <condition variable="phases">
+                  <above>0</above>
+                  <dec variable="ship2.phases" />
+                  <untouchable />
+                  <become sprite="phased" />
+                  <play sound="phase" />
+                </condition>
+              </action>
+            </actions>
+            <member name="ship2" />
+          </group>
+        </group>
+        <object name="score1">
+          <sprite><text style="hud"><number>ship1.hits</number></text></sprite>
+          <position><x>margin</x><y>margin</y></position>
+        </object>
+        <object name="phases1">
+          <sprite><text style="small"><content>phase </content><number>ship1.phases</number></text></sprite>
+          <position><x>margin</x><y>50</y></position>
+        </object>
+        <object name="score2">
+          <sprite><text style="hud"><number>ship2.hits</number><color>magenta</color></text></sprite>
+          <position><x><right><offset>margin</offset></right></x><y>margin</y></position>
+        </object>
+        <object name="phases2">
+          <sprite><text style="small"><content>phase </content><number>ship2.phases</number><color>magenta</color></text></sprite>
+          <position><x><right><offset>margin</offset></right></x><y>50</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <seat number="1">
+          <input><button>a</button><button>pad.left</button><trigger object="ship1" action="left" /></input>
+          <input><button>d</button><button>pad.right</button><trigger object="ship1" action="right" /></input>
+          <input><button>w</button><button>pad.up</button><trigger object="ship1" action="thrust" /></input>
+          <input><button>f</button><button>lshift</button><button>pad.a</button><trigger object="ship1" action="fire" /></input>
+          <input><button>s</button><button>pad.down</button><button>pad.b</button><trigger object="ship1" action="phase" /></input>
+        </seat>
+        <seat number="2">
+          <input><button>left</button><button>pad.left</button><trigger object="ship2" action="left" /></input>
+          <input><button>right</button><button>pad.right</button><trigger object="ship2" action="right" /></input>
+          <input><button>up</button><button>pad.up</button><trigger object="ship2" action="thrust" /></input>
+          <input><button>rshift</button><button>rcontrol</button><button>pad.a</button><trigger object="ship2" action="fire" /></input>
+          <input><button>down</button><button>pad.down</button><button>pad.b</button><trigger object="ship2" action="phase" /></input>
+        </seat>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition object="ship1" variable="hits"><atleast>wins</atleast><push state="over" /></condition>
+        <condition object="ship2" variable="hits"><atleast>wins</atleast><push state="over" /></condition>
+      </conditions>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="winner">
+          <sprite name="cyan"><text style="banner"><content>CYAN WINS</content><color>cyan</color></text></sprite>
+          <sprite name="magenta"><text style="banner"><content>MAGENTA WINS</content><size>80</size><color>magenta</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
+        </object>
+        <object name="again">
+          <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>70</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input button="space"><reset /></input>
+      </inputs>
+      <conditions>
+        <condition object="ship2" variable="hits">
+          <atleast>wins</atleast>
+          <become object="winner" sprite="magenta" />
+        </condition>
+      </conditions>
+    </state>
+  </states>
+  <sounds>
+    <sound name="fire" wave="square">
+      <volume>0.2</volume>
+      <note pitch="1400" to="300">0.12</note>
+    </sound>
+    <sound name="boom" wave="noise">
+      <volume>0.45</volume>
+      <note pitch="700" to="40">0.6</note>
+    </sound>
+    <sound name="bump"><volume>0.15</volume><note pitch="C3">0.05</note></sound>
+    <sound name="phase" wave="sine">
+      <volume>0.3</volume>
+      <note pitch="200" to="900">0.3</note>
+    </sound>
+    <!-- the engines, while a ship thrusts -->
+    <sound name="engine" wave="noise">
+      <loop />
+      <volume>0.08</volume>
+      <note pitch="160">0.5</note>
+    </sound>
+  </sounds>
+  <pictures>
+    <!-- a ship: a dart pointing up, which turns with its heading -->
+    <drawing name="cyanship">
+      <line><from><x>10</x><y>0</y></from><to><x>19</x><y>22</y></to><color>cyan</color><thickness>2</thickness></line>
+      <line><from><x>19</x><y>22</y></from><to><x>10</x><y>17</y></to><color>cyan</color><thickness>2</thickness></line>
+      <line><from><x>10</x><y>17</y></from><to><x>1</x><y>22</y></to><color>cyan</color><thickness>2</thickness></line>
+      <line><from><x>1</x><y>22</y></from><to><x>10</x><y>0</y></to><color>cyan</color><thickness>2</thickness></line>
+    </drawing>
+    <drawing name="magentaship">
+      <line><from><x>10</x><y>0</y></from><to><x>19</x><y>22</y></to><color>magenta</color><thickness>2</thickness></line>
+      <line><from><x>19</x><y>22</y></from><to><x>10</x><y>17</y></to><color>magenta</color><thickness>2</thickness></line>
+      <line><from><x>10</x><y>17</y></from><to><x>1</x><y>22</y></to><color>magenta</color><thickness>2</thickness></line>
+      <line><from><x>1</x><y>22</y></from><to><x>10</x><y>0</y></to><color>magenta</color><thickness>2</thickness></line>
+    </drawing>
+    <!-- phased out: the same dart, a grey shadow -->
+    <drawing name="phased">
+      <line><from><x>10</x><y>0</y></from><to><x>19</x><y>22</y></to><color>darkgrey</color><thickness>2</thickness></line>
+      <line><from><x>19</x><y>22</y></from><to><x>10</x><y>17</y></to><color>darkgrey</color><thickness>2</thickness></line>
+      <line><from><x>10</x><y>17</y></from><to><x>1</x><y>22</y></to><color>darkgrey</color><thickness>2</thickness></line>
+      <line><from><x>1</x><y>22</y></from><to><x>10</x><y>0</y></to><color>darkgrey</color><thickness>2</thickness></line>
+    </drawing>
+  </pictures>
+</game>

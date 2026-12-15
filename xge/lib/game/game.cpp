@@ -378,6 +378,25 @@ namespace xge
 		stageChanged();
 	}
 
+	void Game::setTouchable(Object& object, bool on)
+	{
+		if (on && !(object.exists && object.isVisible)) { return; }
+		object.collisionsOn = on;
+	}
+
+	void Game::setTouchable(Name target, bool on)
+	{
+		const Name name = fullName(playerGroups.turnOwner(target));
+		for (auto& object : objects)
+		{
+			if (object.named(name)) { setTouchable(object, on); }
+		}
+		for (auto& object : spawned)
+		{
+			if (object.named(name)) { setTouchable(object, on); }
+		}
+	}
+
 	void Game::despawn(Name target)
 	{
 		// The name as written, or the end of a path (bomb for playing.bomb).

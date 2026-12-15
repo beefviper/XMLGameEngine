@@ -12,7 +12,7 @@
 </collisions>
 ```
 
-In order: `<off />` (no touches until a rule turns them on), `<lockstep />`, `<type>`, `<solid>`s, `<hitbox>`es, then the rules. Only objects in play with collisions on take part.
+In order: `<off />` (no touches until a [`<touchable />`](commands.md#in-and-out-of-play), `<fire>` or `<reveal>` turns them on; it holds for the `<collisions>` of members and inner groups too), `<lockstep />`, `<type>`, `<solid>`s, `<hitbox>`es, then the rules. Only objects in play with collisions on take part.
 
 ## Rules
 
