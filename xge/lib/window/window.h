@@ -64,6 +64,11 @@ namespace xge
 		// it.
 		virtual void setTitle(const std::string& title) { (void)title; }
 
+		// <fullscreen />: the window fills the screen, the game fitted in it,
+		// or goes back to the window it was. A window that is not a window
+		// of its own ignores it.
+		virtual void toggleFullscreen() {}
+
 		// Called once, right after the window is created (see Engine's
 		// constructor): makes every object's picture (rule 3 above) and clears
 		// Object::Drawn::visualDirty. Positions and sizes are already final: the

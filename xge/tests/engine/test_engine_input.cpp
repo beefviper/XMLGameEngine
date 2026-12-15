@@ -18,6 +18,7 @@
 // it.
 
 #include "copies.h"
+#include "scratch.h"
 #include "engine/engine.h"
 #include "file_text.h"
 #include "game/game.h"
@@ -45,8 +46,11 @@ namespace
 		bool isOpen() const override { return open; }
 		std::vector<std::pair<KeyCode, bool>> pollEvents() override { return std::exchange(queued, {}); }
 
+		void toggleFullscreen() override { ++fullscreenToggles; }
+
 		bool open{ true };
 		std::vector<std::pair<KeyCode, bool>> queued;
+		int fullscreenToggles{ 0 };
 	};
 
 	// brickbat.xml's <variable name="step">480</variable>.
@@ -268,6 +272,8 @@ TEST_CASE("every shipped game follows the shared key conventions", "[engine_inpu
 		// The keys and what they do, however they are laid out.
 		std::string packed = text;
 		std::erase_if(packed, [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; });
+		// F11 fills the screen, or goes back to a window, in every state.
+		CHECK(packed.find("<inputs><input><button>f11</button><fullscreen/></input></inputs><statename=") != std::string::npos);
 		const std::string pauseKeys = "<input><button>pause</button><button>pad1.start</button>";
 		if (text.find("<state name=\"paused\">") != std::string::npos)
 		{
@@ -277,6 +283,90 @@ TEST_CASE("every shipped game follows the shared key conventions", "[engine_inpu
 		++checked;
 	}
 	CHECK(checked >= 10);
+}
+
+TEST_CASE("F11 fills the screen, or goes back to a window, from every state", "[engine_input]")
+{
+	Game game{ "descriptions/brickbat.xml" };
+	auto scripted = std::make_unique<ScriptedWindow>();
+	ScriptedWindow& window = *scripted;
+	Engine engine(game, std::move(scripted));
+	const auto pressF11 = [&]
+	{
+		tap(engine, KeyCode::F11);
+		engine.update(xge::kSixtieth);
+	};
+
+	pressF11();
+	CHECK(window.fullscreenToggles == 1);
+	tap(engine, KeyCode::Num1);
+	REQUIRE(game.getCurrentState().name == "playing");
+	pressF11();
+	CHECK(window.fullscreenToggles == 2);
+	tap(engine, KeyCode::Pause);
+	REQUIRE(game.getCurrentState().name == "paused");
+	pressF11();
+	CHECK(window.fullscreenToggles == 3);
+	// Not asked again by a frame without the key.
+	engine.update(xge::kSixtieth);
+	CHECK(window.fullscreenToggles == 3);
+}
+
+TEST_CASE("A state's own input wins over one beside the states for the same button", "[engine_input]")
+{
+	struct Scratch
+	{
+		std::filesystem::path path{ scratchName("descriptions/shared_inputs_scratch.xml") };
+		~Scratch() { std::error_code ignored; std::filesystem::remove(path, ignored); }
+	} scratch;
+	const std::filesystem::path& path = scratch.path;
+	{
+		std::ofstream out(path);
+		out << R"(<game>
+  <window name="t"><width>200</width><height>100</height></window>
+  <variables><variable name="unused">0</variable></variables>
+  <states>
+    <objects>
+      <object name="status">
+        <sprite><rectangle><width>1</width><height>1</height><color>black</color></rectangle></sprite>
+        <position><x>0</x><y>0</y></position>
+        <variables><variable name="presses">0</variable></variables>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+      <input><button>space</button><inc variable="status.presses">1</inc></input>
+    </inputs>
+    <state name="first">
+      <shows><show object="status" /></shows>
+      <inputs><input><button>num1</button><push state="second" /></input></inputs>
+    </state>
+    <state name="second">
+      <shows><show object="status" /></shows>
+      <inputs><input><button>space</button><inc variable="status.presses">10</inc></input></inputs>
+    </state>
+  </states>
+</game>
+)";
+	}
+	{
+		Game game{ path.string() };
+		auto scripted = std::make_unique<ScriptedWindow>();
+		ScriptedWindow& window = *scripted;
+		Engine engine(game, std::move(scripted));
+		tap(engine, KeyCode::Space);
+		engine.update(xge::kSixtieth);
+		CHECK(game.object("status").variable.at("presses") == 1.0f);
+		tap(engine, KeyCode::Num1);
+		engine.update(xge::kSixtieth);
+		REQUIRE(game.getCurrentState().name == "second");
+		tap(engine, KeyCode::Space);
+		engine.update(xge::kSixtieth);
+		CHECK(game.object("status").variable.at("presses") == 11.0f);
+		tap(engine, KeyCode::F11);
+		engine.update(xge::kSixtieth);
+		CHECK(window.fullscreenToggles == 1);
+	}
 }
 
 TEST_CASE("The mouse of Crumbs sets off left as GET READY ends, or the way a key held through it asks", "[engine_input][crumbs]")

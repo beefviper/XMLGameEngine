@@ -9,7 +9,7 @@ Commands are sorted by what they need. Each place takes only the groups that mea
 | Group | Commands | Needs |
 |---|---|---|
 | changes | `inc`, `dec`, `set`, `copy`, `rank`, `play`, `silence`, `become`, `reveal`, `follow`, `shift`, `enter`, `reset`, `spawn`, `despawn object=`, `trigger`, `count`; for [holders](cards.md#holders) `send`, `distribute`, `order` | nothing: they name what they change |
-| flow | `push`, `pop`, `turns`, `pass`, `out`, `demo`, `undo` | the game's running order |
+| flow | `push`, `pop`, `turns`, `pass`, `out`, `demo`, `fullscreen`, `undo` | the game's running order |
 | self | `die`, `drop`, `move`, `reverse`, `stop`, `fire`, `despawn`; on cells `settle`, `slide`, `cycle`, `grow`, `split`, `pick`, `place`, [`put`](boards.md#pieces-put-not-moved); a hand's [`call`](cards.md#holders) | an object running it |
 | steering | `aim`, `chase`, `hunt`, `wander` | an object to steer |
 | touch | `carry`, `deflect`, `hole`, `knock`, `land`, `ride`; on cells `shove`, `merge`, `through` | another object touched |
@@ -132,6 +132,7 @@ The variable must belong to an object; one no object has stops the load. So does
 | `<trigger object="ship" action="fire" />` | runs an object's action as one press. On a group, each member. `from="normal"` only those showing that look (on a key, the look at the press). In an object's own places `object=` may be left out. In a key's input it may hold an [`<otherwise>`](input.md#keys). `class="square"` with [`<around />`](maps.md#pushing-merging-and-counting): those of the class in the cells round it |
 | `<alternate>`, `<pass />`, `<out />` | players taking turns, [each with a game of their own](states.md#alternating-games); `<pass />` also hands on a [players group](states.md#players-as-a-group)'s turn |
 | `<demo />` | plays the recorded [`<demo>`](states.md#attract-mode) |
+| `<fullscreen />` | the window fills the screen, the game fitted in it with bars beside, or goes back to the window it was. A window that is not one of its own (`none`, a picture) ignores it, and in a browser (`web-asm`) the browser's own F11 does it |
 | `<hold button="l" />` | a computer player holds that key |
 
 Actions that trigger one another in a circle stop the load, except through a trigger about the cells around, which reaches each piece once a press.

@@ -245,6 +245,7 @@ namespace xge
 		{
 			stopDemo();
 		}
+		if (game.takeFullscreenRequest()) { window->toggleFullscreen(); }
 		if (game.takeDemoRequest() && !demoPlaying && game.getDemo().recorded)
 		{
 			startDemo();

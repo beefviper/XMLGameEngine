@@ -1212,6 +1212,14 @@
     </xsl:if>
   </xsl:template>
 
+  <!-- Inputs beside the states: keys that fill the screen with the game, or
+       put it back in a window (program.xsl). -->
+  <xsl:template match="game/states/inputs" mode="covers">
+    <xsl:if test="@* or input[@* or *[not(self::button or self::fullscreen)] or not(fullscreen) or button[contains(., '.')]]">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'&lt;inputs&gt; in &lt;states&gt; other than keys to &lt;fullscreen /&gt;'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+
   <!-- The parts covered: the game, its window and numbers, its states of
        objects and groups (rectangles, blocks of them and texts), their
        rules, actions and keys, the seats and the computer's, the screens on

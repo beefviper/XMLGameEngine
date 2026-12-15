@@ -82,6 +82,9 @@
     <pattern name="straightflush"><run variable="worth">5</run><alike variable="suit">5</alike></pattern>
   </patterns>
   <states>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
     <state name="title">
       <objects>
         <object name="title">

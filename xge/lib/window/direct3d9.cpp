@@ -183,6 +183,11 @@ namespace xge
 		parts->frame.setTitle(title);
 	}
 
+	void Direct3D9Window::toggleFullscreen()
+	{
+		parts->frame.toggleFullscreen();
+	}
+
 	void Direct3D9Window::init(std::vector<Object>& objects)
 	{
 		for (auto& object : objects)

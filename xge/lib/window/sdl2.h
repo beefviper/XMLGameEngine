@@ -26,6 +26,7 @@ namespace xge
 		std::pair<int, int> position() const override;
 		void setPosition(int x, int y) override;
 		void setTitle(const std::string& title) override;
+		void toggleFullscreen() override;
 		void init(std::vector<Object>& objects) override;
 		std::vector<std::pair<KeyCode, bool>> pollEvents() override;
 		Controls controls() override;
@@ -50,6 +51,12 @@ namespace xge
 		SDL_Renderer* renderer{ nullptr };
 		// <window><scale>: window pixels to one of the game's.
 		float scale{ 1.0f };
+		int gameWidth{ 0 };
+		int gameHeight{ 0 };
+		bool fullscreen{ false };
+		// Fitted to the whole screen by toggleFullscreen: the renderer's
+		// logical size is the game's, which SDL letterboxes and scales.
+		bool fitted{ false };
 
 		// The pads opened so far (controls()), and whether SDL's game
 		// controller part started.

@@ -18,6 +18,7 @@ One `<game>` root, its children in this order (the schema enforces it):
   <keeps> ... </keeps>                 <!-- optional: what a new game passes over -->
   <states>                             <!-- title, playing, paused, game over ... -->
     <objects> ... </objects>           <!-- optional: what every state shares -->
+    <inputs> ... </inputs>             <!-- optional: keys every state answers -->
     <state> ... </state>
   </states>
   <sounds> ... </sounds>               <!-- optional: notes and music -->
@@ -211,7 +212,7 @@ Names are dotted, and every dot means "inside":
 | `<width>`, `<height>` | required | the game's size in pixels, plain whole numbers, 1 or more |
 | `<scale>` | 1 | each game pixel drawn this many window pixels across. Cellar Pests is 256 by 224 at `<scale>3</scale>`. The mouse is read back in game pixels |
 | `<background>` | `black` | a [colour](#colours) |
-| `<fullscreen />` | a window | the whole screen |
+| `<fullscreen />` | a window | starts on the whole screen; the [`<fullscreen />` command](commands.md#flow) goes to it and back |
 | `<framerate>` | 60 | the most frames a second, 1 or more. Each frame plays the time that passed, so the game's speed does not change with it; a slow game keeps 60 and steps on a timer |
 
 ## Variables

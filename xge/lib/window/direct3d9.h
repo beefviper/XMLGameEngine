@@ -33,6 +33,7 @@ namespace xge
 		std::pair<int, int> position() const override;
 		void setPosition(int x, int y) override;
 		void setTitle(const std::string& title) override;
+		void toggleFullscreen() override;
 		void init(std::vector<Object>& objects) override;
 		std::vector<std::pair<KeyCode, bool>> pollEvents() override;
 		Controls controls() override;

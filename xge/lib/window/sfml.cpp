@@ -24,9 +24,10 @@ namespace xge
 		const auto height = static_cast<unsigned int>(windowDesc.height);
 		const sf::VideoMode videoMode({ width * scale, height * scale });
 
-		const auto windowState = (windowDesc.fullscreen == "true") ? sf::State::Fullscreen : sf::State::Windowed;
-
-		window.create(videoMode, windowDesc.name, sf::Style::Default, windowState);
+		fullscreen = windowDesc.fullscreen == "true";
+		windowedSize = videoMode.size;
+		shownTitle = sf::String::fromUtf8(windowDesc.name.begin(), windowDesc.name.end());
+		window.create(videoMode, shownTitle, sf::Style::Default, fullscreen ? sf::State::Fullscreen : sf::State::Windowed);
 
 		if (!window.isOpen())
 		{
@@ -87,7 +88,31 @@ namespace xge
 
 	void SFMLWindow::setTitle(const std::string& title)
 	{
-		window.setTitle(sf::String::fromUtf8(title.begin(), title.end()));
+		shownTitle = sf::String::fromUtf8(title.begin(), title.end());
+		window.setTitle(shownTitle);
+	}
+
+	// SFML changes a window to the whole screen by making it again; the
+	// pictures, kept by the library, outlive it.
+	void SFMLWindow::toggleFullscreen()
+	{
+		if (!fullscreen)
+		{
+			windowedSize = window.getSize();
+			windowedAt = window.getPosition();
+		}
+		fullscreen = !fullscreen;
+		if (fullscreen)
+		{
+			window.create(sf::VideoMode::getDesktopMode(), shownTitle, sf::Style::Default, sf::State::Fullscreen);
+		}
+		else
+		{
+			window.create(sf::VideoMode(windowedSize), shownTitle, sf::Style::Default, sf::State::Windowed);
+			if (windowedAt) { window.setPosition(*windowedAt); }
+		}
+		window.setVerticalSyncEnabled(true);
+		fitView();
 	}
 
 	void SFMLWindow::init(std::vector<Object>& objects)

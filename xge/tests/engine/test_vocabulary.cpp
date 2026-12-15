@@ -72,7 +72,6 @@ namespace
 	const std::map<std::string, std::string> kUnused{
 		{ "demo", "a recorded game, and the verb that plays it: no game ships one until new ones are recorded on the real steps" },
 		{ "framerate", "a window's; 60 when left out" },
-		{ "fullscreen", "a window's whole screen; a window when left out" },
 		{ "near", "a chase that stops short" },
 		{ "off", "a <collisions> written but off until a rule turns it on; its pair is collisions on by default" },
 		{ "others", "a pronoun beside self: each of the rest, as a value (games use who=\"others\")" },

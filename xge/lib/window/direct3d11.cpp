@@ -296,6 +296,11 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv); }
 		parts->frame.setTitle(title);
 	}
 
+	void Direct3D11Window::toggleFullscreen()
+	{
+		parts->frame.toggleFullscreen();
+	}
+
 	void Direct3D11Window::init(std::vector<Object>& objects)
 	{
 		for (auto& object : objects)

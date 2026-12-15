@@ -95,10 +95,13 @@ namespace xge
 		}
 
 		Uint32 flags = SDL_WINDOW_SHOWN;
-		if (windowDesc.fullscreen == "true")
+		fullscreen = windowDesc.fullscreen == "true";
+		if (fullscreen)
 		{
 			flags |= SDL_WINDOW_FULLSCREEN;
 		}
+		gameWidth = static_cast<int>(windowDesc.width);
+		gameHeight = static_cast<int>(windowDesc.height);
 
 		scale = static_cast<float>(std::max(1, windowDesc.scale));
 		setPictureScale(scale);
@@ -185,6 +188,14 @@ namespace xge
 		SDL_SetWindowTitle(window, title.c_str());
 	}
 
+	void SDL2Window::toggleFullscreen()
+	{
+		fullscreen = !fullscreen;
+		SDL_SetWindowFullscreen(window, fullscreen ? static_cast<Uint32>(SDL_WINDOW_FULLSCREEN_DESKTOP) : 0u);
+		fitted = fullscreen;
+		SDL_RenderSetLogicalSize(renderer, fitted ? gameWidth : 0, fitted ? gameHeight : 0);
+	}
+
 	Controls SDL2Window::controls()
 	{
 		Controls controls;
@@ -199,6 +210,7 @@ namespace xge
 		controls.pointerInside = SDL_GetMouseFocus() == window;
 		controls.pointerX = static_cast<float>(x) / scale;
 		controls.pointerY = static_cast<float>(y) / scale;
+		if (fitted) { SDL_RenderWindowToLogical(renderer, x, y, &controls.pointerX, &controls.pointerY); }
 		controls.mouse = { (mouse & SDL_BUTTON(SDL_BUTTON_LEFT)) != 0, (mouse & SDL_BUTTON(SDL_BUTTON_RIGHT)) != 0, (mouse & SDL_BUTTON(SDL_BUTTON_MIDDLE)) != 0 };
 
 		if (!padsInitialized)
@@ -284,8 +296,8 @@ namespace xge
 	void SDL2Window::clear(const std::string& colorName)
 	{
 		const Color c = colorFromName(colorName);
-		// The game's pixels, scale window pixels each.
-		SDL_RenderSetScale(renderer, scale, scale);
+		// The game's pixels, scale window pixels each (or as many as fit).
+		if (!fitted) { SDL_RenderSetScale(renderer, scale, scale); }
 		SDL_SetRenderDrawColor(renderer, c.r, c.g, c.b, c.a);
 		SDL_RenderClear(renderer);
 	}

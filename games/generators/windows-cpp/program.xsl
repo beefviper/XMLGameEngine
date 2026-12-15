@@ -20,6 +20,10 @@
     </xsl:choose>
   </xsl:variable>
 
+  <!-- The keys that fill the screen with the game, or put it back in a
+       window (an input beside the states holding <fullscreen />). -->
+  <xsl:variable name="fullscreen-keys" select="/game/states/inputs/input[fullscreen]/button | /game/states/inputs/input[fullscreen]/@button" />
+
   <!-- What the window draws with: a Picture when it writes words too, the
        window itself when it draws boxes only. -->
   <xsl:variable name="texts-drawn" select="boolean($texts)" />
@@ -464,6 +468,38 @@ namespace
 	}
 </xsl:text>
     </xsl:if>
+    <xsl:if test="$fullscreen-keys">
+      <xsl:text>
+	// The game's own pixels as large as fit in the window, its proportions
+	// kept and the rest left as bars.
+	sf::View shown(sf::Vector2u windowSize)
+	{
+		sf::View view(sf::FloatRect({ 0, 0 }, { windowWidth, windowHeight }));
+		const float fit = std::min(static_cast&lt;float&gt;(windowSize.x) / windowWidth, static_cast&lt;float&gt;(windowSize.y) / windowHeight);
+		const sf::Vector2f part{ windowWidth * fit / static_cast&lt;float&gt;(windowSize.x), windowHeight * fit / static_cast&lt;float&gt;(windowSize.y) };
+		view.setViewport(sf::FloatRect({ (1 - part.x) / 2, (1 - part.y) / 2 }, part));
+		return view;
+	}
+
+	// The window made anew, the whole screen or the game's size again.
+	void reopen(sf::RenderWindow&amp; window, bool fullscreen)
+	{
+		const sf::VideoMode mode = fullscreen ? sf::VideoMode::getDesktopMode() : sf::VideoMode({ static_cast&lt;unsigned&gt;(windowWidth</xsl:text>
+      <xsl:if test="/game/window/scale"> * windowScale</xsl:if>
+      <xsl:text>), static_cast&lt;unsigned&gt;(windowHeight</xsl:text>
+      <xsl:if test="/game/window/scale"> * windowScale</xsl:if>
+      <xsl:text>) });
+		window.create(mode, </xsl:text>
+      <xsl:call-template name="string"><xsl:with-param name="text" select="$title" /></xsl:call-template>
+      <xsl:text>, sf::Style::Default, fullscreen ? sf::State::Fullscreen : sf::State::Windowed);
+		window.setView(shown(window.getSize()));
+		window.setFramerateLimit(</xsl:text>
+      <xsl:call-template name="framerate" />
+      <xsl:text>);
+		window.setKeyRepeatEnabled(false);
+	}
+</xsl:text>
+    </xsl:if>
     <xsl:text>}
 
 int main(</xsl:text>
@@ -540,6 +576,7 @@ int main(</xsl:text>
     </xsl:if>
     <xsl:if test="$texts-drawn"><xsl:text>&#9;Picture picture(window, font);&#10;</xsl:text></xsl:if>
     <xsl:if test="$uses-pads"><xsl:text>&#9;std::array&lt;std::array&lt;bool, 12&gt;, 2&gt; pads{};&#10;</xsl:text></xsl:if>
+    <xsl:if test="$fullscreen-keys"><xsl:text>&#9;bool fullscreen = false;&#10;</xsl:text></xsl:if>
     <xsl:text>	sf::Clock clock;
 	while (window.isOpen())
 	{
@@ -549,6 +586,17 @@ int main(</xsl:text>
 			if (const auto* key = event-&gt;getIf&lt;sf::Event::KeyPressed&gt;()) { game.key(key-&gt;code, true); }
 			if (const auto* key = event-&gt;getIf&lt;sf::Event::KeyReleased&gt;()) { game.key(key-&gt;code, false); }
 </xsl:text>
+    <xsl:if test="$fullscreen-keys">
+      <xsl:text>			if (const auto* key = event-&gt;getIf&lt;sf::Event::KeyPressed&gt;(); key &amp;&amp; </xsl:text>
+      <xsl:if test="count($fullscreen-keys) &gt; 1">(</xsl:if>
+      <xsl:for-each select="$fullscreen-keys">
+        <xsl:if test="position() &gt; 1"> || </xsl:if>
+        <xsl:text>key-&gt;code == sf::Keyboard::</xsl:text>
+        <xsl:call-template name="key-code"><xsl:with-param name="button" select="normalize-space(.)" /></xsl:call-template>
+      </xsl:for-each>
+      <xsl:if test="count($fullscreen-keys) &gt; 1">)</xsl:if>
+      <xsl:text>) { fullscreen = !fullscreen; reopen(window, fullscreen); }&#10;</xsl:text>
+    </xsl:if>
     <xsl:if test="$mouse-input[@axis = 'mouse.x']">
       <xsl:text>			if (const auto* moved = event-&gt;getIf&lt;sf::Event::MouseMoved&gt;()) { game.mouse(window.mapPixelToCoords(moved-&gt;position).x); }&#10;</xsl:text>
     </xsl:if>

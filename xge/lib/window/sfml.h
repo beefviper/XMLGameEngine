@@ -12,6 +12,7 @@
 #include <SFML/Graphics.hpp>
 
 #include <memory>
+#include <optional>
 #include <unordered_map>
 
 namespace xge
@@ -27,6 +28,7 @@ namespace xge
 		std::pair<int, int> position() const override;
 		void setPosition(int x, int y) override;
 		void setTitle(const std::string& title) override;
+		void toggleFullscreen() override;
 		void init(std::vector<Object>& objects) override;
 		std::vector<std::pair<KeyCode, bool>> pollEvents() override;
 		Controls controls() override;
@@ -47,6 +49,10 @@ namespace xge
 		};
 
 		sf::RenderWindow window;
+		sf::String shownTitle;
+		bool fullscreen{ false };
+		sf::Vector2u windowedSize;                // to go back to from the whole screen
+		std::optional<sf::Vector2i> windowedAt;   // none when it opened on the whole screen
 		sf::View view;  // the game's own pixels, placed in the window by fitView
 
 		void fitView();

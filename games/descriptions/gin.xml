@@ -80,6 +80,9 @@
     <pattern name="run"><run variable="rank">3</run><alike variable="suit">3</alike></pattern>
   </patterns>
   <states>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
     <state name="title">
       <objects>
         <object name="title">

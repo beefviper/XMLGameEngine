@@ -516,6 +516,11 @@ float4 ps(Shaded shaded) : SV_TARGET
 		parts->frame.setTitle(title);
 	}
 
+	void Direct3D12Window::toggleFullscreen()
+	{
+		parts->frame.toggleFullscreen();
+	}
+
 	void Direct3D12Window::init(std::vector<Object>& objects)
 	{
 		for (auto& object : objects)

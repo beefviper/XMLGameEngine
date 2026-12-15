@@ -2116,6 +2116,11 @@
           <xs:documentation><![CDATA[demo: the game's recorded <demo> plays, until a key is pressed]]></xs:documentation>
         </xs:annotation>
       </xs:element>
+      <xs:element name="fullscreen" type="emptyType">
+        <xs:annotation>
+          <xs:documentation>fullscreen: the window fills the screen, or goes back to the window it was</xs:documentation>
+        </xs:annotation>
+      </xs:element>
       <xs:element name="people" type="seatNumberType">
         <xs:annotation>
           <xs:documentation><![CDATA[people: how many seats people take, from the first; the computer plays any other a <computer seat> is written for]]></xs:documentation>
@@ -3802,6 +3807,16 @@
                 <xs:annotation>
                   <xs:documentation>the game's own objects, in play in every state that shows them</xs:documentation>
                 </xs:annotation>
+              </xs:element>
+              <xs:element name="inputs" minOccurs="0">
+                <xs:annotation>
+                  <xs:documentation>inputs every state answers, unless the state's own inputs use the same button or axis</xs:documentation>
+                </xs:annotation>
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="input" type="inputType" maxOccurs="unbounded" />
+                  </xs:sequence>
+                </xs:complexType>
               </xs:element>
               <xs:element name="state" maxOccurs="unbounded">
                 <xs:complexType>

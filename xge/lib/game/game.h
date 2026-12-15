@@ -456,6 +456,11 @@ namespace xge
 		void requestDemo(void) noexcept { demoAsked = true; }
 		bool takeDemoRequest(void) noexcept { return std::exchange(demoAsked, false); }
 
+		// <fullscreen />: asks for the window to fill the screen, or to go
+		// back; Engine, which has the window, does it.
+		void requestFullscreen(void) noexcept { fullscreenAsked = !fullscreenAsked; }
+		bool takeFullscreenRequest(void) noexcept { return std::exchange(fullscreenAsked, false); }
+
 		// <people>N</people>: the first N seats are people's, the others the
 		// computer's. One until a title says otherwise. A players group
 		// member's live `person` says whether its seat is a person's.
@@ -724,6 +729,7 @@ namespace xge
 		unsigned long resets = 0;
 		WrittenDemo demo;
 		bool demoAsked = false;
+		bool fullscreenAsked = false;
 		int people = 1;
 		float stepSeconds = kSixtieth;
 

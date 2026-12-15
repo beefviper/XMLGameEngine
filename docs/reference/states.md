@@ -8,7 +8,7 @@ A **state** is a mode of the game. Every game names its four the same: `title`, 
 
 ## States
 
-`<states>` holds, in order, the game's own `<objects>` (in play the whole game, in each state that shows them), then the states. The first state in the file is where the game starts. `name` is required; `from` copies an earlier state. Children, in this order:
+`<states>` holds, in order, the game's own `<objects>` (in play the whole game, in each state that shows them), the [keys every state answers](input.md#keys) (`<inputs>`), then the states. The first state in the file is where the game starts. `name` is required; `from` copies an earlier state. Children, in this order:
 
 | Element | What it does |
 |---|---|

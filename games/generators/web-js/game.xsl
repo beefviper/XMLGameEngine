@@ -23,6 +23,9 @@
 
   <!-- What the game has, and so what it is written with. -->
   <xsl:variable name="inputs" select="$states/inputs//input" />
+  <!-- The keys that fill the screen with the page, or put it back in a
+       window (an input beside the states holding <fullscreen />). -->
+  <xsl:variable name="fullscreen-keys" select="/game/states/inputs/input[fullscreen]/button | /game/states/inputs/input[fullscreen]/@button" />
   <!-- actions a key presses once, each a function: those that hop or fire -->
   <xsl:variable name="pressed" select="($everything/actions/action | $states/objects/group/actions/action)[count(. | $dice-actions | $dice-groups/actions/action) != count($dice-actions | $dice-groups/actions/action)][hop or fire or spawn or slide or drop or jump or ((set or become) and not(move) and @name = //input/trigger/@action)][not(@name = //input[@on = 'hold']/trigger/@action)] | $goers/actions/action[go] | $hoppers/actions/action[not(track)]" />
   <xsl:variable name="held-inputs" select="$inputs[trigger][not(trigger/@action = $pressed/@name)][count(ancestor::state[1] | $dice-state) != count($dice-state)]" />
@@ -3919,6 +3922,23 @@ addEventListener("blur", () =&gt; {
 	held.clear();
 });
 </xsl:text>
+    <xsl:if test="$fullscreen-keys">
+      <xsl:text>
+// The page fills the screen, or goes back to a window.
+const fullscreenKeys = new Set([</xsl:text>
+      <xsl:for-each select="$fullscreen-keys">
+        <xsl:if test="position() &gt; 1">, </xsl:if>
+        <xsl:call-template name="key-code"><xsl:with-param name="button" select="normalize-space(.)" /></xsl:call-template>
+      </xsl:for-each>
+      <xsl:text>]);
+addEventListener("keydown", (event) =&gt; {
+	if (!fullscreenKeys.has(event.code) || event.repeat) { return; }
+	event.preventDefault();
+	if (document.fullscreenElement) { document.exitFullscreen(); }
+	else { document.documentElement.requestFullscreen(); }
+});
+</xsl:text>
+    </xsl:if>
     <xsl:if test="$pointing">
       <xsl:text>
 // The mouse over the canvas, as the game's x and y.

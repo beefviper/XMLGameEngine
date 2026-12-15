@@ -110,6 +110,14 @@ namespace xge
 			fullscreen ? 0 : CW_USEDEFAULT, fullscreen ? 0 : CW_USEDEFAULT, frame.right - frame.left, frame.bottom - frame.top,
 			nullptr, nullptr, instance, this);
 		if (!window) { throw std::runtime_error(library + " could not make a window"); }
+		if (fullscreen)
+		{
+			// Back from the whole screen it is the game's size times its scale.
+			RECT framed{ 0, 0, static_cast<LONG>(width) * times, static_cast<LONG>(height) * times };
+			AdjustWindowRect(&framed, WS_OVERLAPPEDWINDOW, FALSE);
+			windowed.showCmd = SW_SHOWNORMAL;
+			windowed.rcNormalPosition = { 100, 100, 100 + framed.right - framed.left, 100 + framed.bottom - framed.top };
+		}
 		fitGame();
 	}
 
@@ -187,6 +195,24 @@ namespace xge
 		std::vector<std::pair<KeyCode, bool>> events;
 		events.swap(keys);
 		return events;
+	}
+
+	void Win32Window::toggleFullscreen()
+	{
+		const LONG_PTR style = GetWindowLongPtrW(window, GWL_STYLE);
+		if ((style & WS_POPUP) != 0)
+		{
+			SetWindowLongPtrW(window, GWL_STYLE, (style & ~static_cast<LONG_PTR>(WS_POPUP)) | WS_OVERLAPPEDWINDOW);
+			SetWindowPlacement(window, &windowed);
+			SetWindowPos(window, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
+			return;
+		}
+		GetWindowPlacement(window, &windowed);
+		MONITORINFO screen{ sizeof(MONITORINFO) };
+		GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTOPRIMARY), &screen);
+		SetWindowLongPtrW(window, GWL_STYLE, (style & ~static_cast<LONG_PTR>(WS_OVERLAPPEDWINDOW)) | WS_POPUP);
+		const RECT& whole = screen.rcMonitor;
+		SetWindowPos(window, HWND_TOP, whole.left, whole.top, whole.right - whole.left, whole.bottom - whole.top, SWP_FRAMECHANGED);
 	}
 
 	bool Win32Window::takeResized()

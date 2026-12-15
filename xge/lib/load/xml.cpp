@@ -3550,6 +3550,21 @@ namespace xge
 				}
 				writtenStates.push_back(readState(*state, stateLists, kit, gameNames));
 			}
+
+			// <inputs> beside the states: every state answers them, where its
+			// own do not take the same button or axis.
+			std::unique_ptr<XmlNode> sharedNode = findChild(&states, "inputs");
+			if (!sharedNode) { return; }
+			KeyBindings shared;
+			readInputs(*sharedNode, "<states> > <inputs>", shared);
+			for (WrittenState& writtenState : writtenStates)
+			{
+				for (std::size_t moment = 0; moment < keyMoments.size(); ++moment)
+				{
+					for (const auto& [button, commands] : shared.buttons[moment]) { writtenState.keyMaps()[moment]->try_emplace(button, commands); }
+				}
+				for (const auto& [axis, commands] : shared.axes) { writtenState.axes.try_emplace(axis, commands); }
+			}
 		}
 	}
 

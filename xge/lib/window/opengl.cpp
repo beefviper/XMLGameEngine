@@ -123,6 +123,19 @@ namespace xge
 		glfwSetWindowTitle(window, title.c_str());
 	}
 
+	// The screen takes the window's size, as when it opens fullscreen; back
+	// in a window, it is where it was.
+	void OpenGLWindow::toggleFullscreen()
+	{
+		if (glfwGetWindowMonitor(window))
+		{
+			glfwSetWindowMonitor(window, nullptr, windowedX, windowedY, width * scale, height * scale, GLFW_DONT_CARE);
+			return;
+		}
+		glfwGetWindowPos(window, &windowedX, &windowedY);
+		glfwSetWindowMonitor(window, glfwGetPrimaryMonitor(), 0, 0, width * scale, height * scale, GLFW_DONT_CARE);
+	}
+
 	void OpenGLWindow::init(std::vector<Object>& objects)
 	{
 		for (auto& object : objects)

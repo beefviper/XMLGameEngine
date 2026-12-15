@@ -62,6 +62,9 @@
     </style>
   </styles>
   <states>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
     <state name="title">
       <objects>
         <object name="title">

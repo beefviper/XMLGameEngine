@@ -76,6 +76,10 @@ namespace xge
 		void setPosition(int x, int y);
 		void setTitle(const std::string& title);
 
+		// The whole screen without a frame, or back to the framed window it
+		// was; WM_SIZE then fits the game (takeResized).
+		void toggleFullscreen();
+
 	private:
 		HWND window{ nullptr };
 		float width{ 1.0f };
@@ -84,6 +88,7 @@ namespace xge
 		Shown place{};
 		bool closeRequested{ false };
 		bool resized{ false };
+		WINDOWPLACEMENT windowed{ sizeof(WINDOWPLACEMENT) };   // the framed window to go back to
 		std::vector<std::pair<KeyCode, bool>> keys;
 
 		void fitGame();

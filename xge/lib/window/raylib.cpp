@@ -154,6 +154,12 @@ namespace xge
 		SetWindowTitle(title.c_str());
 	}
 
+	// The screen takes the window's size, as when it opens fullscreen.
+	void RaylibWindow::toggleFullscreen()
+	{
+		ToggleFullscreen();
+	}
+
 	void RaylibWindow::init(std::vector<Object>& objects)
 	{
 		for (auto& object : objects)

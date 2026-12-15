@@ -33,6 +33,16 @@ So remapping a key is one edit in one state, a key can do different things in di
   </trigger>
   ```
 - **Keys several states share** come with a state [`from=`](states.md#a-state-from-another) another: its own inputs go over the copied ones, key by key.
+- **Keys every state shares** are an `<inputs>` beside the states, after their `<objects>`. Every state answers them, unless its own inputs take the same button or axis. Every shipped game puts F11 there:
+
+  ```xml
+  <states>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title"> ... </state>
+  </states>
+  ```
 
 ## Seats
 

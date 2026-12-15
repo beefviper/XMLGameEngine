@@ -32,6 +32,7 @@ namespace xge
 		std::pair<int, int> position() const override;
 		void setPosition(int x, int y) override;
 		void setTitle(const std::string& title) override;
+		void toggleFullscreen() override;
 		void init(std::vector<Object>& objects) override;
 		std::vector<std::pair<KeyCode, bool>> pollEvents() override;
 		Controls controls() override;
@@ -56,6 +57,8 @@ namespace xge
 		int height{ 0 };
 		// <window><scale>: window pixels to one of the game's.
 		int scale{ 1 };
+		int windowedX{ 100 };   // where it goes back to from the whole screen
+		int windowedY{ 100 };
 
 		// Keys the GLFW callback has seen since pollEvents() last looked.
 		std::vector<std::pair<KeyCode, bool>> pendingKeys;

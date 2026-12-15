@@ -171,6 +171,9 @@
         <position><x><centered /></x><y><add><value><window><y><center /></y></window></value><value>60</value></add></y></position>
       </object>
     </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
     <state name="title">
       <objects>
         <object name="title">

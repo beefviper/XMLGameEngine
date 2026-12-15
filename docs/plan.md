@@ -47,8 +47,9 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
     - [x] **1a. A shooting gallery.** Tin Row (`tinrow.xml`): `<odd />`, `<image>`, `<margin>`, `<gap>`, `<other>`, `<absolute>`, `<remainder>`. Left: `<rise>`, likely Baseline's serve tossed up.
     - [ ] **1b. A herding game (M).** An original: a dog brings sheep into a pen; sheep follow the dog and stop short of it (`<chase>` with `<near>`), wolves come for the sheep, a barked sheep scatters the rest (`<others>`).
     - [ ] **1c. A duel round a star (M).** An original two-ship duel in the pull of a star (`<pull>`), wrapping, a star that takes what falls in.
-    - [ ] **1d. Settings (S).** Pinball asks for `<framerate>120</framerate>`, as its ball settles better on short steps; one game the author names starts `<fullscreen />`.
-    - [ ] **1e. `<off />` (the author).** Collisions written but off are turned on only by `<fire>`; no verb turns them on otherwise, so the word says less than its documentation. Either a game that fires a piece written `<off />`, or a word that turns them on.
+    - [x] **1d. The whole screen.** F11 in every game toggles it, from an `<inputs>` beside the states that every state answers (the author's idea); `<fullscreen />` is also a command now.
+    - [ ] **1e. Pinball's frame rate (S).** Pinball asks for `<framerate>120</framerate>`, as its ball settles better on short steps.
+    - [ ] **1f. `<untouchable />` and `<touchable />` (M).** The author: games need to turn collisions off and on (a player slipping behind the scenery). Two self verbs with `object=`, and a game that uses them with `<off />`.
   - [ ] **2. Shapes that would break files later (M, the author picks).** Candidates found in the sweep, each of which changes how existing files are written if done after 1.0:
     - win and lose as first-class words, in place of each game's own end states ([states-and-conditions](designs/07-states-and-conditions.md));
     - a condition that holds once until it stops holding, in place of flag variables;
@@ -170,6 +171,7 @@ What only eyes, ears or MSVC can check. Whoever lands a change that needs one ad
 
 - **Backgammon:** the stacks read well, the cursor frames a point, and a hit checker shows on the bar; the computer's turn is easy to follow.
 - **Five Dice:** the dice read well at their size, kept dice turn gold, the card's offers are easy to follow, and the two columns and the computer's turn read well.
+- **F11 on each window library:** the whole screen and back, the game fitted with bars, the mouse still right, on SFML, SDL2, raylib, OpenGL, Vulkan, the four Direct3Ds (Win32's part written blind), xgegui, and a `windows-cpp` game. Under Xvfb only SFML could be seen to change.
 - **The schema's documentation in an editor, not urgent:** hovering a tag in VS Code with the XML extension shows its sentence.
 
 ## Known untested

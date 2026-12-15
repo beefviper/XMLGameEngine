@@ -21,6 +21,9 @@
     <variable name="step">300</variable>
   </variables>
   <states>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
     <state name="playing">
       <objects>
         <object name="ball">

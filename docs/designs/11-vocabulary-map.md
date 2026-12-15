@@ -68,4 +68,4 @@ How often a word is used says little about its worth, with some fifty games writ
 | `shift object` | kept: moves where something is by an amount; `move` sets a held velocity |
 | `slow class` | kept: one walker slowed on a tile; a `surface` holds back everything gripping it |
 | `image` | kept: a picture file (a still background); `assets/paddle.jpg` serves its tests |
-| `absolute`, `negate`, `floor`, `remainder`, `odd`, `framerate`, `fullscreen`, `margin`, `gap`, `rise`, `near` | kept: each the pair or the inverse of a word in use, or a setting with a default |
+| `absolute`, `negate`, `floor`, `remainder`, `odd`, `framerate`, `margin`, `gap`, `rise`, `near` | kept: each the pair or the inverse of a word in use, or a setting with a default |

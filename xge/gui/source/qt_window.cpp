@@ -49,6 +49,14 @@ namespace xge
 		open = false;
 	}
 
+	// The application's window, the game's view in it, fills the screen.
+	void QtWindow::toggleFullscreen()
+	{
+		QWidget* top = view.window();
+		if (top->isFullScreen()) { top->showNormal(); }
+		else { top->showFullScreen(); }
+	}
+
 	void QtWindow::init(std::vector<Object>& objects)
 	{
 		for (auto& object : objects)

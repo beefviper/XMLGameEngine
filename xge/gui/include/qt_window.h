@@ -33,6 +33,7 @@ namespace xge
 
 		bool isOpen() const override;
 		void close() override;
+		void toggleFullscreen() override;
 		void init(std::vector<Object>& objects) override;
 		std::vector<std::pair<KeyCode, bool>> pollEvents() override;
 		Controls controls() override;

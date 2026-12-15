@@ -45,6 +45,9 @@
         <position><x><centered /></x><y><centered><offset>70</offset></centered></y></position>
       </object>
     </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
     <state name="title">
       <objects>
         <object name="title">

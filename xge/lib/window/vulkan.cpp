@@ -186,6 +186,10 @@ namespace xge
 		enum class Stage { Idle, Recording, Submitted };
 
 		GLFWwindow* window{ nullptr };
+		int windowedX{ 100 };   // where and how large it goes back to from the whole screen
+		int windowedY{ 100 };
+		int windowedWidth{ 0 };
+		int windowedHeight{ 0 };
 		float gameWidth{ 1.0f };
 		float gameHeight{ 1.0f };
 		bool resized{ false };
@@ -897,6 +901,8 @@ namespace xge
 			glfwTerminate();
 			throw std::runtime_error("GLFW could not make a Vulkan window");
 		}
+		p.windowedWidth = static_cast<int>(p.gameWidth) * times;
+		p.windowedHeight = static_cast<int>(p.gameHeight) * times;
 		glfwSetWindowUserPointer(p.window, &p);
 		glfwSetKeyCallback(p.window, &Parts::keyCallback);
 		glfwSetFramebufferSizeCallback(p.window, &Parts::sizeCallback);
@@ -952,6 +958,24 @@ namespace xge
 	void VulkanWindow::setTitle(const std::string& title)
 	{
 		glfwSetWindowTitle(parts->window, title.c_str());
+	}
+
+	// The whole screen at its own size, the game fitted in it as after a
+	// resize; back in a window, it is where and as large as it was.
+	void VulkanWindow::toggleFullscreen()
+	{
+		Parts& p = *parts;
+		if (glfwGetWindowMonitor(p.window))
+		{
+			glfwSetWindowMonitor(p.window, nullptr, p.windowedX, p.windowedY, p.windowedWidth, p.windowedHeight, GLFW_DONT_CARE);
+			return;
+		}
+		glfwGetWindowPos(p.window, &p.windowedX, &p.windowedY);
+		glfwGetWindowSize(p.window, &p.windowedWidth, &p.windowedHeight);
+		GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+		const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+		if (!mode) { return; }
+		glfwSetWindowMonitor(p.window, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
 	}
 
 	void VulkanWindow::init(std::vector<Object>& objects)
