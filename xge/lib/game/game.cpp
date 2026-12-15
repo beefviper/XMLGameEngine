@@ -421,7 +421,15 @@ namespace xge
 		{
 			for (Object& object : spawned)
 			{
-				if (object.exists) { objects.push_back(std::move(object)); }
+				if (object.exists)
+				{
+					// Where it is made is its place, not a move; but it came
+					// into play, so its touches are looked for even where
+					// neither it nor what it is made on moves.
+					object.remember();
+					object.before.isVisible = false;
+					objects.push_back(std::move(object));
+				}
 				else
 				{
 					letGoOwnPictures(object);

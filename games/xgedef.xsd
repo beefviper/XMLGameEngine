@@ -672,6 +672,7 @@
       </xs:documentation>
     </xs:annotation>
     <xs:choice minOccurs="0">
+      <xs:element name="cell" type="sheetCellType" />
       <xs:element name="circle">
         <xs:complexType>
           <xs:sequence>

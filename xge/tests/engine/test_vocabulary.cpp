@@ -67,25 +67,18 @@ namespace
 		return used;
 	}
 
-	// Words no game uses, and why each stays for now. The plan's R1 decides
-	// each: a game takes it up, or it goes from the schema and this list.
+	// Words no game uses, and why each stays for now. The plan decides
+	// each (plan V2): a game takes it up, or it goes from the schema and this list.
 	const std::map<std::string, std::string> kUnused{
-		{ "absolute", "an operation, beside sign and negate" },
 		{ "demo", "a recorded game, and the verb that plays it: no game ships one until new ones are recorded on the real steps" },
 		{ "framerate", "a window's; 60 when left out" },
 		{ "fullscreen", "a window's whole screen; a window when left out" },
-		{ "gap", "a picture sheet's, between its cells" },
-		{ "image", "a picture file as a sprite, such as a still background" },
-		{ "margin", "a picture sheet's, round its cells" },
 		{ "near", "a chase that stops short" },
-		{ "odd", "the pair of <even> in rows and columns" },
 		{ "off", "a <collisions> written but off until a rule turns it on; its pair is collisions on by default" },
-		{ "other", "a pronoun beside self: the object a rule touched, as a value (games use who=\"other\")" },
 		{ "others", "a pronoun beside self: each of the rest, as a value (games use who=\"others\")" },
 		{ "press", "a <demo>'s key going down" },
 		{ "pull", "one object drawn to another" },
 		{ "release", "a <demo>'s key coming up" },
-		{ "remainder", "an operation" },
 		{ "rise", "a live number, how fast the altitude changes" },
 		{ "seed", "a <demo>'s random numbers" },
 	};

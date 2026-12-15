@@ -91,6 +91,7 @@ All original games.
 | `pinball` | A or Left, D or Right flip; Space held then let go shoots | flippers that [swing about a pivot](pictures.md#turning-about-a-pivot) and lend the ball their speed; `windows-cpp` and `web-js` write it out |
 | `speedway` | player one W A S D, player two the arrows | a top-down race; cars with a heading and [`<grip>`](pictures.md#poses-mirror-grip-and-blinking); grass, sand and oil as [`<surface>`](pictures.md#surfaces)s; computer cars on paths; `windows-cpp` and `web-js` write it out |
 | `touchdown` | A/D or Left/Right turn, W or Up fires the engine | a pod drawn from [lines](pictures.md#lines) set down on pads, `pixel` collisions, fuel burnt by `<thrust burn>`; `windows-cpp` and `web-js` write it out |
+| `tinrow` | the mouse aims, the left button or Space shoots | a shooting gallery: shelves of tins sliding by [`<odd />` and `<even />` rows](objects.md#columns-and-rows), a painted [`<image>`](pictures.md#sprites) backdrop, tins cut from a [sheet](pictures.md#sheets) with a margin and a gap, a shot paying [`<other>`](format.md#pronouns)'s worth and more the nearer the middle (`<absolute>`), the shells of a load by `<remainder>` |
 
 ## Board games
 

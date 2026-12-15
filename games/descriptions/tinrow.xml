@@ -1,0 +1,308 @@
+<!-- tinrow.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 15, 2026 -->
+
+<!--
+  Tin Row: a shooting gallery at a night fair. Three shelves of tin
+  targets slide past under a striped awning, the top and bottom shelves one
+  way and the middle one the other: rabbits worth 10, stars 20, bottles 30.
+  Now and then a bell crosses above them, worth 50. You have ten loads of
+  six shots; a hit pays the target's worth and up to 10 more the nearer the
+  middle of it you hit. Knock down a whole rack and a new one is set up,
+  with 100 more.
+
+  The mouse aims, the left button or Space shoots; 1 starts, Pause pauses.
+
+  How it is written:
+  * The backdrop is a painted picture (<image>), and the targets are cut
+    from a sheet of four (gallerytargets.png) whose cells sit 2 pixels in
+    from its edge and 4 apart (<margin>, <gap>).
+  * The racks are one group of three rows. <odd /> rows slide right and
+    <even /> rows left, each row its own picture and worth, and every
+    target wraps round at the sides.
+  * The sight tracks the mouse on both axes. A shot is a pellet <spawn>ed
+    under it for a moment. The pellet's rule on a target reads what it hit
+    (<other>worth</other>, its x) to pay the worth, and the nearness bonus
+    is 10 less the <absolute> distance between the two middles, a fifth of
+    a pixel each, never below 0.
+  * The shells left in the load are a live number: six less the shots
+    fired, <remainder> six.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Tin Row">
+    <width>800</width>
+    <height>600</height>
+    <background>darkblue</background>
+  </window>
+  <variables>
+    <variable name="target">48</variable>
+    <variable name="shelf">100</variable>
+    <variable name="slide">90</variable>
+    <variable name="load">6</variable>
+    <variable name="loads">10</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>110</size><color>red</color></style>
+    <style name="prompt"><size>40</size></style>
+    <style name="help"><size>28</size><color>lightgrey</color></style>
+    <style name="hud"><size>40</size><color>gold</color></style>
+  </styles>
+  <objects>
+    <!-- the booth, painted -->
+    <object name="backdrop">
+      <sprite><image><path>assets/gallery.png</path></image></sprite>
+      <position><x>0</x><y>0</y></position>
+    </object>
+    <!-- a shot: there for a blink under the sight -->
+    <object name="pellet" class="shot">
+      <sprite><circle><radius>3</radius><color>white</color></circle></sprite>
+      <most>1</most>
+      <collisions>
+        <collision class="target">
+          <inc variable="status.score"><other>worth</other></inc>
+          <inc variable="status.score">
+            <largest>
+              <value>0</value>
+              <value>
+                <subtract>
+                  <value>10</value>
+                  <value>
+                    <divide>
+                      <value>
+                        <absolute>
+                          <value>
+                            <subtract>
+                              <value><add><value><self>x</self></value><value>3</value></add></value>
+                              <value><add><value><other>x</other></value><value><divide><value>target</value><value>2</value></divide></value></add></value>
+                            </subtract>
+                          </value>
+                        </absolute>
+                      </value>
+                      <value>5</value>
+                    </divide>
+                  </value>
+                </subtract>
+              </value>
+            </largest>
+          </inc>
+          <despawn />
+        </collision>
+      </collisions>
+      <timers>
+        <timer>
+          <after>0.08</after>
+          <despawn />
+        </timer>
+      </timers>
+    </object>
+  </objects>
+  <states>
+    <objects>
+      <object name="again">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>60</offset></centered></y></position>
+      </object>
+    </objects>
+    <state name="title">
+      <objects>
+        <object name="backdrop" />
+        <object name="title">
+          <sprite><text style="banner"><content>TIN ROW</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-120</offset></centered></y></position>
+        </object>
+        <group name="help">
+          <rows>3</rows>
+          <padding><y>36</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-20</offset></centered></y></position>
+          <row number="1"><sprite><text><content>rabbits 10, stars 20, bottles 30, the bell 50</content></text></sprite></row>
+          <row number="2"><sprite><text><content>ten loads of six; up to 10 more for a hit in the middle</content></text></sprite></row>
+          <row number="3"><sprite><text><content>the mouse aims, the left button or space shoots</content></text></sprite></row>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>110</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+      </inputs>
+    </state>
+    <state name="playing">
+      <objects>
+        <object name="backdrop" />
+        <object name="status">
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="shots">0</variable>
+            <variable name="racks">0</variable>
+            <variable name="shells" update="live">
+              <subtract>
+                <value>load</value>
+                <value><remainder><value>status.shots</value><value>load</value></remainder></value>
+              </subtract>
+            </variable>
+          </variables>
+        </object>
+        <object name="score">
+          <sprite><text style="hud"><number>status.score</number></text></sprite>
+          <position><x>30</x><y>520</y></position>
+        </object>
+        <object name="shells">
+          <sprite><text style="hud"><content>SHELLS</content><number>status.shells</number></text></sprite>
+          <position><x><right><offset>30</offset></right></x><y>520</y></position>
+        </object>
+        <!-- three shelves of tin, odd rows sliding right, even rows left -->
+        <group name="targets" class="target">
+          <columns>6</columns>
+          <rows>3</rows>
+          <padding><x>93</x><y><subtract><value>shelf</value><value>target</value></subtract></y></padding>
+          <sprite><cell sheet="tins"><column>1</column><row>1</row></cell></sprite>
+          <position><x>0</x><y>138</y></position>
+          <collisions>
+            <collision edge="horizontal"><wrap /></collision>
+            <collision class="shot">
+              <play sound="ping" />
+              <die />
+            </collision>
+          </collisions>
+          <row><odd /><velocity><x>slide</x></velocity></row>
+          <row><even /><velocity><x><negate><value>slide</value></negate></x></velocity></row>
+          <row number="1">
+            <variables><variable name="worth">10</variable></variables>
+          </row>
+          <row number="2">
+            <sprite><cell sheet="tins"><column>2</column><row>1</row></cell></sprite>
+            <variables><variable name="worth">20</variable></variables>
+          </row>
+          <row number="3">
+            <sprite><cell sheet="tins"><column>3</column><row>1</row></cell></sprite>
+            <variables><variable name="worth">30</variable></variables>
+          </row>
+        </group>
+        <!-- the bell: across the top now and then -->
+        <object name="bell" class="target">
+          <sprite><cell sheet="tins"><column>4</column><row>1</row></cell></sprite>
+          <position><x><negate><value>target</value></negate></x><y>72</y></position>
+          <velocity><x>160</x></velocity>
+          <waiting />
+          <collisions>
+            <collision edge="right"><die /></collision>
+            <collision class="shot">
+              <play sound="bell" />
+              <die />
+            </collision>
+          </collisions>
+          <variables><variable name="worth">50</variable></variables>
+        </object>
+        <object name="sight">
+          <sprite><bitmap from="sight" /></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+          <actions>
+            <action name="aimx"><track /></action>
+            <action name="aimy"><track /></action>
+            <action name="shoot">
+              <condition object="status" variable="shots"><below><multiply><value>load</value><value>loads</value></multiply></below>
+                <spawn object="pellet" />
+                <inc variable="status.shots" />
+                <play sound="shot" />
+              </condition>
+            </action>
+          </actions>
+        </object>
+      </objects>
+      <inputs>
+        <input axis="mouse.x"><trigger object="sight" action="aimx" /></input>
+        <input axis="mouse.y"><trigger object="sight" action="aimy" /></input>
+        <input><button>mouse.left</button><button>space</button><button>pad1.a</button><trigger object="sight" action="shoot" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <!-- a rack knocked down: a new one, and 100 -->
+        <condition object="targets">
+          <remaining>0</remaining>
+          <inc variable="status.racks" />
+          <inc variable="status.score">100</inc>
+          <play sound="rack" />
+          <reset object="targets" />
+        </condition>
+        <!-- the last shell fired, and its pellet gone -->
+        <condition object="status" variable="shots"><atleast><multiply><value>load</value><value>loads</value></multiply></atleast>
+          <condition class="shot"><remaining>0</remaining>
+            <push state="over" />
+          </condition>
+        </condition>
+      </conditions>
+      <timers>
+        <timer>
+          <every>9</every>
+          <reset object="bell" />
+          <reveal object="bell" />
+        </timer>
+      </timers>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>THAT'S ALL</content><color>gold</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="shot" wave="noise"><volume>0.4</volume><note pitch="C4">0.05</note></sound>
+    <sound name="ping"><note pitch="E6">0.06</note></sound>
+    <sound name="bell" wave="triangle"><decay>0.6</decay><note pitch="G5">0.6</note></sound>
+    <sound name="rack">
+      <note pitch="C5">0.08</note>
+      <note pitch="E5">0.08</note>
+      <note pitch="G5">0.08</note>
+      <note pitch="C6">0.16</note>
+    </sound>
+  </sounds>
+  <pictures>
+    <!-- four tins in a row: rabbit, star, bottle, bell -->
+    <sheet name="tins">
+      <path>assets/gallerytargets.png</path>
+      <cell><width>48</width><height>48</height></cell>
+      <margin>2</margin>
+      <gap>4</gap>
+    </sheet>
+    <!-- the sight: a ring with a dot -->
+    <bitmap name="sight">
+      <row>..***..</row>
+      <row>.*...*.</row>
+      <row>*.....*</row>
+      <row>*..*..*</row>
+      <row>*.....*</row>
+      <row>.*...*.</row>
+      <row>..***..</row>
+      <scale>3</scale>
+      <color>red</color>
+    </bitmap>
+  </pictures>
+</game>

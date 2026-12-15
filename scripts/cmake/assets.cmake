@@ -78,7 +78,8 @@ set(data_xml
 	"games/descriptions/mossworm.xml"
 	"games/descriptions/crates.xml"
 	"games/descriptions/doubles.xml"
-	"games/descriptions/minefield.xml")
+	"games/descriptions/minefield.xml"
+	"games/descriptions/tinrow.xml")
 
 set(data_assets
 	"games/assets/tuffy.ttf"
@@ -86,7 +87,9 @@ set(data_assets
 	"games/assets/pressstart2p-ofl.txt"
 	"games/assets/paddle.jpg"
 	"games/assets/cards.png"
-	"games/assets/prismsheet.svg")
+	"games/assets/prismsheet.svg"
+	"games/assets/gallery.png"
+	"games/assets/gallerytargets.png")
 
 # The stylesheets xgecli --generate runs, a folder per target (generate.cpp).
 set(data_generators

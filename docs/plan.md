@@ -8,7 +8,7 @@ What is next, and nothing else. This is the only list of work in the repository:
 
 ## Where things stand
 
-- **61 games** in `games/descriptions/`, every one an original: arcade, grid puzzles, tables and tracks, boards and cards ([the shipped games](reference/games.md)). Every game from a commercial original was replaced (G1, done).
+- **62 games** in `games/descriptions/`, every one an original: arcade, grid puzzles, tables and tracks, boards and cards ([the shipped games](reference/games.md)). Every game from a commercial original was replaced (G1, done).
 - **Generators:** `engine-cpp` and `web-asm` write every game; `windows-cpp` and `web-js` write 43 of them as plain code (A5, done to its scope: cards, the searched board games and the larger cell puzzles stay on `engine-cpp`, [generator](designs/40-generator.md)).
 - **Engine:** delta time, the C++ review, verbs a file each, parts in stores, windows on SFML, SDL2, raylib, GLFW, OpenGL, Vulkan, Win32 and Direct3D 9 to 12: all done.
 - **Version 1 is non-scrolling games.** A camera is [version 2](#a-camera-and-scrolling).
@@ -44,7 +44,7 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
 - **Why.** After 1.0 a word cannot change shape without an upgrade stylesheet, so whatever would change a file's shape is settled first.
 - **Steps.**
   - **1. Words no game uses.** 18 words are in `kUnused` (`test_vocabulary.cpp`). The author: every word the schema has gets a game that uses it, new games where an old one would be bent to fit. `demo`, `press`, `release`, `seed` are V5's.
-    - [ ] **1a. A shooting gallery (M).** An original fairground game: rows of tin targets sliding opposite ways (`<odd />` and `<even />` rows), clay discs thrown up with an `<altitude>` `<rise>` and a shadow, a sight on the mouse, a painted backdrop (`<image>`), targets cut from a sheet laid out with a `<margin>` and `<gap>`, a shot paying the target's own worth (`<other>`), more the nearer the middle (`<absolute>`), a reload every six shots (`<remainder>`).
+    - [x] **1a. A shooting gallery.** Tin Row (`tinrow.xml`): `<odd />`, `<image>`, `<margin>`, `<gap>`, `<other>`, `<absolute>`, `<remainder>`. Left: `<rise>`, likely Baseline's serve tossed up.
     - [ ] **1b. A herding game (M).** An original: a dog brings sheep into a pen; sheep follow the dog and stop short of it (`<chase>` with `<near>`), wolves come for the sheep, a barked sheep scatters the rest (`<others>`).
     - [ ] **1c. A duel round a star (M).** An original two-ship duel in the pull of a star (`<pull>`), wrapping, a star that takes what falls in.
     - [ ] **1d. Settings (S).** Pinball asks for `<framerate>120</framerate>`, as its ball settles better on short steps; one game the author names starts `<fullscreen />`.

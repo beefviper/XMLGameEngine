@@ -88,6 +88,7 @@ add_executable(xgetest
 	"xge/tests/games/test_cometrun.cpp"
 	"xge/tests/games/test_sparring.cpp"
 	"xge/tests/games/test_embers.cpp"
+	"xge/tests/games/test_tinrow.cpp"
 	"xge/tests/engine/test_cells.cpp"
 	"xge/tests/engine/test_puzzles.cpp"
 	"xge/tests/games/test_hedgehop.cpp"
