@@ -910,6 +910,9 @@ namespace xge
 	{
 		// Each tick the step owes is a move of its own, with its own touches,
 		// one after another. By index: a move can spawn, and the list grow.
+		// A speed far past any map (a damaged file's billion cells a second)
+		// would step without end: past this many in a frame, the rest is let go.
+		constexpr int mostStepsAFrame = 256;
 		const auto counts = [&](std::size_t i) { return objects[i].exists && isShown(objects[i]) && !awayFromHome(objects[i]); };
 		for (std::size_t i = 0; i < objects.size(); ++i)
 		{
@@ -917,8 +920,10 @@ namespace xge
 			if (place(objects[i]).going)
 			{
 				placeFor(objects[i]).goWait -= seconds;
+				int steps = 0;
 				while (counts(i) && place(objects[i]).going && place(objects[i]).goWait <= kTimeSlack)
 				{
+					if (++steps > mostStepsAFrame) { placeFor(objects[i]).goWait = place(objects[i]).goEvery; break; }
 					placeFor(objects[i]).goWait += place(objects[i]).goEvery;
 					const Vector2f step = stepToward(place(objects[i]).goWay, 1.0f);
 					cellMapping.stepCells(objects[i], whole(step.x), whole(step.y));
@@ -926,8 +931,10 @@ namespace xge
 			}
 			if (!counts(i) || !cellPart(objects[i]).held) { continue; }
 			cellPartFor(objects[i]).heldWait -= seconds;
+			int steps = 0;
 			while (counts(i) && cellPartFor(objects[i]).held && cellPartFor(objects[i]).heldWait <= kTimeSlack)
 			{
+				if (++steps > mostStepsAFrame) { cellPartFor(objects[i]).heldWait = cellPartFor(objects[i]).heldEvery; break; }
 				cellPartFor(objects[i]).heldWait += cellPartFor(objects[i]).heldEvery;
 				const Vector2f step = stepToward(cellPart(objects[i]).heldWay, 1.0f);
 				cellMapping.stepCells(objects[i], whole(step.x), whole(step.y));
