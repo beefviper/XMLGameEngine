@@ -86,11 +86,12 @@ namespace xge
 		const Command& current = doer.pressed ? now(command, made, doer.self, doer.other) : shapeOf(command);
 
 		// A condition in an action: its commands while it holds, up to one
-		// refused.
+		// refused; else the next case's.
 		if (const auto* when = std::get_if<CmdWhen>(&current))
 		{
-			if (!when->body || !when->body->test || !game.testHolds(*when->body->test, doer.self, doer.other)) { return true; }
-			for (const Command& inner : when->body->commands)
+			if (!when->body || !when->body->test) { return true; }
+			const bool holds = game.testHolds(*when->body->test, doer.self, doer.other);
+			for (const Command& inner : holds ? when->body->commands : when->body->otherwise)
 			{
 				if (!run(inner, doer)) { break; }
 			}

@@ -485,18 +485,21 @@ namespace xge
 					}
 				}
 			}
-			// Its actions' conditions, tests about itself.
-			std::function<void(std::vector<Command>&, const std::string&)> tests = [&](std::vector<Command>& list, const std::string& here)
-			{
-				for (Command& command : list)
-				{
-					auto* when = std::get_if<CmdWhen>(&command);
-					if (!when || !when->body) { continue; }
-					when->body->test = makeTest(*when->body->written, here + " > <condition>", here, objects);
-					tests(when->body->commands, here + " > <condition>");
-				}
-			};
-			for (auto& [name, list] : object->kind->action) { tests(list, "object '" + writtenObject.name + "' > <action name=\"" + name + "\">"); }
+			// Its actions' and timers' conditions, tests about itself.
+			for (auto& [name, list] : object->kind->action) { makeWhenTests(list, "object '" + writtenObject.name + "' > <action name=\"" + name + "\">", objects); }
+			for (Timer& timer : object->kind->timers) { makeWhenTests(timer.commands, "object '" + writtenObject.name + "' > <timer>", objects); }
+		}
+	}
+
+	void Evaluator::makeWhenTests(std::vector<Command>& list, const std::string& here, const std::vector<Object>& objects)
+	{
+		for (Command& command : list)
+		{
+			auto* when = std::get_if<CmdWhen>(&command);
+			if (!when || !when->body) { continue; }
+			when->body->test = makeTest(*when->body->written, here + " > <condition>", here, objects);
+			makeWhenTests(when->body->commands, here + " > <condition>", objects);
+			makeWhenTests(when->body->otherwise, here, objects);
 		}
 	}
 
@@ -576,6 +579,7 @@ namespace xge
 			refuseKeysOfOthers(state, where);
 
 			state.timers = processTimers(writtenState.timers, where);
+			for (Timer& timer : state.timers) { makeWhenTests(timer.commands, where + " > <timer>", objects); }
 
 			for (const WrittenScene& writtenScene : writtenState.scenes)
 			{
@@ -604,6 +608,7 @@ namespace xge
 					scene.conditions.push_back(makeCondition(writtenCondition, sceneWhere, sceneWhere, writtenState.name, objects));
 				}
 				scene.timers = processTimers(writtenScene.timers, sceneWhere);
+				for (Timer& timer : scene.timers) { makeWhenTests(timer.commands, sceneWhere + " > <timer>", objects); }
 				state.scenes.push_back(std::move(scene));
 			}
 
@@ -1235,6 +1240,7 @@ namespace xge
 					body->written = each.test;
 					commandValues = false;
 					body->commands = processCommands(each.test->commands, where + " > <condition>");
+					body->otherwise = processCommands(each.test->unheld, where);
 					commandValues = true;
 					commands.push_back(CmdWhen{ std::move(body) });
 					continue;

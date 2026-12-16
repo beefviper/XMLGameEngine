@@ -341,12 +341,17 @@ namespace xge
 				retarget(check);
 				now->body->test = std::move(check);
 				whens(was->body->commands, now->body->commands);
+				whens(was->body->otherwise, now->body->otherwise);
 			}
 		};
 		for (auto& [actionName, list] : made.kind->action)
 		{
 			if (!namedIt) { break; }
 			if (const auto found = original.kind->action.find(actionName); found != original.kind->action.end()) { whens(found->second, list); }
+		}
+		for (std::size_t t = 0; namedIt && t < made.kind->timers.size() && t < original.kind->timers.size(); ++t)
+		{
+			whens(original.kind->timers[t].commands, made.kind->timers[t].commands);
 		}
 
 		made.copyOf = original.name;

@@ -160,7 +160,9 @@ namespace xge
 				// at most once a press (Game::triggerAbout).
 				if (const auto* when = std::get_if<CmdWhen>(&command); when && when->body)
 				{
-					for (const Command& inner : when->body->commands)
+					std::vector<Command> both = when->body->commands;
+					both.insert(both.end(), when->body->otherwise.begin(), when->body->otherwise.end());
+					for (const Command& inner : both)
 					{
 						const auto* nested = std::get_if<CmdTriggerAction>(&shapeOf(inner));
 						if (nested && !nested->place.any()) { checkTriggerLoop(objects, nested->object, nested->action, path, where); }
@@ -184,9 +186,13 @@ namespace xge
 			{
 				const std::string tag = tagOf(command);
 				// A condition's commands go where it is.
-				if (const auto* when = std::get_if<CmdWhen>(&command); when && place == Place::Action)
+				if (const auto* when = std::get_if<CmdWhen>(&command))
 				{
-					if (when->body) { checkPlace(when->body->commands, place, where + " > <condition>"); }
+					if (when->body)
+					{
+						checkPlace(when->body->commands, place, where + " > <condition>");
+						checkPlace(when->body->otherwise, place, where);
+					}
 					continue;
 				}
 				const Form* form = formOf(command);
@@ -379,6 +385,7 @@ namespace xge
 				{
 					checkCommand(inner, { checking.states, checking.objects, checking.sounds, checking.paths, checking.styles, checking.wanted, inside, checking.parts });
 				}
+				for (const Command& inner : when->body->otherwise) { checkCommand(inner, checking); }
 				return;
 			}
 			const Verb* verb = verbOf(command);
@@ -716,7 +723,11 @@ namespace xge
 				{
 					if (const auto* when = std::get_if<CmdWhen>(&command))
 					{
-						if (when->body) { ownLooks(when->body->commands, self, where + " > <condition>"); }
+						if (when->body)
+						{
+							ownLooks(when->body->commands, self, where + " > <condition>");
+							ownLooks(when->body->otherwise, self, where);
+						}
 						continue;
 					}
 					const auto* become = std::get_if<CmdBecome>(&shapeOf(command));

@@ -364,6 +364,7 @@ namespace xge
 						conditions(one, context);
 						*command.test = std::move(one.front());
 						this->commands(command.test->commands, context);
+						this->commands(command.test->unheld, context);
 					}
 				}
 			}

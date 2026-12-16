@@ -191,7 +191,7 @@ A condition holds conditions after its test.
 
 The case is chosen before `<first>` runs, so what `<first>` changes does not choose it. A condition holding no conditions writes its commands directly. In `<computer>`, where every condition that holds counts, one holding conditions may have a `<first>` but no `<otherwise>`.
 
-They nest to any depth. One with no `<first>` or `<otherwise>`, none of whose conditions holds, lets the next condition be checked.
+They nest to any depth. One with no `<first>` or `<otherwise>`, none of whose conditions holds, lets the next condition be checked. A condition holding conditions may test nothing itself: it then only chooses the first of them that holds. Actions and timers hold conditions the same way ([commands](commands.md#conditions-in-an-action-or-a-timer)).
 
 ### Once: on=
 

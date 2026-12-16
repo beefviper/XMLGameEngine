@@ -15,7 +15,7 @@
 </timers>
 ```
 
-A `<timer>` goes off `<every>` so many seconds, again and again, or once `<after>` that long, and runs the commands after it.
+A `<timer>` goes off `<every>` so many seconds, again and again, or once `<after>` that long, and runs the commands after it. Among them a [`<condition>`](commands.md#conditions-in-an-action-or-a-timer) runs its commands only while it holds.
 
 - **Whose clock.** An object's timers (a group's are every member's) count while it is in play; a state's while it is current; a scene's while it is current. So a pause stops them.
 - **Starting over.** A reset starts a timer over, and so does its object coming back into play (revealed, or a new copy fired or spawned). A push starts a state's timers over, so a state that pops itself after a while says `<after>`; a pop back lets them carry on.

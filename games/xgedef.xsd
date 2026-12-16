@@ -2850,13 +2850,66 @@
   </xs:simpleType>
   <xs:complexType name="actionConditionType">
     <xs:annotation>
-      <xs:documentation>A condition in an action: a test, then the action's commands it runs while it holds.</xs:documentation>
+      <xs:documentation><![CDATA[A condition in an action: a test, then the action's commands it runs while it holds. One holding conditions runs as a state's does: <first> as soon as
+        it holds, then the first of its conditions that holds, else its <otherwise>.]]></xs:documentation>
     </xs:annotation>
     <xs:sequence minOccurs="0">
       <xs:group ref="conditionHead" minOccurs="0" />
-      <xs:group ref="actionCommands" minOccurs="0" maxOccurs="unbounded" />
+      <xs:choice>
+        <xs:sequence>
+          <xs:element name="first" type="actionConditionTypeCommands" minOccurs="0" />
+          <xs:element name="condition" type="actionConditionType" maxOccurs="unbounded" />
+          <xs:element name="otherwise" type="actionConditionTypeCommands" minOccurs="0" />
+        </xs:sequence>
+        <xs:group ref="actionCommands" minOccurs="0" maxOccurs="unbounded" />
+      </xs:choice>
     </xs:sequence>
     <xs:attributeGroup ref="conditionAttributes" />
+  </xs:complexType>
+  <xs:complexType name="actionConditionTypeCommands">
+    <xs:group ref="actionCommands" minOccurs="0" maxOccurs="unbounded" />
+  </xs:complexType>
+  <xs:complexType name="objectTimerConditionType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[A condition in an object's timer: a test about the object itself (unless it names another), then the timer's commands it runs while it holds. One holding conditions runs as a state's does: <first> as soon as
+        it holds, then the first of its conditions that holds, else its <otherwise>.]]></xs:documentation>
+    </xs:annotation>
+    <xs:sequence minOccurs="0">
+      <xs:group ref="conditionHead" minOccurs="0" />
+      <xs:choice>
+        <xs:sequence>
+          <xs:element name="first" type="objectTimerConditionTypeCommands" minOccurs="0" />
+          <xs:element name="condition" type="objectTimerConditionType" maxOccurs="unbounded" />
+          <xs:element name="otherwise" type="objectTimerConditionTypeCommands" minOccurs="0" />
+        </xs:sequence>
+        <xs:group ref="objectTimeCommands" minOccurs="0" maxOccurs="unbounded" />
+      </xs:choice>
+    </xs:sequence>
+    <xs:attributeGroup ref="conditionAttributes" />
+  </xs:complexType>
+  <xs:complexType name="objectTimerConditionTypeCommands">
+    <xs:group ref="objectTimeCommands" minOccurs="0" maxOccurs="unbounded" />
+  </xs:complexType>
+  <xs:complexType name="stateTimerConditionType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[A condition in a state's or a scene's timer: a test, then the commands it runs while it holds. One holding conditions runs as a state's does: <first> as soon as
+        it holds, then the first of its conditions that holds, else its <otherwise>.]]></xs:documentation>
+    </xs:annotation>
+    <xs:sequence minOccurs="0">
+      <xs:group ref="conditionHead" minOccurs="0" />
+      <xs:choice>
+        <xs:sequence>
+          <xs:element name="first" type="stateTimerConditionTypeCommands" minOccurs="0" />
+          <xs:element name="condition" type="stateTimerConditionType" maxOccurs="unbounded" />
+          <xs:element name="otherwise" type="stateTimerConditionTypeCommands" minOccurs="0" />
+        </xs:sequence>
+        <xs:group ref="stateCommands" minOccurs="0" maxOccurs="unbounded" />
+      </xs:choice>
+    </xs:sequence>
+    <xs:attributeGroup ref="conditionAttributes" />
+  </xs:complexType>
+  <xs:complexType name="stateTimerConditionTypeCommands">
+    <xs:group ref="stateCommands" minOccurs="0" maxOccurs="unbounded" />
   </xs:complexType>
   <xs:complexType name="computerConditionType">
     <xs:annotation>
@@ -2939,14 +2992,20 @@
   <xs:complexType name="objectTimerType">
     <xs:sequence>
       <xs:group ref="timerHead" />
-      <xs:group ref="objectTimeCommands" minOccurs="0" maxOccurs="unbounded" />
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:group ref="objectTimeCommands" />
+        <xs:element name="condition" type="objectTimerConditionType" />
+      </xs:choice>
     </xs:sequence>
     <xs:attributeGroup ref="timerAttributes" />
   </xs:complexType>
   <xs:complexType name="stateTimerType">
     <xs:sequence>
       <xs:group ref="timerHead" />
-      <xs:group ref="stateCommands" minOccurs="0" maxOccurs="unbounded" />
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:group ref="stateCommands" />
+        <xs:element name="condition" type="stateTimerConditionType" />
+      </xs:choice>
     </xs:sequence>
     <xs:attributeGroup ref="timerAttributes" />
   </xs:complexType>

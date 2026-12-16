@@ -119,6 +119,8 @@ namespace xge
 		// init's tests on collision rules, edge guards and actions' conditions,
 		// once every object they can name is made.
 		void makeRuleTests(const std::vector<WrittenObject>& writtenObjects, std::vector<Object>& objects);
+		// The tests of the conditions in a list of commands (CmdWhen), and in theirs.
+		void makeWhenTests(std::vector<Command>& list, const std::string& here, const std::vector<Object>& objects);
 		// init's states: each one's inputs, conditions, timers and scenes.
 		void makeStates(std::vector<WrittenState>& writtenStates, std::vector<State>& states, const std::vector<Object>& objects);
 		// init's sounds, after everything else so that a length can use any variable.

@@ -96,6 +96,7 @@ namespace xge
 			if (when->body)
 			{
 				for (std::size_t i = 0; i < when->body->commands.size(); ++i) { o << (i ? ", " : "") << when->body->commands[i]; }
+				if (!when->body->otherwise.empty()) { o << "; else " << when->body->otherwise.front(); }
 			}
 			return o << ")";
 		}

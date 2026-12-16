@@ -315,10 +315,13 @@
             </action>
             <!-- what the one on its turn (not showing wait) can do: bet or raise, only call (three raises made, or too few chips), or call with all it has -->
             <action name="choose">
-              <condition who="self" variable="chips"><atleast>table.owed</atleast><become sprite="callonly" /></condition>
-              <condition who="self" variable="chips"><atleast><add><value>table.owed</value><value>table.bet</value></add></atleast><become sprite="act" /></condition>
-              <condition object="table" variable="raises"><atleast>3</atleast><become sprite="callonly" /></condition>
-              <condition who="self" variable="chips"><below>table.owed</below><become sprite="allin" /></condition>
+              <!-- the first that holds: all in, only call after three raises, a raise when it can be paid -->
+              <condition>
+                <condition who="self" variable="chips"><below>table.owed</below><become sprite="allin" /></condition>
+                <condition object="table" variable="raises"><atleast>3</atleast><become sprite="callonly" /></condition>
+                <condition who="self" variable="chips"><atleast><add><value>table.owed</value><value>table.bet</value></add></atleast><become sprite="act" /></condition>
+                <otherwise><become sprite="callonly" /></otherwise>
+              </condition>
               <!-- the computer thinks a moment first -->
               <condition object="cpu" variable="turn"><equal>1</equal><become object="thought" sprite="thinking" from="idle" /></condition>
             </action>

@@ -17,7 +17,7 @@
   How it is written:
   * A lamb follows by <chase> with <near>: straight at the shepherd, and
     still once within the step it keeps. It follows only while the
-    shepherd is close: its action holds a condition on distance=.
+    shepherd is close: its timer holds a condition on distance=.
   * A taken lamb is a look of its own, <untouchable /> so nothing else
     meets it, and gone a moment later. While it shows that look, a state
     condition on class="lamb" sends each of the others (who="others") away
@@ -120,15 +120,12 @@
               <become sprite="taken" />
             </collision>
           </collisions>
-          <actions>
-            <action name="follow">
+          <timers>
+            <timer sprite="lamb"><every>0.1</every>
               <condition distance="shepherd"><below>calling</below>
                 <chase object="shepherd">trot<near>heel</near></chase>
               </condition>
-            </action>
-          </actions>
-          <timers>
-            <timer sprite="lamb"><every>0.1</every><trigger action="follow" /></timer>
+            </timer>
             <timer sprite="taken"><after>0.25</after><die /></timer>
           </timers>
           <member name="lamb1" /><member name="lamb2" /><member name="lamb3" /><member name="lamb4" />

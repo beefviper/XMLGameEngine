@@ -24,8 +24,10 @@ Commands are sorted by what they need. Each place takes only the groups that mea
 | a `<collision>` with another object | changes, self, steering, touch, bounce |
 | a `<collision edge>` | changes, self, edge, bounce |
 | an object's `<action>` | changes, self, steering, controls, and `<condition>`s holding those |
-| an object's `<timer>`, a path's `<step>` | changes, self, steering |
-| a state's or scene's `<input>`, `<condition>`, `<timer>` | changes, flow |
+| an object's `<timer>` | changes, self, steering, and `<condition>`s holding those |
+| a path's `<step>` | changes, self, steering |
+| a state's or scene's `<timer>` | changes, flow, and `<condition>`s holding those |
+| a state's or scene's `<input>`, `<condition>` | changes, flow |
 | a `<computer>`'s `<condition>` | press |
 
 ## A press that cannot be done
@@ -139,9 +141,9 @@ The variable must belong to an object; one no object has stops the load. So does
 
 Actions that trigger one another in a circle stop the load, except through a trigger about the cells around, which reaches each piece once a press.
 
-## Conditions in an action
+## Conditions in an action or a timer
 
-An action may hold a `<condition>` among its commands. Its test is the same as a state's, with `who="self"` and a bare `variable=` meaning this object; its commands run when it holds, in their place in the list.
+An action or a timer may hold a `<condition>` among its commands. Its test is the same as a state's, with `who="self"` and a bare `variable=` meaning this object; its commands run when it holds, in their place in the list.
 
 ```xml
 <action name="look">
@@ -151,7 +153,19 @@ An action may hold a `<condition>` among its commands. Its test is the same as a
 </action>
 ```
 
-For now it holds commands only, no conditions.
+A condition there can hold conditions, with a `<first>` and an `<otherwise>`, run as a [state's](states.md#conditions-in-conditions) are: the first of them that holds runs. With no test of its own, it only chooses among them:
+
+```xml
+<action name="choose">                       <!-- Hold'em: the first that holds -->
+  <condition>
+    <condition who="self" variable="chips"><below>table.owed</below><become sprite="allin" /></condition>
+    <condition object="table" variable="raises"><atleast>3</atleast><become sprite="callonly" /></condition>
+    <otherwise><become sprite="act" /></otherwise>
+  </condition>
+</action>
+```
+
+In an object's timer the test is about the object, as in an action: Homefold's lambs follow, every tenth of a second, while the shepherd is near. A state's or scene's timer has no object, so its condition names what it tests.
 
 ## Mistakes the loader catches
 

@@ -674,6 +674,7 @@ namespace xge
 				auto test = std::make_shared<WrittenCondition>(*command.test);
 				nameSelfInCheck(*test, "@self");
 				nameSelfInTests(test->commands);
+				nameSelfInTests(test->unheld);
 				command.test = std::move(test);
 			}
 		}
@@ -695,6 +696,7 @@ namespace xge
 				command.test = std::make_shared<WrittenCondition>(*command.test);
 				nameSelfInCheck(*command.test, name);
 				nameSelfIn(command.test->commands, name);
+				nameSelfIn(command.test->unheld, name);
 				changed = true;
 			}
 		}
@@ -910,6 +912,7 @@ namespace xge
 					command.test = std::make_shared<WrittenCondition>(*command.test);
 					check(*command.test);
 					commands(command.test->commands);
+					commands(command.test->unheld);
 				}
 				if (namesOf(command).object == Naming::OneObject) { exact(command.object); }
 				start(command.variable);

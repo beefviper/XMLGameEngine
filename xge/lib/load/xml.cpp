@@ -1098,6 +1098,8 @@ namespace xge
 		// <timers>: each <timer> an <every> or an <after>, then its commands.
 		// An object's timer may follow one of its looks (sprite="blue"); a
 		// state or a scene has no looks (`ofObject` false).
+		std::vector<WrittenCommand> readActionCommands(std::unique_ptr<XmlNode> first, const std::string& where);
+
 		std::vector<WrittenTimer> readTimers(const XmlNode* timersNode, const std::string& where, bool ofObject = true)
 		{
 			std::vector<WrittenTimer> timers;
@@ -1121,7 +1123,7 @@ namespace xge
 				}
 				written.repeat = when->getName() == "every";
 				written.interval = readValue(*when, here);
-				written.commands = readCommands(when->getNextSibling(), here);
+				written.commands = readActionCommands(when->getNextSibling(), here);
 				timers.push_back(std::move(written));
 			}
 
@@ -1662,9 +1664,10 @@ namespace xge
 			return collisionData;
 		}
 
-		// An action's commands: as readCommands, but a <condition> among them
-		// (about the object itself unless it names another) holds commands
-		// run only while it holds.
+		// An action's or a timer's commands: as readCommands, but a <condition>
+		// among them (about the object itself unless it names another) holds
+		// commands run only while it holds. One holding conditions is as a
+		// state's: its cases (flattened) in turn, the first that holds running.
 		void readCondition(const XmlNode& condition, const std::string& where, std::vector<WrittenCondition>& out);
 
 		std::vector<WrittenCommand> readActionCommands(std::unique_ptr<XmlNode> first, const std::string& where)
@@ -1678,17 +1681,21 @@ namespace xge
 					continue;
 				}
 				std::vector<WrittenCondition> read;
-				refuseMoment(*node, where + " > <condition>", "a condition in an action");
+				refuseMoment(*node, where + " > <condition>", "a condition in an action or a timer");
 				readCondition(*node, where, read);
-				if (!read.front().inner.empty())
+				// Each case runs when none before it holds, the last first made.
+				std::vector<WrittenCondition> cases = flattened(read);
+				std::vector<WrittenCommand> next;
+				for (auto each = cases.rbegin(); each != cases.rend(); ++each)
 				{
-					fail(where + " > <condition>", "holds conditions; in an action a condition holds commands, for now");
+					each->unheld = std::move(next);
+					WrittenCommand when;
+					when.verb = "condition";
+					when.line = node->line();
+					when.test = std::make_shared<WrittenCondition>(std::move(*each));
+					next = { std::move(when) };
 				}
-				WrittenCommand when;
-				when.verb = "condition";
-				when.line = node->line();
-				when.test = std::make_shared<WrittenCondition>(std::move(read.front()));
-				commands.push_back(std::move(when));
+				commands.insert(commands.end(), next.begin(), next.end());
 			}
 			return commands;
 		}
@@ -3062,14 +3069,21 @@ namespace xge
 			if (on == "start") { written.on = WrittenCondition::Moment::Start; }
 			else if (on == "end") { written.on = WrittenCondition::Moment::End; }
 			else if (!on.empty()) { fail(conditionHere, "on=\"" + on + "\": a condition runs on=\"start\", the frame it starts holding, or on=\"end\", the frame it stops"); }
-			// <condition on="start"> testing nothing: the frame its state or scene begins.
+			// Testing nothing: <condition on="start">, the frame its state or
+			// scene begins; or one holding conditions, to choose the first of
+			// them that holds.
 			static const std::set<std::string> attributes{ "class", "object", "who", "variable", "total", "distance", "sprite" };
 			const std::unique_ptr<XmlNode> head = condition.getFirstChild();
 			const bool tests = std::any_of(attributes.begin(), attributes.end(), [&](const std::string& each) { return !condition.getAttribute(each).empty(); })
 				|| (head && (head->getName() == "any" || head->getName() == "sees" || head->getName() == "atleast" || head->getName() == "atmost" || head->getName() == "above"
 					|| head->getName() == "below" || head->getName() == "equal" || head->getName() == "unequal" || head->getName() == "remaining"));
+			bool holding = false;
+			for (std::unique_ptr<XmlNode> each = condition.getFirstChild(); each; each = each->getNextSibling())
+			{
+				if (each->getName() == "condition") { holding = true; }
+			}
 			std::unique_ptr<XmlNode> after;
-			if (tests || written.on == WrittenCondition::Moment::Every)
+			if (tests || (written.on == WrittenCondition::Moment::Every && !holding))
 			{
 				after = readCheck(condition, conditionHere, written);
 			}
@@ -3083,11 +3097,6 @@ namespace xge
 
 			// Holding conditions: <first>, the conditions, <otherwise>, and no
 			// commands loose beside them, so which run when is written.
-			bool holding = false;
-			for (std::unique_ptr<XmlNode> each = condition.getFirstChild(); each; each = each->getNextSibling())
-			{
-				if (each->getName() == "condition") { holding = true; }
-			}
 			if (!holding)
 			{
 				for (std::unique_ptr<XmlNode> each = condition.getFirstChild(); each; each = each->getNextSibling())

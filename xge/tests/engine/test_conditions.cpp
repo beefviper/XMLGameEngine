@@ -260,3 +260,82 @@ TEST_CASE("on= is only a state's or a scene's condition's, and a condition testi
 		"<pop />");
 	CHECK_THROWS(xge::Game(action.path));
 }
+
+TEST_CASE("a condition in an action holds conditions as a state's does: <first>, the first case that holds, <otherwise>", "[conditions][nested]")
+{
+	const played::Scratch file(
+		played::box("meter", 0, 0,
+			"<actions><action name=\"go\">"
+			"<condition object=\"meter\" variable=\"level\"><atleast>1</atleast>"
+			"<first><inc variable=\"meter.runs\" /></first>"
+			"<condition object=\"meter\" variable=\"level\"><atleast>10</atleast><set variable=\"meter.said\">10</set></condition>"
+			"<condition object=\"meter\" variable=\"level\"><atleast>5</atleast><set variable=\"meter.said\">5</set></condition>"
+			"<otherwise><set variable=\"meter.said\">1</set></otherwise>"
+			"</condition>"
+			"</action></actions>"
+			"<variables><variable name=\"level\">0</variable><variable name=\"runs\">0</variable><variable name=\"said\">0</variable></variables>"),
+		"<trigger object=\"meter\" action=\"go\" />");
+	played::Played play(file.path);
+	auto& meter = play.get("meter").variable;
+	const auto press = [&](float level)
+	{
+		meter.at("level") = level;
+		play.tap(xge::KeyCode::Space);
+		play.frames(1);
+		return meter.at("said");
+	};
+	CHECK(press(0) == 0.0f); // the holder does not hold: nothing
+	CHECK(meter.at("runs") == 0.0f);
+	CHECK(press(12) == 10.0f); // the first that holds, not the second too
+	CHECK(press(7) == 5.0f);
+	CHECK(press(2) == 1.0f); // none: its <otherwise>
+	CHECK(meter.at("runs") == 3.0f);
+}
+
+TEST_CASE("a timer's commands can hold a condition: an object's about itself, a state's about anything", "[conditions][nested]")
+{
+	const played::Scratch file(
+		played::box("meter", 0, 0,
+			"<variables><variable name=\"level\">0</variable><variable name=\"ticks\">0</variable><variable name=\"other\">0</variable></variables>"
+			"<timers><timer><every>0.1</every>"
+			"<condition variable=\"level\"><atleast>1</atleast><inc variable=\"meter.ticks\" /></condition>"
+			"</timer></timers>"),
+		"<pop />",
+		"<timers><timer><every>0.1</every>"
+		"<condition object=\"meter\" variable=\"level\"><atleast>1</atleast><inc variable=\"meter.other\" /></condition>"
+		"</timer></timers>");
+	played::Played play(file.path);
+	auto& meter = play.get("meter").variable;
+	play.frames(30);
+	CHECK(meter.at("ticks") == 0.0f);
+	CHECK(meter.at("other") == 0.0f);
+	meter.at("level") = 1.0f;
+	play.frames(30);
+	CHECK(meter.at("ticks") >= 4.0f);
+	CHECK(meter.at("other") >= 4.0f);
+}
+
+TEST_CASE("a condition testing nothing that holds conditions chooses the first of them that holds", "[conditions][nested]")
+{
+	const played::Scratch file(
+		played::box("meter", 0, 0,
+			"<actions><action name=\"go\"><condition>"
+			"<condition object=\"meter\" variable=\"level\"><atleast>10</atleast><set variable=\"meter.said\">10</set></condition>"
+			"<condition object=\"meter\" variable=\"level\"><atleast>5</atleast><set variable=\"meter.said\">5</set></condition>"
+			"<otherwise><set variable=\"meter.said\">1</set></otherwise>"
+			"</condition></action></actions>"
+			"<variables><variable name=\"level\">0</variable><variable name=\"said\">0</variable></variables>"),
+		"<trigger object=\"meter\" action=\"go\" />");
+	played::Played play(file.path);
+	auto& meter = play.get("meter").variable;
+	for (const auto& [level, said] : { std::pair{ 12.0f, 10.0f }, std::pair{ 6.0f, 5.0f }, std::pair{ 0.0f, 1.0f } })
+	{
+		meter.at("level") = level;
+		play.tap(xge::KeyCode::Space);
+		play.frames(1);
+		CHECK(meter.at("said") == said);
+	}
+
+	const played::Scratch bare(played::box("meter", 0, 0), "<pop />", "<conditions><condition><pop /></condition></conditions>");
+	CHECK_THROWS_WITH(xge::Game(bare.path), Catch::Matchers::ContainsSubstring("starts with <pop>; expected <atleast>"));
+}

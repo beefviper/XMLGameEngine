@@ -70,6 +70,9 @@ namespace xge
 		std::vector<WrittenCommand> commands; // holding conditions: its <otherwise>
 		std::string name; // name="...": a scene from= this one's can put another in its place
 		Moment on{ Moment::Every };
+		// In an action or a timer: what runs when it does not hold, the next
+		// case of a condition holding conditions (readActionCommands).
+		std::vector<WrittenCommand> unheld;
 	};
 
 	// Conditions holding conditions, as the plain list the engine checks in
@@ -162,5 +165,6 @@ namespace xge
 		std::shared_ptr<const WrittenCondition> written;
 		std::optional<Condition> test;
 		std::vector<Command> commands;
+		std::vector<Command> otherwise; // when it does not hold: WrittenCondition::unheld
 	};
 }
