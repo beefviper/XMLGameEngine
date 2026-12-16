@@ -356,7 +356,18 @@ namespace xge
 		for (Object* cell : cells) { putInCell(*cell, whole(game.place(*cell).column) + across, whole(game.place(*cell).row) + down); }
 		if (game.isShape(mover)) { putInCell(mover, whole(game.place(mover).column) + across, whole(game.place(mover).row) + down); }
 		if (!game.cellPart(mover).chain.empty()) { followChain(mover, links, fromColumn, fromRow); }
+		if (!game.cellPart(mover).trail.empty()) { leaveTrail(mover, fromColumn, fromRow); }
 		return true;
+	}
+
+	void CellMaps::leaveTrail(Object& mover, int column, int row)
+	{
+		const Name map = game.mapOf(mover).name;
+		if (cellHolder(map, column, row, {})) { return; }
+		Object* left = game.spawn(game.cellPart(mover).trail, true);
+		if (!left) { return; }
+		moveToMap(*left, map);
+		putInCell(*left, column, row);
 	}
 
 	bool CellMaps::isLink(const Object& piece, Name chain)
@@ -1239,6 +1250,96 @@ namespace xge
 			if (object.objClass == objClass && object.exists) { count += 1.0f; }
 		}
 		return count;
+	}
+
+	void CellMaps::fillAreas(Object& doer, Name piece, Name lineClass)
+	{
+		if (!doer.onCells) { return; }
+		const Name map = game.mapOf(doer).name;
+		const int columns = game.mapOf(doer).columns;
+		const int rows = game.mapOf(doer).rows;
+		const auto at = [&](int column, int row) { return static_cast<std::size_t>((row - 1) * columns + (column - 1)); };
+
+		Name wallClass;
+		for (const Object& object : game.getCurrentObjects())
+		{
+			if (object.named(piece) || object.inGroup(piece)) { wallClass = object.objClass; break; }
+		}
+
+		// What each cell holds: a wall, the line, something else, or nothing.
+		enum class Holds { Nothing, Wall, Line, Other };
+		std::vector<Holds> cells(static_cast<std::size_t>(columns * rows), Holds::Nothing);
+		std::vector<Object*> lines;
+		const auto look = [&](Object& object)
+		{
+			if (!object.exists || !object.onCells || game.isShape(object) || game.mapOf(object).name != map || &object == &doer) { return; }
+			const int column = whole(game.place(object).column);
+			const int row = whole(game.place(object).row);
+			if (column < 1 || row < 1 || column > columns || row > rows) { return; }
+			Holds& cell = cells[at(column, row)];
+			if (object.objClass == wallClass) { cell = Holds::Wall; }
+			else if (object.objClass == lineClass && !lineClass.empty())
+			{
+				lines.push_back(&object);
+				if (cell != Holds::Wall) { cell = Holds::Line; }
+			}
+			else if (cell == Holds::Nothing) { cell = Holds::Other; }
+		};
+		for (Object& object : game.getCurrentObjects())
+		{
+			if (game.isShown(object)) { look(object); }
+		}
+		for (Object& object : game.spawning()) { look(object); }
+		const int doerColumn = whole(game.place(doer).column);
+		const int doerRow = whole(game.place(doer).row);
+		if (cells[at(doerColumn, doerRow)] != Holds::Wall) { cells[at(doerColumn, doerRow)] = Holds::Line; }
+
+		// The line is wall from now on; each area it and the walls shut in
+		// is filled if nothing is in it.
+		std::vector<std::pair<int, int>> filled;
+		for (int row = 1; row <= rows; ++row)
+		{
+			for (int column = 1; column <= columns; ++column)
+			{
+				if (cells[at(column, row)] == Holds::Line) { filled.emplace_back(column, row); }
+			}
+		}
+		std::vector<bool> seen(cells.size(), false);
+		for (int row = 1; row <= rows; ++row)
+		{
+			for (int column = 1; column <= columns; ++column)
+			{
+				const Holds first = cells[at(column, row)];
+				if (seen[at(column, row)] || first == Holds::Wall || first == Holds::Line) { continue; }
+				std::vector<std::pair<int, int>> area{ { column, row } };
+				seen[at(column, row)] = true;
+				bool empty = true;
+				for (std::size_t next = 0; next < area.size(); ++next)
+				{
+					const auto [c, r] = area[next];
+					if (cells[at(c, r)] == Holds::Other) { empty = false; }
+					const std::array<std::pair<int, int>, 4> beside{ { { c - 1, r }, { c + 1, r }, { c, r - 1 }, { c, r + 1 } } };
+					for (const auto& [bc, br] : beside)
+					{
+						if (bc < 1 || br < 1 || bc > columns || br > rows || seen[at(bc, br)]) { continue; }
+						const Holds holds = cells[at(bc, br)];
+						if (holds == Holds::Wall || holds == Holds::Line) { continue; }
+						seen[at(bc, br)] = true;
+						area.emplace_back(bc, br);
+					}
+				}
+				if (empty) { filled.insert(filled.end(), area.begin(), area.end()); }
+			}
+		}
+
+		for (Object* line : lines) { game.despawn(*line); }
+		for (const auto& [column, row] : filled)
+		{
+			Object* made = game.spawn(piece, true);
+			if (!made) { continue; }
+			moveToMap(*made, map);
+			putInCell(*made, column, row);
+		}
 	}
 
 	bool CellMaps::pickPiece(Object& picker, Name objClass, bool only)

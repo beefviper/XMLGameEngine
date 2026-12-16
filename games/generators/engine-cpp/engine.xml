@@ -146,6 +146,7 @@
   <file>lib/verbs/slide.cpp</file>
   <file>lib/verbs/cycle.cpp</file>
   <file>lib/verbs/grow.cpp</file>
+  <file>lib/verbs/fill.cpp</file>
   <file>lib/verbs/split.cpp</file>
   <file>lib/verbs/clear.cpp</file>
   <file>lib/verbs/collapse.cpp</file>

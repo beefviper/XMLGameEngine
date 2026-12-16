@@ -10,7 +10,7 @@ Commands are sorted by what they need. Each place takes only the groups that mea
 |---|---|---|
 | changes | `inc`, `dec`, `set`, `copy`, `rank`, `play`, `silence`, `become`, `reveal`, `follow`, `shift`, `enter`, `reset`, `spawn`, `despawn object=`, `untouchable object=`, `touchable object=`, `trigger`, `count`; for [holders](cards.md#holders) `send`, `distribute`, `order` | nothing: they name what they change |
 | flow | `push`, `pop`, `turns`, `pass`, `out`, `demo`, `fullscreen`, `undo` | the game's running order |
-| self | `die`, `drop`, `move`, `reverse`, `stop`, `fire`, `despawn`, `untouchable`, `touchable`; on cells `settle`, `slide`, `cycle`, `grow`, `split`, `pick`, `place`, [`put`](boards.md#pieces-put-not-moved); a hand's [`call`](cards.md#holders) | an object running it |
+| self | `die`, `drop`, `move`, `reverse`, `stop`, `fire`, `despawn`, `untouchable`, `touchable`; on cells `settle`, `slide`, `cycle`, `grow`, `split`, [`fill`](maps.md#trails-and-claiming-area), `pick`, `place`, [`put`](boards.md#pieces-put-not-moved); a hand's [`call`](cards.md#holders) | an object running it |
 | steering | `aim`, `chase`, `hunt`, `wander` | an object to steer |
 | touch | `carry`, `deflect`, `hole`, `knock`, `land`, `ride`; on cells `shove`, `merge`, `through` | another object touched |
 | edge | `stick`, `wrap` | a screen edge |

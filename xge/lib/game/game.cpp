@@ -25,6 +25,8 @@
 #include <regex>
 #include <sstream>
 #include <stdexcept>
+#include <string_view>
+#include <unordered_set>
 #include <utility>
 #include <variant>
 
@@ -283,14 +285,20 @@ namespace xge
 			if (there >= original.most) { return nullptr; }
 		}
 
-		// The first of its numbers that no object has now.
-		Name name;
-		for (std::size_t number = 1; name.empty(); ++number)
+		// The first of its numbers that no object has now: the names taken
+		// gathered once, as a fill spawns hundreds at a time.
+		const std::string prefix = original.name + ".";
+		std::unordered_set<std::string_view> taken;
+		const auto gather = [&](const Object& each)
 		{
-			const Name candidate = Name::of(original.name + "." + std::to_string(number));
-			const auto taken = [&](const Object& each) { return each.name == candidate; };
-			if (std::none_of(objects.begin(), objects.end(), taken) && std::none_of(spawned.begin(), spawned.end(), taken)) { name = candidate; }
-		}
+			const std::string& text = each.name.str();
+			if (text.size() > prefix.size() && text.compare(0, prefix.size(), prefix) == 0) { taken.insert(text); }
+		};
+		for (const Object& each : objects) { gather(each); }
+		for (const Object& each : spawned) { gather(each); }
+		std::string candidate;
+		for (std::size_t number = 1; candidate.empty() || taken.contains(candidate); ++number) { candidate = prefix + std::to_string(number); }
+		const Name name = Name::of(candidate);
 
 		const auto written = std::find_if(writtenObjects.begin(), writtenObjects.end(), [&](const WrittenObject& each) { return each.name == original.name; });
 		if (written == writtenObjects.end()) { return nullptr; }

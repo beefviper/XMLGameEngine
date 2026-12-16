@@ -8,7 +8,7 @@ What is next, and nothing else. This is the only list of work in the repository:
 
 ## Where things stand
 
-- **64 games** in `games/descriptions/`, every one an original: arcade, grid puzzles, tables and tracks, boards and cards ([the shipped games](reference/games.md)). Every game from a commercial original was replaced (G1, done).
+- **65 games** in `games/descriptions/`, every one an original: arcade, grid puzzles, tables and tracks, boards and cards ([the shipped games](reference/games.md)). Every game from a commercial original was replaced (G1, done).
 - **Generators:** `engine-cpp` and `web-asm` write every game; `windows-cpp` and `web-js` write 43 of them as plain code (A5, done to its scope: cards, the searched board games and the larger cell puzzles stay on `engine-cpp`, [generator](designs/40-generator.md)).
 - **Engine:** delta time, the C++ review, verbs a file each, parts in stores, windows on SFML, SDL2, raylib, GLFW, OpenGL, Vulkan, Win32 and Direct3D 9 to 12: all done.
 - **Version 1 is non-scrolling games.** A camera is [version 2](#a-camera-and-scrolling).
@@ -70,7 +70,7 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
 
 - **Why.** The surveys of single-screen games ([coverage](designs/54-games.md#near-misses)) left these classes of the late 1970s and early 1980s out of reach. Each is an original game of its own, as every shipped game is, adding words only where it cannot be said without them.
 - **Steps**, biggest gap first:
-  - [ ] **1. Claiming area (L).** A field claimed by drawing lines across it, a claimed part filled when closed, a share of the field to win, things inside that must not touch the line being drawn. A map of cells is the likely ground: a fill of the side without the enemy. Design first in a new design file, the author reads it, then the game.
+  - [x] **1. Claiming area.** Mowline (`mowline.xml`): a mower's [`<trail>`](reference/maps.md#trails-and-claiming-area) cuts a line through tall grass, and back on mown grass `<fill>` mows the line and every patch it shuts off with no snake in it ([design](designs/28-cell-puzzles.md#claiming-area)). The author asked for the game straight away, so the design was written with it. Left: `windows-cpp` and `web-js` do not write it out.
   - [ ] **2. Digging (L).** Tunnels dug by walking through earth, things that follow the tunnels, rocks that fall when dug under. Cells taken away by a walker, and a hunt that walks only dug cells.
   - [ ] **3. Remembered sequences (M).** A colour sequence that grows a step a round and must be pressed back in order; a hidden row guessed place by place. The design is half done: reading a holder by place and spawning into a holder ([lists](designs/15-lists.md)).
   - [ ] **4. Sliding moves (M).** Board pieces that move any distance along a line until blocked, with stalemate: chess-like games, as an original ([board-games](designs/26-board-games.md)).

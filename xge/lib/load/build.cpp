@@ -673,7 +673,11 @@ namespace xge
 			Object::MapPlace& mapPlace = parts->mapPlaces.add(object.id, parts->orderOf(object.id), {});
 			mapPlace.name = Name::of(writtenObject.cell.map);
 			mapPlace.home = mapPlace.name;
-			if (cell) { cell->chain = writtenObject.chain; }
+			if (cell)
+			{
+				cell->chain = writtenObject.chain;
+				cell->trail = writtenObject.trail;
+			}
 			mapPlace.column = writtenObject.cell.mapColumn - 1;
 			mapPlace.row = writtenObject.cell.mapRow - 1;
 			mapPlace.columns = writtenObject.cell.mapColumns;

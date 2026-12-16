@@ -34,7 +34,7 @@ namespace xge
 	// Flow.
 	extern const Verb pushVerb, popVerb, enterVerb, triggerVerb, alternateVerb, passVerb, outVerb, demoVerb, fullscreenVerb, peopleVerb, undoVerb;
 	// Cells.
-	extern const Verb settleVerb, slideVerb, cycleVerb, growVerb, splitVerb, clearVerb, collapseVerb, fallVerb;
+	extern const Verb settleVerb, slideVerb, cycleVerb, growVerb, splitVerb, fillVerb, clearVerb, collapseVerb, fallVerb;
 	// Boards and holders.
 	extern const Verb pickVerb, placeVerb, putVerb, callVerb, sendVerb, distributeVerb, orderVerb;
 	// A computer's.
@@ -50,7 +50,7 @@ namespace xge
 			&incVerb, &decVerb, &setVerb, &copyVerb, &countVerb, &rankVerb,
 			&becomeVerb, &playVerb, &silenceVerb,
 			&pushVerb, &popVerb, &enterVerb, &triggerVerb, &alternateVerb, &passVerb, &outVerb, &demoVerb, &fullscreenVerb, &peopleVerb, &undoVerb,
-			&settleVerb, &slideVerb, &cycleVerb, &growVerb, &splitVerb, &clearVerb, &collapseVerb, &fallVerb,
+			&settleVerb, &slideVerb, &cycleVerb, &growVerb, &splitVerb, &fillVerb, &clearVerb, &collapseVerb, &fallVerb,
 			&pickVerb, &placeVerb, &putVerb, &callVerb, &sendVerb, &distributeVerb, &orderVerb,
 			&holdVerb, &thinkVerb,
 		};

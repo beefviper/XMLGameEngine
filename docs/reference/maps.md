@@ -115,6 +115,26 @@ A map with `<cells />` is a playfield such as Quadfall's well: pieces move a who
 - `<split />` on a link (the one shot) cuts the chain: the link behind becomes a head with the rest, the old head's way and look.
 - `<reverse />` turns a `<go>` round; a go straight back into the first link is refused.
 
+### Trails and claiming area
+
+A piece with `<trail object="cut" />` leaves a copy of that piece in each cell it steps out of and leaves empty: the line it draws. A cell it leaves holding something (claimed ground) gets nothing.
+
+`<fill object="mown" class="cut" />`, run by a piece on cells (Mowline's mower, in its rule for a step onto mown grass), claims what a closed line shuts off:
+
+- the pieces of `class` and the cell the piece stands in become copies of `object`;
+- then every area shut in, four ways, by pieces of `object`'s class and the map's edges is filled with them too, if nothing is in it. An area holding any other piece (a snake) stays as it is.
+
+```xml
+<object name="mower" char="@">
+  <trail object="cut" />
+  <collisions>
+    <collision class="mown"><through /><fill object="mown" class="cut" /></collision>
+  </collisions>
+</object>
+```
+
+Without `class=` it fills only its own cell and the empty areas (Mowline's mower on its start cell).
+
 ### Settling and joining
 
 - **`<settle />`** ends a shape: it is despawned and its cells stay, loose. Then the map asks its checks.

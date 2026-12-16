@@ -2186,6 +2186,15 @@
           <xs:documentation><![CDATA[grow: an object with a <chain> gets one link longer, at its tail, on its next step]]></xs:documentation>
         </xs:annotation>
       </xs:element>
+      <xs:element name="fill">
+        <xs:annotation>
+          <xs:documentation><![CDATA[fill: on a map with <cells />, the pieces of class= and the cell of the one running it become that piece, and so does every area they and that piece's class shut in that holds nothing (an area claimed)]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+          <xs:attribute name="class" type="xs:NMTOKEN" />
+        </xs:complexType>
+      </xs:element>
       <xs:element name="split" type="emptyType">
         <xs:annotation>
           <xs:documentation>split: a piece of a chain cuts it there: it leaves the chain, and the links behind it are a chain of their own, led by the first of them</xs:documentation>
@@ -3287,6 +3296,14 @@
       <xs:element name="chain" minOccurs="0">
         <xs:annotation>
           <xs:documentation><![CDATA[on a map with <cells />: the pieces of that name or group behind it follow its trail, a cell each step; <grow /> adds one at the tail]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="trail" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[on a map with <cells />: each cell it steps out of and leaves empty gets a copy of that piece (a line drawn as it goes)]]></xs:documentation>
         </xs:annotation>
         <xs:complexType>
           <xs:attribute name="object" type="xs:NMTOKEN" use="required" />

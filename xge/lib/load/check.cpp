@@ -868,6 +868,13 @@ namespace xge
 				throw std::runtime_error(where + " > <maze map=\"" + maze->map + "\">: the game has no <map> of that name" + didYouMean(maze->map, maps)
 					+ (maps.empty() ? std::string(" (it has no <map>s)") : ". Its maps are: " + listOf(maps)));
 			}
+			// A trail leaves a piece of this map.
+			const Object::Cells* cells = parts.cells.find(object.id);
+			if (cells && !cells->trail.empty() && std::none_of(objects.begin(), objects.end(), [&](const Object& other)
+				{ return (other.named(cells->trail) || other.inGroup(cells->trail)) && mapOf(parts, other).name == mapOf(parts, object).name; }))
+			{
+				throw std::runtime_error(where + " > <trail object=\"" + std::string(cells->trail) + "\">: no piece of that name on its map");
+			}
 			const auto checkWalks = [&](const std::vector<Command>& commands, const std::string& here)
 			{
 				for (const Command& command : commands)

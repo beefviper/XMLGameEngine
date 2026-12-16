@@ -1131,3 +1131,82 @@ TEST_CASE("Capsules plays: germs come in low in the bottle, a capsule falls, and
 	// Several capsules down (halves a match cleared are gone, so not all of them).
 	CHECK(pills >= 4);
 }
+
+namespace
+{
+	// A field of cells drawn by its rows (# wall, x a stone, @ the drawer);
+	// Space runs the drawer's `go`, D hops it right. Its trail leaves a
+	// line; a step into a wall runs <fill object="walls" class="line" />.
+	std::string drawField(const std::vector<std::string>& rows, const std::string& go)
+	{
+		std::string map = "<map name=\"field\"><tile><width>10</width><height>10</height></tile><position><x>0</x><y>0</y></position><cells />";
+		for (const std::string& row : rows) { map += "<row>" + row + "</row>"; }
+		const std::string square = "<sprite><rectangle><width>8</width><height>8</height></rectangle></sprite>";
+		return map + "<group name=\"walls\" class=\"wall\" char=\"#\">" + square + "</group>"
+			"<group name=\"stones\" class=\"stone\" char=\"x\">" + square + "</group>"
+			"<object name=\"line\" class=\"line\">" + square + "</object>"
+			"<object name=\"drawer\" class=\"drawer\" char=\"@\">" + square + "<trail object=\"line\" />"
+			"<collisions><collision class=\"wall\"><through /><fill object=\"walls\" class=\"line\" /></collision></collisions>"
+			"<actions><action name=\"go\">" + go + "</action><action name=\"right\"><hop direction=\"right\" /></action>"
+			"<action name=\"down\"><hop direction=\"down\" /></action></actions>"
+			"</object></map>";
+	}
+
+	const std::string drawKeys = "<trigger object=\"drawer\" action=\"go\" /></input>"
+		"<input button=\"d\"><trigger object=\"drawer\" action=\"right\" /></input>"
+		"<input button=\"s\"><trigger object=\"drawer\" action=\"down\" />";
+}
+
+TEST_CASE("A <trail> leaves its piece in each cell the piece steps out of and leaves empty", "[cells][fill]")
+{
+	played::Scratch file(drawField({ "#######", "#@....#", "#######" }, "<stop />"), drawKeys);
+	Played play(file.path);
+	play.tap(KeyCode::D);
+	play.tap(KeyCode::D);
+	play.frames(1);
+	CHECK(play.count("line") == 2);
+	CHECK(play.game.place(play.get("playing.drawer")).column == 4.0f);
+}
+
+TEST_CASE("A <fill> fills each area shut in by the walls that holds nothing, and the cell it stands in", "[cells][fill]")
+{
+	played::Scratch file(drawField({ "#######", "#..#..#", "#..#x.#", "#@#####" }, "<fill object=\"walls\" />"), drawKeys);
+	Played play(file.path);
+	CHECK(play.count("walls") == 19);
+	play.tap(KeyCode::Space);
+	play.frames(1);
+	// The area with a stone in it is left.
+	CHECK(play.count("walls") == 19 + 1 + 4);
+}
+
+TEST_CASE("A line closed onto a wall is filled with the side that holds nothing", "[cells][fill]")
+{
+	played::Scratch file(drawField({ "######", "#.@..#", "#....#", "#..x.#", "######" }, "<stop />"), drawKeys);
+	Played play(file.path);
+	// Down the middle to the bottom wall: lines at (3,2) and (3,3), the drawer at (3,4).
+	play.tap(KeyCode::S);
+	play.tap(KeyCode::S);
+	play.frames(1);
+	CHECK(play.count("line") == 2);
+	play.tap(KeyCode::S);
+	play.frames(1);
+	CHECK(play.count("line") == 0);
+	// The line and the cell it left are walls, and the left side (a
+	// column of three) with them; the right side holds the stone.
+	CHECK(play.count("walls") == 18 + 3 + 3);
+}
+
+TEST_CASE("<trail> and <fill> are for pieces on cells, and a trail names a piece of its map", "[cells][fill]")
+{
+	const auto loads = [](const std::string& objects)
+	{
+		played::Scratch file(objects, "<pop />");
+		try { Game game(file.path); }
+		catch (const std::exception& error) { return std::string(error.what()); }
+		return std::string();
+	};
+	const std::string square = "<sprite><rectangle><width>8</width><height>8</height></rectangle></sprite>";
+	CHECK(loads("<object name=\"p\">" + square + "<position><x>0</x><y>0</y></position><trail object=\"p\" /></object>").find("which is for an object on a map with <cells />") != std::string::npos);
+	CHECK(loads("<map name=\"m\"><tile><width>10</width><height>10</height></tile><position><x>0</x><y>0</y></position><cells /><row>@.</row>"
+		"<object name=\"p\" char=\"@\">" + square + "<trail object=\"nothing\" /></object></map>").find("no piece of that name on its map") != std::string::npos);
+}

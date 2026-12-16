@@ -2012,6 +2012,11 @@ namespace xge
 				if (!map || !map->cells) { fail(where, "has a <chain>, which is for an object on a map with <cells />"); }
 				writtenObject.chain = chain->getAttribute("object");
 			}
+			if (auto trail = children.find("trail"))
+			{
+				if (!map || !map->cells) { fail(where, "has a <trail>, which is for an object on a map with <cells />"); }
+				writtenObject.trail = trail->getAttribute("object");
+			}
 			writtenObject.exists = writtenObject.exists && readExists(object, where);
 			readActions(object, where, writtenObject.action);
 			readObjectVariables(object, where, writtenObject.variable);
@@ -2229,6 +2234,11 @@ namespace xge
 				{
 					if (!own.map || !own.map->cells) { fail(where, "has a <chain>, which is for a group on a map with <cells />"); }
 					shared.chain = child->getAttribute("object");
+				}
+				else if (tag == "trail")
+				{
+					if (!own.map || !own.map->cells) { fail(where, "has a <trail>, which is for a group on a map with <cells />"); }
+					shared.trail = child->getAttribute("object");
 				}
 				else if (tag == "shape")
 				{

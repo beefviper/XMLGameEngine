@@ -131,6 +131,10 @@ namespace xge
 		// <count class>: the objects of that class in play, those spawned
 		// this frame too.
 		float countClass(Name objClass);
+		// <fill object="land" class="line">: on the doer's map, the pieces
+		// of that class and the doer's own cell become `piece`, and so does
+		// every area they and `piece`'s class shut in that holds nothing.
+		void fillAreas(Object& doer, Name piece, Name lineClass);
 		// <track /> by a pointer, for a piece on a map of cells: into the
 		// cell under `at` (a pixel across, or down), when it is on the map.
 		void trackCells(Object& object, bool horizontal, float at, const std::vector<Name>& onto = {});
@@ -157,6 +161,9 @@ namespace xge
 		bool isLink(const Object& piece, Name chain);
 		std::vector<Object*> chainOf(Object& head);
 		void followChain(Object& head, const std::vector<Object*>& links, int column, int row);
+		// A <trail>: a copy of its piece in the cell a piece stepped out
+		// of, if nothing is left there.
+		void leaveTrail(Object& mover, int column, int row);
 		void askLines(const Object::CellCheck& check, Name map, int columns, int rows, CommandExecutor& executor);
 
 		const Object::MoveSet* moveSetOf(const Object& piece) const noexcept;

@@ -826,6 +826,9 @@ namespace xge
 		// <chain object="body" />: on a map with <cells />, the pieces of
 		// that name or group behind it follow its trail (empty for none).
 		std::string chain;
+		// <trail object="line" />: on a map with <cells />, each cell it
+		// steps out of and leaves empty gets a copy of that piece.
+		std::string trail;
 		std::vector<WrittenTimer> timers;
 		WrittenCollisionData writtenCollisionData;
 		std::map<std::string, std::vector<WrittenCommand>> action;
@@ -1725,6 +1728,8 @@ namespace xge
 
 			// <chain object>: what its links are (see WrittenObject::chain).
 			Name chain;
+			// <trail object>: what it leaves in the cells it steps out of.
+			Name trail;
 			// The map's <checks>, made ready (each piece of the map has them).
 			std::vector<CellCheck> checks;
 			// A <shape> (ShapeCell above): its cells now and at the start,
