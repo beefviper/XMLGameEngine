@@ -242,6 +242,12 @@ namespace xge
 		object.layout.cellOffset = cellOffset;
 		object.position = startFor(object).position + object.layout.cellOffset;
 		startFor(object).position = object.position;
+		// Where it starts, for one placed from its sides (<right object>).
+		for (const auto& [axis, at] : { std::pair{ ".x", object.position.x }, std::pair{ ".y", object.position.y } })
+		{
+			const std::string name = "@start." + writtenObject.name + axis;
+			if (!calc.has(name)) { calc.constant(name, at); }
+		}
 
 		if (!positionSizeDependencies.empty()) { parts->sizeUses.add(object.id, parts->orderOf(object.id), { NameStore::program().of(positionSizeDependencies), {} }); }
 

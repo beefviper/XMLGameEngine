@@ -3048,6 +3048,11 @@
     <xs:sequence>
       <xs:element name="offset" type="xs:string" minOccurs="0" />
     </xs:sequence>
+    <xs:attribute name="object" type="xs:NMTOKEN" use="optional">
+      <xs:annotation>
+        <xs:documentation>that side of this object, as it starts, in place of the window's; it is placed before this one in the file</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:complexType>
 
   <xs:complexType name="centeredType" mixed="true">
@@ -3063,6 +3068,11 @@
       <xs:element name="others" type="xs:NMTOKEN" />
       <xs:group ref="operation" />
     </xs:choice>
+    <xs:attribute name="object" type="xs:NMTOKEN" use="optional">
+      <xs:annotation>
+        <xs:documentation>on this object's middle, as it starts, in place of the window's; then it holds at most an offset</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:complexType>
 
   <xs:complexType name="placeValueType" mixed="true">

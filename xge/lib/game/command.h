@@ -956,6 +956,9 @@ namespace xge
 		// <bottom>: End), then `offset` in from that side. An edge holds no text.
 		enum class Edge { Middle, Start, End };
 		Edge edge{ Edge::Middle };
+		// Centered with object=: the object whose sides and middle it is
+		// measured from, as it starts, in place of the window's. Empty: the window.
+		std::string against;
 
 		// Random: the two ends, each itself an expression.
 		std::string min;

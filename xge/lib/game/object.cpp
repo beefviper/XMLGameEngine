@@ -17,6 +17,7 @@
 #include <cmath>
 #include <functional>
 #include <memory>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -990,13 +991,49 @@ namespace xge
 
 	void centerOnOwnSize(std::vector<WrittenObject>& objects)
 	{
+		std::set<std::string> before;
 		for (WrittenObject& object : objects)
 		{
-			const auto center = [&](WrittenValue& value, const std::string& window, const std::string& middle, const char* size)
+			const auto center = [&](WrittenValue& value, const std::string& window, const std::string& middle, const char* size, const char* axis)
 			{
 				if (value.kind != WrittenValue::Kind::Centered) { return; }
 				const WrittenValue own = WrittenValue::expression(object.name + "." + size);
 				const bool live = value.live;
+				if (!value.against.empty())
+				{
+					// Measured from another object as it starts: one placed before
+					// it, named as from where this one is (board in playing is
+					// playing.board).
+					for (std::string scope = object.name; !scope.empty();)
+					{
+						const std::size_t dot = scope.rfind('.');
+						scope = dot == std::string::npos ? std::string() : scope.substr(0, dot);
+						const std::string full = scope.empty() ? value.against : scope + "." + value.against;
+						if (std::any_of(objects.begin(), objects.end(), [&](const WrittenObject& each) { return each.name == full; }))
+						{
+							value.against = full;
+							break;
+						}
+					}
+					if (!before.count(value.against))
+					{
+						const bool exists = std::any_of(objects.begin(), objects.end(), [&](const WrittenObject& each) { return each.name == value.against; });
+						throw std::runtime_error("object '" + object.name + "' > <position>: object=\"" + value.against + "\" "
+							+ (exists ? std::string("comes after it in the file; an object is placed from one placed before it") : std::string("names no object (a group has no one side to measure from)")));
+					}
+					const WrittenValue from = WrittenValue::expression("@start." + value.against + "." + axis);
+					const WrittenValue across = WrittenValue::expression(value.against + "." + size);
+					const WrittenValue offset = WrittenValue::expression(value.offset.empty() ? std::string("0") : value.offset);
+					if (value.edge == WrittenValue::Edge::Start) { value = operationOf("add", { from, offset }); }
+					else if (value.edge == WrittenValue::Edge::End) { value = operationOf("subtract", { operationOf("add", { from, across }), own, offset }); }
+					else
+					{
+						value = operationOf("subtract", { operationOf("add", { from, operationOf("divide", { across, WrittenValue::expression("2") }), offset }),
+							operationOf("divide", { own, WrittenValue::expression("2") }) });
+					}
+					value.live = live;
+					return;
+				}
 				if (value.edge == WrittenValue::Edge::Start)
 				{
 					// Its left or top on the window's, the offset in from it.
@@ -1017,8 +1054,9 @@ namespace xge
 				}
 				value.live = live;
 			};
-			center(object.writtenPosition.x, "@window.width", "@window.centerx", "width");
-			center(object.writtenPosition.y, "@window.height", "@window.centery", "height");
+			center(object.writtenPosition.x, "@window.width", "@window.centerx", "width", "x");
+			center(object.writtenPosition.y, "@window.height", "@window.centery", "height", "y");
+			before.insert(object.name);
 		}
 	}
 

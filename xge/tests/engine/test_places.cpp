@@ -143,3 +143,31 @@ TEST_CASE("a command out of its place: the schema turns it away, and so does the
 		}
 	}
 }
+
+TEST_CASE("object= on <centered>, <left>, <right>, <top> and <bottom> measures from that object as it starts", "[places][anchors]")
+{
+	const auto board = std::string("<object name=\"board\"><sprite><rectangle><width>200</width><height>100</height></rectangle></sprite>"
+		"<position><x>100</x><y>50</y></position></object>");
+	const auto piece = [](const std::string& name, const std::string& x, const std::string& y)
+	{
+		return "<object name=\"" + name + "\"><sprite><rectangle><width>20</width><height>10</height></rectangle></sprite>"
+			"<position><x>" + x + "</x><y>" + y + "</y></position></object>";
+	};
+	const played::Scratch file(board
+		+ piece("middle", "<centered object=\"board\" />", "<centered object=\"board\"><offset>5</offset></centered>")
+		+ piece("corner", "<right object=\"board\"><offset>8</offset></right>", "<bottom object=\"board\" />")
+		+ piece("near", "<left object=\"board\"><offset>4</offset></left>", "<top object=\"board\"><offset>2</offset></top>"),
+		"<pop />");
+	played::Played play(file.path);
+	CHECK(play.get("middle").position.x == 190.0f); // 100 + 100 - 10
+	CHECK(play.get("middle").position.y == 100.0f); // 50 + 50 + 5 - 5
+	CHECK(play.get("corner").position.x == 272.0f); // 300 - 20 - 8
+	CHECK(play.get("corner").position.y == 140.0f); // 150 - 10
+	CHECK(play.get("near").position.x == 104.0f);
+	CHECK(play.get("near").position.y == 52.0f);
+
+	const played::Scratch after(piece("early", "<centered object=\"board\" />", "0") + board, "<pop />");
+	CHECK_THROWS_WITH(xge::Game(after.path), Catch::Matchers::ContainsSubstring("comes after it in the file"));
+	const played::Scratch text(board + piece("odd", "<centered object=\"board\">5</centered>", "0"), "<pop />");
+	CHECK_THROWS_WITH(xge::Game(text.path), Catch::Matchers::ContainsSubstring("holds at most an <offset>"));
+}

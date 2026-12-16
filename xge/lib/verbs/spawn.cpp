@@ -86,6 +86,7 @@ namespace xge
 			const WrittenValue& value = *given;
 			if (value.kind == WrittenValue::Kind::Centered)
 			{
+				if (!value.against.empty()) { throw std::runtime_error("<spawn object=\"" + written.object + "\">: object=\"" + value.against + "\" places an object from another as the game starts; a spawn goes where its numbers say"); }
 				if (value.edge != WrittenValue::Edge::Middle) { throw std::runtime_error("<spawn object=\"" + written.object + "\">: <left>, <right>, <top> and <bottom> are for an object's <position>"); }
 				if (!centered)
 				{

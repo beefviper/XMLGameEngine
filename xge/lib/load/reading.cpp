@@ -375,6 +375,13 @@ namespace xge
 		{
 			WrittenValue value = WrittenValue::expression(writtenText(readText(*tag), here + " > <centered>"));
 			value.kind = WrittenValue::Kind::Centered;
+			// <centered object="board">: on the board's middle, an <offset> from it.
+			value.against = tag->getAttribute("object");
+			const auto alone = [&](const std::string& what)
+			{
+				if (!value.against.empty()) { fail(here + " > <centered>", "has object=\"" + value.against + "\" and " + what + "; with object= its middle goes on that object's, so it holds at most an <offset> from it"); }
+			};
+			if (!value.text.empty()) { alone("the text \"" + value.text + "\""); }
 			// <centered><offset>-60</offset></centered>: that far from the window's
 			// middle; <centered><divide>...</divide></centered>: the middle at what
 			// the operation gives (its steps kept in `operations`).
@@ -384,12 +391,14 @@ namespace xge
 				if (inside->getNextSibling()) { fail(centered, "holds where the middle goes (a name, a number or an operation), one <offset> from the window's middle, or nothing for the window's middle"); }
 				if (isOperation(inside->getName()))
 				{
+					alone("an <" + inside->getName() + ">");
 					if (!value.text.empty()) { fail(centered, "holds both the text \"" + value.text + "\" and an <" + inside->getName() + ">; use one or the other"); }
 					value.operations = readOperation(*inside, centered).operations;
 					return value;
 				}
 				if (const std::string named = engineName(*inside, centered); !named.empty())
 				{
+					alone("a <" + inside->getName() + ">");
 					if (!value.text.empty()) { fail(centered, "holds both the text \"" + value.text + "\" and a <" + inside->getName() + ">; use one or the other"); }
 					value.text = named;
 					return value;
@@ -412,6 +421,7 @@ namespace xge
 			WrittenValue value;
 			value.kind = WrittenValue::Kind::Centered;
 			value.edge = (tagName == "left" || tagName == "top") ? WrittenValue::Edge::Start : WrittenValue::Edge::End;
+			value.against = tag->getAttribute("object");
 			if (std::unique_ptr<XmlNode> offset = tag->getFirstChild())
 			{
 				if (offset->getName() != "offset" || offset->getNextSibling() || offset->getFirstChild()) { fail(edgeHere, "holds only an <offset>, how far in from the window's side the object goes"); }

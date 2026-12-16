@@ -1,6 +1,6 @@
 # Values, variables and names
 
-**Status:** Built, with the window's sides. A `Value` variant and anchors on other objects are ideas. Reference: [the game file](../reference/format.md#values).
+**Status:** Built, with the window's sides and another object's. A `Value` variant is an idea. Reference: [the game file](../reference/format.md#values).
 
 ## Values
 
@@ -63,7 +63,8 @@
 - **Built:** `name.width` and `.height` in positions. Every size is known at load (the engine draws text itself); a position naming a text's size is worked out again whenever that text's words change its size.
 - **Wart:** an object's own variable `width` shadows its size (the variable wins, keeping old games working).
 - **Built: `<centered>`** puts an object's middle at a place (empty: the window's middle), so a game never writes `name.width / 2`. Nine in ten of them said `window.height.center - 60`, so `<centered><offset>-60</offset></centered>` is that far from the window's middle, right or down, a negative number the other way: a child, never a sign in text (no arithmetic in strings). Rejected: an `offset=` attribute (a number is content, not a pick).
-- **Built: the window's sides** (the author asked): `<left />`, `<right />` in an `<x>`, `<top />`, `<bottom />` in a `<y>`, put that side of the object on the window's, and an `<offset>` moves it in from that side, so `window.right - lives.width - margin` is `<right><offset>margin</offset></right>` (34 values). In from the side, not right or down, so an offset is never a name with a sign in front. Open: the sides of another object.
+- **Built: the window's sides** (the author asked): `<left />`, `<right />` in an `<x>`, `<top />`, `<bottom />` in a `<y>`, put that side of the object on the window's, and an `<offset>` moves it in from that side, so `window.right - lives.width - margin` is `<right><offset>margin</offset></right>` (34 values). In from the side, not right or down, so an offset is never a name with a sign in front.
+- **Built: another object's sides** (the author agreed for version 1): `object=` on the same five words measures from that object as it starts, so "centred on the board" is said, not worked out. The same words, not new ones, since only what is measured from changes. As it starts only: one that follows a moving object is `update="live"`, which already says so. The object must come earlier in the file, the order objects are placed in; a later one stops the load rather than reading as 0.
 - **Window measures:** `<window><width /></window>` and `height` beside the edges `right` and `bottom` (the same numbers), so a size reads as a size; the middle is `<x><center /></x>` or `<y><center /></y>`.
 
 ## Reference points and axes (idea)
