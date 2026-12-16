@@ -9,10 +9,12 @@
 // mown (<fill>). A snake meeting the mower out in the tall grass bites.
 
 #include "played.h"
+#include "window/window.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
 #include <cstdlib>
 #include <string>
 
@@ -77,6 +79,21 @@ TEST_CASE("mowline: the mower starts on the mown edge, nothing claimed yet", "[m
 	CHECK(play.status("mown") == Approx(108.0f));
 	CHECK(play.status("percent") == Approx(0.0f));
 	CHECK(play.count("cut") == 0);
+}
+
+TEST_CASE("mowline: the mower is drawn over the mown grass it stands on, also grass mown after it was written", "[mowline]")
+{
+	Meadow play;
+	play.drive(KeyCode::W, 4);
+	play.drive(KeyCode::D, 4);
+	play.drive(KeyCode::S, 4);
+	play.still(1);
+	const std::vector<Object*>& order = drawingOrder(play.game.getCurrentObjects(), [](const Object& object) { return object.exists && object.isVisible; });
+	const auto mower = std::find_if(order.begin(), order.end(), [](const Object* object) { return object->objClass == Name::of("mower"); });
+	REQUIRE(mower != order.end());
+	const auto mownAfter = std::find_if(mower, order.end(), [](const Object* object) { return object->objClass == Name::of("mown"); });
+	CHECK(mownAfter == order.end());
+	CHECK(std::count_if(order.begin(), order.end(), [](const Object* object) { return object->objClass == Name::of("mown"); }) == 128);
 }
 
 TEST_CASE("mowline: out in the tall grass the mower leaves a line of cuts, never on its first step", "[mowline]")

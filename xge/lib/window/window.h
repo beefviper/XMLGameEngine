@@ -241,23 +241,69 @@ namespace xge
 		object.position.y = ground;
 	}
 
-	// One picture of a game: the background, then the objects `which` says
-	// in the order listed, those with a drawOrder (cards, a hand) last,
-	// lowest first.
+	// The objects `which` says, in the order they are drawn: as listed, a
+	// copy right after the piece it was spawned from when that piece is in
+	// the list (so a copy is drawn where its piece is written, under what
+	// is written after it), and those with a drawOrder (cards, a hand)
+	// last, lowest first.
 	template <typename Which>
-	void drawInOrder(Window& window, std::vector<Object>& objects, Which which)
+	const std::vector<Object*>& drawingOrder(std::vector<Object>& objects, Which which)
 	{
+		static std::vector<Object*> order;
 		static std::vector<Object*> later;
+		// Kept from picture to picture; a piece is in this list when its
+		// `seen` is this picture's.
+		struct Copies
+		{
+			std::size_t seen{};
+			std::vector<Object*> copies;
+		};
+		static std::unordered_map<const std::string*, Copies> copiesOf;
+		static std::size_t picture = 0;
+		++picture;
+		order.clear();
 		later.clear();
 		for (auto& object : objects)
 		{
-			if (!which(object)) { continue; }
-			if (object.drawOrder != 0) { later.push_back(&object); }
-			else { drawObject(window, object); }
+			if (!object.copyOf.empty()) { continue; }
+			Copies& piece = copiesOf[&object.name.str()];
+			piece.seen = picture;
+			piece.copies.clear();
 		}
-		if (later.empty()) { return; }
+		const auto pieceOf = [&](const Object& object) -> Copies*
+		{
+			if (object.copyOf.empty()) { return nullptr; }
+			const auto found = copiesOf.find(&object.copyOf.str());
+			return found != copiesOf.end() && found->second.seen == picture ? &found->second : nullptr;
+		};
+		for (auto& object : objects)
+		{
+			Copies* piece = pieceOf(object);
+			if (piece && which(object)) { piece->copies.push_back(&object); }
+		}
+		const auto place = [&](Object& object)
+		{
+			if (object.drawOrder != 0) { later.push_back(&object); }
+			else { order.push_back(&object); }
+		};
+		for (auto& object : objects)
+		{
+			if (pieceOf(object)) { continue; }
+			if (which(object)) { place(object); }
+			if (!object.copyOf.empty()) { continue; }
+			for (Object* copy : copiesOf[&object.name.str()].copies) { place(*copy); }
+		}
 		std::stable_sort(later.begin(), later.end(), [](const Object* a, const Object* b) { return a->drawOrder < b->drawOrder; });
-		for (Object* object : later) { drawObject(window, *object); }
+		order.insert(order.end(), later.begin(), later.end());
+		return order;
+	}
+
+	// One picture of a game: the background, then the objects `which` says
+	// in drawingOrder.
+	template <typename Which>
+	void drawInOrder(Window& window, std::vector<Object>& objects, Which which)
+	{
+		for (Object* object : drawingOrder(objects, which)) { drawObject(window, *object); }
 	}
 
 	template <typename InPlay>
