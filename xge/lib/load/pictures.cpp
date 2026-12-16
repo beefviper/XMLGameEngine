@@ -620,9 +620,10 @@ namespace xge
 					own = { std::max(own.x, size.x), std::max(own.y, size.y) };
 				}
 			}
-			const float across = static_cast<float>(writtenObject.cell.mapColumn - 1) + (writtenObject.cell.between ? 0.5f : 0.0f);
-			offsets[writtenObject.name] = { across * tile.x + (tile.x - own.x) / 2.0f,
-				static_cast<float>(writtenObject.cell.mapRow - 1) * tile.y + (tile.y - own.y) / 2.0f };
+			using Between = WrittenCell::Between;
+			const float across = static_cast<float>(writtenObject.cell.mapColumn - 1) + (writtenObject.cell.between == Between::Right ? 0.5f : 0.0f);
+			const float down = static_cast<float>(writtenObject.cell.mapRow - 1) + (writtenObject.cell.between == Between::Down ? 0.5f : 0.0f);
+			offsets[writtenObject.name] = { across * tile.x + (tile.x - own.x) / 2.0f, down * tile.y + (tile.y - own.y) / 2.0f };
 		}
 
 		for (const auto& [group, rows] : groups)

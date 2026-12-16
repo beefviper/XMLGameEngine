@@ -1837,15 +1837,29 @@ namespace xge
 				return;
 			}
 			const char character = readMapCharacter(node, map, where, where);
-			if (startOnMap(object, map, character)) { return; }
-			const std::size_t found = tilesOf(map, character).size();
+			const std::string between = node.getAttribute("between");
+			if (!between.empty() && map.cells) { fail(where, "between=\"" + between + "\": on a map with <cells /> a piece is always on a cell"); }
+			if (startOnMap(object, map, character))
+			{
+				if (between == "right") { object.cell.between = WrittenCell::Between::Right; }
+				else if (between == "down") { object.cell.between = WrittenCell::Between::Down; }
+				else if (!between.empty()) { fail(where, "between=\"" + between + "\": it starts between its tile and the next right or down"); }
+				return;
+			}
+			const auto tiles = tilesOf(map, character);
+			const std::size_t found = tiles.size();
+			if (found == 2 && tiles[0].second == tiles[1].second && tiles[1].first == tiles[0].first + 1)
+			{
+				fail(where, "picks '" + std::string(1, character) + "', which is on two tiles side by side of map '" + map.name
+					+ "'; write it once, on the first, and say between=\"right\" to start between the two");
+			}
 			if (found == 0 && map.cells)
 			{
 				waitOnMap(object, map, character);
 				return;
 			}
 			fail(where, "picks '" + std::string(1, character) + "', which is on " + std::to_string(found) + " tiles of map '" + map.name
-				+ "'; an object starts on one, or between two side by side, and a group is what has a member on each");
+				+ "'; an object starts on one (between=\"right\" or \"down\" puts it half a tile on), and a group is what has a member on each");
 		}
 
 

@@ -1065,7 +1065,7 @@
       <xsl:otherwise><xsl:apply-templates select="@* | tile | position | group | object" mode="covers" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="map/@name | map/group/@char | map/object/@char | chain/@object" mode="covers" />
+  <xsl:template match="map/@name | map/group/@char | map/object/@char | map/object/@between | chain/@object" mode="covers" />
   <!-- a list with no letter, only ever spawned: a bare group of it to spawn by name -->
   <xsl:template match="map/group/group[not(node())]" mode="covers" priority="2" />
   <xsl:template match="map/group | map/object | map/tile | tile/width | tile/height | map/position | map/group/sprite | map/object/sprite | map/group/collisions | map/object/collisions | map/object/actions | map/group/actions | map/group/variables" mode="covers" priority="2">

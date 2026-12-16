@@ -56,7 +56,7 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
     - [x] **3b. More conditions, in more places.** An action's condition holds conditions with `<first>` and `<otherwise>` as a state's does; an object's and a state's or scene's timer hold conditions; a holder may test nothing, to choose the first that holds ([commands](reference/commands.md#conditions-in-an-action-or-a-timer)). Homefold's lambs and Hold'em's choice moved onto it. Left: windows-cpp and web-js write neither yet, so Robot Halls' timer still triggers an action to reach its condition.
     - [x] **3c. A game `<variable>` that can be live.** `update="live"`, as on an object's number, worked out every frame ([variables](reference/format.md#variables)); Hold'em's pot odds, written three times, became `potodds`. A text showing one shows it as at load.
     - [x] **3d. Anchors.** `object=` on `<centered>`, `<left>`, `<right>`, `<top>` and `<bottom>` measures from that object as it starts ([objects](reference/objects.md)). No shipped game needed one yet: the one candidate (Robot Halls' life icon beside a number that changes width) wants to follow, which a start anchor does not.
-    - [ ] **3e. Starting between tiles**, in place of a doubled map letter (`@@`).
+    - [x] **3e. Starting between tiles.** A map object written once with `between="right"` or `"down"` starts half a tile on ([maps](reference/maps.md)); a doubled letter stops the load and says so. Crumbs' mouse and cookie moved onto it, and windows-cpp and web-js write it.
 
 ### V3. A language version on every game
 

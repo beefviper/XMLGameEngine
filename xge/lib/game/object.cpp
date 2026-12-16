@@ -234,13 +234,6 @@ namespace xge
 			placeOnMap(object, map, tiles.front().first, tiles.front().second, character);
 			return true;
 		}
-		const bool sideBySide = tiles.size() == 2 && tiles[0].second == tiles[1].second && tiles[1].first == tiles[0].first + 1;
-		if (sideBySide && !map.cells)
-		{
-			placeOnMap(object, map, tiles[0].first, tiles[0].second, character);
-			object.cell.between = true;
-			return true;
-		}
 		return false;
 	}
 

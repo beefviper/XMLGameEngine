@@ -333,11 +333,11 @@
         </xsl:variable>
         <xsl:variable name="size"><xsl:call-template name="look-size"><xsl:with-param name="sprite" select="sprite[1]" /></xsl:call-template></xsl:variable>
         <object name="{$named}">
-          <xsl:copy-of select="@*[not(local-name() = 'name' or local-name() = 'char')]" />
+          <xsl:copy-of select="@*[not(local-name() = 'name' or local-name() = 'char' or local-name() = 'between')]" />
           <xsl:copy-of select="sprite" />
           <position>
-            <x><xsl:value-of select="$left + (string-length(substring-before($row, $char)) + 0.5) * $tile-width - substring-before($size, ' ') div 2" /></x>
-            <y><xsl:value-of select="$top + (count($row/preceding-sibling::row) + 0.5) * $tile-height - substring-after($size, ' ') div 2" /></y>
+            <x><xsl:value-of select="$left + (string-length(substring-before($row, $char)) + 0.5 + 0.5 * number(@between = 'right')) * $tile-width - substring-before($size, ' ') div 2" /></x>
+            <y><xsl:value-of select="$top + (count($row/preceding-sibling::row) + 0.5 + 0.5 * number(@between = 'down')) * $tile-height - substring-after($size, ' ') div 2" /></y>
           </position>
           <xsl:copy-of select="*[not(self::sprite or self::position)]" />
           <room name="{$room}" />
@@ -563,11 +563,11 @@
       <xsl:variable name="row" select="$map/row[contains(., $char)][1]" />
       <xsl:variable name="size"><xsl:call-template name="look-size"><xsl:with-param name="sprite" select="sprite[1]" /></xsl:call-template></xsl:variable>
       <object>
-        <xsl:apply-templates select="@*[local-name() != 'char']" />
+        <xsl:apply-templates select="@*[local-name() != 'char' and local-name() != 'between']" />
         <xsl:apply-templates select="sprite" />
         <position>
-          <x><xsl:value-of select="$left + (string-length(substring-before($row, $char)) + 0.5) * $tile-width - substring-before($size, ' ') div 2" /></x>
-          <y><xsl:value-of select="$top + (count($row/preceding-sibling::row) + 0.5) * $tile-height - substring-after($size, ' ') div 2" /></y>
+          <x><xsl:value-of select="$left + (string-length(substring-before($row, $char)) + 0.5 + 0.5 * number(@between = 'right')) * $tile-width - substring-before($size, ' ') div 2" /></x>
+          <y><xsl:value-of select="$top + (count($row/preceding-sibling::row) + 0.5 + 0.5 * number(@between = 'down')) * $tile-height - substring-after($size, ' ') div 2" /></y>
         </position>
         <xsl:apply-templates select="node()[not(self::sprite or self::position)]" />
       </object>

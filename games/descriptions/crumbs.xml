@@ -21,8 +21,8 @@
   * The maze is a <map>: each <row> is a row of tiles, a character a tile, so
     the file shows the maze as it looks. Every group and object on the map
     picks a character with char=: a group has a member on each tile of it
-    (the crumbs, a cupboard), an object starts on its one tile, or between
-    two side by side (the mouse's @@). The cupboards are whole tiles, one
+    (the crumbs, a cupboard), an object starts on its one tile, or half a
+    tile on with between="right" (the mouse, the cookie). The cupboards are whole tiles, one
     group of class wall.
   * The mouse and the cats walk the map (<maze map="maze">): they keep to
     the middle of a lane, turn only in the middle of a tile, and never go
@@ -307,13 +307,13 @@
           <row>tttttt.   # A S K#   .tttttt</row>
           <row>######.## #      # ##.######</row>
           <row>,,,,,#.## ######## ##.#,,,,,</row>
-          <row>,,,,,#.      ff      .#,,,,,</row>
+          <row>,,,,,#.      f       .#,,,,,</row>
           <row>,,,,,#.##.########.##.#,,,,,</row>
           <row>######.##.########.##.######</row>
           <row>#..........................#</row>
           <row>#.####.#####.##.#####.####.#</row>
           <row>#o####.#####.##.#####.####o#</row>
-          <row>#..###.......@@.......###..#</row>
+          <row>#..###.......@ .......###..#</row>
           <row>##.##..##.########.##..##.##</row>
           <row>##.##.###.########.###.##.##</row>
           <row>#.....#....#....#....#.....#</row>
@@ -389,7 +389,7 @@
             <collisions />
           </object>
           <!-- the cookie: none until enough crumbs are eaten, then for a while -->
-          <object name="treat" char="f">
+          <object name="treat" char="f" between="right">
             <sprite name="none" />
             <sprite name="treat">
               <bitmap from="cookie" />
@@ -408,7 +408,7 @@
               </collision>
             </collisions>
           </object>
-          <object name="mouse" char="@">
+          <object name="mouse" char="@" between="right">
             <sprite name="still">
               <bitmap from="mouse-still" />
             </sprite>

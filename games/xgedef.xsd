@@ -3579,7 +3579,18 @@
         <xs:documentation><![CDATA[on a map with <cells />, left out (or on no tile): it waits to be spawned]]></xs:documentation>
       </xs:annotation>
     </xs:attribute>
+    <xs:attribute name="between" type="betweenType" use="optional">
+      <xs:annotation>
+        <xs:documentation>it starts half a tile on from its tile, between it and the next: right or down (not on a map with cells)</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:complexType>
+  <xs:simpleType name="betweenType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="right" />
+      <xs:enumeration value="down" />
+    </xs:restriction>
+  </xs:simpleType>
 
   <xs:complexType name="mapGroupType">
     <xs:annotation>

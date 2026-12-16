@@ -46,6 +46,12 @@
       <xsl:otherwise>{ x: 1, y: 0 }</xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+  <!-- a piece that starts between two tiles: half a tile on, as placeOf's offset -->
+  <xsl:template name="chase-between">
+    <xsl:param name="piece" select="." />
+    <xsl:if test="$piece/@between = 'right'">, { x: 0.5, y: 0 }</xsl:if>
+    <xsl:if test="$piece/@between = 'down'">, { x: 0, y: 0.5 }</xsl:if>
+  </xsl:template>
   <!-- the size of a piece by its first look -->
   <xsl:template name="chase-size">
     <xsl:param name="piece" />
@@ -138,12 +144,13 @@ function middleOfTile(at) {
 function same(a, b) { return a.x === b.x &amp;&amp; a.y === b.y; }
 
 // Where a piece of that size starts: in the middle of the tile of its
-// letter, or of two side by side.
-function placeOf(letter, size) {
+// letter, moved on by `offset` tiles (half a tile for one that starts
+// between two).
+function placeOf(letter, size, offset = { x: 0, y: 0 }) {
 </xsl:text>
       <xsl:value-of select="concat('&#9;for (let row = 0; row &lt; ', $rows, '.length; ++row) {&#10;&#9;&#9;const column = ', $rows, '[row].indexOf(letter);&#10;')" />
-      <xsl:value-of select="concat('&#9;&#9;if (column &lt; 0) { continue; }&#10;&#9;&#9;const wide = ', $rows, '[row][column + 1] === letter ? 2 : 1;&#10;')" />
-      <xsl:text>		return { x: mazeLeft + (column + wide / 2) * tileSize - size.x / 2, y: mazeTop + (row + 0.5) * tileSize - size.y / 2 };
+      <xsl:text>		if (column &lt; 0) { continue; }
+		return { x: mazeLeft + (column + 0.5 + offset.x) * tileSize - size.x / 2, y: mazeTop + (row + 0.5 + offset.y) * tileSize - size.y / 2 };
 	}
 	return { x: 0, y: 0 };
 }
@@ -223,7 +230,9 @@ function walk(walker, speed, elapsed, choose) {
       <!-- the walker -->
       <xsl:variable name="hero-size"><xsl:call-template name="chase-size"><xsl:with-param name="piece" select="$chase-hero" /></xsl:call-template></xsl:variable>
       <xsl:value-of select="concat('&#10;function start', translate(substring($hero, 1, 1), $lower, $upper), substring($hero, 2), '() {&#10;&#9;const size = ', $hero-size, ';&#10;')" />
-      <xsl:value-of select="concat('&#9;return { position: placeOf(&quot;', $chase-hero/@char, '&quot;, size), velocity: { x: 0, y: 0 }, size, going: { x: 0, y: 0 }, facing: ')" />
+      <xsl:value-of select="concat('&#9;return { position: placeOf(&quot;', $chase-hero/@char, '&quot;, size')" />
+      <xsl:call-template name="chase-between"><xsl:with-param name="piece" select="$chase-hero" /></xsl:call-template>
+      <xsl:text>), velocity: { x: 0, y: 0 }, size, going: { x: 0, y: 0 }, facing: </xsl:text>
       <xsl:call-template name="chase-way"><xsl:with-param name="direction" select="normalize-space($chase-hero/facing)" /></xsl:call-template>
       <xsl:text>, chosenAt: { x: -1, y: -1 }, wish: { x: 0, y: 0 }, speed: 0, inPlay: true };&#10;}&#10;</xsl:text>
       <xsl:value-of select="concat('&#10;// The ', $hero, $quote, 's keys: that way at the first gap there is; back at once.&#10;function go(way, speed) {&#10;')" />
@@ -320,13 +329,17 @@ function walk(walker, speed, elapsed, choose) {
         <xsl:variable name="size"><xsl:call-template name="chase-size"><xsl:with-param name="piece" select="." /></xsl:call-template></xsl:variable>
         <xsl:text>let </xsl:text>
         <xsl:call-template name="object-name" />
-        <xsl:value-of select="concat(' = { position: placeOf(&quot;', @char, '&quot;, ', $size, '), velocity: { x: 0, y: 0 }, size: ', $size, ' };&#10;')" />
+        <xsl:value-of select="concat(' = { position: placeOf(&quot;', @char, '&quot;, ', $size)" />
+        <xsl:call-template name="chase-between" />
+        <xsl:value-of select="concat('), velocity: { x: 0, y: 0 }, size: ', $size, ' };&#10;')" />
       </xsl:for-each>
       <xsl:for-each select="$chase-pieces">
         <xsl:variable name="size"><xsl:call-template name="chase-size"><xsl:with-param name="piece" select="." /></xsl:call-template></xsl:variable>
         <xsl:text>let </xsl:text>
         <xsl:call-template name="object-name" />
-        <xsl:value-of select="concat(' = { position: placeOf(&quot;', @char, '&quot;, ', $size, '), velocity: { x: 0, y: 0 }, size: ', $size, ', look: &quot;', sprite[1]/@name, '&quot;, shown: 0 };&#10;')" />
+        <xsl:value-of select="concat(' = { position: placeOf(&quot;', @char, '&quot;, ', $size)" />
+        <xsl:call-template name="chase-between" />
+        <xsl:value-of select="concat('), velocity: { x: 0, y: 0 }, size: ', $size, ', look: &quot;', sprite[1]/@name, '&quot;, shown: 0 };&#10;')" />
       </xsl:for-each>
       <xsl:for-each select="$chase-food[animation]">
         <xsl:text>let </xsl:text>

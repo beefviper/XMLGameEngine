@@ -472,9 +472,10 @@ namespace xge
 		std::string map;
 		int mapColumn{ 0 };
 		int mapRow{ 0 };
-		// Its character is on two tiles side by side, and it starts between
-		// them (half a tile right of mapColumn), as the mouse of Crumbs does.
-		bool between{ false };
+		// between="right" or "down": it starts half a tile on from its tile,
+		// between it and the next, as the mouse of Crumbs does.
+		enum class Between { None, Right, Down };
+		Between between{ Between::None };
 		int mapColumns{ 0 };
 		int mapRows{ 0 };
 		WrittenValue tileWidth;

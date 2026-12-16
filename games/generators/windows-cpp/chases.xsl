@@ -64,6 +64,12 @@
       <xsl:otherwise>{ 1, 0 }</xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+  <!-- a piece that starts between two tiles: half a tile on, as placeOf's offset -->
+  <xsl:template name="chase-between">
+    <xsl:param name="piece" select="." />
+    <xsl:if test="$piece/@between = 'right'">, { 0.5f, 0.0f }</xsl:if>
+    <xsl:if test="$piece/@between = 'down'">, { 0.0f, 0.5f }</xsl:if>
+  </xsl:template>
   <!-- the size of a piece by its first look, or its largest -->
   <xsl:template name="chase-size">
     <xsl:param name="piece" />
@@ -257,7 +263,7 @@
 		bool open(sf::Vector2i at, sf::Vector2i way, sf::Vector2i going, bool moving, bool doors) const;
 		char letterAt(sf::Vector2i cell) const;
 		sf::Vector2i tileOf(sf::Vector2f point) const;
-		sf::Vector2f placeOf(char letter, sf::Vector2f size) const;
+		sf::Vector2f placeOf(char letter, sf::Vector2f size, sf::Vector2f offset = {}) const;
 </xsl:text>
         <xsl:value-of select="concat('&#9;&#9;std::optional&lt;sf::Vector2i&gt; wayOf(', $pack-type, '&amp; ', $one, ', sf::Vector2i at, bool moving);&#10;')" />
         <xsl:value-of select="concat('&#9;&#9;std::optional&lt;sf::Vector2f&gt; targetOf(const ', $pack-type, '&amp; ', $one, ') const;&#10;')" />
@@ -298,12 +304,16 @@
       <xsl:for-each select="$chase-marks">
         <xsl:variable name="named"><xsl:call-template name="object-name" /></xsl:variable>
         <xsl:variable name="size"><xsl:call-template name="chase-size"><xsl:with-param name="piece" select="." /></xsl:call-template></xsl:variable>
-        <xsl:value-of select="concat('&#9;&#9;', $named, ' = { placeOf(', $quote, @char, $quote, ', ', $size, '), {}, ', $size, ' };&#10;')" />
+        <xsl:value-of select="concat('&#9;&#9;', $named, ' = { placeOf(', $quote, @char, $quote, ', ', $size)" />
+        <xsl:call-template name="chase-between" />
+        <xsl:value-of select="concat('), {}, ', $size, ' };&#10;')" />
       </xsl:for-each>
       <xsl:for-each select="$chase-pieces">
         <xsl:variable name="named"><xsl:call-template name="object-name" /></xsl:variable>
         <xsl:variable name="size"><xsl:call-template name="chase-size"><xsl:with-param name="piece" select="sprite[*][1]/.." /></xsl:call-template></xsl:variable>
-        <xsl:value-of select="concat('&#9;&#9;', $named, ' = {};&#10;&#9;&#9;', $named, '.size = ', $size, ';&#10;&#9;&#9;', $named, '.position = placeOf(', $quote, @char, $quote, ', ', $named, '.size);&#10;')" />
+        <xsl:value-of select="concat('&#9;&#9;', $named, ' = {};&#10;&#9;&#9;', $named, '.size = ', $size, ';&#10;&#9;&#9;', $named, '.position = placeOf(', $quote, @char, $quote, ', ', $named, '.size')" />
+        <xsl:call-template name="chase-between" />
+        <xsl:text>);&#10;</xsl:text>
       </xsl:for-each>
       <xsl:value-of select="concat('&#9;&#9;start', translate(substring($chase-mode/@name, 1, 1), $lower, $upper), substring($chase-mode/@name, 2), '();&#10;')" />
       <xsl:text>&#9;&#9;schedule = {</xsl:text>
@@ -410,7 +420,9 @@
 </xsl:text>
       </xsl:for-each>
       <xsl:value-of select="concat('&#10;&#9;void ', $class, '::start', $Hero, '()&#10;&#9;{&#10;&#9;&#9;', $hero, ' = {};&#10;&#9;&#9;', $hero, '.size = ', $hero-size, ';&#10;')" />
-      <xsl:value-of select="concat('&#9;&#9;', $hero, '.position = placeOf(', $quote, $chase-hero/@char, $quote, ', ', $hero, '.size);&#10;')" />
+      <xsl:value-of select="concat('&#9;&#9;', $hero, '.position = placeOf(', $quote, $chase-hero/@char, $quote, ', ', $hero, '.size')" />
+      <xsl:call-template name="chase-between"><xsl:with-param name="piece" select="$chase-hero" /></xsl:call-template>
+      <xsl:text>);&#10;</xsl:text>
       <xsl:value-of select="concat('&#9;&#9;', $hero, '.facing = ')" />
       <xsl:call-template name="chase-way"><xsl:with-param name="direction" select="normalize-space($chase-hero/facing)" /></xsl:call-template>
       <xsl:text>;&#10;&#9;}&#10;</xsl:text>
@@ -449,13 +461,12 @@
       <xsl:text>		return { static_cast&lt;int&gt;(std::floor((point.x - mazeLeft) / tileSize)), static_cast&lt;int&gt;(std::floor((point.y - mazeTop) / tileSize)) };
 	}
 </xsl:text>
-      <xsl:value-of select="concat('&#10;&#9;// Where a piece of that size starts: in the middle of the tile of its&#10;&#9;// letter, or of two side by side.&#10;&#9;sf::Vector2f ', $class, '::placeOf(char letter, sf::Vector2f size) const&#10;&#9;{&#10;')" />
+      <xsl:value-of select="concat('&#10;&#9;// Where a piece of that size starts: in the middle of the tile of its&#10;&#9;// letter, moved on by `offset` tiles (half a tile for one that starts&#10;&#9;// between two).&#10;&#9;sf::Vector2f ', $class, '::placeOf(char letter, sf::Vector2f size, sf::Vector2f offset) const&#10;&#9;{&#10;')" />
       <xsl:value-of select="concat('&#9;&#9;for (std::size_t row = 0; row &lt; ', $rows, '.size(); ++row)&#10;&#9;&#9;{&#10;')" />
       <xsl:value-of select="concat('&#9;&#9;&#9;const std::size_t column = ', $rows, '[row].find(letter);&#10;')" />
       <xsl:text>			if (column == std::string::npos) { continue; }
 </xsl:text>
-      <xsl:value-of select="concat('&#9;&#9;&#9;const float wide = ', $rows, '[row].find(letter, column + 1) == column + 1 ? 2.0f : 1.0f;&#10;')" />
-      <xsl:text>			return { mazeLeft + (static_cast&lt;float&gt;(column) + wide / 2.0f) * tileSize - size.x / 2.0f, mazeTop + (static_cast&lt;float&gt;(row) + 0.5f) * tileSize - size.y / 2.0f };
+      <xsl:text>			return { mazeLeft + (static_cast&lt;float&gt;(column) + 0.5f + offset.x) * tileSize - size.x / 2.0f, mazeTop + (static_cast&lt;float&gt;(row) + 0.5f + offset.y) * tileSize - size.y / 2.0f };
 		}
 		return {};
 	}

@@ -642,7 +642,9 @@ TEST_CASE("map: what a <map> turns away", "[map]")
 	CHECK_THAT(loadError(mapGame(map("<row>###</row>", walls + "<group name=\"more\" char=\"#\">" + kWallSprite + "</group>"))), ContainsSubstring("is picked by"));
 	CHECK_THAT(loadError(mapGame(map("<row>#x#</row>", walls + "<group name=\"none\" char=\"y\">" + kDotSprite + "</group>"))), ContainsSubstring("on no tile"));
 	CHECK_THAT(loadError(mapGame(map("<row>x#x</row>", walls + "<object name=\"p\" char=\"x\">" + kDotSprite + "</object>"))), ContainsSubstring("which is on 2 tiles"));
-	CHECK(loadError(mapGame(map("<row>#xx</row>", walls + "<object name=\"p\" char=\"x\">" + kDotSprite + "</object>"))).empty());
+	CHECK_THAT(loadError(mapGame(map("<row>#xx</row>", walls + "<object name=\"p\" char=\"x\">" + kDotSprite + "</object>"))), ContainsSubstring("write it once, on the first"));
+	CHECK(loadError(mapGame(map("<row>#x#</row>", walls + "<object name=\"p\" char=\"x\" between=\"right\">" + kDotSprite + "</object>"))).empty());
+	CHECK(loadError(mapGame(map("<row>#x#</row><row>###</row>", walls + "<object name=\"p\" char=\"x\" between=\"down\">" + kDotSprite + "</object>"))).empty());
 	CHECK_THAT(loadError(mapGame(map("<row>#x#</row>", walls + "<object name=\"p\" char=\"x\">" + kDotSprite + "<position><x>0</x><y>0</y></position></object>"))),
 		ContainsSubstring("map/object: unexpected element <position>"));
 	CHECK_THAT(loadError(mapGame(map("<row>###</row>", ""))), ContainsSubstring("has nothing on it"));
