@@ -27,7 +27,7 @@ namespace xge
 	{
 		Game& game = doer.game();
 		if (doer.self && doer.self->onCells) { return game.cellMaps().goCells(*doer.self, go.direction, go.speed); }
-		if (doer.self && doer.action) { if (Maze* maze = game.mazeOf(*doer.self)) { startGo(*maze, go); } }
+		if (doer.self && doer.action) { if (Walk* walk = game.walkOf(*doer.self)) { startGo(*walk, go); } }
 		return true;
 	}
 
@@ -36,9 +36,9 @@ namespace xge
 	static bool keepGoing(const CmdGo& go, const Doer& doer)
 	{
 		if (!doer.self || doer.self->onCells) { return false; }
-		Maze* maze = doer.game().mazeOf(*doer.self);
-		if (!maze) { return false; }
-		startGo(*maze, go);
+		Walk* walk = doer.game().walkOf(*doer.self);
+		if (!walk) { return false; }
+		startGo(*walk, go);
 		return true;
 	}
 

@@ -127,6 +127,10 @@ namespace xge
 		// contact is where and how): both their rules for it.
 		virtual void touched(Object& a, Object& b, const Contact& contact) { (void)a; (void)b; (void)contact; }
 
+		// A live number of the object's own (a field's `claimed`) has a new
+		// value: what shows it is shown again.
+		virtual void liveChanged(Object& object, Name part) { (void)object; (void)part; }
+
 		// After everything has moved and what is carried is held: what
 		// follows something (update="live") worked out again.
 		virtual void follow() {}

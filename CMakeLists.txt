@@ -79,6 +79,7 @@ set(ENGINE_SOURCES
 	"xge/lib/play/verbs.cpp"
 	"xge/lib/play/frame.cpp"
 	"xge/lib/play/maze.cpp"
+	"xge/lib/play/fields.cpp"
 	"xge/lib/game/random.cpp"
 	"xge/lib/play/collision.cpp"
 	"xge/lib/play/executor.cpp"

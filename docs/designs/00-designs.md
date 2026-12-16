@@ -30,6 +30,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 
 | File | Topic | Status |
 |---|---|---|
+| [claiming-area](19-claiming-area.md) | Claiming a field by drawing lines: on cells (Mowline), on true lines and polygons (Fenceline) | Built |
 | [collisions](20-collisions.md) | Detection, sweeps, pixels, riding and carrying, contacts, knocks, bounce by the normal | Built |
 | [collisions-open](21-collisions-open.md) | Weaknesses, response alternatives | Open |
 | [motion](22-motion.md) | The verb principle, gravity, thrust, headings, hops, pulls, altitude | Built |

@@ -169,10 +169,13 @@ namespace xge
 						pieces.push_back(std::move(piece));
 						continue;
 					}
-					// A holder's live numbers follow it too (shown 0 until dealt).
+					// A live number some objects have (a holder's, a field's) follows
+					// it too (a holder's shown 0 until dealt).
+					const LivePart* part = livePartNamed(reference->second);
 					if (reference->second == "cards" || reference->second == "held" || reference->second == "points" || reference->second == "called" || reference->second == "calling"
 						|| reference->second == "pattern" || reference->second == "strength" || reference->second == "odds"
-						|| reference->second == "lead" || reference->second == "winner" || reference->second == "tricks" || reference->second == "deadwood")
+						|| reference->second == "lead" || reference->second == "winner" || reference->second == "tricks" || reference->second == "deadwood"
+						|| (part && part->has))
 					{
 						piece.owner = owner;
 						piece.variable = reference->second;

@@ -27,10 +27,11 @@ namespace xge
 	// row: the tile at column, row is [row * columns + column].
 	std::vector<int> mazeDistances(int columns, int rows, int toColumn, int toRow, const std::function<bool(int, int)>& blocked);
 
-	// <go>, <hunt> and <wander>: what the walker does from now on.
-	void startGo(Maze& maze, const CmdGo& go);
-	void startHunt(Maze& maze, const CmdHunt& hunt);
-	void startWander(Maze& maze, const CmdWander& wander);
+	// <go>, <hunt> and <wander>: what a maze walker, or a field's rider,
+	// does from now on.
+	void startGo(Walk& walk, const CmdGo& go);
+	void startHunt(Walk& walk, const CmdHunt& hunt);
+	void startWander(Walk& walk, const CmdWander& wander);
 
 	// This step's choosing, for every walker in play: its velocity (and,
 	// where it turns, its place, so that it turns exactly in the middle of a

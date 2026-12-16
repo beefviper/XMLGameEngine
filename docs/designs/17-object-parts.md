@@ -42,6 +42,7 @@ Kind is as [engine-structure](16-engine-structure.md#how-the-parts-are-grouped) 
 | `hand` | family | cards | 192 | 14 | emptied | keep |
 | `maze` | family | `<maze>`, `<go>`, `<hunt>`, `<wander>` | 256 | 11 | walk forgotten | keep |
 | `tether` | family | `<tether>` | 72 | 5 | none | keep |
+| `field`, `rider` | family | `<field>`, `<rides>`, `<go>`, `<hunt>`, `<wander>` | 152, 184 | 1, 3 | laid out again; drawing cleared | keep |
 | `flight` | shared | `<hop>`, `<jump>`, `<land>` | 32 | 4 | landed | keep |
 | Moment `altitude`, `rise` | family | `<altitude>`, `<shadow>` | (in Moment) | 4 | Moment | merge with `aloft` as `altitude`, its start kept by the store |
 | `marks` | family | the picker's `<marks>` | 72 | 4 | cleared | merge into `picker` |

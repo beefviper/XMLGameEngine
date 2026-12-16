@@ -25,6 +25,8 @@
   <file>lib/play/frame.cpp</file>
   <file>lib/play/maze.h</file>
   <file>lib/play/maze.cpp</file>
+  <file>lib/play/fields.h</file>
+  <file>lib/play/fields.cpp</file>
   <file>lib/picture/color.h</file>
   <file>lib/picture/color.cpp</file>
   <file>lib/picture/bitmap.h</file>

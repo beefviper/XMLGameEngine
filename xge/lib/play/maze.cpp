@@ -426,25 +426,28 @@ namespace xge
 		return steps;
 	}
 
-	void startGo(Maze& maze, const CmdGo& go)
+	void startGo(Walk& walk, const CmdGo& go)
 	{
-		maze.walk.mode = Walk::Mode::Go;
-		maze.walk.speed = go.speed;
-		maze.walk.wish = go.direction;
+		walk.mode = Walk::Mode::Go;
+		walk.speed = go.speed;
+		walk.wish = go.direction;
+		++walk.orders;
 	}
 
-	void startHunt(Maze& maze, const CmdHunt& hunt)
+	void startHunt(Walk& walk, const CmdHunt& hunt)
 	{
-		maze.walk.mode = Walk::Mode::Hunt;
-		maze.walk.speed = hunt.speed;
-		maze.walk.hunt = hunt;
-		maze.walk.searchColumn = -1;
+		walk.mode = Walk::Mode::Hunt;
+		walk.speed = hunt.speed;
+		walk.hunt = hunt;
+		walk.searchColumn = -1;
+		++walk.orders;
 	}
 
-	void startWander(Maze& maze, const CmdWander& wander)
+	void startWander(Walk& walk, const CmdWander& wander)
 	{
-		maze.walk.mode = Walk::Mode::Wander;
-		maze.walk.speed = wander.speed;
+		walk.mode = Walk::Mode::Wander;
+		walk.speed = wander.speed;
+		++walk.orders;
 	}
 
 	void walkMazes(std::vector<Object>& objects, FrameRules& rules, float t)

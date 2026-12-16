@@ -312,6 +312,13 @@ namespace xge
 
 		// Its maze part (<maze>), nullptr for one that walks none.
 		Maze* mazeOf(const Object& object) { return objectParts.mazes.find(object.id); }
+		// How a maze walker or a field's rider is steered; null for neither.
+		Walk* walkOf(const Object& object)
+		{
+			if (Maze* maze = objectParts.mazes.find(object.id)) { return &maze->walk; }
+			if (Object::Rider* rider = objectParts.riders.find(object.id)) { return &rider->walk; }
+			return nullptr;
+		}
 
 		// What its held keys drive: given on the first key that drives it,
 		// gone when it stops or is reset.
@@ -623,6 +630,7 @@ namespace xge
 		// sizes were last worked out (resolveSizeDependentPositions).
 		bool textsResized = false;
 		void cellMoves(float seconds) override;
+		void liveChanged(Object& object, Name part) override;
 		Thinker thinker;
 		CellMaps cellMapping{ *this };
 		Holders itemHolders{ *this };

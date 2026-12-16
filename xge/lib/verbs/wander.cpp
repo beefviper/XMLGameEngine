@@ -24,7 +24,7 @@ namespace xge
 
 	static bool runWander(const CmdWander& wander, const Doer& doer)
 	{
-		if (doer.self) { if (Maze* maze = doer.game().mazeOf(*doer.self)) { startWander(*maze, wander); } }
+		if (doer.self) { if (Walk* walk = doer.game().walkOf(*doer.self)) { startWander(*walk, wander); } }
 		return true;
 	}
 

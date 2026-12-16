@@ -875,15 +875,21 @@ namespace xge
 			{
 				throw std::runtime_error(where + " > <trail object=\"" + std::string(cells->trail) + "\">: no piece of that name on its map");
 			}
+			// A rider rides an object with a <field>.
+			const Object::Rider* rider = parts.riders.find(object.id);
+			if (rider && std::none_of(objects.begin(), objects.end(), [&](const Object& other) { return other.named(rider->field) && parts.fields.has(other.id); }))
+			{
+				throw std::runtime_error(where + " > <rides object=\"" + std::string(rider->field) + "\">: no object of that name has a <field>");
+			}
 			const auto checkWalks = [&](const std::vector<Command>& commands, const std::string& here)
 			{
 				for (const Command& command : commands)
 				{
 					// On a map of cells a <go> goes a cell at a time, with no maze.
 					if (std::holds_alternative<CmdGo>(shapeOf(command)) && object.onCells) { continue; }
-					if ((std::holds_alternative<CmdGo>(shapeOf(command)) || std::holds_alternative<CmdHunt>(shapeOf(command)) || std::holds_alternative<CmdWander>(shapeOf(command))) && !maze)
+					if ((std::holds_alternative<CmdGo>(shapeOf(command)) || std::holds_alternative<CmdHunt>(shapeOf(command)) || std::holds_alternative<CmdWander>(shapeOf(command))) && !maze && !rider)
 					{
-						throw std::runtime_error(here + ": " + tagOf(command) + " steers an object through a maze, and this one walks none: give it a <maze map=\"...\">");
+						throw std::runtime_error(here + ": " + tagOf(command) + " steers an object through a maze or along a field's edge, and this one walks neither: give it a <maze map=\"...\"> or <rides object=\"...\">");
 					}
 				}
 			};

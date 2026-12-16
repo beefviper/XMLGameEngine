@@ -73,6 +73,8 @@ An object out of play does nothing when its action is pressed or triggered; lett
 | `<hunt object="pip"><hop><x>32</x><y>48</y><seconds>0.3</seconds></hop></hunt>` | hunts by hops: of four hops, the one landing nearest the target |
 | `<wander>1.25</wander>` | a maze walker takes a random open way at every tile, never back |
 
+`<go>`, `<hunt>` and `<wander>` steer a [field's rider](maps.md#fields-of-lines) too, round the field's edge.
+
 ## Touching
 
 | Command | Does |

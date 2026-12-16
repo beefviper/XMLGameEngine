@@ -1760,6 +1760,32 @@ namespace xge
 			return maze;
 		}
 
+		// <field>: the colours of its <claimed> parts, its <lines> and a
+		// line being <drawing> (that of its lines when not written).
+		void readField(const XmlNode& node, WrittenObject& into, const std::string&)
+		{
+			WrittenObject::WrittenField field;
+			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child != nullptr; child = child->getNextSibling())
+			{
+				const std::string tag = child->getName();
+				if (tag == "claimed") { field.claimed = readText(*child); }
+				else if (tag == "lines") { field.lines = readText(*child); }
+				else if (tag == "drawing") { field.drawing = readText(*child); }
+			}
+			if (field.drawing.empty()) { field.drawing = field.lines; }
+			into.field = std::move(field);
+		}
+
+		// <rides object="field">, with <draws /> for one that may leave the
+		// edge, drawing.
+		void readRides(const XmlNode& node, WrittenObject& into, const std::string&)
+		{
+			WrittenObject::WrittenRider rider;
+			rider.field = node.getAttribute("object");
+			rider.draws = findChild(&node, "draws") != nullptr;
+			into.rider = std::move(rider);
+		}
+
 		// A <shape>'s <row>s of characters, top to bottom, all as wide.
 		std::vector<std::string> readShapeRows(const XmlNode& node, const std::string& where)
 		{
@@ -1889,6 +1915,8 @@ namespace xge
 			{ "surface", [](const XmlNode& node, WrittenObject& into, const std::string& where) { readSurface(node, into, where); } },
 			{ "facing", [](const XmlNode& node, WrittenObject& into, const std::string&) { into.facing = readText(node); } },
 			{ "maze", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.maze = readMaze(node, where); } },
+			{ "field", readField },
+			{ "rides", readRides },
 			{ "most", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.most = readCount(node, where); } },
 			// <waiting />: out of play until a <reveal>; <ready />, in play after
 			// all (a take of a waiting piece). <hidden />: in play, never drawn.

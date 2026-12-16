@@ -37,7 +37,7 @@ A small whole game is in the [root readme](../readme.md#a-whole-game). Run a gam
 | [Input](reference/input.md) | keys, mouse and pads, press/hold/release, held keys |
 | [Timers and paths](reference/timers.md) | timers, time left, paths |
 | [States and scenes](reference/states.md) | the stack, scenes, conditions, keeps, best tables, turns, demos, computer players |
-| [Maps](reference/maps.md) | ASCII maps, mazes, cells for grid puzzles |
+| [Maps](reference/maps.md) | ASCII maps, mazes, cells for grid puzzles, fields of lines |
 | [Board games](reference/boards.md) | moves, the picker, marks, put pieces |
 | [Cards](reference/cards.md) | packs, holders, patterns, tricks, the computer |
 | [The shipped games](reference/games.md) | the key convention and each game, by kind |
@@ -50,7 +50,7 @@ A small whole game is in the [root readme](../readme.md#a-whole-game). Run a gam
 | Family | Words | Page |
 |---|---|---|
 | moving | `move`, `hop`, `jump`, `land`, `climb`, `thrust`, `turn`, `swing`, `reverse`, `stop`, `track` | [moving](reference/commands.md#moving) |
-| steering | `aim`, `chase`, `hunt` (`search`), `wander`, `follow`, `go` | [steering](reference/commands.md#steering), [paths](reference/timers.md#paths), [mazes](reference/maps.md#walking-a-map) |
+| steering | `aim`, `chase`, `hunt` (`search`), `wander`, `follow`, `go` | [steering](reference/commands.md#steering), [paths](reference/timers.md#paths), [mazes](reference/maps.md#walking-a-map), [a field's edge](reference/maps.md#fields-of-lines) |
 | touching | `bounce`, `deflect`, `knock`, `stick`, `wrap`, `ride`, `carry`, `hole` | [touching](reference/commands.md#touching), [knocks](reference/collisions.md#knocks) |
 | in and out of play | `die`, `reveal`, `fire`, `drop`, `spawn` (`member`), `despawn`, `untouchable`, `touchable`, `reset`; `waiting` (`ready`), `hidden` on an object | [in and out of play](reference/commands.md#in-and-out-of-play), [spawn](reference/objects.md#spawn-and-despawn) |
 | places | `centered` (`offset`), `left`, `right`, `top`, `bottom` (`offset` in from the side) in a position | [objects](reference/objects.md#parts-of-an-object) |
@@ -63,6 +63,7 @@ A small whole game is in the [root readme](../readme.md#a-whole-game). Run a gam
 | flow | `push`, `pop`, `enter`, `alternate`, `pass`, `out`, `demo`, `fullscreen`, `trigger` (in a key, `otherwise`) | [flow](reference/commands.md#flow) |
 | rules in rules | a condition holding conditions (`first`, `otherwise`), a collision holding collisions (`first`), `sprite=` tests, `self`/`others`, `other` in a collision rule, `lowest`, `highest`, `unequal` | [conditions in conditions](reference/states.md#conditions-in-conditions), [collisions](reference/collisions.md) |
 | cells | `settle`, `slide` (`class=`), `cycle`, `fall`, `grow`, `split`, `fill` (`class=`), `trail`, `send`, `through` | [cells](reference/maps.md#cells) |
+| fields | `field` (`claimed`, `lines`, `drawing`), `rides` (`draws`), live `claimed` | [fields of lines](reference/maps.md#fields-of-lines) |
 | cell puzzles | `shove`, `merge`, `undo`, `here`, `around` (`straight`, `alike`) in `count` and `trigger`; a `condition` in an action | [pushing, merging and counting](reference/maps.md#pushing-merging-and-counting), [conditions in an action](reference/commands.md#conditions-in-an-action) |
 | boards | `pick`, `place`, `put`, `flank`, `close`, `moves`; `route` (`start`, `end`, `home`), `steps`, `hit`, live `along`; `cells` with a `height` or `width` | [boards](reference/boards.md), [along a route](reference/boards.md#along-a-route), [tall cells](reference/maps.md#tall-cells) |
 | pictures | `pictures` (a `bitmap name` a sprite takes by `bitmap from`, a `drawing name` by `drawing from`, and each `sheet`), `cell`, `cells` (sprites, frames and cards cut from one picture) | [bitmaps](reference/pictures.md#bitmaps), [sheets](reference/pictures.md#sheets) |

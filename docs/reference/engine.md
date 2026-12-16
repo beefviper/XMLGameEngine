@@ -32,10 +32,10 @@ How a game is loaded and played, the libraries behind it, how to build it, and w
 
 1. animations and blinking count;
 2. timers count, and those due run;
-3. paths set their followers' velocities; maze walkers choose; held moves on cells step;
+3. paths set their followers' velocities; held moves on cells step; maze walkers choose; fields are laid out and drawn, and their riders step along the edge or draw;
 4. climbing, grip, acceleration, held thrust, turns and swings, pulls and seeking, altitudes;
 5. screen-edge rules for what is moving;
-6. **the move**: hops are made, carried things lent their carrier's motion, everything moves (a swing turns through it), and each touch found on the way runs its rules;
+6. **the move**: hops are made, carried things lent their carrier's motion, everything moves (a swing turns through it), and each touch found on the way runs its rules; then what has a rule for a field meets its edge and the lines being drawn;
 7. sticks hold, carried things are placed, `update="live"` numbers are worked out again (`Game::follow`), tethers and shadows follow, light and dark worked out, poses picked;
 8. conditions: the state's, then its current scene's;
 9. copies made join, despawned ones go.
@@ -150,6 +150,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `play/geometry.cpp`, `play/collision.cpp` | touching (box, circle, swept, pixel walk, `contactOf`) and the verbs' arithmetic |
 | | `play/verbs.cpp`, `play/executor.cpp` | what several verbs and the frame do to an object; running a list of commands by their verbs |
 | | `play/maze.cpp` | walking a map's tiles |
+| | `play/fields.cpp` | a field claimed by drawing lines: its polygons and picture, its riders, closing a line |
 | | `play/numbers.h` | the one-number operations of a value (`sign`, `sine`, `cosine`) |
 | pictures | `picture/bitmap.cpp`, `svg.cpp`, `image.cpp`, `font.cpp`, `color.cpp` | pixels, flips and turns; SVG with lunasvg; picture sheets cut and shrunk (`<pictures>`); fonts and the 8x8 fallback; colour names |
 | resources | `engine/resources.cpp` | `Resources`, one a game (in its `Evaluator`, `Game::resources()`): every picture loaded or made, held once and named by a `PictureId`, which objects hold; each sound's samples, shared by sounds that sound the same and handed to the audio library (`Audio::load`); a sheet's picture while the game loads |

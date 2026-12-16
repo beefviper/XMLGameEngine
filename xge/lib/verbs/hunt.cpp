@@ -132,7 +132,7 @@ namespace xge
 		if (!doer.self) { return true; }
 		Game& game = doer.game();
 		if (const auto* byHops = std::get_if<CmdHuntHop>(&command)) { return huntByHops(game, *doer.self, *byHops); }
-		if (Maze* maze = game.mazeOf(*doer.self)) { startHunt(*maze, std::get<CmdHunt>(command)); }
+		if (Walk* walk = game.walkOf(*doer.self)) { startHunt(*walk, std::get<CmdHunt>(command)); }
 		return true;
 	}
 

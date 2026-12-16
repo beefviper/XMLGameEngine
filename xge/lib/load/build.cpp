@@ -9,6 +9,8 @@
 
 #include "load/expr.h"
 
+#include "load/check.h"
+
 #include "load/spelling.h"
 
 #include <algorithm>
@@ -723,6 +725,25 @@ namespace xge
 			maze.walls = writtenObject.maze.walls;
 			maze.slows = writtenObject.maze.slows;
 		}
+		if (writtenObject.field)
+		{
+			const WrittenObject::WrittenField& written = *writtenObject.field;
+			if (object.drawn.picture->kind != ShapeKind::Rectangle) { throw std::runtime_error(where + ": a <field> is drawn on its <rectangle>, its open part's size and colour"); }
+			checkColor(written.claimed, where + " > <field> > <claimed>");
+			checkColor(written.lines, where + " > <field> > <lines>");
+			checkColor(written.drawing, where + " > <field> > <drawing>");
+			Object::Field& field = parts->fields.add(object.id, parts->orderOf(object.id), {});
+			field.openColor = colorFromName(object.drawn.picture->color);
+			field.claimedColor = colorFromName(written.claimed);
+			field.linesColor = colorFromName(written.lines);
+			field.drawingColor = colorFromName(written.drawing);
+		}
+		if (writtenObject.rider)
+		{
+			Object::Rider& rider = parts->riders.add(object.id, parts->orderOf(object.id), {});
+			rider.field = writtenObject.rider->field;
+			rider.draws = writtenObject.rider->draws;
+		}
 		for (const MazeWall& wall : writtenObject.maze.walls)
 		{
 			if (!wall.sprite.empty() && std::none_of(looks.begin(), looks.end(), [&](const Object::Look& look) { return look.name == wall.sprite; }))
@@ -775,6 +796,8 @@ namespace xge
 	{
 		object.collisionsOn = writtenObject.writtenCollisionData.enabled;
 		startFor(object).isVisible = object.isVisible;
+		// A field meets what is in it by its own lines (play/fields.cpp), not by its box.
+		if (writtenObject.field) { object.collisionsOn = false; }
 		startFor(object).collisionsOn = object.collisionsOn;
 		object.kind->collisionData.lockstep = thisLockstep;
 		object.kind->collisionData.type = writtenObject.writtenCollisionData.type;

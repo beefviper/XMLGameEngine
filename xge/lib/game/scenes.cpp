@@ -475,6 +475,7 @@ namespace xge
 				for (auto& [character, piece] : object.shapePieces) { piece = names_.object(piece, context); }
 				object.chain = names_.object(object.chain, context);
 				object.trail = names_.object(object.trail, context);
+				if (object.rider) { object.rider->field = names_.object(object.rider->field, context); }
 				for (WrittenCheck& check : object.cell.checks) { commands(check.commands, context); }
 				for (auto& [name, strength] : object.writtenPulls)
 				{

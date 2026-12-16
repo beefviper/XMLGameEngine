@@ -1456,6 +1456,11 @@ namespace xge
 		return at->second;
 	}
 
+	void Game::liveChanged(Object& object, Name part)
+	{
+		if (const std::optional<float> value = numberOf(objectParts, object, part.str())) { variableChanged(object.name, part, *value); }
+	}
+
 	void Game::variableChanged(Name ownerName, Name variableName, float value)
 	{
 		// Expressions read the variable too (a timer's <every>, worked out again
@@ -1559,6 +1564,17 @@ namespace xge
 			object.aim.reset();
 			parts.onPaths.remove(object.id);
 			if (Maze* maze = parts.mazes.find(object.id)) { maze->walk = {}; }
+			// A field is laid out again; a rider stops, and anything it was
+			// drawing is gone.
+			if (Object::Field* field = parts.fields.find(object.id)) { field->laidOut = false; }
+			if (Object::Rider* rider = parts.riders.find(object.id))
+			{
+				rider->walk = {};
+				rider->sense = 0;
+				rider->drawing.clear();
+				rider->cornered.reset();
+				rider->carried = 0.0f;
+			}
 			object.blink = 0.0f;
 			object.mirror.goingLeft = startOf(parts, object).facing == Direction::Left;
 			object.faceMirror();

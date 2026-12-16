@@ -658,7 +658,7 @@ TEST_CASE("maze: what a walker's verbs and a look's timer turn away", "[map][maz
 		"<group name=\"walls\" char=\"#\" class=\"wall\">" + kWallSprite + "</group></map>";
 
 	CHECK_THAT(loadError(mapGame(map + piece + "<actions><action name=\"l\"><go direction=\"left\">1</go></action></actions></object>")),
-		ContainsSubstring("walks none"));
+		ContainsSubstring("walks neither"));
 	CHECK_THAT(loadError(mapGame(map + piece + "<maze map=\"mase\"><wall class=\"wall\" /></maze></object>")), ContainsSubstring("no <map> of that name"));
 	CHECK(loadError(mapGame(map + piece + "<maze map=\"maze\"><wall class=\"wall\" /></maze><actions><action name=\"l\"><go direction=\"left\">1</go></action></actions></object>")).empty());
 	CHECK_THAT(loadError(mapGame(map + piece + "<timers><timer sprite=\"scared\"><after>1</after><die /></timer></timers></object>")), ContainsSubstring("no look of that name"));

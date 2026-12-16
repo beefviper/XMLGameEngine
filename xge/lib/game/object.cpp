@@ -466,6 +466,14 @@ namespace xge
 			none = -1.0f;
 			return none;
 		}
+		bool hasField(const Parts& parts, const Object& object) { return parts.fields.has(object.id); }
+		float& claimedNumber(Parts& parts, Object& object)
+		{
+			if (Object::Field* field = parts.fields.find(object.id)) { return field->claimed; }
+			thread_local float none;
+			none = 0.0f;
+			return none;
+		}
 		float& movesNumber(Parts& parts, Object& object)
 		{
 			if (Object::Moves* moves = parts.moves.find(object.id)) { return moves->count; }
@@ -492,6 +500,7 @@ namespace xge
 			{ "row", [](Parts& p, Object& o) -> float& { return placeNumber(p, o, &Object::Cells::Place::row); }, false, hasPlace },
 			{ "moves", [](Parts& p, Object& o) -> float& { return movesNumber(p, o); }, true, hasMoves },
 			{ "along", [](Parts& p, Object& o) -> float& { return alongNumber(p, o); }, true, hasMoves },
+			{ "claimed", [](Parts& p, Object& o) -> float& { return claimedNumber(p, o); }, true, hasField },
 			{ "person", [](Parts& p, Object& o) -> float& { return personNumber(p, o); }, true, takesTurns },
 			{ "cards", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::itemCount); }, true, isHolder },
 			{ "held", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::itemCount); }, true, isHolder },

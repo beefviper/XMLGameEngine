@@ -135,6 +135,8 @@ A piece with `<trail object="cut" />` leaves a copy of that piece in each cell i
 
 Without `class=` it fills only its own cell and the empty areas (Mowline's mower on its start cell).
 
+The same genre on true lines, with no cells, is a [field of lines](#fields-of-lines).
+
 ### Settling and joining
 
 - **`<settle />`** ends a shape: it is despawned and its cells stay, loose. Then the map asks its checks.
@@ -178,3 +180,30 @@ A cell map may hold nothing: `<map name="next">` with its tile, position, `<colu
 - `<spawn object="pieces" into="next"><random /></spawn>` makes a piece there.
 - `<send object="pieces" from="next" into="board"><column>4</column><row>1</row></send>` moves it (refused if there is none or no room).
 - **A piece away from its own map is only shown**: its timers and actions do nothing until it is sent home.
+
+## Fields of lines
+
+An object with `<field>` is a field claimed by drawing lines across it (Fenceline). Its `<rectangle>` gives the size and the colour of the part still open; the field draws itself.
+
+```xml
+<object name="field">
+  <sprite><rectangle><width>480</width><height>384</height><color>black</color></rectangle></sprite>
+  <field><claimed>darkblue</claimed><lines>white</lines><drawing>red</drawing></field>
+</object>
+<object name="marker">
+  <rides object="field"><draws /></rides>
+  <collisions><collision object="field"><trigger action="claimed" /></collision></collisions>
+</object>
+<object name="spark">
+  <rides object="field" />
+  <actions><action name="start"><hunt object="marker">80</hunt></action></actions>
+</object>
+```
+
+- **What is open is one polygon** of lines across and down, the whole rectangle at the start. Its edge is the line everything rides. The parts claimed are drawn in `<claimed>`, every line in `<lines>`, and a line being drawn in `<drawing>` (that of `<lines>` if left out).
+- **`<rides object="field">`** keeps an object's middle on that edge. Steered by [`<go>`, `<hunt>` or `<wander>`](commands.md#steering), it goes round it: `<hunt>` takes whichever way round is shorter to its target, choosing again at each corner; `<wander>` sets off either way and keeps going; `<go>` sets off the way it says, and a new `<go>` the way it came turns it round. Moved by held [`<move>`](commands.md#moving) keys instead, it goes along the edge the way held and stops at a corner.
+- **`<draws />`:** a held key pointing into the open part takes it out across it, drawing, a pixel at a time at the move's speed. It turns as keys are held, never straight back, never onto its own line, and stands still with no key held. A key that brought it along the edge into a corner must be pressed again to go on into the open.
+- **Meeting the edge closes the line.** The open part is cut in two along it: the side holding the middles of more of the objects that have a rule for the field stays open (the larger side, on a tie), and the other is claimed. The close is a touch of the rider and the field, so the rider's rule for the field runs (score it there).
+- **`claimed`** is the field's live number: the share claimed, in whole hundredths (`field.claimed`, in a condition, a text or a value).
+- **Free objects with a rule for the field** (Fenceline's wisp) meet its edge where they touch it, and are put back off it: `<collision object="field"><bounce /></collision>` keeps them inside. One touching a line being drawn meets the object drawing it.
+- A reset of the field lays it out again, whole; a reset of a rider stops it and clears what it was drawing. A rider put somewhere else (a reset) goes to the nearest point of the edge.

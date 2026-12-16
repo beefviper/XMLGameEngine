@@ -71,6 +71,8 @@ namespace xge
 		surfaces.remove(id);
 		onPaths.remove(id);
 		flights.remove(id);
+		fields.remove(id);
+		riders.remove(id);
 		starts.remove(id);
 		clocks.remove(id);
 	}
@@ -112,6 +114,8 @@ namespace xge
 		copyPart(surfaces, from.surfaces, id);
 		copyPart(onPaths, from.onPaths, id);
 		copyPart(flights, from.flights, id);
+		copyPart(fields, from.fields, id);
+		copyPart(riders, from.riders, id);
 		copyPart(starts, from.starts, id);
 		copyPart(clocks, from.clocks, id);
 	}

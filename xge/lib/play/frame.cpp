@@ -7,6 +7,7 @@
 
 #include "play/collision.h"
 #include "play/geometry.h"
+#include "play/fields.h"
 #include "play/maze.h"
 #include "play/verbs.h"
 
@@ -1301,6 +1302,9 @@ namespace xge
 		// Who walks a maze chooses its way, now that a path may have let it go.
 		walkMazes(objects, rules, seconds);
 
+		// Who rides a field's lines takes its step along them, or draws.
+		rideFields(objects, rules, seconds);
+
 		applyClimbing(objects, rules, seconds);
 
 		findGround(objects, rules);
@@ -1318,6 +1322,8 @@ namespace xge
 		// Movement and object-against-object collisions are one job, so that
 		// a fast or small object cannot jump over a thin one between frames.
 		moveObjects(objects, window, rules, seconds);
+
+		meetFieldLines(objects, rules);
 
 		stickAtEdges(objects, window, rules);
 

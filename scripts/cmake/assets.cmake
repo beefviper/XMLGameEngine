@@ -82,7 +82,8 @@ set(data_xml
 	"games/descriptions/tinrow.xml"
 	"games/descriptions/sunwell.xml"
 	"games/descriptions/homefold.xml"
-	"games/descriptions/mowline.xml")
+	"games/descriptions/mowline.xml"
+	"games/descriptions/fenceline.xml")
 
 set(data_assets
 	"games/assets/tuffy.ttf"

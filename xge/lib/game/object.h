@@ -829,6 +829,24 @@ namespace xge
 		// <trail object="line" />: on a map with <cells />, each cell it
 		// steps out of and leaves empty gets a copy of that piece.
 		std::string trail;
+		// <field>: its picture is a field claimed by drawing lines across
+		// it; the colours of what is claimed, of the lines and of a line
+		// being drawn (empty for none).
+		struct WrittenField
+		{
+			std::string claimed;
+			std::string lines;
+			std::string drawing;
+		};
+		std::optional<WrittenField> field;
+		// <rides object="field">: it keeps to that field's lines; with
+		// <draws />, it may leave them across the open part, drawing.
+		struct WrittenRider
+		{
+			std::string field;
+			bool draws{ false };
+		};
+		std::optional<WrittenRider> rider;
 		std::vector<WrittenTimer> timers;
 		WrittenCollisionData writtenCollisionData;
 		std::map<std::string, std::vector<WrittenCommand>> action;
@@ -929,6 +947,10 @@ namespace xge
 		int searchColumn{ -1 };
 		int searchRow{ -1 };
 		std::vector<int> searchSteps;
+
+		// How many <go>, <hunt> and <wander>s it has been given: a field's
+		// rider heeds a new one where it is (play/fields.cpp).
+		int orders{ 0 };
 	};
 
 	// A maze walker (<maze>): the map it walks, what stops it, what slows
@@ -1765,6 +1787,57 @@ namespace xge
 			float seconds{};
 			float arc{};
 			double flown{};
+		};
+
+		// A field claimed by drawing lines across it (<field>, play/fields.cpp).
+		// Points are the field's own pixels from its top left. `open` is the
+		// part not claimed: one polygon of lines across and down, going
+		// clockwise on the screen, whose edge is the line riders keep to;
+		// `claimed` the parts cut off. `claimed` is the share cut off, in
+		// whole hundredths (its live number). A part (Parts::fields).
+		struct Field
+		{
+			Color openColor;
+			Color claimedColor;
+			Color linesColor;
+			Color drawingColor;
+			std::vector<Vector2f> open;
+			std::vector<std::vector<Vector2f>> parts;
+			float startArea{};
+			float claimed{};
+			// Laid out from its picture's size its first time in play and
+			// after a reset.
+			bool laidOut{ false };
+			// Its picture: the lines and parts as `base`, drawn again when
+			// they change, with each line being drawn on top.
+			PictureId picture;
+			Bitmap base;
+			bool redraw{ true };
+			bool showsDrawing{ false };
+		};
+
+		// One that keeps to a field's edge (<rides>, play/fields.cpp): how its
+		// <go>, <hunt> or <wander> steers it, which way round it goes (1
+		// clockwise, -1 the other way, 0 still), and, for one that <draws />
+		// and is out drawing, the line so far: where it left the edge and
+		// each turn since, where it is now and the way it is going. A part
+		// (Parts::riders).
+		struct Rider
+		{
+			Name field;
+			bool draws{ false };
+			Walk walk;
+			int sense{ 0 };
+			// Walk::orders when it last heeded one.
+			int heard{ 0 };
+			std::vector<Vector2f> drawing;
+			Vector2f at{};
+			Direction going{ Direction::Up };
+			// Held along the edge into a corner: that key, still held, does not
+			// go on out drawing; pressed again, it does.
+			std::optional<Direction> cornered;
+			// Part of a pixel's step carried to the next frame, out drawing.
+			float carried{};
 		};
 		bool isAirborne() const noexcept { return airborne; }
 
