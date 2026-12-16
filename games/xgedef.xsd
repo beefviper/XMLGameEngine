@@ -346,16 +346,6 @@
     <xs:attribute name="update" type="updateType" use="optional" />
   </xs:complexType>
 
-  <xs:complexType name="variableType" mixed="true">
-    <xs:annotation>
-      <xs:documentation><![CDATA[A number with a name, for <variable name="score">0</variable>.]]></xs:documentation>
-    </xs:annotation>
-    <xs:sequence>
-      <xs:group ref="valueTag" minOccurs="0" />
-    </xs:sequence>
-    <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
-  </xs:complexType>
-
   <xs:complexType name="vector2Type">
     <xs:annotation>
       <xs:documentation><![CDATA[Two numbers: <position>, <velocity> and a grid's <padding>.]]></xs:documentation>
@@ -3217,7 +3207,7 @@
 
   <xs:complexType name="variablesType">
     <xs:annotation>
-      <xs:documentation>The variables an object owns; one may be live.</xs:documentation>
+      <xs:documentation>The variables of the game or of an object; one may be live, worked out again every frame from what it reads.</xs:documentation>
     </xs:annotation>
     <xs:sequence>
       <xs:element name="variable" maxOccurs="unbounded">
@@ -3799,13 +3789,7 @@
             <xs:attribute name="name" type="xs:string" use="required" />
           </xs:complexType>
         </xs:element>
-        <xs:element name="variables">
-          <xs:complexType>
-            <xs:sequence>
-              <xs:element name="variable" type="variableType" maxOccurs="unbounded" />
-            </xs:sequence>
-          </xs:complexType>
-        </xs:element>
+        <xs:element name="variables" type="variablesType" />
         <xs:element name="paths" minOccurs="0">
           <xs:complexType>
             <xs:sequence>

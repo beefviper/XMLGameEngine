@@ -349,6 +349,12 @@ namespace xge
 		// so the numbers stay where calc bound them as more are added.
 		std::map<std::string, float> objectVariables;
 
+		// The game's <variable update="live">s, in the file's order: read
+		// through calc from Game::variables, worked out again every frame
+		// (Game::workOutLiveVariables), never read while loading.
+		std::vector<std::pair<std::string, WrittenValue>> liveGameVariables;
+		std::set<std::string> liveGameNames;
+
 		// The numbers every object has while the game runs (livePartNames:
 		// ball.x, ball.velocity.y, ...), bound into symbolTable as the variables
 		// are. Before a value is worked out while the game runs,

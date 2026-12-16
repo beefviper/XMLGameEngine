@@ -258,6 +258,15 @@ namespace xge
 		// declares them so that one can use the ones before it
 		for (const auto& [name, writtenValue] : writtenVariables)
 		{
+			// A live one reads what changes, so it is worked out as the game runs.
+			if (writtenValue.live)
+			{
+				variables[name] = 0.0f;
+				calc.variable(name, variables[name]);
+				liveGameVariables.emplace_back(name, writtenValue);
+				liveGameNames.insert(name);
+				continue;
+			}
 			const float value = evaluate(writtenValue, "variable '" + name + "'");
 			variables[name] = value;
 			calc.constant(name, value);
@@ -1123,11 +1132,11 @@ namespace xge
 		}
 
 		// Where things are has no meaning until the game runs.
-		if (loading && !commandValues && !liveNumbers.empty() && !loadCheckedTexts.count(text))
+		if (loading && !commandValues && !(liveNumbers.empty() && liveGameNames.empty()) && !loadCheckedTexts.count(text))
 		{
 			for (const std::string& name : namesIn(text))
 			{
-				if (liveNumbers.count(name))
+				if (liveNumbers.count(name) || liveGameNames.count(name))
 				{
 					throw std::runtime_error(where + ": \"" + text + "\" reads " + name + ", which is only known while the game runs;"
 						" a command's value can read it, worked out when the command runs");
@@ -1166,7 +1175,7 @@ namespace xge
 			if (text->empty()) { continue; }
 			for (const std::string& name : namesIn(*text))
 			{
-				if (objectVariables.count(name) || liveNumbers.count(name)) { return true; }
+				if (objectVariables.count(name) || liveNumbers.count(name) || liveGameNames.count(name)) { return true; }
 			}
 		}
 		return false;

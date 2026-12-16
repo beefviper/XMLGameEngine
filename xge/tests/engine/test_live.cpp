@@ -612,3 +612,42 @@ TEST_CASE("no command can change what is live", "[live][follow]")
 	CHECK_THROWS_WITH(load(follower, "<copy variable=\"shot.near\" into=\"shot.far\" />"), ContainsSubstring("no command can change it"));
 	CHECK_NOTHROW(load(follower, "<set variable=\"shot.y\">1</set><set variable=\"shot.near\">shot.far</set>"));
 }
+
+TEST_CASE("a game <variable update=\"live\"> is worked out every frame, read by conditions and commands, never by a start value", "[live][game-variable]")
+{
+	struct File
+	{
+		const std::string path = scratchName("descriptions/live_game_scratch.xml");
+		explicit File(const std::string& more)
+		{
+			std::ofstream out(path);
+			out << "<game xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"../xgedef.xsd\">"
+				"<window name=\"live\"><width>800</width><height>600</height><background>black</background><framerate>60</framerate></window>"
+				"<variables><variable name=\"base\">10</variable>"
+				"<variable name=\"speed\" update=\"live\"><add><value>base</value><value><multiply><value>playing.meter.level</value><value>20</value></multiply></value></add></variable></variables>"
+				"<states><state name=\"playing\"><objects>"
+				<< box("meter", 0, 0, "<variables><variable name=\"level\">0</variable><variable name=\"fast\">0</variable><variable name=\"copied\">0</variable></variables>") << more <<
+				"</objects><inputs><input button=\"space\"><set variable=\"meter.copied\">speed</set></input></inputs>"
+				"<conditions><condition object=\"meter\" variable=\"fast\"><below>speed</below><set variable=\"meter.fast\">speed</set></condition></conditions>"
+				"</state></states></game>";
+		}
+		~File() { std::error_code ignored; std::filesystem::remove(path, ignored); }
+	};
+
+	{
+		const File file("");
+		Played play(file.path);
+		play.frames(2);
+		CHECK(play.game.getVariable(Name::of("speed")) == Approx(10));
+		CHECK(play.get("meter").variable.at("fast") == Approx(10));
+		play.game.setVariable(Name::of("playing.meter"), Name::of("level"), 2.0f);
+		play.frames(2);
+		CHECK(play.game.getVariable(Name::of("speed")) == Approx(50));
+		CHECK(play.get("meter").variable.at("fast") == Approx(50));
+		play.tap(KeyCode::Space);
+		CHECK(play.get("meter").variable.at("copied") == Approx(50));
+	}
+
+	const File start(box("other", 0, 0, "<variables><variable name=\"at\">speed</variable></variables>"));
+	CHECK_THROWS_WITH(Game(start.path), ContainsSubstring("reads speed, which is only known while the game runs"));
+}

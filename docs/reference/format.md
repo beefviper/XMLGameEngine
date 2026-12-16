@@ -74,7 +74,7 @@ Once, at load, except:
 - a timer's `<every>` and `<after>`, worked out again each time it starts over;
 - a position naming a text's size, worked out again whenever that text's words change its size;
 - a command's values and a condition's test, read as they run ([below](#values-read-when-used));
-- an object's number written `update="live"` ([below](#live-numbers-of-an-object)).
+- an object's number written `update="live"` ([below](#live-numbers-of-an-object)), and a game `<variable>` written so ([variables](#variables)).
 
 A `<random>` is drawn at load and again whenever its object comes back into play: a reset (of it, its scene or the game), a `<reveal>`, or a new copy. So each Volley serve is new. A game-level `<random>` is drawn once; entering a scene draws nothing.
 
@@ -226,6 +226,18 @@ Names are dotted, and every dot means "inside":
 ```
 
 Game-level variables are **named constants**, worked out in the order written. Declaring one twice keeps the later. Numbers that change belong to objects (`paddle1.score`); an object with no picture can hold them ([numbers only](objects.md#numbers-only)).
+
+**`update="live"`** makes a game variable a formula worked out again every frame, before the objects' live numbers, so a sum written once is read everywhere. It names objects by their state's path, since it stands above the states. A condition's test and a command read it as it is; a start value cannot, since it has no value until the game runs, and no command sets it.
+
+```xml
+<!-- Hold'em: what a call costs out of the pot, in hundredths; the computer calls when its odds are at least that -->
+<variable name="potodds" update="live">
+  <divide>
+    <value><multiply><value>playing.table.owed</value><value>100</value></multiply></value>
+    <value><largest><value>1</value><value><add><value>playing.table.pot</value><value>playing.table.owed</value></add></value></largest></value>
+  </divide>
+</variable>
+```
 
 ## Styles
 

@@ -54,7 +54,7 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
   - [ ] **3. Each picked shape (M each).** One step a shape, the games moved, the old form refused with a message. Each is described to the author first.
     - [x] **3a. A condition that holds once.** The author picked `on="start"` and `on="end"` on a state's or scene's condition ([states](reference/states.md#once-on)); with no test, `on="start"` is the state or scene beginning. Crumbs, Cannon Hill and Putt Park lost their flags, and windows-cpp and web-js write `on=`. Left: Speedway's `started` stays until the readable generators write `on="start"` testing nothing in a state (only scenes so far).
     - [x] **3b. More conditions, in more places.** An action's condition holds conditions with `<first>` and `<otherwise>` as a state's does; an object's and a state's or scene's timer hold conditions; a holder may test nothing, to choose the first that holds ([commands](reference/commands.md#conditions-in-an-action-or-a-timer)). Homefold's lambs and Hold'em's choice moved onto it. Left: windows-cpp and web-js write neither yet, so Robot Halls' timer still triggers an action to reach its condition.
-    - [ ] **3c. A game `<variable>` that can be live**, as an object's number can ([limits](reference/limits.md#values)).
+    - [x] **3c. A game `<variable>` that can be live.** `update="live"`, as on an object's number, worked out every frame ([variables](reference/format.md#variables)); Hold'em's pot odds, written three times, became `potodds`. A text showing one shows it as at load.
     - [ ] **3d. Anchors**, "centred on that thing" ([values-and-names](designs/04-values-and-names.md)).
     - [ ] **3e. Starting between tiles**, in place of a doubled map letter (`@@`).
 

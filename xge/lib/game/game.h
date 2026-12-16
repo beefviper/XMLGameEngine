@@ -753,6 +753,8 @@ namespace xge
 		bool hasRules(const Object& object) override { return !object.kind->collisionData.others.empty(); }
 		void touched(Object& a, Object& b, const Contact& contact) override;
 		void follow() override;
+		// The game's live <variable>s, worked out again in the file's order.
+		void workOutLiveVariables();
 		void conditions() override { itemHolders.scoreDueHolders(); cellMapping.countMoves(); cellMapping.showMarks(); checkConditions(); }
 
 		// Sets the velocity of every shown object that is on a path for this

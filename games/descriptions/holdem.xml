@@ -62,6 +62,14 @@
     <variable name="theirrow">70</variable>
     <variable name="boardrow">320</variable>
     <variable name="yourrow">570</variable>
+    <!-- what a call costs, out of the pot it plays for, in hundredths (an empty pot as 1):
+         the computer calls when its odds are at least that -->
+    <variable name="potodds" update="live">
+      <divide>
+        <value><multiply><value>playing.table.owed</value><value>100</value></multiply></value>
+        <value><largest><value>1</value><value><add><value>playing.table.pot</value><value>playing.table.owed</value></add></value></largest></value>
+      </divide>
+    </variable>
   </variables>
   <styles>
     <style name="banner"><size>80</size><color>yellow</color></style>
@@ -502,33 +510,18 @@
                 <condition>
                   <any><condition object="theirs" variable="odds"><below>65</below></condition><condition object="table" variable="raises"><atleast>3</atleast></condition><condition object="cpu" variable="chips"><below><add><value>table.owed</value><value>table.bet</value></add></below></condition></any>
                   <condition>
-                    <any><condition object="table" variable="owed"><equal>0</equal></condition><condition object="theirs" variable="odds"><atleast>
-                      <divide>
-                        <value><multiply><value>table.owed</value><value>100</value></multiply></value>
-                        <value><add><value>table.pot</value><value>table.owed</value></add></value>
-                      </divide>
-                    </atleast></condition></any>
+                    <any><condition object="table" variable="owed"><equal>0</equal></condition><condition object="theirs" variable="odds"><atleast>potodds</atleast></condition></any>
                     <hold button="space" />
                   </condition>
                 </condition>
               </condition>
               <condition object="cpu" variable="chips"><below>table.owed</below>
-                <condition object="theirs" variable="odds"><atleast>
-                  <divide>
-                    <value><multiply><value>table.owed</value><value>100</value></multiply></value>
-                    <value><add><value>table.pot</value><value>table.owed</value></add></value>
-                  </divide>
-                </atleast>
+                <condition object="theirs" variable="odds"><atleast>potodds</atleast>
                   <hold button="space" />
                 </condition>
               </condition>
               <condition object="table" variable="owed"><above>0</above>
-                <condition object="theirs" variable="odds"><below>
-                  <divide>
-                    <value><multiply><value>table.owed</value><value>100</value></multiply></value>
-                    <value><add><value>table.pot</value><value>table.owed</value></add></value>
-                  </divide>
-                </below>
+                <condition object="theirs" variable="odds"><below>potodds</below>
                   <hold button="x" />
                 </condition>
               </condition>

@@ -73,6 +73,7 @@ namespace xge
 		expr.finishLoading();
 		for (std::size_t i = 0; i < objects.size(); ++i) { objectParts.placeAt(objects[i].id, i); }
 		expr.whenLiveRead = [this] { refreshLive(); };
+		workOutLiveVariables();
 		keep(keeps);
 		relabelAll();
 		// Every picture's size is known now, with no window: the engine draws
@@ -2345,6 +2346,7 @@ namespace xge
 		// A live number may read a holder's score (a box offering what the
 		// dice make), so the holders changed this frame are scored first.
 		itemHolders.scoreDueHolders();
+		workOutLiveVariables();
 		for (Object& object : getCurrentObjects())
 		{
 			const Object::Follows* follows = objectParts.follows.find(object.id);
@@ -2378,6 +2380,14 @@ namespace xge
 					break;
 				}
 			}
+		}
+	}
+
+	void Game::workOutLiveVariables()
+	{
+		for (const auto& [name, value] : expr.liveGameVariables)
+		{
+			variables[name] = evaluateNow(value, "variable '" + name + "'");
 		}
 	}
 
