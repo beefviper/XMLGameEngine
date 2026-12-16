@@ -49,7 +49,7 @@ namespace
 			{
 				Object::Rider& rider = riderOf(name);
 				rider.walk = {};
-				rider.sense = 0;
+				rider.moving = false;
 			}
 		}
 		void putWisp(float x, float y, Vector2f velocity = {})
@@ -236,3 +236,37 @@ TEST_CASE("fenceline: three quarters claimed clears the field, and the next is f
 	CHECK(play.fieldPart().open.size() == 4);
 }
 
+
+TEST_CASE("fenceline: buried lines are still ridden, and a claimed part's edge starts new lines", "[fenceline]")
+{
+	Fence play;
+	play.holdSparks();
+	play.putWisp(380.0f, 100.0f);
+
+	// Claim the bottom left, 240 by 120: its left and bottom lines are buried.
+	play.hold(KeyCode::Up, 60);
+	play.hold(KeyCode::Left, 130);
+	REQUIRE(play.fieldPart().claimed == Approx(15.0f));
+
+	// Down the buried left line, along the buried bottom, through where the
+	// new fence meets it and on along the bottom of the open part.
+	play.hold(KeyCode::Down, 70);
+	CHECK(play.at(play.marker()).x == Approx(0.0f));
+	CHECK(play.at(play.marker()).y == Approx(383.0f));
+	play.hold(KeyCode::Right, 150);
+	CHECK(play.at(play.marker()).x == Approx(300.0f).margin(2.0f));
+	CHECK(play.at(play.marker()).y == Approx(383.0f));
+	CHECK(play.riderOf("playing.marker").drawing.empty());
+
+	// Back, and up the new fence to the claimed part's top edge, then left
+	// along it, and up off it into the open: a line drawn from it.
+	play.hold(KeyCode::Left, 30);
+	play.hold(KeyCode::Up, 70);
+	CHECK(play.at(play.marker()).x == Approx(240.0f));
+	CHECK(play.at(play.marker()).y == Approx(263.0f));
+	play.hold(KeyCode::Left, 60);
+	CHECK(play.at(play.marker()).x == Approx(120.0f).margin(2.0f));
+	play.hold(KeyCode::Up, 20);
+	CHECK(play.riderOf("playing.marker").drawing.size() == 1);
+	CHECK(play.at(play.marker()).y == Approx(223.0f));
+}

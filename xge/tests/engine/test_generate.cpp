@@ -313,7 +313,7 @@ TEST_CASE("the function a game is written as is named for its file", "[generate]
 	CHECK(gameFunctionName("3d-volley.xml") == "n3dVolleyGame");
 }
 
-TEST_CASE("windows-cpp names no parameter or local as one of the game's constants", "[generate]")
+TEST_CASE("windows-cpp names no parameter or local as one of the game's constants", "[.long][generate]")
 {
 	// main.cpp takes in the game's namespace whole, so a parameter named as a
 	// constant hides it: MSVC warns (C4459), GCC and Clang do not

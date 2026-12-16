@@ -1570,7 +1570,7 @@ namespace xge
 			if (Object::Rider* rider = parts.riders.find(object.id))
 			{
 				rider->walk = {};
-				rider->sense = 0;
+				rider->moving = false;
 				rider->drawing.clear();
 				rider->cornered.reset();
 				rider->carried = 0.0f;

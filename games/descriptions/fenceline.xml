@@ -19,16 +19,16 @@
 
   How it is written:
   * The field is one object with a <field>: its <rectangle> is the open
-    part at the start. What is still open is one polygon, and its edge is
-    the fence everything keeps to. Its live number `claimed` is the share
-    claimed, in hundredths.
+    part at the start. What is still open is one polygon, each part
+    claimed another, and every fence of them, buried or not, is ridden.
+    Its live number `claimed` is the share claimed, in hundredths.
   * The marker <rides object="field"> and <draws />: held <move> keys take
-    it along the fence, stopping at corners, or, pointing into the open,
-    out across it drawing. Meeting the fence again closes the new line,
-    which is a touch of the marker and the field.
-  * The sparks <ride> too, steered as a maze walker is: one <hunt>s the
-    marker, going whichever way round the fence is shorter, the other
-    <wander>s round it.
+    it along the fences, stopping where the way held ends, or, pointing
+    into the open, out across it drawing. Meeting the open part's edge
+    closes the new line, which is a touch of the marker and the field.
+  * The sparks <ride> too, choosing where fences meet as a maze walker
+    does: one <hunt>s the marker the shortest way along them, the other
+    <wander>s.
   * The wisp is an animation of drawings of lines, moving freely; its rule
     for the field (<bounce />) is what keeps it inside the fence, and its
     middle is what decides which side of a closed line stays open.

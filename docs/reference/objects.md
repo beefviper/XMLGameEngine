@@ -37,7 +37,7 @@ An object is anything drawn, moved or touched. `name` is required; `class` is op
 | `<facing>` | `up`, `down`, `left`, `right`, without turning the picture: follows its last move; a `<fire>` leaves that way |
 | `<poses>`, `<mirror>`, `<grip>` | looks picked by how it moves, flipped pictures, how its speed follows the keys ([poses](pictures.md#poses-mirror-grip-and-blinking)) |
 | `<maze map="maze">` | walks that map's tiles ([walking a map](maps.md#walking-a-map)) |
-| `<field>`, `<rides object="field">` | a field claimed by drawing lines across it, and what keeps to its edge ([fields of lines](maps.md#fields-of-lines)) |
+| `<field>`, `<rides object="field">` | a field claimed by drawing lines across it, and what keeps to its lines ([fields of lines](maps.md#fields-of-lines)) |
 | `<waiting />` | starts out of play (not drawn, touching nothing, not counted) until a `<reveal>`. `<ready />` in a take of a waiting piece, or an inner group of a waiting one, is in play after all (the one change rule: either written replaces the other) |
 | `<hidden />` | in play but never drawn: an exit, a trigger zone |
 | `<most>` | how many [copies](#spawn-and-despawn) may be out at once |

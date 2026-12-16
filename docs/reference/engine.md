@@ -32,7 +32,7 @@ How a game is loaded and played, the libraries behind it, how to build it, and w
 
 1. animations and blinking count;
 2. timers count, and those due run;
-3. paths set their followers' velocities; held moves on cells step; maze walkers choose; fields are laid out and drawn, and their riders step along the edge or draw;
+3. paths set their followers' velocities; held moves on cells step; maze walkers choose; fields are laid out and drawn, and their riders step along its lines or draw;
 4. climbing, grip, acceleration, held thrust, turns and swings, pulls and seeking, altitudes;
 5. screen-edge rules for what is moving;
 6. **the move**: hops are made, carried things lent their carrier's motion, everything moves (a swing turns through it), and each touch found on the way runs its rules; then what has a rule for a field meets its edge and the lines being drawn;

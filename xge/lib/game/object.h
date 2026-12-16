@@ -1816,18 +1816,17 @@ namespace xge
 			bool showsDrawing{ false };
 		};
 
-		// One that keeps to a field's edge (<rides>, play/fields.cpp): how its
-		// <go>, <hunt> or <wander> steers it, which way round it goes (1
-		// clockwise, -1 the other way, 0 still), and, for one that <draws />
-		// and is out drawing, the line so far: where it left the edge and
-		// each turn since, where it is now and the way it is going. A part
-		// (Parts::riders).
+		// One that keeps to a field's lines (<rides>, play/fields.cpp): how its
+		// <go>, <hunt> or <wander> steers it, whether it is under way and
+		// the way it is going; and, for one that <draws /> and is out
+		// drawing, the line so far: where it left the lines and each turn
+		// since, and where it is now. A part (Parts::riders).
 		struct Rider
 		{
 			Name field;
 			bool draws{ false };
 			Walk walk;
-			int sense{ 0 };
+			bool moving{ false };
 			// Walk::orders when it last heeded one.
 			int heard{ 0 };
 			std::vector<Vector2f> drawing;

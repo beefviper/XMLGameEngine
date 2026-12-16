@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <deque>
 #include <optional>
 #include <utility>
 
@@ -123,34 +124,15 @@ namespace xge
 			float along{};
 		};
 
-		// The open part's edge, measured along.
+		// The open part's edge, where a line being drawn closes.
 		class Outline
 		{
 		public:
-			explicit Outline(const Points& corners) : at(corners)
-			{
-				for (std::size_t i = 0; i < at.size(); ++i)
-				{
-					from.push_back(total);
-					total += length(i);
-				}
-			}
+			explicit Outline(const Points& corners) : at(corners) {}
 
-			std::size_t count() const noexcept { return at.size(); }
 			std::size_t next(std::size_t side) const noexcept { return (side + 1) % at.size(); }
-			std::size_t previous(std::size_t side) const noexcept { return (side + at.size() - 1) % at.size(); }
 			float length(std::size_t side) const noexcept { return apart(at[side], at[next(side)]); }
 			Vector2f way(std::size_t side) const noexcept { return (at[next(side)] - at[side]) * (1.0f / length(side)); }
-			Vector2f pointAt(const Place& place) const noexcept { return at[place.side] + way(place.side) * place.along; }
-			float measure(const Place& place) const noexcept { return from[place.side] + place.along; }
-			float around() const noexcept { return total; }
-
-			// The way along the edge from here going clockwise (1) or the other way.
-			Direction going(const Place& place, int sense) const noexcept
-			{
-				if (sense > 0) { return directionOf(way(place.side)); }
-				return directionOf(way(place.along > 0.0f ? place.side : previous(place.side)) * -1.0f);
-			}
 
 			// The place on the edge nearest q.
 			Place nearest(const Vector2f& q) const noexcept
@@ -185,17 +167,123 @@ namespace xge
 
 		private:
 			const Points& at;
-			std::vector<float> from;
-			float total{};
 		};
 
-		// A step along the edge: where it ends, and how far it went on its
-		// last straight line, the way it was going there.
-		struct Leg
+		// Every line of a field, buried ones too: the open part's edge and
+		// each claimed part's, which riders keep to.
+		class Lines
 		{
-			Place place;
-			Direction way{ Direction::Up };
-			float last{};
+		public:
+			Lines(const Points& open, const std::vector<Points>& parts)
+			{
+				add(open);
+				for (const Points& each : parts) { add(each); }
+			}
+
+			// Whether a point is on a line.
+			bool covers(const Vector2f& q) const noexcept
+			{
+				return std::any_of(all.begin(), all.end(), [&](const Line& line) { return onLine(q, line.a, line.b); });
+			}
+
+			// Whether a line goes from p that way.
+			bool goes(const Vector2f& p, Direction way) const noexcept { return covers(p + unit(way) * 0.01f); }
+
+			// How far that way to the next place lines meet or end (or turn).
+			float toNext(const Vector2f& p, Direction way) const noexcept
+			{
+				const Vector2f w = unit(way);
+				const bool across = w.x != 0.0f;
+				const float from = across ? p.x : p.y;
+				const float sign = across ? w.x : w.y;
+				const float line = across ? p.y : p.x;
+				float best = -1.0f;
+				const auto consider = [&](float at)
+				{
+					const float ahead = (at - from) * sign;
+					if (ahead > 0.0001f && (best < 0.0f || ahead < best)) { best = ahead; }
+				};
+				for (const Line& each : all)
+				{
+					const bool flat = each.a.y == each.b.y;
+					if (flat == across)
+					{
+						if ((across ? each.a.y : each.a.x) != line) { continue; }
+						consider(across ? each.a.x : each.a.y);
+						consider(across ? each.b.x : each.b.y);
+					}
+					else
+					{
+						const float low = across ? std::min(each.a.y, each.b.y) : std::min(each.a.x, each.b.x);
+						const float high = across ? std::max(each.a.y, each.b.y) : std::max(each.a.x, each.b.x);
+						if (line >= low && line <= high) { consider(across ? each.a.x : each.a.y); }
+					}
+				}
+				return best;
+			}
+
+			// The point on a line nearest q.
+			Vector2f nearest(const Vector2f& q) const noexcept
+			{
+				Vector2f best = q;
+				float bestApart = -1.0f;
+				for (const Line& each : all)
+				{
+					const Vector2f there{ std::clamp(q.x, std::min(each.a.x, each.b.x), std::max(each.a.x, each.b.x)),
+						std::clamp(q.y, std::min(each.a.y, each.b.y), std::max(each.a.y, each.b.y)) };
+					const float off = apart(q, there);
+					if (bestApart < 0.0f || off < bestApart)
+					{
+						bestApart = off;
+						best = there;
+					}
+				}
+				return best;
+			}
+
+			// The fewest pixels along the lines from each pixel of a field
+			// `width` by `height` to the one nearest `to`; -1 where none.
+			std::vector<int> stepsTo(const Vector2f& to, int width, int height) const
+			{
+				const auto at = [width](int x, int y) { return static_cast<std::size_t>(y) * static_cast<std::size_t>(width) + static_cast<std::size_t>(x); };
+				std::vector<int> steps(static_cast<std::size_t>(width) * static_cast<std::size_t>(height), -1);
+				const Vector2f start = nearest(to);
+				const int sx = static_cast<int>(std::lround(start.x));
+				const int sy = static_cast<int>(std::lround(start.y));
+				if (sx < 0 || sy < 0 || sx >= width || sy >= height) { return steps; }
+				std::deque<std::pair<int, int>> next{ { sx, sy } };
+				steps[at(sx, sy)] = 0;
+				while (!next.empty())
+				{
+					const auto [x, y] = next.front();
+					next.pop_front();
+					for (const Direction way : { Direction::Up, Direction::Left, Direction::Down, Direction::Right })
+					{
+						const Vector2f here{ static_cast<float>(x), static_cast<float>(y) };
+						if (!goes(here, way)) { continue; }
+						const Vector2f there = here + unit(way);
+						const int nx = static_cast<int>(there.x);
+						const int ny = static_cast<int>(there.y);
+						if (nx < 0 || ny < 0 || nx >= width || ny >= height || steps[at(nx, ny)] >= 0) { continue; }
+						steps[at(nx, ny)] = steps[at(x, y)] + 1;
+						next.emplace_back(nx, ny);
+					}
+				}
+				return steps;
+			}
+
+		private:
+			struct Line
+			{
+				Vector2f a;
+				Vector2f b;
+			};
+			std::vector<Line> all;
+
+			void add(const Points& polygon)
+			{
+				for (std::size_t i = 0; i < polygon.size(); ++i) { all.push_back({ polygon[i], polygon[(i + 1) % polygon.size()] }); }
+			}
 		};
 
 		Bitmap blank(int width, int height, const Color& color)
@@ -367,7 +455,6 @@ namespace xge
 
 			void ride(Object& field, Object::Field& part, Object& rider, Object::Rider& riding, std::size_t riderIndex)
 			{
-				const Outline edge(part.open);
 				const Vector2f middle = local(middleOf(rider));
 
 				// Out drawing, unless something else has moved it.
@@ -381,10 +468,11 @@ namespace xge
 					riding.drawing.clear();
 				}
 
-				const Place here = edge.nearest(middle);
+				const Lines lines(part.open, part.parts);
+				const Vector2f here = lines.nearest(middle);
 				if (riding.walk.mode != Walk::Mode::None)
 				{
-					steer(edge, rider, riding, here);
+					steer(field, lines, rider, riding, here);
 					return;
 				}
 
@@ -401,26 +489,42 @@ namespace xge
 					}
 				}
 
+				// Along a line the way held, straight on where lines meet,
+				// stopping where it can go that way no more.
 				if (riding.cornered && std::find(held.begin(), held.end(), *riding.cornered) == held.end()) { riding.cornered.reset(); }
 				for (const Direction way : held)
 				{
-					for (const int sense : { 1, -1 })
+					if (!lines.goes(here, way)) { continue; }
+					Vector2f at = here;
+					float left = speed * t;
+					float went = 0.0f;
+					riding.cornered.reset();
+					for (int stops = 0; stops < kMostStops && left > 0.0f; ++stops)
 					{
-						if (edge.going(here, sense) != way) { continue; }
-						const Leg leg = alongToCorner(edge, here, sense, speed * t);
-						riding.cornered.reset();
-						if (leg.place.along == 0.0f) { riding.cornered = way; }
-						place(rider, edge, leg);
-						return;
+						if (!lines.goes(at, way))
+						{
+							riding.cornered = way;
+							break;
+						}
+						const float next = lines.toNext(at, way);
+						const float step = next < 0.0f ? left : std::min(left, next);
+						at = at + unit(way) * step;
+						if (step == next) { at = snapped(at); }
+						went += step;
+						left -= step;
 					}
+					if (!lines.goes(at, way)) { riding.cornered = way; }
+					placeAt(rider, at, way, went);
+					return;
 				}
+
+				// Into the open part: out drawing.
 				for (const Direction way : held)
 				{
 					if (riding.cornered == way) { continue; }
-					const Place start{ here.side, std::round(here.along) };
-					const Place snapped = start.along >= edge.length(start.side) ? Place{ edge.next(start.side), 0.0f } : start;
-					const Vector2f from = edge.pointAt(snapped);
-					if (!riding.draws || !inside(part.open, from + unit(way) * 0.5f)) { continue; }
+					const Vector2f from = snapped(here);
+					const Vector2f ahead = from + unit(way) * 0.5f;
+					if (!riding.draws || !lines.covers(from) || lines.covers(ahead) || !inside(part.open, ahead)) { continue; }
 					riding.drawing = { from };
 					riding.at = from;
 					riding.going = way;
@@ -428,92 +532,116 @@ namespace xge
 					draw(field, part, rider, riding, riderIndex);
 					return;
 				}
-				place(rider, edge, { here, rider.facing, 0.0f });
+				placeAt(rider, here, rider.facing, 0.0f);
 			}
 
-			// A held step along the edge, stopping at the corner ahead.
-			static Leg alongToCorner(const Outline& edge, const Place& here, int sense, float distance)
-			{
-				const Direction way = edge.going(here, sense);
-				if (sense > 0)
-				{
-					const float left = edge.length(here.side) - here.along;
-					if (distance >= left) { return { { edge.next(here.side), 0.0f }, way, left }; }
-					return { { here.side, here.along + distance }, way, distance };
-				}
-				Place at = here;
-				if (at.along == 0.0f) { at = { edge.previous(at.side), edge.length(edge.previous(at.side)) }; }
-				const float went = std::min(distance, at.along);
-				at.along -= went;
-				return { at, way, went };
-			}
+			static constexpr int kMostStops = 64;
 
-			// A <go>, <hunt> or <wander> round the edge.
-			void steer(const Outline& edge, Object& rider, Object::Rider& riding, const Place& here)
+			static Vector2f snapped(const Vector2f& p) noexcept { return { std::round(p.x), std::round(p.y) }; }
+
+			// A <go>, <hunt> or <wander> along the lines, choosing where they
+			// meet as a maze walker does at a tile.
+			void steer(const Object& field, const Lines& lines, Object& rider, Object::Rider& riding, const Vector2f& here)
 			{
 				Walk& walk = riding.walk;
 				const bool told = riding.heard != walk.orders;
 				riding.heard = walk.orders;
-				if (riding.sense == 0)
+				std::vector<int> steps;
+				if (!riding.moving || !lines.goes(here, riding.going))
 				{
-					riding.sense = 1;
-					if (walk.mode == Walk::Mode::Go && edge.going(here, -1) == walk.wish) { riding.sense = -1; }
-					if (walk.mode == Walk::Mode::Wander && randomBetween(0.0f, 1.0f) < 0.5f) { riding.sense = -1; }
-					if (walk.mode == Walk::Mode::Hunt) { hunt(edge, rider, riding, here); }
+					const std::optional<Direction> way = choose(field, lines, rider, riding, here, false, steps);
+					if (!way)
+					{
+						placeAt(rider, here, rider.facing, 0.0f);
+						return;
+					}
+					riding.going = *way;
+					riding.moving = true;
 				}
-				else if (told && walk.mode == Walk::Mode::Go && walk.wish == opposite(edge.going(here, riding.sense)))
+				else if (told && walk.mode == Walk::Mode::Go && walk.wish == opposite(riding.going) && lines.goes(here, walk.wish))
 				{
-					riding.sense = -riding.sense;
+					riding.going = walk.wish;
 				}
 
-				float distance = walk.speed * t;
-				Place at = here;
+				Vector2f at = here;
+				float left = walk.speed * t;
 				float last = 0.0f;
-				constexpr int kMostCorners = 64;
-				for (int corners = 0; corners < kMostCorners && distance > 0.0f; ++corners)
+				for (int stops = 0; stops < kMostStops && left > 0.0f; ++stops)
 				{
-					if (riding.sense > 0)
+					const float next = lines.toNext(at, riding.going);
+					if (next < 0.0f || left < next)
 					{
-						const float left = edge.length(at.side) - at.along;
-						if (distance < left)
-						{
-							at.along += distance;
-							last += distance;
-							break;
-						}
-						distance -= left;
-						at = { edge.next(at.side), 0.0f };
+						at = at + unit(riding.going) * left;
+						last += left;
+						break;
 					}
-					else
-					{
-						if (at.along == 0.0f) { at = { edge.previous(at.side), edge.length(edge.previous(at.side)) }; }
-						if (distance < at.along)
-						{
-							at.along -= distance;
-							last += distance;
-							break;
-						}
-						distance -= at.along;
-						at.along = 0.0f;
-					}
-					// At a corner: a hunter chooses again which way round.
+					at = snapped(at + unit(riding.going) * next);
+					left -= next;
 					last = 0.0f;
-					if (walk.mode == Walk::Mode::Hunt) { hunt(edge, rider, riding, at); }
+					const std::optional<Direction> way = choose(field, lines, rider, riding, at, true, steps);
+					if (!way)
+					{
+						riding.moving = false;
+						break;
+					}
+					if (*way != riding.going) { last = 0.0f; }
+					riding.going = *way;
 				}
-				place(rider, edge, { at, edge.going(at, riding.sense), last });
+				placeAt(rider, at, riding.going, last);
 			}
 
-			// The way round to what it hunts that is shorter along the edge.
-			void hunt(const Outline& edge, const Object& rider, Object::Rider& riding, const Place& here)
+			// Its way from where lines meet, by its <go>, <hunt> or <wander>;
+			// none where it stops. Never straight back, unless at a dead end.
+			std::optional<Direction> choose(const Object& field, const Lines& lines, const Object& rider, const Object::Rider& riding, const Vector2f& at, bool moving, std::vector<int>& steps)
 			{
-				const Object* quarry = nearestInPlay(objects, rider, riding.walk.hunt.target, [this](const Object& other) { return rules.inPlay(other); });
-				if (!quarry) { return; }
-				const float there = edge.measure(edge.nearest(local(middleOf(*quarry))));
-				float clockwise = there - edge.measure(here);
-				if (clockwise < 0.0f) { clockwise += edge.around(); }
-				const float otherWay = edge.around() - clockwise;
-				if (clockwise < otherWay) { riding.sense = 1; }
-				else if (otherWay < clockwise) { riding.sense = -1; }
+				const Walk& walk = riding.walk;
+				std::vector<Direction> ways;
+				for (const Direction way : { Direction::Up, Direction::Left, Direction::Down, Direction::Right })
+				{
+					if (lines.goes(at, way) && !(moving && way == opposite(riding.going))) { ways.push_back(way); }
+				}
+				if (ways.empty())
+				{
+					if (moving && lines.goes(at, opposite(riding.going))) { return opposite(riding.going); }
+					return std::nullopt;
+				}
+				if (walk.mode == Walk::Mode::Go)
+				{
+					if (std::find(ways.begin(), ways.end(), walk.wish) != ways.end()) { return walk.wish; }
+					if (moving && std::find(ways.begin(), ways.end(), riding.going) != ways.end()) { return riding.going; }
+					if (!moving) { return ways.front(); }
+					return std::nullopt;
+				}
+				if (walk.mode == Walk::Mode::Wander)
+				{
+					const auto pick = static_cast<std::size_t>(std::floor(randomBetween(0.0f, static_cast<float>(ways.size()))));
+					return ways[std::min(pick, ways.size() - 1)];
+				}
+
+				// <hunt>: the way that is fewest pixels along the lines from
+				// its target.
+				const Object* quarry = nearestInPlay(objects, rider, walk.hunt.target, [this](const Object& other) { return rules.inPlay(other); });
+				if (!quarry) { return moving && std::find(ways.begin(), ways.end(), riding.going) != ways.end() ? riding.going : ways.front(); }
+				const Vector2f size = field.drawn.picture->size;
+				const int width = static_cast<int>(size.x);
+				const int height = static_cast<int>(size.y);
+				if (steps.empty()) { steps = lines.stepsTo(local(middleOf(*quarry)), width, height); }
+				std::optional<Direction> best;
+				int fewest = 0;
+				for (const Direction way : ways)
+				{
+					const Vector2f next = snapped(at) + unit(way);
+					const int x = static_cast<int>(next.x);
+					const int y = static_cast<int>(next.y);
+					if (x < 0 || y < 0 || x >= width || y >= height) { continue; }
+					const int count = steps[static_cast<std::size_t>(y) * static_cast<std::size_t>(width) + static_cast<std::size_t>(x)];
+					if (count >= 0 && (!best || count < fewest))
+					{
+						best = way;
+						fewest = count;
+					}
+				}
+				return best ? best : std::optional<Direction>(ways.front());
 			}
 
 			// Out drawing: a pixel at a time the way held, never straight back
@@ -630,13 +758,8 @@ namespace xge
 				return count;
 			}
 
-			// On the edge at the end of its step: the move playOneFrame makes
-			// next goes along the step's last straight line to there.
-			void place(Object& rider, const Outline& edge, const Leg& leg)
-			{
-				placeAt(rider, edge.pointAt(leg.place), leg.way, leg.last);
-			}
-
+			// On a line at the end of its step: the move playOneFrame makes
+			// next goes along the step's last straight piece to there.
 			void placeAt(Object& rider, const Vector2f& point, Direction way, float last)
 			{
 				const Vector2f along = unit(way);
