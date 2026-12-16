@@ -169,3 +169,94 @@ TEST_CASE("<sees>: the line from each one to the nearest of another crosses noth
 		"<conditions><condition object=\"looker\"><sees object=\"target\"><past class=\"wal\" /></sees><pop /></condition></conditions>");
 	CHECK_THROWS_WITH(xge::Game(bad.path), Catch::Matchers::ContainsSubstring("<past class=\"wal\">: no object has that class"));
 }
+
+TEST_CASE("on=\"start\" runs a condition the frame it starts holding, on=\"end\" the frame it stops", "[conditions][on]")
+{
+	const played::Scratch file(
+		played::box("meter", 0, 0, "<variables><variable name=\"level\">0</variable><variable name=\"starts\">0</variable><variable name=\"ends\">0</variable></variables>"),
+		"<pop />",
+		"<conditions>"
+		"<condition object=\"meter\" variable=\"level\" on=\"start\"><atleast>5</atleast><inc variable=\"meter.starts\" /></condition>"
+		"<condition object=\"meter\" variable=\"level\" on=\"end\"><atleast>5</atleast><inc variable=\"meter.ends\" /></condition>"
+		"</conditions>");
+	played::Played play(file.path);
+	auto& meter = play.get("meter").variable;
+	play.frames(3);
+	CHECK(meter.at("starts") == 0.0f);
+	meter.at("level") = 5.0f;
+	play.frames(4);
+	CHECK(meter.at("starts") == 1.0f);
+	CHECK(meter.at("ends") == 0.0f);
+	meter.at("level") = 2.0f;
+	play.frames(4);
+	CHECK(meter.at("starts") == 1.0f);
+	CHECK(meter.at("ends") == 1.0f);
+	meter.at("level") = 9.0f;
+	play.frames(1);
+	CHECK(meter.at("starts") == 2.0f);
+}
+
+TEST_CASE("on=\"start\" testing nothing runs once, as its state begins", "[conditions][on]")
+{
+	const played::Scratch file(
+		played::box("meter", 0, 0, "<variables><variable name=\"starts\">0</variable></variables>"),
+		"<pop />",
+		"<conditions><condition on=\"start\"><inc variable=\"meter.starts\" /></condition></conditions>");
+	played::Played play(file.path);
+	play.frames(5);
+	CHECK(play.get("meter").variable.at("starts") == 1.0f);
+}
+
+TEST_CASE("on=\"start\" with commands naming self runs for each one as it starts holding", "[conditions][on]")
+{
+	const auto ball = [](const std::string& name, float x)
+	{
+		std::string made = played::box(name, x, 0, "<variables><variable name=\"high\">0</variable></variables>");
+		return made.insert(made.find('>'), " class=\"ball\"");
+	};
+	const played::Scratch file(
+		ball("one", 0) + ball("two", 50),
+		"<pop />",
+		"<conditions><condition class=\"ball\" variable=\"y\" on=\"start\"><atleast>100</atleast><inc who=\"self\" variable=\"high\" /></condition></conditions>");
+	played::Played play(file.path);
+	play.get("one").position.y = 200.0f;
+	play.frames(3);
+	CHECK(play.get("one").variable.at("high") == 1.0f);
+	CHECK(play.get("two").variable.at("high") == 0.0f);
+	play.get("two").position.y = 200.0f;
+	play.frames(3);
+	CHECK(play.get("one").variable.at("high") == 1.0f);
+	CHECK(play.get("two").variable.at("high") == 1.0f);
+}
+
+TEST_CASE("a start on a frame an earlier condition takes runs on the next", "[conditions][on]")
+{
+	const played::Scratch file(
+		played::box("meter", 0, 0, "<variables><variable name=\"busy\">0</variable><variable name=\"level\">0</variable><variable name=\"starts\">0</variable></variables>"),
+		"<pop />",
+		"<conditions>"
+		"<condition object=\"meter\" variable=\"busy\"><atleast>1</atleast><set variable=\"meter.busy\">0</set></condition>"
+		"<condition object=\"meter\" variable=\"level\" on=\"start\"><atleast>5</atleast><inc variable=\"meter.starts\" /></condition>"
+		"</conditions>");
+	played::Played play(file.path);
+	auto& meter = play.get("meter").variable;
+	meter.at("busy") = 1.0f;
+	meter.at("level") = 5.0f;
+	play.frames(1);
+	CHECK(meter.at("starts") == 0.0f);
+	play.frames(1);
+	CHECK(meter.at("starts") == 1.0f);
+}
+
+TEST_CASE("on= is only a state's or a scene's condition's, and a condition testing nothing never ends", "[conditions][on]")
+{
+	const played::Scratch never(played::box("meter", 0, 0), "<pop />",
+		"<conditions><condition on=\"end\"><pop /></condition></conditions>");
+	CHECK_THROWS_WITH(xge::Game(never.path), Catch::Matchers::ContainsSubstring("never ends"));
+
+	const played::Scratch action(
+		played::box("meter", 0, 0, "<variables><variable name=\"level\">0</variable></variables>"
+			"<actions><action name=\"go\"><condition object=\"meter\" variable=\"level\" on=\"start\"><atleast>1</atleast><pop /></condition></action></actions>"),
+		"<pop />");
+	CHECK_THROWS(xge::Game(action.path));
+}

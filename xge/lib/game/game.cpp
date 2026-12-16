@@ -2470,11 +2470,45 @@ namespace xge
 		// copying every command list in it just to read .conditions would be
 		// wasteful. The state's own conditions, then its current scene's.
 		const State& state = currentState.top();
-		if (checkConditionList(state.conditions)) { return; }
-
 		const std::string scene = currentScene(state.name);
+		// Every on= one is watched each frame, even those that will not get to run.
+		watchMoments(state.conditions, true);
+		for (const Scene& each : state.scenes) { watchMoments(each.conditions, each.name == scene); }
+
+		if (checkConditionList(state.conditions)) { return; }
 		const auto found = std::find_if(state.scenes.begin(), state.scenes.end(), [&](const Scene& each) { return each.name == scene; });
 		if (found != state.scenes.end()) { checkConditionList(found->conditions); }
+	}
+
+	void Game::watchMoments(const std::vector<Condition>& conditions, bool watched)
+	{
+		for (const Condition& condition : conditions)
+		{
+			if (condition.on == WrittenCondition::Moment::Every) { continue; }
+			Condition::Edge& edge = condition.edge;
+			if (!watched)
+			{
+				edge = {};
+				continue;
+			}
+			std::vector<Name> held;
+			std::vector<const Object*> who;
+			if (holds(condition, condition.each.empty() ? nullptr : &who))
+			{
+				for (const Object* one : who) { held.push_back(one->name); }
+				if (held.empty()) { held.push_back(Name{}); }
+			}
+			const bool starts = condition.on == WrittenCondition::Moment::Start;
+			for (const Name name : starts ? held : edge.held)
+			{
+				const std::vector<Name>& other = starts ? edge.held : held;
+				if (std::find(other.begin(), other.end(), name) == other.end() && std::find(edge.due.begin(), edge.due.end(), name) == edge.due.end())
+				{
+					edge.due.push_back(name);
+				}
+			}
+			edge.held = std::move(held);
+		}
 	}
 
 	void Game::seatPeople(int count)
@@ -2553,6 +2587,20 @@ namespace xge
 	{
 		for (auto& condition : conditions)
 		{
+			// on=: only once it has started (or stopped) holding, for those it has.
+			if (condition.on != WrittenCondition::Moment::Every)
+			{
+				if (condition.edge.due.empty()) { continue; }
+				const std::vector<Name> due = std::exchange(condition.edge.due, {});
+				std::vector<std::vector<Command>> lists;
+				for (const Condition::Each& each : condition.each)
+				{
+					if (std::find(due.begin(), due.end(), each.object) != due.end()) { lists.push_back(each.commands); }
+				}
+				lists.push_back(condition.commands);
+				for (std::vector<Command>& commands : lists) { runConditionCommands(std::move(commands)); }
+				return true;
+			}
 			if (condition.each.empty())
 			{
 				if (!holds(condition)) { continue; }

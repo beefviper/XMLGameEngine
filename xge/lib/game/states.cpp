@@ -41,10 +41,14 @@ namespace xge
 			test.first.clear();
 			test.commands.clear();
 			test.name.clear();
+			test.on = WrittenCondition::Moment::Every;
 			for (WrittenCondition& each : flattened(condition.inner))
 			{
 				WrittenCondition both;
 				both.join = WrittenCondition::Join::All;
+				// on= is the whole one's: its own, else its holder's.
+				both.on = each.on != WrittenCondition::Moment::Every ? each.on : condition.on;
+				each.on = WrittenCondition::Moment::Every;
 				both.commands = condition.first;
 				both.commands.insert(both.commands.end(), each.commands.begin(), each.commands.end());
 				each.commands.clear();
@@ -67,7 +71,14 @@ namespace xge
 
 	std::string describe(const Condition& condition)
 	{
+		if (condition.on != WrittenCondition::Moment::Every)
+		{
+			Condition whenever = condition;
+			whenever.on = WrittenCondition::Moment::Every;
+			return describe(whenever) + (condition.on == WrittenCondition::Moment::Start ? " (as it starts)" : " (as it ends)");
+		}
 		std::ostringstream text;
+		if (condition.join == WrittenCondition::Join::All && condition.parts.empty()) { return "always"; }
 		if (condition.join != WrittenCondition::Join::None)
 		{
 			text << (condition.join == WrittenCondition::Join::All ? "all of (" : "any of (");

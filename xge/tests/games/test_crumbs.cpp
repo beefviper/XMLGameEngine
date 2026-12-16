@@ -558,7 +558,6 @@ TEST_CASE("crumbs: the cookie shows after 80 crumbs, for a while, and scores 100
 	}
 	maze.frames(1);
 	CHECK(treat.lookName() == "cookie");
-	CHECK(maze.status("treats") == 1.0f);
 	maze.frames(5);
 	CHECK(treat.lookName() == "cookie"); // shown once, not over and over
 

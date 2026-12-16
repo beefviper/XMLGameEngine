@@ -186,6 +186,7 @@
         <xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
     </xsl:for-each>
+    <xsl:call-template name="scene-start-conditions" />
     <xsl:text>}&#10;</xsl:text>
   </xsl:template>
 
@@ -264,6 +265,16 @@
     </xsl:for-each>
   </xsl:template>
 
+  <!-- What the scenes' condition testing nothing with on="start" does
+       (the first scene's, which the others are from): as a scene starts. -->
+  <xsl:template name="scene-start-conditions">
+    <xsl:for-each select="$scenes[1]/conditions/condition[@on = 'start']/*">
+      <xsl:text>&#9;</xsl:text>
+      <xsl:apply-templates select="." mode="do" />
+      <xsl:text>&#10;</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
+
   <!-- The scenes' tests, after the state's own (`else` when it has some):
        scenes one after another whose tests are written the same, each run
        of them behind a test of which it is at. -->
@@ -271,7 +282,14 @@
     <xsl:param name="after" />
     <xsl:variable name="written">
       <xsl:for-each select="$scenes">
-        <xsl:variable name="ids"><xsl:call-template name="scene-conditions"><xsl:with-param name="scene" select="." /></xsl:call-template></xsl:variable>
+        <xsl:variable name="every-id"><xsl:call-template name="scene-conditions"><xsl:with-param name="scene" select="." /></xsl:call-template></xsl:variable>
+        <!-- (one on="start" runs as the scene starts) -->
+        <xsl:variable name="ids">
+          <xsl:for-each select="exsl:node-set($every-id)/c">
+            <xsl:variable name="id" select="@id" />
+            <xsl:if test="not($scenes/conditions/condition[generate-id() = $id]/@on)"><xsl:copy-of select="." /></xsl:if>
+          </xsl:for-each>
+        </xsl:variable>
         <xsl:variable name="conditions" select="$scenes/conditions/condition[generate-id() = exsl:node-set($ids)/c/@id]" />
         <scene at="{position() - 1}" ids="{exsl:node-set($ids)/c/@id}">
           <xsl:attribute name="code">

@@ -843,6 +843,10 @@ namespace xge
 		// The conditions of one list, as checkConditions does; true when one
 		// fired (and the frame's checking is over).
 		bool checkConditionList(const std::vector<Condition>& conditions);
+		// Marks the on= conditions of a list that have started or stopped
+		// holding since it was last looked at; one not `watched` (a scene
+		// not shown) forgets, to start afresh when it is.
+		void watchMoments(const std::vector<Condition>& conditions, bool watched);
 
 		// Whether it holds, tested by `self` (a rule's, an action's object):
 		// what says self in it is that one.

@@ -1393,6 +1393,16 @@ namespace xge
 
 		// What a <condition>, an <all> or an <any> tests (below, with <condition>s).
 		std::unique_ptr<XmlNode> readCheck(const XmlNode& node, const std::string& here, WrittenCondition& written);
+
+		// on= is a state's or scene's condition's: those are checked every frame
+		// in order, so they can tell the frame one starts or stops holding.
+		void refuseMoment(const XmlNode& condition, const std::string& here, const std::string& what)
+		{
+			if (!condition.getAttribute("on").empty())
+			{
+				fail(here, "has on=\"" + condition.getAttribute("on") + "\"; " + what + " holds or not as it is looked at, so only a state's or a scene's condition says on=");
+			}
+		}
 		void readJoin(const XmlNode& join, const std::string& here, WrittenCondition& written);
 
 		// A <hitbox>: pulled in from the picture's sides, each side taking
@@ -1512,6 +1522,7 @@ namespace xge
 				WrittenCondition part;
 				if (name == "condition")
 				{
+					refuseMoment(*firstCommand, ruleHere + " > <condition>", "a rule's checks");
 					if (readCheck(*firstCommand, ruleHere + " > <condition>", part)) { fail(ruleHere + " > <condition>", "has its one test and nothing after it; the commands go after the checks"); }
 				}
 				else
@@ -1667,6 +1678,7 @@ namespace xge
 					continue;
 				}
 				std::vector<WrittenCondition> read;
+				refuseMoment(*node, where + " > <condition>", "a condition in an action");
 				readCondition(*node, where, read);
 				if (!read.front().inner.empty())
 				{
@@ -2911,6 +2923,7 @@ namespace xge
 				if (partName == "condition")
 				{
 					const std::string checkHere = here + " > <condition>";
+					refuseMoment(*part, checkHere, "a condition in an <any>");
 					if (readCheck(*part, checkHere, check)) { fail(checkHere, "has its one test and nothing after it; the commands go at the end of the <condition>"); }
 				}
 				else
@@ -3045,7 +3058,28 @@ namespace xge
 			{
 				fail(conditionHere, "has two conditions called '" + written.name + "'");
 			}
-			std::unique_ptr<XmlNode> after = readCheck(condition, conditionHere, written);
+			const std::string on = condition.getAttribute("on");
+			if (on == "start") { written.on = WrittenCondition::Moment::Start; }
+			else if (on == "end") { written.on = WrittenCondition::Moment::End; }
+			else if (!on.empty()) { fail(conditionHere, "on=\"" + on + "\": a condition runs on=\"start\", the frame it starts holding, or on=\"end\", the frame it stops"); }
+			// <condition on="start"> testing nothing: the frame its state or scene begins.
+			static const std::set<std::string> attributes{ "class", "object", "who", "variable", "total", "distance", "sprite" };
+			const std::unique_ptr<XmlNode> head = condition.getFirstChild();
+			const bool tests = std::any_of(attributes.begin(), attributes.end(), [&](const std::string& each) { return !condition.getAttribute(each).empty(); })
+				|| (head && (head->getName() == "any" || head->getName() == "sees" || head->getName() == "atleast" || head->getName() == "atmost" || head->getName() == "above"
+					|| head->getName() == "below" || head->getName() == "equal" || head->getName() == "unequal" || head->getName() == "remaining"));
+			std::unique_ptr<XmlNode> after;
+			if (tests || written.on == WrittenCondition::Moment::Every)
+			{
+				after = readCheck(condition, conditionHere, written);
+			}
+			else
+			{
+				if (written.on == WrittenCondition::Moment::End) { fail(conditionHere, "tests nothing, so it holds as long as its state does and never ends; on=\"start\" runs it as the state or scene begins"); }
+				written.line = condition.line();
+				written.join = WrittenCondition::Join::All;
+				after = condition.getFirstChild();
+			}
 
 			// Holding conditions: <first>, the conditions, <otherwise>, and no
 			// commands loose beside them, so which run when is written.
@@ -3227,6 +3261,10 @@ namespace xge
 						if (!each.inner.empty() && !each.commands.empty())
 						{
 							fail(where + " > <computer> > <condition>", "has an <otherwise>; in <computer> every condition that holds holds its buttons, so buttons for when none does go in a condition of their own");
+						}
+						if (each.on != WrittenCondition::Moment::Every)
+						{
+							fail(where + " > <computer> > <condition>", "has on=; in <computer> a condition holds its buttons down while it holds, so it says no on=");
 						}
 						plain(each.inner);
 					}

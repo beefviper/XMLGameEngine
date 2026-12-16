@@ -105,7 +105,6 @@
             <variable name="strokes">0</variable>
             <variable name="total">0</variable>
             <variable name="sunk">0</variable>
-            <variable name="placed">0</variable>
           </variables>
         </object>
         <object name="holeshown">
@@ -149,7 +148,6 @@
               <set variable="card.total"><add><value>card.total</value><value>card.strokes</value></add></set>
               <set variable="card.strokes">0</set>
               <inc variable="card.sunk" />
-              <set variable="card.placed">0</set>
               <enter way="next" />
             </collision>
             <collision edge="all"><bounce>0.8</bounce></collision>
@@ -241,14 +239,12 @@
           </objects>
           <conditions>
             <!-- just come in: the ball on this hole's tee -->
-            <condition object="card" variable="placed">
-              <equal>0</equal>
+            <condition on="start">
               <set variable="ball.x"><subtract><value>teex</value><value>radius</value></subtract></set>
               <set variable="ball.y"><subtract><value>teey</value><value>radius</value></subtract></set>
               <set variable="ball.velocity.x">0</set>
               <set variable="ball.velocity.y">0</set>
               <set variable="card.hole">number</set>
-              <set variable="card.placed">1</set>
               <set variable="arrow.rolling">1</set>
             </condition>
           </conditions>

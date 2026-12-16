@@ -228,11 +228,11 @@
     </xsl:if>
   </xsl:template>
   <xsl:template match="conditions//condition[@class = ancestor::state/objects/map[group/maze]/group/@class]" mode="covers" priority="7">
-    <xsl:if test="@*[not(local-name() = 'class' or local-name() = 'total')] or @total[. != 'count'] or (remaining and (@total or remaining/@* or remaining/* or normalize-space(remaining) != '0'))
+    <xsl:if test="@*[not(local-name() = 'class' or local-name() = 'total' or local-name() = 'on' or local-name() = 'name')] or @total[. != 'count'] or (remaining and (@total or remaining/@* or remaining/* or normalize-space(remaining) != '0'))
         or (@total and not(atmost[not(*)]))">
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a test of a list of a chase other than none left, or at most so many'" /></xsl:call-template>
     </xsl:if>
-    <xsl:apply-templates select="*[not(self::remaining or self::atmost)]" mode="covers" />
+    <xsl:apply-templates select="@on | *[not(self::remaining or self::atmost)]" mode="covers" />
   </xsl:template>
 
   <!-- a hunter's way out: home, then legs -->

@@ -600,6 +600,22 @@
   </xsl:template>
 
   <!-- A grid's cells, any of them (highest, lowest) or how many (count). -->
+  <!-- on=: a test of the game's own, by itself, its turn marked as it starts
+       or ends; or, testing nothing, on="start" in the first scene, which
+       the others are from: what a scene does as it starts. -->
+  <xsl:template match="conditions/condition/@on" mode="covers" priority="2">
+    <xsl:variable name="condition" select=".." />
+    <xsl:variable name="own" select="count($condition | $played/conditions/condition) = count($played/conditions/condition)
+      and $condition/*[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining]
+      and not($condition/condition or $condition//*[@who = 'self' or @who = 'others'])" />
+    <xsl:variable name="starting" select=". = 'start' and $condition/../.. = $scenes[1]
+      and not($condition/@class or $condition/@object or $condition/@who or $condition/@variable or $condition/@total or $condition/@distance or $condition/@sprite)
+      and not($condition/*[self::condition or self::first or self::any or self::sees or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining])
+      and not($scenes[position() &gt; 1][not(@from)]) and not($scenes[position() &gt; 1]/conditions/condition[@on])" />
+    <xsl:if test="not($own) and not($starting)">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="concat('on=', $quote, ., $quote, ' on a &lt;condition&gt; holding conditions, naming self or others, or testing nothing outside the first scene')" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
   <xsl:template match="conditions//condition/@total" mode="covers" priority="2">
     <xsl:variable name="list" select="$map-lists[@class = current()/../@class]" />
     <xsl:if test="$list">

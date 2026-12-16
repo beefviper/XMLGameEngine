@@ -21,6 +21,8 @@
     extension-element-prefixes="exsl">
 
   <!-- What the game has, and so what it is written with. -->
+  <!-- the game's own tests said on="start" or on="end" -->
+  <xsl:variable name="once-tests" select="$played/conditions/condition[@on]" />
   <xsl:variable name="class"><xsl:call-template name="class-name" /></xsl:variable>
   <xsl:variable name="inputs" select="$states/inputs//input" />
   <!-- actions a key presses once, each a function: those that hop or fire -->
@@ -391,6 +393,10 @@
       <xsl:text>&#9;&#9;float </xsl:text>
       <xsl:call-template name="screen-time" />
       <xsl:value-of select="concat('{ 0 }; // how long the ', @name, ' screen has been on top&#10;')" />
+    </xsl:for-each>
+    <xsl:for-each select="$once-tests">
+      <xsl:variable name="once"><xsl:call-template name="once-name" /></xsl:variable>
+      <xsl:value-of select="concat('&#9;&#9;bool ', $once, 'Held{ false }; // whether its test held last frame&#10;&#9;&#9;bool ', $once, 'Due{ false }; // it has started (or ended) holding, its turn to come&#10;')" />
     </xsl:for-each>
     <xsl:variable name="private">
       <xsl:if test="$screens or $sounds or $kept or $scenes or $state-timers or $marching or $undoes or $animated-squads or $animated-grids or $ground-maps/group/timers">
@@ -2069,6 +2075,7 @@
       <xsl:if test="$moved or $moves or $goers or $chain-lists or $edge-owners or $fired-edges or $touch-owners or $fired-touchers or $cell-touchers or $grid-squads or $tables">
         <xsl:text>&#10;</xsl:text>
       </xsl:if>
+      <xsl:call-template name="once-lines" />
       <xsl:choose>
         <xsl:when test="$played/conditions/condition"><xsl:text>&#9;&#9;// the game's own tests, the first that holds&#10;</xsl:text></xsl:when>
         <xsl:otherwise><xsl:value-of select="concat('&#9;&#9;// the ', $scene-word, $quote, 's own tests, the first that holds&#10;')" /></xsl:otherwise>
@@ -2087,6 +2094,30 @@
     </xsl:if>
     <xsl:call-template name="room-tests" />
     <xsl:call-template name="light-lines" />
+  </xsl:template>
+
+  <!-- A test said on="start" or on="end": extraLife by its name=, else
+       once1, once2 in order. -->
+  <xsl:template name="once-name">
+    <xsl:choose>
+      <xsl:when test="@name"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('once', count(preceding-sibling::condition[@on]) + 1)" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- Before the tests: each said on= marked due the frame it starts (or
+       ends) holding, so that it runs when its turn comes. -->
+  <xsl:template name="once-lines">
+    <xsl:for-each select="$once-tests">
+      <xsl:variable name="once"><xsl:call-template name="once-name" /></xsl:variable>
+      <xsl:variable name="test"><xsl:call-template name="test"><xsl:with-param name="joined" select="false()" /></xsl:call-template></xsl:variable>
+      <xsl:value-of select="concat('&#9;&#9;', 'const bool ', $once, 'Holds = ', $test, ';&#10;')" />
+      <xsl:choose>
+        <xsl:when test="@on = 'start'"><xsl:value-of select="concat('&#9;&#9;', 'if (', $once, 'Holds &amp;&amp; !', $once, 'Held) { ', $once, 'Due = true; }&#10;')" /></xsl:when>
+        <xsl:otherwise><xsl:value-of select="concat('&#9;&#9;', 'if (!', $once, 'Holds &amp;&amp; ', $once, 'Held) { ', $once, 'Due = true; }&#10;')" /></xsl:otherwise>
+      </xsl:choose>
+      <xsl:value-of select="concat('&#9;&#9;', $once, 'Held = ', $once, 'Holds;&#10;')" />
+    </xsl:for-each>
   </xsl:template>
 
   <!-- One of the game's own tests and what it does; one holding a
@@ -2158,13 +2189,21 @@
         </xsl:for-each>
       </xsl:when>
       <xsl:otherwise>
+        <!-- on=: its turn once it has started (or ended) holding -->
+        <xsl:variable name="once"><xsl:if test="@on"><xsl:call-template name="once-name" /></xsl:if></xsl:variable>
         <xsl:variable name="body">
+          <xsl:if test="@on"><line><xsl:value-of select="concat($once, 'Due = false;')" /></line></xsl:if>
           <xsl:for-each select="*[not(self::any or self::remaining or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal)]">
             <line><xsl:apply-templates select="." mode="do" /></line>
           </xsl:for-each>
         </xsl:variable>
         <xsl:call-template name="write-block">
-          <xsl:with-param name="header" select="concat($before, 'if (', $all, ')')" />
+          <xsl:with-param name="header">
+            <xsl:choose>
+              <xsl:when test="@on"><xsl:value-of select="concat($before, 'if (', $once, 'Due)')" /></xsl:when>
+              <xsl:otherwise><xsl:value-of select="concat($before, 'if (', $all, ')')" /></xsl:otherwise>
+            </xsl:choose>
+          </xsl:with-param>
           <xsl:with-param name="lines" select="exsl:node-set($body)/line" />
           <xsl:with-param name="indent" select="$indent" />
         </xsl:call-template>

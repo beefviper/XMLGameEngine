@@ -338,6 +338,7 @@ namespace xge
 	Condition Evaluator::makeConditionHere(const WrittenCondition& writtenCondition, const std::string& where, const std::string& owner, const std::string& stateName, const std::vector<Object>& objects)
 	{
 		Condition condition = makeTest(writtenCondition, where, owner, objects);
+		condition.on = writtenCondition.on;
 		std::vector<WrittenCommand> probe = writtenCondition.commands;
 		if (!forMatched(probe, "@self_", { "@others_" }))
 		{

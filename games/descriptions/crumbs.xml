@@ -205,9 +205,7 @@
             <variable name="lives">3</variable>
             <variable name="caught">0</variable>
             <variable name="dying">0</variable>
-            <variable name="bonus">0</variable>
             <variable name="worth">200</variable>
-            <variable name="treats">0</variable>
             <variable name="pace">112.5</variable>
             <variable name="fright">6</variable>
             <!-- crumbs eaten since the round began or a life was lost, and
@@ -660,7 +658,6 @@
           <set variable="status.eaten">0</set>
           <set variable="status.released">1</set>
           <reset object="mode" />
-          <set variable="status.treats">0</set>
           <set variable="status.pace">
             <smallest>
               <value>127.5</value>
@@ -689,25 +686,16 @@
           </condition>
         </condition>
         <!-- the cookie, after 80 crumbs and after 190 -->
-        <condition class="food" total="count"><atmost>204</atmost>
-          <condition object="status" variable="treats"><equal>0</equal>
-            <inc variable="status.treats" />
-            <become object="treat" sprite="cookie" />
-          </condition>
+        <condition name="cookie" class="food" total="count" on="start"><atmost>204</atmost>
+          <become object="treat" sprite="cookie" />
         </condition>
-        <condition class="food" total="count"><atmost>94</atmost>
-          <condition object="status" variable="treats"><equal>1</equal>
-            <inc variable="status.treats" />
-            <become object="treat" sprite="cookie" />
-          </condition>
+        <condition name="secondcookie" class="food" total="count" on="start"><atmost>94</atmost>
+          <become object="treat" sprite="cookie" />
         </condition>
         <!-- a life at 10,000 points -->
-        <condition object="status" variable="score"><atleast>10000</atleast>
-          <condition object="status" variable="bonus"><equal>0</equal>
-            <inc variable="status.bonus" />
-            <inc variable="status.lives" />
-            <play sound="extra" />
-          </condition>
+        <condition name="extralife" object="status" variable="score" on="start"><atleast>10000</atleast>
+          <inc variable="status.lives" />
+          <play sound="extra" />
         </condition>
         <condition object="status" variable="score">
           <above>best.score</above>

@@ -2832,7 +2832,22 @@
       </xs:choice>
     </xs:sequence>
     <xs:attributeGroup ref="conditionAttributes" />
+    <xs:attribute name="on" type="conditionMomentType" use="optional">
+      <xs:annotation>
+        <xs:documentation>
+          on: start runs it only the frame it starts holding (for each object, when its commands name
+          self), end only the frame it stops; left out, every frame it holds. With no test, on="start"
+          runs as its state or scene begins.
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:complexType>
+  <xs:simpleType name="conditionMomentType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="start" />
+      <xs:enumeration value="end" />
+    </xs:restriction>
+  </xs:simpleType>
   <xs:complexType name="actionConditionType">
     <xs:annotation>
       <xs:documentation>A condition in an action: a test, then the action's commands it runs while it holds.</xs:documentation>

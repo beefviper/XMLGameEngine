@@ -31,6 +31,10 @@ A state is a **mode**: menu, play, pause, game over. It says what is shown, whic
   - `<run>` was the author's first word, but a pattern's `<run>` is cards in a row; `<always>` and `<none>` were the other candidates.
 - **A look is the phase:** `sprite=` on a condition tests what an object shows. Games kept a `phase` number beside a look saying the same thing; the number goes. `sprite=` over `from=` (which reads as changing from).
 - **One rule for every player:** a class condition's commands name `self` (each one it holds for) and `others`, as rules and path steps already name theirs; `<lowest />`/`<highest />` pick one. Hearts wrote its win and its moon four times each, once a player. Made at load as one command list per object it may match (`Condition::each`); what names neither runs once. Rejected: a loop verb (programmy).
+- **Once, by `on=`** (the author picked it over a `<once />` tag and over the key words `press`/`release`): games kept a flag variable beside a test (`bonus`, `placed`, `awake`) only to run its commands once, the flag set in the same commands. `on="start"` and `on="end"` say it of the condition itself, the way `on=` already names a key's moment. A condition testing nothing with `on="start"` is the moment its state or scene begins, which three games marked with a flag.
+  - Each `Condition` keeps what held when last watched (`Condition::Edge`), for each object when its commands name `self`. Every `on=` condition is watched each frame before any runs, so one that does not get to run (first that holds wins) still sees its start; it runs when the list next gets to it.
+  - A start is the condition's own, not its holder's: in a holder, `on=` is for the whole flattened case.
+  - Not in actions, rules or `<computer>`: those are looked at when something happens, not every frame, so they have no "last time" to compare with.
 - **One word, `<condition>`:** the test inside `<any>` and a rule was once `<check>`; the schema gives one word two shapes by where it stands.
 
 ## Keeps, tables, turns, demos

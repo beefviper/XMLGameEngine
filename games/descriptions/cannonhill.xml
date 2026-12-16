@@ -278,7 +278,6 @@
             <variable name="wind"><round><value><random><min>-5</min><max>5</max></random></value></round></variable>
             <variable name="score1">0</variable>
             <variable name="score2">0</variable>
-            <variable name="placed">0</variable>
           </variables>
         </object>
 
@@ -374,8 +373,7 @@
           </objects>
           <conditions>
             <!-- just come in: the cannons on this field's ground, barrels at 45 -->
-            <condition object="table" variable="placed">
-              <equal>0</equal>
+            <condition on="start">
               <set variable="cannon1.x">
                 <subtract>
                   <value>x1</value>
@@ -418,7 +416,6 @@
               </set>
               <set variable="barrel1.elevation">45</set>
               <set variable="barrel2.elevation">45</set>
-              <set variable="table.placed">1</set>
             </condition>
           </conditions>
         </scene>
@@ -535,7 +532,6 @@
         <condition object="table" sprite="point">
           <reset way="next" />
           <enter way="next" />
-          <set variable="table.placed">0</set>
           <become object="table" sprite="done" />
         </condition>
         <!-- the turn is over and the blast gone: the other player, a new wind -->

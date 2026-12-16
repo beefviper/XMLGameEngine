@@ -124,8 +124,7 @@ A condition is checked every frame while its state (or scene) is current. It hol
 
 ```xml
 <condition object="dragon" distance="hero"><below>160</below>
-  <condition object="dragon" variable="awake"><equal>0</equal>
-    <inc variable="dragon.awake" />
+  <condition object="dragon" sprite="asleep">
     <become object="dragon" sprite="awake" />
   </condition>
 </condition>
@@ -193,6 +192,24 @@ A condition holds conditions after its test.
 The case is chosen before `<first>` runs, so what `<first>` changes does not choose it. A condition holding no conditions writes its commands directly. In `<computer>`, where every condition that holds counts, one holding conditions may have a `<first>` but no `<otherwise>`.
 
 They nest to any depth. One with no `<first>` or `<otherwise>`, none of whose conditions holds, lets the next condition be checked.
+
+### Once: on=
+
+A condition runs every frame it holds. **`on="start"`** runs it only the frame it starts holding, and **`on="end"`** only the frame it stops, so a game needs no flag variable to do a thing once.
+
+```xml
+<condition object="status" variable="score" on="start"><atleast>10000</atleast>  <!-- Crumbs: a life at 10,000 -->
+  <inc variable="status.lives" />
+  <play sound="extra" />
+</condition>
+```
+
+- **It starts again** after it has stopped: a new game sets the score back to 0, and the next 10,000 wins another life.
+- **With nothing to test**, `<condition on="start">` runs once as its state (or scene) begins: Cannon Hill places its cannons on each field's ground as it comes in, and Putt Park its ball on each hole's tee. `on="end"` with nothing to test stops the load, since it never ends.
+- **For each one:** when its commands name `self`, it starts and ends for each object on its own, so each ball counts the frame it, not the first, gets past a line.
+- **Watched every frame** while its state is on top, even when an earlier condition is the one that runs; a start or end that comes on such a frame runs on the next frame the list gets to it. A scene's are watched while it is shown, and start afresh when it is entered.
+- **In a condition holding conditions**, `on=` is for the whole: a held condition with no `on=` of its own takes its holder's, and runs the first frame both hold.
+- Only a state's or a scene's condition says `on=`. One in an action, a rule, an `<any>` or `<computer>` holds or not as it is looked at, so there `on=` stops the load.
 
 - A filter matching nothing is a warning, since "none left" would hold at once. A missing object or variable stops the load.
 - A state's condition has no `self`, so it names what it compares; a rule's condition has `self`.

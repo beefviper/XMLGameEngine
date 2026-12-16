@@ -46,6 +46,9 @@ namespace xge
 	{
 		enum class Test { AtLeast, AtMost, Remaining, Above, Below, Equal, Shows, Lowest, Highest, Unequal, Sees };
 		enum class Join { None, All, Any };
+		// on="start": only the frame it starts holding; on="end": only the
+		// frame it stops; left out, every frame it holds.
+		enum class Moment { Every, Start, End };
 
 		int line{ 0 }; // of its tag in the game file; 0 when not known (a generated program)
 		std::string filterClass;
@@ -66,6 +69,7 @@ namespace xge
 		std::vector<WrittenCommand> first;   // <first>: holding conditions, run before they are checked
 		std::vector<WrittenCommand> commands; // holding conditions: its <otherwise>
 		std::string name; // name="...": a scene from= this one's can put another in its place
+		Moment on{ Moment::Every };
 	};
 
 	// Conditions holding conditions, as the plain list the engine checks in
@@ -135,6 +139,16 @@ namespace xge
 			std::vector<Command> commands;
 		};
 		std::vector<Each> each;
+		// on=: what held last time its state (and scene) was checked, the
+		// objects it held for (an empty name for the whole condition), and
+		// those whose start or end has not had its commands run yet.
+		WrittenCondition::Moment on{ WrittenCondition::Moment::Every };
+		struct Edge
+		{
+			std::vector<Name> held;
+			std::vector<Name> due;
+		};
+		mutable Edge edge;
 	};
 
 	// "status.lives <= 0", "count of alien <= 2", "all of (...)": a

@@ -52,7 +52,7 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
     - [x] **1f. `<untouchable />` and `<touchable />`.** The author: games need to turn collisions off and on (a player slipping behind the scenery). Self verbs with `object=`; Sunwell phases out with them.
   - [x] **2. Shapes that would break files later.** The author picked five; win and lose as built-in words waits (the shipped games share a title-play-over wrapper for convenience, which is not part of every game).
   - [ ] **3. Each picked shape (M each).** One step a shape, the games moved, the old form refused with a message. Each is described to the author first.
-    - [ ] **3a. A condition that holds once** until it stops holding, in place of flag variables.
+    - [x] **3a. A condition that holds once.** The author picked `on="start"` and `on="end"` on a state's or scene's condition ([states](reference/states.md#once-on)); with no test, `on="start"` is the state or scene beginning. Crumbs, Cannon Hill and Putt Park lost their flags, and windows-cpp and web-js write `on=`. Left: Speedway's `started` stays until the readable generators write `on="start"` testing nothing in a state (only scenes so far).
     - [ ] **3b. More conditions, in more places:** conditions inside a condition in an action, and wherever else commands run ([cell-puzzles](designs/28-cell-puzzles.md)).
     - [ ] **3c. A game `<variable>` that can be live**, as an object's number can ([limits](reference/limits.md#values)).
     - [ ] **3d. Anchors**, "centred on that thing" ([values-and-names](designs/04-values-and-names.md)).
