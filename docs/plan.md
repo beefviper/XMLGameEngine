@@ -25,6 +25,7 @@ One task at a time, top to bottom, toward 1.0 as [the vision](designs/01-vision.
 | [V5](#v5-attract-mode-in-the-shipped-games) | Attract mode in the shipped games: demos recorded | M |
 | [V6](#v6-a-first-game-guide) | A guide that walks through writing a first game | M |
 | [V7](#v7-the-release) | The release: suites green, master, a tag | S |
+| [W1](#w1-writing-out-by-the-words) | The readable generators write a game from its words, not by recognising its kind; the author picks when | L, in steps |
 
 ## Rules for every task
 
@@ -96,6 +97,17 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
   - [ ] **1. Suites green (S).** `ctest`, `build/long` and `build/generated` all pass on Linux; the author runs them on Windows with MSVC. Flaky tests fixed or written down here.
   - [ ] **2. Zero warnings in a Release build (S).** A GCC 13 Release build gives about 220 `-Wnull-dereference` warnings that Debug does not (the optimiser's flow analysis): most in `picture/bitmap.h` and `load/pictures.cpp` through `std::vector` and `shared_ptr`. Fix them in the code, not by turning the warning off.
   - [ ] **3. The author: master and a tag.** `working` fast-forwarded into `master` (the author runs `git fetch origin && git push origin origin/working:master`), tagged `v1.0`, with release notes from the readme.
+
+### W1. Writing out by the words
+
+- **Why.** `windows-cpp` and `web-js` drifted from what the author meant. They have grown to about 40 stylesheets (some 28,600 lines for `windows-cpp`, 20,700 for `web-js`), many named after a kind of game (`chases`, `swarms`, `dice`, `flippers`, `fallers`). Each recognises a shape an earlier game had, such as one walker by keys plus one group hunting it, and writes code for that shape. So a game made only of words the engine knows still cannot be written out (Burrow: a map walked by stones and bugs as well, keys on hold and release, a reset of a whole map), and coverage grows a game at a time, not a word at a time.
+- **What the author meant** (2026-12-17): no engine abstractions carried into a written game just because they came from the engine (its `Object`, frame layers, a runtime wrapping everything). But the same verbs, done right, are a good way to write the games. Writing a game out on any platform should be mostly defining its objects and things, then using the same verbs as plain code, not wrapped in the engine.
+- **So:** a word written out is a small plain piece of code of its own (a `walk()` and `hunt()` for `<maze>`, an `if` that kills a tile for `<die>` on a touch), written into a program only when the game uses that word. The objects stay the game's own records with the file's names. A game made of words the target knows writes out with no new template.
+- **Steps.**
+  - [ ] **1. Side by side (S).** One game (Crumbs) written out both ways, the shape templates of today and by the words, to read and compare. The author decides from it.
+  - [ ] **2. The words (L, in steps).** Each word's piece in both targets, the shape stylesheets folded into them a kind at a time, every game written out today still passing its checks (`xge/tests/written/`).
+  - [ ] **3. The rest (M).** Games no target writes today (Burrow, Mowline, Fenceline) written out once their words are; what still cannot be is written down here.
+- **Check:** `ctest --test-dir build/generated -R "windows-cpp|web-js"` green at each step; the stylesheets' line count goes down, not up.
 
 ### F9. Sound files
 

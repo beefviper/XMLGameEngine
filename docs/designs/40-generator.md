@@ -84,4 +84,6 @@ The stylesheets are the truth; this is the shape they give a game, so a reader k
 
 ## Open
 
+- **The readable targets drifted into recognising kinds of game** instead of writing a game from its words. The author meant no engine abstractions carried along, not no verbs: writing a game out should be defining its objects, then the same verbs as plain code. The plan's [W1](../plan.md#w1-writing-out-by-the-words) is the way back.
+
 - Other targets (another language, an 8-bit machine) need the runtime in that language: a port, not a generator. The web page escapes this only because C++ compiles to WebAssembly. Open work is in [the plan](../plan.md#backlog).
