@@ -48,7 +48,7 @@ The same thing has happened many times: a first form was built, grew by addition
 
 **Decided by the author.** Version 1 is the non-scrolling games: everything one screen can hold.
 
-- **Genres in:** single-screen action (paddles, shooters, crossing, duels, platforms and rooms, maze chases), grid puzzles, tables and tracks, board games, card and dice games; and, still to come, claiming area, digging, remembered sequences and sliding board moves ([plan](../plan.md#v4-the-genres-still-missing)).
+- **Genres in:** single-screen action (paddles, shooters, crossing, duels, platforms and rooms, maze chases), grid puzzles, tables and tracks, board games, card and dice games, claiming area and digging; and, still to come, remembered sequences and sliding board moves ([plan](../plan.md#v4-the-genres-still-missing)).
 - **Out until version 2:** anything that scrolls, first person, typed words and text adventures, team sports, fighting beyond Sparring (combos, specials).
 - **Frozen at 1.0:** every word in the schema. After 1.0 a change that breaks a file raises the language version and ships a stylesheet that upgrades older files; a new word does not.
 - **Targets at 1.0:** `xgecli` and `xgegui` on every backend, `engine-cpp` and `web-asm` for every game, `windows-cpp` and `web-js` for the games they write.

@@ -1,6 +1,6 @@
 # Generating a program
 
-**Status:** Built: `xgecli --generate engine-cpp` covers every game, and `web-asm` builds the same into one web page. `windows-cpp` and `web-js` write 43 of the 66 games as a person would, in C++ and in JavaScript ([the shipped games](../reference/games.md) say which); cards, the searched board games and the larger cell puzzles stay on `engine-cpp`. Reference: [programs](../reference/programs.md#generating-a-program).
+**Status:** Built: `xgecli --generate engine-cpp` covers every game, and `web-asm` builds the same into one web page. `windows-cpp` and `web-js` write 43 of the 67 games as a person would, in C++ and in JavaScript ([the shipped games](../reference/games.md) say which); cards, the searched board games and the larger cell puzzles stay on `engine-cpp`. Reference: [programs](../reference/programs.md#generating-a-program).
 
 ## What we looked for
 

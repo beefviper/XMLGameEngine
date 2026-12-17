@@ -19,6 +19,14 @@
 - **`<slow class>`** in the maze, as the cats crawl through the tunnel. Rejected: a rule that changes speed and must change it back.
 - Rejected: one `<ai targeting>` attribute with a mode per cat (packs choices into attributes), a verb per cat (names a character, not a behaviour).
 
+## Digging
+
+- The genre (tunnels dug through earth, enemies following them, rocks that drop when dug under) was the next one version 1 missed. Burrow came of it with **no new word**; the plan had expected a verb that takes cells away and a hunt that keeps to dug ones.
+- **Digging is a touch.** Soil is map tiles; the mole walks the map with soil no wall to it, and a tile's rule for the mole `<die>`s. A dug tile is out of play, so it is no longer a wall to anyone: the bugs' hunt with `<search />` follows the tunnels as they grow.
+- **Through the soil is a look.** Walls are by the walker's look already (the cats' eyes through the flap), so a bug's eyes pass through soil. It comes back out where no soil is within a tile of it, a `distance=` condition in a timer.
+- **A stone is a walker with a reach.** Its hitbox reaches into the tile below, so the mole digging there touches it; it rocks, then `<go>`es down the map, stopping at soil, and breaks on what it lands on.
+- Looked at: a cell map, with digging as a `<trail>` the other way round. Cells move a whole tile at a time, where a digger glides; and the falling stone would need a gravity rule for single pieces.
+
 ## Paths and formations
 
 - Swarm Dive's hornets fly in, hold a formation, then dive: scripted motion flown by many objects.
