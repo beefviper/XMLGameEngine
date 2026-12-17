@@ -66,6 +66,7 @@ set(ENGINE_SOURCES
 	"xge/lib/xml/tree.cpp"
 	"xge/lib/load/reading.cpp"
 	"xge/lib/xml/document.cpp"
+	"xge/lib/xml/text.cpp"
 	"xge/lib/load/xsd.cpp"
 	"xge/lib/load/build.cpp"
 	"xge/lib/load/conditions.cpp"

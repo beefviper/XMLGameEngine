@@ -129,6 +129,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | reading | `load/file.cpp` | a game file loaded with an XML library and checked against its schema, then read (`readGame(filename)`) |
 | | `load/xml.cpp` | a checked `<game>` element's tags into a `GameData` (`readGame(root)`) |
 | | `xml/tree.cpp` | an element held as plain C++ data (`TreeElement`), read as an `XmlNode` (`viewOfTree`): how a generated program holds its game |
+| | `xml/text.cpp` | a game file kept exactly as written (`XmlText`), with edits that change only their own characters: xgegui's editing |
 | | `load/reading.cpp` | what every reader shares: a child, an attribute, a value, `fail` |
 | | `load/merge.cpp` | pieces and `from=` on the XML (`layOut`, `addWaiting`) |
 | | `load/expr.cpp` | values, operations, building `Object`s and `State`s; the loading stages in order (`Evaluator::init`) |
@@ -137,7 +138,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `load/pictures.cpp` | pictures (`buildPicture`, `drawPicture`), animations, styles and palettes, cell layout |
 | | `load/calc.cpp` | a value's text: one number or one name, bound once |
 | | `load/check.cpp` | load-time checks of names, and of where commands may go (each verb's places) |
-| | `load/xsd.cpp`, `load/spelling.cpp` | the weak validator; "did you mean" (`didYouMean`, `listOf`) |
+| | `load/xsd.cpp`, `load/spelling.cpp` | the weak validator, and `SchemaGuide` (the schema read as answers for an editor: what an element may hold, the kind of each value); "did you mean" (`didYouMean`, `listOf`) |
 | the game | `game/game.cpp` | the interpreter: objects, the state stack, scenes, conditions, resets, paths, spawns, the answers to `FrameRules` |
 | | `game/scenes.cpp` | `layOutScenes`, states `from=` others |
 | | `game/command.cpp` | written commands into typed `Command`s (`makeCommand`, by the verb), printing them and objects; `operationShape` |
