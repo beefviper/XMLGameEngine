@@ -40,7 +40,7 @@ An object with `<maze map="maze">` walks that map's tiles: it keeps to the middl
 </maze>
 ```
 
-- **Walls** are the `<wall>`s: every object of that class on the map in play unless it was made [`<untouchable />`](commands.md#in-and-out-of-play) (then it is open), optionally only while the walker shows a [look](pictures.md#looks). So a cat's eyes go in through a flap that stops cats.
+- **Walls** are the `<wall>`s: every object of that class on the map in play unless its touches are off by [`<untouchable />`](commands.md#in-and-out-of-play) or [`<off />`](collisions.md#collisions) (then it is open; one with no `<collisions>` at all is a wall all the same), optionally only while the walker shows a [look](pictures.md#looks). So a cat's eyes go in through a flap that stops cats.
 - **Slow ground**: on a tile holding an object of that class (drawn or not), it goes at that share of its speed.
 - **How it chooses** is the last [steering verb](commands.md#steering) it was given: `<go>` (a player's stick), `<hunt>` (arcade targeting, or with `<search />` the shortest way round the walls), `<wander>` (at random).
 - Off the map (a tunnel) it goes straight on; an edge's `<wrap />` brings it round.

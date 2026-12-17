@@ -6,7 +6,6 @@
 #include "play/maze.h"
 
 #include "play/geometry.h"
-#include "game/parts.h"
 #include "game/random.h"
 #include "play/verbs.h"
 
@@ -234,8 +233,9 @@ namespace xge
 			}
 
 			// Whether a tile holds a wall to this walker: something in play
-			// of a wall's class, unless it was made <untouchable /> (open,
-			// like a dug hole, though not to a walker's planning).
+			// of a wall's class, unless its touches are off (open, like a
+			// dug hole, though not to a walker's planning). One with no
+			// <collisions> at all is a wall all the same.
 			bool blocked(int column, int row) const
 			{
 				const auto& here = grid.at[static_cast<std::size_t>(row) * static_cast<std::size_t>(grid.columns) + static_cast<std::size_t>(column)];
@@ -244,7 +244,7 @@ namespace xge
 					const Object& other = objects[index];
 					for (const MazeWall& wall : maze.walls)
 					{
-						if (other.objClass == wall.objClass && (wall.sprite.empty() || wall.sprite == walker.lookName()) && (other.collisionsOn || planning || !startOf(rules.parts(), other).collisionsOn) && rules.inPlay(other))
+						if (other.objClass == wall.objClass && (wall.sprite.empty() || wall.sprite == walker.lookName()) && (other.collisionsOn || planning || !other.kind->collisionData.written) && rules.inPlay(other))
 						{
 							return true;
 						}

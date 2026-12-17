@@ -220,6 +220,9 @@ namespace xge
 	struct CollisionData
 	{
 		// (Whether they are on is the object's Moment::collisionsOn.)
+		// Whether it has a <collisions> at all, on or <off />: one without
+		// never touches, and as a maze wall is a wall for good.
+		bool written{ false };
 		int lockstep{ 0 };
 		CollisionType type{ CollisionType::Box };
 

@@ -805,6 +805,7 @@ namespace xge
 		// A field meets what is in it by its own lines (play/fields.cpp), not by its box.
 		if (writtenObject.field) { object.collisionsOn = false; }
 		startFor(object).collisionsOn = object.collisionsOn;
+		object.kind->collisionData.written = writtenObject.writtenCollisionData.enabled || writtenObject.writtenCollisionData.off;
 		object.kind->collisionData.lockstep = thisLockstep;
 		object.kind->collisionData.type = writtenObject.writtenCollisionData.type;
 

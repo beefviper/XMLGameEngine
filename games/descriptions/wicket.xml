@@ -1,0 +1,495 @@
+<!-- wicket.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 17, 2026 -->
+
+<!--
+  Wicket, an original maze game: a rabbit nibbles the clover of a walled
+  garden while four foxes come out of their earth after it, one by one.
+  Four wicket gates stand where the paths cross. A gate's bar shuts two of
+  its four ways to a fox; the rabbit pushes through the bar, and the gate
+  swings round behind it, shutting the other two. So a rabbit hard pressed
+  goes through a gate and leaves the fox on the wrong side. Clover is 10
+  points, a carrot in a corner 100; clear the clover and the next garden
+  starts, the foxes a little faster. A fox that catches the rabbit costs a
+  life; with none left it is game over.
+
+  W A S D or the arrows steer, 1 starts, Space plays again, Pause pauses.
+
+  How it is written:
+  * The garden is a <map>; hedges, clover, carrots, the foxes' door, the
+    foxes and the rabbit are its pieces, and both walk it (<maze>).
+  * Each gate is a group of four arms round the tile where two paths cross:
+    the pair across and the pair upright, an inner group each. The pair
+    that is the bar shows its bar and touches; the other pair shows nothing
+    and has its touches <off />. An arm is a wall to a fox, but a wall
+    whose touches are off is open, so only the bar stops it.
+  * The rabbit's maze has no arms in it: it walks through the bar, and its
+    touch triggers the gate's swing, in which every arm turns: the bar's
+    pair <untouchable /> and showing nothing, the other pair <touchable />
+    and showing its bar. Nothing new: a swing is two looks and touches.
+  * The foxes wait in their earth until each one's timer lets it out; two
+    <hunt> the rabbit with <search />, one a tile ahead of it by the
+    nearest-tile rule, one <wander>s.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Wicket">
+    <width>480</width>
+    <height>512</height>
+    <background>black</background>
+  </window>
+  <variables>
+    <variable name="tile">32</variable>
+    <variable name="hopspeed">96</variable>
+    <variable name="cloverworth">10</variable>
+    <variable name="carrotworth">100</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>32</size><color>gold</color><font>assets/pressstart2p.ttf</font></style>
+    <style name="prompt"><size>16</size><font>assets/pressstart2p.ttf</font></style>
+    <style name="help"><size>8</size><color>lightgrey</color><font>assets/pressstart2p.ttf</font></style>
+    <style name="hud"><size>16</size><font>assets/pressstart2p.ttf</font></style>
+  </styles>
+  <states>
+    <objects>
+      <object name="again">
+        <sprite><text style="prompt"><content>SPACE TO PLAY AGAIN</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>40</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>WICKET</content></text></sprite>
+          <position><x><centered /></x><y>130</y></position>
+        </object>
+        <object name="help">
+          <sprite><text style="help"><content>W A S D OR THE ARROWS STEER THE RABBIT</content></text></sprite>
+          <position><x><centered /></x><y>230</y></position>
+        </object>
+        <object name="push">
+          <sprite><text style="help"><content>PUSH THROUGH A GATE TO SWING IT ROUND</content></text></sprite>
+          <position><x><centered /></x><y>255</y></position>
+        </object>
+        <object name="shutout">
+          <sprite><text style="help"><content>A SWUNG GATE SHUTS OUT THE FOXES</content></text></sprite>
+          <position><x><centered /></x><y>280</y></position>
+        </object>
+        <object name="points">
+          <sprite><text style="help"><content>CLOVER 10   CARROT 100</content></text></sprite>
+          <position><x><centered /></x><y>305</y></position>
+        </object>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 TO START</content></text></sprite>
+          <position><x><centered /></x><y>380</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+      </inputs>
+    </state>
+
+    <state name="playing">
+      <objects>
+        <object name="status">
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="lives">3</variable>
+            <variable name="garden">1</variable>
+            <variable name="pace">72</variable>
+            <variable name="hit">0</variable>
+          </variables>
+        </object>
+        <object name="score">
+          <sprite><text style="hud"><number>status.score</number></text></sprite>
+          <position><x>8</x><y>8</y></position>
+        </object>
+        <object name="gardenshown">
+          <sprite><text style="hud"><content>GARDEN </content><number>status.garden</number></text></sprite>
+          <position><x><centered /></x><y>8</y></position>
+        </object>
+        <object name="lives">
+          <sprite><text style="hud"><content>x</content><number>status.lives</number></text></sprite>
+          <position><x><right><offset>8</offset></right></x><y>8</y></position>
+        </object>
+
+        <map name="garden">
+          <tile><width>tile</width><height>tile</height></tile>
+          <position><x>0</x><y>tile</y></position>
+          <row>###############</row>
+          <row>#v...........v#</row>
+          <row>#.##.##.##.##.#</row>
+          <row>#.##a##.##c##.#</row>
+          <row>#..b.b...d.d..#</row>
+          <row>#.##a#####c##.#</row>
+          <row>#.##.#___#.##.#</row>
+          <row>#....#123#....#</row>
+          <row>#.##.#_4_#.##.#</row>
+          <row>#.##e##=##g##.#</row>
+          <row>#..f.f...h.h..#</row>
+          <row>#.##e##.##g##.#</row>
+          <row>#.##.##.##.##.#</row>
+          <row>#v.....@.....v#</row>
+          <row>###############</row>
+
+          <group name="hedges" char="#" class="hedge">
+            <sprite><bitmap from="hedge" /></sprite>
+          </group>
+          <group name="clover" char="." class="clover">
+            <sprite><circle><radius>3</radius><color>green</color></circle></sprite>
+            <collisions>
+              <collision object="rabbit">
+                <inc variable="status.score">cloverworth</inc>
+                <play sound="nibble" />
+                <die />
+              </collision>
+            </collisions>
+          </group>
+          <group name="carrots" char="v" class="carrot">
+            <sprite><bitmap from="carrot" /></sprite>
+            <collisions>
+              <collision object="rabbit">
+                <inc variable="status.score">carrotworth</inc>
+                <play sound="carrot" />
+                <die />
+              </collision>
+            </collisions>
+          </group>
+          <!-- the foxes' door: a wall to the rabbit only -->
+          <object name="door" char="=" class="door">
+            <sprite><rectangle><width>tile</width><height>4</height><color>brown</color></rectangle></sprite>
+          </object>
+
+          <!-- the gates: each a group of four arms, the bar's pair touching, the other pair off -->
+          <group name="gates" class="arm">
+            <collisions>
+              <hitbox>
+                <rectangle><width>16</width><height>16</height></rectangle>
+                <position><x>8</x><y>8</y></position>
+              </hitbox>
+            </collisions>
+            <actions>
+              <action name="swing">
+                <condition>
+                  <condition who="self" sprite="bar"><become sprite="open" /><untouchable /></condition>
+                  <otherwise><become sprite="bar" /><touchable /></otherwise>
+                </condition>
+              </action>
+            </actions>
+            <group name="northwest">
+              <collisions>
+                <collision object="rabbit"><trigger object="northwest" action="swing" /><play sound="creak" /></collision>
+              </collisions>
+              <group name="northwestupright" char="a">
+                <sprite name="bar"><bitmap from="uprightbar" /></sprite>
+                <sprite name="open" />
+              </group>
+              <group name="northwestacross" char="b">
+                <sprite name="open" />
+                <sprite name="bar"><bitmap from="acrossbar" /></sprite>
+                <collisions><off /></collisions>
+              </group>
+            </group>
+            <group name="northeast">
+              <collisions>
+                <collision object="rabbit"><trigger object="northeast" action="swing" /><play sound="creak" /></collision>
+              </collisions>
+              <group name="northeastupright" char="c">
+                <sprite name="open" />
+                <sprite name="bar"><bitmap from="uprightbar" /></sprite>
+                <collisions><off /></collisions>
+              </group>
+              <group name="northeastacross" char="d">
+                <sprite name="bar"><bitmap from="acrossbar" /></sprite>
+                <sprite name="open" />
+              </group>
+            </group>
+            <group name="southwest">
+              <collisions>
+                <collision object="rabbit"><trigger object="southwest" action="swing" /><play sound="creak" /></collision>
+              </collisions>
+              <group name="southwestupright" char="e">
+                <sprite name="open" />
+                <sprite name="bar"><bitmap from="uprightbar" /></sprite>
+                <collisions><off /></collisions>
+              </group>
+              <group name="southwestacross" char="f">
+                <sprite name="bar"><bitmap from="acrossbar" /></sprite>
+                <sprite name="open" />
+              </group>
+            </group>
+            <group name="southeast">
+              <collisions>
+                <collision object="rabbit"><trigger object="southeast" action="swing" /><play sound="creak" /></collision>
+              </collisions>
+              <group name="southeastupright" char="g">
+                <sprite name="bar"><bitmap from="uprightbar" /></sprite>
+                <sprite name="open" />
+              </group>
+              <group name="southeastacross" char="h">
+                <sprite name="open" />
+                <sprite name="bar"><bitmap from="acrossbar" /></sprite>
+                <collisions><off /></collisions>
+              </group>
+            </group>
+          </group>
+
+          <!-- the foxes: out of their earth one by one -->
+          <group name="foxes" class="fox">
+            <sprite><bitmap from="fox" /></sprite>
+            <maze map="garden">
+              <wall class="hedge" />
+              <wall class="arm" />
+            </maze>
+            <collisions>
+              <hitbox>
+                <rectangle><width>16</width><height>16</height></rectangle>
+                <position><x>8</x><y>8</y></position>
+              </hitbox>
+              <collision object="rabbit"><set variable="status.hit">1</set></collision>
+            </collisions>
+            <group name="tod" char="4">
+              <actions><action name="out"><hunt object="rabbit">status.pace<search /></hunt></action></actions>
+              <timers><timer><after>1</after><trigger action="out" /></timer></timers>
+            </group>
+            <group name="vixen" char="2">
+              <actions><action name="out"><hunt object="rabbit">status.pace<ahead>1</ahead></hunt></action></actions>
+              <timers><timer><after>4</after><trigger action="out" /></timer></timers>
+            </group>
+            <group name="russet" char="1">
+              <sprite><bitmap from="fox"><color>brown</color></bitmap></sprite>
+              <actions><action name="out"><hunt object="rabbit">status.pace<search /></hunt></action></actions>
+              <timers><timer><after>8</after><trigger action="out" /></timer></timers>
+            </group>
+            <group name="cub" char="3">
+              <sprite><bitmap from="fox"><color>gold</color></bitmap></sprite>
+              <actions><action name="out"><wander>status.pace</wander></action></actions>
+              <timers><timer><after>12</after><trigger action="out" /></timer></timers>
+            </group>
+          </group>
+
+          <object name="rabbit" char="@">
+            <sprite><bitmap from="rabbit" /></sprite>
+            <maze map="garden">
+              <wall class="hedge" />
+              <wall class="door" />
+            </maze>
+            <collisions>
+              <hitbox>
+                <rectangle><width>16</width><height>16</height></rectangle>
+                <position><x>8</x><y>8</y></position>
+              </hitbox>
+            </collisions>
+            <actions>
+              <action name="left"><go direction="left">hopspeed</go></action>
+              <action name="right"><go direction="right">hopspeed</go></action>
+              <action name="up"><go direction="up">hopspeed</go></action>
+              <action name="down"><go direction="down">hopspeed</go></action>
+            </actions>
+          </object>
+        </map>
+      </objects>
+      <inputs>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="rabbit" action="left" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="rabbit" action="right" /></input>
+        <input><button>w</button><button>up</button><button>pad1.up</button><trigger object="rabbit" action="up" /></input>
+        <input><button>s</button><button>down</button><button>pad1.down</button><trigger object="rabbit" action="down" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition object="status" variable="hit">
+          <equal>1</equal>
+          <set variable="status.hit">0</set>
+          <play sound="caught" />
+          <push state="caught" />
+        </condition>
+        <condition object="status" variable="lives">
+          <atmost>0</atmost>
+          <push state="over" />
+        </condition>
+        <condition class="clover">
+          <remaining>0</remaining>
+          <play sound="cleared" />
+          <push state="cleared" />
+        </condition>
+      </conditions>
+    </state>
+
+    <!-- caught: a life gone, the rabbit and the foxes back where they started; the gates stay as they are -->
+    <state name="caught">
+      <objects>
+        <object name="caught">
+          <sprite><text style="banner"><content>CAUGHT</content><color>red</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <timers>
+        <timer>
+          <after>1.5</after>
+          <dec variable="status.lives" />
+          <reset object="rabbit" />
+          <reset object="foxes" />
+          <pop />
+        </timer>
+      </timers>
+    </state>
+    <!-- cleared: the next garden, its foxes faster -->
+    <state name="cleared">
+      <objects>
+        <object name="cleared">
+          <sprite><text style="banner"><content>CLEARED</content></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <timers>
+        <timer>
+          <after>2</after>
+          <inc variable="status.garden" />
+          <set variable="status.pace">
+            <smallest>
+              <value>96</value>
+              <value><add><value>status.pace</value><value>6</value></add></value>
+            </smallest>
+          </set>
+          <reset object="garden" />
+          <pop />
+        </timer>
+      </timers>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>GAME OVER</content><color>red</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-30</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="nibble" wave="square"><volume>0.12</volume><note pitch="A5">0.03</note></sound>
+    <sound name="carrot" wave="square"><volume>0.2</volume><note pitch="C5">0.05</note><note pitch="E5">0.05</note><note pitch="G5">0.08</note></sound>
+    <sound name="creak" wave="sawtooth"><volume>0.15</volume><note pitch="D3" to="A3">0.12</note></sound>
+    <sound name="caught" wave="square"><volume>0.25</volume><note pitch="E5" to="B5">0.1</note><rest>0.05</rest><note pitch="B4" to="C3">0.6</note></sound>
+    <sound name="cleared" wave="triangle"><volume>0.25</volume><note pitch="C5">0.1</note><note pitch="E5">0.1</note><note pitch="G5">0.1</note><note pitch="C6">0.3</note></sound>
+  </sounds>
+  <pictures>
+    <!-- the rabbit: long ears, a white tail -->
+    <bitmap name="rabbit">
+      <row>.*...*..</row>
+      <row>.*...*..</row>
+      <row>.**.**..</row>
+      <row>..****..</row>
+      <row>.*e**e*.</row>
+      <row>.******.</row>
+      <row>..****w.</row>
+      <row>..*..*..</row>
+      <scale>4</scale>
+      <color>lightgrey</color>
+      <color char="e">black</color>
+      <color char="w">white</color>
+    </bitmap>
+    <!-- a fox: pointed ears, a white-tipped brush -->
+    <bitmap name="fox">
+      <row>*....*..</row>
+      <row>**..**..</row>
+      <row>******..</row>
+      <row>*e**e*..</row>
+      <row>.****...</row>
+      <row>.*****.*</row>
+      <row>.******w</row>
+      <row>.*.*.*..</row>
+      <scale>4</scale>
+      <color>orange</color>
+      <color char="e">black</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="hedge">
+      <row>*-******</row>
+      <row>****-***</row>
+      <row>**-****-</row>
+      <row>******-*</row>
+      <row>-***-***</row>
+      <row>***-****</row>
+      <row>*-*****-</row>
+      <row>****-***</row>
+      <scale>4</scale>
+      <color>darkgreen</color>
+      <color char="-">forestgreen</color>
+    </bitmap>
+    <bitmap name="carrot">
+      <row>...g.g..</row>
+      <row>....g...</row>
+      <row>...**...</row>
+      <row>...**...</row>
+      <row>...**...</row>
+      <row>....*...</row>
+      <row>....*...</row>
+      <row>........</row>
+      <scale>4</scale>
+      <color>orange</color>
+      <color char="g">green</color>
+    </bitmap>
+    <!-- a gate's bar, its half on one arm: upright and across -->
+    <bitmap name="uprightbar">
+      <row>...**...</row>
+      <row>...**...</row>
+      <row>...**...</row>
+      <row>...**...</row>
+      <row>...**...</row>
+      <row>...**...</row>
+      <row>...**...</row>
+      <row>...**...</row>
+      <scale>4</scale>
+      <color>white</color>
+    </bitmap>
+    <bitmap name="acrossbar">
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>********</row>
+      <row>********</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <scale>4</scale>
+      <color>white</color>
+    </bitmap>
+  </pictures>
+</game>
