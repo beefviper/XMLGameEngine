@@ -58,12 +58,11 @@
   <objects>
     <!-- a duckling run over: flat, then a halo; then the next duckling -->
     <object name="splat">
-      <sprite name="flat"><bitmap from="squashed" /></sprite>
       <sprite name="halo"><bitmap from="halo" /></sprite>
       <animation>
         <seconds>0.4</seconds>
         <once />
-        <frame sprite="flat" />
+        <frame><bitmap from="squashed" /></frame>
         <frame sprite="halo"><seconds>1</seconds></frame>
         <then>
           <dec variable="duckling.lives" />
@@ -76,16 +75,13 @@
     </object>
     <!-- a duckling in the water: rings spreading, then a halo; then the next duckling -->
     <object name="splash">
-      <sprite name="a"><bitmap from="splash-a" /></sprite>
-      <sprite name="b"><bitmap from="splash-b" /></sprite>
-      <sprite name="c"><bitmap from="splash-c" /></sprite>
       <sprite name="halo"><bitmap from="halo" /></sprite>
       <animation>
         <seconds>0.2</seconds>
         <once />
-        <frame sprite="a" />
-        <frame sprite="b" />
-        <frame sprite="c" />
+        <frame><bitmap from="splash-a" /></frame>
+        <frame><bitmap from="splash-b" /></frame>
+        <frame><bitmap from="splash-c" /></frame>
         <frame sprite="halo"><seconds>1</seconds></frame>
         <then>
           <dec variable="duckling.lives" />

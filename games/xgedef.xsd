@@ -802,9 +802,9 @@
   <xs:complexType name="animationType">
     <xs:annotation>
       <xs:documentation><![CDATA[
-        An animation: how many seconds each picture is shown, and the sprites it
-        shows in turn, round and round, each picked out by the name of one of the
-        object's own sprites. At least two frames; the same sprite may come up more
+        An animation: how many seconds each picture is shown, and the pictures it
+        shows in turn, round and round: each frame holds its picture, as a sprite
+        does, or picks out one of the object's own sprites by name. At least two frames; the same sprite may come up more
         than once (one frame is enough with <once />). The frames must all be pictures (bitmaps, svgs or drawings of
         lines) of the same size. With <once />, it plays through one time: a look
         then goes back to the look shown before it, an object's one animation
@@ -817,11 +817,18 @@
       <!-- the object moves only as the picture changes, the whole way its velocity took it since -->
       <xs:element name="stepped" type="emptyType" minOccurs="0" />
       <xs:element name="once" type="emptyType" minOccurs="0" />
-      <!-- each frame a sprite by name, a sheet's <cell>, or a run of its <cells> (with sheet=) -->
+      <!-- each frame a picture of its own or a sprite by name, a sheet's <cell>, or a run of its <cells> (with sheet=) -->
       <xs:choice maxOccurs="unbounded">
         <xs:element name="frame">
           <xs:complexType>
             <xs:sequence>
+              <!-- the picture it shows, as a sprite holds one, in place of sprite= naming one -->
+              <xs:choice minOccurs="0">
+                <xs:group ref="shape" />
+                <xs:element name="line" type="lineType" maxOccurs="unbounded" />
+                <xs:element name="polygon" type="polygonType" maxOccurs="unbounded" />
+                <xs:element name="drawing" type="drawingFromType" />
+              </xs:choice>
               <!-- how long this picture shows, in place of the animation's <seconds> -->
               <xs:element name="seconds" type="liveValueType" minOccurs="0" />
               <!-- touched with too while this picture shows: a fist, a sword -->
@@ -829,7 +836,7 @@
               <!-- run each time the animation moves on to this picture, as a timer's: a march's note -->
               <xs:group ref="objectTimeCommands" minOccurs="0" maxOccurs="unbounded" />
             </xs:sequence>
-            <xs:attribute name="sprite" type="xs:NMTOKEN" use="required" />
+            <xs:attribute name="sprite" type="xs:NMTOKEN" use="optional" />
           </xs:complexType>
         </xs:element>
         <xs:element name="cell" type="sheetCellType" />

@@ -351,16 +351,10 @@
               </collisions>
             </group>
             <group name="cheese" char="o">
-              <sprite name="lit">
-                <bitmap from="cheese-lit" />
-              </sprite>
-              <sprite name="dim">
-                <bitmap from="cheese-dim" />
-              </sprite>
               <animation>
                 <seconds>0.17</seconds>
-                <frame sprite="lit" />
-                <frame sprite="dim" />
+                <frame><bitmap from="cheese-lit" /></frame>
+                <frame><bitmap from="cheese-dim" /></frame>
               </animation>
               <collisions>
                 <collision object="mouse">
@@ -711,20 +705,18 @@
     <state name="dying">
       <objects>
         <object name="spin">
-          <sprite name="up"><bitmap from="mouse-still" /></sprite>
           <sprite name="dizzy"><bitmap from="mouse-dizzy" /></sprite>
           <sprite name="stars"><bitmap from="stars" /></sprite>
-          <sprite name="gone"><bitmap from="puff" /></sprite>
           <animation>
             <seconds>0.15</seconds>
             <once />
-            <frame sprite="up"><seconds>0.5</seconds></frame>
+            <frame><bitmap from="mouse-still" /><seconds>0.5</seconds></frame>
             <frame sprite="dizzy" />
             <frame sprite="stars" />
             <frame sprite="dizzy" />
             <frame sprite="stars" />
             <frame sprite="dizzy" />
-            <frame sprite="gone"><seconds>0.4</seconds></frame>
+            <frame><bitmap from="puff" /><seconds>0.4</seconds></frame>
           </animation>
           <position><x update="live">mouse.x</x><y update="live">mouse.y</y></position>
           <!-- a heading, as the mouse has, gives it its square, so it spins where the mouse was drawn -->

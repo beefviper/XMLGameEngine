@@ -171,17 +171,14 @@
     <object name="sinker">
       <sprite name="a"><bitmap from="pim" /></sprite>
       <sprite name="b"><bitmap from="sink-1" /></sprite>
-      <sprite name="c"><bitmap from="sink-2" /></sprite>
-      <sprite name="d"><bitmap from="sink-3" /></sprite>
-      <sprite name="e"><bitmap from="sink-4" /></sprite>
       <animation>
         <seconds>0.15</seconds>
         <once />
         <frame sprite="a" />
         <frame sprite="b" />
-        <frame sprite="c" />
-        <frame sprite="d" />
-        <frame sprite="e"><seconds>0.6</seconds></frame>
+        <frame><bitmap from="sink-2" /></frame>
+        <frame><bitmap from="sink-3" /></frame>
+        <frame><bitmap from="sink-4" /><seconds>0.6</seconds></frame>
         <then>
           <dec variable="pim.lives" />
           <reveal object="pim" />
@@ -262,16 +259,10 @@
         </object>
         <!-- gulls: they carry Pim along with them if they catch it -->
         <group name="gulls" class="gull">
-          <sprite name="up">
-            <bitmap from="gulls-up" />
-          </sprite>
-          <sprite name="down">
-            <bitmap from="gulls-down" />
-          </sprite>
           <animation>
             <seconds>0.2</seconds>
-            <frame sprite="up" />
-            <frame sprite="down" />
+            <frame><bitmap from="gulls-up" /></frame>
+            <frame><bitmap from="gulls-down" /></frame>
           </animation>
           <collisions>
             <collision edge="horizontal"><wrap /></collision>

@@ -54,8 +54,9 @@
 
   <!-- a group at a time, until none holds groups of groups -->
   <xsl:template match="/">
+    <xsl:variable name="framed"><xsl:apply-templates select="node()" mode="frames" /></xsl:variable>
     <xsl:call-template name="plainer">
-      <xsl:with-param name="game" select="." />
+      <xsl:with-param name="game" select="exsl:node-set($framed)" />
     </xsl:call-template>
   </xsl:template>
 
@@ -466,6 +467,60 @@
 
   <xsl:template match="@* | node()">
     <xsl:copy><xsl:apply-templates select="@* | node()" /></xsl:copy>
+  </xsl:template>
+
+  <xsl:template match="@* | node()" mode="frames">
+    <xsl:copy><xsl:apply-templates select="@* | node()" mode="frames" /></xsl:copy>
+  </xsl:template>
+
+  <!-- a frame that holds its picture: a sprite of its own, named for the
+       picture it takes (else for its object, animation and place), as one
+       named by the frame would be; an unnamed animation's go first, where
+       the object starts from -->
+  <xsl:template match="*[animation/frame[not(@sprite)]]" mode="frames">
+    <xsl:copy>
+      <xsl:apply-templates select="@*" mode="frames" />
+      <xsl:apply-templates select="animation[not(@name)]/frame[not(@sprite)]" mode="frame-sprite" />
+      <xsl:apply-templates select="node()" mode="frames" />
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="animation[@name][frame[not(@sprite)]]" mode="frames">
+    <xsl:apply-templates select="frame[not(@sprite)]" mode="frame-sprite" />
+    <xsl:copy><xsl:apply-templates select="@* | node()" mode="frames" /></xsl:copy>
+  </xsl:template>
+  <xsl:template match="frame" mode="frame-sprite">
+    <sprite><xsl:attribute name="name"><xsl:apply-templates select="." mode="frame-name" /></xsl:attribute>
+      <xsl:copy-of select="*[not(self::seconds or self::hitbox)][not(preceding-sibling::seconds or preceding-sibling::hitbox)][self::circle or self::rectangle or self::text or self::image or self::bitmap or self::svg or self::tether or self::line or self::polygon or self::drawing]" />
+    </sprite>
+  </xsl:template>
+  <xsl:template match="frame" mode="frame-name">
+    <xsl:variable name="from" select="*[@from][1]/@from" />
+    <!-- the picture's last word (moths-up: up), unless another such
+         picture ends the same way -->
+    <xsl:variable name="short">
+      <xsl:call-template name="last-word"><xsl:with-param name="name" select="$from" /></xsl:call-template>
+    </xsl:variable>
+    <xsl:variable name="ending" select="concat('-', $short)" />
+    <xsl:choose>
+      <xsl:when test="$from and $short != '' and not(//animation/frame[not(@sprite)]/*[@from != $from][substring(@from, string-length(@from) - string-length($ending) + 1) = $ending])"><xsl:value-of select="translate($short, '.', '')" /></xsl:when>
+      <xsl:when test="$from"><xsl:value-of select="translate($from, '-.', '')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat(../../@name, ../@name, 'frame', count(preceding-sibling::frame) + 1)" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="last-word">
+    <xsl:param name="name" />
+    <xsl:choose>
+      <xsl:when test="contains($name, '-')">
+        <xsl:call-template name="last-word"><xsl:with-param name="name" select="substring-after($name, '-')" /></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise><xsl:value-of select="$name" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="frame[not(@sprite)]" mode="frames">
+    <frame><xsl:attribute name="sprite"><xsl:apply-templates select="." mode="frame-name" /></xsl:attribute>
+      <xsl:apply-templates select="@*" mode="frames" />
+      <xsl:apply-templates mode="frames" select="node()[not(self::circle or self::rectangle or self::text or self::image or self::bitmap or self::svg or self::tether or self::line or self::polygon or self::drawing)]" />
+    </frame>
   </xsl:template>
 
   <!-- a thing of looks, no poses, taking one in its own action: that

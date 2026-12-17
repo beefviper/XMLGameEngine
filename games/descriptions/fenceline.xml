@@ -32,7 +32,8 @@
   * The sparks <ride> too, choosing where fences meet as a maze walker
     does: one <hunt>s the marker the shortest way along them, the other
     <wander>s.
-  * The wisp is an animation of drawings of lines, moving freely; its rule
+  * The wisp is an animation of drawings of lines, each frame holding its
+    own drawing, moving freely; its rule
     for the field (<bounce />) is what keeps it inside the fence, and its
     middle is what decides which side of a closed line stays open.
 -->
@@ -123,32 +124,20 @@
 
         <!-- the wisp: a tangle of lines drifting in the open -->
         <object name="wisp" class="wisp">
-          <sprite name="w1"><drawing from="wisp1" /></sprite>
-          <sprite name="w2"><drawing from="wisp2" /></sprite>
-          <sprite name="w3"><drawing from="wisp3" /></sprite>
-          <sprite name="w4"><drawing from="wisp4" /></sprite>
-          <sprite name="w5"><drawing from="wisp5" /></sprite>
-          <sprite name="w6"><drawing from="wisp6" /></sprite>
-          <sprite name="w7"><drawing from="wisp7" /></sprite>
-          <sprite name="w8"><drawing from="wisp8" /></sprite>
-          <sprite name="w9"><drawing from="wisp9" /></sprite>
-          <sprite name="w10"><drawing from="wisp10" /></sprite>
-          <sprite name="w11"><drawing from="wisp11" /></sprite>
-          <sprite name="w12"><drawing from="wisp12" /></sprite>
           <animation>
             <seconds>0.08</seconds>
-            <frame sprite="w1" />
-            <frame sprite="w2" />
-            <frame sprite="w3" />
-            <frame sprite="w4" />
-            <frame sprite="w5" />
-            <frame sprite="w6" />
-            <frame sprite="w7" />
-            <frame sprite="w8" />
-            <frame sprite="w9" />
-            <frame sprite="w10" />
-            <frame sprite="w11" />
-            <frame sprite="w12" />
+            <frame><drawing from="wisp1" /></frame>
+            <frame><drawing from="wisp2" /></frame>
+            <frame><drawing from="wisp3" /></frame>
+            <frame><drawing from="wisp4" /></frame>
+            <frame><drawing from="wisp5" /></frame>
+            <frame><drawing from="wisp6" /></frame>
+            <frame><drawing from="wisp7" /></frame>
+            <frame><drawing from="wisp8" /></frame>
+            <frame><drawing from="wisp9" /></frame>
+            <frame><drawing from="wisp10" /></frame>
+            <frame><drawing from="wisp11" /></frame>
+            <frame><drawing from="wisp12" /></frame>
           </animation>
           <position><x>232</x><y>216</y></position>
           <velocity><x>90</x><y>70</y></velocity>

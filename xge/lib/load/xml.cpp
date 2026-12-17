@@ -374,6 +374,14 @@ namespace xge
 		// The tag read; readSprite without the line.
 		WrittenSprite readSpriteHere(const XmlNode& spriteNode, const std::string& where);
 
+		// What a sprite (or a frame) may show: a shape, lines, polygons or a
+		// drawing.
+		bool isPictureTag(const std::string& name);
+
+		// The picture that starts at `first`, read into `sprite`; `first` left
+		// at whatever follows it.
+		void readPicture(std::unique_ptr<XmlNode>& first, WrittenSprite& sprite, const std::string& here);
+
 		WrittenSprite readSprite(const XmlNode& spriteNode, const std::string& where)
 		{
 			return onLineOf(spriteNode, [&] { return readSpriteHere(spriteNode, where); });
@@ -396,36 +404,44 @@ namespace xge
 				return nothing;
 			}
 
+			if (!isPictureTag(first->getName()))
+			{
+				fail(here, "unknown shape <" + first->getName() + ">");
+			}
+			readPicture(first, sprite, here);
+			return sprite;
+		}
+
+		bool isPictureTag(const std::string& name)
+		{
+			return name == "line" || name == "polygon" || isShapeTag(name);
+		}
+
+		void readPicture(std::unique_ptr<XmlNode>& first, WrittenSprite& sprite, const std::string& here)
+		{
 			if (first->getName() == "line")
 			{
-				// A drawing: every <line> of the sprite, drawn in the order written.
+				// A drawing: every <line>, drawn in the order written.
 				sprite.kind = "line";
-
-				for (std::unique_ptr<XmlNode> node = std::move(first); node != nullptr; node = node->getNextSibling())
+				for (; first != nullptr && first->getName() == "line"; first = first->getNextSibling())
 				{
-					sprite.lines.push_back(onLineOf(*node, [&] { return readLine(*node, here); }));
+					sprite.lines.push_back(onLineOf(*first, [&] { return readLine(*first, here); }));
 				}
 			}
 			else if (first->getName() == "polygon")
 			{
-				// Filled shapes: every <polygon> of the sprite, drawn in the order written.
+				// Filled shapes: every <polygon>, drawn in the order written.
 				sprite.kind = "polygon";
-
-				for (std::unique_ptr<XmlNode> node = std::move(first); node != nullptr; node = node->getNextSibling())
+				for (; first != nullptr && first->getName() == "polygon"; first = first->getNextSibling())
 				{
-					sprite.polygons.push_back(onLineOf(*node, [&] { return readPolygon(*node, here); }));
+					sprite.polygons.push_back(onLineOf(*first, [&] { return readPolygon(*first, here); }));
 				}
-			}
-			else if (isShapeTag(first->getName()))
-			{
-				onLineOf(*first, [&] { readShape(*first, sprite, here); });
 			}
 			else
 			{
-				fail(here, "unknown shape <" + first->getName() + ">");
+				onLineOf(*first, [&] { readShape(*first, sprite, here); });
+				first = first->getNextSibling();
 			}
-
-			return sprite;
 		}
 
 		// A <sprite> that changes one a group already has, for a member, row,
@@ -607,13 +623,29 @@ namespace xge
 				if (tag == "frame")
 				{
 					const std::string at = here + " > <frame>";
-					spec.frames.push_back(node->getAttribute("sprite"));
+					const std::string named = node->getAttribute("sprite");
+					std::unique_ptr<XmlNode> part = node->getFirstChild();
+					if (part != nullptr && isPictureTag(part->getName()))
+					{
+						// A frame that holds its picture: a sprite of its own,
+						// named for the animation and numbered, as a sheet's cell is.
+						if (!named.empty()) { fail(at, "names a sprite and holds a picture: it shows one or the other"); }
+						WrittenSprite picture;
+						readPicture(part, picture, at);
+						picture.name = (spec.name.empty() ? std::string("frame") : spec.name) + "." + std::to_string(spec.cells.size() + 1);
+						spec.frames.push_back(picture.name);
+						spec.cells.push_back(std::move(picture));
+					}
+					else
+					{
+						if (named.empty()) { fail(at, "shows nothing: it names a sprite with sprite=, or holds a picture"); }
+						spec.frames.push_back(named);
+					}
 					if (auto seconds = findChild(node.get(), "seconds"))
 					{
 						spec.times.resize(spec.frames.size());
 						spec.times.back() = readValue(*seconds, at + " > <seconds>");
 					}
-					std::unique_ptr<XmlNode> part = node->getFirstChild();
 					if (part != nullptr && part->getName() == "seconds") { part = part->getNextSibling(); }
 					for (; part != nullptr && part->getName() == "hitbox"; part = part->getNextSibling())
 					{

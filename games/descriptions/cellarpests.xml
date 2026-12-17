@@ -147,14 +147,8 @@
       <sprite name="stand">
         <bitmap from="keeper-stand" />
       </sprite>
-      <sprite name="stepa">
-        <bitmap from="keeper-stepa" />
-      </sprite>
       <sprite name="stepb">
         <bitmap from="keeper-stepb" />
-      </sprite>
-      <sprite name="stepc">
-        <bitmap from="keeper-stepc" />
       </sprite>
       <sprite name="skid">
         <bitmap from="keeper-skid" />
@@ -167,9 +161,9 @@
       </sprite>
       <animation name="walking">
         <seconds>0.08</seconds>
-        <frame sprite="stepa" />
+        <frame><bitmap from="keeper-stepa" /></frame>
         <frame sprite="stepb" />
-        <frame sprite="stepc" />
+        <frame><bitmap from="keeper-stepc" /></frame>
         <frame sprite="stepb" />
       </animation>
       <position><x>0</x><y><subtract><value>ground</value><value>16</value></subtract></y></position>
@@ -413,12 +407,6 @@
       <sprite name="b">
         <bitmap from="rats-b" />
       </sprite>
-      <sprite name="ma">
-        <bitmap from="rats-ma" />
-      </sprite>
-      <sprite name="mb">
-        <bitmap from="rats-mb" />
-      </sprite>
       <sprite name="fa">
         <bitmap from="rats-fa" />
       </sprite>
@@ -427,8 +415,8 @@
       </sprite>
       <animation name="mad">
         <seconds>0.1</seconds>
-        <frame sprite="ma" />
-        <frame sprite="mb" />
+        <frame><bitmap from="rats-ma" /></frame>
+        <frame><bitmap from="rats-mb" /></frame>
       </animation>
       <collisions>
         <!-- mad: on its feet, as deadly and as quick to turn round -->

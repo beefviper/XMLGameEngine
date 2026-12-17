@@ -424,16 +424,10 @@
             <object name="doorout" />
             <!-- the star key, twinkling -->
             <object name="starkey" class="item">
-              <sprite name="bright">
-                <bitmap from="starkey-bright" />
-              </sprite>
-              <sprite name="dim">
-                <bitmap from="starkey-dim" />
-              </sprite>
               <animation>
                 <seconds>0.15</seconds>
-                <frame sprite="bright" />
-                <frame sprite="dim" />
+                <frame><bitmap from="starkey-bright" /></frame>
+                <frame><bitmap from="starkey-dim" /></frame>
               </animation>
               <position><x>300</x><y>120</y></position>
               <collisions />

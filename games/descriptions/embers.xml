@@ -101,16 +101,10 @@
     </object>
     <!-- an ember, there once the imp flicks it: ten at most -->
     <object name="ember" class="ember">
-      <sprite name="glow">
-        <bitmap from="ember-glow" />
-      </sprite>
-      <sprite name="flare">
-        <bitmap from="ember-flare" />
-      </sprite>
       <animation>
         <seconds>0.1</seconds>
-        <frame sprite="glow" />
-        <frame sprite="flare" />
+        <frame><bitmap from="ember-glow" /></frame>
+        <frame><bitmap from="ember-flare" /></frame>
       </animation>
       <velocity><y>fall</y></velocity>
       <most>10</most>

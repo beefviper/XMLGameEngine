@@ -223,7 +223,7 @@ void scaffold_plays()
 		builderAt(game, 96, 313);
 		frames(game, 2);
 		CHECK(game.builder.wrench == 1);
-		CHECK(game.builder.look == BuilderLook::Holding);
+		CHECK(game.builder.look == BuilderLook::Wrench);
 		CHECK(game.clatterOn);
 		CHECK_FALSE(game.wrench.inPlay);
 		tyreAt(game, game.builder.position.x, feetOf(game.builder), 0, 0.9f);

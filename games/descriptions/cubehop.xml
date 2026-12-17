@@ -211,12 +211,6 @@
             <sprite name="high">
               <bitmap from="balloons-high" />
             </sprite>
-            <sprite name="middle">
-              <bitmap from="balloons-middle" />
-            </sprite>
-            <sprite name="low">
-              <bitmap from="balloons-low" />
-            </sprite>
             <sprite name="used">
               <rectangle>
                 <width>12</width>
@@ -227,8 +221,8 @@
             <animation name="ready">
               <seconds>0.12</seconds>
               <frame sprite="high" />
-              <frame sprite="middle" />
-              <frame sprite="low" />
+              <frame><bitmap from="balloons-middle" /></frame>
+              <frame><bitmap from="balloons-low" /></frame>
             </animation>
             <collisions>
               <collision object="pip">
@@ -348,25 +342,16 @@
           <sprite name="upright">
             <bitmap from="egg-upright" />
           </sprite>
-          <sprite name="tilted">
-            <bitmap from="egg-tilted" />
-          </sprite>
-          <sprite name="wingsup">
-            <bitmap from="hornet-wingsup" />
-          </sprite>
-          <sprite name="wingsdown">
-            <bitmap from="hornet-wingsdown" />
-          </sprite>
           <!-- first the egg, which it starts as, wobbling as it lands -->
           <animation name="egg">
             <seconds>0.35</seconds>
             <frame sprite="upright" />
-            <frame sprite="tilted" />
+            <frame><bitmap from="egg-tilted" /></frame>
           </animation>
           <animation name="hornet">
             <seconds>0.25</seconds>
-            <frame sprite="wingsup" />
-            <frame sprite="wingsdown" />
+            <frame><bitmap from="hornet-wingsup" /></frame>
+            <frame><bitmap from="hornet-wingsdown" /></frame>
           </animation>
           <position><x>104</x><y>54</y></position>
           <mirror>right</mirror>
@@ -483,17 +468,13 @@
     <state name="fell">
       <objects>
         <object name="shrink">
-          <sprite name="a"><bitmap from="pip-front" /></sprite>
-          <sprite name="b"><bitmap from="shrink-1" /></sprite>
-          <sprite name="c"><bitmap from="shrink-2" /></sprite>
-          <sprite name="d"><bitmap from="shrink-3" /></sprite>
           <animation>
             <seconds>0.2</seconds>
             <once />
-            <frame sprite="a" />
-            <frame sprite="b" />
-            <frame sprite="c" />
-            <frame sprite="d" />
+            <frame><bitmap from="pip-front" /></frame>
+            <frame><bitmap from="shrink-1" /></frame>
+            <frame><bitmap from="shrink-2" /></frame>
+            <frame><bitmap from="shrink-3" /></frame>
           </animation>
           <position><x update="live">pip.x</x><y update="live">pip.y</y></position>
         </object>

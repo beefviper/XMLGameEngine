@@ -194,17 +194,13 @@
     </group>
     <!-- a ship that is hit: its pieces fly apart, then are gone -->
     <object name="wreck">
-      <sprite name="a"><bitmap from="wreck-a" /></sprite>
-      <sprite name="b"><bitmap from="wreck-b" /></sprite>
-      <sprite name="c"><bitmap from="wreck-c" /></sprite>
-      <sprite name="d"><bitmap from="wreck-d" /></sprite>
       <animation>
         <seconds>0.3</seconds>
         <once />
-        <frame sprite="a" />
-        <frame sprite="b" />
-        <frame sprite="c" />
-        <frame sprite="d" />
+        <frame><bitmap from="wreck-a" /></frame>
+        <frame><bitmap from="wreck-b" /></frame>
+        <frame><bitmap from="wreck-c" /></frame>
+        <frame><bitmap from="wreck-d" /></frame>
         <then><despawn /></then>
       </animation>
       <most>1</most>
@@ -252,10 +248,9 @@
         <object name="ship" class="breaker">
           <sprite name="coasting"><drawing from="shipcoasting" /></sprite>
           <!-- the engine's flame out of the notch, inside the same box so the ship turns about the same middle -->
-          <sprite name="flame"><drawing from="shipflame" /></sprite>
           <animation name="burning">
             <seconds>0.05</seconds>
-            <frame sprite="flame" />
+            <frame><drawing from="shipflame" /></frame>
             <frame sprite="coasting" />
           </animation>
           <position><x><centered /></x><y><centered /></y></position>

@@ -98,21 +98,15 @@
     </object>
     <!-- a shield: a bubble of light that swells, glows and fades, then is gone -->
     <object name="shield" class="shield">
-      <sprite name="small">
-        <bitmap from="shield-small" />
-      </sprite>
       <sprite name="middle">
         <bitmap from="shield-middle" />
-      </sprite>
-      <sprite name="full">
-        <bitmap from="shield-full" />
       </sprite>
       <animation>
         <seconds>0.15</seconds>
         <once />
-        <frame sprite="small" />
+        <frame><bitmap from="shield-small" /></frame>
         <frame sprite="middle" />
-        <frame sprite="full"><seconds>0.3</seconds></frame>
+        <frame><bitmap from="shield-full" /><seconds>0.3</seconds></frame>
         <frame sprite="middle" />
         <then><despawn /></then>
       </animation>

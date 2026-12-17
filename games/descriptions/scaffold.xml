@@ -98,16 +98,13 @@
       <sprite name="side">
         <bitmap from="tyre-side" />
       </sprite>
-      <sprite name="turned">
-        <bitmap from="tyre-turned" />
-      </sprite>
       <sprite name="down">
         <bitmap from="tyre-tread" />
       </sprite>
       <animation name="rolling">
         <seconds>0.15</seconds>
         <frame sprite="side" />
-        <frame sprite="turned" />
+        <frame><bitmap from="tyre-turned" /></frame>
       </animation>
       <velocity><x>roll</x></velocity>
       <acceleration><x>0</x><y>pull</y></acceleration>
@@ -419,14 +416,11 @@
           <sprite name="plain">
             <bitmap from="builder-plain" />
           </sprite>
-          <sprite name="holding">
-            <bitmap from="builder-wrench" />
-          </sprite>
           <!-- the wrench, for nine seconds -->
           <animation name="wrench">
             <seconds>9</seconds>
             <once />
-            <frame sprite="holding" />
+            <frame><bitmap from="builder-wrench" /></frame>
             <then sprite="plain">
               <set variable="builder.wrench">0</set>
               <silence sound="clatter" />
@@ -592,8 +586,6 @@
           <sprite name="b"><bitmap from="fall-b" /></sprite>
           <sprite name="c"><bitmap from="fall-c" /></sprite>
           <sprite name="d"><bitmap from="fall-d" /></sprite>
-          <sprite name="flat"><bitmap from="fall-flat" /></sprite>
-          <sprite name="stars"><bitmap from="fall-stars" /></sprite>
           <animation>
             <seconds>0.1</seconds>
             <once />
@@ -605,8 +597,8 @@
             <frame sprite="b" />
             <frame sprite="c" />
             <frame sprite="d" />
-            <frame sprite="flat"><seconds>0.5</seconds></frame>
-            <frame sprite="stars"><seconds>0.8</seconds></frame>
+            <frame><bitmap from="fall-flat" /><seconds>0.5</seconds></frame>
+            <frame><bitmap from="fall-stars" /><seconds>0.8</seconds></frame>
           </animation>
           <position><x update="live">builder.x</x><y update="live">builder.y</y></position>
         </object>

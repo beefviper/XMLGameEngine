@@ -86,16 +86,10 @@
     </object>
     <!-- the fury: the queen spinning, who waits a moment, then flies at where the wasp is -->
     <object name="fury">
-      <sprite name="one">
-        <bitmap from="fury-one" />
-      </sprite>
-      <sprite name="two">
-        <bitmap from="fury-two" />
-      </sprite>
       <animation>
         <seconds>0.06</seconds>
-        <frame sprite="one" />
-        <frame sprite="two" />
+        <frame><bitmap from="fury-one" /></frame>
+        <frame><bitmap from="fury-two" /></frame>
       </animation>
       <most>1</most>
       <collisions>
@@ -351,7 +345,6 @@
           <sprite name="a"><bitmap from="burst-a" /></sprite>
           <sprite name="b"><bitmap from="burst-b" /></sprite>
           <sprite name="c"><bitmap from="burst-c" /></sprite>
-          <sprite name="d"><bitmap from="burst-d" /></sprite>
           <animation>
             <seconds>0.12</seconds>
             <once />
@@ -360,7 +353,7 @@
             <frame sprite="c" />
             <frame sprite="b" />
             <frame sprite="c" />
-            <frame sprite="d"><seconds>0.4</seconds></frame>
+            <frame><bitmap from="burst-d" /><seconds>0.4</seconds></frame>
           </animation>
           <position><x update="live">wasp.x</x><y update="live">wasp.y</y></position>
         </object>

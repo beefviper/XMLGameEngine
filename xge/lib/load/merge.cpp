@@ -423,7 +423,7 @@ namespace xge
 			for (const ElementPtr& child : element->children)
 			{
 				// <drawing from="rock" />: the drawing's lines (or polygons) in its place
-				if (child->name == "drawing" && element->name == "sprite")
+				if (child->name == "drawing" && (element->name == "sprite" || element->name == "frame"))
 				{
 					const std::string name = child->attribute("from");
 					const auto found = drawings.find(name);

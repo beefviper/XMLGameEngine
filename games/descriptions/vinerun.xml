@@ -215,16 +215,10 @@
 
     <!-- a thorn bush on the path, swaying -->
     <object name="thorns" class="hazard">
-      <sprite name="high">
-        <bitmap from="thorns-high" />
-      </sprite>
-      <sprite name="low">
-        <bitmap from="thorns-low" />
-      </sprite>
       <animation>
         <seconds>0.12</seconds>
-        <frame sprite="high" />
-        <frame sprite="low" />
+        <frame><bitmap from="thorns-high" /></frame>
+        <frame><bitmap from="thorns-low" /></frame>
       </animation>
       <position><x>170</x><y><subtract><value>surface</value><value>thorns.height</value></subtract></y></position>
       <collisions />

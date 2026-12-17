@@ -601,6 +601,36 @@ TEST_CASE("an animation shows its sprites in turn, each for the interval, round 
 	CHECK(showing(thing) == 'a');
 }
 
+TEST_CASE("a frame may hold its picture, as a sprite does, with no sprite named for it", "[animation]")
+{
+	const std::string a = "<bitmap><row>*.</row><row>.*</row><scale>2</scale><color>red</color></bitmap>";
+	const std::string b = "<bitmap><row>.*</row><row>*.</row><scale>2</scale><color>red</color></bitmap>";
+
+	SECTION("every frame its own picture")
+	{
+		Loaded loaded{ gameXml(objectWith("", "<animation><seconds>0.5</seconds><frame>" + a + "</frame><frame>" + b + "<seconds>0.25</seconds></frame></animation>"), "<show object=\"thing\" />") };
+		Game& game = loaded.game;
+		game.setCurrentState("playing");
+		Object& thing = game.object("thing");
+		CHECK(showing(thing) == 'a');
+		frames(game, 30);
+		CHECK(showing(thing) == 'b');
+		frames(game, 15);
+		CHECK(showing(thing) == 'a');
+	}
+
+	SECTION("beside a frame naming a sprite")
+	{
+		Loaded loaded{ gameXml(objectWith(kA, "<animation><seconds>0.5</seconds><frame sprite=\"a\" /><frame>" + b + "</frame></animation>"), "<show object=\"thing\" />") };
+		Game& game = loaded.game;
+		game.setCurrentState("playing");
+		Object& thing = game.object("thing");
+		CHECK(showing(thing) == 'a');
+		frames(game, 30);
+		CHECK(showing(thing) == 'b');
+	}
+}
+
 TEST_CASE("a frame with its own seconds shows that long; the others the animation's", "[animation]")
 {
 	const char* const animation = "<animation><seconds>0.1</seconds><frame sprite=\"a\" /><frame sprite=\"b\"><seconds>0.5</seconds></frame></animation>";
@@ -1059,10 +1089,16 @@ TEST_CASE("mistakes in sprites and animations are reported where they are", "[an
 			ContainsSubstring("animation[1]: unexpected element <frame>, expected <seconds>"));
 	}
 
-	SECTION("a frame with no sprite")
+	SECTION("a frame with no sprite and no picture")
 	{
 		CHECK_THROWS_WITH(Loaded(gameXml(objectWith(kA + kB, "<animation><seconds>1</seconds><frame /><frame sprite=\"b\" /></animation>"), shows)),
-			ContainsSubstring("animation[1]/frame: missing required attribute 'sprite'"));
+			ContainsSubstring("<animation> > <frame>: shows nothing"));
+	}
+
+	SECTION("a frame that names a sprite and holds a picture")
+	{
+		CHECK_THROWS_WITH(Loaded(gameXml(objectWith(kA + kB, "<animation><seconds>1</seconds><frame sprite=\"a\"><rectangle><width>4</width><height>4</height></rectangle></frame><frame sprite=\"b\" /></animation>"), shows)),
+			ContainsSubstring("names a sprite and holds a picture"));
 	}
 
 	SECTION("an interval that is not above 0")
@@ -1477,7 +1513,6 @@ TEST_CASE("both schema checkers turn away the same mistakes in bitmaps and anima
 		{ "an animation whose frames are not frames", "<frame sprite=\"a\" />", "<picture sprite=\"a\" />", "picture" },
 		{ "a bitmap with its scale before its rows", "<bitmap name=\"lens\">\n      <row>.....*.....</row>", "<bitmap name=\"lens\">\n      <scale>pixel</scale>\n      <row>.....*.....</row>", "scale" },
 		{ "a bitmap row with something inside it", "<row>.....*.....</row>", "<row><x>1</x></row>", "x" },
-		{ "a frame with no sprite", "<frame sprite=\"a\" />", "<frame />", "sprite" },
 	};
 
 	for (const Mistake& mistake : mistakes)

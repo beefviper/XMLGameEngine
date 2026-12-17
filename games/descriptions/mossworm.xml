@@ -327,19 +327,17 @@
     <state name="caught">
       <objects>
         <object name="wreck">
-          <sprite name="a"><bitmap from="wreck-a" /></sprite>
           <sprite name="b"><bitmap from="wreck-b" /></sprite>
           <sprite name="c"><bitmap from="wreck-c" /></sprite>
-          <sprite name="d"><bitmap from="wreck-d" /></sprite>
           <animation>
             <seconds>0.12</seconds>
             <once />
-            <frame sprite="a" />
+            <frame><bitmap from="wreck-a" /></frame>
             <frame sprite="b" />
             <frame sprite="c" />
             <frame sprite="b" />
             <frame sprite="c" />
-            <frame sprite="d"><seconds>0.4</seconds></frame>
+            <frame><bitmap from="wreck-d" /><seconds>0.4</seconds></frame>
           </animation>
           <position><x update="live">gardener.x</x><y update="live">gardener.y</y></position>
         </object>

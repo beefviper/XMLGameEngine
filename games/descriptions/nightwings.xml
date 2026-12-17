@@ -239,15 +239,12 @@
           <objects>
             <!-- the first wave: six fluttering moths, each at a speed of its own, three to a row -->
             <group name="moths" class="moth">
-              <sprite name="up">
-                <bitmap from="moths-up" />
-              </sprite>
               <sprite name="down">
                 <bitmap from="moths-down" />
               </sprite>
               <animation>
                 <seconds>0.25</seconds>
-                <frame sprite="up" />
+                <frame><bitmap from="moths-up" /></frame>
                 <frame sprite="down" />
               </animation>
               <velocity><x>speed</x></velocity>
@@ -307,16 +304,10 @@
           <objects>
             <!-- the second wave: four luna moths that split in two when they are hit -->
             <group name="moths" class="moth">
-              <sprite name="walk">
-                <bitmap from="moths-walk" />
-              </sprite>
-              <sprite name="step">
-                <bitmap from="moths-step" />
-              </sprite>
               <animation>
                 <seconds>0.25</seconds>
-                <frame sprite="walk" />
-                <frame sprite="step" />
+                <frame><bitmap from="moths-walk" /></frame>
+                <frame><bitmap from="moths-step" /></frame>
               </animation>
               <velocity><x>speed</x></velocity>
               <facing>down</facing>

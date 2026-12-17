@@ -20,7 +20,7 @@ An object is anything drawn, moved or touched. `name` is required; `class` is op
 | Part | What it does |
 |---|---|
 | `<sprite>` | what it looks like: one [shape](pictures.md#sprites). Several named sprites are [looks](pictures.md#looks) or [animation](pictures.md#animation) frames |
-| `<animation>` | which sprites show, in what order, for how long |
+| `<animation>` | which pictures show (its own or sprites by name), in what order, for how long |
 | `<position>` | where it starts, `<x>` and `<y>` from the top left. `<centered>value</centered>` puts its middle there instead (empty: the window's middle); `<centered><offset>-60</offset></centered>` puts it that far from the window's middle, right or down (a negative number left or up). `<left />`, `<right />` (in an `<x>`), `<top />` and `<bottom />` (in a `<y>`) put that side of it on the window's, and `<right><offset>12</offset></right>` 12 in from it (a score at the top right). With `object="board"` each measures from that object's sides or middle as it starts, in place of the window's: `<centered object="board" />`, `<right object="board"><offset>8</offset></right>`; the board is placed before it in the file. A half written `update="live"` [follows](format.md#live-numbers-of-an-object) what it reads every frame. Required unless it has no sprite |
 | `<velocity>` | pixels a second, `<x>` and `<y>`; a half left out is 0 |
 | `<acceleration>` | pixels a second gained each second: gravity is a `<y>`. `<stop />` takes it away, a reset gives it back |
