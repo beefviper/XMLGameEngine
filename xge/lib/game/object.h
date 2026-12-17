@@ -837,6 +837,7 @@ namespace xge
 			std::string claimed;
 			std::string lines;
 			std::string drawing;
+			std::string fuse;
 		};
 		std::optional<WrittenField> field;
 		// <rides object="field">: it keeps to that field's lines; with
@@ -845,6 +846,7 @@ namespace xge
 		{
 			std::string field;
 			bool draws{ false };
+			std::optional<WrittenValue> fuse;
 		};
 		std::optional<WrittenRider> rider;
 		std::vector<WrittenTimer> timers;
@@ -1801,6 +1803,7 @@ namespace xge
 			Color claimedColor;
 			Color linesColor;
 			Color drawingColor;
+			Color fuseColor;
 			std::vector<Vector2f> open;
 			std::vector<std::vector<Vector2f>> parts;
 			float startArea{};
@@ -1837,6 +1840,11 @@ namespace xge
 			std::optional<Direction> cornered;
 			// Part of a pixel's step carried to the next frame, out drawing.
 			float carried{};
+			// <fuse>: its speed in pixels a second (0: none), how far along
+			// the line drawing it has burnt, and whether it reached the rider.
+			float fuseSpeed{};
+			float burnt{};
+			bool fused{ false };
 		};
 		bool isAirborne() const noexcept { return airborne; }
 

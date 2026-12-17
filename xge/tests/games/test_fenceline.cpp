@@ -188,6 +188,35 @@ TEST_CASE("fenceline: on a line the marker is safe from the wisp, out drawing it
 	CHECK(play.state() == "caught");
 }
 
+TEST_CASE("fenceline: standing still out drawing, the fuse burns to the marker", "[fenceline]")
+{
+	Fence play;
+	play.holdSparks();
+	play.putWisp(100.0f, 100.0f);
+	play.hold(KeyCode::Up, 30);
+	Object::Rider& marker = play.riderOf("playing.marker");
+	REQUIRE_FALSE(marker.drawing.empty());
+
+	// Half a second still: the fuse has burnt part of the way.
+	play.frames(30);
+	CHECK(marker.burnt > 20.0f);
+	CHECK_FALSE(marker.fused);
+	CHECK(play.state() == "playing");
+
+	// Moving puts it out.
+	play.hold(KeyCode::Up, 5);
+	CHECK(marker.burnt == Approx(0.0f).margin(1.5f));
+
+	// Still long enough, it reaches the marker.
+	play.frames(150);
+	CHECK(play.state() == "caught");
+	play.frames(100);
+	CHECK(play.state() == "playing");
+	CHECK(play.status("lives") == Approx(2.0f));
+	CHECK_FALSE(marker.fused);
+	CHECK(marker.drawing.empty());
+}
+
 TEST_CASE("fenceline: the hunter runs round the fence the shorter way to the marker", "[fenceline]")
 {
 	Fence play;

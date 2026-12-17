@@ -1771,18 +1771,21 @@ namespace xge
 				if (tag == "claimed") { field.claimed = readText(*child); }
 				else if (tag == "lines") { field.lines = readText(*child); }
 				else if (tag == "drawing") { field.drawing = readText(*child); }
+				else if (tag == "fuse") { field.fuse = readText(*child); }
 			}
 			if (field.drawing.empty()) { field.drawing = field.lines; }
+			if (field.fuse.empty()) { field.fuse = field.drawing; }
 			into.field = std::move(field);
 		}
 
 		// <rides object="field">, with <draws /> for one that may leave the
-		// edge, drawing.
-		void readRides(const XmlNode& node, WrittenObject& into, const std::string&)
+		// edge, drawing, and <fuse> for the fuse lit when it stands still.
+		void readRides(const XmlNode& node, WrittenObject& into, const std::string& where)
 		{
 			WrittenObject::WrittenRider rider;
 			rider.field = node.getAttribute("object");
 			rider.draws = findChild(&node, "draws") != nullptr;
+			if (const std::unique_ptr<XmlNode> fuse = findChild(&node, "fuse")) { rider.fuse = readValue(*fuse, where + " > <rides> > <fuse>"); }
 			into.rider = std::move(rider);
 		}
 

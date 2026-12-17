@@ -732,17 +732,20 @@ namespace xge
 			checkColor(written.claimed, where + " > <field> > <claimed>");
 			checkColor(written.lines, where + " > <field> > <lines>");
 			checkColor(written.drawing, where + " > <field> > <drawing>");
+			checkColor(written.fuse, where + " > <field> > <fuse>");
 			Object::Field& field = parts->fields.add(object.id, parts->orderOf(object.id), {});
 			field.openColor = colorFromName(object.drawn.picture->color);
 			field.claimedColor = colorFromName(written.claimed);
 			field.linesColor = colorFromName(written.lines);
 			field.drawingColor = colorFromName(written.drawing);
+			field.fuseColor = colorFromName(written.fuse);
 		}
 		if (writtenObject.rider)
 		{
 			Object::Rider& rider = parts->riders.add(object.id, parts->orderOf(object.id), {});
 			rider.field = writtenObject.rider->field;
 			rider.draws = writtenObject.rider->draws;
+			if (writtenObject.rider->fuse) { rider.fuseSpeed = evaluate(*writtenObject.rider->fuse, where + " > <rides> > <fuse>"); }
 		}
 		for (const MazeWall& wall : writtenObject.maze.walls)
 		{

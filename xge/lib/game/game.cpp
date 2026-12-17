@@ -1574,6 +1574,8 @@ namespace xge
 				rider->drawing.clear();
 				rider->cornered.reset();
 				rider->carried = 0.0f;
+				rider->burnt = 0.0f;
+				rider->fused = false;
 			}
 			object.blink = 0.0f;
 			object.mirror.goingLeft = startOf(parts, object).facing == Direction::Left;

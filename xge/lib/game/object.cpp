@@ -483,6 +483,14 @@ namespace xge
 			out = rider && !rider->drawing.empty() ? 1.0f : 0.0f;
 			return out;
 		}
+		// 1 once its fuse has burnt along the line to it.
+		float& fusedNumber(Parts& parts, Object& object)
+		{
+			thread_local float out;
+			const Object::Rider* rider = parts.riders.find(object.id);
+			out = rider && rider->fused ? 1.0f : 0.0f;
+			return out;
+		}
 		float& movesNumber(Parts& parts, Object& object)
 		{
 			if (Object::Moves* moves = parts.moves.find(object.id)) { return moves->count; }
@@ -511,6 +519,7 @@ namespace xge
 			{ "along", [](Parts& p, Object& o) -> float& { return alongNumber(p, o); }, true, hasMoves },
 			{ "claimed", [](Parts& p, Object& o) -> float& { return claimedNumber(p, o); }, true, hasField },
 			{ "drawing", [](Parts& p, Object& o) -> float& { return drawingNumber(p, o); }, false, isRider },
+			{ "fused", [](Parts& p, Object& o) -> float& { return fusedNumber(p, o); }, false, isRider },
 			{ "person", [](Parts& p, Object& o) -> float& { return personNumber(p, o); }, true, takesTurns },
 			{ "cards", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::itemCount); }, true, isHolder },
 			{ "held", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::itemCount); }, true, isHolder },

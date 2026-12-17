@@ -26,6 +26,9 @@
     it along the fences, stopping where the way held ends, or, pointing
     into the open, out across it drawing. Meeting the open part's edge
     closes the new line, which is a touch of the marker and the field.
+    Standing still out drawing lights its <fuse>, which burns along the
+    line from its start; its live number `fused` is 1 once it arrives.
+    The wisp catches it only out drawing (its live number `drawing`).
   * The sparks <ride> too, choosing where fences meet as a maze walker
     does: one <hunt>s the marker the shortest way along them, the other
     <wander>s.
@@ -43,6 +46,7 @@
   </window>
   <variables>
     <variable name="step">120</variable>
+    <variable name="fusespeed">60</variable>
   </variables>
   <styles>
     <style name="banner"><size>64</size><color>yellow</color></style>
@@ -114,7 +118,7 @@
         <object name="field">
           <sprite><rectangle><width>480</width><height>384</height><color>black</color></rectangle></sprite>
           <position><x>16</x><y>48</y></position>
-          <field><claimed>darkblue</claimed><lines>white</lines><drawing>red</drawing></field>
+          <field><claimed>darkblue</claimed><lines>white</lines><drawing>red</drawing><fuse>yellow</fuse></field>
         </object>
 
         <!-- the wisp: a tangle of lines drifting in the open -->
@@ -182,7 +186,7 @@
           <sprite><drawing from="marker" /></sprite>
           <position><x>248</x><y>423</y></position>
           <heading>0</heading>
-          <rides object="field"><draws /></rides>
+          <rides object="field"><draws /><fuse>fusespeed</fuse></rides>
           <collisions>
             <!-- a new fence closed: what it claimed scores -->
             <collision object="field"><trigger action="claimed" /></collision>
@@ -230,6 +234,11 @@
           <set variable="status.hit">0</set>
           <play sound="hit" />
           <push state="caught" />
+        </condition>
+        <!-- stood still out drawing until the fuse burnt to it (after the hit: it holds until the reset) -->
+        <condition object="marker" variable="fused">
+          <equal>1</equal>
+          <set variable="status.hit">1</set>
         </condition>
         <condition object="status" variable="lives">
           <atmost>0</atmost>

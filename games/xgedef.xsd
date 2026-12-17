@@ -3311,23 +3311,25 @@
       </xs:element>
       <xs:element name="field" minOccurs="0">
         <xs:annotation>
-          <xs:documentation><![CDATA[its <rectangle> is a field claimed by drawing lines across it: the open part's edge is the line its riders keep to; the colours of the parts claimed, the lines, and a line being drawn (that of the lines when left out); live number claimed, the share claimed in hundredths]]></xs:documentation>
+          <xs:documentation><![CDATA[its <rectangle> is a field claimed by drawing lines across it: the open part's edge is the line its riders keep to; the colours of the parts claimed, the lines, a line being drawn (that of the lines when left out) and a burning fuse (that of the drawing when left out); live number claimed, the share claimed in hundredths]]></xs:documentation>
         </xs:annotation>
         <xs:complexType>
           <xs:sequence>
             <xs:element name="claimed" type="xs:string" />
             <xs:element name="lines" type="xs:string" />
             <xs:element name="drawing" type="xs:string" minOccurs="0" />
+            <xs:element name="fuse" type="xs:string" minOccurs="0" />
           </xs:sequence>
         </xs:complexType>
       </xs:element>
       <xs:element name="rides" minOccurs="0">
         <xs:annotation>
-          <xs:documentation><![CDATA[keeps to the edge of that object's <field>: round it by <go>, <hunt> or <wander>, or along it by held <move> keys; with <draws />, a held key into the open part draws a line, and closing it claims the side with less in it]]></xs:documentation>
+          <xs:documentation><![CDATA[keeps to the edge of that object's <field>: round it by <go>, <hunt> or <wander>, or along it by held <move> keys; with <draws />, a held key into the open part draws a line, and closing it claims the side with less in it; with <fuse>, pixels a second, standing still out drawing lights a fuse that burns along the line from its start (live number fused is 1 once it reaches the rider); live number drawing is 1 while out drawing]]></xs:documentation>
         </xs:annotation>
         <xs:complexType>
           <xs:sequence>
             <xs:element name="draws" type="emptyType" minOccurs="0" />
+            <xs:element name="fuse" type="valueType" minOccurs="0" />
           </xs:sequence>
           <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
         </xs:complexType>

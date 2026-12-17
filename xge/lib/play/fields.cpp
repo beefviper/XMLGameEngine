@@ -410,7 +410,7 @@ namespace xge
 				for (Object& rider : objects)
 				{
 					Object::Rider* riding = rules.parts().riders.find(rider.id);
-					if (riding && field.named(riding->field)) { riding->drawing.clear(); }
+					if (riding && field.named(riding->field)) { stopDrawing(*riding); }
 				}
 			}
 
@@ -436,9 +436,25 @@ namespace xge
 				{
 					const Object::Rider* riding = rules.parts().riders.find(rider.id);
 					if (!riding || riding->drawing.empty() || !field.named(riding->field)) { continue; }
+					float burning = riding->burnt;
 					for (std::size_t k = 0; k < riding->drawing.size(); ++k)
 					{
-						drawLine(picture, riding->drawing[k], k + 1 < riding->drawing.size() ? riding->drawing[k + 1] : riding->at, part.drawingColor);
+						const Vector2f& a = riding->drawing[k];
+						const Vector2f& b = k + 1 < riding->drawing.size() ? riding->drawing[k + 1] : riding->at;
+						drawLine(picture, a, b, part.drawingColor);
+						const float length = apart(a, b);
+						if (burning > 0.0f && length > 0.0f)
+						{
+							const Vector2f head = a + (b - a) * (std::min(burning, length) / length);
+							drawLine(picture, a, head, part.fuseColor);
+							// Its burning end: a spark a few pixels across.
+							if (burning <= length)
+							{
+								drawLine(picture, head - Vector2f{ 2.0f, 0.0f }, head + Vector2f{ 2.0f, 0.0f }, part.fuseColor);
+								drawLine(picture, head - Vector2f{ 0.0f, 2.0f }, head + Vector2f{ 0.0f, 2.0f }, part.fuseColor);
+							}
+						}
+						burning -= length;
 					}
 				}
 				part.redraw = false;
@@ -465,7 +481,7 @@ namespace xge
 						draw(field, part, rider, riding, riderIndex);
 						return;
 					}
-					riding.drawing.clear();
+					stopDrawing(riding);
 				}
 
 				const Lines lines(part.open, part.parts);
@@ -666,6 +682,7 @@ namespace xge
 				if (!way)
 				{
 					riding.carried = 0.0f;
+					burn(rider, riding, true);
 					placeAt(rider, riding.at, riding.going, 0.0f);
 					return;
 				}
@@ -679,12 +696,14 @@ namespace xge
 				const int steps = static_cast<int>(std::floor(riding.carried));
 				riding.carried -= static_cast<float>(steps);
 				float went = 0.0f;
+				bool blocked = false;
 				for (int k = 0; k < steps; ++k)
 				{
 					const Vector2f next = riding.at + unit(riding.going);
 					if (crossesOwn(riding, next))
 					{
 						riding.carried = 0.0f;
+						blocked = went == 0.0f;
 						break;
 					}
 					if (onEdge(part.open, next))
@@ -698,6 +717,7 @@ namespace xge
 					riding.at = next;
 					went += 1.0f;
 				}
+				burn(rider, riding, blocked);
 				placeAt(rider, riding.at, riding.going, went);
 			}
 
@@ -742,8 +762,44 @@ namespace xge
 				const float share = part.startArea > 0.0f ? (part.startArea - areaOf(part.open)) / part.startArea : 0.0f;
 				part.claimed = std::floor(share * 100.0f + 0.0001f);
 				part.redraw = true;
+				stopDrawing(riding);
+			}
+
+			static void stopDrawing(Object::Rider& riding)
+			{
 				riding.drawing.clear();
 				riding.carried = 0.0f;
+				riding.burnt = 0.0f;
+				riding.fused = false;
+			}
+
+			// Standing still out drawing, the fuse burns along the line from
+			// its start; moving puts it out.
+			void burn(Object& rider, Object::Rider& riding, bool stood)
+			{
+				if (!(riding.fuseSpeed > 0.0f) || riding.fused) { return; }
+				if (!stood)
+				{
+					riding.burnt = 0.0f;
+					return;
+				}
+				riding.burnt += riding.fuseSpeed * t;
+				if (riding.burnt >= drawnLength(riding))
+				{
+					riding.burnt = drawnLength(riding);
+					riding.fused = true;
+					rules.liveChanged(rider, Name::of("fused"));
+				}
+			}
+
+			static float drawnLength(const Object::Rider& riding)
+			{
+				float length = 0.0f;
+				for (std::size_t k = 0; k < riding.drawing.size(); ++k)
+				{
+					length += apart(riding.drawing[k], k + 1 < riding.drawing.size() ? riding.drawing[k + 1] : riding.at);
+				}
+				return length;
 			}
 
 			// How many in play that meet this field have their middles in the polygon.
