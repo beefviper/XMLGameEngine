@@ -106,7 +106,13 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
   - [ ] **1. Reload on save (S).** The game file watched; saved, it loads again and restarts, a load error shown with its line. The quickest loop for someone writing a game (V6).
   - [ ] **2. What xgecli does (M).** File menu: record a demo into the game, play a demo back, a seed, save a picture of the frame, a dump of the state, generate a program (each target the build has).
   - [ ] **3. Recent games (S).** The last few opened, in the File menu and `xgegui.ini`.
-  - [ ] **4. The inspector edits states and saves (M).** Editing a state's objects and saving edits back to the XML, both "not done" in [gui](designs/53-gui.md#the-inspector).
+  - [ ] **4. The tree is the file (L, the author's pick, started 2026-12-17).** The author: the tree should mirror the XML it represents, show all of it, make all of it editable with controls that fit (a toggle for a true/false, a text box, a dropdown where a value comes from a list), and a right click on any node adds what may go there. Dark, in two shades of grey, text just under white, as editors of games, pictures and 3D models look.
+    - [ ] **a. What may go where (M).** The schema reader (`load/xsd.h`) answers questions as well as checking: an element's children in order with how many, its attributes, the kind of its text and of each attribute (a list of words, true/false, a number, a name, text), its documentation. **Check:** tests on several elements of `xgedef.xsd`.
+    - [ ] **b. The file as it is written (M).** An editable copy of the file's text that changes only what is edited: comments, spacing and attribute order stay, so a saved file differs from the old one only by the edit. **Check:** every shipped game read and written back is byte for byte the same; each kind of edit tested.
+    - [ ] **c. The tree (M).** Every element, attribute, text and comment of the file in the tree, as written, with the documentation as a tip; the running objects' live values move to a tab of their own.
+    - [ ] **d. Editing (M).** Each value by its kind: a check box, a dropdown, a number box, a text box; each edit reloads the game, undo and redo, Save writes the file, a mark while unsaved.
+    - [ ] **e. Adding and taking away (M).** A right click offers the children and attributes that may still go there, in the schema's order and with what they need filled in; delete, duplicate, move up and down.
+    - [ ] **f. Names to pick from (S).** A dropdown of the file's own names where an attribute names one: objects, classes, looks, sounds, states.
   - [ ] **5. A frame-time readout (S).** Step, draw and paint times beside the frame rate, to find why the Qt window is slow and uneven on Windows (the backlog's note).
 - **Check:** each step's behaviour driven in the cloud under `xvfb-run` and a picture of the window; the author's look on Windows.
 
