@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace xge
 {
@@ -77,11 +78,78 @@ namespace xge
 
 		std::string getErrorMessage() const;
 
-	private:
+		// Its reading of the schema; known only to load/xsd.cpp.
 		struct Model;
 
+	private:
+		friend class SchemaGuide;
 		std::unique_ptr<Model> model;
 		mutable std::string errorMessage;
+	};
+
+	// What a value in a game file may be, as the schema says.
+	struct SchemaValue
+	{
+		enum class Kind
+		{
+			None,    // nothing: an element that holds no text
+			Text,    // any text (a value may also be a name, or a tag)
+			Name,    // one name, no spaces
+			Number,  // a number with a point allowed
+			Whole,   // a whole number
+			YesNo,   // true or false
+			Words    // one of a list
+		};
+		Kind kind = Kind::None;
+		std::vector<std::string> words;
+		// A value that is text may hold elements as well (a number written as a tag).
+		bool orElements = false;
+	};
+
+	// A place in the schema: an element declaration; empty for none.
+	struct SchemaPlace
+	{
+		const void* element = nullptr;
+		explicit operator bool() const noexcept { return element != nullptr; }
+		bool operator==(const SchemaPlace&) const = default;
+	};
+
+	// The schema read as answers rather than checks, for an editor (xgegui's
+	// tree): what each element may hold, in what order and how many, its
+	// attributes, the kind of each value, and what its documentation says.
+	class SchemaGuide
+	{
+	public:
+		bool load(const std::string& schemaFilename, XmlBackend backend);
+		std::string getErrorMessage() const { return validator.getErrorMessage(); }
+
+		struct Child
+		{
+			SchemaPlace place;
+			int fewest = 0;
+			int most = 1;    // -1: any number
+		};
+		struct Attribute
+		{
+			std::string name;
+			bool required = false;
+			SchemaValue value;
+			std::string documentation;
+		};
+
+		SchemaPlace root() const;
+		std::string name(SchemaPlace place) const;
+		std::string documentation(SchemaPlace place) const;
+
+		// The elements it may hold, each once, in the order the schema writes them.
+		std::vector<Child> children(SchemaPlace place) const;
+		// The one of that name it may hold; empty when it may hold none.
+		SchemaPlace child(SchemaPlace place, const std::string& name) const;
+		std::vector<Attribute> attributes(SchemaPlace place) const;
+		SchemaValue text(SchemaPlace place) const;
+
+	private:
+		XsdLiteValidator validator;
 	};
 
 	// Checks `root` against the schema at `schemaPath`, read with `backend`.

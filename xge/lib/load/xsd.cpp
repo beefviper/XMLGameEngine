@@ -241,6 +241,30 @@ namespace xge
 			return text.substr(first, last - first + 1);
 		}
 
+		// What an xs:annotation's xs:documentation says, its white space
+		// run together; "" for none.
+		std::string documentationOf(const XmlNode& node)
+		{
+			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
+			{
+				if (localName(child->getName()) != "annotation") { continue; }
+				for (std::unique_ptr<XmlNode> part = child->getFirstChild(); part; part = part->getNextSibling())
+				{
+					if (localName(part->getName()) != "documentation") { continue; }
+					std::string out;
+					bool space = false;
+					for (const char c : part->getText())
+					{
+						if (isXmlSpace(c)) { space = !out.empty(); continue; }
+						if (space) { out += ' '; space = false; }
+						out += c;
+					}
+					return out;
+				}
+			}
+			return {};
+		}
+
 		// minOccurs/maxOccurs as written: absent is 1, "unbounded" is -1.
 		int occurs(const XmlNode& node, const char* attribute)
 		{
@@ -261,6 +285,7 @@ namespace xge
 			std::string name;
 			std::string type;
 			bool required = false;
+			std::string documentation;
 		};
 
 		// A restriction of a type: its base (a built-in or another of the
@@ -290,6 +315,7 @@ namespace xge
 			std::shared_ptr<ComplexType> complexType; // null: a simple element (text only) ...
 			std::string simpleType;                   // ... of this type
 			bool anyType = false;                     // no type at all: anything goes (xs:anyType)
+			std::string documentation;
 
 			// Sequence / Choice / All:
 			std::vector<Particle> children;
@@ -301,6 +327,7 @@ namespace xge
 			std::string textType; // xs:simpleContent: its text is of this type, and it holds no elements
 			std::vector<Attribute> attributes;
 			std::unique_ptr<Particle> content; // null: no child elements allowed
+			std::string documentation;
 		};
 
 		Particle root;
@@ -611,6 +638,7 @@ namespace xge
 	bool XsdLiteValidator::Model::buildComplexType(const XmlNode& node, ComplexType& out, std::string& error)
 	{
 		out.mixed = node.getAttribute("mixed") == "true";
+		if (out.documentation.empty()) { out.documentation = documentationOf(node); }
 
 		for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
 		{
@@ -673,6 +701,7 @@ namespace xge
 				attribute.name = child->getAttribute("name");
 				attribute.type = localName(child->getAttribute("type"));
 				attribute.required = (child->getAttribute("use") == "required");
+				attribute.documentation = documentationOf(*child);
 
 				if (attribute.name.empty())
 				{
@@ -776,6 +805,7 @@ namespace xge
 
 		out.minOccurs = occurs(node, "minOccurs");
 		out.maxOccurs = occurs(node, "maxOccurs");
+		out.documentation = documentationOf(node);
 
 		const std::string type = localName(node.getAttribute("type"));
 
@@ -1435,5 +1465,127 @@ namespace xge
 	std::size_t schemaReads() noexcept
 	{
 		return schemaReadCount.load();
+	}
+
+	// ------------------------------------------------------- the guide
+	namespace
+	{
+		using Particle = XsdLiteValidator::Model::Particle;
+
+		const Particle& elementAt(SchemaPlace place) { return *static_cast<const Particle*>(place.element); }
+
+		// a and b times over: -1 is any number.
+		int times(int a, int b) { return a < 0 || b < 0 ? -1 : a * b; }
+
+		// The elements a content model holds, with how many of each it may
+		// have: a choice's are each optional, a repeated part repeats them.
+		void gather(const Particle& particle, int fewest, int most, std::vector<SchemaGuide::Child>& out)
+		{
+			const int low = fewest * particle.minOccurs;
+			const int high = times(most, particle.maxOccurs);
+			if (particle.kind == Particle::Kind::Element)
+			{
+				for (SchemaGuide::Child& seen : out)
+				{
+					if (elementAt(seen.place).name != particle.name) { continue; }
+					seen.fewest += low;
+					seen.most = seen.most < 0 || high < 0 ? -1 : seen.most + high;
+					return;
+				}
+				out.push_back({ SchemaPlace{ &particle }, low, high });
+				return;
+			}
+			const bool oneOf = particle.kind == Particle::Kind::Choice && particle.children.size() > 1;
+			for (const Particle& part : particle.children) { gather(part, oneOf ? 0 : low, high, out); }
+		}
+	}
+
+	bool SchemaGuide::load(const std::string& schemaFilename, XmlBackend backend)
+	{
+		return validator.loadSchema(schemaFilename, backend);
+	}
+
+	SchemaPlace SchemaGuide::root() const
+	{
+		return validator.model ? SchemaPlace{ &validator.model->root } : SchemaPlace{};
+	}
+
+	std::string SchemaGuide::name(SchemaPlace place) const
+	{
+		return place ? elementAt(place).name : std::string{};
+	}
+
+	std::string SchemaGuide::documentation(SchemaPlace place) const
+	{
+		if (!place) { return {}; }
+		const Particle& element = elementAt(place);
+		if (!element.documentation.empty() || !element.complexType) { return element.documentation; }
+		return element.complexType->documentation;
+	}
+
+	std::vector<SchemaGuide::Child> SchemaGuide::children(SchemaPlace place) const
+	{
+		std::vector<Child> out;
+		if (!place) { return out; }
+		const Particle& element = elementAt(place);
+		if (element.complexType && element.complexType->content) { gather(*element.complexType->content, 1, 1, out); }
+		return out;
+	}
+
+	SchemaPlace SchemaGuide::child(SchemaPlace place, const std::string& childName) const
+	{
+		for (const Child& each : children(place))
+		{
+			if (elementAt(each.place).name == childName) { return each.place; }
+		}
+		return {};
+	}
+
+	namespace
+	{
+		SchemaValue valueOf(const XsdLiteValidator::Model& model, const std::string& type)
+		{
+			SchemaValue value;
+			// The first list of words on the way down to the built-in.
+			std::string at = type;
+			for (int depth = 0; depth < 64 && value.words.empty(); ++depth)
+			{
+				const auto simple = model.simpleTypes.find(at);
+				if (simple == model.simpleTypes.end()) { break; }
+				value.words = simple->second.enumeration;
+				at = simple->second.base;
+			}
+			const std::string builtin = model.rootBuiltin(type);
+			if (!value.words.empty()) { value.kind = SchemaValue::Kind::Words; }
+			else if (builtin == "boolean") { value.kind = SchemaValue::Kind::YesNo; }
+			else if (integerType(builtin)) { value.kind = SchemaValue::Kind::Whole; }
+			else if (builtin == "decimal" || builtin == "float" || builtin == "double") { value.kind = SchemaValue::Kind::Number; }
+			else if (builtin == "NMTOKEN") { value.kind = SchemaValue::Kind::Name; }
+			else { value.kind = SchemaValue::Kind::Text; }
+			return value;
+		}
+	}
+
+	std::vector<SchemaGuide::Attribute> SchemaGuide::attributes(SchemaPlace place) const
+	{
+		std::vector<Attribute> out;
+		if (!place || !elementAt(place).complexType) { return out; }
+		for (const XsdLiteValidator::Model::Attribute& each : elementAt(place).complexType->attributes)
+		{
+			out.push_back({ each.name, each.required, valueOf(*validator.model, each.type), each.documentation });
+		}
+		return out;
+	}
+
+	SchemaValue SchemaGuide::text(SchemaPlace place) const
+	{
+		if (!place) { return {}; }
+		const Particle& element = elementAt(place);
+		if (element.anyType) { return { SchemaValue::Kind::Text, {}, true }; }
+		if (!element.complexType) { return valueOf(*validator.model, element.simpleType); }
+		const auto& type = *element.complexType;
+		if (!type.textType.empty()) { return valueOf(*validator.model, type.textType); }
+		if (type.mixed) { return { SchemaValue::Kind::Text, {}, type.content != nullptr }; }
+		return {};
 	}
 }
