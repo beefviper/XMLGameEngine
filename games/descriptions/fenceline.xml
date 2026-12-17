@@ -32,8 +32,8 @@
   * The sparks <ride> too, choosing where fences meet as a maze walker
     does: one <hunt>s the marker the shortest way along them, the other
     <wander>s.
-  * The wisp is an animation of drawings of lines, each frame holding its
-    own drawing, moving freely; its rule
+  * The wisp is an animation of the <pictures>, each frame holding its
+    lines, taken whole by <animation from>; it moves freely, its rule
     for the field (<bounce />) is what keeps it inside the fence, and its
     middle is what decides which side of a closed line stays open.
 -->
@@ -124,21 +124,7 @@
 
         <!-- the wisp: a tangle of lines drifting in the open -->
         <object name="wisp" class="wisp">
-          <animation>
-            <seconds>0.08</seconds>
-            <frame><drawing from="wisp1" /></frame>
-            <frame><drawing from="wisp2" /></frame>
-            <frame><drawing from="wisp3" /></frame>
-            <frame><drawing from="wisp4" /></frame>
-            <frame><drawing from="wisp5" /></frame>
-            <frame><drawing from="wisp6" /></frame>
-            <frame><drawing from="wisp7" /></frame>
-            <frame><drawing from="wisp8" /></frame>
-            <frame><drawing from="wisp9" /></frame>
-            <frame><drawing from="wisp10" /></frame>
-            <frame><drawing from="wisp11" /></frame>
-            <frame><drawing from="wisp12" /></frame>
-          </animation>
+          <animation from="wisp" />
           <position><x>232</x><y>216</y></position>
           <velocity><x>90</x><y>70</y></velocity>
           <collisions>
@@ -332,126 +318,129 @@
       <polygon><point><x>6</x><y>0</y></point><point><x>12</x><y>12</y></point><point><x>0</x><y>12</y></point><color>yellow</color></polygon>
     </drawing>
     <!-- the wisp: two four-sided loops, the magenta one the cyan one a moment ago -->
-    <drawing name="wisp1">
-      <line><from><x>31</x><y>1</y></from><to><x>5</x><y>45</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>5</x><y>45</y></from><to><x>8</x><y>5</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>8</x><y>5</y></from><to><x>40</x><y>14</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>40</x><y>14</y></from><to><x>31</x><y>1</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>45</x><y>19</y></from><to><x>1</x><y>31</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>1</x><y>31</y></from><to><x>18</x><y>9</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>18</x><y>9</y></from><to><x>17</x><y>16</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>17</x><y>16</y></from><to><x>45</x><y>19</y></to><color>cyan</color><thickness>2</thickness></line>
-    </drawing>
-    <drawing name="wisp2">
-      <line><from><x>45</x><y>8</y></from><to><x>1</x><y>45</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>1</x><y>45</y></from><to><x>14</x><y>5</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>14</x><y>5</y></from><to><x>27</x><y>12</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>27</x><y>12</y></from><to><x>45</x><y>8</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>40</x><y>42</y></from><to><x>5</x><y>23</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>5</x><y>23</y></from><to><x>33</x><y>1</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>33</x><y>1</y></from><to><x>2</x><y>38</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>2</x><y>38</y></from><to><x>40</x><y>42</y></to><color>cyan</color><thickness>2</thickness></line>
-    </drawing>
-    <drawing name="wisp3">
-      <line><from><x>45</x><y>31</y></from><to><x>7</x><y>26</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>7</x><y>26</y></from><to><x>27</x><y>10</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>27</x><y>10</y></from><to><x>12</x><y>25</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>12</x><y>25</y></from><to><x>45</x><y>31</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>26</x><y>37</y></from><to><x>9</x><y>24</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>9</x><y>24</y></from><to><x>44</x><y>1</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>44</x><y>1</y></from><to><x>1</x><y>45</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>1</x><y>45</y></from><to><x>26</x><y>37</y></to><color>cyan</color><thickness>2</thickness></line>
-    </drawing>
-    <drawing name="wisp4">
-      <line><from><x>34</x><y>41</y></from><to><x>8</x><y>24</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>8</x><y>24</y></from><to><x>40</x><y>1</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>40</x><y>1</y></from><to><x>1</x><y>45</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>1</x><y>45</y></from><to><x>34</x><y>41</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>12</x><y>34</y></from><to><x>8</x><y>17</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>8</x><y>17</y></from><to><x>45</x><y>11</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>45</x><y>11</y></from><to><x>3</x><y>40</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>3</x><y>40</y></from><to><x>12</x><y>34</y></to><color>cyan</color><thickness>2</thickness></line>
-    </drawing>
-    <drawing name="wisp5">
-      <line><from><x>18</x><y>35</y></from><to><x>8</x><y>23</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>8</x><y>23</y></from><to><x>45</x><y>4</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>45</x><y>4</y></from><to><x>1</x><y>45</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>1</x><y>45</y></from><to><x>18</x><y>35</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>6</x><y>38</y></from><to><x>12</x><y>1</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>12</x><y>1</y></from><to><x>32</x><y>31</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>32</x><y>31</y></from><to><x>9</x><y>28</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>9</x><y>28</y></from><to><x>6</x><y>38</y></to><color>cyan</color><thickness>2</thickness></line>
-    </drawing>
-    <drawing name="wisp6">
-      <line><from><x>3</x><y>41</y></from><to><x>5</x><y>14</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>5</x><y>14</y></from><to><x>45</x><y>28</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>45</x><y>28</y></from><to><x>1</x><y>39</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>1</x><y>39</y></from><to><x>3</x><y>41</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>1</x><y>45</y></from><to><x>22</x><y>1</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>22</x><y>1</y></from><to><x>14</x><y>43</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>14</x><y>43</y></from><to><x>9</x><y>34</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>9</x><y>34</y></from><to><x>1</x><y>45</y></to><color>cyan</color><thickness>2</thickness></line>
-    </drawing>
-    <drawing name="wisp7">
-      <line><from><x>3</x><y>45</y></from><to><x>17</x><y>1</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>17</x><y>1</y></from><to><x>28</x><y>41</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>28</x><y>41</y></from><to><x>10</x><y>32</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>10</x><y>32</y></from><to><x>3</x><y>45</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>6</x><y>27</y></from><to><x>45</x><y>15</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>45</x><y>15</y></from><to><x>1</x><y>37</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>1</x><y>37</y></from><to><x>14</x><y>30</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>14</x><y>30</y></from><to><x>6</x><y>27</y></to><color>cyan</color><thickness>2</thickness></line>
-    </drawing>
-    <drawing name="wisp8">
-      <line><from><x>7</x><y>38</y></from><to><x>29</x><y>1</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>29</x><y>1</y></from><to><x>8</x><y>41</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>8</x><y>41</y></from><to><x>12</x><y>34</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>12</x><y>34</y></from><to><x>7</x><y>38</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>6</x><y>4</y></from><to><x>45</x><y>23</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>45</x><y>23</y></from><to><x>1</x><y>45</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>1</x><y>45</y></from><to><x>18</x><y>8</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>18</x><y>8</y></from><to><x>6</x><y>4</y></to><color>cyan</color><thickness>2</thickness></line>
-    </drawing>
-    <drawing name="wisp9">
-      <line><from><x>7</x><y>15</y></from><to><x>45</x><y>20</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>45</x><y>20</y></from><to><x>1</x><y>36</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>1</x><y>36</y></from><to><x>16</x><y>21</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>16</x><y>21</y></from><to><x>7</x><y>15</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>6</x><y>9</y></from><to><x>45</x><y>22</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>45</x><y>22</y></from><to><x>5</x><y>45</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>5</x><y>45</y></from><to><x>31</x><y>1</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>31</x><y>1</y></from><to><x>6</x><y>9</y></to><color>cyan</color><thickness>2</thickness></line>
-    </drawing>
-    <drawing name="wisp10">
-      <line><from><x>4</x><y>5</y></from><to><x>45</x><y>22</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>45</x><y>22</y></from><to><x>1</x><y>45</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>1</x><y>45</y></from><to><x>23</x><y>1</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>23</x><y>1</y></from><to><x>4</x><y>5</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>10</x><y>12</y></from><to><x>28</x><y>29</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>28</x><y>29</y></from><to><x>7</x><y>35</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>7</x><y>35</y></from><to><x>40</x><y>6</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>40</x><y>6</y></from><to><x>10</x><y>12</y></to><color>cyan</color><thickness>2</thickness></line>
-    </drawing>
-    <drawing name="wisp11">
-      <line><from><x>1</x><y>11</y></from><to><x>35</x><y>23</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>35</x><y>23</y></from><to><x>1</x><y>42</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>1</x><y>42</y></from><to><x>35</x><y>1</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>35</x><y>1</y></from><to><x>1</x><y>11</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>22</x><y>8</y></from><to><x>8</x><y>45</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>8</x><y>45</y></from><to><x>4</x><y>15</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>4</x><y>15</y></from><to><x>45</x><y>18</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>45</x><y>18</y></from><to><x>22</x><y>8</y></to><color>cyan</color><thickness>2</thickness></line>
-    </drawing>
-    <drawing name="wisp12">
-      <line><from><x>16</x><y>5</y></from><to><x>19</x><y>32</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>19</x><y>32</y></from><to><x>7</x><y>18</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>7</x><y>18</y></from><to><x>45</x><y>7</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>45</x><y>7</y></from><to><x>16</x><y>5</y></to><color>magenta</color><thickness>2</thickness></line>
-      <line><from><x>40</x><y>1</y></from><to><x>1</x><y>45</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>1</x><y>45</y></from><to><x>9</x><y>3</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>9</x><y>3</y></from><to><x>36</x><y>12</y></to><color>cyan</color><thickness>2</thickness></line>
-      <line><from><x>36</x><y>12</y></from><to><x>40</x><y>1</y></to><color>cyan</color><thickness>2</thickness></line>
-    </drawing>
+    <animation name="wisp">
+      <seconds>0.08</seconds>
+      <frame>
+        <line><from><x>31</x><y>1</y></from><to><x>5</x><y>45</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>5</x><y>45</y></from><to><x>8</x><y>5</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>8</x><y>5</y></from><to><x>40</x><y>14</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>40</x><y>14</y></from><to><x>31</x><y>1</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>45</x><y>19</y></from><to><x>1</x><y>31</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>1</x><y>31</y></from><to><x>18</x><y>9</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>18</x><y>9</y></from><to><x>17</x><y>16</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>17</x><y>16</y></from><to><x>45</x><y>19</y></to><color>cyan</color><thickness>2</thickness></line>
+      </frame>
+      <frame>
+        <line><from><x>45</x><y>8</y></from><to><x>1</x><y>45</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>1</x><y>45</y></from><to><x>14</x><y>5</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>14</x><y>5</y></from><to><x>27</x><y>12</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>27</x><y>12</y></from><to><x>45</x><y>8</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>40</x><y>42</y></from><to><x>5</x><y>23</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>5</x><y>23</y></from><to><x>33</x><y>1</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>33</x><y>1</y></from><to><x>2</x><y>38</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>2</x><y>38</y></from><to><x>40</x><y>42</y></to><color>cyan</color><thickness>2</thickness></line>
+      </frame>
+      <frame>
+        <line><from><x>45</x><y>31</y></from><to><x>7</x><y>26</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>7</x><y>26</y></from><to><x>27</x><y>10</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>27</x><y>10</y></from><to><x>12</x><y>25</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>12</x><y>25</y></from><to><x>45</x><y>31</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>26</x><y>37</y></from><to><x>9</x><y>24</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>9</x><y>24</y></from><to><x>44</x><y>1</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>44</x><y>1</y></from><to><x>1</x><y>45</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>1</x><y>45</y></from><to><x>26</x><y>37</y></to><color>cyan</color><thickness>2</thickness></line>
+      </frame>
+      <frame>
+        <line><from><x>34</x><y>41</y></from><to><x>8</x><y>24</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>8</x><y>24</y></from><to><x>40</x><y>1</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>40</x><y>1</y></from><to><x>1</x><y>45</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>1</x><y>45</y></from><to><x>34</x><y>41</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>12</x><y>34</y></from><to><x>8</x><y>17</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>8</x><y>17</y></from><to><x>45</x><y>11</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>45</x><y>11</y></from><to><x>3</x><y>40</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>3</x><y>40</y></from><to><x>12</x><y>34</y></to><color>cyan</color><thickness>2</thickness></line>
+      </frame>
+      <frame>
+        <line><from><x>18</x><y>35</y></from><to><x>8</x><y>23</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>8</x><y>23</y></from><to><x>45</x><y>4</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>45</x><y>4</y></from><to><x>1</x><y>45</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>1</x><y>45</y></from><to><x>18</x><y>35</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>6</x><y>38</y></from><to><x>12</x><y>1</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>12</x><y>1</y></from><to><x>32</x><y>31</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>32</x><y>31</y></from><to><x>9</x><y>28</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>9</x><y>28</y></from><to><x>6</x><y>38</y></to><color>cyan</color><thickness>2</thickness></line>
+      </frame>
+      <frame>
+        <line><from><x>3</x><y>41</y></from><to><x>5</x><y>14</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>5</x><y>14</y></from><to><x>45</x><y>28</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>45</x><y>28</y></from><to><x>1</x><y>39</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>1</x><y>39</y></from><to><x>3</x><y>41</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>1</x><y>45</y></from><to><x>22</x><y>1</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>22</x><y>1</y></from><to><x>14</x><y>43</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>14</x><y>43</y></from><to><x>9</x><y>34</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>9</x><y>34</y></from><to><x>1</x><y>45</y></to><color>cyan</color><thickness>2</thickness></line>
+      </frame>
+      <frame>
+        <line><from><x>3</x><y>45</y></from><to><x>17</x><y>1</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>17</x><y>1</y></from><to><x>28</x><y>41</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>28</x><y>41</y></from><to><x>10</x><y>32</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>10</x><y>32</y></from><to><x>3</x><y>45</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>6</x><y>27</y></from><to><x>45</x><y>15</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>45</x><y>15</y></from><to><x>1</x><y>37</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>1</x><y>37</y></from><to><x>14</x><y>30</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>14</x><y>30</y></from><to><x>6</x><y>27</y></to><color>cyan</color><thickness>2</thickness></line>
+      </frame>
+      <frame>
+        <line><from><x>7</x><y>38</y></from><to><x>29</x><y>1</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>29</x><y>1</y></from><to><x>8</x><y>41</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>8</x><y>41</y></from><to><x>12</x><y>34</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>12</x><y>34</y></from><to><x>7</x><y>38</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>6</x><y>4</y></from><to><x>45</x><y>23</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>45</x><y>23</y></from><to><x>1</x><y>45</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>1</x><y>45</y></from><to><x>18</x><y>8</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>18</x><y>8</y></from><to><x>6</x><y>4</y></to><color>cyan</color><thickness>2</thickness></line>
+      </frame>
+      <frame>
+        <line><from><x>7</x><y>15</y></from><to><x>45</x><y>20</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>45</x><y>20</y></from><to><x>1</x><y>36</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>1</x><y>36</y></from><to><x>16</x><y>21</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>16</x><y>21</y></from><to><x>7</x><y>15</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>6</x><y>9</y></from><to><x>45</x><y>22</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>45</x><y>22</y></from><to><x>5</x><y>45</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>5</x><y>45</y></from><to><x>31</x><y>1</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>31</x><y>1</y></from><to><x>6</x><y>9</y></to><color>cyan</color><thickness>2</thickness></line>
+      </frame>
+      <frame>
+        <line><from><x>4</x><y>5</y></from><to><x>45</x><y>22</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>45</x><y>22</y></from><to><x>1</x><y>45</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>1</x><y>45</y></from><to><x>23</x><y>1</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>23</x><y>1</y></from><to><x>4</x><y>5</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>10</x><y>12</y></from><to><x>28</x><y>29</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>28</x><y>29</y></from><to><x>7</x><y>35</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>7</x><y>35</y></from><to><x>40</x><y>6</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>40</x><y>6</y></from><to><x>10</x><y>12</y></to><color>cyan</color><thickness>2</thickness></line>
+      </frame>
+      <frame>
+        <line><from><x>1</x><y>11</y></from><to><x>35</x><y>23</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>35</x><y>23</y></from><to><x>1</x><y>42</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>1</x><y>42</y></from><to><x>35</x><y>1</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>35</x><y>1</y></from><to><x>1</x><y>11</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>22</x><y>8</y></from><to><x>8</x><y>45</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>8</x><y>45</y></from><to><x>4</x><y>15</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>4</x><y>15</y></from><to><x>45</x><y>18</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>45</x><y>18</y></from><to><x>22</x><y>8</y></to><color>cyan</color><thickness>2</thickness></line>
+      </frame>
+      <frame>
+        <line><from><x>16</x><y>5</y></from><to><x>19</x><y>32</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>19</x><y>32</y></from><to><x>7</x><y>18</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>7</x><y>18</y></from><to><x>45</x><y>7</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>45</x><y>7</y></from><to><x>16</x><y>5</y></to><color>magenta</color><thickness>2</thickness></line>
+        <line><from><x>40</x><y>1</y></from><to><x>1</x><y>45</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>1</x><y>45</y></from><to><x>9</x><y>3</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>9</x><y>3</y></from><to><x>36</x><y>12</y></to><color>cyan</color><thickness>2</thickness></line>
+        <line><from><x>36</x><y>12</y></from><to><x>40</x><y>1</y></to><color>cyan</color><thickness>2</thickness></line>
+      </frame>
+    </animation>
 
   </pictures>
 </game>

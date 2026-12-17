@@ -808,17 +808,18 @@
         than once (one frame is enough with <once />). The frames must all be pictures (bitmaps, svgs or drawings of
         lines) of the same size. With <once />, it plays through one time: a look
         then goes back to the look shown before it, an object's one animation
-        stays on its last frame.
+        stays on its last frame. An object's <animation from="name" /> holds
+        nothing: it is the <pictures>' animation of that name.
       ]]></xs:documentation>
     </xs:annotation>
     <xs:sequence>
-      <!-- update="live": timed again every frame from what it reads -->
-      <xs:element name="seconds" type="liveValueType" />
+      <!-- update="live": timed again every frame from what it reads; left out only by from= -->
+      <xs:element name="seconds" type="liveValueType" minOccurs="0" />
       <!-- the object moves only as the picture changes, the whole way its velocity took it since -->
       <xs:element name="stepped" type="emptyType" minOccurs="0" />
       <xs:element name="once" type="emptyType" minOccurs="0" />
-      <!-- each frame a picture of its own or a sprite by name, a sheet's <cell>, or a run of its <cells> (with sheet=) -->
-      <xs:choice maxOccurs="unbounded">
+      <!-- each frame a picture of its own or a sprite by name, a sheet's <cell>, or a run of its <cells> (with sheet=); none only with from= -->
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
         <xs:element name="frame">
           <xs:complexType>
             <xs:sequence>
@@ -847,6 +848,11 @@
     <xs:attribute name="name" type="xs:NMTOKEN" use="optional">
       <xs:annotation>
         <xs:documentation><![CDATA[named: a look that moves, which <become> and <poses> pick like a sprite]]></xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="from" type="xs:NMTOKEN" use="optional">
+      <xs:annotation>
+        <xs:documentation><![CDATA[the <pictures>' <animation> of that name, whole, in its place]]></xs:documentation>
       </xs:annotation>
     </xs:attribute>
   </xs:complexType>
@@ -4119,6 +4125,11 @@
                   <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
                   <xs:attribute name="style" type="xs:NMTOKEN" use="optional" />
                 </xs:complexType>
+              </xs:element>
+              <xs:element name="animation" type="animationType">
+                <xs:annotation>
+                  <xs:documentation><![CDATA[an animation an object takes with <animation from="name" />, its frames holding their pictures; name= is needed]]></xs:documentation>
+                </xs:annotation>
               </xs:element>
               <xs:element name="drawing">
                 <xs:annotation>

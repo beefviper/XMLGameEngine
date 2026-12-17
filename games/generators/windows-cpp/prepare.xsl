@@ -54,7 +54,8 @@
 
   <!-- a group at a time, until none holds groups of groups -->
   <xsl:template match="/">
-    <xsl:variable name="framed"><xsl:apply-templates select="node()" mode="frames" /></xsl:variable>
+    <xsl:variable name="taken"><xsl:apply-templates select="node()" mode="taken-animations" /></xsl:variable>
+    <xsl:variable name="framed"><xsl:apply-templates select="exsl:node-set($taken)/node()" mode="frames" /></xsl:variable>
     <xsl:call-template name="plainer">
       <xsl:with-param name="game" select="exsl:node-set($framed)" />
     </xsl:call-template>
@@ -467,6 +468,19 @@
 
   <xsl:template match="@* | node()">
     <xsl:copy><xsl:apply-templates select="@* | node()" /></xsl:copy>
+  </xsl:template>
+
+  <!-- an object's <animation from="wisp" />: the pictures' animation of
+       that name in its place, keeping its own name= -->
+  <xsl:template match="@* | node()" mode="taken-animations">
+    <xsl:copy><xsl:apply-templates select="@* | node()" mode="taken-animations" /></xsl:copy>
+  </xsl:template>
+  <xsl:template match="pictures/animation" mode="taken-animations" />
+  <xsl:template match="animation[@from]" mode="taken-animations">
+    <animation>
+      <xsl:copy-of select="@*[not(name() = 'from')]" />
+      <xsl:copy-of select="/game/pictures/animation[@name = current()/@from]/node()" />
+    </animation>
   </xsl:template>
 
   <xsl:template match="@* | node()" mode="frames">

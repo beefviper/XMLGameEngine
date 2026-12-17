@@ -350,11 +350,19 @@ namespace xge
 	{
 		std::map<std::string, ElementPtr> bitmaps;
 		std::map<std::string, ElementPtr> drawings;
+		std::map<std::string, ElementPtr> animations;
 		for (const ElementPtr& child : game->children)
 		{
 			if (child->name != "pictures") { continue; }
 			for (const ElementPtr& picture : child->children)
 			{
+				if (picture->name == "animation")
+				{
+					const std::string name = picture->attribute("name");
+					if (name.empty()) { fail("<pictures> > <animation>", "needs a name=, which an object's <animation from=\"...\" /> takes it by"); }
+					if (!animations.emplace(name, picture).second) { fail("<pictures>", "two <animation>s are called '" + name + "'"); }
+					continue;
+				}
 				if (picture->name == "drawing")
 				{
 					const std::string name = picture->attribute("name");
@@ -414,9 +422,31 @@ namespace xge
 			return ElementPtr(made);
 		};
 
-		const std::function<ElementPtr(const ElementPtr&)> walk = [&](const ElementPtr& element) -> ElementPtr
+		std::function<ElementPtr(const ElementPtr&)> walk;
+
+		// <animation from="wisp" />: the pictures' animation of that name in
+		// its place, its frames' drawings and bitmaps taken in turn; a name=
+		// of its own makes it a look.
+		const auto animated = [&](const ElementPtr& over)
+		{
+			const std::string name = over->attribute("from");
+			const auto found = animations.find(name);
+			if (found == animations.end()) { fail("<animation from=\"" + name + "\">", "names no <animation> of the <pictures>"); }
+			if (!over->children.empty()) { fail("<animation from=\"" + name + "\">", "takes the whole animation, so holds nothing of its own"); }
+			Made made = std::make_shared<Element>(*found->second);
+			dropAttribute(*made, "name");
+			for (const auto& [key, value] : over->attributes)
+			{
+				if (key != "from") { setAttribute(*made, key, value); }
+			}
+			made->line = over->line;
+			return walk(ElementPtr(made));
+		};
+
+		walk = [&](const ElementPtr& element) -> ElementPtr
 		{
 			if (element->name == "pictures") { return element; }
+			if (element->name == "animation" && !element->attribute("from").empty()) { return animated(element); }
 			if (element->name == "bitmap" && !element->attribute("from").empty()) { return taken(element); }
 			Children children;
 			bool any = false;

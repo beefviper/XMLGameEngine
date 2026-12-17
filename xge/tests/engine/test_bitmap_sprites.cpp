@@ -631,6 +631,39 @@ TEST_CASE("a frame may hold its picture, as a sprite does, with no sprite named 
 	}
 }
 
+TEST_CASE("an object takes an animation of the <pictures> whole by <animation from>", "[animation][pictures]")
+{
+	const std::string a = "<bitmap><row>*.</row><row>.*</row><scale>2</scale><color>red</color></bitmap>";
+	const std::string b = "<bitmap><row>.*</row><row>*.</row><scale>2</scale><color>red</color></bitmap>";
+	const std::string pictures = "<pictures><animation name=\"flicker\"><seconds>0.5</seconds><frame>" + a + "</frame><frame>" + b + "</frame></animation></pictures>";
+	const auto with = [&](const std::string& animation)
+	{
+		std::string xml = gameXml(objectWith("", animation), "<show object=\"thing\" />");
+		return xml.insert(xml.rfind("</game>"), pictures);
+	};
+
+	SECTION("as written there")
+	{
+		Loaded loaded{ with("<animation from=\"flicker\" />") };
+		Game& game = loaded.game;
+		game.setCurrentState("playing");
+		Object& thing = game.object("thing");
+		CHECK(showing(thing) == 'a');
+		frames(game, 30);
+		CHECK(showing(thing) == 'b');
+	}
+
+	SECTION("a name it does not have")
+	{
+		CHECK_THROWS_WITH(Loaded{ with("<animation from=\"glow\" />") }, ContainsSubstring("names no <animation> of the <pictures>"));
+	}
+
+	SECTION("anything of its own as well")
+	{
+		CHECK_THROWS_WITH(Loaded{ with("<animation from=\"flicker\"><seconds>1</seconds><frame>" + a + "</frame></animation>") }, ContainsSubstring("holds nothing of its own"));
+	}
+}
+
 TEST_CASE("a frame with its own seconds shows that long; the others the animation's", "[animation]")
 {
 	const char* const animation = "<animation><seconds>0.1</seconds><frame sprite=\"a\" /><frame sprite=\"b\"><seconds>0.5</seconds></frame></animation>";
@@ -1086,7 +1119,7 @@ TEST_CASE("mistakes in sprites and animations are reported where they are", "[an
 	SECTION("an animation with no interval")
 	{
 		CHECK_THROWS_WITH(Loaded(gameXml(objectWith(kA + kB, "<animation><frame sprite=\"a\" /><frame sprite=\"b\" /></animation>"), shows)),
-			ContainsSubstring("animation[1]: unexpected element <frame>, expected <seconds>"));
+			ContainsSubstring("<animation>: missing <seconds>"));
 	}
 
 	SECTION("a frame with no sprite and no picture")
@@ -1509,7 +1542,6 @@ TEST_CASE("both schema checkers turn away the same mistakes in bitmaps and anima
 	};
 
 	const Mistake mistakes[] = {
-		{ "an animation with no interval", "<seconds update=\"live\">pace.beat</seconds>", "", "seconds" },
 		{ "an animation whose frames are not frames", "<frame sprite=\"a\" />", "<picture sprite=\"a\" />", "picture" },
 		{ "a bitmap with its scale before its rows", "<bitmap name=\"lens\">\n      <row>.....*.....</row>", "<bitmap name=\"lens\">\n      <scale>pixel</scale>\n      <row>.....*.....</row>", "scale" },
 		{ "a bitmap row with something inside it", "<row>.....*.....</row>", "<row><x>1</x></row>", "x" },
