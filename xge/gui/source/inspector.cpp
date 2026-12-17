@@ -75,6 +75,7 @@ namespace xge
 		playButton(new QPushButton(tr("Pause"), this)),
 		stepButton(new QPushButton(tr("Step"), this)),
 		resetButton(new QPushButton(tr("Reset"), this)),
+		reloadButton(new QPushButton(tr("Reload"), this)),
 		statusLabel(new QLabel(this)),
 		tabs(new QTabWidget(this)),
 		fileTree(new FileTree(tabs)),
@@ -83,7 +84,7 @@ namespace xge
 		statusLabel->setTextFormat(Qt::RichText);
 
 		// Clicking a button must not take the keyboard away from the game.
-		for (QPushButton* button : { playButton, stepButton, resetButton })
+		for (QPushButton* button : { playButton, stepButton, resetButton, reloadButton })
 		{
 			button->setFocusPolicy(Qt::NoFocus);
 		}
@@ -91,11 +92,13 @@ namespace xge
 		playButton->setToolTip(tr("Run or freeze the simulation itself, not the game's own pause screen"));
 		stepButton->setToolTip(tr("Advance the frozen simulation by one frame"));
 		resetButton->setToolTip(tr("Put every object back as the game loaded"));
+		reloadButton->setToolTip(tr("Read the game file again and start it over (as edited, when there are edits not yet saved)"));
 
 		auto* controls = new QHBoxLayout;
 		controls->addWidget(playButton);
 		controls->addWidget(stepButton);
 		controls->addWidget(resetButton);
+		controls->addWidget(reloadButton);
 		controls->addStretch();
 
 		tree->setColumnCount(2);
@@ -122,6 +125,7 @@ namespace xge
 		connect(playButton, &QPushButton::clicked, &session, &GameSession::togglePlay);
 		connect(stepButton, &QPushButton::clicked, &session, &GameSession::step);
 		connect(resetButton, &QPushButton::clicked, &session, &GameSession::reset);
+		connect(reloadButton, &QPushButton::clicked, this, &Inspector::reload);
 		connect(&session, &GameSession::playingChanged, this, &Inspector::updateControls);
 		connect(&session, &GameSession::aboutToUnload, this, &Inspector::unload);
 		connect(&session, &GameSession::loaded, this, &Inspector::rebuild);
@@ -166,12 +170,29 @@ namespace xge
 		updateControls();
 	}
 
+	void Inspector::reload()
+	{
+		const QString file = session.file();
+		if (file.isEmpty()) { return; }
+		reloadTimer.stop();
+		const bool wasPlaying = session.isPlaying() || std::exchange(playAfterEdit, false);
+		if (fileTree->isUnsaved())
+		{
+			session.loadEdited(file, fileTree->text(), wasPlaying);
+			return;
+		}
+		// The file may have been changed outside: the tree reads it again too.
+		fileTree->open(file);
+		session.load(file, wasPlaying);
+	}
+
 	void Inspector::updateControls()
 	{
 		const bool loaded = session.isLoaded();
 		playButton->setEnabled(loaded);
 		resetButton->setEnabled(loaded);
 		stepButton->setEnabled(loaded && !session.isPlaying());
+		reloadButton->setEnabled(!session.file().isEmpty());
 		playButton->setText(session.isPlaying() ? tr("Pause") : tr("Play"));
 	}
 

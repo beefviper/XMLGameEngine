@@ -272,8 +272,9 @@ namespace xge
 
 		auto* layout = new QVBoxLayout(this);
 		layout->setContentsMargins(0, 0, 0, 0);
-		layout->addWidget(message);
+		// Below the tree, so the rows do not move when it shows.
 		layout->addWidget(tree, 1);
+		layout->addWidget(message);
 	}
 
 	void FileTree::close()
@@ -304,7 +305,17 @@ namespace xge
 
 	void FileTree::open(const QString& file)
 	{
-		close();
+		// The same file read again keeps what was open in the tree.
+		if (file == openFile && tree->topLevelItemCount() > 0)
+		{
+			history.clear();
+			at = savedAt = 0;
+			message->hide();
+		}
+		else
+		{
+			close();
+		}
 		openFile = file;
 
 		QFile reading(file);

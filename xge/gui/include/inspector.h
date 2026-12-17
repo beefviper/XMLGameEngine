@@ -64,6 +64,7 @@ namespace xge
 		QPushButton* playButton;
 		QPushButton* stepButton;
 		QPushButton* resetButton;
+		QPushButton* reloadButton;
 		QLabel* statusLabel;
 		QTabWidget* tabs;
 		FileTree* fileTree;
@@ -80,6 +81,10 @@ namespace xge
 		void rebuild();
 		void unload();
 		void updateControls();
+
+		// The game read again and started over: from the file, or as edited
+		// when there are edits not yet saved.
+		void reload();
 		void refreshValues();
 
 		// Editors are made when a row's parent is first opened: a game can
