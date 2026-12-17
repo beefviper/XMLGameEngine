@@ -127,6 +127,23 @@ namespace xge
 		connect(&session, &GameSession::loaded, this, &Inspector::rebuild);
 		connect(tree, &QTreeWidget::itemExpanded, this, &Inspector::ensureEditors);
 
+		reloadTimer.setSingleShot(true);
+		reloadTimer.setInterval(300);
+		connect(fileTree, &FileTree::edited, this, [this]
+			{
+				playAfterEdit = playAfterEdit || session.isPlaying();
+				session.pause();
+				reloadTimer.start();
+			});
+		connect(&reloadTimer, &QTimer::timeout, this, [this]
+			{
+				session.loadEdited(fileTree->file(), fileTree->text(), std::exchange(playAfterEdit, false));
+			});
+		connect(fileTree, &FileTree::stateChanged, this, [this]
+			{
+				tabs->setTabText(0, fileTree->isUnsaved() ? tr("File *") : tr("File"));
+			});
+
 		// The values change every frame while the game runs; look again ten
 		// times a second rather than on every frame.
 		refreshTimer.setInterval(100);
@@ -217,13 +234,19 @@ namespace xge
 		fields.clear();
 		updateControls();
 
+		// The file stays as edited while the game it holds is played again.
+		if (fileTree->file() != session.file())
+		{
+			if (session.file().isEmpty()) { fileTree->close(); }
+			else { fileTree->open(session.file()); }
+		}
+		fileTree->showLoadProblem(session.isLoaded() ? QString() : session.error());
+
 		if (!session.isLoaded())
 		{
-			fileTree->close();
 			return;
 		}
 
-		fileTree->open(session.file());
 		buildWindow();
 		buildObjects();
 		buildStates();

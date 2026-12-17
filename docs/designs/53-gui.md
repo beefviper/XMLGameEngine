@@ -23,6 +23,7 @@
 ## The inspector
 
 - Two tabs. **File** is the game file as written (`FileTree`): every element, attribute, text and comment in the file's order, an element's text on its own row, its name as a grey summary when it holds elements, the schema's documentation as the tip (`SchemaGuide`). It reads the text itself (`XmlText`), not through an XML library, so an edit can change only its own characters and a saved file differs from the old one by the edit alone: the author keeps writing the file by hand too.
+- An edit is played at once, without a save: the text goes to a hidden file beside the game (so its paths and schema resolve as the file's), is loaded, and is deleted (`GameSession::loadEdited`). A run of edits within 300 ms loads once. Undo keeps every text since the file was read: game files are small. A value over several lines is not edited in its row (a text box would join the lines); a true or false is a check box on the row itself.
 - **Live** is a tree of the running game: window, objects (a group once, its members under it), states. A value that can change has an editor acting on the running object at once (through `Game::setVariable()` so bound text follows). Editors are made only when a row opens (Lily Run has thousands). Not done: editing states, saving edits to XML.
 - A swap in progress must tolerate edits: a text box reporting an edit on losing focus once redrew a game with no window. `GameSession` ignores step, reset and redraw while loading or applying options.
 

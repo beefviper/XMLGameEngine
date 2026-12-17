@@ -12,6 +12,8 @@
 #include <QWidget>
 
 #include <cstddef>
+#include <string>
+#include <vector>
 
 class QLabel;
 class QTreeWidget;
@@ -22,7 +24,10 @@ namespace xge
 	// The game file as a tree, as it is written: every element, attribute,
 	// text and comment in the file's own order, an element's text on its own
 	// row and the schema's documentation as each row's tip. The tree is the
-	// file: what it shows is what is saved.
+	// file: each value is edited by its kind (a check box for true or false,
+	// a list for one of a few words, a number box, a text box), the edit goes
+	// into the file's text changing only its own characters, and Save writes
+	// that text out.
 	class FileTree : public QWidget
 	{
 		Q_OBJECT
@@ -35,17 +40,52 @@ namespace xge
 		void open(const QString& file);
 		void close();
 
+		const QString& file() const noexcept { return openFile; }
+		const std::string& text() const noexcept { return written.text(); }
+
+		// Whether the text differs from the file as last read or saved.
+		bool isUnsaved() const noexcept { return history.size() > 0 && at != savedAt; }
+		bool canUndo() const noexcept { return at > 0; }
+		bool canRedo() const noexcept { return at + 1 < history.size(); }
+
+		void undo();
+		void redo();
+		// Writes the text to the file; false, saying why, when it cannot.
+		bool save();
+
+		// Why the game as written did not load, shown over the tree; empty
+		// to clear it.
+		void showLoadProblem(const QString& problem);
+
+	signals:
+		// The text was changed by an edit, an undo or a redo.
+		void edited();
+		// Unsaved, undo or redo may have changed.
+		void stateChanged();
+
 	private:
 		QLabel* message;
 		QTreeWidget* tree;
-		XmlText text;
+		XmlText written;
 		SchemaGuide guide;
 		bool guided = false;
 		QString openFile;
+
+		// Every text the file has had since it was read, and where in that
+		// list it is now and was last saved.
+		std::vector<std::string> history;
+		std::size_t at = 0;
+		std::size_t savedAt = 0;
 
 		void fill();
 		void addElement(QTreeWidgetItem* parent, std::size_t index, SchemaPlace place);
 		void addComment(QTreeWidgetItem* parent, std::size_t index);
 		void showProblem(const QString& problem);
+
+		// A row's new value written into the text: `row` says what the row
+		// is, `node` the node it edits, `attribute` the attribute if any.
+		void commit(std::size_t node, int row, const QString& attribute, const QString& value);
+		void changed();
+		void goTo(std::size_t entry);
 	};
 }

@@ -11,7 +11,9 @@
 #include "play/frame.h"
 #include "qt_window.h"
 
+#include <QFileInfo>
 #include <QPoint>
+#include <QTemporaryFile>
 
 #include <algorithm>
 #include <cmath>
@@ -91,6 +93,30 @@ namespace xge
 
 	bool GameSession::load(const QString& file, bool startPlaying)
 	{
+		return start(file, file, startPlaying);
+	}
+
+	bool GameSession::loadEdited(const QString& file, const std::string& text, bool startPlaying)
+	{
+		// Beside the file, so what it names by a path is found as the file's
+		// would be; a dot file no game list picks up, gone once read.
+		const QFileInfo info(file);
+		QTemporaryFile edited(info.absolutePath() + QStringLiteral("/.") + info.completeBaseName() + QStringLiteral("-XXXXXX.edit"));
+		if (!edited.open() || edited.write(text.data(), static_cast<qint64>(text.size())) != static_cast<qint64>(text.size()) || !edited.flush())
+		{
+			currentFile = file;
+			lastError = tr("Cannot write the edited game beside %1").arg(file);
+			emit loaded();
+			return false;
+		}
+		const bool started = start(file, edited.fileName(), startPlaying);
+		lastError.replace(edited.fileName(), file);
+		return started;
+	}
+
+	bool GameSession::start(const QString& file, const QString& readFrom, bool startPlaying)
+	{
+		currentFile = file;
 		pause();
 		Changing guard(changing);
 
@@ -103,7 +129,7 @@ namespace xge
 
 		try
 		{
-			game = std::make_unique<Game>(readGame(file.toStdString(), currentOptions.xml));
+			game = std::make_unique<Game>(readGame(readFrom.toStdString(), currentOptions.xml));
 
 			const WindowDesc& desc = game->getWindowDesc();
 
@@ -128,8 +154,6 @@ namespace xge
 			emit loaded();
 			return false;
 		}
-
-		currentFile = file;
 
 		updateTimer();
 		emit loaded();

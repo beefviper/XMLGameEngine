@@ -101,6 +101,12 @@ TEST_CASE("XmlText text edits, on an open and a closed element", "[xmltext]")
 	REQUIRE(text.setText(child(text, text.root(), "name"), "Pong"));
 	CHECK(text.text() == "<game>\n  <speed>5 &lt; 6</speed>\n  <name>Pong</name>\n</game>\n");
 	CHECK(text.textOf(child(text, text.root(), "name")) == "Pong");
+
+	XmlText noted("<game><!-- old --><a/></game>");
+	const auto comment = noted.node(noted.root()).children.front();
+	CHECK_FALSE(noted.setText(comment, "a -- b"));
+	REQUIRE(noted.setText(comment, " new "));
+	CHECK(noted.text() == "<game><!-- new --><a/></game>");
 }
 
 TEST_CASE("XmlText inserts indented as the neighbours are", "[xmltext]")

@@ -10,24 +10,41 @@
 
 #include <QBrush>
 #include <QColor>
+#include <QComboBox>
+#include <QDoubleSpinBox>
 #include <QFile>
 #include <QFont>
 #include <QHeaderView>
 #include <QLabel>
+#include <QLineEdit>
+#include <QMessageBox>
+#include <QSaveFile>
+#include <QScrollBar>
+#include <QSet>
+#include <QSpinBox>
+#include <QStyledItemDelegate>
+#include <QTimer>
 #include <QTreeWidget>
+#include <QTreeWidgetItemIterator>
 #include <QVBoxLayout>
 
 #include <filesystem>
+#include <functional>
+#include <limits>
 #include <string>
+#include <utility>
 
 namespace xge
 {
 	namespace
 	{
-		// Item data: the node of the file a row stands for, and what kind of
-		// row it is.
-		constexpr int kNodeRole = Qt::UserRole;
-		constexpr int kRowRole = Qt::UserRole + 1;
+		// Item data, all on a row's first column.
+		constexpr int kNodeRole = Qt::UserRole;          // the node of the file it stands for
+		constexpr int kRowRole = Qt::UserRole + 1;       // a Row
+		constexpr int kAttributeRole = Qt::UserRole + 2; // an attribute row's name
+		constexpr int kKindRole = Qt::UserRole + 3;      // a SchemaValue::Kind, for an editable value
+		constexpr int kWordsRole = Qt::UserRole + 4;     // the words a Words value may be
+		constexpr int kPlaceRole = Qt::UserRole + 5;     // where in the file it is, kept over a rebuild
 
 		enum class Row { Element, Attribute, Text, Comment };
 
@@ -37,6 +54,7 @@ namespace xge
 		const QColor kAttributeColor(0x9c, 0xb4, 0xd8);
 		const QColor kCommentColor(0x7f, 0x8f, 0x7f);
 		const QColor kSummaryColor(0x8c, 0x8c, 0x8c);
+		const QColor kProblemColor(0xe0, 0x6c, 0x6c);
 
 		QString qtext(const std::string& value)
 		{
@@ -55,6 +73,13 @@ namespace xge
 			return qtext(value).simplified();
 		}
 
+		QString placeKey(const std::vector<std::size_t>& path)
+		{
+			QString key;
+			for (const std::size_t step : path) { key += QString::number(step) + QLatin1Char('/'); }
+			return key;
+		}
+
 		void setTip(QTreeWidgetItem* item, const std::string& documentation)
 		{
 			if (documentation.empty()) { return; }
@@ -62,6 +87,109 @@ namespace xge
 			item->setToolTip(0, tip);
 			item->setToolTip(1, tip);
 		}
+
+		// A value the row's second column can be edited as. A true or false
+		// is a check box on the row itself; a value over several lines is
+		// left to the file (a text box would join its lines).
+		void makeEditable(QTreeWidgetItem* item, const SchemaValue& value, const std::string& current)
+		{
+			if (current.find('\n') != std::string::npos) { return; }
+			item->setFlags(item->flags() | Qt::ItemIsEditable);
+			item->setData(0, kKindRole, static_cast<int>(value.kind));
+			if (value.kind == SchemaValue::Kind::Words)
+			{
+				QStringList words;
+				for (const auto& word : value.words) { words << qtext(word); }
+				item->setData(0, kWordsRole, words);
+			}
+			if (value.kind == SchemaValue::Kind::YesNo)
+			{
+				item->setFlags((item->flags() | Qt::ItemIsUserCheckable) & ~Qt::ItemIsEditable);
+				item->setCheckState(1, current == "true" || current == "1" ? Qt::Checked : Qt::Unchecked);
+			}
+		}
+
+		// The editor for a row's value, by its kind; what is chosen goes to
+		// `commit`, not to the row, as the row is made again from the text.
+		class ValueDelegate : public QStyledItemDelegate
+		{
+		public:
+			using Commit = std::function<void(const QModelIndex&, const QString&)>;
+
+			ValueDelegate(Commit commitValue, QObject* parent) :
+				QStyledItemDelegate(parent),
+				commit(std::move(commitValue))
+			{
+			}
+
+			QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const override
+			{
+				if (index.column() != 1) { return nullptr; }
+				const QModelIndex first = index.siblingAtColumn(0);
+				switch (static_cast<SchemaValue::Kind>(first.data(kKindRole).toInt()))
+				{
+				case SchemaValue::Kind::Words:
+				{
+					auto* box = new QComboBox(parent);
+					box->addItems(first.data(kWordsRole).toStringList());
+					return box;
+				}
+				case SchemaValue::Kind::Whole:
+				{
+					auto* box = new QSpinBox(parent);
+					box->setRange(std::numeric_limits<int>::min(), std::numeric_limits<int>::max());
+					return box;
+				}
+				case SchemaValue::Kind::Number:
+				{
+					auto* box = new QDoubleSpinBox(parent);
+					box->setRange(-1e9, 1e9);
+					box->setDecimals(4);
+					return box;
+				}
+				case SchemaValue::Kind::YesNo:
+					return nullptr;
+				case SchemaValue::Kind::None:
+				case SchemaValue::Kind::Text:
+				case SchemaValue::Kind::Name:
+					break;
+				}
+				return QStyledItemDelegate::createEditor(parent, option, index);
+			}
+
+			void setEditorData(QWidget* editor, const QModelIndex& index) const override
+			{
+				const QString value = index.data(Qt::DisplayRole).toString();
+				if (auto* box = qobject_cast<QComboBox*>(editor))
+				{
+					if (box->findText(value) < 0) { box->addItem(value); }
+					box->setCurrentText(value);
+					return;
+				}
+				if (auto* whole = qobject_cast<QSpinBox*>(editor)) { whole->setValue(value.toInt()); return; }
+				if (auto* number = qobject_cast<QDoubleSpinBox*>(editor)) { number->setValue(value.toDouble()); return; }
+				QStyledItemDelegate::setEditorData(editor, index);
+			}
+
+			void setModelData(QWidget* editor, QAbstractItemModel*, const QModelIndex& index) const override
+			{
+				QString value;
+				if (auto* words = qobject_cast<QComboBox*>(editor)) { value = words->currentText(); }
+				else if (auto* whole = qobject_cast<QSpinBox*>(editor)) { value = QString::number(whole->value()); }
+				else if (auto* number = qobject_cast<QDoubleSpinBox*>(editor)) { value = QString::number(number->value(), 'g', 10); }
+				else if (auto* line = qobject_cast<QLineEdit*>(editor)) { value = line->text(); }
+				else { return; }
+
+				// A number box reads "4" as 4.0000: a number the same as it was
+				// is left as it was written.
+				const QString was = index.data(Qt::DisplayRole).toString();
+				const bool same = qobject_cast<QDoubleSpinBox*>(editor) ? was.toDouble() == value.toDouble() && !was.isEmpty() : was == value;
+				if (!same) { commit(index.siblingAtColumn(0), value); }
+			}
+
+		private:
+			Commit commit;
+		};
 	}
 
 	FileTree::FileTree(QWidget* parent) :
@@ -70,6 +198,7 @@ namespace xge
 		tree(new QTreeWidget(this))
 	{
 		message->setWordWrap(true);
+		message->setTextInteractionFlags(Qt::TextSelectableByMouse);
 		message->hide();
 
 		tree->setColumnCount(2);
@@ -80,6 +209,33 @@ namespace xge
 		tree->header()->setStretchLastSection(true);
 		tree->header()->setSectionResizeMode(0, QHeaderView::Interactive);
 		tree->setColumnWidth(0, 190);
+		tree->setEditTriggers(QAbstractItemView::DoubleClicked | QAbstractItemView::SelectedClicked | QAbstractItemView::EditKeyPressed);
+
+		// The editor closes before the tree is made again from the new text.
+		tree->setItemDelegate(new ValueDelegate([this](const QModelIndex& first, const QString& value)
+			{
+				const std::size_t node = first.data(kNodeRole).toULongLong();
+				const int row = first.data(kRowRole).toInt();
+				const QString attribute = first.data(kAttributeRole).toString();
+				QTimer::singleShot(0, this, [this, node, row, attribute, value] { commit(node, row, attribute, value); });
+			}, tree));
+
+		// A double click on a name edits its value.
+		connect(tree, &QTreeWidget::itemDoubleClicked, this, [this](QTreeWidgetItem* item, int column)
+			{
+				if (column == 0 && (item->flags() & Qt::ItemIsEditable)) { tree->editItem(item, 1); }
+			});
+
+		connect(tree, &QTreeWidget::itemChanged, this, [this](QTreeWidgetItem* item, int column)
+			{
+				if (column != 1 || !(item->flags() & Qt::ItemIsUserCheckable)) { return; }
+				const QString value = item->checkState(1) == Qt::Checked ? QStringLiteral("true") : QStringLiteral("false");
+				if (value == item->text(1)) { return; }
+				const std::size_t node = item->data(0, kNodeRole).toULongLong();
+				const int row = item->data(0, kRowRole).toInt();
+				const QString attribute = item->data(0, kAttributeRole).toString();
+				QTimer::singleShot(0, this, [this, node, row, attribute, value] { commit(node, row, attribute, value); });
+			});
 
 		auto* layout = new QVBoxLayout(this);
 		layout->setContentsMargins(0, 0, 0, 0);
@@ -90,16 +246,27 @@ namespace xge
 	void FileTree::close()
 	{
 		tree->clear();
-		text = XmlText{};
+		written = XmlText{};
 		openFile.clear();
+		history.clear();
+		at = savedAt = 0;
 		message->hide();
+		emit stateChanged();
 	}
 
 	void FileTree::showProblem(const QString& problem)
 	{
 		tree->clear();
+		message->setStyleSheet(QString());
 		message->setText(problem);
 		message->show();
+	}
+
+	void FileTree::showLoadProblem(const QString& problem)
+	{
+		message->setStyleSheet(QStringLiteral("color: %1").arg(kProblemColor.name()));
+		message->setText(problem);
+		message->setVisible(!problem.isEmpty());
 	}
 
 	void FileTree::open(const QString& file)
@@ -114,15 +281,16 @@ namespace xge
 			return;
 		}
 		const QByteArray bytes = reading.readAll();
-		if (!text.read(std::string(bytes.constData(), static_cast<std::size_t>(bytes.size()))))
+		if (!written.read(std::string(bytes.constData(), static_cast<std::size_t>(bytes.size()))))
 		{
-			showProblem(tr("%1 is not well formed: %2").arg(file, qtext(text.error())));
+			showProblem(tr("%1 is not well formed: %2").arg(file, qtext(written.error())));
 			return;
 		}
+		history = { written.text() };
 
 		// The schema the file names, found as the engine finds it; with none,
-		// the tree shows the file without tips.
-		const XmlText::Node& root = text.node(text.root());
+		// the tree shows the file without tips, and every value as text.
+		const XmlText::Node& root = written.node(written.root());
 		std::string location = "xgedef.xsd";
 		for (const auto& attribute : root.attributes)
 		{
@@ -132,34 +300,61 @@ namespace xge
 		guided = std::filesystem::exists(schema) && guide.load(schema.string(), XmlDocumentFactory::defaultBackend());
 
 		fill();
+		emit stateChanged();
 	}
 
 	void FileTree::fill()
 	{
-		tree->clear();
-		const SchemaPlace root = guided ? guide.root() : SchemaPlace{};
-		const SchemaPlace place = root && guide.name(root) == text.node(text.root()).name ? root : SchemaPlace{};
-
-		for (const auto& node : text.nodes())
+		// What was open and chosen stays so after an edit.
+		QSet<QString> opened;
+		QString chosen;
+		const bool first = tree->topLevelItemCount() == 0;
+		for (QTreeWidgetItemIterator it(tree); *it; ++it)
 		{
-			if (node.parent) { continue; }
-			const std::size_t index = static_cast<std::size_t>(&node - text.nodes().data());
-			if (node.kind == XmlText::Node::Kind::Comment) { addComment(nullptr, index); }
+			if ((*it)->isExpanded()) { opened.insert((*it)->data(0, kPlaceRole).toString()); }
 		}
-		addElement(nullptr, text.root(), place);
+		if (QTreeWidgetItem* current = tree->currentItem()) { chosen = current->data(0, kPlaceRole).toString(); }
+		const int scrolled = tree->verticalScrollBar()->value();
 
-		QTreeWidgetItem* top = tree->topLevelItem(tree->topLevelItemCount() - 1);
-		tree->expandItem(top);
+		const QSignalBlocker quiet(tree);
+		tree->clear();
+		if (written.nodes().empty()) { return; }
+
+		const SchemaPlace root = guided ? guide.root() : SchemaPlace{};
+		const SchemaPlace place = root && guide.name(root) == written.node(written.root()).name ? root : SchemaPlace{};
+
+		for (std::size_t index = 0; index < written.nodes().size(); ++index)
+		{
+			const XmlText::Node& node = written.node(index);
+			if (!node.parent && node.kind == XmlText::Node::Kind::Comment) { addComment(nullptr, index); }
+		}
+		addElement(nullptr, written.root(), place);
+
+		if (first)
+		{
+			tree->expandItem(tree->topLevelItem(tree->topLevelItemCount() - 1));
+			return;
+		}
+		for (QTreeWidgetItemIterator it(tree); *it; ++it)
+		{
+			const QString key = (*it)->data(0, kPlaceRole).toString();
+			if (opened.contains(key)) { (*it)->setExpanded(true); }
+			if (key == chosen) { tree->setCurrentItem(*it); }
+		}
+		tree->verticalScrollBar()->setValue(scrolled);
 	}
 
 	void FileTree::addComment(QTreeWidgetItem* parent, std::size_t index)
 	{
+		const std::string& value = written.node(index).value;
 		auto* item = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(tree);
 		item->setText(0, tr("comment"));
-		item->setText(1, oneLine(text.node(index).value));
-		item->setToolTip(1, qtext(text.node(index).value).trimmed().toHtmlEscaped());
+		item->setText(1, value.find('\n') == std::string::npos ? qtext(value) : oneLine(value));
+		item->setToolTip(1, qtext(value).trimmed().toHtmlEscaped());
 		item->setData(0, kNodeRole, static_cast<qulonglong>(index));
 		item->setData(0, kRowRole, static_cast<int>(Row::Comment));
+		item->setData(0, kPlaceRole, placeKey(written.pathOf(index)));
+		makeEditable(item, SchemaValue{ SchemaValue::Kind::Text, {}, false }, value);
 		QFont italic = item->font(0);
 		italic.setItalic(true);
 		for (int column = 0; column < 2; ++column)
@@ -171,22 +366,32 @@ namespace xge
 
 	void FileTree::addElement(QTreeWidgetItem* parent, std::size_t index, SchemaPlace place)
 	{
-		const XmlText::Node& node = text.node(index);
+		const XmlText::Node& node = written.node(index);
 		auto* item = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(tree);
+		const QString key = placeKey(written.pathOf(index));
 		item->setText(0, qtext(node.name));
 		item->setData(0, kNodeRole, static_cast<qulonglong>(index));
 		item->setData(0, kRowRole, static_cast<int>(Row::Element));
+		item->setData(0, kPlaceRole, key);
 		if (place) { setTip(item, guide.documentation(place)); }
 
-		const bool holdsElements = text.holdsElements(index);
+		const bool holdsElements = written.holdsElements(index);
 		if (!holdsElements)
 		{
-			// Text alone: the element's value is on its own row.
-			item->setText(1, oneLine(text.textOf(index)));
+			// Text alone: the element's value is on its own row, editable as
+			// the schema says its text is.
+			const std::string value = written.textOf(index);
+			item->setText(1, value.find('\n') == std::string::npos ? qtext(value) : oneLine(value));
+			SchemaValue kind = place ? guide.text(place) : SchemaValue{ SchemaValue::Kind::Text, {}, false };
+			if (kind.kind != SchemaValue::Kind::None || !value.empty())
+			{
+				if (kind.kind == SchemaValue::Kind::None) { kind.kind = SchemaValue::Kind::Text; }
+				makeEditable(item, kind, value);
+			}
 		}
 		else
 		{
-			// Elements: the row sums it up by its name, or else its first attribute.
+			// Elements: the row sums it up by its name, or else its only attribute.
 			for (const auto& attribute : node.attributes)
 			{
 				if (attribute.name == "name" || node.attributes.size() == 1)
@@ -207,16 +412,22 @@ namespace xge
 			row->setForeground(0, kAttributeColor);
 			row->setData(0, kNodeRole, static_cast<qulonglong>(index));
 			row->setData(0, kRowRole, static_cast<int>(Row::Attribute));
+			row->setData(0, kAttributeRole, qtext(attribute.name));
+			row->setData(0, kPlaceRole, key + QLatin1Char('@') + qtext(attribute.name));
+			SchemaValue kind{ SchemaValue::Kind::Text, {}, false };
 			for (const auto& known : allowed)
 			{
-				if (known.name == attribute.name) { setTip(row, known.documentation); }
+				if (known.name != attribute.name) { continue; }
+				setTip(row, known.documentation);
+				kind = known.value;
 			}
+			if (attribute.name.rfind("xmlns", 0) != 0 && attribute.name.rfind("xsi:", 0) != 0) { makeEditable(row, kind, attribute.value); }
 		}
 
 		if (!holdsElements) { return; }
 		for (const std::size_t child : node.children)
 		{
-			const XmlText::Node& inner = text.node(child);
+			const XmlText::Node& inner = written.node(child);
 			switch (inner.kind)
 			{
 			case XmlText::Node::Kind::Element:
@@ -236,11 +447,74 @@ namespace xge
 					row->setForeground(0, kSummaryColor);
 					row->setData(0, kNodeRole, static_cast<qulonglong>(child));
 					row->setData(0, kRowRole, static_cast<int>(Row::Text));
+					row->setData(0, kPlaceRole, placeKey(written.pathOf(child)));
+					makeEditable(row, SchemaValue{ SchemaValue::Kind::Text, {}, false }, inner.value);
 				}
 				break;
 			case XmlText::Node::Kind::Other:
 				break;
 			}
 		}
+	}
+
+	void FileTree::commit(std::size_t node, int row, const QString& attribute, const QString& value)
+	{
+		const std::string text = value.toStdString();
+		const bool made = static_cast<Row>(row) == Row::Attribute
+			? written.setAttribute(node, attribute.toStdString(), text)
+			: written.setText(node, text);
+		if (!made)
+		{
+			QMessageBox::warning(this, tr("Cannot write that"), tr("\"%1\" cannot be written there.").arg(value));
+			fill();
+			return;
+		}
+		changed();
+	}
+
+	void FileTree::changed()
+	{
+		// A save among the texts dropped is no longer any of them.
+		if (savedAt > at) { savedAt = std::numeric_limits<std::size_t>::max(); }
+		history.resize(at + 1);
+		history.push_back(written.text());
+		at = history.size() - 1;
+		fill();
+		emit edited();
+		emit stateChanged();
+	}
+
+	void FileTree::goTo(std::size_t entry)
+	{
+		if (entry >= history.size() || !written.read(history[entry])) { return; }
+		at = entry;
+		fill();
+		emit edited();
+		emit stateChanged();
+	}
+
+	void FileTree::undo()
+	{
+		if (canUndo()) { goTo(at - 1); }
+	}
+
+	void FileTree::redo()
+	{
+		if (canRedo()) { goTo(at + 1); }
+	}
+
+	bool FileTree::save()
+	{
+		if (openFile.isEmpty() || history.empty()) { return false; }
+		QSaveFile out(openFile);
+		const std::string& text = written.text();
+		if (!out.open(QIODevice::WriteOnly) || out.write(text.data(), static_cast<qint64>(text.size())) != static_cast<qint64>(text.size()) || !out.commit())
+		{
+			QMessageBox::critical(this, tr("Could not save"), tr("Cannot write %1").arg(openFile));
+			return false;
+		}
+		savedAt = at;
+		emit stateChanged();
+		return true;
 	}
 }

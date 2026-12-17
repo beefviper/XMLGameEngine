@@ -406,8 +406,23 @@ namespace xge
 
 	bool XmlText::setText(std::size_t element, const std::string& value)
 	{
-		if (element >= all.size() || all[element].kind != Node::Kind::Element) { return false; }
+		if (element >= all.size()) { return false; }
 		const Node& node = all[element];
+		switch (node.kind)
+		{
+		case Node::Kind::Text:
+			return replace(node.start, node.end, escaped(value, false));
+		case Node::Kind::Comment:
+			if (value.find("--") != std::string::npos || (!value.empty() && value.back() == '-')) { return false; }
+			return replace(node.start + 4, node.end - 3, value);
+		case Node::Kind::CData:
+			if (value.find("]]>") != std::string::npos) { return false; }
+			return replace(node.start + 9, node.end - 3, value);
+		case Node::Kind::Other:
+			return false;
+		case Node::Kind::Element:
+			break;
+		}
 		if (node.closesItself)
 		{
 			if (value.empty()) { return true; }

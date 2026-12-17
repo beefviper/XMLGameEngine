@@ -100,5 +100,13 @@ namespace xge
 		QString controlsTitle;
 		void showTitle(const QString& title);
 		void applyTitle();
+
+		// With edits not saved: asks whether to save them first. False when
+		// the user would rather stay (Cancel, or a save that failed).
+		bool settleEdits();
+		QAction* saveAction{ nullptr };
+		QAction* undoAction{ nullptr };
+		QAction* redoAction{ nullptr };
+		void updateEditActions();
 	};
 }

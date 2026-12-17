@@ -79,7 +79,8 @@ namespace xge
 		// index that is no element, a value that would not read back).
 		bool setAttribute(std::size_t element, const std::string& name, const std::string& value);
 		bool removeAttribute(std::size_t element, const std::string& name);
-		// Its whole content becomes this text (any elements in it go).
+		// Its whole content becomes this text (any elements in it go); or a
+		// text, comment or CDATA node's own text.
 		bool setText(std::size_t element, const std::string& value);
 		// XML put in as a child, before the child node `before`, or last;
 		// indented as its neighbours are.

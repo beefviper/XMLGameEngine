@@ -6,6 +6,7 @@
 #include "main_window.h"
 
 #include "game_session.h"
+#include "file_tree.h"
 #include "game_stage.h"
 #include "inspector.h"
 #include "options_dialog.h"
@@ -79,6 +80,12 @@ namespace xge
 
 	void MainWindow::closeEvent(QCloseEvent* event)
 	{
+		if (!settleEdits())
+		{
+			event->ignore();
+			return;
+		}
+
 		session->unload();
 		stage->hideView();
 
@@ -139,11 +146,21 @@ namespace xge
 		auto* fileMenu = menuBar()->addMenu(tr("&File"));
 		auto* open = fileMenu->addAction(tr("&Open Game..."), this, &MainWindow::chooseGame);
 		open->setShortcut(QKeySequence::Open);
+		saveAction = fileMenu->addAction(tr("&Save"), this, [this] { inspector->file().save(); });
+		saveAction->setShortcut(QKeySequence::Save);
 		fileMenu->addSeparator();
 		fileMenu->addAction(tr("&Options..."), this, &MainWindow::showOptions);
 		fileMenu->addSeparator();
 		auto* quit = fileMenu->addAction(tr("&Quit"), this, &QWidget::close);
 		quit->setShortcut(QKeySequence::Quit);
+
+		auto* editMenu = menuBar()->addMenu(tr("&Edit"));
+		undoAction = editMenu->addAction(tr("&Undo"), this, [this] { inspector->file().undo(); });
+		undoAction->setShortcut(QKeySequence::Undo);
+		redoAction = editMenu->addAction(tr("&Redo"), this, [this] { inspector->file().redo(); });
+		redoAction->setShortcuts({ QKeySequence(Qt::CTRL | Qt::Key_Y), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Z) });
+		connect(&inspector->file(), &FileTree::stateChanged, this, &MainWindow::updateEditActions);
+		updateEditActions();
 
 		auto* viewMenu = menuBar()->addMenu(tr("&View"));
 		twoWindows = viewMenu->addAction(tr("&Game in Its Own Window"));
@@ -349,7 +366,30 @@ namespace xge
 
 	void MainWindow::applyTitle()
 	{
-		setWindowTitle(gameTitle.isEmpty() ? controlsTitle : gameTitle);
+		const QString title = gameTitle.isEmpty() ? controlsTitle : gameTitle;
+		setWindowTitle(inspector->file().isUnsaved() ? QStringLiteral("* ") + title : title);
+	}
+
+	void MainWindow::updateEditActions()
+	{
+		const FileTree& file = inspector->file();
+		saveAction->setEnabled(file.isUnsaved());
+		undoAction->setEnabled(file.canUndo());
+		redoAction->setEnabled(file.canRedo());
+		applyTitle();
+	}
+
+	bool MainWindow::settleEdits()
+	{
+		FileTree& file = inspector->file();
+		if (!file.isUnsaved()) { return true; }
+		const auto answer = QMessageBox::question(this, tr("Unsaved changes"),
+			tr("%1 has changes that are not saved. Save them?").arg(QFileInfo(file.file()).fileName()),
+			QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Save);
+		if (answer == QMessageBox::Cancel) { return false; }
+		if (answer == QMessageBox::Save) { return file.save(); }
+		file.close();
+		return true;
 	}
 
 	void MainWindow::gameWindowClosed()
@@ -360,6 +400,17 @@ namespace xge
 
 	bool MainWindow::openGame(const QString& file)
 	{
+		if (!settleEdits())
+		{
+			return false;
+		}
+
+		// Opened again, a file is read again from the disk.
+		if (QFileInfo(inspector->file().file()) == QFileInfo(file))
+		{
+			inspector->file().close();
+		}
+
 		lastDirectory = QFileInfo(file).absolutePath();
 
 		if (!session->load(file, settings.startGameOnLoad()))

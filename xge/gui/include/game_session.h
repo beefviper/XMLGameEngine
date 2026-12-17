@@ -34,6 +34,10 @@ namespace xge
 		// Loads a game file and, by default, starts it playing. On failure the
 		// previous game is gone and error() says why.
 		bool load(const QString& file, bool startPlaying = true);
+
+		// Loads a game from edited text not yet saved, as though it were the
+		// file's: its pictures, sounds and schema found from where the file is.
+		bool loadEdited(const QString& file, const std::string& text, bool startPlaying);
 		const QString& error() const noexcept { return lastError; }
 
 		// Stops and frees the game and its window. The window must go while
@@ -41,7 +45,7 @@ namespace xge
 		void unload();
 
 		bool isLoaded() const noexcept { return static_cast<bool>(game); }
-		// The game file loaded last.
+		// The game file asked for last, whether it loaded or not.
 		const QString& file() const noexcept { return currentFile; }
 		bool isPlaying() const noexcept { return playing; }
 		unsigned long frames() const noexcept { return frameCount; }
@@ -176,5 +180,8 @@ namespace xge
 		// NullAudio, the choice becomes None, and audioFellBack().
 		std::unique_ptr<Audio> makeAudio();
 		void fail(const QString& message);
+
+		// Loads the game `file` names, read from `readFrom`.
+		bool start(const QString& file, const QString& readFrom, bool startPlaying);
 	};
 }

@@ -40,6 +40,9 @@ namespace xge
 	public:
 		explicit Inspector(GameSession& session, QWidget* parent = nullptr);
 
+		// The game file as written, edited in the File tab.
+		FileTree& file() const noexcept { return *fileTree; }
+
 	private:
 		// One row that can be edited: how to read it from the game, how to
 		// write it back, and the editor made for it once its parent is opened.
@@ -66,6 +69,10 @@ namespace xge
 		FileTree* fileTree;
 		QTreeWidget* tree;
 		QTimer refreshTimer;
+		// An edit plays the game as written a moment later, so a run of
+		// edits loads it once.
+		QTimer reloadTimer;
+		bool playAfterEdit{ false };
 		std::vector<Field> fields;
 
 		Game& game() const;
