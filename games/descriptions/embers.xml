@@ -101,11 +101,7 @@
     </object>
     <!-- an ember, there once the imp flicks it: ten at most -->
     <object name="ember" class="ember">
-      <animation>
-        <seconds>0.1</seconds>
-        <frame><bitmap from="ember-glow" /></frame>
-        <frame><bitmap from="ember-flare" /></frame>
-      </animation>
+      <animation from="ember" />
       <velocity><y>fall</y></velocity>
       <most>10</most>
       <collisions>
@@ -405,31 +401,38 @@
       <color char="o">orange</color>
       <color char="k">black</color>
     </bitmap>
-    <bitmap name="ember-glow">
-      <row>......</row>
-      <row>..oo..</row>
-      <row>.oyyo.</row>
-      <row>.oyyo.</row>
-      <row>..oo..</row>
-      <row>......</row>
-      <scale>4</scale>
-      <color>yellow</color>
-      <color char="o">orange</color>
-      <color char="y">gold</color>
-    </bitmap>
-    <bitmap name="ember-flare">
-      <row>..r...</row>
-      <row>..o.r.</row>
-      <row>.oyyo.</row>
-      <row>royyor</row>
-      <row>.oyyo.</row>
-      <row>..oo..</row>
-      <scale>4</scale>
-      <color>yellow</color>
-      <color char="o">orange</color>
-      <color char="r">red</color>
-      <color char="y">yellow</color>
-    </bitmap>
+    <animation name="ember">
+      <seconds>0.1</seconds>
+      <frame>
+        <bitmap>
+          <row>......</row>
+          <row>..oo..</row>
+          <row>.oyyo.</row>
+          <row>.oyyo.</row>
+          <row>..oo..</row>
+          <row>......</row>
+          <scale>4</scale>
+          <color>yellow</color>
+          <color char="o">orange</color>
+          <color char="y">gold</color>
+        </bitmap>
+      </frame>
+      <frame>
+        <bitmap>
+          <row>..r...</row>
+          <row>..o.r.</row>
+          <row>.oyyo.</row>
+          <row>royyor</row>
+          <row>.oyyo.</row>
+          <row>..oo..</row>
+          <scale>4</scale>
+          <color>yellow</color>
+          <color char="o">orange</color>
+          <color char="r">red</color>
+          <color char="y">yellow</color>
+        </bitmap>
+      </frame>
+    </animation>
     <bitmap name="pail-three" style="pail">
       <row>bbbbbbbbbbbbbbbbbbbbbb</row>
       <row>.********************.</row>

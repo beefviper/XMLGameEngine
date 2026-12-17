@@ -86,11 +86,7 @@
     </object>
     <!-- the fury: the queen spinning, who waits a moment, then flies at where the wasp is -->
     <object name="fury">
-      <animation>
-        <seconds>0.06</seconds>
-        <frame><bitmap from="fury-one" /></frame>
-        <frame><bitmap from="fury-two" /></frame>
-      </animation>
+      <animation from="fury" />
       <most>1</most>
       <collisions>
         <type>pixel</type>
@@ -513,30 +509,37 @@
       <color char="o">brown</color>
     </bitmap>
     <!-- the fury, spinning -->
-    <bitmap name="fury-one">
-      <row>...**...</row>
-      <row>.*.**.*.</row>
-      <row>..****..</row>
-      <row>********</row>
-      <row>********</row>
-      <row>..****..</row>
-      <row>.*.**.*.</row>
-      <row>...**...</row>
-      <scale>3</scale>
-      <color>orange</color>
-    </bitmap>
-    <bitmap name="fury-two">
-      <row>*..**..*</row>
-      <row>.******.</row>
-      <row>..****..</row>
-      <row>.******.</row>
-      <row>.******.</row>
-      <row>..****..</row>
-      <row>.******.</row>
-      <row>*..**..*</row>
-      <scale>3</scale>
-      <color>orange</color>
-    </bitmap>
+    <animation name="fury">
+      <seconds>0.06</seconds>
+      <frame>
+        <bitmap>
+          <row>...**...</row>
+          <row>.*.**.*.</row>
+          <row>..****..</row>
+          <row>********</row>
+          <row>********</row>
+          <row>..****..</row>
+          <row>.*.**.*.</row>
+          <row>...**...</row>
+          <scale>3</scale>
+          <color>orange</color>
+        </bitmap>
+      </frame>
+      <frame>
+        <bitmap>
+          <row>*..**..*</row>
+          <row>.******.</row>
+          <row>..****..</row>
+          <row>.******.</row>
+          <row>.******.</row>
+          <row>..****..</row>
+          <row>.******.</row>
+          <row>*..**..*</row>
+          <scale>3</scale>
+          <color>orange</color>
+        </bitmap>
+      </frame>
+    </animation>
     <!-- the haze, in two pictures -->
     <bitmap name="zone-a" style="zone">
       <row>rbgm</row>

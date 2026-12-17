@@ -304,11 +304,7 @@
           <objects>
             <!-- the second wave: four luna moths that split in two when they are hit -->
             <group name="moths" class="moth">
-              <animation>
-                <seconds>0.25</seconds>
-                <frame><bitmap from="moths-walk" /></frame>
-                <frame><bitmap from="moths-step" /></frame>
-              </animation>
+              <animation from="moths" />
               <velocity><x>speed</x></velocity>
               <facing>down</facing>
               <collisions>
@@ -581,30 +577,37 @@
       <color>peach</color>
     </bitmap>
     <!-- a luna moth, its wings open and closing -->
-    <bitmap name="moths-walk">
-      <row>....*...*....</row>
-      <row>.....*.*.....</row>
-      <row>.***..*..***.</row>
-      <row>*****.*.*****</row>
-      <row>*o***.*.***o*</row>
-      <row>.***..*..***.</row>
-      <row>..*...*...*..</row>
-      <scale>3</scale>
-      <color>cyan</color>
-      <color char="o">darkblue</color>
-    </bitmap>
-    <bitmap name="moths-step">
-      <row>...*.....*...</row>
-      <row>.....*.*.....</row>
-      <row>..**..*..**..</row>
-      <row>.****.*.****.</row>
-      <row>*o***.*.***o*</row>
-      <row>*****.*.*****</row>
-      <row>.**...*...**.</row>
-      <scale>3</scale>
-      <color>cyan</color>
-      <color char="o">darkblue</color>
-    </bitmap>
+    <animation name="moths">
+      <seconds>0.25</seconds>
+      <frame>
+        <bitmap>
+          <row>....*...*....</row>
+          <row>.....*.*.....</row>
+          <row>.***..*..***.</row>
+          <row>*****.*.*****</row>
+          <row>*o***.*.***o*</row>
+          <row>.***..*..***.</row>
+          <row>..*...*...*..</row>
+          <scale>3</scale>
+          <color>cyan</color>
+          <color char="o">darkblue</color>
+        </bitmap>
+      </frame>
+      <frame>
+        <bitmap>
+          <row>...*.....*...</row>
+          <row>.....*.*.....</row>
+          <row>..**..*..**..</row>
+          <row>.****.*.****.</row>
+          <row>*o***.*.***o*</row>
+          <row>*****.*.*****</row>
+          <row>.**...*...**.</row>
+          <scale>3</scale>
+          <color>cyan</color>
+          <color char="o">darkblue</color>
+        </bitmap>
+      </frame>
+    </animation>
     <!-- a hawk moth, whole and singed -->
     <bitmap name="moths-full">
       <row>......*.*......</row>

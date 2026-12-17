@@ -215,11 +215,7 @@
 
     <!-- a thorn bush on the path, swaying -->
     <object name="thorns" class="hazard">
-      <animation>
-        <seconds>0.12</seconds>
-        <frame><bitmap from="thorns-high" /></frame>
-        <frame><bitmap from="thorns-low" /></frame>
-      </animation>
+      <animation from="thorns" />
       <position><x>170</x><y><subtract><value>surface</value><value>thorns.height</value></subtract></y></position>
       <collisions />
     </object>
@@ -773,26 +769,33 @@
       <color char="w">white</color>
       <color char="r">red</color>
     </bitmap>
-    <bitmap name="thorns-high" style="thorns">
-      <row>..l..l..</row>
-      <row>.lgrlgl.</row>
-      <row>lgglggrl</row>
-      <row>.gglggl.</row>
-      <row>lgrgglgl</row>
-      <row>.gglggg.</row>
-      <row>..gkkg..</row>
-      <row>...kk...</row>
-    </bitmap>
-    <bitmap name="thorns-low" style="thorns">
-      <row>...l..l.</row>
-      <row>..lgrlgl</row>
-      <row>.lgglggr</row>
-      <row>.gglggl.</row>
-      <row>lgglgrgl</row>
-      <row>.gggggg.</row>
-      <row>..gkkg..</row>
-      <row>...kk...</row>
-    </bitmap>
+    <animation name="thorns">
+      <seconds>0.12</seconds>
+      <frame>
+        <bitmap style="thorns">
+          <row>..l..l..</row>
+          <row>.lgrlgl.</row>
+          <row>lgglggrl</row>
+          <row>.gglggl.</row>
+          <row>lgrgglgl</row>
+          <row>.gglggg.</row>
+          <row>..gkkg..</row>
+          <row>...kk...</row>
+        </bitmap>
+      </frame>
+      <frame>
+        <bitmap style="thorns">
+          <row>...l..l.</row>
+          <row>..lgrlgl</row>
+          <row>.lgglggr</row>
+          <row>.gglggl.</row>
+          <row>lgglgrgl</row>
+          <row>.gggggg.</row>
+          <row>..gkkg..</row>
+          <row>...kk...</row>
+        </bitmap>
+      </frame>
+    </animation>
     <bitmap name="spider">
       <row>w..w..w..w</row>
       <row>.w.wwww.w.</row>

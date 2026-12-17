@@ -351,11 +351,7 @@
               </collisions>
             </group>
             <group name="cheese" char="o">
-              <animation>
-                <seconds>0.17</seconds>
-                <frame><bitmap from="cheese-lit" /></frame>
-                <frame><bitmap from="cheese-dim" /></frame>
-              </animation>
+              <animation from="cheese" />
               <collisions>
                 <collision object="mouse">
                   <inc variable="status.score">50</inc>
@@ -967,29 +963,36 @@
       <color char="k">gold</color>
     </bitmap>
     <!-- a wedge of cheese, and nothing, in turn -->
-    <bitmap name="cheese-lit">
-      <row>........</row>
-      <row>......**</row>
-      <row>....****</row>
-      <row>..**.***</row>
-      <row>********</row>
-      <row>***.****</row>
-      <row>******.*</row>
-      <row>********</row>
-      <scale>2</scale>
-      <color>gold</color>
-    </bitmap>
-    <bitmap name="cheese-dim">
-      <row>........</row>
-      <row>........</row>
-      <row>........</row>
-      <row>........</row>
-      <row>........</row>
-      <row>........</row>
-      <row>........</row>
-      <row>........</row>
-      <scale>2</scale>
-    </bitmap>
+    <animation name="cheese">
+      <seconds>0.17</seconds>
+      <frame>
+        <bitmap>
+          <row>........</row>
+          <row>......**</row>
+          <row>....****</row>
+          <row>..**.***</row>
+          <row>********</row>
+          <row>***.****</row>
+          <row>******.*</row>
+          <row>********</row>
+          <scale>2</scale>
+          <color>gold</color>
+        </bitmap>
+      </frame>
+      <frame>
+        <bitmap>
+          <row>........</row>
+          <row>........</row>
+          <row>........</row>
+          <row>........</row>
+          <row>........</row>
+          <row>........</row>
+          <row>........</row>
+          <row>........</row>
+          <scale>2</scale>
+        </bitmap>
+      </frame>
+    </animation>
     <!-- a cookie with chips -->
     <bitmap name="cookie">
       <row>....****....</row>

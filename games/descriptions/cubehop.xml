@@ -348,11 +348,7 @@
             <frame sprite="upright" />
             <frame><bitmap from="egg-tilted" /></frame>
           </animation>
-          <animation name="hornet">
-            <seconds>0.25</seconds>
-            <frame><bitmap from="hornet-wingsup" /></frame>
-            <frame><bitmap from="hornet-wingsdown" /></frame>
-          </animation>
+          <animation name="hornet" from="hornet" />
           <position><x>104</x><y>54</y></position>
           <mirror>right</mirror>
           <collisions>
@@ -865,57 +861,64 @@
       <row>................</row>
       <row>................</row>
     </bitmap>
-    <bitmap name="hornet-wingsup" style="hornet">
-      <row>................</row>
-      <row>................</row>
-      <row>................</row>
-      <row>................</row>
-      <row>................</row>
-      <row>................</row>
-      <row>................</row>
-      <row>......ccc.......</row>
-      <row>.....ccccc......</row>
-      <row>.....cccccc.....</row>
-      <row>......ccccc.....</row>
-      <row>.......cc.......</row>
-      <row>...kkk..........</row>
-      <row>..kyyyk.........</row>
-      <row>.kywkyyk........</row>
-      <row>.kyyyyykyykkyy..</row>
-      <row>..kkkkyykkyykky.</row>
-      <row>......kyykkyykk.</row>
-      <row>......kyykkyyk.y</row>
-      <row>.......kkyykk...</row>
-      <row>..........kk....</row>
-      <row>....k..k........</row>
-      <row>...k..k.........</row>
-      <row>..k..k..........</row>
-    </bitmap>
-    <bitmap name="hornet-wingsdown" style="hornet">
-      <row>................</row>
-      <row>................</row>
-      <row>................</row>
-      <row>................</row>
-      <row>................</row>
-      <row>................</row>
-      <row>................</row>
-      <row>................</row>
-      <row>................</row>
-      <row>......cc........</row>
-      <row>.....cccc.......</row>
-      <row>......cccc......</row>
-      <row>...kkk..........</row>
-      <row>..kyyyk.........</row>
-      <row>.kywkyyk........</row>
-      <row>.kyyyyykyykkyy..</row>
-      <row>..kkkkyykkyykky.</row>
-      <row>......kyykkyyccc</row>
-      <row>......kyykkyyccc</row>
-      <row>.......kkyykkcc.</row>
-      <row>..........kk....</row>
-      <row>....k..k........</row>
-      <row>...k..k.........</row>
-      <row>..k..k..........</row>
-    </bitmap>
+    <animation name="hornet">
+      <seconds>0.25</seconds>
+      <frame>
+        <bitmap style="hornet">
+          <row>................</row>
+          <row>................</row>
+          <row>................</row>
+          <row>................</row>
+          <row>................</row>
+          <row>................</row>
+          <row>................</row>
+          <row>......ccc.......</row>
+          <row>.....ccccc......</row>
+          <row>.....cccccc.....</row>
+          <row>......ccccc.....</row>
+          <row>.......cc.......</row>
+          <row>...kkk..........</row>
+          <row>..kyyyk.........</row>
+          <row>.kywkyyk........</row>
+          <row>.kyyyyykyykkyy..</row>
+          <row>..kkkkyykkyykky.</row>
+          <row>......kyykkyykk.</row>
+          <row>......kyykkyyk.y</row>
+          <row>.......kkyykk...</row>
+          <row>..........kk....</row>
+          <row>....k..k........</row>
+          <row>...k..k.........</row>
+          <row>..k..k..........</row>
+        </bitmap>
+      </frame>
+      <frame>
+        <bitmap style="hornet">
+          <row>................</row>
+          <row>................</row>
+          <row>................</row>
+          <row>................</row>
+          <row>................</row>
+          <row>................</row>
+          <row>................</row>
+          <row>................</row>
+          <row>................</row>
+          <row>......cc........</row>
+          <row>.....cccc.......</row>
+          <row>......cccc......</row>
+          <row>...kkk..........</row>
+          <row>..kyyyk.........</row>
+          <row>.kywkyyk........</row>
+          <row>.kyyyyykyykkyy..</row>
+          <row>..kkkkyykkyykky.</row>
+          <row>......kyykkyyccc</row>
+          <row>......kyykkyyccc</row>
+          <row>.......kkyykkcc.</row>
+          <row>..........kk....</row>
+          <row>....k..k........</row>
+          <row>...k..k.........</row>
+          <row>..k..k..........</row>
+        </bitmap>
+      </frame>
+    </animation>
   </pictures>
 </game>

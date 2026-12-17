@@ -49,12 +49,12 @@
 
   <xsl:output method="xml" encoding="UTF-8" />
 
-  <xsl:variable name="game-pictures" select="/game/pictures/bitmap" />
+  <xsl:variable name="taken"><xsl:apply-templates select="/node()" mode="taken-animations" /></xsl:variable>
+  <xsl:variable name="game-pictures" select="exsl:node-set($taken)/game/pictures/bitmap" />
   <xsl:variable name="game-numbers" select="/game/variables/variable" />
 
   <!-- a group at a time, until none holds groups of groups -->
   <xsl:template match="/">
-    <xsl:variable name="taken"><xsl:apply-templates select="node()" mode="taken-animations" /></xsl:variable>
     <xsl:variable name="framed"><xsl:apply-templates select="exsl:node-set($taken)/node()" mode="frames" /></xsl:variable>
     <xsl:call-template name="plainer">
       <xsl:with-param name="game" select="exsl:node-set($framed)" />
@@ -475,12 +475,29 @@
   <xsl:template match="@* | node()" mode="taken-animations">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="taken-animations" /></xsl:copy>
   </xsl:template>
-  <xsl:template match="pictures/animation" mode="taken-animations" />
+  <!-- a bitmap a pictures' animation's frame holds is a picture of the
+       pictures, as if written there (rats1), which the frame takes -->
+  <xsl:template match="pictures/animation" mode="taken-animations">
+    <xsl:for-each select="frame/bitmap[not(@from)]">
+      <bitmap name="{concat(../../@name, count(../preceding-sibling::frame) + 1)}">
+        <xsl:copy-of select="@* | node()" />
+      </bitmap>
+    </xsl:for-each>
+  </xsl:template>
   <xsl:template match="animation[@from]" mode="taken-animations">
     <animation>
       <xsl:copy-of select="@*[not(name() = 'from')]" />
-      <xsl:copy-of select="/game/pictures/animation[@name = current()/@from]/node()" />
+      <xsl:apply-templates select="/game/pictures/animation[@name = current()/@from]/node()" mode="taken-frames" />
     </animation>
+  </xsl:template>
+  <xsl:template match="@* | node()" mode="taken-frames">
+    <xsl:copy-of select="." />
+  </xsl:template>
+  <xsl:template match="frame/bitmap[not(@from)]" mode="taken-frames">
+    <bitmap from="{concat(../../@name, count(../preceding-sibling::frame) + 1)}" />
+  </xsl:template>
+  <xsl:template match="frame[bitmap[not(@from)]]" mode="taken-frames">
+    <frame><xsl:copy-of select="@*" /><xsl:apply-templates select="*" mode="taken-frames" /></frame>
   </xsl:template>
 
   <xsl:template match="@* | node()" mode="frames">
@@ -533,7 +550,7 @@
   <xsl:template match="frame[not(@sprite)]" mode="frames">
     <frame><xsl:attribute name="sprite"><xsl:apply-templates select="." mode="frame-name" /></xsl:attribute>
       <xsl:apply-templates select="@*" mode="frames" />
-      <xsl:apply-templates mode="frames" select="node()[not(self::circle or self::rectangle or self::text or self::image or self::bitmap or self::svg or self::tether or self::line or self::polygon or self::drawing)]" />
+      <xsl:apply-templates mode="frames" select="*[not(self::circle or self::rectangle or self::text or self::image or self::bitmap or self::svg or self::tether or self::line or self::polygon or self::drawing)]" />
     </frame>
   </xsl:template>
 

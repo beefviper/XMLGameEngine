@@ -424,11 +424,7 @@
             <object name="doorout" />
             <!-- the star key, twinkling -->
             <object name="starkey" class="item">
-              <animation>
-                <seconds>0.15</seconds>
-                <frame><bitmap from="starkey-bright" /></frame>
-                <frame><bitmap from="starkey-dim" /></frame>
-              </animation>
+              <animation from="starkey" />
               <position><x>300</x><y>120</y></position>
               <collisions />
             </object>
@@ -624,27 +620,34 @@
       <scale>3</scale>
       <color>gold</color>
     </bitmap>
-    <bitmap name="starkey-bright">
-      <row>...*...</row>
-      <row>..***..</row>
-      <row>*******</row>
-      <row>.*****.</row>
-      <row>..***..</row>
-      <row>.**.**.</row>
-      <row>**...**</row>
-      <scale>3</scale>
-      <color>cyan</color>
-    </bitmap>
-    <bitmap name="starkey-dim">
-      <row>...*...</row>
-      <row>..***..</row>
-      <row>*******</row>
-      <row>.*****.</row>
-      <row>..***..</row>
-      <row>.**.**.</row>
-      <row>**...**</row>
-      <scale>3</scale>
-      <color>white</color>
-    </bitmap>
+    <animation name="starkey">
+      <seconds>0.15</seconds>
+      <frame>
+        <bitmap>
+          <row>...*...</row>
+          <row>..***..</row>
+          <row>*******</row>
+          <row>.*****.</row>
+          <row>..***..</row>
+          <row>.**.**.</row>
+          <row>**...**</row>
+          <scale>3</scale>
+          <color>cyan</color>
+        </bitmap>
+      </frame>
+      <frame>
+        <bitmap>
+          <row>...*...</row>
+          <row>..***..</row>
+          <row>*******</row>
+          <row>.*****.</row>
+          <row>..***..</row>
+          <row>.**.**.</row>
+          <row>**...**</row>
+          <scale>3</scale>
+          <color>white</color>
+        </bitmap>
+      </frame>
+    </animation>
   </pictures>
 </game>

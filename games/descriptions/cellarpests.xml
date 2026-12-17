@@ -413,11 +413,7 @@
       <sprite name="fb">
         <bitmap from="rats-fb" />
       </sprite>
-      <animation name="mad">
-        <seconds>0.1</seconds>
-        <frame><bitmap from="rats-ma" /></frame>
-        <frame><bitmap from="rats-mb" /></frame>
-      </animation>
+      <animation name="mad" from="rats" />
       <collisions>
         <!-- mad: on its feet, as deadly and as quick to turn round -->
         <collision sprite="mad">
@@ -1428,30 +1424,37 @@
       <row>.....C.CC.C.....</row>
       <row>................</row>
     </bitmap>
-    <bitmap name="rats-ma" style="rat">
-      <row>..........C..C..</row>
-      <row>...........CC...</row>
-      <row>..........CCCC..</row>
-      <row>c....CCCCCCCeCC.</row>
-      <row>.c.CCCCCCCCCCCee</row>
-      <row>..cCCCCCCCCCCCe.</row>
-      <row>...CCCCCCCCCCC..</row>
-      <row>....CC....CC....</row>
-      <row>...C.C....C.C...</row>
-      <row>................</row>
-    </bitmap>
-    <bitmap name="rats-mb" style="rat">
-      <row>..........C..C..</row>
-      <row>...........CC...</row>
-      <row>..........CCCC..</row>
-      <row>.....CCCCCCCeCC.</row>
-      <row>cc.CCCCCCCCCCCee</row>
-      <row>..cCCCCCCCCCCCe.</row>
-      <row>...CCCCCCCCCCC..</row>
-      <row>.....CC..CC.....</row>
-      <row>.....C.CC.C.....</row>
-      <row>................</row>
-    </bitmap>
+    <animation name="rats">
+      <seconds>0.1</seconds>
+      <frame>
+        <bitmap style="rat">
+          <row>..........C..C..</row>
+          <row>...........CC...</row>
+          <row>..........CCCC..</row>
+          <row>c....CCCCCCCeCC.</row>
+          <row>.c.CCCCCCCCCCCee</row>
+          <row>..cCCCCCCCCCCCe.</row>
+          <row>...CCCCCCCCCCC..</row>
+          <row>....CC....CC....</row>
+          <row>...C.C....C.C...</row>
+          <row>................</row>
+        </bitmap>
+      </frame>
+      <frame>
+        <bitmap style="rat">
+          <row>..........C..C..</row>
+          <row>...........CC...</row>
+          <row>..........CCCC..</row>
+          <row>.....CCCCCCCeCC.</row>
+          <row>cc.CCCCCCCCCCCee</row>
+          <row>..cCCCCCCCCCCCe.</row>
+          <row>...CCCCCCCCCCC..</row>
+          <row>.....CC..CC.....</row>
+          <row>.....C.CC.C.....</row>
+          <row>................</row>
+        </bitmap>
+      </frame>
+    </animation>
     <bitmap name="rats-fa" style="rat">
       <row>................</row>
       <row>....C.C..C.C....</row>

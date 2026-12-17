@@ -259,11 +259,7 @@
         </object>
         <!-- gulls: they carry Pim along with them if they catch it -->
         <group name="gulls" class="gull">
-          <animation>
-            <seconds>0.2</seconds>
-            <frame><bitmap from="gulls-up" /></frame>
-            <frame><bitmap from="gulls-down" /></frame>
-          </animation>
+          <animation from="gulls" />
           <collisions>
             <collision edge="horizontal"><wrap /></collision>
           </collisions>
@@ -669,24 +665,31 @@
       <color char="w">lightgrey</color>
     </bitmap>
     <!-- a gull, wings up and down -->
-    <bitmap name="gulls-up">
-      <row>*......*</row>
-      <row>.**..**.</row>
-      <row>...***o.</row>
-      <row>........</row>
-      <scale>4</scale>
-      <color>white</color>
-      <color char="o">yellow</color>
-    </bitmap>
-    <bitmap name="gulls-down">
-      <row>........</row>
-      <row>...***o.</row>
-      <row>.**..**.</row>
-      <row>*......*</row>
-      <scale>4</scale>
-      <color>white</color>
-      <color char="o">yellow</color>
-    </bitmap>
+    <animation name="gulls">
+      <seconds>0.2</seconds>
+      <frame>
+        <bitmap>
+          <row>*......*</row>
+          <row>.**..**.</row>
+          <row>...***o.</row>
+          <row>........</row>
+          <scale>4</scale>
+          <color>white</color>
+          <color char="o">yellow</color>
+        </bitmap>
+      </frame>
+      <frame>
+        <bitmap>
+          <row>........</row>
+          <row>...***o.</row>
+          <row>.**..**.</row>
+          <row>*......*</row>
+          <scale>4</scale>
+          <color>white</color>
+          <color char="o">yellow</color>
+        </bitmap>
+      </frame>
+    </animation>
     <!-- the fish -->
     <bitmap name="fish">
       <row>..**..*</row>

@@ -249,11 +249,11 @@ void nightwings_plays()
 		for (std::size_t i = 0; i < 4; ++i)
 		{
 			CHECK_THAT(game.wave2Moths[i].velocity.x, WithinAbs(speeds[i], 0.01));
-			CHECK(game.wave2Moths[i].look == Look::Walk);
+			CHECK(game.wave2Moths[i].look == Look::Moths1);
 			CHECK(game.wave2Moths[i].size.x == 39);
 		}
 		frames(game, 16);
-		CHECK(game.wave2Moths[0].look == Look::Step);
+		CHECK(game.wave2Moths[0].look == Look::Moths2);
 
 		parked(game.wave2Moths);
 		overLantern(game, game.wave2Moths[0]);
