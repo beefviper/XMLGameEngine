@@ -976,15 +976,26 @@ namespace xge
 		for (const Object::PieceMove& move : set->moves)
 		{
 			if (jumpsOnly && !move.jump) { continue; }
-			const int by = move.jump ? 2 : 1;
-			const int toColumn = column + move.x * by;
-			const int toRow = row + move.y * by;
-			if (!onMap(toColumn, toRow) || cellHolder(game.mapOf(piece).name, toColumn, toRow, { &piece })) { continue; }
 			if (!move.jump)
 			{
-				found.push_back({ toColumn, toRow, nullptr });
+				// A step, or a slide a cell at a time: each empty cell, and
+				// a piece it may take where it stops.
+				for (int toColumn = column + move.x, toRow = row + move.y; onMap(toColumn, toRow); toColumn += move.x, toRow += move.y)
+				{
+					Object* there = cellHolder(game.mapOf(piece).name, toColumn, toRow, { &piece });
+					if (there)
+					{
+						if (!move.objClass.empty() && there->objClass == move.objClass) { found.push_back({ toColumn, toRow, there }); }
+						break;
+					}
+					found.push_back({ toColumn, toRow, nullptr });
+					if (!move.slide) { break; }
+				}
 				continue;
 			}
+			const int toColumn = column + move.x * 2;
+			const int toRow = row + move.y * 2;
+			if (!onMap(toColumn, toRow) || cellHolder(game.mapOf(piece).name, toColumn, toRow, { &piece })) { continue; }
 			Object* over = cellHolder(game.mapOf(piece).name, column + move.x, row + move.y, { &piece });
 			if (over && over->objClass == move.objClass) { found.push_back({ toColumn, toRow, over }); }
 		}
@@ -1402,7 +1413,8 @@ namespace xge
 			countMoves();
 			return true;
 		}
-		const bool jumped = move->taken != nullptr;
+		// A jump takes what it goes over; a step or slide what was where it ends.
+		const bool jumped = move->taken && (whole(game.place(*move->taken).column) != column || whole(game.place(*move->taken).row) != row);
 		if (!game.pickerOf(picker).inChain)
 		{
 			game.pickerFor(picker).fromColumn = whole(game.place(*piece).column);

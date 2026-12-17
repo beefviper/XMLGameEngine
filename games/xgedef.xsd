@@ -1212,7 +1212,30 @@
     <xs:sequence>
       <xs:element name="forced" type="emptyType" minOccurs="0" />
       <xs:choice minOccurs="0" maxOccurs="unbounded">
-        <xs:element name="step" type="cellOffsetType" />
+        <xs:element name="step">
+          <xs:annotation>
+            <xs:documentation><![CDATA[step: to the cell that many across and down, if empty; with class=, onto a piece of that class too, taking it]]></xs:documentation>
+          </xs:annotation>
+          <xs:complexType>
+            <xs:complexContent>
+              <xs:extension base="cellOffsetType">
+                <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
+              </xs:extension>
+            </xs:complexContent>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="slide">
+          <xs:annotation>
+            <xs:documentation><![CDATA[slide: steps that way again and again, to any empty cell before a piece or the edge stops it; with class=, onto the first piece met if of that class, taking it]]></xs:documentation>
+          </xs:annotation>
+          <xs:complexType>
+            <xs:complexContent>
+              <xs:extension base="cellOffsetType">
+                <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
+              </xs:extension>
+            </xs:complexContent>
+          </xs:complexType>
+        </xs:element>
         <xs:element name="jump">
           <xs:complexType>
             <xs:complexContent>

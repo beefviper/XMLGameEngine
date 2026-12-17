@@ -1335,8 +1335,9 @@ namespace xge
 					}
 					WrittenObject::WrittenPieceMove each;
 					each.jump = tag == "jump";
+					each.slide = tag == "slide";
 					const std::string at = here + " > <" + tag + ">";
-					if (each.jump) { each.objClass = move->getAttribute("class"); }
+					each.objClass = move->getAttribute("class");
 					each.x = readCells(*move, "x", at);
 					each.y = readCells(*move, "y", at);
 					if (each.x == 0 && each.y == 0) { fail(at, "goes nowhere: <x> and <y> are both 0"); }

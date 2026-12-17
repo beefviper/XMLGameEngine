@@ -82,6 +82,7 @@ set(data_xml
 	"games/descriptions/tinrow.xml"
 	"games/descriptions/belfry.xml"
 	"games/descriptions/tumblers.xml"
+	"games/descriptions/crownfall.xml"
 	"games/descriptions/sunwell.xml"
 	"games/descriptions/homefold.xml"
 	"games/descriptions/mowline.xml"

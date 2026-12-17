@@ -1,0 +1,604 @@
+<!-- crownfall.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 17, 2026 -->
+
+<!--
+  Crownfall: gold and silver armies meet on a six by six board, gold
+  first; you play gold against the computer, or two players share the
+  keyboard. Take the other side's crown to win.
+
+  The crown steps one cell any way. A tower slides any number of empty
+  cells straight, a lance on the slant, a sage either; each may end on an
+  enemy piece, taking it. A footman steps one cell forward, straight or on
+  a slant, and takes only on the slant; reaching the far row it becomes a
+  sage. A side that cannot move on its turn has lost. Two lone crowns
+  are a draw.
+
+  W A S D or the arrows move the cursor; Space picks up the piece under
+  it, and puts it down where the cursor is. X or Backspace puts it back.
+  The mouse works too: a left click is Space, a right click puts back.
+  Pause pauses. On the title, 1 plays the computer and 2 is for two
+  players. Space plays again.
+
+  How it is written:
+  * The board is a <map> of <cells />, a letter for each kind of piece,
+    capitals gold. Each kind is a group whose <moves> say how it goes: a
+    <step> to a cell beside, a <slide> on along a way until a piece or
+    the edge stops it, and class= on either letting it end on a piece of
+    that class, taking it.
+  * The rest is as in Checkers: a cursor on a map of its own that
+    <pick>s and <place>s, players that take <turns>, marks of where the
+    piece held can go, a computer <think>ing three moves ahead, the crown
+    worth a hundred footmen so that taking it is all that counts.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Crownfall">
+    <width>800</width>
+    <height>600</height>
+  </window>
+  <variables>
+    <variable name="square">70</variable>
+    <variable name="left">190</variable>
+    <variable name="top">110</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>80</size><color>gold</color></style>
+    <style name="prompt"><size>32</size></style>
+    <style name="help"><size>22</size><color>lightgrey</color></style>
+    <style name="hud"><size>32</size></style>
+    <style name="goldpiece">
+      <scale>4</scale>
+      <color>gold</color>
+      <color char="d">brown</color>
+    </style>
+    <style name="silverpiece">
+      <scale>4</scale>
+      <color>white</color>
+      <color char="d">darkgrey</color>
+    </style>
+    <style name="cursor"><scale>6</scale><color>yellow</color></style>
+  </styles>
+  <states>
+    <objects>
+      <object name="again">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>70</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>CROWNFALL</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-170</offset></centered></y></position>
+        </object>
+        <group name="help">
+          <rows>4</rows>
+          <padding><y>30</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-80</offset></centered></y></position>
+          <row number="1"><sprite><text><content>take the silver crown; you play gold, and move first</content></text></sprite></row>
+          <row number="2"><sprite><text><content>towers slide straight, lances on the slant, the sage either way</content></text></sprite></row>
+          <row number="3"><sprite><text><content>footmen step forward and take on the slant; the crown steps any way</content></text></sprite></row>
+          <row number="4"><sprite><text><content>w a s d or the arrows move, spacebar picks up and puts down, x puts back</content></text></sprite></row>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 player against the computer, 2 for two players</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>140</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><people>1</people><push state="playing" /></input>
+        <input><button>num2</button><button>numpad2</button><people>2</people><push state="playing" /></input>
+      </inputs>
+    </state>
+    <state name="playing">
+      <objects>
+        <!-- the players, gold first: each the words over the board on its turn, nothing off it -->
+        <group name="players">
+          <sprite name="moving" />
+          <sprite name="waiting" />
+          <position><x><centered /></x><y>40</y></position>
+          <turns sprite="waiting" />
+          <member name="golds">
+            <sprite name="moving"><text style="hud"><content>gold to move</content><color>gold</color></text></sprite>
+            <owns class="gold" />
+          </member>
+          <member name="silvers">
+            <sprite name="moving"><text style="hud"><content>silver to move</content></text></sprite>
+            <owns class="silver" />
+          </member>
+        </group>
+        <object name="frame">
+          <sprite><rectangle><width><add><value><multiply><value>square</value><value>6</value></multiply></value><value>16</value></add></width><height><add><value><multiply><value>square</value><value>6</value></multiply></value><value>16</value></add></height><color>brown</color></rectangle></sprite>
+          <position><x><subtract><value>left</value><value>8</value></subtract></x><y><subtract><value>top</value><value>8</value></subtract></y></position>
+        </object>
+        <object name="squares">
+          <sprite><bitmap from="squares" /></sprite>
+          <position><x>left</x><y>top</y></position>
+        </object>
+
+        <map name="board">
+          <tile><width>square</width><height>square</height></tile>
+          <position><x>left</x><y>top</y></position>
+          <cells />
+          <row>tlqklt</row>
+          <row>ffffff</row>
+          <row>......</row>
+          <row>......</row>
+          <row>FFFFFF</row>
+          <row>TLQKLT</row>
+
+          <!-- silver: the crown steps one cell any way -->
+          <group name="silvercrown" class="silver" char="k">
+            <sprite name="crown"><bitmap from="crown" style="silverpiece" /></sprite>
+            <moves>
+              <step class="gold"><x>1</x><y>0</y></step>
+              <step class="gold"><x>-1</x><y>0</y></step>
+              <step class="gold"><x>0</x><y>1</y></step>
+              <step class="gold"><x>0</x><y>-1</y></step>
+              <step class="gold"><x>1</x><y>1</y></step>
+              <step class="gold"><x>-1</x><y>1</y></step>
+              <step class="gold"><x>1</x><y>-1</y></step>
+              <step class="gold"><x>-1</x><y>-1</y></step>
+            </moves>
+          </group>
+          <!-- the sage slides any way -->
+          <group name="silversage" class="silver" char="q">
+            <sprite name="sage"><bitmap from="sage" style="silverpiece" /></sprite>
+            <moves>
+              <slide class="gold"><x>1</x><y>0</y></slide>
+              <slide class="gold"><x>-1</x><y>0</y></slide>
+              <slide class="gold"><x>0</x><y>1</y></slide>
+              <slide class="gold"><x>0</x><y>-1</y></slide>
+              <slide class="gold"><x>1</x><y>1</y></slide>
+              <slide class="gold"><x>-1</x><y>1</y></slide>
+              <slide class="gold"><x>1</x><y>-1</y></slide>
+              <slide class="gold"><x>-1</x><y>-1</y></slide>
+            </moves>
+          </group>
+          <!-- towers slide straight -->
+          <group name="silvertowers" class="silver" char="t">
+            <sprite name="tower"><bitmap from="tower" style="silverpiece" /></sprite>
+            <moves>
+              <slide class="gold"><x>1</x><y>0</y></slide>
+              <slide class="gold"><x>-1</x><y>0</y></slide>
+              <slide class="gold"><x>0</x><y>1</y></slide>
+              <slide class="gold"><x>0</x><y>-1</y></slide>
+            </moves>
+          </group>
+          <!-- lances slide on the slant -->
+          <group name="silverlances" class="silver" char="l">
+            <sprite name="lance"><bitmap from="lance" style="silverpiece" /></sprite>
+            <moves>
+              <slide class="gold"><x>1</x><y>1</y></slide>
+              <slide class="gold"><x>-1</x><y>1</y></slide>
+              <slide class="gold"><x>1</x><y>-1</y></slide>
+              <slide class="gold"><x>-1</x><y>-1</y></slide>
+            </moves>
+          </group>
+          <!-- footmen step one forward, straight or on a slant, taking only on a slant; on the far row a footman becomes a sage -->
+          <group name="silverfootmen" class="silver" char="f">
+            <sprite name="footman"><bitmap from="footman" style="silverpiece" /></sprite>
+            <sprite name="sage"><bitmap from="sage" style="silverpiece" /></sprite>
+            <moves>
+              <step><x>0</x><y>1</y></step>
+              <step class="gold"><x>-1</x><y>1</y></step>
+              <step class="gold"><x>1</x><y>1</y></step>
+              <promote sprite="sage"><row>6</row></promote>
+            </moves>
+            <moves sprite="sage">
+              <slide class="gold"><x>1</x><y>0</y></slide>
+              <slide class="gold"><x>-1</x><y>0</y></slide>
+              <slide class="gold"><x>0</x><y>1</y></slide>
+              <slide class="gold"><x>0</x><y>-1</y></slide>
+              <slide class="gold"><x>1</x><y>1</y></slide>
+              <slide class="gold"><x>-1</x><y>1</y></slide>
+              <slide class="gold"><x>1</x><y>-1</y></slide>
+              <slide class="gold"><x>-1</x><y>-1</y></slide>
+            </moves>
+          </group>
+          <!-- gold: the crown steps one cell any way -->
+          <group name="goldcrown" class="gold" char="K">
+            <sprite name="crown"><bitmap from="crown" style="goldpiece" /></sprite>
+            <moves>
+              <step class="silver"><x>1</x><y>0</y></step>
+              <step class="silver"><x>-1</x><y>0</y></step>
+              <step class="silver"><x>0</x><y>1</y></step>
+              <step class="silver"><x>0</x><y>-1</y></step>
+              <step class="silver"><x>1</x><y>1</y></step>
+              <step class="silver"><x>-1</x><y>1</y></step>
+              <step class="silver"><x>1</x><y>-1</y></step>
+              <step class="silver"><x>-1</x><y>-1</y></step>
+            </moves>
+          </group>
+          <!-- the sage slides any way -->
+          <group name="goldsage" class="gold" char="Q">
+            <sprite name="sage"><bitmap from="sage" style="goldpiece" /></sprite>
+            <moves>
+              <slide class="silver"><x>1</x><y>0</y></slide>
+              <slide class="silver"><x>-1</x><y>0</y></slide>
+              <slide class="silver"><x>0</x><y>1</y></slide>
+              <slide class="silver"><x>0</x><y>-1</y></slide>
+              <slide class="silver"><x>1</x><y>1</y></slide>
+              <slide class="silver"><x>-1</x><y>1</y></slide>
+              <slide class="silver"><x>1</x><y>-1</y></slide>
+              <slide class="silver"><x>-1</x><y>-1</y></slide>
+            </moves>
+          </group>
+          <!-- towers slide straight -->
+          <group name="goldtowers" class="gold" char="T">
+            <sprite name="tower"><bitmap from="tower" style="goldpiece" /></sprite>
+            <moves>
+              <slide class="silver"><x>1</x><y>0</y></slide>
+              <slide class="silver"><x>-1</x><y>0</y></slide>
+              <slide class="silver"><x>0</x><y>1</y></slide>
+              <slide class="silver"><x>0</x><y>-1</y></slide>
+            </moves>
+          </group>
+          <!-- lances slide on the slant -->
+          <group name="goldlances" class="gold" char="L">
+            <sprite name="lance"><bitmap from="lance" style="goldpiece" /></sprite>
+            <moves>
+              <slide class="silver"><x>1</x><y>1</y></slide>
+              <slide class="silver"><x>-1</x><y>1</y></slide>
+              <slide class="silver"><x>1</x><y>-1</y></slide>
+              <slide class="silver"><x>-1</x><y>-1</y></slide>
+            </moves>
+          </group>
+          <!-- footmen step one forward, straight or on a slant, taking only on a slant; on the far row a footman becomes a sage -->
+          <group name="goldfootmen" class="gold" char="F">
+            <sprite name="footman"><bitmap from="footman" style="goldpiece" /></sprite>
+            <sprite name="sage"><bitmap from="sage" style="goldpiece" /></sprite>
+            <moves>
+              <step><x>0</x><y>-1</y></step>
+              <step class="silver"><x>-1</x><y>-1</y></step>
+              <step class="silver"><x>1</x><y>-1</y></step>
+              <promote sprite="sage"><row>1</row></promote>
+            </moves>
+            <moves sprite="sage">
+              <slide class="silver"><x>1</x><y>0</y></slide>
+              <slide class="silver"><x>-1</x><y>0</y></slide>
+              <slide class="silver"><x>0</x><y>1</y></slide>
+              <slide class="silver"><x>0</x><y>-1</y></slide>
+              <slide class="silver"><x>1</x><y>1</y></slide>
+              <slide class="silver"><x>-1</x><y>1</y></slide>
+              <slide class="silver"><x>1</x><y>-1</y></slide>
+              <slide class="silver"><x>-1</x><y>-1</y></slide>
+            </moves>
+          </group>
+        </map>
+
+        <!-- what the cursor marks, on a map of their own -->
+        <map name="marks">
+          <tile><width>square</width><height>square</height></tile>
+          <position><x>left</x><y>top</y></position>
+          <columns>6</columns>
+          <rows>6</rows>
+          <cells />
+          <object name="heldmark">
+            <sprite><bitmap from="heldmark" /></sprite>
+          </object>
+          <object name="movemark">
+            <sprite><circle><radius>9</radius><color>yellow</color></circle></sprite>
+          </object>
+          <object name="lastmark">
+            <sprite><bitmap from="lastmark" /></sprite>
+          </object>
+        </map>
+
+        <!-- the cursor, on a map of its own over the board -->
+        <map name="pointer">
+          <tile><width>square</width><height>square</height></tile>
+          <position><x>left</x><y>top</y></position>
+          <cells />
+          <row>......</row>
+          <row>......</row>
+          <row>......</row>
+          <row>......</row>
+          <row>...c..</row>
+          <row>......</row>
+
+          <object name="cursor" char="c">
+            <sprite name="free">
+              <bitmap from="cursor-free" />
+            </sprite>
+            <sprite name="held">
+              <bitmap from="cursor-held" />
+            </sprite>
+            <marks>
+              <last object="lastmark" />
+            </marks>
+            <marks sprite="free">
+              <movable object="movablemark" variable="options.movable" />
+            </marks>
+            <marks sprite="held">
+              <held object="heldmark" />
+              <moves object="movemark" variable="options.moves" />
+            </marks>
+            <actions>
+              <action name="up"><hop direction="up" /></action>
+              <action name="down"><hop direction="down" /></action>
+              <action name="left"><hop direction="left" /></action>
+              <action name="right"><hop direction="right" /></action>
+
+              <!-- a piece of the player on its turn taken up -->
+              <action name="pick"><pick /><become sprite="held" /><play sound="pick" /></action>
+              <!-- the only piece that can move, picked for you -->
+              <action name="only"><pick><only /></pick><become sprite="held" /><play sound="pick" /></action>
+              <!-- put back -->
+              <action name="back"><drop /><become sprite="free" /></action>
+              <!-- where the mouse is -->
+              <action name="point"><track /></action>
+              <!-- the move made: the turn passes -->
+              <action name="place">
+                <place />
+                <play sound="move" />
+                <become sprite="free" />
+                <pass object="players" />
+              </action>
+            </actions>
+          </object>
+        </map>
+      </objects>
+      <inputs>
+        <!-- one set of keys, for whichever player is on its turn -->
+        <seat number="1">
+          <input><button>w</button><button>up</button><button>pad.up</button><trigger object="cursor" action="up" /></input>
+          <input><button>s</button><button>down</button><button>pad.down</button><trigger object="cursor" action="down" /></input>
+          <input><button>a</button><button>left</button><button>pad.left</button><trigger object="cursor" action="left" /></input>
+          <input><button>d</button><button>right</button><button>pad.right</button><trigger object="cursor" action="right" /></input>
+          <input>
+            <button>space</button><button>pad.a</button><button>mouse.left</button>
+            <trigger object="cursor" action="place" from="held">
+              <otherwise><trigger object="cursor" action="pick" /></otherwise>
+            </trigger>
+            <trigger object="cursor" action="pick" from="free" />
+          </input>
+          <input>
+            <button>x</button><button>backspace</button><button>pad.b</button><button>mouse.right</button>
+            <trigger object="cursor" action="back" from="held" />
+          </input>
+          <input axis="mouse.x"><trigger object="cursor" action="point" /></input>
+          <input axis="mouse.y"><trigger object="cursor" action="point" /></input>
+        </seat>
+        <seat number="2" from="1" />
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <!-- a crown taken -->
+        <condition object="silvercrown"><remaining>0</remaining>
+          <become object="over.winner" sprite="gold" />
+          <play sound="win" />
+          <push state="over" />
+        </condition>
+        <condition object="goldcrown"><remaining>0</remaining>
+          <become object="over.winner" sprite="silver" />
+          <play sound="win" />
+          <push state="over" />
+        </condition>
+        <!-- a side with no move on its turn has lost -->
+        <condition object="silvers" variable="turn"><equal>1</equal>
+          <condition class="silver" variable="moves" total="sum"><equal>0</equal>
+            <become object="over.winner" sprite="gold" />
+            <play sound="win" />
+            <push state="over" />
+          </condition>
+        </condition>
+        <condition object="golds" variable="turn"><equal>1</equal>
+          <condition class="gold" variable="moves" total="sum"><equal>0</equal>
+            <become object="over.winner" sprite="silver" />
+            <play sound="win" />
+            <push state="over" />
+          </condition>
+        </condition>
+        <!-- two lone crowns: neither can win -->
+        <condition class="gold"><remaining>1</remaining>
+          <condition class="silver"><remaining>1</remaining>
+            <become object="over.winner" sprite="draw" />
+            <push state="over" />
+          </condition>
+        </condition>
+      </conditions>
+      <!-- silver's move: three ahead, by what each piece is worth -->
+      <computer seat="2">
+        <condition object="silvers" variable="turn"><equal>1</equal>
+          <think object="cursor" button="space">
+            <depth>3</depth>
+            <worth sprite="crown">100</worth>
+            <worth sprite="sage">9</worth>
+            <worth sprite="tower">5</worth>
+            <worth sprite="lance">3</worth>
+          </think>
+        </condition>
+      </computer>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="winner">
+          <sprite name="gold"><text style="banner"><content>GOLD WINS</content></text></sprite>
+          <sprite name="silver"><text style="banner"><content>SILVER WINS</content><color>white</color></text></sprite>
+          <sprite name="draw"><text style="banner"><content>A DRAW</content><color>lightgrey</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="pick"><note pitch="E5">0.03</note></sound>
+    <sound name="move" wave="triangle"><note pitch="C4">0.05</note></sound>
+    <sound name="win">
+      <note pitch="C5">0.12</note>
+      <note pitch="E5">0.12</note>
+      <note pitch="G5">0.12</note>
+      <note pitch="C6">0.4</note>
+    </sound>
+  </sounds>
+  <pictures>
+    <bitmap name="squares">
+      <row>l*l*l*</row>
+      <row>*l*l*l</row>
+      <row>l*l*l*</row>
+      <row>*l*l*l</row>
+      <row>l*l*l*</row>
+      <row>*l*l*l</row>
+      <scale>square</scale>
+      <color>darkgreen</color>
+      <color char="l">peach</color>
+    </bitmap>
+    <bitmap name="crown">
+      <row>.............</row>
+      <row>.*...*.*...*.</row>
+      <row>.**..***..**.</row>
+      <row>.***.***.***.</row>
+      <row>.***********.</row>
+      <row>.***********.</row>
+      <row>.**d*ddd*d**.</row>
+      <row>.***********.</row>
+      <row>.***********.</row>
+      <row>..*********..</row>
+      <row>.............</row>
+      <row>.ddddddddddd.</row>
+      <row>.............</row>
+    </bitmap>
+    <bitmap name="sage">
+      <row>......*......</row>
+      <row>.....***.....</row>
+      <row>......*......</row>
+      <row>....*****....</row>
+      <row>...**ddd**...</row>
+      <row>...*******...</row>
+      <row>....*****....</row>
+      <row>.....***.....</row>
+      <row>....*****....</row>
+      <row>...*******...</row>
+      <row>..*********..</row>
+      <row>.***********.</row>
+      <row>.............</row>
+    </bitmap>
+    <bitmap name="tower">
+      <row>.............</row>
+      <row>.**.**.**.**.</row>
+      <row>.**.**.**.**.</row>
+      <row>.***********.</row>
+      <row>..*********..</row>
+      <row>..**d***d**..</row>
+      <row>..*********..</row>
+      <row>..*********..</row>
+      <row>..**ddddd**..</row>
+      <row>..*********..</row>
+      <row>.***********.</row>
+      <row>.***********.</row>
+      <row>.............</row>
+    </bitmap>
+    <bitmap name="lance">
+      <row>......*......</row>
+      <row>.....***.....</row>
+      <row>....**d**....</row>
+      <row>....*d***....</row>
+      <row>....**d**....</row>
+      <row>.....***.....</row>
+      <row>......*......</row>
+      <row>.....***.....</row>
+      <row>.....***.....</row>
+      <row>....*****....</row>
+      <row>...*******...</row>
+      <row>..*********..</row>
+      <row>.............</row>
+    </bitmap>
+    <bitmap name="footman">
+      <row>.............</row>
+      <row>.............</row>
+      <row>.....***.....</row>
+      <row>....*****....</row>
+      <row>....*****....</row>
+      <row>.....***.....</row>
+      <row>....*****....</row>
+      <row>...*******...</row>
+      <row>....*****....</row>
+      <row>....*****....</row>
+      <row>...*******...</row>
+      <row>..*********..</row>
+      <row>.............</row>
+    </bitmap>
+    <bitmap name="heldmark" style="cursor">
+      <row>....*****....</row>
+      <row>..**.....**..</row>
+      <row>.*.........*.</row>
+      <row>.*.........*.</row>
+      <row>*...........*</row>
+      <row>*...........*</row>
+      <row>*...........*</row>
+      <row>*...........*</row>
+      <row>*...........*</row>
+      <row>.*.........*.</row>
+      <row>.*.........*.</row>
+      <row>..**.....**..</row>
+      <row>....*****....</row>
+      <scale>5</scale>
+    </bitmap>
+    <bitmap name="lastmark">
+      <row>**......**</row>
+      <row>*........*</row>
+      <row>..........</row>
+      <row>..........</row>
+      <row>..........</row>
+      <row>..........</row>
+      <row>..........</row>
+      <row>..........</row>
+      <row>*........*</row>
+      <row>**......**</row>
+      <scale>6</scale>
+      <color>orange</color>
+    </bitmap>
+    <bitmap name="cursor-free" style="cursor">
+      <row>**********</row>
+      <row>*........*</row>
+      <row>*........*</row>
+      <row>*........*</row>
+      <row>*........*</row>
+      <row>*........*</row>
+      <row>*........*</row>
+      <row>*........*</row>
+      <row>*........*</row>
+      <row>**********</row>
+    </bitmap>
+    <bitmap name="cursor-held" style="cursor">
+      <row>**********</row>
+      <row>**********</row>
+      <row>**......**</row>
+      <row>**......**</row>
+      <row>**......**</row>
+      <row>**......**</row>
+      <row>**......**</row>
+      <row>**......**</row>
+      <row>**********</row>
+      <row>**********</row>
+    </bitmap>
+  </pictures>
+</game>

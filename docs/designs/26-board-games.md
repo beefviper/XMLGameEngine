@@ -13,6 +13,8 @@ Turn games on cells. Maps of cells already knew which piece is where; missing we
 - **Forced capture and runs of jumps are built in,** since legality must be known before a press can be refused.
 - **Promotion ends the move** (American checkers). `<promote>` names a row, so each side writes its own.
 - **Live number `moves`**, so "no move on your turn loses" is an ordinary condition.
+- **Sliding pieces** (Crownfall, chess-like): `<slide>` is a step again and again until a piece or the edge stops it, the same meaning `<slide>` has as a cells command. Taking by landing, not by going over, is `class=` on a `<step>` or `<slide>`: it may end on a piece of that class. A pawn's "straight only onto empty, slanted only to take" is not said; Crownfall's footmen step either way and take on the slant, which needs no further word.
+- **No check.** A crown can be taken, and taking it wins: chess's check and its "no move into check" would need every move tried against every answer, and the game is as clear without. "Stuck loses" stays, as in Checkers, so the computer's search and the rules agree.
 
 ## The picker
 

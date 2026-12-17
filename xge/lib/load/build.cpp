@@ -526,7 +526,7 @@ namespace xge
 			Object::MoveSet set;
 			if (!writtenSet.sprite.empty()) { set.look = lookNamed(writtenSet.sprite, "<moves"); }
 			set.forced = writtenSet.forced;
-			for (const WrittenObject::WrittenPieceMove& move : writtenSet.moves) { set.moves.push_back({ move.jump, move.objClass, move.x, move.y }); }
+			for (const WrittenObject::WrittenPieceMove& move : writtenSet.moves) { set.moves.push_back({ move.jump, move.slide, move.objClass, move.x, move.y }); }
 			if (!writtenSet.promote.empty()) { set.promoteLook = lookNamed(writtenSet.promote, "<moves> > <promote"); }
 			set.promoteRow = writtenSet.promoteRow;
 			for (const WrittenObject::WrittenMoveSet::WrittenFlank& flank : writtenSet.flanks) { set.flanks.push_back({ flank.objClass, flank.straight }); }

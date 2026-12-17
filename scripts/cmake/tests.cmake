@@ -93,6 +93,7 @@ add_executable(xgetest
 	"xge/tests/games/test_tinrow.cpp"
 	"xge/tests/games/test_belfry.cpp"
 	"xge/tests/games/test_tumblers.cpp"
+	"xge/tests/games/test_crownfall.cpp"
 	"xge/tests/games/test_sunwell.cpp"
 	"xge/tests/games/test_homefold.cpp"
 	"xge/tests/games/test_mowline.cpp"

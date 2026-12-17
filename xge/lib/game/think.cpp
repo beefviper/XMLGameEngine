@@ -448,6 +448,7 @@ namespace xge
 					return putting;
 				}
 				std::vector<Move> jumping;
+				std::vector<Move> taking;
 				std::vector<Move> stepping;
 				bool forced = false;
 				for (std::size_t i = 0; i < pieces.size(); ++i)
@@ -464,14 +465,31 @@ namespace xge
 					jumps(i, start, jumping);
 					for (const Object::PieceMove& move : set->moves)
 					{
-						if (move.jump || !empty(piece.column + move.x, piece.row + move.y)) { continue; }
-						Move step = start;
-						step.cells.emplace_back(piece.column + move.x, piece.row + move.y);
-						if (set->promoteLook && piece.row + move.y == set->promoteRow) { step.look = *set->promoteLook; }
-						stepping.push_back(std::move(step));
+						if (move.jump) { continue; }
+						// A step, or a slide a cell at a time, to each empty
+						// cell, and onto a piece it may take where it stops
+						// (taking first, so the search looks at those first).
+						for (int column = piece.column + move.x, row = piece.row + move.y; onBoard(column, row); column += move.x, row += move.y)
+						{
+							const int there = at(column, row);
+							const bool takes = there != 0 && !move.objClass.empty() && pieces[static_cast<std::size_t>(there - 1)].object->objClass == move.objClass.str();
+							if (there != 0 && !takes) { break; }
+							Move step = start;
+							step.cells.emplace_back(column, row);
+							if (set->promoteLook && row == set->promoteRow) { step.look = *set->promoteLook; }
+							if (takes)
+							{
+								step.taken.push_back(static_cast<std::size_t>(there - 1));
+								taking.push_back(std::move(step));
+								break;
+							}
+							stepping.push_back(std::move(step));
+							if (!move.slide) { break; }
+						}
 					}
 				}
 				if (forced && !jumping.empty()) { return jumping; }
+				jumping.insert(jumping.end(), taking.begin(), taking.end());
 				jumping.insert(jumping.end(), stepping.begin(), stepping.end());
 				return jumping;
 			}

@@ -23,6 +23,7 @@ Checkers' red pieces:
 ```
 
 - **`<moves>`** come after `<joins>`. A `<step>` goes to the empty cell that many cells across and down (`<y>` grows down the board). A `<jump class="white">` goes over a piece of that class into the empty cell beyond, and takes it.
+- **`<slide>`** steps that way again and again: to any empty cell before a piece or the edge stops it (Crownfall's towers, lances and sage). **`class=` on a `<step>` or `<slide>`** lets it end on a piece of that class too, taking it: `<slide class="silver"><x>0</x><y>-1</y></slide>`.
 - **One set per look**: `<moves sprite="king">` while it shows that look, the plain `<moves>` otherwise.
 - **`<forced />`** first: while any piece of its class can jump, it may only jump.
 - **A run of jumps**: a piece that has jumped and can jump again must.

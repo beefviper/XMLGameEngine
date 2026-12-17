@@ -711,7 +711,8 @@ namespace xge
 		struct WrittenPieceMove
 		{
 			bool jump{ false };
-			std::string objClass;   // a jump's: what it may go over
+			bool slide{ false };    // <slide>: on along the way until blocked
+			std::string objClass;   // a jump's: what it may go over; a step's or slide's: what it may take
 			int x{};
 			int y{};
 		};
@@ -1537,9 +1538,15 @@ namespace xge
 			Name objClass;
 			bool straight{ false };
 		};
+		// <step>, <jump> or <slide>: x and y the cells a step goes. A jump
+		// goes over a piece of objClass into the cell beyond, taking it; a
+		// slide goes on along the way, a cell at a time, until a piece or the
+		// edge stops it. A step or slide with an objClass may end on a piece
+		// of that class, taking it.
 		struct PieceMove
 		{
 			bool jump{ false };
+			bool slide{ false };
 			Name objClass;
 			int x{};
 			int y{};
