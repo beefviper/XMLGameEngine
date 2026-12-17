@@ -373,7 +373,7 @@ namespace xge
 			const XmlText::Node& node = written.node(index);
 			if (!node.parent && node.kind == XmlText::Node::Kind::Comment) { addComment(nullptr, index); }
 		}
-		addElement(nullptr, written.root(), place);
+		addElement(nullptr, written.root(), place, false);
 
 		if (first)
 		{
@@ -415,17 +415,18 @@ namespace xge
 		}
 	}
 
-	void FileTree::addElement(QTreeWidgetItem* parent, std::size_t index, SchemaPlace place)
+	void FileTree::addElement(QTreeWidgetItem* parent, std::size_t index, SchemaPlace place, bool listed)
 	{
 		const XmlText::Node& node = written.node(index);
 		auto* item = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(tree);
 		const QString key = placeKey(written.pathOf(index));
 		// Named, it goes by its name as well as its tag: a list of variables
-		// or objects reads by what each is.
+		// or objects reads by what each is. One of its kind (the window)
+		// needs no name to be told apart: its name is on its first row.
 		QString label = qtext(node.name);
 		for (const auto& attribute : node.attributes)
 		{
-			if (attribute.name == "name") { label += QStringLiteral("  ") + qtext(attribute.value); }
+			if (attribute.name == "name" && listed) { label += QStringLiteral("  ") + qtext(attribute.value); }
 		}
 		item->setText(0, label);
 		item->setData(0, kNodeRole, static_cast<qulonglong>(index));
@@ -481,13 +482,23 @@ namespace xge
 		}
 
 		if (!holdsElements) { return; }
+		// Which of its elements may come more than once: those are a list.
+		const std::vector<SchemaGuide::Child> kinds = place ? guide.children(place) : std::vector<SchemaGuide::Child>{};
+		const auto isListed = [&](SchemaPlace inner)
+			{
+				for (const auto& kind : kinds) { if (kind.place == inner) { return kind.most != 1; } }
+				return true;
+			};
 		for (const std::size_t child : node.children)
 		{
 			const XmlText::Node& inner = written.node(child);
 			switch (inner.kind)
 			{
 			case XmlText::Node::Kind::Element:
-				addElement(item, child, place ? guide.child(place, inner.name) : SchemaPlace{});
+			{
+				const SchemaPlace innerPlace = place ? guide.child(place, inner.name) : SchemaPlace{};
+				addElement(item, child, innerPlace, !innerPlace || isListed(innerPlace));
+			}
 				break;
 			case XmlText::Node::Kind::Comment:
 				addComment(item, child);

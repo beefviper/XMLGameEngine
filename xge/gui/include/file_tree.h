@@ -82,7 +82,8 @@ namespace xge
 		std::size_t savedAt = 0;
 
 		void fill();
-		void addElement(QTreeWidgetItem* parent, std::size_t index, SchemaPlace place);
+		// `listed`: it may come more than once where it is, so it shows its name.
+		void addElement(QTreeWidgetItem* parent, std::size_t index, SchemaPlace place, bool listed);
 		void addComment(QTreeWidgetItem* parent, std::size_t index);
 		void showProblem(const QString& problem);
 
