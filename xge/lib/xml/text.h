@@ -95,13 +95,14 @@ namespace xge
 		std::string written(std::size_t index) const;
 
 		static std::string escaped(const std::string& value, bool inAttribute);
+		// The white space one level of the file is indented by.
+		std::string indentUnit() const;
 
 	private:
 		bool replace(std::size_t from, std::size_t to, const std::string& with);
 		// The white space a node's line starts with, when only white space
 		// comes before it on its line; else "".
 		std::string indentOf(std::size_t index) const;
-		std::string indentUnit() const;
 		std::string newline() const;
 		std::size_t lineStart(std::size_t at) const;
 		std::vector<std::size_t> topLevel;

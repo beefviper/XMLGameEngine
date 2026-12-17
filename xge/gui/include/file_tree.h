@@ -17,6 +17,7 @@
 
 class QLabel;
 class QTreeWidget;
+class QPoint;
 class QTreeWidgetItem;
 
 namespace xge
@@ -87,5 +88,18 @@ namespace xge
 		void commit(std::size_t node, int row, const QString& attribute, const QString& value);
 		void changed();
 		void goTo(std::size_t entry);
+
+		// The right-click menu: what may be added to the row's element, and
+		// duplicate, move and delete.
+		void showMenu(const QPoint& point);
+		SchemaPlace placeOf(std::size_t element) const;
+		// A new element as the schema wants it: its required attributes and
+		// parts, each with a first value.
+		std::string skeleton(SchemaPlace place, int depth) const;
+		void addChild(std::size_t parent, SchemaPlace place);
+		// After the next fill, this element (by its place among its parent's
+		// elements) is chosen and shown.
+		void choose(std::size_t parent, std::size_t nth);
+		QString chosenAfterFill;
 	};
 }

@@ -111,7 +111,7 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
     - [x] **b. The file as it is written (M).** An editable copy of the file's text that changes only what is edited: comments, spacing and attribute order stay, so a saved file differs from the old one only by the edit. **Check:** every shipped game read and written back is byte for byte the same; each kind of edit tested. Done: `SchemaGuide` (`load/xsd.h`) and `XmlText` (`xml/text.h`).
     - [x] **c. The tree (M).** Every element, attribute, text and comment of the file in the tree, as written, with the documentation as a tip; the running objects' live values move to a tab of their own.
     - [x] **d. Editing (M).** Each value by its kind: a check box, a dropdown, a number box, a text box; each edit reloads the game, undo and redo, Save writes the file, a mark while unsaved.
-    - [ ] **e. Adding and taking away (M).** A right click offers the children and attributes that may still go there, in the schema's order and with what they need filled in; delete, duplicate, move up and down.
+    - [x] **e. Adding and taking away (M).** A right click offers the children and attributes that may still go there, in the schema's order and with what they need filled in; delete, duplicate, move up and down.
     - [ ] **f. Names to pick from (S).** A dropdown of the file's own names where an attribute names one: objects, classes, looks, sounds, states.
   - [ ] **5. A frame-time readout (S).** Step, draw and paint times beside the frame rate, to find why the Qt window is slow and uneven on Windows (the backlog's note).
 - **Check:** each step's behaviour driven in the cloud under `xvfb-run` and a picture of the window; the author's look on Windows.

@@ -17,6 +17,7 @@
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMenu>
 #include <QMessageBox>
 #include <QSaveFile>
 #include <QScrollBar>
@@ -28,6 +29,7 @@
 #include <QTreeWidgetItemIterator>
 #include <QVBoxLayout>
 
+#include <algorithm>
 #include <filesystem>
 #include <functional>
 #include <limits>
@@ -226,6 +228,9 @@ namespace xge
 				if (column == 0 && (item->flags() & Qt::ItemIsEditable)) { tree->editItem(item, 1); }
 			});
 
+		tree->setContextMenuPolicy(Qt::CustomContextMenu);
+		connect(tree, &QTreeWidget::customContextMenuRequested, this, &FileTree::showMenu);
+
 		connect(tree, &QTreeWidget::itemChanged, this, [this](QTreeWidgetItem* item, int column)
 			{
 				if (column != 1 || !(item->flags() & Qt::ItemIsUserCheckable)) { return; }
@@ -335,13 +340,19 @@ namespace xge
 			tree->expandItem(tree->topLevelItem(tree->topLevelItemCount() - 1));
 			return;
 		}
+		const QString shown = std::exchange(chosenAfterFill, QString());
 		for (QTreeWidgetItemIterator it(tree); *it; ++it)
 		{
 			const QString key = (*it)->data(0, kPlaceRole).toString();
 			if (opened.contains(key)) { (*it)->setExpanded(true); }
-			if (key == chosen) { tree->setCurrentItem(*it); }
+			if (key == (shown.isEmpty() ? chosen : shown)) { tree->setCurrentItem(*it); }
 		}
 		tree->verticalScrollBar()->setValue(scrolled);
+		if (!shown.isEmpty() && tree->currentItem())
+		{
+			tree->currentItem()->setExpanded(true);
+			tree->scrollToItem(tree->currentItem());
+		}
 	}
 
 	void FileTree::addComment(QTreeWidgetItem* parent, std::size_t index)
@@ -369,7 +380,14 @@ namespace xge
 		const XmlText::Node& node = written.node(index);
 		auto* item = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(tree);
 		const QString key = placeKey(written.pathOf(index));
-		item->setText(0, qtext(node.name));
+		// Named, it goes by its name as well as its tag: a list of variables
+		// or objects reads by what each is.
+		QString label = qtext(node.name);
+		for (const auto& attribute : node.attributes)
+		{
+			if (attribute.name == "name") { label += QStringLiteral("  ") + qtext(attribute.value); }
+		}
+		item->setText(0, label);
 		item->setData(0, kNodeRole, static_cast<qulonglong>(index));
 		item->setData(0, kRowRole, static_cast<int>(Row::Element));
 		item->setData(0, kPlaceRole, key);
@@ -391,15 +409,13 @@ namespace xge
 		}
 		else
 		{
-			// Elements: the row sums it up by its name, or else its only attribute.
-			for (const auto& attribute : node.attributes)
+			// Elements: the row sums it up by its only attribute, when that is
+			// not the name it already shows.
+			if (node.attributes.size() == 1 && node.attributes.front().name != "name")
 			{
-				if (attribute.name == "name" || node.attributes.size() == 1)
-				{
-					item->setText(1, qtext(attribute.value));
-					item->setForeground(1, kSummaryColor);
-					break;
-				}
+				const auto& only = node.attributes.front();
+				item->setText(1, qtext(only.name) + QStringLiteral(" ") + qtext(only.value));
+				item->setForeground(1, kSummaryColor);
 			}
 		}
 
@@ -516,5 +532,230 @@ namespace xge
 		savedAt = at;
 		emit stateChanged();
 		return true;
+	}
+
+	SchemaPlace FileTree::placeOf(std::size_t element) const
+	{
+		if (!guided) { return {}; }
+		std::vector<std::size_t> chain;
+		for (std::optional<std::size_t> link = element; link; link = written.node(*link).parent) { chain.push_back(*link); }
+		SchemaPlace place = guide.root();
+		if (!place || guide.name(place) != written.node(chain.back()).name) { return {}; }
+		for (auto it = chain.rbegin() + 1; it != chain.rend() && place; ++it)
+		{
+			place = guide.child(place, written.node(*it).name);
+		}
+		return place;
+	}
+
+	namespace
+	{
+		std::string firstValue(const SchemaValue& value)
+		{
+			switch (value.kind)
+			{
+			case SchemaValue::Kind::Words: return value.words.empty() ? std::string{} : value.words.front();
+			case SchemaValue::Kind::YesNo: return "false";
+			case SchemaValue::Kind::Whole:
+			case SchemaValue::Kind::Number: return "0";
+			case SchemaValue::Kind::Name: return "name";
+			case SchemaValue::Kind::Text:
+			case SchemaValue::Kind::None: break;
+			}
+			return {};
+		}
+	}
+
+	std::string FileTree::skeleton(SchemaPlace place, int depth) const
+	{
+		const std::string name = guide.name(place);
+		std::string open = "<" + name;
+		for (const auto& attribute : guide.attributes(place))
+		{
+			if (attribute.required) { open += " " + attribute.name + "=\"" + XmlText::escaped(firstValue(attribute.value), true) + "\""; }
+		}
+
+		std::string inner;
+		if (depth < 4)
+		{
+			for (const auto& child : guide.children(place))
+			{
+				for (int i = 0; i < child.fewest; ++i)
+				{
+					std::string lines = skeleton(child.place, depth + 1);
+					std::string indented;
+					for (const char c : lines) { indented += c; if (c == '\n') { indented += written.indentUnit(); } }
+					inner += "\n" + written.indentUnit() + indented;
+				}
+			}
+		}
+		if (!inner.empty()) { return open + ">" + inner + "\n</" + name + ">"; }
+
+		const SchemaValue text = guide.text(place);
+		// A value that may be written with tags is a number most often.
+		const std::string value = text.orElements ? std::string("0") : firstValue(text);
+		if (!value.empty()) { return open + ">" + XmlText::escaped(value, false) + "</" + name + ">"; }
+		return open + " />";
+	}
+
+	void FileTree::choose(std::size_t parent, std::size_t nth)
+	{
+		const std::vector<std::size_t> path = written.pathOf(parent);
+		chosenAfterFill = QString();
+		// Worked out once the text is read again, from the parent's place.
+		const std::optional<std::size_t> after = written.at(path);
+		if (!after) { return; }
+		const std::vector<std::size_t> inner = written.elements(*after);
+		if (nth < inner.size()) { chosenAfterFill = placeKey(written.pathOf(inner[nth])); }
+		else { chosenAfterFill = placeKey(path); }
+	}
+
+	void FileTree::addChild(std::size_t parent, SchemaPlace place)
+	{
+		// In the schema's order: before the first element the schema puts
+		// after it.
+		const SchemaPlace parentPlace = placeOf(parent);
+		const std::vector<SchemaGuide::Child> order = guide.children(parentPlace);
+		const auto rank = [&](const std::string& name)
+			{
+				for (std::size_t i = 0; i < order.size(); ++i) { if (guide.name(order[i].place) == name) { return i; } }
+				return order.size();
+			};
+		const std::size_t mine = rank(guide.name(place));
+		const std::vector<std::size_t> inner = written.elements(parent);
+		std::size_t nth = inner.size();
+		for (std::size_t i = 0; i < inner.size(); ++i)
+		{
+			if (rank(written.node(inner[i]).name) > mine) { nth = i; break; }
+		}
+
+		const std::vector<std::size_t> parentPath = written.pathOf(parent);
+		const std::optional<std::size_t> before = nth < inner.size() ? std::optional<std::size_t>(inner[nth]) : std::nullopt;
+		if (!written.insert(parent, before, skeleton(place, 0)))
+		{
+			QMessageBox::warning(this, tr("Cannot add that"), qtext(written.error()));
+			return;
+		}
+		if (const auto again = written.at(parentPath)) { choose(*again, nth); }
+		changed();
+	}
+
+	void FileTree::showMenu(const QPoint& point)
+	{
+		QTreeWidgetItem* item = tree->itemAt(point);
+		if (!item) { return; }
+		const Row row = static_cast<Row>(item->data(0, kRowRole).toInt());
+		const std::size_t node = item->data(0, kNodeRole).toULongLong();
+		QMenu menu(this);
+
+		if (row == Row::Attribute)
+		{
+			const QString attribute = item->data(0, kAttributeRole).toString();
+			menu.addAction(tr("Delete %1").arg(attribute), this, [this, node, attribute]
+				{
+					choose(node, std::numeric_limits<std::size_t>::max());
+					if (written.removeAttribute(node, attribute.toStdString())) { changed(); }
+				});
+			menu.exec(tree->viewport()->mapToGlobal(point));
+			return;
+		}
+
+		const XmlText::Node& chosen = written.node(node);
+		const std::optional<std::size_t> parent = chosen.parent;
+
+		if (row == Row::Element)
+		{
+			const SchemaPlace place = placeOf(node);
+			if (place)
+			{
+				// What may still go in: an element not yet at its most, an
+				// attribute not yet given.
+				QMenu* elements = menu.addMenu(tr("Add element"));
+				for (const auto& child : guide.children(place))
+				{
+					const std::string name = guide.name(child.place);
+					int count = 0;
+					for (const std::size_t inner : written.elements(node)) { count += written.node(inner).name == name ? 1 : 0; }
+					if (child.most >= 0 && count >= child.most) { continue; }
+					QAction* add = elements->addAction(qtext(name), this, [this, node, child] { addChild(node, child.place); });
+					const std::string documentation = guide.documentation(child.place);
+					add->setToolTip(qtext(documentation.substr(0, 300)));
+				}
+				elements->setToolTipsVisible(true);
+				elements->setEnabled(!elements->isEmpty());
+
+				QMenu* attributes = menu.addMenu(tr("Add attribute"));
+				for (const auto& attribute : guide.attributes(place))
+				{
+					bool given = false;
+					for (const auto& has : chosen.attributes) { given = given || has.name == attribute.name; }
+					if (given) { continue; }
+					QAction* add = attributes->addAction(qtext(attribute.name), this, [this, node, attribute]
+						{
+							choose(node, std::numeric_limits<std::size_t>::max());
+							if (written.setAttribute(node, attribute.name, firstValue(attribute.value))) { changed(); }
+						});
+					add->setToolTip(qtext(attribute.documentation.substr(0, 300)));
+				}
+				attributes->setToolTipsVisible(true);
+				attributes->setEnabled(!attributes->isEmpty());
+			}
+			menu.addAction(tr("Add comment"), this, [this, node]
+				{
+					const std::size_t count = written.elements(node).size();
+					if (!written.insert(node, std::nullopt, "<!--  -->")) { return; }
+					choose(node, count);
+					changed();
+				});
+			menu.addSeparator();
+		}
+
+		if (parent && row != Row::Text)
+		{
+			const std::vector<std::size_t> siblings = written.elements(*parent);
+			const auto place = std::find(siblings.begin(), siblings.end(), node);
+			const std::size_t nth = static_cast<std::size_t>(place - siblings.begin());
+			const bool isElement = place != siblings.end();
+			if (isElement)
+			{
+				const SchemaPlace own = placeOf(node);
+				int count = 0;
+				for (const std::size_t sibling : siblings) { count += written.node(sibling).name == chosen.name ? 1 : 0; }
+				int most = -1;
+				for (const auto& child : guide.children(placeOf(*parent))) { if (child.place == own) { most = child.most; } }
+				QAction* copy = menu.addAction(tr("Duplicate"), this, [this, node, parentNode = *parent, nth]
+					{
+						const std::vector<std::size_t> path = written.pathOf(parentNode);
+						if (!written.duplicate(node)) { return; }
+						if (const auto again = written.at(path)) { choose(*again, nth + 1); }
+						changed();
+					});
+				copy->setEnabled(!own || most < 0 || count < most);
+				QAction* up = menu.addAction(tr("Move up"), this, [this, node, parentNode = *parent, nth]
+					{
+						const std::vector<std::size_t> path = written.pathOf(parentNode);
+						if (!written.move(node, -1)) { return; }
+						if (const auto again = written.at(path)) { choose(*again, nth - 1); }
+						changed();
+					});
+				up->setEnabled(nth > 0);
+				QAction* down = menu.addAction(tr("Move down"), this, [this, node, parentNode = *parent, nth]
+					{
+						const std::vector<std::size_t> path = written.pathOf(parentNode);
+						if (!written.move(node, 1)) { return; }
+						if (const auto again = written.at(path)) { choose(*again, nth + 1); }
+						changed();
+					});
+				down->setEnabled(nth + 1 < siblings.size());
+				menu.addSeparator();
+			}
+			menu.addAction(tr("Delete"), this, [this, node, parentNode = *parent]
+				{
+					choose(parentNode, std::numeric_limits<std::size_t>::max());
+					if (written.remove(node)) { changed(); }
+				});
+		}
+
+		if (!menu.isEmpty()) { menu.exec(tree->viewport()->mapToGlobal(point)); }
 	}
 }
