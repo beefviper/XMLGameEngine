@@ -63,6 +63,7 @@ The tables list only keys beyond that.
 | Game | Keys | Shows |
 |---|---|---|
 | `scaffold` | A/D walk, W/S climb, Space jumps | an original climbing game: a goat kicking tyres down sloping planks, ladders, a brazier spitting embers, a kitten to fetch; `windows-cpp` and `web-js` write it out |
+| `ravine` | A/D run, Space jumps and lets go | an original swinging game: three ropes that [`<sway>`](pictures.md#turning-about-a-pivot) about their tops, a knot (pixel collisions, one `<solid char>`) that [`<carry>`s](commands.md#touching) the explorer round with the rope, and its `<drop />` flinging it off at the knot's speed to the next rope or the far cliff |
 | `cellarpests` | A/D walk, W or Space jumps; title 1 one player, 2 for Bess on the arrows | an original pest-bumping game for one or two: a knock through a shelf, [`<poses>`](pictures.md#poses-mirror-grip-and-blinking), a window [`<scale>`](format.md#window), [palette swaps](format.md#palette-swap), six phases; `windows-cpp` and `web-js` write it out |
 | `vinerun` | A/D run, Space jumps, W/S climb | an original explorer game: screens built from [pieces](objects.md#pieces-and-from), stone wheels, mud, hippos, four relics; `windows-cpp` and `web-js` write it out |
 | `robothalls` | W A S D walk and face, Space fires | an original robot-maze shooter: rooms as [maps](maps.md), robots that line up and fire, a warden that cannot be shot; `windows-cpp` and `web-js` write it out |

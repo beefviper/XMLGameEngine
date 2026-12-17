@@ -447,6 +447,20 @@ namespace xge
 						}
 					}
 
+					// A sway: there and back by itself, a sine of its age, so
+					// still at both ends and fastest through the middle.
+					if (Object::Sway* sway = rules.parts().sways.find(object.id))
+					{
+						sway->age += seconds;
+						const float pi = 3.14159265358979323846f;
+						float now = std::fmod(startOf(rules.parts(), object).heading + sway->degrees * std::sin(2.0f * pi * sway->age / sway->seconds), 360.0f);
+						if (now < 0.0f) { now += 360.0f; }
+						object.turning.spin = turnBetween(object.heading, now);
+						object.turning.spinOver = t;
+						object.heading = now;
+						object.showHeading();
+					}
+
 					for (const auto& [action, thrust] : drive.thrustAhead)
 					{
 						if (burnFuel(thrust.second))
@@ -593,7 +607,18 @@ namespace xge
 				{
 					if (Object* item = named(objects, carry->what))
 					{
-						item->position = carrier.position + carry->offset;
+						if (carrier.turning.hasHeading)
+						{
+							// Round its pivot as it turns, going as fast as
+							// that point of it: let go, it flies off so.
+							const Vector2f middle = carrier.pivotOnScreen() + turnedBy(carry->fromPivot, carrier.heading - carry->heading);
+							item->position = middle - sizeOf(*item) * 0.5f;
+							item->velocity = carrier.velocityAt(middle);
+						}
+						else
+						{
+							item->position = carrier.position + carry->offset;
+						}
 					}
 				}
 

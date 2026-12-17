@@ -345,6 +345,13 @@ A `<pivot>` is the point of the drawing the object turns about; its `<position>`
 - **The stroke is eased**, as half a wave: from still, fastest half way, still at the end. Pinball's 60 degrees in six frames turns 4, 11, 15, 15, 11, 4.
 - **The turn is swept** through the frame with every other move, so a touch is found where the flipper first meets the ball, however fast. Only a swing is swept; a `<turn>` or `<set>` of the heading jumps.
 - **A turning thing lends the speed of the point that touches**: a [`<knock>`](collisions.md#knocks) off the tip goes faster than off the hinge.
+- **`<sway>`** turns it back and forth by itself, `<degrees>` either side of its starting heading, there and back every `<seconds>`: still at the ends, fastest through the middle, as Ravine's ropes. A reset starts it again.
+
+```xml
+<heading>0</heading>
+<pivot><x>6</x><y>0</y></pivot>                       <!-- the top of the rope -->
+<sway><degrees>35</degrees><seconds>2.4</seconds></sway>
+```
 
 ## Light and dark
 

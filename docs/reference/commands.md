@@ -87,7 +87,7 @@ An object out of play does nothing when its action is pressed or triggered; lett
 | `<wrap />` | once wholly off a screen edge, put back in from the opposite one |
 | `<through />` | a refused [cell](maps.md#cells) step is made anyway; the two share the cell |
 | `<ride />` | lent the other's velocity this frame (a duckling on a log) |
-| `<carry />` | picks up what it touched and takes it along until a `<drop />`; one at a time |
+| `<carry />` | picks up what it touched and takes it along until a `<drop />`; one at a time. A carrier with a `<heading>` takes it round its [pivot](pictures.md#turning-about-a-pivot) as it turns, as fast as that point goes, and a `<drop />` lets it fly off so, in the air until a `<land />` |
 | `<drop />` | puts down what it carries; on a [picker](boards.md#the-picker) (a [hand](cards.md#holders) too), puts back |
 | `<hole>4<rough>0.5</rough></hole>` | cuts a round hole in its own picture where it was struck; a reset mends it. Lines, polygons or a plain bitmap only |
 

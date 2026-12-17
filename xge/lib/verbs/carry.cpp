@@ -38,6 +38,8 @@ namespace xge
 		Object::Carry& carry = parts.give(parts.carries, object.id);
 		carry.what = item.name;
 		carry.offset = item.position - object.position;
+		carry.fromPivot = middleOf(item) - object.pivotOnScreen();
+		carry.heading = object.heading;
 	}
 
 	static bool runCarry(const CmdCarry&, const Doer& doer)

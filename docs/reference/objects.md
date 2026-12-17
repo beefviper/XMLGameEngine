@@ -25,6 +25,7 @@ An object is anything drawn, moved or touched. `name` is required; `class` is op
 | `<velocity>` | pixels a second, `<x>` and `<y>`; a half left out is 0 |
 | `<acceleration>` | pixels a second gained each second: gravity is a `<y>`. `<stop />` takes it away, a reset gives it back |
 | `<heading>` | degrees clockwise from straight up. Lets `<turn>`, `<thrust>`, `<swing>` work, and turns the picture. `update="live"`: [follows](format.md#live-numbers-of-an-object) what it reads |
+| `<sway>` | `<degrees>` and `<seconds>`: turns back and forth about its [pivot](pictures.md#turning-about-a-pivot) by itself, a rope or a lamp on a chain. Needs a `<heading>` |
 | `<pivot>` | the point the picture turns about ([turning about a pivot](pictures.md#turning-about-a-pivot)); the position is then where that point sits |
 | `<drag>` | a half-life: the seconds it takes to lose half its speed (`0.57` in Void Drift); 0 or more, 0 is at once |
 | `<friction>` | 0 or more: how much a still surface holds it back, and what brings it to [rest](collisions.md#knocks) |

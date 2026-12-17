@@ -3405,6 +3405,17 @@
           <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
         </xs:complexType>
       </xs:element>
+      <xs:element name="sway" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[turns back and forth about its pivot by itself, <degrees> either side of its starting heading, there and back every <seconds>: still at the ends, fastest through the middle (a rope, a lamp on a chain); needs a <heading>]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="degrees" type="valueType" />
+            <xs:element name="seconds" type="valueType" />
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
       <xs:choice minOccurs="0">
         <xs:element name="waiting" type="emptyType">
           <xs:annotation>

@@ -743,6 +743,14 @@ namespace xge
 			field.drawingColor = colorFromName(written.drawing);
 			field.fuseColor = colorFromName(written.fuse);
 		}
+		if (writtenObject.sway)
+		{
+			if (!object.turning.hasHeading) { throw std::runtime_error(where + " > <sway>: it turns its heading, so give the object a <heading>"); }
+			Object::Sway& sway = parts->sways.add(object.id, parts->orderOf(object.id), {});
+			sway.degrees = evaluate(writtenObject.sway->degrees, where + " > <sway> > <degrees>");
+			sway.seconds = evaluate(writtenObject.sway->seconds, where + " > <sway> > <seconds>");
+			if (!(sway.seconds > 0.0f)) { throw std::runtime_error(where + " > <sway> > <seconds>: a sway takes some time; give more than 0"); }
+		}
 		if (writtenObject.rider)
 		{
 			Object::Rider& rider = parts->riders.add(object.id, parts->orderOf(object.id), {});

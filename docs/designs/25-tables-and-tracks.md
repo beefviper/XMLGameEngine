@@ -27,6 +27,7 @@
 - **How far, not where to:** the start is not written, so neither is the end. `<degrees>` and `<seconds>`, since `<value>` is an operation's operand and hops already say `<seconds>`.
 - **Clockwise and counterclockwise,** never left and right, for `<turn>` and `<swing>`.
 - **Thick lines are round-ended bars** of true width; square stamps left a ledge a ball balanced on.
+- **Ropes sway by themselves** (Ravine): `<sway><degrees><seconds>`, the heading a sine of the time, as the ropes of the swinging games of the time swung whatever the player did. Rejected: a physical pendulum the player pumps (another class of game), and a live heading reading a clock (no clock value, and the rope's spin would be lost). **Hanging on is `<carry />`**: a carrier with a heading takes what it carries round its pivot, at that point's speed, so `<drop />` is letting go and the flight follows from the knot's speed. No `<hang>` verb.
 - Not added yet: ball spin, angular mass for free spinners, rolling apart from sliding, a `<launch>` word, a `<rest>` heading for a swing.
 
 ## The games

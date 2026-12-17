@@ -1514,6 +1514,7 @@ namespace xge
 			// that took the acceleration away is given back above.
 			parts.drives.remove(object.id);
 			if (Object::Swing* swing = parts.swings.find(object.id)) { swing->held = false; swing->done = 0.0f; }
+			if (Object::Sway* sway = parts.sways.find(object.id)) { sway->age = 0.0f; }
 			if (Object::Picker* picker = parts.pickers.find(object.id))
 			{
 				picker->picked.clear();

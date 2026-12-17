@@ -52,6 +52,7 @@ namespace xge
 		Store<Object::Climb> climbs;
 		Store<Object::Moves> moves;
 		Store<Object::Swing> swings;
+		Store<Object::Sway> sways;
 		Store<Object::LightPast> lightPasts;
 		Store<Object::MapPlace> mapPlaces;
 		Store<Object::BoundText> boundTexts;

@@ -856,6 +856,13 @@ namespace xge
 			std::optional<WrittenValue> fuse;
 		};
 		std::optional<WrittenRider> rider;
+		// <sway>: turning back and forth about its pivot by itself.
+		struct WrittenSway
+		{
+			WrittenValue degrees;
+			WrittenValue seconds;
+		};
+		std::optional<WrittenSway> sway;
 		std::vector<WrittenTimer> timers;
 		WrittenCollisionData writtenCollisionData;
 		std::map<std::string, std::vector<WrittenCommand>> action;
@@ -1486,6 +1493,17 @@ namespace xge
 			float by{};
 			float done{};
 			bool held{ false };
+		};
+
+		// <sway>: turning back and forth by itself, `degrees` either side of
+		// the heading it started with, there and back every `seconds`, as a
+		// rope or a lamp on a chain; `age` is how long it has swayed (a reset
+		// starts it again). See playOneFrame.
+		struct Sway
+		{
+			float degrees{};
+			float seconds{};
+			float age{};
 		};
 
 		// How fast the point `at` of it is going: its velocity, and its spin
@@ -2213,10 +2231,15 @@ namespace xge
 		// (playOneFrame). `dropped` is what it last let go of: not picked up
 		// again until the two have stopped touching, so it can be walked away
 		// from. A part (Parts::carries), given by the first <carry />.
+		// A carrier with a heading takes what it carries round its pivot as
+		// it turns: `fromPivot` is the way from the pivot to the carried
+		// thing's middle when it was picked up at `heading`.
 		struct Carry
 		{
 			Name what;
 			Vector2f offset{};
+			Vector2f fromPivot{};
+			float heading{};
 			Name dropped;
 		};
 

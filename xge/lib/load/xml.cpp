@@ -1959,6 +1959,11 @@ namespace xge
 			{ "maze", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.maze = readMaze(node, where); } },
 			{ "field", readField },
 			{ "rides", readRides },
+			{ "sway", [](const XmlNode& node, WrittenObject& into, const std::string& where)
+				{
+					const std::string here = where + " > <sway>";
+					into.sway = WrittenObject::WrittenSway{ readValueOf(node, "degrees", here), readValueOf(node, "seconds", here) };
+				} },
 			{ "most", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.most = readCount(node, where); } },
 			// <waiting />: out of play until a <reveal>; <ready />, in play after
 			// all (a take of a waiting piece). <hidden />: in play, never drawn.
