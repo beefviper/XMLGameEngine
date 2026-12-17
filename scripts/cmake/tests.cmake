@@ -102,6 +102,7 @@ add_executable(xgetest
 	"xge/tests/games/test_sapper.cpp"
 	"xge/tests/games/test_wicket.cpp"
 	"xge/tests/games/test_ravine.cpp"
+	"xge/tests/games/test_hailword.cpp"
 	"xge/tests/engine/test_cells.cpp"
 	"xge/tests/engine/test_puzzles.cpp"
 	"xge/tests/games/test_hedgehop.cpp"

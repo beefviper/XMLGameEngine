@@ -49,3 +49,11 @@
 - **Chosen: a `<choose>` piece of a `<text>`**, `<by>` a value then its `<word>`s, showing the word the number picks (the first for 0; a fraction goes down; past either end the end word), live like `<number>`. The words stay in the file as elements; nothing is packed in a string.
 - Looked at: string variables (a second kind of value through the arithmetic and every command), a game-level list of words named and indexed (one more thing to name for one text), formatting in the content (`{score}`; a string to parse).
 - Open: changing the words of a `<content>` at run time other than by a `<choose>` or a look.
+
+## Typing
+
+- Need: falling words a player types away, letter by letter (Hailword), the typing games of the early home computers.
+- **A word is a part of its object**: `<words>`, one drawn at random as it comes into play, so every spawned copy has its own. Its text's `<word />` shows the letters still to type; the live number `untyped` counts them, and a condition on it melts the stone. Rejected: a `<choose>` by a random number, with the typing verb reading the object's look (a verb tied to a picture).
+- **`<letters />` binds A to Z at once**, each its own key, and the engine keeps the letter of the last key pressed. **`<type class>`** takes that letter: the word begun, else the lowest starting with it, as typing tutors did. A letter no word takes is refused, so a trigger's `<otherwise>` is the miss. Rejected: a letter number put in a variable (a key as data, and a word matched by numbers), 26 inputs (the same commands written 26 times).
+- The letters left stay where they were, so a letter is knocked off the front rather than the word sliding.
+- Open: words longer than a screen line, punctuation and lower case, a game-level word list shared by several pieces.

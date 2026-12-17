@@ -90,6 +90,7 @@
   <file>lib/verbs/deflect.cpp</file>
   <file>lib/verbs/knock.cpp</file>
   <file>lib/verbs/stick.cpp</file>
+  <file>lib/verbs/type.cpp</file>
   <file>lib/verbs/wrap.cpp</file>
   <file>lib/verbs/hole.cpp</file>
   <file>lib/verbs/ride.cpp</file>

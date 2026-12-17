@@ -64,6 +64,7 @@ namespace xge
 		moves.remove(id);
 		swings.remove(id);
 		sways.remove(id);
+		words.remove(id);
 		lightPasts.remove(id);
 		mapPlaces.remove(id);
 		boundTexts.remove(id);
@@ -108,6 +109,7 @@ namespace xge
 		copyPart(moves, from.moves, id);
 		copyPart(swings, from.swings, id);
 		copyPart(sways, from.sways, id);
+		copyPart(words, from.words, id);
 		copyPart(lightPasts, from.lightPasts, id);
 		copyPart(mapPlaces, from.mapPlaces, id);
 		copyPart(boundTexts, from.boundTexts, id);

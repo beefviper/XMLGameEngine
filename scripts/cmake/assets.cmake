@@ -90,7 +90,8 @@ set(data_xml
 	"games/descriptions/burrow.xml"
 	"games/descriptions/sapper.xml"
 	"games/descriptions/wicket.xml"
-	"games/descriptions/ravine.xml")
+	"games/descriptions/ravine.xml"
+	"games/descriptions/hailword.xml")
 
 set(data_assets
 	"games/assets/tuffy.ttf"

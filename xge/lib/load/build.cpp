@@ -743,6 +743,19 @@ namespace xge
 			field.drawingColor = colorFromName(written.drawing);
 			field.fuseColor = colorFromName(written.fuse);
 		}
+		if (!writtenObject.words.empty())
+		{
+			for (const std::string& word : writtenObject.words)
+			{
+				if (word.empty() || !std::all_of(word.begin(), word.end(), [](char c) { return c >= 'A' && c <= 'Z'; }))
+				{
+					throw std::runtime_error(where + " > <words>: '" + word + "' is not a word of the capitals A to Z, the letters a key types");
+				}
+			}
+			Object::Word& word = parts->words.add(object.id, parts->orderOf(object.id), {});
+			word.list = writtenObject.words;
+			word.draw();
+		}
 		if (writtenObject.sway)
 		{
 			if (!object.turning.hasHeading) { throw std::runtime_error(where + " > <sway>: it turns its heading, so give the object a <heading>"); }

@@ -12,6 +12,8 @@
 #include "picture/image.h"
 #include "picture/shapes.h"
 
+#include "game/random.h"
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -39,6 +41,20 @@ namespace xge
 		const long whole = std::lround(std::floor(value));
 		const long letter = ((whole % 26) + 26) % 26;
 		return std::string(1, static_cast<char>('A' + letter));
+	}
+
+	std::string Object::Word::rest() const
+	{
+		const auto keep = static_cast<std::size_t>(std::clamp(std::lround(left), 0L, static_cast<long>(word.size())));
+		return word.substr(word.size() - keep);
+	}
+
+	void Object::Word::draw()
+	{
+		if (list.empty()) { return; }
+		const auto pick = static_cast<std::size_t>(std::floor(randomBetween(0.0f, static_cast<float>(list.size()))));
+		word = list[std::min(pick, list.size() - 1)];
+		left = static_cast<float>(word.size());
 	}
 
 	std::string joinText(const std::vector<TextPiece>& pieces)
@@ -467,6 +483,14 @@ namespace xge
 			return none;
 		}
 		bool hasField(const Parts& parts, const Object& object) { return parts.fields.has(object.id); }
+		bool hasWord(const Parts& parts, const Object& object) { return parts.words.has(object.id); }
+		float& untypedNumber(Parts& parts, Object& object)
+		{
+			if (Object::Word* word = parts.words.find(object.id)) { return word->left; }
+			thread_local float none;
+			none = 0.0f;
+			return none;
+		}
 		float& claimedNumber(Parts& parts, Object& object)
 		{
 			if (Object::Field* field = parts.fields.find(object.id)) { return field->claimed; }
@@ -518,6 +542,7 @@ namespace xge
 			{ "moves", [](Parts& p, Object& o) -> float& { return movesNumber(p, o); }, true, hasMoves },
 			{ "along", [](Parts& p, Object& o) -> float& { return alongNumber(p, o); }, true, hasMoves },
 			{ "claimed", [](Parts& p, Object& o) -> float& { return claimedNumber(p, o); }, true, hasField },
+			{ "untyped", [](Parts& p, Object& o) -> float& { return untypedNumber(p, o); }, true, hasWord },
 			{ "drawing", [](Parts& p, Object& o) -> float& { return drawingNumber(p, o); }, false, isRider },
 			{ "fused", [](Parts& p, Object& o) -> float& { return fusedNumber(p, o); }, false, isRider },
 			{ "person", [](Parts& p, Object& o) -> float& { return personNumber(p, o); }, true, takesTurns },

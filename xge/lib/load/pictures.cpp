@@ -149,6 +149,15 @@ namespace xge
 				pieces.push_back(std::move(piece));
 				continue;
 			}
+			// Its own word, as typed so far: shown once the object is made
+			// (Game::relabel).
+			if (written.kind == WrittenTextPiece::Kind::Word)
+			{
+				if (!self || self->words.empty()) { throw std::runtime_error(where + " > <word />: shows the object's word, but it has no <words>"); }
+				piece.owner = self->name;
+				pieces.push_back(std::move(piece));
+				continue;
+			}
 
 			if (written.value.kind == WrittenValue::Kind::Expression)
 			{

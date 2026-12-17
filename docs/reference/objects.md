@@ -42,6 +42,7 @@ An object is anything drawn, moved or touched. `name` is required; `class` is op
 | `<waiting />` | starts out of play (not drawn, touching nothing, not counted) until a `<reveal>`. `<ready />` in a take of a waiting piece, or an inner group of a waiting one, is in play after all (the one change rule: either written replaces the other) |
 | `<hidden />` | in play but never drawn: an exit, a trigger zone |
 | `<most>` | how many [copies](#spawn-and-despawn) may be out at once |
+| `<words>` | `<word>`s it may hold, one drawn as it comes into play, for [typing](commands.md#typing) |
 | `<collisions>` | how and what it touches ([collisions](collisions.md)). Written, it is on unless it says `<off />`; `<collisions />` alone is something others touch |
 | `<actions>` | named `<action>`s that a key or a rule runs |
 | `<variables>` | its own numbers, read anywhere as `name.variable`; one written `update="live"` [follows](format.md#live-numbers-of-an-object) what it reads |

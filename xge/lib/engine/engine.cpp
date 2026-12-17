@@ -487,6 +487,7 @@ namespace xge
 			return;
 		}
 		pressedInState[index] = game.stateChangeCount();
+		game.typedLetter = key >= KeyCode::A && key <= KeyCode::Z ? static_cast<char>('A' + (static_cast<int>(key) - static_cast<int>(KeyCode::A))) : '\0';
 
 		// The commands are copied out before any runs: a command run below
 		// (<push state="paused" />, <pop />) pushes or pops the state stack.

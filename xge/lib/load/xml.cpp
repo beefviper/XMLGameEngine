@@ -80,6 +80,10 @@ namespace xge
 					piece.kind = tag == "number" ? WrittenTextPiece::Kind::Number : WrittenTextPiece::Kind::Letter;
 					piece.value = readValue(*child, where + " > <" + tag + ">");
 				}
+				else if (tag == "word")
+				{
+					piece.kind = WrittenTextPiece::Kind::Word;
+				}
 				else if (tag == "choose")
 				{
 					// <by> which, then its <word>s, the first 0.
@@ -1959,6 +1963,14 @@ namespace xge
 			{ "maze", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.maze = readMaze(node, where); } },
 			{ "field", readField },
 			{ "rides", readRides },
+			{ "words", [](const XmlNode& node, WrittenObject& into, const std::string&)
+				{
+					into.words.clear();
+					for (std::unique_ptr<XmlNode> word = node.getFirstChild(); word != nullptr; word = word->getNextSibling())
+					{
+						if (word->getName() == "word") { into.words.push_back(readText(*word)); }
+					}
+				} },
 			{ "sway", [](const XmlNode& node, WrittenObject& into, const std::string& where)
 				{
 					const std::string here = where + " > <sway>";
@@ -2948,7 +2960,7 @@ namespace xge
 		}
 
 		// The <input>s of a state's <inputs>: a key
-		// (button="a"), or several, a <button> each, or a control that points
+		// (button="a"), or several, a <button> each (<letters /> all A to Z), or a control that points
 		// (axis="mouse.x"), and the commands each one runs; and its <seat>s,
 		// each holding inputs of its own.
 		void readInputs(const XmlNode& node, const std::string& where, KeyBindings& out, int seat)
@@ -2962,7 +2974,14 @@ namespace xge
 					continue;
 				}
 				std::unique_ptr<XmlNode> commandsStart;
-				const std::vector<std::string> buttons = namesGiven(*input, "button", where + " > <input>", &commandsStart);
+				std::vector<std::string> buttons = namesGiven(*input, "button", where + " > <input>", &commandsStart);
+				// <letters />: every letter key, A to Z, each a key of its own.
+				if (commandsStart && commandsStart->getName() == "letters")
+				{
+					if (!buttons.empty()) { fail(where + " > <input>", "has <button>s and <letters />; <letters /> is every letter key already"); }
+					for (char letter = 'a'; letter <= 'z'; ++letter) { buttons.emplace_back(1, letter); }
+					commandsStart = commandsStart->getNextSibling();
+				}
 				const std::string writtenAxis = input->getAttribute("axis");
 				const std::string axis = writtenAxis.empty() ? writtenAxis : seatPad(writtenAxis, seat, where + " > <input axis=\"" + writtenAxis + "\">");
 				if (!axis.empty() && axis != writtenAxis) { out.seatPads.insert(axis); }

@@ -496,6 +496,11 @@
                   <xs:documentation>one of its words, picked by a number (0 the first), live the same way</xs:documentation>
                 </xs:annotation>
               </xs:element>
+              <xs:element name="word" type="emptyType">
+                <xs:annotation>
+                  <xs:documentation><![CDATA[the object's word (its <words>), only the letters still to type]]></xs:documentation>
+                </xs:annotation>
+              </xs:element>
             </xs:choice>
             <xs:element name="size" type="valueType" minOccurs="0">
               <xs:annotation>
@@ -688,6 +693,7 @@
               <xs:element name="number" type="valueType" />
               <xs:element name="letter" type="valueType" />
               <xs:element name="choose" type="chooseWordType" />
+              <xs:element name="word" type="emptyType" />
             </xs:choice>
             <xs:element name="size" type="valueType" minOccurs="0" />
             <xs:element name="color" type="xs:string" minOccurs="0" />
@@ -1962,6 +1968,14 @@
           <xs:attribute name="into" type="xs:NMTOKEN" use="required" />
         </xs:complexType>
       </xs:element>
+      <xs:element name="type">
+        <xs:annotation>
+          <xs:documentation><![CDATA[type: in a key's commands or an action it runs: the letter pressed knocks the first letter off a word of class= (an object with <words>), the one being typed or else the lowest starting with it; refused when none takes it]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="class" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
       <xs:element name="rank">
         <xs:annotation>
           <xs:documentation>rank: the entry variable= is of goes into the group into= (the best first), in place by that variable</xs:documentation>
@@ -2722,6 +2736,11 @@
     </xs:annotation>
     <xs:sequence>
       <xs:element name="button" type="xs:NMTOKEN" minOccurs="0" maxOccurs="unbounded" />
+      <xs:element name="letters" type="emptyType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[letters: every letter key, A to Z, in place of <button>s; a <type> in its commands takes the letter pressed]]></xs:documentation>
+        </xs:annotation>
+      </xs:element>
       <xs:group ref="stateCommands" minOccurs="0" maxOccurs="unbounded" />
     </xs:sequence>
     <xs:attribute name="button" type="xs:NMTOKEN" use="optional" />
@@ -3403,6 +3422,16 @@
             <xs:element name="fuse" type="valueType" minOccurs="0" />
           </xs:sequence>
           <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="words" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[the words it may hold, capitals A to Z, one drawn at random as it comes into play (loaded, spawned, reset); a <type> knocks letters off its front, a <word /> in its text shows what is left, and its live number untyped counts the letters left]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="word" type="xs:string" maxOccurs="unbounded" />
+          </xs:sequence>
         </xs:complexType>
       </xs:element>
       <xs:element name="sway" minOccurs="0">

@@ -20,7 +20,7 @@ So remapping a key is one edit in one state, a key can do different things in di
 
 ## Keys
 
-- One key is `button="w"`; several keys for the same commands are a `<button>` each, first.
+- One key is `button="w"`; several keys for the same commands are a `<button>` each, first. **`<letters />`** in their place is every letter key, `a` to `z`, for a typing game; a [`<type>`](commands.md#typing) the keys run takes the letter pressed.
 - **Names** are lowercase: `a`-`z`, `num0`-`num9`, `numpad0`-`numpad9`, `f1`-`f15`, `space`, `enter`, `escape`, `backspace`, `tab`, `left`, `right`, `up`, `down`, `home`, `end`, `pageup`, `pagedown`, `insert`, `delete`, `pause`, `lshift`, `rshift`, `lcontrol`, `rcontrol`, `lalt`, `ralt`, and a few more in `engine/keys.cpp`.
 - **The mouse and pads** are keys too: `mouse.left`, `mouse.right`, `mouse.middle`; for two pads `pad1.a`, `.b`, `.x`, `.y`, `.lb`, `.rb`, `.back`, `.start`, `.up`, `.down`, `.left`, `.right` (and `pad2.`), named for an Xbox pad. A pad's directions are its d-pad or its left stick past halfway.
 - A mouse button counts only when it goes down over the game's own pixels, not on the title bar, a menu or the bars beside a stretched picture.

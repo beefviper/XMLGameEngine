@@ -121,6 +121,24 @@ An object out of play does nothing when its action is pressed or triggered; lett
 
 The variable must belong to an object; one no object has stops the load. So does a group's name in `variable=` (`dice.kept`), since it cannot say which member: name one (`dice.2.kept`, `who="self" variable="kept"`, `players.current.score` for the [player on its turn](states.md#players-as-a-group)), or set them all with `group=`.
 
+## Typing
+
+An object with **`<words>`** holds one of them, drawn at random as it comes into play (loaded, spawned or reset): capitals `A` to `Z`. A [`<word />`](pictures.md#text) piece of its text shows the letters still to type, and its live number `untyped` counts them.
+
+```xml
+<object name="stone" class="stone">
+  <sprite><text style="hail"><word /></text></sprite>
+  <words><word>RAIN</word><word>HAIL</word><word>SLEET</word></words>
+</object>
+...
+<input><letters /><trigger object="gardener" action="key"><otherwise><play sound="miss" /></otherwise></trigger></input>
+<action name="key"><type class="stone" /><inc variable="status.score">10</inc></action>
+```
+
+| Command | Does |
+|---|---|
+| `<type class="stone" />` | in a key's commands, or an action a key runs: the letter of the key knocks the first letter off a word of that class, the one already begun, else the lowest on the screen starting with it. The letters left stay where they were. [Refused](#a-press-that-cannot-be-done) when no word takes it, so what follows runs only for a letter typed right |
+
 ## Look and sound
 
 | Command | Does |

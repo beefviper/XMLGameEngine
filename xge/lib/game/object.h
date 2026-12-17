@@ -264,11 +264,12 @@ namespace xge
 	// (<letter>, 0 is A, 25 is Z, and round again).
 	struct WrittenTextPiece
 	{
-		enum class Kind { Words, Number, Letter, Choice };
+		enum class Kind { Words, Number, Letter, Choice, Word };
 		Kind kind{ Kind::Words };
 		std::string words;           // Words
 		WrittenValue value;              // Number, Letter, Choice (which, from 0)
 		std::vector<std::string> choices; // Choice: its <word>s
+		// Word (<word />): the letters of its object's word still to type.
 	};
 
 	struct WrittenSprite
@@ -863,6 +864,8 @@ namespace xge
 			WrittenValue seconds;
 		};
 		std::optional<WrittenSway> sway;
+		// <words>: the <word>s it may hold, one drawn as it comes into play.
+		std::vector<std::string> words;
 		std::vector<WrittenTimer> timers;
 		WrittenCollisionData writtenCollisionData;
 		std::map<std::string, std::vector<WrittenCommand>> action;
@@ -1504,6 +1507,21 @@ namespace xge
 			float degrees{};
 			float seconds{};
 			float age{};
+		};
+
+		// <words>: the word it holds, drawn from `list` as it comes into
+		// play (loaded, spawned or reset), and how many of its letters are
+		// still to type: its live number `untyped`. See verbs/type.cpp.
+		struct Word
+		{
+			std::vector<std::string> list;
+			std::string word;
+			float left{};
+
+			// The letters still to type, the first of them next.
+			std::string rest() const;
+			// Another word of the list, none of it typed.
+			void draw();
 		};
 
 		// How fast the point `at` of it is going: its velocity, and its spin

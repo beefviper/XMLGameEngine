@@ -1515,6 +1515,7 @@ namespace xge
 			parts.drives.remove(object.id);
 			if (Object::Swing* swing = parts.swings.find(object.id)) { swing->held = false; swing->done = 0.0f; }
 			if (Object::Sway* sway = parts.sways.find(object.id)) { sway->age = 0.0f; }
+			if (Object::Word* word = parts.words.find(object.id)) { word->draw(); }
 			if (Object::Picker* picker = parts.pickers.find(object.id))
 			{
 				picker->picked.clear();
@@ -1930,6 +1931,30 @@ namespace xge
 		}
 	}
 
+	bool Game::typeLetter(Name objClass)
+	{
+		if (typedLetter == 0) { return false; }
+		Object* begun = nullptr;
+		Object* lowest = nullptr;
+		for (Object& object : objects)
+		{
+			const Object::Word* word = object.objClass == objClass && isShown(object) ? objectParts.words.find(object.id) : nullptr;
+			if (!word || word->left < 1.0f) { continue; }
+			if (word->left < static_cast<float>(word->word.size())) { begun = &object; break; }
+			if (word->word.front() == typedLetter && (!lowest || object.position.y > lowest->position.y)) { lowest = &object; }
+		}
+		Object* const target = begun ? begun : lowest;
+		if (!target) { return false; }
+		Object::Word& word = *objectParts.words.find(target->id);
+		if (word.rest().front() != typedLetter) { return false; }
+		word.left -= 1.0f;
+		// The letters left stay where they were: knocked off the front.
+		const float wide = target->size.x;
+		relabel(*target);
+		target->position.x += wide - target->size.x;
+		return true;
+	}
+
 	void Game::relabel(Object& object)
 	{
 		Object::BoundText* bound = objectParts.boundTexts.find(object.id);
@@ -1959,6 +1984,11 @@ namespace xge
 			const Object* owner = piece.owner == object.name ? &object : find(piece.owner);
 			if (!owner)
 			{
+				continue;
+			}
+			if (piece.kind == WrittenTextPiece::Kind::Word)
+			{
+				if (const Object::Word* word = objectParts.words.find(owner->id)) { piece.shown = word->rest(); }
 				continue;
 			}
 			const auto value = owner->variable.find(piece.variable);

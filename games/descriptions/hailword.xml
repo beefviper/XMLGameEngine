@@ -1,0 +1,300 @@
+<!-- hailword.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 17, 2026 -->
+
+<!--
+  Hailword, an original typing game: a storm drops hailstones on a
+  gardener's glasshouse, and each stone is a word. Type a word to melt it:
+  every letter typed right knocks one off the front, 10 points each, and
+  the last one melts the stone, 50 more. Start a word and the next keys go
+  to it until it is gone; a fresh letter goes to the lowest stone that
+  starts with it. A stone that reaches the roof breaks a pane; with five
+  panes gone it is game over. Every ten stones melted the storm gets
+  heavier: faster stones, closer together.
+
+  The letter keys type, 1 starts, Space plays again, Pause pauses.
+
+  How it is written:
+  * A stone is a piece with <words>: each copy a <spawn> makes holds one of
+    them, drawn at random, and its text shows it with a <word />, only the
+    letters still to type. Its live number untyped counts them.
+  * <letters /> in an input is every letter key at once. Its trigger runs
+    the gardener's action, whose <type class="stone" /> knocks the letter
+    pressed off a stone's word: the one being typed, or the lowest starting
+    with it. A letter no stone takes is refused, so the points after it do
+    not run, and the trigger's <otherwise> sounds the miss.
+  * A stone's timer melts it once untyped is 0.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Hailword">
+    <width>640</width>
+    <height>480</height>
+    <background>darkblue</background>
+  </window>
+  <variables>
+    <variable name="letterworth">10</variable>
+    <variable name="meltworth">50</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>32</size><color>gold</color><font>assets/pressstart2p.ttf</font></style>
+    <style name="prompt"><size>16</size><font>assets/pressstart2p.ttf</font></style>
+    <style name="help"><size>8</size><color>lightgrey</color><font>assets/pressstart2p.ttf</font></style>
+    <style name="hud"><size>16</size><font>assets/pressstart2p.ttf</font></style>
+    <style name="hail"><size>16</size><color>white</color><font>assets/pressstart2p.ttf</font></style>
+  </styles>
+  <objects>
+    <!-- a hailstone: a word falling -->
+    <object name="stone" class="stone">
+      <sprite><text style="hail"><word /></text></sprite>
+      <words>
+        <word>RAIN</word><word>HAIL</word><word>SNOW</word><word>CLOUD</word><word>STORM</word>
+        <word>FROST</word><word>SLEET</word><word>THUNDER</word><word>WIND</word><word>GUST</word>
+        <word>DRIZZLE</word><word>PUDDLE</word><word>ROOF</word><word>GLASS</word><word>TOMATO</word>
+        <word>FERN</word><word>ORCHID</word><word>POTS</word><word>SEED</word><word>SPROUT</word>
+        <word>WATER</word><word>TROWEL</word><word>SHED</word><word>BENCH</word><word>LEAF</word>
+        <word>STEM</word><word>ROOT</word><word>BLOOM</word><word>PETAL</word><word>MOSS</word>
+        <word>VINE</word><word>BASIL</word><word>MINT</word><word>THYME</word><word>CRESS</word>
+        <word>MELON</word><word>PEPPER</word><word>BEAN</word><word>PEA</word><word>CARROT</word>
+        <word>GOURD</word><word>LILY</word><word>ROSE</word><word>DAISY</word><word>IVY</word>
+        <word>LEMON</word><word>FIG</word><word>OLIVE</word><word>CHIVE</word><word>SAGE</word>
+        <word>DILL</word><word>KALE</word><word>LEEK</word><word>ONION</word><word>RADISH</word>
+        <word>MARROW</word><word>SPINACH</word><word>POPPY</word><word>TULIP</word><word>BRAMBLE</word>
+      </words>
+      <most>8</most>
+      <collisions>
+        <collision class="pane">
+          <dec variable="status.panes" />
+          <play sound="crash" />
+          <despawn />
+        </collision>
+      </collisions>
+      <timers>
+        <!-- the last letter typed: melted -->
+        <timer>
+          <every>0.05</every>
+          <condition who="self" variable="untyped"><equal>0</equal>
+            <inc variable="status.score">meltworth</inc>
+            <inc variable="status.melted" />
+            <play sound="melt" />
+            <despawn />
+          </condition>
+        </timer>
+      </timers>
+    </object>
+  </objects>
+  <states>
+    <objects>
+      <object name="again">
+        <sprite><text style="prompt"><content>SPACE TO PLAY AGAIN</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>40</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>HAILWORD</content></text></sprite>
+          <position><x><centered /></x><y>120</y></position>
+        </object>
+        <object name="help">
+          <sprite><text style="help"><content>TYPE A HAILSTONE'S WORD TO MELT IT</content></text></sprite>
+          <position><x><centered /></x><y>220</y></position>
+        </object>
+        <object name="goal">
+          <sprite><text style="help"><content>KEEP THEM OFF THE GLASSHOUSE ROOF</content></text></sprite>
+          <position><x><centered /></x><y>245</y></position>
+        </object>
+        <object name="points">
+          <sprite><text style="help"><content>LETTER 10   MELTED 50</content></text></sprite>
+          <position><x><centered /></x><y>270</y></position>
+        </object>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 TO START</content></text></sprite>
+          <position><x><centered /></x><y>360</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+      </inputs>
+    </state>
+
+    <state name="playing">
+      <objects>
+        <object name="status">
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="panes">5</variable>
+            <variable name="storm">1</variable>
+            <variable name="pace">30</variable>
+            <variable name="gap">2.6</variable>
+            <variable name="melted">0</variable>
+          </variables>
+          <timers>
+            <timer>
+              <every>status.gap</every>
+              <spawn object="stone">
+                <position>
+                  <x><random><min>16</min><max>520</max></random></x>
+                  <y>40</y>
+                </position>
+                <velocity><x>0</x><y>status.pace</y></velocity>
+              </spawn>
+            </timer>
+          </timers>
+        </object>
+        <object name="score">
+          <sprite><text style="hud"><number>status.score</number></text></sprite>
+          <position><x>8</x><y>8</y></position>
+        </object>
+        <object name="stormshown">
+          <sprite><text style="hud"><content>STORM </content><number>status.storm</number></text></sprite>
+          <position><x><centered /></x><y>8</y></position>
+        </object>
+        <object name="panesshown">
+          <sprite><text style="hud"><content>PANES </content><number>status.panes</number></text></sprite>
+          <position><x><right><offset>8</offset></right></x><y>8</y></position>
+        </object>
+
+        <!-- the glasshouse roof: five panes -->
+        <group name="roof" class="pane">
+          <sprite name="whole"><bitmap from="pane" /></sprite>
+          <sprite name="broken"><bitmap from="broken" /></sprite>
+          <position><y>420</y></position>
+          <collisions>
+            <collision class="stone"><become sprite="broken" /></collision>
+          </collisions>
+          <member><position><x>0</x></position></member>
+          <member><position><x>128</x></position></member>
+          <member><position><x>256</x></position></member>
+          <member><position><x>384</x></position></member>
+          <member><position><x>512</x></position></member>
+        </group>
+
+        <!-- the gardener, in the glasshouse, whose keys type -->
+        <object name="gardener">
+          <sprite><bitmap from="gardener" /></sprite>
+          <position><x><centered /></x><y>444</y></position>
+          <actions>
+            <action name="key">
+              <type class="stone" />
+              <inc variable="status.score">letterworth</inc>
+              <play sound="tick" />
+            </action>
+          </actions>
+          <variables>
+            <variable name="typing">1</variable>
+          </variables>
+        </object>
+      </objects>
+      <inputs>
+        <input>
+          <letters />
+          <trigger object="gardener" action="key">
+            <otherwise><play sound="miss" /></otherwise>
+          </trigger>
+        </input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition object="status" variable="panes">
+          <atmost>0</atmost>
+          <push state="over" />
+        </condition>
+        <!-- ten melted: a heavier storm -->
+        <condition object="status" variable="melted">
+          <atleast>10</atleast>
+          <set variable="status.melted">0</set>
+          <inc variable="status.storm" />
+          <inc variable="status.pace">6</inc>
+          <set variable="status.gap">
+            <largest>
+              <value>1</value>
+              <value><subtract><value>status.gap</value><value>0.2</value></subtract></value>
+            </largest>
+          </set>
+          <play sound="heavier" />
+        </condition>
+      </conditions>
+    </state>
+
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>GAME OVER</content><color>red</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-30</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="tick" wave="square"><volume>0.12</volume><note pitch="C6">0.02</note></sound>
+    <sound name="miss" wave="sawtooth"><volume>0.12</volume><note pitch="C3">0.06</note></sound>
+    <sound name="melt" wave="triangle"><volume>0.2</volume><note pitch="G5" to="C6">0.12</note></sound>
+    <sound name="crash" wave="noise"><volume>0.3</volume><note pitch="C6" to="C3">0.3</note></sound>
+    <sound name="heavier" wave="triangle"><volume>0.2</volume><note pitch="C4">0.1</note><note pitch="C3">0.2</note></sound>
+  </sounds>
+  <pictures>
+    <!-- a pane of the roof, framed -->
+    <bitmap name="pane">
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>bccccccccccccccccccccccccccccccb</row>
+      <row>bcwccccccccccccccccccccccccccccb</row>
+      <row>bccwcccccccccccccccccccccccccccb</row>
+      <row>bccccccccccccccccccccccccccccccb</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <scale>4</scale>
+      <color char="b">lightgrey</color>
+      <color char="c">cyan</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="broken">
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>b...........*..*...............b</row>
+      <row>b.....*.....*.*................b</row>
+      <row>b......*.*.*....*..............b</row>
+      <row>b........*..........*..........b</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <scale>4</scale>
+      <color char="b">lightgrey</color>
+      <color>darkgrey</color>
+    </bitmap>
+    <!-- the gardener under the glass, in a straw hat -->
+    <bitmap name="gardener">
+      <row>..yyyy..</row>
+      <row>yyyyyyyy</row>
+      <row>..ffff..</row>
+      <row>.gggggg.</row>
+      <row>g.gggg.g</row>
+      <row>..gggg..</row>
+      <scale>4</scale>
+      <color char="y">gold</color>
+      <color char="f">peach</color>
+      <color char="g">green</color>
+    </bitmap>
+  </pictures>
+</game>

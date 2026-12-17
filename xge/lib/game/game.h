@@ -407,6 +407,15 @@ namespace xge
 		// that held keys need re-evaluating without comparing state names.
 		unsigned long stateChangeCount(void) const noexcept;
 
+		// The letter of the key pressed last, 'A' to 'Z' (0 for a key that
+		// is no letter): what a <type> knocks off a word.
+		char typedLetter{ 0 };
+
+		// <type class>: the typed letter off the front of the word of that
+		// class being typed, or of the lowest one starting with it; false
+		// when no word takes it.
+		bool typeLetter(Name objClass);
+
 		// Every sound the game file describes (<sounds>), worked out; what an
 		// Audio backend loads (see audio/audio.h, Engine).
 		const std::vector<SoundDesc>& getSounds(void) const noexcept;
