@@ -1,6 +1,6 @@
 # Lists
 
-**Status:** Built: a holder plus four general changes (the author agreed). Simon and Mastermind are open.
+**Status:** Built: a holder plus four general changes (the author agreed), and a played-back sequence (Belfry) with no more. A hidden row guessed place by place is open.
 
 ## What we looked for
 
@@ -80,9 +80,7 @@ What read well and badly:
 - **`<starts>` always shuffles.** Its `<send>` of a pack into a holder deals at random even with no `<order>`. The schedule kept its order only by `<order><by variable="column" />` on the holder.
 - **The same reading dance as the bag:** a `drawn` holder, a trigger from its look, a `<copy>`.
 
-## What Simon and Mastermind would still need
-
-Neither can be said today, even badly.
+## What Simon and Mastermind seemed to need
 
 - **Reading by place.** Simon compares the fifth press with the fifth colour, so it needs the member at place N, not only the top.
 - **Comparing two holders place by place.** Mastermind counts places that match, then colours that match anywhere. This is a count over two sequences, which no word does.
@@ -103,7 +101,15 @@ The bag is now about twenty lines: the tokens, `bag`, `used`, and in the land ac
 
 Rejected: a separate `<list>` of bare numbers. It would repeat `<send>`, `<order>` and `held` under new names, and two ways to hold an order is the kind of emerged assumption to reduce.
 
-Simon and Mastermind are a second step, decided when one of them is built: place-by-place reading (a `place=` on a condition about a holder) and a spawn into a holder.
+## The played-back sequence: no new words
+
+Belfry, a peal rung back on four bells, turned out to need neither reading by place nor a spawn into a holder:
+
+- **Reading by place became reading the top.** The peal is two holders: `tune`, its top the next stroke, and `heard`, taking each stroke as it is read. Sending a holder's items one at a time puts each on top of the other, so `<send><all /></send>` turns the order round: all of `heard` back into `tune` puts the peal in order again, read from its start.
+- **Growing became drawing.** The strokes are a pack of 32 tokens of each bell, shuffled into a pool; a round sends the pool's top onto `heard` (the new last stroke) before all of `heard` goes into `tune`. Random enough, and 128 rounds is past anyone.
+- **Whose turn** is a variable; the ringer is a timer, the player's keys a `<condition>` with an `<otherwise>` for the wrong bell.
+
+Rejected: `place=` on a holder condition and a spawn into a holder, until a game cannot do without them. The hidden row guessed place by place (Mastermind's kind) still can: counting matches over two holders by place is not said by any word.
 
 ## Open
 
