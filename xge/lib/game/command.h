@@ -829,6 +829,20 @@ namespace xge
 		CellPlace place;
 	};
 
+	// <match group="guess" with="code" variable="hue" into="board.right" />:
+	// how many members of the two (groups, or holders bottom first) hold
+	// the same number at the same place, into a variable; with
+	// <anywhere />, how many numbers the two share wherever they are, each
+	// member counted once.
+	struct CmdMatch
+	{
+		Name group;
+		Name with;
+		Name variable;
+		VariableName target;
+		bool anywhere{ false };
+	};
+
 	// <send object from into>: the object's piece on map `from` goes to map
 	// `into`, in that column and row (left out: the cell it is in).
 	// With no object=, members of a held class: <send from into>N</send>
@@ -923,7 +937,7 @@ namespace xge
 	using Command = std::variant<
 		CmdBounce, CmdStick, CmdReset, CmdDie, CmdWrap, CmdRide, CmdCarry, CmdDrop, CmdTrack, CmdDeflect, CmdKnock, CmdHole, CmdReverse,
 		CmdMove, CmdHop, CmdHuntHop, CmdLand, CmdJump, CmdClimb, CmdChase, CmdGo, CmdHunt, CmdWander, CmdAim, CmdThrustAcross, CmdTurn, CmdThrust, CmdSwing, CmdStop, CmdIncrement, CmdDecrement, CmdCopy, CmdRank, CmdAlternate, CmdPass, CmdOut, CmdDemo, CmdFullscreen, CmdPeople, CmdPushState, CmdPopState,
-		CmdFire, CmdTriggerAction, CmdResetObject, CmdPlay, CmdSilence, CmdBecome, CmdReveal, CmdFollow, CmdShift, CmdEnterScene, CmdResetScene, CmdSet, CmdSpawn, CmdSend, CmdDespawn, CmdUntouchable, CmdTouchable, CmdHold, CmdSettle, CmdSlide, CmdClear, CmdCollapse, CmdFall, CmdCycle, CmdGrow, CmdSplit, CmdFill, CmdThrough, CmdShove, CmdMerge, CmdUndo, CmdWhen, CmdPick, CmdPlace, CmdPut, CmdOrder, CmdCount, CmdThink, CmdCall, CmdLive>;
+		CmdFire, CmdTriggerAction, CmdResetObject, CmdPlay, CmdSilence, CmdBecome, CmdReveal, CmdFollow, CmdShift, CmdEnterScene, CmdResetScene, CmdSet, CmdSpawn, CmdSend, CmdDespawn, CmdUntouchable, CmdTouchable, CmdHold, CmdSettle, CmdSlide, CmdClear, CmdCollapse, CmdFall, CmdCycle, CmdGrow, CmdSplit, CmdFill, CmdThrough, CmdShove, CmdMerge, CmdUndo, CmdWhen, CmdPick, CmdPlace, CmdPut, CmdOrder, CmdCount, CmdMatch, CmdThink, CmdCall, CmdLive>;
 
 	struct LoadedCommand
 	{
@@ -1267,13 +1281,17 @@ namespace xge
 	// <count class="..." into="..."><here /> or <around /></count>.
 	struct WrittenCount { CellPlace cells; static auto values(auto&) { return std::tie(); } };
 
+	// <match><anywhere /></match>: whether it compares anywhere, not by place
+	// (group= and with= are kept as the command's object and from).
+	struct WrittenMatch { bool anywhere{ false }; static auto values(auto&) { return std::tie(); } };
+
 	// <people>2</people>: how many seats people take.
 	struct WrittenPeople { int count{ 1 }; static auto values(auto&) { return std::tie(); } };
 
 	using WrittenOwn = std::variant<std::monostate, WrittenBounce, WrittenHop, WrittenSpawn,
 		WrittenInc, WrittenDec, WrittenSet, WrittenJump, WrittenKnock, WrittenPass, WrittenReveal, WrittenGo, WrittenWander, WrittenClimb,
 		WrittenFollow, WrittenMove, WrittenTurn, WrittenThrust, WrittenDeflect, WrittenHole, WrittenSwing, WrittenChase, WrittenAim, WrittenShift,
-		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenCount, WrittenPeople>;
+		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenCount, WrittenMatch, WrittenPeople>;
 
 	// Each number among a verb's own parts that was written: a WrittenValue, or
 	// an optional one, or pair, that holds something.

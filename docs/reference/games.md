@@ -85,6 +85,7 @@ The tables list only keys beyond that.
 | `crates` | W A S D or arrows walk, U/Backspace undo, R restarts the room | four rooms of crates to push onto spots: [`<shove />`](maps.md#pushing-merging-and-counting), a floor layer, `<count><here /></count>`, `<undo />`; `windows-cpp` and `web-js` write it out |
 | `doubles` | W A S D or arrows slide | a four by four board of numbers that add up when equal: `<slide class>`, `<merge>`, pairs counted `<around>`; `windows-cpp` and `web-js` write it out |
 | `minefield` | W A S D or arrows or the mouse point, Space/left click opens, F/right click flags | nine by nine, ten mines: counts `<around>`, a flood by `<trigger><around /></trigger>`; `windows-cpp` and `web-js` write it out |
+| `tumblers` | A/D pick a dial, W/S turn it (or the arrows), Space tries | an original code-breaking game: four hidden colours of six found in ten tries, each try answered by two [`<match>`es](commands.md#numbers), right in place and right colour only; the tries copied onto a board by `<spawn>` into cells |
 | `belfry` | W A S D or arrows ring the four bells | an original copy-the-tune game: a peal a stroke longer each round, ringer then player; the peal is a [list in holders](cards.md#holders), read from `tune.top.bell` and sent on to `heard`, a send of them all back putting it in order again; a bell rung by a `<once />` animation |
 
 ## Tables and tracks

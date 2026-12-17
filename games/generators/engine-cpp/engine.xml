@@ -129,6 +129,7 @@
   <file>lib/verbs/set.cpp</file>
   <file>lib/verbs/copy.cpp</file>
   <file>lib/verbs/count.cpp</file>
+  <file>lib/verbs/match.cpp</file>
   <file>lib/verbs/rank.cpp</file>
   <file>lib/verbs/become.cpp</file>
   <file>lib/verbs/play.cpp</file>

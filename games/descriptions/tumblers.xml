@@ -1,0 +1,307 @@
+<!-- tumblers.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 17, 2026 -->
+
+<!--
+  Tumblers: a safe's lock is four tumblers, each set to one of six colours,
+  and you have ten tries to find the setting. Turn the four dials and try
+  them: the lock answers how many dials are the right colour in the right
+  place (gold) and how many more are a right colour in the wrong place
+  (white). A colour may come more than once.
+
+  A and D pick a dial, W and S turn it (the arrows too), Space tries the
+  lock; 1 starts, Pause pauses.
+
+  How it is written:
+  * The dials and the hidden setting are two groups taken from one piece,
+    "gem": a number, hue, and a look for each colour (the setting starts
+    as a grey stone). Each member knows its place (<columns name="place">).
+  * A try is two <match>es: the dials with the setting by place (right),
+    and anywhere (shared, each colour counted once); the white answer is
+    shared less right.
+  * Each try is copied onto the board: a peg <spawn>ed in each cell of
+    the row, the member of the pegs its dial's hue, and the two answers
+    beside it, member right + 1 of the gold digits and near + 1 of the
+    white.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Tumblers">
+    <width>800</width>
+    <height>600</height>
+    <background>darkgrey</background>
+  </window>
+  <variables>
+    <variable name="cell">40</variable>
+    <variable name="left">300</variable>
+    <variable name="tries">10</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>100</size><color>gold</color></style>
+    <style name="prompt"><size>40</size></style>
+    <style name="help"><size>28</size><color>lightgrey</color></style>
+    <style name="hud"><size>36</size><color>gold</color></style>
+    <style name="digit"><size>30</size><color>gold</color></style>
+  </styles>
+  <objects>
+    <!-- a stone of the lock: its colour by its hue, grey while hidden -->
+    <object name="gem">
+      <sprite name="hidden"><circle><radius>16</radius><color>grey</color></circle></sprite>
+      <sprite name="red"><circle><radius>16</radius><color>red</color></circle></sprite>
+      <sprite name="green"><circle><radius>16</radius><color>green</color></circle></sprite>
+      <sprite name="cyan"><circle><radius>16</radius><color>cyan</color></circle></sprite>
+      <sprite name="yellow"><circle><radius>16</radius><color>yellow</color></circle></sprite>
+      <sprite name="magenta"><circle><radius>16</radius><color>magenta</color></circle></sprite>
+      <sprite name="orange"><circle><radius>16</radius><color>orange</color></circle></sprite>
+      <actions>
+        <action name="show">
+          <condition>
+            <condition variable="hue"><equal>1</equal><become sprite="red" /></condition>
+            <condition variable="hue"><equal>2</equal><become sprite="green" /></condition>
+            <condition variable="hue"><equal>3</equal><become sprite="cyan" /></condition>
+            <condition variable="hue"><equal>4</equal><become sprite="yellow" /></condition>
+            <condition variable="hue"><equal>5</equal><become sprite="magenta" /></condition>
+            <condition variable="hue"><equal>6</equal><become sprite="orange" /></condition>
+          </condition>
+        </action>
+      </actions>
+      <variables><variable name="hue">1</variable></variables>
+    </object>
+  </objects>
+  <states>
+    <objects>
+      <object name="again">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>60</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>TUMBLERS</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-120</offset></centered></y></position>
+        </object>
+        <group name="help">
+          <rows>3</rows>
+          <padding><y>36</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-20</offset></centered></y></position>
+          <row number="1"><sprite><text><content>find the four colours of the lock in ten tries</content></text></sprite></row>
+          <row number="2"><sprite><text><content>gold: right colour, right place; white: right colour only</content></text></sprite></row>
+          <row number="3"><sprite><text><content>a d pick a dial, w s turn it, space tries</content></text></sprite></row>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>110</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+      </inputs>
+    </state>
+    <state name="playing">
+      <objects>
+        <object name="status">
+          <actions>
+            <!-- a try: the answers, then the row copied onto the board -->
+            <action name="try">
+              <match group="dials" with="setting" variable="hue" into="status.right" />
+              <match group="dials" with="setting" variable="hue" into="status.shared"><anywhere /></match>
+              <set variable="status.near"><subtract><value>status.shared</value><value>status.right</value></subtract></set>
+              <inc variable="status.tries" />
+            <spawn object="pegs"><member>dials.1.1.hue</member><column>1</column><row>status.tries</row></spawn>
+            <spawn object="pegs"><member>dials.2.1.hue</member><column>2</column><row>status.tries</row></spawn>
+            <spawn object="pegs"><member>dials.3.1.hue</member><column>3</column><row>status.tries</row></spawn>
+            <spawn object="pegs"><member>dials.4.1.hue</member><column>4</column><row>status.tries</row></spawn>
+              <spawn object="answers"><member><add><value>status.right</value><value>1</value></add></member><column>1</column><row>status.tries</row></spawn>
+              <spawn object="answers"><member><add><value>status.near</value><value>6</value></add></member><column>2</column><row>status.tries</row></spawn>
+              <play sound="try" />
+            </action>
+          </actions>
+          <variables>
+            <variable name="tries">0</variable>
+            <variable name="right">0</variable>
+            <variable name="shared">0</variable>
+            <variable name="near">0</variable>
+          </variables>
+        </object>
+        <object name="tried">
+          <sprite><text style="hud"><content>TRIES </content><number>status.tries</number></text></sprite>
+          <position><x>30</x><y>30</y></position>
+        </object>
+        <!-- the setting, hidden above the board -->
+        <group name="setting" from="gem">
+          <columns name="place">4</columns>
+          <rows>1</rows>
+          <padding><x>8</x></padding>
+          <position><x><add><value>left</value><value>4</value></add></x><y>24</y></position>
+          <actions>
+            <action name="draw"><set who="self" variable="hue"><smallest><value><floor><value><random><min>1</min><max>7</max></random></value></floor></value><value>6</value></smallest></set></action>
+          </actions>
+        </group>
+        <!-- the board: a row a try, and the two answers beside it -->
+        <map name="board">
+          <tile><width>cell</width><height>cell</height></tile>
+          <position><x>left</x><y>80</y></position>
+          <columns>4</columns>
+          <rows>10</rows>
+          <cells />
+          <group name="pegs" class="peg">
+            <sprite><circle><radius>16</radius></circle></sprite>
+            <group name="red" char="a"><sprite><circle><color>red</color></circle></sprite></group>
+            <group name="green" char="b"><sprite><circle><color>green</color></circle></sprite></group>
+            <group name="cyan" char="c"><sprite><circle><color>cyan</color></circle></sprite></group>
+            <group name="yellow" char="d"><sprite><circle><color>yellow</color></circle></sprite></group>
+            <group name="magenta" char="e"><sprite><circle><color>magenta</color></circle></sprite></group>
+            <group name="orange" char="f"><sprite><circle><color>orange</color></circle></sprite></group>
+          </group>
+        </map>
+        <map name="answers">
+          <tile><width>cell</width><height>cell</height></tile>
+          <position><x><add><value>left</value><value>180</value></add></x><y>80</y></position>
+          <columns>2</columns>
+          <rows>10</rows>
+          <cells />
+          <group name="answers" class="answer">
+            <sprite><text style="digit" /></sprite>
+            <group name="right0" char="0"><sprite><text><content>0</content></text></sprite></group>
+            <group name="right1" char="1"><sprite><text><content>1</content></text></sprite></group>
+            <group name="right2" char="2"><sprite><text><content>2</content></text></sprite></group>
+            <group name="right3" char="3"><sprite><text><content>3</content></text></sprite></group>
+            <group name="right4" char="4"><sprite><text><content>4</content></text></sprite></group>
+            <group name="near0" char="f"><sprite><text><content>0</content><color>white</color></text></sprite></group>
+            <group name="near1" char="g"><sprite><text><content>1</content><color>white</color></text></sprite></group>
+            <group name="near2" char="h"><sprite><text><content>2</content><color>white</color></text></sprite></group>
+            <group name="near3" char="i"><sprite><text><content>3</content><color>white</color></text></sprite></group>
+            <group name="near4" char="j"><sprite><text><content>4</content><color>white</color></text></sprite></group>
+          </group>
+        </map>
+        <!-- the dials, under the board -->
+        <group name="dials" from="gem">
+          <columns name="place">4</columns>
+          <rows>1</rows>
+          <padding><x>8</x></padding>
+          <position><x><add><value>left</value><value>4</value></add></x><y>510</y></position>
+          <actions>
+            <action name="up">
+              <condition variable="place"><equal>cursor.at</equal>
+                <set who="self" variable="hue"><add><value><remainder><value><self>hue</self></value><value>6</value></remainder></value><value>1</value></add></set>
+                <trigger action="show" />
+                <play sound="click" />
+              </condition>
+            </action>
+            <action name="down">
+              <condition variable="place"><equal>cursor.at</equal>
+                <set who="self" variable="hue"><add><value><remainder><value><add><value><self>hue</self></value><value>4</value></add></value><value>6</value></remainder></value><value>1</value></add></set>
+                <trigger action="show" />
+                <play sound="click" />
+              </condition>
+            </action>
+          </actions>
+        </group>
+        <!-- under the dial picked -->
+        <object name="cursor">
+          <sprite><rectangle><width>32</width><height>4</height><color>white</color></rectangle></sprite>
+          <position><x><add><value>left</value><value>4</value></add></x><y>550</y></position>
+          <actions>
+            <action name="left">
+              <condition object="cursor" variable="at"><above>1</above>
+                <dec variable="cursor.at" />
+                <set variable="cursor.x"><add><value>left</value><value><multiply><value><subtract><value>cursor.at</value><value>1</value></subtract></value><value>cell</value></multiply></value><value>4</value></add></set>
+              </condition>
+            </action>
+            <action name="right">
+              <condition object="cursor" variable="at"><below>4</below>
+                <inc variable="cursor.at" />
+                <set variable="cursor.x"><add><value>left</value><value><multiply><value><subtract><value>cursor.at</value><value>1</value></subtract></value><value>cell</value></multiply></value><value>4</value></add></set>
+              </condition>
+            </action>
+          </actions>
+          <variables><variable name="at">1</variable></variables>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="cursor" action="left" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="cursor" action="right" /></input>
+        <input><button>w</button><button>up</button><button>pad1.up</button><trigger object="dials" action="up" /></input>
+        <input><button>s</button><button>down</button><button>pad1.down</button><trigger object="dials" action="down" /></input>
+        <input><button>space</button><button>pad1.a</button><trigger object="status" action="try" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <!-- the lock set, and the dials showing their colours -->
+        <condition on="start">
+          <trigger object="setting" action="draw" />
+          <trigger object="dials" action="show" />
+        </condition>
+        <condition object="status" variable="right">
+          <equal>4</equal>
+          <trigger object="setting" action="show" />
+          <play sound="open" />
+          <push state="opened" />
+        </condition>
+        <condition object="status" variable="tries">
+          <atleast>tries</atleast>
+          <trigger object="setting" action="show" />
+          <play sound="shut" />
+          <push state="over" />
+        </condition>
+      </conditions>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="opened">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>OPEN!</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+    <state name="over" from="opened">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>STILL SHUT</content><color>red</color></text></sprite>
+        </object>
+      </objects>
+    </state>
+  </states>
+  <sounds>
+    <sound name="click" wave="square"><volume>0.3</volume><note pitch="A5">0.02</note></sound>
+    <sound name="try" wave="noise"><volume>0.4</volume><note pitch="C4">0.08</note></sound>
+    <sound name="open">
+      <note pitch="C5">0.1</note>
+      <note pitch="E5">0.1</note>
+      <note pitch="G5">0.1</note>
+      <note pitch="C6">0.3</note>
+    </sound>
+    <sound name="shut" wave="square">
+      <volume>0.4</volume>
+      <note pitch="E3">0.2</note>
+      <note pitch="C3">0.4</note>
+    </sound>
+  </sounds>
+</game>

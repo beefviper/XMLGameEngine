@@ -53,7 +53,7 @@ namespace
 		// Puts an object in the middle of a tile.
 		void put(Object& object, int c, int r)
 		{
-			object.position = Vector2f{ c * kTile + kTile / 2.0f, kTile + r * kTile + kTile / 2.0f } - sizeOf(object) * 0.5f;
+			object.position = Vector2f{ static_cast<float>(c) * kTile + kTile / 2.0f, kTile + static_cast<float>(r) * kTile + kTile / 2.0f } - sizeOf(object) * 0.5f;
 			object.velocity = {};
 		}
 

@@ -1,6 +1,6 @@
 # Lists
 
-**Status:** Built: a holder plus four general changes (the author agreed), and a played-back sequence (Belfry) with no more. A hidden row guessed place by place is open.
+**Status:** Built: a holder plus four general changes (the author agreed), a played-back sequence (Belfry) with no more, and a hidden row guessed place by place (Tumblers) with one verb, `<match>`.
 
 ## What we looked for
 
@@ -109,7 +109,16 @@ Belfry, a peal rung back on four bells, turned out to need neither reading by pl
 - **Growing became drawing.** The strokes are a pack of 32 tokens of each bell, shuffled into a pool; a round sends the pool's top onto `heard` (the new last stroke) before all of `heard` goes into `tune`. Random enough, and 128 rounds is past anyone.
 - **Whose turn** is a variable; the ringer is a timer, the player's keys a `<condition>` with an `<otherwise>` for the wrong bell.
 
-Rejected: `place=` on a holder condition and a spawn into a holder, until a game cannot do without them. The hidden row guessed place by place (Mastermind's kind) still can: counting matches over two holders by place is not said by any word.
+Rejected: `place=` on a holder condition and a spawn into a holder, until a game cannot do without them.
+
+## The hidden row: `<match>`
+
+Tumblers, four hidden colours guessed in ten tries, needs two counts over two rows: how many are the same at the same place, and how many colours the two share at all. Without a word that is a `<compare>` per place summed, and for "anywhere" the smaller count of each colour in each row, six colours over: some fifty tags for one answer.
+
+- **One verb, `<match group with variable into>`,** counts the same numbers at the same places; `<anywhere />` inside counts the numbers the two share, each member used once. The near answer is the difference, written in the game, since that is the game's rule and not the word's.
+- **Groups or holders.** A group's members are a row in their order; a holder's items one from the bottom. So a guess can be dials (a group, Tumblers) or a dealt hand (a holder).
+- **A verb, not a condition or a live number.** It runs when the guess is made and puts the count where the game reads it, as `<count>` does; a live number would be worked out every frame for an answer wanted once a try.
+- Named for what it does, matching, not for a game.
 
 ## Open
 

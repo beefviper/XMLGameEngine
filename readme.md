@@ -41,10 +41,10 @@ Volley is about 80 lines ([volley_min.xml](games/descriptions/volley_min.xml)). 
 
 ## The games
 
-68 games come with it, all originals, in [games/descriptions/](games/descriptions/), each with tests that play it:
+69 games come with it, all originals, in [games/descriptions/](games/descriptions/), each with tests that play it:
 
 - **Arcade:** Volley, Brickbat, Prism Fall, Void Drift, Crumbs, Lily Run, Scaffold, Cube Hop, Mossworm, a boxing match, a duel round a star, a herding game, area-claiming games, a digging game and more.
-- **Puzzles:** Quadfall, Bead Drop, Snake, pushing, merging and mine-finding games, and a copy-the-tune game.
+- **Puzzles:** Quadfall, Bead Drop, Snake, pushing, merging and mine-finding games, a copy-the-tune game and a code-breaking game.
 - **Tables and tracks:** mini golf, artillery, pinball, a racer, a shooting gallery.
 - **Boards and cards:** Checkers, Reversi, Klondike, Hearts, Texas Hold'em and others, with computer players.
 

@@ -1904,6 +1904,20 @@
           <xs:attributeGroup ref="whoAttribute" />
         </xs:complexType>
       </xs:element>
+      <xs:element name="match">
+        <xs:annotation>
+          <xs:documentation><![CDATA[match: the variable into= (owner.variable) takes how many members of group= and with= (groups, or holders read from the bottom) hold the same number in variable= at the same place; with <anywhere />, how many numbers the two share wherever they are, each counted once]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="anywhere" type="emptyType" minOccurs="0" />
+          </xs:sequence>
+          <xs:attribute name="group" type="xs:NMTOKEN" use="required" />
+          <xs:attribute name="with" type="xs:NMTOKEN" use="required" />
+          <xs:attribute name="variable" type="xs:NMTOKEN" use="required" />
+          <xs:attribute name="into" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
       <xs:element name="rank">
         <xs:annotation>
           <xs:documentation>rank: the entry variable= is of goes into the group into= (the best first), in place by that variable</xs:documentation>
