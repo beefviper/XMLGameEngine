@@ -8,7 +8,7 @@ What is next, and nothing else. This is the only list of work in the repository:
 
 ## Where things stand
 
-- **70 games** in `games/descriptions/`, every one an original: arcade, grid puzzles, tables and tracks, boards and cards ([the shipped games](reference/games.md)). Every game from a commercial original was replaced (G1, done).
+- **71 games** in `games/descriptions/`, every one an original: arcade, grid puzzles, tables and tracks, boards and cards ([the shipped games](reference/games.md)). Every game from a commercial original was replaced (G1, done).
 - **Generators:** `engine-cpp` and `web-asm` write every game; `windows-cpp` and `web-js` write 43 of them as plain code (A5, done to its scope: cards, the searched board games and the larger cell puzzles stay on `engine-cpp`, [generator](designs/40-generator.md)).
 - **Engine:** delta time, the C++ review, verbs a file each, parts in stores, windows on SFML, SDL2, raylib, GLFW, OpenGL, Vulkan, Win32 and Direct3D 9 to 12: all done.
 - **Version 1 is non-scrolling games.** A camera is [version 2](#a-camera-and-scrolling).
@@ -77,6 +77,7 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
   - [x] **3a. A sequence played back.** Belfry (`belfry.xml`): a peal on four bells a stroke longer each round, rung back in order. No new words: the strokes are a shuffled pack of 32 of each bell, the peal two holders (`tune` read from its top, `heard` taking each stroke read), and sending all of one into the other turns the order round, so it is read from its start every time ([lists](designs/15-lists.md)).
   - [x] **3b. A hidden row guessed place by place.** Tumblers (`tumblers.xml`): four hidden colours of six found in ten tries. One new verb, [`<match>`](reference/commands.md#numbers): how many members of two groups or holders hold the same number at the same place, or with `<anywhere />` wherever they are ([lists](designs/15-lists.md)).
   - [x] **4. Sliding moves.** Crownfall (`crownfall.xml`): a chess-like game on six by six. [`<slide>`](reference/boards.md#moves) in `<moves>`, and `class=` on a step or slide to take by landing; the crown taken wins, a side stuck loses, two lone crowns draw; the computer searches it by the same rules ([board-games](designs/26-board-games.md)).
+  - [x] **4b. Climbing and digging, seen from the side.** Sapper (`sapper.xml`): a sapper takes the kegs on the floors of a fort while guards hunt it over the floors and ladders; holes it digs fill back in, burying a guard caught in one. A [`<maze>`](reference/maps.md#upright-mazes) with a `<ladder class>` is upright: climbing only on ladders, falling (`<falling>`) where nothing holds a walker up, `<stand class>` for what holds one up wherever it is; an untouchable wall is open, but a `<search />` still plans over it ([design](designs/24-chase-and-paths.md#upright-mazes)). Left: `windows-cpp` and `web-js` do not write it out.
   - [ ] **5. Hex boards (M), the author decides if in version 1.** A map of hexagons for connection games.
 - **Check, each step:** the game's own test in `xge/tests/games/`, a row in [the shipped games](reference/games.md), the words in the reference and the word index.
 

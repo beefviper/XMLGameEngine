@@ -1765,8 +1765,9 @@ namespace xge
 			return value;
 		}
 
-		// <maze map="maze">, its <wall class="..." sprite="..." />s and its
-		// <slow class="...">share</slow>s.
+		// <maze map="maze">, its <wall class="..." sprite="..." />s, its
+		// <slow class="...">share</slow>s and, upright, its <ladder>s,
+		// <stand>s and <falling> speed.
 		WrittenMaze readMaze(const XmlNode& node, const std::string& where)
 		{
 			const std::string here = where + " > <maze>";
@@ -1785,11 +1786,16 @@ namespace xge
 					maze.slows.push_back(std::move(slow));
 					continue;
 				}
+				if (child->getName() == "ladder") { maze.ladders.push_back(child->getAttribute("class")); continue; }
+				if (child->getName() == "stand") { maze.stands.push_back(child->getAttribute("class")); continue; }
+				if (child->getName() == "falling") { maze.falling = readValue(*child, here + " > <falling>"); continue; }
 				MazeWall wall;
 				wall.objClass = child->getAttribute("class");
 				wall.sprite = child->getAttribute("sprite");
 				maze.walls.push_back(std::move(wall));
 			}
+			if (!maze.ladders.empty() && !maze.falling) { fail(here, "has a <ladder> but no <falling>: how fast it falls where nothing holds it up"); }
+			if (maze.ladders.empty() && (maze.falling || !maze.stands.empty())) { fail(here, "has a <falling> or a <stand> but no <ladder>: only an upright maze, one with ladders, falls"); }
 			return maze;
 		}
 

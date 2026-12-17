@@ -6,6 +6,7 @@
 #include "play/maze.h"
 
 #include "play/geometry.h"
+#include "game/parts.h"
 #include "game/random.h"
 #include "play/verbs.h"
 
@@ -65,6 +66,11 @@ namespace xge
 				const int row = static_cast<int>(std::floor((middle.y - grid.origin.y) / grid.tile.y));
 				const bool onMap = grid.onMap(column, row);
 				speed = onMap ? walk.speed * shareAt(column, row) : walk.speed;
+				// Upright, it falls at its own speed, to the bottom of the tile
+				// it lands on, and one told nothing moves only by falling.
+				const bool falling = onMap && (!supported(column, row)
+					|| (walker.velocity.y > 0.0f && !ladderAt(column, row) && !ladderAt(column, row + 1)));
+				if (upright() && (walk.mode == Walk::Mode::None || falling)) { speed = maze.falling; }
 
 				// Standing still: on a tile, it starts from the middle of it,
 				// any way open (a <go>: only the way wished). One off the
@@ -73,6 +79,9 @@ namespace xge
 				if (walker.velocity.x == 0.0f && walker.velocity.y == 0.0f)
 				{
 					if (!onMap) { return; }
+					// Upright and told nothing: it stays where it stopped
+					// until nothing holds it up.
+					if (walk.mode == Walk::Mode::None && supported(column, row)) { return; }
 					const Vector2f tileMiddle = grid.middle(column, row);
 					const auto way = choose(column, row, walk.going, false);
 					const bool across = way && (*way == Direction::Left || *way == Direction::Right);
@@ -109,8 +118,10 @@ namespace xge
 					walker.position.x = lane.x - size.x * 0.5f;
 				}
 
-				// Pushed back the way it came: at once, wherever it is.
-				if (walk.mode == Walk::Mode::Go && walk.wish == opposite(going))
+				// Pushed back the way it came: at once, wherever it is (upright,
+				// not while falling: only across, or on a ladder).
+				const bool mayTurnBack = !upright() || going == Direction::Left || going == Direction::Right || (onMap && ladderAt(column, row));
+				if (walk.mode == Walk::Mode::Go && walk.wish == opposite(going) && mayTurnBack)
 				{
 					head(walk.wish);
 					walk.chose = false;
@@ -222,7 +233,9 @@ namespace xge
 				return 1.0f;
 			}
 
-			// Whether a tile holds a wall to this walker.
+			// Whether a tile holds a wall to this walker: something in play
+			// of a wall's class, unless it was made <untouchable /> (open,
+			// like a dug hole, though not to a walker's planning).
 			bool blocked(int column, int row) const
 			{
 				const auto& here = grid.at[static_cast<std::size_t>(row) * static_cast<std::size_t>(grid.columns) + static_cast<std::size_t>(column)];
@@ -231,7 +244,7 @@ namespace xge
 					const Object& other = objects[index];
 					for (const MazeWall& wall : maze.walls)
 					{
-						if (other.objClass == wall.objClass && (wall.sprite.empty() || wall.sprite == walker.lookName()) && rules.inPlay(other))
+						if (other.objClass == wall.objClass && (wall.sprite.empty() || wall.sprite == walker.lookName()) && (other.collisionsOn || planning || !startOf(rules.parts(), other).collisionsOn) && rules.inPlay(other))
 						{
 							return true;
 						}
@@ -240,16 +253,76 @@ namespace xge
 				return false;
 			}
 
-			// The way it may take from this tile: `moving` that way (a stopped
-			// walker has none), never back, and off the map only straight on.
-			bool open(int column, int row, Direction way, Direction going, bool moving) const
+			// Seen from the side, with ladders.
+			bool upright() const noexcept { return !maze.ladders.empty(); }
+
+			bool ladderAt(int column, int row) const
 			{
-				if (moving && way == opposite(going)) { return false; }
+				if (!grid.onMap(column, row)) { return false; }
+				const auto& here = grid.at[static_cast<std::size_t>(row) * static_cast<std::size_t>(grid.columns) + static_cast<std::size_t>(column)];
+				for (const std::size_t index : here)
+				{
+					const Object& other = objects[index];
+					if (std::find(maze.ladders.begin(), maze.ladders.end(), other.objClass) != maze.ladders.end() && rules.inPlay(other)) { return true; }
+				}
+				return false;
+			}
+
+			// Something of a <stand> class, other than the walker, whose
+			// middle is on that tile: walkers move, so they are looked for
+			// where they are now.
+			bool standAt(int column, int row) const
+			{
+				if (maze.stands.empty()) { return false; }
+				for (const Object& other : objects)
+				{
+					if (&other == &walker || std::find(maze.stands.begin(), maze.stands.end(), other.objClass) == maze.stands.end() || !rules.inPlay(other)) { continue; }
+					const Vector2f middle = middleOf(other);
+					if (static_cast<int>(std::floor((middle.x - grid.origin.x) / grid.tile.x)) == column
+						&& static_cast<int>(std::floor((middle.y - grid.origin.y) / grid.tile.y)) == row)
+					{
+						return true;
+					}
+				}
+				return false;
+			}
+
+			// Held up on this tile: on a ladder, or over a ladder, a wall,
+			// something it stands on, or the bottom of the map.
+			bool supported(int column, int row) const
+			{
+				if (!upright() || ladderAt(column, row) || !grid.onMap(column, row + 1)) { return true; }
+				return blocked(column, row + 1) || ladderAt(column, row + 1) || standAt(column, row + 1);
+			}
+
+			// Whether a step that way from this tile may be taken at all:
+			// onto the map and no wall. Upright, a walker held up by
+			// nothing only falls, goes up only on a ladder, and down only
+			// on or over one.
+			bool canStep(int column, int row, Direction way) const
+			{
 				const Vector2f step = unit(way);
 				const int nextColumn = column + static_cast<int>(step.x);
 				const int nextRow = row + static_cast<int>(step.y);
-				if (!grid.onMap(nextColumn, nextRow)) { return moving && way == going; }
-				return !blocked(nextColumn, nextRow);
+				if (!grid.onMap(nextColumn, nextRow) || blocked(nextColumn, nextRow)) { return false; }
+				if (!upright()) { return true; }
+				if (!supported(column, row)) { return way == Direction::Down; }
+				if (way == Direction::Up) { return ladderAt(column, row); }
+				if (way == Direction::Down) { return ladderAt(column, row) || ladderAt(column, row + 1); }
+				return true;
+			}
+
+			// The way it may take from this tile: `moving` that way (a stopped
+			// walker has none), never back (upright, back as well), and off
+			// the map only straight on (upright, never).
+			bool open(int column, int row, Direction way, Direction going, bool moving) const
+			{
+				if (moving && way == opposite(going) && !upright()) { return false; }
+				const Vector2f step = unit(way);
+				const int nextColumn = column + static_cast<int>(step.x);
+				const int nextRow = row + static_cast<int>(step.y);
+				if (!grid.onMap(nextColumn, nextRow)) { return !upright() && moving && way == going; }
+				return canStep(column, row, way);
 			}
 
 			// Where its target is, for a <hunt>; none when what it hunts is
@@ -282,6 +355,13 @@ namespace xge
 			std::optional<Direction> choose(int column, int row, Direction going, bool moving) const
 			{
 				const Walk& walk = maze.walk;
+				// Upright and held up by nothing: it falls, whatever it was told.
+				if (upright() && !supported(column, row))
+				{
+					if (canStep(column, row, Direction::Down)) { return Direction::Down; }
+					return std::nullopt;
+				}
+				if (walk.mode == Walk::Mode::None) { return std::nullopt; }
 				if (walk.mode == Walk::Mode::Go)
 				{
 					if (open(column, row, walk.wish, going, moving)) { return walk.wish; }
@@ -346,7 +426,14 @@ namespace xge
 				const int toRow = std::clamp(static_cast<int>(std::floor((point.y - grid.origin.y) / grid.tile.y)), 0, grid.rows - 1);
 				Walk& walk = maze.walk;
 				const std::size_t tiles = static_cast<std::size_t>(grid.columns) * static_cast<std::size_t>(grid.rows);
-				if (walk.searchColumn != toColumn || walk.searchRow != toRow || walk.searchSteps.size() != tiles)
+				if (upright())
+				{
+					// One way only (a fall, a ladder's top), and holes open
+					// and close: worked out afresh, backwards from the target.
+					walk.searchSteps = stepsBack(toColumn, toRow);
+					walk.searchColumn = -1;
+				}
+				else if (walk.searchColumn != toColumn || walk.searchRow != toRow || walk.searchSteps.size() != tiles)
 				{
 					walk.searchSteps = mazeDistances(grid.columns, grid.rows, toColumn, toRow, [this](int c, int r) { return blocked(c, r); });
 					walk.searchColumn = toColumn;
@@ -369,6 +456,38 @@ namespace xge
 					}
 				}
 				return best;
+			}
+
+			// Searching, an untouchable wall is still a wall: a hunter
+			// plans over the maze as it was built, and falls into a hole.
+			mutable bool planning{ false };
+
+			// The fewest steps from each tile to the target's, by the steps
+			// canStep allows: out from the target, each tile whose step
+			// leads onto one already reached. -1 where there is no way.
+			std::vector<int> stepsBack(int toColumn, int toRow) const
+			{
+				planning = true;
+				const auto at = [this](int c, int r) { return static_cast<std::size_t>(r) * static_cast<std::size_t>(grid.columns) + static_cast<std::size_t>(c); };
+				std::vector<int> steps(static_cast<std::size_t>(grid.columns) * static_cast<std::size_t>(grid.rows), -1);
+				std::deque<std::pair<int, int>> next{ { toColumn, toRow } };
+				steps[at(toColumn, toRow)] = 0;
+				while (!next.empty())
+				{
+					const auto [column, row] = next.front();
+					next.pop_front();
+					for (const Direction way : ways)
+					{
+						const Vector2f step = unit(way);
+						const int c = column - static_cast<int>(step.x);
+						const int r = row - static_cast<int>(step.y);
+						if (!grid.onMap(c, r) || steps[at(c, r)] >= 0 || blocked(c, r) || !canStep(c, r, way)) { continue; }
+						steps[at(c, r)] = steps[at(column, row)] + 1;
+						next.emplace_back(c, r);
+					}
+				}
+				planning = false;
+				return steps;
 			}
 
 			// Going that way at its speed, facing it.
@@ -456,7 +575,7 @@ namespace xge
 		for (Object& object : objects)
 		{
 			Maze* maze = rules.parts().mazes.find(object.id);
-			if (!maze || maze->walk.mode == Walk::Mode::None || rules.parts().onPaths.has(object.id) || object.isAirborne() || !rules.inPlay(object))
+			if (!maze || (maze->walk.mode == Walk::Mode::None && maze->ladders.empty()) || rules.parts().onPaths.has(object.id) || object.isAirborne() || !rules.inPlay(object))
 			{
 				continue;
 			}

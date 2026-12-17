@@ -40,13 +40,32 @@ An object with `<maze map="maze">` walks that map's tiles: it keeps to the middl
 </maze>
 ```
 
-- **Walls** are the `<wall>`s: every object of that class on the map in play, optionally only while the walker shows a [look](pictures.md#looks). So a cat's eyes go in through a flap that stops cats.
+- **Walls** are the `<wall>`s: every object of that class on the map in play unless it was made [`<untouchable />`](commands.md#in-and-out-of-play) (then it is open), optionally only while the walker shows a [look](pictures.md#looks). So a cat's eyes go in through a flap that stops cats.
 - **Slow ground**: on a tile holding an object of that class (drawn or not), it goes at that share of its speed.
 - **How it chooses** is the last [steering verb](commands.md#steering) it was given: `<go>` (a player's stick), `<hunt>` (arcade targeting, or with `<search />` the shortest way round the walls), `<wander>` (at random).
 - Off the map (a tunnel) it goes straight on; an edge's `<wrap />` brings it round.
 - It faces the way it goes. `<reverse />` turns it round; `<stop />` or a reset stops it until told again.
 - Standing still, it sets off from the middle of its tile; one between two tiles along the way it sets off (the mouse at the start) sets off from where it is.
 - A tile is found from the walker's middle, so any size works; keep it under half a tile a frame.
+
+### Upright mazes
+
+A maze with a `<ladder>` is seen from the side, as Sapper's fort:
+
+```xml
+<maze map="floors">
+  <wall class="earth" />
+  <wall class="stone" />
+  <ladder class="ladder" />     <!-- up only on these, down only on or over them -->
+  <stand class="guard" />       <!-- one in a hole holds a walker up -->
+  <falling>160</falling>        <!-- pixels a second; needed with a ladder -->
+</maze>
+```
+
+- **Held up** is on a ladder, or over a wall, a ladder, a `<stand>` or the bottom of the map. A walker held up by nothing falls, at its `<falling>` speed, whatever it was told, and a stopped one as well.
+- It goes **up** only from a ladder's tile, and **down** only on or over a ladder; across anywhere it is held up. It may turn straight back, and never leaves the map.
+- **`<stand class>`** is looked for where those objects are now, so a guard stuck in a hole is a step to walk over.
+- **Holes.** A wall made `<untouchable />` is open, so a walker over it falls in. `<hunt>` with `<search />` plans over walls as they were built, untouchable ones too, so a hunter walks into a hole rather than round it; it is worked out afresh at each choice.
 
 ## Cells
 

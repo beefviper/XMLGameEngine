@@ -1788,7 +1788,7 @@
 
   <xs:complexType name="mazeType">
     <xs:annotation>
-      <xs:documentation><![CDATA[maze: the <map> an object walks, and each class that is a wall to it (only while it shows sprite=, if given).]]></xs:documentation>
+      <xs:documentation><![CDATA[maze: the <map> an object walks, each class that is a wall to it (only while it shows sprite=, if given; never while its touches are off), and, upright, its ladders.]]></xs:documentation>
     </xs:annotation>
     <xs:sequence>
       <xs:element name="wall" minOccurs="0" maxOccurs="unbounded">
@@ -1808,6 +1808,27 @@
             </xs:extension>
           </xs:simpleContent>
         </xs:complexType>
+      </xs:element>
+      <xs:element name="ladder" minOccurs="0" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>ladder: makes the maze upright, seen from the side; the walker goes up only on a tile holding this class, down only on or over one, and falls where nothing holds it up</xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="class" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="stand" minOccurs="0" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>stand: in an upright maze, something of this class under the walker holds it up (one trapped in a hole), wherever it is now</xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="class" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="falling" type="valueType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>falling: in an upright maze, how fast it falls (pixels a second); needed with a ladder</xs:documentation>
+        </xs:annotation>
       </xs:element>
     </xs:sequence>
     <xs:attribute name="map" type="xs:NMTOKEN" use="required" />

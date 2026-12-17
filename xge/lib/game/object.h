@@ -520,6 +520,9 @@ namespace xge
 		std::string map;
 		std::vector<MazeWall> walls;
 		std::vector<MazeSlow> slows{};
+		std::vector<Name> ladders{};
+		std::vector<Name> stands{};
+		std::optional<WrittenValue> falling{};
 	};
 
 	// What a holder <accepts> on top (<condition>s on the arriving member,
@@ -966,6 +969,12 @@ namespace xge
 		Name map;
 		std::vector<MazeWall> walls;
 		std::vector<MazeSlow> slows;
+		// <ladder class>es make the maze upright, seen from the side: the
+		// walker goes up only on a ladder and falls, `falling` fast, where
+		// no wall, ladder or <stand class> holds it up. See play/maze.h.
+		std::vector<Name> ladders;
+		std::vector<Name> stands;
+		float falling{};
 		Walk walk;
 	};
 

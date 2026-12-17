@@ -1,6 +1,6 @@
 # Chasing, aiming and paths
 
-**Status:** Built: `<chase>`, `<aim>`, maze walking, paths of straight steps, computer players. Built too: a maze search (`<search />`), line of sight (`<sees>`). Ideas: curved paths. Reference: [steering](../reference/commands.md#steering), [maps](../reference/maps.md#walking-a-map), [paths](../reference/timers.md#paths).
+**Status:** Built: `<chase>`, `<aim>`, maze walking, paths of straight steps, computer players. Built too: a maze search (`<search />`), upright mazes, line of sight (`<sees>`). Ideas: curved paths. Reference: [steering](../reference/commands.md#steering), [maps](../reference/maps.md#walking-a-map), [paths](../reference/timers.md#paths).
 
 ## Chasing and aiming
 
@@ -26,6 +26,14 @@
 - **Through the soil is a look.** Walls are by the walker's look already (the cats' eyes through the flap), so a bug's eyes pass through soil. It comes back out where no soil is within a tile of it, a `distance=` condition in a timer.
 - **A stone is a walker with a reach.** Its hitbox reaches into the tile below, so the mole digging there touches it; it rocks, then `<go>`es down the map, stopping at soil, and breaks on what it lands on.
 - Looked at: a cell map, with digging as a `<trail>` the other way round. Cells move a whole tile at a time, where a digger glides; and the falling stone would need a gravity rule for single pieces.
+
+## Upright mazes
+
+- Climbing and digging seen from the side (Sapper): floors, ladders, holes dug beside the player that fill back in, guards that route over all of it. Asked of the maze: which steps a side view allows. **A `<ladder class>` makes a maze upright**; then up is only on a ladder, down only on or over one, and a walker held up by nothing falls (`<falling>` speed), told or not. Back is allowed, since a guard on a floor must turn to follow.
+- **Holes are touches turned off.** Digging spawns a spade into the earth beside; the earth's rule shows a dug look and goes `<untouchable />`, and an untouchable wall is open, so a walker over it falls in. A timer turns it back, and whatever is in the hole then is touching it. No word for holes.
+- **A hunter plans over the walls as built.** A search that saw holes would walk round them, and the trap would never catch. Upright, the steps are counted backwards from the target over one-way steps (falls, ladder tops), afresh at each choice, since holes open and close.
+- **`<stand class>`** holds a walker up wherever those objects are now, so the sapper walks over a guard stuck in a hole.
+- Looked at: `<climb>` and `<land>` with gravity (Scaffold's goat). Free movement has no tiles to search over, and the guards must route.
 
 ## Paths and formations
 

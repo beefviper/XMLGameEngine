@@ -50,7 +50,7 @@ A small whole game is in the [root readme](../readme.md#a-whole-game). Run a gam
 | Family | Words | Page |
 |---|---|---|
 | moving | `move`, `hop`, `jump`, `land`, `climb`, `thrust`, `turn`, `swing`, `reverse`, `stop`, `track` | [moving](reference/commands.md#moving) |
-| steering | `aim`, `chase`, `hunt` (`search`), `wander`, `follow`, `go` | [steering](reference/commands.md#steering), [paths](reference/timers.md#paths), [mazes](reference/maps.md#walking-a-map), [a field's edge](reference/maps.md#fields-of-lines) |
+| steering | `aim`, `chase`, `hunt` (`search`), `wander`, `follow`, `go`; `maze` (`wall`, `slow`, and upright `ladder`, `stand`, `falling`) | [steering](reference/commands.md#steering), [paths](reference/timers.md#paths), [mazes](reference/maps.md#walking-a-map), [upright mazes](reference/maps.md#upright-mazes), [a field's edge](reference/maps.md#fields-of-lines) |
 | touching | `bounce`, `deflect`, `knock`, `stick`, `wrap`, `ride`, `carry`, `hole` | [touching](reference/commands.md#touching), [knocks](reference/collisions.md#knocks) |
 | in and out of play | `die`, `reveal`, `fire`, `drop`, `spawn` (`member`), `despawn`, `untouchable`, `touchable`, `reset`; `waiting` (`ready`), `hidden` on an object | [in and out of play](reference/commands.md#in-and-out-of-play), [spawn](reference/objects.md#spawn-and-despawn) |
 | places | `centered` (`offset`), `left`, `right`, `top`, `bottom` (`offset` in from the side) in a position | [objects](reference/objects.md#parts-of-an-object) |

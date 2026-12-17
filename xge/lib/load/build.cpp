@@ -724,6 +724,9 @@ namespace xge
 			maze.map = writtenObject.maze.map;
 			maze.walls = writtenObject.maze.walls;
 			maze.slows = writtenObject.maze.slows;
+			maze.ladders = writtenObject.maze.ladders;
+			maze.stands = writtenObject.maze.stands;
+			if (writtenObject.maze.falling) { maze.falling = evaluate(*writtenObject.maze.falling, where + " > <maze> > <falling>"); }
 		}
 		if (writtenObject.field)
 		{

@@ -20,6 +20,8 @@ namespace xge
 	// <go>, <hunt> or <wander> says (Walk). What each means:
 	// docs/reference/maps.md. <hunt> without <search /> is the arcade's
 	// nearest-tile rule, no search: how it gets stuck is part of the play.
+	// A maze with <ladder>s is upright, seen from the side: a walker climbs
+	// only on a ladder, and falls where nothing holds it up, told or not.
 
 	// The fewest steps from each tile of a grid `columns` by `rows` to the
 	// tile at toColumn, toRow, going across or up and down and never onto
