@@ -25,6 +25,7 @@ One task at a time, top to bottom, toward 1.0 as [the vision](designs/01-vision.
 | [V5](#v5-attract-mode-in-the-shipped-games) | Attract mode in the shipped games: demos recorded | M |
 | [V6](#v6-a-first-game-guide) | A guide that walks through writing a first game | M |
 | [V7](#v7-the-release) | The release: suites green, master, a tag | S |
+| [X1](#x1-xgegui-catches-up) | xgegui does what xgecli does, and helps write a game; the author picks which steps | M, in steps |
 | [W1](#w1-writing-out-by-the-words) | The readable generators write a game from its words, not by recognising its kind; the author picks when | L, in steps |
 
 ## Rules for every task
@@ -97,6 +98,17 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
   - [ ] **1. Suites green (S).** `ctest`, `build/long` and `build/generated` all pass on Linux; the author runs them on Windows with MSVC. Flaky tests fixed or written down here.
   - [ ] **2. Zero warnings in a Release build (S).** A GCC 13 Release build gives about 220 `-Wnull-dereference` warnings that Debug does not (the optimiser's flow analysis): most in `picture/bitmap.h` and `load/pictures.cpp` through `std::vector` and `shared_ptr`. Fix them in the code, not by turning the warning off.
   - [ ] **3. The author: master and a tag.** `working` fast-forwarded into `master` (the author runs `git fetch origin && git push origin origin/working:master`), tagged `v1.0`, with release notes from the readme.
+
+### X1. xgegui catches up
+
+- **Why.** xgegui was last grown in November (sizing, paused keys). Since then `xgecli` gained recording and demos, seeds, dumps, pictures, `--check` and the generators, and none of it is in the window. Version 1 is when other people start writing games, and the window is where they would.
+- **Steps**, each one the author picks or drops:
+  - [ ] **1. Reload on save (S).** The game file watched; saved, it loads again and restarts, a load error shown with its line. The quickest loop for someone writing a game (V6).
+  - [ ] **2. What xgecli does (M).** File menu: record a demo into the game, play a demo back, a seed, save a picture of the frame, a dump of the state, generate a program (each target the build has).
+  - [ ] **3. Recent games (S).** The last few opened, in the File menu and `xgegui.ini`.
+  - [ ] **4. The inspector edits states and saves (M).** Editing a state's objects and saving edits back to the XML, both "not done" in [gui](designs/53-gui.md#the-inspector).
+  - [ ] **5. A frame-time readout (S).** Step, draw and paint times beside the frame rate, to find why the Qt window is slow and uneven on Windows (the backlog's note).
+- **Check:** each step's behaviour driven in the cloud under `xvfb-run` and a picture of the window; the author's look on Windows.
 
 ### W1. Writing out by the words
 
