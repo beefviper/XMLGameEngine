@@ -559,7 +559,7 @@
     <xsl:variable name="written">
       <xsl:for-each select="/game/variables/variable">
         <xsl:variable name="named" select="@name" />
-        <xsl:variable name="uses" select="//*[not(*)][normalize-space(.) = $named][count(. | current()) != 1]" />
+        <xsl:variable name="uses" select="//*[not(*[not(self::search)])][normalize-space(.) = $named][count(. | current()) != 1]" />
         <xsl:if test="$uses">
           <!-- a whole number met only by whole numbers of things in tests: an int -->
           <xsl:variable name="unwhole">

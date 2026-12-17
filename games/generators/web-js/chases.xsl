@@ -265,6 +265,25 @@ function walk(walker, speed, elapsed, choose) {
       <xsl:value-of select="concat('&#9;if (choices.length === 0) {&#10;&#9;&#9;const back = { x: -', $one, '.going.x, y: -', $one, '.going.y };&#10;&#9;&#9;return moving &amp;&amp; open(at, back, ', $one, '.going, false, doors) ? back : null;&#10;&#9;}&#10;')" />
       <xsl:value-of select="concat('&#9;if (', $one, '.look === &quot;', $chase-scared, '&quot;) { return choices[Math.floor(Math.random() * choices.length)]; }&#10;')" />
       <xsl:value-of select="concat('&#9;const target = targetOf(', $one, ');&#10;&#9;if (target === null) {&#10;&#9;&#9;return choices.find(way =&gt; moving &amp;&amp; same(way, ', $one, '.going)) ?? choices[0];&#10;&#9;}&#10;')" />
+      <!-- a look that hunts with <search />: the fewest steps round the walls -->
+      <xsl:for-each select="$chase-pack/timers/timer[hunt/search]">
+        <xsl:value-of select="concat('&#9;if (', $one, '.look === &quot;', @sprite, '&quot;) {&#10;')" />
+        <xsl:text>		const steps = stepsTo(tileOf(target), doors);
+		let fewest = null;
+		let least = 0;
+		for (const way of choices) {
+			const next = { x: at.x + way.x, y: at.y + way.y };
+			if (next.x &lt; 0 || next.y &lt; 0 || next.y &gt;= mazeRows.length || next.x &gt;= mazeRows[0].length) { continue; }
+			const count = steps[next.y * mazeRows[0].length + next.x];
+			if (count &gt;= 0 &amp;&amp; (fewest === null || count &lt; least)) {
+				fewest = way;
+				least = count;
+			}
+		}
+		if (fewest !== null) { return fewest; }
+	}
+</xsl:text>
+      </xsl:for-each>
       <xsl:text>	let choice = null;
 	let nearest = 0;
 	for (const way of choices) {
@@ -278,6 +297,29 @@ function walk(walker, speed, elapsed, choose) {
 	return choice;
 }
 </xsl:text>
+      <xsl:if test="$chase-pack/timers/timer[hunt/search]">
+        <xsl:text>
+// How many steps each tile is from `to`, row by row, round the walls; -1 where none.
+function stepsTo(to, doors) {
+	const columns = mazeRows[0].length;
+	const rows = mazeRows.length;
+	const steps = new Array(columns * rows).fill(-1);
+	if (to.x &lt; 0 || to.y &lt; 0 || to.x &gt;= columns || to.y &gt;= rows) { return steps; }
+	const next = [to];
+	steps[to.y * columns + to.x] = 0;
+	for (let i = 0; i &lt; next.length; ++i) {
+		const at = next[i];
+		for (const way of [{ x: 0, y: -1 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 0 }]) {
+			const there = { x: at.x + way.x, y: at.y + way.y };
+			if (there.x &lt; 0 || there.y &lt; 0 || there.x &gt;= columns || there.y &gt;= rows || steps[there.y * columns + there.x] &gt;= 0 || !open(at, way, way, false, doors)) { continue; }
+			steps[there.y * columns + there.x] = steps[at.y * columns + at.x] + 1;
+			next.push(there);
+		}
+	}
+	return steps;
+}
+</xsl:text>
+      </xsl:if>
       <xsl:call-template name="chase-target-function" />
       <!-- speed -->
       <xsl:value-of select="concat('&#10;// How fast it goes by its look, slower on ', $chase-slows[1]/@name, ' ground.&#10;function speedOf(', $one, ') {&#10;&#9;let speed = ')" />

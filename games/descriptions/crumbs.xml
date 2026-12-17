@@ -528,11 +528,13 @@
                 <after>status.fright</after>
                 <become sprite="normal" />
               </timer>
-              <!-- chased off: the eyes go home -->
+              <!-- chased off: the eyes go home, the shortest way (the nearest-tile
+                   rule can circle a block for ever) -->
               <timer sprite="eyes">
                 <after>0</after>
                 <hunt object="basket">
                   eyesspeed
+                  <search />
                 </hunt>
               </timer>
             </timers>

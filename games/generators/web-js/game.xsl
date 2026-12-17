@@ -415,7 +415,7 @@ function newGame() {
     <xsl:variable name="written">
       <xsl:for-each select="/game/variables/variable">
         <xsl:variable name="named" select="@name" />
-        <xsl:if test="//*[not(*)][normalize-space(.) = $named][count(. | current()) != 1]">
+        <xsl:if test="//*[not(*[not(self::search)])][normalize-space(.) = $named][count(. | current()) != 1]">
           <xsl:text>const </xsl:text>
           <xsl:call-template name="number-name"><xsl:with-param name="name" select="@name" /></xsl:call-template>
           <xsl:text> = </xsl:text>

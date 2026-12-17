@@ -25,7 +25,7 @@
     <xsl:param name="in" select="''" />
     <xsl:param name="start" select="false()" />
     <xsl:param name="wrap" select="0" />
-    <xsl:variable name="tag" select="$node/*[1]" />
+    <xsl:variable name="tag" select="$node/*[not(self::search)][1]" />
     <xsl:variable name="op" select="local-name($tag)" />
     <xsl:choose>
       <xsl:when test="not($tag)">

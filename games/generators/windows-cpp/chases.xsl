@@ -267,6 +267,7 @@
 </xsl:text>
         <xsl:value-of select="concat('&#9;&#9;std::optional&lt;sf::Vector2i&gt; wayOf(', $pack-type, '&amp; ', $one, ', sf::Vector2i at, bool moving);&#10;')" />
         <xsl:value-of select="concat('&#9;&#9;std::optional&lt;sf::Vector2f&gt; targetOf(const ', $pack-type, '&amp; ', $one, ') const;&#10;')" />
+        <xsl:if test="$chase-pack/timers/timer[hunt/search]"><xsl:text>&#9;&#9;std::vector&lt;int&gt; stepsTo(sf::Vector2i to, bool doors) const;&#10;</xsl:text></xsl:if>
         <xsl:value-of select="concat('&#9;&#9;float speedOf(const ', $pack-type, '&amp; ', $one, ') const;&#10;')" />
         <xsl:value-of select="concat('&#9;&#9;void letOut(', $pack-type, '&amp; ', $one, ');&#10;')" />
         <xsl:value-of select="concat('&#9;&#9;void takePath(', $pack-type, '&amp; ', $one, ', float elapsed);&#10;')" />
@@ -567,6 +568,30 @@
 </xsl:text>
       <xsl:value-of select="concat('&#9;&#9;const std::optional&lt;sf::Vector2f&gt; target = targetOf(', $one, ');&#10;')" />
       <xsl:value-of select="concat('&#9;&#9;if (!target)&#10;&#9;&#9;{&#10;&#9;&#9;&#9;for (const sf::Vector2i way : choices) { if (moving &amp;&amp; way == ', $one, '.going) { return way; } }&#10;&#9;&#9;&#9;return choices.front();&#10;&#9;&#9;}&#10;')" />
+      <!-- a look that hunts with <search />: the fewest steps round the walls -->
+      <xsl:for-each select="$chase-pack/timers/timer[hunt/search]">
+        <xsl:value-of select="concat('&#9;&#9;if (', $one, '.look == ')" />
+        <xsl:call-template name="chase-pack-word"><xsl:with-param name="enum" select="'Look'" /><xsl:with-param name="name" select="@sprite" /></xsl:call-template>
+        <xsl:text>)
+		{
+			const std::vector&lt;int&gt; steps = stepsTo(tileOf(*target), doors);
+			std::optional&lt;sf::Vector2i&gt; fewest;
+			int least = 0;
+			for (const sf::Vector2i way : choices)
+			{
+				const sf::Vector2i next = at + way;
+				if (next.x &lt; 0 || next.y &lt; 0 || next.y &gt;= static_cast&lt;int&gt;(mazeRows.size()) || next.x &gt;= static_cast&lt;int&gt;(mazeRows[0].size())) { continue; }
+				const int count = steps[static_cast&lt;std::size_t&gt;(next.y) * mazeRows[0].size() + static_cast&lt;std::size_t&gt;(next.x)];
+				if (count &gt;= 0 &amp;&amp; (!fewest || count &lt; least))
+				{
+					fewest = way;
+					least = count;
+				}
+			}
+			if (fewest) { return fewest; }
+		}
+</xsl:text>
+      </xsl:for-each>
       <xsl:text>		std::optional&lt;sf::Vector2i&gt; choice;
 		float nearest = 0;
 		for (const sf::Vector2i way : choices)
@@ -583,6 +608,30 @@
 		return choice;
 	}
 </xsl:text>
+      <xsl:if test="$chase-pack/timers/timer[hunt/search]">
+        <xsl:value-of select="concat('&#10;&#9;// How many steps each tile is from `to`, row by row, round the walls; -1 where none.&#10;&#9;std::vector&lt;int&gt; ', $class, '::stepsTo(sf::Vector2i to, bool doors) const&#10;&#9;{&#10;')" />
+        <xsl:text>		const int columns = static_cast&lt;int&gt;(mazeRows[0].size());
+		const int rows = static_cast&lt;int&gt;(mazeRows.size());
+		std::vector&lt;int&gt; steps(static_cast&lt;std::size_t&gt;(columns) * static_cast&lt;std::size_t&gt;(rows), -1);
+		if (to.x &lt; 0 || to.y &lt; 0 || to.x &gt;= columns || to.y &gt;= rows) { return steps; }
+		const auto index = [columns](sf::Vector2i cell) { return static_cast&lt;std::size_t&gt;(cell.y) * static_cast&lt;std::size_t&gt;(columns) + static_cast&lt;std::size_t&gt;(cell.x); };
+		std::vector&lt;sf::Vector2i&gt; next{ to };
+		steps[index(to)] = 0;
+		for (std::size_t i = 0; i &lt; next.size(); ++i)
+		{
+			const sf::Vector2i at = next[i];
+			for (const sf::Vector2i way : { sf::Vector2i{ 0, -1 }, sf::Vector2i{ -1, 0 }, sf::Vector2i{ 0, 1 }, sf::Vector2i{ 1, 0 } })
+			{
+				const sf::Vector2i there = at + way;
+				if (there.x &lt; 0 || there.y &lt; 0 || there.x &gt;= columns || there.y &gt;= rows || steps[index(there)] &gt;= 0 || !open(at, way, way, false, doors)) { continue; }
+				steps[index(there)] = steps[index(at)] + 1;
+				next.push_back(there);
+			}
+		}
+		return steps;
+	}
+</xsl:text>
+      </xsl:if>
       <!-- targets -->
       <xsl:call-template name="chase-target-function" />
       <!-- speed -->
