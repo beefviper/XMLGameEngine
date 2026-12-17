@@ -11,9 +11,9 @@
 #include "play/frame.h"
 #include "qt_window.h"
 
+#include <QFile>
 #include <QFileInfo>
 #include <QPoint>
-#include <QTemporaryFile>
 
 #include <algorithm>
 #include <cmath>
@@ -99,21 +99,27 @@ namespace xge
 	bool GameSession::loadEdited(const QString& file, const std::string& text, bool startPlaying)
 	{
 		// Beside the file, so what it names by a path is found as the file's
-		// would be; a dot file no game list picks up, gone once read.
+		// would be; a dot file no game list picks up, written, closed, read
+		// and deleted (Windows lets no other reader open a file held open).
 		const QFileInfo info(file);
-		QTemporaryFile edited(info.absolutePath() + QStringLiteral("/.") + info.completeBaseName() + QStringLiteral("-XXXXXX.edit"));
-		if (!edited.open() || edited.write(text.data(), static_cast<qint64>(text.size())) != static_cast<qint64>(text.size()) || !edited.flush())
+		const QString copy = info.absolutePath() + QStringLiteral("/.") + info.completeBaseName() + QStringLiteral(".edit");
+		bool written = false;
 		{
+			QFile out(copy);
+			written = out.open(QIODevice::WriteOnly | QIODevice::Truncate)
+				&& out.write(text.data(), static_cast<qint64>(text.size())) == static_cast<qint64>(text.size());
+		}
+		if (!written)
+		{
+			QFile::remove(copy);
 			currentFile = file;
 			lastError = tr("Cannot write the edited game beside %1").arg(file);
 			emit loaded();
 			return false;
 		}
-		// Closed but kept until it goes out of scope: Windows lets no other
-		// reader open a file while it is held open here.
-		edited.close();
-		const bool started = start(file, edited.fileName(), startPlaying);
-		lastError.replace(edited.fileName(), file);
+		const bool started = start(file, copy, startPlaying);
+		QFile::remove(copy);
+		lastError.replace(copy, file);
 		return started;
 	}
 
