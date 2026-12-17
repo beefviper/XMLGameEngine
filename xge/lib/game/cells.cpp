@@ -161,9 +161,7 @@ namespace xge
 		game.placeFor(object).row = static_cast<float>(row);
 		game.mapFor(object).column = column - 1;
 		game.mapFor(object).row = row - 1;
-		const Vector2f size = sizeOf(object);
-		object.position = game.mapOf(object).origin + Vector2f{ (static_cast<float>(column) - 0.5f) * game.mapOf(object).tile.x - size.x / 2.0f,
-			(static_cast<float>(row) - 0.5f) * game.mapOf(object).tile.y - size.y / 2.0f };
+		object.position = game.mapOf(object).middleOf(column, row) - sizeOf(object) * 0.5f;
 	}
 
 	bool CellMaps::moveToMap(Object& object, Name map)
@@ -188,12 +186,14 @@ namespace xge
 		const Vector2f tile = game.mapOf(*like).tile;
 		const int columns = game.mapOf(*like).columns;
 		const int rows = game.mapOf(*like).rows;
+		const bool hex = game.mapOf(*like).hex;
 		std::vector<Object::CellCheck> checks = game.cellPart(*like).checks;
 		game.mapFor(object).name = map;
 		game.mapFor(object).origin = origin;
 		game.mapFor(object).tile = tile;
 		game.mapFor(object).columns = columns;
 		game.mapFor(object).rows = rows;
+		game.mapFor(object).hex = hex;
 		game.cellPartFor(object).checks = std::move(checks);
 		game.cellPartFor(object).held = false;
 		return true;
@@ -631,6 +631,7 @@ namespace xge
 		std::vector<Object::CellCheck> checks;
 		int columns = 0;
 		int rows = 0;
+		bool hex = false;
 		for (const Object& object : game.getCurrentObjects())
 		{
 			if (game.mapOf(object).name == map && object.onCells)
@@ -638,6 +639,7 @@ namespace xge
 				checks = game.cellPart(object).checks;
 				columns = game.mapOf(object).columns;
 				rows = game.mapOf(object).rows;
+				hex = game.mapOf(object).hex;
 				break;
 			}
 		}
@@ -647,7 +649,19 @@ namespace xge
 		{
 			if (check.kind == "line")
 			{
-				askLines(check, map, columns, rows, executor);
+				askLines(check, map, columns, rows, hex, executor);
+				continue;
+			}
+			if (check.kind == "connects")
+			{
+				const std::vector<Object*> chain = connected(check, map, columns, rows, hex);
+				if (chain.empty()) { continue; }
+				Object::CellMatch match{ map, 0, {} };
+				for (const Object* piece : chain) { match.pieces.push_back(piece->name); }
+				for (const Command& command : check.commands)
+				{
+					if (!executor.run(command, Doer::finding(match))) { break; }
+				}
 				continue;
 			}
 			// Full rows, from the bottom up; a row brought down by a
@@ -695,7 +709,81 @@ namespace xge
 		return piece.groupName.empty() ? piece.name : piece.groupName;
 	}
 
-	void CellMaps::askLines(const Object::CellCheck& check, Name map, int columns, int rows, CommandExecutor& executor)
+	std::vector<std::pair<int, int>> besideCells(bool hex, bool straight)
+	{
+		if (hex) { return { { 0, -1 }, { 1, -1 }, { -1, 0 }, { 1, 0 }, { -1, 1 }, { 0, 1 } }; }
+		if (straight) { return { { 0, -1 }, { -1, 0 }, { 1, 0 }, { 0, 1 } }; }
+		return { { -1, -1 }, { 0, -1 }, { 1, -1 }, { -1, 0 }, { 1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 } };
+	}
+
+	std::vector<std::pair<int, int>> lineWays(bool hex, bool straight)
+	{
+		if (hex) { return { { 1, 0 }, { 0, 1 }, { -1, 1 } }; }
+		if (straight) { return { { 1, 0 }, { 0, 1 } }; }
+		return { { 1, 0 }, { 0, 1 }, { 1, 1 }, { -1, 1 } };
+	}
+
+	std::vector<Object*> CellMaps::connected(const Object::CellCheck& check, Name map, int columns, int rows, bool hex)
+	{
+		const auto atEdge = [&](Edge edge, int column, int row)
+		{
+			switch (edge)
+			{
+			case Edge::Top: return row == 1;
+			case Edge::Bottom: return row == rows;
+			case Edge::Left: return column == 1;
+			case Edge::Right: return column == columns;
+			}
+			return false;
+		};
+		const auto ours = [&](int column, int row) -> Object*
+		{
+			if (column < 1 || row < 1 || column > columns || row > rows) { return nullptr; }
+			Object* holder = cellHolder(map, column, row, {});
+			return holder && holder->objClass == check.objClass ? holder : nullptr;
+		};
+
+		// Out from every piece on the first edge, cell by cell, each cell
+		// once; the way back from the first to reach the other edge.
+		const auto at = [&](int column, int row) { return static_cast<std::size_t>((row - 1) * columns + (column - 1)); };
+		std::vector<int> cameFrom(static_cast<std::size_t>(columns * rows), -1);
+		std::vector<std::pair<int, int>> queue;
+		for (int row = 1; row <= rows; ++row)
+		{
+			for (int column = 1; column <= columns; ++column)
+			{
+				if (!atEdge(check.from, column, row) || !ours(column, row)) { continue; }
+				cameFrom[at(column, row)] = static_cast<int>(at(column, row));
+				queue.push_back({ column, row });
+			}
+		}
+		const std::vector<std::pair<int, int>> beside = besideCells(hex, true);
+		for (std::size_t next = 0; next < queue.size(); ++next)
+		{
+			const auto [column, row] = queue[next];
+			if (atEdge(check.to, column, row))
+			{
+				std::vector<Object*> chain;
+				for (std::size_t cell = at(column, row);; cell = static_cast<std::size_t>(cameFrom[cell]))
+				{
+					chain.push_back(ours(static_cast<int>(cell) % columns + 1, static_cast<int>(cell) / columns + 1));
+					if (cameFrom[cell] == static_cast<int>(cell)) { break; }
+				}
+				return chain;
+			}
+			for (const auto& [across, down] : beside)
+			{
+				const int c = column + across;
+				const int r = row + down;
+				if (!ours(c, r) || cameFrom[at(c, r)] >= 0) { continue; }
+				cameFrom[at(c, r)] = static_cast<int>(at(column, row));
+				queue.push_back({ c, r });
+			}
+		}
+		return {};
+	}
+
+	void CellMaps::askLines(const Object::CellCheck& check, Name map, int columns, int rows, bool hex, CommandExecutor& executor)
 	{
 		// Every line of so many alike at once, then again on what its
 		// commands leave (a fall makes new lines: Bead Drop's chains), until
@@ -721,17 +809,16 @@ namespace xge
 			};
 
 			std::vector<Object*> found;
-			const int ways[4][2] = { { 1, 0 }, { 0, 1 }, { 1, 1 }, { -1, 1 } };
-			const int wayCount = check.straight ? 2 : 4;
+			const std::vector<std::pair<int, int>> ways = lineWays(hex, check.straight);
 			for (int row = 1; row <= rows; ++row)
 			{
 				for (int column = 1; column <= columns; ++column)
 				{
 					Object* start = loose(column, row);
 					if (!start) { continue; }
-					for (int w = 0; w < wayCount; ++w)
+					for (const auto& [wayAcross, wayDown] : ways)
 					{
-						const auto& way = ways[w];
+						const int way[2]{ wayAcross, wayDown };
 						// Only from where a line begins.
 						if (alike(loose(column - way[0], row - way[1]), start)) { continue; }
 						std::vector<Object*> line{ start };
@@ -1504,28 +1591,34 @@ namespace xge
 
 	void CellMaps::trackCells(Object& object, bool horizontal, float at, const std::vector<Name>& onto)
 	{
-		// <onto>: the cell nearest where it points, of those holding such a
-		// piece, while it points over the map.
-		if (!onto.empty())
+		const Object::MapPlace& map = game.mapOf(object);
+		// <onto>, or a map of hexagons: the cell nearest where it points (of
+		// those holding such a piece), while it points over the map.
+		if (!onto.empty() || map.hex)
 		{
 			(horizontal ? game.pickerFor(object).pointer.x : game.pickerFor(object).pointer.y) = at;
-			const auto middle = [&](int column, int row)
-			{
-				return Vector2f{ game.mapOf(object).origin.x + (static_cast<float>(column) - 0.5f) * game.mapOf(object).tile.x,
-					game.mapOf(object).origin.y + (static_cast<float>(row) - 0.5f) * game.mapOf(object).tile.y };
-			};
 			Vector2f point = game.pickerOf(object).pointer;
-			const Vector2f here = middle(whole(game.place(object).column), whole(game.place(object).row));
+			const Vector2f here = map.middleOf(whole(game.place(object).column), whole(game.place(object).row));
 			if (point.x < 0.0f) { point.x = here.x; }
 			if (point.y < 0.0f) { point.y = here.y; }
-			if (point.x < game.mapOf(object).origin.x || point.y < game.mapOf(object).origin.y
-				|| point.x > game.mapOf(object).origin.x + game.mapOf(object).tile.x * static_cast<float>(game.mapOf(object).columns)
-				|| point.y > game.mapOf(object).origin.y + game.mapOf(object).tile.y * static_cast<float>(game.mapOf(object).rows)) { return; }
+			const float slant = map.hex ? 0.5f * map.tile.x * static_cast<float>(map.rows - 1) : 0.0f;
+			if (point.x < map.origin.x || point.y < map.origin.y
+				|| point.x > map.origin.x + map.tile.x * static_cast<float>(map.columns) + slant
+				|| point.y > map.origin.y + map.tile.y * static_cast<float>(map.rows)) { return; }
+			std::vector<std::pair<int, int>> cells;
+			if (!onto.empty()) { cells = ontoCells(onto); }
+			else
+			{
+				for (int r = 1; r <= map.rows; ++r)
+				{
+					for (int c = 1; c <= map.columns; ++c) { cells.push_back({ c, r }); }
+				}
+			}
 			std::optional<std::pair<int, int>> best;
 			float bestDistance = 0.0f;
-			for (const auto& [c, r] : ontoCells(onto))
+			for (const auto& [c, r] : cells)
 			{
-				const Vector2f to = middle(c, r);
+				const Vector2f to = map.middleOf(c, r);
 				const float distance = (to.x - point.x) * (to.x - point.x) + (to.y - point.y) * (to.y - point.y);
 				if (!best || distance < bestDistance)
 				{
@@ -1536,11 +1629,11 @@ namespace xge
 			if (best && (best->first != whole(game.place(object).column) || best->second != whole(game.place(object).row))) { putInCell(object, best->first, best->second); }
 			return;
 		}
-		const float from = horizontal ? game.mapOf(object).origin.x : game.mapOf(object).origin.y;
-		const float tile = horizontal ? game.mapOf(object).tile.x : game.mapOf(object).tile.y;
+		const float from = horizontal ? map.origin.x : map.origin.y;
+		const float tile = horizontal ? map.tile.x : map.tile.y;
 		if (tile <= 0.0f || at < from) { return; }
 		const int cell = static_cast<int>((at - from) / tile) + 1;
-		if (cell > (horizontal ? game.mapOf(object).columns : game.mapOf(object).rows)) { return; }
+		if (cell > (horizontal ? map.columns : map.rows)) { return; }
 		const int column = horizontal ? cell : whole(game.place(object).column);
 		const int row = horizontal ? whole(game.place(object).row) : cell;
 		if (column != whole(game.place(object).column) || row != whole(game.place(object).row)) { putInCell(object, column, row); }
@@ -1704,20 +1797,9 @@ namespace xge
 		if (!piece.onCells || !place.any()) { return found; }
 
 		// The cells, in reading order.
-		std::vector<std::pair<int, int>> offsets;
-		if (place.where == CellPlace::Where::Here) { offsets.push_back({ 0, 0 }); }
-		else
-		{
-			for (int down = -1; down <= 1; ++down)
-			{
-				for (int across = -1; across <= 1; ++across)
-				{
-					if (across == 0 && down == 0) { continue; }
-					if (place.straight && across != 0 && down != 0) { continue; }
-					offsets.push_back({ across, down });
-				}
-			}
-		}
+		const std::vector<std::pair<int, int>> offsets = place.where == CellPlace::Where::Here
+			? std::vector<std::pair<int, int>>{ { 0, 0 } }
+			: besideCells(game.mapOf(piece).hex, place.straight);
 
 		const auto sameLayout = [&](const Object& other)
 		{

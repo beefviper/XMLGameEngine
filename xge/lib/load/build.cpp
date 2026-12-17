@@ -687,6 +687,7 @@ namespace xge
 			mapPlace.tile = { evaluate(writtenObject.cell.tileWidth, where), evaluate(writtenObject.cell.tileHeight, where) };
 			mapPlace.stack = writtenObject.cell.stack;
 			mapPlace.stackAcross = writtenObject.cell.stackAcross;
+			mapPlace.hex = writtenObject.cell.hex;
 			mapPlace.origin = startFor(object).position - object.layout.cellOffset;
 
 			// On a cell map: the cell it is in, its map's checks, and a
@@ -698,7 +699,7 @@ namespace xge
 				cell->place.row = cell->start.row = static_cast<float>(writtenObject.cell.mapRow);
 				for (const WrittenCheck& check : writtenObject.cell.checks)
 				{
-					cell->checks.push_back({ check.kind, check.objClass, processCommands(check.commands, "map '" + writtenObject.cell.map + "' > <checks> > <" + check.kind + ">"), check.count, check.straight, check.alike });
+					cell->checks.push_back({ check.kind, check.objClass, processCommands(check.commands, "map '" + writtenObject.cell.map + "' > <checks> > <" + check.kind + ">"), check.count, check.straight, check.alike, check.from, check.to });
 				}
 			}
 			for (std::size_t row = 0; row < writtenObject.shapeRows.size(); ++row)

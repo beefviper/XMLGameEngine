@@ -150,6 +150,7 @@ add_executable(xgetest
 	"xge/tests/games/test_fivedice.cpp"
 	"xge/tests/games/test_backgammon.cpp"
 	"xge/tests/games/test_inarow.cpp"
+	"xge/tests/games/test_crosswise.cpp"
 	"xge/tests/games/test_dotsandboxes.cpp"
 	"xge/tests/engine/test_cards.cpp"
 	"xge/tests/engine/test_live.cpp"

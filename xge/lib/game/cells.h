@@ -18,6 +18,14 @@
 namespace xge
 {
 	class Game;
+
+	// The cells beside one, as steps across and down: on a hex map the six
+	// (two in its row, its own column and the next above, its own and the
+	// one before below), else the eight, or with `straight` the four.
+	std::vector<std::pair<int, int>> besideCells(bool hex, bool straight);
+	// The ways a line runs, each once: across, down and the slants (on a hex
+	// map its three; `straight`: across and down only).
+	std::vector<std::pair<int, int>> lineWays(bool hex, bool straight);
 	class CommandExecutor;
 
 	// Maps with <cells /> and the board games on them (game/cells.cpp). Their
@@ -164,7 +172,10 @@ namespace xge
 		// A <trail>: a copy of its piece in the cell a piece stepped out
 		// of, if nothing is left there.
 		void leaveTrail(Object& mover, int column, int row);
-		void askLines(const Object::CellCheck& check, Name map, int columns, int rows, CommandExecutor& executor);
+		void askLines(const Object::CellCheck& check, Name map, int columns, int rows, bool hex, CommandExecutor& executor);
+		// <connects>: the first chain of its class's pieces, each beside the
+		// next, from one edge of the map to the other; empty for none.
+		std::vector<Object*> connected(const Object::CellCheck& check, Name map, int columns, int rows, bool hex);
 
 		const Object::MoveSet* moveSetOf(const Object& piece) const noexcept;
 		std::vector<PieceMoveTo> movesOf(Object& piece, bool jumpsOnly);

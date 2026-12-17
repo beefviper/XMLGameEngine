@@ -19,6 +19,7 @@
 // thread of its own, while the game goes on drawing and playing sounds.
 
 #include "game/think.h"
+#include "game/cells.h"
 #include "game/game.h"
 #include "game/random.h"
 
@@ -108,6 +109,15 @@ namespace xge
 			bool straight{ false };
 		};
 
+		// A <connects> check: a chain of that class from one edge to the
+		// other wins for the side whose pieces they are.
+		struct ConnectRule
+		{
+			std::string objClass;
+			Edge from{ Edge::Top };
+			Edge to{ Edge::Bottom };
+		};
+
 		struct Board
 		{
 			std::deque<PieceKind> types;   // every kind on the board (a deque: pointers to them stay good)
@@ -127,6 +137,9 @@ namespace xge
 			std::string closeClass[2];
 			std::string ownClass[2];
 			std::vector<LineRule> lines;
+			std::vector<ConnectRule> connects;
+			// A map of hexagons: six cells beside each, three ways a line runs.
+			bool hex{ false };
 			// The game's parts, where each piece's moves are.
 			const Parts* parts{ nullptr };
 
@@ -232,29 +245,219 @@ namespace xge
 				return set && !set->flanks.empty();
 			}
 
-			// Whether the piece just put makes a line of a <line> rule.
+			// Whether the piece just put makes a line of a <line> rule, or a
+			// chain of a <connects> rule.
 			bool madeLine(const Move& move)
 			{
-				if (!move.put || lines.empty()) { return false; }
+				if (!move.put) { return false; }
+				for (const ConnectRule& rule : connects)
+				{
+					if (kinds[move.side]->objClass == rule.objClass && joined(rule, move.side)) { return true; }
+				}
+				if (lines.empty()) { return false; }
 				const auto [column, row] = move.cells.front();
 				const auto ours = [&](int c, int r)
 				{
 					if (!onBoard(c, r) || at(c, r) == 0) { return false; }
 					return pieces[static_cast<std::size_t>(at(c, r) - 1)].side == move.side;
 				};
-				const int ways[4][2] = { { 1, 0 }, { 0, 1 }, { 1, 1 }, { -1, 1 } };
 				for (const LineRule& rule : lines)
 				{
 					if (!rule.objClass.empty() && kinds[move.side]->objClass != rule.objClass) { continue; }
-					for (int w = 0; w < (rule.straight ? 2 : 4); ++w)
+					for (const auto& [across, down] : lineWays(hex, rule.straight))
 					{
 						int length = 1;
-						for (int c = column + ways[w][0], r = row + ways[w][1]; ours(c, r); c += ways[w][0], r += ways[w][1]) { ++length; }
-						for (int c = column - ways[w][0], r = row - ways[w][1]; ours(c, r); c -= ways[w][0], r -= ways[w][1]) { ++length; }
+						for (int c = column + across, r = row + down; ours(c, r); c += across, r += down) { ++length; }
+						for (int c = column - across, r = row - down; ours(c, r); c -= across, r -= down) { ++length; }
 						if (length >= rule.count) { return true; }
 					}
 				}
 				return false;
+			}
+
+			// How many more pieces the side needs to put to reach each cell
+			// from the edge `from`: the fewest free cells on a way there (the
+			// cell's own counted), its own pieces free to go over, the other
+			// side's in the way (cells x rows where there is no way).
+			std::vector<int> reach(Edge from, int side)
+			{
+				const int none = columns * rows;
+				std::vector<int> best(static_cast<std::size_t>(columns * rows), none);
+				std::deque<std::pair<int, int>> open;
+				for (int row = 1; row <= rows; ++row)
+				{
+					for (int column = 1; column <= columns; ++column)
+					{
+						const int step = cost(column, row, side);
+						if (!atEdge(from, column, row) || step < 0) { continue; }
+						best[cell(column, row)] = step;
+						if (step == 0) { open.push_front({ column, row }); }
+						else { open.push_back({ column, row }); }
+					}
+				}
+				const std::vector<std::pair<int, int>> beside = besideCells(hex, true);
+				while (!open.empty())
+				{
+					const auto [column, row] = open.front();
+					open.pop_front();
+					const int here = best[cell(column, row)];
+					for (const auto& [across, down] : beside)
+					{
+						const int c = column + across;
+						const int r = row + down;
+						if (!onBoard(c, r)) { continue; }
+						const int step = cost(c, r, side);
+						if (step < 0) { continue; }
+						int& there = best[cell(c, r)];
+						if (here + step >= there) { continue; }
+						there = here + step;
+						if (step == 0) { open.push_front({ c, r }); }
+						else { open.push_back({ c, r }); }
+					}
+				}
+				return best;
+			}
+
+			std::size_t cell(int column, int row) const { return static_cast<std::size_t>((row - 1) * columns + (column - 1)); }
+
+			bool atEdge(Edge edge, int column, int row) const
+			{
+				switch (edge)
+				{
+				case Edge::Top: return row == 1;
+				case Edge::Bottom: return row == rows;
+				case Edge::Left: return column == 1;
+				case Edge::Right: return column == columns;
+				}
+				return false;
+			}
+
+			// 0 for one of the side's own pieces, 1 for a free cell, -1 for
+			// the other side's.
+			int cost(int column, int row, int side)
+			{
+				const int there = at(column, row);
+				if (there == 0) { return 1; }
+				return pieces[static_cast<std::size_t>(there - 1)].side == side ? 0 : -1;
+			}
+
+			// Whether the side's chain of the rule is made.
+			bool joined(const ConnectRule& rule, int side)
+			{
+				const std::vector<int> there = reach(rule.from, side);
+				for (int row = 1; row <= rows; ++row)
+				{
+					for (int column = 1; column <= columns; ++column)
+					{
+						if (atEdge(rule.to, column, row) && there[cell(column, row)] == 0) { return true; }
+					}
+				}
+				return false;
+			}
+
+			// How far each cell is from the edge `from` for the side, the
+			// other side to move in between (two-distance): a free cell on
+			// the edge is 1; a free cell further in is one more than the
+			// second nearest cell beside it, since the other side would take
+			// the nearest; a piece of the side's own is as near as the
+			// nearest beside it, or 0 on the edge. The other side's pieces
+			// are never reached (cells x rows).
+			std::vector<int> twoDistance(Edge from, int side)
+			{
+				const int none = columns * rows;
+				std::vector<int> far(static_cast<std::size_t>(columns * rows), none);
+				const std::vector<std::pair<int, int>> beside = besideCells(hex, true);
+				for (bool changed = true; changed;)
+				{
+					changed = false;
+					for (int row = 1; row <= rows; ++row)
+					{
+						for (int column = 1; column <= columns; ++column)
+						{
+							const int step = cost(column, row, side);
+							if (step < 0) { continue; }
+							int nearest = none;
+							int second = none;
+							for (const auto& [across, down] : beside)
+							{
+								const int c = column + across;
+								const int r = row + down;
+								if (!onBoard(c, r) || cost(c, r, side) < 0) { continue; }
+								const int there = far[cell(c, r)];
+								if (there < nearest) { second = nearest; nearest = there; }
+								else if (there < second) { second = there; }
+							}
+							const bool edge = atEdge(from, column, row);
+							const int now = step == 0 ? (edge ? 0 : nearest)
+								: edge ? 1
+								: second < none ? second + 1 : none;
+							if (now < far[cell(column, row)])
+							{
+								far[cell(column, row)] = now;
+								changed = true;
+							}
+						}
+					}
+				}
+				return far;
+			}
+
+			// How near the side is to its chain: the fewest moves it needs
+			// with the other side answering (each free cell's two-distances
+			// from both edges added, the least of them), and how many free
+			// cells give that least: the more, the harder to stop.
+			std::pair<int, int> potential(const ConnectRule& rule, int side)
+			{
+				const std::vector<int> there = twoDistance(rule.from, side);
+				const std::vector<int> back = twoDistance(rule.to, side);
+				int least = 2 * columns * rows;
+				int ways = 0;
+				for (int row = 1; row <= rows; ++row)
+				{
+					for (int column = 1; column <= columns; ++column)
+					{
+						if (cost(column, row, side) != 1) { continue; }
+						const int both = there[cell(column, row)] + back[cell(column, row)];
+						if (both < least) { least = both; ways = 0; }
+						if (both == least) { ++ways; }
+					}
+				}
+				return { least, ways };
+			}
+
+			// Steps from the middle of the board: pieces nearer it reach
+			// either edge more easily.
+			int fromMiddle(int column, int row) const
+			{
+				const int across = 2 * column - (columns + 1);
+				const int down = 2 * row - (rows + 1);
+				const int steps = hex ? (std::abs(across) + std::abs(down) + std::abs(across + down)) / 2 : std::abs(across) + std::abs(down);
+				return steps / 2;
+			}
+
+			// How much nearer side 0 is to its chains than side 1 to theirs:
+			// a move fewer outweighs any number of ways, and ways outweigh
+			// being nearer the middle.
+			float connectScore()
+			{
+				float total = 0.0f;
+				for (const ConnectRule& rule : connects)
+				{
+					for (int side = 0; side < 2; ++side)
+					{
+						if (!kinds[side] || kinds[side]->objClass != rule.objClass) { continue; }
+						const auto [least, ways] = potential(rule, side);
+						const float near = 100.0f * static_cast<float>(least) - static_cast<float>(ways);
+						total += side == 0 ? -near : near;
+					}
+				}
+				for (const Piece& piece : pieces)
+				{
+					if (!piece.alive || piece.side < 0) { continue; }
+					const float middle = 2.0f * static_cast<float>(fromMiddle(piece.column, piece.row));
+					total += piece.side == 0 ? -middle : middle;
+				}
+				return total;
 			}
 
 			// How near each side is to a line: every run of cells as long as
@@ -262,22 +465,23 @@ namespace xge
 			float lineScore()
 			{
 				float total = 0.0f;
-				const int ways[4][2] = { { 1, 0 }, { 0, 1 }, { 1, 1 }, { -1, 1 } };
 				for (const LineRule& rule : lines)
 				{
+					const std::vector<std::pair<int, int>> ways = lineWays(hex, rule.straight);
 					for (int row = 1; row <= rows; ++row)
 					{
 						for (int column = 1; column <= columns; ++column)
 						{
-							for (int w = 0; w < (rule.straight ? 2 : 4); ++w)
+							for (const auto& [across, down] : ways)
 							{
-								const int endColumn = column + ways[w][0] * (rule.count - 1);
-								const int endRow = row + ways[w][1] * (rule.count - 1);
+								const int way[2]{ across, down };
+								const int endColumn = column + way[0] * (rule.count - 1);
+								const int endRow = row + way[1] * (rule.count - 1);
 								if (!onBoard(endColumn, endRow)) { continue; }
 								int counts[2]{ 0, 0 };
 								for (int i = 0; i < rule.count; ++i)
 								{
-									const int there = at(column + ways[w][0] * i, row + ways[w][1] * i);
+									const int there = at(column + way[0] * i, row + way[1] * i);
 									if (there == 0) { continue; }
 									const int side = pieces[static_cast<std::size_t>(there - 1)].side;
 									if (side >= 0) { ++counts[side]; }
@@ -687,6 +891,7 @@ namespace xge
 			// the other's.
 			float score()
 			{
+				if (!board.connects.empty()) { return board.connectScore(); }
 				if (!board.lines.empty()) { return board.lineScore(); }
 				float total = 0.0f;
 				// What each side has claimed, nothing else.
@@ -838,6 +1043,7 @@ namespace xge
 
 		board.columns = game.mapOf(*first).columns;
 		board.rows = game.mapOf(*first).rows;
+		board.hex = game.mapOf(*first).hex;
 		board.grid.assign(static_cast<std::size_t>(board.columns * board.rows), 0);
 		// The other side: what its pieces' jumps take.
 		Name other;
@@ -889,6 +1095,7 @@ namespace xge
 		for (const Object::CellCheck& check : game.cellPart(*written).checks)
 		{
 			if (check.kind == "line") { board.lines.push_back({ check.objClass, check.count, check.straight }); }
+			if (check.kind == "connects") { board.connects.push_back({ check.objClass, check.from, check.to }); }
 		}
 		if (!board.kinds[1]) { board.kinds[0] = nullptr; }
 		// What is on the board: in play, and put this frame (a piece put

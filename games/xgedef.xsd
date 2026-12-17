@@ -37,6 +37,15 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <xs:simpleType name="mapEdgeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="left" />
+      <xs:enumeration value="right" />
+      <xs:enumeration value="top" />
+      <xs:enumeration value="bottom" />
+    </xs:restriction>
+  </xs:simpleType>
+
   <xs:simpleType name="directionType">
     <xs:restriction base="xs:string">
       <xs:enumeration value="up" />
@@ -3796,12 +3805,18 @@
       <xs:element name="cells" minOccurs="0">
         <xs:annotation>
           <xs:documentation>its pieces move a cell at a time, and a move that is refused touches what refused it;
-            with a width or height, a cell is that many tiles and the pieces in it stack in its tiles from the board's nearer edge</xs:documentation>
+            with a width or height, a cell is that many tiles and the pieces in it stack in its tiles from the board's nearer edge;
+            with hex, the cells are hexagons</xs:documentation>
         </xs:annotation>
         <xs:complexType>
           <xs:choice minOccurs="0">
             <xs:element name="width" type="xs:positiveInteger" />
             <xs:element name="height" type="xs:positiveInteger" />
+            <xs:element name="hex" type="emptyType">
+              <xs:annotation>
+                <xs:documentation>hex: each row half a tile further right than the one above, so each cell has six beside it: two in its row, its own column and the next in the row above, its own column and the one before in the row below</xs:documentation>
+              </xs:annotation>
+            </xs:element>
           </xs:choice>
         </xs:complexType>
       </xs:element>
@@ -3822,7 +3837,7 @@
 
   <xs:complexType name="checksType">
     <xs:annotation>
-      <xs:documentation><![CDATA[A cell map's checks: <full> is a row every cell of which holds a loose piece (of class=, if given); its commands run once for each. <line> is every line of so many alike.]]></xs:documentation>
+      <xs:documentation><![CDATA[A cell map's checks: <full> is a row every cell of which holds a loose piece (of class=, if given); its commands run once for each. <line> is every line of so many alike. <connects> is a chain of pieces of a class, each beside the next, from one edge of the map to another.]]></xs:documentation>
     </xs:annotation>
     <xs:choice maxOccurs="unbounded">
       <xs:element name="full">
@@ -3852,6 +3867,21 @@
             <xs:group ref="checkCommands" maxOccurs="unbounded" />
           </xs:sequence>
           <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="connects">
+        <xs:annotation>
+          <xs:documentation><![CDATA[
+            connects: pieces of class=, each beside the next (four ways on a square map, six on <hex />), reach from the map's edge from= to its edge to=; its commands run once for the first such chain.
+          ]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:group ref="checkCommands" maxOccurs="unbounded" />
+          </xs:sequence>
+          <xs:attribute name="class" type="xs:NMTOKEN" use="required" />
+          <xs:attribute name="from" type="mapEdgeType" use="required" />
+          <xs:attribute name="to" type="mapEdgeType" use="required" />
         </xs:complexType>
       </xs:element>
     </xs:choice>

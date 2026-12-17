@@ -450,6 +450,9 @@ namespace xge
 		bool straight{ false };
 		// <alike variable="hue" />: alike by that variable's value, not by group.
 		std::string alike;
+		// A <connects>: the edges its chain joins.
+		Edge from{ Edge::Top };
+		Edge to{ Edge::Bottom };
 	};
 
 	// Where a cell of a group laid out in <columns> and <rows> goes. Its slot
@@ -494,6 +497,8 @@ namespace xge
 		// (else down). The tile above is then the whole cell.
 		int stack{ 1 };
 		bool stackAcross{ false };
+		// <cells><hex />: rows each half a tile further right.
+		bool hex{ false };
 
 		// The character of the map's rows that picked it ('\0' for none).
 		char character{};
@@ -1555,6 +1560,15 @@ namespace xge
 			// they run across. Its pieces stack in them (CellMaps::layStacks).
 			int stack{ 1 };
 			bool stackAcross{ false };
+			// <cells><hex />: each row half a tile further right than the one
+			// above, and six cells beside each (besideCells).
+			bool hex{ false };
+			// The middle of a cell (counting from 1) on the screen.
+			Vector2f middleOf(int cellColumn, int cellRow) const noexcept
+			{
+				const float shift = hex ? 0.5f * static_cast<float>(cellRow - 1) : 0.0f;
+				return origin + Vector2f{ (static_cast<float>(cellColumn) - 0.5f + shift) * tile.x, (static_cast<float>(cellRow) - 0.5f) * tile.y };
+			}
 			// The map it was written on. Sent to another (a next-piece box), it
 			// is only shown there: its timers do not count and its actions do
 			// not run until it is back (Game::awayFromHome).
@@ -1744,6 +1758,8 @@ namespace xge
 			int count{ 0 };
 			bool straight{ false };
 			Name alike;
+			Edge from{ Edge::Top };
+			Edge to{ Edge::Bottom };
 		};
 		// What a check found: the map, the row (counting from 1) and the
 		// pieces, which its <clear /> and <collapse /> act on.
@@ -2421,6 +2437,9 @@ namespace xge
 		// pieces in it stack in its tiles (a backgammon point).
 		int cellWidth{ 1 };
 		int cellHeight{ 1 };
+		// <cells><hex />: each row half a tile further right than the one
+		// above, each cell with six beside it.
+		bool hex{ false };
 
 		int across() const noexcept { return rows.empty() ? columns : static_cast<int>(rows.front().size()); }
 		int down() const noexcept { return rows.empty() ? rowCount : static_cast<int>(rows.size()); }

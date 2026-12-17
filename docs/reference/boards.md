@@ -98,7 +98,7 @@ What a piece's `<moves>` say decides where `<put>` may go:
 
 - A put takes whichever group of the class fits the cell (`across` on an `hslot`, `down` on a `vslot`), so each player's lines are one class with a `<close>` naming its own box.
 - Live `moves` of a putting piece counts the cells it could go, so a side whose `moves` add up to 0 must pass.
-- The map's `<checks>` are asked after each put, so `<line class="red"><atleast>4</atleast>` finds four in a row.
+- The map's `<checks>` are asked after each put, so `<line class="red"><atleast>4</atleast>` finds four in a row, and `<connects class="red" from="top" to="bottom">` a chain across the board (Crosswise, on a map of [hexagons](maps.md#hexagons)).
 - `<count class="black" into="score.black" />` sets the variable to how many of that class are in play, those put this frame included.
 
 ## Along a route

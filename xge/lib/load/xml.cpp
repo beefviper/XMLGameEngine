@@ -1875,6 +1875,21 @@ namespace xge
 					check.commands.push_back(readCommand(*command, here));
 				}
 				if (tag == "line" && check.count < 2) { fail(here, "needs <atleast> 2 or more: how many alike make a line"); }
+				if (tag == "connects")
+				{
+					const auto edgeOf = [&](const char* attribute)
+					{
+						const std::string side = requireAttribute(*child, attribute, here);
+						for (const Edge edge : { Edge::Top, Edge::Bottom, Edge::Left, Edge::Right })
+						{
+							if (side == edgeName(edge)) { return edge; }
+						}
+						fail(here, std::string(attribute) + "=\"" + side + "\": expected left, right, top or bottom");
+					};
+					check.from = edgeOf("from");
+					check.to = edgeOf("to");
+					if (check.from == check.to) { fail(here, "joins an edge to itself: from= and to= are two edges of the map"); }
+				}
 				checks.push_back(std::move(check));
 			}
 			return checks;
@@ -2718,6 +2733,7 @@ namespace xge
 				const std::string here = where + " > <cells>";
 				if (findChild(cells, "width")) { map.cellWidth = readWholeChild(*cells, "width", here); }
 				if (findChild(cells, "height")) { map.cellHeight = readWholeChild(*cells, "height", here); }
+				map.hex = findChild(cells, "hex") != nullptr;
 				if (map.cellWidth > 1 && map.cellHeight > 1) { fail(here, "has a <width> and a <height>; a cell's pieces stack one way, so give one"); }
 			}
 			if (auto checks = children.find("checks"))

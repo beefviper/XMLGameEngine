@@ -236,6 +236,7 @@ namespace xge
 		object.cell.tileHeight = timesWhole(map.tileHeight, map.cellHeight);
 		object.cell.stack = std::max(map.cellWidth, map.cellHeight);
 		object.cell.stackAcross = map.cellWidth > 1;
+		object.cell.hex = map.hex;
 		if (std::find(object.outerGroups.begin(), object.outerGroups.end(), map.name) == object.outerGroups.end())
 		{
 			object.outerGroups.insert(object.outerGroups.begin(), map.name);

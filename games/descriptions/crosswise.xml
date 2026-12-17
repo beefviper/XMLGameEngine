@@ -1,0 +1,295 @@
+<!-- crosswise.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 17, 2026 -->
+
+<!--
+  Crosswise: a connection game on a diamond of hexagons, eleven by
+  eleven. Red and blue take turns putting a stone on any empty cell, red
+  first. Red wins by joining the top and bottom edges with a chain of
+  red stones, each beside the next; blue by joining the left and right.
+  The board fills before both can be stopped, so there is no draw.
+
+  W A S D or the arrows move the cursor (up and down go up-left and
+  down-right, along the board's slant), Space puts a stone there. The
+  mouse works too: the cursor follows it and a left click puts. Pause
+  pauses. On the title, 1 plays the computer as blue, and 2 is for two
+  players. Space plays again.
+
+  How it is written:
+  * The board is a <map> of <cells> with <hex />: each row half a cell
+    further right than the one above, so each cell has six beside it.
+    Three maps lie in the same place: the board's own hexagons, the
+    stones (put, none to begin with) and the cursor. A fourth, a cell
+    bigger all round, is the coloured rim showing whose edges are whose.
+  * The stones' <moves /> say nothing, so a stone may be put in any free
+    cell. The board's <checks> ask after each put whether red's stones
+    <connects> top to bottom, or blue's left to right.
+  * Against the computer, blue <think>s one move ahead: for each free
+    cell it counts how many stones each side would still need for its
+    chain with the other answering every one, and how many ways there
+    are, and keeps its stones near the middle.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Crosswise">
+    <width>800</width>
+    <height>600</height>
+  </window>
+  <variables>
+    <variable name="across">32</variable>
+    <variable name="down">28</variable>
+    <variable name="left">96</variable>
+    <variable name="top">120</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>80</size></style>
+    <style name="prompt"><size>32</size></style>
+    <style name="help"><size>22</size><color>lightgrey</color></style>
+    <style name="hud"><size>32</size></style>
+    <style name="result"><size>48</size></style>
+    <style name="cursor"><scale>2</scale><color>yellow</color></style>
+  </styles>
+  <states>
+    <objects>
+      <!-- 1 once a chain is made -->
+      <object name="match">
+        <variables><variable name="won">0</variable></variables>
+      </object>
+      <object name="again">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y>550</y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>CROSSWISE</content><color>red</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-170</offset></centered></y></position>
+        </object>
+        <group name="help">
+          <rows>3</rows>
+          <padding><y>30</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-90</offset></centered></y></position>
+          <row number="1"><sprite><text><content>red joins the top and bottom, blue joins the left and right</content></text></sprite></row>
+          <row number="2"><sprite><text><content>you play red, and go first</content></text></sprite></row>
+          <row number="3"><sprite><text><content>w a s d or the arrows move, spacebar or a click puts, pause key pauses</content></text></sprite></row>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 player against the computer, 2 for two players</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>170</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><people>1</people><push state="playing" /></input>
+        <input><button>num2</button><button>numpad2</button><people>2</people><push state="playing" /></input>
+      </inputs>
+    </state>
+    <state name="playing">
+      <objects>
+        <!-- the players, red first: each the words over the board on its turn -->
+        <group name="players">
+          <sprite name="moving" />
+          <sprite name="waiting" />
+          <position><x><centered /></x><y>24</y></position>
+          <turns sprite="waiting" />
+          <member name="reds">
+            <sprite name="moving"><text style="hud"><content>red to move</content><color>red</color></text></sprite>
+            <owns class="red" />
+          </member>
+          <member name="blues">
+            <sprite name="moving"><text style="hud"><content>blue to move</content><color>blue</color></text></sprite>
+            <owns class="blue" />
+          </member>
+        </group>
+
+        <!-- the rim, a cell bigger all round: red's edges top and bottom, blue's left and right -->
+        <map name="rim">
+          <tile><width>across</width><height>down</height></tile>
+          <position><x>left</x><y>top</y></position>
+          <cells><hex /></cells>
+          <row>.rrrrrrrrrrr.</row>
+          <row>b...........b</row>
+          <row>b...........b</row>
+          <row>b...........b</row>
+          <row>b...........b</row>
+          <row>b...........b</row>
+          <row>b...........b</row>
+          <row>b...........b</row>
+          <row>b...........b</row>
+          <row>b...........b</row>
+          <row>b...........b</row>
+          <row>b...........b</row>
+          <row>.rrrrrrrrrrr.</row>
+          <group name="redrim" char="r"><sprite><drawing from="redrim" /></sprite></group>
+          <group name="bluerim" char="b"><sprite><drawing from="bluerim" /></sprite></group>
+        </map>
+
+        <!-- the board's own hexagons -->
+        <map name="honeycomb">
+          <tile><width>across</width><height>down</height></tile>
+          <position><x><add><value>left</value><value>48</value></add></x><y><add><value>top</value><value>down</value></add></y></position>
+          <cells><hex /></cells>
+          <row>hhhhhhhhhhh</row>
+          <row>hhhhhhhhhhh</row>
+          <row>hhhhhhhhhhh</row>
+          <row>hhhhhhhhhhh</row>
+          <row>hhhhhhhhhhh</row>
+          <row>hhhhhhhhhhh</row>
+          <row>hhhhhhhhhhh</row>
+          <row>hhhhhhhhhhh</row>
+          <row>hhhhhhhhhhh</row>
+          <row>hhhhhhhhhhh</row>
+          <row>hhhhhhhhhhh</row>
+          <group name="hexes" char="h"><sprite><drawing from="hex" /></sprite></group>
+        </map>
+
+        <!-- the stones, put one a turn -->
+        <map name="board">
+          <tile><width>across</width><height>down</height></tile>
+          <position><x><add><value>left</value><value>48</value></add></x><y><add><value>top</value><value>down</value></add></y></position>
+          <columns>11</columns>
+          <rows>11</rows>
+          <cells><hex /></cells>
+          <group name="red" class="red">
+            <sprite><drawing from="redstone" /></sprite>
+            <moves />
+          </group>
+          <group name="blue" class="blue">
+            <sprite><drawing from="bluestone" /></sprite>
+            <moves />
+          </group>
+          <checks>
+            <connects class="red" from="top" to="bottom"><become object="over.winner" sprite="red" /><set variable="match.won">1</set></connects>
+            <connects class="blue" from="left" to="right"><become object="over.winner" sprite="blue" /><set variable="match.won">1</set></connects>
+          </checks>
+        </map>
+
+        <!-- the cursor, on a map of its own over the board -->
+        <map name="pointer">
+          <tile><width>across</width><height>down</height></tile>
+          <position><x><add><value>left</value><value>48</value></add></x><y><add><value>top</value><value>down</value></add></y></position>
+          <cells><hex /></cells>
+          <row>...........</row>
+          <row>...........</row>
+          <row>...........</row>
+          <row>...........</row>
+          <row>...........</row>
+          <row>.....c.....</row>
+          <row>...........</row>
+          <row>...........</row>
+          <row>...........</row>
+          <row>...........</row>
+          <row>...........</row>
+          <object name="cursor" char="c">
+            <sprite>
+              <bitmap from="cursor" />
+            </sprite>
+            <actions>
+              <action name="up"><hop direction="up" /></action>
+              <action name="down"><hop direction="down" /></action>
+              <action name="left"><hop direction="left" /></action>
+              <action name="right"><hop direction="right" /></action>
+              <action name="point"><track /></action>
+              <!-- the stone of the player on its turn, and the other's turn -->
+              <action name="put">
+                <put />
+                <play sound="stone" />
+                <pass object="players" />
+              </action>
+            </actions>
+          </object>
+        </map>
+      </objects>
+      <inputs>
+        <!-- one set of keys, for whichever player is on its turn -->
+        <seat number="1">
+          <input><button>w</button><button>up</button><button>pad.up</button><trigger object="cursor" action="up" /></input>
+          <input><button>s</button><button>down</button><button>pad.down</button><trigger object="cursor" action="down" /></input>
+          <input><button>a</button><button>left</button><button>pad.left</button><trigger object="cursor" action="left" /></input>
+          <input><button>d</button><button>right</button><button>pad.right</button><trigger object="cursor" action="right" /></input>
+          <input>
+            <button>space</button><button>pad.a</button><button>mouse.left</button>
+            <trigger object="cursor" action="put" />
+          </input>
+          <input axis="mouse.x"><trigger object="cursor" action="point" /></input>
+          <input axis="mouse.y"><trigger object="cursor" action="point" /></input>
+        </seat>
+        <seat number="2" from="1" />
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition object="match" variable="won">
+          <equal>1</equal>
+          <play sound="win" />
+          <push state="over" />
+        </condition>
+      </conditions>
+      <!-- against the computer, blue's move -->
+      <computer seat="2">
+        <condition object="blues" variable="turn"><equal>1</equal>
+          <think object="cursor" button="space"><depth>1</depth></think>
+        </condition>
+      </computer>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="winner">
+          <sprite name="red"><text style="result"><content>RED WINS</content><color>red</color></text></sprite>
+          <sprite name="blue"><text style="result"><content>BLUE WINS</content><color>blue</color></text></sprite>
+          <position><x><centered /></x><y>490</y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="stone" wave="triangle"><note pitch="G4">0.05</note></sound>
+    <sound name="win">
+      <note pitch="C5">0.12</note>
+      <note pitch="E5">0.12</note>
+      <note pitch="G5">0.12</note>
+      <note pitch="C6">0.4</note>
+    </sound>
+  </sounds>
+  <pictures>
+    <drawing name="hex"><polygon><point><x>15</x><y>0</y></point><point><x>30</x><y>9</y></point><point><x>30</x><y>26</y></point><point><x>15</x><y>35</y></point><point><x>0</x><y>26</y></point><point><x>0</x><y>9</y></point><color>darkgrey</color></polygon></drawing>
+    <drawing name="redrim"><polygon><point><x>15</x><y>0</y></point><point><x>30</x><y>9</y></point><point><x>30</x><y>26</y></point><point><x>15</x><y>35</y></point><point><x>0</x><y>26</y></point><point><x>0</x><y>9</y></point><color>red</color></polygon></drawing>
+    <drawing name="bluerim"><polygon><point><x>15</x><y>0</y></point><point><x>30</x><y>9</y></point><point><x>30</x><y>26</y></point><point><x>15</x><y>35</y></point><point><x>0</x><y>26</y></point><point><x>0</x><y>9</y></point><color>blue</color></polygon></drawing>
+    <drawing name="redstone"><polygon><point><x>11</x><y>0</y></point><point><x>22</x><y>6</y></point><point><x>22</x><y>19</y></point><point><x>11</x><y>25</y></point><point><x>0</x><y>19</y></point><point><x>0</x><y>6</y></point><color>red</color></polygon></drawing>
+    <drawing name="bluestone"><polygon><point><x>11</x><y>0</y></point><point><x>22</x><y>6</y></point><point><x>22</x><y>19</y></point><point><x>11</x><y>25</y></point><point><x>0</x><y>19</y></point><point><x>0</x><y>6</y></point><color>blue</color></polygon></drawing>
+    <bitmap name="cursor" style="cursor">
+      <row>..***..</row>
+      <row>.*...*.</row>
+      <row>*.....*</row>
+      <row>*.....*</row>
+      <row>*.....*</row>
+      <row>.*...*.</row>
+      <row>..***..</row>
+    </bitmap>
+  </pictures>
+</game>

@@ -110,6 +110,26 @@ A map with `<cells />` is a playfield such as Quadfall's well: pieces move a who
 
 `<cells><height>6</height></cells>` makes each cell six tiles tall (`<width>`: wide), so a map of 12 rows has 2 rows of cells. A piece's character picks the cell its tile is in, and the pieces in a cell stack in its tiles from the end at the board's nearer edge, closer together when there are more than its tiles: a backgammon point drawn with its checkers.
 
+### Hexagons
+
+`<cells><hex /></cells>` makes the cells hexagons: each row sits half a tile further right than the one above, so a map of 11 by 11 is a diamond (Crosswise's board).
+
+```xml
+<map name="board">
+  <tile><width>32</width><height>28</height></tile>  <!-- a row 28 below the last, the pictures 37 tall overlap -->
+  <position><x>144</x><y>148</y></position>
+  <columns>11</columns>
+  <rows>11</rows>
+  <cells><hex /></cells>
+  ...
+</map>
+```
+
+- **Six cells beside each:** two in its row, its own column and the next in the row above, its own column and the one before in the row below. `<around>` finds those six, a `<line>` runs three ways (across, down to the right, down to the left), and [`<connects>`](#checks) steps by them.
+- Moves and hops count columns and rows as written: `<hop direction="up" />` goes to the row above in the same column, up and to the left.
+- The mouse puts a [`<track />`](input.md#pointing-controls) on the hexagon nearest the pointer.
+- Not with a `<width>` or `<height>`: the pieces of a hexagon do not stack.
+
 ### Moving on cells
 
 | Verb | Does |
@@ -169,6 +189,7 @@ Asked after each settle or put:
 |---|---|---|
 | `<full class="block">` | each row whose every cell holds that class | its commands run once a row, bottom up; `<clear />` takes the row away, `<collapse />` brings everything above down a row |
 | `<line class="bead"><atleast>3</atleast>` | every line of that many alike, across, down or slanting (`<straight />`: no slants) | its commands run once for all; asked again until nothing is taken (chains) |
+| `<connects class="red" from="top" to="bottom">` | a chain of that class's pieces, each beside the next (four ways on squares, six on [hexagons](#hexagons)), from one edge of the map to another | its commands run once, for the first chain found |
 
 - Alike is the same group (a copy is of its piece's group), or with `<alike variable="hue" />` the same value of that variable.
 - `<fall />` drops every loose piece down its column; `<fall class="pill" />` only that class, the rest holding things up.

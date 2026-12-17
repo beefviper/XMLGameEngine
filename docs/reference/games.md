@@ -118,6 +118,7 @@ Each plays the computer with 1 on the title, or two players with 2, the computer
 | `fivedice` | title: 1 plays the computer, 2 two players; Space rolls (three a turn), 1 to 5 keep a die, W/S along the card, E writes | dice as a held group whose six looks are faces and whose `worth` a `<set>` rolls; the cup [`<counts>`](cards.md#holders) them, and a holder per box [scores `<with>`](cards.md#patterns) the cup by one pattern (three or four alike, full house, runs, five alike); each player's column of boxes a piece taken twice; the computer as [`<computer>` conditions](states.md#computer-players) on live numbers (the dice it wants, each box's pick) holding seat 2's keys; `windows-cpp` and `web-js` write it out |
 | `fourinarow` | A/D move, Space, S or Down drops | [`<fall />`](boards.md#pieces-put-not-moved) in the moves; the win by a `<line>` check |
 | `tictactoe` | Space marks; A/D on the title for easy or smart | an empty `<moves />`: any free square |
+| `crosswise` | Space or a click puts a stone; W/S go along the board's slant | an original connection game of Hex's kind on a diamond of [hexagons](maps.md#hexagons) (`<cells><hex />`): red joins top and bottom, blue left and right, found by a [`<connects>`](maps.md#checks) check; the computer plays blue |
 | `dotsandboxes` | Space draws | lines put [`<on>`](boards.md#pieces-put-not-moved) their places, a box claimed by `<close>`, a cursor only on free places (`<onto>`) |
 
 ## Card games

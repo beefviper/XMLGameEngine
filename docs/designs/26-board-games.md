@@ -52,11 +52,19 @@ Turn games on cells. Maps of cells already knew which piece is where; missing we
 - **Live `along`** gives the win, the gammon and the backgammon as ordinary class conditions, with no counting word.
 - Left as the game's own: whose turn, rolling (a `<set>` of `<random>`), passing when stuck, the cube (variables and a state).
 
+## Hexagons and chains
+
+- **Wanted:** connection games on hexagons, Hex's kind: stones put anywhere, a chain from one edge to the other wins, and no draw is possible ([plan](../plan.md) V4).
+- **Looked at:** a map that says each tile's six sides; rows offset every other one (odd rows half a tile on), as many hex boards are drawn; and every row half a tile further than the one above.
+- **Chosen:** `<cells><hex />`, every row half a tile further. A diamond, Hex's own board, is then a plain rectangle of columns and rows, and each cell's six are the same steps everywhere (no odd and even rows), so moves, lines and searches need only a table of offsets. Other shapes leave cells out of the rows.
+- **`<connects class from to>`** is a check, asked after each put as `<line>` is, rather than a condition: it answers "is it made", which every connection game needs, and names the edges by attribute because it picks them.
+- **The computer:** shortest ways alone tie almost everywhere (a stone shortens any way by one, and the answer restores it), and an electric resistance score preferred corners; both were tried. Two-distance (the other side taking the better of a cell's two nearest) with the number of cells that give it and a pull toward the middle plays sensibly one move ahead, and looking two ahead made it play worse, so Crosswise's computer looks one ahead.
+
 ## The computer
 
 - The ask: a generic player that knows the rules and goals, not a strong one. The rules are already data, so the computer need only play them forward.
 - **`<think>`** copies the board into a small table and searches with negamax and alpha-beta, depth 4 by default, by the pieces' own `<moves>`. It presses keys as a person would, walking the picker, so the game's own actions do the move. While its condition holds, people's keys do not reach the picker it walks, so it shares the player's key and cursor. It pauses as a person would, so its move can be followed: a moment before starting, from which the time it spent thinking is taken (a long think needs no extra wait), then steady steps and a beat on the cell before each press.
-- **Goals are inferred:** pieces count 1 (or a `<worth sprite>` hint); a side with no move loses (or passes in games of puts); a `<line>` check is a win, and short of that each open run is worth its pieces squared; a closing put keeps the turn.
+- **Goals are inferred:** pieces count 1 (or a `<worth sprite>` hint); a side with no move loses (or passes in games of puts); a `<line>` check is a win, and short of that each open run is worth its pieces squared; a `<connects>` check is a win, and short of that weighed as [above](#hexagons-and-chains); a closing put keeps the turn.
 - **Made cheaper:** boards seen are remembered by a key of their pieces; a move is dropped once plainly worse than the best; closing moves first; the free-place counts read one snapshot (`CellsStill`). In games of claims, a **quiet** put (touching nothing) is searched once and its fellows count as equal; used only for claims, not for lines, where corners and edges differ.
 - **It thinks beside the game:** in a window the search runs on a thread on a copied board, so the player's move is drawn first. With no window it runs in the frame, so tests replay the same.
 - A piece put in the same frame was once missed from the copied board, and Tic-Tac-Toe's smart level could lose; fixed.
