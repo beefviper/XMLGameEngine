@@ -59,12 +59,4 @@ namespace xge
 	// <generated><file path /><engine path from /><asset path /></generated>.
 	// Throws GenerateError.
 	GeneratedProgram generateGame(const GenerateRequest& request);
-
-	// Brings a game file up to the language this engine reads: from the
-	// file's <game version> (none written: 0) to languageVersion, each step's
-	// stylesheet (<upgrades>/<n>.xsl, for version n) run in turn by libxslt,
-	// and the result written over the file with its own line endings. A file
-	// already up to date is left as it is. Returns the version it was at.
-	// Throws GenerateError, for a file newer than the engine too.
-	int upgradeGame(const std::filesystem::path& gameFile, const std::filesystem::path& upgrades);
 }

@@ -47,13 +47,6 @@ Reached by removing a small scripting language that had grown inside attribute s
 - **Chosen:** a reader that holds a tag runs inside `onLine` (`load/reading.h`), which adds the tag's line to an error that has none yet, so the innermost one wins. The written objects, commands, conditions, rules and states keep their line for the checks made after reading.
 - Those checks work on what is made, and a made command keeps no line, so a misspelt name gives the line of what holds it. Open: each command's own line, cheap once a command is `{ verb, data }` ([plan](../plan.md) A1 step 4).
 
-## A version on every file
-
-- **Wanted:** once 1.0 freezes the words, a file must say which language it was written in, so an older one can be brought up to date rather than refused ([vision](01-vision.md#version-1)).
-- **Chosen:** `<game version>`, a whole number, an attribute because it picks something. Each breaking step ships an XSLT stylesheet that turns a file of the version before into one of its own, run in turn by `xgecli --upgrade`: the generators already run stylesheets with libxslt, and an upgrade is the kind of tree rewrite XSLT was made for.
-- **Kept as written:** a stylesheet loses what XML does not count as content, so the program puts back what comes before `<game>` and the games' ` />`, and a file's CR LF. Every shipped game upgraded from no version comes out byte for byte the shipped file.
-- **Left out, read as 1** until 1.0 ships, so files written before versions began still load.
-
 ## The schema documents itself
 
 - The schema is the language's definition, but its explanations were `<!-- -->` comments, which no editor shows. **Chosen:** each tag's and type's sentence is its `xs:documentation`, so hover and completion show it; comments stay only for notes to whoever edits the schema.

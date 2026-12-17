@@ -45,7 +45,7 @@
   * Paused and the two endings draw the game still underneath (<show state>).
 -->
 
-<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd" version="1">
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
   <window name="Embers">
     <width>800</width>
     <height>600</height>

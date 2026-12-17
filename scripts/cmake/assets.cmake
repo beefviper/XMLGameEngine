@@ -284,12 +284,8 @@ set(data_generators
 	"games/generators/windows-cpp/verbs/undo.xsl"
 	"games/generators/windows-cpp/verbs/wrap.xsl")
 
-# The stylesheets xgecli --upgrade runs, one per version of the language.
-set(data_upgrades
-	"games/upgrades/1.xsl")
-
 set(data_outputs "")
-foreach(item IN LISTS data_xsd data_xml data_assets data_generators data_upgrades)
+foreach(item IN LISTS data_xsd data_xml data_assets data_generators)
 	message(STATUS ${item})
 	add_custom_command(
 		OUTPUT "${XGE_OUTPUT_DIR}/${item}"
@@ -300,7 +296,7 @@ endforeach()
 
 add_custom_target(xgedata ALL
 	DEPENDS ${data_outputs}
-	SOURCES	${data_xsd} ${data_xml} ${data_assets} ${data_generators} ${data_upgrades})
+	SOURCES	${data_xsd} ${data_xml} ${data_assets} ${data_generators})
 
 function(add_data_source_group group_name)
 	source_group("${group_name}" FILES ${ARGN})
@@ -310,4 +306,3 @@ add_data_source_group("XSD Files" ${data_xsd})
 add_data_source_group("XML Files" ${data_xml})
 add_data_source_group("Asset Files" ${data_assets})
 add_data_source_group("Generator Files" ${data_generators})
-add_data_source_group("Upgrade Files" ${data_upgrades})

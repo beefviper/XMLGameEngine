@@ -22,12 +22,10 @@
 
 #include "scratch.h"
 #include "game/game.h"
-#include "load/xml.h"
 #include "xml/document.h"
 #include "generate.h"
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_string.hpp>
 
 #include <filesystem>
 #include <fstream>
@@ -940,90 +938,4 @@ TEST_CASE("the games windows-cpp and web-js cover: the rest stop with their list
 		}
 		CHECK(written == covered);
 	}
-}
-
-namespace
-{
-	// volley.xml as it was written before versions began: no version= on <game>.
-	std::string volleyWithoutVersion()
-	{
-		std::string text = readFile("descriptions/volley.xml");
-		const std::string version = " version=\"1\"";
-		const std::size_t at = text.find(version);
-		REQUIRE(at != std::string::npos);
-		return text.erase(at, version.size());
-	}
-
-	// A scratch copy of a game in descriptions/, removed afterwards.
-	struct ScratchGame
-	{
-		explicit ScratchGame(const std::string& text) :
-			path(fs::current_path() / scratchName("descriptions/upgrade_scratch.xml"))
-		{
-			std::ofstream(path, std::ios::binary) << text;
-		}
-
-		~ScratchGame()
-		{
-			std::error_code ignored;
-			fs::remove(path, ignored);
-		}
-
-		ScratchGame(const ScratchGame&) = delete;
-		ScratchGame& operator=(const ScratchGame&) = delete;
-
-		fs::path path;
-	};
-}
-
-TEST_CASE("a game says the version of the language it was written for, and one left out is read as version 1", "[upgrade]")
-{
-	CHECK(readFile("descriptions/volley.xml").find("version=\"1\">") != std::string::npos);
-	CHECK_NOTHROW(Game{ readGame("descriptions/volley.xml") });
-
-	const ScratchGame without(volleyWithoutVersion());
-	CHECK_NOTHROW(Game{ readGame(without.path.string()) });
-
-	std::string newer = readFile("descriptions/volley.xml");
-	newer.replace(newer.find("version=\"1\""), 11, "version=\"2\"");
-	const ScratchGame later(newer);
-	CHECK_THROWS_WITH(readGame(later.path.string()), Catch::Matchers::ContainsSubstring("a newer file needs a newer engine"));
-}
-
-TEST_CASE("upgrading brings a file up to the language: version=\"1\" added, the rest kept, and it loads", "[upgrade]")
-{
-	const fs::path upgrades = fs::current_path() / "upgrades";
-
-	const ScratchGame old(volleyWithoutVersion());
-	CHECK(upgradeGame(old.path, upgrades) == 0);
-	const std::string upgraded = readFile(old.path);
-	CHECK(upgraded.find("xsi:noNamespaceSchemaLocation=\"../xgedef.xsd\" version=\"1\">") != std::string::npos);
-	CHECK(upgraded.rfind("<!-- volley.xml -->", 0) == 0);
-	CHECK(upgraded.find("<?xml") == std::string::npos);
-	CHECK_NOTHROW(Game{ readGame(old.path.string()) });
-
-	// up to date already: left as it is
-	CHECK(upgradeGame(old.path, upgrades) == languageVersion);
-	CHECK(readFile(old.path) == upgraded);
-
-	// a file written with CR LF keeps them
-	std::string crlf;
-	for (const char each : volleyWithoutVersion())
-	{
-		if (each == '\r') { continue; }
-		if (each == '\n') { crlf += '\r'; }
-		crlf += each;
-	}
-	const ScratchGame windows(crlf);
-	upgradeGame(windows.path, upgrades);
-	const std::string kept = readFile(windows.path);
-	CHECK(count(kept, "\r\n") == count(kept, "\n"));
-	CHECK(count(kept, "\n") > 100);
-
-	// a file newer than the engine is refused and left alone
-	std::string newer = readFile("descriptions/volley.xml");
-	newer.replace(newer.find("version=\"1\""), 11, "version=\"7\"");
-	const ScratchGame later(newer);
-	CHECK_THROWS_AS(upgradeGame(later.path, upgrades), GenerateError);
-	CHECK(readFile(later.path) == newer);
 }

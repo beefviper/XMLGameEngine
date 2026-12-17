@@ -4291,11 +4291,6 @@
           </xs:complexType>
         </xs:element>
       </xs:sequence>
-      <xs:attribute name="version" type="xs:positiveInteger">
-        <xs:annotation>
-          <xs:documentation>version: the version of the language the file was written for, a whole number; left out, read as 1 until 1.0 ships. xgecli --upgrade brings an older file up to date.</xs:documentation>
-        </xs:annotation>
-      </xs:attribute>
     </xs:complexType>
   </xs:element>
 </xs:schema>

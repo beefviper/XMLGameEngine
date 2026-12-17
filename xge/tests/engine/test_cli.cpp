@@ -253,19 +253,6 @@ TEST_CASE("record writes the game played into the game file, once and not when g
 	CHECK(usageText().find("--record") != std::string::npos);
 }
 
-TEST_CASE("upgrade rewrites the game file, given once and with the game alone", "[cli][upgrade]")
-{
-	CHECK_FALSE(parseCommandLine({ "volley" }).upgrade);
-	CHECK(parseCommandLine({ "volley", "--upgrade" }).upgrade);
-	CHECK(parseCommandLine({ "--upgrade", "volley" }).game == "volley");
-	CHECK_THROWS_AS(parseCommandLine({ "--upgrade", "--upgrade" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "volley", "--upgrade", "--record" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "volley", "--upgrade", "--generate", "engine-cpp" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "volley", "--upgrade", "--frames", "10" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "--check", "--upgrade" }), CliError);
-	CHECK(usageText().find("--upgrade") != std::string::npos);
-}
-
 TEST_CASE("check takes any number of games, and nothing that plays", "[cli][check]")
 {
 	CHECK_FALSE(parseCommandLine({ "volley" }).check);

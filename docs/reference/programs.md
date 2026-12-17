@@ -11,7 +11,6 @@ xgecli path/to/volley.xml      # a name with an extension is used as given
 xgecli volley -w sdl2 -x tinyxml2 -a none
 xgecli swarmdive --record    # play, then write what was played into the file as its <demo>
 xgecli volley --generate engine-cpp -o out/volley
-xgecli oldgame --upgrade     # rewrite the file in the language this xgecli reads
 xgecli --check               # load every game, a line each: ok or what is wrong
 xgecli volley lilyrun --check -x tinyxml2
 xgecli crumbs --frames 600 --seed 1  # play 600 frames with no window, then stop
@@ -29,7 +28,6 @@ xgecli crumbs --frames 600 --keys start.xml --picture crumbs.png  # draw the las
 | `-x`, `--xml` | `xerces` (default), `tinyxml2`, `pugixml`, `rapidxml` |
 | `-a`, `--audio` | `sfml3` (default), `raylib`, `sdl2`, `none` |
 | `--record` | play from a new seed; when the window closes, write the play into the game file as its [`<demo>`](states.md#attract-mode) |
-| `--upgrade` | rewrite the game file in the language this `xgecli` reads, from the [version](format.md#the-language-version) its `<game>` says (none: older than 1), by each step's stylesheet in `games/upgrades/`; play nothing. A file already up to date is left as it is, and one newer than the program is refused. The file keeps its comments, its layout and its line endings. With the game alone |
 | `--check` | load the games given (several allowed; none: every game in `descriptions/`) as for play, with a null window and no sound, and print `volley.xml: ok` or what stopped it, a line each. Exits 1 if any failed. Takes `-x`; not `-w`, `-a`, `--record` or `--generate` |
 | `--frames <n>` | play n steps (each `--step` long) as fast as they go, with no window and no sound, then print `played 600 frames of crumbs.xml; the state is playing` and exit (1, with the message, when the game throws). The window and sound are `none` without saying; naming another is an error. Not with `--record`, `--check` or `--generate` |
 | `--step <seconds>` | with `--frames`: the length of each step, above 0 and at most a quarter second (default a sixtieth) |
@@ -43,7 +41,7 @@ xgecli crumbs --frames 600 --keys start.xml --picture crumbs.png  # draw the las
 | `-o`, `--output <dir>` | where `--generate` writes (default `<game>-<target>`); an error without `--generate` |
 | `-h`, `--help` | usage, listing the libraries this build has |
 
-**Options.** A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a long one needs the space (`--game volley`, never `--game=volley`). Names are not case sensitive, and each option may be given once. Only libraries this build has can be named ([backends](engine.md#backends)). `--record`, `--upgrade`, `--check`, `--generate`, `--frames`, `--step`, `--framerate`, `--seed`, `--keys`, `--dump` and `--picture` are long only; `--record`, `--check`, `--generate` and `--frames` do not go together.
+**Options.** A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a long one needs the space (`--game volley`, never `--game=volley`). Names are not case sensitive, and each option may be given once. Only libraries this build has can be named ([backends](engine.md#backends)). `--record`, `--check`, `--generate`, `--frames`, `--step`, `--framerate`, `--seed`, `--keys`, `--dump` and `--picture` are long only; `--record`, `--check`, `--generate` and `--frames` do not go together.
 
 **Finding the game.** In order: as given; its file name in the working directory; `descriptions/` of the **games folder**.
 
