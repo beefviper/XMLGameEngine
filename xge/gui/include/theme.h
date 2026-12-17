@@ -13,9 +13,9 @@ namespace xge
 	// default: the Fusion style (the same raised, shaded controls on every
 	// platform, with sunken text and number boxes), a faint tint on every
 	// other row of a list or tree, and buttons, column headings, the splitter
-	// grip and the selection drawn with shading and borders. Every color is
-	// worked out from the application's own palette, so it follows a light or a
-	// dark theme. Call once, after the QApplication is made and before any
-	// window is.
+	// grip and the selection drawn with shading and borders. Always dark, in
+	// two greys with the text just under white and the selection blue, as
+	// editors of games, pictures and 3D models are. Call once, after the
+	// QApplication is made and before any window is.
 	void applyTheme(QApplication& app);
 }

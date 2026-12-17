@@ -15,17 +15,20 @@
 
 class QLabel;
 class QPushButton;
+class QTabWidget;
 class QTreeWidget;
 class QTreeWidgetItem;
 
 namespace xge
 {
+	class FileTree;
 	class Game;
 	class GameSession;
 
 	// The right-hand side of the application: the play, pause and step
-	// controls over a tree of everything in the game, laid out like the XML
-	// (window, objects with their groups, states). Each value that
+	// controls over two tabs. File is the game file as written (FileTree).
+	// Live is a tree of the running game (window, objects with their groups,
+	// states). Each value that
 	// can be changed has an editor on its row - a spin box for a number, a
 	// check box for a yes/no, a text box for text - and a change takes effect
 	// in the running game at once. Values that only describe the game (a
@@ -59,6 +62,8 @@ namespace xge
 		QPushButton* stepButton;
 		QPushButton* resetButton;
 		QLabel* statusLabel;
+		QTabWidget* tabs;
+		FileTree* fileTree;
 		QTreeWidget* tree;
 		QTimer refreshTimer;
 		std::vector<Field> fields;

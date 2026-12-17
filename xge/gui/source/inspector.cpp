@@ -5,6 +5,7 @@
 
 #include "inspector.h"
 
+#include "file_tree.h"
 #include "game/game.h"
 #include "game_session.h"
 
@@ -19,6 +20,7 @@
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QSpinBox>
+#include <QTabWidget>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
@@ -74,7 +76,9 @@ namespace xge
 		stepButton(new QPushButton(tr("Step"), this)),
 		resetButton(new QPushButton(tr("Reset"), this)),
 		statusLabel(new QLabel(this)),
-		tree(new QTreeWidget(this))
+		tabs(new QTabWidget(this)),
+		fileTree(new FileTree(tabs)),
+		tree(new QTreeWidget(tabs))
 	{
 		statusLabel->setTextFormat(Qt::RichText);
 
@@ -110,7 +114,10 @@ namespace xge
 		layout->setContentsMargins(6, 6, 6, 6);
 		layout->addLayout(controls);
 		layout->addWidget(statusLabel);
-		layout->addWidget(tree, 1);
+		tabs->addTab(fileTree, tr("File"));
+		tabs->addTab(tree, tr("Live"));
+		tabs->setDocumentMode(true);
+		layout->addWidget(tabs, 1);
 
 		connect(playButton, &QPushButton::clicked, &session, &GameSession::togglePlay);
 		connect(stepButton, &QPushButton::clicked, &session, &GameSession::step);
@@ -212,9 +219,11 @@ namespace xge
 
 		if (!session.isLoaded())
 		{
+			fileTree->close();
 			return;
 		}
 
+		fileTree->open(session.file());
 		buildWindow();
 		buildObjects();
 		buildStates();

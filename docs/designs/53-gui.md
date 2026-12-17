@@ -22,7 +22,8 @@
 
 ## The inspector
 
-- A tree like the XML: window, objects (a group once, its members under it), states. A value that can change has an editor acting on the running object at once (through `Game::setVariable()` so bound text follows). Editors are made only when a row opens (Lily Run has thousands). Not done: editing states, saving edits to XML.
+- Two tabs. **File** is the game file as written (`FileTree`): every element, attribute, text and comment in the file's order, an element's text on its own row, its name as a grey summary when it holds elements, the schema's documentation as the tip (`SchemaGuide`). It reads the text itself (`XmlText`), not through an XML library, so an edit can change only its own characters and a saved file differs from the old one by the edit alone: the author keeps writing the file by hand too.
+- **Live** is a tree of the running game: window, objects (a group once, its members under it), states. A value that can change has an editor acting on the running object at once (through `Game::setVariable()` so bound text follows). Editors are made only when a row opens (Lily Run has thousands). Not done: editing states, saving edits to XML.
 - A swap in progress must tolerate edits: a text box reporting an edit on losing focus once redrew a game with no window. `GameSession` ignores step, reset and redraw while loading or applying options.
 
 ## Options and settings
@@ -30,4 +31,4 @@
 - File > Options: video, XML and sound libraries (only those built), the two-window question, start on load. A new video library is given the running game (`Engine::replaceWindow`, old one destroyed first since raylib and GLFW allow only one); a new XML parser rereads and restarts; one that will not start falls back to Qt.
 - Every window shows the same title, `Prism Fall (Playing: 59.9fps) (SFML3, Xerces)`.
 - **`xgegui.ini`** beside the program, written only when something changes: the window places and sizes, one or two windows, the libraries, the last game.
-- Look: Fusion with a palette-based style sheet. Do not style `QSpinBox` borders: the arrows disappear.
+- Look: always dark, as editors of games, pictures and 3D models are: panels #2B2B2B, lists #232323 with every other row a shade lighter, text #E6E6E6, the selection blue (#2C5D87), everything else grey. Fusion with a style sheet worked out from that palette. Do not style `QSpinBox` borders: the arrows disappear.

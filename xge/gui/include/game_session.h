@@ -41,6 +41,8 @@ namespace xge
 		void unload();
 
 		bool isLoaded() const noexcept { return static_cast<bool>(game); }
+		// The game file loaded last.
+		const QString& file() const noexcept { return currentFile; }
 		bool isPlaying() const noexcept { return playing; }
 		unsigned long frames() const noexcept { return frameCount; }
 

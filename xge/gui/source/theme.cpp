@@ -38,6 +38,38 @@ namespace xge
 			return color.name(QColor::HexRgb);
 		}
 
+		QPalette darkPalette()
+		{
+			const QColor panel(0x2b, 0x2b, 0x2b);
+			const QColor list(0x23, 0x23, 0x23);
+			const QColor text(0xe6, 0xe6, 0xe6);
+			const QColor dim(0x70, 0x70, 0x70);
+
+			QPalette palette;
+			palette.setColor(QPalette::Window, panel);
+			palette.setColor(QPalette::WindowText, text);
+			palette.setColor(QPalette::Base, list);
+			palette.setColor(QPalette::AlternateBase, panel);
+			palette.setColor(QPalette::Text, text);
+			palette.setColor(QPalette::Button, QColor(0x33, 0x33, 0x33));
+			palette.setColor(QPalette::ButtonText, text);
+			palette.setColor(QPalette::BrightText, Qt::white);
+			palette.setColor(QPalette::ToolTipBase, QColor(0x1f, 0x1f, 0x1f));
+			palette.setColor(QPalette::ToolTipText, text);
+			palette.setColor(QPalette::PlaceholderText, QColor(0x80, 0x80, 0x80));
+			palette.setColor(QPalette::Link, QColor(0x6f, 0xa8, 0xdc));
+			palette.setColor(QPalette::Light, QColor(0x3c, 0x3c, 0x3c));
+			palette.setColor(QPalette::Midlight, QColor(0x34, 0x34, 0x34));
+			palette.setColor(QPalette::Mid, QColor(0x26, 0x26, 0x26));
+			palette.setColor(QPalette::Dark, QColor(0x1a, 0x1a, 0x1a));
+			palette.setColor(QPalette::Shadow, QColor(0x10, 0x10, 0x10));
+			for (const auto role : { QPalette::WindowText, QPalette::Text, QPalette::ButtonText })
+			{
+				palette.setColor(QPalette::Disabled, role, dim);
+			}
+			return palette;
+		}
+
 		QString gradient(const QColor& top, const QColor& bottom)
 		{
 			return QStringLiteral("qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 %1, stop:1 %2)").arg(name(top), name(bottom));
@@ -54,16 +86,19 @@ namespace xge
 			app.setStyle(fusion);
 		}
 
-		QPalette palette = app.palette();
+		// Always dark, as editors of games, pictures and 3D models are: two
+		// greys, the panels and the lists a shade darker, the text just under
+		// white, so a long look at the tree is easy on the eyes.
+		QPalette palette = darkPalette();
 		const QColor window = palette.color(QPalette::Window);
 		const QColor base = palette.color(QPalette::Base);
 		const bool dark = window.lightness() < 128;
 
-		// No color of its own: the selection, hover and focus are shades of
-		// grey, so nothing depends on (or clashes with) the system's accent
-		// color. A darker grey on a light theme and a lighter one on a dark.
+		// Hover, focus and borders are shades of grey; only what is chosen is
+		// blue, as those editors mark it.
 		const QColor accent = dark ? QColor(0x86, 0x86, 0x86) : QColor(0x5c, 0x5c, 0x5c);
-		palette.setColor(QPalette::Highlight, accent);
+		const QColor chosen(0x2c, 0x5d, 0x87);
+		palette.setColor(QPalette::Highlight, chosen);
 		palette.setColor(QPalette::HighlightedText, Qt::white);
 
 		// Every other row a slightly different grey.
@@ -94,8 +129,8 @@ namespace xge
 		const QColor inputBackground = dark ? base.lighter(165) : QColor(Qt::white);
 
 		const QColor hover = mix(base, accent, dark ? 0.30 : 0.18);
-		const QColor selectedTop = accent.lighter(112);
-		const QColor selectedBottom = accent.darker(108);
+		const QColor selectedTop = chosen.lighter(112);
+		const QColor selectedBottom = chosen.darker(108);
 
 		const QString sheet = QStringLiteral(R"(
 QPushButton {
