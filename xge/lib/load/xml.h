@@ -19,6 +19,10 @@
 
 namespace xge
 {
+	// The version of the language this engine reads: a file's
+	// <game version>, left out read as this until 1.0 ships.
+	constexpr int languageVersion = 1;
+
 	// The game under its root <game> element, as written: none of it worked
 	// out yet (load/expr's job). The tree already passed the schema; what no
 	// schema can say (two states of one name, a char= on no tile) throws,

@@ -8,7 +8,7 @@ One `<game>` root, its children in this order (the schema enforces it):
 
 ```xml
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-      xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+      xsi:noNamespaceSchemaLocation="../xgedef.xsd" version="1">
   <window name="Volley"> ... </window>   <!-- size, scale, background, frame rate -->
   <variables> ... </variables>         <!-- numbers the whole game uses -->
   <paths> ... </paths>                 <!-- optional: routes objects fly -->
@@ -33,6 +33,14 @@ One `<game>` root, its children in this order (the schema enforces it):
 - **Numbers are a second:** speeds are pixels a second, pulls pixels a second each second, turns degrees a second, held counts added each second, and `<drag>` and `<grip>` half-lives in seconds ([units](../designs/29-time.md#units)).
 - A game with no `xsi:noNamespaceSchemaLocation` is checked against the engine's own: the `xgedef.xsd` beside it or in the nearest folder above it, else the one in the working folder (the games folder). The schema checks shape and where each command may go; the loader checks names and meaning once everything is read.
 - **A load error says where:** the path to the tag, then the line of the file it is on: `object 'duckling' > <sprite> > <polygon>: unknown <corner>; ... (line 8)`. A misspelt name found once everything is read gives the line of what holds it (the rule, condition, object or state; for a command in an action, its object). A member of a group gives its group's line; a generated program, which has no file, gives none.
+
+## The language version
+
+`<game version="1">` says which version of the language the file was written for, a whole number.
+
+- Left out, a file is read as version 1, until 1.0 ships; then it will be refused with a message.
+- A file newer than the engine stops the load: `this engine reads version 1 of the language; a newer file needs a newer engine`.
+- A change after 1.0 that breaks files raises the version and ships a stylesheet in `games/upgrades/`, named for the version it brings a file to (`1.xsl`, `2.xsl`). [`xgecli <game> --upgrade`](programs.md) runs them in turn, from the file's version to the engine's. A new word alone does not raise it.
 
 ## The format's one rule
 

@@ -97,6 +97,30 @@ int main(int argc, char* argv[])
 		return EXIT_FAILURE;
 	}
 
+	// --upgrade rewrites the game file, by the stylesheets in games/upgrades/.
+	if (options.upgrade)
+	{
+		const std::filesystem::path base = dataFolder.empty() ? std::filesystem::current_path() / "games" : dataFolder;
+		try
+		{
+			const int was = xge::upgradeGame(filename, base / "upgrades");
+			if (was == xge::languageVersion)
+			{
+				std::cout << filename << " is written for version " << was << " already; nothing to upgrade\n";
+			}
+			else
+			{
+				std::cout << "upgraded " << filename << " from version " << was << " to " << xge::languageVersion << '\n';
+			}
+			return EXIT_SUCCESS;
+		}
+		catch (const std::exception& error)
+		{
+			std::cerr << "Error: " << error.what() << '\n';
+			return EXIT_FAILURE;
+		}
+	}
+
 	// --generate writes the game out as a program instead of playing it: into
 	// the folder given, or <game>-<target> where the program was started.
 	if (!options.generate.empty())

@@ -50,6 +50,10 @@ namespace xge
 		// file as its <demo> when the window closes.
 		bool record = false;
 
+		// --upgrade: bring the game file up to the language this xgecli
+		// reads (upgradeGame), and play nothing.
+		bool upgrade = false;
+
 		// --check: load each game (`games`; none given, every one in
 		// games/descriptions/) as for play, print ok or what is wrong, and
 		// play nothing (checkGames).

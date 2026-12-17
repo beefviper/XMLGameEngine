@@ -27,7 +27,7 @@
   * The wolves' speed is a live number on the status, faster each field.
 -->
 
-<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd" version="1">
   <window name="Homefold">
     <width>800</width>
     <height>600</height>

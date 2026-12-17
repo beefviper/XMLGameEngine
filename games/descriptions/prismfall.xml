@@ -36,7 +36,7 @@
   * Paused, cracked and both endings draw the game still underneath.
 -->
 
-<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd" version="1">
   <window name="Prism Fall">
     <width>960</width>
     <height>720</height>

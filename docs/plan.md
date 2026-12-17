@@ -64,9 +64,9 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
 
 - **Why.** The author's long-term goal, held until the language settled: a file says which version it was written for, and each breaking change ships a stylesheet that upgrades older files ([vision](designs/01-vision.md)).
 - **Steps.**
-  - [ ] **1. The attribute (S).** `<game version="1">`, a whole number (an attribute: it picks something). Every shipped game gets it; a file without it is read as version 1 until 1.0 ships, then refused with a message. **Check:** a test loads a file with and without it.
-  - [ ] **2. The upgrade path (M).** `games/upgrades/` holds one stylesheet per version step; `xgecli <game> --upgrade` runs those from the file's version to the current one and writes the result. The first is an identity from 0 to 1 that adds the attribute. **Check:** a test upgrades a copy of a game without the attribute and loads it.
-  - [ ] **3. Docs (S).** [The game file](reference/format.md), [programs](reference/programs.md), [file-format](designs/02-file-format.md).
+  - [x] **1. The attribute.** `<game version="1">` on every shipped game ([the language version](reference/format.md#the-language-version)); a file without it is read as version 1, one newer than the engine stops the load. Left for 1.0 (V7): a file without it refused with a message.
+  - [x] **2. The upgrade path.** `games/upgrades/1.xsl`, from no version to 1, and `xgecli <game> --upgrade` running each step's stylesheet in turn ([programs](reference/programs.md)). The file keeps what comes before `<game>`, its ` />` and its line endings: every shipped game upgraded from no version is the shipped file byte for byte.
+  - [x] **3. Docs.** [The game file](reference/format.md), [programs](reference/programs.md), [file-format](designs/02-file-format.md).
 
 ### V4. The genres still missing
 
@@ -99,7 +99,8 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
 - **Steps.**
   - [ ] **1. Suites green (S).** `ctest`, `build/long` and `build/generated` all pass on Linux; the author runs them on Windows with MSVC. Flaky tests fixed or written down here.
   - [ ] **2. Zero warnings in a Release build (S).** A GCC 13 Release build gives about 220 `-Wnull-dereference` warnings that Debug does not (the optimiser's flow analysis): most in `picture/bitmap.h` and `load/pictures.cpp` through `std::vector` and `shared_ptr`. Fix them in the code, not by turning the warning off.
-  - [ ] **3. The author: master and a tag.** `working` fast-forwarded into `master` (the author runs `git fetch origin && git push origin origin/working:master`), tagged `v1.0`, with release notes from the readme.
+  - [ ] **3. Versions required.** A game file with no `<game version>` refused with a message pointing at `--upgrade` (V3).
+  - [ ] **4. The author: master and a tag.** `working` fast-forwarded into `master` (the author runs `git fetch origin && git push origin origin/working:master`), tagged `v1.0`, with release notes from the readme.
 
 ### X1. xgegui catches up
 

@@ -33,7 +33,7 @@
     worth a hundred footmen so that taking it is all that counts.
 -->
 
-<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd" version="1">
   <window name="Crownfall">
     <width>800</width>
     <height>600</height>

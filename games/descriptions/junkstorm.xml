@@ -46,7 +46,7 @@
     What is zapped leaves a smaller burst, a "boom", that despawns itself.
 -->
 
-<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd" version="1">
   <window name="Junk Storm">
     <width>640</width>
     <height>480</height>

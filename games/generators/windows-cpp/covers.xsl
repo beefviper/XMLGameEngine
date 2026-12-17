@@ -1271,7 +1271,7 @@
     <xsl:apply-templates select="@* | * | text()" mode="covers" />
   </xsl:template>
   <xsl:template mode="covers" match="
-      game/@*[namespace-uri() != ''] | window/@name | variable/@name | state/@name | style/@name | sound/@name | note/@pitch
+      game/@*[namespace-uri() != ''] | game/@version | window/@name | variable/@name | state/@name | style/@name | sound/@name | note/@pitch
       | object/@name | object/@piece | group/@name | member/@name | group/@class | object/@class | sprite/@name | text/@style
       | action/@name | collision/@edge | collision/@class | collision/@object | input/@button | seat/@number | computer/@seat
       | row/@number | part/@wave | bitmap/@name | bitmap/@from | note/@to | note/@wave | sound/@wave

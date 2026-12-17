@@ -25,8 +25,11 @@
 #include <algorithm>
 #include <cstdarg>
 #include <cstdio>
+#include <fstream>
+#include <iterator>
 #include <memory>
 #include <set>
+#include <string_view>
 #include <utility>
 #endif
 
@@ -382,10 +385,146 @@ namespace xge
 			throw;
 		}
 	}
+
+	namespace
+	{
+		// The upgraded file laid out as its writer laid it out where libxml2
+		// does not keep that: what comes before <game> (the comments heading
+		// the file, the blank lines between them) as written, and an empty
+		// tag closed " />" as the games write it, not "/>".
+		std::string asWritten(const std::string& original, const std::string& upgraded)
+		{
+			const std::size_t rootWas = original.find("<game");
+			const std::size_t rootIs = upgraded.find("<game");
+			std::string text = rootWas == std::string::npos || rootIs == std::string::npos
+				? upgraded
+				: original.substr(0, rootWas) + upgraded.substr(rootIs);
+			std::erase(text, '\r');
+
+			std::string laidOut;
+			laidOut.reserve(text.size() + text.size() / 32);
+			std::size_t at = 0;
+			while (at < text.size())
+			{
+				// comments and CDATA as they are
+				std::size_t past = at;
+				for (const auto& [open, close] : { std::pair<std::string_view, std::string_view>{ "<!--", "-->" }, { "<![CDATA[", "]]>" } })
+				{
+					if (text.compare(at, open.size(), open) == 0)
+					{
+						const std::size_t end = text.find(close, at);
+						past = end == std::string::npos ? text.size() : end + close.size();
+					}
+				}
+				if (past > at)
+				{
+					laidOut.append(text, at, past - at);
+					at = past;
+					continue;
+				}
+				if (text.compare(at, 2, "/>") == 0 && !laidOut.empty() && laidOut.back() != ' ') { laidOut += ' '; }
+				laidOut += text[at++];
+			}
+			return laidOut;
+		}
+	}
+
+	int upgradeGame(const std::filesystem::path& gameFile, const std::filesystem::path& upgrades)
+	{
+		std::string messages;
+		const MessageCollector collector(messages);
+
+		std::ifstream in(gameFile, std::ios::binary);
+		const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+		if (!in && !in.eof())
+		{
+			throw GenerateError("could not read " + gameFile.string());
+		}
+
+		Document game(xmlReadMemory(text.data(), static_cast<int>(text.size()), gameFile.string().c_str(), nullptr, XML_PARSE_NONET));
+		if (!game)
+		{
+			throw GenerateError(withMessages("could not read " + gameFile.string(), messages));
+		}
+
+		const std::string written = attribute(xmlDocGetRootElement(game.get()), "version");
+		int version = 0;
+		try
+		{
+			version = written.empty() ? 0 : std::stoi(written);
+		}
+		catch (const std::exception&)
+		{
+			throw GenerateError(gameFile.filename().string() + ": <game version=\"" + written + "\"> is not a whole number");
+		}
+		if (version > languageVersion)
+		{
+			throw GenerateError(gameFile.filename().string() + " is written for version " + written
+				+ " of the language; this engine reads up to version " + std::to_string(languageVersion));
+		}
+		if (version == languageVersion)
+		{
+			return version;
+		}
+
+		for (int step = version + 1; step <= languageVersion; ++step)
+		{
+			const std::filesystem::path stylesheetFile = std::filesystem::absolute(upgrades / (std::to_string(step) + ".xsl"));
+			const Stylesheet style(xsltParseStylesheetFile(xml(stylesheetFile.string())));
+			if (!style)
+			{
+				throw GenerateError(withMessages("could not read the stylesheet " + stylesheetFile.string(), messages));
+			}
+			Document upgraded(xsltApplyStylesheet(style.get(), game.get(), nullptr));
+			if (!upgraded)
+			{
+				throw GenerateError(withMessages("could not upgrade " + gameFile.filename().string() + " to version " + std::to_string(step), messages));
+			}
+			game = std::move(upgraded);
+		}
+
+		// The last stylesheet's own <xsl:output> says how it is written.
+		const std::filesystem::path lastFile = std::filesystem::absolute(upgrades / (std::to_string(languageVersion) + ".xsl"));
+		const Stylesheet last(xsltParseStylesheetFile(xml(lastFile.string())));
+		xmlChar* result = nullptr;
+		int length = 0;
+		if (!last || xsltSaveResultToString(&result, &length, game.get(), last.get()) != 0)
+		{
+			throw GenerateError(withMessages("could not write the upgraded " + gameFile.filename().string(), messages));
+		}
+		std::string upgradedText = asWritten(text, std::string(reinterpret_cast<const char*>(result), static_cast<std::size_t>(length)));
+		xmlFree(result);
+
+		// libxml2 reads a CR LF as LF: a file written with CR LF keeps them.
+		if (text.find("\r\n") != std::string::npos)
+		{
+			std::string crlf;
+			crlf.reserve(upgradedText.size() + upgradedText.size() / 16);
+			for (const char each : upgradedText)
+			{
+				if (each == '\n') { crlf += '\r'; }
+				crlf += each;
+			}
+			upgradedText = std::move(crlf);
+		}
+
+		std::ofstream out(gameFile, std::ios::binary | std::ios::trunc);
+		out << upgradedText;
+		if (!out)
+		{
+			throw GenerateError("could not write " + gameFile.string());
+		}
+		return version;
+	}
 #else
 	bool canGenerate() noexcept
 	{
 		return false;
+	}
+
+	int upgradeGame(const std::filesystem::path&, const std::filesystem::path&)
+	{
+		throw GenerateError("this xgecli was built without libxslt, which --upgrade needs (vcpkg install libxslt, or libxslt1-dev on Linux, then configure again)");
 	}
 
 	GeneratedProgram generateGame(const GenerateRequest&)

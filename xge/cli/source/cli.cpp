@@ -163,7 +163,7 @@ namespace xge
 		// Which option an argument is, and the value stuck to it if any.
 		struct OptionMatch
 		{
-			char key = 0; // 'g', 'w', 'x', 'a', 'G' (--generate), 'o', 'r' (--record) or 'h'
+			char key = 0; // 'g', 'w', 'x', 'a', 'G' (--generate), 'o', 'r' (--record), 'u' (--upgrade) or 'h'
 			std::optional<std::string> attachedValue;
 		};
 
@@ -178,6 +178,7 @@ namespace xge
 			if (arg == "--output") return 'o';
 			if (arg == "--record") return 'r';
 			if (arg == "--check")  return 'c';
+			if (arg == "--upgrade") return 'u';
 			if (arg == "--frames") return 'f';
 			if (arg == "--framerate") return 'F';
 			if (arg == "--step")   return 'S';
@@ -192,7 +193,7 @@ namespace xge
 
 		bool takesValue(char key)
 		{
-			return key != 'h' && key != 'r' && key != 'c';
+			return key != 'h' && key != 'r' && key != 'c' && key != 'u';
 		}
 
 		std::string optionName(char key)
@@ -423,6 +424,15 @@ namespace xge
 				options.record = true;
 				continue;
 			}
+			if (match.key == 'u')
+			{
+				if (options.upgrade)
+				{
+					throw CliError("--upgrade was given more than once");
+				}
+				options.upgrade = true;
+				continue;
+			}
 			if (!takesValue(match.key))
 			{
 				options.showHelp = true;
@@ -456,6 +466,10 @@ namespace xge
 		if (options.check && (options.record || haveGenerate || haveWindow || haveAudio))
 		{
 			throw CliError("--check only loads the games: it opens no window, plays no sound, and does not --record or --generate");
+		}
+		if (options.upgrade && (options.check || options.record || haveGenerate || haveWindow || haveAudio || haveFrames || !options.keys.empty() || options.seed))
+		{
+			throw CliError("--upgrade only rewrites the game file to the language this xgecli reads; give it with the game alone");
 		}
 		if (haveOutput && !haveGenerate)
 		{
@@ -601,6 +615,8 @@ namespace xge
 			"  -o, --output <dir>   where --generate writes it (default <game>-<target>)\n"
 			"  --record             play, and write what was played into the game file as\n"
 			"                       its <demo> when the window closes (the attract mode)\n"
+			"  --upgrade            rewrite the game file in the language this xgecli\n"
+			"                       reads, from the version it says it was written for\n"
 			"  --check              load the games given (several, or none for every game in\n"
 			"                       games/descriptions/) and print ok or what is wrong with\n"
 			"                       each; exits 1 if any is wrong\n"

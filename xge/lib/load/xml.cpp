@@ -3754,6 +3754,15 @@ namespace xge
 		const std::unique_ptr<XmlNode> root = viewOf(pictured);
 		const Children top(*root);
 
+		// The schema has checked it is a whole number; leading zeros go.
+		const std::string version = root->getAttribute("version");
+		const std::size_t digits = std::min(version.find_first_not_of('0'), version.size());
+		if (!version.empty() && version.substr(digits) != std::to_string(languageVersion))
+		{
+			fail("<game version=\"" + version + "\">", "this engine reads version " + std::to_string(languageVersion)
+				+ " of the language; a newer file needs a newer engine");
+		}
+
 		const XmlNode* window = top.find("window");
 		const XmlNode* variablesNode = top.find("variables");
 		const XmlNode* piecesNode = top.find("objects");  // none: nothing is taken

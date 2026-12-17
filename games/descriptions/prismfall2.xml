@@ -28,7 +28,7 @@
   <reveal>s it; the comet flickers its tail as it goes.
 -->
 
-<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd" version="1">
   <window name="Prism Fall 2">
     <width>960</width>
     <height>720</height>
