@@ -9,9 +9,12 @@
 #include "xml/text.h"
 
 #include <QString>
+#include <QStringList>
 #include <QWidget>
 
 #include <cstddef>
+#include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -101,5 +104,13 @@ namespace xge
 		// elements) is chosen and shown.
 		void choose(std::size_t parent, std::size_t nth);
 		QString chosenAfterFill;
+
+		// The names the file gives, by the tag of what is named, and the
+		// values each attribute is given; gathered as the tree is filled, to
+		// be offered in a value's list.
+		std::map<std::string, std::set<std::string>> namedByTag;
+		std::map<std::string, std::set<std::string>> givenTo;
+		void gatherNames();
+		QStringList offerFor(const std::string& attribute, const std::string& current) const;
 	};
 }

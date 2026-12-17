@@ -6,6 +6,7 @@
 #include "file_tree.h"
 
 #include "engine/folder.h"
+#include "picture/color.h"
 #include "xml/document.h"
 
 #include <QBrush>
@@ -15,10 +16,12 @@
 #include <QFile>
 #include <QFont>
 #include <QHeaderView>
+#include <QIcon>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
+#include <QPixmap>
 #include <QSaveFile>
 #include <QScrollBar>
 #include <QSet>
@@ -33,6 +36,7 @@
 #include <filesystem>
 #include <functional>
 #include <limits>
+#include <set>
 #include <string>
 #include <utility>
 
@@ -47,6 +51,7 @@ namespace xge
 		constexpr int kKindRole = Qt::UserRole + 3;      // a SchemaValue::Kind, for an editable value
 		constexpr int kWordsRole = Qt::UserRole + 4;     // the words a Words value may be
 		constexpr int kPlaceRole = Qt::UserRole + 5;     // where in the file it is, kept over a rebuild
+		constexpr int kOfferRole = Qt::UserRole + 6;     // names the file has, offered for a value that may be any
 
 		enum class Row { Element, Attribute, Text, Comment };
 
@@ -93,10 +98,14 @@ namespace xge
 		// A value the row's second column can be edited as. A true or false
 		// is a check box on the row itself; a value over several lines is
 		// left to the file (a text box would join its lines).
-		void makeEditable(QTreeWidgetItem* item, const SchemaValue& value, const std::string& current)
+		void makeEditable(QTreeWidgetItem* item, const SchemaValue& value, const std::string& current, const QStringList& offered = {})
 		{
 			if (current.find('\n') != std::string::npos) { return; }
 			item->setFlags(item->flags() | Qt::ItemIsEditable);
+			if (!offered.isEmpty() && (value.kind == SchemaValue::Kind::Text || value.kind == SchemaValue::Kind::Name))
+			{
+				item->setData(0, kOfferRole, offered);
+			}
 			item->setData(0, kKindRole, static_cast<int>(value.kind));
 			if (value.kind == SchemaValue::Kind::Words)
 			{
@@ -128,6 +137,25 @@ namespace xge
 			{
 				if (index.column() != 1) { return nullptr; }
 				const QModelIndex first = index.siblingAtColumn(0);
+				if (const QStringList offered = first.data(kOfferRole).toStringList(); !offered.isEmpty())
+				{
+					// Any value, with the names the file has to choose from.
+					auto* box = new QComboBox(parent);
+					box->setEditable(true);
+					box->setInsertPolicy(QComboBox::NoInsert);
+					for (const QString& name : offered)
+					{
+						// A colour shows itself beside its name.
+						const std::string word = name.toStdString();
+						if (!isColorName(word)) { box->addItem(name); continue; }
+						const Color shade = colorFromName(word);
+						QPixmap swatch(12, 12);
+						swatch.fill(QColor(shade.r, shade.g, shade.b));
+						box->addItem(QIcon(swatch), name);
+					}
+					box->setMaxVisibleItems(20);
+					return box;
+				}
 				switch (static_cast<SchemaValue::Kind>(first.data(kKindRole).toInt()))
 				{
 				case SchemaValue::Kind::Words:
@@ -325,6 +353,7 @@ namespace xge
 		tree->clear();
 		if (written.nodes().empty()) { return; }
 
+		gatherNames();
 		const SchemaPlace root = guided ? guide.root() : SchemaPlace{};
 		const SchemaPlace place = root && guide.name(root) == written.node(written.root()).name ? root : SchemaPlace{};
 
@@ -404,7 +433,7 @@ namespace xge
 			if (kind.kind != SchemaValue::Kind::None || !value.empty())
 			{
 				if (kind.kind == SchemaValue::Kind::None) { kind.kind = SchemaValue::Kind::Text; }
-				makeEditable(item, kind, value);
+				makeEditable(item, kind, value, offerFor(std::string{}, value));
 			}
 		}
 		else
@@ -437,7 +466,7 @@ namespace xge
 				setTip(row, known.documentation);
 				kind = known.value;
 			}
-			if (attribute.name.rfind("xmlns", 0) != 0 && attribute.name.rfind("xsi:", 0) != 0) { makeEditable(row, kind, attribute.value); }
+			if (attribute.name.rfind("xmlns", 0) != 0 && attribute.name.rfind("xsi:", 0) != 0) { makeEditable(row, kind, attribute.value, offerFor(attribute.name, attribute.value)); }
 		}
 
 		if (!holdsElements) { return; }
@@ -757,5 +786,49 @@ namespace xge
 		}
 
 		if (!menu.isEmpty()) { menu.exec(tree->viewport()->mapToGlobal(point)); }
+	}
+
+	void FileTree::gatherNames()
+	{
+		namedByTag.clear();
+		givenTo.clear();
+		for (const auto& node : written.nodes())
+		{
+			if (node.kind != XmlText::Node::Kind::Element) { continue; }
+			for (const auto& attribute : node.attributes)
+			{
+				if (attribute.name == "name") { namedByTag[node.name].insert(attribute.value); }
+				else if (attribute.name.find(':') == std::string::npos) { givenTo[attribute.name].insert(attribute.value); }
+			}
+		}
+	}
+
+	QStringList FileTree::offerFor(const std::string& attribute, const std::string& current) const
+	{
+		// A colour, by the engine's own colour names.
+		std::set<std::string> offered;
+		if (isColorName(current))
+		{
+			for (const auto& name : colorNames()) { offered.insert(name); }
+		}
+
+		// What the attribute names: the names of elements of its tag (an
+		// object= names an object or a group, a from= the same), and what
+		// it is given elsewhere in the file.
+		if (!attribute.empty() && attribute != "name")
+		{
+			std::vector<std::string> tags{ attribute };
+			if (attribute == "object" || attribute == "from") { tags = { "object", "group" }; }
+			if (attribute == "sprite") { tags = { "sprite", "animation" }; }
+			for (const auto& tag : tags)
+			{
+				if (const auto found = namedByTag.find(tag); found != namedByTag.end()) { offered.insert(found->second.begin(), found->second.end()); }
+			}
+			if (const auto found = givenTo.find(attribute); found != givenTo.end()) { offered.insert(found->second.begin(), found->second.end()); }
+		}
+
+		QStringList list;
+		for (const auto& name : offered) { list << qtext(name); }
+		return list;
 	}
 }
