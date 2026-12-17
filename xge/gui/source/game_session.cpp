@@ -109,6 +109,9 @@ namespace xge
 			emit loaded();
 			return false;
 		}
+		// Closed but kept until it goes out of scope: Windows lets no other
+		// reader open a file while it is held open here.
+		edited.close();
 		const bool started = start(file, edited.fileName(), startPlaying);
 		lastError.replace(edited.fileName(), file);
 		return started;
