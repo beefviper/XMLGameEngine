@@ -186,7 +186,11 @@
           <collisions>
             <!-- a new fence closed: what it claimed scores -->
             <collision object="field"><trigger action="claimed" /></collision>
-            <collision class="wisp"><set variable="status.hit">1</set></collision>
+            <!-- the wisp only catches it out drawing: on a line it is safe -->
+            <collision class="wisp">
+              <condition variable="drawing"><equal>1</equal></condition>
+              <set variable="status.hit">1</set>
+            </collision>
           </collisions>
           <actions>
             <action name="left"><move direction="left">step</move></action>

@@ -474,6 +474,15 @@ namespace xge
 			none = 0.0f;
 			return none;
 		}
+		bool isRider(const Parts& parts, const Object& object) { return parts.riders.has(object.id); }
+		// 1 while a rider is out drawing a line, 0 on its lines.
+		float& drawingNumber(Parts& parts, Object& object)
+		{
+			thread_local float out;
+			const Object::Rider* rider = parts.riders.find(object.id);
+			out = rider && !rider->drawing.empty() ? 1.0f : 0.0f;
+			return out;
+		}
 		float& movesNumber(Parts& parts, Object& object)
 		{
 			if (Object::Moves* moves = parts.moves.find(object.id)) { return moves->count; }
@@ -501,6 +510,7 @@ namespace xge
 			{ "moves", [](Parts& p, Object& o) -> float& { return movesNumber(p, o); }, true, hasMoves },
 			{ "along", [](Parts& p, Object& o) -> float& { return alongNumber(p, o); }, true, hasMoves },
 			{ "claimed", [](Parts& p, Object& o) -> float& { return claimedNumber(p, o); }, true, hasField },
+			{ "drawing", [](Parts& p, Object& o) -> float& { return drawingNumber(p, o); }, false, isRider },
 			{ "person", [](Parts& p, Object& o) -> float& { return personNumber(p, o); }, true, takesTurns },
 			{ "cards", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::itemCount); }, true, isHolder },
 			{ "held", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::itemCount); }, true, isHolder },

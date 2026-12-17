@@ -167,6 +167,27 @@ TEST_CASE("fenceline: the wisp touching the line catches the marker", "[fencelin
 	CHECK(play.at(play.marker()).y == Approx(383.0f));
 }
 
+TEST_CASE("fenceline: on a line the marker is safe from the wisp, out drawing it is not", "[fenceline]")
+{
+	Fence play;
+	play.holdSparks();
+	// Over the marker on the fence: nothing happens.
+	const Vector2f on = play.at(play.marker());
+	play.putWisp(on.x - 10.0f, on.y - 12.0f);
+	play.frames(5);
+	CHECK(play.state() == "playing");
+	CHECK(play.status("lives") == Approx(3.0f));
+
+	// Out drawing, the same touch catches it.
+	play.putWisp(100.0f, 100.0f);
+	play.hold(KeyCode::Up, 30);
+	REQUIRE_FALSE(play.riderOf("playing.marker").drawing.empty());
+	const Vector2f out = play.at(play.marker());
+	play.putWisp(out.x - 10.0f, out.y - 10.0f);
+	play.frames(5);
+	CHECK(play.state() == "caught");
+}
+
 TEST_CASE("fenceline: the hunter runs round the fence the shorter way to the marker", "[fenceline]")
 {
 	Fence play;
