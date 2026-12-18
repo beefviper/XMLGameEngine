@@ -419,4 +419,4 @@ Its `<manner>` paces it. With no `<beat>` (the default for rules), its keys are 
 
 One state's computers with rules share one manner. A `<think>` of one with rules that names `object=` or `button=`, one straight in a `<computer>` naming a computer that searches, two of different manners in one state, two computers of one name, a `from=` naming none before it, or a `computer=` naming none stops the load.
 
-Not yet: what it may know (all of the board, for now; a card player sees its own hand and the table) and arcade objects ([plan C1](../plan.md)).
+Not yet: what it may know (all of the board, for now; a card player sees its own hand and the table). Arcade enemies are no named computers: their [steering verbs](commands.md#steering) say target, search and speed themselves ([why](../designs/18-computer-players.md#arcade-enemies)).
