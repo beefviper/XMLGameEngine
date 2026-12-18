@@ -1338,7 +1338,7 @@ TEST_CASE("mistakes in nested conditions and look tests stop the load, saying wh
 	CHECK_THROWS_WITH(Loaded(lights("<condition object=\"flag\" variable=\"n\"><equal>9</equal></condition>", "<computer>"
 		"<condition object=\"light\" sprite=\"green\"><condition object=\"flag\" variable=\"n\"><equal>0</equal><hold button=\"up\" /></condition>"
 		"<otherwise><hold button=\"down\" /></otherwise></condition></computer>"), XmlBackend::TinyXml2),
-		ContainsSubstring("computer/condition: unexpected element <otherwise>"));
+		ContainsSubstring("/computer/condition") && ContainsSubstring("unexpected element <otherwise>"));
 	// The schema lets a condition leave out its test (sprite= may be the test), so the engine says it.
 	CHECK_THROWS_WITH(Loaded(lights("<condition object=\"flag\" variable=\"n\"><set variable=\"flag.out\">1</set></condition>")),
 		ContainsSubstring("starts with <set>"));
