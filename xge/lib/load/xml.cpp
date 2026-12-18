@@ -1877,6 +1877,7 @@ namespace xge
 						continue;
 					}
 					if (command->getName() == "straight") { check.straight = true; continue; }
+					if (command->getName() == "moved") { check.moved = true; continue; }
 					if (command->getName() == "alike") { check.alike = command->getAttribute("variable"); continue; }
 					check.commands.push_back(readCommand(*command, here));
 				}
@@ -2734,6 +2735,7 @@ namespace xge
 			if (auto columns = children.find("columns")) { map.columns = readCount(*columns, where); }
 			if (auto rows = children.find("rows")) { map.rowCount = readCount(*rows, where); }
 			char gapChar = '\0';
+			std::map<char, std::uint8_t> edgeChars;
 			map.cells = children.find("cells") != nullptr;
 			if (const XmlNode* cells = children.find("cells"))
 			{
@@ -2747,6 +2749,29 @@ namespace xge
 					if (character.size() != 1) { fail(here + " > <gap>", "char=\"" + character + "\": a map's tiles are one character each"); }
 					gapChar = character[0];
 					if (map.cellWidth > 1 || map.cellHeight > 1) { fail(here, "has a <gap> and cells of several tiles; a gap is one tile"); }
+				}
+				// <edge char="-"><across /></edge>: tiles that join the cells
+				// at their ends, the ways they say.
+				for (std::unique_ptr<XmlNode> edge = cells->getFirstChild(); edge != nullptr; edge = edge->getNextSibling())
+				{
+					if (edge->getName() != "edge") { continue; }
+					const std::string character = edge->getAttribute("char");
+					const std::string at = here + " > <edge char=\"" + character + "\">";
+					if (character.size() != 1) { fail(at, "a map's tiles are one character each"); }
+					if (character[0] == gapChar || edgeChars.count(character[0]) != 0) { fail(at, "that character is already a <gap> or an <edge>"); }
+					std::uint8_t ways = 0;
+					for (std::unique_ptr<XmlNode> way = edge->getFirstChild(); way != nullptr; way = way->getNextSibling())
+					{
+						const std::string name = way->getName();
+						if (name == "across") { ways |= kEdgeAcross; }
+						else if (name == "down") { ways |= kEdgeDown; }
+						else if (name == "falling") { ways |= kEdgeFalling; }
+						else if (name == "rising") { ways |= kEdgeRising; }
+						else { fail(at, "unknown <" + name + ">; expected <across />, <down />, <falling /> and <rising />"); }
+					}
+					if (ways == 0) { fail(at, "says no way it runs: <across />, <down />, <falling /> or <rising />"); }
+					if (map.cellWidth > 1 || map.cellHeight > 1 || map.hex) { fail(at, "edges join single square cells; not with a <width>, <height> or <hex />"); }
+					edgeChars.emplace(character[0], ways);
 				}
 				if (map.cellWidth > 1 && map.cellHeight > 1) { fail(here, "has a <width> and a <height>; a cell's pieces stack one way, so give one"); }
 			}
@@ -2780,6 +2805,23 @@ namespace xge
 				}
 				map.gaps = std::make_shared<const std::vector<bool>>(std::move(gaps));
 			}
+			if (!edgeChars.empty())
+			{
+				if (map.rows.empty()) { fail(where + " > <cells> > <edge>", "picks tiles of its <row>s, and the map has none"); }
+				std::vector<bool> gaps;
+				std::vector<std::uint8_t> edges;
+				for (const std::string& row : map.rows)
+				{
+					for (const char each : row)
+					{
+						const auto edge = edgeChars.find(each);
+						edges.push_back(edge == edgeChars.end() ? std::uint8_t{ 0 } : edge->second);
+						gaps.push_back(edge != edgeChars.end() || each == gapChar);
+					}
+				}
+				map.gaps = std::make_shared<const std::vector<bool>>(std::move(gaps));
+				map.edges = std::make_shared<const std::vector<std::uint8_t>>(std::move(edges));
+			}
 			if (!map.rows.empty() && map.columns > 0) { fail(where, "has <row>s and <columns> and <rows>; its rows say how big it is, so give one or the other"); }
 			if (map.across() % map.cellWidth != 0 || map.down() % map.cellHeight != 0)
 			{
@@ -2789,6 +2831,7 @@ namespace xge
 
 			std::map<char, std::string> picked;
 			if (gapChar != '\0') { picked.emplace(gapChar, "the map's <gap>"); }
+			for (const auto& edge : edgeChars) { picked.emplace(edge.first, "the map's <edge>"); }
 			map.picked = &picked;
 			const std::size_t first = out.size();
 

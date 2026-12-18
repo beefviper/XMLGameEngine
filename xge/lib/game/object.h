@@ -439,6 +439,44 @@ namespace xge
 	// map after something settles, and what it does for each answer. "full"
 	// is a row every cell of which holds a loose piece (of the class, when
 	// it names one).
+	// The ways an <edge> drawn on a tile runs, as bits.
+	enum EdgeWays : std::uint8_t
+	{
+		kEdgeAcross = 1,
+		kEdgeDown = 2,
+		kEdgeFalling = 4, // down to the right
+		kEdgeRising = 8,  // up to the right
+	};
+
+	// The cell that way from a cell, counting from 1 ({ 0, 0 } for none): the
+	// one so many columns and rows on; on a map with edges, the cell at the
+	// far end of the edge drawn from it that way (a way of one step only).
+	inline std::pair<int, int> cellThatWay(int columns, int rows, const std::vector<bool>* gaps, const std::vector<std::uint8_t>* edges,
+		int column, int row, int across, int down) noexcept
+	{
+		const auto inside = [&](int c, int r) { return c >= 1 && r >= 1 && c <= columns && r <= rows; };
+		const auto tile = [&](int c, int r) { return static_cast<std::size_t>((r - 1) * columns + (c - 1)); };
+		const auto isCell = [&](int c, int r) { return inside(c, r) && (!gaps || !(*gaps)[tile(c, r)]); };
+		if (!edges)
+		{
+			if (!isCell(column + across, row + down)) { return { 0, 0 }; }
+			return { column + across, row + down };
+		}
+		if ((across == 0 && down == 0) || across < -1 || across > 1 || down < -1 || down > 1) { return { 0, 0 }; }
+		const std::uint8_t way = down == 0 ? kEdgeAcross : across == 0 ? kEdgeDown : across == down ? kEdgeFalling : kEdgeRising;
+		int c = column + across;
+		int r = row + down;
+		bool crossed = false;
+		while (inside(c, r) && ((*edges)[tile(c, r)] & way) != 0)
+		{
+			c += across;
+			r += down;
+			crossed = true;
+		}
+		if (!crossed || !isCell(c, r)) { return { 0, 0 }; }
+		return { c, r };
+	}
+
 	struct WrittenCheck
 	{
 		std::string kind;
@@ -453,6 +491,9 @@ namespace xge
 		// A <connects>: the edges its chain joins.
 		Edge from{ Edge::Top };
 		Edge to{ Edge::Bottom };
+		// A <line>'s <moved />: only a line through the cell a piece was
+		// just put in or moved to.
+		bool moved{ false };
 	};
 
 	// Where a cell of a group laid out in <columns> and <rows> goes. Its slot
@@ -501,6 +542,8 @@ namespace xge
 		bool hex{ false };
 		// <cells><gap char>: the map's tiles that are no cell (see WrittenMap).
 		std::shared_ptr<const std::vector<bool>> gaps;
+		// <cells><edge char>: the ways each tile joins cells (see WrittenMap).
+		std::shared_ptr<const std::vector<std::uint8_t>> edges;
 
 		// The character of the map's rows that picked it ('\0' for none).
 		char character{};
@@ -1570,11 +1613,18 @@ namespace xge
 			// <cells><gap char>: the tiles that are no cell, a row after
 			// another (none: every tile is one).
 			std::shared_ptr<const std::vector<bool>> gaps;
+			// <cells><edge char>: the ways the edge drawn on each tile runs.
+			std::shared_ptr<const std::vector<std::uint8_t>> edges;
 			// Whether a cell (counting from 1) is on the map and no gap.
 			bool isCell(int cellColumn, int cellRow) const noexcept
 			{
 				if (cellColumn < 1 || cellRow < 1 || cellColumn > columns || cellRow > rows) { return false; }
 				return !gaps || !(*gaps)[static_cast<std::size_t>((cellRow - 1) * columns + (cellColumn - 1))];
+			}
+			// The cell that way from a cell (counting from 1; 0, 0 for none).
+			std::pair<int, int> thatWay(int cellColumn, int cellRow, int across, int down) const noexcept
+			{
+				return cellThatWay(columns, rows, gaps.get(), edges.get(), cellColumn, cellRow, across, down);
 			}
 			// The middle of a cell (counting from 1) on the screen.
 			Vector2f middleOf(int cellColumn, int cellRow) const noexcept
@@ -1784,6 +1834,7 @@ namespace xge
 			Name alike;
 			Edge from{ Edge::Top };
 			Edge to{ Edge::Bottom };
+			bool moved{ false };
 		};
 		// What a check found: the map, the row (counting from 1) and the
 		// pieces, which its <clear /> and <collapse /> act on.
@@ -2465,8 +2516,12 @@ namespace xge
 		// above, each cell with six beside it.
 		bool hex{ false };
 		// <cells><gap char>: the tiles written with it are no cell (true in
-		// gaps, a row after another; none when it has no gap).
+		// gaps, a row after another; none when it has no gap). Edge tiles
+		// are gaps too.
 		std::shared_ptr<const std::vector<bool>> gaps;
+		// <cells><edge char>: for each tile, the ways an edge drawn there
+		// runs (EdgeWays bits); none when it has no edge.
+		std::shared_ptr<const std::vector<std::uint8_t>> edges;
 
 		int across() const noexcept { return rows.empty() ? columns : static_cast<int>(rows.front().size()); }
 		int down() const noexcept { return rows.empty() ? rowCount : static_cast<int>(rows.size()); }

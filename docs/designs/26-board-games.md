@@ -68,6 +68,14 @@ Turn games on cells. Maps of cells already knew which piece is where; missing we
 - **`<toward class>`** names the goal by the class of the holes there, not by rows: other boards (halma's corners) say theirs the same way. Live `arrived` makes the win an ordinary class condition, as `along` does for routes.
 - **The computer** sums each side's steps to its furthest goal cell. Summing alone left one marble at home, shut in by the other side's arrivals; counting the hindmost six times more plays every test game to a finish. The rule some sets play, an opponent's marble left in your point counting as yours, is not built.
 
+## Boards of points and lines
+
+- **Wanted:** the boards drawn as points joined by lines, whose moves follow the lines: Nine Men's Morris, Alquerque, fox and geese. The author asked whether boards should become a general graph of nodes and edges; with squares and hexagons the only common tilings, that was judged too much, and these games were built to see what they need.
+- **Looked at:** a list of points and the pairs they join, written out; masking cells and adding gap-skipping moves (the middle of a mill board must not join across, so gaps alone fail); and drawing the lines in the map's rows.
+- **Chosen:** `<edge char>` tiles drawn in the rows, each naming the ways it runs. The board is a picture in the file, any char any piece as for mazes, and a move or line asks one question, the cell that way (`cellThatWay`): next door on other maps, the far end of the edge on these. So steps, jumps, leaps, slides, lines and the computer's search work unchanged on them; only the meaning of one step changed.
+- **Mills:** `<line><moved />` finds only a line through the cell just put on or moved to, since a mill counts when closed, not while it stands. The checks are asked after a move as after a put. The take that follows is the game's own: the check sets a number, the put or move then turns the cursor to taking, and taking counts what is under it with `<count><here /></count>`.
+- **Not built:** flying with three stones, sparing stones in a mill, and a computer for mills (the search would need to know that a mill takes, which no inferred goal says yet).
+
 ## The computer
 
 - The ask: a generic player that knows the rules and goals, not a strong one. The rules are already data, so the computer need only play them forward.

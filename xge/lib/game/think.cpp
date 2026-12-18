@@ -33,6 +33,7 @@
 #include <optional>
 #include <thread>
 #include <unordered_map>
+#include <tuple>
 #include <utility>
 
 namespace xge
@@ -142,6 +143,7 @@ namespace xge
 			bool hex{ false };
 			// <cells><gap>: the tiles that are no cell, a row after another.
 			std::vector<bool> gaps;
+			std::vector<std::uint8_t> edges;
 			// <toward>: each side's cells it is going to (1 in a cell that
 			// is one), and the one furthest from the middle, which it is
 			// brought toward.
@@ -227,6 +229,11 @@ namespace xge
 					&& (gaps.empty() || !gaps[static_cast<std::size_t>((row - 1) * columns + (column - 1))]);
 			}
 			bool empty(int column, int row) { return onBoard(column, row) && at(column, row) == 0; }
+			// The cell that way (on a map with edges, along the edge drawn that way); 0, 0 for none.
+			std::pair<int, int> thatWay(int column, int row, int across, int down) const
+			{
+				return cellThatWay(columns, rows, gaps.empty() ? nullptr : &gaps, edges.empty() ? nullptr : &edges, column, row, across, down);
+			}
 
 			static const Object::MoveSet* setOf(const PieceKind& object, std::size_t look)
 			{
@@ -649,9 +656,10 @@ namespace xge
 					for (const Object::PieceMove& move : set->moves)
 					{
 						if (!move.leap) { continue; }
-						const int toColumn = column + 2 * move.x;
-						const int toRow = row + 2 * move.y;
-						if (!empty(toColumn, toRow) || !onBoard(column + move.x, row + move.y) || at(column + move.x, row + move.y) == 0) { continue; }
+						const auto [overColumn, overRow] = thatWay(column, row, move.x, move.y);
+						if (overColumn == 0 || at(overColumn, overRow) == 0) { continue; }
+						const auto [toColumn, toRow] = thatWay(overColumn, overRow, move.x, move.y);
+						if (toColumn == 0 || !empty(toColumn, toRow)) { continue; }
 						if (std::find(seen.begin(), seen.end(), std::pair<int, int>{ toColumn, toRow }) != seen.end()) { continue; }
 						seen.emplace_back(toColumn, toRow);
 						Move on = open[next];
@@ -675,11 +683,10 @@ namespace xge
 					for (const Object::PieceMove& move : set->moves)
 					{
 						if (!move.jump) { continue; }
-						const int overColumn = piece.column + move.x;
-						const int overRow = piece.row + move.y;
-						const int toColumn = piece.column + 2 * move.x;
-						const int toRow = piece.row + 2 * move.y;
-						if (!empty(toColumn, toRow) || !onBoard(overColumn, overRow)) { continue; }
+						const auto [overColumn, overRow] = thatWay(piece.column, piece.row, move.x, move.y);
+						if (overColumn == 0) { continue; }
+						const auto [toColumn, toRow] = thatWay(overColumn, overRow, move.x, move.y);
+						if (toColumn == 0 || !empty(toColumn, toRow)) { continue; }
 						const int over = at(overColumn, overRow);
 						if (over == 0 || pieces[static_cast<std::size_t>(over - 1)].object->objClass != move.objClass) { continue; }
 						any = true;
@@ -759,7 +766,7 @@ namespace xge
 						// A step, or a slide a cell at a time, to each empty
 						// cell, and onto a piece it may take where it stops
 						// (taking first, so the search looks at those first).
-						for (int column = piece.column + move.x, row = piece.row + move.y; onBoard(column, row); column += move.x, row += move.y)
+						for (auto [column, row] = thatWay(piece.column, piece.row, move.x, move.y); column != 0; std::tie(column, row) = thatWay(column, row, move.x, move.y))
 						{
 							const int there = at(column, row);
 							const bool takes = there != 0 && !move.objClass.empty() && pieces[static_cast<std::size_t>(there - 1)].object->objClass == move.objClass.str();
@@ -1132,6 +1139,7 @@ namespace xge
 		board.rows = game.mapOf(*first).rows;
 		board.hex = game.mapOf(*first).hex;
 		if (game.mapOf(*first).gaps) { board.gaps = *game.mapOf(*first).gaps; }
+		if (game.mapOf(*first).edges) { board.edges = *game.mapOf(*first).edges; }
 		board.grid.assign(static_cast<std::size_t>(board.columns * board.rows), 0);
 		// The other side: what its pieces' jumps take.
 		Name other;

@@ -26,6 +26,7 @@ Checkers' red pieces:
 - **`<slide>`** steps that way again and again: to any empty cell before a piece or the edge stops it (Crownfall's towers, lances and sage). **`class=` on a `<step>` or `<slide>`** lets it end on a piece of that class too, taking it: `<slide class="silver"><x>0</x><y>-1</y></slide>`.
 - **`<leap>`** goes over any piece, of either side, into the empty cell beyond, and takes nothing. A piece that has leapt may leap on, as far as the player likes: the run ends when the picker places it on the cell it stands on, and never ends back where it began (Starleap's marbles). Steps and leaps share a set; a step ends the move at once.
 - **`<toward class="bottom" />`**, after the moves, says where the pieces are going: the cells holding a piece of that class on a map laid where the board is. **Live number `arrived`** is 1 for a piece on such a cell, so `class="red" variable="arrived" total="sum"` reaching 10 is a side that has crossed.
+- **On a board of [edges](maps.md#edges)** each move goes along the line drawn that way: Foxfold's hens step and its fox jumps only where a line is drawn, Millward's stones step to the next point of their square or spoke.
 - **One set per look**: `<moves sprite="king">` while it shows that look, the plain `<moves>` otherwise.
 - **`<forced />`** first: while any piece of its class can jump, it may only jump.
 - **A run of jumps**: a piece that has jumped and can jump again must.

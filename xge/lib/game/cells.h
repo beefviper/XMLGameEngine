@@ -163,7 +163,9 @@ namespace xge
 		// Onto another map of cells: its place, tile, size and checks, as
 		// any piece of that map has them (false for a map with none).
 		bool moveToMap(Object& object, Name map);
-		void askChecks(Name map);
+		// <moved>: the cell a piece was just put in or moved to, which a
+		// <line><moved /> must run through (none: such lines are not asked).
+		void askChecks(Name map, std::optional<std::pair<int, int>> moved = std::nullopt);
 		// A <chain>: whether a piece is one of its links; the links of a
 		// head in order (found from where they lie when not yet known); and
 		// the links brought after a head that has stepped from that cell.
@@ -173,7 +175,7 @@ namespace xge
 		// A <trail>: a copy of its piece in the cell a piece stepped out
 		// of, if nothing is left there.
 		void leaveTrail(Object& mover, int column, int row);
-		void askLines(const Object::CellCheck& check, Name map, int columns, int rows, bool hex, CommandExecutor& executor);
+		void askLines(const Object::CellCheck& check, const Object::MapPlace& place, std::optional<std::pair<int, int>> moved, CommandExecutor& executor);
 		// <connects>: the first chain of its class's pieces, each beside the
 		// next, from one edge of the map to the other; empty for none.
 		std::vector<Object*> connected(const Object::CellCheck& check, Name map, int columns, int rows, bool hex);

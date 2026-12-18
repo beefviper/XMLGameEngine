@@ -238,6 +238,7 @@ namespace xge
 		object.cell.stackAcross = map.cellWidth > 1;
 		object.cell.hex = map.hex;
 		object.cell.gaps = map.gaps;
+		object.cell.edges = map.edges;
 		if (std::find(object.outerGroups.begin(), object.outerGroups.end(), map.name) == object.outerGroups.end())
 		{
 			object.outerGroups.insert(object.outerGroups.begin(), map.name);

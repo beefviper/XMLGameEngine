@@ -293,6 +293,22 @@ namespace xge
 		if (!mover.onCells || (across == 0 && down == 0)) { return false; }
 		const std::vector<Object*> cells = cellsOf(mover);
 		const Edge edge = edgeOfStep(across, down);
+		// On a map with gaps a lone piece goes on over them, to the next
+		// cell that way (a cursor over a star or along a drawn board).
+		if (cells.size() == 1 && game.mapOf(mover).gaps)
+		{
+			const Object::MapPlace& map = game.mapOf(mover);
+			const int column = whole(game.place(mover).column);
+			const int row = whole(game.place(mover).row);
+			int times = 1;
+			while (!map.isCell(column + across * times, row + down * times)
+				&& column + across * times >= 1 && column + across * times <= map.columns && row + down * times >= 1 && row + down * times <= map.rows) { ++times; }
+			if (map.isCell(column + across * times, row + down * times))
+			{
+				across *= times;
+				down *= times;
+			}
+		}
 
 		// A chain's tail leaves its cell as the head comes in, unless it is
 		// growing there: it is no blocker.
@@ -627,13 +643,14 @@ namespace xge
 		askChecks(map);
 	}
 
-	void CellMaps::askChecks(Name map)
+	void CellMaps::askChecks(Name map, std::optional<std::pair<int, int>> moved)
 	{
 		// Every piece of a map carries its checks; any one says them.
 		std::vector<Object::CellCheck> checks;
 		int columns = 0;
 		int rows = 0;
 		bool hex = false;
+		Object::MapPlace place;
 		for (const Object& object : game.getCurrentObjects())
 		{
 			if (game.mapOf(object).name == map && object.onCells)
@@ -642,6 +659,7 @@ namespace xge
 				columns = game.mapOf(object).columns;
 				rows = game.mapOf(object).rows;
 				hex = game.mapOf(object).hex;
+				place = game.mapOf(object);
 				break;
 			}
 		}
@@ -651,7 +669,8 @@ namespace xge
 		{
 			if (check.kind == "line")
 			{
-				askLines(check, map, columns, rows, hex, executor);
+				if (check.moved && !moved) { continue; }
+				askLines(check, place, moved, executor);
 				continue;
 			}
 			if (check.kind == "connects")
@@ -785,8 +804,11 @@ namespace xge
 		return {};
 	}
 
-	void CellMaps::askLines(const Object::CellCheck& check, Name map, int columns, int rows, bool hex, CommandExecutor& executor)
+	void CellMaps::askLines(const Object::CellCheck& check, const Object::MapPlace& place, std::optional<std::pair<int, int>> moved, CommandExecutor& executor)
 	{
+		const Name map = place.name;
+		const int columns = place.columns;
+		const int rows = place.rows;
 		// Every line of so many alike at once, then again on what its
 		// commands leave (a fall makes new lines: Bead Drop's chains), until
 		// there is none or nothing is taken away.
@@ -794,7 +816,7 @@ namespace xge
 		{
 			const auto loose = [&](int column, int row) -> Object*
 			{
-				if (column < 1 || row < 1 || column > columns || row > rows) { return nullptr; }
+				if (!place.isCell(column, row)) { return nullptr; }
 				Object* holder = cellHolder(map, column, row, {});
 				if (!holder || !game.cellPart(*holder).shapeOwner.empty() || (!check.objClass.empty() && holder->objClass != check.objClass)) { return nullptr; }
 				return holder;
@@ -811,7 +833,7 @@ namespace xge
 			};
 
 			std::vector<Object*> found;
-			const std::vector<std::pair<int, int>> ways = lineWays(hex, check.straight);
+			const std::vector<std::pair<int, int>> ways = lineWays(place.hex, check.straight);
 			for (int row = 1; row <= rows; ++row)
 			{
 				for (int column = 1; column <= columns; ++column)
@@ -821,15 +843,20 @@ namespace xge
 					for (const auto& [wayAcross, wayDown] : ways)
 					{
 						const int way[2]{ wayAcross, wayDown };
-						// Only from where a line begins.
-						if (alike(loose(column - way[0], row - way[1]), start)) { continue; }
+						// Only from where a line begins; on along the way (the
+						// edges drawn that way, on a map with edges).
+						const std::pair<int, int> before = place.thatWay(column, row, -way[0], -way[1]);
+						if (before.first != 0 && alike(loose(before.first, before.second), start)) { continue; }
 						std::vector<Object*> line{ start };
-						while (Object* next = loose(column + way[0] * static_cast<int>(line.size()), row + way[1] * static_cast<int>(line.size())))
+						bool through = moved && moved->first == column && moved->second == row;
+						for (std::pair<int, int> at = place.thatWay(column, row, way[0], way[1]); at.first != 0; at = place.thatWay(at.first, at.second, way[0], way[1]))
 						{
-							if (!alike(next, start)) { break; }
+							Object* next = loose(at.first, at.second);
+							if (!next || !alike(next, start)) { break; }
 							line.push_back(next);
+							through = through || (moved && moved->first == at.first && moved->second == at.second);
 						}
-						if (static_cast<int>(line.size()) < check.count) { continue; }
+						if (static_cast<int>(line.size()) < check.count || (check.moved && !through)) { continue; }
 						for (Object* piece : line)
 						{
 							if (std::find(found.begin(), found.end(), piece) == found.end()) { found.push_back(piece); }
@@ -1061,44 +1088,43 @@ namespace xge
 		if (!set->route.cells.empty()) { return jumpsOnly ? found : routeMoves(piece); }
 		const int column = whole(game.place(piece).column);
 		const int row = whole(game.place(piece).row);
-		const auto onMap = [&](int c, int r) { return game.mapOf(piece).isCell(c, r); };
+		const Object::MapPlace& map = game.mapOf(piece);
+		const auto holder = [&](std::pair<int, int> cell) { return cellHolder(map.name, cell.first, cell.second, { &piece }); };
 		for (const Object::PieceMove& move : set->moves)
 		{
 			if (jumpsOnly && !move.jump && !move.leap) { continue; }
-			if (move.leap)
+			// The cell that way, and the one beyond it (on a map with edges,
+			// along the edges drawn that way).
+			const std::pair<int, int> next = map.thatWay(column, row, move.x, move.y);
+			if (move.jump || move.leap)
 			{
-				// Over any piece into the empty cell beyond, taking nothing.
-				const int toColumn = column + move.x * 2;
-				const int toRow = row + move.y * 2;
-				if (!onMap(toColumn, toRow) || cellHolder(game.mapOf(piece).name, toColumn, toRow, { &piece })) { continue; }
-				if (!cellHolder(game.mapOf(piece).name, column + move.x, row + move.y, { &piece })) { continue; }
-				PieceMoveTo leap{ toColumn, toRow, nullptr, 0 };
-				leap.leap = true;
-				found.push_back(leap);
-				continue;
-			}
-			if (!move.jump)
-			{
-				// A step, or a slide a cell at a time: each empty cell, and
-				// a piece it may take where it stops.
-				for (int toColumn = column + move.x, toRow = row + move.y; onMap(toColumn, toRow); toColumn += move.x, toRow += move.y)
+				if (next.first == 0) { continue; }
+				const std::pair<int, int> beyond = map.thatWay(next.first, next.second, move.x, move.y);
+				if (beyond.first == 0 || holder(beyond)) { continue; }
+				Object* over = holder(next);
+				if (!over) { continue; }
+				if (move.leap)
 				{
-					Object* there = cellHolder(game.mapOf(piece).name, toColumn, toRow, { &piece });
-					if (there)
-					{
-						if (!move.objClass.empty() && there->objClass == move.objClass) { found.push_back({ toColumn, toRow, there }); }
-						break;
-					}
-					found.push_back({ toColumn, toRow, nullptr });
-					if (!move.slide) { break; }
+					// Over any piece into the empty cell beyond, taking nothing.
+					PieceMoveTo leap{ beyond.first, beyond.second, nullptr, 0 };
+					leap.leap = true;
+					found.push_back(leap);
 				}
+				else if (over->objClass == move.objClass) { found.push_back({ beyond.first, beyond.second, over }); }
 				continue;
 			}
-			const int toColumn = column + move.x * 2;
-			const int toRow = row + move.y * 2;
-			if (!onMap(toColumn, toRow) || cellHolder(game.mapOf(piece).name, toColumn, toRow, { &piece })) { continue; }
-			Object* over = cellHolder(game.mapOf(piece).name, column + move.x, row + move.y, { &piece });
-			if (over && over->objClass == move.objClass) { found.push_back({ toColumn, toRow, over }); }
+			// A step, or a slide a cell at a time: each empty cell, and a
+			// piece it may take where it stops.
+			for (std::pair<int, int> to = next; to.first != 0; to = map.thatWay(to.first, to.second, move.x, move.y))
+			{
+				if (Object* there = holder(to))
+				{
+					if (!move.objClass.empty() && there->objClass == move.objClass) { found.push_back({ to.first, to.second, there }); }
+					break;
+				}
+				found.push_back({ to.first, to.second, nullptr });
+				if (!move.slide) { break; }
+			}
 		}
 		return found;
 	}
@@ -1345,7 +1371,7 @@ namespace xge
 		game.pickerFor(picker).toColumn = column;
 		game.pickerFor(picker).toRow = row;
 		// The map's checks asked about what it has now (a line made).
-		askChecks(map);
+		askChecks(map, std::pair<int, int>{ column, row });
 		countMoves();
 		// Something closed: the turn goes on, as after a jump that must be
 		// followed; what is written after the put is not done.
@@ -1507,6 +1533,7 @@ namespace xge
 			game.pickerFor(picker).picked.clear();
 			game.pickerFor(picker).inChain = false;
 			game.pickerFor(picker).leaping = false;
+			askChecks(game.mapOf(*piece).name, std::pair<int, int>{ column, row });
 			countMoves();
 			return true;
 		}
@@ -1570,6 +1597,8 @@ namespace xge
 		game.pickerFor(picker).picked.clear();
 		game.pickerFor(picker).inChain = false;
 		game.pickerFor(picker).leaping = false;
+		// The move made: the map's checks asked about it (a mill closed).
+		askChecks(game.mapOf(*piece).name, std::pair<int, int>{ column, row });
 		countMoves();
 		return true;
 	}

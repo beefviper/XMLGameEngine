@@ -142,6 +142,29 @@ A map with `<cells />` is a playfield such as Quadfall's well: pieces move a who
 
 - Nothing steps, hops, slides, leaps, spawns or is put onto a gap, a `<line>` or chain does not run through one, and the mouse over one moves nothing.
 - The character is taken: no piece may pick it. Not with a `<width>` or `<height>`.
+- A [`<hop>`](#moving-on-cells) of a lone piece goes on over gaps to the next cell that way, so a cursor crosses a star or a drawn board point to point.
+
+### Edges
+
+`<cells><edge char="-"><across /></edge></cells>` makes the tiles of that character a drawn line, no cell, joining the cells at its ends. A board of points and lines is then drawn in its rows (Millward's three squares, Foxfold's cross):
+
+```xml
+<cells>
+  <gap char="_" />
+  <edge char="-"><across /></edge>
+  <edge char="|"><down /></edge>
+  <edge char="\"><falling /></edge>   <!-- down to the right -->
+  <edge char="/"><rising /></edge>    <!-- up to the right -->
+</cells>
+<row>.-.-.</row>
+<row>|\|/|</row>
+<row>.-.-.</row>
+```
+
+- An edge names the ways it runs; one tile may run several (`<across /><down />` where two lines cross).
+- **On a map with edges, cells join only by edges.** A move one cell that way (a `<step>`, `<slide>`, `<jump>`, `<leap>`) goes along the edge drawn that way to the cell at its far end, so a point with no slant drawn from it has no slanting move, and a jump goes over the next point along the line to the one after. A `<line>` check runs along edges too. Moves are one way of the eight; a knight's offset has no edge.
+- The edges draw nothing: a map without `<cells>` of the same rows draws the lines.
+- Not with a `<width>`, `<height>` or `<hex />`.
 
 ### Moving on cells
 
@@ -196,12 +219,12 @@ The same genre on true lines, with no cells, is a [field of lines](#fields-of-li
 
 ### Checks
 
-Asked after each settle or put:
+Asked after each settle, put, or [move of a piece](boards.md#moves) once it is over:
 
 | Check | Finds | Then |
 |---|---|---|
 | `<full class="block">` | each row whose every cell holds that class | its commands run once a row, bottom up; `<clear />` takes the row away, `<collapse />` brings everything above down a row |
-| `<line class="bead"><atleast>3</atleast>` | every line of that many alike, across, down or slanting (`<straight />`: no slants) | its commands run once for all; asked again until nothing is taken (chains) |
+| `<line class="bead"><atleast>3</atleast>` | every line of that many alike, across, down or slanting (`<straight />`: no slants; `<moved />`: only a line through the cell a piece was just put in or moved to, a mill closed) | its commands run once for all; asked again until nothing is taken (chains) |
 | `<connects class="red" from="top" to="bottom">` | a chain of that class's pieces, each beside the next (four ways on squares, six on [hexagons](#hexagons)), from one edge of the map to another | its commands run once, for the first chain found |
 
 - Alike is the same group (a copy is of its piece's group), or with `<alike variable="hue" />` the same value of that variable.

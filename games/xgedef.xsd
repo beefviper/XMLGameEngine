@@ -3844,6 +3844,20 @@
                 <xs:attribute name="char" type="mapCharType" use="required" />
               </xs:complexType>
             </xs:element>
+            <xs:element name="edge" minOccurs="0" maxOccurs="unbounded">
+              <xs:annotation>
+                <xs:documentation>edge char=: the tiles written with that character are no cell but a drawn line joining the cells at its ends, the ways it says (across, down, falling: down to the right, rising: up to the right); on a map with edges a move one cell that way goes along the edge to the cell at its far end, and cells join only by edges</xs:documentation>
+              </xs:annotation>
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="across" type="emptyType" minOccurs="0" />
+                  <xs:element name="down" type="emptyType" minOccurs="0" />
+                  <xs:element name="falling" type="emptyType" minOccurs="0" />
+                  <xs:element name="rising" type="emptyType" minOccurs="0" />
+                </xs:sequence>
+                <xs:attribute name="char" type="mapCharType" use="required" />
+              </xs:complexType>
+            </xs:element>
           </xs:sequence>
         </xs:complexType>
       </xs:element>
@@ -3886,6 +3900,11 @@
           <xs:sequence>
             <xs:element name="atleast" type="xs:positiveInteger" />
             <xs:element name="straight" type="emptyType" minOccurs="0" />
+            <xs:element name="moved" type="emptyType" minOccurs="0">
+              <xs:annotation>
+                <xs:documentation>moved: only a line through the cell a piece was just put in or moved to (a mill closed by that move)</xs:documentation>
+              </xs:annotation>
+            </xs:element>
             <xs:element name="alike" minOccurs="0">
               <xs:complexType>
                 <xs:attribute name="variable" type="xs:NMTOKEN" use="required" />

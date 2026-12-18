@@ -1,0 +1,369 @@
+<!-- foxfold.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 18, 2026 -->
+
+<!--
+  Foxfold: one fox against thirteen hens on a cross of points joined by
+  lines. The hens move first, one hen a turn, a point along a line: down,
+  sideways, or down a slant, never back. The fox moves a point along any
+  line, or jumps a hen beside it along a line into the empty point beyond,
+  taking it, and jumps again while it can. The hens win by leaving the fox
+  no move; the fox wins once fewer than seven hens are left.
+
+  W A S D or the arrows move the cursor from point to point, Space takes up
+  a piece and puts it where it can go, X or Backspace puts it back. The
+  mouse works too. Pause pauses. On the title, 1 plays the hens against the
+  computer's fox, and 2 is for two players. Space plays again.
+
+  How it is written:
+  * The board is drawn in its rows: a <map> of <cells> whose <edge>s are
+    the lines (- across, | down, \ falling, / rising) and whose <gap> is
+    the rest. A cell is a point; a move one point that way goes along the
+    line drawn that way to the point at its end, so a point with no slant
+    drawn from it has no slanting move. A map of the same rows draws them.
+  * Hens <step> five ways; the fox steps eight and <jump>s hens eight.
+  * Against the computer, the fox <think>s four moves ahead.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Foxfold">
+    <width>800</width>
+    <height>720</height>
+  </window>
+  <variables>
+    <variable name="tile">40</variable>
+    <variable name="left">140</variable>
+    <variable name="top">90</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>80</size></style>
+    <style name="prompt"><size>32</size></style>
+    <style name="help"><size>22</size><color>lightgrey</color></style>
+    <style name="hud"><size>32</size></style>
+    <style name="result"><size>40</size></style>
+    <style name="cursor"><scale>3</scale><color>yellow</color></style>
+  </styles>
+  <states>
+    <objects>
+      <object name="again">
+        <sprite><text style="help"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y>688</y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>FOXFOLD</content><color>orange</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-190</offset></centered></y></position>
+        </object>
+        <group name="help">
+          <rows>4</rows>
+          <padding><y>30</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-100</offset></centered></y></position>
+          <row number="1"><sprite><text><content>thirteen hens try to pen in one fox</content></text></sprite></row>
+          <row number="2"><sprite><text><content>hens step along the lines, never back; the fox jumps hens to take them</content></text></sprite></row>
+          <row number="3"><sprite><text><content>you play the hens, and go first</content></text></sprite></row>
+          <row number="4"><sprite><text><content>arrows move, spacebar takes up and puts down</content></text></sprite></row>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 player against the computer, 2 for two players</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>170</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><people>1</people><push state="playing" /></input>
+        <input><button>num2</button><button>numpad2</button><people>2</people><push state="playing" /></input>
+      </inputs>
+    </state>
+    <state name="playing">
+      <objects>
+        <!-- the players, the hens first: each the words at the top on its turn -->
+        <group name="players">
+          <sprite name="moving" />
+          <sprite name="waiting" />
+          <position><x><centered /></x><y>24</y></position>
+          <turns sprite="waiting" />
+          <member name="hens">
+            <sprite name="moving"><text style="hud"><content>hens to move</content><color>white</color></text></sprite>
+            <variables><variable name="left">13</variable></variables>
+            <owns class="hen" />
+          </member>
+          <member name="foxes">
+            <sprite name="moving"><text style="hud"><content>fox to move</content><color>orange</color></text></sprite>
+            <owns class="fox" />
+          </member>
+        </group>
+
+        <!-- the lines and points, drawn -->
+        <map name="lines">
+          <tile><width>tile</width><height>tile</height></tile>
+          <position><x>left</x><y>top</y></position>
+          <row>....o-o-o....</row>
+          <row>....|\|/|....</row>
+          <row>....o-o-o....</row>
+          <row>....|/|\|....</row>
+          <row>o-o-o-o-o-o-o</row>
+          <row>|\|/|\|/|\|/|</row>
+          <row>o-o-o-o-o-o-o</row>
+          <row>|/|\|/|\|/|\|</row>
+          <row>o-o-o-o-o-o-o</row>
+          <row>....|\|/|....</row>
+          <row>....o-o-o....</row>
+          <row>....|/|\|....</row>
+          <row>....o-o-o....</row>
+          <group name="across" char="-"><sprite><drawing from="across" /></sprite></group>
+          <group name="down" char="|"><sprite><drawing from="down" /></sprite></group>
+          <group name="falling" char="\"><sprite><drawing from="falling" /></sprite></group>
+          <group name="rising" char="/"><sprite><drawing from="rising" /></sprite></group>
+          <group name="points" char="o"><sprite><drawing from="point" /></sprite></group>
+        </map>
+
+        <!-- the pieces: the same rows, the lines as edges joining the points -->
+        <map name="board">
+          <tile><width>tile</width><height>tile</height></tile>
+          <position><x>left</x><y>top</y></position>
+          <cells>
+            <gap char="_" />
+            <edge char="-"><across /></edge>
+            <edge char="|"><down /></edge>
+            <edge char="\"><falling /></edge>
+            <edge char="/"><rising /></edge>
+          </cells>
+          <row>____h-h-h____</row>
+          <row>____|\|/|____</row>
+          <row>____h-h-h____</row>
+          <row>____|/|\|____</row>
+          <row>h-h-h-h-h-h-h</row>
+          <row>|\|/|\|/|\|/|</row>
+          <row>.-.-.-.-.-.-.</row>
+          <row>|/|\|/|\|/|\|</row>
+          <row>.-.-.-f-.-.-.</row>
+          <row>____|\|/|____</row>
+          <row>____.-.-.____</row>
+          <row>____|/|\|____</row>
+          <row>____.-.-.____</row>
+          <group name="hen" class="hen" char="h">
+            <sprite><circle><radius>13</radius><color>white</color></circle></sprite>
+            <moves>
+              <step><x>1</x><y>0</y></step>
+              <step><x>-1</x><y>0</y></step>
+              <step><x>0</x><y>1</y></step>
+              <step><x>1</x><y>1</y></step>
+              <step><x>-1</x><y>1</y></step>
+            </moves>
+          </group>
+          <object name="fox" class="fox" char="f">
+            <sprite><drawing from="fox" /></sprite>
+            <moves>
+              <step><x>1</x><y>0</y></step>
+              <step><x>-1</x><y>0</y></step>
+              <step><x>0</x><y>1</y></step>
+              <step><x>0</x><y>-1</y></step>
+              <step><x>1</x><y>1</y></step>
+              <step><x>-1</x><y>-1</y></step>
+              <step><x>1</x><y>-1</y></step>
+              <step><x>-1</x><y>1</y></step>
+              <jump class="hen"><x>1</x><y>0</y></jump>
+              <jump class="hen"><x>-1</x><y>0</y></jump>
+              <jump class="hen"><x>0</x><y>1</y></jump>
+              <jump class="hen"><x>0</x><y>-1</y></jump>
+              <jump class="hen"><x>1</x><y>1</y></jump>
+              <jump class="hen"><x>-1</x><y>-1</y></jump>
+              <jump class="hen"><x>1</x><y>-1</y></jump>
+              <jump class="hen"><x>-1</x><y>1</y></jump>
+            </moves>
+          </object>
+        </map>
+
+        <!-- what the cursor marks, on a map of their own -->
+        <map name="marks">
+          <tile><width>tile</width><height>tile</height></tile>
+          <position><x>left</x><y>top</y></position>
+          <columns>13</columns>
+          <rows>13</rows>
+          <cells />
+          <object name="heldmark">
+            <sprite><bitmap from="heldmark" /></sprite>
+          </object>
+          <object name="movemark">
+            <sprite><circle><radius>5</radius><color>yellow</color></circle></sprite>
+          </object>
+        </map>
+
+        <!-- the cursor, on the points alone: a hop goes on to the next point that way -->
+        <map name="pointer">
+          <tile><width>tile</width><height>tile</height></tile>
+          <position><x>left</x><y>top</y></position>
+          <cells><gap char="_" /></cells>
+          <row>____._._.____</row>
+          <row>_____________</row>
+          <row>____._._.____</row>
+          <row>_____________</row>
+          <row>._._._._._._.</row>
+          <row>_____________</row>
+          <row>._._._c_._._.</row>
+          <row>_____________</row>
+          <row>._._._._._._.</row>
+          <row>_____________</row>
+          <row>____._._.____</row>
+          <row>_____________</row>
+          <row>____._._.____</row>
+          <object name="cursor" char="c">
+            <sprite name="free"><bitmap from="cursor" /></sprite>
+            <sprite name="held"><bitmap from="cursor" /></sprite>
+            <marks sprite="held">
+              <held object="heldmark" />
+              <moves object="movemark" />
+            </marks>
+            <actions>
+              <action name="up"><hop direction="up" /></action>
+              <action name="down"><hop direction="down" /></action>
+              <action name="left"><hop direction="left" /></action>
+              <action name="right"><hop direction="right" /></action>
+              <action name="point"><track /></action>
+              <action name="pick"><pick /><become sprite="held" /><play sound="pick" /></action>
+              <action name="back"><drop /><become sprite="free" /></action>
+              <!-- the move made and over (a jump that can go on must): the turn passes -->
+              <action name="place">
+                <place />
+                <play sound="move" />
+                <count class="hen" into="hens.left" />
+                <become sprite="free" />
+                <pass object="players" />
+              </action>
+            </actions>
+          </object>
+        </map>
+      </objects>
+      <inputs>
+        <!-- one set of keys, for whichever player is on its turn -->
+        <seat number="1">
+          <input><button>w</button><button>up</button><button>pad.up</button><trigger object="cursor" action="up" /></input>
+          <input><button>s</button><button>down</button><button>pad.down</button><trigger object="cursor" action="down" /></input>
+          <input><button>a</button><button>left</button><button>pad.left</button><trigger object="cursor" action="left" /></input>
+          <input><button>d</button><button>right</button><button>pad.right</button><trigger object="cursor" action="right" /></input>
+          <!-- holding a piece: put it there, or take up the one pointed at instead -->
+          <input>
+            <button>space</button><button>pad.a</button><button>mouse.left</button>
+            <trigger object="cursor" action="place" from="held">
+              <otherwise><trigger object="cursor" action="pick" /></otherwise>
+            </trigger>
+            <trigger object="cursor" action="pick" from="free" />
+          </input>
+          <input>
+            <button>x</button><button>backspace</button><button>pad.b</button><button>mouse.right</button>
+            <trigger object="cursor" action="back" from="held" />
+          </input>
+          <input axis="mouse.x"><trigger object="cursor" action="point" /></input>
+          <input axis="mouse.y"><trigger object="cursor" action="point" /></input>
+        </seat>
+        <seat number="2" from="1" />
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <!-- the fox penned in on its turn -->
+        <condition object="foxes" variable="turn"><equal>1</equal>
+          <condition class="fox" variable="moves" total="sum"><equal>0</equal>
+            <become object="over.winner" sprite="hens" />
+            <play sound="win" />
+            <push state="over" />
+          </condition>
+        </condition>
+        <!-- too few hens left to pen it, or none able to move -->
+        <condition object="hens" variable="left"><atmost>6</atmost>
+          <become object="over.winner" sprite="fox" />
+          <play sound="win" />
+          <push state="over" />
+        </condition>
+        <condition object="hens" variable="turn"><equal>1</equal>
+          <condition class="hen" variable="moves" total="sum"><equal>0</equal>
+            <become object="over.winner" sprite="fox" />
+            <play sound="win" />
+            <push state="over" />
+          </condition>
+        </condition>
+      </conditions>
+      <!-- against the computer, the fox's move -->
+      <computer seat="2">
+        <condition object="foxes" variable="turn"><equal>1</equal>
+          <think object="cursor" button="space"><depth>4</depth></think>
+        </condition>
+      </computer>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="winner">
+          <sprite name="hens"><text style="result"><content>THE HENS WIN</content><color>white</color></text></sprite>
+          <sprite name="fox"><text style="result"><content>THE FOX WINS</content><color>orange</color></text></sprite>
+          <position><x><centered /></x><y>636</y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="pick" wave="triangle"><note pitch="C5">0.04</note></sound>
+    <sound name="move" wave="triangle"><note pitch="G4">0.05</note></sound>
+    <sound name="win">
+      <note pitch="C5">0.12</note>
+      <note pitch="E5">0.12</note>
+      <note pitch="G5">0.12</note>
+      <note pitch="C6">0.4</note>
+    </sound>
+  </sounds>
+  <pictures>
+    <drawing name="across"><line><from><x>0</x><y>1</y></from><to><x>80</x><y>1</y></to><color>peach</color><thickness>3</thickness></line></drawing>
+    <drawing name="down"><line><from><x>1</x><y>0</y></from><to><x>1</x><y>80</y></to><color>peach</color><thickness>3</thickness></line></drawing>
+    <drawing name="falling"><line><from><x>0</x><y>0</y></from><to><x>80</x><y>80</y></to><color>peach</color><thickness>3</thickness></line></drawing>
+    <drawing name="rising"><line><from><x>0</x><y>80</y></from><to><x>80</x><y>0</y></to><color>peach</color><thickness>3</thickness></line></drawing>
+    <drawing name="point"><polygon><point><x>4</x><y>0</y></point><point><x>10</x><y>0</y></point><point><x>14</x><y>4</y></point><point><x>14</x><y>10</y></point><point><x>10</x><y>14</y></point><point><x>4</x><y>14</y></point><point><x>0</x><y>10</y></point><point><x>0</x><y>4</y></point><color>peach</color></polygon></drawing>
+    <drawing name="fox">
+      <polygon><point><x>0</x><y>0</y></point><point><x>9</x><y>8</y></point><point><x>19</x><y>8</y></point><point><x>28</x><y>0</y></point><point><x>26</x><y>14</y></point><point><x>14</x><y>28</y></point><point><x>2</x><y>14</y></point><color>orange</color></polygon>
+    </drawing>
+    <bitmap name="cursor" style="cursor">
+      <row>..***..</row>
+      <row>.*...*.</row>
+      <row>*.....*</row>
+      <row>*.....*</row>
+      <row>*.....*</row>
+      <row>.*...*.</row>
+      <row>..***..</row>
+    </bitmap>
+    <bitmap name="heldmark" style="cursor">
+      <row>*********</row>
+      <row>*.......*</row>
+      <row>*.......*</row>
+      <row>*.......*</row>
+      <row>*.......*</row>
+      <row>*.......*</row>
+      <row>*.......*</row>
+      <row>*.......*</row>
+      <row>*********</row>
+    </bitmap>
+  </pictures>
+</game>
