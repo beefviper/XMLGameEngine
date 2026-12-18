@@ -308,6 +308,12 @@
       <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;keep&gt; of a thing that moves'" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
+  <!-- a computer's manner (prepare.xsl): taps paced, by the dice writer only -->
+  <xsl:template match="state/computer/manner" mode="covers" priority="2">
+    <xsl:if test="count(../.. | $dice-state) != 1">
+      <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;computer&gt; whose &lt;manner&gt; taps keys, other than for dice'" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
   <xsl:template match="computer[not(@seat)] | state[count(computer) &gt; 1]/computer" mode="covers" priority="2">
     <xsl:call-template name="gap"><xsl:with-param name="what" select="'a &lt;computer&gt; other than one for a seat'" /></xsl:call-template>
   </xsl:template>

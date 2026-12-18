@@ -857,8 +857,9 @@ TEST_CASE("web-js writes volley_min, volley, brickbat, cometrun, embers, hedgeho
 			"\tcase 9: return housePattern() * 25;",
 			"\tif (die.kept === 0) { die.worth = Math.min(Math.floor(between(1, 7)), 6); }",
 			"\t\tif (seated() && (code === \"Space\")) { cardRoll(); }",
-			"\tif (!seated()) { computerPlays(); }",
-			"\t\t\t\tif (card.idle >= 0.8 && two.some((box) => aim(box) === 1)) { cardWrite(); }" } },
+			"\telse { computerPlays(elapsed); }",
+			"\t\t\tif (two.some((box) => aim(box) === 1)) { if (computerTaps(9)) { cardWrite(); return; } }",
+			"\tconst wait = key === computerLastKey ? 0.25 : 0.8;" } },
 	};
 	const std::map<std::string, std::string> titles{ { "volley_min", "Volley" }, { "volley", "Volley" }, { "brickbat", "Brickbat" }, { "cometrun", "Comet Run" }, { "embers", "Embers" }, { "hedgehop", "Hedgehop" }, { "lilyrun", "Lily Run" }, { "prismfall", "Prism Fall" }, { "snake", "Snake" }, { "crates", "Crates" }, { "doubles", "Doubles" }, { "minefield", "Minefield" }, { "subhunt", "Sub Hunt" }, { "mossworm", "Mossworm" }, { "junkstorm", "Junk Storm" }, { "nightwings", "Night Wings" }, { "rockfall", "Rockfall" }, { "flaklanes", "Flak Lanes" }, { "coralkeep", "Coral Keep" }, { "skyshield", "Sky Shield" }, { "snowhouse", "Snow House" }, { "sparring", "Sparring" }, { "cueball", "Cue Ball" }, { "tankduel", "Tank Duel" }, { "speedway", "Speedway" }, { "puttpark", "Putt Park" }, { "baseline", "Baseline" }, { "touchdown", "Touchdown" }, { "threekeys", "Three Keys" }, { "vinerun", "Vine Run" }, { "robothalls", "Robot Halls" }, { "darkmanor", "Dark Manor" }, { "hivebreaker", "Hive Breaker" }, { "cubehop", "Cube Hop" }, { "swarmdive", "Swarm Dive" }, { "cannonhill", "Cannon Hill" }, { "dockside", "Dockside" }, { "crumbs", "Crumbs" }, { "voiddrift", "Void Drift" }, { "pinball", "Pinball" }, { "scaffold", "Scaffold" }, { "cellarpests", "Cellar Pests" }, { "fivedice", "Five Dice" } };
 	for (const auto& [game, wanted] : lines)

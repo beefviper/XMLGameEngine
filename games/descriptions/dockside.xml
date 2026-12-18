@@ -32,7 +32,7 @@
     the start of its row.
   * Fish and shark have a look for each way they swim, changed at the edges;
     the shark's random turn swaps them by way of a third look.
-  * The right dock is seat 2. The computer's <computer seat="2"> holds Down
+  * The right dock is seat 2. The computer "angler"'s <rules> hold Down
     and Left or Right to take its hook down to a grouper while it is free
     (it takes whatever bites on the way), and Up to reel in while the shark
     is not near.
@@ -61,6 +61,29 @@
       <color char="k">black</color>
     </style>
   </styles>
+  <computers>
+    <!-- the right hook goes down to the second grouper while it is free, and reels in a bite while the shark is not near -->
+    <computer name="angler">
+      <rules>
+        <condition object="hook2" variable="line"><equal>0</equal>
+          <condition object="hook2" variable="y"><below>grouper.2.y</below>
+            <hold button="down" />
+          </condition>
+          <condition object="hook2" variable="x"><below>grouper.2.x</below>
+            <hold button="right" />
+          </condition>
+          <condition object="hook2" variable="x"><above>grouper.2.x</above>
+            <hold button="left" />
+          </condition>
+        </condition>
+        <condition object="hook2" variable="line"><atleast>1</atleast>
+          <condition object="hook2" distance="shark"><above>200</above>
+            <hold button="up" />
+          </condition>
+        </condition>
+      </rules>
+    </computer>
+  </computers>
   <states>
     <inputs>
       <input><button>f11</button><fullscreen /></input>
@@ -332,24 +355,8 @@
           <play sound="end" />
         </condition>
       </conditions>
-      <!-- the computer takes its hook down to the second grouper while it is free, and reels in a bite while the shark is not near -->
       <computer seat="2">
-        <condition object="hook2" variable="line"><equal>0</equal>
-          <condition object="hook2" variable="y"><below>grouper.2.y</below>
-            <hold button="down" />
-          </condition>
-          <condition object="hook2" variable="x"><below>grouper.2.x</below>
-            <hold button="right" />
-          </condition>
-          <condition object="hook2" variable="x"><above>grouper.2.x</above>
-            <hold button="left" />
-          </condition>
-        </condition>
-        <condition object="hook2" variable="line"><atleast>1</atleast>
-          <condition object="hook2" distance="shark"><above>200</above>
-            <hold button="up" />
-          </condition>
-        </condition>
+        <think computer="angler" />
       </computer>
     </state>
     <state name="paused">

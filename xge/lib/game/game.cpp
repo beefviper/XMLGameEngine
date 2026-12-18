@@ -2680,6 +2680,38 @@ namespace xge
 				if (const auto* each = std::get_if<CmdThink>(&shapeOf(command))) { play(*each); }
 			}
 		}
+		// Paced by its <manner>: with no beat its keys are held as its rules
+		// say. With one they are taps: nothing until `pause` after its turn
+		// began, then one key a frame, a beat after the last (a pace, when
+		// it is the same key again).
+		if (!state.computerPaced.empty())
+		{
+			const Computer* paced = computerNamed(state.computerPaced);
+			const float beat = paced ? paced->beatOr() : 0.0f;
+			const int seat = playerGroups.seatOnTurn();
+			if (seat != rulePace.seat || &state != rulePace.state)
+			{
+				rulePace.seat = seat;
+				rulePace.state = &state;
+				rulePace.sinceTurn = 0.0f;
+			}
+			rulePace.sinceTurn += seconds;
+			rulePace.sinceTap += seconds;
+			if (beat > 0.0f)
+			{
+				const float pause = paced->pauseOr();
+				for (const KeyCode key : held)
+				{
+					const float wait = key == rulePace.last ? paced->paceOr() : beat;
+					if (rulePace.sinceTurn + kTimeSlack < pause || rulePace.sinceTap + kTimeSlack < wait) { continue; }
+					taps.insert(key);
+					rulePace.last = key;
+					rulePace.sinceTap = 0.0f;
+					break;
+				}
+				held.clear();
+			}
+		}
 		// A player the computer plays, on its turn.
 		for (const auto& [name, plays] : playerGroups.memberThinks)
 		{

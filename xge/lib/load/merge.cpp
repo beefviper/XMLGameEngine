@@ -346,6 +346,107 @@ namespace xge
 		return std::make_unique<ElementNode>(element, nullptr, 0);
 	}
 
+	ElementPtr withComputers(const ElementPtr& game)
+	{
+		// Each computer's <rules> and <manner>, with what one written from=
+		// another leaves out taken from that one.
+		struct Written
+		{
+			ElementPtr rules;
+			std::map<std::string, std::string> manner;
+		};
+		std::map<std::string, Written> computers;
+		for (const ElementPtr& child : game->children)
+		{
+			if (child->name != "computers") { continue; }
+			for (const ElementPtr& computer : child->children)
+			{
+				if (computer->name != "computer") { continue; }
+				Written written;
+				if (const std::string from = computer->attribute("from"); !from.empty())
+				{
+					const auto base = computers.find(from);
+					if (base != computers.end()) { written = base->second; }
+				}
+				for (const ElementPtr& part : computer->children)
+				{
+					if (part->name == "rules") { written.rules = part; }
+					if (part->name != "manner") { continue; }
+					for (const ElementPtr& each : part->children) { written.manner[each->name] = each->text; }
+				}
+				computers[computer->attribute("name")] = std::move(written);
+			}
+		}
+
+		// A state's <computer>: each <think computer="..."> naming one with
+		// <rules> is those rules, and the <computer> says whose manner paces them.
+		const auto inState = [&](const ElementPtr& block) -> ElementPtr
+		{
+			std::string pacedBy;
+			std::function<ElementPtr(const ElementPtr&)> walk = [&](const ElementPtr& element) -> ElementPtr
+			{
+				Children children;
+				bool any = false;
+				for (const ElementPtr& child : element->children)
+				{
+					const std::string name = child->name == "think" ? child->attribute("computer") : std::string();
+					const auto found = name.empty() ? computers.end() : computers.find(name);
+					if (found == computers.end() || !found->second.rules)
+					{
+						children.push_back(walk(child));
+						any = any || children.back() != child;
+						continue;
+					}
+					const std::string where = "<think computer=\"" + name + "\">";
+					if (!child->attribute("object").empty() || !child->attribute("button").empty())
+					{
+						fail(where, "names a computer with <rules>, which press their own keys: no object= or button= here");
+					}
+					if (!pacedBy.empty() && computers[pacedBy].manner != found->second.manner)
+					{
+						fail(where, "a state's <computer> paces all its computers with <rules> alike, but '" + pacedBy + "' and '" + name + "' have different <manner>s");
+					}
+					if (pacedBy.empty()) { pacedBy = name; }
+					children.insert(children.end(), found->second.rules->children.begin(), found->second.rules->children.end());
+					any = true;
+				}
+				if (!any) { return element; }
+				Made made = std::make_shared<Element>(*element);
+				made->children = std::move(children);
+				return ElementPtr(made);
+			};
+			for (const ElementPtr& child : block->children)
+			{
+				const auto found = child->name == "think" ? computers.find(child->attribute("computer")) : computers.end();
+				if (child->name == "think" && (found == computers.end() || !found->second.rules))
+				{
+					fail("<computer> > <think computer=\"" + child->attribute("computer") + "\">", "straight in a state's <computer>, a <think> names a computer with <rules>; one that searches goes in a <condition>");
+				}
+			}
+			const ElementPtr walked = walk(block);
+			if (pacedBy.empty()) { return walked; }
+			Made made = std::make_shared<Element>(*walked);
+			setAttribute(*made, "computer", pacedBy);
+			return ElementPtr(made);
+		};
+
+		std::function<ElementPtr(const ElementPtr&)> walk = [&](const ElementPtr& element) -> ElementPtr
+		{
+			Children children;
+			bool any = false;
+			for (const ElementPtr& child : element->children)
+			{
+				children.push_back(child->name == "computer" && element->name == "state" ? inState(child) : child->name == "computers" ? child : walk(child));
+				any = any || children.back() != child;
+			}
+			if (!any) { return element; }
+			Made made = std::make_shared<Element>(*element);
+			made->children = std::move(children);
+			return ElementPtr(made);
+		};
+		return walk(game);
+	}
+
 	ElementPtr withPictures(const ElementPtr& game)
 	{
 		std::map<std::string, ElementPtr> bitmaps;

@@ -27,9 +27,10 @@
     so a ball over a player's head goes past. A hit sends it back up (rise)
     and toward the other end, more to one side the further from the middle
     of the racket it was hit (values read as the rule runs).
-  * The far player is seat 2's: a <computer seat="2"> holds Left or Right
-    down while the ball is to one side of it, the keys a second player
-    would use, and lets the second player have them after <people>2.
+  * The far player is seat 2's: the computer "chaser" has <rules> holding
+    Left or Right down while the ball is to one side of it, the keys a
+    second player would use, and the <computer seat="2"> lets the second
+    player have them after <people>2.
   * The score is words: a <choose> shows LOVE, 15, 30, 40 or AD from the
     points. Conditions in conditions say who takes the game: four points
     with the other on 30 or less, or five, after four all has gone back to
@@ -57,6 +58,21 @@
     <style name="score"><size>32</size><color>white</color></style>
     <style name="prompt"><size>40</size><color>white</color></style>
   </styles>
+  <computers>
+    <!-- the far racket keeps under the ball -->
+    <computer name="chaser">
+      <rules>
+        <condition object="cpu" variable="x">
+          <below>ball.x</below>
+          <hold button="right" />
+        </condition>
+        <condition object="cpu" variable="x">
+          <above>ball.x</above>
+          <hold button="left" />
+        </condition>
+      </rules>
+    </computer>
+  </computers>
   <states>
     <objects>
       <object name="continue">
@@ -275,16 +291,8 @@
           </condition>
         </condition>
       </conditions>
-      <!-- the computer keeps its racket under the ball -->
       <computer seat="2">
-        <condition object="cpu" variable="x">
-          <below>ball.x</below>
-          <hold button="right" />
-        </condition>
-        <condition object="cpu" variable="x">
-          <above>ball.x</above>
-          <hold button="left" />
-        </condition>
+        <think computer="chaser" />
       </computer>
     </state>
     <state name="paused">

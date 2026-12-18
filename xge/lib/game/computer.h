@@ -45,13 +45,22 @@ namespace xge
 		std::vector<std::pair<std::string, float>> worths;
 		// <lookahead>
 		std::optional<int> depth;
-		// <manner>: seconds before a move, between the picker's steps, on
-		// the last cell before the press; how often it takes a move a step
-		// worse than its best.
-		float pause{ 0.7f };
-		float pace{ 0.15f };
-		float beat{ 0.35f };
+		// <manner>: seconds before its first press of a turn, between the
+		// picker's steps, between presses (on the last cell before one);
+		// how often it takes a move a step worse than its best. Left out:
+		// a searching computer's pace a person can follow (pauseOr...), and
+		// none for one with <rules>.
+		std::optional<float> pause;
+		std::optional<float> pace;
+		std::optional<float> beat;
 		float slip{ 0.0f };
+		// <rules>: conditions holding keys, put where a <think> takes it
+		// (load/merge withComputers).
+		bool rules{ false };
+
+		float pauseOr() const noexcept { return pause.value_or(rules ? 0.0f : 0.7f); }
+		float paceOr() const noexcept { return pace.value_or(rules ? 0.0f : 0.15f); }
+		float beatOr() const noexcept { return beat.value_or(rules ? 0.0f : 0.35f); }
 
 		bool hasStrategy() const noexcept
 		{

@@ -74,6 +74,11 @@ namespace xge
 	// where it is taken.
 	ElementPtr withPictures(const ElementPtr& game);
 
+	// The game with each <think computer="..."> in a state's <computer> that
+	// names a computer with <rules> replaced by those rules, and the state's
+	// <computer> given computer="..." to say whose <manner> paces them.
+	ElementPtr withComputers(const ElementPtr& game);
+
 	// The names an element can be called by: its own, and those of the
 	// groups, members and objects inside it.
 	std::set<std::string> namesIn(const ElementPtr& element);

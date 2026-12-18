@@ -1588,11 +1588,11 @@ namespace xge
 				const std::size_t pick = std::min(best.size() - 1, static_cast<std::size_t>(randomBetween(0.0f, static_cast<float>(best.size()))));
 				cells = best[pick];
 			}
-			wait = std::max(playing.pause - thought, playing.pace);
+			wait = std::max(playing.pauseOr() - thought, playing.paceOr());
 		}
 		wait -= seconds;
 		if (wait > kTimeSlack) { return std::nullopt; }
-		wait = playing.pace;
+		wait = playing.paceOr();
 
 		// Done, and still its turn (a press refused): think again.
 		if (next >= cells.size())
@@ -1610,7 +1610,7 @@ namespace xge
 			const int across = column > atColumn ? 1 : column < atColumn ? -1 : 0;
 			const int down = atColumn != column ? 0 : (row > atRow ? 1 : -1);
 			game.cellMaps().putInCell(*picker, atColumn + across, atRow + down);
-			if (atColumn + across == column && atRow + down == row) { wait = playing.beat; }
+			if (atColumn + across == column && atRow + down == row) { wait = playing.beatOr(); }
 			return std::nullopt;
 		}
 		++next;

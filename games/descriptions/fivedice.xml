@@ -35,8 +35,8 @@
   * The players are a group that takes <turns>, unseen, passed with the
     card's turn; the keys are seat 1's and seat 2's alike, so they answer
     the player on its turn. The computer plays seat 2 while nobody has it
-    (the second's live `person` is 0): <computer> conditions holding the
-    same keys while the card shows its `computer` look. Live numbers say
+    (the second's live `person` is 0): the computer "player"'s <rules>
+    tap the same keys while the card shows its `computer` look. Live numbers say
     what it wants: each die's `want` (it shows the number most dice show, or is
     one of a run of four), and each box's `pick`, what it would score
     less its `par`, what it usually earns in a game; so a poor roll goes
@@ -83,6 +83,37 @@
   <patterns name="small"><pattern name="small"><run variable="worth">4</run></pattern></patterns>
   <patterns name="large"><pattern name="large"><run variable="worth">5</run></pattern></patterns>
   <patterns name="five"><pattern name="five"><alike variable="worth">5</alike></pattern></patterns>
+  <computers>
+    <!--
+      It rolls; between rolls it keeps the dice showing the number most of
+      them show (two or more), and rolls again unless the roll makes a big
+      box still open; then it walks down to the open box that scores most
+      over what that box is usually worth, and writes. Its manner is a
+      person's: a moment before the first roll, a look at each roll or die
+      before the next key, a quicker walk down the card. A beat also lets
+      the live numbers catch up with the key before.
+    -->
+    <computer name="player">
+      <rules>
+        <condition object="card" sprite="computer">
+          <condition object="card" variable="rolls"><equal>0</equal><hold button="space" /></condition>
+          <condition object="card" variable="rolling"><equal>1</equal>
+            <condition object="dice.1" variable="change"><equal>1</equal><hold button="num1" /></condition>
+            <condition object="dice.2" variable="change"><equal>1</equal><hold button="num2" /></condition>
+            <condition object="dice.3" variable="change"><equal>1</equal><hold button="num3" /></condition>
+            <condition object="dice.4" variable="change"><equal>1</equal><hold button="num4" /></condition>
+            <condition object="dice.5" variable="change"><equal>1</equal><hold button="num5" /></condition>
+            <condition object="card" variable="changes"><equal>0</equal><hold button="space" /></condition>
+          </condition>
+          <condition object="card" variable="writing"><equal>1</equal>
+            <condition object="two" variable="aim" total="sum"><equal>0</equal><hold button="s" /></condition>
+            <condition object="two" variable="aim"><equal>1</equal><hold button="e" /></condition>
+          </condition>
+        </condition>
+      </rules>
+      <manner><pause>0.8</pause><pace>0.25</pace><beat>0.8</beat></manner>
+    </computer>
+  </computers>
   <objects>
     <!-- a player's column of the thirteen boxes: what the dice would score there on its turn, or what was written -->
     <group name="boxes" class="box">
@@ -345,28 +376,24 @@
               <condition variable="rolls"><below>3</below>
                 <trigger object="dice" action="roll" />
                 <inc variable="card.rolls" />
-                <set variable="card.idle">0</set>
-                <set variable="card.sinceroll">0</set>
                 <play sound="roll" />
               </condition>
               <!-- the roller's open boxes show what the roll would score -->
               <condition variable="player"><equal>1</equal><become object="one" sprite="open" from="waiting" /></condition>
               <condition variable="player"><equal>2</equal><become object="two" sprite="open" from="waiting" /></condition>
             </action>
-            <action name="keep1"><trigger object="dice.1" action="keep" /><set variable="card.idle">0</set></action>
-            <action name="keep2"><trigger object="dice.2" action="keep" /><set variable="card.idle">0</set></action>
-            <action name="keep3"><trigger object="dice.3" action="keep" /><set variable="card.idle">0</set></action>
-            <action name="keep4"><trigger object="dice.4" action="keep" /><set variable="card.idle">0</set></action>
-            <action name="keep5"><trigger object="dice.5" action="keep" /><set variable="card.idle">0</set></action>
+            <action name="keep1"><trigger object="dice.1" action="keep" /></action>
+            <action name="keep2"><trigger object="dice.2" action="keep" /></action>
+            <action name="keep3"><trigger object="dice.3" action="keep" /></action>
+            <action name="keep4"><trigger object="dice.4" action="keep" /></action>
+            <action name="keep5"><trigger object="dice.5" action="keep" /></action>
             <action name="up">
               <dec variable="card.at" />
-              <set variable="card.idle">0</set>
               <condition variable="at"><below>1</below><set variable="card.at">13</set></condition>
               <play sound="tick" />
             </action>
             <action name="down">
               <inc variable="card.at" />
-              <set variable="card.idle">0</set>
               <condition variable="at"><above>13</above><set variable="card.at">1</set></condition>
               <play sound="tick" />
             </action>
@@ -378,7 +405,6 @@
             <action name="next">
               <become object="one" sprite="waiting" from="open" />
               <become object="two" sprite="waiting" from="open" />
-              <set variable="card.idle">0</set>
               <set variable="card.rolls">0</set>
               <set group="dice" variable="kept">0</set>
               <trigger object="dice" action="show" />
@@ -399,9 +425,6 @@
             <variable name="player">1</variable>
             <variable name="rolls">0</variable>
             <variable name="at">1</variable>
-            <!-- the computer's pauses: the seconds since the last key, and since the last roll -->
-            <variable name="idle">0</variable>
-            <variable name="sinceroll">0</variable>
             <!-- 1 while a person has the second seat -->
             <variable name="seated" update="live">second.person</variable>
             <variable name="most" update="live">
@@ -532,9 +555,6 @@
                   </largest>
             </variable>
           </variables>
-          <timers>
-            <timer><every>0.05</every><inc variable="card.idle">0.05</inc><inc variable="card.sinceroll">0.05</inc></timer>
-          </timers>
         </object>
         <object name="rolls">
           <sprite><text style="note"><content>turn </content><number>card.turn</number><content> of 13          roll </content><number>card.rolls</number><content> of 3</content></text></sprite>
@@ -708,46 +728,8 @@
       <conditions>
         <condition object="card" variable="turn"><above>13</above><push state="over" /></condition>
       </conditions>
-      <!--
-        The computer: it rolls; between rolls it keeps the dice showing the
-        number most of them show (two or more), and rolls again unless the
-        roll makes a big box still open; then it walks down to the open box
-        that scores most over what that box is usually worth, and writes.
-      -->
       <computer seat="2">
-        <!--
-          Its pauses, as a person's: a moment before the first roll, a
-          look at each roll, a short wait between keeps, a shorter walk
-          down the card, and a moment on the box before writing. A pause
-          also lets the live numbers catch up with the key before.
-        -->
-        <condition object="card" sprite="computer">
-          <condition object="card" variable="rolls"><equal>0</equal>
-            <condition object="card" variable="idle"><atleast>0.8</atleast><hold button="space" /></condition>
-          </condition>
-          <condition object="card" variable="sinceroll"><atleast>1.2</atleast>
-            <condition object="card" variable="rolling"><equal>1</equal>
-              <condition object="card" variable="idle"><atleast>0.4</atleast>
-                <condition object="dice.1" variable="change"><equal>1</equal><hold button="num1" /></condition>
-                <condition object="dice.2" variable="change"><equal>1</equal><hold button="num2" /></condition>
-                <condition object="dice.3" variable="change"><equal>1</equal><hold button="num3" /></condition>
-                <condition object="dice.4" variable="change"><equal>1</equal><hold button="num4" /></condition>
-                <condition object="dice.5" variable="change"><equal>1</equal><hold button="num5" /></condition>
-              </condition>
-              <condition object="card" variable="idle"><atleast>0.6</atleast>
-                <condition object="card" variable="changes"><equal>0</equal><hold button="space" /></condition>
-              </condition>
-            </condition>
-            <condition object="card" variable="writing"><equal>1</equal>
-              <condition object="two" variable="aim" total="sum"><equal>0</equal>
-                <condition object="card" variable="idle"><atleast>0.25</atleast><hold button="s" /></condition>
-              </condition>
-              <condition object="card" variable="idle"><atleast>0.8</atleast>
-                <condition object="two" variable="aim"><equal>1</equal><hold button="e" /></condition>
-              </condition>
-            </condition>
-          </condition>
-        </condition>
+        <think computer="player" />
       </computer>
     </state>
     <state name="over">

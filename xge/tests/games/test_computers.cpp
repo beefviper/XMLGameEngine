@@ -6,7 +6,9 @@
 // Catch2 tests for <computers>: a named <computer> (its <strategy>,
 // <lookahead> and <manner>) read from the file, one made from= another,
 // a <think computer="..."> playing as one, and what each mistake says.
-// The games are foxfold.xml with a part changed, written to a scratch file.
+// A computer with <rules> taken where a <think> names it, paced by its
+// <manner>. The games are foxfold.xml or volley.xml with a part changed,
+// written to a scratch file.
 
 #include "file_text.h"
 #include "played.h"
@@ -31,15 +33,15 @@ namespace
 {
 	float weightOf(const Computer& computer, Measure measure) { return computer.weights[static_cast<std::size_t>(measure)].value_or(0.0f); }
 
-	// foxfold.xml with each `from` replaced by its `to`, written beside it;
-	// removed when it goes out of scope.
+	// A game (foxfold.xml unless named) with each `from` replaced by its
+	// `to`, written beside it; removed when it goes out of scope.
 	struct Changed
 	{
 		std::filesystem::path path{ scratchName("descriptions/computers.xml") };
 
-		explicit Changed(const std::vector<std::pair<std::string, std::string>>& changes)
+		explicit Changed(const std::vector<std::pair<std::string, std::string>>& changes, const std::string& game = "foxfold")
 		{
-			std::ifstream in("descriptions/foxfold.xml", std::ios::binary);
+			std::ifstream in("descriptions/" + game + ".xml", std::ios::binary);
 			std::string text = fileText(in);
 			for (const auto& [from, to] : changes)
 			{
@@ -145,4 +147,31 @@ TEST_CASE("computers: a fox that always slips takes a move a step worse than its
 	REQUIRE(fold.state() == "playing");
 	CHECK(turns::number(fold.game) == 1.0f);
 	CHECK(hens() == 13);
+}
+
+TEST_CASE("computers: volley.xml's levels are computers with <rules>, played where a <think> takes them", "[computers][volley]")
+{
+	const Game game{ "descriptions/volley.xml" };
+	const Computer* easy = game.computerNamed(Name::of("easy"));
+	REQUIRE(easy);
+	CHECK(easy->rules);
+	CHECK(easy->depth == std::nullopt);
+	// Unpaced: its keys are held as its rules say.
+	CHECK(easy->pauseOr() == 0.0f);
+	CHECK(easy->beatOr() == 0.0f);
+	const Computer* fox = Game{ "descriptions/foxfold.xml" }.computerNamed(Name::of("fox"));
+	REQUIRE(fox);
+	CHECK_FALSE(fox->rules);
+}
+
+TEST_CASE("computers: what a <think> of a computer with <rules> must not say", "[computers]")
+{
+	const auto fails = [](const std::vector<std::pair<std::string, std::string>>& changes, const std::string& game, const std::string& said)
+	{
+		const Changed changed(changes, game);
+		CHECK_THROWS_WITH(Game{ changed.path.string() }, ContainsSubstring(said));
+	};
+	fails({ { "<think computer=\"easy\" />", "<think computer=\"easy\" button=\"space\" />" } }, "volley", "no object= or button= here");
+	fails({ { "</rules>", "</rules><manner><beat>0.5</beat></manner>" } }, "volley", "have different <manner>s");
+	fails({ { "<computer seat=\"2\">", "<computer seat=\"2\"><think computer=\"fox\" />" } }, "foxfold", "one that searches goes in a <condition>");
 }

@@ -130,6 +130,12 @@
       <xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' turn')" /></xsl:call-template>
       <xsl:value-of select="concat(' = 1; // which of the ', @name, ' is on turn, from 1&#10;')" />
     </xsl:for-each>
+    <xsl:if test="$computer/manner">
+      <xsl:text>let computerWaited = 0; // seconds into the computer's turn
+let computerSinceTap = Infinity; // seconds since its last key
+let computerLastKey = 0; // which that was, by its place in the seat
+</xsl:text>
+    </xsl:if>
   </xsl:template>
 
   <!-- Each list as it starts, from newGame(). -->
@@ -569,14 +575,24 @@ function makesRun(faces, length) {
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:for-each>
     <xsl:if test="$computer">
-      <xsl:text>&#9;if (!seated()) { computerPlays(); }&#10;&#10;</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$computer/manner"><xsl:text>&#9;if (seated()) { computerWaited = 0; }&#10;&#9;else { computerPlays(elapsed); }&#10;&#10;</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>&#9;if (!seated()) { computerPlays(); }&#10;&#10;</xsl:text></xsl:otherwise>
+      </xsl:choose>
     </xsl:if>
   </xsl:template>
 
   <!-- computerPlays(): for the one on turn when nobody has its seat, each
        of its conditions that holds presses what it holds. -->
   <xsl:template name="dice-computer-function">
-    <xsl:value-of select="concat('&#10;// The computer in seat ', $computer/@seat, ': it presses what a person would.&#10;function computerPlays() {&#10;')" />
+    <xsl:choose>
+      <xsl:when test="$computer/manner">
+        <xsl:value-of select="concat('&#10;// The computer in seat ', $computer/@seat, ': it presses what a person would, as a person would.&#10;function computerPlays(elapsed) {&#10;&#9;computerWaited += elapsed;&#10;&#9;computerSinceTap += elapsed;&#10;')" />
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:value-of select="concat('&#10;// The computer in seat ', $computer/@seat, ': it presses what a person would.&#10;function computerPlays() {&#10;')" />
+      </xsl:otherwise>
+    </xsl:choose>
     <xsl:variable name="body">
       <xsl:for-each select="$computer/condition"><xsl:call-template name="dice-computer-condition" /></xsl:for-each>
     </xsl:variable>
@@ -585,6 +601,27 @@ function makesRun(faces, length) {
       <xsl:with-param name="indent" select="'&#9;'" />
     </xsl:call-template>
     <xsl:text>}&#10;</xsl:text>
+    <xsl:if test="$computer/manner">
+      <xsl:variable name="pause"><xsl:call-template name="dice-manner"><xsl:with-param name="part" select="$computer/manner/pause" /></xsl:call-template></xsl:variable>
+      <xsl:variable name="pace"><xsl:call-template name="dice-manner"><xsl:with-param name="part" select="$computer/manner/pace" /></xsl:call-template></xsl:variable>
+      <xsl:variable name="beat"><xsl:call-template name="dice-manner"><xsl:with-param name="part" select="$computer/manner/beat" /></xsl:call-template></xsl:variable>
+      <xsl:value-of select="concat('&#10;// Whether the computer', $quote, 's key may go down now: not for ', $pause, ' seconds into its turn,&#10;// then ', $beat, ' after its last key, or ', $pace, ' when it is the same key again.&#10;function computerTaps(key) {&#10;')" />
+      <xsl:value-of select="concat('&#9;const wait = key === computerLastKey ? ', $pace, ' : ', $beat, ';&#10;')" />
+      <xsl:value-of select="concat('&#9;if (computerWaited &lt; ', $pause, ' || computerSinceTap &lt; wait) { return false; }&#10;')" />
+      <xsl:text>	computerLastKey = key;
+	computerSinceTap = 0;
+	return true;
+}
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+  <!-- a part of the computer's manner, in seconds: 0 when left out -->
+  <xsl:template name="dice-manner">
+    <xsl:param name="part" />
+    <xsl:choose>
+      <xsl:when test="$part"><xsl:value-of select="normalize-space($part)" /></xsl:when>
+      <xsl:otherwise>0</xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
   <xsl:template name="dice-computer-condition">
     <xsl:param name="before" select="''" />
@@ -605,8 +642,10 @@ function makesRun(faces, length) {
             <xsl:variable name="button" select="@button" />
             <xsl:variable name="input" select="$dice-state/inputs/seat[input][1]/input[button = $button]" />
             <line>
+              <xsl:if test="$computer/manner"><xsl:value-of select="concat('if (computerTaps(', count($input/preceding-sibling::input) + 1, ')) { ')" /></xsl:if>
               <xsl:call-template name="dice-action-name"><xsl:with-param name="action" select="$everything[@name = $input/trigger/@object]/actions/action[@name = $input/trigger/@action]" /></xsl:call-template>
               <xsl:text>();</xsl:text>
+              <xsl:if test="$computer/manner"><xsl:text> return; }</xsl:text></xsl:if>
             </line>
           </xsl:for-each>
           <xsl:for-each select="condition">

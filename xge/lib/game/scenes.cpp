@@ -543,7 +543,11 @@ namespace xge
 			}
 			made.conditions = mergedByName(earlier->conditions, state.conditions);
 			made.computer = mergedByName(earlier->computer, state.computer);
-			if (!state.computer.empty()) { made.computerSeat = state.computerSeat; }
+			if (!state.computer.empty())
+			{
+				made.computerSeat = state.computerSeat;
+				made.computerPaced = state.computerPaced;
+			}
 			made.timers = mergedByName(earlier->timers, state.timers);
 			if (!state.music.empty()) { made.music = state.music; }
 			made.scenes = std::move(state.scenes);

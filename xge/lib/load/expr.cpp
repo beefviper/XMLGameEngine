@@ -585,6 +585,7 @@ namespace xge
 				state.computer.push_back(makeCondition(writtenCondition, where + " > <computer>", where, writtenState.name, objects));
 			}
 			state.computerSeat = writtenState.computerSeat;
+			state.computerPaced = Name::of(writtenState.computerPaced);
 			refuseKeysOfOthers(state, where);
 
 			state.timers = processTimers(writtenState.timers, where);

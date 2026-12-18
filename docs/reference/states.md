@@ -326,7 +326,16 @@ A state's `<computer>` is a player the game plays itself, pressing the state's k
 </computer>
 ```
 
-A condition can hold conditions, so a mode the title sets (`level`) is written once above what it governs: Volley's levels are each a condition holding its two moves. Since every one that holds counts, one holding conditions has no buttons of its own.
+A condition can hold conditions, so a mode the title sets (`level`) is written once above what it governs. Since every one that holds counts, one holding conditions has no buttons of its own.
+
+The conditions can also be a [named computer](#named-computers)'s `<rules>`, taken by a `<think computer>` with no `object=` or `button=`: written straight in the `<computer>` it plays always, in a condition only while that holds. Volley's levels are two computers, picked by the title's `level`:
+
+```xml
+<computer seat="2">
+  <condition object="computer" variable="level"><equal>1</equal><think computer="easy" /></condition>
+  <condition object="computer" variable="level"><equal>2</equal><think computer="smart" /></condition>
+</computer>
+```
 
 ### Thinking
 
@@ -390,6 +399,23 @@ A `<think computer="fox">` plays as the `<computer name="fox">` of the game's to
   With no `<strategy>` (or no `computer=`), the measures in the last column are used, by the first of `<connects>`, `<toward>`, `<line>`, `<close>` the board has.
 - **`<lookahead>`**: `<depth>`, moves looked ahead (1 to 9, 4 when left out).
 - **`<manner>`**: `<pause>` seconds before it starts (less the time spent thinking, 0.7), `<pace>` seconds a step of the picker (0.15), `<beat>` seconds on the last cell before the press (0.35), and `<slip>`, the chance (0 to 1) that it takes a move a step worse than its best (0).
-- **`from=`** starts a computer as a copy of one written before it: what it writes changes that part only (a measure, a worth, the depth, one of the manner).
+- **`from=`** starts a computer as a copy of one written before it: what it writes changes that part only (a measure, a worth, the depth, one of the manner, its rules).
 
-Not yet: what it may know (all of the board, for now), dice and cards, and arcade objects ([plan C1](../plan.md)). Two computers of one name, a `from=` naming none before it, or a `computer=` naming none stops the load.
+#### Rules
+
+A computer for a game that is not searched (a paddle, dice, a bet) says how it plays as `<rules>`: the conditions holding keys a state's [`<computer>`](#computer-players) would have, read as if written where a `<think computer>` takes them.
+
+```xml
+<computer name="player">
+  <rules>
+    <condition object="card" variable="rolls"><equal>0</equal><hold button="space" /></condition>
+  </rules>
+  <manner><pause>0.8</pause><pace>0.25</pace><beat>0.8</beat></manner>
+</computer>
+```
+
+Its `<manner>` paces it. With no `<beat>` (the default for rules), its keys are held as the rules say, as a paddle wants. With one, its keys are taps, as a person presses buttons: none until `<pause>` after its turn (the seat on turn, or the state) began, then one key at a time, `<beat>` after the last, or `<pace>` when it is the same key again (a walk down a list). A beat also gives live numbers time to follow the key before. `<slip>` is for searching computers only.
+
+One state's computers with rules share one manner. A `<think>` of one with rules that names `object=` or `button=`, one straight in a `<computer>` naming a computer that searches, two of different manners in one state, two computers of one name, a `from=` naming none before it, or a `computer=` naming none stops the load.
+
+Not yet: what it may know (all of the board, for now), cards, and arcade objects ([plan C1](../plan.md)).

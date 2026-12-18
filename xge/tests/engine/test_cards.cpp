@@ -1289,6 +1289,9 @@ TEST_CASE("holdem.xml: the computer plays on your keys, on its turn only; after 
 	play.press(KeyCode::X);
 	CHECK(play.table("raises") == 0.0f);
 	CHECK(play.hand() == "betting");
+	// It thinks a moment first: its <manner>'s pause.
+	play.frames(45);
+	CHECK(play.get("cpu").variable.at("turn") == 1.0f);
 	// It checks with Space, as you would.
 	play.untilYou();
 	CHECK(play.street() == "flop");

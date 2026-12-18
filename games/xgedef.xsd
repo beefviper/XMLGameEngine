@@ -2546,8 +2546,8 @@
             </xs:element>
           </xs:sequence>
           <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
-          <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
-          <xs:attribute name="button" type="xs:NMTOKEN" use="required" />
+          <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
+          <xs:attribute name="button" type="xs:NMTOKEN" use="optional" />
           <xs:attribute name="computer" type="xs:NMTOKEN" use="optional">
             <xs:annotation><xs:documentation>computer: the computers entry it plays as (then no depth or worth here)</xs:documentation></xs:annotation>
           </xs:attribute>
@@ -3063,9 +3063,17 @@
     <xs:attributeGroup ref="conditionAttributes" />
   </xs:complexType>
   <xs:complexType name="computerType">
-    <xs:sequence>
-      <xs:element name="condition" type="computerConditionType" maxOccurs="unbounded" />
-    </xs:sequence>
+    <xs:choice maxOccurs="unbounded">
+      <xs:element name="condition" type="computerConditionType" />
+      <xs:element name="think">
+        <xs:annotation>
+          <xs:documentation>a computer with &lt;rules&gt; playing all the time this &lt;computer&gt; plays: its rules, as if written here</xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="computer" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
+    </xs:choice>
     <xs:attribute name="seat" type="seatNumberType" use="optional">
       <xs:annotation>
         <xs:documentation>the seat it plays, pressing that seat's keys and everyone's, while no person has it; left out, it plays always</xs:documentation>
@@ -4197,6 +4205,19 @@
                         </xs:sequence>
                       </xs:complexType>
                     </xs:element>
+                    <xs:element name="rules" minOccurs="0">
+                      <xs:annotation>
+                        <xs:documentation><![CDATA[
+                          rules: for a computer that reacts rather than searches: conditions on live numbers holding keys, as a
+                          state's <computer> holds them, put where a <think computer> takes it (with no object= or button=).
+                        ]]></xs:documentation>
+                      </xs:annotation>
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="condition" type="computerConditionType" maxOccurs="unbounded" />
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
                     <xs:element name="lookahead" minOccurs="0">
                       <xs:complexType>
                         <xs:sequence>
@@ -4210,13 +4231,13 @@
                       <xs:complexType>
                         <xs:sequence>
                           <xs:element name="pause" type="xs:decimal" minOccurs="0">
-                            <xs:annotation><xs:documentation>pause: seconds before it starts a move, less the time it spent thinking (0.7)</xs:documentation></xs:annotation>
+                            <xs:annotation><xs:documentation>pause: seconds before its first press of a turn, less the time it spent thinking (0.7 searching, 0 with rules)</xs:documentation></xs:annotation>
                           </xs:element>
                           <xs:element name="pace" type="xs:decimal" minOccurs="0">
-                            <xs:annotation><xs:documentation>pace: seconds for each step of the picker (0.15)</xs:documentation></xs:annotation>
+                            <xs:annotation><xs:documentation>pace: seconds for each step of the picker, or between cards laid (0.15)</xs:documentation></xs:annotation>
                           </xs:element>
                           <xs:element name="beat" type="xs:decimal" minOccurs="0">
-                            <xs:annotation><xs:documentation>beat: seconds on a cell before it presses (0.35)</xs:documentation></xs:annotation>
+                            <xs:annotation><xs:documentation>beat: seconds on a cell before it presses (0.35); with rules, seconds from one key going down to the next (0)</xs:documentation></xs:annotation>
                           </xs:element>
                           <xs:element name="slip" type="xs:decimal" minOccurs="0">
                             <xs:annotation><xs:documentation>slip: the chance, 0 to 1, that it takes a move a step worse than its best (0)</xs:documentation></xs:annotation>

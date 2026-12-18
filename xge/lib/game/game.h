@@ -643,6 +643,18 @@ namespace xge
 		void cellMoves(float seconds) override;
 		void liveChanged(Object& object, Name part) override;
 		Thinker thinker;
+		// A state's computer with <rules>, paced by its <manner>: the seat on
+		// its turn and the state when last seen, the seconds since that turn
+		// began and since its last tap, and that tap's key.
+		struct RulePace
+		{
+			int seat{ -2 };
+			const void* state{ nullptr };
+			float sinceTurn{};
+			float sinceTap{ 1e9f };
+			std::optional<KeyCode> last;
+		};
+		RulePace rulePace;
 		CellMaps cellMapping{ *this };
 		Holders itemHolders{ *this };
 		Players playerGroups{ *this };

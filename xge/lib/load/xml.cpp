@@ -3467,6 +3467,7 @@ namespace xge
 			if (const XmlNode* computer = children.find("computer"))
 			{
 				writtenState.computerSeat = 0;
+				writtenState.computerPaced = computer->getAttribute("computer");
 				if (const std::string seat = computer->getAttribute("seat"); !seat.empty())
 				{
 					if (seat != "1" && seat != "2" && seat != "3" && seat != "4") { fail(where + " > <computer>", "seat=\"" + seat + "\": a seat is 1 to 4"); }
@@ -3822,6 +3823,12 @@ namespace xge
 				{
 					const std::string partName = part->getName();
 					const std::string at = here + " > <" + partName + ">";
+					// Put where a <think> takes it, and read there (withComputers).
+					if (partName == "rules")
+					{
+						computer.rules = true;
+						continue;
+					}
 					for (std::unique_ptr<XmlNode> child = part->getFirstChild(); child != nullptr; child = child->getNextSibling())
 					{
 						const std::string tag = child->getName();
@@ -3916,7 +3923,7 @@ namespace xge
 
 		// The pictures put in where sprites take them (<bitmap from>), so the
 		// rest reads each as if written out there.
-		const ElementPtr pictured = withPictures(copyElement(file));
+		const ElementPtr pictured = withComputers(withPictures(copyElement(file)));
 		const std::unique_ptr<XmlNode> root = viewOf(pictured);
 		const Children top(*root);
 

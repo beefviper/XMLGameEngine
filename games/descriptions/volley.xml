@@ -49,6 +49,107 @@
     <style name="prompt"><size>48</size><color>lightgrey</color></style>
     <style name="hud"><size>128</size></style>
   </styles>
+  <computers>
+    <!-- the right paddle's two levels, its middle kept within 8 of where it wants it -->
+    <computer name="easy">
+      <!-- under the ball, always -->
+      <rules>
+        <condition object="paddle2" variable="y"><below>
+          <subtract>
+            <value>
+              <add>
+                <value>ball.y</value>
+                <value><divide><value>ball.size</value><value>2</value></divide></value>
+              </add>
+            </value>
+            <value><divide><value>height</value><value>2</value></divide></value>
+            <value>8</value>
+          </subtract>
+        </below><hold button="down" /></condition>
+        <condition object="paddle2" variable="y"><above>
+          <add>
+            <value>
+              <subtract>
+                <value>
+                  <add>
+                    <value>ball.y</value>
+                    <value><divide><value>ball.size</value><value>2</value></divide></value>
+                  </add>
+                </value>
+                <value><divide><value>height</value><value>2</value></divide></value>
+              </subtract>
+            </value>
+            <value>8</value>
+          </add>
+        </above><hold button="up" /></condition>
+      </rules>
+    </computer>
+    <computer name="smart">
+      <!-- under the ball once it comes over the net, else in the middle -->
+      <rules>
+        <condition object="ball" variable="velocity.x"><above>0</above>
+          <condition object="ball" variable="x"><above><window><x><center /></x></window></above>
+            <condition object="paddle2" variable="y"><below>
+              <subtract>
+                <value>
+                  <add>
+                    <value>ball.y</value>
+                    <value><divide><value>ball.size</value><value>2</value></divide></value>
+                  </add>
+                </value>
+                <value><divide><value>height</value><value>2</value></divide></value>
+                <value>8</value>
+              </subtract>
+            </below>
+              <hold button="down" />
+            </condition>
+            <condition object="paddle2" variable="y"><above>
+              <add>
+                <value>
+                  <subtract>
+                    <value>
+                      <add>
+                        <value>ball.y</value>
+                        <value><divide><value>ball.size</value><value>2</value></divide></value>
+                      </add>
+                    </value>
+                    <value><divide><value>height</value><value>2</value></divide></value>
+                  </subtract>
+                </value>
+                <value>8</value>
+              </add>
+            </above>
+              <hold button="up" />
+            </condition>
+          </condition>
+        </condition>
+        <condition>
+          <any>
+            <condition object="ball" variable="velocity.x"><atmost>0</atmost></condition>
+            <condition object="ball" variable="x"><atmost><window><x><center /></x></window></atmost></condition>
+          </any>
+          <condition object="paddle2" variable="y"><below>
+            <subtract>
+              <value><window><y><center /></y></window></value>
+              <value><divide><value>height</value><value>2</value></divide></value>
+              <value>8</value>
+            </subtract>
+          </below><hold button="down" /></condition>
+          <condition object="paddle2" variable="y"><above>
+            <add>
+              <value>
+                <subtract>
+                  <value><window><y><center /></y></window></value>
+                  <value><divide><value>height</value><value>2</value></divide></value>
+                </subtract>
+              </value>
+              <value>8</value>
+            </add>
+          </above><hold button="up" /></condition>
+        </condition>
+      </rules>
+    </computer>
+  </computers>
   <keeps>
     <keep object="computer" />
   </keeps>
@@ -201,102 +302,10 @@
           <push state="over" />
         </condition>
       </conditions>
-      <!-- the right paddle, when nobody has seat 2: its middle kept within 8 of where it wants it -->
+      <!-- the right paddle, when nobody has seat 2, as the level picked -->
       <computer seat="2">
-        <!-- easy: under the ball, always -->
-        <condition object="computer" variable="level"><equal>1</equal>
-          <condition object="paddle2" variable="y"><below>
-            <subtract>
-              <value>
-                <add>
-                  <value>ball.y</value>
-                  <value><divide><value>ball.size</value><value>2</value></divide></value>
-                </add>
-              </value>
-              <value><divide><value>height</value><value>2</value></divide></value>
-              <value>8</value>
-            </subtract>
-          </below><hold button="down" /></condition>
-          <condition object="paddle2" variable="y"><above>
-            <add>
-              <value>
-                <subtract>
-                  <value>
-                    <add>
-                      <value>ball.y</value>
-                      <value><divide><value>ball.size</value><value>2</value></divide></value>
-                    </add>
-                  </value>
-                  <value><divide><value>height</value><value>2</value></divide></value>
-                </subtract>
-              </value>
-              <value>8</value>
-            </add>
-          </above><hold button="up" /></condition>
-        </condition>
-        <!-- smart: under the ball once it comes over the net, else in the middle -->
-        <condition object="computer" variable="level"><equal>2</equal>
-          <condition object="ball" variable="velocity.x"><above>0</above>
-            <condition object="ball" variable="x"><above><window><x><center /></x></window></above>
-              <condition object="paddle2" variable="y"><below>
-                <subtract>
-                  <value>
-                    <add>
-                      <value>ball.y</value>
-                      <value><divide><value>ball.size</value><value>2</value></divide></value>
-                    </add>
-                  </value>
-                  <value><divide><value>height</value><value>2</value></divide></value>
-                  <value>8</value>
-                </subtract>
-              </below>
-                <hold button="down" />
-              </condition>
-              <condition object="paddle2" variable="y"><above>
-                <add>
-                  <value>
-                    <subtract>
-                      <value>
-                        <add>
-                          <value>ball.y</value>
-                          <value><divide><value>ball.size</value><value>2</value></divide></value>
-                        </add>
-                      </value>
-                      <value><divide><value>height</value><value>2</value></divide></value>
-                    </subtract>
-                  </value>
-                  <value>8</value>
-                </add>
-              </above>
-                <hold button="up" />
-              </condition>
-            </condition>
-          </condition>
-          <condition>
-            <any>
-              <condition object="ball" variable="velocity.x"><atmost>0</atmost></condition>
-              <condition object="ball" variable="x"><atmost><window><x><center /></x></window></atmost></condition>
-            </any>
-            <condition object="paddle2" variable="y"><below>
-              <subtract>
-                <value><window><y><center /></y></window></value>
-                <value><divide><value>height</value><value>2</value></divide></value>
-                <value>8</value>
-              </subtract>
-            </below><hold button="down" /></condition>
-            <condition object="paddle2" variable="y"><above>
-              <add>
-                <value>
-                  <subtract>
-                    <value><window><y><center /></y></window></value>
-                    <value><divide><value>height</value><value>2</value></divide></value>
-                  </subtract>
-                </value>
-                <value>8</value>
-              </add>
-            </above><hold button="up" /></condition>
-          </condition>
-        </condition>
+        <condition object="computer" variable="level"><equal>1</equal><think computer="easy" /></condition>
+        <condition object="computer" variable="level"><equal>2</equal><think computer="smart" /></condition>
       </computer>
     </state>
     <state name="paused">

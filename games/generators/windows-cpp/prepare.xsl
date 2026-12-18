@@ -484,6 +484,50 @@
       </bitmap>
     </xsl:for-each>
   </xsl:template>
+  <!-- a state's <computer>: each <think computer> naming a computer with
+       <rules> (its own or from= one's) is those rules, as if written there,
+       and the <computer> holds that computer's <manner>, each part its own
+       or from= one's (load/merge withComputers) -->
+  <xsl:template match="game/computers" mode="taken-animations" />
+  <xsl:template match="state/computer" mode="taken-animations">
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()" mode="taken-animations" />
+      <xsl:variable name="ruled" select=".//think[@computer][1]" />
+      <xsl:variable name="rules"><xsl:call-template name="computer-rules-of"><xsl:with-param name="name" select="$ruled/@computer" /></xsl:call-template></xsl:variable>
+      <xsl:variable name="beat"><xsl:call-template name="computer-manner-part"><xsl:with-param name="name" select="$ruled/@computer" /><xsl:with-param name="part" select="'beat'" /></xsl:call-template></xsl:variable>
+      <xsl:if test="exsl:node-set($rules)/rules and exsl:node-set($beat)/beat">
+        <manner>
+          <xsl:call-template name="computer-manner-part"><xsl:with-param name="name" select="$ruled/@computer" /><xsl:with-param name="part" select="'pause'" /></xsl:call-template>
+          <xsl:call-template name="computer-manner-part"><xsl:with-param name="name" select="$ruled/@computer" /><xsl:with-param name="part" select="'pace'" /></xsl:call-template>
+          <xsl:call-template name="computer-manner-part"><xsl:with-param name="name" select="$ruled/@computer" /><xsl:with-param name="part" select="'beat'" /></xsl:call-template>
+        </manner>
+      </xsl:if>
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="state/computer//think[@computer]" mode="taken-animations">
+    <xsl:variable name="rules"><xsl:call-template name="computer-rules-of"><xsl:with-param name="name" select="@computer" /></xsl:call-template></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="exsl:node-set($rules)/rules"><xsl:apply-templates select="exsl:node-set($rules)/rules/node()" mode="taken-animations" /></xsl:when>
+      <xsl:otherwise><xsl:copy-of select="." /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="computer-rules-of">
+    <xsl:param name="name" />
+    <xsl:variable name="computer" select="/game/computers/computer[@name = $name]" />
+    <xsl:choose>
+      <xsl:when test="$computer/rules"><xsl:copy-of select="$computer/rules" /></xsl:when>
+      <xsl:when test="$computer/@from"><xsl:call-template name="computer-rules-of"><xsl:with-param name="name" select="$computer/@from" /></xsl:call-template></xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="computer-manner-part">
+    <xsl:param name="name" />
+    <xsl:param name="part" />
+    <xsl:variable name="computer" select="/game/computers/computer[@name = $name]" />
+    <xsl:choose>
+      <xsl:when test="$computer/manner/*[local-name() = $part]"><xsl:copy-of select="$computer/manner/*[local-name() = $part]" /></xsl:when>
+      <xsl:when test="$computer/@from"><xsl:call-template name="computer-manner-part"><xsl:with-param name="name" select="$computer/@from" /><xsl:with-param name="part" select="$part" /></xsl:call-template></xsl:when>
+    </xsl:choose>
+  </xsl:template>
   <xsl:template match="animation[@from]" mode="taken-animations">
     <animation>
       <xsl:copy-of select="@*[not(name() = 'from')]" />
