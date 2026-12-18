@@ -45,12 +45,14 @@ namespace
 		// The earth on that tile.
 		Object& earthAt(int c, int r)
 		{
+			Object* found = nullptr;
 			for (Object& object : game.getCurrentObjects())
 			{
-				if (object.objClass == Name::of("earth") && column(object) == c && row(object) == r) { return object; }
+				if (object.objClass == Name::of("earth") && column(object) == c && row(object) == r) { found = &object; break; }
 			}
-			FAIL("no earth at " << c << ", " << r);
-			throw std::logic_error("unreachable");
+			INFO("no earth at " << c << ", " << r);
+			REQUIRE(found != nullptr);
+			return *found;
 		}
 
 		// Puts an object in the middle of a tile.

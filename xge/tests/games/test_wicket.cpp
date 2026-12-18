@@ -44,12 +44,14 @@ namespace
 		// The gate's arm on that tile.
 		Object& armAt(int c, int r)
 		{
+			Object* found = nullptr;
 			for (Object& object : game.getCurrentObjects())
 			{
-				if (object.objClass == Name::of("arm") && column(object) == c && row(object) == r) { return object; }
+				if (object.objClass == Name::of("arm") && column(object) == c && row(object) == r) { found = &object; break; }
 			}
-			FAIL("no arm at " << c << ", " << r);
-			throw std::logic_error("unreachable");
+			INFO("no arm at " << c << ", " << r);
+			REQUIRE(found != nullptr);
+			return *found;
 		}
 
 		// Whether the arm there is part of the bar: showing it and touching.

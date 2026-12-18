@@ -14,6 +14,7 @@
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <optional>
 #include <string>
 
 using namespace xge;
@@ -22,12 +23,14 @@ namespace
 {
 	std::size_t child(const XmlText& text, std::size_t element, const std::string& name)
 	{
+		std::optional<std::size_t> found;
 		for (const auto index : text.elements(element))
 		{
-			if (text.node(index).name == name) { return index; }
+			if (text.node(index).name == name) { found = index; break; }
 		}
-		FAIL("no child " << name);
-		return 0;
+		INFO("no child " << name);
+		REQUIRE(found.has_value());
+		return *found;
 	}
 }
 
