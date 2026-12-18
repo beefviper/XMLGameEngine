@@ -405,10 +405,13 @@ A `<think computer="fox">` plays as the `<computer name="fox">` of the game's to
   | `hindmost` | steps the piece furthest back has to go; fewer is better | `<toward>` (6) |
   | `claims` | cells or boxes claimed | puts that `<close>` (1) |
   | `tricks` | tricks taken, by a [card player](cards.md#the-computer): above 0 it takes them, below 0 it keeps out of them and sheds points | never (takes them) |
+  | `lives` | lives kept, by a computer [looking ahead](#looking-ahead): a life lost counts the more, the sooner it goes | always (100) |
+  | `score` | points scored, less those of what only other seats' keys move | always (1) |
+  | `roam` | new ground covered by what its keys move: each sixteenth of the window, across and down, not yet been on in this state | always (0.5) |
 
   With no `<strategy>` (or no `computer=`), the measures in the last column are used, by the first of `<connects>`, `<toward>`, `<line>`, `<close>` the board has.
-- **`<lookahead>`**: `<depth>`, moves looked ahead (1 to 9, 4 when left out).
-- **`<manner>`**: `<pause>` seconds before it starts (less the time spent thinking, 0.7), `<pace>` seconds a step of the picker (0.15), `<beat>` seconds on the last cell before the press (0.35), and `<slip>`, the chance (0 to 1) that it takes a move a step worse than its best (0). A card player waits its pause when its turn comes and its beat on the card it points at before playing it (half a second each when left out).
+- **`<lookahead>`**: `<depth>`, moves looked ahead on a board (1 to 9, 4 when left out); `<seconds>`, how far on a computer [looking ahead](#looking-ahead) tries each plan (above 0, at most 10; 2 when left out).
+- **`<manner>`**: `<pause>` seconds before it starts (less the time spent thinking, 0.7), `<pace>` seconds a step of the picker (0.15; looking ahead, how often it chooses again, 0.2), `<beat>` seconds on the last cell before the press (0.35), and `<slip>`, the chance (0 to 1) that it takes a move a step worse than its best (0). A card player waits its pause when its turn comes and its beat on the card it points at before playing it (half a second each when left out).
 - **`from=`** starts a computer as a copy of one written before it: what it writes changes that part only (a measure, a worth, the depth, one of the manner, its rules).
 
 #### Rules
@@ -427,5 +430,25 @@ A computer for a game that is not searched (a paddle, dice, a bet) says how it p
 Its `<manner>` paces it. With no `<beat>` (the default for rules), its keys are held as the rules say, as a paddle wants. With one, its keys are taps, as a person presses buttons: none until `<pause>` after its turn (the seat on turn, or the state) began, then one key at a time, `<beat>` after the last, or `<pace>` when it is the same key again (a walk down a list). A beat also gives live numbers time to follow the key before. `<slip>` is for searching computers only.
 
 One state's computers with rules share one manner. A `<think>` of one with rules that names `object=` or `button=`, one straight in a `<computer>` naming a computer that searches, two of different manners in one state, two computers of one name, a `from=` naming none before it, or a `computer=` naming none stops the load.
+
+#### Looking ahead
+
+A `<think computer>` straight in a state's `<computer>` naming a computer with no `<rules>` plays any game: it presses the seat's keys, tries what they would do on the game itself, and keeps the best plan. Brickbat's bat:
+
+```xml
+<computer name="player">
+  <strategy><lives>100</lives><score>1</score><roam>0.5</roam></strategy>
+  <lookahead><seconds>2</seconds></lookahead>
+  <manner><pace>0.2</pace></manner>
+</computer>
+...
+<computer seat="1"><think computer="player" /></computer>
+```
+
+- **Its choices** are the state's keys of its seat (the seat the `<computer>` names, else the first) and everyone's: one key of each that does the same, none, and two at once when there are six keys or fewer. Keys that push, pop or reset a state, set `<people>`, fill the screen, play the demo or `<undo />` are never pressed, nor a pad's or the mouse's.
+- **A plan** holds choices one after another, each for a time. Every `<pace>` it tries, on the game as it is: the plan going on, none, each key held a while (from a twentieth of a second to a second) then let go, or held on, and the plan changed at a time drawn in it. Each try plays the old plan to the end of the pace, then its own, `<seconds>` on, with its own random numbers (what the game draws next is not known), and the game is put back after it, as if never tried. The best try is the next plan; the plan going on wins a tie. The tries are spread over the frames of a pace, a few a frame.
+- **What it wants is inferred from the file** (`game/goals.h`): **lives** are numbers taken away (`<dec>`, but not by a timer that repeats: that is a clock) that a state's condition tests running low (`<atmost>`, `<below>`, `<equal>`) before it pushes, pops or resets; a state whose own timers or conditions take lives shows one being lost, and a try that reaches it has lost one. **Score** is numbers only added to (`<inc>`), never set to a number or copied into, and shown in a text; those of an object only other seats' keys move count against it. A try is worth its score gained, less 100 a life lost, more the sooner, plus `roam`.
+- **It plays while no person has its seat**, as any `<computer seat>`; with [`xgecli --computer`](programs.md) the first seat is its, in every state, as written there or with the measures above when a state names no computer.
+- A try is silent and keeps nothing; pictures it cut or made are put back.
 
 Not yet: what it may know (all of the board, for now; a card player sees its own hand and the table). Arcade enemies are no named computers: their [steering verbs](commands.md#steering) say target, search and speed themselves ([why](../designs/18-computer-players.md#arcade-enemies)).

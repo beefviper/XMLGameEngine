@@ -1,14 +1,15 @@
 # Computer players
 
-Computer players said in the file, with the engine holding only the parts ([plan](../plan.md) task C1). The reference is [named computers](../reference/states.md#named-computers).
+Computer players said in the file, with the engine holding only the parts ([plan](../plan.md) tasks C1 and C2). The reference is [named computers](../reference/states.md#named-computers).
 
-## Three kinds
+## Four kinds
 
 | Kind | How it plays | Games |
 |---|---|---|
 | Arcade enemies | steering verbs, joined by timers, conditions and looks | Crumbs, Burrow, Sapper, Dark Manor, Cube Hop, Fenceline, Wicket and the rest |
 | Rules | a named computer's `<rules>`: conditions on live numbers holding or tapping keys | Volley, Baseline, Dockside, Five Dice, Hold'em |
 | Searching and playing cards | `<think computer>`: `game/think.cpp` (boards), `Holders::thinkHeld` (cards), `CellMaps::routePlan` (routes) | Checkers, Reversi, Four in a Row, Tic-Tac-Toe, Dots and Boxes, Crownfall, Crosswise, Starleap, Foxfold, Millward, Backgammon; Crazy Eights, Gin, Hearts, Spades |
+| Looking ahead | a bare `<think computer>` with no rules: `engine/ahead.cpp` tries plans on the game itself | Brickbat; any game with `xgecli --computer`, and the demos |
 
 ## What the inventory found
 
@@ -44,6 +45,17 @@ Their shape is already the one wanted everywhere: parts in the engine, goals in 
 
 Wrapping them in `<computers>` would add a layer and change no game, so it waits for an enemy that needs to choose among moves.
 
+## Looking ahead
+
+Wanted: a computer that can play **any** game, as the main player or an opponent, to test games and to make demos worth watching, with nothing written for it.
+
+- **It tries moves on the game itself.** A model of each game would be a second engine; the game is already its own model. `Game::Snapshot` holds all a frame changes (objects and their parts, copies waiting, the state stack, timers, scenes, turns, numbers, sounds asked for, the random numbers), and `Resources` notes pictures cut or made while trying, so `backTo` leaves the game exactly as it was. A test plays one game with tries and one without and compares them.
+- **Plans, not single presses.** Trying each key for one pace saw only the next fifth of a second, and Brickbat's bat could not reach a ball it saw coming: positions came in steps of the pace. A plan holds keys for times of its own; each pace it is tried going on, against keys held a while then let go and the plan changed at a time drawn in it. Each try plays the old plan to the end of the pace first, which is what really happens meanwhile, so what a try sees is what then follows, frame for frame.
+- **Goals are inferred, as on boards.** Lives are what a leaving condition tests running low and something takes away (not a repeating timer: that is a clock); score is what is only added to and shown; an object only another seat moves scores against it; a state that takes lives itself is a life being lost (a try sees it before the number drops). Names like `lives` are never read.
+- **Roam** pulls it to ground it has not been on. Without it a computer that sees no points in two seconds stands still (Lily Run's duckling); with it, new ground is worth a little, never a life.
+- **Its own random numbers** in each try: knowing the game's next draw would be cheating, and the game's own draws are put back after.
+- **Cost:** about forty tries a pace, two seconds each, spread over the pace's frames: a third to a half of real time on Brickbat, in the game's thread, so a run is the same every time.
+
 ## Writing out
 
-`windows-cpp` and `web-js` write rules computers: `prepare.xsl` splices the rules in as the engine does, and the dice writer turns a manner into a small `computerTaps` check. The searched games are not written out: the search carries the engine's table, though a small negamax plus the named measures could be plain code.
+`windows-cpp` and `web-js` write rules computers: `prepare.xsl` splices the rules in as the engine does, and the dice writer turns a manner into a small `computerTaps` check. A computer looking ahead is left out, as the attract mode is: it is the engine's. The searched games are not written out: the search carries the engine's table, though a small negamax plus the named measures could be plain code.

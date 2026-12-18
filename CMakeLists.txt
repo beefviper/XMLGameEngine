@@ -39,6 +39,7 @@ include(scripts/cmake/assets.cmake)
 # (scripts/cmake/tests.cmake), so there is one list of files to keep.
 set(ENGINE_SOURCES
 	"xge/lib/game/game.cpp"
+	"xge/lib/game/goals.cpp"
 	"xge/lib/game/cells.cpp"
 	"xge/lib/game/routes.cpp"
 	"xge/lib/game/think.cpp"
@@ -47,6 +48,7 @@ set(ENGINE_SOURCES
 	"xge/lib/game/sounds.cpp"
 	"xge/lib/game/parts.cpp"
 	"xge/lib/engine/folder.cpp"
+	"xge/lib/engine/ahead.cpp"
 	"xge/lib/engine/engine.cpp"
 	"xge/lib/engine/backends.cpp"
 	"xge/lib/engine/resources.cpp"

@@ -1091,6 +1091,103 @@ namespace xge
 		stageChanged();
 	}
 
+	void Game::takeSnapshot(Snapshot& into)
+	{
+		into.objects = objects;
+		into.parts = objectParts;
+		into.spawned = spawned;
+		into.spawnTurns = spawnTurns;
+		into.variables = variables;
+		into.objectVariables = expr.objectVariables;
+		into.states = currentState;
+		into.stateChanges = stateChanges;
+		into.sceneChanges = sceneChanges;
+		into.stateTimers = stateTimers;
+		into.currentScenes = currentScenes;
+		into.sceneTimers = sceneTimers;
+		into.turns = turns;
+		into.turn = turn;
+		into.turnHandedOver = turnHandedOver;
+		into.resets = resets;
+		into.demoAsked = demoAsked;
+		into.fullscreenAsked = fullscreenAsked;
+		into.people = people;
+		into.typedLetter = typedLetter;
+		into.rulePace = rulePace;
+		into.takeOwed = cellMapping.takeOwed;
+		into.itemWait = itemHolders.itemWait;
+		into.itemTurnBegun = itemHolders.itemTurnBegun;
+		into.sounds = soundBoard.asked();
+		into.random = randomState();
+		expr.resources.beginTrying();
+	}
+
+	void Game::backTo(const Snapshot& from)
+	{
+		expr.resources.endTrying();
+		objects = from.objects;
+		objectParts = from.parts;
+		spawned = from.spawned;
+		spawnTurns = from.spawnTurns;
+		rosterChanged();
+		// In place, as calc reads them where they are.
+		for (const auto& [name, value] : from.variables)
+		{
+			if (const auto at = variables.find(name); at != variables.end()) { at->second = value; }
+		}
+		for (const auto& [name, value] : from.objectVariables)
+		{
+			if (const auto at = expr.objectVariables.find(name); at != expr.objectVariables.end()) { at->second = value; }
+		}
+		currentState = from.states;
+		stateChanges = from.stateChanges;
+		sceneChanges = from.sceneChanges;
+		stateTimers = from.stateTimers;
+		currentScenes = from.currentScenes;
+		sceneTimers = from.sceneTimers;
+		turns = from.turns;
+		turn = from.turn;
+		turnHandedOver = from.turnHandedOver;
+		resets = from.resets;
+		demoAsked = from.demoAsked;
+		fullscreenAsked = from.fullscreenAsked;
+		people = from.people;
+		typedLetter = from.typedLetter;
+		rulePace = from.rulePace;
+		cellMapping.takeOwed = from.takeOwed;
+		itemHolders.itemWait = from.itemWait;
+		itemHolders.itemTurnBegun = from.itemTurnBegun;
+		soundBoard.askAgain(from.sounds);
+		setRandomState(from.random);
+	}
+
+	const Goals& Game::goals()
+	{
+		if (!inferred) { inferred = goalsOf(writtenStates, writtenObjects); }
+		return *inferred;
+	}
+
+	float Game::totalOf(const std::vector<std::string>& names)
+	{
+		float total = 0.0f;
+		for (const std::string& name : names)
+		{
+			if (const float* value = variableOf(VariableName::of(name))) { total += *value; }
+		}
+		return total;
+	}
+
+	const Computer* Game::computerPlaying()
+	{
+		const State& state = currentState.top();
+		const bool seatFree = computerPlaysAll || state.computerSeat == 0 || !personSeat(state.computerSeat);
+		if (!state.computerPlays.empty() && seatFree) { return computerNamed(state.computerPlays); }
+		return computerPlaysAll ? &anyComputer : nullptr;
+	}
+
+	float Game::livesNow() { return totalOf(goals().lives); }
+	float Game::scoreNow() { return totalOf(goals().score) - totalOf(goals().against); }
+
 	void Game::beginTurn(void)
 	{
 		// What was playing stops; the turn is played in the state the turns
@@ -2633,11 +2730,11 @@ namespace xge
 	}
 
 	// Each players group member's seat is its number in the group.
-	static bool seatsAnswer(const std::vector<int>& seats, int onTurn, bool person, int people)
+	static bool seatsAnswer(const std::vector<int>& seats, int onTurn, bool person, const Game& game)
 	{
 		const bool turnsHere = std::find(seats.begin(), seats.end(), onTurn) != seats.end();
 		const int seat = turnsHere ? onTurn : seats.front();
-		return (seat <= people) == person;
+		return game.personSeat(seat) == person;
 	}
 
 	bool Game::seatAnswers(KeyCode key, bool byComputer) const
@@ -2645,7 +2742,7 @@ namespace xge
 		const State& state = currentState.top();
 		const auto seats = state.seats.find(key);
 		if (seats == state.seats.end()) { return true; }
-		return seatsAnswer(seats->second, playerGroups.seatOnTurn(), !byComputer, people);
+		return seatsAnswer(seats->second, playerGroups.seatOnTurn(), !byComputer, *this);
 	}
 
 	bool Game::seatAnswers(Axis axis) const
@@ -2653,7 +2750,7 @@ namespace xge
 		const State& state = currentState.top();
 		const auto seats = state.axisSeats.find(axis);
 		if (seats == state.axisSeats.end()) { return true; }
-		return seatsAnswer(seats->second, playerGroups.seatOnTurn(), true, people);
+		return seatsAnswer(seats->second, playerGroups.seatOnTurn(), true, *this);
 	}
 
 	std::set<KeyCode> Game::computerButtons(std::set<KeyCode>& taps, float seconds)

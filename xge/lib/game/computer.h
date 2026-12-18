@@ -15,7 +15,8 @@
 namespace xge
 {
 	// What a computer can measure: of a board, by the search, each the
-	// computer's side less the other's (game/think.cpp); and of cards.
+	// computer's side less the other's (game/think.cpp); of cards; and of
+	// any game, by looking ahead (engine/ahead.cpp).
 	enum class Measure : std::size_t
 	{
 		pieces,     // pieces held, each by its look's <worth> (1 for any other)
@@ -28,9 +29,12 @@ namespace xge
 		hindmost,   // steps the furthest-back piece has to go (fewer is better)
 		claims,     // cells or boxes claimed
 		tricks,     // tricks taken, by a card player (game/holders.cpp): less than 0 keeps out of them
+		lives,      // lives kept (game/goals.h says which numbers they are)
+		score,      // points scored, less another player's
+		roam,       // new ground covered by what its keys move
 	};
-	inline constexpr std::size_t kMeasures = 10;
-	inline constexpr std::array<const char*, kMeasures> kMeasureNames{ "pieces", "mobility", "lines", "chain", "ways", "middle", "toward", "hindmost", "claims", "tricks" };
+	inline constexpr std::size_t kMeasures = 13;
+	inline constexpr std::array<const char*, kMeasures> kMeasureNames{ "pieces", "mobility", "lines", "chain", "ways", "middle", "toward", "hindmost", "claims", "tricks", "lives", "score", "roam" };
 
 	// <computers> > <computer name="..." from="...">: how a computer player
 	// plays, taken by a <think computer="...">. The rules and what wins
@@ -44,8 +48,10 @@ namespace xge
 		// <strategy>: each measure's weight; none written: worked out from the board.
 		std::array<std::optional<float>, kMeasures> weights{};
 		std::vector<std::pair<std::string, float>> worths;
-		// <lookahead>
+		// <lookahead>: moves, for a board's search; seconds, for one that
+		// plays any game by trying its choices that far on.
 		std::optional<int> depth;
+		std::optional<float> seconds;
 		// <manner>: seconds before its first press of a turn, between the
 		// picker's steps, between presses (on the last cell before one);
 		// how often it takes a move a step worse than its best. Left out:

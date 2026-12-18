@@ -493,6 +493,9 @@
   <xsl:template match="game/demo | state/timers/timer[demo]" mode="taken-animations" />
   <xsl:template match="state/timers[not(timer[not(demo)])]" mode="taken-animations" />
   <xsl:template match="game/computers" mode="taken-animations" />
+  <!-- so is a computer that plays by looking ahead (a <think> straight in
+       a state's <computer> naming one with no <rules>): it is left out -->
+  <xsl:template match="state/computer[not(condition)][not(think[@computer = /game/computers/computer[rules or @from]/@name])]" mode="taken-animations" priority="2" />
   <xsl:template match="state/computer" mode="taken-animations">
     <xsl:copy>
       <xsl:apply-templates select="@* | node()" mode="taken-animations" />

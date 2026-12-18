@@ -543,10 +543,11 @@ namespace xge
 			}
 			made.conditions = mergedByName(earlier->conditions, state.conditions);
 			made.computer = mergedByName(earlier->computer, state.computer);
-			if (!state.computer.empty())
+			if (!state.computer.empty() || !state.computerPlays.empty())
 			{
 				made.computerSeat = state.computerSeat;
 				made.computerPaced = state.computerPaced;
+				made.computerPlays = state.computerPlays;
 			}
 			made.timers = mergedByName(earlier->timers, state.timers);
 			if (!state.music.empty()) { made.music = state.music; }

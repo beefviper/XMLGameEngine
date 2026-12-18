@@ -586,6 +586,7 @@ namespace xge
 			}
 			state.computerSeat = writtenState.computerSeat;
 			state.computerPaced = Name::of(writtenState.computerPaced);
+			state.computerPlays = Name::of(writtenState.computerPlays);
 			refuseKeysOfOthers(state, where);
 
 			state.timers = processTimers(writtenState.timers, where);

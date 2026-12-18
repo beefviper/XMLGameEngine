@@ -62,6 +62,12 @@ namespace xge
 		void replace(PictureId owned, Bitmap made);
 		void release(PictureId owned);
 
+		// While a computer tries a move on the game (Game::Snapshot), what
+		// it changes here is noted, and put back when it is done: pictures
+		// cut or let go are as they were, and those made only for it go.
+		void beginTrying() noexcept { trying = true; }
+		void endTrying();
+
 		const Bitmap& bitmap(PictureId id) const { return *id; }
 
 		// How many pictures are held, and the bytes of their pixels.
@@ -86,6 +92,10 @@ namespace xge
 		const PictureId::Held& held(PictureId id) const { return pictures[id.index() - 1]; }
 
 		std::deque<PictureId::Held> pictures;   // [0] is id 1
+		bool trying{ false };
+		std::vector<std::pair<std::uint32_t, PictureId::Held>> changedInTry;   // each picture as it was, by index
+		std::vector<std::uint32_t> madeInTry;
+		void noteChange(PictureId id);
 		std::map<std::string, PictureId> byKey;
 		std::map<std::string, std::shared_ptr<const std::vector<std::int16_t>>> samplesByKey;
 		std::map<std::string, std::shared_ptr<const SheetPicture>> sheets;   // by the sheet's name

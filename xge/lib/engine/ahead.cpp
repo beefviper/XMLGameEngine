@@ -1,0 +1,296 @@
+// ahead.cpp
+// XML Game Engine
+// author: beefviper
+// date: Dec 18, 2026
+
+#include "engine/engine.h"
+#include "game/random.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <limits>
+#include <map>
+#include <random>
+#include <sstream>
+#include <string>
+#include <variant>
+
+namespace xge
+{
+	namespace
+	{
+		constexpr float kPace = 0.2f;
+		constexpr float kSeconds = 2.0f;
+		constexpr float kLivesWeight = 100.0f;
+		constexpr float kScoreWeight = 1.0f;
+		constexpr float kRoamWeight = 0.5f;
+		constexpr float kGround = 16.0f;   // the window is so many pieces of ground each way
+
+		bool losing(const Goals& goals, Name state)
+		{
+			return std::find(goals.losing.begin(), goals.losing.end(), state.str()) != goals.losing.end();
+		}
+
+		// A number from 0 to 1 drawn the same on every compiler.
+		float fraction(std::mt19937& draws) { return static_cast<float>(draws() >> 8) / 16777216.0f; }
+
+		bool leavesPlay(const Command& command)
+		{
+			const Command& shape = shapeOf(command);
+			return std::holds_alternative<CmdPushState>(shape) || std::holds_alternative<CmdPopState>(shape) || std::holds_alternative<CmdPeople>(shape)
+				|| std::holds_alternative<CmdReset>(shape) || std::holds_alternative<CmdFullscreen>(shape) || std::holds_alternative<CmdDemo>(shape)
+				|| std::holds_alternative<CmdUndo>(shape);
+		}
+	}
+
+	void Engine::findChoices(void)
+	{
+		ahead.keysOf = game.stateChangeCount();
+		ahead.movers.clear();
+		ahead.been.clear();
+		const State& state = game.getCurrentState();
+		// Its seat's keys, and everyone's: the seat a <computer> names for
+		// it, else the first.
+		const int seat = !state.computerPlays.empty() && state.computerSeat != 0 ? state.computerSeat : 1;
+
+		// What each key does here, written out: keys that do the same are one.
+		std::map<KeyCode, std::string> does;
+		std::set<KeyCode> refused;
+		for (const auto* map : state.keyMaps())
+		{
+			for (const auto& [key, commands] : *map)
+			{
+				const std::string name = keyCodeToString(key);
+				const auto seats = state.seats.find(key);
+				if (name.starts_with("pad") || name.starts_with("mouse")
+					|| (seats != state.seats.end() && std::find(seats->second.begin(), seats->second.end(), seat) == seats->second.end())
+					|| std::any_of(commands.begin(), commands.end(), leavesPlay))
+				{
+					refused.insert(key);
+					continue;
+				}
+				std::ostringstream written;
+				for (const Command& command : commands)
+				{
+					written << command << ';';
+					const auto* trigger = std::get_if<CmdTriggerAction>(&shapeOf(command));
+					if (trigger && std::find(ahead.movers.begin(), ahead.movers.end(), trigger->object) == ahead.movers.end()) { ahead.movers.push_back(trigger->object); }
+				}
+				does[key] += written.str() + '|';
+			}
+		}
+		std::map<std::string, KeyCode> byWhat;
+		for (const auto& [key, what] : does)
+		{
+			if (!refused.count(key)) { byWhat.try_emplace(what, key); }
+		}
+		std::vector<KeyCode> keys;
+		for (const auto& [what, key] : byWhat) { keys.push_back(key); }
+		std::sort(keys.begin(), keys.end());
+
+		ahead.choices.assign(1, {});
+		for (const KeyCode key : keys) { ahead.choices.push_back({ key }); }
+		constexpr std::size_t kPaired = 6;
+		if (keys.size() <= kPaired)
+		{
+			for (std::size_t a = 0; a < keys.size(); ++a)
+			{
+				for (std::size_t b = a + 1; b < keys.size(); ++b) { ahead.choices.push_back({ keys[a], keys[b] }); }
+			}
+		}
+		ahead.chosen = 0;
+		ahead.plan.clear();
+		ahead.planTime = 0.0f;
+		ahead.round.clear();
+		ahead.tried = 0;
+		ahead.sinceChoice = 0.0f;
+	}
+
+	void Engine::groundOf(std::set<std::pair<int, int>>& into)
+	{
+		const WindowDesc& field = game.getWindowDesc();
+		for (const Name& name : ahead.movers)
+		{
+			const Object* mover = game.find(name);
+			if (!mover || !game.isShown(*mover)) { continue; }
+			const Vector2f middle = mover->position + mover->size * 0.5f;
+			into.emplace(static_cast<int>(std::floor(middle.x * kGround / field.width)), static_cast<int>(std::floor(middle.y * kGround / field.height)));
+		}
+	}
+
+	std::size_t Engine::choiceAt(const Ahead::Try& keys, float time)
+	{
+		for (const Ahead::Hold& hold : keys)
+		{
+			if (time + kTimeSlack < hold.until) { return hold.choice; }
+		}
+		return keys.empty() ? 0 : keys.back().choice;
+	}
+
+	void Engine::planRound(float pace, float far)
+	{
+		// The plan as it goes on after this round; holding nothing; each
+		// choice held for a while, then nothing, or on and on; and the plan
+		// changed from a time drawn on: a choice held a while there.
+		constexpr float kForever = 1e9f;
+		static constexpr float whiles[] = { 0.05f, 0.15f, 0.3f, 0.6f, 1.0f };
+		constexpr int kChanged = 24;
+		constexpr float kLongest = 1.5f;
+		ahead.round.clear();
+		Ahead::Try on;
+		if (!ahead.plan.empty())
+		{
+			const float from = ahead.planTime + pace;
+			for (const Ahead::Hold& hold : ahead.plan)
+			{
+				if (hold.until > from + kTimeSlack) { on.push_back({ hold.choice, hold.until - from }); }
+			}
+			if (on.empty()) { on.push_back({ ahead.plan.back().choice, kForever }); }
+			ahead.round.push_back(on);
+		}
+		else { on.push_back({ 0, kForever }); }
+		ahead.round.push_back({ { 0, kForever } });
+		for (std::size_t choice = 1; choice < ahead.choices.size() && ahead.choices[choice].size() == 1; ++choice)
+		{
+			for (const float hold : whiles) { ahead.round.push_back({ { choice, hold }, { 0, kForever } }); }
+			ahead.round.push_back({ { choice, kForever } });
+		}
+		std::mt19937 draws(static_cast<std::uint32_t>(ahead.tries * 2246822519u + 7u));
+		for (int each = 0; each < kChanged && ahead.choices.size() > 1; ++each)
+		{
+			const float from = each % 2 == 0 ? 0.0f : fraction(draws) * far * 0.6f;
+			Ahead::Try changed;
+			for (const Ahead::Hold& hold : on)
+			{
+				changed.push_back({ hold.choice, std::min(hold.until, from) });
+				if (hold.until >= from) { break; }
+			}
+			const std::size_t choice = 1 + draws() % (ahead.choices.size() - 1);
+			changed.push_back({ choice, from + kSixtieth + fraction(draws) * (kLongest - kSixtieth) });
+			changed.push_back({ 0, kForever });
+			ahead.round.push_back(changed);
+		}
+		ahead.worth.assign(ahead.round.size(), 0.0f);
+		ahead.tried = 0;
+	}
+
+	void Engine::lookAhead(float seconds)
+	{
+		const Computer* computer = game.computerPlaying();
+		if (computer != ahead.computer)
+		{
+			const unsigned long tries = ahead.tries;
+			ahead = Ahead{};
+			ahead.computer = computer;
+			ahead.tries = tries;
+		}
+		if (!computer) { return; }
+
+		const float pace = computer->pace.value_or(kPace);
+		const float far = computer->seconds.value_or(kSeconds);
+		if (game.stateChangeCount() != ahead.keysOf) { findChoices(); }
+		if (ahead.round.empty()) { planRound(pace, far); }
+
+		// The tries left, spread over the frames left of this pace.
+		if (ahead.tried < ahead.round.size())
+		{
+			const float framesLeft = std::max(1.0f, std::floor((pace - ahead.sinceChoice + kTimeSlack) / std::max(seconds, 1e-4f)));
+			const auto now = static_cast<std::size_t>(std::ceil(static_cast<float>(ahead.round.size() - ahead.tried) / framesLeft));
+			Game::Snapshot snapshot;
+			game.takeSnapshot(snapshot);
+			const HeldKeys keysDown = heldKeys;
+			const auto commandsHeld = heldCommands;
+			const auto pressedIn = pressedInState;
+			const std::set<KeyCode> computerDown = computerHeld;
+			const unsigned long synced = syncedStateChanges;
+			for (std::size_t each = 0; each < now && ahead.tried < ahead.round.size(); ++each, ++ahead.tried)
+			{
+				ahead.worth[ahead.tried] = tryOut(ahead.round[ahead.tried], pace - ahead.sinceChoice, far);
+				game.backTo(snapshot);
+				heldKeys = keysDown;
+				heldCommands = commandsHeld;
+				pressedInState = pressedIn;
+				computerHeld = computerDown;
+				syncedStateChanges = synced;
+			}
+		}
+
+		groundOf(ahead.been);
+
+		// This frame plays the plan.
+		ahead.chosen = choiceAt(ahead.plan, ahead.planTime);
+		ahead.planTime += seconds;
+		ahead.sinceChoice += seconds;
+
+		// Its pace is up and every try made: the best becomes the plan, the
+		// plan kept on when as good, else the first of the best.
+		if (ahead.sinceChoice + kTimeSlack < pace || ahead.tried < ahead.round.size()) { return; }
+		constexpr float kAsGood = 0.01f;
+		std::size_t best = 0;
+		for (std::size_t i = 1; i < ahead.worth.size(); ++i)
+		{
+			if (ahead.worth[i] > ahead.worth[best] + kAsGood) { best = i; }
+		}
+		if (computer->slip > 0.0f && ahead.worth.size() > 1)
+		{
+			std::mt19937 draw(static_cast<std::uint32_t>(ahead.tries));
+			if (fraction(draw) < computer->slip)
+			{
+				// A step worse: the best try that starts another way.
+				std::size_t next = best;
+				for (std::size_t i = 0; i < ahead.worth.size(); ++i)
+				{
+					if (ahead.round[i].front().choice == ahead.round[best].front().choice) { continue; }
+					if (next == best || ahead.worth[i] > ahead.worth[next]) { next = i; }
+				}
+				best = next;
+			}
+		}
+		ahead.plan = ahead.round[best];
+		ahead.planTime = 0.0f;
+		ahead.sinceChoice = 0.0f;
+		planRound(pace, far);
+	}
+
+	float Engine::tryOut(const Ahead::Try& keys, float first, float seconds)
+	{
+		const Computer& computer = *ahead.computer;
+		const float livesWeight = computer.weights[static_cast<std::size_t>(Measure::lives)].value_or(kLivesWeight);
+		const float scoreWeight = computer.weights[static_cast<std::size_t>(Measure::score)].value_or(kScoreWeight);
+		const float roamWeight = computer.weights[static_cast<std::size_t>(Measure::roam)].value_or(kRoamWeight);
+		std::set<std::pair<int, int>> ground;
+		const float livesBefore = game.livesNow();
+		const float scoreBefore = game.scoreNow();
+		const Name state = game.getCurrentState().name;
+
+		// Its own random numbers: what the game draws next is not known.
+		setRandomState(std::mt19937{ static_cast<std::uint32_t>(++ahead.tries * 2654435761u) });
+
+		trying = true;
+		float lostAt = -1.0f;
+		float time = 0.0f;
+		const int frames = static_cast<int>(std::lround((first + seconds) / kSixtieth));
+		for (int frame = 0; frame < frames; ++frame)
+		{
+			const std::size_t choice = time + kTimeSlack < first ? choiceAt(ahead.plan, ahead.planTime + time) : choiceAt(keys, time - first);
+			tryKeys = ahead.choices[choice];
+			step(kSixtieth);
+			time += kSixtieth;
+			if (roamWeight != 0.0f) { groundOf(ground); }
+			if (game.livesNow() < livesBefore) { lostAt = time; break; }
+			if (game.getCurrentState().name == state) { continue; }
+			// A state that takes a life (one shown dying) is one lost.
+			if (losing(game.goals(), game.getCurrentState().name)) { lostAt = time; }
+			break;
+		}
+		trying = false;
+		tryKeys.clear();
+
+		float worth = scoreWeight * (game.scoreNow() - scoreBefore);
+		worth += roamWeight * static_cast<float>(std::count_if(ground.begin(), ground.end(), [&](const auto& piece) { return !ahead.been.count(piece); }));
+		// A life lost counts the more, the sooner it goes.
+		if (lostAt >= 0.0f) { worth -= livesWeight * std::max(1.0f, livesBefore - game.livesNow()) * (2.0f - lostAt / (first + seconds)); }
+		return worth;
+	}
+}

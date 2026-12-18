@@ -34,19 +34,41 @@ namespace xge
 
 	PictureId Resources::own(Bitmap made)
 	{
-		return keep(std::make_shared<const Bitmap>(std::move(made)));
+		const PictureId kept = keep(std::make_shared<const Bitmap>(std::move(made)));
+		if (trying) { madeInTry.push_back(kept.index()); }
+		return kept;
 	}
 
 	void Resources::replace(PictureId owned, Bitmap made)
 	{
 		if (!owned) { return; }
+		noteChange(owned);
 		held(owned).bitmap = std::make_shared<const Bitmap>(std::move(made));
 		++held(owned).version;
 	}
 
 	void Resources::release(PictureId owned)
 	{
-		if (owned) { held(owned).bitmap.reset(); }
+		if (!owned) { return; }
+		noteChange(owned);
+		held(owned).bitmap.reset();
+	}
+
+	void Resources::noteChange(PictureId id)
+	{
+		if (trying) { changedInTry.emplace_back(id.index(), held(id)); }
+	}
+
+	void Resources::endTrying()
+	{
+		trying = false;
+		for (auto each = changedInTry.rbegin(); each != changedInTry.rend(); ++each)
+		{
+			pictures[each->first - 1] = each->second;
+		}
+		for (const std::uint32_t index : madeInTry) { pictures[index - 1].bitmap.reset(); }
+		changedInTry.clear();
+		madeInTry.clear();
 	}
 
 	std::size_t Resources::pictureCount() const noexcept

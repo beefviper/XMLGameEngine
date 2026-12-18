@@ -36,6 +36,7 @@ namespace xge
 		constexpr double kLook = 3.0;       // how far on a try is judged
 		constexpr int kWait = 10;           // seconds on the title before it plays
 		constexpr int kHalfSecond = 30;     // frames between looks at the game
+		constexpr std::size_t kFewKeys = 10;   // key changes in a demo that hardly moves
 
 		// How far a game got: half seconds in play before it ended, its
 		// lives, its score. More of each is better, in that order.
@@ -103,7 +104,39 @@ namespace xge
 				keys = playKeys(game);
 			}
 
-			// The demo, and how far its game got.
+			// The demo of the computer playing the first seat, looking ahead
+			// (Engine), and how far its game got played back.
+			std::pair<WrittenDemo, Seen> byComputer()
+			{
+				const auto seed = static_cast<unsigned int>(random() % 100000000u);
+				demoSeed = seed;
+				Game game{ data };
+				game.letComputerPlay(true);
+				Engine engine(game, WindowFactory::create(game.getWindowDesc(), WindowBackend::None), nullptr);
+				engine.recordComputer(true);
+				engine.record(seed);
+				const int frames = static_cast<int>(std::lround(kSeconds * 60.0));
+				const KeyCode start = keyCodeFromString("num1");
+				for (int frame = 0; frame < frames; ++frame)
+				{
+					if (frame == kHalfSecond) { engine.handleKeyPressed(start); }
+					if (frame == kHalfSecond + 4) { engine.handleKeyReleased(start); }
+					engine.input();
+					engine.update(kSixtieth);
+				}
+				WrittenDemo demo = engine.recorded();
+				demo.seconds = kSeconds;
+				std::set<std::string> down;
+				for (const DemoKey& key : demo.keys)
+				{
+					if (key.pressed) { down.insert(key.button); }
+					else { down.erase(key.button); }
+				}
+				for (const std::string& key : down) { demo.keys.push_back({ key, false, kSeconds }); }
+				return { demo, playOut(demo.keys, kSeconds) };
+			}
+
+			// The demo made by trying keys at random, and how far its game got.
 			std::pair<WrittenDemo, Seen> make(int tries, int budget)
 			{
 				WrittenDemo demo;
@@ -232,15 +265,20 @@ namespace xge
 						else { ++seen.play; }
 					}
 				}
+				// Lives and score as the game says (game/goals.h), else by
+				// their usual names.
+				const Goals& goals = game.goals();
 				for (const Object& object : game.getCurrentObjects())
 				{
 					if (!game.isShown(object)) { continue; }
 					for (const auto& [name, value] : object.variable)
 					{
-						if (name == "lives" || name == "left" || name == "balls" || name == "ships" || name == "men") { seen.lives += value; }
-						if (name == "score" || name == "points") { seen.score += value; }
+						if (goals.lives.empty() && (name == "lives" || name == "left" || name == "balls" || name == "ships" || name == "men")) { seen.lives += value; }
+						if (goals.score.empty() && (name == "score" || name == "points")) { seen.score += value; }
 					}
 				}
+				if (!goals.lives.empty()) { seen.lives = game.livesNow(); }
+				if (!goals.score.empty()) { seen.score = game.scoreNow(); }
 				return seen;
 			}
 		};
@@ -283,13 +321,21 @@ namespace xge
 			try
 			{
 				const GameData data = readGame(file, xml);
+				// The computer plays it; one whose game ends early, or that
+				// scores nothing or hardly moves, is made again by keys tried
+				// at random, the further of the two kept (the busier, for one
+				// that stood still).
 				Maker maker(data, name);
-				auto [demo, seen] = maker.make(6, 600);
-				// One that ends early is made again, looking harder.
-				if (seen.play < 2 * (static_cast<int>(kSeconds) - 5))
+				auto [demo, seen] = maker.byComputer();
+				const int nearEnd = 2 * (static_cast<int>(kSeconds) - 5);
+				const bool quiet = seen.score <= 0.0f || demo.keys.size() < kFewKeys;
+				for (const auto& [tries, budget] : { std::pair{ 6, 600 }, std::pair{ 20, 2500 } })
 				{
-					Maker harder(data, name);
-					if (auto again = harder.make(20, 2500); again.second > seen) { std::tie(demo, seen) = again; }
+					if (seen.play >= nearEnd && !quiet) { break; }
+					Maker tried(data, name);
+					auto again = tried.make(tries, budget);
+					if (again.second > seen || (quiet && again.second >= seen)) { std::tie(demo, seen) = again; }
+					if (seen.play >= nearEnd) { break; }
 				}
 
 				std::string text;

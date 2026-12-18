@@ -279,7 +279,9 @@ namespace xge
 		game.beginStep(seconds);
 
 		// The computer presses as a player would, by the time that passed;
-		// keys held go on adding by it too.
+		// keys held go on adding by it too. One that looks ahead first
+		// tries its choices (not while it is itself a try).
+		if (!trying) { lookAhead(seconds); }
 		playComputer(seconds);
 		playHeldKeys();
 
@@ -288,7 +290,9 @@ namespace xge
 		// A <condition> can change the state during updateObjects.
 		syncHeldKeysToState();
 
-		// Keys, collisions and conditions have all had their say.
+		// Keys, collisions and conditions have all had their say. A try is
+		// not heard, and keeps nothing.
+		if (trying) { return; }
 		playRequestedSounds();
 
 		// A new game: what the last one left to keep is written down (not
@@ -302,9 +306,14 @@ namespace xge
 
 	void Engine::record(void)
 	{
+		record(std::random_device{}());
+	}
+
+	void Engine::record(unsigned int seed)
+	{
 		recordedSoFar = WrittenDemo{};
 		recordedSoFar.recorded = true;
-		recordedSoFar.seed = std::random_device{}();
+		recordedSoFar.seed = seed;
 		setRandomState(std::mt19937{ recordedSoFar.seed });
 		game.resetAll();
 		recording = true;
@@ -443,7 +452,9 @@ namespace xge
 	void Engine::playComputer(float seconds)
 	{
 		std::set<KeyCode> taps;
-		const std::set<KeyCode> wanted = game.computerButtons(taps, seconds);
+		std::set<KeyCode> wanted = game.computerButtons(taps, seconds);
+		if (trying) { wanted.insert(tryKeys.begin(), tryKeys.end()); }
+		else if (ahead.computer && !ahead.choices.empty()) { wanted.insert(ahead.choices[ahead.chosen].begin(), ahead.choices[ahead.chosen].end()); }
 		computerPressing = true;
 		game.players().pressingForComputer(true);
 		for (const KeyCode key : computerHeld)
@@ -469,7 +480,7 @@ namespace xge
 	{
 		const auto index = static_cast<std::size_t>(key);
 
-		if (recording && !demoPlaying && !computerPressing)
+		if (recording && !demoPlaying && !trying && (!computerPressing || recordsComputer))
 		{
 			recordedSoFar.keys.push_back({ keyCodeToString(key), true, recordedSoFar.seconds });
 		}
@@ -509,7 +520,7 @@ namespace xge
 		const auto index = static_cast<std::size_t>(key);
 
 		const bool wasDown = heldKeys.isDown(key);
-		if (recording && !demoPlaying && !computerPressing && wasDown)
+		if (recording && !demoPlaying && !trying && (!computerPressing || recordsComputer) && wasDown)
 		{
 			recordedSoFar.keys.push_back({ keyCodeToString(key), false, recordedSoFar.seconds });
 		}

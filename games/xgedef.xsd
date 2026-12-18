@@ -3061,7 +3061,7 @@
       <xs:element name="condition" type="computerConditionType" />
       <xs:element name="think">
         <xs:annotation>
-          <xs:documentation>a computer with &lt;rules&gt; playing all the time this &lt;computer&gt; plays: its rules, as if written here</xs:documentation>
+          <xs:documentation>a computer playing all the time this &lt;computer&gt; plays: one with &lt;rules&gt; is its rules, as if written here; any other plays by trying its choices on a copy of the game, a few seconds on</xs:documentation>
         </xs:annotation>
         <xs:complexType>
           <xs:attribute name="computer" type="xs:NMTOKEN" use="required" />
@@ -4189,6 +4189,15 @@
                     <xs:element name="tricks" type="xs:decimal" minOccurs="0">
                       <xs:annotation><xs:documentation>tricks taken, by a card player: more than 0 takes them, less keeps out of them and sheds the points they count</xs:documentation></xs:annotation>
                     </xs:element>
+                    <xs:element name="lives" type="xs:decimal" minOccurs="0">
+                      <xs:annotation><xs:documentation>lives kept, by a computer looking ahead: the numbers taken away that a condition ends play on when they run low (100)</xs:documentation></xs:annotation>
+                    </xs:element>
+                    <xs:element name="score" type="xs:decimal" minOccurs="0">
+                      <xs:annotation><xs:documentation>points scored, by a computer looking ahead: the numbers only ever added to and shown in a text, less those of what other seats' keys move (1)</xs:documentation></xs:annotation>
+                    </xs:element>
+                    <xs:element name="roam" type="xs:decimal" minOccurs="0">
+                      <xs:annotation><xs:documentation>new ground, by a computer looking ahead: each sixteenth of the window across and down that what its keys move has not been on since the state began (0.5)</xs:documentation></xs:annotation>
+                    </xs:element>
                           <xs:element name="worth" minOccurs="0" maxOccurs="unbounded">
                             <xs:annotation><xs:documentation>worth: what a piece showing the look sprite= counts for in pieces</xs:documentation></xs:annotation>
                             <xs:complexType>
@@ -4218,8 +4227,11 @@
                     <xs:element name="lookahead" minOccurs="0">
                       <xs:complexType>
                         <xs:sequence>
-                          <xs:element name="depth" type="xs:positiveInteger">
-                            <xs:annotation><xs:documentation>depth: moves looked ahead, each side's in turn (1 to 9; 4 when left out)</xs:documentation></xs:annotation>
+                          <xs:element name="depth" type="xs:positiveInteger" minOccurs="0">
+                            <xs:annotation><xs:documentation>depth: moves looked ahead on a board, each side's in turn (1 to 9; 4 when left out)</xs:documentation></xs:annotation>
+                          </xs:element>
+                          <xs:element name="seconds" type="xs:decimal" minOccurs="0">
+                            <xs:annotation><xs:documentation>seconds: how far on a computer playing any game tries each of its choices (more than 0, at most 10; 2 when left out)</xs:documentation></xs:annotation>
                           </xs:element>
                         </xs:sequence>
                       </xs:complexType>

@@ -18,6 +18,8 @@
   <xsl:template name="trim">
     <xsl:param name="text" />
     <xsl:choose>
+      <!-- all spaces (a long list's indents): nothing, without a call a character -->
+      <xsl:when test="normalize-space($text) = ''" />
       <xsl:when test="$text != '' and contains($spaces, substring($text, 1, 1))">
         <xsl:call-template name="trim">
           <xsl:with-param name="text" select="substring($text, 2)" />

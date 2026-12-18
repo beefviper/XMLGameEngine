@@ -193,11 +193,13 @@ int main(int argc, char* argv[])
 		// no window (the engine draws text and reads image files itself).
 		xge::Game game{ xge::readGame(filename, options.xml) };
 		game.printGame();
+		game.letComputerPlay(options.computer);
 
 		xge::Engine engine(game, options.window, options.audio);
 		engine.keepIn(xge::keptFileFor(filename).string());
 		if (options.record)
 		{
+			engine.recordComputer(options.computer);
 			engine.record();
 		}
 		if (!options.keys.empty())

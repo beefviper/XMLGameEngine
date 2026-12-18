@@ -56,6 +56,22 @@ namespace xge
 		// A new game, or a player's turn, starts quiet: every loop stops.
 		void stopLoops() noexcept { looped.clear(); }
 
+		// What is asked for and looping, kept while a computer tries a
+		// move (Game::Snapshot) and put back after.
+		struct Asked
+		{
+			std::vector<std::string> requested;
+			std::vector<std::string> silenced;
+			std::set<std::string> looped;
+		};
+		Asked asked() const { return { requested, silenced, looped }; }
+		void askAgain(const Asked& as)
+		{
+			requested = as.requested;
+			silenced = as.silenced;
+			looped = as.looped;
+		}
+
 	private:
 		const Game& game;
 		std::vector<std::string> requested;

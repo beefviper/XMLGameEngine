@@ -3473,7 +3473,13 @@ namespace xge
 					if (seat != "1" && seat != "2" && seat != "3" && seat != "4") { fail(where + " > <computer>", "seat=\"" + seat + "\": a seat is 1 to 4"); }
 					writtenState.computerSeat = seat[0] - '0';
 				}
-				readConditions(*computer, where + " > <computer>", writtenState.computer);
+				// A <think> straight in it is a computer that plays by
+				// looking ahead (withComputers leaves only those here).
+				for (std::unique_ptr<XmlNode> child = computer->getFirstChild(); child != nullptr; child = child->getNextSibling())
+				{
+					if (child->getName() == "think") { writtenState.computerPlays = child->getAttribute("computer"); }
+					else { readCondition(*child, where + " > <computer>", writtenState.computer); }
+				}
 				// Every one that holds holds its buttons, so one holding conditions has no "otherwise".
 				const std::function<void(const std::vector<WrittenCondition>&)> plain = [&](const std::vector<WrittenCondition>& list)
 				{
@@ -3845,7 +3851,7 @@ namespace xge
 						if (partName == "strategy")
 						{
 							const auto measure = std::find(kMeasureNames.begin(), kMeasureNames.end(), tag);
-							if (measure == kMeasureNames.end()) { fail(childAt, "is no measure of a board"); }
+							if (measure == kMeasureNames.end()) { fail(childAt, "is no measure a computer takes"); }
 							computer.weights[static_cast<std::size_t>(measure - kMeasureNames.begin())] = readPlainNumber(*child, childAt);
 							continue;
 						}
@@ -3854,6 +3860,12 @@ namespace xge
 						{
 							if (!(number >= 1.0f && number <= 9.0f) || number != std::floor(number)) { fail(childAt, "is " + formatDisplayNumber(number) + "; expected a whole number from 1 to 9"); }
 							computer.depth = static_cast<int>(number);
+							continue;
+						}
+						if (partName == "lookahead" && tag == "seconds")
+						{
+							if (!(number > 0.0f && number <= 10.0f)) { fail(childAt, "is " + formatDisplayNumber(number) + "; expected seconds, more than 0 and at most 10"); }
+							computer.seconds = number;
 							continue;
 						}
 						if (partName == "manner")

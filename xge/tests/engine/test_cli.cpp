@@ -267,6 +267,19 @@ TEST_CASE("make-demo takes any number of games, and nothing else that plays", "[
 	CHECK(usageText().find("--make-demo") != std::string::npos);
 }
 
+TEST_CASE("computer gives the first seat to the computer, in a game that is played", "[cli][computer]")
+{
+	CHECK_FALSE(parseCommandLine({ "brickbat" }).computer);
+	CHECK(parseCommandLine({ "brickbat", "--computer" }).computer);
+	CHECK(parseCommandLine({ "brickbat", "--computer", "--frames", "600" }).computer);
+	CHECK(parseCommandLine({ "brickbat", "--computer", "--record" }).record);
+	CHECK_THROWS_AS(parseCommandLine({ "brickbat", "--computer", "--computer" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "brickbat", "--computer", "--check" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "--computer", "--make-demo" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "brickbat", "--computer", "--generate", "engine-cpp" }), CliError);
+	CHECK(usageText().find("--computer") != std::string::npos);
+}
+
 TEST_CASE("check takes any number of games, and nothing that plays", "[cli][check]")
 {
 	CHECK_FALSE(parseCommandLine({ "volley" }).check);

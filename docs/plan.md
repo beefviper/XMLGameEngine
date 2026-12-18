@@ -23,7 +23,7 @@ One task at a time, top to bottom, toward 1.0 as [the vision](designs/01-vision.
 | [V3](#v3-a-language-version-on-every-game) | A language version on every game, and the first upgrade stylesheet: on hold, the author is not sure about versions yet | M |
 | [V4](#v4-the-genres-still-missing) | The genres version 1 still misses, a new original game each | L, in steps |
 | [C1](#c1-computer-players-described-in-the-file) | Computer players described in the file: done, steps 1 to 5 | L, done |
-| [C2](#c2-a-computer-that-plays-any-game) | A computer that plays any game, as opponent or main player, for tests and demos; the author picks the shape | L, in steps |
+| [C2](#c2-a-computer-that-plays-any-game) | A computer that plays any game, as opponent or main player, for tests and demos: done, steps 1 to 3 | L, done |
 | [V5](#v5-attract-mode-in-the-shipped-games) | Attract mode in the shipped games: done | M, done |
 | [V6](#v6-a-first-game-guide) | A guide that walks through writing a first game | M |
 | [V7](#v7-the-release) | The release: suites green, master, a tag | S |
@@ -106,15 +106,16 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
 
 - **Why** (the author, 2026-12-18). A computer should be able to play any game, as the opponent or as the main player: for testing, and for good demos. Today only boards, cards, dice and games with written `<rules>` have one; an arcade game's player has none, and `xgecli --make-demo` plays by random tries with a search outside the game.
 - **Steps:**
-  - [ ] **1. The shape, the author picks (M).** A proposal: what a computer of any game sees (positions, live numbers, what the conditions test), what it wants (the goals already inferred from a game's conditions: score up, lives kept, the state that ends it not reached), how it looks ahead (copies of the game played on, as `--make-demo` does), and how a game names it (a `<computer>` with a seat, seat 1 included).
-  - [ ] **2. One arcade game as the proof (M).**
-  - [ ] **3. `--make-demo` and the long tests on it (M).**
+  - [x] **1. The shape (M).** The author agreed: goals read from how the game is written (lives kept, score raised, losing states not reached), a snapshot of the whole game played on a couple of seconds for each plan of held keys, the knobs in a named computer (`<lives>`, `<score>`, `<roam>`, `<lookahead><seconds>`, `<manner><pace>`), taken by a bare `<think computer>` in a state's `<computer seat>` ([looking ahead](reference/states.md#looking-ahead)).
+  - [x] **2. One arcade game as the proof (M).** Brickbat names one; it plays four minutes without losing a ball. `xgecli --computer` gives it the first seat in any game.
+  - [x] **3. `--make-demo` and the long tests on it (M).** `--make-demo` lets the computer play first and keeps the random tries only where they did better; a long test plays Brickbat for a minute.
+  - **Left for later** (not steps): it plays at about a third of real time, so live play needs it cheaper (fewer tries, a thread); puzzles and games scored by reaching a place (Lily Run, Capsules) need goals it does not read yet (a place to reach, a line to make); a title key to watch the computer; `<knows>`; `windows-cpp` and `web-js` leave it out.
 
 ### V5. Attract mode in the shipped games
 
 - **Why.** Attract mode (`<demo>`, `xgecli --record`) is built and tested, but no shipped game has a demo, so the title screens of the arcade games stand still, and four words are kept only for it.
 - **Steps.**
-  - [x] **1. Who records (S).** The author: a computer plays them. `xgecli --make-demo` plays a game with no window a second at a time, keeping a try that loses no life a few seconds on and backing up when none does, and writes the keys as the game's `<demo>`.
+  - [x] **1. Who records (S).** The author: a computer plays them. `xgecli --make-demo` lets the game's computer play it ([C2](#c2-a-computer-that-plays-any-game)), falling back on random tries a second at a time, and writes the keys as the game's `<demo>`.
   - [x] **2. The demos (M).** The 52 arcade games each have a thirty-second demo, played by their title after ten seconds. A long test plays each through, at least 25 seconds before the game ends; `demo`, `press`, `release`, `seed` left `kUnused`. Left: `windows-cpp` and `web-js` leave the attract mode out (`prepare.xsl`); a demo by hand (`--record`) where the author wants a better one.
 
 ### V6. A first-game guide

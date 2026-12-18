@@ -19,6 +19,7 @@
 #include "game/holders.h"
 #include "game/players.h"
 #include "game/sounds.h"
+#include "game/goals.h"
 
 #include <functional>
 #include <iostream>
@@ -34,6 +35,7 @@
 #include <deque>
 #include <memory>
 #include <optional>
+#include <random>
 #include <tuple>
 #include <assert.h>
 
@@ -466,6 +468,27 @@ namespace xge
 		void beginStep(float seconds) noexcept { stepSeconds = seconds; }
 		float stepTime() const noexcept { return stepSeconds; }
 
+		// All a frame of play changes, so a computer can try a move on the
+		// game and put it back as it was (engine/ahead.cpp). While it is
+		// taken, pictures cut or made are noted, and backTo puts them back too.
+		struct Snapshot;
+		void takeSnapshot(Snapshot& into);
+		void backTo(const Snapshot& from);
+
+		// What the game wants of its player, worked out from the file once
+		// (game/goals.h), and the lives and score it has now, added up.
+		const Goals& goals();
+		float livesNow();
+		float scoreNow();
+
+		// The <computers> entry a state's <computer> plays the game as,
+		// looking ahead, while no person has its seat; null for none. With
+		// computerPlaysAll (xgecli --computer), the computer has the first
+		// seat: it plays every state, as written there or as one with no
+		// <computers> entry would.
+		const Computer* computerPlaying();
+		void letComputerPlay(bool all) noexcept { computerPlaysAll = all; }
+
 		// The game's recorded <demo> (WrittenDemo::recorded false for none).
 		const WrittenDemo& getDemo(void) const noexcept { return demo; }
 
@@ -483,7 +506,7 @@ namespace xge
 		// computer's. One until a title says otherwise. A players group
 		// member's live `person` says whether its seat is a person's.
 		void seatPeople(int count);
-		bool personSeat(int seat) const noexcept { return seat <= people; }
+		bool personSeat(int seat) const noexcept { return seat <= people && !(computerPlaysAll && seat == 1); }
 		// Whether a press of `key` counts now, from a person or (byComputer)
 		// from the computer: a key in a seat is that seat's player's alone;
 		// in several (a seat from= another), the seat of the players group
@@ -711,6 +734,10 @@ namespace xge
 		std::vector<WrittenPath> writtenPaths;
 		std::vector<Patterns> patterns;
 		std::vector<Computer> computers;
+		std::optional<Goals> inferred;
+		bool computerPlaysAll = false;
+		Computer anyComputer;
+		float totalOf(const std::vector<std::string>& names);
 		std::map<std::string, Path> paths;
 		std::stack<State> currentState;
 		unsigned long stateChanges = 0;
@@ -911,5 +938,35 @@ namespace xge
 		// A named object timer's time left, whole seconds rounded up (0 once
 		// it has gone off), into the object's number of that name.
 		void showTimeLeft(Object& object, const Timer& timer, const Timer::Clock& clock);
+	};
+
+	struct Game::Snapshot
+	{
+		std::vector<Object> objects;
+		Parts parts;
+		std::deque<Object> spawned;
+		std::map<Name, std::size_t> spawnTurns;
+		std::map<std::string, float> variables;
+		std::map<std::string, float> objectVariables;
+		std::stack<State> states;
+		unsigned long stateChanges{};
+		unsigned long sceneChanges{};
+		std::unordered_map<Name, std::vector<Timer>> stateTimers;
+		std::unordered_map<Name, Name> currentScenes;
+		std::unordered_map<Name, std::vector<Timer>> sceneTimers;
+		std::vector<Turn> turns;
+		std::size_t turn{};
+		bool turnHandedOver{};
+		unsigned long resets{};
+		bool demoAsked{};
+		bool fullscreenAsked{};
+		int people{};
+		char typedLetter{};
+		RulePace rulePace;
+		bool takeOwed{};
+		float itemWait{};
+		bool itemTurnBegun{};
+		Sounds::Asked sounds;
+		std::mt19937 random;
 	};
 }

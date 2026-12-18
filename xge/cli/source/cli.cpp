@@ -178,6 +178,7 @@ namespace xge
 			if (arg == "--output") return 'o';
 			if (arg == "--record") return 'r';
 			if (arg == "--make-demo") return 'm';
+			if (arg == "--computer") return 'C';
 			if (arg == "--check")  return 'c';
 			if (arg == "--frames") return 'f';
 			if (arg == "--framerate") return 'F';
@@ -193,7 +194,7 @@ namespace xge
 
 		bool takesValue(char key)
 		{
-			return key != 'h' && key != 'r' && key != 'c' && key != 'm';
+			return key != 'h' && key != 'r' && key != 'c' && key != 'm' && key != 'C';
 		}
 
 		std::string optionName(char key)
@@ -415,6 +416,15 @@ namespace xge
 				options.check = true;
 				continue;
 			}
+			if (match.key == 'C')
+			{
+				if (options.computer)
+				{
+					throw CliError("--computer was given more than once");
+				}
+				options.computer = true;
+				continue;
+			}
 			if (match.key == 'm')
 			{
 				if (options.makeDemo)
@@ -462,6 +472,10 @@ namespace xge
 		if (options.games.size() > 1 && !options.check && !options.makeDemo)
 		{
 			throw CliError("more than one game given ('" + options.games[0] + "' and '" + options.games[1] + "'); only --check and --make-demo take several");
+		}
+		if (options.computer && (options.check || haveGenerate || options.makeDemo))
+		{
+			throw CliError("--computer plays the game; it does not go with --check, --generate or --make-demo");
 		}
 		if (options.makeDemo && (options.check || options.record || haveGenerate || haveFrames || haveWindow || haveAudio || options.seed || !options.keys.empty()))
 		{
@@ -618,6 +632,8 @@ namespace xge
 			"  --make-demo          make the games' <demo>s (several, or none for every game\n"
 			"                       with one) by playing them with no window, and give each\n"
 			"                       title a timer that plays its demo after ten seconds\n"
+			"  --computer           the computer plays the first seat, looking ahead (a\n"
+			"                       state's <computer> says how, if it names one)\n"
 			"  --check              load the games given (several, or none for every game in\n"
 			"                       games/descriptions/) and print ok or what is wrong with\n"
 			"                       each; exits 1 if any is wrong\n"
@@ -726,6 +742,7 @@ namespace xge
 		try
 		{
 			Game game{ readGame(file, options.xml) };
+			game.letComputerPlay(options.computer);
 			// With --picture the frame is drawn by the engine into one image,
 			// still with no window; it is drawn once, at the end.
 			std::unique_ptr<Window> window;

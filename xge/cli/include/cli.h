@@ -54,6 +54,9 @@ namespace xge
 		// and give its title a timer that plays it (makeDemos, demos.h).
 		bool makeDemo = false;
 
+		// --computer: the computer plays the first seat (Game::letComputerPlay).
+		bool computer = false;
+
 		// --check: load each game (`games`; none given, every one in
 		// games/descriptions/) as for play, print ok or what is wrong, and
 		// play nothing (checkGames).
@@ -112,6 +115,7 @@ namespace xge
 	//   --record               play and write what was played into the game
 	//                          file as its <demo>, for its attract mode
 	//   --make-demo            make the games' <demo>s by playing them, no window
+	//   --computer             the computer plays the first seat
 	//   --frames 600           play that many frames with no window and no
 	//                          sound, then stop
 	//   --seed 1               the random numbers start from this seed

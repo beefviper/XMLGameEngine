@@ -84,6 +84,7 @@ namespace xge
 		int computerSeat{ 0 }; // <computer seat="2">; 0: it plays always
 		// The computer with <rules> whose <manner> paces it (see withComputers).
 		std::string computerPaced;
+		std::string computerPlays; // <computer><think computer="..." />: a computer that plays by looking ahead
 
 		// <starts>: what is done when it begins and on a full reset, where
 		// each held member starts (placed by load/expr.cpp).
@@ -154,6 +155,7 @@ namespace xge
 		int computerSeat{ 0 };
 		// The <computers> entry whose <manner> paces its presses; none: unpaced.
 		Name computerPaced;
+		Name computerPlays;
 
 		// The states drawn still underneath it (WrittenState::showStates).
 		std::vector<Name> showStates;

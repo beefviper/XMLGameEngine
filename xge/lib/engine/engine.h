@@ -52,12 +52,16 @@ namespace xge
 		void setFramerate(int framesASecond) noexcept { mostFrames = framesASecond; }
 
 		// Records the game being played, for its attract mode: a new game
-		// starts now, with random numbers drawn from a seed picked here, and
-		// every key pressed and let go from now on is noted with the frame it
-		// happened in. recorded() is what was played so far, as a <demo>
-		// (xgecli --record writes it into the game file when it closes).
+		// starts now, with random numbers drawn from a seed picked here (or
+		// given), and every key pressed and let go from now on is noted with
+		// the frame it happened in. recorded() is what was played so far, as
+		// a <demo> (xgecli --record writes it into the game file when it closes).
 		void record(void);
+		void record(unsigned int seed);
 		WrittenDemo recorded(void) const;
+		// The computer's presses are recorded too (xgecli --make-demo,
+		// which records a computer playing).
+		void recordComputer(bool also) noexcept { recordsComputer = also; }
 
 		// Plays a recording's keys back (xgecli --keys): a new game starts
 		// now from the recording's seed, as record() started the one it was
@@ -215,6 +219,46 @@ namespace xge
 		std::set<KeyCode> computerHeld;
 		bool computerPressing = false;
 		void playComputer(float seconds);
+
+		// A computer that plays the game by looking ahead (engine/ahead.cpp):
+		// each `pace` it holds the keys of its best choice, found by trying
+		// every choice on the game a few seconds on, a few tries a frame,
+		// and putting the game back after each.
+		struct Ahead
+		{
+			const Computer* computer{ nullptr };
+			unsigned long keysOf{ ~0ul };            // the state change its choices were found in
+			std::vector<std::set<KeyCode>> choices;  // the first holds no keys
+			std::size_t chosen{ 0 };                 // the choice it holds now
+			// A try: choices, each held until its seconds (the last on and
+			// on). The best of a round's tries is the plan it plays next.
+			// Each try plays the plan up to the round's end, then its own.
+			struct Hold
+			{
+				std::size_t choice{ 0 };
+				float until{ 0.0f };
+			};
+			using Try = std::vector<Hold>;
+			std::vector<Try> round;
+			std::vector<float> worth;                // each try's of the round
+			std::size_t tried{ 0 };
+			Try plan;
+			float planTime{ 0.0f };                  // seconds into the plan
+			std::vector<Name> movers;                // what its keys move
+			std::set<std::pair<int, int>> been;      // the ground they have covered, by sixteenths of the window
+			float sinceChoice{ 0.0f };
+			unsigned long tries{ 0 };                // every try made, for its random numbers
+		};
+		Ahead ahead;
+		bool trying = false;
+		std::set<KeyCode> tryKeys;
+		bool recordsComputer = false;
+		void lookAhead(float seconds);
+		void findChoices(void);
+		void planRound(float pace, float far);
+		static std::size_t choiceAt(const Ahead::Try& keys, float time);
+		float tryOut(const Ahead::Try& keys, float pace, float seconds);
+		void groundOf(std::set<std::pair<int, int>>& into);
 
 		// Recording (record()): its seed, the time played since, and the keys.
 		bool recording = false;

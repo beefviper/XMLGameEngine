@@ -170,6 +170,8 @@
   <file>lib/play/executor.cpp</file>
   <file>lib/game/game.h</file>
   <file>lib/game/game.cpp</file>
+  <file>lib/game/goals.cpp</file>
+  <file>lib/game/goals.h</file>
   <file>lib/game/cells.cpp</file>
   <file>lib/game/routes.cpp</file>
   <file>lib/game/think.cpp</file>
@@ -190,5 +192,6 @@
   <file>lib/window/sfml.h</file>
   <file>lib/window/sfml.cpp</file>
   <file>lib/engine/engine.h</file>
+  <file>lib/engine/ahead.cpp</file>
   <file>lib/engine/engine.cpp</file>
 </engine>

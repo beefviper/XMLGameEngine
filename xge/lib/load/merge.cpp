@@ -354,6 +354,7 @@ namespace xge
 		{
 			ElementPtr rules;
 			std::map<std::string, std::string> manner;
+			bool searches = false;
 		};
 		std::map<std::string, Written> computers;
 		for (const ElementPtr& child : game->children)
@@ -371,6 +372,10 @@ namespace xge
 				for (const ElementPtr& part : computer->children)
 				{
 					if (part->name == "rules") { written.rules = part; }
+					if (part->name == "lookahead")
+					{
+						for (const ElementPtr& each : part->children) { written.searches = written.searches || each->name == "depth"; }
+					}
 					if (part->name != "manner") { continue; }
 					for (const ElementPtr& each : part->children) { written.manner[each->name] = each->text; }
 				}
@@ -418,9 +423,13 @@ namespace xge
 			for (const ElementPtr& child : block->children)
 			{
 				const auto found = child->name == "think" ? computers.find(child->attribute("computer")) : computers.end();
-				if (child->name == "think" && (found == computers.end() || !found->second.rules))
+				if (child->name == "think" && found == computers.end())
 				{
-					fail("<computer> > <think computer=\"" + child->attribute("computer") + "\">", "straight in a state's <computer>, a <think> names a computer with <rules>; one that searches goes in a <condition>");
+					fail("<computer> > <think computer=\"" + child->attribute("computer") + "\">", "names no computer of the <computers>");
+				}
+				if (child->name == "think" && found != computers.end() && found->second.searches && !found->second.rules)
+				{
+					fail("<computer> > <think computer=\"" + child->attribute("computer") + "\">", "straight in a state's <computer>, a <think> names a computer with <rules> or one that looks ahead in <seconds>; one that searches to a <depth> goes in a <condition>");
 				}
 			}
 			const ElementPtr walked = walk(block);
