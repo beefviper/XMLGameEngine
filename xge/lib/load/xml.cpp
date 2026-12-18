@@ -12,6 +12,7 @@
 #include "verbs/verb.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cctype>
 #include <cstdlib>
 #include <functional>
@@ -3785,6 +3786,79 @@ namespace xge
 			}
 		}
 
+		// <computers> (optional): how computer players play, each taken by a
+		// <think computer="...">; one with from= starts as a copy of an
+		// earlier one and changes what it writes.
+		void readComputers(const Children& top, std::vector<Computer>& computers)
+		{
+			const XmlNode* list = top.find("computers");
+			if (!list) { return; }
+			for (std::unique_ptr<XmlNode> node = list->getFirstChild(); node != nullptr; node = node->getNextSibling())
+			{
+				if (node->getName() != "computer") { continue; }
+				const std::string name = node->getAttribute("name");
+				const std::string here = "<computers> > <computer name=\"" + name + "\">";
+				if (std::any_of(computers.begin(), computers.end(), [&](const Computer& each) { return each.name == name; }))
+				{
+					fail("<computers>", "two computers are called '" + name + "'");
+				}
+				Computer computer;
+				if (const std::string from = node->getAttribute("from"); !from.empty())
+				{
+					const auto base = std::find_if(computers.begin(), computers.end(), [&](const Computer& each) { return each.name == from; });
+					if (base == computers.end()) { fail(here, "from=\"" + from + "\" names no computer written before it"); }
+					computer = *base;
+				}
+				computer.name = name;
+				for (std::unique_ptr<XmlNode> part = node->getFirstChild(); part != nullptr; part = part->getNextSibling())
+				{
+					const std::string partName = part->getName();
+					const std::string at = here + " > <" + partName + ">";
+					for (std::unique_ptr<XmlNode> child = part->getFirstChild(); child != nullptr; child = child->getNextSibling())
+					{
+						const std::string tag = child->getName();
+						const std::string childAt = at + " > <" + tag + ">";
+						if (partName == "strategy" && tag == "worth")
+						{
+							const std::string look = requireAttribute(*child, "sprite", childAt);
+							const float worth = readPlainNumber(*child, childAt);
+							const auto same = std::find_if(computer.worths.begin(), computer.worths.end(), [&](const auto& each) { return each.first == look; });
+							if (same != computer.worths.end()) { same->second = worth; }
+							else { computer.worths.emplace_back(look, worth); }
+							continue;
+						}
+						if (partName == "strategy")
+						{
+							const auto measure = std::find(kMeasureNames.begin(), kMeasureNames.end(), tag);
+							if (measure == kMeasureNames.end()) { fail(childAt, "is no measure of a board"); }
+							computer.weights[static_cast<std::size_t>(measure - kMeasureNames.begin())] = readPlainNumber(*child, childAt);
+							continue;
+						}
+						const float number = readPlainNumber(*child, childAt);
+						if (partName == "lookahead" && tag == "depth")
+						{
+							if (!(number >= 1.0f && number <= 9.0f) || number != std::floor(number)) { fail(childAt, "is " + formatDisplayNumber(number) + "; expected a whole number from 1 to 9"); }
+							computer.depth = static_cast<int>(number);
+							continue;
+						}
+						if (partName == "manner")
+						{
+							if (tag == "slip" && !(number >= 0.0f && number <= 1.0f)) { fail(childAt, "is " + formatDisplayNumber(number) + "; expected a chance from 0 to 1"); }
+							if (number < 0.0f) { fail(childAt, "is " + formatDisplayNumber(number) + "; expected seconds, 0 or more"); }
+							if (tag == "pause") { computer.pause = number; }
+							else if (tag == "pace") { computer.pace = number; }
+							else if (tag == "beat") { computer.beat = number; }
+							else if (tag == "slip") { computer.slip = number; }
+							else { fail(childAt, "is not part of a <manner>"); }
+							continue;
+						}
+						fail(childAt, "is not part of a <" + partName + ">");
+					}
+				}
+				computers.push_back(std::move(computer));
+			}
+		}
+
 		// The states, each read with what it takes from the pieces.
 		void readStates(const XmlNode& states, std::vector<WrittenState>& writtenStates, Kit& kit, const std::set<std::string>& gameNames)
 		{
@@ -3870,6 +3944,7 @@ namespace xge
 		readStyles(top, writtenStyles);
 		readSheets(top, writtenSheets);
 		readPatterns(top, writtenPatterns);
+		readComputers(top, data.computers);
 
 		// load the pieces, the top-level <objects>: written once, in play
 		// only where something takes them (load/merge)

@@ -916,6 +916,7 @@ namespace xge
 		int depth{ 4 };
 		std::vector<std::pair<std::string, float>> worths;
 		bool avoid{ false };   // <avoid />: a card player that keeps out of tricks
+		Name computer;         // computer=: the <computers> entry it plays as
 	};
 
 	struct WrittenCommand;
@@ -1259,6 +1260,7 @@ namespace xge
 	struct WrittenThink
 	{
 		std::string button;
+		std::string computer;
 		std::optional<WrittenValue> depth;
 		bool avoid{ false };
 		std::vector<std::pair<std::string, float>> worths;

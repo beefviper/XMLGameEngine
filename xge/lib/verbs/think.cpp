@@ -22,6 +22,7 @@ namespace xge
 		const std::string here = where + " > <think>";
 		WrittenThink& think = command.own.emplace<WrittenThink>();
 		think.button = requireAttribute(node, "button", here);
+		think.computer = node.getAttribute("computer");
 		for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child != nullptr; child = child->getNextSibling())
 		{
 			const std::string tag = child->getName();
@@ -34,6 +35,10 @@ namespace xge
 			const float worth = std::strtof(text.c_str(), &end);
 			if (text.empty() || end != text.c_str() + text.size()) { fail(here + " > <worth sprite=\"" + look + "\">", "is \"" + text + "\"; expected a number"); }
 			think.worths.emplace_back(look, worth);
+		}
+		if (!think.computer.empty() && (think.depth || !think.worths.empty()))
+		{
+			fail(here, "computer=\"" + think.computer + "\" says how far it looks and what pieces are worth: no <depth> or <worth> here too");
 		}
 	}
 
@@ -51,13 +56,14 @@ namespace xge
 		{
 			throw std::runtime_error("<think> looks " + formatDisplayNumber(depth) + " moves ahead; expected a whole number from 1 to 9");
 		}
-		return CmdThink{ written.objClass, written.object, button, static_cast<int>(depth), own.worths, own.avoid };
+		return CmdThink{ written.objClass, written.object, button, static_cast<int>(depth), own.worths, own.avoid, Name::of(own.computer) };
 	}
 
 	static void printThink(std::ostream& o, const CmdThink& think)
 	{
 		o << "think(" << think.objClass << ", " << think.picker << ", " << keyCodeToString(think.button) << ", " << think.depth;
 		for (const auto& [look, worth] : think.worths) { o << ", " << look << "=" << worth; }
+		if (!think.computer.empty()) { o << ", computer=" << think.computer; }
 		o << ")";
 	}
 

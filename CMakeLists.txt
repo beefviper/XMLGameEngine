@@ -126,6 +126,7 @@ set(ENGINE_HEADERS
 	"xge/lib/xml/document.h"
 	"xge/lib/xml/tree.h"
 	"xge/lib/load/xsd.h"
+	"xge/lib/game/computer.h"
 	"xge/lib/game/data.h"
 	"xge/lib/load/expr.h"
 	"xge/lib/load/check.h"

@@ -60,7 +60,7 @@ The file holds every decision; the engine gives measures and keys.
 
 ### What a board is worth
 
-One measure is used, chosen by what the board has, in this order; they are never added together.
+With no `<strategy>`, one measure (with its helpers) is suggested by what the board has, in this order. A `<strategy>` names any of them with a weight, added together.
 
 | Measure | Used when | Worth | Hidden constants | Games |
 |---|---|---|---|---|
@@ -70,7 +70,7 @@ One measure is used, chosen by what the board has, in this order; they are never
 | Claims | a `<close>` in the moves | one per box claimed | | Dots and Boxes |
 | Pieces | otherwise | each piece 1, or its look's `<worth>` | 1 | Checkers (king 3), Crownfall (crown 100), Reversi, Foxfold |
 
-No measure counts mobility, safety, the centre (but for chains) or tempo. Tic-Tac-Toe's two levels are two depths.
+Before named computers, no measure counted mobility, safety, the centre (but for chains) or tempo. Tic-Tac-Toe's two levels are two depths.
 
 ### Routes and dice
 
@@ -98,4 +98,10 @@ Backgammon does not search. `routePlan` tries every way to play the turn's dice 
 6. **Pacing** is said three ways.
 7. **Writing out** (`windows-cpp`, `web-js`): the searched games are skipped, since the search carries the engine's table. A search said in the file is a small negamax plus the named measures, which a written-out game could carry as plain code.
 
-The words that follow from this are C1 step 2.
+## What was chosen
+
+- **Six parts**, the author's order: rules, goals, strategy, knowledge, lookahead, manner. Rules and goals come from the game; the computer holds the other four.
+- **Where:** a top-level `<computers>` of named `<computer>`s, taken by `<think computer>`; `from=` makes a level by changing a part, as pieces do.
+- **Goals** stay inferred from the board; reading the game's own end conditions where the search can follow them is the next widening (it would give Millward a computer). A win marker in the condition and simulating the whole game were set aside: one is a built-in win word, the other too heavy to write out.
+- **Strategy** is the table's measures by name, each with a weight. The engine keeps measuring; the file decides. Today's priority became the weights suggested when none are written, so every game plays as before.
+- **Manner** folds the board pacing into `<pause>`, `<pace>`, `<beat>`, and `<slip>` gives levels that lose now and then.

@@ -344,10 +344,52 @@ For a [board game](boards.md), a condition may hold a `<think>` instead of `<hol
 ```
 
 - **It searches.** It copies the board and plays out every move, each side in turn, `<depth>` moves deep (default 4, 1 to 9), by the pieces' own `<moves>`.
-- **What it wants is inferred**: its pieces less the other side's, each 1 or its look's `<worth>`; a side with no move loses (or passes, in games of puts); a `<line>` check of the board is a win for whoever makes it; a `<connects>` check too, and short of it a board is weighed by how many pieces each side would still need for its chain with the other answering each one (two-distance), then by how many cells give that least, then by how near the middle its pieces are; a put that `<close>`s keeps the turn; with [`<toward>`](boards.md#moves), a side whose pieces have all arrived wins, and short of it a board is weighed by how many steps each side's pieces are from its furthest goal cell, the hindmost counted six times more so none is left behind to be shut in. A run of `<leap>`s is one move, each run tried to every cell it can stop on. Equal moves are chosen at random.
+- **What it wants is inferred** (unless a [named computer](#named-computers) says): its pieces less the other side's, each 1 or its look's `<worth>`; a side with no move loses (or passes, in games of puts); a `<line>` check of the board is a win for whoever makes it; a `<connects>` check too, and short of it a board is weighed by how many pieces each side would still need for its chain with the other answering each one (two-distance), then by how many cells give that least, then by how near the middle its pieces are; a put that `<close>`s keeps the turn; with [`<toward>`](boards.md#moves), a side whose pieces have all arrived wins, and short of it a board is weighed by how many steps each side's pieces are from its furthest goal cell, the hindmost counted six times more so none is left behind to be shut in. A run of `<leap>`s is one move, each run tried to every cell it can stop on. Equal moves are chosen at random.
 - **It plays as a person would**: it walks the picker `object=` to each cell of its move and taps `button=` there: 0.7 seconds before it starts (less the time it spent thinking), 0.15 a step, 0.35 on a cell before the tap. One cursor and one set of keys serve both sides: the keys sit in seat 1 and seat 2 alike, and on the computer's turn they answer only its presses. With no `class=` it plays the pieces the member on its turn [owns](#players-as-a-group).
 - **It thinks beside the game.** In a window the search runs on a thread of its own, so the game keeps drawing; one no longer wanted is stopped. With no window (the tests) it searches in the frame, so a run is the same every time.
 - **On a hand of cards** (`object=` a hand with its own pile, no `class=`), it [plays cards](cards.md#the-computer).
 - **Along a [route](boards.md#along-a-route)** it plays the turn's dice: of every way to use them that the rules allow, the one leaving it furthest ahead in the race, with more points held and fewer lone pieces the other's rolls can hit. With nothing to move it presses its button where the picker is, so the same key rolls or passes.
 
 A `<hold>` or `<think>` anywhere else, or any other command in a `<computer>`, stops the load.
+
+### Named computers
+
+A `<think computer="fox">` plays as the `<computer name="fox">` of the game's top-level `<computers>` (after `<patterns>`). The rules and what wins still come from the game; the computer says what it values, how far it looks and how it feels to play against. It then takes no `<depth>` or `<worth>` of its own.
+
+```xml
+<computers>
+  <computer name="fox">
+    <strategy>
+      <pieces>1</pieces>
+      <mobility>0.1</mobility>
+    </strategy>
+    <lookahead><depth>4</depth></lookahead>
+    <manner><pause>0.7</pause><pace>0.15</pace><beat>0.35</beat></manner>
+  </computer>
+  <computer name="cub" from="fox">
+    <lookahead><depth>2</depth></lookahead>
+    <manner><slip>0.3</slip></manner>
+  </computer>
+</computers>
+```
+
+- **`<strategy>`**: a board is worth each measure written times its number, added up. Each measure is the computer's side less the other's, and higher is better for it:
+
+  | Measure | What is counted | Suggested when |
+  |---|---|---|
+  | `pieces` | pieces held, each 1 or its look's `<worth sprite>` | nothing else fits (1) |
+  | `mobility` | moves there are | never |
+  | `lines` | runs of cells a `<line>` could still be made in, the fuller the more | the board has `<line>` checks (1) |
+  | `chain` | moves short of a `<connects>` chain, with the other answering; fewer is better | `<connects>` (100) |
+  | `ways` | free cells that bring the chain that near | `<connects>` (1) |
+  | `middle` | nearness of the pieces to the middle | `<connects>` (2) |
+  | `toward` | steps the pieces have to go to their `<toward>` cells; fewer is better | `<toward>` (1) |
+  | `hindmost` | steps the piece furthest back has to go; fewer is better | `<toward>` (6) |
+  | `claims` | cells or boxes claimed | puts that `<close>` (1) |
+
+  With no `<strategy>` (or no `computer=`), the measures in the last column are used, by the first of `<connects>`, `<toward>`, `<line>`, `<close>` the board has.
+- **`<lookahead>`**: `<depth>`, moves looked ahead (1 to 9, 4 when left out).
+- **`<manner>`**: `<pause>` seconds before it starts (less the time spent thinking, 0.7), `<pace>` seconds a step of the picker (0.15), `<beat>` seconds on the last cell before the press (0.35), and `<slip>`, the chance (0 to 1) that it takes a move a step worse than its best (0).
+- **`from=`** starts a computer as a copy of one written before it: what it writes changes that part only (a measure, a worth, the depth, one of the manner).
+
+Not yet: what it may know (all of the board, for now), dice and cards, and arcade objects ([plan C1](../plan.md)). Two computers of one name, a `from=` naming none before it, or a `computer=` naming none stops the load.

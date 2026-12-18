@@ -6,6 +6,7 @@
 #pragma once
 
 #include "game/command.h"
+#include "game/computer.h"
 #include "game/object.h"
 #include "game/states.h"
 #include "picture/image.h"
@@ -58,6 +59,9 @@ namespace xge
 
 		// <patterns>: what holders with a <score> are scored by (see WrittenPatterns).
 		std::vector<WrittenPatterns> patterns;
+
+		// <computers>: how computer players play (see Computer).
+		std::vector<Computer> computers;
 
 		// <keeps>: the objects (or groups) a full <reset /> passes over, as
 		// named in the file.

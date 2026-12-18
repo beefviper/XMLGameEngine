@@ -62,6 +62,7 @@ namespace xge
 				set.patterns.push_back({ Name::of(writtenPattern.name), writtenPattern.parts, NameStore::program().of(writtenPattern.by) });
 			}
 		}
+		computers = std::move(data.computers);
 		const std::vector<Name> keeps = NameStore::program().of(data.keeps);
 		demo = std::move(data.demo);
 
@@ -149,6 +150,25 @@ namespace xge
 			if (written.think.empty()) { continue; }
 			const Command made = makeCommand(written.think.front(), [&](const WrittenValue& value) { return expr.evaluate(value, "object '" + written.name + "' > <think>"); });
 			if (const auto* plays = std::get_if<CmdThink>(&shapeOf(made))) { playerGroups.memberThinks.emplace(Name::of(written.name), *plays); }
+		}
+		// Each <think computer="..."> names one of the <computers>.
+		const auto knowsComputer = [&](const CmdThink& think)
+		{
+			if (!think.computer.empty() && !computerNamed(think.computer))
+			{
+				throw std::runtime_error("<think computer=\"" + think.computer + "\">: names no <computers> > <computer>");
+			}
+		};
+		for (const auto& [name, plays] : playerGroups.memberThinks) { knowsComputer(plays); }
+		for (const State& state : states)
+		{
+			for (const Condition& condition : state.computer)
+			{
+				for (const Command& command : condition.commands)
+				{
+					if (const auto* think = std::get_if<CmdThink>(&shapeOf(command))) { knowsComputer(*think); }
+				}
+			}
 		}
 		playerGroups.startPlayers();
 		loadedCount = objects.size();
@@ -878,6 +898,12 @@ namespace xge
 	unsigned long Game::stateChangeCount(void) const noexcept
 	{
 		return stateChanges;
+	}
+
+	const Computer* Game::computerNamed(Name name) const noexcept
+	{
+		const auto found = std::find_if(computers.begin(), computers.end(), [&](const Computer& each) { return each.name == name.str(); });
+		return found == computers.end() ? nullptr : &*found;
 	}
 
 	const Patterns* Game::patternsNamed(Name name) const noexcept

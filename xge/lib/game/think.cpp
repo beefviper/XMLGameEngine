@@ -42,13 +42,6 @@ namespace xge
 	{
 		int whole(float number) noexcept { return static_cast<int>(std::lround(number)); }
 
-		// Seconds a person can follow the computer's move by: a moment before
-		// it starts (less the time it took thinking), a step of the picker
-		// from cell to cell, and a moment on the cell before the press.
-		constexpr float startPause = 0.7f;
-		constexpr float pace = 0.15f;
-		constexpr float pressPause = 0.35f;
-
 		// A won or lost game, worth more than any count of pieces.
 		constexpr float decided = 1.0e6f;
 
@@ -476,10 +469,10 @@ namespace xge
 			}
 
 			// How much nearer side 0's pieces are to where they are going
-			// than side 1's: each counted from its side's furthest goal cell,
-			// and the hindmost counted six times more, so no piece is left
-			// behind to be shut in.
-			float towardScore() const
+			// than side 1's, each counted from its side's furthest goal cell:
+			// all the steps, and those of the hindmost piece alone (left
+			// behind, it is shut in).
+			std::pair<float, float> towardMeasures() const
 			{
 				float far[2]{};
 				int hindmost[2]{};
@@ -490,29 +483,36 @@ namespace xge
 					far[piece.side] += static_cast<float>(steps);
 					hindmost[piece.side] = std::max(hindmost[piece.side], steps);
 				}
-				return far[1] + 6.0f * static_cast<float>(hindmost[1]) - far[0] - 6.0f * static_cast<float>(hindmost[0]);
+				return { far[1] - far[0], static_cast<float>(hindmost[1] - hindmost[0]) };
 			}
 
 			// How much nearer side 0 is to its chains than side 1 to theirs:
-			// a move fewer outweighs any number of ways, and ways outweigh
-			// being nearer the middle.
-			float connectScore()
+			// the moves each still needs, and the cells that give that few.
+			std::pair<float, float> connectMeasures()
 			{
-				float total = 0.0f;
+				float chain = 0.0f;
+				float ways = 0.0f;
 				for (const ConnectRule& rule : connects)
 				{
 					for (int side = 0; side < 2; ++side)
 					{
 						if (!kinds[side] || kinds[side]->objClass != rule.objClass) { continue; }
-						const auto [least, ways] = potential(rule, side);
-						const float near = 100.0f * static_cast<float>(least) - static_cast<float>(ways);
-						total += side == 0 ? -near : near;
+						const auto [least, count] = potential(rule, side);
+						chain += side == 0 ? -static_cast<float>(least) : static_cast<float>(least);
+						ways += side == 0 ? static_cast<float>(count) : -static_cast<float>(count);
 					}
 				}
+				return { chain, ways };
+			}
+
+			// How much nearer the middle side 0's pieces are than side 1's.
+			float middleMeasure() const
+			{
+				float total = 0.0f;
 				for (const Piece& piece : pieces)
 				{
 					if (!piece.alive || piece.side < 0) { continue; }
-					const float middle = 2.0f * static_cast<float>(fromMiddle(piece.column, piece.row));
+					const float middle = static_cast<float>(fromMiddle(piece.column, piece.row));
 					total += piece.side == 0 ? -middle : middle;
 				}
 				return total;
@@ -980,31 +980,68 @@ namespace xge
 				return 1.0f;
 			}
 
-			// The pieces each side has, by their worth: the computer's less
-			// the other's.
+			// What the computer values (its <strategy>, or what the board
+			// suggests): each measure of the board times its weight, added.
+			std::array<float, kMeasures> weights{};
+
+			float weight(Measure measure) const { return weights[static_cast<std::size_t>(measure)]; }
+
 			float score()
 			{
-				if (!board.connects.empty()) { return board.connectScore(); }
-				if (board.goesToward()) { return board.towardScore(); }
-				if (!board.lines.empty()) { return board.lineScore(); }
 				float total = 0.0f;
-				// What each side has claimed, nothing else.
-				if (board.claims())
+				if (weight(Measure::chain) != 0.0f || weight(Measure::ways) != 0.0f)
 				{
-					for (const Piece& piece : board.pieces)
-					{
-						if (!piece.alive) { continue; }
-						if (piece.owner == 0 || piece.object->ownedBy[0]) { total += 1.0f; }
-						else if (piece.owner == 1 || piece.object->ownedBy[1]) { total -= 1.0f; }
-					}
-					return total;
+					const auto [chain, ways] = board.connectMeasures();
+					total += weight(Measure::chain) * chain + weight(Measure::ways) * ways;
+				}
+				if (weight(Measure::middle) != 0.0f) { total += weight(Measure::middle) * board.middleMeasure(); }
+				if (weight(Measure::toward) != 0.0f || weight(Measure::hindmost) != 0.0f)
+				{
+					const auto [toward, hindmost] = board.towardMeasures();
+					total += weight(Measure::toward) * toward + weight(Measure::hindmost) * hindmost;
+				}
+				if (weight(Measure::lines) != 0.0f) { total += weight(Measure::lines) * board.lineScore(); }
+				if (weight(Measure::mobility) != 0.0f)
+				{
+					total += weight(Measure::mobility) * static_cast<float>(static_cast<int>(board.moves(0).size()) - static_cast<int>(board.moves(1).size()));
 				}
 				for (const Piece& piece : board.pieces)
 				{
-					if (!piece.alive || piece.side < 0) { continue; }
-					total += piece.side == 0 ? worthOf(piece) : -worthOf(piece);
+					if (!piece.alive) { continue; }
+					// What each side has claimed.
+					if (weight(Measure::claims) != 0.0f)
+					{
+						if (piece.owner == 0 || piece.object->ownedBy[0]) { total += weight(Measure::claims); }
+						else if (piece.owner == 1 || piece.object->ownedBy[1]) { total -= weight(Measure::claims); }
+					}
+					if (weight(Measure::pieces) != 0.0f && piece.side >= 0)
+					{
+						total += weight(Measure::pieces) * (piece.side == 0 ? worthOf(piece) : -worthOf(piece));
+					}
 				}
 				return total;
+			}
+
+			// With no <strategy>: what the board suggests, one measure (and
+			// its helpers) by what the game's checks and moves say it is
+			// about.
+			void suggestWeights()
+			{
+				const auto set = [&](Measure measure, float weight) { weights[static_cast<std::size_t>(measure)] = weight; };
+				if (!board.connects.empty())
+				{
+					set(Measure::chain, 100.0f);
+					set(Measure::ways, 1.0f);
+					set(Measure::middle, 2.0f);
+				}
+				else if (board.goesToward())
+				{
+					set(Measure::toward, 1.0f);
+					set(Measure::hindmost, 6.0f);
+				}
+				else if (!board.lines.empty()) { set(Measure::lines, 1.0f); }
+				else if (board.claims()) { set(Measure::claims, 1.0f); }
+				else { set(Measure::pieces, 1.0f); }
 			}
 
 			// How good it is for `side` to move now, `depth` moves left to
@@ -1099,7 +1136,9 @@ namespace xge
 		int pickerRow{};
 		std::atomic<bool> stop{ false };
 		std::atomic<bool> done{ false };
+		Computer computer;
 		std::vector<std::vector<std::pair<int, int>>> best;
+		std::vector<std::vector<std::pair<int, int>>> second;
 	};
 
 	// The table of the board as it is now, and the search to be made on it.
@@ -1107,6 +1146,7 @@ namespace xge
 	{
 		auto made = std::make_shared<ThinkJob>();
 		made->think = think;
+		made->computer = playing;
 		made->pickerRow = whole(game.place(picker).row);
 		// Pieces along a route (a race with dice): the best move of the
 		// turn's dice; with none to make, the button where the picker is
@@ -1276,7 +1316,7 @@ namespace xge
 	}
 
 	// Every move it can make now, each played out: the best, all of them
-	// that are as good.
+	// that are as good; and, for a computer that slips, those a step worse.
 	void Thinker::run(ThinkJob& asked)
 	{
 		try
@@ -1284,10 +1324,18 @@ namespace xge
 			Board& board = asked.board;
 			const CmdThink& think = asked.think;
 			Search search{ board, think, asked.stop, {} };
+			if (asked.computer.hasStrategy())
+			{
+				for (std::size_t i = 0; i < kMeasures; ++i) { search.weights[i] = asked.computer.weights[i].value_or(0.0f); }
+			}
+			else { search.suggestWeights(); }
+			const bool slips = asked.computer.slip > 0.0f;
 			const std::vector<Move> moves = board.moves(0);
 			std::vector<const Move*> best;
+			std::vector<const Move*> second;
 			const float infinity = std::numeric_limits<float>::infinity();
 			float bestValue = -infinity;
+			float secondValue = -infinity;
 			// The quiet moves (touching nothing yet): the first is looked
 			// at, and the others are as good as it.
 			std::vector<const Move*> quiet;
@@ -1304,35 +1352,52 @@ namespace xge
 				const Board::Undo undo = board.make(move);
 				// Only whether it is as good as the best so far matters
 				// (the many moves that come to the same are all kept), so a
-				// move is looked at only until it is plainly worse. Values
-				// differ by whole boxes, pieces or moves.
-				const float low = bestValue - 0.5f;
+				// move is looked at only until it is plainly worse; unless
+				// it slips, when how much worse matters too.
+				const float low = slips ? -infinity : bestValue - 0.5f;
 				const float got = board.madeLine(move) ? decided + static_cast<float>(think.depth)
 					: !undo.closed.empty() ? search.value(0, think.depth - 1, low, infinity)
 					: -search.value(1, think.depth - 1, -infinity, -low);
 				board.unmake(move, undo);
-				if (got > bestValue) { bestValue = got; best.clear(); }
-				if (got == bestValue)
+				std::vector<const Move*> these;
+				if (!quiet.empty() && &move == quiet.front()) { these = quiet; }
+				else { these.push_back(&move); }
+				if (got > bestValue)
 				{
-					if (!quiet.empty() && &move == quiet.front()) { best.insert(best.end(), quiet.begin(), quiet.end()); }
-					else { best.push_back(&move); }
+					if (slips)
+					{
+						secondValue = bestValue;
+						second = std::move(best);
+					}
+					bestValue = got;
+					best.clear();
 				}
+				if (got == bestValue) { best.insert(best.end(), these.begin(), these.end()); }
+				else if (slips && got > secondValue)
+				{
+					secondValue = got;
+					second = std::move(these);
+				}
+				else if (slips && got == secondValue) { second.insert(second.end(), these.begin(), these.end()); }
 			}
-			for (const Move* move : best)
+			const auto cellsOf = [&](const Move& move)
 			{
-				std::vector<std::pair<int, int>> cells = move->cells;
+				std::vector<std::pair<int, int>> cells = move.cells;
 				// A piece that falls is dropped from the picker's own row.
-				if (move->put)
+				if (move.put)
 				{
 					const Object::MoveSet* set = Board::setOf(*board.kinds[0], board.kinds[0]->look);
 					if (set && set->fall) { cells.front().second = asked.pickerRow; }
 				}
-				asked.best.push_back(std::move(cells));
-			}
+				return cells;
+			};
+			for (const Move* move : best) { asked.best.push_back(cellsOf(*move)); }
+			for (const Move* move : second) { asked.second.push_back(cellsOf(*move)); }
 		}
 		catch (...)
 		{
 			asked.best.clear();
+			asked.second.clear();
 		}
 		asked.done = true;
 	}
@@ -1368,10 +1433,24 @@ namespace xge
 		// before, the sounds of the move before it heard); then made.
 		if (!planned)
 		{
-			if (!job) { job = start(game, think, *picker); }
+			if (!job)
+			{
+				// As its <computers> entry says, else as the <think> does.
+				const Computer* named = think.computer.empty() ? nullptr : game.computerNamed(think.computer);
+				playing = named ? *named : Computer{};
+				CmdThink asked = think;
+				if (named)
+				{
+					asked.depth = named->depth.value_or(think.depth);
+					asked.worths = named->worths;
+				}
+				job = start(game, asked, *picker);
+			}
 			thinking += seconds;
 			if (!job->done) { return std::nullopt; }
-			const std::vector<std::vector<std::pair<int, int>>> best = std::move(job->best);
+			// Now and then, one that slips takes a move a step worse.
+			const bool slip = !job->second.empty() && randomBetween(0.0f, 1.0f) < playing.slip;
+			const std::vector<std::vector<std::pair<int, int>>> best = std::move(slip ? job->second : job->best);
 			const float thought = thinking;
 			forget();
 			planned = true;
@@ -1380,11 +1459,11 @@ namespace xge
 				const std::size_t pick = std::min(best.size() - 1, static_cast<std::size_t>(randomBetween(0.0f, static_cast<float>(best.size()))));
 				cells = best[pick];
 			}
-			wait = std::max(startPause - thought, pace);
+			wait = std::max(playing.pause - thought, playing.pace);
 		}
 		wait -= seconds;
 		if (wait > kTimeSlack) { return std::nullopt; }
-		wait = pace;
+		wait = playing.pace;
 
 		// Done, and still its turn (a press refused): think again.
 		if (next >= cells.size())
@@ -1402,7 +1481,7 @@ namespace xge
 			const int across = column > atColumn ? 1 : column < atColumn ? -1 : 0;
 			const int down = atColumn != column ? 0 : (row > atRow ? 1 : -1);
 			game.cellMaps().putInCell(*picker, atColumn + across, atRow + down);
-			if (atColumn + across == column && atRow + down == row) { wait = pressPause; }
+			if (atColumn + across == column && atRow + down == row) { wait = playing.beat; }
 			return std::nullopt;
 		}
 		++next;

@@ -113,6 +113,8 @@ namespace xge
 		const Resources& resources() const noexcept { return expr.resources; }
 		// The expressions worked out while loading, and the names each reads.
 		const Evaluator& evaluator() const noexcept { return expr; }
+		// The <computers> entry of that name; null when there is none.
+		const Computer* computerNamed(Name name) const noexcept;
 		// The <patterns> of that name; null when there are none.
 		const Patterns* patternsNamed(Name name) const noexcept;
 
@@ -696,6 +698,7 @@ namespace xge
 		std::vector<SoundDesc> soundDescs;
 		std::vector<WrittenPath> writtenPaths;
 		std::vector<Patterns> patterns;
+		std::vector<Computer> computers;
 		std::map<std::string, Path> paths;
 		std::stack<State> currentState;
 		unsigned long stateChanges = 0;

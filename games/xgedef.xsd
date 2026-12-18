@@ -973,6 +973,7 @@
       </xs:element>
     </xs:sequence>
     <xs:attribute name="button" type="xs:NMTOKEN" use="required" />
+    <xs:attribute name="computer" type="xs:NMTOKEN" use="optional" />
   </xs:complexType>
   <xs:complexType name="holdsType">
     <xs:annotation>
@@ -2534,6 +2535,9 @@
           <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
           <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
           <xs:attribute name="button" type="xs:NMTOKEN" use="required" />
+          <xs:attribute name="computer" type="xs:NMTOKEN" use="optional">
+            <xs:annotation><xs:documentation>computer: the computers entry it plays as (then no depth or worth here)</xs:documentation></xs:annotation>
+          </xs:attribute>
         </xs:complexType>
       </xs:element>
     </xs:choice>
@@ -4111,6 +4115,103 @@
               </xs:element>
             </xs:sequence>
             <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="computers" minOccurs="0">
+          <xs:annotation>
+            <xs:documentation><![CDATA[
+              How computer players play, each <computer> taken by a <think computer="name">. The rules and what wins come
+              from the game; a computer says what it values (<strategy>), how far it looks (<lookahead>) and how it feels to
+              play against (<manner>). from= starts it as a copy of a computer written before it, changing what it writes.
+            ]]></xs:documentation>
+          </xs:annotation>
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="computer" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="strategy" minOccurs="0">
+                      <xs:annotation>
+                        <xs:documentation><![CDATA[
+                          strategy: what a board is worth to it: each measure (its side's less the other's) times the
+                          number written, added up. Left out: worked out from the board's checks and moves.
+                        ]]></xs:documentation>
+                      </xs:annotation>
+                      <xs:complexType>
+                        <xs:sequence>
+                    <xs:element name="pieces" type="xs:decimal" minOccurs="0">
+                      <xs:annotation><xs:documentation>pieces held, each worth 1 or its look's worth</xs:documentation></xs:annotation>
+                    </xs:element>
+                    <xs:element name="mobility" type="xs:decimal" minOccurs="0">
+                      <xs:annotation><xs:documentation>moves there are</xs:documentation></xs:annotation>
+                    </xs:element>
+                    <xs:element name="lines" type="xs:decimal" minOccurs="0">
+                      <xs:annotation><xs:documentation>runs of cells a line could still be made in, the fuller the more</xs:documentation></xs:annotation>
+                    </xs:element>
+                    <xs:element name="chain" type="xs:decimal" minOccurs="0">
+                      <xs:annotation><xs:documentation>moves short of a connects chain, with the other side answering (fewer is better)</xs:documentation></xs:annotation>
+                    </xs:element>
+                    <xs:element name="ways" type="xs:decimal" minOccurs="0">
+                      <xs:annotation><xs:documentation>free cells that would bring the chain that near</xs:documentation></xs:annotation>
+                    </xs:element>
+                    <xs:element name="middle" type="xs:decimal" minOccurs="0">
+                      <xs:annotation><xs:documentation>pieces' nearness to the middle of the board</xs:documentation></xs:annotation>
+                    </xs:element>
+                    <xs:element name="toward" type="xs:decimal" minOccurs="0">
+                      <xs:annotation><xs:documentation>steps the pieces have to go to their toward cells (fewer is better)</xs:documentation></xs:annotation>
+                    </xs:element>
+                    <xs:element name="hindmost" type="xs:decimal" minOccurs="0">
+                      <xs:annotation><xs:documentation>steps the furthest-back piece has to go (fewer is better)</xs:documentation></xs:annotation>
+                    </xs:element>
+                    <xs:element name="claims" type="xs:decimal" minOccurs="0">
+                      <xs:annotation><xs:documentation>cells or boxes claimed</xs:documentation></xs:annotation>
+                    </xs:element>
+                          <xs:element name="worth" minOccurs="0" maxOccurs="unbounded">
+                            <xs:annotation><xs:documentation>worth: what a piece showing the look sprite= counts for in pieces</xs:documentation></xs:annotation>
+                            <xs:complexType>
+                              <xs:simpleContent>
+                                <xs:extension base="xs:decimal">
+                                  <xs:attribute name="sprite" type="xs:NMTOKEN" use="required" />
+                                </xs:extension>
+                              </xs:simpleContent>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="lookahead" minOccurs="0">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="depth" type="xs:positiveInteger">
+                            <xs:annotation><xs:documentation>depth: moves looked ahead, each side's in turn (1 to 9; 4 when left out)</xs:documentation></xs:annotation>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="manner" minOccurs="0">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="pause" type="xs:decimal" minOccurs="0">
+                            <xs:annotation><xs:documentation>pause: seconds before it starts a move, less the time it spent thinking (0.7)</xs:documentation></xs:annotation>
+                          </xs:element>
+                          <xs:element name="pace" type="xs:decimal" minOccurs="0">
+                            <xs:annotation><xs:documentation>pace: seconds for each step of the picker (0.15)</xs:documentation></xs:annotation>
+                          </xs:element>
+                          <xs:element name="beat" type="xs:decimal" minOccurs="0">
+                            <xs:annotation><xs:documentation>beat: seconds on a cell before it presses (0.35)</xs:documentation></xs:annotation>
+                          </xs:element>
+                          <xs:element name="slip" type="xs:decimal" minOccurs="0">
+                            <xs:annotation><xs:documentation>slip: the chance, 0 to 1, that it takes a move a step worse than its best (0)</xs:documentation></xs:annotation>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
+                  <xs:attribute name="from" type="xs:NMTOKEN" use="optional" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
           </xs:complexType>
         </xs:element>
         <xs:element name="objects" type="piecesType" minOccurs="0" />

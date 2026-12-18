@@ -23,7 +23,9 @@
     line drawn that way to the point at its end, so a point with no slant
     drawn from it has no slanting move. A map of the same rows draws them.
   * Hens <step> five ways; the fox steps eight and <jump>s hens eight.
-  * Against the computer, the fox <think>s four moves ahead.
+  * Against the computer, the fox <think>s as the <computer> called fox:
+    four moves ahead, valuing the hens it has taken and keeping room to
+    move, at a pace a person can follow.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
@@ -44,6 +46,20 @@
     <style name="result"><size>40</size></style>
     <style name="cursor"><scale>3</scale><color>yellow</color></style>
   </styles>
+  <computers>
+    <computer name="fox">
+      <strategy>
+        <pieces>1</pieces>
+        <mobility>0.1</mobility>
+      </strategy>
+      <lookahead><depth>4</depth></lookahead>
+      <manner>
+        <pause>0.7</pause>
+        <pace>0.15</pace>
+        <beat>0.35</beat>
+      </manner>
+    </computer>
+  </computers>
   <states>
     <objects>
       <object name="again">
@@ -291,7 +307,7 @@
       <!-- against the computer, the fox's move -->
       <computer seat="2">
         <condition object="foxes" variable="turn"><equal>1</equal>
-          <think object="cursor" button="space"><depth>4</depth></think>
+          <think object="cursor" button="space" computer="fox" />
         </condition>
       </computer>
     </state>

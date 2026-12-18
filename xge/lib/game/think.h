@@ -6,6 +6,7 @@
 #pragma once
 
 #include "game/command.h"
+#include "game/computer.h"
 
 #include <cstddef>
 #include <memory>
@@ -44,6 +45,8 @@ namespace xge
 		std::vector<std::pair<int, int>> cells;
 		std::size_t next{};
 		float wait{};
+		// The <computers> entry it plays as now (its pacing, how often it slips).
+		Computer playing;
 		// The seconds spent thinking about this move so far.
 		float thinking{};
 		bool aside{ false };
