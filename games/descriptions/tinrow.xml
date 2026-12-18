@@ -132,6 +132,9 @@
       <inputs>
         <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
       </inputs>
+      <timers>
+        <timer><after>10</after><demo /></timer>
+      </timers>
     </state>
     <state name="playing">
       <objects>
@@ -308,4 +311,54 @@
       <color>red</color>
     </bitmap>
   </pictures>
+  <demo>
+    <seed>6654110</seed>
+    <seconds>30</seconds>
+    <press button="num1">0.5</press>
+    <release button="num1">0.567</release>
+    <press button="space">1</press>
+    <release button="space">2</release>
+    <press button="space">2.5</press>
+    <release button="space">4.9</release>
+    <press button="space">5.1</press>
+    <release button="space">9</release>
+    <press button="space">9.3</press>
+    <release button="space">10.5</release>
+    <press button="space">10.7</press>
+    <release button="space">12</release>
+    <press button="space">12.5</press>
+    <release button="space">13</release>
+    <press button="space">13.1</press>
+    <release button="space">14</release>
+    <press button="space">14.1</press>
+    <release button="space">14.75</release>
+    <press button="space">15</press>
+    <release button="space">15.9</release>
+    <press button="space">16.2</press>
+    <release button="space">16.7</release>
+    <press button="space">17</press>
+    <release button="space">17.25</release>
+    <press button="space">17.45</press>
+    <release button="space">19.2</release>
+    <press button="space">19.3</press>
+    <release button="space">20.8</release>
+    <press button="space">21</press>
+    <release button="space">21.5</release>
+    <press button="space">22</press>
+    <release button="space">23</release>
+    <press button="space">23.5</press>
+    <release button="space">24.5</release>
+    <press button="space">24.7</press>
+    <release button="space">25.2</release>
+    <press button="space">25.9</press>
+    <release button="space">27</release>
+    <press button="space">27.1</press>
+    <release button="space">27.35</release>
+    <press button="space">27.6</press>
+    <release button="space">28.5</release>
+    <press button="space">28.7</press>
+    <release button="space">29.7</release>
+    <press button="space">29.95</press>
+    <release button="space">30</release>
+  </demo>
 </game>

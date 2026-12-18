@@ -488,6 +488,10 @@
        <rules> (its own or from= one's) is those rules, as if written there,
        and the <computer> holds that computer's <manner>, each part its own
        or from= one's (load/merge withComputers) -->
+  <!-- the attract mode is the engine's: a game written out has no <demo>,
+       and its title no timer that plays one -->
+  <xsl:template match="game/demo | state/timers/timer[demo]" mode="taken-animations" />
+  <xsl:template match="state/timers[not(timer[not(demo)])]" mode="taken-animations" />
   <xsl:template match="game/computers" mode="taken-animations" />
   <xsl:template match="state/computer" mode="taken-animations">
     <xsl:copy>

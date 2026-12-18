@@ -510,7 +510,7 @@ TEST_CASE("keys plays back what record recorded and ends the same", "[cli][frame
 
 	// A file with no <demo> says so.
 	std::ostringstream none;
-	CHECK(playFrames("descriptions/volley.xml", parseCommandLine({ "volley", "--frames", "10", "--keys", "descriptions/volley.xml" }), none) == EXIT_FAILURE);
+	CHECK(playFrames("descriptions/volley.xml", parseCommandLine({ "volley", "--frames", "10", "--keys", "descriptions/checkers.xml" }), none) == EXIT_FAILURE);
 	CHECK(none.str().find("has no <demo>") != std::string::npos);
 
 	std::filesystem::remove(recorded);

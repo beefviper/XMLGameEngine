@@ -65,6 +65,9 @@
       <inputs>
         <input><button>num1</button><button>numpad1</button><button>num2</button><button>numpad2</button><people>2</people><push state="playing" /></input>
       </inputs>
+      <timers>
+        <timer><after>10</after><demo /></timer>
+      </timers>
     </state>
     <state name="playing">
       <objects>
@@ -258,4 +261,126 @@
       <color char="o">orange</color>
     </bitmap>
   </pictures>
+  <demo>
+    <seed>85814404</seed>
+    <seconds>30</seconds>
+    <press button="num1">0.5</press>
+    <release button="num1">0.567</release>
+    <press button="s">1.5</press>
+    <release button="s">1.85</release>
+    <press button="w">1.85</press>
+    <press button="s">2</press>
+    <release button="s">2.1</release>
+    <press button="s">2.6</press>
+    <release button="w">3</release>
+    <press button="w">3.2</press>
+    <release button="w">3.6</release>
+    <release button="s">4</release>
+    <press button="w">4.6</press>
+    <release button="w">4.8</release>
+    <press button="s">4.8</press>
+    <press button="w">5</press>
+    <release button="s">5.2</release>
+    <release button="w">6.5</release>
+    <press button="s">7</press>
+    <press button="w">7.35</press>
+    <release button="s">7.55</release>
+    <release button="w">7.55</release>
+    <press button="s">7.8</press>
+    <press button="w">7.8</press>
+    <release button="w">8.35</release>
+    <release button="s">8.85</release>
+    <press button="w">9</press>
+    <press button="s">9.4</press>
+    <release button="s">9.5</release>
+    <release button="w">9.5</release>
+    <press button="w">9.75</press>
+    <release button="w">10</release>
+    <press button="s">10</press>
+    <release button="s">10.9</release>
+    <press button="w">10.9</press>
+    <release button="w">11</release>
+    <press button="s">11.8</press>
+    <press button="w">11.8</press>
+    <release button="w">12.5</release>
+    <release button="s">12.75</release>
+    <press button="w">13.2</press>
+    <release button="w">13.75</release>
+    <press button="s">13.75</press>
+    <release button="s">13.85</release>
+    <press button="w">13.85</press>
+    <release button="w">14</release>
+    <press button="s">14</press>
+    <release button="s">15</release>
+    <press button="w">15</press>
+    <release button="w">15.2</release>
+    <press button="w">15.65</press>
+    <release button="w">15.85</release>
+    <press button="s">15.85</press>
+    <press button="w">16.25</press>
+    <release button="w">16.75</release>
+    <press button="w">16.85</press>
+    <release button="w">17.2</release>
+    <release button="s">17.4</release>
+    <press button="s">17.6</press>
+    <press button="w">17.6</press>
+    <release button="s">17.85</release>
+    <release button="w">17.85</release>
+    <press button="s">18</press>
+    <press button="w">18</press>
+    <release button="s">18.1</release>
+    <release button="w">18.1</release>
+    <press button="w">18.6</press>
+    <release button="w">19</release>
+    <press button="s">19.2</press>
+    <press button="w">19.2</press>
+    <release button="s">19.7</release>
+    <release button="w">19.9</release>
+    <press button="s">20</press>
+    <press button="w">20</press>
+    <release button="w">20.5</release>
+    <press button="w">21</press>
+    <release button="s">21.1</release>
+    <release button="w">21.1</release>
+    <press button="s">21.2</press>
+    <press button="w">21.2</press>
+    <release button="w">21.7</release>
+    <release button="s">22.1</release>
+    <press button="w">22.1</press>
+    <press button="s">22.4</press>
+    <release button="s">22.6</release>
+    <press button="s">22.85</press>
+    <release button="s">23</release>
+    <release button="w">23</release>
+    <press button="s">23.25</press>
+    <release button="s">23.35</release>
+    <press button="s">23.85</press>
+    <press button="w">23.85</press>
+    <release button="s">24</release>
+    <release button="w">24</release>
+    <press button="s">24.5</press>
+    <press button="w">24.5</press>
+    <release button="s">24.75</release>
+    <release button="w">24.75</release>
+    <press button="s">24.95</press>
+    <release button="s">25</release>
+    <press button="w">25.75</press>
+    <release button="w">26</release>
+    <press button="s">26.3</press>
+    <press button="w">26.3</press>
+    <release button="s">26.55</release>
+    <release button="w">26.8</release>
+    <press button="w">27</press>
+    <release button="w">27.25</release>
+    <press button="w">27.75</press>
+    <release button="w">28</release>
+    <press button="s">28</press>
+    <press button="w">28.2</press>
+    <release button="w">28.7</release>
+    <press button="w">28.8</press>
+    <release button="s">29</release>
+    <release button="w">29</release>
+    <press button="s">29.9</press>
+    <release button="s">30</release>
+  </demo>
 </game>

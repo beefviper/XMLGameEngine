@@ -299,7 +299,7 @@ Players take turns as the arcade machines did: each plays a game of their own, a
 
 ## Attract mode
 
-A game's `<demo>`, after `<states>`, is a recorded game: the random seed, how long it lasts, and each key pressed and released at its time, all in seconds to the millisecond. No shipped game has one yet.
+A game's `<demo>`, after `<states>`, is a recorded game: the random seed, how long it lasts, and each key pressed and released at its time, all in seconds to the millisecond. The arcade games each ship one, played by their title's timer:
 
 ```xml
 <demo>
@@ -311,7 +311,16 @@ A game's `<demo>`, after `<states>`, is a recorded game: the random seed, how lo
 </demo>
 ```
 
-`<demo />` plays it as a new game from the seed. A step is split where a key falls inside it, so every key lands at its own time on any steps. On the steps it was recorded on (`xgecli --frames` with `--keys`) it plays out exactly as recorded. In a window, on that window's steps, it is the same play to within a few pixels, so things that bounce or line up drift apart: most games stay the same game for half a minute, some much less (the `demos` long test prints each). A key pressed, or the recording running out, ends it with a new game, kept things as they were (a demo never sets the best). `xgecli <game> --record` writes one into the file, keeping its line endings.
+```xml
+<state name="title">
+  ...
+  <timers>
+    <timer><after>10</after><demo /></timer>
+  </timers>
+</state>
+```
+
+`<demo />` plays it as a new game from the seed. A step is split where a key falls inside it, so every key lands at its own time on any steps. On the steps it was recorded on (`xgecli --frames` with `--keys`) it plays out exactly as recorded. In a window, on that window's steps, it is the same play to within a few pixels, so things that bounce or line up drift apart: most games stay the same game for half a minute, some much less (the `demos` long test prints each). A key pressed, or the recording running out, ends it with a new game, kept things as they were (a demo never sets the best). `xgecli <game> --record` writes one into the file, keeping its line endings. `scripts/demos.py <game>` makes one by playing the game itself, headless, a second at a time, keeping keys that lose no life (the shipped demos).
 
 ## Computer players
 

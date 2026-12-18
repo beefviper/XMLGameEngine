@@ -23,7 +23,7 @@ One task at a time, top to bottom, toward 1.0 as [the vision](designs/01-vision.
 | [V3](#v3-a-language-version-on-every-game) | A language version on every game, and the first upgrade stylesheet: on hold, the author is not sure about versions yet | M |
 | [V4](#v4-the-genres-still-missing) | The genres version 1 still misses, a new original game each | L, in steps |
 | [C1](#c1-computer-players-described-in-the-file) | Computer players described in the file: done, steps 1 to 5 | L, done |
-| [V5](#v5-attract-mode-in-the-shipped-games) | Attract mode in the shipped games: demos recorded | M |
+| [V5](#v5-attract-mode-in-the-shipped-games) | Attract mode in the shipped games: done | M, done |
 | [V6](#v6-a-first-game-guide) | A guide that walks through writing a first game | M |
 | [V7](#v7-the-release) | The release: suites green, master, a tag | S |
 | [X1](#x1-xgegui-catches-up) | xgegui does what xgecli does, and helps write a game; the author picks which steps | M, in steps |
@@ -105,8 +105,8 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
 
 - **Why.** Attract mode (`<demo>`, `xgecli --record`) is built and tested, but no shipped game has a demo, so the title screens of the arcade games stand still, and four words are kept only for it.
 - **Steps.**
-  - [ ] **1. The author: who records (S).** The author playing each arcade game for about thirty seconds with `xgecli <game> --record`, or demos written as key files that a computer or a simple pattern plays. Recording by hand gives better demos; key files can be written here.
-  - [ ] **2. The demos (M).** Every arcade game's title plays its demo after a wait. **Check:** a long test plays each demo through without the game ending early, and `demo`, `press`, `release`, `seed` leave `kUnused`.
+  - [x] **1. Who records (S).** The author: a computer plays them. `scripts/demos.py` plays a game headless a second at a time, keeping a try that loses no life a few seconds on and backing up when none does, and writes the keys as the game's `<demo>`.
+  - [x] **2. The demos (M).** The 52 arcade games each have a thirty-second demo, played by their title after ten seconds. A long test plays each through, at least 25 seconds before the game ends; `demo`, `press`, `release`, `seed` left `kUnused`. Left: `windows-cpp` and `web-js` leave the attract mode out (`prepare.xsl`); a demo by hand (`--record`) where the author wants a better one.
 
 ### V6. A first-game guide
 
@@ -223,6 +223,7 @@ What only eyes, ears or MSVC can check. Whoever lands a change that needs one ad
 
 - **Backgammon:** the stacks read well, the cursor frames a point, and a hit checker shows on the bar; the computer's turn is easy to follow.
 - **Five Dice:** the dice read well at their size, kept dice turn gold, the card's offers are easy to follow, and the two columns and the computer's turn read well.
+- **Demos:** a title left ten seconds plays its game like a person would, in a window, and any key brings the title back.
 - **Computer pacing:** Five Dice's computer (a 0.8 s beat between keys, 0.25 s down the card) and Hold'em's (0.9 s) feel like a person playing.
 - **F11 on each window library:** the whole screen and back, the game fitted with bars, the mouse still right, on SFML, SDL2, raylib, OpenGL, Vulkan, the four Direct3Ds (Win32's part written blind), xgegui, and a `windows-cpp` game. Under Xvfb only SFML could be seen to change.
 - **The schema's documentation in an editor, not urgent:** hovering a tag in VS Code with the XML extension shows its sentence.

@@ -11,6 +11,7 @@ Every game follows it, and `test_engine_input` checks it:
 - **F11** fills the screen with the game, or puts it back in a window, from every state ([keys every state shares](input.md#keys)).
 - **Pads** follow the seats: a game for two gives each seat its own pad (`pad.up` in a seat), so player 2 plays on pad 2.
 - Player one plays on **W A S D**. The arrows are a second way in one-player games, and player two's keys in two-player ones.
+- **Attract mode:** an arcade game's title waits ten seconds, then plays its [demo](states.md#attract-mode), thirty seconds of a computer-made game; any key ends it.
 - Colours are the engine's colour names only ([colours](format.md#colours)).
 
 The tables list only keys beyond that.

@@ -167,3 +167,32 @@ TEST_CASE("every game's demo plays back as recorded on its steps, and is measure
 		}
 	}
 }
+
+TEST_CASE("each shipped demo starts from its title after the wait and keeps the game going to near its end", "[.long][demos]")
+{
+	int demos = 0;
+	for (const std::string& file : played::shippedGames(xge::gameFilesIn("descriptions")))
+	{
+		played::Played play{ file };
+		if (!play.game.getDemo().recorded) { continue; }
+		++demos;
+		DYNAMIC_SECTION(played::gameName(file))
+		{
+			const std::string title = play.state();
+			// The title waits ten seconds, then the demo presses 1 at half a second.
+			play.frames(10 * 60 + 60);
+			REQUIRE(play.state() != title);
+			// It plays at least twenty-five of its thirty seconds before the game ends.
+			for (int second = 2; second <= 25; ++second)
+			{
+				play.frames(60);
+				INFO("at " << second << " seconds of the demo");
+				REQUIRE(play.state() != title);
+			}
+			// Once over, the title again, and the best is as it was.
+			play.frames(10 * 60);
+			CHECK(play.state() == title);
+		}
+	}
+	CHECK(demos >= 40);
+}
