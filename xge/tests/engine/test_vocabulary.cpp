@@ -74,10 +74,7 @@ namespace
 		{ "press", "a <demo>'s key going down" },
 		{ "release", "a <demo>'s key coming up" },
 		{ "seed", "a <demo>'s random numbers" },
-		{ "claims", "a computer's measure of what is claimed: plan C1 step 4 moves Dots and Boxes onto a <computer>" },
-		{ "hindmost", "a computer's measure of the piece furthest back: plan C1 step 4 moves Starleap onto a <computer>" },
-		{ "middle", "a computer's measure of nearness to the middle: plan C1 step 4 moves Crosswise onto a <computer>" },
-		{ "slip", "a computer that now and then takes a worse move: plan C1 step 4 gives Tic-Tac-Toe an easy level" },
+		{ "slip", "a computer that now and then takes a worse move: a level that loses now and then; none of the shipped levels needs one yet" },
 	};
 }
 

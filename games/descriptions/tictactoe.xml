@@ -48,6 +48,17 @@
     <style name="o"><scale>8</scale><color>cyan</color></style>
     <style name="cursor"><scale>12</scale><color>yellow</color></style>
   </styles>
+  <computers>
+    <computer name="smart">
+      <strategy>
+        <lines>1</lines>
+      </strategy>
+      <lookahead><depth>9</depth></lookahead>
+    </computer>
+    <computer name="easy" from="smart">
+      <lookahead><depth>1</depth></lookahead>
+    </computer>
+  </computers>
   <keeps>
     <keep object="options" />
   </keeps>
@@ -219,10 +230,10 @@
       <computer seat="2">
         <condition object="noughts" variable="turn"><equal>1</equal>
           <condition object="options" variable="smart"><equal>0</equal>
-            <think object="cursor" button="space"><depth>1</depth></think>
+            <think object="cursor" button="space" computer="easy" />
           </condition>
           <condition object="options" variable="smart"><equal>1</equal>
-            <think object="cursor" button="space"><depth>9</depth></think>
+            <think object="cursor" button="space" computer="smart" />
           </condition>
         </condition>
       </computer>

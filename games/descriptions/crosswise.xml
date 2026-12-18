@@ -50,6 +50,16 @@
     <style name="result"><size>48</size></style>
     <style name="cursor"><scale>2</scale><color>yellow</color></style>
   </styles>
+  <computers>
+    <computer name="blue">
+      <strategy>
+        <chain>100</chain>
+        <ways>1</ways>
+        <middle>2</middle>
+      </strategy>
+      <lookahead><depth>1</depth></lookahead>
+    </computer>
+  </computers>
   <states>
     <objects>
       <!-- 1 once a chain is made -->
@@ -232,7 +242,7 @@
       <!-- against the computer, blue's move -->
       <computer seat="2">
         <condition object="blues" variable="turn"><equal>1</equal>
-          <think object="cursor" button="space"><depth>1</depth></think>
+          <think object="cursor" button="space" computer="blue" />
         </condition>
       </computer>
     </state>

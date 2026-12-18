@@ -48,6 +48,14 @@
     <style name="help"><size>22</size><color>lightgrey</color></style>
     <style name="hud"><size>32</size></style>
   </styles>
+  <computers>
+    <computer name="yellow">
+      <strategy>
+        <lines>1</lines>
+      </strategy>
+      <lookahead><depth>6</depth></lookahead>
+    </computer>
+  </computers>
   <states>
     <objects>
       <!-- discs put; 1 once a line is made -->
@@ -222,9 +230,7 @@
       <!-- against the computer, yellow's move: six ahead -->
       <computer seat="2">
         <condition object="yellows" variable="turn"><equal>1</equal>
-          <think object="cursor" button="space">
-            <depth>6</depth>
-          </think>
+          <think object="cursor" button="space" computer="yellow" />
         </condition>
       </computer>
     </state>

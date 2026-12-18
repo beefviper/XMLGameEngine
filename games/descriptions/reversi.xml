@@ -67,6 +67,14 @@
     </style>
     <style name="cursor"><scale>6</scale><color>yellow</color></style>
   </styles>
+  <computers>
+    <computer name="white">
+      <strategy>
+        <pieces>1</pieces>
+      </strategy>
+      <lookahead><depth>4</depth></lookahead>
+    </computer>
+  </computers>
   <keeps>
     <keep object="options" />
   </keeps>
@@ -331,9 +339,7 @@
       <!-- against the computer, white's move: four ahead -->
       <computer seat="2">
         <condition object="whites" variable="turn"><equal>1</equal>
-          <think object="cursor" button="space">
-            <depth>4</depth>
-          </think>
+          <think object="cursor" button="space" computer="white" />
         </condition>
       </computer>
     </state>

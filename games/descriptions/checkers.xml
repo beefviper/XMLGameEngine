@@ -88,6 +88,15 @@
     <style name="cursor"><scale>6</scale><color>yellow</color></style>
     <style name="option"><size>22</size></style>
   </styles>
+  <computers>
+    <computer name="white">
+      <strategy>
+        <pieces>1</pieces>
+        <worth sprite="king">3</worth>
+      </strategy>
+      <lookahead><depth>4</depth></lookahead>
+    </computer>
+  </computers>
   <keeps>
     <keep object="options" />
   </keeps>
@@ -390,10 +399,7 @@
       <!-- white's move: four ahead, a king worth three men -->
       <computer seat="2">
         <condition object="whites" variable="turn"><equal>1</equal>
-          <think object="cursor" button="space">
-            <depth>4</depth>
-            <worth sprite="king">3</worth>
-          </think>
+          <think object="cursor" button="space" computer="white" />
         </condition>
       </computer>
     </state>

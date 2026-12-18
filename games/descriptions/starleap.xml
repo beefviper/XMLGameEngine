@@ -49,6 +49,15 @@
     <style name="result"><size>40</size></style>
     <style name="cursor"><scale>2</scale><color>yellow</color></style>
   </styles>
+  <computers>
+    <computer name="green">
+      <strategy>
+        <toward>1</toward>
+        <hindmost>6</hindmost>
+      </strategy>
+      <lookahead><depth>2</depth></lookahead>
+    </computer>
+  </computers>
   <states>
     <objects>
       <object name="again">
@@ -297,7 +306,7 @@
       <!-- against the computer, green's move -->
       <computer seat="2">
         <condition object="greens" variable="turn"><equal>1</equal>
-          <think object="cursor" button="space"><depth>2</depth></think>
+          <think object="cursor" button="space" computer="green" />
         </condition>
       </computer>
     </state>

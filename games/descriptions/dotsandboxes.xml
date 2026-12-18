@@ -57,6 +57,14 @@
     <style name="hud"><size>32</size></style>
     <style name="cursor"><scale>4</scale><color>yellow</color></style>
   </styles>
+  <computers>
+    <computer name="blue">
+      <strategy>
+        <claims>1</claims>
+      </strategy>
+      <lookahead><depth>3</depth></lookahead>
+    </computer>
+  </computers>
   <states>
     <objects>
       <!-- how many play: 1 against the computer, 2 at one keyboard -->
@@ -326,9 +334,7 @@
       <!-- blue's line: three ahead -->
       <computer seat="2">
         <condition object="blues" variable="turn"><equal>1</equal>
-          <think object="cursor" button="space">
-            <depth>3</depth>
-          </think>
+          <think object="cursor" button="space" computer="blue" />
         </condition>
       </computer>
     </state>

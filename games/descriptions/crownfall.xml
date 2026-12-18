@@ -60,6 +60,18 @@
     </style>
     <style name="cursor"><scale>6</scale><color>yellow</color></style>
   </styles>
+  <computers>
+    <computer name="silver">
+      <strategy>
+        <pieces>1</pieces>
+        <worth sprite="crown">100</worth>
+        <worth sprite="sage">9</worth>
+        <worth sprite="tower">5</worth>
+        <worth sprite="lance">3</worth>
+      </strategy>
+      <lookahead><depth>3</depth></lookahead>
+    </computer>
+  </computers>
   <states>
     <objects>
       <object name="again">
@@ -407,13 +419,7 @@
       <!-- silver's move: three ahead, by what each piece is worth -->
       <computer seat="2">
         <condition object="silvers" variable="turn"><equal>1</equal>
-          <think object="cursor" button="space">
-            <depth>3</depth>
-            <worth sprite="crown">100</worth>
-            <worth sprite="sage">9</worth>
-            <worth sprite="tower">5</worth>
-            <worth sprite="lance">3</worth>
-          </think>
+          <think object="cursor" button="space" computer="silver" />
         </condition>
       </computer>
     </state>
