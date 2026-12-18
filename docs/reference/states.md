@@ -270,7 +270,7 @@ Board games, card games and any game whose players share one world (Cannon Hill'
 - **`<pass object="players" member="N" />`**, from anywhere (a condition, the table's action), gives the turn to member N, counted from 1 in the order written, or to nobody with 0 (a full trick while it shows). `member=` is a number or a name for one (`trick.winner`, `table.first`). A member's number is also its seat, so a trick's `winner` names a member.
 - **When the turn changes**, the computer waits a moment before it plays, and the game's conditions see the change first.
 - **`players.current`** names the member on its turn in a verb's variable: `<inc variable="players.current.got">trick.points</inc>`. The group's name alone (`players.got`) stops the load.
-- **A member's `<think button>`**: the computer plays it on its turn, pointing as it thinks best and pressing that key (`<depth>`, `<avoid />` and `<worth>`s as a [computer's](#computer-players)). No `<computer>` condition is needed.
+- **A member's `<think button>`**: the computer plays it on its turn, pointing as it thinks best and pressing that key (`<depth>` and `<worth>`s as a [computer's](#computer-players), or `computer=` a [named computer](#named-computers)). No `<computer>` condition is needed.
 - **A verb naming the group** (`<become object="players" />`) changes every member, as for any group; `object="players.current"` changes the one on its turn (`<become object="players.current" sprite="calling" />`). A key's `<trigger object="players">` still reaches only the member on its turn, since no other answers keys.
 - **`<owns object>`**: the holder of its own, a player's cards ([holders](cards.md#holders)).
 - **`<owns class>`**: the pieces of a [board game](boards.md) that are this player's (`<owns class="x" />`). [`<put />`](boards.md#the-picker), `<pick />`, a `<think>` and the marks `<movable>` and `<put>` that leave out `class=` take the class of the member on its turn, so one cursor serves every player.
@@ -395,10 +395,11 @@ A `<think computer="fox">` plays as the `<computer name="fox">` of the game's to
   | `toward` | steps the pieces have to go to their `<toward>` cells; fewer is better | `<toward>` (1) |
   | `hindmost` | steps the piece furthest back has to go; fewer is better | `<toward>` (6) |
   | `claims` | cells or boxes claimed | puts that `<close>` (1) |
+  | `tricks` | tricks taken, by a [card player](cards.md#the-computer): above 0 it takes them, below 0 it keeps out of them and sheds points | never (takes them) |
 
   With no `<strategy>` (or no `computer=`), the measures in the last column are used, by the first of `<connects>`, `<toward>`, `<line>`, `<close>` the board has.
 - **`<lookahead>`**: `<depth>`, moves looked ahead (1 to 9, 4 when left out).
-- **`<manner>`**: `<pause>` seconds before it starts (less the time spent thinking, 0.7), `<pace>` seconds a step of the picker (0.15), `<beat>` seconds on the last cell before the press (0.35), and `<slip>`, the chance (0 to 1) that it takes a move a step worse than its best (0).
+- **`<manner>`**: `<pause>` seconds before it starts (less the time spent thinking, 0.7), `<pace>` seconds a step of the picker (0.15), `<beat>` seconds on the last cell before the press (0.35), and `<slip>`, the chance (0 to 1) that it takes a move a step worse than its best (0). A card player waits its pause when its turn comes and its beat on the card it points at before playing it (half a second each when left out).
 - **`from=`** starts a computer as a copy of one written before it: what it writes changes that part only (a measure, a worth, the depth, one of the manner, its rules).
 
 #### Rules
@@ -418,4 +419,4 @@ Its `<manner>` paces it. With no `<beat>` (the default for rules), its keys are 
 
 One state's computers with rules share one manner. A `<think>` of one with rules that names `object=` or `button=`, one straight in a `<computer>` naming a computer that searches, two of different manners in one state, two computers of one name, a `from=` naming none before it, or a `computer=` naming none stops the load.
 
-Not yet: what it may know (all of the board, for now), cards, and arcade objects ([plan C1](../plan.md)).
+Not yet: what it may know (all of the board, for now; a card player sees its own hand and the table) and arcade objects ([plan C1](../plan.md)).

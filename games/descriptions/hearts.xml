@@ -32,9 +32,9 @@
     suit led) and `winner` (the number of the player who laid the card
     taking it), and `points`, which it <counts>.
   * The players are a group that takes <turns>: you, west, north and east,
-    each owning a holder of its own. The computer's three <think> with
-    <avoid />: they keep out of tricks, and shed points when they cannot
-    follow. <pass /> after a card; a full trick is nobody's turn, then the
+    each owning a holder of its own. The computer's three play as
+    "shedder", whose <tricks> below 0 keeps out of tricks and sheds points
+    when it cannot follow. <pass /> after a card; a full trick is nobody's turn, then the
     taker's (<pass member="trick.winner" />), whose `got` the points join.
   * The deal, in the <starts> and between hands: every card <send> into
     the stock, put in <order> at <random />, and <distribute>d thirteen to
@@ -71,6 +71,13 @@
     <style name="help"><size>22</size><color>lightgrey</color></style>
     <style name="note"><size>24</size><color>white</color></style>
   </styles>
+  <computers>
+    <!-- keeps out of tricks; half a second on each card, as a person -->
+    <computer name="shedder">
+      <strategy><tricks>-1</tricks></strategy>
+      <manner><pause>0.5</pause><beat>0.5</beat></manner>
+    </computer>
+  </computers>
   <states>
     <inputs>
       <input><button>f11</button><fullscreen /></input>
@@ -267,15 +274,15 @@
           </variables>
           <turns sprite="waiting" />
           <member name="you"><position><x>53</x><y><subtract><value>yours</value><value>3</value></subtract></y></position><owns object="mine" /></member>
-          <member name="west"><sprite name="free" /><position><x>21</x><y><subtract><value>siderow</value><value>3</value></subtract></y></position><owns object="westcards" /><think button="space"><avoid /></think></member>
+          <member name="west"><sprite name="free" /><position><x>21</x><y><subtract><value>siderow</value><value>3</value></subtract></y></position><owns object="westcards" /><think button="space" computer="shedder" /></member>
           <member name="north"><sprite name="free" /><position><x>
             <subtract>
               <value><window><x><center /></x></window></value>
               <value><divide><value>cardwidth</value><value>2</value></divide></value>
               <value>147</value>
             </subtract>
-          </x><y><subtract><value>northrow</value><value>3</value></subtract></y></position><owns object="northcards" /><think button="space"><avoid /></think></member>
-          <member name="east"><sprite name="free" /><position><x><subtract><value><window><width /></window></value><value>cardwidth</value><value>27</value></subtract></x><y><subtract><value>siderow</value><value>3</value></subtract></y></position><owns object="eastcards" /><think button="space"><avoid /></think></member>
+          </x><y><subtract><value>northrow</value><value>3</value></subtract></y></position><owns object="northcards" /><think button="space" computer="shedder" /></member>
+          <member name="east"><sprite name="free" /><position><x><subtract><value><window><width /></window></value><value>cardwidth</value><value>27</value></subtract></x><y><subtract><value>siderow</value><value>3</value></subtract></y></position><owns object="eastcards" /><think button="space" computer="shedder" /></member>
         </group>
       </objects>
       <!-- the cards start in the stock, shuffled and dealt thirteen to each player -->

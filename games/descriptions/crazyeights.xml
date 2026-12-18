@@ -26,7 +26,7 @@
   * The pack is a group, a row for each suit and a column for each rank,
     each face its own cell of the card sheet; a <holds> holds them.
   * The players are a group that takes <turns>, you first; the computer is
-    the member with a <think>. Each <owns> the holder of its cards, kept in
+    the member with a <think> as "player". Each <owns> the holder of its cards, kept in
     <order> by suit, then rank; the computer's face down.
   * The discard pile <accepts> <any> of the same suit or the same rank, and
     an eight is <wild>: who lays it names the suit (`called`) that the
@@ -57,6 +57,12 @@
     <style name="help"><size>22</size><color>lightgrey</color></style>
     <style name="note"><size>26</size><color>white</color></style>
   </styles>
+  <computers>
+    <!-- half a second on each card, as a person -->
+    <computer name="player">
+      <manner><pause>0.5</pause><beat>0.5</beat></manner>
+    </computer>
+  </computers>
   <states>
     <inputs>
       <input><button>f11</button><fullscreen /></input>
@@ -205,7 +211,7 @@
             <sprite name="free"><drawing from="computerfree" /></sprite>
             <position><x><subtract><value>left</value><value>3</value></subtract></x><y><subtract><value>theirs</value><value>3</value></subtract></y></position>
             <owns object="theirs" />
-            <think button="space" />
+            <think button="space" computer="player" />
           </member>
         </group>
       </objects>

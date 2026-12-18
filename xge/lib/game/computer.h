@@ -14,8 +14,8 @@
 
 namespace xge
 {
-	// What a board's search can measure of a board: each the computer's side
-	// less the other's (game/think.cpp).
+	// What a computer can measure: of a board, by the search, each the
+	// computer's side less the other's (game/think.cpp); and of cards.
 	enum class Measure : std::size_t
 	{
 		pieces,     // pieces held, each by its look's <worth> (1 for any other)
@@ -27,9 +27,10 @@ namespace xge
 		toward,     // steps the pieces have to go (fewer is better)
 		hindmost,   // steps the furthest-back piece has to go (fewer is better)
 		claims,     // cells or boxes claimed
+		tricks,     // tricks taken, by a card player (game/holders.cpp): less than 0 keeps out of them
 	};
-	inline constexpr std::size_t kMeasures = 9;
-	inline constexpr std::array<const char*, kMeasures> kMeasureNames{ "pieces", "mobility", "lines", "chain", "ways", "middle", "toward", "hindmost", "claims" };
+	inline constexpr std::size_t kMeasures = 10;
+	inline constexpr std::array<const char*, kMeasures> kMeasureNames{ "pieces", "mobility", "lines", "chain", "ways", "middle", "toward", "hindmost", "claims", "tricks" };
 
 	// <computers> > <computer name="..." from="...">: how a computer player
 	// plays, taken by a <think computer="...">. The rules and what wins

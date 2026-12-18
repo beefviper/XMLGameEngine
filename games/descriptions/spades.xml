@@ -36,8 +36,8 @@
     three, each a member that <owns> its cards and is on a <team>. <pass />
     after a card; a full trick is nobody's turn, then the taker's
     (<pass member="trick.winner" />), whose `won` goes up by one.
-    The computer's three <think>: they take tricks, and let a partner's
-    winning card stand.
+    The computer's three play as "taker", whose <tricks> above 0 takes
+    them, letting a partner's winning card stand.
   * The cards start in the stock; for each hand, the first too, every card
     is <send> back, put in <order> at <random />, and <distribute>d
     thirteen to each player's own holder. A holder of a player's own has the live number `tricks`: how many tricks its cards
@@ -68,6 +68,13 @@
     <style name="help"><size>22</size><color>lightgrey</color></style>
     <style name="note"><size>24</size><color>white</color></style>
   </styles>
+  <computers>
+    <!-- takes tricks; half a second on each card, as a person -->
+    <computer name="taker">
+      <strategy><tricks>1</tricks></strategy>
+      <manner><pause>0.5</pause><beat>0.5</beat></manner>
+    </computer>
+  </computers>
   <states>
     <inputs>
       <input><button>f11</button><fullscreen /></input>
@@ -293,15 +300,15 @@
           </variables>
           <turns sprite="waiting" />
           <member name="you"><position><x>53</x><y><subtract><value>yours</value><value>3</value></subtract></y></position><owns object="mine" /><team>1</team></member>
-          <member name="west"><sprite name="free" /><position><x>21</x><y><subtract><value>siderow</value><value>3</value></subtract></y></position><owns object="westcards" /><team>2</team><think button="space" /></member>
+          <member name="west"><sprite name="free" /><position><x>21</x><y><subtract><value>siderow</value><value>3</value></subtract></y></position><owns object="westcards" /><team>2</team><think button="space" computer="taker" /></member>
           <member name="north"><sprite name="free" /><position><x>
             <subtract>
               <value><window><x><center /></x></window></value>
               <value><divide><value>cardwidth</value><value>2</value></divide></value>
               <value>147</value>
             </subtract>
-          </x><y><subtract><value>northrow</value><value>3</value></subtract></y></position><owns object="northcards" /><team>1</team><think button="space" /></member>
-          <member name="east"><sprite name="free" /><position><x><subtract><value><window><width /></window></value><value>cardwidth</value><value>27</value></subtract></x><y><subtract><value>siderow</value><value>3</value></subtract></y></position><owns object="eastcards" /><team>2</team><think button="space" /></member>
+          </x><y><subtract><value>northrow</value><value>3</value></subtract></y></position><owns object="northcards" /><team>1</team><think button="space" computer="taker" /></member>
+          <member name="east"><sprite name="free" /><position><x><subtract><value><window><width /></window></value><value>cardwidth</value><value>27</value></subtract></x><y><subtract><value>siderow</value><value>3</value></subtract></y></position><owns object="eastcards" /><team>2</team><think button="space" computer="taker" /></member>
         </group>
       </objects>
       <!-- the cards start in the stock (the table deals them) -->

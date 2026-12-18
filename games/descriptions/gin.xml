@@ -46,7 +46,7 @@
     member that <owns> its cards; a turn is a draw (the look `draw`) and a
     discard (`discard`), then <pass />. Who goes first takes turns
     (<pass member="table.first" />).
-  * North's <think> on cards with melds draws the discard when it leaves
+  * North's <think> as "player" on cards with melds draws the discard when it leaves
     less deadwood, else from the stock, and lets go of the card that
     leaves the least. It knocks as soon as it can: its `discarded`, and
     conditions.
@@ -79,6 +79,12 @@
     <pattern name="set"><alike variable="rank">3</alike></pattern>
     <pattern name="run"><run variable="rank">3</run><alike variable="suit">3</alike></pattern>
   </patterns>
+  <computers>
+    <!-- half a second on each card, as a person -->
+    <computer name="player">
+      <manner><pause>0.5</pause><beat>0.5</beat></manner>
+    </computer>
+  </computers>
   <states>
     <inputs>
       <input><button>f11</button><fullscreen /></input>
@@ -265,7 +271,7 @@
             <sprite name="discard" />
             <position><x>0</x><y>0</y></position>
             <owns object="northcards" />
-            <think button="space" />
+            <think button="space" computer="player" />
           </member>
         </group>
       </objects>

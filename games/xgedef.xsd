@@ -961,7 +961,6 @@
     </xs:annotation>
     <xs:sequence>
       <xs:element name="depth" type="valueType" minOccurs="0" />
-      <xs:element name="avoid" type="emptyType" minOccurs="0" />
       <xs:element name="worth" minOccurs="0" maxOccurs="unbounded">
         <xs:complexType>
           <xs:simpleContent>
@@ -2530,11 +2529,6 @@
         <xs:complexType>
           <xs:sequence>
             <xs:element name="depth" type="xs:positiveInteger" minOccurs="0" />
-            <xs:element name="avoid" type="emptyType" minOccurs="0">
-              <xs:annotation>
-                <xs:documentation>avoid: a card player that keeps out of tricks (Hearts); none: one that takes them</xs:documentation>
-              </xs:annotation>
-            </xs:element>
             <xs:element name="worth" minOccurs="0" maxOccurs="unbounded">
               <xs:complexType>
                 <xs:simpleContent>
@@ -4191,6 +4185,9 @@
                     </xs:element>
                     <xs:element name="claims" type="xs:decimal" minOccurs="0">
                       <xs:annotation><xs:documentation>cells or boxes claimed</xs:documentation></xs:annotation>
+                    </xs:element>
+                    <xs:element name="tricks" type="xs:decimal" minOccurs="0">
+                      <xs:annotation><xs:documentation>tricks taken, by a card player: more than 0 takes them, less keeps out of them and sheds the points they count</xs:documentation></xs:annotation>
                     </xs:element>
                           <xs:element name="worth" minOccurs="0" maxOccurs="unbounded">
                             <xs:annotation><xs:documentation>worth: what a piece showing the look sprite= counts for in pieces</xs:documentation></xs:annotation>

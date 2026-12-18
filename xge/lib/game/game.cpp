@@ -2723,7 +2723,7 @@ namespace xge
 		if (!thought)
 		{
 			thinker.stop();
-			itemHolders.itemWait = Holders::kItemPace;
+			itemHolders.itemTurnBegun = true;
 		}
 		return held;
 	}

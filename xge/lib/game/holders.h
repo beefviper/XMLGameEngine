@@ -70,9 +70,11 @@ namespace xge
 		static bool acceptsBy(const std::vector<HolderRule::VarRule>& rules, const Object& next, const Object* below, const std::string& called = {}, float value = 0.0f);
 
 		// The computer's play with a hand. Seconds before it next moves or
-		// plays, and how long it waits each time: half a second.
+		// plays; whether its turn has just begun (it then waits its manner's
+		// pause, and after pointing its beat: half a second each when left out).
 		std::optional<KeyCode> thinkHeld(const CmdThink& think, Object& hand, float seconds);
 		float itemWait{};
+		bool itemTurnBegun{ true };
 		static constexpr float kItemPace = 0.5f;
 
 		// For tests: the next <starts> puts these items on top of the starting

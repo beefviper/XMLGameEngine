@@ -2009,6 +2009,12 @@ namespace xge
 	{
 		Object* own = game.handOf(hand).own.empty() ? nullptr : holderNamed(game.handOf(hand).own);
 		if (!own || !game.handOf(hand).held.empty()) { return std::nullopt; }
+		const Computer* playing = game.computerNamed(think.computer);
+		if (itemTurnBegun)
+		{
+			itemTurnBegun = false;
+			itemWait = playing && playing->pause ? *playing->pause : kItemPace;
+		}
 		if (itemWait > kTimeSlack)
 		{
 			itemWait -= seconds;
@@ -2091,8 +2097,8 @@ namespace xge
 		else if (trick != targets.end() && !calling)
 		{
 			// A trick: of the items it takes, the one that best keeps out
-			// of it (<avoid />) or takes it.
-			index = playToTrick(**trick, hand, *own, think.avoid);
+			// of it (a computer's <tricks> below 0) or takes it.
+			index = playToTrick(**trick, hand, *own, playing && playing->weights[static_cast<std::size_t>(Measure::tricks)].value_or(0.0f) < 0.0f);
 			if (index >= 0) { aim = own; }
 		}
 		else if (calling)
@@ -2137,7 +2143,7 @@ namespace xge
 		}
 		if (!aim) { return std::nullopt; }
 
-		itemWait = kItemPace;
+		itemWait = playing && playing->beat ? *playing->beat : kItemPace;
 		if (game.handOf(hand).holder != aim->name || game.handOf(hand).at != index)
 		{
 			game.handOf(hand).holder = aim->name;

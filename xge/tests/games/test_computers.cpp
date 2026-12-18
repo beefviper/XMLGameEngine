@@ -175,3 +175,17 @@ TEST_CASE("computers: what a <think> of a computer with <rules> must not say", "
 	fails({ { "</rules>", "</rules><manner><beat>0.5</beat></manner>" } }, "volley", "have different <manner>s");
 	fails({ { "<computer seat=\"2\">", "<computer seat=\"2\"><think computer=\"fox\" />" } }, "foxfold", "one that searches goes in a <condition>");
 }
+
+TEST_CASE("computers: card players name computers: hearts.xml's sheds tricks, spades.xml's takes them", "[computers][cards]")
+{
+	const Game hearts{ "descriptions/hearts.xml" };
+	const Computer* shedder = hearts.computerNamed(Name::of("shedder"));
+	REQUIRE(shedder);
+	CHECK(weightOf(*shedder, Measure::tricks) == -1.0f);
+	CHECK(shedder->pause == 0.5f);
+	CHECK(shedder->beat == 0.5f);
+	const Game spades{ "descriptions/spades.xml" };
+	const Computer* taker = spades.computerNamed(Name::of("taker"));
+	REQUIRE(taker);
+	CHECK(weightOf(*taker, Measure::tricks) == 1.0f);
+}

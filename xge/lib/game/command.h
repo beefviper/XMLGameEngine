@@ -921,7 +921,6 @@ namespace xge
 		KeyCode button{};
 		int depth{ 4 };
 		std::vector<std::pair<std::string, float>> worths;
-		bool avoid{ false };   // <avoid />: a card player that keeps out of tricks
 		Name computer;         // computer=: the <computers> entry it plays as
 	};
 
@@ -1262,13 +1261,12 @@ namespace xge
 	// move; from how many holders a picker may hold one at once.
 	struct WrittenPick { bool only{ false }; int most{ 0 }; static auto values(auto&) { return std::tie(); } };
 
-	// <think button="..."><depth>N</depth><avoid /><worth sprite="...">N</worth></think>.
+	// <think button="..."><depth>N</depth><worth sprite="...">N</worth></think>.
 	struct WrittenThink
 	{
 		std::string button;
 		std::string computer;
 		std::optional<WrittenValue> depth;
-		bool avoid{ false };
 		std::vector<std::pair<std::string, float>> worths;
 		static auto values(auto& own) { return std::tie(own.depth); }
 	};

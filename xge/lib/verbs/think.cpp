@@ -27,8 +27,7 @@ namespace xge
 		{
 			const std::string tag = child->getName();
 			if (tag == "depth") { think.depth = readValue(*child, here + " > <depth>"); continue; }
-			if (tag == "avoid") { think.avoid = true; continue; }
-			if (tag != "worth") { fail(here, "unknown <" + tag + ">; expected <depth>, <avoid /> and <worth>s"); }
+			if (tag != "worth") { fail(here, "unknown <" + tag + ">; expected <depth> and <worth>s"); }
 			const std::string look = requireAttribute(*child, "sprite", here + " > <worth>");
 			const std::string text = readText(*child);
 			char* end = nullptr;
@@ -56,7 +55,7 @@ namespace xge
 		{
 			throw std::runtime_error("<think> looks " + formatDisplayNumber(depth) + " moves ahead; expected a whole number from 1 to 9");
 		}
-		return CmdThink{ written.objClass, written.object, button, static_cast<int>(depth), own.worths, own.avoid, Name::of(own.computer) };
+		return CmdThink{ written.objClass, written.object, button, static_cast<int>(depth), own.worths, Name::of(own.computer) };
 	}
 
 	static void printThink(std::ostream& o, const CmdThink& think)

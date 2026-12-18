@@ -156,7 +156,7 @@ A holder (Hold'em's: the ace's `high` 14) scores by them with `<score patterns="
 - **`<trick variable="suit">`** in a `<holds>`: the first card leads any suit; after it, a player holding the suit led must follow. The highest `worth` of the suit led wins (an ace-high pack gives column 1 `worth` 14). `variable=` is any variable of the cards: the row or the column, by either name, or one of their own.
 - **`<breaks>2</breaks>`**: a suit (its row) that may not lead until one has been laid since the deal, unless the leader holds nothing else.
 - **`<trumps>1</trumps>`**: a card of that suit beats every other suit (Spades).
-- Points are card variables (`points` on the hearts row and the queen of spades' cell), added up by the trick's **`<counts variable="points" />`** into `trick.points`; `<think><avoid />` sheds the cards it counts.
+- Points are card variables (`points` on the hearts row and the queen of spades' cell), added up by the trick's **`<counts variable="points" />`** into `trick.points`; a computer whose `<tricks>` is below 0 sheds the cards it counts.
 - The deal, in `<starts>` and between hands: `<send from="cards" into="stock"><all /></send>`, `<order group="stock"><random /></order>` and **`<distribute from="stock" into="players">13</distribute>`**, which deals a card a round to each member's own holder (`<owns>`) in turn.
 - A member of [players in turn](states.md#players-as-a-group) sits at its number in the group, so `<pass member="trick.winner" />` gives the winner the lead (Hearts, Spades); a member's **`<team>`** is its side (partners share one).
 - Live **`lead`** (the suit led) and **`winner`** (the number of the player who laid the highest card).
@@ -171,8 +171,8 @@ Pyramid: a picker's **`<pick class="card"><most>2</most></pick>`** may take the 
 
 ## The computer
 
-A players member's [`<think button="space" />`](states.md#computer-players), with a holder it `<owns>`, plays cards by rules of thumb, not a search: every half second it points at what it will do and presses the button, and the game's own actions do the move.
+A players member's [`<think button="space" />`](states.md#computer-players), with a holder it `<owns>`, plays cards by rules of thumb, not a search: it points at what it will do and presses the button, and the game's own actions do the move. With `computer=` it plays as a [named computer](states.md#named-computers): its `<manner>`'s pause when its turn comes and beat on the card before playing it (half a second each when left out), and its `<tricks>` measure.
 
 - **Shedding** (Crazy Eights): when a call is due, the suit it holds most of; otherwise a card some holder accepts, eights last, then its longest suit, then the highest; else it draws.
 - **Melds** (Gin Rummy): it draws the discard when that leaves less deadwood, else the stock; it lets go of the card that leaves least.
-- **Tricks**: `<think>` takes tricks: it leads an ace, else its lowest side card; lets a partner's winner stand; else plays the lowest card that wins. With **`<avoid />`** it keeps out of them: leads its card of fewest points, ducks with its highest loser, sheds the most points when void.
+- **Tricks**: `<think>` takes tricks: it leads an ace, else its lowest side card; lets a partner's winner stand; else plays the lowest card that wins. Playing as a [computer](states.md#named-computers) whose **`<tricks>`** measure is below 0, it keeps out of them: leads its card of fewest points, ducks with its highest loser, sheds the most points when void.

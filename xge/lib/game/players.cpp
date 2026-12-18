@@ -141,7 +141,7 @@ namespace xge
 		}
 		// A moment before the computer plays the one whose turn came, and the
 		// game's conditions see the turn change first.
-		game.holders().itemWait = Holders::kItemPace;
+		game.holders().itemTurnBegun = true;
 		game.holders().layOutItems();
 	}
 
