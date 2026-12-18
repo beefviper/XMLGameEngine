@@ -78,6 +78,9 @@ Turn games on cells. Maps of cells already knew which piece is where; missing we
 
 ## The computer
 
+Everything it decides, beside the other kinds of computer player, is listed in [computer players](18-computer-players.md).
+
+
 - The ask: a generic player that knows the rules and goals, not a strong one. The rules are already data, so the computer need only play them forward.
 - **`<think>`** copies the board into a small table and searches with negamax and alpha-beta, depth 4 by default, by the pieces' own `<moves>`. It presses keys as a person would, walking the picker, so the game's own actions do the move. While its condition holds, people's keys do not reach the picker it walks, so it shares the player's key and cursor. It pauses as a person would, so its move can be followed: a moment before starting, from which the time it spent thinking is taken (a long think needs no extra wait), then steady steps and a beat on the cell before each press.
 - **Goals are inferred:** pieces count 1 (or a `<worth sprite>` hint); a side with no move loses (or passes in games of puts); a `<line>` check is a win, and short of that each open run is worth its pieces squared; a `<connects>` check is a win, and short of that weighed as [above](#hexagons-and-chains); a closing put keeps the turn.
