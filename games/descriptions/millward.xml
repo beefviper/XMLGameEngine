@@ -14,8 +14,8 @@
   W A S D or the arrows move the cursor from point to point, Space puts a
   stone, takes up one of yours and puts it where it can go, or takes one
   of the other's after a mill. X or Backspace puts a stone back before it
-  moves. The mouse works too. Pause pauses. On the title, 1 or 2 starts a
-  game of two players. Space plays again.
+  moves. The mouse works too. Pause pauses. On the title, 1 plays red
+  against the computer's blue, and 2 is for two players. Space plays again.
 
   How it is written:
   * The board is drawn in its rows: a <map> of <cells> whose <edge>s are
@@ -24,10 +24,15 @@
     to the point at its end, so the middle of the board joins nothing.
   * Mills are a <line> check, <straight /> and <moved />: three alike
     along the lines, through the point a stone was just put on or moved
-    to. It sets the cursor's mill, and the put or move then turns the
-    cursor to taking instead of passing the turn.
-  * Each player's hand counts down as its stones go on; the cursor is
-    putting until blue's hand is empty, then picks up and places.
+    to. Its <take /> is a rule: whoever closes one owes a take, the
+    turn does not pass until the cursor's <take /> takes one of the
+    other's stones, and the cursor's live `taking` shows it.
+  * The stones' <supply> is nine: each player puts nine before any of
+    its stones moves, and its live `supply` counts them down. The cursor
+    is putting until blue's supply is spent, then picks up and places.
+  * Against the computer, blue plays as the <computer> called blue: it
+    reads the supply and the take from the rules, and looks three moves
+    ahead for stones taken and room to move.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
@@ -49,6 +54,15 @@
     <style name="result"><size>40</size></style>
     <style name="cursor"><scale>3</scale><color>yellow</color></style>
   </styles>
+  <computers>
+    <computer name="blue">
+      <strategy>
+        <pieces>1</pieces>
+        <mobility>0.1</mobility>
+      </strategy>
+      <lookahead><depth>3</depth></lookahead>
+    </computer>
+  </computers>
   <states>
     <objects>
       <object name="again">
@@ -76,12 +90,13 @@
           <row number="4"><sprite><text><content>arrows move, spacebar puts, takes up, puts down and takes</content></text></sprite></row>
         </group>
         <object name="start">
-          <sprite><text style="prompt"><content>1 or 2 to play, two players at one keyboard</content></text></sprite>
+          <sprite><text style="prompt"><content>1 player against the computer, 2 for two players</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>170</offset></centered></y></position>
         </object>
       </objects>
       <inputs>
-        <input><button>num1</button><button>numpad1</button><button>num2</button><button>numpad2</button><button>pad1.start</button><people>2</people><push state="playing" /></input>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><people>1</people><push state="playing" /></input>
+        <input><button>num2</button><button>numpad2</button><people>2</people><push state="playing" /></input>
       </inputs>
     </state>
     <state name="playing">
@@ -92,7 +107,6 @@
           <sprite name="waiting" />
           <position><x><centered /></x><y>24</y></position>
           <variables>
-            <variable name="hand">9</variable>
             <variable name="lost">0</variable>
           </variables>
           <turns sprite="waiting" />
@@ -107,11 +121,11 @@
         </group>
         <!-- stones still in hand, beside the board -->
         <object name="redhand">
-          <sprite><text style="side"><content>in hand</content><number>reds.hand</number><color>red</color></text></sprite>
+          <sprite><text style="side"><content>in hand</content><number>reds.supply</number><color>red</color></text></sprite>
           <position><x>20</x><y>640</y></position>
         </object>
         <object name="bluehand">
-          <sprite><text style="side"><content>in hand</content><number>blues.hand</number><color>cyan</color></text></sprite>
+          <sprite><text style="side"><content>in hand</content><number>blues.supply</number><color>cyan</color></text></sprite>
           <position><x>650</x><y>640</y></position>
         </object>
         <object name="prompt">
@@ -171,8 +185,8 @@
               <step><x>-1</x><y>0</y></step>
               <step><x>0</x><y>1</y></step>
               <step><x>0</x><y>-1</y></step>
+              <supply>9</supply>
             </moves>
-            <actions><action name="taken"><despawn /></action></actions>
           </group>
           <group name="blue" class="blue" char="b">
             <sprite><circle><radius>14</radius><color>cyan</color></circle></sprite>
@@ -181,14 +195,12 @@
               <step><x>-1</x><y>0</y></step>
               <step><x>0</x><y>1</y></step>
               <step><x>0</x><y>-1</y></step>
+              <supply>9</supply>
             </moves>
-            <actions><action name="taken"><despawn /></action></actions>
           </group>
           <checks>
-            <!-- a mill closed by the stone just put or moved -->
-            <line><atleast>3</atleast><straight /><moved />
-              <set variable="cursor.mill">1</set>
-            </line>
+            <!-- a mill closed by the stone just put or moved takes one of the other's -->
+            <line><atleast>3</atleast><straight /><moved /><take /></line>
           </checks>
         </map>
 
@@ -240,66 +252,30 @@
               <action name="left"><hop direction="left" /></action>
               <action name="right"><hop direction="right" /></action>
               <action name="point"><track /></action>
-              <!-- a stone from the hand onto the point -->
-              <action name="put">
-                <put />
-                <play sound="move" />
-                <dec variable="players.current.hand">1</dec>
-                <condition object="cursor" variable="mill"><equal>1</equal>
-                  <become sprite="taking" />
-                  <become object="prompt" sprite="take" />
-                </condition>
-                <condition object="cursor" variable="mill"><equal>0</equal>
-                  <pass object="players" />
-                </condition>
-              </action>
+              <!-- a stone from the supply onto the point (after a mill the turn stays) -->
+              <action name="put"><put /><play sound="move" /><pass object="players" /></action>
               <action name="pick"><pick /><become sprite="held" /><play sound="pick" /></action>
               <action name="back"><drop /><become sprite="free" /></action>
-              <action name="place">
-                <place />
-                <play sound="move" />
-                <become sprite="free" />
-                <condition object="cursor" variable="mill"><equal>1</equal>
-                  <become sprite="taking" />
-                  <become object="prompt" sprite="take" />
-                </condition>
-                <condition object="cursor" variable="mill"><equal>0</equal>
-                  <pass object="players" />
-                </condition>
-              </action>
+              <action name="place"><place /><play sound="move" /><become sprite="free" /><pass object="players" /></action>
               <!-- after a mill, one of the other's stones off the board -->
               <action name="take">
-                <count who="self" class="red" into="reds"><here /></count>
-                <count who="self" class="blue" into="blues"><here /></count>
-                <condition object="reds" variable="turn"><equal>1</equal>
-                  <condition object="cursor" variable="blues"><equal>1</equal>
-                    <trigger class="blue" action="taken"><here /></trigger>
+                <take />
+                <play sound="take" />
+                <become sprite="putting" />
+                <become object="prompt" sprite="none" />
+                <!-- the first that holds: the turn passes once -->
+                <condition>
+                  <condition object="reds" variable="turn"><equal>1</equal>
                     <inc variable="blues.lost">1</inc>
-                    <set variable="cursor.mill">0</set>
-                    <become sprite="putting" />
-                    <become object="prompt" sprite="none" />
-                    <play sound="take" />
                     <pass object="players" />
                   </condition>
-                </condition>
-                <condition object="blues" variable="turn"><equal>1</equal>
-                  <condition object="cursor" variable="reds"><equal>1</equal>
-                    <trigger class="red" action="taken"><here /></trigger>
+                  <condition object="blues" variable="turn"><equal>1</equal>
                     <inc variable="reds.lost">1</inc>
-                    <set variable="cursor.mill">0</set>
-                    <become sprite="putting" />
-                    <become object="prompt" sprite="none" />
-                    <play sound="take" />
                     <pass object="players" />
                   </condition>
                 </condition>
               </action>
             </actions>
-            <variables>
-              <variable name="mill">0</variable>
-              <variable name="reds">0</variable>
-              <variable name="blues">0</variable>
-            </variables>
           </object>
         </map>
       </objects>
@@ -331,7 +307,7 @@
       </inputs>
       <conditions>
         <!-- every stone down: from now on stones are moved -->
-        <condition object="blues" variable="hand"><equal>0</equal>
+        <condition object="blues" variable="supply"><equal>0</equal>
           <condition object="cursor" sprite="putting">
             <become object="cursor" sprite="free" />
           </condition>
@@ -364,7 +340,18 @@
             </condition>
           </condition>
         </condition>
+        <!-- a mill closed: the cursor takes -->
+        <condition object="cursor" variable="taking"><equal>1</equal>
+          <become object="cursor" sprite="taking" />
+          <become object="prompt" sprite="take" />
+        </condition>
       </conditions>
+      <!-- against the computer, blue's move -->
+      <computer seat="2">
+        <condition object="blues" variable="turn"><equal>1</equal>
+          <think object="cursor" button="space" computer="blue" />
+        </condition>
+      </computer>
     </state>
     <state name="paused">
       <objects>

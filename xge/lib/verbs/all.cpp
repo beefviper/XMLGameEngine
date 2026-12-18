@@ -36,7 +36,7 @@ namespace xge
 	// Cells.
 	extern const Verb settleVerb, slideVerb, cycleVerb, growVerb, splitVerb, fillVerb, clearVerb, collapseVerb, fallVerb;
 	// Boards and holders.
-	extern const Verb pickVerb, placeVerb, putVerb, callVerb, sendVerb, distributeVerb, orderVerb;
+	extern const Verb pickVerb, placeVerb, takeVerb, putVerb, callVerb, sendVerb, distributeVerb, orderVerb;
 	// A computer's.
 	extern const Verb holdVerb, thinkVerb;
 
@@ -51,7 +51,7 @@ namespace xge
 			&becomeVerb, &playVerb, &silenceVerb,
 			&pushVerb, &popVerb, &enterVerb, &triggerVerb, &alternateVerb, &passVerb, &outVerb, &demoVerb, &fullscreenVerb, &peopleVerb, &undoVerb,
 			&settleVerb, &slideVerb, &cycleVerb, &growVerb, &splitVerb, &fillVerb, &clearVerb, &collapseVerb, &fallVerb,
-			&pickVerb, &placeVerb, &putVerb, &callVerb, &sendVerb, &distributeVerb, &orderVerb,
+			&pickVerb, &placeVerb, &takeVerb, &putVerb, &callVerb, &sendVerb, &distributeVerb, &orderVerb,
 			&holdVerb, &thinkVerb,
 		};
 		return verbs;

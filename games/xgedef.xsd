@@ -1279,6 +1279,11 @@
           <xs:attribute name="class" type="xs:NMTOKEN" use="required" />
         </xs:complexType>
       </xs:element>
+      <xs:element name="supply" type="xs:positiveInteger" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[supply: the member that owns these pieces puts this many (each a put) before any of them moves; live supply on the member is how many are left]]></xs:documentation>
+        </xs:annotation>
+      </xs:element>
       <xs:element name="route" type="routeType" minOccurs="0" />
       <xs:element name="steps" minOccurs="0">
         <xs:complexType>
@@ -2338,6 +2343,14 @@
         <xs:complexType>
           <xs:attribute name="into" type="xs:NMTOKEN" use="optional" />
         </xs:complexType>
+      </xs:element>
+      <xs:element name="take" type="emptyType">
+        <xs:annotation>
+          <xs:documentation><![CDATA[
+            take, on a picker: after a line with <take /> made by its last put or move, the other side's piece in its cell goes
+            (live taking is 1 until then); refused when no take is owed or no such piece is there
+          ]]></xs:documentation>
+        </xs:annotation>
       </xs:element>
       <xs:element name="call">
         <xs:annotation>
@@ -3914,7 +3927,12 @@
                 <xs:attribute name="variable" type="xs:NMTOKEN" use="required" />
               </xs:complexType>
             </xs:element>
-            <xs:group ref="checkCommands" maxOccurs="unbounded" />
+            <xs:element name="take" type="emptyType" minOccurs="0">
+              <xs:annotation>
+                <xs:documentation>take: whoever makes the line takes one of the other side's pieces (the picker's take) before the turn passes</xs:documentation>
+              </xs:annotation>
+            </xs:element>
+            <xs:group ref="checkCommands" minOccurs="0" maxOccurs="unbounded" />
           </xs:sequence>
           <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
         </xs:complexType>

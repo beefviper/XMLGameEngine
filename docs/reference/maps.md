@@ -224,7 +224,7 @@ Asked after each settle, put, or [move of a piece](boards.md#moves) once it is o
 | Check | Finds | Then |
 |---|---|---|
 | `<full class="block">` | each row whose every cell holds that class | its commands run once a row, bottom up; `<clear />` takes the row away, `<collapse />` brings everything above down a row |
-| `<line class="bead"><atleast>3</atleast>` | every line of that many alike, across, down or slanting (`<straight />`: no slants; `<moved />`: only a line through the cell a piece was just put in or moved to, a mill closed) | its commands run once for all; asked again until nothing is taken (chains) |
+| `<line class="bead"><atleast>3</atleast>` | every line of that many alike, across, down or slanting (`<straight />`: no slants; `<moved />`: only a line through the cell a piece was just put in or moved to, a mill closed; `<take />`: whoever made it [takes](boards.md#the-picker) one of the other's pieces) | its commands run once for all; asked again until nothing is taken (chains) |
 | `<connects class="red" from="top" to="bottom">` | a chain of that class's pieces, each beside the next (four ways on squares, six on [hexagons](#hexagons)), from one edge of the map to another | its commands run once, for the first chain found |
 
 - Alike is the same group (a copy is of its piece's group), or with `<alike variable="hue" />` the same value of that variable.

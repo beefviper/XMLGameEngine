@@ -87,6 +87,11 @@ namespace xge
 	bool Players::passPlayers(Object& member)
 	{
 		if (!game.turnsOf(member).takes || member.variable[words::turn] == 0.0f) { return false; }
+		// Not while a line made owes a <take />.
+		for (const Object& object : game.getCurrentObjects())
+		{
+			if (game.pickerOf(object).taking) { return false; }
+		}
 		// Not while a holder waits for the call its wild card asks of the
 		// one who laid it.
 		for (Object* holder : game.holders().shownHolders())

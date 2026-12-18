@@ -151,6 +151,19 @@ namespace xge
 			const Command made = makeCommand(written.think.front(), [&](const WrittenValue& value) { return expr.evaluate(value, "object '" + written.name + "' > <think>"); });
 			if (const auto* plays = std::get_if<CmdThink>(&shapeOf(made))) { playerGroups.memberThinks.emplace(Name::of(written.name), *plays); }
 		}
+		// <supply>: each member owning a class of pieces that has one starts
+		// with that many to put.
+		for (Object& object : objects)
+		{
+			Object::Turns* owner = objectParts.turns.find(object.id);
+			if (!owner || owner->ownsClass.empty()) { continue; }
+			for (const Object& piece : objects)
+			{
+				if (piece.objClass != owner->ownsClass) { continue; }
+				for (const Object::MoveSet& set : pieceMoves(piece).sets) { owner->supplyStart = std::max(owner->supplyStart, set.supply); }
+			}
+			owner->supply = static_cast<float>(owner->supplyStart);
+		}
 		// Each <think computer="..."> names one of the <computers>.
 		const auto knowsComputer = [&](const CmdThink& think)
 		{
@@ -1546,6 +1559,7 @@ namespace xge
 			{
 				picker->picked.clear();
 				picker->inChain = false;
+				picker->taking = false;
 				picker->fromColumn = 0;
 				picker->fromRow = 0;
 				picker->toColumn = 0;
@@ -1554,6 +1568,7 @@ namespace xge
 				picker->marks.copies.clear();
 			}
 			if (Object::Rest* rest = parts.rests.find(object.id)) { *rest = {}; }
+			if (Object::Turns* turns = parts.turns.find(object.id)) { turns->supply = static_cast<float>(turns->supplyStart); }
 			if (Object::Cells* cells = parts.cells.find(object.id)) { cells->place = cells->start; }
 			object.turning.spin = 0.0f;
 			object.showHeading();

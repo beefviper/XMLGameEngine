@@ -92,6 +92,9 @@ namespace xge
 			std::vector<std::size_t> turned;
 			const PieceKind* kind{ nullptr };  // a put: the piece it copies
 			int under{ -1 };                // a put <on> a piece: that piece
+			// The other side's piece a line with <take /> made by this move
+			// takes (its cell is the last of `cells`); -1 for none.
+			int removed{ -1 };
 		};
 
 		// A <line> check of the board's map: so many alike in a row (of
@@ -131,6 +134,10 @@ namespace xge
 			std::string closeClass[2];
 			std::string ownClass[2];
 			std::vector<LineRule> lines;
+			// <line>s with <take />: one made takes a piece of the other's.
+			std::vector<LineRule> takeLines;
+			// <supply>: how many each side has still to put before it moves (0: none to put).
+			int supply[2]{ 0, 0 };
 			std::vector<ConnectRule> connects;
 			// A map of hexagons: six cells beside each, three ways a line runs.
 			bool hex{ false };
@@ -203,7 +210,7 @@ namespace xge
 					one = mix(one ^ (static_cast<std::uint64_t>(piece.look) << 8) ^ static_cast<std::uint64_t>(piece.side + 1) ^ (static_cast<std::uint64_t>(piece.owner + 1) << 4));
 					all ^= one;
 				}
-				return all;
+				return all ^ mix(static_cast<std::uint64_t>(supply[0]) * 101u + static_cast<std::uint64_t>(supply[1]) + 7u);
 			}
 
 			static std::uint64_t mix(std::uint64_t x)
@@ -735,8 +742,92 @@ namespace xge
 				return !one.empty();
 			}
 
+			// A put into any free cell, while the side has a supply to put.
+			std::vector<Move> supplyMoves(int side)
+			{
+				std::vector<Move> putting;
+				for (int row = 1; row <= rows; ++row)
+				{
+					for (int column = 1; column <= columns; ++column)
+					{
+						if (!empty(column, row)) { continue; }
+						Move put;
+						put.put = true;
+						put.side = side;
+						put.kind = kinds[side];
+						put.look = kinds[side]->look;
+						put.cells.emplace_back(column, row);
+						putting.push_back(std::move(put));
+					}
+				}
+				return putting;
+			}
+
+			// Whether the side's pieces make a line of a <take /> rule through
+			// that cell.
+			bool takeLineThrough(int side, int column, int row)
+			{
+				const auto ours = [&](std::pair<int, int> cell)
+				{
+					if (cell.first == 0 || at(cell.first, cell.second) == 0) { return false; }
+					const Piece& piece = pieces[static_cast<std::size_t>(at(cell.first, cell.second) - 1)];
+					return piece.alive && piece.side == side;
+				};
+				for (const LineRule& rule : takeLines)
+				{
+					if (!rule.objClass.empty() && (!kinds[side] || kinds[side]->objClass != rule.objClass)) { continue; }
+					for (const auto& [across, down] : lineWays(hex, rule.straight))
+					{
+						int length = 1;
+						for (auto cell = thatWay(column, row, across, down); ours(cell); cell = thatWay(cell.first, cell.second, across, down)) { ++length; }
+						for (auto cell = thatWay(column, row, -across, -down); ours(cell); cell = thatWay(cell.first, cell.second, -across, -down)) { ++length; }
+						if (length >= rule.count) { return true; }
+					}
+				}
+				return false;
+			}
+
+			// Each move that makes a line of a <take /> rule, once for every
+			// piece of the other side it could take.
+			void addTakes(int side, std::vector<Move>& moves)
+			{
+				if (takeLines.empty()) { return; }
+				std::vector<Move> all;
+				all.reserve(moves.size());
+				for (Move& move : moves)
+				{
+					const Undo undo = make(move);
+					const auto [column, row] = move.put ? move.cells.front() : move.cells.back();
+					const bool line = takeLineThrough(side, column, row);
+					unmake(move, undo);
+					if (!line)
+					{
+						all.push_back(std::move(move));
+						continue;
+					}
+					bool any = false;
+					for (std::size_t i = 0; i < pieces.size(); ++i)
+					{
+						if (!pieces[i].alive || pieces[i].side != 1 - side) { continue; }
+						Move take = move;
+						take.removed = static_cast<int>(i);
+						take.cells.emplace_back(pieces[i].column, pieces[i].row);
+						all.push_back(std::move(take));
+						any = true;
+					}
+					if (!any) { all.push_back(std::move(move)); }
+				}
+				moves = std::move(all);
+			}
+
 			std::vector<Move> moves(int side)
 			{
+				if (supply[side] > 0 && kinds[side])
+				{
+					std::vector<Move> putting = supplyMoves(side);
+					addTakes(side, putting);
+					return putting;
+				}
 				if (puts(side))
 				{
 					std::vector<Move> putting;
@@ -788,6 +879,7 @@ namespace xge
 				if (forced && !jumping.empty()) { return jumping; }
 				jumping.insert(jumping.end(), taking.begin(), taking.end());
 				jumping.insert(jumping.end(), stepping.begin(), stepping.end());
+				addTakes(side, jumping);
 				return jumping;
 			}
 
@@ -796,6 +888,7 @@ namespace xge
 				Piece before;
 				std::vector<Piece> taken;
 				std::vector<std::size_t> closed;   // pieces a put <close>d
+				bool supplied{ false };            // a put from the side's supply
 			};
 
 			// Walled in: no place left beside it that a piece goes <on>.
@@ -873,6 +966,35 @@ namespace xge
 
 			Undo make(const Move& move)
 			{
+				Undo undo = place(move);
+				if (move.removed >= 0)
+				{
+					Piece& gone = pieces[static_cast<std::size_t>(move.removed)];
+					gone.alive = false;
+					at(gone.column, gone.row) = 0;
+				}
+				if (move.put && supply[move.side] > 0)
+				{
+					--supply[move.side];
+					undo.supplied = true;
+				}
+				return undo;
+			}
+
+			void unmake(const Move& move, const Undo& undo)
+			{
+				if (undo.supplied) { ++supply[move.side]; }
+				unplace(move, undo);
+				if (move.removed >= 0)
+				{
+					Piece& gone = pieces[static_cast<std::size_t>(move.removed)];
+					gone.alive = true;
+					at(gone.column, gone.row) = move.removed + 1;
+				}
+			}
+
+			Undo place(const Move& move)
+			{
 				Undo undo;
 				if (move.put)
 				{
@@ -919,14 +1041,16 @@ namespace xge
 					pieces[taken].alive = false;
 					at(pieces[taken].column, pieces[taken].row) = 0;
 				}
-				piece.column = move.cells.back().first;
-				piece.row = move.cells.back().second;
+				// Where it lands: the last cell, or before the one it takes.
+				const auto& lands = move.cells[move.cells.size() - (move.removed >= 0 ? 2 : 1)];
+				piece.column = lands.first;
+				piece.row = lands.second;
 				piece.look = move.look;
 				at(piece.column, piece.row) = static_cast<int>(move.piece) + 1;
 				return undo;
 			}
 
-			void unmake(const Move& move, const Undo& undo)
+			void unplace(const Move& move, const Undo& undo)
 			{
 				if (move.put)
 				{
@@ -1202,6 +1326,11 @@ namespace xge
 		}
 		board.kinds[0] = board.kindOf(game.cellMaps().putTemplate(think.objClass));
 		board.kinds[1] = other.empty() ? nullptr : board.kindOf(game.cellMaps().putTemplate(other));
+		// <supply>: what each side has still to put before it moves.
+		for (int side = 0; side < 2; ++side)
+		{
+			if (const Object::Turns* supplier = game.cellMaps().supplierOf(side == 0 ? think.objClass : other)) { board.supply[side] = whole(supplier->supply); }
+		}
 		for (int side = 0; side < 2; ++side)
 		{
 			if (side == 1 && other.empty()) { break; }
@@ -1230,7 +1359,7 @@ namespace xge
 		if (!written) { written = first; }
 		for (const Object::CellCheck& check : game.cellPart(*written).checks)
 		{
-			if (check.kind == "line") { board.lines.push_back({ check.objClass, check.count, check.straight }); }
+			if (check.kind == "line") { (check.take ? board.takeLines : board.lines).push_back({ check.objClass, check.count, check.straight }); }
 			if (check.kind == "connects") { board.connects.push_back({ check.objClass, check.from, check.to }); }
 		}
 		if (!board.kinds[1]) { board.kinds[0] = nullptr; }

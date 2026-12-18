@@ -155,6 +155,13 @@ namespace xge
 		// cell, taking what it jumps; false when none does, or when it can
 		// jump on (it stays held, and must).
 		bool placePiece(Object& picker);
+		// <take />: after a line with <take /> made by its last put or move,
+		// the picker's piece of the other side in its cell goes; false when
+		// no take is owed or there is none there.
+		bool takePiece(Object& picker);
+		// <supply>: the member that owns the class and how many it has still
+		// to put; null when the class has no supply.
+		Object::Turns* supplierOf(Name objClass);
 		// Every piece's moveCount (the live number `moves`), counted again.
 		void countMoves();
 		Object* cellHolder(Name map, int column, int row, const std::vector<Object*>& mover);
@@ -176,6 +183,8 @@ namespace xge
 		// of, if nothing is left there.
 		void leaveTrail(Object& mover, int column, int row);
 		void askLines(const Object::CellCheck& check, const Object::MapPlace& place, std::optional<std::pair<int, int>> moved, CommandExecutor& executor);
+		// Set by askChecks: a line with <take /> was made.
+		bool takeOwed{ false };
 		// <connects>: the first chain of its class's pieces, each beside the
 		// next, from one edge of the map to the other; empty for none.
 		std::vector<Object*> connected(const Object::CellCheck& check, Name map, int columns, int rows, bool hex);

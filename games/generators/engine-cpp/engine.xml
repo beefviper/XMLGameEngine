@@ -158,6 +158,7 @@
   <file>lib/verbs/fall.cpp</file>
   <file>lib/verbs/pick.cpp</file>
   <file>lib/verbs/place.cpp</file>
+  <file>lib/verbs/take.cpp</file>
   <file>lib/verbs/put.cpp</file>
   <file>lib/verbs/call.cpp</file>
   <file>lib/verbs/send.cpp</file>

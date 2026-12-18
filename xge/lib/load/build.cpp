@@ -545,6 +545,7 @@ namespace xge
 			set.closeClass = writtenSet.closeClass;
 			set.closeObject = writtenSet.closeObject;
 			set.toward = writtenSet.toward;
+			set.supply = writtenSet.supply;
 			for (const auto& [column, row] : writtenSet.route)
 			{
 				if (column > writtenObject.cell.mapColumns || row > writtenObject.cell.mapRows)
@@ -712,7 +713,7 @@ namespace xge
 				cell->place.row = cell->start.row = static_cast<float>(writtenObject.cell.mapRow);
 				for (const WrittenCheck& check : writtenObject.cell.checks)
 				{
-					cell->checks.push_back({ check.kind, check.objClass, processCommands(check.commands, "map '" + writtenObject.cell.map + "' > <checks> > <" + check.kind + ">"), check.count, check.straight, check.alike, check.from, check.to, check.moved });
+					cell->checks.push_back({ check.kind, check.objClass, processCommands(check.commands, "map '" + writtenObject.cell.map + "' > <checks> > <" + check.kind + ">"), check.count, check.straight, check.alike, check.from, check.to, check.moved, check.take });
 				}
 			}
 			for (std::size_t row = 0; row < writtenObject.shapeRows.size(); ++row)

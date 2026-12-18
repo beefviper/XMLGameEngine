@@ -494,6 +494,9 @@ namespace xge
 		// A <line>'s <moved />: only a line through the cell a piece was
 		// just put in or moved to.
 		bool moved{ false };
+		// A <line>'s <take />: whoever makes it takes one of the other side's
+		// pieces before the turn passes.
+		bool take{ false };
 	};
 
 	// Where a cell of a group laid out in <columns> and <rows> goes. Its slot
@@ -792,6 +795,7 @@ namespace xge
 			std::string closeClass;          // <close class object>: a put walling in a piece of closeClass...
 			std::string closeObject;         // ...puts a copy of closeObject in its cell
 			std::string toward;              // <toward class>: where the pieces are going
+			int supply{};                    // <supply>: put this many before any moves (0: no such phase)
 			// <route>, <steps>, <hit> (see Object::Route): its cells in order,
 			// a whole cell counting from 1 each.
 			std::vector<std::pair<int, int>> route;
@@ -1717,6 +1721,9 @@ namespace xge
 			// <toward class>: where the pieces are going, the cells holding a
 			// piece of that class on a map laid in the same place.
 			Name toward;
+			// <supply>N</supply>: a side puts N of these before any of them
+			// moves (0: they are only moved, or only put).
+			int supply{};
 			Route route;
 			bool puts() const noexcept { return moves.empty() && route.cells.empty(); }
 		};
@@ -1775,6 +1782,10 @@ namespace xge
 			Name ownsClass;
 			int seat{};     // its number in its group, from 1
 			float person{}; // live: 1 while a person has its seat, else 0 (the computer's)
+			// The <supply> of the class it owns: how many it starts with,
+			// and the live number `supply`, how many it has still to put.
+			int supplyStart{};
+			float supply{};
 		};
 
 		// Drawn after everything with a smaller one; 0 keeps the file's order
@@ -1807,6 +1818,9 @@ namespace xge
 			// The run is of leaps, which it may end by placing the piece
 			// where it stands.
 			bool leaping{ false };
+			// A line with <take /> was made: its next press must <take /> one
+			// of the other side's pieces (the live number `taking`).
+			bool taking{ false };
 			// The cells the last move it placed went from and to (0 for none).
 			int fromColumn{};
 			int fromRow{};
@@ -1835,6 +1849,7 @@ namespace xge
 			Edge from{ Edge::Top };
 			Edge to{ Edge::Bottom };
 			bool moved{ false };
+			bool take{ false };
 		};
 		// What a check found: the map, the row (counting from 1) and the
 		// pieces, which its <clear /> and <collapse /> act on.

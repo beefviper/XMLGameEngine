@@ -645,6 +645,7 @@ namespace xge
 
 	void CellMaps::askChecks(Name map, std::optional<std::pair<int, int>> moved)
 	{
+		takeOwed = false;
 		// Every piece of a map carries its checks; any one says them.
 		std::vector<Object::CellCheck> checks;
 		int columns = 0;
@@ -865,6 +866,7 @@ namespace xge
 				}
 			}
 			if (found.empty()) { return; }
+			takeOwed = takeOwed || check.take;
 
 			Object::CellMatch match{ map, 0, {} };
 			for (const Object* piece : found) { match.pieces.push_back(piece->name); }
@@ -1282,7 +1284,7 @@ namespace xge
 
 	bool CellMaps::putPiece(Object& picker, const CmdPut& put)
 	{
-		if (!picker.onCells || !game.pickerOf(picker).picked.empty()) { return false; }
+		if (!picker.onCells || !game.pickerOf(picker).picked.empty() || game.pickerOf(picker).taking) { return false; }
 		const int column = whole(game.place(picker).column);
 		// The first piece of the class that may go there.
 		Object* kind = nullptr;
@@ -1310,6 +1312,10 @@ namespace xge
 			}
 		}
 		if (!kind) { return false; }
+		// Its side's supply spent: no more are put.
+		Object::Turns* supplier = supplierOf(kind->objClass);
+		if (supplier && supplier->supply <= 0.0f) { return false; }
+		if (supplier) { supplier->supply -= 1.0f; }
 
 		// Turned: each trapped piece goes, and one of the new kind comes in
 		// its cell; what it is put on goes too. (Names and cells first: a
@@ -1372,6 +1378,7 @@ namespace xge
 		game.pickerFor(picker).toRow = row;
 		// The map's checks asked about what it has now (a line made).
 		askChecks(map, std::pair<int, int>{ column, row });
+		game.pickerFor(picker).taking = takeOwed;
 		countMoves();
 		// Something closed: the turn goes on, as after a jump that must be
 		// followed; what is written after the put is not done.
@@ -1484,7 +1491,9 @@ namespace xge
 
 	bool CellMaps::pickPiece(Object& picker, Name objClass, bool only)
 	{
-		if (game.pickerOf(picker).inChain || !picker.onCells) { return false; }
+		if (game.pickerOf(picker).inChain || !picker.onCells || game.pickerOf(picker).taking) { return false; }
+		// Not until its side has put all its supply.
+		if (const Object::Turns* supplier = supplierOf(objClass); supplier && supplier->supply > 0.0f) { return false; }
 		if (only)
 		{
 			Object* one = nullptr;
@@ -1516,7 +1525,7 @@ namespace xge
 
 	bool CellMaps::placePiece(Object& picker)
 	{
-		if (game.pickerOf(picker).picked.empty() || !picker.onCells) { return false; }
+		if (game.pickerOf(picker).picked.empty() || !picker.onCells || game.pickerOf(picker).taking) { return false; }
 		Object* piece = game.findSpawning(game.pickerOf(picker).picked);
 		if (!piece || !piece->exists || !game.isShown(*piece))
 		{
@@ -1534,6 +1543,7 @@ namespace xge
 			game.pickerFor(picker).inChain = false;
 			game.pickerFor(picker).leaping = false;
 			askChecks(game.mapOf(*piece).name, std::pair<int, int>{ column, row });
+			game.pickerFor(picker).taking = takeOwed;
 			countMoves();
 			return true;
 		}
@@ -1599,8 +1609,40 @@ namespace xge
 		game.pickerFor(picker).leaping = false;
 		// The move made: the map's checks asked about it (a mill closed).
 		askChecks(game.mapOf(*piece).name, std::pair<int, int>{ column, row });
+		game.pickerFor(picker).taking = takeOwed;
 		countMoves();
 		return true;
+	}
+
+	bool CellMaps::takePiece(Object& picker)
+	{
+		if (!game.pickerOf(picker).taking || !picker.onCells) { return false; }
+		const int column = whole(game.place(picker).column);
+		const int row = whole(game.place(picker).row);
+		const Name own = game.players().turnClass();
+		for (Object& piece : game.getCurrentObjects())
+		{
+			if (&piece == &picker || game.pieceMoves(piece).sets.empty() || piece.objClass == own || !piece.onCells || !game.isShown(piece)
+				|| whole(game.place(piece).column) != column || whole(game.place(piece).row) != row)
+			{
+				continue;
+			}
+			game.despawn(piece);
+			game.pickerFor(picker).taking = false;
+			countMoves();
+			return true;
+		}
+		return false;
+	}
+
+	Object::Turns* CellMaps::supplierOf(Name objClass)
+	{
+		for (Object& object : game.getCurrentObjects())
+		{
+			Object::Turns* turns = game.parts().turns.find(object.id);
+			if (turns && turns->supplyStart > 0 && turns->ownsClass == objClass && object.exists) { return turns; }
+		}
+		return nullptr;
 	}
 
 	bool CellMaps::dropPiece(Object& picker)

@@ -93,7 +93,7 @@ Backgammon does not search. `routePlan` tries every way to play the turn's dice 
 1. **Measures and decisions are mixed.** Two-distance, steps to a goal, open runs, the 36-roll table and `odds` are measures: hard to say in a file, worth keeping in the engine. Which of them a computer weighs, how much, and how far it looks are decisions, and those are in C++ for every board game. Hold'em already splits them right: the engine works out `odds`, the file decides.
 2. **A board is worth one measure, picked by priority.** A game cannot weigh pieces and mobility, or a chain and the centre, together.
 3. **The constants are tuning, not rules:** a king's 3 is in the file, but the hindmost's 6, the chain's 100 and the 36-roll risk's 8 are not.
-4. **Goals are inferred from the rules**, which is why new board games got a computer for free. It is also why Millward has none: nothing in its rules says that a mill takes a stone.
+4. **Goals are inferred from the rules**, which is why new board games got a computer for free. It is also why Millward had none: nothing in its rules said that a mill takes a stone (now `<take />` and `<supply>` say it).
 5. **Levels** are a depth (Tic-Tac-Toe) or a second set of conditions (Volley); no game can choose different goals per level.
 6. **Pacing** is said three ways.
 7. **Writing out** (`windows-cpp`, `web-js`): the searched games are skipped, since the search carries the engine's table. A search said in the file is a small negamax plus the named measures, which a written-out game could carry as plain code.

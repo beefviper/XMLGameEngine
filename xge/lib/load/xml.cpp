@@ -1343,6 +1343,13 @@ namespace xge
 						set.toward = move->getAttribute("class");
 						continue;
 					}
+					if (tag == "supply")
+					{
+						const float supply = readPlainNumber(*move, here + " > <supply>");
+						if (!(supply >= 1.0f) || supply != std::floor(supply)) { fail(here + " > <supply>", "expected a whole number, 1 or more: how many a side puts"); }
+						set.supply = static_cast<int>(supply);
+						continue;
+					}
 					WrittenObject::WrittenPieceMove each;
 					each.jump = tag == "jump";
 					each.leap = tag == "leap";
@@ -1879,6 +1886,7 @@ namespace xge
 					}
 					if (command->getName() == "straight") { check.straight = true; continue; }
 					if (command->getName() == "moved") { check.moved = true; continue; }
+					if (command->getName() == "take") { check.take = true; continue; }
 					if (command->getName() == "alike") { check.alike = command->getAttribute("variable"); continue; }
 					check.commands.push_back(readCommand(*command, here));
 				}

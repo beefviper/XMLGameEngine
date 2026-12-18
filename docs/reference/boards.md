@@ -27,6 +27,7 @@ Checkers' red pieces:
 - **`<leap>`** goes over any piece, of either side, into the empty cell beyond, and takes nothing. A piece that has leapt may leap on, as far as the player likes: the run ends when the picker places it on the cell it stands on, and never ends back where it began (Starleap's marbles). Steps and leaps share a set; a step ends the move at once.
 - **`<toward class="bottom" />`**, after the moves, says where the pieces are going: the cells holding a piece of that class on a map laid where the board is. **Live number `arrived`** is 1 for a piece on such a cell, so `class="red" variable="arrived" total="sum"` reaching 10 is a side that has crossed.
 - **On a board of [edges](maps.md#edges)** each move goes along the line drawn that way: Foxfold's hens step and its fox jumps only where a line is drawn, Millward's stones step to the next point of their square or spoke.
+- **`<supply>9</supply>`**, after the moves (and `<toward>`): each side [puts](#the-picker) that many of these before any of them moves. The member that `<owns>` the class counts them down in its **live number `supply`**; while it is above 0 its pieces cannot be picked up, and at 0 no more are put (Millward's stones).
 - **One set per look**: `<moves sprite="king">` while it shows that look, the plain `<moves>` otherwise.
 - **`<forced />`** first: while any piece of its class can jump, it may only jump.
 - **A run of jumps**: a piece that has jumped and can jump again must.
@@ -43,7 +44,10 @@ Any object on a map of cells, usually a cursor on a map of its own laid over the
 | `<pick><only /></pick>` | takes up the one piece with a move, wherever it is, and goes to it | none or several can move, or one is held |
 | `<place />` | makes the held piece's move that ends in the picker's cell | no move ends there, or the piece must jump on |
 | `<drop />` | puts the held piece back | nothing held, or a run of jumps has begun |
-| `<put />` | puts a new piece of the player on its turn (a copy of the first one written; `class="black"`: of that class) in its cell | the cell is taken or the rules forbid it ([below](#pieces-put-not-moved)) |
+| `<put />` | puts a new piece of the player on its turn (a copy of the first one written; `class="black"`: of that class) in its cell | the cell is taken or the rules forbid it ([below](#pieces-put-not-moved)), or its `<supply>` is spent |
+| `<take />` | after a [`<line>` with `<take />`](maps.md#checks) made by its last put or move, takes the other side's piece in its cell | no take is owed, or no piece of the other side is there |
+
+**Taking after a line.** A put or move that makes a line whose check holds `<take />` owes a take: the picker's **live number `taking`** is 1, its `<put />`, `<pick />` and `<place />` are refused, and no `<pass>` hands the turn on until its `<take />` has taken. So `<put /><play sound="move" /><pass object="players" />` passes only when no mill was made, and a look changed by a condition on `cursor.taking` shows the player what to do.
 
 All are self verbs. Since a refused verb ends its list, what is written after `<place />` (passing the turn) runs only when the move is over. So `<place /><pass object="players" />` hands the turn on only once the move is made:
 

@@ -8,12 +8,16 @@
 // only, and mills as a <line> check that is <moved />: three alike along
 // the lines through the point just put on or moved to.
 
+#include "file_text.h"
 #include "played.h"
+#include "scratch.h"
 #include "turns.h"
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <cmath>
+#include <filesystem>
+#include <fstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -29,9 +33,9 @@ namespace
 
 	struct Mill : Played
 	{
-		Mill() : Played("descriptions/millward.xml")
+		explicit Mill(bool computer = false) : Played("descriptions/millward.xml")
 		{
-			tap(KeyCode::Num2);
+			tap(computer ? KeyCode::Num1 : KeyCode::Num2);
 			frames(2);
 		}
 
@@ -64,6 +68,21 @@ namespace
 			press(from);
 			press(to);
 		}
+
+		int count(const std::string& objClass)
+		{
+			int found = 0;
+			for (Object& object : game.getCurrentObjects())
+			{
+				if (object.exists && object.isVisible && object.onCells && object.objClass == objClass) { ++found; }
+			}
+			return found;
+		}
+
+		void untilRed()
+		{
+			for (int i = 0; i < 1800 && turn() != 1.0f && state() == "playing"; ++i) { frames(1); }
+		}
 	};
 
 	// Nine stones each, no three in a line.
@@ -71,12 +90,12 @@ namespace
 	const std::vector<Point> blueStones{ { 7, 1 }, { 1, 7 }, { 13, 7 }, { 7, 13 }, { 3, 7 }, { 11, 7 }, { 5, 9 }, { 9, 9 }, { 7, 5 } };
 }
 
-TEST_CASE("millward.xml: stones are put on empty points in turn, and the hands count down", "[millward]")
+TEST_CASE("millward.xml: stones are put on empty points in turn, and each supply counts down", "[millward]")
 {
 	Mill mill;
 	mill.press({ 1, 1 });
 	CHECK(mill.at({ 1, 1 }) == "red");
-	CHECK(mill.get("reds").variable.at("hand") == 8.0f);
+	CHECK(mill.game.turnsOf(mill.get("reds")).supply == 8.0f);
 	CHECK(mill.turn() == 2.0f);
 	mill.press({ 1, 1 });
 	CHECK(mill.at({ 1, 1 }) == "red");
@@ -159,4 +178,87 @@ TEST_CASE("millward.xml: a player down to two stones loses", "[millward]")
 	mill.frames(2);
 	CHECK(mill.state() == "over");
 	CHECK(mill.get("winner").lookName() == "red");
+}
+
+TEST_CASE("millward.xml: no stone is taken up while its side has some still to put", "[millward]")
+{
+	Mill mill;
+	mill.press({ 1, 1 });
+	mill.press({ 7, 1 });
+	mill.game.showLook(mill.cursor(), Name::of("free"));
+	mill.press({ 1, 1 });
+	CHECK(mill.cursor().lookName() == "free");
+	CHECK(mill.game.pickerOf(mill.cursor()).picked.empty());
+}
+
+TEST_CASE("millward.xml: the computer's blue puts from its supply and blocks a mill", "[millward][think]")
+{
+	Mill mill(true);
+	mill.press({ 1, 1 });
+	mill.untilRed();
+	REQUIRE(mill.count("blue") == 1);
+	CHECK(mill.game.turnsOf(mill.get("blues")).supply == 8.0f);
+	// Two along the top, the third point open: blue puts its stone there.
+	if (mill.at({ 7, 1 }).empty() && mill.at({ 13, 1 }).empty())
+	{
+		mill.press({ 7, 1 });
+		mill.untilRed();
+		CHECK(mill.at({ 13, 1 }) == "blue");
+	}
+}
+
+TEST_CASE("millward.xml: the computer closes a mill and takes one of red's stones", "[millward][think]")
+{
+	Mill mill;
+	// Blue two down the left side, the corner open; red no two on a line,
+	// and in the way of blue's other lines, so the mill is blue's best.
+	mill.press({ 7, 1 });
+	mill.press({ 1, 7 });
+	mill.press({ 13, 13 });
+	mill.press({ 1, 13 });
+	mill.press({ 3, 7 });
+	REQUIRE(mill.turn() == 2.0f);
+	// From here the computer plays blue.
+	mill.game.seatPeople(1);
+	mill.untilRed();
+	CHECK(mill.at({ 1, 1 }) == "blue");
+	CHECK(mill.count("red") == 2);
+	CHECK(mill.game.turnsOf(mill.get("reds")).supply == 6.0f);
+	CHECK(mill.get("reds").variable.at("lost") == 1.0f);
+	CHECK(mill.cursor().lookName() == "putting");
+}
+
+TEST_CASE("millward.xml: the computer against itself puts, mills, takes and moves to a finish", "[millward][think]")
+{
+	// A copy whose computer plays both colours, nobody in either seat.
+	const std::filesystem::path path{ scratchName("descriptions/millward.xml") };
+	{
+		std::ifstream in("descriptions/millward.xml", std::ios::binary);
+		std::string text = fileText(in);
+		const std::string seat = "<computer seat=\"2\">";
+		const std::size_t at = text.find(seat);
+		REQUIRE(at != std::string::npos);
+		text.replace(at, seat.size(), "<computer>\n        <condition object=\"reds\" variable=\"turn\"><equal>1</equal>\n          <think object=\"cursor\" button=\"space\" computer=\"blue\" />\n        </condition>");
+		std::ofstream out(path, std::ios::binary);
+		out << text;
+	}
+	struct Removed
+	{
+		std::filesystem::path path;
+		~Removed()
+		{
+			std::error_code ignored;
+			std::filesystem::remove(path, ignored);
+		}
+	} removed{ path };
+
+	played::Played mill(path.string());
+	mill.tap(KeyCode::Num2);
+	mill.frames(2);
+	mill.game.seatPeople(0);
+	for (int frame = 0; frame < 60 * 60 * 20 && mill.state() == "playing"; ++frame) { mill.frames(1); }
+	CHECK(mill.game.turnsOf(mill.get("reds")).supply == 0.0f);
+	CHECK(mill.game.turnsOf(mill.get("blues")).supply == 0.0f);
+	CHECK(mill.get("reds").variable.at("lost") + mill.get("blues").variable.at("lost") > 0.0f);
+	CHECK(mill.state() == "over");
 }
