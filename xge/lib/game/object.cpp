@@ -237,6 +237,7 @@ namespace xge
 		object.cell.stack = std::max(map.cellWidth, map.cellHeight);
 		object.cell.stackAcross = map.cellWidth > 1;
 		object.cell.hex = map.hex;
+		object.cell.gaps = map.gaps;
 		if (std::find(object.outerGroups.begin(), object.outerGroups.end(), map.name) == object.outerGroups.end())
 		{
 			object.outerGroups.insert(object.outerGroups.begin(), map.name);
@@ -516,6 +517,13 @@ namespace xge
 			out = rider && rider->fused ? 1.0f : 0.0f;
 			return out;
 		}
+		float& arrivedNumber(Parts& parts, Object& object)
+		{
+			if (Object::Moves* moves = parts.moves.find(object.id)) { return moves->arrived; }
+			thread_local float none;
+			none = 0.0f;
+			return none;
+		}
 		float& movesNumber(Parts& parts, Object& object)
 		{
 			if (Object::Moves* moves = parts.moves.find(object.id)) { return moves->count; }
@@ -542,6 +550,7 @@ namespace xge
 			{ "row", [](Parts& p, Object& o) -> float& { return placeNumber(p, o, &Object::Cells::Place::row); }, false, hasPlace },
 			{ "moves", [](Parts& p, Object& o) -> float& { return movesNumber(p, o); }, true, hasMoves },
 			{ "along", [](Parts& p, Object& o) -> float& { return alongNumber(p, o); }, true, hasMoves },
+			{ "arrived", [](Parts& p, Object& o) -> float& { return arrivedNumber(p, o); }, true, hasMoves },
 			{ "claimed", [](Parts& p, Object& o) -> float& { return claimedNumber(p, o); }, true, hasField },
 			{ "untyped", [](Parts& p, Object& o) -> float& { return untypedNumber(p, o); }, true, hasWord },
 			{ "drawing", [](Parts& p, Object& o) -> float& { return drawingNumber(p, o); }, false, isRider },

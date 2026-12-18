@@ -1337,8 +1337,14 @@ namespace xge
 						set.flanks.push_back(std::move(flank));
 						continue;
 					}
+					if (tag == "toward")
+					{
+						set.toward = move->getAttribute("class");
+						continue;
+					}
 					WrittenObject::WrittenPieceMove each;
 					each.jump = tag == "jump";
+					each.leap = tag == "leap";
 					each.slide = tag == "slide";
 					const std::string at = here + " > <" + tag + ">";
 					each.objClass = move->getAttribute("class");
@@ -2727,6 +2733,7 @@ namespace xge
 			map.position = readVector2(*position, where);
 			if (auto columns = children.find("columns")) { map.columns = readCount(*columns, where); }
 			if (auto rows = children.find("rows")) { map.rowCount = readCount(*rows, where); }
+			char gapChar = '\0';
 			map.cells = children.find("cells") != nullptr;
 			if (const XmlNode* cells = children.find("cells"))
 			{
@@ -2734,6 +2741,13 @@ namespace xge
 				if (findChild(cells, "width")) { map.cellWidth = readWholeChild(*cells, "width", here); }
 				if (findChild(cells, "height")) { map.cellHeight = readWholeChild(*cells, "height", here); }
 				map.hex = findChild(cells, "hex") != nullptr;
+				if (std::unique_ptr<XmlNode> gap = findChild(cells, "gap"))
+				{
+					const std::string character = gap->getAttribute("char");
+					if (character.size() != 1) { fail(here + " > <gap>", "char=\"" + character + "\": a map's tiles are one character each"); }
+					gapChar = character[0];
+					if (map.cellWidth > 1 || map.cellHeight > 1) { fail(here, "has a <gap> and cells of several tiles; a gap is one tile"); }
+				}
 				if (map.cellWidth > 1 && map.cellHeight > 1) { fail(here, "has a <width> and a <height>; a cell's pieces stack one way, so give one"); }
 			}
 			if (auto checks = children.find("checks"))
@@ -2756,6 +2770,16 @@ namespace xge
 			}
 			if ((map.columns > 0) != (map.rowCount > 0)) { fail(where, "has <columns> or <rows> and not the other; a map without <row>s needs both"); }
 			if (map.rows.empty() && map.columns == 0) { fail(where, "has no <row>s, and no <columns> and <rows>"); }
+			if (gapChar != '\0')
+			{
+				if (map.rows.empty()) { fail(where + " > <cells> > <gap>", "picks tiles of its <row>s, and the map has none"); }
+				std::vector<bool> gaps;
+				for (const std::string& row : map.rows)
+				{
+					for (const char each : row) { gaps.push_back(each == gapChar); }
+				}
+				map.gaps = std::make_shared<const std::vector<bool>>(std::move(gaps));
+			}
 			if (!map.rows.empty() && map.columns > 0) { fail(where, "has <row>s and <columns> and <rows>; its rows say how big it is, so give one or the other"); }
 			if (map.across() % map.cellWidth != 0 || map.down() % map.cellHeight != 0)
 			{
@@ -2764,6 +2788,7 @@ namespace xge
 			}
 
 			std::map<char, std::string> picked;
+			if (gapChar != '\0') { picked.emplace(gapChar, "the map's <gap>"); }
 			map.picked = &picked;
 			const std::size_t first = out.size();
 

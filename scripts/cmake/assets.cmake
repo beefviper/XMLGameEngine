@@ -66,6 +66,7 @@ set(data_xml
 	"games/descriptions/fourinarow.xml"
 	"games/descriptions/tictactoe.xml"
 	"games/descriptions/crosswise.xml"
+	"games/descriptions/starleap.xml"
 	"games/descriptions/dotsandboxes.xml"
 	"games/descriptions/klondike.xml"
 	"games/descriptions/crazyeights.xml"

@@ -526,7 +526,17 @@ namespace xge
 			Object::MoveSet set;
 			if (!writtenSet.sprite.empty()) { set.look = lookNamed(writtenSet.sprite, "<moves"); }
 			set.forced = writtenSet.forced;
-			for (const WrittenObject::WrittenPieceMove& move : writtenSet.moves) { set.moves.push_back({ move.jump, move.slide, move.objClass, move.x, move.y }); }
+			for (const WrittenObject::WrittenPieceMove& move : writtenSet.moves)
+			{
+				Object::PieceMove made;
+				made.jump = move.jump;
+				made.slide = move.slide;
+				made.leap = move.leap;
+				made.objClass = move.objClass;
+				made.x = move.x;
+				made.y = move.y;
+				set.moves.push_back(made);
+			}
 			if (!writtenSet.promote.empty()) { set.promoteLook = lookNamed(writtenSet.promote, "<moves> > <promote"); }
 			set.promoteRow = writtenSet.promoteRow;
 			for (const WrittenObject::WrittenMoveSet::WrittenFlank& flank : writtenSet.flanks) { set.flanks.push_back({ flank.objClass, flank.straight }); }
@@ -534,6 +544,7 @@ namespace xge
 			set.on = NameStore::program().of(writtenSet.on);
 			set.closeClass = writtenSet.closeClass;
 			set.closeObject = writtenSet.closeObject;
+			set.toward = writtenSet.toward;
 			for (const auto& [column, row] : writtenSet.route)
 			{
 				if (column > writtenObject.cell.mapColumns || row > writtenObject.cell.mapRows)
@@ -688,6 +699,7 @@ namespace xge
 			mapPlace.stack = writtenObject.cell.stack;
 			mapPlace.stackAcross = writtenObject.cell.stackAcross;
 			mapPlace.hex = writtenObject.cell.hex;
+			mapPlace.gaps = writtenObject.cell.gaps;
 			mapPlace.origin = startFor(object).position - object.layout.cellOffset;
 
 			// On a cell map: the cell it is in, its map's checks, and a

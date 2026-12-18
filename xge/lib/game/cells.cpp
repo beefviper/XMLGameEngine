@@ -187,6 +187,7 @@ namespace xge
 		const int columns = game.mapOf(*like).columns;
 		const int rows = game.mapOf(*like).rows;
 		const bool hex = game.mapOf(*like).hex;
+		const std::shared_ptr<const std::vector<bool>> gaps = game.mapOf(*like).gaps;
 		std::vector<Object::CellCheck> checks = game.cellPart(*like).checks;
 		game.mapFor(object).name = map;
 		game.mapFor(object).origin = origin;
@@ -194,6 +195,7 @@ namespace xge
 		game.mapFor(object).columns = columns;
 		game.mapFor(object).rows = rows;
 		game.mapFor(object).hex = hex;
+		game.mapFor(object).gaps = gaps;
 		game.cellPartFor(object).checks = std::move(checks);
 		game.cellPartFor(object).held = false;
 		return true;
@@ -203,7 +205,7 @@ namespace xge
 	{
 		const auto fits = [&](int c, int r)
 		{
-			return c >= 1 && r >= 1 && c <= game.mapOf(made).columns && r <= game.mapOf(made).rows && !cellHolder(game.mapOf(made).name, c, r, { &made });
+			return game.mapOf(made).isCell(c, r) && !cellHolder(game.mapOf(made).name, c, r, { &made });
 		};
 
 		const auto takeBack = [&]()
@@ -268,7 +270,7 @@ namespace xge
 		{
 			const int c = left + whole(game.place(*cell).column) - fromLeft;
 			const int r = top + whole(game.place(*cell).row) - fromTop;
-			if (c < 1 || r < 1 || c > game.mapOf(probe).columns || r > game.mapOf(probe).rows || cellHolder(into, c, r, cells)) { return false; }
+			if (!game.mapOf(probe).isCell(c, r) || cellHolder(into, c, r, cells)) { return false; }
 		}
 
 		for (Object* cell : cells)
@@ -306,7 +308,7 @@ namespace xge
 			{
 				const int column = whole(game.place(*cell).column) + across;
 				const int row = whole(game.place(*cell).row) + down;
-				if (column < 1 || row < 1 || column > game.mapOf(mover).columns || row > game.mapOf(mover).rows)
+				if (!game.mapOf(mover).isCell(column, row))
 				{
 					offMap = true;
 					return nullptr;
@@ -540,7 +542,7 @@ namespace xge
 		{
 			for (int column = 1; column <= game.mapOf(made).columns; ++column)
 			{
-				const bool taken = cellHolder(game.mapOf(made).name, column, row, { &made })
+				const bool taken = !game.mapOf(made).isCell(column, row) || cellHolder(game.mapOf(made).name, column, row, { &made })
 					|| std::any_of(stepping.begin(), stepping.end(), [&](const Stepping& each) { return each.map == game.mapOf(made).name && each.column == column && each.row == row; });
 				if (!taken) { free.emplace_back(column, row); }
 			}
@@ -588,7 +590,7 @@ namespace xge
 				{
 					const int c = left + cell.column;
 					const int r = top + cell.row;
-					return c >= 1 && r >= 1 && c <= game.mapOf(shape).columns && r <= game.mapOf(shape).rows && !cellHolder(game.mapOf(shape).name, c, r, cells);
+					return game.mapOf(shape).isCell(c, r) && !cellHolder(game.mapOf(shape).name, c, r, cells);
 				});
 			if (!fits) { continue; }
 
@@ -1059,10 +1061,22 @@ namespace xge
 		if (!set->route.cells.empty()) { return jumpsOnly ? found : routeMoves(piece); }
 		const int column = whole(game.place(piece).column);
 		const int row = whole(game.place(piece).row);
-		const auto onMap = [&](int c, int r) { return c >= 1 && r >= 1 && c <= game.mapOf(piece).columns && r <= game.mapOf(piece).rows; };
+		const auto onMap = [&](int c, int r) { return game.mapOf(piece).isCell(c, r); };
 		for (const Object::PieceMove& move : set->moves)
 		{
-			if (jumpsOnly && !move.jump) { continue; }
+			if (jumpsOnly && !move.jump && !move.leap) { continue; }
+			if (move.leap)
+			{
+				// Over any piece into the empty cell beyond, taking nothing.
+				const int toColumn = column + move.x * 2;
+				const int toRow = row + move.y * 2;
+				if (!onMap(toColumn, toRow) || cellHolder(game.mapOf(piece).name, toColumn, toRow, { &piece })) { continue; }
+				if (!cellHolder(game.mapOf(piece).name, column + move.x, row + move.y, { &piece })) { continue; }
+				PieceMoveTo leap{ toColumn, toRow, nullptr, 0 };
+				leap.leap = true;
+				found.push_back(leap);
+				continue;
+			}
 			if (!move.jump)
 			{
 				// A step, or a slide a cell at a time: each empty cell, and
@@ -1130,6 +1144,8 @@ namespace xge
 				count += known->second;
 			}
 			moves->count = count;
+			// <toward>: on a cell it is going to.
+			moves->arrived = set && !set->toward.empty() && !piecesAbout(piece, set->toward, CellPlace{ CellPlace::Where::Here, false, {} }).empty() ? 1.0f : 0.0f;
 		}
 	}
 
@@ -1160,7 +1176,7 @@ namespace xge
 	{
 		std::vector<Object*> trapped;
 		can = false;
-		const auto onMap = [&](int c, int r) { return c >= 1 && r >= 1 && c <= game.mapOf(kind).columns && r <= game.mapOf(kind).rows; };
+		const auto onMap = [&](int c, int r) { return game.mapOf(kind).isCell(c, r); };
 		if (!onMap(column, row)) { return trapped; }
 		const Object::MoveSet* set = moveSetOf(kind);
 		// On a piece of a class it goes on (which it takes the place of), or
@@ -1484,7 +1500,22 @@ namespace xge
 		}
 		const int column = whole(game.place(picker).column);
 		const int row = whole(game.place(picker).row);
-		const std::vector<PieceMoveTo> moves = legalMoves(*piece, game.pickerOf(picker).inChain);
+		// A run of leaps ends where the piece stands, placed there.
+		if (game.pickerOf(picker).inChain && game.pickerOf(picker).leaping
+			&& whole(game.place(*piece).column) == column && whole(game.place(*piece).row) == row)
+		{
+			game.pickerFor(picker).picked.clear();
+			game.pickerFor(picker).inChain = false;
+			game.pickerFor(picker).leaping = false;
+			countMoves();
+			return true;
+		}
+		std::vector<PieceMoveTo> moves = legalMoves(*piece, game.pickerOf(picker).inChain);
+		// A run of leaps never ends back where it began.
+		if (game.pickerOf(picker).inChain && game.pickerOf(picker).leaping)
+		{
+			std::erase_if(moves, [&](const PieceMoveTo& each) { return each.column == game.pickerOf(picker).fromColumn && each.row == game.pickerOf(picker).fromRow; });
+		}
 		const auto move = std::find_if(moves.begin(), moves.end(), [&](const PieceMoveTo& each) { return each.column == column && each.row == row; });
 		if (move == moves.end()) { return false; }
 
@@ -1527,8 +1558,18 @@ namespace xge
 			countMoves();
 			return false;
 		}
+		// A leap that can be followed by another may be: the turn goes on
+		// until the piece is placed where it stands.
+		if (move->leap && !promoted && !movesOf(*piece, true).empty())
+		{
+			game.pickerFor(picker).inChain = true;
+			game.pickerFor(picker).leaping = true;
+			countMoves();
+			return false;
+		}
 		game.pickerFor(picker).picked.clear();
 		game.pickerFor(picker).inChain = false;
+		game.pickerFor(picker).leaping = false;
 		countMoves();
 		return true;
 	}
@@ -1592,9 +1633,9 @@ namespace xge
 	void CellMaps::trackCells(Object& object, bool horizontal, float at, const std::vector<Name>& onto)
 	{
 		const Object::MapPlace& map = game.mapOf(object);
-		// <onto>, or a map of hexagons: the cell nearest where it points (of
-		// those holding such a piece), while it points over the map.
-		if (!onto.empty() || map.hex)
+		// <onto>, a map of hexagons or one with gaps: the cell nearest where
+		// it points (of those holding such a piece), while it points over the map.
+		if (!onto.empty() || map.hex || map.gaps)
 		{
 			(horizontal ? game.pickerFor(object).pointer.x : game.pickerFor(object).pointer.y) = at;
 			Vector2f point = game.pickerOf(object).pointer;
@@ -1611,7 +1652,10 @@ namespace xge
 			{
 				for (int r = 1; r <= map.rows; ++r)
 				{
-					for (int c = 1; c <= map.columns; ++c) { cells.push_back({ c, r }); }
+					for (int c = 1; c <= map.columns; ++c)
+					{
+						if (map.isCell(c, r)) { cells.push_back({ c, r }); }
+					}
 				}
 			}
 			std::optional<std::pair<int, int>> best;
@@ -1626,6 +1670,9 @@ namespace xge
 					bestDistance = distance;
 				}
 			}
+			// Over a gap, no cell is under it.
+			const float reach = 0.6f * std::max(map.tile.x, map.tile.y);
+			if (map.gaps && onto.empty() && bestDistance > reach * reach) { return; }
 			if (best && (best->first != whole(game.place(object).column) || best->second != whole(game.place(object).row))) { putInCell(object, best->first, best->second); }
 			return;
 		}

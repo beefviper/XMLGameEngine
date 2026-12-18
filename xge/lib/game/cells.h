@@ -47,6 +47,7 @@ namespace xge
 			int row{};
 			Object* taken{ nullptr };
 			int steps{};    // along a <route>: how far, the worth used
+			bool leap{ false };  // a <leap>: over a piece, taking nothing
 		};
 		// Puts a piece in that cell of its map of cells.
 		void putInCell(Object& object, int column, int row);

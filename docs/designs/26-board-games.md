@@ -60,6 +60,14 @@ Turn games on cells. Maps of cells already knew which piece is where; missing we
 - **`<connects class from to>`** is a check, asked after each put as `<line>` is, rather than a condition: it answers "is it made", which every connection game needs, and names the edges by attribute because it picks them.
 - **The computer:** shortest ways alone tie almost everywhere (a stone shortens any way by one, and the answer restores it), and an electric resistance score preferred corners; both were tried. Two-distance (the other side taking the better of a cell's two nearest) with the number of cells that give it and a pull toward the middle plays sensibly one move ahead, and looking two ahead made it play worse, so Crosswise's computer looks one ahead.
 
+## Stars and leaps
+
+- **Wanted:** Chinese checkers' kind: a six-pointed star of holes, marbles that step or hop over any marble in chains, and a race to the opposite point.
+- **The star** is a hexagon map whose unused tiles are `<gap>`s. Looked at: a mask map laid over the board, and leaving the cells and hiding them with pictures. A gap names a character, as pieces do, so the rows still draw the board, and every move, search and the mouse ask one question, `isCell`.
+- **`<leap>` beside `<jump>`:** a jump takes and must go on; a leap takes nothing and may go on. Ending a run by placing the piece where it stands uses the press a player already makes, so no new key or verb is needed; a run never ending at its start keeps a turn from being passed with no move.
+- **`<toward class>`** names the goal by the class of the holes there, not by rows: other boards (halma's corners) say theirs the same way. Live `arrived` makes the win an ordinary class condition, as `along` does for routes.
+- **The computer** sums each side's steps to its furthest goal cell. Summing alone left one marble at home, shut in by the other side's arrivals; counting the hindmost six times more plays every test game to a finish. The rule some sets play, an opponent's marble left in your point counting as yours, is not built.
+
 ## The computer
 
 - The ask: a generic player that knows the rules and goals, not a strong one. The rules are already data, so the computer need only play them forward.

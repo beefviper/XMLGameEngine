@@ -140,6 +140,14 @@ namespace xge
 			std::vector<ConnectRule> connects;
 			// A map of hexagons: six cells beside each, three ways a line runs.
 			bool hex{ false };
+			// <cells><gap>: the tiles that are no cell, a row after another.
+			std::vector<bool> gaps;
+			// <toward>: each side's cells it is going to (1 in a cell that
+			// is one), and the one furthest from the middle, which it is
+			// brought toward.
+			std::vector<char> goal[2];
+			std::pair<int, int> tip[2]{};
+			bool goesToward() const { return !goal[0].empty() || !goal[1].empty(); }
 			// The game's parts, where each piece's moves are.
 			const Parts* parts{ nullptr };
 
@@ -213,7 +221,11 @@ namespace xge
 			}
 
 			int& at(int column, int row) { return grid[static_cast<std::size_t>((row - 1) * columns + (column - 1))]; }
-			bool onBoard(int column, int row) const { return column >= 1 && row >= 1 && column <= columns && row <= rows; }
+			bool onBoard(int column, int row) const
+			{
+				return column >= 1 && row >= 1 && column <= columns && row <= rows
+					&& (gaps.empty() || !gaps[static_cast<std::size_t>((row - 1) * columns + (column - 1))]);
+			}
 			bool empty(int column, int row) { return onBoard(column, row) && at(column, row) == 0; }
 
 			static const Object::MoveSet* setOf(const PieceKind& object, std::size_t look)
@@ -249,6 +261,7 @@ namespace xge
 			// chain of a <connects> rule.
 			bool madeLine(const Move& move)
 			{
+				if (!move.put && goesToward() && arrived(pieces[move.piece].side)) { return true; }
 				if (!move.put) { return false; }
 				for (const ConnectRule& rule : connects)
 				{
@@ -435,6 +448,44 @@ namespace xge
 				return steps / 2;
 			}
 
+			// Whether every piece of the side is on a cell it is going to.
+			bool arrived(int side) const
+			{
+				if (side < 0 || goal[side].empty()) { return false; }
+				for (const Piece& piece : pieces)
+				{
+					if (piece.alive && piece.side == side && goal[side][static_cast<std::size_t>((piece.row - 1) * columns + (piece.column - 1))] == 0) { return false; }
+				}
+				return true;
+			}
+
+			// Steps between two cells: on hexagons the six ways, on squares
+			// the eight.
+			int stepsBetween(int column, int row, std::pair<int, int> to) const
+			{
+				const int across = to.first - column;
+				const int down = to.second - row;
+				return hex ? (std::abs(across) + std::abs(down) + std::abs(across + down)) / 2 : std::max(std::abs(across), std::abs(down));
+			}
+
+			// How much nearer side 0's pieces are to where they are going
+			// than side 1's: each counted from its side's furthest goal cell,
+			// and the hindmost counted six times more, so no piece is left
+			// behind to be shut in.
+			float towardScore() const
+			{
+				float far[2]{};
+				int hindmost[2]{};
+				for (const Piece& piece : pieces)
+				{
+					if (!piece.alive || piece.side < 0 || goal[piece.side].empty()) { continue; }
+					const int steps = stepsBetween(piece.column, piece.row, tip[piece.side]);
+					far[piece.side] += static_cast<float>(steps);
+					hindmost[piece.side] = std::max(hindmost[piece.side], steps);
+				}
+				return far[1] + 6.0f * static_cast<float>(hindmost[1]) - far[0] - 6.0f * static_cast<float>(hindmost[0]);
+			}
+
 			// How much nearer side 0 is to its chains than side 1 to theirs:
 			// a move fewer outweighs any number of ways, and ways outweigh
 			// being nearer the middle.
@@ -580,6 +631,40 @@ namespace xge
 			// The runs of jumps from where the piece is now, each to its end:
 			// a piece taken is off the board at once, as the game despawns it
 			// at once, and a promotion ends the run.
+			// Every cell a run of leaps takes the piece to, never the same
+			// cell twice: each a move ending with its last cell again, where
+			// the picker places it to stop.
+			void leaps(std::size_t index, const Move& so, std::vector<Move>& out)
+			{
+				const Object::MoveSet* set = setOf(pieces[index]);
+				if (!set) { return; }
+				std::vector<std::pair<int, int>> seen{ so.cells.front() };
+				std::vector<Move> open{ so };
+				const int startColumn = pieces[index].column;
+				const int startRow = pieces[index].row;
+				at(startColumn, startRow) = 0;
+				for (std::size_t next = 0; next < open.size(); ++next)
+				{
+					const auto [column, row] = open[next].cells.back();
+					for (const Object::PieceMove& move : set->moves)
+					{
+						if (!move.leap) { continue; }
+						const int toColumn = column + 2 * move.x;
+						const int toRow = row + 2 * move.y;
+						if (!empty(toColumn, toRow) || !onBoard(column + move.x, row + move.y) || at(column + move.x, row + move.y) == 0) { continue; }
+						if (std::find(seen.begin(), seen.end(), std::pair<int, int>{ toColumn, toRow }) != seen.end()) { continue; }
+						seen.emplace_back(toColumn, toRow);
+						Move on = open[next];
+						on.cells.emplace_back(toColumn, toRow);
+						open.push_back(on);
+						Move stop = std::move(on);
+						stop.cells.emplace_back(toColumn, toRow);
+						out.push_back(std::move(stop));
+					}
+				}
+				at(startColumn, startRow) = static_cast<int>(index) + 1;
+			}
+
 			void jumps(std::size_t index, Move so, std::vector<Move>& out)
 			{
 				const Piece& piece = pieces[index];
@@ -667,9 +752,10 @@ namespace xge
 					start.cells.emplace_back(piece.column, piece.row);
 					start.look = piece.look;
 					jumps(i, start, jumping);
+					leaps(i, start, taking);
 					for (const Object::PieceMove& move : set->moves)
 					{
-						if (move.jump) { continue; }
+						if (move.jump || move.leap) { continue; }
 						// A step, or a slide a cell at a time, to each empty
 						// cell, and onto a piece it may take where it stops
 						// (taking first, so the search looks at those first).
@@ -892,6 +978,7 @@ namespace xge
 			float score()
 			{
 				if (!board.connects.empty()) { return board.connectScore(); }
+				if (board.goesToward()) { return board.towardScore(); }
 				if (!board.lines.empty()) { return board.lineScore(); }
 				float total = 0.0f;
 				// What each side has claimed, nothing else.
@@ -1044,6 +1131,7 @@ namespace xge
 		board.columns = game.mapOf(*first).columns;
 		board.rows = game.mapOf(*first).rows;
 		board.hex = game.mapOf(*first).hex;
+		if (game.mapOf(*first).gaps) { board.gaps = *game.mapOf(*first).gaps; }
 		board.grid.assign(static_cast<std::size_t>(board.columns * board.rows), 0);
 		// The other side: what its pieces' jumps take.
 		Name other;
@@ -1128,6 +1216,41 @@ namespace xge
 			}
 			board.pieces.push_back(piece);
 			board.at(column, row) = static_cast<int>(board.pieces.size());
+		}
+
+		// <toward>: each side's goal cells, those holding a piece of the
+		// class its pieces go toward on a map laid where the board is.
+		const Object::MapPlace& boardPlace = game.mapOf(*first);
+		for (int side = 0; side < 2; ++side)
+		{
+			const Name sideClass = side == 0 ? think.objClass : other;
+			Name toward;
+			for (const Object& object : game.getCurrentObjects())
+			{
+				if (object.objClass != sideClass || !toward.empty()) { continue; }
+				for (const Object::MoveSet& set : game.pieceMoves(object).sets)
+				{
+					if (!set.toward.empty()) { toward = set.toward; }
+				}
+			}
+			if (toward.empty()) { continue; }
+			board.goal[side].assign(static_cast<std::size_t>(board.columns * board.rows), 0);
+			int furthest = -1;
+			for (const Object& object : game.getCurrentObjects())
+			{
+				const Object::MapPlace& place = game.mapOf(object);
+				if (object.objClass != toward || !object.onCells || !game.isShown(object)
+					|| std::abs(place.origin.x - boardPlace.origin.x) > 0.5f || std::abs(place.origin.y - boardPlace.origin.y) > 0.5f) { continue; }
+				const int column = whole(game.place(object).column);
+				const int row = whole(game.place(object).row);
+				if (!board.onBoard(column, row)) { continue; }
+				board.goal[side][static_cast<std::size_t>((row - 1) * board.columns + (column - 1))] = 1;
+				if (board.fromMiddle(column, row) > furthest)
+				{
+					furthest = board.fromMiddle(column, row);
+					board.tip[side] = { column, row };
+				}
+			}
 		}
 
 		board.prepare();

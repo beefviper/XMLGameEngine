@@ -130,6 +130,19 @@ A map with `<cells />` is a playfield such as Quadfall's well: pieces move a who
 - The mouse puts a [`<track />`](input.md#pointing-controls) on the hexagon nearest the pointer.
 - Not with a `<width>` or `<height>`: the pieces of a hexagon do not stack.
 
+### Gaps
+
+`<cells><gap char="-" /></cells>` makes the tiles of that character no cell at all, so a board of another shape is still a rectangle of rows: Starleap's six-pointed star.
+
+```xml
+<cells><hex /><gap char="-" /></cells>
+<row>-------------r---</row>
+<row>------------rr---</row>
+```
+
+- Nothing steps, hops, slides, leaps, spawns or is put onto a gap, a `<line>` or chain does not run through one, and the mouse over one moves nothing.
+- The character is taken: no piece may pick it. Not with a `<width>` or `<height>`.
+
 ### Moving on cells
 
 | Verb | Does |

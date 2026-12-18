@@ -1206,6 +1206,10 @@
         step: to the empty cell that many cells across (x) and down (y).
         jump: over a piece of that class that far away into the empty cell beyond, taking it;
         a piece that can jump again after a jump must, before its turn is over.
+        leap: over any piece beside it into the empty cell beyond, taking nothing; it may leap on, and its move ends
+        when the picker places it where it stands.
+        toward class=: where these pieces are going, the cells holding a piece of that class on a map laid in the same place;
+        the live number arrived is 1 on one, and the computer brings them nearer.
         flank: a new piece of its kind is <put> only where it traps a line of pieces of that class
         (any of the eight ways; with <straight />, across and down only) against one of its own,
         and the pieces trapped turn into its kind (reversi).
@@ -1260,7 +1264,20 @@
             </xs:complexContent>
           </xs:complexType>
         </xs:element>
+        <xs:element name="leap" type="cellOffsetType">
+          <xs:annotation>
+            <xs:documentation><![CDATA[leap: over any piece in the cell that far away into the empty cell beyond, taking nothing; it may leap on, and the move ends when the picker places it where it stands]]></xs:documentation>
+          </xs:annotation>
+        </xs:element>
       </xs:choice>
+      <xs:element name="toward" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[toward class=: where these pieces are going: the cells holding a piece of that class on a map laid in the same place. A piece on one has the live number arrived 1; the computer brings them nearer.]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="class" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
       <xs:element name="route" type="routeType" minOccurs="0" />
       <xs:element name="steps" minOccurs="0">
         <xs:complexType>
@@ -3809,15 +3826,25 @@
             with hex, the cells are hexagons</xs:documentation>
         </xs:annotation>
         <xs:complexType>
-          <xs:choice minOccurs="0">
-            <xs:element name="width" type="xs:positiveInteger" />
-            <xs:element name="height" type="xs:positiveInteger" />
-            <xs:element name="hex" type="emptyType">
+          <xs:sequence>
+            <xs:choice minOccurs="0">
+              <xs:element name="width" type="xs:positiveInteger" />
+              <xs:element name="height" type="xs:positiveInteger" />
+              <xs:element name="hex" type="emptyType">
+                <xs:annotation>
+                  <xs:documentation>hex: each row half a tile further right than the one above, so each cell has six beside it: two in its row, its own column and the next in the row above, its own column and the one before in the row below</xs:documentation>
+                </xs:annotation>
+              </xs:element>
+            </xs:choice>
+            <xs:element name="gap" minOccurs="0">
               <xs:annotation>
-                <xs:documentation>hex: each row half a tile further right than the one above, so each cell has six beside it: two in its row, its own column and the next in the row above, its own column and the one before in the row below</xs:documentation>
+                <xs:documentation>gap char=: the tiles of its rows written with that character are no cell: nothing goes there, as off the map (a star of a board)</xs:documentation>
               </xs:annotation>
+              <xs:complexType>
+                <xs:attribute name="char" type="mapCharType" use="required" />
+              </xs:complexType>
             </xs:element>
-          </xs:choice>
+          </xs:sequence>
         </xs:complexType>
       </xs:element>
       <xs:element name="row" type="xs:string" minOccurs="0" maxOccurs="unbounded" />

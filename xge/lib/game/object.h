@@ -499,6 +499,8 @@ namespace xge
 		bool stackAcross{ false };
 		// <cells><hex />: rows each half a tile further right.
 		bool hex{ false };
+		// <cells><gap char>: the map's tiles that are no cell (see WrittenMap).
+		std::shared_ptr<const std::vector<bool>> gaps;
 
 		// The character of the map's rows that picked it ('\0' for none).
 		char character{};
@@ -723,6 +725,7 @@ namespace xge
 		struct WrittenPieceMove
 		{
 			bool jump{ false };
+			bool leap{ false };     // <leap>: over any piece, taking nothing
 			bool slide{ false };    // <slide>: on along the way until blocked
 			std::string objClass;   // a jump's: what it may go over; a step's or slide's: what it may take
 			int x{};
@@ -745,6 +748,7 @@ namespace xge
 			std::vector<std::string> on;    // <on class>: a piece put goes only on one of these, in its place
 			std::string closeClass;          // <close class object>: a put walling in a piece of closeClass...
 			std::string closeObject;         // ...puts a copy of closeObject in its cell
+			std::string toward;              // <toward class>: where the pieces are going
 			// <route>, <steps>, <hit> (see Object::Route): its cells in order,
 			// a whole cell counting from 1 each.
 			std::vector<std::pair<int, int>> route;
@@ -1563,6 +1567,15 @@ namespace xge
 			// <cells><hex />: each row half a tile further right than the one
 			// above, and six cells beside each (besideCells).
 			bool hex{ false };
+			// <cells><gap char>: the tiles that are no cell, a row after
+			// another (none: every tile is one).
+			std::shared_ptr<const std::vector<bool>> gaps;
+			// Whether a cell (counting from 1) is on the map and no gap.
+			bool isCell(int cellColumn, int cellRow) const noexcept
+			{
+				if (cellColumn < 1 || cellRow < 1 || cellColumn > columns || cellRow > rows) { return false; }
+				return !gaps || !(*gaps)[static_cast<std::size_t>((cellRow - 1) * columns + (cellColumn - 1))];
+			}
 			// The middle of a cell (counting from 1) on the screen.
 			Vector2f middleOf(int cellColumn, int cellRow) const noexcept
 			{
@@ -1609,6 +1622,9 @@ namespace xge
 		{
 			bool jump{ false };
 			bool slide{ false };
+			// <leap>: over any piece into the empty cell beyond, taking
+			// nothing; the piece may leap on, or stop.
+			bool leap{ false };
 			Name objClass;
 			int x{};
 			int y{};
@@ -1648,6 +1664,9 @@ namespace xge
 			std::vector<Name> on;
 			Name closeClass;
 			Name closeObject;
+			// <toward class>: where the pieces are going, the cells holding a
+			// piece of that class on a map laid in the same place.
+			Name toward;
 			Route route;
 			bool puts() const noexcept { return moves.empty() && route.cells.empty(); }
 		};
@@ -1662,6 +1681,8 @@ namespace xge
 			// On a <route>: how far along it is (the live number `along`), 0
 			// at its start; -1 off it.
 			float along{ -1.0f };
+			// <toward>: 1 on a cell it is going to (the live number `arrived`).
+			float arrived{};
 		};
 
 		// <marks>: copies of the mark pieces put in the cells marked (see
@@ -1733,6 +1754,9 @@ namespace xge
 			// the middle of a run of jumps, which it must finish.
 			Name picked;
 			bool inChain{ false };
+			// The run is of leaps, which it may end by placing the piece
+			// where it stands.
+			bool leaping{ false };
 			// The cells the last move it placed went from and to (0 for none).
 			int fromColumn{};
 			int fromRow{};
@@ -2440,6 +2464,9 @@ namespace xge
 		// <cells><hex />: each row half a tile further right than the one
 		// above, each cell with six beside it.
 		bool hex{ false };
+		// <cells><gap char>: the tiles written with it are no cell (true in
+		// gaps, a row after another; none when it has no gap).
+		std::shared_ptr<const std::vector<bool>> gaps;
 
 		int across() const noexcept { return rows.empty() ? columns : static_cast<int>(rows.front().size()); }
 		int down() const noexcept { return rows.empty() ? rowCount : static_cast<int>(rows.size()); }
