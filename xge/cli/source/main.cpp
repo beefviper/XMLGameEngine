@@ -4,6 +4,7 @@
 // date: Sept 28, 2026
 
 #include "cli.h"
+#include "demos.h"
 #include "engine/folder.h"
 #include "generate.h"
 #include "game/game.h"
@@ -73,6 +74,26 @@ int main(int argc, char* argv[])
 			}
 			const int failed = xge::checkGames(files, options.xml, std::cout) + missing;
 			return failed == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+		}
+
+		// --make-demo: each game played until it has a demo, nothing shown.
+		if (options.makeDemo)
+		{
+			std::vector<std::string> files;
+			for (const std::string& game : options.games) { files.push_back(std::filesystem::absolute(xge::findGameFile(game, gamesDirectory)).string()); }
+			if (files.empty())
+			{
+				for (const std::string& file : xge::gameFilesIn(gamesDirectory))
+				{
+					if (xge::readGame(file, options.xml).demo.recorded) { files.push_back(file); }
+				}
+			}
+			if (!dataFolder.empty())
+			{
+				std::error_code ignored;
+				std::filesystem::current_path(dataFolder, ignored);
+			}
+			return xge::makeDemos(files, options.xml, std::cout);
 		}
 
 		filename = std::filesystem::absolute(xge::findGameFile(options.game, gamesDirectory)).string();

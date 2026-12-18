@@ -171,6 +171,7 @@ add_executable(xgetest
 	"xge/tests/games/test_cellarpests.cpp"
 	"xge/cli/source/cli.cpp"
 	"xge/cli/source/generate.cpp"
+	"xge/cli/source/demos.cpp"
 	"xge/tests/long/test_random_keys.cpp"
 	"xge/tests/long/test_demo_drift.cpp"
 	"xge/tests/long/test_damaged.cpp"
@@ -180,7 +181,7 @@ add_executable(xgetest
 	"xge/tests/long/test_whole_games.cpp"
 )
 
-# cli.cpp and generate.cpp are xgecli's own code, compiled in again here so
+# cli.cpp, generate.cpp and demos.cpp are xgecli's own code, compiled in again here so
 # test_cli.cpp and test_generate.cpp can call it; the library does not contain
 # it (see executables.cmake).
 target_include_directories(xgetest PRIVATE xge/cli/include xge/tests xge/tests/helpers)

@@ -253,7 +253,9 @@ TEST_CASE("every shipped game follows the shared key conventions", "[engine_inpu
 		if (entry.path().stem().string().find("_scratch") != std::string::npos) { continue; }
 
 		std::ifstream in(entry.path());
-		const std::string text = fileText(in);
+		std::string text = fileText(in);
+		// A <demo>'s keys are what a player pressed, typing included, not the game's.
+		if (const std::size_t demo = text.find("<demo>"); demo != std::string::npos) { text.erase(demo, text.find("</demo>", demo) - demo); }
 
 		INFO(entry.path().string());
 		// A key is button="name", or <button>name</button> among several.

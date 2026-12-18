@@ -23,6 +23,7 @@ One task at a time, top to bottom, toward 1.0 as [the vision](designs/01-vision.
 | [V3](#v3-a-language-version-on-every-game) | A language version on every game, and the first upgrade stylesheet: on hold, the author is not sure about versions yet | M |
 | [V4](#v4-the-genres-still-missing) | The genres version 1 still misses, a new original game each | L, in steps |
 | [C1](#c1-computer-players-described-in-the-file) | Computer players described in the file: done, steps 1 to 5 | L, done |
+| [C2](#c2-a-computer-that-plays-any-game) | A computer that plays any game, as opponent or main player, for tests and demos; the author picks the shape | L, in steps |
 | [V5](#v5-attract-mode-in-the-shipped-games) | Attract mode in the shipped games: done | M, done |
 | [V6](#v6-a-first-game-guide) | A guide that walks through writing a first game | M |
 | [V7](#v7-the-release) | The release: suites green, master, a tag | S |
@@ -101,11 +102,19 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
   - **Left for later** (not steps): `<knows>`, once a game needs a player that knows more or less; a level chosen on the title by `<become>` of a computer; Backgammon's route plan as named measures; the searched games written out.
 - **Check, each step:** the game's own `[think]` tests play as before, or better where a step says so; computer-against-computer runs of the moved games finish, as Starleap's did.
 
+### C2. A computer that plays any game
+
+- **Why** (the author, 2026-12-18). A computer should be able to play any game, as the opponent or as the main player: for testing, and for good demos. Today only boards, cards, dice and games with written `<rules>` have one; an arcade game's player has none, and `xgecli --make-demo` plays by random tries with a search outside the game.
+- **Steps:**
+  - [ ] **1. The shape, the author picks (M).** A proposal: what a computer of any game sees (positions, live numbers, what the conditions test), what it wants (the goals already inferred from a game's conditions: score up, lives kept, the state that ends it not reached), how it looks ahead (copies of the game played on, as `--make-demo` does), and how a game names it (a `<computer>` with a seat, seat 1 included).
+  - [ ] **2. One arcade game as the proof (M).**
+  - [ ] **3. `--make-demo` and the long tests on it (M).**
+
 ### V5. Attract mode in the shipped games
 
 - **Why.** Attract mode (`<demo>`, `xgecli --record`) is built and tested, but no shipped game has a demo, so the title screens of the arcade games stand still, and four words are kept only for it.
 - **Steps.**
-  - [x] **1. Who records (S).** The author: a computer plays them. `scripts/demos.py` plays a game headless a second at a time, keeping a try that loses no life a few seconds on and backing up when none does, and writes the keys as the game's `<demo>`.
+  - [x] **1. Who records (S).** The author: a computer plays them. `xgecli --make-demo` plays a game with no window a second at a time, keeping a try that loses no life a few seconds on and backing up when none does, and writes the keys as the game's `<demo>`.
   - [x] **2. The demos (M).** The 52 arcade games each have a thirty-second demo, played by their title after ten seconds. A long test plays each through, at least 25 seconds before the game ends; `demo`, `press`, `release`, `seed` left `kUnused`. Left: `windows-cpp` and `web-js` leave the attract mode out (`prepare.xsl`); a demo by hand (`--record`) where the author wants a better one.
 
 ### V6. A first-game guide

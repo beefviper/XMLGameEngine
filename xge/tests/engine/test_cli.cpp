@@ -253,6 +253,20 @@ TEST_CASE("record writes the game played into the game file, once and not when g
 	CHECK(usageText().find("--record") != std::string::npos);
 }
 
+TEST_CASE("make-demo takes any number of games, and nothing else that plays", "[cli][demo]")
+{
+	CHECK_FALSE(parseCommandLine({ "volley" }).makeDemo);
+	const CliOptions several = parseCommandLine({ "brickbat", "crumbs", "--make-demo" });
+	CHECK(several.makeDemo);
+	CHECK(several.games == std::vector<std::string>{ "brickbat", "crumbs" });
+	CHECK(parseCommandLine({ "--make-demo" }).games.empty());
+	CHECK_THROWS_AS(parseCommandLine({ "--make-demo", "--make-demo" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "--make-demo", "--record" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "--make-demo", "--frames", "60" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "--make-demo", "-w", "sdl2" }), CliError);
+	CHECK(usageText().find("--make-demo") != std::string::npos);
+}
+
 TEST_CASE("check takes any number of games, and nothing that plays", "[cli][check]")
 {
 	CHECK_FALSE(parseCommandLine({ "volley" }).check);

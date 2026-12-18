@@ -17,8 +17,10 @@ add_executable(xgecli
 	"xge/cli/source/main.cpp"
 	"xge/cli/source/cli.cpp"
 	"xge/cli/source/generate.cpp"
+	"xge/cli/source/demos.cpp"
 	"xge/cli/include/cli.h"
 	"xge/cli/include/generate.h"
+	"xge/cli/include/demos.h"
 )
 
 set(XGE_PROGRAMS xgecli)

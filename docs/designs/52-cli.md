@@ -13,6 +13,7 @@ xgecli [game] [options]
   --generate <target>  write the game out as a program (engine-cpp) instead of playing it
   -o, --output <dir>   where --generate writes (default <game>-<target>)
   --record             play, and write what was played into the game file as its <demo>
+  --make-demo          play the games (none: those with one) until each has a <demo>
   --check              load the games (none: all) and say ok or what is wrong
   --frames <n>         play n frames with no window and no sound, then stop
   --seed <n>           the random numbers start from n
@@ -38,6 +39,7 @@ xgecli [game] [options]
   - It prints the files written and the assets copied, and does not start a window.
   - `generate.cpp` is compiled into `xgetest` too.
 - **Recording** ([states-and-conditions](07-states-and-conditions.md), attract mode): `--record` plays as usual from a new seed and, when the window closes, writes the `<demo>` into the game file (`withDemo`), replacing the one there and keeping the file's line endings. Long form only, like `--generate`, with which it cannot go. It writes the repository's file on purpose: the demo is part of the game.
+- **Making demos** (`--make-demo`, `demos.cpp`): the shipped demos are made by the program, not by hand. It plays the game on the null window a second at a time, keeping a random try that, played on, keeps the game going with no life lost a few seconds later, and backing up a second when none does; then it writes the keys with `withDemo`, as `--record` does. Kept in xgecli rather than a script so the project stays C++ and XML, and so it drives the engine directly. Its numbers start from a hash of the game's name, the same on every compiler, so a game always gets the same demo. A computer that plays any game is the larger task in the [plan](../plan.md).
 - - A backend that this build leaves out is refused by name, with the list of those built in.
 - **Checking** (`--check`): "does this game load?" with no window, for authors, scripts and the long tests. It loads as play does (the reader, then the engine on the null window, so positions made from text sizes are worked out too), hides the libraries' loading chatter, and prints one line a game. Several games only here; none means all. `-w`/`-a` are refused with it, since it opens and plays nothing.
 - **Stepping** (`--frames`, `--seed`): so an agent, which cannot watch a window, can play a game and read what happened. `--frames` plays as fast as the frames go on the null window (`playFrames` in `cli.cpp`, a loop of `input`, `update` and `render`), so it is the play the window would have shown, frame for frame. A real window or sound named with it is refused rather than ignored. `--seed` fixes the numbers before the game loads, because loading already draws them (a `<random>` position).

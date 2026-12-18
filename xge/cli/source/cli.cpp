@@ -177,6 +177,7 @@ namespace xge
 			if (arg == "--generate") return 'G';
 			if (arg == "--output") return 'o';
 			if (arg == "--record") return 'r';
+			if (arg == "--make-demo") return 'm';
 			if (arg == "--check")  return 'c';
 			if (arg == "--frames") return 'f';
 			if (arg == "--framerate") return 'F';
@@ -192,7 +193,7 @@ namespace xge
 
 		bool takesValue(char key)
 		{
-			return key != 'h' && key != 'r' && key != 'c';
+			return key != 'h' && key != 'r' && key != 'c' && key != 'm';
 		}
 
 		std::string optionName(char key)
@@ -414,6 +415,15 @@ namespace xge
 				options.check = true;
 				continue;
 			}
+			if (match.key == 'm')
+			{
+				if (options.makeDemo)
+				{
+					throw CliError("--make-demo was given more than once");
+				}
+				options.makeDemo = true;
+				continue;
+			}
 			if (match.key == 'r')
 			{
 				if (options.record)
@@ -449,9 +459,13 @@ namespace xge
 			setOption(match.key, value);
 		}
 
-		if (options.games.size() > 1 && !options.check)
+		if (options.games.size() > 1 && !options.check && !options.makeDemo)
 		{
-			throw CliError("more than one game given ('" + options.games[0] + "' and '" + options.games[1] + "'); only --check takes several");
+			throw CliError("more than one game given ('" + options.games[0] + "' and '" + options.games[1] + "'); only --check and --make-demo take several");
+		}
+		if (options.makeDemo && (options.check || options.record || haveGenerate || haveFrames || haveWindow || haveAudio || options.seed || !options.keys.empty()))
+		{
+			throw CliError("--make-demo plays the games itself, with no window and no sound, and writes their demos: it goes with no other option but -x");
 		}
 		if (options.check && (options.record || haveGenerate || haveWindow || haveAudio))
 		{
@@ -601,6 +615,9 @@ namespace xge
 			"  -o, --output <dir>   where --generate writes it (default <game>-<target>)\n"
 			"  --record             play, and write what was played into the game file as\n"
 			"                       its <demo> when the window closes (the attract mode)\n"
+			"  --make-demo          make the games' <demo>s (several, or none for every game\n"
+			"                       with one) by playing them with no window, and give each\n"
+			"                       title a timer that plays its demo after ten seconds\n"
 			"  --check              load the games given (several, or none for every game in\n"
 			"                       games/descriptions/) and print ok or what is wrong with\n"
 			"                       each; exits 1 if any is wrong\n"

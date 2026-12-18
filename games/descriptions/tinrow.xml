@@ -312,53 +312,53 @@
     </bitmap>
   </pictures>
   <demo>
-    <seed>6654110</seed>
+    <seed>94298949</seed>
     <seconds>30</seconds>
     <press button="num1">0.5</press>
     <release button="num1">0.567</release>
     <press button="space">1</press>
-    <release button="space">2</release>
-    <press button="space">2.5</press>
-    <release button="space">4.9</release>
-    <press button="space">5.1</press>
-    <release button="space">9</release>
-    <press button="space">9.3</press>
-    <release button="space">10.5</release>
-    <press button="space">10.7</press>
-    <release button="space">12</release>
-    <press button="space">12.5</press>
-    <release button="space">13</release>
-    <press button="space">13.1</press>
-    <release button="space">14</release>
-    <press button="space">14.1</press>
-    <release button="space">14.75</release>
-    <press button="space">15</press>
-    <release button="space">15.9</release>
-    <press button="space">16.2</press>
-    <release button="space">16.7</release>
-    <press button="space">17</press>
-    <release button="space">17.25</release>
-    <press button="space">17.45</press>
-    <release button="space">19.2</release>
-    <press button="space">19.3</press>
-    <release button="space">20.8</release>
+    <release button="space">3</release>
+    <press button="space">3.75</press>
+    <release button="space">7.95</release>
+    <press button="space">8.25</press>
+    <release button="space">8.75</release>
+    <press button="space">8.85</press>
+    <release button="space">9.8</release>
+    <press button="space">10</press>
+    <release button="space">10.1</release>
+    <press button="space">10.2</press>
+    <release button="space">12.3</release>
+    <press button="space">12.8</press>
+    <release button="space">16.5</release>
+    <press button="space">16.6</press>
+    <release button="space">17</release>
+    <press button="space">17.9</press>
+    <release button="space">18.9</release>
+    <press button="space">19</press>
+    <release button="space">19.5</release>
+    <press button="space">19.95</press>
+    <release button="space">20</release>
+    <press button="space">20.3</press>
+    <release button="space">20.9</release>
     <press button="space">21</press>
-    <release button="space">21.5</release>
-    <press button="space">22</press>
-    <release button="space">23</release>
+    <release button="space">21.35</release>
+    <press button="space">21.85</press>
+    <release button="space">22.75</release>
     <press button="space">23.5</press>
+    <release button="space">23.6</release>
+    <press button="space">23.85</press>
     <release button="space">24.5</release>
     <press button="space">24.7</press>
-    <release button="space">25.2</release>
+    <release button="space">24.8</release>
+    <press button="space">25</press>
+    <release button="space">25.55</release>
     <press button="space">25.9</press>
-    <release button="space">27</release>
-    <press button="space">27.1</press>
-    <release button="space">27.35</release>
-    <press button="space">27.6</press>
-    <release button="space">28.5</release>
-    <press button="space">28.7</press>
-    <release button="space">29.7</release>
-    <press button="space">29.95</press>
+    <release button="space">26</release>
+    <press button="space">26.65</press>
+    <release button="space">26.75</release>
+    <press button="space">27.5</press>
+    <release button="space">29.1</release>
+    <press button="space">29.35</press>
     <release button="space">30</release>
   </demo>
 </game>

@@ -50,6 +50,10 @@ namespace xge
 		// file as its <demo> when the window closes.
 		bool record = false;
 
+		// --make-demo: make each game's <demo> by playing it with no window,
+		// and give its title a timer that plays it (makeDemos, demos.h).
+		bool makeDemo = false;
+
 		// --check: load each game (`games`; none given, every one in
 		// games/descriptions/) as for play, print ok or what is wrong, and
 		// play nothing (checkGames).
@@ -107,6 +111,7 @@ namespace xge
 	//   --output out
 	//   --record               play and write what was played into the game
 	//                          file as its <demo>, for its attract mode
+	//   --make-demo            make the games' <demo>s by playing them, no window
 	//   --frames 600           play that many frames with no window and no
 	//                          sound, then stop
 	//   --seed 1               the random numbers start from this seed

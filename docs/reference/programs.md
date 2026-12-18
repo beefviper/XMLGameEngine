@@ -10,6 +10,7 @@ xgecli brickbat              # a bare name gets ".xml" added
 xgecli path/to/volley.xml      # a name with an extension is used as given
 xgecli volley -w sdl2 -x tinyxml2 -a none
 xgecli swarmdive --record    # play, then write what was played into the file as its <demo>
+xgecli brickbat --make-demo  # play it with no window until it has a <demo>, and write that in
 xgecli volley --generate engine-cpp -o out/volley
 xgecli --check               # load every game, a line each: ok or what is wrong
 xgecli volley lilyrun --check -x tinyxml2
@@ -28,6 +29,7 @@ xgecli crumbs --frames 600 --keys start.xml --picture crumbs.png  # draw the las
 | `-x`, `--xml` | `xerces` (default), `tinyxml2`, `pugixml`, `rapidxml` |
 | `-a`, `--audio` | `sfml3` (default), `raylib`, `sdl2`, `none` |
 | `--record` | play from a new seed; when the window closes, write the play into the game file as its [`<demo>`](states.md#attract-mode) |
+| `--make-demo` | make each game's [`<demo>`](states.md#attract-mode) by playing it with no window and no sound (several games allowed; none: every game that has one), write it in, and give the title a timer that plays it after ten seconds. Takes `-x` only |
 | `--check` | load the games given (several allowed; none: every game in `descriptions/`) as for play, with a null window and no sound, and print `volley.xml: ok` or what stopped it, a line each. Exits 1 if any failed. Takes `-x`; not `-w`, `-a`, `--record` or `--generate` |
 | `--frames <n>` | play n steps (each `--step` long) as fast as they go, with no window and no sound, then print `played 600 frames of crumbs.xml; the state is playing` and exit (1, with the message, when the game throws). The window and sound are `none` without saying; naming another is an error. Not with `--record`, `--check` or `--generate` |
 | `--step <seconds>` | with `--frames`: the length of each step, above 0 and at most a quarter second (default a sixtieth) |

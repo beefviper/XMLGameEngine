@@ -11,12 +11,17 @@
 // and how long nothing is more than 8 pixels from where it was, printed.
 
 #include "cli.h"
+#include "demos.h"
+#include "file_text.h"
+#include "scratch.h"
 #include "random_keys.h"
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <map>
 #include <random>
@@ -195,4 +200,38 @@ TEST_CASE("each shipped demo starts from its title after the wait and keeps the 
 		}
 	}
 	CHECK(demos >= 40);
+}
+
+TEST_CASE("make-demo plays a game with no demo until it has one, and its title plays it", "[.long][demos][cli]")
+{
+	// brickbat.xml without its demo or the title's timer for it.
+	std::string text;
+	{
+		std::ifstream in("descriptions/brickbat.xml", std::ios::binary);
+		text = fileText(in);
+	}
+	// The lines from the one holding `at` to the one holding `to`, cut.
+	const auto cut = [&](std::size_t at, const std::string& to)
+	{
+		REQUIRE(at != std::string::npos);
+		const std::size_t lineStart = text.rfind('\n', at) + 1;
+		const std::size_t end = text.find('\n', text.find(to, at)) + 1;
+		text.erase(lineStart, end - lineStart);
+	};
+	cut(text.rfind("<demo>"), "</demo>");
+	cut(text.rfind("<timers>", text.find("<demo />")), "</timers>");
+	REQUIRE(text.find("<demo") == std::string::npos);
+	const std::filesystem::path path = scratchName("descriptions/makedemo.xml");
+	std::ofstream(path, std::ios::binary) << text;
+
+	std::ostringstream said;
+	CHECK(xge::makeDemos({ path.string() }, xge::XmlDocumentFactory::defaultBackend(), said) == EXIT_SUCCESS);
+	INFO(said.str());
+	played::Played play{ path.string() };
+	REQUIRE(play.game.getDemo().recorded);
+	play.frames(11 * 60);
+	CHECK(play.state() == "playing");
+	play.frames(24 * 60);
+	CHECK(play.state() == "playing");
+	std::filesystem::remove(path);
 }
