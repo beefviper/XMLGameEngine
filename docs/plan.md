@@ -25,7 +25,7 @@ One task at a time, top to bottom, toward 1.0 as [the vision](designs/01-vision.
 | [C1](#c1-computer-players-described-in-the-file) | Computer players described in the file: done, steps 1 to 5 | L, done |
 | [C2](#c2-a-computer-that-plays-any-game) | A computer that plays any game, as opponent or main player, for tests and demos: done, steps 1 to 3 | L, done |
 | [V5](#v5-attract-mode-in-the-shipped-games) | Attract mode in the shipped games: done | M, done |
-| [V6](#v6-a-first-game-guide) | A guide that walks through writing a first game | M |
+| [V6](#v6-a-first-game-guide) | A guide that walks through writing a first game: done | M, done |
 | [V7](#v7-the-release) | The release: suites green, master, a tag | S |
 | [X1](#x1-xgegui-catches-up) | xgegui does what xgecli does, and helps write a game; the author picks which steps | M, in steps |
 | [W1](#w1-writing-out-by-the-words) | The readable generators write a game from its words, not by recognising its kind; the author picks when | L, in steps |
@@ -123,7 +123,7 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
 
 - **Why.** The reference answers "what does this tag do"; nothing walks a newcomer from an empty file to a game. Version 1 is the point where other people may write games.
 - **Steps.**
-  - [ ] **1. The guide (M).** `docs/guide.md`: a paddle game grown in about six steps (a ball, edges, a paddle and its keys, a score, a title state, sound), each a whole valid file and a picture. Linked from both readmes. **Check:** each step's file loads (a test reads them out of the page, as the vocabulary test reads the reference).
+  - [x] **1. The guide (M).** [Your first game](guide.md): Rally, a paddle game grown in six steps (a ball, walls, a paddle and its keys, a score and three balls, a title and a pause, sound), each a whole file and a picture (`docs/guide/`), linked from both readmes. `test_guide.cpp` loads every whole game out of the page and plays the last from title to game over.
 
 ### V7. The release
 

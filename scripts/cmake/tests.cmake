@@ -53,6 +53,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_xml_libraries.cpp"
 	"xge/tests/engine/test_names.cpp"
 	"xge/tests/engine/test_vocabulary.cpp"
+	"xge/tests/engine/test_guide.cpp"
 	"xge/tests/engine/test_schema_checker.cpp"
 	"xge/tests/engine/test_schema_guide.cpp"
 	"xge/tests/engine/test_xml_text.cpp"

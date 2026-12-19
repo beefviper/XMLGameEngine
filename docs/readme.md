@@ -6,12 +6,13 @@ A game is one XML file of tags, checked against `games/xgedef.xsd`. The engine r
 
 | Folder | For | Use it when |
 |---|---|---|
+| [guide.md](guide.md) | a first game, from an empty file to a title, a score and sound, in six steps | starting out |
 | [reference/](reference/) | how the engine works **today**: every tag, what it does, the programs, the build | writing a game, or checking what a tag does. The code is the truth; these pages follow it |
 | [designs/](designs/00-designs.md) | one small file per topic: what was looked at, what was chosen and why, what is open | changing the language or the engine |
 | [agents/](agents/readme.md) | tips that are hard to work out from the code, for anyone (or any AI) changing it | before a change |
 | [plan.md](plan.md) | what is next: ordered tasks, each written to be picked up cold, then the backlog | choosing what to do next |
 
-New to it: read the tour below, then [the game file](reference/format.md), [objects](reference/objects.md), [collisions](reference/collisions.md), [input](reference/input.md) and [states](reference/states.md), with a game from [the shipped games](reference/games.md) open beside them.
+New to it: write [your first game](guide.md), a paddle and a ball in six steps; then read the tour below, [the game file](reference/format.md), [objects](reference/objects.md), [collisions](reference/collisions.md), [input](reference/input.md) and [states](reference/states.md), with a game from [the shipped games](reference/games.md) open beside them.
 
 ## A tour in six words
 

@@ -37,7 +37,7 @@ The aim is to describe the non-scrolling 2D games of the late 1970s and early 19
 
 A ball bounces round the window, and Space puts it back. A collision rule reads like a sentence: this ball, when it touches an edge, bounces.
 
-Volley is about 80 lines ([volley_min.xml](games/descriptions/volley_min.xml)). The [documentation](docs/readme.md) has a short tour of the language and a page for every part of it.
+Volley is about 80 lines ([volley_min.xml](games/descriptions/volley_min.xml)). To write one of your own, [your first game](docs/guide.md) grows a paddle game from an empty file in six steps. The [documentation](docs/readme.md) has a short tour of the language and a page for every part of it.
 
 ## The games
 
@@ -89,5 +89,6 @@ The fonts in `games/assets/` keep their own licences: Tuffy is public domain, an
 
 ## Documentation
 
+- [docs/guide.md](docs/guide.md): your first game, in six steps.
 - [docs/readme.md](docs/readme.md): where everything is, a tour, and an index of every word.
 - [AGENTS.md](AGENTS.md): for contributors and AI coding agents.
