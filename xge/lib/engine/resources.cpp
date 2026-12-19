@@ -7,6 +7,7 @@
 #include "audio/sound.h"
 #include "picture/image.h"
 
+#include <mutex>
 #include <string>
 
 namespace xge
@@ -18,6 +19,10 @@ namespace xge
 
 	PictureId Turnable::turned(int degrees) const
 	{
+		// A turnable is shared by copies of the game a computer tries moves
+		// on, each on its own thread.
+		static std::mutex turning;
+		const std::lock_guard<std::mutex> hold(turning);
 		PictureId& known = asked[degrees];
 		if (!known) { known = resources->picture(key + "|turned " + std::to_string(degrees), [&] { return at(static_cast<float>(degrees)); }); }
 		return known;
@@ -39,9 +44,15 @@ namespace xge
 		return kept;
 	}
 
-	void Resources::replace(PictureId owned, Bitmap made)
+	void Resources::replace(PictureId& owned, Bitmap made)
 	{
 		if (!owned) { return; }
+		// Another game's (the one this copy tries moves for): its own, new.
+		if (!holds(owned))
+		{
+			owned = own(std::move(made));
+			return;
+		}
 		noteChange(owned);
 		held(owned).bitmap = std::make_shared<const Bitmap>(std::move(made));
 		++held(owned).version;
@@ -49,7 +60,7 @@ namespace xge
 
 	void Resources::release(PictureId owned)
 	{
-		if (!owned) { return; }
+		if (!owned || !holds(owned)) { return; }
 		noteChange(owned);
 		held(owned).bitmap.reset();
 	}
@@ -89,6 +100,12 @@ namespace xge
 			if (each.bitmap) { bytes += each.bitmap->rgba.size() + each.bitmap->touching.size(); }
 		}
 		return bytes;
+	}
+
+	bool Resources::holds(PictureId id) const noexcept
+	{
+		const std::uint32_t index = id.index();
+		return index >= 1 && index <= pictures.size() && &pictures[index - 1] == id.held;
 	}
 
 	PictureId Resources::keep(std::shared_ptr<const Bitmap> made)

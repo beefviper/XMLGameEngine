@@ -111,6 +111,7 @@ namespace xge
 				const auto seed = static_cast<unsigned int>(random() % 100000000u);
 				demoSeed = seed;
 				Game game{ data };
+				game.copyFrom([this] { return std::make_unique<Game>(GameData(data)); });
 				game.letComputerPlay(true);
 				Engine engine(game, WindowFactory::create(game.getWindowDesc(), WindowBackend::None), nullptr);
 				engine.recordComputer(true);

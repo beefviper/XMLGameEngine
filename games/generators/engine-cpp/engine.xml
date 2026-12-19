@@ -193,5 +193,7 @@
   <file>lib/window/sfml.cpp</file>
   <file>lib/engine/engine.h</file>
   <file>lib/engine/ahead.cpp</file>
+  <file>lib/engine/workers.cpp</file>
+  <file>lib/engine/workers.h</file>
   <file>lib/engine/engine.cpp</file>
 </engine>

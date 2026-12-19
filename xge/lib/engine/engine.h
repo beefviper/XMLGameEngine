@@ -12,6 +12,7 @@
 #include "engine/keys.h"
 #include "game/object.h"
 #include "window/window.h"
+#include "engine/workers.h"
 
 #include <array>
 #include <functional>
@@ -62,6 +63,10 @@ namespace xge
 		// The computer's presses are recorded too (xgecli --make-demo,
 		// which records a computer playing).
 		void recordComputer(bool also) noexcept { recordsComputer = also; }
+		// How many threads a computer looking ahead tries its moves on
+		// (Workers::forThisMachine() unless set); 0 tries them on the game
+		// itself, on this thread. The same moves come out either way.
+		void lookAheadThreads(std::size_t count);
 
 		// Plays a recording's keys back (xgecli --keys): a new game starts
 		// now from the recording's seed, as record() started the one it was
@@ -237,6 +242,7 @@ namespace xge
 			{
 				std::size_t choice{ 0 };
 				float until{ 0.0f };
+				bool operator==(const Hold&) const = default;
 			};
 			using Try = std::vector<Hold>;
 			std::vector<Try> round;
@@ -256,8 +262,37 @@ namespace xge
 		void lookAhead(float seconds);
 		void findChoices(void);
 		void planRound(float pace, float far);
+		void tryRound(float first, float far);
 		static std::size_t choiceAt(const Ahead::Try& keys, float time);
-		float tryOut(const Ahead::Try& keys, float pace, float seconds);
+		float tryOut(const Ahead::Try& keys, float first, float seconds, unsigned long seed);
+
+		// The keys an engine has down and what they drive, which a try
+		// starts from.
+		struct KeysDown
+		{
+			HeldKeys held;
+			std::array<std::vector<Command>, static_cast<std::size_t>(KeyCode::Count)> commands{};
+			std::array<unsigned long, static_cast<std::size_t>(KeyCode::Count)> pressedIn{};
+			std::set<KeyCode> computer;
+			unsigned long synced{ 0 };
+		};
+		KeysDown keysDown() const;
+		void keysDown(const KeysDown& keys);
+
+		// The tries of a round, each worker on its own copy of the game and
+		// an engine of no window round it (made when first wanted); with no
+		// workers, or a game that cannot be copied, the tries are made on
+		// the game itself. Declared after the copies: the threads stop first.
+		struct Copy
+		{
+			std::unique_ptr<Game> game;
+			std::unique_ptr<Engine> engine;
+		};
+		std::vector<Copy> copies;
+		std::size_t workerCount{ Workers::forThisMachine() };
+		bool copiesMade{ false };
+		std::unique_ptr<Workers> workers;
+		bool makeWorkers(void);
 		void groundOf(std::set<std::pair<int, int>>& into);
 		float nearest(const Hint& hint);
 		std::vector<float> hintsNow();

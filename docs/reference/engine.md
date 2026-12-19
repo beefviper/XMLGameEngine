@@ -156,7 +156,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `play/numbers.h` | the one-number operations of a value (`sign`, `sine`, `cosine`) |
 | pictures | `picture/bitmap.cpp`, `svg.cpp`, `image.cpp`, `font.cpp`, `color.cpp` | pixels, flips and turns; SVG with lunasvg; picture sheets cut and shrunk (`<pictures>`); fonts and the 8x8 fallback; colour names |
 | resources | `engine/resources.cpp` | `Resources`, one a game (in its `Evaluator`, `Game::resources()`): every picture loaded or made, held once and named by a `PictureId`, which objects hold; each sound's samples, shared by sounds that sound the same and handed to the audio library (`Audio::load`); a sheet's picture while the game loads |
-| | `engine/ahead.cpp` | the computer that looks ahead (`Engine::Ahead`): plans of held keys tried on a snapshot of the game, the best kept |
+| | `engine/ahead.cpp`, `engine/workers.*` | the computer that looks ahead (`Engine::Ahead`): plans of held keys tried on a snapshot of the game, the best kept; each round's tries on `Workers`, threads kept for the game, each with its own copy (`Game::makeCopy`) |
 | loop and libraries | `engine/engine.cpp`, `backends.cpp`, `keys.cpp`, `folder.cpp` | the loop (`run()`: `input()`, `update()`, `render()`), choosing libraries, key names, the games folder and `findSchema` |
 | | `window/*`, `audio/*`, `xml/*` | each kind's interface and factory, a file per library; `window/picture.cpp` draws a frame into one image (`--picture`); `audio/sound.cpp` is the synthesizer |
 | programs | `xge/cli/source/` | `cli.cpp` (options, finding the game), `generate.cpp` (`--generate`), `main.cpp` |

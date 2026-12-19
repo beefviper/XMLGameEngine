@@ -12,9 +12,11 @@ namespace xge
 {
 	namespace
 	{
+		// A thread's own: a computer's tries on other threads (engine/
+		// ahead.cpp) draw from theirs, not the game's.
 		std::mt19937& generator()
 		{
-			static std::mt19937 numbers;
+			thread_local std::mt19937 numbers;
 			return numbers;
 		}
 

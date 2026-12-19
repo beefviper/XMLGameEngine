@@ -13,6 +13,8 @@
 #include "game/states.h"
 #include "xml/document.h"
 
+#include <functional>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -45,4 +47,9 @@ namespace xge
 	// Xerces checked it as it loaded, Weak when the engine's own checker did
 	// (load/xsd.h).
 	GameData readGame(const std::string& filename, XmlBackend backend = XmlDocumentFactory::defaultBackend());
+
+	class Game;
+	// Copies of the game in that file, for a computer to try moves on
+	// (Game::copyFrom).
+	std::function<std::unique_ptr<Game>()> copiesOf(const std::string& filename, XmlBackend backend = XmlDocumentFactory::defaultBackend());
 }

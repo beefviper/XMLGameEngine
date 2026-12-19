@@ -742,6 +742,7 @@ namespace xge
 		try
 		{
 			Game game{ readGame(file, options.xml) };
+			game.copyFrom(copiesOf(file, options.xml));
 			game.letComputerPlay(options.computer);
 			// With --picture the frame is drawn by the engine into one image,
 			// still with no window; it is drawn once, at the end.

@@ -24,6 +24,7 @@ namespace xge
 		std::string button;
 		bool pressed{ true };
 		double seconds{ 0 };
+		bool operator==(const DemoKey&) const = default;
 	};
 
 	// A <demo>: a game recorded with xgecli --record, which <demo /> plays

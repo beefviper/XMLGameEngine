@@ -102,6 +102,18 @@ namespace xge
 	Game::Game(const std::string& file) :
 		Game(readGame(file))
 	{
+		copyFrom(copiesOf(file));
+	}
+
+	std::function<std::unique_ptr<Game>()> copiesOf(const std::string& filename, XmlBackend backend)
+	{
+		// The file read again once, when the first copy is wanted, then
+		// each copy made from what it says.
+		return [filename, backend, data = std::shared_ptr<const GameData>()]() mutable
+		{
+			if (!data) { data = std::make_shared<const GameData>(readGame(filename, backend)); }
+			return std::make_unique<Game>(GameData(*data));
+		};
 	}
 
 	WrittenDemo readDemo(const std::string& filename, XmlBackend backend)

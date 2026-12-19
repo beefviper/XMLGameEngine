@@ -139,6 +139,7 @@ namespace xge
 		try
 		{
 			game = std::make_unique<Game>(readGame(readFrom.toStdString(), currentOptions.xml));
+			game->copyFrom(copiesOf(readFrom.toStdString(), currentOptions.xml));
 
 			const WindowDesc& desc = game->getWindowDesc();
 

@@ -192,6 +192,7 @@ int main(int argc, char* argv[])
 		// object's position, size, velocity, action and variable is real, with
 		// no window (the engine draws text and reads image files itself).
 		xge::Game game{ xge::readGame(filename, options.xml) };
+		game.copyFrom(xge::copiesOf(filename, options.xml));
 		game.printGame();
 		game.letComputerPlay(options.computer);
 

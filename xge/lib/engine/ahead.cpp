@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <exception>
 #include <limits>
 #include <map>
 #include <random>
@@ -219,6 +220,13 @@ namespace xge
 			changed.push_back({ 0, kForever });
 			ahead.round.push_back(changed);
 		}
+		// A plan drawn twice (or the same as one held) is tried once.
+		std::vector<Ahead::Try> once;
+		for (Ahead::Try& each : ahead.round)
+		{
+			if (std::find(once.begin(), once.end(), each) == once.end()) { once.push_back(std::move(each)); }
+		}
+		ahead.round = std::move(once);
 		ahead.worth.assign(ahead.round.size(), 0.0f);
 		ahead.tried = 0;
 	}
@@ -240,28 +248,11 @@ namespace xge
 		if (game.stateChangeCount() != ahead.keysOf) { findChoices(); }
 		if (ahead.round.empty()) { planRound(pace, far); }
 
-		// The tries left, spread over the frames left of this pace.
+		// The round's tries, all at once as it begins.
 		if (ahead.tried < ahead.round.size())
 		{
-			const float framesLeft = std::max(1.0f, std::floor((pace - ahead.sinceChoice + kTimeSlack) / std::max(seconds, 1e-4f)));
-			const auto now = static_cast<std::size_t>(std::ceil(static_cast<float>(ahead.round.size() - ahead.tried) / framesLeft));
-			Game::Snapshot snapshot;
-			game.takeSnapshot(snapshot);
-			const HeldKeys keysDown = heldKeys;
-			const auto commandsHeld = heldCommands;
-			const auto pressedIn = pressedInState;
-			const std::set<KeyCode> computerDown = computerHeld;
-			const unsigned long synced = syncedStateChanges;
-			for (std::size_t each = 0; each < now && ahead.tried < ahead.round.size(); ++each, ++ahead.tried)
-			{
-				ahead.worth[ahead.tried] = tryOut(ahead.round[ahead.tried], pace - ahead.sinceChoice, far);
-				game.backTo(snapshot);
-				heldKeys = keysDown;
-				heldCommands = commandsHeld;
-				pressedInState = pressedIn;
-				computerHeld = computerDown;
-				syncedStateChanges = synced;
-			}
+			tryRound(pace - ahead.sinceChoice, far);
+			ahead.tried = ahead.round.size();
 		}
 
 		groundOf(ahead.been);
@@ -301,7 +292,101 @@ namespace xge
 		planRound(pace, far);
 	}
 
-	float Engine::tryOut(const Ahead::Try& keys, float first, float seconds)
+	Engine::KeysDown Engine::keysDown() const
+	{
+		return { heldKeys, heldCommands, pressedInState, computerHeld, syncedStateChanges };
+	}
+
+	void Engine::keysDown(const KeysDown& keys)
+	{
+		heldKeys = keys.held;
+		heldCommands = keys.commands;
+		pressedInState = keys.pressedIn;
+		computerHeld = keys.computer;
+		syncedStateChanges = keys.synced;
+	}
+
+	void Engine::lookAheadThreads(std::size_t count)
+	{
+		workers.reset();
+		copies.clear();
+		copiesMade = false;
+		workerCount = count;
+	}
+
+	bool Engine::makeWorkers(void)
+	{
+		if (copiesMade) { return workers != nullptr; }
+		copiesMade = true;
+		if (workerCount == 0) { return false; }
+		// Each copy made here, one after another, before any thread runs;
+		// a game seeds the random numbers as it loads, so the game's own
+		// are put back after.
+		const std::mt19937 numbers = randomState();
+		for (std::size_t each = 0; each < workerCount; ++each)
+		{
+			std::unique_ptr<Game> made;
+			try { made = game.makeCopy(); }
+			catch (const std::exception&) { made = nullptr; }   // the file gone (an edit's): tried here instead
+			if (!made)
+			{
+				copies.clear();
+				setRandomState(numbers);
+				return false;
+			}
+			Copy copy;
+			copy.game = std::move(made);
+			copy.engine = std::make_unique<Engine>(*copy.game, WindowFactory::create(copy.game->getWindowDesc(), WindowBackend::None), nullptr);
+			copy.engine->workerCount = 0;
+			copies.push_back(std::move(copy));
+		}
+		setRandomState(numbers);
+		workers = std::make_unique<Workers>(copies.size());
+		return true;
+	}
+
+	void Engine::tryRound(float first, float far)
+	{
+		const unsigned long seeds = ahead.tries;
+		ahead.tries += ahead.round.size();
+		const KeysDown keys = keysDown();
+		Game::Snapshot snapshot;
+		if (!makeWorkers())
+		{
+			// On the game itself, put back after each.
+			game.takeSnapshot(snapshot);
+			for (std::size_t each = 0; each < ahead.round.size(); ++each)
+			{
+				ahead.worth[each] = tryOut(ahead.round[each], first, far, seeds + each + 1);
+				game.backTo(snapshot);
+				keysDown(keys);
+			}
+			return;
+		}
+		// On the copies, each worker its own; the game waits, as it is.
+		game.takeSnapshot(snapshot, false);
+		for (Copy& copy : copies)
+		{
+			copy.game->letComputerPlay(game.computerPlaysEverything());
+			Ahead& theirs = copy.engine->ahead;
+			theirs.computer = ahead.computer;
+			theirs.choices = ahead.choices;
+			theirs.plan = ahead.plan;
+			theirs.planTime = ahead.planTime;
+			theirs.movers = ahead.movers;
+			theirs.been = ahead.been;
+		}
+		workers->run(ahead.round.size(), [&](std::size_t worker, std::size_t each)
+		{
+			Engine& engine = *copies[worker].engine;
+			engine.game.backTo(snapshot);
+			engine.game.beginTrying();
+			engine.keysDown(keys);
+			ahead.worth[each] = engine.tryOut(ahead.round[each], first, far, seeds + each + 1);
+		});
+	}
+
+	float Engine::tryOut(const Ahead::Try& keys, float first, float seconds, unsigned long seed)
 	{
 		const Computer& computer = *ahead.computer;
 		const float livesWeight = computer.weights[static_cast<std::size_t>(Measure::lives)].value_or(kLivesWeight);
@@ -320,7 +405,7 @@ namespace xge
 		bool scored = false;
 
 		// Its own random numbers: what the game draws next is not known.
-		setRandomState(std::mt19937{ static_cast<std::uint32_t>(++ahead.tries * 2654435761u) });
+		setRandomState(std::mt19937{ static_cast<std::uint32_t>(seed * 2654435761u) });
 
 		trying = true;
 		float lostAt = -1.0f;

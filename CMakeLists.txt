@@ -49,6 +49,7 @@ set(ENGINE_SOURCES
 	"xge/lib/game/parts.cpp"
 	"xge/lib/engine/folder.cpp"
 	"xge/lib/engine/ahead.cpp"
+	"xge/lib/engine/workers.cpp"
 	"xge/lib/engine/engine.cpp"
 	"xge/lib/engine/backends.cpp"
 	"xge/lib/engine/resources.cpp"

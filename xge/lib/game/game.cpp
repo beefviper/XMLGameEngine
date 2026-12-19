@@ -428,7 +428,7 @@ namespace xge
 		startFor(made).isVisible = true;
 		// Its picture is the one it is copied from, and so its size.
 		made.size = original.size;
-		writtenCopies[name] = std::move(copy);
+		writtenCopies[name] = std::make_shared<const WrittenObject>(std::move(copy));
 		spawned.push_back(std::move(made));
 		if (objectParts.boundTexts.has(spawned.back().id)) { relabel(spawned.back()); }
 		return &spawned.back();
@@ -540,7 +540,7 @@ namespace xge
 		return nullptr;
 	}
 
-	void Game::rosterChanged(void)
+	void Game::rosterChanged(bool samePartners)
 	{
 		objectParts.placeNowhere();
 		for (std::size_t i = 0; i < objects.size(); ++i) { objectParts.placeAt(objects[i].id, i); }
@@ -551,7 +551,7 @@ namespace xge
 		liveLinks.clear();
 		runsInTop.assign(objects.size(), 0);
 		runsInTopStage.assign(objects.size(), 0);
-		forgetPartners();
+		if (!samePartners) { forgetPartners(); }
 		stageChanged();
 	}
 
@@ -873,7 +873,7 @@ namespace xge
 		const WrittenObject* written = nullptr;
 		if (const auto copy = writtenCopies.find(object.name); object.isCopy() && copy != writtenCopies.end())
 		{
-			written = &copy->second;
+			written = copy->second.get();
 		}
 		else if (const auto found = std::find_if(writtenObjects.begin(), writtenObjects.end(), [&](const WrittenObject& candidate) { return candidate.name == object.name; }); found != writtenObjects.end())
 		{
@@ -1111,12 +1111,13 @@ namespace xge
 		stageChanged();
 	}
 
-	void Game::takeSnapshot(Snapshot& into)
+	void Game::takeSnapshot(Snapshot& into, bool trying)
 	{
 		into.objects = objects;
 		into.parts = objectParts;
 		into.spawned = spawned;
 		into.spawnTurns = spawnTurns;
+		into.writtenCopies = writtenCopies;
 		into.variables = variables;
 		into.objectVariables = expr.objectVariables;
 		into.states = currentState;
@@ -1139,17 +1140,22 @@ namespace xge
 		into.itemTurnBegun = itemHolders.itemTurnBegun;
 		into.sounds = soundBoard.asked();
 		into.random = randomState();
-		expr.resources.beginTrying();
+		if (trying) { expr.resources.beginTrying(); }
 	}
 
 	void Game::backTo(const Snapshot& from)
 	{
 		expr.resources.endTrying();
+		// The same objects in the same order (a try that spawned or lost
+		// none): who can touch whom is as it was worked out.
+		const bool sameRoster = objects.size() == from.objects.size()
+			&& std::equal(objects.begin(), objects.end(), from.objects.begin(), [](const Object& a, const Object& b) { return a.name == b.name && a.objClass == b.objClass; });
 		objects = from.objects;
 		objectParts = from.parts;
 		spawned = from.spawned;
 		spawnTurns = from.spawnTurns;
-		rosterChanged();
+		writtenCopies = from.writtenCopies;
+		rosterChanged(sameRoster);
 		// In place, as calc reads them where they are.
 		for (const auto& [name, value] : from.variables)
 		{

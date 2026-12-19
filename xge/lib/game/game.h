@@ -472,8 +472,19 @@ namespace xge
 		// game and put it back as it was (engine/ahead.cpp). While it is
 		// taken, pictures cut or made are noted, and backTo puts them back too.
 		struct Snapshot;
-		void takeSnapshot(Snapshot& into);
+		void takeSnapshot(Snapshot& into, bool trying = true);
 		void backTo(const Snapshot& from);
+		// After a backTo of another game's snapshot (a copy of it trying a
+		// move): note pictures made or changed from here, as takeSnapshot
+		// does, so the next backTo puts them back.
+		void beginTrying() { expr.resources.beginTrying(); }
+
+		// Another game made the same way, for a computer to try moves on
+		// on another thread (engine/ahead.cpp); none when it cannot be
+		// made (a game not read from a file, and given no copyFrom).
+		std::unique_ptr<Game> makeCopy() const { return copier ? copier() : nullptr; }
+		void copyFrom(std::function<std::unique_ptr<Game>()> make) { copier = std::move(make); }
+		bool computerPlaysEverything() const noexcept { return computerPlaysAll; }
 
 		// What the game wants of its player, worked out from the file once
 		// (game/goals.h), and the lives and score it has now, added up.
@@ -740,6 +751,7 @@ namespace xge
 		std::vector<Computer> computers;
 		std::optional<Goals> inferred;
 		bool computerPlaysAll = false;
+		std::function<std::unique_ptr<Game>()> copier;
 		Computer anyComputer;
 		float totalOf(const std::vector<std::string>& names);
 		std::map<std::string, Path> paths;
@@ -766,13 +778,13 @@ namespace xge
 		// What the file says of each copy, under the copy's name (what
 		// drawStartAgain draws a <random> from), and, for a group spawned
 		// from, which of its members is next.
-		std::map<std::string, WrittenObject> writtenCopies;
+		std::map<std::string, std::shared_ptr<const WrittenObject>> writtenCopies;
 		std::map<Name, std::size_t> spawnTurns;
 		std::map<std::string, bool> descriptions;
 
 		// After objects have joined or left: every answer kept by an
 		// object's place in `objects` is worked out again.
-		void rosterChanged(void);
+		void rosterChanged(bool samePartners = false);
 
 		// Every object's handle and the parts it has (game/parts.h).
 		Parts objectParts;
@@ -952,6 +964,7 @@ namespace xge
 		std::map<Name, std::size_t> spawnTurns;
 		std::map<std::string, float> variables;
 		std::map<std::string, float> objectVariables;
+		std::map<std::string, std::shared_ptr<const WrittenObject>> writtenCopies;
 		std::stack<State> states;
 		unsigned long stateChanges{};
 		unsigned long sceneChanges{};

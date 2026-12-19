@@ -130,6 +130,31 @@ TEST_CASE("the computer plays Brickbat's bat, and its keys play the same game ba
 	CHECK(seen(again.game) == seen(run.game));
 }
 
+TEST_CASE("the computer plays the same on the game itself and on any number of threads", "[ahead]")
+{
+	const auto keysOf = [](const std::string& game, std::size_t threads)
+	{
+		setRandomState(std::mt19937{ 3 });
+		played::Played run("descriptions/" + game + ".xml");
+		run.engine.lookAheadThreads(threads);
+		run.game.letComputerPlay(true);
+		run.engine.recordComputer(true);
+		run.engine.record(3);
+		run.frames(30);
+		run.tap(KeyCode::Num1);
+		run.frames(240);
+		return run.engine.recorded().keys;
+	};
+	for (const std::string game : { "brickbat", "voiddrift", "lilyrun" })
+	{
+		INFO(game);
+		const auto alone = keysOf(game, 0);
+		CHECK(alone.size() > 2);
+		CHECK(keysOf(game, 1) == alone);
+		CHECK(keysOf(game, 3) == alone);
+	}
+}
+
 TEST_CASE("the computer takes Hedgehop's hint and crosses the road", "[.long][ahead]")
 {
 	setRandomState(std::mt19937{ 5 });
