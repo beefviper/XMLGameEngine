@@ -10,6 +10,7 @@
 // XML libraries, must all give that verdict. Then schemas the light checker
 // must refuse to load, naming what it does not read.
 
+#include "file_text.h"
 #include "scratch.h"
 #include "load/xml.h"
 #include "load/xsd.h"
@@ -26,7 +27,6 @@
 #include <iterator>
 #include <optional>
 #include <random>
-#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -656,7 +656,7 @@ TEST_CASE("the light schema checker and Xerces agree on every game with a value 
 TEST_CASE("a game that names no schema is checked against the engine's own", "[schema][checker]")
 {
 	std::ifstream in("descriptions/volley.xml");
-	std::string volley{ std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>() };
+	std::string volley = fileText(in);
 	const std::string named = " xsi:noNamespaceSchemaLocation=\"../xgedef.xsd\"";
 	REQUIRE(volley.find(named) != std::string::npos);
 	volley.erase(volley.find(named), named.size());

@@ -14,6 +14,7 @@
 // Window::init() normally measures each object's size once a backend exists;
 // the helper gives every shape the size its sprite implies instead.
 
+#include "played.h"
 #include "engine/engine.h"
 #include "game/game.h"
 #include "picture/bitmap.h"
@@ -370,13 +371,13 @@ TEST_CASE("when its hamlet is gone a meteor turns for another", "[skyshield]")
 {
 	SkyShield play;
 	play.start();
-	const auto chasing = *play.game.clocksOf(play.meteor("wave1", 2));
+	const auto chasing = played::clocksOf(play.game, play.meteor("wave1", 2));
 	play.holdMissiles("wave1");
 
 	// One meteor above the first hamlet, heading for it.
 	Object& meteor = play.meteor("wave1", 2);
 	const Object& first = play.game.object("hamlets.1.1");
-	*play.game.clocksOf(meteor) = chasing;
+	played::clocksOf(play.game, meteor) = chasing;
 	meteor.position = { middleOf(first).x - 2.0f, 100.0f };
 	meteor.velocity = { 0.0f, 48.0f };
 	play.frames(20);

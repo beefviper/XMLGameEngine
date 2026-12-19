@@ -189,7 +189,7 @@ TEST_CASE("cellarpests.xml: a pest that gets up by itself turns red, and blue th
 	{
 		play.game.become(beetle.name, "flipped");
 		play.frames(3);
-		play.game.clocksOf(beetle)->at(2).counting = true; play.game.clocksOf(beetle)->at(2).secondsLeft = 1.0 / 60.0;
+		played::clocksOf(play.game, beetle).at(2).counting = true; played::clocksOf(play.game, beetle).at(2).secondsLeft = 1.0 / 60.0;
 		play.frames(3);
 		REQUIRE(beetle.lookName() == "walking");
 		REQUIRE_FALSE(beetle.looks.set->palettes.empty());

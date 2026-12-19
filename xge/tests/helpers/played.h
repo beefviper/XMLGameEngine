@@ -18,12 +18,22 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
 
 namespace played
 {
+	// The clocks of an object's timers, to set one going; one with no
+	// timers stops the test.
+	inline std::vector<xge::Timer::Clock>& clocksOf(xge::Game& game, const xge::Object& object)
+	{
+		std::vector<xge::Timer::Clock>* clocks = game.clocksOf(object);
+		if (!clocks) { throw std::logic_error("'" + object.name.str() + "' has no timers"); }
+		return *clocks;
+	}
+
 	// A game played with no window (window/null.h), each shape the size its
 	// sprite implies: a text or an image is 0 by 0, as the tests were written for.
 	struct Played
@@ -51,6 +61,7 @@ namespace played
 		}
 
 		std::string state() { return game.getCurrentState().name; }
+
 		xge::Object& get(const std::string& name) { return game.object(name); }
 
 		// The holder part of the object of that name, or of that object.

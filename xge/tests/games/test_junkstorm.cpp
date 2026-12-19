@@ -13,6 +13,7 @@
 // Window::init() normally measures each object's size once a backend exists;
 // the helper gives every shape the size its sprite implies instead.
 
+#include "played.h"
 #include "engine/engine.h"
 #include "game/game.h"
 #include "window/null.h"
@@ -179,7 +180,7 @@ TEST_CASE("the fuel runs down a second at a time, and running out costs a tug", 
 	CHECK(play.fuel() == Approx(full - 2.0f));
 
 	// Nearly out: the fuel's timer a second from going off.
-	play.game.clocksOf(play.game.object("fuel"))->at(0).counting = true; play.game.clocksOf(play.game.object("fuel"))->at(0).secondsLeft = 1.0;
+	played::clocksOf(play.game, play.game.object("fuel")).at(0).counting = true; played::clocksOf(play.game, play.game.object("fuel")).at(0).secondsLeft = 1.0;
 	play.frames(1);
 	CHECK(play.fuel() == Approx(1));
 	play.frames(130);

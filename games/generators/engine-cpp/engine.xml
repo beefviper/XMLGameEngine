@@ -6,7 +6,8 @@
 
 <!-- The engine's own files a generated program compiles, as they are in xge/lib/
      (copied to engine/ by xgecli): everything Game and Engine are made of,
-     with SFML's window and sound, and the reader (load/xml, load/merge),
+     with SFML's window and sound, the window never opened (window/null,
+     where the computer's tries play), and the reader (load/xml, load/merge),
      which reads the game from the tree of C++ data built in (xml/tree);
      not load/file, which reads a file, the XML libraries, or the factories
      that choose among them
@@ -191,6 +192,8 @@
   <file>lib/window/window.cpp</file>
   <file>lib/window/sfml.h</file>
   <file>lib/window/sfml.cpp</file>
+  <file>lib/window/null.h</file>
+  <file>lib/window/null.cpp</file>
   <file>lib/engine/engine.h</file>
   <file>lib/engine/ahead.cpp</file>
   <file>lib/engine/workers.cpp</file>

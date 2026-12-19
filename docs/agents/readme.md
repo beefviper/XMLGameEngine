@@ -34,6 +34,7 @@ You cannot see a window, but you can see a frame. From `games/`:
 - The recipe that works with every backend on: `cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release -DFORCE_LOCAL_GLFW=ON -DBUILD_SHARED_LIBS=ON`, `cmake --build build --parallel`, `cd build && ctest -j4`.
 - Vulkan runs here on Mesa's software driver: `apt-get install mesa-vulkan-drivers` (and `vulkan-validationlayers`, then run with `VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation` to check every call). `glslang-tools` compiles a changed shader (the commands are beside the shaders in `window/vulkan.cpp`).
 - Never commit a build folder: build in `build/` (ignored) or outside the repository, and read `git status` before `git add`.
+- GCC warns of a null dereference (`-Wnull-dereference`) only in a Release build, where it follows every path: a pointer that may be none (a store's `find`, `clocksOf`, `mazeOf`) is checked and the check throws before it is read (`played::clocksOf` in tests). Build Release once before handing back.
 - Build and test before and after a change. After any change to the reader, `WrittenObject`, `WrittenCommand` or the generator, also `ctest --test-dir build/generated -j16`.
 
 ## Changing the language

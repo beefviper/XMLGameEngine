@@ -14,6 +14,7 @@
 // Window::init() normally measures each object's size once a backend exists;
 // the helper gives every shape the size its sprite implies instead.
 
+#include "played.h"
 #include "engine/engine.h"
 #include "game/game.h"
 #include "window/null.h"
@@ -355,7 +356,7 @@ TEST_CASE("the pool can be crossed by jumping from head to head between bites", 
 	// The next bite a good while off, so the crossing is clear.
 	for (const char* hippo : { "hippos.1", "hippos.2", "hippos.3" })
 	{
-		play.game.clocksOf(play.game.object(hippo))->at(0).counting = true; play.game.clocksOf(play.game.object(hippo))->at(0).secondsLeft = 170.0 / 60.0;
+		played::clocksOf(play.game, play.game.object(hippo)).at(0).counting = true; played::clocksOf(play.game, play.game.object(hippo)).at(0).secondsLeft = 170.0 / 60.0;
 	}
 
 	// From the edge of the bank, one jump to each head and one to the far bank.

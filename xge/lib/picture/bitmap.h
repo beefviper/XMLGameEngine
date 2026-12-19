@@ -66,8 +66,11 @@ namespace xge
 
 		explicit operator bool() const noexcept { return held != nullptr; }
 		const Bitmap* get() const noexcept { return held ? held->bitmap.get() : nullptr; }
-		const Bitmap& operator*() const noexcept { return *get(); }
-		const Bitmap* operator->() const noexcept { return get(); }
+		// Reading one that is none is a mistake, as with any pointer; they
+		// do not go through get(), whose nullptr a Release build of GCC
+		// would follow into every read (-Wnull-dereference).
+		const Bitmap& operator*() const noexcept { return *held->bitmap; }
+		const Bitmap* operator->() const noexcept { return held->bitmap.get(); }
 		// Its number in the Resources (1 up; 0 for none), what a window
 		// keeps a texture by.
 		std::uint32_t index() const noexcept { return held ? held->index : 0; }

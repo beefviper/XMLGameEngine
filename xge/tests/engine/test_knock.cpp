@@ -10,6 +10,7 @@
 // mass) and games/descriptions/cellarpests.xml (a knock through a floor turns
 // over what walks on it).
 
+#include "played.h"
 #include "scratch.h"
 #include "engine/engine.h"
 #include "game/game.h"
@@ -405,7 +406,7 @@ TEST_CASE("cellarpests.xml: the BANG block turns over every beetle on its feet, 
 		CHECK(bang.lookName() == left);
 		CHECK(play.beetle().lookName() == "flipped");
 		// It gets up again before the next bump.
-		play.game.clocksOf(play.beetle())->at(2).counting = true; play.game.clocksOf(play.beetle())->at(2).secondsLeft = 1.0 / 60.0;
+		played::clocksOf(play.game, play.beetle()).at(2).counting = true; played::clocksOf(play.game, play.beetle()).at(2).secondsLeft = 1.0 / 60.0;
 		play.frames(2);
 		play.beetle().velocity.x = 0.0f;
 		play.frames(60);

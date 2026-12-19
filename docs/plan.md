@@ -129,7 +129,7 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
 
 - **Steps.**
   - [ ] **1. Suites green (S).** `ctest`, `build/long` and `build/generated` all pass on Linux; the author runs them on Windows with MSVC. Flaky tests fixed or written down here.
-  - [ ] **2. Zero warnings in a Release build (S).** A GCC 13 Release build gives about 220 `-Wnull-dereference` warnings that Debug does not (the optimiser's flow analysis): most in `picture/bitmap.h` and `load/pictures.cpp` through `std::vector` and `shared_ptr`. Fix them in the code, not by turning the warning off.
+  - [x] **2. Zero warnings in a Release build (S).** GCC 13's `-Wnull-dereference` follows paths only when it optimises, so Release showed what Debug and MSVC never do: a `PictureId` read through `get()`'s `nullptr` branch (its `*` and `->` now read the picture straight), and tests reading `clocksOf`/`mazeOf` (pointers, maybe none) with no check; `windows-cpp` shifts a chain along instead of inserting at a vector's front. A clean Release build of everything gives none. The warnings had hidden a link error: generated engine-cpp programs lacked `window/null`, where the computer's tries play.
   - [ ] **3. The author: master and a tag.** `working` fast-forwarded into `master` (the author runs `git fetch origin && git push origin origin/working:master`), tagged `v1.0`, with release notes from the readme.
 
 ### X1. xgegui catches up

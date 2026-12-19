@@ -535,13 +535,12 @@
       <xsl:when test="$chained">
         <xsl:variable name="links"><xsl:call-template name="object-name"><xsl:with-param name="object" select="$chained" /></xsl:call-template></xsl:variable>
         <xsl:value-of select="concat('&#10;&#9;&#9;// the ', $links, ' after it, each link into the cell of the one ahead&#10;')" />
-        <xsl:value-of select="concat('&#9;&#9;', $links, '.insert(', $links, '.begin(), ', $goer, '.spot);&#10;')" />
-        <xsl:choose>
-          <xsl:when test="collisions/collision/grow">
-            <xsl:value-of select="concat('&#9;&#9;if (', $goer, '.growing &gt; 0) { --', $goer, '.growing; }&#10;&#9;&#9;else { ', $links, '.pop_back(); }&#10;')" />
-          </xsl:when>
-          <xsl:otherwise><xsl:value-of select="concat('&#9;&#9;', $links, '.pop_back();&#10;')" /></xsl:otherwise>
-        </xsl:choose>
+        <!-- shifted along rather than inserted at the front: GCC's Release
+             build flags a vector insert as a null dereference -->
+        <xsl:if test="collisions/collision/grow">
+          <xsl:value-of select="concat('&#9;&#9;if (', $goer, '.growing &gt; 0) { --', $goer, '.growing; ', $links, '.push_back(', $goer, '.spot); }&#10;')" />
+        </xsl:if>
+        <xsl:value-of select="concat('&#9;&#9;if (!', $links, '.empty())&#10;&#9;&#9;{&#10;&#9;&#9;&#9;std::shift_right(', $links, '.begin(), ', $links, '.end(), 1);&#10;&#9;&#9;&#9;', $links, '.front() = ', $goer, '.spot;&#10;&#9;&#9;}&#10;')" />
       </xsl:when>
       <xsl:otherwise><xsl:text>&#10;</xsl:text></xsl:otherwise>
     </xsl:choose>

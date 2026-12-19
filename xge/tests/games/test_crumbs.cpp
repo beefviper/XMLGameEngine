@@ -28,6 +28,7 @@
 #include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -132,7 +133,12 @@ namespace
 	};
 
 	// Where a maze walker is headed now (its maze part's walk).
-	Walk& walkOf(CrumbsPlay& play, const Object& walker) { return play.game.mazeOf(walker)->walk; }
+	Walk& walkOf(CrumbsPlay& play, const Object& walker)
+	{
+		Maze* maze = play.game.mazeOf(walker);
+		if (!maze) { throw std::logic_error("'" + walker.name.str() + "' walks no maze"); }
+		return maze->walk;
+	}
 
 	std::string loadError(const std::string& xml)
 	{

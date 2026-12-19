@@ -5,6 +5,7 @@
 
 #include "engine/engine.h"
 #include "game/random.h"
+#include "window/null.h"
 
 #include <algorithm>
 #include <cmath>
@@ -12,6 +13,7 @@
 #include <exception>
 #include <limits>
 #include <map>
+#include <memory>
 #include <random>
 #include <sstream>
 #include <string>
@@ -336,7 +338,7 @@ namespace xge
 			}
 			Copy copy;
 			copy.game = std::move(made);
-			copy.engine = std::make_unique<Engine>(*copy.game, WindowFactory::create(copy.game->getWindowDesc(), WindowBackend::None), nullptr);
+			copy.engine = std::make_unique<Engine>(*copy.game, std::make_unique<NullWindow>(copy.game->getWindowDesc()), nullptr);
 			copy.engine->workerCount = 0;
 			copies.push_back(std::move(copy));
 		}

@@ -14,6 +14,7 @@
 // Window::init() normally measures each object's size once a backend exists;
 // the helper gives every shape the size its sprite implies instead.
 
+#include "played.h"
 #include "engine/engine.h"
 #include "game/game.h"
 #include "window/null.h"
@@ -65,7 +66,7 @@ namespace
 			tap(KeyCode::Num1);
 			REQUIRE(state() == "playing");
 			goat().variable.at("wait") = 1000.0f;
-			game.clocksOf(goat())->at(0).counting = true; game.clocksOf(goat())->at(0).secondsLeft = 1000.0;
+			played::clocksOf(game, goat()).at(0).counting = true; played::clocksOf(game, goat()).at(0).secondsLeft = 1000.0;
 			frames(5);
 		}
 
@@ -278,7 +279,7 @@ TEST_CASE("the goat's tyre rolls down every plank to the brazier", "[.long][scaf
 	play.start();
 	// the builder out of the way, on the kitten's plank clear of her.
 	play.standAt(420.0f, "perch");
-	play.game.clocksOf(play.goat())->at(0).counting = true; play.game.clocksOf(play.goat())->at(0).secondsLeft = 1.0 / 60.0;
+	played::clocksOf(play.game, play.goat()).at(0).counting = true; played::clocksOf(play.game, play.goat()).at(0).secondsLeft = 1.0 / 60.0;
 	play.frames(2);
 	REQUIRE(play.tyresInPlay() >= 1);
 
@@ -370,7 +371,7 @@ TEST_CASE("paused, the planks are drawn still and a rolling tyre stops where it 
 	Scaffold play;
 	play.start();
 	play.standAt(420.0f, "perch");
-	play.game.clocksOf(play.goat())->at(0).counting = true; play.game.clocksOf(play.goat())->at(0).secondsLeft = 1.0 / 60.0;
+	played::clocksOf(play.game, play.goat()).at(0).counting = true; played::clocksOf(play.game, play.goat()).at(0).secondsLeft = 1.0 / 60.0;
 	play.frames(10);
 	REQUIRE(play.tyresInPlay() >= 1);
 	Object& tyre = play.game.object("tyre.1");

@@ -261,7 +261,7 @@
       </xsl:call-template>
     </xsl:for-each>
     <xsl:value-of select="concat('&#9;&#9;if (blocked || ', $one, '.segments.front() != head) { return; }&#10;')" />
-    <xsl:value-of select="concat('&#10;&#9;&#9;// the segments after it, each into the cell of the one ahead&#10;&#9;&#9;', $one, '.segments.insert(', $one, '.segments.begin(), next);&#10;&#9;&#9;', $one, '.segments.pop_back();&#10;&#9;}&#10;')" />
+    <xsl:value-of select="concat('&#10;&#9;&#9;// the segments after it, each into the cell of the one ahead&#10;&#9;&#9;std::shift_right(', $one, '.segments.begin(), ', $one, '.segments.end(), 1);&#10;&#9;&#9;', $one, '.segments.front() = next;&#10;&#9;}&#10;')" />
   </xsl:template>
 
   <!-- The map's four edges, and when the cell stepped into is past each. -->
