@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <QFileSystemWatcher>
 #include <QString>
 #include <QTimer>
 #include <QWidget>
@@ -74,6 +75,10 @@ namespace xge
 		// edits loads it once.
 		QTimer reloadTimer;
 		bool playAfterEdit{ false };
+		// The game file, watched: saved by another program (an editor), it is
+		// read again and the game starts over, a moment after the last write.
+		QFileSystemWatcher watcher;
+		QTimer savedTimer;
 		std::vector<Field> fields;
 
 		Game& game() const;
@@ -86,6 +91,12 @@ namespace xge
 		// when there are edits not yet saved.
 		void reload();
 		void refreshValues();
+
+		// Watches the game's file, and no other.
+		void watch();
+		// The file changed on disk: read again unless it holds what the File
+		// tab holds (its own save) or the File tab has edits not yet saved.
+		void fileSaved();
 
 		// Editors are made when a row's parent is first opened: a game can
 		// have thousands of values and most are never looked at.

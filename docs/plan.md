@@ -136,7 +136,7 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
 
 - **Why.** xgegui was last grown in November (sizing, paused keys). Since then `xgecli` gained recording and demos, seeds, dumps, pictures, `--check` and the generators, and none of it is in the window. Version 1 is when other people start writing games, and the window is where they would.
 - **Steps**, each one the author picks or drops:
-  - [ ] **1. Reload on save (S).** The game file watched; saved, it loads again and restarts, a load error shown with its line. The quickest loop for someone writing a game (V6).
+  - [x] **1. Reload on save (S).** The game file is watched (`QFileSystemWatcher` in the inspector): saved by an editor, it loads again and restarts a moment after the last write, a load error shown above the File tree with its line. Its own Save, and edits not yet saved in File, are left alone.
   - [ ] **2. What xgecli does (M).** File menu: record a demo into the game, play a demo back, a seed, save a picture of the frame, a dump of the state, generate a program (each target the build has).
   - [ ] **3. Recent games (S).** The last few opened, in the File menu and `xgegui.ini`.
   - [x] **4. The tree is the file (L, the author's pick, done 2026-12-17).** The author: the tree should mirror the XML it represents, show all of it, make all of it editable with controls that fit (a toggle for a true/false, a text box, a dropdown where a value comes from a list), and a right click on any node adds what may go there. Dark, in two shades of grey, text just under white, as editors of games, pictures and 3D models look.

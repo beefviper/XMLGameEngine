@@ -12,6 +12,8 @@
 #include <QAbstractSpinBox>
 #include <QCheckBox>
 #include <QDoubleSpinBox>
+#include <QFile>
+#include <QFileInfo>
 #include <QFont>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -148,6 +150,11 @@ namespace xge
 				tabs->setTabText(0, fileTree->isUnsaved() ? tr("File *") : tr("File"));
 			});
 
+		savedTimer.setSingleShot(true);
+		savedTimer.setInterval(300);
+		connect(&watcher, &QFileSystemWatcher::fileChanged, this, [this] { savedTimer.start(); });
+		connect(&savedTimer, &QTimer::timeout, this, &Inspector::fileSaved);
+
 		// The values change every frame while the game runs; look again ten
 		// times a second rather than on every frame.
 		refreshTimer.setInterval(100);
@@ -262,6 +269,7 @@ namespace xge
 			else { fileTree->open(session.file()); }
 		}
 		fileTree->showLoadProblem(session.isLoaded() ? QString() : session.error());
+		watch();
 
 		if (!session.isLoaded())
 		{
@@ -276,6 +284,30 @@ namespace xge
 		tree->expandItem(tree->topLevelItem(0));
 		tree->expandItem(tree->topLevelItem(1));
 		refreshValues();
+	}
+
+	void Inspector::watch()
+	{
+		const QString file = session.file();
+		const QStringList watched = watcher.files();
+		if (watched.size() == 1 && watched.front() == file) { return; }
+		if (!watched.isEmpty()) { watcher.removePaths(watched); }
+		if (!file.isEmpty()) { watcher.addPath(file); }
+	}
+
+	void Inspector::fileSaved()
+	{
+		const QString file = session.file();
+		if (file.isEmpty()) { return; }
+		// An editor that saves by writing a new file and renaming it over the
+		// old one takes the old one out of the watch: watch the new one.
+		if (!watcher.files().contains(file) && QFileInfo::exists(file)) { watcher.addPath(file); }
+
+		QFile in(file);
+		if (!in.open(QIODevice::ReadOnly)) { return; }
+		const QByteArray onDisk = in.readAll();
+		if (onDisk.toStdString() == fileTree->text() || fileTree->isUnsaved()) { return; }
+		reload();
 	}
 
 	void Inspector::edited()
