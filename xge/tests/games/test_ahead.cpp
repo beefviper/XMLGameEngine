@@ -130,7 +130,7 @@ TEST_CASE("the computer plays Brickbat's bat, and its keys play the same game ba
 	CHECK(seen(again.game) == seen(run.game));
 }
 
-TEST_CASE("the computer plays the same on the game itself and on any number of threads", "[ahead]")
+TEST_CASE("the computer plays the same on the game itself and on any number of threads", "[ahead][.long]")
 {
 	const auto keysOf = [](const std::string& game, std::size_t threads)
 	{

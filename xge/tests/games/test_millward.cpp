@@ -228,7 +228,7 @@ TEST_CASE("millward.xml: the computer closes a mill and takes one of red's stone
 	CHECK(mill.cursor().lookName() == "putting");
 }
 
-TEST_CASE("millward.xml: the computer against itself puts, mills, takes and moves to a finish", "[millward][think]")
+TEST_CASE("millward.xml: the computer against itself puts, mills, takes and moves to a finish", "[millward][think][.long]")
 {
 	// A copy whose computer plays both colours, nobody in either seat.
 	const std::filesystem::path path{ scratchName("descriptions/millward.xml") };
