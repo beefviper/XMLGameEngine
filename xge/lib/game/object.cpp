@@ -962,7 +962,29 @@ namespace xge
 		}
 	}
 
+	// renameOwn's work but for its name: `from` made `to` in everything it
+	// says; with anyNaming, as any command's object=, not only one object's.
+	static Renamed renameWithin(WrittenObject& object, const std::string& from, const std::string& to, bool anyNaming);
+
 	Renamed renameOwn(WrittenObject& object, const std::string& from, const std::string& to)
+	{
+		object.name = to;
+		return renameWithin(object, from, to, false);
+	}
+
+	void nameGroup(std::vector<WrittenObject>& objects)
+	{
+		for (WrittenObject& object : objects)
+		{
+			const Renamed said = renameWithin(object, "@group", object.groupName.empty() ? std::string("@group") : object.groupName, true);
+			if (object.groupName.empty() && (said.kind || said.looks))
+			{
+				throw std::runtime_error("object '" + object.name + "': who=\"group\" names the group it is a member of, and it is in none");
+			}
+		}
+	}
+
+	static Renamed renameWithin(WrittenObject& object, const std::string& from, const std::string& to, bool anyNaming)
 	{
 		bool said = false;
 		const auto value = [&](WrittenValue& each) { said = renameInValue(each, from, to) || said; };
@@ -990,14 +1012,13 @@ namespace xge
 					commands(command.test->commands);
 					commands(command.test->unheld);
 				}
-				if (namesOf(command).object == Naming::OneObject) { exact(command.object); }
+				if (anyNaming || namesOf(command).object == Naming::OneObject) { exact(command.object); }
 				start(command.variable);
 				start(command.into);
 				command.forEachValue(value);
 			}
 		};
 
-		object.name = to;
 		object.forEachValue(value);
 		for (auto& [name, each] : object.writtenPulls) { value(each); }
 		for (auto& [name, each] : object.variable) { value(each); }

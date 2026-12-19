@@ -100,6 +100,7 @@ add_executable(xgetest
 	"xge/tests/games/test_fenceline.cpp"
 	"xge/tests/games/test_burrow.cpp"
 	"xge/tests/games/test_sapper.cpp"
+	"xge/tests/games/test_shortorder.cpp"
 	"xge/tests/games/test_wicket.cpp"
 	"xge/tests/games/test_ravine.cpp"
 	"xge/tests/games/test_hailword.cpp"

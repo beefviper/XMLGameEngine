@@ -43,6 +43,7 @@ namespace xge
 		// leaves to mean itself, and its centering.
 		applyStyles(data.objects, data.styles);
 		markSolid(data.objects);
+		nameGroup(data.objects);
 		nameSelf(data.objects);
 		nameOther(data.objects);
 		centerOnOwnSize(data.objects);

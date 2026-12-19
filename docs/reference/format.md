@@ -123,7 +123,17 @@ What the engine provides is a tag; text is only the game's own names and numbers
 <become object="over.winner" as="self" />
 ```
 
-- **`who=`** on a command or condition says whose its `variable=` and `into=` are, or, naming neither, which object it is about (`<reset who="other" />`). It takes only `self`, `other` or `others`.
+- **`who=`** on a command or condition says whose its `variable=` and `into=` are, or, naming neither, which object it is about (`<reset who="other" />`). It takes only `self`, `other`, `others` or `group`.
+- **`who="group"`** is the group the object running it is a member of (its innermost), every member, as the group's name would be: Short Order's layer drops, all four pieces, when the last is stepped on. It is made the group's name at load, so in an object in no group it stops the load.
+
+```xml
+<action name="press">
+  <become sprite="pressed" />
+  <condition who="group" sprite="up"><remaining>0</remaining>
+    <trigger who="group" action="drop" />
+  </condition>
+</action>
+```
 - **`as=`** on a `<become>` takes the look named after that object.
 - `self.score` in text is the object called `self`: every name is the game's.
 

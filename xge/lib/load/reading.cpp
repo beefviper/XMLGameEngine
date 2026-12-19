@@ -147,7 +147,7 @@ namespace xge
 	{
 		const std::string who = node.getAttribute("who");
 		if (who.empty()) { return {}; }
-		if (!isPronoun(who)) { fail(where, "<" + node.getName() + "> who=\"" + who + "\": who= is self, other or others"); }
+		if (!isPronoun(who) && who != "group") { fail(where, "<" + node.getName() + "> who=\"" + who + "\": who= is self, other, others or group"); }
 		return "@" + who;
 	}
 

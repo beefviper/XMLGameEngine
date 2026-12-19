@@ -2633,6 +2633,9 @@ namespace xge
 		bool looks{ false };
 	};
 	Renamed renameOwn(WrittenObject& object, const std::string& from, const std::string& to);
+	// who="group" in what each object says made the name of its group;
+	// in one in no group it stops the load.
+	void nameGroup(std::vector<WrittenObject>& objects);
 
 	// What a rule about another object leaves to mean the object it touched:
 	// other, as the object a command names (object="other") or at the start

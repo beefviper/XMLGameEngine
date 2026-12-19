@@ -114,8 +114,25 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <xs:simpleType name="whoType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[
+        who=: a pronoun, or group: the group the object running it is a member
+        of (its innermost), every member, as its name would be. A layer of
+        Short Order whose last piece is stepped on drops, all of it, by
+        <trigger who="group" action="drop" />.
+      ]]></xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="self" />
+      <xs:enumeration value="other" />
+      <xs:enumeration value="others" />
+      <xs:enumeration value="group" />
+    </xs:restriction>
+  </xs:simpleType>
+
   <xs:attributeGroup name="whoAttribute">
-    <xs:attribute name="who" type="pronounType" use="optional" />
+    <xs:attribute name="who" type="whoType" use="optional" />
   </xs:attributeGroup>
 
   <xs:complexType name="windowMeasureType">

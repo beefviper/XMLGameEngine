@@ -123,7 +123,7 @@ namespace xge
 	// Whether a word is self, other or others.
 	bool isPronoun(const std::string& word);
 
-	// A tag's who= (self, other or others) as the engine names it (@self),
+	// A tag's who= (self, other, others or group) as the engine names it (@self),
 	// or empty when it has none; anything else stops the load.
 	std::string readWho(const XmlNode& node, const std::string& where);
 

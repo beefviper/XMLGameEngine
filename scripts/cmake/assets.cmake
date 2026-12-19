@@ -93,6 +93,7 @@ set(data_xml
 	"games/descriptions/fenceline.xml"
 	"games/descriptions/burrow.xml"
 	"games/descriptions/sapper.xml"
+	"games/descriptions/shortorder.xml"
 	"games/descriptions/wicket.xml"
 	"games/descriptions/ravine.xml"
 	"games/descriptions/hailword.xml")
