@@ -176,6 +176,18 @@ TEST_CASE("computers: what a <think> of a computer with <rules> must not say", "
 	fails({ { "<computer seat=\"2\">", "<computer seat=\"2\"><think computer=\"fox\" />" } }, "foxfold", "one that searches to a <depth> goes in a <condition>");
 }
 
+TEST_CASE("computers: a hint names what is in the game", "[computers]")
+{
+	const auto fails = [](const std::pair<std::string, std::string>& change, const std::string& game, const std::string& said)
+	{
+		const Changed changed({ change }, game);
+		CHECK_THROWS_WITH(Game{ changed.path.string() }, ContainsSubstring(said));
+	};
+	fails({ "class=\"nests\"", "class=\"nest\"" }, "lilyrun", "class=\"nest\" names nothing in the game");
+	fails({ "class=\"nests\"", "class=\"nests\" object=\"duckling\"" }, "lilyrun", "by object= or by class=, one of them");
+	fails({ "hedgehog1.y\"", "hedgehog3.y\"" }, "hedgehop", "variable=\"hedgehog3.y\" names no number of the game");
+}
+
 TEST_CASE("computers: card players name computers: hearts.xml's sheds tricks, spades.xml's takes them", "[computers][cards]")
 {
 	const Game hearts{ "descriptions/hearts.xml" };

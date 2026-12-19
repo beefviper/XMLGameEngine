@@ -119,6 +119,41 @@ namespace xge
 		}
 	}
 
+	// How near what its keys move is to what a <toward> names,
+	// in pieces of ground (the nearest of each); far off when nothing is.
+	float Engine::nearest(const Hint& hint)
+	{
+		const WindowDesc& field = game.getWindowDesc();
+		const Name object = Name::of(hint.object);
+		const Name objClass = Name::of(hint.objClass);
+		float best = kGround * 2.0f;
+		for (const Name& name : ahead.movers)
+		{
+			const Object* mover = game.find(name);
+			if (!mover || !game.isShown(*mover)) { continue; }
+			const Vector2f from = mover->position + mover->size * 0.5f;
+			for (const Object& other : game.getCurrentObjects())
+			{
+				if (&other == mover || !game.isShown(other)) { continue; }
+				if (hint.object.empty() ? other.objClass != objClass : !other.named(object)) { continue; }
+				const Vector2f to = other.position + other.size * 0.5f;
+				best = std::min(best, std::hypot((to.x - from.x) * kGround / field.width, (to.y - from.y) * kGround / field.height));
+			}
+		}
+		return best;
+	}
+
+	// Each hint's measure now: a distance, or the number it names.
+	std::vector<float> Engine::hintsNow()
+	{
+		std::vector<float> now;
+		for (const Hint& hint : ahead.computer->hints)
+		{
+			now.push_back(hint.variable.empty() ? nearest(hint) : game.numberNow(hint.variable).value_or(0.0f));
+		}
+		return now;
+	}
+
 	std::size_t Engine::choiceAt(const Ahead::Try& keys, float time)
 	{
 		for (const Ahead::Hold& hold : keys)
@@ -136,6 +171,7 @@ namespace xge
 		constexpr float kForever = 1e9f;
 		static constexpr float whiles[] = { 0.05f, 0.15f, 0.3f, 0.6f, 1.0f };
 		constexpr int kChanged = 24;
+		constexpr float kTap = 0.15f;
 		constexpr float kLongest = 1.5f;
 		ahead.round.clear();
 		Ahead::Try on;
@@ -155,6 +191,18 @@ namespace xge
 		{
 			for (const float hold : whiles) { ahead.round.push_back({ { choice, hold }, { 0, kForever } }); }
 			ahead.round.push_back({ { choice, kForever } });
+			// Tapped a few times: a key that does one thing a press (a hop).
+			for (const int taps : { 2, 4 })
+			{
+				Ahead::Try tapped;
+				for (int tap = 0; tap < taps; ++tap)
+				{
+					tapped.push_back({ choice, kTap * static_cast<float>(2 * tap + 1) });
+					tapped.push_back({ 0, kTap * static_cast<float>(2 * tap + 2) });
+				}
+				tapped.back().until = kForever;
+				ahead.round.push_back(tapped);
+			}
 		}
 		std::mt19937 draws(static_cast<std::uint32_t>(ahead.tries * 2246822519u + 7u));
 		for (int each = 0; each < kChanged && ahead.choices.size() > 1; ++each)
@@ -263,6 +311,13 @@ namespace xge
 		const float livesBefore = game.livesNow();
 		const float scoreBefore = game.scoreNow();
 		const Name state = game.getCurrentState().name;
+		const std::vector<Hint>& hints = computer.hints;
+		// Each hint as the try leaves it, or as it was when a point was
+		// scored, so the reset that often follows (back to the start)
+		// does not undo the way there.
+		const std::vector<float> hintsBefore = hintsNow();
+		std::vector<float> reached = hintsBefore;
+		bool scored = false;
 
 		// Its own random numbers: what the game draws next is not known.
 		setRandomState(std::mt19937{ static_cast<std::uint32_t>(++ahead.tries * 2654435761u) });
@@ -278,6 +333,8 @@ namespace xge
 			step(kSixtieth);
 			time += kSixtieth;
 			if (roamWeight != 0.0f) { groundOf(ground); }
+			scored = scored || game.scoreNow() > scoreBefore;
+			if (!hints.empty() && !scored) { reached = hintsNow(); }
 			if (game.livesNow() < livesBefore) { lostAt = time; break; }
 			if (game.getCurrentState().name == state) { continue; }
 			// A state that takes a life (one shown dying) is one lost.
@@ -290,6 +347,10 @@ namespace xge
 		float worth = scoreWeight * (game.scoreNow() - scoreBefore);
 		worth += roamWeight * static_cast<float>(std::count_if(ground.begin(), ground.end(), [&](const auto& piece) { return !ahead.been.count(piece); }));
 		// A life lost counts the more, the sooner it goes.
+		for (std::size_t i = 0; i < hints.size(); ++i)
+		{
+			worth += hints[i].weight * (hintsBefore[i] - reached[i]);
+		}
 		if (lostAt >= 0.0f) { worth -= livesWeight * std::max(1.0f, livesBefore - game.livesNow()) * (2.0f - lostAt / (first + seconds)); }
 		return worth;
 	}

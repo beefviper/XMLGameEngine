@@ -4177,8 +4177,16 @@
                     <xs:element name="middle" type="xs:decimal" minOccurs="0">
                       <xs:annotation><xs:documentation>pieces' nearness to the middle of the board</xs:documentation></xs:annotation>
                     </xs:element>
-                    <xs:element name="toward" type="xs:decimal" minOccurs="0">
-                      <xs:annotation><xs:documentation>steps the pieces have to go to their toward cells (fewer is better)</xs:documentation></xs:annotation>
+                    <xs:element name="toward" minOccurs="0" maxOccurs="unbounded">
+                      <xs:annotation><xs:documentation>steps the pieces have to go to their toward cells (fewer is better); with object= or class=, a hint for a computer looking ahead: how much nearer what its keys move gets to the nearest of those, in sixteenths of the window</xs:documentation></xs:annotation>
+                      <xs:complexType>
+                        <xs:simpleContent>
+                          <xs:extension base="xs:decimal">
+                            <xs:attribute name="object" type="xs:NMTOKEN" />
+                            <xs:attribute name="class" type="xs:NMTOKEN" />
+                          </xs:extension>
+                        </xs:simpleContent>
+                      </xs:complexType>
                     </xs:element>
                     <xs:element name="hindmost" type="xs:decimal" minOccurs="0">
                       <xs:annotation><xs:documentation>steps the furthest-back piece has to go (fewer is better)</xs:documentation></xs:annotation>
@@ -4197,6 +4205,16 @@
                     </xs:element>
                     <xs:element name="roam" type="xs:decimal" minOccurs="0">
                       <xs:annotation><xs:documentation>new ground, by a computer looking ahead: each sixteenth of the window across and down that what its keys move has not been on since the state began (0.5)</xs:documentation></xs:annotation>
+                    </xs:element>
+                    <xs:element name="lower" minOccurs="0" maxOccurs="unbounded">
+                      <xs:annotation><xs:documentation>a hint for a computer looking ahead: how far down the number variable= names gets</xs:documentation></xs:annotation>
+                      <xs:complexType>
+                        <xs:simpleContent>
+                          <xs:extension base="xs:decimal">
+                            <xs:attribute name="variable" type="xs:NMTOKEN" use="required" />
+                          </xs:extension>
+                        </xs:simpleContent>
+                      </xs:complexType>
                     </xs:element>
                           <xs:element name="worth" minOccurs="0" maxOccurs="unbounded">
                             <xs:annotation><xs:documentation>worth: what a piece showing the look sprite= counts for in pieces</xs:documentation></xs:annotation>

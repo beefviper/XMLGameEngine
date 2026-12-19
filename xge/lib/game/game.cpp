@@ -183,6 +183,26 @@ namespace xge
 				}
 			}
 		}
+		// A hint names what is in the game.
+		for (const Computer& computer : computers)
+		{
+			for (const Hint& hint : computer.hints)
+			{
+				const std::string at = "<computer name=\"" + computer.name + "\"> > <strategy>: ";
+				if (!hint.variable.empty() && !numberNow(hint.variable))
+				{
+					throw std::runtime_error(at + "variable=\"" + hint.variable + "\" names no number of the game");
+				}
+				const auto names = [&](const Object& object)
+				{
+					return hint.object.empty() ? object.objClass == Name::of(hint.objClass) : object.named(Name::of(hint.object));
+				};
+				if (hint.variable.empty() && std::none_of(objects.begin(), objects.end(), names))
+				{
+					throw std::runtime_error(at + (hint.object.empty() ? "class=\"" + hint.objClass : "object=\"" + hint.object) + "\" names nothing in the game");
+				}
+			}
+		}
 		playerGroups.startPlayers();
 		loadedCount = objects.size();
 		runsInTop.assign(objects.size(), 0);
@@ -1187,6 +1207,15 @@ namespace xge
 
 	float Game::livesNow() { return totalOf(goals().lives); }
 	float Game::scoreNow() { return totalOf(goals().score) - totalOf(goals().against); }
+
+	std::optional<float> Game::numberNow(const std::string& name)
+	{
+		if (const float* value = variableOf(VariableName::of(name))) { return *value; }
+		const std::string part = liveNumberPart(name);
+		if (part.empty()) { return std::nullopt; }
+		const Object* owner = find(Name::of(name.substr(0, name.size() - part.size() - 1)));
+		return owner ? numberOf(objectParts, *owner, part) : std::nullopt;
+	}
 
 	void Game::beginTurn(void)
 	{

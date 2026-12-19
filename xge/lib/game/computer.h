@@ -36,6 +36,17 @@ namespace xge
 	inline constexpr std::size_t kMeasures = 13;
 	inline constexpr std::array<const char*, kMeasures> kMeasureNames{ "pieces", "mobility", "lines", "chain", "ways", "middle", "toward", "hindmost", "claims", "tricks", "lives", "score", "roam" };
 
+	// A hint in a <strategy>, for a computer looking ahead: what the game
+	// would not say by itself. <toward> names what to near (object= or
+	// class=), <lower> a number to bring down; each the less the better.
+	struct Hint
+	{
+		std::string object;
+		std::string objClass;
+		std::string variable;
+		float weight{ 1.0f };
+	};
+
 	// <computers> > <computer name="..." from="...">: how a computer player
 	// plays, taken by a <think computer="...">. The rules and what wins
 	// come from the game; this is what it values (<strategy>), how far it
@@ -48,6 +59,7 @@ namespace xge
 		// <strategy>: each measure's weight; none written: worked out from the board.
 		std::array<std::optional<float>, kMeasures> weights{};
 		std::vector<std::pair<std::string, float>> worths;
+		std::vector<Hint> hints;
 		// <lookahead>: moves, for a board's search; seconds, for one that
 		// plays any game by trying its choices that far on.
 		std::optional<int> depth;

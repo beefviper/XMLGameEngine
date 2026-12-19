@@ -64,6 +64,12 @@ TEST_CASE("a game's goals are worked out from how it is written", "[ahead]")
 		CHECK(game.goals().score == std::vector<std::string>{ "playing.paddle1.score" });
 		CHECK(game.goals().against == std::vector<std::string>{ "playing.paddle2.score" });
 	}
+	SECTION("a score added to by a group's own rule is each member's")
+	{
+		Game game{ "descriptions/hedgehop.xml" };
+		CHECK(game.goals().score == std::vector<std::string>{ "playing.hedgehog1.score" });
+		CHECK(game.goals().against == std::vector<std::string>{ "playing.hedgehog2.score" });
+	}
 	SECTION("a state that takes a life itself is one shown losing it")
 	{
 		Game game{ "descriptions/cubehop.xml" };
@@ -122,6 +128,17 @@ TEST_CASE("the computer plays Brickbat's bat, and its keys play the same game ba
 	again.engine.replay(demo);
 	again.frames(330);
 	CHECK(seen(again.game) == seen(run.game));
+}
+
+TEST_CASE("the computer takes Hedgehop's hint and crosses the road", "[.long][ahead]")
+{
+	setRandomState(std::mt19937{ 5 });
+	played::Played run("descriptions/hedgehop.xml");
+	run.game.letComputerPlay(true);
+	run.frames(30);
+	run.tap(KeyCode::Num1);
+	run.frames(1800);
+	CHECK(run.get("hedgehog1").variable.at("score") >= 2.0f);
 }
 
 TEST_CASE("the computer plays Brickbat for a minute and keeps every ball", "[.long][ahead]")

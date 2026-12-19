@@ -119,16 +119,23 @@ namespace xge
 		std::set<std::string> added;
 		std::set<std::string> taken;
 		std::set<std::string> set;
+		// The object whose lists are read: who="self" names its own.
+		std::string self;
+		const auto whose = [&](const std::string& variable)
+		{
+			const std::string pronoun = "@self.";
+			return !self.empty() && variable.rfind(pronoun, 0) == 0 ? self + "." + variable.substr(pronoun.size()) : variable;
+		};
 		const auto note = [&](const Commands& list)
 		{
 			eachCommand(list, [&](const WrittenCommand& command)
 			{
-				if (command.verb == "inc") { added.insert(command.variable); }
-				if (command.verb == "dec") { taken.insert(command.variable); }
+				if (command.verb == "inc") { added.insert(whose(command.variable)); }
+				if (command.verb == "dec") { taken.insert(whose(command.variable)); }
 				// Set to a number (a charge let go, put back to 0), or copied into.
 				const auto* value = std::get_if<WrittenSet>(&command.own);
-				if (command.verb == "set" && value && value->value.kind == WrittenValue::Kind::Expression && isPlainNumber(value->value.text)) { set.insert(command.variable); }
-				if (command.verb == "copy") { set.insert(command.into); }
+				if (command.verb == "set" && value && value->value.kind == WrittenValue::Kind::Expression && isPlainNumber(value->value.text)) { set.insert(whose(command.variable)); }
+				if (command.verb == "copy") { set.insert(whose(command.into)); }
 			});
 		};
 		std::set<std::string> taxing;   // taken other than by a timer that repeats (a clock is no lives)
@@ -136,7 +143,7 @@ namespace xge
 		{
 			eachCommand(list, [&](const WrittenCommand& command)
 			{
-				if (command.verb == "dec") { taxing.insert(command.variable); }
+				if (command.verb == "dec") { taxing.insert(whose(command.variable)); }
 			});
 		};
 		// Which seats' keys move each object (none: everyone's).
@@ -158,6 +165,7 @@ namespace xge
 		};
 		const auto lists = [&](const WrittenObject& object)
 		{
+			self = object.name;
 			eachList(object, note);
 			const auto untimed = [&](const Commands& list)
 			{
@@ -165,6 +173,7 @@ namespace xge
 				if (!timed) { noteTaken(list); }
 			};
 			eachList(object, untimed);
+			self.clear();
 			texts(object);
 		};
 		for (const WrittenObject& object : objects) { lists(object); }

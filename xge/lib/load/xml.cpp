@@ -3848,6 +3848,19 @@ namespace xge
 							else { computer.worths.emplace_back(look, worth); }
 							continue;
 						}
+						const std::string hintObject = child->getAttribute("object");
+						const std::string hintClass = child->getAttribute("class");
+						if (partName == "strategy" && tag == "toward" && (!hintObject.empty() || !hintClass.empty()))
+						{
+							if (!hintObject.empty() && !hintClass.empty()) { fail(childAt, "names what to go toward by object= or by class=, one of them"); }
+							computer.hints.push_back({ hintObject, hintClass, {}, readPlainNumber(*child, childAt) });
+							continue;
+						}
+						if (partName == "strategy" && tag == "lower")
+						{
+							computer.hints.push_back({ {}, {}, requireAttribute(*child, "variable", childAt), readPlainNumber(*child, childAt) });
+							continue;
+						}
 						if (partName == "strategy")
 						{
 							const auto measure = std::find(kMeasureNames.begin(), kMeasureNames.end(), tag);

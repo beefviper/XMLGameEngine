@@ -259,6 +259,8 @@ namespace xge
 		static std::size_t choiceAt(const Ahead::Try& keys, float time);
 		float tryOut(const Ahead::Try& keys, float pace, float seconds);
 		void groundOf(std::set<std::pair<int, int>>& into);
+		float nearest(const Hint& hint);
+		std::vector<float> hintsNow();
 
 		// Recording (record()): its seed, the time played since, and the keys.
 		bool recording = false;

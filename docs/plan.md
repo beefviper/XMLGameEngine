@@ -109,7 +109,7 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
   - [x] **1. The shape (M).** The author agreed: goals read from how the game is written (lives kept, score raised, losing states not reached), a snapshot of the whole game played on a couple of seconds for each plan of held keys, the knobs in a named computer (`<lives>`, `<score>`, `<roam>`, `<lookahead><seconds>`, `<manner><pace>`), taken by a bare `<think computer>` in a state's `<computer seat>` ([looking ahead](reference/states.md#looking-ahead)).
   - [x] **2. One arcade game as the proof (M).** Brickbat names one; it plays four minutes without losing a ball. `xgecli --computer` gives it the first seat in any game.
   - [x] **3. `--make-demo` and the long tests on it (M).** `--make-demo` lets the computer play first and keeps the random tries only where they did better; a long test plays Brickbat for a minute.
-  - **Left for later** (not steps): it plays at about a third of real time, so live play needs it cheaper (fewer tries, a thread); puzzles and games scored by reaching a place (Lily Run, Capsules) need goals it does not read yet (a place to reach, a line to make); a title key to watch the computer; `<knows>`; `windows-cpp` and `web-js` leave it out.
+  - **Left for later** (not steps): it plays at about a third of real time, so live play needs it cheaper (fewer tries, a thread); a game whose points lie further off than two seconds takes a hint in the strategy (`<toward>`, `<lower>`; Lily Run, Hedgehop, Comet Run), and puzzles (Capsules) still need one that says what a good move is; a title key to watch the computer; `<knows>`; `windows-cpp` and `web-js` leave it out.
 
 ### V5. Attract mode in the shipped games
 

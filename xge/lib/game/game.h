@@ -480,6 +480,10 @@ namespace xge
 		const Goals& goals();
 		float livesNow();
 		float scoreNow();
+		// A number a <raise> or <lower> hint names, as it is now: a
+		// variable, or an object's live number (duckling.y); none if
+		// nothing is called that.
+		std::optional<float> numberNow(const std::string& name);
 
 		// The <computers> entry a state's <computer> plays the game as,
 		// looking ahead, while no person has its seat; null for none. With

@@ -43,6 +43,16 @@
     <style name="prompt"><size>40</size></style>
     <style name="hud"><size>56</size><color>gold</color></style>
   </styles>
+  <!-- the computer that flies the first rocket for xgecli: up through the comets -->
+  <computers>
+    <computer name="player">
+      <strategy>
+        <lower variable="rocket1.y">0.02</lower>
+      </strategy>
+      <lookahead><seconds>2</seconds></lookahead>
+      <manner><pace>0.2</pace></manner>
+    </computer>
+  </computers>
   <states>
     <inputs>
       <input><button>f11</button><fullscreen /></input>
@@ -181,6 +191,7 @@
           <play sound="end" />
         </condition>
       </conditions>
+      <computer seat="1"><think computer="player" /></computer>
     </state>
     <state name="paused">
       <objects>
@@ -266,133 +277,31 @@
     <seconds>30</seconds>
     <press button="num1">0.5</press>
     <release button="num1">0.567</release>
-    <press button="s">1</press>
-    <release button="s">1.25</release>
-    <press button="w">1.25</press>
-    <press button="s">1.75</press>
-    <release button="w">1.95</release>
-    <press button="w">2.75</press>
-    <release button="s">3</release>
-    <release button="w">3.2</release>
-    <press button="s">3.2</press>
-    <release button="s">3.7</release>
-    <press button="w">3.7</press>
-    <release button="w">3.8</release>
-    <press button="w">4</press>
-    <press button="s">4.45</press>
-    <release button="s">4.55</release>
-    <release button="w">5</release>
-    <press button="s">5</press>
-    <release button="s">5.1</release>
-    <press button="w">5.1</press>
-    <release button="w">5.35</release>
-    <press button="w">5.55</press>
-    <release button="w">5.75</release>
-    <press button="s">6.1</press>
-    <press button="w">6.1</press>
-    <release button="s">6.35</release>
-    <press button="s">6.7</press>
-    <release button="w">6.95</release>
-    <release button="s">7</release>
-    <press button="w">7</press>
-    <release button="w">7.1</release>
-    <press button="s">7.1</press>
-    <release button="s">7.3</release>
-    <press button="w">7.3</press>
-    <press button="s">7.4</press>
-    <release button="s">7.9</release>
-    <release button="w">7.9</release>
-    <press button="s">8</press>
-    <release button="s">8.1</release>
-    <press button="s">8.2</press>
-    <press button="w">8.2</press>
-    <release button="w">8.5</release>
-    <release button="s">8.7</release>
-    <press button="s">9</press>
-    <press button="w">9</press>
-    <release button="s">9.1</release>
-    <release button="w">9.1</release>
-    <press button="s">9.35</press>
-    <release button="s">9.85</release>
-    <press button="w">9.85</press>
-    <press button="s">10.25</press>
-    <release button="s">10.75</release>
-    <release button="w">10.75</release>
-    <press button="s">11</press>
-    <press button="w">11.5</press>
-    <release button="s">11.75</release>
-    <release button="w">12</release>
-    <press button="w">12.5</press>
-    <release button="w">12.6</release>
-    <press button="s">12.7</press>
-    <press button="w">12.7</press>
-    <release button="s">14.3</release>
-    <release button="w">14.4</release>
-    <press button="s">14.4</press>
-    <release button="s">14.6</release>
-    <press button="w">14.8</press>
-    <press button="s">15</press>
-    <release button="s">15.2</release>
-    <release button="w">15.2</release>
-    <press button="s">15.45</press>
-    <press button="w">15.45</press>
-    <release button="w">15.65</release>
-    <press button="w">15.9</press>
-    <release button="w">16</release>
-    <release button="s">16.5</release>
-    <press button="w">16.5</press>
-    <release button="w">16.6</release>
-    <press button="w">16.7</press>
-    <release button="w">16.95</release>
-    <press button="s">16.95</press>
-    <release button="s">17</release>
-    <press button="w">17</press>
-    <release button="w">17.3</release>
-    <press button="s">17.3</press>
-    <release button="s">18</release>
-    <press button="s">19</press>
-    <press button="w">19</press>
-    <release button="s">19.1</release>
-    <release button="w">19.1</release>
-    <press button="w">19.6</press>
-    <release button="w">20.5</release>
-    <press button="w">21</press>
-    <release button="w">21.1</release>
-    <press button="s">21.3</press>
-    <press button="w">21.5</press>
-    <release button="w">21.7</release>
-    <press button="w">22</press>
-    <release button="s">22.6</release>
-    <release button="w">22.6</release>
-    <press button="s">22.8</press>
-    <release button="s">22.9</release>
-    <press button="w">22.9</press>
-    <press button="s">23</press>
-    <release button="w">23.6</release>
-    <press button="w">23.85</press>
-    <release button="w">24</release>
-    <press button="w">24.5</press>
-    <release button="s">24.7</release>
-    <release button="w">24.8</release>
-    <press button="s">25</press>
-    <press button="w">25.2</press>
-    <release button="s">25.4</release>
-    <release button="w">25.4</release>
+    <press button="w">1.383</press>
+    <release button="w">3.5</release>
+    <press button="w">3.9</press>
+    <release button="w">6.867</release>
+    <press button="w">7.233</press>
+    <release button="w">8.7</release>
+    <press button="w">9.167</press>
+    <release button="w">12.1</release>
+    <press button="w">12.483</press>
+    <release button="w">13.35</release>
+    <press button="w">13.7</press>
+    <release button="w">13.933</release>
+    <press button="w">14</press>
+    <release button="w">17.133</release>
+    <press button="w">17.6</press>
+    <release button="w">20.567</release>
+    <press button="w">21.083</press>
+    <press button="s">21.5</press>
+    <release button="s">21.85</release>
+    <release button="w">25.617</release>
     <press button="s">26</press>
-    <release button="s">26.3</release>
-    <press button="s">26.5</press>
-    <release button="s">27</release>
-    <press button="s">27.25</press>
-    <press button="w">27.35</press>
-    <release button="s">27.85</release>
-    <release button="w">27.85</release>
-    <press button="s">28</press>
-    <release button="s">28.25</release>
-    <press button="w">28.25</press>
-    <release button="w">28.65</release>
-    <press button="s">28.9</press>
-    <press button="w">29</press>
-    <release button="s">29.5</release>
-    <release button="w">29.8</release>
+    <press button="w">26</press>
+    <release button="s">26.783</release>
+    <release button="w">28.083</release>
+    <press button="w">28.383</press>
+    <release button="w">29.133</release>
   </demo>
 </game>

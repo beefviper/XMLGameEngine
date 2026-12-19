@@ -23,7 +23,7 @@ The tables list only keys beyond that.
 | `volley` | W/S; on the title 1 plays the computer (A/D easy or smart), 2 two players on Up/Down | [`<deflect>`](commands.md#touching) off the paddles, a [computer](states.md#computer-players) of two levels in [seat](input.md#seats) 2, so Up and Down do nothing against it; `windows-cpp` and `web-js` write it out (`ctest --test-dir build/generated` puts it in [`output/<config>/generated/`](engine.md#building)) |
 | `volley_min` | W/S, Up/Down | two paddles and a ball, nothing else; the game [`--generate`](programs.md#generating-a-program) was grown on; `windows-cpp` and `web-js` write it out (`ctest --test-dir build/generated` puts it in [`output/<config>/generated/`](engine.md#building)) |
 | `brickbat` | A/D, the mouse | an original bat-and-ball game: eight rows of bricks as one group, a half bat at the top, the mouse by [`<track />`](input.md#pointing-controls); a computer that [looks ahead](states.md#looking-ahead) plays the bat for `xgecli --computer` and the demo; `windows-cpp` and `web-js` write it out (`ctest --test-dir build/generated` puts it in [`output/<config>/generated/`](engine.md#building)) |
-| `cometrun` | W/S, Up/Down | an original race: two rockets through a stream of comets, the most runs in a minute; `windows-cpp` and `web-js` write it out |
+| `cometrun` | W/S, Up/Down | an original race: two rockets through a stream of comets, the most runs in a minute; its computer takes a [`<lower>`](states.md#named-computers) hint; `windows-cpp` and `web-js` write it out |
 
 ## Shooters
 
@@ -46,8 +46,8 @@ The tables list only keys beyond that.
 
 | Game | Keys | Shows |
 |---|---|---|
-| `lilyrun` | W A S D hop | [`<ride />`](commands.md#touching), [`unless=`](collisions.md#rule-filters), sinking lily pads, five nests; `windows-cpp` and `web-js` write it out |
-| `hedgehop` | W/S, Up/Down | two hedgehogs across ten lanes; a hit knocks one back a lane; `windows-cpp` and `web-js` write it out |
+| `lilyrun` | W A S D hop | [`<ride />`](commands.md#touching), [`unless=`](collisions.md#rule-filters), sinking lily pads, five nests; its computer heads [`<toward>`](states.md#named-computers) them; `windows-cpp` and `web-js` write it out |
+| `hedgehop` | W/S, Up/Down | two hedgehogs across ten lanes; a hit knocks one back a lane; its computer takes a [`<lower>`](states.md#named-computers) hint; `windows-cpp` and `web-js` write it out |
 | `embers` | A/D, the mouse | an original catching game: a fire imp flicking embers, pails of water; eight waves as [scenes](states.md#scenes); the pail stack as looks; `windows-cpp` and `web-js` write it out |
 | `snowhouse` | W/S hop rows, A/D waddle | timed [`<hop>`](commands.md#moving), looks that turn the floes, three nights; `windows-cpp` and `web-js` write it out |
 | `homefold` | W A S D walk | a shepherd leading lambs to the fold: a lamb near the shepherd follows by [`<chase>` with `<near>`](commands.md#moving), wolves chase the nearest lamb, and a taken lamb sends [the others](format.md#pronouns) (`who="others"`, `<others>x</others>`) bolting from it |
