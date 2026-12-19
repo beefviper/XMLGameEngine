@@ -31,7 +31,9 @@ namespace
 		std::ifstream in(page, std::ios::binary);
 		std::ostringstream read;
 		read << in.rdbuf();
-		const std::string text = read.str();
+		// Checked out on Windows the page may have \r\n line ends.
+		std::string text = read.str();
+		std::erase(text, '\r');
 
 		std::vector<std::string> games;
 		const std::string open = "```xml\n<game ";
@@ -67,6 +69,7 @@ namespace
 TEST_CASE("guide: every step of the first-game guide is a game that loads and plays", "[guide]")
 {
 	const std::vector<std::string> games = guideGames();
+	INFO("docs/guide.md beside " << XGE_ENGINE_FOLDER);
 	REQUIRE(games.size() == 6);
 	for (std::size_t step = 0; step < games.size(); ++step)
 	{
