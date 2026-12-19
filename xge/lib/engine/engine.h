@@ -253,7 +253,7 @@ namespace xge
 			std::vector<Name> movers;                // what its keys move
 			std::set<std::pair<int, int>> been;      // the ground they have covered, by sixteenths of the window
 			float sinceChoice{ 0.0f };
-			unsigned long tries{ 0 };                // every try made, for its random numbers
+			std::size_t tries{ 0 };                  // every try made, for its random numbers
 		};
 		Ahead ahead;
 		bool trying = false;
@@ -264,7 +264,7 @@ namespace xge
 		void planRound(float pace, float far);
 		void tryRound(float first, float far);
 		static std::size_t choiceAt(const Ahead::Try& keys, float time);
-		float tryOut(const Ahead::Try& keys, float first, float seconds, unsigned long seed);
+		float tryOut(const Ahead::Try& keys, float first, float seconds, std::size_t seed);
 
 		// The keys an engine has down and what they drive, which a try
 		// starts from.

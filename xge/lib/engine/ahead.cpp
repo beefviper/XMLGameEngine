@@ -236,7 +236,7 @@ namespace xge
 		const Computer* computer = game.computerPlaying();
 		if (computer != ahead.computer)
 		{
-			const unsigned long tries = ahead.tries;
+			const std::size_t tries = ahead.tries;
 			ahead = Ahead{};
 			ahead.computer = computer;
 			ahead.tries = tries;
@@ -347,7 +347,7 @@ namespace xge
 
 	void Engine::tryRound(float first, float far)
 	{
-		const unsigned long seeds = ahead.tries;
+		const std::size_t seeds = ahead.tries;
 		ahead.tries += ahead.round.size();
 		const KeysDown keys = keysDown();
 		Game::Snapshot snapshot;
@@ -386,7 +386,7 @@ namespace xge
 		});
 	}
 
-	float Engine::tryOut(const Ahead::Try& keys, float first, float seconds, unsigned long seed)
+	float Engine::tryOut(const Ahead::Try& keys, float first, float seconds, std::size_t seed)
 	{
 		const Computer& computer = *ahead.computer;
 		const float livesWeight = computer.weights[static_cast<std::size_t>(Measure::lives)].value_or(kLivesWeight);
