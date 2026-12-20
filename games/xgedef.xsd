@@ -4246,6 +4246,15 @@
                     <xs:element name="roam" type="xs:decimal" minOccurs="0">
                       <xs:annotation><xs:documentation>new ground, by a computer looking ahead: each sixteenth of the window across and down that what its keys move has not been on since the state began (0.5)</xs:documentation></xs:annotation>
                     </xs:element>
+                    <xs:element name="race" type="xs:decimal" minOccurs="0">
+                      <xs:annotation><xs:documentation>pieces along a route: the steps the other side has to go, less its own (1)</xs:documentation></xs:annotation>
+                    </xs:element>
+                    <xs:element name="points" type="xs:decimal" minOccurs="0">
+                      <xs:annotation><xs:documentation>pieces along a route: cells of its route holding two or more of its pieces, those in the last six counting twice (1.5)</xs:documentation></xs:annotation>
+                    </xs:element>
+                    <xs:element name="risk" type="xs:decimal" minOccurs="0">
+                      <xs:annotation><xs:documentation>pieces along a route: each lone piece by how many of the other's 36 rolls hit it, times its steps along plus 8, less being better (1)</xs:documentation></xs:annotation>
+                    </xs:element>
                     <xs:element name="lower" minOccurs="0" maxOccurs="unbounded">
                       <xs:annotation><xs:documentation>a hint for a computer looking ahead: how far down the number variable= names gets</xs:documentation></xs:annotation>
                       <xs:complexType>

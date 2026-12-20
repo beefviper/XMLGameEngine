@@ -378,13 +378,13 @@ TEST_CASE("backgammon: the computer's move hits a lone checker", "[backgammon]")
 	play.arrange("white", { whitePoint(8), whitePoint(10) }, kWhiteTray);
 	play.showing({ 3 });
 	std::vector<std::pair<int, int>> cells;
-	REQUIRE(play.game.cellMaps().routePlan(Name::of("white"), cells));
+	REQUIRE(play.game.cellMaps().routePlan(Name::of("white"), *play.game.computerNamed(Name::of("white")), cells));
 	REQUIRE(cells.size() == 2);
 	REQUIRE(cells[0] == whitePoint(10));
 	REQUIRE(cells[1] == whitePoint(13));
 
 	// With nothing rolled there is nothing to move.
 	play.showing({});
-	REQUIRE(play.game.cellMaps().routePlan(Name::of("white"), cells));
+	REQUIRE(play.game.cellMaps().routePlan(Name::of("white"), *play.game.computerNamed(Name::of("white")), cells));
 	REQUIRE(cells.empty());
 }

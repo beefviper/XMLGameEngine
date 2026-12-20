@@ -18,6 +18,7 @@
 namespace xge
 {
 	class Game;
+	struct Computer;
 
 	// The cells beside one, as steps across and down: on a hex map the six
 	// (two in its row, its own column and the next above, its own and the
@@ -211,7 +212,7 @@ namespace xge
 		// cells of the best move now, the piece's and where it goes, for
 		// the whole turn's dice; empty when none can move. False when the
 		// class walks no route.
-		bool routePlan(Name objClass, std::vector<std::pair<int, int>>& cells);
+		bool routePlan(Name objClass, const Computer& computer, std::vector<std::pair<int, int>>& cells);
 		// Pieces sharing a cell of several tiles, laid in its tiles from the
 		// end at the board's nearer edge (closer together when they are
 		// more than its tiles); at the end of every frame.

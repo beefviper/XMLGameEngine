@@ -7,6 +7,7 @@
 // race game's dice), and cells of several tiles that stack their pieces.
 
 #include "game/cells.h"
+#include "game/computer.h"
 #include "game/game.h"
 #include "game/words.h"
 
@@ -140,6 +141,11 @@ namespace xge
 		// many of the other's 36 rolls hit it and what it would lose.
 		struct Weighing
 		{
+			// The computer's <race>, <points> and <risk> (1, 1.5 and 1 when
+			// it names none of its measures).
+			float raceWeight{ 1.0f };
+			float pointsWeight{ 1.5f };
+			float riskWeight{ 1.0f };
 			int last{};
 			// For each cell of the mover's route, where it is on the
 			// other's (-1: not on it); the other's pieces along its own.
@@ -157,7 +163,7 @@ namespace xge
 					const int count = board.mine[static_cast<std::size_t>(at)];
 					race -= static_cast<float>(count * (last - at));
 					if (at == 0 || at == last || count == 0) { continue; }
-					if (count >= 2) { points += at >= last - 6 ? 3.0f : 1.5f; continue; }
+					if (count >= 2) { points += at >= last - 6 ? 2.0f : 1.0f; continue; }
 					const int there = theirIndex[static_cast<std::size_t>(at)];
 					if (there < 0) { continue; }
 					int shots = 0;
@@ -167,7 +173,7 @@ namespace xge
 					}
 					risk += static_cast<float>(std::min(shots, 36)) / 36.0f * static_cast<float>(at + 8);
 				}
-				return race + points - risk;
+				return raceWeight * race + pointsWeight * points - riskWeight * risk;
 			}
 		};
 
@@ -226,7 +232,7 @@ namespace xge
 		}
 	}
 
-	bool CellMaps::routePlan(Name objClass, std::vector<std::pair<int, int>>& cells)
+	bool CellMaps::routePlan(Name objClass, const Computer& computer, std::vector<std::pair<int, int>>& cells)
 	{
 		cells.clear();
 		Object* piece = nullptr;
@@ -256,6 +262,12 @@ namespace xge
 			for (std::size_t i = 0; i < theirRoute->cells.size(); ++i) { theirIndexOf.emplace(cellKey(theirRoute->cells[i].column, theirRoute->cells[i].row), static_cast<int>(i)); }
 		}
 		Weighing weighing;
+		if (computer.hasStrategy())
+		{
+			weighing.raceWeight = computer.weights[static_cast<std::size_t>(Measure::race)].value_or(0.0f);
+			weighing.pointsWeight = computer.weights[static_cast<std::size_t>(Measure::points)].value_or(0.0f);
+			weighing.riskWeight = computer.weights[static_cast<std::size_t>(Measure::risk)].value_or(0.0f);
+		}
 		weighing.last = static_cast<int>(length) - 1;
 		weighing.theirLast = theirRoute ? static_cast<int>(theirRoute->cells.size()) - 1 : 0;
 		weighing.theirIndex.assign(length, -1);

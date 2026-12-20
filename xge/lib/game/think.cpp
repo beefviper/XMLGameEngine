@@ -1341,7 +1341,7 @@ namespace xge
 		// Pieces along a route (a race with dice): the best move of the
 		// turn's dice; with none to make, the button where the picker is
 		// (it rolls, or passes).
-		if (std::vector<std::pair<int, int>> route; game.cellMaps().routePlan(think.objClass, route))
+		if (std::vector<std::pair<int, int>> route; game.cellMaps().routePlan(think.objClass, playing, route))
 		{
 			if (route.empty()) { route.emplace_back(whole(game.place(picker).column), whole(game.place(picker).row)); }
 			made->best.push_back(std::move(route));

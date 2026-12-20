@@ -45,10 +45,10 @@
   * The keys are seat 1's and seat 2's alike (<seat from="1">), so they
     answer the player on its turn; taking or dropping a double is
     anyone's. White, seat 2, is the computer's while nobody has it: a
-    <think> on the cursor while it is white's turn. For
-    pieces along a route it weighs every way to play the dice: the race,
-    the points it makes, and each lone checker by how many of red's rolls
-    would hit it. With nothing to move it presses Space: it rolls, or
+    <think> on the cursor while it is white's turn, as the computer named
+    white. For pieces along a route it weighs every way to play the dice
+    by its strategy's measures: the race, the points it makes, and the
+    risk to each lone checker from red's rolls. With nothing to move it presses Space: it rolls, or
     passes. It never doubles, and takes every double offered.
 -->
 
@@ -73,6 +73,17 @@
     <style name="whitepiece"><scale>3</scale><color>white</color><color char="d">lightgrey</color></style>
     <style name="die"><scale>3</scale><color char="w">white</color><color char="k">black</color></style>
   </styles>
+  <computers>
+    <!-- every way to play the dice weighed: the race, points made, and each
+         lone checker by how many of red's rolls would hit it -->
+    <computer name="white">
+      <strategy>
+        <race>1</race>
+        <points>1.5</points>
+        <risk>1</risk>
+      </strategy>
+    </computer>
+  </computers>
   <keeps>
     <keep object="score" />
     <keep object="match" />
@@ -486,7 +497,7 @@
       <!-- the computer plays white -->
       <computer seat="2">
         <condition object="whiteside" variable="turn"><equal>1</equal>
-          <think object="cursor" button="space" />
+          <think object="cursor" button="space" computer="white" />
         </condition>
       </computer>
     </state>

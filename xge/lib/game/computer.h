@@ -32,9 +32,12 @@ namespace xge
 		lives,      // lives kept (game/goals.h says which numbers they are)
 		score,      // points scored, less another player's
 		roam,       // new ground covered by what its keys move
+		race,       // steps the other side's route pieces have to go, less its own (game/routes.cpp)
+		points,     // cells of its route holding two or more of its pieces, those in the last six twice
+		risk,       // each lone piece by the other's rolls of 36 that hit it, times its steps + 8 (less is better)
 	};
-	inline constexpr std::size_t kMeasures = 13;
-	inline constexpr std::array<const char*, kMeasures> kMeasureNames{ "pieces", "mobility", "lines", "chain", "ways", "middle", "toward", "hindmost", "claims", "tricks", "lives", "score", "roam" };
+	inline constexpr std::size_t kMeasures = 16;
+	inline constexpr std::array<const char*, kMeasures> kMeasureNames{ "pieces", "mobility", "lines", "chain", "ways", "middle", "toward", "hindmost", "claims", "tricks", "lives", "score", "roam", "race", "points", "risk" };
 
 	// A hint in a <strategy>, for a computer looking ahead: what the game
 	// would not say by itself. <toward> names what to near (object= or
