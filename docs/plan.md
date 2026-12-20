@@ -206,9 +206,9 @@ Not ordered and not decided. Each item points at the design file that holds the 
 - **Steering** ([chase-and-paths](designs/24-chase-and-paths.md)): leading a target, curved path legs.
 - **Platforms** ([platforming](designs/23-platforming.md)): air control; Scaffold's tyres choosing ladders by where the builder is, not by luck.
 - **Cells** ([groups](designs/06-groups.md#cells)): gliding between cells; Quadfall hold, lock delay, drop shadow, row scoring; Bead Drop chain scoring.
-- **Cell puzzles** ([cell-puzzles](designs/28-cell-puzzles.md)): undo of despawned copies; a weighted spawn (Doubles' one 4 in ten); a safe first square in Minefield; more rooms for Crates and a best per room.
+- **Cell puzzles** ([cell-puzzles](designs/28-cell-puzzles.md)): undo of despawned copies; a weighted spawn (Doubles' one 4 in ten); more rooms for Crates and a best per room.
 - **Board games** ([board-games](designs/26-board-games.md)): a stronger Dots and Boxes (chains) and Reversi (corners, mobility); `<onto>` for Checkers' and Reversi's cursors; draws by repetition or forty quiet moves; Backgammon's computer doubling and looking a roll deeper; Halma.
-- **Cards** ([cards](designs/27-cards.md)): `<picked>` and `<starts>` in more forms; a trick following any variable; named values in rows; a held `<send>` checked at load; a pass when nothing goes; Hold'em with more players, no-limit, side pots, blinds; Blackjack doubling, splits, insurance, a shoe; Hearts' passing and first-trick rules; nil bids; laying off in Gin Rummy; Klondike's three-card deal, undo, automatic finish; TriPeaks and Golf.
+- **Cards** ([cards](designs/27-cards.md)): `<picked>` and `<starts>` in more forms; a trick following any variable; named values in rows; a held `<send>` checked at load; a pass when nothing goes; Hold'em with more players, no-limit, side pots, blinds; Blackjack doubling, splits, insurance, a shoe; Hearts' passing (several cards chosen at once, by a person and by the computer); nil bids; laying off in Gin Rummy; Klondike's three-card deal, undo, automatic finish; TriPeaks and Golf.
 - **Pictures** ([pictures](designs/30-pictures.md), [animation-and-looks](designs/31-animation-and-looks.md)): decals, a hole the shape of a bitmap, pixels turned with a picture for touching.
 - **Sound** ([sound](designs/33-sound.md)): the rest of an envelope (attack, sustain, release) and a curved decay; stereo (a mono sound the same on both sides); silencing a state's music while current; the faint pulse where a loop meets its start.
 - **Verbs** ([verbs](designs/14-verbs.md)): a verb added in one place: its structs in its own header, one list building both variants and the table.
@@ -219,7 +219,6 @@ Not ordered and not decided. Each item points at the design file that holds the 
 
 - Void Drift: the hunters' shots cracking shards. Touchdown: a hard landing that costs less than a wreck.
 - Crumbs: the later levels' schedules, other treats. Three Keys: a thief that moves things, a third troll, more rooms. Mossworm: more creatures in the bed.
-- Putt Park: a cup that takes only a slow ball wholly over it. Cannon Hill: cannons falling into craters.
 - Pinball at 10 frames a second (the author): once a flipper went on turning on the game over screen (not seen again; the ball now settles).
 
 ### The project

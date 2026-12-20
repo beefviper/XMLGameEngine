@@ -106,6 +106,7 @@ namespace xge
 		void layOutMelds(Object& holder);
 		const Object* trickWinning(const Object& holder);
 		const Object* trickHolder();
+		void workOutOpener(const Object& trick);
 		bool isTrump(const HolderRule& rule, const Object& item);
 		bool beatsInTrick(const HolderRule& rule, const Object& item, const Object& best);
 		float reckonTricks(const Object& own, const HolderRule& trick);

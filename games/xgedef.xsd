@@ -1072,6 +1072,26 @@
           <xs:sequence>
             <xs:element name="breaks" type="xs:integer" minOccurs="0" maxOccurs="unbounded" />
             <xs:element name="trumps" type="xs:integer" minOccurs="0" maxOccurs="unbounded" />
+            <xs:element name="opens" minOccurs="0">
+              <xs:annotation>
+                <xs:documentation>opens: the member keeping these leads the first trick since the cards were gathered, and the live number opener is the seat of the player holding it</xs:documentation>
+              </xs:annotation>
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="condition" type="acceptConditionType" maxOccurs="unbounded" />
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="first" minOccurs="0">
+              <xs:annotation>
+                <xs:documentation>first: on the first trick, a member keeping these is laid while the player holds one that may go</xs:documentation>
+              </xs:annotation>
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="condition" type="acceptConditionType" maxOccurs="unbounded" />
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
           </xs:sequence>
           <xs:attribute name="variable" type="xs:NMTOKEN" use="required" />
         </xs:complexType>

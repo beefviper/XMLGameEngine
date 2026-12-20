@@ -32,12 +32,13 @@
 
 ## The games
 
-- **Putt Park:** six holes as scenes. Space held adds power, let go strikes, both `from="ready"` so a rolling ball cannot be struck. A condition stops the ball under 0.08 a frame. Open: the cup taking only a slow ball wholly over it, sand and water, a best round.
+- **Putt Park:** six holes as scenes. Space held adds power, let go strikes, both `from="ready"` so a rolling ball cannot be struck. A condition stops the ball under 0.08 a frame. The cup takes a ball only below a speed (`drops`) and once its middle is over the hole: the cup's `<hitbox>` is the hole less the ball's radius, so a fast or grazing ball runs on. Open: sand and water, a best round.
 - **Cannon Hill:** hills are a `<polygon>` (lines have no fill; a bitmap hill is a page of stairs), cut by the existing `<hole>`.
   - Wind is a spawn's `<acceleration>`, so each shell keeps its turn's wind; a `<pull>` was rejected (a pull is toward a place).
   - The barrels are a players group (`<group name="barrels" from="barrel">` with `<turns sprite="idle">`), since both play on one field; where a shot is stays the table's look.
   - One barrel piece serves both sides by `heading = level - side * elevation`.
-  - Open: cannons falling into craters, a computer player, a picture-shaped hole (`<hole sprite>`).
+  - A cannon falls (an `<acceleration>` down) and `<land>`s on the hill. A `<land />` against pixels used to put it on the picture's box, the top of the window for a hill; it now lifts it out by the pixels' depth, so it rests on the drawn slope and drops into a crater dug under it. Its barrel's `y` is `update="live"` from the cannon's.
+  - Open: a computer player, a picture-shaped hole (`<hole sprite>`).
 - **Pinball:** walls are one pixel picture of lines; bumpers bounce above 1. Flippers are a `<line>` piece with a `<pivot>`, a `<swing>` and `<knock>0.3</knock>`; the slopes end just above the hinge so the ball rolls on with no bump. The plunger is Space held and let go. Open: multiball, drop targets, tilt, ramps (a layer above the table).
 - **Speedway:** `<grip>` with a heading is a wheel's grip, the speed across the heading halving in that time; reused rather than a new word.
   - Rejected: turning the velocity to the heading (a skid would lose no speed).

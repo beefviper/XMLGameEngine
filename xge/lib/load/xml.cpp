@@ -1040,14 +1040,18 @@ namespace xge
 				else if (tag == "trick")
 				{
 					// A trick: any card leads, then the value led is followed;
-					// <breaks> one that leads only once played, <trumps> one over the rest.
+					// <breaks> one that leads only once played, <trumps> one over the rest;
+					// <opens> what leads the first trick, <first> what goes on it.
 					HolderRule& rule = holder.takes;
 					rule.trickBy = child->getAttribute("variable");
 					rule.given = true;
 					rule.follow = true;
 					for (std::unique_ptr<XmlNode> part = child->getFirstChild(); part != nullptr; part = part->getNextSibling())
 					{
-						(part->getName() == "breaks" ? rule.breaks : rule.trumps).push_back(readText(*part));
+						const std::string partName = part->getName();
+						if (partName == "opens") { readAcceptRules(*part, rule, rule.opens, at + " > <trick> > <opens>", 2); }
+						else if (partName == "first") { readAcceptRules(*part, rule, rule.firstRules, at + " > <trick> > <first>", 2); }
+						else { (partName == "breaks" ? rule.breaks : rule.trumps).push_back(readText(*part)); }
 					}
 				}
 				else if (tag == "order")

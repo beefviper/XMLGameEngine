@@ -91,7 +91,7 @@ There are no card words as such. A pack is a `<group>`, a pile is anything that 
   </action>
   ```
 - Live **`top.<variable>`** is that variable of the one on top, 0 while the holder is empty: `bag.top.shape`, `schedule.top.seconds`. Any variable of the held class can be read so.
-- Live **`held`** is how many a holder holds (`cards` as well), and more below: `points`, `calling`, `called`, `pattern`, `strength`, `odds`, `lead`, `winner`, `tricks`, `deadwood`. `<condition object="foundations" variable="cards" total="sum"><atleast>52</atleast></condition>` is Klondike's win.
+- Live **`held`** is how many a holder holds (`cards` as well), and more below: `points`, `calling`, `called`, `pattern`, `strength`, `odds`, `lead`, `winner`, `opener`, `tricks`, `deadwood`. `<condition object="foundations" variable="cards" total="sum"><atleast>52</atleast></condition>` is Klondike's win.
 - **Covering.** A holder's top card can be picked only while no card of a later holder overlaps it. Holders that only touch are never covered.
 - **Drawing order.** Cards are drawn above everything, in their holders' order, held cards above them and the picker above all.
 - **`games/assets/cards.png`** is the shared [sheet](pictures.md#sheets): 2496 by 1400, cells of 192 by 280 (twice a 96 by 140 card), the four suits in the order spades, hearts, clubs, diamonds, ranks A to K, and a row of eight backs (blue, red, green, black and gold, purple, then blue, red and green lattices; column 2 of row 5 is the red).
@@ -156,10 +156,12 @@ A holder (Hold'em's: the ace's `high` 14) scores by them with `<score patterns="
 - **`<trick variable="suit">`** in a `<holds>`: the first card leads any suit; after it, a player holding the suit led must follow. The highest `worth` of the suit led wins (an ace-high pack gives column 1 `worth` 14). `variable=` is any variable of the cards: the row or the column, by either name, or one of their own.
 - **`<breaks>2</breaks>`**: a suit (its row) that may not lead until one has been laid since the deal, unless the leader holds nothing else.
 - **`<trumps>1</trumps>`**: a card of that suit beats every other suit (Spades).
+- **`<opens>`** with conditions on a card's variables: that card leads the first trick since the cards were gathered (Hearts' two of clubs: `<condition variable="suit"><equal>3</equal></condition><condition variable="rank"><equal>2</equal></condition>`). Live **`opener`** on the trick is the number of the player holding it until it is laid, so `<pass object="players" member="trick.opener" />` gives that player the lead.
+- **`<first>`** with conditions: on the first trick, a card keeping them is laid while the player holds one that may go (Hearts: `<condition variable="points"><equal>0</equal></condition>`, no points on the first trick).
 - Points are card variables (`points` on the hearts row and the queen of spades' cell), added up by the trick's **`<counts variable="points" />`** into `trick.points`; a computer whose `<tricks>` is below 0 sheds the cards it counts.
 - The deal, in `<starts>` and between hands: `<send from="cards" into="stock"><all /></send>`, `<order group="stock"><random /></order>` and **`<distribute from="stock" into="players">13</distribute>`**, which deals a card a round to each member's own holder (`<owns>`) in turn.
 - A member of [players in turn](states.md#players-as-a-group) sits at its number in the group, so `<pass member="trick.winner" />` gives the winner the lead (Hearts, Spades); a member's **`<team>`** is its side (partners share one).
-- Live **`lead`** (the suit led) and **`winner`** (the number of the player who laid the highest card).
+- Live **`lead`** (the suit led) and **`winner`** (the number of the player who laid the highest card). A trick forgets what was laid on it (broken suits, the first trick) when the pack is gathered for a new deal.
 - Live **`tricks`** on a player's own holder: how many tricks its cards should take, counted as a bidder does (high cards, trump length, short suits).
 
 ## Covering and pairs

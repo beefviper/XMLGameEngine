@@ -18,8 +18,11 @@
   How it is written:
   * Three maps of <cells /> are laid in the same place: the mines, the
     squares over them, and the cursor over those.
-  * The mines are spawned into <free /> cells, one a frame, by a condition
-    that holds while fewer than ten are in play.
+  * The first square opened is always safe: the mines wait for it. The
+    first press spawns a guard into the cursor's column and row on the
+    mines' map,
+    then ten mines into <free /> cells, so none under the guard, then
+    takes the guard away and opens the square.
   * Opening is the cursor's <trigger action="open" class="square"><here /></trigger>:
     the action of the square under it.
   * A square counts the mines under it with <count><here /></count> and
@@ -93,6 +96,8 @@
             <variable name="opened">0</variable>
             <variable name="flags">0</variable>
             <variable name="lost">0</variable>
+            <!-- the mines: 0 not laid yet, 1 laid -->
+            <variable name="laid">0</variable>
           </variables>
         </object>
         <object name="flaglabel">
@@ -108,6 +113,11 @@
           <rows>9</rows>
           <cells />
           <object name="mine" class="mine">
+            <sprite><circle><radius>4</radius><color>black</color></circle></sprite>
+            <hidden />
+          </object>
+          <!-- keeps the first square opened free of mines -->
+          <object name="guard" class="guard">
             <sprite><circle><radius>4</radius><color>black</color></circle></sprite>
             <hidden />
           </object>
@@ -211,7 +221,17 @@
               <action name="left"><hop direction="left" /></action>
               <action name="right"><hop direction="right" /></action>
               <action name="point"><track /></action>
-              <action name="open"><trigger action="open" class="square"><here /></trigger><play sound="open" /></action>
+              <action name="open">
+                <condition object="status" variable="laid">
+                  <equal>0</equal>
+                  <set variable="status.laid">1</set>
+                  <spawn object="guard" into="mines"><column><self>column</self></column><row><self>row</self></row></spawn>
+                  <spawn object="mine" into="mines"><count>10</count><free /></spawn>
+                  <despawn object="guard" />
+                </condition>
+                <trigger action="open" class="square"><here /></trigger>
+                <play sound="open" />
+              </action>
               <action name="flag"><trigger action="flag" class="square"><here /></trigger><play sound="flag" /></action>
             </actions>
           </object>
@@ -229,11 +249,6 @@
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
-        <!-- ten mines, laid one a frame where none is yet -->
-        <condition class="mine" total="count">
-          <below>10</below>
-          <spawn object="mine" into="mines"><free /></spawn>
-        </condition>
         <condition object="status" variable="lost">
           <equal>1</equal>
           <play sound="boom" />

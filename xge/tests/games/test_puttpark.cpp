@@ -113,6 +113,18 @@ TEST_CASE("puttpark.xml: straight at the cup drops in and goes on to the next ho
 	CHECK(park.arrow().lookName() == "ready");
 }
 
+TEST_CASE("puttpark.xml: a putt too fast runs across the cup", "[puttpark]")
+{
+	Park park;
+	park.putt(120);
+	REQUIRE(park.ball().velocity.x > 160.0f);
+	// Over the hole (its middle at 650) and past it, still on the first hole.
+	for (int i = 0; i < 120 && park.middle(park.ball()).x < 665.0f; ++i) { park.frames(1); }
+	REQUIRE(park.middle(park.ball()).x >= 665.0f);
+	CHECK(park.card("sunk") == 0.0f);
+	CHECK(park.card("hole") == 1.0f);
+}
+
 TEST_CASE("puttpark.xml: the bank on the second hole turns the ball down", "[puttpark]")
 {
 	Park park;

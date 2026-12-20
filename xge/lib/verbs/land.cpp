@@ -23,10 +23,19 @@ namespace xge
 	// ground until the next frame's landing is worked out; a jump ends, and
 	// the keys held now decide the way across. Any other touch does nothing,
 	// so a platform can be jumped up through and walked past, and nothing
-	// lands while it climbs.
-	static void landOnto(Object& object, const Drive* drive, const Object& other, Edge edge)
+	// lands while it climbs. Touching by pixels, the top is where the drawn
+	// pixels meet (a hill's slope, a crater's floor), not the picture's box:
+	// it is lifted out by as deep as it went in.
+	static void landOnto(Object& object, const Drive* drive, const Object& other, const Touch& touch)
 	{
-		if (!landOn(object.position, object.velocity, sizeOf(object), { other.position, sizeOf(other) }, edge, object.footing.climbing))
+		const bool byPixels = object.kind->collisionData.type == CollisionType::Pixel || other.kind->collisionData.type == CollisionType::Pixel;
+		if (byPixels)
+		{
+			if (touch.edge != Edge::Bottom || object.footing.climbing || object.velocity.y < 0.0f) { return; }
+			object.position.y -= touch.depth;
+			object.velocity.y = 0.0f;
+		}
+		else if (!landOn(object.position, object.velocity, sizeOf(object), { other.position, sizeOf(other) }, touch.edge, object.footing.climbing))
 		{
 			return;
 		}
@@ -47,7 +56,7 @@ namespace xge
 
 	static bool runLand(const CmdLand&, const Doer& doer)
 	{
-		if (doer.self && doer.touch) { landOnto(*doer.self, doer.game().parts().drives.find(doer.self->id), *doer.other, doer.touch->edge); }
+		if (doer.self && doer.touch) { landOnto(*doer.self, doer.game().parts().drives.find(doer.self->id), *doer.other, *doer.touch); }
 		return true;
 	}
 

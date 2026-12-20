@@ -472,6 +472,31 @@ namespace xge
 		return found == game.getCurrentObjects().end() ? nullptr : &*found;
 	}
 
+	// A trick with <opens>, nothing laid on it since the items were
+	// gathered: the seat of the hand whose own holder holds what leads.
+	void Holders::workOutOpener(const Object& trick)
+	{
+		const HolderRule& rule = game.holderOf(trick).takes;
+		if (rule.opens.empty()) { return; }
+		float seat = 0.0f;
+		if (game.holderOf(trick).played.empty())
+		{
+			for (const Object& hand : game.getCurrentObjects())
+			{
+				if (!game.isHand(hand) || game.handOf(hand).own.empty()) { continue; }
+				const Object* own = holderNamed(game.handOf(hand).own);
+				if (!own) { continue; }
+				for (const int number : game.holderOf(*own).items)
+				{
+					const Object* item = itemAt(number);
+					if (item && acceptsBy(rule.opens, *item, nullptr)) { seat = static_cast<float>(game.handOf(hand).seat); }
+				}
+			}
+		}
+		game.holderOf(trick).opener = seat;
+		game.variableChanged(trick.name, words::opener, seat);
+	}
+
 	bool Holders::isWild(const HolderRule& rule, const Object& item)
 	{
 		return !rule.wildRules.empty() && acceptsBy(rule.wildRules, item, nullptr);
@@ -563,6 +588,7 @@ namespace xge
 			{
 				game.holderOf(holder).tricks = reckonTricks(holder, game.holderOf(*trick).takes);
 				game.variableChanged(holder.name, words::tricks, game.holderOf(holder).tricks);
+				workOutOpener(*trick);
 			}
 		}
 
@@ -575,6 +601,7 @@ namespace xge
 			game.holderOf(holder).winner = best ? static_cast<float>(game.itemOf(*best).laidBy) : 0.0f;
 			game.variableChanged(holder.name, words::lead, game.holderOf(holder).lead);
 			game.variableChanged(holder.name, words::winner, game.holderOf(holder).winner);
+			workOutOpener(holder);
 		}
 
 		// Scored holders, this one and those that score its items with theirs,
@@ -1281,6 +1308,24 @@ namespace xge
 			{
 				if (holds([&](const Object& item) { return followed(rule, item) == followed(rule, *lead); })) { return false; }
 			}
+			// The first trick since the items were gathered: what <opens> it
+			// leads it, and what keeps <first> goes on it, while the hand
+			// holds one that may go.
+			const auto& laid = game.holderOf(holder).items;
+			if (game.holderOf(holder).played.size() == laid.size())
+			{
+				if (laid.empty() && !rule.opens.empty() && !acceptsBy(rule.opens, *first, nullptr)
+					&& holds([&](const Object& item) { return acceptsBy(rule.opens, item, nullptr); }))
+				{
+					return false;
+				}
+				if (!rule.firstRules.empty() && !acceptsBy(rule.firstRules, *first, nullptr))
+				{
+					const Object* lead = laid.empty() ? nullptr : itemAt(laid.front());
+					const bool canFollow = lead && holds([&](const Object& item) { return followed(rule, item) == followed(rule, *lead); });
+					if (holds([&](const Object& item) { return acceptsBy(rule.firstRules, item, nullptr) && (!canFollow || followed(rule, item) == followed(rule, *lead)); })) { return false; }
+				}
+			}
 		}
 		if (game.holderOf(holder).items.empty())
 		{
@@ -1653,7 +1698,8 @@ namespace xge
 				{
 					auto& items = game.holderOf(object).items;
 					const auto gone = std::remove_if(items.begin(), items.end(), [&](int number) { return std::find(sent.begin(), sent.end(), number) != sent.end(); });
-					if (gone != items.end())
+					// A trick forgets what was laid since the last gathering, even empty.
+					if (gone != items.end() || game.holderOf(object).takes.follow)
 					{
 						items.erase(gone, items.end());
 						game.holderOf(object).broken.clear();

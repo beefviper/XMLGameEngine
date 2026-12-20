@@ -22,6 +22,7 @@ namespace xge::words
 	inline const Name tricks{ "tricks" };
 	inline const Name lead{ "lead" };
 	inline const Name winner{ "winner" };
+	inline const Name opener{ "opener" };
 	inline const Name pattern{ "pattern" };
 	inline const Name strength{ "strength" };
 	inline const Name odds{ "odds" };

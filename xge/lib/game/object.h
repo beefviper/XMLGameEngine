@@ -628,6 +628,11 @@ namespace xge
 		std::vector<VarRule> anyRules;
 		std::vector<VarRule> wildRules;
 		Name wildVariable;
+		// A trick's <opens>: what leads the first trick since the items were
+		// gathered (the hand holding it leads it); its <first>: what goes on
+		// that trick while the hand holds anything else that may.
+		std::vector<VarRule> opens;
+		std::vector<VarRule> firstRules;
 	};
 
 	// A held member (an item; see load/expr.cpp): the worths it may count
@@ -1187,6 +1192,9 @@ namespace xge
 		// suit led.
 		float lead{};
 		float winner{};
+		// With <opens>: `opener`, the seat of the hand holding what leads the
+		// first trick, while nothing has been laid on it (0 after, or none).
+		float opener{};
 		// A hand's own holder in a game with a trick: `tricks`, how many
 		// tricks its items should take (a reckoning by high items, trumps
 		// and short suits, as a player counts them to bid).

@@ -10,13 +10,14 @@
   All the cards are dealt, thirteen each. A player leads any card, and
   each in turn (clockwise: you, west, north, east) plays one: a card of the
   suit led if they have one, else anything. The highest card of the suit
-  led takes the trick, and whoever took it leads the next. Hearts may not
-  be led until a heart has been played on a trick (hearts are broken),
-  unless the leader holds nothing else. Each heart taken is a point, the
+  led takes the trick, and whoever took it leads the next. Whoever holds
+  the two of clubs leads it to the first trick, and no heart nor the queen
+  of spades may go on that trick unless the player holds nothing else
+  that may. Hearts may not be led until a heart has been played on a
+  trick (hearts are broken), unless the leader holds nothing else. Each heart taken is a point, the
   queen of spades thirteen; points are bad. Take all of them (every heart
   and the queen, shooting the moon) and the other three get 26 instead.
   After a hand, once anyone has 100 or more, the lowest score wins.
-  Who leads the first trick goes round the table each hand.
 
   A and D or the arrows pick a card, Space plays it; or click a card.
   Space after a hand deals the next. Pause pauses.
@@ -28,9 +29,12 @@
     and last in a hand kept in <order>. Its `points`: 1 on the hearts row,
     13 on the queen of spades' cell.
   * The trick is a holder with a <trick variable="suit">: the suit led is
-    followed, and it <breaks> hearts (row 2); its live numbers `lead` (the
-    suit led) and `winner` (the number of the player who laid the card
-    taking it), and `points`, which it <counts>.
+    followed, and it <breaks> hearts (row 2); it <opens> with the two of
+    clubs and takes no points <first> while another card may go; its
+    live numbers `lead` (the suit led), `winner` (the number of the player
+    who laid the card taking it), `opener` (the number of the player
+    holding the two of clubs, before it is led), and `points`, which it
+    <counts>.
   * The players are a group that takes <turns>: you, west, north and east,
     each owning a holder of its own. The computer's three play as
     "shedder", whose <tricks> below 0 keeps out of tricks and sheds points
@@ -41,10 +45,10 @@
     each of the players' own holders, a card a round.
   * A full trick waits a moment (a timer on the table's look), then is
     sent to the stock in the corner.
-  * Where the hand is, is the table's look: playing, full (a trick
-    showing), taking, done, dealing; each look's rules sit inside one
-    condition on it. Its `first` is who leads the hand's first trick,
-    `tricks` how many are taken.
+  * Where the hand is, is the table's look: opening (the turn to the
+    opener), playing, full (a trick showing), taking, done, dealing; each
+    look's rules sit inside one condition on it. Its `tricks` is how many
+    are taken.
   * A rule for every player is written once, for the class: `self` is the
     one it holds for (<lowest /> score wins, `self.got` joins its score),
     `others` the rest (26 to them when the moon is shot), and
@@ -171,7 +175,12 @@
           </x><y>trickrow</y></position>
           <holds class="card" sprite="face">
             <spread><x>64</x></spread>
-            <trick variable="suit"><breaks>2</breaks></trick>
+            <trick variable="suit">
+              <breaks>2</breaks>
+              <!-- the two of clubs leads the first trick, which takes no points while another card may go -->
+              <opens><condition variable="suit"><equal>3</equal></condition><condition variable="rank"><equal>2</equal></condition></opens>
+              <first><condition variable="points"><equal>0</equal></condition></first>
+            </trick>
             <counts variable="points" />
           </holds>
         </object>
@@ -209,8 +218,9 @@
           <position><x><centered /></x><y><add><value>trickrow</value><value>cardheight</value><value>60</value></add></y></position>
         </object>
 
-        <!-- the table: where the hand is (its look), who leads first, the tricks taken; a full trick shows a moment; between hands, Space deals -->
+        <!-- the table: where the hand is (its look), the tricks taken; a full trick shows a moment; between hands, Space deals -->
         <object name="table">
+          <sprite name="opening" />
           <sprite name="playing" />
           <sprite name="full" />
           <sprite name="taking" />
@@ -231,14 +241,11 @@
               <set variable="north.got">0</set>
               <set variable="east.got">0</set>
               <set variable="table.tricks">0</set>
-              <become sprite="playing" />
+              <become sprite="opening" />
               <play sound="deal" />
-              <inc variable="table.first">1</inc>
-              <pass object="players" member="table.first" />
             </action>
           </actions>
           <variables>
-            <variable name="first">1</variable>
             <variable name="tricks">0</variable>
           </variables>
           <timers>
@@ -305,11 +312,10 @@
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
-        <!-- who leads first goes round the table -->
-        <condition object="table" variable="first">
-          <equal>5</equal>
-          <set variable="table.first">1</set>
-          <pass object="players" member="1" />
+        <!-- dealt: whoever holds the two of clubs leads -->
+        <condition object="table" sprite="opening">
+          <pass object="players" member="trick.opener" />
+          <become object="table" sprite="playing" />
         </condition>
 
         <!-- playing -->

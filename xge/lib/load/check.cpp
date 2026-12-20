@@ -638,7 +638,7 @@ namespace xge
 					const HolderRule& takes = holds.takes;
 					checkVariable(object, "wild", takes.wildVariable);
 					checkVariable(object, "trick", takes.trickBy);
-					for (const auto* rules : { &takes.rules, &takes.emptyRules, &takes.anyRules, &takes.wildRules })
+					for (const auto* rules : { &takes.rules, &takes.emptyRules, &takes.anyRules, &takes.wildRules, &takes.opens, &takes.firstRules })
 					{
 						for (const HolderRule::VarRule& rule : *rules)
 						{

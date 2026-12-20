@@ -21,8 +21,10 @@
   * Each shell is a <spawn> from the tip of the barrel, going along the
     barrel at the speed of the charge, with an <acceleration> the spawn
     gives it: the fall, and this shot's wind across.
+  * A cannon falls (an <acceleration> down) and <land>s on the hill, so a
+    crater dug under it lets it down into it.
   * The barrel is a bitmap turned about its middle, which sits on top of
-    the cannon. Its heading, and where its tip is, follow its elevation
+    the cannon (its y update="live" from the cannon's). Its heading, and where its tip is, follow its elevation
     (update="live"), kept from 0 to 90 by a <clamp>, so the two cannons
     share one piece and aiming only changes the elevation.
   * The barrels are a players group that takes <turns>: the one on its
@@ -219,13 +221,16 @@
       </timers>
     </object>
 
-    <!-- a cannon's body: a dome on the ground -->
+    <!-- a cannon's body: a dome on the ground, falling into a crater dug under it -->
     <object name="cannon" class="cannon">
       <sprite>
         <bitmap from="cannon" />
       </sprite>
       <position><x>0</x><y>0</y></position>
-      <collisions />
+      <acceleration><x>0</x><y>gravity</y></acceleration>
+      <collisions>
+        <collision class="ground"><land /></collision>
+      </collisions>
     </object>
   </objects>
   <states>
@@ -326,8 +331,18 @@
         <!-- the players are the barrels, taking turns: ready on its turn, idle off it -->
         <group name="barrels" from="barrel">
           <turns sprite="idle" />
-          <member name="barrel1" />
+          <!-- each barrel's middle on its cannon's top, wherever the cannon is -->
+          <member name="barrel1">
+            <position>
+              <x>0</x>
+              <y update="live"><subtract><value>cannon1.y</value><value><divide><value>barrel1.height</value><value>2</value></divide></value></subtract></y>
+            </position>
+          </member>
           <member name="barrel2">
+            <position>
+              <x>0</x>
+              <y update="live"><subtract><value>cannon2.y</value><value><divide><value>barrel2.height</value><value>2</value></divide></value></subtract></y>
+            </position>
             <variables>
               <variable name="level">270</variable>
               <variable name="side">-1</variable>
@@ -397,26 +412,14 @@
                   <value><divide><value>barrel1.width</value><value>2</value></divide></value>
                 </subtract>
               </set>
-              <set variable="barrel1.y">
-                <subtract>
-                  <value>y1</value>
-                  <value>cannon1.height</value>
-                  <value><divide><value>barrel1.height</value><value>2</value></divide></value>
-                </subtract>
-              </set>
               <set variable="barrel2.x">
                 <subtract>
                   <value>x2</value>
                   <value><divide><value>barrel2.width</value><value>2</value></divide></value>
                 </subtract>
               </set>
-              <set variable="barrel2.y">
-                <subtract>
-                  <value>y2</value>
-                  <value>cannon2.height</value>
-                  <value><divide><value>barrel2.height</value><value>2</value></divide></value>
-                </subtract>
-              </set>
+              <set variable="cannon1.velocity.y">0</set>
+              <set variable="cannon2.velocity.y">0</set>
               <set variable="barrel1.elevation">45</set>
               <set variable="barrel2.elevation">45</set>
             </condition>

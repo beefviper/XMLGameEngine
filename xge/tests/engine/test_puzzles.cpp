@@ -13,6 +13,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <cstdlib>
 #include <map>
 #include <set>
 #include <string>
@@ -273,23 +274,21 @@ TEST_CASE("Minefield: ten mines are laid, and an opened square counts the mines 
 	play.tap(KeyCode::Num1);
 	play.frames(12);
 	REQUIRE(play.state() == "playing");
+	// No mine before the first press.
 	Field before(play);
-	REQUIRE(before.mines.size() == 10);
+	CHECK(before.mines.empty());
 	REQUIRE(before.squares.size() == 81);
 
-	// The cursor starts in the middle: open there.
+	// The cursor starts in the middle: open there. The mines are laid
+	// round it, never under it.
 	play.tap(KeyCode::Space);
-	play.frames(1);
+	play.frames(12);
 	Field after(play);
+	CHECK(after.mines.size() == 10);
+	CHECK_FALSE(after.mines.count({ 5, 5 }));
+	CHECK(play.state() == "playing");
 	const Object& middle = *after.squares.at({ 5, 5 });
 	CHECK(middle.variable.at("open") == 1.0f);
-	if (after.mines.count({ 5, 5 }))
-	{
-		CHECK(middle.lookName() == "boom");
-		CHECK(play.state() == "over");
-		CHECK(play.game.object("over.message").lookName() == "lost");
-		return;
-	}
 	CHECK(middle.variable.at("near") == static_cast<float>(after.around({ 5, 5 })));
 
 	// The flood: every open square shows its own count, an open square with
@@ -314,6 +313,35 @@ TEST_CASE("Minefield: ten mines are laid, and an opened square counts the mines 
 		}
 	}
 	CHECK(play.get("status").variable.at("opened") == static_cast<float>(opened));
+}
+
+TEST_CASE("Minefield: the first square opened is never a mine, wherever it is", "[puzzles][minefield]")
+{
+	// From the middle, the cursor goes to each square of a row and a column
+	// before the first press.
+	for (int step = -4; step <= 4; ++step)
+	{
+		for (const bool across : { true, false })
+		{
+			INFO("step " << step << (across ? " across" : " down"));
+			Played play("descriptions/minefield.xml");
+			play.tap(KeyCode::Num1);
+			play.frames(2);
+			const KeyCode key = across ? (step < 0 ? KeyCode::A : KeyCode::D) : (step < 0 ? KeyCode::W : KeyCode::S);
+			for (int i = 0; i < std::abs(step); ++i)
+			{
+				play.tap(key);
+				play.frames(1);
+			}
+			const std::pair<int, int> cell = across ? std::make_pair(5 + step, 5) : std::make_pair(5, 5 + step);
+			play.tap(KeyCode::Space);
+			play.frames(12);
+			CHECK(play.state() == "playing");
+			CHECK(Field(play).mines.size() == 10);
+			CHECK_FALSE(Field(play).mines.count(cell));
+			CHECK(Field(play).squares.at(cell)->variable.at("open") == 1.0f);
+		}
+	}
 }
 
 TEST_CASE("Minefield: a flag goes on and off, and a flagged square does not open", "[puzzles][minefield]")

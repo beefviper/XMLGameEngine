@@ -472,7 +472,7 @@ TEST_CASE("a pack's rows and columns are row and column, and the names <rows nam
 	// A pattern or a trick by a variable nothing has stops the load.
 	Changed pattern({ { "<alike variable=\"suit\">5</alike></pattern>", "<alike variable=\"colour\">5</alike></pattern>" } }, "holdem");
 	CHECK_THROWS_WITH(Played(pattern.path), Catch::Matchers::ContainsSubstring("nothing held has a variable of that name"));
-	Changed trick({ { "<trick variable=\"suit\"><breaks>", "<trick variable=\"suite\"><breaks>" } }, "hearts");
+	Changed trick({ { "  <trick variable=\"suit\">", "  <trick variable=\"suite\">" } }, "hearts");
 	CHECK_THROWS_WITH(Played(trick.path), Catch::Matchers::ContainsSubstring("no object has a variable or number of that name"));
 }
 
@@ -1428,6 +1428,18 @@ namespace
 	struct Hearts : Tricks
 	{
 		Hearts() : Tricks("descriptions/hearts.xml") {}
+
+		// The number of the player whose own cards hold that card (0 none).
+		float holding(const std::string& name)
+		{
+			const char* holders[] = { "mine", "westcards", "northcards", "eastcards" };
+			for (int i = 0; i < 4; ++i)
+			{
+				const auto& items = holderOf(holders[i]).items;
+				if (std::find(items.begin(), items.end(), cardOf(name)) != items.end()) { return static_cast<float>(i + 1); }
+			}
+			return 0.0f;
+		}
 	};
 
 	// Spades: the first deal comes after a moment; then you bid.
@@ -1474,8 +1486,11 @@ TEST_CASE("hearts.xml: the deal: thirteen each, yours face up in suit order, the
 		CHECK(std::make_pair(cardAxis(before, "row"), play.game.itemOf(before).worths.back()) < std::make_pair(cardAxis(after, "row"), play.game.itemOf(after).worths.back()));
 		CHECK(play.game.itemOf(after).faceUp);
 	}
-	CHECK(play.turn() == 1.0f);
-	CHECK(play.get("you").lookName() == "free");
+	// Whoever holds the two of clubs leads.
+	REQUIRE(play.holding("2 clubs") > 0.0f);
+	CHECK(play.turn() == play.holding("2 clubs"));
+	CHECK(play.holderOf("trick").opener == play.holding("2 clubs"));
+	CHECK(play.get("you").lookName() == (play.holding("2 clubs") == 1.0f ? "free" : "waiting"));
 }
 
 TEST_CASE("hearts.xml: the suit led is followed; hearts lead only once broken, or when nothing else is held", "[cards][hearts]")
@@ -1490,23 +1505,27 @@ TEST_CASE("hearts.xml: the suit led is followed; hearts lead only once broken, o
 		joined(suitOf("spades", { "Q" }), suitOf("diamonds", { "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" })),
 	}, 1);
 	REQUIRE(play.turn() == 1.0f);
-	// Hearts are not broken: no heart leads.
+	// The two of clubs opens: nothing else leads the first trick.
 	CHECK_FALSE(play.play("A hearts"));
+	CHECK_FALSE(play.play("2 spades"));
 	CHECK(play.holderOf("mine").items.size() == 13);
 	CHECK(play.play("2 clubs"));
 	CHECK(play.holderOf("trick").lead == 3.0f);
+	CHECK(play.holderOf("trick").opener == 0.0f);
 
-	// West follows low; north and east, with no clubs, shed their worst:
-	// north its king of hearts, east the queen of spades.
+	// West follows low; north and east, with no clubs, may lay no points on
+	// the first trick while they hold something else: north its ace of
+	// spades, east a diamond.
 	play.untilYou();
-	CHECK(play.of("west", "got") == 14.0f);
+	CHECK(play.of("west", "got") == 0.0f);
 	CHECK(play.table("tricks") == 1.0f);
-	// A heart has been laid: hearts are broken.
+	CHECK(std::find(play.holderOf("northcards").items.begin(), play.holderOf("northcards").items.end(), play.cardOf("A spades")) == play.holderOf("northcards").items.end());
+	CHECK(std::find(play.holderOf("eastcards").items.begin(), play.holderOf("eastcards").items.end(), play.cardOf("Q spades")) != play.holderOf("eastcards").items.end());
+	// West led again (its diamond), north shed a heart, breaking them,
+	// east followed; you have no diamond, so anything goes.
+	CHECK(play.holderOf("trick").items.size() == 3);
 	const auto& broken = play.holderOf("trick").broken;
 	CHECK(std::find(broken.begin(), broken.end(), cardAxis(*play.game.holders().itemAt(play.cardOf("A hearts")), "row")) != broken.end());
-	// West led again (its diamond), north shed another heart, east followed;
-	// you have no diamond, so anything goes.
-	CHECK(play.holderOf("trick").items.size() == 3);
 	CHECK(play.play("A hearts"));
 }
 
@@ -1526,9 +1545,10 @@ TEST_CASE("hearts.xml: a card not of the suit led is refused while you hold one"
 	CHECK_FALSE(play.play("5 diamonds"));
 	CHECK(play.get("you").lookName() == "free");
 	CHECK(play.play("K clubs"));
-	// Yours is the highest club: you take it, with north's heart and east's queen of spades.
+	// Yours is the highest club: you take it, with north's heart (it holds
+	// nothing else); east may not lay its queen of spades on the first trick.
 	play.untilYou();
-	CHECK(play.of("you", "got") == 14.0f);
+	CHECK(play.of("you", "got") == 1.0f);
 	CHECK(play.holderOf("stock").items.size() == 4);
 	CHECK(play.turn() == 1.0f);
 }
@@ -1536,16 +1556,23 @@ TEST_CASE("hearts.xml: a card not of the suit led is refused while you hold one"
 TEST_CASE("hearts.xml: holding nothing but hearts, one leads before they are broken", "[cards][hearts]")
 {
 	Hearts play;
+	// West opens with the two of clubs and your ace takes it; then you hold only hearts.
 	play.deal({
-		suitOf("hearts", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" }),
-		suitOf("clubs", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" }),
+		joined(suitOf("hearts", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K" }), suitOf("clubs", { "A" })),
+		joined(suitOf("clubs", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K" }), suitOf("hearts", { "A" })),
 		suitOf("diamonds", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" }),
 		suitOf("spades", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" }),
-	}, 1);
-	CHECK(play.play("2 hearts"));
-	// Nobody else has a heart: you take your own, and east sheds the queen of spades on it.
+	}, 2);
 	play.untilYou();
-	CHECK(play.of("you", "got") == 14.0f);
+	REQUIRE(play.holderOf("trick").items.size() == 3);
+	CHECK(play.play("A clubs"));
+	play.untilYou();
+	CHECK(play.of("you", "got") == 0.0f);
+	REQUIRE(play.turn() == 1.0f);
+	CHECK(play.play("2 hearts"));
+	// West must follow with its ace and takes it, with the queen of spades east sheds.
+	play.untilYou();
+	CHECK(play.of("west", "got") == 15.0f);
 }
 
 TEST_CASE("hearts.xml: the hand's points to the scores; all 26 to one shoots the moon", "[cards][hearts]")
@@ -1615,13 +1642,13 @@ TEST_CASE("hearts.xml: a whole hand, you playing the first card that goes: 26 po
 	CHECK((total == 26.0f || total == 78.0f));
 	CHECK(play.holderOf("stock").items.size() == 52);
 
-	// Space deals again; the next to lead is west.
+	// Space deals again; whoever holds the two of clubs leads.
 	play.frames(2);
 	play.tap(KeyCode::Space);
 	for (int i = 0; i < 100 && play.look() != "playing"; ++i) { play.frames(1); }
-	play.frames(1);
 	CHECK(play.holderOf("mine").items.size() == 13);
-	CHECK(play.turn() == 2.0f);
+	CHECK(play.turn() == play.holding("2 clubs"));
+	CHECK(play.holderOf("trick").broken.empty());
 }
 
 TEST_CASE("spades.xml: everyone bids what their cards should take; you change yours and bid", "[cards][spades]")

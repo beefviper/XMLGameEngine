@@ -36,9 +36,10 @@
   - `<run variable="rank">` runs by column (Gin's court cards are worth 10).
   - **Melds** split the whole holder for least deadwood and lay it out that way. The groups are grown a card at a time, in order, and given up as soon as no pattern could still be made (unlike in an `<alike>`, a value twice in a run): so Gin tries a small share of the 2,048 groups an eleven-card hand has.
 - **A trick is a holder with a rule:** `<trick variable="suit">`, `<breaks>`, `<trumps>`; it knows who laid each card and gives `lead` and `winner`. It follows the row or the column, by either name.
+- **The first trick is a rule too:** `<opens>` says which card leads it and `<first>` what may go on it, each as conditions on the card's variables (the shape `<accepts>` already had), so Hearts' two of clubs and its pointless first trick name no game. Who leads is read, not written: live `opener` is the seat holding the opening card, and the file passes the turn to it.
 - **Card words kept on purpose:** `<trick>`, `<breaks>`, `<trumps>` and `<melds />` name mechanics every rule book calls by those names, so another word would only need explaining. `<call>` (naming what a wild one stands for) stays for the same reason. Holders say `object=` like every other tag (`<call object>`, `<with object>`; once `pile=`).
 - **Covering is drawn, not written:** a card is free when no card of a later holder overlaps it. Listing 28 covering pairs was the alternative; overlap serves TriPeaks too.
-- **The computer plays by rules of thumb,** not a search, since hidden cards would be guessed: shedding, melds, tricks (`<avoid />`), bids by the book's `tricks` count; Hold'em by `odds` (five hundred seeded deals, only for piles something reads them of: the odds were 88% of a Hold'em game's time). Rejected: bluffing, reading opponents, counting played cards (for now).
+- **The computer plays by rules of thumb,** not a search, since hidden cards would be guessed: shedding, melds, tricks (`<avoid />`), bids by the book's `tricks` count; Hold'em by `odds` (five hundred seeded deals, only for piles something reads them of: the odds were 88% of a Hold'em game's time). Rejected: bluffing, reading opponents. Counting played cards is a computer's `<knows><played /></knows>` ([computer players](18-computer-players.md)).
 
 ## Looked at and left
 

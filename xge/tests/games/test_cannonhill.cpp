@@ -72,12 +72,27 @@ TEST_CASE("cannonhill.xml: the cannons stand on the first field, player 1 to aim
 
 	// Each cannon's foot on the ground, and its barrel's middle on its top.
 	const Object& cannon = duel.get("cannon1");
-	CHECK(cannon.position.y + cannon.size.y == Approx(440.0f));
+	CHECK(cannon.position.y + cannon.size.y == Approx(440.0f).margin(0.5f));
 	CHECK(duel.middle(cannon).x == Approx(100.0f));
 	CHECK(duel.middle(duel.get("barrel1")).x == Approx(100.0f));
 	CHECK(duel.middle(duel.get("barrel1")).y == Approx(cannon.position.y));
 	CHECK(duel.get("barrel1").heading == Approx(45.0f));
 	CHECK(duel.get("barrel2").heading == Approx(315.0f));
+}
+
+TEST_CASE("cannonhill.xml: a cannon with nothing under it falls to the ground, its barrel with it", "[cannonhill]")
+{
+	Duel duel;
+	Object& cannon = duel.get("cannon1");
+	cannon.position.y -= 40.0f;
+	duel.frames(1);
+	CHECK(duel.middle(duel.get("barrel1")).y == Approx(cannon.position.y).margin(0.5f));
+	for (int i = 0; i < 60 && cannon.position.y + cannon.size.y < 439.5f; ++i) { duel.frames(1); }
+	duel.frames(30);
+	// On the ground again, as by pixels, and still.
+	CHECK(cannon.position.y + cannon.size.y == Approx(440.0f).margin(0.5f));
+	CHECK(std::abs(cannon.velocity.y) < 20.0f);
+	CHECK(duel.middle(duel.get("barrel1")).y == Approx(cannon.position.y).margin(0.5f));
 }
 
 TEST_CASE("cannonhill.xml: the barrel turns from its elevation, kept from level to straight up", "[cannonhill]")
@@ -190,7 +205,7 @@ TEST_CASE("cannonhill.xml: a shell landing by the other cannon wins the point an
 	REQUIRE(duel.state() == "playing");
 	duel.untilAiming();
 	// The second field, its cannons on its own ground, and the turn passed.
-	CHECK(duel.get("cannon1").position.y + duel.get("cannon1").size.y == Approx(470.0f));
+	CHECK(duel.get("cannon1").position.y + duel.get("cannon1").size.y == Approx(470.0f).margin(0.5f));
 	CHECK(turns::number(duel.game, "barrels") == 2.0f);
 	CHECK(duel.table("score1") == 1.0f);
 }

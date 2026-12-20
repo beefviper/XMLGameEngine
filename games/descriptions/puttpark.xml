@@ -27,6 +27,9 @@
   * The holes are scenes. Each takes the first hole's and gives its own
     walls, cup, tee and par; dropping into the cup counts the strokes and
     enters the next, whose condition puts the ball on its tee.
+  * The cup's <hitbox> is the hole less the ball's radius, so it is touched
+    only once the ball's middle is over the hole, and its rule holds only
+    below `drops` speed: a fast ball runs across it, as a real one hops out.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
@@ -41,6 +44,8 @@
     <variable name="charge">120</variable>
     <variable name="most">100</variable>
     <variable name="pace">6</variable>
+    <!-- the most speed a ball can drop into the cup at -->
+    <variable name="drops">160</variable>
     <variable name="still">4.8</variable>
     <variable name="holecount">6</variable>
   </variables>
@@ -144,7 +149,9 @@
               <bounce>0.4</bounce>
               <play sound="cushion" />
             </collision>
+            <!-- in only when slow, its middle over the hole: a fast ball runs across -->
             <collision class="cup">
+              <condition variable="speed"><below>drops</below></condition>
               <play sound="cup" />
               <set who="self" variable="velocity.x">0</set>
               <set who="self" variable="velocity.y">0</set>
@@ -233,7 +240,8 @@
             <object name="cup" class="cup">
               <sprite><circle><radius>8</radius><color>black</color></circle></sprite>
               <position><x>642</x><y>292</y></position>
-              <collisions />
+              <!-- the hole less the ball's radius: touched once the ball's middle is over it -->
+              <collisions><hitbox><circle><radius>3</radius></circle><position><x>5</x><y>5</y></position></hitbox></collisions>
             </object>
             <object name="parshown">
               <sprite><text style="hud"><content>PAR</content><number>par</number></text></sprite>
