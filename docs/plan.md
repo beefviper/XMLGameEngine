@@ -238,6 +238,7 @@ What only eyes, ears or MSVC can check. Whoever lands a change that needs one ad
 - **Backgammon:** the stacks read well, the cursor frames a point, and a hit checker shows on the bar; the computer's turn is easy to follow.
 - **Five Dice:** the dice read well at their size, kept dice turn gold, the card's offers are easy to follow, and the two columns and the computer's turn read well.
 - **Demos:** a title left ten seconds plays its game like a person would, in a window, and any key brings the title back.
+- **Cannon Hill and Putt Park:** a cannon sits still on its hill (it rests within a quarter pixel) and drops into a crater dug under it; Putt Park's cup feels fair, a firm putt running across it.
 - **Computer pacing:** Five Dice's computer (a 0.8 s beat between keys, 0.25 s down the card) and Hold'em's (0.9 s) feel like a person playing.
 - **F11 on each window library:** the whole screen and back, the game fitted with bars, the mouse still right, on SFML, SDL2, raylib, OpenGL, Vulkan, the four Direct3Ds (Win32's part written blind), and xgegui. Under Xvfb only SFML could be seen to change.
 - **The schema's documentation in an editor, not urgent:** hovering a tag in VS Code with the XML extension shows its sentence.
