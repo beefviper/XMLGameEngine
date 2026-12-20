@@ -159,7 +159,8 @@ TEST_CASE("computers: volley.xml's levels are computers with <rules>, played whe
 	// Unpaced: its keys are held as its rules say.
 	CHECK(easy->pauseOr() == 0.0f);
 	CHECK(easy->beatOr() == 0.0f);
-	const Computer* fox = Game{ "descriptions/foxfold.xml" }.computerNamed(Name::of("fox"));
+	const Game foxfold{ "descriptions/foxfold.xml" };
+	const Computer* fox = foxfold.computerNamed(Name::of("fox"));
 	REQUIRE(fox);
 	CHECK_FALSE(fox->rules);
 }
