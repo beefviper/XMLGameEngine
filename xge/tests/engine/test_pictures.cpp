@@ -77,7 +77,7 @@ namespace
 
 	// An L, so every flip and turn of it is different.
 	const std::string kRows = "<row>*..</row><row>*..</row><row>***</row>";
-	const std::string kSvg = "<path>assets/prismsheet.svg</path><x>74</x><y>4</y><width>12</width><height>24</height><hide>backdrop</hide>";
+	const std::string kSvg = "<path>assets/images/prismsheet.svg</path><x>74</x><y>4</y><width>12</width><height>24</height><hide>backdrop</hide>";
 
 	bool samePixels(const Bitmap& a, const Bitmap& b)
 	{
@@ -174,7 +174,7 @@ TEST_CASE("a flip that is not horizontal or vertical is turned away, saying wher
 TEST_CASE("Prism Fall 2's sparks are the sheet's spark turned upside down, to fall", "[pictures][flip][prismfall2]")
 {
 	Game game{ "descriptions/prismfall2.xml" };
-	Pictures sheet({ "<svg><path>assets/prismsheet.svg</path><x>74</x><y>4</y><width>12</width><height>24</height><scale>1.5</scale><hide>backdrop</hide></svg>" });
+	Pictures sheet({ "<svg><path>assets/images/prismsheet.svg</path><x>74</x><y>4</y><width>12</width><height>24</height><scale>1.5</scale><hide>backdrop</hide></svg>" });
 
 	const Object& spark = game.object("spark");
 	CHECK(samePixels(*spark.drawn.bitmap, flipBitmap(*sheet.object(1).drawn.bitmap, false, true)));
@@ -183,11 +183,11 @@ TEST_CASE("Prism Fall 2's sparks are the sheet's spark turned upside down, to fa
 TEST_CASE("an image file is read by the engine", "[pictures]")
 {
 	// Volley's paddle (the tests run in games/).
-	const Bitmap paddle = readPictureFile("assets/paddle.jpg");
+	const Bitmap paddle = readPictureFile("assets/images/paddle.jpg");
 	CHECK(paddle.width == 30);
 	CHECK(paddle.height == 150);
 	CHECK(paddle.rgba.size() == 30u * 150u * 4u);
 	CHECK(paddle.solidAt(15, 75));
 
-	CHECK_THROWS_WITH(readPictureFile("assets/no-such-picture.png"), ContainsSubstring("assets/no-such-picture.png"));
+	CHECK_THROWS_WITH(readPictureFile("assets/images/no-such-picture.png"), ContainsSubstring("assets/images/no-such-picture.png"));
 }

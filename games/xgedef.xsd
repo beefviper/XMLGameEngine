@@ -544,7 +544,7 @@
             <xs:element name="color" type="xs:string" minOccurs="0" />
             <xs:element name="font" type="xs:string" minOccurs="0">
               <xs:annotation>
-                <xs:documentation>a font file (assets/pressstart2p.ttf); left out, the style's, or assets/tuffy.ttf</xs:documentation>
+                <xs:documentation>a font file (assets/fonts/pressstart2p.ttf); left out, the style's, or assets/fonts/tuffy.ttf</xs:documentation>
               </xs:annotation>
             </xs:element>
           </xs:sequence>

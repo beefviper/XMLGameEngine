@@ -99,17 +99,17 @@ set(data_xml
 	"games/descriptions/hailword.xml")
 
 set(data_assets
-	"games/assets/tuffy.ttf"
-	"games/assets/pressstart2p.ttf"
-	"games/assets/pressstart2p-ofl.txt"
-	"games/assets/paddle.jpg"
-	"games/assets/cards.png"
-	"games/assets/prismsheet.svg"
-	"games/assets/beam.mp3"
-	"games/assets/shatter.ogg"
-	"games/assets/crack.wav"
-	"games/assets/gallery.png"
-	"games/assets/gallerytargets.png")
+	"games/assets/fonts/tuffy.ttf"
+	"games/assets/fonts/pressstart2p.ttf"
+	"games/assets/fonts/pressstart2p-ofl.txt"
+	"games/assets/images/paddle.jpg"
+	"games/assets/images/cards.png"
+	"games/assets/images/prismsheet.svg"
+	"games/assets/sounds/beam.mp3"
+	"games/assets/sounds/shatter.ogg"
+	"games/assets/sounds/crack.wav"
+	"games/assets/images/gallery.png"
+	"games/assets/images/gallerytargets.png")
 
 # The stylesheets xgecli --generate runs, a folder per target (generate.cpp).
 # None yet: the earlier four were retired (docs/plan.md, "Retired").

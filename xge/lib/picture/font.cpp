@@ -23,7 +23,7 @@ namespace xge
 {
 	const std::string& textFontFile(const std::string& font)
 	{
-		static const std::string standard{ "assets/tuffy.ttf" };
+		static const std::string standard{ "assets/fonts/tuffy.ttf" };
 		return font.empty() ? standard : font;
 	}
 

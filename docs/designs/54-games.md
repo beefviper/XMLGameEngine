@@ -62,7 +62,7 @@ Lanes are groups inside one `lanes` group that gives the `<wrap />`; each lays i
 ### Prism Fall
 
 - **An original game of the kind**, drawn and sounded for this project. The fleet shooter first written here copied a copyrighted arcade game; it, its sprite-sheet twin and its art were taken out, and the tests moved onto Prism Fall. Each game still copying one goes the same way as it is replaced.
-- One group of 9 columns and 4 rows of shards, rows changing the pictures and the worth. Prism Fall 2 is the same game drawn from its own SVG sheet, `assets/prismsheet.svg`.
+- One group of 9 columns and 4 rows of shards, rows changing the pictures and the worth. Prism Fall 2 is the same game drawn from its own SVG sheet, `assets/images/prismsheet.svg`.
 - Tests about the engine rather than a game load a frozen fleet, `fleet_fixture.h`.
 - Making the shot thin showed `<fire>` placed its left edge at the shooter's middle; now centred.
 - **The drift speeds up** with one condition: a count of shards at most `pace.next` sets the group's speed times 1.25 and halves `next`.

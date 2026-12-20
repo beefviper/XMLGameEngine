@@ -212,7 +212,7 @@ TEST_CASE("a picture's size is the game's own, and the null window opens nothing
 	CHECK(drawn.width > 0);
 
 	// An image file by its pixels (the tests run in games/).
-	const Vector2f image = measured([](Picture& picture) { picture.kind = ShapeKind::Image; static Resources resources; picture.image = resources.pictureFile("assets/paddle.jpg"); });
+	const Vector2f image = measured([](Picture& picture) { picture.kind = ShapeKind::Image; static Resources resources; picture.image = resources.pictureFile("assets/images/paddle.jpg"); });
 	CHECK(image.x == 30.0f);
 	CHECK(image.y == 150.0f);
 

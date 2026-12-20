@@ -142,18 +142,18 @@ TEST_CASE("a bitmap takes the scale and colors it leaves out from its style", "[
 TEST_CASE("a text's font file is its own <font>, its style's, or the standard one", "[text]")
 {
 	auto backend = GENERATE(XmlBackend::Xerces, XmlBackend::TinyXml2);
-	const std::string styles = "<styles><style name=\"arcade\"><size>8</size><font>assets/pressstart2p.ttf</font></style>"
+	const std::string styles = "<styles><style name=\"arcade\"><size>8</size><font>assets/fonts/pressstart2p.ttf</font></style>"
 		"<style name=\"plain\"><size>20</size></style></styles>";
 	Game game = load(
 		"<object name=\"styled\"><sprite><text style=\"arcade\"><content>HI</content></text></sprite><position><x>0</x><y>0</y></position></object>"
-		"<object name=\"own\"><sprite><text style=\"arcade\"><content>HI</content><font>assets/other.ttf</font></text></sprite><position><x>0</x><y>0</y></position></object>"
+		"<object name=\"own\"><sprite><text style=\"arcade\"><content>HI</content><font>assets/fonts/other.ttf</font></text></sprite><position><x>0</x><y>0</y></position></object>"
 		"<object name=\"standard\"><sprite><text style=\"plain\"><content>HI</content></text></sprite><position><x>0</x><y>0</y></position></object>",
 		styles, backend);
 
-	CHECK(textFontFile(game.object("styled").drawn.picture->font) == "assets/pressstart2p.ttf");
-	CHECK(textFontFile(game.object("own").drawn.picture->font) == "assets/other.ttf");
+	CHECK(textFontFile(game.object("styled").drawn.picture->font) == "assets/fonts/pressstart2p.ttf");
+	CHECK(textFontFile(game.object("own").drawn.picture->font) == "assets/fonts/other.ttf");
 	CHECK(game.object("standard").drawn.picture->font.empty());
-	CHECK(textFontFile(game.object("standard").drawn.picture->font) == "assets/tuffy.ttf");
+	CHECK(textFontFile(game.object("standard").drawn.picture->font) == "assets/fonts/tuffy.ttf");
 }
 
 TEST_CASE("<become style> puts another style's colors on an object's bitmaps, and a reset the first", "[text]")

@@ -62,7 +62,7 @@ TEST_CASE("a text drawn at twice the scale has twice the pixels and the same gam
 
 	// A pixel font at its own multiple doubles exactly.
 	Object score = text("SCORE", 16);
-	score.drawn.picture.edit().font = heldNames.of("assets/pressstart2p.ttf");
+	score.drawn.picture.edit().font = heldNames.of("assets/fonts/pressstart2p.ttf");
 	CHECK(shownAt(score, 2.0f).width == 2 * shownAt(score, 1.0f).width);
 }
 

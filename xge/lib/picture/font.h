@@ -14,7 +14,7 @@
 namespace xge
 {
 	// The font file a text is drawn with: the one its <font> (or its
-	// style's) names (Picture::font), else assets/tuffy.ttf. Relative to
+	// style's) names (Picture::font), else assets/fonts/tuffy.ttf. Relative to
 	// the games folder, the working directory.
 	const std::string& textFontFile(const std::string& font);
 

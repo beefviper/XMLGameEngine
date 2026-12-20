@@ -259,7 +259,7 @@ A style is a named look taken by `<text style="...">` or `<bitmap style="...">`.
 
 ```xml
 <styles>
-  <style name="banner"><size>64</size><color>red</color><font>assets/pressstart2p.ttf</font></style>
+  <style name="banner"><size>64</size><color>red</color><font>assets/fonts/pressstart2p.ttf</font></style>
   <style name="keeper">
     <scale>3</scale>
     <color>red</color>              <!-- the * pixels -->
@@ -273,7 +273,7 @@ A style is a named look taken by `<text style="...">` or `<bitmap style="...">`.
 | `<size>` | text | a value, worked out with the game's names |
 | `<scale>` | bitmap | pixels per character |
 | `<color>`, `<color char="x">` | text takes the plain one; a bitmap all | colours |
-| `<font>` | text | a font file under the games folder. Default `assets/tuffy.ttf`; `assets/pressstart2p.ttf` is 8 by 8 at size 8 (use multiples of 8), under the SIL OFL in `pressstart2p-ofl.txt` |
+| `<font>` | text | a font file under the games folder. Default `assets/fonts/tuffy.ttf`; `assets/fonts/pressstart2p.ttf` is 8 by 8 at size 8 (use multiples of 8), under the SIL OFL in `pressstart2p-ofl.txt` |
 
 A `style=` naming no style, or a text left with no size, stops the load. The games name styles by role: `banner`, `prompt`, `help`, `keys`, `hud`.
 

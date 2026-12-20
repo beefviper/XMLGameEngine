@@ -7,7 +7,7 @@
   Prism Fall (prismfall.xml), drawn from an SVG sprite sheet instead of rows
   of text: the same game, the same keys.
 
-  assets/prismsheet.svg is a sheet of 32 by 32 unit cells, six across and
+  assets/images/prismsheet.svg is a sheet of 32 by 32 unit cells, six across and
   four down, with the frames of each picture running left to right
   (column, row):
 
@@ -56,7 +56,7 @@
     <object name="beam" class="beam">
       <sprite>
         <svg>
-          <path>assets/prismsheet.svg</path>
+          <path>assets/images/prismsheet.svg</path>
           <x>46</x><y>4</y><width>4</width><height>24</height>
           <scale>beamzoom</scale>
           <hide>backdrop</hide>
@@ -77,7 +77,7 @@
     <object name="spark" class="spark">
       <sprite>
         <svg>
-          <path>assets/prismsheet.svg</path>
+          <path>assets/images/prismsheet.svg</path>
           <x>74</x><y>4</y><width>12</width><height>24</height>
           <scale>beamzoom</scale>
           <hide>backdrop</hide>
@@ -98,7 +98,7 @@
     <object name="flash" class="flash">
       <sprite name="a">
         <svg>
-          <path>assets/prismsheet.svg</path>
+          <path>assets/images/prismsheet.svg</path>
           <x>2</x><y>34</y><width>28</width><height>28</height>
           <scale>zoom</scale>
           <hide>backdrop</hide>
@@ -106,7 +106,7 @@
       </sprite>
       <sprite name="b">
         <svg>
-          <path>assets/prismsheet.svg</path>
+          <path>assets/images/prismsheet.svg</path>
           <x>34</x><y>34</y><width>28</width><height>28</height>
           <scale>zoom</scale>
           <hide>backdrop</hide>
@@ -114,7 +114,7 @@
       </sprite>
       <sprite name="c">
         <svg>
-          <path>assets/prismsheet.svg</path>
+          <path>assets/images/prismsheet.svg</path>
           <x>66</x><y>34</y><width>28</width><height>28</height>
           <scale>zoom</scale>
           <hide>backdrop</hide>
@@ -122,7 +122,7 @@
       </sprite>
       <sprite name="d">
         <svg>
-          <path>assets/prismsheet.svg</path>
+          <path>assets/images/prismsheet.svg</path>
           <x>98</x><y>34</y><width>28</width><height>28</height>
           <scale>zoom</scale>
           <hide>backdrop</hide>
@@ -148,7 +148,7 @@
       <object name="lens">
         <sprite>
           <svg>
-            <path>assets/prismsheet.svg</path>
+            <path>assets/images/prismsheet.svg</path>
             <x>2</x><y>2</y><width>28</width><height>23</height>
             <scale>zoom</scale>
             <hide>backdrop</hide>
@@ -243,7 +243,7 @@
         <object name="comet" class="comet">
           <sprite name="a">
             <svg>
-              <path>assets/prismsheet.svg</path>
+              <path>assets/images/prismsheet.svg</path>
               <x>97</x><y>9</y><width>30</width><height>14</height>
               <scale>zoom</scale>
               <hide>backdrop</hide>
@@ -251,7 +251,7 @@
           </sprite>
           <sprite name="b">
             <svg>
-              <path>assets/prismsheet.svg</path>
+              <path>assets/images/prismsheet.svg</path>
               <x>129</x><y>9</y><width>30</width><height>14</height>
               <scale>zoom</scale>
               <hide>backdrop</hide>
@@ -259,7 +259,7 @@
           </sprite>
           <sprite name="c">
             <svg>
-              <path>assets/prismsheet.svg</path>
+              <path>assets/images/prismsheet.svg</path>
               <x>161</x><y>9</y><width>30</width><height>14</height>
               <scale>zoom</scale>
               <hide>backdrop</hide>
@@ -291,7 +291,7 @@
           <padding><x>gap</x><y>gap</y></padding>
           <sprite name="a">
             <svg>
-              <path>assets/prismsheet.svg</path>
+              <path>assets/images/prismsheet.svg</path>
               <x>2</x><y>66</y><width>28</width><height>28</height>
               <scale>zoom</scale>
               <hide>backdrop</hide>
@@ -299,7 +299,7 @@
           </sprite>
           <sprite name="b">
             <svg>
-              <path>assets/prismsheet.svg</path>
+              <path>assets/images/prismsheet.svg</path>
               <x>34</x><y>66</y><width>28</width><height>28</height>
               <scale>zoom</scale>
               <hide>backdrop</hide>
@@ -307,7 +307,7 @@
           </sprite>
           <sprite name="c">
             <svg>
-              <path>assets/prismsheet.svg</path>
+              <path>assets/images/prismsheet.svg</path>
               <x>66</x><y>66</y><width>28</width><height>28</height>
               <scale>zoom</scale>
               <hide>backdrop</hide>
@@ -441,7 +441,7 @@
         <object name="shatter">
           <sprite name="a">
             <svg>
-              <path>assets/prismsheet.svg</path>
+              <path>assets/images/prismsheet.svg</path>
               <x>2</x><y>34</y><width>28</width><height>28</height>
               <scale>zoom</scale>
               <hide>backdrop</hide>
@@ -449,7 +449,7 @@
           </sprite>
           <sprite name="b">
             <svg>
-              <path>assets/prismsheet.svg</path>
+              <path>assets/images/prismsheet.svg</path>
               <x>34</x><y>34</y><width>28</width><height>28</height>
               <scale>zoom</scale>
               <hide>backdrop</hide>
@@ -457,7 +457,7 @@
           </sprite>
           <sprite name="c">
             <svg>
-              <path>assets/prismsheet.svg</path>
+              <path>assets/images/prismsheet.svg</path>
               <x>66</x><y>34</y><width>28</width><height>28</height>
               <scale>zoom</scale>
               <hide>backdrop</hide>
@@ -465,7 +465,7 @@
           </sprite>
           <sprite name="d">
             <svg>
-              <path>assets/prismsheet.svg</path>
+              <path>assets/images/prismsheet.svg</path>
               <x>98</x><y>34</y><width>28</width><height>28</height>
               <scale>zoom</scale>
               <hide>backdrop</hide>
@@ -517,9 +517,9 @@
   </states>
   <sounds>
     <!-- recordings: the beam an MP3, a shard shattering an Ogg Vorbis, the lens blown up a WAV -->
-    <sound name="beam"><volume>0.3</volume><path>assets/beam.mp3</path></sound>
-    <sound name="shatter"><volume>0.4</volume><path>assets/shatter.ogg</path></sound>
-    <sound name="crack"><volume>0.6</volume><path>assets/crack.wav</path></sound>
+    <sound name="beam"><volume>0.3</volume><path>assets/sounds/beam.mp3</path></sound>
+    <sound name="shatter"><volume>0.4</volume><path>assets/sounds/shatter.ogg</path></sound>
+    <sound name="crack"><volume>0.6</volume><path>assets/sounds/crack.wav</path></sound>
     <!-- the comet's whoosh as it comes on -->
     <sound name="comet" wave="sine">
       <volume>0.15</volume>

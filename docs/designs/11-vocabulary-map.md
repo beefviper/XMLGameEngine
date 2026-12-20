@@ -67,5 +67,5 @@ How often a word is used says little about its worth, with some fifty games writ
 | `pull`, `seek` | kept apart: a pull adds speed toward the nearest (a gravity well), a seek turns at the same speed (a homing missile) |
 | `shift object` | kept: moves where something is by an amount; `move` sets a held velocity |
 | `slow class` | kept: one walker slowed on a tile; a `surface` holds back everything gripping it |
-| `image` | kept: a picture file (a still background); `assets/paddle.jpg` serves its tests |
+| `image` | kept: a picture file (a still background); `assets/images/paddle.jpg` serves its tests |
 | `absolute`, `negate`, `floor`, `remainder`, `odd`, `margin`, `gap`, `rise`, `near` | kept: each the pair or the inverse of a word in use, or a setting with a default |

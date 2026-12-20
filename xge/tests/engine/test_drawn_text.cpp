@@ -18,8 +18,8 @@ using namespace xge;
 namespace
 {
 	const Color white{ 255, 255, 255, 255 };
-	const std::string pixelFont{ "assets/pressstart2p.ttf" };
-	const std::string smoothFont{ "assets/tuffy.ttf" };
+	const std::string pixelFont{ "assets/fonts/pressstart2p.ttf" };
+	const std::string smoothFont{ "assets/fonts/tuffy.ttf" };
 
 	int columnsInked(const Bitmap& bitmap, int x)
 	{
@@ -93,7 +93,7 @@ TEST_CASE("a text of lines is a line height apart, and an empty one is nothing",
 
 TEST_CASE("a font file that is missing draws in the built-in font", "[text]")
 {
-	const Bitmap missing = drawText("HI", 16, white, "assets/no-such-font.ttf");
+	const Bitmap missing = drawText("HI", 16, white, "assets/fonts/no-such-font.ttf");
 	const Bitmap builtin = rasterizeText("HI", 16, white);
 	CHECK(missing.width == builtin.width);
 	CHECK(missing.rgba == builtin.rgba);

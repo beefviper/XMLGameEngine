@@ -49,7 +49,7 @@ xgecli crumbs --frames 600 --keys start.xml --picture crumbs.png  # draw the las
 **Finding the game.** In order: as given; its file name in the working directory; `descriptions/` of the **games folder**.
 
 - The games folder is the first folder holding both `descriptions/` and `assets/`, looked for in the working directory, the program's folder and the folder above, each itself and then its `games/`.
-- The program then makes the games folder its working directory, so it runs from anywhere and asset paths (`assets/paddle.jpg`) are relative to it (`engine/folder.h`).
+- The program then makes the games folder its working directory, so it runs from anywhere and asset paths (`assets/images/paddle.jpg`) are relative to it (`engine/folder.h`).
 
 **Output.** It prints the file, window, XML and sound library it chose, one a line. A game that will not load (schema, an expression, a name it does not have) prints a message saying where, and exits.
 
@@ -106,7 +106,7 @@ A target is a folder in `games/generators/` holding a `generate.xsl`, run by lib
   <file path="source/volley.cpp" />          <!-- written by the stylesheet -->
   <engine path="engine/x.h" from="lib/x.h" /> <!-- copied from the engine's xge/ folder -->
   <license path="LICENSE" from="LICENSE" />   <!-- the repository's licence -->
-  <asset path="assets/paddle.png" />          <!-- copied from games/, a font's licence with it -->
+  <asset path="assets/images/paddle.png" />          <!-- copied from games/, a font's licence with it -->
 </generated>
 ```
 

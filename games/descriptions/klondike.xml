@@ -276,7 +276,7 @@
   </sounds>
   <!-- the card sheet: a row for each suit, a column for each rank, then a row of backs -->
   <pictures>
-    <sheet name="cards"><path>assets/cards.png</path><columns>13</columns><rows>5</rows></sheet>
+    <sheet name="cards"><path>assets/images/cards.png</path><columns>13</columns><rows>5</rows></sheet>
     <drawing name="handfree">
       <line><from><x>1</x><y>1</y></from><to><x><add><value>cardwidth</value><value>5</value></add></x><y>1</y></to><color>yellow</color><thickness>3</thickness></line>
       <line><from><x><add><value>cardwidth</value><value>5</value></add></x><y>1</y></from><to><x><add><value>cardwidth</value><value>5</value></add></x><y><add><value>cardheight</value><value>5</value></add></y></to><color>yellow</color><thickness>3</thickness></line>

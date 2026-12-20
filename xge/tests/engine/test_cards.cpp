@@ -405,8 +405,8 @@ namespace
 				"<window name=\"sheets\"><width>800</width><height>600</height><background>black</background></window>"
 				"<variables><variable name=\"unused\">0</variable></variables>"
 				"<states><state name=\"playing\"><objects>" << objects << "</objects><inputs><input><button>escape</button><pop /></input></inputs></state></states>"
-				"<pictures><sheet name=\"cards\"><path>assets/cards.png</path><columns>13</columns><rows>5</rows></sheet>"
-				"<sheet name=\"sized\"><path>assets/cards.png</path><cell><width>192</width><height>280</height></cell></sheet>" << sheets << "</pictures></game>";
+				"<pictures><sheet name=\"cards\"><path>assets/images/cards.png</path><columns>13</columns><rows>5</rows></sheet>"
+				"<sheet name=\"sized\"><path>assets/images/cards.png</path><cell><width>192</width><height>280</height></cell></sheet>" << sheets << "</pictures></game>";
 		}
 		~SheetGame() { std::error_code ignored; std::filesystem::remove(path, ignored); }
 	};
@@ -616,7 +616,7 @@ TEST_CASE("sheets: a cell off the grid and a sheet not there stop the load", "[c
 	}
 	{
 		SheetGame sheet("<object name=\"lost\"><sprite><cell sheet=\"missing\" /></sprite>" + at + "</object>",
-			"<sheet name=\"missing\"><path>assets/nothing.png</path><columns>1</columns><rows>1</rows></sheet>");
+			"<sheet name=\"missing\"><path>assets/images/nothing.png</path><columns>1</columns><rows>1</rows></sheet>");
 		CHECK_THROWS(Played(sheet.path));
 	}
 }

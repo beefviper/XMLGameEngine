@@ -107,7 +107,7 @@ A bitmap is written once, by name, in the game's `<pictures>` at the bottom of t
 ```xml
 <sprite>
   <svg>
-    <path>assets/prismsheet.svg</path>
+    <path>assets/images/prismsheet.svg</path>
     <x>96</x> <y>64</y> <width>32</width> <height>32</height>
     <scale>2</scale>
     <hide>backdrop</hide>
@@ -125,9 +125,9 @@ One picture holding many: sprites, animation frames and a pack's cards are cut f
 
 ```xml
 <pictures>
-  <sheet name="cards"><path>assets/cards.png</path><columns>13</columns><rows>5</rows></sheet>
+  <sheet name="cards"><path>assets/images/cards.png</path><columns>13</columns><rows>5</rows></sheet>
   <sheet name="hero">
-    <path>assets/hero.png</path>
+    <path>assets/images/hero.png</path>
     <cell><width>32</width><height>32</height></cell>
     <margin>2</margin><gap>4</gap>                           <!-- 0 when left out -->
   </sheet>
@@ -167,7 +167,7 @@ A `<text>` is pieces, in any order, then `<size>`, `<color>` and `<font>` (or a 
 - Several lines on a screen are a [group in rows](objects.md#lines-of-text), one text style for all.
 - In a group, a piece naming the group's own variable (`table.score` in the group `table`) shows each member's own.
 - A text whose look or width changes is measured again, so a centred one stays centred.
-- Drawn by the engine with the style's font, else `assets/tuffy.ttf`, the same in every window: `<size>` is pixels to the em, edges are smoothed, and a text's size is the box its ink covers (spaces at the ends counted). A pixel font such as Press Start 2P at multiples of 8 stays sharp. If a font file is missing, the engine says so once and uses the built-in 8 by 8 font.
+- Drawn by the engine with the style's font, else `assets/fonts/tuffy.ttf`, the same in every window: `<size>` is pixels to the em, edges are smoothed, and a text's size is the box its ink covers (spaces at the ends counted). A pixel font such as Press Start 2P at multiples of 8 stays sharp. If a font file is missing, the engine says so once and uses the built-in 8 by 8 font.
 
 ## Animation
 

@@ -43,10 +43,10 @@
     <variable name="fruitworth">100</variable>
   </variables>
   <styles>
-    <style name="banner"><size>32</size><color>gold</color><font>assets/pressstart2p.ttf</font></style>
-    <style name="prompt"><size>16</size><font>assets/pressstart2p.ttf</font></style>
-    <style name="help"><size>8</size><color>lightgrey</color><font>assets/pressstart2p.ttf</font></style>
-    <style name="hud"><size>16</size><font>assets/pressstart2p.ttf</font></style>
+    <style name="banner"><size>32</size><color>gold</color><font>assets/fonts/pressstart2p.ttf</font></style>
+    <style name="prompt"><size>16</size><font>assets/fonts/pressstart2p.ttf</font></style>
+    <style name="help"><size>8</size><color>lightgrey</color><font>assets/fonts/pressstart2p.ttf</font></style>
+    <style name="hud"><size>16</size><font>assets/fonts/pressstart2p.ttf</font></style>
   </styles>
   <objects>
     <!-- a rope: hanging from its top, swaying; only its knot touches -->

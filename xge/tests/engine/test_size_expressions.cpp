@@ -110,7 +110,7 @@ namespace
     <state name="playing">
       <objects>
         <object name="paddle1">
-          <sprite><image><path>assets/paddle.jpg</path></image></sprite>
+          <sprite><image><path>assets/images/paddle.jpg</path></image></sprite>
           <position><x>0</x><y>0</y></position>
           <variables><variable name="score">0</variable></variables>
         </object>

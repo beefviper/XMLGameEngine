@@ -86,8 +86,8 @@
     <variable name="ground">208</variable>
   </variables>
   <styles>
-    <style name="banner"><size>16</size><color>orange</color><font>assets/pressstart2p.ttf</font></style>
-    <style name="text"><size>8</size><font>assets/pressstart2p.ttf</font></style>
+    <style name="banner"><size>16</size><color>orange</color><font>assets/fonts/pressstart2p.ttf</font></style>
+    <style name="text"><size>8</size><font>assets/fonts/pressstart2p.ttf</font></style>
     <style name="keeper">
       <color char="r">cyan</color>
       <color char="b">grey</color>

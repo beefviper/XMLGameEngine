@@ -75,10 +75,10 @@
     <variable name="goal">3</variable>
   </variables>
   <styles>
-    <style name="banner"><size>48</size><color>gold</color><font>assets/pressstart2p.ttf</font></style>
-    <style name="prompt"><size>24</size><font>assets/pressstart2p.ttf</font></style>
-    <style name="help"><size>16</size><font>assets/pressstart2p.ttf</font></style>
-    <style name="hud"><size>24</size><font>assets/pressstart2p.ttf</font></style>
+    <style name="banner"><size>48</size><color>gold</color><font>assets/fonts/pressstart2p.ttf</font></style>
+    <style name="prompt"><size>24</size><font>assets/fonts/pressstart2p.ttf</font></style>
+    <style name="help"><size>16</size><font>assets/fonts/pressstart2p.ttf</font></style>
+    <style name="hud"><size>24</size><font>assets/fonts/pressstart2p.ttf</font></style>
     <style name="rubber">
       <scale>2</scale>
       <color>darkgrey</color>

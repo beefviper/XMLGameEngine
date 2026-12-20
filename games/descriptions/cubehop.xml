@@ -64,8 +64,8 @@
     <variable name="height">10</variable>
   </variables>
   <styles>
-    <style name="banner"><size>16</size><color>green</color><font>assets/pressstart2p.ttf</font></style>
-    <style name="text"><size>8</size><color>white</color><font>assets/pressstart2p.ttf</font></style>
+    <style name="banner"><size>16</size><color>green</color><font>assets/fonts/pressstart2p.ttf</font></style>
+    <style name="text"><size>8</size><color>white</color><font>assets/fonts/pressstart2p.ttf</font></style>
     <style name="pip">
       <color char="g">gold</color>
       <color char="d">orange</color>

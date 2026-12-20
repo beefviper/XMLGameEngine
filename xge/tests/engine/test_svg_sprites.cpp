@@ -760,7 +760,7 @@ TEST_CASE("both schema checkers turn away the same mistakes in an svg", "[svg][s
 	};
 
 	const Mistake mistakes[] = {
-		{ "an svg with no path", "<path>assets/prismsheet.svg</path>", "", "path" },
+		{ "an svg with no path", "<path>assets/images/prismsheet.svg</path>", "", "path" },
 		{ "an svg whose scale comes before its part", "<x>2</x><y>2</y><width>28</width><height>23</height>", "<scale>zoom</scale><x>2</x><y>2</y><width>28</width><height>23</height>", "<x>" },
 		{ "an svg with a tag it does not have", "<hide>backdrop</hide>", "<opacity>1</opacity>", "opacity" },
 		{ "an svg hiding nothing by name", "<hide>backdrop</hide>", "<hide><x>1</x></hide>", "x" },

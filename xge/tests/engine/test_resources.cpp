@@ -41,24 +41,24 @@ namespace
 TEST_CASE("a picture file is read once, whoever asks for it", "[resources]")
 {
 	Resources resources;
-	const PictureId paddle = resources.pictureFile("assets/paddle.jpg");
+	const PictureId paddle = resources.pictureFile("assets/images/paddle.jpg");
 	CHECK(paddle);
-	CHECK(resources.pictureFile("assets/paddle.jpg") == paddle);
+	CHECK(resources.pictureFile("assets/images/paddle.jpg") == paddle);
 	CHECK(resources.pictureCount() == 1);
 	CHECK(resources.bitmap(paddle).width == 30);
 	CHECK(resources.pictureBytes() == 30u * 150u * 4u);
 
-	const PictureId ball = resources.pictureFile("assets/cards.png");
+	const PictureId ball = resources.pictureFile("assets/images/cards.png");
 	CHECK(ball != paddle);
 	CHECK(resources.pictureCount() == 2);
 
-	CHECK_THROWS_WITH(resources.pictureFile("assets/no-such-picture.png"), ContainsSubstring("assets/no-such-picture.png"));
+	CHECK_THROWS_WITH(resources.pictureFile("assets/images/no-such-picture.png"), ContainsSubstring("assets/images/no-such-picture.png"));
 	CHECK(resources.pictureCount() == 2);
 }
 
 TEST_CASE("objects showing one image file share one picture, and a flip is another", "[resources]")
 {
-	const std::string image = "<image><path>assets/paddle.jpg</path></image>";
+	const std::string image = "<image><path>assets/images/paddle.jpg</path></image>";
 	{
 		played::Scratch game{ alike(20, image), "" };
 		played::Played play{ game.path };
@@ -66,7 +66,7 @@ TEST_CASE("objects showing one image file share one picture, and a flip is anoth
 		CHECK(play.get("thing0").drawn.picture->image == play.get("thing19").drawn.picture->image);
 	}
 	{
-		played::Scratch game{ alike(20, image, "<image><path>assets/paddle.jpg</path><flip>horizontal</flip></image>", 1), "" };
+		played::Scratch game{ alike(20, image, "<image><path>assets/images/paddle.jpg</path><flip>horizontal</flip></image>", 1), "" };
 		played::Played play{ game.path };
 		CHECK(play.game.resources().pictureCount() == 2);
 		const PictureId flipped = play.get("thing0").drawn.picture->image;
@@ -181,7 +181,7 @@ TEST_CASE("a sheet is opened once to cut its cells, and let go once the game has
 	Resources resources;
 	Sheet cards;
 	cards.name = "cards";
-	cards.path = "assets/cards.png";
+	cards.path = "assets/images/cards.png";
 	cards.columns = 13;
 	cards.rows = 5;
 	const SheetPicture& opened = resources.sheet(cards);

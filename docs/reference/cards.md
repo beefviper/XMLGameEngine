@@ -94,7 +94,7 @@ There are no card words as such. A pack is a `<group>`, a pile is anything that 
 - Live **`held`** is how many a holder holds (`cards` as well), and more below: `points`, `calling`, `called`, `pattern`, `strength`, `odds`, `lead`, `winner`, `opener`, `selected`, `tricks`, `deadwood`. `<condition object="foundations" variable="cards" total="sum"><atleast>52</atleast></condition>` is Klondike's win.
 - **Covering.** A holder's top card can be picked only while no card of a later holder overlaps it. Holders that only touch are never covered.
 - **Drawing order.** Cards are drawn above everything, in their holders' order, held cards above them and the picker above all.
-- **`games/assets/cards.png`** is the shared [sheet](pictures.md#sheets): 2496 by 1400, cells of 192 by 280 (twice a 96 by 140 card), the four suits in the order spades, hearts, clubs, diamonds, ranks A to K, and a row of eight backs (blue, red, green, black and gold, purple, then blue, red and green lattices; column 2 of row 5 is the red).
+- **`games/assets/images/cards.png`** is the shared [sheet](pictures.md#sheets): 2496 by 1400, cells of 192 by 280 (twice a 96 by 140 card), the four suits in the order spades, hearts, clubs, diamonds, ranks A to K, and a row of eight backs (blue, red, green, black and gold, purple, then blue, red and green lattices; column 2 of row 5 is the red).
   - All eight card games use it.
   - **To change the cards' look**, replace the file with another of the same layout at any size.
 

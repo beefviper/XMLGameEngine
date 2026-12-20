@@ -774,7 +774,7 @@ TEST_CASE("a decay the game cannot use is turned away when it loads, saying wher
 	fails("<sounds><sound name=\"s\"><decay>11</decay><note pitch=\"A4\">0.1</note></sound></sounds>", "<decay> is 11 seconds");
 	fails("<sounds><sound name=\"s\"><note pitch=\"A4\">0.1</note><decay>0.5</decay></sound></sounds>", "sound[1]: unexpected element <decay>");
 	fails("<sounds><sound name=\"s\"><part><note pitch=\"A4\">0.1</note><decay>0.5</decay></part></sound></sounds>", "sound[1]/part[1]: unexpected element <decay>");
-	fails("<sounds><sound name=\"s\"><decay>0.5</decay><path>assets/none.wav</path></sound></sounds>", "has no <decay>");
+	fails("<sounds><sound name=\"s\"><decay>0.5</decay><path>assets/sounds/none.wav</path></sound></sounds>", "has no <decay>");
 }
 
 TEST_CASE("Pinball: a bumper rings like a bell, loud when struck and dying away", "[sound][decay][pinball]")
@@ -1118,10 +1118,10 @@ TEST_CASE("an MP3 and an Ogg Vorbis file are read like a WAV, picked by the file
 {
 	// Prism Fall 2's three recordings: the lens blown up (1.1 s), the beam
 	// (0.14 s, an MP3 adding a little silence), a shard shattering (0.45 s).
-	const std::vector<std::int16_t> crack = readSoundFile("assets/crack.wav");
-	const std::vector<std::int16_t> beam = readSoundFile("assets/beam.mp3");
-	const std::vector<std::int16_t> shatter = readSoundFile("assets/shatter.ogg");
-	CHECK(crack == readWave("assets/crack.wav"));
+	const std::vector<std::int16_t> crack = readSoundFile("assets/sounds/crack.wav");
+	const std::vector<std::int16_t> beam = readSoundFile("assets/sounds/beam.mp3");
+	const std::vector<std::int16_t> shatter = readSoundFile("assets/sounds/shatter.ogg");
+	CHECK(crack == readWave("assets/sounds/crack.wav"));
 	CHECK(secondsOf(crack) == Catch::Approx(1.1).margin(0.01));
 	CHECK(secondsOf(beam) == Catch::Approx(0.14).margin(0.06));
 	CHECK(secondsOf(shatter) == Catch::Approx(0.45).margin(0.02));
@@ -1131,7 +1131,7 @@ TEST_CASE("an MP3 and an Ogg Vorbis file are read like a WAV, picked by the file
 	SECTION("the ending in any case")
 	{
 		const ScratchFile upper{ scratchName("descriptions/shout.OGG") };
-		std::filesystem::copy_file("assets/shatter.ogg", upper.path, std::filesystem::copy_options::overwrite_existing);
+		std::filesystem::copy_file("assets/sounds/shatter.ogg", upper.path, std::filesystem::copy_options::overwrite_existing);
 		CHECK(readSoundFile(upper.path) == shatter);
 	}
 	SECTION("refused, naming the file and why")
@@ -1142,8 +1142,8 @@ TEST_CASE("an MP3 and an Ogg Vorbis file are read like a WAV, picked by the file
 		const ScratchFile notOgg{ scratchName("descriptions/notogg.ogg") };
 		std::ofstream(notOgg.path) << "<game />";
 		CHECK_THROWS_WITH(readSoundFile(notOgg.path), ContainsSubstring("notogg_scratch") && ContainsSubstring("is not an Ogg Vorbis file"));
-		CHECK_THROWS_WITH(readSoundFile("assets/cards.png"), ContainsSubstring("cards.png") && ContainsSubstring("is not a .wav, .mp3 or .ogg file"));
-		CHECK_THROWS_WITH(readSoundFile("assets/none.mp3"), ContainsSubstring("cannot be opened"));
+		CHECK_THROWS_WITH(readSoundFile("assets/images/cards.png"), ContainsSubstring("cards.png") && ContainsSubstring("is not a .wav, .mp3 or .ogg file"));
+		CHECK_THROWS_WITH(readSoundFile("assets/sounds/none.mp3"), ContainsSubstring("cannot be opened"));
 	}
 }
 
@@ -1157,9 +1157,9 @@ TEST_CASE("prismfall2.xml's beam, shatter and crack are recordings, one of each 
 		REQUIRE(found != sounds.end());
 		return *found;
 	};
-	CHECK(named("beam").path == "assets/beam.mp3");
-	CHECK(named("shatter").path == "assets/shatter.ogg");
-	CHECK(named("crack").path == "assets/crack.wav");
+	CHECK(named("beam").path == "assets/sounds/beam.mp3");
+	CHECK(named("shatter").path == "assets/sounds/shatter.ogg");
+	CHECK(named("crack").path == "assets/sounds/crack.wav");
 	for (const char* name : { "beam", "shatter", "crack" }) { CHECK_FALSE(samplesOf(named(name)).empty()); }
 	CHECK(named("comet").path.empty());
 	CHECK_FALSE(named("comet").notes.empty());

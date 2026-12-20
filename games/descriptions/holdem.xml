@@ -569,6 +569,6 @@
   </sounds>
   <!-- the card sheet: a row for each suit, a column for each rank, then a row of backs -->
   <pictures>
-    <sheet name="cards"><path>assets/cards.png</path><columns>13</columns><rows>5</rows></sheet>
+    <sheet name="cards"><path>assets/images/cards.png</path><columns>13</columns><rows>5</rows></sheet>
   </pictures>
 </game>

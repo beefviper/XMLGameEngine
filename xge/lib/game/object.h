@@ -333,7 +333,7 @@ namespace xge
 
 		std::string flip;            // image: "", "horizontal" or "vertical"
 		std::string color;           // "" means white (or the style's)
-		std::string font;            // text: a font file; "" means the style's, or assets/tuffy.ttf
+		std::string font;            // text: a font file; "" means the style's, or assets/fonts/tuffy.ttf
 
 		// text and bitmap: style="...", a <style> of the game's <styles>,
 		// which gives what the sprite leaves out (see applyStyles).

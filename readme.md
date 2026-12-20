@@ -86,7 +86,7 @@ It is built on these, each found through vcpkg or the system, or fetched and bui
 
 raylib, SDL2, OpenGL, Vulkan, Direct3D 9, 10, 11 and 12 (on Windows), TinyXML2, PugiXML and RapidXML can be built in as well.
 
-The fonts in `games/assets/` keep their own licences: Tuffy is public domain, and Press Start 2P is under the SIL Open Font License (`pressstart2p-ofl.txt` beside it). The recordings there (`crack.wav`, `beam.mp3`, `shatter.ogg`) were made for this project and are under its licence.
+The fonts in `games/assets/fonts/` keep their own licences: Tuffy is public domain, and Press Start 2P is under the SIL Open Font License (`pressstart2p-ofl.txt` beside it). The recordings in `games/assets/sounds/` (`crack.wav`, `beam.mp3`, `shatter.ogg`) were made for this project and are under its licence.
 
 ## Documentation
 

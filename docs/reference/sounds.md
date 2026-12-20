@@ -45,9 +45,9 @@ Sounds are written as notes, the bleeps and tunes of an 8-bit sound chip, or are
 ## Recordings
 
 ```xml
-<sound name="crack"><volume>0.6</volume><path>assets/crack.wav</path></sound>
-<sound name="beam"><volume>0.3</volume><path>assets/beam.mp3</path></sound>
-<sound name="hum"><loop /><volume>0.2</volume><path>assets/hum.ogg</path></sound>
+<sound name="crack"><volume>0.6</volume><path>assets/sounds/crack.wav</path></sound>
+<sound name="beam"><volume>0.3</volume><path>assets/sounds/beam.mp3</path></sound>
+<sound name="hum"><loop /><volume>0.2</volume><path>assets/sounds/hum.ogg</path></sound>
 ```
 
 - A sound holds notes, parts or one `<path>`, never two of them; a recording has no `wave=`. `<loop />`, `<play>`, `<silence>` and `<music>` work as for notes.

@@ -52,7 +52,7 @@
   <objects>
     <!-- the booth, painted -->
     <object name="backdrop">
-      <sprite><image><path>assets/gallery.png</path></image></sprite>
+      <sprite><image><path>assets/images/gallery.png</path></image></sprite>
       <position><x>0</x><y>0</y></position>
     </object>
     <!-- a shot: there for a blink under the sight -->
@@ -293,7 +293,7 @@
   <pictures>
     <!-- four tins in a row: rabbit, star, bottle, bell -->
     <sheet name="tins">
-      <path>assets/gallerytargets.png</path>
+      <path>assets/images/gallerytargets.png</path>
       <cell><width>48</width><height>48</height></cell>
       <margin>2</margin>
       <gap>4</gap>

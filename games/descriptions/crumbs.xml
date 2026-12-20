@@ -109,9 +109,9 @@
     </path>
   </paths>
   <styles>
-    <style name="banner"><size>32</size><color>peach</color><font>assets/pressstart2p.ttf</font></style>
-    <style name="prompt"><size>16</size><font>assets/pressstart2p.ttf</font></style>
-    <style name="hud"><size>16</size><font>assets/pressstart2p.ttf</font></style>
+    <style name="banner"><size>32</size><color>peach</color><font>assets/fonts/pressstart2p.ttf</font></style>
+    <style name="prompt"><size>16</size><font>assets/fonts/pressstart2p.ttf</font></style>
+    <style name="hud"><size>16</size><font>assets/fonts/pressstart2p.ttf</font></style>
   </styles>
   <keeps>
     <keep object="best" />

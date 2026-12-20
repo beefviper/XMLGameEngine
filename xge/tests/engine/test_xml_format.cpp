@@ -558,7 +558,7 @@ TEST_CASE("sprites: each shape's parts", "[xml_format][sprite]")
 	objects += objectXml(label);
 
 	ObjectXml image; image.name = "image";
-	image.sprite = "<image><path>assets/paddle.jpg</path><flip>horizontal</flip></image>";
+	image.sprite = "<image><path>assets/images/paddle.jpg</path><flip>horizontal</flip></image>";
 	objects += objectXml(image);
 
 	Loaded loaded(gameXml("", objects));
@@ -572,7 +572,7 @@ TEST_CASE("sprites: each shape's parts", "[xml_format][sprite]")
 	CHECK(game.object("label").drawn.picture->text == "HELLO");
 	CHECK(game.object("label").drawn.picture->textSize == 32);
 	CHECK(game.object("label").drawn.picture->color == "blue");
-	CHECK(game.object("image").drawn.picture->file == "assets/paddle.jpg");
+	CHECK(game.object("image").drawn.picture->file == "assets/images/paddle.jpg");
 	CHECK(game.object("image").drawn.picture->flipHorizontal);
 	CHECK(game.object("circle").drawn.picture->kind == ShapeKind::Circle);
 	CHECK(game.object("image").drawn.picture->kind == ShapeKind::Image);
@@ -804,11 +804,11 @@ TEST_CASE("both schema checkers accept a good game", "[xml_format][schema]")
 TEST_CASE("both schema checkers take a sound that is a recording, and refuse one that is also notes", "[xml_format][schema][wave]")
 {
 	const char* const note = "<sound name=\"paddle\"><note pitch=\"523\">0.08</note></sound>";
-	const Verdict recording = judge(volleyWith(note, "<sound name=\"paddle\"><volume>0.5</volume><path>assets/paddle.wav</path></sound>"));
+	const Verdict recording = judge(volleyWith(note, "<sound name=\"paddle\"><volume>0.5</volume><path>assets/sounds/paddle.wav</path></sound>"));
 	CHECK(recording.weakAccepts);
 	CHECK(recording.strongAccepts);
 
-	const Verdict both = judge(volleyWith(note, "<sound name=\"paddle\"><note pitch=\"523\">0.08</note><path>assets/paddle.wav</path></sound>"));
+	const Verdict both = judge(volleyWith(note, "<sound name=\"paddle\"><note pitch=\"523\">0.08</note><path>assets/sounds/paddle.wav</path></sound>"));
 	CHECK_FALSE(both.weakAccepts);
 	CHECK_FALSE(both.strongAccepts);
 }
