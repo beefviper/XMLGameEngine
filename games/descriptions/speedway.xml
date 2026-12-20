@@ -148,11 +148,6 @@
 
     <state name="playing">
       <objects>
-        <object name="race">
-          <variables>
-            <variable name="started">0</variable>
-          </variables>
-        </object>
         <object name="lap1shown">
           <sprite><text style="hud"><content>PLAYER 1  LAP </content><number>p1.lap</number><content> OF 3</content><color>orange</color></text></sprite>
           <position><x>20</x><y>10</y></position>
@@ -291,9 +286,7 @@
       </inputs>
       <conditions>
         <!-- the first time round: on your marks -->
-        <condition object="race" variable="started">
-          <equal>0</equal>
-          <set variable="race.started">1</set>
+        <condition on="start">
           <push state="ready" />
         </condition>
         <condition object="p1" variable="lap">
