@@ -5,8 +5,9 @@
 //
 // Catch2 tests for games/descriptions/shortorder.xml, the stacking game:
 // layers in pieces that drop, all of a layer, once each piece is stepped on
-// (who="group"), knock the layer they land on down, squash mice and land on
-// their plates; flour that stuns a mouse.
+// (who="group"), knock the layer they land on down, squash mice, carry the
+// mice standing on them down, and land on their plates; flour that stuns a
+// mouse.
 
 #include "played.h"
 #include "play/verbs.h"
@@ -229,4 +230,36 @@ TEST_CASE("shortorder: who=\"group\" names an object's own group, and one in non
 	CHECK_THROWS_WITH(Game(path), Catch::Matchers::ContainsSubstring("in none"));
 	std::error_code ignored;
 	std::filesystem::remove(path, ignored);
+}
+
+TEST_CASE("shortorder: a mouse standing on a layer as it drops rides it down, for more points", "[shortorder]")
+{
+	ShortOrder play;
+	play.mouse(2).isVisible = false;
+	// The cook walks the left sandwich's meat from its left end; a mouse
+	// stands on its left end behind the cook, held there until it goes.
+	play.put(play.cook(), 0, 6);
+	play.put(play.mouse(1), 0, 0);
+	const float mouseFrom = kTile + 6 * kTile;
+	play.engine.handleKeyPressed(KeyCode::D);
+	for (int frame = 0; frame < 120 && play.showing("meat1", "up") > 0; ++frame)
+	{
+		if (ShortOrder::column(play.cook()) >= 3) { play.put(play.mouse(1), 1, 6); }
+		play.frames(1);
+	}
+	play.engine.handleKeyReleased(KeyCode::D);
+	REQUIRE(play.showing("meat1", "up") == 0);
+	play.frames(2);
+	CHECK(play.mouse(1).lookName() == "riding");
+	CHECK_FALSE(play.mouse(1).collisionsOn);
+
+	// Down with the layer, the same two tiles.
+	play.frames(18);
+	CHECK(play.mouse(1).position.y == Approx(mouseFrom + 2 * kTile).margin(1.0));
+
+	// Landed: its points, and off to its start a while.
+	play.frames(8);
+	CHECK(play.mouse(1).lookName() == "away");
+	CHECK(play.status("score") == 1100);
+	CHECK(play.state() == "playing");
 }

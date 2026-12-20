@@ -11,8 +11,9 @@
   below; landing on another layer, it knocks that one down in its turn, and
   a layer that drops off the lowest shelf lands on its plate. Mice run
   after the cook over the shelves and up and down the ladders: a layer
-  that lands on one squashes it, and a pinch of flour, thrown, stuns it for
-  a while. Serve all three sandwiches and the next order is up, the mice a
+  that lands on one squashes it, one standing on a layer as it drops
+  rides it down for more points, and a pinch of flour, thrown, stuns it
+  for a while. Serve all three sandwiches and the next order is up, the mice a
   little faster. A mouse that catches the cook costs a life; with none left
   it is game over.
 
@@ -31,7 +32,11 @@
     any is still up, and if none is, tells it, all of it, to drop.
   * A drop is a timed <hop> two tiles down, from one shelf to the next,
     touching nothing on the way. Landing on a layer at rest, a piece tells
-    that layer to drop; landing on a mouse, it squashes it.
+    that layer to drop; landing on a mouse, it squashes it. A mouse it
+    touches that is above it was standing on it: it hops down the same
+    way, with it, and scores on landing. A hop touches nothing until it
+    lands, so a layer first "tips" for a frame at rest: a mouse touching
+    it then was on it; one under it is met only where the drop lands.
   * Off the lowest shelf a layer falls, at a speed, and <land>s on its
     plate or on a layer served before it.
 -->
@@ -54,6 +59,7 @@
     <variable name="pieces">48</variable>
     <variable name="dropworth">25</variable>
     <variable name="squashworth">500</variable>
+    <variable name="rideworth">1000</variable>
   </variables>
   <styles>
     <style name="banner"><size>32</size><color>gold</color><font>assets/pressstart2p.ttf</font></style>
@@ -101,7 +107,7 @@
           <position><x><centered /></x><y>280</y></position>
         </object>
         <object name="points">
-          <sprite><text style="help"><content>LAYER 100   MOUSE SQUASHED 500</content></text></sprite>
+          <sprite><text style="help"><content>LAYER 100  SQUASHED 500  RIDDEN 1000</content></text></sprite>
           <position><x><centered /></x><y>305</y></position>
         </object>
         <object name="start">
@@ -170,6 +176,7 @@
           <group name="mice" char="M" class="mouse">
             <sprite name="run"><bitmap from="mouse" /></sprite>
             <sprite name="dazed"><bitmap from="mouse"><color>cyan</color></bitmap></sprite>
+            <sprite name="riding"><bitmap from="mouse"><color>yellow</color></bitmap></sprite>
             <sprite name="away" />
             <maze map="shelves">
               <wall class="shelf" />
@@ -193,6 +200,14 @@
                 <become sprite="dazed" />
                 <play sound="dazed" />
               </action>
+              <!-- stood on a layer as it dropped: carried down with it, and gone a while -->
+              <action name="ride">
+                <stop />
+                <hop direction="down">drop<seconds>0.3</seconds></hop>
+                <become sprite="riding" />
+                <untouchable />
+                <play sound="ride" />
+              </action>
               <action name="squashed">
                 <inc variable="status.score">squashworth</inc>
                 <play sound="squashed" />
@@ -210,6 +225,12 @@
                 <after>3</after>
                 <become sprite="run" />
                 <trigger action="hunt" />
+              </timer>
+              <timer sprite="riding">
+                <after>0.4</after>
+                <inc variable="status.score">rideworth</inc>
+                <reset />
+                <become sprite="away" />
               </timer>
               <timer sprite="away">
                 <after>4</after>
@@ -290,10 +311,14 @@
             <collisions />
           </group>
 
-          <!-- every piece of every layer: up, pressed (stepped on), falling (a drop), dropping (to the plate), served -->
+          <!-- every piece of every layer: up, pressed (stepped on), tipping then falling (a drop), dropping (to the plate), served -->
           <group name="slices" class="slice">
             <collisions>
               <collision object="cook" sprite="up"><trigger action="press" /></collision>
+              <!-- a mouse touching a layer as it tips off its shelf was standing on it, and rides it down -->
+              <collision sprite="tipping">
+                <collision class="mouse"><trigger who="other" action="ride" /></collision>
+              </collision>
               <collision sprite="falling">
                 <collision class="mouse"><trigger who="other" action="squashed" /></collision>
                 <collision class="slice">
@@ -321,8 +346,7 @@
               </action>
               <action name="knocked"><trigger who="group" action="drop" /></action>
               <action name="drop">
-                <hop direction="down">drop<seconds>0.3</seconds></hop>
-                <become sprite="falling" />
+                <become sprite="tipping" />
                 <inc variable="status.score">dropworth</inc>
                 <play sound="drop" />
               </action>
@@ -333,6 +357,12 @@
               </action>
             </actions>
             <timers>
+              <!-- a frame at rest while it tips, for a mouse on it to be found, then the drop -->
+              <timer sprite="tipping">
+                <after>0.03</after>
+                <hop direction="down">drop<seconds>0.3</seconds></hop>
+                <become sprite="falling" />
+              </timer>
               <!-- landed: at rest on the next shelf, or off the lowest, falling on to the plate -->
               <timer sprite="falling">
                 <after>0.4</after>
@@ -349,6 +379,7 @@
             <group name="tops">
               <sprite name="up"><bitmap from="top" /></sprite>
               <sprite name="pressed"><bitmap from="top"><color>brown</color></bitmap></sprite>
+              <sprite name="tipping"><bitmap from="top" /></sprite>
               <sprite name="falling"><bitmap from="top" /></sprite>
               <sprite name="dropping"><bitmap from="top" /></sprite>
               <sprite name="served"><bitmap from="top" /></sprite>
@@ -359,6 +390,7 @@
             <group name="greens">
               <sprite name="up"><bitmap from="greens" /></sprite>
               <sprite name="pressed"><bitmap from="greens"><color>darkgreen</color></bitmap></sprite>
+              <sprite name="tipping"><bitmap from="greens" /></sprite>
               <sprite name="falling"><bitmap from="greens" /></sprite>
               <sprite name="dropping"><bitmap from="greens" /></sprite>
               <sprite name="served"><bitmap from="greens" /></sprite>
@@ -369,6 +401,7 @@
             <group name="meats">
               <sprite name="up"><bitmap from="meat" /></sprite>
               <sprite name="pressed"><bitmap from="meat"><color>purple</color></bitmap></sprite>
+              <sprite name="tipping"><bitmap from="meat" /></sprite>
               <sprite name="falling"><bitmap from="meat" /></sprite>
               <sprite name="dropping"><bitmap from="meat" /></sprite>
               <sprite name="served"><bitmap from="meat" /></sprite>
@@ -379,6 +412,7 @@
             <group name="bottoms">
               <sprite name="up"><bitmap from="bottom" /></sprite>
               <sprite name="pressed"><bitmap from="bottom"><color>brown</color></bitmap></sprite>
+              <sprite name="tipping"><bitmap from="bottom" /></sprite>
               <sprite name="falling"><bitmap from="bottom" /></sprite>
               <sprite name="dropping"><bitmap from="bottom" /></sprite>
               <sprite name="served"><bitmap from="bottom" /></sprite>
@@ -517,6 +551,7 @@
     <sound name="served" wave="square"><volume>0.2</volume><note pitch="C5">0.05</note><note pitch="E5">0.08</note></sound>
     <sound name="throw" wave="noise"><volume>0.2</volume><note pitch="C6" to="C4">0.15</note></sound>
     <sound name="dazed" wave="square"><volume>0.2</volume><note pitch="E5" to="E6">0.15</note></sound>
+    <sound name="ride" wave="square"><volume>0.2</volume><note pitch="C6" to="C5">0.3</note></sound>
     <sound name="squashed" wave="square"><volume>0.25</volume><note pitch="C5" to="C3">0.3</note></sound>
     <sound name="done" wave="triangle"><volume>0.25</volume><note pitch="C5">0.1</note><note pitch="E5">0.1</note><note pitch="G5">0.1</note><note pitch="C6">0.3</note></sound>
     <sound name="caught" wave="square"><volume>0.25</volume><note pitch="E5" to="B5">0.1</note><rest>0.05</rest><note pitch="B4" to="C3">0.6</note></sound>
