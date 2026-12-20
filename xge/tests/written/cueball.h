@@ -4,7 +4,7 @@
 // date: Dec 4, 2026
 //
 // What cueball.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title and the table as
+// windows-cpp-shape writes (test_written_games.cpp): the title and the table as
 // racked, the cue tip steered and held in the window, the tip knocking the
 // white ball off at twice its speed, a straight hit stopping the white ball
 // dead, a thin cut sending both off at an angle, the cloth halving a speed

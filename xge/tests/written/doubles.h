@@ -4,7 +4,7 @@
 // date: Nov 29, 2026
 //
 // What doubles.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, two numbers to
+// windows-cpp-shape writes (test_written_games.cpp): the title, two numbers to
 // begin, a slide taking every number as far as it goes, equal numbers that
 // meet adding up once a slide and scoring, a new 2 only after a slide that
 // moved something, 2048 winning, a full board with no equal neighbours

@@ -4,7 +4,7 @@
 // date: Dec 2, 2026
 //
 // What snowhouse.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the ice in four
+// windows-cpp-shape writes (test_written_games.cpp): the title, the ice in four
 // rows drifting, a hop that takes its time and touches nothing in the air,
 // white ice turning blue a row at a time and adding a block, all four blue
 // going white again, drowning and freezing each costing a life after what

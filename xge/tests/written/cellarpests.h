@@ -4,7 +4,7 @@
 // date: Dec 11, 2026
 //
 // What cellarpests.xml written out must do, whoever wrote it, run on the
-// one windows-cpp writes (test_written_games.cpp): the title, the phases
+// one windows-cpp-shape writes (test_written_games.cpp): the title, the phases
 // one after another and the coin rush with its clock, a beetle bumped over
 // from below and kicked off for a coin, a rat's two bumps, a pest that
 // gets up by itself coloured, the BANG block, a pest costing a life, and

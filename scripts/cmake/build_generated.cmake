@@ -5,12 +5,12 @@
 #
 # One game written out and built as a program of its own, as a person would:
 # run as a test by ctest --test-dir build/generated (tests.cmake), never
-# included. It generates the game with xgecli --generate GENERATE (engine-cpp
+# included. It generates the game with xgecli --generate GENERATE (windows-engine
 # when not given) into OUTPUT, configures it with the main build's generator
 # and toolchain (its own CMakeLists.txt sets the engine's warnings), or for
 # web-asm through EMCMAKE (Emscripten's emcmake), and builds it. Any step that
 # fails, or any warning, fails the test, with the compiler's lines printed.
-# A web-js page needs no build: it is only written.
+# A web-js-shape page needs no build: it is only written.
 #
 #     cmake -DGAME=<name> -DXGECLI=<xgecli> -DOUTPUT=<folder> -DCONFIG=<config>
 #           -DGENERATOR=<generator> [-DPLATFORM=<platform>] [-DTOOLCHAIN=<file>]
@@ -23,7 +23,7 @@ foreach(required GAME XGECLI OUTPUT CONFIG GENERATOR)
 	endif()
 endforeach()
 if (NOT GENERATE)
-	set(GENERATE engine-cpp)
+	set(GENERATE windows-engine)
 endif()
 if (GENERATE STREQUAL "web-asm" AND NOT EMCMAKE)
 	message(FATAL_ERROR "build_generated.cmake needs -DEMCMAKE= for web-asm")
@@ -37,7 +37,7 @@ execute_process(
 if (NOT result EQUAL 0)
 	message(FATAL_ERROR "${GAME} did not generate:\n${said}")
 endif()
-if (GENERATE STREQUAL "web-js")
+if (GENERATE STREQUAL "web-js-shape")
 	message(STATUS "${GAME} written as ${OUTPUT}/${GAME}.html")
 	return()
 endif()

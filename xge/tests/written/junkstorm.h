@@ -4,7 +4,7 @@
 // date: Dec 1, 2026
 //
 // What junkstorm.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the tug sliding,
+// windows-cpp-shape writes (test_written_games.cpp): the title, the tug sliding,
 // its one steered zap, the junk sweeping across and wrapping round, each
 // piece dripping on its own timer, a hit, a tug lost to a drip, to the junk
 // or to the fuel running out, the gauge, the waves one after another with

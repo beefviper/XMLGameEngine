@@ -4,7 +4,7 @@
 // date: Dec 4, 2026
 //
 // What tankduel.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title and the yard as it
+// windows-cpp-shape writes (test_written_games.cpp): the title and the yard as it
 // starts, a tank driven the way it points and slowed to a stop, turned on
 // the spot, its engine sounding while it is driven, one shell in the air
 // from its gun, a hit scoring and knocking the other tank back, a shell

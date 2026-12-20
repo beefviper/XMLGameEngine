@@ -4,7 +4,7 @@
 // date: Dec 7, 2026
 //
 // What crumbs.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title and GET READY, the
+// windows-cpp-shape writes (test_written_games.cpp): the title and GET READY, the
 // maze's food and pieces on their tiles, the mouse walking its lanes and
 // stopping at a wall, a turn wished early taken at the first gap, crumbs
 // eaten as it goes, cheese scaring the cats and a scared cat chased off for

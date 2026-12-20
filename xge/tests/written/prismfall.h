@@ -4,7 +4,7 @@
 // date: Nov 28, 2026
 //
 // What prismfall.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the lens by keys,
+// windows-cpp-shape writes (test_written_games.cpp): the title, the lens by keys,
 // one beam at a time, the lattice stepping and humming and turning at the
 // sides, a shard broken, a hole in a pylon, sparks, the lens cracked and back,
 // the comet, the speed-up, the endings, a pause and a new game. It shares no

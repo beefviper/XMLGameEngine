@@ -4,7 +4,7 @@
 // date: Dec 7, 2026
 //
 // What dockside.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, a hook moved at
+// windows-cpp-shape writes (test_written_games.cpp): the title, a hook moved at
 // the reel's speed, a fish taking a free hook and riding up on it, a fish
 // landed at the surface for its worth with the hook and the fish put back
 // and the shark a little faster, the shark eating a hooked fish, the fish

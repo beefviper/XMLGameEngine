@@ -4,7 +4,7 @@
 // date: Nov 25, 2026
 //
 // What cometrun.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the comets and their
+// windows-cpp-shape writes (test_written_games.cpp): the title, the comets and their
 // wrap, the rockets by keys, a point off the top, a hit by the picture's
 // lit pixels, the clock ending the race, the winner or a draw, a pause and
 // a new game. It shares no code with the engine, so this checks what

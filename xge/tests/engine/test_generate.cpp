@@ -4,20 +4,20 @@
 // date: Oct 5, 2026
 //
 // Catch2 tests for xgecli --generate (xge/cli/source/generate.cpp, running the
-// stylesheets in games/generators/engine-cpp): the program it writes is the game
+// stylesheets in games/generators/deprecated/windows-engine): the program it writes is the game
 // file as a tree of C++ data, a main() that plays it with the engine's Game and
 // Engine on SFML, and the engine's files copied in unchanged, its reader among
 // them but no XML library and none of the other libraries. That it plays as
 // the file does, frame by frame, is in test_generated_games.cpp, which
-// compiles it. The windows-cpp target (games/generators/windows-cpp) writes
+// compiles it. The windows-cpp-shape target (games/generators/deprecated/windows-cpp-shape) writes
 // volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall,
 // snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings,
 // rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball,
 // tankduel, speedway, puttpark, baseline, touchdown, threekeys, vinerun,
 // robothalls, darkmanor, hivebreaker, cubehop, swarmdive, cannonhill,
 // dockside, crumbs, voiddrift, pinball, scaffold, cellarpests and fivedice,
-// web-js the same
-// as a page of plain JavaScript each, and web-asm what engine-cpp does for a
+// web-js-shape the same
+// as a page of plain JavaScript each, and web-asm what windows-engine does for a
 // web page.
 
 #include "scratch.h"
@@ -76,7 +76,7 @@ namespace
 	// The tests run in the games folder beside the test program, with the
 	// games, their assets and the generators in it; the engine's lib/ is in
 	// xge/ in the repository (XGE_ENGINE_FOLDER, targets.cmake).
-	GenerateRequest requestFor(const fs::path& game, const fs::path& output, const std::string& target = "engine-cpp")
+	GenerateRequest requestFor(const fs::path& game, const fs::path& output, const std::string& target = "windows-engine")
 	{
 		GenerateRequest request;
 		request.gameFile = game;
@@ -208,7 +208,7 @@ TEST_CASE("a generated program copies the font and pictures its game uses", "[ge
 	CHECK(fs::exists(folder.path / "out/assets/prismsheet.svg"));
 }
 
-TEST_CASE("web-asm writes the game as engine-cpp does, played on the page's canvas and Web Audio, built by Emscripten into one page", "[generate]")
+TEST_CASE("web-asm writes the game as windows-engine does, played on the page's canvas and Web Audio, built by Emscripten into one page", "[generate]")
 {
 	TempFolder folder("xge_test_generate_web");
 	const GeneratedProgram program = generateGame(requestFor(fs::current_path() / "descriptions/volley.xml", folder.path / "out", "web-asm"));
@@ -220,7 +220,7 @@ TEST_CASE("web-asm writes the game as engine-cpp does, played on the page's canv
 		CHECK(fs::exists(out / file));
 	}
 
-	// the same tree of data engine-cpp writes
+	// the same tree of data windows-engine writes
 	TempFolder engineCpp("xge_test_generate_web_engine_cpp");
 	generateGame(requestFor(fs::current_path() / "descriptions/volley.xml", engineCpp.path / "out"));
 	CHECK(readFile(out / "source/volley.cpp") == readFile(engineCpp.path / "out/source/volley.cpp"));
@@ -313,7 +313,7 @@ TEST_CASE("the function a game is written as is named for its file", "[generate]
 	CHECK(gameFunctionName("3d-volley.xml") == "n3dVolleyGame");
 }
 
-TEST_CASE("windows-cpp names no parameter or local as one of the game's constants", "[.long][generate]")
+TEST_CASE("windows-cpp-shape names no parameter or local as one of the game's constants", "[.long][generate]")
 {
 	// main.cpp takes in the game's namespace whole, so a parameter named as a
 	// constant hides it: MSVC warns (C4459), GCC and Clang do not
@@ -323,7 +323,7 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_names_" + game);
 		const fs::path written = folder.path / "out" / "source";
-		generateGame(requestFor(fs::current_path() / ("descriptions/" + game + ".xml"), folder.path / "out", "windows-cpp"));
+		generateGame(requestFor(fs::current_path() / ("descriptions/" + game + ".xml"), folder.path / "out", "windows-cpp-shape"));
 		const std::string header = readFile(written / (game + ".h"));
 		for (auto found = std::sregex_iterator(header.begin(), header.end(), constant); found != std::sregex_iterator(); ++found)
 		{
@@ -339,14 +339,14 @@ TEST_CASE("windows-cpp names no parameter or local as one of the game's constant
 	}
 }
 
-TEST_CASE("windows-cpp writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings, rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball, tankduel, speedway, puttpark, baseline, touchdown, threekeys, vinerun, robothalls, darkmanor, hivebreaker, cubehop, swarmdive, cannonhill, dockside, crumbs, voiddrift, pinball, scaffold, cellarpests and fivedice as stand-alone SFML games", "[.long][generate]")
+TEST_CASE("windows-cpp-shape writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings, rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball, tankduel, speedway, puttpark, baseline, touchdown, threekeys, vinerun, robothalls, darkmanor, hivebreaker, cubehop, swarmdive, cannonhill, dockside, crumbs, voiddrift, pinball, scaffold, cellarpests and fivedice as stand-alone SFML games", "[.long][generate]")
 {
 	for (const std::string game : { "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel", "speedway", "puttpark", "baseline", "touchdown", "threekeys", "vinerun", "robothalls", "darkmanor", "hivebreaker", "cubehop", "swarmdive", "cannonhill", "dockside", "crumbs", "voiddrift", "pinball", "scaffold", "cellarpests", "fivedice" })
 	{
 		INFO(game);
 		TempFolder folder("xge_test_generate_windows_cpp_" + game);
 		const fs::path out = folder.path / "out";
-		generateGame(requestFor(fs::current_path() / ("descriptions/" + game + ".xml"), out, "windows-cpp"));
+		generateGame(requestFor(fs::current_path() / ("descriptions/" + game + ".xml"), out, "windows-cpp-shape"));
 		const std::vector<std::string> sources{ game + ".h", game + ".cpp", "main.cpp" };
 
 		// it stands alone: SFML and nothing of the engine, nowhere named
@@ -366,36 +366,36 @@ TEST_CASE("windows-cpp writes volley_min, volley, brickbat, cometrun, embers, he
 	// volley's words are drawn in the engine's font, copied beside it, and its
 	// sounds need SFML's audio
 	TempFolder folder("xge_test_generate_windows_cpp_volley_parts");
-	generateGame(requestFor(fs::current_path() / "descriptions/volley.xml", folder.path / "out", "windows-cpp"));
+	generateGame(requestFor(fs::current_path() / "descriptions/volley.xml", folder.path / "out", "windows-cpp-shape"));
 	CHECK(fs::exists(folder.path / "out/assets/tuffy.ttf"));
 	CHECK(readFile(folder.path / "out/CMakeLists.txt").find("SFML::Audio") != std::string::npos);
 }
 
-TEST_CASE("a target's prepare.xsl reshapes the game before it is written: windows-cpp's makes groups in groups plain", "[generate]")
+TEST_CASE("a target's prepare.xsl reshapes the game before it is written: windows-cpp-shape's makes groups in groups plain", "[generate]")
 {
 	// lilyrun's river holds logs and lily pads, each with its kinds: written
 	// out, it is one list of logs with a look for each kind and each lily pad look
 	TempFolder folder("xge_test_generate_windows_cpp_prepare");
-	generateGame(requestFor(fs::current_path() / "descriptions/lilyrun.xml", folder.path / "out", "windows-cpp"));
+	generateGame(requestFor(fs::current_path() / "descriptions/lilyrun.xml", folder.path / "out", "windows-cpp-shape"));
 	const std::string header = readFile(folder.path / "out/source/lilyrun.h");
 	CHECK(header.find("\tstruct Log : Thing\n\t{\n\t\tenum class Look { Logrow2, Logrow4, Logrow5, Lilyrow3Up, Lilyrow3Under, Lilyrow6 };") != std::string::npos);
 	CHECK(header.find("float lookTime{ 0 };") != std::string::npos);
 	CHECK(header.find("\tstruct Hazard : Thing\n\t{\n\t\tenum class Look { Truckrow8, Carrow9, Carrow10, Carrow11, Carrow12 };") != std::string::npos);
 }
 
-TEST_CASE("windows-cpp lists every part of a game it has no words for yet, then stops", "[generate]")
+TEST_CASE("windows-cpp-shape lists every part of a game it has no words for yet, then stops", "[generate]")
 {
 	TempFolder folder("xge_test_generate_windows_cpp_stops");
 	try
 	{
-		generateGame(requestFor(fs::current_path() / "descriptions/prismfall2.xml", folder.path / "out", "windows-cpp"));
+		generateGame(requestFor(fs::current_path() / "descriptions/prismfall2.xml", folder.path / "out", "windows-cpp-shape"));
 		FAIL("prismfall2.xml was written");
 	}
 	catch (const GenerateError& error)
 	{
 		const std::string what = error.what();
 		INFO(what);
-		CHECK(what.find("windows-cpp cannot write these parts of prismfall2.xml yet; use engine-cpp for this game:\n") != std::string::npos);
+		CHECK(what.find("windows-cpp-shape cannot write these parts of prismfall2.xml yet; use windows-engine for this game:\n") != std::string::npos);
 		// the whole list, a line each and each once, with the object it is in
 		CHECK(what.find("\n  <svg> in <sprite> (object 'beam')") != std::string::npos);
 		CHECK(what.find("\n  <svg> in <sprite> (group 'shards')") != std::string::npos);
@@ -406,7 +406,7 @@ TEST_CASE("windows-cpp lists every part of a game it has no words for yet, then 
 	CHECK_FALSE(fs::exists(folder.path / "out"));
 }
 
-TEST_CASE("web-js writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings, rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball, tankduel, speedway, puttpark, baseline, touchdown, threekeys, vinerun, robothalls, darkmanor, hivebreaker, cubehop, swarmdive, cannonhill, dockside, crumbs, voiddrift, pinball, scaffold, cellarpests and fivedice as one page of plain JavaScript each that names nothing of the engine", "[.long][generate]")
+TEST_CASE("web-js-shape writes volley_min, volley, brickbat, cometrun, embers, hedgehop, lilyrun, prismfall, snake, crates, doubles, minefield, subhunt, mossworm, junkstorm, nightwings, rockfall, flaklanes, coralkeep, skyshield, snowhouse, sparring, cueball, tankduel, speedway, puttpark, baseline, touchdown, threekeys, vinerun, robothalls, darkmanor, hivebreaker, cubehop, swarmdive, cannonhill, dockside, crumbs, voiddrift, pinball, scaffold, cellarpests and fivedice as one page of plain JavaScript each that names nothing of the engine", "[.long][generate]")
 {
 	// a line or two of each, in the page's own words
 	const std::map<std::string, std::vector<std::string>> lines{
@@ -867,7 +867,7 @@ TEST_CASE("web-js writes volley_min, volley, brickbat, cometrun, embers, hedgeho
 		INFO(game);
 		TempFolder folder("xge_test_generate_web_js_" + game);
 		const fs::path out = folder.path / "out";
-		const GeneratedProgram program = generateGame(requestFor(fs::current_path() / ("descriptions/" + game + ".xml"), out, "web-js"));
+		const GeneratedProgram program = generateGame(requestFor(fs::current_path() / ("descriptions/" + game + ".xml"), out, "web-js-shape"));
 
 		const std::set<fs::path> files(program.files.begin(), program.files.end());
 		CHECK(files == std::set<fs::path>{ game + ".html", "README.md", "LICENSE" });
@@ -890,19 +890,19 @@ TEST_CASE("web-js writes volley_min, volley, brickbat, cometrun, embers, hedgeho
 	}
 }
 
-TEST_CASE("web-js lists every part of a game it has no words for yet, then stops", "[generate]")
+TEST_CASE("web-js-shape lists every part of a game it has no words for yet, then stops", "[generate]")
 {
 	TempFolder folder("xge_test_generate_web_js_stops");
 	try
 	{
-		generateGame(requestFor(fs::current_path() / "descriptions/prismfall2.xml", folder.path / "out", "web-js"));
+		generateGame(requestFor(fs::current_path() / "descriptions/prismfall2.xml", folder.path / "out", "web-js-shape"));
 		FAIL("prismfall2.xml was written");
 	}
 	catch (const GenerateError& error)
 	{
 		const std::string what = error.what();
 		INFO(what);
-		CHECK(what.find("web-js cannot write these parts of prismfall2.xml yet; use web-asm for this game:\n") != std::string::npos);
+		CHECK(what.find("web-js-shape cannot write these parts of prismfall2.xml yet; use web-asm for this game:\n") != std::string::npos);
 		CHECK(what.find("\n  <svg> in <sprite> (object 'beam')") != std::string::npos);
 		CHECK(what.find("\n  <svg> in <sprite> (group 'shards')") != std::string::npos);
 		CHECK(count(what, "\n  a <remaining> other than of a grid") == 1);
@@ -910,15 +910,15 @@ TEST_CASE("web-js lists every part of a game it has no words for yet, then stops
 	CHECK_FALSE(fs::exists(folder.path / "out"));
 }
 
-TEST_CASE("the games windows-cpp and web-js cover: the rest stop with their list", "[.long][generate]")
+TEST_CASE("the games windows-cpp-shape and web-js-shape cover: the rest stop with their list", "[.long][generate]")
 {
 	// A line here for each game they learn to write.
 	const std::set<std::string> covered{ "volley_min", "volley", "brickbat", "cometrun", "embers", "hedgehop", "lilyrun", "prismfall", "snake", "crates", "doubles", "minefield", "subhunt", "mossworm", "junkstorm", "nightwings", "rockfall", "flaklanes", "coralkeep", "skyshield", "snowhouse", "sparring", "cueball", "tankduel", "speedway", "puttpark", "baseline", "touchdown", "threekeys", "vinerun", "robothalls", "darkmanor", "hivebreaker", "cubehop", "swarmdive", "cannonhill", "dockside", "crumbs", "voiddrift", "pinball", "scaffold", "cellarpests", "fivedice" };
 
-	for (const std::string target : { "windows-cpp", "web-js" })
+	for (const std::string target : { "windows-cpp-shape", "web-js-shape" })
 	{
 		INFO(target);
-		const std::string instead = target == "web-js" ? "web-asm" : "engine-cpp";
+		const std::string instead = target == "web-js-shape" ? "web-asm" : "windows-engine";
 		TempFolder folder("xge_test_generate_" + target + "_covers");
 		std::set<std::string> written;
 		for (const auto& entry : fs::directory_iterator(fs::current_path() / "descriptions"))

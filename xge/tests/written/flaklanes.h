@@ -4,7 +4,7 @@
 // date: Dec 1, 2026
 //
 // What flaklanes.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the fliers crossing
+// windows-cpp-shape writes (test_written_games.cpp): the title, the fliers crossing
 // their lanes and going round, the guns pointing left, up and right and
 // firing along the way they point, two shells each at most, a flier brought
 // down scoring for whoever shot it and coming back into its lane, the clock,

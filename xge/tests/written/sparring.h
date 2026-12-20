@@ -4,7 +4,7 @@
 // date: Dec 4, 2026
 //
 // What sparring.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, stepping and the
+// windows-cpp-shape writes (test_written_games.cpp): the title, stepping and the
 // ring's edges, a jab or a guard thrown only from the guard, the fist out
 // only in the middle of the jab, a jab on the body scoring and knocking the
 // other back reeling, a guarded jab only knocking back, no point while

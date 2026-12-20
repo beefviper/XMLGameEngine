@@ -4,7 +4,7 @@
 // date: Nov 25, 2026
 //
 // What embers.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the pail by keys
+// windows-cpp-shape writes (test_written_games.cpp): the title, the pail by keys
 // and mouse, the imp pacing and turning, its embers every so often from
 // under it, a catch, an ember on the ground taking a pail and every ember,
 // the waves one after another, losing, winning, a pause and a new game. It

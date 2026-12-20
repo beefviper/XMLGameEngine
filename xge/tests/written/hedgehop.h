@@ -4,7 +4,7 @@
 // date: Nov 27, 2026
 //
 // What hedgehop.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the ten lanes and
+// windows-cpp-shape writes (test_written_games.cpp): the title, the ten lanes and
 // their wrap, a hop a press, the window refusing a hop, a hit knocking a
 // hedgehog back a lane, a crossing scoring and starting again, the clock,
 // the winner or a draw, a pause and a new game. It shares no code with the

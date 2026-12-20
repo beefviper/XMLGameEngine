@@ -4,7 +4,7 @@
 // date: Dec 5, 2026
 //
 // What touchdown.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title and the pod as it
+// windows-cpp-shape writes (test_written_games.cpp): the title and the pod as it
 // starts, falling, turned left and right, its engine pushing the way it
 // points and burning fuel while it sounds, a gentle upright landing on a
 // pad scoring what the pad is worth before the next pod, a leaning one

@@ -4,7 +4,7 @@
 // date: Dec 6, 2026
 //
 // What cannonhill.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the cannons set
+// windows-cpp-shape writes (test_written_games.cpp): the title, the cannons set
 // on the field, the ready barrel aimed and charged, a shell let go, a
 // crater blown in the hill, the turn handed on once the blast is gone, a
 // point for a shell by the other cannon and the next field, three points

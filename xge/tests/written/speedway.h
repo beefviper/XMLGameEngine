@@ -4,7 +4,7 @@
 // date: Dec 4, 2026
 //
 // What speedway.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, a moment's ready
+// windows-cpp-shape writes (test_written_games.cpp): the title, a moment's ready
 // and the grid as it starts, a car driven the way it points and steered, the
 // grass slowing it, the oil letting it slide, the barriers turning it back,
 // two cars knocking each other, laps counted only through the gates in

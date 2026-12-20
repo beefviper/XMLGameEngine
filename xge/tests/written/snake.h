@@ -4,7 +4,7 @@
 // date: Nov 28, 2026
 //
 // What snake.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the field as its
+// windows-cpp-shape writes (test_written_games.cpp): the title, the field as its
 // map draws it, off to the right at once, a cell a step, a press turning it
 // but never straight back, food eaten (longer, faster, ten points, the next
 // in a free cell), the wall and its own body ending the game while its tail

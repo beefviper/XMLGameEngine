@@ -4,7 +4,7 @@
 // date: Dec 1, 2026
 //
 // What rockfall.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the stones and burrs
+// windows-cpp-shape writes (test_written_games.cpp): the title, the stones and burrs
 // each falling from a height and at a slant drawn for it, the cart sliding and
 // slinging, a boulder breaking into chips, a pebble, a chip and a burr shot,
 // a stone landing, the cart wrecked and the canyon cleared, the burrs' pictures

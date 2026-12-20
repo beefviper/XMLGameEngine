@@ -4,7 +4,7 @@
 // date: Dec 2, 2026
 //
 // What coralkeep.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the keep of six,
+// windows-cpp-shape writes (test_written_games.cpp): the title, the keep of six,
 // the launch timer letting raiders into the top lane, a raider at the right
 // edge coming back a lane lower, the lowest lane going round and firing
 // bolts that break the keep, the posts firing at their angles, two harpoons

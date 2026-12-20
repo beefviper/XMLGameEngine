@@ -4,7 +4,7 @@
 // date: Dec 7, 2026
 //
 // What voiddrift.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, four big shards
+// windows-cpp-shape writes (test_written_games.cpp): the title, four big shards
 // and the ship in the middle, turning, thrust and drag, shots from the nose
 // that run out and four at most, a shot cracking a big shard into two
 // middling ones and those into splinters, a shard that meets the ship

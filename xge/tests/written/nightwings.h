@@ -4,7 +4,7 @@
 // date: Dec 1, 2026
 //
 // What nightwings.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the lantern rolling
+// windows-cpp-shape writes (test_written_games.cpp): the title, the lantern rolling
 // and its one steered beam, each wave's moths flapping, sweeping and turning
 // round, shaking down spores, a hit, luna moths splitting into mothlings,
 // hawk moths taking two hits, a lantern put out by a spore, a moth or a

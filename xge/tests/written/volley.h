@@ -4,7 +4,7 @@
 // date: Nov 24, 2026
 //
 // What volley.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title's choices, the
+// windows-cpp-shape writes (test_written_games.cpp): the title's choices, the
 // serve, the bounces, the paddles, the points, a pause, game over, the
 // computer and the kept choices. It shares no code with the engine, so
 // this checks what happens, not every frame.

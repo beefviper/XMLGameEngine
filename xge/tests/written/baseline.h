@@ -4,7 +4,7 @@
 // date: Dec 5, 2026
 //
 // What baseline.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title and how many play,
+// windows-cpp-shape writes (test_written_games.cpp): the title and how many play,
 // the ball falling and bouncing with its shadow under it, walking and the
 // window's edges, the computer's racket following the ball until a second
 // person has it, a hit only when the ball is low enough, a ball out being a

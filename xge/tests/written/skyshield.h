@@ -4,7 +4,7 @@
 // date: Dec 2, 2026
 //
 // What skyshield.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, six hamlets and
+// windows-cpp-shape writes (test_written_games.cpp): the title, six hamlets and
 // a shower of four, the meteors making for the nearest hamlet at the
 // shower's speed and pointing the way they go, the sight steered, a flare
 // sent straight at it that opens into a shield, a meteor burnt up in a

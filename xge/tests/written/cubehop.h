@@ -4,7 +4,7 @@
 // date: Dec 6, 2026
 //
 // What cubehop.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, a hop that arcs
+// windows-cpp-shape writes (test_written_games.cpp): the title, a hop that arcs
 // up and lands on the next block and turns it green, the mirror that turns
 // Pip going left, a hop off the stack costing a life, the hornet hatching
 // and hunting Pip, a balloon lifting Pip back to the top once, and a

@@ -328,7 +328,7 @@ endfunction()
 # The generated games' tests are a second test program, xgetest-generated,
 # built only when asked for (by ctest --test-dir build/generated, below, or
 # cmake --build build --target xgetest-generated), never by an ordinary build:
-# building it generates every game (xgecli --generate engine-cpp) into
+# building it generates every game (xgecli --generate windows-engine) into
 # build/generated/ and compiles each one's data (source/<game>.cpp) in, and
 # test_generated_games.cpp plays each against its file, frame by frame.
 # generated_games.h names them; the function for a game is its file's name in
@@ -419,7 +419,7 @@ foreach(game_file IN LISTS data_xml)
 	set(data "${XGE_GENERATED_DIR}/${game}/source/${game}.cpp")
 	add_custom_command(
 		OUTPUT "${data}"
-		COMMAND xgecli "${game}" --generate engine-cpp -o "${XGE_GENERATED_DIR}/${game}"
+		COMMAND xgecli "${game}" --generate windows-engine -o "${XGE_GENERATED_DIR}/${game}"
 		WORKING_DIRECTORY "${XGE_OUTPUT_DIR}"
 		DEPENDS xgecli xgedata "${CMAKE_CURRENT_SOURCE_DIR}/${game_file}" ${generator_files}
 		COMMENT "Generating ${game_file} for the tests")
@@ -445,8 +445,8 @@ file(WRITE "${XGE_GENERATED_DIR}/generated_games.h.in"
 configure_file("${XGE_GENERATED_DIR}/generated_games.h.in" "${XGE_GENERATED_DIR}/generated_games.h" COPYONLY)
 target_include_directories(xgetest-generated PRIVATE "${XGE_GENERATED_DIR}" xge/tests xge/tests/helpers xge/tests/generated)
 
-# The games windows-cpp writes (plan A5), each with the class it is written
-# as, a line for each it learns: generated into build/generated/windows-cpp/
+# The games windows-cpp-shape writes (plan A5), each with the class it is written
+# as, a line for each it learns: generated into build/generated/windows-cpp-shape/
 # and compiled in, so test_written_games.cpp plays each with its checks
 # (xge/tests/written/<game>.h). test_generate.cpp holds the same list.
 set(windows_cpp_games
@@ -500,20 +500,20 @@ foreach(entry IN LISTS windows_cpp_games)
 	string(REPLACE "=" ";" parts "${entry}")
 	list(GET parts 0 game)
 	list(GET parts 1 class)
-	set(folder "${XGE_GENERATED_DIR}/windows-cpp/${game}")
+	set(folder "${XGE_GENERATED_DIR}/windows-cpp-shape/${game}")
 	add_custom_command(
 		OUTPUT "${folder}/source/${game}.cpp" "${folder}/source/${game}.h"
-		COMMAND xgecli "${game}" --generate windows-cpp -o "${folder}"
+		COMMAND xgecli "${game}" --generate windows-cpp-shape -o "${folder}"
 		WORKING_DIRECTORY "${XGE_OUTPUT_DIR}"
 		DEPENDS xgecli xgedata "${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/${game}.xml" ${generator_files}
-		COMMENT "Generating ${game}.xml as windows-cpp for the tests")
+		COMMENT "Generating ${game}.xml as windows-cpp-shape for the tests")
 	target_sources(xgetest-generated PRIVATE "${folder}/source/${game}.cpp")
-	string(APPEND written_includes "#include \"windows-cpp/${game}/source/${game}.h\"\n#include \"written/${game}.h\"\n")
+	string(APPEND written_includes "#include \"windows-cpp-shape/${game}/source/${game}.h\"\n#include \"written/${game}.h\"\n")
 	string(APPEND written_entries "\t{ \"${game}\", [] { ${game}_plays<${class}>(); } },\n")
 	# and, for ctest --test-dir build/generated (below), written out where a
-	# person reads and plays it: windows-cpp built at full warnings, web-js
+	# person reads and plays it: windows-cpp-shape built at full warnings, web-js-shape
 	# as its page
-	foreach(target windows-cpp web-js)
+	foreach(target windows-cpp-shape web-js-shape)
 		set(write_one "\"${CMAKE_COMMAND}\" -DGAME=${game} \"-DXGECLI=$<TARGET_FILE:xgecli>\" -DGENERATE=${target}"
 			" \"-DOUTPUT=${XGE_OUTPUT_DIR}/generated/${target}/${game}\" -DCONFIG=$<CONFIG>"
 			" \"-DGENERATOR=${CMAKE_GENERATOR}\" \"-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}\""
@@ -521,8 +521,8 @@ foreach(entry IN LISTS windows_cpp_games)
 			" -P \"${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/build_generated.cmake\"")
 		string(CONCAT write_one ${write_one})
 		set(name "${target} build: ${game}")
-		if (target STREQUAL "web-js")
-			set(name "web-js write: ${game}")
+		if (target STREQUAL "web-js-shape")
+			set(name "web-js-shape write: ${game}")
 		endif()
 		string(APPEND written_tests
 			"add_test(\"${name}\" ${write_one})\n"
@@ -535,7 +535,7 @@ file(WRITE "${XGE_GENERATED_DIR}/written_games.h.in"
 	"// author: beefviper\n"
 	"// date: Nov 13, 2026\n"
 	"//\n"
-	"// Written by scripts/cmake/tests.cmake: the games windows-cpp writes.\n\n"
+	"// Written by scripts/cmake/tests.cmake: the games windows-cpp-shape writes.\n\n"
 	"#pragma once\n\n"
 	"${written_includes}\n"
 	"struct WrittenGame\n{\n\tconst char* game;\n\tvoid (*plays)();\n};\n\n"
@@ -560,11 +560,11 @@ xge_ctest_folder(xgetest long
 
 # ctest --test-dir build/generated -C <config>: first xgetest-generated is
 # built, then a test per generated game played against its file, the games
-# windows-cpp writes as one, and a test per game written out as a program of
+# windows-cpp-shape writes as one, and a test per game written out as a program of
 # its own and built at full warnings (build_generated.cmake), each under
-# output/<config>/generated/engine-cpp/<game>; the games windows-cpp writes
-# built the same under generated/windows-cpp/<game>, and web-js's pages
-# written under generated/web-js/<game>. With Emscripten's emcmake and
+# output/<config>/generated/windows-engine/<game>; the games windows-cpp-shape writes
+# built the same under generated/windows-cpp-shape/<game>, and web-js-shape's pages
+# written under generated/web-js-shape/<game>. With Emscripten's emcmake and
 # Ninja found, also a test per game written out as a web page, each under
 # output/<config>/generated/web-asm/<game> (the page in its output/).
 find_program(XGE_EMCMAKE emcmake)
@@ -572,14 +572,14 @@ find_program(XGE_NINJA ninja)
 set(program_tests "${written_tests}")
 foreach(game IN LISTS shipped_games)
 	set(build_one "\"${CMAKE_COMMAND}\" -DGAME=${game} \"-DXGECLI=$<TARGET_FILE:xgecli>\""
-		" \"-DOUTPUT=${XGE_OUTPUT_DIR}/generated/engine-cpp/${game}\" -DCONFIG=$<CONFIG>"
+		" \"-DOUTPUT=${XGE_OUTPUT_DIR}/generated/windows-engine/${game}\" -DCONFIG=$<CONFIG>"
 		" \"-DGENERATOR=${CMAKE_GENERATOR}\" \"-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}\""
 		" \"-DTOOLCHAIN=${CMAKE_TOOLCHAIN_FILE}\" \"-DDEPS=${CMAKE_BINARY_DIR}/_deps\""
 		" -P \"${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/build_generated.cmake\"")
 	string(CONCAT build_one ${build_one})
 	string(APPEND program_tests
-		"add_test(\"engine-cpp build: ${game}\" ${build_one})\n"
-		"set_tests_properties(\"engine-cpp build: ${game}\" PROPERTIES PROCESSORS 4 FIXTURES_REQUIRED xgetest-generated)\n")
+		"add_test(\"windows-engine build: ${game}\" ${build_one})\n"
+		"set_tests_properties(\"windows-engine build: ${game}\" PROPERTIES PROCESSORS 4 FIXTURES_REQUIRED xgetest-generated)\n")
 	if (XGE_EMCMAKE AND XGE_NINJA)
 		set(build_page "\"${CMAKE_COMMAND}\" -DGAME=${game} \"-DXGECLI=$<TARGET_FILE:xgecli>\" -DGENERATE=web-asm"
 			" \"-DEMCMAKE=${XGE_EMCMAKE}\" \"-DOUTPUT=${XGE_OUTPUT_DIR}/generated/web-asm/${game}\" -DCONFIG=Release"
@@ -596,5 +596,5 @@ xge_ctest_folder(xgetest-generated generated
 	EACH_GAME generated_games
 	GAMES ${shipped_games}
 	WHOLE written_games
-	NAMED generated_games "engine-cpp play" written_games "windows-cpp play"
+	NAMED generated_games "windows-engine play" written_games "windows-cpp-shape play"
 	LINES "${program_tests}")

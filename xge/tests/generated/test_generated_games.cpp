@@ -5,7 +5,7 @@
 //
 // Catch2 tests that a generated program plays its game as xgecli does: each
 // game in games/ is generated as the build runs (tests.cmake), by the
-// stylesheets in games/generators/engine-cpp, and its tree compiled in here.
+// stylesheets in games/generators/deprecated/windows-engine, and its tree compiled in here.
 // Played beside the game read from its file, the same keys pressed at the
 // same frames and the same random numbers drawn, every object is compared
 // every frame.

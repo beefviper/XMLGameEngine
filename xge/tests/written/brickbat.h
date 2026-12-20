@@ -4,7 +4,7 @@
 // date: Nov 24, 2026
 //
 // What brickbat.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the wall, the
+// windows-cpp-shape writes (test_written_games.cpp): the title, the wall, the
 // serve, the bounces, the paddle by keys and mouse, the bricks' worth and
 // sounds, the speed-ups, the half paddle, lost balls, the second wall, a
 // pause, winning and losing. It shares no code with the engine, so this

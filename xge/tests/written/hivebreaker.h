@@ -4,7 +4,7 @@
 // date: Dec 6, 2026
 //
 // What hivebreaker.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the guard turning
+// windows-cpp-shape writes (test_written_games.cpp): the title, the guard turning
 // toward the wasp and bursting it outside the haze but not in it, a life
 // lost and everything back, the comb and the queen going up and down
 // together, a bite of the comb bringing the stinger level with the wasp,

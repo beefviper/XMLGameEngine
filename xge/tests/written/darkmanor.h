@@ -4,7 +4,7 @@
 // date: Dec 6, 2026
 //
 // What darkmanor.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title and the candle at
+// windows-cpp-shape writes (test_written_games.cpp): the title and the candle at
 // the door of the ground floor, the walls stopping it, a match lighting far
 // and burning down, the light finding the key only past no wall, the key
 // carried up the stairs and opening a locked door, a part of the locket

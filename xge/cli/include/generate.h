@@ -25,7 +25,7 @@ namespace xge
 	struct GenerateRequest
 	{
 		std::filesystem::path gameFile;      // the game (games/descriptions/volley.xml)
-		std::string target;                  // the generator ("engine-cpp")
+		std::string target;                  // the generator ("windows-engine")
 		std::filesystem::path generators;    // the folder holding a folder of stylesheets per target (games/generators/)
 		std::filesystem::path dataFolder;    // where the game's assets/ are looked for (games/)
 		std::filesystem::path engineFolder;  // where the engine's lib/ is looked for (xge/ in the repository)
@@ -43,7 +43,7 @@ namespace xge
 
 	// The targets a game can be written out for, each a folder of
 	// stylesheets in games/generators/: a platform and a language
-	// ("engine-cpp", "web-asm", "web-js", "windows-cpp").
+	// ("windows-engine", "web-asm", "web-js-shape", "windows-cpp-shape").
 	std::vector<std::string> generateTargets();
 
 	// Whether this program was built with libxslt, which --generate needs.

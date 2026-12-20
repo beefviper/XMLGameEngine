@@ -4,7 +4,7 @@
 // date: Dec 7, 2026
 //
 // What scaffold.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the ladders and
+// windows-cpp-shape writes (test_written_games.cpp): the title, the ladders and
 // sloping planks, the goat kicking tyres that roll, fall and land, an
 // unlucky tyre going down a ladder and rolling back the other way, a tyre
 // in the brazier giving an ember, an ember climbing a ladder, the builder

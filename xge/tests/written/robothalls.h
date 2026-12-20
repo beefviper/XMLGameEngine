@@ -4,7 +4,7 @@
 // date: Dec 6, 2026
 //
 // What robothalls.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title and the scout in
+// windows-cpp-shape writes (test_written_games.cpp): the title and the scout in
 // the first room among its grey robots and its walls, a wall touched
 // costing a life, a shot wrecking a robot, a robot wrecked by a wall or by
 // another robot and turned back by a gap, an exit into the next room with

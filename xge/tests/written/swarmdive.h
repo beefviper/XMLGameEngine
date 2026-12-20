@@ -4,7 +4,7 @@
 // date: Dec 6, 2026
 //
 // What swarmdive.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the swarm flying
+// windows-cpp-shape writes (test_written_games.cpp): the title, the swarm flying
 // in to its places and swaying, a shot hornet scoring, a dive (a queen's
 // taking two guards along), a sting costing a life once the wreck has
 // burst, the next swarm, initials for the table of the best, kept to a

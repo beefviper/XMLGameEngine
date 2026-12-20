@@ -4,7 +4,7 @@
 // date: Nov 30, 2026
 //
 // What subhunt.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the four lanes of
+// windows-cpp-shape writes (test_written_games.cpp): the title, the four lanes of
 // submarines and their wrap, the boat by keys and held at the sides, a pair
 // of barrels a press and six at most, a barrel sinking a submarine for its
 // lane's worth with a plume, the sunk one back where it started, mines laid

@@ -4,7 +4,7 @@
 // date: Dec 7, 2026
 //
 // What pinball.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the ball coming
+// windows-cpp-shape writes (test_written_games.cpp): the title, the ball coming
 // to rest on the plunger, Space pulling it back and letting go shooting the
 // ball up the lane, the flippers swinging while held and striking the ball,
 // a bumper lighting and kicking the ball off, the lanes lighting once each

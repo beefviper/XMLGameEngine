@@ -4,7 +4,7 @@
 // date: Nov 29, 2026
 //
 // What crates.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, room 1 as its rows
+// windows-cpp-shape writes (test_written_games.cpp): the title, room 1 as its rows
 // draw it, a step and a push (a move each, the crate gold on its spot), a
 // wall or another crate refusing a push and counting nothing, undo and R, a
 // done room leading to the next and forgetting its moves, the last one to

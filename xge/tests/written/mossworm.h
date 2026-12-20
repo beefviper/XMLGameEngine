@@ -4,7 +4,7 @@
 // date: Dec 1, 2026
 //
 // What mossworm.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the bed as its map
+// windows-cpp-shape writes (test_written_games.cpp): the title, the bed as its map
 // draws it, the worm off to the right at once, turned round and a row down
 // by a stone or the side, rising from the bottom and sent back down by the
 // line over the patch, a seed wearing a stone away, a seed cutting a worm in

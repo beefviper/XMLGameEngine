@@ -4,7 +4,7 @@
 // date: Dec 5, 2026
 //
 // What puttpark.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the ball on the
+// windows-cpp-shape writes (test_written_games.cpp): the title, the ball on the
 // first tee with the arrow on it, the arrow turned, Space held building the
 // power and let go putting along the arrow, nothing while the ball rolls,
 // the green slowing it to a stop, a wall turning it at its slope, a post

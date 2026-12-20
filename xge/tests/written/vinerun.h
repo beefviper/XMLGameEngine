@@ -4,7 +4,7 @@
 // date: Dec 6, 2026
 //
 // What vinerun.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): Ivy standing on the path,
+// windows-cpp-shape writes (test_written_games.cpp): Ivy standing on the path,
 // jumping once from the ground, running east into the next screen with the
 // last left as it was, a relic taken, the mud catching Ivy and a life lost,
 // a hippo stood on until it opens, the water drowning, the ladder climbed

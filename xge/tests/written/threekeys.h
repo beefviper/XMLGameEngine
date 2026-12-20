@@ -4,7 +4,7 @@
 // date: Dec 6, 2026
 //
 // What threekeys.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title and the hero in
+// windows-cpp-shape writes (test_written_games.cpp): the title and the hero in
 // front of the sun tower, the ways east and west between rooms with what is
 // left behind waiting, the walls and the door stopping the hero, a thing
 // carried, put down and not taken up again until walked off, the sun key

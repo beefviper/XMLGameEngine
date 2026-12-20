@@ -4,7 +4,7 @@
 // date: Dec 11, 2026
 //
 // What fivedice.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title's 1 and 2, a roll
+// windows-cpp-shape writes (test_written_games.cpp): the title's 1 and 2, a roll
 // giving each die a face and the cup their sum, kept dice turning gold and
 // staying, three rolls a turn, the boxes' offers from the patterns, two
 // cards written in turn to the end, the computer's own turn, what it would

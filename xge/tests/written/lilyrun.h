@@ -4,7 +4,7 @@
 // date: Nov 27, 2026
 //
 // What lilyrun.xml written out must do, whoever wrote it, run on the one
-// windows-cpp writes (test_written_games.cpp): the title, the lanes of the
+// windows-cpp-shape writes (test_written_games.cpp): the title, the lanes of the
 // river and the road and their wrap, a hop a press, being run over, falling
 // in, riding a log and being ridden off the side, the lily pads sinking, a duckling
 // home and a nest filled, the reeds, the clock, the end, a pause and a new
