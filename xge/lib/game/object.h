@@ -1151,6 +1151,7 @@ namespace xge
 		float pointsMost{};     // 0: no limit
 		Name counts;     // <counts variable>: as written (empty: none)
 		std::vector<int> broken;  // the suits of its <breaks> laid on it since the items were gathered
+		std::vector<int> played;  // a trick's: every item laid on it since the items were gathered
 		Name score;      // as written
 		Name scoreWith;
 		int scoreFull{};

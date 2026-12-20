@@ -109,7 +109,7 @@ namespace xge
 		bool isTrump(const HolderRule& rule, const Object& item);
 		bool beatsInTrick(const HolderRule& rule, const Object& item, const Object& best);
 		float reckonTricks(const Object& own, const HolderRule& trick);
-		int playToTrick(Object& trick, const Object& hand, const Object& own, bool avoid);
+		int playToTrick(Object& trick, const Object& hand, const Object& own, bool avoid, bool knowsPlayed);
 		bool scoresDue{ false };
 		// Where each item's object is in `objects`, by its number less one
 		// (looked over again when a copy taken away moved them).

@@ -117,6 +117,7 @@ namespace xge
 				});
 		}
 		game.holderOf(holder).items.insert(at, number);
+		if (game.holderOf(holder).takes.follow) { game.holderOf(holder).played.push_back(number); }
 		// A suit that <breaks>, broken.
 		const std::vector<Name>& breaks = game.holderOf(holder).takes.breaks;
 		if (std::find(breaks.begin(), breaks.end(), followedName(game.holderOf(holder).takes, *item)) != breaks.end()
@@ -1036,7 +1037,7 @@ namespace xge
 
 		for (Object& object : game.getCurrentObjects())
 		{
-			if (game.isHolder(object)) { game.holderOf(object).items.clear(); game.holderOf(object).broken.clear(); game.holderOf(object).called = 0.0f; refreshHolder(object); }
+			if (game.isHolder(object)) { game.holderOf(object).items.clear(); game.holderOf(object).broken.clear(); game.holderOf(object).played.clear(); game.holderOf(object).called = 0.0f; refreshHolder(object); }
 			if (game.itemOf(object).is) { game.itemFor(object).laidBy = 0; }
 			if (game.isHand(object))
 			{
@@ -1656,6 +1657,7 @@ namespace xge
 					{
 						items.erase(gone, items.end());
 						game.holderOf(object).broken.clear();
+						game.holderOf(object).played.clear();
 						game.holderOf(object).called = 0.0f;
 						refreshHolder(object);
 					}
@@ -1932,7 +1934,7 @@ namespace xge
 	// hand at what it will do, then press. Calling, the suit it holds most
 	// of; else the item that goes somewhere, a wild one last, from the suit
 	// it holds most of and the highest; else a draw from the stock.
-	int Holders::playToTrick(Object& trick, const Object& hand, const Object& own, bool avoid)
+	int Holders::playToTrick(Object& trick, const Object& hand, const Object& own, bool avoid, bool knowsPlayed)
 	{
 		int players = 0;
 		for (const Object& object : game.getCurrentObjects())
@@ -1955,11 +1957,22 @@ namespace xge
 		const bool following = led && std::any_of(legal.begin(), legal.end(), [&](const auto& each) { return followed(game.holderOf(trick).takes, *each.second) == followed(game.holderOf(trick).takes, *led); });
 		const bool ducking = following && std::any_of(legal.begin(), legal.end(), [&](const auto& each) { return worth(*each.second) < worth(*winning); });
 		const HolderRule& rule = game.holderOf(trick).takes;
-		float top = 0.0f;
-		for (const Object& object : game.getCurrentObjects())
+		// The highest an item of its suit can meet: of every item, or, for a
+		// computer that <knows> what was played, of the others' not laid yet.
+		const std::vector<int>& played = game.holderOf(trick).played;
+		const std::vector<int>& mine = game.holderOf(own).items;
+		const auto gone = [&](int number) { return std::find(played.begin(), played.end(), number) != played.end() || std::find(mine.begin(), mine.end(), number) != mine.end(); };
+		const auto topOf = [&](const Object& of)
 		{
-			if (game.itemOf(object).is && !game.itemOf(object).worths.empty()) { top = std::max(top, game.itemOf(object).worths.back()); }
-		}
+			float top = 0.0f;
+			for (const Object& object : game.getCurrentObjects())
+			{
+				if (!game.itemOf(object).is || game.itemOf(object).worths.empty()) { continue; }
+				if (knowsPlayed && (followed(rule, object) != followed(rule, of) || gone(game.itemOf(object).number))) { continue; }
+				top = std::max(top, game.itemOf(object).worths.back());
+			}
+			return top;
+		};
 		// A partner (another hand on its <team>) winning safely: it is the
 		// last item, or the partner's is the highest or next of its suit.
 		bool partnerWins = false;
@@ -1967,7 +1980,7 @@ namespace xge
 		{
 			for (const Object& other : game.getCurrentObjects())
 			{
-				if (game.isHand(other) && game.handOf(other).seat == game.itemOf(*winning).laidBy && game.handOf(other).team == game.handOf(hand).team) { partnerWins = last || worth(*winning) >= top - 1.0f || isTrump(rule, *winning); }
+				if (game.isHand(other) && game.handOf(other).seat == game.itemOf(*winning).laidBy && game.handOf(other).team == game.handOf(hand).team) { partnerWins = last || worth(*winning) >= topOf(*winning) - (knowsPlayed ? 0.0f : 1.0f) || isTrump(rule, *winning); }
 			}
 		}
 
@@ -1979,7 +1992,7 @@ namespace xge
 			if (!winning)                                                                  // leading
 			{
 				if (avoid) { return -(points * 100.0f + value); }
-				return value >= top ? 100.0f + value : -value - (isTrump(rule, item) ? 50.0f : 0.0f);  // an ace, else the lowest side item
+				return value >= topOf(item) ? 100.0f + value : -value - (isTrump(rule, item) ? 50.0f : 0.0f);  // an ace, else the lowest side item
 			}
 			if (!following && avoid) { return points * 100.0f + value; }                  // none of the suit led: shed
 			if (avoid)
@@ -2098,7 +2111,7 @@ namespace xge
 		{
 			// A trick: of the items it takes, the one that best keeps out
 			// of it (a computer's <tricks> below 0) or takes it.
-			index = playToTrick(**trick, hand, *own, playing && playing->weights[static_cast<std::size_t>(Measure::tricks)].value_or(0.0f) < 0.0f);
+			index = playToTrick(**trick, hand, *own, playing && playing->weights[static_cast<std::size_t>(Measure::tricks)].value_or(0.0f) < 0.0f, playing && playing->knowsPlayed);
 			if (index >= 0) { aim = own; }
 		}
 		else if (calling)

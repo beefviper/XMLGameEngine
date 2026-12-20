@@ -4291,6 +4291,20 @@
                         </xs:sequence>
                       </xs:complexType>
                     </xs:element>
+                    <xs:element name="knows" minOccurs="0">
+                      <xs:annotation>
+                        <xs:documentation><![CDATA[
+                          knows: what it keeps in mind beyond what it sees. Left out: only what is face up now.
+                        ]]></xs:documentation>
+                      </xs:annotation>
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="played" type="emptyType" minOccurs="0">
+                            <xs:annotation><xs:documentation>played: every item laid on a trick since the items were gathered, so it knows which is now the highest left of each suit</xs:documentation></xs:annotation>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
                     <xs:element name="lookahead" minOccurs="0">
                       <xs:complexType>
                         <xs:sequence>

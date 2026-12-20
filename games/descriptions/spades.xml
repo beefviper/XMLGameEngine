@@ -37,7 +37,8 @@
     after a card; a full trick is nobody's turn, then the taker's
     (<pass member="trick.winner" />), whose `won` goes up by one.
     The computer's three play as "taker", whose <tricks> above 0 takes
-    them, letting a partner's winning card stand.
+    them, letting a partner's winning card stand; it <knows> the cards
+    <played />, so it leads a king once the ace is gone.
   * The cards start in the stock; for each hand, the first too, every card
     is <send> back, put in <order> at <random />, and <distribute>d
     thirteen to each player's own holder. A holder of a player's own has the live number `tricks`: how many tricks its cards
@@ -69,9 +70,10 @@
     <style name="note"><size>24</size><color>white</color></style>
   </styles>
   <computers>
-    <!-- takes tricks; half a second on each card, as a person -->
+    <!-- takes tricks, remembering what was played; half a second on each card, as a person -->
     <computer name="taker">
       <strategy><tricks>1</tricks></strategy>
+      <knows><played /></knows>
       <manner><pause>0.5</pause><beat>0.5</beat></manner>
     </computer>
   </computers>

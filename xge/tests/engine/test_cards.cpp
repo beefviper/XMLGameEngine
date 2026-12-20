@@ -1717,6 +1717,27 @@ TEST_CASE("spades.xml: a partner's winning ace stands: north plays low under it"
 	CHECK(std::find(north.begin(), north.end(), play.cardOf("2 hearts")) == north.end());
 }
 
+TEST_CASE("spades.xml: the computer <knows> what was played: with the ace gone, it leads its king", "[cards][spades]")
+{
+	Spades play;
+	play.deal({
+		joined(suitOf("spades", { "2", "3", "4", "5", "6", "7", "8", "9", "10" }), suitOf("clubs", { "8", "9", "10", "J" })),
+		joined(joined(suitOf("hearts", { "A", "K" }), suitOf("diamonds", { "2", "3", "4", "5", "6", "7", "8", "9", "10" })), suitOf("clubs", { "2", "3" })),
+		joined(joined(suitOf("hearts", { "2", "3", "4", "5", "6" }), suitOf("clubs", { "4", "5", "6", "7" })), suitOf("spades", { "J", "Q", "K", "A" })),
+		joined(joined(suitOf("hearts", { "7", "8", "9", "10", "J", "Q" }), suitOf("clubs", { "Q", "K", "A" })), suitOf("diamonds", { "J", "Q", "K", "A" })),
+	}, 2);
+	// West leads its ace of hearts; north and east follow; you have none.
+	play.untilYou();
+	REQUIRE(play.holderOf("trick").items.size() == 3);
+	CHECK(play.holderOf("trick").items.front() == play.cardOf("A hearts"));
+	CHECK(play.play("8 clubs"));
+	CHECK(play.holderOf("trick").winner == 2.0f);
+	// West takes it and leads again: its king is now the highest heart left.
+	for (int i = 0; i < 600 && !(play.holderOf("trick").items.size() == 1 && play.holderOf("trick").lead == 2.0f); ++i) { play.frames(1); }
+	REQUIRE(play.holderOf("trick").items.size() == 1);
+	CHECK(play.holderOf("trick").items.front() == play.cardOf("K hearts"));
+}
+
 TEST_CASE("spades.xml: a side that makes its bid scores ten a trick and a bag each over; short, it loses ten a trick", "[cards][spades]")
 {
 	Spades play;

@@ -76,6 +76,9 @@ namespace xge
 		std::optional<float> pace;
 		std::optional<float> beat;
 		float slip{ 0.0f };
+		// <knows>: <played />, every item laid on a trick since the items
+		// were gathered, so it knows the highest left of each suit.
+		bool knowsPlayed{ false };
 		// <rules>: conditions holding keys, put where a <think> takes it
 		// (load/merge withComputers).
 		bool rules{ false };

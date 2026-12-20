@@ -3853,6 +3853,15 @@ namespace xge
 						computer.rules = true;
 						continue;
 					}
+					if (partName == "knows")
+					{
+						for (std::unique_ptr<XmlNode> child = part->getFirstChild(); child != nullptr; child = child->getNextSibling())
+						{
+							if (child->getName() == "played") { computer.knowsPlayed = true; }
+							else { fail(at + " > <" + child->getName() + ">", "is not part of a <knows>"); }
+						}
+						continue;
+					}
 					for (std::unique_ptr<XmlNode> child = part->getFirstChild(); child != nullptr; child = child->getNextSibling())
 					{
 						const std::string tag = child->getName();
