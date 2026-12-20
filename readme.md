@@ -81,11 +81,12 @@ It is built on these, each found through vcpkg or the system, or fetched and bui
 | [Xerces-C](https://github.com/apache/xerces-c) | parsing and full XSD validation |
 | [SFML 3](https://github.com/SFML/SFML) | window, keys and sound |
 | [lunasvg](https://github.com/sammycage/lunasvg) | drawing SVG sprites, and reading picture sheets |
+| [dr_mp3](https://github.com/mackron/dr_libs), [stb_vorbis](https://github.com/nothings/stb) | reading MP3 and Ogg Vorbis recordings |
 | Qt 6, libxslt, [Catch2](https://github.com/catchorg/Catch2) | `xgegui`, `--generate`, the tests |
 
 raylib, SDL2, OpenGL, Vulkan, Direct3D 9, 10, 11 and 12 (on Windows), TinyXML2, PugiXML and RapidXML can be built in as well.
 
-The fonts in `games/assets/` keep their own licences: Tuffy is public domain, and Press Start 2P is under the SIL Open Font License (`pressstart2p-ofl.txt` beside it).
+The fonts in `games/assets/` keep their own licences: Tuffy is public domain, and Press Start 2P is under the SIL Open Font License (`pressstart2p-ofl.txt` beside it). The recordings there (`crack.wav`, `beam.mp3`, `shatter.ogg`) were made for this project and are under its licence.
 
 ## Documentation
 

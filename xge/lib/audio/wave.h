@@ -23,4 +23,9 @@ namespace xge
 	// naming the file, when it is missing, not a WAV, compressed, of another
 	// size of sample or more channels, or longer than kMaxSoundFileSeconds.
 	std::vector<std::int16_t> readWave(const std::filesystem::path& file);
+
+	// One channel of samples at `rate` a second (as signed 16-bit numbers),
+	// made the engine's: resampled to kSoundSampleRate by a straight line
+	// between neighbouring samples. Every kind of recording ends here.
+	std::vector<std::int16_t> atEngineRate(const std::vector<double>& mono, std::uint32_t rate);
 }

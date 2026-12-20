@@ -435,8 +435,8 @@
         the same time, each its own notes and rests: a tune and its bass. wave is
         every note's that does not give its own (square when left out); a part's
         wave is its notes'. Or, in place of notes or parts, the <path> of a
-        recording: an uncompressed WAV file, loud as recorded (volume 1) when
-        no <volume> is given.
+        recording: a .wav (uncompressed), .mp3 or .ogg (Ogg Vorbis) file, loud
+        as recorded (volume 1) when no <volume> is given.
       ]]></xs:documentation>
     </xs:annotation>
     <xs:sequence>

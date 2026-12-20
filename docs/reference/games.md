@@ -30,7 +30,7 @@ The tables list only keys beyond that.
 | Game | Keys | Shows |
 |---|---|---|
 | `prismfall` | A/D, Space fires | an original marching-fleet game: a [lockstep](collisions.md#lockstep) lattice of crystal shards, sparks on timers, a comet, pylons chipped by [`<hole>`](commands.md#touching) |
-| `prismfall2` | as above | the same game drawn from its own [SVG](pictures.md#svg-pictures) sprite sheet, the shards turning on three frames |
+| `prismfall2` | as above | the same game drawn from its own [SVG](pictures.md#svg-pictures) sprite sheet, the shards turning on three frames; the beam, a shard shattering and the lens blown up are [recordings](sounds.md#recordings) (MP3, Ogg, WAV) |
 | `rockfall` | A/D, Space slings | stones that split, spinning burrs, a spare cart each 1,000 |
 | `voiddrift` | Left/Right turn, Up thrusts, Space fires, Down warps | headings, ice shards that crack, two hunters, a flame [pose](pictures.md#poses-mirror-grip-and-blinking), the best score kept |
 | `nightwings` | A/D, Space shines | three waves of moths that shake down spores and split |

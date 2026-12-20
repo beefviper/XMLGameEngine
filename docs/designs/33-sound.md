@@ -9,8 +9,9 @@ The 8-bit machines played bleeps, bloops and little tunes from a sound chip, not
 ## Decisions
 
 - **Notes first, recordings beside them.** Notes are part of the description and readable; a file is opaque. A recording is a `<path>` in a `<sound>`, written as a sprite names an image, in place of notes or parts.
-  - The engine decodes it (`audio/wave.cpp`) into the same samples a synthesized sound is, so no library has a loader of its own and nothing after `samplesOf()` knows the difference.
-  - Uncompressed WAV only: it needs no library. MP3 or Ogg would each need a decoder, which is the author's call.
+  - The engine decodes it (`audio/file.cpp`, by the file's ending) into the same samples a synthesized sound is, so no library has a loader of its own and nothing after `samplesOf()` knows the difference.
+  - WAV by the engine's own reader (`audio/wave.cpp`), which needs no library. MP3 by dr_mp3 and Ogg Vorbis by stb_vorbis: each one public domain file, fetched like the other libraries, their code compiled alone with no warnings (`audio/decoders.cpp`). Chosen over libmpg123 or libvorbis for being one file each, with nothing of their own to build or link, and a licence that asks nothing.
+  - Prism Fall 2 plays one recording of each kind (made for it, so they are the project's own), its comet and march still notes.
   - Stereo is averaged into mono, as every sound is mono; another rate is resampled along straight lines. At most 60 seconds, so a wrong file is a load error and not memory filled.
   - A recording plays as made (volume 1) when no `<volume>` is given, where notes default to 0.3: a recording was already mixed, a full-scale square wave is harsh.
   - The file is read once, at load, by the game's `Resources`: a bad one stops the load before a window opens, and the audio library plays those samples.

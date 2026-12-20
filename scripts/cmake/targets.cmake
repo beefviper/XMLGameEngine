@@ -113,6 +113,8 @@ endif()
 # inside it, plutovg, also reads picture files (picture/image.cpp) and draws text
 # (picture/font.cpp) for every window.
 target_link_libraries(xgelib PRIVATE lunasvg::lunasvg plutovg::plutovg)
+# The MP3 and Ogg decoders, PRIVATE too: only audio/file.cpp and decoders.cpp see them.
+target_link_libraries(xgelib PRIVATE xge_dr_libs xge_stb)
 
 # TinyXML2, PugiXML and RapidXML XML backends - see xml/tinyxml2.h/
 # xml/pugixml.h/xml_rapidxml.h. Every game parses with one (chosen by whichever

@@ -157,7 +157,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `engine/ahead.cpp`, `engine/workers.*` | the computer that looks ahead (`Engine::Ahead`): plans of held keys tried on a snapshot of the game, the best kept; each round's tries on `Workers`, threads kept for the game, each with its own copy (`Game::makeCopy`) |
 
 | loop and libraries | `engine/engine.cpp`, `backends.cpp`, `keys.cpp`, `folder.cpp` | the loop (`run()`: `input()`, `update()`, `render()`), choosing libraries, key names, the games folder and `findSchema` |
-| | `window/*`, `audio/*`, `xml/*` | each kind's interface and factory, a file per library; `window/picture.cpp` draws a frame into one image (`--picture`); `audio/sound.cpp` is the synthesizer |
+| | `window/*`, `audio/*`, `xml/*` | each kind's interface and factory, a file per library; `window/picture.cpp` draws a frame into one image (`--picture`); `audio/sound.cpp` is the synthesizer, `audio/file.cpp` reads a recording (.wav, .mp3, .ogg) |
 | programs | `xge/cli/source/` | `cli.cpp` (options, finding the game), `generate.cpp` (`--generate`), `main.cpp` |
 | | `xge/gui/source/` | `main_window`, `game_session`, `game_stage`, `game_view`, `qt_window`, `key_queue`, `options_dialog`, `session_options`, `app_settings` (`xgegui.ini`), `inspector`, `theme` |
 | generators | `games/generators/` | none yet: a folder per target, each with a `generate.xsl` ([generating](programs.md#generating-a-program)) |

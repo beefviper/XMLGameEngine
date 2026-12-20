@@ -45,13 +45,15 @@ Sounds are written as notes, the bleeps and tunes of an 8-bit sound chip, or are
 ## Recordings
 
 ```xml
-<sound name="roar"><path>assets/roar.wav</path></sound>
-<sound name="hum"><loop /><volume>0.2</volume><path>assets/hum.wav</path></sound>
+<sound name="crack"><volume>0.6</volume><path>assets/crack.wav</path></sound>
+<sound name="beam"><volume>0.3</volume><path>assets/beam.mp3</path></sound>
+<sound name="hum"><loop /><volume>0.2</volume><path>assets/hum.ogg</path></sound>
 ```
 
 - A sound holds notes, parts or one `<path>`, never two of them; a recording has no `wave=`. `<loop />`, `<play>`, `<silence>` and `<music>` work as for notes.
 - With no `<volume>` a recording plays as loud as it was made (volume 1).
-- The file is an uncompressed (PCM) WAV: 8 or 16 bit, one or two channels, any rate, at most 60 seconds. Two channels are averaged into one; another rate is resampled to 44100.
+- The file is picked by its ending, in any case: `.wav` an uncompressed (PCM) WAV of 8 or 16 bit, `.mp3` an MP3, `.ogg` an Ogg Vorbis file. One or two channels, any rate, at most 60 seconds. Two channels are averaged into one; another rate is resampled to 44100.
+- Prism Fall 2 (`prismfall2.xml`) plays one of each: the beam an MP3, a shard shattering an Ogg, the lens blown up a WAV, beside its comet and march as notes.
 - The path is from `games/`, like a picture's.
 
 ## Playing
@@ -59,4 +61,4 @@ Sounds are written as notes, the bleeps and tunes of an 8-bit sound chip, or are
 - **Loops.** A `<play>` of a looping sound runs it until a `<silence sound>`, a reset of the game, or (when the `<play>` is on a key) that key being let go: Void Drift's engine hums while thrust is held. A state change lets go of the keys, so a pause is quiet.
 - **One voice per sound**, like a chip's channel: playing one that is playing starts it again; different sounds overlap; one asked for twice in a frame plays once.
 - Every sound is made into samples by the engine (16 bit, mono, 44100 a second) when the window opens, the same for every sound library, with a short fade so notes do not click. A recording is read into the same samples.
-- These stop the load, saying where: an unusable wave, pitch or length, a volume outside 0 to 1, a decay not above 0 or after a note, or on a recording, a loop after anything, a sound with no notes, a recording that is missing or not a WAV the engine reads, two sounds of one name, a `<play>`, `<silence>` or `<music>` naming no sound.
+- These stop the load, saying where: an unusable wave, pitch or length, a volume outside 0 to 1, a decay not above 0 or after a note, or on a recording, a loop after anything, a sound with no notes, a recording that is missing, of another kind, or not one the engine can read, two sounds of one name, a `<play>`, `<silence>` or `<music>` naming no sound.

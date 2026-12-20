@@ -15,7 +15,7 @@ What is next, and nothing else. This is the only list of work in the repository:
 
 ## Order of work
 
-One task at a time, top to bottom, toward 1.0 as [the vision](designs/01-vision.md#version-1) defines it (V1, done). [F9](#f9-sound-files) waits on the author and can be done at any point.
+One task at a time, top to bottom, toward 1.0 as [the vision](designs/01-vision.md#version-1) defines it (V1, done).
 
 | Task | What | Size |
 |---|---|---|
@@ -165,13 +165,6 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
 Taken out whole, kept in git. Each is restored by checking its files out of the commit named.
 
 - **The four generators** (the author, 2026-12-20). `engine-cpp` (the engine copied in with the game as a tree of C++ data) and `web-asm` (the same built by Emscripten into one page) were not needed; `windows-cpp` and `web-js` wrote a game by its shape (W1). Commit `6a10508` holds them, renamed, under `games/generators/deprecated/`: `windows-engine`, `web-asm`, `windows-cpp-shape` and `web-js-shape`, with their tests (`xge/tests/generated/`, `xge/tests/written/`, `test_generate.cpp`), `xgetest-generated` and `ctest --test-dir build/generated` (`scripts/cmake/tests.cmake`, `build_generated.cmake`), the page's window and sound (`window/web`, `audio/web`) and the game as C++ data (`xml/tree`). `git checkout 6a10508 -- <path>` brings a part back.
-
-### F9. Sound files
-
-- **Built:** a `<sound>` can be a `<path>` to an uncompressed WAV, decoded by the engine (`audio/wave.cpp`) into the same samples as notes ([sounds](reference/sounds.md#recordings)). No shipped game uses one yet. What is left is the author's.
-- **Steps.**
-  - [ ] **5. The author: a recording and a game.** The author picks a recording and a game to use it in; the file's licence goes beside it in `games/assets/`, as the font's does. Then a line in [Waiting for a look on Windows](#waiting-for-a-look-on-windows).
-  - [ ] **6. The author: compressed files (M once picked).** MP3 and Ogg each need a decoder: one small library, fetched like the others, behind one `readSoundFile` that picks by the file's ending. Which library, and its licence, is the author's call.
 
 ## Long term
 

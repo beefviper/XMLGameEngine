@@ -5,7 +5,7 @@
 
 #include "audio/sound.h"
 
-#include "audio/wave.h"
+#include "audio/file.h"
 
 #include <algorithm>
 #include <cctype>
@@ -228,7 +228,7 @@ namespace xge
 	{
 		if (sound.path.empty()) { return synthesize(sound); }
 
-		std::vector<std::int16_t> samples = readWave(sound.path);
+		std::vector<std::int16_t> samples = readSoundFile(sound.path);
 		const double volume = std::clamp(static_cast<double>(sound.volume), 0.0, 1.0);
 		for (std::int16_t& sample : samples)
 		{

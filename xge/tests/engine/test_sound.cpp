@@ -8,7 +8,8 @@
 // when it loads, Volley asking for its sounds when the ball bounces and
 // scores, the eight games that were silent now having sounds, and Engine
 // handing what was asked for to its Audio (audio/audio.h), and a WAV file
-// read into the same samples (audio/wave.h). No test opens a sound device:
+// read into the same samples (audio/wave.h), and an MP3 and an Ogg Vorbis
+// file as well (audio/file.h). No test opens a sound device:
 // Engine is given a recording Audio instead.
 
 #include "scratch.h"
@@ -18,6 +19,7 @@
 #include "load/xml.h"
 #include "audio/sound.h"
 #include "audio/wave.h"
+#include "audio/file.h"
 #include "window/null.h"
 
 #include <catch2/catch_approx.hpp>
@@ -1099,6 +1101,70 @@ TEST_CASE("a sound with a <path> plays its recording, as loud as made unless giv
 	CHECK(sounds[1].loop);
 	CHECK(sounds[1].volume == 0.5f);
 	CHECK(samplesOf(sounds[1]) == std::vector<std::int16_t>{ 0, 5000, -5000, 10000 });
+}
+
+namespace
+{
+	double secondsOf(const std::vector<std::int16_t>& samples) { return static_cast<double>(samples.size()) / kSoundSampleRate; }
+	int loudest(const std::vector<std::int16_t>& samples)
+	{
+		int most = 0;
+		for (const std::int16_t sample : samples) { most = std::max(most, std::abs(static_cast<int>(sample))); }
+		return most;
+	}
+}
+
+TEST_CASE("an MP3 and an Ogg Vorbis file are read like a WAV, picked by the file's ending", "[sound][wave]")
+{
+	// Prism Fall 2's three recordings: the lens blown up (1.1 s), the beam
+	// (0.14 s, an MP3 adding a little silence), a shard shattering (0.45 s).
+	const std::vector<std::int16_t> crack = readSoundFile("assets/crack.wav");
+	const std::vector<std::int16_t> beam = readSoundFile("assets/beam.mp3");
+	const std::vector<std::int16_t> shatter = readSoundFile("assets/shatter.ogg");
+	CHECK(crack == readWave("assets/crack.wav"));
+	CHECK(secondsOf(crack) == Catch::Approx(1.1).margin(0.01));
+	CHECK(secondsOf(beam) == Catch::Approx(0.14).margin(0.06));
+	CHECK(secondsOf(shatter) == Catch::Approx(0.45).margin(0.02));
+	// Each made loud (0.9 of full) before it was encoded.
+	for (const auto* samples : { &crack, &beam, &shatter }) { CHECK(loudest(*samples) > 20000); }
+
+	SECTION("the ending in any case")
+	{
+		const ScratchFile upper{ scratchName("descriptions/shout.OGG") };
+		std::filesystem::copy_file("assets/shatter.ogg", upper.path, std::filesystem::copy_options::overwrite_existing);
+		CHECK(readSoundFile(upper.path) == shatter);
+	}
+	SECTION("refused, naming the file and why")
+	{
+		const ScratchFile notMp3{ scratchName("descriptions/notmp3.mp3") };
+		std::ofstream(notMp3.path) << "<game />";
+		CHECK_THROWS_WITH(readSoundFile(notMp3.path), ContainsSubstring("notmp3_scratch") && ContainsSubstring("is not an MP3 file"));
+		const ScratchFile notOgg{ scratchName("descriptions/notogg.ogg") };
+		std::ofstream(notOgg.path) << "<game />";
+		CHECK_THROWS_WITH(readSoundFile(notOgg.path), ContainsSubstring("notogg_scratch") && ContainsSubstring("is not an Ogg Vorbis file"));
+		CHECK_THROWS_WITH(readSoundFile("assets/cards.png"), ContainsSubstring("cards.png") && ContainsSubstring("is not a .wav, .mp3 or .ogg file"));
+		CHECK_THROWS_WITH(readSoundFile("assets/none.mp3"), ContainsSubstring("cannot be opened"));
+	}
+}
+
+TEST_CASE("prismfall2.xml's beam, shatter and crack are recordings, one of each kind; its comet and march are notes", "[sound][prismfall2]")
+{
+	const Game game{ "descriptions/prismfall2.xml" };
+	const std::vector<SoundDesc> sounds = game.getSounds();
+	const auto named = [&](const std::string& name) -> const SoundDesc&
+	{
+		const auto found = std::find_if(sounds.begin(), sounds.end(), [&](const SoundDesc& sound) { return sound.name == name; });
+		REQUIRE(found != sounds.end());
+		return *found;
+	};
+	CHECK(named("beam").path == "assets/beam.mp3");
+	CHECK(named("shatter").path == "assets/shatter.ogg");
+	CHECK(named("crack").path == "assets/crack.wav");
+	for (const char* name : { "beam", "shatter", "crack" }) { CHECK_FALSE(samplesOf(named(name)).empty()); }
+	CHECK(named("comet").path.empty());
+	CHECK_FALSE(named("comet").notes.empty());
+	CHECK(named("march").loop);
+	CHECK_FALSE(named("march").notes.empty());
 }
 
 TEST_CASE("sounds that sound the same share one set of samples, and a recording is read as the game loads", "[sound][resources]")

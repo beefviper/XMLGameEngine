@@ -105,6 +105,9 @@ set(data_assets
 	"games/assets/paddle.jpg"
 	"games/assets/cards.png"
 	"games/assets/prismsheet.svg"
+	"games/assets/beam.mp3"
+	"games/assets/shatter.ogg"
+	"games/assets/crack.wav"
 	"games/assets/gallery.png"
 	"games/assets/gallerytargets.png")
 

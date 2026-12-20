@@ -216,6 +216,18 @@ xge_dependency(lunasvg
 	REPO https://github.com/sammycage/lunasvg.git TAG v3.5.0
 	SETTINGS LUNASVG_BUILD_EXAMPLES=OFF PLUTOVG_BUILD_EXAMPLES=OFF)
 
+# The decoders of a recording's MP3 and Ogg files (xge/lib/audio/file.cpp and
+# decoders.cpp): dr_mp3 and stb_vorbis, each one public domain file (or MIT-0
+# and MIT), with no CMake package of their own. Like RapidXML, a header found
+# on the system is used, else the repository is fetched; targets are made for
+# them below. With vcpkg: vcpkg install drlibs stb
+xge_dependency(dr_libs
+	HEADER dr_mp3.h
+	REPO https://github.com/mackron/dr_libs.git TAG mp3-0.7.4)
+xge_dependency(stb
+	HEADER stb_vorbis.c
+	REPO https://github.com/nothings/stb.git TAG 21866938dc8288aec83f31bb02e655a0d3847cd7)
+
 # Qt 6 is only for xgegui (xge/gui/); nothing in the engine library uses it. Unlike
 # everything above it is found, never fetched: building Qt from source is not
 # something a configure step should do. Without it xgegui is left out and the
@@ -320,6 +332,20 @@ if (XGE_WITH_RAPIDXML AND NOT TARGET rapidxml::rapidxml)
 		target_include_directories(rapidxml SYSTEM INTERFACE ${rapidxml_SOURCE_DIR})
 	endif()
 endif()
+
+# dr_mp3 and stb_vorbis, the same way: an INTERFACE target pointed at where
+# the header was found or fetched.
+foreach(decoder IN ITEMS dr_libs stb)
+	string(TOUPPER "${decoder}" decoder_upper)
+	if (NOT TARGET xge_${decoder})
+		add_library(xge_${decoder} INTERFACE)
+		if (${decoder_upper}_PACKAGE_FOUND)
+			target_include_directories(xge_${decoder} SYSTEM INTERFACE ${${decoder_upper}_INCLUDE_DIRS})
+		else()
+			target_include_directories(xge_${decoder} SYSTEM INTERFACE ${${decoder}_SOURCE_DIR})
+		endif()
+	endif()
+endforeach()
 
 # raylib's own CMake exports a plain `raylib` target (not namespaced) either
 # way (found or fetched) - nothing to alias. SDL2 modern

@@ -21,6 +21,8 @@ force_local_option(RAPIDXML "RapidXML")
 force_local_option(VULKANHEADERS "Vulkan-Headers")
 force_local_option(VOLK "volk")
 force_local_option(LUNASVG "lunasvg")
+force_local_option(DR_LIBS "dr_libs")
+force_local_option(STB "stb")
 force_local_option(CATCH2 "Catch2")
 
 # Declared here, before scripts/cmake/tests.cmake's own include(CTest), so

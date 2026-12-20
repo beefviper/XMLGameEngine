@@ -92,6 +92,8 @@ set(ENGINE_SOURCES
 	"xge/lib/window/picture.cpp"
 	"xge/lib/audio/sound.cpp"
 	"xge/lib/audio/wave.cpp"
+	"xge/lib/audio/file.cpp"
+	"xge/lib/audio/decoders.cpp"
 	"xge/lib/audio/audio.cpp"
 )
 
@@ -146,6 +148,7 @@ set(ENGINE_HEADERS
 	"xge/lib/window/picture.h"
 	"xge/lib/audio/sound.h"
 	"xge/lib/audio/wave.h"
+	"xge/lib/audio/file.h"
 	"xge/lib/audio/audio.h"
 )
 
@@ -194,6 +197,14 @@ file(GLOB ENGINE_VERBS CONFIGURE_DEPENDS "xge/lib/verbs/*.cpp")
 list(APPEND ENGINE_SOURCES ${ENGINE_VERBS})
 list(APPEND ENGINE_HEADERS "xge/lib/verbs/verb.h")
 set_source_files_properties(${ENGINE_VERBS} PROPERTIES UNITY_GROUP verbs)
+
+# The MP3 and Ogg decoders' own code (audio/decoders.cpp): not this project's
+# to fix, so compiled with no warnings, as a fetched library's sources are.
+if (MSVC)
+	set_source_files_properties("xge/lib/audio/decoders.cpp" PROPERTIES COMPILE_OPTIONS "/W0")
+else()
+	set_source_files_properties("xge/lib/audio/decoders.cpp" PROPERTIES COMPILE_OPTIONS "-w")
+endif()
 
 target_sources(xgelib PRIVATE
 	${ENGINE_SOURCES}

@@ -26,6 +26,10 @@
   is the sheet's spark flipped to fall; a spark on the lens takes it out of
   play while the state cracked plays the breaking frames over it, and then
   <reveal>s it; the comet flickers its tail as it goes.
+
+  Three of its sounds are recordings (a <path>), one of each kind the engine
+  reads: the beam an MP3, a shard shattering an Ogg Vorbis file, the lens
+  blown up a WAV. The comet's whoosh and the march are still notes.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
@@ -512,9 +516,10 @@
     </state>
   </states>
   <sounds>
-    <sound name="beam" wave="sine"><volume>0.2</volume><note pitch="E6" to="B6">0.07</note></sound>
-    <sound name="shatter" wave="noise"><volume>0.3</volume><note pitch="9000" to="3000">0.12</note></sound>
-    <sound name="crack" wave="noise"><volume>0.45</volume><note pitch="4000" to="200">0.6</note></sound>
+    <!-- recordings: the beam an MP3, a shard shattering an Ogg Vorbis, the lens blown up a WAV -->
+    <sound name="beam"><volume>0.3</volume><path>assets/beam.mp3</path></sound>
+    <sound name="shatter"><volume>0.4</volume><path>assets/shatter.ogg</path></sound>
+    <sound name="crack"><volume>0.6</volume><path>assets/crack.wav</path></sound>
     <!-- the comet's whoosh as it comes on -->
     <sound name="comet" wave="sine">
       <volume>0.15</volume>

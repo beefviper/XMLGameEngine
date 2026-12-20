@@ -122,8 +122,15 @@ namespace xge
 			mono[frame] = sum / channels;
 		}
 
-		// Then at the engine's rate: each sample on a straight line between
-		// the two of the file it falls between.
+		return atEngineRate(mono, rate);
+	}
+
+	std::vector<std::int16_t> atEngineRate(const std::vector<double>& mono, std::uint32_t rate)
+	{
+		// Each sample on a straight line between the two of the file it
+		// falls between.
+		const std::size_t frames = mono.size();
+		if (frames == 0) { return {}; }
 		const std::size_t count = rate == kSoundSampleRate
 			? frames
 			: static_cast<std::size_t>(std::llround(static_cast<double>(frames) * kSoundSampleRate / rate));
