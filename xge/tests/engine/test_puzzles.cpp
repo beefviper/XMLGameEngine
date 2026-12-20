@@ -148,6 +148,39 @@ namespace
 	}
 }
 
+TEST_CASE("Doubles: a new number is a 2, one time in ten a 4", "[puzzles][doubles]")
+{
+	Played play("descriptions/doubles.xml");
+	play.tap(KeyCode::Num1);
+	play.frames(2);
+	std::set<std::string> seen;
+	int twos = 0;
+	int fours = 0;
+	const KeyCode keys[] = { KeyCode::A, KeyCode::W, KeyCode::D, KeyCode::S };
+	for (int turn = 0; turn < 4000 && twos + fours < 400; ++turn)
+	{
+		if (play.state() != "playing") { play.tap(KeyCode::Space); play.frames(2); play.tap(KeyCode::Num1); play.frames(2); continue; }
+		// A copy not on the board the turn before is new (a copy's name comes back once it is gone).
+		std::set<std::string> now;
+		for (const Object& object : play.game.getCurrentObjects())
+		{
+			if (!object.exists || !object.isCopy() || object.objClass != "tile") { continue; }
+			now.insert(std::string(object.name.str()));
+			if (seen.count(std::string(object.name.str()))) { continue; }
+			const float value = object.variable.at("value");
+			if (value == 2.0f) { ++twos; }
+			else if (value == 4.0f) { ++fours; }
+		}
+		seen = now;
+		play.tap(keys[turn % 4]);
+		play.frames(1);
+	}
+	INFO(twos << " twos, " << fours << " fours");
+	REQUIRE(twos + fours >= 300);
+	CHECK(fours * 100 > (twos + fours) * 3);
+	CHECK(fours * 100 < (twos + fours) * 20);
+}
+
 TEST_CASE("Doubles: two numbers to begin, and a slide that moves brings a new one", "[puzzles][doubles]")
 {
 	Played play("descriptions/doubles.xml");
@@ -381,8 +414,8 @@ TEST_CASE("Doubles: every number shows its value, and slides only add equal ones
 		int sumAfter = 0;
 		for (const auto& [cell, number] : after) { sumAfter += number; }
 		INFO("turn " << turn);
-		// Nothing made or lost but the new 2.
-		CHECK((sumAfter == sumBefore || sumAfter == sumBefore + 2));
+		// Nothing made or lost but the new 2 or 4.
+		CHECK((sumAfter == sumBefore || sumAfter == sumBefore + 2 || sumAfter == sumBefore + 4));
 		for (const Object& object : play.game.getCurrentObjects())
 		{
 			if (!object.exists || !object.isCopy() || object.objClass != "tile") { continue; }

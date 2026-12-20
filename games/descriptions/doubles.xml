@@ -7,7 +7,8 @@
   Doubles: a sliding number puzzle on a four by four board. Every key
   slides all the numbers as far as they go that way; two equal numbers
   that meet become one, their sum, and the sum is scored. After each move
-  that changes the board a new 2 comes in a free square. Make 2048 to
+  that changes the board a new number comes in a free square: a 2, or
+  one time in ten a 4. Make 2048 to
   win; when the board is full and no two neighbours are equal, the game
   is over.
 
@@ -18,8 +19,10 @@
   * The numbers are pieces on a <map> of <cells />, each holding its
     number in a variable, spawned into a <free /> square.
   * <slide class="tile"> slides every piece of the class, the one nearest
-    that way first. It is refused when nothing moves, so the new 2 written
-    after it comes only after a real move.
+    that way first. It is refused when nothing moves, so the new number
+    written after it comes only after a real move.
+  * A new number's value is drawn as it is spawned: 2, and 2 more when a
+    <random> from 0 to 10 is <below> 1 (a <compare> is 1 or 0).
   * A step into another number is refused, and is a touch: the mover's
     rule <merge variable="value" />s them when their numbers are equal
     (once a slide), and the step goes on.
@@ -82,7 +85,7 @@
     <state name="playing">
       <objects>
         <object name="status">
-          <!-- a key: everything slides; then, if anything moved, a new 2,
+          <!-- a key: everything slides; then, if anything moved, a new number,
                and every number counts its equal neighbours again -->
           <actions>
             <action name="up"><slide class="tile" direction="up" /><trigger action="next" /></action>
@@ -90,7 +93,7 @@
             <action name="left"><slide class="tile" direction="left" /><trigger action="next" /></action>
             <action name="right"><slide class="tile" direction="right" /><trigger action="next" /></action>
             <action name="next">
-              <spawn object="two" into="board"><free /></spawn>
+              <spawn object="fresh" into="board"><free /></spawn>
               <trigger object="tiles" action="count" />
             </action>
           </actions>
@@ -142,8 +145,17 @@
               <variable name="value">2</variable>
               <variable name="pairs">0</variable>
             </variables>
-            <!-- waiting to be spawned -->
-            <group name="two" />
+            <!-- waiting to be spawned: a 2, one time in ten a 4 -->
+            <group name="fresh">
+              <variables>
+                <variable name="value">
+                  <add>
+                    <value>2</value>
+                    <value><multiply><value>2</value><value><compare><value><random><min>0</min><max>10</max></random></value><below>1</below></compare></value></multiply></value>
+                  </add>
+                </variable>
+              </variables>
+            </group>
           </group>
         </map>
       </objects>
@@ -176,8 +188,8 @@
         <!-- two numbers to begin with -->
         <timer>
           <after>0</after>
-          <spawn object="two" into="board"><free /></spawn>
-          <spawn object="two" into="board"><free /></spawn>
+          <spawn object="fresh" into="board"><free /></spawn>
+          <spawn object="fresh" into="board"><free /></spawn>
         </timer>
       </timers>
     </state>
