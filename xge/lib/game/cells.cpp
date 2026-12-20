@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <map>
 #include <optional>
 #include <utility>
 
@@ -1235,6 +1236,33 @@ namespace xge
 			moves->count = count;
 			// <toward>: on a cell it is going to.
 			moves->arrived = set && !set->toward.empty() && !piecesAbout(piece, set->toward, CellPlace{ CellPlace::Where::Here, false, {} }).empty() ? 1.0f : 0.0f;
+		}
+		countCovered();
+	}
+
+	void CellMaps::countCovered()
+	{
+		// Where each piece stands: its map's corner and tile, and its cell,
+		// so a map laid in the same place finds it.
+		using Spot = std::array<int, 6>;
+		const auto spotOf = [&](const Object& object)
+		{
+			const Object::MapPlace& map = game.mapOf(object);
+			return Spot{ whole(map.origin.x), whole(map.origin.y), whole(map.tile.x), whole(map.tile.y), whole(game.place(object).column), whole(game.place(object).row) };
+		};
+		std::map<Spot, float> pieces;
+		for (Object& piece : game.getCurrentObjects())
+		{
+			if (!piece.exists || !piece.onCells || game.pieceMoves(piece).sets.empty() || !game.isShown(piece)) { continue; }
+			pieces[spotOf(piece)] += 1.0f;
+		}
+		for (Object& object : game.getCurrentObjects())
+		{
+			Object::Cells* cells = game.parts().cells.find(object.id);
+			if (!cells) { continue; }
+			const auto found = object.onCells ? pieces.find(spotOf(object)) : pieces.end();
+			const bool itself = object.exists && game.isShown(object) && !game.pieceMoves(object).sets.empty();
+			cells->place.covered = found == pieces.end() ? 0.0f : found->second - (itself ? 1.0f : 0.0f);
 		}
 	}
 

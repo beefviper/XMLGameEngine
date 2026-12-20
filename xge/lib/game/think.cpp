@@ -457,15 +457,26 @@ namespace xge
 				return steps / 2;
 			}
 
-			// Whether every piece of the side is on a cell it is going to.
+			// Whether the side has filled where it is going: every piece of
+			// it there, or every cell there taken (a piece the other side left
+			// in it counting as its own) with one of its own among them.
 			bool arrived(int side) const
 			{
 				if (side < 0 || goal[side].empty()) { return false; }
+				bool all = true;
 				for (const Piece& piece : pieces)
 				{
-					if (piece.alive && piece.side == side && goal[side][static_cast<std::size_t>((piece.row - 1) * columns + (piece.column - 1))] == 0) { return false; }
+					if (piece.alive && piece.side == side && goal[side][static_cast<std::size_t>((piece.row - 1) * columns + (piece.column - 1))] == 0) { all = false; break; }
 				}
-				return true;
+				if (all) { return true; }
+				bool own = false;
+				for (std::size_t cell = 0; cell < goal[side].size(); ++cell)
+				{
+					if (goal[side][cell] == 0) { continue; }
+					if (grid[cell] == 0) { return false; }
+					own = own || pieces[static_cast<std::size_t>(grid[cell] - 1)].side == side;
+				}
+				return own;
 			}
 
 			// Steps between two cells: on hexagons the six ways, on squares

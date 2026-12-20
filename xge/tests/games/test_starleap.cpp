@@ -223,3 +223,28 @@ TEST_CASE("starleap.xml: the computer brings a green marble out toward red's poi
 	for (Object* green : star.marbles("green")) { after += star.row(*green); }
 	CHECK(after < before);
 }
+
+TEST_CASE("starleap.xml: a green marble left in red's far point counts as red's", "[starleap]")
+{
+	Star star;
+	std::vector<Object*> reds = star.marbles("red");
+	std::vector<Object*> greens = star.marbles("green");
+	// Every green out along the middle but one, which stays in its own
+	// point, red's goal; nine reds fill the rest of it.
+	std::vector<std::pair<int, int>> point;
+	for (int row = 14; row <= 17; ++row)
+	{
+		for (int column = 5; column <= 22 - row; ++column) { point.emplace_back(column, row); }
+	}
+	REQUIRE(point.size() == 10);
+	for (std::size_t i = 1; i < greens.size(); ++i) { star.lay(*greens[i], 5 + static_cast<int>(i), 9); }
+	star.lay(*greens[0], point[9].first, point[9].second);
+	for (std::size_t i = 0; i < 8; ++i) { star.lay(*reds[i], point[i].first, point[i].second); }
+	star.frames(2);
+	// Nine of ten holes covered: not yet.
+	CHECK(star.state() == "playing");
+	star.lay(*reds[8], point[8].first, point[8].second);
+	star.frames(2);
+	CHECK(star.state() == "over");
+	CHECK(star.get("winner").lookName() == "red");
+}

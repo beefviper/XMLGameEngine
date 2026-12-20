@@ -9,7 +9,9 @@
   must fill the point across from it. A turn moves one marble: a step
   into a hole beside it, or leaps, each over one marble beside it (either
   colour) into the empty hole straight beyond, as many leaps in a row as
-  you like. Nothing is taken. The first to fill the far point wins.
+  you like. Nothing is taken. The first to fill the far point wins; a
+  marble the other side leaves there counts as yours, so the point is full
+  once each hole holds one, with at least one of your own.
 
   W A S D or the arrows move the cursor (up and down go along the
   board's slant), Space takes up a marble and puts it where it can go;
@@ -25,7 +27,9 @@
     classes top and bottom; the cursor and its marks have theirs.
   * A marble's <moves> are six <step>s and six <leap>s, one each way, and
     <toward class="bottom" /> (red's) says where it is going: on a hole
-    of that class its live number arrived is 1. Ten arrived wins.
+    of that class its live number arrived is 1. A hole's live number
+    covered counts the marbles on it, so the far point's ten covered, one
+    of them arrived, wins.
   * Against the computer, green <think>s two moves ahead, bringing its
     marbles nearer the far tip of the point it is going to.
 -->
@@ -290,17 +294,23 @@
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
-        <condition class="red" variable="arrived" total="sum">
+        <condition class="bottom" variable="covered" total="sum">
           <atleast>10</atleast>
-          <become object="over.winner" sprite="red" />
-          <play sound="win" />
-          <push state="over" />
+          <condition class="red" variable="arrived" total="sum">
+            <atleast>1</atleast>
+            <become object="over.winner" sprite="red" />
+            <play sound="win" />
+            <push state="over" />
+          </condition>
         </condition>
-        <condition class="green" variable="arrived" total="sum">
+        <condition class="top" variable="covered" total="sum">
           <atleast>10</atleast>
-          <become object="over.winner" sprite="green" />
-          <play sound="win" />
-          <push state="over" />
+          <condition class="green" variable="arrived" total="sum">
+            <atleast>1</atleast>
+            <become object="over.winner" sprite="green" />
+            <play sound="win" />
+            <push state="over" />
+          </condition>
         </condition>
       </conditions>
       <!-- against the computer, green's move -->

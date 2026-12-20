@@ -1898,6 +1898,10 @@ namespace xge
 			{
 				float column{};
 				float row{};
+				// How many pieces (what has <moves>) stand on its cell, on any
+				// map laid where its map is, itself left out (the live number
+				// `covered`).
+				float covered{};
 
 				// A <go>: going that way, a cell every goEvery seconds, the
 				// next in goWait.

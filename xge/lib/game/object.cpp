@@ -565,6 +565,7 @@ namespace xge
 			{ "speed", [](Parts&, Object& o) -> float& { if (!o.motion.speedHeld) { o.motion.speed = lengthOf(o.velocity); } return o.motion.speed; }, false, nullptr },
 			{ "column", [](Parts& p, Object& o) -> float& { return placeNumber(p, o, &Object::Cells::Place::column); }, false, hasPlace },
 			{ "row", [](Parts& p, Object& o) -> float& { return placeNumber(p, o, &Object::Cells::Place::row); }, false, hasPlace },
+			{ "covered", [](Parts& p, Object& o) -> float& { return placeNumber(p, o, &Object::Cells::Place::covered); }, true, hasPlace },
 			{ "moves", [](Parts& p, Object& o) -> float& { return movesNumber(p, o); }, true, hasMoves },
 			{ "along", [](Parts& p, Object& o) -> float& { return alongNumber(p, o); }, true, hasMoves },
 			{ "arrived", [](Parts& p, Object& o) -> float& { return arrivedNumber(p, o); }, true, hasMoves },

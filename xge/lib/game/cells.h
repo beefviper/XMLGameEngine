@@ -167,6 +167,8 @@ namespace xge
 		Object::Turns* supplierOf(Name objClass);
 		// Every piece's moveCount (the live number `moves`), counted again.
 		void countMoves();
+		// Every placed object's live number `covered`, counted again.
+		void countCovered();
 		Object* cellHolder(Name map, int column, int row, const std::vector<Object*>& mover);
 
 		std::vector<Object*> cellsOf(Object& mover);
