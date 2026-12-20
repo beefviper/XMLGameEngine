@@ -19,9 +19,9 @@ One task at a time, top to bottom, toward 1.0 as [the vision](designs/01-vision.
 
 | Task | What | Size |
 |---|---|---|
-| [V2](#v2-the-vocabulary-before-it-freezes) | The vocabulary before it freezes: unused words, file-shape changes | M |
+| [V2](#v2-the-vocabulary-before-it-freezes) | The vocabulary before it freezes: unused words, file-shape changes: done | M, done |
 | [V3](#v3-a-language-version-on-every-game) | A language version on every game, and the first upgrade stylesheet: on hold, the author is not sure about versions yet | M |
-| [V4](#v4-the-genres-still-missing) | The genres version 1 still misses, a new original game each | L, in steps |
+| [V4](#v4-the-genres-still-missing) | The genres version 1 still misses, a new original game each: done, steps 1 to 5 | L, done |
 | [C1](#c1-computer-players-described-in-the-file) | Computer players described in the file: done, steps 1 to 5 | L, done |
 | [C2](#c2-a-computer-that-plays-any-game) | A computer that plays any game, as opponent or main player, for tests and demos: done, steps 1 to 3 | L, done |
 | [V5](#v5-attract-mode-in-the-shipped-games) | Attract mode in the shipped games: done | M, done |
@@ -47,15 +47,15 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
 
 - **Why.** After 1.0 a word cannot change shape without an upgrade stylesheet, so whatever would change a file's shape is settled first.
 - **Steps.**
-  - **1. Words no game uses.** 18 words were in `kUnused` (`test_vocabulary.cpp`); `rise` is left besides V5's. The author: every word the schema has gets a game that uses it, new games where an old one would be bent to fit. `demo`, `press`, `release`, `seed` are V5's.
-    - [x] **1a. A shooting gallery.** Tin Row (`tinrow.xml`): `<odd />`, `<image>`, `<margin>`, `<gap>`, `<other>`, `<absolute>`, `<remainder>`. Left: `<rise>`, likely Baseline's serve tossed up.
+  - **1. Words no game uses.** 18 words were in `kUnused` (`test_vocabulary.cpp`). The author: every word the schema has gets a game that uses it, new games where an old one would be bent to fit. `demo`, `press`, `release`, `seed` are V5's.
+    - [x] **1a. A shooting gallery.** Tin Row (`tinrow.xml`): `<odd />`, `<image>`, `<margin>`, `<gap>`, `<other>`, `<absolute>`, `<remainder>`. `<rise>` went to Baseline's serve, tossed up.
     - [x] **1b. A herding game.** Homefold (`homefold.xml`): lambs follow the shepherd by `<chase>` with `<near>`; a taken lamb sends the others bolting (`<others>`).
     - [x] **1c. A duel round a star.** Sunwell (`sunwell.xml`): `<pull>`, `<off />`, `<untouchable />`, `<touchable />`.
     - [x] **1d. The whole screen.** F11 in every game toggles it, from an `<inputs>` beside the states that every state answers (the author's idea); `<fullscreen />` is also a command now.
     - [x] **1e. Pinball's frame rate.** `<framerate>120</framerate>`.
     - [x] **1f. `<untouchable />` and `<touchable />`.** The author: games need to turn collisions off and on (a player slipping behind the scenery). Self verbs with `object=`; Sunwell phases out with them.
   - [x] **2. Shapes that would break files later.** The author picked five; win and lose as built-in words waits (the shipped games share a title-play-over wrapper for convenience, which is not part of every game).
-  - [ ] **3. Each picked shape (M each).** One step a shape, the games moved, the old form refused with a message. Each is described to the author first.
+  - [x] **3. Each picked shape (M each).** One step a shape, the games moved, the old form refused with a message. Each is described to the author first.
     - [x] **3a. A condition that holds once.** The author picked `on="start"` and `on="end"` on a state's or scene's condition ([states](reference/states.md#once-on)); with no test, `on="start"` is the state or scene beginning. Crumbs, Cannon Hill and Putt Park lost their flags. Left: Speedway's `started` flag could go now.
     - [x] **3b. More conditions, in more places.** An action's condition holds conditions with `<first>` and `<otherwise>` as a state's does; an object's and a state's or scene's timer hold conditions; a holder may test nothing, to choose the first that holds ([commands](reference/commands.md#conditions-in-an-action-or-a-timer)). Homefold's lambs and Hold'em's choice moved onto it. Left: Robot Halls' timer still triggers an action to reach its condition, which it could hold now.
     - [x] **3c. A game `<variable>` that can be live.** `update="live"`, as on an object's number, worked out every frame ([variables](reference/format.md#variables)); Hold'em's pot odds, written three times, became `potodds`. A text showing one shows it as at load.
@@ -247,7 +247,7 @@ What only eyes, ears or MSVC can check. Whoever lands a change that needs one ad
 
 ## Known untested
 
-- Sanitizers: the whole of `xgetest` is clean under `-DXGE_SANITIZE=address`, as are its hidden long tests' random keys and damaged files; the board-game search on its own thread is clean under `-DXGE_SANITIZE=thread`. Generated programs and `xgegui` have not been run under one.
+- Sanitizers: the whole of `xgetest` is clean under `-DXGE_SANITIZE=address`, as are its hidden long tests' random keys and damaged files; the board-game search on its own thread is clean under `-DXGE_SANITIZE=thread`. `xgegui` has not been run under one.
 - MSVC is checked by hand, not automatically; older versions are untested.
 - A default build (no options) and one with only `-DXGE_WITH_OPENGL=ON` have no automatic check ([build-and-layout](designs/51-build-and-layout.md)).
 - Agents build in a Linux sandbox and cannot watch or listen, so how a game feels and sounds is unchecked.
