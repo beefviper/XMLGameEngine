@@ -159,6 +159,9 @@ namespace xge
 		// the picker's piece of the other side in its cell goes; false when
 		// no take is owed or there is none there.
 		bool takePiece(Object& picker);
+		// Whether a piece stands in a line of a check whose <take> holds
+		// <spare />: so many alike in a row through its cell.
+		bool inTakeLine(const Object& piece);
 		// <supply>: the member that owns the class and how many it has still
 		// to put; null when the class has no supply.
 		Object::Turns* supplierOf(Name objClass);
@@ -192,6 +195,10 @@ namespace xge
 		const Object::MoveSet* moveSetOf(const Object& piece) const noexcept;
 		std::vector<PieceMoveTo> movesOf(Object& piece, bool jumpsOnly);
 		std::vector<PieceMoveTo> legalMoves(Object& piece, bool jumpsOnly);
+		// <fly>: whether it may now (its class few enough on its map), and
+		// every empty cell of its map not found already.
+		bool flies(const Object& piece, const Object::PieceMove& move);
+		void flyMoves(Object& piece, std::vector<PieceMoveTo>& found);
 		// Along a <route> (game/routes.cpp): the moves a piece may make by
 		// the worths its steps holder holds, a turn using as many as it can
 		// (the live number `along` set on the way); one made, what it hits

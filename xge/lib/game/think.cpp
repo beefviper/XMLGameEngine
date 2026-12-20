@@ -134,8 +134,10 @@ namespace xge
 			std::string closeClass[2];
 			std::string ownClass[2];
 			std::vector<LineRule> lines;
-			// <line>s with <take />: one made takes a piece of the other's.
+			// <line>s with <take />: one made takes a piece of the other's;
+			// with <spare />, not one in such a line while another is in none.
 			std::vector<LineRule> takeLines;
+			bool spare{ false };
 			// <supply>: how many each side has still to put before it moves (0: none to put).
 			int supply[2]{ 0, 0 };
 			std::vector<ConnectRule> connects;
@@ -763,6 +765,40 @@ namespace xge
 				return putting;
 			}
 
+			// <fly>: while few enough of its class are left, to every empty
+			// cell not one step away (the steps give those).
+			void flights(std::size_t index, const Move& start, const Object::PieceMove& move, std::vector<Move>& out)
+			{
+				const Piece& piece = pieces[index];
+				if (move.flyAtMost > 0)
+				{
+					int count = 0;
+					for (const Piece& other : pieces)
+					{
+						if (other.alive && other.side == piece.side && other.object->objClass == piece.object->objClass) { ++count; }
+					}
+					if (count > move.flyAtMost) { return; }
+				}
+				const Object::MoveSet* set = setOf(piece);
+				for (int row = 1; row <= rows; ++row)
+				{
+					for (int column = 1; column <= columns; ++column)
+					{
+						if (!empty(column, row)) { continue; }
+						bool stepped = false;
+						for (const Object::PieceMove& step : set->moves)
+						{
+							if (step.fly || step.jump || step.leap || step.slide) { continue; }
+							stepped = stepped || thatWay(piece.column, piece.row, step.x, step.y) == std::pair<int, int>{ column, row };
+						}
+						if (stepped) { continue; }
+						Move flight = start;
+						flight.cells.emplace_back(column, row);
+						out.push_back(std::move(flight));
+					}
+				}
+			}
+
 			// Whether the side's pieces make a line of a <take /> rule through
 			// that cell.
 			bool takeLineThrough(int side, int column, int row)
@@ -792,6 +828,20 @@ namespace xge
 			void addTakes(int side, std::vector<Move>& moves)
 			{
 				if (takeLines.empty()) { return; }
+				// The other side's pieces that may be taken: with <spare />,
+				// those in a line only when every one of them is.
+				std::vector<bool> takeable(pieces.size(), false);
+				bool anyOutside = false;
+				for (std::size_t i = 0; i < pieces.size(); ++i)
+				{
+					if (!pieces[i].alive || pieces[i].side != 1 - side) { continue; }
+					takeable[i] = !spare || !takeLineThrough(1 - side, pieces[i].column, pieces[i].row);
+					anyOutside = anyOutside || takeable[i];
+				}
+				if (!anyOutside)
+				{
+					for (std::size_t i = 0; i < pieces.size(); ++i) { takeable[i] = pieces[i].alive && pieces[i].side == 1 - side; }
+				}
 				std::vector<Move> all;
 				all.reserve(moves.size());
 				for (Move& move : moves)
@@ -808,7 +858,7 @@ namespace xge
 					bool any = false;
 					for (std::size_t i = 0; i < pieces.size(); ++i)
 					{
-						if (!pieces[i].alive || pieces[i].side != 1 - side) { continue; }
+						if (!takeable[i]) { continue; }
 						Move take = move;
 						take.removed = static_cast<int>(i);
 						take.cells.emplace_back(pieces[i].column, pieces[i].row);
@@ -853,6 +903,11 @@ namespace xge
 					leaps(i, start, taking);
 					for (const Object::PieceMove& move : set->moves)
 					{
+						if (move.fly)
+						{
+							flights(i, start, move, stepping);
+							continue;
+						}
 						if (move.jump || move.leap) { continue; }
 						// A step, or a slide a cell at a time, to each empty
 						// cell, and onto a piece it may take where it stops
@@ -1360,6 +1415,7 @@ namespace xge
 		for (const Object::CellCheck& check : game.cellPart(*written).checks)
 		{
 			if (check.kind == "line") { (check.take ? board.takeLines : board.lines).push_back({ check.objClass, check.count, check.straight }); }
+			if (check.kind == "line" && check.take && check.spare) { board.spare = true; }
 			if (check.kind == "connects") { board.connects.push_back({ check.objClass, check.from, check.to }); }
 		}
 		if (!board.kinds[1]) { board.kinds[0] = nullptr; }

@@ -75,7 +75,7 @@ Turn games on cells. Maps of cells already knew which piece is where; missing we
 - **Chosen:** `<edge char>` tiles drawn in the rows, each naming the ways it runs. The board is a picture in the file, any char any piece as for mazes, and a move or line asks one question, the cell that way (`cellThatWay`): next door on other maps, the far end of the edge on these. So steps, jumps, leaps, slides, lines and the computer's search work unchanged on them; only the meaning of one step changed.
 - **Mills:** `<line><moved />` finds only a line through the cell just put on or moved to, since a mill counts when closed, not while it stands. The checks are asked after a move as after a put.
 - **The take is a rule:** first the take was the game's own (a number the check set, cursor looks, a `<count><here />`), which the computer could not read, so Millward had none. The author chose to make it a rule word: `<take />` on the line, a `<take />` verb on the picker, and no pass while one is owed. With the hand as a rule too (`<supply>` on the pieces, the owner's live `supply`), the search plans the putting, the mill and which stone to take from the rules alone.
-- **Not built:** flying with three stones, and sparing stones in a mill.
+- **Flying and sparing:** both are rule words, so the search knows them too. `<fly>` is a move kind beside `<step>` and `<leap>`, any empty cell, gated by `<atmost>` on how many of the class are left rather than by a look a condition would have to switch. `<spare />` sits in the line's `<take>`: the take refuses a piece standing in such a line while one of its side stands in none.
 
 ## The computer
 

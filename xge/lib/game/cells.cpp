@@ -1094,6 +1094,11 @@ namespace xge
 		const auto holder = [&](std::pair<int, int> cell) { return cellHolder(map.name, cell.first, cell.second, { &piece }); };
 		for (const Object::PieceMove& move : set->moves)
 		{
+			if (move.fly)
+			{
+				if (!jumpsOnly && flies(piece, move)) { flyMoves(piece, found); }
+				continue;
+			}
 			if (jumpsOnly && !move.jump && !move.leap) { continue; }
 			// The cell that way, and the one beyond it (on a map with edges,
 			// along the edges drawn that way).
@@ -1129,6 +1134,62 @@ namespace xge
 			}
 		}
 		return found;
+	}
+
+	bool CellMaps::flies(const Object& piece, const Object::PieceMove& move)
+	{
+		if (move.flyAtMost == 0) { return true; }
+		const Name map = game.mapOf(piece).name;
+		int count = 0;
+		for (const Object& other : game.getCurrentObjects())
+		{
+			if (other.onCells && other.exists && other.objClass == piece.objClass && game.mapOf(other).name == map && game.isShown(other)) { ++count; }
+		}
+		return count <= move.flyAtMost;
+	}
+
+	void CellMaps::flyMoves(Object& piece, std::vector<PieceMoveTo>& found)
+	{
+		const Object::MapPlace& map = game.mapOf(piece);
+		for (int row = 1; row <= map.rows; ++row)
+		{
+			for (int column = 1; column <= map.columns; ++column)
+			{
+				if (!map.isCell(column, row) || cellHolder(map.name, column, row, { &piece })) { continue; }
+				const bool known = std::any_of(found.begin(), found.end(), [&](const PieceMoveTo& each) { return each.column == column && each.row == row && !each.taken; });
+				if (!known) { found.push_back({ column, row, nullptr }); }
+			}
+		}
+	}
+
+	bool CellMaps::inTakeLine(const Object& piece)
+	{
+		const Object::MapPlace& place = game.mapOf(piece);
+		const int column = whole(game.place(piece).column);
+		const int row = whole(game.place(piece).row);
+		for (const Object::CellCheck& check : game.cellPart(piece).checks)
+		{
+			if (check.kind != "line" || !check.take || !check.spare) { continue; }
+			if (!check.objClass.empty() && piece.objClass != check.objClass) { continue; }
+			const auto alike = [&](std::pair<int, int> cell)
+			{
+				if (cell.first == 0 || !place.isCell(cell.first, cell.second)) { return false; }
+				const Object* other = cellHolder(place.name, cell.first, cell.second, {});
+				if (!other || !game.isShown(*other)) { return false; }
+				if (check.alike.empty()) { return game.kindOf(*other) == game.kindOf(piece); }
+				const auto one = other->variable.find(check.alike);
+				const auto two = piece.variable.find(check.alike);
+				return one != other->variable.end() && two != piece.variable.end() && one->second == two->second;
+			};
+			for (const auto& [across, down] : lineWays(place.hex, check.straight))
+			{
+				int length = 1;
+				for (auto cell = place.thatWay(column, row, across, down); alike(cell); cell = place.thatWay(cell.first, cell.second, across, down)) { ++length; }
+				for (auto cell = place.thatWay(column, row, -across, -down); alike(cell); cell = place.thatWay(cell.first, cell.second, -across, -down)) { ++length; }
+				if (length >= check.count) { return true; }
+			}
+		}
+		return false;
 	}
 
 	std::vector<CellMaps::PieceMoveTo> CellMaps::legalMoves(Object& piece, bool jumpsOnly)
@@ -1626,6 +1687,19 @@ namespace xge
 				|| whole(game.place(piece).column) != column || whole(game.place(piece).row) != row)
 			{
 				continue;
+			}
+			// <spare />: not a piece in a line, while one of its side is in none.
+			if (inTakeLine(piece))
+			{
+				const Name map = game.mapOf(piece).name;
+				for (const Object& other : game.getCurrentObjects())
+				{
+					if (other.onCells && other.exists && other.objClass == piece.objClass && game.mapOf(other).name == map && game.isShown(other)
+						&& !game.pieceMoves(other).sets.empty() && !inTakeLine(other))
+					{
+						return false;
+					}
+				}
 			}
 			game.despawn(piece);
 			game.pickerFor(picker).taking = false;

@@ -6,7 +6,8 @@
 // Catch2 tests for millward.xml and what it brought: a board of three
 // squares drawn in a map's rows with <edge> tiles, steps along those lines
 // only, and mills as a <line> check that is <moved />: three alike along
-// the lines through the point just put on or moved to.
+// the lines through the point just put on or moved to; a take that spares
+// stones in a mill, and a side down to three that flies.
 
 #include "file_text.h"
 #include "played.h"
@@ -162,6 +163,89 @@ TEST_CASE("millward.xml: once every stone is down, a stone steps along a line to
 	mill.press({ 3, 11 });
 	mill.move({ 5, 5 }, { 5, 7 });
 	CHECK(mill.at({ 5, 7 }) == "red");
+	CHECK(mill.turn() == 2.0f);
+}
+
+TEST_CASE("millward.xml: a stone in a mill is spared while one of its side stands in none", "[millward]")
+{
+	Mill mill;
+	mill.press({ 3, 3 });
+	mill.press({ 13, 1 });
+	mill.press({ 7, 3 });
+	mill.press({ 13, 7 });
+	mill.press({ 1, 1 });
+	mill.press({ 1, 7 });
+	mill.press({ 5, 5 });
+	// Blue's mill down the right side: it takes red's stone in no line.
+	mill.press({ 13, 13 });
+	REQUIRE(mill.cursor().lookName() == "taking");
+	mill.press({ 5, 5 });
+	REQUIRE(mill.at({ 5, 5 }).empty());
+	// Red's mill along the middle square's top.
+	mill.press({ 11, 3 });
+	REQUIRE(mill.cursor().lookName() == "taking");
+	// Not a stone of blue's mill while blue's (1, 7) stands in none.
+	mill.press({ 13, 1 });
+	CHECK(mill.at({ 13, 1 }) == "blue");
+	CHECK(mill.cursor().lookName() == "taking");
+	mill.press({ 1, 7 });
+	CHECK(mill.at({ 1, 7 }).empty());
+	CHECK(mill.turn() == 2.0f);
+}
+
+TEST_CASE("millward.xml: a stone in a mill is taken when every stone of its side is in one", "[millward]")
+{
+	Mill mill;
+	mill.press({ 3, 3 });
+	mill.press({ 13, 1 });
+	mill.press({ 7, 3 });
+	mill.press({ 13, 7 });
+	mill.press({ 5, 5 });
+	mill.press({ 13, 13 });
+	REQUIRE(mill.cursor().lookName() == "taking");
+	mill.press({ 5, 5 });
+	mill.press({ 11, 3 });
+	REQUIRE(mill.cursor().lookName() == "taking");
+	mill.press({ 13, 1 });
+	CHECK(mill.at({ 13, 1 }).empty());
+}
+
+TEST_CASE("millward.xml: a side down to three stones flies one to any empty point", "[millward]")
+{
+	Mill mill;
+	for (std::size_t i = 0; i < redStones.size(); ++i)
+	{
+		mill.press(redStones[i]);
+		mill.press(blueStones[i]);
+	}
+	mill.frames(1);
+	REQUIRE(mill.cursor().lookName() == "free");
+	REQUIRE(mill.turn() == 1.0f);
+	const auto keep = [&](std::size_t left)
+	{
+		for (Object& object : mill.game.getCurrentObjects())
+		{
+			if (mill.count("red") <= static_cast<int>(left)) { break; }
+			const Point at{ cell(mill.game.place(object).column), cell(mill.game.place(object).row) };
+			if (object.exists && object.onCells && object.objClass == "red" && at != Point{ 1, 1 } && at != Point{ 13, 1 } && at != Point{ 3, 3 }) { mill.game.despawn(object); }
+		}
+		mill.frames(1);
+	};
+	// Four left: (1, 1) cannot reach the far corner.
+	keep(4);
+	REQUIRE(mill.count("red") == 4);
+	mill.move({ 1, 1 }, { 13, 13 });
+	CHECK(mill.at({ 13, 13 }).empty());
+	mill.press({ 1, 1 });
+	mill.tap(KeyCode::X);
+	mill.frames(1);
+	REQUIRE(mill.cursor().lookName() == "free");
+	// Three left: it flies there.
+	keep(3);
+	REQUIRE(mill.count("red") == 3);
+	mill.move({ 1, 1 }, { 13, 13 });
+	CHECK(mill.at({ 13, 13 }) == "red");
+	CHECK(mill.at({ 1, 1 }).empty());
 	CHECK(mill.turn() == 2.0f);
 }
 

@@ -7,9 +7,11 @@
   Millward: three squares one inside another, joined at the middles of
   their sides, and nine stones each. First the players take turns putting
   a stone on any empty point; once all are down, a turn moves a stone
-  along a line to the empty point beside it. Three of a colour in a row
-  along one line is a mill: whoever closes one takes any stone of the
-  other's off the board. Down to two stones, or left with no move, loses.
+  along a line to the empty point beside it, or, down to three stones,
+  to any empty point. Three of a colour in a row along one line is a
+  mill: whoever closes one takes a stone of the other's off the board,
+  one in a mill only when all of them are. Down to two stones, or left
+  with no move, loses.
 
   W A S D or the arrows move the cursor from point to point, Space puts a
   stone, takes up one of yours and puts it where it can go, or takes one
@@ -26,7 +28,11 @@
     along the lines, through the point a stone was just put on or moved
     to. Its <take /> is a rule: whoever closes one owes a take, the
     turn does not pass until the cursor's <take /> takes one of the
-    other's stones, and the cursor's live `taking` shows it.
+    other's stones, and the cursor's live `taking` shows it. Its
+    <spare /> keeps a stone in a mill from being taken while another of
+    its side stands in none.
+  * <fly><atmost>3</atmost></fly> in the stones' <moves>: a side down to
+    three stones moves one to any empty point.
   * The stones' <supply> is nine: each player puts nine before any of
     its stones moves, and its live `supply` counts them down. The cursor
     is putting until blue's supply is spent, then picks up and places.
@@ -80,14 +86,15 @@
           <position><x><centered /></x><y><centered><offset>-190</offset></centered></y></position>
         </object>
         <group name="help">
-          <rows>4</rows>
+          <rows>5</rows>
           <padding><y>30</y></padding>
           <sprite><text style="help" /></sprite>
           <position><x><centered /></x><y><centered><offset>-100</offset></centered></y></position>
           <row number="1"><sprite><text><content>put your nine stones on the points, then move them along the lines</content></text></sprite></row>
           <row number="2"><sprite><text><content>three in a row on a line is a mill: take one of the other's stones</content></text></sprite></row>
-          <row number="3"><sprite><text><content>down to two stones, or no move, loses</content></text></sprite></row>
-          <row number="4"><sprite><text><content>arrows move, spacebar puts, takes up, puts down and takes</content></text></sprite></row>
+          <row number="3"><sprite><text><content>a stone in a mill is safe while another is not; down to three, stones fly</content></text></sprite></row>
+          <row number="4"><sprite><text><content>down to two stones, or no move, loses</content></text></sprite></row>
+          <row number="5"><sprite><text><content>arrows move, spacebar puts, takes up, puts down and takes</content></text></sprite></row>
         </group>
         <object name="start">
           <sprite><text style="prompt"><content>1 player against the computer, 2 for two players</content></text></sprite>
@@ -185,6 +192,8 @@
               <step><x>-1</x><y>0</y></step>
               <step><x>0</x><y>1</y></step>
               <step><x>0</x><y>-1</y></step>
+              <!-- down to three stones, a stone may go to any empty point -->
+              <fly><atmost>3</atmost></fly>
               <supply>9</supply>
             </moves>
           </group>
@@ -195,12 +204,15 @@
               <step><x>-1</x><y>0</y></step>
               <step><x>0</x><y>1</y></step>
               <step><x>0</x><y>-1</y></step>
+              <!-- down to three stones, a stone may go to any empty point -->
+              <fly><atmost>3</atmost></fly>
               <supply>9</supply>
             </moves>
           </group>
           <checks>
             <!-- a mill closed by the stone just put or moved takes one of the other's -->
-            <line><atleast>3</atleast><straight /><moved /><take /></line>
+            <!-- a stone in a mill is spared while one of its side is in none -->
+            <line><atleast>3</atleast><straight /><moved /><take><spare /></take></line>
           </checks>
         </map>
 

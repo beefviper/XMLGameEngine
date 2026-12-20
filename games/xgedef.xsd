@@ -1286,6 +1286,16 @@
             <xs:documentation><![CDATA[leap: over any piece in the cell that far away into the empty cell beyond, taking nothing; it may leap on, and the move ends when the picker places it where it stands]]></xs:documentation>
           </xs:annotation>
         </xs:element>
+        <xs:element name="fly">
+          <xs:annotation>
+            <xs:documentation><![CDATA[fly: to any empty cell of the map; with <atmost>, only while its class has at most that many pieces on the map (a side down to its last few)]]></xs:documentation>
+          </xs:annotation>
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="atmost" type="xs:positiveInteger" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
       </xs:choice>
       <xs:element name="toward" minOccurs="0">
         <xs:annotation>
@@ -3946,10 +3956,15 @@
                 <xs:attribute name="variable" type="xs:NMTOKEN" use="required" />
               </xs:complexType>
             </xs:element>
-            <xs:element name="take" type="emptyType" minOccurs="0">
+            <xs:element name="take" minOccurs="0">
               <xs:annotation>
-                <xs:documentation>take: whoever makes the line takes one of the other side's pieces (the picker's take) before the turn passes</xs:documentation>
+                <xs:documentation>take: whoever makes the line takes one of the other side's pieces (the picker's take) before the turn passes; with spare, not a piece standing in such a line, unless every piece of its side does</xs:documentation>
               </xs:annotation>
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="spare" type="emptyType" minOccurs="0" />
+                </xs:sequence>
+              </xs:complexType>
             </xs:element>
             <xs:group ref="checkCommands" minOccurs="0" maxOccurs="unbounded" />
           </xs:sequence>

@@ -1350,6 +1350,19 @@ namespace xge
 						set.supply = static_cast<int>(supply);
 						continue;
 					}
+					if (tag == "fly")
+					{
+						WrittenObject::WrittenPieceMove fly;
+						fly.fly = true;
+						if (const auto most = findChild(move.get(), "atmost"))
+						{
+							const float count = readPlainNumber(*most, here + " > <fly> > <atmost>");
+							if (!(count >= 1.0f) || count != std::floor(count)) { fail(here + " > <fly> > <atmost>", "expected a whole number, 1 or more: how many pieces of its class are left when it flies"); }
+							fly.flyAtMost = static_cast<int>(count);
+						}
+						set.moves.push_back(std::move(fly));
+						continue;
+					}
 					WrittenObject::WrittenPieceMove each;
 					each.jump = tag == "jump";
 					each.leap = tag == "leap";
@@ -1886,7 +1899,12 @@ namespace xge
 					}
 					if (command->getName() == "straight") { check.straight = true; continue; }
 					if (command->getName() == "moved") { check.moved = true; continue; }
-					if (command->getName() == "take") { check.take = true; continue; }
+					if (command->getName() == "take")
+					{
+						check.take = true;
+						check.spare = findChild(command.get(), "spare") != nullptr;
+						continue;
+					}
 					if (command->getName() == "alike") { check.alike = command->getAttribute("variable"); continue; }
 					check.commands.push_back(readCommand(*command, here));
 				}

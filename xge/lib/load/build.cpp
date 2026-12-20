@@ -532,6 +532,8 @@ namespace xge
 				made.jump = move.jump;
 				made.slide = move.slide;
 				made.leap = move.leap;
+				made.fly = move.fly;
+				made.flyAtMost = move.flyAtMost;
 				made.objClass = move.objClass;
 				made.x = move.x;
 				made.y = move.y;
@@ -713,7 +715,7 @@ namespace xge
 				cell->place.row = cell->start.row = static_cast<float>(writtenObject.cell.mapRow);
 				for (const WrittenCheck& check : writtenObject.cell.checks)
 				{
-					cell->checks.push_back({ check.kind, check.objClass, processCommands(check.commands, "map '" + writtenObject.cell.map + "' > <checks> > <" + check.kind + ">"), check.count, check.straight, check.alike, check.from, check.to, check.moved, check.take });
+					cell->checks.push_back({ check.kind, check.objClass, processCommands(check.commands, "map '" + writtenObject.cell.map + "' > <checks> > <" + check.kind + ">"), check.count, check.straight, check.alike, check.from, check.to, check.moved, check.take, check.spare });
 				}
 			}
 			for (std::size_t row = 0; row < writtenObject.shapeRows.size(); ++row)

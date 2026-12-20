@@ -497,6 +497,9 @@ namespace xge
 		// A <line>'s <take />: whoever makes it takes one of the other side's
 		// pieces before the turn passes.
 		bool take{ false };
+		// <take><spare /></take>: not a piece standing in such a line, unless
+		// every piece of its side does.
+		bool spare{ false };
 	};
 
 	// Where a cell of a group laid out in <columns> and <rows> goes. Its slot
@@ -773,6 +776,8 @@ namespace xge
 			bool jump{ false };
 			bool leap{ false };     // <leap>: over any piece, taking nothing
 			bool slide{ false };    // <slide>: on along the way until blocked
+			bool fly{ false };      // <fly>: to any empty cell of the map
+			int flyAtMost{};        // ...only while its class has at most this many on the map (0: always)
 			std::string objClass;   // a jump's: what it may go over; a step's or slide's: what it may take
 			int x{};
 			int y{};
@@ -1679,6 +1684,10 @@ namespace xge
 			// <leap>: over any piece into the empty cell beyond, taking
 			// nothing; the piece may leap on, or stop.
 			bool leap{ false };
+			// <fly>: to any empty cell of the map, only while its class has
+			// at most flyAtMost pieces there (0: always).
+			bool fly{ false };
+			int flyAtMost{};
 			Name objClass;
 			int x{};
 			int y{};
@@ -1850,6 +1859,7 @@ namespace xge
 			Edge to{ Edge::Bottom };
 			bool moved{ false };
 			bool take{ false };
+			bool spare{ false };
 		};
 		// What a check found: the map, the row (counting from 1) and the
 		// pieces, which its <clear /> and <collapse /> act on.
