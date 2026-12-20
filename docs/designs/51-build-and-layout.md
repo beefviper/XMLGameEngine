@@ -13,7 +13,7 @@
 - **Sanitizers.** **Chosen:** `XGE_SANITIZE` (`address`, which brings `undefined`, or `thread`, the two cannot be mixed), off by default, on the engine's own targets through `xge_warnings()`, which then drops the strict warnings and builds at `-O0`: with the warnings GCC 13 took over fifteen minutes on each large file, and at `-O1` over two hours on the verbs' one unit; at `-O0` without them, seconds.
   - GCC and Clang only; MSVC has `/fsanitize=address` alone, a possible later addition.
   - Rejected: instrumenting the fetched libraries (a rebuild of everything for little).
-- **`output/<Config>/`** holds the programs, a copy of `games/` and `libraries/`, and `generated/` for the generator's programs (its test program, the kept written games, every game written out), so they do not crowd the main ones. Directories are set before any target so fetched libraries follow.
+- **`output/<Config>/`** holds the programs, a copy of `games/` and `libraries/`, and `generated/` for games written out, so they do not crowd the main ones. Directories are set before any target so fetched libraries follow.
 - **DLLs in `libraries/` on Windows** by a private assembly: each program embeds a manifest naming the assembly `libraries`, whose manifest lists every DLL. Delay-loading was out (Qt and SFML export data). Linux and macOS use the run path `$ORIGIN/libraries`. Qt plug-ins go through `windeployqt`.
 - C++20. Shell scripts install prerequisites for apt, dnf and pacman.
 
@@ -32,10 +32,10 @@
 - **The programs run in `games/`,** so asset paths in a game (`assets/paddle.jpg`) stay short and a generated program has `assets/` beside it. Rejected: the repository root as working directory.
 - **The schema sits beside the games,** so `../xgedef.xsd` is right in the repository and in the output alike. When it is not there, `findSchema` takes the nearest one above.
 - **Engine folders:** a folder per part, header beside source, a short name inside (`game/`, `play/`, `load/`, `xml/`, `window/`, `audio/`, `picture/`, `engine/`). Includes name the folder (`"window/sfml.h"`). Names avoid Windows macros (`near`, `min`, `small`, `interface`).
-- **Generated games apart:** `xgetest-generated` is excluded from the default build, and building it generates every game. `--generate` reads the engine from the repository (`XGE_ENGINE_FOLDER`), so a generating `xgecli` needs the repository it was built from.
+- **Generated games apart:** nothing generated is built by default. `--generate` reads the engine from the repository (`XGE_ENGINE_FOLDER`), so a generating `xgecli` needs the repository it was built from.
 
 ## Pipeline
 
-- A description is treated like a program: **parse, validate, evaluate, (generate)**. `load/xml` parses and validates into a `GameData`; `load/expr` evaluates it into objects and states. Generating is the parse stage done ahead of time by XSLT, so a generated program starts at evaluate.
+- A description is treated like a program: **parse, validate, evaluate, (generate)**. `load/xml` parses and validates into a `GameData`; `load/expr` evaluates it into objects and states. Generating writes the game out from the parsed file, as plain code of its own.
 - An early skeleton had many layers (`core/engine` with system and service tiers); too layered for the code. Kept from it: update can run without a window, and what is truly live is the current state and objects.
 - Open: whether a live snapshot of a game is its own type.

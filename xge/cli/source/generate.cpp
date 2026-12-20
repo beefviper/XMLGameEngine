@@ -34,19 +34,9 @@ namespace xge
 {
 	std::vector<std::string> generateTargets()
 	{
-		return { "windows-engine", "web-asm", "web-js-shape", "windows-cpp-shape" };
+		return {};
 	}
 
-#if XGE_WITH_XSLT
-	// A target's folder of stylesheets: in the generators folder, or in its
-	// deprecated/ folder (those kept a while before they go).
-	static std::filesystem::path targetFolderOf(const GenerateRequest& request)
-	{
-		const std::filesystem::path current = request.generators / request.target;
-		const std::filesystem::path deprecated = request.generators / "deprecated" / request.target;
-		return !std::filesystem::exists(current) && std::filesystem::exists(deprecated) ? deprecated : current;
-	}
-#endif
 
 	std::string gameFunctionName(const std::filesystem::path& gameFile)
 	{
@@ -216,7 +206,7 @@ namespace xge
 		// Runs the stylesheet on the game and copies in what its list names.
 		GeneratedProgram transform(const GenerateRequest& request, const std::filesystem::path& gameFile, const std::filesystem::path& output)
 		{
-			const std::filesystem::path targetFolder = targetFolderOf(request);
+			const std::filesystem::path targetFolder = request.generators / request.target;
 
 			std::string messages;
 			const MessageCollector collector(messages);
@@ -357,7 +347,7 @@ namespace xge
 
 	GeneratedProgram generateGame(const GenerateRequest& request)
 	{
-		const std::filesystem::path stylesheetFile = targetFolderOf(request) / "generate.xsl";
+		const std::filesystem::path stylesheetFile = request.generators / request.target / "generate.xsl";
 		if (request.target.empty() || !std::filesystem::exists(stylesheetFile))
 		{
 			throw GenerateError("no generator for " + request.target + " (looked for " + stylesheetFile.string() + ")");

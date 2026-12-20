@@ -17,7 +17,7 @@ Tips for changing values, objects, frames, touches, spawning and loading. Back t
 - An object's collision rules, actions and timers are `object.kind` (how far its timers have counted is its own, `object.clocks`) (`Kind`, `game/object.h`), shared by every member of its group and by its copies: never change them while playing. What a rule says of `self` or `other` is found as it runs (`Game::makeNow`, `Game::holdsFor`), so a command or a test must never be made for one object by name at load.
 - An object's changing numbers are its `Moment` (`game/object.h`), with `start` (a whole `Moment`) and `before` (only its position, `collisionsOn` and `isVisible`, what the next frame reads). A number a reset should put back goes in `Moment`, unless only some objects have it: then it goes in their part, with a `start` the reset puts back (a cell piece's `Object::Cells::Place`). Read a cell place with `Game::place` (an empty one for an object with none) and write it with `placeFor`. `placed` marks a reset or load between frames, whose place is not a move.
 - The rest of an object is in parts, one per feature (`object.drawn`, `object.motion`, `object.turning`, ...). Parts few objects use live in a store each (`Game::parts()`, which the frame reads as `FrameRules::parts()`: holders, drives, hands, mazes, cells, tethers, pulls, alofts, rests, carries, pickers), moving there one by one (plan CR3). A new field goes in the part of its feature, or starts one; `struct Object` keeps only what every object has.
-- The pieces (top-level `<objects>`) and every `from=` are worked out on the XML first (`load/merge.cpp`); a generated program runs the same code on its tree.
+- The pieces (top-level `<objects>`) and every `from=` are worked out on the XML first (`load/merge.cpp`).
 - `layOutScenes` flattens owned objects into `data.objects` named by path and writes every name out in full.
 - `isShown` is visible and running in the top state; `isStill` is drawn under a `<show state>`; `isAway` is in a scene not current.
 - `Game::find` falls back to the end of one path, so tests may say `object("ball")`; `carry.what` and owners hold full names.
@@ -56,7 +56,7 @@ Each rests on something that never changes while a game runs: `FrameRules::partn
 
 - The schema checks shape and where commands go; the loader checks names.
 - A verb is one file in `xge/lib/verbs/`: its name, places, `read`, `make`, `check`, `run`, `hold` and `print`, and the work it does. Its table lists only what it has; `run` takes its own `Cmd*` through `runAs<runX>`.
-  - A new verb needs that file, a line in `verbs/all.cpp` and in `games/generators/engine-cpp/engine.xml`, its `Cmd*` struct in `game/command.h` and the schema's command group; `xgetest "[verbs]"` says which is missing.
+  - A new verb needs that file, a line in `verbs/all.cpp`, its `Cmd*` struct in `game/command.h` and the schema's command group; `xgetest "[verbs]"` says which is missing.
   - The folder is compiled as one unit, so name a file's functions for its verb (`makeBounce`), never in an unnamed namespace.
   - Use `didYouMean` and `listOf` in any name error.
 - `on="hold"` and `on="release"` answer only a press made in the current state.

@@ -56,7 +56,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 
 | File | Topic | Status |
 |---|---|---|
-| [generator](40-generator.md) | XSLT writes the game as the engine's data, or as plain code | Built |
+| [generator](40-generator.md) | XSLT writes the game as plain code, a word at a time | Retired, starting again |
 | [writing-out](41-writing-out.md) | Why a description must be easy to write out; what a target must copy; what makes a file easy to write out | Built |
 | [backends](50-backends.md) | Interfaces and factories, scale, the library | Built |
 | [build-and-layout](51-build-and-layout.md) | CMake, output, folders, pipeline | Built |

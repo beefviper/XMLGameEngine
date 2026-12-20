@@ -47,7 +47,3 @@ What the engine cannot do today. Why, and what might come, is in the [design fil
 - A demo played on steps other than its own drifts from the recording (Prism Fall and Crumbs within seconds; card and board games not in thirty seconds).
 - A demo records keys, not the mouse or a stick; game-level `<random>`s do not follow its seed; an old demo plays its keys into a changed game.
 - A table of the best has no place numbers unless each member's text has its own. A save holds numbers and looks, not places.
-
-## Generating
-
-- A generated program is the engine with the game built in, so it shares the engine's limits. It always carries lunasvg.

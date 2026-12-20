@@ -278,7 +278,9 @@ namespace xge
 					{
 						names += (names.empty() ? "" : ", ") + std::string(name);
 					}
-					throw CliError("unknown target '" + value + "' to generate (choose one of: " + names + ")");
+					throw CliError(targets.empty()
+						? "there is no generator yet to write '" + value + "' with"
+						: "unknown target '" + value + "' to generate (choose one of: " + names + ")");
 				}
 				options.generate = target;
 				haveGenerate = true;
@@ -606,14 +608,8 @@ namespace xge
 			"  -w, --window <name>  window library: " + namesOf(windowNames) + " (default " + WindowFactory::name(WindowFactory::defaultBackend()) + ")\n"
 			"  -x, --xml <name>     XML library: " + namesOf(xmlNames) + " (default " + XmlDocumentFactory::name(XmlDocumentFactory::defaultBackend()) + ")\n"
 			"  -a, --audio <name>   sound library: " + namesOf(audioNames) + " (default " + AudioFactory::name(AudioFactory::defaultBackend()) + ")\n"
-			"  --generate <target>  write the game out as a program instead of playing it:\n"
-			"                       windows-engine (C++ on SFML 3, with a CMakeLists.txt: the\n"
-			"                       engine's own code with the game's data built in),\n"
-			"                       web-asm (the same, built with Emscripten into one web\n"
-			"                       page), windows-cpp-shape (the game as a person would write\n"
-			"                       it, on SFML 3: most action games and puzzles; any\n"
-			"                       other stops and lists what it cannot write) or\n"
-			"                       web-js-shape (the same as one web page in plain JavaScript)\n"
+			"  --generate <target>  write the game out as a program instead of playing it,\n"
+			"                       with a generator in games/generators/ (none yet)\n"
 			"  -o, --output <dir>   where --generate writes it (default <game>-<target>)\n"
 			"  --record             play, and write what was played into the game file as\n"
 			"                       its <demo> when the window closes (the attract mode)\n"

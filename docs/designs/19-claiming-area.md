@@ -25,7 +25,6 @@ The arcade game where a field is claimed by drawing lines across it (Qix and its
 - **Which side stays open is "more of what meets the field".** The objects with a rule for the field are what lives in it (the wisp); the side holding more of their middles stays, the larger on a tie. This is the genre's "the side without the Qix" said without naming the enemy, as Mowline's fill says it with "holds nothing".
 - **The close is a touch of the rider and its field**, so the rider's own rule for the field scores it. A free object touching the edge is a touch too, and is put back off the line, so `<bounce />` keeps the wisp inside with no new verb; touching a line still being drawn is meeting whoever draws it.
 - **The engine moves riders by their sweep.** A rider's step along the edge is worked out before the move, and its velocity is set to carry it along its last straight piece, so the ordinary sweep finds it meeting the sparks and the wisp.
-- **Not written out yet** by `windows-cpp` or `web-js`, nor is Mowline.
 
 ## Open
 

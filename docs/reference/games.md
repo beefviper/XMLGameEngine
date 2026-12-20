@@ -1,6 +1,6 @@
 # The shipped games
 
-59 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
+79 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
 
 ## The key convention
 
@@ -20,59 +20,59 @@ The tables list only keys beyond that.
 
 | Game | Keys | Shows |
 |---|---|---|
-| `volley` | W/S; on the title 1 plays the computer (A/D easy or smart), 2 two players on Up/Down | [`<deflect>`](commands.md#touching) off the paddles, a [computer](states.md#computer-players) of two levels in [seat](input.md#seats) 2, so Up and Down do nothing against it; `windows-cpp` and `web-js` write it out (`ctest --test-dir build/generated` puts it in [`output/<config>/generated/`](engine.md#building)) |
-| `volley_min` | W/S, Up/Down | two paddles and a ball, nothing else; the game [`--generate`](programs.md#generating-a-program) was grown on; `windows-cpp` and `web-js` write it out (`ctest --test-dir build/generated` puts it in [`output/<config>/generated/`](engine.md#building)) |
-| `brickbat` | A/D, the mouse | an original bat-and-ball game: eight rows of bricks as one group, a half bat at the top, the mouse by [`<track />`](input.md#pointing-controls); a computer that [looks ahead](states.md#looking-ahead) plays the bat for `xgecli --computer` and the demo; `windows-cpp` and `web-js` write it out (`ctest --test-dir build/generated` puts it in [`output/<config>/generated/`](engine.md#building)) |
-| `cometrun` | W/S, Up/Down | an original race: two rockets through a stream of comets, the most runs in a minute; its computer takes a [`<lower>`](states.md#named-computers) hint; `windows-cpp` and `web-js` write it out |
+| `volley` | W/S; on the title 1 plays the computer (A/D easy or smart), 2 two players on Up/Down | [`<deflect>`](commands.md#touching) off the paddles, a [computer](states.md#computer-players) of two levels in [seat](input.md#seats) 2, so Up and Down do nothing against it |
+| `volley_min` | W/S, Up/Down | two paddles and a ball, nothing else; the game [`--generate`](programs.md#generating-a-program) was grown on |
+| `brickbat` | A/D, the mouse | an original bat-and-ball game: eight rows of bricks as one group, a half bat at the top, the mouse by [`<track />`](input.md#pointing-controls); a computer that [looks ahead](states.md#looking-ahead) plays the bat for `xgecli --computer` and the demo |
+| `cometrun` | W/S, Up/Down | an original race: two rockets through a stream of comets, the most runs in a minute; its computer takes a [`<lower>`](states.md#named-computers) hint |
 
 ## Shooters
 
 | Game | Keys | Shows |
 |---|---|---|
-| `prismfall` | A/D, Space fires | an original marching-fleet game: a [lockstep](collisions.md#lockstep) lattice of crystal shards, sparks on timers, a comet, pylons chipped by [`<hole>`](commands.md#touching); `windows-cpp` and `web-js` write it out |
+| `prismfall` | A/D, Space fires | an original marching-fleet game: a [lockstep](collisions.md#lockstep) lattice of crystal shards, sparks on timers, a comet, pylons chipped by [`<hole>`](commands.md#touching) |
 | `prismfall2` | as above | the same game drawn from its own [SVG](pictures.md#svg-pictures) sprite sheet, the shards turning on three frames |
-| `rockfall` | A/D, Space slings | stones that split, spinning burrs, a spare cart each 1,000; `windows-cpp` and `web-js` write it out |
-| `voiddrift` | Left/Right turn, Up thrusts, Space fires, Down warps | headings, ice shards that crack, two hunters, a flame [pose](pictures.md#poses-mirror-grip-and-blinking), the best score kept; `windows-cpp` and `web-js` write it out |
-| `nightwings` | A/D, Space shines | three waves of moths that shake down spores and split; `windows-cpp` and `web-js` write it out |
-| `swarmdive` | A/D, Space fires; title 1 or 2 players, taking turns | [paths](timers.md#paths), a swaying swarm, guards, [alternating games](states.md#alternating-games), a top five; `windows-cpp` and `web-js` write it out |
-| `junkstorm` | A/D, Space zaps | eight wrapping waves of junk; fuel as a [timer's time left](timers.md#time-left); `windows-cpp` and `web-js` write it out |
-| `coralkeep` | A, W, D fire the three harpoon posts | waves whose named timers and conditions [`from=`](states.md#scenes) replaces; `windows-cpp` and `web-js` write it out |
-| `skyshield` | W A S D move the sight, Space sends a flare | `<aim>`, flares trailing a [`<tether>`](pictures.md#sprites), waves as scenes; `windows-cpp` and `web-js` write it out |
-| `subhunt` | A/D, Space rolls barrels | barrels off both sides, submarines laying mines, 90 seconds; `windows-cpp` and `web-js` write it out |
-| `hivebreaker` | W A S D fly, Space fires | a guard bee that [`<seek>`](objects.md#parts-of-an-object)s, the comb a moving map; `windows-cpp` and `web-js` write it out |
-| `mossworm` | W A S D move the gardener, Space throws a seed | an original garden shooter: a worm, a [chain](maps.md#cells) that [splits](maps.md#cells) where hit, through a bed of stones; an unseen line holding the gardener in the patch; `windows-cpp` and `web-js` write it out |
+| `rockfall` | A/D, Space slings | stones that split, spinning burrs, a spare cart each 1,000 |
+| `voiddrift` | Left/Right turn, Up thrusts, Space fires, Down warps | headings, ice shards that crack, two hunters, a flame [pose](pictures.md#poses-mirror-grip-and-blinking), the best score kept |
+| `nightwings` | A/D, Space shines | three waves of moths that shake down spores and split |
+| `swarmdive` | A/D, Space fires; title 1 or 2 players, taking turns | [paths](timers.md#paths), a swaying swarm, guards, [alternating games](states.md#alternating-games), a top five |
+| `junkstorm` | A/D, Space zaps | eight wrapping waves of junk; fuel as a [timer's time left](timers.md#time-left) |
+| `coralkeep` | A, W, D fire the three harpoon posts | waves whose named timers and conditions [`from=`](states.md#scenes) replaces |
+| `skyshield` | W A S D move the sight, Space sends a flare | `<aim>`, flares trailing a [`<tether>`](pictures.md#sprites), waves as scenes |
+| `subhunt` | A/D, Space rolls barrels | barrels off both sides, submarines laying mines, 90 seconds |
+| `hivebreaker` | W A S D fly, Space fires | a guard bee that [`<seek>`](objects.md#parts-of-an-object)s, the comb a moving map |
+| `mossworm` | W A S D move the gardener, Space throws a seed | an original garden shooter: a worm, a [chain](maps.md#cells) that [splits](maps.md#cells) where hit, through a bed of stones; an unseen line holding the gardener in the patch |
 
 ## Crossing, catching, duelling
 
 | Game | Keys | Shows |
 |---|---|---|
-| `lilyrun` | W A S D hop | [`<ride />`](commands.md#touching), [`unless=`](collisions.md#rule-filters), sinking lily pads, five nests; its computer heads [`<toward>`](states.md#named-computers) them; `windows-cpp` and `web-js` write it out |
-| `hedgehop` | W/S, Up/Down | two hedgehogs across ten lanes; a hit knocks one back a lane; its computer takes a [`<lower>`](states.md#named-computers) hint; `windows-cpp` and `web-js` write it out |
-| `embers` | A/D, the mouse | an original catching game: a fire imp flicking embers, pails of water; eight waves as [scenes](states.md#scenes); the pail stack as looks; `windows-cpp` and `web-js` write it out |
-| `snowhouse` | W/S hop rows, A/D waddle | timed [`<hop>`](commands.md#moving), looks that turn the floes, three nights; `windows-cpp` and `web-js` write it out |
+| `lilyrun` | W A S D hop | [`<ride />`](commands.md#touching), [`unless=`](collisions.md#rule-filters), sinking lily pads, five nests; its computer heads [`<toward>`](states.md#named-computers) them |
+| `hedgehop` | W/S, Up/Down | two hedgehogs across ten lanes; a hit knocks one back a lane; its computer takes a [`<lower>`](states.md#named-computers) hint |
+| `embers` | A/D, the mouse | an original catching game: a fire imp flicking embers, pails of water; eight waves as [scenes](states.md#scenes); the pail stack as looks |
+| `snowhouse` | W/S hop rows, A/D waddle | timed [`<hop>`](commands.md#moving), looks that turn the floes, three nights |
 | `homefold` | W A S D walk | a shepherd leading lambs to the fold: a lamb near the shepherd follows by [`<chase>` with `<near>`](commands.md#moving), wolves chase the nearest lamb, and a taken lamb sends [the others](format.md#pronouns) (`who="others"`, `<others>x</others>`) bolting from it |
 | `sunwell` | A/D turn, W thrusts, F fires, S phases out; the arrows, Right Shift, Down | two ships falling round a star that [pulls](objects.md#parts-of-an-object) them and their torpedoes; phasing out is [`<untouchable />`](commands.md#in-and-out-of-play) until a timer on the grey look turns it `<touchable />`; collisions written [`<off />`](collisions.md#collisions), so a ship starts phased |
-| `tankduel` | W/S drive, A/D turn, F or Left Shift fires; Up/Down, Left/Right, Right Shift or Right Control | two tanks in a yard of logs; a hit [knocks](collisions.md#knocks) the tank back; `windows-cpp` and `web-js` write it out |
-| `flaklanes` | A S D point, W fires; Left Down Right, Up | two flak guns, four lanes of fliers, two minutes; `windows-cpp` and `web-js` write it out |
-| `dockside` | W A S D move the hook; title 1 plays the computer, 2 two players on the arrows | tethers for lines, values [read when used](format.md#values-read-when-used), a computer angler in seat 2; `windows-cpp` and `web-js` write it out |
-| `baseline` | W A S D walk; title 1 plays the computer, 2 two players on the arrows | an [altitude](pictures.md#height-and-shadows) and a shadow, a computer in seat 2 at the far end, points said in words; `windows-cpp` and `web-js` write it out |
-| `sparring` | A/D step, W jabs, S guards; Left/Right, Up, Down | two boxing robots; a jab's middle [frame holds the fist](collisions.md#how-a-touch-is-found), scored by the one hit's `by="fist"` rules, a guard by its look; `windows-cpp` and `web-js` write it out |
-| `cueball` | W A S D move the cue tip | pool: balls that [`<knock>`](collisions.md#knocks), slowed by `<drag>`; `windows-cpp` and `web-js` write it out |
+| `tankduel` | W/S drive, A/D turn, F or Left Shift fires; Up/Down, Left/Right, Right Shift or Right Control | two tanks in a yard of logs; a hit [knocks](collisions.md#knocks) the tank back |
+| `flaklanes` | A S D point, W fires; Left Down Right, Up | two flak guns, four lanes of fliers, two minutes |
+| `dockside` | W A S D move the hook; title 1 plays the computer, 2 two players on the arrows | tethers for lines, values [read when used](format.md#values-read-when-used), a computer angler in seat 2 |
+| `baseline` | W A S D walk; title 1 plays the computer, 2 two players on the arrows | an [altitude](pictures.md#height-and-shadows) and a shadow, a computer in seat 2 at the far end, points said in words |
+| `sparring` | A/D step, W jabs, S guards; Left/Right, Up, Down | two boxing robots; a jab's middle [frame holds the fist](collisions.md#how-a-touch-is-found), scored by the one hit's `by="fist"` rules, a guard by its look |
+| `cueball` | W A S D move the cue tip | pool: balls that [`<knock>`](collisions.md#knocks), slowed by `<drag>` |
 
 ## Platforms and rooms
 
 | Game | Keys | Shows |
 |---|---|---|
-| `scaffold` | A/D walk, W/S climb, Space jumps | an original climbing game: a goat kicking tyres down sloping planks, ladders, a brazier spitting embers, a kitten to fetch; `windows-cpp` and `web-js` write it out |
+| `scaffold` | A/D walk, W/S climb, Space jumps | an original climbing game: a goat kicking tyres down sloping planks, ladders, a brazier spitting embers, a kitten to fetch |
 | `ravine` | A/D run, Space jumps and lets go | an original swinging game: three ropes that [`<sway>`](pictures.md#turning-about-a-pivot) about their tops, a knot (pixel collisions, one `<solid char>`) that [`<carry>`s](commands.md#touching) the explorer round with the rope, and its `<drop />` flinging it off at the knot's speed to the next rope or the far cliff |
 | `hailword` | the letter keys type | an original typing game: hailstones that each hold one of their [`<words>`](commands.md#typing), shown by a `<word />` text, every letter key bound by `<letters />`, and [`<type>`](commands.md#typing) knocking the letter pressed off the word begun or the lowest one; a miss is the trigger's `<otherwise>` |
-| `cellarpests` | A/D walk, W or Space jumps; title 1 one player, 2 for Bess on the arrows | an original pest-bumping game for one or two: a knock through a shelf, [`<poses>`](pictures.md#poses-mirror-grip-and-blinking), a window [`<scale>`](format.md#window), [palette swaps](format.md#palette-swap), six phases; `windows-cpp` and `web-js` write it out |
-| `vinerun` | A/D run, Space jumps, W/S climb | an original explorer game: screens built from [pieces](objects.md#pieces-and-from), stone wheels, mud, hippos, four relics; `windows-cpp` and `web-js` write it out |
-| `robothalls` | W A S D walk and face, Space fires | an original robot-maze shooter: rooms as [maps](maps.md), robots that line up and fire, a warden that cannot be shot; `windows-cpp` and `web-js` write it out |
-| `threekeys` | W A S D walk, Space drops | an original quest: five rooms, [`<carry />`](commands.md#touching), trolls that wake, three keys; `windows-cpp` and `web-js` write it out |
-| `darkmanor` | W A S D walk, Space strikes a match | an original search: a manor seen only by [light](pictures.md#light-and-dark), a locket in three parts; `windows-cpp` and `web-js` write it out |
-| `cubehop` | W D S A hop up-right, down-right, down-left, up-left | an original hop-and-colour game: a stack of blocks drawn as a [map](maps.md), timed hops with an `<arc>`, a hornet hunting by hops, balloons; `windows-cpp` and `web-js` write it out |
-| `crumbs` | W A S D steer | an original maze chase: a mouse, crumbs and cheese in a kitchen maze drawn as a [map](maps.md), four cats hunting their own ways ([walking a map](maps.md#walking-a-map)); `windows-cpp` and `web-js` write it out |
+| `cellarpests` | A/D walk, W or Space jumps; title 1 one player, 2 for Bess on the arrows | an original pest-bumping game for one or two: a knock through a shelf, [`<poses>`](pictures.md#poses-mirror-grip-and-blinking), a window [`<scale>`](format.md#window), [palette swaps](format.md#palette-swap), six phases |
+| `vinerun` | A/D run, Space jumps, W/S climb | an original explorer game: screens built from [pieces](objects.md#pieces-and-from), stone wheels, mud, hippos, four relics |
+| `robothalls` | W A S D walk and face, Space fires | an original robot-maze shooter: rooms as [maps](maps.md), robots that line up and fire, a warden that cannot be shot |
+| `threekeys` | W A S D walk, Space drops | an original quest: five rooms, [`<carry />`](commands.md#touching), trolls that wake, three keys |
+| `darkmanor` | W A S D walk, Space strikes a match | an original search: a manor seen only by [light](pictures.md#light-and-dark), a locket in three parts |
+| `cubehop` | W D S A hop up-right, down-right, down-left, up-left | an original hop-and-colour game: a stack of blocks drawn as a [map](maps.md), timed hops with an `<arc>`, a hornet hunting by hops, balloons |
+| `crumbs` | W A S D steer | an original maze chase: a mouse, crumbs and cheese in a kitchen maze drawn as a [map](maps.md), four cats hunting their own ways ([walking a map](maps.md#walking-a-map)) |
 | `wicket` | W A S D steer | an original maze game of swinging gates: each gate four arms round a crossing, the bar's pair a [maze wall](maps.md#walking-a-map) to the foxes and the other pair's touches `<off />` (so open); the rabbit walks through, and its touch swings every arm (`<untouchable />`/`<touchable />` and a look); foxes let out by timers, hunting with and without `<search />` or wandering |
 | `sapper` | W A S D walk and climb, Q and E dig left and right | an original climbing and digging game seen from the side: an [upright maze](maps.md#upright-mazes) with ladders and falling, guards hunting with `<search />` over ladders and floors, holes dug by a spawned spade (`<untouchable />` earth) that fill back in and bury a guard caught in one, a guard in a hole a `<stand>` to walk over |
 | `shortorder` | W A S D walk and climb, Q and E throw flour left and right | an original stacking game seen from the side: an [upright maze](maps.md#upright-mazes) of shelves and ladders, sandwich layers on a second map, each an inner group of four pieces that drops whole once every piece is stepped on ([`who="group"`](format.md#pronouns)), a timed `<hop>` down a shelf; a landing layer knocks the one below down and squashes mice, and a mouse standing on a layer as it tips (a frame at rest before the hop, since a hop touches nothing) rides it down for 1000; off the lowest shelf it falls and `<land>`s on its plate; flour (a spawned puff) dazes a mouse |
@@ -85,12 +85,12 @@ The tables list only keys beyond that.
 | `quadfall` | A/D move, W/E/X turn clockwise, Q counterclockwise, S drops faster, Space drops at once | an original game of falling shapes of four pebbles: [cells](maps.md#cells), standard turns and kicks, full rows cleared, the next shape by `<send>` |
 | `beaddrop` | A/D move, W/E/X/Space turn the beads, Q turns back, S drops faster | an original game of rods of three beads: lines of three alike, chains by `<fall />` |
 | `capsules` | as Quadfall, without the drop | an original game of germs and capsules; halves that stay joined ([`<joins>`](maps.md#cells)) |
-| `snake` | W A S D or arrows | a [chain](maps.md#cells) for a body, food in a free cell; `windows-cpp` and `web-js` write it out |
+| `snake` | W A S D or arrows | a [chain](maps.md#cells) for a body, food in a free cell |
 | `fenceline` | W A S D move the marker | an original area-claiming game on true lines: a [`<field>`](maps.md#fields-of-lines) whose open part is one polygon; the marker [`<rides>`](maps.md#fields-of-lines) every fence, buried ones too, and `<draws />` new fences across the open part, claiming the side without the wisp, which catches it only out drawing; standing still out there lights a `<fuse>`; two sparks ride the fences, one hunting the marker the shortest way along them, one wandering |
 | `mowline` | W A S D drive the mower | an original area-claiming game: the mower's [`<trail>`](maps.md#trails-and-claiming-area) cuts a line through tall grass, and back on mown grass [`<fill>`](maps.md#trails-and-claiming-area) mows the line and every patch it shuts off with no snake in it; snakes are [chains](maps.md#chains) that turn a random way |
-| `crates` | W A S D or arrows walk, U/Backspace undo, R restarts the room | four rooms of crates to push onto spots: [`<shove />`](maps.md#pushing-merging-and-counting), a floor layer, `<count><here /></count>`, `<undo />`; `windows-cpp` and `web-js` write it out |
-| `doubles` | W A S D or arrows slide | a four by four board of numbers that add up when equal: `<slide class>`, `<merge>`, pairs counted `<around>`; `windows-cpp` and `web-js` write it out |
-| `minefield` | W A S D or arrows or the mouse point, Space/left click opens, F/right click flags | nine by nine, ten mines: counts `<around>`, a flood by `<trigger><around /></trigger>`; `windows-cpp` and `web-js` write it out |
+| `crates` | W A S D or arrows walk, U/Backspace undo, R restarts the room | four rooms of crates to push onto spots: [`<shove />`](maps.md#pushing-merging-and-counting), a floor layer, `<count><here /></count>`, `<undo />` |
+| `doubles` | W A S D or arrows slide | a four by four board of numbers that add up when equal: `<slide class>`, `<merge>`, pairs counted `<around>` |
+| `minefield` | W A S D or arrows or the mouse point, Space/left click opens, F/right click flags | nine by nine, ten mines: counts `<around>`, a flood by `<trigger><around /></trigger>` |
 | `tumblers` | A/D pick a dial, W/S turn it (or the arrows), Space tries | an original code-breaking game: four hidden colours of six found in ten tries, each try answered by two [`<match>`es](commands.md#numbers), right in place and right colour only; the tries copied onto a board by `<spawn>` into cells |
 | `belfry` | W A S D or arrows ring the four bells | an original copy-the-tune game: a peal a stroke longer each round, ringer then player; the peal is a [list in holders](cards.md#holders), read from `tune.top.bell` and sent on to `heard`, a send of them all back putting it in order again; a bell rung by a `<once />` animation |
 
@@ -100,11 +100,11 @@ All original games.
 
 | Game | Keys | Shows |
 |---|---|---|
-| `puttpark` | A/D or Left/Right aim, Space held then let go putts | six holes of mini golf; [bounce](commands.md#touching) off sloped walls; a key [held and let go](input.md#a-keys-three-moments); `windows-cpp` and `web-js` write it out |
-| `cannonhill` | W/S or Up/Down aim, Space held then let go fires | an artillery duel for two, the barrels a [players group](states.md#players-as-a-group); [`<polygon>`](pictures.md#polygons) hills blown into craters; wind as a spawn's `<acceleration>`; `windows-cpp` and `web-js` write it out |
-| `pinball` | A or Left, D or Right flip; Space held then let go shoots | flippers that [swing about a pivot](pictures.md#turning-about-a-pivot) and lend the ball their speed; `windows-cpp` and `web-js` write it out |
-| `speedway` | player one W A S D, player two the arrows | a top-down race; cars with a heading and [`<grip>`](pictures.md#poses-mirror-grip-and-blinking); grass, sand and oil as [`<surface>`](pictures.md#surfaces)s; computer cars on paths; `windows-cpp` and `web-js` write it out |
-| `touchdown` | A/D or Left/Right turn, W or Up fires the engine | a pod drawn from [lines](pictures.md#lines) set down on pads, `pixel` collisions, fuel burnt by `<thrust burn>`; `windows-cpp` and `web-js` write it out |
+| `puttpark` | A/D or Left/Right aim, Space held then let go putts | six holes of mini golf; [bounce](commands.md#touching) off sloped walls; a key [held and let go](input.md#a-keys-three-moments) |
+| `cannonhill` | W/S or Up/Down aim, Space held then let go fires | an artillery duel for two, the barrels a [players group](states.md#players-as-a-group); [`<polygon>`](pictures.md#polygons) hills blown into craters; wind as a spawn's `<acceleration>` |
+| `pinball` | A or Left, D or Right flip; Space held then let go shoots | flippers that [swing about a pivot](pictures.md#turning-about-a-pivot) and lend the ball their speed |
+| `speedway` | player one W A S D, player two the arrows | a top-down race; cars with a heading and [`<grip>`](pictures.md#poses-mirror-grip-and-blinking); grass, sand and oil as [`<surface>`](pictures.md#surfaces)s; computer cars on paths |
+| `touchdown` | A/D or Left/Right turn, W or Up fires the engine | a pod drawn from [lines](pictures.md#lines) set down on pads, `pixel` collisions, fuel burnt by `<thrust burn>` |
 | `tinrow` | the mouse aims, the left button or Space shoots | a shooting gallery: shelves of tins sliding by [`<odd />` and `<even />` rows](objects.md#columns-and-rows), a painted [`<image>`](pictures.md#sprites) backdrop, tins cut from a [sheet](pictures.md#sheets) with a margin and a gap, a shot paying [`<other>`](format.md#pronouns)'s worth and more the nearer the middle (`<absolute>`), the shells of a load by `<remainder>` |
 
 ## Board games
@@ -117,7 +117,7 @@ Each plays the computer with 1 on the title, or two players with 2, the computer
 | `checkers` | Space picks up and puts down, X or Backspace puts back; M, V, J options | [`<moves>`](boards.md), forced jumps, kings by `<promote>`, [`<marks>`](boards.md#marks), a computer that [`<think>`](states.md#computer-players)s; red and white a [players group](states.md#players-as-a-group) that each `<owns class>` its pieces |
 | `reversi` | Space puts a disc; M option | [`<flank>`](boards.md#pieces-put-not-moved), `<put>`, the score by `<count>` |
 | `backgammon` | title: 1 plays the computer (white), 2 two players; Space rolls, picks up and puts down; X puts back; C doubles, Y takes, N drops | points as [tall cells](maps.md#tall-cells), each side's [`<route>`](boards.md#along-a-route) with `<steps>` by the dice and `<hit>`, live `along` for the win and gammons; the cube as variables |
-| `fivedice` | title: 1 plays the computer, 2 two players; Space rolls (three a turn), 1 to 5 keep a die, W/S along the card, E writes | dice as a held group whose six looks are faces and whose `worth` a `<set>` rolls; the cup [`<counts>`](cards.md#holders) them, and a holder per box [scores `<with>`](cards.md#patterns) the cup by one pattern (three or four alike, full house, runs, five alike); each player's column of boxes a piece taken twice; the computer a [named computer's `<rules>`](states.md#rules) on live numbers (the dice it wants, each box's pick) tapping seat 2's keys at its `<manner>`'s pace; `windows-cpp` and `web-js` write it out |
+| `fivedice` | title: 1 plays the computer, 2 two players; Space rolls (three a turn), 1 to 5 keep a die, W/S along the card, E writes | dice as a held group whose six looks are faces and whose `worth` a `<set>` rolls; the cup [`<counts>`](cards.md#holders) them, and a holder per box [scores `<with>`](cards.md#patterns) the cup by one pattern (three or four alike, full house, runs, five alike); each player's column of boxes a piece taken twice; the computer a [named computer's `<rules>`](states.md#rules) on live numbers (the dice it wants, each box's pick) tapping seat 2's keys at its `<manner>`'s pace |
 | `fourinarow` | A/D move, Space, S or Down drops | [`<fall />`](boards.md#pieces-put-not-moved) in the moves; the win by a `<line>` check |
 | `tictactoe` | Space marks; A/D on the title for easy or smart | an empty `<moves />`: any free square |
 | `foxfold` | Space or a click picks a piece and places it, X/Backspace puts it back; title: 1 plays the hens against the computer's fox, 2 two players | an original hunt of fox and geese's kind on a cross of points drawn in the rows with [`<edge>`](maps.md#edges) tiles: hens step along the lines, never back, the fox steps and jumps hens; the hens pen it in or the fox takes seven; the computer plays the fox |

@@ -60,7 +60,7 @@ output/Debug/xgecli lilyrun
 
 | Program | What |
 |---|---|
-| `xgecli` | plays a game from the command line; `--generate` writes one out as a program of its own: the engine with the game built in (`engine-cpp`, `web-asm` for one web page), or plain code a person could have written (`windows-cpp`, `web-js`) |
+| `xgecli` | plays a game from the command line; `--generate` will write one out as plain code a person could have written (no generator yet) |
 | `xgegui` | a Qt 6 app that shows a game beside a tree of its data (built only when Qt 6 is found) |
 | `xgetest` | the tests: `cmake -B build -DBUILD_TESTING=ON`, then `output/Debug/xgetest` |
 

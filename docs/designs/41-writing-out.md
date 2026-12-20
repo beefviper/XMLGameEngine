@@ -1,6 +1,6 @@
 # Writing a game out
 
-**Status:** Built for 43 games ([the shipped games](../reference/games.md) say which). What each target writes for each part of a file is in [the generator](40-generator.md#how-the-readable-targets-write); this file is what writing them out taught about the language. Reference: [generating a program](../reference/programs.md#generating-a-program).
+**Status:** Learned from the first `windows-cpp` and `web-js`, which wrote 43 games and are retired ([generator](40-generator.md)). This file is what writing them out taught about the language. Reference: [generating a program](../reference/programs.md#generating-a-program).
 
 ## Why this matters most
 

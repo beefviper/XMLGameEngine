@@ -647,6 +647,12 @@ namespace xge
 				tr("This build of xgegui has no libxslt, which writing a game out as a program needs."));
 			return;
 		}
+		if (generateTargets().empty())
+		{
+			QMessageBox::information(this, tr("Generate Program"),
+				tr("There is no generator yet to write a game out with."));
+			return;
+		}
 
 		// Which target, and the folder: <game>-<target> beside the last one.
 		const QString name = QFileInfo(session->file()).completeBaseName();

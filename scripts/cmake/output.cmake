@@ -6,7 +6,7 @@
 # Everything needed to run a game goes in one folder per configuration at the
 # top of the repository, output/Debug or output/Release (output/RelWithDebInfo,
 # output/MinSizeRel):
-#   xgecli, xgegui, xgetest   the programs (and xgetest-generated, when built)
+#   xgecli, xgegui, xgetest   the programs
 #   games/ (and its xgedef.xsd) copied next to them by assets.cmake
 #   libraries/                every DLL (.so on Linux) the programs load, and
 #                             Qt's plug-ins in libraries/plugins
@@ -94,7 +94,7 @@ endif()
 # every DLL there. Call it after any other POST_BUILD step that puts DLLs in
 # place (windeployqt) and before any that runs the program (catch_discover_tests).
 #
-# A FOLDER (generated, generated/windows-engine) puts it in that folder of
+# A FOLDER (such as generated) puts it in that folder of
 # output/<config> instead, with its own libraries/ on Windows; on Linux and
 # macOS it finds the shared libraries/ above it.
 function(xge_place_program target)

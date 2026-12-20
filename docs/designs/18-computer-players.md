@@ -60,4 +60,4 @@ Wanted: a computer that can play **any** game, as the main player or an opponent
 
 ## Writing out
 
-`windows-cpp` and `web-js` write rules computers: `prepare.xsl` splices the rules in as the engine does, and the dice writer turns a manner into a small `computerTaps` check. A computer looking ahead is left out, as the attract mode is: it is the engine's. The searched games are not written out: the search carries the engine's table, though a small negamax plus the named measures could be plain code.
+A writer splices a rules computer in as the engine does, and a manner becomes a small check of when to tap. A computer looking ahead is the engine's, as the attract mode is; a searched game could still be written out as a small negamax plus its named measures.

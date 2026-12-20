@@ -157,7 +157,7 @@ An object with **`<words>`** holds one of them, drawn at random as it comes into
 | `<trigger object="ship" action="fire" />` | runs an object's action as one press. On a group, each member. `from="normal"` only those showing that look (on a key, the look at the press). In an object's own places `object=` may be left out. In a key's input it may hold an [`<otherwise>`](input.md#keys). `class="square"` with [`<around />`](maps.md#pushing-merging-and-counting): those of the class in the cells round it |
 | `<alternate>`, `<pass />`, `<out />` | players taking turns, [each with a game of their own](states.md#alternating-games); `<pass />` also hands on a [players group](states.md#players-as-a-group)'s turn |
 | `<demo />` | plays the recorded [`<demo>`](states.md#attract-mode) |
-| `<fullscreen />` | the window fills the screen, the game fitted in it with bars beside, or goes back to the window it was. A window that is not one of its own (`none`, a picture) ignores it, and in a browser (`web-asm`) the browser's own F11 does it |
+| `<fullscreen />` | the window fills the screen, the game fitted in it with bars beside, or goes back to the window it was. A window that is not one of its own (`none`, a picture) ignores it |
 | `<hold button="l" />` | a computer player holds that key |
 
 Actions that trigger one another in a circle stop the load, except through a trigger about the cells around, which reaches each piece once a press.

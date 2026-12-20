@@ -113,6 +113,5 @@ echo   with a game, just that one.
 echo.
 call :list_generators
 echo.
-echo   e.g.  xgegen web-js-shape volley_min
-echo         xgegen windows-engine
+echo   e.g.  xgegen windows-cpp volley_min
 exit /b 1

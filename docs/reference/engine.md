@@ -6,7 +6,7 @@ How a game is loaded and played, the libraries behind it, how to build it, and w
 
 1. **Parse and validate** (`load/xml`). If the file names a schema it is validated: Xerces fully ("strong"); the other XML libraries with a small built-in validator for the XSD the schema uses ("weak", `load/xsd`), which parses a schema once for the program and again only when its file changes.
 2. **Work out the pieces and every `from=`** on the XML (`load/merge`).
-3. **Read** the tags into a `GameData` (`game/data.h`), the game as written: a group as one `WrittenObject` per member. A generated program starts here, with its `GameData` compiled in.
+3. **Read** the tags into a `GameData` (`game/data.h`), the game as written: a group as one `WrittenObject` per member. 
 4. **Lay out states and scenes** (`layOutScenes`, `game/scenes.cpp`): owned objects named by path, every name written out in full.
 5. **Evaluate** (`load/expr`, `load/calc`): every value worked out (`<random>` drawn), objects, states and sounds built ([an object](#an-object)), every name checked, every object's size known (text and image files included) and the positions made from sizes finished. Nothing needs a window.
 6. **Open the window and sound** (`Engine`): sounds made into samples, each object's picture handed to the window, the first state pushed. If sound will not start the game plays silently, with a warning.
@@ -61,7 +61,6 @@ An object is **in play** when it is not out of play (`<waiting />`, dead, despaw
 - **A build has some, not all**: SFML 3 and Xerces by default; `-DXGE_WITH_<NAME>=ON` adds one, `-DXGE_ALL_BACKENDS=ON` or `-DBUILD_TESTING=ON` all (Direct3D only on Windows). A library's code compiles only behind `XGE_WITH_<NAME>`. Each factory says what it has (`available()`, `availableBackends()`, `defaultBackend()`, `name()`); `create()` of one not built throws, naming those that are.
 - **Pictures** are drawn by the engine, so a window library mostly shows bitmaps; only circles and rectangles are its own.
 - **Sound** is made by the engine (`synthesize()`, `audio/sound.h`), so it is the same whichever library plays it. `Game` never makes a noise: `<play>` asks, and `Engine` hands the frame's sounds to its `Audio`. Window and sound libraries are chosen apart; any goes with any.
-- `window/web` and `audio/web` are a web page's canvas and Web Audio, for the [web-asm generator](programs.md#generating-a-program); they compile only under Emscripten and are in no factory.
 - `Engine::replaceWindow()` swaps the window of a running game (the old destroyed first), `Engine::replaceAudio()` the sound, `Engine::silence()` stops what plays, `Engine::pump()` keeps a paused window responsive, dropping the keys pressed meanwhile.
 
 ### What a window must do
@@ -99,7 +98,6 @@ cmake --build build --parallel
 output/Debug/xgecli lilyrun
 cmake -B build -DBUILD_TESTING=ON   # every backend, and the tests
 output/Debug/xgetest                # Catch2 filters work: "[embers]"
-ctest --test-dir build/generated -j16
 ctest --test-dir build/long -j16   # xgetest's hidden [.long] tests: minutes
 xvfb-run -a output/Debug/xgetest "[window]"   # opens every window backend (no xvfb-run on Windows)
 ```
@@ -108,10 +106,10 @@ xvfb-run -a output/Debug/xgetest "[window]"   # opens every window backend (no x
 |---|---|
 | `xgelib` | the engine (`xge/lib/`), static by default (`-DXGE_BUILD_SHARED=ON` for shared) |
 | `xgecli`, `xgegui` | the programs (`xge/cli/`, `xge/gui/`; the second only when Qt 6 is found) |
-| `xgetest`, `xgetest-generated` | the tests. `xgetest` holds hidden long ones (`[.long]`: every game played 20,000 frames on random keys from two seeds, every game damaged 40 ways, every game's demo played back on its own steps and on uneven ones, every game loaded by each XML library and compared across them, the light schema checker against Xerces on every game changed seven ways, every game held as C++ data and through windows-cpp, the whole-game playthroughs, load and frame times, frame pace by the clock) that an ordinary run skips; `xgetest-generated` generates every game and is not in an ordinary build. Neither the long tests nor the generated ones are in the ordinary `ctest`: each has its own folder, `build/long` and `build/generated`, with a test per game for the every-game cases (`xge_ctest_folder` in `scripts/cmake/tests.cmake`). `build/generated` builds `xgetest-generated` as its first test; every other test's name starts with its generator (`engine-cpp play: <game>` plays the generated game against its file, `windows-cpp play` the games windows-cpp writes), so `-R "^web-asm"` picks one generator's. A test `engine-cpp build: <game>` per game generates it, builds it as a program of its own and fails on any warning (`scripts/cmake/build_generated.cmake`); a clean build keeps the program in `<game>/output/` and its `build.log`, and drops its near-gigabyte build folder. On a multi-config generator (Visual Studio) add `-C Debug` |
+| `xgetest` | the tests. It holds hidden long ones (`[.long]`: every game played 20,000 frames on random keys from two seeds, every game damaged 40 ways, every game's demo played back on its own steps and on uneven ones, every game loaded by each XML library and compared across them, the light schema checker against Xerces on every game changed seven ways, the whole-game playthroughs, load and frame times, frame pace by the clock) that an ordinary run skips. They are not in the ordinary `ctest`: `build/long` holds them, a test per game for the every-game cases (`xge_ctest_folder` in `scripts/cmake/tests.cmake`). On a multi-config generator (Visual Studio) add `-C Debug` |
 | `xgedata` | copies `games/` beside the programs |
 
-`output/<config>/` holds the programs, `games/` and `libraries/`, and `generated/` what belongs to the generator: `xgetest-generated`, `engine-cpp/<game>/`, where the `engine-cpp build: <game>` tests write and build each game, `windows-cpp/<game>/` and `web-js/<game>/`, where the `windows-cpp build: <game>` and `web-js write: <game>` tests write the games those two cover (the program in `output/`, the page beside its readme), and `web-asm/<game>/`, where the `web-asm build: <game>` tests build each as a page (`output/<game>.html`), when Emscripten's `emcmake` and Ninja are found. In Visual Studio `xgetest-generated` is in the `XGETestGenerated` folder.
+`output/<config>/` holds the programs, `games/` and `libraries/`.
 
 - **Output.** Everything to run lands in `output/<Config>/`: the programs, a copy of `games/` with the schema, and the libraries in `libraries/` (found through a manifest on Windows, a relative run path elsewhere). The folder can be copied anywhere.
 - **Dependencies** are found through vcpkg or the system, or fetched and built (`FORCE_LOCAL_<NAME>` forces a fetch). Qt 6 and libxslt are only found, never fetched. Vulkan needs no SDK: Khronos's headers and volk are fetched, and volk opens the driver's own Vulkan library when the window opens. In Visual Studio every fetched library's projects sit in one solution folder, `CMakeFetchedLibraries` (`xge_fold_fetched_targets`). CMake modules are in `scripts/cmake/`.
@@ -128,7 +126,6 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 |---|---|---|
 | reading | `load/file.cpp` | a game file loaded with an XML library and checked against its schema, then read (`readGame(filename)`) |
 | | `load/xml.cpp` | a checked `<game>` element's tags into a `GameData` (`readGame(root)`) |
-| | `xml/tree.cpp` | an element held as plain C++ data (`TreeElement`), read as an `XmlNode` (`viewOfTree`): how a generated program holds its game |
 | | `xml/text.cpp` | a game file kept exactly as written (`XmlText`), with edits that change only their own characters: xgegui's editing |
 | | `load/reading.cpp` | what every reader shares: a child, an attribute, a value, `fail` |
 | | `load/merge.cpp` | pieces and `from=` on the XML (`layOut`, `addWaiting`) |
@@ -146,7 +143,8 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `game/object.*`, `game/states.*`, `game/data.h`, `game/random.cpp` | the data model; the one random source |
 | | `game/name.h`, `game/variables.h`, `game/words.h` | `Name`, a name from a game file held once in the program's `NameStore` (`Name::of`, or a `std::string` made a `Name`) and compared as an id; `Variables`, an object's variables as one short list under `Name`s; `words`, the names the engine gives itself (`turn`, `worth`, `self`), made once |
 | | `game/parts.*`, `game/store.h` | every object's handle (`ObjectId`) and the parts it has, a `Store` per kind (`Game::parts()`) |
-| | `game/goals.*` | what a game's player wants, read from how it is written: the lives kept, the score raised, the states that lose one (`goalsOf`, `Game::goals()`); `Game::Snapshot`, the whole game kept and put back while a computer tries moves |
+| | `game/goals.*` | what a game's player wants, read from how it is written: the lives kept, the score raised, the states that lose one (`goalsOf`, `Game::goals()`); `Game::Snapshot`, the whole game kept and put back while a computer tries moves |
+
 | | `game/cells.*`, `game/holders.*`, `game/players.*`, `game/sounds.*`, `game/think.*` | maps of cells and board games (`CellMaps`, `Game::cellMaps()`); cards in holders and hands (`Holders`, `Game::holders()`); players as a group taking turns (`Players`, `Game::players()`); the sounds asked for and looping, which Engine plays (`Sounds`, `Game::sounds()`); the board-game search (`Thinker`). The game holds one of each, and they read it through its public functions |
 | the frame | `play/frame.cpp` | `playOneFrame`: the order of a frame and the moving |
 | | `play/geometry.cpp`, `play/collision.cpp` | touching (box, circle, swept, pixel walk, `contactOf`) and the verbs' arithmetic |
@@ -156,12 +154,11 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `play/numbers.h` | the one-number operations of a value (`sign`, `sine`, `cosine`) |
 | pictures | `picture/bitmap.cpp`, `svg.cpp`, `image.cpp`, `font.cpp`, `color.cpp` | pixels, flips and turns; SVG with lunasvg; picture sheets cut and shrunk (`<pictures>`); fonts and the 8x8 fallback; colour names |
 | resources | `engine/resources.cpp` | `Resources`, one a game (in its `Evaluator`, `Game::resources()`): every picture loaded or made, held once and named by a `PictureId`, which objects hold; each sound's samples, shared by sounds that sound the same and handed to the audio library (`Audio::load`); a sheet's picture while the game loads |
-| | `engine/ahead.cpp`, `engine/workers.*` | the computer that looks ahead (`Engine::Ahead`): plans of held keys tried on a snapshot of the game, the best kept; each round's tries on `Workers`, threads kept for the game, each with its own copy (`Game::makeCopy`) |
+| | `engine/ahead.cpp`, `engine/workers.*` | the computer that looks ahead (`Engine::Ahead`): plans of held keys tried on a snapshot of the game, the best kept; each round's tries on `Workers`, threads kept for the game, each with its own copy (`Game::makeCopy`) |
+
 | loop and libraries | `engine/engine.cpp`, `backends.cpp`, `keys.cpp`, `folder.cpp` | the loop (`run()`: `input()`, `update()`, `render()`), choosing libraries, key names, the games folder and `findSchema` |
 | | `window/*`, `audio/*`, `xml/*` | each kind's interface and factory, a file per library; `window/picture.cpp` draws a frame into one image (`--picture`); `audio/sound.cpp` is the synthesizer |
 | programs | `xge/cli/source/` | `cli.cpp` (options, finding the game), `generate.cpp` (`--generate`), `main.cpp` |
 | | `xge/gui/source/` | `main_window`, `game_session`, `game_stage`, `game_view`, `qt_window`, `key_queue`, `options_dialog`, `session_options`, `app_settings` (`xgegui.ini`), `inspector`, `theme` |
-| generator | `games/generators/engine-cpp/` | `generate.xsl`, `tree.xsl`, `program.xsl`, `text.xsl`, `engine.xml` |
-| | `games/generators/windows-cpp/` | `generate.xsl`, `covers.xsl`, `kinds.xsl` (the parts sorted by what the code needs, shared with `web-js`), `game.xsl`, `grids.xsl` (a grid as a list), `names.xsl`, `values.xsl`, `program.xsl`, `verbs/` (a file per verb it can write) |
-| | `games/generators/web-js/` | `generate.xsl`, `game.xsl`, `grids.xsl`, `names.xsl`, `values.xsl`, `verbs/`: `windows-cpp` in JavaScript as one page, walked by its `covers.xsl` |
-| tests | `xge/tests/` | `engine/` one `test_<topic>.cpp` per area (`test_vocabulary.cpp`: every schema word used by a game or listed with why, in the docs, and every game through 1,000 frames of random keys; `test_names.cpp`: names that match nothing); `games/` one per game (played frame by frame); `generated/` the generated games (`xgetest-generated`: `engine-cpp` for every game, `windows-cpp` for those it covers); `written/` what each game `windows-cpp` covers must do, run on its prototype and its generated copy; `long/` the long runs (hidden in `xgetest` as `[.long]`: random keys, damaged files, load and frame times, `test_pace.cpp` frame pace in real time); `helpers/` what they share: `played.h`, `fleet_fixture.h` a frozen fleet shooter, `scratch.h` a scratch name per run, `test_main.cpp` |
+| generators | `games/generators/` | none yet: a folder per target, each with a `generate.xsl` ([generating](programs.md#generating-a-program)) |
+| tests | `xge/tests/` | `engine/` one `test_<topic>.cpp` per area (`test_vocabulary.cpp`: every schema word used by a game or listed with why, in the docs, and every game through 1,000 frames of random keys; `test_names.cpp`: names that match nothing); `games/` one per game (played frame by frame); `long/` the long runs (hidden in `xgetest` as `[.long]`: random keys, damaged files, load and frame times, `test_pace.cpp` frame pace in real time); `helpers/` what they share: `played.h`, `fleet_fixture.h` a frozen fleet shooter, `scratch.h` a scratch name per run, `test_main.cpp` |

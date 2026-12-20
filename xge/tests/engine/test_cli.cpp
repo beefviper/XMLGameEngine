@@ -214,32 +214,16 @@ TEST_CASE("backend names read back the way the options take them", "[cli]")
 	CHECK(audioBackendName(AudioBackend::None) == "none");
 }
 
-TEST_CASE("generate takes a target and output a folder", "[cli]")
-{
-	const CliOptions options = parseCommandLine({ "volley", "--generate", "windows-engine" });
-	CHECK(options.game == "volley");
-	CHECK(options.generate == "windows-engine");
-	CHECK(options.output.empty());
-
-	CHECK(parseCommandLine({ "--generate", "Windows-Engine" }).generate == "windows-engine");
-	CHECK(parseCommandLine({ "--generate", "windows-engine", "-o", "out" }).output == "out");
-	CHECK(parseCommandLine({ "--generate", "windows-engine", "-oout" }).output == "out");
-	CHECK(parseCommandLine({ "--output", "out", "--generate", "windows-engine" }).output == "out");
-
-	// -g is still the game, not generate.
-	CHECK(parseCommandLine({ "-g", "volley" }).generate.empty());
-
-	CHECK(parseCommandLine({}).generate.empty());
-}
-
 TEST_CASE("generate needs a known target and output needs generate", "[cli]")
 {
 	CHECK_THROWS_AS(parseCommandLine({ "--generate" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "--generate", "amiga-asm" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "--generate", "windows-engine", "--generate", "windows-engine" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "-o", "out" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "--generate", "windows-engine", "-o", "a", "-o", "b" }), CliError);
-	CHECK(generateTargets() == std::vector<std::string>{ "windows-engine", "web-asm", "web-js-shape", "windows-cpp-shape" });
+	// -g is still the game, not generate.
+	CHECK(parseCommandLine({ "-g", "volley" }).generate.empty());
+	CHECK(parseCommandLine({}).generate.empty());
+	// None yet: the earlier four were retired.
+	CHECK(generateTargets().empty());
 }
 
 TEST_CASE("record writes the game played into the game file, once and not when generating", "[cli][demo]")
@@ -250,7 +234,6 @@ TEST_CASE("record writes the game played into the game file, once and not when g
 	CHECK_THROWS_AS(parseCommandLine({ "-r" }), CliError); // long form only, as --generate
 	CHECK(parseCommandLine({ "--record", "swarmdive" }).game == "swarmdive");
 	CHECK_THROWS_AS(parseCommandLine({ "--record", "--record" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "--record", "--generate", "windows-engine" }), CliError);
 	CHECK(usageText().find("--record") != std::string::npos);
 }
 
@@ -277,7 +260,6 @@ TEST_CASE("computer gives the first seat to the computer, in a game that is play
 	CHECK_THROWS_AS(parseCommandLine({ "brickbat", "--computer", "--computer" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "brickbat", "--computer", "--check" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "--computer", "--make-demo" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "brickbat", "--computer", "--generate", "windows-engine" }), CliError);
 	CHECK(usageText().find("--computer") != std::string::npos);
 }
 
@@ -295,7 +277,6 @@ TEST_CASE("check takes any number of games, and nothing that plays", "[cli][chec
 	CHECK_THROWS_AS(parseCommandLine({ "-c" }), CliError); // long form only
 	CHECK_THROWS_AS(parseCommandLine({ "--check", "--check" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "--check", "--record" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "--check", "--generate", "windows-engine" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "--check", "-w", "sdl2" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "--check", "-a", "none" }), CliError);
 	CHECK(usageText().find("--check") != std::string::npos);
@@ -349,7 +330,6 @@ TEST_CASE("frames plays with no window and no sound and seed fixes the numbers",
 	CHECK_THROWS_AS(parseCommandLine({ "--seed", "1", "--seed", "2" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "--frames", "10", "--record" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "--frames", "10", "--check" }), CliError);
-	CHECK_THROWS_AS(parseCommandLine({ "--frames", "10", "--generate", "windows-engine" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "--seed", "1", "--check" }), CliError);
 	CHECK(usageText().find("--frames") != std::string::npos);
 	CHECK(usageText().find("--seed") != std::string::npos);

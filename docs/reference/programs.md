@@ -12,7 +12,6 @@ xgecli volley -w sdl2 -x tinyxml2 -a none
 xgecli swarmdive --record    # play, then write what was played into the file as its <demo>
 xgecli brickbat --make-demo  # the computer plays it with no window; what it played is its <demo>
 xgecli brickbat --computer   # watch the computer play the first seat
-xgecli volley --generate engine-cpp -o out/volley
 xgecli --check               # load every game, a line each: ok or what is wrong
 xgecli volley lilyrun --check -x tinyxml2
 xgecli crumbs --frames 600 --seed 1  # play 600 frames with no window, then stop
@@ -94,69 +93,21 @@ In C++ the libraries are chosen with `Game(file, XmlBackend)` and `Engine(game, 
 ## Generating a program
 
 ```
-xgecli volley --generate engine-cpp                 # writes volley-engine-cpp/
-xgecli volley --generate engine-cpp -o out/volley     # or into the folder named
+xgecli volley --generate <target>              # writes volley-<target>/
+xgecli volley --generate <target> -o out/volley  # or into the folder named
 ```
 
-On Windows, `scripts\shell\windows\xgegen.bat <generator> [game]` writes every game in `games/descriptions/` with one generator, or just the game named, each to `output\<config>\generated\<generator>\<game>` with the newest build's `xgecli` (Debug, else Release). Run bare, it prints its usage and the generators. A game that will not generate shows its error; for every game, a line of it each and the list of those not written at the end.
+**There is no generator yet.** The four there were are retired ([plan](../plan.md#retired)), so `--generate` names none, and xgegui's Generate Program says so.
 
-This writes a C++ program on SFML 3 that is **the engine with the game built in**, so it plays exactly as `xgecli` does. The engine first loads the game as for play (a game that will not load is not generated), then the XSLT stylesheets in `games/generators/engine-cpp/` (run by libxslt) write:
+A target is a folder in `games/generators/` holding a `generate.xsl`, run by libxslt. The engine first loads the game as for play (a game that will not load is not generated). A `prepare.xsl` beside it, if there is one, reshapes the game first. The stylesheet is given the game's `name`, `source` file, `function` (`volleyMinGame`) and `date`; it writes the program's files with `exsl:document`, relative to the output folder, and its own result lists what it wrote and what `xgecli` copies in:
 
-| Written | By | What |
-|---|---|---|
-| `source/<game>.cpp` | `tree.xsl` | the game file as a tree of C++ data (`xml/tree.h`), an entry per element, which one function (`volleyGame()`) reads with the engine's own reader (`load/xml.cpp`) |
-| `source/main.cpp`, `CMakeLists.txt`, `README.md`, `.gitignore` | `program.xsl` | makes the `Game`, an `SFMLWindow` and an `SFMLAudio` and runs `Engine::loop`; the build finds or fetches SFML 3 and lunasvg |
-| `engine/` | listed in `engine.xml` | the engine's files, copied unchanged from `xge/lib/` of the repository `xgecli` was built from, less the XML libraries and the other libraries |
-| `assets/`, `LICENSE` | `xgecli` | the pictures and font it uses (with a font's licence), the repository's licence |
-
-`xgecli volley --generate web-asm` writes the same game as **one web page**: engine-cpp's tree of the game and the engine's files, with a window that is the page's canvas and sound that is its Web Audio, built with Emscripten into `output/volley.html`. The page holds everything (the WebAssembly, the game, its font and pictures) and plays when opened straight from the disk:
-
-| Written | By | What |
-|---|---|---|
-| `source/<game>.cpp` | engine-cpp's `tree.xsl` | the game as a tree, as above |
-| `source/main.cpp`, `source/page.html`, `CMakeLists.txt`, `README.md`, `.gitignore` | `web-asm/program.xsl` | makes the `Game`, a `WebWindow` and a `WebAudio` and plays a frame each time the browser draws (at most `<framerate>` a second); the page it is put in; the build, for `emcmake`, which fetches lunasvg |
-| `engine/` | engine-cpp's `engine.xml`, less SFML, and `web-asm/engine.xml` | the engine's files, `window/web` and `audio/web` among them |
-| `assets/`, `LICENSE` | `xgecli` | as above; the assets are built into the page |
-
-```
-xgecli volley --generate web-asm -o volley-web-asm
-cd volley-web-asm
-cmake -B build -G Ninja      # in a prompt set up by emsdk_env: EMSDK names the toolchain
-cmake --build build          # output/volley.html
+```xml
+<generated>
+  <file path="source/volley.cpp" />          <!-- written by the stylesheet -->
+  <engine path="engine/x.h" from="lib/x.h" /> <!-- copied from the engine's xge/ folder -->
+  <license path="LICENSE" from="LICENSE" />   <!-- the repository's licence -->
+  <asset path="assets/paddle.png" />          <!-- copied from games/, a font's licence with it -->
+</generated>
 ```
 
-In the page the canvas fills the browser's window, the game's proportions kept. Keys, the mouse and pads work as in a window. Sound starts at the first key press or click, as browsers require. What the game keeps is saved in the browser's storage for the page.
-
-`xgecli volley --generate windows-cpp` writes the game instead **as a person would write it**: a small program of its own on SFML 3 that uses none of the engine and never names it. Its numbers are constants, each object a `Thing` (where, how fast, how big), or a struct on it when it counts something (`struct Ball : Thing { int hits{ 0 }; }`), and its rules plain code in one `frame(elapsed)` (keys held, moves by the time passed, edges, meetings, the game's own tests) with a few small functions where they are used (`touching`, `deflect`, `computerHolds`). A grid of rows and columns whose cells meet something is a list of them (`std::vector<Brick> wall`), built a kind at a time and erased from as cells die. A picture is its rows of text (`rocketsPicture`), drawn a lit pixel at a time and, where the file says so, touched by its lit pixels only (`touchingPixels`). Its states are a stack of `Screen`s, each drawn by its own function; its sounds tones made in `main.cpp` (a square wave, or another wave or noise sliding in pitch, several notes one after another, notes named as hertz); what it keeps a small text file beside it (`volley-kept.txt`). The stylesheets are in `games/generators/windows-cpp/`:
-
-| Written | By | What |
-|---|---|---|
-| `source/<game>.h`, `source/<game>.cpp` | `game.xsl`, with `kinds.xsl`, `names.xsl`, `values.xsl`, `grids.xsl`, `cells.xsl` and a file per verb in `verbs/` | the game's numbers, class (`volley::Volley`) and rules |
-| `source/main.cpp`, `CMakeLists.txt`, `README.md`, `.gitignore` | `program.xsl` | the window: keys, pads and the mouse in, a step of the time since the last frame (at most a quarter of a second), the picture and the sounds out; the build finds or fetches SFML 3 |
-| (nothing: the game, reshaped) | `prepare.xsl`, run first | groups in groups made plain, each kind taking what it leaves out from the groups around it, so a river of logs and lily pads is one list of logs; a group piece's members pieces of their own, and a look a scene gives a piece one of the piece's |
-| `assets/tuffy.ttf` | `xgecli` | the font, when the game has words |
-| `LICENSE` | `xgecli` | the repository's licence |
-
-`kinds.xsl` sorts the game's parts once for both targets: the things (what moves, meets or counts), the grids (rows and columns whose cells meet), the words and still pictures only drawn, the records (live variables, or more than one look), each variable a constant, a start value or a member, and what is kept.
-
-It writes `volley_min.xml`, `volley.xml`, `brickbat.xml`, `cometrun.xml`, `embers.xml`, `hedgehop.xml`, `lilyrun.xml`, `prismfall.xml`, `snake.xml`, `crates.xml`, `doubles.xml`, `minefield.xml`, `subhunt.xml`, `mossworm.xml`, `junkstorm.xml`, `nightwings.xml`, `rockfall.xml`, `flaklanes.xml`, `coralkeep.xml`, `skyshield.xml`, `snowhouse.xml`, `sparring.xml`, `cueball.xml`, `tankduel.xml`, `speedway.xml`, `puttpark.xml`, `baseline.xml`, `touchdown.xml`, `threekeys.xml`, `vinerun.xml`, `robothalls.xml`, `darkmanor.xml`, `hivebreaker.xml`, `cubehop.xml`, `swarmdive.xml`, `cannonhill.xml`, `dockside.xml`, `crumbs.xml`, `voiddrift.xml`, `pinball.xml`, `scaffold.xml`, `cellarpests.xml` and `fivedice.xml` for now; `ctest --test-dir build/generated` writes and builds each under `output/<config>/generated/windows-cpp/<game>/`. Before writing, it walks the game; for any other game it writes nothing and lists every part it has no words for yet, a line each with the object it is in:
-
-```
-windows-cpp cannot write these parts of prismfall2.xml yet; use engine-cpp for this game:
-  <svg> in <sprite> (object 'beam')
-  <svg> in <sprite> (object 'spark')
-  <svg> in <sprite> (object 'flash')
-  ...
-```
-
-`xgecli volley --generate web-js` writes the same game **as a person would write it for the browser**: one page, `<game>.html`, its rules in plain JavaScript on a canvas, readable by opening it in an editor. It is `windows-cpp` in another language, in the same shape (constants, a plain object per thing, an array per grid, start functions, screens as strings, `key()`, `mouse()`, one `frame(elapsed)`, a `draw` function per screen), in a module script so its names never meet the browser's (`top`), with the browser's own parts for the rest: Web Audio for the tones, `localStorage` for what is kept, the browser's sans-serif for words. It covers the same games, walked by `windows-cpp`'s `covers.xsl`; a game it cannot write it lists in the same way, with "use web-asm for this game". The stylesheets are in `games/generators/web-js/`:
-
-| Written | By | What |
-|---|---|---|
-| `<game>.html` | `game.xsl`, with `windows-cpp`'s `kinds.xsl`, its own `names.xsl`, `values.xsl`, `grids.xsl`, `cells.xsl` and a file per verb in `verbs/` | the game's numbers, things and rules, then the page: the canvas filling the window with the game's proportions, keys in (a game's key is kept from the page), a frame each time the browser draws with the time since the last (at most a quarter of a second) |
-| `README.md` | `generate.xsl` | what the page is, and to open it |
-| `LICENSE` | `xgecli` | the repository's licence |
-
-`xgetest-generated` also generates each game `windows-cpp` covers and runs its checks (`xge/tests/written/<game>.h`) on it: what the game does, not every frame.
-
-`xgetest-generated` (`cmake --build build --target xgetest-generated`, never in an ordinary build) generates every game, compares its compiled data with what `readGame` reads from the file field by field, and plays the two side by side frame by frame. Without libxslt, `xgecli` is built without `--generate` and says so. Design: [generator](../designs/40-generator.md).
+A stylesheet that stops (`<xsl:message terminate="yes">`) leaves no folder behind. On Windows, `scripts\shell\windows\xgegen.bat <generator> [game]` writes every game, or the one named, to `output\<config>\generated\<generator>\<game>`. Without libxslt, `xgecli` is built without `--generate` and says so. Design: [generator](../designs/40-generator.md).

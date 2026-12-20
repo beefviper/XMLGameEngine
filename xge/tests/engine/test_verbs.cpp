@@ -5,8 +5,8 @@
 //
 // Catch2 tests for the list of the verbs (xge/lib/verbs/): that it and the
 // schema name the same commands, that a verb goes nowhere the schema would
-// turn it away, that every kind of command a verb makes has one that runs
-// it, and that the generated programs are given every verb's file.
+// turn it away, and that every kind of command a verb makes has one that
+// runs it.
 
 #include "verbs/verb.h"
 #include "xml/document.h"
@@ -176,21 +176,4 @@ TEST_CASE("verbs: the keys that act when let go", "[verbs]")
 		if (verb->onRelease) { held.insert(verb->name); }
 	}
 	CHECK(held == std::set<std::string>{ "move", "climb", "turn", "thrust", "swing", "play", "trigger" });
-}
-
-TEST_CASE("verbs: a generated program is given every verb's file", "[verbs]")
-{
-	const auto document = XmlDocumentFactory::create();
-	REQUIRE(document->load("generators/deprecated/windows-engine/engine.xml"));
-	std::set<std::string> files;
-	const auto root = document->getRootElement();
-	for (auto file = root->getFirstChild(); file != nullptr; file = file->getNextSibling()) { files.insert(file->getText()); }
-
-	CHECK(files.count("lib/verbs/verb.h") == 1);
-	CHECK(files.count("lib/verbs/all.cpp") == 1);
-	for (const Verb* verb : allVerbs())
-	{
-		INFO("<" << verb->name << ">");
-		CHECK(files.count(std::string("lib/verbs/") + verb->name + ".cpp") == 1);
-	}
 }
