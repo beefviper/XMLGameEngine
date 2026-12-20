@@ -4268,6 +4268,9 @@
                     <xs:element name="middle" type="xs:decimal" minOccurs="0">
                       <xs:annotation><xs:documentation>pieces' nearness to the middle of the board</xs:documentation></xs:annotation>
                     </xs:element>
+                    <xs:element name="corners" type="xs:decimal" minOccurs="0">
+                      <xs:annotation><xs:documentation>pieces in the board's four corner cells</xs:documentation></xs:annotation>
+                    </xs:element>
                     <xs:element name="toward" minOccurs="0" maxOccurs="unbounded">
                       <xs:annotation><xs:documentation>steps the pieces have to go to their toward cells (fewer is better); with object= or class=, a hint for a computer looking ahead: how much nearer what its keys move gets to the nearest of those, in sixteenths of the window</xs:documentation></xs:annotation>
                       <xs:complexType>

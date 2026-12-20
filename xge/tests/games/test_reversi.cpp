@@ -231,6 +231,18 @@ TEST_CASE("reversi.xml: the computer answers black's disc with one of its own", 
 	CHECK(board.score("white") == 3.0f);
 }
 
+TEST_CASE("reversi.xml: the computer takes a corner when it can", "[reversi][think]")
+{
+	Board board(true);
+	// White may take the top left corner, or turn a disc in the middle.
+	board.set({ { "black", 2, 2 }, { "black", 5, 5 }, { "white", 3, 3 }, { "white", 6, 6 } });
+	board.game.players().passPlayersTo("playing.players", 2);
+	board.frames(1);
+	for (int i = 0; i < 600 && board.turn() != 1.0f; ++i) { board.frames(1); }
+	REQUIRE(board.turn() == 1.0f);
+	CHECK(board.at(1, 1) == "white");
+}
+
 TEST_CASE("reversi.xml: the cursor follows the mouse, and a click puts a disc", "[reversi][mouse]")
 {
 	Board board;

@@ -17,6 +17,7 @@
 
 #include <chrono>
 #include <cmath>
+#include <set>
 #include <string>
 #include <thread>
 
@@ -296,6 +297,42 @@ TEST_CASE("dotsandboxes.xml: the computer does not draw a box's third side when 
 		}
 	}
 	CHECK(given == 0);
+}
+
+TEST_CASE("dotsandboxes.xml: made to give boxes away, the computer gives the shorter chain", "[dotsandboxes][think]")
+{
+	Dots board;
+	// Every line but two chains' drawn: the top row's five boxes, open at
+	// both ends and between, and the two in the bottom left corner.
+	const std::set<std::pair<int, int>> open{ { 1, 2 }, { 3, 2 }, { 5, 2 }, { 7, 2 }, { 9, 2 }, { 11, 2 }, { 1, 8 }, { 2, 9 }, { 2, 11 } };
+	for (int row = 1; row <= 11; ++row)
+	{
+		for (int column = 1; column <= 11; ++column)
+		{
+			if ((row + column) % 2 == 0 || open.count({ column, row })) { continue; }
+			board.draw(column, row);
+		}
+	}
+	for (int row = 1; row <= 11; ++row)
+	{
+		for (int column = 1; column <= 11; ++column)
+		{
+			INFO(column << ", " << row);
+			if ((row + column) % 2 == 1) { CHECK((board.at(column, row).find("line") != std::string::npos) == !open.count({ column, row })); }
+		}
+	}
+	REQUIRE(board.score("red") + board.score("blue") == 18.0f);
+	// The computer's turn: any line gives boxes; the corner's two cost less than the row's five.
+	board.game.seatPeople(1);
+	board.game.players().passPlayersTo("playing.players", 2);
+	board.frames(1);
+	const float blueBefore = board.score("blue");
+	for (int i = 0; i < 3000 && board.turn() == 2.0f; ++i) { board.frames(1); }
+	REQUIRE(board.turn() == 1.0f);
+	CHECK(board.score("blue") == blueBefore);
+	int corner = 0;
+	for (const auto& [column, row] : { std::pair{ 1, 8 }, std::pair{ 2, 9 }, std::pair{ 2, 11 } }) { corner += board.at(column, row) == "blueline" ? 1 : 0; }
+	CHECK(corner == 1);
 }
 
 TEST_CASE("dotsandboxes.xml: a whole game against the computer comes to an end", "[.long][dotsandboxes][think]")

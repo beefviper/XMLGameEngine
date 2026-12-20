@@ -37,7 +37,8 @@
   * The keys are seat 1's and seat 2's alike (<seat from="1">), and a
     players member's seat is its number, so they answer the player on its
     turn. White, seat 2, is the computer's while nobody has it: a <think>,
-    four moves ahead.
+    four moves ahead, that counts its discs, its moves (mobility) and,
+    most, the corners it holds, which are never turned again.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
@@ -68,9 +69,12 @@
     <style name="cursor"><scale>6</scale><color>yellow</color></style>
   </styles>
   <computers>
+    <!-- discs count, but a corner (never turned again) and having moves to make count more -->
     <computer name="white">
       <strategy>
         <pieces>1</pieces>
+        <mobility>2</mobility>
+        <corners>20</corners>
       </strategy>
       <lookahead><depth>4</depth></lookahead>
     </computer>

@@ -35,9 +35,10 @@ namespace xge
 		race,       // steps the other side's route pieces have to go, less its own (game/routes.cpp)
 		points,     // cells of its route holding two or more of its pieces, those in the last six twice
 		risk,       // each lone piece by the other's rolls of 36 that hit it, times its steps + 8 (less is better)
+		corners,    // pieces in the board's four corner cells
 	};
-	inline constexpr std::size_t kMeasures = 16;
-	inline constexpr std::array<const char*, kMeasures> kMeasureNames{ "pieces", "mobility", "lines", "chain", "ways", "middle", "toward", "hindmost", "claims", "tricks", "lives", "score", "roam", "race", "points", "risk" };
+	inline constexpr std::size_t kMeasures = 17;
+	inline constexpr std::array<const char*, kMeasures> kMeasureNames{ "pieces", "mobility", "lines", "chain", "ways", "middle", "toward", "hindmost", "claims", "tricks", "lives", "score", "roam", "race", "points", "risk", "corners" };
 
 	// A hint in a <strategy>, for a computer looking ahead: what the game
 	// would not say by itself. <toward> names what to near (object= or

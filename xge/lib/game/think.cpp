@@ -538,6 +538,18 @@ namespace xge
 				return total;
 			}
 
+			// How many more of the board's four corner cells side 0 holds than side 1.
+			float cornersMeasure() const
+			{
+				float total = 0.0f;
+				for (const Piece& piece : pieces)
+				{
+					if (!piece.alive || piece.side < 0) { continue; }
+					if ((piece.column == 1 || piece.column == columns) && (piece.row == 1 || piece.row == rows)) { total += piece.side == 0 ? 1.0f : -1.0f; }
+				}
+				return total;
+			}
+
 			// How near each side is to a line: every run of cells as long as
 			// a line with pieces of one side only, the more the better.
 			float lineScore()
@@ -1185,6 +1197,7 @@ namespace xge
 					total += weight(Measure::chain) * chain + weight(Measure::ways) * ways;
 				}
 				if (weight(Measure::middle) != 0.0f) { total += weight(Measure::middle) * board.middleMeasure(); }
+				if (weight(Measure::corners) != 0.0f) { total += weight(Measure::corners) * board.cornersMeasure(); }
 				if (weight(Measure::toward) != 0.0f || weight(Measure::hindmost) != 0.0f)
 				{
 					const auto [toward, hindmost] = board.towardMeasures();
@@ -1234,6 +1247,25 @@ namespace xge
 				else { set(Measure::pieces, 1.0f); }
 			}
 
+			// Past the last move looked at, in a game of claims: what is there
+			// to close is closed first (closing keeps the turn), so a box left
+			// ready for the other side is not counted as safe. It may stop
+			// closing (as good as it stands).
+			float settled(int side, float now, float alpha, float beta)
+			{
+				float best = now;
+				for (const Move& move : board.moves(side))
+				{
+					if (!board.closes(move)) { continue; }
+					const Board::Undo undo = board.make(move);
+					const float got = value(side, 0, std::max(alpha, best), beta);
+					board.unmake(move, undo);
+					best = std::max(best, got);
+					if (best >= beta) { break; }
+				}
+				return best;
+			}
+
 			// How good it is for `side` to move now, `depth` moves left to
 			// look at (negamax with alpha-beta). A side with no move has lost;
 			// sooner is worse, so it plays for the quickest win.
@@ -1246,7 +1278,7 @@ namespace xge
 				// over is wanted, not every move there is.
 				const bool any = depth > 0 || board.canMove(side);
 				const std::vector<Move> moves = depth > 0 ? board.moves(side) : std::vector<Move>{};
-				if (depth <= 0 && any) { return now; }
+				if (depth <= 0 && any) { return board.claims() ? settled(side, now, alpha, beta) : now; }
 				if (moves.empty() && board.puts(side))
 				{
 					// No put: it passes; neither can: the game is over, won
