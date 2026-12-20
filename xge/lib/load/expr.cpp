@@ -76,17 +76,25 @@ namespace xge
 				object.variable["worth"] = WrittenValue::expression(formatDisplayNumber(worth));
 				if (!object.looks.empty()) { object.sprite = object.looks.front(); }
 			}
+			// An object that picks up held things is a hand: a <pick> of theirs
+			// in any of its actions, in a condition there too.
+			const auto findPicks = [&](WrittenObject& object, const std::vector<WrittenCommand>& commands, const auto& inner) -> void
+			{
+				for (const WrittenCommand& command : commands)
+				{
+					if (command.test)
+					{
+						inner(object, command.test->commands, inner);
+						inner(object, command.test->unheld, inner);
+					}
+					if (command.verb != "pick" || !isHeld(command.objClass)) { continue; }
+					object.hand = true;
+					if (const WrittenPick* pick = std::get_if<WrittenPick>(&command.own); pick && pick->most > 0) { object.handHolds = pick->most; }
+				}
+			};
 			for (WrittenObject& object : objects)
 			{
-				for (const auto& [action, commands] : object.action)
-				{
-					for (const WrittenCommand& command : commands)
-					{
-						if (command.verb != "pick" || !isHeld(command.objClass)) { continue; }
-						object.hand = true;
-						if (const WrittenPick* pick = std::get_if<WrittenPick>(&command.own); pick && pick->most > 0) { object.handHolds = pick->most; }
-					}
-				}
+				for (const auto& [action, commands] : object.action) { findPicks(object, commands, findPicks); }
 			}
 		}
 

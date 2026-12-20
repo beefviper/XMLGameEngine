@@ -1379,10 +1379,9 @@ namespace
 
 		// A new deal from a stacked stock: thirteen each to you, west,
 		// north and east, in that order, the rest of each suit by rank
-		// filling up; `leader` leads the first trick.
-		void deal(const std::vector<std::vector<std::string>>& hands, int leader)
+		// filling up.
+		void deal(const std::vector<std::vector<std::string>>& hands)
 		{
-			set("table", "first", static_cast<float>(leader == 1 ? 4 : leader - 1));
 			// As a hand ends: the table done, nobody's turn.
 			game.showLook(get("table"), "done");
 			game.players().passPlayersTo("players", 0);
@@ -1390,7 +1389,7 @@ namespace
 			// Dealt a card a round to the players in turn: you, west, north and east.
 			game.holders().stackedStart = roundRobin(*this, hands);
 			tap(KeyCode::Space);
-			for (int i = 0; i < 100 && look() != "playing" && look() != "bid"; ++i) { frames(1); }
+			for (int i = 0; i < 100 && look() != "playing" && look() != "bid" && look() != "passing"; ++i) { frames(1); }
 			frames(2);
 		}
 
@@ -1440,6 +1439,36 @@ namespace
 			}
 			return 0.0f;
 		}
+
+		// A stacked deal, passing `way` (1 left, 2 right, 3 across, 4 none:
+		// the deal moves the table's way on by one).
+		void deal(const std::vector<std::vector<std::string>>& hands, int way = 4)
+		{
+			set("table", "way", static_cast<float>(way == 1 ? 4 : way - 1));
+			Tricks::deal(hands);
+		}
+
+		bool selected(const std::string& name) { return game.itemOf(*game.holders().itemAt(cardOf(name))).selected; }
+
+		// Your hand pointed at that card, and Space: selected, or let go.
+		void select(const std::string& name)
+		{
+			const auto& mine = holderOf("mine").items;
+			const auto at = std::find(mine.begin(), mine.end(), cardOf(name));
+			REQUIRE(at != mine.end());
+			handOf(get("you")).holder = "playing.mine";
+			handOf(get("you")).at = static_cast<int>(at - mine.begin());
+			tap(KeyCode::Space);
+			frames(1);
+		}
+
+		// Passing: your first three cards selected, then frames until the first trick is played.
+		void passThree()
+		{
+			REQUIRE(look() == "passing");
+			for (int i = 0; i < 3; ++i) { select(nameOf(*game.holders().itemAt(holderOf("mine").items[static_cast<std::size_t>(i)]))); }
+			for (int i = 0; i < 600 && look() != "playing"; ++i) { frames(1); }
+		}
 	};
 
 	// Spades: the first deal comes after a moment; then you bid.
@@ -1451,9 +1480,11 @@ namespace
 			frames(2);
 		}
 
+		// `leader` leads the first trick.
 		void deal(const std::vector<std::vector<std::string>>& hands, int leader)
 		{
-			Tricks::deal(hands, leader);
+			set("table", "first", static_cast<float>(leader == 1 ? 4 : leader - 1));
+			Tricks::deal(hands);
 			tap(KeyCode::Space);
 			frames(2);
 		}
@@ -1477,6 +1508,8 @@ TEST_CASE("hearts.xml: the deal: thirteen each, yours face up in suit order, the
 {
 	Hearts play;
 	for (const char* name : { "mine", "westcards", "northcards", "eastcards" }) { CHECK(play.holderOf(name).items.size() == 13); }
+	// First the three cards each passes.
+	play.passThree();
 	CHECK(play.holderOf("stock").items.empty());
 	const auto& mine = play.holderOf("mine").items;
 	for (std::size_t i = 1; i < mine.size(); ++i)
@@ -1493,6 +1526,70 @@ TEST_CASE("hearts.xml: the deal: thirteen each, yours face up in suit order, the
 	CHECK(play.get("you").lookName() == (play.holding("2 clubs") == 1.0f ? "free" : "waiting"));
 }
 
+TEST_CASE("hearts.xml: three cards pass left: you select yours, the computer's three give away their points", "[cards][hearts]")
+{
+	Hearts play;
+	play.deal({
+		suitOf("clubs", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" }),
+		suitOf("diamonds", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" }),
+		suitOf("spades", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" }),
+		suitOf("hearts", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" }),
+	}, 1);
+	REQUIRE(play.look() == "passing");
+	CHECK(play.get("mine").lookName() == "passing");
+	CHECK(play.turn() == 1.0f);
+
+	// Space selects a card, lifted, and lets it go again.
+	const float level = play.game.holders().itemAt(play.cardOf("A clubs"))->position.y;
+	play.select("A clubs");
+	CHECK(play.selected("A clubs"));
+	// (Pointed at, it is lifted 16 more.)
+	CHECK(play.game.holders().itemAt(play.cardOf("A clubs"))->position.y == level - 24.0f - 16.0f);
+	CHECK(play.holderOf("mine").selected == 1.0f);
+	play.select("A clubs");
+	CHECK_FALSE(play.selected("A clubs"));
+	CHECK(play.holderOf("mine").selected == 0.0f);
+
+	// The third selected passes the turn on; the cards stay until all have chosen.
+	play.select("2 clubs");
+	play.select("3 clubs");
+	CHECK(play.turn() == 1.0f);
+	play.select("4 clubs");
+	play.frames(2);
+	CHECK(play.turn() == 2.0f);
+	CHECK(play.holding("2 clubs") == 1.0f);
+
+	for (int i = 0; i < 600 && play.look() != "playing"; ++i) { play.frames(1); }
+	REQUIRE(play.look() == "playing");
+	// Left: yours to west, west's to north, north's to east, east's to you.
+	for (const char* card : { "2 clubs", "3 clubs", "4 clubs" }) { CHECK(play.holding(card) == 2.0f); }
+	for (const char* card : { "A diamonds", "K diamonds", "Q diamonds" }) { CHECK(play.holding(card) == 3.0f); }
+	// North gives the queen of spades first, then its highest.
+	for (const char* card : { "Q spades", "A spades", "K spades" }) { CHECK(play.holding(card) == 4.0f); }
+	// East's highest hearts.
+	for (const char* card : { "A hearts", "K hearts", "Q hearts" }) { CHECK(play.holding(card) == 1.0f); }
+	// They arrive unselected, the hands playing; west, now holding the two of clubs, leads.
+	CHECK_FALSE(play.selected("A hearts"));
+	CHECK(play.holderOf("mine").selected == 0.0f);
+	CHECK(play.get("westcards").lookName() == "playing");
+	CHECK(play.turn() == 2.0f);
+}
+
+TEST_CASE("hearts.xml: the fourth hand passes nothing", "[cards][hearts]")
+{
+	Hearts play;
+	play.deal({
+		suitOf("clubs", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" }),
+		suitOf("diamonds", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" }),
+		suitOf("spades", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" }),
+		suitOf("hearts", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" }),
+	});
+	CHECK(play.look() == "playing");
+	CHECK(play.table("way") == 4.0f);
+	CHECK(play.holding("A hearts") == 4.0f);
+	CHECK(play.turn() == 1.0f);
+}
+
 TEST_CASE("hearts.xml: the suit led is followed; hearts lead only once broken, or when nothing else is held", "[cards][hearts]")
 {
 	Hearts play;
@@ -1503,7 +1600,7 @@ TEST_CASE("hearts.xml: the suit led is followed; hearts lead only once broken, o
 		joined(suitOf("clubs", { "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" }), suitOf("diamonds", { "2" })),
 		joined(suitOf("hearts", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K" }), suitOf("spades", { "A" })),
 		joined(suitOf("spades", { "Q" }), suitOf("diamonds", { "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" })),
-	}, 1);
+	});
 	REQUIRE(play.turn() == 1.0f);
 	// The two of clubs opens: nothing else leads the first trick.
 	CHECK_FALSE(play.play("A hearts"));
@@ -1538,7 +1635,7 @@ TEST_CASE("hearts.xml: a card not of the suit led is refused while you hold one"
 		joined(suitOf("clubs", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "A" }), suitOf("diamonds", { "A" })),
 		suitOf("hearts", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" }),
 		suitOf("spades", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" }),
-	}, 2);
+	});
 	play.untilYou();
 	REQUIRE(play.holderOf("trick").items.size() == 3);
 	CHECK(play.holderOf("trick").lead == 3.0f);
@@ -1562,7 +1659,7 @@ TEST_CASE("hearts.xml: holding nothing but hearts, one leads before they are bro
 		joined(suitOf("clubs", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K" }), suitOf("hearts", { "A" })),
 		suitOf("diamonds", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" }),
 		suitOf("spades", { "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A" }),
-	}, 2);
+	});
 	play.untilYou();
 	REQUIRE(play.holderOf("trick").items.size() == 3);
 	CHECK(play.play("A clubs"));
@@ -1578,6 +1675,7 @@ TEST_CASE("hearts.xml: holding nothing but hearts, one leads before they are bro
 TEST_CASE("hearts.xml: the hand's points to the scores; all 26 to one shoots the moon", "[cards][hearts]")
 {
 	Hearts play;
+	play.game.showLook(play.get("table"), "playing");
 	play.set("table", "tricks", 13.0f);
 	play.set("you", "got", 3.0f);
 	play.set("west", "got", 13.0f);
@@ -1618,6 +1716,7 @@ TEST_CASE("hearts.xml: at 100 after a hand the lowest score wins", "[cards][hear
 TEST_CASE("hearts.xml: a whole hand, you playing the first card that goes: 26 points are taken", "[cards][hearts]")
 {
 	Hearts play;
+	play.passThree();
 	for (int trick = 0; trick < 13 && play.look() != "done"; ++trick)
 	{
 		play.untilYou();
@@ -1642,9 +1741,12 @@ TEST_CASE("hearts.xml: a whole hand, you playing the first card that goes: 26 po
 	CHECK((total == 26.0f || total == 78.0f));
 	CHECK(play.holderOf("stock").items.size() == 52);
 
-	// Space deals again; whoever holds the two of clubs leads.
+	// Space deals again, passing right this time; whoever holds the two of clubs leads.
 	play.frames(2);
 	play.tap(KeyCode::Space);
+	for (int i = 0; i < 100 && play.look() != "passing"; ++i) { play.frames(1); }
+	CHECK(play.table("way") == 2.0f);
+	play.passThree();
 	for (int i = 0; i < 100 && play.look() != "playing"; ++i) { play.frames(1); }
 	CHECK(play.holderOf("mine").items.size() == 13);
 	CHECK(play.turn() == play.holding("2 clubs"));

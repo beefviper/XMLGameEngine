@@ -804,6 +804,13 @@ namespace xge
 	{
 	};
 
+	// <select />: a hand selects the item it points at in a <selecting>
+	// holder, or lets it go again. Refused when the holder is not
+	// selecting now, or holds its most already.
+	struct CmdSelect
+	{
+	};
+
 	// <call object="discard" />: a hand names the suit of the card it points
 	// at in its own holder for that holder, waiting with a <wild> card on top.
 	// Refused when the holder is not waiting or no card of its own is pointed at.
@@ -867,6 +874,7 @@ namespace xge
 		int count{};
 		bool all{ false };
 		Name sprite;
+		bool selected{ false };  // <selected />: only the selected items, wherever they lie in it
 	};
 
 	// <order group><random /></order>: what that holder holds, in a random
@@ -944,7 +952,7 @@ namespace xge
 	using Command = std::variant<
 		CmdBounce, CmdStick, CmdReset, CmdDie, CmdWrap, CmdRide, CmdCarry, CmdDrop, CmdTrack, CmdDeflect, CmdKnock, CmdHole, CmdReverse,
 		CmdMove, CmdHop, CmdHuntHop, CmdLand, CmdJump, CmdClimb, CmdChase, CmdGo, CmdHunt, CmdWander, CmdAim, CmdThrustAcross, CmdTurn, CmdThrust, CmdSwing, CmdStop, CmdIncrement, CmdDecrement, CmdCopy, CmdRank, CmdAlternate, CmdPass, CmdOut, CmdDemo, CmdFullscreen, CmdPeople, CmdPushState, CmdPopState,
-		CmdFire, CmdTriggerAction, CmdResetObject, CmdPlay, CmdSilence, CmdBecome, CmdReveal, CmdFollow, CmdShift, CmdEnterScene, CmdResetScene, CmdSet, CmdSpawn, CmdSend, CmdDespawn, CmdUntouchable, CmdTouchable, CmdHold, CmdSettle, CmdSlide, CmdClear, CmdCollapse, CmdFall, CmdCycle, CmdGrow, CmdSplit, CmdFill, CmdThrough, CmdShove, CmdMerge, CmdUndo, CmdWhen, CmdPick, CmdPlace, CmdTake, CmdPut, CmdOrder, CmdCount, CmdMatch, CmdThink, CmdCall, CmdLive, CmdType>;
+		CmdFire, CmdTriggerAction, CmdResetObject, CmdPlay, CmdSilence, CmdBecome, CmdReveal, CmdFollow, CmdShift, CmdEnterScene, CmdResetScene, CmdSet, CmdSpawn, CmdSend, CmdDespawn, CmdUntouchable, CmdTouchable, CmdHold, CmdSettle, CmdSlide, CmdClear, CmdCollapse, CmdFall, CmdCycle, CmdGrow, CmdSplit, CmdFill, CmdThrough, CmdShove, CmdMerge, CmdUndo, CmdWhen, CmdPick, CmdPlace, CmdTake, CmdSelect, CmdPut, CmdOrder, CmdCount, CmdMatch, CmdThink, CmdCall, CmdLive, CmdType>;
 
 	struct LoadedCommand
 	{
@@ -1254,6 +1262,7 @@ namespace xge
 		std::optional<WrittenValue> column, row;
 		std::optional<WrittenValue> count;
 		bool all{ false };
+		bool selected{ false };
 		static auto values(auto& own) { return std::tie(own.column, own.row, own.count); }
 	};
 

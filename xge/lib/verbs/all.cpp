@@ -36,7 +36,7 @@ namespace xge
 	// Cells.
 	extern const Verb settleVerb, slideVerb, cycleVerb, growVerb, splitVerb, fillVerb, clearVerb, collapseVerb, fallVerb;
 	// Boards and holders.
-	extern const Verb pickVerb, placeVerb, takeVerb, putVerb, callVerb, sendVerb, distributeVerb, orderVerb;
+	extern const Verb pickVerb, placeVerb, takeVerb, selectVerb, putVerb, callVerb, sendVerb, distributeVerb, orderVerb;
 	// A computer's.
 	extern const Verb holdVerb, thinkVerb;
 
@@ -51,7 +51,7 @@ namespace xge
 			&becomeVerb, &playVerb, &silenceVerb,
 			&pushVerb, &popVerb, &enterVerb, &triggerVerb, &alternateVerb, &passVerb, &outVerb, &demoVerb, &fullscreenVerb, &peopleVerb, &undoVerb,
 			&settleVerb, &slideVerb, &cycleVerb, &growVerb, &splitVerb, &fillVerb, &clearVerb, &collapseVerb, &fallVerb,
-			&pickVerb, &placeVerb, &takeVerb, &putVerb, &callVerb, &sendVerb, &distributeVerb, &orderVerb,
+			&pickVerb, &placeVerb, &takeVerb, &selectVerb, &putVerb, &callVerb, &sendVerb, &distributeVerb, &orderVerb,
 			&holdVerb, &thinkVerb,
 		};
 		return verbs;
@@ -270,11 +270,11 @@ namespace xge
 		WrittenSend& send = command.own.emplace<WrittenSend>();
 		for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child != nullptr; child = child->getNextSibling())
 		{
-			if (child->getName() != "all" || !takesAll) { fail(here, "unknown <" + child->getName() + ">; expected how many" + std::string(takesAll ? ", or <all />" : " each")); }
-			send.all = true;
+			if ((child->getName() != "all" && child->getName() != "selected") || !takesAll) { fail(here, "unknown <" + child->getName() + ">; expected how many" + std::string(takesAll ? ", or <all /> or <selected />" : " each")); }
+			(child->getName() == "all" ? send.all : send.selected) = true;
 		}
-		if (!send.all) { send.count = readValue(node, where); }
-		else if (!readText(node).empty()) { fail(here, "has <all /> and a number; give one"); }
+		if (!send.all && !send.selected) { send.count = readValue(node, where); }
+		else if (!readText(node).empty()) { fail(here, "has <" + std::string(send.all ? "all" : "selected") + " /> and a number; give one"); }
 	}
 
 	bool isWritten(const WrittenValue& value) noexcept
@@ -336,12 +336,13 @@ namespace xge
 
 	Command makeSendHeld(const WrittenCommand& written, const ValueEvaluator& evaluate)
 	{
-		CmdSend send{ written.object, written.from, written.into, std::nullopt, std::nullopt, false, 0, false, {} };
+		CmdSend send{ written.object, written.from, written.into, std::nullopt, std::nullopt, false, 0, false, {}, false };
 		send.held = true;
 		const WrittenSend& own = ownOf<WrittenSend>(written);
-		send.all = own.all;
+		send.all = own.all || own.selected;
+		send.selected = own.selected;
 		send.sprite = written.sprite;
-		if (!own.all)
+		if (!send.all)
 		{
 			const float count = own.count ? evaluate(*own.count) : 0.0f;
 			if (count < 1.0f || count != std::floor(count)) { throw std::runtime_error("<" + written.verb + " from=\"" + written.from + "\" into=\"" + written.into + "\">: sends " + formatDisplayNumber(count) + "; expected a whole number from 1, or <all />"); }

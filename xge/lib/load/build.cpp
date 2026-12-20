@@ -624,6 +624,10 @@ namespace xge
 			holder.orderBy = NameStore::program().of(written.orderBy);
 			holder.counts = written.counts;
 			holder.lift = number(written.lift);
+			holder.selecting = written.selecting;
+			holder.selectFrom = written.selectFrom;
+			holder.selectMost = written.selectMost;
+			holder.selectLift = number(written.selectLift);
 			holder.pointsMost = written.hasPoints ? number(written.pointsMost) : 0.0f;
 			holder.score = written.score;
 			holder.scoreWith = written.scoreWith;

@@ -94,6 +94,7 @@ namespace xge
 	{
 		Object* item = itemAt(number);
 		if (!item) { return; }
+		game.itemFor(*item).selected = false;
 		if (!game.holderOf(holder).holdsSprite.empty()) { showHeld(*item, game.holderOf(holder).holdsSprite); }
 		auto at = game.holderOf(holder).items.end();
 		if (!game.holderOf(holder).orderBy.empty())
@@ -497,6 +498,31 @@ namespace xge
 		game.variableChanged(trick.name, words::opener, seat);
 	}
 
+	// A <selecting> holder takes selections now: showing its from= look, if any.
+	bool Holders::selectingNow(const Object& holder)
+	{
+		return game.holderOf(holder).selecting && (game.holderOf(holder).selectFrom.empty() || holder.lookName() == game.holderOf(holder).selectFrom);
+	}
+
+	// <select />: the item the hand points at selected, or let go again;
+	// refused when its holder is not selecting now, or one more would be
+	// more than its <most>.
+	bool Holders::selectItem(Object& hand)
+	{
+		Object* holder = game.handOf(hand).holder.empty() ? nullptr : holderNamed(game.handOf(hand).holder);
+		if (!holder || !selectingNow(*holder)) { return false; }
+		const int at = game.handOf(hand).at;
+		if (at < 0 || static_cast<std::size_t>(at) >= game.holderOf(*holder).items.size()) { return false; }
+		Object* item = itemAt(game.holderOf(*holder).items[static_cast<std::size_t>(at)]);
+		if (!item) { return false; }
+		bool& selected = game.itemFor(*item).selected;
+		if (!selected && game.holderOf(*holder).selectMost > 0 && game.holderOf(*holder).selected >= static_cast<float>(game.holderOf(*holder).selectMost)) { return false; }
+		selected = !selected;
+		refreshHolder(*holder);
+		layOutItems();
+		return true;
+	}
+
 	bool Holders::isWild(const HolderRule& rule, const Object& item)
 	{
 		return !rule.wildRules.empty() && acceptsBy(rule.wildRules, item, nullptr);
@@ -576,6 +602,12 @@ namespace xge
 		game.variableChanged(holder.name, words::cards, game.holderOf(holder).itemCount);
 		game.variableChanged(holder.name, words::held, game.holderOf(holder).itemCount);
 		game.variableChanged(holder.name, words::points, game.holderOf(holder).points);
+		if (game.holderOf(holder).selecting)
+		{
+			const auto& items = game.holderOf(holder).items;
+			game.holderOf(holder).selected = static_cast<float>(std::count_if(items.begin(), items.end(), [this](int number) { const Object* item = itemAt(number); return item && game.itemOf(*item).selected; }));
+			game.variableChanged(holder.name, words::selected, game.holderOf(holder).selected);
+		}
 
 		// A holder with <melds>: laid out in its groups, and its deadwood.
 		if (!game.holderOf(holder).melds.empty() && std::all_of(game.holderOf(holder).items.begin(), game.holderOf(holder).items.end(), [&](int number) { return itemAt(number) != nullptr; })) { layOutMelds(holder); }
@@ -1209,6 +1241,7 @@ namespace xge
 				Object* item = itemAt(game.holderOf(holder).items[i]);
 				if (!item) { continue; }
 				item->position = itemPlace(holder, i);
+				if (game.itemOf(*item).selected) { item->position.y -= game.holderOf(holder).selectLift; }
 				item->drawOrder = order++;
 			}
 		}
@@ -1228,6 +1261,7 @@ namespace xge
 				if (Object* item = itemAt(game.holderOf(*holder).items[static_cast<std::size_t>(game.handOf(hand).at)]))
 				{
 					size = sizeOf(*item);
+					if (game.itemOf(*item).selected) { pointed.y -= game.holderOf(*holder).selectLift; }
 					// A holder with a <lift>: a face-up item pointed at is lifted
 					// out of the fan, so all of it shows.
 					if (game.itemOf(*item).faceUp && game.holderOf(*holder).lift != 0.0f)
@@ -1654,7 +1688,7 @@ namespace xge
 		}
 	}
 
-	bool Holders::sendHeld(Name fromName, Name intoName, int count, bool all, Name sprite)
+	bool Holders::sendHeld(Name fromName, Name intoName, int count, bool all, Name sprite, bool selected)
 	{
 		Object* into = holderNamed(intoName);
 		if (!into)
@@ -1679,9 +1713,24 @@ namespace xge
 		if (from)
 		{
 			if (from == into || game.holderOf(*from).items.empty()) { return false; }
-			const std::size_t many = all ? game.holderOf(*from).items.size() : std::min(game.holderOf(*from).items.size(), static_cast<std::size_t>(count));
-			// The top ones, the topmost first.
-			for (std::size_t i = 0; i < many; ++i) { sent.push_back(takeTop(*from)); }
+			if (selected)
+			{
+				// <selected />: those selected, wherever they lie, the lowest first.
+				auto& items = game.holderOf(*from).items;
+				for (const int number : items)
+				{
+					if (const Object* item = itemAt(number); item && game.itemOf(*item).selected) { sent.push_back(number); }
+				}
+				if (sent.empty()) { return false; }
+				items.erase(std::remove_if(items.begin(), items.end(), [&](int number) { return std::find(sent.begin(), sent.end(), number) != sent.end(); }), items.end());
+				refreshHolder(*from);
+			}
+			else
+			{
+				const std::size_t many = all ? game.holderOf(*from).items.size() : std::min(game.holderOf(*from).items.size(), static_cast<std::size_t>(count));
+				// The top ones, the topmost first.
+				for (std::size_t i = 0; i < many; ++i) { sent.push_back(takeTop(*from)); }
+			}
 		}
 		else
 		{
@@ -2106,7 +2155,32 @@ namespace xge
 		int index = -1;
 		const bool calling = std::any_of(targets.begin(), targets.end(), [this](const Object* holder) { return game.holderOf(*holder).calling > 0.0f; });
 		const auto trick = std::find_if(targets.begin(), targets.end(), [this](const Object* holder) { return game.holderOf(*holder).takes.follow; });
-		if (!game.holderOf(*own).melds.empty())
+		if (selectingNow(*own) && game.holderOf(*own).selectMost > 0 && game.holderOf(*own).selected < static_cast<float>(game.holderOf(*own).selectMost))
+		{
+			// Selecting (cards to give away): of those not yet selected, as a
+			// computer that keeps out of tricks (<tricks> below 0) the one
+			// with the most points a trick counts, then the highest; as one
+			// that takes them, the lowest, a trump last; else the highest.
+			const float tricks = playing ? playing->weights[static_cast<std::size_t>(Measure::tricks)].value_or(0.0f) : 0.0f;
+			const Object* trickOne = trickHolder();
+			float best = 0.0f;
+			for (int i = 0; i < static_cast<int>(game.holderOf(*own).items.size()); ++i)
+			{
+				const Object* item = itemAt(game.holderOf(*own).items[static_cast<std::size_t>(i)]);
+				if (!item || game.itemOf(*item).selected) { continue; }
+				const float worth = game.itemOf(*item).worths.empty() ? 0.0f : game.itemOf(*item).worths.back();
+				float wanted = worth;
+				if (tricks < 0.0f) { wanted = (trickOne ? itemPoints(*trickOne, *item) : 0.0f) * 100.0f + worth; }
+				else if (tricks > 0.0f) { wanted = -worth - (trickOne && isTrump(game.holderOf(*trickOne).takes, *item) ? 100.0f : 0.0f); }
+				if (index < 0 || wanted > best)
+				{
+					best = wanted;
+					index = i;
+				}
+			}
+			if (index >= 0) { aim = own; }
+		}
+		else if (!game.holderOf(*own).melds.empty())
 		{
 			// Melds: holding no more than its best, it draws, the face-up top
 			// of a holder when that leaves less deadwood, else the face-down

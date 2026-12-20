@@ -7,7 +7,9 @@
   Hearts, the trick-taking game: you and three computer players (west,
   north and east), one pack of 52 cards, the ace high.
 
-  All the cards are dealt, thirteen each. A player leads any card, and
+  All the cards are dealt, thirteen each. Each player then passes three
+  cards: left on the first hand, right on the second, across on the
+  third, and none on the fourth, round and round. A player leads any card, and
   each in turn (clockwise: you, west, north, east) plays one: a card of the
   suit led if they have one, else anything. The highest card of the suit
   led takes the trick, and whoever took it leads the next. Whoever holds
@@ -20,6 +22,8 @@
   After a hand, once anyone has 100 or more, the lowest score wins.
 
   A and D or the arrows pick a card, Space plays it; or click a card.
+  When passing, Space selects a card (and lets it go again); the third
+  selected passes the turn on.
   Space after a hand deals the next. Pause pauses.
 
   How it is written:
@@ -43,12 +47,19 @@
   * The deal, in the <starts> and between hands: every card <send> into
     the stock, put in <order> at <random />, and <distribute>d thirteen to
     each of the players' own holders, a card a round.
+  * Passing: each player's holder is <selecting> while its look is
+    passing, at <most> three, a selected card lifted. In turn each player
+    <select />s three (the selected count over every place, its `selected`
+    summed, passes the turn on at 3, 6 and 9); at 12 every hand <send>s its
+    <selected /> on by the table's `way`, and the cards arrive unselected.
+    The shedder gives away its points first: the queen of spades, then its
+    highest hearts.
   * A full trick waits a moment (a timer on the table's look), then is
     sent to the stock in the corner.
-  * Where the hand is, is the table's look: opening (the turn to the
+  * Where the hand is, is the table's look: passing, opening (the turn to the
     opener), playing, full (a trick showing), taking, done, dealing; each
     look's rules sit inside one condition on it. Its `tricks` is how many
-    are taken.
+    are taken, its `way` where the cards pass.
   * A rule for every player is written once, for the class: `self` is the
     one it holds for (<lowest /> score wins, `self.got` joins its score),
     `others` the rest (26 to them when the moon is shot), and
@@ -132,12 +143,17 @@
           <holds class="card" sprite="back" />
         </object>
 
-        <!-- the computer's cards, face down: west down the left, north along the top, east down the right -->
+        <!-- the computer's cards, face down: west down the left, north along the top, east down the right;
+             each hand passing (three cards selected to give away) or playing -->
         <object name="westcards" class="place">
+          <sprite name="passing" />
+          <sprite name="playing" />
           <position><x>24</x><y>siderow</y></position>
-          <holds class="card" sprite="back"><spread><y>24</y></spread><order><by variable="suit" /><by variable="worth" /></order></holds>
+          <holds class="card" sprite="back"><spread><y>24</y></spread><selecting from="passing"><most>3</most><lift>24</lift></selecting><order><by variable="suit" /><by variable="worth" /></order></holds>
         </object>
         <object name="northcards" class="place">
+          <sprite name="passing" />
+          <sprite name="playing" />
           <position><x>
             <subtract>
               <value><window><x><center /></x></window></value>
@@ -145,17 +161,21 @@
               <value>144</value>
             </subtract>
           </x><y>northrow</y></position>
-          <holds class="card" sprite="back"><spread><x>24</x></spread><order><by variable="suit" /><by variable="worth" /></order></holds>
+          <holds class="card" sprite="back"><spread><x>24</x></spread><selecting from="passing"><most>3</most><lift>24</lift></selecting><order><by variable="suit" /><by variable="worth" /></order></holds>
         </object>
         <object name="eastcards" class="place">
+          <sprite name="passing" />
+          <sprite name="playing" />
           <position><x><subtract><value><window><width /></window></value><value>cardwidth</value><value>24</value></subtract></x><y>siderow</y></position>
-          <holds class="card" sprite="back"><spread><y>24</y></spread><order><by variable="suit" /><by variable="worth" /></order></holds>
+          <holds class="card" sprite="back"><spread><y>24</y></spread><selecting from="passing"><most>3</most><lift>24</lift></selecting><order><by variable="suit" /><by variable="worth" /></order></holds>
         </object>
 
         <!-- your cards, face up along the bottom, in suit and rank order -->
         <object name="mine" class="place">
+          <sprite name="passing" />
+          <sprite name="playing" />
           <position><x>56</x><y>yours</y></position>
-          <holds class="card" sprite="face"><spread><x>56</x><width>768</width></spread><lift>16</lift><order><by variable="suit" /><by variable="worth" /></order></holds>
+          <holds class="card" sprite="face"><spread><x>56</x><width>768</width></spread><lift>16</lift><selecting from="passing"><most>3</most><lift>24</lift></selecting><order><by variable="suit" /><by variable="worth" /></order></holds>
         </object>
 
         <!-- the trick: the suit led is followed if it can be; hearts lead only once broken; its points counted -->
@@ -211,6 +231,7 @@
 
         <!-- what is happening between hands -->
         <object name="message">
+          <sprite name="passing"><text style="note"><content>choose three cards to pass</content><choose><by>table.way</by><word /><word>left</word><word>right</word><word>across</word></choose></text></sprite>
           <sprite name="none" />
           <sprite name="moon"><text style="note"><content>the moon is shot: 26 to everyone else. spacebar deals</content><color>cyan</color></text></sprite>
           <sprite name="done"><text style="note"><content>the hand is over: spacebar deals the next</content></text></sprite>
@@ -218,8 +239,9 @@
           <position><x><centered /></x><y><add><value>trickrow</value><value>cardheight</value><value>60</value></add></y></position>
         </object>
 
-        <!-- the table: where the hand is (its look), the tricks taken; a full trick shows a moment; between hands, Space deals -->
+        <!-- the table: where the hand is (its look), which way cards pass (1 left, 2 right, 3 across, 4 none), the tricks taken; a full trick shows a moment; between hands, Space deals -->
         <object name="table">
+          <sprite name="passing" />
           <sprite name="opening" />
           <sprite name="playing" />
           <sprite name="full" />
@@ -241,12 +263,21 @@
               <set variable="north.got">0</set>
               <set variable="east.got">0</set>
               <set variable="table.tricks">0</set>
-              <become sprite="opening" />
+              <condition object="table" variable="way"><equal>4</equal><set variable="table.way">0</set></condition>
+              <inc variable="table.way">1</inc>
+              <become sprite="passing" />
+              <become object="mine" sprite="passing" />
+              <become object="westcards" sprite="passing" />
+              <become object="northcards" sprite="passing" />
+              <become object="eastcards" sprite="passing" />
+              <become object="message" sprite="passing" />
+              <pass object="players" member="1" />
               <play sound="deal" />
             </action>
           </actions>
           <variables>
             <variable name="tricks">0</variable>
+            <variable name="way">1</variable>
           </variables>
           <timers>
             <timer sprite="full"><every>1.2</every><become sprite="taking" /></timer>
@@ -270,8 +301,11 @@
             <action name="left"><hop direction="left" /></action>
             <action name="right"><hop direction="right" /></action>
             <action name="point"><track /></action>
-            <!-- the card pointed at onto the trick, if it may go there, and the next one's turn -->
-            <action name="play"><pick class="card" /><place into="trick" /><play sound="card" /><pass /></action>
+            <!-- passing: the card pointed at selected (or let go); playing: onto the trick, if it may go there, and the next one's turn -->
+            <action name="play">
+              <condition object="table" sprite="passing"><select /><play sound="card" /></condition>
+              <condition object="table" sprite="playing"><pick class="card" /><place into="trick" /><play sound="card" /><pass /></condition>
+            </action>
             <!-- it may not: back -->
             <action name="back"><drop /></action>
           </actions>
@@ -312,8 +346,47 @@
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
-        <!-- dealt: whoever holds the two of clubs leads -->
+        <!-- passing: each player in turn selects three, then the cards go all at once, by the way of this hand -->
+        <condition class="place" variable="selected" total="sum" on="start"><equal>3</equal><pass object="players" /></condition>
+        <condition class="place" variable="selected" total="sum" on="start"><equal>6</equal><pass object="players" /></condition>
+        <condition class="place" variable="selected" total="sum" on="start"><equal>9</equal><pass object="players" /></condition>
+        <condition object="table" sprite="passing">
+          <condition class="place" variable="selected" total="sum"><equal>12</equal>
+            <condition object="table" variable="way"><equal>1</equal>
+              <send from="mine" into="westcards"><selected /></send>
+              <send from="westcards" into="northcards"><selected /></send>
+              <send from="northcards" into="eastcards"><selected /></send>
+              <send from="eastcards" into="mine"><selected /></send>
+              <become object="table" sprite="opening" />
+            </condition>
+            <condition object="table" variable="way"><equal>2</equal>
+              <send from="mine" into="eastcards"><selected /></send>
+              <send from="eastcards" into="northcards"><selected /></send>
+              <send from="northcards" into="westcards"><selected /></send>
+              <send from="westcards" into="mine"><selected /></send>
+              <become object="table" sprite="opening" />
+            </condition>
+            <condition object="table" variable="way"><equal>3</equal>
+              <send from="mine" into="northcards"><selected /></send>
+              <send from="northcards" into="mine"><selected /></send>
+              <send from="westcards" into="eastcards"><selected /></send>
+              <send from="eastcards" into="westcards"><selected /></send>
+              <become object="table" sprite="opening" />
+            </condition>
+          </condition>
+          <!-- the fourth hand keeps its cards -->
+          <condition object="table" variable="way"><equal>4</equal>
+            <become object="table" sprite="opening" />
+          </condition>
+        </condition>
+
+        <!-- dealt and passed: whoever holds the two of clubs leads -->
         <condition object="table" sprite="opening">
+          <become object="mine" sprite="playing" />
+          <become object="westcards" sprite="playing" />
+          <become object="northcards" sprite="playing" />
+          <become object="eastcards" sprite="playing" />
+          <become object="message" sprite="none" />
           <pass object="players" member="trick.opener" />
           <become object="table" sprite="playing" />
         </condition>

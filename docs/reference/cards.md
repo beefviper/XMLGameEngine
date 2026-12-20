@@ -91,7 +91,7 @@ There are no card words as such. A pack is a `<group>`, a pile is anything that 
   </action>
   ```
 - Live **`top.<variable>`** is that variable of the one on top, 0 while the holder is empty: `bag.top.shape`, `schedule.top.seconds`. Any variable of the held class can be read so.
-- Live **`held`** is how many a holder holds (`cards` as well), and more below: `points`, `calling`, `called`, `pattern`, `strength`, `odds`, `lead`, `winner`, `opener`, `tricks`, `deadwood`. `<condition object="foundations" variable="cards" total="sum"><atleast>52</atleast></condition>` is Klondike's win.
+- Live **`held`** is how many a holder holds (`cards` as well), and more below: `points`, `calling`, `called`, `pattern`, `strength`, `odds`, `lead`, `winner`, `opener`, `selected`, `tricks`, `deadwood`. `<condition object="foundations" variable="cards" total="sum"><atleast>52</atleast></condition>` is Klondike's win.
 - **Covering.** A holder's top card can be picked only while no card of a later holder overlaps it. Holders that only touch are never covered.
 - **Drawing order.** Cards are drawn above everything, in their holders' order, held cards above them and the picker above all.
 - **`games/assets/cards.png`** is the shared [sheet](pictures.md#sheets): 2496 by 1400, cells of 192 by 280 (twice a 96 by 140 card), the four suits in the order spades, hearts, clubs, diamonds, ranks A to K, and a row of eight backs (blue, red, green, black and gold, purple, then blue, red and green lattices; column 2 of row 5 is the red).
@@ -163,6 +163,26 @@ A holder (Hold'em's: the ace's `high` 14) scores by them with `<score patterns="
 - A member of [players in turn](states.md#players-as-a-group) sits at its number in the group, so `<pass member="trick.winner" />` gives the winner the lead (Hearts, Spades); a member's **`<team>`** is its side (partners share one).
 - Live **`lead`** (the suit led) and **`winner`** (the number of the player who laid the highest card). A trick forgets what was laid on it (broken suits, the first trick) when the pack is gathered for a new deal.
 - Live **`tricks`** on a player's own holder: how many tricks its cards should take, counted as a bidder does (high cards, trump length, short suits).
+
+## Choosing cards to give
+
+Hearts' passing: each hand chooses three cards, then they all go at once.
+
+```xml
+<object name="mine" class="place">
+  <sprite name="passing" />
+  <sprite name="playing" />
+  <holds class="card" sprite="face">
+    <selecting from="passing"><most>3</most><lift>24</lift></selecting>
+  </holds>
+</object>
+```
+
+- **`<selecting>`** in a `<holds>` (after `<lift>`): its cards may be selected, while the holder shows the look `from=` names (no `from=`: always), at **`<most>`** that many, a selected card drawn **`<lift>`**ed by that much.
+- **`<select />`** on a [picker](#holders): the card it points at in its own holder is selected, or let go again; refused when the holder is not selecting or already holds its most.
+- Live **`selected`** on the holder is how many it holds selected; `<condition class="place" variable="selected" total="sum">` counts every hand's.
+- **`<send from="mine" into="westcards"><selected /></send>`** sends the selected ones, wherever they lie; a card arrives unselected.
+- A computer playing for the member selects too: one whose `<tricks>` is below 0 gives away the cards a trick counts most (the queen of spades, then the highest hearts), one above 0 its lowest, a trump last; any other its highest.
 
 ## Covering and pairs
 

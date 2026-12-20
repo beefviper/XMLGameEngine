@@ -45,7 +45,7 @@ namespace xge
 		// With no object=, members of a held class go holder to holder, as a
 		// <distribute> sends them.
 		if (written.object.empty()) { return makeSendHeld(written, evaluate); }
-		CmdSend send{ written.object, written.from, written.into, std::nullopt, std::nullopt, false, 0, false, {} };
+		CmdSend send{ written.object, written.from, written.into, std::nullopt, std::nullopt, false, 0, false, {}, false };
 		const WrittenSend& own = ownOf<WrittenSend>(written);
 		if (own.column) { send.column = evaluate(*own.column); }
 		if (own.row) { send.row = evaluate(*own.row); }
@@ -67,7 +67,7 @@ namespace xge
 	{
 		Game& game = doer.game();
 		// Members of a held class, holder to holder; else a piece, map to map.
-		if (send.held) { return game.holders().sendHeld(send.from, send.into, send.count, send.all, send.sprite); }
+		if (send.held) { return game.holders().sendHeld(send.from, send.into, send.count, send.all, send.sprite, send.selected); }
 		const auto cell = [](const std::optional<float>& given) { return given ? std::optional<int>(static_cast<int>(std::lround(*given))) : std::nullopt; };
 		return game.cellMaps().sendCells(send.target, send.from, send.into, cell(send.column), cell(send.row));
 	}

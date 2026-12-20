@@ -852,6 +852,10 @@ namespace xge
 			WrittenValue spreadWidth;       // <spread><width>: the spread is never wider (empty text: no limit)
 			bool carry{ false };        // <carry />: a face-up item can be taken with all above it
 			WrittenValue lift;              // <lift>: the item a hand points at, lifted out of the fan by that much (empty text: none)
+			bool selecting{ false };    // <selecting>: its items may be selected
+			std::string selectFrom;     // <selecting from=>: only while it shows that look (empty: always)
+			int selectMost{};           // <selecting><most>: how many at once (0: any number)
+			WrittenValue selectLift;        // <selecting><lift>: a selected item lifted out of the fan by that much
 			bool hasPoints{ false };    // <counts>: what its face-up items add up to
 			WrittenValue pointsMost;        // <counts><atmost>: highs only while the total stays at most this (empty text: no limit)
 			std::string score;          // <score patterns=>: scored by those patterns (empty: not scored)
@@ -1153,6 +1157,15 @@ namespace xge
 		float spreadWidth{};
 		bool carry{ false };
 		float lift{};
+		// <selecting from><most><lift>: its items may be selected (a hand's
+		// <select />), at most `selectMost` at once, while it shows the look
+		// `selectFrom` (none: always); a selected item is drawn lifted.
+		// `selected`, live: how many are.
+		bool selecting{ false };
+		Name selectFrom;
+		int selectMost{};
+		float selectLift{};
+		float selected{};
 		float pointsMost{};     // 0: no limit
 		Name counts;     // <counts variable>: as written (empty: none)
 		std::vector<int> broken;  // the suits of its <breaks> laid on it since the items were gathered
@@ -1786,6 +1799,7 @@ namespace xge
 			int number{};
 			int laidBy{};           // the seat of the hand that last laid it (0 none)
 			bool faceUp{ false };
+			bool selected{ false }; // selected in a <selecting> holder (forgotten on leaving it)
 		};
 		// A member of a group that takes <turns> (`takes`): the look it shows
 		// off its turn (`sprite`; none: as it is). Its live `turn` is 1 on its

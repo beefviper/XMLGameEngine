@@ -1059,6 +1059,21 @@
         </xs:complexType>
       </xs:element>
       <xs:element name="lift" type="valueType" minOccurs="0" />
+      <xs:element name="selecting" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[
+            selecting: a hand's <select /> selects the item it points at here, or lets it go again; from= only while
+            the holder shows that look; <most> at once; a selected item drawn lifted by <lift>. Live selected: how many are
+          ]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="most" type="xs:positiveInteger" minOccurs="0" />
+            <xs:element name="lift" type="valueType" minOccurs="0" />
+          </xs:sequence>
+          <xs:attribute name="from" type="xs:NMTOKEN" use="optional" />
+        </xs:complexType>
+      </xs:element>
       <xs:element name="trick" minOccurs="0">
         <xs:annotation>
           <xs:documentation><![CDATA[
@@ -1625,7 +1640,7 @@
       <xs:documentation><![CDATA[
         send: with object=, its piece from one map of cells to another, at a <column> and <row> if given (left out: the same cell); with no
         object=, members of a held class from holder from= (a group's name: every member, wherever it is) into holder
-        into=: how many, as content, or <all />; sprite= the look they show there
+        into=: how many, as content, or <all />, or <selected />; sprite= the look they show there
       ]]></xs:documentation>
     </xs:annotation>
     <xs:choice minOccurs="0">
@@ -1634,6 +1649,9 @@
         <xs:element name="row" type="valueType" />
       </xs:sequence>
       <xs:element name="all" type="emptyType" />
+      <xs:element name="selected" type="emptyType">
+        <xs:annotation><xs:documentation>selected: only the items selected in holder from= (a selecting holder's), wherever they lie</xs:documentation></xs:annotation>
+      </xs:element>
     </xs:choice>
     <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
     <xs:attribute name="from" type="xs:NMTOKEN" use="required" />
@@ -2389,6 +2407,11 @@
         <xs:complexType>
           <xs:attribute name="into" type="xs:NMTOKEN" use="optional" />
         </xs:complexType>
+      </xs:element>
+      <xs:element name="select" type="emptyType">
+        <xs:annotation>
+          <xs:documentation>select, on a hand: the item it points at in a selecting holder selected, or let go again; refused when the holder is not selecting now or holds its most</xs:documentation>
+        </xs:annotation>
       </xs:element>
       <xs:element name="take" type="emptyType">
         <xs:annotation>

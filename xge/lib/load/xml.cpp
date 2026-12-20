@@ -1036,6 +1036,23 @@ namespace xge
 				}
 				else if (tag == "top") { holder.topSprite = child->getAttribute("sprite"); }
 				else if (tag == "lift") { holder.lift = readValue(*child, at); }
+				else if (tag == "selecting")
+				{
+					holder.selecting = true;
+					holder.selectFrom = child->getAttribute("from");
+					for (std::unique_ptr<XmlNode> part = child->getFirstChild(); part != nullptr; part = part->getNextSibling())
+					{
+						const std::string partAt = at + " > <" + part->getName() + ">";
+						if (part->getName() == "most")
+						{
+							const float most = readPlainNumber(*part, partAt);
+							if (most < 1.0f || most != std::floor(most)) { fail(partAt, "is " + formatDisplayNumber(most) + "; expected a whole number from 1"); }
+							holder.selectMost = static_cast<int>(most);
+						}
+						else if (part->getName() == "lift") { holder.selectLift = readValue(*part, partAt); }
+						else { fail(partAt, "is not part of a <selecting>; expected a <most> and a <lift>"); }
+					}
+				}
 				else if (tag == "score") { readScore(*child, holder, at); }
 				else if (tag == "trick")
 				{

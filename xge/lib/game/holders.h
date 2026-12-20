@@ -42,7 +42,9 @@ namespace xge
 		// into `into`, showing `sprite` if given; a holder's items at
 		// random; a holder's items turned to a look of theirs. False when
 		// refused (nothing to send, no such holder or look).
-		bool sendHeld(Name from, Name into, int count, bool all, Name sprite);
+		bool sendHeld(Name from, Name into, int count, bool all, Name sprite, bool selected = false);
+		bool selectItem(Object& hand);
+		bool selectingNow(const Object& holder);
 		bool orderHeld(Name holder);
 		bool turnHeld(Object& holder, Name sprite);
 		// What a holder holds, the bottom first (none: no such holder); one
