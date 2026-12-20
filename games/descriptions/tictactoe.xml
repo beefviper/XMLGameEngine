@@ -25,7 +25,8 @@
   * The keys are seat 1's and seat 2's alike (<seat from="1">), so they
     answer the player on its turn. O, seat 2, is the computer's while
     nobody has it, with <think> on O's turn: easy looks one move ahead (it
-    takes a win, but does not see yours coming); smart looks to the end
+    takes a win, but does not see yours coming) and now and then
+    <slip>s to a worse square, even past its own win; smart looks to the end
     of the game, and cannot be beaten, only drawn with.
 -->
 
@@ -57,6 +58,7 @@
     </computer>
     <computer name="easy" from="smart">
       <lookahead><depth>1</depth></lookahead>
+      <manner><slip>0.25</slip></manner>
     </computer>
   </computers>
   <keeps>
