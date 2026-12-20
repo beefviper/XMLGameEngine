@@ -157,17 +157,6 @@
       </group>
       <!-- the rest aim at the scout and fire, sooner the deeper it is -->
       <group name="armed">
-        <actions>
-          <!-- only at a scout it can see, past the walls -->
-          <action name="shoot">
-            <condition>
-              <sees object="player"><past class="wall" /></sees>
-              <aim object="player"><lined>8</lined></aim>
-              <fire object="robotshot" />
-              <play sound="robotshoot" />
-            </condition>
-          </action>
-        </actions>
         <timers>
           <timer>
             <every>
@@ -196,7 +185,13 @@
                 </max>
               </random>
             </every>
-            <trigger action="shoot" />
+            <!-- only at a scout it can see, past the walls -->
+            <condition>
+              <sees object="player"><past class="wall" /></sees>
+              <aim object="player"><lined>8</lined></aim>
+              <fire object="robotshot" />
+              <play sound="robotshoot" />
+            </condition>
           </timer>
         </timers>
         <group name="orange">
