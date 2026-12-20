@@ -16,6 +16,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <chrono>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -312,7 +313,7 @@ TEST_CASE("millward.xml: the computer closes a mill and takes one of red's stone
 	CHECK(mill.cursor().lookName() == "putting");
 }
 
-TEST_CASE("millward.xml: the computer against itself puts, mills, takes and moves to a finish", "[millward][think][.long]")
+TEST_CASE("millward.xml: the computer against itself puts, mills and takes", "[millward][think][.long]")
 {
 	// A copy whose computer plays both colours, nobody in either seat.
 	const std::filesystem::path path{ scratchName("descriptions/millward.xml") };
@@ -340,9 +341,14 @@ TEST_CASE("millward.xml: the computer against itself puts, mills, takes and move
 	mill.tap(KeyCode::Num2);
 	mill.frames(2);
 	mill.game.seatPeople(0);
-	for (int frame = 0; frame < 60 * 60 * 20 && mill.state() == "playing"; ++frame) { mill.frames(1); }
-	CHECK(mill.game.turnsOf(mill.get("reds")).supply == 0.0f);
-	CHECK(mill.game.turnsOf(mill.get("blues")).supply == 0.0f);
-	CHECK(mill.get("reds").variable.at("lost") + mill.get("blues").variable.at("lost") > 0.0f);
-	CHECK(mill.state() == "over");
+	// The search runs on its own thread, so a frame count is no measure on
+	// a busy machine: the frames outrun it; a minute by the clock is. Two
+	// equal computers may also move back and forth for ever once every
+	// stone is down, so the game need not finish.
+	const auto put = [&] { return mill.game.turnsOf(mill.get("reds")).supply == 0.0f && mill.game.turnsOf(mill.get("blues")).supply == 0.0f; };
+	const auto taken = [&] { return mill.get("reds").variable.at("lost") + mill.get("blues").variable.at("lost") > 0.0f; };
+	const auto until = std::chrono::steady_clock::now() + std::chrono::minutes(1);
+	while (mill.state() == "playing" && !(put() && taken()) && std::chrono::steady_clock::now() < until) { mill.frames(1); }
+	CHECK(put());
+	CHECK(taken());
 }
