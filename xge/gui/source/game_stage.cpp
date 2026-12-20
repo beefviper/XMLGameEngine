@@ -295,4 +295,9 @@ namespace xge
 	{
 		return QSize(160, 90);
 	}
+
+	std::pair<qint64, int> GameStage::takePaintTimes()
+	{
+		return view->takePaintTimes();
+	}
 }

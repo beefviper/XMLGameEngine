@@ -29,6 +29,7 @@
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QCloseEvent>
@@ -59,6 +60,8 @@ namespace xge
 		const QString kXmlKey = QStringLiteral("Session/xml");
 		const QString kAudioKey = QStringLiteral("Session/audio");
 		const QString kGameFileKey = QStringLiteral("Session/game");
+		const QString kRecentKey = QStringLiteral("Session/recent");
+		constexpr int kMostRecent = 8;
 
 		// The width of the controls until the user has shown otherwise.
 		constexpr int kControlsWidth = 440;
@@ -165,6 +168,8 @@ namespace xge
 		auto* fileMenu = menuBar()->addMenu(tr("&File"));
 		auto* open = fileMenu->addAction(tr("&Open Game..."), this, &MainWindow::chooseGame);
 		open->setShortcut(QKeySequence::Open);
+		recentMenu = fileMenu->addMenu(tr("Open &Recent"));
+		updateRecentMenu();
 		saveAction = fileMenu->addAction(tr("&Save"), this, [this] { inspector->file().save(); });
 		saveAction->setShortcut(QKeySequence::Save);
 		fileMenu->addSeparator();
@@ -454,6 +459,7 @@ namespace xge
 		}
 
 		settings.setValue(kGameFileKey, QFileInfo(file).absoluteFilePath());
+		rememberRecent(QFileInfo(file).absoluteFilePath());
 		controlsTitle = tr("XML Game Engine - %1").arg(QFileInfo(file).fileName());
 		applyTitle();
 		stage->focusGame();
@@ -713,5 +719,31 @@ namespace xge
 			QApplication::restoreOverrideCursor();
 			QMessageBox::warning(this, tr("Generate Program"), QString::fromUtf8(e.what()));
 		}
+	}
+
+	void MainWindow::rememberRecent(const QString& file)
+	{
+		QStringList recent = settings.value(kRecentKey).toStringList();
+		recent.removeAll(file);
+		recent.prepend(file);
+		while (recent.size() > kMostRecent) { recent.removeLast(); }
+		settings.setValue(kRecentKey, recent);
+		updateRecentMenu();
+	}
+
+	void MainWindow::updateRecentMenu()
+	{
+		recentMenu->clear();
+		int number = 0;
+		for (const QString& file : settings.value(kRecentKey).toStringList())
+		{
+			if (!QFileInfo::exists(file)) { continue; }
+			++number;
+			QAction* item = recentMenu->addAction(QStringLiteral("&%1 %2").arg(number).arg(QFileInfo(file).fileName()),
+				this, [this, file] { openGame(file); });
+			item->setToolTip(QDir::toNativeSeparators(file));
+			item->setStatusTip(QDir::toNativeSeparators(file));
+		}
+		recentMenu->setEnabled(number > 0);
 	}
 }

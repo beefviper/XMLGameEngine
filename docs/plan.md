@@ -138,7 +138,7 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
 - **Steps**, each one the author picks or drops:
   - [x] **1. Reload on save (S).** The game file is watched (`QFileSystemWatcher` in the inspector): saved by an editor, it loads again and restarts a moment after the last write, a load error shown above the File tree with its line. Its own Save, and edits not yet saved in File, are left alone.
   - [x] **2. What xgecli does (M).** File menu: record a demo into the game, play a demo back (the game's own or from a file), a seed, save a picture of the frame, a dump of the state, generate a program (each target the build has). Each calls the code `xgecli` does (`generate.cpp` is built into both; `beginDump` in `game/game.h`).
-  - [ ] **3. Recent games (S).** The last few opened, in the File menu and `xgegui.ini`.
+  - [x] **3. Recent games (S).** The last eight opened, in File > Open Recent and `xgegui.ini`.
   - [x] **4. The tree is the file (L, the author's pick, done 2026-12-17).** The author: the tree should mirror the XML it represents, show all of it, make all of it editable with controls that fit (a toggle for a true/false, a text box, a dropdown where a value comes from a list), and a right click on any node adds what may go there. Dark, in two shades of grey, text just under white, as editors of games, pictures and 3D models look.
     - [x] **a. What may go where (M).** The schema reader (`load/xsd.h`) answers questions as well as checking: an element's children in order with how many, its attributes, the kind of its text and of each attribute (a list of words, true/false, a number, a name, text), its documentation. **Check:** tests on several elements of `xgedef.xsd`.
     - [x] **b. The file as it is written (M).** An editable copy of the file's text that changes only what is edited: comments, spacing and attribute order stay, so a saved file differs from the old one only by the edit. **Check:** every shipped game read and written back is byte for byte the same; each kind of edit tested. Done: `SchemaGuide` (`load/xsd.h`) and `XmlText` (`xml/text.h`).
@@ -146,7 +146,7 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
     - [x] **d. Editing (M).** Each value by its kind: a check box, a dropdown, a number box, a text box; each edit reloads the game, undo and redo, Save writes the file, a mark while unsaved.
     - [x] **e. Adding and taking away (M).** A right click offers the children and attributes that may still go there, in the schema's order and with what they need filled in; delete, duplicate, move up and down.
     - [x] **f. Names to pick from (S).** A dropdown of the file's own names where an attribute names one: objects, classes, looks, sounds, states. Done, with the engine's colours (a swatch each) where a value is a colour. Left for later: the Live tab's own editors could go once File covers them; a value over several lines (a map's rows are one a line already) has no editor.
-  - [ ] **5. A frame-time readout (S).** Step, draw and paint times beside the frame rate, to find why the Qt window is slow and uneven on Windows (the backlog's note).
+  - [x] **5. A frame-time readout (S).** Step, draw and paint times beside the frame rate, to find why the Qt window is slow and uneven on Windows (the backlog's note).
 - **Check:** each step's behaviour driven in the cloud under `xvfb-run` and a picture of the window; the author's look on Windows.
 
 ### W1. Writing out by the words
@@ -223,7 +223,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 ### Code
 
 - **Controllers** (the author's idea): [seats](reference/input.md#seats) are built; a person or the computer plays each. Left: a demo driving the step itself (see Demos above).
-- **xgegui's Qt window on Windows** (the author): slow and uneven on some games, docked more than popped out, while SFML2 and SDL2 play them smoothly. A readout of step, draw and paint times would show where it goes.
+- **xgegui's Qt window on Windows** (the author): slow and uneven on some games, docked more than popped out, while SFML2 and SDL2 play them smoothly. xgegui now shows step, draw and paint times under the frame rate (X1.5): the author's Windows numbers say where it goes.
 - `Engine::handleKeyPressed`/`handleKeyReleased` are public only because the tests and `played.h` press keys through them; a test seam would let them go private.
 - **A replayed demo can be off by a hair:** Baseline's, recorded on seed 1 with F11 among the random keys, came back 0.0000001 px from the recording (`demos` long test, which now leaves F11 out). The replay is meant to be exact on its own steps.
 - Objects not shown (`isShown`) are left out of the swept collision pass in `play/frame.cpp`; a game with invisible things that collide would need them in it.

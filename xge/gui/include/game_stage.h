@@ -13,6 +13,7 @@
 #include <QWidget>
 
 #include <optional>
+#include <utility>
 
 class QCloseEvent;
 class QLabel;
@@ -95,6 +96,9 @@ namespace xge
 
 		// Puts the keyboard focus on the picture.
 		void focusGame();
+
+		// The picture's paints since the last call (GameView::takePaintTimes).
+		std::pair<qint64, int> takePaintTimes();
 
 		QSize sizeHint() const override;
 		QSize minimumSizeHint() const override;

@@ -56,6 +56,19 @@ namespace xge
 		// measure is in.
 		double fps() const noexcept { return framesPerSecond; }
 
+		// Where a frame's time goes, in milliseconds, averaged over the same
+		// half seconds as fps(): the game's step (input() and update()), the
+		// engine drawing it (render()), and Qt painting the picture on the
+		// screen (only the Qt renderer's: 0 with a library's window). All 0
+		// while paused and until the first measure is in.
+		struct FrameTimes
+		{
+			double step{ 0 };
+			double draw{ 0 };
+			double paint{ 0 };
+		};
+		const FrameTimes& frameTimes() const noexcept { return times; }
+
 		// Null when no game is loaded.
 		Game* currentGame() noexcept { return game.get(); }
 
@@ -166,6 +179,10 @@ namespace xge
 		double framesPerSecond{ 0 };
 		qint64 fpsStartNs{ 0 };
 		unsigned long fpsFrames{ 0 };
+		FrameTimes times;
+		qint64 stepNs{ 0 };
+		qint64 drawNs{ 0 };
+		unsigned long drawnFrames{ 0 };
 		QString lastError;
 		QString currentFile;
 		SessionOptions currentOptions;

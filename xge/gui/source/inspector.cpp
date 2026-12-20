@@ -223,10 +223,20 @@ namespace xge
 			? QStringLiteral("<b style=\"color:#2fa84f\">%1</b>").arg(tr("Playing").toHtmlEscaped())
 			: QStringLiteral("<b style=\"color:#e5483f\">%1</b>").arg(tr("Paused").toHtmlEscaped());
 
+		// Where a frame's time goes, on a line of its own, while it plays.
+		QString times;
+		if (session.isPlaying() && session.fps() > 0)
+		{
+			const GameSession::FrameTimes& each = session.frameTimes();
+			times = QStringLiteral("<br><span style=\"color:#9a9a9a\">%1</span>").arg(
+				tr("A frame: step %1 ms, draw %2 ms, paint %3 ms")
+					.arg(each.step, 0, 'f', 2).arg(each.draw, 0, 'f', 2).arg(each.paint, 0, 'f', 2).toHtmlEscaped());
+		}
+
 		statusLabel->setText(tr("State: %1   Frame: %2   %3")
 			.arg(text(game().getCurrentState().name).toHtmlEscaped())
 			.arg(frame.toHtmlEscaped())
-			.arg(mode));
+			.arg(mode) + times);
 
 		for (auto& field : fields)
 		{

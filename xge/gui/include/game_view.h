@@ -80,6 +80,10 @@ namespace xge
 		// picture, in the game's own pixels, and its buttons. No gamepads.
 		Controls controls() const;
 
+		// The time painting the picture took, in all, and how many paints,
+		// since the last call: for the frame-time readout.
+		std::pair<qint64, int> takePaintTimes();
+
 	protected:
 		void paintEvent(QPaintEvent* event) override;
 		void keyPressEvent(QKeyEvent* event) override;
@@ -96,6 +100,9 @@ namespace xge
 		void shownChanged();
 
 	private:
+		qint64 paintNs{ 0 };
+		int paints{ 0 };
+
 		// Where the picture goes in the widget: as large as fits with the
 		// game's own proportions (or the zoom, if smaller), centred on whole screen pixels (smoothed
 		// only when made smaller than the game).

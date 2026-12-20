@@ -358,6 +358,10 @@ namespace xge
 		lastNs = clock.nsecsElapsed();
 		fpsStartNs = lastNs;
 		fpsFrames = 0;
+		stepNs = 0;
+		drawNs = 0;
+		drawnFrames = 0;
+		stage.takePaintTimes();
 		dueNs = lastNs + framePeriodNs;
 		updateTimer();
 		updateTitle();
@@ -373,6 +377,7 @@ namespace xge
 
 		playing = false;
 		framesPerSecond = 0;
+		times = {};
 
 		// A tune that was playing stops with the game.
 		if (engine)
@@ -504,7 +509,9 @@ namespace xge
 			if (playing)
 			{
 				const float seconds = std::min(static_cast<float>(sinceLast) / 1e9f, xge::kLongestStep);
+				const qint64 stepFrom = clock.nsecsElapsed();
 				engine->input(); engine->update(seconds);
+				stepNs += clock.nsecsElapsed() - stepFrom;
 				playedSeconds += static_cast<double>(seconds);
 				++frameCount;
 				++fpsFrames;
@@ -513,7 +520,13 @@ namespace xge
 			{
 				engine->pump();
 			}
+			const qint64 drawFrom = clock.nsecsElapsed();
 			engine->render();
+			if (playing)
+			{
+				drawNs += clock.nsecsElapsed() - drawFrom;
+				++drawnFrames;
+			}
 		}
 		catch (const std::exception& e)
 		{
@@ -536,6 +549,18 @@ namespace xge
 				framesPerSecond = (framesPerSecond > 0 && std::abs(measured - framesPerSecond) < kSnap)
 					? framesPerSecond + kWeight * (measured - framesPerSecond)
 					: measured;
+				// The times are averages over the same span, a frame's worth each.
+				const auto inMs = [](qint64 total, unsigned long count) { return count > 0 ? static_cast<double>(total) / 1e6 / static_cast<double>(count) : 0.0; };
+				const auto [paintTotal, paintCount] = stage.takePaintTimes();
+				times.step = inMs(stepNs, fpsFrames);
+				times.draw = inMs(drawNs, drawnFrames);
+				// A picture that did not change is not painted again: the last measure stands.
+				if (libraryWindow) { times.paint = 0.0; }
+				else if (paintCount > 0) { times.paint = inMs(paintTotal, static_cast<unsigned long>(paintCount)); }
+				stepNs = 0;
+				drawNs = 0;
+				drawnFrames = 0;
+
 				fpsStartNs = now;
 				fpsFrames = 0;
 				updateTitle();

@@ -29,6 +29,8 @@
 - **Live** is a tree of the running game: window, objects (a group once, its members under it), states. A value that can change has an editor acting on the running object at once (through `Game::setVariable()` so bound text follows). Editors are made only when a row opens (Lily Run has thousands). Not done: editing states, saving edits to XML.
 - A swap in progress must tolerate edits: a text box reporting an edit on losing focus once redrew a game with no window. `GameSession` ignores step, reset and redraw while loading or applying options.
 
+- **Frame times.** Step, draw and paint are each timed where they happen (`GameSession::advance`, `GameView::paintEvent`) and averaged over fps()'s half second, to find why the Qt renderer was uneven on Windows. A picture that did not change is not painted, so paint keeps its last measure.
+
 ## xgecli's tools
 
 - The File menu does what `xgecli`'s options do, by the same code, not a copy: `Engine::record`/`recorded` and `withDemo` for a demo, `readDemo` and `Engine::replay` to play one, `fixRandomSeed` for a seed, `PictureWindow` and `writePng` for a picture, `beginDump` and `Game::describe` for a state, and `generate.cpp`, built into both programs, for a program.

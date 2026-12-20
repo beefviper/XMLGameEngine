@@ -14,6 +14,7 @@
 #include <QString>
 
 class QAction;
+class QMenu;
 
 namespace xge
 {
@@ -121,6 +122,12 @@ namespace xge
 		// the user would rather stay (Cancel, or a save that failed).
 		bool settleEdits();
 		QAction* saveAction{ nullptr };
+
+		// File > Open Recent: the games last opened, newest first, kept in
+		// xgegui.ini (Session/recent); a file gone from the disk is left out.
+		QMenu* recentMenu{ nullptr };
+		void rememberRecent(const QString& file);
+		void updateRecentMenu();
 		QAction* recordAction{ nullptr };
 		QAction* seedAction{ nullptr };
 		QList<QAction*> gameActions;   // only while a game is loaded

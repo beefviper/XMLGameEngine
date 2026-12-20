@@ -7,6 +7,7 @@
 
 #include <QColor>
 #include <QCursor>
+#include <QElapsedTimer>
 #include <QFocusEvent>
 #include <QGuiApplication>
 #include <QKeyEvent>
@@ -121,8 +122,26 @@ namespace xge
 		return keys.take();
 	}
 
+	std::pair<qint64, int> GameView::takePaintTimes()
+	{
+		const std::pair<qint64, int> taken{ paintNs, paints };
+		paintNs = 0;
+		paints = 0;
+		return taken;
+	}
+
 	void GameView::paintEvent(QPaintEvent*)
 	{
+		QElapsedTimer clock;
+		clock.start();
+		struct Timed
+		{
+			QElapsedTimer& clock;
+			qint64& total;
+			int& count;
+			~Timed() { total += clock.nsecsElapsed(); ++count; }
+		} timed{ clock, paintNs, paints };
+
 		QPainter painter(this);
 		painter.fillRect(rect(), QColor(0x20, 0x20, 0x20));
 
