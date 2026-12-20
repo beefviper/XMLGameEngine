@@ -199,7 +199,9 @@
         Operations: add, subtract, multiply, divide of two or more <value>;
         remainder of two (what is left of the first, from 0 up to the second);
         smallest and largest of two or more; absolute, negate, sign (-1, 0 or
-        1), floor, ceiling, round, sine and cosine (of degrees) of one <value>;
+        1), floor, ceiling, round, sine, cosine and tangent (of degrees) and
+        squareroot of one <value>; power, the first <value> to the power of the
+        second;
         clamp, a <value> kept from <atleast> up to <atmost>; and compare, a
         <value> and its test (<above>, <below>, <atleast>, <atmost> or <equal>,
         the condition words): 1 when it holds and 0 when not.
@@ -210,7 +212,7 @@
       <xs:element name="subtract" type="subtractType" />
       <xs:element name="multiply" type="multiplyType" />
       <xs:element name="divide" type="divideType" />
-      <xs:element name="remainder" type="remainderType" />
+      <xs:element name="remainder" type="twoOperandType" />
       <xs:element name="smallest" type="extremeType" />
       <xs:element name="largest" type="extremeType" />
       <xs:element name="absolute" type="oneOperandType" />
@@ -221,6 +223,9 @@
       <xs:element name="round" type="oneOperandType" />
       <xs:element name="sine" type="oneOperandType" />
       <xs:element name="cosine" type="oneOperandType" />
+      <xs:element name="tangent" type="oneOperandType" />
+      <xs:element name="squareroot" type="oneOperandType" />
+      <xs:element name="power" type="twoOperandType" />
       <xs:element name="clamp" type="clampType" />
       <xs:element name="compare" type="compareOperationType" />
     </xs:choice>
@@ -241,7 +246,7 @@
       <xs:element name="subtract" type="subtractType" />
       <xs:element name="multiply" type="multiplyType" />
       <xs:element name="divide" type="divideType" />
-      <xs:element name="remainder" type="remainderType" />
+      <xs:element name="remainder" type="twoOperandType" />
       <xs:element name="smallest" type="extremeType" />
       <xs:element name="largest" type="extremeType" />
       <xs:element name="absolute" type="oneOperandType" />
@@ -252,6 +257,9 @@
       <xs:element name="round" type="oneOperandType" />
       <xs:element name="sine" type="oneOperandType" />
       <xs:element name="cosine" type="oneOperandType" />
+      <xs:element name="tangent" type="oneOperandType" />
+      <xs:element name="squareroot" type="oneOperandType" />
+      <xs:element name="power" type="twoOperandType" />
       <xs:element name="clamp" type="clampType" />
       <xs:element name="compare" type="compareOperationType" />
     </xs:choice>
@@ -288,7 +296,7 @@
     </xs:sequence>
   </xs:complexType>
 
-  <xs:complexType name="remainderType">
+  <xs:complexType name="twoOperandType">
     <xs:sequence>
       <xs:element name="value" type="operandType" minOccurs="2" maxOccurs="2" />
     </xs:sequence>

@@ -1038,9 +1038,25 @@ namespace xge
 		if (operation.op == "round") { answer.value = std::round(x); return answer; }
 
 		// Of an angle in degrees, like every angle in a game.
-		if (operation.op == "sine" || operation.op == "cosine")
+		if (operation.op == "sine" || operation.op == "cosine" || operation.op == "tangent")
 		{
-			answer.value = operation.op == "sine" ? sine(x) : cosine(x);
+			answer.value = operation.op == "sine" ? sine(x) : operation.op == "cosine" ? cosine(x) : tangent(x);
+			return answer;
+		}
+
+		if (operation.op == "squareroot")
+		{
+			if (x < 0.0f)
+			{
+				if (loading && !answer.late) { throw std::runtime_error(here + ": the number is below 0"); }
+				if (!loading && warnedPlaces.insert(here).second)
+				{
+					std::cerr << "warning: " << here << ": the number is below 0; using 0 for the answer" << std::endl;
+				}
+				answer.value = 0.0f;
+				return answer;
+			}
+			answer.value = std::sqrt(x);
 			return answer;
 		}
 
@@ -1063,7 +1079,7 @@ namespace xge
 				if (loading && !operand.late) { throw std::runtime_error(here + ": the divisor is 0"); }
 
 				// Late while loading: not known yet, so nothing to say; it is worked out again.
-				if (!loading && warnedDivisions.insert(here).second)
+				if (!loading && warnedPlaces.insert(here).second)
 				{
 					std::cerr << "warning: " << here << ": the divisor is 0; using 0 for the answer" << std::endl;
 				}
@@ -1076,6 +1092,8 @@ namespace xge
 			else if (operation.op == "subtract") { answer.value -= operand.value; }
 			else if (operation.op == "multiply") { answer.value *= operand.value; }
 			else if (operation.op == "divide") { answer.value /= operand.value; }
+			// The first to the power of the second; a whole power of a number below 0 too.
+			else if (operation.op == "power") { answer.value = std::pow(answer.value, operand.value); }
 			// What is left over, from 0 up to the divisor (-1 of 4 leaves 3), so it wraps.
 			else if (operation.op == "remainder") { answer.value -= operand.value * std::floor(answer.value / operand.value); }
 			// A <compare>, by its test (the second operand's role): 1 when it holds, 0 when not.

@@ -184,7 +184,9 @@ An operation is written straight in a value. Its operands are `<value>`s, each a
 | `<smallest>`, `<largest>` | two or more `<value>`s | the smallest, the largest |
 | `<absolute>`, `<negate>`, `<sign>` | one `<value>` | without its sign; turned over; -1, 0 or 1 |
 | `<floor>`, `<ceiling>`, `<round>` | one `<value>` | down, up, nearest (a half away from 0) |
-| `<sine>`, `<cosine>` | one `<value>` | of an angle in degrees |
+| `<sine>`, `<cosine>`, `<tangent>` | one `<value>` | of an angle in degrees |
+| `<squareroot>` | one `<value>` | the number that, times itself, gives it |
+| `<power>` | two `<value>`s | the first to the power of the second |
 | `<clamp>` | `<value>`, `<atleast>`, `<atmost>` | the value kept between the two |
 | `<compare>` | `<value>`, then one of `<above>`, `<below>`, `<atleast>`, `<atmost>`, `<equal>` | 1 if it passes, else 0 |
 
@@ -192,6 +194,8 @@ An operation is written straight in a value. Its operands are `<value>`s, each a
 - The first value is combined with each of the others in turn: `a - b - c` is one `<subtract>` of three `<value>`s.
 - `<compare>` uses a [condition's test words](states.md#conditions). Crumbs' cats chase for ever from wave four: `20 + 100000 ×` a `<compare><value>mode.waves</value><atleast>4</atleast></compare>`.
 - **Dividing by 0** in a `<divide>`. A divisor certainly 0 at load stops the load, naming the `<divide>`. One that is 0 only because it is not known yet (another object's variable) gives 0, and a position or interval made from it is worked out again later. While running, it gives 0 and one warning per place.
+- **A square root of a number below 0** stops the load when the number is known then, and otherwise gives 0 and one warning per place, like a divisor of 0.
+- **A whole number at random** is a `<floor>` of a `<random>` one past the top: `<floor><value><random><min>1</min><max>7</max></random></value></floor>` is a die. Something one time in ten is a `<compare>` of a `<random>` from 0 to 10 `<below>` 1 (Doubles' 4).
 - **Too big a number.** A value that comes out as infinity or not a number at load (`1e30 * 1e30`) stops the load.
 
 ## Names

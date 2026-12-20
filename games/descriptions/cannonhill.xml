@@ -4,7 +4,8 @@
 <!-- date: Oct 31, 2026 -->
 
 <!--
-  Cannon Hill: an original artillery duel for two players at one keyboard.
+  Cannon Hill: an original artillery duel, against the computer or for
+  two players at one keyboard.
   Two cannons face each other over a hill. Players take turns: raise or
   lower the barrel, hold Space to build up the charge and let go to fire.
   The wind changes every shot. A shell that lands blows a crater in the
@@ -12,7 +13,8 @@
   three points wins.
 
   W and S or Up and Down raise and lower the barrel, Space held then let go
-  fires, Pause pauses, 1 starts, Space plays again.
+  fires, Pause pauses, 1 plays the computer, 2 two players, Space plays
+  again.
 
   It is the game the second stage of tables and tracks was made for:
   * The hill is one <polygon>: its corners, filled. Its collisions are by
@@ -36,6 +38,12 @@
     distance= condition.
   * The three fields are scenes; each point won puts the next one back as
     it was, its hill whole, and goes there.
+  * The computer plays seat 2 by holding its keys, as a person would: it
+    raises or lowers the barrel to an angle it picked, then holds Space
+    until the charge is the one that lands on the other cannon in still
+    air, worked out from the shot's two equations (`want`, with a
+    <tangent>, a <power> and a <squareroot>), give or take a little. It
+    does not read the wind.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
@@ -254,16 +262,17 @@
           <padding><y>46</y></padding>
           <sprite><text style="help" /></sprite>
           <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
-          <row number="1"><sprite><text><content>two players take turns: land a shell by the other cannon, first to three</content></text></sprite></row>
+          <row number="1"><sprite><text><content>take turns: land a shell by the other cannon, first to three</content></text></sprite></row>
           <row number="2"><sprite><text><content>w and s or up and down aim, hold spacebar and let go to fire; mind the wind</content><color>lightgrey</color></text></sprite></row>
         </group>
         <object name="start">
-          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <sprite><text style="prompt"><content>1 plays the computer, 2 two players</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>110</offset></centered></y></position>
         </object>
       </objects>
       <inputs>
-        <input><button>num1</button><button>numpad1</button><button>num2</button><button>numpad2</button><people>2</people><push state="playing" /></input>
+        <input><button>num1</button><button>numpad1</button><people>1</people><push state="playing" /></input>
+        <input><button>num2</button><button>numpad2</button><people>2</people><push state="playing" /></input>
       </inputs>
       <timers>
         <timer><after>10</after><demo /></timer>
@@ -346,6 +355,57 @@
             <variables>
               <variable name="level">270</variable>
               <variable name="side">-1</variable>
+              <!-- the computer's: the angle it aims at, and how far off its charge is, both new each turn -->
+              <variable name="aim"><random><min>58</min><max>70</max></random></variable>
+              <variable name="miss"><random><min>0.96</min><max>1.04</max></random></variable>
+              <!-- from the barrel's tip to the other cannon's middle: across (to the left) and up -->
+              <variable name="across" update="live">
+                <subtract>
+                  <value><add><value>barrel2.x</value><value><divide><value>barrel2.width</value><value>2</value></divide></value><value>barrel2.tipx</value></add></value>
+                  <value><add><value>cannon1.x</value><value><divide><value>cannon1.width</value><value>2</value></divide></value></add></value>
+                </subtract>
+              </variable>
+              <variable name="up" update="live">
+                <subtract>
+                  <value><add><value>barrel2.y</value><value><divide><value>barrel2.height</value><value>2</value></divide></value><value>barrel2.tipy</value></add></value>
+                  <value><add><value>cannon1.y</value><value><divide><value>cannon1.height</value><value>2</value></divide></value></add></value>
+                </subtract>
+              </variable>
+              <!-- the charge that lands there in still air, fired at this elevation:
+                   speed squared = gravity * across squared / (2 * cosine squared * (across * tangent - up)) -->
+              <variable name="want" update="live">
+                <multiply>
+                  <value>barrel2.miss</value>
+                  <value>
+                    <divide>
+                      <value>
+                        <squareroot>
+                          <value>
+                            <divide>
+                              <value><multiply><value>gravity</value><value><power><value>barrel2.across</value><value>2</value></power></value></multiply></value>
+                              <value>
+                                <multiply>
+                                  <value>2</value>
+                                  <value><power><value><cosine><value>barrel2.elevation</value></cosine></value><value>2</value></power></value>
+                                  <value>
+                                    <largest>
+                                      <value><subtract><value><multiply><value>barrel2.across</value><value><tangent><value>barrel2.elevation</value></tangent></value></multiply></value><value>barrel2.up</value></subtract></value>
+                                      <value>1</value>
+                                    </largest>
+                                  </value>
+                                </multiply>
+                              </value>
+                            </divide>
+                          </value>
+                        </squareroot>
+                      </value>
+                      <value>speed</value>
+                    </divide>
+                  </value>
+                </multiply>
+              </variable>
+              <!-- how far the elevation is from the angle aimed at -->
+              <variable name="off" update="live"><subtract><value>barrel2.elevation</value><value>barrel2.aim</value></subtract></variable>
             </variables>
           </member>
         </group>
@@ -544,11 +604,27 @@
         <condition object="table" sprite="done">
           <condition object="blast"><remaining>0</remaining>
             <set variable="table.wind"><round><value><random><min>-5</min><max>5</max></random></value></round></set>
+            <set variable="barrel2.aim"><random><min>58</min><max>70</max></random></set>
+            <set variable="barrel2.miss"><random><min>0.96</min><max>1.04</max></random></set>
             <become object="table" sprite="aiming" />
             <pass object="barrels" />
           </condition>
         </condition>
       </conditions>
+      <!-- the computer, on its turn while aiming: the barrel to its angle, then the charge held to what it wants, let go -->
+      <computer seat="2">
+        <condition object="barrel2" variable="turn"><equal>1</equal>
+          <condition object="table" sprite="aiming">
+            <condition object="barrel2" variable="off"><below>-1</below><hold button="w" /></condition>
+            <condition object="barrel2" variable="off"><above>1</above><hold button="s" /></condition>
+            <condition object="barrel2" variable="off"><atleast>-1</atleast>
+              <condition object="barrel2" variable="off"><atmost>1</atmost>
+                <condition object="barrel2" variable="power"><below>barrel2.want</below><hold button="space" /></condition>
+              </condition>
+            </condition>
+          </condition>
+        </condition>
+      </computer>
     </state>
 
     <!-- a point won: who won it, for a moment, over the field -->
@@ -654,8 +730,8 @@
   <demo>
     <seed>53536827</seed>
     <seconds>30</seconds>
-    <press button="num1">0.5</press>
-    <release button="num1">0.567</release>
+    <press button="num2">0.5</press>
+    <release button="num2">0.567</release>
     <press button="space">0.7</press>
     <release button="space">0.75</release>
     <press button="space">2.783</press>

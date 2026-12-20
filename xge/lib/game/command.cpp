@@ -131,6 +131,9 @@ namespace xge
 			{ "round", "value", "value", 0, "round", 1, 1 },
 			{ "sine", "value", "value", 0, "sine", 1, 1 },
 			{ "cosine", "value", "value", 0, "cosine", 1, 1 },
+			{ "tangent", "value", "value", 0, "tangent", 1, 1 },
+			{ "squareroot", "value", "value", 0, "squareroot", 1, 1 },
+			{ "power", "value", "value", 0, "power", 2, 2 },
 			{ "clamp", "value", "atleast", 0, "clamp", 3, 3, "atmost" },
 			// A <value> and a test of it, the same words as a condition's: 1 or 0.
 			{ "compare", "value", "test", 0, "compare", 2, 2, nullptr, true },

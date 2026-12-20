@@ -218,8 +218,25 @@ TEST_CASE("sign, ceiling, sine and cosine, the last two of degrees", "[formulas]
 	CHECK(xOf("<cosine><value>0</value></cosine>") == 1.0f);
 
 	CHECK_THROWS_WITH(Loaded(gameXml("<sine><value>1</value><value>2</value></sine>")), ContainsSubstring("game/states/objects/object/position/x/sine: unexpected element <value>"));
-	CHECK_THROWS_WITH(Loaded(gameXml("<tangent><value>1</value></tangent>")),
-		ContainsSubstring("game/states/objects/object/position/x: unexpected element <tangent>"));
+	CHECK_THROWS_WITH(Loaded(gameXml("<cosecant><value>1</value></cosecant>")),
+		ContainsSubstring("game/states/objects/object/position/x: unexpected element <cosecant>"));
+}
+
+TEST_CASE("tangent of degrees, squareroot and power", "[formulas]")
+{
+	CHECK(std::fabs(xOf("<tangent><value>45</value></tangent>") - 1.0f) < 1e-6f);
+	CHECK(std::fabs(xOf("<tangent><value>-45</value></tangent>") + 1.0f) < 1e-6f);
+	CHECK(xOf("<tangent><value>0</value></tangent>") == 0.0f);
+	CHECK(xOf("<squareroot><value>w</value></squareroot>", kVariables) == 10.0f);
+	CHECK(xOf("<squareroot><value>2.25</value></squareroot>") == 1.5f);
+	CHECK(xOf("<power><value>2</value><value>10</value></power>") == 1024.0f);
+	CHECK(xOf("<power><value>w</value><value>0.5</value></power>", kVariables) == 10.0f);
+	CHECK(xOf("<power><value>-2</value><value>3</value></power>") == -8.0f);
+	CHECK(xOf("<power><value>4</value><value>-1</value></power>") == 0.25f);
+
+	CHECK_THROWS_WITH(Loaded(gameXml("<squareroot><value>-4</value></squareroot>")), ContainsSubstring("<squareroot>: the number is below 0"));
+	CHECK_THROWS_WITH(Loaded(gameXml("<power><value>0</value><value>-1</value></power>")), ContainsSubstring("comes out as infinity"));
+	CHECK_THROWS_WITH(Loaded(gameXml("<power><value>2</value></power>")), ContainsSubstring("game/states/objects/object/position/x/power: expected <value> but the element ends"));
 }
 
 TEST_CASE("negate, floor, round and remainder", "[formulas]")

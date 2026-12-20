@@ -25,13 +25,17 @@ namespace xge
 	// so a platform can be jumped up through and walked past, and nothing
 	// lands while it climbs. Touching by pixels, the top is where the drawn
 	// pixels meet (a hill's slope, a crater's floor), not the picture's box:
-	// it is lifted out by as deep as it went in.
+	// coming down onto pixels facing up, it is lifted out by as deep as it
+	// went in.
 	static void landOnto(Object& object, const Drive* drive, const Object& other, const Touch& touch)
 	{
 		const bool byPixels = object.kind->collisionData.type == CollisionType::Pixel || other.kind->collisionData.type == CollisionType::Pixel;
 		if (byPixels)
 		{
-			if (touch.edge != Edge::Bottom || object.footing.climbing || object.velocity.y < 0.0f) { return; }
+			// By the way the pixels face, not the box's edge: inside a hill's
+			// box, the nearest side of the box says nothing.
+			constexpr float kFacingUp = -0.5f;
+			if (touch.normal.y > kFacingUp || object.footing.climbing || object.velocity.y < 0.0f) { return; }
 			object.position.y -= touch.depth;
 			object.velocity.y = 0.0f;
 		}

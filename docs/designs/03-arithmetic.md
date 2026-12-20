@@ -26,7 +26,8 @@ Arithmetic (`window.width.center - ball.radius`) was the last thing hidden from 
 - **One form, not two.** A flat `<equation>` of steps (three-address code) was built beside it, then dropped: two structured spellings of one thing are one too many, and its operands as attributes broke the format's rule.
 - **`<smallest>`, `<largest>`, `<absolute>`, `<clamp>`;** clamp reuses the condition words (`<atleast>`, `<atmost>`). Rejected: `<min>`/`<max>`, which already mean a `<random>`'s ends.
 - **`<compare>`** gives 1 or 0: `<compare><value>mode.waves</value><atleast>4</atleast></compare>`, the condition words again, so there is one comparing vocabulary and the test says which side is which. Rejected: five two-operand comparisons (which side?), a test as an empty tag between bare operands (mixed content the schema cannot check), an `<if>` (multiplying by 1 or 0 says it).
-- Also `<sign>`, `<ceiling>`, `<floor>`, `<round>`, `<negate>`, `<sine>` and `<cosine>` in degrees (so no `pi`), `<remainder>` from 0 up to the divisor so a count wraps.
+- Also `<sign>`, `<ceiling>`, `<floor>`, `<round>`, `<negate>`, `<sine>`, `<cosine>` and `<tangent>` in degrees (so no `pi`), `<remainder>` from 0 up to the divisor so a count wraps, `<squareroot>` and `<power>` (first to the second), added when Cannon Hill's computer worked out its charge from the shot's equations.
+- **No whole-number `<random>`:** a `<floor>` of a `<random>` one past the top is one already, and a chance is a `<compare>` of one, so a new word would say nothing new.
 - Rejected on the way: operators as empty tags (`<divide>a<by/>b</divide>`), output names per operation, dotted outputs written into an object.
 
 ## The text cut down

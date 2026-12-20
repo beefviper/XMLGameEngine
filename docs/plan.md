@@ -197,7 +197,6 @@ Not ordered and not decided. Each item points at the design file that holds the 
 ### Language and engine
 
 - **Win and lose as built-in words** (the author: wait). The shipped games share a title, play, over wrapper for convenience; it is not part of every game, so it may never need words of its own.
-- **Values** ([arithmetic](designs/03-arithmetic.md)): tangent, square root, power, a whole-number `random`, when a game needs one.
 - **Conditions** ([states-and-conditions](designs/07-states-and-conditions.md)): object-level conditions; a total or distance inside a value; comparing each object of a class with its own other variable; all players' scores at once; place numbers in a best table; a settings vocabulary; "no legal move" as a loss in action games.
 - **Demos** ([states-and-conditions](designs/07-states-and-conditions.md), [time](designs/29-time.md)): recording the mouse and pads; following game-level `<random>`s; noticing an older recording; a demo driving the step itself so it replays exactly at any rate; whether a window with no `<framerate>` follows the screen.
 - **Spawning and timers** ([pools-and-enemies](designs/10-pools-and-enemies.md)): only the front one of a column firing; timers whose numbers follow variables; a `<send>` after a `<spawn>` in one list ([lists](designs/15-lists.md)).
@@ -206,7 +205,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 - **Steering** ([chase-and-paths](designs/24-chase-and-paths.md)): leading a target, curved path legs.
 - **Platforms** ([platforming](designs/23-platforming.md)): air control; Scaffold's tyres choosing ladders by where the builder is, not by luck.
 - **Cells** ([groups](designs/06-groups.md#cells)): gliding between cells; Quadfall hold, lock delay, drop shadow, row scoring; Bead Drop chain scoring.
-- **Cell puzzles** ([cell-puzzles](designs/28-cell-puzzles.md)): undo of despawned copies; a weighted spawn (Doubles' one 4 in ten); more rooms for Crates and a best per room.
+- **Cell puzzles** ([cell-puzzles](designs/28-cell-puzzles.md)): undo of despawned copies; more rooms for Crates and a best per room.
 - **Board games** ([board-games](designs/26-board-games.md)): a stronger Dots and Boxes (chains) and Reversi (corners, mobility); `<onto>` for Checkers' and Reversi's cursors; draws by repetition or forty quiet moves; Backgammon's computer doubling and looking a roll deeper; Halma.
 - **Cards** ([cards](designs/27-cards.md)): `<picked>` and `<starts>` in more forms; a trick following any variable; named values in rows; a held `<send>` checked at load; a pass when nothing goes; Hold'em with more players, no-limit, side pots, blinds; Blackjack doubling, splits, insurance, a shoe; Hearts' passing chosen by everyone at once rather than in turn; nil bids; laying off in Gin Rummy; Klondike's three-card deal, undo, automatic finish; TriPeaks and Golf.
 - **Pictures** ([pictures](designs/30-pictures.md), [animation-and-looks](designs/31-animation-and-looks.md)): decals, a hole the shape of a bitmap, pixels turned with a picture for touching.
@@ -238,7 +237,7 @@ What only eyes, ears or MSVC can check. Whoever lands a change that needs one ad
 - **Backgammon:** the stacks read well, the cursor frames a point, and a hit checker shows on the bar; the computer's turn is easy to follow.
 - **Five Dice:** the dice read well at their size, kept dice turn gold, the card's offers are easy to follow, and the two columns and the computer's turn read well.
 - **Demos:** a title left ten seconds plays its game like a person would, in a window, and any key brings the title back.
-- **Cannon Hill and Putt Park:** a cannon sits still on its hill (it rests within a quarter pixel) and drops into a crater dug under it; Putt Park's cup feels fair, a firm putt running across it.
+- **Cannon Hill and Putt Park:** a cannon sits still on its hill (it rests within a quarter pixel) and drops into a crater dug under it; the computer (title 1) lands near you in still air and misses by the wind; Putt Park's cup feels fair, a firm putt running across it.
 - **Computer pacing:** Five Dice's computer (a 0.8 s beat between keys, 0.25 s down the card) and Hold'em's (0.9 s) feel like a person playing.
 - **F11 on each window library:** the whole screen and back, the game fitted with bars, the mouse still right, on SFML, SDL2, raylib, OpenGL, Vulkan, the four Direct3Ds (Win32's part written blind), and xgegui. Under Xvfb only SFML could be seen to change.
 - **The schema's documentation in an editor, not urgent:** hovering a tag in VS Code with the XML extension shows its sentence.

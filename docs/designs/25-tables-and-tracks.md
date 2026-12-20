@@ -33,7 +33,7 @@
 ## The games
 
 - **Putt Park:** six holes as scenes. Space held adds power, let go strikes, both `from="ready"` so a rolling ball cannot be struck. A condition stops the ball under 0.08 a frame. The cup takes a ball only below a speed (`drops`) and once its middle is over the hole: the cup's `<hitbox>` is the hole less the ball's radius, so a fast or grazing ball runs on. Open: sand and water, a best round.
-- **Cannon Hill:** hills are a `<polygon>` (lines have no fill; a bitmap hill is a page of stairs), cut by the existing `<hole>`.
+- **Cannon Hill:** hills are a `<polygon>` (lines have no fill; a bitmap hill is a page of stairs), cut by the existing `<hole>`. A cannon `<land>`s by the way the pixels under it face, since inside a hill's box the box's nearest side says nothing. Its computer holds seat 2's keys like a person, to an angle it picked and the charge the shot's equations give in still air; it does not read the wind, which is the person's edge.
   - Wind is a spawn's `<acceleration>`, so each shell keeps its turn's wind; a `<pull>` was rejected (a pull is toward a place).
   - The barrels are a players group (`<group name="barrels" from="barrel">` with `<turns sprite="idle">`), since both play on one field; where a shot is stays the table's look.
   - One barrel piece serves both sides by `heading = level - side * elevation`.

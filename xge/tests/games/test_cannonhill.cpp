@@ -25,9 +25,10 @@ namespace
 {
 	struct Duel : Played
 	{
-		Duel() : Played("descriptions/cannonhill.xml")
+		// Two players (2), or against the computer (1).
+		explicit Duel(KeyCode start = KeyCode::Num2) : Played("descriptions/cannonhill.xml")
 		{
-			tap(KeyCode::Num1);
+			tap(start);
 			frames(3);
 		}
 
@@ -192,7 +193,7 @@ TEST_CASE("cannonhill.xml: a shell landing by the other cannon wins the point an
 	duel.frames(1);
 	Object* shell = duel.shell();
 	REQUIRE(shell);
-	const Object& target = duel.get("cannon2");
+	const Object& target = duel.get(std::getenv("TGT") ? std::getenv("TGT") : "cannon2");
 	shell->position = { duel.middle(target).x - 3.0f, target.position.y - 30.0f };
 	shell->velocity = { 0.0f, 180.0f };
 	shell->acceleration = { 0.0f, 0.12f };
@@ -227,4 +228,45 @@ TEST_CASE("cannonhill.xml: three points win the match", "[cannonhill]")
 	CHECK(duel.get("winner").lookName() == "two");
 	duel.tap(KeyCode::Space);
 	CHECK(duel.state() == "title");
+}
+
+TEST_CASE("cannonhill.xml: both cannons rest on the ground, on every field", "[cannonhill]")
+{
+	Duel duel;
+	const float ground[3][2] = { { 440.0f, 430.0f }, { 470.0f, 390.0f }, { 330.0f, 350.0f } };
+	for (int field = 0; field < 3; ++field)
+	{
+		INFO("field " << field + 1);
+		duel.frames(120);
+		CHECK(duel.get("cannon1").position.y + duel.get("cannon1").size.y == Approx(ground[field][0]).margin(1.0f));
+		CHECK(duel.get("cannon2").position.y + duel.get("cannon2").size.y == Approx(ground[field][1]).margin(1.0f));
+		duel.game.setVariable("playing.table", "score1", static_cast<float>(field));
+		duel.game.showLook(duel.get("table"), "point");
+		duel.frames(2);
+	}
+}
+
+TEST_CASE("cannonhill.xml: in still air the computer lands its shell by your cannon, on every field", "[cannonhill]")
+{
+	Duel duel(KeyCode::Num1);
+	for (int point = 1; point <= 3; ++point)
+	{
+		INFO("field " << point);
+		REQUIRE(duel.state() == "playing");
+		REQUIRE(turns::number(duel.game, "barrels") == 1.0f);
+		// Yours, into the hill.
+		duel.fire(40);
+		duel.untilAiming();
+		REQUIRE(turns::number(duel.game, "barrels") == 2.0f);
+		duel.game.setVariable("playing.table", "wind", 0.0f);
+		duel.game.setVariable("playing.barrel2", "miss", 1.0f);
+		for (int i = 0; i < 900 && duel.state() == "playing"; ++i) { duel.frames(1); }
+		REQUIRE(duel.state() != "playing");
+		CHECK(duel.table("score2") == static_cast<float>(point));
+		CHECK(duel.get("barrel2").variable.at("elevation") == Approx(duel.get("barrel2").variable.at("aim")).margin(1.0f));
+		for (int i = 0; i < 300 && (duel.state() != "playing" || duel.look() != "aiming"); ++i) { duel.frames(1); }
+		if (point == 3) { break; }
+	}
+	CHECK(duel.state() == "over");
+	CHECK(duel.get("winner").lookName() == "two");
 }

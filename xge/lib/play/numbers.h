@@ -10,7 +10,7 @@
 namespace xge
 {
 	// The operations of one number a game's values are written with
-	// (<sign>, <sine>, <cosine>), as load/expr works them out for a game
+	// (<sign>, <sine>, <cosine>, <tangent>), as load/expr works them out for a game
 	// file.
 
 	// <sign>: 1 above 0, -1 below, 0 at 0.
@@ -29,4 +29,7 @@ namespace xge
 	// <sine> and <cosine> of an angle in degrees.
 	inline float sine(float degrees) noexcept { return std::sin(radiansOf(degrees)); }
 	inline float cosine(float degrees) noexcept { return std::cos(radiansOf(degrees)); }
+
+	// <tangent> of an angle in degrees: how far up for one across.
+	inline float tangent(float degrees) noexcept { return std::tan(radiansOf(degrees)); }
 }

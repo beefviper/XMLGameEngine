@@ -174,7 +174,7 @@ namespace xge
 		// liveNumbers (reading 0), since they are worked out again when the
 		// command runs.
 		bool commandValues{ false };
-		std::set<std::string> warnedDivisions;
+		std::set<std::string> warnedPlaces;
 
 		// The object whose rules, timers and actions are being made: a
 		// command of theirs that says self is made as it runs (CmdLive), for
