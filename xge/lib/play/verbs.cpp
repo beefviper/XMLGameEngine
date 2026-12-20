@@ -34,7 +34,7 @@ namespace xge
 	//   frame or two ago and its pull points between the two (wedged in a
 	//   corner), it comes to rest: still, and not pulled, until something
 	//   moves it or what it rests on moves (applyAcceleration).
-	void rub(Object& mover, Object::Rest* rest, const Object& surface, const Vector2f& out, const Vector2f& surfaceAt, const Vector2f& before, float settle)
+	void rub(Object& mover, Object::Rest* rest, const Object& surface, const Vector2f& out, const Vector2f& surfaceAt, const Vector2f& before, float settle, float step)
 	{
 		if (!rest || !(mover.motion.friction > 0.0f)) { return; }
 
@@ -51,8 +51,8 @@ namespace xge
 
 		if (!(-dotOf(cameIn, out) < settle)) { return; }
 
-		// Settled on another within the last two sixtieths of a second.
-		const bool another = rest->settledAge <= 2.0f / 60.0f + kTimeSlack && dotOf(rest->settledNormal, out) < 0.95f;
+		// Settled on another within the last two frames (and two sixtieths).
+		const bool another = rest->settledAge <= 2.0f * std::max(1.0f / 60.0f, step) + kTimeSlack && dotOf(rest->settledNormal, out) < 0.95f;
 		const Vector2f other = rest->settledNormal;
 		const Object::Support otherSupport = rest->settledOn;
 		const Object::Support support{ surface.name, surface.position, surface.heading };

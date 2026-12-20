@@ -6,7 +6,8 @@
 // Catch2 tests for pinball.xml: the ball waits on the plunger, Space held
 // pulls it back and let go shoots the ball up the lane, a flipper sends a
 // ball coming down onto it back up the table, bumpers and lanes score, and
-// a ball down the drain costs one of three.
+// a ball down the drain costs one of three. A ball comes to rest at ten
+// frames a second as at sixty.
 
 #include "played.h"
 
@@ -32,6 +33,12 @@ namespace
 		Object& ball() { return get("ball"); }
 		float table(const char* name) { return get("table").variable.at(name); }
 		Vector2f middle(const Object& object) { return object.position + object.size * 0.5f; }
+
+		// count frames, each a tenth of a second: a slow computer's.
+		void tenths(int count)
+		{
+			for (int i = 0; i < count; ++i) { engine.input(); engine.update(0.1f); }
+		}
 
 		// The ball's middle put at x, y, going by vx, vy.
 		void put(float x, float y, float vx, float vy)
@@ -182,4 +189,21 @@ TEST_CASE("pinball.xml: a ball caught on a raised flipper rolls down to the hing
 	table.engine.handleKeyPressed(KeyCode::A);
 	table.frames(8);
 	CHECK(table.ball().velocity.y < -480.0f);
+}
+
+TEST_CASE("pinball.xml: at ten frames a second, a ball on a raised flipper still comes to rest", "[pinball]")
+{
+	Table table;
+	table.engine.handleKeyPressed(KeyCode::A);
+	table.tenths(2);
+	table.put(185.0f, 500.0f, 0.0f, 0.0f);
+	table.tenths(40);
+	REQUIRE(table.game.parts().rests.get(table.ball().id).resting);
+	const Vector2f settled = table.ball().position;
+	CHECK(table.middle(table.ball()).x < 155.0f);
+	for (int i = 0; i < 20; ++i)
+	{
+		table.tenths(1);
+		CHECK(table.ball().position == settled);
+	}
 }

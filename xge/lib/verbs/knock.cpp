@@ -36,7 +36,7 @@ namespace xge
 	// Both with a mass (see knockedApart); `touch` is the object's own view
 	// of it. Two that went into each other are put apart along the touch,
 	// the lighter moved more.
-	static void knockApart(Parts& parts, Object& object, Object& other, const Touch& touch, float bounce)
+	static void knockApart(Parts& parts, Object& object, Object& other, const Touch& touch, float bounce, float step)
 	{
 		// Each one's speed at the point they touch: a thing turning about
 		// its pivot (a flipper swinging) moves faster the further out the
@@ -45,8 +45,8 @@ namespace xge
 		const Vector2f objectAt = object.velocityAt(touch.point);
 		const Vector2f otherAt = other.velocityAt(touch.point);
 		// Against one that does not move, the one that does settles on it.
-		const float settle = other.motion.mass <= 0.0f ? settleSpeed(object.acceleration, way)
-			: object.motion.mass <= 0.0f ? settleSpeed(other.acceleration, way * -1.0f) : 0.0f;
+		const float settle = other.motion.mass <= 0.0f ? settleSpeed(object.acceleration, way, step)
+			: object.motion.mass <= 0.0f ? settleSpeed(other.acceleration, way * -1.0f, step) : 0.0f;
 		const std::optional<Knocked> after = knockedApart(objectAt, object.motion.mass, otherAt, other.motion.mass, way, bounce, settle);
 
 		// Gone into each other: apart again, each by its share, whether or not
@@ -70,8 +70,8 @@ namespace xge
 		other.velocity += after->second - otherAt;
 
 		// One against something that does not move: its friction.
-		if (other.motion.mass <= 0.0f && object.motion.mass > 0.0f) { rub(object, parts.rests.find(object.id), other, touch.normal, otherAt, objectWas, settle); }
-		else if (object.motion.mass <= 0.0f && other.motion.mass > 0.0f) { rub(other, parts.rests.find(other.id), object, way, objectAt, otherWas, settle); }
+		if (other.motion.mass <= 0.0f && object.motion.mass > 0.0f) { rub(object, parts.rests.find(object.id), other, touch.normal, otherAt, objectWas, settle, step); }
+		else if (object.motion.mass <= 0.0f && other.motion.mass > 0.0f) { rub(other, parts.rests.find(other.id), object, way, objectAt, otherWas, settle, step); }
 	}
 
 	// <knock>: see CmdKnock. Into a thing with no mass, through it, to
@@ -80,7 +80,7 @@ namespace xge
 	{
 		if (other.motion.mass > 0.0f)
 		{
-			knockApart(game.parts(), object, other, touch, bounce);
+			knockApart(game.parts(), object, other, touch, bounce, game.stepTime());
 			return;
 		}
 

@@ -220,7 +220,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 - Void Drift: the hunters' shots cracking shards. Touchdown: a hard landing that costs less than a wreck.
 - Crumbs: the later levels' schedules, other treats. Three Keys: a thief that moves things, a third troll, more rooms. Mossworm: more creatures in the bed.
 - Putt Park: a cup that takes only a slow ball wholly over it. Cannon Hill: cannons falling into craters.
-- Pinball at 10 frames a second (the author): the ball never fully settles, and once a flipper went on turning on the game over screen.
+- Pinball at 10 frames a second (the author): once a flipper went on turning on the game over screen (not seen again; the ball now settles).
 
 ### The project
 

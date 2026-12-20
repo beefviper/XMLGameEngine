@@ -42,12 +42,12 @@ namespace xge
 	static void bounceOff(Game& game, Object& object, const Object& other, const Touch& touch, float share)
 	{
 		const Vector2f way = touch.normal * -1.0f;
-		const float settle = settleSpeed(object.acceleration, way);
+		const float settle = settleSpeed(object.acceleration, way, game.stepTime());
 		const Vector2f was = object.velocity;
 		if (const std::optional<Knocked> after = knockedApart(object.velocity, 1.0f, Vector2f{}, 0.0f, way, share, settle))
 		{
 			object.velocity = after->first;
-			rub(object, game.parts().rests.find(object.id), other, touch.normal, Vector2f{}, was, settle);
+			rub(object, game.parts().rests.find(object.id), other, touch.normal, Vector2f{}, was, settle, game.stepTime());
 		}
 	}
 
