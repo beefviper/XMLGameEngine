@@ -66,9 +66,11 @@
   </keeps>
   <states>
     <objects>
-      <!-- how well the computer plays, kept: 0 easy, 1 smart -->
+      <!-- how well the computer plays, kept: its look names the computer -->
       <object name="options">
-        <variables><variable name="smart">1</variable></variables>
+        <sprite name="smart"><text style="help"><content>a d: the computer plays smart</content></text></sprite>
+        <sprite name="easy"><text style="help"><content>a d: the computer plays easy</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>10</offset></centered></y></position>
       </object>
       <!-- how many play; marks put; 1 once a line is made -->
       <object name="match">
@@ -99,20 +101,19 @@
           <row number="1"><sprite><text><content>you play x, and go first</content></text></sprite></row>
           <row number="2"><sprite><text><content>w a s d or the arrows move, spacebar or a click marks, pause key pauses</content></text></sprite></row>
         </group>
-        <object name="level">
-          <sprite><text style="help"><content>a d: the computer plays </content><choose><by>options.smart</by><word>easy</word><word>smart</word></choose></text></sprite>
-          <position><x><centered /></x><y><centered><offset>10</offset></centered></y></position>
-        </object>
         <object name="start">
           <sprite><text style="prompt"><content>1 player against the computer, 2 for two players</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>170</offset></centered></y></position>
         </object>
       </objects>
+      <shows>
+        <show object="options" />
+      </shows>
       <inputs>
         <input><button>num1</button><button>numpad1</button><button>pad1.start</button><people>1</people><push state="playing" /></input>
         <input><button>num2</button><button>numpad2</button><people>2</people><push state="playing" /></input>
-        <input><button>a</button><button>left</button><set variable="options.smart">0</set></input>
-        <input><button>d</button><button>right</button><set variable="options.smart">1</set></input>
+        <input><button>a</button><button>left</button><become object="options" sprite="easy" /></input>
+        <input><button>d</button><button>right</button><become object="options" sprite="smart" /></input>
       </inputs>
     </state>
     <state name="playing">
@@ -228,15 +229,11 @@
           <push state="over" />
         </condition>
       </conditions>
-      <!-- against the computer, O's move: easy looks one ahead, smart to the end -->
+      <!-- against the computer, O's move as the title's choice looks: easy
+           looks one ahead, smart to the end -->
       <computer seat="2">
         <condition object="noughts" variable="turn"><equal>1</equal>
-          <condition object="options" variable="smart"><equal>0</equal>
-            <think object="cursor" button="space" computer="easy" />
-          </condition>
-          <condition object="options" variable="smart"><equal>1</equal>
-            <think object="cursor" button="space" computer="smart" />
-          </condition>
+          <think object="cursor" button="space" by="options" />
         </condition>
       </computer>
     </state>

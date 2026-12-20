@@ -422,6 +422,20 @@ A `<think computer="fox">` plays as the `<computer name="fox">` of the game's to
 - **`<lookahead>`**: `<depth>`, moves looked ahead on a board (1 to 9, 4 when left out); `<seconds>`, how far on a computer [looking ahead](#looking-ahead) tries each plan (above 0, at most 10; 2 when left out).
 - **`<manner>`**: `<pause>` seconds before it starts (less the time spent thinking, 0.7), `<pace>` seconds a step of the picker (0.15; looking ahead, how often it chooses again, 0.2), `<beat>` seconds on the last cell before the press (0.35), and `<slip>`, the chance (0 to 1) that it takes a move a step worse than its best (0). A card player waits its pause when its turn comes and its beat on the card it points at before playing it (half a second each when left out).
 - **`from=`** starts a computer as a copy of one written before it: what it writes changes that part only (a measure, a worth, the depth, one of the manner, its rules).
+- **`<think by="options">`** in place of `computer=` plays as the computer named by the look `options` shows, so a level is chosen on the title with a `<become>` and kept with the object. Each of the object's looks that names a computer is a `<think computer>` under a test of that look, worked out at load; one naming a computer looking ahead in `<seconds>` stops the load.
+
+```xml
+<object name="options">                     <!-- kept; shown on the title -->
+  <sprite name="smart"><text><content>a d: the computer plays smart</content></text></sprite>
+  <sprite name="easy"><text><content>a d: the computer plays easy</content></text></sprite>
+</object>
+<input button="a"><become object="options" sprite="easy" /></input>
+<computer seat="2">
+  <condition object="noughts" variable="turn"><equal>1</equal>
+    <think object="cursor" button="space" by="options" />
+  </condition>
+</computer>
+```
 
 #### Rules
 

@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <functional>
 #include <map>
+#include <set>
 #include <stdexcept>
 
 namespace xge
@@ -383,10 +384,79 @@ namespace xge
 			}
 		}
 
+		// The names of every look an object of that name has, anywhere in the
+		// file (a piece it is taken from= included).
+		std::function<void(const ElementPtr&, const std::string&, std::set<std::string>&)> looksNamed;
+		looksNamed = [&](const ElementPtr& element, const std::string& name, std::set<std::string>& looks)
+		{
+			for (const ElementPtr& child : element->children)
+			{
+				if (child->name == "object" && child->attribute("name") == name)
+				{
+					for (const ElementPtr& part : child->children)
+					{
+						if (part->name == "sprite" && !part->attribute("name").empty()) { looks.insert(part->attribute("name")); }
+					}
+					if (const std::string from = child->attribute("from"); !from.empty() && from != name) { looksNamed(game, from, looks); }
+				}
+				looksNamed(child, name, looks);
+			}
+		};
+
+		// <think by="level">: the computer the object `level`'s look names,
+		// written out as a <think computer> under a test of each such look.
+		std::function<ElementPtr(const ElementPtr&)> chosenBy = [&](const ElementPtr& element) -> ElementPtr
+		{
+			Children children;
+			bool any = false;
+			for (const ElementPtr& child : element->children)
+			{
+				const std::string by = child->name == "think" ? child->attribute("by") : std::string();
+				if (by.empty())
+				{
+					children.push_back(chosenBy(child));
+					any = any || children.back() != child;
+					continue;
+				}
+				const std::string where = "<think by=\"" + by + "\">";
+				if (!child->attribute("computer").empty()) { fail(where, "names its computer by an object's look, so no computer= beside it"); }
+				std::set<std::string> looks;
+				looksNamed(game, by, looks);
+				bool named = false;
+				for (const std::string& look : looks)
+				{
+					const auto computer = computers.find(look);
+					if (computer == computers.end()) { continue; }
+					if (!computer->second.rules && !computer->second.searches)
+					{
+						fail(where, "'" + by + "' looks like '" + look + "', a computer that looks ahead in <seconds>, which plays only named straight in a state's <computer>");
+					}
+					Made think = std::make_shared<Element>(*child);
+					think->attributes.erase(std::remove_if(think->attributes.begin(), think->attributes.end(), [](const auto& each) { return each.first == "by"; }), think->attributes.end());
+					setAttribute(*think, "computer", look);
+					Made test = std::make_shared<Element>();
+					test->name = "condition";
+					test->line = child->line;
+					setAttribute(*test, "object", by);
+					setAttribute(*test, "sprite", look);
+					test->children.push_back(ElementPtr(think));
+					children.push_back(ElementPtr(test));
+					named = true;
+				}
+				if (!named) { fail(where, "'" + by + "' has no look named for a computer of the <computers>"); }
+				any = true;
+			}
+			if (!any) { return element; }
+			Made made = std::make_shared<Element>(*element);
+			made->children = std::move(children);
+			return ElementPtr(made);
+		};
+
 		// A state's <computer>: each <think computer="..."> naming one with
 		// <rules> is those rules, and the <computer> says whose manner paces them.
-		const auto inState = [&](const ElementPtr& block) -> ElementPtr
+		const auto inState = [&](const ElementPtr& written) -> ElementPtr
 		{
+			const ElementPtr block = chosenBy(written);
 			std::string pacedBy;
 			std::function<ElementPtr(const ElementPtr&)> walk = [&](const ElementPtr& element) -> ElementPtr
 			{

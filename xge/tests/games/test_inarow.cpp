@@ -252,7 +252,7 @@ TEST_CASE("tictactoe.xml: the smart computer is never beaten", "[tictactoe][thin
 	for (int first = 1; first <= 9; ++first)
 	{
 		Three board(true);
-		REQUIRE(board.get("options").variable.at("smart") == 1.0f);
+		REQUIRE(board.get("options").lookName() == "smart");
 		int next = first;
 		for (int turn = 0; turn < 5 && board.state() == "playing"; ++turn)
 		{
@@ -273,7 +273,11 @@ TEST_CASE("tictactoe.xml: the smart computer is never beaten", "[tictactoe][thin
 TEST_CASE("tictactoe.xml: the easy computer takes a win but does not block", "[tictactoe][think]")
 {
 	Three board(true);
-	board.game.setVariable("options", "smart", 0.0f);
+	Object& options = board.get("options");
+	for (std::size_t i = 0; i < options.looks.all().size(); ++i)
+	{
+		if (options.looks.all()[i].name == Name("easy")) { options.showLook(i); }
+	}
 	board.space(1, 1);
 	board.untilFirst();
 	board.space(2, 1);

@@ -171,7 +171,7 @@ TEST_CASE("computers: what a <think> of a computer with <rules> must not say", "
 		const Changed changed(changes, game);
 		CHECK_THROWS_WITH(Game{ changed.path.string() }, ContainsSubstring(said));
 	};
-	fails({ { "<think computer=\"easy\" />", "<think computer=\"easy\" button=\"space\" />" } }, "volley", "no object= or button= here");
+	fails({ { "<think by=\"computer\" />", "<condition object=\"ball\" variable=\"x\"><above>0</above><think by=\"computer\" button=\"space\" /></condition>" } }, "volley", "no object= or button= here");
 	fails({ { "</rules>", "</rules><manner><beat>0.5</beat></manner>" } }, "volley", "have different <manner>s");
 	fails({ { "<computer seat=\"2\">", "<computer seat=\"2\"><think computer=\"fox\" />" } }, "foxfold", "one that searches to a <depth> goes in a <condition>");
 }
@@ -200,4 +200,16 @@ TEST_CASE("computers: card players name computers: hearts.xml's sheds tricks, sp
 	const Computer* taker = spades.computerNamed(Name::of("taker"));
 	REQUIRE(taker);
 	CHECK(weightOf(*taker, Measure::tricks) == 1.0f);
+}
+
+TEST_CASE("computers: <think by> plays the computer an object's look names", "[computers]")
+{
+	const auto fails = [](const std::pair<std::string, std::string>& change, const std::string& game, const std::string& said)
+	{
+		const Changed changed({ change }, game);
+		CHECK_THROWS_WITH(Game{ changed.path.string() }, ContainsSubstring(said));
+	};
+	fails({ "<think by=\"computer\" />", "<think by=\"computer\" computer=\"easy\" />" }, "volley", "no computer= beside it");
+	fails({ "<think by=\"computer\" />", "<think by=\"ball\" />" }, "volley", "'ball' has no look named for a computer");
+	fails({ "by=\"options\"", "by=\"match\"" }, "tictactoe", "'match' has no look named for a computer");
 }

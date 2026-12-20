@@ -290,7 +290,7 @@ TEST_CASE("Volley's smart computer goes back to the middle, and is beaten only b
 	volley.tap(KeyCode::D);
 	CHECK(volley.object("computer").lookName() == "smart");
 	volley.tap(KeyCode::Num1);
-	REQUIRE(volley.object("computer").variable.at("level") == 2);
+	REQUIRE(volley.object("computer").lookName() == "smart");
 
 	// The ball going away: back to the middle.
 	volley.paddleAt(0.0f);
@@ -317,7 +317,6 @@ TEST_CASE("Volley's computer choice is kept from one game to the next", "[volley
 	REQUIRE(volley.state() == "over");
 	volley.tap(KeyCode::Space);
 	CHECK(volley.state() == "title");
-	CHECK(volley.object("computer").variable.at("level") == 2);
 	CHECK(volley.object("computer").lookName() == "smart");
 }
 

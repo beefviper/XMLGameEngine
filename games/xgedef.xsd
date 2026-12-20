@@ -2572,6 +2572,9 @@
           <xs:attribute name="computer" type="xs:NMTOKEN" use="optional">
             <xs:annotation><xs:documentation>computer: the computers entry it plays as (then no depth or worth here)</xs:documentation></xs:annotation>
           </xs:attribute>
+          <xs:attribute name="by" type="xs:NMTOKEN" use="optional">
+            <xs:annotation><xs:documentation>by: an object whose look names the computers entry it plays as, so a level chosen by a become (not with computer=)</xs:documentation></xs:annotation>
+          </xs:attribute>
         </xs:complexType>
       </xs:element>
     </xs:choice>
@@ -3091,7 +3094,12 @@
           <xs:documentation>a computer playing all the time this &lt;computer&gt; plays: one with &lt;rules&gt; is its rules, as if written here; any other plays by trying its choices on a copy of the game, a few seconds on</xs:documentation>
         </xs:annotation>
         <xs:complexType>
-          <xs:attribute name="computer" type="xs:NMTOKEN" use="required" />
+          <xs:attribute name="computer" type="xs:NMTOKEN" use="optional">
+            <xs:annotation><xs:documentation>computer: the computers entry it plays as (this or by=)</xs:documentation></xs:annotation>
+          </xs:attribute>
+          <xs:attribute name="by" type="xs:NMTOKEN" use="optional">
+            <xs:annotation><xs:documentation>by: an object whose look names the computers entry it plays as, so a level chosen by a become</xs:documentation></xs:annotation>
+          </xs:attribute>
         </xs:complexType>
       </xs:element>
     </xs:choice>

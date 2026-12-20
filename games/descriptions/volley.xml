@@ -26,7 +26,8 @@
     people play. The computer takes seat 2 when nobody has it, holding that
     seat's Up and Down, which then do nothing from the keyboard. Easy follows the ball's height all the time; smart goes
     back to the middle once the ball has left it, and follows the ball only
-    once it comes over the net. Its choice is kept.
+    once it comes over the net. Its choice is the title's look of
+    the computer object, kept, and <think by> plays the computer it names.
   * The speeds, in pixels a second, make either beatable: a paddle goes
     300, the ball 540, then 702 from the fourth hit and 913 from the twelfth. From the fourth
     hit on, a ball sent from the top corner to the bottom one crosses
@@ -160,9 +161,6 @@
         <sprite name="easy"><text style="prompt"><content>a d: the computer plays easy</content></text></sprite>
         <sprite name="smart"><text style="prompt"><content>a d: the computer plays smart</content></text></sprite>
         <position><x><centered /></x><y><centered><offset>190</offset></centered></y></position>
-        <variables>
-          <variable name="level">1</variable>
-        </variables>
       </object>
     </objects>
     <inputs>
@@ -185,8 +183,8 @@
       <inputs>
         <input><button>num1</button><button>numpad1</button><people>1</people><push state="playing" /></input>
         <input><button>num2</button><button>numpad2</button><people>2</people><push state="playing" /></input>
-        <input button="a"><set variable="computer.level">1</set><become object="computer" sprite="easy" /></input>
-        <input button="d"><set variable="computer.level">2</set><become object="computer" sprite="smart" /></input>
+        <input button="a"><become object="computer" sprite="easy" /></input>
+        <input button="d"><become object="computer" sprite="smart" /></input>
       </inputs>
       <timers>
         <timer><after>10</after><demo /></timer>
@@ -305,10 +303,10 @@
           <push state="over" />
         </condition>
       </conditions>
-      <!-- the right paddle, when nobody has seat 2, as the level picked -->
+      <!-- the right paddle, when nobody has seat 2: the computer the
+           title's choice looks like -->
       <computer seat="2">
-        <condition object="computer" variable="level"><equal>1</equal><think computer="easy" /></condition>
-        <condition object="computer" variable="level"><equal>2</equal><think computer="smart" /></condition>
+        <think by="computer" />
       </computer>
     </state>
     <state name="paused">
