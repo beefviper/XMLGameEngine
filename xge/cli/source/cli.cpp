@@ -4,6 +4,7 @@
 // date: Sept 28, 2026
 
 #include "cli.h"
+#include "generate.h"
 #include "engine/engine.h"
 #include "engine/folder.h"
 #include "game/game.h"
@@ -71,15 +72,6 @@ namespace xge
 			{ "raylib", AudioBackend::Raylib },
 			{ "sdl2",   AudioBackend::SDL2 },
 			{ "none",   AudioBackend::None },
-		};
-
-		// What --generate can write a game out as: a platform and a language,
-		// each a folder of stylesheets in games/generators/.
-		constexpr std::string_view generateNames[] = {
-			"engine-cpp",
-			"web-asm",
-			"web-js",
-			"windows-cpp",
 		};
 
 		// A whole number from the command line: digits only, and at least
@@ -278,10 +270,11 @@ namespace xge
 					throw CliError("--generate was given more than once");
 				}
 				const std::string target = lowerCase(value);
-				if (std::find(std::begin(generateNames), std::end(generateNames), target) == std::end(generateNames))
+				const std::vector<std::string> targets = generateTargets();
+				if (std::find(targets.begin(), targets.end(), target) == targets.end())
 				{
 					std::string names;
-					for (const auto& name : generateNames)
+					for (const auto& name : targets)
 					{
 						names += (names.empty() ? "" : ", ") + std::string(name);
 					}
@@ -597,11 +590,6 @@ namespace xge
 		return "unknown";
 	}
 
-	std::vector<std::string> generateTargets()
-	{
-		return { std::begin(generateNames), std::end(generateNames) };
-	}
-
 	std::string usageText()
 	{
 		return
@@ -728,14 +716,12 @@ namespace xge
 				return EXIT_FAILURE;
 			}
 			const std::filesystem::path schema = std::filesystem::absolute("xgedump.xsd").lexically_normal();
-			dump << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-				<< "<!-- " << std::filesystem::path(file).filename().string() << " as xgecli played it, at each moment it was written. -->\n"
-				<< "<dump xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"" << schema.generic_string() << "\">\n";
+			beginDump(dump, std::filesystem::path(file).filename().string() + " as xgecli played it, at each moment it was written.", schema.generic_string());
 		}
 		struct DumpEnd
 		{
 			std::ofstream& file;
-			~DumpEnd() { if (file.is_open()) { file << "</dump>\n"; } }
+			~DumpEnd() { if (file.is_open()) { endDump(file); } }
 		} dumpEnd{ dump };
 
 		int played = 0;

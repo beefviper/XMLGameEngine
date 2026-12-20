@@ -14,6 +14,7 @@
 #include "random_keys.h"
 #include "scratch.h"
 #include "cli.h"
+#include "generate.h"
 #include "engine/engine.h"
 #include "game/game.h"
 #include "load/xml.h"

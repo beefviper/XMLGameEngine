@@ -8,6 +8,7 @@
 #include "app_settings.h"
 #include "session_options.h"
 
+#include <QList>
 #include <QMainWindow>
 #include <QRect>
 #include <QString>
@@ -55,6 +56,21 @@ namespace xge
 
 		// Shows the Options dialog and uses what is chosen in it.
 		void showOptions();
+
+		// What xgecli does from its command line, on the game open now.
+		// Recording starts the game over and, when it stops, writes what was
+		// played into the game file as its <demo> (--record). A demo plays
+		// the game file's own <demo>, or one in another file (--keys). The
+		// seed asks for one, or none (--seed). A picture of the frame
+		// (--picture), the game's state (--dump), and the game written out
+		// as a program (--generate).
+		void toggleRecording(bool start);
+		void playGameDemo();
+		void playDemoFromFile();
+		void chooseSeed();
+		void savePicture();
+		void saveState();
+		void generateProgram();
 
 		// The controls in this window, and the game in a window of its own.
 		void enterTwoWindows();
@@ -105,6 +121,13 @@ namespace xge
 		// the user would rather stay (Cancel, or a save that failed).
 		bool settleEdits();
 		QAction* saveAction{ nullptr };
+		QAction* recordAction{ nullptr };
+		QAction* seedAction{ nullptr };
+		QList<QAction*> gameActions;   // only while a game is loaded
+		void updateGameActions();
+
+		// Where the last picture, state, demo or program was put.
+		QString lastOutputDirectory;
 		QAction* undoAction{ nullptr };
 		QAction* redoAction{ nullptr };
 		void updateEditActions();

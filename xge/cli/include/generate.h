@@ -41,6 +41,11 @@ namespace xge
 		std::vector<std::filesystem::path> assets;
 	};
 
+	// The targets a game can be written out for, each a folder of
+	// stylesheets in games/generators/: a platform and a language
+	// ("engine-cpp", "web-asm", "web-js", "windows-cpp").
+	std::vector<std::string> generateTargets();
+
 	// Whether this program was built with libxslt, which --generate needs.
 	bool canGenerate() noexcept;
 

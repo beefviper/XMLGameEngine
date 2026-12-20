@@ -41,6 +41,7 @@ if (Qt6_FOUND)
 		"xge/gui/source/session_options.cpp"
 		"xge/gui/source/options_dialog.cpp"
 		"xge/gui/source/theme.cpp"
+		"xge/cli/source/generate.cpp"
 		"xge/gui/include/main_window.h"
 		"xge/gui/include/game_session.h"
 		"xge/gui/include/game_view.h"
@@ -53,10 +54,13 @@ if (Qt6_FOUND)
 		"xge/gui/include/session_options.h"
 		"xge/gui/include/options_dialog.h"
 		"xge/gui/include/theme.h"
+		"xge/cli/include/generate.h"
 	)
 
 	set_target_properties(xgegui PROPERTIES AUTOMOC ON)
-	target_include_directories(xgegui PRIVATE xge/gui/include)
+	# Generate Program uses xgecli's generator (xge/cli), libxslt with it.
+	target_include_directories(xgegui PRIVATE xge/gui/include xge/cli/include)
+	xge_link_xslt(xgegui)
 	target_link_libraries(xgegui PRIVATE Qt6::Widgets)
 
 	# Qt loads its platform plug-in (platforms/qwindows.dll) from a folder next
@@ -103,7 +107,8 @@ foreach(program IN LISTS XGE_PROGRAMS)
 	xge_place_program(${program})
 endforeach()
 
-# xge/cli/include is not part of the library's include directory: only xgecli uses it.
+# xge/cli/include is not part of the library's include directory: xgecli
+# uses it, and xgegui for generate.h.
 target_include_directories(xgecli PRIVATE xge/cli/include)
 
 # --generate needs libxslt (dependencies.cmake); without it generate.cpp says so.

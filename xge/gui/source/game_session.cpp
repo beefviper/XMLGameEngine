@@ -6,19 +6,25 @@
 #include "game_session.h"
 
 #include "engine/folder.h"
+#include "game/random.h"
 #include "game_stage.h"
 #include "load/xml.h"
 #include "play/frame.h"
 #include "qt_window.h"
+#include "window/picture.h"
 
 #include <QFile>
 #include <QFileInfo>
+#include <QDir>
 #include <QPoint>
+#include <QSaveFile>
 
 #include <algorithm>
 #include <cmath>
 #include <exception>
 #include <functional>
+#include <sstream>
+#include <string>
 #include <utility>
 
 namespace xge
@@ -82,6 +88,7 @@ namespace xge
 
 	void GameSession::unload()
 	{
+		endRecording();
 		rememberPosition();
 		timer.stop();
 		playing = false;
@@ -131,9 +138,11 @@ namespace xge
 
 		emit aboutToUnload();
 		rememberPosition();
+		endRecording();
 		engine.reset();
 		game.reset();
 		frameCount = 0;
+		playedSeconds = 0;
 		lastError.clear();
 
 		try
@@ -418,8 +427,10 @@ namespace xge
 
 		try
 		{
+			seedRandom();
 			game->resetAll();
 			frameCount = 0;
+			playedSeconds = 0;
 			engine->render();
 		}
 		catch (const std::exception& e)
@@ -492,7 +503,9 @@ namespace xge
 		{
 			if (playing)
 			{
-				engine->input(); engine->update(std::min(static_cast<float>(sinceLast) / 1e9f, xge::kLongestStep));
+				const float seconds = std::min(static_cast<float>(sinceLast) / 1e9f, xge::kLongestStep);
+				engine->input(); engine->update(seconds);
+				playedSeconds += static_cast<double>(seconds);
 				++frameCount;
 				++fpsFrames;
 			}
@@ -541,8 +554,10 @@ namespace xge
 
 		try
 		{
-			engine->input(); engine->update(static_cast<float>(framePeriodNs) / 1e9f);
+			const float seconds = static_cast<float>(framePeriodNs) / 1e9f;
+			engine->input(); engine->update(seconds);
 			engine->render();
+			playedSeconds += static_cast<double>(seconds);
 			++frameCount;
 		}
 		catch (const std::exception& e)
@@ -560,5 +575,139 @@ namespace xge
 		timer.stop();
 		lastError = message;
 		emit failed(message);
+	}
+
+	void GameSession::setSeed(std::optional<unsigned int> seed)
+	{
+		fixedSeed = seed;
+		fixRandomSeed(seed);
+		reset();
+	}
+
+	bool GameSession::startRecording()
+	{
+		if (!engine || changing)
+		{
+			return false;
+		}
+
+		try
+		{
+			if (fixedSeed) { engine->record(*fixedSeed); }
+			else { engine->record(); }
+			frameCount = 0;
+			playedSeconds = 0;
+			engine->render();
+		}
+		catch (const std::exception& e)
+		{
+			fail(QString::fromUtf8(e.what()));
+			return false;
+		}
+
+		recording = true;
+		emit recordingChanged(true);
+		emit frameAdvanced();
+		return true;
+	}
+
+	WrittenDemo GameSession::stopRecording()
+	{
+		WrittenDemo demo;
+		if (recording && engine)
+		{
+			demo = engine->recorded();
+		}
+		endRecording();
+		return demo;
+	}
+
+	void GameSession::endRecording()
+	{
+		if (recording)
+		{
+			recording = false;
+			emit recordingChanged(false);
+		}
+	}
+
+	bool GameSession::playDemo(const WrittenDemo& demo)
+	{
+		if (!engine || changing)
+		{
+			return false;
+		}
+
+		endRecording();
+		try
+		{
+			engine->replay(demo);
+			frameCount = 0;
+			playedSeconds = 0;
+			engine->render();
+		}
+		catch (const std::exception& e)
+		{
+			fail(QString::fromUtf8(e.what()));
+			return false;
+		}
+
+		emit frameAdvanced();
+		return true;
+	}
+
+	bool GameSession::savePicture(const QString& file)
+	{
+		if (!game)
+		{
+			return false;
+		}
+
+		// Drawn again into a picture, as the engine draws a frame. Drawing
+		// marks each object's picture as made, which the game's own window
+		// has to see for itself: those marks are put back.
+		std::vector<Object>& objects = game->getCurrentObjects();
+		std::vector<bool> dirty;
+		dirty.reserve(objects.size());
+		for (const Object& object : objects) { dirty.push_back(object.drawn.visualDirty); }
+
+		PictureWindow picture(game->getWindowDesc());
+		drawFrame(picture, objects, game->getWindowDesc().background,
+			[&](const Object& object) { return object.isDrawn && game->isStill(object); },
+			[&](const Object& object) { return object.isDrawn && game->isShown(object); });
+
+		for (std::size_t at = 0; at < objects.size() && at < dirty.size(); ++at) { objects[at].drawn.visualDirty = dirty[at]; }
+
+		if (!writePng(picture.capture(), QDir::toNativeSeparators(file).toStdString()))
+		{
+			lastError = tr("Cannot write the picture to %1").arg(file);
+			return false;
+		}
+		return true;
+	}
+
+	bool GameSession::saveState(const QString& file)
+	{
+		if (!game)
+		{
+			return false;
+		}
+
+		std::ostringstream text;
+		const QString schema = QDir::current().absoluteFilePath(QStringLiteral("xgedump.xsd"));
+		beginDump(text, QFileInfo(currentFile).fileName().toStdString() + " as xgegui played it, when it was saved.", schema.toStdString());
+		game->describe(text, frameCount, playedSeconds, "  ");
+		endDump(text);
+
+		const std::string written = text.str();
+		QSaveFile out(file);
+		if (!out.open(QIODevice::WriteOnly)
+			|| out.write(written.data(), static_cast<qint64>(written.size())) != static_cast<qint64>(written.size())
+			|| !out.commit())
+		{
+			lastError = tr("Cannot write the state to %1").arg(file);
+			return false;
+		}
+		return true;
 	}
 }

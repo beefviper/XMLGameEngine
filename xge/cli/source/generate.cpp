@@ -32,6 +32,11 @@
 
 namespace xge
 {
+	std::vector<std::string> generateTargets()
+	{
+		return { "engine-cpp", "web-asm", "web-js", "windows-cpp" };
+	}
+
 	std::string gameFunctionName(const std::filesystem::path& gameFile)
 	{
 		// Words split at anything that is not a letter or digit, run together

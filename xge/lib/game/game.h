@@ -986,4 +986,11 @@ namespace xge
 		Sounds::Asked sounds;
 		std::mt19937 random;
 	};
+
+	// The start of a dump file of describe()'s moments: the XML prolog, a
+	// comment saying what it is (`about`), and <dump> naming its schema
+	// (games/xgedump.xsd). endDump closes it. xgecli --dump and xgegui's
+	// Save State write it.
+	void beginDump(std::ostream& out, const std::string& about, const std::string& schema);
+	void endDump(std::ostream& out);
 }

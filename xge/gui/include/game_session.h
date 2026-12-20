@@ -15,6 +15,7 @@
 #include <QTimer>
 
 #include <memory>
+#include <optional>
 
 namespace xge
 {
@@ -72,6 +73,30 @@ namespace xge
 		// it was playing. Returns false if that failed (error() says why).
 		bool applyOptions(const SessionOptions& next);
 
+		// The seed every new game's random numbers start from, as xgecli
+		// --seed; none is a new one each game. Setting it starts the game over.
+		void setSeed(std::optional<unsigned int> seed);
+		std::optional<unsigned int> seed() const noexcept { return fixedSeed; }
+
+		// As xgecli --record: the game starts over (from the seed, if there
+		// is one) and every key pressed and let go is noted, until
+		// stopRecording(), which gives what was played as a <demo>. Loading
+		// a game stops a recording, and drops it.
+		bool startRecording();
+		WrittenDemo stopRecording();
+		bool isRecording() const noexcept { return recording; }
+
+		// As xgecli --keys: the game starts over from the recording's seed,
+		// and its keys are pressed and let go in the frames they were.
+		bool playDemo(const WrittenDemo& demo);
+
+		// As xgecli --picture and --dump: the frame as it is drawn now, as a
+		// PNG at the game's size times its <scale>; the game's state now, as
+		// one <moment> of a dump (games/xgedump.xsd). False if the file could
+		// not be written, and error() says why.
+		bool savePicture(const QString& file);
+		bool saveState(const QString& file);
+
 	public slots:
 		void play();
 		void pause();
@@ -93,6 +118,7 @@ namespace xge
 		void loaded();
 
 		void playingChanged(bool playing);
+		void recordingChanged(bool recording);
 
 		// The title the game's windows now have (see updateTitle()).
 		void titleChanged(const QString& title);
@@ -130,6 +156,11 @@ namespace xge
 		// window at all: step(), reset() and redraw() do nothing meanwhile.
 		bool changing{ false };
 		unsigned long frameCount{ 0 };
+		// The game time those frames played, for a dump.
+		double playedSeconds{ 0 };
+		std::optional<unsigned int> fixedSeed;
+		bool recording{ false };
+		void endRecording();
 
 		// The frames played since fpsStartNs, for fps().
 		double framesPerSecond{ 0 };

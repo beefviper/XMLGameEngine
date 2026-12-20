@@ -1291,6 +1291,18 @@ namespace xge
 		}
 	}
 
+	void beginDump(std::ostream& out, const std::string& about, const std::string& schema)
+	{
+		out << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+			<< "<!-- " << about << " -->\n"
+			<< "<dump xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"" << schema << "\">\n";
+	}
+
+	void endDump(std::ostream& out)
+	{
+		out << "</dump>\n";
+	}
+
 	void Game::describe(std::ostream& out, unsigned long frame, double seconds, const std::string& indent)
 	{
 		const auto pair = [&](const char* tag, Vector2f value, const std::string& in)

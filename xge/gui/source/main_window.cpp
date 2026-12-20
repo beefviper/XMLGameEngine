@@ -10,9 +10,22 @@
 #include "game_stage.h"
 #include "inspector.h"
 #include "options_dialog.h"
+#include "generate.h"
+#include "load/xml.h"
 
 #include <QAction>
+#include <QApplication>
 #include <QCheckBox>
+#include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFormLayout>
+#include <QHBoxLayout>
+#include <QInputDialog>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QSaveFile>
+#include <QStatusBar>
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -23,6 +36,11 @@
 #include <QScreen>
 #include <QSizePolicy>
 #include <QSplitter>
+
+#include <climits>
+#include <exception>
+#include <filesystem>
+#include <string>
 
 namespace xge
 {
@@ -123,7 +141,8 @@ namespace xge
 		stage(new GameStage),
 		session(new GameSession(*stage, this)),
 		inspector(new Inspector(*session)),
-		lastDirectory(QDir("descriptions").exists() ? QDir("descriptions").absolutePath() : QDir::currentPath())
+		lastDirectory(QDir("descriptions").exists() ? QDir("descriptions").absolutePath() : QDir::currentPath()),
+		lastOutputDirectory(QDir::homePath())
 	{
 		controlsTitle = tr("XML Game Engine");
 		setWindowTitle(controlsTitle);
@@ -148,6 +167,21 @@ namespace xge
 		open->setShortcut(QKeySequence::Open);
 		saveAction = fileMenu->addAction(tr("&Save"), this, [this] { inspector->file().save(); });
 		saveAction->setShortcut(QKeySequence::Save);
+		fileMenu->addSeparator();
+		recordAction = fileMenu->addAction(tr("&Record Demo"));
+		recordAction->setCheckable(true);
+		connect(recordAction, &QAction::triggered, this, &MainWindow::toggleRecording);
+		gameActions << recordAction
+			<< fileMenu->addAction(tr("Play &Demo"), this, &MainWindow::playGameDemo)
+			<< fileMenu->addAction(tr("Play Demo from F&ile..."), this, &MainWindow::playDemoFromFile);
+		seedAction = fileMenu->addAction(tr("S&eed..."), this, &MainWindow::chooseSeed);
+		fileMenu->addSeparator();
+		gameActions << fileMenu->addAction(tr("Save &Picture..."), this, &MainWindow::savePicture)
+			<< fileMenu->addAction(tr("Save S&tate..."), this, &MainWindow::saveState)
+			<< fileMenu->addAction(tr("&Generate Program..."), this, &MainWindow::generateProgram);
+		connect(session, &GameSession::loaded, this, &MainWindow::updateGameActions);
+		connect(session, &GameSession::recordingChanged, recordAction, &QAction::setChecked);
+		updateGameActions();
 		fileMenu->addSeparator();
 		fileMenu->addAction(tr("&Options..."), this, &MainWindow::showOptions);
 		fileMenu->addSeparator();
@@ -430,5 +464,254 @@ namespace xge
 	{
 		const QString file = settings.value(kGameFileKey).toString();
 		return !file.isEmpty() && QFileInfo::exists(file) && openGame(file);
+	}
+
+	void MainWindow::updateGameActions()
+	{
+		for (QAction* action : gameActions)
+		{
+			action->setEnabled(session->isLoaded());
+		}
+		const auto seed = session->seed();
+		seedAction->setText(seed ? tr("S&eed: %1...").arg(*seed) : tr("S&eed..."));
+	}
+
+	void MainWindow::toggleRecording(bool start)
+	{
+		// The demo is written into the file on disk, so edits not saved
+		// would be lost or mixed in: they are saved first, or kept out.
+		if (start)
+		{
+			if (inspector->file().isUnsaved())
+			{
+				recordAction->setChecked(false);
+				QMessageBox::information(this, tr("Record Demo"),
+					tr("The game has edits not saved. Save them first: the demo is written into the file."));
+				return;
+			}
+			if (!session->startRecording())
+			{
+				recordAction->setChecked(false);
+				return;
+			}
+			session->play();
+			statusBar()->showMessage(tr("Recording: play, then choose Record Demo again to stop."));
+			return;
+		}
+
+		const WrittenDemo demo = session->stopRecording();
+		const QString file = session->file();
+		if (!demo.recorded)
+		{
+			return;
+		}
+
+		QFile in(file);
+		if (!in.open(QIODevice::ReadOnly))
+		{
+			QMessageBox::warning(this, tr("Record Demo"), tr("Cannot read %1 to write the demo into it.").arg(file));
+			return;
+		}
+		const QByteArray read = in.readAll();
+		in.close();
+
+		std::string text;
+		try
+		{
+			text = withDemo(std::string(read.constData(), static_cast<std::size_t>(read.size())), demo);
+		}
+		catch (const std::exception& e)
+		{
+			QMessageBox::warning(this, tr("Record Demo"), QString::fromUtf8(e.what()));
+			return;
+		}
+
+		QSaveFile out(file);
+		if (!out.open(QIODevice::WriteOnly)
+			|| out.write(text.data(), static_cast<qint64>(text.size())) != static_cast<qint64>(text.size())
+			|| !out.commit())
+		{
+			QMessageBox::warning(this, tr("Record Demo"), tr("Cannot write the demo into %1.").arg(file));
+			return;
+		}
+
+		// The file changed on disk: the Inspector reads it again.
+		statusBar()->showMessage(tr("Recorded %1 seconds and %2 key changes into %3 as its <demo>.")
+			.arg(demo.seconds, 0, 'f', 1).arg(demo.keys.size()).arg(QFileInfo(file).fileName()), 8000);
+	}
+
+	void MainWindow::playGameDemo()
+	{
+		try
+		{
+			const WrittenDemo demo = readDemo(session->file().toStdString(), session->options().xml);
+			if (session->playDemo(demo)) { session->play(); }
+		}
+		catch (const std::exception& e)
+		{
+			QMessageBox::information(this, tr("Play Demo"), QString::fromUtf8(e.what()));
+		}
+	}
+
+	void MainWindow::playDemoFromFile()
+	{
+		const QString file = QFileDialog::getOpenFileName(this, tr("Play Demo from File"), lastOutputDirectory, tr("XML files (*.xml)"));
+		if (file.isEmpty())
+		{
+			return;
+		}
+		lastOutputDirectory = QFileInfo(file).absolutePath();
+
+		try
+		{
+			const WrittenDemo demo = readDemo(file.toStdString(), session->options().xml);
+			if (session->playDemo(demo)) { session->play(); }
+		}
+		catch (const std::exception& e)
+		{
+			QMessageBox::information(this, tr("Play Demo"), QString::fromUtf8(e.what()));
+		}
+	}
+
+	void MainWindow::chooseSeed()
+	{
+		const auto seed = session->seed();
+		bool ok = false;
+		const QString text = QInputDialog::getText(this, tr("Seed"),
+			tr("The seed every new game's random numbers start from,\nso it plays the same way each time. Empty for a new one each game."),
+			QLineEdit::Normal, seed ? QString::number(*seed) : QString(), &ok).trimmed();
+		if (!ok)
+		{
+			return;
+		}
+
+		if (text.isEmpty())
+		{
+			session->setSeed(std::nullopt);
+		}
+		else
+		{
+			bool number = false;
+			const uint value = text.toUInt(&number);
+			if (!number)
+			{
+				QMessageBox::information(this, tr("Seed"), tr("A seed is a whole number from 0 to %1.").arg(UINT_MAX));
+				return;
+			}
+			session->setSeed(value);
+		}
+		updateGameActions();
+	}
+
+	void MainWindow::savePicture()
+	{
+		const QString name = QFileInfo(session->file()).completeBaseName();
+		const QString file = QFileDialog::getSaveFileName(this, tr("Save Picture"),
+			QDir(lastOutputDirectory).filePath(name + QStringLiteral(".png")), tr("PNG pictures (*.png)"));
+		if (file.isEmpty())
+		{
+			return;
+		}
+		lastOutputDirectory = QFileInfo(file).absolutePath();
+
+		if (session->savePicture(file)) { statusBar()->showMessage(tr("Saved the picture to %1").arg(file), 5000); }
+		else { QMessageBox::warning(this, tr("Save Picture"), session->error()); }
+	}
+
+	void MainWindow::saveState()
+	{
+		const QString name = QFileInfo(session->file()).completeBaseName();
+		const QString file = QFileDialog::getSaveFileName(this, tr("Save State"),
+			QDir(lastOutputDirectory).filePath(name + QStringLiteral("-state.xml")), tr("XML files (*.xml)"));
+		if (file.isEmpty())
+		{
+			return;
+		}
+		lastOutputDirectory = QFileInfo(file).absolutePath();
+
+		if (session->saveState(file)) { statusBar()->showMessage(tr("Saved the state to %1").arg(file), 5000); }
+		else { QMessageBox::warning(this, tr("Save State"), session->error()); }
+	}
+
+	void MainWindow::generateProgram()
+	{
+		if (!canGenerate())
+		{
+			QMessageBox::information(this, tr("Generate Program"),
+				tr("This build of xgegui has no libxslt, which writing a game out as a program needs."));
+			return;
+		}
+
+		// Which target, and the folder: <game>-<target> beside the last one.
+		const QString name = QFileInfo(session->file()).completeBaseName();
+		QDialog dialog(this);
+		dialog.setWindowTitle(tr("Generate Program"));
+		auto* target = new QComboBox;
+		for (const std::string& each : generateTargets())
+		{
+			target->addItem(QString::fromStdString(each));
+		}
+		auto* folder = new QLineEdit;
+		folder->setMinimumWidth(420);
+		auto* browse = new QPushButton(tr("Browse..."));
+		const auto suggest = [&]
+			{
+				folder->setText(QDir::toNativeSeparators(QDir(lastOutputDirectory).filePath(name + QStringLiteral("-") + target->currentText())));
+			};
+		suggest();
+		connect(target, &QComboBox::currentTextChanged, &dialog, suggest);
+		connect(browse, &QPushButton::clicked, &dialog, [&]
+			{
+				const QString chosen = QFileDialog::getExistingDirectory(&dialog, tr("Folder"), lastOutputDirectory);
+				if (!chosen.isEmpty())
+				{
+					folder->setText(QDir::toNativeSeparators(QDir(chosen).filePath(name + QStringLiteral("-") + target->currentText())));
+				}
+			});
+
+		auto* where = new QHBoxLayout;
+		where->addWidget(folder, 1);
+		where->addWidget(browse);
+		auto* form = new QFormLayout(&dialog);
+		form->addRow(tr("Target"), target);
+		form->addRow(tr("Folder"), where);
+		auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+		buttons->button(QDialogButtonBox::Ok)->setText(tr("Generate"));
+		connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+		connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+		form->addRow(buttons);
+
+		if (dialog.exec() != QDialog::Accepted || folder->text().trimmed().isEmpty())
+		{
+			return;
+		}
+
+		// The generators are in the games folder, the working directory; the
+		// engine's own files in xge/ in the repository xgegui was built from.
+		const std::filesystem::path base = std::filesystem::current_path();
+		GenerateRequest request;
+		request.gameFile = session->file().toStdString();
+		request.target = target->currentText().toStdString();
+		request.generators = base / "generators";
+		request.dataFolder = base;
+		request.engineFolder = XGE_ENGINE_FOLDER;
+		request.output = std::filesystem::absolute(folder->text().trimmed().toStdString());
+		lastOutputDirectory = QFileInfo(folder->text().trimmed()).absolutePath();
+
+		try
+		{
+			QApplication::setOverrideCursor(Qt::WaitCursor);
+			const GeneratedProgram program = generateGame(request);
+			QApplication::restoreOverrideCursor();
+			QMessageBox::information(this, tr("Generate Program"),
+				tr("Wrote %1 files and copied %2 assets into %3.")
+					.arg(program.files.size()).arg(program.assets.size())
+					.arg(QString::fromStdString(request.output.string())));
+		}
+		catch (const std::exception& e)
+		{
+			QApplication::restoreOverrideCursor();
+			QMessageBox::warning(this, tr("Generate Program"), QString::fromUtf8(e.what()));
+		}
 	}
 }
