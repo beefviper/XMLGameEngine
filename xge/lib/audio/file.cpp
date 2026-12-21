@@ -5,18 +5,13 @@
 
 #include "audio/file.h"
 
+#include "audio/decoders.h"
 #include "audio/wave.h"
-
-#include <dr_mp3.h>
-#define STB_VORBIS_HEADER_ONLY
-#include <stb_vorbis.c>
 
 #include <algorithm>
 #include <cctype>
-#include <cstdlib>
 #include <fstream>
 #include <iterator>
-#include <memory>
 #include <stdexcept>
 #include <string>
 
@@ -58,26 +53,16 @@ namespace xge
 
 		std::vector<std::int16_t> readMp3(const std::filesystem::path& file)
 		{
-			const std::vector<unsigned char> bytes = bytesOf(file);
-			drmp3_config config{};
-			drmp3_uint64 frames = 0;
-			const std::unique_ptr<drmp3_int16, void (*)(drmp3_int16*)> samples(
-				drmp3_open_memory_and_read_pcm_frames_s16(bytes.data(), bytes.size(), &config, &frames, nullptr),
-				[](drmp3_int16* decoded) { drmp3_free(decoded, nullptr); });
-			if (!samples || frames == 0) { throw failure(file, "is not an MP3 file the engine can decode"); }
-			return fromInterleaved(file, samples.get(), static_cast<std::size_t>(frames), config.channels, config.sampleRate);
+			const Decoded decoded = decodeMp3(bytesOf(file));
+			if (decoded.samples.empty()) { throw failure(file, "is not an MP3 file the engine can decode"); }
+			return fromInterleaved(file, decoded.samples.data(), decoded.samples.size() / decoded.channels, decoded.channels, decoded.rate);
 		}
 
 		std::vector<std::int16_t> readOgg(const std::filesystem::path& file)
 		{
-			const std::vector<unsigned char> bytes = bytesOf(file);
-			int channels = 0;
-			int rate = 0;
-			short* decoded = nullptr;
-			const int frames = stb_vorbis_decode_memory(bytes.data(), static_cast<int>(bytes.size()), &channels, &rate, &decoded);
-			const std::unique_ptr<short, void (*)(short*)> samples(decoded, [](short* made) { std::free(made); });
-			if (frames <= 0 || !samples) { throw failure(file, "is not an Ogg Vorbis file the engine can decode"); }
-			return fromInterleaved(file, samples.get(), static_cast<std::size_t>(frames), static_cast<unsigned>(channels), static_cast<unsigned>(rate));
+			const Decoded decoded = decodeOgg(bytesOf(file));
+			if (decoded.samples.empty()) { throw failure(file, "is not an Ogg Vorbis file the engine can decode"); }
+			return fromInterleaved(file, decoded.samples.data(), decoded.samples.size() / decoded.channels, decoded.channels, decoded.rate);
 		}
 	}
 

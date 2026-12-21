@@ -151,6 +151,7 @@ set(ENGINE_HEADERS
 	"xge/lib/audio/sound.h"
 	"xge/lib/audio/wave.h"
 	"xge/lib/audio/file.h"
+	"xge/lib/audio/decoders.h"
 	"xge/lib/audio/audio.h"
 )
 
