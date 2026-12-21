@@ -45,13 +45,16 @@ namespace
 		Object& cursor() { return get("cursor"); }
 		float turn() { return turns::number(game); }
 
-		// The cursor walked to that square with the keys.
+		// The cursor walked to that dark square with the keys: up and down to
+		// its row (each a dark square of the next row), then along it.
 		void to(int column, int row)
 		{
-			while (cell(game.place(cursor()).column) < column) { tap(KeyCode::D); }
-			while (cell(game.place(cursor()).column) > column) { tap(KeyCode::A); }
-			while (cell(game.place(cursor()).row) < row) { tap(KeyCode::S); }
-			while (cell(game.place(cursor()).row) > row) { tap(KeyCode::W); }
+			for (int i = 0; i < 8 && cell(game.place(cursor()).row) < row; ++i) { tap(KeyCode::S); }
+			for (int i = 0; i < 8 && cell(game.place(cursor()).row) > row; ++i) { tap(KeyCode::W); }
+			for (int i = 0; i < 8 && cell(game.place(cursor()).column) < column; ++i) { tap(KeyCode::D); }
+			for (int i = 0; i < 8 && cell(game.place(cursor()).column) > column; ++i) { tap(KeyCode::A); }
+			REQUIRE(cell(game.place(cursor()).column) == column);
+			REQUIRE(cell(game.place(cursor()).row) == row);
 		}
 
 		// Space on that square.
@@ -162,10 +165,10 @@ TEST_CASE("checkers.xml: what is no move is refused, and so is the other side's 
 	board.space(2, 7);
 	CHECK(board.cursor().lookName() == "free");
 
-	// Straight ahead, backwards, two squares: none is a move.
+	// Backwards, two squares: neither is a move. Straight ahead is a light
+	// square, which the cursor never stops on.
 	board.space(3, 6);
 	REQUIRE(board.cursor().lookName() == "held");
-	board.space(3, 5);
 	board.space(4, 7);
 	board.space(5, 4);
 	CHECK(board.at("red", 3, 6));

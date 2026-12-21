@@ -49,7 +49,9 @@
     the options turn some on and off by their variable=.
   * <drop /> puts back the piece held; <pick><only /></pick>
     picks the one piece that can move, when only one can.
-  * <track /> on a piece on cells puts it in the cell under the mouse.
+  * The dark squares are a map of their own, and the cursor's hops and
+    <track> name them with <onto>: left and right skip the light squares,
+    up and down go to the nearest dark square in the next row.
   * The keys are seat 1's, and seat 2 takes the same (<seat from="1">):
     a players member's seat is its number, so they answer the player on
     its turn. White, seat 2, is the computer's while nobody has it: a
@@ -192,6 +194,23 @@
           </sprite>
           <position><x>left</x><y>top</y></position>
         </object>
+        <!-- the dark squares, the only ones played on: the cursor goes only to these -->
+        <map name="darks">
+          <tile><width>square</width><height>square</height></tile>
+          <position><x>left</x><y>top</y></position>
+          <cells />
+          <row>.d.d.d.d</row>
+          <row>d.d.d.d.</row>
+          <row>.d.d.d.d</row>
+          <row>d.d.d.d.</row>
+          <row>.d.d.d.d</row>
+          <row>d.d.d.d.</row>
+          <row>.d.d.d.d</row>
+          <row>d.d.d.d.</row>
+          <group name="dark" class="dark" char="d">
+            <sprite><rectangle><width>square</width><height>square</height><color>darkgreen</color></rectangle></sprite>
+          </group>
+        </map>
 
         <map name="board">
           <tile><width>square</width><height>square</height></tile>
@@ -322,10 +341,10 @@
               <moves object="movemark" variable="options.moves" />
             </marks>
             <actions>
-              <action name="up"><hop direction="up" /></action>
-              <action name="down"><hop direction="down" /></action>
-              <action name="left"><hop direction="left" /></action>
-              <action name="right"><hop direction="right" /></action>
+              <action name="up"><hop direction="up"><onto class="dark" /></hop></action>
+              <action name="down"><hop direction="down"><onto class="dark" /></hop></action>
+              <action name="left"><hop direction="left"><onto class="dark" /></hop></action>
+              <action name="right"><hop direction="right"><onto class="dark" /></hop></action>
 
               <!-- a piece of the player on its turn taken up -->
               <action name="pick"><pick /><become sprite="held" /><play sound="pick" /></action>
@@ -334,7 +353,7 @@
               <!-- put back -->
               <action name="back"><drop /><become sprite="free" /></action>
               <!-- where the mouse is -->
-              <action name="point"><track /></action>
+              <action name="point"><track><onto class="dark" /></track></action>
               <!-- the move made and over: the turn passes -->
               <action name="place">
                 <place />
@@ -446,16 +465,15 @@
   </sounds>
   <pictures>
     <bitmap name="squares">
-      <row>l*l*l*l*</row>
-      <row>*l*l*l*l</row>
-      <row>l*l*l*l*</row>
-      <row>*l*l*l*l</row>
-      <row>l*l*l*l*</row>
-      <row>*l*l*l*l</row>
-      <row>l*l*l*l*</row>
-      <row>*l*l*l*l</row>
+      <row>l.l.l.l.</row>
+      <row>.l.l.l.l</row>
+      <row>l.l.l.l.</row>
+      <row>.l.l.l.l</row>
+      <row>l.l.l.l.</row>
+      <row>.l.l.l.l</row>
+      <row>l.l.l.l.</row>
+      <row>.l.l.l.l</row>
       <scale>square</scale>
-      <color>darkgreen</color>
       <color char="l">lightgrey</color>
     </bitmap>
     <bitmap name="red-man" style="redpiece">
