@@ -14,6 +14,7 @@
 #include "load/spelling.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <limits>
 #include <memory>
@@ -615,11 +616,17 @@ namespace xge
 			holder.startShuffled = written.startShuffled;
 			holder.pickedInto = written.pickedInto;
 			holder.pickedSends = !written.pickedSends ? 0 : std::max(1, static_cast<int>(std::lround(number(*written.pickedSends))));
+			if (written.pickedSends && written.pickedSends->kind == WrittenValue::Kind::Expression && written.pickedSends->text.find('.') != std::string::npos
+				&& !std::isdigit(static_cast<unsigned char>(written.pickedSends->text.front())))
+			{
+				holder.pickedCount = written.pickedSends->text;
+			}
 			holder.emptyFrom = written.emptyFrom;
 			holder.emptyRandom = written.emptyRandom;
 			holder.pickedSound = written.pickedSound;
 			holder.emptyLeave = std::max(0, static_cast<int>(std::lround(number(written.emptyLeave))));
 			holder.spreadWidth = number(written.spreadWidth);
+			holder.spreadMost = written.spreadMost;
 			holder.carry = written.carry;
 			holder.orderBy = NameStore::program().of(written.orderBy);
 			holder.counts = written.counts;
@@ -635,6 +642,7 @@ namespace xge
 			holder.scoreBest = written.scoreBest;
 			holder.melds = written.melds;
 			holder.meldsBest = written.meldsBest;
+			holder.meldsOnto = written.meldsOnto;
 			holder.takes = written.takes;
 		}
 		if (writtenObject.hand)

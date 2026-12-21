@@ -270,11 +270,13 @@ namespace xge
 		WrittenSend& send = command.own.emplace<WrittenSend>();
 		for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child != nullptr; child = child->getNextSibling())
 		{
-			if ((child->getName() != "all" && child->getName() != "selected") || !takesAll) { fail(here, "unknown <" + child->getName() + ">; expected how many" + std::string(takesAll ? ", or <all /> or <selected />" : " each")); }
-			(child->getName() == "all" ? send.all : send.selected) = true;
+			const std::string tag = child->getName();
+			if ((tag != "all" && tag != "selected" && tag != "fits") || !takesAll) { fail(here, "unknown <" + tag + ">; expected how many" + std::string(takesAll ? ", or <all />, <selected /> or <fits />" : " each")); }
+			(tag == "all" ? send.all : tag == "selected" ? send.selected : send.fits) = true;
 		}
-		if (!send.all && !send.selected) { send.count = readValue(node, where); }
-		else if (!readText(node).empty()) { fail(here, "has <" + std::string(send.all ? "all" : "selected") + " /> and a number; give one"); }
+		const char* which = send.all ? "all" : send.selected ? "selected" : "fits";
+		if (!send.all && !send.selected && !send.fits) { send.count = readValue(node, where); }
+		else if (!readText(node).empty()) { fail(here, "has <" + std::string(which) + " /> and a number; give one"); }
 	}
 
 	bool isWritten(const WrittenValue& value) noexcept
@@ -341,8 +343,10 @@ namespace xge
 		const WrittenSend& own = ownOf<WrittenSend>(written);
 		send.all = own.all || own.selected;
 		send.selected = own.selected;
+		send.fits = own.fits;
 		send.sprite = written.sprite;
-		if (!send.all)
+		if (send.fits) { send.count = 1; }
+		else if (!send.all)
 		{
 			const float count = own.count ? evaluate(*own.count) : 0.0f;
 			if (count < 1.0f || count != std::floor(count)) { throw std::runtime_error("<" + written.verb + " from=\"" + written.from + "\" into=\"" + written.into + "\">: sends " + formatDisplayNumber(count) + "; expected a whole number from 1, or <all />"); }

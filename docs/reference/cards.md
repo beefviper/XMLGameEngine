@@ -41,7 +41,7 @@ There are no card words as such. A pack is a `<group>`, a pile is anything that 
   - A held item's `worth` may change while it is held, by a `<set>` (a die rolled): its holders count and score again.
 - **A list.** A pack no one sees, in a holder, is a sequence read from the top: Quadfall's bag of seven (tokens numbered by `<columns name="shape">`, shuffled, `<member>bag.top.shape</member>` picking the shape a `<spawn>` makes) and Crumbs' schedule (waves in order, each timer lasting `schedule.top.seconds`). A send of them all into another holder lays them in turn, so it turns the order round: Belfry's peal is read stroke by stroke from `tune` into `heard` and sent all back to be read from its start again.
 - **`<holds class sprite>`** on an object or group makes it a holder: what it holds, in order, the last on top, each showing the look `sprite=` while laid there (none: each keeps its own).
-- **`<spread>`**: each one on from the one under it (`<x>`, `<y>`, `<width>` the most it spreads across); a second with `sprite=` for those showing that look.
+- **`<spread>`**: each one on from the one under it (`<x>`, `<y>`, `<width>` the most it spreads across, `<most>` how many of the top spread, those below lying square: Klondike's three-card waste); a second with `sprite=` for those showing that look.
 - **`<accepts>`**: what may be placed on top, as `<condition>`s on the arriving one, all of which must hold.
   - Each compares its `variable=` with `<equal>`, `<unequal>`, `<above>`, `<below>`, `<atleast>` or `<atmost>` a number, or with a variable of the top one, or with an operation on one: `<equal>top.suit</equal>`, `<unequal>top.color</unequal>`, `<equal><add><value>top.rank</value><value>1</value></add></equal>`, `<below>top.worth</below>`.
   - `total="sum"` adds that variable up over what is laid at once (`<equal>13</equal>`: Pyramid's pairs); `<condition total="count"><equal>1</equal></condition>` lays one at a time.
@@ -59,7 +59,7 @@ There are no card words as such. A pack is a `<group>`, a pile is anything that 
   </accepts>
   ```
 - **`<carry />`**: one may be picked with all those on it, while each follows the rules. **`<top sprite="face" />`**: the top one turns to that look, after the deal and after every `<send>`, `<order>` or laying. **`<lift>16</lift>`**: the one a picker points at is drawn lifted by that much. **`<order><by variable="suit" /><by variable="rank" /></order>`**: kept in that order, the first first.
-- **`<picked>`**: what picking from it does instead, picking nothing up: `<send into="waste">1</send>` (no `into=`: to the picker's own holder), and `<empty>` with `<send from="waste"><all /></send>` (a `<leave>` in it) and `<order><random /></order>`; `<play sound>` sounds as it sends.
+- **`<picked>`**: what picking from it does instead, picking nothing up: `<send into="waste">1</send>` (no `into=`: to the picker's own holder; a number named, `<send into="waste">draw.count</send>`, sends that many), and `<empty>` with `<send from="waste"><all /></send>` (a `<leave>` in it) and `<order><random /></order>`; `<play sound>` sounds as it sends.
 - **The picker.** An object whose actions `<pick class>` a held class is a hand: `<pick class="card" />` takes what it points at, `<place />` lays it where it points, `<place into="foundations" />` on the first of those that accepts it, `<drop />` puts it back.
   - **`<owns object="mine" />`** gives it a holder of its own: it picks any of those, face up or down, and stays pointing there.
   - [`<hop>`](commands.md#moving) moves it left and right to the nearest holder at the same height, and up and down through a spread holder's face-up cards, then to the next row of holders.
@@ -80,6 +80,7 @@ There are no card words as such. A pack is a `<group>`, a pile is anything that 
 - **The verbs, in any action, timer or condition:** `<send from="stock" into="player">1</send>` sends the top one (or `<all />`) from holder to holder; from the pack's name, `<all />` is every card wherever it is.
   - `sprite="back"` lays them showing that look.
   - `<order group="stock"><random /></order>` puts what a holder holds at random.
+  - `<send from="columns" into="foundations"><fits /></send>` sends the first face-up top one of the `from=` holders (or group) that one of the `into=` holders accepts: Klondike's automatic finish, a card a tick.
   - `<distribute from="stock" into="mine">13</distribute>` sends that many to a holder, or, into a group, that many to each member's own holder, a card a round.
   - **`<become object="dealer" sprite="face" />`** on a holder, with a look of what it holds rather than its own, turns everything it holds to that look.
   - Each is refused when there is nothing to send or no such holder or look.
@@ -91,7 +92,7 @@ There are no card words as such. A pack is a `<group>`, a pile is anything that 
   </action>
   ```
 - Live **`top.<variable>`** is that variable of the one on top, 0 while the holder is empty: `bag.top.shape`, `schedule.top.seconds`. Any variable of the held class can be read so.
-- Live **`held`** is how many a holder holds (`cards` as well), and more below: `points`, `calling`, `called`, `pattern`, `strength`, `odds`, `lead`, `winner`, `opener`, `selected`, `tricks`, `deadwood`. `<condition object="foundations" variable="cards" total="sum"><atleast>52</atleast></condition>` is Klondike's win.
+- Live **`held`** is how many a holder holds (`cards` as well), and more below: `points`, `calling`, `called`, `pattern`, `strength`, `odds`, `lead`, `winner`, `opener`, `selected`, `tricks`, `deadwood`, `laidoff`, and `hidden`, how many it holds face down. `<condition object="foundations" variable="cards" total="sum"><atleast>52</atleast></condition>` is Klondike's win.
 - **Covering.** A holder's top card can be picked only while no card of a later holder overlaps it. Holders that only touch are never covered.
 - **Drawing order.** Cards are drawn above everything, in their holders' order, held cards above them and the picker above all.
 - **`games/assets/images/cards.png`** is the shared [sheet](pictures.md#sheets): 2496 by 1400, cells of 192 by 280 (twice a 96 by 140 card), the four suits in the order spades, hearts, clubs, diamonds, ranks A to K, and a row of eight backs (blue, red, green, black and gold, purple, then blue, red and green lattices; column 2 of row 5 is the red).
@@ -128,6 +129,8 @@ A holder (Hold'em's: the ace's `high` 14) scores by them with `<score patterns="
 ### Melds
 
 `<score patterns="rummy"><melds /><best>10</best></score>` splits the cards into groups that each make a pattern with all their cards, leaving the fewest points over (each card's `worth`). The holder is laid out in its groups. Live `deadwood` is the points left over by the best `<best>` cards.
+
+`<onto object="northcards" />` after `<best>` lays off: live `laidoff` is the points still over once each card left over that fits one of that holder's melds (or its own) is joined to it, as a defender does when the other knocks. Gin Rummy scores a knock by the defender's `laidoff`.
 
 ```xml
 <patterns name="rummy">
@@ -193,7 +196,7 @@ Pyramid: a picker's **`<pick class="card"><most>2</most></pick>`** may take the 
 
 ## The computer
 
-A players member's [`<think button="space" />`](states.md#computer-players), with a holder it `<owns>`, plays cards by rules of thumb, not a search: it points at what it will do and presses the button, and the game's own actions do the move. With `computer=` it plays as a [named computer](states.md#named-computers): its `<manner>`'s pause when its turn comes and beat on the card before playing it (half a second each when left out), and its `<tricks>` measure.
+A players member's [`<think button="space" />`](states.md#computer-players), with a holder it `<owns>`, plays cards by rules of thumb, not a search: it points at what it will do and presses the button, and the game's own actions do the move. With `computer=` it plays as a [named computer](states.md#named-computers): its `<manner>`'s pause when its turn comes and beat on the card before playing it (half a second each when left out), and its `<tricks>` measure. With `by="westplays"` instead, the computer is the one named by that object's look, so the game can change it hand by hand (Spades: "taker", or "ducker" after a nil bid).
 
 - **Shedding** (Crazy Eights): when a call is due, the suit it holds most of; otherwise a card some holder accepts, eights last, then its longest suit, then the highest; else it draws.
 - **Melds** (Gin Rummy): it draws the discard when that leaves less deadwood, else the stock; it lets go of the card that leaves least.

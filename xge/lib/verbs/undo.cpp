@@ -8,7 +8,7 @@
 
 namespace xge
 {
-	// <undo>: Takes back the last move on the cells.
+	// <undo>: Takes back the last press that changed the game.
 	static Command makeUndo(const WrittenCommand&, const ValueEvaluator&)
 	{
 		return CmdUndo{};
@@ -16,7 +16,7 @@ namespace xge
 
 	static bool runUndo(const CmdUndo&, const Doer& doer)
 	{
-		return doer.game().cellMaps().undo();
+		return doer.game().undoing().undo();
 	}
 
 	static void printUndo(std::ostream& o, const CmdUndo&)

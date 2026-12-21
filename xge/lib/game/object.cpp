@@ -578,6 +578,7 @@ namespace xge
 			{ "taking", [](Parts& p, Object& o) -> float& { return takingNumber(p, o); }, false, isPicker },
 			{ "cards", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::itemCount); }, true, isHolder },
 			{ "held", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::itemCount); }, true, isHolder },
+			{ "hidden", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::hidden); }, true, isHolder },
 			{ "calling", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::calling); }, true, isHolder },
 			{ "called", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::called); }, true, isHolder },
 			{ "points", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::points); }, true, isHolder },
@@ -590,6 +591,7 @@ namespace xge
 			{ "selected", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::selected); }, true, isHolder },
 			{ "tricks", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::tricks); }, true, isHolder },
 			{ "deadwood", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::deadwood); }, true, isHolder },
+			{ "laidoff", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::laidoff); }, true, isHolder },
 		};
 		return parts;
 	}

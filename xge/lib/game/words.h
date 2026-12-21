@@ -17,8 +17,10 @@ namespace xge::words
 	inline const Name high{ "high" };
 	inline const Name cards{ "cards" };
 	inline const Name held{ "held" };
+	inline const Name hidden{ "hidden" };
 	inline const Name points{ "points" };
 	inline const Name deadwood{ "deadwood" };
+	inline const Name laidoff{ "laidoff" };
 	inline const Name tricks{ "tricks" };
 	inline const Name lead{ "lead" };
 	inline const Name winner{ "winner" };

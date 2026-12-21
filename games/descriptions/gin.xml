@@ -14,8 +14,10 @@
   (three or more in a row of one suit, the ace below the two). The cards
   in no meld are your deadwood, counted by their pips, the court cards
   ten. When your deadwood is ten or less after your discard, you may
-  knock: the hand ends, and you score the difference between the two
-  deadwoods. Knocking with none at all is gin: 25 more. But if the other
+  knock: the hand ends, the other player lays off what they can onto
+  your melds (a fourth card of a set, a card at either end of a run),
+  and you score the difference between the two deadwoods. Knocking with
+  none at all is gin: 25 more, and nothing is laid off. But if the other
   player's deadwood is no more than yours, they undercut you and score the
   difference and 25. With two cards left in the stock the hand is void.
   The first to 100 wins. Who goes first takes turns.
@@ -36,6 +38,8 @@
     groups chosen to leave the fewest points over; its live number
     `deadwood`, those points (each card's worth), counted from its best
     ten (<best>10): holding eleven, what is left after the best discard.
+    <onto object> names the other's holder: the live number `laidoff` is
+    the deadwood left once what joins its melds has joined them.
   * The cards start in the stock; each hand, the first too, every card is
     <send> back, put in <order> at <random />, <distribute>d ten to each
     player's own holder, and one sent to the discard pile.
@@ -147,11 +151,11 @@
         <!-- north's cards, face down, and yours: laid out in melds, the deadwood counted -->
         <object name="northcards" class="place">
           <position><x><subtract><value><window><x><center /></x></window></value><value>168</value></subtract></x><y>theirs</y></position>
-          <holds class="card" sprite="back"><spread><x>24</x></spread><score patterns="rummy"><melds /><best>10</best></score></holds>
+          <holds class="card" sprite="back"><spread><x>24</x></spread><score patterns="rummy"><melds /><best>10</best><onto object="mine" /></score></holds>
         </object>
         <object name="mine" class="place">
           <position><x>56</x><y>yours</y></position>
-          <holds class="card" sprite="face"><spread><x>64</x><width>768</width></spread><lift>16</lift><score patterns="rummy"><melds /><best>10</best></score></holds>
+          <holds class="card" sprite="face"><spread><x>64</x><width>768</width></spread><lift>16</lift><score patterns="rummy"><melds /><best>10</best><onto object="northcards" /></score></holds>
         </object>
 
         <!-- the scores, whose turn it is, and your deadwood -->
@@ -306,7 +310,8 @@
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
-        <!-- your discard to knock: with ten or less left, the hand is over (gin, an undercut, or the difference); else it was only a discard -->
+        <!-- your discard to knock: with ten or less left, the hand is over (gin, an undercut, or the difference, north laying off onto your melds
+             unless you went gin); else it was only a discard -->
         <condition object="table" variable="knocking"><equal>1</equal>
           <condition object="mine" variable="deadwood"><atmost>10</atmost>
             <first><set variable="table.knocking">3</set></first>
@@ -315,18 +320,18 @@
               <become object="message" sprite="yougin" />
               <play sound="win" />
             </condition>
-            <condition object="northcards" variable="deadwood"><atmost>mine.deadwood</atmost>
+            <condition object="northcards" variable="laidoff"><atmost>mine.deadwood</atmost>
               <inc variable="north.score">
                 <subtract>
                   <value><add><value>25</value><value>mine.deadwood</value></add></value>
-                  <value>northcards.deadwood</value>
+                  <value>northcards.laidoff</value>
                 </subtract>
               </inc>
               <become object="message" sprite="youcut" />
               <play sound="lose" />
             </condition>
             <otherwise>
-              <inc variable="you.score"><subtract><value>northcards.deadwood</value><value>mine.deadwood</value></subtract></inc>
+              <inc variable="you.score"><subtract><value>northcards.laidoff</value><value>mine.deadwood</value></subtract></inc>
               <become object="message" sprite="youknock" />
               <play sound="win" />
             </otherwise>
@@ -336,7 +341,7 @@
           </otherwise>
         </condition>
 
-        <!-- north knocks whenever its discard leaves it ten or less -->
+        <!-- north knocks whenever its discard leaves it ten or less; you lay off onto its melds unless it went gin -->
         <condition object="north" variable="discarded"><equal>1</equal>
           <first><set variable="north.discarded">0</set></first>
           <condition object="northcards" variable="deadwood"><equal>0</equal>
@@ -347,18 +352,18 @@
           </condition>
           <condition object="northcards" variable="deadwood"><atmost>10</atmost>
             <first><set variable="table.knocking">3</set></first>
-            <condition object="mine" variable="deadwood"><atmost>northcards.deadwood</atmost>
+            <condition object="mine" variable="laidoff"><atmost>northcards.deadwood</atmost>
               <inc variable="you.score">
                 <subtract>
                   <value><add><value>25</value><value>northcards.deadwood</value></add></value>
-                  <value>mine.deadwood</value>
+                  <value>mine.laidoff</value>
                 </subtract>
               </inc>
               <become object="message" sprite="northcut" />
               <play sound="win" />
             </condition>
             <otherwise>
-              <inc variable="north.score"><subtract><value>mine.deadwood</value><value>northcards.deadwood</value></subtract></inc>
+              <inc variable="north.score"><subtract><value>mine.laidoff</value><value>northcards.deadwood</value></subtract></inc>
               <become object="message" sprite="northknock" />
               <play sound="lose" />
             </otherwise>

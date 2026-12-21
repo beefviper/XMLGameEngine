@@ -40,7 +40,9 @@
     (<pass member="trick.winner" />), whose `won` goes up by one.
     The computer's three play as "taker", whose <tricks> above 0 takes
     them, letting a partner's winning card stand; it <knows> the cards
-    <played />, so it leads a king once the ace is gone.
+    <played />, so it leads a king once the ace is gone. One whose cards
+    should take nothing bids nil and plays as "ducker" (<tricks> below 0):
+    each member's <think by> names an object whose look is the computer.
   * The cards start in the stock; for each hand, the first too, every card
     is <send> back, put in <order> at <random />, and <distribute>d
     thirteen to each player's own holder. A holder of a player's own has the live number `tricks`: how many tricks its cards
@@ -49,8 +51,8 @@
     S and Space), playing, full (a trick showing), taking, done; each
     look's rules sit inside one condition on it. `us` and `them` are the scores, their bags and
     contracts (`usbid`); a side's tricks are its players' `won` added.
-    Your nil is scored by formula: a hundred, times 1 for a nil bid, times
-    1 or -1 by whether you took a trick (<compare>).
+    Each player's nil is scored by formula: a hundred, times 1 for a nil
+    bid, times 1 or -1 by whether that player took a trick (<compare>).
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
@@ -79,6 +81,10 @@
       <strategy><tricks>1</tricks></strategy>
       <knows><played /></knows>
       <manner><pause>0.5</pause><beat>0.5</beat></manner>
+    </computer>
+    <!-- bid nil: keeps out of every trick -->
+    <computer name="ducker" from="taker">
+      <strategy><tricks>-1</tricks></strategy>
     </computer>
   </computers>
   <states>
@@ -208,6 +214,11 @@
           <position><x><centered /></x><y><add><value>trickrow</value><value>cardheight</value><value>24</value></add></y></position>
         </object>
 
+        <!-- how each computer plays this hand: taking tricks, or keeping out of them for its nil -->
+        <object name="westplays"><sprite name="taker" /><sprite name="ducker" /></object>
+        <object name="northplays"><sprite name="taker" /><sprite name="ducker" /></object>
+        <object name="eastplays"><sprite name="taker" /><sprite name="ducker" /></object>
+
         <!-- what is happening between tricks -->
         <object name="message">
           <sprite name="none" />
@@ -234,7 +245,7 @@
               <become object="dealer" sprite="shuffling" />
               <play sound="shuffle" />
             </action>
-            <!-- the cards, and each player's bid what its cards should take (at least one) -->
+            <!-- the cards, and each player's bid what its cards should take: yours at least one, a computer's nothing is nil -->
             <action name="deal">
               <send from="cards" into="stock"><all /></send>
               <order group="stock"><random /></order>
@@ -242,11 +253,17 @@
               <set variable="you.won">0</set>
               <set variable="you.bid"><largest><value>mine.tricks</value><value>1</value></largest></set>
               <set variable="west.won">0</set>
-              <set variable="west.bid"><largest><value>westcards.tricks</value><value>1</value></largest></set>
+              <set variable="west.bid">westcards.tricks</set>
+              <become object="westplays" sprite="taker" />
+              <condition object="westcards" variable="tricks"><below>1</below><become object="westplays" sprite="ducker" /></condition>
               <set variable="north.won">0</set>
-              <set variable="north.bid"><largest><value>northcards.tricks</value><value>1</value></largest></set>
+              <set variable="north.bid">northcards.tricks</set>
+              <become object="northplays" sprite="taker" />
+              <condition object="northcards" variable="tricks"><below>1</below><become object="northplays" sprite="ducker" /></condition>
               <set variable="east.won">0</set>
-              <set variable="east.bid"><largest><value>eastcards.tricks</value><value>1</value></largest></set>
+              <set variable="east.bid">eastcards.tricks</set>
+              <become object="eastplays" sprite="taker" />
+              <condition object="eastcards" variable="tricks"><below>1</below><become object="eastplays" sprite="ducker" /></condition>
               <set variable="table.tricks">0</set>
               <inc variable="table.first">1</inc>
               <become sprite="bid" />
@@ -306,15 +323,15 @@
           </variables>
           <turns sprite="waiting" />
           <member name="you"><position><x>53</x><y><subtract><value>yours</value><value>3</value></subtract></y></position><owns object="mine" /><team>1</team></member>
-          <member name="west"><sprite name="free" /><position><x>21</x><y><subtract><value>siderow</value><value>3</value></subtract></y></position><owns object="westcards" /><team>2</team><think button="space" computer="taker" /></member>
+          <member name="west"><sprite name="free" /><position><x>21</x><y><subtract><value>siderow</value><value>3</value></subtract></y></position><owns object="westcards" /><team>2</team><think button="space" by="westplays" /></member>
           <member name="north"><sprite name="free" /><position><x>
             <subtract>
               <value><window><x><center /></x></window></value>
               <value><divide><value>cardwidth</value><value>2</value></divide></value>
               <value>147</value>
             </subtract>
-          </x><y><subtract><value>northrow</value><value>3</value></subtract></y></position><owns object="northcards" /><team>1</team><think button="space" computer="taker" /></member>
-          <member name="east"><sprite name="free" /><position><x><subtract><value><window><width /></window></value><value>cardwidth</value><value>27</value></subtract></x><y><subtract><value>siderow</value><value>3</value></subtract></y></position><owns object="eastcards" /><team>2</team><think button="space" computer="taker" /></member>
+          </x><y><subtract><value>northrow</value><value>3</value></subtract></y></position><owns object="northcards" /><team>1</team><think button="space" by="northplays" /></member>
+          <member name="east"><sprite name="free" /><position><x><subtract><value><window><width /></window></value><value>cardwidth</value><value>27</value></subtract></x><y><subtract><value>siderow</value><value>3</value></subtract></y></position><owns object="eastcards" /><team>2</team><think button="space" by="eastplays" /></member>
         </group>
       </objects>
       <!-- the cards start in the stock (the table deals them) -->
@@ -387,13 +404,34 @@
             <first>
               <become object="table" sprite="done" />
               <pass object="players" member="0" />
-              <!-- your nil: a hundred kept, a hundred lost -->
+              <!-- each nil: a hundred kept, a hundred lost -->
               <inc variable="table.us">
-                <multiply>
-                  <value><compare><value>you.bid</value><equal>0</equal></compare></value>
-                  <value>100</value>
-                  <value><subtract><value>1</value><value><multiply><value>2</value><value><compare><value>you.won</value><atleast>1</atleast></compare></value></multiply></value></subtract></value>
-                </multiply>
+                <add>
+                  <value><multiply>
+                    <value><compare><value>you.bid</value><equal>0</equal></compare></value>
+                    <value>100</value>
+                    <value><subtract><value>1</value><value><multiply><value>2</value><value><compare><value>you.won</value><atleast>1</atleast></compare></value></multiply></value></subtract></value>
+                  </multiply></value>
+                  <value><multiply>
+                    <value><compare><value>north.bid</value><equal>0</equal></compare></value>
+                    <value>100</value>
+                    <value><subtract><value>1</value><value><multiply><value>2</value><value><compare><value>north.won</value><atleast>1</atleast></compare></value></multiply></value></subtract></value>
+                  </multiply></value>
+                </add>
+              </inc>
+              <inc variable="table.them">
+                <add>
+                  <value><multiply>
+                    <value><compare><value>west.bid</value><equal>0</equal></compare></value>
+                    <value>100</value>
+                    <value><subtract><value>1</value><value><multiply><value>2</value><value><compare><value>west.won</value><atleast>1</atleast></compare></value></multiply></value></subtract></value>
+                  </multiply></value>
+                  <value><multiply>
+                    <value><compare><value>east.bid</value><equal>0</equal></compare></value>
+                    <value>100</value>
+                    <value><subtract><value>1</value><value><multiply><value>2</value><value><compare><value>east.won</value><atleast>1</atleast></compare></value></multiply></value></subtract></value>
+                  </multiply></value>
+                </add>
               </inc>
             </first>
             <condition object="table" variable="usbid"><atmost><add><value>you.won</value><value>north.won</value></add></atmost>

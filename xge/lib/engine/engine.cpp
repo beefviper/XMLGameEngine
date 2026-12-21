@@ -572,8 +572,9 @@ namespace xge
 	void Engine::runAsPress(const std::vector<Command>& commands)
 	{
 		game.cellMaps().pressBegins();
+		game.undoing().pressBegins();
 		runPress(commands);
-		game.cellMaps().pressEnds();
+		game.undoing().pressEnds();
 	}
 
 	void Engine::runPress(const std::vector<Command>& commands)

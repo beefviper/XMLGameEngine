@@ -370,6 +370,92 @@ namespace xge
 		for (const int i : rest) { order.push_back(items[static_cast<std::size_t>(i)]); }
 		game.holderOf(holder).items = order;
 		game.variableChanged(holder.name, words::deadwood, game.holderOf(holder).deadwood);
+		// Its own laying off, and that of any holder laying off onto it.
+		for (Object& other : game.getCurrentObjects())
+		{
+			if (game.isHolder(other) && !game.holderOf(other).meldsOnto.empty() && (&other == &holder || game.holderOf(other).meldsOnto == holder.name || game.fullName(game.holderOf(other).meldsOnto) == holder.name)) { layOff(other); }
+		}
+	}
+
+	// Each item in none of its melds joins one of the other holder's that it
+	// still makes a pattern with (a set of three becomes four, a run grows
+	// at an end), again while any goes; `laidoff` is what is left over.
+	void Holders::layOff(Object& holder)
+	{
+		Object* onto = holderNamed(game.holderOf(holder).meldsOnto);
+		const Patterns* set = game.patternsNamed(game.holderOf(holder).melds);
+		const std::vector<int> items = game.holderOf(holder).items;
+		std::vector<std::vector<int>> own;
+		const float deadwood = meldDeadwood(holder, items, 0, &own);
+		if (!onto || !set || game.holderOf(*onto).melds.empty())
+		{
+			game.holderOf(holder).laidoff = deadwood;
+			game.variableChanged(holder.name, words::laidoff, deadwood);
+			return;
+		}
+		std::vector<bool> melded(items.size(), false);
+		for (const auto& meld : own)
+		{
+			for (const int i : meld) { melded[static_cast<std::size_t>(i)] = true; }
+		}
+		std::vector<int> left;
+		for (std::size_t i = 0; i < items.size(); ++i)
+		{
+			if (!melded[i]) { left.push_back(items[i]); }
+		}
+		const std::vector<int> theirs = game.holderOf(*onto).items;
+		std::vector<std::vector<int>> groups;
+		meldDeadwood(*onto, theirs, 0, &groups);
+		std::vector<std::vector<int>> melds;
+		for (const auto& group : groups)
+		{
+			std::vector<int> numbers;
+			for (const int i : group) { numbers.push_back(theirs[static_cast<std::size_t>(i)]); }
+			melds.push_back(std::move(numbers));
+		}
+		const auto joins = [&](const std::vector<int>& meld, int number)
+		{
+			std::vector<int> with = meld;
+			with.push_back(number);
+			std::vector<const Object*> objects;
+			for (const int each : with)
+			{
+				if (const Object* item = itemAt(each)) { objects.push_back(item); }
+			}
+			if (objects.size() != with.size()) { return false; }
+			std::sort(objects.begin(), objects.end(), [this](const Object* a, const Object* b) { return game.itemOf(*a).number < game.itemOf(*b).number; });
+			const MeldValues values = meldValues(objects, *set);
+			std::vector<std::size_t> all(objects.size());
+			for (std::size_t i = 0; i < all.size(); ++i) { all[i] = i; }
+			for (std::size_t p = 0; p < set->patterns.size(); ++p)
+			{
+				if (meldFits(all, set->patterns[p], values[p], false)) { return true; }
+			}
+			return false;
+		};
+		for (bool any = true; any;)
+		{
+			any = false;
+			for (auto at = left.begin(); at != left.end();)
+			{
+				auto meld = std::find_if(melds.begin(), melds.end(), [&](const std::vector<int>& each) { return joins(each, *at); });
+				if (meld == melds.end())
+				{
+					++at;
+					continue;
+				}
+				meld->push_back(*at);
+				at = left.erase(at);
+				any = true;
+			}
+		}
+		float total = 0.0f;
+		for (const int number : left)
+		{
+			if (const Object* item = itemAt(number)) { total += itemPoints(holder, *item); }
+		}
+		game.holderOf(holder).laidoff = total;
+		game.variableChanged(holder.name, words::laidoff, total);
 	}
 
 	bool Holders::isTrump(const HolderRule& rule, const Object& item)
@@ -601,6 +687,9 @@ namespace xge
 		if (!counted.empty()) { game.setVariable(holder.name, counted, total); }
 		game.variableChanged(holder.name, words::cards, game.holderOf(holder).itemCount);
 		game.variableChanged(holder.name, words::held, game.holderOf(holder).itemCount);
+		const auto& all = game.holderOf(holder).items;
+		game.holderOf(holder).hidden = static_cast<float>(std::count_if(all.begin(), all.end(), [this](int number) { const Object* item = itemAt(number); return item && !game.itemOf(*item).faceUp; }));
+		game.variableChanged(holder.name, words::hidden, game.holderOf(holder).hidden);
 		game.variableChanged(holder.name, words::points, game.holderOf(holder).points);
 		if (game.holderOf(holder).selecting)
 		{
@@ -1202,9 +1291,12 @@ namespace xge
 
 	// Where each item of a holder goes: its place, then each item on from the
 	// one below by its <spread>, or by <spread sprite> when it shows that look.
+	// With <most>, only the top that many: those under them lie square.
 	Vector2f Holders::itemPlace(const Object& holder, std::size_t index)
 	{
 		const std::size_t count = game.holderOf(holder).items.size();
+		const std::size_t most = static_cast<std::size_t>(game.holderOf(holder).spreadMost);
+		const std::size_t fanFrom = most > 0 && count > most ? count - most : 0;
 		const auto step = [&](std::size_t i)
 		{
 			const Object* item = itemAt(game.holderOf(holder).items[i]);
@@ -1216,13 +1308,13 @@ namespace xge
 		if (game.holderOf(holder).spreadWidth > 0.0f && count > 1)
 		{
 			float wide = 0.0f;
-			for (std::size_t i = 0; i + 1 < count; ++i) { wide += std::fabs(step(i).x); }
+			for (std::size_t i = fanFrom; i + 1 < count; ++i) { wide += std::fabs(step(i).x); }
 			const Object* first = itemAt(game.holderOf(holder).items.front());
 			const float room = game.holderOf(holder).spreadWidth - (first ? sizeOf(*first).x : 0.0f);
 			if (wide > room && wide > 0.0f) { across = std::max(0.0f, room) / wide; }
 		}
 		Vector2f at = holder.position;
-		for (std::size_t i = 0; i < index && i < count; ++i)
+		for (std::size_t i = fanFrom; i < index && i < count; ++i)
 		{
 			const Vector2f by = step(i);
 			at += Vector2f{ by.x * across, by.y };
@@ -1631,7 +1723,13 @@ namespace xge
 		if (!into) { return false; }
 		if (!game.holderOf(*holder).items.empty())
 		{
-			for (int i = 0; i < game.holderOf(*holder).pickedSends && !game.holderOf(*holder).items.empty(); ++i)
+			int sends = game.holderOf(*holder).pickedSends;
+			if (!game.holderOf(*holder).pickedCount.empty())
+			{
+				const float* count = game.variableOf(VariableName::of(game.holderOf(*holder).pickedCount));
+				sends = count ? std::max(1, static_cast<int>(std::lround(*count))) : sends;
+			}
+			for (int i = 0; i < sends && !game.holderOf(*holder).items.empty(); ++i)
 			{
 				const int number = takeTop(*holder);
 				putInHolder(*into, number);
@@ -1686,6 +1784,24 @@ namespace xge
 			}
 			return std::nullopt;
 		}
+	}
+
+	bool Holders::sendFitting(Name fromName, Name intoName)
+	{
+		const auto named = [this](const Object& object, Name name) { return object.name == name || object.inGroup(name) || object.inGroup(game.fullName(name)); };
+		for (Object& from : game.getCurrentObjects())
+		{
+			if (!game.isHolder(from) || !named(from, fromName) || game.holderOf(from).items.empty()) { continue; }
+			const int top = game.holderOf(from).items.back();
+			const Object* item = itemAt(top);
+			if (!item || !game.itemOf(*item).faceUp) { continue; }
+			for (Object& into : game.getCurrentObjects())
+			{
+				if (&into == &from || !game.isHolder(into) || !named(into, intoName)) { continue; }
+				if (holderTakes(into, { top }, &from)) { return sendHeld(from.name, into.name, 1, false, {}); }
+			}
+		}
+		return false;
 	}
 
 	bool Holders::sendHeld(Name fromName, Name intoName, int count, bool all, Name sprite, bool selected)
@@ -2117,7 +2233,9 @@ namespace xge
 	{
 		Object* own = game.handOf(hand).own.empty() ? nullptr : holderNamed(game.handOf(hand).own);
 		if (!own || !game.handOf(hand).held.empty()) { return std::nullopt; }
-		const Computer* playing = game.computerNamed(think.computer);
+		// by=: the computer the look of that object names, as it is now.
+		const Object* by = think.by.empty() ? nullptr : game.find(think.by);
+		const Computer* playing = game.computerNamed(by ? by->lookName() : think.computer);
 		if (itemTurnBegun)
 		{
 			itemTurnBegun = false;

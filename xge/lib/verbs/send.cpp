@@ -67,6 +67,7 @@ namespace xge
 	{
 		Game& game = doer.game();
 		// Members of a held class, holder to holder; else a piece, map to map.
+		if (send.held && send.fits) { return game.holders().sendFitting(send.from, send.into); }
 		if (send.held) { return game.holders().sendHeld(send.from, send.into, send.count, send.all, send.sprite, send.selected); }
 		const auto cell = [](const std::optional<float>& given) { return given ? std::optional<int>(static_cast<int>(std::lround(*given))) : std::nullopt; };
 		return game.cellMaps().sendCells(send.target, send.from, send.into, cell(send.column), cell(send.row));

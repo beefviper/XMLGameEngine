@@ -389,6 +389,107 @@ TEST_CASE("klondike.xml: all 52 home wins, and a new game deals again", "[cards]
 	CHECK(table.holderOf("foundations.1.1").items.empty());
 }
 
+TEST_CASE("klondike.xml: U takes back moves one at a time: a deal from the stock, a card laid, a card held", "[cards][undo]")
+{
+	Table table;
+	const std::vector<int> stock = table.holderOf("stock").items;
+	pointAt(table, "stock");
+	space(table);
+	space(table);
+	REQUIRE(table.holderOf("waste").items.size() == 2);
+	// Back one, then the other: the stock as dealt, face down.
+	table.tap(KeyCode::U);
+	table.frames(1);
+	CHECK(table.holderOf("waste").items.size() == 1);
+	table.tap(KeyCode::U);
+	table.frames(1);
+	CHECK(table.holderOf("waste").items.empty());
+	CHECK(table.holderOf("stock").items == stock);
+	CHECK_FALSE(table.game.itemOf(table.item(stock.back())).faceUp);
+	// Nothing more to take back.
+	table.tap(KeyCode::U);
+	table.frames(1);
+	CHECK(table.holderOf("stock").items == stock);
+
+	// A card picked up and laid is one move; the card turned up under it goes face down again.
+	setUp(table, { { "stock", { { "clubs", "2" } } }, { "columns.1.1", { { "clubs", "4" }, { "spades", "10" } } }, { "columns.2.1", { { "diamonds", "J" } } } });
+	table.game.holders().turnItem(table.item(table.holderOf("columns.1.1").items[0]), false);
+	pointAt(table, "columns.1.1");
+	space(table);
+	pointAt(table, "columns.2.1");
+	space(table);
+	REQUIRE(topOf(table, "columns.2.1") == "10 spades");
+	REQUIRE(table.game.itemOf(table.top("columns.1.1")).faceUp);
+	table.tap(KeyCode::U);
+	table.frames(1);
+	CHECK(topOf(table, "columns.1.1") == "10 spades");
+	CHECK(topOf(table, "columns.2.1") == "J diamonds");
+	CHECK_FALSE(table.game.itemOf(table.item(table.holderOf("columns.1.1").items[0])).faceUp);
+	CHECK(table.hand().lookName() == "free");
+
+	// Holding a card, U puts it back where it was.
+	pointAt(table, "columns.1.1");
+	space(table);
+	REQUIRE(table.hand().lookName() == "held");
+	table.tap(KeyCode::U);
+	table.frames(1);
+	CHECK(table.handOf(table.hand()).held.empty());
+	CHECK(table.hand().lookName() == "free");
+	CHECK(topOf(table, "columns.1.1") == "10 spades");
+}
+
+TEST_CASE("klondike.xml: D on the title draws three at a time, the waste fanning only its top three", "[cards]")
+{
+	Played table("descriptions/klondike.xml");
+	table.tap(KeyCode::D);
+	table.frames(1);
+	CHECK(table.get("draw").lookName() == "three");
+	table.tap(KeyCode::Num1);
+	table.frames(2);
+	Object& hand = table.get("hand");
+	table.handOf(hand).holder = table.get("stock").name;
+	table.handOf(hand).at = static_cast<int>(table.holderOf("stock").items.size()) - 1;
+	table.handOf(hand).mouse = false;
+	table.tap(KeyCode::Space);
+	table.frames(1);
+	table.tap(KeyCode::Space);
+	table.frames(1);
+	const auto& waste = table.holderOf("waste").items;
+	REQUIRE(waste.size() == 6);
+	CHECK(table.holderOf("stock").items.size() == 18);
+	// The bottom three lie square on the waste's place; the top three fan out.
+	const Vector2f place = table.get("waste").position;
+	for (std::size_t i = 0; i < 3; ++i) { CHECK(table.game.holders().itemAt(waste[i])->position.x == place.x); }
+	CHECK(table.game.holders().itemAt(waste[4])->position.x == place.x + 24.0f);
+	CHECK(table.game.holders().itemAt(waste[5])->position.x == place.x + 48.0f);
+}
+
+TEST_CASE("klondike.xml: with every card face up and the stock and waste empty, the rest go home by themselves", "[cards]")
+{
+	Table table;
+	std::vector<std::pair<std::string, std::string>> spades;
+	for (const char* rank : { "A", "2", "3", "4", "5", "6", "7", "8", "9", "10" }) { spades.emplace_back("spades", rank); }
+	std::vector<std::pair<std::string, std::string>> hearts;
+	std::vector<std::pair<std::string, std::string>> clubs;
+	std::vector<std::pair<std::string, std::string>> diamonds;
+	for (const char* rank : { "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J" })
+	{
+		hearts.emplace_back("hearts", rank);
+		clubs.emplace_back("clubs", rank);
+		diamonds.emplace_back("diamonds", rank);
+	}
+	setUp(table, { { "foundations.1.1", spades }, { "foundations.2.1", hearts }, { "foundations.3.1", clubs }, { "foundations.4.1", diamonds },
+		{ "columns.1.1", { { "spades", "K" }, { "hearts", "Q" }, { "spades", "J" } } }, { "columns.2.1", { { "hearts", "K" }, { "spades", "Q" } } },
+		{ "columns.3.1", { { "clubs", "K" }, { "diamonds", "Q" } } }, { "columns.4.1", { { "diamonds", "K" }, { "clubs", "Q" } } } });
+	for (Object& object : table.game.getCurrentObjects())
+	{
+		if (table.isHolder(object)) { table.game.holders().refreshHolder(object); }
+	}
+	for (int i = 0; i < 600 && table.state() == "playing"; ++i) { table.frames(1); }
+	CHECK(table.state() == "over");
+	CHECK(table.holderOf("columns.1.1").items.empty());
+}
+
 namespace
 {
 	// A game of one state holding `objects`, with the card sheet as two
@@ -1666,6 +1767,12 @@ namespace
 			tap(KeyCode::Space);
 			frames(2);
 		}
+
+		// The computers' bids as no nil, so a test's scores don't hang on the deal.
+		void computersBid()
+		{
+			for (const char* who : { "west", "north", "east" }) { set(who, "bid", 1.0f); }
+		}
 	};
 
 	std::vector<std::string> suitOf(const std::string& suit, std::initializer_list<const char*> ranks)
@@ -1939,7 +2046,8 @@ TEST_CASE("spades.xml: everyone bids what their cards should take; you change yo
 	CHECK(play.turn() == 0.0f);
 	for (const auto& [hand, holder] : { std::make_pair("west", "westcards"), std::make_pair("north", "northcards"), std::make_pair("east", "eastcards"), std::make_pair("you", "mine") })
 	{
-		CHECK(play.of(hand, "bid") == std::max(play.holderOf(holder).tricks, 1.0f));
+		// Yours at least one; a computer whose cards should take nothing bids nil.
+		CHECK(play.of(hand, "bid") == (std::string(hand) == "you" ? std::max(play.holderOf(holder).tricks, 1.0f) : play.holderOf(holder).tricks));
 	}
 	const float first = play.of("you", "bid");
 	play.tap(KeyCode::W);
@@ -2051,6 +2159,7 @@ TEST_CASE("spades.xml: a side that makes its bid scores ten a trick and a bag ea
 	Spades play;
 	play.tap(KeyCode::Space);
 	play.frames(2);
+	play.computersBid();
 	play.set("table", "usbid", 4.0f);
 	play.set("you", "won", 3.0f);
 	play.set("north", "won", 2.0f);
@@ -2078,6 +2187,7 @@ TEST_CASE("spades.xml: your nil scores a hundred kept, loses a hundred broken; y
 	play.tap(KeyCode::Space);
 	play.frames(2);
 	// Nil kept: north bid 4 and took 5.
+	play.computersBid();
 	play.set("you", "bid", 0.0f);
 	play.set("table", "usbid", 4.0f);
 	play.set("you", "won", 0.0f);
@@ -2094,6 +2204,7 @@ TEST_CASE("spades.xml: your nil scores a hundred kept, loses a hundred broken; y
 	Spades again;
 	again.tap(KeyCode::Space);
 	again.frames(2);
+	again.computersBid();
 	again.set("you", "bid", 0.0f);
 	again.set("table", "usbid", 4.0f);
 	again.set("you", "won", 2.0f);
@@ -2105,6 +2216,44 @@ TEST_CASE("spades.xml: your nil scores a hundred kept, loses a hundred broken; y
 	again.frames(2);
 	CHECK(again.table("us") == -58.0f);
 	CHECK(again.table("usbags") == 2.0f);
+}
+
+TEST_CASE("spades.xml: a computer whose cards should take nothing bids nil and keeps out of tricks; its nil scores for its side", "[cards][spades]")
+{
+	Spades play;
+	play.deal({
+		joined(suitOf("hearts", { "A", "K", "Q", "J", "10", "9" }), suitOf("spades", { "A", "K", "Q", "J", "10", "9", "8" })),
+		joined(joined(suitOf("hearts", { "2", "3", "4", "5" }), suitOf("clubs", { "2", "3", "4", "5", "6" })), suitOf("diamonds", { "2", "3", "4", "5" })),
+		joined(suitOf("clubs", { "7", "8", "9", "10", "J", "Q", "K", "A" }), suitOf("spades", { "2", "3", "4", "5", "6" })),
+		joined(joined(suitOf("hearts", { "6", "7", "8" }), suitOf("diamonds", { "6", "7", "8", "9", "10", "J", "Q", "K", "A" })), suitOf("spades", { "7" })),
+	}, 1);
+	REQUIRE(play.holderOf("westcards").tricks == 0.0f);
+	CHECK(play.of("west", "bid") == 0.0f);
+	CHECK(play.get("westplays").lookName() == "ducker");
+	CHECK(play.get("northplays").lookName() == "taker");
+	// You lead a heart; west, holding four, plays its lowest under your ace.
+	CHECK(play.play("A hearts"));
+	play.untilYou();
+	const auto& west = play.holderOf("westcards").items;
+	CHECK(std::find(west.begin(), west.end(), play.cardOf("2 hearts")) != west.end());
+	CHECK(std::find(west.begin(), west.end(), play.cardOf("5 hearts")) == west.end());
+
+	// West's nil kept: a hundred to its side, beside the contracts.
+	Spades again;
+	again.tap(KeyCode::Space);
+	again.frames(2);
+	again.computersBid();
+	again.set("west", "bid", 0.0f);
+	again.set("table", "usbid", 6.0f);
+	again.set("you", "won", 3.0f);
+	again.set("north", "won", 3.0f);
+	again.set("table", "thembid", 7.0f);
+	again.set("west", "won", 0.0f);
+	again.set("east", "won", 7.0f);
+	again.set("table", "tricks", 13.0f);
+	again.frames(2);
+	CHECK(again.table("us") == 60.0f);
+	CHECK(again.table("them") == 170.0f);
 }
 
 TEST_CASE("spades.xml: at 500 after a hand the higher score wins", "[cards][spades]")
@@ -2275,6 +2424,20 @@ TEST_CASE("gin.xml: a knock with ten or less scores the difference, north's card
 	CHECK(play.of("you", "score") == 56.0f);
 	CHECK(play.get("message").lookName() == "youknock");
 	for (const int number : play.holderOf("northcards").items) { CHECK(play.game.itemOf(*play.game.holders().itemAt(number)).faceUp); }
+}
+
+TEST_CASE("gin.xml: against a knock, north lays off onto your melds: a fourth to a set, a card on a run, again as the run grows", "[cards][gin]")
+{
+	// North: the 6 of hearts (your run of hearts), the 7 of clubs (your sevens), the Q and K of clubs (your run of clubs, the K after the Q).
+	Gin play(cardsOf({ suitOf("hearts", { "3", "4", "5" }), { "7 spades", "7 hearts", "7 diamonds" }, suitOf("clubs", { "9", "10", "J" }), { "K diamonds" },
+		{ "6 hearts", "7 clubs", "Q clubs", "K clubs", "A spades", "3 spades", "5 spades", "9 diamonds", "2 diamonds", "4 clubs" }, { "2 spades" } }));
+	CHECK(play.holderOf("northcards").deadwood == 57.0f);
+	play.drawDiscard();
+	play.discard("K diamonds", KeyCode::K);
+	play.frames(2);
+	CHECK(play.holderOf("northcards").laidoff == 24.0f);
+	CHECK(play.of("you", "score") == 22.0f);
+	CHECK(play.get("message").lookName() == "youknock");
 }
 
 TEST_CASE("gin.xml: gin scores 25 more", "[cards][gin]")

@@ -998,6 +998,9 @@
     </xs:sequence>
     <xs:attribute name="button" type="xs:NMTOKEN" use="required" />
     <xs:attribute name="computer" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="by" type="xs:NMTOKEN" use="optional">
+      <xs:annotation><xs:documentation>by: an object whose look names the computers entry it plays as, looked at as it plays (a Spades computer that bid nil plays as one keeping out of tricks)</xs:documentation></xs:annotation>
+    </xs:attribute>
   </xs:complexType>
   <xs:complexType name="holdsType">
     <xs:annotation>
@@ -1021,6 +1024,11 @@
             <xs:element name="x" type="valueType" minOccurs="0" />
             <xs:element name="y" type="valueType" minOccurs="0" />
             <xs:element name="width" type="valueType" minOccurs="0" />
+            <xs:element name="most" type="xs:positiveInteger" minOccurs="0">
+              <xs:annotation>
+                <xs:documentation>only the top that many spread; those under them lie square (a waste pile showing its last three)</xs:documentation>
+              </xs:annotation>
+            </xs:element>
           </xs:sequence>
           <xs:attribute name="sprite" type="xs:NMTOKEN" use="optional" />
         </xs:complexType>
@@ -1648,7 +1656,7 @@
       <xs:documentation><![CDATA[
         send: with object=, its piece from one map of cells to another, at a <column> and <row> if given (left out: the same cell); with no
         object=, members of a held class from holder from= (a group's name: every member, wherever it is) into holder
-        into=: how many, as content, or <all />, or <selected />; sprite= the look they show there
+        into=: how many, as content, or <all />, <selected /> or <fits />; sprite= the look they show there
       ]]></xs:documentation>
     </xs:annotation>
     <xs:choice minOccurs="0">
@@ -1659,6 +1667,9 @@
       <xs:element name="all" type="emptyType" />
       <xs:element name="selected" type="emptyType">
         <xs:annotation><xs:documentation>selected: only the items selected in holder from= (a selecting holder's), wherever they lie</xs:documentation></xs:annotation>
+      </xs:element>
+      <xs:element name="fits" type="emptyType">
+        <xs:annotation><xs:documentation>fits: one face-up top item that a holder into= (or a member of that group) accepts, from the first holder from= (or member) that has one; refused when none fits</xs:documentation></xs:annotation>
       </xs:element>
     </xs:choice>
     <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
@@ -1705,6 +1716,17 @@
         </xs:complexType>
       </xs:element>
       <xs:element name="best" type="xs:positiveInteger" minOccurs="0" />
+      <xs:element name="onto" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[
+            onto (with <melds />): laying off onto holder object='s melds: live number laidoff, the points left over once each
+            item left over that would join one of its groups (still making a pattern) has joined it, as many as will go
+          ]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
     </xs:sequence>
     <xs:attribute name="patterns" type="xs:NMTOKEN" use="required" />
   </xs:complexType>

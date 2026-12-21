@@ -23,6 +23,8 @@ namespace xge
 		WrittenThink& think = command.own.emplace<WrittenThink>();
 		think.button = requireAttribute(node, "button", here);
 		think.computer = node.getAttribute("computer");
+		think.by = node.getAttribute("by");
+		if (!think.computer.empty() && !think.by.empty()) { fail(here, "names its computer by an object's look (by=), so no computer= beside it"); }
 		for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child != nullptr; child = child->getNextSibling())
 		{
 			const std::string tag = child->getName();
@@ -55,7 +57,7 @@ namespace xge
 		{
 			throw std::runtime_error("<think> looks " + formatDisplayNumber(depth) + " moves ahead; expected a whole number from 1 to 9");
 		}
-		return CmdThink{ written.objClass, written.object, button, static_cast<int>(depth), own.worths, Name::of(own.computer) };
+		return CmdThink{ written.objClass, written.object, button, static_cast<int>(depth), own.worths, Name::of(own.computer), Name::of(own.by) };
 	}
 
 	static void printThink(std::ostream& o, const CmdThink& think)
@@ -63,6 +65,7 @@ namespace xge
 		o << "think(" << think.objClass << ", " << think.picker << ", " << keyCodeToString(think.button) << ", " << think.depth;
 		for (const auto& [look, worth] : think.worths) { o << ", " << look << "=" << worth; }
 		if (!think.computer.empty()) { o << ", computer=" << think.computer; }
+		if (!think.by.empty()) { o << ", by=" << think.by; }
 		o << ")";
 	}
 

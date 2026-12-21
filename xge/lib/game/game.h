@@ -17,6 +17,7 @@
 #include "game/think.h"
 #include "game/cells.h"
 #include "game/holders.h"
+#include "game/undo.h"
 #include "game/players.h"
 #include "game/sounds.h"
 #include "game/goals.h"
@@ -76,6 +77,8 @@ namespace xge
 		void thinkInBackground(bool aside) noexcept { thinker.inBackground(aside); }
 		// Maps with <cells /> and the board games on them.
 		CellMaps& cellMaps() noexcept { return cellMapping; }
+		// <undo />: the presses kept to take back.
+		Undoing& undoing() noexcept { return undoKept; }
 		Holders& holders() noexcept { return itemHolders; }
 		Players& players() noexcept { return playerGroups; }
 		Sounds& sounds() noexcept { return soundBoard; }
@@ -695,6 +698,8 @@ namespace xge
 		RulePace rulePace;
 		CellMaps cellMapping{ *this };
 		Holders itemHolders{ *this };
+		Undoing undoKept{ *this };
+		friend class Undoing;
 		Players playerGroups{ *this };
 		Sounds soundBoard{ *this };
 

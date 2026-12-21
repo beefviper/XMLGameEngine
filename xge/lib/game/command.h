@@ -875,6 +875,7 @@ namespace xge
 		bool all{ false };
 		Name sprite;
 		bool selected{ false };  // <selected />: only the selected items, wherever they lie in it
+		bool fits{ false };      // <fits />: one top item that a holder of into= accepts, from the first holder of from= that has one
 	};
 
 	// <order group><random /></order>: what that holder holds, in a random
@@ -930,6 +931,7 @@ namespace xge
 		int depth{ 4 };
 		std::vector<std::pair<std::string, float>> worths;
 		Name computer;         // computer=: the <computers> entry it plays as
+		Name by;               // by= on a member: the object whose look names it, looked at as it plays
 	};
 
 	struct WrittenCommand;
@@ -1263,6 +1265,7 @@ namespace xge
 		std::optional<WrittenValue> count;
 		bool all{ false };
 		bool selected{ false };
+		bool fits{ false };
 		static auto values(auto& own) { return std::tie(own.column, own.row, own.count); }
 	};
 
@@ -1275,6 +1278,7 @@ namespace xge
 	{
 		std::string button;
 		std::string computer;
+		std::string by;
 		std::optional<WrittenValue> depth;
 		std::vector<std::pair<std::string, float>> worths;
 		static auto values(auto& own) { return std::tie(own.depth); }

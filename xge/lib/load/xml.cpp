@@ -974,8 +974,10 @@ namespace xge
 					if (auto full = findChild(part.get(), "full")) { holder.scoreFull = readCount(*full, at + " > <with> > <full>"); }
 				}
 				else if (part->getName() == "best") { holder.scoreBest = readCount(*part, at + " > <best>"); }
+				else if (part->getName() == "onto") { holder.meldsOnto = requireAttribute(*part, "object", at + " > <onto>"); }
 				else { holder.melds = holder.score; }
 			}
+			if (!holder.meldsOnto.empty() && holder.melds.empty()) { fail(at + " > <onto>", "lays off onto melds, so the holder needs <melds /> too"); }
 			// <melds />: scored by splitting the cards into groups, not by the best pattern among them.
 			if (!holder.melds.empty())
 			{
@@ -1012,6 +1014,12 @@ namespace xge
 					{
 						halves(*child, holder.spreadX, holder.spreadY, at);
 						if (auto width = findChild(child.get(), "width")) { holder.spreadWidth = readValue(*width, at + " > <width>"); }
+						if (auto most = findChild(child.get(), "most"))
+						{
+							const float top = readPlainNumber(*most, at + " > <most>");
+							if (top < 1.0f || top != std::floor(top)) { fail(at + " > <most>", "is " + formatDisplayNumber(top) + "; expected a whole number from 1"); }
+							holder.spreadMost = static_cast<int>(top);
+						}
 					}
 					else
 					{

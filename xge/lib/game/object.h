@@ -850,6 +850,7 @@ namespace xge
 			bool emptyRandom{ false };  // <empty><order><random /></order>: put back in random order, not turned over
 			WrittenValue emptyLeave;        // <empty><send><leave>: that many of the top items stay (empty text: none)
 			WrittenValue spreadWidth;       // <spread><width>: the spread is never wider (empty text: no limit)
+			int spreadMost{};           // <spread><most>: only the top that many spread, the rest square under them (0: all)
 			bool carry{ false };        // <carry />: a face-up item can be taken with all above it
 			WrittenValue lift;              // <lift>: the item a hand points at, lifted out of the fan by that much (empty text: none)
 			bool selecting{ false };    // <selecting>: its items may be selected
@@ -864,6 +865,7 @@ namespace xge
 			int scoreBest{};            // <score><best>: the best this many of the items (0: all)
 			std::string melds;          // <score patterns=><melds />: its items laid out in groups that make those patterns (empty: none)
 			int meldsBest{};            // <score><best> with <melds />: the best this many of the items (0: all)
+			std::string meldsOnto;      // <score><onto object>: the holder whose melds its items left over lay off onto (empty: none)
 			HolderRule takes;
 			// <holds class sprite>: the class it holds, as written, and the
 			// looks its words name: the look laid members show (none: each
@@ -1149,12 +1151,16 @@ namespace xge
 		bool startShuffled{ false };
 		Name pickedInto;
 		int pickedSends{};
+		// <picked><send>options.draw</send>: how many, a number read at each
+		// pick (empty: pickedSends, fixed at load).
+		std::string pickedCount;
 		Name emptyFrom;
 		bool emptyRandom{ false };
 		int emptyLeave{};
 		Name pickedSound;
 		std::vector<Name> orderBy;
 		float spreadWidth{};
+		int spreadMost{};         // <spread><most>: only the top that many spread (0: all)
 		bool carry{ false };
 		float lift{};
 		// <selecting from><most><lift>: its items may be selected (a hand's
@@ -1176,6 +1182,7 @@ namespace xge
 		int scoreBest{};
 		Name melds;      // as written
 		int meldsBest{};
+		Name meldsOnto;  // <onto object>: laying off onto that holder's melds (live `laidoff`)
 		bool scoreDue{ false };  // its items changed since it was last scored
 		HolderRule takes;
 		std::vector<int> items;
@@ -1183,6 +1190,7 @@ namespace xge
 		// takes <wild> items: `calling` is 1 while a wild card on top waits
 		// for a suit to be called, `called` the suit called (from 1; 0 none).
 		float itemCount{};
+		float hidden{};           // live: how many it holds face down
 		float calling{};
 		float called{};
 		// The live number `points`: its face-up items' worths added up, each
@@ -1215,6 +1223,9 @@ namespace xge
 		// A holder scored with <melds />: `deadwood`, the points of its items in no
 		// group, the groups chosen to leave the fewest.
 		float deadwood{};
+		// With <onto>: the deadwood left once what will join the other
+		// holder's melds has joined them.
+		float laidoff{};
 	};
 
 	// An object's handle: its slot in the game, and which object that slot

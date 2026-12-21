@@ -43,6 +43,10 @@ namespace xge
 		// random; a holder's items turned to a look of theirs. False when
 		// refused (nothing to send, no such holder or look).
 		bool sendHeld(Name from, Name into, int count, bool all, Name sprite, bool selected = false);
+		// <send><fits /></send>: the top item of the first holder named or of
+		// that group which one named or of that group accepts, sent there;
+		// false when none fits.
+		bool sendFitting(Name from, Name into);
 		bool selectItem(Object& hand);
 		bool selectingNow(const Object& holder);
 		bool orderHeld(Name holder);
@@ -105,6 +109,8 @@ namespace xge
 		MeldValues meldValues(const std::vector<const Object*>& items, const Patterns& set);
 		static bool meldFits(const std::vector<std::size_t>& group, const Patterns::Pattern& pattern, const std::vector<std::vector<std::vector<float>>>& values, bool growing);
 		float meldDeadwood(const Object& holder, const std::vector<int>& numbers, int best, std::vector<std::vector<int>>* melds);
+		// <onto object>: its live `laidoff`, laid off onto that holder's melds.
+		void layOff(Object& holder);
 		void layOutMelds(Object& holder);
 		const Object* trickWinning(const Object& holder);
 		const Object* trickHolder();

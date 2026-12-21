@@ -91,12 +91,12 @@ namespace xge
 		for (const auto& state : states)
 		{
 			stateTimers[state.name] = state.timers;
-			// An <undo /> on a key: each press that moves a piece is kept.
+			// An <undo /> on a key: each press that changes the game is kept.
 			for (const auto* keys : state.keyMaps())
 			{
 				for (const auto& [key, commands] : *keys)
 				{
-					for (const Command& command : commands) { if (std::holds_alternative<CmdUndo>(shapeOf(command))) { cellMapping.keepUndo(); } }
+					for (const Command& command : commands) { if (std::holds_alternative<CmdUndo>(shapeOf(command))) { undoKept.keep(); } }
 				}
 			}
 		}
@@ -172,6 +172,11 @@ namespace xge
 			{
 				throw std::runtime_error("<think computer=\"" + think.computer + "\">: names no <computers> > <computer>");
 			}
+			// by=: an object one of whose looks names a computer.
+			if (think.by.empty()) { return; }
+			const Object* by = find(think.by);
+			const bool names = by && std::any_of(by->looks.all().begin(), by->looks.all().end(), [&](const auto& look) { return computerNamed(look.name) != nullptr; });
+			if (!names) { throw std::runtime_error("<think by=\"" + think.by + "\">: names no object with a look named for a <computers> > <computer>"); }
 		};
 		for (const auto& [name, plays] : playerGroups.memberThinks) { knowsComputer(plays); }
 		for (const State& state : states)
@@ -2054,7 +2059,7 @@ namespace xge
 		// a thrust held into the game over) stops.
 		soundBoard.stopLoops();
 		// Nor can a move of the last game be taken back.
-		cellMapping.forgetUndo();
+		undoKept.forget();
 		++resets;
 		turns.clear();
 		turnHandedOver = false;
@@ -2223,7 +2228,7 @@ namespace xge
 		const Name scene = command.way.empty() ? command.scene : wayLeadsTo(command.way);
 		if (!scene.empty()) { enterScene(scene); }
 		// A new level: nothing to undo into the last.
-		cellMapping.forgetUndo();
+		undoKept.forget();
 	}
 
 	void Game::reset(const CmdResetScene& command)
