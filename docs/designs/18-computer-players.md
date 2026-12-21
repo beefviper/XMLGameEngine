@@ -1,6 +1,6 @@
 # Computer players
 
-Computer players said in the file, with the engine holding only the parts ([plan](../plan.md) tasks C1 and C2). The reference is [named computers](../reference/states.md#named-computers).
+Computer players said in the file, with the engine holding only the parts (what is still open is in [the plan's backlog](../plan.md#backlog)). The reference is [named computers](../reference/states.md#named-computers).
 
 ## Four kinds
 

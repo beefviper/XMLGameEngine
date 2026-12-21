@@ -54,7 +54,7 @@ Turn games on cells. Maps of cells already knew which piece is where; missing we
 
 ## Hexagons and chains
 
-- **Wanted:** connection games on hexagons, Hex's kind: stones put anywhere, a chain from one edge to the other wins, and no draw is possible ([plan](../plan.md) V4).
+- **Wanted:** connection games on hexagons, Hex's kind: stones put anywhere, a chain from one edge to the other wins, and no draw is possible (Crosswise).
 - **Looked at:** a map that says each tile's six sides; rows offset every other one (odd rows half a tile on), as many hex boards are drawn; and every row half a tile further than the one above.
 - **Chosen:** `<cells><hex />`, every row half a tile further. A diamond, Hex's own board, is then a plain rectangle of columns and rows, and each cell's six are the same steps everywhere (no odd and even rows), so moves, lines and searches need only a table of offsets. Other shapes leave cells out of the rows.
 - **`<connects class from to>`** is a check, asked after each put as `<line>` is, rather than a condition: it answers "is it made", which every connection game needs, and names the edges by attribute because it picks them.

@@ -10,24 +10,20 @@ What is next, and nothing else. This is the only list of work in the repository:
 
 - **79 games** in `games/descriptions/`, every one an original: arcade, grid puzzles, tables and tracks, boards and cards ([the shipped games](reference/games.md)). Every game from a commercial original was replaced (G1, done).
 - **Generators: none.** The four there were are [retired](#retired); `windows-cpp` and `web-js` start again by the words ([W1](#w1-writing-out-by-the-words)).
-- **Engine:** delta time, the C++ review, verbs a file each, parts in stores, windows on SFML, SDL2, raylib, GLFW, OpenGL, Vulkan, Win32 and Direct3D 9 to 12: all done.
+- **Engine:** delta time, the C++ review, verbs a file each, parts in stores, windows on SFML, SDL2, raylib, GLFW, OpenGL, Vulkan, Win32 and Direct3D 9 to 12: all done. Sounds play from WAV, MP3 and Ogg files as well as synth.
+- **Computer players** are named `<computer>`s in the game file: boards by a search over weighted measures, cards and dice by rules of thumb or written `<rules>`, and any game's player by looking ahead (`xgecli --computer`, `--make-demo`). Every arcade game ships a demo.
+- **Cards:** every card game's rules are written; `<undo />` takes back a move in any game played by steps (Crates, Klondike).
+- **xgegui** does what `xgecli` does, and its File tab edits the game file as written.
 - **Version 1 is non-scrolling games.** A camera is [version 2](#a-camera-and-scrolling).
 
 ## Order of work
 
-One task at a time, top to bottom, toward 1.0 as [the vision](designs/01-vision.md#version-1) defines it (V1, done).
+One task at a time, top to bottom, toward 1.0 as [the vision](designs/01-vision.md#version-1) defines it. Done and deleted, in git's history: V1 (what version 1 is), V2 (the vocabulary before it freezes), V4 (the missing genres), C1 and C2 (computer players), V5 (attract mode), V6 (the first-game guide), X1 (xgegui catching up). What they left open is in [the backlog](#backlog).
 
 | Task | What | Size |
 |---|---|---|
-| [V2](#v2-the-vocabulary-before-it-freezes) | The vocabulary before it freezes: unused words, file-shape changes: done | M, done |
 | [V3](#v3-a-language-version-on-every-game) | A language version on every game, and the first upgrade stylesheet: on hold, the author is not sure about versions yet | M |
-| [V4](#v4-the-genres-still-missing) | The genres version 1 still misses, a new original game each: done, steps 1 to 5 | L, done |
-| [C1](#c1-computer-players-described-in-the-file) | Computer players described in the file: done, steps 1 to 5 | L, done |
-| [C2](#c2-a-computer-that-plays-any-game) | A computer that plays any game, as opponent or main player, for tests and demos: done, steps 1 to 3 | L, done |
-| [V5](#v5-attract-mode-in-the-shipped-games) | Attract mode in the shipped games: done | M, done |
-| [V6](#v6-a-first-game-guide) | A guide that walks through writing a first game: done | M, done |
 | [V7](#v7-the-release) | The release: suites green, master, a tag | S |
-| [X1](#x1-xgegui-catches-up) | xgegui does what xgecli does, and helps write a game; the author picks which steps | M, in steps |
 | [W1](#w1-writing-out-by-the-words) | `windows-cpp` and `web-js` written anew: a game from its words, not by recognising its kind | L, in steps |
 
 ## Rules for every task
@@ -43,25 +39,6 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
 
 ## Tasks
 
-### V2. The vocabulary before it freezes
-
-- **Why.** After 1.0 a word cannot change shape without an upgrade stylesheet, so whatever would change a file's shape is settled first.
-- **Steps.**
-  - **1. Words no game uses.** 18 words were in `kUnused` (`test_vocabulary.cpp`). The author: every word the schema has gets a game that uses it, new games where an old one would be bent to fit. `demo`, `press`, `release`, `seed` are V5's.
-    - [x] **1a. A shooting gallery.** Tin Row (`tinrow.xml`): `<odd />`, `<image>`, `<margin>`, `<gap>`, `<other>`, `<absolute>`, `<remainder>`. `<rise>` went to Baseline's serve, tossed up.
-    - [x] **1b. A herding game.** Homefold (`homefold.xml`): lambs follow the shepherd by `<chase>` with `<near>`; a taken lamb sends the others bolting (`<others>`).
-    - [x] **1c. A duel round a star.** Sunwell (`sunwell.xml`): `<pull>`, `<off />`, `<untouchable />`, `<touchable />`.
-    - [x] **1d. The whole screen.** F11 in every game toggles it, from an `<inputs>` beside the states that every state answers (the author's idea); `<fullscreen />` is also a command now.
-    - [x] **1e. Pinball's frame rate.** `<framerate>120</framerate>`.
-    - [x] **1f. `<untouchable />` and `<touchable />`.** The author: games need to turn collisions off and on (a player slipping behind the scenery). Self verbs with `object=`; Sunwell phases out with them.
-  - [x] **2. Shapes that would break files later.** The author picked five; win and lose as built-in words waits (the shipped games share a title-play-over wrapper for convenience, which is not part of every game).
-  - [x] **3. Each picked shape (M each).** One step a shape, the games moved, the old form refused with a message. Each is described to the author first.
-    - [x] **3a. A condition that holds once.** The author picked `on="start"` and `on="end"` on a state's or scene's condition ([states](reference/states.md#once-on)); with no test, `on="start"` is the state or scene beginning. Crumbs, Cannon Hill, Putt Park and Speedway lost their flags.
-    - [x] **3b. More conditions, in more places.** An action's condition holds conditions with `<first>` and `<otherwise>` as a state's does; an object's and a state's or scene's timer hold conditions; a holder may test nothing, to choose the first that holds ([commands](reference/commands.md#conditions-in-an-action-or-a-timer)). Homefold's lambs, Hold'em's choice and Robot Halls' firing moved onto it.
-    - [x] **3c. A game `<variable>` that can be live.** `update="live"`, as on an object's number, worked out every frame ([variables](reference/format.md#variables)); Hold'em's pot odds, written three times, became `potodds`. A text showing one shows it as at load.
-    - [x] **3d. Anchors.** `object=` on `<centered>`, `<left>`, `<right>`, `<top>` and `<bottom>` measures from that object as it starts ([objects](reference/objects.md)). No shipped game needed one yet: the one candidate (Robot Halls' life icon beside a number that changes width) wants to follow, which a start anchor does not.
-    - [x] **3e. Starting between tiles.** A map object written once with `between="right"` or `"down"` starts half a tile on ([maps](reference/maps.md)); a doubled letter stops the load and says so. Crumbs' mouse and cookie moved onto it.
-
 ### V3. A language version on every game
 
 - **Why.** The author's long-term goal, held until the language settled: a file says which version it was written for, and each breaking change ships a stylesheet that upgrades older files ([vision](designs/01-vision.md)).
@@ -71,83 +48,12 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
   - [ ] **2. The upgrade path (M).** `games/upgrades/` holds one stylesheet per version step; `xgecli <game> --upgrade` runs those from the file's version to the current one and writes the result. The first is an identity from 0 to 1 that adds the attribute. **Check:** a test upgrades a copy of a game without the attribute and loads it.
   - [ ] **3. Docs (S).** [The game file](reference/format.md), [programs](reference/programs.md), [file-format](designs/02-file-format.md).
 
-### V4. The genres still missing
-
-- **Why.** The surveys of single-screen games ([coverage](designs/54-games.md#near-misses)) left these classes of the late 1970s and early 1980s out of reach. Each is an original game of its own, as every shipped game is, adding words only where it cannot be said without them.
-- **Steps**, biggest gap first:
-  - [x] **1. Claiming area.** Mowline (`mowline.xml`): a mower's [`<trail>`](reference/maps.md#trails-and-claiming-area) cuts a line through tall grass, and back on mown grass `<fill>` mows the line and every patch it shuts off with no snake in it ([design](designs/19-claiming-area.md)). The author asked for the game straight away, so the design was written with it. Then Fenceline (`fenceline.xml`), the same on true lines: a [`<field>`](reference/maps.md#fields-of-lines) whose open part is one polygon, a marker that [`<rides>`](reference/maps.md#fields-of-lines) its lines and `<draws />` new fences, sparks riding them steered by `<hunt>` and `<wander>`.
-  - [x] **2. Digging.** Burrow (`burrow.xml`): a mole digs through four layers of soil, bugs hunt it along its tunnels or burrow through the soil as eyes, puffs daze them, stones dug under drop. No new words: soil is map tiles that die when the mole touches them, which are walls to a bug only by its look ([design](designs/24-chase-and-paths.md#digging)).
-  - [x] **3a. A sequence played back.** Belfry (`belfry.xml`): a peal on four bells a stroke longer each round, rung back in order. No new words: the strokes are a shuffled pack of 32 of each bell, the peal two holders (`tune` read from its top, `heard` taking each stroke read), and sending all of one into the other turns the order round, so it is read from its start every time ([lists](designs/15-lists.md)).
-  - [x] **3b. A hidden row guessed place by place.** Tumblers (`tumblers.xml`): four hidden colours of six found in ten tries. One new verb, [`<match>`](reference/commands.md#numbers): how many members of two groups or holders hold the same number at the same place, or with `<anywhere />` wherever they are ([lists](designs/15-lists.md)).
-  - [x] **4. Sliding moves.** Crownfall (`crownfall.xml`): a chess-like game on six by six. [`<slide>`](reference/boards.md#moves) in `<moves>`, and `class=` on a step or slide to take by landing; the crown taken wins, a side stuck loses, two lone crowns draw; the computer searches it by the same rules ([board-games](designs/26-board-games.md)).
-  - [x] **4b. Climbing and digging, seen from the side.** Sapper (`sapper.xml`): a sapper takes the kegs on the floors of a fort while guards hunt it over the floors and ladders; holes it digs fill back in, burying a guard caught in one. A [`<maze>`](reference/maps.md#upright-mazes) with a `<ladder class>` is upright: climbing only on ladders, falling (`<falling>`) where nothing holds a walker up, `<stand class>` for what holds one up wherever it is; an untouchable wall is open, but a `<search />` still plans over it ([design](designs/24-chase-and-paths.md#upright-mazes)).
-  - [x] **4c. Layers stepped down, seen from the side.** Short Order (`shortorder.xml`): a cook walks sandwich layers off their shelves, layer knocking layer, onto their plates, mice hunting it over Sapper's upright maze. One new word, [`who="group"`](reference/format.md#pronouns): a member's own group, so one rule drops the whole layer. A mouse standing on a layer as it drops rides it down for points.
-  - [x] **5. Hex boards.** Crosswise (`crosswise.xml`): a connection game of Hex's kind on eleven by eleven. [`<cells><hex />`](reference/maps.md#hexagons), each row half a tile further right and six cells beside each, and a [`<connects class from to>`](reference/maps.md#checks) check; the computer weighs a board by two-distance ([board-games](designs/26-board-games.md#hexagons-and-chains)). Starleap (`starleap.xml`): Chinese checkers' kind, a star by [`<gap>`](reference/maps.md#gaps) tiles, [`<leap>` runs and `<toward>`](reference/boards.md#moves). Then boards of points and lines: Foxfold (`foxfold.xml`, fox and geese's kind) and Millward (`millward.xml`, a mill game), drawn in the rows with [`<edge>`](reference/maps.md#edges) tiles, mills by [`<line><moved />`](reference/maps.md#checks). Millward's stones fly when down to three ([`<fly>`](reference/boards.md#moves)) and a take spares stones in a mill ([`<spare />`](reference/maps.md#checks)). A marble the other side leaves in your point counts as yours (live `covered`).
-- **Check, each step:** the game's own test in `xge/tests/games/`, a row in [the shipped games](reference/games.md), the words in the reference and the word index.
-
-### C1. Computer players described in the file
-
-- **Why** (the author, 2026-12-17). A computer player should be said in the game file, the engine holding only the parts it is built from, so they can be joined in different ways toward different goals. Pac-Man's ghosts are the model: each is a walker with a maze search, and its goal (straight at Pac-Man, ahead of him, its corner) is written in the file. The dice and card computers are near that already: `<computer>` conditions on live numbers pressing keys. The board games are not: `<think>` (`game/think.cpp`) works out what a good board is from the rules and its own tuning, and the file gives only `<depth>`, `<worth sprite>` and `<avoid />`. So the levers are in C++, a level (easy, smart) cannot be written.
-- **What `<think>` decides today**, each to become something a game can name or leave out:
-  - **Search:** how far ahead (negamax with alpha-beta, `<depth>`); boards seen remembered; quiet puts searched once; equal moves chosen at random.
-  - **What a board is worth:** pieces by look (`<worth sprite>`); no move loses (or passes, in games of puts); a `<line>` check made wins, and short of it open runs squared; a `<connects>` chain wins, short of it two-distance, then ways, then nearness to the middle; `<toward>` steps to the far goal cell, the hindmost six times; a closing put keeps the turn.
-  - **Routes and dice:** Backgammon's race, points made and blot shots from a 36-roll table; never doubling.
-  - **Cards** (`Holders::thinkHeld`): the suit held most, wild cards last, else draw; `<avoid />` sheds points.
-  - **Pacing:** a pause before starting less the time spent thinking, steady cursor steps, a beat before each press.
-- **Steps:**
-  - [x] **1. The inventory (M).** Every decision with the games that lean on it and the constant it hides, beside the arcade steering words and the dice and card computers: [computer players](designs/18-computer-players.md). It found measures (two-distance, goal steps, `odds`) and decisions (which to weigh, how much, how far ahead) mixed in C++, and a board worth one measure picked by priority, never several added.
-  - [x] **2. The words, the author picks (M).** The author agreed six parts: rules and goals come from the game; a named `<computer>` holds strategy, knowledge, lookahead and manner, and took every default proposed: a top-level `<computers>`, `from=` for levels, goals inferred from the board (later also read from conditions the search can follow), strategy as weighted measures (or `<computer>` conditions for games that react), pacing and slips as manner.
-  - [x] **3. One game moved (M).** Foxfold's fox is `<think computer="fox">`: pieces and mobility, four ahead, the old pacing written out ([named computers](reference/states.md#named-computers)). The board search adds weighted measures (the old priority is now the weights suggested when none are written), and `<slip>` takes a move a step worse (Tic-Tac-Toe's easy level). Left for later steps: `<knows>`, dice and cards, arcade objects.
-  - [x] **4. The rest of the board games (L, split).** Done: Checkers, Reversi, Four in a Row, Tic-Tac-Toe (`easy` is `from="smart"` at depth 1), Dots and Boxes, Crownfall, Starleap and Crosswise each name a `<computer>` whose strategy is the old suggested one, written out. Backgammon's route plan became the measures `race`, `points` and `risk`. Millward has a computer: the author made the take a rule (`<take />` on the line and on the picker), and the hand became `<supply>` on the pieces, so the search reads both.
-  - [x] **5. One language (M, split).** The author agreed three parts. Computers that react are named computers with [`<rules>`](reference/states.md#rules), paced by `<manner>` (Volley's levels, Baseline, Dockside, Five Dice and Hold'em; the file countdowns are gone). Card players name computers: `<avoid />` became the measure `<tricks>`, the half second an item the manner's pause and beat. Arcade enemies keep their steering verbs: the words already line up with a computer's parts ([computer players](designs/18-computer-players.md#arcade-enemies)).
-  - **Left for later** (not steps): the searched games written out. `<knows>` has `<played />` (Spades); more to know (suits a player is out of, cards passed) waits for a game that needs it.
-- **Check, each step:** the game's own `[think]` tests play as before, or better where a step says so; computer-against-computer runs of the moved games finish, as Starleap's did.
-
-### C2. A computer that plays any game
-
-- **Why** (the author, 2026-12-18). A computer should be able to play any game, as the opponent or as the main player: for testing, and for good demos. Today only boards, cards, dice and games with written `<rules>` have one; an arcade game's player has none, and `xgecli --make-demo` plays by random tries with a search outside the game.
-- **Steps:**
-  - [x] **1. The shape (M).** The author agreed: goals read from how the game is written (lives kept, score raised, losing states not reached), a snapshot of the whole game played on a couple of seconds for each plan of held keys, the knobs in a named computer (`<lives>`, `<score>`, `<roam>`, `<lookahead><seconds>`, `<manner><pace>`), taken by a bare `<think computer>` in a state's `<computer seat>` ([looking ahead](reference/states.md#looking-ahead)).
-  - [x] **2. One arcade game as the proof (M).** Brickbat names one; it plays four minutes without losing a ball. `xgecli --computer` gives it the first seat in any game.
-  - [x] **3. `--make-demo` and the long tests on it (M).** `--make-demo` lets the computer play first and keeps the random tries only where they did better; a long test plays Brickbat for a minute.
-  - **Left for later** (not steps): a round's tries run on threads (several times real time), but the game waits for them each pace, a hitch a person may feel in live play: trying the next round while this pace plays would hide it; collisions checked pair by pair (a grid would speed every game); a game whose points lie further off than two seconds takes a hint in the strategy (`<toward>`, `<lower>`; Lily Run, Hedgehop, Comet Run), and puzzles (Capsules) still need one that says what a good move is; a title key to watch the computer; `<knows>`.
-
-### V5. Attract mode in the shipped games
-
-- **Why.** Attract mode (`<demo>`, `xgecli --record`) is built and tested, but no shipped game has a demo, so the title screens of the arcade games stand still, and four words are kept only for it.
-- **Steps.**
-  - [x] **1. Who records (S).** The author: a computer plays them. `xgecli --make-demo` lets the game's computer play it ([C2](#c2-a-computer-that-plays-any-game)), falling back on random tries a second at a time, and writes the keys as the game's `<demo>`.
-  - [x] **2. The demos (M).** The 52 arcade games each have a thirty-second demo, played by their title after ten seconds. A long test plays each through, at least 25 seconds before the game ends; `demo`, `press`, `release`, `seed` left `kUnused`. Left: a demo by hand (`--record`) where the author wants a better one.
-
-### V6. A first-game guide
-
-- **Why.** The reference answers "what does this tag do"; nothing walks a newcomer from an empty file to a game. Version 1 is the point where other people may write games.
-- **Steps.**
-  - [x] **1. The guide (M).** [Your first game](guide.md): Rally, a paddle game grown in six steps (a ball, walls, a paddle and its keys, a score and three balls, a title and a pause, sound), each a whole file and a picture (`docs/guide/`), linked from both readmes. `test_guide.cpp` loads every whole game out of the page and plays the last from title to game over.
-
 ### V7. The release
 
 - **Steps.**
   - [ ] **1. Suites green (S).** `ctest` and `build/long` both pass on Linux; the author runs them on Windows with MSVC. Flaky tests fixed or written down here.
   - [x] **2. Zero warnings in a Release build (S).** GCC 13's `-Wnull-dereference` follows paths only when it optimises, so Release showed what Debug and MSVC never do: a `PictureId` read through `get()`'s `nullptr` branch (its `*` and `->` now read the picture straight), and tests reading `clocksOf`/`mazeOf` (pointers, maybe none) with no check. A clean Release build of everything gives none.
   - [ ] **3. The author: master and a tag.** `working` fast-forwarded into `master` (the author runs `git fetch origin && git push origin origin/working:master`), tagged `v1.0`, with release notes from the readme.
-
-### X1. xgegui catches up
-
-- **Why.** xgegui was last grown in November (sizing, paused keys). Since then `xgecli` gained recording and demos, seeds, dumps, pictures, `--check` and the generators, and none of it is in the window. Version 1 is when other people start writing games, and the window is where they would.
-- **Steps**, each one the author picks or drops:
-  - [x] **1. Reload on save (S).** The game file is watched (`QFileSystemWatcher` in the inspector): saved by an editor, it loads again and restarts a moment after the last write, a load error shown above the File tree with its line. Its own Save, and edits not yet saved in File, are left alone.
-  - [x] **2. What xgecli does (M).** File menu: record a demo into the game, play a demo back (the game's own or from a file), a seed, save a picture of the frame, a dump of the state, generate a program (each target the build has). Each calls the code `xgecli` does (`generate.cpp` is built into both; `beginDump` in `game/game.h`).
-  - [x] **3. Recent games (S).** The last eight opened, in File > Open Recent and `xgegui.ini`.
-  - [x] **4. The tree is the file (L, the author's pick, done 2026-12-17).** The author: the tree should mirror the XML it represents, show all of it, make all of it editable with controls that fit (a toggle for a true/false, a text box, a dropdown where a value comes from a list), and a right click on any node adds what may go there. Dark, in two shades of grey, text just under white, as editors of games, pictures and 3D models look.
-    - [x] **a. What may go where (M).** The schema reader (`load/xsd.h`) answers questions as well as checking: an element's children in order with how many, its attributes, the kind of its text and of each attribute (a list of words, true/false, a number, a name, text), its documentation. **Check:** tests on several elements of `xgedef.xsd`.
-    - [x] **b. The file as it is written (M).** An editable copy of the file's text that changes only what is edited: comments, spacing and attribute order stay, so a saved file differs from the old one only by the edit. **Check:** every shipped game read and written back is byte for byte the same; each kind of edit tested. Done: `SchemaGuide` (`load/xsd.h`) and `XmlText` (`xml/text.h`).
-    - [x] **c. The tree (M).** Every element, attribute, text and comment of the file in the tree, as written, with the documentation as a tip; the running objects' live values move to a tab of their own.
-    - [x] **d. Editing (M).** Each value by its kind: a check box, a dropdown, a number box, a text box; each edit reloads the game, undo and redo, Save writes the file, a mark while unsaved.
-    - [x] **e. Adding and taking away (M).** A right click offers the children and attributes that may still go there, in the schema's order and with what they need filled in; delete, duplicate, move up and down.
-    - [x] **f. Names to pick from (S).** A dropdown of the file's own names where an attribute names one: objects, classes, looks, sounds, states. Done, with the engine's colours (a swatch each) where a value is a colour. Left for later: the Live tab's own editors could go once File covers them; a value over several lines (a map's rows are one a line already) has no editor.
-  - [x] **5. A frame-time readout (S).** Step, draw and paint times beside the frame rate, to find why the Qt window is slow and uneven on Windows (the backlog's note).
-- **Check:** each step's behaviour driven in the cloud under `xvfb-run` and a picture of the window; the author's look on Windows.
 
 ### W1. Writing out by the words
 
@@ -175,14 +81,14 @@ Taken out whole, kept in git. Each is restored by checking its files out of the 
 
 ## Backlog
 
-Not ordered and not decided. Each item points at the design file that holds the reasoning. An item becomes a task above when it is chosen; one that would change the shape of files belongs in [V2](#v2-the-vocabulary-before-it-freezes) before 1.0.
+Not ordered and not decided. Each item points at the design file that holds the reasoning. An item becomes a task above when it is chosen; one that would change the shape of files is settled before 1.0, when the words freeze.
 
 ### Classes of game
 
 | Listed | View |
 |---|---|
 | **Moves as timelines** (key sequences, blocking, hit-stun, rounds) | Animations that run once and a hitbox per frame are built; `sparring` proves them. Stop before combos |
-| **Lookahead for action games' computers** ([board-games](designs/26-board-games.md)) | A research project; arcade enemies are better on their simple rules |
+| **Lookahead for action games' computers** ([computer players](designs/18-computer-players.md)) | Built for a player (C2: Brickbat, `--make-demo`); arcade enemies keep their steering verbs |
 | **A deck of single cards**, each its own picture and numbers ([cards](designs/27-cards.md)) | Wait until a game cannot be written without it |
 | **Typed text, a word as data** (word games, initials beyond `<letter>`) | Small genre, large addition: version 2 unless the author says otherwise |
 | **Team sports, management games** (number entry and report screens) | Not surveyed in depth |
@@ -191,7 +97,8 @@ Not ordered and not decided. Each item points at the design file that holds the 
 
 - **Win and lose as built-in words** (the author: wait). The shipped games share a title, play, over wrapper for convenience; it is not part of every game, so it may never need words of its own.
 - **Conditions** ([states-and-conditions](designs/07-states-and-conditions.md)): object-level conditions; a total or distance inside a value; comparing each object of a class with its own other variable; all players' scores at once; place numbers in a best table; a settings vocabulary; "no legal move" as a loss in action games.
-- **Demos** ([states-and-conditions](designs/07-states-and-conditions.md), [time](designs/29-time.md)): recording the mouse and pads; following game-level `<random>`s; noticing an older recording; a demo driving the step itself so it replays exactly at any rate; whether a window with no `<framerate>` follows the screen.
+- **Computer players** ([computer players](designs/18-computer-players.md)): the searched games written out; more to `<knows>` (suits a player is out of, cards passed) when a game needs it; a round of looking-ahead tries run while the last pace plays (the game now waits for them, a hitch a person may feel); a hint in the strategy for points further off than two seconds (Lily Run, Hedgehop, Comet Run) and what a good move is in a puzzle (Capsules); a title key to watch the computer play.
+- **Demos** ([states-and-conditions](designs/07-states-and-conditions.md), [time](designs/29-time.md)): a demo recorded by hand (`--record`) where the author wants a better one than the computer's; recording the mouse and pads; following game-level `<random>`s; noticing an older recording; a demo driving the step itself so it replays exactly at any rate; whether a window with no `<framerate>` follows the screen.
 - **Spawning and timers** ([pools-and-enemies](designs/10-pools-and-enemies.md)): only the front one of a column firing; timers whose numbers follow variables; a `<send>` after a `<spawn>` in one list ([lists](designs/15-lists.md)).
 - **Scenes** ([scenes](designs/12-scenes.md)): drawing `<random>`s again on entering; maps of many screens (Robot Halls' larger grid of rooms); who entered and from which side; taking a copied condition or timer away.
 - **Pieces** ([pieces](designs/13-pieces.md)): placing a waiting piece other than beside its spawner; a map's pieces taken from the pieces one by one; changing a numbered member (`rocks.2`) without naming it.
@@ -221,7 +128,8 @@ Not ordered and not decided. Each item points at the design file that holds the 
 ### Code
 
 - **Controllers** (the author's idea): [seats](reference/input.md#seats) are built; a person or the computer plays each. Left: a demo driving the step itself (see Demos above).
-- **xgegui's Qt window on Windows** (the author): slow and uneven on some games, docked more than popped out, while SFML2 and SDL2 play them smoothly. xgegui now shows step, draw and paint times under the frame rate (X1.5): the author's Windows numbers say where it goes.
+- **xgegui's File tab:** a value over several lines has no editor; the Live tab's own editors could go once File covers them.
+- **xgegui's Qt window on Windows** (the author): slow and uneven on some games, docked more than popped out, while SFML2 and SDL2 play them smoothly. xgegui now shows step, draw and paint times under the frame rate: the author's Windows numbers say where it goes.
 - **A replayed demo can be off by a hair:** Baseline's, recorded on seed 1 with F11 among the random keys, came back 0.0000001 px from the recording (`demos` long test, which now leaves F11 out). The replay is meant to be exact on its own steps.
 
 ## Waiting for a look on Windows
@@ -232,6 +140,7 @@ What only eyes, ears or MSVC can check. Whoever lands a change that needs one ad
 - **Five Dice:** the dice read well at their size, kept dice turn gold, the card's offers are easy to follow, and the two columns and the computer's turn read well.
 - **Demos:** a title left ten seconds plays its game like a person would, in a window, and any key brings the title back.
 - **Cannon Hill and Putt Park:** a cannon sits still on its hill (it rests within a quarter pixel) and drops into a crater dug under it; the computer (title 1) lands near you in still air and misses by the wind; Putt Park's cup feels fair, a firm putt running across it.
+- **Klondike, Gin and Spades:** draw one shows one card and draw three three, U takes back a whole move, the automatic finish is easy to follow; a knock in Gin counts the cards laid off; a Spades computer that bids nil keeps out of tricks.
 - **Computer pacing:** Five Dice's computer (a 0.8 s beat between keys, 0.25 s down the card) and Hold'em's (0.9 s) feel like a person playing.
 - **F11 on each window library:** the whole screen and back, the game fitted with bars, the mouse still right, on SFML, SDL2, raylib, OpenGL, Vulkan, the four Direct3Ds (Win32's part written blind), and xgegui. Under Xvfb only SFML could be seen to change.
 - **The schema's documentation in an editor, not urgent:** hovering a tag in VS Code with the XML extension shows its sentence.
