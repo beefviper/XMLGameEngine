@@ -52,7 +52,8 @@ A language change is made everywhere in one commit:
 
 ## Tests
 
-- A new schema word needs a game that uses it and a mention in `docs/reference/` (`xgetest "[vocabulary]"`); one no game uses goes in `kUnused` in `test_vocabulary.cpp` with why it stays.
+- A new schema word needs a game that uses it and a mention in `docs/reference/` (`xgetest "[vocabulary]"`). The author: every word gets a game, a new one where an old game would be bent to fit, so `kUnused` in `test_vocabulary.cpp` stays empty.
+- [The first-game guide](../guide.md) is tested: `test_guide.cpp` loads every whole game written on the page and plays the last from title to game over, so a change to a word it uses shows there.
 - A new tag or type in the schema says what it does in an `xs:annotation`/`xs:documentation` as its first child, not in a `<!-- -->` comment (comments are for notes to whoever edits the schema). Code that walks the schema steps over an `xs:annotation` first child (`test_verbs.cpp`).
 - The engine's own schema checker (`load/xsd.h`) reads every construct and built-in type the schemas use and judges them as Xerces does; one it does not read stops it loading the schema, naming it. A new construct or type in a schema is taught to it, with a case in `test_schema_checker.cpp`, whose sweep changes every game seven ways and needs both checkers to agree. The one known difference: Xerces lets a lone `.` through as a decimal, against XSD. `xgetest "[check]"` loads every game with every library.
 - A test that builds a `Game` without an `Engine` calls `setCurrentState(0)`, or nothing is shown (sizes are set when the game loads).
