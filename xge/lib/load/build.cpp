@@ -627,6 +627,7 @@ namespace xge
 			holder.emptyLeave = std::max(0, static_cast<int>(std::lround(number(written.emptyLeave))));
 			holder.spreadWidth = number(written.spreadWidth);
 			holder.spreadMost = written.spreadMost;
+			holder.spreadMostName = written.spreadMostName;
 			holder.carry = written.carry;
 			holder.orderBy = NameStore::program().of(written.orderBy);
 			holder.counts = written.counts;

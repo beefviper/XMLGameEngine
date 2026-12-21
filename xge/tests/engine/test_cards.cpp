@@ -464,6 +464,29 @@ TEST_CASE("klondike.xml: D on the title draws three at a time, the waste fanning
 	CHECK(table.game.holders().itemAt(waste[5])->position.x == place.x + 48.0f);
 }
 
+TEST_CASE("klondike.xml: drawing one at a time, the waste shows only its top card", "[cards]")
+{
+	Played table("descriptions/klondike.xml");
+	table.tap(KeyCode::A);
+	table.frames(1);
+	CHECK(table.get("draw").lookName() == "one");
+	table.tap(KeyCode::Num1);
+	table.frames(2);
+	Object& hand = table.get("hand");
+	table.handOf(hand).holder = table.get("stock").name;
+	table.handOf(hand).at = static_cast<int>(table.holderOf("stock").items.size()) - 1;
+	table.handOf(hand).mouse = false;
+	for (int i = 0; i < 3; ++i)
+	{
+		table.tap(KeyCode::Space);
+		table.frames(1);
+	}
+	const auto& waste = table.holderOf("waste").items;
+	REQUIRE(waste.size() == 3);
+	const Vector2f place = table.get("waste").position;
+	for (const int item : waste) { CHECK(table.game.holders().itemAt(item)->position.x == place.x); }
+}
+
 TEST_CASE("klondike.xml: with every card face up and the stock and waste empty, the rest go home by themselves", "[cards]")
 {
 	Table table;

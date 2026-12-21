@@ -1016,9 +1016,14 @@ namespace xge
 						if (auto width = findChild(child.get(), "width")) { holder.spreadWidth = readValue(*width, at + " > <width>"); }
 						if (auto most = findChild(child.get(), "most"))
 						{
-							const float top = readPlainNumber(*most, at + " > <most>");
-							if (top < 1.0f || top != std::floor(top)) { fail(at + " > <most>", "is " + formatDisplayNumber(top) + "; expected a whole number from 1"); }
-							holder.spreadMost = static_cast<int>(top);
+							const std::string text = most->getText();
+							if (!text.empty() && !std::isdigit(static_cast<unsigned char>(text.front()))) { holder.spreadMostName = text; }
+							else
+							{
+								const float top = readPlainNumber(*most, at + " > <most>");
+								if (top < 1.0f || top != std::floor(top)) { fail(at + " > <most>", "is " + formatDisplayNumber(top) + "; expected a whole number from 1 or a variable's name"); }
+								holder.spreadMost = static_cast<int>(top);
+							}
 						}
 					}
 					else

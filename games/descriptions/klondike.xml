@@ -46,7 +46,7 @@
   * The live number `held` of the foundations, added up, is the win.
   * <undo /> takes back a move: a card picked up and laid is one.
   * How many the stock sends is the number `draw.count`, kept between
-    games (<keeps>); the waste <spread>s only its top three (<most>).
+    games (<keeps>); the waste <spread>s only its top that many (<most>).
   * The finish: with nothing in the stock and waste, and the columns'
     live `hidden` (face-down cards) adding up to 0, a timer sends one card
     at a time that a foundation takes (<send><fits /></send>).
@@ -144,7 +144,7 @@
         <object name="waste" class="place">
           <sprite><rectangle><width>cardwidth</width><height>cardheight</height><color>forestgreen</color></rectangle></sprite>
           <position><x><add><value>left</value><value>step</value></add></x><y>top</y></position>
-          <holds class="card" sprite="face"><spread><x>24</x><most>3</most></spread></holds>
+          <holds class="card" sprite="face"><spread><x>24</x><most>draw.count</most></spread></holds>
         </object>
         <!-- the foundations: each suit up from its ace, one card at a time -->
         <group name="foundations" class="place">

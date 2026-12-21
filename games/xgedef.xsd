@@ -1024,9 +1024,9 @@
             <xs:element name="x" type="valueType" minOccurs="0" />
             <xs:element name="y" type="valueType" minOccurs="0" />
             <xs:element name="width" type="valueType" minOccurs="0" />
-            <xs:element name="most" type="xs:positiveInteger" minOccurs="0">
+            <xs:element name="most" type="xs:NMTOKEN" minOccurs="0">
               <xs:annotation>
-                <xs:documentation>only the top that many spread; those under them lie square (a waste pile showing its last three)</xs:documentation>
+                <xs:documentation>only the top that many spread, a whole number or a variable's name (draw.count); those under them lie square (a waste pile showing its last three)</xs:documentation>
               </xs:annotation>
             </xs:element>
           </xs:sequence>

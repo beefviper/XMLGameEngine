@@ -1295,7 +1295,9 @@ namespace xge
 	Vector2f Holders::itemPlace(const Object& holder, std::size_t index)
 	{
 		const std::size_t count = game.holderOf(holder).items.size();
-		const std::size_t most = static_cast<std::size_t>(game.holderOf(holder).spreadMost);
+		const Holder& held = game.holderOf(holder);
+		const float* named = held.spreadMostName.empty() ? nullptr : game.variableOf(VariableName::of(held.spreadMostName));
+		const std::size_t most = static_cast<std::size_t>(named ? std::max(1.0f, *named) : static_cast<float>(held.spreadMost));
 		const std::size_t fanFrom = most > 0 && count > most ? count - most : 0;
 		const auto step = [&](std::size_t i)
 		{

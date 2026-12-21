@@ -851,6 +851,7 @@ namespace xge
 			WrittenValue emptyLeave;        // <empty><send><leave>: that many of the top items stay (empty text: none)
 			WrittenValue spreadWidth;       // <spread><width>: the spread is never wider (empty text: no limit)
 			int spreadMost{};           // <spread><most>: only the top that many spread, the rest square under them (0: all)
+			std::string spreadMostName; // <spread><most> naming a variable instead
 			bool carry{ false };        // <carry />: a face-up item can be taken with all above it
 			WrittenValue lift;              // <lift>: the item a hand points at, lifted out of the fan by that much (empty text: none)
 			bool selecting{ false };    // <selecting>: its items may be selected
@@ -1161,6 +1162,7 @@ namespace xge
 		std::vector<Name> orderBy;
 		float spreadWidth{};
 		int spreadMost{};         // <spread><most>: only the top that many spread (0: all)
+		std::string spreadMostName;
 		bool carry{ false };
 		float lift{};
 		// <selecting from><most><lift>: its items may be selected (a hand's
