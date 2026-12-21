@@ -193,7 +193,7 @@ TEST_CASE("cannonhill.xml: a shell landing by the other cannon wins the point an
 	duel.frames(1);
 	Object* shell = duel.shell();
 	REQUIRE(shell);
-	const Object& target = duel.get(std::getenv("TGT") ? std::getenv("TGT") : "cannon2");
+	const Object& target = duel.get("cannon2");
 	shell->position = { duel.middle(target).x - 3.0f, target.position.y - 30.0f };
 	shell->velocity = { 0.0f, 180.0f };
 	shell->acceleration = { 0.0f, 0.12f };
