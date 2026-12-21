@@ -357,8 +357,13 @@ namespace xge
 		for (const Object& each : spawned) { gather(each); }
 		std::string candidate;
 		for (std::size_t number = 1; candidate.empty() || taken.contains(candidate); ++number) { candidate = prefix + std::to_string(number); }
-		const Name name = Name::of(candidate);
+		return spawnCopy(original, Name::of(candidate));
+	}
 
+	// A copy of one of the file's objects under that name (`rocks.3`), made
+	// as a <spawn> makes one; also an undo bringing a copy back.
+	Object* Game::spawnCopy(const Object& original, Name name)
+	{
 		const auto written = std::find_if(writtenObjects.begin(), writtenObjects.end(), [&](const WrittenObject& each) { return each.name == original.name; });
 		if (written == writtenObjects.end()) { return nullptr; }
 		WrittenObject copy = *written;

@@ -105,8 +105,8 @@ Not ordered and not decided. Each item points at the design file that holds the 
 - **Steering** ([chase-and-paths](designs/24-chase-and-paths.md)): leading a target, curved path legs.
 - **Platforms** ([platforming](designs/23-platforming.md)): air control; Scaffold's tyres choosing ladders by where the builder is, not by luck.
 - **Cells** ([groups](designs/06-groups.md#cells)): gliding between cells; Quadfall hold, lock delay, drop shadow, row scoring; Bead Drop chain scoring.
-- **Cell puzzles** ([cell-puzzles](designs/28-cell-puzzles.md)): undo of despawned copies; more rooms for Crates and a best per room.
-- **Board games** ([board-games](designs/26-board-games.md)): `<onto>` for Checkers' and Reversi's cursors; draws by repetition or forty quiet moves; Backgammon's computer doubling and looking a roll deeper; Halma.
+- **Cell puzzles** ([cell-puzzles](designs/28-cell-puzzles.md)): more rooms for Crates and a best per room.
+- **Board games** ([board-games](designs/26-board-games.md)): draws by repetition or forty quiet moves; Backgammon's computer doubling and looking a roll deeper; Halma.
 - **Cards** ([cards](designs/27-cards.md)): `<picked>` and `<starts>` in more forms; a trick following any variable; named values in rows; a held `<send>` checked at load. Dropped by the author as other forms of a game, not missing rules: Blackjack's shoe; Hold'em with more players, side pots or no limit; Hearts' passing all at once; TriPeaks and Golf (new games, not rules).
 - **Rewind** (the author): play run backward a step at a time, beside `<undo />`. `<undo />` keeps a step for each press that changed the game (only the objects that changed, a few kilobytes a move); a rewind needs a step for every frame of an action game, so it wants a cheaper record (changes only, a ring of the last seconds) and a word for how far back.
 - **Pictures** ([pictures](designs/30-pictures.md), [animation-and-looks](designs/31-animation-and-looks.md)): decals, a hole the shape of a bitmap, pixels turned with a picture for touching.
@@ -147,7 +147,7 @@ What only eyes, ears or MSVC can check. Whoever lands a change that needs one ad
 
 ## Known untested
 
-- Sanitizers: the whole of `xgetest` is clean under `-DXGE_SANITIZE=address`, as are its hidden long tests' random keys and damaged files; the board-game search on its own thread is clean under `-DXGE_SANITIZE=thread`. `xgegui` has not been run under one.
+- Sanitizers: the whole of `xgetest` is clean under `-DXGE_SANITIZE=address`, as are its hidden long tests' random keys and damaged files; the board-game search on its own thread is clean under `-DXGE_SANITIZE=thread`. `xgegui` played and quit ten games under `address` with nothing of ours found (one leak inside the system's D-Bus library); its File tab's editing has not been run under one.
 - MSVC is checked by hand, not automatically; older versions are untested.
-- A default build (no options) and one with only `-DXGE_WITH_OPENGL=ON` have no automatic check ([build-and-layout](designs/51-build-and-layout.md)).
+- A default build (no options) and one with only `-DXGE_WITH_OPENGL=ON` have no automatic check ([build-and-layout](designs/51-build-and-layout.md)); both built clean by hand after the default one was found not to link (SFML's audio carries its own MP3 decoder).
 - Agents build in a Linux sandbox and cannot watch or listen, so how a game feels and sounds is unchecked.

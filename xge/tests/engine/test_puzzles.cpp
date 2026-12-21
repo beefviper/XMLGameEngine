@@ -397,6 +397,39 @@ TEST_CASE("Minefield: a flag goes on and off, and a flagged square does not open
 	CHECK(play.get("status").variable.at("flags") == 0.0f);
 }
 
+TEST_CASE("Doubles: U takes a move back: numbers merged away come back, the new one goes", "[puzzles][doubles][undo]")
+{
+	Played play("descriptions/doubles.xml");
+	play.tap(KeyCode::Num1);
+	play.frames(2);
+	const KeyCode keys[] = { KeyCode::A, KeyCode::W, KeyCode::D, KeyCode::S, KeyCode::A, KeyCode::A, KeyCode::S, KeyCode::D };
+	int merges = 0;
+	for (int turn = 0; turn < 60 && play.state() == "playing"; ++turn)
+	{
+		const auto before = numbers(play);
+		const float score = play.get("status").variable.at("score");
+		play.tap(keys[turn % 8]);
+		play.frames(1);
+		// A way nothing slides is no move, so nothing to take back.
+		if (numbers(play) == before) { continue; }
+		if (numbers(play).size() <= before.size()) { ++merges; }
+		play.tap(KeyCode::U);
+		play.frames(1);
+		INFO("turn " << turn);
+		CHECK(numbers(play) == before);
+		CHECK(play.get("status").variable.at("score") == score);
+		for (const Object& object : play.game.getCurrentObjects())
+		{
+			if (!object.exists || !object.isCopy() || object.objClass != "tile") { continue; }
+			CHECK(object.drawn.picture->text == std::to_string(static_cast<int>(object.variable.at("value"))));
+		}
+		// The move again, to go on.
+		play.tap(keys[turn % 8]);
+		play.frames(1);
+	}
+	CHECK(merges > 0);
+}
+
 TEST_CASE("Doubles: every number shows its value, and slides only add equal ones", "[puzzles][doubles]")
 {
 	Played play("descriptions/doubles.xml");

@@ -21,7 +21,7 @@ namespace xge
 
 	Undoing::Was Undoing::keepOne(const Object& object) const
 	{
-		Was was{ object.name, static_cast<const Moment&>(object), object.looks.shown, {}, {}, {}, {} };
+		Was was{ object.name, object.copyOf, static_cast<const Moment&>(object), object.looks.shown, {}, {}, {}, {} };
 		const Parts& parts = std::as_const(game).parts();
 		if (const Object::Cells* cells = parts.cells.find(object.id)) { was.place = cells->place; }
 		if (const Holder* holder = parts.holders.find(object.id)) { was.holder = *holder; }
@@ -91,6 +91,15 @@ namespace xge
 				continue;
 			}
 			if (differs(*was, object)) { step.objects.push_back(*was); }
+		}
+		// Gone since (a despawned copy, taken out): kept whole, to be made again.
+		for (const Was& was : whole.objects)
+		{
+			if (!was.copyOf.empty() && was.moment.exists && !game.find(was.name))
+			{
+				sameRoster = false;
+				step.objects.push_back(was);
+			}
 		}
 		if (!sameRoster)
 		{
@@ -168,6 +177,15 @@ namespace xge
 				if (object.exists && std::find(step.roster->begin(), step.roster->end(), object.name) == step.roster->end()) { game.despawn(object); }
 			}
 		}
+		// Taken out since: made again from what it is a copy of.
+		game.settleSpawns();
+		bool made = false;
+		for (const Was& was : step.objects)
+		{
+			if (was.copyOf.empty() || game.find(was.name)) { continue; }
+			if (const Object* original = game.find(was.copyOf)) { made = game.spawnCopy(*original, was.name) != nullptr || made; }
+		}
+		if (made) { game.settleSpawns(); }
 		Parts& parts = game.parts();
 		bool held = false;
 		for (const Was& was : step.objects)

@@ -247,7 +247,7 @@ Turn-by-turn puzzles (Crates, Doubles, Minefield) are cell pieces moved by keys 
 ```
 
 - A trigger about the cells around runs each piece once a press, however often it is reached, so a square with no mines near opening those round it floods (Minefield).
-- **`<undo />`** in a key's input puts every piece, look, number and card back as before the last press that changed any of them, as many times as there were such presses. Only what a press changed is kept. While a card is held, a press that lays it counts with the one that picked it up, so undo takes back the whole move. A new scene or a new game starts with nothing to undo.
+- **`<undo />`** in a key's input puts every piece, look, number and card back as before the last press that changed any of them, as many times as there were such presses. Only what a press changed is kept. A copy despawned since is made again under its own name (Doubles' merged numbers), and one spawned since is taken out. While a card is held, a press that lays it counts with the one that picked it up, so undo takes back the whole move. A new scene or a new game starts with nothing to undo.
 
 ### A second map: the next-piece box
 

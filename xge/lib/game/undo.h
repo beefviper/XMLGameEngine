@@ -22,7 +22,8 @@ namespace xge
 	// piece's cell, an object's look, numbers, being there, or the items a
 	// holder holds or how they lie; one that only moves a free object or a
 	// pointer is not. While a hand holds items, the presses until it lets
-	// go are one (a card picked up and laid is one move). Each kept press
+	// go are one (a card picked up and laid is one move). A copy despawned
+	// since is made again under its name (Doubles' merged numbers). Each kept press
 	// holds only what it changed: the objects as they were, and the game's
 	// numbers that changed. Kept only in a game with an <undo /> (keep, at
 	// load), and forgotten on a new level or game.
@@ -49,6 +50,7 @@ namespace xge
 		struct Was
 		{
 			Name name;
+			Name copyOf;  // a copy (`tile.3`): made again if it has gone since
 			Moment moment;
 			std::size_t look{};
 			std::optional<Object::Cells::Place> place;

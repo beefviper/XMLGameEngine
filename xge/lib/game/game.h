@@ -615,6 +615,7 @@ namespace xge
 		// it goes. Null, and nothing made, when the object has a <most> and
 		// that many copies of it exist, or when no object has that name.
 		Object* spawn(Name target, bool random = false, std::optional<int> member = std::nullopt);
+		Object* spawnCopy(const Object& original, Name name);
 
 		// <despawn />: the object is no longer in the game. A copy that was
 		// spawned is gone for good when the frame is over; one the file wrote
