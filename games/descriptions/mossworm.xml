@@ -9,8 +9,10 @@
   the side. Hit by a seed, a segment turns to stone and the worm is cut in
   two there: the part behind gets a head of its own. At the bottom it winds
   back up through the gardener's patch, the bottom six rows, and down
-  again. A stone takes four seeds to wear away. Clear the worm and another
-  comes; three lives.
+  again. A stone takes four seeds to wear away. Now and then a beetle
+  zigzags across the patch, eating the stones it runs over: it is worth
+  300, and it is as deadly as the worm. Clear the worm and another comes;
+  three lives.
 
   W A S D or the arrows move the gardener about the patch, Space throws a
   seed. Pause pauses; 1 starts, Space plays again.
@@ -28,6 +30,10 @@
   * Hit, a segment runs <split />: the links behind it are a worm of their
     own, led by the first of them, which takes the head's look and way.
     Then the segment goes and a stone is spawned in its cell.
+  * The beetle is a piece the playing state <spawn>s on a timer, one at a
+    time (<most>), at the patch's left; it moves freely and <bounce>s off
+    the patch's line and the bottom, leaves at the right, and a stone it
+    touches is gone.
   * Caught, the gardener goes out of play and the state caught stands the
     bed still while a burst plays over it (a <once /> animation); its timer
     takes the life and starts the worm again.
@@ -58,6 +64,24 @@
         <collision edge="top"><despawn /></collision>
         <collision class="stone"><despawn /></collision>
         <collision class="worm"><despawn /></collision>
+        <collision class="bug"><despawn /></collision>
+      </collisions>
+    </object>
+    <!-- the beetle: across the patch, zigzagging between its line and the bottom -->
+    <object name="beetle" class="bug">
+      <sprite><bitmap from="beetle" /></sprite>
+      <position><x>-14</x><y>470</y></position>
+      <velocity><x>96</x><y><random><min>-150</min><max>150</max></random></y></velocity>
+      <most>1</most>
+      <collisions>
+        <collision class="line"><bounce /></collision>
+        <collision edge="bottom"><bounce /></collision>
+        <collision edge="right"><despawn /></collision>
+        <collision class="shot">
+          <despawn />
+          <inc variable="status.score">300</inc>
+          <play sound="pop" />
+        </collision>
       </collisions>
     </object>
   </objects>
@@ -155,6 +179,8 @@
             <sprite name="half"><circle><radius>4</radius><color>grey</color></circle></sprite>
             <sprite name="stub"><circle><radius>2</radius><color>grey</color></circle></sprite>
             <collisions>
+              <!-- eaten by a beetle running over it -->
+              <collision class="bug"><despawn /></collision>
               <collision class="shot">
                 <collision sprite="stub"><despawn /><inc variable="status.score">1</inc></collision>
                 <collision sprite="half"><become sprite="stub" /></collision>
@@ -286,6 +312,11 @@
               <play sound="hit" />
               <die />
             </collision>
+            <collision class="bug">
+              <set variable="status.hit">1</set>
+              <play sound="hit" />
+              <die />
+            </collision>
           </collisions>
           <actions>
             <action name="left"><move direction="left">240</move></action>
@@ -324,6 +355,8 @@
       </conditions>
       <timers>
         <timer><after>0</after><trigger object="heads" action="start" /></timer>
+        <!-- a beetle now and then -->
+        <timer><every>9</every><spawn object="beetle" /></timer>
       </timers>
     </state>
     <!-- caught: the gardener bursts, everything standing still -->
@@ -358,6 +391,7 @@
           <reveal object="gardener" />
           <reset object="worm" />
           <trigger object="heads" action="start" />
+          <despawn object="beetle" />
           <reset object="wreck" />
           <pop />
         </timer>
@@ -402,7 +436,7 @@
     <!-- the gardener: a wide hat over a round face -->
     <bitmap name="gardener">
       <row>..****..</row>
-      <row>********</row>
+      <row>.**.***.</row>
       <row>.oooooo.</row>
       <row>.o.oo.o.</row>
       <row>.oooooo.</row>
@@ -410,6 +444,18 @@
       <scale>2</scale>
       <color>forestgreen</color>
       <color char="o">peach</color>
+    </bitmap>
+    <!-- the beetle: a shell split down the middle, six legs -->
+    <bitmap name="beetle">
+      <row>o..oo..o</row>
+      <row>.o****o.</row>
+      <row>.**.***.</row>
+      <row>.**.***.</row>
+      <row>.**.***.</row>
+      <row>.o****o.</row>
+      <scale>2</scale>
+      <color>purple</color>
+      <color char="o">brown</color>
     </bitmap>
     <!-- a burst, four pictures: a flash, a ball, its pieces flying, the last sparks -->
     <bitmap name="wreck-a">

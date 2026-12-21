@@ -826,6 +826,57 @@ TEST_CASE("Mossworm plays: a head that meets the gardener bursts it, everything 
 	CHECK(play.get("playing.gardener").isVisible);
 }
 
+TEST_CASE("Mossworm plays: a beetle zigzags across the patch, eats stones there, and is worth 300", "[cells][mossworm]")
+{
+	Played play("descriptions/mossworm.xml");
+	play.tap(KeyCode::Num1);
+	play.frames(2);
+	play.get("playing.gardener").collisionsOn = false;
+	const auto beetle = [&]() -> Object*
+	{
+		for (Object& object : play.game.getCurrentObjects())
+		{
+			if (object.exists && object.objClass == "bug") { return &object; }
+		}
+		return nullptr;
+	};
+	for (int f = 0; f < 60 * 10 && !beetle(); ++f) { play.frames(1); }
+	REQUIRE(beetle());
+	const std::string name = beetle()->name.str();
+
+	// Across, never over the patch's line or off the bottom, then gone at the right.
+	const float lineBottom = play.get("playing.field.line.1").position.y + 16.0f;
+	float highest = 1e9f;
+	float lowest = -1e9f;
+	bool turned = false;
+	float lastY = beetle()->velocity.y;
+	for (int f = 0; f < 60 * 8 && beetle() && beetle()->name.str() == name; ++f)
+	{
+		play.frames(1);
+		if (!beetle()) { break; }
+		highest = std::min(highest, beetle()->position.y);
+		lowest = std::max(lowest, beetle()->position.y + beetle()->size.y);
+		turned = turned || (beetle()->velocity.y > 0.0f) != (lastY > 0.0f);
+		lastY = beetle()->velocity.y;
+	}
+	CHECK_FALSE(beetle());
+	CHECK(highest >= lineBottom - 2.0f);
+	CHECK(lowest <= 552.0f + 2.0f);
+	CHECK(turned);
+
+	// A seed into the next one: 300.
+	for (int f = 0; f < 60 * 10 && !beetle(); ++f) { play.frames(1); }
+	REQUIRE(beetle());
+	const float score = play.get("playing.status").variable.at("score");
+	Object& gardener = play.get("playing.gardener");
+	beetle()->position = { gardener.position.x, gardener.position.y - 40.0f };
+	beetle()->velocity = {};
+	play.tap(KeyCode::Space);
+	play.frames(10);
+	CHECK_FALSE(beetle());
+	CHECK(play.get("playing.status").variable.at("score") == score + 300.0f);
+}
+
 TEST_CASE("Mossworm plays: the seed goes up whichever way the gardener last moved, and another follows", "[cells][mossworm]")
 {
 	Played play("descriptions/mossworm.xml");
