@@ -618,6 +618,21 @@ TEST_CASE("crumbs: caught three times is game over; a cleared maze is the next r
 		CHECK(maze.status("pace") == Approx(116.25f));
 		CHECK(maze.status("fright") == 5.0f);
 		CHECK(maze.status("lives") == 3.0f);
+		// The later schedule: five waves, scatter 5 first.
+		CHECK(maze.status("round") == 2.0f);
+		const auto& schedule = maze.game.holderOf(maze.game.object("schedule")).items;
+		REQUIRE(schedule.size() == 5);
+		CHECK(maze.game.holders().itemAt(schedule.back())->variable.at("seconds") == 5.0f);
+	}
+	SECTION("caught starts the schedule over")
+	{
+		CrumbsPlay maze;
+		maze.onlyCat("ginger");
+		maze.frames(60 * 8);
+		REQUIRE(maze.game.holderOf(maze.game.object("schedule")).items.size() < 7);
+		maze.touch(maze.cat("ginger"));
+		maze.frames(240);
+		CHECK(maze.game.holderOf(maze.game.object("schedule")).items.size() == 7);
 	}
 }
 

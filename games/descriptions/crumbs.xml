@@ -39,8 +39,11 @@
   * Which of the two is the mode object's look: scatter 7, chase 20,
     scatter 7, chase 20, scatter 5, chase 20, scatter 5, then chase for
     good. The lengths are a schedule: a holder of waves in order, each
-    timer lasting schedule.top.seconds and taking the top off as it ends;
-    once none is left chase stays. Each switch turns the normal cats round
+    timer lasting schedule.top.seconds and taking the top off as it ends
+    (the schedule keeps them in <order> by `after`, the waves still to come);
+    once none is left chase stays. From the second round the schedule is
+    the later waves (scatter 5, 5 and 3, chase for good after the third),
+    and a lost life starts the round's schedule over. Each switch turns the normal cats round
     and sends them the new mode (<trigger from="normal">); a cat normal
     again asks the mode which it is (<trigger from="scatter">).
   * Ginger starts out; Smoke comes out at once, Patch after 30 crumbs and
@@ -209,6 +212,7 @@
             <variable name="caught">0</variable>
             <variable name="dying">0</variable>
             <variable name="worth">200</variable>
+            <variable name="round">1</variable>
             <variable name="pace">112.5</variable>
             <variable name="fright">6</variable>
             <!-- crumbs eaten since the round began or a life was lost, and
@@ -248,20 +252,37 @@
             </timer>
           </timers>
         </object>
-        <!-- the waves in order, the first on top: scatter, chase, scatter, ... -->
+        <!-- the waves in order, the first on top: scatter, chase, scatter, ...;
+             `after` is how many come after it, which the schedule keeps them in -->
         <group name="waves" class="wave">
           <columns>7</columns>
           <rows>1</rows>
           <sprite />
           <position><x>0</x><y>0</y></position>
-          <variables><variable name="seconds">20</variable></variables>
-          <column><number>1</number><number>3</number><variables><variable name="seconds">7</variable></variables></column>
-          <column><number>5</number><number>7</number><variables><variable name="seconds">5</variable></variables></column>
+          <column><number>1</number><variables><variable name="seconds">7</variable><variable name="after">6</variable></variables></column>
+          <column><number>2</number><variables><variable name="seconds">20</variable><variable name="after">5</variable></variables></column>
+          <column><number>3</number><variables><variable name="seconds">7</variable><variable name="after">4</variable></variables></column>
+          <column><number>4</number><variables><variable name="seconds">20</variable><variable name="after">3</variable></variables></column>
+          <column><number>5</number><variables><variable name="seconds">5</variable><variable name="after">2</variable></variables></column>
+          <column><number>6</number><variables><variable name="seconds">20</variable><variable name="after">1</variable></variables></column>
+          <column><number>7</number><variables><variable name="seconds">5</variable><variable name="after">0</variable></variables></column>
+        </group>
+        <!-- from the second round on: shorter scatters, and chase for good sooner -->
+        <group name="laterwaves" class="wave">
+          <columns>5</columns>
+          <rows>1</rows>
+          <sprite />
+          <position><x>0</x><y>0</y></position>
+          <column><number>1</number><variables><variable name="seconds">5</variable><variable name="after">4</variable></variables></column>
+          <column><number>2</number><variables><variable name="seconds">20</variable><variable name="after">3</variable></variables></column>
+          <column><number>3</number><variables><variable name="seconds">5</variable><variable name="after">2</variable></variables></column>
+          <column><number>4</number><variables><variable name="seconds">20</variable><variable name="after">1</variable></variables></column>
+          <column><number>5</number><variables><variable name="seconds">3</variable><variable name="after">0</variable></variables></column>
         </group>
         <object name="schedule">
           <sprite />
           <position><x>0</x><y>0</y></position>
-          <holds class="wave" />
+          <holds class="wave"><order><by variable="after" /></order></holds>
         </object>
         <object name="done">
           <sprite />
@@ -603,7 +624,10 @@
         </object>
       </objects>
       <!-- the schedule, in order -->
-      <starts><send from="waves" into="schedule"><all /></send></starts>
+      <starts>
+        <send from="laterwaves" into="done"><all /></send>
+        <send from="waves" into="schedule"><all /></send>
+      </starts>
       <shows>
         <show object="best" />
         <show object="highlabel" />
@@ -652,6 +676,9 @@
           <become object="treat" sprite="none" />
           <set variable="status.eaten">0</set>
           <set variable="status.released">1</set>
+          <inc variable="status.round" />
+          <send from="waves" into="done"><all /></send>
+          <send from="laterwaves" into="schedule"><all /></send>
           <reset object="mode" />
           <set variable="status.pace">
             <smallest>
@@ -740,6 +767,9 @@
           <become object="treat" sprite="none" />
           <set variable="status.eaten">0</set>
           <set variable="status.released">1</set>
+          <!-- the round's schedule from its start again -->
+          <condition object="status" variable="round"><equal>1</equal><send from="waves" into="schedule"><all /></send></condition>
+          <condition object="status" variable="round"><atleast>2</atleast><send from="laterwaves" into="schedule"><all /></send></condition>
           <reset object="mode" />
           <reset object="spin" />
           <pop />

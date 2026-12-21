@@ -351,7 +351,7 @@ TEST_CASE("voiddrift.xml loads under every XML backend, checked against the sche
 		CHECK(descriptions == 3 + 3 + 3 + 1); // three shapes of each smaller shard, the three shots, and the ship's wreck
 		CHECK(turns == 2);
 		CHECK(thrusts == 1);
-		CHECK(breaks == (4 + 3) * 2 + 1); // every big shard and medium shape hands out smaller ones, hit by a shot or a hunter; a hit ship its wreck
+		CHECK(breaks == (4 + 3) * 4 + 1); // every big shard and medium shape hands out smaller ones, hit by a shot, a hunter or either hunter's shot; a hit ship its wreck
 	}
 }
 
@@ -800,6 +800,30 @@ TEST_CASE("a shot breaks a big shard into two medium ones where it was", "[voidd
 		CHECK(medium->velocity == field.game.startOf(*medium).velocity);
 		CHECK((medium->velocity.x != 0.0f || medium->velocity.y != 0.0f));
 	}
+}
+
+TEST_CASE("a hunter's shot cracks a shard too, for no points, and is spent", "[voiddrift][break]")
+{
+	Field field;
+	field.clearTheMiddle();
+	field.ship().position = { 60, 520 };
+	field.ship().velocity = {};
+	Object& shard = *field.group("bigshards")[0];
+	shard.position = { 400, 200 };
+	shard.velocity = {};
+	const Object* made = field.game.spawn(Name::of("huntershot"));
+	REQUIRE(made);
+	const Name name = made->name;
+	field.game.settleSpawns();
+	Object* shot = field.game.find(name);
+	REQUIRE(shot);
+	shot->position = { field.centre(shard).x - 1.0f, 140.0f };
+	field.frames(30);
+
+	CHECK_FALSE(shard.isVisible);
+	CHECK(field.inPlay("mediumshards") == 2);
+	CHECK(field.inPlay("huntershot") == 0);
+	CHECK(field.score() == 0.0f);
 }
 
 TEST_CASE("the two medium shards are spawned the moment of the hit, centred on the big one", "[voiddrift][break]")

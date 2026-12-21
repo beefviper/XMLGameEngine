@@ -122,7 +122,7 @@ TEST_CASE("touchdown.xml loads under every XML backend, checked against the sche
 		CHECK(pod.kind->collisionData.type == CollisionType::Pixel);
 		CHECK(pod.turning.hasHeading);
 
-		// One rule is the landing, kept for slow touches: a condition on its speed.
+		// Two rules are landings, kept for slow touches: soft and hard, each a condition on its speed.
 		const std::function<bool(const Condition&)> onSpeed = [&](const Condition& condition)
 		{
 			return condition.variableName == "speed" || std::any_of(condition.parts.begin(), condition.parts.end(), onSpeed);
@@ -132,7 +132,7 @@ TEST_CASE("touchdown.xml loads under every XML backend, checked against the sche
 		{
 			if (rule.check && onSpeed(*rule.check)) { ++slow; }
 		}
-		CHECK(slow == 1);
+		CHECK(slow == 2);
 	}
 }
 
@@ -301,6 +301,28 @@ TEST_CASE("a little lean is still a landing", "[touchdown]")
 	site.untilDown(400);
 
 	CHECK(site.state() == "landed");
+}
+
+TEST_CASE("a little too fast but upright is a hard landing: half the points, some fuel", "[touchdown]")
+{
+	Site site;
+	const float fuel = site.pod().variable.at("fuel");
+	site.over("pad2", site.game.object("pad2").position.y - 40, 90.0f);
+
+	site.untilDown(400);
+
+	REQUIRE(site.state() == "landed");
+	CHECK_FALSE(site.wrecked());
+	CHECK(site.score() == 50.0f);
+	CHECK(site.pod().variable.at("fuel") == fuel - 100.0f);
+	CHECK(site.game.object("landed.message").lookName() == "hard");
+
+	// The next soft landing shows the soft message again.
+	Site soft;
+	soft.over("pad2", soft.game.object("pad2").position.y - 80, 48.0f);
+	soft.untilDown(400);
+	REQUIRE(soft.state() == "landed");
+	CHECK(soft.game.object("landed.message").lookName() == "soft");
 }
 
 TEST_CASE("falling onto the pad too fast is a wreck", "[touchdown]")

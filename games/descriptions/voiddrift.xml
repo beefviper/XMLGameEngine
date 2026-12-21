@@ -40,7 +40,8 @@
     below the score over 40000, else the big one, and only when neither is
     out. The two are members of one group piece, "hunters", so a shard size
     names them both in one rule (it cracks, no points), and they name each
-    shard size to die.
+    shard size to die. Their shots crack shards too, for no points: each
+    size has a rule for each shot, and a shot is spent on any shard.
   * The low pulse is the playing state's <music>; a hunter chirps on a
     timer of its own, so a pause is quiet.
   * The best score is <keeps>, shown on the title and in play.
@@ -104,6 +105,16 @@
           <spawn object="smallshards"><count>2</count></spawn>
           <play sound="bangmedium" />
         </collision>
+        <collision object="huntershot">
+          <despawn />
+          <spawn object="smallshards"><count>2</count></spawn>
+          <play sound="bangmedium" />
+        </collision>
+        <collision object="wildshot">
+          <despawn />
+          <spawn object="smallshards"><count>2</count></spawn>
+          <play sound="bangmedium" />
+        </collision>
       </collisions>
       <member name="mediumA">
         <velocity><y><random><min>36</min><max>96</max></random></y></velocity>
@@ -130,6 +141,14 @@
           <despawn />
           <play sound="bangsmall" />
         </collision>
+        <collision object="huntershot">
+          <despawn />
+          <play sound="bangsmall" />
+        </collision>
+        <collision object="wildshot">
+          <despawn />
+          <play sound="bangsmall" />
+        </collision>
       </collisions>
       <member name="smallA">
         <velocity><y><random><min>60</min><max>156</max></random></y></velocity>
@@ -151,6 +170,10 @@
       <collisions>
         <collision edge="all"><wrap /></collision>
         <collision class="breaker"><despawn /></collision>
+        <!-- a hunter's shot cracks a shard as the ship's does, and is spent -->
+        <collision object="shards"><despawn /></collision>
+        <collision object="mediumshards"><despawn /></collision>
+        <collision object="smallshards"><despawn /></collision>
       </collisions>
       <timers>
         <timer><after>shotlife</after><despawn /></timer>
@@ -309,6 +332,16 @@
                 <play sound="bangbig" />
               </collision>
               <collision object="hunters">
+                <die />
+                <spawn object="mediumshards"><count>2</count></spawn>
+                <play sound="bangbig" />
+              </collision>
+              <collision object="huntershot">
+                <die />
+                <spawn object="mediumshards"><count>2</count></spawn>
+                <play sound="bangbig" />
+              </collision>
+              <collision object="wildshot">
                 <die />
                 <spawn object="mediumshards"><count>2</count></spawn>
                 <play sound="bangbig" />

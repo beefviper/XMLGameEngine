@@ -6,9 +6,10 @@
 <!--
   Touchdown: a cargo pod drops toward a dusty red world and has to be set
   down, upright and gently, on one of the lit pads among the mesas. The
-  narrower the pad, the more it is worth (2X, 3X, 5X). Touch anything else,
-  or a pad too fast or leaning, and the pod is scrap and some of the fuel
-  is lost with it. Pod after pod comes down from the top until the fuel
+  narrower the pad, the more it is worth (2X, 3X, 5X). Down a little too
+  fast but upright is a hard landing: the pod holds, for half the points
+  and some fuel for repairs. Touch anything else, or a pad much too fast
+  or leaning, and the pod is scrap and more of the fuel is lost with it. Pod after pod comes down from the top until the fuel
   is gone.
 
   A and D or Left and Right turn the pod, W or Up fires the engine the
@@ -22,7 +23,10 @@
   * The ground and the pads are both class "ground". A landing is one rule
     about the pads: slower than the safe speed and nearly upright (an <any>
     of two <condition>s of the heading); every other touch of the ground is
-    a wreck. Each pad's own rule says what it is worth.
+    a wreck. Each pad's own rule says what it is worth. A second pad rule,
+    after the first and only while not yet landed, takes a hard landing
+    (below the hard speed): half the worth, a hundred of fuel, and the
+    landed screen's message turned to its "hard" look.
   * The next pod is the same one put back, <reset object="pod" />, which
     starts its variables over too, so its fuel is copied out and back in
     around the reset, and the game is over when what was copied out is
@@ -43,6 +47,8 @@
     <variable name="fuelstart">1000</variable>
     <variable name="wreckcost">200</variable>
     <variable name="safespeed">72</variable>
+    <variable name="hardspeed">108</variable>
+    <variable name="hardcost">100</variable>
     <variable name="upright">10</variable>
     <variable name="margin">20</variable>
   </variables>
@@ -164,6 +170,26 @@
                 <condition variable="heading"><atleast><subtract><value>360</value><value>upright</value></subtract></atleast></condition>
               </any>
               <set variable="pod.landed">1</set>
+              <become object="landed.message" sprite="soft" />
+              <stop />
+            </collision>
+            <!-- a hard landing: too fast for a soft one, still upright -->
+            <collision object="pads">
+              <condition variable="landed"><equal>0</equal></condition>
+              <condition variable="speed"><below>hardspeed</below></condition>
+              <any>
+                <condition variable="heading"><atmost>upright</atmost></condition>
+                <condition variable="heading"><atleast><subtract><value>360</value><value>upright</value></subtract></atleast></condition>
+              </any>
+              <set variable="pod.worth"><divide><value>pod.worth</value><value>2</value></divide></set>
+              <set variable="pod.fuel">
+                <largest>
+                  <value>0</value>
+                  <value><subtract><value>pod.fuel</value><value>hardcost</value></subtract></value>
+                </largest>
+              </set>
+              <set variable="pod.landed">1</set>
+              <become object="landed.message" sprite="hard" />
               <stop />
             </collision>
             <collision class="ground">
@@ -278,7 +304,8 @@
     <state name="landed">
       <objects>
         <object name="message">
-          <sprite><text style="banner"><content>TOUCHDOWN!</content><size>72</size><color>green</color></text></sprite>
+          <sprite name="soft"><text style="banner"><content>TOUCHDOWN!</content><size>72</size><color>green</color></text></sprite>
+          <sprite name="hard"><text style="banner"><content>HARD LANDING</content><size>64</size><color>yellow</color></text></sprite>
           <position><x><centered /></x><y><centered><offset>-150</offset></centered></y></position>
         </object>
         <object name="points">
