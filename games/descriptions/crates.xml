@@ -7,7 +7,8 @@
   Crates: a box-pushing puzzle in a stockroom. The worker walks a cell at
   a time and pushes a crate by walking into it, one crate at a time and
   never pulling. Put every crate on a marked spot to finish the room.
-  Four rooms, each harder than the last.
+  Six rooms, each harder than the last; the fewest moves each was done in
+  is kept as its best.
 
   W A S D or the arrows walk. U or Backspace takes the last move back,
   as many times as you like; R starts the room again. 1 starts, Space plays again; Pause pauses.
@@ -24,6 +25,10 @@
     <count><here /></count>, and a <condition> in its action picks its
     look.
   * <undo /> puts every piece and number back as before the last move.
+  * The bests are numbers of an object kept between games (<keeps>). Each
+    room's done condition keeps the moves when there was no best or they
+    are fewer, and its label shows the best from the start once there is
+    one.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
@@ -95,8 +100,22 @@
       </group>
     </map>
   </objects>
+  <keeps>
+    <keep object="bests" />
+  </keeps>
   <states>
     <objects>
+      <!-- the fewest moves each room was done in (0: not yet), kept between games -->
+      <object name="bests">
+        <variables>
+          <variable name="room1">0</variable>
+          <variable name="room2">0</variable>
+          <variable name="room3">0</variable>
+          <variable name="room4">0</variable>
+          <variable name="room5">0</variable>
+          <variable name="room6">0</variable>
+        </variables>
+      </object>
       <object name="again">
         <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
         <position><x><centered /></x><y><centered><offset>70</offset></centered></y></position>
@@ -153,6 +172,11 @@
             <way name="next" scene="room2" />
           </ways>
           <objects>
+            <object name="bestlabel">
+              <sprite name="none" />
+              <sprite name="shown"><text style="hud"><content>best </content><number>bests.room1</number></text></sprite>
+              <position><x><subtract><value><window><right /></window></value><value>180</value></subtract></x><y>52</y></position>
+            </object>
             <map name="board">
               <row>########</row>
               <row>#      #</row>
@@ -169,14 +193,23 @@
             </map>
           </objects>
           <conditions>
-            <!-- every crate on a spot: on to the next room -->
+            <!-- every crate on a spot: the fewest moves kept, then on -->
             <condition name="done" class="crate" variable="home" total="lowest">
               <atleast>1</atleast>
+              <!-- the best: these moves if fewer, or if there was none (0) -->
+              <set variable="bests.room1">
+                <smallest>
+                  <value>status.moves</value>
+                  <value><add><value>bests.room1</value><value><multiply><value><compare><value>bests.room1</value><equal>0</equal></compare></value><value>100000</value></multiply></value></add></value>
+                </smallest>
+              </set>
               <play sound="done" />
               <inc variable="status.room" />
               <set variable="status.moves">0</set>
               <enter way="next" />
             </condition>
+            <!-- the best for this room, once there is one -->
+            <condition object="bests" variable="room1" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
           </conditions>
         </scene>
         <scene name="room2" from="room1">
@@ -185,6 +218,11 @@
             <way name="next" scene="room3" />
           </ways>
           <objects>
+            <object name="bestlabel">
+              <sprite name="none" />
+              <sprite name="shown"><text style="hud"><content>best </content><number>bests.room2</number></text></sprite>
+              <position><x><subtract><value><window><right /></window></value><value>180</value></subtract></x><y>52</y></position>
+            </object>
             <map name="board">
               <row>#########</row>
               <row>#       #</row>
@@ -202,6 +240,25 @@
               <row>---------</row>
             </map>
           </objects>
+          <conditions>
+            <!-- every crate on a spot: the fewest moves kept, then on -->
+            <condition name="done" class="crate" variable="home" total="lowest">
+              <atleast>1</atleast>
+              <!-- the best: these moves if fewer, or if there was none (0) -->
+              <set variable="bests.room2">
+                <smallest>
+                  <value>status.moves</value>
+                  <value><add><value>bests.room2</value><value><multiply><value><compare><value>bests.room2</value><equal>0</equal></compare></value><value>100000</value></multiply></value></add></value>
+                </smallest>
+              </set>
+              <play sound="done" />
+              <inc variable="status.room" />
+              <set variable="status.moves">0</set>
+              <enter way="next" />
+            </condition>
+            <!-- the best for this room, once there is one -->
+            <condition object="bests" variable="room2" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
+          </conditions>
         </scene>
         <scene name="room3" from="room1">
           <ways>
@@ -209,6 +266,11 @@
             <way name="next" scene="room4" />
           </ways>
           <objects>
+            <object name="bestlabel">
+              <sprite name="none" />
+              <sprite name="shown"><text style="hud"><content>best </content><number>bests.room3</number></text></sprite>
+              <position><x><subtract><value><window><right /></window></value><value>180</value></subtract></x><y>52</y></position>
+            </object>
             <map name="board">
               <row>##########</row>
               <row>#   #    #</row>
@@ -226,12 +288,37 @@
               <row>----------</row>
             </map>
           </objects>
+          <conditions>
+            <!-- every crate on a spot: the fewest moves kept, then on -->
+            <condition name="done" class="crate" variable="home" total="lowest">
+              <atleast>1</atleast>
+              <!-- the best: these moves if fewer, or if there was none (0) -->
+              <set variable="bests.room3">
+                <smallest>
+                  <value>status.moves</value>
+                  <value><add><value>bests.room3</value><value><multiply><value><compare><value>bests.room3</value><equal>0</equal></compare></value><value>100000</value></multiply></value></add></value>
+                </smallest>
+              </set>
+              <play sound="done" />
+              <inc variable="status.room" />
+              <set variable="status.moves">0</set>
+              <enter way="next" />
+            </condition>
+            <!-- the best for this room, once there is one -->
+            <condition object="bests" variable="room3" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
+          </conditions>
         </scene>
         <scene name="room4" from="room1">
           <ways>
             <way name="again" scene="room4" />
+            <way name="next" scene="room5" />
           </ways>
           <objects>
+            <object name="bestlabel">
+              <sprite name="none" />
+              <sprite name="shown"><text style="hud"><content>best </content><number>bests.room4</number></text></sprite>
+              <position><x><subtract><value><window><right /></window></value><value>180</value></subtract></x><y>52</y></position>
+            </object>
             <map name="board">
               <row>##########</row>
               <row>#   #    #</row>
@@ -252,12 +339,122 @@
             </map>
           </objects>
           <conditions>
-            <!-- the last room done: the stockroom is in order -->
+            <!-- every crate on a spot: the fewest moves kept, then on -->
             <condition name="done" class="crate" variable="home" total="lowest">
               <atleast>1</atleast>
+              <!-- the best: these moves if fewer, or if there was none (0) -->
+              <set variable="bests.room4">
+                <smallest>
+                  <value>status.moves</value>
+                  <value><add><value>bests.room4</value><value><multiply><value><compare><value>bests.room4</value><equal>0</equal></compare></value><value>100000</value></multiply></value></add></value>
+                </smallest>
+              </set>
+              <play sound="done" />
+              <inc variable="status.room" />
+              <set variable="status.moves">0</set>
+              <enter way="next" />
+            </condition>
+            <!-- the best for this room, once there is one -->
+            <condition object="bests" variable="room4" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
+          </conditions>
+        </scene>
+        <scene name="room5" from="room1">
+          <ways>
+            <way name="again" scene="room5" />
+            <way name="next" scene="room6" />
+          </ways>
+          <objects>
+            <object name="bestlabel">
+              <sprite name="none" />
+              <sprite name="shown"><text style="hud"><content>best </content><number>bests.room5</number></text></sprite>
+              <position><x><subtract><value><window><right /></window></value><value>180</value></subtract></x><y>52</y></position>
+            </object>
+            <map name="board">
+              <row>##########</row>
+              <row>#    #   #</row>
+              <row># $  $   #</row>
+              <row>#  ## #$ #</row>
+              <row>#   @    #</row>
+              <row>## #  #  #</row>
+              <row>##########</row>
+            </map>
+            <map name="floor">
+              <row>----------</row>
+              <row>-.--------</row>
+              <row>----------</row>
+              <row>----------</row>
+              <row>----------</row>
+              <row>-----.--.-</row>
+              <row>----------</row>
+            </map>
+          </objects>
+          <conditions>
+            <!-- every crate on a spot: the fewest moves kept, then on -->
+            <condition name="done" class="crate" variable="home" total="lowest">
+              <atleast>1</atleast>
+              <!-- the best: these moves if fewer, or if there was none (0) -->
+              <set variable="bests.room5">
+                <smallest>
+                  <value>status.moves</value>
+                  <value><add><value>bests.room5</value><value><multiply><value><compare><value>bests.room5</value><equal>0</equal></compare></value><value>100000</value></multiply></value></add></value>
+                </smallest>
+              </set>
+              <play sound="done" />
+              <inc variable="status.room" />
+              <set variable="status.moves">0</set>
+              <enter way="next" />
+            </condition>
+            <!-- the best for this room, once there is one -->
+            <condition object="bests" variable="room5" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
+          </conditions>
+        </scene>
+        <scene name="room6" from="room1">
+          <ways>
+            <way name="again" scene="room6" />
+          </ways>
+          <objects>
+            <object name="bestlabel">
+              <sprite name="none" />
+              <sprite name="shown"><text style="hud"><content>best </content><number>bests.room6</number></text></sprite>
+              <position><x><subtract><value><window><right /></window></value><value>180</value></subtract></x><y>52</y></position>
+            </object>
+            <map name="board">
+              <row>###########</row>
+              <row>#    #    #</row>
+              <row># $$ # $  #</row>
+              <row>#  #   #  #</row>
+              <row>## # @ # ##</row>
+              <row>#   $#$   #</row>
+              <row>#         #</row>
+              <row>###########</row>
+            </map>
+            <map name="floor">
+              <row>-----------</row>
+              <row>-.-------.-</row>
+              <row>-----------</row>
+              <row>-----------</row>
+              <row>-----------</row>
+              <row>-----------</row>
+              <row>--.-.-.----</row>
+              <row>-----------</row>
+            </map>
+          </objects>
+          <conditions>
+            <!-- every crate on a spot: the fewest moves kept, then on -->
+            <condition name="done" class="crate" variable="home" total="lowest">
+              <atleast>1</atleast>
+              <!-- the best: these moves if fewer, or if there was none (0) -->
+              <set variable="bests.room6">
+                <smallest>
+                  <value>status.moves</value>
+                  <value><add><value>bests.room6</value><value><multiply><value><compare><value>bests.room6</value><equal>0</equal></compare></value><value>100000</value></multiply></value></add></value>
+                </smallest>
+              </set>
               <play sound="done" />
               <push state="over" />
             </condition>
+            <!-- the best for this room, once there is one -->
+            <condition object="bests" variable="room6" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
           </conditions>
         </scene>
       </scenes>

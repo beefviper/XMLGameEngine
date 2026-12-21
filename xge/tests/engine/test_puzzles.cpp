@@ -105,14 +105,15 @@ TEST_CASE("Crates: <undo /> takes back moves one at a time, the count with them"
 	CHECK(cellOf(play, worker) == std::pair{ 3, 3 });
 }
 
-TEST_CASE("Crates: every room can be finished, the last one wins the game, and a new game forgets the moves", "[puzzles][crates]")
+TEST_CASE("Crates: every room can be finished, the last one wins the game, a new game forgets the moves and keeps the bests", "[puzzles][crates]")
 {
 	Played play("descriptions/crates.xml");
 	play.tap(KeyCode::Num1);
 	play.frames(1);
 	// Each room's shortest answer, found by a search over its rows.
-	const std::string answers[] = { "rrr", "luuldduurrrrdd", "uuruldrrrurrdulldrrdru", "luulrddlluulurdrrrrrurd" };
-	for (std::size_t room = 0; room < 4; ++room)
+	const std::string answers[] = { "rrr", "luuldduurrrrdd", "uuruldrrrurrdulldrrdru", "luulrddlluulurdrrrrrurd",
+		"lluurulrrdrrrduurdddllruulldd", "ldlluuudddrruuululddddrrurrduuurrdru" };
+	for (std::size_t room = 0; room < 6; ++room)
 	{
 		INFO("room " << room + 1);
 		CHECK(play.get("status").variable.at("room") == static_cast<float>(room + 1));
@@ -124,6 +125,11 @@ TEST_CASE("Crates: every room can be finished, the last one wins the game, and a
 		play.frames(2);
 	}
 	CHECK(play.state() == "over");
+	// Each room's best is the moves it took.
+	for (std::size_t room = 0; room < 6; ++room)
+	{
+		CHECK(play.get("bests").variable.at("room" + std::to_string(room + 1)) == static_cast<float>(answers[room].size()));
+	}
 
 	// A new game cannot take back a move of the last one.
 	play.tap(KeyCode::Space); play.frames(1);
@@ -132,6 +138,19 @@ TEST_CASE("Crates: every room can be finished, the last one wins the game, and a
 	CHECK(play.get("status").variable.at("room") == 1.0f);
 	CHECK(cellOf(play, inRoom(play, "room1", "worker")) == std::pair{ 3, 3 });
 	CHECK(cellOf(play, inRoom(play, "room1", "board.crates.1")) == std::pair{ 4, 3 });
+	// The bests are kept, and shown from the room's start.
+	CHECK(play.get("bests").variable.at("room1") == 3.0f);
+	CHECK(inRoom(play, "room1", "bestlabel").lookName() == "shown");
+
+	// More moves than the best leave it be; fewer would take its place.
+	for (const char way : std::string("lrrrr"))
+	{
+		play.tap(way == 'l' ? KeyCode::A : KeyCode::D);
+		play.frames(1);
+	}
+	play.frames(2);
+	CHECK(play.get("status").variable.at("room") == 2.0f);
+	CHECK(play.get("bests").variable.at("room1") == 3.0f);
 }
 
 namespace
