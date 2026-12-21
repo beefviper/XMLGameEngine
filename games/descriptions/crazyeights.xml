@@ -14,7 +14,9 @@
   (here, by pointing at a card of that suit in their own hand). You may
   draw from the stock whenever you like, and must when you cannot play;
   when it runs out, the discard pile but its top card is shuffled into a
-  new stock. The first to get rid of every card wins. An eight turned up to
+  new stock. With nothing left to draw either, a player who cannot play
+  passes; when both pass in a row the game is blocked, and the fewer cards
+  wins. The first to get rid of every card wins. An eight turned up to
   start counts as its own suit.
 
   A and D or the arrows move along your hand, W and S between your hand
@@ -32,7 +34,10 @@
     an eight is <wild>: who lays it names the suit (`called`) that the
     eight then counts as; while it waits (`calling`) the turn does not pass.
   * Picked from, the stock sends one to the player's own cards; empty, the
-    discard pile but its top comes back, in random order.
+    discard pile but its top comes back, in random order. With nothing to
+    send, the pick is refused and the press falls to `back`, which passes
+    when the stock and the pile under the top were both empty as the
+    press began (`stuck`); `passes` counts the passes in a row.
   * The <starts>: the pack into the stock, shuffled, seven to each player
     and one turned up.
 -->
@@ -184,6 +189,11 @@
           </holds>
         </object>
 
+        <!-- the passes in a row, when nothing is left to draw -->
+        <object name="count">
+          <variables><variable name="passes">0</variable><variable name="stuck">0</variable></variables>
+        </object>
+
         <!-- the players, you first: a frame around the card each points at, nothing off its turn -->
         <group name="players" class="player">
           <sprite name="free"><drawing from="playersfree" /></sprite>
@@ -195,9 +205,28 @@
             <action name="up"><hop direction="up" /></action>
             <action name="down"><hop direction="down" /></action>
             <action name="point"><track /></action>
-            <!-- the card pointed at onto the discard pile, if it goes there, and the next one's turn; on the stock, one drawn -->
-            <action name="play"><pick class="card" /><place into="discard" /><play sound="card" /><pass /></action>
-            <action name="back"><drop /></action>
+            <!-- the card pointed at onto the discard pile, if it goes there, and the next one's turn; on the stock, one drawn;
+                 whether anything is left to draw is judged first, before the press draws -->
+            <action name="play">
+              <set variable="count.stuck">0</set>
+              <condition object="stock" variable="held"><equal>0</equal>
+                <condition object="discard" variable="held"><atmost>1</atmost><set variable="count.stuck">1</set></condition>
+              </condition>
+              <pick class="card" />
+              <place into="discard" />
+              <play sound="card" />
+              <set variable="count.passes">0</set>
+              <pass />
+            </action>
+            <!-- with nothing left to draw, pass; put back what does not go (refused when nothing is held, so it comes last) -->
+            <action name="back">
+              <condition object="count" variable="stuck"><equal>1</equal>
+                <inc variable="count.passes">1</inc>
+                <play sound="call" />
+                <pass />
+              </condition>
+              <drop />
+            </action>
             <!-- after an eight: the suit of the card pointed at is named -->
             <action name="call"><call object="discard" /><play sound="call" /><become sprite="free" /><pass /></action>
           </actions>
@@ -254,6 +283,23 @@
           <play sound="lose" />
           <push state="over" />
         </condition>
+        <!-- both pass: blocked, and the fewer cards wins -->
+        <condition object="count" variable="passes"><atleast>2</atleast>
+          <condition object="mine" variable="held"><below>theirs.held</below>
+            <become object="over.winner" sprite="you" />
+            <play sound="win" />
+            <push state="over" />
+          </condition>
+          <condition object="theirs" variable="held"><below>mine.held</below>
+            <become object="over.winner" sprite="computer" />
+            <play sound="lose" />
+            <push state="over" />
+          </condition>
+          <otherwise>
+            <become object="over.winner" sprite="even" />
+            <push state="over" />
+          </otherwise>
+        </condition>
         <!-- an eight laid: the player on its turn names a suit -->
         <condition object="discard" variable="calling">
           <equal>1</equal>
@@ -285,6 +331,7 @@
         <object name="winner">
           <sprite name="you"><text style="banner"><content>YOU WIN</content></text></sprite>
           <sprite name="computer"><text style="banner"><content>COMPUTER WINS</content></text></sprite>
+          <sprite name="even"><text style="banner"><content>BLOCKED: A DRAW</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
         </object>
         <object name="again">

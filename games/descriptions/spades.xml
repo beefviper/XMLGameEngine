@@ -16,11 +16,13 @@
   been played (broken), unless the leader holds nothing else.
   A side that takes at least its contract scores ten a trick bid and one
   for each trick over (a bag); short of it, it loses ten a trick bid.
-  Every ten bags cost a hundred. At 500 the higher score wins.
+  Every ten bags cost a hundred. A bid of nothing (nil) is a promise to
+  take no trick at all: a hundred if kept, a hundred lost if not; a nil
+  player's tricks still count for the side. At 500 the higher score wins.
   Who leads the first trick goes round the table each hand.
 
   The others bid as the cards are dealt; you bid last, seeing theirs:
-  W and S or the arrows change your bid, Space bids. Then A and D or the
+  W and S or the arrows change your bid (0 is nil), Space bids. Then A and D or the
   arrows pick a card, Space plays it; or click a card. Space after a hand
   deals the next. Pause pauses.
 
@@ -47,6 +49,8 @@
     S and Space), playing, full (a trick showing), taking, done; each
     look's rules sit inside one condition on it. `us` and `them` are the scores, their bags and
     contracts (`usbid`); a side's tricks are its players' `won` added.
+    Your nil is scored by formula: a hundred, times 1 for a nil bid, times
+    1 or -1 by whether you took a trick (<compare>).
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
@@ -95,7 +99,7 @@
           <row number="1"><sprite><text><content>you and north against west and east. follow the suit led if you can;</content></text></sprite></row>
           <row number="2"><sprite><text><content>spades are trumps. bid your tricks: make your side's bid for ten a trick,</content></text></sprite></row>
           <row number="3"><sprite><text><content>one for each over; ten overs cost 100. short, lose ten a trick. 500 wins.</content></text></sprite></row>
-          <row number="4"><sprite><text><content>w s change your bid, a d pick a card, spacebar bids and plays</content></text></sprite></row>
+          <row number="4"><sprite><text><content>w s change your bid (0 is nil, 100 if you take none), a d pick, spacebar plays</content></text></sprite></row>
         </group>
         <object name="start">
           <sprite><text style="prompt"><content>1 to deal</content></text></sprite>
@@ -207,7 +211,7 @@
         <!-- what is happening between tricks -->
         <object name="message">
           <sprite name="none" />
-          <sprite name="bidding"><text style="note"><content>bid your tricks: w s change it, spacebar bids</content><color>yellow</color></text></sprite>
+          <sprite name="bidding"><text style="note"><content>bid your tricks (0 is nil): w s change it, spacebar bids</content><color>yellow</color></text></sprite>
           <sprite name="made11"><text style="note"><content>both sides made their bids: spacebar deals</content></text></sprite>
           <sprite name="made10"><text style="note"><content>we made our bid, they were set: spacebar deals</content><color>yellow</color></text></sprite>
           <sprite name="made01"><text style="note"><content>we were set, they made theirs: spacebar deals</content></text></sprite>
@@ -342,10 +346,10 @@
           <set variable="table.first">1</set>
         </condition>
 
-        <!-- your bid kept from 1 to 13 -->
+        <!-- your bid kept from 0 (nil) to 13 -->
         <condition object="table" sprite="bid">
           <condition object="you" variable="bid"><above>13</above><set variable="you.bid">13</set></condition>
-          <condition object="you" variable="bid"><below>1</below><set variable="you.bid">1</set></condition>
+          <condition object="you" variable="bid"><below>0</below><set variable="you.bid">0</set></condition>
           <otherwise>
             <become object="message" sprite="bidding" />
           </otherwise>
@@ -383,6 +387,14 @@
             <first>
               <become object="table" sprite="done" />
               <pass object="players" member="0" />
+              <!-- your nil: a hundred kept, a hundred lost -->
+              <inc variable="table.us">
+                <multiply>
+                  <value><compare><value>you.bid</value><equal>0</equal></compare></value>
+                  <value>100</value>
+                  <value><subtract><value>1</value><value><multiply><value>2</value><value><compare><value>you.won</value><atleast>1</atleast></compare></value></multiply></value></subtract></value>
+                </multiply>
+              </inc>
             </first>
             <condition object="table" variable="usbid"><atmost><add><value>you.won</value><value>north.won</value></add></atmost>
               <condition object="table" variable="thembid"><atmost><add><value>west.won</value><value>east.won</value></add></atmost>

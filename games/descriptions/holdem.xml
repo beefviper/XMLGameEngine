@@ -6,8 +6,9 @@
 <!--
   Texas hold'em, fixed limit, you against the computer: 500 chips each.
 
-  Each hand both put in 5 chips, and each player is dealt two cards of
-  their own (the computer's face down). Five shared cards follow, face up
+  Each hand the dealer (the button, who changes every hand) puts in a
+  small blind of 5 chips and the other a big blind of 10, and each player
+  is dealt two cards of their own (the computer's face down). Five shared cards follow, face up
   in the middle: three (the flop), then one (the turn), then one more (the
   river). Before the flop and after each of those there is a round of
   betting: check (bet nothing) while nothing is owed, bet or raise (10
@@ -18,7 +19,9 @@
   a kind, a full house, a flush, a straight, three of a kind, two pair, a
   pair, and the highest cards. A player short of chips may call with all
   they have; the rest of the cards then come without betting. Whoever runs
-  out of chips loses the match. Who acts first changes every hand.
+  short of the big blind loses the match. Before the flop the button acts
+  first, and the big blind may still raise when it is only called; after
+  the flop the big blind acts first.
 
   W or Up bets or raises, Space checks or calls, X or Backspace folds.
   Space after a hand deals the next. Pause pauses.
@@ -144,7 +147,7 @@
           <sprite><text style="help" /></sprite>
           <position><x><centered /></x><y><centered><offset>-90</offset></centered></y></position>
           <row number="1"><sprite><text><content>two cards of your own and five shared: the best five win the pot.</content></text></sprite></row>
-          <row number="2"><sprite><text><content>bets of 10, then 20 after the turn card; three raises a round at most</content></text></sprite></row>
+          <row number="2"><sprite><text><content>blinds of 5 and 10; bets of 10, then 20 after the turn; three raises a round</content></text></sprite></row>
           <row number="3"><sprite><text><content>w or up bets or raises, spacebar checks or calls, x folds</content></text></sprite><padding><y>40</y></padding></row>
         </group>
         <object name="start">
@@ -220,19 +223,20 @@
           <sprite><text style="note"><content>pot </content><number>table.pot</number></text></sprite>
           <position><x><centered /></x><y><subtract><value>boardrow</value><value>50</value></subtract></y></position>
           <actions>
+            <!-- the button (table.first) posts the small blind and acts first; the other posts the big blind -->
             <action name="deal">
               <set variable="table.first"><subtract><value>3</value><value>table.first</value></subtract></set>
               <pass object="players" member="table.first" />
-              <dec variable="you.chips">5</dec>
-              <dec variable="cpu.chips">5</dec>
-              <set variable="table.pot">10</set>
+              <dec variable="you.chips"><add><value>5</value><value><multiply><value>5</value><value><compare><value>table.first</value><equal>2</equal></compare></value></multiply></value></add></dec>
+              <dec variable="cpu.chips"><add><value>5</value><value><multiply><value>5</value><value><compare><value>table.first</value><equal>1</equal></compare></value></multiply></value></add></dec>
+              <set variable="table.pot">15</set>
               <send from="stock" into="yours">1</send>
               <send from="stock" into="theirs" sprite="back">1</send>
               <send from="stock" into="yours">1</send>
               <send from="stock" into="theirs" sprite="back">1</send>
               <become object="hand" sprite="betting" />
               <become object="street" sprite="preflop" />
-              <set variable="table.owed">0</set>
+              <set variable="table.owed">5</set>
               <set variable="table.acted">0</set>
               <set variable="table.raises">0</set>
               <set variable="table.bet">10</set>
@@ -244,7 +248,7 @@
               <become object="street" sprite="flop" />
               <set variable="table.acted">0</set>
               <set variable="table.raises">0</set>
-              <pass object="players" member="table.first" />
+              <pass object="players" member="table.blind" />
               <play sound="deal" />
             </action>
             <action name="turn">
@@ -253,7 +257,7 @@
               <set variable="table.bet">20</set>
               <set variable="table.acted">0</set>
               <set variable="table.raises">0</set>
-              <pass object="players" member="table.first" />
+              <pass object="players" member="table.blind" />
               <play sound="deal" />
             </action>
             <action name="river">
@@ -261,7 +265,7 @@
               <become object="street" sprite="river" />
               <set variable="table.acted">0</set>
               <set variable="table.raises">0</set>
-              <pass object="players" member="table.first" />
+              <pass object="players" member="table.blind" />
               <play sound="deal" />
             </action>
             <action name="showdown">
@@ -276,6 +280,8 @@
             <variable name="acted">0</variable>
             <variable name="bet">10</variable>
             <variable name="first">2</variable>
+            <!-- the big blind, who acts first after the flop -->
+            <variable name="blind" update="live"><subtract><value>3</value><value>table.first</value></subtract></variable>
           </variables>
         </object>
 
@@ -460,8 +466,8 @@
       <conditions>
         <!-- out of chips between hands: the match is over -->
         <condition object="hand" sprite="done">
-          <condition object="you" variable="chips"><below>5</below><become object="over.winner" sprite="computer" /><play sound="lose" /><push state="over" /></condition>
-          <condition object="cpu" variable="chips"><below>5</below><become object="over.winner" sprite="you" /><play sound="win" /><push state="over" /></condition>
+          <condition object="you" variable="chips"><below>10</below><become object="over.winner" sprite="computer" /><play sound="lose" /><push state="over" /></condition>
+          <condition object="cpu" variable="chips"><below>10</below><become object="over.winner" sprite="you" /><play sound="win" /><push state="over" /></condition>
           <otherwise>
             <become object="you" sprite="done" />
           </otherwise>

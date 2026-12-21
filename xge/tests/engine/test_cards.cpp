@@ -840,6 +840,38 @@ TEST_CASE("crazyeights.xml: drawn from empty, the stock takes the discard holder
 	CHECK(table.turn() == 1.0f);
 }
 
+TEST_CASE("crazyeights.xml: with nothing to draw, a player who cannot play passes; both passing blocks the game, the fewer cards winning", "[cards][eights]")
+{
+	Eights table;
+	table.setUp({ { "mine", { "3 hearts" } }, { "theirs", { "4 clubs", "5 clubs" } }, { "discard", { "9 spades" } } });
+	table.frames(1);
+	// Your 3 does not go: put back, it is still your turn.
+	table.pointAt("3 hearts");
+	table.space();
+	table.frames(1);
+	CHECK(table.holderOf("mine").items.size() == 1);
+	CHECK(table.get("count").variable.at("passes") == 1.0f);
+	// That was a pass, and the computer cannot play either.
+	CHECK(table.turn() != 1.0f);
+	table.untilYourTurn();
+	CHECK(table.state() == "over");
+	CHECK(table.get("winner").lookName() == "you");
+	CHECK(table.holderOf("theirs").items.size() == 2);
+}
+
+TEST_CASE("crazyeights.xml: a stock that can still be refilled never passes", "[cards][eights]")
+{
+	Eights table;
+	table.setUp({ { "mine", { "3 hearts" } }, { "theirs", { "4 clubs" } }, { "discard", { "K clubs", "9 spades" } } });
+	table.frames(1);
+	table.handOf(table.hand()).holder = table.holder("stock").name;
+	table.handOf(table.hand()).at = -1;
+	table.space();
+	CHECK(table.get("count").variable.at("passes") == 0.0f);
+	CHECK(table.turn() == 1.0f);
+	CHECK(table.holderOf("stock").items.size() == 1);
+}
+
 TEST_CASE("crazyeights.xml: a long hand squeezes into its width; your last card out wins", "[cards][eights]")
 {
 	Eights table;
@@ -949,6 +981,16 @@ namespace
 			frames(1);
 		}
 
+		// Space deals; frames until the dealer has looked at its cards
+		// (insurance waits for an answer).
+		void deal()
+		{
+			press(KeyCode::Space);
+			for (int i = 0; i < 10 && (look() == "dealt" || look() == "peek"); ++i) { frames(1); }
+		}
+
+		std::string look() { return get("table").lookName(); }
+
 		// Frames until the hand is over.
 		void untilDone()
 		{
@@ -962,7 +1004,7 @@ TEST_CASE("blackjack.xml: points count face-up cards, an ace 11 while within 21,
 	Twentyone play;
 	// You: A, 6; the dealer: 9 and a hidden K.
 	play.stack({ "A hearts", "9 spades", "6 clubs", "K diamonds" });
-	play.press(KeyCode::Space);
+	play.deal();
 	CHECK(play.table("bank") == 190.0f);
 	CHECK(play.holderOf("player").points == 17.0f);
 	CHECK(play.holderOf("dealer").points == 9.0f);
@@ -981,7 +1023,7 @@ TEST_CASE("blackjack.xml: the dealer draws to 17, and the nearer to 21 wins", "[
 	Twentyone play;
 	// You: 10, 9 (19); the dealer: 6, 5, then 3 (14), 4 (18).
 	play.stack({ "10 hearts", "6 spades", "9 clubs", "5 diamonds", "3 hearts", "4 hearts" });
-	play.press(KeyCode::Space);
+	play.deal();
 	play.press(KeyCode::S);
 	play.untilDone();
 	CHECK(play.holderOf("dealer").items.size() == 4);
@@ -1000,9 +1042,9 @@ TEST_CASE("blackjack.xml: over 21 is bust; blackjack pays three to two", "[cards
 {
 	Twentyone play;
 	play.stack({ "10 hearts", "6 spades", "9 clubs", "5 diamonds", "K clubs" });
-	play.press(KeyCode::Space);
+	play.deal();
 	play.press(KeyCode::W);
-	play.frames(2);
+	play.untilDone();
 	CHECK(play.holderOf("player").points == 29.0f);
 	CHECK(play.get("result").lookName() == "bust");
 	CHECK(play.table("bank") == 190.0f);
@@ -1011,10 +1053,124 @@ TEST_CASE("blackjack.xml: over 21 is bust; blackjack pays three to two", "[cards
 
 	play.press(KeyCode::Space);
 	play.stack({ "A hearts", "6 spades", "K clubs", "5 diamonds" });
-	play.press(KeyCode::Space);
+	play.deal();
 	play.untilDone();
 	CHECK(play.get("result").lookName() == "blackjack");
 	CHECK(play.table("bank") == 205.0f);
+}
+
+TEST_CASE("blackjack.xml: doubling down doubles the bet, takes one card and stands", "[cards][blackjack]")
+{
+	Twentyone play;
+	// You: 6, 5 (11), doubled into a K (21); the dealer: 10, 8 (18).
+	play.stack({ "6 hearts", "10 spades", "5 clubs", "8 diamonds", "K clubs" });
+	play.deal();
+	REQUIRE(play.look() == "playing");
+	play.press(KeyCode::D);
+	play.untilDone();
+	CHECK(play.holderOf("player").items.size() == 3);
+	CHECK(play.table("stake") == 20.0f);
+	CHECK(play.get("result").lookName() == "win");
+	CHECK(play.table("bank") == 220.0f);
+
+	// Not on three cards: D does nothing then.
+	play.press(KeyCode::Space);
+	play.stack({ "2 hearts", "10 spades", "3 clubs", "8 diamonds", "4 clubs" });
+	play.deal();
+	play.press(KeyCode::W);
+	play.press(KeyCode::D);
+	CHECK(play.holderOf("player").items.size() == 3);
+	CHECK(play.table("stake") == 10.0f);
+	CHECK(play.look() == "playing");
+}
+
+TEST_CASE("blackjack.xml: a pair splits into two hands, each with its own bet", "[cards][blackjack]")
+{
+	Twentyone play;
+	// You: 8, 8; the dealer 10, 7 (17). The hands get a 3 (11, then a K: 21)
+	// and a 10 (18).
+	play.stack({ "8 hearts", "10 spades", "8 clubs", "7 diamonds", "3 clubs", "10 hearts", "K spades" });
+	play.deal();
+	play.press(KeyCode::A);
+	CHECK(play.table("stake2") == 10.0f);
+	CHECK(play.table("bank") == 180.0f);
+	CHECK(play.holderOf("player").items.size() == 2);
+	CHECK(play.holderOf("split").items.size() == 2);
+	CHECK(play.holderOf("player").points == 11.0f);
+	CHECK(play.holderOf("split").points == 18.0f);
+	// 21 after a split is no blackjack: the first hand stands at 21.
+	play.press(KeyCode::W);
+	play.frames(2);
+	CHECK(play.look() == "playing2");
+	play.press(KeyCode::S);
+	play.untilDone();
+	CHECK(play.get("result").lookName() == "win");
+	CHECK(play.get("result2").lookName() == "win");
+	CHECK(play.table("bank") == 220.0f);
+
+	// Not a pair: A does nothing.
+	play.press(KeyCode::Space);
+	CHECK(play.holderOf("split").items.empty());
+	play.stack({ "8 hearts", "10 spades", "9 clubs", "7 diamonds" });
+	play.deal();
+	play.press(KeyCode::A);
+	CHECK(play.table("stake2") == 0.0f);
+	CHECK(play.holderOf("split").items.empty());
+}
+
+TEST_CASE("blackjack.xml: split aces take one card each; tens split too", "[cards][blackjack]")
+{
+	Twentyone play;
+	play.stack({ "A hearts", "10 spades", "A clubs", "9 diamonds", "K clubs", "5 hearts" });
+	play.deal();
+	play.press(KeyCode::A);
+	play.untilDone();
+	CHECK(play.holderOf("player").items.size() == 2);
+	CHECK(play.holderOf("split").items.size() == 2);
+	// 21 and 16 against 19: one wins, one loses.
+	CHECK(play.get("result").lookName() == "win");
+	CHECK(play.get("result2").lookName() == "lose");
+	CHECK(play.table("bank") == 200.0f);
+
+	play.press(KeyCode::Space);
+	play.stack({ "K hearts", "10 spades", "Q clubs", "9 diamonds" });
+	play.deal();
+	play.press(KeyCode::A);
+	CHECK(play.table("stake2") == 10.0f);
+}
+
+TEST_CASE("blackjack.xml: insurance on the dealer's ace, and the dealer's blackjack ends the hand at once", "[cards][blackjack]")
+{
+	Twentyone play;
+	// The dealer shows an ace over a hidden K: blackjack.
+	play.stack({ "9 hearts", "A spades", "8 clubs", "K diamonds" });
+	play.deal();
+	REQUIRE(play.look() == "insurance");
+	play.press(KeyCode::W);
+	play.untilDone();
+	CHECK(play.table("insured") == 5.0f);
+	CHECK(play.get("result").lookName() == "dealerjack");
+	// 10 bet lost, 5 insurance paid two to one: even.
+	CHECK(play.table("bank") == 200.0f);
+
+	// Declined, with no blackjack under the ace: play goes on.
+	play.press(KeyCode::Space);
+	play.stack({ "9 hearts", "A spades", "8 clubs", "6 diamonds" });
+	play.deal();
+	play.press(KeyCode::S);
+	play.frames(2);
+	CHECK(play.look() == "playing");
+	CHECK(play.table("insured") == 0.0f);
+
+	// A ten showing over a hidden ace: the dealer looks, and you lose at once.
+	play.press(KeyCode::S);
+	play.untilDone();
+	play.press(KeyCode::Space);
+	play.stack({ "9 hearts", "K spades", "8 clubs", "A diamonds" });
+	play.deal();
+	play.untilDone();
+	CHECK(play.holderOf("player").items.size() == 2);
+	CHECK(play.get("result").lookName() == "dealerjack");
 }
 
 TEST_CASE("blackjack.xml: the bet stays from 10 to 100 and within your chips", "[cards][blackjack]")
@@ -1189,18 +1345,22 @@ TEST_CASE("holdem.xml: the odds against one unseen hand: a pair of aces about 85
 	CHECK(play.holderOf("yours").odds == 100.0f);
 }
 
-TEST_CASE("holdem.xml: the deal antes five each; checked through, the better hand takes the pot at the showdown", "[cards][holdem]")
+TEST_CASE("holdem.xml: the button posts five, the other ten; called and checked through, the better hand takes the pot at the showdown", "[cards][holdem]")
 {
 	Holdem play;
 	play.deal({ "A hearts", "2 clubs", "K hearts", "7 diamonds", "Q hearts", "J hearts", "10 hearts", "3 spades", "4 clubs" });
-	CHECK(play.table("pot") == 10.0f);
+	// You are the button: the small blind, five to call.
+	CHECK(play.table("first") == 1.0f);
+	CHECK(play.table("pot") == 15.0f);
+	CHECK(play.table("owed") == 5.0f);
 	CHECK(play.chips("you") == 495.0f);
+	CHECK(play.chips("cpu") == 490.0f);
 	CHECK(play.holderOf("yours").items.size() == 2);
 	CHECK(play.holderOf("theirs").items.size() == 2);
 	for (const int number : play.holderOf("theirs").items) { CHECK_FALSE(play.game.itemOf(*play.game.holders().itemAt(number)).faceUp); }
 	CHECK(play.get("you").lookName() == "act");
 
-	// You check each round; the computer, with little, checks too.
+	// You call, then check each round; the computer, with little, checks too.
 	for (int street = 0; street < 4 && play.hand() == "betting"; ++street)
 	{
 		play.press(KeyCode::Space);
@@ -1209,10 +1369,28 @@ TEST_CASE("holdem.xml: the deal antes five each; checked through, the better han
 	CHECK(play.holderOf("board").items.size() == 5);
 	CHECK(play.holderOf("yours").pattern == 8.0f);
 	CHECK(play.get("result").lookName() == "youwin");
-	CHECK(play.chips("you") == 505.0f);
-	CHECK(play.chips("cpu") == 495.0f);
+	CHECK(play.chips("you") == 510.0f);
+	CHECK(play.chips("cpu") == 490.0f);
 	for (const int number : play.holderOf("theirs").items) { CHECK(play.game.itemOf(*play.game.holders().itemAt(number)).faceUp); }
 	CHECK(play.get("you").lookName() == "done");
+}
+
+TEST_CASE("holdem.xml: called before the flop, the big blind still acts; after the flop it acts first", "[cards][holdem]")
+{
+	Holdem play;
+	play.deal({ "7 hearts", "2 clubs", "8 hearts", "3 diamonds", "K clubs", "J spades", "9 hearts", "4 hearts", "5 spades" });
+	REQUIRE(play.table("first") == 1.0f);
+	REQUIRE(play.table("blind") == 2.0f);
+	// Your call squares the blinds, but the computer has not acted yet.
+	play.press(KeyCode::Space);
+	play.frames(1);
+	CHECK(play.street() == "preflop");
+	CHECK(play.table("owed") == 0.0f);
+	CHECK(play.get("cpu").variable.at("turn") == 1.0f);
+	// It checks; on the flop it is the first to act, so your turn comes after it acts.
+	for (int i = 0; i < 2000 && play.street() == "preflop"; ++i) { play.frames(1); }
+	CHECK(play.street() == "flop");
+	CHECK(play.get("cpu").variable.at("turn") == 1.0f);
 }
 
 TEST_CASE("holdem.xml: the same best five splits the pot", "[cards][holdem]")
@@ -1245,7 +1423,7 @@ TEST_CASE("holdem.xml: a bet the computer's odds do not pay for, it folds; you f
 	CHECK(play.chips("you") + play.chips("cpu") == 1000.0f);
 	CHECK(play.chips("you") > 500.0f);
 
-	// The next hand the computer acts first; you fold to whatever it does.
+	// The next hand the computer is the button and acts first; you, the big blind, fold to whatever it does.
 	const float yoursBefore = play.chips("you");
 	play.deal({});
 	CHECK(play.table("first") == 2.0f);
@@ -1254,7 +1432,7 @@ TEST_CASE("holdem.xml: a bet the computer's odds do not pay for, it folds; you f
 	play.frames(2);
 	CHECK(play.get("result").lookName() == "youfold");
 	CHECK(play.table("pot") == 0.0f);
-	CHECK(play.chips("you") == yoursBefore - 5.0f);
+	CHECK(play.chips("you") == yoursBefore - 10.0f);
 	CHECK(play.chips("you") + play.chips("cpu") == 1000.0f);
 }
 
@@ -1767,13 +1945,14 @@ TEST_CASE("spades.xml: everyone bids what their cards should take; you change yo
 	play.tap(KeyCode::W);
 	play.frames(1);
 	CHECK(play.of("you", "bid") == std::min(first + 1.0f, 13.0f));
+	// Down to nil, no lower.
 	for (int i = 0; i < 16; ++i) { play.tap(KeyCode::S); }
 	play.frames(2);
-	CHECK(play.of("you", "bid") == 1.0f);
+	CHECK(play.of("you", "bid") == 0.0f);
 	play.tap(KeyCode::Space);
 	play.frames(2);
 	CHECK(play.look() == "playing");
-	CHECK(play.table("usbid") == 1.0f + play.of("north", "bid"));
+	CHECK(play.table("usbid") == play.of("north", "bid"));
 	CHECK(play.table("thembid") == play.of("west", "bid") + play.of("east", "bid"));
 }
 
@@ -1891,6 +2070,41 @@ TEST_CASE("spades.xml: a side that makes its bid scores ten a trick and a bag ea
 	play.frames(2);
 	CHECK(play.table("us") == -59.0f);
 	CHECK(play.table("usbags") == 1.0f);
+}
+
+TEST_CASE("spades.xml: your nil scores a hundred kept, loses a hundred broken; your tricks still count for the side", "[cards][spades]")
+{
+	Spades play;
+	play.tap(KeyCode::Space);
+	play.frames(2);
+	// Nil kept: north bid 4 and took 5.
+	play.set("you", "bid", 0.0f);
+	play.set("table", "usbid", 4.0f);
+	play.set("you", "won", 0.0f);
+	play.set("north", "won", 5.0f);
+	play.set("table", "thembid", 8.0f);
+	play.set("west", "won", 4.0f);
+	play.set("east", "won", 4.0f);
+	play.set("table", "tricks", 13.0f);
+	play.frames(2);
+	CHECK(play.table("us") == 141.0f);
+	CHECK(play.table("usbags") == 1.0f);
+
+	// Nil broken: you took two, so the side made its 4 with them, two over.
+	Spades again;
+	again.tap(KeyCode::Space);
+	again.frames(2);
+	again.set("you", "bid", 0.0f);
+	again.set("table", "usbid", 4.0f);
+	again.set("you", "won", 2.0f);
+	again.set("north", "won", 4.0f);
+	again.set("table", "thembid", 7.0f);
+	again.set("west", "won", 4.0f);
+	again.set("east", "won", 3.0f);
+	again.set("table", "tricks", 13.0f);
+	again.frames(2);
+	CHECK(again.table("us") == -58.0f);
+	CHECK(again.table("usbags") == 2.0f);
 }
 
 TEST_CASE("spades.xml: at 500 after a hand the higher score wins", "[cards][spades]")
