@@ -803,7 +803,7 @@ TEST_CASE("both schema checkers accept a good game", "[xml_format][schema]")
 
 TEST_CASE("both schema checkers take a sound that is a recording, and refuse one that is also notes", "[xml_format][schema][wave]")
 {
-	const char* const note = "<sound name=\"paddle\"><note pitch=\"523\">0.08</note></sound>";
+	const char* const note = "<sound name=\"paddle\"><pan><follow /></pan><note pitch=\"523\">0.08</note></sound>";
 	const Verdict recording = judge(volleyWith(note, "<sound name=\"paddle\"><volume>0.5</volume><path>assets/sounds/paddle.wav</path></sound>"));
 	CHECK(recording.weakAccepts);
 	CHECK(recording.strongAccepts);
