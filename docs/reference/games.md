@@ -83,7 +83,7 @@ The tables list only keys beyond that.
 | Game | Keys | Shows |
 |---|---|---|
 | `quadfall` | A/D move, W/E/X turn clockwise, Q counterclockwise, S drops faster, Space drops at once, C holds | an original game of falling shapes of four pebbles: [cells](maps.md#cells), standard turns and kicks, full rows cleared (more for rows at once), the next shape and the hold by `<send>`, a shape settling a fall after it rests, a drop shadow by a [`<landing>` mark](boards.md#marks) |
-| `beaddrop` | A/D move, W/E/X/Space turn the beads, Q turns back, S drops faster | an original game of rods of three beads: lines of three alike, chains by `<fall />` |
+| `beaddrop` | A/D move, W/E/X/Space turn the beads, Q turns back, S drops faster | an original game of rods of three beads: lines of three alike, chains by `<fall />`, each round of a chain worth more |
 | `capsules` | as Quadfall, without the drop | an original game of germs and capsules; halves that stay joined ([`<joins>`](maps.md#cells)) |
 | `snake` | W A S D or arrows | a [chain](maps.md#cells) for a body, food in a free cell |
 | `fenceline` | W A S D move the marker | an original area-claiming game on true lines: a [`<field>`](maps.md#fields-of-lines) whose open part is one polygon; the marker [`<rides>`](maps.md#fields-of-lines) every fence, buried ones too, and `<draws />` new fences across the open part, claiming the side without the wisp, which catches it only out drawing; standing still out there lights a `<fuse>`; two sparks ride the fences, one hunting the marker the shortest way along them, one wandering |

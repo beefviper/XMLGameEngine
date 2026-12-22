@@ -7,7 +7,8 @@
   Bead Drop, an original game of matching beads: a rod of three beads
   falls into a tray seven cells wide and twelve deep. Three or more of a
   colour in a line, across, down or on a slant, burst, and the beads above
-  drop into the gaps, which can make new lines: a chain. Every eight
+  drop into the gaps, which can make new lines: a chain, each round of it
+  worth more than the one before. Every eight
   matches the beads fall faster. The game is over when a new rod has no
   room to come in.
 
@@ -25,6 +26,10 @@
   * The tray's <line> check finds every line of three or more alike at
     once; <clear /> takes them, <fall /> drops what is left onto what is
     under it, and the check is asked again until no line is left.
+  * A chain counts for more: each round of the check counts status.chain
+    up (the rod's landing starts it at 0), and a round scores 25 times
+    the chain times the level, so the second round of a chain scores
+    twice the first, the third three times.
   * The next rod waits on a peg, a second map, only shown, until it is
     sent in.
 -->
@@ -93,6 +98,7 @@
             <variable name="next">8</variable>
             <variable name="gravity">0.75</variable>
             <variable name="over">0</variable>
+            <variable name="chain">0</variable>
           </variables>
         </object>
         <object name="frame">
@@ -204,6 +210,7 @@
               <action name="cycle"><cycle /><play sound="cycle" /></action>
               <action name="back"><cycle direction="backward" /><play sound="cycle" /></action>
               <action name="land">
+                <set variable="status.chain">0</set>
                 <settle />
                 <play sound="land" />
                 <set variable="status.over">1</set>
@@ -231,7 +238,14 @@
               <clear />
               <fall />
               <inc variable="status.lines" />
-              <inc variable="status.score"><multiply><value>25</value><value>status.level</value></multiply></inc>
+              <inc variable="status.chain" />
+              <inc variable="status.score">
+                <multiply>
+                  <value>25</value>
+                  <value>status.chain</value>
+                  <value>status.level</value>
+                </multiply>
+              </inc>
               <play sound="match" />
             </line>
           </checks>
