@@ -848,6 +848,9 @@ namespace xge
 		// Whether `object` is right now touching any other object in play of
 		// this class - what a collision rule's unless= asks.
 		bool isTouchingClass(const Object& object, const Object& excluding, Name objClass);
+		// How many in play of class `objClass` overlap `object` now (a
+		// condition's touching=).
+		int touchingCount(const Object& object, Name objClass);
 
 		// Whether an edge rule with sprite= or unless= is passed over right
 		// now: the object shows another look, or touches that class.

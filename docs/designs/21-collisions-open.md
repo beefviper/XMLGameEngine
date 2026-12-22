@@ -6,7 +6,7 @@
 
 - A touch has a normal and a depth ([collisions](20-collisions.md#contacts-and-knocks)), and `bounce` mirrors about it ([bounce by the normal](20-collisions.md#bounce-by-the-normal)); a `<swing>` about a `<pivot>` is swept through the frame and lends its speed at the touch point to a `<knock>` (Pinball).
 - No spatial broad phase: pairs are pruned by the rules once per game and far ones sleep ([collisions](20-collisions.md#fewer-checks)). A game with thousands of moving objects would want a grid, or sorted swept boxes.
-- A pair where nothing moved or changed is not looked at, so nothing happens every frame "while touching" (standing in fire). No game needs it yet; a condition `<touching class>` would be the likely form.
+- A pair where nothing moved or changed is not looked at, so a rule runs once as a touch starts, not every frame "while touching" (standing in fire). **That is a condition's `touching="fire"`**, a count measured like `distance=`, so "touching none" is `<equal>0</equal>` with no new word for not. Looked at: a `<touching class>` test like `<sees>` (holds or not, so it cannot say "none"); a rule `on="every"` (would make the sweep look at still pairs every frame).
 - Only the first hit of a pair per frame is handled.
 - Objects out of play (`<waiting />`) do not move or collide. An invisible trigger zone is `<hidden />`: in play but unseen.
 - Other directions looked at: smaller time steps than the frame (the swept test avoids them), deferred handling (detect, then resolve, then update sprites), the world bounds as invisible collidable objects so a rule reads "touching the left bound", separate attributes for "what was hit" and "what to do".

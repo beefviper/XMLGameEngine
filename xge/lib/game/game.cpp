@@ -2482,6 +2482,17 @@ namespace xge
 			});
 	}
 
+	int Game::touchingCount(const Object& object, Name objClass)
+	{
+		int count = 0;
+		for (const std::size_t index : matching(objClass, Name{}))
+		{
+			const Object& other = objects[index];
+			if (&other != &object && other.isVisible && isShown(other) && other.collisionsOn && objectsOverlap(object, other)) { ++count; }
+		}
+		return count;
+	}
+
 	void Game::retargetCheck(Condition& check, Name from, Name to)
 	{
 		for (Condition& part : check.parts) { retargetCheck(part, from, to); }
@@ -3024,6 +3035,11 @@ namespace xge
 			const Object* nearest = nearestInPlay(object, selfIn(condition, condition.sees));
 			if (!nearest) { return std::nullopt; }
 			return seesPast(object, *nearest, condition.past) ? 1.0f : 0.0f;
+		}
+		if (!condition.touching.empty())
+		{
+			if (!object.isVisible || !isShown(object)) { return std::nullopt; }
+			return static_cast<float>(touchingCount(object, condition.touching));
 		}
 		if (condition.distanceTo.empty()) { return numberOf(objectParts, object, condition.variableName); }
 		if (!object.isVisible || !isShown(object)) { return std::nullopt; }

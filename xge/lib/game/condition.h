@@ -61,6 +61,7 @@ namespace xge
 		// looks for, and the classes the line to it must not cross.
 		std::string sees;
 		std::vector<std::string> past;
+		std::string touching; // touching="...": a class, or ""
 		Test test{ Test::AtLeast };
 		WrittenValue threshold;      // the test tag's number
 		Join join{ Join::None };
@@ -113,6 +114,9 @@ namespace xge
 		// of a class in `past` (measured as 1, or 0 when it crosses).
 		Name sees;
 		std::vector<Name> past;
+		// touching=: how many things in play of this class each one
+		// overlaps, this frame (standing in fire).
+		Name touching;
 		WrittenCondition::Join join{ WrittenCondition::Join::None };
 		std::vector<Condition> parts;
 		Compare compare{ Compare::AtLeast };

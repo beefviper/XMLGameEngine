@@ -111,7 +111,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 - **Sound** ([sound](designs/33-sound.md)): a pan that follows where an object is; silencing a state's music while current; the faint pulse where a loop meets its start.
 - **Verbs** ([verbs](designs/14-verbs.md)): a verb added in one place: its structs in its own header, one list building both variants and the table.
 - **Generating** ([generator](designs/40-generator.md), [writing-out](designs/41-writing-out.md)): what a target must write for each word ([W1](#w1-writing-out-by-the-words)); another target is a port of the runtime, not a generator ([ideas](designs/57-ideas.md)).
-- **Collisions** ([collisions-open](designs/21-collisions-open.md)): a spatial broad phase for thousands of objects; a "while touching" condition.
+- **Collisions** ([collisions-open](designs/21-collisions-open.md)): a spatial broad phase for thousands of objects.
 
 ### The games
 

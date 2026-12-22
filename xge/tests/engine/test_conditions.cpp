@@ -170,6 +170,37 @@ TEST_CASE("<sees>: the line from each one to the nearest of another crosses noth
 	CHECK_THROWS_WITH(xge::Game(bad.path), Catch::Matchers::ContainsSubstring("<past class=\"wal\">: no object has that class"));
 }
 
+TEST_CASE("touching= counts what of a class each one overlaps, every frame it does", "[conditions][touching]")
+{
+	const auto fire = [](const std::string& name, float x)
+	{
+		return "<object name=\"" + name + "\" class=\"fire\"><sprite><rectangle><width>20</width><height>20</height></rectangle></sprite>"
+			"<position><x>" + std::to_string(x) + "</x><y>0</y></position><collisions /></object>";
+	};
+	const played::Scratch file(
+		played::box("walker", 100, 5, "<variables><variable name=\"burnt\">0</variable><variable name=\"both\">0</variable></variables>")
+			+ fire("one", 95) + fire("two", 105) + fire("far", 300),
+		"<pop />",
+		"<conditions>"
+		"<condition object=\"walker\" touching=\"fire\"><atleast>2</atleast><set variable=\"walker.both\">1</set></condition>"
+		"<condition object=\"walker\" touching=\"fire\"><atleast>1</atleast><inc variable=\"walker.burnt\" /></condition>"
+		"</conditions>");
+	played::Played play(file.path);
+	play.frames(1);
+	CHECK(play.get("walker").variable.at("both") == 1.0f);
+	// Standing in one, it burns every frame, not once.
+	play.get("walker").position.x = 88.0f;
+	play.frames(5);
+	CHECK(play.get("walker").variable.at("burnt") == 5.0f);
+	play.get("walker").position.x = 200.0f;
+	play.frames(5);
+	CHECK(play.get("walker").variable.at("burnt") == 5.0f);
+
+	const played::Scratch bad(played::box("walker", 0, 0), "<pop />",
+		"<conditions><condition object=\"walker\" touching=\"fyre\"><atleast>1</atleast><pop /></condition></conditions>");
+	CHECK_THROWS_WITH(xge::Game(bad.path), Catch::Matchers::ContainsSubstring("touching=\"fyre\": no object has that class"));
+}
+
 TEST_CASE("on=\"start\" runs a condition the frame it starts holding, on=\"end\" the frame it stops", "[conditions][on]")
 {
 	const played::Scratch file(

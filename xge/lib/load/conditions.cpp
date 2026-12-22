@@ -201,6 +201,7 @@ namespace xge
 		condition.sprite = writtenCondition.sprite;
 		condition.sees = writtenCondition.sees;
 		condition.past = NameStore::program().of(writtenCondition.past);
+		condition.touching = NameStore::program().of(writtenCondition.touching);
 		if (writtenCondition.total == "count") { condition.total = Total::Count; }
 		else if (writtenCondition.total == "sum") { condition.total = Total::Sum; }
 		else if (writtenCondition.total == "highest") { condition.total = Total::Highest; }
@@ -267,15 +268,17 @@ namespace xge
 		{
 			throw std::runtime_error(where + ": <sees object=\"" + condition.sees + "\"> names no object or group" + didYouMean(condition.sees, objectNames(objects)));
 		}
-		for (const std::string& past : condition.past)
+		const auto someHave = [&](const std::string& objClass, const std::string& said)
 		{
-			if (std::none_of(objects.begin(), objects.end(), [&](const Object& object) { return object.objClass == past; }))
+			if (std::none_of(objects.begin(), objects.end(), [&](const Object& object) { return object.objClass == objClass; }))
 			{
 				std::set<std::string> classes;
 				for (const Object& object : objects) { if (!object.objClass.empty()) { classes.insert(object.objClass); } }
-				throw std::runtime_error(where + ": <past class=\"" + past + "\">: no object has that class" + didYouMean(past, std::vector<std::string>(classes.begin(), classes.end())));
+				throw std::runtime_error(where + ": " + said + ": no object has that class" + didYouMean(objClass, std::vector<std::string>(classes.begin(), classes.end())));
 			}
-		}
+		};
+		for (const std::string& past : condition.past) { someHave(past, "<past class=\"" + past + "\">"); }
+		if (!condition.touching.empty()) { someHave(condition.touching, "touching=\"" + condition.touching + "\""); }
 
 		// A look by name: something it looks at has a look of that name.
 		if (!condition.sprite.empty())

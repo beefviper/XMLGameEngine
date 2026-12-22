@@ -348,7 +348,11 @@ TEST_CASE("south of the meadow the marsh holds the moon key; east of it the ford
 	play.hold(KeyCode::Right, 40);
 	REQUIRE(play.room() == "playing.ford");
 	CHECK(play.object("moss").lookName() == "asleep");
+	// Near him, in the reeds, the hero is not heard; out of them, he is.
 	play.put("hero", 300, 330);
+	play.frames(10);
+	CHECK(play.object("moss").lookName() == "asleep");
+	play.put("hero", 150, 240);
 	play.frames(2);
 	CHECK(play.object("moss").lookName() == "awake");
 	die(play.object("moss"));

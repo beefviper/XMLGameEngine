@@ -3013,6 +3013,11 @@
         <xs:documentation>how far each is from the nearest in play of this object or group</xs:documentation>
       </xs:annotation>
     </xs:attribute>
+    <xs:attribute name="touching" type="xs:NMTOKEN" use="optional">
+      <xs:annotation>
+        <xs:documentation>how many in play of this class each one overlaps, every frame it does (standing in fire): 0 is touching none</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
     <xs:attribute name="sprite" type="xs:NMTOKEN" use="optional">
       <xs:annotation>
         <xs:documentation>only those showing this look</xs:documentation>
@@ -3058,6 +3063,11 @@
     <xs:attribute name="distance" type="xs:NMTOKEN" use="optional">
       <xs:annotation>
         <xs:documentation>how far each is from the nearest in play of this object or group</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="touching" type="xs:NMTOKEN" use="optional">
+      <xs:annotation>
+        <xs:documentation>how many in play of this class each one overlaps, every frame it does (standing in fire): 0 is touching none</xs:documentation>
       </xs:annotation>
     </xs:attribute>
     <xs:attribute name="sprite" type="xs:NMTOKEN" use="optional">

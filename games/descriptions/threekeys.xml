@@ -50,10 +50,12 @@
     back (<reverse />), so the hero has to head it off.
   * A door <die />s when its key touches it, carried or not; a carried key
     is swept like anything that moves, so it meets the door first.
-  * A troll sleeps (Moss as Lump does, in the ford) (its first look) until the hero comes near: a condition
+  * A troll sleeps (its first look) until the hero comes near: a condition
     of its room, how far the hero is (distance=) holding that it is still
     asleep, wakes it with a grunt. Its timer follows the awake look, so
-    only then does it <chase> the hero, at its room's trollspeed.
+    only then does it <chase> the hero, at its room's trollspeed. Moss, in
+    the ford, sleeps on while the hero creeps by in the reeds: the hero
+    touching="reeds" none, between the two, is a third test.
   * Paused and over draw the room still underneath (<show state>).
 -->
 
@@ -564,14 +566,22 @@
             <object name="east"><sprite><rectangle><width>wall</width><height><window><bottom /></window></height><color>blue</color></rectangle></sprite></object>
             <object name="northexit" />
             <object name="westexit" />
+            <!-- the reeds by the water: under them the hero creeps by unheard -->
+            <object name="reeds" class="reeds">
+              <sprite><rectangle><width>300</width><height>70</height><color>darkgreen</color></rectangle></sprite>
+              <position><x>160</x><y>300</y></position>
+              <collisions />
+            </object>
             <object name="moss" />
           </objects>
           <conditions>
             <condition object="moss" distance="hero"><below>180</below>
-              <condition object="moss" variable="awake"><equal>0</equal>
-                <inc variable="moss.awake" />
-                <become object="moss" sprite="awake" />
-                <play sound="grunt" />
+              <condition object="hero" touching="reeds"><equal>0</equal>
+                <condition object="moss" variable="awake"><equal>0</equal>
+                  <inc variable="moss.awake" />
+                  <become object="moss" sprite="awake" />
+                  <play sound="grunt" />
+                </condition>
               </condition>
             </condition>
           </conditions>
