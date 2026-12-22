@@ -130,6 +130,19 @@ add_custom_target(xgedata ALL
 	DEPENDS ${data_outputs}
 	SOURCES	${data_xsd} ${data_xml} ${data_assets} ${data_generators})
 
+# A game taken out of the repository is taken out of the copy too.
+set(kept_games "")
+foreach(item IN LISTS data_xml)
+	get_filename_component(name "${item}" NAME)
+	string(APPEND kept_games "${name}\n")
+endforeach()
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/kept_games.txt" "${kept_games}")
+add_custom_command(TARGET xgedata POST_BUILD
+	COMMAND ${CMAKE_COMMAND}
+		"-DFOLDER=${XGE_OUTPUT_DIR}/games/descriptions"
+		"-DKEEP=${CMAKE_CURRENT_BINARY_DIR}/kept_games.txt"
+		-P "${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/prune_games.cmake")
+
 function(add_data_source_group group_name)
 	source_group("${group_name}" FILES ${ARGN})
 endfunction()
