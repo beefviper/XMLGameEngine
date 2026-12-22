@@ -9,6 +9,7 @@
 
 #include <raylib.h>
 
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -48,6 +49,9 @@ namespace xge
 			Music music{};
 		};
 		std::unordered_map<std::string, Loop> loops;
+
+		// The sounds raylib was asked to play and did not: each is warned of once.
+		std::set<std::string> warnedSilent;
 
 		void unloadAll();
 	};

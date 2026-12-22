@@ -6,6 +6,7 @@
 #include "audio/raylib.h"
 
 #include <cstring>
+#include <iostream>
 #include <stdexcept>
 
 namespace xge
@@ -95,6 +96,10 @@ namespace xge
 			wave.data = const_cast<std::int16_t*>(samples.data());
 
 			sounds[desc.name] = LoadSoundFromWave(wave);
+			if (!IsSoundValid(sounds[desc.name]))
+			{
+				std::cerr << "warning: raylib could not make the sound '" << desc.name << "'\n";
+			}
 
 			if (desc.loop)
 			{
@@ -116,6 +121,11 @@ namespace xge
 
 		StopSound(found->second);
 		PlaySound(found->second);
+		if (!IsSoundPlaying(found->second) && warnedSilent.insert(name).second)
+		{
+			std::cerr << "warning: raylib was asked to play '" << name << "' and is not playing it (master volume "
+				<< GetMasterVolume() << ")\n";
+		}
 	}
 
 	void RaylibAudio::loop(const std::string& name)
