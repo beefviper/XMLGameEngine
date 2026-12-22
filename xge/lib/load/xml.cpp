@@ -1235,10 +1235,11 @@ namespace xge
 					step.x = readValueOf(*child, "x", here);
 					step.y = readValueOf(*child, "y", here);
 
-					// The commands come after the <x> and the <y>.
+					// The commands come after the <x>, the <y> and any <bend>.
 					std::unique_ptr<XmlNode> first = child->getFirstChild();
-					while (first && (first->getName() == "x" || first->getName() == "y"))
+					while (first && (first->getName() == "x" || first->getName() == "y" || first->getName() == "bend"))
 					{
+						if (first->getName() == "bend") { step.bend = readValue(*first, here + " > <bend>"); }
 						first = first->getNextSibling();
 					}
 					step.commands = readCommands(std::move(first), here);

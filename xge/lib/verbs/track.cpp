@@ -68,19 +68,20 @@ namespace xge
 		{
 			corners.push_back(step.home ? start : corners.back() + step.by);
 		}
+		const auto bendOf = [&](std::size_t leg) { return path.steps[leg - 1].home ? 0.0f : path.steps[leg - 1].bend; };
 
 		float total = 0.0f;
-		for (std::size_t i = 1; i < corners.size(); ++i) { total += lengthOf(corners[i] - corners[i - 1]); }
+		for (std::size_t i = 1; i < corners.size(); ++i) { total += legLength(corners[i] - corners[i - 1], bendOf(i)); }
 
 		Vector2f at = corners.front();
 		float left = std::clamp(fraction, 0.0f, 1.0f) * total;
 		for (std::size_t i = 1; i < corners.size(); ++i)
 		{
 			const Vector2f leg = corners[i] - corners[i - 1];
-			const float length = lengthOf(leg);
+			const float length = legLength(leg, bendOf(i));
 			if (left <= length && length > 0.0f)
 			{
-				at = corners[i - 1] + leg * (left / length);
+				at = corners[i - 1] + alongLeg(leg, bendOf(i), left / length);
 				break;
 			}
 			left -= length;

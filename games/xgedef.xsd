@@ -2796,12 +2796,15 @@
         A path: how fast it is flown (pixels a frame), where it begins (left out:
         wherever the object is), then its legs in order. A step moves the object
         by x and y from where the step began, and runs its commands as it sets
-        off; home takes it back to where it started the game.
+        off; a bend (degrees, clockwise more, under a whole circle) flies it
+        there round an arc that turns through so much; home takes it back to
+        where it started the game.
       </xs:documentation>
     </xs:annotation>
     <xs:sequence>
       <xs:element name="x" type="valueType" />
       <xs:element name="y" type="valueType" />
+      <xs:element name="bend" type="valueType" minOccurs="0" />
       <xs:group ref="objectTimeCommands" minOccurs="0" maxOccurs="unbounded" />
     </xs:sequence>
   </xs:complexType>

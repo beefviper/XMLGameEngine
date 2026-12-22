@@ -658,7 +658,9 @@ namespace xge
 
 	// --- Paths (<paths>, <follow>).
 
-	// The velocity that takes a thing on along what is left of a leg at
-	// `speed` a frame: all of it when that is nearer, none when the leg is done.
-	std::optional<Vector2f> pathStep(const Vector2f& left, float speed) noexcept;
+	// A leg from here to `chord` away that turns through `bend` degrees on
+	// the way (clockwise more; 0 straight), as an arc of a circle: how long
+	// it is, and where `fraction` of the way along it is, from its start.
+	float legLength(const Vector2f& chord, float bend) noexcept;
+	Vector2f alongLeg(const Vector2f& chord, float bend, float fraction) noexcept;
 }

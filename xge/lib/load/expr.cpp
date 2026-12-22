@@ -677,6 +677,14 @@ namespace xge
 					};
 					half(writtenStep.x, step.by.x, step.liveX);
 					half(writtenStep.y, step.by.y, step.liveY);
+					if (writtenStep.bend)
+					{
+						step.bend = evaluate(*writtenStep.bend, where + " > <step> > <bend>");
+						if (!(std::abs(step.bend) < 360.0f))
+						{
+							throw std::runtime_error(where + " > <step> > <bend>: " + formatDisplayNumber(step.bend) + " degrees; a leg turns through less than a whole circle, -360 to 360");
+						}
+					}
 
 					// Commands about the follower are made for each follower
 					// (below); the rest once.

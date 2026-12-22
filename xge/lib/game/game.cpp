@@ -1901,7 +1901,7 @@ namespace xge
 			return;
 		}
 
-		objectParts.onPaths.add(object.id, objectParts.orderOf(object.id), Object::OnPath{ path, 0, {}, false, std::max(0.0f, wait) });
+		objectParts.onPaths.add(object.id, objectParts.orderOf(object.id), Object::OnPath{ path, 0, {}, 0.0f, false, std::max(0.0f, wait) });
 		object.velocity = {};
 		if (chosen.start)
 		{
@@ -1983,6 +1983,7 @@ namespace xge
 				{
 					onPath->legStarted = true;
 					onPath->left = leg.by;
+					onPath->bendLeft = leg.bend;
 					if (leg.liveX) { onPath->left.x = stepHalf(*leg.liveX, object); }
 					if (leg.liveY) { onPath->left.y = stepHalf(*leg.liveY, object); }
 
@@ -2010,12 +2011,12 @@ namespace xge
 				}
 
 				// What is left of this leg: the rest of a step, or the way home
-				// from wherever it has got to.
+				// from wherever it has got to (straight).
 				const Vector2f left = leg.home ? startOf(object).position + object.shifted - object.position : onPath->left;
-				const std::optional<Vector2f> step = pathStep(left, budget);
+				const float bend = leg.home ? 0.0f : onPath->bendLeft;
 				const bool last = onPath->leg + 1 == path.steps.size();
-				const float distance = lengthOf(left);
-				if (!step)
+				const float distance = legLength(left, bend);
+				if (distance < 0.001f)
 				{
 					++onPath->leg;
 					onPath->legStarted = false;
@@ -2037,12 +2038,19 @@ namespace xge
 					continue;
 				}
 
-				object.velocity = t > 0.0f ? *step * (1.0f / t) : Vector2f{};
-				if (!leg.home) { onPath->left -= *step; }
+				// As far along as the budget goes, round the bend's share of it.
+				const float share = std::min(budget / distance, 1.0f);
+				const Vector2f step = alongLeg(left, bend, share);
+				object.velocity = t > 0.0f ? step * (1.0f / t) : Vector2f{};
+				if (!leg.home)
+				{
+					onPath->left -= step;
+					onPath->bendLeft -= bend * share;
+				}
 				// One that faces somewhere faces the way it flies.
 				if (object.turning.hasHeading)
 				{
-					object.heading = headingOf(*step);
+					object.heading = headingOf(step);
 					object.showHeading();
 				}
 				moving = true;

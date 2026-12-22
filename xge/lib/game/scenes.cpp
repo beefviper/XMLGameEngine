@@ -740,6 +740,7 @@ namespace xge
 				{
 					resolve.value(step.x, game);
 					resolve.value(step.y, game);
+					if (step.bend) { resolve.value(*step.bend, game); }
 					resolve.commands(step.commands, game);
 				}
 			}

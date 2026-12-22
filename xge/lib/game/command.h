@@ -1467,6 +1467,7 @@ namespace xge
 		bool home{ false };
 		WrittenValue x;
 		WrittenValue y;
+		std::optional<WrittenValue> bend;
 		std::vector<WrittenCommand> commands;
 	};
 
@@ -1483,6 +1484,9 @@ namespace xge
 	{
 		bool home{ false };
 		Vector2f by;
+		// Degrees it turns through on the way, clockwise more: an arc of a
+		// circle from its start to `by` (0, straight).
+		float bend{};
 		std::vector<Command> commands;
 		// A half that names something that changes (ship.x - self.x, where
 		// self is the follower) is worked out as the step sets off.

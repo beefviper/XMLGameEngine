@@ -829,10 +829,36 @@ namespace xge
 		return { shooter.left() + shooter.size.x / 2 - shotSize.x / 2, shooter.top() };
 	}
 
-	std::optional<Vector2f> pathStep(const Vector2f& left, float speed) noexcept
+	namespace
 	{
-		const float distance = lengthOf(left);
-		if (distance < 0.001f) { return std::nullopt; }
-		return distance <= speed ? left : left * (speed / distance);
+		// Below this many degrees a leg is drawn straight: the arc's sums
+		// divide by its bend.
+		constexpr float kStraightBend = 0.01f;
+
+		Vector2f turned(const Vector2f& way, float degrees) noexcept
+		{
+			const float radians = degrees * pi / 180.0f;
+			const float c = std::cos(radians);
+			const float s = std::sin(radians);
+			return { way.x * c - way.y * s, way.x * s + way.y * c };
+		}
+	}
+
+	float legLength(const Vector2f& chord, float bend) noexcept
+	{
+		const float half = bend * pi / 360.0f;
+		if (std::abs(bend) < kStraightBend) { return lengthOf(chord); }
+		return lengthOf(chord) * half / std::sin(half);
+	}
+
+	Vector2f alongLeg(const Vector2f& chord, float bend, float fraction) noexcept
+	{
+		if (std::abs(bend) < kStraightBend) { return chord * fraction; }
+		// The arc so far is the same circle's, turning through its share of
+		// the bend: its chord is as much shorter as the sines say, and turned
+		// half the way between the start's heading and its own end's.
+		const float part = bend * fraction;
+		const float shorter = std::sin(part * pi / 360.0f) / std::sin(bend * pi / 360.0f);
+		return turned(chord * shorter, (part - bend) / 2.0f);
 	}
 }

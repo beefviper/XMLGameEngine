@@ -2101,7 +2101,8 @@ namespace xge
 
 		// A <follow> under way, a part (Parts::onPaths; see Path,
 		// Game::applyPaths): the path's name, which of its legs is being flown, what is left of
-		// that step to go, whether the leg has set off yet (its commands run
+		// that step to go (straight from here to its end, and how much of its
+		// bend is still to turn), whether the leg has set off yet (its commands run
 		// once, as it does), and how many seconds are left to wait before the
 		// first leg (a <stagger>). A reset, a <die /> or a <reveal> ends it.
 		struct OnPath
@@ -2109,6 +2110,7 @@ namespace xge
 			Name name;
 			std::size_t leg{};
 			Vector2f left{};
+			float bendLeft{};
 			bool legStarted{ false };
 			float wait{};
 		};

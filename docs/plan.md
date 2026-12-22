@@ -102,7 +102,6 @@ Not ordered and not decided. Each item points at the design file that holds the 
 - **Spawning and timers** ([pools-and-enemies](designs/10-pools-and-enemies.md)): only the front one of a column firing; timers whose numbers follow variables; a `<send>` after a `<spawn>` in one list ([lists](designs/15-lists.md)).
 - **Scenes** ([scenes](designs/12-scenes.md)): drawing `<random>`s again on entering; maps of many screens (Robot Halls' larger grid of rooms); who entered and from which side; taking a copied condition or timer away.
 - **Pieces** ([pieces](designs/13-pieces.md)): placing a waiting piece other than beside its spawner; a map's pieces taken from the pieces one by one; changing a numbered member (`rocks.2`) without naming it.
-- **Steering** ([chase-and-paths](designs/24-chase-and-paths.md)): curved path legs.
 - **Platforms** ([platforming](designs/23-platforming.md)): air control.
 - **Cells** ([groups](designs/06-groups.md#cells)): gliding between cells.
 - **Board games** ([board-games](designs/26-board-games.md)): Backgammon's computer looking a roll deeper, and judging the cube beyond the race.

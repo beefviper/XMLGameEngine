@@ -55,6 +55,7 @@ A `<path>` is a route written once in the game's `<paths>`, flown by any object 
 
 - A `<speed>` (pixels a second), an optional `<start>` (where it is put when it sets off), then its legs.
 - A `<step>` moves it by `<x>` across and `<y>` down from where the step began, in a straight line, running its commands as it sets off. In them `self` is whichever object flies it.
+- A `<bend>` after the `<y>` flies the step round an arc instead, turning through that many degrees on the way (clockwise more, under a whole circle either way), to the same end: `<step><x>-140</x><y>0</y><bend>180</bend></step>` is a half circle, down and round to the left and up, Swarm Dive's queens' loop. Speed is along the arc. A `<track path>` follows the arc too.
 - `<home />` flies it back to its `<position>` (moved by any `<shift>` since): a formation is just the objects' places. At the end of the path it comes to rest.
 - A path sets the velocity each frame, so the follower moves, wraps and collides as anything does. A `<wrap />` on the way leaves the rest of the step alone: Swarm Dive's dive adds up to the window's height plus the hornet's, so a diver that misses comes back from the top to its place.
 - A step's `<x>` or `<y>` naming something live, or `self`, is worked out as the step starts: `<x><subtract><value>ship.x</value><value><self>x</self></value></subtract></x>` dives toward the ship. Every other number on a path is fixed at load.

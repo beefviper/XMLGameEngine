@@ -341,6 +341,45 @@ TEST_CASE("<track path> puts the object that far along the path a control moves 
 	CHECK_THROWS_WITH(load("loose"), ContainsSubstring("the path needs a <start>"));
 }
 
+TEST_CASE("a leg with a <bend> goes round an arc to the same end, flown or tracked", "[steering][paths]")
+{
+	// 200 across turning through 180 clockwise: a half circle of radius 100
+	// over the top, 100 pi long, flown in a second.
+	const std::string paths = "<paths><path name=\"arch\"><speed>314.159265</speed><start><x>100</x><y>200</y></start>"
+		"<step><x>200</x><y>0</y><bend>180</bend></step></path></paths>";
+	const Scratch file(box("gun", 0, 0, "<collisions><off /></collisions><actions><action name=\"steer\"><track path=\"arch\" /></action>"
+		"<action name=\"fly\"><follow path=\"arch\" /></action></actions>"), "<pop />", paths);
+	Played play(file.path);
+	CommandExecutor executor(play.game);
+	const auto middle = [&] { return play.get("gun").position + Vector2f{ 5, 5 }; };
+
+	executor.executeAxis(CmdTriggerAction{ "gun", "steer" }, Axis::MouseX, 0.5f);
+	CHECK(middle().x == Approx(200).margin(0.01));
+	CHECK(middle().y == Approx(100).margin(0.01));
+	executor.executeAxis(CmdTriggerAction{ "gun", "steer" }, Axis::MouseX, 0.25f);
+	CHECK(middle().x == Approx(200 - 100 / std::sqrt(2.0f)).margin(0.01));
+	CHECK(middle().y == Approx(200 - 100 / std::sqrt(2.0f)).margin(0.01));
+
+	// Flown, the start is where its top left corner is put.
+	executor.executeInput(CmdTriggerAction{ "gun", "fly" }, true);
+	const auto corner = [&] { return play.get("gun").position; };
+	play.frames(30);
+	CHECK(corner().x == Approx(200).margin(1.0));
+	CHECK(corner().y == Approx(100).margin(1.0));
+	play.frames(40);
+	CHECK(corner().x == Approx(300).margin(0.01));
+	CHECK(corner().y == Approx(200).margin(0.01));
+
+	const auto load = [&](const char* bend)
+	{
+		const Scratch bad(box("gun", 0, 0), "<pop />",
+			std::string("<paths><path name=\"loop\"><speed>1</speed><step><x>10</x><y>0</y><bend>") + bend + "</bend></step></path></paths>");
+		Game game(bad.path);
+	};
+	CHECK_THROWS_WITH(load("360"), ContainsSubstring("less than a whole circle"));
+	CHECK_NOTHROW(load("-270"));
+}
+
 TEST_CASE("hivebreaker.xml: the guard homes on the wasp, and the haze keeps it safe", "[steering][hivebreaker]")
 {
 	Played play("descriptions/hivebreaker.xml");

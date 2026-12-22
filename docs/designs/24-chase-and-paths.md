@@ -1,6 +1,6 @@
 # Chasing, aiming and paths
 
-**Status:** Built: `<chase>`, `<aim>`, maze walking, paths of straight steps, computer players. Built too: a maze search (`<search />`), upright mazes, line of sight (`<sees>`). Ideas: curved paths. Reference: [steering](../reference/commands.md#steering), [maps](../reference/maps.md#walking-a-map), [paths](../reference/timers.md#paths).
+**Status:** Built: `<chase>`, `<aim>`, maze walking, paths of straight steps, computer players. Built too: a maze search (`<search />`), upright mazes, line of sight (`<sees>`). Built too: curved legs (`<bend>`). Reference: [steering](../reference/commands.md#steering), [maps](../reference/maps.md#walking-a-map), [paths](../reference/timers.md#paths).
 
 ## Chasing and aiming
 
@@ -47,7 +47,8 @@
 - **A path sets the velocity,** so the follower moves, wraps and collides as anything does.
 - **`<stagger>`** sends a group one behind another; an object on a path ignores another `<follow>`.
 - **Sway** is `<shift>` on a timer, moving objects and their home places together. **Aim** is a step whose `<x>` names something live, worked out as the step starts. **Escorts** are `<follow><nearest>2</nearest>`. A step's `self` is made for each object that can fly it, at load.
-- Open: curves, easing, a capture beam that takes the player's piece.
+- **Curves are a bend on a step:** the same relative step, flown round an arc of a circle that turns through so many degrees. Looked at: Bezier control points (two more points to place, and no speed along them without measuring), a centre and an angle (the end then comes out of a sum). A bend keeps the end the writer wrote and the leg's length a known sum, so a path still reads as where it goes.
+- Open: easing, a capture beam that takes the player's piece.
 
 ## Computer players
 
