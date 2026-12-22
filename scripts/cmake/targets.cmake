@@ -48,6 +48,15 @@ endif()
 if (XGE_WITH_RAYLIB)
 	xge_backend(RAYLIB)
 	target_link_libraries(xgelib PUBLIC raylib)
+
+	# raylib (miniaudio 0.11.21, built with its own MA_NO_* settings) and
+	# SFML (0.11.25) each compile miniaudio in. Linked statically, the two
+	# copies clash: GCC refuses, and MSVC may keep one for both, laid out for
+	# the other. Built here, raylib keeps its miniaudio to itself.
+	get_target_property(raylib_imported raylib IMPORTED)
+	if (NOT raylib_imported)
+		target_compile_definitions(raylib PRIVATE MA_API=static)
+	endif()
 endif()
 
 # The OpenGL backend (window/opengl.h) is built on GLFW, which raylib is built

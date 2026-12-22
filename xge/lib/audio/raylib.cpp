@@ -36,8 +36,11 @@ namespace xge
 
 	RaylibAudio::RaylibAudio()
 	{
-		SetTraceLogLevel(LOG_WARNING);
+		// What device it opened (its backend, format, channels and rate)
+		// is printed as it starts; after that, only warnings.
+		SetTraceLogLevel(LOG_INFO);
 		InitAudioDevice();
+		SetTraceLogLevel(LOG_WARNING);
 
 		if (!IsAudioDeviceReady())
 		{
