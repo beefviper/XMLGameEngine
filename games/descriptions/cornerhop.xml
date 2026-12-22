@@ -12,7 +12,8 @@
   straight beyond, as many hops in a row as you like. Nothing is taken. The
   first to fill the far corner wins; a piece the other side leaves there
   counts as yours, so the corner is full once each square holds one, with
-  at least one of your own.
+  at least one of your own. The same board three times is a
+  draw.
 
   W A S D or the arrows move the cursor, Space takes up a piece and puts it
   where it can go; after a hop, Space on the piece where it stands ends the
@@ -290,6 +291,11 @@
             <push state="over" />
           </condition>
         </condition>
+        <!-- a draw: the same board three times -->
+        <condition object="reds" variable="repeats"><atleast>3</atleast>
+          <become object="over.winner" sprite="draw" />
+          <push state="over" />
+        </condition>
       </conditions>
       <!-- against the computer, green's move -->
       <computer seat="2">
@@ -321,6 +327,7 @@
         <object name="winner">
           <sprite name="red"><text style="result"><content>RED WINS</content><color>red</color></text></sprite>
           <sprite name="green"><text style="result"><content>GREEN WINS</content><color>green</color></text></sprite>
+          <sprite name="draw"><text style="result"><content>A DRAW</content><color>lightgrey</color></text></sprite>
           <position><x><centered /></x><y>570</y></position>
         </object>
       </objects>

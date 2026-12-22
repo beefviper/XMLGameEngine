@@ -11,7 +11,8 @@
   colour) into the empty hole straight beyond, as many leaps in a row as
   you like. Nothing is taken. The first to fill the far point wins; a
   marble the other side leaves there counts as yours, so the point is full
-  once each hole holds one, with at least one of your own.
+  once each hole holds one, with at least one of your own. The same board three times
+  is a draw.
 
   W A S D or the arrows move the cursor (up and down go along the
   board's slant), Space takes up a marble and puts it where it can go;
@@ -313,6 +314,11 @@
             <push state="over" />
           </condition>
         </condition>
+        <!-- a draw: the same board three times -->
+        <condition object="reds" variable="repeats"><atleast>3</atleast>
+          <become object="over.winner" sprite="draw" />
+          <push state="over" />
+        </condition>
       </conditions>
       <!-- against the computer, green's move -->
       <computer seat="2">
@@ -344,6 +350,7 @@
         <object name="winner">
           <sprite name="red"><text style="result"><content>RED WINS</content><color>red</color></text></sprite>
           <sprite name="green"><text style="result"><content>GREEN WINS</content><color>green</color></text></sprite>
+          <sprite name="draw"><text style="result"><content>A DRAW</content><color>lightgrey</color></text></sprite>
           <position><x><centered /></x><y>560</y></position>
         </object>
       </objects>

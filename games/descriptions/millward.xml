@@ -11,7 +11,8 @@
   to any empty point. Three of a colour in a row along one line is a
   mill: whoever closes one takes a stone of the other's off the board,
   one in a mill only when all of them are. Down to two stones, or left
-  with no move, loses.
+  with no move, loses. The same board three times, or fifty moves each
+  with nothing taken once every stone is down, is a draw.
 
   W A S D or the arrows move the cursor from point to point, Space puts a
   stone, takes up one of yours and puts it where it can go, or takes one
@@ -336,7 +337,7 @@
           <play sound="win" />
           <push state="over" />
         </condition>
-        <!-- no move, once every stone is down -->
+        <!-- no move, once every stone is down; or a draw, fifty moves each with nothing taken -->
         <condition object="cursor" sprite="free">
           <condition object="reds" variable="turn"><equal>1</equal>
             <condition class="red" variable="moves" total="sum"><equal>0</equal>
@@ -352,6 +353,15 @@
               <push state="over" />
             </condition>
           </condition>
+          <condition object="reds" variable="quiet"><atleast>100</atleast>
+            <become object="over.winner" sprite="draw" />
+            <push state="over" />
+          </condition>
+        </condition>
+        <!-- a draw: the same board three times -->
+        <condition object="reds" variable="repeats"><atleast>3</atleast>
+          <become object="over.winner" sprite="draw" />
+          <push state="over" />
         </condition>
         <!-- a mill closed: the cursor takes -->
         <condition object="cursor" variable="taking"><equal>1</equal>
@@ -389,6 +399,7 @@
         <object name="winner">
           <sprite name="red"><text style="result"><content>RED WINS</content><color>red</color></text></sprite>
           <sprite name="blue"><text style="result"><content>BLUE WINS</content><color>cyan</color></text></sprite>
+          <sprite name="draw"><text style="result"><content>A DRAW</content><color>lightgrey</color></text></sprite>
           <position><x><centered /></x><y>636</y></position>
         </object>
       </objects>

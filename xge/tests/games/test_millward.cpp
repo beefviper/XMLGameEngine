@@ -343,12 +343,38 @@ TEST_CASE("millward.xml: the computer against itself puts, mills and takes", "[m
 	mill.game.seatPeople(0);
 	// The search runs on its own thread, so a frame count is no measure on
 	// a busy machine: the frames outrun it; a minute by the clock is. Two
-	// equal computers may also move back and forth for ever once every
-	// stone is down, so the game need not finish.
+	// equal computers may also move back and forth once every stone is
+	// down, which ends in a draw, so the game need not finish.
 	const auto put = [&] { return mill.game.turnsOf(mill.get("reds")).supply == 0.0f && mill.game.turnsOf(mill.get("blues")).supply == 0.0f; };
 	const auto taken = [&] { return mill.get("reds").variable.at("lost") + mill.get("blues").variable.at("lost") > 0.0f; };
 	const auto until = std::chrono::steady_clock::now() + std::chrono::minutes(1);
 	while (mill.state() == "playing" && !(put() && taken()) && std::chrono::steady_clock::now() < until) { mill.frames(1); }
 	CHECK(put());
 	CHECK(taken());
+}
+
+TEST_CASE("millward.xml: the same board three times, the same side to move, is a draw", "[millward]")
+{
+	Mill mill;
+	for (std::size_t i = 0; i < redStones.size(); ++i)
+	{
+		mill.press(redStones[i]);
+		mill.press(blueStones[i]);
+	}
+	mill.frames(1);
+	REQUIRE(mill.cursor().lookName() == "free");
+	for (int round = 0; round < 2; ++round)
+	{
+		REQUIRE(mill.state() == "playing");
+		mill.move({ 5, 5 }, { 5, 7 });
+		mill.move({ 7, 5 }, { 7, 3 });
+		REQUIRE(mill.at({ 7, 3 }) == "blue");
+		mill.move({ 5, 7 }, { 5, 5 });
+		mill.move({ 7, 3 }, { 7, 5 });
+	}
+	// The board after red's first move, a third time.
+	mill.move({ 5, 5 }, { 5, 7 });
+	mill.frames(1);
+	CHECK(mill.state() == "over");
+	CHECK(mill.get("winner").lookName() == "draw");
 }

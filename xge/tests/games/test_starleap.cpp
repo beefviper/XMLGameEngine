@@ -248,3 +248,22 @@ TEST_CASE("starleap.xml: a green marble left in red's far point counts as red's"
 	CHECK(star.state() == "over");
 	CHECK(star.get("winner").lookName() == "red");
 }
+
+TEST_CASE("starleap.xml: the same board three times, the same side to move, is a draw", "[starleap]")
+{
+	Star star;
+	for (int round = 0; round < 2; ++round)
+	{
+		REQUIRE(star.state() == "playing");
+		star.move(10, 4, 10, 5);
+		star.move(8, 14, 8, 13);
+		REQUIRE(star.at(8, 13) == "green");
+		star.move(10, 5, 10, 4);
+		star.move(8, 13, 8, 14);
+	}
+	// The board after red's first move, a third time.
+	star.move(10, 4, 10, 5);
+	star.frames(1);
+	CHECK(star.state() == "over");
+	CHECK(star.get("winner").lookName() == "draw");
+}

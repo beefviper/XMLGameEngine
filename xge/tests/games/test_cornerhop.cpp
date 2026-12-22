@@ -139,3 +139,22 @@ TEST_CASE("cornerhop.xml: against the computer, green moves a piece out of its c
 	for (Object* piece : board.pieces("green")) { out += cell(board.game.place(*piece).column) + cell(board.game.place(*piece).row) < 13 ? 1 : 0; }
 	CHECK(out == 1);
 }
+
+TEST_CASE("cornerhop.xml: the same board three times, the same side to move, is a draw", "[cornerhop]")
+{
+	Corners board;
+	for (int round = 0; round < 2; ++round)
+	{
+		REQUIRE(board.state() == "playing");
+		board.move(4, 1, 5, 2);
+		board.move(5, 8, 4, 7);
+		REQUIRE(board.at(4, 7) == "green");
+		board.move(5, 2, 4, 1);
+		board.move(4, 7, 5, 8);
+	}
+	// The board after red's first move, a third time.
+	board.move(4, 1, 5, 2);
+	board.frames(1);
+	CHECK(board.state() == "over");
+	CHECK(board.get("winner").lookName() == "draw");
+}
