@@ -106,9 +106,16 @@
             <condition object="dice.5" variable="change"><equal>1</equal><hold button="num5" /></condition>
             <condition object="card" variable="changes"><equal>0</equal><hold button="space" /></condition>
           </condition>
+          <!-- down its own column (the first player's, when it plays both) to the box it aims at -->
           <condition object="card" variable="writing"><equal>1</equal>
-            <condition object="two" variable="aim" total="sum"><equal>0</equal><hold button="s" /></condition>
-            <condition object="two" variable="aim"><equal>1</equal><hold button="e" /></condition>
+            <condition object="card" variable="player"><equal>1</equal>
+              <condition object="one" variable="aim" total="sum"><equal>0</equal><hold button="s" /></condition>
+              <condition object="one" variable="aim"><equal>1</equal><hold button="e" /></condition>
+            </condition>
+            <condition object="card" variable="player"><equal>2</equal>
+              <condition object="two" variable="aim" total="sum"><equal>0</equal><hold button="s" /></condition>
+              <condition object="two" variable="aim"><equal>1</equal><hold button="e" /></condition>
+            </condition>
           </condition>
         </condition>
       </rules>
@@ -178,7 +185,17 @@
                 <value>6</value>
                 <value><compare><value><self>row</self></value><atmost>6</atmost></compare></value>
                 <value><compare><value><self>offer</self></value><atleast><multiply><value><self>row</self></value><value>3</value></multiply></atleast></compare></value>
-                <value><compare><value>twocard.upper</value><below>63</below></compare></value>
+                <value>
+                  <compare>
+                    <value>
+                      <add>
+                        <value><multiply><value>onecard.upper</value><value><compare><value><self>side</self></value><equal>1</equal></compare></value></multiply></value>
+                        <value><multiply><value>twocard.upper</value><value><compare><value><self>side</self></value><equal>2</equal></compare></value></multiply></value>
+                      </add>
+                    </value>
+                    <below>63</below>
+                  </compare>
+                </value>
               </multiply>
             </value>
             <value><multiply><value><self>filled</self></value><value>-1000</value></multiply></value>
@@ -544,22 +561,50 @@
                 <value><compare><value>card.rolling</value><equal>0</equal></compare></value>
               </multiply>
             </variable>
+            <!-- the best pick in the column of the player on its turn -->
             <variable name="best" update="live">
-              <largest>
-                    <value>two.1.pick</value>
-                    <value>two.2.pick</value>
-                    <value>two.3.pick</value>
-                    <value>two.4.pick</value>
-                    <value>two.5.pick</value>
-                    <value>two.6.pick</value>
-                    <value>two.7.pick</value>
-                    <value>two.8.pick</value>
-                    <value>two.9.pick</value>
-                    <value>two.10.pick</value>
-                    <value>two.11.pick</value>
-                    <value>two.12.pick</value>
-                    <value>two.13.pick</value>
-                  </largest>
+              <add>
+                <value>
+                  <multiply>
+                    <value><compare><value>card.player</value><equal>1</equal></compare></value>
+                    <value><largest>
+                        <value>one.1.pick</value>
+                        <value>one.2.pick</value>
+                        <value>one.3.pick</value>
+                        <value>one.4.pick</value>
+                        <value>one.5.pick</value>
+                        <value>one.6.pick</value>
+                        <value>one.7.pick</value>
+                        <value>one.8.pick</value>
+                        <value>one.9.pick</value>
+                        <value>one.10.pick</value>
+                        <value>one.11.pick</value>
+                        <value>one.12.pick</value>
+                        <value>one.13.pick</value>
+                    </largest></value>
+                  </multiply>
+                </value>
+                <value>
+                  <multiply>
+                    <value><compare><value>card.player</value><equal>2</equal></compare></value>
+                    <value><largest>
+                        <value>two.1.pick</value>
+                        <value>two.2.pick</value>
+                        <value>two.3.pick</value>
+                        <value>two.4.pick</value>
+                        <value>two.5.pick</value>
+                        <value>two.6.pick</value>
+                        <value>two.7.pick</value>
+                        <value>two.8.pick</value>
+                        <value>two.9.pick</value>
+                        <value>two.10.pick</value>
+                        <value>two.11.pick</value>
+                        <value>two.12.pick</value>
+                        <value>two.13.pick</value>
+                    </largest></value>
+                  </multiply>
+                </value>
+              </add>
             </variable>
           </variables>
         </object>
