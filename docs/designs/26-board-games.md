@@ -13,6 +13,7 @@ Turn games on cells. Maps of cells already knew which piece is where; missing we
 - **Forced capture and runs of jumps are built in,** since legality must be known before a press can be refused.
 - **Promotion ends the move** (American checkers). `<promote>` names a row, so each side writes its own.
 - **Live number `moves`**, so "no move on your turn loses" is an ordinary condition.
+- **Draws are live numbers too,** on every players member: `repeats` (the board as it stands, the same side to move, counted each time the turn passes) and `quiet` (turns since a piece left the board). Looked at: a draw word with the rule built in; but threefold and forty moves are checkers' and chess's numbers, and other games count otherwise, so the game says the number in a condition.
 - **Sliding pieces** (Crownfall, chess-like): `<slide>` is a step again and again until a piece or the edge stops it, the same meaning `<slide>` has as a cells command. Taking by landing, not by going over, is `class=` on a `<step>` or `<slide>`: it may end on a piece of that class. A pawn's "straight only onto empty, slanted only to take" is not said; Crownfall's footmen step either way and take on the slant, which needs no further word.
 - **No check.** A crown can be taken, and taking it wins: chess's check and its "no move into check" would need every move tried against every answer, and the game is as clear without. "Stuck loses" stays, as in Checkers, so the computer's search and the rules agree.
 
@@ -90,6 +91,7 @@ Everything it decides, beside the other kinds of computer player, is listed in [
 - A piece put in the same frame was once missed from the copied board, and Tic-Tac-Toe's smart level could lose; fixed.
 - **Along a route** (backgammon) the search is of the turn, not of moves ahead: every way to play the dice that uses as many as the rules want, each final board weighed for the race (pips still to go, the other's counted again for a hit), points held (more in the home six), and each lone piece by how many of the other's 36 rolls hit it times what it would lose. The other's rolls are averaged by a table of how many rolls reach each distance, not by searching its moves: cheap, and enough to play sensibly. Asked for no move (dice not rolled, or none fits) it presses the button where it is, which rolls or passes.
 - Volley's levels are plain `<computer>` conditions with no search; a paddle at the top must not reach a corner-to-corner ball.
+- **Watching** is `<people>0</people>` on the title's 0: no seat is a person's, and the first side gets its own computer condition, `<condition object="reds" variable="turn"><above>reds.person</above>`, which holds only on its turn with no one in its seat. No new word: a think with no class plays the side on its turn.
 
 ## Open
 

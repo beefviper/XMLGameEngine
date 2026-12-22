@@ -77,7 +77,7 @@ There are no card words as such. A pack is a `<group>`, a pile is anything that 
 
   It sends all of a pack into one holder in the pack's order, its first member on top, and `<order group><random /></order>` shuffles it. Then it `<distribute>`s N to each holder of a group (one at a time round; `<more>`: each after the first that many more) or `<send>`s N to one.
 - **`<counts variable="worth"><atmost>21</atmost></counts>`** in a `<holds>`: the holder's own variable of that name (`player.worth`) is what its face-up members' variables of that name add up to. For `worth`, a member's `high` counts instead while the total stays within `<atmost>`.
-- **The verbs, in any action, timer or condition:** `<send from="stock" into="player">1</send>` sends the top one (or `<all />`) from holder to holder; from the pack's name, `<all />` is every card wherever it is.
+- **The verbs, in any action, timer or condition:** `<send from="stock" into="player">1</send>` sends the top one (or `<all />`) from holder to holder; from the pack's name, `<all />` is every card wherever it is. A `from=` or `into=` that names no holder, nor a group of holders, cards or hands, stops the load.
   - `sprite="back"` lays them showing that look.
   - `<order group="stock"><random /></order>` puts what a holder holds at random.
   - `<send from="columns" into="foundations"><fits /></send>` sends the first face-up top one of the `from=` holders (or group) that one of the `into=` holders accepts: Klondike's automatic finish, a card a tick.

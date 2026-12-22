@@ -7,7 +7,9 @@
 #include "game/game.h"
 #include "load/check.h"
 #include "load/reading.h"
+#include "load/spelling.h"
 
+#include <algorithm>
 #include <cmath>
 #include <memory>
 #include <optional>
@@ -52,12 +54,39 @@ namespace xge
 		return send;
 	}
 
+	void checkHeldSend(const CmdSend& send, const Checking& checking)
+	{
+		// from= and into= each name a holder, or a group of holders, of
+		// held items, or of hands with holders of their own. Written in a
+		// state, an object is called by its name there (stock, for
+		// playing.stock).
+		const auto calls = [](const std::string& name, const std::string& wanted)
+		{
+			return name == wanted || (name.size() > wanted.size() && name.ends_with(wanted) && name[name.size() - wanted.size() - 1] == '.');
+		};
+		const auto names = [&](const Object& object, const std::string& wanted)
+		{
+			if (calls(object.name, wanted) || calls(object.groupName, wanted)) { return true; }
+			return std::any_of(object.outerGroups.begin(), object.outerGroups.end(), [&](const std::string& group) { return calls(group, wanted); });
+		};
+		const auto holds = [&](const Object& object) { return checking.parts.holders.has(object.id) || checking.parts.items.has(object.id) || checking.parts.hands.has(object.id); };
+		for (const auto& [part, name] : { std::pair{ "from", &send.from }, std::pair{ "into", &send.into } })
+		{
+			if (std::any_of(checking.objects.begin(), checking.objects.end(), [&](const Object& object) { return holds(object) && names(object, *name); })) { continue; }
+			std::vector<std::string> known;
+			for (const Object& object : checking.objects)
+			{
+				if (!checking.parts.holders.has(object.id)) { continue; }
+				const std::string& full = object.name;
+				known.push_back(full.substr(full.rfind('.') + 1));
+			}
+			throw std::runtime_error(checking.where + ": " + part + "=\"" + *name + "\" names no holder, nor a group of holders, items or hands" + didYouMean(*name, known));
+		}
+	}
+
 	static void checkSend(const CmdSend& send, const Checking& checking)
 	{
-		// Holder to holder (from a group: its members): what is held is known
-		// only once the game is made (load/expr.cpp), so a name that is none
-		// is a send refused.
-		if (send.held) { return; }
+		if (send.held) { checkHeldSend(send, checking); return; }
 		checkObject(checking, send.target, "<send>", "object or group");
 		checkCellMap(checking, send.from, "<send from=\"" + send.from + "\">");
 		checkCellMap(checking, send.into, "<send into=\"" + send.into + "\">");

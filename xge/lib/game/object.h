@@ -1831,6 +1831,12 @@ namespace xge
 			// and the live number `supply`, how many it has still to put.
 			int supplyStart{};
 			float supply{};
+			// Live, for draws, the same on every member of its group: how
+			// many times the pieces have stood as they stand now with the same
+			// player to move (`repeats`), and how many turns have passed
+			// since a piece came or went (`quiet`).
+			float repeats{};
+			float quiet{};
 		};
 
 		// Drawn after everything with a smaller one; 0 keeps the file's order

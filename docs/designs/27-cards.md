@@ -44,6 +44,8 @@
 - **Covering is drawn, not written:** a card is free when no card of a later holder overlaps it. Listing 28 covering pairs was the alternative; overlap serves TriPeaks too.
 - **The computer plays by rules of thumb,** not a search, since hidden cards would be guessed: shedding, melds, tricks (`<avoid />`), bids by the book's `tricks` count, nil when it is none, the computer then changed by `<think by>` to one keeping out of tricks; Hold'em by `odds` (five hundred seeded deals, only for piles something reads them of: the odds were 88% of a Hold'em game's time). Rejected: bluffing, reading opponents. Counting played cards is a computer's `<knows><played /></knows>` ([computer players](18-computer-players.md)).
 
+- **A send between holders is checked at load:** its `from=` and `into=` each name a holder, or a group of holders, items or hands, so a misspelt pile stops the load instead of every send being refused.
+
 ## Looked at and left
 
 - Cards as pieces on a cell map (a stock holds many cards in one place).

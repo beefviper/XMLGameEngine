@@ -11,10 +11,11 @@ namespace xge
 {
 	// <people>2</people>: How many seats people take, from the first; the
 	// computer plays any other a state's <computer seat> is written for.
+	// With 0 no person plays: the computer plays every seat it can.
 	static void readPeople(const XmlNode& node, const std::string& where, WrittenCommand& command)
 	{
 		const std::string text = readText(node);
-		if (text != "1" && text != "2" && text != "3" && text != "4") { fail(where + " > <people>", "holds how many people play, 1 to 4"); }
+		if (text.size() != 1 || text[0] < '0' || text[0] > '4') { fail(where + " > <people>", "holds how many people play, 0 to 4"); }
 		command.own.emplace<WrittenPeople>().count = text[0] - '0';
 	}
 

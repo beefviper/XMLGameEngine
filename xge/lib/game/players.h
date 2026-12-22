@@ -10,6 +10,8 @@
 #include "game/object.h"
 
 #include <map>
+#include <optional>
+#include <string>
 #include <vector>
 
 namespace xge
@@ -67,6 +69,15 @@ namespace xge
 	private:
 		Game& game;
 		void handTurn(const std::vector<Object*>& members, Object* next);
+		// The board as each turn came, for `repeats` and `quiet` (a group's).
+		struct Seen
+		{
+			std::map<std::string, int> boards;
+			std::optional<std::size_t> pieces; // none before the first turn passes
+			int quiet{};
+		};
+		std::map<Name, Seen> seen;
+		void notePosition(const std::vector<Object*>& members, const Object& next);
 		bool anyTurns{ false };
 		bool computerPresses{ false };
 	};

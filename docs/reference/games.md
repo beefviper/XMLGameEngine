@@ -6,7 +6,7 @@
 
 Every game follows it, and `test_engine_input` checks it:
 
-- **1** starts every game from its title, as the one player button of an arcade; **2** starts the games two people can play, saying how many [people](input.md#seats) play. **Space** plays again (never Enter); in play it jumps or fires.
+- **1** starts every game from its title, as the one player button of an arcade; **2** starts the games two people can play, saying how many [people](input.md#seats) play; **0** on a board game's title lets its computer play both sides, to watch. **Space** plays again (never Enter); in play it jumps or fires.
 - The **Pause** key pauses and plays on, in every game (and a pad's Start). Nothing else pauses.
 - **F11** fills the screen with the game, or puts it back in a window, from every state ([keys every state shares](input.md#keys)).
 - **Pads** follow the seats: a game for two gives each seat its own pad (`pad.up` in a seat), so player 2 plays on pad 2.
@@ -32,7 +32,7 @@ The tables list only keys beyond that.
 | `prismfall` | A/D, Space fires | an original marching-fleet game: a [lockstep](collisions.md#lockstep) lattice of crystal shards, sparks on timers, a comet, pylons chipped by [`<hole>`](commands.md#touching) |
 | `prismfall2` | as above | the same game drawn from its own [SVG](pictures.md#svg-pictures) sprite sheet, the shards turning on three frames; the beam, a shard shattering and the lens blown up are [recordings](sounds.md#recordings) (MP3, Ogg, WAV) |
 | `rockfall` | A/D, Space slings | stones that split, spinning burrs, a spare cart each 1,000 |
-| `voiddrift` | Left/Right turn, Up thrusts, Space fires, Down warps | headings, ice shards that crack, two hunters, a flame [pose](pictures.md#poses-mirror-grip-and-blinking), the best score kept |
+| `voiddrift` | Left/Right turn, Up thrusts, Space fires, Down warps | headings, ice shards that crack (under the hunters' shots too), two hunters, a flame [pose](pictures.md#poses-mirror-grip-and-blinking), the best score kept |
 | `nightwings` | A/D, Space shines | three waves of moths that shake down spores and split |
 | `swarmdive` | A/D, Space fires; title 1 or 2 players, taking turns | [paths](timers.md#paths), a swaying swarm, guards, [alternating games](states.md#alternating-games), a top five |
 | `junkstorm` | A/D, Space zaps | eight wrapping waves of junk; fuel as a [timer's time left](timers.md#time-left) |
@@ -40,7 +40,7 @@ The tables list only keys beyond that.
 | `skyshield` | W A S D move the sight, Space sends a flare | `<aim>`, flares trailing a [`<tether>`](pictures.md#sprites), waves as scenes |
 | `subhunt` | A/D, Space rolls barrels | barrels off both sides, submarines laying mines, 90 seconds |
 | `hivebreaker` | W A S D fly, Space fires | a guard bee that [`<seek>`](objects.md#parts-of-an-object)s, the comb a moving map |
-| `mossworm` | W A S D move the gardener, Space throws a seed | an original garden shooter: a worm, a [chain](maps.md#cells) that [splits](maps.md#cells) where hit, through a bed of stones; an unseen line holding the gardener in the patch |
+| `mossworm` | W A S D move the gardener, Space throws a seed | an original garden shooter: a worm, a [chain](maps.md#cells) that [splits](maps.md#cells) where hit, through a bed of stones; an unseen line holding the gardener in the patch; a beetle zigzagging across it now and then, eating stones |
 
 ## Crossing, catching, duelling
 
@@ -72,7 +72,7 @@ The tables list only keys beyond that.
 | `threekeys` | W A S D walk, Space drops | an original quest: five rooms, [`<carry />`](commands.md#touching), trolls that wake, three keys |
 | `darkmanor` | W A S D walk, Space strikes a match | an original search: a manor seen only by [light](pictures.md#light-and-dark), a locket in three parts |
 | `cubehop` | W D S A hop up-right, down-right, down-left, up-left | an original hop-and-colour game: a stack of blocks drawn as a [map](maps.md), timed hops with an `<arc>`, a hornet hunting by hops, balloons |
-| `crumbs` | W A S D steer | an original maze chase: a mouse, crumbs and cheese in a kitchen maze drawn as a [map](maps.md), four cats hunting their own ways ([walking a map](maps.md#walking-a-map)) |
+| `crumbs` | W A S D steer | an original maze chase: a mouse, crumbs and cheese in a kitchen maze drawn as a [map](maps.md), four cats hunting their own ways ([walking a map](maps.md#walking-a-map)); from the second round the cats come out on a shorter schedule, a holder of waves ordered by a variable |
 | `wicket` | W A S D steer | an original maze game of swinging gates: each gate four arms round a crossing, the bar's pair a [maze wall](maps.md#walking-a-map) to the foxes and the other pair's touches `<off />` (so open); the rabbit walks through, and its touch swings every arm (`<untouchable />`/`<touchable />` and a look); foxes let out by timers, hunting with and without `<search />` or wandering |
 | `sapper` | W A S D walk and climb, Q and E dig left and right | an original climbing and digging game seen from the side: an [upright maze](maps.md#upright-mazes) with ladders and falling, guards hunting with `<search />` over ladders and floors, holes dug by a spawned spade (`<untouchable />` earth) that fill back in and bury a guard caught in one, a guard in a hole a `<stand>` to walk over |
 | `shortorder` | W A S D walk and climb, Q and E throw flour left and right | an original stacking game seen from the side: an [upright maze](maps.md#upright-mazes) of shelves and ladders, sandwich layers on a second map, each an inner group of four pieces that drops whole once every piece is stepped on ([`who="group"`](format.md#pronouns)), a timed `<hop>` down a shelf; a landing layer knocks the one below down and squashes mice, and a mouse standing on a layer as it tips (a frame at rest before the hop, since a hop touches nothing) rides it down for 1000; off the lowest shelf it falls and `<land>`s on its plate; flour (a spawned puff) dazes a mouse |
@@ -104,7 +104,7 @@ All original games.
 | `cannonhill` | title: 1 plays the computer, 2 two players; W/S or Up/Down aim, Space held then let go fires | an artillery duel, the barrels a [players group](states.md#players-as-a-group); [`<polygon>`](pictures.md#polygons) hills blown into craters, a cannon falling into one dug under it (`<land />` by pixels); wind as a spawn's `<acceleration>`; the computer holds seat 2's keys to the charge that lands on you in still air, worked out with `<tangent>`, `<power>` and `<squareroot>` |
 | `pinball` | A or Left, D or Right flip; Space held then let go shoots | flippers that [swing about a pivot](pictures.md#turning-about-a-pivot) and lend the ball their speed |
 | `speedway` | player one W A S D, player two the arrows | a top-down race; cars with a heading and [`<grip>`](pictures.md#poses-mirror-grip-and-blinking); grass, sand and oil as [`<surface>`](pictures.md#surfaces)s; computer cars on paths |
-| `touchdown` | A/D or Left/Right turn, W or Up fires the engine | a pod drawn from [lines](pictures.md#lines) set down on pads, `pixel` collisions, fuel burnt by `<thrust burn>` |
+| `touchdown` | A/D or Left/Right turn, W or Up fires the engine | a pod drawn from [lines](pictures.md#lines) set down on pads, `pixel` collisions, fuel burnt by `<thrust burn>`; a hard landing keeps the pod for half the points and some fuel |
 | `tinrow` | the mouse aims, the left button or Space shoots | a shooting gallery: shelves of tins sliding by [`<odd />` and `<even />` rows](objects.md#columns-and-rows), a painted [`<image>`](pictures.md#sprites) backdrop, tins cut from a [sheet](pictures.md#sheets) with a margin and a gap, a shot paying [`<other>`](format.md#pronouns)'s worth and more the nearer the middle (`<absolute>`), the shells of a load by `<remainder>` |
 
 ## Board games
@@ -114,7 +114,7 @@ Each plays the computer with 1 on the title, or two players with 2, the computer
 | Game | Keys | Shows |
 |---|---|---|
 | `crownfall` | Space picks up and puts down, X or Backspace puts back | an original chess-like game on six by six: towers, lances and a sage that [`<slide>`](boards.md#moves), pieces taking by ending on an enemy (`class=` on a step or slide), footmen made sages on the far row, the crown taken wins; a computer that thinks three ahead |
-| `checkers` | Space picks up and puts down, X or Backspace puts back; M, V, J options | [`<moves>`](boards.md), forced jumps, kings by `<promote>`, [`<marks>`](boards.md#marks), a cursor only on the dark squares by [`<onto>`](boards.md), a computer that [`<think>`](states.md#computer-players)s; red and white a [players group](states.md#players-as-a-group) that each `<owns class>` its pieces |
+| `checkers` | Space picks up and puts down, X or Backspace puts back; M, V, J options | [`<moves>`](boards.md), forced jumps, kings by `<promote>`, [`<marks>`](boards.md#marks), a cursor only on the dark squares by [`<onto>`](boards.md), a draw by live [`repeats` and `quiet`](states.md#players-as-a-group), a computer that [`<think>`](states.md#computer-players)s; red and white a [players group](states.md#players-as-a-group) that each `<owns class>` its pieces |
 | `reversi` | Space puts a disc; M option | [`<flank>`](boards.md#pieces-put-not-moved), `<put>`, the score by `<count>`; the computer weighs discs, `mobility` and `corners` |
 | `backgammon` | title: 1 plays the computer (white), 2 two players; Space rolls, picks up and puts down; X puts back; C doubles, Y takes, N drops | points as [tall cells](maps.md#tall-cells), each side's [`<route>`](boards.md#along-a-route) with `<steps>` by the dice and `<hit>`, live `along` for the win and gammons; the cube as variables |
 | `fivedice` | title: 1 plays the computer, 2 two players; Space rolls (three a turn), 1 to 5 keep a die, W/S along the card, E writes | dice as a held group whose six looks are faces and whose `worth` a `<set>` rolls; the cup [`<counts>`](cards.md#holders) them, and a holder per box [scores `<with>`](cards.md#patterns) the cup by one pattern (three or four alike, full house, runs, five alike); each player's column of boxes a piece taken twice; the computer a [named computer's `<rules>`](states.md#rules) on live numbers (the dice it wants, each box's pick) tapping seat 2's keys at its `<manner>`'s pace |

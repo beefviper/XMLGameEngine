@@ -299,6 +299,34 @@ TEST_CASE("checkers.xml: a side with no move on its turn has lost", "[checkers]"
 	CHECK(board.get("winner").lookName() == "red");
 }
 
+TEST_CASE("checkers.xml: the same board three times, the same side to move, is a draw", "[checkers]")
+{
+	Board board;
+	board.only({ { "red", 3, 6 }, { "white", 6, 1 } });
+	for (Object& object : board.game.getCurrentObjects())
+	{
+		if (object.exists && (object.objClass == "red" || object.objClass == "white")) { board.game.showLook(object, "king"); }
+	}
+	board.frames(1);
+	const auto turns = [&](const char* member) { return board.game.turnsOf(board.get(member)); };
+	// Kings stepping out and back: the fourth move puts the board as it began.
+	const int moves[][4] = { { 3, 6, 4, 5 }, { 6, 1, 5, 2 }, { 4, 5, 3, 6 }, { 5, 2, 6, 1 } };
+	for (int ply = 0; ply < 9; ++ply)
+	{
+		REQUIRE(board.state() == "playing");
+		const int* move = moves[ply % 4];
+		board.space(move[0], move[1]);
+		board.space(move[2], move[3]);
+		INFO("ply " << ply);
+		CHECK(turns("reds").quiet == static_cast<float>(ply + 1));
+		CHECK(turns("whites").quiet == static_cast<float>(ply + 1));
+		CHECK(turns("reds").repeats == static_cast<float>(ply / 4 + 1));
+	}
+	board.frames(1);
+	CHECK(board.state() == "over");
+	CHECK(board.get("winner").lookName() == "draw");
+}
+
 TEST_CASE("checkers.xml: against the computer, white answers red's move", "[checkers][think]")
 {
 	Board board(true);
@@ -320,6 +348,48 @@ TEST_CASE("checkers.xml: against the computer, white answers red's move", "[chec
 	int moved = 0;
 	for (int column = 1; column <= 8; ++column) { moved += board.at("white", column, 4) ? 1 : 0; }
 	CHECK(moved == 1);
+}
+
+TEST_CASE("checkers.xml: 0 on the title: the computer plays both sides, and your keys do nothing", "[checkers][think]")
+{
+	Played board("descriptions/checkers.xml");
+	board.tap(KeyCode::Num0);
+	board.frames(2);
+	REQUIRE(board.state() == "playing");
+	CHECK_FALSE(board.game.personSeat(1));
+	CHECK_FALSE(board.game.personSeat(2));
+	const Object& cursor = board.get("cursor");
+	const float column = board.game.place(cursor).column;
+	board.tap(KeyCode::D);
+	CHECK(board.game.place(cursor).column == column);
+	int turns = 0;
+	float was = turns::number(board.game);
+	for (int frame = 0; frame < 3000 && turns < 4 && board.state() == "playing"; ++frame)
+	{
+		board.frames(1);
+		if (turns::number(board.game) != was) { ++turns; was = turns::number(board.game); }
+	}
+	CHECK(turns == 4);
+}
+
+TEST_CASE("board games: 0 on the title, and the computer plays both sides", "[think][watch]")
+{
+	for (const char* name : { "reversi", "fourinarow", "tictactoe", "crosswise", "crownfall", "foxfold", "millward", "starleap", "dotsandboxes", "backgammon" })
+	{
+		INFO(name);
+		Played board(std::string("descriptions/") + name + ".xml");
+		board.tap(KeyCode::Num0);
+		board.frames(2);
+		REQUIRE(board.state() == "playing");
+		int turns = 0;
+		float was = turns::number(board.game);
+		for (int frame = 0; frame < 6000 && turns < 3 && board.state() == "playing"; ++frame)
+		{
+			board.frames(1);
+			if (turns::number(board.game) != was) { ++turns; was = turns::number(board.game); }
+		}
+		CHECK(turns == 3);
+	}
 }
 
 TEST_CASE("checkers.xml: the computer does not step where it would be taken", "[checkers][think]")

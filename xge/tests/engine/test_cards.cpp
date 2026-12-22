@@ -598,6 +598,10 @@ TEST_CASE("a pack's rows and columns are row and column, and the names <rows nam
 	CHECK_THROWS_WITH(Played(pattern.path), Catch::Matchers::ContainsSubstring("nothing held has a variable of that name"));
 	Changed trick({ { "  <trick variable=\"suit\">", "  <trick variable=\"suite\">" } }, "hearts");
 	CHECK_THROWS_WITH(Played(trick.path), Catch::Matchers::ContainsSubstring("no object has a variable or number of that name"));
+
+	// A send between holders naming none stops the load, and says what was meant.
+	Changed send({ { "into=\"foundations\"", "into=\"fundations\"" } }, "klondike");
+	CHECK_THROWS_WITH(Played(send.path), Catch::Matchers::ContainsSubstring("into=\"fundations\" names no holder"));
 }
 
 TEST_CASE("klondike.xml: placing rules are conditions on the arriving card against top; mistakes in them stop the load", "[cards][accepts]")

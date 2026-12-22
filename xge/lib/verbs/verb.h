@@ -274,6 +274,9 @@ namespace xge
 	// What one holder holds, sent to another: a <distribute>, or a <send>
 	// that names no object.
 	Command makeSendHeld(const WrittenCommand& written, const ValueEvaluator& evaluate);
+	// What a <send> or <distribute> between holders names is a holder, or
+	// a group of them (send.cpp).
+	void checkHeldSend(const CmdSend& send, const Checking& checking);
 
 	// --- What several verbs' run() share.
 

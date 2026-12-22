@@ -26,5 +26,6 @@ namespace xge
 		.forms = { { "<distribute>", places::changes, kindOf<CmdSend>() } },
 		.read = readDistribute,
 		.make = makeDistribute,
+		.check = checkAs<checkHeldSend>,
 	};
 }

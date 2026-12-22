@@ -97,7 +97,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 
 - **Win and lose as built-in words** (the author: wait). The shipped games share a title, play, over wrapper for convenience; it is not part of every game, so it may never need words of its own.
 - **Conditions** ([states-and-conditions](designs/07-states-and-conditions.md)): object-level conditions; a total or distance inside a value; comparing each object of a class with its own other variable; all players' scores at once; place numbers in a best table; a settings vocabulary; "no legal move" as a loss in action games.
-- **Computer players** ([computer players](designs/18-computer-players.md)): the searched games written out; more to `<knows>` (suits a player is out of, cards passed) when a game needs it; a round of looking-ahead tries run while the last pace plays (the game now waits for them, a hitch a person may feel); a hint in the strategy for points further off than two seconds (Lily Run, Hedgehop, Comet Run) and what a good move is in a puzzle (Capsules); a title key to watch the computer play.
+- **Computer players** ([computer players](designs/18-computer-players.md)): the searched games written out; more to `<knows>` (suits a player is out of, cards passed) when a game needs it; a round of looking-ahead tries run while the last pace plays (the game now waits for them, a hitch a person may feel); a hint in the strategy for points further off than two seconds (Lily Run, Hedgehop, Comet Run) and what a good move is in a puzzle (Capsules); 0 to watch in the dice, card and action games (the board games have it).
 - **Demos** ([states-and-conditions](designs/07-states-and-conditions.md), [time](designs/29-time.md)): a demo recorded by hand (`--record`) where the author wants a better one than the computer's; recording the mouse and pads; following game-level `<random>`s; noticing an older recording; a demo driving the step itself so it replays exactly at any rate; whether a window with no `<framerate>` follows the screen.
 - **Spawning and timers** ([pools-and-enemies](designs/10-pools-and-enemies.md)): only the front one of a column firing; timers whose numbers follow variables; a `<send>` after a `<spawn>` in one list ([lists](designs/15-lists.md)).
 - **Scenes** ([scenes](designs/12-scenes.md)): drawing `<random>`s again on entering; maps of many screens (Robot Halls' larger grid of rooms); who entered and from which side; taking a copied condition or timer away.
@@ -105,9 +105,8 @@ Not ordered and not decided. Each item points at the design file that holds the 
 - **Steering** ([chase-and-paths](designs/24-chase-and-paths.md)): leading a target, curved path legs.
 - **Platforms** ([platforming](designs/23-platforming.md)): air control; Scaffold's tyres choosing ladders by where the builder is, not by luck.
 - **Cells** ([groups](designs/06-groups.md#cells)): gliding between cells; Quadfall hold, lock delay, drop shadow, row scoring; Bead Drop chain scoring.
-- **Cell puzzles** ([cell-puzzles](designs/28-cell-puzzles.md)): more rooms for Crates and a best per room.
-- **Board games** ([board-games](designs/26-board-games.md)): draws by repetition or forty quiet moves; Backgammon's computer doubling and looking a roll deeper; Halma.
-- **Cards** ([cards](designs/27-cards.md)): `<picked>` and `<starts>` in more forms; a trick following any variable; named values in rows; a held `<send>` checked at load. Dropped by the author as other forms of a game, not missing rules: Blackjack's shoe; Hold'em with more players, side pots or no limit; Hearts' passing all at once; TriPeaks and Golf (new games, not rules).
+- **Board games** ([board-games](designs/26-board-games.md)): draws in the board games besides Checkers, if they want them; Backgammon's computer doubling and looking a roll deeper; Halma.
+- **Cards** ([cards](designs/27-cards.md)): `<picked>` and `<starts>` in more forms; a trick following any variable; named values in rows. Dropped by the author as other forms of a game, not missing rules: Blackjack's shoe; Hold'em with more players, side pots or no limit; Hearts' passing all at once; TriPeaks and Golf (new games, not rules).
 - **Rewind** (the author): play run backward a step at a time, beside `<undo />`. `<undo />` keeps a step for each press that changed the game (only the objects that changed, a few kilobytes a move); a rewind needs a step for every frame of an action game, so it wants a cheaper record (changes only, a ring of the last seconds) and a word for how far back.
 - **Pictures** ([pictures](designs/30-pictures.md), [animation-and-looks](designs/31-animation-and-looks.md)): decals, a hole the shape of a bitmap, pixels turned with a picture for touching.
 - **Sound** ([sound](designs/33-sound.md)): the rest of an envelope (attack, sustain, release) and a curved decay; stereo (a mono sound the same on both sides); silencing a state's music while current; the faint pulse where a loop meets its start.
@@ -117,8 +116,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 
 ### The games
 
-- Void Drift: the hunters' shots cracking shards. Touchdown: a hard landing that costs less than a wreck.
-- Crumbs: the later levels' schedules, other treats. Three Keys: a thief that moves things, a third troll, more rooms. Mossworm: more creatures in the bed.
+- Crumbs: other treats. Three Keys: a thief that moves things, a third troll, more rooms.
 - Pinball at 10 frames a second (the author): once a flipper went on turning on the game over screen (not seen again; the ball now settles).
 
 ### The project

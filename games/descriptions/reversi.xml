@@ -124,13 +124,14 @@
           <position><x><centered /></x><y><centered><offset>40</offset></centered></y></position>
         </object>
         <object name="start">
-          <sprite><text style="prompt"><content>1 player against the computer, 2 for two players</content></text></sprite>
+          <sprite><text style="prompt"><content>1 against the computer, 2 for two players, 0 to watch</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>170</offset></centered></y></position>
         </object>
       </objects>
       <inputs>
         <input><button>num1</button><button>numpad1</button><button>pad1.start</button><people>1</people><push state="playing" /></input>
         <input><button>num2</button><button>numpad2</button><people>2</people><push state="playing" /></input>
+        <input><button>num0</button><button>numpad0</button><people>0</people><push state="playing" /></input>
         <input button="m"><set variable="options.moves"><subtract><value>1</value><value>options.moves</value></subtract></set></input>
       </inputs>
     </state>
@@ -343,6 +344,10 @@
       <!-- against the computer, white's move: four ahead -->
       <computer seat="2">
         <condition object="whites" variable="turn"><equal>1</equal>
+          <think object="cursor" button="space" computer="white" />
+        </condition>
+        <!-- the first side too, when no one has its seat (0 on the title, to watch) -->
+        <condition object="blacks" variable="turn"><above>blacks.person</above>
           <think object="cursor" button="space" computer="white" />
         </condition>
       </computer>

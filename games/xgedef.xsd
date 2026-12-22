@@ -2345,9 +2345,9 @@
           <xs:documentation>fullscreen: the window fills the screen, or goes back to the window it was</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="people" type="seatNumberType">
+      <xs:element name="people" type="peopleNumberType">
         <xs:annotation>
-          <xs:documentation><![CDATA[people: how many seats people take, from the first; the computer plays any other a <computer seat> is written for]]></xs:documentation>
+          <xs:documentation><![CDATA[people: how many seats people take, from the first; the computer plays any other a <computer seat> is written for (0: every one, to watch)]]></xs:documentation>
         </xs:annotation>
       </xs:element>
       <xs:element name="undo" type="emptyType">
@@ -3182,6 +3182,12 @@
       </xs:annotation>
     </xs:attribute>
   </xs:complexType>
+
+  <xs:simpleType name="peopleNumberType">
+    <xs:restriction base="xs:nonNegativeInteger">
+      <xs:maxInclusive value="4" />
+    </xs:restriction>
+  </xs:simpleType>
 
   <xs:simpleType name="seatNumberType">
     <xs:restriction base="xs:positiveInteger">

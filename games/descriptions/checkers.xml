@@ -12,7 +12,8 @@
   piece that can jump again after a jump must go on. A man reaching the
   far row is crowned a king, which moves and jumps backwards as well, and
   its move ends there. A side with no pieces left, or no move to make on
-  its turn, has lost.
+  its turn, has lost. The same board three times over, or forty moves
+  each with nothing taken, is a draw.
 
   W A S D or the arrows move the cursor; Space picks up the piece under
   it, and puts it down where the cursor is. Space on another of your own
@@ -43,6 +44,9 @@
     piece; Space triggers the action for the look it shows.
   * A side is stuck when the live number `moves` of its pieces adds up to
     nothing on its turn.
+  * A draw: the players' live `repeats` (how many times the board has
+    stood so, the same side to move) reaching three, or `quiet` (turns
+    since a piece was taken) reaching eighty, forty moves each.
   * The cursor's <marks> put pieces of the marks map in cells: a ring on
     the piece held, a dot where it can go, a dot on each piece that can
     move, corners on the last move's two cells. Each look has its set;
@@ -145,13 +149,14 @@
           <row number="3"><sprite><text><content>j: pick up the only piece that can move</content><choose><by>options.jumper</by><word>off</word><word>on</word></choose></text></sprite></row>
         </group>
         <object name="start">
-          <sprite><text style="prompt"><content>1 player against the computer, 2 for two players</content></text></sprite>
+          <sprite><text style="prompt"><content>1 against the computer, 2 for two players, 0 to watch</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>170</offset></centered></y></position>
         </object>
       </objects>
       <inputs>
         <input><button>num1</button><button>numpad1</button><button>pad1.start</button><people>1</people><push state="playing" /></input>
         <input><button>num2</button><button>numpad2</button><people>2</people><push state="playing" /></input>
+        <input><button>num0</button><button>numpad0</button><people>0</people><push state="playing" /></input>
         <input button="m"><set variable="options.moves"><subtract><value>1</value><value>options.moves</value></subtract></set></input>
         <input button="v"><set variable="options.movable"><subtract><value>1</value><value>options.movable</value></subtract></set></input>
         <input button="j"><set variable="options.jumper"><subtract><value>1</value><value>options.jumper</value></subtract></set></input>
@@ -407,9 +412,20 @@
             <push state="over" />
           </condition>
         </condition>
+        <!-- a draw: the same board three times, or forty moves each with nothing taken -->
+        <condition object="reds" variable="repeats"><atleast>3</atleast>
+          <become object="over.winner" sprite="draw" />
+          <push state="over" />
+        </condition>
+        <condition object="reds" variable="quiet"><atleast>80</atleast>
+          <become object="over.winner" sprite="draw" />
+          <push state="over" />
+        </condition>
         <!-- the option: the only piece that can move is picked up for you (never for the computer) -->
         <condition object="options" variable="jumper"><equal>1</equal>
-          <condition object="reds" variable="turn"><equal>1</equal><trigger object="cursor" action="only" from="free" /></condition>
+          <condition object="reds" variable="person"><equal>1</equal>
+            <condition object="reds" variable="turn"><equal>1</equal><trigger object="cursor" action="only" from="free" /></condition>
+          </condition>
           <condition object="whites" variable="person"><equal>1</equal>
             <condition object="whites" variable="turn"><equal>1</equal><trigger object="cursor" action="only" from="free" /></condition>
           </condition>
@@ -418,6 +434,10 @@
       <!-- white's move: four ahead, a king worth three men -->
       <computer seat="2">
         <condition object="whites" variable="turn"><equal>1</equal>
+          <think object="cursor" button="space" computer="white" />
+        </condition>
+        <!-- the first side too, when no one has its seat (0 on the title, to watch) -->
+        <condition object="reds" variable="turn"><above>reds.person</above>
           <think object="cursor" button="space" computer="white" />
         </condition>
       </computer>
@@ -441,6 +461,7 @@
         <object name="winner">
           <sprite name="red"><text style="banner"><content>RED WINS</content><color>red</color></text></sprite>
           <sprite name="white"><text style="banner"><content>WHITE WINS</content><color>white</color></text></sprite>
+          <sprite name="draw"><text style="banner"><content>A DRAW</content><color>lightgrey</color></text></sprite>
           <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
         </object>
       </objects>

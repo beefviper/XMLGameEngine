@@ -13,7 +13,6 @@ What the engine cannot do today. Why, and what might come, is in the [design fil
 
 - Jumps are an instant step (`<hop>`), a timed straight line with an optional drawn arc, or a fixed arc under a pull (`<jump>`). No air control.
 - `<chase>` and `<aim>` go straight, through walls, with no lead.
-- Crumbs' cats keep the first level's schedule on every level.
 - A path is straight legs at one speed. Enemies fire on timers from wherever they are (a shard behind others fires through them).
 - Cell pieces jump a cell at a time; nothing glides. A `<go>` on cells keeps its speed until the next turn, and steps at most 256 cells a frame; a chain cannot wrap round the map.
 - Cell checks cannot find touching groups of alike pieces (Puyo Puyo) or count a chain's rounds. No hold, lock delay, drop shadow or hidden rows; `<random />` is a plain pick; a bag of seven is a holder (Quadfall's).

@@ -525,6 +525,20 @@ namespace xge
 			none = 0.0f;
 			return none;
 		}
+		float& repeatsNumber(Parts& parts, Object& object)
+		{
+			if (Object::Turns* turns = parts.turns.find(object.id)) { return turns->repeats; }
+			thread_local float none;
+			none = 0.0f;
+			return none;
+		}
+		float& quietNumber(Parts& parts, Object& object)
+		{
+			if (Object::Turns* turns = parts.turns.find(object.id)) { return turns->quiet; }
+			thread_local float none;
+			none = 0.0f;
+			return none;
+		}
 		bool isPicker(const Parts& parts, const Object& object) { return parts.pickers.has(object.id); }
 		// 1 while a line made owes a <take />.
 		float& takingNumber(Parts& parts, Object& object)
@@ -575,6 +589,8 @@ namespace xge
 			{ "fused", [](Parts& p, Object& o) -> float& { return fusedNumber(p, o); }, false, isRider },
 			{ "person", [](Parts& p, Object& o) -> float& { return personNumber(p, o); }, true, takesTurns },
 			{ "supply", [](Parts& p, Object& o) -> float& { return supplyNumber(p, o); }, true, takesTurns },
+			{ "repeats", [](Parts& p, Object& o) -> float& { return repeatsNumber(p, o); }, true, takesTurns },
+			{ "quiet", [](Parts& p, Object& o) -> float& { return quietNumber(p, o); }, true, takesTurns },
 			{ "taking", [](Parts& p, Object& o) -> float& { return takingNumber(p, o); }, false, isPicker },
 			{ "cards", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::itemCount); }, true, isHolder },
 			{ "held", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::itemCount); }, true, isHolder },

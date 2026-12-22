@@ -17,6 +17,7 @@
 #include <map>
 #include <set>
 #include <stdexcept>
+#include <string>
 
 namespace xge
 {
@@ -45,6 +46,7 @@ namespace xge
 
 	void Players::startPlayers()
 	{
+		seen.clear();
 		std::set<std::string> started;
 		for (Object& object : game.getCurrentObjects())
 		{
@@ -55,6 +57,40 @@ namespace xge
 			game.variableChanged(object.name, words::turn, object.variable[words::turn]);
 			if (first) { object.showLook(0); }
 			else if (!game.turnsOf(object).sprite.empty()) { game.showLook(object, game.turnsOf(object).sprite); }
+			if (Object::Turns* turns = game.parts().turns.find(object.id))
+			{
+				turns->repeats = 0.0f;
+				turns->quiet = 0.0f;
+			}
+		}
+	}
+
+	// The pieces (each with <moves>) where they stand, as which look, and
+	// whose turn it is: how many times that has been, and turns since the
+	// number of pieces last changed (a take or a put).
+	void Players::notePosition(const std::vector<Object*>& members, const Object& next)
+	{
+		std::vector<std::string> standing;
+		for (const Object& piece : game.getCurrentObjects())
+		{
+			if (!piece.exists || !piece.isVisible || !game.parts().moves.has(piece.id)) { continue; }
+			const auto& place = game.place(piece);
+			standing.push_back(std::to_string(static_cast<int>(place.column)) + "," + std::to_string(static_cast<int>(place.row)) + "," + piece.objClass.str() + "," + piece.lookName().str());
+		}
+		std::sort(standing.begin(), standing.end());
+		std::string board = next.name.str();
+		for (const std::string& each : standing) { board += ";" + each; }
+		Seen& group = seen[next.groupName];
+		const int repeats = ++group.boards[board];
+		group.quiet = !group.pieces || standing.size() == *group.pieces ? group.quiet + 1 : 0;
+		group.pieces = standing.size();
+		for (Object* member : members)
+		{
+			if (Object::Turns* turns = game.parts().turns.find(member->id))
+			{
+				turns->repeats = static_cast<float>(repeats);
+				turns->quiet = static_cast<float>(group.quiet);
+			}
 		}
 	}
 
@@ -108,6 +144,7 @@ namespace xge
 		Object* next = members[static_cast<std::size_t>(at - members.begin() + 1) % members.size()];
 		if (next == &member) { return true; }
 		handTurn(members, next);
+		notePosition(members, *next);
 		// What else the press would do is not the next one's.
 		game.stopCommands();
 		return true;

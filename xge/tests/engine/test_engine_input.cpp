@@ -276,6 +276,11 @@ TEST_CASE("every shipped game follows the shared key conventions", "[engine_inpu
 		std::erase_if(packed, [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; });
 		// F11 fills the screen, or goes back to a window, in every state.
 		CHECK(packed.find("<inputs><input><button>f11</button><fullscreen/></input></inputs><statename=") != std::string::npos);
+		// A board game whose computer thinks for seat 2 has 0 on the title: it plays every side, to watch.
+		if (text.find("<computer seat=\"2\">") != std::string::npos && text.find("<think object=\"cursor\"") != std::string::npos)
+		{
+			CHECK(packed.find("<input><button>num0</button><button>numpad0</button><people>0</people>") != std::string::npos);
+		}
 		const std::string pauseKeys = "<input><button>pause</button><button>pad1.start</button>";
 		if (text.find("<state name=\"paused\">") != std::string::npos)
 		{
