@@ -8,7 +8,7 @@ What is next, and nothing else. This is the only list of work in the repository:
 
 ## Where things stand
 
-- **79 games** in `games/descriptions/`, every one an original: arcade, grid puzzles, tables and tracks, boards and cards ([the shipped games](reference/games.md)). Every game from a commercial original was replaced (G1, done).
+- **80 games** in `games/descriptions/`, every one an original: arcade, grid puzzles, tables and tracks, boards and cards ([the shipped games](reference/games.md)). Every game from a commercial original was replaced (G1, done).
 - **Generators: none.** The four there were are [retired](#retired); `windows-cpp` and `web-js` start again by the words ([W1](#w1-writing-out-by-the-words)).
 - **Engine:** delta time, the C++ review, verbs a file each, parts in stores, windows on SFML, SDL2, raylib, GLFW, OpenGL, Vulkan, Win32 and Direct3D 9 to 12: all done. Sounds play from WAV, MP3 and Ogg files as well as synth.
 - **Computer players** are named `<computer>`s in the game file: boards by a search over weighted measures, cards and dice by rules of thumb or written `<rules>`, and any game's player by looking ahead (`xgecli --computer`, `--make-demo`). Every arcade game ships a demo.
@@ -105,7 +105,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 - **Steering** ([chase-and-paths](designs/24-chase-and-paths.md)): curved path legs.
 - **Platforms** ([platforming](designs/23-platforming.md)): air control; Scaffold's tyres choosing ladders by where the builder is, not by luck.
 - **Cells** ([groups](designs/06-groups.md#cells)): gliding between cells; Quadfall hold, lock delay, drop shadow, row scoring; Bead Drop chain scoring.
-- **Board games** ([board-games](designs/26-board-games.md)): draws in the board games besides Checkers, if they want them; Backgammon's computer looking a roll deeper, and judging the cube beyond the race; Halma.
+- **Board games** ([board-games](designs/26-board-games.md)): draws in the board games besides Checkers, if they want them; Backgammon's computer looking a roll deeper, and judging the cube beyond the race.
 - **Cards** ([cards](designs/27-cards.md)): `<picked>` and `<starts>` in more forms; a trick following any variable; named values in rows. Dropped by the author as other forms of a game, not missing rules: Blackjack's shoe; Hold'em with more players, side pots or no limit; Hearts' passing all at once; TriPeaks and Golf (new games, not rules).
 - **Rewind** (the author): play run backward a step at a time, beside `<undo />`. `<undo />` keeps a step for each press that changed the game (only the objects that changed, a few kilobytes a move); a rewind needs a step for every frame of an action game, so it wants a cheaper record (changes only, a ring of the last seconds) and a word for how far back.
 - **Pictures** ([pictures](designs/30-pictures.md), [animation-and-looks](designs/31-animation-and-looks.md)): decals, a hole the shape of a bitmap, pixels turned with a picture for touching.

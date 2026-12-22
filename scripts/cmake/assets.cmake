@@ -67,6 +67,7 @@ set(data_xml
 	"games/descriptions/tictactoe.xml"
 	"games/descriptions/crosswise.xml"
 	"games/descriptions/starleap.xml"
+	"games/descriptions/cornerhop.xml"
 	"games/descriptions/foxfold.xml"
 	"games/descriptions/millward.xml"
 	"games/descriptions/dotsandboxes.xml"

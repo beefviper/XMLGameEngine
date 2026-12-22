@@ -69,6 +69,7 @@ Turn games on cells. Maps of cells already knew which piece is where; missing we
 - **`<leap>` beside `<jump>`:** a jump takes and must go on; a leap takes nothing and may go on. Ending a run by placing the piece where it stands uses the press a player already makes, so no new key or verb is needed; a run never ending at its start keeps a turn from being passed with no move.
 - **`<toward class>`** names the goal by the class of the holes there, not by rows: other boards (halma's corners) say theirs the same way. Live `arrived` makes the win an ordinary class condition, as `along` does for routes. A side could stop the other winning by leaving a marble in its own point, so, as in the game this is of the kind of, a point is full when every hole holds a marble: the holes' live `covered` counts what stands on each, a number of the cell rather than a rule of the goal, so any board can ask it.
 - **The computer** sums each side's steps to its furthest goal cell. Summing alone left one marble at home, shut in by the other side's arrivals; counting the hindmost six times more plays every test game to a finish. The rule some sets play, an opponent's marble left in your point counting as yours, is not built.
+- **Halma's kind took no new word** (Cornerhop): the same steps, leaps and `<toward>` eight ways on a square board, the corners named by class as `<toward>` expected.
 
 ## Boards of points and lines
 

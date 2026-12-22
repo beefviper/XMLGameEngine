@@ -152,6 +152,7 @@ add_executable(xgetest
 	"xge/tests/games/test_inarow.cpp"
 	"xge/tests/games/test_crosswise.cpp"
 	"xge/tests/games/test_starleap.cpp"
+	"xge/tests/games/test_cornerhop.cpp"
 	"xge/tests/games/test_foxfold.cpp"
 	"xge/tests/games/test_computers.cpp"
 	"xge/tests/games/test_ahead.cpp"

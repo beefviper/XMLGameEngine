@@ -374,7 +374,7 @@ TEST_CASE("checkers.xml: 0 on the title: the computer plays both sides, and your
 
 TEST_CASE("board games: 0 on the title, and the computer plays both sides", "[think][watch]")
 {
-	for (const char* name : { "reversi", "fourinarow", "tictactoe", "crosswise", "crownfall", "foxfold", "millward", "starleap", "dotsandboxes", "backgammon" })
+	for (const char* name : { "reversi", "fourinarow", "tictactoe", "crosswise", "crownfall", "foxfold", "millward", "starleap", "cornerhop", "dotsandboxes", "backgammon" })
 	{
 		INFO(name);
 		Played board(std::string("descriptions/") + name + ".xml");
