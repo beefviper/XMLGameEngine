@@ -13,7 +13,7 @@
   three points wins.
 
   W and S or Up and Down raise and lower the barrel, Space held then let go
-  fires, Pause pauses, 1 plays the computer, 2 two players, Space plays
+  fires, Pause pauses, 1 plays the computer, 2 two players, 0 watches, Space plays
   again.
 
   It is the game the second stage of tables and tracks was made for:
@@ -266,13 +266,14 @@
           <row number="2"><sprite><text><content>w and s or up and down aim, hold spacebar and let go to fire; mind the wind</content><color>lightgrey</color></text></sprite></row>
         </group>
         <object name="start">
-          <sprite><text style="prompt"><content>1 plays the computer, 2 two players</content></text></sprite>
+          <sprite><text style="prompt"><content>1 plays the computer, 2 two players, 0 to watch</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>110</offset></centered></y></position>
         </object>
       </objects>
       <inputs>
         <input><button>num1</button><button>numpad1</button><people>1</people><push state="playing" /></input>
         <input><button>num2</button><button>numpad2</button><people>2</people><push state="playing" /></input>
+        <input><button>num0</button><button>numpad0</button><people>0</people><push state="playing" /></input>
       </inputs>
       <timers>
         <timer><after>10</after><demo /></timer>
@@ -346,6 +347,59 @@
               <x>0</x>
               <y update="live"><subtract><value>cannon1.y</value><value><divide><value>barrel1.height</value><value>2</value></divide></value></subtract></y>
             </position>
+            <variables>
+              <!-- the computer's, to watch: as the second barrel's -->
+              <variable name="aim"><random><min>58</min><max>70</max></random></variable>
+              <variable name="miss"><random><min>0.96</min><max>1.04</max></random></variable>
+              <!-- from the barrel's tip to the other cannon's middle: across (to the right) and up -->
+              <variable name="across" update="live">
+                <subtract>
+                  <value><add><value>cannon2.x</value><value><divide><value>cannon2.width</value><value>2</value></divide></value></add></value>
+                  <value><add><value>barrel1.x</value><value><divide><value>barrel1.width</value><value>2</value></divide></value><value>barrel1.tipx</value></add></value>
+                </subtract>
+              </variable>
+              <variable name="up" update="live">
+                <subtract>
+                  <value><add><value>barrel1.y</value><value><divide><value>barrel1.height</value><value>2</value></divide></value><value>barrel1.tipy</value></add></value>
+                  <value><add><value>cannon2.y</value><value><divide><value>cannon2.height</value><value>2</value></divide></value></add></value>
+                </subtract>
+              </variable>
+              <!-- the charge that lands there in still air, fired at this elevation:
+                   speed squared = gravity * across squared / (2 * cosine squared * (across * tangent - up)) -->
+              <variable name="want" update="live">
+                <multiply>
+                  <value>barrel1.miss</value>
+                  <value>
+                    <divide>
+                      <value>
+                        <squareroot>
+                          <value>
+                            <divide>
+                              <value><multiply><value>gravity</value><value><power><value>barrel1.across</value><value>2</value></power></value></multiply></value>
+                              <value>
+                                <multiply>
+                                  <value>2</value>
+                                  <value><power><value><cosine><value>barrel1.elevation</value></cosine></value><value>2</value></power></value>
+                                  <value>
+                                    <largest>
+                                      <value><subtract><value><multiply><value>barrel1.across</value><value><tangent><value>barrel1.elevation</value></tangent></value></multiply></value><value>barrel1.up</value></subtract></value>
+                                      <value>1</value>
+                                    </largest>
+                                  </value>
+                                </multiply>
+                              </value>
+                            </divide>
+                          </value>
+                        </squareroot>
+                      </value>
+                      <value>speed</value>
+                    </divide>
+                  </value>
+                </multiply>
+              </variable>
+              <!-- how far the elevation is from the angle aimed at -->
+              <variable name="off" update="live"><subtract><value>barrel1.elevation</value><value>barrel1.aim</value></subtract></variable>
+            </variables>
           </member>
           <member name="barrel2">
             <position>
@@ -606,6 +660,8 @@
             <set variable="table.wind"><round><value><random><min>-5</min><max>5</max></random></value></round></set>
             <set variable="barrel2.aim"><random><min>58</min><max>70</max></random></set>
             <set variable="barrel2.miss"><random><min>0.96</min><max>1.04</max></random></set>
+            <set variable="barrel1.aim"><random><min>58</min><max>70</max></random></set>
+            <set variable="barrel1.miss"><random><min>0.96</min><max>1.04</max></random></set>
             <become object="table" sprite="aiming" />
             <pass object="barrels" />
           </condition>
@@ -620,6 +676,18 @@
             <condition object="barrel2" variable="off"><atleast>-1</atleast>
               <condition object="barrel2" variable="off"><atmost>1</atmost>
                 <condition object="barrel2" variable="power"><below>barrel2.want</below><hold button="space" /></condition>
+              </condition>
+            </condition>
+          </condition>
+        </condition>
+        <!-- the first player too, when no one has seat 1 (0 on the title, to watch) -->
+        <condition object="barrel1" variable="turn"><equal>1</equal>
+          <condition object="table" sprite="aiming">
+            <condition object="barrel1" variable="off"><below>-1</below><hold button="w" /></condition>
+            <condition object="barrel1" variable="off"><above>1</above><hold button="s" /></condition>
+            <condition object="barrel1" variable="off"><atleast>-1</atleast>
+              <condition object="barrel1" variable="off"><atmost>1</atmost>
+                <condition object="barrel1" variable="power"><below>barrel1.want</below><hold button="space" /></condition>
               </condition>
             </condition>
           </condition>

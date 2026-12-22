@@ -25,6 +25,7 @@
   When passing, Space selects a card (and lets it go again); the third
   selected passes the turn on.
   Space after a hand deals the next. Pause pauses.
+  0 on the title lets the computer play your seat too, to watch.
 
   How it is written:
   * The pack is a group, a row for each suit (spades, hearts, clubs,
@@ -114,12 +115,13 @@
           <row number="4"><sprite><text><content>a d or the arrows pick a card, spacebar plays it, or click a card</content></text></sprite></row>
         </group>
         <object name="start">
-          <sprite><text style="prompt"><content>1 to deal</content></text></sprite>
+          <sprite><text style="prompt"><content>1 to deal, 0 to watch</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>170</offset></centered></y></position>
         </object>
       </objects>
       <inputs>
         <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+        <input><button>num0</button><button>numpad0</button><people>0</people><push state="playing" /></input>
       </inputs>
     </state>
     <state name="playing">
@@ -314,7 +316,7 @@
             <variable name="got">0</variable>
           </variables>
           <turns sprite="waiting" />
-          <member name="you"><position><x>53</x><y><subtract><value>yours</value><value>3</value></subtract></y></position><owns object="mine" /></member>
+          <member name="you"><position><x>53</x><y><subtract><value>yours</value><value>3</value></subtract></y></position><owns object="mine" /><think button="space" computer="shedder" /></member>
           <member name="west"><sprite name="free" /><position><x>21</x><y><subtract><value>siderow</value><value>3</value></subtract></y></position><owns object="westcards" /><think button="space" computer="shedder" /></member>
           <member name="north"><sprite name="free" /><position><x>
             <subtract>
@@ -440,6 +442,10 @@
 
         <condition object="table" sprite="dealing"><become object="message" sprite="dealing" /></condition>
       </conditions>
+      <!-- with no one in the first seat (0 on the title, to watch): the next hand dealt -->
+      <computer seat="1">
+        <condition object="table" sprite="done"><hold button="space" /></condition>
+      </computer>
     </state>
     <state name="paused">
       <objects>

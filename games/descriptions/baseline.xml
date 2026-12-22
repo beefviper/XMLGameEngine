@@ -11,7 +11,7 @@
   end, or a second person. Points go love, 15, 30, 40 and game, with deuce
   and advantage; six games take the set and the match.
 
-  W A S D walk. On the title 1 plays the computer and 2 is for two players,
+  W A S D walk. On the title 1 plays the computer, 2 is for two players and 0 watches,
   the second on the arrows; Space plays again, Pause pauses.
 
   How it is written:
@@ -30,7 +30,8 @@
   * The far player is seat 2's: the computer "chaser" has <rules> holding
     Left or Right down while the ball is to one side of it, the keys a
     second player would use, and the <computer seat="2"> lets the second
-    player have them after <people>2.
+    player have them after <people>2. "nearchaser" plays the near racket
+    the same way with 0 on the title, to watch.
   * The score is words: a <choose> shows LOVE, 15, 30, 40 or AD from the
     points. Conditions in conditions say who takes the game: four points
     with the other on 30 or less, or five, after four all has gone back to
@@ -72,6 +73,19 @@
         </condition>
       </rules>
     </computer>
+    <!-- the near racket the same way, to watch -->
+    <computer name="nearchaser">
+      <rules>
+        <condition object="player" variable="x">
+          <below>ball.x</below>
+          <hold button="d" />
+        </condition>
+        <condition object="player" variable="x">
+          <above>ball.x</above>
+          <hold button="a" />
+        </condition>
+      </rules>
+    </computer>
   </computers>
   <states>
     <objects>
@@ -90,13 +104,14 @@
           <position><x><centered /></x><y><centered><offset>-80</offset></centered></y></position>
         </object>
         <object name="start">
-          <sprite><text style="prompt"><content>1 player against the computer, 2 for two players</content></text></sprite>
+          <sprite><text style="prompt"><content>1 player against the computer, 2 for two players, 0 to watch</content></text></sprite>
           <position><x><centered /></x><y><add><value><window><y><center /></y></window></value><value>60</value></add></y></position>
         </object>
       </objects>
       <inputs>
         <input><button>num1</button><button>numpad1</button><people>1</people><push state="playing" /></input>
         <input><button>num2</button><button>numpad2</button><people>2</people><push state="playing" /></input>
+        <input><button>num0</button><button>numpad0</button><people>0</people><push state="playing" /></input>
       </inputs>
       <timers>
         <timer><after>10</after><demo /></timer>
@@ -296,6 +311,8 @@
       </conditions>
       <computer seat="2">
         <think computer="chaser" />
+        <!-- the near end too, when no one has seat 1 (0 on the title, to watch) -->
+        <think computer="nearchaser" />
       </computer>
     </state>
     <state name="paused">

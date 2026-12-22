@@ -1453,11 +1453,10 @@ TEST_CASE("holdem.xml: the best five of seven: the kinds in order, a wheel the l
 TEST_CASE("holdem.xml: the odds against one unseen hand: a pair of aces about 85, seven-two about 35", "[cards][holdem]")
 {
 	Holdem play;
-	// Only the computer's odds are read by the game; yours are worked out
-	// only when something asks.
+	// Odds are worked out only for a holder something reads them of: the
+	// computer's, and yours for the computer that plays your seat to watch.
 	CHECK(play.holderOf("theirs").oddsRead);
-	CHECK_FALSE(play.holderOf("yours").oddsRead);
-	play.holderOf("yours").oddsRead = true;
+	CHECK(play.holderOf("yours").oddsRead);
 	play.lay({ "A hearts", "A clubs" });
 	CHECK(play.holderOf("yours").odds >= 80.0f);
 	CHECK(play.holderOf("yours").odds <= 90.0f);

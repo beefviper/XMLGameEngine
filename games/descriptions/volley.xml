@@ -23,7 +23,8 @@
   * The net is a group of one column and many rows.
   * Paused and game over draw the game still underneath (<show state>).
   * The keys sit in two <seat>s, and the title says with <people> how many
-    people play. The computer takes seat 2 when nobody has it, holding that
+    people play (0: nobody, to watch). The computer takes seat 2 when nobody has it, and seat 1
+    as "left", smart the other way, holding that
     seat's Up and Down, which then do nothing from the keyboard. Easy follows the ball's height all the time; smart goes
     back to the middle once the ball has left it, and follows the ball only
     once it comes over the net. Its choice is the title's look of
@@ -150,6 +151,71 @@
         </condition>
       </rules>
     </computer>
+    <computer name="left">
+      <!-- the left paddle, to watch: as smart, the other way -->
+      <rules>
+        <condition object="ball" variable="velocity.x"><below>0</below>
+          <condition object="ball" variable="x"><below><window><x><center /></x></window></below>
+            <condition object="paddle1" variable="y"><below>
+              <subtract>
+                <value>
+                  <add>
+                    <value>ball.y</value>
+                    <value><divide><value>ball.size</value><value>2</value></divide></value>
+                  </add>
+                </value>
+                <value><divide><value>height</value><value>2</value></divide></value>
+                <value>8</value>
+              </subtract>
+            </below>
+              <hold button="s" />
+            </condition>
+            <condition object="paddle1" variable="y"><above>
+              <add>
+                <value>
+                  <subtract>
+                    <value>
+                      <add>
+                        <value>ball.y</value>
+                        <value><divide><value>ball.size</value><value>2</value></divide></value>
+                      </add>
+                    </value>
+                    <value><divide><value>height</value><value>2</value></divide></value>
+                  </subtract>
+                </value>
+                <value>8</value>
+              </add>
+            </above>
+              <hold button="w" />
+            </condition>
+          </condition>
+        </condition>
+        <condition>
+          <any>
+            <condition object="ball" variable="velocity.x"><atleast>0</atleast></condition>
+            <condition object="ball" variable="x"><atleast><window><x><center /></x></window></atleast></condition>
+          </any>
+          <condition object="paddle1" variable="y"><below>
+            <subtract>
+              <value><window><y><center /></y></window></value>
+              <value><divide><value>height</value><value>2</value></divide></value>
+              <value>8</value>
+            </subtract>
+          </below><hold button="s" /></condition>
+          <condition object="paddle1" variable="y"><above>
+            <add>
+              <value>
+                <subtract>
+                  <value><window><y><center /></y></window></value>
+                  <value><divide><value>height</value><value>2</value></divide></value>
+                </subtract>
+              </value>
+              <value>8</value>
+            </add>
+          </above><hold button="w" /></condition>
+        </condition>
+      </rules>
+    </computer>
   </computers>
   <keeps>
     <keep object="computer" />
@@ -173,7 +239,7 @@
           <position><x><centered /></x><y><multiply><value>margin</value><value>4</value></multiply></y></position>
         </object>
         <object name="start">
-          <sprite><text style="prompt"><content>1 player against the computer, 2 for two players</content></text></sprite>
+          <sprite><text style="prompt"><content>1 player against the computer, 2 for two players, 0 to watch</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>120</offset></centered></y></position>
         </object>
       </objects>
@@ -183,6 +249,7 @@
       <inputs>
         <input><button>num1</button><button>numpad1</button><people>1</people><push state="playing" /></input>
         <input><button>num2</button><button>numpad2</button><people>2</people><push state="playing" /></input>
+        <input><button>num0</button><button>numpad0</button><people>0</people><push state="playing" /></input>
         <input button="a"><become object="computer" sprite="easy" /></input>
         <input button="d"><become object="computer" sprite="smart" /></input>
       </inputs>
@@ -307,6 +374,8 @@
            title's choice looks like -->
       <computer seat="2">
         <think by="computer" />
+        <!-- the left paddle too, when no one has seat 1 (0 on the title, to watch) -->
+        <think computer="left" />
       </computer>
     </state>
     <state name="paused">

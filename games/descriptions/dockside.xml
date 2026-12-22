@@ -13,7 +13,8 @@
   little faster after every fish landed. The first to 75 pounds wins.
 
   You fish from the left dock: W A S D move the hook. On the title 1 has
-  the computer fish from the right, and 2 a second player on the arrows.
+  the computer fish from the right, 2 a second player on the arrows, and
+  0 the computer both docks, to watch.
   Pause pauses; Space plays again.
 
   How it is written:
@@ -83,6 +84,27 @@
         </condition>
       </rules>
     </computer>
+    <!-- the left hook the same way, to the first grouper, to watch -->
+    <computer name="nearangler">
+      <rules>
+        <condition object="hook1" variable="line"><equal>0</equal>
+          <condition object="hook1" variable="y"><below>grouper.1.y</below>
+            <hold button="s" />
+          </condition>
+          <condition object="hook1" variable="x"><below>grouper.1.x</below>
+            <hold button="d" />
+          </condition>
+          <condition object="hook1" variable="x"><above>grouper.1.x</above>
+            <hold button="a" />
+          </condition>
+        </condition>
+        <condition object="hook1" variable="line"><atleast>1</atleast>
+          <condition object="hook1" distance="shark"><above>200</above>
+            <hold button="w" />
+          </condition>
+        </condition>
+      </rules>
+    </computer>
   </computers>
   <states>
     <inputs>
@@ -103,7 +125,7 @@
           <row number="2"><sprite><text><content>w a s d move your hook, the arrows the second player's</content><color>lightgrey</color></text></sprite></row>
         </group>
         <object name="start">
-          <sprite><text style="prompt"><content>1 player against the computer, 2 for two players</content></text></sprite>
+          <sprite><text style="prompt"><content>1 player against the computer, 2 for two players, 0 to watch</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>110</offset></centered></y></position>
         </object>
       </objects>
@@ -117,6 +139,12 @@
         <input>
           <button>num2</button><button>numpad2</button>
           <people>2</people>
+          <push state="playing" />
+          <play sound="start" />
+        </input>
+        <input>
+          <button>num0</button><button>numpad0</button>
+          <people>0</people>
           <push state="playing" />
           <play sound="start" />
         </input>
@@ -360,6 +388,8 @@
       </conditions>
       <computer seat="2">
         <think computer="angler" />
+        <!-- the left dock too, when no one has seat 1 (0 on the title, to watch) -->
+        <think computer="nearangler" />
       </computer>
     </state>
     <state name="paused">

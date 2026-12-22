@@ -25,6 +25,7 @@
 
   W or Up bets or raises, Space checks or calls, X or Backspace folds.
   Space after a hand deals the next. Pause pauses.
+  0 on the title lets the computer play your seat too, to watch.
 
   How it is written:
   * The pack is a group, a row for each suit (spades, hearts, clubs,
@@ -130,6 +131,47 @@
       </rules>
       <manner><pause>0.9</pause><beat>0.9</beat></manner>
     </computer>
+    <!-- yours the same way, when no one has your seat (0 on the title, to watch); and it deals the next hand -->
+    <computer name="yourplayer">
+      <rules>
+        <condition object="you" variable="person"><equal>0</equal>
+          <condition object="hand" sprite="done"><hold button="space" /></condition>
+        </condition>
+        <condition object="hand" sprite="betting">
+          <condition object="you" variable="person"><equal>0</equal>
+            <condition object="you" variable="turn"><equal>1</equal>
+              <condition object="yours" variable="odds"><atleast>65</atleast>
+                <condition object="table" variable="raises"><below>3</below>
+                  <condition object="you" variable="chips"><atleast><add><value>table.owed</value><value>table.bet</value></add></atleast>
+                    <hold button="w" />
+                  </condition>
+                </condition>
+              </condition>
+              <condition object="you" variable="chips"><atleast>table.owed</atleast>
+                <condition>
+                  <any><condition object="yours" variable="odds"><below>65</below></condition><condition object="table" variable="raises"><atleast>3</atleast></condition><condition object="you" variable="chips"><below><add><value>table.owed</value><value>table.bet</value></add></below></condition></any>
+                  <condition>
+                    <any><condition object="table" variable="owed"><equal>0</equal></condition><condition object="yours" variable="odds"><atleast>potodds</atleast></condition></any>
+                    <hold button="space" />
+                  </condition>
+                </condition>
+              </condition>
+              <condition object="you" variable="chips"><below>table.owed</below>
+                <condition object="yours" variable="odds"><atleast>potodds</atleast>
+                  <hold button="space" />
+                </condition>
+              </condition>
+              <condition object="table" variable="owed"><above>0</above>
+                <condition object="yours" variable="odds"><below>potodds</below>
+                  <hold button="x" />
+                </condition>
+              </condition>
+            </condition>
+          </condition>
+        </condition>
+      </rules>
+      <manner><pause>0.9</pause><beat>0.9</beat></manner>
+    </computer>
   </computers>
   <states>
     <inputs>
@@ -151,12 +193,13 @@
           <row number="3"><sprite><text><content>w or up bets or raises, spacebar checks or calls, x folds</content></text></sprite><padding><y>40</y></padding></row>
         </group>
         <object name="start">
-          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <sprite><text style="prompt"><content>1 to start, 0 to watch</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>170</offset></centered></y></position>
         </object>
       </objects>
       <inputs>
         <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+        <input><button>num0</button><button>numpad0</button><people>0</people><push state="playing" /></input>
       </inputs>
     </state>
     <state name="playing">
@@ -521,6 +564,7 @@
       </conditions>
       <computer seat="2">
         <think computer="player" />
+        <think computer="yourplayer" />
       </computer>
     </state>
     <state name="over">

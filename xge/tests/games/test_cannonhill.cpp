@@ -270,3 +270,16 @@ TEST_CASE("cannonhill.xml: in still air the computer lands its shell by your can
 	CHECK(duel.state() == "over");
 	CHECK(duel.get("winner").lookName() == "two");
 }
+
+TEST_CASE("cannonhill.xml: with 0 on the title the computer plays the first cannon too, and lands it by the second", "[cannonhill][watch]")
+{
+	Duel duel(KeyCode::Num0);
+	REQUIRE(duel.state() == "playing");
+	REQUIRE(turns::number(duel.game, "barrels") == 1.0f);
+	duel.game.setVariable("playing.table", "wind", 0.0f);
+	duel.game.setVariable("playing.barrel1", "miss", 1.0f);
+	for (int i = 0; i < 900 && duel.state() == "playing"; ++i) { duel.frames(1); }
+	REQUIRE(duel.state() != "playing");
+	CHECK(duel.table("score1") == 1.0f);
+	CHECK(duel.get("barrel1").variable.at("elevation") == Approx(duel.get("barrel1").variable.at("aim")).margin(1.0f));
+}

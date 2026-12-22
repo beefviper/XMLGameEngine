@@ -203,6 +203,26 @@ TEST_CASE("fivedice: the computer plays its turn, and a person's keys wait", "[f
 	REQUIRE(play.get("card").lookName() == "person");
 }
 
+TEST_CASE("fivedice: 0 on the title lets the computer play both players, to watch", "[fivedice][watch]")
+{
+	Played play("descriptions/fivedice.xml");
+	play.tap(KeyCode::Num0);
+	play.frames(2);
+	REQUIRE(play.state() == "playing");
+	const auto card = [&](const char* variable) { return play.game.object("card").variable.valueOr(variable, -1.0f); };
+	for (int i = 0; i < 3 && play.game.object("card").lookName() != "computer"; ++i) { play.frames(1); }
+	CHECK(play.game.object("card").lookName() == "computer");
+	// Both players write a box, and it is the first's turn again.
+	for (int i = 0; i < 4000 && card("turn") < 3; ++i) { play.frames(1); }
+	CHECK(card("turn") == 3);
+	int written = 0;
+	for (const char* column : { "one", "two" })
+	{
+		for (int row = 1; row <= 13; ++row) { written += static_cast<int>(play.game.object(std::string(column) + "." + std::to_string(row)).variable.valueOr("filled", 0.0f)); }
+	}
+	CHECK(written == 4);
+}
+
 TEST_CASE("fivedice: what the computer would keep, and where a poor roll goes", "[fivedice]")
 {
 	Dice play;

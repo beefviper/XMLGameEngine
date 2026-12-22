@@ -214,3 +214,67 @@ TEST_CASE("computers: <think by> plays the computer an object's look names", "[c
 	fails({ "<think by=\"computer\" />", "<think by=\"ball\" />" }, "volley", "'ball' has no look named for a computer");
 	fails({ "by=\"options\"", "by=\"match\"" }, "tictactoe", "'match' has no look named for a computer");
 }
+
+TEST_CASE("computers: 0 on a card game's title lets the computer play your hand too, to watch", "[computers][cards][watch]")
+{
+	for (const char* name : { "hearts", "spades", "gin", "crazyeights" })
+	{
+		INFO(name);
+		played::Played play(std::string("descriptions/") + name + ".xml");
+		play.tap(KeyCode::Num0);
+		play.frames(60);
+		REQUIRE(play.state() != "title");
+		const auto hand = [&] { return play.holderOf("playing.mine").items; };
+		const std::vector<int> dealt = hand();
+		// A minute: your cards are played (or drawn and laid) for you.
+		play.frames(3600);
+		CHECK(hand() != dealt);
+	}
+	{
+		// With 1, your hand waits for you.
+		played::Played play("descriptions/hearts.xml");
+		play.tap(KeyCode::Num1);
+		play.frames(60);
+		const std::size_t dealt = play.holderOf("playing.mine").items.size();
+		play.frames(1200);
+		CHECK(play.holderOf("playing.mine").items.size() == dealt);
+	}
+}
+
+TEST_CASE("computers: watching a card game, the computer deals the next hand itself", "[computers][cards][watch]")
+{
+	for (const char* name : { "hearts", "spades", "gin" })
+	{
+		INFO(name);
+		played::Played play(std::string("descriptions/") + name + ".xml");
+		play.tap(KeyCode::Num0);
+		bool done = false;
+		bool again = false;
+		for (int i = 0; i < 60 * 60 * 20 && !again && play.state() == "playing"; ++i)
+		{
+			play.frames(1);
+			const bool doneNow = play.get("playing.table").lookName() == "done";
+			done = done || doneNow;
+			again = done && !doneNow;
+		}
+		CHECK((again || play.state() == "over"));
+	}
+}
+
+TEST_CASE("computers: 0 on Hold'em's title plays your seat too, hand after hand", "[computers][cards][watch]")
+{
+	played::Played play("descriptions/holdem.xml");
+	play.tap(KeyCode::Num0);
+	play.frames(2);
+	REQUIRE(play.state() == "playing");
+	int hands = 0;
+	bool wasDone = false;
+	for (int i = 0; i < 60 * 60 * 5 && hands < 3 && play.state() == "playing"; ++i)
+	{
+		play.frames(1);
+		const bool done = play.get("playing.hand").lookName() == "done";
+		if (wasDone && !done) { ++hands; }
+		wasDone = done;
+	}
+	CHECK((hands == 3 || play.state() == "over"));
+}

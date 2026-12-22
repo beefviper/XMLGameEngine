@@ -2835,6 +2835,13 @@ namespace xge
 				if (const auto* each = std::get_if<CmdThink>(&shapeOf(command))) { play(*each); }
 			}
 		}
+		// A key of seats people have is theirs, not the computer's: its rules
+		// for another seat play only while no one has that seat (0 to watch).
+		std::erase_if(held, [&](KeyCode key)
+			{
+				const auto seats = state.seats.find(key);
+				return seats != state.seats.end() && std::all_of(seats->second.begin(), seats->second.end(), [&](int seat) { return personSeat(seat); });
+			});
 		// Paced by its <manner>: with no beat its keys are held as its rules
 		// say. With one they are taps: nothing until `pause` after its turn
 		// began, then one key a frame, a beat after the last (a pace, when
@@ -2872,6 +2879,8 @@ namespace xge
 		{
 			const Object* member = find(name);
 			if (!member || !member->exists || !isShown(*member) || member->variable.find(words::turn)->second == 0.0f) { continue; }
+			// A person in its seat plays it (the first seat, unless 0 people watch).
+			if (personSeat(turnsOf(*member).seat)) { continue; }
 			play(plays);
 		}
 		// Its turn is over (or the game was put back): the next is planned anew.

@@ -100,6 +100,33 @@ namespace
 	const Vector2f toBottomCorner{ 1214.0f, 700.0f };
 }
 
+TEST_CASE("0 on Volley's title lets the computer play both paddles, to watch; 1 leaves the left one to the person", "[volley][watch]")
+{
+	{
+		Volley play;
+		play.tap(KeyCode::Num0);
+		REQUIRE(play.state() == "playing");
+		// The ball served toward the left paddle, from the middle: the left
+		// paddle goes to meet it.
+		Object& left = play.object("paddle1");
+		left.position.y = 20.0f;
+		play.object("ball").position = { 640.0f, 600.0f };
+		play.object("ball").velocity = { -300.0f, 0.0f };
+		play.frames(60);
+		CHECK(left.position.y > 200.0f);
+	}
+	{
+		Volley play;
+		play.tap(KeyCode::Num1);
+		Object& left = play.object("paddle1");
+		left.position.y = 20.0f;
+		play.object("ball").position = { 640.0f, 600.0f };
+		play.object("ball").velocity = { -300.0f, 0.0f };
+		play.frames(60);
+		CHECK(left.position.y == 20.0f);
+	}
+}
+
 TEST_CASE("each state of Volley has the objects it shows", "[volley][scenes]")
 {
 	Volley volley;

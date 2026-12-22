@@ -35,7 +35,8 @@
   * The players are a group that takes <turns>, unseen, passed with the
     card's turn; the keys are seat 1's and seat 2's alike, so they answer
     the player on its turn. The computer plays seat 2 while nobody has it
-    (the second's live `person` is 0): the computer "player"'s <rules>
+    (the second's live `person` is 0), and seat 1 too with 0 on the title,
+    to watch: the computer "player"'s <rules>
     tap the same keys while the card shows its `computer` look. Live numbers say
     what it wants: each die's `want` (it shows the number most dice show, or is
     one of a run of four), and each box's `pick`, what it would score
@@ -218,7 +219,7 @@
           <row number="1"><sprite><text><content>roll five dice up to three times a turn, keeping any you like,</content></text></sprite></row>
           <row number="2"><sprite><text><content>then write the roll in one of thirteen boxes. the fuller card wins</content></text></sprite></row>
           <row number="3"><sprite><text><content>spacebar rolls, 1 to 5 keep a die, w s choose a box, e writes it</content></text></sprite><padding><y>40</y></padding></row>
-          <row number="4"><sprite><text><content>1 plays the computer, 2 two players</content></text></sprite></row>
+          <row number="4"><sprite><text><content>1 plays the computer, 2 two players, 0 to watch</content></text></sprite></row>
         </group>
         <object name="start">
           <sprite><text style="prompt"><content>1 player against the computer, 2 for two players</content></text></sprite>
@@ -228,6 +229,7 @@
       <inputs>
         <input><button>num1</button><button>numpad1</button><button>pad1.start</button><people>1</people><push state="playing" /></input>
         <input><button>num2</button><button>numpad2</button><people>2</people><push state="playing" /></input>
+        <input><button>num0</button><button>numpad0</button><people>0</people><push state="playing" /></input>
       </inputs>
     </state>
     <state name="playing">
@@ -411,13 +413,18 @@
               <set variable="card.player"><subtract><value>3</value><value>card.player</value></subtract></set>
               <condition variable="player"><equal>1</equal><inc variable="card.turn" /></condition>
               <become sprite="person" />
-              <condition variable="player"><equal>2</equal><trigger object="card" action="seat" /></condition>
+              <trigger object="card" action="seat" />
               <play sound="write" />
               <pass object="players" />
             </action>
-            <!-- the second seat: the computer's while nobody has it -->
+            <!-- a seat nobody has is the computer's -->
             <action name="seat">
-              <condition object="second" variable="person"><equal>0</equal><become sprite="computer" /></condition>
+              <condition variable="player"><equal>1</equal>
+                <condition object="first" variable="person"><equal>0</equal><become sprite="computer" /></condition>
+              </condition>
+              <condition variable="player"><equal>2</equal>
+                <condition object="second" variable="person"><equal>0</equal><become sprite="computer" /></condition>
+              </condition>
             </action>
           </actions>
           <variables>
@@ -727,6 +734,12 @@
       </inputs>
       <conditions>
         <condition object="card" variable="turn"><above>13</above><push state="over" /></condition>
+        <!-- the first turn, when no one has the first seat: the computer's -->
+        <condition object="first" variable="person"><equal>0</equal>
+          <condition object="card" variable="player"><equal>1</equal>
+            <become object="card" sprite="computer" from="person" />
+          </condition>
+        </condition>
       </conditions>
       <computer seat="2">
         <think computer="player" />

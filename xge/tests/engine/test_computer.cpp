@@ -273,8 +273,54 @@ TEST_CASE("baseline.xml: the set's banner says YOU and CPU against the computer,
 	CHECK_THAT(banner(KeyCode::Num2, "cpu").second, ContainsSubstring("P2"));
 }
 
-TEST_CASE("a seated computer may hold only its own seat's keys", "[computer][seats]")
+TEST_CASE("a seated computer holds another seat's keys only while no person has that seat: 0 people, to watch", "[computer][seats]")
 {
-	const Written file(seated("<computer seat=\"2\"><condition object=\"two\" variable=\"x\"><below>600</below><hold button=\"a\" /></condition></computer>"));
-	CHECK_THROWS_WITH(Played(file.path), ContainsSubstring("that is another seat's key"));
+	const std::string both = "<computer seat=\"2\"><condition object=\"one\" variable=\"x\"><above>100</above><hold button=\"a\" /></condition></computer>";
+	{
+		// One person: seat 1 is theirs, and the computer's a does nothing.
+		const Written file(seated(both));
+		Played play(file.path);
+		play.frames(2);
+		CHECK(play.get("one").velocity.x == Approx(0));
+	}
+	{
+		const Written file(seated(both));
+		Played play(file.path);
+		play.game.seatPeople(0);
+		play.frames(2);
+		CHECK(play.get("one").velocity.x == Approx(-120));
+	}
+}
+
+TEST_CASE("baseline.xml and dockside.xml: 0 on the title lets the computer play the near player too, to watch", "[computer][seats][watch]")
+{
+	{
+		Played play("descriptions/baseline.xml");
+		play.tap(KeyCode::Num0);
+		play.frames(1);
+		REQUIRE(play.state() == "playing");
+		// The ball off to the near player's right: it walks that way.
+		play.get("ball").position.x = play.get("player").position.x + 200.0f;
+		play.frames(3);
+		CHECK(play.get("player").velocity.x > 0.0f);
+	}
+	{
+		Played play("descriptions/dockside.xml");
+		play.tap(KeyCode::Num0);
+		play.frames(1);
+		REQUIRE(play.state() == "playing");
+		// A free hook goes down toward its grouper.
+		const float top = play.get("hook1").position.y;
+		play.frames(60);
+		CHECK(play.get("hook1").position.y > top);
+	}
+	{
+		// With 1 the near hook is the person's, and waits.
+		Played play("descriptions/dockside.xml");
+		play.tap(KeyCode::Num1);
+		play.frames(1);
+		const float top = play.get("hook1").position.y;
+		play.frames(60);
+		CHECK(play.get("hook1").position.y == top);
+	}
 }

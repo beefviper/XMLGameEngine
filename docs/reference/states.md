@@ -271,7 +271,7 @@ Board games, card games and any game whose players share one world (Cannon Hill'
 - **Draws are tested on live numbers** every member carries, counted each time the turn passes. **`repeats`**: how many times the board has stood as it stands now, with the same member to move (every piece that has `<moves>`, by cell, class and look). **`quiet`**: turns passed since a piece left the board. Checkers calls three repeats, or eighty quiet turns (forty moves each), a draw: `<condition object="reds" variable="repeats"><atleast>3</atleast>`.
 - **When the turn changes**, the computer waits a moment before it plays, and the game's conditions see the change first.
 - **`players.current`** names the member on its turn in a verb's variable: `<inc variable="players.current.got">trick.points</inc>`. The group's name alone (`players.got`) stops the load.
-- **A member's `<think button>`**: the computer plays it on its turn, pointing as it thinks best and pressing that key (`<depth>` and `<worth>`s as a [computer's](#computer-players), or `computer=` a [named computer](#named-computers), or `by=` an object whose look names the computer). No `<computer>` condition is needed.
+- **A member's `<think button>`**: the computer plays it on its turn, pointing as it thinks best and pressing that key (`<depth>` and `<worth>`s as a [computer's](#computer-players), or `computer=` a [named computer](#named-computers), or `by=` an object whose look names the computer). No `<computer>` condition is needed. Not while a person has its seat (its number in the group): so the first member, yours, may have a `<think>` too, and plays itself only with `<people>0</people>`, to watch (Hearts).
 - **A verb naming the group** (`<become object="players" />`) changes every member, as for any group; `object="players.current"` changes the one on its turn (`<become object="players.current" sprite="calling" />`). A key's `<trigger object="players">` still reaches only the member on its turn, since no other answers keys.
 - **`<owns object>`**: the holder of its own, a player's cards ([holders](cards.md#holders)).
 - **`<owns class>`**: the pieces of a [board game](boards.md) that are this player's (`<owns class="x" />`). [`<put />`](boards.md#the-picker), `<pick />`, a `<think>` and the marks `<movable>` and `<put>` that leave out `class=` take the class of the member on its turn, so one cursor serves every player.
@@ -327,7 +327,7 @@ A game's `<demo>`, after `<states>`, is a recorded game: the random seed, how lo
 
 A state's `<computer>` is a player the game plays itself, pressing the state's keys as a person would: conditions whose commands are `<hold button>`s. **Every** condition is tested every frame; the keys of those that hold are held, the rest let go.
 
-`<computer seat="2">` plays [seat](input.md#seats) 2's keys, and only while no person has that seat: after `<people>2</people>` it stops, and the keyboard has the seat back. It may hold its seat's keys and everyone's, never another seat's.
+`<computer seat="2">` plays [seat](input.md#seats) 2's keys, and only while no person has that seat: after `<people>2</people>` it stops, and the keyboard has the seat back. It may hold its seat's keys, everyone's, and another seat's: those only while no person has that seat, so one computer plays both paddles with 0 people (Volley's `left`).
 
 ```xml
 <computer seat="2">

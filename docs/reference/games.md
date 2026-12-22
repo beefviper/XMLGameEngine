@@ -6,7 +6,7 @@
 
 Every game follows it, and `test_engine_input` checks it:
 
-- **1** starts every game from its title, as the one player button of an arcade; **2** starts the games two people can play, saying how many [people](input.md#seats) play; **0** on a board game's title lets its computer play both sides, to watch. **Space** plays again (never Enter); in play it jumps or fires.
+- **1** starts every game from its title, as the one player button of an arcade; **2** starts the games two people can play, saying how many [people](input.md#seats) play; **0** on the title of a game with a computer player lets it play every seat, to watch. **Space** plays again (never Enter); in play it jumps or fires.
 - The **Pause** key pauses and plays on, in every game (and a pad's Start). Nothing else pauses.
 - **F11** fills the screen with the game, or puts it back in a window, from every state ([keys every state shares](input.md#keys)).
 - **Pads** follow the seats: a game for two gives each seat its own pad (`pad.up` in a seat), so player 2 plays on pad 2.

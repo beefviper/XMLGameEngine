@@ -23,6 +23,7 @@
   and the stock. Space plays the card pointed at, or draws from the stock;
   after an eight, Space names the suit of the card pointed at. With the
   mouse, click a card to play it, the stock to draw. Pause pauses.
+  0 on the title lets the computer play your seat too, to watch.
 
   How it is written:
   * The pack is a group, a row for each suit and a column for each rank,
@@ -89,12 +90,13 @@
           <row number="4"><sprite><text><content>after an eight, spacebar on a card names its suit. or click with the mouse</content></text></sprite></row>
         </group>
         <object name="start">
-          <sprite><text style="prompt"><content>1 to deal</content></text></sprite>
+          <sprite><text style="prompt"><content>1 to deal, 0 to watch</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>170</offset></centered></y></position>
         </object>
       </objects>
       <inputs>
         <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+        <input><button>num0</button><button>numpad0</button><people>0</people><push state="playing" /></input>
       </inputs>
     </state>
     <state name="playing">
@@ -234,6 +236,8 @@
           <member name="you">
             <position><x><subtract><value>left</value><value>3</value></subtract></x><y><subtract><value>yours</value><value>3</value></subtract></y></position>
             <owns object="mine" />
+            <!-- yours too, when no one has the first seat (0 on the title, to watch) -->
+            <think button="space" computer="player" />
           </member>
           <!-- the computer points at the card it plays (the suit it holds most of, eights last) or the stock, and presses Space -->
           <member name="computer">

@@ -520,29 +520,6 @@ namespace xge
 		}
 	}
 
-	namespace
-	{
-		// A computer that plays a seat presses only that seat's keys.
-		void refuseKeysOfOthers(const State& state, const std::string& where)
-		{
-			if (state.computerSeat == 0) { return; }
-			for (const Condition& condition : state.computer)
-			{
-				for (const Command& command : condition.commands)
-				{
-					const auto* hold = std::get_if<CmdHold>(&shapeOf(command));
-					if (!hold) { continue; }
-					const auto seats = state.seats.find(hold->button);
-					if (seats != state.seats.end() && std::find(seats->second.begin(), seats->second.end(), state.computerSeat) == seats->second.end())
-					{
-						throw std::runtime_error(where + " > <computer seat=\"" + std::to_string(state.computerSeat) + "\"> > <hold button=\"" + keyCodeToString(hold->button)
-							+ "\">: that is another seat's key; the computer presses the keys of the seat it plays, and everyone's");
-					}
-				}
-			}
-		}
-	}
-
 	// init's states: each one's inputs, conditions, timers and scenes.
 	void Evaluator::makeStates(std::vector<WrittenState>& writtenStates, std::vector<State>& states, const std::vector<Object>& objects)
 	{
@@ -595,7 +572,6 @@ namespace xge
 			state.computerSeat = writtenState.computerSeat;
 			state.computerPaced = Name::of(writtenState.computerPaced);
 			state.computerPlays = Name::of(writtenState.computerPlays);
-			refuseKeysOfOthers(state, where);
 
 			state.timers = processTimers(writtenState.timers, where);
 			for (Timer& timer : state.timers) { makeWhenTests(timer.commands, where + " > <timer>", objects); }

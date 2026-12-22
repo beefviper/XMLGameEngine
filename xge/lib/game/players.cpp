@@ -117,9 +117,10 @@ namespace xge
 		if (!game.turnsOf(member).takes) { return true; }
 		const auto onIt = member.variable.find(words::turn);
 		if (onIt == member.variable.end() || onIt->second == 0.0f) { return false; }
-		// A member the computer thinks for answers only its presses; any other
-		// answers whoever presses (a member played by <computer> conditions).
-		return memberThinks.count(member.name) == 0 || computerPresses;
+		// A member the computer thinks for answers only its presses, unless a
+		// person has its seat; any other answers whoever presses (a member
+		// played by <computer> conditions).
+		return memberThinks.count(member.name) == 0 || computerPresses || game.personSeat(game.turnsOf(member).seat);
 	}
 
 	bool Players::passPlayers(Object& member)
