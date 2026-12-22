@@ -65,7 +65,7 @@ namespace xge
 		all.push_back({ "OpenGL", "the system's", "https://www.khronos.org/opengl/", "drawing" });
 #endif
 #ifdef XGE_WITH_VULKAN
-		all.push_back({ "Vulkan-Headers", dotted(static_cast<int>(VK_API_VERSION_MAJOR(VK_HEADER_VERSION_COMPLETE)), static_cast<int>(VK_API_VERSION_MINOR(VK_HEADER_VERSION_COMPLETE)), static_cast<int>(VK_HEADER_VERSION)), "https://github.com/KhronosGroup/Vulkan-Headers", "drawing with Vulkan" });
+		all.push_back({ "Vulkan-Headers", dotted(static_cast<int>(VK_API_VERSION_MAJOR(VK_HEADER_VERSION_COMPLETE)), static_cast<int>(VK_API_VERSION_MINOR(VK_HEADER_VERSION_COMPLETE)), VK_HEADER_VERSION), "https://github.com/KhronosGroup/Vulkan-Headers", "drawing with Vulkan" });
 		all.push_back({ "volk", std::to_string(VOLK_HEADER_VERSION), "https://github.com/zeux/volk", "reaching the driver's Vulkan" });
 #endif
 #if defined(XGE_WITH_DIRECT3D9) || defined(XGE_WITH_DIRECT3D10) || defined(XGE_WITH_DIRECT3D11) || defined(XGE_WITH_DIRECT3D12)
