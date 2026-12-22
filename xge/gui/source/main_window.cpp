@@ -11,6 +11,7 @@
 #include "inspector.h"
 #include "options_dialog.h"
 #include "generate.h"
+#include "help_menu.h"
 #include "load/xml.h"
 
 #include <QAction>
@@ -209,6 +210,8 @@ namespace xge
 				if (checked) { enterTwoWindows(); }
 				else { leaveTwoWindows(); }
 			});
+
+		addHelpMenu(menuBar(), this);
 
 		resize(1400, 760);
 		placeAt(kOneWindowKey);

@@ -41,6 +41,7 @@ if (Qt6_FOUND)
 		"xge/gui/source/session_options.cpp"
 		"xge/gui/source/options_dialog.cpp"
 		"xge/gui/source/theme.cpp"
+		"xge/gui/source/help_menu.cpp"
 		"xge/cli/source/generate.cpp"
 		"xge/gui/include/main_window.h"
 		"xge/gui/include/game_session.h"
@@ -54,6 +55,7 @@ if (Qt6_FOUND)
 		"xge/gui/include/session_options.h"
 		"xge/gui/include/options_dialog.h"
 		"xge/gui/include/theme.h"
+		"xge/gui/include/help_menu.h"
 		"xge/cli/include/generate.h"
 	)
 

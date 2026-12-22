@@ -43,3 +43,4 @@
 - Every window shows the same title, `Prism Fall (Playing: 59.9fps) (SFML3, Xerces)`.
 - **`xgegui.ini`** beside the program, written only when something changes: the window places and sizes, one or two windows, the libraries, the last game.
 - Look: always dark, as editors of games, pictures and 3D models are: panels #2B2B2B, lists #232323 with every other row a shade lighter, text #E6E6E6, the selection blue (#2C5D87), everything else grey. Fusion with a style sheet worked out from that palette. Do not style `QSpinBox` borders: the arrows disappear.
+- Help links to the repository's pages rather than carrying the docs: they change with every commit, and the program would show an old copy. About reads each library's version from its own headers (`engine/libraries.cpp`), not from what CMake was asked for, as a library found on the system may be another version than the one a fetch pins.
