@@ -138,6 +138,20 @@ namespace xge
 		}
 	}
 
+	// raylib's pan is the left side's share, 0.5 in the middle.
+	void RaylibAudio::pan(const std::string& name, float where)
+	{
+		const float leftShare = (1.0f - where) / 2.0f;
+		if (const auto sound = sounds.find(name); sound != sounds.end())
+		{
+			SetSoundPan(sound->second, leftShare);
+		}
+		if (const auto loop = loops.find(name); loop != loops.end())
+		{
+			SetMusicPan(loop->second.music, leftShare);
+		}
+	}
+
 	void RaylibAudio::stopAll()
 	{
 		for (auto& [name, sound] : sounds)

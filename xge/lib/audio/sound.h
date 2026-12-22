@@ -74,6 +74,9 @@ namespace xge
 		std::vector<SoundNote> notes;
 		std::string path; // a recording (audio/wave.h) played in place of notes
 		float pan{ 0.0f }; // a recording's: -1 left to 1 right
+		// <pan><follow /></pan>: made in the middle, then placed as it plays
+		// where across the window the object that played it is (Audio::pan).
+		bool follow{ false };
 	};
 
 	// The rate every sound is made at and played back at: CD quality, which

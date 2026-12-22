@@ -411,10 +411,11 @@
       </inputs>
     </state>
   </states>
-  <!-- three tones: a paddle hit, the wall lower, and a long one for a point -->
+  <!-- three tones: a paddle hit, the wall lower, both heard where the ball
+       is, and a long one for a point -->
   <sounds>
-    <sound name="paddle"><note pitch="523">0.08</note></sound>
-    <sound name="wall"><note pitch="262">0.03</note></sound>
+    <sound name="paddle"><pan><follow /></pan><note pitch="523">0.08</note></sound>
+    <sound name="wall"><pan><follow /></pan><note pitch="262">0.03</note></sound>
     <!-- a point: heard on the side the ball went out -->
     <sound name="outleft"><pan>-0.7</pan><note pitch="392" to="784">0.25</note></sound>
     <sound name="outright"><pan>0.7</pan><note pitch="392" to="784">0.25</note></sound>

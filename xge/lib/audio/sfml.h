@@ -26,6 +26,7 @@ namespace xge
 		void loop(const std::string& name) override;
 		void stop(const std::string& name) override;
 		void stopAll() override;
+		void pan(const std::string& name, float where) override;
 
 	private:
 		// An sf::Sound refers to its buffer for its whole life, so the two are

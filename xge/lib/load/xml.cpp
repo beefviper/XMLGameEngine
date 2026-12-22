@@ -2951,7 +2951,12 @@ namespace xge
 			else if (tag == "sustain") { voice.sustain = readValue(node, where); }
 			else if (tag == "release") { voice.release = readValue(node, where); }
 			else if (tag == "curved") { voice.curved = true; }
-			else if (tag == "pan") { voice.pan = readValue(node, where); }
+			else if (tag == "pan")
+			{
+				const std::unique_ptr<XmlNode> inside = node.getFirstChild();
+				if (inside && inside->getName() == "follow") { voice.follow = true; }
+				else { voice.pan = readValue(node, where); }
+			}
 			else { return false; }
 			return true;
 		}
@@ -3010,9 +3015,11 @@ namespace xge
 					{
 						if (!readVoicePart(*step, partWhere, partVoice)) { written.notes.push_back(readNote(*step, partWhere, parts, wave, partVoice)); }
 					}
+					if (partVoice.follow && !voice.follow) { fail(partWhere, "<pan><follow /></pan> is the whole sound's, so it goes on the <sound>, not a <part>"); }
 					++parts;
 				}
 			}
+			written.follow = voice.follow;
 			return written;
 		}
 

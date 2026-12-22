@@ -45,9 +45,9 @@ Sounds are written as notes, the bleeps and tunes of an 8-bit sound chip, or are
 | `<sustain>` | the level, 0 to 1, a `<decay>` falls to and the note holds; only with a `<decay>` |
 | `<release>` | the last seconds of each note, falling from where it was to nothing. Above 0, at most 10 |
 | `<curved />` | the decay and release fall quickly at first and slowly at the end, as a bell rings, rather than evenly |
-| `<pan>` | where the sound sits, -1 on the left to 1 on the right; left out, 0, the same on both sides. A recording may have one too |
+| `<pan>` | where the sound sits, -1 on the left to 1 on the right; left out, 0, the same on both sides. A recording may have one too. On a sound (not a part), `<pan><follow /></pan>`: where across the window the object that played it is, its middle, left edge -1 to right edge 1, placed again every frame while it sounds |
 
-The envelope (`<attack>` to `<curved />`) and `<pan>` go in that order; a `<part>` may give its own first, changing its sound's for its notes. Crumbs' tune strikes each note, settles and lets go; Volley's point is heard on the side the ball went out.
+The envelope (`<attack>` to `<curved />`) and `<pan>` go in that order; a `<part>` may give its own first, changing its sound's for its notes. Crumbs' tune strikes each note, settles and lets go; Volley's point is heard on the side the ball went out, and its paddle and wall blips where the ball is: `<sound name="wall"><pan><follow /></pan><note pitch="262">0.03</note></sound>`. Nothing is in stereo unless a game says so: a sound with no `<pan>` is the same on both sides.
 
 | Part | Meaning |
 |---|---|

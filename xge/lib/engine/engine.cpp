@@ -145,6 +145,10 @@ namespace xge
 		}
 		playingLoops = wanted;
 
+		for (const auto& [name, where] : game.soundPans())
+		{
+			audio->pan(name, where);
+		}
 		for (const std::string& name : game.sounds().takeRequests())
 		{
 			audio->play(name);

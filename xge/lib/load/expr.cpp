@@ -773,6 +773,7 @@ namespace xge
 		sound.name = written.name;
 		sound.loop = written.loop;
 		sound.path = written.path;
+		sound.follow = written.follow;
 
 		const bool noVolume = written.volume.kind == WrittenValue::Kind::Expression && written.volume.text.empty();
 		// A recording plays as loud as it was made unless told otherwise.

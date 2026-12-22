@@ -1118,6 +1118,7 @@ namespace xge
 		WrittenValue release;
 		bool curved{ false };
 		WrittenValue pan;
+		bool follow{ false }; // <pan><follow /></pan>
 	};
 
 	struct WrittenNote
@@ -1142,6 +1143,7 @@ namespace xge
 		std::vector<WrittenNote> notes;
 		std::string path;   // a recording (<path>), in place of notes
 		WrittenValue pan;   // a recording's <pan>; empty text for the middle
+		bool follow{ false }; // <pan><follow /></pan>: it sits where the object playing it is
 	};
 
 	// --- A verb's own data as written: what its tag says besides the names

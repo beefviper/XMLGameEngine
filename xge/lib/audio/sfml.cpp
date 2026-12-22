@@ -75,6 +75,15 @@ namespace xge
 		}
 	}
 
+	void SFMLAudio::pan(const std::string& name, float where)
+	{
+		const auto found = voices.find(name);
+		if (found != voices.end())
+		{
+			found->second->sound->setPan(where);
+		}
+	}
+
 	void SFMLAudio::stopAll()
 	{
 		for (auto& [name, voice] : voices)

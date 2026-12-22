@@ -430,8 +430,9 @@
         to nothing when left out), held there, and the last <release> seconds of
         the note falling to nothing; <curved /> makes the falls quick at first and
         slow at the end, as a bell rings; <pan> where it sits, -1 left to 1
-        right (0, the same on both sides, when left out). A part starts from
-        its sound's and changes what it gives.
+        right (0, the same on both sides, when left out), or, on a sound,
+        <follow />: where across the window the object playing it is, as
+        it moves. A part starts from its sound's and changes what it gives.
       ]]></xs:documentation>
     </xs:annotation>
     <xs:sequence>
@@ -440,9 +441,19 @@
       <xs:element name="sustain" type="valueType" minOccurs="0" />
       <xs:element name="release" type="valueType" minOccurs="0" />
       <xs:element name="curved" type="emptyType" minOccurs="0" />
-      <xs:element name="pan" type="valueType" minOccurs="0" />
+      <xs:element name="pan" type="panType" minOccurs="0" />
     </xs:sequence>
   </xs:group>
+
+  <xs:complexType name="panType" mixed="true">
+    <xs:annotation>
+      <xs:documentation>A number, -1 left to 1 right; or follow: the object that plays it, left edge -1 to right edge 1.</xs:documentation>
+    </xs:annotation>
+    <xs:choice minOccurs="0">
+      <xs:group ref="valueTag" />
+      <xs:element name="follow" type="emptyType" />
+    </xs:choice>
+  </xs:complexType>
 
   <xs:complexType name="partType">
     <xs:annotation>

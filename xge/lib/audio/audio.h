@@ -36,6 +36,11 @@ namespace xge
 
 		virtual void stopAll() = 0;
 
+		// Where a sound sits from now on, -1 left to 1 right, over the pan
+		// it was made with (a sound that follows its object; made in the
+		// middle). Kept for its next plays too.
+		virtual void pan(const std::string& name, float where) { (void)name; (void)where; }
+
 		// Once a frame, for a library handed a loop as it plays (raylib).
 		virtual void update() {}
 	};

@@ -115,6 +115,18 @@ namespace xge
 		SDL_UnlockAudioDevice(device);
 	}
 
+	void SDL2Audio::pan(const std::string& name, float where)
+	{
+		SDL_LockAudioDevice(device);
+		const auto found = voices.find(name);
+		if (found != voices.end())
+		{
+			found->second.left = std::min(1.0f, 1.0f - where);
+			found->second.right = std::min(1.0f, 1.0f + where);
+		}
+		SDL_UnlockAudioDevice(device);
+	}
+
 	void SDL2Audio::stopAll()
 	{
 		SDL_LockAudioDevice(device);
@@ -143,7 +155,9 @@ namespace xge
 			{
 				if (voice.position < voice.samples->size())
 				{
-					mixed += (*voice.samples)[voice.position++];
+					const float side = voice.position % 2 == 0 ? voice.left : voice.right;
+					const std::int16_t sample = (*voice.samples)[voice.position++];
+					mixed += side == 1.0f ? sample : static_cast<std::int32_t>(static_cast<float>(sample) * side);
 					if (voice.looping && voice.position == voice.samples->size())
 					{
 						voice.position = 0;

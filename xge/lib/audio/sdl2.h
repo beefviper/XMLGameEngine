@@ -36,6 +36,7 @@ namespace xge
 		void loop(const std::string& name) override;
 		void stop(const std::string& name) override;
 		void stopAll() override;
+		void pan(const std::string& name, float where) override;
 
 	private:
 		struct Voice
@@ -47,6 +48,11 @@ namespace xge
 
 			// Back to the start at the end, instead of falling silent.
 			bool looping{ false };
+
+			// How loud each side is let through (Audio::pan): both full in
+			// the middle, the far side quieter toward a side.
+			float left{ 1.0f };
+			float right{ 1.0f };
 		};
 
 		SDL_AudioDeviceID device{ 0 };

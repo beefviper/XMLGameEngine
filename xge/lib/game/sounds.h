@@ -7,6 +7,7 @@
 
 #include "game/name.h"
 
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -28,6 +29,13 @@ namespace xge
 		// is tested without a sound device. A sound asked for twice in one
 		// frame (two bricks broken at once) is played once.
 		void request(Name name);
+
+		// The same, asked for by an object: a sound that follows
+		// (<pan><follow /></pan>) is placed where that one is from now on.
+		void request(Name name, Name by);
+
+		// Each following sound and the object that last asked for it.
+		const std::map<std::string, std::string>& followers() const noexcept { return followedBy; }
 
 		// The sounds asked for since the last call, in the order asked, and
 		// forgets them.
@@ -77,5 +85,6 @@ namespace xge
 		std::vector<std::string> requested;
 		std::vector<std::string> silenced;
 		std::set<std::string> looped;
+		std::map<std::string, std::string> followedBy;
 	};
 }

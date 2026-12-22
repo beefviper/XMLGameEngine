@@ -26,12 +26,20 @@ namespace xge
 		checkSound(checking, "play", play.sound);
 	}
 
+	// Asked for by the object running it, if any, for a sound that follows it.
+	static void requestBy(const CmdPlay& play, const Doer& doer)
+	{
+		Game& game = doer.game();
+		if (doer.self) { game.sounds().request(play.sound, doer.self->name); }
+		else { game.sounds().request(play.sound); }
+	}
+
 	// On a key, or in the action a key triggers: the press asks for the
 	// sound; letting go silences it if it loops.
 	static bool runPlay(const CmdPlay& play, const Doer& doer)
 	{
 		Game& game = doer.game();
-		if (doer.pressed) { game.sounds().request(play.sound); }
+		if (doer.pressed) { requestBy(play, doer); }
 		else if (game.sounds().loops(play.sound)) { game.sounds().silence(play.sound); }
 		return true;
 	}
@@ -41,7 +49,7 @@ namespace xge
 	{
 		Game& game = doer.game();
 		if (!game.sounds().loops(play.sound)) { return false; }
-		game.sounds().request(play.sound);
+		requestBy(play, doer);
 		return true;
 	}
 

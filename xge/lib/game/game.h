@@ -83,6 +83,11 @@ namespace xge
 		Players& players() noexcept { return playerGroups; }
 		Sounds& sounds() noexcept { return soundBoard; }
 
+		// Where each sound that follows its object sits now: the middle of
+		// the object that last played it, across the window, -1 at the left
+		// edge to 1 at the right. One whose object is gone is left out.
+		std::vector<std::pair<std::string, float>> soundPans();
+
 		// The full name a name means: itself, when it names an object or a
 		// group, or else the one path that ends with it (robots for
 		// playing.room1.robots, for a test or a front end); else itself.

@@ -53,6 +53,7 @@ namespace
 		std::vector<std::string> loaded;
 		std::vector<std::string> played;
 		std::vector<std::string> looped;
+		std::vector<std::pair<std::string, float>> panned;
 		std::vector<std::string> stopped;
 		int stops{ 0 };
 	};
@@ -72,6 +73,7 @@ namespace
 		void loop(const std::string& name) override { log.looped.push_back(name); }
 		void stop(const std::string& name) override { log.stopped.push_back(name); }
 		void stopAll() override { ++log.stops; }
+		void pan(const std::string& name, float where) override { log.panned.emplace_back(name, where); }
 
 	private:
 		AudioLog& log;
@@ -430,6 +432,45 @@ TEST_CASE("Engine loads the game's sounds into its Audio and plays what each fra
 
 	engine.silence();
 	CHECK(log.stops == 1);
+}
+
+TEST_CASE("a sound with <pan><follow /></pan> sits where the object that played it is, as it moves", "[sound][engine][pan]")
+{
+	Game game{ "descriptions/volley.xml" };
+	AudioLog log;
+	Engine engine(game, std::make_unique<NullWindow>(), std::make_unique<RecordingAudio>(log));
+	const float width = game.getWindowDesc().width;
+	const auto expected = [&](const Object& by) { return (by.position.x + by.size.x / 2.0f) / width * 2.0f - 1.0f; };
+
+	engine.handleKeyPressed(KeyCode::Num1);
+	engine.handleKeyReleased(KeyCode::Num1);
+	engine.input(); engine.update(xge::kSixtieth);
+	Object& ball = game.object("ball");
+	ball.position = { width * 0.75f, -1 };
+	ball.velocity = { 0, -3 };
+	engine.input(); engine.update(xge::kSixtieth);
+	REQUIRE(log.played == std::vector<std::string>{ "wall" });
+	REQUIRE_FALSE(log.panned.empty());
+	CHECK(log.panned.back().first == "wall");
+	CHECK(log.panned.back().second == Approx(expected(ball)).margin(0.01));
+	CHECK(log.panned.back().second > 0.4f);
+
+	// It is placed again each frame, where the ball has gone.
+	ball.position.x = width * 0.1f;
+	engine.input(); engine.update(xge::kSixtieth);
+	CHECK(log.panned.back().second == Approx(expected(ball)).margin(0.01));
+	CHECK(log.panned.back().second < -0.7f);
+
+	// A sound with a set pan, or none, is never placed.
+	for (const auto& [name, where] : log.panned) { CHECK(name == "wall"); }
+}
+
+TEST_CASE("<pan><follow /></pan> is a whole sound's: a part's is turned away", "[sound][pan][errors]")
+{
+	CHECK(loadSounds(gameWithSounds("<sounds><sound name=\"hum\"><pan><follow /></pan><note pitch=\"A4\">0.1</note></sound></sounds>")).front().follow);
+	CHECK_FALSE(loadSounds(gameWithSounds("<sounds><sound name=\"hum\"><note pitch=\"A4\">0.1</note></sound></sounds>")).front().follow);
+	CHECK_THROWS_WITH(loadSounds(gameWithSounds("<sounds><sound name=\"hum\"><part><pan><follow /></pan><note pitch=\"A4\">0.1</note></part></sound></sounds>")),
+		ContainsSubstring("goes on the <sound>, not a <part>"));
 }
 
 TEST_CASE("Engine without an Audio is silent, and replaceAudio hands the sounds over", "[sound][engine]")

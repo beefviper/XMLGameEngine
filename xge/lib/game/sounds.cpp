@@ -28,6 +28,31 @@ namespace xge
 		}
 	}
 
+	void Sounds::request(Name name, Name by)
+	{
+		request(name);
+		const std::vector<SoundDesc>& sounds = game.getSounds();
+		if (std::any_of(sounds.begin(), sounds.end(), [&](const SoundDesc& sound) { return sound.follow && sound.name == name; }))
+		{
+			followedBy[name] = by;
+		}
+	}
+
+	std::vector<std::pair<std::string, float>> Game::soundPans()
+	{
+		std::vector<std::pair<std::string, float>> pans;
+		const float width = getWindowDesc().width;
+		if (width <= 0.0f) { return pans; }
+		for (const auto& [sound, name] : soundBoard.followers())
+		{
+			const Object* by = find(Name{ name });
+			if (!by) { continue; }
+			const float middle = by->position.x + by->size.x / 2.0f;
+			pans.emplace_back(sound, std::clamp(middle / width * 2.0f - 1.0f, -1.0f, 1.0f));
+		}
+		return pans;
+	}
+
 	std::vector<std::string> Sounds::takeRequests(void)
 	{
 		return std::exchange(requested, {});
