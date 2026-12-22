@@ -102,14 +102,14 @@ Not ordered and not decided. Each item points at the design file that holds the 
 - **Spawning and timers** ([pools-and-enemies](designs/10-pools-and-enemies.md)): only the front one of a column firing; timers whose numbers follow variables; a `<send>` after a `<spawn>` in one list ([lists](designs/15-lists.md)).
 - **Scenes** ([scenes](designs/12-scenes.md)): drawing `<random>`s again on entering; maps of many screens (Robot Halls' larger grid of rooms); who entered and from which side; taking a copied condition or timer away.
 - **Pieces** ([pieces](designs/13-pieces.md)): placing a waiting piece other than beside its spawner; a map's pieces taken from the pieces one by one; changing a numbered member (`rocks.2`) without naming it.
-- **Steering** ([chase-and-paths](designs/24-chase-and-paths.md)): leading a target, curved path legs.
+- **Steering** ([chase-and-paths](designs/24-chase-and-paths.md)): curved path legs.
 - **Platforms** ([platforming](designs/23-platforming.md)): air control; Scaffold's tyres choosing ladders by where the builder is, not by luck.
 - **Cells** ([groups](designs/06-groups.md#cells)): gliding between cells; Quadfall hold, lock delay, drop shadow, row scoring; Bead Drop chain scoring.
 - **Board games** ([board-games](designs/26-board-games.md)): draws in the board games besides Checkers, if they want them; Backgammon's computer doubling and looking a roll deeper; Halma.
 - **Cards** ([cards](designs/27-cards.md)): `<picked>` and `<starts>` in more forms; a trick following any variable; named values in rows. Dropped by the author as other forms of a game, not missing rules: Blackjack's shoe; Hold'em with more players, side pots or no limit; Hearts' passing all at once; TriPeaks and Golf (new games, not rules).
 - **Rewind** (the author): play run backward a step at a time, beside `<undo />`. `<undo />` keeps a step for each press that changed the game (only the objects that changed, a few kilobytes a move); a rewind needs a step for every frame of an action game, so it wants a cheaper record (changes only, a ring of the last seconds) and a word for how far back.
 - **Pictures** ([pictures](designs/30-pictures.md), [animation-and-looks](designs/31-animation-and-looks.md)): decals, a hole the shape of a bitmap, pixels turned with a picture for touching.
-- **Sound** ([sound](designs/33-sound.md)): the rest of an envelope (attack, sustain, release) and a curved decay; stereo (a mono sound the same on both sides); silencing a state's music while current; the faint pulse where a loop meets its start.
+- **Sound** ([sound](designs/33-sound.md)): a pan that follows where an object is; silencing a state's music while current; the faint pulse where a loop meets its start.
 - **Verbs** ([verbs](designs/14-verbs.md)): a verb added in one place: its structs in its own header, one list building both variants and the table.
 - **Generating** ([generator](designs/40-generator.md), [writing-out](designs/41-writing-out.md)): what a target must write for each word ([W1](#w1-writing-out-by-the-words)); another target is a port of the runtime, not a generator ([ideas](designs/57-ideas.md)).
 - **Collisions** ([collisions-open](designs/21-collisions-open.md)): a spatial broad phase for thousands of objects; a "while touching" condition.

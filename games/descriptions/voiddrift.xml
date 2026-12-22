@@ -162,7 +162,7 @@
         <velocity><y><random><min>60</min><max>156</max></random></y></velocity>
       </member>
     </group>
-    <!-- the small hunter's shot, aimed at the ship -->
+    <!-- the small hunter's shot, aimed where the ship will be -->
     <object name="huntershot" class="hazard">
       <sprite><rectangle><width>3</width><height>3</height><color>magenta</color></rectangle></sprite>
       <velocity><y>300</y></velocity>
@@ -392,7 +392,7 @@
             <timer name="hum"><every>0.18</every><play sound="hunter" /></timer>
             <timer name="shoot">
               <every>1</every>
-              <aim object="ship" />
+              <aim object="ship"><lead object="huntershot" /></aim>
               <fire object="huntershot" />
             </timer>
           </timers>

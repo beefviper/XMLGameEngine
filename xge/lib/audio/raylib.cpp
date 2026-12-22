@@ -12,7 +12,7 @@ namespace xge
 {
 	namespace
 	{
-		// The samples as a WAV file: a RIFF header, then 16-bit mono PCM.
+		// The samples as a WAV file: a RIFF header, then 16-bit stereo PCM.
 		std::vector<unsigned char> wavOf(const std::vector<std::int16_t>& samples)
 		{
 			const std::uint32_t dataBytes = static_cast<std::uint32_t>(samples.size() * sizeof(std::int16_t));
@@ -24,7 +24,7 @@ namespace xge
 			const auto u16 = [&](std::uint16_t value) { wav.push_back(static_cast<unsigned char>(value)); wav.push_back(static_cast<unsigned char>(value >> 8)); };
 
 			text("RIFF"); u32(36 + dataBytes); text("WAVE");
-			text("fmt "); u32(16); u16(1); u16(1); u32(kSoundSampleRate); u32(kSoundSampleRate * 2); u16(2); u16(16);
+			text("fmt "); u32(16); u16(1); u16(2); u32(kSoundSampleRate); u32(kSoundSampleRate * 4); u16(4); u16(16);
 			text("data"); u32(dataBytes);
 
 			const std::size_t at = wav.size();
@@ -85,10 +85,10 @@ namespace xge
 			// raylib copies the samples into a sound of its own, so the Wave is
 			// only borrowed for the call.
 			Wave wave{};
-			wave.frameCount = static_cast<unsigned int>(samples.size());
+			wave.frameCount = static_cast<unsigned int>(samples.size() / 2);
 			wave.sampleRate = kSoundSampleRate;
 			wave.sampleSize = 16;
-			wave.channels = 1;
+			wave.channels = 2;
 			wave.data = const_cast<std::int16_t*>(samples.data());
 
 			sounds[desc.name] = LoadSoundFromWave(wave);

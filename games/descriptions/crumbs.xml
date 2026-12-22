@@ -924,6 +924,11 @@
     <sound name="start">
       <volume>0.2</volume>
       <part wave="triangle">
+        <!-- each note struck, settling, and let go: a softer tune than flat notes -->
+        <attack>0.01</attack>
+        <decay>0.1</decay>
+        <sustain>0.6</sustain>
+        <release>0.04</release>
         <note pitch="F5">0.15</note>
         <note pitch="A5">0.15</note>
         <note pitch="C6">0.15</note>

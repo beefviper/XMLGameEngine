@@ -65,7 +65,7 @@ An object out of play does nothing when its action is pressed or triggered; lett
 | Command | Does |
 |---|---|
 | `<chase object="hero">1.5<near>100</near></chase>` | heads straight for the nearest of that name at that speed, stopping within `<near>`, inside the step it is run in if it gets there. It acts once, so a timer repeats it |
-| `<aim object="man" />` | its next `<fire>`s go straight at where that one was. `<lined>8</lined>`: only along one of eight ways, within 8 pixels, else refused |
+| `<aim object="man" />` | its next `<fire>`s go straight at where that one was. `<lined>8</lined>`: only along one of eight ways, within 8 pixels, else refused. `<lead object="shot" />`: at where it will be when a shot of that piece's speed meets it, if it keeps going as it goes (Void Drift's small hunter) |
 | `<follow path="dive" />` | flies a [path](timers.md#paths); `object="aliens"` sends every one, `<stagger>0.15</stagger>` apart; `<nearest>2</nearest>` only the two nearest |
 | `<shift object="aliens"><x>sway.way</x></shift>` | moves those objects, and the places they fly home to; a reset puts them back |
 | `<go direction="left">speed</go>` | a [maze walker](maps.md#walking-a-map) turns that way at the first tile it can; on cells, keeps stepping |

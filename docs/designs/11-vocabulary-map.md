@@ -32,7 +32,7 @@ Adverbs are each verb's own: there is no shared "how" vocabulary. Its likely mem
 | Steering: chase, aim, paths, maze walking | good; straight legs only, no lead |
 | Collision: edges, filters, conditions, pixel tests, the touching verbs | the largest layer, where verbs, adjectives and prepositions meet |
 | Time: timers, intervals, seconds | built; counts frames |
-| Sound: notes, parts, waves, music | built; no envelope, no stereo |
+| Sound: notes, parts, waves, music, envelope, pan | built |
 | Input: keys, axes, the three moments, computer players | small and clean |
 | Flow: the stack, scenes, conditions, turns, demos | enough for the shipped games |
 | Boards and cards: moves, picker, think, packs, holders, patterns | built for the shipped games |

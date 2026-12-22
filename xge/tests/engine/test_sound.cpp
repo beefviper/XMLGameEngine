@@ -350,7 +350,7 @@ TEST_CASE("Volley's sounds load with every XML library, checked against the sche
 
 		std::vector<std::string> names;
 		for (const auto& sound : game.getSounds()) { names.push_back(sound.name); }
-		CHECK(names == std::vector<std::string>{ "paddle", "wall", "score" });
+		CHECK(names == std::vector<std::string>{ "paddle", "wall", "outleft", "outright" });
 	}
 }
 
@@ -384,7 +384,7 @@ TEST_CASE("Volley: the ball off a paddle asks for the paddle sound", "[sound][vo
 	CHECK(volley.ball.velocity.x > 0);
 }
 
-TEST_CASE("Volley: a point scored asks for the score sound", "[sound][volley]")
+TEST_CASE("Volley: a point scored asks for the sound on the side the ball went out", "[sound][volley]")
 {
 	VolleyInPlay volley;
 	volley.ball.position = { 600, 300 };
@@ -394,7 +394,7 @@ TEST_CASE("Volley: a point scored asks for the score sound", "[sound][volley]")
 	volley.ball.position.y = 30;
 	const auto asked = volley.run(120);
 
-	CHECK(asked == std::vector<std::string>{ "score" });
+	CHECK(asked == std::vector<std::string>{ "outright" });
 	CHECK(volley.game.object("paddle1").variable.at("score") == 1);
 }
 
@@ -415,7 +415,7 @@ TEST_CASE("Engine loads the game's sounds into its Audio and plays what each fra
 	AudioLog log;
 	Engine engine(game, std::make_unique<NullWindow>(), std::make_unique<RecordingAudio>(log));
 
-	CHECK(log.loaded == std::vector<std::string>{ "paddle", "wall", "score" });
+	CHECK(log.loaded == std::vector<std::string>{ "paddle", "wall", "outleft", "outright" });
 
 	// 1 on the main menu starts the game; the ball off the top wall asks for its blip.
 	engine.handleKeyPressed(KeyCode::Num1);
@@ -442,11 +442,11 @@ TEST_CASE("Engine without an Audio is silent, and replaceAudio hands the sounds 
 
 	AudioLog log;
 	engine.replaceAudio([&] { return std::make_unique<RecordingAudio>(log); });
-	CHECK(log.loaded.size() == 3);
+	CHECK(log.loaded.size() == 4);
 
-	game.sounds().request("score");
+	game.sounds().request("outleft");
 	engine.input(); engine.update(xge::kSixtieth);
-	CHECK(log.played == std::vector<std::string>{ "score" });
+	CHECK(log.played == std::vector<std::string>{ "outleft" });
 
 	// A library that will not start leaves the game silent, and says why.
 	CHECK_THROWS_WITH(engine.replaceAudio([]() -> std::unique_ptr<Audio> { throw std::runtime_error("no sound card"); }),
@@ -738,6 +738,70 @@ TEST_CASE("a note with a decay dies away evenly from its start, and is silent on
 	CHECK(loudestNear(dying, 0.85) == 0); // past the decay: silence for the rest of the note
 }
 
+TEST_CASE("an envelope: an attack rises, a decay falls to the sustain, a release ends the note; curved falls fast first", "[sound][decay]")
+{
+	SoundNote note;
+	note.seconds = 2.0f;
+	note.attack = 0.2f;
+	note.decay = 0.4f;
+	note.sustain = 0.5f;
+	note.release = 0.5f;
+	CHECK(envelopeAt(note, 0.0) == Approx(0.0));
+	CHECK(envelopeAt(note, 0.1) == Approx(0.5));
+	CHECK(envelopeAt(note, 0.2) == Approx(1.0));
+	CHECK(envelopeAt(note, 0.4) == Approx(0.75));
+	CHECK(envelopeAt(note, 0.6) == Approx(0.5));
+	CHECK(envelopeAt(note, 1.4) == Approx(0.5));
+	CHECK(envelopeAt(note, 1.75) == Approx(0.25));
+	CHECK(envelopeAt(note, 2.0) == Approx(0.0));
+	note.curved = true;
+	CHECK(envelopeAt(note, 0.4) == Approx(0.5 + 0.5 * 0.125));
+	CHECK(envelopeAt(note, 1.75) == Approx(0.5 * 0.125));
+	// No decay: full once risen.
+	SoundNote plain;
+	plain.seconds = 1.0f;
+	plain.attack = 0.5f;
+	CHECK(envelopeAt(plain, 0.25) == Approx(0.5));
+	CHECK(envelopeAt(plain, 0.9) == Approx(1.0));
+}
+
+TEST_CASE("a pan puts a part to one side; the middle is the same on both", "[sound][pan]")
+{
+	const std::vector<SoundDesc> sounds = loadSounds(gameWithSounds(
+		"<sounds><sound name=\"duet\"><part><pan>-1</pan><note pitch=\"A4\">0.1</note></part><part><note pitch=\"A4\">0.1</note></part></sound>"
+		"<sound name=\"right\"><pan>1</pan><note pitch=\"A4\">0.1</note></sound></sounds>", "<play sound=\"duet\" /><play sound=\"right\" />"));
+	REQUIRE(sounds.size() == 2);
+	CHECK(sounds[0].notes[0].pan == -1.0f);
+	CHECK(sounds[0].notes[1].pan == 0.0f);
+	const std::vector<std::int16_t> mono = synthesize(sounds[1]);
+	const std::vector<std::int16_t> stereo = samplesOf(sounds[1]);
+	REQUIRE(stereo.size() == mono.size() * 2);
+	for (std::size_t i = 0; i < mono.size(); ++i)
+	{
+		if (stereo[i * 2] != 0 || stereo[i * 2 + 1] != mono[i]) { FAIL("sample " << i); }
+	}
+	const std::vector<std::int16_t> duet = samplesOf(sounds[0]);
+	int left = 0;
+	int right = 0;
+	for (std::size_t i = 0; i < duet.size(); i += 2) { left = std::max(left, std::abs(static_cast<int>(duet[i]))); right = std::max(right, std::abs(static_cast<int>(duet[i + 1]))); }
+	CHECK(left > right); // the left part on the left alone, the middle one on both
+}
+
+TEST_CASE("an envelope or pan the game cannot use is turned away when it loads", "[sound][xml][decay][errors]")
+{
+	const auto fails = [](const std::string& sounds, const std::string& expected)
+	{
+		INFO(sounds);
+		CHECK_THROWS_WITH(loadSounds(gameWithSounds(sounds)), ContainsSubstring(expected));
+	};
+	fails("<sounds><sound name=\"s\"><sustain>0.5</sustain><note pitch=\"A4\">0.1</note></sound></sounds>", "give the <decay>");
+	fails("<sounds><sound name=\"s\"><decay>0.2</decay><sustain>2</sustain><note pitch=\"A4\">0.1</note></sound></sounds>", "<sustain> is 2; expected 0 to 1");
+	fails("<sounds><sound name=\"s\"><curved /><note pitch=\"A4\">0.1</note></sound></sounds>", "<curved /> bends");
+	fails("<sounds><sound name=\"s\"><pan>3</pan><note pitch=\"A4\">0.1</note></sound></sounds>", "<pan> is 3");
+	fails("<sounds><sound name=\"s\"><attack>0</attack><note pitch=\"A4\">0.1</note></sound></sounds>", "<attack> is 0 seconds");
+	fails("<sounds><sound name=\"s\"><release>0.1</release><decay>0.1</decay><note pitch=\"A4\">0.1</note></sound></sounds>", "unexpected element <decay>");
+}
+
 TEST_CASE("a sound's <decay> is every note's, and a part's own is its notes'", "[sound][xml][decay]")
 {
 	const std::vector<SoundDesc> sounds = loadSounds(gameWithSounds(
@@ -774,7 +838,7 @@ TEST_CASE("a decay the game cannot use is turned away when it loads, saying wher
 	fails("<sounds><sound name=\"s\"><decay>11</decay><note pitch=\"A4\">0.1</note></sound></sounds>", "<decay> is 11 seconds");
 	fails("<sounds><sound name=\"s\"><note pitch=\"A4\">0.1</note><decay>0.5</decay></sound></sounds>", "sound[1]: unexpected element <decay>");
 	fails("<sounds><sound name=\"s\"><part><note pitch=\"A4\">0.1</note><decay>0.5</decay></part></sound></sounds>", "sound[1]/part[1]: unexpected element <decay>");
-	fails("<sounds><sound name=\"s\"><decay>0.5</decay><path>assets/sounds/none.wav</path></sound></sounds>", "has no <decay>");
+	fails("<sounds><sound name=\"s\"><decay>0.5</decay><path>assets/sounds/none.wav</path></sound></sounds>", "has no envelope");
 }
 
 TEST_CASE("Pinball: a bumper rings like a bell, loud when struck and dying away", "[sound][decay][pinball]")
@@ -1096,11 +1160,16 @@ TEST_CASE("a sound with a <path> plays its recording, as loud as made unless giv
 	CHECK(sounds[0].path == path);
 	CHECK(sounds[0].notes.empty());
 	CHECK(sounds[0].volume == 1.0f);
-	CHECK(samplesOf(sounds[0]) == std::vector<std::int16_t>{ 0, 10000, -10000, 20000 });
+	// Two channels, left then right, a one-channel recording on both.
+	CHECK(samplesOf(sounds[0]) == std::vector<std::int16_t>{ 0, 0, 10000, 10000, -10000, -10000, 20000, 20000 });
 
 	CHECK(sounds[1].loop);
 	CHECK(sounds[1].volume == 0.5f);
-	CHECK(samplesOf(sounds[1]) == std::vector<std::int16_t>{ 0, 5000, -5000, 10000 });
+	CHECK(samplesOf(sounds[1]) == std::vector<std::int16_t>{ 0, 0, 5000, 5000, -5000, -5000, 10000, 10000 });
+
+	// A pan puts it to one side: fully right, nothing on the left.
+	const std::vector<SoundDesc> panned = loadSounds(gameWithSounds("<sounds><sound name=\"roar\"><pan>1</pan><path>" + path + "</path></sound></sounds>", "<play sound=\"roar\" />"));
+	CHECK(samplesOf(panned[0]) == std::vector<std::int16_t>{ 0, 0, 0, 10000, 0, -10000, 0, 20000 });
 }
 
 namespace

@@ -133,14 +133,47 @@ namespace xge
 		private:
 			std::uint32_t state;
 		};
+
+		// How loud a pan leaves each side: the middle full on both, a side
+		// fading the other out.
+		double panLeft(float pan) { return std::min(1.0, 1.0 - static_cast<double>(pan)); }
+		double panRight(float pan) { return std::min(1.0, 1.0 + static_cast<double>(pan)); }
 	}
 
-	std::vector<std::int16_t> synthesize(const SoundDesc& sound, unsigned sampleRate)
+	double envelopeAt(const SoundNote& note, double at) noexcept
 	{
-		const double volume = std::clamp(static_cast<double>(sound.volume), 0.0, 1.0);
+		// A fall from `from` to `to` over a share 0 to 1 of the way: even, or
+		// curved (quick at first, slow at the end).
+		const auto fall = [&](double from, double to, double share)
+		{
+			const double left = 1.0 - std::clamp(share, 0.0, 1.0);
+			return to + (from - to) * (note.curved ? left * left * left : left);
+		};
+		const double attack = note.attack;
+		const double decay = note.decay;
+		double level = 1.0;
+		if (attack > 0.0 && at < attack) { level = at / attack; }
+		else if (decay > 0.0) { level = fall(1.0, note.sustain, (at - attack) / decay); }
+		const double release = note.release;
+		const double releaseFrom = static_cast<double>(note.seconds) - release;
+		if (release > 0.0 && at > releaseFrom)
+		{
+			// From the level it had when the release began.
+			SoundNote held = note;
+			held.release = 0.0f;
+			level = fall(envelopeAt(held, std::max(0.0, releaseFrom)), 0.0, (at - releaseFrom) / release);
+		}
+		return level;
+	}
 
-		// Each part is laid down from the start, added to what the parts
-		// before it put there.
+	namespace
+	{
+		// The parts laid down from the start, each added to what the parts
+		// before it put there: one channel, or two (left, right) by each
+		// note's pan.
+		std::vector<double> mixOf(const SoundDesc& sound, unsigned sampleRate, std::size_t channels)
+		{
+		const double volume = std::clamp(static_cast<double>(sound.volume), 0.0, 1.0);
 		std::vector<double> mix;
 		std::vector<std::size_t> partAt;
 
@@ -154,7 +187,7 @@ namespace xge
 
 			const std::size_t count = static_cast<std::size_t>(std::max(0.0, static_cast<double>(note.seconds)) * sampleRate);
 
-			if (mix.size() < at + count) { mix.resize(at + count, 0.0); }
+			if (mix.size() < (at + count) * channels) { mix.resize((at + count) * channels, 0.0); }
 
 			if (note.rest || count == 0)
 			{
@@ -205,34 +238,56 @@ namespace xge
 				}
 				phase -= std::floor(phase);
 
-				double envelope = 1.0;
-				if (fade > 0 && i < fade) { envelope = static_cast<double>(i) / static_cast<double>(fade); }
-				else if (fade > 0 && i >= count - fade) { envelope = static_cast<double>(count - 1 - i) / static_cast<double>(fade); }
-				if (note.decay > 0.0f) { envelope *= std::max(0.0, 1.0 - static_cast<double>(i) / (static_cast<double>(note.decay) * sampleRate)); }
+				double envelope = envelopeAt(note, static_cast<double>(i) / sampleRate);
+				if (fade > 0 && i < fade) { envelope *= static_cast<double>(i) / static_cast<double>(fade); }
+				else if (fade > 0 && i >= count - fade) { envelope *= static_cast<double>(count - 1 - i) / static_cast<double>(fade); }
 
-				mix[at + i] += value * envelope * volume;
+				const double sample = value * envelope * volume;
+				if (channels == 1) { mix[at + i] += sample; }
+				else
+				{
+					mix[(at + i) * 2] += sample * panLeft(note.pan);
+					mix[(at + i) * 2 + 1] += sample * panRight(note.pan);
+				}
 			}
 			at += count;
 		}
-
-		std::vector<std::int16_t> samples;
-		samples.reserve(mix.size());
-		for (const double value : mix)
-		{
-			samples.push_back(static_cast<std::int16_t>(std::lround(std::clamp(value, -1.0, 1.0) * 32767.0)));
+		return mix;
 		}
-		return samples;
+
+		std::vector<std::int16_t> samplesFrom(const std::vector<double>& mix)
+		{
+			std::vector<std::int16_t> samples;
+			samples.reserve(mix.size());
+			for (const double value : mix)
+			{
+				samples.push_back(static_cast<std::int16_t>(std::lround(std::clamp(value, -1.0, 1.0) * 32767.0)));
+			}
+			return samples;
+		}
+	}
+
+	std::vector<std::int16_t> synthesize(const SoundDesc& sound, unsigned sampleRate)
+	{
+		return samplesFrom(mixOf(sound, sampleRate, 1));
+	}
+
+	std::vector<std::int16_t> synthesizeStereo(const SoundDesc& sound, unsigned sampleRate)
+	{
+		return samplesFrom(mixOf(sound, sampleRate, 2));
 	}
 
 	std::vector<std::int16_t> samplesOf(const SoundDesc& sound)
 	{
-		if (sound.path.empty()) { return synthesize(sound); }
+		if (sound.path.empty()) { return synthesizeStereo(sound); }
 
-		std::vector<std::int16_t> samples = readSoundFile(sound.path);
+		// Two channels, as recorded (one recorded is on both), each where the pan puts it.
+		std::vector<std::int16_t> samples = readSoundFile(sound.path, true);
 		const double volume = std::clamp(static_cast<double>(sound.volume), 0.0, 1.0);
-		for (std::int16_t& sample : samples)
+		for (std::size_t i = 0; i < samples.size(); ++i)
 		{
-			sample = static_cast<std::int16_t>(std::lround(sample * volume));
+			const double side = i % 2 == 0 ? panLeft(sound.pan) : panRight(sound.pan);
+			samples[i] = static_cast<std::int16_t>(std::lround(samples[i] * volume * side));
 		}
 		return samples;
 	}
@@ -250,10 +305,10 @@ namespace xge
 	std::string soundKey(const SoundDesc& sound)
 	{
 		std::string key = exactly(sound.volume);
-		if (!sound.path.empty()) { return key + "|file|" + sound.path; }
+		if (!sound.path.empty()) { return key + "|file|" + exactly(sound.pan) + "|" + sound.path; }
 		for (const SoundNote& note : sound.notes)
 		{
-			key += note.rest ? "|rest " : "|" + waveformName(note.wave) + " " + exactly(note.startHz) + " " + exactly(note.endHz) + " " + exactly(note.decay) + " ";
+			key += note.rest ? "|rest " : "|" + waveformName(note.wave) + " " + exactly(note.startHz) + " " + exactly(note.endHz) + " " + exactly(note.attack) + " " + exactly(note.decay) + " " + exactly(note.sustain) + " " + exactly(note.release) + (note.curved ? " curved " : " ") + exactly(note.pan) + " ";
 			key += exactly(note.seconds) + " part " + std::to_string(note.part);
 		}
 		return key;
@@ -280,7 +335,11 @@ namespace xge
 			o << waveformName(note.wave) << "(" << note.startHz;
 			if (note.endHz != note.startHz) { o << "->" << note.endHz; }
 			o << "Hz, " << note.seconds;
-			if (note.decay > 0.0f) { o << ", decay " << note.decay; }
+			if (note.attack > 0.0f) { o << ", attack " << note.attack; }
+			if (note.decay > 0.0f) { o << ", decay " << note.decay << (note.sustain > 0.0f ? " to " + exactly(note.sustain) : std::string()); }
+			if (note.release > 0.0f) { o << ", release " << note.release; }
+			if (note.curved) { o << ", curved"; }
+			if (note.pan != 0.0f) { o << ", pan " << note.pan; }
 			o << ")";
 		}
 

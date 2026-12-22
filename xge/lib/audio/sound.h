@@ -38,9 +38,12 @@ namespace xge
 
 	// One step of a sound: a tone of one wave that slides from startHz to
 	// endHz (the same for a steady note) over `seconds`, or, for a rest,
-	// silence that long. A `decay` above 0 is the seconds its volume takes
-	// to fall evenly from full to nothing, from the note's start (a pluck,
-	// a bell); 0 keeps it at full for the whole note.
+	// silence that long. Its envelope: `attack` seconds rising from nothing
+	// to full, then `decay` seconds falling to `sustain` (0 to 1; a decay of
+	// 0 stays at full), held there, and the last `release` seconds of the
+	// note falling to nothing. `curved` makes the falls quick at first and
+	// slow at the end, as a bell rings. `pan` is where it sits, -1 left to
+	// 1 right; 0 the same on both sides.
 	struct SoundNote
 	{
 		bool rest{ false };
@@ -53,8 +56,12 @@ namespace xge
 		// play at the same time, each its notes one after another.
 		unsigned part{ 0 };
 
-		// Seconds to die away over (see above); 0 for none.
+		float attack{ 0.0f };
 		float decay{ 0.0f };
+		float sustain{ 0.0f };
+		float release{ 0.0f };
+		bool curved{ false };
+		float pan{ 0.0f };
 	};
 
 	// A <sound> worked out: whether it loops, how loud (0 to 1), and its notes
@@ -66,6 +73,7 @@ namespace xge
 		float volume{ 0.3f };
 		std::vector<SoundNote> notes;
 		std::string path; // a recording (audio/wave.h) played in place of notes
+		float pan{ 0.0f }; // a recording's: -1 left to 1 right
 	};
 
 	// The rate every sound is made at and played back at: CD quality, which
@@ -85,8 +93,16 @@ namespace xge
 	// time it plays (its random numbers are seeded per note).
 	std::vector<std::int16_t> synthesize(const SoundDesc& sound, unsigned sampleRate = kSoundSampleRate);
 
+	// The same, two channels, left then right, each part (or the recording)
+	// where its pan puts it: what every audio library plays.
+	std::vector<std::int16_t> synthesizeStereo(const SoundDesc& sound, unsigned sampleRate = kSoundSampleRate);
+
+	// How loud each note is `at` seconds into it, from 0 to 1 (its envelope,
+	// not the click-stopping fade).
+	double envelopeAt(const SoundNote& note, double at) noexcept;
+
 	// The one place a sound becomes samples: its recording at its volume, or
-	// synthesize().
+	// synthesizeStereo(); two channels, left then right.
 	std::vector<std::int16_t> samplesOf(const SoundDesc& sound);
 
 	// Everything that decides a sound's samples, as text with its numbers

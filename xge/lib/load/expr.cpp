@@ -801,6 +801,11 @@ namespace xge
 				throw std::runtime_error(where + ": <volume> is " + std::to_string(sound.volume) + "; expected 0 (silent) to 1 (loudest)");
 			}
 		}
+		if (written.pan.kind != WrittenValue::Kind::Expression || !written.pan.text.empty())
+		{
+			sound.pan = evaluate(written.pan, where + " > <pan>");
+			if (!(sound.pan >= -1.0f && sound.pan <= 1.0f)) { throw std::runtime_error(where + ": <pan> is " + formatDisplayNumber(sound.pan) + "; expected -1 (left) to 1 (right)"); }
+		}
 
 		const auto waveOf = [&](const std::string& name, const std::string& here)
 		{
@@ -862,15 +867,37 @@ namespace xge
 				note.wave = writtenNote.wave.empty() ? soundWave : waveOf(writtenNote.wave, here);
 				note.startHz = pitchOf(writtenNote.pitch, "pitch", here);
 				note.endHz = writtenNote.to.empty() ? note.startHz : pitchOf(writtenNote.to, "to", here);
-				if (writtenNote.decay.kind != WrittenValue::Kind::Expression || !writtenNote.decay.text.empty())
+				const WrittenVoice& voice = writtenNote.voice;
+				const auto given = [](const WrittenValue& value) { return value.kind != WrittenValue::Kind::Expression || !value.text.empty(); };
+				const auto seconds = [&](const WrittenValue& value, const char* tag)
 				{
-					note.decay = evaluate(writtenNote.decay, here + " > <decay>");
-					if (!(note.decay > 0.0f && note.decay <= kMaxNoteSeconds))
+					if (!given(value)) { return 0.0f; }
+					const float length = evaluate(value, here + " > <" + tag + ">");
+					if (!(length > 0.0f && length <= kMaxNoteSeconds))
 					{
-						throw std::runtime_error(here + ": <decay> is " + formatDisplayNumber(note.decay) + " seconds; expected more than 0 and at most "
+						throw std::runtime_error(here + ": <" + tag + "> is " + formatDisplayNumber(length) + " seconds; expected more than 0 and at most "
 							+ std::to_string(static_cast<int>(kMaxNoteSeconds)));
 					}
-				}
+					return length;
+				};
+				const auto within = [&](const WrittenValue& value, const char* tag, float low, float high)
+				{
+					if (!given(value)) { return 0.0f; }
+					const float number = evaluate(value, here + " > <" + tag + ">");
+					if (!(number >= low && number <= high))
+					{
+						throw std::runtime_error(here + ": <" + tag + "> is " + formatDisplayNumber(number) + "; expected " + formatDisplayNumber(low) + " to " + formatDisplayNumber(high));
+					}
+					return number;
+				};
+				note.attack = seconds(voice.attack, "attack");
+				note.decay = seconds(voice.decay, "decay");
+				note.sustain = within(voice.sustain, "sustain", 0.0f, 1.0f);
+				note.release = seconds(voice.release, "release");
+				note.curved = voice.curved;
+				note.pan = within(voice.pan, "pan", -1.0f, 1.0f);
+				if (given(voice.sustain) && !given(voice.decay)) { throw std::runtime_error(here + ": a <sustain> is the level a <decay> falls to; give the <decay>"); }
+				if (voice.curved && !given(voice.decay) && !given(voice.release)) { throw std::runtime_error(here + ": <curved /> bends a <decay> or a <release>; give one"); }
 			}
 
 			sound.notes.push_back(note);

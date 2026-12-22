@@ -422,6 +422,28 @@
     <xs:attribute name="wave" type="waveType" use="optional" />
   </xs:complexType>
 
+  <xs:group name="voice">
+    <xs:annotation>
+      <xs:documentation><![CDATA[
+        How each note of a sound or part sounds: <attack> seconds rising from
+        nothing to full, <decay> seconds falling to the <sustain> level (0 to 1;
+        to nothing when left out), held there, and the last <release> seconds of
+        the note falling to nothing; <curved /> makes the falls quick at first and
+        slow at the end, as a bell rings; <pan> where it sits, -1 left to 1
+        right (0, the same on both sides, when left out). A part starts from
+        its sound's and changes what it gives.
+      ]]></xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="attack" type="valueType" minOccurs="0" />
+      <xs:element name="decay" type="valueType" minOccurs="0" />
+      <xs:element name="sustain" type="valueType" minOccurs="0" />
+      <xs:element name="release" type="valueType" minOccurs="0" />
+      <xs:element name="curved" type="emptyType" minOccurs="0" />
+      <xs:element name="pan" type="valueType" minOccurs="0" />
+    </xs:sequence>
+  </xs:group>
+
   <xs:complexType name="partType">
     <xs:annotation>
       <xs:documentation><![CDATA[
@@ -440,7 +462,7 @@
       ]]></xs:documentation>
     </xs:annotation>
     <xs:sequence>
-      <xs:element name="decay" type="valueType" minOccurs="0" />
+      <xs:group ref="voice" />
       <xs:choice maxOccurs="unbounded">
         <xs:element name="note" type="noteType" />
         <xs:element name="rest" type="valueType" />
@@ -453,7 +475,7 @@
     <xs:sequence>
       <xs:element name="loop" type="emptyType" minOccurs="0" />
       <xs:element name="volume" type="valueType" minOccurs="0" />
-      <xs:element name="decay" type="valueType" minOccurs="0" />
+      <xs:group ref="voice" />
       <xs:choice>
         <xs:choice maxOccurs="unbounded">
           <xs:element name="note" type="noteType" />
@@ -2491,6 +2513,14 @@
                   diagonal, within this many pixels; otherwise refused
                 </xs:documentation>
               </xs:annotation>
+            </xs:element>
+            <xs:element name="lead" minOccurs="0">
+              <xs:annotation>
+                <xs:documentation><![CDATA[lead: aim where the target will be when a shot of the piece object= meets it, going as it goes now]]></xs:documentation>
+              </xs:annotation>
+              <xs:complexType>
+                <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+              </xs:complexType>
             </xs:element>
           </xs:sequence>
           <xs:attribute name="object" type="xs:NMTOKEN" use="required" />

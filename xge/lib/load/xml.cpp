@@ -2920,7 +2920,7 @@ namespace xge
 
 		// A <note> or <rest> of a sound, in the part given; a note with no
 		// wave of its own takes the part's (`wave`, "" for the sound's).
-		WrittenNote readNote(const XmlNode& node, const std::string& where, unsigned part, const std::string& wave, const WrittenValue& decay)
+		WrittenNote readNote(const XmlNode& node, const std::string& where, unsigned part, const std::string& wave, const WrittenVoice& voice)
 		{
 			WrittenNote note;
 			note.part = part;
@@ -2934,10 +2934,25 @@ namespace xge
 				if (note.wave.empty()) { note.wave = wave; }
 				note.pitch = node.getAttribute("pitch");
 				note.to = node.getAttribute("to");
-				note.decay = decay;
+				note.voice = voice;
 			}
 			note.length = readValue(node, where);
 			return note;
+		}
+
+		// Whether the tag is part of a voice (an envelope or a pan), read into
+		// `voice` if so.
+		bool readVoicePart(const XmlNode& node, const std::string& where, WrittenVoice& voice)
+		{
+			const std::string tag = node.getName();
+			if (tag == "attack") { voice.attack = readValue(node, where); }
+			else if (tag == "decay") { voice.decay = readValue(node, where); }
+			else if (tag == "sustain") { voice.sustain = readValue(node, where); }
+			else if (tag == "release") { voice.release = readValue(node, where); }
+			else if (tag == "curved") { voice.curved = true; }
+			else if (tag == "pan") { voice.pan = readValue(node, where); }
+			else { return false; }
+			return true;
 		}
 
 		// A <sound>, as written: its words (wave, pitch) are checked, and its
@@ -2959,43 +2974,40 @@ namespace xge
 
 			const std::string where = "sound '" + written.name + "'";
 
-			// The schema holds the order (<loop />, <volume>, <decay>) and that
-			// a sound is <note>s and <rest>s, <part>s or one <path>, never two
-			// of them, and a part a <decay> then one or more notes.
+			// The schema holds the order (<loop />, <volume>, the voice: <attack>,
+			// <decay>, <sustain>, <release>, <curved />, <pan>) and that a sound
+			// is <note>s and <rest>s, <part>s or one <path>, never two of them,
+			// and a part its own voice then one or more notes.
 			unsigned parts = 0;
-			WrittenValue decay;     // the sound's <decay>, every note's that its part does not change
-			bool decayed = false;
+			WrittenVoice voice;     // the sound's, every note's that its part does not change
+			bool shaped = false;    // an envelope given, which a recording has not
 			for (std::unique_ptr<XmlNode> child = sound.getFirstChild(); child != nullptr; child = child->getNextSibling())
 			{
 				const std::string tag = child->getName();
 
 				if (tag == "loop") { written.loop = true; }
 				else if (tag == "volume") { written.volume = readValue(*child, where); }
-				else if (tag == "decay")
-				{
-					decay = readValue(*child, where);
-					decayed = true;
-				}
+				else if (readVoicePart(*child, where, voice)) { shaped = shaped || tag != "pan"; }
 				else if (tag == "path")
 				{
-					if (decayed) { fail(where, "plays a recording (<path>), so it has no <decay>"); }
+					if (shaped) { fail(where, "plays a recording (<path>), so it has no envelope (<attack>, <decay>, <sustain>, <release>, <curved />); a <pan> it may have"); }
+					written.pan = voice.pan;
 					if (!written.wave.empty()) { fail(where, "plays a recording (<path>), so it has no wave="); }
 					written.path = readText(*child);
 					if (written.path.empty()) { fail(where, "has an empty <path>"); }
 				}
 				else if (tag == "note" || tag == "rest")
 				{
-					written.notes.push_back(readNote(*child, where, 0, "", decay));
+					written.notes.push_back(readNote(*child, where, 0, "", voice));
 				}
 				else if (tag == "part")
 				{
 					const std::string partWhere = where + " > <part> " + std::to_string(parts + 1);
 					const std::string wave = child->getAttribute("wave");
-					WrittenValue partDecay = decay;
+					WrittenVoice partVoice = voice;
 					for (std::unique_ptr<XmlNode> step = child->getFirstChild(); step != nullptr; step = step->getNextSibling())
 					{
-						if (step->getName() == "decay") { partDecay = readValue(*step, partWhere); }
-						else { written.notes.push_back(readNote(*step, partWhere, parts, wave, partDecay)); }
+						if (!readVoicePart(*step, partWhere, partVoice)) { written.notes.push_back(readNote(*step, partWhere, parts, wave, partVoice)); }
 					}
 					++parts;
 				}

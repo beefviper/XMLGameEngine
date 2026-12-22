@@ -42,7 +42,7 @@ namespace xge
 		constexpr std::uint32_t kExtensible = 0xFFFE;
 	}
 
-	std::vector<std::int16_t> readWave(const std::filesystem::path& file)
+	std::vector<std::int16_t> readWave(const std::filesystem::path& file, bool stereo)
 	{
 		const auto fail = [&](const std::string& why)
 		{
@@ -107,22 +107,47 @@ namespace xge
 			throw fail("is longer than " + std::to_string(static_cast<int>(kMaxSoundFileSeconds)) + " seconds");
 		}
 
-		// One channel at the file's own rate. 8-bit samples are unsigned,
+		// The file's channels at its own rate. 8-bit samples are unsigned,
 		// 128 the middle; 16-bit ones are signed.
-		std::vector<double> mono(frames);
-		for (std::size_t frame = 0; frame < frames; ++frame)
+		std::vector<double> samples(frames * channels);
+		for (std::size_t i = 0; i < samples.size(); ++i)
 		{
-			double sum = 0.0;
-			for (std::size_t channel = 0; channel < channels; ++channel)
-			{
-				const std::size_t at = dataAt + (frame * channels + channel) * width;
-				if (width == 1) { sum += (static_cast<double>(bytes[at]) - 128.0) * 256.0; }
-				else { sum += static_cast<std::int16_t>(static_cast<std::uint16_t>(little(bytes, at, 2))); }
-			}
-			mono[frame] = sum / channels;
+			const std::size_t at = dataAt + i * width;
+			if (width == 1) { samples[i] = (static_cast<double>(bytes[at]) - 128.0) * 256.0; }
+			else { samples[i] = static_cast<std::int16_t>(static_cast<std::uint16_t>(little(bytes, at, 2))); }
 		}
+		return channelsAtEngineRate(samples, channels, rate, stereo);
+	}
 
-		return atEngineRate(mono, rate);
+	std::vector<std::int16_t> channelsAtEngineRate(const std::vector<double>& samples, std::size_t channels, std::uint32_t rate, bool stereo)
+	{
+		const std::size_t frames = channels == 0 ? 0 : samples.size() / channels;
+		const auto channel = [&](std::size_t which)
+		{
+			std::vector<double> one(frames);
+			for (std::size_t frame = 0; frame < frames; ++frame) { one[frame] = samples[frame * channels + std::min(which, channels - 1)]; }
+			return one;
+		};
+		if (!stereo)
+		{
+			std::vector<double> mono(frames);
+			for (std::size_t frame = 0; frame < frames; ++frame)
+			{
+				double sum = 0.0;
+				for (std::size_t each = 0; each < channels; ++each) { sum += samples[frame * channels + each]; }
+				mono[frame] = sum / static_cast<double>(channels);
+			}
+			return atEngineRate(mono, rate);
+		}
+		const std::vector<std::int16_t> left = atEngineRate(channel(0), rate);
+		const std::vector<std::int16_t> right = atEngineRate(channel(1), rate);
+		std::vector<std::int16_t> both(left.size() * 2);
+		for (std::size_t i = 0; i < left.size(); ++i)
+		{
+			both[i * 2] = left[i];
+			both[i * 2 + 1] = right[i];
+		}
+		return both;
 	}
 
 	std::vector<std::int16_t> atEngineRate(const std::vector<double>& mono, std::uint32_t rate)

@@ -454,6 +454,7 @@ namespace xge
 		Name target;
 		bool lined{ false };
 		float within{};
+		Name lead;  // <lead object="shot" />: where the target will be when a shot of that piece's speed meets it
 	};
 
 	// <become sprite="blue" /> - the object shows another of its named
@@ -1107,6 +1108,18 @@ namespace xge
 	// One <note> or <rest> as written: <note pitch="C5" to="C6" wave="noise">0.1</note>.
 	// wave, pitch and to are left as the words in the file; length is a value
 	// (an expression or a value tag), in seconds.
+	// A sound's or part's envelope and pan as written: each value empty
+	// text when not given; a part's start from its sound's.
+	struct WrittenVoice
+	{
+		WrittenValue attack;
+		WrittenValue decay;
+		WrittenValue sustain;
+		WrittenValue release;
+		bool curved{ false };
+		WrittenValue pan;
+	};
+
 	struct WrittenNote
 	{
 		bool rest{ false };
@@ -1115,7 +1128,7 @@ namespace xge
 		std::string to;     // "" means no slide
 		WrittenValue length;
 		unsigned part{ 0 }; // which <part> it is in, from 0 (0 for a sound of one part)
-		WrittenValue decay;     // its sound's or part's <decay>; empty text for none
+		WrittenVoice voice; // its sound's envelope and pan, as its part changes them
 	};
 
 	// One <sound name="..." wave="square"> as written; volume is empty text
@@ -1128,6 +1141,7 @@ namespace xge
 		WrittenValue volume;
 		std::vector<WrittenNote> notes;
 		std::string path;   // a recording (<path>), in place of notes
+		WrittenValue pan;   // a recording's <pan>; empty text for the middle
 	};
 
 	// --- A verb's own data as written: what its tag says besides the names
@@ -1237,7 +1251,7 @@ namespace xge
 	struct WrittenChase { WrittenValue speed; std::optional<WrittenValue> near; static auto values(auto& own) { return std::tie(own.speed, own.near); } };
 
 	// <aim object="..."><lined>N</lined></aim>: only when lined up within N.
-	struct WrittenAim { std::optional<WrittenValue> lined; static auto values(auto& own) { return std::tie(own.lined); } };
+	struct WrittenAim { std::optional<WrittenValue> lined; std::string lead; static auto values(auto& own) { return std::tie(own.lined); } };
 
 	// <shift object="..."><x>N</x><y>N</y></shift>: by how far.
 	struct WrittenShift { std::optional<WrittenValue> x, y; static auto values(auto& own) { return std::tie(own.x, own.y); } };

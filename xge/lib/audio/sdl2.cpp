@@ -36,7 +36,7 @@ namespace xge
 		SDL_AudioSpec want{};
 		want.freq = static_cast<int>(kSoundSampleRate);
 		want.format = AUDIO_S16SYS;
-		want.channels = 1;
+		want.channels = 2; // left then right, as every sound's samples are
 		want.samples = 512; // about 12 ms a call: short enough that a bounce is heard on its frame
 		want.callback = &SDL2Audio::fill;
 		want.userdata = this;
@@ -128,6 +128,7 @@ namespace xge
 
 	// On SDL's audio thread, with the device locked: adds up every voice that
 	// is playing into the device's buffer, held to what 16 bits can say.
+	// Left and right take turns in both, so a voice always starts on a left.
 	void SDLCALL SDL2Audio::fill(void* userdata, Uint8* stream, int length)
 	{
 		auto* self = static_cast<SDL2Audio*>(userdata);

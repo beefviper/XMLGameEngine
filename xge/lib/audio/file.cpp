@@ -32,8 +32,8 @@ namespace xge
 		}
 
 		// Interleaved samples of one or two channels at `rate`, checked for
-		// length and made one channel at the engine's rate.
-		std::vector<std::int16_t> fromInterleaved(const std::filesystem::path& file, const std::int16_t* samples, std::size_t frames, unsigned channels, unsigned rate)
+		// length and made the engine's: one channel, or with `stereo` two.
+		std::vector<std::int16_t> fromInterleaved(const std::filesystem::path& file, const std::int16_t* samples, std::size_t frames, unsigned channels, unsigned rate, bool stereo)
 		{
 			if (channels != 1 && channels != 2) { throw failure(file, "has " + std::to_string(channels) + " channels; only one or two are read"); }
 			if (rate == 0) { throw failure(file, "has a sample rate of 0"); }
@@ -41,38 +41,31 @@ namespace xge
 			{
 				throw failure(file, "is longer than " + std::to_string(static_cast<int>(kMaxSoundFileSeconds)) + " seconds");
 			}
-			std::vector<double> mono(frames);
-			for (std::size_t frame = 0; frame < frames; ++frame)
-			{
-				double sum = 0.0;
-				for (std::size_t channel = 0; channel < channels; ++channel) { sum += samples[frame * channels + channel]; }
-				mono[frame] = sum / channels;
-			}
-			return atEngineRate(mono, rate);
+			return channelsAtEngineRate(std::vector<double>(samples, samples + frames * channels), channels, rate, stereo);
 		}
 
-		std::vector<std::int16_t> readMp3(const std::filesystem::path& file)
+		std::vector<std::int16_t> readMp3(const std::filesystem::path& file, bool stereo)
 		{
 			const Decoded decoded = decodeMp3(bytesOf(file));
 			if (decoded.samples.empty()) { throw failure(file, "is not an MP3 file the engine can decode"); }
-			return fromInterleaved(file, decoded.samples.data(), decoded.samples.size() / decoded.channels, decoded.channels, decoded.rate);
+			return fromInterleaved(file, decoded.samples.data(), decoded.samples.size() / decoded.channels, decoded.channels, decoded.rate, stereo);
 		}
 
-		std::vector<std::int16_t> readOgg(const std::filesystem::path& file)
+		std::vector<std::int16_t> readOgg(const std::filesystem::path& file, bool stereo)
 		{
 			const Decoded decoded = decodeOgg(bytesOf(file));
 			if (decoded.samples.empty()) { throw failure(file, "is not an Ogg Vorbis file the engine can decode"); }
-			return fromInterleaved(file, decoded.samples.data(), decoded.samples.size() / decoded.channels, decoded.channels, decoded.rate);
+			return fromInterleaved(file, decoded.samples.data(), decoded.samples.size() / decoded.channels, decoded.channels, decoded.rate, stereo);
 		}
 	}
 
-	std::vector<std::int16_t> readSoundFile(const std::filesystem::path& file)
+	std::vector<std::int16_t> readSoundFile(const std::filesystem::path& file, bool stereo)
 	{
 		std::string ending = file.extension().string();
 		std::transform(ending.begin(), ending.end(), ending.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-		if (ending == ".wav") { return readWave(file); }
-		if (ending == ".mp3") { return readMp3(file); }
-		if (ending == ".ogg") { return readOgg(file); }
+		if (ending == ".wav") { return readWave(file, stereo); }
+		if (ending == ".mp3") { return readMp3(file, stereo); }
+		if (ending == ".ogg") { return readOgg(file, stereo); }
 		throw failure(file, "is not a .wav, .mp3 or .ogg file");
 	}
 }

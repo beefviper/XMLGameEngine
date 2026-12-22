@@ -1344,3 +1344,37 @@ TEST_CASE("a heading, a drag and an active are read from the file", "[voiddrift]
 		}
 	}
 }
+
+TEST_CASE("the small hunter leads the ship: its shot goes where the ship will be", "[voiddrift][hunter]")
+{
+	Field field;
+	field.clearTheMiddle();
+	Object& small = field.named("smallhunter");
+	field.named("hunter").isVisible = false;
+	field.game.setVariable("playing.ship", "score", 8000.0f);
+	field.game.setVariable("playing.hunting", "luck", 0.1f);
+	field.game.setVariable("playing.hunting", "due", 1.0f);
+	field.frames(1);
+	REQUIRE(small.isVisible);
+	for (Object* shot : field.group("huntershot")) { shot->isVisible = false; }
+
+	// Straight above a ship going right: a shot at where it is would fall
+	// straight down; led, it goes down and to the right.
+	bool fired = false;
+	for (int frame = 0; frame < 90 && !fired; ++frame)
+	{
+		small.position = { 400.0f - small.size.x / 2, 150 };
+		small.velocity = {};
+		field.ship().position = { 400.0f - field.ship().size.x / 2, 450 };
+		field.ship().velocity = { 150.0f, 0.0f };
+		field.frames(1);
+		for (Object* shot : field.group("huntershot"))
+		{
+			if (!shot->isVisible) { continue; }
+			fired = true;
+			CHECK(shot->velocity.y > 0.0f);
+			CHECK(shot->velocity.x > 0.2f * shot->velocity.y);
+		}
+	}
+	CHECK(fired);
+}

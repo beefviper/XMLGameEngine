@@ -18,5 +18,6 @@ namespace xge
 	// stb_vorbis), in any case of letters. Throws std::runtime_error, naming
 	// the file, when it is missing, of another kind, cannot be decoded, has
 	// more than two channels, or is longer than kMaxSoundFileSeconds.
-	std::vector<std::int16_t> readSoundFile(const std::filesystem::path& file);
+	// With `stereo`, two channels, left then right (one recorded is on both).
+	std::vector<std::int16_t> readSoundFile(const std::filesystem::path& file, bool stereo = false);
 }

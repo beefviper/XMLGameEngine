@@ -255,12 +255,12 @@
             </collision>
             <collision edge="left">
               <inc variable="paddle2.score" />
-              <play sound="score" />
+              <play sound="outleft" />
               <reset object="ball" />
             </collision>
             <collision edge="right">
               <inc variable="paddle1.score" />
-              <play sound="score" />
+              <play sound="outright" />
               <reset object="ball" />
             </collision>
             <collision class="paddle">
@@ -346,7 +346,9 @@
   <sounds>
     <sound name="paddle"><note pitch="523">0.08</note></sound>
     <sound name="wall"><note pitch="262">0.03</note></sound>
-    <sound name="score"><note pitch="392" to="784">0.25</note></sound>
+    <!-- a point: heard on the side the ball went out -->
+    <sound name="outleft"><pan>-0.7</pan><note pitch="392" to="784">0.25</note></sound>
+    <sound name="outright"><pan>0.7</pan><note pitch="392" to="784">0.25</note></sound>
   </sounds>
   <demo>
     <seed>36303174</seed>
