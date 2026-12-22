@@ -126,7 +126,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 ### Code
 
 - **Controllers** (the author's idea): [seats](reference/input.md#seats) are built; a person or the computer plays each. Left: a demo driving the step itself (see Demos above).
-- **xgegui's File tab:** a value over several lines has no editor; the Live tab's own editors could go once File covers them.
+- **xgegui's File tab:** the Live tab's own editors could go once File covers them.
 - **xgegui's Qt window on Windows** (the author): slow and uneven on some games, docked more than popped out, while SFML2 and SDL2 play them smoothly. xgegui now shows step, draw and paint times under the frame rate: the author's Windows numbers say where it goes.
 - **A replayed demo can be off by a hair:** Baseline's, recorded on seed 1 with F11 among the random keys, came back 0.0000001 px from the recording (`demos` long test, which now leaves F11 out). The replay is meant to be exact on its own steps.
 

@@ -12,6 +12,8 @@
 #include <QBrush>
 #include <QColor>
 #include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QDoubleSpinBox>
 #include <QFile>
 #include <QFont>
@@ -22,6 +24,7 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QPixmap>
+#include <QPlainTextEdit>
 #include <QSaveFile>
 #include <QScrollBar>
 #include <QSet>
@@ -52,6 +55,7 @@ namespace xge
 		constexpr int kWordsRole = Qt::UserRole + 4;     // the words a Words value may be
 		constexpr int kPlaceRole = Qt::UserRole + 5;     // where in the file it is, kept over a rebuild
 		constexpr int kOfferRole = Qt::UserRole + 6;     // names the file has, offered for a value that may be any
+		constexpr int kLinesRole = Qt::UserRole + 7;     // the whole of a value over several lines
 
 		enum class Row { Element, Attribute, Text, Comment };
 
@@ -97,11 +101,15 @@ namespace xge
 
 		// A value the row's second column can be edited as. A true or false
 		// is a check box on the row itself; a value over several lines is
-		// left to the file (a text box would join its lines).
+		// edited in a box of its own, as a line would join its lines.
 		void makeEditable(QTreeWidgetItem* item, const SchemaValue& value, const std::string& current, const QStringList& offered = {})
 		{
-			if (current.find('\n') != std::string::npos) { return; }
 			item->setFlags(item->flags() | Qt::ItemIsEditable);
+			if (current.find('\n') != std::string::npos)
+			{
+				item->setData(0, kLinesRole, qtext(current).remove(QLatin1Char('\r')));
+				return;
+			}
 			if (!offered.isEmpty() && (value.kind == SchemaValue::Kind::Text || value.kind == SchemaValue::Kind::Name))
 			{
 				item->setData(0, kOfferRole, offered);
@@ -126,10 +134,12 @@ namespace xge
 		{
 		public:
 			using Commit = std::function<void(const QModelIndex&, const QString&)>;
+			using EditLines = std::function<void(const QModelIndex&)>;
 
-			ValueDelegate(Commit commitValue, QObject* parent) :
+			ValueDelegate(Commit commitValue, EditLines editLinesOf, QObject* parent) :
 				QStyledItemDelegate(parent),
-				commit(std::move(commitValue))
+				commit(std::move(commitValue)),
+				editLines(std::move(editLinesOf))
 			{
 			}
 
@@ -137,6 +147,11 @@ namespace xge
 			{
 				if (index.column() != 1) { return nullptr; }
 				const QModelIndex first = index.siblingAtColumn(0);
+				if (first.data(kLinesRole).isValid())
+				{
+					editLines(first);
+					return nullptr;
+				}
 				if (const QStringList offered = first.data(kOfferRole).toStringList(); !offered.isEmpty())
 				{
 					// Any value, with the names the file has to choose from.
@@ -219,6 +234,7 @@ namespace xge
 
 		private:
 			Commit commit;
+			EditLines editLines;
 		};
 	}
 
@@ -248,6 +264,13 @@ namespace xge
 				const int row = first.data(kRowRole).toInt();
 				const QString attribute = first.data(kAttributeRole).toString();
 				QTimer::singleShot(0, this, [this, node, row, attribute, value] { commit(node, row, attribute, value); });
+			},
+			[this](const QModelIndex& first)
+			{
+				const std::size_t node = first.data(kNodeRole).toULongLong();
+				const int row = first.data(kRowRole).toInt();
+				const QString whole = first.data(kLinesRole).toString();
+				QTimer::singleShot(0, this, [this, node, row, whole] { editLines(node, row, whole); });
 			}, tree));
 
 		// A double click on a name edits its value.
@@ -539,6 +562,29 @@ namespace xge
 		changed();
 	}
 
+	void FileTree::editLines(std::size_t node, int row, const QString& whole)
+	{
+		QDialog box(this);
+		box.setWindowTitle(static_cast<Row>(row) == Row::Comment ? tr("Comment") : tr("Value"));
+		auto* lines = new QPlainTextEdit(&box);
+		lines->setPlainText(whole);
+		lines->setLineWrapMode(QPlainTextEdit::NoWrap);
+		QFont fixed(QStringLiteral("monospace"));
+		fixed.setStyleHint(QFont::TypeWriter);
+		lines->setFont(fixed);
+		lines->setTabStopDistance(lines->fontMetrics().horizontalAdvance(QLatin1Char(' ')) * 4);
+		auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &box);
+		connect(buttons, &QDialogButtonBox::accepted, &box, &QDialog::accept);
+		connect(buttons, &QDialogButtonBox::rejected, &box, &QDialog::reject);
+		auto* layout = new QVBoxLayout(&box);
+		layout->addWidget(lines);
+		layout->addWidget(buttons);
+		box.resize(640, 420);
+		if (box.exec() != QDialog::Accepted) { return; }
+		const QString value = lines->toPlainText();
+		if (value != whole) { commit(node, row, QString{}, value); }
+	}
+
 	void FileTree::changed()
 	{
 		// A save among the texts dropped is no longer any of them.
@@ -709,6 +755,15 @@ namespace xge
 				});
 			menu.exec(tree->viewport()->mapToGlobal(point));
 			return;
+		}
+
+		// Any text may be made to run over several lines.
+		const auto kind = static_cast<SchemaValue::Kind>(item->data(0, kKindRole).toInt());
+		if ((item->flags() & Qt::ItemIsEditable) && (item->data(0, kLinesRole).isValid() || kind == SchemaValue::Kind::Text))
+		{
+			const QString whole = item->data(0, kLinesRole).isValid() ? item->data(0, kLinesRole).toString() : item->text(1);
+			menu.addAction(tr("Edit lines..."), this, [this, node, row, whole] { editLines(node, static_cast<int>(row), whole); });
+			menu.addSeparator();
 		}
 
 		const XmlText::Node& chosen = written.node(node);

@@ -110,6 +110,16 @@ TEST_CASE("XmlText text edits, on an open and a closed element", "[xmltext]")
 	CHECK_FALSE(noted.setText(comment, "a -- b"));
 	REQUIRE(noted.setText(comment, " new "));
 	CHECK(noted.text() == "<game><!-- new --><a/></game>");
+
+	// Lines, however given, end as the file's own do.
+	XmlText crlf("<game>\r\n  <!-- old -->\r\n</game>\r\n");
+	std::size_t note = 0;
+	for (const std::size_t inner : crlf.node(crlf.root()).children)
+	{
+		if (crlf.node(inner).kind == XmlText::Node::Kind::Comment) { note = inner; }
+	}
+	REQUIRE(crlf.setText(note, "\n    one\n    two\r\n  "));
+	CHECK(crlf.text() == "<game>\r\n  <!--\r\n    one\r\n    two\r\n  -->\r\n</game>\r\n");
 }
 
 TEST_CASE("XmlText inserts indented as the neighbours are", "[xmltext]")

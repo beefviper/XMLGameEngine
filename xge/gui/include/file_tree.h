@@ -90,6 +90,8 @@ namespace xge
 		// A row's new value written into the text: `row` says what the row
 		// is, `node` the node it edits, `attribute` the attribute if any.
 		void commit(std::size_t node, int row, const QString& attribute, const QString& value);
+		// A value over several lines, edited in a box of its own.
+		void editLines(std::size_t node, int row, const QString& whole);
 		void changed();
 		void goTo(std::size_t entry);
 

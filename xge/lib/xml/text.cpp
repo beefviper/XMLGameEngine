@@ -404,10 +404,18 @@ namespace xge
 		return false;
 	}
 
-	bool XmlText::setText(std::size_t element, const std::string& value)
+	bool XmlText::setText(std::size_t element, const std::string& given)
 	{
 		if (element >= all.size()) { return false; }
 		const Node& node = all[element];
+		// A value over several lines is written with the file's own line ends.
+		std::string value;
+		const std::string nl = newline();
+		for (const char c : given)
+		{
+			if (c == '\r') { continue; }
+			if (c == '\n') { value += nl; } else { value += c; }
+		}
 		switch (node.kind)
 		{
 		case Node::Kind::Text:
