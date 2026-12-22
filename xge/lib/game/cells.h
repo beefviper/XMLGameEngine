@@ -213,6 +213,9 @@ namespace xge
 		// the whole turn's dice; empty when none can move. False when the
 		// class walks no route.
 		bool routePlan(Name objClass, const Computer& computer, std::vector<std::pair<int, int>>& cells);
+		// How many cells the pieces of the class have still to go to their
+		// route's end, all added (a race's pip count); 0 for none on one.
+		int pipsOf(Name objClass);
 		// Pieces sharing a cell of several tiles, laid in its tiles from the
 		// end at the board's nearer edge (closer together when they are
 		// more than its tiles); at the end of every frame.

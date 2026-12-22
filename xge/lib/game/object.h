@@ -1837,6 +1837,9 @@ namespace xge
 			// since a piece came or went (`quiet`).
 			float repeats{};
 			float quiet{};
+			// Live: the cells its pieces have still to go along their route
+			// (a race's pip count), worked out as the turn passes.
+			float pips{};
 		};
 
 		// Drawn after everything with a smaller one; 0 keeps the file's order

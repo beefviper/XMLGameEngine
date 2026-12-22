@@ -105,7 +105,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 - **Steering** ([chase-and-paths](designs/24-chase-and-paths.md)): curved path legs.
 - **Platforms** ([platforming](designs/23-platforming.md)): air control; Scaffold's tyres choosing ladders by where the builder is, not by luck.
 - **Cells** ([groups](designs/06-groups.md#cells)): gliding between cells; Quadfall hold, lock delay, drop shadow, row scoring; Bead Drop chain scoring.
-- **Board games** ([board-games](designs/26-board-games.md)): draws in the board games besides Checkers, if they want them; Backgammon's computer doubling and looking a roll deeper; Halma.
+- **Board games** ([board-games](designs/26-board-games.md)): draws in the board games besides Checkers, if they want them; Backgammon's computer looking a roll deeper, and judging the cube beyond the race; Halma.
 - **Cards** ([cards](designs/27-cards.md)): `<picked>` and `<starts>` in more forms; a trick following any variable; named values in rows. Dropped by the author as other forms of a game, not missing rules: Blackjack's shoe; Hold'em with more players, side pots or no limit; Hearts' passing all at once; TriPeaks and Golf (new games, not rules).
 - **Rewind** (the author): play run backward a step at a time, beside `<undo />`. `<undo />` keeps a step for each press that changed the game (only the objects that changed, a few kilobytes a move); a rewind needs a step for every frame of an action game, so it wants a cheaper record (changes only, a ring of the last seconds) and a word for how far back.
 - **Pictures** ([pictures](designs/30-pictures.md), [animation-and-looks](designs/31-animation-and-looks.md)): decals, a hole the shape of a bitmap, pixels turned with a picture for touching.

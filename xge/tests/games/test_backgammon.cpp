@@ -348,6 +348,58 @@ TEST_CASE("backgammon: the cube doubled and taken, then doubled and dropped", "[
 	REQUIRE(play.get("score").variable.at("white") == 2);
 }
 
+TEST_CASE("backgammon: each side's live pips is what its checkers have still to go", "[backgammon]")
+{
+	Board play(true);
+	CHECK(play.game.turnsOf(play.get("redside")).pips == 167.0f);
+	CHECK(play.game.turnsOf(play.get("whiteside")).pips == 167.0f);
+	play.roll({ 3, 1 });
+	play.move(redPoint(17), redPoint(20));
+	play.move(redPoint(19), redPoint(20));
+	REQUIRE(play.turnOf("whiteside"));
+	CHECK(play.game.turnsOf(play.get("redside")).pips == 163.0f);
+}
+
+TEST_CASE("backgammon: the computer doubles when well ahead in the race, and red may take", "[backgammon][cube]")
+{
+	Board play(true);
+	play.arrange("white", std::vector<Cell>(15, whitePoint(22)), kWhiteTray);
+	play.arrange("red", std::vector<Cell>(15, redPoint(5)), kRedTray);
+	play.roll({ 1, 2 });
+	play.move(redPoint(5), redPoint(6));
+	play.move(redPoint(5), redPoint(7));
+	REQUIRE(play.turnOf("whiteside"));
+	for (int i = 0; i < 600 && play.state() == "playing"; ++i) { play.frames(1); }
+	REQUIRE(play.state() == "offered");
+	play.tap(KeyCode::Y);
+	play.frames(1);
+	REQUIRE(play.state() == "playing");
+	CHECK(play.get("cube").variable.at("value") == 2);
+	CHECK(play.get("cube").variable.at("owner") == 1);
+	// Then it plays its turn.
+	for (int i = 0; i < 1200 && !play.turnOf("redside"); ++i) { play.frames(1); }
+	CHECK(play.turnOf("redside"));
+}
+
+TEST_CASE("backgammon: the computer drops a double when far behind in the race", "[backgammon][cube]")
+{
+	Board play(true);
+	play.arrange("red", std::vector<Cell>(15, redPoint(22)), kRedTray);
+	play.arrange("white", std::vector<Cell>(15, whitePoint(5)), kWhiteTray);
+	play.roll({ 1, 2 });
+	play.move(redPoint(22), redPoint(23));
+	play.move(redPoint(22), redPoint(24));
+	REQUIRE(play.turnOf("whiteside"));
+	for (int i = 0; i < 1200 && !play.turnOf("redside"); ++i) { play.frames(1); }
+	REQUIRE(play.turnOf("redside"));
+	REQUIRE(play.state() == "playing");
+	play.tap(KeyCode::C);
+	for (int i = 0; i < 120 && play.state() != "over"; ++i) { play.frames(1); }
+	CHECK(play.state() == "over");
+	CHECK(play.get("match").variable.at("winner") == 0); // red's
+	CHECK(play.get("score").variable.at("red") == 1);
+}
+
 TEST_CASE("backgammon: the computer plays white's turn, rolling, moving and passing it back", "[backgammon]")
 {
 	Board play(true);

@@ -49,7 +49,9 @@
     white. For pieces along a route it weighs every way to play the dice
     by its strategy's measures: the race, the points it makes, and the
     risk to each lone checker from red's rolls. With nothing to move it presses Space: it rolls, or
-    passes. It never doubles, and takes every double offered.
+    passes. Its cube is the race: the live number `pips` on each side (the
+    cells its checkers have still to go) says when it doubles, ahead by a
+    tenth, and when it drops one offered, behind by more than a sixth.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
@@ -214,6 +216,30 @@
                 </value>
               </multiply>
             </variable>
+            <!-- the computer's cube, by the race (the live pips each side has still to go):
+                 white doubles on its turn, when it may, ahead by a tenth of its own count -->
+            <variable name="whitedoubles" update="live">
+              <multiply>
+                <value>cube.yours</value>
+                <value>whiteside.turn</value>
+                <value><compare><value><subtract><value>redside.pips</value><value><multiply><value>whiteside.pips</value><value>1.1</value></multiply></value></subtract></value><atleast>0</atleast></compare></value>
+              </multiply>
+            </variable>
+            <!-- and thinks of its move once it does not -->
+            <variable name="whitethinks" update="live">
+              <multiply>
+                <value>whiteside.turn</value>
+                <value><subtract><value>1</value><value>cube.whitedoubles</value></subtract></value>
+              </multiply>
+            </variable>
+            <!-- offered a double on red's turn, it drops when behind by more than a sixth of red's count, else takes -->
+            <variable name="whitedrops" update="live">
+              <multiply>
+                <value>redside.turn</value>
+                <value><compare><value><subtract><value>whiteside.pips</value><value><multiply><value>redside.pips</value><value>1.17</value></multiply></value></subtract></value><above>0</above></compare></value>
+              </multiply>
+            </variable>
+            <variable name="whitetakes" update="live"><subtract><value>redside.turn</value><value>cube.whitedrops</value></subtract></variable>
           </variables>
         </object>
 
@@ -497,7 +523,8 @@
       </conditions>
       <!-- the computer plays white -->
       <computer seat="2">
-        <condition object="whiteside" variable="turn"><equal>1</equal>
+        <condition object="cube" variable="whitedoubles"><equal>1</equal><hold button="c" /></condition>
+        <condition object="cube" variable="whitethinks"><equal>1</equal>
           <think object="cursor" button="space" computer="white" />
         </condition>
         <!-- the first side too, when no one has its seat (0 on the title, to watch) -->
@@ -536,9 +563,12 @@
         </input>
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
-      <!-- the computer takes every double -->
+      <!-- the computer takes a double unless it is well behind in the race -->
       <computer seat="2">
-        <condition object="whiteside" variable="turn"><equal>0</equal><hold button="y" /></condition>
+        <condition object="cube" variable="whitetakes"><equal>1</equal><hold button="y" /></condition>
+        <condition object="cube" variable="whitedrops"><equal>1</equal><hold button="n" /></condition>
+        <!-- red's, when no one has its seat: it takes every double -->
+        <condition object="whiteside" variable="turn"><above>redside.person</above><hold button="y" /></condition>
       </computer>
     </state>
     <state name="paused">

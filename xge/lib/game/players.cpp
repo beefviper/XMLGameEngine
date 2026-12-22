@@ -61,6 +61,7 @@ namespace xge
 			{
 				turns->repeats = 0.0f;
 				turns->quiet = 0.0f;
+				turns->pips = turns->ownsClass.empty() ? 0.0f : static_cast<float>(game.cellMaps().pipsOf(turns->ownsClass));
 			}
 		}
 	}
@@ -90,6 +91,7 @@ namespace xge
 			{
 				turns->repeats = static_cast<float>(repeats);
 				turns->quiet = static_cast<float>(group.quiet);
+				if (!turns->ownsClass.empty()) { turns->pips = static_cast<float>(game.cellMaps().pipsOf(turns->ownsClass)); }
 			}
 		}
 	}

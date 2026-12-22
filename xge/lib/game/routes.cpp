@@ -310,6 +310,24 @@ namespace xge
 		return true;
 	}
 
+	int CellMaps::pipsOf(Name objClass)
+	{
+		int pips = 0;
+		for (Object& object : game.getCurrentObjects())
+		{
+			// Counted before its state shows too (the players start on the title).
+			const Object::MoveSet* set = object.objClass == objClass && object.onCells && object.exists ? moveSetOf(object) : nullptr;
+			if (!set || set->route.cells.empty()) { continue; }
+			const auto& cells = set->route.cells;
+			const auto cell = std::find_if(cells.begin(), cells.end(), [&](const Object::Route::Cell& each)
+				{
+					return each.column == whole(game.place(object).column) && each.row == whole(game.place(object).row);
+				});
+			if (cell != cells.end()) { pips += static_cast<int>(cells.end() - cell) - 1; }
+		}
+		return pips;
+	}
+
 	std::vector<CellMaps::PieceMoveTo> CellMaps::routeMoves(Object& piece)
 	{
 		std::vector<PieceMoveTo> found;

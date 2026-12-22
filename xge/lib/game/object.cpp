@@ -525,6 +525,14 @@ namespace xge
 			none = 0.0f;
 			return none;
 		}
+		float& pipsNumber(Parts& parts, Object& object)
+		{
+			if (Object::Turns* turns = parts.turns.find(object.id)) { return turns->pips; }
+			thread_local float none;
+			none = 0.0f;
+			return none;
+		}
+
 		float& repeatsNumber(Parts& parts, Object& object)
 		{
 			if (Object::Turns* turns = parts.turns.find(object.id)) { return turns->repeats; }
@@ -591,6 +599,7 @@ namespace xge
 			{ "supply", [](Parts& p, Object& o) -> float& { return supplyNumber(p, o); }, true, takesTurns },
 			{ "repeats", [](Parts& p, Object& o) -> float& { return repeatsNumber(p, o); }, true, takesTurns },
 			{ "quiet", [](Parts& p, Object& o) -> float& { return quietNumber(p, o); }, true, takesTurns },
+			{ "pips", [](Parts& p, Object& o) -> float& { return pipsNumber(p, o); }, true, takesTurns },
 			{ "taking", [](Parts& p, Object& o) -> float& { return takingNumber(p, o); }, false, isPicker },
 			{ "cards", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::itemCount); }, true, isHolder },
 			{ "held", [](Parts& p, Object& o) -> float& { return holderNumber(p, o, &Holder::itemCount); }, true, isHolder },

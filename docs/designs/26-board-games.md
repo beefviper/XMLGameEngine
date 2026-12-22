@@ -51,6 +51,7 @@ Turn games on cells. Maps of cells already knew which piece is where; missing we
 - **Dice are items** ([cards](27-cards.md)): `<steps holder into>` reads their worths and plays one per move, so doubles are simply four dice in the holder.
 - **Rules built in, as forced jumps are:** a piece at the start comes in first; bearing off waits for `<home>`; a turn uses as many dice as it can (the biggest when only one fits), found by searching the orders of the dice; a lone piece of a `<hit>` class is sent to its start, two close the point. Each is a rule the engine must know before it refuses a press, so it cannot be a condition.
 - **Live `along`** gives the win, the gammon and the backgammon as ordinary class conditions, with no counting word.
+- **The cube is the file's, by live `pips`** on each side's member (what its checkers have still to go). Looked at: doubling as a measure in the route plan; but when to double is a rule of thumb a player says, not a search, so the file says it with live variables, as the dice and cards computers do: ahead by a tenth doubles, behind by a sixth drops.
 - Left as the game's own: whose turn, rolling (a `<set>` of `<random>`), passing when stuck, the cube (variables and a state).
 
 ## Hexagons and chains

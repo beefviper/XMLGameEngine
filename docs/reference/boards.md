@@ -133,6 +133,7 @@ Backgammon's checkers race round the board by the dice rather than step by offse
 - **`<hit class>`**: landing on a lone piece of that class sends it to the start of its own route. Two or more of them close the cell. Any other piece closes it too.
 - **`<start>`** is the first cell: a piece hit waits there, and one waiting moves before any other of its class.
 - **`<end>`** is the last: a piece goes there (borne off) only once every piece of its class is within `<home>` cells of it, and further than it needs only from the furthest back.
+- **Live number `pips`** on a [players](states.md#players-as-a-group) member that `<owns>` the class: the cells its pieces have still to go to their route's end, added up (167 at backgammon's start), counted as the turn passes. Backgammon's computer doubles ahead by a tenth and drops behind by a sixth.
 - **Live number `along`**: how far a piece is along its route, 0 at the start, -1 off it. `class="red" variable="along" total="lowest"` reaching the end is a side all borne off.
 - `<place />` makes the move ending in the picker's cell; the end cell takes any die that may bear the piece off there, the smallest first.
 
