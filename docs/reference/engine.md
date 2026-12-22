@@ -107,7 +107,7 @@ xvfb-run -a output/Debug/xgetest "[window]"   # opens every window backend (no x
 | `xgelib` | the engine (`xge/lib/`), static by default (`-DXGE_BUILD_SHARED=ON` for shared) |
 | `xgecli`, `xgegui` | the programs (`xge/cli/`, `xge/gui/`; the second only when Qt 6 is found) |
 | `xgetest` | the tests. It holds hidden long ones (`[.long]`: every game played 20,000 frames on random keys from two seeds, every game damaged 40 ways, every game's demo played back on its own steps and on uneven ones, every game loaded by each XML library and compared across them, the light schema checker against Xerces on every game changed seven ways, the whole-game playthroughs, load and frame times, frame pace by the clock) that an ordinary run skips. They are not in the ordinary `ctest`: `build/long` holds them, a test per game for the every-game cases (`xge_ctest_folder` in `scripts/cmake/tests.cmake`). On a multi-config generator (Visual Studio) add `-C Debug` |
-| `xgedata` | copies `games/` beside the programs |
+| `xgedata` | copies `games/` beside the programs, and deletes a copied game the repository no longer has (`scripts/cmake/prune_games.cmake`) |
 
 `output/<config>/` holds the programs, `games/` and `libraries/`.
 
