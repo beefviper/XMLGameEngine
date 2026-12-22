@@ -12,8 +12,13 @@
 
   A and D or the arrows move the shape (held, it steps once, waits, then
   slides along); W, Up, E or X turns it clockwise, Q the other way; S or
-  Down drops it faster while held, and Space drops it all the way. Pause
-  pauses; 1 starts, Space plays again.
+  Down drops it faster while held, and Space drops it all the way. C puts
+  the shape by in the hold, or swaps it with the one there, once a shape.
+  Pause pauses; 1 starts, Space plays again.
+
+  A shape that comes to rest can still be moved or turned until it would
+  fall again and cannot: then it settles. Rows cleared at once count more:
+  100, 300, 600 and 1000 for one to four, times the level.
 
   How it is written:
   * The well is a <map> with no rows of its own: <columns> and <rows> say
@@ -36,6 +41,18 @@
     shuffles again.
   * If the next shape cannot come in, the send is refused and the rest of
     the action is not done, so status.over is left at 1: game over.
+  * Settling waits a fall: the first fall refused only marks the shape
+    resting, a move or turn made unmarks it, and the next refused fall
+    settles it (Space's drop marks it first, so it settles at once).
+  * Bringing the next shape in is the well's own action, triggered by the
+    shape as it settles or goes to the hold: a settled shape is gone.
+  * The hold is a third map of cells, a shape there only shown, like the
+    tray's. A swap puts the falling shape aside on a fourth, unseen map,
+    brings the held one in, and puts the one aside in the hold.
+  * Each row cleared counts status.cleared up, and the score adds 100
+    times that times the level, so rows at once count more and more.
+  * The drop shadow is the well's <marks>: a copy of "ghost" in each cell
+    the falling shape would land in, on a map of their own beneath.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
@@ -78,7 +95,7 @@
           <sprite><text style="help" /></sprite>
           <position><x><centered /></x><y><centered><offset>-20</offset></centered></y></position>
           <row number="1"><sprite><text><content>a and d or the arrows move, w or e turns, q turns back</content></text></sprite></row>
-          <row number="2"><sprite><text><content>s or down drops faster, spacebar drops at once, pause key pauses</content></text></sprite></row>
+          <row number="2"><sprite><text><content>s or down drops faster, spacebar drops at once, c holds</content></text></sprite></row>
         </group>
         <object name="start">
           <sprite><text style="prompt"><content>1 to start</content></text></sprite>
@@ -102,6 +119,9 @@
             <variable name="next">8</variable>
             <variable name="gravity">0.9</variable>
             <variable name="over">0</variable>
+            <variable name="cleared">0</variable>
+            <variable name="holding">0</variable>
+            <variable name="swapped">0</variable>
           </variables>
         </object>
         <object name="frame">
@@ -121,6 +141,26 @@
         <object name="well">
           <sprite><rectangle><width><multiply><value>12</value><value>cell</value></multiply></width><height><multiply><value>18</value><value>cell</value></multiply></height><color>darkgrey</color></rectangle></sprite>
           <position><x>left</x><y>top</y></position>
+          <!-- the drop shadow -->
+          <marks>
+            <landing object="ghost" class="falling" />
+          </marks>
+          <actions>
+            <!-- the next shape in from the tray, and another into the tray -->
+            <action name="next">
+              <set variable="status.over">1</set>
+              <send object="pieces" from="next" into="board"><column>5</column><row>1</row></send>
+              <spawn object="pieces" into="next"><member>bag.top.shape</member></spawn>
+              <send from="bag" into="used">1</send>
+              <!-- the bag empty: all seven back in, shuffled -->
+              <condition object="bag" variable="held">
+                <equal>0</equal>
+                <send from="used" into="bag"><all /></send>
+                <order group="bag"><random /></order>
+              </condition>
+              <set variable="status.over">0</set>
+            </action>
+          </actions>
         </object>
         <object name="scorelabel">
           <sprite><text style="label"><content>SCORE</content></text></sprite>
@@ -132,23 +172,55 @@
         </object>
         <object name="lineslabel">
           <sprite><text style="label"><content>ROWS</content></text></sprite>
-          <position><x>panel</x><y><add><value>top</value><value>110</value></add></y></position>
+          <position><x>panel</x><y><add><value>top</value><value>90</value></add></y></position>
         </object>
         <object name="lines">
           <sprite><text style="hud"><number>status.lines</number></text></sprite>
-          <position><x>panel</x><y><add><value>top</value><value>140</value></add></y></position>
+          <position><x>panel</x><y><add><value>top</value><value>120</value></add></y></position>
         </object>
         <object name="levellabel">
           <sprite><text style="label"><content>LEVEL</content></text></sprite>
-          <position><x>panel</x><y><add><value>top</value><value>220</value></add></y></position>
+          <position><x>panel</x><y><add><value>top</value><value>180</value></add></y></position>
         </object>
         <object name="level">
           <sprite><text style="hud"><number>status.level</number></text></sprite>
-          <position><x>panel</x><y><add><value>top</value><value>250</value></add></y></position>
+          <position><x>panel</x><y><add><value>top</value><value>210</value></add></y></position>
+        </object>
+        <object name="holdlabel">
+          <sprite><text style="label"><content>HOLD</content></text></sprite>
+          <position><x>panel</x><y><add><value>top</value><value>400</value></add></y></position>
+        </object>
+        <object name="holdbox">
+          <sprite><rectangle><width>
+            <add>
+              <value><multiply><value>4</value><value>cell</value></multiply></value>
+              <value>16</value>
+            </add>
+          </width><height>
+            <add>
+              <value><multiply><value>4</value><value>cell</value></multiply></value>
+              <value>16</value>
+            </add>
+          </height><color>lightgrey</color></rectangle></sprite>
+          <position><x><subtract><value>panel</value><value>8</value></subtract></x><y><add><value>top</value><value>432</value></add></y></position>
+        </object>
+        <object name="holdwell">
+          <sprite><rectangle><width>
+            <add>
+              <value><multiply><value>4</value><value>cell</value></multiply></value>
+              <value>8</value>
+            </add>
+          </width><height>
+            <add>
+              <value><multiply><value>4</value><value>cell</value></multiply></value>
+              <value>8</value>
+            </add>
+          </height><color>darkgrey</color></rectangle></sprite>
+          <position><x><subtract><value>panel</value><value>4</value></subtract></x><y><add><value>top</value><value>436</value></add></y></position>
         </object>
         <object name="nextlabel">
           <sprite><text style="label"><content>TRAY</content></text></sprite>
-          <position><x>panel</x><y><add><value>top</value><value>330</value></add></y></position>
+          <position><x>panel</x><y><add><value>top</value><value>270</value></add></y></position>
         </object>
         <object name="nextbox">
           <sprite><rectangle><width>
@@ -162,7 +234,7 @@
               <value>16</value>
             </add>
           </height><color>lightgrey</color></rectangle></sprite>
-          <position><x><subtract><value>panel</value><value>8</value></subtract></x><y><add><value>top</value><value>362</value></add></y></position>
+          <position><x><subtract><value>panel</value><value>8</value></subtract></x><y><add><value>top</value><value>302</value></add></y></position>
         </object>
         <object name="nextwell">
           <sprite><rectangle><width>
@@ -176,7 +248,7 @@
               <value>8</value>
             </add>
           </height><color>darkgrey</color></rectangle></sprite>
-          <position><x><subtract><value>panel</value><value>4</value></subtract></x><y><add><value>top</value><value>366</value></add></y></position>
+          <position><x><subtract><value>panel</value><value>4</value></subtract></x><y><add><value>top</value><value>306</value></add></y></position>
         </object>
 
         <!-- the bag of seven: a token for each shape, in the order of the
@@ -201,10 +273,38 @@
         <!-- the next shape waits here, only shown, until it is sent to the well -->
         <map name="next">
           <tile><width>cell</width><height>cell</height></tile>
-          <position><x>panel</x><y><add><value>top</value><value>370</value></add></y></position>
+          <position><x>panel</x><y><add><value>top</value><value>310</value></add></y></position>
           <columns>4</columns>
           <rows>2</rows>
           <cells />
+        </map>
+
+        <!-- the held shape, only shown, and a place to put one aside in a swap -->
+        <map name="hold">
+          <tile><width>cell</width><height>cell</height></tile>
+          <position><x>panel</x><y><add><value>top</value><value>440</value></add></y></position>
+          <columns>4</columns>
+          <rows>4</rows>
+          <cells />
+        </map>
+        <map name="aside">
+          <tile><width>cell</width><height>cell</height></tile>
+          <position><x>-400</x><y>0</y></position>
+          <columns>4</columns>
+          <rows>4</rows>
+          <cells />
+        </map>
+
+        <!-- the drop shadow, beneath the well's pebbles -->
+        <map name="shadows">
+          <tile><width>cell</width><height>cell</height></tile>
+          <position><x>left</x><y>top</y></position>
+          <columns>12</columns>
+          <rows>18</rows>
+          <cells />
+          <object name="ghost">
+            <sprite><circle><radius><subtract><value><divide><value>cell</value><value>2</value></divide></value><value>6</value></subtract></radius><color>grey</color></circle></sprite>
+          </object>
         </map>
 
         <!-- the well: twelve cells across, eighteen down -->
@@ -235,28 +335,59 @@
               <collision edge="bottom"><trigger action="land" /></collision>
             </collisions>
             <actions>
-              <action name="left"><move direction="left">12<wait>0.2</wait></move></action>
-              <action name="right"><move direction="right">12<wait>0.2</wait></move></action>
+              <!-- a move or turn made: resting no more -->
+              <action name="left"><move direction="left">12<wait>0.2</wait></move><set who="self" variable="resting">0</set></action>
+              <action name="right"><move direction="right">12<wait>0.2</wait></move><set who="self" variable="resting">0</set></action>
               <action name="faster"><move direction="down">20</move></action>
-              <action name="drop"><slide direction="down" /></action>
-              <action name="clockwise"><turn direction="clockwise" /><play sound="turn" /></action>
-              <action name="counter"><turn direction="counterclockwise" /><play sound="turn" /></action>
+              <action name="drop"><slide direction="down" /><set who="self" variable="resting">1</set><hop direction="down" /></action>
+              <action name="clockwise"><turn direction="clockwise" /><set who="self" variable="resting">0</set><play sound="turn" /></action>
+              <action name="counter"><turn direction="counterclockwise" /><set who="self" variable="resting">0</set><play sound="turn" /></action>
+              <!-- the first fall refused: resting; the next: it settles -->
               <action name="land">
-                <settle />
-                <play sound="land" />
-                <set variable="status.over">1</set>
-                <send object="pieces" from="next" into="board"><column>5</column><row>1</row></send>
-                <spawn object="pieces" into="next"><member>bag.top.shape</member></spawn>
-                <send from="bag" into="used">1</send>
-                <!-- the bag empty: all seven back in, shuffled -->
-                <condition object="bag" variable="held">
-                  <equal>0</equal>
-                  <send from="used" into="bag"><all /></send>
-                  <order group="bag"><random /></order>
+                <condition>
+                  <condition variable="resting">
+                    <equal>0</equal>
+                    <set who="self" variable="resting">1</set>
+                  </condition>
+                  <otherwise>
+                    <set variable="status.cleared">0</set>
+                    <settle />
+                    <play sound="land" />
+                    <set variable="status.swapped">0</set>
+                    <trigger object="well" action="next" />
+                  </otherwise>
                 </condition>
-                <set variable="status.over">0</set>
+              </action>
+              <!-- once a shape: into the hold, or swapped with the one there -->
+              <action name="hold">
+                <condition>
+                  <condition object="status" variable="swapped">
+                    <equal>1</equal>
+                  </condition>
+                  <condition object="status" variable="holding">
+                    <equal>0</equal>
+                    <send object="pieces" from="board" into="hold"><column>1</column><row>1</row></send>
+                    <set who="self" variable="resting">0</set>
+                    <set variable="status.swapped">1</set>
+                    <set variable="status.holding">1</set>
+                    <trigger object="well" action="next" />
+                  </condition>
+                  <otherwise>
+                    <send object="pieces" from="board" into="aside"><column>1</column><row>1</row></send>
+                    <set who="self" variable="resting">0</set>
+                    <set variable="status.swapped">1</set>
+                    <set variable="status.over">1</set>
+                    <send object="pieces" from="hold" into="board"><column>5</column><row>1</row></send>
+                    <set variable="status.over">0</set>
+                    <send object="pieces" from="aside" into="hold"><column>1</column><row>1</row></send>
+                    <play sound="turn" />
+                  </otherwise>
+                </condition>
               </action>
             </actions>
+            <variables>
+              <variable name="resting">0</variable>
+            </variables>
             <timers>
               <timer><every>status.gravity</every><hop direction="down" /></timer>
             </timers>
@@ -317,7 +448,14 @@
               <clear />
               <collapse />
               <inc variable="status.lines" />
-              <inc variable="status.score"><multiply><value>120</value><value>status.level</value></multiply></inc>
+              <inc variable="status.cleared" />
+              <inc variable="status.score">
+                <multiply>
+                  <value>100</value>
+                  <value>status.cleared</value>
+                  <value>status.level</value>
+                </multiply>
+              </inc>
               <play sound="row" />
             </full>
           </checks>
@@ -335,6 +473,7 @@
         <input><button>w</button><button>up</button><button>e</button><button>x</button><button>pad1.a</button><trigger object="pieces" action="clockwise" /></input>
         <input><button>q</button><button>pad1.b</button><trigger object="pieces" action="counter" /></input>
         <input><button>space</button><button>pad1.y</button><trigger object="pieces" action="drop" /></input>
+        <input><button>c</button><button>pad1.x</button><trigger object="pieces" action="hold" /></input>
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>

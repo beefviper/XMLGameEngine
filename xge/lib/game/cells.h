@@ -67,6 +67,8 @@ namespace xge
 		bool stepCells(Object& mover, int across, int down);
 		// That way a cell at a time until the next is refused (which
 		// touches), all at once.
+		// The cells a shape would fill if it fell as far as it can.
+		std::vector<std::pair<int, int>> landingOf(Object& shape);
 		void slideCells(Object& mover, Direction way);
 		// A shape a quarter turn about the middle of its square, trying the
 		// standard kicks when it does not fit where it is; false (and no

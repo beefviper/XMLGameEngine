@@ -53,7 +53,8 @@ namespace
 		std::set<std::pair<int, int>> cells;
 		for (const Object& object : game.getCurrentObjects())
 		{
-			if (object.exists && object.onCells && object.isCopy() && !game.isShape(object) && game.cellPart(object).shapeOwner.empty())
+			if (object.exists && object.onCells && object.isCopy() && !game.isShape(object) && game.cellPart(object).shapeOwner.empty()
+				&& game.mapOf(object).name.str().find("shadows") == std::string::npos)
 			{
 				cells.insert({ static_cast<int>(game.place(object).column), static_cast<int>(game.place(object).row) });
 			}
@@ -308,6 +309,92 @@ TEST_CASE("Quadfall plays: a shape comes in, falls, lands and the next comes", "
 	CHECK(loose(play.game).size() == 4);
 	for (const auto& [column, row] : loose(play.game)) { CHECK(row >= 17); }
 	CHECK(play.get("playing.status").variable.at("over") == 0.0f);
+}
+
+TEST_CASE("Quadfall's shape settles only at the second fall it cannot make, and a move between starts that over", "[cells][quadfall]")
+{
+	Played play("descriptions/quadfall.xml");
+	play.tap(KeyCode::Num1);
+	play.frames(2);
+	Object* shape = falling(play.game);
+	REQUIRE(shape);
+	const std::string name = shape->name;
+	// Down to the floor by its own falls: the first refused only marks it.
+	for (int i = 0; i < 1200 && falling(play.game)->variable.at("resting") == 0.0f; ++i) { play.frames(1); }
+	REQUIRE(falling(play.game));
+	REQUIRE(falling(play.game)->name == name);
+	const auto waitFor = [&](auto done) { for (int i = 0; i < 70 && !done(); ++i) { play.frames(1); } };
+	falling(play.game)->variable.at("resting") = 0.0f;
+	waitFor([&] { return falling(play.game)->variable.at("resting") == 1.0f; });
+	REQUIRE(falling(play.game));
+	CHECK(falling(play.game)->name == name);
+	CHECK(falling(play.game)->variable.at("resting") == 1.0f);
+	// A move unmarks it, so the next refused fall marks it again.
+	play.tap(KeyCode::A);
+	play.frames(1);
+	CHECK(falling(play.game)->variable.at("resting") == 0.0f);
+	waitFor([&] { return falling(play.game)->variable.at("resting") == 1.0f; });
+	CHECK(falling(play.game)->name == name);
+	// And the one after settles it: the next shape is in.
+	waitFor([&] { return falling(play.game)->name != name; });
+	CHECK(falling(play.game)->name != name);
+}
+
+TEST_CASE("Quadfall's hold keeps a shape and swaps it back, once a shape", "[cells][quadfall]")
+{
+	Played play("descriptions/quadfall.xml");
+	play.tap(KeyCode::Num1);
+	play.frames(2);
+	const std::string first = falling(play.game)->name;
+	play.tap(KeyCode::C);
+	play.frames(2);
+	REQUIRE(falling(play.game));
+	const std::string second = falling(play.game)->name;
+	CHECK(second != first);
+	CHECK(play.game.mapOf(play.game.object(first)).name == "playing.hold");
+
+	// Once a shape: a second C does nothing.
+	play.tap(KeyCode::C);
+	play.frames(2);
+	CHECK(falling(play.game)->name == second);
+
+	// Dropped, the next shape may swap: the first comes back at column 5.
+	play.tap(KeyCode::Space);
+	play.frames(2);
+	const std::string third = falling(play.game)->name;
+	play.tap(KeyCode::C);
+	play.frames(2);
+	REQUIRE(falling(play.game));
+	CHECK(falling(play.game)->name == first);
+	CHECK(play.game.mapOf(play.game.object(third)).name == "playing.hold");
+	CHECK(play.get("playing.status").variable.at("over") == 0.0f);
+}
+
+TEST_CASE("Quadfall's drop shadow marks the cells the shape would land in", "[cells][quadfall]")
+{
+	Played play("descriptions/quadfall.xml");
+	play.tap(KeyCode::Num1);
+	play.frames(2);
+	const auto shadow = [&]
+	{
+		std::set<std::pair<int, int>> cells;
+		for (const Object& object : play.game.getCurrentObjects())
+		{
+			if (object.exists && object.isCopy() && object.onCells && play.game.mapOf(object).name == "playing.shadows")
+			{
+				cells.insert({ static_cast<int>(play.game.place(object).column), static_cast<int>(play.game.place(object).row) });
+			}
+		}
+		return cells;
+	};
+	REQUIRE(shadow().size() == 4);
+	const auto marked = shadow();
+	// Where it lands is where the shadow was.
+	play.tap(KeyCode::Space);
+	play.frames(2);
+	CHECK(loose(play.game) == marked);
+	CHECK(shadow().size() == 4);
+	CHECK(shadow() != marked);
 }
 
 TEST_CASE("Quadfall deals from a bag of seven: every seven shapes are the seven, and an empty bag is shuffled again", "[cells][quadfall][holders]")

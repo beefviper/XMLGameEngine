@@ -88,6 +88,12 @@ A hop with `<onto>` goes to the nearest cell holding one of those classes: left 
 </marks>
 ```
 
+A `<landing>` mark needs no picker or board: on any object, it marks the cells each shape of `class=` would fill if it fell as far as it can, Quadfall's drop shadow:
+
+```xml
+<marks><landing object="ghost" class="falling" /></marks>
+```
+
 - `sprite=` shows them only while the picker has that look; none, always.
 - `variable=` on a mark shows it only while that variable is not 0, so a title screen can toggle it.
 - Put the marks on a map of their own so they block nothing.

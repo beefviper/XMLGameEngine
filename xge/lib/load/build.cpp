@@ -586,7 +586,8 @@ namespace xge
 			{
 				Object::Mark mark;
 				mark.kind = written.kind == "held" ? Object::Mark::Kind::Held : written.kind == "moves" ? Object::Mark::Kind::Moves
-					: written.kind == "movable" ? Object::Mark::Kind::Movable : written.kind == "put" ? Object::Mark::Kind::Put : Object::Mark::Kind::Last;
+					: written.kind == "movable" ? Object::Mark::Kind::Movable : written.kind == "put" ? Object::Mark::Kind::Put
+					: written.kind == "landing" ? Object::Mark::Kind::Landing : Object::Mark::Kind::Last;
 				mark.object = written.object;
 				mark.objClass = written.objClass;
 				mark.variable = written.variable;

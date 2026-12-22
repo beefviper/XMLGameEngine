@@ -574,6 +574,27 @@ namespace xge
 		return putOnCells(made, free[pick].first, free[pick].second);
 	}
 
+	std::vector<std::pair<int, int>> CellMaps::landingOf(Object& shape)
+	{
+		const std::vector<Object*> cells = cellsOf(shape);
+		const Object::MapPlace& map = game.mapOf(shape);
+		const auto free = [&](int down)
+		{
+			for (Object* cell : cells)
+			{
+				const int column = whole(game.place(*cell).column);
+				const int row = whole(game.place(*cell).row) + down;
+				if (!map.isCell(column, row) || cellHolder(map.name, column, row, cells)) { return false; }
+			}
+			return true;
+		};
+		int down = 0;
+		while (down < map.rows && free(down + 1)) { ++down; }
+		std::vector<std::pair<int, int>> landing;
+		for (Object* cell : cells) { landing.emplace_back(whole(game.place(*cell).column), whole(game.place(*cell).row) + down); }
+		return landing;
+	}
+
 	void CellMaps::slideCells(Object& mover, Direction way)
 	{
 		const Vector2f step = stepToward(way, 1.0f);
@@ -1910,6 +1931,13 @@ namespace xge
 							{
 								const CellsStill still(*this);
 								for (const auto& [column, row] : putCells(*kind)) { want.push_back({ mark.object, column, row }); }
+							}
+							break;
+						case Object::Mark::Kind::Landing:
+							for (Object& shape : game.getCurrentObjects())
+							{
+								if (shape.objClass != markClass || !shape.onCells || !game.isShown(shape) || game.awayFromHome(shape)) { continue; }
+								for (const auto& [column, row] : landingOf(shape)) { want.push_back({ mark.object, column, row }); }
 							}
 							break;
 						case Object::Mark::Kind::Last:

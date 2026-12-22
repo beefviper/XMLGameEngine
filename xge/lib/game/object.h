@@ -1790,7 +1790,7 @@ namespace xge
 		// Game::showMarks), made again only when what is marked changes.
 		struct Mark
 		{
-			enum class Kind { Held, Moves, Movable, Put, Last };
+			enum class Kind { Held, Moves, Movable, Put, Last, Landing };
 			Kind kind{ Kind::Held };
 			Name object;
 			Name objClass;
