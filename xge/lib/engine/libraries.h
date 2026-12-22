@@ -11,7 +11,8 @@
 namespace xge
 {
 	// A library this build of the engine is made with: what it is called,
-	// its version as its own headers give it, where it lives, and what the
+	// its version as its own headers give it (empty for one that comes
+	// with the system and gives none), where it lives, and what the
 	// engine uses it for.
 	struct Library
 	{

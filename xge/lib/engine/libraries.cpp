@@ -62,14 +62,14 @@ namespace xge
 		all.push_back({ "GLFW", dotted(GLFW_VERSION_MAJOR, GLFW_VERSION_MINOR, GLFW_VERSION_REVISION), "https://github.com/glfw/glfw", "the OpenGL and Vulkan windows, keys and pads" });
 #endif
 #ifdef XGE_WITH_OPENGL
-		all.push_back({ "OpenGL", "the system's", "https://www.khronos.org/opengl/", "drawing" });
+		all.push_back({ "OpenGL", "", "https://www.khronos.org/opengl/", "drawing" });
 #endif
 #ifdef XGE_WITH_VULKAN
 		all.push_back({ "Vulkan-Headers", dotted(static_cast<int>(VK_API_VERSION_MAJOR(VK_HEADER_VERSION_COMPLETE)), static_cast<int>(VK_API_VERSION_MINOR(VK_HEADER_VERSION_COMPLETE)), VK_HEADER_VERSION), "https://github.com/KhronosGroup/Vulkan-Headers", "drawing with Vulkan" });
 		all.push_back({ "volk", std::to_string(VOLK_HEADER_VERSION), "https://github.com/zeux/volk", "reaching the driver's Vulkan" });
 #endif
 #if defined(XGE_WITH_DIRECT3D9) || defined(XGE_WITH_DIRECT3D10) || defined(XGE_WITH_DIRECT3D11) || defined(XGE_WITH_DIRECT3D12)
-		all.push_back({ "Direct3D and XInput", "the Windows SDK's", "https://learn.microsoft.com/windows/win32/direct3d", "drawing and pads on Windows" });
+		all.push_back({ "Direct3D and XInput", "", "https://learn.microsoft.com/windows/win32/direct3d", "drawing and pads on Windows" });
 #endif
 #ifdef XGE_WITH_XERCES
 		all.push_back({ "Xerces-C++", XERCES_FULLVERSIONDOT, "https://github.com/apache/xerces-c", "reading XML, checked against the schema" });

@@ -118,9 +118,11 @@ namespace xge
 			html += QStringLiteral("<h3>Made with</h3><table cellspacing='0' cellpadding='3'>");
 			for (const Library& library : all)
 			{
-				html += QStringLiteral("<tr><td>%1</td><td>%2</td><td>%3</td></tr>")
+				// A system library gives no version: a dash keeps the columns.
+				const QString version = library.version.empty() ? QStringLiteral("-") : QString::fromStdString(library.version).toHtmlEscaped();
+				html += QStringLiteral("<tr><td style='padding-right:12px'>%1</td><td style='padding-right:12px'>%2</td><td>%3</td></tr>")
 					.arg(linked(QString::fromStdString(library.link), QString::fromStdString(library.name)),
-						QString::fromStdString(library.version).toHtmlEscaped(),
+						version,
 						QString::fromStdString(library.use).toHtmlEscaped());
 			}
 			html += QStringLiteral("</table>");
@@ -128,7 +130,7 @@ namespace xge
 			html += QStringLiteral("<h3>Fonts</h3><table cellspacing='0' cellpadding='3'>");
 			for (const Font& font : kFonts)
 			{
-				html += QStringLiteral("<tr><td>%1</td><td>%2</td></tr>")
+				html += QStringLiteral("<tr><td style='padding-right:12px'>%1</td><td>%2</td></tr>")
 					.arg(linked(QLatin1String(font.link), QLatin1String(font.name)), QString(QLatin1String(font.licence)).toHtmlEscaped());
 			}
 			html += QStringLiteral("</table>");
@@ -147,7 +149,7 @@ namespace xge
 			QString plain = QStringLiteral("XMLGameEngine\n") + build() + QStringLiteral("\n");
 			for (const Library& library : all)
 			{
-				plain += QString::fromStdString(library.name + " " + library.version) + QStringLiteral("\n");
+				plain += QString::fromStdString(library.version.empty() ? library.name : library.name + " " + library.version) + QStringLiteral("\n");
 			}
 
 			auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, &box);
