@@ -116,7 +116,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 
 ### The games
 
-- Crumbs: other treats. Three Keys: a thief that moves things, a third troll, more rooms.
+- Crumbs: other treats.
 - Pinball at 10 frames a second (the author): once a flipper went on turning on the game over screen (not seen again; the ball now settles).
 
 ### The project

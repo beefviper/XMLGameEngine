@@ -79,7 +79,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | a dot-eating maze chase | `crumbs` | a mouse, four cats and a kitchen maze of its own, crumbs, cheese and a cookie, its own pictures and tunes |
 | a worm-and-mushroom shooter | `mossworm` | a worm through a bed of stones of its own layout, a gardener throwing seeds, stones worn to nothing as discs, its own colours, picture and tunes |
 | a dark-mansion search by match light | `darkmanor` | a candle flame in a shuttered manor, rats, moths and a shade, a three-part locket, its own colours, pictures and tunes |
-| a castle-and-dragons quest | `threekeys` | a round hero, a sun tower and a moon tower, two trolls, three keys (the star key brought home wins), its own pictures and tunes |
+| a castle-and-dragons quest | `threekeys` | a round hero, a sun tower and a moon tower, three trolls, a magpie, three keys (the star key brought home wins), its own pictures and tunes |
 | a robot-maze shooter | `robothalls` | a scout in the halls of a robot works, live-wire walls, robots of its own drawing, a spiked warden, its own words and tunes |
 | a jungle runner of many screens | `vinerun` | an explorer in an overgrown temple garden, stone wheels, a mud pit, hippos in a pool, a thorn bush, a spider in the crypt, four relics, its own pictures and tunes |
 | a two-brother pest-bumping game | `cellarpests` | two cellar keepers on brick shelves, beetles, rats and frogs out of drainpipes, a BANG crate, a coin rush, its own pictures and tunes |
@@ -170,7 +170,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 | an anti-aircraft game (now Flak Lanes) | shells at an angle, wrapping lanes | the other games on the cartridge |
 | Junk Storm | waves by `from=`, a fuel timer | faster waves after the eighth |
 | Coral Keep | named timers and conditions | a raider that dives at the posts |
-| Three Keys | carrying, rooms as scenes | more rooms, a thief that moves things, a magnet |
+| Three Keys | carrying, rooms as scenes | a magnet |
 | a pool game (now Cue Ball) | `<knock>` and `<mass>` | a cue to aim, spin |
 | Cellar Pests | a knock through a floor | fireballs, icicles, later phases |
 | Cube Hop | diagonal hops, a map stack | more rounds, more kinds of enemy |
@@ -188,7 +188,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 - **The anti-aircraft game (now Flak Lanes).** Guns with a heading, pointed by `<set who="self" variable="heading">`. Flier lanes start off the side they fly in from, so a revealed flier comes back from there.
 - **Junk Storm.** Eight waves as a `from=` chain. Fuel is a named timer (`fuel.level`) drawn as a gauge.
 - **Coral Keep.** The third wave keeps the second's scene but replaces its `launch` timer and `quota` condition by name. Raiders drop a lane at the right edge; a raider cannot leave the screen first, since `<wrap />` is the only edge rule that waits until it is off.
-- **Three Keys.** One `<carry />` rule for class `item`; trolls wake by a distance holding a flag's test (a condition in a condition). A room's walls in another colour must be written again, since a take replaces a whole sprite.
+- **Three Keys.** One `<carry />` rule for class `item`; trolls wake by a distance holding a flag's test (a condition in a condition). The magpie thief is no new word: a second carrier, its `<drop />` on a timer. A room's walls in another colour must be written again, since a take replaces a whole sprite.
 - **The pool game (now Cue Ball).** The cue tip has no mass, so its knock sends the white ball at up to twice its speed and passes over other balls.
 - **Cube Hop.** Blocks touch only on their tops (`<solid char>`); Pip and the hornet touch by their feet (`<hitbox>`); the hornet `<hunt>`s by hops.
 - **Hive Breaker.** The haze is `unless="zone"`. The stinger is out of play until revealed, so its action does nothing before.

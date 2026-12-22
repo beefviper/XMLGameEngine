@@ -71,8 +71,9 @@ namespace
 			engine.handleKeyReleased(key);
 		}
 
-		// Into the first room, with the trolls gone unless a test wants them.
-		void start(bool withTrolls = false)
+		// Into the first room, with the trolls gone unless a test wants
+		// them, and the magpie gone unless a test wants it.
+		void start(bool withTrolls = false, bool withMagpie = false)
 		{
 			tap(KeyCode::Num1);
 			REQUIRE(state() == "playing");
@@ -80,7 +81,9 @@ namespace
 			{
 				die(object("lump"));
 				die(object("gruff"));
+				die(object("moss"));
 			}
+			if (!withMagpie) { die(object("magpie")); }
 		}
 
 		Object& object(const std::string& name) { return game.object(name); }
@@ -189,8 +192,8 @@ TEST_CASE("the door stops the hero, and opens for its own key the hero carries",
 	play.hold(KeyCode::Up, 30);
 	CHECK(play.game.isShown(door));
 	play.tap(KeyCode::Space);
-	play.object("moonkey").ownerScene = xge::Name::of("playing.hall");
-	play.put("moonkey", 300, 200);
+	play.object("moonkey").ownerScene = xge::Name::of("playing.marsh");
+	play.put("moonkey", 140, 330);
 
 	// The sun key held ahead of the hero reaches the door first, which opens.
 	play.enter("meadow");
@@ -215,7 +218,7 @@ TEST_CASE("through the tower's arch into its hall, and out at the bottom of the 
 	play.hold(KeyCode::Up, 45);
 	REQUIRE(play.room() == "playing.hall");
 	CHECK(play.hero().position.y > 380.0f);
-	CHECK(play.game.isShown(play.object("moonkey")));
+	CHECK(play.game.isAway(play.object("moonkey"))); // out in the marsh
 
 	play.hold(KeyCode::Down, 40);
 	REQUIRE(play.room() == "playing.suntower");
@@ -320,6 +323,70 @@ TEST_CASE("walking through a side enters the next room, and the one left waits",
 	CHECK(play.room() == "playing.moontower");
 	play.hold(KeyCode::Right, 250);
 	CHECK(play.room() == "playing.moontower");
+}
+
+TEST_CASE("south of the meadow the marsh holds the moon key; east of it the ford, Moss's, and north of that the moon tower", "[threekeys][scenes]")
+{
+	ThreeKeys play;
+	play.start(true);
+	play.enter("meadow");
+	die(play.object("lump"));
+	// Down through the gap in the meadow's bottom wall.
+	play.put("hero", 315, 420);
+	play.hold(KeyCode::Down, 40);
+	REQUIRE(play.room() == "playing.marsh");
+	CHECK(play.hero().position.y < 200.0f);
+	CHECK(play.game.isShown(play.object("moonkey")));
+	// And back up through the marsh's top.
+	play.hold(KeyCode::Up, 60);
+	REQUIRE(play.room() == "playing.meadow");
+	CHECK(play.hero().position.y > 300.0f);
+
+	// East out of the marsh: the ford, Moss asleep until the hero comes near.
+	play.enter("marsh");
+	play.put("hero", 560, 300);
+	play.hold(KeyCode::Right, 40);
+	REQUIRE(play.room() == "playing.ford");
+	CHECK(play.object("moss").lookName() == "asleep");
+	play.put("hero", 300, 330);
+	play.frames(2);
+	CHECK(play.object("moss").lookName() == "awake");
+	die(play.object("moss"));
+	// North out of the ford: below the moon tower.
+	play.put("hero", 315, 60);
+	play.hold(KeyCode::Up, 30);
+	REQUIRE(play.room() == "playing.moontower");
+	CHECK(play.hero().position.y > 360.0f);
+	play.hold(KeyCode::Down, 40);
+	CHECK(play.room() == "playing.ford");
+}
+
+TEST_CASE("the magpie makes off with what the hero carries, flies away from the hero, and lets it fall", "[threekeys][carry][thief]")
+{
+	ThreeKeys play;
+	play.start(false, true);
+	play.enter("meadow");
+	Object& magpie = play.object("magpie");
+	play.put("hero", 300, 300);
+	play.put("sunkey", 297, 280);
+	play.hold(KeyCode::Up, 5);
+	REQUIRE(play.carrying("sunkey"));
+
+	// The magpie flies into the key: it takes it, meets the hero, and
+	// turns back the way it came with the key.
+	magpie.position = play.object("sunkey").position + Vector2f{ -30.0f, 0.0f };
+	magpie.velocity = { 110.0f, 0.0f };
+	play.frames(10);
+	CHECK(play.game.carrying(play.hero()).empty());
+	CHECK(play.game.carrying(magpie) == play.object("sunkey").name);
+	CHECK(magpie.velocity.x < 0.0f);
+	const Vector2f keyAt = play.object("sunkey").position;
+	play.frames(20);
+	CHECK(play.object("sunkey").position.x < keyAt.x - 20.0f);
+
+	// Within five seconds it lets go, wherever it is.
+	for (int i = 0; i < 300 && !play.game.carrying(magpie).empty(); ++i) { play.frames(1); }
+	CHECK(play.game.carrying(magpie).empty());
 }
 
 TEST_CASE("the star key carried from the crypt into the sun tower's hall wins, and a new game starts with nothing carried", "[threekeys][carry][scenes]")

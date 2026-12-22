@@ -4,19 +4,24 @@
 <!-- date: Nov 29, 2026 -->
 
 <!--
-  Three Keys: five rooms of a small valley. A round hero starts in front of
-  the sun tower, its door shut. East is a meadow where Lump, the brown
-  troll, sleeps by the sun key; further east the moon tower, shut too. The
-  moon key lies in the sun tower's hall, and the star key in the moon
-  tower's crypt, which Gruff, the purple troll, guards. Pick a thing up by
-  walking into it, one at a time; carry it, put it down. A key opens its
-  tower's door, the sword fells a troll that runs into it, and a troll
-  that catches the hero ends the game. Bring the star key into the sun
-  tower's hall to win.
+  Three Keys: seven rooms of a small valley. A round hero starts in front
+  of the sun tower, its door shut. East is a meadow where Lump, the brown
+  troll, sleeps by the sun key and a magpie flits about; further east the
+  moon tower, shut too. South of the meadow the marsh holds the moon key,
+  and east of the marsh is the ford, where Moss, the grey troll, sleeps.
+  The star key lies in the moon tower's crypt, which Gruff, the purple
+  troll, guards. Pick a thing up by walking into it, one at a time; carry
+  it, put it down. A key opens its tower's door, the sword fells a troll
+  that runs into it, and a troll that catches the hero ends the game. The
+  magpie takes whatever it flies into, even from the hero's hands, and
+  lets it fall somewhere a few seconds on. Bring the star key into the
+  sun tower's hall to win.
 
           hall                          crypt
            |                              |
        suntower =====  meadow  =====  moontower
+                         |                |
+                       marsh  =====     ford
 
   W A S D or the arrow keys walk, Space puts down what is carried, Pause
   pauses, 1 starts.
@@ -29,7 +34,9 @@
     member at a time, in its own colour), the two towers (members of one
     group), the two trolls (members of one group, each in its own colours),
     and four unseen strips, the ways out: east, west, in through a tower's
-    door and out through the bottom of a hall. Each room's <ways> say where
+    door, out through the bottom of a hall, and north and south through a
+    gap in a wall (the top and bottom walls of those rooms are two
+    members each, the gap between them). Each room's <ways> say where
     they lead; the hero's own rule for each puts the hero in at the far
     side. What it carries goes with it.
   * The towers are bitmaps with <type>pixel</type>, so the spire, the
@@ -37,9 +44,13 @@
   * The hero <carry />s any object of class item it touches. One thing at
     a time: picking up another puts the first down. <drop /> puts it down,
     and the hero does not pick it up again until it has walked off it.
+  * The magpie is one more thing that carries: its own <carry /> rule
+    for class item takes a key or the sword from whoever holds it, and its
+    timer's <drop /> lets go every five seconds. Meeting the hero it turns
+    back (<reverse />), so the hero has to head it off.
   * A door <die />s when its key touches it, carried or not; a carried key
     is swept like anything that moves, so it meets the door first.
-  * A troll sleeps (its first look) until the hero comes near: a condition
+  * A troll sleeps (Moss as Lump does, in the ford) (its first look) until the hero comes near: a condition
     of its room, how far the hero is (distance=) holding that it is still
     asleep, wakes it with a grunt. Its timer follows the awake look, so
     only then does it <chase> the hero, at its room's trollspeed.
@@ -100,6 +111,30 @@
           </divide>
         </x><y><subtract><value><window><bottom /></window></value><value>wall</value></subtract></y></position>
       </member>
+      <!-- a top wall either side of a way north -->
+      <member name="highleft">
+        <sprite><rectangle><width>
+          <divide>
+            <value><subtract><value><window><right /></window></value><value>gap</value></subtract></value>
+            <value>2</value>
+          </divide>
+        </width></rectangle></sprite>
+        <position><x>0</x><y>0</y></position>
+      </member>
+      <member name="highright">
+        <sprite><rectangle><width>
+          <divide>
+            <value><subtract><value><window><right /></window></value><value>gap</value></subtract></value>
+            <value>2</value>
+          </divide>
+        </width></rectangle></sprite>
+        <position><x>
+          <divide>
+            <value><add><value><window><right /></window></value><value>gap</value></add></value>
+            <value>2</value>
+          </divide>
+        </x><y>0</y></position>
+      </member>
     </group>
 
     <!-- the towers: a spire, two turrets, and an arch for the door -->
@@ -150,6 +185,11 @@
         <sprite name="awake"><bitmap><color>magenta</color></bitmap></sprite>
         <position><x>460</x><y>240</y></position>
       </member>
+      <member name="moss">
+        <sprite name="asleep"><bitmap><color>grey</color></bitmap></sprite>
+        <sprite name="awake"><bitmap><color>white</color></bitmap></sprite>
+        <position><x>300</x><y>200</y></position>
+      </member>
     </group>
 
     <!-- the ways out, never drawn -->
@@ -176,6 +216,33 @@
       <hidden />
       <collisions>
         <collision object="hero"><enter way="in" /></collision>
+      </collisions>
+    </object>
+    <!-- the gaps in a top or bottom wall, north and south -->
+    <object name="northexit" class="northside">
+      <sprite><rectangle><width>gap</width><height>6</height><color>black</color></rectangle></sprite>
+      <position><x>
+        <divide>
+          <value><subtract><value><window><right /></window></value><value>gap</value></subtract></value>
+          <value>2</value>
+        </divide>
+      </x><y>0</y></position>
+      <hidden />
+      <collisions>
+        <collision object="hero"><enter way="north" /></collision>
+      </collisions>
+    </object>
+    <object name="southexit" class="southside">
+      <sprite><rectangle><width>gap</width><height>6</height><color>black</color></rectangle></sprite>
+      <position><x>
+        <divide>
+          <value><subtract><value><window><right /></window></value><value>gap</value></subtract></value>
+          <value>2</value>
+        </divide>
+      </x><y><subtract><value><window><bottom /></window></value><value>6</value></subtract></y></position>
+      <hidden />
+      <collisions>
+        <collision object="hero"><enter way="south" /></collision>
       </collisions>
     </object>
     <!-- the bottom of a hall -->
@@ -250,6 +317,8 @@
             <collision class="westside"><move direction="right"><subtract><value><window><right /></window></value><value>40</value></subtract></move></collision>
             <collision class="inside"><move direction="down">270</move></collision>
             <collision class="outside"><move direction="up">260</move></collision>
+            <collision class="northside"><move direction="down">400</move></collision>
+            <collision class="southside"><move direction="up">400</move></collision>
             <collision class="troll">
               <die />
               <inc variable="status.caught" />
@@ -301,7 +370,7 @@
           </objects>
         </scene>
 
-        <!-- inside the sun tower: the moon key, and where the star key belongs -->
+        <!-- inside the sun tower: where the star key belongs -->
         <scene name="hall">
           <ways>
             <way name="out" scene="suntower" />
@@ -331,13 +400,6 @@
                 <collision object="starkey"><inc variable="status.won" /></collision>
               </collisions>
             </object>
-            <object name="moonkey" class="item">
-              <sprite>
-                <bitmap from="moonkey" />
-              </sprite>
-              <position><x>300</x><y>200</y></position>
-              <collisions />
-            </object>
           </objects>
         </scene>
 
@@ -346,13 +408,26 @@
           <ways>
             <way name="west" scene="suntower" />
             <way name="east" scene="moontower" />
+            <way name="south" scene="marsh" />
           </ways>
           <variables>
             <variable name="trollspeed">72</variable>
           </variables>
           <objects>
             <object name="top"><sprite><rectangle><width><window><right /></window></width><height>wall</height><color>forestgreen</color></rectangle></sprite></object>
-            <object name="bottom"><sprite><rectangle><width><window><right /></window></width><height>wall</height><color>forestgreen</color></rectangle></sprite></object>
+            <object name="lowleft"><sprite><rectangle><width>
+              <divide>
+                <value><subtract><value><window><right /></window></value><value>gap</value></subtract></value>
+                <value>2</value>
+              </divide>
+            </width><height>wall</height><color>forestgreen</color></rectangle></sprite></object>
+            <object name="lowright"><sprite><rectangle><width>
+              <divide>
+                <value><subtract><value><window><right /></window></value><value>gap</value></subtract></value>
+                <value>2</value>
+              </divide>
+            </width><height>wall</height><color>forestgreen</color></rectangle></sprite></object>
+            <object name="southexit" />
             <object name="westexit" />
             <object name="eastexit" />
             <object name="sunkey" class="item">
@@ -363,6 +438,23 @@
               <collisions />
             </object>
             <object name="lump" />
+            <!-- the magpie: flits about the meadow, makes off with what it meets (from the hero's hands too), and lets it fall somewhere -->
+            <object name="magpie" class="thief">
+              <sprite><bitmap from="magpie" /></sprite>
+              <position><x>200</x><y>120</y></position>
+              <velocity><x>110</x><y>80</y></velocity>
+              <collisions>
+                <collision edge="all"><bounce /></collision>
+                <collision class="wall"><bounce /></collision>
+                <collision class="item"><carry /></collision>
+                <!-- met by the hero: off the other way, with what it has -->
+                <collision object="hero"><reverse /><play sound="squawk" /></collision>
+              </collisions>
+              <!-- now and then it lets go of what it carries, wherever it is -->
+              <timers>
+                <timer><every>5</every><drop /></timer>
+              </timers>
+            </object>
           </objects>
           <conditions>
             <condition object="lump" distance="hero"><below>160</below>
@@ -380,10 +472,23 @@
           <ways>
             <way name="west" scene="meadow" />
             <way name="in" scene="crypt" />
+            <way name="south" scene="ford" />
           </ways>
           <objects>
             <object name="top"><sprite><rectangle><width><window><right /></window></width><height>wall</height><color>lightgrey</color></rectangle></sprite></object>
-            <object name="bottom"><sprite><rectangle><width><window><right /></window></width><height>wall</height><color>lightgrey</color></rectangle></sprite></object>
+            <object name="lowleft"><sprite><rectangle><width>
+              <divide>
+                <value><subtract><value><window><right /></window></value><value>gap</value></subtract></value>
+                <value>2</value>
+              </divide>
+            </width><height>wall</height><color>lightgrey</color></rectangle></sprite></object>
+            <object name="lowright"><sprite><rectangle><width>
+              <divide>
+                <value><subtract><value><window><right /></window></value><value>gap</value></subtract></value>
+                <value>2</value>
+              </divide>
+            </width><height>wall</height><color>lightgrey</color></rectangle></sprite></object>
+            <object name="southexit" />
             <object name="east"><sprite><rectangle><width>wall</width><height><window><bottom /></window></height><color>lightgrey</color></rectangle></sprite></object>
             <object name="westexit" />
             <object name="moon" />
@@ -398,6 +503,78 @@
               </collisions>
             </object>
           </objects>
+        </scene>
+
+        <!-- south of the meadow: the moon key, in the reeds -->
+        <scene name="marsh">
+          <ways>
+            <way name="north" scene="meadow" />
+            <way name="east" scene="ford" />
+          </ways>
+          <objects>
+            <object name="highleft"><sprite><rectangle><width>
+              <divide>
+                <value><subtract><value><window><right /></window></value><value>gap</value></subtract></value>
+                <value>2</value>
+              </divide>
+            </width><height>wall</height><color>darkgreen</color></rectangle></sprite></object>
+            <object name="highright"><sprite><rectangle><width>
+              <divide>
+                <value><subtract><value><window><right /></window></value><value>gap</value></subtract></value>
+                <value>2</value>
+              </divide>
+            </width><height>wall</height><color>darkgreen</color></rectangle></sprite></object>
+            <object name="bottom"><sprite><rectangle><width><window><right /></window></width><height>wall</height><color>darkgreen</color></rectangle></sprite></object>
+            <object name="west"><sprite><rectangle><width>wall</width><height><window><bottom /></window></height><color>darkgreen</color></rectangle></sprite></object>
+            <object name="northexit" />
+            <object name="eastexit" />
+            <object name="moonkey" class="item">
+              <sprite>
+                <bitmap from="moonkey" />
+              </sprite>
+              <position><x>140</x><y>330</y></position>
+              <collisions />
+            </object>
+          </objects>
+        </scene>
+
+        <!-- the ford below the moon tower: Moss, the grey troll, wades there -->
+        <scene name="ford">
+          <ways>
+            <way name="west" scene="marsh" />
+            <way name="north" scene="moontower" />
+          </ways>
+          <variables>
+            <variable name="trollspeed">84</variable>
+          </variables>
+          <objects>
+            <object name="highleft"><sprite><rectangle><width>
+              <divide>
+                <value><subtract><value><window><right /></window></value><value>gap</value></subtract></value>
+                <value>2</value>
+              </divide>
+            </width><height>wall</height><color>blue</color></rectangle></sprite></object>
+            <object name="highright"><sprite><rectangle><width>
+              <divide>
+                <value><subtract><value><window><right /></window></value><value>gap</value></subtract></value>
+                <value>2</value>
+              </divide>
+            </width><height>wall</height><color>blue</color></rectangle></sprite></object>
+            <object name="bottom"><sprite><rectangle><width><window><right /></window></width><height>wall</height><color>blue</color></rectangle></sprite></object>
+            <object name="east"><sprite><rectangle><width>wall</width><height><window><bottom /></window></height><color>blue</color></rectangle></sprite></object>
+            <object name="northexit" />
+            <object name="westexit" />
+            <object name="moss" />
+          </objects>
+          <conditions>
+            <condition object="moss" distance="hero"><below>180</below>
+              <condition object="moss" variable="awake"><equal>0</equal>
+                <inc variable="moss.awake" />
+                <become object="moss" sprite="awake" />
+                <play sound="grunt" />
+              </condition>
+            </condition>
+          </conditions>
         </scene>
 
         <!-- inside the moon tower: the star key, and Gruff -->
@@ -523,6 +700,7 @@
       <volume>0.4</volume>
       <note pitch="1500" to="100">0.4</note>
     </sound>
+    <sound name="squawk" wave="sawtooth"><volume>0.2</volume><decay>0.12</decay><note pitch="B5" to="E6">0.12</note></sound>
     <sound name="grunt" wave="square">
       <volume>0.2</volume>
       <note pitch="D2" to="A1">0.25</note>
@@ -575,6 +753,16 @@
       <scale>8</scale>
       <color>gold</color>
       <color char="w">orange</color>
+    </bitmap>
+    <bitmap name="magpie">
+      <row>b......b</row>
+      <row>bb....bb</row>
+      <row>.bb**bb.</row>
+      <row>..b**b..</row>
+      <row>...bb...</row>
+      <scale>3</scale>
+      <color>white</color>
+      <color char="b">darkblue</color>
     </bitmap>
     <bitmap name="trolls-asleep">
       <row>..****..</row>
