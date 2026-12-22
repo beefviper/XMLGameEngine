@@ -24,7 +24,7 @@ Scaffold: the builder and the tyres stand on planks, a tyre rolls off an open en
 - A move key changes only its own axis, so walking does not stop a fall.
 - **Sloped planks are a layout:** `<slope>` drops each column so much, a staircase of pieces half a pixel apart. Rejected: landing on a line at an angle.
 - **Ladders of rungs:** a column of pieces; pieces stacked and lined up climb as one; a broken ladder is two short columns.
-- **A climb a rule starts takes one ladder** and lets go at the end, so a tyre does not take every ladder after. Tyres choose by a `luck` variable drawn again at each ladder. Rejected: a random condition, a "take a ladder" verb.
+- **A climb a rule starts takes one ladder** and lets go at the end, so a tyre does not take every ladder after. Tyres choose by a `luck` variable drawn again at each ladder, under a live `chance` that is higher while the builder is lower down and near, so tyres come toward the builder. Rejected: a random condition, a "take a ladder" verb.
 - **Holding at a broken ladder's top:** a held climb holds where nothing the climber lands on is under any of it, rather than stepping off into the air. Rejected: marking ladders broken.
 - **Jump points:** a condition sees a tyre near the builder while the jump lasts; the landing rule scores. Rejected: a second hitbox (an object has one).
 - Found on the way: a spawned copy's rule conditions were never made; copies now take them.

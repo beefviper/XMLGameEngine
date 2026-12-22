@@ -103,7 +103,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 - **Scenes** ([scenes](designs/12-scenes.md)): drawing `<random>`s again on entering; maps of many screens (Robot Halls' larger grid of rooms); who entered and from which side; taking a copied condition or timer away.
 - **Pieces** ([pieces](designs/13-pieces.md)): placing a waiting piece other than beside its spawner; a map's pieces taken from the pieces one by one; changing a numbered member (`rocks.2`) without naming it.
 - **Steering** ([chase-and-paths](designs/24-chase-and-paths.md)): curved path legs.
-- **Platforms** ([platforming](designs/23-platforming.md)): air control; Scaffold's tyres choosing ladders by where the builder is, not by luck.
+- **Platforms** ([platforming](designs/23-platforming.md)): air control.
 - **Cells** ([groups](designs/06-groups.md#cells)): gliding between cells.
 - **Board games** ([board-games](designs/26-board-games.md)): draws in the board games besides Checkers, if they want them; Backgammon's computer looking a roll deeper, and judging the cube beyond the race.
 - **Cards** ([cards](designs/27-cards.md)): `<picked>` and `<starts>` in more forms; a trick following any variable; named values in rows. Dropped by the author as other forms of a game, not missing rules: Blackjack's shoe; Hold'em with more players, side pots or no limit; Hearts' passing all at once; TriPeaks and Golf (new games, not rules).

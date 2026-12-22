@@ -549,6 +549,30 @@ TEST_CASE("an unlucky tyre goes down a ladder and rolls on the other way; a luck
 	CHECK(lucky.lookName() == "rolling");
 }
 
+TEST_CASE("a tyre is likelier to go down a ladder with the builder lower down and near it", "[scaffold]")
+{
+	const auto goesDown = [](float builderX, const char* plank, float luck)
+	{
+		Scaffold play;
+		play.start();
+		play.standAt(builderX, plank);
+		Object& tyre = play.tyreAt(500.0f, "top", 150.0f);
+		tyre.variable.at("luck") = luck;
+		for (int i = 0; i < 120; ++i)
+		{
+			play.frames(1);
+			if (tyre.footing.climbing) { return true; }
+		}
+		return false;
+	};
+	// Luck of 0.5: past the ladder with the builder up on the perch, far off;
+	// down it with the builder below it.
+	CHECK_FALSE(goesDown(420.0f, "perch", 0.5f));
+	CHECK(goesDown(560.0f, "fourth", 0.5f));
+	// Luck of 0.9: past it either way.
+	CHECK_FALSE(goesDown(560.0f, "fourth", 0.9f));
+}
+
 TEST_CASE("a tyre in the brazier lets out an ember, which costs a life and climbs ladders", "[scaffold]")
 {
 	Scaffold play;

@@ -33,7 +33,9 @@
     every `goat.wait` seconds, a variable that each rescue takes some off.
   * A tyre at the top of a ladder (a hidden laddertop marker) goes down it
     if its luck, drawn when it is kicked and again at each wall and ladder,
-    is under 0.3: the <climb> of an action a rule triggers takes it down one
+    is under its chance: 0.2, or 0.8 while the builder is lower down and
+    within 100 across, so tyres come down toward the builder (a live
+    number of <compare>s): the <climb> of an action a rule triggers takes it down one
     ladder and lets go. Off the foot of the ladder it stands still, which its
     rule for the plank sees, and it rolls on the other way. An ember climbs
     up the same way.
@@ -122,9 +124,10 @@
         <collision class="plank">
           <land />
         </collision>
-        <!-- at the top of a ladder, the unlucky ones go down -->
+        <!-- at the top of a ladder, the unlucky ones go down: more of them
+             when the builder is below and near -->
         <collision class="laddertop" sprite="rolling">
-          <condition variable="luck"><below>0.3</below></condition>
+          <condition variable="luck"><below><self>chance</self></below></condition>
           <trigger action="descend" />
         </collision>
         <!-- landed off the foot of it: it rolls on the other way (going
@@ -161,6 +164,20 @@
       <variables>
         <variable name="luck"><random><min>0</min><max>1</max></random></variable>
         <variable name="way">0</variable>
+        <!-- 0.2, or 0.8 with the builder lower down and within 100 across -->
+        <variable name="chance" update="live">
+          <add>
+            <value>0.2</value>
+            <value>
+              <multiply>
+                <value>0.6</value>
+                <value><compare><value><subtract><value>builder.y</value><value><self>y</self></value></subtract></value><above>20</above></compare></value>
+                <value><compare><value><subtract><value>builder.x</value><value><self>x</self></value></subtract></value><below>100</below></compare></value>
+                <value><compare><value><subtract><value>builder.x</value><value><self>x</self></value></subtract></value><above>-100</above></compare></value>
+              </multiply>
+            </value>
+          </add>
+        </variable>
       </variables>
     </object>
     <!-- an ember out of the brazier, three at most: it wanders the
