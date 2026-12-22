@@ -119,8 +119,11 @@ namespace xge
 			return;
 		}
 
+		// Not PlaySound: Windows' winmm has a function of that name too, and
+		// the linker can take it in place of raylib's, which then plays
+		// nothing. A Sound's stream plays it just the same.
 		StopSound(found->second);
-		PlaySound(found->second);
+		PlayAudioStream(found->second.stream);
 		if (!IsSoundPlaying(found->second) && warnedSilent.insert(name).second)
 		{
 			std::cerr << "warning: raylib was asked to play '" << name << "' and is not playing it (master volume "
