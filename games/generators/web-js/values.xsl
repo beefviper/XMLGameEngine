@@ -16,16 +16,21 @@
 
   <!-- margin, or ball.speed -->
   <xsl:template match="*" mode="name">
-    <xsl:variable name="text" select="normalize-space(.)" />
+    <xsl:call-template name="live"><xsl:with-param name="text" select="normalize-space(.)" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template name="live">
+    <xsl:param name="text" />
     <xsl:variable name="owner" select="$objects[@name = substring-before($text, '.')]" />
-    <xsl:variable name="own" select="$owner/variables/variable[@name = substring-after($text, '.')]" />
+    <xsl:variable name="field" select="substring-after($text, '.')" />
+    <xsl:variable name="own" select="$owner/variables/variable[@name = $field] or $owner/parent::group/variables/variable[@name = $field]
+        or contains(' x y width height velocity.x velocity.y ', concat(' ', $field, ' '))" />
     <xsl:choose>
       <xsl:when test="/game/variables/variable[@name = $text]"><xsl:apply-templates select="/game/variables/variable[@name = $text]" mode="called" /></xsl:when>
       <!-- a record cannot name a record while it is being made -->
       <xsl:when test="$own and not(ancestor::variables)">
         <xsl:apply-templates select="$owner" mode="called" />
         <xsl:text>.</xsl:text>
-        <xsl:call-template name="camel"><xsl:with-param name="name" select="$own/@name" /></xsl:call-template>
+        <xsl:call-template name="field-name"><xsl:with-param name="name" select="$field" /></xsl:call-template>
       </xsl:when>
       <xsl:otherwise>
         <xsl:message terminate="yes">web-js cannot write the name <xsl:value-of select="$text" /> in &lt;<xsl:value-of select="name()" />&gt; of <xsl:value-of select="$source" /> yet</xsl:message>
@@ -46,12 +51,24 @@
   <!-- The page's own small functions these need. -->
   <xsl:template name="value-functions">
     <xsl:if test="//random">
-      <xsl:text>
-// A number drawn at random between two.
+      <xsl:if test="$demo"><xsl:call-template name="seeded" /></xsl:if>
+      <xsl:text>&#10;// A number drawn at random between two.&#10;</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$demo">
+          <xsl:text>let random = Math.random;
+
 function between(low, high) {
+  return low + random() * (high - low);
+}
+</xsl:text>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:text>function between(low, high) {
   return low + Math.random() * (high - low);
 }
 </xsl:text>
+        </xsl:otherwise>
+      </xsl:choose>
     </xsl:if>
     <xsl:if test="//sine | //cosine | //deflect">
       <xsl:text>

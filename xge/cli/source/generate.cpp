@@ -9,13 +9,19 @@
 #include "load/xml.h"
 
 #include <cctype>
+#include <cstddef>
 #include <ctime>
+#include <fstream>
+#include <sstream>
 #include <system_error>
 
 #if XGE_WITH_XSLT
 #include <libexslt/exslt.h>
 #include <libxml/parser.h>
 #include <libxml/tree.h>
+#include <libxml/xpath.h>
+#include <libxml/xpathInternals.h>
+#include <libxslt/extensions.h>
 #include <libxslt/transform.h>
 #include <libxslt/variables.h>
 #include <libxslt/xslt.h>
@@ -146,9 +152,14 @@ namespace xge
 		using Stylesheet = std::unique_ptr<xsltStylesheet, FreeStylesheet>;
 		using Context = std::unique_ptr<xsltTransformContext, FreeContext>;
 
+		const xmlChar* xml(const char* text)
+		{
+			return reinterpret_cast<const xmlChar*>(text);
+		}
+
 		const xmlChar* xml(const std::string& text)
 		{
-			return reinterpret_cast<const xmlChar*>(text.c_str());
+			return xml(text.c_str());
 		}
 
 		std::string attribute(xmlNode* node, const char* name)
@@ -200,6 +211,56 @@ namespace xge
 			{
 				throw GenerateError("could not copy " + from.string() + " to " + to.string() + ": " + failed.message());
 			}
+		}
+
+		std::string base64(const std::string& bytes)
+		{
+			static const char* digits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+			std::string text;
+			text.reserve((bytes.size() + 2) / 3 * 4);
+			for (std::size_t at = 0; at < bytes.size(); at += 3)
+			{
+				const std::size_t here = std::min<std::size_t>(3, bytes.size() - at);
+				unsigned int three = 0;
+				for (std::size_t i = 0; i < 3; ++i)
+				{
+					three = three << 8 | (i < here ? static_cast<unsigned char>(bytes[at + i]) : 0u);
+				}
+				for (std::size_t i = 0; i < 4; ++i)
+				{
+					text += i <= here ? digits[three >> (18 - 6 * i) & 63u] : '=';
+				}
+			}
+			return text;
+		}
+
+		// files:base64('assets/fonts/tuffy.ttf') in a stylesheet: one of the
+		// game's files as text, for a target that writes a single file.
+		constexpr const char* filesNamespace = "urn:xge:files";
+
+		void fileAsBase64(xmlXPathParserContext* parser, int arguments)
+		{
+			if (arguments != 1)
+			{
+				xmlXPathSetArityError(parser);
+				return;
+			}
+			xmlChar* name = xmlXPathPopString(parser);
+			if (!name) { return; }
+			const std::string path(reinterpret_cast<const char*>(name));
+			xmlFree(name);
+
+			xsltTransformContext* context = xsltXPathGetTransformContext(parser);
+			const auto& dataFolder = *static_cast<const std::filesystem::path*>(context->_private);
+			std::ifstream file(dataFolder / path, std::ios::binary);
+			if (!file)
+			{
+				xsltTransformError(context, nullptr, nullptr, "could not read %s\n", path.c_str());
+				context->state = XSLT_STATE_STOPPED;
+			}
+			std::ostringstream bytes;
+			bytes << file.rdbuf();
+			xmlXPathReturnString(parser, xmlStrdup(xml(base64(bytes.str()))));
 		}
 
 		// Runs the stylesheet on the game and copies in what its list names.
@@ -256,6 +317,11 @@ namespace xge
 			{
 				throw GenerateError(withMessages("could not start the stylesheet", messages));
 			}
+
+			// The function runs in the output folder, so the games' is named whole.
+			std::filesystem::path dataFolder = request.dataFolder.empty() ? std::filesystem::current_path() : std::filesystem::absolute(request.dataFolder);
+			context->_private = &dataFolder;
+			xsltRegisterExtFunction(context.get(), xml("base64"), xml(filesNamespace), fileAsBase64);
 
 			// A program is laid out in source/ and engine/, which exsl:document
 			// does not make for the files it writes there.

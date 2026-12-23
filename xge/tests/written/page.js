@@ -11,26 +11,84 @@
 const fs = require('fs');
 const vm = require('vm');
 
+// Letters half as wide as they are high, their ink all on the line.
+const pen = {
+  clearRect() {},
+  fillRect() {},
+  fillText() {},
+  measureText: words => ({
+    actualBoundingBoxLeft: 0,
+    actualBoundingBoxRight: words.length * parseInt(pen.font, 10) / 2,
+    actualBoundingBoxAscent: parseInt(pen.font, 10) / 2,
+    actualBoundingBoxDescent: 0,
+  }),
+};
+
+// Loudspeakers nobody hears.
+class AudioContext {
+  currentTime = 0;
+  destination = {};
+  createOscillator() { return new Knob(); }
+  createGain() { return new Knob(); }
+  createStereoPanner() { return new Knob(); }
+}
+class Knob {
+  gain = new Setting();
+  frequency = new Setting();
+  pan = new Setting();
+  connect(to) { return to; }
+  start() {}
+  stop() {}
+}
+class Setting {
+  value = 0;
+  setValueAtTime() {}
+  linearRampToValueAtTime() {}
+  exponentialRampToValueAtTime(value) { if (value <= 0) throw new RangeError('slides to nothing'); }
+}
+
+// What the page keeps in the browser, for the next page opened with it.
+function browserStorage() {
+  const kept = new Map();
+  return { getItem: key => kept.get(key) ?? null, setItem: (key, text) => kept.set(key, text) };
+}
+
 // The page's own names are read by evaluating them: page.at('ball').
-function open(file) {
+function open(file, localStorage = browserStorage()) {
   const html = fs.readFileSync(file, 'utf8');
   const script = html.slice(html.indexOf('<script>') + '<script>'.length, html.indexOf('</script>'));
   const listeners = {};
   const canvas = {
-    getContext: () => ({ clearRect() {}, fillRect() {} }),
+    getContext: () => pen,
     requestFullscreen() { page.document.fullscreenElement = canvas; },
   };
+  const pads = [null, null];
   const page = {
+    AudioContext,
+    localStorage,
+    navigator: { getGamepads: () => pads },
     document: {
+      fonts: { load: () => Promise.resolve() },
       fullscreenElement: null,
       querySelector: () => canvas,
       exitFullscreen() { page.document.fullscreenElement = null; },
     },
-    addEventListener: (type, listener) => { listeners[type] = listener; },
+    addEventListener: (type, listener) => { (listeners[type] ??= []).push(listener); },
     requestAnimationFrame() {},
   };
   vm.createContext(page);
   vm.runInContext(script, page, { filename: file });
+  const tell = (type, event) => (listeners[type] ?? []).forEach(listener => listener(event));
+
+  // The names of the sounds played.
+  const heard = [];
+  const { playSound } = page;
+  if (playSound) {
+    page.playSound = (name, thing) => {
+      heard.push(name);
+      playSound(name, thing);
+    };
+  }
 
   return {
     html,
@@ -38,10 +96,23 @@ function open(file) {
     at: name => vm.runInContext(name, page),
     key(code, down) {
       let stopped = false;
-      listeners[down ? 'keydown' : 'keyup']({ code, preventDefault() { stopped = true; } });
+      tell(down ? 'keydown' : 'keyup', { code, preventDefault() { stopped = true; } });
       return stopped;
     },
-    blur: () => listeners.blur(),
+    tap(code) {
+      this.key(code, true);
+      this.key(code, false);
+    },
+    blur: () => tell('blur'),
+    leave: () => tell('pagehide'),
+    draw: () => page.draw(),
+    // the buttons down on a pad, by the browser's numbers, and its stick
+    pad(index, down, axes = [0, 0]) {
+      pads[index] = { axes, buttons: Array.from({ length: 17 }, (_, button) => ({ pressed: down.includes(button) })) };
+      page.readPads();
+    },
+    // the sounds since it was last asked
+    takeSounds: () => heard.splice(0),
     frame: seconds => page.frame(seconds),
     isFullscreen: () => page.document.fullscreenElement === canvas,
   };
@@ -51,4 +122,4 @@ function near(assert, value, wanted, within = 1e-6) {
   assert.ok(Math.abs(value - wanted) <= within, `${value} is not ${wanted}`);
 }
 
-module.exports = { open, near };
+module.exports = { open, near, browserStorage };

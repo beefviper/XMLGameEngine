@@ -21,8 +21,10 @@
     xmlns:exsl="http://exslt.org/common"
     extension-element-prefixes="exsl">
 
+  <xsl:include href="../words/colors.xsl" />
   <xsl:include href="../words/gaps.xsl" />
   <xsl:include href="../words/names.xsl" />
+  <xsl:include href="../words/pitches.xsl" />
   <xsl:include href="../words/values.xsl" />
   <xsl:include href="names.xsl" />
   <xsl:include href="values.xsl" />
@@ -30,11 +32,20 @@
   <xsl:include href="objects.xsl" />
   <xsl:include href="inputs.xsl" />
   <xsl:include href="collisions.xsl" />
+  <xsl:include href="conditions.xsl" />
+  <xsl:include href="demo.xsl" />
+  <xsl:include href="seats.xsl" />
+  <xsl:include href="sounds.xsl" />
+  <xsl:include href="states.xsl" />
+  <xsl:include href="text.xsl" />
+  <xsl:include href="verbs/become.xsl" />
   <xsl:include href="verbs/bounce.xsl" />
   <xsl:include href="verbs/deflect.xsl" />
   <xsl:include href="verbs/fullscreen.xsl" />
   <xsl:include href="verbs/move.xsl" />
+  <xsl:include href="verbs/push.xsl" />
   <xsl:include href="verbs/reset.xsl" />
+  <xsl:include href="verbs/set.xsl" />
   <xsl:include href="verbs/stick.xsl" />
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />

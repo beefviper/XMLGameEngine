@@ -14,7 +14,9 @@
   <xsl:variable name="taken" select="concat(
       ' arguments await break case catch class const continue debugger default delete do else enum eval export extends false finally for function if implements import in instanceof interface let new null package private protected public return static super switch this throw true try typeof undefined var void while with yield ',
       ' document history location name performance screen top window addEventListener requestAnimationFrame Infinity Map Math NaN Set ',
-      ' windowWidth windowHeight canvas pen held keys things solid pairs opposite overlapping shallowest last meeting edgeMeeting firstMeeting moveAll steer press letGo frame draw play between sine cosine ',
+      ' windowWidth windowHeight canvas pen held keys things moving solid pairs opposite overlapping shallowest last meeting edgeMeeting firstMeeting moveAll steer press letGo frame advance draw drawThing write play between random seeded sine cosine ',
+      ' states stack current change push pop replace newGame startTimers countTimers kept putBack keep remember people seats holding hold computerPlays keyChanged personKey padButtons padDown readPads ',
+      ' sounds speakers playSound panSounds localStorage navigator AudioContext demo demoPlaying demoTime demoNext keptBefore startDemo stopDemo playDemo pairsOf ',
       ' thing other side seconds bounce deflect fullscreen move stick ')" />
 
   <!-- A name of its own in the page. -->
@@ -32,6 +34,16 @@
   <!-- A game variable: margin. -->
   <xsl:template match="game/variables/variable" mode="called">
     <xsl:call-template name="own-name"><xsl:with-param name="words" select="@name" /></xsl:call-template>
+  </xsl:template>
+
+  <!-- A field of a thing: velocityX, or a variable of its own in camel case. -->
+  <xsl:template name="field-name">
+    <xsl:param name="name" />
+    <xsl:choose>
+      <xsl:when test="$name = 'velocity.x'">velocityX</xsl:when>
+      <xsl:when test="$name = 'velocity.y'">velocityY</xsl:when>
+      <xsl:otherwise><xsl:call-template name="camel"><xsl:with-param name="name" select="$name" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <!-- An object or a group, and what a function about a group calls the one it
@@ -58,7 +70,7 @@
   <xsl:template name="object-name">
     <xsl:param name="words" />
     <xsl:choose>
-      <xsl:when test="/game/variables/variable[@name = $words]">
+      <xsl:when test="/game/variables/variable[@name = $words] or /game/styles/style[@name = $words] or key('color', $words)">
         <xsl:call-template name="own-name"><xsl:with-param name="words" select="concat('the ', $words)" /></xsl:call-template>
       </xsl:when>
       <xsl:otherwise><xsl:call-template name="own-name"><xsl:with-param name="words" select="$words" /></xsl:call-template></xsl:otherwise>

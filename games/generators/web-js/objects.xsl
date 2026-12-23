@@ -13,66 +13,153 @@
   <xsl:template match="state/objects | objects/object | objects/group | object/@name | group/@name | member/@name" mode="knows" />
   <xsl:template match="group/member" mode="knows" />
   <xsl:template match="sprite[not(preceding-sibling::sprite)] | sprite/rectangle | rectangle/width | rectangle/height" mode="knows" />
-  <xsl:template match="member/sprite | sprite[preceding-sibling::sprite]" mode="knows" priority="2">unknown</xsl:template>
+  <xsl:template match="member/sprite" mode="knows" priority="2">unknown</xsl:template>
+  <xsl:template match="sprite[@name][preceding-sibling::sprite] | sprite/@name" mode="knows" />
+  <xsl:template match="sprite[preceding-sibling::sprite]/rectangle/*[self::width or self::height][. != ../../../sprite[1]/rectangle/*[name() = name(current())]]" mode="knows" priority="2">of another size than the first look</xsl:template>
   <xsl:template match="position | position/x | position/y | velocity | velocity/x | velocity/y" mode="knows" />
-  <xsl:template match="object/variables | object/variables/variable" mode="knows" />
+  <xsl:template match="object/variables | object/variables/variable | group/variables | group/variables/variable" mode="knows" />
+  <xsl:template match="object/hidden | group/hidden | member/hidden" mode="knows" />
+  <xsl:template match="object/@name[. = ../preceding::*[(self::object or self::group or self::member) and ancestor::objects]/@name]" mode="knows" priority="2">that another has already</xsl:template>
+
+  <!-- A group laid out in columns and rows, each cell the same. -->
+  <xsl:template match="group/columns[not(*)] | group/rows[not(*)] | group/padding | padding/x | padding/y" mode="knows" />
+  <xsl:template match="group[columns or rows]/member | group[columns or rows]/variables | group[columns or rows]/velocity | group[columns or rows]/actions" mode="knows" priority="3">laid out in columns and rows</xsl:template>
 
   <!-- In the middle of the window: half its room less half the object. -->
-  <xsl:template match="position/x/centered | position/y/centered" mode="knows" />
+  <xsl:template match="position/x/centered | position/y/centered | centered/offset" mode="knows" />
   <xsl:template match="centered" mode="operation">
     <xsl:param name="self" />
+    <xsl:variable name="across" select="boolean(parent::x)" />
+    <xsl:variable name="group" select="$self/self::group | $self/parent::group" />
     <xsl:variable name="sprite" select="($self/sprite | $self/parent::group/sprite)[1]" />
     <xsl:choose>
-      <xsl:when test="parent::x">
-        <xsl:text>windowWidth / 2 - </xsl:text>
-        <xsl:apply-templates select="$sprite/rectangle/width" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="3" /></xsl:apply-templates>
+      <xsl:when test="$across">windowWidth</xsl:when>
+      <xsl:otherwise>windowHeight</xsl:otherwise>
+    </xsl:choose>
+    <xsl:text> / 2 - </xsl:text>
+    <xsl:choose>
+      <xsl:when test="$sprite/text">
+        <xsl:apply-templates select="$self" mode="called" />
+        <xsl:choose>
+          <xsl:when test="$across">.width</xsl:when>
+          <xsl:otherwise>.height</xsl:otherwise>
+        </xsl:choose>
       </xsl:when>
-      <xsl:otherwise>
-        <xsl:text>windowHeight / 2 - </xsl:text>
-        <xsl:apply-templates select="$sprite/rectangle/height" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="3" /></xsl:apply-templates>
-      </xsl:otherwise>
+      <!-- the whole of a group's columns and rows -->
+      <xsl:when test="($across and $self/self::group/columns &gt; 1) or (not($across) and $self/self::group/rows &gt; 1)">
+        <xsl:text>(</xsl:text>
+        <xsl:value-of select="concat(number($group/*[name() = substring('columnsrows', 1 + 7 * not($across), 7 - 3 * not($across))]), ' * ')" />
+        <xsl:apply-templates select="$group" mode="step"><xsl:with-param name="across" select="$across" /></xsl:apply-templates>
+        <xsl:variable name="padding" select="$group/padding/*[name() = substring('xy', 1 + not($across), 1)]" />
+        <xsl:if test="$padding"><xsl:text> - </xsl:text><xsl:apply-templates select="$padding" mode="value"><xsl:with-param name="wrap" select="2" /></xsl:apply-templates></xsl:if>
+        <xsl:text>)</xsl:text>
+      </xsl:when>
+      <xsl:when test="$across"><xsl:apply-templates select="$sprite/rectangle/width" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="3" /></xsl:apply-templates></xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="$sprite/rectangle/height" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="3" /></xsl:apply-templates></xsl:otherwise>
     </xsl:choose>
     <xsl:text> / 2</xsl:text>
+    <xsl:choose>
+      <xsl:when test="offset &lt; 0"><xsl:value-of select="concat(' - ', -number(offset))" /></xsl:when>
+      <xsl:when test="offset"><xsl:text> + </xsl:text><xsl:apply-templates select="offset" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="1" /></xsl:apply-templates></xsl:when>
+    </xsl:choose>
   </xsl:template>
 
-  <!-- Every single thing: the objects, and the members of the groups. -->
-  <xsl:variable name="objects" select="/game/states/state/objects/object | /game/states/state/objects/group/member" />
+  <!-- From one column (or row) of a group to the next: (20 + 5) -->
+  <xsl:template match="group" mode="step">
+    <xsl:param name="across" />
+    <xsl:variable name="size" select="sprite[1]/rectangle/*[name() = substring('width height', 1 + 6 * not($across), 5 + not($across))]" />
+    <xsl:variable name="padding" select="padding/*[name() = substring('xy', 1 + not($across), 1)]" />
+    <xsl:if test="$padding">(</xsl:if>
+    <xsl:apply-templates select="$size" mode="value"><xsl:with-param name="wrap" select="1 + 2 * not($padding)" /></xsl:apply-templates>
+    <xsl:if test="$padding"><xsl:text> + </xsl:text><xsl:apply-templates select="$padding" mode="value"><xsl:with-param name="wrap" select="1" /></xsl:apply-templates>)</xsl:if>
+  </xsl:template>
 
-  <!-- Those with a function that starts them. -->
-  <xsl:variable name="started" select="$objects[collisions/collision/reset or parent::group/collisions/collision/reset
-      or variables/variable/random or variables/variable//random
+  <!-- The objects and the groups, then every single thing: the objects, and the
+       members of the groups. -->
+  <xsl:variable name="kinds" select="/game/states/objects/* | /game/states/state/objects/*" />
+  <xsl:variable name="objects" select="$kinds/self::object | $kinds/self::group/member" />
+  <xsl:variable name="grids" select="$kinds/self::group[columns or rows]" />
+
+  <!-- The things whose numbers a verb changes (score, velocity.x). -->
+  <xsl:key name="changed" match="inc | dec | set" use="substring-before(@variable, '.')" />
+  <xsl:variable name="changed-things" select="$objects[key('changed', @name)]" />
+
+  <!-- The objects and groups that move or can be met. The rest are only seen,
+       where they are. -->
+  <xsl:variable name="moving" select="$kinds[velocity or member/velocity or collisions or actions/action/move
+      or (. | member)[count(. | $changed-things) = count($changed-things)][key('changed', @name)[contains(@variable, '.velocity') or contains(concat(@variable, ' '), '.x ') or contains(concat(@variable, ' '), '.y ')]]]" />
+
+  <!-- Those with a function that puts them where they start: every one with a
+       <reset /> of its own, or whose start is worked out from its own numbers. -->
+  <xsl:variable name="reset" select="$objects[(. | parent::group)/collisions/collision/reset[not(@*)]]" />
+  <xsl:variable name="started" select="$reset | $objects[not(sprite/text or parent::group/sprite/text)][count(. | $begun) != count($begun)][variables/variable//random
       or (position | velocity | parent::group/position | parent::group/velocity)//*[not(*)][contains(., '.') and string(number(.)) = 'NaN']]" />
+
+  <!-- Those with one that starts them whole, their numbers and looks too: any that
+       a <reset object> names, and any that changes where the game starts over. -->
+  <xsl:variable name="begun" select="$objects[(@name | parent::group/@name) = //reset/@object]
+      | $objects[$starts-over][not(@name = /game/keeps/keep/@object)][(. | parent::group)/velocity or (. | parent::group)/actions/action/move
+        or (. | parent::group)/variables or sprite[2] or parent::group/sprite[2] or @name = $changed-things/@name]" />
 
   <xsl:template name="objects">
     <xsl:text>&#10;// The objects: where each is, how big, and how fast it goes in a second.&#10;</xsl:text>
-    <xsl:for-each select="/game/states/state/objects/*">
+    <xsl:for-each select="$kinds">
       <xsl:apply-templates select="self::object | member" mode="record" />
-      <xsl:if test="self::group">
-        <xsl:text>const </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text> = [</xsl:text>
-        <xsl:for-each select="member">
-          <xsl:if test="position() &gt; 1">, </xsl:if>
-          <xsl:apply-templates select="." mode="called" />
-        </xsl:for-each>
-        <xsl:text>];&#10;</xsl:text>
-      </xsl:if>
+      <xsl:choose>
+        <xsl:when test="columns or rows"><xsl:apply-templates select="." mode="grid" /></xsl:when>
+        <xsl:when test="self::group">
+          <xsl:text>const </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text> = [</xsl:text>
+          <xsl:for-each select="member">
+            <xsl:if test="position() &gt; 1">, </xsl:if>
+            <xsl:apply-templates select="." mode="called" />
+          </xsl:for-each>
+          <xsl:text>];&#10;</xsl:text>
+        </xsl:when>
+      </xsl:choose>
     </xsl:for-each>
-    <xsl:text>const things = [</xsl:text>
-    <xsl:apply-templates select="/game/states/state/objects/*" mode="listed" />
-    <xsl:text>];&#10;</xsl:text>
+    <xsl:if test="not($staged)">
+      <xsl:call-template name="lists">
+        <xsl:with-param name="there" select="$kinds" />
+        <xsl:with-param name="before" select="'const '" /><xsl:with-param name="between" select="' = '" /><xsl:with-param name="after" select="';&#10;'" />
+      </xsl:call-template>
+    </xsl:if>
     <xsl:apply-templates select="$started" mode="start" />
+    <xsl:apply-templates select="$begun" mode="begin" />
   </xsl:template>
 
   <!-- In a list of things: ball, ...paddles -->
-  <xsl:template match="object | group" mode="listed">
+  <xsl:template match="object | group | member" mode="listed">
     <xsl:if test="position() &gt; 1">, </xsl:if>
     <xsl:if test="self::group">...</xsl:if>
     <xsl:apply-templates select="." mode="called" />
   </xsl:template>
 
   <xsl:template match="object | member" mode="record">
-    <xsl:variable name="kind" select="self::object | parent::group" />
-    <xsl:variable name="starts" select="count(. | $started) = count($started)" />
-    <xsl:text>const </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text> = {&#10;  </xsl:text>
+    <xsl:text>const </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text> = {&#10;</xsl:text>
+    <xsl:apply-templates select="." mode="fields" />
+    <xsl:text>};&#10;</xsl:text>
+  </xsl:template>
+
+  <!-- The cells of a group, row by row. -->
+  <xsl:template match="group" mode="grid">
+    <xsl:variable name="outer"><xsl:if test="rows &gt; 1"><xsl:text>  </xsl:text></xsl:if></xsl:variable>
+    <xsl:variable name="indent"><xsl:value-of select="$outer" /><xsl:if test="columns &gt; 1"><xsl:text>  </xsl:text></xsl:if></xsl:variable>
+    <xsl:text>const </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text> = [];&#10;</xsl:text>
+    <xsl:if test="rows &gt; 1"><xsl:value-of select="concat('for (let row = 0; row &lt; ', number(rows), '; ++row) {&#10;')" /></xsl:if>
+    <xsl:if test="columns &gt; 1"><xsl:value-of select="concat($outer, 'for (let column = 0; column &lt; ', number(columns), '; ++column) {&#10;')" /></xsl:if>
+    <xsl:value-of select="$indent" /><xsl:apply-templates select="." mode="called" /><xsl:text>.push({&#10;</xsl:text>
+    <xsl:apply-templates select="." mode="fields"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates>
+    <xsl:value-of select="concat($indent, '});&#10;')" />
+    <xsl:if test="columns &gt; 1"><xsl:value-of select="concat($outer, '}&#10;')" /></xsl:if>
+    <xsl:if test="rows &gt; 1"><xsl:text>}&#10;</xsl:text></xsl:if>
+  </xsl:template>
+
+  <xsl:template match="object | member | group" mode="fields">
+    <xsl:param name="indent" select="'  '" />
+    <xsl:variable name="kind" select="self::object | self::group | parent::group" />
+    <xsl:variable name="starts" select="count(. | $started | $begun | $placed-by-size) = count($started | $begun | $placed-by-size)" />
+    <xsl:variable name="line" select="concat(',&#10;', $indent)" />
+    <xsl:value-of select="$indent" />
     <xsl:choose>
       <xsl:when test="$starts">x: 0, y: 0</xsl:when>
       <xsl:otherwise>
@@ -80,19 +167,41 @@
         <xsl:text>, y: </xsl:text><xsl:apply-templates select="." mode="place"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
       </xsl:otherwise>
     </xsl:choose>
-    <xsl:text>,&#10;  width</xsl:text><xsl:apply-templates select="$kind/sprite/rectangle/width" mode="field"><xsl:with-param name="self" select="." /></xsl:apply-templates>
-    <xsl:text>, height</xsl:text><xsl:apply-templates select="$kind/sprite/rectangle/height" mode="field"><xsl:with-param name="self" select="." /></xsl:apply-templates>
-    <xsl:text>,&#10;  velocityX: </xsl:text>
+    <xsl:value-of select="$line" />
     <xsl:choose>
-      <xsl:when test="$starts">0, velocityY: 0</xsl:when>
+      <xsl:when test="$kind/sprite[1]/text">width: 0, height: 0</xsl:when>
       <xsl:otherwise>
-        <xsl:apply-templates select="." mode="speed"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
-        <xsl:text>, velocityY: </xsl:text><xsl:apply-templates select="." mode="speed"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
+        <xsl:text>width</xsl:text><xsl:apply-templates select="$kind/sprite[1]/rectangle/width" mode="field"><xsl:with-param name="self" select="." /></xsl:apply-templates>
+        <xsl:text>, height</xsl:text><xsl:apply-templates select="$kind/sprite[1]/rectangle/height" mode="field"><xsl:with-param name="self" select="." /></xsl:apply-templates>
       </xsl:otherwise>
     </xsl:choose>
+    <xsl:if test="count($kind | $moving) = count($moving)">
+      <xsl:value-of select="$line" /><xsl:text>velocityX: </xsl:text>
+      <xsl:choose>
+        <xsl:when test="$starts">0, velocityY: 0</xsl:when>
+        <xsl:otherwise>
+          <xsl:apply-templates select="." mode="speed"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
+          <xsl:text>, velocityY: </xsl:text><xsl:apply-templates select="." mode="speed"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:if>
     <xsl:text>,&#10;</xsl:text>
-    <xsl:for-each select="variables/variable">
-      <xsl:text>  </xsl:text>
+    <xsl:if test="$hides"><xsl:value-of select="concat($indent, 'visible: ', not((. | $kind)/hidden), ',&#10;')" /></xsl:if>
+    <xsl:choose>
+      <xsl:when test="$kind/sprite[2]">
+        <xsl:value-of select="concat($indent, &quot;look: '&quot;, $kind/sprite[1]/@name, &quot;',&#10;&quot;, $indent, 'looks: {&#10;')" />
+        <xsl:for-each select="$kind/sprite">
+          <xsl:value-of select="$indent" /><xsl:text>  </xsl:text>
+          <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
+          <xsl:text>: { </xsl:text><xsl:apply-templates select="text | rectangle" mode="looks-like" /><xsl:text> },&#10;</xsl:text>
+        </xsl:for-each>
+        <xsl:value-of select="concat($indent, '},&#10;')" />
+      </xsl:when>
+      <xsl:when test="$colored"><xsl:value-of select="$indent" /><xsl:apply-templates select="$kind/sprite/*" mode="looks-like" /><xsl:text>,&#10;</xsl:text></xsl:when>
+    </xsl:choose>
+    <xsl:if test="count(. | $placed-by-size) = count($placed-by-size)"><xsl:apply-templates select="." mode="place-function"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:if>
+    <xsl:for-each select="variables/variable | parent::group/variables/variable[not(@name = current()/variables/variable/@name)]">
+      <xsl:value-of select="$indent" />
       <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
       <xsl:text>: </xsl:text>
       <xsl:choose>
@@ -101,27 +210,39 @@
       </xsl:choose>
       <xsl:text>,&#10;</xsl:text>
     </xsl:for-each>
-    <xsl:apply-templates select="$kind" mode="record-rules" />
-    <xsl:text>};&#10;</xsl:text>
+    <xsl:apply-templates select="$kind" mode="record-rules"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+  </xsl:template>
+
+  <xsl:variable name="hides" select="boolean($kinds/hidden or $objects/hidden)" />
+
+  <xsl:template match="rectangle" mode="looks-like">
+    <xsl:text>color: </xsl:text><xsl:apply-templates select="color" mode="color" /><xsl:if test="not(color)">'white'</xsl:if>
   </xsl:template>
 
   <!-- A variable named as one of a record's own fields. -->
-  <xsl:template match="object/variables/variable[contains(' x y width height velocityX velocityY atEdge touches ', concat(' ', @name, ' '))]" mode="knows" priority="2">named as a place, a size or a speed</xsl:template>
+  <xsl:template match="object/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color place atEdge touches ', concat(' ', @name, ' '))] | group/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color place atEdge touches ', concat(' ', @name, ' '))]" mode="knows" priority="2">named as a field of its own</xsl:template>
 
   <!-- : width, or nothing more when the number is named as the field is. -->
   <xsl:template match="*" mode="field">
     <xsl:param name="self" />
     <xsl:variable name="value"><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$self" /></xsl:apply-templates></xsl:variable>
-    <xsl:if test="$value != name()"><xsl:value-of select="concat(': ', $value)" /></xsl:if>
+    <!-- a record cannot name itself while it is being made -->
+    <xsl:variable name="number" select="$self/variables/variable[not(*)][concat($self/@name, '.', @name) = normalize-space(current())]" />
+    <xsl:choose>
+      <xsl:when test="$number"><xsl:text>: </xsl:text><xsl:apply-templates select="$number" mode="value" /></xsl:when>
+      <xsl:when test="$value != name()"><xsl:value-of select="concat(': ', $value)" /></xsl:when>
+    </xsl:choose>
   </xsl:template>
 
   <!-- Where it starts and how fast, along an axis: a member's own, else its
-       group's, else 0. -->
-  <xsl:template match="object | member" mode="place">
+       group's, else 0; a cell of a group as far on as its column or its row. -->
+  <xsl:template match="object | member | group" mode="place">
     <xsl:param name="axis" />
     <xsl:call-template name="along"><xsl:with-param name="own" select="position/*[name() = $axis]" /><xsl:with-param name="shared" select="parent::group/position/*[name() = $axis]" /></xsl:call-template>
+    <xsl:if test="self::group and $axis = 'x' and columns &gt; 1"><xsl:text> + column * </xsl:text><xsl:apply-templates select="." mode="step"><xsl:with-param name="across" select="true()" /></xsl:apply-templates></xsl:if>
+    <xsl:if test="self::group and $axis = 'y' and rows &gt; 1"><xsl:text> + row * </xsl:text><xsl:apply-templates select="." mode="step"><xsl:with-param name="across" select="false()" /></xsl:apply-templates></xsl:if>
   </xsl:template>
-  <xsl:template match="object | member" mode="speed">
+  <xsl:template match="object | member | group" mode="speed">
     <xsl:param name="axis" />
     <xsl:call-template name="along"><xsl:with-param name="own" select="velocity/*[name() = $axis]" /><xsl:with-param name="shared" select="parent::group/velocity/*[name() = $axis]" /></xsl:call-template>
   </xsl:template>
@@ -135,45 +256,85 @@
   <!-- Where it starts and how it goes, its random numbers drawn again; its
        other numbers are left as they are. -->
   <xsl:template match="object | member" mode="start">
-    <xsl:variable name="it"><xsl:apply-templates select="." mode="called" /></xsl:variable>
     <xsl:text>&#10;function </xsl:text><xsl:apply-templates select="." mode="start-name" /><xsl:text>() {&#10;</xsl:text>
-    <xsl:for-each select="variables/variable[.//random]">
+    <xsl:apply-templates select="." mode="back" />
+    <xsl:text>}&#10;</xsl:text>
+  </xsl:template>
+
+  <!-- The whole of it as it started. -->
+  <xsl:template match="object | member" mode="begin">
+    <xsl:variable name="it"><xsl:apply-templates select="." mode="called" /></xsl:variable>
+    <xsl:text>&#10;function </xsl:text><xsl:apply-templates select="." mode="begin-name" /><xsl:text>() {&#10;</xsl:text>
+    <xsl:if test="(. | parent::group)/sprite[2]"><xsl:value-of select="concat('  ', $it, &quot;.look = '&quot;, ((. | parent::group)/sprite)[1]/@name, &quot;';&#10;&quot;)" /></xsl:if>
+    <!-- its numbers that something changes -->
+    <xsl:for-each select="(variables/variable | parent::group/variables/variable[not(@name = current()/variables/variable/@name)])[not(.//random)][concat(current()/@name, '.', @name) = //*[self::inc or self::dec or self::set]/@variable]">
       <xsl:value-of select="concat('  ', $it, '.')" />
       <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
       <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
-    <xsl:value-of select="concat('  ', $it, '.x = ')" />
-    <xsl:apply-templates select="." mode="place"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
-    <xsl:value-of select="concat(';&#10;  ', $it, '.y = ')" />
-    <xsl:apply-templates select="." mode="place"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
-    <xsl:text>;&#10;</xsl:text>
-    <!-- one a held key moves goes on as the key says -->
-    <xsl:variable name="keys"><xsl:apply-templates select="." mode="steering-keys" /></xsl:variable>
-    <xsl:variable name="indent">
-      <xsl:text>  </xsl:text>
-      <xsl:if test="$keys != ''"><xsl:text>  </xsl:text></xsl:if>
-    </xsl:variable>
-    <xsl:if test="$keys != ''"><xsl:value-of select="concat('  if (![', $keys, '].some(key => held.has(key))) {&#10;')" /></xsl:if>
-    <xsl:value-of select="concat($indent, $it, '.velocityX = ')" />
-    <xsl:apply-templates select="." mode="speed"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
-    <xsl:value-of select="concat(';&#10;', $indent, $it, '.velocityY = ')" />
-    <xsl:apply-templates select="." mode="speed"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
-    <xsl:text>;&#10;</xsl:text>
-    <xsl:if test="$keys != ''"><xsl:text>  }&#10;</xsl:text></xsl:if>
+    <xsl:choose>
+      <xsl:when test="count(. | $started) = count($started)"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="start-name" /><xsl:text>();&#10;</xsl:text></xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="." mode="back" /></xsl:otherwise>
+    </xsl:choose>
     <xsl:text>}&#10;</xsl:text>
   </xsl:template>
 
-  <!-- resetBall -->
+  <xsl:template match="object | member" mode="back">
+    <xsl:variable name="it"><xsl:apply-templates select="." mode="called" /></xsl:variable>
+    <xsl:for-each select="variables/variable[.//random]">
+      <xsl:sort select="@name" />
+      <xsl:value-of select="concat('  ', $it, '.')" />
+      <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
+      <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:choose>
+      <xsl:when test="count(. | $placed-by-size) = count($placed-by-size)"><xsl:value-of select="concat('  ', $it, '.place();&#10;')" /></xsl:when>
+      <xsl:otherwise>
+        <xsl:value-of select="concat('  ', $it, '.x = ')" />
+        <xsl:apply-templates select="." mode="place"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
+        <xsl:value-of select="concat(';&#10;  ', $it, '.y = ')" />
+        <xsl:apply-templates select="." mode="place"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
+        <xsl:text>;&#10;</xsl:text>
+      </xsl:otherwise>
+    </xsl:choose>
+    <xsl:if test="count((self::object | parent::group) | $moving) = count($moving)">
+      <!-- one a held key moves goes on as the key says -->
+      <xsl:variable name="keys"><xsl:if test="count(. | $reset) = count($reset) or (@name | parent::group/@name) = //reset/@object"><xsl:apply-templates select="." mode="steering-keys" /></xsl:if></xsl:variable>
+      <xsl:variable name="indent">
+        <xsl:text>  </xsl:text>
+        <xsl:if test="$keys != ''"><xsl:text>  </xsl:text></xsl:if>
+      </xsl:variable>
+      <xsl:if test="$keys != ''"><xsl:value-of select="concat('  if (![', $keys, '].some(key => held.has(key))) {&#10;')" /></xsl:if>
+      <xsl:value-of select="concat($indent, $it, '.velocityX = ')" />
+      <xsl:apply-templates select="." mode="speed"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
+      <xsl:value-of select="concat(';&#10;', $indent, $it, '.velocityY = ')" />
+      <xsl:apply-templates select="." mode="speed"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
+      <xsl:text>;&#10;</xsl:text>
+      <xsl:if test="$keys != ''"><xsl:text>  }&#10;</xsl:text></xsl:if>
+    </xsl:if>
+  </xsl:template>
+
+  <!-- resetBall, and startBall for the whole of it -->
   <xsl:template match="object | member" mode="start-name">
     <xsl:variable name="it"><xsl:apply-templates select="." mode="called" /></xsl:variable>
     <xsl:call-template name="camel"><xsl:with-param name="name" select="concat('reset ', $it)" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template match="object | member" mode="begin-name">
+    <xsl:variable name="it"><xsl:apply-templates select="." mode="called" /></xsl:variable>
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="concat('start ', $it)" /></xsl:call-template>
   </xsl:template>
 
   <!-- As the page loads, each is started once. -->
   <xsl:template name="starting">
     <xsl:text>&#10;</xsl:text>
-    <xsl:for-each select="$started">
-      <xsl:apply-templates select="." mode="start-name" /><xsl:text>();&#10;</xsl:text>
+    <xsl:for-each select="$started | $begun">
+      <xsl:choose>
+        <xsl:when test="count(. | $begun) = count($begun)"><xsl:apply-templates select="." mode="begin-name" /></xsl:when>
+        <xsl:otherwise><xsl:apply-templates select="." mode="start-name" /></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>();&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:if test="$kept"><xsl:text>remember();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$states/timers"><xsl:text>startTimers(</xsl:text><xsl:apply-templates select="$states[1]" mode="called" /><xsl:text>);&#10;</xsl:text></xsl:if>
   </xsl:template>
 </xsl:stylesheet>
