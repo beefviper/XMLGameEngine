@@ -14,7 +14,7 @@
   <xsl:variable name="driving" select="//actions/action[thrust or turn[node()] or play/@sound = $sounds[loop]/@name][@name = $inputs/trigger/@action]" />
   <xsl:variable name="driven" select="$inputs/trigger[@action = $driving/@name]" />
   <xsl:variable name="thrusting" select="$movable[ancestor-or-self::*[self::object or self::group]/actions/action/thrust]" />
-  <xsl:variable name="accelerating" select="$movable[acceleration]" />
+  <xsl:variable name="accelerating" select="$movable[acceleration or ancestor-or-self::*[pull]]" />
   <xsl:variable name="hummed" select="$driving/play" />
 
   <xsl:template match="action/turn | action/thrust" mode="knows">
@@ -112,15 +112,15 @@
   </xsl:template>
 
   <xsl:template name="driving">
-    <xsl:if test="$driven">
-      <xsl:call-template name="drives" />
+    <xsl:if test="$driven"><xsl:call-template name="drives" /></xsl:if>
+    <xsl:if test="$driven or $facing-ahead">
       <xsl:text>
 function anyDown(...some) {
   return some.some(key => held.has(key));
 }
 </xsl:text>
-      <xsl:apply-templates select="$states" mode="drive" />
     </xsl:if>
+    <xsl:if test="$driven"><xsl:apply-templates select="$states" mode="drive" /></xsl:if>
   </xsl:template>
 
   <xsl:template match="turn" mode="function-of">

@@ -94,6 +94,9 @@
   <xsl:variable name="holding" select="//action[move]" />
   <xsl:variable name="held" select="$inputs/trigger[@action = $holding/@name]" />
   <xsl:variable name="pressed" select="$inputs[not(@on = 'hold' or @on = 'release')]/*[not(self::button)][count(. | $held) != count($held)][count(. | $driven) != count($driven)]" />
+  <!-- keys that move what a rule puts back while they are down -->
+  <xsl:variable name="put-back" select="//reset/@object" />
+  <xsl:variable name="steering-on" select="$held[@object = //*[self::object or self::group or self::member][@name = $put-back]/descendant-or-self::*/@name]" />
   <!-- A way told to what walks a map, told again while its key is down. -->
   <xsl:variable name="going-on" select="$inputs[not(@on = 'hold' or @on = 'release')]/trigger[@action = $walkers/ancestor-or-self::*/actions/action[go]/@name]" />
   <xsl:template match="action[move[@direction = 'left' or @direction = 'right']][move[@direction = 'up' or @direction = 'down']]" mode="knows" priority="3">going both across and up or down</xsl:template>
@@ -337,6 +340,7 @@ const keys = [</xsl:text>
     <xsl:if test="$held">
       <xsl:text>&#10;// A key went down or up: what it moves goes by the keys now held.&#10;function steer(key) {&#10;</xsl:text>
       <xsl:call-template name="steering"><xsl:with-param name="among" select="$held" /></xsl:call-template>
+      <xsl:call-template name="face-ahead"><xsl:with-param name="among" select="$held" /></xsl:call-template>
       <xsl:text>}&#10;</xsl:text>
     </xsl:if>
     <xsl:if test="$pressed">
@@ -372,6 +376,7 @@ addEventListener('blur', () => held.forEach(letGo));
         <xsl:text>&#10;// A key went down or up: what it moves goes by the keys now held.&#10;function </xsl:text>
         <xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'steer'" /></xsl:apply-templates><xsl:text>(key) {&#10;</xsl:text>
         <xsl:call-template name="steering"><xsl:with-param name="among" select="$moves" /></xsl:call-template>
+        <xsl:call-template name="face-ahead"><xsl:with-param name="among" select="$moves" /></xsl:call-template>
         <xsl:text>}&#10;</xsl:text>
       </xsl:if>
       <xsl:if test="inputs/input/@axis">
@@ -422,6 +427,8 @@ function keyChanged(key, down) {
   else </xsl:text><xsl:if test="$let-go">if (</xsl:if>pressedHere.delete(key<xsl:if test="$let-go">)) current().letGo?.(key</xsl:if><xsl:text>);
 </xsl:text></xsl:if>
     <xsl:if test="$held"><xsl:text>  current().steer?.(key);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$steering-on"><xsl:text>  if (!down) held.forEach(other =&gt; current().steer?.(other)); // what was put back meanwhile goes on
+</xsl:text></xsl:if>
     <xsl:if test="$pressed">
       <xsl:choose>
         <xsl:when test="$going-on"><xsl:text>  if (!down) {

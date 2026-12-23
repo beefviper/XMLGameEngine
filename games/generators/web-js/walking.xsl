@@ -136,9 +136,6 @@ function tilesOf({ x, y, tileWidth, tileHeight, rows }, letter) {
   <xsl:template match="action/wander | timer/wander | condition/wander | then/wander | otherwise/wander" mode="knows">
     <xsl:if test="not(ancestor::*[self::object or self::group][.//maze])">by what walks no map</xsl:if>
   </xsl:template>
-  <xsl:template match="action/stop | timer/stop | condition/stop | then/stop | collision/stop | otherwise/stop" mode="knows">
-    <xsl:if test="not(ancestor::*[self::object or self::group][.//maze])">by what walks no map</xsl:if>
-  </xsl:template>
 
   <xsl:template match="hunt" mode="do">
     <xsl:param name="it" />
@@ -155,7 +152,6 @@ function tilesOf({ x, y, tileWidth, tileHeight, rows }, letter) {
   </xsl:template>
   <xsl:template match="hunt[@object][not(@object = //objects//*[self::object or self::member]/@name)]" mode="knows" priority="3">of a group</xsl:template>
   <xsl:template match="wander" mode="do"><xsl:param name="it" /><xsl:value-of select="concat('wander(', $it, ', ')" /><xsl:apply-templates select="." mode="lead-value" /><xsl:text>);</xsl:text></xsl:template>
-  <xsl:template match="stop" mode="do"><xsl:param name="it" /><xsl:value-of select="concat('stop(', $it, ');')" /></xsl:template>
 
   <xsl:template name="walk-go">
     <xsl:text>
@@ -189,15 +185,6 @@ function hunt(walker, quarry, speed</xsl:text><xsl:if test="//hunt/ahead or //hu
 // Takes any way at each tile</xsl:text><xsl:if test="not($upright)">, but never back</xsl:if><xsl:text>.
 function wander(walker, speed) {
   walker.walk = { speed };
-}
-</xsl:text>
-  </xsl:template>
-  <xsl:template match="stop" mode="function-of">
-    <xsl:text>
-function stop(walker) {
-  walker.walk = undefined;
-  walker.velocityX = 0;
-  walker.velocityY = 0;
 }
 </xsl:text>
   </xsl:template>

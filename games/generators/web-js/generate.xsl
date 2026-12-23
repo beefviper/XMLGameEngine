@@ -39,9 +39,12 @@
   <xsl:include href="demo.xsl" />
   <xsl:include href="drag.xsl" />
   <xsl:include href="driving.xsl" />
+  <xsl:include href="facing.xsl" />
+  <xsl:include href="rising.xsl" />
   <xsl:include href="pictures.xsl" />
   <xsl:include href="scenes.xsl" />
   <xsl:include href="seats.xsl" />
+  <xsl:include href="pulling.xsl" />
   <xsl:include href="sounds.xsl" />
   <xsl:include href="states.xsl" />
   <xsl:include href="live.xsl" />
@@ -52,6 +55,7 @@
   <xsl:include href="verbs/aim.xsl" />
   <xsl:include href="verbs/become.xsl" />
   <xsl:include href="verbs/bounce.xsl" />
+  <xsl:include href="verbs/carry.xsl" />
   <xsl:include href="verbs/chase.xsl" />
   <xsl:include href="verbs/count.xsl" />
   <xsl:include href="verbs/deflect.xsl" />
@@ -70,10 +74,12 @@
   <xsl:include href="verbs/reset.xsl" />
   <xsl:include href="verbs/reveal.xsl" />
   <xsl:include href="verbs/reverse.xsl" />
+  <xsl:include href="verbs/ride.xsl" />
   <xsl:include href="verbs/set.xsl" />
   <xsl:include href="verbs/shove.xsl" />
   <xsl:include href="verbs/spawn.xsl" />
   <xsl:include href="verbs/stick.xsl" />
+  <xsl:include href="verbs/stop.xsl" />
   <xsl:include href="verbs/touchable.xsl" />
   <xsl:include href="verbs/track.xsl" />
   <xsl:include href="verbs/undo.xsl" />

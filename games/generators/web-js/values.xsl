@@ -22,9 +22,19 @@
     <xsl:param name="text" />
     <xsl:variable name="owner" select="$objects[@name = substring-before($text, '.')]" />
     <xsl:variable name="field" select="substring-after($text, '.')" />
-    <xsl:variable name="own" select="$owner/variables/variable[@name = $field] or $owner/parent::group/variables/variable[@name = $field] or $owner/timers/timer[@name = $field] or $field = 'heading' and ($owner | $owner/parent::group)/heading
+    <xsl:variable name="own" select="$owner/variables/variable[@name = $field] or $owner/parent::group/variables/variable[@name = $field] or $owner/timers/timer[@name = $field] or $field = 'heading' and ($owner | $owner/parent::group)/heading or ($field = 'altitude' or $field = 'rise') and $owner/altitude
         or contains(' x y width height velocity.x velocity.y @scene ', concat(' ', $field, ' '))" />
+    <!-- grouper.2.y: of the second of a group -->
+    <xsl:variable name="number" select="number(substring-before($field, '.'))" />
+    <xsl:variable name="group" select="$kinds/self::group[@name = substring-before($text, '.')][$number &gt;= 1]" />
     <xsl:choose>
+      <xsl:when test="$group and not(ancestor::variables)">
+        <xsl:choose>
+          <xsl:when test="$group/member[$number]/@name"><xsl:apply-templates select="$group/member[$number]" mode="called" /></xsl:when>
+          <xsl:otherwise><xsl:apply-templates select="$group" mode="called" /><xsl:value-of select="concat('[', $number - 1, ']')" /></xsl:otherwise>
+        </xsl:choose>
+        <xsl:call-template name="field-of"><xsl:with-param name="name" select="substring-after($field, '.')" /></xsl:call-template>
+      </xsl:when>
       <xsl:when test="$field = 'speed' and $owner and not($owner[ancestor-or-self::*[count(. | $numbered-speed) = count($numbered-speed)]])">speedOf(<xsl:apply-templates select="$owner" mode="called" />)</xsl:when>
       <xsl:when test="/game/variables/variable[@name = $text]"><xsl:apply-templates select="/game/variables/variable[@name = $text]" mode="called" /></xsl:when>
       <!-- a scene's own number -->
@@ -57,8 +67,17 @@
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
     <xsl:if test="not($its/descendant-or-self::*/variables/variable[@name = normalize-space(current())])">of a number it does not have</xsl:if>
   </xsl:template>
+  <xsl:template match="conditions/condition/*//self | set[@who = 'others']//others" mode="knows">
+    <xsl:if test="not(count(ancestor::condition[last()] | $each-found) = count($each-found))">where it is of none</xsl:if>
+    <xsl:if test="not(contains(' x y velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')))">of a number it does not have</xsl:if>
+  </xsl:template>
+  <xsl:template match="others" mode="operation">
+    <xsl:text>other.</xsl:text>
+    <xsl:call-template name="field-name"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template>
+  </xsl:template>
   <xsl:template match="self" mode="operation">
     <xsl:apply-templates select="ancestor::*[self::object or self::group][1]" mode="one" />
+    <xsl:if test="not(ancestor::objects)"><xsl:apply-templates select="ancestor::condition[last()]" mode="found-one" /></xsl:if>
     <xsl:text>.</xsl:text>
     <xsl:call-template name="field-name"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template>
   </xsl:template>
@@ -81,6 +100,12 @@
     </xsl:for-each>
     <xsl:text>)</xsl:text>
   </xsl:template>
+  <xsl:template match="clamp | clamp/value | clamp/atleast | clamp/atmost" mode="knows" />
+  <xsl:template match="clamp" mode="operation">
+    <xsl:text>clamp(</xsl:text><xsl:apply-templates select="value" mode="value" />
+    <xsl:text>, </xsl:text><xsl:apply-templates select="atleast" mode="value" />
+    <xsl:text>, </xsl:text><xsl:apply-templates select="atmost" mode="value" /><xsl:text>)</xsl:text>
+  </xsl:template>
   <xsl:template match="compare[parent::value/parent::*[self::add or self::multiply or self::subtract]] | compare/*" mode="knows" />
   <xsl:template match="compare" mode="operation">
     <xsl:param name="self" select="/.." />
@@ -101,6 +126,14 @@
   <!-- The page's own small functions these need. -->
   <xsl:template name="value-functions">
     <xsl:call-template name="speed-function" />
+    <xsl:if test="//clamp">
+      <xsl:text>
+// A number, kept between the least and the most it may be.
+function clamp(value, least, most) {
+  return Math.min(Math.max(value, least), most);
+}
+</xsl:text>
+    </xsl:if>
     <xsl:if test="$chances">
       <xsl:if test="$demo"><xsl:call-template name="seeded" /></xsl:if>
       <xsl:text>&#10;// A number drawn at random between two.&#10;</xsl:text>

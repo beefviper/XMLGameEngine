@@ -15,7 +15,7 @@
   <xsl:template match="conditions/condition | condition/condition | rules/condition | computer/condition | any/condition | any/any
       | action/condition | timer/condition | collision/condition | collision/any | condition/any" mode="knows" />
   <xsl:template match="condition/@variable" mode="knows">
-    <xsl:if test="not(. = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed ', concat(' ', ., ' ')))">of a number it does not have</xsl:if>
+    <xsl:if test="not(. = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed altitude rise ', concat(' ', ., ' ')))">of a number it does not have</xsl:if>
   </xsl:template>
   <!-- how fast a thing goes, where it has no number of that name -->
   <xsl:variable name="numbered-speed" select="//*[self::object or self::group or self::member][variables/variable/@name = 'speed']" />
@@ -35,6 +35,35 @@ function speedOf(thing) {
   <xsl:template match="condition[remaining]/@who[. = 'group']" mode="knows"><xsl:if test="not(ancestor::group)">of no group</xsl:if></xsl:template>
   <xsl:template match="condition/atleast | condition/atmost | condition/above | condition/below | condition/equal | condition/unequal" mode="knows" />
   <xsl:template match="condition/remaining" mode="knows" />
+
+  <!-- One of a state that says self or others runs for each thing that is as it
+       asks: those are found first, since what it runs may change them. -->
+  <xsl:variable name="each-found" select="$scenes/conditions/condition[@object or @class][not(remaining or @total or @on)][.//@who[. = 'self' or . = 'others'] or .//self or .//others]
+      | /game/states/state/conditions/condition[@object or @class][not(remaining or @total or @on)][.//@who[. = 'self' or . = 'others'] or .//self or .//others]" />
+  <xsl:template match="condition" mode="found">
+    <xsl:variable name="matched" select="$kinds[not(current()/@class) or ancestor-or-self::*[@class][1]/@class = current()/@class][not(current()/@object) or ancestor-or-self::*[self::object or self::group]/@name = current()/@object]" />
+    <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$matched" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template match="condition" mode="found-one">
+    <xsl:variable name="matched" select="$kinds[not(current()/@class) or ancestor-or-self::*[@class][1]/@class = current()/@class][not(current()/@object) or ancestor-or-self::*[self::object or self::group]/@name = current()/@object]" />
+    <xsl:choose>
+      <xsl:when test="count($matched) = 1"><xsl:apply-templates select="$matched" mode="one" /></xsl:when>
+      <xsl:otherwise>thing</xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="condition" mode="for-each-found">
+    <xsl:param name="indent" />
+    <xsl:param name="last" />
+    <xsl:variable name="one"><xsl:apply-templates select="." mode="found-one" /></xsl:variable>
+    <xsl:variable name="found"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@sprite, substring('found', 1, 5 * not(@sprite)), '-', $one, 's')" /></xsl:call-template></xsl:variable>
+    <xsl:value-of select="concat($indent, 'const ', $found, ' = ')" /><xsl:apply-templates select="." mode="found" />
+    <xsl:value-of select="concat('.filter(', $one, ' =&gt; ')" />
+    <xsl:apply-templates select="." mode="test-of"><xsl:with-param name="it" select="$one" /><xsl:with-param name="number" select="atleast | atmost | above | below | equal | unequal" /></xsl:apply-templates>
+    <xsl:value-of select="concat(');&#10;', $indent, 'for (const ', $one, ' of ', $found, ') {&#10;')" />
+    <xsl:call-template name="commands"><xsl:with-param name="things" select="*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal)]" /><xsl:with-param name="it" select="$one" /><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:call-template>
+    <xsl:value-of select="concat($indent, '}&#10;')" />
+    <xsl:if test="$last != ''"><xsl:value-of select="concat($indent, 'if (', $found, '.length &gt; 0) ', $last, '&#10;')" /></xsl:if>
+  </xsl:template>
   <!-- The lowest of them is that much when every one is, the highest when any is. -->
   <xsl:template match="condition/@total" mode="knows">
     <xsl:if test="not(. = 'count' or (. = 'lowest' or . = 'highest') and ../*[self::atleast or self::atmost or self::above or self::below])"><xsl:value-of select="concat('the ', .)" /></xsl:if>
@@ -203,6 +232,7 @@ function speedOf(thing) {
     <xsl:variable name="runs" select="*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::any)]" />
     <xsl:variable name="before"><xsl:if test="$after"><xsl:apply-templates select="$after" mode="on-one-line"><xsl:with-param name="last" select="$last" /></xsl:apply-templates></xsl:if></xsl:variable>
     <xsl:choose>
+      <xsl:when test="count(. | $each-found) = count($each-found)"><xsl:apply-templates select="." mode="for-each-found"><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="last" select="$last" /></xsl:apply-templates></xsl:when>
       <xsl:when test="not(@object or @class or @variable or @sprite or @on or count(*) != count($runs))">
         <xsl:call-template name="cases"><xsl:with-param name="things" select="$runs" /><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="last" select="$last" /></xsl:call-template>
       </xsl:when>
@@ -251,8 +281,9 @@ function speedOf(thing) {
     <xsl:param name="indent" />
     <xsl:param name="last" />
     <xsl:variable name="cases" select="$things/self::condition" />
-    <!-- one whose own conditions may all fail leaves it to the next -->
-    <xsl:variable name="chain" select="$last = '' and not($cases[condition and not(otherwise)][position() != last() or $things/self::otherwise])" />
+    <!-- one whose own conditions may all fail leaves it to the next; a computer does
+         all that hold -->
+    <xsl:variable name="chain" select="$last = '' and not($things/ancestor::computer) and not($cases[condition and not(otherwise)][position() != last() or $things/self::otherwise])" />
     <xsl:for-each select="$things[not(self::otherwise)]">
       <xsl:choose>
         <xsl:when test="self::condition">

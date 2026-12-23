@@ -60,13 +60,19 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "snake", "Snake", "go(head, 'up', status.speed);" },
 		{ "brickbat", "Brickbat", "const wall = [...magentaWall, ...goldWall, ...cyanWall, ...peachWall];" },
 		{ "burrow", "Burrow", "hunt(bug, mole, status.pace, { search: true });" },
+		{ "baseline", "Baseline", "for (const each of players) each.points = 3;" },
 		{ "cometrun", "Comet Run", "wrap(comet, side);" },
 		{ "crates", "Crates", "if (shove(other, side)) playSound('push');" },
 		{ "cueball", "Cue Ball", "knock(ball, other, side);" },
+		{ "dockside", "Dockside", "carry(hook, other);" },
 		{ "embers", "Embers", "fire(makeEmber(), imp);" },
 		{ "coralkeep", "Coral Keep", "if (fire(makeHarpoon(leftharpoons), leftpost)) playSound('fire');" },
 		{ "flaklanes", "Flak Lanes", "gun.heading = 315;" },
+		{ "hedgehop", "Hedgehop", "if (hop(hedgehog, 0, -cell)) playSound('hop');" },
+		{ "hivebreaker", "Hive Breaker", "seek(guard, nearest(guard, [wasp]), 120 * seconds);" },
+		{ "homefold", "Homefold", "for (const other of lambs) {" },
 		{ "junkstorm", "Junk Storm", "get level() { return secondsLeft(this.timers[0]); }," },
+		{ "lilyrun", "Lily Run", "if (other === water && !touchesAny(duckling, river)) {" },
 		{ "nightwings", "Night Wings", "if (spawn(makeMothling(), moth)) {" },
 		{ "puttpark", "Putt Park", "bounceOff(ball, other, side, 0.8);" },
 		{ "rockfall", "Rockfall", "const column = boulders.indexOf(boulder);" },
@@ -74,6 +80,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "shortorder", "Short Order", "land(slice, other, side);" },
 		{ "skyshield", "Sky Shield", "chase(meteor, nearest(meteor, hamlets), wave.speed, seconds);" },
 		{ "subhunt", "Sub Hunt", "music: 'sonar'," },
+		{ "sunwell", "Sunwell", "pull(ship, star, thePull);" },
 		{ "tankduel", "Tank Duel", "if (down.forward) thrust(tank, drive);" },
 		{ "wicket", "Wicket", "hunt(fox, rabbit, status.pace, { ahead: 1 });" } }));
 	INFO(game);
@@ -103,8 +110,8 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 	CHECK(page.find(line) != std::string::npos);
 	for (const std::string word : { "xge", "XGE", "XML", "xml", "engine", "Engine", "NaN" })
 	{
-		// a tank has a sound of that name
-		if (game == "tankduel" && word == "engine") { continue; }
+		// a tank and a ship have a sound of that name
+		if ((game == "tankduel" || game == "sunwell") && word == "engine") { continue; }
 		INFO(word);
 		CHECK(page.find(word) == std::string::npos);
 	}
