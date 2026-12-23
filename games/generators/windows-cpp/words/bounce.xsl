@@ -11,10 +11,23 @@
   <xsl:template match="collision/bounce[not(node() | @*)]" mode="knows" />
   <xsl:template match="bounce" mode="statement">
     <xsl:param name="thing" />
-    <xsl:value-of select="concat('bounce(', $thing, ', side);')" />
+    <xsl:choose>
+      <xsl:when test="$round and not(../@edge)"><xsl:value-of select="concat('bounceOff(', $thing, ', other, side);')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('bounce(', $thing, ', side);')" /></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
   <xsl:template match="bounce" mode="verb">
-// Back from the side it reached, as fast as it came.
+<xsl:if test="$round and //collision[not(@edge)]/bounce">
+// Back off what it met, as fast as it came: straight back from a side, and aside
+// from what is round.
+inline void bounceOff(Thing&amp; thing, const Thing&amp; other, Side side)
+{
+	const Way way = wayApart(thing, other, side);
+	const float speed = along(thing.velocity, way.out);
+	if (speed &lt; 0) { thing.velocity -= way.out * (2 * speed); }
+}
+</xsl:if>
+<xsl:if test="not($round) or //collision[@edge]/bounce">// Back from the side it reached, as fast as it came.
 inline void bounce(Thing&amp; thing, Side side)
 {
 	switch (side)
@@ -25,5 +38,5 @@ inline void bounce(Thing&amp; thing, Side side)
 	case Side::Bottom: thing.velocity.y = -std::abs(thing.velocity.y); break;
 	}
 }
-</xsl:template>
+</xsl:if></xsl:template>
 </xsl:stylesheet>

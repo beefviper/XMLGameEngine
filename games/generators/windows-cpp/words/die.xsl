@@ -40,6 +40,11 @@ int remaining(const Things&amp; things)
     <xsl:variable name="about" select="($kinds | $outer-groups)[@name = current()/@object or @class = current()/@class][not(ancestor::group[@class = current()/@class])]" />
     <xsl:choose>
       <xsl:when test="not($about[2]) and $about[self::object] and number(remaining) = 0">!<xsl:apply-templates select="$about" mode="field" />.visible</xsl:when>
+      <xsl:when test="not($about[group or columns or rows]) and number(remaining) = 0">
+        <xsl:text>!(</xsl:text>
+        <xsl:for-each select="$about/self::object | $about/member"><xsl:if test="position() &gt; 1"> || </xsl:if><xsl:apply-templates select="." mode="field" />.visible</xsl:for-each>
+        <xsl:text>)</xsl:text>
+      </xsl:when>
       <xsl:otherwise>
         <xsl:for-each select="$about">
           <xsl:if test="position() &gt; 1"> + </xsl:if>

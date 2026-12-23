@@ -30,6 +30,7 @@
   <xsl:include href="program.xsl" />
   <xsl:include href="project.xsl" />
   <xsl:include href="words/become.xsl" />
+  <xsl:include href="words/bitmap.xsl" />
   <xsl:include href="words/bounce.xsl" />
   <xsl:include href="words/cells.xsl" />
   <xsl:include href="words/circle.xsl" />
@@ -41,11 +42,13 @@
   <xsl:include href="words/demo.xsl" />
   <xsl:include href="words/despawn.xsl" />
   <xsl:include href="words/die.xsl" />
+  <xsl:include href="words/drag.xsl" />
   <xsl:include href="words/fullscreen.xsl" />
   <xsl:include href="words/go.xsl" />
   <xsl:include href="words/grow.xsl" />
   <xsl:include href="words/inc.xsl" />
   <xsl:include href="words/keep.xsl" />
+  <xsl:include href="words/knock.xsl" />
   <xsl:include href="words/move.xsl" />
   <xsl:include href="words/pad.xsl" />
   <xsl:include href="words/play.xsl" />
@@ -60,6 +63,7 @@
   <xsl:include href="words/timer.xsl" />
   <xsl:include href="words/track.xsl" />
   <xsl:include href="words/trigger.xsl" />
+  <xsl:include href="words/wrap.xsl" />
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />
 

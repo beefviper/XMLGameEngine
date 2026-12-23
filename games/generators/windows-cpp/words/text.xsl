@@ -13,7 +13,7 @@
   <xsl:variable name="written" select="$objects[sprite/text/number]" />
 
   <xsl:template match="member/sprite | styles | style | style/@name | style/size | sprite/text | text/@style | text/content | text/size | number[parent::text]" mode="knows" />
-  <xsl:template match="style" mode="knows"><xsl:if test="not(size)">a &lt;style&gt; with no &lt;size&gt;</xsl:if></xsl:template>
+  <xsl:template match="style" mode="knows"><xsl:if test="not(size) and //text/@style = @name">a &lt;style&gt; with no &lt;size&gt;</xsl:if></xsl:template>
   <xsl:template match="style/size | text/size" mode="knows"><xsl:if test="string(number(.)) = 'NaN'">a size that is not a plain number</xsl:if></xsl:template>
   <xsl:template match="text" mode="knows" priority="1">
     <xsl:choose>
@@ -53,7 +53,7 @@
     <xsl:text>{ </xsl:text>
     <xsl:value-of select="normalize-space((size | $style[not(current()/size)]/size)[1])" />
     <xsl:text>, </xsl:text>
-    <xsl:variable name="color" select="color | $style[not(current()/color)]/color" />
+    <xsl:variable name="color" select="color | $style[not(current()/color)]/color[not(@char)]" />
     <xsl:apply-templates select="$color" mode="color" />
     <xsl:if test="not($color)">sf::Color::White</xsl:if>
     <xsl:text> }</xsl:text>

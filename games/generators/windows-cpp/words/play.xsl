@@ -19,7 +19,6 @@
 
   <xsl:template match="sounds | sound/@name | sound/volume | sound/pan | pan/follow | sound/note | note/@pitch | note/@to | sound/@wave | note/@wave | sound/rest
       | play/@sound" mode="knows" />
-  <xsl:template match="@wave[. = 'noise']" mode="knows" priority="1">of noise</xsl:template>
   <xsl:template match="sounds/sound" mode="knows"><xsl:if test="not(note)">one with no notes of its own</xsl:if></xsl:template>
   <xsl:template match="play" mode="knows"><xsl:if test="not(ancestor::collision or ancestor::action) and @sound = $followed/@name">of a sound that follows a thing, by no thing</xsl:if></xsl:template>
 
@@ -126,7 +125,7 @@ private:
 #include &lt;cmath&gt;
 #include &lt;cstdint&gt;
 #include &lt;iostream&gt;
-</xsl:text><xsl:if test="$waves = 'sine'">#include &lt;numbers&gt;&#10;</xsl:if><xsl:text>
+</xsl:text><xsl:if test="$waves = 'sine'">#include &lt;numbers&gt;&#10;</xsl:if><xsl:if test="$waves = 'noise'">#include &lt;random&gt;&#10;</xsl:if><xsl:text>
 using </xsl:text><xsl:call-template name="namespace" /><xsl:text>::Sound;
 
 namespace
@@ -158,10 +157,11 @@ namespace
           <xsl:text>&#9;&#9;case Wave::</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="." /></xsl:call-template><xsl:text>: return </xsl:text>
           <xsl:choose>
             <xsl:when test=". = 'sine'">std::sin(2 * std::numbers::pi * phase)</xsl:when>
+            <xsl:when test=". = 'noise'">0; // has no cycle</xsl:when>
             <xsl:when test=". = 'triangle'">phase &lt; 0.25 ? 4 * phase : phase &lt; 0.75 ? 2 - 4 * phase : 4 * phase - 4</xsl:when>
             <xsl:otherwise>2 * phase - 1</xsl:otherwise>
           </xsl:choose>
-          <xsl:text>;&#10;</xsl:text>
+          <xsl:if test=". != 'noise'">;</xsl:if><xsl:text>&#10;</xsl:text>
         </xsl:for-each>
         <xsl:text>		}
 		return 0;
@@ -185,7 +185,13 @@ namespace
 	sf::SoundBuffer tone(double volume, const std::vector&lt;Note&gt;&amp; notes)
 	{
 		constexpr unsigned rate = 44100;
-		std::vector&lt;std::int16_t&gt; samples;
+</xsl:text>
+    <xsl:if test="$waves = 'noise'">
+      <xsl:text>		std::mt19937 random; // the same noise each time
+		std::uniform_real_distribution anyLevel(-1.0, 1.0);
+</xsl:text>
+    </xsl:if>
+    <xsl:text>		std::vector&lt;std::int16_t&gt; samples;
 		for (const Note&amp; note : notes)
 		{
 			const auto count = static_cast&lt;std::size_t&gt;(note.seconds * rate);
@@ -200,14 +206,25 @@ namespace
     </xsl:if>
     <xsl:text>			const double fade = std::min(static_cast&lt;double&gt;(count) / 4, rate / 500.0);
 			double phase = 0;
-			for (std::size_t i = 0; i &lt; count; ++i)
+</xsl:text>
+    <xsl:if test="$waves = 'noise'">&#9;&#9;&#9;double level = anyLevel(random);&#10;</xsl:if>
+    <xsl:text>			for (std::size_t i = 0; i &lt; count; ++i)
 			{
 				const auto at = static_cast&lt;double&gt;(i);
 				const auto left = static_cast&lt;double&gt;(count - 1 - i);
 				const double loud = volume * std::min({ 1.0, at / fade, left / fade });
-				samples.push_back(static_cast&lt;std::int16_t&gt;(std::lround(</xsl:text><xsl:choose><xsl:when test="$waves">loud * swing(note.wave, phase)</xsl:when><xsl:otherwise>(phase &lt; 0.5 ? loud : -loud)</xsl:otherwise></xsl:choose><xsl:text> * 32767)));
+				samples.push_back(static_cast&lt;std::int16_t&gt;(std::lround(</xsl:text><xsl:choose><xsl:when test="$waves = 'noise'">loud * (note.wave == Wave::Noise ? level : swing(note.wave, phase))</xsl:when><xsl:when test="$waves">loud * swing(note.wave, phase)</xsl:when><xsl:otherwise>(phase &lt; 0.5 ? loud : -loud)</xsl:otherwise></xsl:choose><xsl:text> * 32767)));
 				phase += note.hertz * std::pow(note.toHertz / note.hertz, at / static_cast&lt;double&gt;(count)) / rate;
-				phase -= std::floor(phase);
+</xsl:text>
+    <xsl:if test="$waves = 'noise'">
+      <xsl:text>				if (note.wave == Wave::Noise &amp;&amp; phase >= 0.5) // another level each half cycle
+				{
+					level = anyLevel(random);
+					phase -= 0.5;
+				}
+</xsl:text>
+    </xsl:if>
+    <xsl:text>				phase -= std::floor(phase);
 			}
 		}
 

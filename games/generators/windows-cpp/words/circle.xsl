@@ -10,17 +10,19 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="sprite/circle | circle/radius" mode="knows" />
-  <!-- a touch is of boxes -->
+  <!-- a round thing touches as one -->
   <xsl:template match="sprite/circle" mode="knows" priority="1">
-    <xsl:if test="ancestor::*[self::object or self::group][1][collisions][not(parent::map)]">that touches things</xsl:if>
+    <xsl:if test="$round and $pixels">beside things touched by what is drawn</xsl:if>
   </xsl:template>
   <xsl:variable name="rounds" select="//sprite/circle" />
+  <xsl:variable name="round" select="$touch-rules and $kinds[not(parent::map)][(. | ancestor::group)/collisions][sprite/circle or member/sprite/circle]" />
 
   <xsl:template match="sprite[circle]" mode="look">
     <xsl:param name="thing" />
     <xsl:param name="indent" select="'&#9;&#9;'" />
     <xsl:variable name="across"><xsl:text>2 * </xsl:text><xsl:apply-templates select="circle/radius" mode="value"><xsl:with-param name="wrap" select="3" /></xsl:apply-templates></xsl:variable>
     <xsl:value-of select="concat($indent, $thing, '.size = { ', $across, ', ', $across, ' };&#10;', $indent, $thing, '.round = true;&#10;')" />
+    <xsl:if test="../sprite/bitmap"><xsl:value-of select="concat($indent, $thing, '.picture = nullptr;&#10;')" /></xsl:if>
     <xsl:if test="circle/color">
       <xsl:value-of select="concat($indent, $thing, '.color = ')" /><xsl:apply-templates select="circle/color" mode="color" /><xsl:text>;&#10;</xsl:text>
     </xsl:if>

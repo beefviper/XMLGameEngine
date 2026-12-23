@@ -376,11 +376,15 @@ xge_ctest_folder(xgetest long
 # xge/tests/written/.
 set(written_games
 	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/brickbat.xml"
+	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/cometrun.xml"
+	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/cueball.xml"
 	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/snake.xml"
 	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/volley.xml"
 	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/volley_min.xml"
 	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/cells.xml"
 	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/crossways.xml"
+	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/drift.xml"
+	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/marbles.xml"
 	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/rearranged.xml"
 	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/screens.xml"
 	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/tiers.xml")

@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- bitmap.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- Pictures written as text, a letter a square: a constant each, and a thing
+     shows one. A look that changes some of a picture (its colors, its size,
+     which way round) is a constant of its own, made on that picture's rows. How
+     big each comes out is worked out beforehand (../../words/prepare.xsl). -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:template match="game/pictures | pictures/bitmap | pictures/bitmap/@name | sprite/bitmap | bitmap/@from | bitmap/@style
+      | bitmap/row | bitmap/scale | bitmap/color/@char | bitmap/flip | bitmap/width | bitmap/height | style/scale | style/color/@char" mode="knows" />
+  <xsl:template match="sprite/bitmap" mode="knows" priority="1">
+    <xsl:if test="../../sprite/text">beside words among its looks</xsl:if>
+  </xsl:template>
+
+  <xsl:key name="picture" match="pictures/bitmap" use="@name" />
+  <!-- looks that change a picture the same way are one -->
+  <xsl:key name="picture-made" match="objects//sprite/bitmap" use="concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char)" />
+  <xsl:variable name="bitmaps" select="//objects//sprite/bitmap" />
+  <xsl:variable name="made-pictures" select="$bitmaps[not(@from) or @style or row or scale or color or flip][generate-id() = generate-id(key('picture-made', concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1])]" />
+  <xsl:variable name="flips" select="$made-pictures/flip | pictures/bitmap/flip" />
+
+  <!-- rocketPicture; gateOpenPicture for one look of the gate -->
+  <xsl:template match="pictures/bitmap" mode="called">
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' picture')" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template match="sprite/bitmap" mode="called">
+    <xsl:choose>
+      <xsl:when test="@from and not(@style or row or scale or color or flip)"><xsl:apply-templates select="key('picture', @from)" mode="called" /></xsl:when>
+      <xsl:otherwise>
+        <xsl:for-each select="key('picture-made', concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1]">
+          <xsl:variable name="name">
+            <xsl:value-of select="ancestor::*[self::object or self::member or self::group][1]/@name" />
+            <xsl:if test="ancestor::member[not(@name)]"><xsl:value-of select="concat(ancestor::group[1]/@name, count(ancestor::member/preceding-sibling::member) + 1)" /></xsl:if>
+            <xsl:if test="../../sprite[2]"><xsl:value-of select="concat(' ', ../@name)" /></xsl:if>
+          </xsl:variable>
+          <xsl:call-template name="camel">
+            <xsl:with-param name="name"><xsl:value-of select="$name" /><xsl:if test="key('picture', $name)"> own</xsl:if> picture</xsl:with-param>
+          </xsl:call-template>
+        </xsl:for-each>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <xsl:template name="picture-constants">
+    <xsl:if test="$bitmaps">
+      <xsl:text>
+	// The pictures: a letter a square, how many pixels wide and high that is, and
+	// the color of each letter. A dot is clear.
+</xsl:text>
+      <xsl:apply-templates select="pictures/bitmap[@name = $bitmaps/@from]" mode="constant" />
+      <xsl:apply-templates select="$made-pictures" mode="constant" />
+    </xsl:if>
+  </xsl:template>
+
+  <!-- What a look leaves out is as in the picture it is from, and what neither
+       says as in a style. -->
+  <xsl:template match="bitmap" mode="constant">
+    <xsl:variable name="from" select="self::*[parent::sprite]/@from" />
+    <xsl:variable name="picture" select="key('picture', $from)" />
+    <xsl:variable name="style" select="/game/styles/style[@name = current()/@style]" />
+    <xsl:variable name="its-style" select="/game/styles/style[@name = $picture/@style]" />
+    <xsl:variable name="scale" select="(scale | $picture/scale[not(current()/scale)] | $style/scale[not(current()/scale or $picture/scale)] | $its-style/scale[not(current()/scale or $picture/scale or $style/scale)])[1]" />
+    <xsl:variable name="flip" select="(flip | $picture/flip[not(current()/flip)][current()/row])[1]" />
+    <xsl:variable name="turned" select="concat(substring('mirrored(', 1, 9 * ($flip = 'horizontal')), substring('upsideDown(', 1, 11 * ($flip = 'vertical')))" />
+    <xsl:text>&#9;inline const Picture </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>{ </xsl:text>
+    <xsl:value-of select="$turned" />
+    <xsl:choose>
+      <xsl:when test="row">
+        <xsl:text>{&#10;</xsl:text>
+        <xsl:for-each select="row"><xsl:value-of select="concat('&#9;&#9;&quot;', normalize-space(.), '&quot;,&#10;')" /></xsl:for-each>
+        <xsl:text>&#9;}</xsl:text>
+      </xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="$picture" mode="called" /><xsl:text>.rows</xsl:text></xsl:otherwise>
+    </xsl:choose>
+    <xsl:if test="$turned != ''">)</xsl:if>
+    <xsl:text>, </xsl:text>
+    <xsl:choose>
+      <xsl:when test="$scale"><xsl:value-of select="number($scale)" /><xsl:if test="contains(number($scale), '.')">f</xsl:if></xsl:when>
+      <xsl:otherwise>1</xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>, { </xsl:text>
+    <xsl:call-template name="letter-colors">
+      <xsl:with-param name="rows" select="row | $picture/row[not(current()/row)]" />
+      <xsl:with-param name="first" select="color" />
+      <xsl:with-param name="then" select="$picture/color" />
+      <xsl:with-param name="third" select="$style/color" />
+      <xsl:with-param name="last" select="$its-style/color" />
+    </xsl:call-template>
+    <xsl:text> } };&#10;</xsl:text>
+  </xsl:template>
+
+  <!-- { '*', red }, { 'w', sf::Color::White }: of each letter, what is said first.
+       The plain one is white when nothing says. -->
+  <xsl:template name="letter-colors">
+    <xsl:param name="rows" />
+    <xsl:param name="first" />
+    <xsl:param name="then" />
+    <xsl:param name="third" />
+    <xsl:param name="last" />
+    <xsl:variable name="said" select="$first
+        | $then[not(string(@char) = $first/@char) and not(not(@char) and $first[not(@char)])]" />
+    <xsl:variable name="also" select="$said | $third[not(string(@char) = $said/@char) and not(not(@char) and $said[not(@char)])]" />
+    <xsl:variable name="all" select="$also | $last[not(string(@char) = $also/@char) and not(not(@char) and $also[not(@char)])]" />
+    <xsl:variable name="plain" select="$rows[contains(., '*')]" />
+    <xsl:if test="$plain">
+      <xsl:text>{ '*', </xsl:text>
+      <xsl:apply-templates select="$all[not(@char)][1]" mode="color" /><xsl:if test="not($all[not(@char)])">sf::Color::White</xsl:if>
+      <xsl:text> }</xsl:text>
+    </xsl:if>
+    <xsl:variable name="colored"><xsl:for-each select="$all[@char]"><xsl:if test="$rows[contains(., current()/@char)]"><xsl:value-of select="@char" /></xsl:if></xsl:for-each></xsl:variable>
+    <xsl:for-each select="$all[@char][contains($colored, @char)]"><xsl:if test="$plain or position() &gt; 1">, </xsl:if><xsl:value-of select="concat(&quot;{ '&quot;, @char, &quot;', &quot;)" /><xsl:apply-templates select="." mode="color" /><xsl:text> }</xsl:text></xsl:for-each>
+  </xsl:template>
+
+  <xsl:template match="sprite[bitmap]" mode="look">
+    <xsl:param name="thing" />
+    <xsl:param name="indent" select="'&#9;&#9;'" />
+    <xsl:value-of select="concat($indent, 'show(', $thing, ', ')" /><xsl:apply-templates select="bitmap" mode="called" /><xsl:text>);&#10;</xsl:text>
+  </xsl:template>
+
+  <!-- in verbs.h, before the things that show them -->
+  <xsl:template name="picture-type">
+    <xsl:if test="$pixels">
+      <xsl:text>
+// A place on the screen, or in a picture, and how big it is.
+struct Box
+{
+	sf::Vector2f position;
+	sf::Vector2f size;
+};
+
+// The squares drawn in the rows of a picture: a box for each run of them.
+inline std::vector&lt;Box&gt; solidParts(const std::vector&lt;std::string&gt;&amp; rows, float scale)
+{
+	std::vector&lt;Box&gt; parts;
+	for (std::size_t down = 0; down &lt; rows.size(); ++down)
+	{
+		const std::string&amp; row = rows[down];
+		for (std::size_t from = row.find_first_not_of('.'); from != std::string::npos;)
+		{
+			const std::size_t to = std::min(row.find('.', from), row.size());
+			parts.push_back({ sf::Vector2f(sf::Vector2{ from, down }) * scale, sf::Vector2f(sf::Vector2{ to - from, std::size_t{ 1 } }) * scale });
+			from = row.find_first_not_of('.', to);
+		}
+	}
+	return parts;
+}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$bitmaps">
+      <xsl:text>
+// A picture in rows of squares, a letter each: how many pixels a square is wide
+// and high, and the color of each letter. A dot is clear.
+struct Picture
+{
+	std::vector&lt;std::string&gt; rows;
+	float scale;
+	std::map&lt;char, sf::Color&gt; colors;
+</xsl:text>
+      <xsl:if test="$pixels">&#9;std::vector&lt;Box&gt; solid = solidParts(rows, scale);&#10;</xsl:if>
+      <xsl:text>};&#10;</xsl:text>
+    </xsl:if>
+    <xsl:if test="$flips = 'horizontal'">
+      <xsl:text>
+inline std::vector&lt;std::string&gt; mirrored(std::vector&lt;std::string&gt; rows)
+{
+	for (std::string&amp; row : rows) { std::reverse(row.begin(), row.end()); }
+	return rows;
+}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$flips = 'vertical'">
+      <xsl:text>
+inline std::vector&lt;std::string&gt; upsideDown(std::vector&lt;std::string&gt; rows)
+{
+	std::reverse(rows.begin(), rows.end());
+	return rows;
+}
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="bitmap" mode="verb">
+    <xsl:if test="$bitmaps">
+      <xsl:text>
+// Drawn as that picture, as big as its squares make it.
+inline void show(Thing&amp; thing, const Picture&amp; picture)
+{
+	thing.picture = &amp;picture;
+	thing.size = sf::Vector2f(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) * picture.scale;
+}
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+
+  <xsl:template match="bitmap" mode="window-prototype"><xsl:if test="$bitmaps">const sf::Texture&amp; painted(const Picture&amp; picture);&#10;</xsl:if></xsl:template>
+  <xsl:template match="bitmap" mode="window">
+    <xsl:if test="$bitmaps">
+      <xsl:text>
+// A picture painted square by square, once: from then on it is drawn whole.
+const sf::Texture&amp; painted(const Picture&amp; picture)
+{
+	static std::map&lt;const Picture*, sf::Texture&gt; all;
+	if (const auto done = all.find(&amp;picture); done != all.end()) { return done->second; }
+
+	const sf::Vector2u size(sf::Vector2{ picture.rows.front().size(), picture.rows.size() });
+	sf::Image image(size, sf::Color::Transparent);
+	for (unsigned y = 0; y &lt; size.y; ++y)
+	{
+		for (unsigned x = 0; x &lt; size.x; ++x)
+		{
+			const char letter = picture.rows[y][x];
+			if (letter != '.') { image.setPixel({ x, y }, picture.colors.at(letter)); }
+		}
+	}
+	return all.try_emplace(&amp;picture, image).first->second;
+}
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+</xsl:stylesheet>

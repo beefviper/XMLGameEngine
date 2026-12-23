@@ -128,9 +128,10 @@
 
   <!-- A state's: the first that holds, one inside others when they do too. -->
   <xsl:template match="state" mode="conditions">
+    <xsl:param name="first" />
     <xsl:variable name="each" select="conditions//condition[not(ancestor::any)][not(condition)]" />
     <xsl:if test="$each">
-      <xsl:text>&#10;</xsl:text>
+      <xsl:if test="not($first)"><xsl:text>&#10;</xsl:text></xsl:if>
       <xsl:if test="$each[2]">&#9;&#9;// the first of these that holds&#10;</xsl:if>
       <xsl:for-each select="$each">
         <xsl:variable name="test">

@@ -77,7 +77,7 @@
     <xsl:choose>
       <xsl:when test="count(. | $asked) = count($asked)">yes</xsl:when>
       <xsl:when test="not($changes or $read[self::self]) or $same[* or contains(., '.') or string(number(.)) = 'NaN'] or $changes[*[not(self::self)] or (string(number(.)) != 'NaN' and contains(., '.'))]
-          or $read[not(self::number[parent::text] or self::inc or self::dec or self::set or self::self[parent::inc or parent::dec or parent::set])]" />
+          or $read[not(self::number[parent::text] or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::inc or self::dec or self::set or self::self[parent::inc or parent::dec or parent::set])]" />
       <xsl:otherwise>
         <!-- the others it is changed by, and those changed by it -->
         <xsl:variable name="now-asked" select="$asked | $same" />
@@ -88,6 +88,11 @@
           </xsl:for-each>
           <xsl:for-each select="$changes/self">
             <xsl:variable name="other"><xsl:apply-templates select="(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable[@name = normalize-space(current())])[1]" mode="is-count"><xsl:with-param name="asked" select="$now-asked" /></xsl:apply-templates></xsl:variable>
+            <xsl:if test="$other = ''">no</xsl:if>
+          </xsl:for-each>
+          <!-- those it is weighed against -->
+          <xsl:for-each select="$read[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal]/..">
+            <xsl:variable name="other"><xsl:apply-templates select="(($kinds | $kinds/member | $outer-groups)[@name = current()/@object or @class = current()/@class] | ancestor::*[self::object or self::group][1][not(current()/@object or current()/@class)])/descendant-or-self::*/ancestor-or-self::*/variables/variable[@name = current()/@variable][1]" mode="is-count"><xsl:with-param name="asked" select="$now-asked" /></xsl:apply-templates></xsl:variable>
             <xsl:if test="$other = ''">no</xsl:if>
           </xsl:for-each>
           <xsl:for-each select="$read[self::inc or self::dec or self::set] | $read[self::self]/..">
@@ -174,19 +179,29 @@ inline float cosine(float degrees) { return std::cos(degrees * std::numbers::pi_
     </xsl:choose>
   </xsl:template>
 
-  <!-- <centered />: its middle on the window's, or off it by an <offset> -->
+  <!-- <centered />: its middle on the window's, or off it by an <offset>;
+       <centered>margin</centered>: on that -->
   <xsl:template match="position/x/centered | position/y/centered | centered/offset" mode="knows" />
+  <xsl:template match="centered[offset][*[not(self::offset)] or text()[normalize-space(.) != '']]" mode="knows" priority="1">on a value and off it</xsl:template>
+  <xsl:template match="centered" mode="middle">
+    <xsl:param name="self" select="/.." />
+    <xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="1" /></xsl:apply-templates>
+  </xsl:template>
   <xsl:template match="centered" mode="operation">
     <xsl:param name="self" select="/.." />
+    <xsl:variable name="on" select="not(offset) and (* or normalize-space(.) != '')" />
     <xsl:choose>
+      <xsl:when test="$on"><xsl:apply-templates select="." mode="middle"><xsl:with-param name="self" select="$self" /></xsl:apply-templates> - </xsl:when>
       <xsl:when test="parent::x">(windowWidth - </xsl:when>
       <xsl:otherwise>(windowHeight - </xsl:otherwise>
     </xsl:choose>
+    <xsl:if test="$on and $self[columns | rows]">(</xsl:if>
     <xsl:choose>
       <xsl:when test="$self[columns | rows]"><xsl:apply-templates select="$self" mode="extent"><xsl:with-param name="axis" select="name(..)" /></xsl:apply-templates></xsl:when>
       <xsl:otherwise><xsl:apply-templates select="$self" mode="field" /><xsl:value-of select="concat('.size.', name(..))" /></xsl:otherwise>
     </xsl:choose>
-    <xsl:text>) / 2</xsl:text>
+    <xsl:if test="not($on) or $self[columns | rows]">)</xsl:if>
+    <xsl:text> / 2</xsl:text>
     <xsl:choose>
       <xsl:when test="offset[not(*)] &lt; 0"><xsl:value-of select="concat(' - ', -offset)" /></xsl:when>
       <xsl:when test="offset"><xsl:text> + </xsl:text><xsl:apply-templates select="offset" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="1" /></xsl:apply-templates></xsl:when>
