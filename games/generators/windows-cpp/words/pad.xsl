@@ -19,8 +19,19 @@
 
   <xsl:template name="pad-prototypes">
     <xsl:if test="$pads">std::set&lt;Pad&gt; padButtons(unsigned pad);&#10;</xsl:if>
+    <xsl:if test="$sticks">sf::Vector2f stickOver(unsigned pad);&#10;</xsl:if>
   </xsl:template>
   <xsl:template name="pad-window">
+    <xsl:if test="$sticks">
+      <xsl:text>
+// The place in the window a pad's stick points to, its reach laid over all of it.
+sf::Vector2f stickOver(unsigned pad)
+{
+	const auto part = [pad](sf::Joystick::Axis axis) { return std::clamp(sf::Joystick::getAxisPosition(pad, axis) / 200 + 0.5f, 0.0f, 1.0f); };
+	return { part(sf::Joystick::Axis::X) * windowWidth, part(sf::Joystick::Axis::Y) * windowHeight };
+}
+</xsl:text>
+    </xsl:if>
     <xsl:if test="$pads">
       <xsl:text>
 // What is down on a pad: its buttons in SFML's order, and its directions, the

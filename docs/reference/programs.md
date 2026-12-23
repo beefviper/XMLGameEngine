@@ -113,7 +113,7 @@ xgecli volley_min --generate windows-cpp -o out/volley  # or into the folder nam
 | `windows-cpp` | a C++ program on SFML 3 with its own `CMakeLists.txt`: `<game>.h` (the numbers and the objects), `<game>.cpp` (where things start, the keys, the rules, a frame), `verbs.h` (what things do, only the verbs the game uses), `main.cpp` (the window) and, when the game has them, `sounds.cpp` and `demo.h` |
 | `web-js` | one web page, `<game>.html`, in plain JavaScript on a canvas: a double click plays it. The numbers, a record per object, the verbs the game uses, its rules, its states and one `frame()`. A page with words holds the font too, at its end |
 
-**A game with a word the target cannot write yet is refused**, each such word listed. So far both write the words of `volley_min`, `volley`, `snake`, `brickbat`, `cometrun` and `cueball` below, and `web-js` those marked too ([plan](../plan.md#w1-writing-out-by-the-words)).
+**A game with a word the target cannot write yet is refused**, each such word listed. So far both write the words of `volley_min`, `volley`, `snake`, `brickbat`, `cometrun` and `cueball` below, and each those marked its own too ([plan](../plan.md#w1-writing-out-by-the-words)).
 
 | Of | Written |
 |---|---|
@@ -125,6 +125,7 @@ xgecli volley_min --generate windows-cpp -o out/volley  # or into the folder nam
 | numbers | `<random>` and the sums |
 | `cometrun` | `<bitmap>`s and what a look changes of one, touches by `pixel`, `<wrap />`, rows of a block with a `<velocity>` of their own, `who="self"`, `<centered>` on a value, `noise` |
 | `cueball` | circles that touch, `<knock>` with `<mass>`, `<drag>` |
+| `windows-cpp` only | `<hop>` through the air and what only a rule moves, a group's groups gone over as one list, a text showing any number, sounds with `<part>`s and `<envelope>`s (`hedgehop`); a thing's own [timers](timers.md), `<chase>` and `distance=`, `<untouchable />`, a condition's `self` and `others`, `<clamp>` (`homefold`); `<scenes>` gone through in one direction, a piece made while the game runs with `<fire>` and `<most>`, `<despawn>`, `<animation>`, `<reverse />`, `<become from>`, `axis="pad1.x"` (`embers`) |
 | `web-js` only | [pieces](objects.md#pieces-and-from) and [scenes](states.md#scenes) with the same things in each, or things that differ only in their look or in whether they wait, one after the other, their own timers, `on="start"`, `<hop>` and `<shove />` from cell to cell, `<count>` of what is `<here />`, `<undo />`, `total="lowest"` and `"highest"`, `<smallest>`, `<largest>`, `<compare>`, pieces [spawned](objects.md#spawn-and-despawn) and fired (`<facing>`, `<most>`), `<despawn>`, `<reverse />`, a thing's own [timers](timers.md), [animations](pictures.md#animation) that go round or, of a thing with no other look, are shown `<once />` and `<then>` do something, `<waiting />`, `<reveal>`, `<heading>` of a `<bitmap>` and firing along it, `<aim>` at a thing or the nearest of some, `<chase>`, `<tether>`, `<negate>` |
 
 A written game does what the engine does, not to the last decimal. It uses none of its code.

@@ -9,12 +9,12 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="with-looks" select="$kinds[self::object][sprite[2]] | $kinds[self::group][not(parent::map)][not(columns or rows)][sprite[2] or member/sprite[2]]" />
+  <xsl:variable name="with-looks" select="$kinds[self::object][sprite[2]] | $kinds[self::group][not(parent::map)][@many or not(columns or rows)][sprite[2] or member/sprite[2]]" />
 
   <xsl:template match="object[count(sprite) &gt; 1]/sprite/@name | group[count(sprite) &gt; 1]/sprite/@name | member[count(sprite) &gt; 1]/sprite/@name" mode="knows" />
   <xsl:template match="group[count(sprite) &gt; 1]/sprite[text]" mode="knows" priority="1">words that one of a group changes</xsl:template>
   <xsl:template match="object[count(sprite) &gt; 1]/sprite[not(@name)]" mode="knows">one look of several, with no name</xsl:template>
-  <xsl:template match="become/@object | become/@sprite" mode="knows" />
+  <xsl:template match="become/@object | become/@sprite | become/@from" mode="knows" />
   <xsl:template match="become" mode="knows"><xsl:if test="not(@object = $with-looks[self::object]/@name) and (@object or not(ancestor::*[self::object or self::group][1][count(. | $with-looks) = count($with-looks)]))">of no named object with several looks</xsl:if></xsl:template>
 
   <!-- a group's are those of its first member -->
@@ -48,11 +48,13 @@
   <xsl:template match="become" mode="statement">
     <xsl:param name="thing" />
     <xsl:variable name="sprite" select="@sprite" />
+    <xsl:variable name="from" select="@from" />
     <xsl:for-each select="$objects[@name = current()/@object] | ancestor::*[self::object or self::group][1][not(current()/@object)]">
+      <xsl:if test="$from"><xsl:text>if (</xsl:text><xsl:if test="self::group"><xsl:value-of select="$thing" /></xsl:if><xsl:if test="not(self::group)"><xsl:apply-templates select="." mode="field" /></xsl:if><xsl:text>.look == </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="$from" /></xsl:call-template><xsl:text>) { </xsl:text></xsl:if>
       <xsl:text>become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text>
       <xsl:if test="self::group"><xsl:value-of select="concat($thing, ', ')" /></xsl:if>
       <xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template>
-      <xsl:text>);</xsl:text>
+      <xsl:text>);</xsl:text><xsl:if test="$from"> }</xsl:if>
     </xsl:for-each>
   </xsl:template>
 
@@ -78,6 +80,8 @@
         <xsl:text>:&#10;</xsl:text>
         <xsl:variable name="most"><xsl:apply-templates select="." mode="look"><xsl:with-param name="thing" select="$field" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates></xsl:variable>
         <xsl:value-of select="$most" />
+        <!-- its timers of that look start over -->
+        <xsl:for-each select="../../timers/timer[@sprite = $sprite] | ../timers/timer[@sprite = $sprite]"><xsl:text>&#9;&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing" select="string($field)" /></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:for-each>
         <!-- one of the group that looks another way -->
         <xsl:for-each select="$members/sprite[@name = $sprite]">
           <xsl:variable name="own"><xsl:apply-templates select="." mode="look"><xsl:with-param name="thing" select="$field" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;&#9;'" /></xsl:apply-templates></xsl:variable>

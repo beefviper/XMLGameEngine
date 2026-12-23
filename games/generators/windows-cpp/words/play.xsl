@@ -13,14 +13,20 @@
 
   <xsl:variable name="sounds" select="/game/sounds/sound" />
   <!-- the waves notes are made of beside the square one, a node each -->
-  <xsl:key name="wave" match="sound/@wave | note/@wave" use="." />
-  <xsl:variable name="waves" select="($sounds/@wave | $sounds/note/@wave)[. != 'square'][generate-id() = generate-id(key('wave', .)[1])]" />
+  <xsl:key name="wave" match="sound/@wave | part/@wave | note/@wave" use="." />
+  <xsl:variable name="waves" select="($sounds/@wave | $sounds/part/@wave | $sounds//note/@wave)[. != 'square'][generate-id() = generate-id(key('wave', .)[1])]" />
   <xsl:variable name="followed" select="$sounds[pan/follow]" />
 
   <xsl:template match="sounds | sound/@name | sound/volume | sound/pan | pan/follow | sound/note | note/@pitch | note/@to | sound/@wave | note/@wave | sound/rest
       | play/@sound" mode="knows" />
-  <xsl:template match="sounds/sound" mode="knows"><xsl:if test="not(note)">one with no notes of its own</xsl:if></xsl:template>
+  <xsl:template match="sounds/sound" mode="knows"><xsl:if test="not(note or part)">one with no notes of its own</xsl:if></xsl:template>
   <xsl:template match="play" mode="knows"><xsl:if test="not(ancestor::collision or ancestor::action) and @sound = $followed/@name">of a sound that follows a thing, by no thing</xsl:if></xsl:template>
+
+  <!-- voices together, and notes that ring and fall -->
+  <xsl:variable name="envelopes" select="$sounds/descendant-or-self::*[attack or decay or release]" />
+  <xsl:variable name="laid" select="$sounds/part or $envelopes" />
+  <xsl:template match="sound/part | part/@wave | part/note | part/rest | sound/part/@wave" mode="knows" />
+  <xsl:template match="*[self::sound or self::part]/*[self::attack or self::decay or self::sustain or self::release or self::curved]" mode="knows" />
 
   <!-- Sound::Wall -->
   <xsl:template name="sound-name">
@@ -179,11 +185,64 @@ namespace
 </xsl:text>
       </xsl:otherwise>
     </xsl:choose>
-    <xsl:text>
+    <xsl:if test="$envelopes">
+      <xsl:text>
+	// How a note rises and falls, in seconds: up to full, down to where it stays,
+	// and at its end away.
+	struct Envelope
+	{
+		double attack = 0;
+		double decay = 0;
+		double sustain = 0;
+		double release = 0;
+		bool curved = false; // falls quickly at first, as a bell does
+	};
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$laid">
+      <xsl:text>
+	// Notes one after another: one of the voices of a sound.
+	struct Part
+	{
+		std::vector&lt;Note&gt; notes;
+</xsl:text><xsl:if test="$envelopes">&#9;&#9;Envelope envelope = {};&#10;</xsl:if><xsl:text>	};
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$envelopes">
+      <xsl:text>
+	// How loud a note of that many seconds is, 0 to 1, that far into it.
+	double levelAt(const Envelope&amp; envelope, double seconds, double at)
+	{
+		const auto fall = [&amp;envelope](double from, double to, double done)
+		{
+			const double left = 1 - std::clamp(done, 0.0, 1.0);
+			return to + (from - to) * (envelope.curved ? left * left * left : left);
+		};
+		const double ends = seconds - envelope.release;
+		if (envelope.release > 0 &amp;&amp; at > ends)
+		{
+			Envelope held = envelope;
+			held.release = 0;
+			return fall(levelAt(held, seconds, std::max(0.0, ends)), 0, (at - ends) / envelope.release);
+		}
+		if (at &lt; envelope.attack) { return at / envelope.attack; }
+		return envelope.decay > 0 ? fall(1, envelope.sustain, (at - envelope.attack) / envelope.decay) : 1;
+	}
+</xsl:text>
+    </xsl:if>
+    <xsl:choose>
+      <xsl:when test="$laid"><xsl:text>
+	// The parts together, each its notes one after another, faded in and out over
+	// two thousandths of a second so that they do not click.
+	sf::SoundBuffer tone(double volume, const std::vector&lt;Part&gt;&amp; parts)
+</xsl:text></xsl:when>
+      <xsl:otherwise><xsl:text>
 	// The notes one after another, each faded in and out over two thousandths
 	// of a second so that it does not click.
 	sf::SoundBuffer tone(double volume, const std::vector&lt;Note&gt;&amp; notes)
-	{
+</xsl:text></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>	{
 		constexpr unsigned rate = 44100;
 </xsl:text>
     <xsl:if test="$waves = 'noise'">
@@ -191,12 +250,32 @@ namespace
 		std::uniform_real_distribution anyLevel(-1.0, 1.0);
 </xsl:text>
     </xsl:if>
-    <xsl:text>		std::vector&lt;std::int16_t&gt; samples;
+    <xsl:variable name="deep" select="substring('&#9;', 1, 1 * $laid)" />
+    <xsl:choose>
+      <xsl:when test="$laid"><xsl:text>		std::vector&lt;double&gt; mix;
+		for (const Part&amp; part : parts)
+		{
+			std::size_t start = 0;
+			for (const Note&amp; note : part.notes)
+			{
+				const auto count = static_cast&lt;std::size_t&gt;(note.seconds * rate);
+				mix.resize(std::max(mix.size(), start + count));
+</xsl:text></xsl:when>
+      <xsl:otherwise><xsl:text>		std::vector&lt;std::int16_t&gt; samples;
 		for (const Note&amp; note : notes)
 		{
 			const auto count = static_cast&lt;std::size_t&gt;(note.seconds * rate);
+</xsl:text></xsl:otherwise>
+    </xsl:choose>
+    <xsl:if test="$laid and $sounds//rest">
+      <xsl:text>				if (note.hertz &lt;= 0) // a rest
+				{
+					start += count;
+					continue;
+				}
 </xsl:text>
-    <xsl:if test="$sounds/rest">
+    </xsl:if>
+    <xsl:if test="not($laid) and $sounds/rest">
       <xsl:text>			if (note.hertz &lt;= 0) // a rest
 			{
 				samples.resize(samples.size() + count);
@@ -204,31 +283,31 @@ namespace
 			}
 </xsl:text>
     </xsl:if>
-    <xsl:text>			const double fade = std::min(static_cast&lt;double&gt;(count) / 4, rate / 500.0);
-			double phase = 0;
-</xsl:text>
-    <xsl:if test="$waves = 'noise'">&#9;&#9;&#9;double level = anyLevel(random);&#10;</xsl:if>
-    <xsl:text>			for (std::size_t i = 0; i &lt; count; ++i)
-			{
-				const auto at = static_cast&lt;double&gt;(i);
-				const auto left = static_cast&lt;double&gt;(count - 1 - i);
-				const double loud = volume * std::min({ 1.0, at / fade, left / fade });
-				samples.push_back(static_cast&lt;std::int16_t&gt;(std::lround(</xsl:text><xsl:choose><xsl:when test="$waves = 'noise'">loud * (note.wave == Wave::Noise ? level : swing(note.wave, phase))</xsl:when><xsl:when test="$waves">loud * swing(note.wave, phase)</xsl:when><xsl:otherwise>(phase &lt; 0.5 ? loud : -loud)</xsl:otherwise></xsl:choose><xsl:text> * 32767)));
-				phase += note.hertz * std::pow(note.toHertz / note.hertz, at / static_cast&lt;double&gt;(count)) / rate;
-</xsl:text>
+    <xsl:value-of select="concat($deep, '&#9;&#9;&#9;const double fade = std::min(static_cast&lt;double&gt;(count) / 4, rate / 500.0);&#10;', $deep, '&#9;&#9;&#9;double phase = 0;&#10;')" />
+    <xsl:if test="$waves = 'noise'"><xsl:value-of select="concat($deep, '&#9;&#9;&#9;double level = anyLevel(random);&#10;')" /></xsl:if>
+    <xsl:variable name="out"><xsl:choose><xsl:when test="$waves = 'noise'">loud * (note.wave == Wave::Noise ? level : swing(note.wave, phase))</xsl:when><xsl:when test="$waves">loud * swing(note.wave, phase)</xsl:when><xsl:otherwise>(phase &lt; 0.5 ? loud : -loud)</xsl:otherwise></xsl:choose></xsl:variable>
+    <xsl:value-of select="concat($deep, '&#9;&#9;&#9;for (std::size_t i = 0; i &lt; count; ++i)&#10;', $deep, '&#9;&#9;&#9;{&#10;', $deep, '&#9;&#9;&#9;&#9;const auto at = static_cast&lt;double&gt;(i);&#10;', $deep, '&#9;&#9;&#9;&#9;const auto left = static_cast&lt;double&gt;(count - 1 - i);&#10;', $deep, '&#9;&#9;&#9;&#9;const double loud = volume * ')" />
+    <xsl:if test="$envelopes">levelAt(part.envelope, note.seconds, at / rate) * </xsl:if>
+    <xsl:value-of select="concat('std::min({ 1.0, at / fade, left / fade });&#10;', $deep, '&#9;&#9;&#9;&#9;')" />
+    <xsl:choose>
+      <xsl:when test="$laid"><xsl:value-of select="concat('mix[start + i] += ', $out, ';&#10;')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('samples.push_back(static_cast&lt;std::int16_t&gt;(std::lround(', $out, ' * 32767)));&#10;')" /></xsl:otherwise>
+    </xsl:choose>
+    <xsl:value-of select="concat($deep, '&#9;&#9;&#9;&#9;phase += note.hertz * std::pow(note.toHertz / note.hertz, at / static_cast&lt;double&gt;(count)) / rate;&#10;')" />
     <xsl:if test="$waves = 'noise'">
-      <xsl:text>				if (note.wave == Wave::Noise &amp;&amp; phase >= 0.5) // another level each half cycle
-				{
-					level = anyLevel(random);
-					phase -= 0.5;
-				}
-</xsl:text>
+      <xsl:value-of select="concat($deep, '&#9;&#9;&#9;&#9;if (note.wave == Wave::Noise &amp;&amp; phase >= 0.5) // another level each half cycle&#10;', $deep, '&#9;&#9;&#9;&#9;{&#10;', $deep, '&#9;&#9;&#9;&#9;&#9;level = anyLevel(random);&#10;', $deep, '&#9;&#9;&#9;&#9;&#9;phase -= 0.5;&#10;', $deep, '&#9;&#9;&#9;&#9;}&#10;')" />
     </xsl:if>
-    <xsl:text>				phase -= std::floor(phase);
+    <xsl:value-of select="concat($deep, '&#9;&#9;&#9;&#9;phase -= std::floor(phase);&#10;', $deep, '&#9;&#9;&#9;}&#10;')" />
+    <xsl:if test="$laid"><xsl:text>				start += count;
 			}
 		}
 
-		sf::SoundBuffer buffer;
+		std::vector&lt;std::int16_t&gt; samples;
+		samples.reserve(mix.size());
+		for (const double sample : mix) { samples.push_back(static_cast&lt;std::int16_t&gt;(std::lround(std::clamp(sample, -1.0, 1.0) * 32767))); }
+</xsl:text></xsl:if>
+    <xsl:if test="not($laid)">&#9;&#9;}&#10;&#10;</xsl:if>
+    <xsl:text>		sf::SoundBuffer buffer;
 		if (!buffer.loadFromSamples(samples.data(), samples.size(), 1, rate, { sf::SoundChannel::Mono })) { std::cerr &lt;&lt; "a sound could not be made\n"; }
 		return buffer;
 	}
@@ -252,25 +331,26 @@ Speaker::Speaker()
       <xsl:value-of select="concat('&#9;voices.try_emplace(', $sound, ', tone(')" />
       <xsl:choose><xsl:when test="volume"><xsl:value-of select="normalize-space(volume)" /></xsl:when><xsl:otherwise>0.3</xsl:otherwise></xsl:choose>
       <xsl:text>, { </xsl:text>
-      <xsl:for-each select="note | rest">
-        <xsl:if test="position() &gt; 1">, </xsl:if>
-        <xsl:text>{ </xsl:text>
-        <xsl:choose>
-          <xsl:when test="self::rest">0, 0</xsl:when>
-          <xsl:otherwise>
-            <xsl:call-template name="hertz"><xsl:with-param name="pitch" select="string(@pitch)" /></xsl:call-template>
-            <xsl:text>, </xsl:text>
-            <xsl:call-template name="hertz"><xsl:with-param name="pitch"><xsl:value-of select="@to" /><xsl:if test="not(@to)"><xsl:value-of select="@pitch" /></xsl:if></xsl:with-param></xsl:call-template>
-          </xsl:otherwise>
-        </xsl:choose>
-        <xsl:value-of select="concat(', ', normalize-space(.))" />
-        <xsl:if test="$waves">
-          <xsl:variable name="wave" select="@wave | ../@wave[not(current()/@wave)]" />
-          <xsl:text>, Wave::</xsl:text>
-          <xsl:call-template name="capital"><xsl:with-param name="name"><xsl:value-of select="$wave" /><xsl:if test="not($wave)">square</xsl:if></xsl:with-param></xsl:call-template>
-        </xsl:if>
-        <xsl:text> }</xsl:text>
-      </xsl:for-each>
+      <xsl:choose>
+        <xsl:when test="$laid">
+          <xsl:for-each select="part | current()[note]">
+            <xsl:if test="position() &gt; 1">, </xsl:if>
+            <xsl:text>Part{ { </xsl:text><xsl:apply-templates select="note | rest" mode="note" /><xsl:text> }</xsl:text>
+            <xsl:variable name="shape" select="ancestor-or-self::*/*[self::attack or self::decay or self::sustain or self::release or self::curved]" />
+            <xsl:if test="$shape">
+              <xsl:text>, { </xsl:text>
+              <xsl:for-each select="($shape/self::attack)[last()] | ($shape/self::decay)[last()] | ($shape/self::sustain)[last()] | ($shape/self::release)[last()] | ($shape/self::curved)[last()]">
+                <xsl:if test="position() &gt; 1">, </xsl:if>
+                <xsl:value-of select="concat('.', name(), ' = ')" />
+                <xsl:choose><xsl:when test="self::curved">true</xsl:when><xsl:otherwise><xsl:value-of select="normalize-space(.)" /></xsl:otherwise></xsl:choose>
+              </xsl:for-each>
+              <xsl:text> }</xsl:text>
+            </xsl:if>
+            <xsl:text> }</xsl:text>
+          </xsl:for-each>
+        </xsl:when>
+        <xsl:otherwise><xsl:apply-templates select="note | rest" mode="note" /></xsl:otherwise>
+      </xsl:choose>
       <xsl:text> }));&#10;</xsl:text>
       <xsl:if test="pan[not(*)]">
         <xsl:value-of select="concat('&#9;voices.at(', $sound, ').sound.setPan(')" />
@@ -299,5 +379,26 @@ void Speaker::play(const std::vector&lt;</xsl:text><xsl:call-template name="name
       <xsl:otherwise>&#9;for (const Sound sound : heard) { voices.at(sound).sound.play(); }&#10;</xsl:otherwise>
     </xsl:choose>
     <xsl:text>}&#10;</xsl:text>
+  </xsl:template>
+
+  <!-- { 440, 440, 0.1, Wave::Triangle } -->
+  <xsl:template match="note | rest" mode="note">
+    <xsl:if test="position() &gt; 1">, </xsl:if>
+    <xsl:text>{ </xsl:text>
+    <xsl:choose>
+      <xsl:when test="self::rest">0, 0</xsl:when>
+      <xsl:otherwise>
+        <xsl:call-template name="hertz"><xsl:with-param name="pitch" select="string(@pitch)" /></xsl:call-template>
+        <xsl:text>, </xsl:text>
+        <xsl:call-template name="hertz"><xsl:with-param name="pitch"><xsl:value-of select="@to" /><xsl:if test="not(@to)"><xsl:value-of select="@pitch" /></xsl:if></xsl:with-param></xsl:call-template>
+      </xsl:otherwise>
+    </xsl:choose>
+    <xsl:value-of select="concat(', ', normalize-space(.))" />
+    <xsl:if test="$waves">
+      <xsl:variable name="wave" select="(ancestor-or-self::*/@wave)[last()]" />
+      <xsl:text>, Wave::</xsl:text>
+      <xsl:call-template name="capital"><xsl:with-param name="name"><xsl:value-of select="$wave" /><xsl:if test="not($wave)">square</xsl:if></xsl:with-param></xsl:call-template>
+    </xsl:if>
+    <xsl:text> }</xsl:text>
   </xsl:template>
 </xsl:stylesheet>

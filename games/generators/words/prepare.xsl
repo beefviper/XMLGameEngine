@@ -218,6 +218,8 @@
                 <xsl:variable name="words" select="self::content or self::number" />
                 <xsl:if test="not($own/*[name() = name(current()) and string(@char) = string(current()/@char)]) and not($words and $own/*[self::content or self::number])"><xsl:copy-of select="." /></xsl:if>
               </xsl:for-each>
+              <!-- another picture, with what it leaves unsaid as the one before it had it -->
+              <xsl:if test="@from and $shape/@from != @from"><xsl:call-template name="of-picture"><xsl:with-param name="own" select="." /><xsl:with-param name="shape" select="$shape" /></xsl:call-template></xsl:if>
               <xsl:copy-of select="*" />
             </xsl:copy>
           </xsl:for-each>
@@ -225,6 +227,21 @@
         <xsl:otherwise><xsl:copy-of select="*" /></xsl:otherwise>
       </xsl:choose>
     </xsl:copy>
+  </xsl:template>
+
+  <xsl:variable name="pictures" select="/game/pictures/bitmap" />
+  <xsl:template name="of-picture">
+    <xsl:param name="own" />
+    <xsl:param name="shape" />
+    <xsl:variable name="its" select="$own/* | $pictures[@name = $own/@from]/*" />
+    <xsl:variable name="unsaid">
+      <xsl:for-each select="$pictures[@name = $shape/@from]/*[self::scale or self::color]">
+        <xsl:if test="not($its[name() = name(current()) and string(@char) = string(current()/@char)]) and not($shape/*[name() = name(current()) and string(@char) = string(current()/@char)])"><xsl:copy-of select="." /></xsl:if>
+      </xsl:for-each>
+    </xsl:variable>
+    <!-- it is a picture of its own then, rows and all -->
+    <xsl:if test="string($unsaid) != '' and not($own/row)"><xsl:copy-of select="$pictures[@name = $own/@from]/row" /></xsl:if>
+    <xsl:copy-of select="$unsaid" />
   </xsl:template>
 
   <!-- Rows that say something, in a group of rows only: a member each. -->

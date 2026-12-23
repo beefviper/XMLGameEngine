@@ -19,7 +19,8 @@
     still once within the step it keeps. It follows only while the
     shepherd is close: its timer holds a condition on distance=.
   * A taken lamb is a look of its own, <untouchable /> so nothing else
-    meets it, and gone a moment later. While it shows that look, a state
+    meets it, and gone a moment later, out of that look first: a condition
+    on a look sees what has died too. While it shows that look, a state
     condition on class="lamb" sends each of the others (who="others") away
     from it, by where each one is (<others>x</others>) against where it
     was taken (<self>x</self>), the nearest slowest, none faster than a
@@ -129,7 +130,7 @@
                 <chase object="shepherd">trot<near>heel</near></chase>
               </condition>
             </timer>
-            <timer sprite="taken"><after>0.25</after><die /></timer>
+            <timer sprite="taken"><after>0.25</after><become sprite="lamb" /><die /></timer>
           </timers>
           <member name="lamb1" /><member name="lamb2" /><member name="lamb3" /><member name="lamb4" />
           <member name="lamb5" /><member name="lamb6" /><member name="lamb7" /><member name="lamb8" />
@@ -315,25 +316,29 @@
     <seconds>30</seconds>
     <press button="num1">0.5</press>
     <release button="num1">0.567</release>
-    <press button="d">0.7</press>
-    <press button="w">0.7</press>
-    <release button="d">1.9</release>
-    <release button="w">1.9</release>
-    <press button="s">1.9</press>
-    <release button="s">3.117</release>
-    <press button="d">3.117</press>
-    <press button="w">3.117</press>
-    <release button="d">4.05</release>
-    <press button="a">4.05</press>
-    <release button="a">5.417</release>
-    <release button="w">5.417</release>
-    <press button="a">5.483</press>
-    <press button="s">5.483</press>
-    <release button="s">5.7</release>
-    <press button="s">6.967</press>
-    <release button="s">7.1</release>
-    <press button="w">8.733</press>
-    <release button="a">8.767</release>
-    <release button="w">8.767</release>
+    <press button="d">0.95</press>
+    <press button="w">0.95</press>
+    <release button="w">1.85</release>
+    <press button="s">1.85</press>
+    <release button="d">2.533</release>
+    <press button="a">2.533</press>
+    <release button="a">2.783</release>
+    <release button="s">2.783</release>
+    <press button="d">2.783</press>
+    <press button="s">2.95</press>
+    <release button="d">3.483</release>
+    <press button="a">3.483</press>
+    <release button="s">3.883</release>
+    <press button="w">3.883</press>
+    <release button="w">5.7</release>
+    <press button="w">6.167</press>
+    <release button="w">6.5</release>
+    <release button="a">7.9</release>
+    <press button="w">7.9</press>
+    <release button="w">8.05</release>
+    <press button="s">13.5</press>
+    <release button="s">13.65</release>
+    <press button="s">19.9</press>
+    <release button="s">19.95</release>
   </demo>
 </game>

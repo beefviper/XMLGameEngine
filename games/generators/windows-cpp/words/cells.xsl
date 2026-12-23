@@ -13,11 +13,14 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:variable name="maps" select="$states/objects/map" />
-  <xsl:variable name="lists" select="$maps/group" />
+  <xsl:variable name="map-groups" select="$maps/group" />
+  <xsl:variable name="lists" select="$map-groups | $copied" />
   <xsl:variable name="goers" select="$maps/object[actions/action/go]" />
   <xsl:variable name="chains" select="$goers/chain" />
+  <!-- what leaves the game -->
+  <xsl:variable name="leaving" select="//despawn | $cleared" />
   <!-- lists that change as the game is played -->
-  <xsl:variable name="comings" select="$maps and (//spawn or //despawn or //grow)" />
+  <xsl:variable name="comings" select="$copied or $maps and (//spawn or //despawn or //grow)" />
   <!-- something is drawn at random -->
   <xsl:variable name="chances" select="//random | //spawn/free" />
   <!-- rules of what a goer steps at -->
@@ -56,10 +59,11 @@
       <xsl:text>&#9;&#9;void </xsl:text><xsl:apply-templates select="." mode="start" />
       <xsl:text>&#9;&#9;bool </xsl:text><xsl:apply-templates select="." mode="taken-name" /><xsl:text>(Cell spot) const;&#10;</xsl:text>
     </xsl:for-each>
-    <xsl:for-each select="$lists"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
+    <xsl:for-each select="$map-groups"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
     <xsl:for-each select="$spawned"><xsl:text>&#9;&#9;void spawn</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
-    <xsl:if test="//despawn">&#9;&#9;void despawn(Thing&amp; thing);&#10;</xsl:if>
-    <xsl:if test="$maps">&#9;&#9;void listThings();&#10;</xsl:if>
+    <xsl:call-template name="copy-names" />
+    <xsl:if test="$leaving">&#9;&#9;void despawn(Thing&amp; thing);&#10;</xsl:if>
+    <xsl:if test="$maps or $copied">&#9;&#9;void listThings();&#10;</xsl:if>
   </xsl:template>
   <xsl:template match="map" mode="taken-name"><xsl:text>takenIn</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:template>
   <xsl:template name="map-fields">
@@ -69,7 +73,7 @@
 
   <xsl:template name="map-functions">
     <xsl:apply-templates select="$maps" mode="functions" />
-    <xsl:for-each select="$lists">
+    <xsl:for-each select="$map-groups">
       <xsl:text>&#10;&#9;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; Game::make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>()&#10;&#9;{&#10;&#9;&#9;</xsl:text>
       <xsl:apply-templates select="." mode="type" /><xsl:text>&amp; thing = </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.emplace_back();&#10;</xsl:text>
       <xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="'thing'" /></xsl:apply-templates>
@@ -93,16 +97,19 @@
 	}
 </xsl:text>
     </xsl:for-each>
-    <xsl:if test="//despawn">
+    <xsl:call-template name="copy-functions" />
+    <xsl:if test="$leaving">
       <xsl:text>
 	void Game::despawn(Thing&amp; thing)
 	{
 		thing.gone = true;
-		changed = true;
+</xsl:text>
+      <xsl:if test="$copied">&#9;&#9;thing.visible = false;&#10;</xsl:if>
+      <xsl:text>		changed = true;
 	}
 </xsl:text>
     </xsl:if>
-    <xsl:if test="$maps">
+    <xsl:if test="$maps or $copied">
       <xsl:choose>
         <xsl:when test="$screens">
           <xsl:text>
@@ -118,8 +125,12 @@
 	void Game::listThings()
 	{
 </xsl:text>
-      <xsl:for-each select="$lists[.//despawn]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.remove_if([](const Thing&amp; thing) { return thing.gone; });&#10;</xsl:text></xsl:for-each>
-      <xsl:for-each select="$states[not(shows/show/@state)][(objects/*[sprite] | objects/map/*[sprite])[1][columns | rows | self::group[parent::map]]]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>.clear();&#10;</xsl:text></xsl:for-each>
+      <xsl:for-each select="$map-groups[.//despawn] | $copied">
+        <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
+        <xsl:value-of select="concat('&#9;&#9;', $field)" /><xsl:text>.remove_if([](const Thing&amp; thing) { return thing.gone; });&#10;</xsl:text>
+        <xsl:if test="@copies"><xsl:value-of select="concat('&#9;&#9;', $field, '.splice(', $field, '.end(), ')" /><xsl:apply-templates select="." mode="coming" /><xsl:text>);&#10;</xsl:text></xsl:if>
+      </xsl:for-each>
+      <xsl:for-each select="$states[not(shows/show/@state)][(objects/*[sprite] | objects/map/*[sprite])[1][columns | rows | self::group[parent::map or @copies]]]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>.clear();&#10;</xsl:text></xsl:for-each>
       <xsl:call-template name="fill-lists" />
       <xsl:if test="$comings">&#9;&#9;changed = false;&#10;</xsl:if>
       <xsl:text>&#9;}&#10;</xsl:text>

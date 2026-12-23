@@ -60,34 +60,44 @@
       </xsl:for-each>
       <xsl:variable name="shown" select="shows/show/@object" />
       <xsl:variable name="its" select="$kinds[sprite or member/sprite][parent::objects/parent::states][@name = $shown or not($screens)] | $kinds[sprite or member/sprite][generate-id(ancestor::state) = generate-id(current())]" />
-      <xsl:for-each select="$its">
-        <xsl:variable name="at" select="position()" />
+      <xsl:call-template name="fill-list"><xsl:with-param name="list" select="string($list)" /><xsl:with-param name="its" select="$its" /><xsl:with-param name="under" select="boolean($under)" /></xsl:call-template>
+    </xsl:for-each>
+  </xsl:template>
+  <xsl:template name="fill-wholes">
+    <xsl:for-each select="$wholes">
+      <xsl:variable name="list"><xsl:apply-templates select="." mode="list" /></xsl:variable>
+      <xsl:call-template name="fill-list"><xsl:with-param name="list" select="string($list)" /><xsl:with-param name="its" select=".//group[not(group)]" /></xsl:call-template>
+    </xsl:for-each>
+  </xsl:template>
+
+  <!-- $its at the end of $list: things = { &amp;ball, &amp;paddle }; add(things, wall); -->
+  <xsl:template name="fill-list">
+    <xsl:param name="list" />
+    <xsl:param name="its" />
+    <xsl:param name="under" select="false()" />
+    <xsl:for-each select="$its">
+      <xsl:variable name="at" select="position()" />
+      <xsl:variable name="many" select="boolean(self::group[columns or rows or parent::map or @copies])" />
+      <!-- the first of a run of its kind: the whole run -->
+      <xsl:if test="$at = 1 or $many != boolean($its[$at - 1]/self::group[columns or rows or parent::map or @copies])">
+        <xsl:variable name="run"><xsl:call-template name="run"><xsl:with-param name="its" select="$its" /><xsl:with-param name="at" select="$at" /><xsl:with-param name="many" select="$many" /></xsl:call-template></xsl:variable>
         <xsl:choose>
-          <xsl:when test="columns | rows | self::group[parent::map]">
-            <xsl:text>&#9;&#9;for (Thing&amp; thing : </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat(') { ', $list, '.push_back(&amp;thing); }&#10;')" />
-          </xsl:when>
-          <!-- the first of a run of things by name: the whole run -->
-          <xsl:when test="$at = 1 or $its[$at - 1][columns | rows | self::group[parent::map]]">
-            <xsl:variable name="run"><xsl:call-template name="run"><xsl:with-param name="its" select="$its" /><xsl:with-param name="at" select="$at" /></xsl:call-template></xsl:variable>
-            <xsl:choose>
-              <xsl:when test="$at = 1 and not($under)"><xsl:value-of select="concat('&#9;&#9;', $list, ' = { ', $run, ' };&#10;')" /></xsl:when>
-              <xsl:otherwise><xsl:value-of select="concat('&#9;&#9;', $list, '.insert(', $list, '.end(), { ', $run, ' });&#10;')" /></xsl:otherwise>
-            </xsl:choose>
-          </xsl:when>
+          <xsl:when test="$many"><xsl:value-of select="concat('&#9;&#9;add(', $list, $run, ');&#10;')" /></xsl:when>
+          <xsl:when test="$at = 1 and not($under)"><xsl:value-of select="concat('&#9;&#9;', $list, ' = {', substring($run, 2), ' };&#10;')" /></xsl:when>
+          <xsl:otherwise><xsl:value-of select="concat('&#9;&#9;', $list, '.insert(', $list, '.end(), {', substring($run, 2), ' });&#10;')" /></xsl:otherwise>
         </xsl:choose>
-      </xsl:for-each>
+      </xsl:if>
     </xsl:for-each>
   </xsl:template>
   <xsl:template name="run">
     <xsl:param name="its" />
     <xsl:param name="at" />
-    <xsl:param name="first" select="true()" />
-    <xsl:if test="$its[$at] and not($its[$at][columns | rows | self::group[parent::map]])">
-      <xsl:for-each select="$its[$at]/self::object | $its[$at]/member">
-        <xsl:if test="not($first) or position() &gt; 1">, </xsl:if>
-        <xsl:text>&amp;</xsl:text><xsl:apply-templates select="." mode="field" />
+    <xsl:param name="many" />
+    <xsl:if test="$its[$at] and $many = boolean($its[$at]/self::group[columns or rows or parent::map or @copies])">
+      <xsl:for-each select="$its[$at][$many] | $its[$at][not($many)]/self::object | $its[$at][not($many)]/member">
+        <xsl:text>, </xsl:text><xsl:if test="not($many)">&amp;</xsl:if><xsl:apply-templates select="." mode="field" />
       </xsl:for-each>
-      <xsl:call-template name="run"><xsl:with-param name="its" select="$its" /><xsl:with-param name="at" select="$at + 1" /><xsl:with-param name="first" select="false()" /></xsl:call-template>
+      <xsl:call-template name="run"><xsl:with-param name="its" select="$its" /><xsl:with-param name="at" select="$at + 1" /><xsl:with-param name="many" select="$many" /></xsl:call-template>
     </xsl:if>
   </xsl:template>
 

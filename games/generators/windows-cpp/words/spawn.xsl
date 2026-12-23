@@ -11,13 +11,13 @@
 
   <xsl:template match="collision/spawn[free] | action/spawn[free] | timer/spawn[free] | condition/spawn[free] | input/spawn[free] | spawn/free[not(* | @*)]" mode="knows" />
   <xsl:template match="spawn/@object" mode="knows">
-    <xsl:if test="not(. = $lists/@name)">that is no group of a map</xsl:if>
+    <xsl:if test="not(. = $map-groups/@name)">that is no group of a map</xsl:if>
   </xsl:template>
 
   <!-- the groups more of which come -->
-  <xsl:variable name="spawned" select="$lists[@name = //spawn/@object]" />
+  <xsl:variable name="spawned" select="$map-groups[@name = //spawn/@object]" />
 
   <xsl:template match="spawn" mode="statement">
-    <xsl:text>spawn</xsl:text><xsl:apply-templates select="$lists[@name = current()/@object]" mode="title" /><xsl:text>();</xsl:text>
+    <xsl:text>spawn</xsl:text><xsl:apply-templates select="$map-groups[@name = current()/@object]" mode="title" /><xsl:text>();</xsl:text>
   </xsl:template>
 </xsl:stylesheet>
