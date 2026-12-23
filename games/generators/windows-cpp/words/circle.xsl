@@ -10,11 +10,12 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="sprite/circle | circle/radius" mode="knows" />
-  <!-- a touch is of boxes -->
+  <!-- a round thing touches as one -->
   <xsl:template match="sprite/circle" mode="knows" priority="1">
-    <xsl:if test="ancestor::*[self::object or self::group][1][collisions][not(parent::map)]">that touches things</xsl:if>
+    <xsl:if test="$round and $pixels">beside things touched by what is drawn</xsl:if>
   </xsl:template>
   <xsl:variable name="rounds" select="//sprite/circle" />
+  <xsl:variable name="round" select="$touch-rules and $kinds[not(parent::map)][(. | ancestor::group)/collisions][sprite/circle or member/sprite/circle]" />
 
   <xsl:template match="sprite[circle]" mode="look">
     <xsl:param name="thing" />

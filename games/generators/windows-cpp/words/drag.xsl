@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- drag.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- <drag>: a thing slows down by itself. -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:template match="object/drag | group/drag" mode="knows" />
+  <xsl:variable name="dragged" select="$kinds[drag]" />
+
+  <!-- Each thing's own number: ball.drag = cloth; -->
+  <xsl:template match="object | group | member" mode="weights">
+    <xsl:param name="thing" />
+    <xsl:param name="indent" select="'&#9;&#9;'" />
+    <xsl:for-each select="(. | parent::group[current()/self::member])/*[self::drag or self::mass and //knock]">
+      <xsl:value-of select="concat($indent, $thing, '.', name(), ' = ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
+
+  <xsl:template match="drag" mode="verb">
+// What drags loses half its speed every `drag` seconds.
+inline void slowDown(const std::vector&lt;Thing*&gt;&amp; things, float seconds)
+{
+	for (Thing* thing : things)
+	{
+		if (thing->drag > 0) { thing->velocity *= std::pow(0.5f, seconds / thing->drag); }
+	}
+}
+</xsl:template>
+</xsl:stylesheet>

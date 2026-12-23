@@ -21,9 +21,8 @@
       <xsl:when test="ancestor::map and ($kinds | $outer-groups)[not(parent::map)][@class = current()/@class or @name = current()/@object]
           or not(ancestor::map) and $kinds[parent::map][@class = current()/@class or @name = current()/@object]">between a map's cells and what is in none</xsl:when>
       <xsl:when test="../collision[not(@edge) and not(@class or @object)]">a rule about one thing beside one about anything</xsl:when>
-      <xsl:when test="@object and not(($kinds | $outer-groups)/@name = @object)">a rule about one of a group, or a thing of no screen</xsl:when>
+      <xsl:when test="@object and not(($kinds | $kinds/member | $outer-groups)/@name = @object)">a rule about a thing of no screen</xsl:when>
       <xsl:when test="@object and (../collision/@class = @object or ../collision/@class = ($kinds | $outer-groups)[@name = current()/@object]/ancestor-or-self::*/@class)">a rule about an object beside one about its class</xsl:when>
-      <xsl:when test="../../descendant-or-self::group[columns | rows]/ancestor-or-self::group[@class = current()/@class or @name = current()/@object]">rows of things that touch each other</xsl:when>
     </xsl:choose>
   </xsl:template>
 
@@ -46,7 +45,7 @@
     <xsl:for-each select="collisions/collision[not(@edge)][not(@class = preceding-sibling::collision/@class or @object = preceding-sibling::collision/@object)][@class or @object or not(preceding-sibling::collision[not(@edge)])]">
       <xsl:variable name="about" select="@class | @object" />
       <xsl:for-each select="../..">
-        <xsl:text>&#9;&#9;void </xsl:text><xsl:call-template name="rule-head"><xsl:with-param name="what"><xsl:call-template name="meets-name"><xsl:with-param name="met" select="$about" /></xsl:call-template></xsl:with-param></xsl:call-template><xsl:text>;&#10;</xsl:text>
+        <xsl:text>&#9;&#9;void </xsl:text><xsl:call-template name="rule-head"><xsl:with-param name="changing" select="boolean(collisions/collision[not(@edge)][not($about) or @class = $about or @object = $about]/knock)" /><xsl:with-param name="what"><xsl:call-template name="meets-name"><xsl:with-param name="met" select="$about" /></xsl:call-template></xsl:with-param></xsl:call-template><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
     </xsl:for-each>
   </xsl:template>
@@ -62,6 +61,7 @@
     <xsl:param name="what" />
     <xsl:param name="class" select="''" />
     <xsl:param name="used" select="' thing other side '" />
+    <xsl:param name="changing" select="false()" />
     <xsl:value-of select="$class" />
     <xsl:call-template name="rule-name"><xsl:with-param name="what" select="$what" /></xsl:call-template>
     <xsl:text>(</xsl:text>
@@ -71,7 +71,7 @@
       <xsl:text>, </xsl:text>
     </xsl:if>
     <xsl:if test="starts-with($what, 'Meets')">
-      <xsl:text>const Thing&amp;</xsl:text><xsl:if test="contains($used, ' other ')"> other</xsl:if><xsl:text>, </xsl:text>
+      <xsl:if test="not($changing)">const </xsl:if><xsl:text>Thing&amp;</xsl:text><xsl:if test="contains($used, ' other ')"> other</xsl:if><xsl:text>, </xsl:text>
     </xsl:if>
     <xsl:text>Side</xsl:text><xsl:if test="contains($used, ' side ')"> side</xsl:if>
     <xsl:text>)</xsl:text>
@@ -107,10 +107,11 @@
       <xsl:call-template name="rule-head">
         <xsl:with-param name="what" select="$what" />
         <xsl:with-param name="class" select="'Game::'" />
+        <xsl:with-param name="changing" select="boolean($rules/knock)" />
         <xsl:with-param name="used">
-          <xsl:if test="$rules/*[self::bounce or self::stick or self::wrap or self::reset[not(@*)] or @who or self::deflect or self::condition or self::any] or $rules/play[@sound = /game/sounds/sound[pan/follow]/@name] or $rules/*[@variable and not(contains(@variable, '.'))] or $rules//*[self::despawn or self::grow or self::die or self::self or self::become[not(@object)] or self::trigger[not(@object)]]"> thing </xsl:if>
-          <xsl:if test="$rules/deflect"> other </xsl:if>
-          <xsl:if test="$rules/*[self::bounce or self::stick or self::wrap or self::deflect] or $rules[@edge != 'all']"> side </xsl:if>
+          <xsl:if test="$rules/*[self::bounce or self::stick or self::wrap or self::knock or self::reset[not(@*)] or @who or self::deflect or self::condition or self::any] or $rules/play[@sound = /game/sounds/sound[pan/follow]/@name] or $rules/*[@variable and not(contains(@variable, '.'))] or $rules//*[self::despawn or self::grow or self::die or self::self or self::become[not(@object)] or self::trigger[not(@object)]]"> thing </xsl:if>
+          <xsl:if test="$rules/deflect or $rules/knock or $round and $rules[not(@edge)]/bounce"> other </xsl:if>
+          <xsl:if test="$rules/*[self::bounce or self::stick or self::wrap or self::knock or self::deflect] or $rules[@edge != 'all']"> side </xsl:if>
         </xsl:with-param>
       </xsl:call-template>
       <xsl:text>&#10;&#9;{&#10;</xsl:text>
@@ -143,31 +144,45 @@
     <xsl:param name="among" />
     <xsl:for-each select="$among[(. | ancestor::group)/collisions]">
       <xsl:variable name="one" select="." />
-      <xsl:if test="self::group and collisions/collision[not(@edge)][not(@class or @object) or @class = $one/@class or @object = $one/@name]">
-        <xsl:for-each select="member">
-          <xsl:variable name="member" select="." />
-          <xsl:for-each select="following-sibling::member">
-            <xsl:text>&#9;&#9;&#9;</xsl:text>
-            <xsl:call-template name="between"><xsl:with-param name="one" select="$member" /><xsl:with-param name="other" select="." /></xsl:call-template>
-          </xsl:for-each>
-        </xsl:for-each>
+      <xsl:if test="self::group and (. | ancestor::group)/collisions/collision[not(@edge)][not(@class or @object) or @class = $one/ancestor-or-self::group/@class or @object = $one/ancestor-or-self::group/@name or @object = $one/member/@name]">
+        <xsl:call-template name="among-themselves" />
       </xsl:if>
       <xsl:for-each select="$among[(. | ancestor::group)/collisions][preceding::*[generate-id() = generate-id($one)]]">
         <xsl:variable name="its" select=". | ancestor::group" />
         <xsl:variable name="ones" select="$one | $one/ancestor::group" />
+        <xsl:variable name="as-one" select="$its/collisions/collision[@object = $one/member/@name]" />
+        <xsl:variable name="as-other" select="$ones/collisions/collision[@object = current()/member/@name]" />
+        <xsl:variable name="another" select="." />
         <xsl:if test="$ones/collisions/collision[not(@edge)][not(@class or @object) or @class = $its/@class or @object = $its/@name] or $its/collisions/collision[not(@edge)][not(@class or @object) or @class = $ones/@class or @object = $ones/@name]">
-          <xsl:apply-templates select="$one | ." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
+          <!-- two groups of one group: ball and nextBall -->
+          <xsl:variable name="called"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+          <xsl:variable name="one-called"><xsl:if test="$one/self::group[count(member) != 1]"><xsl:apply-templates select="$one" mode="one" /></xsl:if></xsl:variable>
+          <xsl:variable name="next"><xsl:if test="$called = $one-called">next</xsl:if></xsl:variable>
+          <xsl:variable name="name"><xsl:choose><xsl:when test="$next != ''">next<xsl:call-template name="capital"><xsl:with-param name="name" select="$called" /></xsl:call-template></xsl:when><xsl:otherwise><xsl:value-of select="$called" /></xsl:otherwise></xsl:choose></xsl:variable>
+          <xsl:apply-templates select="$one" mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
+          <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /><xsl:with-param name="called" select="string($name)" /></xsl:apply-templates>
           <xsl:call-template name="in-loop">
-            <xsl:with-param name="loops" select="($one | .)/self::group" />
-            <xsl:with-param name="line"><xsl:call-template name="between"><xsl:with-param name="one" select="$one" /><xsl:with-param name="other" select="." /></xsl:call-template></xsl:with-param>
+            <xsl:with-param name="loops" select="($one | .)/self::group[count(member) != 1]" />
+            <xsl:with-param name="line"><xsl:call-template name="between"><xsl:with-param name="one" select="$one" /><xsl:with-param name="other" select="." /><xsl:with-param name="next"><xsl:if test="$next != '' and count(member) != 1"><xsl:value-of select="$name" /></xsl:if></xsl:with-param></xsl:call-template></xsl:with-param>
           </xsl:call-template>
+        </xsl:if>
+        <!-- a rule about one of a group only -->
+        <xsl:if test="($as-one or $as-other) and not($ones/collisions/collision[not(@edge)][not(@class or @object) or @class = $its/@class or @object = $its/@name] or $its/collisions/collision[not(@edge)][not(@class or @object) or @class = $ones/@class or @object = $ones/@name])">
+          <xsl:for-each select="($one/member | $another/member)[@name = ($as-one | $as-other)/@object]">
+            <xsl:variable name="its-other" select="($one | $another)[generate-id() != generate-id(current()/..)]" />
+            <xsl:apply-templates select="$its-other" mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
+            <xsl:call-template name="in-loop">
+              <xsl:with-param name="loops" select="$its-other/self::group[count(member) != 1]" />
+              <xsl:with-param name="line"><xsl:call-template name="between"><xsl:with-param name="one" select="." /><xsl:with-param name="other" select="$its-other" /></xsl:call-template></xsl:with-param>
+            </xsl:call-template>
+          </xsl:for-each>
         </xsl:if>
       </xsl:for-each>
     </xsl:for-each>
     <xsl:for-each select="$among[(. | ancestor::group)/collisions/collision[@edge]]">
       <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
       <xsl:call-template name="in-loop">
-        <xsl:with-param name="loops" select="self::group" />
+        <xsl:with-param name="loops" select="self::group[count(member) != 1]" />
         <xsl:with-param name="line">
           <xsl:text>touches.atEdge(</xsl:text><xsl:apply-templates select="." mode="it" /><xsl:text>, [this</xsl:text><xsl:apply-templates select="." mode="captured" /><xsl:text>](Side side) {</xsl:text>
           <xsl:variable name="it"><xsl:apply-templates select="." mode="it" /></xsl:variable>
@@ -183,19 +198,51 @@
     </xsl:for-each>
   </xsl:template>
 
+  <!-- Things of a group that touch each other: each two of them once. -->
+  <xsl:template name="among-themselves">
+    <xsl:choose>
+      <xsl:when test="member and not(member[3])">
+        <xsl:if test="member[2]">
+          <xsl:text>&#9;&#9;&#9;</xsl:text>
+          <xsl:call-template name="between"><xsl:with-param name="one" select="member[1]" /><xsl:with-param name="other" select="member[2]" /></xsl:call-template>
+        </xsl:if>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="grid" select="boolean(columns | rows)" />
+        <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+        <xsl:variable name="next">next<xsl:call-template name="capital"><xsl:with-param name="name" select="$one" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="star" select="substring('*', 1 + $grid)" />
+        <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
+        <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /><xsl:with-param name="called" select="$next" /></xsl:apply-templates>
+        <xsl:value-of select="concat('&#9;&#9;&#9;{&#10;&#9;&#9;&#9;&#9;if (', substring('&amp;', 1, 1 * $grid), $one, ' &lt; ', substring('&amp;', 1, 1 * $grid), $next, ') { touches.between(', $star, $one, ', ', $star, $next, ', [this, ', substring('&amp;', 1, 1 * $grid), $one, ', ', substring('&amp;', 1, 1 * $grid), $next, '](Side side) {')" />
+        <xsl:call-template name="meets"><xsl:with-param name="thing" select="." /><xsl:with-param name="met" select="." /><xsl:with-param name="its" select="concat($star, $one)" /><xsl:with-param name="others" select="concat($star, $next)" /><xsl:with-param name="side" select="'side'" /></xsl:call-template>
+        <xsl:call-template name="meets"><xsl:with-param name="thing" select="." /><xsl:with-param name="met" select="." /><xsl:with-param name="its" select="concat($star, $next)" /><xsl:with-param name="others" select="concat($star, $one)" /><xsl:with-param name="side" select="'opposite(side)'" /></xsl:call-template>
+        <xsl:text> }); }&#10;&#9;&#9;&#9;}&#10;</xsl:text>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <!-- a loop's own pointer, kept for when the rules run -->
   <xsl:template match="object | member" mode="captured" />
   <xsl:template match="group" mode="captured">, <xsl:apply-templates select="." mode="one" /></xsl:template>
+  <xsl:template match="group[count(member) = 1]" mode="captured" priority="1" />
   <xsl:template match="group[columns | rows]" mode="captured">, &amp;<xsl:apply-templates select="." mode="one" /></xsl:template>
 
   <!-- touches.between(ball, *paddle, [this, paddle](Side side) { ballMeets(*paddle, side); }); -->
   <xsl:template name="between">
     <xsl:param name="one" />
     <xsl:param name="other" />
+    <xsl:param name="next" />
     <xsl:variable name="its"><xsl:apply-templates select="$one" mode="it" /></xsl:variable>
-    <xsl:variable name="others"><xsl:apply-templates select="$other" mode="it" /></xsl:variable>
+    <xsl:variable name="others"><xsl:choose>
+      <xsl:when test="$next != ''"><xsl:if test="$other/member">*</xsl:if><xsl:value-of select="$next" /></xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="$other" mode="it" /></xsl:otherwise>
+    </xsl:choose></xsl:variable>
     <xsl:value-of select="concat('touches.between(', $its, ', ', $others, ', [this')" />
-    <xsl:apply-templates select="$one | $other" mode="captured" />
+    <xsl:choose>
+      <xsl:when test="$next != ''"><xsl:apply-templates select="$one" mode="captured" />, <xsl:if test="not($other/member)">&amp;</xsl:if><xsl:value-of select="$next" /></xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="$one | $other" mode="captured" /></xsl:otherwise>
+    </xsl:choose>
     <xsl:text>](Side side) {</xsl:text>
     <xsl:call-template name="meets"><xsl:with-param name="thing" select="$one" /><xsl:with-param name="met" select="$other" /><xsl:with-param name="its" select="$its" /><xsl:with-param name="others" select="$others" /><xsl:with-param name="side" select="'side'" /></xsl:call-template>
     <xsl:call-template name="meets"><xsl:with-param name="thing" select="$other" /><xsl:with-param name="met" select="$one" /><xsl:with-param name="its" select="$others" /><xsl:with-param name="others" select="$its" /><xsl:with-param name="side" select="'opposite(side)'" /></xsl:call-template>
@@ -208,9 +255,12 @@
     <xsl:param name="side" />
     <xsl:param name="met" />
     <xsl:variable name="class" select="$met/@class | $met/ancestor::group/@class" />
-    <xsl:variable name="name" select="$met/@name | $met/ancestor::group/@name" />
+    <xsl:variable name="name" select="$met/@name | $met/ancestor::group/@name | $met/member/@name" />
     <xsl:for-each select="($thing/self::object | $thing/self::group | $thing/ancestor::group)[collisions/collision[not(@edge)][not(@class or @object) or @class = $class or @object = $name]]">
       <xsl:text> </xsl:text>
+      <!-- one of those gone round only -->
+      <xsl:variable name="only" select="$met[member[2]]/member[@name = current()/collisions/collision/@object][not(current()/collisions/collision[@class = $class])]" />
+      <xsl:if test="$only"><xsl:value-of select="concat('if (', substring-after($others, '*'), ' == &amp;')" /><xsl:apply-templates select="$only[1]" mode="field" /><xsl:text>) { </xsl:text></xsl:if>
       <xsl:call-template name="rule-name">
         <xsl:with-param name="what">
           <xsl:call-template name="meets-name"><xsl:with-param name="met" select="collisions/collision[@class = $class]/@class | collisions/collision[@object = $name]/@object" /></xsl:call-template>
@@ -219,6 +269,7 @@
       <xsl:text>(</xsl:text>
       <xsl:if test="self::group"><xsl:value-of select="concat($its, ', ')" /></xsl:if>
       <xsl:value-of select="concat($others, ', ', $side, ');')" />
+      <xsl:if test="$only"> }</xsl:if>
     </xsl:for-each>
   </xsl:template>
 
@@ -226,7 +277,7 @@
   <xsl:template name="touching">
 // A side of a thing, and of the window.
 enum class Side { Left, Right, Top, Bottom };
-<xsl:if test="$touch-rules[not(@class) or @class = ../../preceding::*/@class]/../parent::*[preceding::*[self::object or self::group]] or $met-back">
+<xsl:if test="$touch-rules[not(@class) or @class = ../../preceding::*/@class]/../parent::*[preceding::*[self::object or self::group]] or $met-back or $round">
 inline Side opposite(Side side)
 {
 	switch (side)
@@ -264,7 +315,114 @@ inline Span overlap(float one, float oneSize, float other, float otherSize, floa
 	return ahead &lt; 0 &amp;&amp; behind > 0 ? Span{ -ever, ever } : Span{ ever, -ever };
 }
 
-<xsl:choose>
+<xsl:if test="$round or //knock">
+// How much of a speed is that way, `way` one long.
+inline float along(sf::Vector2f speed, sf::Vector2f way) { return speed.x * way.x + speed.y * way.y; }
+
+// Of two that overlap: the side the one is least far in by.
+inline Side shallowest(const Thing&amp; one, const Thing&amp; other)
+{
+	const sf::Vector2f apart = (one.position + one.size / 2.0f) - (other.position + other.size / 2.0f);
+	const sf::Vector2f in = (one.size + other.size) / 2.0f - sf::Vector2f{ std::abs(apart.x), std::abs(apart.y) };
+	if (in.x &lt; in.y) { return apart.x &lt; 0 ? Side::Right : Side::Left; }
+	return apart.y &lt; 0 ? Side::Bottom : Side::Top;
+}
+
+// The way straight out of the other towards the thing, one long, and how deep the
+// thing is in.
+struct Way
+{
+	sf::Vector2f out;
+	float depth;
+};
+<xsl:if test="$round">
+// A ball against another thing: the middle of the one, and the core of the other,
+// all of it or, of another ball, its middle. They touch when the two are `reach`
+// apart.
+struct Nearing
+{
+	sf::Vector2f middle;
+	sf::Vector2f low;
+	sf::Vector2f high;
+	float reach;
+};
+
+inline Nearing nearing(const Thing&amp; ball, const Thing&amp; other)
+{
+	const sf::Vector2f middle = ball.position + ball.size / 2.0f;
+	const sf::Vector2f core = other.position + other.size / 2.0f;
+	if (other.round) { return { middle, core, core, (ball.size.x + other.size.x) / 2 }; }
+	return { middle, other.position, other.position + other.size, ball.size.x / 2 };
+}
+
+// The point of the core nearest to that one.
+inline sf::Vector2f nearest(const Nearing&amp; near, sf::Vector2f point)
+{
+	return { std::clamp(point.x, near.low.x, near.high.x), std::clamp(point.y, near.low.y, near.high.y) };
+}
+</xsl:if>
+inline Way wayApart(const Thing&amp; thing, const Thing&amp; other, Side side)
+{
+<xsl:if test="$round">	if (!thing.round &amp;&amp; other.round)
+	{
+		const Way way = wayApart(other, thing, opposite(side));
+		return { -way.out, way.depth };
+	}
+	if (thing.round)
+	{
+		const Nearing near = nearing(thing, other);
+		const sf::Vector2f away = near.middle - nearest(near, near.middle);
+		const float distance = std::hypot(away.x, away.y);
+		if (distance > 0.0001f) { return { away / distance, std::max(0.0f, near.reach - distance) }; }
+	}
+</xsl:if>	switch (side)
+	{
+	case Side::Left: return { { 1, 0 }, std::max(0.0f, other.position.x + other.size.x - thing.position.x) };
+	case Side::Right: return { { -1, 0 }, std::max(0.0f, thing.position.x + thing.size.x - other.position.x) };
+	case Side::Top: return { { 0, 1 }, std::max(0.0f, other.position.y + other.size.y - thing.position.y) };
+	default: return { { 0, -1 }, std::max(0.0f, thing.position.y + thing.size.y - other.position.y) };
+	}
+}
+<xsl:if test="$round">
+// The side of a ball that is towards what it is that way out of.
+inline Side sideFacing(sf::Vector2f out)
+{
+	if (std::abs(out.x) > std::abs(out.y)) { return out.x > 0 ? Side::Left : Side::Right; }
+	return out.y > 0 ? Side::Top : Side::Bottom;
+}
+
+// As meeting, of a ball and another thing. The middle of the ball goes against the
+// core of the other, `reach` wider all round and with round corners.
+inline std::optional&lt;Meeting&gt; roundMeeting(const Thing&amp; ball, const Thing&amp; other, float seconds)
+{
+	const sf::Vector2f speed = ball.velocity - other.velocity;
+	if (speed == sf::Vector2f{}) { return std::nullopt; }
+	const Way way = wayApart(ball, other, shallowest(ball, other));
+	if (way.depth > 0.00001f) { return Meeting{ 0, sideFacing(way.out) }; }
+
+	const Nearing near = nearing(ball, other);
+	const Span across = overlap(near.middle.x, 0, near.low.x - near.reach, near.high.x - near.low.x + 2 * near.reach, speed.x);
+	const Span down = overlap(near.middle.y, 0, near.low.y - near.reach, near.high.y - near.low.y + 2 * near.reach, speed.y);
+	float time = std::max({ across.from, down.from, 0.0f });
+	if (time >= std::min(across.to, down.to) || time > seconds) { return std::nullopt; }
+
+	const sf::Vector2f there = near.middle + speed * time;
+	const sf::Vector2f point = nearest(near, there);
+	const sf::Vector2f off = near.middle - point;
+	if (point.x != there.x &amp;&amp; point.y != there.y)
+	{
+		// coming at a corner, or at a ball: when that point is `reach` away
+		const float square = along(speed, speed);
+		const float closing = -along(off, speed);
+		const float inside = closing * closing - square * (along(off, off) - near.reach * near.reach);
+		if (closing &lt;= 0 || inside &lt; 0) { return std::nullopt; }
+		time = std::max((closing - std::sqrt(inside)) / square, 0.0f);
+		if (time > seconds) { return std::nullopt; }
+	}
+	else if (along(off, speed) >= 0) { return std::nullopt; } // going away
+	return Meeting{ time, sideFacing(near.middle + speed * time - point) };
+}
+</xsl:if></xsl:if><xsl:choose>
 <xsl:when test="$pixels">// The moment two boxes first touch in the next `seconds`, the one going at `speed`
 // past the other, if they do: once they overlap along both axes. Two overlapping
 // already meet at once, on the side they are least far in.
@@ -278,7 +436,14 @@ inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&am
 {
 <xsl:if test="$dying">	if (!one.visible || !other.visible) { return std::nullopt; } // out of the game
 </xsl:if>	if (one.velocity == sf::Vector2f{} &amp;&amp; other.velocity == sf::Vector2f{}) { return std::nullopt; }
-	const sf::Vector2f speed = one.velocity - other.velocity;
+<xsl:if test="$round">	if (one.round) { return roundMeeting(one, other, seconds); }
+	if (other.round)
+	{
+		std::optional&lt;Meeting&gt; met = roundMeeting(other, one, seconds);
+		if (met) { met->side = opposite(met->side); }
+		return met;
+	}
+</xsl:if>	const sf::Vector2f speed = one.velocity - other.velocity;
 </xsl:otherwise>
 </xsl:choose>	const Span across = overlap(one.position.x, one.size.x, other.position.x, other.size.x, speed.x);
 	const Span down = overlap(one.position.y, one.size.y, other.position.y, other.size.y, speed.y);

@@ -42,11 +42,13 @@
   <xsl:include href="words/demo.xsl" />
   <xsl:include href="words/despawn.xsl" />
   <xsl:include href="words/die.xsl" />
+  <xsl:include href="words/drag.xsl" />
   <xsl:include href="words/fullscreen.xsl" />
   <xsl:include href="words/go.xsl" />
   <xsl:include href="words/grow.xsl" />
   <xsl:include href="words/inc.xsl" />
   <xsl:include href="words/keep.xsl" />
+  <xsl:include href="words/knock.xsl" />
   <xsl:include href="words/move.xsl" />
   <xsl:include href="words/pad.xsl" />
   <xsl:include href="words/play.xsl" />

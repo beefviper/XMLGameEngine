@@ -42,6 +42,7 @@
       </xsl:for-each>
     </xsl:if>
     <xsl:if test="hidden">&#9;&#9;&#9;thing.visible = false;&#10;</xsl:if>
+    <xsl:apply-templates select="." mode="weights"><xsl:with-param name="thing" select="'thing'" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
     <xsl:if test="$pixels-or-boxes and (. | ancestor::group)/collisions/type">&#9;&#9;&#9;thing.byPixels = true;&#10;</xsl:if>
     <xsl:text>&#9;&#9;}&#10;</xsl:text>
     <xsl:if test="count(. | $grids-started) != count($grids-started)"><xsl:apply-templates select="." mode="arrange" /></xsl:if>
@@ -93,7 +94,8 @@
   <xsl:template match="group[columns | rows]" mode="loop">
     <xsl:param name="indent" />
     <xsl:param name="end" select="'&#10;'" />
-    <xsl:value-of select="concat($indent, 'for (')" /><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; </xsl:text><xsl:apply-templates select="." mode="one" />
+    <xsl:param name="called"><xsl:apply-templates select="." mode="one" /></xsl:param>
+    <xsl:value-of select="concat($indent, 'for (')" /><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; ', $called)" />
     <xsl:text> : </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat(')', $end)" />
   </xsl:template>
   <xsl:template match="group[columns | rows]" mode="it"><xsl:apply-templates select="." mode="one" /></xsl:template>

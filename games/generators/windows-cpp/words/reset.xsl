@@ -31,8 +31,8 @@
   <xsl:template match="reset | reset/@object" mode="knows" />
   <xsl:template match="reset[@object]" mode="knows" priority="1">
     <xsl:choose>
-      <xsl:when test="($kinds | $outer-groups)[self::group][@name = current()/@object][not(parent::map)][not(descendant-or-self::group[not(columns | rows)][velocity or actions or .//random or key('changed-by-name', @name)[contains(@variable, '.x') or contains(@variable, '.y')]])]" />
-      <xsl:when test="not(@object = $objects[self::object]/@name)">of a group that moves, or a member of one</xsl:when>
+      <xsl:when test="($kinds | $outer-groups)[self::group][@name = current()/@object][not(parent::map)]" />
+      <xsl:when test="not(@object = $objects/@name)">of what is in no screen</xsl:when>
       <xsl:when test="@object = $maps/object/@name">of what stands in a map's cells</xsl:when>
       <xsl:when test="@object = $bare-restarted/@name">of an object that also starts again with a bare &lt;reset /&gt;</xsl:when>
     </xsl:choose>
@@ -45,9 +45,8 @@
     <xsl:param name="thing" />
     <xsl:choose>
       <xsl:when test="@object">
-        <xsl:text>start</xsl:text><xsl:apply-templates select="$objects[@name = current()/@object]" mode="title" />
-        <xsl:for-each select="$groups-restarted[@name = current()/@object]"><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:for-each>
-        <xsl:text>();</xsl:text>
+        <xsl:apply-templates select="$objects[@name = current()/@object]" mode="start-one" />
+        <xsl:for-each select="$groups-restarted[@name = current()/@object]"><xsl:text>start</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>();</xsl:text></xsl:for-each>
       </xsl:when>
       <xsl:when test="ancestor::group"><xsl:apply-templates select="ancestor::group[1]" mode="start-one"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:when>
       <xsl:when test="ancestor::object">
@@ -61,6 +60,8 @@
   <xsl:template match="object" mode="start-one">start<xsl:apply-templates select="." mode="title" />();</xsl:template>
   <xsl:template match="member" mode="start-one">
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
+    <!-- startLight(); of one that a rule names -->
+    <xsl:if test="not(ancestor::group[count(. | $ones-restarted) = count($ones-restarted)])"><xsl:text>start</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>();</xsl:text></xsl:if>
     <xsl:apply-templates select="ancestor::group[count(. | $ones-restarted) = count($ones-restarted)][1]" mode="start-one"><xsl:with-param name="thing" select="string($field)" /></xsl:apply-templates>
   </xsl:template>
   <xsl:template match="group" mode="start-one">
