@@ -40,6 +40,7 @@
         <xsl:when test="$over"><xsl:text>screens.back() = </xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>;</xsl:text></xsl:when>
         <xsl:otherwise><xsl:text>screens.push_back(</xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>);</xsl:text></xsl:otherwise>
       </xsl:choose>
+      <xsl:apply-templates select="." mode="music-again"><xsl:with-param name="after" select="' '" /></xsl:apply-templates>
     </xsl:for-each>
   </xsl:template>
   <!-- the first is never taken off; <pop state="..."> puts that one in its place -->

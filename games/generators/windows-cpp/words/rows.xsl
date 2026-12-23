@@ -176,7 +176,7 @@ void arrange(Things&amp; things, std::size_t across, sf::Vector2f corner, sf::Ve
 		const sf::Vector2f pitch = things[i].size + gap;
 		const auto column = static_cast&lt;float&gt;(i % across);
 		const auto row = static_cast&lt;float&gt;(i / across);
-		things[i].position = corner + sf::Vector2f{ column * pitch.x, row * pitch.y };
+		things[i].<xsl:if test="$grids-revealed">start = </xsl:if><xsl:if test="$grids-revealed">things[i].</xsl:if>position = corner + sf::Vector2f{ column * pitch.x, row * pitch.y };
 	}
 }
 </xsl:template>

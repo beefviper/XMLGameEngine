@@ -362,10 +362,12 @@ set(windows_cpp_games
 	games/descriptions/coralkeep
 	games/descriptions/cueball
 	games/descriptions/embers
+	games/descriptions/flaklanes
 	games/descriptions/hedgehop
 	games/descriptions/homefold
 	games/descriptions/skyshield
 	games/descriptions/snake
+	games/descriptions/subhunt
 	games/descriptions/volley
 	games/descriptions/volley_min
 	xge/tests/written/cells

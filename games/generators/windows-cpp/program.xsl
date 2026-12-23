@@ -84,6 +84,7 @@ struct Thing
     <xsl:if test="$moving-looks">&#9;const Animation* animation = nullptr; // going through its pictures when it has one&#10;&#9;std::size_t at = 0; // which of them, and for how long&#10;&#9;float shownFor = 0;&#10;</xsl:if>
     <xsl:if test="$secret">&#9;bool hidden = false; // in the game, though not drawn&#10;</xsl:if>
     <xsl:if test="$headings">&#9;float heading = 0; // turned so many degrees clockwise, and drawn so&#10;</xsl:if>
+    <xsl:if test="$grids-revealed">&#9;sf::Vector2f start; // its place among its rows&#10;</xsl:if>
     <xsl:if test="$aimers">&#9;sf::Vector2f aim; // the way its shots go; none before it aims&#10;</xsl:if>
     <xsl:if test="$lines">&#9;float thickness = 0; // a line that wide, from its position as far as its size&#10;</xsl:if>
     <xsl:if test="$numbered">&#9;int number = 0; // among the others made while the game runs&#10;</xsl:if>
@@ -138,7 +139,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$kept">#include &lt;iosfwd&gt;&#10;</xsl:if>
     <xsl:if test="$lists">#include &lt;list&gt;&#10;</xsl:if>
     <xsl:if test="$chances">#include &lt;random&gt;&#10;</xsl:if>
-    <xsl:if test="$holds or $thinking">#include &lt;set&gt;&#10;</xsl:if>
+    <xsl:if test="$holds or $thinking or $loops">#include &lt;set&gt;&#10;</xsl:if>
     <xsl:if test="$kept and $demo">#include &lt;string&gt;&#10;</xsl:if>
     <xsl:text>#include &lt;vector&gt;&#10;</xsl:text>
     <xsl:text>&#10;namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>&#10;{&#10;&#9;using Key = sf::Keyboard::Key;&#10;&#10;</xsl:text>
@@ -196,6 +197,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$seats">&#9;&#9;int people = 1;&#10;</xsl:if>
     <xsl:if test="$sounds">
       <xsl:text>&#10;&#9;&#9;std::vector&lt;</xsl:text><xsl:call-template name="heard-type" /><xsl:text>&gt; heard; // since it was last emptied&#10;</xsl:text>
+      <xsl:if test="$loops">&#9;&#9;std::set&lt;Sound&gt; goingRound() const;&#10;</xsl:if>
     </xsl:if>
     <xsl:choose>
       <xsl:when test="$screens" />
@@ -253,6 +255,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$mouse"><xsl:if test="not($holds)">&#10;</xsl:if>&#9;&#9;sf::Vector2f pointer{ -1, -1 }; // where the mouse was last&#10;</xsl:if>
     <xsl:if test="$sticks">&#9;&#9;std::array&lt;sf::Vector2f, 2&gt; sticks{ sf::Vector2f{ windowWidth, windowHeight } / 2.0f, sf::Vector2f{ windowWidth, windowHeight } / 2.0f }; // where each pad's was&#10;</xsl:if>
     <xsl:if test="$thinking">&#9;&#9;std::set&lt;Key&gt; computerKeys;&#10;</xsl:if>
+    <xsl:if test="$loops-played">&#9;&#9;std::set&lt;Sound&gt; looping; // until they are silenced&#10;</xsl:if>
     <xsl:if test="$screens">
       <xsl:text>
 		// The last is on top; each draws its list, in this order.
@@ -333,7 +336,8 @@ constexpr float slack = 0.0001f;
       <xsl:for-each select="$maps"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="start" /></xsl:for-each>
       <xsl:if test="$maps or $copied">&#9;&#9;listThings();&#10;</xsl:if>
       <xsl:for-each select="$states/timers/timer"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off" /><xsl:text>&#10;</xsl:text></xsl:for-each>
-      <xsl:if test="$screens"><xsl:text>&#9;&#9;screens = { </xsl:text><xsl:apply-templates select="$states[1]" mode="screen" /><xsl:text> };&#10;</xsl:text></xsl:if>
+      <xsl:if test="$screens"><xsl:text>&#9;&#9;screens = { </xsl:text><xsl:apply-templates select="$states[1]" mode="screen" /><xsl:text> };&#10;</xsl:text><xsl:if test="$states[1]/music"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="$states[1]" mode="music-again" /><xsl:text>&#10;</xsl:text></xsl:if></xsl:if>
+      <xsl:if test="$loops-played">&#9;&#9;looping.clear();&#10;</xsl:if>
       <xsl:call-template name="shown-again" />
       <xsl:if test="$holds">&#9;&#9;steer();&#10;</xsl:if><xsl:text>&#9;}&#10;</xsl:text>
     </xsl:if>
@@ -359,7 +363,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="things-function" />
     <xsl:call-template name="play-function" />
     <xsl:call-template name="remaining-functions" />
-    <xsl:apply-templates select="$kinds" mode="steer" />
+    <xsl:apply-templates select="$kinds | $outer-groups" mode="steer" />
     <xsl:call-template name="key-functions" />
     <xsl:call-template name="mouse-function" />
     <xsl:call-template name="action-functions" />
@@ -394,7 +398,7 @@ constexpr float slack = 0.0001f;
         <xsl:text>(float elapsed)
 	{
 </xsl:text>
-        <xsl:if test="$copied"><xsl:if test="($states//input | $kinds/actions)//*[self::fire or self::spawn]">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if></xsl:if>
+        <xsl:if test="$copied"><xsl:if test="($states//input | ($kinds | $outer-groups)/actions)//*[self::fire or self::spawn]">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if></xsl:if>
         <xsl:call-template name="animate" />
         <xsl:if test="$timed">&#9;&#9;runTimers(elapsed);&#10;</xsl:if>
         <xsl:text>		switch (screen())
@@ -431,7 +435,7 @@ constexpr float slack = 0.0001f;
     </xsl:if>
     <xsl:value-of select="concat('&#9;void Game::', $function, '(', substring('float elapsed', 1, 13 * (not($screens) or count(. | $moving) = count($moving))), ')&#10;&#9;{&#10;')" />
     <xsl:if test="not($screens)">
-      <xsl:if test="$copied"><xsl:if test="($states//input | $kinds/actions)//*[self::fire or self::spawn]">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if></xsl:if>
+      <xsl:if test="$copied"><xsl:if test="($states//input | ($kinds | $outer-groups)/actions)//*[self::fire or self::spawn]">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if></xsl:if>
       <xsl:call-template name="animate" />
     </xsl:if>
     <xsl:if test="$timed and not($screens)">&#9;&#9;runTimers(elapsed);&#10;&#10;</xsl:if>
@@ -585,6 +589,7 @@ int main(int, char* argv[])
 		game.frame(std::min(clock.restart().asSeconds(), 0.125f));
 </xsl:text>
     <xsl:if test="$sounds">&#9;&#9;speaker.play(game.heard);&#10;&#9;&#9;game.heard.clear();&#10;</xsl:if>
+    <xsl:if test="$loops">&#9;&#9;speaker.goRound(game.goingRound());&#10;</xsl:if>
     <xsl:text>&#10;&#9;&#9;window.clear(</xsl:text>
     <xsl:for-each select="window/background">
       <xsl:if test="normalize-space(.) != 'white' and normalize-space(.) != 'black'"><xsl:value-of select="concat($game, '::')" /></xsl:if>

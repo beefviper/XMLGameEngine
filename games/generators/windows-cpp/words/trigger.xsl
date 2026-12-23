@@ -16,17 +16,17 @@
   <xsl:variable name="shared-buttons" select="/game/states/inputs/input/@button | /game/states/inputs/input/button" />
   <xsl:variable name="buttons" select="$own-buttons | $shared-buttons[not(. = $own-buttons)]" />
   <xsl:variable name="pads" select="$buttons[starts-with(normalize-space(.), 'pad') and contains(., '.')]" />
-  <xsl:variable name="holds" select="$buttons[../trigger[@action = $kinds/actions/action[move]/@name]]" />
+  <xsl:variable name="holds" select="$buttons[../trigger[@action = ($kinds | $outer-groups)/actions/action[move]/@name]]" />
 
   <xsl:template match="states/inputs | state/inputs | input | trigger" mode="knows" />
   <xsl:template match="trigger" mode="knows" priority="1">
-    <xsl:variable name="action" select="($objects[@name = current()/@object] | $objects[@name = current()/@object]/parent::group | $kinds[@name = current()/@object] | ancestor::*[self::object or self::group][1][not(current()/@object)])/actions/action[@name = current()/@action]" />
+    <xsl:variable name="action" select="($objects[@name = current()/@object] | $objects[@name = current()/@object]/ancestor::group | $kinds[@name = current()/@object] | ancestor::*[self::object or self::group][1][not(current()/@object)])/actions/action[@name = current()/@action]" />
     <xsl:choose>
       <xsl:when test="not($action)">of an action or an object that is not there</xsl:when>
       <xsl:when test="not(parent::input) and $action/move">of a move that no key holds</xsl:when>
       <xsl:when test="$action/track"><xsl:if test="not(parent::input[@axis])">of a &lt;track /&gt; that no mouse leads</xsl:if></xsl:when>
       <xsl:when test="$action/*[not(self::move)] and @object and not($objects/@name = @object)">of a whole group</xsl:when>
-      <xsl:when test="$action[move] and $kinds/actions/action[@name = current()/@action][not(move)]">of an action that moves one thing and not another</xsl:when>
+      <xsl:when test="$action[move] and ($kinds | $outer-groups)/actions/action[@name = current()/@action][not(move)]">of an action that moves one thing and not another</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="states/inputs/input" mode="knows">
@@ -44,6 +44,7 @@
   <!-- dotStop(); paddleServe(paddle1); -->
   <xsl:template match="trigger" mode="statement">
     <xsl:param name="thing" />
+    <xsl:variable name="does-of" select="@action" />
     <xsl:variable name="does"><xsl:call-template name="capital"><xsl:with-param name="name" select="@action" /></xsl:call-template></xsl:variable>
     <!-- by a rule of its own -->
     <xsl:for-each select="ancestor::*[self::object or self::group][1][not(current()/@object)]">
@@ -51,7 +52,7 @@
       <xsl:text>(</xsl:text><xsl:if test="self::group"><xsl:value-of select="$thing" /></xsl:if><xsl:text>);</xsl:text>
     </xsl:for-each>
     <xsl:for-each select="$objects[@name = current()/@object]">
-      <xsl:for-each select="self::object | parent::group"><xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template></xsl:for-each>
+      <xsl:for-each select="(. | ancestor::group)[actions/action/@name = $does-of][last()]"><xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template></xsl:for-each>
       <xsl:text>(</xsl:text><xsl:if test="self::member"><xsl:apply-templates select="." mode="field" /></xsl:if><xsl:text>);</xsl:text>
     </xsl:for-each>
   </xsl:template>
@@ -61,9 +62,9 @@
   <xsl:template name="steer-calls">
     <xsl:for-each select="$objects">
       <xsl:variable name="thing" select="." />
-      <xsl:variable name="names" select="@name | parent::group/@name" />
+      <xsl:variable name="names" select="@name | ancestor::group/@name" />
       <xsl:if test="$holds/../trigger/@object = $names">
-        <xsl:for-each select="(. | parent::group)[actions]">
+        <xsl:for-each select="(. | ancestor::group)[actions]">
           <xsl:variable name="kind" select="." />
           <xsl:call-template name="steer-call"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="names" select="$names" /><xsl:with-param name="axis" select="'x'" /></xsl:call-template>
           <xsl:call-template name="steer-call"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="names" select="$names" /><xsl:with-param name="axis" select="'y'" /></xsl:call-template>

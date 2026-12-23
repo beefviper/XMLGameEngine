@@ -128,7 +128,7 @@
     <xsl:if test="hidden | parent::group/hidden"><xsl:value-of select="concat('&#9;&#9;', $field)" /><xsl:call-template name="unseen" /><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:choose>
       <xsl:when test="parent::map" />
-      <xsl:when test="$again[generate-id() = generate-id(current())] and ($restarted[generate-id() = generate-id(current())] or velocity or parent::group/velocity or actions or parent::group/actions or .//random)">
+      <xsl:when test="$again[generate-id() = generate-id(current())] and ($restarted[generate-id() = generate-id(current())] or velocity or parent::group/velocity or actions or ancestor::group/actions or .//random)">
         <xsl:if test="not($new-game)"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="start-one" /><xsl:text>&#10;</xsl:text></xsl:if>
       </xsl:when>
       <!-- placed with its words -->
@@ -149,7 +149,7 @@
         <xsl:apply-templates select="." mode="variables-again" />
         <!-- one that never moves is where it was -->
         <xsl:variable name="set" select="key('changed-by-name', @name)/@variable" />
-        <xsl:if test="velocity | parent::group/velocity | actions | parent::group/actions | .//random
+        <xsl:if test="velocity | parent::group/velocity | actions | ancestor::group/actions | .//random
             | $set[contains(., '.x') or contains(., '.y')]"><xsl:apply-templates select="." mode="start" /></xsl:if>
       </xsl:otherwise>
     </xsl:choose>
@@ -201,7 +201,7 @@
   <xsl:template match="object | member" mode="start">
     <xsl:param name="whole" select="false()" />
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
-    <xsl:variable name="moved" select="(actions | parent::group/actions)/action/move" />
+    <xsl:variable name="moved" select="(actions | ancestor::group/actions)/action/move" />
     <xsl:variable name="again-here" select="$again[generate-id() = generate-id(current())]" />
     <xsl:variable name="bare" select="$bare-restarted[generate-id() = generate-id(current())]" />
     <xsl:if test="$restarted[generate-id() = generate-id(current())] and not($bare)"><xsl:apply-templates select="." mode="variables-again" /></xsl:if>
@@ -225,7 +225,7 @@
   <!-- ball.velocity = { speed, 0 }; -->
   <xsl:template match="object | member" mode="speed-again">
     <xsl:param name="field"><xsl:apply-templates select="." mode="field" /></xsl:param>
-    <xsl:variable name="moved" select="(actions | parent::group/actions)/action/move" />
+    <xsl:variable name="moved" select="(actions | ancestor::group/actions)/action/move" />
     <xsl:variable name="bare" select="$bare-restarted[generate-id() = generate-id(current())]" />
     <xsl:text>&#9;&#9;</xsl:text>
     <xsl:if test="$bare and $moved">
@@ -305,7 +305,7 @@
     <xsl:variable name="named" select="@name = //reset/@object" />
     <xsl:for-each select="descendant::member">
       <xsl:apply-templates select="." mode="variables-again" />
-      <xsl:if test="$named and (velocity or parent::group/velocity or parent::group/actions or parent::group/timers or parent::group/collisions//reset[not(@*)] or parent::group/mass or .//random or key('changed-by-name', @name)[contains(@variable, '.x') or contains(@variable, '.y')])"><xsl:apply-templates select="." mode="start"><xsl:with-param name="whole" select="true()" /></xsl:apply-templates></xsl:if>
+      <xsl:if test="$named and (velocity or parent::group/velocity or ancestor::group/actions or parent::group/timers or parent::group/collisions//reset[not(@*)] or parent::group/mass or .//random or key('changed-by-name', @name)[contains(@variable, '.x') or contains(@variable, '.y')])"><xsl:apply-templates select="." mode="start"><xsl:with-param name="whole" select="true()" /></xsl:apply-templates></xsl:if>
     </xsl:for-each>
     <xsl:for-each select="descendant-or-self::group[@many]">
       <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
