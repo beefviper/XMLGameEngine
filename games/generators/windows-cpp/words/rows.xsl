@@ -91,7 +91,11 @@
   <xsl:template match="group" mode="first-look">
     <xsl:param name="thing" />
     <xsl:text>&#9;&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(', $thing, ', ')" />
-    <xsl:call-template name="look"><xsl:with-param name="sprite" select="sprite[1]/@name" /></xsl:call-template><xsl:text>);&#10;</xsl:text>
+    <xsl:choose>
+      <xsl:when test="@looks"><xsl:text>static_cast&lt;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>::Look&gt;(sceneNow - 1)</xsl:text></xsl:when>
+      <xsl:otherwise><xsl:call-template name="look"><xsl:with-param name="sprite" select="sprite[1]/@name" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>);&#10;</xsl:text>
   </xsl:template>
 
   <!-- One of many as it starts, whatever it was. -->

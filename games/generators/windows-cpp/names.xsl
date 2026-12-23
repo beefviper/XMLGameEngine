@@ -67,11 +67,12 @@
     <xsl:call-template name="cpp-name"><xsl:with-param name="name" select="concat(../@name, count(preceding-sibling::member) + 1)" /></xsl:call-template>
   </xsl:template>
 
-  <!-- one of paddles: paddle -->
+  <!-- one of paddles: paddle, of flies: fly -->
   <xsl:template name="singular">
     <xsl:param name="name" />
     <xsl:variable name="length" select="string-length($name)" />
     <xsl:choose>
+      <xsl:when test="$length &gt; 4 and substring($name, $length - 2) = 'ies'"><xsl:value-of select="concat(substring($name, 1, $length - 3), 'y')" /></xsl:when>
       <xsl:when test="$length &gt; 1 and substring($name, $length) = 's' and substring($name, $length - 1) != 'ss'"><xsl:value-of select="substring($name, 1, $length - 1)" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="$name" /></xsl:otherwise>
     </xsl:choose>
