@@ -27,7 +27,7 @@
   <xsl:template match="object | group" mode="reveal-head">
     <xsl:param name="class" select="''" />
     <xsl:value-of select="$class" /><xsl:text>reveal</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template>
-    <xsl:text>(</xsl:text><xsl:if test="self::group">int count</xsl:if><xsl:text>)</xsl:text>
+    <xsl:text>(</xsl:text><xsl:if test="self::group">int many</xsl:if><xsl:text>)</xsl:text>
   </xsl:template>
   <xsl:template match="reveal" mode="statement">
     <xsl:param name="thing" />
@@ -59,7 +59,7 @@
           <xsl:for-each select="descendant-or-self::group[not(group)]">
             <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
             <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates>
-            <xsl:value-of select="concat('&#9;&#9;{&#10;&#9;&#9;&#9;if (count &lt;= 0) { return; }&#10;&#9;&#9;&#9;if (', $one, '.visible) { continue; }&#10;&#9;&#9;&#9;--count;&#10;')" />
+            <xsl:value-of select="concat('&#9;&#9;{&#10;&#9;&#9;&#9;if (many &lt;= 0) { return; }&#10;&#9;&#9;&#9;if (', $one, '.visible) { continue; }&#10;&#9;&#9;&#9;--many;&#10;')" />
             <xsl:apply-templates select="." mode="back-in"><xsl:with-param name="thing" select="string($one)" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
             <xsl:text>&#9;&#9;}&#10;</xsl:text>
           </xsl:for-each>
