@@ -9,23 +9,27 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="action/fire | timer/fire | collision/fire | action//condition/fire | timer//condition/fire" mode="knows">
+  <xsl:template match="action/fire | timer/fire | then/fire | collision/fire | action//condition/fire | timer//condition/fire" mode="knows">
     <xsl:if test="not(ancestor::objects)">by nothing that is there</xsl:if>
-    <xsl:if test="ancestor::*[self::object or self::group][1]/heading">along a heading</xsl:if>
   </xsl:template>
   <xsl:template match="fire/@object" mode="knows"><xsl:if test="not(. = $copied/@name)">that is not made while the game runs</xsl:if></xsl:template>
 
   <xsl:template match="fire" mode="asked">
     <xsl:param name="it" />
-    <xsl:text>fire(</xsl:text><xsl:apply-templates select="$copied[@name = current()/@object]" mode="maker-name" /><xsl:value-of select="concat('(), ', $it, ')')" />
+    <xsl:text>fire(</xsl:text><xsl:apply-templates select="$copied[@name = current()/@object]" mode="made" /><xsl:value-of select="concat(', ', $it, ')')" />
   </xsl:template>
 
   <xsl:template match="fire" mode="function-of">
-    <xsl:variable name="shooters" select="$kinds[.//fire]" />
+    <xsl:variable name="turned" select="$kinds[.//fire][heading]" />
+    <xsl:variable name="shooters" select="$kinds[.//fire][not(heading)]" />
     <xsl:variable name="says"><xsl:if test="//fire[following-sibling::*]"> false</xsl:if></xsl:variable>
     <xsl:text>
-// Sends a shot from the middle of </xsl:text>
+// Sends a shot</xsl:text>
+    <xsl:if test="$turned"><xsl:text> at its own speed the way the thing is turned, from its rim</xsl:text><xsl:if test="$shooters">;
+// or</xsl:if></xsl:if>
+    <xsl:if test="$shooters"> from the middle of </xsl:if>
     <xsl:choose>
+      <xsl:when test="not($shooters)" />
       <xsl:when test="$shooters[facing] and $shooters[not(facing)]">the side the thing faces, that way at its own
 // speed; from one that faces no way, from its top, as the shot goes by itself</xsl:when>
       <xsl:when test="$shooters[facing]">the side the thing faces, that way at its own
@@ -36,12 +40,24 @@
 function fire(shot, thing) {
   if (!shot) return</xsl:text><xsl:value-of select="$says" /><xsl:text>;
 </xsl:text>
+    <xsl:if test="$turned">
+      <xsl:variable name="in"><xsl:if test="$shooters"><xsl:text>  </xsl:text></xsl:if></xsl:variable>
+      <xsl:if test="$shooters"><xsl:text>  if ('heading' in thing) {&#10;</xsl:text></xsl:if>
+      <xsl:value-of select="concat($in, '  const across = sine(thing.heading);&#10;', $in, '  const down = -cosine(thing.heading);&#10;')" />
+      <xsl:value-of select="concat($in, '  const reach = Math.max(thing.width, thing.height) / 2;&#10;', $in, '  const speed = Math.hypot(shot.velocityX, shot.velocityY);&#10;')" />
+      <xsl:value-of select="concat($in, '  shot.x = thing.x + thing.width / 2 + across * reach - shot.width / 2;&#10;', $in, '  shot.y = thing.y + thing.height / 2 + down * reach - shot.height / 2;&#10;')" />
+      <xsl:value-of select="concat($in, '  shot.velocityX = across * speed;&#10;', $in, '  shot.velocityY = down * speed;&#10;')" />
+      <xsl:if test="$shooters">
+        <xsl:text>    return</xsl:text><xsl:if test="$says != ''"> true</xsl:if><xsl:text>;&#10;  }&#10;</xsl:text>
+      </xsl:if>
+    </xsl:if>
     <xsl:variable name="from-top">
       <xsl:text>  shot.x = thing.x + thing.width / 2 - shot.width / 2;
   shot.y = thing.y;
 </xsl:text>
     </xsl:variable>
     <xsl:choose>
+      <xsl:when test="not($shooters)" />
       <xsl:when test="$shooters[facing]">
         <xsl:if test="$shooters[not(facing)]">
           <xsl:text>  if (!thing.facing) {

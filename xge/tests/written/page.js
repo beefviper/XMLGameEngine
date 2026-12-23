@@ -20,6 +20,10 @@ const pen = {
   arc() {},
   fill() {},
   drawImage() {},
+  save() {},
+  translate() {},
+  rotate() {},
+  restore() {},
   measureText: words => ({
     actualBoundingBoxLeft: 0,
     actualBoundingBoxRight: words.length * parseInt(pen.font, 10) / 2,

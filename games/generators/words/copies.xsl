@@ -9,7 +9,9 @@
      copies="any"). It goes last among the things of the state it is made in, for a
      copy is drawn over what was there before it, and is a scene's (in="scenes")
      when what makes it is. One made only by another such piece goes where that
-     one goes. What cannot be said so is left, for the list of gaps.
+     one goes. A group piece whose members are made by their names is a group of
+     such groups (alike="yes" when the members have nothing of their own).
+     What cannot be said so is left, for the list of gaps.
 
      Mode "copied" is done after the scenes are laid together (prepare.xsl). -->
 <xsl:stylesheet version="1.0"
@@ -65,12 +67,24 @@
     </group>
   </xsl:template>
 
+  <xsl:template match="group" mode="copies">
+    <xsl:param name="in" />
+    <xsl:variable name="most"><xsl:choose><xsl:when test="most"><xsl:value-of select="normalize-space(most)" /></xsl:when><xsl:otherwise>any</xsl:otherwise></xsl:choose></xsl:variable>
+    <group>
+      <xsl:copy-of select="@*" />
+      <xsl:if test="not(member/*)"><xsl:attribute name="alike">yes</xsl:attribute></xsl:if>
+      <xsl:if test="$in != ''"><xsl:attribute name="in"><xsl:value-of select="$in" /></xsl:attribute></xsl:if>
+      <xsl:copy-of select="*[not(self::most or self::member)]" />
+      <xsl:for-each select="member"><group copies="{$most}"><xsl:copy-of select="@* | *" /></group></xsl:for-each>
+    </group>
+  </xsl:template>
+
   <!-- The state a piece's copies are in, and "scenes" when they are a scene's;
-       nothing for a group, or one made in more states than one. -->
+       nothing for a group with more to it than named members, or one made in more states than one. -->
   <xsl:template match="*" mode="home" />
-  <xsl:template match="object[not(most/*)]" mode="home">
+  <xsl:template match="object[not(most/*)] | group[member][not(most/* | member/most | member[not(@name)] | columns | rows | group)]" mode="home">
     <xsl:param name="asked" select="' '" />
-    <xsl:variable name="makers" select="(//spawn | //fire)[@object = current()/@name]" />
+    <xsl:variable name="makers" select="(//spawn | //fire)[@object = current()/descendant-or-self::*[self::object or self::group or self::member]/@name]" />
     <xsl:variable name="states" select="$makers/ancestor::state" />
     <xsl:choose>
       <xsl:when test="count($states) = 1">

@@ -48,7 +48,7 @@ const checks = {
   'past either side it is served again'() {
     for (const way of [-1, 1]) {
       const { page, ball } = game();
-      Object.assign(ball, { x: way < 0 ? 0 : 1264, y: 100, velocityX: way * 360, velocityY: 0 });
+      Object.assign(ball, { x: way < 0 ? -1 : 1265, y: 100, velocityX: way * 360, velocityY: 0 });
       page.frame(0);
       assert.ok(served(ball));
     }

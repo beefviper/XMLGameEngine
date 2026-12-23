@@ -22,7 +22,7 @@
 
   <xsl:template match="/game/objects" mode="pieces">
     <xsl:variable name="taken" select="/game/states//objects/*" />
-    <xsl:variable name="left" select="*[@name = (//spawn | //fire)/@object][not(@name = $taken/@from or @name = $taken[not(@from)]/@name)]" />
+    <xsl:variable name="left" select="*[descendant-or-self::*[self::object or self::group or self::member]/@name = (//spawn | //fire)/@object][not(@name = $taken/@from or @name = $taken[not(@from)]/@name)]" />
     <xsl:if test="$left">
       <objects><xsl:apply-templates select="$left" mode="whole-piece" /></objects>
     </xsl:if>

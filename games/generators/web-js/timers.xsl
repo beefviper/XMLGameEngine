@@ -11,10 +11,10 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="state/timers | object/timers | group/timers | timers/timer | timer/after | timer/every" mode="knows" />
-  <xsl:template match="state/timers/timer/@name" mode="knows" />
+  <xsl:template match="state/timers | scene/timers | object/timers | group/timers | timers/timer | timer/after | timer/every" mode="knows" />
+  <xsl:template match="state/timers/timer/@name | scene/timers/timer/@name" mode="knows" />
   <xsl:template match="timer/every[number(.) &lt;= 0]" mode="knows" priority="2">of no time</xsl:template>
-  <xsl:template match="map/*/timers | group[group or columns or rows or member]/timers" mode="knows" priority="4">of each of several</xsl:template>
+  <xsl:template match="map/*/timers | group[group or columns or member]/timers" mode="knows" priority="4">of each of several</xsl:template>
 
   <xsl:variable name="timed" select="$kinds[timers]" />
   <!-- Whether time does something to the things themselves. -->
@@ -47,9 +47,9 @@
   </xsl:template>
 
   <xsl:template name="timers">
-    <xsl:if test="$states/timers or $timed">
+    <xsl:if test="$states/timers or $scenes/timers or $timed">
       <xsl:text>
-// The timers of a state</xsl:text><xsl:if test="$timed"> or a thing</xsl:if><xsl:text>, from the start.
+// The timers of a state</xsl:text><xsl:if test="$scenes/timers"><xsl:value-of select="concat(', a ', $scene-one)" /></xsl:if><xsl:if test="$timed"> or a thing</xsl:if><xsl:text>, from the start.
 function startTimers({ timers = [] }) {
   for (const timer of timers) timer.left = undefined;
 }
@@ -70,17 +70,40 @@ function countTimers(owner, seconds) {
 }
 </xsl:text>
     </xsl:if>
-    <xsl:if test="$ticking">
+    <xsl:if test="$once">
       <xsl:text>
-// Time goes by for all that is there.
-function passTime(seconds) {
-  for (const thing of </xsl:text><xsl:if test="$staged">current().</xsl:if><xsl:text>things</xsl:text><xsl:value-of select="$flat" /><xsl:text>) {
-</xsl:text>
-      <xsl:if test="$hides"><xsl:text>    if (!thing.visible) continue;&#10;</xsl:text></xsl:if>
-      <xsl:if test="$animations"><xsl:text>    if ('shown' in thing) thing.shown += seconds;&#10;</xsl:text></xsl:if>
-      <xsl:if test="$timed"><xsl:text>    countTimers(thing, seconds);&#10;</xsl:text></xsl:if>
-      <xsl:text>  }
+// Shown for so much longer. One that is shown only once ends with its last
+// picture, and does then what it is to do.
+function showFor(thing, seconds) {
+  const before = thing.shown;
+  thing.shown += seconds;
+  const { animation } = thing;
+  if (!animation?.once) return;
+  const { length } = animation.frames;
+  if (picturesShown(animation, before) &lt; length &amp;&amp; picturesShown(animation, thing.shown) &gt;= length) thing.then?.(thing);
 }
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$ticking">
+      <xsl:variable name="things"><xsl:if test="$staged">current().</xsl:if>things<xsl:value-of select="$flat" /></xsl:variable>
+      <xsl:text>
+// Time goes by for all that is there</xsl:text><xsl:if test="$animations and $timed">, first for how it looks</xsl:if><xsl:text>.
+function passTime(seconds) {
+</xsl:text>
+      <xsl:if test="$animations">
+        <xsl:value-of select="concat('  for (const thing of ', $things, ') {&#10;')" />
+        <xsl:choose>
+          <xsl:when test="$once"><xsl:text>    if ('shown' in thing</xsl:text><xsl:if test="$hides"> &amp;&amp; thing.visible</xsl:if><xsl:text>) showFor(thing, seconds);&#10;</xsl:text></xsl:when>
+          <xsl:otherwise><xsl:text>    if ('shown' in thing</xsl:text><xsl:if test="$hides"> &amp;&amp; thing.visible</xsl:if><xsl:text>) thing.shown += seconds;&#10;</xsl:text></xsl:otherwise>
+        </xsl:choose>
+        <xsl:text>  }&#10;</xsl:text>
+      </xsl:if>
+      <xsl:if test="$timed">
+        <xsl:value-of select="concat('  for (const thing of ', $things, ') {&#10;    ')" />
+        <xsl:if test="$hides"><xsl:text>if (thing.visible) </xsl:text></xsl:if>
+        <xsl:text>countTimers(thing, seconds);&#10;  }&#10;</xsl:text>
+      </xsl:if>
+      <xsl:text>}
 </xsl:text>
     </xsl:if>
   </xsl:template>

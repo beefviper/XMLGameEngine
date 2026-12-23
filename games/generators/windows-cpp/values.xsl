@@ -176,12 +176,6 @@ inline float cosine(float degrees) { return std::cos(degrees * std::numbers::pi_
     <xsl:text>)</xsl:text>
   </xsl:template>
 
-  <xsl:template match="negate" mode="knows" />
-  <xsl:template match="negate" mode="operation" priority="1">
-    <xsl:param name="self" />
-    <xsl:text>-</xsl:text><xsl:apply-templates select="value" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="4" /></xsl:apply-templates>
-  </xsl:template>
-
   <!-- <right><offset>40</offset></right>: that side of it on the window's, or so
        far in -->
   <xsl:template match="position/*/*[self::left or self::right or self::top or self::bottom]" mode="operation">

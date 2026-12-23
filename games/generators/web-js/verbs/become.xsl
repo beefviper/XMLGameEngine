@@ -10,7 +10,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="input/become[@object] | condition/become[@object] | timer/become[@object] | collision/become | action/become | action//condition/become | become/@object | become/@sprite | become/@from" mode="knows" />
+  <xsl:template match="input/become[@object] | condition/become[@object] | timer/become[@object] | then/become[@object] | collision/become | action/become | action//condition/become | become/@object | become/@sprite | become/@from" mode="knows" />
 
   <xsl:template match="become" mode="do">
     <xsl:param name="it" />
@@ -34,13 +34,21 @@
   <xsl:template name="show-look">
     <xsl:param name="it" />
     <xsl:param name="look" />
+    <xsl:param name="scenes" select="false()" />
+    <xsl:variable name="said">
+      <xsl:choose>
+        <xsl:when test="$scenes"><xsl:value-of select="concat($scene-one, '.name')" /></xsl:when>
+        <xsl:otherwise><xsl:value-of select="concat(&quot;'&quot;, $look, &quot;'&quot;)" /></xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
     <xsl:choose>
-      <xsl:when test="$resized or $animations"><xsl:value-of select="concat('become(', $it, &quot;, '&quot;, $look, &quot;');&quot;)" /></xsl:when>
-      <xsl:otherwise><xsl:value-of select="concat($it, &quot;.look = '&quot;, $look, &quot;';&quot;)" /></xsl:otherwise>
+      <xsl:when test="$resized or $animations"><xsl:value-of select="concat('become(', $it, ', ', $said, ');')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat($it, '.look = ', $said, ';')" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="become" mode="function-of">
+  <!-- written too where only a thing's start shows a look -->
+  <xsl:template match="become" mode="function-of" name="become-function">
     <xsl:if test="$resized or $animations">
       <xsl:text>
 // Another of its looks, and as big as that is.

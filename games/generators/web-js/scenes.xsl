@@ -12,16 +12,16 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="state/scenes | scenes/@one | scenes/@many | scenes/scene | scene/@name | scene/ways | ways/way | way/@name | way/@scene
-      | scene/variables | scene/variables/variable | scene/map | scene/conditions | conditions/@like | objects/*/@in" mode="knows" />
+      | scene/variables | scene/variables/variable | scene/map | scene/conditions | scene/timers | conditions/@like | objects/*/@in" mode="knows" />
   <xsl:template match="scenes[@apart]" mode="knows" priority="2">with something of each in &apos;<xsl:value-of select="@apart" />&apos;</xsl:template>
   <xsl:template match="state[preceding-sibling::state/scenes]/scenes" mode="knows" priority="3">in a second state</xsl:template>
-  <xsl:template match="way/@name[. = ../../../variables/variable/@name or . = ../../../map/@name or . = 'name' or . = 'conditions']
-      | scene/variables/variable/@name[. = ../../../map/@name or . = 'name' or . = 'conditions']" mode="knows" priority="2">that something else of the scene has</xsl:template>
+  <xsl:template match="way/@name[. = ../../../variables/variable/@name or . = ../../../map/@name or . = 'name' or . = 'conditions' or . = 'timers']
+      | scene/variables/variable/@name[. = ../../../map/@name or . = 'name' or . = 'conditions' or . = 'timers']" mode="knows" priority="2">that something else of the scene has</xsl:template>
 
   <xsl:variable name="scenes" select="$states/scenes[not(@apart)]/scene" />
   <xsl:variable name="scene-one" select="string($scenes[1]/../@one)" />
   <xsl:variable name="scene-things" select="$kinds[ancestor-or-self::*/@in = 'scenes'] | $objects[ancestor-or-self::*/@in = 'scenes'] | $families[ancestor-or-self::*/@in = 'scenes']" />
-  <xsl:variable name="scene-named" select="$scenes and (//text()[contains(., '.@scene')] or //@variable[contains(., '@scene')])" />
+  <xsl:variable name="scene-named" select="$scenes and (//text()[contains(., '.@scene')] or //@variable[contains(., '@scene')] or //@looks)" />
 
   <!-- enterRoom, startRoom -->
   <xsl:template name="scene-does">
@@ -64,6 +64,7 @@
           <xsl:apply-templates select="row" mode="row-of-letters"><xsl:with-param name="indent" select="'      '" /></xsl:apply-templates>
           <xsl:text>    ],&#10;</xsl:text>
         </xsl:for-each>
+        <xsl:apply-templates select="timers[timer]" mode="record"><xsl:with-param name="indent" select="'    '" /></xsl:apply-templates>
         <xsl:for-each select="conditions">
           <xsl:text>    conditions: </xsl:text><xsl:apply-templates select="parent::scene[not(current()/@like)] | $scenes[@name = current()/@like]" mode="conditions-name" /><xsl:text>,&#10;</xsl:text>
         </xsl:for-each>
@@ -79,6 +80,7 @@
       <xsl:call-template name="scene-does"><xsl:with-param name="does" select="'start'" /></xsl:call-template>
       <xsl:text>() {&#10;</xsl:text>
       <xsl:if test="$watched"><xsl:text>  watched = {};&#10;</xsl:text></xsl:if>
+      <xsl:if test="$scenes/timers"><xsl:value-of select="concat('  startTimers(', $scene-one, ');&#10;')" /></xsl:if>
       <xsl:for-each select="($started | $begun | $begun-groups)[count(. | $scene-things) = count($scene-things)]">
         <xsl:text>  </xsl:text>
         <xsl:choose>
@@ -87,7 +89,7 @@
         </xsl:choose>
         <xsl:text>();&#10;</xsl:text>
       </xsl:for-each>
-      <xsl:for-each select="$copied[@in]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin" /></xsl:for-each>
+      <xsl:for-each select="$copied[ancestor-or-self::*/@in]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin" /></xsl:for-each>
       <xsl:for-each select="$maps[@in]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin" /></xsl:for-each>
       <xsl:text>}&#10;</xsl:text>
     </xsl:if>

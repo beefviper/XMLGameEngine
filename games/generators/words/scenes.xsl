@@ -17,6 +17,8 @@
        said as one thing: bests.@scene.
      - Conditions that are those of a scene before it are said so:
        <conditions like="room1" />.
+     - A thing that only looks different in each has a look for each, named as the
+       scene is, and shows that one (<group name="raiders" looks="scenes">).
      - A thing that is not the same in every scene leaves the scenes as they were,
        with its name (<scenes apart="ridge">), for the list of gaps. -->
 <xsl:stylesheet version="1.0"
@@ -54,17 +56,25 @@
     <!-- each thing the first time its name is met, and whether all have it so -->
     <xsl:variable name="found">
       <xsl:for-each select="$scenes/objects/*[not(@name = ../../preceding-sibling::scene/objects/*/@name)]">
-        <xsl:variable name="said"><xsl:apply-templates select="." mode="said" /></xsl:variable>
-        <xsl:variable name="others">
-          <xsl:for-each select="$scenes/objects/*[@name = current()/@name]">
-            <xsl:variable name="other"><xsl:apply-templates select="." mode="said" /></xsl:variable>
-            <xsl:if test="string($other) = string($said)">=</xsl:if>
-          </xsl:for-each>
+        <xsl:variable name="all" select="$scenes/objects/*[@name = current()/@name]" />
+        <xsl:variable name="alike"><xsl:call-template name="alike"><xsl:with-param name="things" select="$all" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="alike-but-looks">
+          <xsl:if test="$alike = 'false' and not($all[count(sprite) != 1 or sprite/@name])">
+            <xsl:variable name="bare"><xsl:apply-templates select="$all" mode="bare" /></xsl:variable>
+            <xsl:call-template name="alike"><xsl:with-param name="things" select="exsl:node-set($bare)/*" /></xsl:call-template>
+          </xsl:if>
         </xsl:variable>
-        <thing name="{@name}" same="{string-length($others) = count($scenes)}">
+        <thing name="{@name}" same="{count($all) = count($scenes) and ($alike = 'true' or $alike-but-looks = 'true')}">
           <xsl:copy>
             <xsl:copy-of select="@*" /><xsl:attribute name="in">scenes</xsl:attribute>
-            <xsl:copy-of select="*[not(self::row and parent::map)]" />
+            <xsl:choose>
+              <xsl:when test="$alike-but-looks = 'true'">
+                <xsl:attribute name="looks">scenes</xsl:attribute>
+                <xsl:for-each select="$all"><sprite name="{ancestor::scene/@name}"><xsl:copy-of select="sprite/*" /></sprite></xsl:for-each>
+                <xsl:copy-of select="*[not(self::sprite)]" />
+              </xsl:when>
+              <xsl:otherwise><xsl:copy-of select="*[not(self::row and parent::map)]" /></xsl:otherwise>
+            </xsl:choose>
           </xsl:copy>
         </thing>
       </xsl:for-each>
@@ -116,6 +126,20 @@
     </xsl:copy>
   </xsl:template>
   <xsl:template match="scene" mode="as-said"><xsl:copy><xsl:apply-templates select="@* | *" mode="together" /></xsl:copy></xsl:template>
+
+  <!-- Whether all of some things say the same. -->
+  <xsl:template name="alike">
+    <xsl:param name="things" />
+    <xsl:variable name="first"><xsl:apply-templates select="$things[1]" mode="said" /></xsl:variable>
+    <xsl:variable name="others">
+      <xsl:for-each select="$things[position() &gt; 1]">
+        <xsl:variable name="other"><xsl:apply-templates select="." mode="said" /></xsl:variable>
+        <xsl:if test="string($other) != string($first)">x</xsl:if>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:value-of select="$others = ''" />
+  </xsl:template>
+  <xsl:template match="*" mode="bare"><xsl:copy><xsl:copy-of select="@* | *[not(self::sprite)]" /></xsl:copy></xsl:template>
 
   <!-- All a thing says, as one text, but a map's rows. -->
   <xsl:template match="*" mode="said">

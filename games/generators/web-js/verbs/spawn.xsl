@@ -21,7 +21,7 @@
     <xsl:param name="it" />
     <xsl:variable name="group" select="$copied[@name = current()/@object]" />
     <xsl:variable name="by"><xsl:if test="ancestor::objects"><xsl:value-of select="$it" /></xsl:if></xsl:variable>
-    <xsl:variable name="made"><xsl:apply-templates select="$group" mode="maker-name" />()</xsl:variable>
+    <xsl:variable name="made"><xsl:apply-templates select="$group" mode="made" /></xsl:variable>
     <xsl:choose>
       <xsl:when test="$by = '' and not(position or velocity)"><xsl:value-of select="$made" /></xsl:when>
       <xsl:otherwise>

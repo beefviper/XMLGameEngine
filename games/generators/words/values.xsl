@@ -111,10 +111,22 @@
   <!-- A function of one value: the target knows the ones it writes. -->
   <xsl:template match="absolute/value | negate/value | sign/value | floor/value | ceiling/value | round/value
       | sine/value | cosine/value | tangent/value | squareroot/value" mode="knows" />
-  <xsl:template match="absolute | negate | sign | floor | ceiling | round | sine | cosine | tangent | squareroot" mode="operation">
+  <xsl:template match="absolute | sign | floor | ceiling | round | sine | cosine | tangent | squareroot" mode="operation">
     <xsl:param name="self" select="/.." />
     <xsl:variable name="of"><xsl:apply-templates select="value" mode="value"><xsl:with-param name="self" select="$self" /></xsl:apply-templates></xsl:variable>
     <xsl:apply-templates select="." mode="function"><xsl:with-param name="of" select="string($of)" /></xsl:apply-templates>
+  </xsl:template>
+
+  <!-- -harpoonspeed, -(a + b) -->
+  <xsl:template match="negate" mode="knows" />
+  <xsl:template match="negate" mode="operation">
+    <xsl:param name="self" select="/.." />
+    <xsl:param name="wrap" select="0" />
+    <xsl:variable name="of"><xsl:apply-templates select="value" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="4" /></xsl:apply-templates></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="starts-with($of, '-')"><xsl:value-of select="concat(substring('(', 1, $wrap &gt; 3), '-(', $of, ')', substring(')', 1, $wrap &gt; 3))" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat(substring('(', 1, $wrap &gt; 3), '-', $of, substring(')', 1, $wrap &gt; 3))" /></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <!-- <random>: a number drawn each time it is worked out. -->

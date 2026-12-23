@@ -12,7 +12,7 @@
 
   <xsl:template match="game/sounds | sounds/sound | sound/@name | sound/@wave | sound/volume | sound/note | note/@pitch | note/@to | note/@wave | sound/rest
       | sound/pan | pan/follow" mode="knows" />
-  <xsl:template match="collision/play | action/play | input/play | condition/play | timer/play | play/@sound" mode="knows" />
+  <xsl:template match="collision/play | action/play | input/play | condition/play | timer/play | then/play | play/@sound" mode="knows" />
 
   <xsl:variable name="sounds" select="/game/sounds/sound" />
   <xsl:variable name="hisses" select="boolean($sounds//@wave[. = 'noise'])" />

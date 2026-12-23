@@ -9,16 +9,23 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="map/group/collisions/collision/despawn[not(@*)] | map/group/actions/action/despawn[not(@*)]" mode="knows" />
-  <xsl:template match="group[@copies]//despawn[not(@*)] | condition/despawn[@object] | collision/despawn[@object] | action/despawn[@object] | timer/despawn[@object] | input/despawn[@object]" mode="knows" />
-  <xsl:template match="despawn/@object" mode="knows"><xsl:if test="not(. = $copied/@name)">that is not made while the game runs</xsl:if></xsl:template>
+  <xsl:template match="group[@copies or group/@copies]//despawn[not(@*)] | condition/despawn[@object] | collision/despawn[@object] | action/despawn[@object] | timer/despawn[@object] | then/despawn[@object] | input/despawn[@object]" mode="knows" />
+  <xsl:template match="despawn/@object" mode="knows"><xsl:if test="not(. = $copied/ancestor-or-self::group/@name)">that is not made while the game runs</xsl:if></xsl:template>
 
   <xsl:template match="despawn[@object]" mode="do" priority="2">
-    <xsl:text>despawnAll(</xsl:text><xsl:apply-templates select="$copied[@name = current()/@object]" mode="called" /><xsl:text>);</xsl:text>
+    <xsl:for-each select="$copied[ancestor-or-self::group/@name = current()/@object]">
+      <xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if>
+      <xsl:text>despawnAll(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>);</xsl:text>
+    </xsl:for-each>
   </xsl:template>
 
   <xsl:template match="despawn" mode="do">
     <xsl:param name="it" />
-    <xsl:text>despawn(</xsl:text><xsl:apply-templates select="ancestor::group[1]" mode="called" /><xsl:value-of select="concat(', ', $it, ');')" />
+    <xsl:text>despawn(</xsl:text>
+    <xsl:choose>
+      <xsl:when test="ancestor::group[1]/group or ancestor::group[2]"><xsl:value-of select="concat($it, '.list')" /></xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="ancestor::group[1]" mode="called" /></xsl:otherwise>
+    </xsl:choose><xsl:value-of select="concat(', ', $it, ');')" />
   </xsl:template>
 
   <xsl:template match="despawn" mode="function-of">

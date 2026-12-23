@@ -525,7 +525,7 @@ inline std::optional&lt;float&gt; reaching(const Thing&amp; thing, Side side, fl
 	case Side::Bottom: distance = windowHeight - thing.size.y - thing.position.y; speed = thing.velocity.y; break;
 	}
 	if (distance &lt; 0) { return 0.0f; }
-	if (speed &lt;= 0 || distance > speed * seconds) { return std::nullopt; }
+	if (speed &lt;= 0 || distance >= speed * seconds) { return std::nullopt; }
 	return distance / speed;
 }
 </xsl:if>

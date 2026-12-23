@@ -19,8 +19,14 @@
 
   <!-- An animation: so many seconds a picture, round and round. -->
   <xsl:template match="pictures/animation | animation/@name | sprite/animation | animation/@from | animation/width | animation/height" mode="knows" />
-  <xsl:template match="animation/seconds[number(.) &gt; 0] | animation/frame[bitmap][count(* | @*) = 1]" mode="knows" />
+  <xsl:template match="animation/seconds[number(.) &gt; 0] | animation/frame[bitmap][not(@* | *[not(self::bitmap or self::seconds)])] | frame/seconds[number(.) &gt; 0]" mode="knows" />
   <xsl:variable name="animations" select="//objects//sprite/animation" />
+  <!-- One shown once ends with its last picture, and then does something. -->
+  <xsl:template match="sprite/animation/once | sprite/animation/then" mode="knows">
+    <xsl:if test="count(ancestor::sprite/../sprite) &gt; 1">of a thing with several looks</xsl:if>
+  </xsl:template>
+  <xsl:variable name="once" select="//objects//sprite/animation/once" />
+  <xsl:variable name="uneven" select="($animations | /game/pictures/animation[@name = $animations/@from])/frame/seconds" />
 
   <xsl:template match="pictures/animation" mode="called">
     <xsl:text>animations.</xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
@@ -36,7 +42,20 @@
   </xsl:template>
   <xsl:template match="animation" mode="frames">
     <xsl:param name="indent" />
-    <xsl:value-of select="concat('{&#10;', $indent, '  seconds: ', number(seconds), ',&#10;', $indent, '  frames: [')" />
+    <xsl:value-of select="concat('{&#10;', $indent)" />
+    <xsl:choose>
+      <xsl:when test="frame/seconds">
+        <xsl:text>  times: [</xsl:text>
+        <xsl:for-each select="frame">
+          <xsl:if test="position() &gt; 1">, </xsl:if><xsl:value-of select="number((seconds | ../seconds[not(current()/seconds)])[1])" />
+        </xsl:for-each>
+        <xsl:text>]</xsl:text>
+      </xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('  seconds: ', number(seconds))" /></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>,&#10;</xsl:text>
+    <xsl:if test="once"><xsl:value-of select="concat($indent, '  once: true,&#10;')" /></xsl:if>
+    <xsl:value-of select="concat($indent, '  frames: [')" />
     <xsl:for-each select="frame/bitmap">
       <xsl:if test="position() &gt; 1">, </xsl:if>
       <xsl:apply-templates select="." mode="picture-said"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates>
@@ -172,10 +191,38 @@ const animations = {
 function pictureOf(thing) {
   const { picture, animation } = </xsl:text><xsl:if test="//objects//sprite[2]">thing.looks?.[thing.look] ?? </xsl:if><xsl:text>thing;
   if (!animation) return picture;
-  const { seconds, frames } = animation;
+</xsl:text>
+        <xsl:choose>
+          <xsl:when test="$once"><xsl:text>  const { frames, once } = animation;
+  const number = picturesShown(animation, thing.shown);
+  return frames[once ? Math.min(number, frames.length - 1) : number % frames.length];
+}
+</xsl:text></xsl:when>
+          <xsl:when test="$uneven"><xsl:text>  const { frames } = animation;
+  return frames[picturesShown(animation, thing.shown) % frames.length];
+}
+</xsl:text></xsl:when>
+          <xsl:otherwise><xsl:text>  const { seconds, frames } = animation;
   return frames[Math.floor(thing.shown / seconds + 1e-3) % frames.length];
 }
+</xsl:text></xsl:otherwise>
+        </xsl:choose>
+        <xsl:if test="$once or $uneven">
+          <xsl:text>
+// How many pictures of an animation are over after so long.
+function picturesShown({ seconds</xsl:text><xsl:if test="$uneven">, times</xsl:if><xsl:text> }, shown) {
 </xsl:text>
+          <xsl:if test="$uneven"><xsl:text>  if (times) {
+    const round = times.reduce((sum, time) => sum + time);
+    const rounds = Math.floor(shown / round + 1e-3);
+    let left = shown - rounds * round + 1e-4;
+    return rounds * times.length + times.filter(time => (left -= time) >= 0).length;
+  }
+</xsl:text></xsl:if>
+          <xsl:text>  return Math.floor(shown / seconds + 1e-3);
+}
+</xsl:text>
+        </xsl:if>
       </xsl:if>
       <xsl:call-template name="picture-rows" />
       <xsl:text>

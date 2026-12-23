@@ -22,20 +22,22 @@
   <xsl:variable name="drawn" select="$movable[ancestor-or-self::*[collisions/type][1]/collisions/type = 'pixel']" />
   <xsl:variable name="by-drawing" select="$touches and $drawn and $bitmaps" />
 
+  <xsl:template match="collision/@object[. = //objects/group[@alike]/group/@name]" mode="knows" priority="2">that is one of several alike, made while the game runs</xsl:template>
   <xsl:template match="collision[@class and @object]" mode="knows" priority="2">of a class and an object</xsl:template>
 
   <xsl:variable name="touches" select="($movable | $families)/collisions/collision[not(@edge)]" />
   <!-- Whether there are so many that touch that each says what it can meet. -->
   <xsl:variable name="many" select="boolean($grids[ancestor-or-self::group/collisions/collision[not(@edge)]])" />
 
-  <xsl:key name="verb" match="collision/* | action/* | input/*[not(self::button)] | condition/* | timer/*" use="name()" />
+  <xsl:key name="verb" match="collision/* | action/* | input/*[not(self::button)] | condition/* | timer/* | then/*" use="name()" />
 
   <!-- The verbs the game uses, each once, a function each. -->
   <xsl:template name="verbs">
-    <xsl:for-each select="(//collision/* | //action/* | //input/* | //condition/* | //timer/*)[generate-id() = generate-id(key('verb', name())[1])]">
+    <xsl:for-each select="(//collision/* | //action/* | //input/* | //condition/* | //timer/* | //then/*)[generate-id() = generate-id(key('verb', name())[1])]">
       <xsl:sort select="name()" />
       <xsl:apply-templates select="." mode="function-of" />
     </xsl:for-each>
+    <xsl:if test="not(key('verb', 'become')) and ($begun | $begun/parent::group | $begun-groups/descendant-or-self::group)/sprite[2]"><xsl:call-template name="become-function" /></xsl:if>
   </xsl:template>
   <xsl:template match="*" mode="function-of" />
 
@@ -125,13 +127,14 @@
           <!-- one taken away by the other's rule is in no list any more, but is still of its kind -->
           <xsl:when test="$named[@copies]">
             <xsl:variable name="rest" select="$named[not(@copies)]" />
-            <xsl:if test="count($named) &gt; 1">(</xsl:if>
-            <xsl:for-each select="$named[@copies]">
+            <xsl:variable name="kinds-named" select="$named[@copies][not(../@alike and preceding-sibling::group)]" />
+            <xsl:if test="count($kinds-named | $rest) &gt; 1">(</xsl:if>
+            <xsl:for-each select="$kinds-named">
               <xsl:if test="position() &gt; 1"> || </xsl:if>
               <xsl:text>other.kind === '</xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text>'</xsl:text>
             </xsl:for-each>
             <xsl:if test="$rest"> || <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$rest" /></xsl:call-template>.includes(other)</xsl:if>
-            <xsl:if test="count($named) &gt; 1">)</xsl:if>
+            <xsl:if test="count($kinds-named | $rest) &gt; 1">)</xsl:if>
           </xsl:when>
           <xsl:otherwise><xsl:call-template name="list-of"><xsl:with-param name="matched" select="$named" /></xsl:call-template><xsl:text>.includes(other)</xsl:text></xsl:otherwise>
         </xsl:choose>
@@ -443,7 +446,8 @@ function edgeMeeting(thing, side, seconds) {
     bottom: thing.velocityY,
   }[side];
   if (room &lt; -0.001) return { time: 0, side };
-  if (speed &lt;= 0 || room > speed * seconds) return undefined;
+  // only just there is not past it yet
+  if (speed &lt;= 0 || room > speed * seconds - 1e-4) return undefined;
   return { time: Math.max(room / speed, 0), side };
 }
 </xsl:text>

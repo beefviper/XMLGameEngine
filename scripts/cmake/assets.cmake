@@ -152,6 +152,7 @@ set(data_generators
 	"games/generators/web-js/verbs/move.xsl"
 	"games/generators/web-js/verbs/push.xsl"
 	"games/generators/web-js/verbs/reset.xsl"
+	"games/generators/web-js/verbs/reveal.xsl"
 	"games/generators/web-js/verbs/reverse.xsl"
 	"games/generators/web-js/verbs/set.xsl"
 	"games/generators/web-js/verbs/shove.xsl"
