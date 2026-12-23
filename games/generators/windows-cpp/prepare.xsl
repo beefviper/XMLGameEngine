@@ -9,7 +9,8 @@
      are all alike, though they have names, is also only counted when no rule names
      one (many="8"). Nor do those that only start each at a place or a speed of
      their own: that is a <start> each. And what is counted is an array of so many, as rows of things
-     are: it has <columns>8</columns>.
+     are: it has <columns>8</columns>. Rows that do more than stand there are
+     counted so too, and are placed="rows": each starts at its place among them.
 
      A thing whose picture is another in each scene shows the scene's:
      <bitmap scene="raiders" />, and each scene has <look name="raiders"><bitmap>. -->
@@ -83,7 +84,20 @@
       <xsl:for-each select="member"><start><xsl:copy-of select="*" /></start></xsl:for-each>
     </xsl:copy>
   </xsl:template>
-  <xsl:template match="objects//group[@many][not(columns)]" mode="alike">
+  <xsl:key name="named-things" match="become[@object] | reveal" use="@object" />
+  <xsl:key name="changed-things" match="inc | dec | set" use="substring-before(@variable, '.')" />
+  <xsl:template match="objects//group[(columns or rows) and not(group or member or @many or @copies or row or ancestor::map)]
+      [string(number((columns | rows)[1])) != 'NaN' and string(number((columns | rows)[last()])) != 'NaN']
+      [sprite[2] or timers or (. | ancestor::group)/actions or (. | ancestor::group)/collisions//*[self::reset[not(@*)] or self::become[not(@object)]] or key('changed-things', @name) or key('named-things', @name)[self::become] or .//random
+        or variables/variable[@name = (current() | ancestor::group)/collisions//*[self::inc or self::dec or self::set]/@variable]]" mode="alike" priority="1">
+    <xsl:copy>
+      <xsl:copy-of select="@*" />
+      <xsl:attribute name="many"><xsl:value-of select="(1 - boolean(columns) + sum(columns)) * (1 - boolean(rows) + sum(rows))" /></xsl:attribute>
+      <xsl:attribute name="placed">rows</xsl:attribute>
+      <xsl:apply-templates select="node()" mode="alike" />
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="objects//group[@many][not(columns or @placed)]" mode="alike">
     <xsl:copy>
       <xsl:copy-of select="@*" />
       <columns><xsl:value-of select="@many" /></columns>

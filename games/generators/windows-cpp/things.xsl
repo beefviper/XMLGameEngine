@@ -249,19 +249,28 @@
        its group, or 0. -->
   <xsl:template name="pair">
     <xsl:param name="part" />
+    <!-- of a group of rows: the corner of them all, or where $thing of them starts -->
+    <xsl:param name="corner" select="false()" />
+    <xsl:param name="thing" />
+    <xsl:variable name="placed" select="@placed and $part = 'position'" />
     <xsl:variable name="own" select="*[name() = $part]" />
     <xsl:variable name="group" select="parent::group/*[name() = $part]" />
     <xsl:variable name="x" select="$own/x | $group[not($own/x)]/x" />
     <xsl:variable name="y" select="$own/y | $group[not($own/y)]/y" />
     <xsl:choose>
+      <xsl:when test="$placed and not($corner) and not($x//random or $y//random)"><xsl:value-of select="concat($thing, '.start')" /></xsl:when>
       <xsl:when test="$x | $y">
         <xsl:text>{ </xsl:text>
         <xsl:choose>
+          <xsl:when test="$placed and $corner and $x//random">0</xsl:when>
+          <xsl:when test="$placed and not($corner)"><xsl:apply-templates select="." mode="its-half"><xsl:with-param name="half" select="$x" /><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:when>
           <xsl:when test="$x"><xsl:apply-templates select="$x" mode="value"><xsl:with-param name="self" select="." /></xsl:apply-templates></xsl:when>
           <xsl:otherwise>0</xsl:otherwise>
         </xsl:choose>
         <xsl:text>, </xsl:text>
         <xsl:choose>
+          <xsl:when test="$placed and $corner and $y//random">0</xsl:when>
+          <xsl:when test="$placed and not($corner)"><xsl:apply-templates select="." mode="its-half"><xsl:with-param name="half" select="$y" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates></xsl:when>
           <xsl:when test="$y"><xsl:apply-templates select="$y" mode="value"><xsl:with-param name="self" select="." /></xsl:apply-templates></xsl:when>
           <xsl:otherwise>0</xsl:otherwise>
         </xsl:choose>
@@ -269,6 +278,17 @@
       </xsl:when>
       <xsl:otherwise>{}</xsl:otherwise>
     </xsl:choose>
+  </xsl:template>
+
+  <!-- rock.start.x, or between(-600, -40) as each is drawn, further on by its row -->
+  <xsl:template match="group" mode="its-half">
+    <xsl:param name="half" />
+    <xsl:param name="thing" />
+    <xsl:param name="axis" select="'x'" />
+    <xsl:if test="$half//random"><xsl:apply-templates select="$half" mode="value"><xsl:with-param name="self" select="." /></xsl:apply-templates></xsl:if>
+    <xsl:variable name="on" select="(columns[$axis = 'x'] | rows[$axis = 'y']) &gt; 1" />
+    <xsl:if test="$half//random and $on"> + </xsl:if>
+    <xsl:if test="not($half//random) or $on"><xsl:value-of select="concat($thing, '.start.', $axis)" /></xsl:if>
   </xsl:template>
 
   <!-- What goes round a line said of each thing of a group: its loop. -->
@@ -309,6 +329,7 @@
     </xsl:for-each>
     <xsl:for-each select="descendant-or-self::group[@many]">
       <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+      <xsl:if test="@placed and position//*[not(*)][key('scene-number', normalize-space(.))]"><xsl:apply-templates select="." mode="arrange" /></xsl:if>
       <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates>
       <xsl:text>&#9;&#9;{&#10;</xsl:text>
       <xsl:apply-templates select="." mode="start-each"><xsl:with-param name="thing" select="string($one)" /></xsl:apply-templates>

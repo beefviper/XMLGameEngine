@@ -83,7 +83,7 @@ bool among(const Thing&amp; thing, const Things&amp; things)
   <xsl:template match="group[@many]" mode="start-any" priority="1">
     <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
     <xsl:text>&#10;&#9;void Game::start</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; ', $one, ')&#10;&#9;{&#10;')" />
-    <xsl:value-of select="concat('&#9;&#9;', $one, '.position = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
+    <xsl:value-of select="concat('&#9;&#9;', $one, '.position = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /><xsl:with-param name="thing" select="$one" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
     <xsl:value-of select="concat('&#9;&#9;', $one, '.velocity = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
     <xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$one" /></xsl:call-template><xsl:text>&#9;}&#10;</xsl:text>
   </xsl:template>
@@ -95,8 +95,8 @@ bool among(const Thing&amp; thing, const Things&amp; things)
     <xsl:for-each select="position | velocity | group[1]/position[not(../../position)] | group[1]/velocity[not(../../velocity)]">
       <xsl:variable name="part" select="name()" />
       <xsl:for-each select="ancestor::group[last()]/group">
-        <xsl:variable name="its"><xsl:call-template name="pair"><xsl:with-param name="part" select="$part" /></xsl:call-template></xsl:variable>
-        <xsl:variable name="before"><xsl:for-each select="preceding-sibling::group"><xsl:text>|</xsl:text><xsl:call-template name="pair"><xsl:with-param name="part" select="$part" /></xsl:call-template><xsl:text>|</xsl:text></xsl:for-each></xsl:variable>
+        <xsl:variable name="its"><xsl:call-template name="pair"><xsl:with-param name="part" select="$part" /><xsl:with-param name="thing" select="$one" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="before"><xsl:for-each select="preceding-sibling::group"><xsl:text>|</xsl:text><xsl:call-template name="pair"><xsl:with-param name="part" select="$part" /><xsl:with-param name="thing" select="$one" /></xsl:call-template><xsl:text>|</xsl:text></xsl:for-each></xsl:variable>
         <xsl:if test="not(contains($before, concat('|', $its, '|')))">
           <xsl:text>&#9;&#9;</xsl:text>
           <xsl:if test="preceding-sibling::group"><xsl:value-of select="concat('if (among(', $one, ', ')" /><xsl:apply-templates select="." mode="field" /><xsl:text>)) { </xsl:text></xsl:if>

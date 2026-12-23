@@ -95,7 +95,7 @@
     <xsl:value-of select="concat($indent, $thing, '.position = ')" />
     <xsl:choose>
       <xsl:when test="(columns or rows) and not(@many)"><xsl:value-of select="concat($thing, '.start')" /></xsl:when>
-      <xsl:otherwise><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /></xsl:call-template></xsl:otherwise>
+      <xsl:otherwise><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:otherwise>
     </xsl:choose><xsl:text>;&#10;</xsl:text>
     <xsl:value-of select="concat($indent, $thing, '.velocity = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
     <xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
