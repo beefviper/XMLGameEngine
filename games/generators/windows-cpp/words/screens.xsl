@@ -103,7 +103,7 @@
     <xsl:param name="at" />
     <xsl:param name="many" />
     <xsl:if test="$its[$at] and $many = boolean($its[$at]/self::group[columns or rows or parent::map or @copies])">
-      <xsl:for-each select="$its[$at][$many] | $its[$at][not($many)]/self::object | $its[$at][not($many)]/member">
+      <xsl:for-each select="$its[$at][$many] | $its[$at][not($many)][self::object or self::member] | $its[$at][not($many)]/member">
         <xsl:text>, </xsl:text><xsl:if test="not($many)">&amp;</xsl:if><xsl:apply-templates select="." mode="field" />
       </xsl:for-each>
       <xsl:call-template name="run"><xsl:with-param name="its" select="$its" /><xsl:with-param name="at" select="$at + 1" /><xsl:with-param name="many" select="$many" /></xsl:call-template>

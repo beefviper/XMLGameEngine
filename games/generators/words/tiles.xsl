@@ -23,7 +23,7 @@
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="laid" /></xsl:copy>
   </xsl:template>
 
-  <xsl:template match="state/objects/map[row and not(cells)]" mode="laid">
+  <xsl:template match="state/objects/map[row and not(cells)] | scene/objects/map[row and not(cells)]" mode="laid">
     <map><xsl:copy-of select="@* | *[not(self::group or self::object)]" /></map>
     <xsl:apply-templates select="group | object" mode="laid" />
   </xsl:template>

@@ -74,6 +74,7 @@ struct Cell
     <xsl:call-template name="picture-type" />
     <xsl:call-template name="path-type" />
     <xsl:call-template name="ground-type" />
+    <xsl:call-template name="light-types" />
     <xsl:call-template name="friction-types" />
     <xsl:call-template name="walk-types" />
     <xsl:call-template name="leap-type" />
@@ -115,6 +116,7 @@ struct Thing
     <xsl:if test="$riders">&#9;sf::Vector2f riding; // how fast <xsl:choose><xsl:when test="//ride">what it stands on</xsl:when><xsl:otherwise>what carries it</xsl:otherwise></xsl:choose> takes it along&#10;</xsl:if>
     <xsl:call-template name="carry-fields" />
     <xsl:call-template name="altitude-fields" />
+    <xsl:call-template name="light-fields" />
     <xsl:if test="//drag">&#9;float drag = 0; // the seconds it takes to lose half its speed&#10;</xsl:if>
     <xsl:call-template name="ground-fields" />
     <xsl:call-template name="path-fields" />
@@ -383,7 +385,7 @@ constexpr float slack = 0.0001f;
       <xsl:text>.&#10;&#9;void Game::newGame()&#10;&#9;{&#10;</xsl:text>
       <xsl:apply-templates select="($again | $groups-again)[$rooms or not(ancestor-or-self::*/@in)]" mode="new-game" />
       <xsl:for-each select="$cleared[not(ancestor-or-self::*/@in)]"><xsl:text>&#9;&#9;despawn</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
-      <xsl:if test="$rooms"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="$rooms" mode="scene-now" /><xsl:text> = 1;&#10;&#9;&#9;fillRooms();&#10;</xsl:text></xsl:if>
+      <xsl:if test="$rooms"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="$rooms" mode="scene-now" /><xsl:text> = 1;&#10;&#9;&#9;fillRooms();&#10;</xsl:text><xsl:for-each select="$tile-maps[@in]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /> = <xsl:apply-templates select="." mode="of-rooms" /><xsl:text>.front();&#10;</xsl:text></xsl:for-each></xsl:if>
       <xsl:for-each select="$scenes[not(@rooms)]"><xsl:text>&#9;&#9;enter</xsl:text><xsl:apply-templates select="." mode="scene-title" /><xsl:text>(1);&#10;</xsl:text></xsl:for-each>
       <xsl:for-each select="$maps"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="start" /></xsl:for-each>
       <xsl:if test="$maps or $copied or $rooms">&#9;&#9;listThings();&#10;</xsl:if>
@@ -558,6 +560,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$its//carry"><xsl:call-template name="hold-carried"><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:if>
     <xsl:if test="count(. | $followings) = count($followings)"><xsl:text>&#9;&#9;</xsl:text><xsl:call-template name="follow-name" /><xsl:text>();&#10;</xsl:text></xsl:if>
     <xsl:if test="$placing and $its//collision"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { thing->was = ', substring('thing->touchable ? thing->position : nowhere', 1, 200 * boolean(//touchable)), substring('thing->position', 1, 200 * not(//touchable)), ';', substring(' thing->showed = thing->picture;', 1, 32 * boolean($reshaped)), ' }&#10;')" /></xsl:if>
+    <xsl:if test="$its//dark"><xsl:value-of select="concat('&#9;&#9;lightUp(', $list, ');&#10;')" /></xsl:if>
     <xsl:apply-templates select="." mode="conditions"><xsl:with-param name="first" select="not($its//collision or $its//velocity or $its//acceleration or $its//action or computer[count(. | $thinking) = count($thinking)] or $goers[generate-id(ancestor::state) = generate-id(current())] or not($screens))" /></xsl:apply-templates>
     <xsl:if test="$comings and not($screens)">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
     <xsl:if test="not($screens)"><xsl:call-template name="shown-again" /></xsl:if>
@@ -687,7 +690,7 @@ int main(int, char* argv[])
     <xsl:text>);
 		for (const Thing* thing : game.things</xsl:text><xsl:if test="$screens">()</xsl:if><xsl:text>)
 		{
-			if (thing->visible</xsl:text><xsl:if test="$secret"> &amp;&amp; !thing->hidden</xsl:if><xsl:if test="$blanks"> &amp;&amp; !thing->blank</xsl:if><xsl:text>) { draw(window, *thing); }
+			if (thing->visible</xsl:text><xsl:if test="$secret"> &amp;&amp; !thing->hidden</xsl:if><xsl:if test="$blanks"> &amp;&amp; !thing->blank</xsl:if><xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if><xsl:text>) { draw(window, *thing); }
 		}
 		window.display();
 	}

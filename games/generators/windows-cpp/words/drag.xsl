@@ -21,6 +21,7 @@
     </xsl:for-each>
     <xsl:for-each select="(. | parent::group[current()/self::member])/surface"><xsl:value-of select="concat($indent, $thing, '.ground = Ground{ ')" /><xsl:apply-templates select="drag" mode="value" /><xsl:text>, </xsl:text><xsl:apply-templates select="grip" mode="value" /><xsl:text> };&#10;</xsl:text></xsl:for-each>
     <xsl:call-template name="pivot-weight"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
+    <xsl:call-template name="light-weights"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
     <xsl:call-template name="altitude-weights"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
   </xsl:template>
 

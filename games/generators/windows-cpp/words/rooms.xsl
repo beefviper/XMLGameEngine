@@ -37,7 +37,9 @@
     <xsl:if test="$rooms">&#9;&#9;void fillRooms();&#10;</xsl:if>
   </xsl:template>
   <xsl:template name="room-fields">
-    <xsl:if test="$rooms"><xsl:value-of select="concat('&#9;&#9;std::array&lt;std::vector&lt;Thing*&gt;, ', count($rooms/scene), '&gt; inRooms; // what is in each, but for what is in all&#10;')" /></xsl:if>
+    <xsl:if test="$rooms"><xsl:value-of select="concat('&#9;&#9;std::array&lt;std::vector&lt;Thing*&gt;, ', count($rooms/scene), '&gt; inRooms; // what is in each, but for what is in all&#10;')" />
+      <xsl:for-each select="$tile-maps[@in]"><xsl:text>&#9;&#9;Map </xsl:text><xsl:apply-templates select="." mode="field" /> = <xsl:apply-templates select="." mode="of-rooms" /><xsl:value-of select="concat('.front(); // of the ', $rooms/@one, ' that is played&#10;')" /></xsl:for-each>
+    </xsl:if>
   </xsl:template>
 
   <xsl:template name="room-functions">
@@ -48,7 +50,7 @@
       <xsl:for-each select="$rooms/scene">
         <xsl:variable name="names" select="has/@object" />
         <xsl:variable name="list" select="concat('inRooms[', position() - 1, ']')" />
-        <xsl:variable name="its" select="$kinds[sprite or member/sprite][ancestor-or-self::*/@name = $names]" />
+        <xsl:variable name="its" select="$kinds[sprite or member/sprite][ancestor-or-self::*/@name = $names] | $kinds[sprite or member/sprite]/member[@name = $names]" />
         <!-- a list of blocks first is not there to be filled yet -->
         <xsl:if test="$its[1][columns or rows or @copies]"><xsl:value-of select="concat('&#9;&#9;', $list, '.clear();&#10;')" /></xsl:if>
         <xsl:call-template name="fill-list"><xsl:with-param name="list" select="$list" /><xsl:with-param name="its" select="$its" /></xsl:call-template>
@@ -62,7 +64,9 @@
         <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
         <xsl:value-of select="concat('&#9;&#9;if (std::erase(left, ', $field, '.carries) &gt; 0) { entered.push_back(', $field, '.carries); }&#10;')" />
       </xsl:for-each>
-      <xsl:value-of select="concat('&#9;&#9;', $now, ' = number;&#10;&#9;&#9;listThings();&#10;&#9;}&#10;')" />
+      <xsl:value-of select="concat('&#9;&#9;', $now, ' = number;&#10;')" />
+      <xsl:for-each select="$tile-maps[@in]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /> = <xsl:apply-templates select="." mode="of-rooms" /><xsl:text>.at(static_cast&lt;std::size_t&gt;(number - 1));&#10;</xsl:text></xsl:for-each>
+      <xsl:text>&#9;&#9;listThings();&#10;&#9;}&#10;</xsl:text>
     </xsl:if>
   </xsl:template>
 

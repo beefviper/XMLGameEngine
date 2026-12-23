@@ -103,7 +103,7 @@ const Thing* nearest(const Thing&amp; from, const Things&amp; things)
 	const Thing* found = nullptr;
 	for (const Thing&amp; thing : things)
 	{
-		if (!thing.visible || &amp;thing == &amp;from) { continue; }
+		if (!thing.visible ||</xsl:text><xsl:if test="$rooms"> !thing.here ||</xsl:if><xsl:text> &amp;thing == &amp;from) { continue; }
 		if (!found || distance(from, thing) &lt; distance(from, *found)) { found = &amp;thing; }
 	}
 	return found;
@@ -117,7 +117,7 @@ const Thing* nearest(const Thing&amp; from, const std::vector&lt;Any*&gt;&amp; t
 	const Thing* found = nullptr;
 	for (const Thing* thing : things)
 	{
-		if (!thing->visible || thing == &amp;from) { continue; }
+		if (!thing->visible ||</xsl:text><xsl:if test="$rooms"> !thing->here ||</xsl:if><xsl:text> thing == &amp;from) { continue; }
 		if (!found || distance(from, *thing) &lt; distance(from, *found)) { found = thing; }
 	}
 	return found;
@@ -130,7 +130,7 @@ const Thing* nearest(const Thing&amp; from, const std::vector&lt;Any*&gt;&amp; t
 	const Thing* found = nullptr;
 	for (const Thing* thing : things)
 	{
-		if (!thing->visible || thing == &amp;from) { continue; }
+		if (!thing->visible ||</xsl:text><xsl:if test="$rooms"> !thing->here ||</xsl:if><xsl:text> thing == &amp;from) { continue; }
 		if (!found || distance(from, *thing) &lt; distance(from, *found)) { found = thing; }
 	}
 	return found;

@@ -138,6 +138,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
         <xsl:choose>
           <xsl:when test="$one">
             <xsl:if test="count($one | $dying) = count($dying)"><xsl:value-of select="concat(substring-after($nearest, '&amp;'), '.visible &amp;&amp; ')" /></xsl:if>
+            <xsl:if test="count($one | $roomed/descendant-or-self::*) = count($roomed/descendant-or-self::*)"><xsl:value-of select="concat(substring-after($nearest, '&amp;'), '.here &amp;&amp; ')" /></xsl:if>
             <xsl:value-of select="concat('distance(', $from, ', ', substring-after($nearest, '&amp;'), ')', $against)" />
           </xsl:when>
           <xsl:otherwise><xsl:value-of select="concat('distanceToN', substring($nearest, 2), $against)" /></xsl:otherwise>

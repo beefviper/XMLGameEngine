@@ -56,7 +56,7 @@
   <xsl:template name="member-name">
     <xsl:call-template name="free-name">
       <xsl:with-param name="name"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:with-param>
-      <xsl:with-param name="taken" select="concat($reserved, ' position velocity size visible color round text textSize look Look picture riding acceleration byPixels was timer touchable drag mass cell gone animation at shownFor lookBefore start hitbox hitboxes heading aim thickness number hidden going way every wait links growing carries carriedAt carrier dropped ', substring('altitude rise fall springs ', 1, 27 * boolean($flying)), substring('facing ', 1, 7 * boolean($lookers)))" />
+      <xsl:with-param name="taken" select="concat($reserved, ' position velocity size visible color round text textSize look Look picture riding acceleration byPixels was timer touchable drag mass cell gone animation at shownFor lookBefore start hitbox hitboxes heading aim thickness number hidden going way every wait links growing carries carriedAt carrier dropped ', substring('altitude rise fall springs ', 1, 27 * boolean($flying)), substring('light dark lit opaque lights ', 1, 29 * boolean($darks)), substring('facing ', 1, 7 * boolean($lookers)))" />
     </xsl:call-template>
   </xsl:template>
 

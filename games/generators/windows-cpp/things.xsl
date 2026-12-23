@@ -160,7 +160,7 @@
         <xsl:apply-templates select="." mode="variables-again" />
         <!-- one that never moves, nor is elsewhere in each scene, is where it was -->
         <xsl:variable name="set" select="key('changed-by-name', @name)/@variable" />
-        <xsl:if test="velocity | parent::group/velocity | actions | ancestor::group/actions | .//random | .//follow | sprite/bitmap/@scene | (position | parent::group/position)//*[not(*)][key('scene-number', normalize-space(.))]
+        <xsl:if test="velocity | parent::group/velocity | actions | ancestor::group/actions | .//random | .//follow | .//chase | .//hunt | .//wander | .//go | .//hop | .//knock | (. | parent::group)/dark[normalize-space(.) = 'unseen'] | sprite/bitmap/@scene | self::*[count(. | $held-things) = count($held-things)] | (position | parent::group/position)//*[not(*)][key('scene-number', normalize-space(.))]
             | $set[contains(., '.x') or contains(., '.y')]"><xsl:apply-templates select="." mode="start" /></xsl:if>
       </xsl:otherwise>
     </xsl:choose>
@@ -310,6 +310,7 @@
   <xsl:template match="group" mode="loop">
     <xsl:param name="indent" />
     <xsl:param name="called"><xsl:apply-templates select="." mode="one" /></xsl:param>
+    <xsl:param name="end" select="'&#10;'" />
     <xsl:value-of select="concat($indent, 'for (')" />
     <xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('* ', $called)" />
     <xsl:text> : { </xsl:text>
@@ -317,7 +318,7 @@
       <xsl:if test="position() &gt; 1">, </xsl:if>
       <xsl:text>&amp;</xsl:text><xsl:apply-templates select="." mode="field" />
     </xsl:for-each>
-    <xsl:value-of select="' })&#10;'" />
+    <xsl:value-of select="concat(' })', $end)" />
   </xsl:template>
   <!-- $line, in braces after the loops there are -->
   <xsl:template name="in-loop">

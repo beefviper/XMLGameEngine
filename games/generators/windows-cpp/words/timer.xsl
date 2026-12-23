@@ -69,7 +69,7 @@
     <xsl:variable name="kind" select="." />
     <xsl:text>&#10;&#9;void </xsl:text><xsl:call-template name="clocked-head"><xsl:with-param name="class" select="'Game::'" /></xsl:call-template><xsl:text>&#10;&#9;{&#10;</xsl:text>
     <xsl:if test="hidden or .//die or .//despawn or .//off or descendant-or-self::*[count(. | $dying) = count($dying)]"><xsl:value-of select="concat('&#9;&#9;if (!', $one, '.visible) { return; }&#10;')" /></xsl:if>
-    <xsl:if test="count(. | $roomed) = count($roomed)"><xsl:value-of select="concat('&#9;&#9;if (!', $one, '.here) { return; }&#10;')" /></xsl:if>
+    <xsl:if test="count(. | $roomed) = count($roomed) and .//sprite"><xsl:value-of select="concat('&#9;&#9;if (!', $one, '.here) { return; }&#10;')" /></xsl:if>
     <xsl:for-each select="self::*[not(group)]/timers/timer | group[1]/timers/timer">
       <xsl:variable name="sprite" select="@sprite" />
       <xsl:variable name="shows"><xsl:if test="$sprite"><xsl:value-of select="concat($one, '.look == ')" /><xsl:for-each select="$kind"><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each></xsl:if></xsl:variable>
@@ -92,6 +92,15 @@
     <xsl:for-each select="self::*[not(group)] | group">
     <xsl:variable name="call"><xsl:for-each select="$as-one | self::*[not($as-one)]"><xsl:call-template name="rule-name"><xsl:with-param name="what" select="'Timers'" /></xsl:call-template></xsl:for-each><xsl:text>(</xsl:text><xsl:if test="self::group"><xsl:apply-templates select="." mode="it" />, </xsl:if><xsl:text>elapsed);</xsl:text></xsl:variable>
     <xsl:choose>
+      <!-- what is nowhere to be seen: if (floorNow == 3) { draughtTimers(floor3Draught, elapsed); } -->
+      <xsl:when test="not(.//sprite) and count(. | $roomed) = count($roomed)">
+        <xsl:for-each select="self::object | member">
+          <xsl:variable name="in" select="$rooms/scene[has/@object = current()/@name]" />
+          <xsl:value-of select="concat($indent, 'if (')" />
+          <xsl:for-each select="$in"><xsl:if test="position() &gt; 1"> || </xsl:if><xsl:apply-templates select=".." mode="scene-now" /> == <xsl:apply-templates select="." mode="place-of" /></xsl:for-each>
+          <xsl:value-of select="concat(') { ', substring-before($call, '('), '(')" /><xsl:if test="self::member"><xsl:apply-templates select="." mode="field" />, </xsl:if><xsl:text>elapsed); }&#10;</xsl:text>
+        </xsl:for-each>
+      </xsl:when>
       <xsl:when test="self::group[count(member) != 1]">
         <xsl:variable name="loop"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:variable>
         <xsl:value-of select="concat(substring-before($loop, '&#10;'), ' { ', $call, ' }&#10;')" />

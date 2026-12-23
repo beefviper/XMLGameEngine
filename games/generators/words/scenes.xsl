@@ -31,6 +31,8 @@
        rooms="yes">. A thing in several is one thing only when nothing in play changes
        it, and each says what it has: <has object="lamp" />.
        Members of one name in several rooms have the room's before it.
+       One that goes on in each as it was there is a group with one a room (rat:
+       floor1-rat, floor2-rat), and a group of which each room has others is one.
      - Any other thing that is not the same in every scene leaves the scenes as
        they were, with its name (<scenes apart="ridge">), for the list of gaps. -->
 <xsl:stylesheet version="1.0"
@@ -90,9 +92,35 @@
         <xsl:variable name="ready-but-looks"><xsl:if test="$ready-alike = 'false'"><xsl:call-template name="alike-but-looks"><xsl:with-param name="things" select="$ready" /></xsl:call-template></xsl:if></xsl:variable>
         <xsl:variable name="same" select="contains(concat($alike, $alike-but-looks, $ready-alike, $ready-but-looks), 'true')" />
         <xsl:variable name="split" select="not($same) and not($all[not(self::group)])" />
-        <thing name="{@name}" same="{$split or $same and (count($all) = count($scenes) or not(self::map)) and not($changes and $all[not(self::group)])}">
+        <!-- one a room, or some of a group's -->
+        <xsl:variable name="each" select="$rooms and $all[2] and not($all[not(self::object)]) and $alike = 'false'" />
+        <xsl:variable name="without-members"><xsl:if test="$rooms and $split"><xsl:apply-templates select="$all" mode="no-members" /></xsl:if></xsl:variable>
+        <xsl:variable name="some-alike"><xsl:if test="$rooms and $split and not($all[not(member) or columns or rows])"><xsl:call-template name="alike"><xsl:with-param name="things" select="exsl:node-set($without-members)/*" /></xsl:call-template></xsl:if></xsl:variable>
+        <xsl:variable name="some" select="$some-alike = 'true' and count($all/member) = count($all/member[not(@name = ../../../preceding-sibling::scene/objects/group/member/@name)])" />
+        <thing name="{@name}" same="{$each or $split or $same and (count($all) = count($scenes) or not(self::map)) and not($changes and $all[not(self::group)])}">
           <xsl:if test="$waits and not($split)"><xsl:attribute name="waits">apart</xsl:attribute></xsl:if>
+          <xsl:if test="$some"><xsl:attribute name="some">yes</xsl:attribute></xsl:if>
           <xsl:choose>
+          <xsl:when test="$some">
+            <group in="scenes"><xsl:copy-of select="@* | *[not(self::member)] | $all/member" /></group>
+          </xsl:when>
+          <xsl:when test="$each">
+            <xsl:for-each select="$all"><only name="{ancestor::scene/@name}-{@name}" /></xsl:for-each>
+            <!-- what they all say so is said once -->
+            <xsl:variable name="shared">
+              <xsl:for-each select="*">
+                <xsl:variable name="its" select="$all/*[name() = name(current())]" />
+                <xsl:variable name="its-alike"><xsl:call-template name="alike"><xsl:with-param name="things" select="$its" /></xsl:call-template></xsl:variable>
+                <xsl:if test="count($its) = count($all) and $its-alike = 'true' or self::sprite[@name]"><xsl:value-of select="concat(' ', name(), ' ')" /></xsl:if>
+              </xsl:for-each>
+            </xsl:variable>
+            <group in="scenes">
+              <xsl:copy-of select="@* | *[contains($shared, concat(' ', name(), ' '))]" />
+              <xsl:for-each select="$all">
+                <member name="{ancestor::scene/@name}-{@name}"><xsl:copy-of select="*[not(contains($shared, concat(' ', name(), ' ')))]" /></member>
+              </xsl:for-each>
+            </group>
+          </xsl:when>
           <xsl:when test="$split">
             <xsl:for-each select="$all">
               <only name="{ancestor::scene/@name}-{@name}" />
@@ -167,7 +195,7 @@
                 <xsl:copy-of select="@* | *[not(self::objects or self::conditions)]" />
                 <xsl:for-each select="objects/*[@name = $things[@waits]/@name]/descendant-or-self::*[self::object or self::group][not(group)][ancestor-or-self::*[waiting or ready][1]/waiting]"><waiting object="{@name}" /></xsl:for-each>
                 <xsl:variable name="scene" select="." />
-                <xsl:if test="$rooms"><xsl:for-each select="objects/*">
+                <xsl:if test="$rooms"><xsl:for-each select="objects/*[not(@name = $things[@some]/@name)] | objects/*[@name = $things[@some]/@name]/member">
                   <has>
                     <xsl:attribute name="object"><xsl:if test="$things[@name = current()/@name]/only"><xsl:value-of select="concat($scene/@name, '-')" /></xsl:if><xsl:value-of select="@name" /></xsl:attribute>
                   </has>
@@ -321,6 +349,7 @@
     </xsl:variable>
     <xsl:value-of select="$others = ''" />
   </xsl:template>
+  <xsl:template match="*" mode="no-members"><xsl:copy><xsl:copy-of select="@* | *[not(self::member)]" /></xsl:copy></xsl:template>
   <xsl:template match="*" mode="bare"><xsl:copy><xsl:copy-of select="@* | *[not(self::sprite)]" /></xsl:copy></xsl:template>
 
   <!-- All a thing says, as one text, but a map's rows. -->
