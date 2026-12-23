@@ -15,7 +15,6 @@
   <xsl:template match="sprite[not(preceding-sibling::sprite)] | sprite/rectangle | rectangle/width | rectangle/height" mode="knows" />
   <xsl:template match="member/sprite | sprite[preceding-sibling::sprite]" mode="knows" priority="2">unknown</xsl:template>
   <xsl:template match="position | position/x | position/y | velocity | velocity/x | velocity/y" mode="knows" />
-  <xsl:template match="group/position | group/velocity" mode="knows" priority="2">for a whole group</xsl:template>
   <xsl:template match="object/variables | object/variables/variable" mode="knows" />
 
   <!-- In the middle of the window: half its room less half the object. -->
@@ -42,7 +41,7 @@
   <!-- Those with a function that starts them. -->
   <xsl:variable name="started" select="$objects[collisions/collision/reset or parent::group/collisions/collision/reset
       or variables/variable/random or variables/variable//random
-      or (position | velocity)//*[not(*)][contains(., '.') and string(number(.)) = 'NaN']]" />
+      or (position | velocity | parent::group/position | parent::group/velocity)//*[not(*)][contains(., '.') and string(number(.)) = 'NaN']]" />
 
   <xsl:template name="objects">
     <xsl:text>&#10;// The objects: where each is, how big, and how fast it goes in a second.&#10;</xsl:text>
@@ -85,13 +84,11 @@
     <xsl:text>, height</xsl:text><xsl:apply-templates select="$kind/sprite/rectangle/height" mode="field"><xsl:with-param name="self" select="." /></xsl:apply-templates>
     <xsl:text>,&#10;  velocityX: </xsl:text>
     <xsl:choose>
-      <xsl:when test="$starts or not(velocity/x)">0</xsl:when>
-      <xsl:otherwise><xsl:apply-templates select="velocity/x" mode="value"><xsl:with-param name="self" select="." /></xsl:apply-templates></xsl:otherwise>
-    </xsl:choose>
-    <xsl:text>, velocityY: </xsl:text>
-    <xsl:choose>
-      <xsl:when test="$starts or not(velocity/y)">0</xsl:when>
-      <xsl:otherwise><xsl:apply-templates select="velocity/y" mode="value"><xsl:with-param name="self" select="." /></xsl:apply-templates></xsl:otherwise>
+      <xsl:when test="$starts">0, velocityY: 0</xsl:when>
+      <xsl:otherwise>
+        <xsl:apply-templates select="." mode="speed"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
+        <xsl:text>, velocityY: </xsl:text><xsl:apply-templates select="." mode="speed"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
+      </xsl:otherwise>
     </xsl:choose>
     <xsl:text>,&#10;</xsl:text>
     <xsl:for-each select="variables/variable">
@@ -118,15 +115,21 @@
     <xsl:if test="$value != name()"><xsl:value-of select="concat(': ', $value)" /></xsl:if>
   </xsl:template>
 
-  <!-- Where it starts along an axis; one with no place starts at 0. -->
+  <!-- Where it starts and how fast, along an axis: a member's own, else its
+       group's, else 0. -->
   <xsl:template match="object | member" mode="place">
     <xsl:param name="axis" />
-    <xsl:choose>
-      <xsl:when test="position/*[name() = $axis]">
-        <xsl:apply-templates select="position/*[name() = $axis]" mode="value"><xsl:with-param name="self" select="." /></xsl:apply-templates>
-      </xsl:when>
-      <xsl:otherwise>0</xsl:otherwise>
-    </xsl:choose>
+    <xsl:call-template name="along"><xsl:with-param name="own" select="position/*[name() = $axis]" /><xsl:with-param name="shared" select="parent::group/position/*[name() = $axis]" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template match="object | member" mode="speed">
+    <xsl:param name="axis" />
+    <xsl:call-template name="along"><xsl:with-param name="own" select="velocity/*[name() = $axis]" /><xsl:with-param name="shared" select="parent::group/velocity/*[name() = $axis]" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template name="along">
+    <xsl:param name="own" />
+    <xsl:param name="shared" />
+    <xsl:apply-templates select="$own | $shared[not($own)]" mode="value"><xsl:with-param name="self" select="." /></xsl:apply-templates>
+    <xsl:if test="not($own or $shared)">0</xsl:if>
   </xsl:template>
 
   <!-- Where it starts and how it goes, its random numbers drawn again; its
@@ -144,16 +147,19 @@
     <xsl:value-of select="concat(';&#10;  ', $it, '.y = ')" />
     <xsl:apply-templates select="." mode="place"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
     <xsl:text>;&#10;</xsl:text>
-    <!-- one keys move goes as they say -->
-    <xsl:if test="not((. | parent::group)/actions/action/move)">
-      <xsl:value-of select="concat('  ', $it, '.velocityX = ')" />
-      <xsl:apply-templates select="velocity/x" mode="value"><xsl:with-param name="self" select="." /></xsl:apply-templates>
-      <xsl:if test="not(velocity/x)">0</xsl:if>
-      <xsl:value-of select="concat(';&#10;  ', $it, '.velocityY = ')" />
-      <xsl:apply-templates select="velocity/y" mode="value"><xsl:with-param name="self" select="." /></xsl:apply-templates>
-      <xsl:if test="not(velocity/y)">0</xsl:if>
-      <xsl:text>;&#10;</xsl:text>
-    </xsl:if>
+    <!-- one a held key moves goes on as the key says -->
+    <xsl:variable name="keys"><xsl:apply-templates select="." mode="steering-keys" /></xsl:variable>
+    <xsl:variable name="indent">
+      <xsl:text>  </xsl:text>
+      <xsl:if test="$keys != ''"><xsl:text>  </xsl:text></xsl:if>
+    </xsl:variable>
+    <xsl:if test="$keys != ''"><xsl:value-of select="concat('  if (![', $keys, '].some(key => held.has(key))) {&#10;')" /></xsl:if>
+    <xsl:value-of select="concat($indent, $it, '.velocityX = ')" />
+    <xsl:apply-templates select="." mode="speed"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
+    <xsl:value-of select="concat(';&#10;', $indent, $it, '.velocityY = ')" />
+    <xsl:apply-templates select="." mode="speed"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
+    <xsl:text>;&#10;</xsl:text>
+    <xsl:if test="$keys != ''"><xsl:text>  }&#10;</xsl:text></xsl:if>
     <xsl:text>}&#10;</xsl:text>
   </xsl:template>
 

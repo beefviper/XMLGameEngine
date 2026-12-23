@@ -41,17 +41,7 @@
       <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
       <xsl:text>&#10;function </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'at edge'" /></xsl:apply-templates>
       <xsl:value-of select="concat('(', $one, ', side) {&#10;')" />
-      <xsl:for-each select="collisions/collision[@edge]">
-        <xsl:text>  if (</xsl:text>
-        <xsl:choose>
-          <xsl:when test="@edge = 'vertical'">side === 'top' || side === 'bottom'</xsl:when>
-          <xsl:when test="@edge = 'horizontal'">side === 'left' || side === 'right'</xsl:when>
-          <xsl:otherwise><xsl:value-of select="concat(&quot;side === '&quot;, @edge, &quot;'&quot;)" /></xsl:otherwise>
-        </xsl:choose>
-        <xsl:text>) {&#10;</xsl:text>
-        <xsl:apply-templates select="." mode="rule"><xsl:with-param name="it" select="$one" /><xsl:with-param name="indent" select="'    '" /></xsl:apply-templates>
-        <xsl:text>  }&#10;</xsl:text>
-      </xsl:for-each>
+      <xsl:apply-templates select="collisions/collision[@edge]" mode="edge-rule"><xsl:with-param name="it" select="$one" /></xsl:apply-templates>
       <xsl:text>}&#10;</xsl:text>
     </xsl:for-each>
     <xsl:for-each select="/game/states/state/objects/*[collisions/collision[not(@edge)]]">
@@ -61,6 +51,23 @@
       <xsl:apply-templates select="collisions/collision[not(@edge)]" mode="rule"><xsl:with-param name="it" select="$one" /><xsl:with-param name="indent" select="'  '" /></xsl:apply-templates>
       <xsl:text>}&#10;</xsl:text>
     </xsl:for-each>
+  </xsl:template>
+
+  <xsl:template match="collision[@edge = 'all']" mode="edge-rule">
+    <xsl:param name="it" />
+    <xsl:apply-templates select="." mode="rule"><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="'  '" /></xsl:apply-templates>
+  </xsl:template>
+  <xsl:template match="collision" mode="edge-rule">
+    <xsl:param name="it" />
+    <xsl:text>  if (</xsl:text>
+    <xsl:choose>
+      <xsl:when test="@edge = 'vertical'">side === 'top' || side === 'bottom'</xsl:when>
+      <xsl:when test="@edge = 'horizontal'">side === 'left' || side === 'right'</xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat(&quot;side === '&quot;, @edge, &quot;'&quot;)" /></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>) {&#10;</xsl:text>
+    <xsl:apply-templates select="." mode="rule"><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="'    '" /></xsl:apply-templates>
+    <xsl:text>  }&#10;</xsl:text>
   </xsl:template>
 
   <xsl:template match="collision" mode="rule">

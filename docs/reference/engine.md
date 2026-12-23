@@ -99,6 +99,7 @@ output/Debug/xgecli lilyrun
 cmake -B build -DBUILD_TESTING=ON   # every backend, and the tests
 output/Debug/xgetest                # Catch2 filters work: "[embers]"
 ctest --test-dir build/long -j16   # xgetest's hidden [.long] tests: minutes
+ctest --test-dir build/written      # games written out by --generate, built and checked
 xvfb-run -a output/Debug/xgetest "[window]"   # opens every window backend (no xvfb-run on Windows)
 ```
 
@@ -158,5 +159,5 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `window/*`, `audio/*`, `xml/*` | each kind's interface and factory, a file per library; `window/picture.cpp` draws a frame into one image (`--picture`); `audio/sound.cpp` is the synthesizer, `audio/file.cpp` reads a recording (.wav, .mp3, .ogg) |
 | programs | `xge/cli/source/` | `cli.cpp` (options, finding the game), `generate.cpp` (`--generate`), `main.cpp` |
 | | `xge/gui/source/` | `main_window`, `game_session`, `game_stage`, `game_view`, `qt_window`, `key_queue`, `options_dialog`, `session_options`, `app_settings` (`xgegui.ini`), `inspector`, `theme`, `help_menu` (Help and About) |
-| generators | `games/generators/` | not there until there is a generator: a folder per target, each with a `generate.xsl` ([generating](programs.md#generating-a-program)) |
+| generators | `games/generators/` | a folder per target, each with a `generate.xsl` and a file per word, and `words/`, what the targets share ([generating](programs.md#generating-a-program)). A target's games are in `written_games` (`scripts/cmake/tests.cmake`), what each must do in `xge/tests/written/` |
 | tests | `xge/tests/` | `engine/` one `test_<topic>.cpp` per area (`test_vocabulary.cpp`: every schema word used by a game or listed with why, in the docs, and every game through 1,000 frames of random keys; `test_names.cpp`: names that match nothing); `games/` one per game (played frame by frame); `long/` the long runs (hidden in `xgetest` as `[.long]`: random keys, damaged files, load and frame times, `test_pace.cpp` frame pace in real time); `helpers/` what they share: `played.h`, `fleet_fixture.h` a frozen fleet shooter, `scratch.h` a scratch name per run, `test_main.cpp` |

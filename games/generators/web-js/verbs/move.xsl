@@ -10,7 +10,6 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="action/move | move/@direction" mode="knows" />
-  <xsl:template match="action/move[ancestor::object/velocity or ancestor::group/member/velocity]" mode="knows" priority="2">of something with a velocity of its own</xsl:template>
 
   <xsl:template match="move" mode="do">
     <xsl:param name="it" />

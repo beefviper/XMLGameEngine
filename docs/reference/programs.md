@@ -94,13 +94,19 @@ In C++ the libraries are chosen with `Game(file, XmlBackend)` and `Engine(game, 
 ## Generating a program
 
 ```
-xgecli volley --generate <target>              # writes volley-<target>/
-xgecli volley --generate <target> -o out/volley  # or into the folder named
+xgecli volley_min --generate windows-cpp            # writes volley_min-windows-cpp/
+xgecli volley_min --generate windows-cpp -o out/volley  # or into the folder named
 ```
 
-**There is no generator yet.** The four there were are retired ([plan](../plan.md#retired)), so `--generate` names none, and xgegui's Generate Program says so.
+| Target | Writes |
+|---|---|
+| `windows-cpp` | a C++ program on SFML 3 with its own `CMakeLists.txt`: `<game>.h` (the numbers and the objects), `<game>.cpp` (where things start, the keys, the rules, a frame), `verbs.h` (what things do, only the verbs the game uses) and `main.cpp` (the window) |
 
-A target is a folder in `games/generators/` holding a `generate.xsl`, run by libxslt. The engine first loads the game as for play (a game that will not load is not generated). A `prepare.xsl` beside it, if there is one, reshapes the game first. The stylesheet is given the game's `name`, `source` file, `function` (`volleyMinGame`) and `date`; it writes the program's files with `exsl:document`, relative to the output folder, and its own result lists what it wrote and what `xgecli` copies in:
+**A game with a word the target cannot write yet is refused**, each such word listed. So far a target writes the words of `volley_min`: rectangles, groups with members, edge and touch rules, `<bounce>`, `<deflect>`, `<stick>`, `<reset>`, `<move>` by keys, `<random>` and the sums ([plan](../plan.md#w1-writing-out-by-the-words)).
+
+A written game does what the engine does, not to the last decimal. It uses none of its code.
+
+A target is a folder in `games/generators/` holding a `generate.xsl`, run by libxslt. The engine first loads the game as for play (a game that will not load is not generated). `words/`, beside the targets, is what they share: `values.xsl` (sums), `names.xsl` and `gaps.xsl` (the list of what a target cannot write). A `prepare.xsl` beside it, if there is one, reshapes the game first. The stylesheet is given the game's `name`, `source` file, `function` (`volleyMinGame`) and `date`; it writes the program's files with `exsl:document`, relative to the output folder, and its own result lists what it wrote and what `xgecli` copies in:
 
 ```xml
 <generated>

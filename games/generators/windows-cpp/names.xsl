@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- names.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- What the parts of a game are called in its C++: as in the file, but for
+     a word the language or the program has taken, which gets a _ after it. -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:include href="../words/names.xsl" />
+
+  <!-- Taken by the language, or by Windows for macros. -->
+  <xsl:variable name="reserved" select="concat(
+      ' alignas alignof and asm auto bool break case catch char class concept const constexpr continue co_await co_return co_yield decltype default delete do double',
+      ' else enum explicit export extern false float for friend goto if inline int long mutable namespace new noexcept not nullptr operator or private protected public',
+      ' register requires return short signed sizeof static struct switch template this throw true try typedef typeid typename union unsigned using virtual void volatile while xor',
+      ' near far min max small interface ')" />
+  <!-- What the game's own file says already, where a number or an object of that
+       name would be hidden or hide it. -->
+  <xsl:variable name="used" select="concat(
+      ' std sf random between key frame pressed elapsed other side touches low high seed',
+      ' bounce stick deflect sign sine cosine meeting reaching overlap opposite steerX steerY windowWidth windowHeight',
+      ' Game Thing Side Meeting Span Touches Key ')" />
+
+  <xsl:template name="free-name">
+    <xsl:param name="name" />
+    <xsl:param name="taken" select="concat($reserved, $used)" />
+    <xsl:value-of select="$name" />
+    <xsl:if test="contains($taken, concat(' ', $name, ' '))">_</xsl:if>
+  </xsl:template>
+
+  <!-- A game number: margin; wall_ when an object is the wall. -->
+  <xsl:variable name="object-names"><xsl:for-each select="$objects"><xsl:text> </xsl:text><xsl:apply-templates select="." mode="field" /></xsl:for-each><xsl:text> </xsl:text></xsl:variable>
+  <xsl:template name="number-name">
+    <xsl:param name="name" select="@name" />
+    <xsl:call-template name="free-name">
+      <xsl:with-param name="name"><xsl:call-template name="camel"><xsl:with-param name="name" select="$name" /></xsl:call-template></xsl:with-param>
+      <xsl:with-param name="taken" select="concat($reserved, $used, $object-names)" />
+    </xsl:call-template>
+  </xsl:template>
+
+  <!-- An object: ball. -->
+  <xsl:template name="cpp-name">
+    <xsl:param name="name" select="@name" />
+    <xsl:call-template name="free-name">
+      <xsl:with-param name="name"><xsl:call-template name="camel"><xsl:with-param name="name" select="$name" /></xsl:call-template></xsl:with-param>
+    </xsl:call-template>
+  </xsl:template>
+
+  <!-- A variable or an action in its object's record: speed, up. -->
+  <xsl:template name="member-name">
+    <xsl:call-template name="free-name">
+      <xsl:with-param name="name"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:with-param>
+      <xsl:with-param name="taken" select="concat($reserved, ' position velocity size ')" />
+    </xsl:call-template>
+  </xsl:template>
+
+  <!-- An object as the game holds it: ball, paddle1; a member with no name
+       after its group and its place there. -->
+  <xsl:template match="object | member[@name]" mode="field"><xsl:call-template name="cpp-name" /></xsl:template>
+  <xsl:template match="member" mode="field">
+    <xsl:call-template name="cpp-name"><xsl:with-param name="name" select="concat(../@name, count(preceding-sibling::member) + 1)" /></xsl:call-template>
+  </xsl:template>
+
+  <!-- one of paddles: paddle -->
+  <xsl:template name="singular">
+    <xsl:param name="name" />
+    <xsl:variable name="length" select="string-length($name)" />
+    <xsl:choose>
+      <xsl:when test="$length &gt; 1 and substring($name, $length) = 's' and substring($name, $length - 1) != 'ss'"><xsl:value-of select="substring($name, 1, $length - 1)" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="$name" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- One of a group in a loop, or a rule's own object: paddle, or eachPaddle
+       when something else in the game is called that. -->
+  <xsl:template match="object" mode="one"><xsl:apply-templates select="." mode="field" /></xsl:template>
+  <xsl:template match="group" mode="one">
+    <xsl:variable name="one"><xsl:call-template name="singular"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="//*[self::object or self::member or self::variable][@name = $one]">each<xsl:call-template name="capital"><xsl:with-param name="name" select="$one" /></xsl:call-template></xsl:when>
+      <xsl:otherwise><xsl:call-template name="cpp-name"><xsl:with-param name="name" select="$one" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- What functions about an object are named after: Ball in startBall,
+       Paddle for a group's members, Paddles when an object is a paddle. -->
+  <xsl:template match="object" mode="title"><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:template>
+  <xsl:template match="group" mode="title">
+    <xsl:variable name="one"><xsl:call-template name="singular"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:variable>
+    <xsl:call-template name="capital">
+      <xsl:with-param name="name">
+        <xsl:choose>
+          <xsl:when test="//object[@name = $one]"><xsl:value-of select="@name" /></xsl:when>
+          <xsl:otherwise><xsl:value-of select="$one" /></xsl:otherwise>
+        </xsl:choose>
+      </xsl:with-param>
+    </xsl:call-template>
+  </xsl:template>
+  <xsl:template match="member" mode="title"><xsl:apply-templates select=".." mode="title" /></xsl:template>
+
+  <!-- Its type: a record of its own when it has variables or actions. -->
+  <xsl:template match="object | group" mode="type">
+    <xsl:choose>
+      <xsl:when test="variables/variable | actions/action">
+        <xsl:call-template name="free-name"><xsl:with-param name="name"><xsl:apply-templates select="." mode="title" /></xsl:with-param></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise>Thing</xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="member" mode="type"><xsl:apply-templates select=".." mode="type" /></xsl:template>
+
+  <!-- The text of $text as a C++ string. -->
+  <xsl:template name="cpp-string">
+    <xsl:param name="text" />
+    <xsl:text>"</xsl:text><xsl:call-template name="escaped"><xsl:with-param name="text" select="$text" /></xsl:call-template><xsl:text>"</xsl:text>
+  </xsl:template>
+  <xsl:template name="escaped">
+    <xsl:param name="text" />
+    <xsl:variable name="first" select="substring($text, 1, 1)" />
+    <xsl:if test="$first = '\' or $first = '&quot;'">\</xsl:if>
+    <xsl:value-of select="$first" />
+    <xsl:if test="string-length($text) &gt; 1"><xsl:call-template name="escaped"><xsl:with-param name="text" select="substring($text, 2)" /></xsl:call-template></xsl:if>
+  </xsl:template>
+</xsl:stylesheet>

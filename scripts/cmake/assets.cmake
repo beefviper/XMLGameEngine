@@ -112,12 +112,24 @@ set(data_assets
 	"games/assets/images/gallery.png"
 	"games/assets/images/gallerytargets.png")
 
-# The stylesheets xgecli --generate runs, a folder per target (generate.cpp),
-# and words/, what the targets share.
+# The stylesheets xgecli --generate runs, a folder per target (generate.cpp).
+# words/ is what the targets share.
 set(data_generators
-	"games/generators/words/gaps.xsl"
-	"games/generators/words/names.xsl"
-	"games/generators/words/values.xsl"
+	"games/generators/windows-cpp/generate.xsl"
+	"games/generators/windows-cpp/names.xsl"
+	"games/generators/windows-cpp/program.xsl"
+	"games/generators/windows-cpp/project.xsl"
+	"games/generators/windows-cpp/things.xsl"
+	"games/generators/windows-cpp/values.xsl"
+	"games/generators/windows-cpp/words/bounce.xsl"
+	"games/generators/windows-cpp/words/collision.xsl"
+	"games/generators/windows-cpp/words/deflect.xsl"
+	"games/generators/windows-cpp/words/fullscreen.xsl"
+	"games/generators/windows-cpp/words/move.xsl"
+	"games/generators/windows-cpp/words/rectangle.xsl"
+	"games/generators/windows-cpp/words/reset.xsl"
+	"games/generators/windows-cpp/words/stick.xsl"
+	"games/generators/windows-cpp/words/trigger.xsl"
 	"games/generators/web-js/generate.xsl"
 	"games/generators/web-js/collisions.xsl"
 	"games/generators/web-js/inputs.xsl"
@@ -130,7 +142,10 @@ set(data_generators
 	"games/generators/web-js/verbs/fullscreen.xsl"
 	"games/generators/web-js/verbs/move.xsl"
 	"games/generators/web-js/verbs/reset.xsl"
-	"games/generators/web-js/verbs/stick.xsl")
+	"games/generators/web-js/verbs/stick.xsl"
+	"games/generators/words/gaps.xsl"
+	"games/generators/words/names.xsl"
+	"games/generators/words/values.xsl")
 
 set(data_outputs "")
 foreach(item IN LISTS data_xsd data_xml data_assets data_generators)

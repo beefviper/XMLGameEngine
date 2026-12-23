@@ -49,7 +49,13 @@
 
   <!-- a + b, a - b - c, a * b, a / b -->
   <xsl:template match="add | subtract | multiply | divide" mode="knows" />
-  <xsl:template match="add/value | subtract/value | multiply/value | divide/value" mode="knows" />
+  <xsl:template match="add/value | subtract/value | multiply/value | divide/value[1]" mode="knows" />
+  <!-- The engine makes 0 of a division by 0, which no language does: until a
+       target writes that, what divides is a number that is not 0. -->
+  <xsl:template match="divide/value[preceding-sibling::value]" mode="knows">
+    <xsl:variable name="named" select="/game/variables/variable[not(*)][@name = normalize-space(current())]" />
+    <xsl:if test="* or not(number(.) &lt; 0 or number(.) &gt; 0 or number($named) &lt; 0 or number($named) &gt; 0)">divided by what may be 0</xsl:if>
+  </xsl:template>
   <xsl:template match="add" mode="operation">
     <xsl:param name="self" select="/.." />
     <xsl:param name="wrap" select="0" />

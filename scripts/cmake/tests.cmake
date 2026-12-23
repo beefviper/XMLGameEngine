@@ -130,6 +130,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_data_folder.cpp"
 	"xge/tests/engine/test_generate.cpp"
 	"xge/tests/engine/test_web_js.cpp"
+	"xge/tests/engine/test_windows_cpp.cpp"
 	"xge/tests/games/test_swarmdive.cpp"
 	"xge/tests/games/test_vinerun.cpp"
 	"xge/tests/engine/test_places.cpp"
@@ -220,7 +221,7 @@ catch_discover_tests(xgetest
 # where there is Node.js to run them.
 find_program(XGE_NODE node DOC "Node.js, which plays the pages web-js writes in the tests")
 if (XGE_NODE AND LibXslt_FOUND AND LibXml2_FOUND)
-	foreach(page games/descriptions/volley_min xge/tests/written/crossways)
+	foreach(page games/descriptions/volley_min xge/tests/written/crossways xge/tests/written/rearranged)
 		get_filename_component(game "${page}" NAME)
 		add_test(NAME "web-js play: ${game}"
 			COMMAND "${CMAKE_COMMAND}" -DXGECLI=$<TARGET_FILE:xgecli> -DNODE=${XGE_NODE}
@@ -358,3 +359,43 @@ xge_ctest_folder(xgetest long
 	GAMES ${shipped_games}
 	SERIAL speed pace)
 
+# Games written out by --generate windows-cpp: written, built each as a program
+# of its own, and checked for what they do (build_written.cmake):
+#
+#     ctest --test-dir build/written -C <config>
+#
+# A game that windows-cpp can write gets a line here and a <game>.cpp in
+# xge/tests/written/.
+set(written_games
+	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/volley_min.xml"
+	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/crossways.xml"
+	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/rearranged.xml")
+
+function(xge_written_folder)
+	set(folder "${CMAKE_BINARY_DIR}/written")
+	string(REPLACE ";" "|" files "${written_games}")
+	string(CONCAT lines
+		"add_test(\"build xgecli\" \"${CMAKE_COMMAND}\" --build \"${CMAKE_BINARY_DIR}\" --config \"$<CONFIG>\" --target xgecli)\n"
+		"set_tests_properties(\"build xgecli\" PROPERTIES FIXTURES_SETUP xgecli)\n"
+		"add_test(\"write and build\" \"${CMAKE_COMMAND}\" \"-DGAMES=${files}\" \"-DXGECLI=$<TARGET_FILE:xgecli>\""
+		" \"-DOUTPUT=${XGE_OUTPUT_DIR}/written/windows-cpp\" \"-DCHECKS=${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written\""
+		" \"-DBUILD=${folder}/$<CONFIG>\" \"-DCONFIG=$<CONFIG>\" \"-DGENERATOR=${CMAKE_GENERATOR}\" \"-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}\""
+		" \"-DTOOLCHAIN=${CMAKE_TOOLCHAIN_FILE}\" \"-DDEPS=${CMAKE_BINARY_DIR}/_deps\" -P \"${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/build_written.cmake\")\n"
+		"set_tests_properties(\"write and build\" PROPERTIES FIXTURES_REQUIRED xgecli FIXTURES_SETUP written)\n")
+	foreach(file IN LISTS written_games)
+		get_filename_component(game "${file}" NAME_WE)
+		string(APPEND lines
+			"add_test(\"windows-cpp: ${game}\" \"${folder}/$<CONFIG>/checks/check_${game}${CMAKE_EXECUTABLE_SUFFIX}\")\n"
+			"set_tests_properties(\"windows-cpp: ${game}\" PROPERTIES FIXTURES_REQUIRED written)\n")
+	endforeach()
+
+	get_property(multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+	if (multi_config)
+		file(GENERATE OUTPUT "${folder}/written-$<CONFIG>.cmake" CONTENT "${lines}")
+		file(WRITE "${folder}/CTestTestfile.cmake" "include(\"${folder}/written-\${CTEST_CONFIGURATION_TYPE}.cmake\" OPTIONAL)\n")
+	else()
+		file(GENERATE OUTPUT "${folder}/written.cmake" CONTENT "${lines}")
+		file(WRITE "${folder}/CTestTestfile.cmake" "include(\"${folder}/written.cmake\")\n")
+	endif()
+endfunction()
+xge_written_folder()

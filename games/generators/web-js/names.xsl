@@ -14,7 +14,7 @@
   <xsl:variable name="taken" select="concat(
       ' arguments await break case catch class const continue debugger default delete do else enum eval export extends false finally for function if implements import in instanceof interface let new null package private protected public return static super switch this throw true try typeof undefined var void while with yield ',
       ' document history location name performance screen top window addEventListener requestAnimationFrame Infinity Map Math NaN Set ',
-      ' windowWidth windowHeight canvas pen held keys things solid pairs opposite overlapping shallowest last meeting edgeMeeting firstMeeting moveAll steer press frame draw play between sine cosine ',
+      ' windowWidth windowHeight canvas pen held keys things solid pairs opposite overlapping shallowest last meeting edgeMeeting firstMeeting moveAll steer press letGo frame draw play between sine cosine ',
       ' thing other side seconds bounce deflect fullscreen move stick ')" />
 
   <!-- A name of its own in the page. -->
@@ -38,6 +38,11 @@
        is about: paddle for paddles. One named as a game variable is told apart. -->
   <xsl:template match="object | group | member" mode="called">
     <xsl:call-template name="object-name"><xsl:with-param name="words" select="@name" /></xsl:call-template>
+  </xsl:template>
+  <!-- a member with no name goes by its number: spark1 -->
+  <xsl:template match="member[not(@name)]" mode="called" priority="2">
+    <xsl:variable name="one"><xsl:apply-templates select=".." mode="one" /></xsl:variable>
+    <xsl:call-template name="object-name"><xsl:with-param name="words" select="concat($one, ' ', count(preceding-sibling::member) + 1)" /></xsl:call-template>
   </xsl:template>
   <xsl:template match="object" mode="one"><xsl:apply-templates select="." mode="called" /></xsl:template>
   <xsl:template match="group" mode="one">

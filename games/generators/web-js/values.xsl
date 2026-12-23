@@ -33,9 +33,6 @@
     </xsl:choose>
   </xsl:template>
 
-  <!-- In the engine a number divided by 0 is 0. -->
-  <xsl:template match="divide[value[position() &gt; 1][* or not(number(.) &lt; 0 or number(.) &gt; 0)]]" mode="knows" priority="2">by something that may be 0</xsl:template>
-
   <xsl:template match="sign | sine | cosine" mode="knows" />
   <xsl:template match="sign" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.sign(', $of, ')')" /></xsl:template>
   <xsl:template match="sine | cosine" mode="function"><xsl:param name="of" /><xsl:value-of select="concat(name(), '(', $of, ')')" /></xsl:template>

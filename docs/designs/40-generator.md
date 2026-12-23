@@ -1,6 +1,6 @@
 # Generating a program
 
-**Status:** No generator now. The four that were built are retired and kept in git ([the plan](../plan.md#retired)); `windows-cpp` and `web-js` start again, writing a game by its words ([W1](../plan.md#w1-writing-out-by-the-words)). What `--generate` does for any target: [programs](../reference/programs.md#generating-a-program).
+**Status:** `windows-cpp` writes games by their words, so far those of `volley_min` ([W1](../plan.md#w1-writing-out-by-the-words)). The four generators before it are retired and kept in git ([the plan](../plan.md#retired)). What `--generate` does for any target: [programs](../reference/programs.md#generating-a-program).
 
 ## What we looked for
 
@@ -22,12 +22,15 @@ The format was chosen partly so a game could be transformed with XML's own tools
 - **Checked by what a game does,** not every frame: a function template per game run on freshly written code, and that nothing written names the engine.
 - **Nothing generated is kept in the repository** (the author: only what is part of the project belongs there); tests write and build into `output/`.
 
-## Where it goes next (chosen by the author)
+## Writing by the words (chosen by the author)
 
 - **No engine abstractions carried into a written game** just because they came from the engine. But the same verbs, done right, are a good way to write games: writing one out is defining its objects and things, then the verbs as plain code.
 - **A word written out is a small piece of code of its own** (a `walk()` and `hunt()` for `<maze>`, an `if` that kills a tile for `<die>` on a touch), written into a program only when the game uses that word. The objects stay the game's records with the file's names. A game made of words a target knows writes out with no new template.
-- **A target lists what it cannot write and stops.** Nothing is silently approximated.
-- **Shape of a written game,** kept from the first readable targets because it read well: constants for the game's numbers, a record per object named as in the file, a start function for an object that starts again, a stack of screens drawn a function each, `key()` noting which keys are down, and one `frame(elapsed)` of keys held, timers, moves, edges, meetings and the screen's own tests.
+- **A target lists what it cannot write and stops.** Nothing is silently approximated. There is no central list: each word's stylesheet says by match pattern where it knows the word, so `<bounce>` can be known at an edge and still be a gap in a touch.
+- **Touches are swept,** as the engine's are: the frame's first touch is found, everything moves to that moment, its rules run, and the rest of the frame follows. An overlap check after the move lets a fast ball through a paddle on a slow frame. It is the game's own function, for two boxes; circles, hitboxes and pixels come when a game needs them.
+- **The verbs are in a file of their own** (`verbs.h`), so the game's file reads as objects and rules, and a verb's own locals never meet the game's names.
+- **Proved by games made for it.** `xge/tests/written/` holds games of the same words put together another way. They must write out with nothing added, and play as `xgecli` does.
+- **Shape of a written game,** kept from the first readable targets because it read well: constants for the game's numbers, a record per object named as in the file, a start function for an object that starts again, a stack of screens drawn a function each, `key()` noting which keys are down, and one `frame(elapsed)`.
 - What writing games out taught about the language: [writing-out](41-writing-out.md).
 
 ## Open

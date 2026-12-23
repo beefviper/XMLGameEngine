@@ -222,6 +222,7 @@ TEST_CASE("generate needs a known target and output needs generate", "[cli]")
 	// -g is still the game, not generate.
 	CHECK(parseCommandLine({ "-g", "volley" }).generate.empty());
 	CHECK(parseCommandLine({}).generate.empty());
+	CHECK(parseCommandLine({ "--generate", "windows-cpp" }).generate == "windows-cpp");
 	CHECK(parseCommandLine({ "volley", "--generate", "web-js" }).generate == "web-js");
 }
 

@@ -34,7 +34,7 @@ namespace xge
 {
 	std::vector<std::string> generateTargets()
 	{
-		return { "web-js" };
+		return { "windows-cpp", "web-js" };
 	}
 
 	std::string gameFunctionName(const std::filesystem::path& gameFile)

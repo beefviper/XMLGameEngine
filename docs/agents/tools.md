@@ -13,7 +13,8 @@ Tips for changing the libraries behind the engine, the build, the generator and 
 
 ## Generator
 
-- There is none yet; the four retired ones are in git ([plan](../plan.md#retired)).
+- A word's stylesheet says where it knows the word (`mode="knows"`) beside what it writes: a word announced in a place it does not write right is a silent fault, one left out is only a gap.
+- Hold a written game against the engine: a game with no `<random>`, the same keys, and `xgecli --frames 1200 --keys k.xml --dump-every 60 --dump d.xml` beside the program's own positions.
 - XSLT comments cannot hold `--`; libxml2 refuses the stylesheet.
 
 ## xgegui

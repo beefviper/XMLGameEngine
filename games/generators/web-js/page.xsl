@@ -53,11 +53,9 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="keys" />
     <xsl:call-template name="moving" />
     <xsl:text>
-// One frame: the keys held, then everything moves and meets.
+// One frame: everything moves and meets.
 function frame(seconds) {
-</xsl:text>
-    <xsl:if test="$held"><xsl:text>  steer();&#10;</xsl:text></xsl:if>
-    <xsl:text>  moveAll(seconds);
+  moveAll(seconds);
 }
 
 const canvas = document.querySelector('canvas');
