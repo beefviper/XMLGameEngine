@@ -16,7 +16,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
-#include <random>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -24,6 +24,20 @@ using namespace xge;
 
 namespace
 {
+	// The random numbers of the games loaded while it lives: a load draws its
+	// own seed, so one set before it would not last.
+	class Seeded
+	{
+	public:
+		explicit Seeded(unsigned int seed) { fixRandomSeed(seed); }
+		~Seeded() { fixRandomSeed(before); }
+		Seeded(const Seeded&) = delete;
+		Seeded& operator=(const Seeded&) = delete;
+
+	private:
+		const std::optional<unsigned int> before{ fixedRandomSeed() };
+	};
+
 	bool has(const std::vector<std::string>& names, const std::string& name)
 	{
 		return std::find(names.begin(), names.end(), name) != names.end();
@@ -82,7 +96,7 @@ TEST_CASE("a game put back from a snapshot plays on as if nothing were tried", "
 {
 	const auto played = [](bool tried)
 	{
-		setRandomState(std::mt19937{ 7 });
+		const Seeded seeded(7);
 		played::Played run("descriptions/brickbat.xml");
 		run.tap(KeyCode::Num1);
 		run.frames(90);
@@ -108,7 +122,7 @@ TEST_CASE("a game put back from a snapshot plays on as if nothing were tried", "
 
 TEST_CASE("the computer plays Brickbat's bat, and its keys play the same game back", "[ahead]")
 {
-	setRandomState(std::mt19937{ 11 });
+	const Seeded seeded(11);
 	played::Played run("descriptions/brickbat.xml");
 	run.game.letComputerPlay(true);
 	run.engine.recordComputer(true);
@@ -134,7 +148,7 @@ TEST_CASE("the computer plays the same on the game itself and on any number of t
 {
 	const auto keysOf = [](const std::string& game, std::size_t threads)
 	{
-		setRandomState(std::mt19937{ 3 });
+		const Seeded seeded(3);
 		played::Played run("descriptions/" + game + ".xml");
 		run.engine.lookAheadThreads(threads);
 		run.game.letComputerPlay(true);
@@ -157,7 +171,7 @@ TEST_CASE("the computer plays the same on the game itself and on any number of t
 
 TEST_CASE("the computer takes Hedgehop's hint and crosses the road", "[.long][ahead]")
 {
-	setRandomState(std::mt19937{ 5 });
+	const Seeded seeded(5);
 	played::Played run("descriptions/hedgehop.xml");
 	run.game.letComputerPlay(true);
 	run.frames(30);
@@ -168,7 +182,7 @@ TEST_CASE("the computer takes Hedgehop's hint and crosses the road", "[.long][ah
 
 TEST_CASE("the computer plays Brickbat for a minute and keeps every ball", "[.long][ahead]")
 {
-	setRandomState(std::mt19937{ 5 });
+	const Seeded seeded(5);
 	played::Played run("descriptions/brickbat.xml");
 	run.game.letComputerPlay(true);
 	run.frames(30);
