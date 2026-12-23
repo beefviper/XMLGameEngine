@@ -14,12 +14,12 @@
   <xsl:template match="object/collisions/collision/reset[not(@*)]" mode="knows" />
   <!-- of a group, each member has its own way back -->
   <xsl:template match="group/collisions/collision/reset[not(@*)]" mode="knows">
-    <xsl:if test="../../../descendant-or-self::group[columns or rows or @copies]">of a thing laid out in columns and rows, or made while the game runs</xsl:if>
+    <xsl:if test="../../../descendant-or-self::group[@copies]">of a thing made while the game runs</xsl:if>
   </xsl:template>
   <xsl:template match="input/reset[not(@*)] | conditions//condition/reset[not(@*)]" mode="knows" />
   <xsl:template match="collision/reset[@object] | action/reset[@object] | input/reset[@object] | condition/reset[@object] | timer/reset[@object] | then/reset[@object] | reset/@object" mode="knows" />
 
-  <xsl:template match="group/collisions/collision/reset[not(@*)]" mode="do" priority="1"><xsl:param name="it" /><xsl:value-of select="concat($it, '.reset(', substring($it, 1, 99 * boolean(../../../descendant-or-self::group[@many])), ');')" /></xsl:template>
+  <xsl:template match="group/collisions/collision/reset[not(@*)]" mode="do" priority="1"><xsl:param name="it" /><xsl:value-of select="concat($it, '.reset(', substring($it, 1, 99 * boolean(../../../descendant-or-self::group[@many or columns or rows])), ');')" /></xsl:template>
   <xsl:template match="reset" mode="do">
     <xsl:apply-templates select="ancestor::object" mode="start-name" /><xsl:text>();</xsl:text>
   </xsl:template>

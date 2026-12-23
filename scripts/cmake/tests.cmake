@@ -386,10 +386,12 @@ set(web_js_games
 	games/descriptions/embers
 	games/descriptions/junkstorm
 	games/descriptions/nightwings
+	games/descriptions/rockfall
 	games/descriptions/skyshield
 	games/descriptions/snake
 	games/descriptions/volley
 	games/descriptions/volley_min
+	xge/tests/written/bubbles
 	xge/tests/written/cells
 	xge/tests/written/crossways
 	xge/tests/written/drift

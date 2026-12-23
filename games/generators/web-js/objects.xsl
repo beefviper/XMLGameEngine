@@ -152,7 +152,8 @@
   <xsl:variable name="placed" select="$objects[not(parent::map)]" />
   <xsl:variable name="revealed" select="($placed | $grids)[ancestor-or-self::*[self::object or self::group or self::member]/@name = //reveal/@object]" />
   <xsl:variable name="reset" select="$placed[(. | parent::group)/collisions//collision/reset[not(@*)]] | $placed[count(. | $revealed) = count($revealed)]" />
-  <xsl:variable name="each-back" select="$grids[@many][count(. | $revealed) = count($revealed) or velocity and not(places) or ancestor-or-self::group/collisions//collision/reset[not(@*)]]" />
+  <xsl:variable name="each-back" select="$grids[@many][count(. | $revealed) = count($revealed) or velocity and not(places) or ancestor-or-self::group/collisions//collision/reset[not(@*)]]
+      | $grids[not(@many)][count(. | $revealed) = count($revealed) or ancestor-or-self::group/collisions//collision/reset[not(@*)]]" />
   <xsl:variable name="started" select="$reset | $placed[sprite or parent::group/sprite][not(sprite/text or parent::group/sprite/text)][count(. | $begun) != count($begun)][variables/variable//random
       or (position | velocity | parent::group/position | parent::group/velocity)//*[not(*)][contains(., '.') and string(number(.)) = 'NaN']]" />
 
@@ -495,7 +496,10 @@
   <xsl:template match="group" mode="start-function">
     <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
     <xsl:text>&#10;function </xsl:text><xsl:apply-templates select="." mode="start-name" /><xsl:value-of select="concat('(', $one, ') {&#10;')" />
-    <xsl:apply-templates select="." mode="places-again"><xsl:with-param name="one" select="$one" /><xsl:with-param name="indent" select="'  '" /></xsl:apply-templates>
+    <xsl:variable name="its-index"><xsl:if test="columns &gt; 1 or rows &gt; 1"><xsl:apply-templates select="." mode="called" /><xsl:value-of select="concat('.indexOf(', $one, ')')" /></xsl:if></xsl:variable>
+    <xsl:variable name="both-ways" select="columns &gt; 1 and rows &gt; 1" />
+    <xsl:if test="$both-ways"><xsl:value-of select="concat('  const index = ', $its-index, ';&#10;')" /></xsl:if>
+    <xsl:apply-templates select="." mode="places-again"><xsl:with-param name="index"><xsl:choose><xsl:when test="$both-ways">index</xsl:when><xsl:otherwise><xsl:value-of select="$its-index" /></xsl:otherwise></xsl:choose></xsl:with-param><xsl:with-param name="one" select="$one" /><xsl:with-param name="indent" select="'  '" /></xsl:apply-templates>
     <xsl:text>}&#10;</xsl:text>
   </xsl:template>
 
@@ -610,15 +614,16 @@
   <!-- Each back at the place its number says, going as it did. -->
   <xsl:template match="group" mode="places-again">
     <xsl:param name="one" />
+    <xsl:param name="index" select="'index'" />
     <xsl:param name="indent" select="'    '" />
     <xsl:if test="columns &gt; 1">
-      <xsl:text>    const column = index</xsl:text><xsl:if test="rows &gt; 1"><xsl:value-of select="concat(' % ', number(columns))" /></xsl:if><xsl:text>;&#10;</xsl:text>
+      <xsl:value-of select="concat($indent, 'const column = ', $index)" /><xsl:if test="rows &gt; 1"><xsl:value-of select="concat(' % ', number(columns))" /></xsl:if><xsl:text>;&#10;</xsl:text>
     </xsl:if>
     <xsl:if test="rows &gt; 1">
-      <xsl:text>    const row = </xsl:text>
+      <xsl:value-of select="concat($indent, 'const row = ')" />
       <xsl:choose>
         <xsl:when test="columns &gt; 1"><xsl:value-of select="concat('Math.floor(index / ', number(columns), ')')" /></xsl:when>
-        <xsl:otherwise>index</xsl:otherwise>
+        <xsl:otherwise><xsl:value-of select="$index" /></xsl:otherwise>
       </xsl:choose>
       <xsl:text>;&#10;</xsl:text>
     </xsl:if>

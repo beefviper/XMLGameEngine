@@ -66,6 +66,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "coralkeep", "Coral Keep", "if (fire(makeHarpoon(leftharpoons), leftpost)) playSound('fire');" },
 		{ "junkstorm", "Junk Storm", "get level() { return secondsLeft(this.timers[0]); }," },
 		{ "nightwings", "Night Wings", "if (spawn(makeMothling(), moth)) {" },
+		{ "rockfall", "Rockfall", "const column = boulders.indexOf(boulder);" },
 		{ "skyshield", "Sky Shield", "chase(meteor, nearest(meteor, hamlets), wave.speed, seconds);" } }));
 	INFO(game);
 	const PageFolder folder("xge_test_web_js_page");
