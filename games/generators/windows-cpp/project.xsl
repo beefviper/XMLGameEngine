@@ -24,14 +24,14 @@ project(</xsl:text>
 # configuration, Debug or Release, under Visual Studio).
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/output")
 
-# SFML 3 for the window: as installed (vcpkg install sfml), or else fetched
-# and built here.
-find_package(SFML 3 COMPONENTS Graphics QUIET)
+# SFML 3 for the window</xsl:text><xsl:if test="$sounds"> and the sounds</xsl:if><xsl:text>: as installed (vcpkg install sfml),
+# or else fetched and built here.
+find_package(SFML 3 COMPONENTS Graphics</xsl:text><xsl:if test="$sounds"> Audio</xsl:if><xsl:text> QUIET)
 if (NOT SFML_FOUND)
 	message(STATUS "SFML 3 not found, using FetchContent to download and build it.")
 	include(FetchContent)
-	set(SFML_BUILD_AUDIO OFF CACHE BOOL "" FORCE)
-	set(SFML_BUILD_NETWORK OFF CACHE BOOL "" FORCE)
+</xsl:text><xsl:if test="not($sounds)">	set(SFML_BUILD_AUDIO OFF CACHE BOOL "" FORCE)
+</xsl:if><xsl:text>	set(SFML_BUILD_NETWORK OFF CACHE BOOL "" FORCE)
 	FetchContent_Declare(SFML GIT_REPOSITORY https://github.com/SFML/SFML.git GIT_TAG 3.1.0 EXCLUDE_FROM_ALL SYSTEM)
 	FetchContent_MakeAvailable(SFML)
 endif()
@@ -43,7 +43,10 @@ add_executable(</xsl:text>
 	source/verbs.h
 	source/</xsl:text>
     <xsl:value-of select="concat($name, '.h&#10;&#9;source/', $name, '.cpp&#10;')" />
+    <xsl:if test="$sounds">&#9;source/sounds.h&#10;&#9;source/sounds.cpp&#10;</xsl:if>
+    <xsl:if test="$demo">&#9;source/demo.h&#10;</xsl:if>
     <xsl:value-of select="concat(')&#10;target_compile_features(', $name, ' PRIVATE cxx_std_20)&#10;target_link_libraries(', $name, ' PRIVATE SFML::Graphics')" />
+    <xsl:if test="$sounds"> SFML::Audio</xsl:if>
     <xsl:text>)&#10;</xsl:text>
     <xsl:text>
 # Every warning worth having, kept at zero.
@@ -70,6 +73,12 @@ set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT </xsl:text>
     <xsl:text>)
 
 </xsl:text>
+    <xsl:if test="//text">
+      <xsl:text># The font goes beside the program.
+add_custom_command(TARGET </xsl:text><xsl:value-of select="$name" /><xsl:text> POST_BUILD
+	COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/assets" "$&lt;TARGET_FILE_DIR:</xsl:text><xsl:value-of select="$name" /><xsl:text>&gt;/assets")
+</xsl:text>
+    </xsl:if>
     <xsl:text>
 # On Windows the program needs SFML's DLLs beside it when they are shared.
 if (WIN32)
@@ -95,6 +104,9 @@ endif()
     <xsl:text>| `source/verbs.h` | what a thing on the screen is, and what things do |
 | `source/main.cpp` | the window: keys in, a frame of the time since the last one, the picture out |
 </xsl:text>
+    <xsl:if test="$sounds">| `source/sounds.h`, `source/sounds.cpp` | the sounds, made from their notes as it starts |&#10;</xsl:if>
+    <xsl:if test="$demo">| `source/demo.h` | the recorded game the title plays when it is left alone |&#10;</xsl:if>
+    <xsl:if test="//text">| `assets/fonts/tuffy.ttf` | the font |&#10;</xsl:if>
     <xsl:text>| `LICENSE` | the licence (MIT) |
 | `CMakeLists.txt` | the build; it uses installed SFML 3, or downloads and builds it |
 | `.gitignore` | leaves out `build/` and `output/` |

@@ -45,7 +45,7 @@ if (TOOLCHAIN)
 	list(APPEND configure "-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN}")
 endif()
 # A library the main build fetched is taken from its copy, not fetched again.
-foreach(library SFML Catch2)
+foreach(library SFML Catch2 ogg vorbis flac freetype harfbuzz sheenbidi)
 	string(TOLOWER "${library}" folder)
 	string(TOUPPER "${library}" upper)
 	if (DEPS AND EXISTS "${DEPS}/${folder}-src")

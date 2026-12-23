@@ -86,21 +86,37 @@ TEST_CASE("windows-cpp writes volley_min, and nothing in it names the engine", "
 	CHECK(verbs.find("opposite(") == std::string::npos);
 }
 
+TEST_CASE("windows-cpp writes volley, with its sounds, its demo and its font", "[generate]")
+{
+	TempFolder folder("xge_test_generate_windows_cpp_volley");
+	const GeneratedProgram program = write("volley", folder.path / "out");
+	for (const char* file : { "source/sounds.cpp", "source/demo.h", "assets/fonts/tuffy.ttf" })
+	{
+		INFO(file);
+		CHECK(fs::exists(folder.path / "out" / file));
+	}
+	for (const fs::path& file : program.files)
+	{
+		INFO(file);
+		CHECK(readFile(folder.path / "out" / file).find("xge") == std::string::npos);
+	}
+}
+
 TEST_CASE("windows-cpp lists each word it cannot write, once, and writes nothing", "[generate]")
 {
 	TempFolder folder("xge_test_generate_gaps");
 	std::string said;
 	try
 	{
-		write("snake", folder.path / "out");
+		write("burrow", folder.path / "out");
 	}
 	catch (const GenerateError& error)
 	{
 		said = error.what();
 	}
-	CHECK(said.find("windows-cpp cannot write these parts of snake.xml yet:") != std::string::npos);
-	const std::string screens = "<state> in <states>: more than one screen";
-	CHECK(said.find(screens) != std::string::npos);
-	CHECK(said.find(screens) == said.rfind(screens));
+	CHECK(said.find("windows-cpp cannot write these parts of burrow.xml yet:") != std::string::npos);
+	const std::string map = "  <map> in <objects>\n";
+	CHECK(said.find(map) != std::string::npos);
+	CHECK(said.find(map) == said.rfind(map));
 	CHECK_FALSE(fs::exists(folder.path / "out"));
 }

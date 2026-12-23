@@ -4,11 +4,11 @@
 <!-- author: beefviper -->
 <!-- date: Dec 23, 2026 -->
 
-<!-- <bounce />: off the edge of the window it reached. -->
+<!-- <bounce />: off the edge of the window it reached, or off what it touched. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="collision[@edge]/bounce[not(node() | @*)]" mode="knows" />
+  <xsl:template match="collision/bounce[not(node() | @*)]" mode="knows" />
   <xsl:template match="bounce" mode="statement">
     <xsl:param name="thing" />
     <xsl:value-of select="concat('bounce(', $thing, ', side);')" />

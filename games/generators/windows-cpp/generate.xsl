@@ -29,14 +29,36 @@
   <xsl:include href="things.xsl" />
   <xsl:include href="program.xsl" />
   <xsl:include href="project.xsl" />
+  <xsl:include href="words/become.xsl" />
   <xsl:include href="words/bounce.xsl" />
+  <xsl:include href="words/cells.xsl" />
+  <xsl:include href="words/circle.xsl" />
   <xsl:include href="words/collision.xsl" />
+  <xsl:include href="words/color.xsl" />
+  <xsl:include href="words/computer.xsl" />
+  <xsl:include href="words/condition.xsl" />
   <xsl:include href="words/deflect.xsl" />
+  <xsl:include href="words/demo.xsl" />
+  <xsl:include href="words/despawn.xsl" />
+  <xsl:include href="words/die.xsl" />
   <xsl:include href="words/fullscreen.xsl" />
+  <xsl:include href="words/go.xsl" />
+  <xsl:include href="words/grow.xsl" />
+  <xsl:include href="words/inc.xsl" />
+  <xsl:include href="words/keep.xsl" />
   <xsl:include href="words/move.xsl" />
+  <xsl:include href="words/pad.xsl" />
+  <xsl:include href="words/play.xsl" />
   <xsl:include href="words/rectangle.xsl" />
   <xsl:include href="words/reset.xsl" />
+  <xsl:include href="words/rows.xsl" />
+  <xsl:include href="words/screens.xsl" />
+  <xsl:include href="words/seat.xsl" />
+  <xsl:include href="words/spawn.xsl" />
   <xsl:include href="words/stick.xsl" />
+  <xsl:include href="words/text.xsl" />
+  <xsl:include href="words/timer.xsl" />
+  <xsl:include href="words/track.xsl" />
   <xsl:include href="words/trigger.xsl" />
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />
@@ -59,6 +81,13 @@
       <exsl:document href="source/{$name}.h" method="text" encoding="UTF-8"><xsl:call-template name="header-file" /></exsl:document>
       <exsl:document href="source/{$name}.cpp" method="text" encoding="UTF-8"><xsl:call-template name="game-file" /></exsl:document>
       <exsl:document href="source/main.cpp" method="text" encoding="UTF-8"><xsl:call-template name="main-file" /></exsl:document>
+      <xsl:if test="$sounds">
+        <exsl:document href="source/sounds.h" method="text" encoding="UTF-8"><xsl:call-template name="sounds-header" /></exsl:document>
+        <exsl:document href="source/sounds.cpp" method="text" encoding="UTF-8"><xsl:call-template name="sounds-file" /></exsl:document>
+      </xsl:if>
+      <xsl:if test="$demo">
+        <exsl:document href="source/demo.h" method="text" encoding="UTF-8"><xsl:call-template name="demo-file" /></exsl:document>
+      </xsl:if>
       <exsl:document href="CMakeLists.txt" method="text" encoding="UTF-8"><xsl:call-template name="cmake-file" /></exsl:document>
       <exsl:document href="README.md" method="text" encoding="UTF-8"><xsl:call-template name="readme-file" /></exsl:document>
       <exsl:document href=".gitignore" method="text" encoding="UTF-8"># where the game is built, and the built game
@@ -72,10 +101,16 @@ output/
       <file path="source/{$name}.h" />
       <file path="source/{$name}.cpp" />
       <file path="source/main.cpp" />
+      <xsl:if test="$sounds">
+        <file path="source/sounds.h" />
+        <file path="source/sounds.cpp" />
+      </xsl:if>
+      <xsl:if test="$demo"><file path="source/demo.h" /></xsl:if>
       <file path="CMakeLists.txt" />
       <file path="README.md" />
       <file path=".gitignore" />
       <license path="LICENSE" from="LICENSE" />
+      <xsl:if test="//text"><asset path="assets/fonts/tuffy.ttf" /></xsl:if>
     </generated>
   </xsl:template>
 </xsl:stylesheet>

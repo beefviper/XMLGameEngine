@@ -22,6 +22,17 @@ if (NOT Catch2_FOUND)
 	FetchContent_MakeAvailable(Catch2)
 endif()
 
+# One SFML for them all, with sound: a game with none asks for SFML without it,
+# and the first to ask would settle it for the rest.
+find_package(SFML 3 COMPONENTS Graphics Audio QUIET)
+if (NOT SFML_FOUND)
+	include(FetchContent)
+	set(SFML_BUILD_AUDIO ON CACHE BOOL "" FORCE)
+	set(SFML_BUILD_NETWORK OFF CACHE BOOL "" FORCE)
+	FetchContent_Declare(SFML GIT_REPOSITORY https://github.com/SFML/SFML.git GIT_TAG 3.1.0 EXCLUDE_FROM_ALL SYSTEM)
+	FetchContent_MakeAvailable(SFML)
+endif()
+
 string(REPLACE "|" ";" games "${GAMES}")
 foreach(game IN LISTS games)
 	add_subdirectory("${WRITTEN}/${game}" "${game}")

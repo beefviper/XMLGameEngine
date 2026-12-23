@@ -4,8 +4,7 @@
 // date: Dec 23, 2026
 //
 // What crossways.xml written out by windows-cpp must do. Nothing in it is
-// random, so where things are is what xgecli says too (--keys, --dump-every),
-// but for a pixel or two: the engine meets the right edge up to a pixel early.
+// random, so where things are is what xgecli says too (--keys, --dump-every).
 
 #include "crossways.h"
 
@@ -37,8 +36,8 @@ namespace
 
 	void checkAt(const Thing& thing, sf::Vector2f place)
 	{
-		CHECK_THAT(thing.position.x, WithinAbs(place.x, 2.5));
-		CHECK_THAT(thing.position.y, WithinAbs(place.y, 2.5));
+		CHECK_THAT(thing.position.x, WithinAbs(place.x, 0.2));
+		CHECK_THAT(thing.position.y, WithinAbs(place.y, 0.2));
 	}
 }
 
@@ -52,11 +51,11 @@ TEST_CASE("two pucks, a bat that goes both ways and a wall are played as the eng
 	const std::vector<Moment> moments{
 		{ 60, { 70, 560 }, { 140, 180 }, { 210, 520 } },
 		{ 180, { 30, 520 }, { 320, 60 }, { 30, 420 } },
-		{ 300, { 30, 480 }, { 280, 300 }, { 126, 185 } },
-		{ 420, { 230, 480 }, { 174, 385 }, { 134, 35 } },
-		{ 480, { 340, 480 }, { 211, 240 }, { 264, 40 } },
-		{ 660, { 340, 480 }, { 321, 567 }, { 374, 121 } },
-		{ 840, { 340, 480 }, { 182, 351 }, { 15, 104 } },
+		{ 300, { 30, 480 }, { 280, 300 }, { 125.6f, 185 } },
+		{ 420, { 230, 480 }, { 173.9f, 385.2f }, { 134.2f, 35 } },
+		{ 480, { 340, 480 }, { 210.6f, 239.7f }, { 264.1f, 40 } },
+		{ 660, { 340, 480 }, { 320.9f, 567.4f }, { 373.9f, 122 } },
+		{ 840, { 340, 480 }, { 182.3f, 350.8f }, { 16.4f, 103 } },
 	};
 
 	Game game;
