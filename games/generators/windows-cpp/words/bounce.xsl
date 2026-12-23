@@ -12,7 +12,7 @@
   <xsl:template match="bounce" mode="statement">
     <xsl:param name="thing" />
     <xsl:choose>
-      <xsl:when test="$round and not(../@edge)"><xsl:value-of select="concat('bounceOff(', $thing, ', other, side);')" /></xsl:when>
+      <xsl:when test="$round and not(ancestor::collision/@edge)"><xsl:value-of select="concat('bounceOff(', $thing, ', other, side);')" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat('bounce(', $thing, ', side);')" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>

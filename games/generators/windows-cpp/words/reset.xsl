@@ -10,9 +10,9 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="bare-restarted" select="$objects[(. | ancestor::group)/collisions/collision/reset[not(@*)]]" />
+  <xsl:variable name="bare-restarted" select="$objects[(. | ancestor::group)/*[self::collisions or self::actions]/*/reset[not(@*)]]" />
   <!-- the groups whose rules start one of them again, a function for any one -->
-  <xsl:variable name="ones-restarted" select="($kinds | $outer-groups)[self::group][collisions/collision/reset[not(@*)]]" />
+  <xsl:variable name="ones-restarted" select="($kinds | $outer-groups)[self::group][*[self::collisions or self::actions]/*/reset[not(@*)]]" />
   <!-- the objects a rule starts again, in a function each -->
   <xsl:variable name="restarted" select="$bare-restarted | $objects[@name = //reset/@object]" />
   <xsl:variable name="new-game" select="//state/inputs//reset[not(@*)] | //state/conditions//reset[not(@*)] | //state/timers//reset[not(@*)] | //state//demo | $scenes" />
@@ -39,8 +39,17 @@
   </xsl:template>
 
   <xsl:template match="group//reset[not(@*)]" mode="knows"><xsl:if test="ancestor::map">of one of a map's group</xsl:if></xsl:template>
-  <xsl:template match="action/reset[not(@*)]" mode="knows">by an action</xsl:template>
 
+  <xsl:template match="reset" mode="verb">
+    <xsl:if test="$ones-restarted[group[@many]]">
+// Whether it is one of those.
+template &lt;typename Things&gt;
+bool among(const Thing&amp; thing, const Things&amp; things)
+{
+	return std::any_of(things.begin(), things.end(), [&amp;thing](const Thing&amp; its) { return &amp;its == &amp;thing; });
+}
+</xsl:if>
+  </xsl:template>
   <xsl:template match="reset" mode="statement">
     <xsl:param name="thing" />
     <xsl:choose>
@@ -73,8 +82,38 @@
   <xsl:template match="group[@many]" mode="start-any" priority="1">
     <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
     <xsl:text>&#10;&#9;void Game::start</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; ', $one, ')&#10;&#9;{&#10;')" />
-    <xsl:value-of select="concat('&#9;&#9;', $one, '.position = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
-    <xsl:value-of select="concat('&#9;&#9;', $one, '.velocity = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template><xsl:text>;&#10;&#9;}&#10;</xsl:text>
+    <xsl:value-of select="concat('&#9;&#9;', $one, '.position = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /><xsl:with-param name="thing" select="$one" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
+    <xsl:value-of select="concat('&#9;&#9;', $one, '.velocity = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
+    <xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$one" /></xsl:call-template><xsl:text>&#9;}&#10;</xsl:text>
+  </xsl:template>
+
+  <!-- One of many in groups of a group: as those of its own do. -->
+  <xsl:template match="group[group[@many]]" mode="start-any" priority="2">
+    <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+    <xsl:text>&#10;&#9;void Game::start</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; ', $one, ')&#10;&#9;{&#10;')" />
+    <xsl:for-each select="position | velocity | group[1]/position[not(../../position)] | group[1]/velocity[not(../../velocity)]">
+      <xsl:variable name="part" select="name()" />
+      <xsl:for-each select="ancestor::group[last()]/group">
+        <xsl:variable name="its"><xsl:call-template name="pair"><xsl:with-param name="part" select="$part" /><xsl:with-param name="thing" select="$one" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="before"><xsl:for-each select="preceding-sibling::group"><xsl:text>|</xsl:text><xsl:call-template name="pair"><xsl:with-param name="part" select="$part" /><xsl:with-param name="thing" select="$one" /></xsl:call-template><xsl:text>|</xsl:text></xsl:for-each></xsl:variable>
+        <xsl:if test="not(contains($before, concat('|', $its, '|')))">
+          <xsl:text>&#9;&#9;</xsl:text>
+          <xsl:if test="preceding-sibling::group"><xsl:value-of select="concat('if (among(', $one, ', ')" /><xsl:apply-templates select="." mode="field" /><xsl:text>)) { </xsl:text></xsl:if>
+          <xsl:value-of select="concat($one, '.', $part, ' = ', $its, ';')" /><xsl:if test="preceding-sibling::group"> }</xsl:if><xsl:text>&#10;</xsl:text>
+        </xsl:if>
+      </xsl:for-each>
+    </xsl:for-each>
+    <xsl:if test="not(velocity or group/velocity)"><xsl:value-of select="concat('&#9;&#9;', $one, '.velocity = {};&#10;')" /></xsl:if>
+    <xsl:for-each select="group[1]"><xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$one" /></xsl:call-template></xsl:for-each>
+    <xsl:text>&#9;}&#10;</xsl:text>
+  </xsl:template>
+
+  <!-- its speed and its heading -->
+  <xsl:template match="member" mode="going-again">
+    <xsl:param name="one" />
+    <xsl:param name="in" />
+    <xsl:value-of select="$in" /><xsl:apply-templates select="." mode="speed-again"><xsl:with-param name="field" select="$one" /></xsl:apply-templates>
+    <xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$one" /><xsl:with-param name="indent" select="concat($in, '&#9;&#9;')" /></xsl:call-template>
   </xsl:template>
 
   <!-- One of a group started again: each member's own place, and what they
@@ -83,21 +122,22 @@
     <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
     <xsl:text>&#10;&#9;void Game::start</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; ', $one, ')&#10;&#9;{&#10;')" />
     <xsl:variable name="members" select="descendant::member" />
-    <xsl:variable name="speed"><xsl:apply-templates select="$members[1]" mode="speed-again"><xsl:with-param name="field" select="string($one)" /></xsl:apply-templates></xsl:variable>
+    <xsl:variable name="speed"><xsl:apply-templates select="$members[1]" mode="going-again"><xsl:with-param name="one" select="string($one)" /></xsl:apply-templates></xsl:variable>
     <xsl:variable name="others">
       <xsl:for-each select="$members">
-        <xsl:variable name="its"><xsl:apply-templates select="." mode="speed-again"><xsl:with-param name="field" select="string($one)" /></xsl:apply-templates></xsl:variable>
+        <xsl:variable name="its"><xsl:apply-templates select="." mode="going-again"><xsl:with-param name="one" select="string($one)" /></xsl:apply-templates></xsl:variable>
         <xsl:if test="string($its) != string($speed)">yes</xsl:if>
       </xsl:for-each>
     </xsl:variable>
     <xsl:for-each select="$members">
       <xsl:variable name="place"><xsl:apply-templates select="." mode="put-in-place"><xsl:with-param name="field" select="string($one)" /></xsl:apply-templates></xsl:variable>
-      <xsl:value-of select="concat('&#9;&#9;if (&amp;', $one, ' == &amp;')" /><xsl:apply-templates select="." mode="field" />
+      <xsl:if test="$members[2]"><xsl:value-of select="concat('&#9;&#9;if (&amp;', $one, ' == &amp;')" /><xsl:apply-templates select="." mode="field" /></xsl:if>
       <xsl:choose>
+        <xsl:when test="not($members[2])"><xsl:value-of select="$place" /></xsl:when>
         <xsl:when test="$others = ''"><xsl:value-of select="concat(') { ', normalize-space($place), ' }&#10;')" /></xsl:when>
         <xsl:otherwise>
-          <xsl:value-of select="concat(')&#10;&#9;&#9;{&#10;&#9;', $place, '&#9;')" />
-          <xsl:apply-templates select="." mode="speed-again"><xsl:with-param name="field" select="string($one)" /></xsl:apply-templates>
+          <xsl:value-of select="concat(')&#10;&#9;&#9;{&#10;&#9;', $place)" />
+          <xsl:apply-templates select="." mode="going-again"><xsl:with-param name="one" select="string($one)" /><xsl:with-param name="in" select="'&#9;'" /></xsl:apply-templates>
           <xsl:text>&#9;&#9;}&#10;</xsl:text>
         </xsl:otherwise>
       </xsl:choose>

@@ -64,7 +64,7 @@ int remaining(const Things&amp; things)
   </xsl:template>
   <xsl:template name="how-many-remain">
     <xsl:choose>
-      <xsl:when test="columns | rows | @copies"><xsl:text>remaining(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>)</xsl:text></xsl:when>
+      <xsl:when test="columns | rows | @copies"><xsl:text>remaining(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>)</xsl:text><xsl:if test="@copies"> + remaining(<xsl:apply-templates select="." mode="coming" />)</xsl:if></xsl:when>
       <xsl:otherwise>
         <xsl:for-each select="self::object | member"><xsl:if test="position() &gt; 1"> + </xsl:if><xsl:text>(</xsl:text><xsl:apply-templates select="." mode="field" />.visible ? 1 : 0)</xsl:for-each>
       </xsl:otherwise>

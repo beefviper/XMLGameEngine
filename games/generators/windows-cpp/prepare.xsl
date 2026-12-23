@@ -7,8 +7,10 @@
 <!-- Run on the game before generate.xsl: what a thing takes from around it is
      written out where it is (../words/prepare.xsl). Then a group whose members
      are all alike, though they have names, is also only counted when no rule names
-     one (many="8"); and what is counted is an array of so many, as rows of things
-     are: it has <columns>8</columns>.
+     one (many="8"). Nor do those that only start each at a place or a speed of
+     their own: that is a <start> each. And what is counted is an array of so many, as rows of things
+     are: it has <columns>8</columns>. Rows that do more than stand there are
+     counted so too, and are placed="rows": each starts at its place among them.
 
      A thing whose picture is another in each scene shows the scene's:
      <bitmap scene="raiders" />, and each scene has <look name="raiders"><bitmap>. -->
@@ -27,6 +29,51 @@
   <xsl:template match="@* | node()" mode="alike">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="alike" /></xsl:copy>
   </xsl:template>
+  <!-- What is drawn with lines is a picture like those in rows, <bitmap><line>...</line></bitmap>:
+       as big as they reach, and with a heading, as the square they turn in. -->
+  <xsl:template match="objects//drawing[@from] | pictures/drawing[line]" mode="animated">
+    <bitmap><xsl:copy-of select="@* | node()" /></bitmap>
+  </xsl:template>
+  <xsl:template match="objects//sprite[line]" mode="animated">
+    <sprite><xsl:copy-of select="@*" /><bitmap><xsl:copy-of select="node()" /></bitmap></sprite>
+  </xsl:template>
+  <xsl:template match="bitmap[line or /game/pictures/bitmap[line]/@name = @from]" mode="size" priority="1">
+    <xsl:variable name="lines" select="line | /game/pictures/bitmap[@name = current()/@from]/line" />
+    <xsl:variable name="thick"><xsl:call-template name="thickest"><xsl:with-param name="lines" select="$lines" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="ends">
+      <xsl:for-each select="$lines/from | $lines/to"><xsl:variable name="its" select="sum(../thickness) + not(../thickness)" /><end x="{x}" y="{y}" right="{round(x) + $its}" bottom="{round(y) + $its}" /></xsl:for-each>
+    </xsl:variable>
+    <xsl:variable name="end" select="exsl:node-set($ends)/end" />
+    <xsl:choose>
+      <xsl:when test="parent::sprite/../heading">
+        <xsl:variable name="across"><xsl:call-template name="outermost"><xsl:with-param name="numbers" select="$end/@x" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="down"><xsl:call-template name="outermost"><xsl:with-param name="numbers" select="$end/@y" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="reaches"><xsl:for-each select="$end"><reach square="{(@x - $across) * (@x - $across) + (@y - $down) * (@y - $down)}" /></xsl:for-each></xsl:variable>
+        <xsl:variable name="far"><xsl:for-each select="exsl:node-set($reaches)/reach"><xsl:sort select="@square" data-type="number" order="descending" /><xsl:if test="position() = 1"><xsl:value-of select="@square" /></xsl:if></xsl:for-each></xsl:variable>
+        <xsl:variable name="reach"><xsl:call-template name="root-above"><xsl:with-param name="square" select="$far" /><xsl:with-param name="from" select="0" /></xsl:call-template></xsl:variable>
+        <width><xsl:value-of select="2 * ($reach + $thick) + 1" /></width><height><xsl:value-of select="2 * ($reach + $thick) + 1" /></height>
+      </xsl:when>
+      <xsl:otherwise>
+        <width><xsl:for-each select="$end"><xsl:sort select="@right" data-type="number" order="descending" /><xsl:if test="position() = 1"><xsl:value-of select="@right" /></xsl:if></xsl:for-each></width>
+        <height><xsl:for-each select="$end"><xsl:sort select="@bottom" data-type="number" order="descending" /><xsl:if test="position() = 1"><xsl:value-of select="@bottom" /></xsl:if></xsl:for-each></height>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="thickest">
+    <xsl:param name="lines" />
+    <xsl:for-each select="$lines"><xsl:sort select="sum(thickness) + not(thickness)" data-type="number" order="descending" /><xsl:if test="position() = 1"><xsl:value-of select="sum(thickness) + not(thickness)" /></xsl:if></xsl:for-each>
+  </xsl:template>
+  <!-- halfway between the least and the most of them -->
+  <xsl:template name="outermost">
+    <xsl:param name="numbers" />
+    <xsl:variable name="ends"><xsl:for-each select="$numbers"><xsl:sort select="." data-type="number" /><xsl:if test="position() = 1 or position() = last()"><end><xsl:value-of select="." /></end></xsl:if></xsl:for-each></xsl:variable>
+    <xsl:value-of select="sum(exsl:node-set($ends)/end) div 2" />
+  </xsl:template>
+  <!-- the square is worked out of the lines, not of how big it is unturned -->
+  <xsl:template match="objects//bitmap[line or @from = /game/pictures/bitmap[line]/@name]" mode="sized" priority="1">
+    <bitmap><xsl:copy-of select="@* | *[not(self::width or self::height)]" /><xsl:apply-templates select="." mode="size" /></bitmap>
+  </xsl:template>
+
   <xsl:key name="named" match="@object | @into | @from" use="." />
   <xsl:key name="named" match="@variable[contains(., '.')] | *[not(*)][contains(., '.')]" use="substring-before(normalize-space(.), '.')" />
 
@@ -71,7 +118,31 @@
       <xsl:apply-templates select="node()[not(self::member)]" mode="alike" />
     </xsl:copy>
   </xsl:template>
-  <xsl:template match="objects//group[@many][not(columns)]" mode="alike">
+  <xsl:key name="one-again" match="reveal" use="@object" />
+  <xsl:template match="objects//group[member[2]][not(member[@name or *[not(self::position or self::velocity)] or .//*[self::centered or self::right or self::bottom or self::self]] or columns or rows or ancestor::map)]
+      [not((. | ancestor::group)/collisions//reset[not(@object)] or key('one-again', @name) or key('one-again', ../@name))]" mode="alike" priority="1">
+    <xsl:copy>
+      <xsl:copy-of select="@*" />
+      <xsl:attribute name="many"><xsl:value-of select="count(member)" /></xsl:attribute>
+      <columns><xsl:value-of select="count(member)" /></columns>
+      <xsl:apply-templates select="node()[not(self::member)]" mode="alike" />
+      <xsl:for-each select="member"><start><xsl:copy-of select="*" /></start></xsl:for-each>
+    </xsl:copy>
+  </xsl:template>
+  <xsl:key name="named-things" match="become[@object] | reveal" use="@object" />
+  <xsl:key name="changed-things" match="inc | dec | set" use="substring-before(@variable, '.')" />
+  <xsl:template match="objects//group[(columns or rows) and not(group or member or @many or @copies or row or ancestor::map)]
+      [string(number((columns | rows)[1])) != 'NaN' and string(number((columns | rows)[last()])) != 'NaN']
+      [sprite[2] or timers or (. | ancestor::group)/actions or (. | ancestor::group)/collisions//*[self::reset[not(@*)] or self::become[not(@object)]] or key('changed-things', @name) or key('named-things', @name)[self::become] or .//random
+        or variables/variable[@name = (current() | ancestor::group)/collisions//*[self::inc or self::dec or self::set]/@variable]]" mode="alike" priority="1">
+    <xsl:copy>
+      <xsl:copy-of select="@*" />
+      <xsl:attribute name="many"><xsl:value-of select="(1 - boolean(columns) + sum(columns)) * (1 - boolean(rows) + sum(rows))" /></xsl:attribute>
+      <xsl:attribute name="placed">rows</xsl:attribute>
+      <xsl:apply-templates select="node()" mode="alike" />
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="objects//group[@many][not(columns or @placed)]" mode="alike">
     <xsl:copy>
       <xsl:copy-of select="@*" />
       <columns><xsl:value-of select="@many" /></columns>

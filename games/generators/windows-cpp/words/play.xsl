@@ -42,6 +42,56 @@
     <xsl:text>);</xsl:text>
   </xsl:template>
 
+  <!-- <loop />: over and over, while a state has it for its <music> or from a <play> to a
+       <silence>. Music that has none is played once, as its state begins. -->
+  <xsl:variable name="loops" select="$sounds[loop]" />
+  <xsl:variable name="loops-played" select="//play[@sound = $loops/@name][not(parent::action)]" />
+  <xsl:template match="sound/loop | state/music | music/@sound | silence | silence/@sound" mode="knows" />
+  <xsl:template match="play[@sound = /game/sounds/sound[loop]/@name]" mode="knows" priority="1">
+    <xsl:choose>
+      <xsl:when test="(ancestor::action and not(parent::action)) or ancestor::input or ancestor::map">of a sound that goes round while a key is held</xsl:when>
+      <xsl:when test="@sound = $followed/@name">of a sound that goes round and follows a thing</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="play[@sound = /game/sounds/sound[loop]/@name]" mode="statement" priority="1">looping.insert(<xsl:call-template name="sound-name"><xsl:with-param name="name" select="@sound" /></xsl:call-template>);</xsl:template>
+  <xsl:template match="silence" mode="statement">looping.erase(<xsl:call-template name="sound-name"><xsl:with-param name="name" select="@sound" /></xsl:call-template>);</xsl:template>
+  <xsl:template match="state" mode="music-again">
+    <xsl:param name="after" select="''" />
+    <xsl:for-each select="music[not(@sound = $loops/@name)]"><xsl:value-of select="$after" />play(<xsl:call-template name="sound-name"><xsl:with-param name="name" select="@sound" /></xsl:call-template>);</xsl:for-each>
+  </xsl:template>
+  <xsl:template name="going-round">
+    <xsl:if test="$loops">
+      <xsl:text>
+	// The sounds that go round and round now.
+	std::set&lt;Sound&gt; Game::goingRound() const
+	{
+</xsl:text>
+      <xsl:text>&#9;&#9;std::set&lt;Sound&gt; sounds</xsl:text><xsl:if test="$loops-played"> = looping</xsl:if><xsl:text>;&#10;</xsl:text>
+      <xsl:for-each select="$states[music/@sound = $loops/@name]">
+        <xsl:text>&#9;&#9;</xsl:text>
+        <xsl:if test="$screens"><xsl:text>if (screen() == </xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>) { </xsl:text></xsl:if>
+        <xsl:text>sounds.insert(</xsl:text><xsl:call-template name="sound-name"><xsl:with-param name="name" select="music/@sound" /></xsl:call-template><xsl:text>);</xsl:text>
+        <xsl:if test="$screens"> }</xsl:if><xsl:text>&#10;</xsl:text>
+      </xsl:for-each>
+      <!-- while a key of an action's is down -->
+      <xsl:for-each select="$held-on/play[@sound = $loops/@name]">
+        <xsl:variable name="play" select="." />
+        <xsl:for-each select="../../..">
+          <xsl:for-each select="self::object | descendant::member | descendant-or-self::group[columns | rows]">
+            <xsl:variable name="thing"><xsl:choose><xsl:when test="self::group"><xsl:apply-templates select="." mode="one" /></xsl:when><xsl:otherwise><xsl:apply-templates select="." mode="field" /></xsl:otherwise></xsl:choose></xsl:variable>
+            <xsl:if test="self::group"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /><xsl:with-param name="end" select="' '" /></xsl:apply-templates><xsl:text>{ </xsl:text></xsl:if>
+            <xsl:if test="not(self::group)"><xsl:text>&#9;&#9;</xsl:text></xsl:if>
+            <xsl:value-of select="concat('if (', $thing, '.')" /><xsl:for-each select="$play/.."><xsl:call-template name="member-name" /></xsl:for-each>
+            <xsl:if test="count(. | $dying) = count($dying)"><xsl:value-of select="concat(' &amp;&amp; ', $thing, '.visible')" /></xsl:if>
+            <xsl:text>) { sounds.insert(</xsl:text><xsl:call-template name="sound-name"><xsl:with-param name="name" select="$play/@sound" /></xsl:call-template><xsl:text>); }</xsl:text>
+            <xsl:if test="self::group"> }</xsl:if><xsl:text>&#10;</xsl:text>
+          </xsl:for-each>
+        </xsl:for-each>
+      </xsl:for-each>
+      <xsl:text>&#9;&#9;return sounds;&#10;&#9;}&#10;</xsl:text>
+    </xsl:if>
+  </xsl:template>
+
   <xsl:template name="sound-types">
     <xsl:if test="$sounds">
       <xsl:text>&#10;&#9;enum class Sound { </xsl:text>
@@ -80,6 +130,7 @@
 	}
 </xsl:when>
     </xsl:choose>
+    <xsl:call-template name="going-round" />
   </xsl:template>
 
   <xsl:template name="sounds-header">
@@ -94,7 +145,7 @@
 #include &lt;SFML/Audio.hpp&gt;
 
 #include &lt;map&gt;
-#include &lt;vector&gt;
+</xsl:text><xsl:if test="$loops">#include &lt;set&gt;&#10;</xsl:if><xsl:text>#include &lt;vector&gt;
 
 class Speaker
 {
@@ -106,7 +157,12 @@ public:
 	// moves the ones that follow a thing to where it is now</xsl:if>
     <xsl:text>.
 	void play(const std::vector&lt;</xsl:text><xsl:call-template name="namespace" />::<xsl:call-template name="heard-type" /><xsl:text>&gt;&amp; heard);
-
+</xsl:text>
+    <xsl:if test="$loops"><xsl:text>
+	// Keeps these going round and round, and no others.
+	void goRound(const std::set&lt;</xsl:text><xsl:call-template name="namespace" /><xsl:text>::Sound&gt;&amp; sounds);
+</xsl:text></xsl:if>
+    <xsl:text>
 private:
 	struct Voice
 	{
@@ -352,6 +408,7 @@ Speaker::Speaker()
         <xsl:otherwise><xsl:apply-templates select="note | rest" mode="note" /></xsl:otherwise>
       </xsl:choose>
       <xsl:text> }));&#10;</xsl:text>
+      <xsl:if test="loop"><xsl:value-of select="concat('&#9;voices.at(', $sound, ').sound.setLooping(true);&#10;')" /></xsl:if>
       <xsl:if test="pan[not(*)]">
         <xsl:value-of select="concat('&#9;voices.at(', $sound, ').sound.setPan(')" />
         <xsl:apply-templates select="pan" mode="value" /><xsl:text>);&#10;</xsl:text>
@@ -379,6 +436,21 @@ void Speaker::play(const std::vector&lt;</xsl:text><xsl:call-template name="name
       <xsl:otherwise>&#9;for (const Sound sound : heard) { voices.at(sound).sound.play(); }&#10;</xsl:otherwise>
     </xsl:choose>
     <xsl:text>}&#10;</xsl:text>
+    <xsl:if test="$loops">
+      <xsl:text>
+void Speaker::goRound(const std::set&lt;Sound&gt;&amp; sounds)
+{
+	for (auto&amp; [sound, voice] : voices)
+	{
+		if (!voice.sound.isLooping()) { continue; }
+		const bool playing = voice.sound.getStatus() == sf::Sound::Status::Playing;
+		if (sounds.contains(sound) == playing) { continue; }
+		if (playing) { voice.sound.stop(); }
+		else { voice.sound.play(); }
+	}
+}
+</xsl:text>
+    </xsl:if>
   </xsl:template>
 
   <!-- { 440, 440, 0.1, Wave::Triangle } -->

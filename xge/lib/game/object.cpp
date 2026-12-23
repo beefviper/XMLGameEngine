@@ -312,7 +312,7 @@ namespace xge
 		}
 	}
 
-	void applyStyles(std::vector<WrittenObject>& objects, const std::vector<WrittenStyle>& styles)
+	void applyStyles(std::vector<WrittenObject>& objects, const std::vector<WrittenStyle>& styles, const std::string& standardFont)
 	{
 		for (WrittenObject& object : objects)
 		{
@@ -358,6 +358,7 @@ namespace xge
 					if (sprite.color.empty()) { sprite.color = style->color; }
 					if (sprite.font.empty()) { sprite.font = style->font; }
 				}
+				if (sprite.font.empty()) { sprite.font = standardFont; }
 				if (sprite.size.kind == WrittenValue::Kind::Expression && sprite.size.text.empty())
 				{
 					throw std::runtime_error("object '" + object.name + "': a <text> needs a <size>, or a style= whose <style> has one");

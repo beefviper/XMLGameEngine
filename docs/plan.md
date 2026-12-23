@@ -64,7 +64,7 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
   - [x] **1. The smallest game (S).** `windows-cpp` writes `volley_min` by its words, and a test builds it and checks what it does (`ctest --test-dir build/generated`, with two more games of the same words). The author has read it: that is the shape.
   - [ ] **2. The words (L, in steps).** A word at a time, the games whose words are all written coming along with them; `web-js` the same pieces in JavaScript. Both have those of `volley` (text, states, sounds, seats, computers by rules, the demo), `snake` (maps of cells, `<go>`, chains, `<spawn>`, `<despawn>`, circles), `brickbat` (groups in groups, rows with their own words, `<die />`, `<remaining>`, the mouse), `cometrun` (pictures written as text and touches by what is drawn, `<wrap />`, rows at a speed of their own, noise) and `cueball` (round things that touch, `<knock>` by `<mass>`, `<drag>`). What each has besides:
     - `web-js`: those of `crates` (pieces, scenes, `<shove />`, `<undo />`) and `embers` (pieces spawned and fired, a thing's own timers, animations that go round) and `coralkeep` (a look a scene, a scene's timers, `<waiting />` and `<reveal>`, `<heading>`, animations shown `<once />`), `skyshield` (`<aim>`, `<chase>`, `<tether>`, things that wait in some scenes), `nightwings` (groups that differ in each scene, `<hitbox>`, places and numbers `update="live"`, a death as an animation), `junkstorm` (the [time left](reference/timers.md#time-left) on a timer, a place and a speed of each scene), `rockfall` (one of some in columns and rows starting over, a touch that asks another thing for an action), `subhunt` and `flaklanes` (`<loop />`, `<music>`, `<silence>`, sounds in parts and with an envelope, what the groups in a group do, a heading set by a key), `wicket`, `burrow`, `sapper` and `shortorder` (maps of tiles, [walking them](reference/maps.md#walking-a-map) flat or upright, `<font>`, `<land />`, timed hops, `<touchable />`, keys held and let go). Left of scenes: single things and maps that differ in more than their look, where they start and whether they wait, and going back to one.
-    - `windows-cpp`: those of `hedgehop` (`<hop>`, `<move>`, groups gone over as one list, sounds with parts and envelopes) and `homefold` (a thing's own timers, `<chase>`, `distance=`, `<untouchable />`, `self` and `others` of a state's condition), `embers` (scenes gone through in one direction, copies, `<fire>`, `<animation>`, `<reverse />`, a pad's stick), and `coralkeep` (a look and timers of each scene, `<waiting />` and `<reveal>`, `<heading>`, `<once />` and `<then>`).
+    - `windows-cpp`: those of `hedgehop` (`<hop>`, `<move>`, groups gone over as one list, sounds with parts and envelopes) and `homefold` (a thing's own timers, `<chase>`, `distance=`, `<untouchable />`, `self` and `others` of a state's condition), `embers` (scenes gone through in one direction, copies, `<fire>`, `<animation>`, `<reverse />`, a pad's stick), and `coralkeep` (a look and timers of each scene, `<waiting />` and `<reveal>`, `<heading>`, `<once />` and `<then>`), and `skyshield` (`<aim>`, `<tether>`, a thing turned as it goes, `<waiting />` in some scenes), `subhunt` and `flaklanes` (`<music>` and sounds that `<loop />`, `<reveal>` of things in rows, a `heading` set by a key), `nightwings` (`<hitbox>`, `update="live"`, `<smallest>` and `<largest>`, a `<collision sprite>` in a collision, groups that differ in each scene), `junkstorm` (what is left of a named timer, an object that is only its timers), `rockfall` (rows of things that each fall, change or start again on their own), `tankduel` (`<thrust>`, `<turn>`, `<acceleration>`, a sound that goes round while a key is held), `lilyrun` (`<ride>`, `unless=`, `<reset>` by an action), `sunwell` (pictures drawn with `<line>`s, `<pull>`, collisions that start `<off />`).
   - [ ] **3. The rest (M).** What still cannot be written out is written down here.
 - **Check:** each written game built with zero warnings and checked by a test; the stylesheets stay a file per word.
 
@@ -82,7 +82,7 @@ Whole areas that nothing in this plan covered, found by reading the plan and the
 |---|---|---|---|
 | [P1](#p1-a-games-tests-written-in-xml) | A game's tests written in XML, not C++ | L | first: it can also check what W1 writes |
 | [P2](#p2-a-playtest-report) | The computer plays a game many times and reports what never happened | M | next |
-| [P3](#p3-a-game-in-its-own-folder-and-a-download) | A game with its own pictures in any folder, and programs to download | M | before 1.0 |
+| [P3](#p3-a-download) | Programs to download (a game in one `.xge` file is [built](designs/55-packages.md)) | S | before 1.0 |
 | [P4](#p4-a-front-page-for-the-games) | A page to pick a game from | M | with P3 |
 | [P5](#p5-the-players-own-settings) | Keys, volume and flashing set by the player, for every game | M | before the words freeze |
 | [P6](#p6-drawing-and-placing-in-xgegui) | Pictures, maps and places edited by hand in `xgegui` | L, in steps | after 1.0 |
@@ -104,14 +104,12 @@ Whole areas that nothing in this plan covered, found by reading the plan and the
 - **Check:** a game with a rule nothing can set off is told so; the 80 games are run once and what is found is fixed or written down.
 - **Limits.** Looking ahead is slow (a demo's thirty seconds takes minutes in a Debug build), so this is a tool run by hand, not part of `ctest`. "Never happened in 20 games" is a hint, not proof.
 
-### P3. A game in its own folder, and a download
+### P3. A download
 
-- **Why.** Two things stop anyone but a builder of this repository.
-  - A game's pictures and sounds are found from the games folder, which the programs make their working directory. A game kept in a folder of its own cannot have its own `assets/` beside it.
-  - [V7](#v7-the-release) ends in a tag, so playing means having CMake, a compiler and the libraries. Nothing makes a package, and the build puts no library's licence beside the programs.
-- **First step.** An asset is looked for beside the game first, then in the games folder; `saves/` stays where it is. Then a CMake target that zips `output/Release` with the games and every library's licence.
-- **Check:** a test plays a game with its own picture from a scratch folder; the author unzips the package on a Windows machine with no Visual Studio, and it plays.
-- **To settle:** Windows only at first (suggested); whether `xgegui` with Qt is in it; whether a game from a stranger may name files outside its folder.
+- **Why.** A game can be given to somebody in one file ([packed games](reference/programs.md#packed-games)), but not the engine that plays it: [V7](#v7-the-release) ends in a tag, so playing means having CMake, a compiler and the libraries.
+- **First step.** A CMake target that zips `output/Release` with the games and every library's licence. The build leaves out Microsoft's C++ runtime (`windeployqt --no-compiler-runtime`), so that has to go in too.
+- **Check:** the author unzips it on a Windows machine with no Visual Studio, and it plays.
+- **To settle:** Windows only at first (suggested); whether `xgegui` with Qt is in it.
 
 ### P4. A front page for the games
 
@@ -202,6 +200,8 @@ Not ordered and not decided. Each item points at the design file that holds the 
 - **Memory that only grows a little:** Ravine's turned bitmaps, kept a degree at a time (about 33 MB after half a minute); a window's textures of pictures the game has let go of; the objects as written, kept for as long as the game is.
 - **Controllers** (the author's idea): [seats](reference/input.md#seats) are built; a person or the computer plays each. Left: a demo driving the step itself (see Demos above).
 - **xgegui's File tab:** the Live tab's own editors could go once File covers them.
+- **The schema inside the programs:** the engine reads `games/xgedef.xsd` from the disk and loads no game without it. Built into the programs as well, it could be used, or written out again, when the file is gone.
+- **Packed games** ([packages](designs/55-packages.md)): a Pack item in `xgegui`'s File menu; two games of one file name share one file in `saves/`, packed or not.
 - **xgegui's Qt window on Windows** (the author): slow and uneven on some games, docked more than popped out, while SFML2 and SDL2 play them smoothly. xgegui now shows step, draw and paint times under the frame rate: the author's Windows numbers say where it goes.
 
 ## Waiting for a look on Windows
@@ -214,6 +214,7 @@ What only eyes, ears or MSVC can check. Whoever lands a change that needs one ad
 - **Cannon Hill and Putt Park:** a cannon sits still on its hill (it rests within a quarter pixel) and drops into a crater dug under it; the computer (title 1) lands near you in still air and misses by the wind; Putt Park's cup feels fair, a firm putt running across it.
 - **Klondike, Gin and Spades:** draw one shows one card and draw three three, U takes back a whole move, the automatic finish is easy to follow; a knock in Gin counts the cards laid off; a Spades computer that bids nil keeps out of tricks.
 - **Computer pacing:** Five Dice's computer (a 0.8 s beat between keys, 0.25 s down the card) and Hold'em's (0.9 s) feel like a person playing.
+- **Packed games:** a `.xge` from `output/<config>/packages/` plays with `xgecli` and opens in `xgegui` (File > Open Game lists them, the File tab's Unpack and Edit makes a folder beside it and opens that), sounds and all; Windows' own zip folder opens one renamed to `.zip`.
 - **What xgecli prints** in place of the whole game: the libraries, the loading steps, and the play once its window is closed, on MSVC and in the Windows console.
 - **F11 on each window library:** the whole screen and back, the game fitted with bars, the mouse still right, on SFML, SDL2, raylib, OpenGL, Vulkan, the four Direct3Ds (Win32's part written blind), and xgegui. Under Xvfb only SFML could be seen to change.
 - **Games new since mid December:** Belfry, Burrow, Corner Hop, Crosswise, Crownfall, Fenceline, Foxfold, Hailword, Homefold, Millward, Mowline, Ravine, Sapper, Short Order, Starleap, Sunwell, Tin Row, Tumblers and Wicket play well and read well; so do Three Keys' magpie and marsh, Quadfall's hold and landing mark, Bead Drop's chains and Swarm Dive's looping queens.

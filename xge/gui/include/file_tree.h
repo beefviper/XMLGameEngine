@@ -19,6 +19,7 @@
 #include <vector>
 
 class QLabel;
+class QPushButton;
 class QTreeWidget;
 class QPoint;
 class QTreeWidgetItem;
@@ -66,14 +67,18 @@ namespace xge
 		void edited();
 		// Unsaved, undo or redo may have changed.
 		void stateChanged();
+		// The button under a packed game was pressed.
+		void unpackAsked();
 
 	private:
 		QLabel* message;
+		QPushButton* unpackButton;
 		QTreeWidget* tree;
 		XmlText written;
 		SchemaGuide guide;
 		bool guided = false;
 		QString openFile;
+		bool packed = false;   // the file is a package: shown, and not to be edited
 
 		// Every text the file has had since it was read, and where in that
 		// list it is now and was last saved.
@@ -86,6 +91,7 @@ namespace xge
 		void addElement(QTreeWidgetItem* parent, std::size_t index, SchemaPlace place, bool listed);
 		void addComment(QTreeWidgetItem* parent, std::size_t index);
 		void showProblem(const QString& problem);
+		void showPackedNote();
 
 		// A row's new value written into the text: `row` says what the row
 		// is, `node` the node it edits, `attribute` the attribute if any.

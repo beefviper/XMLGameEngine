@@ -12,7 +12,7 @@
     <xsl:choose>
       <xsl:when test="@who and count(.. | $picking) = count($picking) and contains(' x y velocity.x velocity.y ', concat(' ', @variable, ' '))" />
       <xsl:when test="@who and @who != 'self'">of <xsl:value-of select="@who" /></xsl:when>
-      <xsl:when test="@who and contains(' x y velocity.x velocity.y ', concat(' ', @variable, ' '))" />
+      <xsl:when test="@who and contains(' x y velocity.x velocity.y heading ', concat(' ', @variable, ' '))" />
       <xsl:when test="$objects[starts-with(current()/@variable, concat(@name, '.'))]" />
       <xsl:when test="(ancestor::collision or ancestor::action) and ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable/@name = @variable" />
       <xsl:otherwise>of <xsl:value-of select="@variable" /></xsl:otherwise>

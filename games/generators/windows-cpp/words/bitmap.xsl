@@ -20,9 +20,11 @@
 
   <xsl:key name="picture" match="pictures/bitmap" use="@name" />
   <!-- looks that change a picture the same way are one -->
-  <xsl:key name="picture-made" match="objects//sprite/bitmap[not(@scene)] | look/bitmap" use="concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char)" />
+  <!-- those of lines (line.xsl), and those in rows -->
+  <xsl:variable name="in-rows" select="$bitmaps[row or key('picture', @from)/row]" />
+  <xsl:key name="picture-made" match="objects//sprite/bitmap[not(@scene)] | look/bitmap" use="concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', line[1]/color, ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char)" />
   <xsl:variable name="bitmaps" select="//objects//sprite/bitmap[not(@scene)] | $scenes/scene/look/bitmap | $animated/frame/bitmap" />
-  <xsl:variable name="made-pictures" select="$bitmaps[not(@from) or @style or row or scale or color or flip][generate-id() = generate-id(key('picture-made', concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1]) or parent::frame]" />
+  <xsl:variable name="made-pictures" select="$bitmaps[not(@from) or @style or row or scale or color or flip][generate-id() = generate-id(key('picture-made', concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', line[1]/color, ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1]) or parent::frame]" />
   <xsl:variable name="flips" select="$made-pictures/flip | pictures/bitmap/flip" />
 
   <!-- rocketPicture; gateOpenPicture for one look of the gate -->
@@ -35,7 +37,7 @@
     <xsl:choose>
       <xsl:when test="@from and not(@style or row or scale or color or flip)"><xsl:apply-templates select="key('picture', @from)" mode="called" /></xsl:when>
       <xsl:otherwise>
-        <xsl:for-each select="key('picture-made', concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1]">
+        <xsl:for-each select="key('picture-made', concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', line[1]/color, ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1]">
           <xsl:variable name="name">
             <xsl:value-of select="ancestor::*[self::object or self::member or self::group][1]/@name" />
             <xsl:if test="parent::look"><xsl:value-of select="concat(../@name, ' ', ancestor::scene/@name)" /></xsl:if>
@@ -43,7 +45,7 @@
             <xsl:if test="../../sprite[2]"><xsl:value-of select="concat(' ', ../@name)" /></xsl:if>
           </xsl:variable>
           <xsl:call-template name="camel">
-            <xsl:with-param name="name"><xsl:value-of select="$name" /><xsl:if test="key('picture', $name)[@name = $bitmaps[not(row)]/@from]"> own</xsl:if> picture</xsl:with-param>
+            <xsl:with-param name="name"><xsl:value-of select="$name" /><xsl:if test="key('picture', $name)[@name = $bitmaps[not(row or line)]/@from]"> own</xsl:if> picture</xsl:with-param>
           </xsl:call-template>
         </xsl:for-each>
       </xsl:otherwise>
@@ -63,11 +65,12 @@
 
   <xsl:template name="picture-constants">
     <xsl:if test="$bitmaps">
-      <xsl:text>
+      <xsl:if test="$in-rows"><xsl:text>
 	// The pictures: a letter a square, how many pixels wide and high that is, and
 	// the color of each letter. A dot is clear.
-</xsl:text>
-      <xsl:apply-templates select="pictures/bitmap[@name = $bitmaps[not(row)]/@from]" mode="constant" />
+</xsl:text></xsl:if>
+      <xsl:if test="$drawn-with-lines">&#10;&#9;// The drawings: each line from where to where, how thick, and its color.&#10;</xsl:if>
+      <xsl:apply-templates select="pictures/bitmap[@name = $bitmaps[not(row or line)]/@from]" mode="constant" />
       <xsl:apply-templates select="$made-pictures" mode="constant" />
       <xsl:call-template name="animation-constants" />
     </xsl:if>
@@ -75,6 +78,7 @@
 
   <!-- What a look leaves out is as in the picture it is from, and what neither
        says as in a style. -->
+  <xsl:template match="bitmap[line]" mode="constant" priority="1"><xsl:call-template name="lines-constant" /></xsl:template>
   <xsl:template match="bitmap" mode="constant">
     <xsl:variable name="from" select="self::*[parent::sprite or parent::frame or parent::look]/@from" />
     <xsl:variable name="picture" select="key('picture', $from)" />
@@ -141,15 +145,9 @@
 
   <!-- in verbs.h, before the things that show them -->
   <xsl:template name="picture-type">
-    <xsl:if test="$pixels">
+    <xsl:call-template name="line-type" />
+    <xsl:if test="$pixels and $in-rows">
       <xsl:text>
-// A place on the screen, or in a picture, and how big it is.
-struct Box
-{
-	sf::Vector2f position;
-	sf::Vector2f size;
-};
-
 // The squares drawn in the rows of a picture: a box for each run of them.
 inline std::vector&lt;Box&gt; solidParts(const std::vector&lt;std::string&gt;&amp; rows, float scale)
 {
@@ -169,17 +167,24 @@ inline std::vector&lt;Box&gt; solidParts(const std::vector&lt;std::string&gt;&am
 </xsl:text>
     </xsl:if>
     <xsl:if test="$bitmaps">
-      <xsl:text>
+      <xsl:if test="$in-rows"><xsl:text>
 // A picture in rows of squares, a letter each: how many pixels a square is wide
-// and high, and the color of each letter. A dot is clear.
+// and high, and the color of each letter. A dot is clear.</xsl:text></xsl:if>
+      <xsl:if test="$drawn-with-lines"><xsl:text>
+// A picture of lines</xsl:text><xsl:if test="$in-rows"> has no rows</xsl:if>.</xsl:if>
+      <xsl:text>
 struct Picture
 {
-	std::vector&lt;std::string&gt; rows;
-	float scale;
-	std::map&lt;char, sf::Color&gt; colors;
 </xsl:text>
-      <xsl:if test="$pixels">&#9;std::vector&lt;Box&gt; solid = solidParts(rows, scale);&#10;</xsl:if>
+      <xsl:if test="$in-rows">&#9;std::vector&lt;std::string&gt; rows;&#10;&#9;float scale;&#10;&#9;std::map&lt;char, sf::Color&gt; colors;&#10;</xsl:if>
+      <xsl:if test="$drawn-with-lines">&#9;std::vector&lt;Line&gt; lines<xsl:if test="$in-rows">{}</xsl:if>;&#10;</xsl:if>
+      <xsl:if test="$pixels">&#9;std::vector&lt;Box&gt; solid = <xsl:choose>
+        <xsl:when test="not($drawn-with-lines)">solidParts(rows, scale)</xsl:when>
+        <xsl:when test="not($in-rows)">pixelsOf(lines, sizeOf(lines))</xsl:when>
+        <xsl:otherwise>lines.empty() ? solidParts(rows, scale) : pixelsOf(lines, sizeOf(lines))</xsl:otherwise>
+      </xsl:choose>;&#10;</xsl:if>
       <xsl:text>};&#10;</xsl:text>
+      <xsl:call-template name="picture-size" />
     </xsl:if>
     <xsl:call-template name="animation-type" />
     <xsl:if test="$flips = 'horizontal'">
@@ -208,8 +213,7 @@ inline std::vector&lt;std::string&gt; upsideDown(std::vector&lt;std::string&gt; 
 inline void show(Thing&amp; thing, const Picture&amp; picture)
 {
 	thing.picture = &amp;picture;
-	thing.size = sf::Vector2f(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) * picture.scale;
-</xsl:text>
+&#9;thing.size = </xsl:text><xsl:choose><xsl:when test="$drawn-with-lines or $turned-pixels">sizeOf(picture)</xsl:when><xsl:otherwise>sf::Vector2f(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) * picture.scale</xsl:otherwise></xsl:choose><xsl:text>;&#10;</xsl:text>
       <xsl:if test="$moving-looks">&#9;thing.animation = nullptr;&#10;&#9;thing.at = 0;&#10;&#9;thing.shownFor = 0;&#10;</xsl:if>
       <xsl:text>}
 </xsl:text>
@@ -217,9 +221,9 @@ inline void show(Thing&amp; thing, const Picture&amp; picture)
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="bitmap" mode="window-prototype"><xsl:if test="$bitmaps">const sf::Texture&amp; painted(const Picture&amp; picture);&#10;</xsl:if></xsl:template>
+  <xsl:template match="bitmap" mode="window-prototype"><xsl:if test="$in-rows">const sf::Texture&amp; painted(const Picture&amp; picture);&#10;</xsl:if></xsl:template>
   <xsl:template match="bitmap" mode="window">
-    <xsl:if test="$bitmaps">
+    <xsl:if test="$in-rows">
       <xsl:text>
 // A picture painted square by square, once: from then on it is drawn whole.
 const sf::Texture&amp; painted(const Picture&amp; picture)

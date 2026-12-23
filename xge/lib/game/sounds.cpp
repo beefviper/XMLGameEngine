@@ -63,14 +63,17 @@ namespace xge
 		return looped;
 	}
 
-	std::set<std::string> Sounds::playing(void) const
+	const std::string* Sounds::music(void) const
 	{
-		std::set<std::string> on = looped;
-		if (game.hasState() && !game.getCurrentState().music.empty() && loops(game.getCurrentState().music))
-		{
-			on.insert(game.getCurrentState().music);
-		}
-		return on;
+		if (!game.hasState()) { return nullptr; }
+		const std::string& name = game.getCurrentState().music;
+		return !name.empty() && loops(name) ? &name : nullptr;
+	}
+
+	bool Sounds::playing(const std::string& name) const
+	{
+		const std::string* const tune = music();
+		return looped.contains(name) || (tune && *tune == name);
 	}
 
 	void Sounds::silence(Name name)

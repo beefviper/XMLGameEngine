@@ -335,6 +335,27 @@ TEST_CASE("dotsandboxes.xml: made to give boxes away, the computer gives the sho
 	CHECK(corner == 1);
 }
 
+TEST_CASE("dotsandboxes.xml: many boxes ready at once are not thought about in every order", "[dotsandboxes][think]")
+{
+	Dots board;
+	// Every row of boxes with only three lines left to draw, each of them
+	// closing the one or two boxes beside it: fifteen in all.
+	for (int row = 1; row <= 11; ++row)
+	{
+		for (int column = 1; column <= 11; ++column)
+		{
+			if ((row + column) % 2 == 0 || column == 3 || column == 7 || column == 11) { continue; }
+			board.draw(column, row);
+		}
+	}
+	REQUIRE(board.score("red") + board.score("blue") == 0.0f);
+	board.game.seatPeople(1);
+	board.game.players().passPlayersTo("playing.players", 2);
+	for (int i = 0; i < 6000 && board.state() == "playing"; ++i) { board.frames(1); }
+	CHECK(board.state() == "over");
+	CHECK(board.score("blue") == 25.0f);
+}
+
 TEST_CASE("dotsandboxes.xml: a whole game against the computer comes to an end", "[.long][dotsandboxes][think]")
 {
 	Dots board(true);

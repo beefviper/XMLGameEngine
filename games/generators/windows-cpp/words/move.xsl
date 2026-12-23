@@ -26,7 +26,7 @@
   </xsl:template>
 
   <!-- void dotStop(); void paddleServe(Paddle& paddle); -->
-  <xsl:variable name="doing" select="$kinds/actions/action[*[not(self::move or self::track)]]" />
+  <xsl:variable name="doing" select="($kinds | $outer-groups)/actions/action[*[not(self::move or self::track or self::thrust or self::turn or self::play[@sound = $loops/@name])]]" />
   <xsl:template name="action-head">
     <xsl:variable name="does" select="@name" />
     <xsl:for-each select="../..">
@@ -43,7 +43,7 @@
     <xsl:for-each select="$doing">
       <xsl:text>&#10;&#9;void Game::</xsl:text><xsl:call-template name="action-head" /><xsl:text>&#10;&#9;{&#10;</xsl:text>
       <xsl:call-template name="when">
-        <xsl:with-param name="test" select="''" /><xsl:with-param name="commands" select="*[not(self::move)]" />
+        <xsl:with-param name="test" select="''" /><xsl:with-param name="commands" select="*[not(self::move or self::thrust or self::turn or self::play[@sound = $loops/@name])]" />
         <xsl:with-param name="thing"><xsl:apply-templates select="../.." mode="one" /></xsl:with-param>
       </xsl:call-template>
       <xsl:text>&#9;}&#10;</xsl:text>

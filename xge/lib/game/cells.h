@@ -9,7 +9,9 @@
 #include "game/name.h"
 #include "game/object.h"
 
+#include <array>
 #include <optional>
+#include <span>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -23,10 +25,10 @@ namespace xge
 	// The cells beside one, as steps across and down: on a hex map the six
 	// (two in its row, its own column and the next above, its own and the
 	// one before below), else the eight, or with `straight` the four.
-	std::vector<std::pair<int, int>> besideCells(bool hex, bool straight);
+	std::span<const std::pair<int, int>> besideCells(bool hex, bool straight);
 	// The ways a line runs, each once: across, down and the slants (on a hex
 	// map its three; `straight`: across and down only).
-	std::vector<std::pair<int, int>> lineWays(bool hex, bool straight);
+	std::span<const std::pair<int, int>> lineWays(bool hex, bool straight);
 	class CommandExecutor;
 
 	// Maps with <cells /> and the board games on them (game/cells.cpp). Their
@@ -254,12 +256,30 @@ namespace xge
 			CellMaps& maps;
 			bool first;  // the outermost guard lets go
 			explicit CellsStill(CellMaps& owner) : maps(owner), first(!owner.heldCells.on) { maps.heldCells.on = true; }
-			~CellsStill() { if (first) { maps.heldCells = {}; } }
+			~CellsStill() { if (first) { maps.heldCells.on = false; maps.heldCells.maps.clear(); } }
 			CellsStill(const CellsStill&) = delete;
 			CellsStill& operator=(const CellsStill&) = delete;
 		};
 		HeldCells heldCells;
 		// How many steps a route's turn can use, by the board and the steps.
 		std::unordered_map<std::string, int> routeMemo;
+
+		// Lists made anew each time they are used, kept for their room.
+		// Where each piece stands: its map's corner and tile, and its cell,
+		// so a map laid in the same place finds it (countCovered).
+		using Spot = std::array<int, 6>;
+		std::vector<Spot> pieceSpots;
+		// A route's cells by their place on the map (routeMoves).
+		std::vector<std::pair<long long, int>> routeIndex;
+		struct Stacked
+		{
+			Name map;
+			int column{};
+			int row{};
+			float fromBase{};
+			std::size_t order{};
+			Object* piece{ nullptr };
+		};
+		std::vector<Stacked> stacked;
 	};
 }

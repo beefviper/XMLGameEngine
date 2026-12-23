@@ -726,7 +726,7 @@ namespace xge
 		for (const auto& [variable, value] : written.variable)
 		{
 			const std::string name = written.name + "." + variable;
-			if (objectVariables.emplace(name, 0.0f).second) { bind(name, objectVariables[name]); }
+			if (const auto [at, added] = objectVariables.try_emplace(name, 0.0f); added) { bind(name, at->second); }
 		}
 		const std::string owner = Calc::nameOf(written.name) + ".";
 		for (const std::string& part : livePartNames())

@@ -4,6 +4,8 @@
 // date: Nov 8, 2026
 
 #include "picture/image.h"
+
+#include "engine/package.h"
 #include "picture/svg.h"
 
 #include <plutovg.h>
@@ -14,6 +16,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <optional>
 #include <stdexcept>
 #include <string>
 
@@ -27,6 +30,13 @@ namespace xge
 			std::string end = path.substr(path.size() - 4);
 			std::transform(end.begin(), end.end(), end.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 			return end == ".svg";
+		}
+
+		// The picture in a file; null when there is none that can be read.
+		plutovg_surface_t* openImage(const std::string& path)
+		{
+			const std::optional<std::string> bytes = wholeFile(path);
+			return bytes ? plutovg_surface_load_from_image_data(bytes->data(), static_cast<int>(bytes->size())) : nullptr;
 		}
 
 		// `from`'s part made toWidth by toHeight, each new pixel the average
@@ -93,7 +103,7 @@ namespace xge
 			picture->size = svgSize(sheet.path);
 			return;
 		}
-		picture->surface = plutovg_surface_load_from_image_file(sheet.path.c_str());
+		picture->surface = openImage(sheet.path);
 		if (picture->surface == nullptr) { throw std::runtime_error("could not read the picture " + sheet.path + " (missing, or not a picture file)"); }
 		picture->size = { 0.0f, 0.0f, static_cast<float>(plutovg_surface_get_width(picture->surface)), static_cast<float>(plutovg_surface_get_height(picture->surface)) };
 	}
@@ -182,7 +192,7 @@ namespace xge
 
 	Bitmap readPictureFile(const std::string& path)
 	{
-		plutovg_surface_t* surface = plutovg_surface_load_from_image_file(path.c_str());
+		plutovg_surface_t* surface = openImage(path);
 		if (surface == nullptr) { throw std::runtime_error("could not read the picture " + path + " (missing, or not a picture file)"); }
 		const int width = plutovg_surface_get_width(surface);
 		const int height = plutovg_surface_get_height(surface);

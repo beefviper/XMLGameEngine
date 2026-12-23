@@ -20,6 +20,7 @@
 
 #include "game/think.h"
 #include "game/cells.h"
+#include "game/few.h"
 #include "game/game.h"
 #include "game/random.h"
 
@@ -31,6 +32,7 @@
 #include <limits>
 #include <map>
 #include <optional>
+#include <span>
 #include <thread>
 #include <unordered_map>
 #include <tuple>
@@ -84,8 +86,8 @@ namespace xge
 		struct Move
 		{
 			std::size_t piece{};
-			std::vector<std::pair<int, int>> cells;
-			std::vector<std::size_t> taken;
+			Few<std::pair<int, int>, 3> cells;
+			Few<std::size_t, 2> taken;
 			std::size_t look{};
 			bool put{ false };
 			int side{ 0 };
@@ -305,7 +307,8 @@ namespace xge
 			{
 				const int none = columns * rows;
 				std::vector<int> best(static_cast<std::size_t>(columns * rows), none);
-				std::deque<std::pair<int, int>> open;
+				std::vector<std::pair<int, int>> open;       // as near as any left
+				std::vector<std::pair<int, int>> further;    // a step on
 				for (int row = 1; row <= rows; ++row)
 				{
 					for (int column = 1; column <= columns; ++column)
@@ -313,15 +316,15 @@ namespace xge
 						const int step = cost(column, row, side);
 						if (!atEdge(from, column, row) || step < 0) { continue; }
 						best[cell(column, row)] = step;
-						if (step == 0) { open.push_front({ column, row }); }
-						else { open.push_back({ column, row }); }
+						(step == 0 ? open : further).push_back({ column, row });
 					}
 				}
-				const std::vector<std::pair<int, int>> beside = besideCells(hex, true);
-				while (!open.empty())
+				const std::span<const std::pair<int, int>> beside = besideCells(hex, true);
+				while (!open.empty() || !further.empty())
 				{
-					const auto [column, row] = open.front();
-					open.pop_front();
+					if (open.empty()) { open.swap(further); }
+					const auto [column, row] = open.back();
+					open.pop_back();
 					const int here = best[cell(column, row)];
 					for (const auto& [across, down] : beside)
 					{
@@ -333,8 +336,7 @@ namespace xge
 						int& there = best[cell(c, r)];
 						if (here + step >= there) { continue; }
 						there = here + step;
-						if (step == 0) { open.push_front({ c, r }); }
-						else { open.push_back({ c, r }); }
+						(step == 0 ? open : further).push_back({ c, r });
 					}
 				}
 				return best;
@@ -388,7 +390,7 @@ namespace xge
 			{
 				const int none = columns * rows;
 				std::vector<int> far(static_cast<std::size_t>(columns * rows), none);
-				const std::vector<std::pair<int, int>> beside = besideCells(hex, true);
+				const std::span<const std::pair<int, int>> beside = besideCells(hex, true);
 				for (bool changed = true; changed;)
 				{
 					changed = false;
@@ -557,7 +559,7 @@ namespace xge
 				float total = 0.0f;
 				for (const LineRule& rule : lines)
 				{
-					const std::vector<std::pair<int, int>> ways = lineWays(hex, rule.straight);
+					const std::span<const std::pair<int, int>> ways = lineWays(hex, rule.straight);
 					for (int row = 1; row <= rows; ++row)
 					{
 						for (int column = 1; column <= columns; ++column)
@@ -592,6 +594,7 @@ namespace xge
 			{
 				std::vector<const PieceKind*> each = allKinds[side];
 				if (each.empty()) { each.push_back(kinds[side]); }
+				std::vector<std::size_t> line;
 				for (int row = 1; row <= rows; ++row)
 				{
 					for (int column = 1; column <= columns; ++column)
@@ -618,7 +621,7 @@ namespace xge
 							put.kind = kind;
 							put.under = under;
 							put.piece = pieces.size();
-							put.cells.emplace_back(column, row);
+							put.cells.push_back({ column, row });
 							put.look = kind->look;
 							if (set->flanks.empty())
 							{
@@ -633,7 +636,7 @@ namespace xge
 									for (int dx = -1; dx <= 1; ++dx)
 									{
 										if ((dx == 0 && dy == 0) || (flank.straight && dx != 0 && dy != 0)) { continue; }
-										std::vector<std::size_t> line;
+										line.clear();
 										for (int c = column + dx, r = row + dy; onBoard(c, r); c += dx, r += dy)
 										{
 											const int other = at(c, r);
@@ -676,7 +679,7 @@ namespace xge
 			void leaps(std::size_t index, const Move& so, std::vector<Move>& out)
 			{
 				const Object::MoveSet* set = setOf(pieces[index]);
-				if (!set) { return; }
+				if (!set || std::none_of(set->moves.begin(), set->moves.end(), [](const Object::PieceMove& move) { return move.leap; })) { return; }
 				std::vector<std::pair<int, int>> seen{ so.cells.front() };
 				std::vector<Move> open{ so };
 				const int startColumn = pieces[index].column;
@@ -695,10 +698,10 @@ namespace xge
 						if (std::find(seen.begin(), seen.end(), std::pair<int, int>{ toColumn, toRow }) != seen.end()) { continue; }
 						seen.emplace_back(toColumn, toRow);
 						Move on = open[next];
-						on.cells.emplace_back(toColumn, toRow);
+						on.cells.push_back({ toColumn, toRow });
 						open.push_back(on);
 						Move stop = std::move(on);
-						stop.cells.emplace_back(toColumn, toRow);
+						stop.cells.push_back({ toColumn, toRow });
 						out.push_back(std::move(stop));
 					}
 				}
@@ -734,7 +737,7 @@ namespace xge
 						at(toColumn, toRow) = static_cast<int>(index) + 1;
 
 						Move next = so;
-						next.cells.emplace_back(toColumn, toRow);
+						next.cells.push_back({ toColumn, toRow });
 						next.taken.push_back(taken);
 						bool promoted = false;
 						if (set->promoteLook && toRow == set->promoteRow && pieces[index].look != *set->promoteLook)
@@ -781,7 +784,7 @@ namespace xge
 						put.side = side;
 						put.kind = kinds[side];
 						put.look = kinds[side]->look;
-						put.cells.emplace_back(column, row);
+						put.cells.push_back({ column, row });
 						putting.push_back(std::move(put));
 					}
 				}
@@ -816,7 +819,7 @@ namespace xge
 						}
 						if (stepped) { continue; }
 						Move flight = start;
-						flight.cells.emplace_back(column, row);
+						flight.cells.push_back({ column, row });
 						out.push_back(std::move(flight));
 					}
 				}
@@ -884,7 +887,7 @@ namespace xge
 						if (!takeable[i]) { continue; }
 						Move take = move;
 						take.removed = static_cast<int>(i);
-						take.cells.emplace_back(pieces[i].column, pieces[i].row);
+						take.cells.push_back({ pieces[i].column, pieces[i].row });
 						all.push_back(std::move(take));
 						any = true;
 					}
@@ -920,7 +923,7 @@ namespace xge
 					forced = forced || set->forced;
 					Move start;
 					start.piece = i;
-					start.cells.emplace_back(piece.column, piece.row);
+					start.cells.push_back({ piece.column, piece.row });
 					start.look = piece.look;
 					jumps(i, start, jumping);
 					leaps(i, start, taking);
@@ -941,7 +944,7 @@ namespace xge
 							const bool takes = there != 0 && !move.objClass.empty() && pieces[static_cast<std::size_t>(there - 1)].object->objClass == move.objClass.str();
 							if (there != 0 && !takes) { break; }
 							Move step = start;
-							step.cells.emplace_back(column, row);
+							step.cells.push_back({ column, row });
 							if (set->promoteLook && row == set->promoteRow) { step.look = *set->promoteLook; }
 							if (takes)
 							{
@@ -964,7 +967,7 @@ namespace xge
 			struct Undo
 			{
 				Piece before;
-				std::vector<Piece> taken;
+				Few<Piece, 2> taken;
 				std::vector<std::size_t> closed;   // pieces a put <close>d
 				bool supplied{ false };            // a put from the side's supply
 			};
@@ -1250,20 +1253,18 @@ namespace xge
 			// Past the last move looked at, in a game of claims: what is there
 			// to close is closed first (closing keeps the turn), so a box left
 			// ready for the other side is not counted as safe. It may stop
-			// closing (as good as it stands).
+			// closing (as good as it stands). One closing never spoils
+			// another, so they are made in the order found: every order
+			// would come to the same boxes.
 			float settled(int side, float now, float alpha, float beta)
 			{
-				float best = now;
-				for (const Move& move : board.moves(side))
-				{
-					if (!board.closes(move)) { continue; }
-					const Board::Undo undo = board.make(move);
-					const float got = value(side, 0, std::max(alpha, best), beta);
-					board.unmake(move, undo);
-					best = std::max(best, got);
-					if (best >= beta) { break; }
-				}
-				return best;
+				const std::vector<Move> moves = board.moves(side);
+				const auto closing = std::find_if(moves.begin(), moves.end(), [&](const Move& move) { return board.closes(move); });
+				if (closing == moves.end()) { return now; }
+				const Board::Undo undo = board.make(*closing);
+				const float got = value(side, 0, std::max(alpha, now), beta);
+				board.unmake(*closing, undo);
+				return std::max(now, got);
 			}
 
 			// How good it is for `side` to move now, `depth` moves left to
@@ -1610,7 +1611,7 @@ namespace xge
 			}
 			const auto cellsOf = [&](const Move& move)
 			{
-				std::vector<std::pair<int, int>> cells = move.cells;
+				std::vector<std::pair<int, int>> cells(move.cells.begin(), move.cells.end());
 				// A piece that falls is dropped from the picker's own row.
 				if (move.put)
 				{

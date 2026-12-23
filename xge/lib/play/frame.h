@@ -212,6 +212,8 @@ namespace xge
 		const Object* keptFor{ nullptr };
 		std::size_t keptCount{ 0 };
 		bool partnersFound{ false };
+		// A list an object, by its place; the last ones empty when there were
+		// more objects before.
 		std::vector<std::vector<std::size_t>> partnerLists;
 		std::vector<std::vector<char>> pictureLists;
 		// The answers partners finds, by a pair of groups answered alike.

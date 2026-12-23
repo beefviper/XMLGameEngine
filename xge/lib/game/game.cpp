@@ -42,7 +42,7 @@ namespace xge
 		settlePlayers(data);
 		// Then, with every object's name final, its styles, what it
 		// leaves to mean itself, and its centering.
-		applyStyles(data.objects, data.styles);
+		applyStyles(data.objects, data.styles, data.standardFont);
 		markSolid(data.objects);
 		nameGroup(data.objects);
 		nameSelf(data.objects);
@@ -1606,10 +1606,11 @@ namespace xge
 
 	float* Game::expressionSlot(Name owner, Name variable)
 	{
-		// A copy spawned under a new name adds its own.
+		// A copy spawned under a new name adds its own; those found stay
+		// where they are.
 		if (expressionSlotsOf != expr.objectVariables.size())
 		{
-			expressionSlots.clear();
+			std::erase_if(expressionSlots, [](const auto& each) { return each.second == nullptr; });
 			expressionSlotsOf = expr.objectVariables.size();
 		}
 		const auto [at, added] = expressionSlots.try_emplace({ owner, variable }, nullptr);
@@ -2795,9 +2796,10 @@ namespace xge
 		return seatsAnswer(seats->second, playerGroups.seatOnTurn(), true, *this);
 	}
 
-	std::set<KeyCode> Game::computerButtons(std::set<KeyCode>& taps, float seconds)
+	void Game::computerButtons(std::set<KeyCode>& held, std::set<KeyCode>& taps, float seconds)
 	{
-		std::set<KeyCode> held;
+		held.clear();
+		taps.clear();
 		bool thought = false;
 		// A <think> with no class= plays the pieces of the player on its turn.
 		const auto play = [&](const CmdThink& written)
@@ -2873,7 +2875,6 @@ namespace xge
 			thinker.stop();
 			itemHolders.itemTurnBegun = true;
 		}
-		return held;
 	}
 
 	bool Game::checkConditionList(const std::vector<Condition>& conditions)

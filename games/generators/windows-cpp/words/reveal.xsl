@@ -9,8 +9,21 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="waiting" select="$kinds[waiting] | $objects[waiting or parent::group/waiting]" />
+  <xsl:variable name="waiting" select="$kinds[waiting] | $objects[waiting or parent::group/waiting] | ($kinds | $kinds/member)[(. | parent::group)/@name = $scenes/scene/waiting/@object]" />
+  <xsl:template match="scene/waiting | scene/waiting/@object" mode="knows" />
+  <!-- whether it is there from the start: true, false, or in which scenes -->
+  <xsl:template match="object | group | member" mode="there">
+    <xsl:variable name="without" select="$scenes/scene[waiting/@object = (current() | current()/parent::group)/@name]" />
+    <xsl:choose>
+      <xsl:when test="waiting or parent::group/waiting">false</xsl:when>
+      <xsl:when test="$without"><xsl:call-template name="where"><xsl:with-param name="its" select="$scenes/scene[count(. | $without) != count($without)]" /></xsl:call-template></xsl:when>
+      <xsl:otherwise>true</xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
   <xsl:variable name="revealed" select="($kinds | $outer-groups)[@name = //reveal/@object]" />
+
+  <!-- in rows: each back at its own place among them -->
+  <xsl:variable name="grids-revealed" select="$revealed/descendant-or-self::group[columns | rows][not(@many)]" />
 
   <xsl:template match="object/waiting | group/waiting" mode="knows" />
   <xsl:template match="object/ready | group/ready" mode="knows" />
@@ -18,7 +31,7 @@
     <xsl:variable name="what" select="$revealed[@name = current()/@object]" />
     <xsl:choose>
       <xsl:when test="not($what)">of what is in no screen</xsl:when>
-      <xsl:when test="$what/descendant-or-self::group[not(group)][not(@many)]">of a group whose places differ</xsl:when>
+      <xsl:when test="$what/descendant-or-self::group[not(group)][not(@many or columns or rows) or row]">of a group whose things are named, or have rows of their own</xsl:when>
       <xsl:when test="$what[ancestor::map]">of what is in a map</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -79,7 +92,11 @@
     </xsl:for-each>
     <xsl:for-each select="(. | ancestor::group)/timers/timer"><xsl:value-of select="$indent" /><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:for-each>
     <xsl:if test="count(sprite) = 1 and sprite/animation"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:if>
-    <xsl:value-of select="concat($indent, $thing, '.position = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
+    <xsl:value-of select="concat($indent, $thing, '.position = ')" />
+    <xsl:choose>
+      <xsl:when test="(columns or rows) and not(@many)"><xsl:value-of select="concat($thing, '.start')" /></xsl:when>
+      <xsl:otherwise><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose><xsl:text>;&#10;</xsl:text>
     <xsl:value-of select="concat($indent, $thing, '.velocity = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
     <xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
   </xsl:template>

@@ -5,8 +5,10 @@
 
 #include "xml/rapidxml.h"
 
-#include <fstream>
-#include <sstream>
+#include "engine/package.h"
+
+#include <optional>
+#include <utility>
 
 namespace xge
 {
@@ -86,16 +88,14 @@ namespace xge
 
 	bool RapidXmlDocument::load(const std::string& filename)
 	{
-		std::ifstream file(filename, std::ios::binary);
-		if (!file.is_open())
+		std::optional<std::string> text = wholeFile(filename);
+		if (!text)
 		{
 			errorMessage = "Failed to open file: " + filename;
 			return false;
 		}
 
-		std::stringstream buffer;
-		buffer << file.rdbuf();
-		fileContent = buffer.str();
+		fileContent = std::move(*text);
 		lines = lineStarts(fileContent);
 
 		try

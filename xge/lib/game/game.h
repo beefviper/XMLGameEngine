@@ -393,7 +393,7 @@ namespace xge
 		// those a <think> presses once (down and up at once, so a person's
 		// press of the same key straight after is never taken for it held).
 		// `seconds` is the step's, which the computer's pace counts.
-		std::set<KeyCode> computerButtons(std::set<KeyCode>& taps, float seconds);
+		void computerButtons(std::set<KeyCode>& held, std::set<KeyCode>& taps, float seconds);
 
 		void setCurrentState(const int& index);
 		void setCurrentState(Name name);

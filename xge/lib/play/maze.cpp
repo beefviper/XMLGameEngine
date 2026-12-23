@@ -12,7 +12,6 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
-#include <deque>
 #include <optional>
 #include <string>
 
@@ -470,12 +469,13 @@ namespace xge
 				planning = true;
 				const auto at = [this](int c, int r) { return static_cast<std::size_t>(r) * static_cast<std::size_t>(grid.columns) + static_cast<std::size_t>(c); };
 				std::vector<int> steps(static_cast<std::size_t>(grid.columns) * static_cast<std::size_t>(grid.rows), -1);
-				std::deque<std::pair<int, int>> next{ { toColumn, toRow } };
+				std::vector<std::pair<int, int>> reached;
+				reached.reserve(steps.size());
+				reached.emplace_back(toColumn, toRow);
 				steps[at(toColumn, toRow)] = 0;
-				while (!next.empty())
+				for (std::size_t next = 0; next < reached.size(); ++next)
 				{
-					const auto [column, row] = next.front();
-					next.pop_front();
+					const auto [column, row] = reached[next];
 					for (const Direction way : ways)
 					{
 						const Vector2f step = unit(way);
@@ -483,7 +483,7 @@ namespace xge
 						const int r = row - static_cast<int>(step.y);
 						if (!grid.onMap(c, r) || steps[at(c, r)] >= 0 || blocked(c, r) || !canStep(c, r, way)) { continue; }
 						steps[at(c, r)] = steps[at(column, row)] + 1;
-						next.emplace_back(c, r);
+						reached.emplace_back(c, r);
 					}
 				}
 				planning = false;
@@ -526,12 +526,13 @@ namespace xge
 
 		// Out from the target a step at a time: each tile first reached is
 		// as few steps away as it can be.
-		std::deque<std::pair<int, int>> next{ { toColumn, toRow } };
+		std::vector<std::pair<int, int>> reached;
+		reached.reserve(steps.size());
+		reached.emplace_back(toColumn, toRow);
 		steps[at(toColumn, toRow)] = 0;
-		while (!next.empty())
+		for (std::size_t next = 0; next < reached.size(); ++next)
 		{
-			const auto [column, row] = next.front();
-			next.pop_front();
+			const auto [column, row] = reached[next];
 			for (const Direction way : ways)
 			{
 				const Vector2f step = unit(way);
@@ -539,7 +540,7 @@ namespace xge
 				const int r = row + static_cast<int>(step.y);
 				if (c < 0 || r < 0 || c >= columns || r >= rows || steps[at(c, r)] >= 0 || blocked(c, r)) { continue; }
 				steps[at(c, r)] = steps[at(column, row)] + 1;
-				next.emplace_back(c, r);
+				reached.emplace_back(c, r);
 			}
 		}
 		return steps;

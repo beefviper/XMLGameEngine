@@ -131,8 +131,8 @@
         <xsl:if test="@copies"><xsl:value-of select="concat('&#9;&#9;', $field, '.splice(', $field, '.end(), ')" /><xsl:apply-templates select="." mode="coming" /><xsl:text>);&#10;</xsl:text></xsl:if>
       </xsl:for-each>
       <xsl:for-each select="$states[not(shows/show/@state)][(objects/descendant::*[self::object or self::group][sprite or member/sprite][not(ancestor::object)])[1][columns | rows | self::group[parent::map or @copies]]]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>.clear();&#10;</xsl:text></xsl:for-each>
-      <xsl:for-each select="$wholes[.//group/@copies]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>.clear();&#10;</xsl:text></xsl:for-each>
-      <xsl:call-template name="fill-wholes"><xsl:with-param name="its" select="$wholes[.//group/@copies]" /></xsl:call-template>
+      <xsl:for-each select="$listed[.//group/@copies]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>.clear();&#10;</xsl:text></xsl:for-each>
+      <xsl:call-template name="fill-wholes"><xsl:with-param name="its" select="$listed[.//group/@copies]" /></xsl:call-template>
       <xsl:call-template name="fill-lists" />
       <xsl:if test="$comings">&#9;&#9;changed = false;&#10;</xsl:if>
       <xsl:text>&#9;}&#10;</xsl:text>

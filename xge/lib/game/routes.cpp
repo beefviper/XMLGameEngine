@@ -13,7 +13,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <map>
 #include <string>
 #include <tuple>
 #include <unordered_map>
@@ -26,6 +25,13 @@ namespace xge
 	{
 		int whole(float number) noexcept { return static_cast<int>(std::lround(number)); }
 		long long cellKey(int column, int row) noexcept { return static_cast<long long>(column) * 100000 + row; }
+
+		// Whether a cell's stack starts from its far end: the one at the
+		// board's nearer edge.
+		bool fromFarEnd(const Object::MapPlace& map, int column, int row) noexcept
+		{
+			return map.stackAcross ? column > (map.columns + 1) / 2 : row > (map.rows + 1) / 2;
+		}
 
 		// Where things stand along one class's route: its own pieces and
 		// those it hits at each cell of it, and whether something else
@@ -334,8 +340,9 @@ namespace xge
 		const Object::MoveSet* set = moveSetOf(piece);
 		if (!set || set->route.cells.empty()) { return found; }
 		const Object::Route& route = set->route;
-		std::unordered_map<long long, int> indexOf;
-		for (std::size_t i = 0; i < route.cells.size(); ++i) { indexOf.emplace(cellKey(route.cells[i].column, route.cells[i].row), static_cast<int>(i)); }
+		routeIndex.clear();
+		for (std::size_t i = 0; i < route.cells.size(); ++i) { routeIndex.emplace_back(cellKey(route.cells[i].column, route.cells[i].row), static_cast<int>(i)); }
+		std::sort(routeIndex.begin(), routeIndex.end());
 
 		const std::size_t length = route.cells.size();
 		Board board{ std::vector<int>(length), std::vector<int>(length), std::vector<bool>(length) };
@@ -344,8 +351,9 @@ namespace xge
 		const auto count = [&](Object& object)
 		{
 			if (!object.exists || !object.onCells || game.mapOf(object).name != map || game.pieceMoves(object).sets.empty()) { return; }
-			const auto cell = indexOf.find(cellKey(whole(game.place(object).column), whole(game.place(object).row)));
-			if (cell == indexOf.end()) { return; }
+			const long long key = cellKey(whole(game.place(object).column), whole(game.place(object).row));
+			const auto cell = std::lower_bound(routeIndex.begin(), routeIndex.end(), std::pair{ key, 0 });
+			if (cell == routeIndex.end() || cell->first != key) { return; }
 			const auto index = static_cast<std::size_t>(cell->second);
 			if (&object == &piece) { at = cell->second; }
 			if (object.objClass == piece.objClass) { ++board.mine[index]; }
@@ -429,35 +437,39 @@ namespace xge
 
 	void CellMaps::layStacks()
 	{
-		std::map<std::tuple<Name, int, int>, std::vector<Object*>> stacks;
+		stacked.clear();
 		for (Object& object : game.getCurrentObjects())
 		{
 			if (!object.exists || !object.onCells || game.mapOf(object).stack < 2 || !game.isShown(object)) { continue; }
-			stacks[{ game.mapOf(object).name, whole(game.place(object).column), whole(game.place(object).row) }].push_back(&object);
+			const Object::MapPlace& map = game.mapOf(object);
+			const int column = whole(game.place(object).column);
+			const int row = whole(game.place(object).row);
+			const Vector2f corner = map.origin + Vector2f{ static_cast<float>(column - 1) * map.tile.x, static_cast<float>(row - 1) * map.tile.y };
+			const float along = map.stackAcross ? object.position.x - corner.x : object.position.y - corner.y;
+			const float size = map.stackAcross ? object.size.x : object.size.y;
+			const float length = map.stackAcross ? map.tile.x : map.tile.y;
+			stacked.push_back({ map.name, column, row, fromFarEnd(map, column, row) ? length - (along + size) : along, stacked.size(), &object });
 		}
-		for (auto& [where, pieces] : stacks)
+		std::sort(stacked.begin(), stacked.end(), [](const Stacked& a, const Stacked& b)
+			{
+				return std::tie(a.map, a.column, a.row, a.fromBase, a.order) < std::tie(b.map, b.column, b.row, b.fromBase, b.order);
+			});
+		for (auto first = stacked.begin(); first != stacked.end();)
 		{
-			const Object::MapPlace& map = game.mapOf(*pieces.front());
-			const int column = std::get<1>(where);
-			const int row = std::get<2>(where);
+			const int column = first->column;
+			const int row = first->row;
+			const auto last = std::find_if(first, stacked.end(), [&](const Stacked& each) { return each.map != first->map || each.column != column || each.row != row; });
+			const Object::MapPlace& map = game.mapOf(*first->piece);
 			const bool across = map.stackAcross;
-			// From the end of the cell at the board's nearer edge.
-			const bool fromFar = across ? column > (map.columns + 1) / 2 : row > (map.rows + 1) / 2;
+			const bool fromFar = fromFarEnd(map, column, row);
 			const Vector2f corner = map.origin + Vector2f{ static_cast<float>(column - 1) * map.tile.x, static_cast<float>(row - 1) * map.tile.y };
 			const float length = across ? map.tile.x : map.tile.y;
 			const float slot = length / static_cast<float>(map.stack);
-			const auto along = [&](const Object& object) { return across ? object.position.x - corner.x : object.position.y - corner.y; };
-			const auto fromBase = [&](const Object& object)
-			{
-				const float size = across ? object.size.x : object.size.y;
-				return fromFar ? length - (along(object) + size) : along(object);
-			};
-			std::stable_sort(pieces.begin(), pieces.end(), [&](const Object* a, const Object* b) { return fromBase(*a) < fromBase(*b); });
-			const std::size_t count = pieces.size();
+			const auto count = static_cast<std::size_t>(last - first);
 			const float spacing = count <= static_cast<std::size_t>(map.stack) ? slot : (length - slot) / static_cast<float>(count - 1);
-			for (std::size_t i = 0; i < count; ++i)
+			for (std::size_t i = 0; first != last; ++first, ++i)
 			{
-				Object& piece = *pieces[i];
+				Object& piece = *first->piece;
 				const float size = across ? piece.size.x : piece.size.y;
 				const float start = static_cast<float>(i) * spacing + (slot - size) / 2.0f;
 				const float inCell = std::clamp(fromFar ? length - start - size : start, 0.0f, std::max(0.0f, length - size));

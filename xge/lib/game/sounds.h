@@ -48,9 +48,10 @@ namespace xge
 		// is in the list each frame and stops what has left it.
 		const std::set<std::string>& looping(void) const noexcept;
 
-		// The loops that should be playing now: those looping, and the
-		// current state's <music> when it loops. What Engine plays.
-		std::set<std::string> playing(void) const;
+		// The current state's <music> when it loops, else null.
+		const std::string* music(void) const;
+		// Whether that loop should be playing now: looping, or the music.
+		bool playing(const std::string& name) const;
 
 		// <silence sound="..." />: stops a sound, looping or not.
 		void silence(Name name);

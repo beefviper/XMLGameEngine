@@ -129,6 +129,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_cli.cpp"
 	"xge/tests/engine/test_report.cpp"
 	"xge/tests/engine/test_data_folder.cpp"
+	"xge/tests/engine/test_packages.cpp"
 	"xge/tests/engine/test_generate.cpp"
 	"xge/tests/engine/test_web_js.cpp"
 	"xge/tests/engine/test_windows_cpp.cpp"
@@ -362,15 +363,26 @@ set(windows_cpp_games
 	games/descriptions/coralkeep
 	games/descriptions/cueball
 	games/descriptions/embers
+	games/descriptions/flaklanes
 	games/descriptions/hedgehop
 	games/descriptions/homefold
+	games/descriptions/junkstorm
+	games/descriptions/lilyrun
+	games/descriptions/nightwings
+	games/descriptions/rockfall
+	games/descriptions/skyshield
 	games/descriptions/snake
+	games/descriptions/subhunt
+	games/descriptions/sunwell
+	games/descriptions/tankduel
 	games/descriptions/volley
 	games/descriptions/volley_min
 	xge/tests/written/cells
 	xge/tests/written/crossways
 	xge/tests/written/drift
+	xge/tests/written/geese
 	xge/tests/written/hose
+	xge/tests/written/hounds
 	xge/tests/written/marbles
 	xge/tests/written/owls
 	xge/tests/written/rearranged

@@ -5,6 +5,11 @@
 
 #include "xml/tinyxml2.h"
 
+#include "engine/package.h"
+
+#include <optional>
+#include <string>
+
 namespace xge
 {
 	TinyXml2Node::TinyXml2Node(const tinyxml2::XMLElement* tinyElement) noexcept :
@@ -78,7 +83,8 @@ namespace xge
 
 	bool TinyXml2Document::load(const std::string& filename)
 	{
-		const tinyxml2::XMLError error = document.LoadFile(filename.c_str());
+		const std::optional<std::string> text = wholeFile(filename);
+		const tinyxml2::XMLError error = text ? document.Parse(text->data(), text->size()) : document.LoadFile(filename.c_str());
 		if (error != tinyxml2::XML_SUCCESS)
 		{
 			errorMessage = document.ErrorStr();

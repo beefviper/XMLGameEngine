@@ -42,7 +42,8 @@ namespace xge
 
 		// --generate: the target to write the game out for instead of playing
 		// it (a folder in games/generators/), or empty to play it; and -o/--output, the folder
-		// to write it to (empty: <game>-<target> in the working directory).
+		// to write it to (empty: <game>-<target> in the working directory), or
+		// for --pack the folder the packages go in.
 		std::string generate;
 		std::string output;
 
@@ -56,6 +57,10 @@ namespace xge
 
 		// --computer: the computer plays the first seat (Game::letComputerPlay).
 		bool computer = false;
+
+		// --pack: pack each game (`games`) into <game>.xge, in `output` or the
+		// working directory (packGames), and play nothing.
+		bool pack = false;
 
 		// --check: load each game (`games`; none given, every one in
 		// games/descriptions/) as for play, print ok or what is wrong, and
@@ -111,7 +116,8 @@ namespace xge
 	//   --generate <target>    write the game out as a program for that target
 	//                          instead of playing it (no short form: -g is the game;
 	//                          no target yet)
-	//   -o out -oout           the folder --generate writes to
+	//   --pack                 pack the games named into a .xge each (packGames)
+	//   -o out -oout           the folder --generate or --pack writes to
 	//   --output out
 	//   --record               play and write what was played into the game
 	//                          file as its <demo>, for its attract mode
@@ -168,6 +174,12 @@ namespace xge
 	// worked out too), and writes a line each to `out`: "volley.xml: ok", or
 	// "volley.xml: " and what stopped it. Warnings go to std::cerr. Gives back how many failed.
 	int checkGames(const std::vector<std::string>& files, XmlBackend xml, std::ostream& out);
+
+	// Checks each game as checkGames does and, when it loads, packs it into
+	// <game>.xge in `folder` (packGame, load/pack.h), writing to `out` what
+	// went in and each path that was changed, or what stopped it. Gives back
+	// how many failed.
+	int packGames(const std::vector<std::string>& files, const std::filesystem::path& folder, XmlBackend xml, std::ostream& out);
 
 	// --frames: loads the game file (with the library options.xml names, from options.seed if
 	// there is one, playing back options.keys if given), plays options.frames frames with a null window and no
