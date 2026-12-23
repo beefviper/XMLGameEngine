@@ -12,9 +12,14 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="object/collisions/collision/reset[not(@*)]" mode="knows" />
+  <!-- of a group, each member has its own way back -->
+  <xsl:template match="group/collisions/collision/reset[not(@*)]" mode="knows">
+    <xsl:if test="not(../../../member)">of a thing laid out in columns and rows, or of a group that holds groups</xsl:if>
+  </xsl:template>
   <xsl:template match="input/reset[not(@*)] | conditions//condition/reset[not(@*)]" mode="knows" />
   <xsl:template match="collision/reset[@object] | action/reset[@object] | input/reset[@object] | condition/reset[@object] | timer/reset[@object] | reset/@object" mode="knows" />
 
+  <xsl:template match="group/collisions/collision/reset[not(@*)]" mode="do" priority="1"><xsl:param name="it" /><xsl:value-of select="concat($it, '.reset();')" /></xsl:template>
   <xsl:template match="reset" mode="do">
     <xsl:apply-templates select="ancestor::object" mode="start-name" /><xsl:text>();</xsl:text>
   </xsl:template>

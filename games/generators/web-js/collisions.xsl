@@ -15,6 +15,13 @@
   <xsl:template match="collisions/collision" mode="knows" />
   <xsl:template match="collision/@edge | collision/@class | collision/@object" mode="knows" />
 
+  <!-- Met by what is drawn of it, not by all of its square. -->
+  <xsl:template match="collisions/type" mode="knows">
+    <xsl:if test="normalize-space(.) != 'pixel' and normalize-space(.) != 'basic'"><xsl:value-of select="normalize-space(.)" /></xsl:if>
+  </xsl:template>
+  <xsl:variable name="drawn" select="$movable[ancestor-or-self::*[collisions/type][1]/collisions/type = 'pixel']" />
+  <xsl:variable name="by-drawing" select="$touches and $drawn and $bitmaps" />
+
   <xsl:template match="collision[@class and @object]" mode="knows" priority="2">of a class and an object</xsl:template>
 
   <xsl:variable name="touches" select="($movable | $families)/collisions/collision[not(@edge)]" />
@@ -43,6 +50,7 @@
     <xsl:for-each select="$ruled[collisions/collision[not(@edge)]][last()]">
       <xsl:value-of select="$indent" /><xsl:text>touches: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'touches'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:if test="$by-drawing and count(. | $drawn) = count($drawn)"><xsl:value-of select="concat($indent, 'drawn: true,&#10;')" /></xsl:if>
     <xsl:if test="$many and count(. | $movable) = count($movable)">
       <xsl:variable name="names" select="$ruled/collisions/collision[not(@edge)]" />
       <xsl:if test="$names and not($names[not(@class or @object)])">
@@ -140,6 +148,66 @@
   <!-- What a sum goes over when only some of the things take part. -->
   <xsl:variable name="some-still" select="count($kinds[sprite or member/sprite]) != count($moving)" />
   <xsl:variable name="some-apart" select="$touches and $moving[not(collisions)]" />
+
+  <xsl:variable name="meeting">
+    <xsl:choose>
+      <xsl:when test="$by-drawing">touching</xsl:when>
+      <xsl:otherwise>meeting</xsl:otherwise>
+    </xsl:choose>
+  </xsl:variable>
+
+  <!-- Two of which one is met by what is drawn: each solid part of the one
+       swept against each of the other, so that this too is worked out and not
+       felt for in small steps. -->
+  <xsl:template name="touching">
+    <xsl:text>
+// As meeting, but where either is met by what is drawn of it: the first of the
+// solid parts of the one to touch one of the other's. The side is the one it was
+// going towards.
+function touching(thing, other, seconds) {
+  const near = meeting(thing, other, seconds);
+  if (!near || !(thing.drawn || other.drawn)) return near;
+  let first;
+  for (const part of solidParts(thing)) {
+    for (const otherPart of solidParts(other)) {
+      const found = meeting(part, otherPart, seconds);
+      if (found &amp;&amp; (!first || found.time &lt; first.time)) first = found;
+    }
+  }
+  if (!first) return undefined;
+  const speedX = thing.velocityX - other.velocityX;
+  const speedY = thing.velocityY - other.velocityY;
+  const side = Math.abs(speedX) >= Math.abs(speedY)
+    ? (speedX > 0 ? 'right' : 'left')
+    : (speedY > 0 ? 'bottom' : 'top');
+  return { time: first.time, side };
+}
+
+// What is solid of a thing: the runs of drawn squares in the rows of its
+// picture, each a box that goes along with it; with no picture, all of it.
+function solidParts(thing) {
+  const { picture } = </xsl:text>
+    <xsl:if test="//objects//sprite[2]">thing.looks?.[thing.look] ?? </xsl:if>
+    <xsl:text>thing;
+  if (!picture) return [thing];
+  picture.runs ??= runsOf(picture);
+  const { velocityX, velocityY } = thing;
+  return picture.runs.map(({ x, y, width, height }) =>
+    ({ x: thing.x + x, y: thing.y + y, width, height, velocityX, velocityY }));
+}
+
+function runsOf(picture) {
+</xsl:text>
+    <xsl:call-template name="read-rows" />
+    <xsl:text>  return rows.flatMap((row, down) => Array.from(row.matchAll(/[^.]+/g), run => ({
+    x: run.index * scale,
+    y: down * scale,
+    width: run[0].length * scale,
+    height: scale,
+  })));
+}
+</xsl:text>
+  </xsl:template>
 
   <xsl:template name="moving">
     <xsl:variable name="edges" select="($movable | $families)/collisions/collision[@edge]" />
@@ -240,6 +308,7 @@ function shallowest(thing, other) {
   return Object.keys(depths).reduce((best, side) => depths[side] &lt; depths[best] ? side : best);
 }
 </xsl:text>
+      <xsl:if test="$by-drawing"><xsl:call-template name="touching" /></xsl:if>
     </xsl:if>
     <xsl:if test="$edges">
       <xsl:text>
@@ -275,10 +344,10 @@ function firstMeeting(pairs, seconds, met) {
     <xsl:choose>
       <xsl:when test="$edges and $touches">
         <xsl:text>pair.other
-      ? meeting(pair.thing, pair.other, seconds)
+      ? </xsl:text><xsl:value-of select="$meeting" /><xsl:text>(pair.thing, pair.other, seconds)
       : edgeMeeting(pair.thing, pair.side, seconds);</xsl:text>
       </xsl:when>
-      <xsl:when test="$touches">meeting(pair.thing, pair.other, seconds);</xsl:when>
+      <xsl:when test="$touches"><xsl:value-of select="$meeting" />(pair.thing, pair.other, seconds);</xsl:when>
       <xsl:when test="$edges">edgeMeeting(pair.thing, pair.side, seconds);</xsl:when>
       <xsl:otherwise>undefined;</xsl:otherwise>
     </xsl:choose>

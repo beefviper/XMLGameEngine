@@ -12,10 +12,10 @@
 
   <xsl:template match="game/sounds | sounds/sound | sound/@name | sound/@wave | sound/volume | sound/note | note/@pitch | note/@to | note/@wave | sound/rest
       | sound/pan | pan/follow" mode="knows" />
-  <xsl:template match="sound/@wave[. = 'noise'] | note/@wave[. = 'noise']" mode="knows" priority="2">of noise</xsl:template>
   <xsl:template match="collision/play | action/play | input/play | condition/play | timer/play | play/@sound" mode="knows" />
 
   <xsl:variable name="sounds" select="/game/sounds/sound" />
+  <xsl:variable name="hisses" select="boolean($sounds//@wave[. = 'noise'])" />
 
   <xsl:template match="play" mode="do">
     <xsl:param name="it" />
@@ -71,11 +71,25 @@ function playSound(name</xsl:text><xsl:if test="$sounds/pan/follow">, thing</xsl
       <xsl:text>  let at = speakers.currentTime;
   for (const { pitch, to = pitch, seconds, wave = 'square' } of sound.notes) {
     if (pitch) {
-      const tone = speakers.createOscillator();
-      tone.type = wave;
+      const tone = </xsl:text><xsl:if test="$hisses">wave === 'noise' ? hiss(pitch, to, seconds) : </xsl:if><xsl:text>speakers.createOscillator();
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$hisses">
+          <xsl:text>      if (wave !== 'noise') {
+        tone.type = wave;
+        tone.frequency.setValueAtTime(pitch, at);
+        tone.frequency.exponentialRampToValueAtTime(to, at + seconds);
+      }
+</xsl:text>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:text>      tone.type = wave;
       tone.frequency.setValueAtTime(pitch, at);
       tone.frequency.exponentialRampToValueAtTime(to, at + seconds);
-      const loudness = speakers.createGain();
+</xsl:text>
+        </xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>      const loudness = speakers.createGain();
       loudness.gain.setValueAtTime(0, at);
       loudness.gain.linearRampToValueAtTime(sound.volume ?? 0.3, at + 0.002);
       loudness.gain.setValueAtTime(sound.volume ?? 0.3, at + seconds - 0.002);
@@ -89,6 +103,30 @@ function playSound(name</xsl:text><xsl:if test="$sounds/pan/follow">, thing</xsl
   }
 }
 </xsl:text>
+      <xsl:if test="$hisses">
+        <xsl:text>
+// Noise: a height drawn at random twice in each wave, so that a high one hisses
+// and a low one rumbles.
+function hiss(pitch, to, seconds) {
+  const rate = speakers.sampleRate;
+  const buffer = speakers.createBuffer(1, Math.ceil(seconds * rate), rate);
+  const samples = buffer.getChannelData(0);
+  let height = 0;
+  let along = 1;
+  for (let i = 0; i &lt; samples.length; ++i) {
+    if (along >= 1) {
+      along -= 1;
+      height = Math.random() * 2 - 1;
+    }
+    samples[i] = height;
+    along += 2 * pitch * (to / pitch) ** (i / samples.length) / rate;
+  }
+  const noise = speakers.createBufferSource();
+  noise.buffer = buffer;
+  return noise;
+}
+</xsl:text>
+      </xsl:if>
       <xsl:if test="$sounds/pan/follow">
         <xsl:text>
 // A sound that follows is heard where the thing that played it is now.

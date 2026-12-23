@@ -35,6 +35,7 @@
   <xsl:include href="cells.xsl" />
   <xsl:include href="conditions.xsl" />
   <xsl:include href="demo.xsl" />
+  <xsl:include href="pictures.xsl" />
   <xsl:include href="seats.xsl" />
   <xsl:include href="sounds.xsl" />
   <xsl:include href="states.xsl" />
@@ -54,6 +55,7 @@
   <xsl:include href="verbs/spawn.xsl" />
   <xsl:include href="verbs/stick.xsl" />
   <xsl:include href="verbs/track.xsl" />
+  <xsl:include href="verbs/wrap.xsl" />
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />
 

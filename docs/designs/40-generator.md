@@ -1,6 +1,6 @@
 # Generating a program
 
-**Status:** games are written by their words: `windows-cpp` has those of `volley_min` so far, `web-js` those of `volley`, `snake` and `brickbat` ([W1](../plan.md#w1-writing-out-by-the-words)). The four generators before it are retired and kept in git ([the plan](../plan.md#retired)). What `--generate` does for any target: [programs](../reference/programs.md#generating-a-program).
+**Status:** games are written by their words: `windows-cpp` has those of `volley_min` so far, `web-js` those of `volley`, `snake`, `brickbat` and `cometrun` ([W1](../plan.md#w1-writing-out-by-the-words)). The four generators before it are retired and kept in git ([the plan](../plan.md#retired)). What `--generate` does for any target: [programs](../reference/programs.md#generating-a-program).
 
 ## What we looked for
 
@@ -27,7 +27,9 @@ The format was chosen partly so a game could be transformed with XML's own tools
 - **No engine abstractions carried into a written game** just because they came from the engine. But the same verbs, done right, are a good way to write games: writing one out is defining its objects and things, then the verbs as plain code.
 - **A word written out is a small piece of code of its own** (a `walk()` and `hunt()` for `<maze>`, an `if` that kills a tile for `<die>` on a touch), written into a program only when the game uses that word. The objects stay the game's records with the file's names. A game made of words a target knows writes out with no new template.
 - **A target lists what it cannot write and stops.** Nothing is silently approximated. There is no central list: each word's stylesheet says by match pattern where it knows the word, so `<bounce>` can be known at an edge and still be a gap in a touch.
-- **Touches are swept,** as the engine's are: the frame's first touch is found, everything moves to that moment, its rules run, and the rest of the frame follows. An overlap check after the move lets a fast ball through a paddle on a slow frame. It is the game's own function, for two boxes; circles, hitboxes and pixels come when a game needs them.
+- **Touches are swept,** as the engine's are: the frame's first touch is found, everything moves to that moment, its rules run, and the rest of the frame follows. An overlap check after the move lets a fast ball through a paddle on a slow frame. It is the game's own function, for two boxes; circles and hitboxes come when a game needs them.
+- **What is drawn is swept too.** A thing met by its pixels is the boxes of its picture, a run of drawn squares each, and every box of the one is swept against every box of the other. The engine walks half a pixel at a time and asks the middles of the pixels; this is worked out, with no steps, and finds a graze up to a pixel sooner.
+- **A picture is written once,** as rows of letters under the file's name, and painted once as the game runs. A look that changes some of it is that picture with those parts changed.
 - **The game lists its objects once** (`things`, in the order they are drawn), and drawing and moving are a loop over that list: a line an object would make a function as long as the game. Each says whether it is drawn (`visible`, off for `<hidden />`).
 - **The verbs are in a file of their own** (`verbs.h`), so the game's file reads as objects and rules, and a verb's own locals never meet the game's names.
 - **Proved by games made for it.** `xge/tests/written/` holds games of the same words put together another way. They must write out with nothing added, and play as `xgecli` does.

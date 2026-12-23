@@ -20,9 +20,10 @@
   </xsl:template>
   <xsl:template match="hold/@button" mode="knows" />
 
-  <!-- One for the first seat plays only when nobody sits there, and with no
-       <people> somebody always does: it and what it goes by are left out. -->
-  <xsl:variable name="playing" select="$states/computer[//people or not(number(@seat) = 1)]" />
+  <!-- One for the first seat plays only when nobody sits there. Somebody does
+       until a <people> says fewer than 1: where none does, it and what it goes by
+       are left out. -->
+  <xsl:variable name="playing" select="$states/computer[not(number(@seat) = 1) or //people[not(number(.) &gt;= 1)]]" />
   <xsl:template match="computers/computer/strategy | computers/computer/lookahead | computers/computer/manner" mode="knows">
     <xsl:if test="$playing//think[@computer = current()/../@name or @by]">looking ahead</xsl:if>
   </xsl:template>

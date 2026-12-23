@@ -19,6 +19,7 @@ const pen = {
   beginPath() {},
   arc() {},
   fill() {},
+  drawImage() {},
   measureText: words => ({
     actualBoundingBoxLeft: 0,
     actualBoundingBoxRight: words.length * parseInt(pen.font, 10) / 2,
@@ -31,9 +32,15 @@ const pen = {
 class AudioContext {
   currentTime = 0;
   destination = {};
+  sampleRate = 8000;
   createOscillator() { return new Knob(); }
   createGain() { return new Knob(); }
   createStereoPanner() { return new Knob(); }
+  createBufferSource() { return new Knob(); }
+  createBuffer(channels, length) {
+    const samples = new Float32Array(length);
+    return { getChannelData: () => samples };
+  }
 }
 class Knob {
   gain = new Setting();
@@ -78,6 +85,7 @@ function open(file, localStorage = browserStorage()) {
       fonts: { load: () => Promise.resolve() },
       fullscreenElement: null,
       querySelector: () => canvas,
+      createElement: () => ({ getContext: () => pen }),
       exitFullscreen() { page.document.fullscreenElement = null; },
     },
     addEventListener: (type, listener) => { (listeners[type] ??= []).push(listener); },

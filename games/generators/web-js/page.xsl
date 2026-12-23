@@ -45,6 +45,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     </xsl:if>
     <xsl:call-template name="styles" />
     <xsl:call-template name="value-functions" />
+    <xsl:call-template name="pictures" />
     <xsl:call-template name="objects" />
     <xsl:call-template name="sounds" />
     <xsl:call-template name="verbs" />
@@ -93,6 +94,8 @@ canvas.width = windowWidth;
 canvas.height = windowHeight;
 const pen = canvas.getContext('2d');
 </xsl:text>
+    <xsl:if test="$bitmaps"><xsl:text>pen.imageSmoothingEnabled = false;&#10;</xsl:text></xsl:if>
+    <xsl:call-template name="painting" />
     <xsl:call-template name="writing" />
     <xsl:call-template name="drawing" />
     <xsl:call-template name="pointing" />
@@ -166,11 +169,13 @@ function drawThing(thing) {
         <xsl:if test="$hides"><xsl:text>  if (!thing.visible) return;&#10;</xsl:text></xsl:if>
         <xsl:if test="$colored">
           <xsl:text>  const { </xsl:text>
-          <xsl:choose>
-            <xsl:when test="not($texts)">color<xsl:if test="$circles">, round</xsl:if></xsl:when>
-            <xsl:when test="$shapes">color<xsl:if test="$circles">, round</xsl:if>, words, style</xsl:when>
-            <xsl:otherwise>words, style</xsl:otherwise>
-          </xsl:choose>
+          <xsl:variable name="fields">
+            <xsl:if test="$shapes">, color</xsl:if>
+            <xsl:if test="$circles">, round</xsl:if>
+            <xsl:if test="$bitmaps">, picture</xsl:if>
+            <xsl:if test="$texts">, words, style</xsl:if>
+          </xsl:variable>
+          <xsl:value-of select="substring($fields, 3)" />
           <xsl:text> } = </xsl:text>
           <xsl:choose>
             <xsl:when test="//objects//sprite[2]">thing.looks?.[thing.look] ?? thing</xsl:when>
@@ -179,7 +184,7 @@ function drawThing(thing) {
           <xsl:text>;&#10;</xsl:text>
         </xsl:if>
         <xsl:choose>
-          <xsl:when test="$texts and not($shapes)"><xsl:text>  write(thing, words(), style);&#10;</xsl:text></xsl:when>
+          <xsl:when test="$texts and not($shapes or $bitmaps)"><xsl:text>  write(thing, words(), style);&#10;</xsl:text></xsl:when>
           <xsl:otherwise>
             <xsl:if test="$texts">
               <xsl:text>  if (words) {
@@ -188,7 +193,17 @@ function drawThing(thing) {
   }
 </xsl:text>
             </xsl:if>
-            <xsl:if test="$colored"><xsl:text>  pen.fillStyle = color;&#10;</xsl:text></xsl:if>
+            <xsl:choose>
+              <xsl:when test="$bitmaps and $shapes">
+                <xsl:text>  if (picture) {
+    pen.drawImage(picture.painted ??= paint(picture), thing.x, thing.y);
+    return;
+  }
+</xsl:text>
+              </xsl:when>
+              <xsl:when test="$bitmaps"><xsl:text>  pen.drawImage(picture.painted ??= paint(picture), thing.x, thing.y);&#10;</xsl:text></xsl:when>
+            </xsl:choose>
+            <xsl:if test="$colored and $shapes"><xsl:text>  pen.fillStyle = color;&#10;</xsl:text></xsl:if>
             <xsl:if test="$circles">
               <xsl:text>  if (round) {
     pen.beginPath();
@@ -198,7 +213,7 @@ function drawThing(thing) {
   }
 </xsl:text>
             </xsl:if>
-            <xsl:text>  pen.fillRect(thing.x, thing.y, thing.width, thing.height);&#10;</xsl:text>
+            <xsl:if test="$shapes"><xsl:text>  pen.fillRect(thing.x, thing.y, thing.width, thing.height);&#10;</xsl:text></xsl:if>
           </xsl:otherwise>
         </xsl:choose>
         <xsl:text>}&#10;</xsl:text>
