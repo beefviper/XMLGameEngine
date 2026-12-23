@@ -110,8 +110,15 @@ TEST_CASE("a wolf takes a lamb, and the rest of the flock bolts away from where 
 	CHECK(play.get("lamb3").velocity.x > 50.0f);
 	// The wolf runs off with it, and it is gone.
 	CHECK(play.get("wolf1").position.x < 0.0f);
+	play.park("wolf1");
 	play.frames(20);
 	CHECK_FALSE(play.game.isShown(taken));
+	// It is over: the rest slow down again, and what comes of five lost is seen.
+	play.frames(120);
+	CHECK(std::abs(play.get("lamb2").velocity.x) < 5.0f);
+	play.get("status").variable["lost"] = 5.0f;
+	play.frames(2);
+	CHECK(play.state() == "over");
 }
 
 TEST_CASE("a wolf that meets the shepherd is driven off, for 20", "[homefold]")
