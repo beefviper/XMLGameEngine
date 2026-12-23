@@ -33,6 +33,7 @@
       <xsl:call-template name="rule-name"><xsl:with-param name="what"><xsl:call-template name="capital"><xsl:with-param name="name" select="$does" /></xsl:call-template></xsl:with-param></xsl:call-template>
       <xsl:text>(</xsl:text>
       <xsl:if test="self::group"><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; </xsl:text><xsl:apply-templates select="." mode="one" /></xsl:if>
+      <xsl:call-template name="by-elapsed"><xsl:with-param name="action" select="actions/action[@name = $does]" /><xsl:with-param name="says" select="concat(substring(', ', 1, 2 * boolean(self::group)), 'float elapsed')" /></xsl:call-template>
       <xsl:text>)</xsl:text>
     </xsl:for-each>
   </xsl:template>

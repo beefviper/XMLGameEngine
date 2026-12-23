@@ -156,9 +156,9 @@
       </xsl:when>
       <xsl:otherwise>
         <xsl:apply-templates select="." mode="variables-again" />
-        <!-- one that never moves is where it was -->
+        <!-- one that never moves, nor is elsewhere in each scene, is where it was -->
         <xsl:variable name="set" select="key('changed-by-name', @name)/@variable" />
-        <xsl:if test="velocity | parent::group/velocity | actions | ancestor::group/actions | .//random | .//follow
+        <xsl:if test="velocity | parent::group/velocity | actions | ancestor::group/actions | .//random | .//follow | sprite/bitmap/@scene | (position | parent::group/position)//*[not(*)][key('scene-number', normalize-space(.))]
             | $set[contains(., '.x') or contains(., '.y')]"><xsl:apply-templates select="." mode="start" /></xsl:if>
       </xsl:otherwise>
     </xsl:choose>

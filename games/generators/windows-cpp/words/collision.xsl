@@ -38,7 +38,7 @@
   <xsl:template match="collisions/type" mode="knows"><xsl:if test="normalize-space(.) != 'pixel'">of <xsl:value-of select="." /></xsl:if></xsl:template>
   <xsl:variable name="pixels" select="$bitmaps and ($kinds | $outer-groups)/collisions/type" />
   <xsl:variable name="turned-pixels" select="$pixels and $headings[(.. | ../ancestor::group)/collisions]" />
-  <xsl:variable name="pixels-or-boxes" select="$pixels and $kinds[.//bitmap or .//sprite/animation][(. | ancestor::group)/collisions][not((. | ancestor::group)/collisions/type)]" />
+  <xsl:variable name="pixels-or-boxes" select="$pixels and ($round or $kinds[.//bitmap or .//sprite/animation][(. | ancestor::group)/collisions][not((. | ancestor::group)/collisions/type)])" />
 
   <!-- of things that move freely; those of a map's cells step (cells.xsl) -->
   <xsl:variable name="edge-rules" select="($kinds[not(parent::map)] | $outer-groups)/collisions/collision[@edge]" />
@@ -368,7 +368,8 @@ struct Way
 	sf::Vector2f out;
 	float depth;
 };
-<xsl:if test="$round">
+<xsl:if test="$round"><xsl:if test="$boxed"><xsl:text>
+</xsl:text><xsl:call-template name="touched-part" /></xsl:if>
 // A ball against another thing: the middle of the one, and the core of the other,
 // all of it or, of another ball, its middle. They touch when the two are `reach`
 // apart.
@@ -382,11 +383,17 @@ struct Nearing
 
 inline Nearing nearing(const Thing&amp; ball, const Thing&amp; other)
 {
-	const sf::Vector2f middle = ball.position + ball.size / 2.0f;
+<xsl:choose><xsl:when test="$boxed">	const Box its = touched(ball);
+	const Box others = touched(other);
+	const sf::Vector2f middle = its.position + its.size / 2.0f;
+	const sf::Vector2f core = others.position + others.size / 2.0f;
+	if (other.round) { return { middle, core, core, (its.size.x + others.size.x) / 2 }; }
+	return { middle, others.position, others.position + others.size, its.size.x / 2 };
+</xsl:when><xsl:otherwise>	const sf::Vector2f middle = ball.position + ball.size / 2.0f;
 	const sf::Vector2f core = other.position + other.size / 2.0f;
 	if (other.round) { return { middle, core, core, (ball.size.x + other.size.x) / 2 }; }
 	return { middle, other.position, other.position + other.size, ball.size.x / 2 };
-}
+</xsl:otherwise></xsl:choose>}
 
 // The point of the core nearest to that one.
 inline sf::Vector2f nearest(const Nearing&amp; near, sf::Vector2f point)
@@ -399,7 +406,8 @@ Way drawnWay(const Thing&amp; thing, const Thing&amp; other, Side side);
 
 </xsl:if>inline Way wayApart(const Thing&amp; thing, const Thing&amp; other, Side side)
 {
-<xsl:if test="$round">	if (!thing.round &amp;&amp; other.round)
+<xsl:if test="$pixels and $round">	if (thing.byPixels || other.byPixels) { return drawnWay(thing, other, side); }
+</xsl:if><xsl:if test="$round">	if (!thing.round &amp;&amp; other.round)
 	{
 		const Way way = wayApart(other, thing, opposite(side));
 		return { -way.out, way.depth };
@@ -411,7 +419,7 @@ Way drawnWay(const Thing&amp; thing, const Thing&amp; other, Side side);
 		const float distance = std::hypot(away.x, away.y);
 		if (distance > 0.0001f) { return { away / distance, std::max(0.0f, near.reach - distance) }; }
 	}
-</xsl:if><xsl:if test="$pixels">	if (<xsl:choose><xsl:when test="$pixels-or-boxes">thing.byPixels || other.byPixels</xsl:when><xsl:otherwise>thing.picture || other.picture</xsl:otherwise></xsl:choose>) { return drawnWay(thing, other, side); }
+</xsl:if><xsl:if test="$pixels and not($round)">	if (<xsl:choose><xsl:when test="$pixels-or-boxes">thing.byPixels || other.byPixels</xsl:when><xsl:otherwise>thing.picture || other.picture</xsl:otherwise></xsl:choose>) { return drawnWay(thing, other, side); }
 </xsl:if>	switch (side)
 	{
 	case Side::Left: return { { 1, 0 }, std::max(0.0f, other.position.x + other.size.x - thing.position.x) };
@@ -459,7 +467,7 @@ inline std::optional&lt;Meeting&gt; roundMeeting(const Thing&amp; ball, const Th
 	else if (along(off, speed) >= 0) { return std::nullopt; } // going away
 	return Meeting{ time, sideFacing(near.middle + speed * time - point) };
 }
-</xsl:if></xsl:if><xsl:call-template name="touched-part" /><xsl:if test="$parted"><xsl:call-template name="each-part" /></xsl:if><xsl:choose>
+</xsl:if></xsl:if><xsl:if test="not($round)"><xsl:call-template name="touched-part" /></xsl:if><xsl:if test="$parted"><xsl:call-template name="each-part" /></xsl:if><xsl:choose>
 <xsl:when test="$pixels or $parted">// The moment two boxes first touch in the next `seconds`, the one going at `speed`
 // past the other, if they do: once they overlap along both axes. Two overlapping
 // already meet at once, on the side they are least far in.
@@ -475,13 +483,7 @@ inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&am
 </xsl:if><xsl:if test="$rooms">	if (!one.here || !other.here) { return std::nullopt; }
 </xsl:if><xsl:if test="$untouched">	if (!one.touchable || !other.touchable) { return std::nullopt; }
 </xsl:if>	if (<xsl:call-template name="still"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> &amp;&amp; <xsl:call-template name="still"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>) { return std::nullopt; }
-<xsl:if test="$round">	if (one.round) { return roundMeeting(one, other, seconds); }
-	if (other.round)
-	{
-		std::optional&lt;Meeting&gt; met = roundMeeting(other, one, seconds);
-		if (met) { met->side = opposite(met->side); }
-		return met;
-	}
+<xsl:if test="$round"><xsl:call-template name="round-first" />
 </xsl:if>	const sf::Vector2f speed = <xsl:call-template name="motion"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> - <xsl:call-template name="motion"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>;
 </xsl:otherwise>
 </xsl:choose><xsl:if test="$boxed and not($pixels)">	const Box its = touched(one);
@@ -586,7 +588,10 @@ inline std::optional&lt;Meeting&gt; touching(const Thing&amp; one, const Thing&a
 </xsl:if><xsl:if test="$untouched">	if (!one.touchable || !other.touchable) { return std::nullopt; }
 </xsl:if>	if (<xsl:call-template name="still"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> &amp;&amp; <xsl:call-template name="still"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>) { return std::nullopt; }
 	const sf::Vector2f speed = <xsl:call-template name="motion"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> - <xsl:call-template name="motion"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>;
-	const std::optional&lt;Meeting&gt; near = meeting({ one.position, one.size }, { other.position, other.size }, speed, seconds);
+<xsl:if test="$round">	if (!one.byPixels &amp;&amp; !other.byPixels)
+	{
+<xsl:call-template name="round-first"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:call-template>	}
+</xsl:if>	const std::optional&lt;Meeting&gt; near = meeting({ one.position, one.size }, { other.position, other.size }, speed, seconds);
 	if (!near || (<xsl:choose><xsl:when test="$pixels-or-boxes">!one.byPixels &amp;&amp; !other.byPixels</xsl:when><xsl:when test="$rounds">!one.picture &amp;&amp; !other.picture &amp;&amp; !one.round &amp;&amp; !other.round</xsl:when><xsl:otherwise>!one.picture &amp;&amp; !other.picture</xsl:otherwise></xsl:choose><xsl:if test="$boxed"> &amp;&amp; !one.hitbox &amp;&amp; !other.hitbox</xsl:if>)) { return near; }
 
 	std::optional&lt;Meeting&gt; first;
@@ -688,6 +693,15 @@ private:
 };
 </xsl:if>
 </xsl:template>
+
+  <xsl:template name="round-first">
+    <xsl:param name="indent" select="'&#9;'" />
+    <xsl:value-of select="concat($indent, 'if (one.round) { return roundMeeting(one, other, seconds); }&#10;',
+        $indent, 'if (other.round)&#10;', $indent, '{&#10;',
+        $indent, '&#9;std::optional&lt;Meeting&gt; met = roundMeeting(other, one, seconds);&#10;',
+        $indent, '&#9;if (met) { met->side = opposite(met->side); }&#10;',
+        $indent, '&#9;return met;&#10;', $indent, '}&#10;')" />
+  </xsl:template>
 
   <!-- the way out of what is drawn at any slope -->
   <xsl:template name="drawn-way">

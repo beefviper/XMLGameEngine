@@ -204,6 +204,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/grip.xsl"
 	"games/generators/windows-cpp/words/grow.xsl"
 	"games/generators/windows-cpp/words/heading.xsl"
+	"games/generators/windows-cpp/words/held.xsl"
 	"games/generators/windows-cpp/words/hitbox.xsl"
 	"games/generators/windows-cpp/words/hop.xsl"
 	"games/generators/windows-cpp/words/inc.xsl"

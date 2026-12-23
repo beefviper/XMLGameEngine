@@ -47,7 +47,14 @@
     <xsl:param name="names" />
     <xsl:for-each select="actions/action[count(. | $held-on) = count($held-on)][not(move)]">
       <xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="$thing" mode="field" />.<xsl:call-template name="member-name" /><xsl:text> = </xsl:text>
-      <xsl:call-template name="its-keys"><xsl:with-param name="names" select="$names" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
+      <xsl:call-template name="its-keys"><xsl:with-param name="names" select="$names" /></xsl:call-template>
+      <!-- begun only while it looks so -->
+      <xsl:variable name="from" select="$holds/../trigger[@action = current()/@name][@object = $names]/@from" />
+      <xsl:if test="$from">
+        <xsl:text> &amp;&amp; (</xsl:text><xsl:apply-templates select="$thing" mode="field" />.<xsl:call-template name="member-name" /><xsl:text> || </xsl:text>
+        <xsl:for-each select="$thing"><xsl:apply-templates select="." mode="field" /><xsl:text>.look == </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="$from[1]" /></xsl:call-template></xsl:for-each><xsl:text>)</xsl:text>
+      </xsl:if>
+      <xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
   </xsl:template>
 
