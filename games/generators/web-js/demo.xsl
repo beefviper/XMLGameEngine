@@ -34,7 +34,7 @@ const demo = {
           <xsl:when test="position() mod 4 = 1"><xsl:text>&#10;    </xsl:text></xsl:when>
           <xsl:otherwise><xsl:text> </xsl:text></xsl:otherwise>
         </xsl:choose>
-        <xsl:value-of select="concat('[', number(.), &quot;, '&quot;)" /><xsl:apply-templates select="@button" mode="key-code" />
+        <xsl:value-of select="concat('[', normalize-space(.), &quot;, '&quot;)" /><xsl:apply-templates select="@button" mode="key-code" />
         <xsl:value-of select="concat(&quot;', &quot;, boolean(self::press), '],')" />
       </xsl:for-each>
       <xsl:text>
@@ -50,7 +50,7 @@ function startDemo() {
   for (const key of [...held]) keyChanged(key, false);
 </xsl:text>
       <xsl:if test="$kept"><xsl:text>  keptBefore = kept();&#10;</xsl:text></xsl:if>
-      <xsl:if test="//random"><xsl:text>  random = seeded(demo.seed);&#10;</xsl:text></xsl:if>
+      <xsl:if test="$chances"><xsl:text>  random = seeded(demo.seed);&#10;</xsl:text></xsl:if>
       <xsl:text>  demoPlaying = true;
   demoTime = 0;
   demoNext = 0;
@@ -61,7 +61,7 @@ function startDemo() {
 function stopDemo() {
   for (const key of [...held]) keyChanged(key, false);
 </xsl:text>
-      <xsl:if test="//random"><xsl:text>  random = Math.random;&#10;</xsl:text></xsl:if>
+      <xsl:if test="$chances"><xsl:text>  random = Math.random;&#10;</xsl:text></xsl:if>
       <xsl:text>  newGame();&#10;  demoPlaying = false;&#10;</xsl:text>
       <xsl:if test="$kept"><xsl:text>  putBack(keptBefore);&#10;</xsl:text></xsl:if>
       <xsl:text>}

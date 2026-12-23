@@ -54,7 +54,7 @@ namespace
 
 TEST_CASE("web-js writes one page that names nothing of the engine", "[generate][web-js]")
 {
-	const std::string game = GENERATE("volley_min", "volley");
+	const std::string game = GENERATE("volley_min", "volley", "snake");
 	INFO(game);
 	const PageFolder folder("xge_test_web_js_page");
 	const GeneratedProgram program = writePage(game, folder.path);
@@ -68,15 +68,15 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 	std::string page = text.str();
 	// the font is in the page as text, where any letters may stand together
 	const std::size_t font = page.find("base64,");
-	CHECK((font != std::string::npos) == (game == "volley"));
+	CHECK((font != std::string::npos) == (game != "volley_min"));
 	if (font != std::string::npos)
 	{
 		const std::size_t end = page.find(')', font);
 		CHECK(end - font > 200000);
 		page.erase(font, end - font);
 	}
-	CHECK(page.find("<title>Volley</title>") != std::string::npos);
-	CHECK(page.find("deflect(ball, other, side, 45);") != std::string::npos);
+	CHECK(page.find(game == "snake" ? "<title>Snake</title>" : "<title>Volley</title>") != std::string::npos);
+	CHECK(page.find(game == "snake" ? "go(head, 'up', status.speed);" : "deflect(ball, other, side, 45);") != std::string::npos);
 	for (const char* word : { "xge", "XGE", "XML", "xml", "engine", "Engine", "NaN" })
 	{
 		INFO(word);

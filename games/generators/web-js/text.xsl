@@ -23,7 +23,7 @@
   <xsl:variable name="texts" select="//objects//sprite/text" />
 
   <!-- Whether the page has more than plain white rectangles to draw. -->
-  <xsl:variable name="colored" select="//rectangle/color | /game/window/background | $texts" />
+  <xsl:variable name="colored" select="//rectangle/color | //circle | /game/window/background | $texts" />
 
   <!-- 'white', or the name of the page's own colour where a browser means
        another by it. -->
@@ -125,9 +125,9 @@
     <xsl:param name="indent" />
     <xsl:variable name="it"><xsl:apply-templates select="." mode="called" /></xsl:variable>
     <xsl:value-of select="concat($indent, 'place() {&#10;', $indent, '  ', $it, '.x = ')" />
-    <xsl:apply-templates select="." mode="place"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
+    <xsl:apply-templates select="." mode="where"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
     <xsl:value-of select="concat(';&#10;', $indent, '  ', $it, '.y = ')" />
-    <xsl:apply-templates select="." mode="place"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
+    <xsl:apply-templates select="." mode="where"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
     <xsl:value-of select="concat(';&#10;', $indent, '},&#10;')" />
   </xsl:template>
 

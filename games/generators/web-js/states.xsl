@@ -40,8 +40,8 @@
     <xsl:param name="after" />
     <xsl:variable name="moves" select="$there[count(. | $moving) = count($moving)]" />
     <xsl:variable name="touching" select="$moves[collisions]" />
-    <xsl:value-of select="concat($before, 'things', $between, '[')" /><xsl:apply-templates select="$there" mode="listed" /><xsl:value-of select="concat(']', $after)" />
-    <xsl:if test="count($moves) != count($there)">
+    <xsl:value-of select="concat($before, 'things', $between, '[')" /><xsl:apply-templates select="$there" mode="listed"><xsl:with-param name="as-lists" select="boolean($maps)" /></xsl:apply-templates><xsl:value-of select="concat(']', $after)" />
+    <xsl:if test="$moving and (count($moves) != count($there) or $maps and $there[self::group])">
       <xsl:value-of select="concat($before, 'moving', $between, '[')" /><xsl:apply-templates select="$moves" mode="listed" /><xsl:value-of select="concat(']', $after)" />
     </xsl:if>
     <xsl:if test="$touches and count($touching) != count($moves)">
@@ -52,7 +52,7 @@
   <xsl:template match="state" mode="record">
     <xsl:text>  </xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>: {&#10;</xsl:text>
     <xsl:call-template name="lists">
-      <xsl:with-param name="there" select="objects/* | $kinds[@name = current()/shows/show/@object]" />
+      <xsl:with-param name="there" select="(objects/* | objects/map/*[self::object or self::group] | $kinds[@name = current()/shows/show/@object])[sprite]" />
       <xsl:with-param name="before" select="'    '" /><xsl:with-param name="between" select="': '" /><xsl:with-param name="after" select="',&#10;'" />
     </xsl:call-template>
     <xsl:if test="shows/show/@state">
@@ -85,7 +85,7 @@
   <xsl:template name="states">
     <xsl:if test="$staged">
       <xsl:text>&#10;// The states: what is there in each, in the order it is drawn, and what it does.&#10;</xsl:text>
-      <xsl:if test="$states[objects/*[count(. | $moving) != count($moving)]]"><xsl:text>// Only some of it moves.&#10;</xsl:text></xsl:if>
+      <xsl:if test="$moving and $states[objects/*[count(. | $moving) != count($moving)]]"><xsl:text>// Only some of it moves.&#10;</xsl:text></xsl:if>
       <xsl:if test="$states/shows/show/@state"><xsl:text>// What is behind one is drawn too, standing still.&#10;</xsl:text></xsl:if>
       <xsl:text>const states = {&#10;</xsl:text>
       <xsl:apply-templates select="$states" mode="record" />
@@ -134,7 +134,7 @@ function startTimers(state) {
 function countTimers(seconds) {
   for (const timer of current().timers ?? []) {
     timer.left -= seconds;
-    while (timer.left &lt; 1e-9) {
+    while (timer.left &lt; 1e-4) {
       const over = timer.left;
       timer.left = Infinity;
       timer.run();
@@ -152,6 +152,7 @@ function countTimers(seconds) {
         <xsl:for-each select="$begun">
           <xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin-name" /><xsl:text>();&#10;</xsl:text>
         </xsl:for-each>
+        <xsl:if test="$maps"><xsl:text>  </xsl:text><xsl:apply-templates select="$maps" mode="begin" /></xsl:if>
         <xsl:text>  change([</xsl:text><xsl:apply-templates select="$states[1]" mode="called" /><xsl:text>]);&#10;</xsl:text>
         <xsl:if test="$states/timers"><xsl:text>  startTimers(</xsl:text><xsl:apply-templates select="$states[1]" mode="called" /><xsl:text>);&#10;</xsl:text></xsl:if>
         <xsl:text>}&#10;</xsl:text>

@@ -17,8 +17,12 @@ const file = process.argv[2];
 const sixtieth = 1 / 60;
 const speedOf = ball => Math.hypot(ball.velocityX, ball.velocityY);
 
+let opened = 0;
 function game(...taps) {
   const page = open(file);
+  // each its own serve, the same in every run
+  page.at(`random = seeded(${++opened})`);
+  page.at('newGame()');
   const names = ['ball', 'paddle1', 'paddle2', 'computer', 'score1', 'score2'];
   const things = Object.fromEntries(names.map(name => [name, page.at(name)]));
   const state = () => page.at('Object.keys(states).find(name => states[name] === current())');
@@ -236,7 +240,10 @@ const checks = {
         page.tap('Digit1');
       }
       page.frame(sixtieth);
-      assert.ok(ball.x >= -0.001 && ball.x <= 1264.001 && ball.y >= -0.001 && ball.y <= 704.001);
+      // a paddle in a corner can send it at a wall it met in the same frame,
+      // and the next: that far out at most
+      const out = Math.max(-ball.x, ball.x - 1264, -ball.y, ball.y - 704);
+      assert.ok(out <= 2 * speedOf(ball) * sixtieth);
       assert.ok(paddle1.score <= 11 && paddle2.score <= 11);
     }
     assert.ok(games > 0);

@@ -16,6 +16,9 @@ const pen = {
   clearRect() {},
   fillRect() {},
   fillText() {},
+  beginPath() {},
+  arc() {},
+  fill() {},
   measureText: words => ({
     actualBoundingBoxLeft: 0,
     actualBoundingBoxRight: words.length * parseInt(pen.font, 10) / 2,

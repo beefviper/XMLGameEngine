@@ -48,13 +48,14 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="objects" />
     <xsl:call-template name="sounds" />
     <xsl:call-template name="verbs" />
+    <xsl:call-template name="cells" />
     <xsl:call-template name="rules" />
     <xsl:call-template name="actions" />
     <xsl:call-template name="conditions" />
     <xsl:call-template name="seats" />
     <xsl:call-template name="keys" />
     <xsl:call-template name="states" />
-    <xsl:call-template name="moving" />
+    <xsl:if test="$moving"><xsl:call-template name="moving" /></xsl:if>
     <xsl:call-template name="demo" />
     <xsl:text>
 // One frame: </xsl:text>
@@ -72,8 +73,8 @@ function </xsl:text>
 </xsl:text>
     <xsl:if test="$computers"><xsl:text>  computerPlays();&#10;</xsl:text></xsl:if>
     <xsl:if test="$states/timers"><xsl:text>  countTimers(seconds);&#10;</xsl:text></xsl:if>
-    <xsl:text>  moveAll(seconds);
-</xsl:text>
+    <xsl:if test="$goes"><xsl:text>  stepAll(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$moving"><xsl:text>  moveAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$states/conditions"><xsl:text>  current().conditions?.();&#10;</xsl:text></xsl:if>
     <xsl:if test="//play and $sounds/pan/follow"><xsl:text>  panSounds();&#10;</xsl:text></xsl:if>
     <xsl:text>}
@@ -122,6 +123,11 @@ function play(now) {
 </xsl:text>
   </xsl:template>
 
+  <xsl:variable name="shapes" select="//objects//rectangle | //objects//circle" />
+  <xsl:variable name="circles" select="//objects//circle" />
+  <!-- the groups of a map are lists that grow and shrink, so a state lists the lists -->
+  <xsl:variable name="flat"><xsl:if test="$maps">.flat()</xsl:if></xsl:variable>
+
   <xsl:template name="drawing">
     <xsl:text>&#10;function draw() {&#10;</xsl:text>
     <xsl:choose>
@@ -145,12 +151,12 @@ function play(now) {
         <xsl:choose>
           <xsl:when test="$states/shows/show/@state">
             <xsl:text>  const state = current();
-  for (const name of state.behind ?? []) states[name].things.forEach(drawThing);
-  state.things.forEach(drawThing);
+  for (const name of state.behind ?? []) states[name].things</xsl:text><xsl:value-of select="$flat" /><xsl:text>.forEach(drawThing);
+  state.things</xsl:text><xsl:value-of select="$flat" /><xsl:text>.forEach(drawThing);
 </xsl:text>
           </xsl:when>
-          <xsl:when test="$staged"><xsl:text>  current().things.forEach(drawThing);&#10;</xsl:text></xsl:when>
-          <xsl:otherwise><xsl:text>  things.forEach(drawThing);&#10;</xsl:text></xsl:otherwise>
+          <xsl:when test="$staged"><xsl:text>  current().things</xsl:text><xsl:value-of select="$flat" /><xsl:text>.forEach(drawThing);&#10;</xsl:text></xsl:when>
+          <xsl:otherwise><xsl:text>  things</xsl:text><xsl:value-of select="$flat" /><xsl:text>.forEach(drawThing);&#10;</xsl:text></xsl:otherwise>
         </xsl:choose>
         <xsl:text>}
 
@@ -160,8 +166,8 @@ function drawThing(thing) {
         <xsl:if test="$colored">
           <xsl:text>  const { </xsl:text>
           <xsl:choose>
-            <xsl:when test="not($texts)">color</xsl:when>
-            <xsl:when test="//objects//rectangle">color, words, style</xsl:when>
+            <xsl:when test="not($texts)">color<xsl:if test="$circles">, round</xsl:if></xsl:when>
+            <xsl:when test="$shapes">color<xsl:if test="$circles">, round</xsl:if>, words, style</xsl:when>
             <xsl:otherwise>words, style</xsl:otherwise>
           </xsl:choose>
           <xsl:text> } = </xsl:text>
@@ -172,7 +178,7 @@ function drawThing(thing) {
           <xsl:text>;&#10;</xsl:text>
         </xsl:if>
         <xsl:choose>
-          <xsl:when test="$texts and not(//objects//rectangle)"><xsl:text>  write(thing, words(), style);&#10;</xsl:text></xsl:when>
+          <xsl:when test="$texts and not($shapes)"><xsl:text>  write(thing, words(), style);&#10;</xsl:text></xsl:when>
           <xsl:otherwise>
             <xsl:if test="$texts">
               <xsl:text>  if (words) {
@@ -182,6 +188,15 @@ function drawThing(thing) {
 </xsl:text>
             </xsl:if>
             <xsl:if test="$colored"><xsl:text>  pen.fillStyle = color;&#10;</xsl:text></xsl:if>
+            <xsl:if test="$circles">
+              <xsl:text>  if (round) {
+    pen.beginPath();
+    pen.arc(thing.x + thing.width / 2, thing.y + thing.height / 2, thing.width / 2, 0, 2 * Math.PI);
+    pen.fill();
+    return;
+  }
+</xsl:text>
+            </xsl:if>
             <xsl:text>  pen.fillRect(thing.x, thing.y, thing.width, thing.height);&#10;</xsl:text>
           </xsl:otherwise>
         </xsl:choose>

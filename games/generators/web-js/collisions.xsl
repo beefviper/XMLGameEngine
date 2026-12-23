@@ -15,7 +15,7 @@
   <xsl:template match="collisions/collision" mode="knows" />
   <xsl:template match="collision/@edge | collision/@class | collision/@object" mode="knows" />
 
-  <xsl:variable name="touches" select="//collision[not(@edge)]" />
+  <xsl:variable name="touches" select="$movable//collision[not(@edge)]" />
 
   <xsl:key name="verb" match="collision/* | action/* | input/*[not(self::button)] | condition/* | timer/*" use="name()" />
 
@@ -121,11 +121,11 @@
   </xsl:template>
 
   <!-- What a sum goes over when only some of the things take part. -->
-  <xsl:variable name="some-still" select="count($kinds) != count($moving)" />
+  <xsl:variable name="some-still" select="count($kinds[sprite]) != count($moving)" />
   <xsl:variable name="some-apart" select="$touches and $moving[not(collisions)]" />
 
   <xsl:template name="moving">
-    <xsl:variable name="edges" select="//collision[@edge]" />
+    <xsl:variable name="edges" select="$movable//collision[@edge]" />
     <!-- one with no <collisions> touches nothing and is touched by nothing -->
     <xsl:variable name="from">
       <xsl:if test="$staged">state.</xsl:if>
@@ -212,7 +212,7 @@ function shallowest(thing, other) {
     </xsl:if>
     <xsl:if test="$edges">
       <xsl:text>
-// When a thing goes past a side of the window, likewise.
+// When a thing goes past a side of the window within so many seconds.
 function edgeMeeting(thing, side, seconds) {
   const room = {
     left: thing.x,
