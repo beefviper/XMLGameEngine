@@ -9,6 +9,8 @@
 
      - What takes a piece has all of it (pieces.xsl), and what every scene has is
        written once (scenes.xsl).
+     - An animation is a look (animations.xsl), and a piece only ever spawned or
+       fired a group of copies (copies.xsl).
      - A group in a group has all it takes from the outer one: its sprite, its
        place, its columns and rows, its numbers. The rules stay with the group
        they are written in, for they are one function for all it holds.
@@ -25,6 +27,8 @@
     xmlns:exsl="http://exslt.org/common"
     exclude-result-prefixes="exsl">
 
+  <xsl:include href="animations.xsl" />
+  <xsl:include href="copies.xsl" />
   <xsl:include href="pieces.xsl" />
   <xsl:include href="scenes.xsl" />
 
@@ -32,8 +36,10 @@
        are worked out from them, and again of what was put together since. -->
   <xsl:template match="/">
     <xsl:variable name="whole"><xsl:apply-templates select="node()" mode="pieces" /></xsl:variable>
-    <xsl:variable name="together"><xsl:apply-templates select="exsl:node-set($whole)/node()" mode="together" /></xsl:variable>
-    <xsl:variable name="sized"><xsl:apply-templates select="exsl:node-set($together)/node()" mode="sized" /></xsl:variable>
+    <xsl:variable name="animated"><xsl:apply-templates select="exsl:node-set($whole)/node()" mode="animated" /></xsl:variable>
+    <xsl:variable name="scened"><xsl:apply-templates select="exsl:node-set($animated)/node()" mode="together" /></xsl:variable>
+    <xsl:variable name="copied"><xsl:apply-templates select="exsl:node-set($scened)/node()" mode="copied" /></xsl:variable>
+    <xsl:variable name="sized"><xsl:apply-templates select="exsl:node-set($copied)/node()" mode="sized" /></xsl:variable>
     <xsl:variable name="prepared"><xsl:apply-templates select="exsl:node-set($sized)/node()" /></xsl:variable>
     <xsl:apply-templates select="exsl:node-set($prepared)/node()" mode="sized" />
   </xsl:template>
@@ -41,8 +47,21 @@
   <xsl:template match="@* | node()" mode="sized">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="sized" /></xsl:copy>
   </xsl:template>
-  <xsl:template match="objects//bitmap/width | objects//bitmap/height" mode="sized" />
+  <xsl:template match="objects//bitmap/width | objects//bitmap/height | sprite/animation/width | sprite/animation/height" mode="sized" />
   <xsl:template match="objects//bitmap[@from or row]" mode="sized">
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()" mode="sized" />
+      <xsl:apply-templates select="." mode="size" />
+    </xsl:copy>
+  </xsl:template>
+  <!-- all its pictures are of one size -->
+  <xsl:template match="objects//sprite/animation" mode="sized">
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()" mode="sized" />
+      <xsl:apply-templates select="(. | /game/pictures/animation[@name = current()/@from])/frame[1]/bitmap" mode="size" />
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="bitmap" mode="size">
     <xsl:variable name="from" select="/game/pictures/bitmap[@name = current()/@from]" />
     <xsl:variable name="rows" select="row | $from/row[not(current()/row)]" />
     <xsl:variable name="styles" select="/game/styles/style[@name = current()/@style or @name = $from/@style and not(current()/@style)]" />
@@ -53,11 +72,8 @@
         <xsl:otherwise>1</xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
-    <xsl:copy>
-      <xsl:apply-templates select="@* | node()" mode="sized" />
-      <width><xsl:value-of select="$scale * string-length(normalize-space($rows[1]))" /></width>
-      <height><xsl:value-of select="$scale * count($rows)" /></height>
-    </xsl:copy>
+    <width><xsl:value-of select="$scale * string-length(normalize-space($rows[1]))" /></width>
+    <height><xsl:value-of select="$scale * count($rows)" /></height>
   </xsl:template>
 
   <xsl:template match="@* | node()">

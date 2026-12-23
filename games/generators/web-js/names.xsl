@@ -15,9 +15,9 @@
       ' arguments await break case catch class const continue debugger default delete do else enum eval export extends false finally for function if implements import in instanceof interface let new null package private protected public return static super switch this throw true try typeof undefined var void while with yield ',
       ' document history location name performance screen top window addEventListener requestAnimationFrame Infinity Map Math NaN Set ',
       ' windowWidth windowHeight canvas pen held keys things moving solid pairs opposite overlapping shallowest last meeting edgeMeeting firstMeeting moveAll steer press letGo frame advance draw drawThing write play between random seeded sine cosine ',
-      ' states stack current change push pop replace newGame startTimers countTimers kept putBack keep remember people seats holding hold computerPlays keyChanged personKey padButtons padDown readPads ',
+      ' states stack current change push pop replace newGame startTimers countTimers kept putBack keep remember people seats holding hold computerPlays keyChanged personKey padButtons padDown readPads stickAt readStick ',
       ' sounds speakers playSound panSounds localStorage navigator AudioContext demo demoPlaying demoTime demoNext keptBefore startDemo stopDemo playDemo pairsOf ',
-      ' pictures paint rowsOf solidParts runsOf touching roundMeeting towards sideFacing wayApart bounceOff knock slowDown wrap hiss track die become canMeet mouse meets ways takeStep stepAll isCell inCell putInCell freeCell linksOf pick despawn go spawn shove sameCell undo undoable changeable undoSteps sameThings watch watched ',
+      ' pictures animations pictureOf animation shown fire reverse despawnAll changed gather movers passTime timers paint rowsOf solidParts runsOf touching roundMeeting towards sideFacing wayApart bounceOff knock slowDown wrap hiss track die become canMeet mouse meets ways takeStep stepAll isCell inCell putInCell freeCell linksOf pick despawn go spawn shove sameCell undo undoable changeable undoSteps sameThings watch watched ',
       ' thing other side seconds bounce deflect fullscreen move stick ')" />
 
   <!-- A name of its own in the page. -->

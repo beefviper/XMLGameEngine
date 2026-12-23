@@ -11,11 +11,38 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="game/pictures | pictures/bitmap | pictures/bitmap/@name | sprite/bitmap | bitmap/@from | bitmap/@style" mode="knows" />
+  <xsl:template match="game/pictures | pictures/bitmap | pictures/bitmap/@name | sprite/bitmap | frame/bitmap | bitmap/@from | bitmap/@style" mode="knows" />
   <xsl:template match="bitmap/row | bitmap/scale | bitmap/color | bitmap/color/@char | bitmap/flip | bitmap/width | bitmap/height" mode="knows" />
   <xsl:template match="style/scale | style/color/@char" mode="knows" />
 
-  <xsl:variable name="bitmaps" select="//objects//sprite/bitmap" />
+  <xsl:variable name="bitmaps" select="//objects//sprite/bitmap | //objects//frame/bitmap | /game/pictures/animation[@name = //objects//animation/@from]/frame/bitmap" />
+
+  <!-- An animation: so many seconds a picture, round and round. -->
+  <xsl:template match="pictures/animation | animation/@name | sprite/animation | animation/@from | animation/width | animation/height" mode="knows" />
+  <xsl:template match="animation/seconds[number(.) &gt; 0] | animation/frame[bitmap][count(* | @*) = 1]" mode="knows" />
+  <xsl:variable name="animations" select="//objects//sprite/animation" />
+
+  <xsl:template match="pictures/animation" mode="called">
+    <xsl:text>animations.</xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template match="animation" mode="looks-like">
+    <xsl:param name="indent" select="'  '" />
+    <xsl:apply-templates select="." mode="look-size" />
+    <xsl:text>animation: </xsl:text>
+    <xsl:choose>
+      <xsl:when test="@from"><xsl:apply-templates select="/game/pictures/animation[@name = current()/@from]" mode="called" /></xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="." mode="frames"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="animation" mode="frames">
+    <xsl:param name="indent" />
+    <xsl:value-of select="concat('{&#10;', $indent, '  seconds: ', number(seconds), ',&#10;', $indent, '  frames: [')" />
+    <xsl:for-each select="frame/bitmap">
+      <xsl:if test="position() &gt; 1">, </xsl:if>
+      <xsl:apply-templates select="." mode="picture-said"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates>
+    </xsl:for-each>
+    <xsl:value-of select="concat('],&#10;', $indent, '}')" />
+  </xsl:template>
   <xsl:variable name="flips" select="boolean(//bitmap/flip)" />
 
   <xsl:key name="picture" match="pictures/bitmap" use="@name" />
@@ -35,6 +62,18 @@ const pictures = {
       <xsl:for-each select="pictures/bitmap[@name = $bitmaps/@from]">
         <xsl:text>  </xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>: </xsl:text>
         <xsl:apply-templates select="." mode="picture"><xsl:with-param name="indent" select="'  '" /></xsl:apply-templates>
+        <xsl:text>,&#10;</xsl:text>
+      </xsl:for-each>
+      <xsl:text>};&#10;</xsl:text>
+    </xsl:if>
+    <xsl:if test="$animations/@from">
+      <xsl:text>
+// Pictures shown in turn, so many seconds each.
+const animations = {
+</xsl:text>
+      <xsl:for-each select="pictures/animation[@name = $animations/@from]">
+        <xsl:text>  </xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>: </xsl:text>
+        <xsl:apply-templates select="." mode="frames"><xsl:with-param name="indent" select="'  '" /></xsl:apply-templates>
         <xsl:text>,&#10;</xsl:text>
       </xsl:for-each>
       <xsl:text>};&#10;</xsl:text>
@@ -91,11 +130,15 @@ const pictures = {
 
   <!-- In a record: picture: pictures.rocket -->
   <xsl:template match="bitmap" mode="looks-like">
+    <xsl:param name="indent" select="'  '" />
     <xsl:apply-templates select="." mode="look-size" />
-    <xsl:text>picture: </xsl:text>
+    <xsl:text>picture: </xsl:text><xsl:apply-templates select="." mode="picture-said"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+  </xsl:template>
+  <xsl:template match="bitmap" mode="picture-said">
+    <xsl:param name="indent" select="'  '" />
     <xsl:variable name="from" select="key('picture', @from)" />
     <xsl:choose>
-      <xsl:when test="not(@from)"><xsl:apply-templates select="." mode="picture"><xsl:with-param name="indent" select="'  '" /></xsl:apply-templates></xsl:when>
+      <xsl:when test="not(@from)"><xsl:apply-templates select="." mode="picture"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:when>
       <xsl:when test="not(@style or row or scale or color or flip)"><xsl:apply-templates select="$from" mode="called" /></xsl:when>
       <xsl:otherwise>
         <xsl:variable name="name"><xsl:apply-templates select="$from" mode="called" /></xsl:variable>
@@ -104,7 +147,7 @@ const pictures = {
         <xsl:if test="$scale"><xsl:value-of select="concat(', scale: ', number($scale))" /></xsl:if>
         <xsl:if test="@style or color"><xsl:value-of select="concat(', colors: { ...', $name, '.colors, ')" /><xsl:apply-templates select="." mode="own-colors" /><xsl:text> }</xsl:text></xsl:if>
         <xsl:if test="flip"><xsl:value-of select="concat(&quot;, flip: '&quot;, normalize-space(flip), &quot;'&quot;)" /></xsl:if>
-        <xsl:if test="row"><xsl:text>, rows: </xsl:text><xsl:apply-templates select="." mode="rows"><xsl:with-param name="indent" select="'  '" /></xsl:apply-templates></xsl:if>
+        <xsl:if test="row"><xsl:text>, rows: </xsl:text><xsl:apply-templates select="." mode="rows"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:if>
         <xsl:text> }</xsl:text>
       </xsl:otherwise>
     </xsl:choose>
@@ -123,6 +166,17 @@ const pictures = {
 
   <xsl:template name="painting">
     <xsl:if test="$bitmaps">
+      <xsl:if test="$animations">
+        <xsl:text>
+// The picture a thing shows: of an animation, the one it is time for.
+function pictureOf(thing) {
+  const { picture, animation } = </xsl:text><xsl:if test="//objects//sprite[2]">thing.looks?.[thing.look] ?? </xsl:if><xsl:text>thing;
+  if (!animation) return picture;
+  const { seconds, frames } = animation;
+  return frames[Math.floor(thing.shown / seconds + 1e-3) % frames.length];
+}
+</xsl:text>
+      </xsl:if>
       <xsl:call-template name="picture-rows" />
       <xsl:text>
 // A picture painted square by square, once: from then on it is drawn whole.

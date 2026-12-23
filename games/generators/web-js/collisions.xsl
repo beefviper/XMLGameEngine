@@ -122,6 +122,17 @@
         <xsl:variable name="named" select="$kinds[not(current()/@class) or ancestor-or-self::*[@class][1]/@class = current()/@class][not(current()/@object) or ancestor-or-self::*[self::object or self::group]/@name = current()/@object] | $objects[self::member][@name = current()/@object]" />
         <xsl:choose>
           <xsl:when test="count($named) = 1 and not($named/self::group)"><xsl:text>other === </xsl:text><xsl:apply-templates select="$named" mode="called" /></xsl:when>
+          <!-- one taken away by the other's rule is in no list any more, but is still of its kind -->
+          <xsl:when test="$named[@copies]">
+            <xsl:variable name="rest" select="$named[not(@copies)]" />
+            <xsl:if test="count($named) &gt; 1">(</xsl:if>
+            <xsl:for-each select="$named[@copies]">
+              <xsl:if test="position() &gt; 1"> || </xsl:if>
+              <xsl:text>other.kind === '</xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text>'</xsl:text>
+            </xsl:for-each>
+            <xsl:if test="$rest"> || <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$rest" /></xsl:call-template>.includes(other)</xsl:if>
+            <xsl:if test="count($named) &gt; 1">)</xsl:if>
+          </xsl:when>
           <xsl:otherwise><xsl:call-template name="list-of"><xsl:with-param name="matched" select="$named" /></xsl:call-template><xsl:text>.includes(other)</xsl:text></xsl:otherwise>
         </xsl:choose>
       </xsl:if>
@@ -273,10 +284,16 @@ function touching(thing, other, seconds) {
 // What is solid of a thing: the runs of drawn squares in the rows of its
 // picture, each a box that goes along with it; with no picture, all of it.
 function solidParts(thing) {
-  const { picture } = </xsl:text>
-    <xsl:if test="//objects//sprite[2]">thing.looks?.[thing.look] ?? </xsl:if>
-    <xsl:text>thing;
-  if (!picture) return [thing];
+</xsl:text>
+    <xsl:choose>
+      <xsl:when test="$animations"><xsl:text>  const picture = pictureOf(thing);&#10;</xsl:text></xsl:when>
+      <xsl:otherwise>
+        <xsl:text>  const { picture } = </xsl:text>
+        <xsl:if test="//objects//sprite[2]">thing.looks?.[thing.look] ?? </xsl:if>
+        <xsl:text>thing;&#10;</xsl:text>
+      </xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>  if (!picture) return [thing];
   picture.runs ??= runsOf(picture);
   const { velocityX, velocityY } = thing;
   return picture.runs.map(({ x, y, width, height }) =>
@@ -346,7 +363,8 @@ function canMeet(thing, other) {
           $indent, &quot;  for (const side of ['top', 'bottom', 'left', 'right']) pairs.push({ thing, side });&#10;&quot;,
           $indent, '}&#10;')" />
     </xsl:if>
-    <xsl:if test="$staged">
+    <xsl:if test="$staged and $copied"><xsl:text>  return pairs;&#10;}&#10;</xsl:text></xsl:if>
+    <xsl:if test="$staged and not($copied)">
       <xsl:text>  return pairs;&#10;}&#10;for (const state of Object.values(states)) {&#10;  state.pairs = pairsOf(</xsl:text>
       <xsl:if test="$some-apart">state.solid ?? </xsl:if>
       <xsl:if test="$some-still">state.moving ?? </xsl:if>
@@ -437,6 +455,7 @@ function firstMeeting(pairs, seconds, met) {
   for (const pair of pairs) {
     if (met.has(pair)) continue;
 </xsl:text>
+    <xsl:if test="$copied"><xsl:text>    if (pair.thing.gone</xsl:text><xsl:if test="$touches"> || pair.other?.gone</xsl:if><xsl:text>) continue;&#10;</xsl:text></xsl:if>
     <xsl:if test="$hides"><xsl:text>    if (!pair.thing.visible</xsl:text><xsl:if test="$touches"> || pair.other &amp;&amp; !pair.other.visible</xsl:if><xsl:text>) continue;&#10;</xsl:text></xsl:if>
     <xsl:text>    const found = </xsl:text>
     <xsl:choose>
@@ -461,6 +480,7 @@ function moveAll(seconds) {
 </xsl:text>
     <xsl:if test="$staged">
       <xsl:choose>
+        <xsl:when test="$copied"><xsl:text>  const { movers, pairs } = current();&#10;</xsl:text></xsl:when>
         <xsl:when test="$some-still"><xsl:text>  const { things, moving = things, pairs } = current();&#10;</xsl:text></xsl:when>
         <xsl:otherwise><xsl:text>  const { things, pairs } = current();&#10;</xsl:text></xsl:otherwise>
       </xsl:choose>
@@ -472,6 +492,7 @@ function moveAll(seconds) {
     const time = next ? next.time : left;
     for (const thing of </xsl:text>
     <xsl:choose>
+      <xsl:when test="$copied">movers</xsl:when>
       <xsl:when test="$some-still">moving</xsl:when>
       <xsl:otherwise>things</xsl:otherwise>
     </xsl:choose>

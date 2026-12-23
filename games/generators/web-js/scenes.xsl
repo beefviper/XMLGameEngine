@@ -87,6 +87,7 @@
         </xsl:choose>
         <xsl:text>();&#10;</xsl:text>
       </xsl:for-each>
+      <xsl:for-each select="$copied[@in]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin" /></xsl:for-each>
       <xsl:for-each select="$maps[@in]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin" /></xsl:for-each>
       <xsl:text>}&#10;</xsl:text>
     </xsl:if>

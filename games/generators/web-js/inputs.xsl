@@ -16,7 +16,13 @@
   <xsl:template match="actions | actions/action | action/@name" mode="knows" />
   <!-- The mouse: an input of where it is, each way of its own. -->
   <xsl:template match="input/@axis" mode="knows">
-    <xsl:if test="not(. = 'mouse.x' or . = 'mouse.y')"><xsl:value-of select="concat('the axis ', .)" /></xsl:if>
+    <xsl:variable name="as-mouse" select="../../input[@axis = concat('mouse', substring-after(current(), 'pad1'))]/trigger" />
+    <xsl:choose>
+      <xsl:when test=". = 'mouse.x' or . = 'mouse.y'" />
+      <!-- the stick does what the mouse does -->
+      <xsl:when test="starts-with(., 'pad1.') and $as-mouse/@object = ../trigger/@object and $as-mouse/@action = ../trigger/@action" />
+      <xsl:otherwise><xsl:value-of select="concat('the axis ', .)" /></xsl:otherwise>
+    </xsl:choose>
     <xsl:if test="parent::input[button or @button or *[not(self::trigger)]]">with something other than an action</xsl:if>
     <xsl:if test="ancestor::seat or not(ancestor::state)">of a seat, or in the inputs of every state</xsl:if>
   </xsl:template>
@@ -40,6 +46,7 @@
   <!-- The keys of the state, and those every state shares that it does not take. -->
   <xsl:variable name="bound" select="$states/inputs//input[not(@axis)]" />
   <xsl:variable name="pointed" select="$states/inputs/input[@axis]" />
+  <xsl:variable name="pointed-by-stick" select="$pointed[starts-with(@axis, 'pad')]" />
   <xsl:variable name="shared" select="/game/states/inputs/input[not(@button = $bound/@button or @button = $bound/button or button = $bound/@button or button = $bound/button)]" />
   <xsl:variable name="inputs" select="$bound | $shared" />
   <xsl:template match="states/inputs/input[@button = //state/inputs//button or @button = //state/inputs//input/@button or button = //state/inputs//button or button = //state/inputs//input/@button]" mode="knows" priority="2">
@@ -49,7 +56,7 @@
     <xsl:if test="$staged">in the inputs of every state</xsl:if>
   </xsl:template>
 
-  <xsl:variable name="pads" select="boolean($inputs/@button[starts-with(., 'pad')] or $inputs/button[starts-with(., 'pad')])" />
+  <xsl:variable name="pads" select="boolean($pointed-by-stick or $inputs/@button[starts-with(., 'pad')] or $inputs/button[starts-with(., 'pad')])" />
 
   <!-- What a held key goes on doing, and what a press does once. -->
   <xsl:variable name="holding" select="//action[move]" />
@@ -234,9 +241,9 @@ addEventListener('blur', () => held.forEach(letGo));
         <xsl:text>}&#10;</xsl:text>
       </xsl:if>
       <xsl:if test="inputs/input/@axis">
-        <xsl:text>&#10;// The mouse has moved along an axis, to so many pixels.&#10;function </xsl:text>
+        <xsl:text>&#10;// The mouse</xsl:text><xsl:if test="inputs/input[starts-with(@axis, 'pad')]"> or the stick</xsl:if><xsl:text> has moved along an axis, to so many pixels.&#10;function </xsl:text>
         <xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'point'" /></xsl:apply-templates><xsl:text>(axis, at) {&#10;</xsl:text>
-        <xsl:for-each select="inputs/input[@axis]/trigger">
+        <xsl:for-each select="inputs/input[starts-with(@axis, 'mouse')]/trigger">
           <xsl:variable name="object" select="//objects//*[self::object or self::member][@name = current()/@object]" />
           <xsl:value-of select="concat(&quot;  if (axis === '&quot;, substring-after(../@axis, '.'), &quot;') &quot;)" />
           <xsl:apply-templates select="$object/ancestor-or-self::*[self::object or self::group][1]" mode="function-name"><xsl:with-param name="does" select="@action" /></xsl:apply-templates>
@@ -310,7 +317,22 @@ const padButtons = {
   A: 0, B: 1, X: 2, Y: 3, Lb: 4, Rb: 5, Back: 8, Start: 9, Up: 12, Down: 13, Left: 14, Right: 15,
 };
 const padDown = new Set();
+</xsl:text>
+      <xsl:if test="$pointed-by-stick"><xsl:text>
+// How far across the window the first pad's stick points, a way at a time.
+const stickAt = {};
 
+function readStick(pad) {
+  const [across, down] = pad?.axes ?? [];
+  if (down === undefined</xsl:text><xsl:if test="$demo"> || demoPlaying</xsl:if><xsl:text>) return;
+  const pointed = { x: (across + 1) / 2 * windowWidth, y: (down + 1) / 2 * windowHeight };
+  for (const [axis, at] of Object.entries(pointed)) {
+    if (Math.abs(at - (stickAt[axis] ?? at)) &gt; 0.4) current().point?.(axis, at);
+    stickAt[axis] = at;
+  }
+}
+</xsl:text></xsl:if>
+      <xsl:text>
 function readPads() {
   [0, 1].forEach(index => {
     const pad = navigator.getGamepads()[index];
@@ -325,7 +347,9 @@ function readPads() {
       </xsl:text><xsl:value-of select="$change" /><xsl:text>(key, isDown);
     }
   });
-}
+</xsl:text>
+      <xsl:if test="$pointed-by-stick"><xsl:text>  readStick(navigator.getGamepads()[0]);&#10;</xsl:text></xsl:if>
+      <xsl:text>}
 </xsl:text>
     </xsl:if>
   </xsl:template>

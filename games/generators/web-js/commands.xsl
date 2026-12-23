@@ -14,7 +14,7 @@
     <xsl:param name="things" />
     <xsl:param name="it" />
     <xsl:param name="indent" select="'  '" />
-    <xsl:variable name="asked" select="$things[self::hop or self::shove][1]" />
+    <xsl:variable name="asked" select="$things[self::hop or self::shove or self::fire or self::spawn[@object = $copied/@name]][1]" />
     <xsl:variable name="after" select="$things[preceding-sibling::*[generate-id() = generate-id($asked)]]" />
     <xsl:for-each select="$things[not($after) or following-sibling::*[generate-id() = generate-id($asked)]]">
       <xsl:choose>
@@ -38,7 +38,7 @@
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="hop | shove" mode="do">
+  <xsl:template match="hop | shove | fire" mode="do">
     <xsl:param name="it" />
     <xsl:apply-templates select="." mode="asked"><xsl:with-param name="it" select="$it" /></xsl:apply-templates><xsl:text>;</xsl:text>
   </xsl:template>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- animations.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- An <animation> is what a thing looks like, as a picture is: so it is said as a
+     look, <sprite><animation>, with the pictures its frames name in the frames.
+     Its own size is worked out with the pictures' (prepare.xsl). One that names
+     looks the thing shows at other times too is left, for the list of gaps.
+
+     Mode "animated" is done after the pieces are written out. -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:template match="@* | node()" mode="animated">
+    <xsl:copy><xsl:apply-templates select="@* | node()" mode="animated" /></xsl:copy>
+  </xsl:template>
+
+  <xsl:template match="objects//*[self::object or self::group or self::member]/animation" mode="animated">
+    <xsl:variable name="framed" select="../sprite[@name = current()/frame/@sprite]" />
+    <xsl:choose>
+      <xsl:when test="not(@name) and count(../sprite) != count($framed)"><xsl:copy-of select="." /></xsl:when>
+      <xsl:otherwise>
+        <sprite>
+          <xsl:copy-of select="@name" />
+          <animation>
+            <xsl:copy-of select="@from | *[not(self::frame)]" />
+            <xsl:for-each select="frame">
+              <frame>
+                <xsl:copy-of select="$framed[@name = current()/@sprite]/* | *" />
+              </frame>
+            </xsl:for-each>
+          </animation>
+        </sprite>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <!-- the looks that were there only for its frames -->
+  <xsl:template match="objects//*[animation[not(@name)]]/sprite" mode="animated">
+    <xsl:if test="../sprite[not(@name = ../animation/frame/@sprite)]"><xsl:copy-of select="." /></xsl:if>
+  </xsl:template>
+</xsl:stylesheet>
