@@ -3119,7 +3119,14 @@ namespace xge
 				{
 					return objects[index].isVisible && considers(condition, objects[index]);
 				});
-			return static_cast<float>(stillIn) <= (condition.live ? against : *condition.remaining);
+			// What was spawned this frame is not among them yet, but is
+			// there: the two a last one split into.
+			const Name named = selfIn(condition, condition.filterObject);
+			const auto coming = std::count_if(spawned.begin(), spawned.end(), [&](const Object& each)
+				{
+					return each.exists && each.isVisible && matchesClassOrObjectFilter(condition.filterClass, named, each) && considers(condition, each);
+				});
+			return static_cast<float>(stillIn + coming) <= (condition.live ? against : *condition.remaining);
 		}
 
 		if (condition.total != Total::None) { return holdsTotal(condition, candidates, against); }
