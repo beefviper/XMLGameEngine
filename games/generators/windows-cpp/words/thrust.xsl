@@ -15,7 +15,7 @@
 
   <!-- the actions that go on while a key is held -->
   <xsl:variable name="driving" select="($kinds | $outer-groups)/actions/action[thrust or turn or swing]" />
-  <xsl:variable name="held-on" select="$driving | ($kinds | $outer-groups)/actions/action[play/@sound = $loops/@name]" />
+  <xsl:variable name="held-on" select="$driving | ($kinds | $outer-groups)/actions/action[climb] | ($kinds | $outer-groups)/actions/action[play/@sound = $loops/@name]" />
   <xsl:variable name="pulled" select="($kinds | $outer-groups)[pull]" />
   <xsl:variable name="drivers" select="($kinds | $outer-groups)[actions/action[count(. | $driving) = count($driving)]] | $pulled" />
   <xsl:variable name="accelerating" select="($kinds | $outer-groups | $kinds/member)[acceleration]" />
@@ -37,7 +37,7 @@
   <xsl:template match="object/acceleration | group/acceleration | member/acceleration | acceleration/x | acceleration/y" mode="knows" />
   <xsl:template match="acceleration" mode="knows" priority="1"><xsl:if test=".//random or ancestor::map">drawn at &lt;random&gt;, or in a map</xsl:if></xsl:template>
 
-  <xsl:template match="action[thrust or turn or swing or play[@sound = /game/sounds/sound[loop]/@name]]" mode="held" priority="1">
+  <xsl:template match="action[thrust or turn or swing or climb or play[@sound = /game/sounds/sound[loop]/@name]]" mode="held" priority="1">
     <xsl:text>&#9;&#9;bool </xsl:text><xsl:call-template name="member-name" /><xsl:text> = false;&#10;</xsl:text>
   </xsl:template>
 
@@ -75,7 +75,7 @@
     <xsl:for-each select="$back"><xsl:choose><xsl:when test="$on or position() &gt; 1"> - </xsl:when><xsl:otherwise>-</xsl:otherwise></xsl:choose><xsl:apply-templates select="." mode="while-held"><xsl:with-param name="one" select="$one" /></xsl:apply-templates></xsl:for-each>
     <xsl:if test="not($on or $back)">0</xsl:if>
   </xsl:template>
-  <xsl:template match="thrust | turn" mode="while-held">
+  <xsl:template match="thrust | turn | climb" mode="while-held">
     <xsl:param name="one" />
     <xsl:value-of select="concat('(', $one, '.')" /><xsl:for-each select=".."><xsl:call-template name="member-name" /></xsl:for-each>
     <xsl:text> ? </xsl:text><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$one" /></xsl:apply-templates><xsl:text> : 0.0f)</xsl:text>
@@ -162,6 +162,10 @@ inline void speedUp(const std::vector&lt;Thing*&gt;&amp; things, float seconds)
 	{
 		thing->rest.ago += seconds;
 		if (!lies(*thing)) { thing->velocity += thing->acceleration * seconds; }
+	}
+</xsl:when><xsl:when test="$footed">	for (Thing* thing : things)
+	{
+		if (!thing->grounded<xsl:if test="$climbs"> &amp;&amp; !thing->climbing</xsl:if>) { thing->velocity += thing->acceleration * seconds; }
 	}
 </xsl:when><xsl:otherwise>	for (Thing* thing : things) { thing->velocity += thing->acceleration * seconds; }
 </xsl:otherwise></xsl:choose>}

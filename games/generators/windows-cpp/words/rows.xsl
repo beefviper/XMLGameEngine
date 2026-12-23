@@ -19,6 +19,13 @@
       or (. | ancestor::group)/*[self::actions or self::timers or self::collisions]//*[self::move or self::chase or self::hop or self::go or self::hunt or self::wander or self::knock or self::thrust or self::drag or self::track or self::ride or self::swing or self::step or self::carry or self::reset[not(@*)]]
       or (. | ancestor::group)//*[self::inc or self::dec or self::set][@variable = 'x' or @variable = 'y' or starts-with(@variable, 'velocity')] or key('changed-by-name', @name)[contains(@variable, '.x') or contains(@variable, '.y')])]" />
 
+  <!-- with a place each, and nothing that takes them from it or changes them -->
+  <xsl:variable name="starts-staying" select="$grids[start][not((. | ancestor::group)/velocity or start/velocity or start//random or start/position//*[not(*)][key('scene-number', normalize-space(.))]
+      or sprite[2] or sprite/bitmap/@scene or (. | ancestor::group)/*[self::timers or self::variables or self::heading or self::facing or self::altitude or self::actions or self::acceleration]
+      or (. | ancestor::group)/collisions//*[not(self::collision or self::condition or self::play or self::push or self::hitbox or ancestor::hitbox or self::type or ancestor::type or ancestor::condition)]
+      or key('changed-by-name', (. | ancestor::group)/@name) or key('become-by-name', (. | ancestor::group)/@name) or .//untouchable or key('by-carry', (@name | @class | ancestor::group/@class)))]" />
+  <xsl:key name="by-carry" match="collision[.//carry]" use="@object | @class" />
+
   <xsl:template match="group/columns | group/rows | row/sprite | group/padding | padding/x | padding/y | group/@many | group/@placed" mode="knows" />
   <xsl:template match="group[columns | rows]" mode="knows">
     <xsl:choose>

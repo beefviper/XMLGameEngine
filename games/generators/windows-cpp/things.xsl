@@ -225,6 +225,7 @@
     <xsl:if test="(sprite | parent::group/sprite) and (velocity | parent::group/velocity or acceleration | ancestor::group/acceleration or ($whole or $again-here) and (count(. | $held-things) = count($held-things) or (. | ancestor::group)/*[self::actions or self::timers or self::collisions]//*[self::move or self::chase or self::hop or self::go or self::bounce or self::knock or self::thrust or self::follow or self::reset[not(@*)]] or //*[starts-with(@variable, concat(current()/@name, '.velocity'))]))">
       <xsl:apply-templates select="." mode="speed-again" />
       <xsl:call-template name="let-go-again"><xsl:with-param name="thing" select="$field" /></xsl:call-template>
+      <xsl:call-template name="off-feet"><xsl:with-param name="thing" select="$field" /></xsl:call-template>
       <!-- steer() finds the keys still held -->
       <xsl:if test="not($bare) and $moved and ($whole or $restarted[generate-id() = generate-id(current())] or ($again-here and $holds/ancestor::state[not(preceding-sibling::state)]))">
         <xsl:for-each select="$moved/..">
@@ -344,10 +345,11 @@
     <xsl:for-each select="descendant-or-self::group[@many]">
       <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
       <xsl:if test="@placed and position//*[not(*)][key('scene-number', normalize-space(.))]"><xsl:apply-templates select="." mode="arrange" /></xsl:if>
-      <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates>
-      <xsl:text>&#9;&#9;{&#10;</xsl:text>
-      <xsl:apply-templates select="." mode="start-each"><xsl:with-param name="thing" select="string($one)" /></xsl:apply-templates>
-      <xsl:text>&#9;&#9;}&#10;</xsl:text>
+      <xsl:variable name="each"><xsl:apply-templates select="." mode="start-each"><xsl:with-param name="thing" select="string($one)" /></xsl:apply-templates></xsl:variable>
+      <xsl:if test="$each != ''">
+        <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates>
+        <xsl:value-of select="concat('&#9;&#9;{&#10;', $each, '&#9;&#9;}&#10;')" />
+      </xsl:if>
       <xsl:apply-templates select="." mode="places" />
     </xsl:for-each>
     <xsl:for-each select="descendant-or-self::group[columns | rows][not(@many)][count(. | $dying) = count($dying) or velocity or row/velocity]">

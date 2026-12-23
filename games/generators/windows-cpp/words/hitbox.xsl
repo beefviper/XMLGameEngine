@@ -11,6 +11,21 @@
 
   <xsl:variable name="boxed" select="$kinds[not($parted)][ancestor-or-self::*[self::object or self::group][collisions/hitbox]]" />
 
+  <!-- all of both touches where a rule of one about the other stands on it, stops at it,
+       bounces off it or rides it: feet drawn in never sink into the floor -->
+  <xsl:variable name="solid-rules" select="($kinds | $outer-groups)/collisions/collision[not(@edge)][.//land or .//stick or .//stop or .//bounce or .//ride or .//knock or .//deflect or .//shove]" />
+  <xsl:variable name="wholly" select="$boxed and not($pixels) and $solid-rules[count((../.. | ../..//group) | $boxed) &lt; count(../.. | ../..//group) + count($boxed) or (@class | @object) = ($boxed/@class | $boxed/@name | $boxed/ancestor::group/@class)]" />
+  <!-- "yes" for two that touch so -->
+  <xsl:template name="touch-wholly">
+    <xsl:param name="one" />
+    <xsl:param name="other" />
+    <xsl:if test="$wholly">
+      <xsl:variable name="ones" select="$one/ancestor-or-self::*[self::object or self::group or self::member]" />
+      <xsl:variable name="others" select="$other/ancestor-or-self::*[self::object or self::group or self::member]" />
+      <xsl:if test="count($ones | $others | $boxed) &lt; count($ones | $others) + count($boxed) and ($ones/collisions/collision[count(. | $solid-rules) = count($solid-rules)][@class = $others/@class or @object = ($others/@name | $other/member/@name)] or $others/collisions/collision[count(. | $solid-rules) = count($solid-rules)][@class = $ones/@class or @object = ($ones/@name | $one/member/@name)])">yes</xsl:if>
+    </xsl:if>
+  </xsl:template>
+
   <xsl:template match="hitbox" mode="knows-one">
     <xsl:choose>
       <xsl:when test="ancestor::map">of what is in a map</xsl:when>

@@ -215,6 +215,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/hitbox.xsl"
 	"games/generators/windows-cpp/words/hop.xsl"
 	"games/generators/windows-cpp/words/inc.xsl"
+	"games/generators/windows-cpp/words/jump.xsl"
 	"games/generators/windows-cpp/words/keep.xsl"
 	"games/generators/windows-cpp/words/knock.xsl"
 	"games/generators/windows-cpp/words/land.xsl"

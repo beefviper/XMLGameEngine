@@ -90,6 +90,8 @@
       <sprite><bitmap scene="{$name}"><xsl:copy-of select="bitmap/*[self::width or self::height]" /></bitmap></sprite>
     </xsl:if>
   </xsl:template>
+  <!-- <copy variable="a.b" into="c.d" /> sets the one to the other -->
+  <xsl:template match="copy[@into]" mode="alike"><set variable="{@into}"><xsl:value-of select="@variable" /></set></xsl:template>
   <!-- where a room's ways lead is a number of its own: <variable name="way-east">3 -->
   <xsl:template match="scenes[@rooms]/scene" mode="ways-counted">
     <xsl:for-each select="ways/way"><variable name="way-{@name}"><xsl:value-of select="count(../../../scene[@name = current()/@scene]/preceding-sibling::scene) + 1" /></variable></xsl:for-each>

@@ -39,9 +39,12 @@
   </xsl:template>
   <xsl:template name="number-of-an-object">
     <xsl:param name="name" />
-    <xsl:variable name="owner" select="($objects[@name][starts-with($name, concat(@name, '.'))] | $kinds/member[starts-with($name, concat(../@name, '.', count(preceding-sibling::member) + 1, '.'))])[1]" />
+    <xsl:variable name="named" select="($objects[@name][starts-with($name, concat(@name, '.'))] | $kinds/member[starts-with($name, concat(../@name, '.', count(preceding-sibling::member) + 1, '.'))])[1]" />
+    <!-- or the one of a room that says it, of those of that name -->
+    <xsl:variable name="its-own" select="ancestor::member[not($named)][starts-with($name, concat(../@name, '.'))]" />
+    <xsl:variable name="owner" select="$named | $its-own" />
     <!-- or grouper.2, as its group counts it -->
-    <xsl:variable name="said" select="$owner/@name[starts-with($name, concat(., '.'))]" />
+    <xsl:variable name="said" select="$owner/@name[starts-with($name, concat(., '.'))] | $its-own/../@name" />
     <xsl:variable name="part" select="substring-after($name, concat($said, substring(concat($owner/../@name, '.', count($owner/preceding-sibling::member) + 1), 1, 200 * not($said)), '.'))" />
     <xsl:variable name="clock" select="($owner | $owner/parent::group)/timers/timer[@name = $part]" />
     <xsl:if test="not($owner)">

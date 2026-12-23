@@ -57,8 +57,10 @@
         <xsl:for-each select="variables/variable">
           <xsl:variable name="count"><xsl:apply-templates select="." mode="is-count" /></xsl:variable>
           <xsl:variable name="name"><xsl:call-template name="member-name" /></xsl:variable>
+          <!-- not hiding an object of that name -->
+          <xsl:variable name="read"><xsl:choose><xsl:when test="contains($object-names, concat(' ', $name, ' '))">number</xsl:when><xsl:otherwise><xsl:value-of select="$name" /></xsl:otherwise></xsl:choose></xsl:variable>
           <xsl:text>&#9;&#9;if (</xsl:text><xsl:choose><xsl:when test="$count != ''">int</xsl:when><xsl:otherwise>float</xsl:otherwise></xsl:choose>
-          <xsl:value-of select="concat(' ', $name, ' = 0; in &gt;&gt; ', $name, ') { ', $field, '.', $name, ' = ', $name, '; }&#10;')" />
+          <xsl:value-of select="concat(' ', $read, ' = 0; in &gt;&gt; ', $read, ') { ', $field, '.', $name, ' = ', $read, '; }&#10;')" />
         </xsl:for-each>
       </xsl:for-each>
       <xsl:if test="$written">&#9;&#9;writeNumbers();&#10;</xsl:if>

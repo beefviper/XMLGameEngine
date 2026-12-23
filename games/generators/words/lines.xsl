@@ -13,10 +13,47 @@
   <!-- What is drawn with lines is a picture like those in rows, <bitmap><line>...</line></bitmap>:
        as big as they reach, and with a heading, as the square they turn in. -->
   <xsl:template match="objects//drawing[@from] | pictures/drawing[line]" mode="animated">
-    <bitmap><xsl:copy-of select="@* | node()" /></bitmap>
+    <bitmap><xsl:copy-of select="@* | node()[not(self::line)]" /><xsl:apply-templates select="line" mode="lines-worked" /></bitmap>
   </xsl:template>
   <xsl:template match="objects//sprite[line]" mode="animated">
-    <sprite><xsl:copy-of select="@*" /><bitmap><xsl:copy-of select="node()" /></bitmap></sprite>
+    <sprite><xsl:copy-of select="@*" /><bitmap><xsl:copy-of select="node()[not(self::line)]" /><xsl:apply-templates select="line" mode="lines-worked" /></bitmap></sprite>
+  </xsl:template>
+  <!-- where they go, worked out -->
+  <xsl:template match="drawing/line | sprite/line" mode="lines-worked"><line><xsl:copy-of select="@*" /><xsl:for-each select="*">
+    <xsl:choose>
+      <xsl:when test="(x or y) and *[*]"><xsl:copy><xsl:for-each select="*"><xsl:copy><xsl:apply-templates select="." mode="worth" /></xsl:copy></xsl:for-each></xsl:copy></xsl:when>
+      <xsl:otherwise><xsl:copy-of select="." /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:for-each></line></xsl:template>
+  <!-- what a number comes to, by the game's own -->
+  <xsl:template match="*" mode="worth">
+    <xsl:variable name="said" select="normalize-space(.)" />
+    <xsl:choose>
+      <xsl:when test="*[1]"><xsl:apply-templates select="*[1]" mode="worth" /></xsl:when>
+      <xsl:when test="/game/variables/variable[@name = $said]"><xsl:apply-templates select="/game/variables/variable[@name = $said]" mode="worth" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="$said" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="add | subtract | multiply | divide" mode="worth" name="worth-so-far">
+    <xsl:param name="done" select="1" />
+    <xsl:param name="so-far"><xsl:apply-templates select="value[1]" mode="worth" /></xsl:param>
+    <xsl:variable name="next"><xsl:apply-templates select="value[$done + 1]" mode="worth" /></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="$done &gt;= count(value)"><xsl:value-of select="$so-far" /></xsl:when>
+      <xsl:otherwise>
+        <xsl:call-template name="worth-so-far">
+          <xsl:with-param name="done" select="$done + 1" />
+          <xsl:with-param name="so-far">
+            <xsl:choose>
+              <xsl:when test="self::add"><xsl:value-of select="$so-far + $next" /></xsl:when>
+              <xsl:when test="self::subtract"><xsl:value-of select="$so-far - $next" /></xsl:when>
+              <xsl:when test="self::multiply"><xsl:value-of select="$so-far * $next" /></xsl:when>
+              <xsl:otherwise><xsl:value-of select="$so-far div $next" /></xsl:otherwise>
+            </xsl:choose>
+          </xsl:with-param>
+        </xsl:call-template>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
   <xsl:template match="bitmap[line or /game/pictures/bitmap[line]/@name = @from]" mode="size" priority="1">
     <xsl:variable name="lines" select="line | /game/pictures/bitmap[@name = current()/@from]/line" />

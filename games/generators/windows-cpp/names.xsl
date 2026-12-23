@@ -25,7 +25,7 @@
       ' think computerKeys keep recall in out look demoPlaying demoTime beforeDemo nextKey startDemo endDemo playDemo press advance slack runsOut secondsLeft runTimers',
       ' motion letGo pickUp putDown takeAlong holdCarried overlapping chosen wayTo touches touchesAny Line sizeOf middleOf linesTurned pixelsOf discParts startAll layBlocks here inRooms fillRooms looping goingRound follow touched hitbox many aim fireAimed tie tieLines numbered freeNumber turnTo among turnedParts sizeOf towards mouse pointer trackX trackY remaining beside inCell eachCell putInCell stepInto linksOf go due next letter spot spots changed listThings steppingInto',
       ' add which chase nearest distance hop shown moving bounce stick deflect wrap show painted mirrored upsideDown touching solidParts solidOf row bounceOff knock slowDown speedUp turn nearing nearest wayApart along shallowest sideFacing roundMeeting halfway sign sine cosine howMany countOf sumOf despawn fire fireAhead ahead turned spawn animate font sticks stickOver number moved before meeting reaching overlap opposite steerX steerY windowWidth windowHeight',
-      ' Game Thing Starting StillBlock Side Meeting Span Touches Key Pad Screen Sound Heard Style Look DemoKey Cell Map Goer Box Picture Way Nearing Envelope Part Animation Frame Font ', substring(' walk hunt wander tileUnder nextTile ways setOff Walk Hunt Maze ', 1, 200 * boolean(//maze)), substring(' leap leapOn Leap ', 1, 200 * boolean(//hop/seconds)))" />
+      ' Game Thing Starting StillBlock Side Meeting Span Touches Key Pad Screen Sound Heard Style Look DemoKey Cell Map Goer Box Picture Way Nearing Envelope Part Animation Frame Font ', substring(' walk hunt wander tileUnder nextTile ways setOff Walk Hunt Maze ', 1, 200 * boolean(//maze)), substring(' leap leapOn Leap ', 1, 200 * boolean(//hop/seconds)), substring(' jump climb floorAt isAt offFeet ', 1, 200 * boolean($footed)))" />
 
   <xsl:template name="free-name">
     <xsl:param name="name" />
@@ -56,7 +56,7 @@
   <xsl:template name="member-name">
     <xsl:call-template name="free-name">
       <xsl:with-param name="name"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:with-param>
-      <xsl:with-param name="taken" select="concat($reserved, ' position velocity size visible color round text textSize look Look picture riding acceleration byPixels was timer touchable drag mass cell gone animation at shownFor lookBefore start hitbox hitboxes heading aim thickness number hidden going way every wait links growing carries carriedAt carrier dropped ', substring('altitude rise fall springs ', 1, 27 * boolean($flying)), substring('light dark lit opaque lights ', 1, 29 * boolean($darks)), substring('facing ', 1, 7 * boolean($lookers)))" />
+      <xsl:with-param name="taken" select="concat($reserved, ' position velocity size visible color round text textSize look Look picture riding acceleration byPixels was timer touchable drag mass cell gone animation at shownFor lookBefore start hitbox hitboxes heading aim thickness number hidden going way every wait links growing carries carriedAt carrier dropped ', substring('altitude rise fall springs ', 1, 27 * boolean($flying)), substring('light dark lit opaque lights ', 1, 29 * boolean($darks)), substring('facing ', 1, 7 * boolean($lookers)), substring('grounded jumping climbing climb ladder floor across ', 1, 60 * boolean($footed)))" />
     </xsl:call-template>
   </xsl:template>
 

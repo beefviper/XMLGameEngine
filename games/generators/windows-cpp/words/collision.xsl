@@ -245,7 +245,8 @@
         <xsl:variable name="star" select="substring('*', 1 + $grid)" />
         <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
         <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /><xsl:with-param name="called" select="$next" /></xsl:apply-templates>
-        <xsl:value-of select="concat('&#9;&#9;&#9;{&#10;&#9;&#9;&#9;&#9;if (', substring('&amp;', 1, 1 * $grid), $one, ' &lt; ', substring('&amp;', 1, 1 * $grid), $next, ') { touches.between(', $star, $one, ', ', $star, $next, ', [this, ', substring('&amp;', 1, 1 * $grid), $one, ', ', substring('&amp;', 1, 1 * $grid), $next, '](Side side) {')" />
+        <xsl:variable name="wholly"><xsl:call-template name="touch-wholly"><xsl:with-param name="one" select="." /><xsl:with-param name="other" select="." /></xsl:call-template></xsl:variable>
+        <xsl:value-of select="concat('&#9;&#9;&#9;{&#10;&#9;&#9;&#9;&#9;if (', substring('&amp;', 1, 1 * $grid), $one, ' &lt; ', substring('&amp;', 1, 1 * $grid), $next, ') { touches.between', substring('Whole', 1, 5 * ($wholly != '')), '(', $star, $one, ', ', $star, $next, ', [this, ', substring('&amp;', 1, 1 * $grid), $one, ', ', substring('&amp;', 1, 1 * $grid), $next, '](Side side) {')" />
         <xsl:call-template name="meets"><xsl:with-param name="thing" select="." /><xsl:with-param name="met" select="." /><xsl:with-param name="its" select="concat($star, $one)" /><xsl:with-param name="others" select="concat($star, $next)" /><xsl:with-param name="side" select="'side'" /></xsl:call-template>
         <xsl:call-template name="meets"><xsl:with-param name="thing" select="." /><xsl:with-param name="met" select="." /><xsl:with-param name="its" select="concat($star, $next)" /><xsl:with-param name="others" select="concat($star, $one)" /><xsl:with-param name="side" select="'opposite(side)'" /></xsl:call-template>
         <xsl:text> }); }&#10;&#9;&#9;&#9;}&#10;</xsl:text>
@@ -269,7 +270,8 @@
       <xsl:when test="$next != ''"><xsl:if test="$other/member">*</xsl:if><xsl:value-of select="$next" /></xsl:when>
       <xsl:otherwise><xsl:apply-templates select="$other" mode="it" /></xsl:otherwise>
     </xsl:choose></xsl:variable>
-    <xsl:value-of select="concat('touches.between(', $its, ', ', $others, ', [this')" />
+    <xsl:variable name="wholly"><xsl:call-template name="touch-wholly"><xsl:with-param name="one" select="$one" /><xsl:with-param name="other" select="$other" /></xsl:call-template></xsl:variable>
+    <xsl:value-of select="concat('touches.between', substring('Whole', 1, 5 * ($wholly != '')), '(', $its, ', ', $others, ', [this')" />
     <xsl:choose>
       <xsl:when test="$next != ''"><xsl:apply-templates select="$one" mode="captured" />, <xsl:if test="not($other/member)">&amp;</xsl:if><xsl:value-of select="$next" /></xsl:when>
       <xsl:otherwise><xsl:apply-templates select="$one | $other" mode="captured" /></xsl:otherwise>
@@ -496,7 +498,7 @@ inline std::optional&lt;Meeting&gt; meeting(const Box&amp; one, const Box&amp; o
 <xsl:otherwise>// The moment two moving things first touch in the next `seconds`, if they do:
 // once they overlap along both axes. Two overlapping already meet at once, on
 // the side they are least far in; two standing still do not.
-inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&amp; other, float seconds)
+inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&amp; other, float seconds<xsl:if test="$wholly">, bool whole</xsl:if>)
 {
 <xsl:if test="$dying">	if (!one.visible || !other.visible) { return std::nullopt; } // out of the game
 </xsl:if><xsl:if test="$rooms">	if (!one.here || !other.here) { return std::nullopt; }
@@ -506,8 +508,8 @@ inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&am
 <xsl:if test="$round"><xsl:call-template name="round-first" />
 </xsl:if>	const sf::Vector2f speed = <xsl:call-template name="motion"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> - <xsl:call-template name="motion"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>;
 </xsl:otherwise>
-</xsl:choose><xsl:if test="$boxed and not($pixels)">	const Box its = touched(one);
-	const Box others = touched(other);
+</xsl:choose><xsl:if test="$boxed and not($pixels)">	const Box its = <xsl:if test="$wholly">whole ? Box{ one.position, one.size } : </xsl:if>touched(one);
+	const Box others = <xsl:if test="$wholly">whole ? Box{ other.position, other.size } : </xsl:if>touched(other);
 </xsl:if>	const Span across = overlap(<xsl:value-of select="$box-one" />.position.x, <xsl:value-of select="$box-one" />.size.x, <xsl:value-of select="$box-other" />.position.x, <xsl:value-of select="$box-other" />.size.x, speed.x);
 	const Span down = overlap(<xsl:value-of select="$box-one" />.position.y, <xsl:value-of select="$box-one" />.size.y, <xsl:value-of select="$box-other" />.position.y, <xsl:value-of select="$box-other" />.size.y, speed.y);
 	const float from = std::max(across.from, down.from);
@@ -666,9 +668,15 @@ public:
 <xsl:if test="$touch-rules">
 	void between(const Thing&amp; one, const Thing&amp; other, const Rules&amp; run)
 	{
-		if (const auto met = <xsl:choose><xsl:when test="$pixels">touching</xsl:when><xsl:otherwise>meeting</xsl:otherwise></xsl:choose>(one, other, time)) { take({ &amp;one, &amp;other, met->side }, met->time, run); }
+		if (const auto met = <xsl:choose><xsl:when test="$pixels">touching</xsl:when><xsl:otherwise>meeting</xsl:otherwise></xsl:choose>(one, other, time<xsl:if test="$wholly">, false</xsl:if>)) { take({ &amp;one, &amp;other, met->side }, met->time, run); }
 	}
-</xsl:if>
+<xsl:if test="$wholly">
+	// By all of both, not the part of them that touches others: to stand on or stop at.
+	void betweenWhole(const Thing&amp; one, const Thing&amp; other, const Rules&amp; run)
+	{
+		if (const auto met = meeting(one, other, time, true)) { take({ &amp;one, &amp;other, met->side }, met->time, run); }
+	}
+</xsl:if></xsl:if>
 <xsl:if test="$edge-rules">
 	void atEdge(const Thing&amp; thing, const Rules&amp; run)
 	{

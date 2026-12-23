@@ -117,6 +117,7 @@ struct Thing
     <xsl:call-template name="carry-fields" />
     <xsl:call-template name="altitude-fields" />
     <xsl:call-template name="light-fields" />
+    <xsl:call-template name="foot-fields" />
     <xsl:if test="//drag">&#9;float drag = 0; // the seconds it takes to lose half its speed&#10;</xsl:if>
     <xsl:call-template name="ground-fields" />
     <xsl:call-template name="path-fields" />
@@ -162,6 +163,7 @@ constexpr float slack = 0.0001f;
 </xsl:text>
     </xsl:if>
     <!-- by name, but ways first: others go along them -->
+    <xsl:call-template name="jump-verbs" />
     <xsl:apply-templates select="$words" mode="verb"><xsl:sort select="number(not(self::heading))" data-type="number" /><xsl:sort select="name()" /></xsl:apply-templates>
   </xsl:template>
 
@@ -508,6 +510,7 @@ constexpr float slack = 0.0001f;
     <xsl:apply-templates select="$its[count(. | $walkers) = count($walkers)]" mode="walk-call" />
     <xsl:if test="$its[count(. | $leaping) = count($leaping)]"><xsl:value-of select="concat('&#9;&#9;leapOn(', $list, ', elapsed);&#10;')" /></xsl:if>
     <xsl:if test="$its[count(. | $followers) = count($followers)]"><xsl:value-of select="concat('&#9;&#9;goAlongPaths(', $list, ', elapsed);&#10;')" /></xsl:if>
+    <xsl:apply-templates select="$its[count(. | $climbers) = count($climbers)]" mode="climb-call"><xsl:with-param name="list" select="$list" /></xsl:apply-templates>
     <xsl:if test="$its[count(. | $gripping) = count($gripping)]">
       <xsl:if test="$surfaces"><xsl:value-of select="concat('&#9;&#9;findGround(', $list, ');&#10;')" /></xsl:if>
       <xsl:value-of select="concat('&#9;&#9;grip(', $list, ', elapsed);&#10;')" />
@@ -515,6 +518,7 @@ constexpr float slack = 0.0001f;
     <xsl:apply-templates select="$its[count(. | $drivers) = count($drivers)]" mode="drive-call" />
     <xsl:apply-templates select="$its[count(. | $seekers) = count($seekers)]" mode="seek-call" />
     <xsl:variable name="gains" select="$its[count(. | $gaining) = count($gaining)] | $its/member[count(. | $gaining) = count($gaining)] | $its//thrust" />
+    <xsl:if test="$its[count(. | $footed) = count($footed)]"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { thing->grounded = false; } // until it lands again&#10;')" /></xsl:if>
     <xsl:if test="$drags or $gains">
       <xsl:text>		// half the </xsl:text><xsl:choose><xsl:when test="$gains and $drags">slowing and the push</xsl:when><xsl:when test="$gains">push</xsl:when><xsl:otherwise>slowing</xsl:otherwise></xsl:choose><xsl:text> before the move and half after, so that
 		// a thing goes as far whatever a frame's length

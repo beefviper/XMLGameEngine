@@ -9,7 +9,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="collision[not(@edge)]//land" mode="knows">
-    <xsl:if test="//jump or //climb or $pixels">where something jumps, climbs or is met by what is drawn of it</xsl:if>
+    <xsl:if test="$pixels">where something is met by what is drawn of it</xsl:if>
   </xsl:template>
   <xsl:template match="land" mode="statement">
     <xsl:param name="thing" />
@@ -20,9 +20,15 @@
 // does nothing.
 inline void land(Thing&amp; thing, const Thing&amp; other, Side side)
 {
-	if (side != Side::Bottom || thing.velocity.y &lt; 0) { return; }
+	if (side != Side::Bottom || thing.velocity.y &lt; 0<xsl:if test="$climbs"> || thing.climbing</xsl:if>) { return; }
 	thing.position.y = other.position.y - thing.size.y;
 	thing.velocity.y = 0;
-}
+<xsl:if test="$footed">	thing.grounded = true;
+</xsl:if><xsl:if test="$jumps">	if (thing.jumping)
+	{
+		thing.jumping = false;
+		thing.velocity.x = thing.across;
+	}
+</xsl:if>}
 </xsl:template>
 </xsl:stylesheet>

@@ -55,8 +55,8 @@
         <xsl:if test="$its[1][columns or rows or @copies]"><xsl:value-of select="concat('&#9;&#9;', $list, '.clear();&#10;')" /></xsl:if>
         <xsl:call-template name="fill-list"><xsl:with-param name="list" select="$list" /><xsl:with-param name="its" select="$its" /></xsl:call-template>
       </xsl:for-each>
-      <xsl:value-of select="concat('&#9;}&#10;&#10;&#9;// Into another ', $rooms/@one, ', which is as it was left; 0 is no way there. ')" />
-      <xsl:if test="$carriers">What is carried&#10;&#9;// goes along.</xsl:if>
+      <xsl:value-of select="concat('&#9;}&#10;&#10;&#9;// Into another ', $rooms/@one, ', which is as it was left; 0 is no way there.')" />
+      <xsl:if test="$carriers"> What is carried&#10;&#9;// goes along.</xsl:if>
       <xsl:text>&#10;&#9;void Game::enter</xsl:text><xsl:apply-templates select="$rooms" mode="scene-title" /><xsl:text>(int number)&#10;&#9;{&#10;</xsl:text>
       <xsl:value-of select="concat('&#9;&#9;if (number == 0 || number == ', $now, ') { return; }&#10;')" />
       <xsl:if test="$carriers"><xsl:value-of select="concat('&#9;&#9;std::vector&lt;Thing*&gt;&amp; left = inRooms.at(static_cast&lt;std::size_t&gt;(', $now, ' - 1));&#10;&#9;&#9;std::vector&lt;Thing*&gt;&amp; entered = inRooms.at(static_cast&lt;std::size_t&gt;(number - 1));&#10;')" /></xsl:if>
