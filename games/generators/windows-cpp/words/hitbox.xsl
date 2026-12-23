@@ -13,14 +13,18 @@
 
   <xsl:template match="hitbox" mode="knows-one">
     <xsl:choose>
-            <xsl:when test="ancestor::map">of what is in a map</xsl:when>
-      <xsl:when test="$rounds">where balls are round</xsl:when>
+      <xsl:when test="ancestor::map">of what is in a map</xsl:when>
+      <xsl:when test="boolean(circle) != boolean(../..//sprite/circle)">of what is round and of what is not</xsl:when>
+      <xsl:when test="circle and ($kinds | $outer-groups)[collisions/type]/collisions/collision[not(@edge)][@class = current()/../../@class or @object = current()/../../@name or not(@class or @object)]">that is round, met by what is touched by what is drawn</xsl:when>
+      <xsl:when test="circle" />
       <xsl:when test="../..//sprite[2]/*[string(width) != string(../../sprite[1]/*/width) or string(height) != string(../../sprite[1]/*/height)] or ../..//sprite[not(*/width)]">of looks that are not all as big</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="hitbox/all[not(*)] | hitbox/horizontal[not(*)] | hitbox/vertical[not(*)] | hitbox/left[not(*)] | hitbox/right[not(*)] | hitbox/top[not(*)] | hitbox/bottom[not(*)]" mode="knows">
     <xsl:if test="string(number(.)) = 'NaN'">worked out</xsl:if>
   </xsl:template>
+
+  <xsl:template match="hitbox/circle | hitbox/circle/radius" mode="knows" />
 
   <!-- player.hitbox = Box{ { 3, 6 }, { 33, 15 } }; -->
   <xsl:template match="object | group | member" mode="its-hitbox">
@@ -34,7 +38,15 @@
       <xsl:text> };&#10;</xsl:text>
     </xsl:if>
     <xsl:for-each select="$whose[not($parted)]/collisions/hitbox">
-      <xsl:value-of select="concat($indent, $thing, '.hitbox = Box{ ')" /><xsl:call-template name="inset"><xsl:with-param name="shape" select="$shape" /></xsl:call-template>
+      <xsl:value-of select="concat($indent, $thing, '.hitbox = Box{ ')" />
+      <xsl:choose>
+        <!-- a round one, by the box round it -->
+        <xsl:when test="circle">
+          <xsl:variable name="across"><xsl:text>2 * </xsl:text><xsl:apply-templates select="circle/radius" mode="value"><xsl:with-param name="wrap" select="3" /></xsl:apply-templates></xsl:variable>
+          <xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /></xsl:call-template><xsl:value-of select="concat(', { ', $across, ', ', $across, ' }')" />
+        </xsl:when>
+        <xsl:otherwise><xsl:call-template name="inset"><xsl:with-param name="shape" select="$shape" /></xsl:call-template></xsl:otherwise>
+      </xsl:choose>
       <xsl:text> };&#10;</xsl:text>
     </xsl:for-each>
   </xsl:template>

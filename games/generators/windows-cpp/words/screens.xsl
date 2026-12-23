@@ -37,7 +37,8 @@
     <!-- after the frame has worked out what goes by others -->
     <xsl:variable name="late" select="ancestor::conditions" />
     <xsl:for-each select="$states[@name = current()/@state]">
-      <xsl:if test="conditions[count(. | $begun) = count($begun)]"><xsl:call-template name="new-name" /><xsl:text> = true; </xsl:text></xsl:if>
+      <xsl:call-template name="pressed-elsewhere" />
+      <xsl:for-each select="self::*[conditions[count(. | $begun) = count($begun)]] | scenes[scene/conditions[count(. | $begun) = count($begun)]]"><xsl:call-template name="new-name" /><xsl:text> = true; </xsl:text></xsl:for-each>
       <xsl:for-each select="timers/timer"><xsl:apply-templates select="." mode="set-off" /><xsl:text> </xsl:text></xsl:for-each>
       <xsl:choose>
         <xsl:when test="$over"><xsl:text>screens.back() = </xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>;</xsl:text></xsl:when>
@@ -49,6 +50,7 @@
   </xsl:template>
   <!-- the first is never taken off; <pop state="..."> puts that one in its place -->
   <xsl:template match="pop[not(@state)]" mode="statement">
+    <xsl:call-template name="pressed-elsewhere" />
     <xsl:choose>
       <xsl:when test="ancestor::state[not(preceding-sibling::state) or @name = //pop/@state]">if (screens.size() > 1) { screens.pop_back(); }</xsl:when>
       <xsl:otherwise>screens.pop_back();</xsl:otherwise>

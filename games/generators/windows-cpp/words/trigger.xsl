@@ -23,9 +23,9 @@
     <xsl:variable name="action" select="($objects[@name = current()/@object] | $objects[@name = current()/@object]/ancestor::group | $kinds[@name = current()/@object] | ancestor::*[self::object or self::group][1][not(current()/@object)])/actions/action[@name = current()/@action]" />
     <xsl:choose>
       <xsl:when test="not($action)">of an action or an object that is not there</xsl:when>
-      <xsl:when test="not(parent::input) and $action[move or thrust or turn or play/@sound = $loops/@name]">of a move that no key holds</xsl:when>
+      <xsl:when test="not(parent::input) and $action[move or thrust or turn or swing or play/@sound = $loops/@name]">of a move that no key holds</xsl:when>
       <xsl:when test="$action/track"><xsl:if test="not(parent::input[@axis])">of a &lt;track /&gt; that no mouse leads</xsl:if></xsl:when>
-      <xsl:when test="$action/*[not(self::move or self::thrust or self::turn)] and @object and not($objects/@name = @object)">of a whole group</xsl:when>
+      <xsl:when test="$action/*[not(self::move or self::thrust or self::turn or self::swing)] and @object and not($objects/@name = @object)">of a whole group</xsl:when>
       <xsl:when test="$action[move] and ($kinds | $outer-groups)/actions/action[@name = current()/@action][not(move)]">of an action that moves one thing and not another</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -42,7 +42,7 @@
   <xsl:template match="trigger/@object | trigger/@action" mode="knows" />
   <!-- only while it looks so -->
   <xsl:template match="trigger/@from" mode="knows">
-    <xsl:if test="not(../@object = $objects/@name) or $holds/../trigger[count(. | current()/..) = 1] or not($objects[@name = current()/../@object]/sprite[@name = current()])">of a move, or of a look that is not there</xsl:if>
+    <xsl:if test="not(../@object = $objects/@name) or $holds/../trigger[count(. | current()/..) = 1][@action = ($kinds | $outer-groups)/actions/action[move]/@name or $holds/../trigger[@object = current()/../@object][@action = current()/../@action][not(@from = current())]] or not($objects[@name = current()/../@object]/sprite[@name = current()])">of a move, or of a look that is not there</xsl:if>
   </xsl:template>
   <xsl:template match="trigger[@from]" mode="statement" priority="1">
     <xsl:variable name="from" select="@from" />
@@ -68,7 +68,9 @@
     </xsl:for-each>
     <xsl:for-each select="$objects[@name = current()/@object]">
       <xsl:for-each select="(. | ancestor::group)[actions/action/@name = $does-of][last()]"><xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template></xsl:for-each>
-      <xsl:text>(</xsl:text><xsl:if test="self::member"><xsl:apply-templates select="." mode="field" /></xsl:if><xsl:text>);</xsl:text>
+      <xsl:text>(</xsl:text><xsl:if test="self::member"><xsl:apply-templates select="." mode="field" /></xsl:if>
+      <xsl:call-template name="by-elapsed"><xsl:with-param name="action" select="(. | ancestor::group)/actions/action[@name = $does-of]" /><xsl:with-param name="says" select="concat(substring(', ', 1, 2 * boolean(self::member)), 'elapsed')" /></xsl:call-template>
+      <xsl:text>);</xsl:text>
     </xsl:for-each>
   </xsl:template>
 
@@ -220,9 +222,12 @@
 		else { keys.erase(key); }
 </xsl:text>
       <xsl:if test="$stopped-steering">&#9;&#9;if (!pressed) { standing.erase(key); goOn(); }&#10;</xsl:if>
-      <xsl:text>&#10;</xsl:text>
+      <xsl:if test="not($moment-buttons[not(contains(., '.'))])"><xsl:text>&#10;</xsl:text></xsl:if>
     </xsl:if>
-    <xsl:call-template name="pressed-by-screen"><xsl:with-param name="its" select="$buttons[not(contains(., '.'))]" /></xsl:call-template>
+    <xsl:if test="$moment-buttons[not(contains(., '.'))]">&#9;&#9;if (pressed) { pressedHere.insert(key); }&#10;&#10;</xsl:if>
+    <xsl:call-template name="pressed-by-screen"><xsl:with-param name="its" select="$buttons[not(contains(., '.'))][not($moment-buttons) or count(. | $moment-buttons) != count($moment-buttons)]" /></xsl:call-template>
+    <xsl:call-template name="let-go"><xsl:with-param name="its" select="$buttons[not(contains(., '.'))]" /><xsl:with-param name="here" select="'pressedHere.contains(key)'" /></xsl:call-template>
+    <xsl:if test="$moment-buttons[not(contains(., '.'))]">&#9;&#9;if (!pressed) { pressedHere.erase(key); }&#10;</xsl:if>
     <xsl:if test="$holds">&#9;&#9;steer();&#10;</xsl:if>
     <xsl:text>&#9;}&#10;</xsl:text>
     <xsl:if test="$pads">
@@ -248,9 +253,12 @@
           <xsl:if test="$stopped-by-pads">standingPads.at(static_cast&lt;std::size_t&gt;(number - 1)).erase(button); </xsl:if>
           <xsl:text>goOn(); }&#10;</xsl:text>
         </xsl:if>
-        <xsl:text>&#10;</xsl:text>
+        <xsl:if test="not($moment-pads)"><xsl:text>&#10;</xsl:text></xsl:if>
       </xsl:if>
-      <xsl:call-template name="pressed-by-screen"><xsl:with-param name="its" select="$pads" /></xsl:call-template>
+      <xsl:if test="$moment-pads">&#9;&#9;if (pressed) { padsPressedHere.at(static_cast&lt;std::size_t&gt;(number - 1)).insert(button); }&#10;&#10;</xsl:if>
+      <xsl:call-template name="pressed-by-screen"><xsl:with-param name="its" select="$pads[not($moment-buttons) or count(. | $moment-buttons) != count($moment-buttons)]" /></xsl:call-template>
+      <xsl:call-template name="let-go"><xsl:with-param name="its" select="$pads" /><xsl:with-param name="here" select="'padsPressedHere.at(static_cast&lt;std::size_t&gt;(number - 1)).contains(button)'" /></xsl:call-template>
+      <xsl:if test="$moment-pads">&#9;&#9;if (!pressed) { padsPressedHere.at(static_cast&lt;std::size_t&gt;(number - 1)).erase(button); }&#10;</xsl:if>
       <xsl:if test="$holds">&#9;&#9;steer();&#10;</xsl:if>
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:if>

@@ -26,13 +26,14 @@
   </xsl:template>
 
   <!-- void dotStop(); void paddleServe(Paddle& paddle); -->
-  <xsl:variable name="doing" select="($kinds | $outer-groups)/actions/action[*[not(self::move or self::track or self::thrust or self::turn or self::play[@sound = $loops/@name])]]" />
+  <xsl:variable name="doing" select="($kinds | $outer-groups)/actions/action[*[not(self::move or self::track or self::thrust or self::turn or self::swing or self::play[@sound = $loops/@name])]]" />
   <xsl:template name="action-head">
     <xsl:variable name="does" select="@name" />
     <xsl:for-each select="../..">
       <xsl:call-template name="rule-name"><xsl:with-param name="what"><xsl:call-template name="capital"><xsl:with-param name="name" select="$does" /></xsl:call-template></xsl:with-param></xsl:call-template>
       <xsl:text>(</xsl:text>
       <xsl:if test="self::group"><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; </xsl:text><xsl:apply-templates select="." mode="one" /></xsl:if>
+      <xsl:call-template name="by-elapsed"><xsl:with-param name="action" select="actions/action[@name = $does]" /><xsl:with-param name="says" select="concat(substring(', ', 1, 2 * boolean(self::group)), 'float elapsed')" /></xsl:call-template>
       <xsl:text>)</xsl:text>
     </xsl:for-each>
   </xsl:template>
@@ -45,7 +46,7 @@
       <!-- what is out of the game answers no key -->
       <xsl:for-each select="ancestor::*[2][descendant-or-self::*[count(. | $dying) = count($dying)]]"><xsl:text>&#9;&#9;if (!</xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text>.visible) { return; }&#10;</xsl:text></xsl:for-each>
       <xsl:call-template name="when">
-        <xsl:with-param name="test" select="''" /><xsl:with-param name="commands" select="*[not(self::move or self::thrust or self::turn or self::play[@sound = $loops/@name])]" />
+        <xsl:with-param name="test" select="''" /><xsl:with-param name="commands" select="*[not(self::move or self::thrust or self::turn or self::swing or self::play[@sound = $loops/@name])]" />
         <xsl:with-param name="thing"><xsl:apply-templates select="../.." mode="one" /></xsl:with-param>
       </xsl:call-template>
       <xsl:text>&#9;}&#10;</xsl:text>

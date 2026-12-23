@@ -39,11 +39,17 @@ inline void knock(Thing&amp; thing, Thing&amp; other, Side side, float bouncines
 	thing.position += way.out * way.depth * share;
 	other.position -= way.out * way.depth * (1 - share);
 
-	const float closing = along(other.velocity - thing.velocity, way.out);
+	const float closing = along(<xsl:choose><xsl:when test="$swinging">speedAt(other, way.point) - speedAt(thing, way.point)</xsl:when><xsl:otherwise>other.velocity - thing.velocity</xsl:otherwise></xsl:choose>, way.out);
 	if (closing &lt;= 0) { return; }
-	const sf::Vector2f push = way.out * ((1 + bounciness) * closing);
+<xsl:if test="$settling">	// on what does not move, what is pulled settles
+	if (thing.mass &lt;= 0 ? closing &lt; settlingSpeed(other, -way.out) : other.mass &lt;= 0 &amp;&amp; closing &lt; settlingSpeed(thing, way.out)) { bounciness = 0; }
+</xsl:if><xsl:if test="$rubbing">	const sf::Vector2f before = thing.velocity;
+	const sf::Vector2f otherBefore = other.velocity;
+</xsl:if>	const sf::Vector2f push = way.out * ((1 + bounciness) * closing);
 	thing.velocity += push * share;
 	other.velocity -= push * (1 - share);
-}
+<xsl:if test="$rubbing">	if (other.mass &lt;= 0) { rub(thing, other, way.out, <xsl:choose><xsl:when test="$swinging">speedAt(other, way.point)</xsl:when><xsl:otherwise>other.velocity</xsl:otherwise></xsl:choose>, before); }
+	else if (thing.mass &lt;= 0) { rub(other, thing, -way.out, <xsl:choose><xsl:when test="$swinging">speedAt(thing, way.point)</xsl:when><xsl:otherwise>thing.velocity</xsl:otherwise></xsl:choose>, otherBefore); }
+</xsl:if>}
 </xsl:template>
 </xsl:stylesheet>

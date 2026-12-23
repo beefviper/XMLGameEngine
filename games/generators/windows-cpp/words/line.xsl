@@ -81,9 +81,9 @@ inline std::vector&lt;Line&gt; linesTurned(std::vector&lt;Line&gt; lines, float 
 	const float angle = degrees * std::numbers::pi_v&lt;float&gt; / 180;
 	const float across = std::cos(angle);
 	const float down = std::sin(angle);
+	const float half = (side - 1) / 2;
 	for (Line&amp; line : lines)
 	{
-		const float half = (side - line.thickness) / 2;
 		for (sf::Vector2f* point : { &amp;line.from, &amp;line.to })
 		{
 			const sf::Vector2f out = *point - middle;

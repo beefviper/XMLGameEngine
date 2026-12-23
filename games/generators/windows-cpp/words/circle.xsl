@@ -10,13 +10,10 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="sprite/circle | circle/radius" mode="knows" />
-  <!-- A round thing touches as one; where some are touched where they are drawn, by its
-       pixels too, and nothing round then bounces off or knocks another. -->
-  <xsl:template match="sprite/circle" mode="knows" priority="1">
-    <xsl:if test="$pixels and (../.. | ../../ancestor::group)/collisions//*[self::bounce or self::knock]">that bounces beside things touched by what is drawn</xsl:if>
-  </xsl:template>
+  <!-- A round thing touches as one, but what is touched where it is drawn by its pixels. -->
   <xsl:variable name="rounds" select="//sprite/circle" />
-  <xsl:variable name="round" select="$touch-rules and not($pixels) and $kinds[not(parent::map)][(. | ancestor::group)/collisions][sprite/circle or member/sprite/circle]" />
+  <xsl:variable name="by-shape" select="$kinds[not(parent::map)][(. | ancestor::group)/collisions][not($pixels and (. | ancestor::group)/collisions/type)]" />
+  <xsl:variable name="round" select="$touch-rules and (not($pixels) or $by-shape[2]) and $by-shape[sprite/circle or member/sprite/circle]" />
 
   <xsl:template match="sprite[circle]" mode="look">
     <xsl:param name="thing" />

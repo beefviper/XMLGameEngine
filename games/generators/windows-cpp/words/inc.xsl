@@ -61,7 +61,11 @@
       <xsl:when test="self::dec"> -= </xsl:when>
       <xsl:otherwise> = </xsl:otherwise>
     </xsl:choose>
+    <!-- so much a second, of what a key held does -->
+    <xsl:variable name="a-second" select="(self::inc or self::dec) and ancestor::action[count(. | $going-on) = count($going-on)]" />
     <xsl:choose>
+      <xsl:when test="$a-second and (* or normalize-space(.) != '')"><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /><xsl:with-param name="wrap" select="3" /></xsl:apply-templates> * elapsed</xsl:when>
+      <xsl:when test="$a-second">elapsed</xsl:when>
       <xsl:when test="* or normalize-space(.) != ''"><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates></xsl:when>
       <xsl:otherwise>1</xsl:otherwise>
     </xsl:choose>

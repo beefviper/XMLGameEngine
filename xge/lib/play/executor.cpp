@@ -124,6 +124,7 @@ namespace xge
 		}
 
 		Object& object = game.object(trigger->object);
+		if (!trigger->from.empty() && object.lookName() != trigger->from) { return true; }
 		doer.self = &object;
 		doer.action = &trigger->action;
 		for (const auto& written : actionOf(object, trigger->action))
@@ -137,7 +138,8 @@ namespace xge
 
 	void CommandExecutor::triggerObjectAction(Name objectName, Name actionName, bool keyPressed, bool byRule, Name from)
 	{
-		const auto showing = [&](const Object& object) { return from.empty() || object.lookName() == from; };
+		// What a press began, letting go ends, whatever it looks like by then.
+		const auto showing = [&](const Object& object) { return from.empty() || !keyPressed || object.lookName() == from; };
 		lastTriggerRefused = false;
 		Object& first = game.object(objectName);
 		if (first.name == objectName || !first.inGroup(objectName))

@@ -372,6 +372,8 @@ set(windows_cpp_games
 	games/descriptions/junkstorm
 	games/descriptions/lilyrun
 	games/descriptions/nightwings
+	games/descriptions/pinball
+	games/descriptions/puttpark
 	games/descriptions/rockfall
 	games/descriptions/skyshield
 	games/descriptions/snake
