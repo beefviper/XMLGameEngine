@@ -19,7 +19,8 @@
       | states | state/@name | state/objects
       | object/@name | member/@name | object/position | group/position | member/position | position/x | position/y
       | object/velocity | group/velocity | member/velocity | velocity/x | velocity/y
-      | object/variables | group/variables | group | group/@name | member" mode="knows" />
+      | object/variables | group/variables | group | group/@name | member
+      | object/hidden | group/hidden | member/hidden" mode="knows" />
   <xsl:template match="state" mode="knows"><xsl:if test="count(../state) &gt; 1">more than one screen</xsl:if></xsl:template>
   <xsl:template match="object" mode="knows"><xsl:if test="not(sprite)">an object with no &lt;sprite&gt;</xsl:if></xsl:template>
   <xsl:template match="game/variables/variable" mode="knows"><xsl:if test=".//random">a game number drawn at &lt;random&gt;</xsl:if></xsl:template>
@@ -71,6 +72,7 @@
     <xsl:value-of select="concat('&#9;&#9;', $field, '.size = { ')" />
     <xsl:apply-templates select="(sprite | parent::group/sprite)[1]" mode="size" />
     <xsl:text> };&#10;</xsl:text>
+    <xsl:if test="hidden | parent::group/hidden"><xsl:value-of select="concat('&#9;&#9;', $field, '.visible = false;&#10;')" /></xsl:if>
     <xsl:choose>
       <xsl:when test="$restarted[generate-id() = generate-id(current())]">
         <xsl:text>&#9;&#9;start</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text>

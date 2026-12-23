@@ -7,7 +7,7 @@
      that writes volley_min by its words writes this too, with nothing added for
      it. The bats go across at the top and the bottom, both by the same keys; two
      sparks start on their own and come off anything, each other included; a wall
-     only stands there. Some names are ones a language has taken. -->
+     only stands there, <hidden />. Some names are ones a language has taken. -->
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
   <window name="The &quot;Other&quot; Way">
     <width>600</width>
@@ -29,6 +29,7 @@
         <object name="wall">
           <sprite><rectangle><width>100</width><height>side</height></rectangle></sprite>
           <position><x>20</x><y>third</y></position>
+          <hidden />
           <collisions />
         </object>
         <group name="bats">

@@ -16,12 +16,13 @@
     <xsl:apply-templates select="rectangle/height" mode="value" />
   </xsl:template>
 
+  <xsl:template match="rectangle" mode="window-prototype"><xsl:text>void draw(sf::RenderWindow&amp; window, const Thing&amp; thing);&#10;</xsl:text></xsl:template>
   <xsl:template match="rectangle" mode="window">
-	void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
-	{
-		sf::RectangleShape shape(thing.size);
-		shape.setPosition(thing.position);
-		window.draw(shape);
-	}
+void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
+{
+	sf::RectangleShape shape(thing.size);
+	shape.setPosition(thing.position);
+	window.draw(shape);
+}
 </xsl:template>
 </xsl:stylesheet>
