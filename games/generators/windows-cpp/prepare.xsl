@@ -133,7 +133,7 @@
     </xsl:copy>
   </xsl:template>
   <xsl:key name="one-again" match="reveal" use="@object" />
-  <xsl:template match="objects//group[member[2]][not(member[@name or *[not(self::position or self::velocity)] or .//*[self::centered or self::right or self::bottom or self::self]] or columns or rows or ancestor::map)]
+  <xsl:template match="objects//group[member[2]][not(member[@name and (translate(@name, '0123456789', '') != translate(../member[1]/@name, '0123456789', '') or key('named', @name) or not(../member[3]) or ..//position//random) or *[not(self::position or self::velocity)] or .//*[self::centered or self::right or self::bottom or self::self]] or columns or rows or ancestor::map)]
       [not((. | ancestor::group)/*[self::collisions or self::actions]//reset[not(@object)] or key('one-again', @name) or key('one-again', ../@name))]" mode="alike" priority="1">
     <xsl:copy>
       <xsl:copy-of select="@*" />

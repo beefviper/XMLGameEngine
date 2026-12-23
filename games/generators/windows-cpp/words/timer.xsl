@@ -9,7 +9,9 @@
      when the state is pushed. A thing's is a number of its record, and counts while
      the thing is in play; one that follows a look, while the thing shows it. -->
 <xsl:stylesheet version="1.0"
-    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:exsl="http://exslt.org/common"
+    exclude-result-prefixes="exsl">
 
   <xsl:template match="state/timers | timers/timer | timer/@name | timer/after | timer/every | object/timers | group[not(group)]/timers | timer/@sprite" mode="knows" />
   <xsl:template match="map//timers | states/objects//timers" mode="knows" priority="2">of what is in a map, or in every state</xsl:template>
@@ -31,7 +33,8 @@
     <xsl:if test="$after"><xsl:call-template name="camel"><xsl:with-param name="name" select="$after" /></xsl:call-template>T</xsl:if>
     <xsl:if test="not($after)">t</xsl:if>
     <xsl:text>imer</xsl:text>
-    <xsl:if test="$same[2]"><xsl:value-of select="count(preceding-sibling::timer[count(. | $same) = count($same)]) + 1" /></xsl:if>
+    <xsl:variable name="beside" select="ancestor::group[last()]//group/timers[timer[not(@name or @sprite)][2]]" />
+    <xsl:if test="$same[2] or $beside and not(@name or @sprite)"><xsl:value-of select="count(preceding-sibling::timer[count(. | $same) = count($same)]) + 1" /></xsl:if>
   </xsl:template>
   <!-- titleTimer = 10; lamb.takenTimer = 0.25f; and with $whole as its record says it,
        where nothing is drawn yet nor is another thing's number there to be read -->
@@ -57,10 +60,33 @@
     </xsl:for-each>
   </xsl:variable>
   <xsl:variable name="clocked-as-one" select="$outer-groups[contains($clocked-ids, concat(' ', generate-id(), ' '))]" />
-  <xsl:variable name="clocked" select="$kinds[timers/timer][count(.. | $clocked-as-one) != count($clocked-as-one)] | $clocked-as-one" />
+  <!-- and those further apart in it do what the first of them does, named as the
+       groups they are in all are: armedTimers -->
+  <xsl:variable name="timers-said">
+    <xsl:for-each select="$kinds[self::group][timers/timer][ancestor::group[2]][not(timers//become)][count(.. | $clocked-as-one) != count($clocked-as-one)]">
+      <its id="{generate-id()}" of="{generate-id(ancestor::group[last()])}" in="{../@name}"><xsl:apply-templates select="timers" mode="said" /></its>
+    </xsl:for-each>
+  </xsl:variable>
+  <xsl:variable name="clocked-alike">
+    <xsl:for-each select="exsl:node-set($timers-said)/its">
+      <xsl:variable name="alike" select="../its[@of = current()/@of and string(.) = string(current())]" />
+      <xsl:if test="$alike[2]"><its id="{@id}" first="{$alike[1]/@id}"><xsl:if test="not($alike[@in != current()/@in])"><xsl:attribute name="in"><xsl:value-of select="@in" /></xsl:attribute></xsl:if></its></xsl:if>
+    </xsl:for-each>
+  </xsl:variable>
+  <xsl:variable name="alike-clocks" select="exsl:node-set($clocked-alike)/its" />
+  <xsl:variable name="clocked" select="$kinds[timers/timer][count(.. | $clocked-as-one) != count($clocked-as-one)][not(generate-id() = $alike-clocks/@id)] | $kinds[generate-id() = $alike-clocks/@first] | $clocked-as-one" />
+  <xsl:variable name="clocked-calls" select="$clocked | $kinds[generate-id() = $alike-clocks/@id]" />
+  <xsl:template name="clocked-name">
+    <xsl:variable name="alike" select="$alike-clocks[@id = generate-id(current())]" />
+    <xsl:choose>
+      <xsl:when test="$alike/@in"><xsl:call-template name="camel"><xsl:with-param name="name" select="$alike/@in" /></xsl:call-template>Timers</xsl:when>
+      <xsl:when test="$alike"><xsl:for-each select="$kinds[generate-id() = $alike/@first]"><xsl:call-template name="rule-name"><xsl:with-param name="what" select="'Timers'" /></xsl:call-template></xsl:for-each></xsl:when>
+      <xsl:otherwise><xsl:call-template name="rule-name"><xsl:with-param name="what" select="'Timers'" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
   <xsl:template name="clocked-head">
     <xsl:param name="class" select="''" />
-    <xsl:value-of select="$class" /><xsl:call-template name="rule-name"><xsl:with-param name="what" select="'Timers'" /></xsl:call-template><xsl:text>(</xsl:text>
+    <xsl:value-of select="$class" /><xsl:call-template name="clocked-name" /><xsl:text>(</xsl:text>
     <xsl:if test="self::group"><xsl:apply-templates select="." mode="type" />&amp; <xsl:apply-templates select="." mode="one" />, </xsl:if>
     <xsl:text>float elapsed)</xsl:text>
   </xsl:template>
@@ -90,7 +116,7 @@
     <xsl:param name="indent" />
     <xsl:variable name="as-one" select="self::group[group]" />
     <xsl:for-each select="self::*[not(group)] | group">
-    <xsl:variable name="call"><xsl:for-each select="$as-one | self::*[not($as-one)]"><xsl:call-template name="rule-name"><xsl:with-param name="what" select="'Timers'" /></xsl:call-template></xsl:for-each><xsl:text>(</xsl:text><xsl:if test="self::group"><xsl:apply-templates select="." mode="it" />, </xsl:if><xsl:text>elapsed);</xsl:text></xsl:variable>
+    <xsl:variable name="call"><xsl:for-each select="$as-one | self::*[not($as-one)]"><xsl:call-template name="clocked-name" /></xsl:for-each><xsl:text>(</xsl:text><xsl:if test="self::group"><xsl:apply-templates select="." mode="it" />, </xsl:if><xsl:text>elapsed);</xsl:text></xsl:variable>
     <xsl:choose>
       <!-- what is nowhere to be seen: if (floorNow == 3) { draughtTimers(floor3Draught, elapsed); } -->
       <xsl:when test="not(.//sprite) and count(. | $roomed) = count($roomed)">
@@ -130,13 +156,13 @@
           <xsl:for-each select="$timed">
             <xsl:text>&#9;&#9;</xsl:text><xsl:if test="position() &gt; 1">else </xsl:if>
             <xsl:text>if (screen() == </xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>)&#10;&#9;&#9;{&#10;</xsl:text>
-            <xsl:apply-templates select="$clocked[generate-id(ancestor::state) = generate-id(current())]" mode="clocked-call"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
+            <xsl:apply-templates select="$clocked-calls[generate-id(ancestor::state) = generate-id(current())]" mode="clocked-call"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
             <xsl:apply-templates select="timers/timer" mode="run"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
             <xsl:apply-templates select="self::state[scenes]" mode="scene-timers"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
             <xsl:text>&#9;&#9;}&#10;</xsl:text>
           </xsl:for-each>
         </xsl:when>
-        <xsl:otherwise><xsl:apply-templates select="$clocked" mode="clocked-call"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates><xsl:apply-templates select="$timed/timers/timer" mode="run"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates><xsl:apply-templates select="$timed[scenes]" mode="scene-timers"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates></xsl:otherwise>
+        <xsl:otherwise><xsl:apply-templates select="$clocked-calls" mode="clocked-call"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates><xsl:apply-templates select="$timed/timers/timer" mode="run"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates><xsl:apply-templates select="$timed[scenes]" mode="scene-timers"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates></xsl:otherwise>
       </xsl:choose>
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:if>

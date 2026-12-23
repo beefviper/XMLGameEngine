@@ -297,9 +297,9 @@
 </xsl:text>
       </xsl:if>
       <xsl:if test="$holds">
-        <xsl:text>		std::set&lt;Pad&gt;&amp; down = pads.at(static_cast&lt;std::size_t&gt;(number - 1));
-		if (pressed) { down.insert(button); }
-		else { down.erase(button); }
+        <xsl:text>		std::set&lt;Pad&gt;&amp; held = pads.at(static_cast&lt;std::size_t&gt;(number - 1));
+		if (pressed) { held.insert(button); }
+		else { held.erase(button); }
 </xsl:text>
         <xsl:if test="$stopped-steering">
           <xsl:text>&#9;&#9;if (!pressed) { </xsl:text>

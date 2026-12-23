@@ -131,6 +131,8 @@
         <xsl:variable name="hangs"><xsl:apply-templates select="." mode="hangs-on-size" /></xsl:variable>
         <xsl:if test="$hangs != '' and not(sprite[2])"><xsl:apply-templates select="." mode="put-in-place" /></xsl:if>
       </xsl:for-each>
+      <!-- what stands beside words that grow -->
+      <xsl:apply-templates select="$objects[position//*[not(*)][substring-after(normalize-space(.), '.') = 'width' or substring-after(normalize-space(.), '.') = 'height'][substring-before(normalize-space(.), '.') = $written/@name]][count(. | $written) != count($written)][not(position/*[@update])]" mode="put-in-place" />
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:if>
   </xsl:template>

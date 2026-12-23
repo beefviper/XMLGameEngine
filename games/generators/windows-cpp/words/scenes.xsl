@@ -220,6 +220,7 @@
     <xsl:for-each select="$scenes[not(@rooms)]">
       <xsl:value-of select="concat('&#10;&#9;// What every ', @one, ' has, as it starts in that one.&#10;&#9;void Game::enter')" /><xsl:apply-templates select="." mode="scene-title" /><xsl:text>(int number)&#10;&#9;{&#10;&#9;&#9;</xsl:text>
       <xsl:apply-templates select="." mode="scene-now" /><xsl:text> = number;&#10;</xsl:text>
+      <xsl:call-template name="lay-again" />
       <xsl:if test="scene/conditions[count(. | $begun) = count($begun)]"><xsl:text>&#9;&#9;</xsl:text><xsl:call-template name="new-name" /><xsl:text> = true;&#10;</xsl:text></xsl:if>
       <xsl:apply-templates select="$scene-timers" mode="in-scenes"><xsl:with-param name="indent" select="'&#9;&#9;'" /><xsl:with-param name="part" select="'wait'" /></xsl:apply-templates>
       <xsl:apply-templates select="($again | $groups-again)[ancestor-or-self::*/@in]" mode="new-game" />

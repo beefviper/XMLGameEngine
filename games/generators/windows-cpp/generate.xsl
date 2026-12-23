@@ -84,6 +84,7 @@
   <xsl:include href="words/scenes.xsl" />
   <xsl:include href="words/screens.xsl" />
   <xsl:include href="words/seat.xsl" />
+  <xsl:include href="words/sees.xsl" />
   <xsl:include href="words/seek.xsl" />
   <xsl:include href="words/spawn.xsl" />
   <xsl:include href="words/stick.xsl" />

@@ -11,7 +11,9 @@
 
      Mode "animated" is done after the pieces are written out. -->
 <xsl:stylesheet version="1.0"
-    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:exsl="http://exslt.org/common"
+    exclude-result-prefixes="exsl">
 
   <xsl:template match="@* | node()" mode="animated">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="animated" /></xsl:copy>
@@ -34,6 +36,30 @@
           </animation>
         </sprite>
       </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <!-- looks an inner group changes, that are the frames of an animation around it:
+       the animation, with those -->
+  <xsl:template match="objects//group//*[self::group or self::member][not(animation)][sprite][sprite/@name = ancestor::group/animation[not(@name)]/frame/@sprite]/sprite" mode="animated" priority="1">
+    <xsl:variable name="own" select="../sprite" />
+    <xsl:variable name="outer" select="ancestor::group[animation[not(@name)]][1]" />
+    <xsl:variable name="animation" select="$outer/animation[not(@name)]" />
+    <xsl:choose>
+      <xsl:when test="not($outer) or $own[not(@name = $animation/frame/@sprite)] or ../../ancestor-or-self::group[sprite][1][generate-id() != generate-id($outer)] or $outer/sprite[not(@name = $animation/frame/@sprite)]"><xsl:copy-of select="." /></xsl:when>
+      <xsl:when test="not(preceding-sibling::sprite)">
+        <sprite>
+          <animation>
+            <xsl:copy-of select="$animation/@from | $animation/*[not(self::frame)]" />
+            <xsl:for-each select="$animation/frame">
+              <frame>
+                <xsl:variable name="as-was" select="$outer/sprite[@name = current()/@sprite]" />
+                <xsl:variable name="now"><xsl:apply-templates select="$own[@name = current()/@sprite]" mode="changing"><xsl:with-param name="outer" select="$as-was" /></xsl:apply-templates></xsl:variable>
+                <xsl:copy-of select="exsl:node-set($now)/sprite/* | $as-was[not(@name = $own/@name)]/* | *" />
+              </frame>
+            </xsl:for-each>
+          </animation>
+        </sprite>
+      </xsl:when>
     </xsl:choose>
   </xsl:template>
   <!-- the looks that were there only for its frames -->

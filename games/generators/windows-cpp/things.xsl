@@ -153,8 +153,12 @@
     <xsl:choose>
       <xsl:when test="$restarted[generate-id() = generate-id(current())]">
         <xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="start-one" /><xsl:text>&#10;</xsl:text>
-        <!-- a bare <reset /> leaves its counts -->
-        <xsl:if test="$bare-restarted[generate-id() = generate-id(current())]"><xsl:apply-templates select="." mode="variables-again" /></xsl:if>
+        <!-- a bare <reset /> leaves its counts, and the way it looks -->
+        <xsl:if test="$bare-restarted[generate-id() = generate-id(current())]">
+          <xsl:apply-templates select="." mode="variables-again" />
+          <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
+          <xsl:call-template name="facing-again"><xsl:with-param name="thing" select="$field" /></xsl:call-template>
+        </xsl:if>
       </xsl:when>
       <xsl:otherwise>
         <xsl:apply-templates select="." mode="variables-again" />
@@ -352,7 +356,7 @@
       </xsl:if>
       <xsl:apply-templates select="." mode="places" />
     </xsl:for-each>
-    <xsl:for-each select="descendant-or-self::group[columns | rows][not(@many)][count(. | $dying) = count($dying) or velocity or row/velocity]">
+    <xsl:for-each select="descendant-or-self::group[columns | rows][not(@many)][not(@most)][count(. | $dying) = count($dying) or velocity or row/velocity]">
       <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
       <xsl:if test="velocity or row/velocity"><xsl:apply-templates select="." mode="arrange" /></xsl:if>
       <xsl:variable name="there"><xsl:apply-templates select="." mode="there" /></xsl:variable>

@@ -238,6 +238,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/screens.xsl"
 	"games/generators/windows-cpp/words/seat.xsl"
 	"games/generators/windows-cpp/words/seek.xsl"
+	"games/generators/windows-cpp/words/sees.xsl"
 	"games/generators/windows-cpp/words/spawn.xsl"
 	"games/generators/windows-cpp/words/stick.xsl"
 	"games/generators/windows-cpp/words/stop.xsl"

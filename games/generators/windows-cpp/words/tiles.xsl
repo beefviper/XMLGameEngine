@@ -15,7 +15,7 @@
   <xsl:variable name="by-letter" select="$lettered | $outer-groups[not(.//group[not(group)][not(string-length(@char) &gt; 1)])]" />
   <xsl:variable name="tile-maps" select="$states/objects/map[not(cells)]" />
 
-  <xsl:template match="state/objects/map[row] | group/@map | group/@char | centered/on-tile | on-tile/@axis | on-tile/@map | on-tile/@char" mode="knows" />
+  <xsl:template match="state/objects/map[row] | group/@map | group/@char | group/@most | centered/on-tile | on-tile/@axis | on-tile/@map | on-tile/@char" mode="knows" />
 
   <xsl:template match="map[not(cells)]" mode="record">
     <xsl:text>&#10;&#9;// A letter a tile, for what starts there.&#10;</xsl:text>
@@ -23,7 +23,8 @@
   </xsl:template>
 
   <!-- layTiles(cells, comb, '#'); -->
-  <xsl:template match="group[@map]" mode="arrange" priority="1">
+  <xsl:template match="group[@map]" mode="arrange" priority="1"><xsl:if test="count(. | $laid-again) != count($laid-again) or not($laid-again)"><xsl:apply-templates select="." mode="lay" /></xsl:if></xsl:template>
+  <xsl:template match="group" mode="lay">
     <xsl:text>&#9;&#9;layTiles(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>, </xsl:text>
     <xsl:call-template name="its-map"><xsl:with-param name="name" select="@map" /></xsl:call-template><xsl:text>, </xsl:text><xsl:choose>
       <xsl:when test="string-length(@char) &gt; 1"><xsl:value-of select="concat('&quot;', @char, '&quot;')" /></xsl:when>
@@ -33,23 +34,33 @@
   <xsl:variable name="quote">'</xsl:variable>
 
   <!-- a map each room has other rows of: roomHouses, and what is on it is on that of its room -->
+  <!-- what is laid again as a scene is entered: none of a room's, which is as it was left -->
+  <xsl:variable name="laid-again" select="$grids[@map = $tile-maps[@in]/@name][ancestor-or-self::*/@in and not(ancestor-or-self::*/@only)][not($rooms)]" />
+  <xsl:template name="lay-again">
+    <xsl:for-each select="$tile-maps[@name = $laid-again/@map]">
+      <xsl:text>&#9;&#9;const Map&amp; its</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text> = </xsl:text><xsl:apply-templates select="." mode="of-rooms" />
+      <xsl:text>.at(static_cast&lt;std::size_t&gt;(number - 1));&#10;</xsl:text>
+      <xsl:apply-templates select="$laid-again[@map = current()/@name]" mode="lay" />
+    </xsl:for-each>
+  </xsl:template>
   <xsl:template match="map" mode="of-rooms"><xsl:variable name="map" select="@name" /><xsl:for-each select="$scenes"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@one, '-', $map, 's')" /></xsl:call-template></xsl:for-each></xsl:template>
   <xsl:template name="its-map">
     <xsl:param name="name" />
-    <xsl:variable name="room" select="$rooms/scene[@name = current()/ancestor-or-self::*[@only][1]/@only]" />
+    <xsl:variable name="room" select="$scenes/scene[@name = current()/ancestor-or-self::*[@only][1]/@only]" />
     <xsl:for-each select="$tile-maps[@name = $name]">
       <xsl:choose>
+        <xsl:when test="@in and not($room)"><xsl:value-of select="'its'" /><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:when>
         <xsl:when test="@in"><xsl:apply-templates select="." mode="of-rooms" /><xsl:value-of select="concat('[', count($room/preceding-sibling::scene), ']')" /></xsl:when>
         <xsl:otherwise><xsl:apply-templates select="." mode="field" /></xsl:otherwise>
       </xsl:choose>
     </xsl:for-each>
   </xsl:template>
-  <xsl:template match="objects/map[@in][not(cells)] | scenes[@rooms]/scene/map[@name = //objects/map[not(cells)]/@name] | scene/map/@name" mode="knows" />
+  <xsl:template match="objects/map[@in][not(cells)] | scenes/scene/map[@name = //objects/map[not(cells)]/@name] | scene/map/@name" mode="knows" />
   <xsl:template match="map[@in][not(cells)]" mode="record" priority="1">
     <xsl:variable name="map" select="." />
-    <xsl:value-of select="concat('&#10;&#9;// A letter a tile, for what starts there: the ', @name, ' of each ', $rooms/@one, '.&#10;&#9;inline const std::array&lt;Map, ', count($rooms/scene), '&gt; ')" />
+    <xsl:value-of select="concat('&#10;&#9;// A letter a tile, for what starts there: the ', @name, ' of each ', $scenes/@one, '.&#10;&#9;inline const std::array&lt;Map, ', count($scenes/scene), '&gt; ')" />
     <xsl:apply-templates select="." mode="of-rooms" /><xsl:text>{ {&#10;</xsl:text>
-    <xsl:for-each select="$rooms/scene">
+    <xsl:for-each select="$scenes/scene">
       <xsl:text>&#9;&#9;{ </xsl:text>
       <xsl:for-each select="$map"><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /></xsl:call-template><xsl:text>, { </xsl:text><xsl:apply-templates select="tile/width" mode="value" /><xsl:text>, </xsl:text><xsl:apply-templates select="tile/height" mode="value" /></xsl:for-each>
       <xsl:text> }, {&#10;</xsl:text>
@@ -112,13 +123,18 @@ void layTiles(Things&amp; things, const Map&amp; map, std::string_view letters)
 	}
 }
 </xsl:if><xsl:if test="$grids[@map][count(. | $lettered) != count($lettered)]">
-// One of them on each tile with that letter.
+// One of them on each tile with that letter<xsl:if test="$grids[@most]">; those left over are out of the game</xsl:if>.
 template &lt;typename Things&gt;
 void layTiles(Things&amp; things, const Map&amp; map, char letter)
 {
 	const std::vector&lt;sf::Vector2f&gt; places = placesOn(map, letter, things.front().size);
-	for (std::size_t i = 0; i &lt; things.size(); ++i) { things[i].start = things[i].position = places.at(i); }
-}
+<xsl:choose><xsl:when test="$grids[@most]">	for (std::size_t i = 0; i &lt; things.size(); ++i)
+	{
+		things[i].visible = i &lt; places.size();
+		if (things[i].visible) { things[i].start = things[i].position = places[i]; }
+	}
+</xsl:when><xsl:otherwise>	for (std::size_t i = 0; i &lt; things.size(); ++i) { things[i].start = things[i].position = places.at(i); }
+</xsl:otherwise></xsl:choose>}
 </xsl:if></xsl:if>
   </xsl:template>
 </xsl:stylesheet>

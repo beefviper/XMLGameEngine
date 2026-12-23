@@ -74,10 +74,26 @@
       <xsl:choose>
         <xsl:when test="not(@taken)"><xsl:copy-of select="." /></xsl:when>
         <xsl:when test="generate-id() = generate-id($its[1])">
-          <xsl:copy><xsl:copy-of select="@*[name() != 'taken'] | *[not(self::group or self::member)] | $its/group | $its/member" /></xsl:copy>
+          <xsl:call-template name="as-one"><xsl:with-param name="its" select="$its" /></xsl:call-template>
         </xsl:when>
       </xsl:choose>
     </xsl:for-each>
+  </xsl:template>
+
+  <!-- groups of one name, each with some of what it holds: one that holds it all -->
+  <xsl:template name="as-one">
+    <xsl:param name="its" />
+    <xsl:copy>
+      <xsl:copy-of select="@*[name() != 'taken'] | *[not(self::group or self::member)]" />
+      <xsl:for-each select="$its/group">
+        <xsl:variable name="same" select="$its/group[@name = current()/@name]" />
+        <xsl:choose>
+          <xsl:when test="not(@name)"><xsl:copy-of select="." /></xsl:when>
+          <xsl:when test="generate-id() = generate-id($same[1])"><xsl:call-template name="as-one"><xsl:with-param name="its" select="$same" /></xsl:call-template></xsl:when>
+        </xsl:choose>
+      </xsl:for-each>
+      <xsl:copy-of select="$its/member" />
+    </xsl:copy>
   </xsl:template>
 
   <!-- $base with what is written here changed in it. A piece in it that is

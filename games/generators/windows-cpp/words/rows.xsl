@@ -76,7 +76,7 @@
         <xsl:text>&#9;&#9;&#9;thing.</xsl:text><xsl:call-template name="member-name" /><xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
     </xsl:if>
-    <xsl:if test="hidden">&#9;&#9;&#9;thing<xsl:call-template name="unseen" />&#10;</xsl:if>
+    <xsl:if test="hidden">&#9;&#9;&#9;thing<xsl:call-template name="unseen" /><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:apply-templates select="." mode="weights"><xsl:with-param name="thing" select="'thing'" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
     <xsl:if test="$pixels-or-boxes and (. | ancestor::group)/collisions/type">&#9;&#9;&#9;thing.byPixels = true;&#10;</xsl:if>
     <xsl:if test="@many and not(@placed) and count(. | $grids-started) != count($grids-started)"><xsl:apply-templates select="." mode="start-each"><xsl:with-param name="thing" select="'thing'" /></xsl:apply-templates></xsl:if>
@@ -111,7 +111,7 @@
     <xsl:variable name="indent" select="'&#9;&#9;&#9;'" />
     <xsl:if test="sprite[2]"><xsl:apply-templates select="." mode="first-look"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:if>
     <xsl:if test="sprite/bitmap/@scene"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:if>
-    <xsl:if test="count(. | $dying) = count($dying)"><xsl:value-of select="concat($indent, $thing, '.visible = ')" /><xsl:apply-templates select="." mode="there" /><xsl:text>;&#10;</xsl:text></xsl:if>
+    <xsl:if test="not(@most) and count(. | $dying) = count($dying)"><xsl:value-of select="concat($indent, $thing, '.visible = ')" /><xsl:apply-templates select="." mode="there" /><xsl:text>;&#10;</xsl:text></xsl:if>
     <xsl:if test="$untouched and (.//untouchable or (. | ancestor::group)/collisions/off)"><xsl:value-of select="concat($indent, $thing, '.touchable = ')" /><xsl:apply-templates select="." mode="touchable" /><xsl:text>;&#10;</xsl:text></xsl:if>
     <!-- a number of its own that nothing changes is as its record says -->
     <xsl:variable name="names" select="ancestor-or-self::group/@name" />
@@ -272,7 +272,7 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
   <xsl:variable name="named-in-rules" select="//collision/@object | //collision/@class" />
   <xsl:variable name="wholes" select="$outer-groups[not(ancestor::group)][collisions or not(group[not(collisions)])][not(.//group/collisions/*) and not((.//group/@name | .//group/@class | .//member/@name) = $named-in-rules)]" />
   <!-- and those that something looks for the nearest of, or is on -->
-  <xsl:variable name="listed" select="$wholes | $outer-groups[@name = $near-by-names or @class = //collision/@unless or count(. | $whole-triggered) = count($whole-triggered) or (actions | collisions | timers)//@who = 'group' or @name = //become/@object or @name = //condition[@total]/@object or @class = //condition[@total]/@class]" />
+  <xsl:variable name="listed" select="$wholes | $outer-groups[@name = $near-by-names or @class = //collision/@unless or key('seen-past', @class) or count(. | $whole-triggered) = count($whole-triggered) or (actions | collisions | timers)//@who = 'group' or @name = //become/@object or @name = //condition[@total]/@object or @class = //condition[@total]/@class]" />
   <xsl:template match="group[group]" mode="list"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>Things</xsl:template>
   <xsl:template match="group[group]" mode="loop" priority="2">
     <xsl:param name="indent" />

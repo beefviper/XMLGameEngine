@@ -9,18 +9,18 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="waiting" select="$kinds[waiting] | $objects[waiting or parent::group/waiting] | ($kinds | $kinds/member)[(. | parent::group)/@name = $scenes/scene/waiting/@object]" />
+  <xsl:variable name="waiting" select="$kinds[waiting] | $objects[waiting or parent::group/waiting] | ($kinds | $kinds/member)[(. | ancestor::group)/@name = $scenes/scene/waiting/@object]" />
   <xsl:template match="scene/waiting | scene/waiting/@object" mode="knows" />
   <!-- whether it is there from the start: true, false, or in which scenes -->
   <xsl:template match="object | group | member" mode="there">
-    <xsl:variable name="without" select="$scenes/scene[waiting/@object = (current() | current()/parent::group)/@name]" />
+    <xsl:variable name="without" select="$scenes/scene[waiting/@object = (current() | current()/ancestor::group)/@name]" />
     <xsl:choose>
       <xsl:when test="waiting or parent::group/waiting">false</xsl:when>
       <xsl:when test="$without"><xsl:call-template name="where"><xsl:with-param name="its" select="$scenes/scene[count(. | $without) != count($without)]" /></xsl:call-template></xsl:when>
       <xsl:otherwise>true</xsl:otherwise>
     </xsl:choose>
   </xsl:template>
-  <xsl:variable name="revealed" select="($kinds | $outer-groups)[@name = //reveal/@object]" />
+  <xsl:variable name="revealed" select="($kinds | $outer-groups | $kinds/member)[@name = //reveal/@object]" />
 
   <!-- in rows: each back at its own place among them -->
   <xsl:variable name="grids-revealed" select="$revealed/descendant-or-self::group[columns | rows][not(@many)]" />
@@ -37,7 +37,7 @@
   </xsl:template>
   <xsl:template match="reveal/@object" mode="knows" />
 
-  <xsl:template match="object | group" mode="reveal-head">
+  <xsl:template match="object | group | member" mode="reveal-head">
     <xsl:param name="class" select="''" />
     <xsl:value-of select="$class" /><xsl:text>reveal</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template>
     <xsl:text>(</xsl:text><xsl:if test="self::group">int many</xsl:if><xsl:text>)</xsl:text>
@@ -63,7 +63,7 @@
       <xsl:text> back in it, where they start.&#10;&#9;void </xsl:text>
       <xsl:apply-templates select="." mode="reveal-head"><xsl:with-param name="class" select="'Game::'" /></xsl:apply-templates><xsl:text>&#10;&#9;{&#10;</xsl:text>
       <xsl:choose>
-        <xsl:when test="self::object">
+        <xsl:when test="self::object or self::member">
           <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
           <xsl:value-of select="concat('&#9;&#9;if (', $field, '.visible) { return; }&#10;')" />
           <xsl:apply-templates select="." mode="back-in"><xsl:with-param name="thing" select="string($field)" /><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates>
@@ -83,7 +83,7 @@
   </xsl:template>
 
   <!-- its waits and its place, not its numbers or its look -->
-  <xsl:template match="object | group" mode="back-in">
+  <xsl:template match="object | group | member" mode="back-in">
     <xsl:param name="thing" />
     <xsl:param name="indent" />
     <xsl:value-of select="concat($indent, $thing, '.visible = true;&#10;')" />
@@ -102,6 +102,6 @@
       <xsl:when test="self::object/actions/action/move"><xsl:value-of select="substring($indent, 3)" /><xsl:apply-templates select="." mode="speed-again"><xsl:with-param name="field" select="$thing" /><xsl:with-param name="bare" select="true()" /></xsl:apply-templates></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat($indent, $thing, '.velocity = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template><xsl:text>;&#10;</xsl:text></xsl:otherwise>
     </xsl:choose>
-    <xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
+    <xsl:call-template name="heading-again"><xsl:with-param name="revealed" select="true()" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
   </xsl:template>
 </xsl:stylesheet>

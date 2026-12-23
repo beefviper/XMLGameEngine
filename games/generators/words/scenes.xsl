@@ -71,9 +71,13 @@
 
   <xsl:template match="state[scenes]" mode="together">
     <xsl:variable name="game" select="/" />
-    <xsl:variable name="as-said"><xsl:apply-templates select="scenes/scene" mode="as-said" /></xsl:variable>
     <!-- a scene that starts again as it is entered is not left as it was -->
     <xsl:variable name="afresh" select="$enters-afresh and not(//enter[not(@way = preceding-sibling::reset[1]/@way or @scene = preceding-sibling::reset[1]/@scene)])" />
+    <xsl:variable name="each-as-said"><xsl:apply-templates select="scenes/scene" mode="as-said" /></xsl:variable>
+    <xsl:variable name="as-said"><xsl:choose>
+      <xsl:when test="$afresh"><xsl:apply-templates select="exsl:node-set($each-as-said)/*" mode="as-many" /></xsl:when>
+      <xsl:otherwise><xsl:copy-of select="$each-as-said" /></xsl:otherwise>
+    </xsl:choose></xsl:variable>
     <xsl:variable name="rooms" select="not($afresh) and boolean(scenes/scene/ways/way[@name = (../..//enter | ../../../..//enter[not(ancestor::scene)])/@way][not(@scene = (../.. | ../../following-sibling::scene)/@name)] | scenes/scene//enter[@scene][not(@scene = ancestor::scene/following-sibling::scene/@name | ancestor::scene/@name)])" />
     <xsl:variable name="numbers"><xsl:apply-templates select="exsl:node-set($as-said)/scene[not($rooms)]/objects/*[not(@name = ../../preceding-sibling::scene/objects/*/@name)]" mode="numbers-apart" /></xsl:variable>
     <xsl:variable name="made"><xsl:apply-templates select="exsl:node-set($as-said)/scene" mode="numbered"><xsl:with-param name="numbers" select="exsl:node-set($numbers)/number" /></xsl:apply-templates></xsl:variable>
@@ -139,9 +143,12 @@
               <xsl:variable name="shared"><xsl:call-template name="rules-alike"><xsl:with-param name="things" select="$all" /></xsl:call-template></xsl:variable>
               <xsl:if test="$shared &gt; 0 and not($all/collisions/*[not(self::collision)])"><collisions><xsl:copy-of select="collisions/collision[position() &lt;= $shared]" /></collisions></xsl:if>
               <xsl:variable name="rest" select="$shared * not($all/collisions/*[not(self::collision)])" />
+              <!-- and the actions, where all have the same -->
+              <xsl:variable name="actions-alike"><xsl:if test="count($all/actions) = count($all)"><xsl:call-template name="alike"><xsl:with-param name="things" select="$all/actions" /></xsl:call-template></xsl:if></xsl:variable>
+              <xsl:if test="$actions-alike = 'true'"><xsl:copy-of select="actions" /></xsl:if>
               <xsl:for-each select="$all">
                 <group name="{ancestor::scene/@name}-{@name}" only="{ancestor::scene/@name}">
-                  <xsl:copy-of select="@*[name() != 'name' and not(name() = 'class' and $class)] | *[not(self::collisions or self::member)]" />
+                  <xsl:copy-of select="@*[name() != 'name' and not(name() = 'class' and $class)] | *[not(self::collisions or self::member or self::actions and $actions-alike = 'true')]" />
                   <xsl:variable name="scene" select="ancestor::scene/@name" />
                   <xsl:for-each select="member">
                     <xsl:copy>
@@ -232,6 +239,17 @@
     </xsl:copy>
   </xsl:template>
   <xsl:template match="scene" mode="as-said"><xsl:copy><xsl:apply-templates select="@* | *" mode="together" /></xsl:copy></xsl:template>
+
+  <!-- of what stands on tiles, as many as the scene with the most has, and some of
+       them are left over in the others: most="yes" -->
+  <xsl:template match="@* | node()" mode="as-many"><xsl:copy><xsl:apply-templates select="@* | node()" mode="as-many" /></xsl:copy></xsl:template>
+  <xsl:template match="group[@map]/@many" mode="as-many">
+    <xsl:variable name="its" select="../@char" />
+    <xsl:variable name="map" select="../@map" />
+    <xsl:variable name="all" select="ancestor::scene/../scene/objects//group[@map = $map and @char = $its]/@many" />
+    <xsl:attribute name="many"><xsl:for-each select="$all"><xsl:sort data-type="number" order="descending" /><xsl:if test="position() = 1"><xsl:value-of select="." /></xsl:if></xsl:for-each></xsl:attribute>
+    <xsl:if test="$all[. != current()]"><xsl:attribute name="most">yes</xsl:attribute></xsl:if>
+  </xsl:template>
 
   <!-- The numbers a thing starts with that are not the same in every scene, if with
        them named (<number of="junk" word="velocity" way="y">) it says the same in

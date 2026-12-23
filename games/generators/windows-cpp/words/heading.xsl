@@ -24,17 +24,24 @@
     <xsl:param name="indent" select="'&#9;&#9;'" />
     <!-- by a <reset /> of its own: what it was told it goes on doing -->
     <xsl:param name="bare" select="false()" />
-    <xsl:for-each select="(heading | ancestor::group/heading)[last()]">
+    <!-- brought back in: it looks and aims where it did -->
+    <xsl:param name="revealed" select="false()" />
+    <xsl:for-each select="(heading | ancestor::group/heading)[last()][not($revealed)]">
       <xsl:value-of select="concat($indent, $thing, '.heading = ')" /><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates><xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
     <xsl:call-template name="hang-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
-    <xsl:if test="(. | parent::group)[count(. | $aimers) = count($aimers)]"><xsl:value-of select="concat($indent, $thing, '.aim = {};&#10;')" /></xsl:if>
-    <xsl:for-each select="(. | parent::group)[count(. | $lookers) = count($lookers)]"><xsl:value-of select="concat($indent, $thing, '.facing = ')" /><xsl:apply-templates select="facing" mode="way" /><xsl:text>;&#10;</xsl:text></xsl:for-each>
+    <xsl:if test="not($revealed) and (. | parent::group)[count(. | $aimers) = count($aimers)]"><xsl:value-of select="concat($indent, $thing, '.aim = {};&#10;')" /></xsl:if>
+    <xsl:if test="not($bare or $revealed)"><xsl:call-template name="facing-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:if>
     <xsl:if test="(. | parent::group)[count(. | $followers) = count($followers)]"><xsl:value-of select="concat($indent, $thing, '.path = nullptr;&#10;')" /></xsl:if>
     <xsl:if test="not($bare)"><xsl:call-template name="walk-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:if>
     <xsl:if test="not($bare)"><xsl:call-template name="light-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:if>
     <xsl:call-template name="leap-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
     <xsl:call-template name="altitude-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template name="facing-again">
+    <xsl:param name="thing" />
+    <xsl:param name="indent" select="'&#9;&#9;'" />
+    <xsl:for-each select="(. | parent::group)[count(. | $lookers) = count($lookers)]"><xsl:value-of select="concat($indent, $thing, '.facing = ')" /><xsl:apply-templates select="facing" mode="way" /><xsl:text>;&#10;</xsl:text></xsl:for-each>
   </xsl:template>
   <!-- after it shows a picture -->
   <xsl:template name="in-its-square">

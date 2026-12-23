@@ -63,27 +63,7 @@ enum class Dark { No, Unlit, Unseen };
 
   <xsl:template match="light" mode="verb">
     <xsl:if test="$darks">
-      <xsl:if test="$opaque">
-// Whether a line that way from there goes through a thing.
-inline bool crosses(sf::Vector2f from, sf::Vector2f way, const Thing&amp; thing)
-{
-	float in = 0;
-	float out = 1;
-	for (const auto axis : { &amp;sf::Vector2f::x, &amp;sf::Vector2f::y })
-	{
-		const float to = thing.position.*axis - from.*axis;
-		const float past = to + thing.size.*axis;
-		if (way.*axis == 0)
-		{
-			if (to &gt;= 0 || past &lt;= 0) { return false; }
-			continue;
-		}
-		in = std::max(in, std::min(to / way.*axis, past / way.*axis));
-		out = std::min(out, std::max(to / way.*axis, past / way.*axis));
-	}
-	return in &lt; out;
-}
-</xsl:if>
+      <xsl:if test="$opaque"><xsl:call-template name="crossing" /></xsl:if>
 // Whether a thing's light reaches the nearest part of another<xsl:if test="$opaque">, with nothing opaque
 // in the way</xsl:if>.
 inline bool lights(const Thing&amp; lamp, const Thing&amp; other<xsl:if test="$opaque">, const std::vector&lt;Thing*&gt;&amp; things</xsl:if>)

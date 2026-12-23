@@ -45,6 +45,7 @@
     <xsl:variable name="tests" select="atleast | atmost | above | below | equal | unequal" />
     <xsl:choose>
       <xsl:when test="any" />
+      <xsl:when test="sees"><xsl:if test="@* or not(ancestor::*[self::object or self::group])">by what its rule is not about</xsl:if></xsl:when>
       <xsl:when test="@sprite and not(@object or @class) and ancestor::*[self::object or self::group][1][descendant-or-self::*[count(. | $with-looks) = count($with-looks)]]" />
       <xsl:when test="@sprite and not((@object | @class) = ($with-looks/@name | $with-looks/@class))">of the look of no named object with several</xsl:when>
       <xsl:when test="$picking[count(. | current()) = 1] and not(@object or @class)">of nothing it names, for each of them</xsl:when>
@@ -130,6 +131,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
         </xsl:for-each>
       </xsl:when>
       <xsl:when test="remaining"><xsl:call-template name="remaining" /></xsl:when>
+      <xsl:when test="sees"><xsl:apply-templates select="sees" mode="test"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:when>
       <xsl:when test="@distance">
         <!-- distance(lamb, shepherd) &lt; calling -->
         <xsl:variable name="one" select="$objects[@name = current()/@distance]" />
@@ -296,7 +298,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
       <xsl:otherwise>
         <xsl:call-template name="when">
           <xsl:with-param name="test" select="$test" />
-          <xsl:with-param name="commands" select="@on | *[not(self::any or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining)]" />
+          <xsl:with-param name="commands" select="@on | *[not(self::any or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees)]" />
           <xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="word" select="$word" />
         </xsl:call-template>
       </xsl:otherwise>
@@ -367,7 +369,8 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
         <xsl:call-template name="when"><xsl:with-param name="test" select="string($refusable)" /><xsl:with-param name="commands" select="$commands[position() &gt; 1]" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:value-of select="$indent" /><xsl:apply-templates select="$commands[1]" mode="statement"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates><xsl:text>&#10;</xsl:text>
+        <xsl:variable name="statement"><xsl:apply-templates select="$commands[1]" mode="statement"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:variable>
+        <xsl:if test="$statement != ''"><xsl:value-of select="concat($indent, $statement, '&#10;')" /></xsl:if>
         <xsl:call-template name="lines"><xsl:with-param name="commands" select="$commands[position() &gt; 1]" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
       </xsl:otherwise>
     </xsl:choose>
@@ -383,7 +386,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
     <xsl:variable name="group" select="$grids[@name = current()/@object or @class = current()/@class]" />
     <xsl:variable name="type"><xsl:apply-templates select="$group" mode="type" /></xsl:variable>
     <xsl:variable name="one"><xsl:apply-templates select="$group" mode="one" /></xsl:variable>
-    <xsl:variable name="commands" select="*[not(self::any or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining)]" />
+    <xsl:variable name="commands" select="*[not(self::any or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees)]" />
     <xsl:variable name="others" select="$commands[@who = 'others']" />
     <xsl:variable name="own" select="$commands[@who = 'self' or @as = 'self' or .//self][not(@who = 'others')]" />
     <xsl:value-of select="concat('&#9;&#9;', $word, 'if (const auto found = ')" /><xsl:apply-templates select="." mode="test"><xsl:with-param name="which" select="true()" /></xsl:apply-templates>
