@@ -97,7 +97,8 @@ TEST_CASE("a game going along hardly asks for memory", "[report][allocations]")
 		going();
 		const unsigned long long before = allocationsMade();
 		going();
-		CHECK((allocationsMade() - before) / frames < 10);
+		const unsigned long long aFrame = (allocationsMade() - before) / frames;
+		CHECK(aFrame < 10);
 	}
 	fixRandomSeed(std::nullopt);
 }

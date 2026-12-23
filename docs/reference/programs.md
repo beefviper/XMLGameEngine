@@ -61,7 +61,7 @@ xgecli crumbs --frames 600 --keys start.xml --picture crumbs.png  # draw the las
 | once loaded | how long each step of loading took and all of them together; how many objects, kinds, pictures and sounds there are, and the memory the program holds |
 | once closed | how long was played; what a frame took to play and to draw; the copies made and gone; the pictures drawn while playing; the memory held beside what it began with, and how often a frame asked for more |
 
-A game going along asks for memory a few times a frame at most. A number that is large, or memory that climbs as long as a game is played, says something is made over and over or never let go of.
+A game going along asks for memory a few times a frame at most. A number that is large, or memory that climbs as long as a game is played, says something is made over and over or never let go of. The records Visual C++'s Debug library keeps to check iterators are left out of the count (`allocations.cpp`): they are the library's own.
 
 `--frames` and `--check` print only their own line. A game that will not load (schema, an expression, a name it does not have) prints a message to the error output saying where, and exits.
 
