@@ -12,7 +12,7 @@
 
   <xsl:template match="state/conditions | conditions/condition | condition/@object | condition/@class | condition/@variable | condition/@sprite
       | condition/atleast | condition/atmost | condition/above | condition/below | condition/equal | condition/unequal
-      | rules/condition | condition/condition | any/condition | condition/any | collision/any | collision/condition" mode="knows" />
+      | rules/condition | condition/condition | any/condition | condition/any | collision/any | collision/condition | condition/remaining" mode="knows" />
   <xsl:template match="condition" mode="knows" priority="1">
     <xsl:variable name="tests" select="atleast | atmost | above | below | equal | unequal" />
     <xsl:choose>
@@ -20,11 +20,14 @@
       <xsl:when test="condition and not(ancestor::conditions or ancestor::rules)">that holds others</xsl:when>
       <xsl:when test="@sprite and not(@object = $with-looks/@name)">of the look of no named object with several</xsl:when>
       <xsl:when test="not($tests) and @sprite" />
+      <xsl:when test="remaining and (@variable or @sprite or not(@object or @class))">of some that a test picks</xsl:when>
+      <xsl:when test="remaining and not(($kinds | $outer-groups)[not(ancestor::map)][@name = current()/@object or @class = current()/@class])">of what is not there, or in a map</xsl:when>
+      <xsl:when test="remaining" />
       <xsl:when test="not(@variable and $tests)">unknown</xsl:when>
       <xsl:when test="@object and @class">an object of a class</xsl:when>
       <xsl:when test="@object and not($objects[@name = current()/@object or parent::group/@name = current()/@object])">of an object that is not in the game's screens</xsl:when>
       <xsl:when test="not(@object or @class) and not(ancestor::collision)">of no object</xsl:when>
-      <xsl:when test="not(@object or @class) and not(ancestor::*[self::object or self::group][1]/variables/variable/@name = @variable)">how its own object moves</xsl:when>
+      <xsl:when test="not(@object or @class) and not(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable/@name = @variable or contains(' x y velocity.x velocity.y ', concat(' ', @variable, ' ')))">how its own object moves</xsl:when>
     </xsl:choose>
   </xsl:template>
 
@@ -47,6 +50,7 @@
       <xsl:if test="$number"><xsl:apply-templates select="$number" mode="value" /></xsl:if>
     </xsl:variable>
     <xsl:choose>
+      <xsl:when test="remaining"><xsl:call-template name="remaining" /></xsl:when>
       <xsl:when test="any"><xsl:apply-templates select="any" mode="test"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="wrap" select="$wrap" /></xsl:apply-templates></xsl:when>
       <xsl:when test="@object or @class">
         <xsl:variable name="about" select="$objects[@name = current()/@object or parent::group/@name = current()/@object or @class = current()/@class or parent::group/@class = current()/@class]" />
@@ -137,7 +141,7 @@
         </xsl:variable>
         <xsl:call-template name="when">
           <xsl:with-param name="test" select="string($test)" />
-          <xsl:with-param name="commands" select="*[not(self::any or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal)]" />
+          <xsl:with-param name="commands" select="*[not(self::any or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining)]" />
           <xsl:with-param name="word"><xsl:if test="position() &gt; 1">else </xsl:if></xsl:with-param>
         </xsl:call-template>
       </xsl:for-each>

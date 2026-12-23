@@ -26,7 +26,7 @@
   </xsl:template>
 
   <!-- void dotStop(); void paddleServe(Paddle& paddle); -->
-  <xsl:variable name="doing" select="$kinds/actions/action[*[not(self::move)]]" />
+  <xsl:variable name="doing" select="$kinds/actions/action[*[not(self::move or self::track)]]" />
   <xsl:template name="action-head">
     <xsl:variable name="does" select="@name" />
     <xsl:for-each select="../..">

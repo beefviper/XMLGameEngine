@@ -15,7 +15,9 @@
 
   <!-- The objects and groups of the game and its states, those of its maps too, and each thing among
        them: an object, or a group's member (rows of things are an array). -->
-  <xsl:variable name="kinds" select="(/game/states/objects | $states/objects | $states/objects/map)/*[self::object or self::group]" />
+  <xsl:variable name="kinds" select="(/game/states/objects | $states/objects | $states/objects/map)/*[self::object or self::group[not(group)]] | (/game/states/objects | $states/objects)/group//group[not(group)]" />
+  <!-- The groups that hold groups: the rules and the record all of theirs share. -->
+  <xsl:variable name="outer-groups" select="(/game/states/objects | $states/objects)//group[group]" />
   <xsl:variable name="objects" select="$kinds[self::object] | $kinds/member" />
 
   <xsl:template match="game/window | game/window/@name | game/window/width | game/window/height
@@ -24,7 +26,9 @@
       | object/@name | object/@class | member/@name | object/position | group/position | member/position | position/x | position/y
       | object/velocity | group/velocity | member/velocity | velocity/x | velocity/y
       | object/variables | group/variables | group | group/@name | group/@class | member
-      | object/hidden | group/hidden | member/hidden" mode="knows" />
+      | object/hidden | group/hidden | member/hidden | position/x/left | position/x/right | position/y/top | position/y/bottom
+      | position/*/*[self::left or self::right or self::top or self::bottom]/offset | group[not(group)]/@class" mode="knows" />
+  <xsl:template match="group/group" mode="knows"><xsl:if test="not(columns | rows | group)">things of their own in a group of groups</xsl:if></xsl:template>
   <xsl:template match="object" mode="knows">
     <xsl:choose>
       <xsl:when test="not(sprite) and (not(variables/variable) or *[not(self::variables)])">an object with no &lt;sprite&gt; that has more than numbers</xsl:when>
@@ -56,16 +60,20 @@
     <xsl:text>;&#10;</xsl:text>
   </xsl:template>
 
+  <xsl:key name="shared-number" match="group/variables/variable" use="concat(@name, ' ', generate-id(ancestor::group[last()]))" />
   <!-- struct Ball : Thing, its variables and the actions a key holds. -->
+  <xsl:template match="group/group" mode="record" />
   <xsl:template match="object | group" mode="record">
-    <xsl:if test="variables/variable | actions/action/move | sprite[2]">
+    <xsl:variable name="type"><xsl:apply-templates select="." mode="type" /></xsl:variable>
+    <xsl:variable name="base"><xsl:apply-templates select="." mode="base" /></xsl:variable>
+    <xsl:if test="$type != $base">
       <xsl:text>&#10;&#9;struct </xsl:text>
-      <xsl:apply-templates select="." mode="type" />
-      <xsl:variable name="base"><xsl:apply-templates select="." mode="base" /></xsl:variable>
+      <xsl:value-of select="$type" />
       <xsl:if test="$base != ''"><xsl:value-of select="concat(' : ', $base)" /></xsl:if>
       <xsl:text>&#10;&#9;{&#10;</xsl:text>
       <xsl:apply-templates select="." mode="look-enum" />
-      <xsl:for-each select="variables/variable">
+      <xsl:variable name="numbers" select="variables/variable | self::group//group/variables/variable" />
+      <xsl:for-each select="$numbers[not(ancestor::group[group]) or generate-id() = generate-id(key('shared-number', concat(@name, ' ', generate-id(ancestor::group[last()])))[1])]">
         <xsl:variable name="count"><xsl:apply-templates select="." mode="is-count" /></xsl:variable>
         <xsl:text>&#9;&#9;</xsl:text>
         <xsl:choose>
@@ -75,7 +83,7 @@
         <xsl:call-template name="member-name" />
         <xsl:text> = </xsl:text>
         <xsl:choose>
-          <xsl:when test=".//random">0</xsl:when>
+          <xsl:when test=".//random or $numbers[@name = current()/@name][2]">0</xsl:when>
           <xsl:otherwise><xsl:apply-templates select="." mode="value" /></xsl:otherwise>
         </xsl:choose>
         <xsl:text>;&#10;</xsl:text>
@@ -91,8 +99,10 @@
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
     <xsl:variable name="hangs"><xsl:apply-templates select="." mode="hangs-on-size" /></xsl:variable>
     <xsl:choose>
-      <xsl:when test="sprite[2]">
-        <xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(', $field, '.look);&#10;')" />
+      <xsl:when test="(. | parent::group)/sprite[2]">
+        <xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text>
+        <xsl:if test="self::member"><xsl:value-of select="concat($field, ', ')" /></xsl:if>
+        <xsl:value-of select="concat($field, '.look);&#10;')" />
       </xsl:when>
       <xsl:when test="sprite/text/number" />
       <xsl:otherwise><xsl:apply-templates select="(sprite | parent::group/sprite)[1]" mode="look"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates></xsl:otherwise>
@@ -104,7 +114,7 @@
         <xsl:if test="not($new-game)"><xsl:text>&#9;&#9;start</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text></xsl:if>
       </xsl:when>
       <!-- placed with its words -->
-      <xsl:when test="$hangs != '' and (sprite[2] or sprite/text/number)" />
+      <xsl:when test="$hangs != '' and sprite/text and (sprite[2] or sprite/text/number)" />
       <xsl:otherwise><xsl:apply-templates select="." mode="start" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -131,9 +141,11 @@
   <xsl:template match="object | member" mode="variables-again">
     <xsl:if test="count(. | $looked) = count($looked)">
       <xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text>
-      <xsl:call-template name="look"><xsl:with-param name="sprite" select="sprite[1]/@name" /></xsl:call-template>
+      <xsl:if test="self::member"><xsl:apply-templates select="." mode="field" />, </xsl:if>
+      <xsl:call-template name="look"><xsl:with-param name="sprite" select="(. | parent::group)/sprite[1]/@name" /></xsl:call-template>
       <xsl:text>);&#10;</xsl:text>
     </xsl:if>
+    <xsl:if test="count(. | $dying) = count($dying)"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.visible = true;&#10;</xsl:text></xsl:if>
     <xsl:variable name="names" select="@name | parent::group/@name" />
     <xsl:variable name="thing" select=". | parent::group" />
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
@@ -151,7 +163,7 @@
        its own width -->
   <xsl:template match="object | member" mode="hangs-on-size">
     <xsl:variable name="place" select="position | parent::group/position" />
-    <xsl:if test="$place//centered or $place//*[not(*)][normalize-space(.) = concat(current()/@name, '.width') or normalize-space(.) = concat(current()/@name, '.height')]">yes</xsl:if>
+    <xsl:if test="$place//centered or $place/x/right or $place/y/bottom or $place//*[not(*)][normalize-space(.) = concat(current()/@name, '.width') or normalize-space(.) = concat(current()/@name, '.height')]">yes</xsl:if>
   </xsl:template>
 
   <xsl:template match="object | member" mode="put-in-place">
@@ -245,6 +257,18 @@
       <xsl:when test="$loops"><xsl:value-of select="concat($indent, '{&#10;', $indent, '&#9;', $line, $indent, '}&#10;')" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat($indent, $line)" /></xsl:otherwise>
     </xsl:choose>
+  </xsl:template>
+
+  <!-- Things of a group started again together: startWall(). -->
+  <xsl:template match="group" mode="new-game">
+    <xsl:text>&#9;&#9;start</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>();&#10;</xsl:text>
+  </xsl:template>
+  <xsl:template match="group" mode="start-all">
+    <xsl:for-each select="$objects[parent::group[generate-id() = generate-id(current())]]"><xsl:apply-templates select="." mode="variables-again" /></xsl:for-each>
+    <xsl:for-each select="descendant-or-self::group[columns | rows][count(. | $dying) = count($dying)]">
+      <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+      <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /><xsl:with-param name="end" select="concat(' { ', $one, '.visible = true; }&#10;')" /></xsl:apply-templates>
+    </xsl:for-each>
   </xsl:template>
 
   <!-- the thing itself: ball, or *paddle in a loop -->

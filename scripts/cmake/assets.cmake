@@ -147,6 +147,7 @@ set(data_generators
 	"games/generators/web-js/verbs/track.xsl"
 	"games/generators/windows-cpp/generate.xsl"
 	"games/generators/windows-cpp/names.xsl"
+	"games/generators/windows-cpp/prepare.xsl"
 	"games/generators/windows-cpp/program.xsl"
 	"games/generators/windows-cpp/project.xsl"
 	"games/generators/windows-cpp/things.xsl"
@@ -162,6 +163,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/deflect.xsl"
 	"games/generators/windows-cpp/words/demo.xsl"
 	"games/generators/windows-cpp/words/despawn.xsl"
+	"games/generators/windows-cpp/words/die.xsl"
 	"games/generators/windows-cpp/words/fullscreen.xsl"
 	"games/generators/windows-cpp/words/go.xsl"
 	"games/generators/windows-cpp/words/grow.xsl"
@@ -179,11 +181,13 @@ set(data_generators
 	"games/generators/windows-cpp/words/stick.xsl"
 	"games/generators/windows-cpp/words/text.xsl"
 	"games/generators/windows-cpp/words/timer.xsl"
+	"games/generators/windows-cpp/words/track.xsl"
 	"games/generators/windows-cpp/words/trigger.xsl"
 	"games/generators/words/colors.xsl"
 	"games/generators/words/gaps.xsl"
 	"games/generators/words/names.xsl"
 	"games/generators/words/pitches.xsl"
+	"games/generators/words/prepare.xsl"
 	"games/generators/words/values.xsl")
 
 set(data_outputs "")

@@ -46,7 +46,7 @@
   <!-- .speed or .position.x, after the object it is of -->
   <xsl:template match="object | member | group" mode="part">
     <xsl:param name="part" />
-    <xsl:variable name="variable" select="(. | parent::group)/variables/variable[@name = $part]" />
+    <xsl:variable name="variable" select="(. | parent::group | self::group/ancestor::group[last()]//group)/variables/variable[@name = $part] | self::group[not(parent::group)]//group/variables/variable[@name = $part]" />
     <xsl:text>.</xsl:text>
     <xsl:choose>
       <xsl:when test="$variable"><xsl:for-each select="$variable[1]"><xsl:call-template name="member-name" /></xsl:for-each></xsl:when>
@@ -68,22 +68,35 @@
     <xsl:param name="asked" select="/.." />
     <xsl:variable name="name" select="@name" />
     <xsl:variable name="owner" select="../.." />
+    <!-- with those of its name in the groups beside it, one record's -->
+    <xsl:variable name="whole" select="$owner[not(parent::group)] | $owner/ancestor::group[last()]" />
+    <xsl:variable name="same" select=". | $whole[self::group]//group/variables/variable[@name = $name]" />
     <xsl:variable name="names" select="$owner/@name | $owner/member/@name" />
-    <xsl:variable name="changes" select="key('changed', $name)[ancestor::*[generate-id() = generate-id($owner)]] | //*[@variable][self::inc or self::dec or self::set][substring-after(@variable, '.') = $name][substring-before(@variable, '.') = $names]" />
-    <xsl:variable name="read" select="key('leaf', $name)[ancestor::*[generate-id() = generate-id($owner)]] | //*[not(*)][substring-after(normalize-space(.), '.') = $name][substring-before(normalize-space(.), '.') = $names]" />
+    <xsl:variable name="changes" select="key('changed', $name)[ancestor::*[generate-id() = generate-id($whole)]] | //*[@variable][self::inc or self::dec or self::set][substring-after(@variable, '.') = $name][substring-before(@variable, '.') = $names]" />
+    <xsl:variable name="read" select="key('leaf', $name)[ancestor::*[generate-id() = generate-id($whole)]] | //*[not(*)][substring-after(normalize-space(.), '.') = $name][substring-before(normalize-space(.), '.') = $names]" />
     <xsl:choose>
       <xsl:when test="count(. | $asked) = count($asked)">yes</xsl:when>
-      <xsl:when test="not($changes) or * or contains(., '.') or string(number(.)) = 'NaN' or $changes[* or (string(number(.)) != 'NaN' and contains(., '.'))]
-          or $read[not(self::number[parent::text] or self::inc or self::dec or self::set)]" />
+      <xsl:when test="not($changes or $read[self::self]) or $same[* or contains(., '.') or string(number(.)) = 'NaN'] or $changes[*[not(self::self)] or (string(number(.)) != 'NaN' and contains(., '.'))]
+          or $read[not(self::number[parent::text] or self::inc or self::dec or self::set or self::self[parent::inc or parent::dec or parent::set])]" />
       <xsl:otherwise>
         <!-- the others it is changed by, and those changed by it -->
+        <xsl:variable name="now-asked" select="$asked | $same" />
         <xsl:variable name="broken">
-          <xsl:for-each select="$changes[string(number(.)) = 'NaN' and normalize-space(.) != '']">
-            <xsl:variable name="other"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /><xsl:with-param name="asked" select="$asked | $owner/variables/variable[@name = $name]" /></xsl:call-template></xsl:variable>
+          <xsl:for-each select="$changes[not(*)][string(number(.)) = 'NaN' and normalize-space(.) != '']">
+            <xsl:variable name="other"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /><xsl:with-param name="asked" select="$now-asked" /></xsl:call-template></xsl:variable>
             <xsl:if test="$other = ''">no</xsl:if>
           </xsl:for-each>
-          <xsl:for-each select="$read[self::inc or self::dec or self::set]">
-            <xsl:variable name="other"><xsl:call-template name="count-named"><xsl:with-param name="name" select="@variable" /><xsl:with-param name="asked" select="$asked | $owner/variables/variable[@name = $name]" /></xsl:call-template></xsl:variable>
+          <xsl:for-each select="$changes/self">
+            <xsl:variable name="other"><xsl:apply-templates select="(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable[@name = normalize-space(current())])[1]" mode="is-count"><xsl:with-param name="asked" select="$now-asked" /></xsl:apply-templates></xsl:variable>
+            <xsl:if test="$other = ''">no</xsl:if>
+          </xsl:for-each>
+          <xsl:for-each select="$read[self::inc or self::dec or self::set] | $read[self::self]/..">
+            <xsl:variable name="other">
+              <xsl:choose>
+                <xsl:when test="contains(@variable, '.')"><xsl:call-template name="count-named"><xsl:with-param name="name" select="@variable" /><xsl:with-param name="asked" select="$now-asked" /></xsl:call-template></xsl:when>
+                <xsl:otherwise><xsl:apply-templates select="(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable[@name = current()/@variable])[1]" mode="is-count"><xsl:with-param name="asked" select="$now-asked" /></xsl:apply-templates></xsl:otherwise>
+              </xsl:choose>
+            </xsl:variable>
             <xsl:if test="$other = ''">no</xsl:if>
           </xsl:for-each>
         </xsl:variable>
@@ -124,6 +137,42 @@ inline float sine(float degrees) { return std::sin(degrees * std::numbers::pi_v&
   <xsl:template match="cosine" mode="verb">
 inline float cosine(float degrees) { return std::cos(degrees * std::numbers::pi_v&lt;float&gt; / 180); }
 </xsl:template>
+
+  <!-- <self>worth</self>: a number of the thing whose rule it is, $self being
+       what that is called there -->
+  <xsl:template match="self" mode="knows">
+    <xsl:choose>
+      <xsl:when test="not(ancestor::inc or ancestor::dec or ancestor::set) or not(ancestor::collision or ancestor::action)">where no rule of a thing changes a number</xsl:when>
+      <xsl:when test="not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' '))) and not(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable[@name = normalize-space(current())])">a number it has not</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="self" mode="operation">
+    <xsl:param name="self" />
+    <xsl:value-of select="$self" />
+    <xsl:apply-templates select="ancestor::*[self::object or self::group][1]" mode="part"><xsl:with-param name="part" select="normalize-space(.)" /></xsl:apply-templates>
+  </xsl:template>
+
+  <!-- <right><offset>40</offset></right>: that side of it on the window's, or so
+       far in -->
+  <xsl:template match="position/*/*[self::left or self::right or self::top or self::bottom]" mode="operation">
+    <xsl:param name="self" select="/.." />
+    <xsl:choose>
+      <xsl:when test="self::left or self::top">
+        <xsl:choose>
+          <xsl:when test="offset"><xsl:apply-templates select="offset" mode="value"><xsl:with-param name="self" select="$self" /></xsl:apply-templates></xsl:when>
+          <xsl:otherwise>0</xsl:otherwise>
+        </xsl:choose>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:choose><xsl:when test="self::right">windowWidth - </xsl:when><xsl:otherwise>windowHeight - </xsl:otherwise></xsl:choose>
+        <xsl:choose>
+          <xsl:when test="$self[columns | rows]"><xsl:text>(</xsl:text><xsl:apply-templates select="$self" mode="extent"><xsl:with-param name="axis" select="name(..)" /></xsl:apply-templates><xsl:text>)</xsl:text></xsl:when>
+          <xsl:otherwise><xsl:apply-templates select="$self" mode="field" /><xsl:value-of select="concat('.size.', name(..))" /></xsl:otherwise>
+        </xsl:choose>
+        <xsl:if test="offset"><xsl:text> - </xsl:text><xsl:apply-templates select="offset" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="2" /></xsl:apply-templates></xsl:if>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
 
   <!-- <centered />: its middle on the window's, or off it by an <offset> -->
   <xsl:template match="position/x/centered | position/y/centered | centered/offset" mode="knows" />

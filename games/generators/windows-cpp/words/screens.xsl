@@ -59,7 +59,7 @@
         <xsl:value-of select="concat('&#9;&#9;', $list, ' = ')" /><xsl:apply-templates select="." mode="list" /><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
       <xsl:variable name="shown" select="shows/show/@object" />
-      <xsl:variable name="its" select="/game/states/objects/*[sprite][@name = $shown or not($screens)] | objects/*[sprite] | objects/map/*[sprite]" />
+      <xsl:variable name="its" select="$kinds[sprite or member/sprite][parent::objects/parent::states][@name = $shown or not($screens)] | $kinds[sprite or member/sprite][generate-id(ancestor::state) = generate-id(current())]" />
       <xsl:for-each select="$its">
         <xsl:variable name="at" select="position()" />
         <xsl:choose>

@@ -9,7 +9,9 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="thinking" select="$states/computer" />
+  <!-- One is for a game with seats. Where there are none a person always
+       plays, and what would play for them is left out. -->
+  <xsl:variable name="thinking" select="$states/computer[//people or not(number(@seat) = 1)]" />
 
   <xsl:template match="computers | computers/computer | computers/computer/@name | computer/rules | condition/hold
       | state/computer/@seat | computer/think | think/@by | think/@computer" mode="knows" />
@@ -19,7 +21,8 @@
       <xsl:when test="not(@seat)">of no seat</xsl:when>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="computers/computer" mode="knows"><xsl:if test="not(rules)">one with no &lt;rules&gt;</xsl:if></xsl:template>
+  <xsl:template match="computers/computer/*[not(self::rules)]" mode="knows"><xsl:if test="$thinking">looking ahead</xsl:if></xsl:template>
+  <xsl:template match="computers/computer/*[not(self::rules)]//* | computers/computer/*[not(self::rules)]//@*" mode="knows" />
   <xsl:template match="hold/@button" mode="knows">
     <xsl:if test="not($seats/input[trigger][@button = current() or button = current()])">a key that holds nothing of a seat's</xsl:if>
   </xsl:template>

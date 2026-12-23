@@ -20,11 +20,12 @@
 
   <xsl:template match="states/inputs | state/inputs | input | trigger" mode="knows" />
   <xsl:template match="trigger" mode="knows" priority="1">
-    <xsl:variable name="action" select="($objects[@name = current()/@object] | $objects[@name = current()/@object]/parent::group | $kinds[@name = current()/@object])/actions/action[@name = current()/@action]" />
+    <xsl:variable name="action" select="($objects[@name = current()/@object] | $objects[@name = current()/@object]/parent::group | $kinds[@name = current()/@object] | ancestor::*[self::object or self::group][1][not(current()/@object)])/actions/action[@name = current()/@action]" />
     <xsl:choose>
       <xsl:when test="not($action)">of an action or an object that is not there</xsl:when>
       <xsl:when test="not(parent::input) and $action/move">of a move that no key holds</xsl:when>
-      <xsl:when test="$action/*[not(self::move)] and not($objects/@name = @object)">of a whole group</xsl:when>
+      <xsl:when test="$action/track"><xsl:if test="not(parent::input[@axis])">of a &lt;track /&gt; that no mouse leads</xsl:if></xsl:when>
+      <xsl:when test="$action/*[not(self::move)] and @object and not($objects/@name = @object)">of a whole group</xsl:when>
       <xsl:when test="$action[move] and $kinds/actions/action[@name = current()/@action][not(move)]">of an action that moves one thing and not another</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -42,7 +43,13 @@
 
   <!-- dotStop(); paddleServe(paddle1); -->
   <xsl:template match="trigger" mode="statement">
+    <xsl:param name="thing" />
     <xsl:variable name="does"><xsl:call-template name="capital"><xsl:with-param name="name" select="@action" /></xsl:call-template></xsl:variable>
+    <!-- by a rule of its own -->
+    <xsl:for-each select="ancestor::*[self::object or self::group][1][not(current()/@object)]">
+      <xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template>
+      <xsl:text>(</xsl:text><xsl:if test="self::group"><xsl:value-of select="$thing" /></xsl:if><xsl:text>);</xsl:text>
+    </xsl:for-each>
     <xsl:for-each select="$objects[@name = current()/@object]">
       <xsl:for-each select="self::object | parent::group"><xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template></xsl:for-each>
       <xsl:text>(</xsl:text><xsl:if test="self::member"><xsl:apply-templates select="." mode="field" /></xsl:if><xsl:text>);</xsl:text>

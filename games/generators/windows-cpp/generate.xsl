@@ -40,6 +40,7 @@
   <xsl:include href="words/deflect.xsl" />
   <xsl:include href="words/demo.xsl" />
   <xsl:include href="words/despawn.xsl" />
+  <xsl:include href="words/die.xsl" />
   <xsl:include href="words/fullscreen.xsl" />
   <xsl:include href="words/go.xsl" />
   <xsl:include href="words/grow.xsl" />
@@ -57,6 +58,7 @@
   <xsl:include href="words/stick.xsl" />
   <xsl:include href="words/text.xsl" />
   <xsl:include href="words/timer.xsl" />
+  <xsl:include href="words/track.xsl" />
   <xsl:include href="words/trigger.xsl" />
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />

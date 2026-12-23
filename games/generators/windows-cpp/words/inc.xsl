@@ -11,7 +11,7 @@
   <xsl:template match="inc | dec | set" mode="knows">
     <xsl:choose>
       <xsl:when test="$objects[starts-with(current()/@variable, concat(@name, '.'))]" />
-      <xsl:when test="(ancestor::collision or ancestor::action) and ancestor::*[self::object or self::group][1]/variables/variable/@name = @variable" />
+      <xsl:when test="(ancestor::collision or ancestor::action) and ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable/@name = @variable" />
       <xsl:otherwise>of <xsl:value-of select="@variable" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -32,7 +32,7 @@
       <xsl:otherwise> = </xsl:otherwise>
     </xsl:choose>
     <xsl:choose>
-      <xsl:when test="* or normalize-space(.) != ''"><xsl:apply-templates select="." mode="value" /></xsl:when>
+      <xsl:when test="* or normalize-space(.) != ''"><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates></xsl:when>
       <xsl:otherwise>1</xsl:otherwise>
     </xsl:choose>
     <xsl:text>;</xsl:text>

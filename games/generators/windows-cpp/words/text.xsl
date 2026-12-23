@@ -12,12 +12,14 @@
 
   <xsl:variable name="written" select="$objects[sprite/text/number]" />
 
-  <xsl:template match="styles | style | style/@name | style/size | sprite/text | text/@style | text/content | text/size | number[parent::text]" mode="knows" />
+  <xsl:template match="member/sprite | styles | style | style/@name | style/size | sprite/text | text/@style | text/content | text/size | number[parent::text]" mode="knows" />
   <xsl:template match="style" mode="knows"><xsl:if test="not(size)">a &lt;style&gt; with no &lt;size&gt;</xsl:if></xsl:template>
   <xsl:template match="style/size | text/size" mode="knows"><xsl:if test="string(number(.)) = 'NaN'">a size that is not a plain number</xsl:if></xsl:template>
   <xsl:template match="text" mode="knows" priority="1">
     <xsl:choose>
-      <xsl:when test="ancestor::group">words in a group</xsl:when>
+      <xsl:when test="ancestor::group and not(ancestor::member)">words in a group, the same for all of it</xsl:when>
+      <xsl:when test="ancestor::member and ../../sprite[2]">words that one of a group changes</xsl:when>
+      <xsl:when test="ancestor::member and number">a number one of a group shows</xsl:when>
       <xsl:when test="not(@style) and not(size)">words with no size</xsl:when>
       <xsl:when test="number and count(../../sprite) &gt; 1">a number in one look of several</xsl:when>
       <xsl:when test="number and ../../velocity">a number that moves</xsl:when>

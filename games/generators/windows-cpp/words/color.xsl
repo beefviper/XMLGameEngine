@@ -5,7 +5,8 @@
 <!-- date: Dec 23, 2026 -->
 
 <!-- <color> and <background>: each color the game names is a constant of its name;
-     white and black are SFML's own. -->
+     white and black are SFML's own. magentaColor where something
+     else is called magenta. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
@@ -34,7 +35,14 @@
     <xsl:choose>
       <xsl:when test="normalize-space(.) = 'white'">sf::Color::White</xsl:when>
       <xsl:when test="normalize-space(.) = 'black'">sf::Color::Black</xsl:when>
-      <xsl:otherwise><xsl:call-template name="number-name"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:otherwise>
+      <xsl:otherwise>
+        <xsl:call-template name="number-name">
+          <xsl:with-param name="name">
+            <xsl:value-of select="normalize-space(.)" />
+            <xsl:if test="($objects | $kinds)/@name = normalize-space(.) or /game/variables/variable/@name = normalize-space(.)">Color</xsl:if>
+          </xsl:with-param>
+        </xsl:call-template>
+      </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 </xsl:stylesheet>
