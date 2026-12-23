@@ -19,6 +19,7 @@
     <xsl:for-each select="(. | parent::group[current()/self::member])/*[self::drag or self::mass and //knock or self::acceleration]">
       <xsl:value-of select="concat($indent, $thing, '.', name(), ' = ')" /><xsl:choose><xsl:when test="self::acceleration"><xsl:for-each select=".."><xsl:call-template name="pair"><xsl:with-param name="part" select="'acceleration'" /></xsl:call-template></xsl:for-each></xsl:when><xsl:otherwise><xsl:apply-templates select="." mode="value" /></xsl:otherwise></xsl:choose><xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:call-template name="altitude-weights"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
   </xsl:template>
 
   <xsl:template match="drag" mode="verb">

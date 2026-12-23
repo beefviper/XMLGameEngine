@@ -42,6 +42,7 @@
   <xsl:template name="shown-again">
     <xsl:if test="$written">&#9;&#9;writeNumbers();&#10;</xsl:if>
     <xsl:if test="$lines">&#9;&#9;tieLines();&#10;</xsl:if>
+    <xsl:call-template name="shadow-lines" />
   </xsl:template>
   <xsl:template name="line-functions">
     <xsl:if test="$lines">

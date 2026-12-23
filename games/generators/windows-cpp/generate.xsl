@@ -30,6 +30,7 @@
   <xsl:include href="program.xsl" />
   <xsl:include href="project.xsl" />
   <xsl:include href="words/aim.xsl" />
+  <xsl:include href="words/altitude.xsl" />
   <xsl:include href="words/animation.xsl" />
   <xsl:include href="words/become.xsl" />
   <xsl:include href="words/bitmap.xsl" />

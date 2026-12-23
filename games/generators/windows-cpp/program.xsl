@@ -49,7 +49,7 @@
     <xsl:if test="$pixels"><xsl:text>#include &lt;span&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//text or $in-rows"><xsl:text>#include &lt;string&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$maps"><xsl:text>#include &lt;string_view&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="$touches or $maps or $bitmaps or $picking or $listed or //drag or $gaining"><xsl:text>#include &lt;vector&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$touches or $maps or $bitmaps or $picking or $listed or //drag or $gaining or $flying"><xsl:text>#include &lt;vector&gt;&#10;</xsl:text></xsl:if>
     <xsl:text>
 constexpr float windowWidth = </xsl:text><xsl:apply-templates select="window/width" mode="value" /><xsl:text>;
 constexpr float windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode="value" /><xsl:text>;
@@ -95,6 +95,7 @@ struct Thing
     <xsl:if test="$gaining">&#9;sf::Vector2f acceleration; // what it gains in speed, a second&#10;</xsl:if>
     <xsl:if test="$riders">&#9;sf::Vector2f riding; // how fast <xsl:choose><xsl:when test="//ride">what it stands on</xsl:when><xsl:otherwise>what carries it</xsl:otherwise></xsl:choose> takes it along&#10;</xsl:if>
     <xsl:call-template name="carry-fields" />
+    <xsl:call-template name="altitude-fields" />
     <xsl:if test="//drag">&#9;float drag = 0; // the seconds it takes to lose half its speed&#10;</xsl:if>
     <xsl:if test="//knock">&#9;float mass = 0; // none: as heavy as can be&#10;</xsl:if>
     <xsl:if test="$pixels-or-boxes">&#9;bool byPixels = false; // touched where it is drawn, not by its box&#10;</xsl:if>
@@ -470,6 +471,7 @@ constexpr float slack = 0.0001f;
       <xsl:if test="$drags"><xsl:value-of select="concat('&#9;&#9;slowDown(', $list, ', halfway);&#10;')" /></xsl:if>
       <xsl:if test="$gains"><xsl:value-of select="concat('&#9;&#9;speedUp(', $list, ', halfway);&#10;')" /></xsl:if>
     </xsl:if>
+    <xsl:if test="$its/altitude | $its/member/altitude"><xsl:value-of select="concat('&#9;&#9;flyOn(', $list, ', elapsed);&#10;')" /></xsl:if>
     <xsl:variable name="rides" select="$its//ride | $its//carry" />
     <xsl:variable name="going"><xsl:choose><xsl:when test="$rides">motion(*thing)</xsl:when><xsl:otherwise>thing->velocity</xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:if test="$rides"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { thing->riding = {}; }', substring(' // until it is touched again', 1, 29 * boolean($its//ride)), '&#10;')" /></xsl:if>
@@ -657,12 +659,13 @@ void prepare(sf::RenderWindow&amp; window)
 void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
 {
 </xsl:text>
+    <xsl:if test="$flying">&#9;const sf::Vector2f position = thing.position - sf::Vector2f{ 0, thing.altitude };&#10;</xsl:if>
     <xsl:if test="//text">
       <xsl:text>	if (!thing.text.empty())
 	{
 		sf::Text words(font(), thing.text, thing.textSize);
 		words.setFillColor(thing.color);
-		words.setPosition(thing.position - words.getLocalBounds().position);
+		words.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text> - words.getLocalBounds().position);
 		window.draw(words);
 		return;
 	}
@@ -677,11 +680,11 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
       <xsl:choose>
         <xsl:when test="$headings">
           <xsl:text>		sprite.setOrigin(sprite.getLocalBounds().size / 2.0f);
-		sprite.setPosition(thing.position + thing.size / 2.0f);
+		sprite.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text> + thing.size / 2.0f);
 		sprite.setRotation(sf::degrees(std::round(thing.heading)));
 </xsl:text>
         </xsl:when>
-        <xsl:otherwise>&#9;&#9;sprite.setPosition(thing.position);&#10;</xsl:otherwise>
+        <xsl:otherwise><xsl:value-of select="concat('&#9;&#9;sprite.setPosition(', $drawn-at, ');&#10;')" /></xsl:otherwise>
       </xsl:choose>
       <xsl:text>		sprite.setScale({ thing.picture->scale, thing.picture->scale });
 		window.draw(sprite);
@@ -693,7 +696,7 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
       <xsl:text>	if (thing.round)
 	{
 		sf::CircleShape circle(thing.size.x / 2);
-		circle.setPosition(thing.position);
+		circle.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text>);
 </xsl:text>
       <xsl:if test="$colored">&#9;&#9;circle.setFillColor(thing.color);&#10;</xsl:if>
       <xsl:text>		window.draw(circle);
@@ -706,7 +709,7 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
 	{
 		sf::RectangleShape line({ std::hypot(thing.size.x, thing.size.y), thing.thickness });
 		line.setOrigin({ 0, thing.thickness / 2 });
-		line.setPosition(thing.position);
+		line.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text>);
 		line.setRotation(sf::radians(std::atan2(thing.size.y, thing.size.x)));
 </xsl:text>
       <xsl:if test="$colored">&#9;&#9;line.setFillColor(thing.color);&#10;</xsl:if>
@@ -716,7 +719,7 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
 </xsl:text>
     </xsl:if>
     <xsl:text>	sf::RectangleShape shape(thing.size);
-	shape.setPosition(thing.position);
+	shape.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text>);
 </xsl:text>
     <xsl:if test="$colored">&#9;shape.setFillColor(thing.color);&#10;</xsl:if>
     <xsl:text>	window.draw(shape);

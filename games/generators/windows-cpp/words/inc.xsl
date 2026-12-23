@@ -13,14 +13,29 @@
       <xsl:when test="@who and count(.. | $picking) = count($picking) and contains(' x y velocity.x velocity.y ', concat(' ', @variable, ' '))" />
       <xsl:when test="@who and @who != 'self'">of <xsl:value-of select="@who" /></xsl:when>
       <xsl:when test="@who and contains(' x y velocity.x velocity.y heading ', concat(' ', @variable, ' '))" />
+      <xsl:when test="@group and not($kinds[not(ancestor::map)][@name = current()/@group][(. | parent::group)/variables/variable/@name = current()/@variable or contains(' x y velocity.x velocity.y ', concat(' ', current()/@variable, ' '))])">of each of a group</xsl:when>
+      <xsl:when test="@group" />
       <xsl:when test="$objects[starts-with(current()/@variable, concat(@name, '.'))]" />
       <xsl:when test="(ancestor::collision or ancestor::action) and ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable/@name = @variable" />
       <xsl:otherwise>of <xsl:value-of select="@variable" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="inc/@variable | dec/@variable | set/@variable" mode="knows" />
-  <xsl:template match="inc/@who | dec/@who | set/@who" mode="knows" />
+  <xsl:template match="inc/@who | dec/@who | set/@who | set/@group" mode="knows" />
 
+  <!-- for (Player* player : { &amp;cpu, &amp;player1 }) { player->points = 0; } -->
+  <xsl:template match="set[@group]" mode="statement" priority="1">
+    <xsl:variable name="group" select="$kinds[@name = current()/@group]" />
+    <xsl:variable name="loop"><xsl:apply-templates select="$group" mode="loop" /></xsl:variable>
+    <xsl:variable name="it"><xsl:apply-templates select="$group" mode="it" /></xsl:variable>
+    <xsl:value-of select="concat(substring-before($loop, '&#10;'), ' { ')" />
+    <xsl:choose>
+      <xsl:when test="starts-with($it, '*')"><xsl:value-of select="concat(substring($it, 2), '->')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat($it, '.')" /></xsl:otherwise>
+    </xsl:choose>
+    <xsl:variable name="part"><xsl:apply-templates select="$group" mode="part"><xsl:with-param name="part" select="@variable" /></xsl:apply-templates></xsl:variable>
+    <xsl:value-of select="concat(substring($part, 2), ' = ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>; }</xsl:text>
+  </xsl:template>
   <xsl:template match="inc | dec | set" mode="statement">
     <xsl:param name="thing" />
     <xsl:choose>

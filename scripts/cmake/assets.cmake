@@ -176,6 +176,7 @@ set(data_generators
 	"games/generators/windows-cpp/things.xsl"
 	"games/generators/windows-cpp/values.xsl"
 	"games/generators/windows-cpp/words/aim.xsl"
+	"games/generators/windows-cpp/words/altitude.xsl"
 	"games/generators/windows-cpp/words/animation.xsl"
 	"games/generators/windows-cpp/words/become.xsl"
 	"games/generators/windows-cpp/words/bitmap.xsl"
