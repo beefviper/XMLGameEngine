@@ -128,6 +128,7 @@ set(data_generators
 	"games/generators/web-js/generate.xsl"
 	"games/generators/web-js/grip.xsl"
 	"games/generators/web-js/inputs.xsl"
+	"games/generators/web-js/light.xsl"
 	"games/generators/web-js/live.xsl"
 	"games/generators/web-js/names.xsl"
 	"games/generators/web-js/objects.xsl"

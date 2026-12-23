@@ -26,7 +26,8 @@
   <xsl:template match="drop" mode="do"><xsl:param name="it" /><xsl:value-of select="concat('letDrop(', $it, ');')" /></xsl:template>
 
   <xsl:template name="carrier-list">
-    <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$carriers" /></xsl:call-template>
+    <xsl:param name="outside" select="false()" />
+    <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$carriers[not($outside and ancestor-or-self::*/@in = 'scenes')]" /></xsl:call-template>
   </xsl:template>
 
   <xsl:template match="carry" mode="function-of">

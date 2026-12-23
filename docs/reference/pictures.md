@@ -356,7 +356,7 @@ A `<pivot>` is the point of the drawing the object turns about; its `<position>`
 
 ## Light and dark
 
-What is `<dark>` is drawn only where there is light. Something in play with a `<light>` lights everything within that many pixels of its middle.
+What is `<dark>` is drawn only where there is light. Something in play with a `<light>` lights everything else in play within that many pixels of its middle: nothing in another scene.
 
 ```xml
 <action name="strike"><set variable="player.light">match</set></action>

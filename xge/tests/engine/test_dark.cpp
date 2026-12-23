@@ -271,6 +271,17 @@ TEST_CASE("darkmanor.xml: the key goes with the candle and opens a locked door, 
 	CHECK_FALSE(piece.isVisible);
 }
 
+TEST_CASE("darkmanor.xml: a light finds nothing on the floors above it", "[dark][darkmanor]")
+{
+	Manor play;
+	play.stillCreatures();
+	const Object& piece = play.get("playing.floor2.piece1");
+	play.candle().position = { piece.position.x + 25.0f, piece.position.y };
+	play.tap(KeyCode::Space);
+	play.frames(5);
+	CHECK(piece.dark.hidden);
+}
+
 TEST_CASE("darkmanor.xml: a creature that reaches the candle costs a life, makes it flare, blows out the match and goes back", "[dark][darkmanor]")
 {
 	Manor play;

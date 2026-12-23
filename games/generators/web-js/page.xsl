@@ -69,6 +69,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="leaping" />
     <xsl:call-template name="gathering" />
     <xsl:call-template name="follow-all" />
+    <xsl:call-template name="lighting" />
     <xsl:call-template name="carrying" />
     <xsl:call-template name="pulling" />
     <xsl:call-template name="rising" />
@@ -135,6 +136,7 @@ function </xsl:text>
     </xsl:choose>
     <xsl:if test="$carriers"><xsl:text>  holdAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$live"><xsl:text>  followAll();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$dark"><xsl:text>  lightAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$states/conditions or $scenes/conditions"><xsl:text>  current().conditions?.();&#10;</xsl:text></xsl:if>
     <xsl:if test="//play and $sounds/pan/follow"><xsl:text>  panSounds();&#10;</xsl:text></xsl:if>
     <xsl:if test="$loops"><xsl:text>  loopSounds();&#10;</xsl:text></xsl:if>
@@ -247,7 +249,8 @@ function drawThing(thing) {
     return;
   }
 </xsl:text></xsl:if>
-        <xsl:if test="$hides"><xsl:text>  if (!thing.visible</xsl:text><xsl:if test="$unseen"> || thing.unseen</xsl:if><xsl:text>) return;&#10;</xsl:text></xsl:if>
+        <xsl:if test="$hides"><xsl:text>  if (!thing.visible</xsl:text><xsl:if test="$unseen"> || thing.unseen</xsl:if><xsl:if test="$dark"> || thing.dark &amp;&amp; !thing.lit</xsl:if><xsl:text>) return;&#10;</xsl:text></xsl:if>
+        <xsl:if test="$dark and not($hides)"><xsl:text>  if (thing.dark &amp;&amp; !thing.lit) return;&#10;</xsl:text></xsl:if>
         <xsl:if test="$colored">
           <xsl:text>  const { </xsl:text>
           <xsl:variable name="fields">

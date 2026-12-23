@@ -380,10 +380,18 @@ function canSee(thing, other, walls) {
   const down = other.y + other.height / 2 - y;
   return !walls.some(wall => {
     if (</xsl:text><xsl:if test="$hides">!wall.visible || </xsl:if><xsl:text>wall === thing || wall === other) return false;
-    const [inX, outX] = stretch(x, across, wall.x, wall.x + wall.width);
-    const [inY, outY] = stretch(y, down, wall.y, wall.y + wall.height);
-    return Math.max(inX, inY) &lt; Math.min(outX, outY);
+    return isAcross(wall, x, y, across, down);
   });
+}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="//condition/sees or $dark and $shaded">
+      <xsl:text>
+// Whether a wall lies on the straight way from a place, so far across and down.
+function isAcross(wall, x, y, across, down) {
+  const [inX, outX] = stretch(x, across, wall.x, wall.x + wall.width);
+  const [inY, outY] = stretch(y, down, wall.y, wall.y + wall.height);
+  return Math.max(inX, inY) &lt; Math.min(outX, outY);
 }
 
 // What part of the way from a place is between two others: from 0, all of it still

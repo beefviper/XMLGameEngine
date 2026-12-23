@@ -22,7 +22,7 @@
     <xsl:param name="text" />
     <xsl:variable name="owner" select="$objects[@name = substring-before($text, '.')]" />
     <xsl:variable name="field" select="substring-after($text, '.')" />
-    <xsl:variable name="own" select="$owner/variables/variable[@name = $field] or $owner/parent::group/variables/variable[@name = $field] or $owner/timers/timer[@name = $field] or $field = 'heading' and ($owner | $owner/parent::group)/heading or ($field = 'altitude' or $field = 'rise') and $owner/altitude
+    <xsl:variable name="own" select="$owner/variables/variable[@name = $field] or $owner/parent::group/variables/variable[@name = $field] or $owner/timers/timer[@name = $field] or $field = 'heading' and ($owner | $owner/parent::group)/heading or ($field = 'altitude' or $field = 'rise') and $owner/altitude or $field = 'light' and $owner/light
         or contains(' x y width height velocity.x velocity.y @scene ', concat(' ', $field, ' '))" />
     <!-- grouper.2.y: of the second of a group -->
     <xsl:variable name="number" select="number(substring-before($field, '.'))" />
@@ -51,8 +51,8 @@
   </xsl:template>
 
   <!-- The value of a verb that says how besides: 90 in <hunt>90<search /></hunt>. -->
-  <xsl:variable name="hows" select="//hunt/ahead | //hunt/search | //chase/near | //hop/seconds" />
-  <xsl:template match="hunt | wander | chase | hop" mode="lead-value">
+  <xsl:variable name="hows" select="//hunt/ahead | //hunt/search | //chase/near | //hop/seconds | //light/past" />
+  <xsl:template match="hunt | wander | chase | hop | light" mode="lead-value">
     <xsl:variable name="value" select="*[count(. | $hows) != count($hows)][1]" />
     <xsl:variable name="text" select="normalize-space(text()[normalize-space(.) != ''][1])" />
     <xsl:choose>

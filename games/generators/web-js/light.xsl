@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- light.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!-- <light> and <dark>. Once a frame, after everything has moved, what is dark is
+     lit or not; drawing asks it. A light can have things it does not shine
+     through: its shade. -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:template match="object/light | light/past" mode="knows" />
+  <xsl:template match="light/past/@class" mode="knows"><xsl:if test="$kinds[ancestor-or-self::*[@class][1]/@class = current()][sprite/bitmap or sprite/circle or sprite/text]">that are no rectangles</xsl:if></xsl:template>
+  <xsl:template match="object/dark[. = 'unlit' or . = 'unseen'] | group/dark[. = 'unlit' or . = 'unseen']" mode="knows" />
+
+  <xsl:template match="objects[//dark]//variables/variable[@name = 'light' or @name = 'dark' or @name = 'lit' or @name = 'shade']" mode="knows" priority="4">named as a field of its own</xsl:template>
+
+  <xsl:variable name="dark" select="$kinds[dark]" />
+  <xsl:variable name="shaded" select="$objects/light/past" />
+
+  <xsl:template match="object | group" mode="light-fields">
+    <xsl:param name="indent" />
+    <xsl:if test="light">
+      <xsl:value-of select="concat($indent, 'light: ')" /><xsl:apply-templates select="light" mode="lead-value" /><xsl:text>,&#10;</xsl:text>
+      <xsl:if test="light/past">
+        <xsl:value-of select="concat($indent, 'shade: () =&gt; ')" />
+        <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$kinds[ancestor-or-self::*[@class][1]/@class = current()/light/past/@class]" /></xsl:call-template>
+        <xsl:text>,&#10;</xsl:text>
+      </xsl:if>
+    </xsl:if>
+    <xsl:if test="dark"><xsl:value-of select="concat($indent, &quot;dark: '&quot;, dark, &quot;',&#10;&quot;, $indent, 'lit: false,&#10;')" /></xsl:if>
+  </xsl:template>
+  <!-- As it starts, a light is as bright as it was, and nobody has seen what is unseen. -->
+  <xsl:template match="object | member | group" mode="light-back">
+    <xsl:param name="it" />
+    <xsl:param name="indent" />
+    <xsl:variable name="kind" select="self::object | self::group | self::member/parent::group" />
+    <xsl:if test="//@variable = concat(@name, '.light') and light"><xsl:value-of select="concat($indent, $it, '.light = ')" /><xsl:apply-templates select="light" mode="lead-value" /><xsl:text>;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$kind/dark = 'unseen'"><xsl:value-of select="concat($indent, $it, '.lit = false;&#10;')" /></xsl:if>
+  </xsl:template>
+
+  <xsl:template name="lighting">
+    <xsl:if test="$dark">
+      <xsl:text>
+// What is dark is drawn only where there is light</xsl:text><xsl:if test="$dark/dark = 'unseen'">; what is unseen, from the first
+// time it is lit</xsl:if><xsl:text>.
+function lightAll() {
+  const there = </xsl:text><xsl:if test="$staged">current().</xsl:if><xsl:text>things</xsl:text><xsl:value-of select="$flat" /><xsl:if test="$hides">.filter(thing =&gt; thing.visible)</xsl:if><xsl:text>;
+  const lights = there.filter(thing =&gt; thing.light &gt; 0);
+  for (const thing of there) {
+    </xsl:text>
+      <xsl:choose>
+        <xsl:when test="$dark/dark = 'unseen' and $dark/dark = 'unlit'">if (thing.dark === 'unlit' || thing.dark &amp;&amp; !thing.lit)</xsl:when>
+        <xsl:when test="$dark/dark = 'unseen'">if (thing.dark &amp;&amp; !thing.lit)</xsl:when>
+        <xsl:otherwise>if (thing.dark)</xsl:otherwise>
+      </xsl:choose>
+      <xsl:text> thing.lit = lights.some(light =&gt; shinesOn(light, thing));
+  }
+}
+
+// Whether the nearest part of a thing is within the reach of a light</xsl:text><xsl:if test="$shaded">, with
+// nothing of its shade between them</xsl:if><xsl:text>.
+function shinesOn(light, thing) {
+  const x = light.x + light.width / 2;
+  const y = light.y + light.height / 2;
+  const nearX = Math.max(thing.x, Math.min(x, thing.x + thing.width));
+  const nearY = Math.max(thing.y, Math.min(y, thing.y + thing.height));
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$shaded"><xsl:text>  if (Math.hypot(nearX - x, nearY - y) &gt; light.light) return false;
+</xsl:text><xsl:if test="$kinds[light][not(light/past)]"><xsl:text>  if (!light.shade) return true;
+</xsl:text></xsl:if><xsl:text>  // a pixel further in, so that what it only touches is not in the way
+  const inX = thing.x + thing.width / 2 - nearX;
+  const inY = thing.y + thing.height / 2 - nearY;
+  const far = Math.max(1, Math.hypot(inX, inY));
+  const across = nearX + inX / far - x;
+  const down = nearY + inY / far - y;
+  return !light.shade().some(wall =&gt; </xsl:text><xsl:if test="$hides">wall.visible &amp;&amp; </xsl:if><xsl:text>wall !== thing &amp;&amp; isAcross(wall, x, y, across, down));
+}
+</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>  return Math.hypot(nearX - x, nearY - y) &lt;= light.light;
+}
+</xsl:text></xsl:otherwise>
+      </xsl:choose>
+    </xsl:if>
+  </xsl:template>
+</xsl:stylesheet>

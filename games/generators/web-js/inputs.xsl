@@ -329,6 +329,7 @@
 // long as they are down, or when let go.
 const pressedHere = new Set();
 </xsl:text></xsl:if>
+      <xsl:call-template name="standing" />
       <xsl:choose>
         <xsl:when test="$staged"><xsl:call-template name="keys-by-state" /></xsl:when>
         <xsl:otherwise><xsl:call-template name="keys-of-one" /></xsl:otherwise>
@@ -434,15 +435,19 @@ addEventListener('blur', () => held.forEach(letGo));
     <xsl:text>
 // A key goes down or up, whoever presses it: the state played answers it.
 function keyChanged(key, down) {
-  if (held.has(key) === down) return;
+  if (</xsl:text><xsl:choose><xsl:when test="$stood">(held.has(key) || standing.has(key))</xsl:when><xsl:otherwise>held.has(key)</xsl:otherwise></xsl:choose><xsl:text> === down) return;
   if (down) held.add(key);
-  else held.delete(key);
-</xsl:text>
+  else </xsl:text><xsl:choose><xsl:when test="$stood">{
+    moveAgain();
+    held.delete(key);
+  }
+</xsl:when><xsl:otherwise>held.delete(key);
+</xsl:otherwise></xsl:choose>
     <xsl:if test="$while-down or $let-go"><xsl:text>  if (down) pressedHere.add(key);
   else </xsl:text><xsl:if test="$let-go">if (</xsl:if>pressedHere.delete(key<xsl:if test="$let-go">)) current().letGo?.(key</xsl:if><xsl:text>);
 </xsl:text></xsl:if>
     <xsl:if test="$held"><xsl:text>  current().steer?.(key);&#10;</xsl:text></xsl:if>
-    <xsl:if test="$steering-on"><xsl:text>  if (!down) held.forEach(other =&gt; current().steer?.(other)); // what was put back meanwhile goes on
+    <xsl:if test="$steering-on or $stood"><xsl:text>  if (!down) held.forEach(other =&gt; current().steer?.(other)); // what was put back meanwhile goes on
 </xsl:text></xsl:if>
     <xsl:if test="$pressed">
       <xsl:choose>
@@ -492,7 +497,7 @@ function keyChanged(key, down) {
   if (!event.repeat) </xsl:text><xsl:value-of select="$change" /><xsl:text>(event.code, true);
 });
 addEventListener('keyup', event => </xsl:text><xsl:value-of select="$change" /><xsl:text>(event.code, false));
-addEventListener('blur', () => held.forEach(key => </xsl:text><xsl:value-of select="$change" /><xsl:text>(key, false)));
+addEventListener('blur', () => </xsl:text><xsl:choose><xsl:when test="$stood">[...held, ...standing]</xsl:when><xsl:otherwise>held</xsl:otherwise></xsl:choose><xsl:text>.forEach(key => </xsl:text><xsl:value-of select="$change" /><xsl:text>(key, false)));
 </xsl:text>
     <xsl:if test="$pads">
       <xsl:text>

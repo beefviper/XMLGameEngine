@@ -53,7 +53,7 @@
   </xsl:template>
 
   <!-- That only one scene has. -->
-  <xsl:template match="objects//*[self::group or self::object]/@only" mode="knows" />
+  <xsl:template match="objects//*[self::group or self::object or self::member]/@only" mode="knows" />
 
   <!-- A group in a group, which has taken what it does from the outer one
        (prepare.xsl). The outer one has the rules they share. -->
@@ -183,13 +183,16 @@
         or (. | parent::group)/timers or sprite/animation or parent::group/sprite/animation
         or (. | parent::group)/mass or pivot or count(. | $scene-placed) = count($scene-placed) or (. | parent::group)[count(. | $dying) = count($dying)]]" />
 
+  <!-- In a room, on a tile of its map there. -->
+  <xsl:variable name="room-tiled" select="$placed[$rooms][ancestor-or-self::*/@in = 'scenes'][(position | parent::group/position)//on-tile]" />
+
   <!-- Of those, the ones that never leave their place. -->
-  <xsl:variable name="still" select="$begun[count(. | $placed-by-size) != count($placed-by-size)][count((self::object | parent::group) | $moving) != count($moving)][count(. | $scene-placed) != count($scene-placed)]
+  <xsl:variable name="still" select="$begun[count(. | $placed-by-size) != count($placed-by-size)][count((self::object | parent::group) | $moving) != count($moving)][count(. | $scene-placed) != count($scene-placed)][count(. | $room-tiled) != count($room-tiled)]
       [not((position | parent::group/position)//*[not(*)][contains(., '.') and string(number(.)) = 'NaN'])][not(concat(@name, '.x') = //@variable or concat(@name, '.y') = //@variable)]" />
 
   <!-- Those a rule puts out of play, and with them how a group of columns and rows
        starts again: only what can change of each. -->
-  <xsl:variable name="dying" select="$kinds[ancestor-or-self::*[self::object or self::group]//die[not(@object)][ancestor::collisions or ancestor::actions] or waiting or @name = $scenes/waiting/@object]" />
+  <xsl:variable name="dying" select="$kinds[ancestor-or-self::*[self::object or self::group]//die[not(@object)][ancestor::collisions or ancestor::actions] or waiting or @name = $scenes/waiting/@object or $rooms and ancestor-or-self::*/@in = 'scenes' and not(@copies)]" />
   <xsl:variable name="going" select="$grids[velocity or row/velocity or places or maze or count(. | $sent) = count($sent) or count(. | $scene-placed) = count($scene-placed)]" />
   <xsl:variable name="counting" select="$grids[variables/variable[@name = (../.. | ../../ancestor::group)//*[self::inc or self::dec or self::set][@who = 'self']/@variable or @name = key('changed', ../../ancestor-or-self::group/@name)/self::set[@group]/@variable]]" />
   <xsl:variable name="renewed" select="$grids[count(. | $counting) = count($counting) or sprite[2] or timers or sprite/animation or count(. | $dying) = count($dying) or count(. | $untouched) = count($untouched) or count(. | $going) = count($going)]" />
@@ -399,6 +402,7 @@
       <xsl:text>, fall: </xsl:text><xsl:call-template name="aloft"><xsl:with-param name="part" select="fall" /></xsl:call-template>
       <xsl:text>, springs: </xsl:text><xsl:call-template name="aloft"><xsl:with-param name="part" select="bounce" /></xsl:call-template><xsl:text>,&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:apply-templates select="$kind" mode="light-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:if test="$kind/heading"><xsl:value-of select="concat($indent, 'heading: ')" /><xsl:apply-templates select="$kind/heading" mode="value" /><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:apply-templates select="$kind" mode="walk-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:if test="$kind/facing and not($kind/maze) and $kind//fire"><xsl:value-of select="concat($indent, &quot;facing: '&quot;, normalize-space($kind/facing), &quot;',&#10;&quot;)" /></xsl:if>
@@ -451,7 +455,13 @@
     <xsl:param name="indent" />
     <xsl:choose>
       <xsl:when test="$sprites[2]">
-        <xsl:value-of select="concat($indent, &quot;look: '&quot;, $sprites[1]/@name, &quot;',&#10;&quot;, $indent, 'looks: {&#10;')" />
+        <xsl:value-of select="concat($indent, 'look: ')" />
+        <xsl:choose>
+          <!-- made in a scene, it looks as it does there -->
+          <xsl:when test="$sprites/../@looks and $sprites/../@copies"><xsl:value-of select="concat($scene-one, '.name')" /></xsl:when>
+          <xsl:otherwise><xsl:value-of select="concat(&quot;'&quot;, $sprites[1]/@name, &quot;'&quot;)" /></xsl:otherwise>
+        </xsl:choose>
+        <xsl:value-of select="concat(',&#10;', $indent, 'looks: {&#10;')" />
         <xsl:for-each select="$sprites">
           <xsl:value-of select="$indent" /><xsl:text>  </xsl:text>
           <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
@@ -462,7 +472,7 @@
         </xsl:for-each>
         <xsl:value-of select="concat($indent, '},&#10;')" />
       </xsl:when>
-      <xsl:when test="$colored"><xsl:value-of select="$indent" /><xsl:apply-templates select="$sprites/*" mode="looks-like"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:when>
+      <xsl:when test="$colored and $sprites/*"><xsl:value-of select="$indent" /><xsl:apply-templates select="$sprites/*" mode="looks-like"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:when>
     </xsl:choose>
   </xsl:template>
 

@@ -412,6 +412,7 @@ set(web_js_games
 	games/descriptions/coralkeep
 	games/descriptions/crates
 	games/descriptions/cueball
+	games/descriptions/darkmanor
 	games/descriptions/dockside
 	games/descriptions/embers
 	games/descriptions/flaklanes

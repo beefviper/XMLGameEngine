@@ -64,6 +64,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "cometrun", "Comet Run", "wrap(comet, side);" },
 		{ "crates", "Crates", "if (shove(other, side)) playSound('push');" },
 		{ "cueball", "Cue Ball", "knock(ball, other, side);" },
+		{ "darkmanor", "Dark Manor", "lightAll();" },
 		{ "dockside", "Dockside", "carry(hook, other);" },
 		{ "embers", "Embers", "fire(makeEmber(), imp);" },
 		{ "coralkeep", "Coral Keep", "if (fire(makeHarpoon(leftharpoons), leftpost)) playSound('fire');" },

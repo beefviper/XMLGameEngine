@@ -18,6 +18,11 @@
   <xsl:template match="way/@name[. = ../../../variables/variable/@name or . = ../../../map/@name or . = 'name' or . = 'conditions' or . = 'timers' or . = 'waiting' or . = 'start']
       | scene/variables/variable/@name[. = ../../../map/@name or . = 'name' or . = 'conditions' or . = 'timers' or . = 'waiting' or . = 'start']" mode="knows" priority="2">that something else of the scene has</xsl:template>
 
+  <xsl:template match="scenes[@rooms]/@rooms | scenes[@rooms]/scene/has | scenes[@rooms]/scene/has/@object" mode="knows" />
+  <xsl:template match="scenes[@rooms]/scene/timers | scenes[@rooms]/scene/waiting" mode="knows" priority="2">of a scene that is gone back to</xsl:template>
+
+  <!-- Scenes gone back to, as they were left: rooms. -->
+  <xsl:variable name="rooms" select="boolean($states/scenes[not(@apart)][@rooms = 'yes'])" />
   <xsl:variable name="scenes" select="$states/scenes[not(@apart)]/scene" />
   <xsl:variable name="scene-one" select="string($scenes[1]/../@one)" />
   <xsl:variable name="scene-things" select="$kinds[ancestor-or-self::*/@in = 'scenes'] | $objects[ancestor-or-self::*/@in = 'scenes'] | $families[ancestor-or-self::*/@in = 'scenes']" />
@@ -64,7 +69,8 @@
           <xsl:apply-templates select="row" mode="row-of-letters"><xsl:with-param name="indent" select="'      '" /></xsl:apply-templates>
           <xsl:text>    ],&#10;</xsl:text>
         </xsl:for-each>
-        <xsl:variable name="its-own" select="($started | $begun | $begun-groups)[ancestor-or-self::*/@only = $scene/@name]" />
+        <xsl:if test="$rooms"><xsl:value-of select="concat('    ', substring('thingshas', 1 + 6 * boolean($carriers), 6), ': [')" /><xsl:call-template name="room-things"><xsl:with-param name="scene" select="." /></xsl:call-template><xsl:text>],&#10;</xsl:text></xsl:if>
+        <xsl:variable name="its-own" select="($started[not($rooms)] | $begun[not($rooms)] | $begun-groups[not($rooms)])[ancestor-or-self::*/@only = $scene/@name]" />
         <xsl:if test="count($its-own) = 1"><xsl:text>    start: </xsl:text><xsl:apply-templates select="$its-own" mode="start-function-name" /><xsl:text>,&#10;</xsl:text></xsl:if>
         <xsl:if test="$its-own[2]"><xsl:text>    start() {&#10;</xsl:text><xsl:apply-templates select="$its-own" mode="start-call"><xsl:with-param name="indent" select="'      '" /></xsl:apply-templates><xsl:text>    },&#10;</xsl:text></xsl:if>
         <xsl:if test="waiting">
@@ -78,6 +84,84 @@
       </xsl:for-each>
       <xsl:value-of select="concat('};&#10;let ', $scene-one, ';&#10;')" />
 
+      <xsl:choose>
+        <xsl:when test="$rooms"><xsl:call-template name="room-functions" /></xsl:when>
+        <xsl:otherwise><xsl:call-template name="scene-functions" /></xsl:otherwise>
+      </xsl:choose>
+    </xsl:if>
+  </xsl:template>
+
+  <!-- What is in a room, but for what stands on its tiles. -->
+  <xsl:template name="room-things">
+    <xsl:param name="scene" />
+    <xsl:variable name="names" select="$scene/has/@object" />
+    <xsl:for-each select="$kinds[not(@copies)][ancestor-or-self::*/@name = $names or member/@name = $names]">
+      <xsl:variable name="members" select="member[@name = $names][not(current()/ancestor-or-self::*/@name = $names)]" />
+      <xsl:if test="position() &gt; 1">, </xsl:if>
+      <xsl:choose>
+        <xsl:when test="$members"><xsl:for-each select="$members"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:apply-templates select="." mode="called" /></xsl:for-each></xsl:when>
+        <xsl:otherwise><xsl:if test="self::group">...</xsl:if><xsl:apply-templates select="." mode="called" /></xsl:otherwise>
+      </xsl:choose>
+    </xsl:for-each>
+  </xsl:template>
+
+  <xsl:template name="room-functions">
+    <xsl:variable name="many" select="$scenes[1]/../@many" />
+    <xsl:variable name="enter"><xsl:call-template name="scene-does"><xsl:with-param name="does" select="'enter'" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="leave"><xsl:call-template name="scene-does"><xsl:with-param name="does" select="'leave'" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="start"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat('start ', $many)" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="show"><xsl:call-template name="scene-does"><xsl:with-param name="does" select="'show'" /></xsl:call-template></xsl:variable>
+    <xsl:value-of select="concat('&#10;// The things of a ', $scene-one, ' that is left stay as they are, out of play.&#10;function ', $leave, '({ things }) {&#10;')" />
+    <xsl:text>  for (const thing of things) {
+    thing.asLeft = thing.visible;
+    thing.visible = false;
+  }
+}
+
+// Those of the one played now are back, all as they were left.
+function </xsl:text>
+    <xsl:value-of select="concat($show, '() {&#10;  for (const thing of ', $scene-one, '.things) thing.visible = thing.asLeft;&#10;')" />
+    <xsl:call-template name="room-tiles" />
+    <xsl:text>}&#10;</xsl:text>
+    <xsl:if test="$carriers"><xsl:text>
+// What is carried comes along.</xsl:text></xsl:if>
+    <xsl:value-of select="concat('&#10;function ', $enter, '(name) {&#10;')" />
+    <xsl:if test="$scenes/ways/way[@scene = ../../@name] or $scenes//enter[@scene]"><xsl:value-of select="concat('  if (', $many, '[name] === ', $scene-one, ') return;&#10;')" /></xsl:if>
+    <xsl:if test="$carriers">
+      <xsl:variable name="things" select="concat($scene-one, '.things')" />
+      <xsl:value-of select="concat('  const next = ', $many, '[name];&#10;  for (const { carried } of ')" /><xsl:call-template name="carrier-list"><xsl:with-param name="outside" select="true()" /></xsl:call-template>
+      <xsl:value-of select="concat(') {&#10;    if (!', $things, '.includes(carried)) continue;&#10;    ', $things, ' = ', $things, '.filter(thing =&gt; thing !== carried);&#10;')" />
+      <xsl:text>    next.things = [...next.things, carried];&#10;  }&#10;</xsl:text>
+    </xsl:if>
+    <xsl:value-of select="concat('  ', $leave, '(', $scene-one, ');&#10;  ', $scene-one, ' = ')" />
+    <xsl:choose>
+      <xsl:when test="$carriers">next</xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat($many, '[name]')" /></xsl:otherwise>
+    </xsl:choose>
+    <xsl:value-of select="concat(';&#10;  ', $show, '();&#10;}&#10;&#10;// Every ', $scene-one, ' as it starts, and the first the one played.&#10;function ', $start, '() {&#10;')" />
+    <xsl:if test="$carriers"><xsl:value-of select="concat('  for (const each of Object.values(', $many, ')) each.things = each.has;&#10;')" /></xsl:if>
+    <!-- those on a tile once the map is that of their room -->
+    <xsl:for-each select="$scenes[has/@object = $room-tiled/ancestor-or-self::*/@name]">
+      <xsl:variable name="scene" select="." />
+      <xsl:for-each select="$tiled[@in][@name = $scene/map/@name][@name = $room-tiled//on-tile/@map]"><xsl:value-of select="'  '" /><xsl:apply-templates select="." mode="called" /><xsl:value-of select="concat('.rows = ', $many, '.')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="$scene/@name" /></xsl:call-template>.<xsl:apply-templates select="." mode="called" /><xsl:text>;&#10;</xsl:text></xsl:for-each>
+      <xsl:apply-templates select="($begun | $started)[count(. | $room-tiled) = count($room-tiled)][ancestor-or-self::*/@name = $scene/has/@object]" mode="start-call" />
+    </xsl:for-each>
+    <xsl:apply-templates select="($begun | $begun-groups | $started)[count(. | $scene-things) = count($scene-things)][count(. | $room-tiled) != count($room-tiled)]" mode="start-call" />
+    <xsl:value-of select="concat('  for (const each of Object.values(', $many, ')) ', $leave, '(each);&#10;  ', $scene-one, ' = ', $many, '.')" />
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="$scenes[1]/@name" /></xsl:call-template>
+    <xsl:value-of select="concat(';&#10;  ', $show, '();&#10;}&#10;')" />
+  </xsl:template>
+
+  <!-- What stands on its tiles is made again. -->
+  <xsl:template name="room-tiles">
+    <xsl:if test="$watched"><xsl:text>  watched = {};&#10;</xsl:text></xsl:if>
+    <xsl:for-each select="$tiled[@in]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="its-rows" /></xsl:for-each>
+    <xsl:for-each select="$copied[ancestor-or-self::*/@in]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin" /></xsl:for-each>
+    <xsl:for-each select="$maps[@in]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin" /></xsl:for-each>
+  </xsl:template>
+
+  <xsl:template name="scene-functions">
+      <xsl:variable name="many" select="$scenes[1]/../@many" />
       <xsl:value-of select="concat('&#10;// Into a ', $scene-one, ', everything there as it starts.&#10;function ')" />
       <xsl:call-template name="scene-does"><xsl:with-param name="does" select="'enter'" /></xsl:call-template>
       <xsl:value-of select="concat('(name) {&#10;  ', $scene-one, ' = ', $many, '[name];&#10;')" />
@@ -95,7 +179,6 @@
       <xsl:for-each select="$maps[@in]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin" /></xsl:for-each>
       <xsl:if test="$scenes/waiting"><xsl:value-of select="concat('  for (const thing of ', $scene-one, '.waiting', substring(' ?? []', 1, 9 * boolean($scenes[not(waiting)])), ') thing.visible = false;&#10;')" /></xsl:if>
       <xsl:text>}&#10;</xsl:text>
-    </xsl:if>
   </xsl:template>
 
   <xsl:template match="object | member | group" mode="start-call">
@@ -112,7 +195,8 @@
   <!-- As the game starts: enterRoom('room1'); -->
   <xsl:template name="first-scene">
     <xsl:param name="indent" select="''" />
-    <xsl:if test="$scenes">
+    <xsl:if test="$rooms"><xsl:value-of select="$indent" /><xsl:call-template name="camel"><xsl:with-param name="name" select="concat('start ', $scenes[1]/../@many)" /></xsl:call-template><xsl:text>();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$scenes and not($rooms)">
       <xsl:value-of select="$indent" /><xsl:call-template name="scene-does"><xsl:with-param name="does" select="'enter'" /></xsl:call-template>
       <xsl:text>('</xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="$scenes[1]/@name" /></xsl:call-template><xsl:text>');&#10;</xsl:text>
     </xsl:if>

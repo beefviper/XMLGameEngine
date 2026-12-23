@@ -28,6 +28,10 @@
   </xsl:template>
   <xsl:template match="group[@copies]" mode="one" priority="2"><xsl:call-template name="object-name"><xsl:with-param name="words" select="@name" /></xsl:call-template></xsl:template>
 
+  <!-- those of a map may be called as several: walls, and one of them wall -->
+  <xsl:template match="group[@copies][@map][substring(@name, string-length(@name)) = 's'][substring(@name, string-length(@name) - 1) != 'ss']" mode="called" priority="3"><xsl:call-template name="object-name"><xsl:with-param name="words" select="@name" /></xsl:call-template></xsl:template>
+  <xsl:template match="group[@copies][@map][substring(@name, string-length(@name)) = 's'][substring(@name, string-length(@name) - 1) != 'ss']" mode="one" priority="3"><xsl:call-template name="object-name"><xsl:with-param name="words" select="substring(@name, 1, string-length(@name) - 1)" /></xsl:call-template></xsl:template>
+
   <xsl:template match="group[@copies]" mode="own-one"><xsl:apply-templates select="." mode="one" /></xsl:template>
 
   <!-- of several all alike, one is any of them: a harpoon -->
@@ -72,6 +76,17 @@
 
   <xsl:template name="gathering">
     <xsl:call-template name="numbering" />
+    <!-- where no verb does it already (verbs/despawn.xsl) -->
+    <xsl:if test="$copied and not(//despawn) and ($scenes or $starts-over or //reset/@object = $copied/ancestor-or-self::group/@name)">
+      <xsl:text>
+// Takes all things out of a list.
+function despawnAll(list) {
+  for (const thing of list) thing.gone = true;
+  list.length = 0;
+  changed = true;
+}
+</xsl:text>
+    </xsl:if>
     <xsl:if test="$copied">
       <xsl:text>
 // What moves in a state and every two of it that can meet, listed again when
