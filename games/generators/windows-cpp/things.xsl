@@ -211,7 +211,7 @@
     </xsl:for-each>
     <xsl:if test="sprite/bitmap/@scene"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates></xsl:if>
     <xsl:if test="sprite | parent::group/sprite"><xsl:apply-templates select="." mode="put-in-place" /><xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$field" /></xsl:call-template></xsl:if>
-    <xsl:if test="(sprite | parent::group/sprite) and (velocity | parent::group/velocity or ($whole or $again-here) and ((. | ancestor::group)/*[self::actions or self::timers or self::collisions]//*[self::move or self::chase or self::hop or self::go or self::bounce or self::knock or self::thrust or self::turn or self::reset[not(@*)]] or //*[starts-with(@variable, concat(current()/@name, '.velocity'))]))">
+    <xsl:if test="(sprite | parent::group/sprite) and (velocity | parent::group/velocity or acceleration | ancestor::group/acceleration or ($whole or $again-here) and ((. | ancestor::group)/*[self::actions or self::timers or self::collisions]//*[self::move or self::chase or self::hop or self::go or self::bounce or self::knock or self::thrust or self::reset[not(@*)]] or //*[starts-with(@variable, concat(current()/@name, '.velocity'))]))">
       <xsl:apply-templates select="." mode="speed-again" />
       <!-- steer() finds the keys still held -->
       <xsl:if test="not($bare) and $moved and ($whole or $restarted[generate-id() = generate-id(current())] or ($again-here and $holds/ancestor::state[not(preceding-sibling::state)]))">

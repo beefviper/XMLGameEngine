@@ -73,6 +73,7 @@
   <xsl:include href="words/stick.xsl" />
   <xsl:include href="words/tether.xsl" />
   <xsl:include href="words/text.xsl" />
+  <xsl:include href="words/thrust.xsl" />
   <xsl:include href="words/timer.xsl" />
   <xsl:include href="words/touchable.xsl" />
   <xsl:include href="words/track.xsl" />

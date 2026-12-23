@@ -372,6 +372,7 @@ set(windows_cpp_games
 	games/descriptions/skyshield
 	games/descriptions/snake
 	games/descriptions/subhunt
+	games/descriptions/tankduel
 	games/descriptions/volley
 	games/descriptions/volley_min
 	xge/tests/written/cells

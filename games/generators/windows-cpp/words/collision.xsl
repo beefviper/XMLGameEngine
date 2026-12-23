@@ -400,6 +400,16 @@ inline Way wayApart(const Thing&amp; thing, const Thing&amp; other, Side side)
 		const float distance = std::hypot(away.x, away.y);
 		if (distance > 0.0001f) { return { away / distance, std::max(0.0f, near.reach - distance) }; }
 	}
+</xsl:if><xsl:if test="$pixels">	if (thing.picture || other.picture) // what is drawn only just meets
+	{
+		switch (side)
+		{
+		case Side::Left: return { { 1, 0 }, 0 };
+		case Side::Right: return { { -1, 0 }, 0 };
+		case Side::Top: return { { 0, 1 }, 0 };
+		default: return { { 0, -1 }, 0 };
+		}
+	}
 </xsl:if>	switch (side)
 	{
 	case Side::Left: return { { 1, 0 }, std::max(0.0f, other.position.x + other.size.x - thing.position.x) };

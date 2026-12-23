@@ -216,6 +216,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/stick.xsl"
 	"games/generators/windows-cpp/words/tether.xsl"
 	"games/generators/windows-cpp/words/text.xsl"
+	"games/generators/windows-cpp/words/thrust.xsl"
 	"games/generators/windows-cpp/words/timer.xsl"
 	"games/generators/windows-cpp/words/touchable.xsl"
 	"games/generators/windows-cpp/words/track.xsl"

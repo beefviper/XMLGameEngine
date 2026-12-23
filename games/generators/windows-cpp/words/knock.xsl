@@ -15,7 +15,6 @@
     <xsl:choose>
       <!-- it would go through that, to what lies on the other side of it -->
       <xsl:when test="$met[not(mass)]">into a thing with no mass</xsl:when>
-      <xsl:when test="($met | $its)/collisions/type">off what is drawn</xsl:when>
     </xsl:choose>
   </xsl:template>
 

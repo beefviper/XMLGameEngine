@@ -16,16 +16,16 @@
   <xsl:variable name="shared-buttons" select="/game/states/inputs/input/@button | /game/states/inputs/input/button" />
   <xsl:variable name="buttons" select="$own-buttons | $shared-buttons[not(. = $own-buttons)]" />
   <xsl:variable name="pads" select="$buttons[starts-with(normalize-space(.), 'pad') and contains(., '.')]" />
-  <xsl:variable name="holds" select="$buttons[../trigger[@action = ($kinds | $outer-groups)/actions/action[move]/@name]]" />
+  <xsl:variable name="holds" select="$buttons[../trigger[@action = ($kinds | $outer-groups)/actions/action[move or count(. | $held-on) = count($held-on)]/@name]]" />
 
   <xsl:template match="states/inputs | state/inputs | input | trigger" mode="knows" />
   <xsl:template match="trigger" mode="knows" priority="1">
     <xsl:variable name="action" select="($objects[@name = current()/@object] | $objects[@name = current()/@object]/ancestor::group | $kinds[@name = current()/@object] | ancestor::*[self::object or self::group][1][not(current()/@object)])/actions/action[@name = current()/@action]" />
     <xsl:choose>
       <xsl:when test="not($action)">of an action or an object that is not there</xsl:when>
-      <xsl:when test="not(parent::input) and $action/move">of a move that no key holds</xsl:when>
+      <xsl:when test="not(parent::input) and $action[move or thrust or turn or play/@sound = $loops/@name]">of a move that no key holds</xsl:when>
       <xsl:when test="$action/track"><xsl:if test="not(parent::input[@axis])">of a &lt;track /&gt; that no mouse leads</xsl:if></xsl:when>
-      <xsl:when test="$action/*[not(self::move)] and @object and not($objects/@name = @object)">of a whole group</xsl:when>
+      <xsl:when test="$action/*[not(self::move or self::thrust or self::turn)] and @object and not($objects/@name = @object)">of a whole group</xsl:when>
       <xsl:when test="$action[move] and ($kinds | $outer-groups)/actions/action[@name = current()/@action][not(move)]">of an action that moves one thing and not another</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -68,6 +68,7 @@
           <xsl:variable name="kind" select="." />
           <xsl:call-template name="steer-call"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="names" select="$names" /><xsl:with-param name="axis" select="'x'" /></xsl:call-template>
           <xsl:call-template name="steer-call"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="names" select="$names" /><xsl:with-param name="axis" select="'y'" /></xsl:call-template>
+          <xsl:call-template name="hold-calls"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="names" select="$names" /></xsl:call-template>
         </xsl:for-each>
       </xsl:if>
     </xsl:for-each>
@@ -82,19 +83,24 @@
       <xsl:apply-templates select="$thing" mode="field" />
       <xsl:for-each select="$steers">
         <xsl:text>, </xsl:text>
-        <xsl:variable name="its" select="$holds[../trigger[@object = $names and @action = current()/@name]]" />
-        <xsl:if test="not($its)">false</xsl:if>
-        <xsl:variable name="state" select="$its/ancestor::state" />
-        <xsl:if test="$screens and $its"><xsl:text>on</xsl:text><xsl:apply-templates select="$state" mode="screen-title" /> &amp;&amp; </xsl:if>
-        <xsl:if test="$screens and $its[2]">(</xsl:if>
-        <xsl:for-each select="$its">
-          <xsl:if test="position() &gt; 1"> || </xsl:if>
-          <xsl:apply-templates select="." mode="is-down" />
-        </xsl:for-each>
-        <xsl:if test="$screens and $its[2]">)</xsl:if>
+        <xsl:call-template name="its-keys"><xsl:with-param name="names" select="$names" /></xsl:call-template>
       </xsl:for-each>
       <xsl:text>);&#10;</xsl:text>
     </xsl:if>
+  </xsl:template>
+  <!-- onPlaying && (held(1, Key::W) || held(1, Pad::Up)): the keys of an action -->
+  <xsl:template name="its-keys">
+    <xsl:param name="names" />
+    <xsl:variable name="its" select="$holds[../trigger[@object = $names and @action = current()/@name]]" />
+    <xsl:if test="not($its)">false</xsl:if>
+    <xsl:variable name="state" select="$its/ancestor::state" />
+    <xsl:if test="$screens and $its"><xsl:text>on</xsl:text><xsl:apply-templates select="$state" mode="screen-title" /> &amp;&amp; </xsl:if>
+    <xsl:if test="$screens and $its[2]">(</xsl:if>
+    <xsl:for-each select="$its">
+      <xsl:if test="position() &gt; 1"> || </xsl:if>
+      <xsl:apply-templates select="." mode="is-down" />
+    </xsl:for-each>
+    <xsl:if test="$screens and $its[2]">)</xsl:if>
   </xsl:template>
   <xsl:template match="input/@button | input/button" mode="is-down">
     <xsl:variable name="button" select="normalize-space(.)" />
