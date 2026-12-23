@@ -40,7 +40,7 @@ inline sf::Vector2f motion(const Thing&amp; thing) { return thing.velocity + thi
       <xsl:when test="ancestor::map">in a map</xsl:when>
       <xsl:when test="not(($kinds[not(parent::map)] | $outer-groups)/@class = string(.))">of a class nothing has</xsl:when>
       <xsl:when test="ancestor::collision/@class = string(.)">of the class it is about</xsl:when>
-      <xsl:when test="$pixels">where pictures are touched</xsl:when>
+      <xsl:when test="$pixels and ((ancestor::object | ancestor::group)/collisions/type or ($kinds | $outer-groups)[@class = current()][collisions/type or ancestor::group/collisions/type])">where pictures are touched</xsl:when>
     </xsl:choose>
   </xsl:template>
 

@@ -367,6 +367,7 @@ set(windows_cpp_games
 	games/descriptions/embers
 	games/descriptions/flaklanes
 	games/descriptions/hedgehop
+	games/descriptions/hivebreaker
 	games/descriptions/homefold
 	games/descriptions/junkstorm
 	games/descriptions/lilyrun

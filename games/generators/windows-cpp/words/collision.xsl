@@ -576,6 +576,7 @@ inline std::span&lt;const Box&gt; solidOf(const Thing&amp; thing, const Box&amp;
 {
 <xsl:if test="$boxed">	if (thing.hitbox) { return { &amp;*thing.hitbox, 1 }; }
 </xsl:if><xsl:if test="$rounds">	if (thing.round) { return discParts(thing.size.x); }
+</xsl:if><xsl:if test="$pixels-or-boxes">	if (!thing.byPixels) { return { &amp;all, 1 }; }
 </xsl:if><xsl:choose><xsl:when test="$turned-pixels">	if (!thing.picture) { return { &amp;all, 1 }; }
 	return thing.size == sizeOf(*thing.picture) ? thing.picture->solid : turnedParts(*thing.picture, static_cast&lt;int&gt;(std::round(thing.heading)));
 </xsl:when><xsl:otherwise>	return thing.picture ? std::span&lt;const Box&gt;(thing.picture->solid) : std::span&lt;const Box&gt;(&amp;all, 1);

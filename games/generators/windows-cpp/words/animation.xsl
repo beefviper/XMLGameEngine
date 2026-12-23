@@ -38,6 +38,7 @@
           <xsl:with-param name="name">
             <xsl:value-of select="ancestor::*[self::object or self::member or self::group][1]/@name" />
             <xsl:if test="ancestor::member[not(@name)]"><xsl:value-of select="concat(ancestor::group[1]/@name, count(ancestor::member/preceding-sibling::member) + 1)" /></xsl:if>
+            <xsl:if test="ancestor::row"><xsl:value-of select="concat(' ', name((ancestor::row/odd | ancestor::row/even)[1]), ancestor::row/@number, ancestor::row/number[1])" /></xsl:if>
             <xsl:if test="../../sprite[2]"><xsl:value-of select="concat(' ', ../@name)" /></xsl:if>
             <xsl:text> animation</xsl:text>
           </xsl:with-param>

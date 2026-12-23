@@ -66,8 +66,12 @@
       <xsl:if test="$holds/../trigger/@object = $names">
         <xsl:for-each select="(. | ancestor::group)[actions]">
           <xsl:variable name="kind" select="." />
+          <xsl:variable name="looks" select="count(. | $lookers) = count($lookers)" />
+          <xsl:variable name="before"><xsl:apply-templates select="$thing" mode="field" />Before</xsl:variable>
+          <xsl:if test="$looks"><xsl:text>&#9;&#9;const </xsl:text><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat(' ', $before, ' = ')" /><xsl:apply-templates select="$thing" mode="field" /><xsl:text>;&#10;</xsl:text></xsl:if>
           <xsl:call-template name="steer-call"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="names" select="$names" /><xsl:with-param name="axis" select="'x'" /></xsl:call-template>
           <xsl:call-template name="steer-call"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="names" select="$names" /><xsl:with-param name="axis" select="'y'" /></xsl:call-template>
+          <xsl:if test="$looks"><xsl:text>&#9;&#9;lookAhead(</xsl:text><xsl:apply-templates select="$thing" mode="field" /><xsl:value-of select="concat(', ', $before, ');&#10;')" /></xsl:if>
           <xsl:call-template name="hold-calls"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="names" select="$names" /></xsl:call-template>
         </xsl:for-each>
       </xsl:if>

@@ -34,12 +34,15 @@
   <xsl:template match="push | push/@state | pop | pop/@state" mode="knows" />
   <xsl:template match="push | pop[@state]" mode="statement">
     <xsl:variable name="over" select="boolean(self::pop)" />
+    <!-- after the frame has worked out what goes by others -->
+    <xsl:variable name="late" select="ancestor::conditions" />
     <xsl:for-each select="$states[@name = current()/@state]">
       <xsl:for-each select="timers/timer"><xsl:apply-templates select="." mode="set-off" /><xsl:text> </xsl:text></xsl:for-each>
       <xsl:choose>
         <xsl:when test="$over"><xsl:text>screens.back() = </xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>;</xsl:text></xsl:when>
         <xsl:otherwise><xsl:text>screens.push_back(</xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>);</xsl:text></xsl:otherwise>
       </xsl:choose>
+      <xsl:if test="$late and count(. | $followings) = count($followings)"><xsl:text> </xsl:text><xsl:call-template name="follow-name" />();</xsl:if>
       <xsl:apply-templates select="." mode="music-again"><xsl:with-param name="after" select="' '" /></xsl:apply-templates>
     </xsl:for-each>
   </xsl:template>

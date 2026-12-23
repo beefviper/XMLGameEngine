@@ -75,12 +75,14 @@
   <xsl:include href="words/scenes.xsl" />
   <xsl:include href="words/screens.xsl" />
   <xsl:include href="words/seat.xsl" />
+  <xsl:include href="words/seek.xsl" />
   <xsl:include href="words/spawn.xsl" />
   <xsl:include href="words/stick.xsl" />
   <xsl:include href="words/tether.xsl" />
   <xsl:include href="words/text.xsl" />
   <xsl:include href="words/stop.xsl" />
   <xsl:include href="words/thrust.xsl" />
+  <xsl:include href="words/tiles.xsl" />
   <xsl:include href="words/timer.xsl" />
   <xsl:include href="words/touchable.xsl" />
   <xsl:include href="words/track.xsl" />

@@ -12,7 +12,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="maps" select="$states/objects/map" />
+  <xsl:variable name="maps" select="$states/objects/map[cells]" />
   <xsl:variable name="map-groups" select="$maps/group" />
   <xsl:variable name="lists" select="$map-groups | $copied" />
   <xsl:variable name="goers" select="$maps/object[actions/action/go]" />
@@ -40,7 +40,11 @@
   <!-- The map as the file draws it. -->
   <xsl:template match="map" mode="record">
     <xsl:text>&#10;&#9;// A letter a cell: what each stands for is in </xsl:text><xsl:apply-templates select="." mode="start-name" />
-    <xsl:text>().&#10;&#9;inline const Map </xsl:text><xsl:apply-templates select="." mode="field" />
+    <xsl:text>().&#10;</xsl:text>
+    <xsl:call-template name="map-record" />
+  </xsl:template>
+  <xsl:template name="map-record">
+    <xsl:text>&#9;inline const Map </xsl:text><xsl:apply-templates select="." mode="field" />
     <xsl:text>{ </xsl:text><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /></xsl:call-template>
     <xsl:text>, { </xsl:text><xsl:apply-templates select="tile/width" mode="value" /><xsl:text>, </xsl:text><xsl:apply-templates select="tile/height" mode="value" />
     <xsl:text> }, {&#10;</xsl:text>

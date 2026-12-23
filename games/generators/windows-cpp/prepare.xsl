@@ -23,9 +23,43 @@
 
   <xsl:import href="../words/prepare.xsl" />
 
+  <!-- twice: first two of a name in different states are told apart -->
   <xsl:template match="/">
-    <xsl:variable name="prepared"><xsl:apply-imports /></xsl:variable>
-    <xsl:apply-templates select="exsl:node-set($prepared)/node()" mode="alike" />
+    <xsl:param name="apart" select="false()" />
+    <xsl:choose>
+      <xsl:when test="$apart">
+        <xsl:variable name="prepared"><xsl:apply-imports /></xsl:variable>
+        <xsl:apply-templates select="exsl:node-set($prepared)/node()" mode="alike" />
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="told"><xsl:apply-templates select="node()" mode="apart" /></xsl:variable>
+        <xsl:apply-templates select="exsl:node-set($told)"><xsl:with-param name="apart" select="true()" /></xsl:apply-templates>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- the message of the state over, when another has one too, is over-message -->
+  <xsl:key name="state-things" match="state/objects/*[self::object or self::group]" use="@name" />
+  <xsl:template match="@* | node()" mode="apart">
+    <xsl:copy><xsl:apply-templates select="@* | node()" mode="apart" /></xsl:copy>
+  </xsl:template>
+  <xsl:template match="state/objects/*[self::object or self::group][key('state-things', @name)[2]]/@name" mode="apart">
+    <xsl:attribute name="name"><xsl:value-of select="concat(ancestor::state/@name, '-', .)" /></xsl:attribute>
+  </xsl:template>
+  <xsl:template match="@object | @variable | @into | @distance" mode="apart">
+    <xsl:attribute name="{name()}"><xsl:call-template name="told-apart" /></xsl:attribute>
+  </xsl:template>
+  <xsl:template match="states//*[not(*)][contains(., '.')]/text()" mode="apart"><xsl:call-template name="told-apart" /></xsl:template>
+  <!-- over.message.x is over-message.x, as message.x is in that state -->
+  <xsl:template name="told-apart">
+    <xsl:variable name="first" select="substring-before(concat(normalize-space(.), '.'), '.')" />
+    <xsl:variable name="rest" select="substring-after(normalize-space(.), '.')" />
+    <xsl:variable name="second" select="substring-before(concat($rest, '.'), '.')" />
+    <xsl:choose>
+      <xsl:when test="key('state-things', $second)[2] and key('state-things', $second)/ancestor::state[@name = $first]"><xsl:value-of select="concat($first, '-', $rest)" /></xsl:when>
+      <xsl:when test="key('state-things', $first)[2] and key('state-things', $first)[generate-id(ancestor::state) = generate-id(current()/ancestor::state)]"><xsl:value-of select="concat(ancestor::state/@name, '-', normalize-space(.))" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="." /></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="@* | node()" mode="alike">
@@ -167,6 +201,15 @@
       <xsl:copy-of select="@*" />
       <xsl:attribute name="many"><xsl:value-of select="(1 - boolean(columns) + sum(columns)) * (1 - boolean(rows) + sum(rows))" /></xsl:attribute>
       <xsl:attribute name="placed">rows</xsl:attribute>
+      <xsl:apply-templates select="node()" mode="alike" />
+    </xsl:copy>
+  </xsl:template>
+  <!-- each on a tile of its letter: rows of things too, of a map's own making -->
+  <xsl:template match="objects//group[@many][@map][not(columns or @placed)]" mode="alike" priority="2">
+    <xsl:copy>
+      <xsl:copy-of select="@*" />
+      <xsl:attribute name="placed">tiles</xsl:attribute>
+      <columns><xsl:value-of select="@many" /></columns>
       <xsl:apply-templates select="node()" mode="alike" />
     </xsl:copy>
   </xsl:template>

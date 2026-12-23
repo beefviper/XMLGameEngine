@@ -44,7 +44,7 @@
     <xsl:if test="$starting or $blocks or $drawn-with-lines or $kinds[self::group][not(columns or rows)]/@name = $near-by-names"><xsl:text>#include &lt;initializer_list&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touch-rules or $states//timer/after or $clocks-read"><xsl:text>#include &lt;limits&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$in-rows or $turned-pixels or $pixels and $rounds"><xsl:text>#include &lt;map&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="//sine | //cosine | //deflect | $headings"><xsl:text>#include &lt;numbers&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="//sine | //cosine | //deflect | //seek | $headings"><xsl:text>#include &lt;numbers&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touches or $boxed"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$pixels"><xsl:text>#include &lt;span&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//text or $in-rows"><xsl:text>#include &lt;string&gt;&#10;</xsl:text></xsl:if>
@@ -89,6 +89,7 @@ struct Thing
     <xsl:if test="$boxed">&#9;std::optional&lt;Box&gt; hitbox; // the part of it that touches others, when not all does&#10;</xsl:if>
     <xsl:if test="$grids-revealed | $grids-placed">&#9;sf::Vector2f start; // its place among its rows&#10;</xsl:if>
     <xsl:if test="$aimers">&#9;sf::Vector2f aim; // the way its shots go; none before it aims&#10;</xsl:if>
+    <xsl:if test="$lookers">&#9;sf::Vector2f facing; // the way it looks, which its shots go&#10;</xsl:if>
     <xsl:if test="$lines">&#9;float thickness = 0; // a line that wide, from its position as far as its size&#10;</xsl:if>
     <xsl:if test="$numbered">&#9;int number = 0; // among the others made while the game runs&#10;</xsl:if>
     <xsl:if test="$untouched">&#9;bool touchable = true;&#10;</xsl:if>
@@ -103,7 +104,7 @@ struct Thing
     <xsl:if test="$leaving">&#9;bool gone = false; // out of the game, and soon off its list&#10;</xsl:if>
     <xsl:if test="//text">&#9;std::string text; // drawn as words when it has any&#10;&#9;unsigned textSize = 0;&#10;</xsl:if>
     <xsl:text>};&#10;</xsl:text>
-    <xsl:if test="$grids[@placed or not(@many)]"><xsl:call-template name="arrange" /></xsl:if>
+    <xsl:if test="$grids[@placed = 'rows' or not(@many)]"><xsl:call-template name="arrange" /></xsl:if>
     <xsl:call-template name="start-verb" />
     <xsl:if test="$grids or $lists"><xsl:text>
 // Puts all of these at the end of a list.
@@ -120,6 +121,7 @@ void add(List&amp; list, Groups&amp;... groups)
     <xsl:if test="$touches or $goers"><xsl:call-template name="touching" /></xsl:if>
     <xsl:call-template name="nearness" />
     <xsl:call-template name="map-verbs" />
+    <xsl:call-template name="tile-verbs" />
     <xsl:call-template name="how-many-verb" />
     <xsl:call-template name="turn-verb" />
     <xsl:if test="$timed or $goers or $moving-looks">
@@ -164,7 +166,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="sound-types" />
     <xsl:call-template name="scene-types" />
     <xsl:apply-templates select="$kinds | $outer-groups" mode="record" />
-    <xsl:apply-templates select="$maps" mode="record" />
+    <xsl:apply-templates select="$maps | $tile-maps" mode="record" />
     <xsl:text>
 	class Game
 	{
@@ -462,6 +464,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$goers[generate-id(ancestor::state) = generate-id(current())] and ($its//collision or $its//velocity or $its//acceleration or $its//action)"><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:variable name="drags" select="$its//drag" />
     <xsl:apply-templates select="$its[count(. | $drivers) = count($drivers)]" mode="drive-call" />
+    <xsl:apply-templates select="$its[count(. | $seekers) = count($seekers)]" mode="seek-call" />
     <xsl:variable name="gains" select="$its[count(. | $gaining) = count($gaining)] | $its/member[count(. | $gaining) = count($gaining)] | $its//thrust" />
     <xsl:if test="$drags or $gains">
       <xsl:text>		// half the </xsl:text><xsl:choose><xsl:when test="$gains and $drags">slowing and the push</xsl:when><xsl:when test="$gains">push</xsl:when><xsl:otherwise>slowing</xsl:otherwise></xsl:choose><xsl:text> before the move and half after, so that

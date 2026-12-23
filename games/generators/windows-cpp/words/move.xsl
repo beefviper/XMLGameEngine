@@ -42,6 +42,8 @@
   <xsl:template name="action-functions">
     <xsl:for-each select="$doing">
       <xsl:text>&#10;&#9;void Game::</xsl:text><xsl:call-template name="action-head" /><xsl:text>&#10;&#9;{&#10;</xsl:text>
+      <!-- what is out of the game answers no key -->
+      <xsl:for-each select="ancestor::*[2][descendant-or-self::*[count(. | $dying) = count($dying)]]"><xsl:text>&#9;&#9;if (!</xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text>.visible) { return; }&#10;</xsl:text></xsl:for-each>
       <xsl:call-template name="when">
         <xsl:with-param name="test" select="''" /><xsl:with-param name="commands" select="*[not(self::move or self::thrust or self::turn or self::play[@sound = $loops/@name])]" />
         <xsl:with-param name="thing"><xsl:apply-templates select="../.." mode="one" /></xsl:with-param>
@@ -63,6 +65,7 @@
       <xsl:with-param name="axis" select="'y'" />
       <xsl:with-param name="on" select="actions/action/move[@direction = 'down']" /><xsl:with-param name="back" select="actions/action/move[@direction = 'up']" />
     </xsl:call-template>
+    <xsl:if test="count(. | $lookers) = count($lookers)"><xsl:apply-templates select="." mode="look-ahead" /></xsl:if>
   </xsl:template>
 
   <xsl:template name="steer-axis">

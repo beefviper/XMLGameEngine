@@ -19,7 +19,7 @@
       or (. | ancestor::group)/*[self::actions or self::timers or self::collisions]//*[self::move or self::chase or self::hop or self::go or self::knock or self::thrust or self::drag or self::track or self::ride or self::swing or self::step or self::carry or self::reset[not(@*)]]
       or (. | ancestor::group)//*[self::inc or self::dec or self::set][@variable = 'x' or @variable = 'y' or starts-with(@variable, 'velocity')] or key('changed-by-name', @name)[contains(@variable, '.x') or contains(@variable, '.y')])]" />
 
-  <xsl:template match="group/columns | group/rows | group/padding | padding/x | padding/y | group/@many | group/@placed" mode="knows" />
+  <xsl:template match="group/columns | group/rows | row/sprite | group/padding | padding/x | padding/y | group/@many | group/@placed" mode="knows" />
   <xsl:template match="group[columns | rows]" mode="knows">
     <xsl:choose>
       <xsl:when test="@many" />
@@ -31,6 +31,10 @@
 
   <!-- a <row> that goes at a speed of its own -->
   <xsl:template match="group[rows]/row[velocity][not(*[not(self::number or self::odd or self::even or self::velocity)])] | row/@number | row/number | row/odd | row/even | row/velocity" mode="knows" />
+  <!-- or has a look of its own -->
+  <xsl:template match="group[rows]/row[sprite][not(*[not(self::number or self::odd or self::even or self::velocity or self::sprite)])]" mode="knows">
+    <xsl:if test="sprite[2] or not(sprite/animation or sprite/bitmap) or ../sprite[2]">of several looks, or of words or a shape</xsl:if>
+  </xsl:template>
   <!-- those a function starts again all at once -->
   <xsl:variable name="grids-started" select="$grids[velocity or row/velocity or @many][ancestor-or-self::group[count(. | $groups-restarted) = count($groups-restarted)]]" />
 
@@ -211,7 +215,7 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
     <xsl:text>);&#10;</xsl:text>
     <xsl:variable name="speed"><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template></xsl:variable>
     <xsl:choose>
-      <xsl:when test="row/velocity">
+      <xsl:when test="row/velocity or row/sprite">
         <xsl:value-of select="concat('&#9;&#9;for (std::size_t i = 0; i &lt; ', $field, '.size(); ++i)&#10;&#9;&#9;{&#10;&#9;&#9;&#9;const std::size_t row = i')" />
         <xsl:if test="columns"><xsl:value-of select="concat(' / ', number(columns))" /></xsl:if><xsl:text> + 1;&#10;</xsl:text>
         <xsl:if test="velocity"><xsl:value-of select="concat('&#9;&#9;&#9;', $field, '[i].velocity = ', $speed, ';&#10;')" /></xsl:if>
@@ -226,6 +230,7 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
             </xsl:choose>
           </xsl:for-each>
           <xsl:text>) {</xsl:text>
+          <xsl:if test="sprite"><xsl:variable name="shows"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="concat($field, '[i]')" /><xsl:with-param name="indent" select="' '" /></xsl:apply-templates></xsl:variable><xsl:value-of select="translate($shows, '&#10;', '')" /></xsl:if>
           <xsl:for-each select="velocity/x | velocity/y">
             <xsl:value-of select="concat(' ', $field, '[i].velocity.', name(), ' = ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>;</xsl:text>
           </xsl:for-each>
