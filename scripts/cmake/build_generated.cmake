@@ -1,0 +1,58 @@
+# build_generated.cmake
+# XML Game Engine
+# author: beefviper
+# date: Dec 23, 2026
+#
+# Writes one game out with xgecli --generate and checks it: a test of
+# ctest --test-dir build/generated (tests.cmake), never included. A game that will
+# not write, a program that will not build, any warning and any check that does not
+# hold fail it, with the lines that say so.
+#
+#     cmake -DGENERATE=<windows-cpp | web-js> -DGAME=<game.xml> -DXGECLI=<xgecli>
+#           -DOUTPUT=<folder> -DCHECKS=<xge/tests/written>
+#           [-DNODE=<node>]                                       for web-js
+#           -DLIBRARIES=<folder> and as build_libraries.cmake     for windows-cpp
+#           -P build_generated.cmake
+
+include("${CMAKE_CURRENT_LIST_DIR}/run_cmake.cmake")
+
+get_filename_component(name "${GAME}" NAME_WE)
+get_filename_component(xgecli_dir "${XGECLI}" DIRECTORY)
+file(REMOVE_RECURSE "${OUTPUT}")
+execute_process(
+	COMMAND "${XGECLI}" "${GAME}" --generate ${GENERATE} -o "${OUTPUT}"
+	WORKING_DIRECTORY "${xgecli_dir}"
+	RESULT_VARIABLE result OUTPUT_VARIABLE said ERROR_VARIABLE said)
+if (NOT result EQUAL 0)
+	message(FATAL_ERROR "${name} was not written:\n${said}")
+endif()
+
+if (GENERATE STREQUAL "web-js")
+	if (NOT NODE)
+		message(STATUS "${name} is written, and not checked: there is no Node.js here")
+		return()
+	endif()
+	set(check "${NODE}" "${CHECKS}/${name}.js" "${OUTPUT}/${name}.html")
+else()
+	set(build "${OUTPUT}/build")
+	run_configure("${CHECKS}" "${build}" "-DGAME=${name}" "-DWRITTEN=${OUTPUT}" "-DCMAKE_PREFIX_PATH=${LIBRARIES}")
+	run_build("${build}")
+	string(REGEX MATCHALL "[^\n]*(warning C[0-9]+|warning:)[^\n]*" warnings "${build_said}")
+	if (warnings)
+		list(REMOVE_DUPLICATES warnings)
+		list(JOIN warnings "\n" lines)
+		message(FATAL_ERROR "${name} built with warnings:\n${lines}")
+	endif()
+	set(check "${build}/checks/check_${name}")
+endif()
+
+execute_process(COMMAND ${check} RESULT_VARIABLE result)
+if (NOT result EQUAL 0)
+	message(FATAL_ERROR "${name} does not play as its file says")
+endif()
+
+# The program stays, in OUTPUT/output; the folder it was built in is large.
+if (build)
+	file(REMOVE_RECURSE "${build}")
+endif()
+message(STATUS "${name} is in ${OUTPUT}")

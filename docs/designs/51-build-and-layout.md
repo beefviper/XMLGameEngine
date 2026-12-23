@@ -33,7 +33,7 @@
 - **`assets/` holds three folders by kind:** `images/`, `sounds/` and `fonts/`, a font's licence beside it. One flat folder had become a heap.
 - **The schema sits beside the games,** so `../xgedef.xsd` is right in the repository and in the output alike. When it is not there, `findSchema` takes the nearest one above.
 - **Engine folders:** a folder per part, header beside source, a short name inside (`game/`, `play/`, `load/`, `xml/`, `window/`, `audio/`, `picture/`, `engine/`). Includes name the folder (`"window/sfml.h"`). Names avoid Windows macros (`near`, `min`, `small`, `interface`).
-- **Generated games apart:** nothing generated is built by default; `ctest --test-dir build/written` writes and builds what it checks, in `output/`. `--generate` reads the engine from the repository (`XGE_ENGINE_FOLDER`), so a generating `xgecli` needs the repository it was built from.
+- **Generated games apart:** nothing generated is built by default; `ctest --test-dir build/generated` writes, builds and checks each game a generator can write, a test a game, and leaves them in `output/<config>/generated/<target>/<game>/`, ready to play. SFML and Catch2 are built once for all of them. `--generate` reads the engine from the repository (`XGE_ENGINE_FOLDER`), so a generating `xgecli` needs the repository it was built from.
 
 ## Pipeline
 

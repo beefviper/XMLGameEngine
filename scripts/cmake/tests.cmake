@@ -221,27 +221,6 @@ include(Catch)
 catch_discover_tests(xgetest
 	WORKING_DIRECTORY "$<TARGET_FILE_DIR:xgetest>/games")
 
-# The pages the web-js generator writes, played (xge/tests/written/<game>.js)
-# where there is Node.js to run them.
-find_program(XGE_NODE node DOC "Node.js, which plays the pages web-js writes in the tests")
-if (XGE_NODE AND LibXslt_FOUND AND LibXml2_FOUND)
-	foreach(page games/descriptions/brickbat games/descriptions/cometrun games/descriptions/coralkeep games/descriptions/crates
-		games/descriptions/cueball games/descriptions/embers games/descriptions/skyshield games/descriptions/snake
-		games/descriptions/volley games/descriptions/volley_min
-		xge/tests/written/cells xge/tests/written/crossways xge/tests/written/drift xge/tests/written/hose xge/tests/written/hounds xge/tests/written/marbles
-		xge/tests/written/owls xge/tests/written/parcels xge/tests/written/rearranged xge/tests/written/screens xge/tests/written/tiers)
-		get_filename_component(game "${page}" NAME)
-		add_test(NAME "web-js play: ${game}"
-			COMMAND "${CMAKE_COMMAND}" -DXGECLI=$<TARGET_FILE:xgecli> -DNODE=${XGE_NODE}
-				-DGAME=${PROJECT_SOURCE_DIR}/${page}.xml
-				-DCHECK=${PROJECT_SOURCE_DIR}/xge/tests/written/${game}.js
-				-DOUTPUT=${CMAKE_BINARY_DIR}/written/web-js/${game}
-				-P ${PROJECT_SOURCE_DIR}/scripts/cmake/play_page.cmake)
-	endforeach()
-else()
-	message(STATUS "no Node.js or libxslt: the pages web-js writes are not played in the tests")
-endif()
-
 # A test program kept out of the ordinary ctest, given to ctest in a folder
 # of its own, build/<folder>, so its cases are counted and timed as
 # xgetest's are and run side by side:
@@ -367,56 +346,98 @@ xge_ctest_folder(xgetest long
 	GAMES ${shipped_games}
 	SERIAL speed pace)
 
-# Games written out by --generate windows-cpp: written, built each as a program
-# of its own, and checked for what they do (build_written.cmake):
+# Games written out by --generate, each a test: written into
+# output/<config>/generated/<generator>/<game>/, where it can be opened and
+# played, and checked for what it does by the game's file in xge/tests/written/.
+# windows-cpp's are built, each as a program of its own (<game>.cpp checks it);
+# web-js's pages are played in Node.js where there is one (<game>.js).
 #
-#     ctest --test-dir build/written -C <config>
+#     ctest --test-dir build/generated -C <config> -R "^windows-cpp" -j16
+#     ctest --test-dir build/generated -C <config> -R "^web-js" -j16
 #
-# A game that windows-cpp can write gets a line here and a <game>.cpp in
-# xge/tests/written/.
-set(written_games
-	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/brickbat.xml"
-	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/cometrun.xml"
-	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/cueball.xml"
-	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/embers.xml"
-	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/hedgehop.xml"
-	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/homefold.xml"
-	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/snake.xml"
-	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/volley.xml"
-	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/volley_min.xml"
-	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/cells.xml"
-	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/crossways.xml"
-	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/drift.xml"
-	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/marbles.xml"
-	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/rearranged.xml"
-	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/screens.xml"
-	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/tiers.xml")
+# A game that a generator can write gets a line in its list.
+set(windows_cpp_games
+	games/descriptions/brickbat
+	games/descriptions/cometrun
+	games/descriptions/cueball
+	games/descriptions/embers
+	games/descriptions/hedgehop
+	games/descriptions/homefold
+	games/descriptions/snake
+	games/descriptions/volley
+	games/descriptions/volley_min
+	xge/tests/written/cells
+	xge/tests/written/crossways
+	xge/tests/written/drift
+	xge/tests/written/marbles
+	xge/tests/written/rearranged
+	xge/tests/written/screens
+	xge/tests/written/tiers)
 
-function(xge_written_folder)
-	set(folder "${CMAKE_BINARY_DIR}/written")
-	string(REPLACE ";" "|" files "${written_games}")
+set(web_js_games
+	games/descriptions/brickbat
+	games/descriptions/cometrun
+	games/descriptions/coralkeep
+	games/descriptions/crates
+	games/descriptions/cueball
+	games/descriptions/embers
+	games/descriptions/skyshield
+	games/descriptions/snake
+	games/descriptions/volley
+	games/descriptions/volley_min
+	xge/tests/written/cells
+	xge/tests/written/crossways
+	xge/tests/written/drift
+	xge/tests/written/hose
+	xge/tests/written/hounds
+	xge/tests/written/marbles
+	xge/tests/written/owls
+	xge/tests/written/parcels
+	xge/tests/written/rearranged
+	xge/tests/written/screens
+	xge/tests/written/tiers)
+
+find_program(XGE_NODE node DOC "Node.js, which plays the pages web-js writes in the tests")
+if (NOT XGE_NODE)
+	message(STATUS "no Node.js: the pages web-js writes are written in the tests, not played")
+endif()
+
+function(xge_generated_folder)
+	set(folder "${CMAKE_BINARY_DIR}/generated")
+	set(script "${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/build_generated.cmake")
+	string(CONCAT builds
+		" \"-DCONFIG=$<CONFIG>\" \"-DGENERATOR=${CMAKE_GENERATOR}\" \"-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}\" \"-DTOOLCHAIN=${CMAKE_TOOLCHAIN_FILE}\""
+		" \"-DDEPS=${CMAKE_BINARY_DIR}/_deps\" \"-DLIBRARIES=${folder}/libraries/$<CONFIG>\"")
 	string(CONCAT lines
 		"add_test(\"build xgecli\" \"${CMAKE_COMMAND}\" --build \"${CMAKE_BINARY_DIR}\" --config \"$<CONFIG>\" --target xgecli)\n"
 		"set_tests_properties(\"build xgecli\" PROPERTIES FIXTURES_SETUP xgecli)\n"
-		"add_test(\"write and build\" \"${CMAKE_COMMAND}\" \"-DGAMES=${files}\" \"-DXGECLI=$<TARGET_FILE:xgecli>\""
-		" \"-DOUTPUT=${XGE_OUTPUT_DIR}/written/windows-cpp\" \"-DCHECKS=${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written\""
-		" \"-DBUILD=${folder}/$<CONFIG>\" \"-DCONFIG=$<CONFIG>\" \"-DGENERATOR=${CMAKE_GENERATOR}\" \"-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}\""
-		" \"-DTOOLCHAIN=${CMAKE_TOOLCHAIN_FILE}\" \"-DDEPS=${CMAKE_BINARY_DIR}/_deps\" -P \"${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/build_written.cmake\")\n"
-		"set_tests_properties(\"write and build\" PROPERTIES FIXTURES_REQUIRED xgecli FIXTURES_SETUP written)\n")
-	foreach(file IN LISTS written_games)
-		get_filename_component(game "${file}" NAME_WE)
-		string(APPEND lines
-			"add_test(\"windows-cpp: ${game}\" \"${folder}/$<CONFIG>/checks/check_${game}${CMAKE_EXECUTABLE_SUFFIX}\")\n"
-			"set_tests_properties(\"windows-cpp: ${game}\" PROPERTIES FIXTURES_REQUIRED written)\n")
+		"add_test(\"build libraries\" \"${CMAKE_COMMAND}\"${builds} -P \"${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/build_libraries.cmake\")\n"
+		"set_tests_properties(\"build libraries\" PROPERTIES FIXTURES_SETUP libraries PROCESSORS 4)\n")
+	foreach(generator windows-cpp web-js)
+		string(REPLACE "-" "_" list "${generator}_games")
+		set(needs "xgecli PROCESSORS 1")
+		set(how " \"-DNODE=$<$<BOOL:${XGE_NODE}>:${XGE_NODE}>\"")
+		if (generator STREQUAL "windows-cpp")
+			set(needs "\"xgecli;libraries\" PROCESSORS 2")
+			set(how "${builds}")
+		endif()
+		foreach(file IN LISTS ${list})
+			get_filename_component(game "${file}" NAME)
+			string(APPEND lines
+				"add_test(\"${generator}: ${game}\" \"${CMAKE_COMMAND}\" \"-DGENERATE=${generator}\" \"-DGAME=${CMAKE_CURRENT_SOURCE_DIR}/${file}.xml\""
+				" \"-DXGECLI=$<TARGET_FILE:xgecli>\" \"-DOUTPUT=${XGE_OUTPUT_DIR}/generated/${generator}/${game}\""
+				" \"-DCHECKS=${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written\"${how} -P \"${script}\")\n"
+				"set_tests_properties(\"${generator}: ${game}\" PROPERTIES FIXTURES_REQUIRED ${needs})\n")
+		endforeach()
 	endforeach()
 
 	get_property(multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
 	if (multi_config)
-		file(GENERATE OUTPUT "${folder}/written-$<CONFIG>.cmake" CONTENT "${lines}")
-		file(WRITE "${folder}/CTestTestfile.cmake" "include(\"${folder}/written-\${CTEST_CONFIGURATION_TYPE}.cmake\" OPTIONAL)\n")
+		file(GENERATE OUTPUT "${folder}/generated-$<CONFIG>.cmake" CONTENT "${lines}")
+		file(WRITE "${folder}/CTestTestfile.cmake" "include(\"${folder}/generated-\${CTEST_CONFIGURATION_TYPE}.cmake\" OPTIONAL)\n")
 	else()
-		file(GENERATE OUTPUT "${folder}/written.cmake" CONTENT "${lines}")
-		file(WRITE "${folder}/CTestTestfile.cmake" "include(\"${folder}/written.cmake\")\n")
+		file(GENERATE OUTPUT "${folder}/generated.cmake" CONTENT "${lines}")
+		file(WRITE "${folder}/CTestTestfile.cmake" "include(\"${folder}/generated.cmake\")\n")
 	endif()
 endfunction()
-xge_written_folder()
+xge_generated_folder()

@@ -5,7 +5,7 @@
 //
 // What the windows-cpp target (games/generators/windows-cpp/) writes, and what
 // it refuses. How a written game plays is checked by building it
-// (xge/tests/written/, ctest --test-dir build/written).
+// (xge/tests/written/, ctest --test-dir build/generated).
 
 #include "scratch.h"
 #include "generate.h"

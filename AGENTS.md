@@ -22,7 +22,7 @@ cmake --build build --parallel
 output/Debug/xgetest            # Catch2 filters work, e.g. "[embers]"
 cd build && ctest -j16          # each case its own run, side by side
 ctest --test-dir build/long -j16    # xgetest's hidden [.long] tests: minutes
-ctest --test-dir build/written      # games written out by --generate, built and checked
+ctest --test-dir build/generated -j16   # games written out by --generate, built and checked
 xvfb-run -a output/Debug/xgetest "[window]"   # opens every window backend
 output/Debug/xgecli lilyrun     # -w window, -x xml, -a audio libraries
 ```
