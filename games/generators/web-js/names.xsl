@@ -18,7 +18,7 @@
       ' states stack current change push pop replace newGame startTimers countTimers kept putBack keep remember people seats holding hold computerPlays keyChanged personKey padButtons padDown readPads stickAt readStick ',
       ' sounds speakers playSound panSounds localStorage navigator AudioContext demo demoPlaying demoTime demoNext keptBefore startDemo stopDemo playDemo pairsOf ',
       ' pictures animations pictureOf animation shown fire reverse reveal showFor picturesShown drawPicture despawnAll changed gather movers passTime timers paint rowsOf solidParts runsOf touching roundMeeting towards sideFacing wayApart bounceOff knock slowDown wrap hiss track die become canMeet mouse meets ways takeStep stepAll isCell inCell putInCell freeCell linksOf pick despawn go spawn shove sameCell undo undoable changeable undoSteps sameThings watch watched ',
-      ' findTurnedRuns aim chase nearest wayTo headingOf drawLine freeNumber turnedRuns findTurnedRuns thing other side list seconds bounce deflect fullscreen move stick ')" />
+      ' findTurnedRuns aim chase nearest wayTo headingOf drawLine freeNumber turnedRuns findTurnedRuns hitbox follow followAll look thing other side list seconds bounce deflect fullscreen move stick ')" />
 
   <!-- A name of its own in the page. -->
   <xsl:template name="own-name">
@@ -97,6 +97,15 @@
     <xsl:choose>
       <xsl:when test="$one = $outer">thing</xsl:when>
       <xsl:otherwise><xsl:value-of select="$one" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <!-- what only one scene has: a moth in any of them, its functions wave1Moth's -->
+  <xsl:template match="group/group[@only]" mode="one" priority="2"><xsl:apply-templates select=".." mode="one" /></xsl:template>
+  <xsl:template match="group/group[@only]" mode="own-one" priority="2">
+    <xsl:variable name="one"><xsl:apply-templates select=".." mode="one" /></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="$one = 'thing'">thing</xsl:when>
+      <xsl:otherwise><xsl:call-template name="object-name"><xsl:with-param name="words" select="concat(@only, ' ', $one)" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
   <xsl:template name="object-name">

@@ -55,7 +55,12 @@ function startDemo() {
   demoTime = 0;
   demoNext = 0;
   newGame();
-}
+</xsl:text>
+      <!-- the engine works one out as it loads a piece, before any is made -->
+      <xsl:variable name="drawn-before" select="count($copied/position//random | $copied/velocity//random | $copied/variables//random)" />
+      <xsl:if test="$chances and $drawn-before = 1"><xsl:text>  random(); // the recorded game drew one more at its start&#10;</xsl:text></xsl:if>
+      <xsl:if test="$chances and $drawn-before &gt; 1"><xsl:value-of select="concat('  for (let i = 0; i &lt; ', $drawn-before, '; ++i) random(); // the recorded game drew as many more at its start&#10;')" /></xsl:if>
+      <xsl:text>}
 
 // Over, or a key was pressed: back to the first state, as if it never was.
 function stopDemo() {

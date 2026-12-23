@@ -8,7 +8,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="collision/die" mode="knows" />
+  <xsl:template match="collision/die | action/die" mode="knows" />
 
   <xsl:template match="die" mode="do"><xsl:param name="it" /><xsl:value-of select="concat('die(', $it, ');')" /></xsl:template>
 

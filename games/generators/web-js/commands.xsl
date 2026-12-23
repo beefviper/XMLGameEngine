@@ -26,10 +26,17 @@
     </xsl:for-each>
     <xsl:if test="$after">
       <xsl:value-of select="concat($indent, 'if (')" /><xsl:apply-templates select="$asked" mode="asked"><xsl:with-param name="it" select="$it" /></xsl:apply-templates><xsl:text>) </xsl:text>
+      <xsl:variable name="more" select="$asked/self::spawn/count" />
       <xsl:choose>
-        <xsl:when test="count($after) = 1 and not($after/self::condition)"><xsl:apply-templates select="$after" mode="do"><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:when>
+        <xsl:when test="count($after) = 1 and not($after/self::condition) and not($more)"><xsl:apply-templates select="$after" mode="do"><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:when>
         <xsl:otherwise>
           <xsl:text>{&#10;</xsl:text>
+          <!-- those it makes besides -->
+          <xsl:if test="$more">
+            <xsl:value-of select="concat($indent, '  ')" />
+            <xsl:if test="$more != 2"><xsl:text>for (let i = 1; i &lt; </xsl:text><xsl:apply-templates select="$more" mode="value"><xsl:with-param name="wrap" select="1" /></xsl:apply-templates><xsl:text>; ++i) </xsl:text></xsl:if>
+            <xsl:apply-templates select="$asked" mode="asked"><xsl:with-param name="it" select="$it" /></xsl:apply-templates><xsl:text>;&#10;</xsl:text>
+          </xsl:if>
           <xsl:call-template name="commands"><xsl:with-param name="things" select="$after" /><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:call-template>
           <xsl:value-of select="concat($indent, '}')" />
         </xsl:otherwise>

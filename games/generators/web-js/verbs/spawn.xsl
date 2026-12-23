@@ -59,8 +59,6 @@
     <xsl:apply-templates select="$group/.." mode="called" /><xsl:text>);</xsl:text>
   </xsl:template>
 
-  <xsl:template match="spawn[count][following-sibling::*[not(self::condition)]]" mode="knows" priority="3">several, with something after them</xsl:template>
-
   <xsl:template match="spawn[not(//spawn/free)]" mode="function-of" priority="2">
     <xsl:variable name="says"><xsl:if test="//spawn[following-sibling::*]"> false</xsl:if></xsl:variable>
     <xsl:if test="//spawn[position or velocity or ancestor::objects]">
