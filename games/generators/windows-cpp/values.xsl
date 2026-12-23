@@ -23,24 +23,61 @@
     </xsl:choose>
   </xsl:template>
 
-  <!-- margin, or ball.speed: an object's (or member's) own variable -->
+  <!-- margin, ball.speed: an object's (or member's) own variable, or
+       ball.position.x: a number every thing has -->
   <xsl:template match="*" mode="name">
     <xsl:variable name="name" select="normalize-space(.)" />
     <xsl:choose>
       <xsl:when test="/game/variables/variable/@name = $name">
         <xsl:call-template name="number-name"><xsl:with-param name="name" select="$name" /></xsl:call-template>
       </xsl:when>
-      <xsl:otherwise>
-        <xsl:variable name="owner" select="$objects[@name = substring-before($name, '.')]" />
-        <xsl:variable name="variable" select="($owner | $owner/parent::group)/variables/variable[@name = substring-after($name, '.')]" />
-        <xsl:if test="not($variable)">
-          <xsl:message terminate="yes">windows-cpp cannot write the number <xsl:value-of select="$name" /> yet</xsl:message>
-        </xsl:if>
-        <xsl:apply-templates select="$owner" mode="field" />
-        <xsl:text>.</xsl:text>
-        <xsl:for-each select="$variable"><xsl:call-template name="member-name" /></xsl:for-each>
-      </xsl:otherwise>
+      <xsl:otherwise><xsl:call-template name="number-of-an-object"><xsl:with-param name="name" select="$name" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
+  </xsl:template>
+  <xsl:template name="number-of-an-object">
+    <xsl:param name="name" />
+    <xsl:variable name="owner" select="$objects[@name][starts-with($name, concat(@name, '.'))][1]" />
+    <xsl:if test="not($owner)">
+      <xsl:message terminate="yes">windows-cpp cannot write the number <xsl:value-of select="$name" /> yet</xsl:message>
+    </xsl:if>
+    <xsl:apply-templates select="$owner" mode="field" />
+    <xsl:apply-templates select="$owner" mode="part"><xsl:with-param name="part" select="substring-after($name, concat($owner/@name, '.'))" /></xsl:apply-templates>
+  </xsl:template>
+  <!-- .speed or .position.x, after the object it is of -->
+  <xsl:template match="object | member | group" mode="part">
+    <xsl:param name="part" />
+    <xsl:variable name="variable" select="(. | parent::group)/variables/variable[@name = $part]" />
+    <xsl:text>.</xsl:text>
+    <xsl:choose>
+      <xsl:when test="$variable"><xsl:for-each select="$variable[1]"><xsl:call-template name="member-name" /></xsl:for-each></xsl:when>
+      <xsl:when test="$part = 'x' or $part = 'y'"><xsl:value-of select="concat('position.', $part)" /></xsl:when>
+      <xsl:when test="$part = 'velocity.x' or $part = 'velocity.y'"><xsl:value-of select="$part" /></xsl:when>
+      <xsl:when test="$part = 'width'">size.x</xsl:when>
+      <xsl:when test="$part = 'height'">size.y</xsl:when>
+      <xsl:otherwise><xsl:message terminate="yes">windows-cpp cannot write the number <xsl:value-of select="$part" /> of <xsl:value-of select="@name" /> yet</xsl:message></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- An object's variable that only counts: whole at the start, changed by
+       whole numbers, and read by no sum. It is an int, and any other a float. -->
+  <xsl:key name="leaf" match="*[not(*)]" use="normalize-space(.)" />
+  <xsl:key name="changed" match="inc | dec | set" use="@variable" />
+  <xsl:template match="variable" mode="is-count">
+    <xsl:variable name="name" select="@name" />
+    <xsl:variable name="owner" select="../.." />
+    <xsl:variable name="names" select="$owner/@name | $owner/member/@name" />
+    <xsl:variable name="changes" select="key('changed', $name)[ancestor::*[generate-id() = generate-id($owner)]] | //*[@variable][self::inc or self::dec or self::set][substring-after(@variable, '.') = $name][substring-before(@variable, '.') = $names]" />
+    <xsl:variable name="read" select="key('leaf', $name)[ancestor::*[generate-id() = generate-id($owner)]] | //*[not(*)][substring-after(normalize-space(.), '.') = $name][substring-before(normalize-space(.), '.') = $names]" />
+    <xsl:if test="$changes and not(*) and not(contains(., '.')) and string(number(.)) != 'NaN'
+        and not($changes[* or contains(., '.') or (string(number(.)) = 'NaN' and normalize-space(.) != '')])
+        and not($read[not(self::number[parent::text])])">yes</xsl:if>
+  </xsl:template>
+  <!-- "yes" where paddle1.score names one -->
+  <xsl:template name="count-named">
+    <xsl:param name="name" />
+    <xsl:for-each select="$objects[@name = substring-before($name, '.')]">
+      <xsl:apply-templates select="(. | parent::group)/variables/variable[@name = substring-after($name, '.')]" mode="is-count" />
+    </xsl:for-each>
   </xsl:template>
 
   <xsl:template name="window-width">windowWidth</xsl:template>
@@ -68,16 +105,19 @@ inline float sine(float degrees) { return std::sin(degrees * std::numbers::pi_v&
 inline float cosine(float degrees) { return std::cos(degrees * std::numbers::pi_v&lt;float&gt; / 180); }
 </xsl:template>
 
-  <!-- <centered />: its middle on the window's -->
-  <xsl:template match="position/x/centered[not(node() | @*)] | position/y/centered[not(node() | @*)]" mode="knows" />
+  <!-- <centered />: its middle on the window's, or off it by an <offset> -->
+  <xsl:template match="position/x/centered | position/y/centered | centered/offset" mode="knows" />
   <xsl:template match="centered" mode="operation">
     <xsl:param name="self" select="/.." />
     <xsl:choose>
-      <xsl:when test="parent::x">(windowWidth</xsl:when>
-      <xsl:otherwise>(windowHeight</xsl:otherwise>
+      <xsl:when test="parent::x">(windowWidth - </xsl:when>
+      <xsl:otherwise>(windowHeight - </xsl:otherwise>
     </xsl:choose>
-    <xsl:text> - </xsl:text>
-    <xsl:apply-templates select="$self" mode="field" />
-    <xsl:value-of select="concat('.size.', name(..), ') / 2')" />
+    <xsl:choose>
+      <xsl:when test="$self[columns | rows]"><xsl:apply-templates select="$self" mode="extent"><xsl:with-param name="axis" select="name(..)" /></xsl:apply-templates></xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="$self" mode="field" /><xsl:value-of select="concat('.size.', name(..))" /></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>) / 2</xsl:text>
+    <xsl:if test="offset"><xsl:text> + </xsl:text><xsl:apply-templates select="offset" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="1" /></xsl:apply-templates></xsl:if>
   </xsl:template>
 </xsl:stylesheet>

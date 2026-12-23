@@ -1,6 +1,6 @@
 # Generating a program
 
-**Status:** `windows-cpp` writes games by their words, so far those of `volley_min` ([W1](../plan.md#w1-writing-out-by-the-words)). The four generators before it are retired and kept in git ([the plan](../plan.md#retired)). What `--generate` does for any target: [programs](../reference/programs.md#generating-a-program).
+**Status:** `windows-cpp` writes games by their words, so far those of `volley_min` and `volley` ([W1](../plan.md#w1-writing-out-by-the-words)). The four generators before it are retired and kept in git ([the plan](../plan.md#retired)). What `--generate` does for any target: [programs](../reference/programs.md#generating-a-program).
 
 ## What we looked for
 
@@ -29,6 +29,9 @@ The format was chosen partly so a game could be transformed with XML's own tools
 - **A target lists what it cannot write and stops.** Nothing is silently approximated. There is no central list: each word's stylesheet says by match pattern where it knows the word, so `<bounce>` can be known at an edge and still be a gap in a touch.
 - **Touches are swept,** as the engine's are: the frame's first touch is found, everything moves to that moment, its rules run, and the rest of the frame follows. An overlap check after the move lets a fast ball through a paddle on a slow frame. It is the game's own function, for two boxes; circles, hitboxes and pixels come when a game needs them.
 - **The game lists its objects once** (`things`, in the order they are drawn), and drawing and moving are a loop over that list: a line an object would make a function as long as the game. Each says whether it is drawn (`visible`, off for `<hidden />`).
+- **Each screen has its own list,** filled once as the game is made (what a `<show>` draws under it first), and a frame function only if something happens on it. Two screens never share an `if`.
+- **Work is done when something changes,** not each frame: words are measured only when they are other words, and a key moves a thing only when what is held changes.
+- **The demo is a recorded game played again,** so the written game draws its random numbers as the engine does, from the recording's seed and in the file's order.
 - **The verbs are in a file of their own** (`verbs.h`), so the game's file reads as objects and rules, and a verb's own locals never meet the game's names.
 - **Proved by games made for it.** `xge/tests/written/` holds games of the same words put together another way. They must write out with nothing added, and play as `xgecli` does.
 - **Shape of a written game,** kept from the first readable targets because it read well: constants for the game's numbers, a record per object named as in the file, a start function for an object that starts again, a stack of screens drawn a function each, `key()` noting which keys are down, and one `frame(elapsed)`.

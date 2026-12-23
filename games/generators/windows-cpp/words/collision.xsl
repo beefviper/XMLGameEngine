@@ -7,11 +7,14 @@
 <!-- Touches: what meets what, and what reaches the edge of the window. The
      first of them in a frame happens first, everything moved to that moment;
      then the rest of the frame. A <collision edge> is a rule of ballAtEdge, one
-     without a rule of ballMeets. -->
+     without a rule of ballMeets, and one about a class a rule of ballMeetsPaddle. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="object/collisions | group/collisions | collisions/collision | collision/@edge" mode="knows" />
+  <xsl:template match="object/collisions | group/collisions | collisions/collision | collision/@edge | collision/@class" mode="knows" />
+  <xsl:template match="collision[@class]" mode="knows">
+    <xsl:if test="../collision[not(@edge) and not(@class)]">a rule about a class beside one about anything</xsl:if>
+  </xsl:template>
 
   <xsl:variable name="edge-rules" select="$kinds/collisions/collision[@edge]" />
   <xsl:variable name="touch-rules" select="$kinds/collisions/collision[not(@edge)]" />
@@ -21,9 +24,18 @@
     <xsl:if test="collisions/collision[@edge]">
       <xsl:text>&#9;&#9;void </xsl:text><xsl:call-template name="rule-head"><xsl:with-param name="what" select="'AtEdge'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
     </xsl:if>
-    <xsl:if test="collisions/collision[not(@edge)]">
-      <xsl:text>&#9;&#9;void </xsl:text><xsl:call-template name="rule-head"><xsl:with-param name="what" select="'Meets'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
-    </xsl:if>
+    <xsl:for-each select="collisions/collision[not(@edge)][not(@class = preceding-sibling::collision/@class)][@class or not(preceding-sibling::collision[not(@edge)])]">
+      <xsl:variable name="class" select="@class" />
+      <xsl:for-each select="../..">
+        <xsl:text>&#9;&#9;void </xsl:text><xsl:call-template name="rule-head"><xsl:with-param name="what"><xsl:call-template name="meets-name"><xsl:with-param name="met" select="$class" /></xsl:call-template></xsl:with-param></xsl:call-template><xsl:text>;&#10;</xsl:text>
+      </xsl:for-each>
+    </xsl:for-each>
+  </xsl:template>
+  <!-- Meets, or MeetsPaddle -->
+  <xsl:template name="meets-name">
+    <xsl:param name="met" select="''" />
+    <xsl:text>Meets</xsl:text>
+    <xsl:if test="$met != ''"><xsl:call-template name="capital"><xsl:with-param name="name" select="$met" /></xsl:call-template></xsl:if>
   </xsl:template>
 
   <!-- $used names the parameters its rules use; all, unless told -->
@@ -39,7 +51,7 @@
       <xsl:if test="contains($used, ' thing ')"><xsl:text> </xsl:text><xsl:apply-templates select="." mode="one" /></xsl:if>
       <xsl:text>, </xsl:text>
     </xsl:if>
-    <xsl:if test="$what = 'Meets'">
+    <xsl:if test="starts-with($what, 'Meets')">
       <xsl:text>const Thing&amp;</xsl:text><xsl:if test="contains($used, ' other ')"> other</xsl:if><xsl:text>, </xsl:text>
     </xsl:if>
     <xsl:text>Side</xsl:text><xsl:if test="contains($used, ' side ')"> side</xsl:if>
@@ -54,7 +66,16 @@
   <!-- The two functions of its rules, every rule that matches run in order. -->
   <xsl:template match="object | group" mode="rules">
     <xsl:call-template name="rules"><xsl:with-param name="what" select="'AtEdge'" /><xsl:with-param name="rules" select="collisions/collision[@edge]" /></xsl:call-template>
-    <xsl:call-template name="rules"><xsl:with-param name="what" select="'Meets'" /><xsl:with-param name="rules" select="collisions/collision[not(@edge)]" /></xsl:call-template>
+    <xsl:variable name="touch" select="collisions/collision[not(@edge)]" />
+    <xsl:for-each select="$touch[not(@class = preceding-sibling::collision/@class)][@class or not(preceding-sibling::collision[not(@edge)])]">
+      <xsl:variable name="class" select="@class" />
+      <xsl:for-each select="../..">
+        <xsl:call-template name="rules">
+          <xsl:with-param name="what"><xsl:call-template name="meets-name"><xsl:with-param name="met" select="$class" /></xsl:call-template></xsl:with-param>
+          <xsl:with-param name="rules" select="$touch[not($class) or @class = $class]" />
+        </xsl:call-template>
+      </xsl:for-each>
+    </xsl:for-each>
   </xsl:template>
   <xsl:template name="rules">
     <xsl:param name="what" />
@@ -68,9 +89,9 @@
         <xsl:with-param name="what" select="$what" />
         <xsl:with-param name="class" select="'Game::'" />
         <xsl:with-param name="used">
-          <xsl:if test="$rules/*[not(self::reset)]"> thing </xsl:if>
-          <xsl:if test="contains($body, 'other')"> other </xsl:if>
-          <xsl:if test="contains($body, 'side')"> side </xsl:if>
+          <xsl:if test="$rules/*[self::bounce or self::stick or self::deflect or self::condition or self::any] or $rules/play[@sound = /game/sounds/sound[pan/follow]/@name] or $rules/*[@variable and not(contains(@variable, '.'))]"> thing </xsl:if>
+          <xsl:if test="$rules/deflect"> other </xsl:if>
+          <xsl:if test="$rules/*[self::bounce or self::stick or self::deflect] or $rules[@edge != 'all']"> side </xsl:if>
         </xsl:with-param>
       </xsl:call-template>
       <xsl:text>&#10;&#9;{&#10;</xsl:text>
@@ -80,30 +101,30 @@
   </xsl:template>
   <xsl:template match="collision" mode="rule">
     <xsl:param name="one" />
-    <xsl:text>&#9;&#9;</xsl:text>
-    <xsl:if test="@edge and @edge != 'all'">
-      <xsl:text>if (</xsl:text>
-      <xsl:choose>
-        <xsl:when test="@edge = 'vertical'">side == Side::Top || side == Side::Bottom</xsl:when>
-        <xsl:when test="@edge = 'horizontal'">side == Side::Left || side == Side::Right</xsl:when>
-        <xsl:otherwise>side == Side::<xsl:value-of select="concat(translate(substring(@edge, 1, 1), $lower, $upper), substring(@edge, 2))" /></xsl:otherwise>
-      </xsl:choose>
-      <xsl:text>) { </xsl:text>
-    </xsl:if>
-    <xsl:for-each select="*">
-      <xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if>
-      <xsl:apply-templates select="." mode="statement"><xsl:with-param name="thing" select="string($one)" /></xsl:apply-templates>
-    </xsl:for-each>
-    <xsl:if test="@edge and @edge != 'all'"> }</xsl:if>
-    <xsl:text>&#10;</xsl:text>
+    <xsl:variable name="when">
+      <xsl:if test="@edge and @edge != 'all'">
+        <xsl:choose>
+          <xsl:when test="@edge = 'vertical'">side == Side::Top || side == Side::Bottom</xsl:when>
+          <xsl:when test="@edge = 'horizontal'">side == Side::Left || side == Side::Right</xsl:when>
+          <xsl:otherwise>side == Side::<xsl:value-of select="concat(translate(substring(@edge, 1, 1), $lower, $upper), substring(@edge, 2))" /></xsl:otherwise>
+        </xsl:choose>
+      </xsl:if>
+      <xsl:apply-templates select="." mode="tests"><xsl:with-param name="thing" select="string($one)" /></xsl:apply-templates>
+    </xsl:variable>
+    <xsl:call-template name="when">
+      <xsl:with-param name="test" select="string($when)" />
+      <xsl:with-param name="commands" select="*[not(self::condition or self::any)]" />
+      <xsl:with-param name="thing" select="string($one)" />
+    </xsl:call-template>
   </xsl:template>
 
-  <!-- In frame(): everything that could touch. Two kinds are looked at when
-       either has a rule about the other. -->
+  <!-- In a frame of $among: everything that could touch. Two kinds are looked
+       at when either has a rule about the other. -->
   <xsl:template name="what-touches">
-    <xsl:for-each select="$kinds[collisions]">
+    <xsl:param name="among" />
+    <xsl:for-each select="$among[collisions]">
       <xsl:variable name="one" select="." />
-      <xsl:if test="self::group and collisions/collision[not(@edge)]">
+      <xsl:if test="self::group and collisions/collision[not(@edge)][not(@class) or @class = $one/@class]">
         <xsl:for-each select="member">
           <xsl:variable name="member" select="." />
           <xsl:for-each select="following-sibling::member">
@@ -112,8 +133,8 @@
           </xsl:for-each>
         </xsl:for-each>
       </xsl:if>
-      <xsl:for-each select="$kinds[collisions][preceding-sibling::*[generate-id() = generate-id($one)]]">
-        <xsl:if test="($one | .)/collisions/collision[not(@edge)]">
+      <xsl:for-each select="$among[collisions][preceding-sibling::*[generate-id() = generate-id($one)]]">
+        <xsl:if test="$one/collisions/collision[not(@edge)][not(@class) or @class = current()/@class] or collisions/collision[not(@edge)][not(@class) or @class = $one/@class]">
           <xsl:apply-templates select="$one | ." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
           <xsl:call-template name="in-loop">
             <xsl:with-param name="loops" select="($one | .)/self::group" />
@@ -122,7 +143,7 @@
         </xsl:if>
       </xsl:for-each>
     </xsl:for-each>
-    <xsl:for-each select="$kinds[collisions/collision[@edge]]">
+    <xsl:for-each select="$among[collisions/collision[@edge]]">
       <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
       <xsl:call-template name="in-loop">
         <xsl:with-param name="loops" select="self::group" />
@@ -150,8 +171,8 @@
     <xsl:value-of select="concat('touches.between(', $its, ', ', $others, ', [this')" />
     <xsl:apply-templates select="$one | $other" mode="captured" />
     <xsl:text>](Side side) {</xsl:text>
-    <xsl:call-template name="meets"><xsl:with-param name="thing" select="$one" /><xsl:with-param name="its" select="$its" /><xsl:with-param name="others" select="$others" /><xsl:with-param name="side" select="'side'" /></xsl:call-template>
-    <xsl:call-template name="meets"><xsl:with-param name="thing" select="$other" /><xsl:with-param name="its" select="$others" /><xsl:with-param name="others" select="$its" /><xsl:with-param name="side" select="'opposite(side)'" /></xsl:call-template>
+    <xsl:call-template name="meets"><xsl:with-param name="thing" select="$one" /><xsl:with-param name="met" select="$other" /><xsl:with-param name="its" select="$its" /><xsl:with-param name="others" select="$others" /><xsl:with-param name="side" select="'side'" /></xsl:call-template>
+    <xsl:call-template name="meets"><xsl:with-param name="thing" select="$other" /><xsl:with-param name="met" select="$one" /><xsl:with-param name="its" select="$others" /><xsl:with-param name="others" select="$its" /><xsl:with-param name="side" select="'opposite(side)'" /></xsl:call-template>
     <xsl:text> });&#10;</xsl:text>
   </xsl:template>
   <xsl:template name="meets">
@@ -159,9 +180,15 @@
     <xsl:param name="its" />
     <xsl:param name="others" />
     <xsl:param name="side" />
-    <xsl:for-each select="($thing/self::object | $thing/self::group | $thing/parent::group)[collisions/collision[not(@edge)]]">
+    <xsl:param name="met" />
+    <xsl:variable name="class" select="$met/@class | $met/parent::group/@class" />
+    <xsl:for-each select="($thing/self::object | $thing/self::group | $thing/parent::group)[collisions/collision[not(@edge)][not(@class) or @class = $class]]">
       <xsl:text> </xsl:text>
-      <xsl:call-template name="rule-name"><xsl:with-param name="what" select="'Meets'" /></xsl:call-template>
+      <xsl:call-template name="rule-name">
+        <xsl:with-param name="what">
+          <xsl:call-template name="meets-name"><xsl:with-param name="met" select="collisions/collision[@class = $class]/@class" /></xsl:call-template>
+        </xsl:with-param>
+      </xsl:call-template>
       <xsl:text>(</xsl:text>
       <xsl:if test="self::group"><xsl:value-of select="concat($its, ', ')" /></xsl:if>
       <xsl:value-of select="concat($others, ', ', $side, ');')" />
@@ -172,7 +199,7 @@
   <xsl:template name="touching">
 // A side of a thing, and of the window.
 enum class Side { Left, Right, Top, Bottom };
-<xsl:if test="$touch-rules and $kinds[position() &gt; 1][collisions/collision[not(@edge)]]">
+<xsl:if test="$touch-rules[not(@class) or @class = ../../preceding-sibling::*/@class]/../parent::*[preceding-sibling::*]">
 inline Side opposite(Side side)
 {
 	switch (side)

@@ -21,8 +21,10 @@
        name would be hidden or hide it. -->
   <xsl:variable name="used" select="concat(
       ' std sf random between things thing key frame pressed elapsed other side touches low high seed',
+      ' keys steer pads pad held seat button number people screens screen newGame writeNumbers write measured arrange play heard sound follows',
+      ' think computerKeys keep recall in out look demoPlaying demoTime beforeDemo nextKey startDemo endDemo playDemo press advance',
       ' bounce stick deflect sign sine cosine meeting reaching overlap opposite steerX steerY windowWidth windowHeight',
-      ' Game Thing Side Meeting Span Touches Key ')" />
+      ' Game Thing Side Meeting Span Touches Key Pad Screen Sound Heard Style Look DemoKey ')" />
 
   <xsl:template name="free-name">
     <xsl:param name="name" />
@@ -53,13 +55,13 @@
   <xsl:template name="member-name">
     <xsl:call-template name="free-name">
       <xsl:with-param name="name"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:with-param>
-      <xsl:with-param name="taken" select="concat($reserved, ' position velocity size visible ')" />
+      <xsl:with-param name="taken" select="concat($reserved, ' position velocity size visible color text textSize look Look ')" />
     </xsl:call-template>
   </xsl:template>
 
   <!-- An object as the game holds it: ball, paddle1; a member with no name
        after its group and its place there. -->
-  <xsl:template match="object | member[@name]" mode="field"><xsl:call-template name="cpp-name" /></xsl:template>
+  <xsl:template match="object | member[@name] | group[columns | rows]" mode="field"><xsl:call-template name="cpp-name" /></xsl:template>
   <xsl:template match="member" mode="field">
     <xsl:call-template name="cpp-name"><xsl:with-param name="name" select="concat(../@name, count(preceding-sibling::member) + 1)" /></xsl:call-template>
   </xsl:template>
@@ -104,7 +106,7 @@
   <!-- Its type: a record of its own when it has variables or actions. -->
   <xsl:template match="object | group" mode="type">
     <xsl:choose>
-      <xsl:when test="variables/variable | actions/action">
+      <xsl:when test="variables/variable | actions/action | sprite[2]">
         <xsl:call-template name="free-name"><xsl:with-param name="name"><xsl:apply-templates select="." mode="title" /></xsl:with-param></xsl:call-template>
       </xsl:when>
       <xsl:otherwise>Thing</xsl:otherwise>

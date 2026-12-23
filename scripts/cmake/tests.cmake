@@ -349,6 +349,7 @@ xge_ctest_folder(xgetest long
 # A game that windows-cpp can write gets a line here and a <game>.cpp in
 # xge/tests/written/.
 set(written_games
+	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/volley.xml"
 	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/volley_min.xml"
 	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/crossways.xml"
 	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/rearranged.xml")

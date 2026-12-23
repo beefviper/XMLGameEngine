@@ -4,9 +4,10 @@
 <!-- author: beefviper -->
 <!-- date: Dec 23, 2026 -->
 
-<!-- The four source files. verbs.h is what the game's things can do, a function
-     a verb; <name>.h the numbers, the objects and the game's class; <name>.cpp
-     where things start, the keys, the rules and a frame; main.cpp the window. -->
+<!-- The source files every game has. verbs.h is what the game's things can do, a
+     function a verb; <name>.h the numbers, the objects and the game's class;
+     <name>.cpp where things start, the keys, the rules and a frame; main.cpp the
+     window. Sounds and a demo have files of their own (words/play.xsl, demo.xsl). -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
@@ -32,7 +33,9 @@
 
 #pragma once
 
-#include &lt;SFML/System/Vector2.hpp&gt;
+</xsl:text>
+    <xsl:if test="$colored">#include &lt;SFML/Graphics/Color.hpp&gt;&#10;</xsl:if>
+    <xsl:text>#include &lt;SFML/System/Vector2.hpp&gt;
 
 #include &lt;algorithm&gt;
 #include &lt;cmath&gt;
@@ -40,7 +43,10 @@
     <xsl:if test="//collision"><xsl:text>#include &lt;functional&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touch-rules"><xsl:text>#include &lt;limits&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//sine | //cosine | //deflect"><xsl:text>#include &lt;numbers&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="//collision"><xsl:text>#include &lt;optional&gt;&#10;#include &lt;vector&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="//collision"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$grids"><xsl:text>#include &lt;span&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="//text"><xsl:text>#include &lt;string&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="//collision"><xsl:text>#include &lt;vector&gt;&#10;</xsl:text></xsl:if>
     <xsl:text>
 constexpr float windowWidth = </xsl:text><xsl:apply-templates select="window/width" mode="value" /><xsl:text>;
 constexpr float windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode="value" /><xsl:text>;
@@ -53,8 +59,11 @@ struct Thing
 	sf::Vector2f velocity;
 	sf::Vector2f size;
 	bool visible = true;
-};
 </xsl:text>
+    <xsl:if test="$colored">&#9;sf::Color color = sf::Color::White;&#10;</xsl:if>
+    <xsl:if test="//text">&#9;std::string text; // drawn as words when it has any&#10;&#9;unsigned textSize = 0;&#10;</xsl:if>
+    <xsl:text>};&#10;</xsl:text>
+    <xsl:if test="$grids"><xsl:call-template name="arrange" /></xsl:if>
     <xsl:if test="//collision"><xsl:call-template name="touching" /></xsl:if>
     <xsl:apply-templates select="$words" mode="verb"><xsl:sort select="name()" /></xsl:apply-templates>
   </xsl:template>
@@ -69,12 +78,24 @@ struct Thing
 #include "verbs.h"
 
 #include &lt;SFML/Window/Keyboard.hpp&gt;
+
 </xsl:text>
-    <xsl:text>&#10;</xsl:text>
+    <xsl:if test="$grids or $pads">#include &lt;array&gt;&#10;</xsl:if>
+    <xsl:if test="$kept">#include &lt;iosfwd&gt;&#10;</xsl:if>
     <xsl:if test="//random">#include &lt;random&gt;&#10;</xsl:if>
+    <xsl:text>#include &lt;set&gt;&#10;</xsl:text>
+    <xsl:if test="$kept and $demo">#include &lt;string&gt;&#10;</xsl:if>
     <xsl:text>#include &lt;vector&gt;&#10;</xsl:text>
-    <xsl:text>&#10;namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>&#10;{&#10;</xsl:text>
+    <xsl:text>&#10;namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>&#10;{&#10;&#9;using Key = sf::Keyboard::Key;&#10;&#10;</xsl:text>
     <xsl:apply-templates select="variables/variable" mode="constant" />
+    <xsl:if test="$colored or window/background">
+      <xsl:text>&#10;</xsl:text>
+      <xsl:call-template name="color-constants" />
+      <xsl:apply-templates select="styles/style" mode="constant" />
+    </xsl:if>
+    <xsl:call-template name="screen-type" />
+    <xsl:call-template name="pad-type" />
+    <xsl:call-template name="sound-types" />
     <xsl:apply-templates select="$kinds" mode="record" />
     <xsl:text>
 	class Game
@@ -85,50 +106,125 @@ struct Thing
       <xsl:when test="//random">&#9;&#9;explicit Game(unsigned seed = std::random_device{}());&#10;</xsl:when>
       <xsl:otherwise>&#9;&#9;Game();&#10;</xsl:otherwise>
     </xsl:choose>
-    <xsl:text>		Game(const Game&amp;) = delete; // things points into it
+    <xsl:text>		Game(const Game&amp;) = delete; // it points at its own things
 		Game&amp; operator=(const Game&amp;) = delete;
 
-		void key(sf::Keyboard::Key key, bool pressed);
-		void frame(float elapsed);
-
+		void key(Key key, bool pressed);
 </xsl:text>
-    <xsl:for-each select="$objects">
-      <xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text> </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>;&#10;</xsl:text>
+    <xsl:if test="$pads">&#9;&#9;void pad(int number, Pad button, bool pressed);&#10;</xsl:if>
+    <xsl:text>&#9;&#9;void frame(float elapsed);&#10;</xsl:text>
+    <xsl:if test="$kept">&#10;&#9;&#9;void keep(std::ostream&amp; out) const;&#10;&#9;&#9;void recall(std::istream&amp; in);&#10;</xsl:if>
+    <xsl:if test="$screens">
+      <xsl:text>
+		Screen screen() const { return screens.back(); }
+		const std::vector&lt;Thing*&gt;&amp; things() const;
+</xsl:text>
+    </xsl:if>
+    <xsl:text>&#10;</xsl:text>
+    <xsl:for-each select="$kinds">
+      <xsl:choose>
+        <xsl:when test="columns | rows"><xsl:text>&#9;&#9;std::array&lt;Thing, </xsl:text><xsl:apply-templates select="." mode="how-many" /><xsl:text>&gt; </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>;&#10;</xsl:text></xsl:when>
+        <xsl:otherwise>
+          <xsl:for-each select="self::object | member">
+            <xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text> </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>;&#10;</xsl:text>
+          </xsl:for-each>
+        </xsl:otherwise>
+      </xsl:choose>
     </xsl:for-each>
-    <xsl:text>
+    <xsl:if test="$seats">&#9;&#9;int people = 1;&#10;</xsl:if>
+    <xsl:if test="$sounds">
+      <xsl:text>&#10;&#9;&#9;std::vector&lt;</xsl:text><xsl:call-template name="heard-type" /><xsl:text>&gt; heard; // since it was last emptied&#10;</xsl:text>
+    </xsl:if>
+    <xsl:choose>
+      <xsl:when test="$screens" />
+      <xsl:when test="$grids">&#10;&#9;&#9;// All of them, in the order they are drawn.&#10;&#9;&#9;std::vector&lt;Thing*&gt; things;&#10;</xsl:when>
+      <xsl:otherwise>
+        <xsl:text>
 		// All of them, in the order they are drawn.
 		const std::vector&lt;Thing*&gt; things{ </xsl:text>
-    <xsl:for-each select="$objects">
-      <xsl:if test="position() &gt; 1">, </xsl:if>
-      <xsl:text>&amp;</xsl:text><xsl:apply-templates select="." mode="field" />
+        <xsl:for-each select="$objects">
+          <xsl:if test="position() &gt; 1">, </xsl:if>
+          <xsl:text>&amp;</xsl:text><xsl:apply-templates select="." mode="field" />
+        </xsl:for-each>
+        <xsl:text> };&#10;</xsl:text>
+      </xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>&#10;&#9;private:&#10;</xsl:text>
+    <xsl:if test="$new-game">&#9;&#9;void newGame();&#10;</xsl:if>
+    <xsl:for-each select="$restarted">
+      <xsl:text>&#9;&#9;void start</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text>
     </xsl:for-each>
-    <xsl:text> };&#10;</xsl:text>
-    <xsl:if test="$restarted | //collision | //random">
-      <xsl:text>&#10;&#9;private:&#10;</xsl:text>
-      <xsl:for-each select="$restarted">
-        <xsl:text>&#9;&#9;void start</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text>
+    <xsl:call-template name="become-names" />
+    <xsl:if test="$written">&#9;&#9;void writeNumbers();&#10;</xsl:if>
+    <xsl:call-template name="play-name" />
+    <xsl:text>&#10;</xsl:text>
+    <xsl:if test="$demo">&#9;&#9;void press(Key key, bool pressed);&#10;</xsl:if>
+    <xsl:call-template name="held-names" />
+    <xsl:text>&#9;&#9;void steer();&#10;</xsl:text>
+    <xsl:call-template name="think-names" />
+    <xsl:if test="$demo or $screens or //collision"><xsl:text>&#10;</xsl:text></xsl:if>
+    <xsl:if test="$screens">
+      <xsl:if test="$demo">&#9;&#9;void advance(float elapsed);&#10;</xsl:if>
+      <xsl:for-each select="$framed">
+        <xsl:text>&#9;&#9;void frame</xsl:text><xsl:apply-templates select="." mode="screen-title" /><xsl:text>(float elapsed);&#10;</xsl:text>
       </xsl:for-each>
-      <xsl:apply-templates select="$kinds" mode="rule-names" />
-      <xsl:if test="//random">
-        <xsl:text>
+    </xsl:if>
+    <xsl:apply-templates select="$kinds" mode="rule-names" />
+    <xsl:if test="$demo"><xsl:text>&#10;</xsl:text><xsl:call-template name="demo-names" /></xsl:if>
+    <xsl:text>&#10;&#9;&#9;std::set&lt;Key&gt; keys; // down now&#10;</xsl:text>
+    <xsl:if test="$pads">&#9;&#9;std::array&lt;std::set&lt;Pad&gt;, 2&gt; pads;&#10;</xsl:if>
+    <xsl:if test="$thinking">&#9;&#9;std::set&lt;Key&gt; computerKeys;&#10;</xsl:if>
+    <xsl:if test="$screens">
+      <xsl:text>
+		// The last is on top; each draws its list, in this order.
+		std::vector&lt;Screen&gt; screens{ </xsl:text><xsl:apply-templates select="$states[1]" mode="screen" /><xsl:text> };&#10;</xsl:text>
+      <xsl:for-each select="$states">
+        <xsl:text>&#9;&#9;std::vector&lt;Thing*&gt; </xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>;&#10;</xsl:text>
+      </xsl:for-each>
+    </xsl:if>
+    <xsl:for-each select="$states[timers]">
+      <xsl:text>&#9;&#9;float </xsl:text><xsl:apply-templates select="." mode="clock" /><xsl:text> = 0;&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:call-template name="demo-fields" />
+    <xsl:if test="//random">
+      <xsl:text>
 		float between(float low, float high);
 		std::mt19937 random;
 </xsl:text>
-      </xsl:if>
     </xsl:if>
     <xsl:text>&#9;};&#10;}&#10;</xsl:text>
   </xsl:template>
 
+  <!-- the states with something to do each frame -->
+  <xsl:variable name="framed" select="$states[timers or computer or conditions or objects//collision or objects//velocity or objects//action]" />
+
+  <xsl:template name="screen-type">
+    <xsl:if test="$screens">
+      <xsl:text>&#10;&#9;enum class Screen { </xsl:text>
+      <xsl:for-each select="$states"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:call-template name="screen-name" /></xsl:for-each>
+      <xsl:text> };&#10;</xsl:text>
+    </xsl:if>
+  </xsl:template>
+
   <xsl:template name="game-file">
     <xsl:call-template name="file-header"><xsl:with-param name="file" select="concat($name, '.cpp')" /></xsl:call-template>
-    <xsl:value-of select="concat('&#10;#include &quot;', $name, '.h&quot;&#10;&#10;namespace ')" /><xsl:call-template name="namespace" />
+    <xsl:value-of select="concat('&#10;#include &quot;', $name, '.h&quot;&#10;')" />
+    <xsl:if test="$demo">&#10;#include "demo.h"&#10;</xsl:if>
+    <xsl:if test="$kept">&#10;#include &lt;istream&gt;&#10;#include &lt;ostream&gt;&#10;</xsl:if>
+    <xsl:if test="$kept and $demo">#include &lt;sstream&gt;&#10;</xsl:if>
+    <xsl:text>&#10;namespace </xsl:text><xsl:call-template name="namespace" />
     <xsl:text>&#10;{&#10;</xsl:text>
     <xsl:choose>
       <xsl:when test="//random">&#9;Game::Game(unsigned seed) : random(seed)&#10;</xsl:when>
       <xsl:otherwise>&#9;Game::Game()&#10;</xsl:otherwise>
     </xsl:choose>
     <xsl:text>&#9;{&#10;</xsl:text>
-    <xsl:apply-templates select="$objects" mode="create" />
+    <xsl:apply-templates select="$kinds[self::object or columns or rows] | $kinds[not(columns or rows)]/member" mode="create" />
+    <xsl:if test="$screens or $grids"><xsl:text>&#10;</xsl:text><xsl:call-template name="fill-lists" /></xsl:if>
+    <xsl:choose>
+      <xsl:when test="$new-game">&#10;&#9;&#9;newGame();&#10;</xsl:when>
+      <xsl:when test="$written">&#9;&#9;writeNumbers();&#10;</xsl:when>
+    </xsl:choose>
     <xsl:text>&#9;}&#10;</xsl:text>
     <xsl:if test="//random">
       <xsl:text>
@@ -138,96 +234,161 @@ struct Thing
 	}
 </xsl:text>
     </xsl:if>
+    <xsl:if test="$new-game">
+      <xsl:text>&#10;&#9;// All that play changes, as it starts</xsl:text>
+      <xsl:if test="$kept">; what is kept stays as it is</xsl:if>
+      <xsl:text>.&#10;&#9;void Game::newGame()&#10;&#9;{&#10;</xsl:text>
+      <xsl:apply-templates select="$again" mode="new-game" />
+      <xsl:for-each select="$states[timers]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="clock" /><xsl:text> = 0;&#10;</xsl:text></xsl:for-each>
+      <xsl:if test="$screens"><xsl:text>&#9;&#9;screens = { </xsl:text><xsl:apply-templates select="$states[1]" mode="screen" /><xsl:text> };&#10;</xsl:text></xsl:if>
+      <xsl:if test="$written">&#9;&#9;writeNumbers();&#10;</xsl:if>
+      <xsl:text>&#9;&#9;steer();&#10;&#9;}&#10;</xsl:text>
+    </xsl:if>
     <xsl:for-each select="$restarted">
       <xsl:text>&#10;&#9;void Game::start</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>()&#10;&#9;{&#10;</xsl:text>
       <xsl:apply-templates select="." mode="start" />
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:call-template name="become-functions" />
+    <xsl:call-template name="write-numbers" />
+    <xsl:call-template name="things-function" />
+    <xsl:call-template name="play-function" />
     <xsl:apply-templates select="$kinds" mode="steer" />
-
-    <xsl:variable name="cases"><xsl:call-template name="key-cases" /></xsl:variable>
-    <xsl:choose>
-      <xsl:when test="$cases != ''">
-        <xsl:text>
-	void Game::key(sf::Keyboard::Key key, bool pressed)
-	{
-		using Key = sf::Keyboard::Key;
-		switch (key)
-		{
-</xsl:text>
-        <xsl:value-of select="$cases" />
-        <xsl:text>		default: break;
-		}
-	}
-</xsl:text>
-      </xsl:when>
-      <xsl:otherwise>&#10;&#9;void Game::key(sf::Keyboard::Key, bool) {}&#10;</xsl:otherwise>
-    </xsl:choose>
-
+    <xsl:call-template name="key-functions" />
+    <xsl:call-template name="think-functions" />
     <xsl:apply-templates select="$kinds" mode="rules" />
+    <xsl:call-template name="frames" />
+    <xsl:call-template name="demo-functions" />
+    <xsl:call-template name="keep-functions" />
+    <xsl:text>}&#10;</xsl:text>
+  </xsl:template>
 
+  <!-- frame(), and with several screens a function for each that does anything -->
+  <xsl:template name="frames">
     <xsl:choose>
-      <xsl:when test="//collision">
-        <xsl:text>
-	// Everything moves to the first touch and that touch's rules run, until
-	// nothing more touches in what is left of the frame.
+      <xsl:when test="not($screens)">
+        <xsl:apply-templates select="$states" mode="frame"><xsl:with-param name="function" select="'frame'" /></xsl:apply-templates>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:if test="$demo">
+          <xsl:text>
 	void Game::frame(float elapsed)
 	{
-		Touches touches;
+		if (demoPlaying) { playDemo(elapsed); }
+		else { advance(elapsed); }
+	}
+</xsl:text>
+        </xsl:if>
+        <xsl:text>&#10;&#9;void Game::</xsl:text>
+        <xsl:choose><xsl:when test="$demo">advance</xsl:when><xsl:otherwise>frame</xsl:otherwise></xsl:choose>
+        <xsl:text>(float elapsed)
+	{
+		switch (screen())
+		{
+</xsl:text>
+        <xsl:for-each select="$framed">
+          <xsl:text>&#9;&#9;case </xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>: frame</xsl:text><xsl:apply-templates select="." mode="screen-title" /><xsl:text>(elapsed); break;&#10;</xsl:text>
+        </xsl:for-each>
+        <xsl:if test="count($framed) &lt; count($states)">&#9;&#9;default: break;&#10;</xsl:if>
+        <xsl:text>&#9;&#9;}&#10;&#9;}&#10;</xsl:text>
+        <xsl:for-each select="$framed">
+          <xsl:apply-templates select="." mode="frame"><xsl:with-param name="function"><xsl:text>frame</xsl:text><xsl:apply-templates select="." mode="screen-title" /></xsl:with-param></xsl:apply-templates>
+        </xsl:for-each>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <xsl:template match="state" mode="frame">
+    <xsl:param name="function" />
+    <xsl:variable name="its" select="objects/*" />
+    <xsl:variable name="list"><xsl:apply-templates select="." mode="list" /></xsl:variable>
+    <xsl:text>&#10;</xsl:text>
+    <xsl:if test="$its/collisions/collision">
+      <xsl:text>	// Everything moves to the first touch and that touch's rules run, until
+	// nothing more touches in what is left of the frame.
+</xsl:text>
+    </xsl:if>
+    <xsl:value-of select="concat('&#9;void Game::', $function, '(float elapsed)&#10;&#9;{&#10;')" />
+    <xsl:apply-templates select="." mode="timers" />
+    <xsl:if test="computer">&#9;&#9;think();&#10;&#10;</xsl:if>
+    <xsl:choose>
+      <xsl:when test="$its/collisions/collision">
+        <xsl:text>		Touches touches;
 		do
 		{
 			touches.within(elapsed);
 </xsl:text>
-        <xsl:call-template name="what-touches" />
-        <xsl:text>
-			for (Thing* thing : things) { thing->position += thing->velocity * touches.time; }
-			elapsed -= touches.time;
+        <xsl:call-template name="what-touches"><xsl:with-param name="among" select="$its" /></xsl:call-template>
+        <xsl:value-of select="concat('&#10;&#9;&#9;&#9;for (Thing* thing : ', $list, ') { thing->position += thing->velocity * touches.time; }&#10;')" />
+        <xsl:text>			elapsed -= touches.time;
 		} while (touches.happen());
-	}
 </xsl:text>
       </xsl:when>
-      <xsl:otherwise>
-        <xsl:text>
-	void Game::frame(float elapsed)
-	{
-		for (Thing* thing : things) { thing->position += thing->velocity * elapsed; }
-	}
-</xsl:text>
-      </xsl:otherwise>
+      <xsl:when test="$its//velocity or $its//action or not($screens or timers)">
+        <xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { thing->position += thing->velocity * elapsed; }&#10;')" />
+      </xsl:when>
     </xsl:choose>
-    <xsl:text>}&#10;</xsl:text>
+    <xsl:apply-templates select="." mode="conditions" />
+    <xsl:if test="$written[not($screens)] | $written[ancestor::state = current()] | (computer | conditions | $its/collisions)[$written]">&#9;&#9;writeNumbers();&#10;</xsl:if>
+    <xsl:text>&#9;}&#10;</xsl:text>
   </xsl:template>
 
   <xsl:template name="main-file">
     <xsl:variable name="fullscreen" select="$buttons[../fullscreen]" />
+    <xsl:variable name="game"><xsl:call-template name="namespace" /></xsl:variable>
     <xsl:call-template name="file-header"><xsl:with-param name="file" select="'main.cpp'" /></xsl:call-template>
     <xsl:text>//
-// The window: keys in, a frame of the time since the last one, the picture out.
+// The window: keys in, a frame of the time since the last one, the picture</xsl:text><xsl:if test="$sounds"> and
+// the sounds</xsl:if><xsl:text> out.
 
 #include "</xsl:text><xsl:value-of select="$name" /><xsl:text>.h"
-
+</xsl:text>
+    <xsl:if test="$sounds">#include "sounds.h"&#10;</xsl:if>
+    <xsl:text>
 #include &lt;SFML/Graphics.hpp&gt;
 
 #include &lt;algorithm&gt;
-#include &lt;optional&gt;
-
+</xsl:text>
+    <xsl:if test="$pads">#include &lt;array&gt;&#10;</xsl:if>
+    <xsl:if test="$beside">#include &lt;filesystem&gt;&#10;</xsl:if>
+    <xsl:if test="$kept">#include &lt;fstream&gt;&#10;</xsl:if>
+    <xsl:text>#include &lt;optional&gt;&#10;</xsl:text>
+    <xsl:if test="$pads">#include &lt;set&gt;&#10;</xsl:if>
+    <xsl:if test="//text">#include &lt;string&gt;&#10;</xsl:if>
+    <xsl:if test="$pads"><xsl:value-of select="concat('&#10;using ', $game, '::Pad;&#10;')" /></xsl:if>
+    <xsl:text>
 const char* const title = </xsl:text><xsl:call-template name="cpp-string"><xsl:with-param name="text" select="$title" /></xsl:call-template><xsl:text>;
 const sf::VideoMode ownSize({ static_cast&lt;unsigned&gt;(windowWidth), static_cast&lt;unsigned&gt;(windowHeight) });
-
+</xsl:text>
+    <xsl:if test="$kept"><xsl:value-of select="concat('const char* const keptFile = &quot;', $name, '-kept.txt&quot;;&#10;')" /></xsl:if>
+    <xsl:text>
 sf::View fitted(sf::Vector2u window);
 void prepare(sf::RenderWindow&amp; window);
 </xsl:text>
     <xsl:apply-templates select="$words" mode="window-prototype"><xsl:sort select="name()" /></xsl:apply-templates>
-    <xsl:text>
-int main()
+    <xsl:text>void draw(sf::RenderWindow&amp; window, const Thing&amp; thing);&#10;</xsl:text>
+    <xsl:call-template name="pad-prototypes" />
+    <xsl:choose>
+      <xsl:when test="$beside">
+        <xsl:text>
+int main(int, char* argv[])
 {
-	sf::RenderWindow window(ownSize, title);
+	// its files are beside the program
+	if (const std::filesystem::path folder = std::filesystem::path(argv[0]).parent_path(); !folder.empty()) { std::filesystem::current_path(folder); }
+
+</xsl:text>
+      </xsl:when>
+      <xsl:otherwise>&#10;int main()&#10;{&#10;</xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>	sf::RenderWindow window(ownSize, title);
 	prepare(window);
 </xsl:text>
     <xsl:if test="$fullscreen">&#9;bool fullscreen = false;&#10;</xsl:if>
-    <xsl:text>
-	</xsl:text><xsl:call-template name="namespace" /><xsl:text>::Game game;
-	sf::Clock clock;
+    <xsl:value-of select="concat('&#10;&#9;', $game, '::Game game;&#10;')" />
+    <xsl:if test="$kept">&#9;if (std::ifstream kept(keptFile); kept) { game.recall(kept); }&#10;</xsl:if>
+    <xsl:if test="$sounds">&#9;Speaker speaker;&#10;</xsl:if>
+    <xsl:if test="$pads">&#9;std::array&lt;std::set&lt;Pad&gt;, 2&gt; pads;&#10;</xsl:if>
+    <xsl:text>	sf::Clock clock;
 	while (window.isOpen())
 	{
 		while (const std::optional event = window.pollEvent())
@@ -237,30 +398,59 @@ int main()
 			if (const auto* key = event->getIf&lt;sf::Event::KeyReleased>()) { game.key(key->code, false); }
 			if (const auto* key = event->getIf&lt;sf::Event::KeyPressed>())
 			{
-				game.key(key->code, true);
 </xsl:text>
-    <xsl:if test="$fullscreen">
-      <xsl:text>&#9;&#9;&#9;&#9;if (</xsl:text><xsl:call-template name="fullscreen-keys" /><xsl:text>)
+    <xsl:choose>
+      <xsl:when test="$fullscreen">
+        <xsl:text>				game.key(key->code, true);
+				if (</xsl:text><xsl:call-template name="fullscreen-keys" /><xsl:text>)
 				{
 					fullscreen = !fullscreen;
 					reopen(window, fullscreen);
 				}
 </xsl:text>
-    </xsl:if>
+      </xsl:when>
+      <xsl:otherwise>&#9;&#9;&#9;&#9;game.key(key->code, true);&#10;</xsl:otherwise>
+    </xsl:choose>
     <xsl:text>			}
 		}
-
+</xsl:text>
+    <xsl:if test="$pads">
+      <xsl:text>		for (unsigned pad = 0; pad &lt; pads.size(); ++pad)
+		{
+			const std::set&lt;Pad&gt; down = padButtons(pad);
+			const int number = static_cast&lt;int&gt;(pad) + 1;
+			for (const Pad button : down)
+			{
+				if (!pads[pad].contains(button)) { game.pad(number, button, true); }
+			}
+			for (const Pad button : pads[pad])
+			{
+				if (!down.contains(button)) { game.pad(number, button, false); }
+			}
+			pads[pad] = down;
+		}
+</xsl:text>
+    </xsl:if>
+    <xsl:text>
 		// after a hitch, an eighth of a second at most
 		game.frame(std::min(clock.restart().asSeconds(), 0.125f));
-
-		window.clear();
-		for (const Thing* thing : game.things)
+</xsl:text>
+    <xsl:if test="$sounds">&#9;&#9;speaker.play(game.heard);&#10;&#9;&#9;game.heard.clear();&#10;</xsl:if>
+    <xsl:text>&#10;&#9;&#9;window.clear(</xsl:text>
+    <xsl:for-each select="window/background">
+      <xsl:if test="normalize-space(.) != 'white' and normalize-space(.) != 'black'"><xsl:value-of select="concat($game, '::')" /></xsl:if>
+      <xsl:apply-templates select="." mode="color" />
+    </xsl:for-each>
+    <xsl:text>);
+		for (const Thing* thing : game.things</xsl:text><xsl:if test="$screens">()</xsl:if><xsl:text>)
 		{
 			if (thing->visible) { draw(window, *thing); }
 		}
 		window.display();
 	}
-}
+</xsl:text>
+    <xsl:if test="$kept">&#10;&#9;std::ofstream kept(keptFile);&#10;&#9;game.keep(kept);&#10;</xsl:if>
+    <xsl:text>}
 
 // The game's own pixels as large as fit in the window, its proportions kept and
 // the rest left as bars.
@@ -282,7 +472,33 @@ void prepare(sf::RenderWindow&amp; window)
 }
 </xsl:text>
     <xsl:apply-templates select="$words" mode="window"><xsl:sort select="name()" /></xsl:apply-templates>
+    <xsl:text>
+void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
+{
+</xsl:text>
+    <xsl:if test="//text">
+      <xsl:text>	if (!thing.text.empty())
+	{
+		sf::Text words(font(), thing.text, thing.textSize);
+		words.setFillColor(thing.color);
+		words.setPosition(thing.position - words.getLocalBounds().position);
+		window.draw(words);
+		return;
+	}
+</xsl:text>
+    </xsl:if>
+    <xsl:text>	sf::RectangleShape shape(thing.size);
+	shape.setPosition(thing.position);
+</xsl:text>
+    <xsl:if test="$colored">&#9;shape.setFillColor(thing.color);&#10;</xsl:if>
+    <xsl:text>	window.draw(shape);
+}
+</xsl:text>
+    <xsl:call-template name="pad-window" />
   </xsl:template>
+
+  <!-- files beside the program: a font, what is kept -->
+  <xsl:variable name="beside" select="//text | $kept" />
 
   <xsl:template name="namespace">
     <xsl:if test="contains($digits, substring($name, 1, 1))">n</xsl:if>

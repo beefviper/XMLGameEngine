@@ -100,13 +100,21 @@ xgecli volley_min --generate windows-cpp -o out/volley  # or into the folder nam
 
 | Target | Writes |
 |---|---|
-| `windows-cpp` | a C++ program on SFML 3 with its own `CMakeLists.txt`: `<game>.h` (the numbers and the objects), `<game>.cpp` (where things start, the keys, the rules, a frame), `verbs.h` (what things do, only the verbs the game uses) and `main.cpp` (the window) |
+| `windows-cpp` | a C++ program on SFML 3 with its own `CMakeLists.txt`: `<game>.h` (the numbers and the objects), `<game>.cpp` (where things start, the keys, the rules, a frame), `verbs.h` (what things do, only the verbs the game uses) `main.cpp` (the window) and, when the game has them, `sounds.cpp` and `demo.h` |
 
-**A game with a word the target cannot write yet is refused**, each such word listed. So far a target writes the words of `volley_min`: rectangles, `<hidden />`, groups with members, edge and touch rules, `<bounce>`, `<deflect>`, `<stick>`, `<reset>`, `<move>` by keys, `<random>` and the sums ([plan](../plan.md#w1-writing-out-by-the-words)).
+**A game with a word the target cannot write yet is refused**, each such word listed. So far `windows-cpp` writes the words of `volley_min` and `volley` ([plan](../plan.md#w1-writing-out-by-the-words)).
+
+| Of | Written |
+|---|---|
+| things | `<rectangle>`, `<text>`, `<hidden />`, several looks and `<become>`, groups with members or in columns and rows |
+| rules | edges and touches, `<bounce>`, `<deflect>`, `<stick>`, `<reset>`, conditions, `<inc>`, `<dec>`, `<set>` |
+| play | `<move>` by keys and pads, seats, `<people>`, a `<computer>` written in `<rules>`, timers |
+| the game | states, `<push>`, `<pop>`, `<show>`, `<keep>`, sounds in notes, the `<demo>`, F11 |
+| numbers | `<random>` and the sums |
 
 A written game does what the engine does, not to the last decimal. It uses none of its code.
 
-A target is a folder in `games/generators/` holding a `generate.xsl`, run by libxslt. The engine first loads the game as for play (a game that will not load is not generated). `words/`, beside the targets, is what they share: `values.xsl` (sums), `names.xsl` and `gaps.xsl` (the list of what a target cannot write). A `prepare.xsl` beside it, if there is one, reshapes the game first. The stylesheet is given the game's `name`, `source` file, `function` (`volleyMinGame`) and `date`; it writes the program's files with `exsl:document`, relative to the output folder, and its own result lists what it wrote and what `xgecli` copies in:
+A target is a folder in `games/generators/` holding a `generate.xsl`, run by libxslt. The engine first loads the game as for play (a game that will not load is not generated). `words/`, beside the targets, is what they share: `values.xsl` (sums), `colors.xsl`, `pitches.xsl`, `names.xsl` and `gaps.xsl` (the list of what a target cannot write). A `prepare.xsl` beside it, if there is one, reshapes the game first. The stylesheet is given the game's `name`, `source` file, `function` (`volleyMinGame`) and `date`; it writes the program's files with `exsl:document`, relative to the output folder, and its own result lists what it wrote and what `xgecli` copies in:
 
 ```xml
 <generated>

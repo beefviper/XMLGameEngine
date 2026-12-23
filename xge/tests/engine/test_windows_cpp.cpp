@@ -86,6 +86,22 @@ TEST_CASE("windows-cpp writes volley_min, and nothing in it names the engine", "
 	CHECK(verbs.find("opposite(") == std::string::npos);
 }
 
+TEST_CASE("windows-cpp writes volley, with its sounds, its demo and its font", "[generate]")
+{
+	TempFolder folder("xge_test_generate_windows_cpp_volley");
+	const GeneratedProgram program = write("volley", folder.path / "out");
+	for (const char* file : { "source/sounds.cpp", "source/demo.h", "assets/fonts/tuffy.ttf" })
+	{
+		INFO(file);
+		CHECK(fs::exists(folder.path / "out" / file));
+	}
+	for (const fs::path& file : program.files)
+	{
+		INFO(file);
+		CHECK(readFile(folder.path / "out" / file).find("xge") == std::string::npos);
+	}
+}
+
 TEST_CASE("windows-cpp lists each word it cannot write, once, and writes nothing", "[generate]")
 {
 	TempFolder folder("xge_test_generate_gaps");
