@@ -104,4 +104,4 @@ const middle = page => page.at('({ x: ball.x + 6, y: ball.y + 6 })');
 }
 
 // a bumper has a color in each of its looks
-assert.deepStrictEqual(page.at('[bumper1.looks.dark.color, bumper1.looks.lit.color]').join(' '), 'red white');
+assert.strictEqual(start().at('[bumper1.looks.dark.color, bumper1.looks.lit.color]').join(' '), 'red white');
