@@ -62,6 +62,7 @@
     <xsl:variable name="list"><xsl:choose><xsl:when test="$alike">list</xsl:when><xsl:otherwise><xsl:value-of select="$its-list" /></xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
     <xsl:if test="not($alike and preceding-sibling::group)"><xsl:text>&#10;</xsl:text></xsl:if>
+    <xsl:apply-templates select="self::group[words]" mode="words-to-hold" />
     <xsl:value-of select="concat('const ', $its-list, ' = [];&#10;')" />
     <xsl:if test="@turns"><xsl:text>let </xsl:text><xsl:apply-templates select="." mode="turn-name" /><xsl:text> = 0;&#10;</xsl:text></xsl:if>
     <xsl:if test="not($alike and following-sibling::group)">
@@ -75,7 +76,9 @@
     <xsl:if test="count(. | $numbered) = count($numbered)"><xsl:value-of select="concat('    number: freeNumber(', $list, '),&#10;')" /></xsl:if>
     <xsl:if test="parent::group"><xsl:value-of select="concat('    list', substring(concat(': ', $list), 1, not($alike) * 99), ',&#10;')" /></xsl:if>
     <xsl:apply-templates select="." mode="fields"><xsl:with-param name="indent" select="'    '" /></xsl:apply-templates>
+    <xsl:apply-templates select="self::group[words]" mode="word-fields"><xsl:with-param name="indent" select="'    '" /></xsl:apply-templates>
     <xsl:value-of select="concat('  };&#10;  ', $list, '.push(', $one, ');&#10;')" />
+    <xsl:if test="count(. | $measured) = count($measured)"><xsl:value-of select="concat('  measure(', $one, ');&#10;')" /></xsl:if>
     <xsl:if test="$newcomers and count(. | $put-still) = count($put-still)"><xsl:value-of select="concat('  newcomers.add(', $one, ');&#10;')" /></xsl:if>
     <xsl:value-of select="concat('  changed = true;&#10;  return ', $one, ';&#10;}&#10;')" />
     </xsl:if>

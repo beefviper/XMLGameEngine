@@ -92,6 +92,7 @@
   <xsl:include href="verbs/stop.xsl" />
   <xsl:include href="verbs/touchable.xsl" />
   <xsl:include href="verbs/track.xsl" />
+  <xsl:include href="verbs/type.xsl" />
   <xsl:include href="verbs/undo.xsl" />
   <xsl:include href="verbs/wrap.xsl" />
 

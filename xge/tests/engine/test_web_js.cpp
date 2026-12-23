@@ -70,6 +70,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "embers", "Embers", "fire(makeEmber(), imp);" },
 		{ "coralkeep", "Coral Keep", "if (fire(makeHarpoon(leftharpoons), leftpost)) playSound('fire');" },
 		{ "flaklanes", "Flak Lanes", "gun.heading = 315;" },
+		{ "hailword", "Hailword", "if (!type(stones, letter)) return false;" },
 		{ "hedgehop", "Hedgehop", "if (hop(hedgehog, 0, -cell)) playSound('hop');" },
 		{ "hivebreaker", "Hive Breaker", "seek(guard, nearest(guard, [wasp]), 120 * seconds);" },
 		{ "homefold", "Homefold", "for (const other of lambs) {" },
@@ -97,7 +98,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 	const PageFolder folder("xge_test_web_js_page");
 	const GeneratedProgram program = writePage(game, folder.path);
 	// a font under a licence of its own brings that along
-	const bool pressStart = game == "burrow" || game == "sapper" || game == "shortorder" || game == "wicket";
+	const bool pressStart = game == "burrow" || game == "hailword" || game == "sapper" || game == "shortorder" || game == "wicket";
 	REQUIRE(program.files.size() == (pressStart ? 3 : 2));
 	CHECK(program.files[0] == fs::path(game + ".html"));
 	CHECK(program.files[1] == fs::path("LICENSE"));

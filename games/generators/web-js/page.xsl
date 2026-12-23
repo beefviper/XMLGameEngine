@@ -274,7 +274,7 @@ function drawThing(thing) {
         <xsl:choose>
           <xsl:when test="$texts and not($shapes or $bitmaps or $tethers)"><xsl:text>  write(thing, words(), style);&#10;</xsl:text></xsl:when>
           <xsl:otherwise>
-            <xsl:if test="//objects//sprite[@name][not(*)]">
+            <xsl:if test="//objects//sprite[@name][not(*)] or $kinds[timers][not(sprite or member/sprite or ancestor::group/sprite)]">
               <xsl:text>  if (!(</xsl:text>
               <xsl:variable name="ways"><xsl:if test="$shapes"> || color</xsl:if><xsl:if test="$bitmaps"> || picture</xsl:if><xsl:if test="$texts"> || words</xsl:if></xsl:variable>
               <xsl:value-of select="substring($ways, 5)" /><xsl:text>)) return;&#10;</xsl:text>

@@ -182,6 +182,7 @@ set(data_generators
 	"games/generators/web-js/verbs/stop.xsl"
 	"games/generators/web-js/verbs/touchable.xsl"
 	"games/generators/web-js/verbs/track.xsl"
+	"games/generators/web-js/verbs/type.xsl"
 	"games/generators/web-js/verbs/undo.xsl"
 	"games/generators/web-js/verbs/wrap.xsl"
 	"games/generators/web-js/walking.xsl"

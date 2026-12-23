@@ -10,6 +10,7 @@
 
   <xsl:template match="collision/spawn[free] | action/spawn[free] | timer/spawn[free] | condition/spawn[free] | input/spawn[free] | spawn/free[not(*)] | otherwise/spawn[free]" mode="knows" />
   <xsl:template match="spawn/@object" mode="knows">
+    <xsl:if test="$worded and $copied[@name = current()]/../@alike">of several alike, in a game of words</xsl:if>
     <xsl:if test="not(. = $maps/group/@name or . = $copied/@name)">that is not made while the game runs</xsl:if>
     <xsl:if test=". = $maps/group/@name and (//spawn/@object = $copied/@name or not(../free))">into a map, and no free cell of it</xsl:if>
   </xsl:template>
@@ -21,7 +22,11 @@
     <xsl:param name="it" />
     <xsl:variable name="group" select="$copied[@name = current()/@object]" />
     <xsl:variable name="by"><xsl:if test="ancestor::objects"><xsl:value-of select="$it" /></xsl:if></xsl:variable>
-    <xsl:variable name="made"><xsl:apply-templates select="$group" mode="made" /></xsl:variable>
+    <!-- where words are drawn, where one goes is drawn before what it is: spawn(makeStone, status, { x: 40 }) -->
+    <xsl:variable name="made"><xsl:choose>
+      <xsl:when test="$worded and ($by != '' or position or velocity)"><xsl:apply-templates select="$group" mode="maker-name" /></xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="$group" mode="made" /></xsl:otherwise>
+    </xsl:choose></xsl:variable>
     <xsl:choose>
       <xsl:when test="$by = '' and not(position or velocity)"><xsl:value-of select="$made" /></xsl:when>
       <xsl:otherwise>
@@ -65,8 +70,10 @@
       <xsl:text>
 // Puts what was made at the middle of the thing it comes from, but where and
 // going how it is told otherwise. None may be left to make.
-function spawn(made, thing, told) {
-  if (!made) return</xsl:text><xsl:value-of select="$says" /><xsl:text>;
+function spawn(</xsl:text><xsl:choose><xsl:when test="$worded">make, thing, told) {
+  const made = make();
+</xsl:when><xsl:otherwise>made, thing, told) {
+</xsl:otherwise></xsl:choose><xsl:text>  if (!made) return</xsl:text><xsl:value-of select="$says" /><xsl:text>;
   if (thing) {
     made.x = thing.x + thing.width / 2 - made.width / 2;
     made.y = thing.y + thing.height / 2 - made.height / 2;
