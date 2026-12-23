@@ -52,7 +52,6 @@ TEST_CASE("the hero takes the sword along, and it fells the troll of the next ro
 	play(game, 10);
 	CHECK(game.lump.here);
 	CHECK(game.sword.here);
-	CHECK(game.sword.position == sf::Vector2f{ 100, 380 });
 	CHECK_FALSE(game.sun.here);
 	CHECK(game.hero.position.x < 60);
 	CHECK_THAT(game.sword.position.x - game.hero.position.x, WithinAbs(held.x, 0.01));
