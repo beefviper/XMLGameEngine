@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- tiles.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- A <map> of tiles, which are only where things start: the map keeps its rows, and
+     the things in it stand beside it as any others do, each saying where:
+
+       <map name="garden"> <tile> <position> <row>...
+       <group name="clover" many="82" map="garden" char=".">
+         <position><x><centered><on-tile axis="x" /></centered></x>...
+
+     A group of groups that have nothing of their own but a letter says so:
+     letters="yes". A map of <cells />, which things step about in, is left as it is. What starts
+     the map again starts what was in it.
+
+     Mode "laid", before the scenes are put together (prepare.xsl). -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:template match="@* | node()" mode="laid">
+    <xsl:copy><xsl:apply-templates select="@* | node()" mode="laid" /></xsl:copy>
+  </xsl:template>
+
+  <xsl:template match="state/objects/map[row and not(cells)]" mode="laid">
+    <map><xsl:copy-of select="@* | *[not(self::group or self::object)]" /></map>
+    <xsl:apply-templates select="group | object" mode="laid" />
+  </xsl:template>
+
+  <xsl:template match="map[row and not(cells)]//group[@char] | map[row and not(cells)]/object[@char]" mode="laid">
+    <xsl:variable name="map" select="ancestor::map" />
+    <xsl:variable name="rows"><xsl:for-each select="$map/row"><xsl:value-of select="normalize-space(.)" /></xsl:for-each></xsl:variable>
+    <xsl:copy>
+      <xsl:copy-of select="@name | @class" />
+      <xsl:if test="self::group">
+        <xsl:attribute name="many"><xsl:value-of select="string-length($rows) - string-length(translate($rows, @char, ''))" /></xsl:attribute>
+        <xsl:attribute name="map"><xsl:value-of select="$map/@name" /></xsl:attribute>
+        <xsl:copy-of select="@char" />
+      </xsl:if>
+      <xsl:apply-templates select="@*[not(name() = 'name' or name() = 'class' or name() = 'char' or name() = 'between')] | node()[not(self::position)]" mode="laid" />
+      <position>
+        <x><centered><on-tile axis="x"><xsl:call-template name="which-tile"><xsl:with-param name="map" select="$map" /></xsl:call-template></on-tile></centered></x>
+        <y><centered><on-tile axis="y"><xsl:call-template name="which-tile"><xsl:with-param name="map" select="$map" /></xsl:call-template></on-tile></centered></y>
+      </position>
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="map[row and not(cells)]//group[group[2]][not(group[not(@char) or * or @*[not(name() = 'name' or name() = 'char')]])]" mode="laid">
+    <group letters="yes"><xsl:apply-templates select="@* | node()" mode="laid" /></group>
+  </xsl:template>
+  <!-- one thing says the letter; of a group each has one of its own -->
+  <xsl:template name="which-tile">
+    <xsl:param name="map" />
+    <xsl:if test="self::object">
+      <xsl:attribute name="map"><xsl:value-of select="$map/@name" /></xsl:attribute>
+      <xsl:copy-of select="@char | @between" />
+    </xsl:if>
+  </xsl:template>
+
+  <xsl:template match="reset[@object = //state/objects/map[row and not(cells)]/@name]" mode="laid">
+    <xsl:for-each select="//state/objects/map[@name = current()/@object]/*[self::group or self::object][.//collisions/* or .//timers or .//sprite[2] or .//variables or .//maze]">
+      <reset object="{@name}" />
+    </xsl:for-each>
+  </xsl:template>
+</xsl:stylesheet>

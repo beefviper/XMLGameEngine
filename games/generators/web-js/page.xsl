@@ -58,6 +58,8 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="states" />
     <xsl:call-template name="timers" />
     <xsl:if test="$moving"><xsl:call-template name="moving" /></xsl:if>
+    <xsl:call-template name="walking" />
+    <xsl:call-template name="leaping" />
     <xsl:call-template name="gathering" />
     <xsl:call-template name="follow-all" />
     <xsl:call-template name="dragging" />
@@ -77,11 +79,14 @@ function </xsl:text>
     <xsl:text>(seconds) {
 </xsl:text>
     <xsl:if test="$computers"><xsl:text>  computerPlays();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$while-down"><xsl:text>  current().whileDown?.();&#10;</xsl:text></xsl:if>
     <xsl:if test="$copied"><xsl:text>  gather();&#10;</xsl:text></xsl:if>
     <xsl:if test="$ticking"><xsl:text>  passTime(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$states/timers"><xsl:text>  countTimers(current(), seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$scenes/timers"><xsl:text>  if (current() === </xsl:text><xsl:apply-templates select="$states[scenes]" mode="called" /><xsl:value-of select="concat(') countTimers(', $scene-one, ', seconds);&#10;')" /></xsl:if>
     <xsl:if test="$goes"><xsl:text>  stepAll(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$walkers"><xsl:text>  walkAll(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$leaping"><xsl:text>  leapAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:choose>
       <xsl:when test="$dragged"><xsl:text>  // half the slowing before the move and half after, so that a thing rolls as far
   // whatever a frame's length
@@ -132,6 +137,7 @@ function play(now) {
 </xsl:text>
     <xsl:call-template name="starting" />
     <xsl:choose>
+      <xsl:when test="$fonts[2]">Promise.allSettled([...document.fonts].map(font => font.load())).finally(() => requestAnimationFrame(play));</xsl:when>
       <xsl:when test="$texts">document.fonts.load('48px Letters').finally(() => requestAnimationFrame(play));</xsl:when>
       <xsl:otherwise>requestAnimationFrame(play);</xsl:otherwise>
     </xsl:choose>
@@ -190,7 +196,7 @@ function play(now) {
 
 function drawThing(thing) {
 </xsl:text>
-        <xsl:if test="$hides"><xsl:text>  if (!thing.visible) return;&#10;</xsl:text></xsl:if>
+        <xsl:if test="$hides"><xsl:text>  if (!thing.visible</xsl:text><xsl:if test="$unseen"> || thing.unseen</xsl:if><xsl:text>) return;&#10;</xsl:text></xsl:if>
         <xsl:if test="$colored">
           <xsl:text>  const { </xsl:text>
           <xsl:variable name="fields">

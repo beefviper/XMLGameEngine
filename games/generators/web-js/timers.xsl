@@ -16,10 +16,13 @@
   <xsl:template match="object/timers/timer/@name | group/timers/timer/@name" mode="knows">
     <xsl:if test="../../parent::group and $named-numbers[. = concat(current()/../../../@name, '.', current())]">of a group's timer, read as a number</xsl:if>
   </xsl:template>
+  <!-- One that counts only while the thing shows a look, from the start each time. -->
+  <xsl:template match="object/timers/timer/@sprite | group/timers/timer/@sprite" mode="knows" />
   <xsl:template match="timer/every[number(.) &lt;= 0]" mode="knows" priority="2">of no time</xsl:template>
   <xsl:template match="map/*/timers" mode="knows" priority="4">of each of several</xsl:template>
 
   <xsl:variable name="timed" select="$kinds[timers]" />
+  <xsl:variable name="look-timed" select="$timed[timers/timer/@sprite]" />
   <!-- The timers read as a number: the seconds they have left. -->
   <xsl:variable name="named-numbers" select="//text()[contains(., '.')][not(parent::content or parent::row)]" />
   <xsl:variable name="read-timers" select="$objects/timers/timer[@name][concat(../../@name, '.', @name) = $named-numbers]" />
@@ -33,7 +36,9 @@
     <xsl:value-of select="concat($indent, 'timers: [&#10;')" />
     <xsl:for-each select="timer">
       <xsl:variable name="runs" select="*[not(self::after or self::every)]" />
-      <xsl:value-of select="concat($indent, '  { ', name(after | every), ': () =&gt; ')" />
+      <xsl:value-of select="concat($indent, '  { ')" />
+      <xsl:if test="@sprite"><xsl:value-of select="concat(&quot;look: '&quot;, @sprite, &quot;', &quot;)" /></xsl:if>
+      <xsl:value-of select="concat(name(after | every), ': () =&gt; ')" />
       <xsl:apply-templates select="after | every" mode="value" />
       <xsl:value-of select="concat(', run(', $it, substring(', seconds', 1, 9 * boolean($runs/descendant-or-self::chase)), ') {')" />
       <xsl:choose>
@@ -67,10 +72,11 @@ function startTimers({ timers = [] }) {
   for (const timer of timers) timer.left = undefined;
 }
 
-// Those due run, one that comes `every` so long as often as it is due.
+// Those due run, one that comes `every` so long as often as it is due</xsl:text><xsl:if test="$look-timed">, and
+// one of a look only while the thing has it</xsl:if><xsl:text>.
 function countTimers(owner, seconds) {
   for (const timer of owner.timers ?? []) {
-    let due = seconds;
+</xsl:text><xsl:if test="$look-timed"><xsl:text>    if (timer.look &amp;&amp; timer.look !== owner.look) continue;&#10;</xsl:text></xsl:if><xsl:text>    let due = seconds;
     while (due &gt; 1e-4</xsl:text><xsl:if test="$timed and $copied"> &amp;&amp; !owner.gone</xsl:if><xsl:text>) {
       timer.left ??= (timer.after ?? timer.every)();
       timer.left -= due;

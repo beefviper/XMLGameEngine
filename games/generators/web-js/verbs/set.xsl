@@ -10,14 +10,14 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="collision/inc | collision/dec | collision/set | action/inc | action/dec | action/set | input/inc | input/dec | input/set
-      | condition/inc | condition/dec | condition/set | timer/inc | timer/dec | timer/set | then/inc | then/dec | then/set | inc/@variable | dec/@variable | set/@variable" mode="knows" />
+      | condition/inc | condition/dec | condition/set | timer/inc | timer/dec | timer/set | then/inc | then/dec | then/set | inc/@variable | dec/@variable | set/@variable | otherwise/inc | otherwise/dec | otherwise/set" mode="knows" />
 
   <!-- who="self": the one the rule or the action is of. -->
   <xsl:template match="inc/@who | dec/@who | set/@who" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
     <xsl:choose>
       <xsl:when test=". != 'self'"><xsl:value-of select="." /></xsl:when>
-      <xsl:when test="not(ancestor::collision or ancestor::action)">of itself, outside its own rules</xsl:when>
+      <xsl:when test="not(ancestor::collision or ancestor::action or ancestor::timer[ancestor::objects])">of itself, outside its own rules</xsl:when>
       <xsl:when test="not($its/descendant-or-self::*/variables/variable[@name = current()/../@variable]) and not(contains(' x y velocity.x velocity.y ', concat(' ', ../@variable, ' '))) and not(../@variable = 'heading' and $its/descendant-or-self::*/heading)">of a number it does not have</xsl:when>
     </xsl:choose>
   </xsl:template>

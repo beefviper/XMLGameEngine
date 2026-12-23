@@ -47,6 +47,7 @@
   <xsl:include href="tethers.xsl" />
   <xsl:include href="text.xsl" />
   <xsl:include href="timers.xsl" />
+  <xsl:include href="walking.xsl" />
   <xsl:include href="verbs/aim.xsl" />
   <xsl:include href="verbs/become.xsl" />
   <xsl:include href="verbs/bounce.xsl" />
@@ -62,6 +63,7 @@
   <xsl:include href="verbs/grow.xsl" />
   <xsl:include href="verbs/hop.xsl" />
   <xsl:include href="verbs/knock.xsl" />
+  <xsl:include href="verbs/land.xsl" />
   <xsl:include href="verbs/move.xsl" />
   <xsl:include href="verbs/push.xsl" />
   <xsl:include href="verbs/reset.xsl" />
@@ -71,6 +73,7 @@
   <xsl:include href="verbs/shove.xsl" />
   <xsl:include href="verbs/spawn.xsl" />
   <xsl:include href="verbs/stick.xsl" />
+  <xsl:include href="verbs/touchable.xsl" />
   <xsl:include href="verbs/track.xsl" />
   <xsl:include href="verbs/undo.xsl" />
   <xsl:include href="verbs/wrap.xsl" />
@@ -94,6 +97,7 @@
     <generated>
       <file path="{$name}.html" />
       <license path="LICENSE" from="LICENSE" />
+      <xsl:for-each select="$fonts"><embedded path="{.}" /></xsl:for-each>
     </generated>
   </xsl:template>
 </xsl:stylesheet>

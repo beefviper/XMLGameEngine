@@ -1,0 +1,121 @@
+<!-- marmots.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!--
+  Marmots: the words of Wicket, Burrow, Sapper and Short Order put together
+  another way. One marmot walks a hillside of ledges and vines by the keys, and
+  falls where no ledge holds it, while two others wander about; it can spring
+  two tiles to the left or right, over anything. A thistle keeps it off until it
+  sits down among them, and what it comes down on is flat. Boulders that are
+  all flat are gone, and a bell under them falls onto the lowest ledge.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+  <window name="Marmots">
+    <width>200</width>
+    <height>160</height>
+  </window>
+  <variables>
+    <variable name="spring">40</variable>
+  </variables>
+  <states>
+    <state name="hill">
+      <objects>
+        <object name="tally"><variables><variable name="landed">0</variable><variable name="stung">0</variable></variables></object>
+        <object name="bell" class="bell">
+          <sprite><rectangle><width>10</width><height>10</height><color>gold</color></rectangle></sprite>
+          <position><x>185</x><y>30</y></position>
+          <collisions>
+            <collision object="low"><land /><inc variable="tally.landed" /></collision>
+          </collisions>
+          <actions>
+            <action name="drop"><set who="self" variable="velocity.y">100</set></action>
+          </actions>
+        </object>
+        <map name="hillside">
+          <tile><width>20</width><height>20</height></tile>
+          <position><x>0</x><y>20</y></position>
+          <row>.w...tt...</row>
+          <row>==v====.==</row>
+          <row>..v.......</row>
+          <row>..v...oo..</row>
+          <row>..v@..oo.w</row>
+          <row>LLLLLLLLLL</row>
+          <group name="ledges" char="=" class="ledge">
+            <sprite><rectangle><width>20</width><height>6</height><color>brown</color></rectangle></sprite>
+          </group>
+          <group name="low" char="L" class="ledge">
+            <sprite><rectangle><width>20</width><height>20</height><color>brown</color></rectangle></sprite>
+            <collisions />
+          </group>
+          <group name="vines" char="v" class="vine">
+            <sprite><rectangle><width>4</width><height>20</height><color>green</color></rectangle></sprite>
+          </group>
+          <group name="thistles" char="t">
+            <sprite name="up"><rectangle><width>10</width><height>10</height><color>magenta</color></rectangle></sprite>
+            <sprite name="flat"><rectangle><width>10</width><height>10</height><color>green</color></rectangle></sprite>
+            <collisions>
+              <off />
+              <collision object="marmot" sprite="up"><inc variable="tally.stung" /><become sprite="flat" /></collision>
+            </collisions>
+          </group>
+          <group name="boulders" char="o" class="boulder">
+            <sprite name="round"><rectangle><width>16</width><height>16</height><color>grey</color></rectangle></sprite>
+            <sprite name="flat"><rectangle><width>16</width><height>16</height><color>darkgrey</color></rectangle></sprite>
+            <collisions>
+              <collision object="marmot" sprite="round"><trigger action="flatten" /></collision>
+            </collisions>
+            <actions>
+              <action name="flatten">
+                <become sprite="flat" />
+                <condition who="group" sprite="round">
+                  <remaining>0</remaining>
+                  <trigger object="bell" action="drop" />
+                </condition>
+              </action>
+            </actions>
+          </group>
+          <group name="wanderers" char="w">
+            <sprite><rectangle><width>12</width><height>12</height><color>orange</color></rectangle></sprite>
+            <maze map="hillside"><wall class="ledge" /><ladder class="vine" /><falling>80</falling></maze>
+            <timers><timer><after>0</after><wander>40</wander></timer></timers>
+          </group>
+          <object name="marmot" char="@">
+            <sprite><rectangle><width>12</width><height>12</height><color>white</color></rectangle></sprite>
+            <maze map="hillside"><wall class="ledge" /><ladder class="vine" /><falling>80</falling></maze>
+            <collisions />
+            <actions>
+              <action name="left"><go direction="left">60</go></action>
+              <action name="right"><go direction="right">60</go></action>
+              <action name="up"><go direction="up">60</go></action>
+              <action name="down"><go direction="down">60</go></action>
+              <action name="halt"><stop /></action>
+              <action name="springleft"><stop /><hop direction="left">spring<seconds>0.5</seconds></hop></action>
+              <action name="springright"><stop /><hop direction="right">spring<seconds>0.5</seconds></hop></action>
+            </actions>
+          </object>
+        </map>
+      </objects>
+      <inputs>
+        <input on="hold"><button>left</button><trigger object="marmot" action="left" /></input>
+        <input on="hold"><button>right</button><trigger object="marmot" action="right" /></input>
+        <input on="hold"><button>up</button><trigger object="marmot" action="up" /></input>
+        <input on="hold"><button>down</button><trigger object="marmot" action="down" /></input>
+        <input on="release"><button>left</button><button>right</button><button>up</button><button>down</button><trigger object="marmot" action="halt" /></input>
+        <input><button>z</button><trigger object="marmot" action="springleft" /></input>
+        <input><button>x</button><trigger object="marmot" action="springright" /></input>
+        <input><button>t</button><touchable object="thistles" /></input>
+        <input><button>n</button><push state="nap" /></input>
+      </inputs>
+    </state>
+    <state name="nap">
+      <shows><show state="hill" /></shows>
+      <inputs>
+        <input><button>n</button><pop /></input>
+        <input><button>r</button><reset object="hillside" /><pop /></input>
+      </inputs>
+    </state>
+  </states>
+</game>

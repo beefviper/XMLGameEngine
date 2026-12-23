@@ -15,11 +15,11 @@
   <xsl:template match="game/sounds | sounds/sound | sound/@name | sound/@wave | sound/volume | sound/note | note/@pitch | note/@to | note/@wave | sound/rest
       | sound/pan | pan/follow | sound/loop | sound/part | part/@wave | part/note | part/rest
       | sound/attack | sound/decay | sound/sustain | sound/release | sound/curved | part/attack | part/decay | part/sustain | part/release | part/curved" mode="knows" />
-  <xsl:template match="collision/play | action/play | input/play | condition/play | timer/play | then/play | play/@sound" mode="knows">
+  <xsl:template match="collision/play | action/play | input/play | condition/play | timer/play | then/play | play/@sound | otherwise/play" mode="knows">
     <!-- by a key it goes round only while that is held -->
     <xsl:if test="$sounds[@name = current()/@sound]/loop and (parent::input or parent::action/@name = //input/trigger/@action)">of a sound that goes round while a key is held</xsl:if>
   </xsl:template>
-  <xsl:template match="collision/silence | action/silence | input/silence | condition/silence | timer/silence | then/silence | silence/@sound" mode="knows" />
+  <xsl:template match="collision/silence | action/silence | input/silence | condition/silence | timer/silence | then/silence | silence/@sound | otherwise/silence" mode="knows" />
   <xsl:template match="state/music | music/@sound" mode="knows" />
   <xsl:template match="state[1]/music[not(@sound = //sounds/sound[loop]/@name)]" mode="knows" priority="2">of the first state, played once</xsl:template>
 

@@ -39,6 +39,18 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- The value of a verb that says how besides: 90 in <hunt>90<search /></hunt>. -->
+  <xsl:variable name="hows" select="//hunt/ahead | //hunt/search | //chase/near | //hop/seconds" />
+  <xsl:template match="hunt | wander | chase | hop" mode="lead-value">
+    <xsl:variable name="value" select="*[count(. | $hows) != count($hows)][1]" />
+    <xsl:variable name="text" select="normalize-space(text()[normalize-space(.) != ''][1])" />
+    <xsl:choose>
+      <xsl:when test="$value"><xsl:apply-templates select="$value" mode="operation" /></xsl:when>
+      <xsl:when test="string(number($text)) != 'NaN'"><xsl:value-of select="number($text)" /></xsl:when>
+      <xsl:otherwise><xsl:call-template name="live"><xsl:with-param name="text" select="$text" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <!-- <self>worth</self>: of the thing whose rule or action it is in -->
   <xsl:template match="collision/*//self | action/*//self | object/timers//self | group/timers//self" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
@@ -83,7 +95,7 @@
   </xsl:template>
 
   <!-- Whatever draws a number at random. -->
-  <xsl:variable name="chances" select="//random | //spawn/free" />
+  <xsl:variable name="chances" select="//random | //spawn/free | //wander" />
 
   <!-- The page's own small functions these need. -->
   <xsl:template name="value-functions">

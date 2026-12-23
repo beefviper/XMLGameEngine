@@ -21,14 +21,6 @@
     <xsl:if test="near"><xsl:text>, </xsl:text><xsl:apply-templates select="near" mode="value" /></xsl:if>
     <xsl:text>);</xsl:text>
   </xsl:template>
-  <!-- its speed, said before <near> -->
-  <xsl:template match="chase" mode="lead-value">
-    <xsl:choose>
-      <xsl:when test="*[not(self::near)]"><xsl:apply-templates select="*[not(self::near)][1]" mode="operation" /></xsl:when>
-      <xsl:when test="string(number(text()[normalize-space(.) != ''][1])) != 'NaN'"><xsl:value-of select="number(text()[normalize-space(.) != ''][1])" /></xsl:when>
-      <xsl:otherwise><xsl:call-template name="live"><xsl:with-param name="text" select="normalize-space(text()[normalize-space(.) != ''][1])" /></xsl:call-template></xsl:otherwise>
-    </xsl:choose>
-  </xsl:template>
 
   <xsl:template match="chase" mode="function-of">
     <xsl:variable name="near"><xsl:if test="//chase/near"> - near</xsl:if></xsl:variable>

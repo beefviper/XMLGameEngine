@@ -379,6 +379,7 @@ set(windows_cpp_games
 
 set(web_js_games
 	games/descriptions/brickbat
+	games/descriptions/burrow
 	games/descriptions/cometrun
 	games/descriptions/coralkeep
 	games/descriptions/crates
@@ -388,11 +389,14 @@ set(web_js_games
 	games/descriptions/junkstorm
 	games/descriptions/nightwings
 	games/descriptions/rockfall
+	games/descriptions/sapper
+	games/descriptions/shortorder
 	games/descriptions/skyshield
 	games/descriptions/snake
 	games/descriptions/subhunt
 	games/descriptions/volley
 	games/descriptions/volley_min
+	games/descriptions/wicket
 	xge/tests/written/bubbles
 	xge/tests/written/cells
 	xge/tests/written/crossways
@@ -403,6 +407,7 @@ set(web_js_games
 	xge/tests/written/jingles
 	xge/tests/written/kettles
 	xge/tests/written/marbles
+	xge/tests/written/marmots
 	xge/tests/written/owls
 	xge/tests/written/parcels
 	xge/tests/written/rearranged

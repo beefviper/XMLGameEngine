@@ -138,6 +138,7 @@ set(data_generators
 	"games/generators/web-js/text.xsl"
 	"games/generators/web-js/timers.xsl"
 	"games/generators/web-js/values.xsl"
+	"games/generators/web-js/walking.xsl"
 	"games/generators/web-js/verbs/aim.xsl"
 	"games/generators/web-js/verbs/become.xsl"
 	"games/generators/web-js/verbs/bounce.xsl"
@@ -153,6 +154,7 @@ set(data_generators
 	"games/generators/web-js/verbs/grow.xsl"
 	"games/generators/web-js/verbs/hop.xsl"
 	"games/generators/web-js/verbs/knock.xsl"
+	"games/generators/web-js/verbs/land.xsl"
 	"games/generators/web-js/verbs/move.xsl"
 	"games/generators/web-js/verbs/push.xsl"
 	"games/generators/web-js/verbs/reset.xsl"
@@ -162,6 +164,7 @@ set(data_generators
 	"games/generators/web-js/verbs/shove.xsl"
 	"games/generators/web-js/verbs/spawn.xsl"
 	"games/generators/web-js/verbs/stick.xsl"
+	"games/generators/web-js/verbs/touchable.xsl"
 	"games/generators/web-js/verbs/track.xsl"
 	"games/generators/web-js/verbs/undo.xsl"
 	"games/generators/web-js/verbs/wrap.xsl"
@@ -226,6 +229,7 @@ set(data_generators
 	"games/generators/words/pitches.xsl"
 	"games/generators/words/prepare.xsl"
 	"games/generators/words/scenes.xsl"
+	"games/generators/words/tiles.xsl"
 	"games/generators/words/values.xsl")
 
 set(data_outputs "")

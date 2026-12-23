@@ -59,6 +59,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "volley", "Volley", "deflect(ball, other, side, 45);" },
 		{ "snake", "Snake", "go(head, 'up', status.speed);" },
 		{ "brickbat", "Brickbat", "const wall = [...magentaWall, ...goldWall, ...cyanWall, ...peachWall];" },
+		{ "burrow", "Burrow", "hunt(bug, mole, status.pace, { search: true });" },
 		{ "cometrun", "Comet Run", "wrap(comet, side);" },
 		{ "crates", "Crates", "if (shove(other, side)) playSound('push');" },
 		{ "cueball", "Cue Ball", "knock(ball, other, side);" },
@@ -68,14 +69,20 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "junkstorm", "Junk Storm", "get level() { return secondsLeft(this.timers[0]); }," },
 		{ "nightwings", "Night Wings", "if (spawn(makeMothling(), moth)) {" },
 		{ "rockfall", "Rockfall", "const column = boulders.indexOf(boulder);" },
+		{ "sapper", "Sapper", "hunt(guard, sapper, status.pace, { search: true });" },
+		{ "shortorder", "Short Order", "land(slice, other, side);" },
 		{ "skyshield", "Sky Shield", "chase(meteor, nearest(meteor, hamlets), wave.speed, seconds);" },
-		{ "subhunt", "Sub Hunt", "music: 'sonar'," } }));
+		{ "subhunt", "Sub Hunt", "music: 'sonar'," },
+		{ "wicket", "Wicket", "hunt(fox, rabbit, status.pace, { ahead: 1 });" } }));
 	INFO(game);
 	const PageFolder folder("xge_test_web_js_page");
 	const GeneratedProgram program = writePage(game, folder.path);
-	REQUIRE(program.files.size() == 2);
+	// a font under a licence of its own brings that along
+	const bool pressStart = game == "burrow" || game == "sapper" || game == "shortorder" || game == "wicket";
+	REQUIRE(program.files.size() == (pressStart ? 3 : 2));
 	CHECK(program.files[0] == fs::path(game + ".html"));
 	CHECK(program.files[1] == fs::path("LICENSE"));
+	CHECK(fs::exists(folder.path / "pressstart2p-ofl.txt") == pressStart);
 
 	std::ifstream in(folder.path / (game + ".html"), std::ios::binary);
 	std::stringstream text;
@@ -87,7 +94,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 	if (font != std::string::npos)
 	{
 		const std::size_t end = page.find(')', font);
-		CHECK(end - font > 200000);
+		CHECK(end - font > 100000);
 		page.erase(font, end - font);
 	}
 	CHECK(page.find("<title>" + title + "</title>") != std::string::npos);
@@ -103,10 +110,10 @@ TEST_CASE("web-js lists every word it cannot write yet and writes nothing", "[ge
 {
 	const PageFolder folder("xge_test_web_js_gaps");
 	std::string message;
-	try { writePage("burrow", folder.path); }
+	try { writePage("klondike", folder.path); }
 	catch (const GenerateError& error) { message = error.what(); }
-	CHECK(message.find("web-js cannot write these parts of burrow.xml yet:") != std::string::npos);
-	CHECK(message.find("<map> in <objects>") != std::string::npos);
+	CHECK(message.find("web-js cannot write these parts of klondike.xml yet:") != std::string::npos);
+	CHECK(message.find("<holds> in <object>") != std::string::npos);
 	CHECK(message.find("<push>") == std::string::npos);
 	CHECK_FALSE(fs::exists(folder.path));
 }

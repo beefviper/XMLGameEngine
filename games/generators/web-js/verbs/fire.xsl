@@ -9,7 +9,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="action/fire | timer/fire | then/fire | collision/fire | action//condition/fire | timer//condition/fire" mode="knows">
+  <xsl:template match="action/fire | timer/fire | then/fire | collision/fire | action//condition/fire | timer//condition/fire | otherwise/fire" mode="knows">
     <xsl:if test="not(ancestor::objects)">by nothing that is there</xsl:if>
   </xsl:template>
   <xsl:template match="fire/@object" mode="knows"><xsl:if test="not(. = $copied/@name)">that is not made while the game runs</xsl:if></xsl:template>
@@ -40,7 +40,7 @@
       <xsl:otherwise>the top of the thing</xsl:otherwise>
     </xsl:choose>
     <xsl:text>.</xsl:text>
-    <xsl:choose><xsl:when test="$aimed or ($shooters[facing] and $shooters[not(facing)])"><xsl:text>&#10;// </xsl:text></xsl:when><xsl:otherwise><xsl:text> </xsl:text></xsl:otherwise></xsl:choose>
+    <xsl:choose><xsl:when test="$aimed or $turned and not($shooters) or ($shooters[facing] and $shooters[not(facing)])"><xsl:text>&#10;// </xsl:text></xsl:when><xsl:otherwise><xsl:text> </xsl:text></xsl:otherwise></xsl:choose>
     <xsl:text>None may be left to send.
 function fire(shot, thing) {
   if (!shot) return</xsl:text><xsl:value-of select="$says" /><xsl:text>;

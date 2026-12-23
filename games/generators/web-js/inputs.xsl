@@ -31,17 +31,40 @@
   </xsl:template>
   <xsl:template match="input[not(@axis)]/trigger[//action[@name = current()/@action]/track]" mode="knows" priority="2">of a &lt;track /&gt; by a key</xsl:template>
 
+  <!-- The moment a key answers at: as it goes down, all the while it is down, or as
+       it is let go. -->
+  <xsl:template match="input/@on" mode="knows">
+    <xsl:choose>
+      <xsl:when test=". != 'hold' and . != 'release' and . != 'press'"><xsl:value-of select="." /></xsl:when>
+      <xsl:when test="not($staged)">with one state only</xsl:when>
+      <xsl:when test=". != 'press' and ../trigger/@action = $holding/@name">of a &lt;move&gt;, which goes on while a key is held</xsl:when>
+      <xsl:when test=". = 'hold' and (../inc or ../dec or //action[@name = current()/../trigger/@action][inc or dec])">that adds as long as it is held</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:variable name="while-down" select="$inputs/../input[@on = 'hold']" />
+  <xsl:variable name="let-go" select="$inputs/../input[@on = 'release']" />
+
   <!-- An action a touch or a timer of its own runs, of the thing itself. -->
-  <xsl:template match="collision/trigger[not(@object)] | timer/trigger[not(@object)]" mode="knows">
-    <xsl:if test="not(ancestor::*[self::object or self::group]/actions/action[@name = current()/@action][not(move or track)])">of an action it cannot find, or one held</xsl:if>
+  <xsl:template match="collision/trigger[not(@object)] | timer/trigger[not(@object)] | action/trigger[not(@object)] | condition/trigger[not(@object)] | otherwise/trigger[not(@object)]" mode="knows">
+    <xsl:variable name="doer" select="ancestor::*[self::object or self::group][not(current()/@who = 'other')] | $kinds[current()/@who = 'other'][ancestor-or-self::*[@class][1]/@class = current()/ancestor::collision/@class or ancestor-or-self::*/@name = current()/ancestor::collision/@object]/ancestor-or-self::*" />
+    <xsl:if test="not($doer/actions/action[@name = current()/@action][not(move or track)])">of an action it cannot find, or one held</xsl:if>
   </xsl:template>
 
-  <xsl:template match="input/trigger | timer/trigger[@object] | collision/trigger[@object]" mode="knows">
+  <xsl:template match="input/trigger | timer/trigger[@object] | collision/trigger[@object] | action/trigger[@object] | condition/trigger[@object] | otherwise/trigger[@object]" mode="knows">
     <xsl:if test="not(//objects//*[@name = current()/@object]/ancestor-or-self::*[self::object or self::group]/actions/action[@name = current()/@action])">of an action or an object it cannot find</xsl:if>
     <xsl:if test="//action[@name = current()/@action][move] and //action[@name = current()/@action][not(move)]">of an action held for one object and not for another</xsl:if>
     <xsl:if test="not(parent::input) and //action[@name = current()/@action][move]">of a &lt;move&gt;, which goes on while a key is held</xsl:if>
   </xsl:template>
   <xsl:template match="trigger/@object | trigger/@action" mode="knows" />
+  <!-- who="other": the action of what is touched, one of a single kind -->
+  <xsl:template match="trigger/@who[. = 'group']" mode="knows" priority="2">
+    <xsl:if test="not(ancestor::group)">of no group</xsl:if>
+  </xsl:template>
+  <xsl:template match="collision/trigger/@who | collision//condition/trigger/@who" mode="knows">
+    <xsl:variable name="has" select="$kinds[ancestor-or-self::*[@class][1]/@class = current()/ancestor::collision/@class or ancestor-or-self::*/@name = current()/ancestor::collision/@object]/ancestor-or-self::*/actions/action[@name = current()/../@action]" />
+    <xsl:if test=". != 'other'"><xsl:value-of select="." /></xsl:if>
+    <xsl:if test="count($has) &gt; 1">that is a different one for each</xsl:if>
+  </xsl:template>
 
   <!-- The keys of the state, and those every state shares that it does not take. -->
   <xsl:variable name="bound" select="$states/inputs//input[not(@axis)]" />
@@ -61,7 +84,9 @@
   <!-- What a held key goes on doing, and what a press does once. -->
   <xsl:variable name="holding" select="//action[move]" />
   <xsl:variable name="held" select="$inputs/trigger[@action = $holding/@name]" />
-  <xsl:variable name="pressed" select="$inputs/*[not(self::button)][count(. | $held) != count($held)]" />
+  <xsl:variable name="pressed" select="$inputs[not(@on = 'hold' or @on = 'release')]/*[not(self::button)][count(. | $held) != count($held)]" />
+  <!-- A way told to what walks a map, told again while its key is down. -->
+  <xsl:variable name="going-on" select="$inputs[not(@on = 'hold' or @on = 'release')]/trigger[@action = $walkers/ancestor-or-self::*/actions/action[go]/@name]" />
   <xsl:template match="action[move[@direction = 'left' or @direction = 'right']][move[@direction = 'up' or @direction = 'down']]" mode="knows" priority="3">going both across and up or down</xsl:template>
   <xsl:template match="action[move][*[not(self::move)]]" mode="knows" priority="2">with a &lt;move&gt; and something else</xsl:template>
 
@@ -77,7 +102,33 @@
     </xsl:for-each>
   </xsl:template>
 
-  <xsl:template match="collision/trigger[not(@object)] | timer/trigger[not(@object)]" mode="do" priority="2">
+  <!-- every one of its group, itself too -->
+  <xsl:template match="trigger[@who = 'group']" mode="do" priority="4">
+    <xsl:param name="it" />
+    <xsl:text>for (const mate of </xsl:text><xsl:call-template name="mates-of"><xsl:with-param name="it" select="$it" /></xsl:call-template><xsl:text>) </xsl:text>
+    <xsl:variable name="may-be-out"><xsl:apply-templates select="." mode="may-be-out"><xsl:with-param name="object" select="ancestor::group[1]" /></xsl:apply-templates></xsl:variable>
+    <xsl:if test="$may-be-out = 'true'">if (mate.visible) </xsl:if>
+    <xsl:apply-templates select="ancestor::group[actions/action[@name = current()/@action]][1]" mode="function-name"><xsl:with-param name="does" select="@action" /></xsl:apply-templates>
+    <xsl:text>(mate);</xsl:text>
+  </xsl:template>
+
+  <!-- The list of the group a thing is in: of several groups that share a rule, each
+       of them says which is its own. -->
+  <xsl:variable name="mated" select="$kinds/self::group[ancestor-or-self::group[.//*[@who = 'group']][.//group]]" />
+  <xsl:template name="mates-of">
+    <xsl:param name="it" />
+    <xsl:variable name="group" select="ancestor::*[self::object or self::group][1]" />
+    <xsl:choose>
+      <xsl:when test="$group/group"><xsl:value-of select="concat($it, '.mates()')" /></xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="$group" mode="called" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <xsl:template match="collision//trigger[@who = 'other']" mode="do" priority="3">
+    <xsl:apply-templates select="($kinds[ancestor-or-self::*[@class][1]/@class = current()/ancestor::collision/@class or ancestor-or-self::*/@name = current()/ancestor::collision/@object]/ancestor-or-self::*[actions/action[@name = current()/@action]])[1]" mode="function-name"><xsl:with-param name="does" select="@action" /></xsl:apply-templates>
+    <xsl:text>(other);</xsl:text>
+  </xsl:template>
+  <xsl:template match="trigger[not(@object)]" mode="do" priority="2">
     <xsl:param name="it" />
     <xsl:apply-templates select="ancestor::*[self::object or self::group][actions/action[@name = current()/@action]][1]" mode="function-name"><xsl:with-param name="does" select="@action" /></xsl:apply-templates>
     <xsl:value-of select="concat('(', $it, ');')" />
@@ -168,9 +219,33 @@
     </xsl:for-each>
   </xsl:template>
 
-  <!-- if (key === 'KeyA') what it does as it goes down -->
+  <!-- Of two that are down the later one has its say last: the letters go by the
+       alphabet. -->
+  <!-- if (held.has('KeyA') || held.has('ArrowLeft')) what it does while it is down -->
+  <xsl:template match="input" mode="if-down">
+    <xsl:param name="keys" />
+    <xsl:variable name="does" select="*[not(self::button)]" />
+    <xsl:text>  if (</xsl:text>
+    <xsl:for-each select="@button | button">
+      <xsl:if test="position() &gt; 1"> || </xsl:if>
+      <xsl:value-of select="concat($keys, &quot;.has('&quot;)" /><xsl:apply-templates select="." mode="key-code" /><xsl:text>')</xsl:text>
+    </xsl:for-each>
+    <xsl:text>) </xsl:text>
+    <xsl:choose>
+      <xsl:when test="$does[2]">
+        <xsl:text>{&#10;</xsl:text>
+        <xsl:for-each select="$does"><xsl:text>    </xsl:text><xsl:apply-templates select="." mode="do" /><xsl:text>&#10;</xsl:text></xsl:for-each>
+        <xsl:text>  }</xsl:text>
+      </xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="$does" mode="do" /></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>&#10;</xsl:text>
+  </xsl:template>
+
+  <!-- if (key === 'KeyA') what it does as it goes down, or as it is let go -->
   <xsl:template match="input" mode="press">
-    <xsl:variable name="does" select="*[count(. | $pressed) = count($pressed)]" />
+    <xsl:param name="let-go" select="false()" />
+    <xsl:variable name="does" select="*[count(. | $pressed) = count($pressed)] | *[$let-go][not(self::button)]" />
     <xsl:if test="$does">
       <!-- key === 'Space' && player.visible -->
       <xsl:variable name="object" select="//objects//*[self::object or self::member][not($does[2])][@name = $does[self::trigger]/@object]" />
@@ -200,6 +275,10 @@
   <xsl:template name="keys">
     <xsl:if test="$inputs">
       <xsl:text>&#10;// The keys that are down, by where they are on the keyboard.&#10;const held = new Set();&#10;</xsl:text>
+      <xsl:if test="$while-down or $let-go"><xsl:text>// Those of them pressed while the state played now was: only they do something as
+// long as they are down, or when let go.
+const pressedHere = new Set();
+</xsl:text></xsl:if>
       <xsl:choose>
         <xsl:when test="$staged"><xsl:call-template name="keys-by-state" /></xsl:when>
         <xsl:otherwise><xsl:call-template name="keys-of-one" /></xsl:otherwise>
@@ -274,6 +353,26 @@ addEventListener('blur', () => held.forEach(letGo));
         </xsl:for-each>
         <xsl:text>}&#10;</xsl:text>
       </xsl:if>
+      <xsl:variable name="goes-on" select="inputs//input[trigger[count(. | $going-on) = count($going-on)]]" />
+      <xsl:if test="$goes-on">
+        <xsl:text>&#10;// Another key was let go, or another state is played: what the keys still down do.&#10;function </xsl:text>
+        <xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'hold'" /></xsl:apply-templates><xsl:text>() {&#10;</xsl:text>
+        <xsl:apply-templates select="$goes-on" mode="if-down"><xsl:sort select="string-length((@button | button)[1]) != 1" /><xsl:sort select="substring((@button | button)[1], 1, string-length((@button | button)[1]) = 1)" /><xsl:sort select="string-length(substring-before(' space left right up down ', concat(' ', (@button | button)[1], ' ')))" data-type="number" /><xsl:with-param name="keys" select="'held'" /></xsl:apply-templates>
+        <xsl:text>}&#10;</xsl:text>
+      </xsl:if>
+      <xsl:variable name="lasts" select="inputs//input[@on = 'hold']" />
+      <xsl:if test="$lasts">
+        <xsl:text>&#10;// Each frame: what a key does all the while it is down.&#10;function </xsl:text>
+        <xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'while down'" /></xsl:apply-templates><xsl:text>() {&#10;</xsl:text>
+        <xsl:apply-templates select="$lasts" mode="if-down"><xsl:sort select="string-length((@button | button)[1]) != 1" /><xsl:sort select="substring((@button | button)[1], 1, string-length((@button | button)[1]) = 1)" /><xsl:sort select="string-length(substring-before(' space left right up down ', concat(' ', (@button | button)[1], ' ')))" data-type="number" /><xsl:with-param name="keys" select="'pressedHere'" /></xsl:apply-templates>
+        <xsl:text>}&#10;</xsl:text>
+      </xsl:if>
+      <xsl:variable name="ends" select="inputs//input[@on = 'release']" />
+      <xsl:if test="$ends">
+        <xsl:text>&#10;function </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'let go'" /></xsl:apply-templates><xsl:text>(key) {&#10;</xsl:text>
+        <xsl:apply-templates select="$ends" mode="press"><xsl:with-param name="let-go" select="true()" /></xsl:apply-templates>
+        <xsl:text>}&#10;</xsl:text>
+      </xsl:if>
       <xsl:if test="inputs//input/*[count(. | $pressed) = count($pressed)]">
         <xsl:text>&#10;function </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'press'" /></xsl:apply-templates><xsl:text>(key) {&#10;</xsl:text>
         <xsl:apply-templates select="inputs//input" mode="press" />
@@ -287,9 +386,19 @@ function keyChanged(key, down) {
   if (down) held.add(key);
   else held.delete(key);
 </xsl:text>
+    <xsl:if test="$while-down or $let-go"><xsl:text>  if (down) pressedHere.add(key);
+  else </xsl:text><xsl:if test="$let-go">if (</xsl:if>pressedHere.delete(key<xsl:if test="$let-go">)) current().letGo?.(key</xsl:if><xsl:text>);
+</xsl:text></xsl:if>
     <xsl:if test="$held"><xsl:text>  current().steer?.(key);&#10;</xsl:text></xsl:if>
     <xsl:if test="$pressed">
-      <xsl:text>  if (!down) return;&#10;</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$going-on"><xsl:text>  if (!down) {
+    current().hold?.();
+    return;
+  }
+</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>  if (!down) return;&#10;</xsl:text></xsl:otherwise>
+      </xsl:choose>
       <xsl:apply-templates select="$shared" mode="press" />
       <xsl:text>  current().press?.(key);&#10;</xsl:text>
     </xsl:if>
