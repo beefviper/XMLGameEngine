@@ -7,6 +7,8 @@
 <!-- The game said more plainly before it is written: the same game, with what a
      thing takes from around it written out where it is.
 
+     - What takes a piece has all of it (pieces.xsl), and what every scene has is
+       written once (scenes.xsl).
      - A group in a group has all it takes from the outer one: its sprite, its
        place, its columns and rows, its numbers. The rules stay with the group
        they are written in, for they are one function for all it holds.
@@ -23,10 +25,15 @@
     xmlns:exsl="http://exslt.org/common"
     exclude-result-prefixes="exsl">
 
-  <!-- The sizes of the pictures first, for places are worked out from them, and
-       again of what was put together since. -->
+  <xsl:include href="pieces.xsl" />
+  <xsl:include href="scenes.xsl" />
+
+  <!-- The pieces and the scenes first. Then the sizes of the pictures, for places
+       are worked out from them, and again of what was put together since. -->
   <xsl:template match="/">
-    <xsl:variable name="sized"><xsl:apply-templates select="node()" mode="sized" /></xsl:variable>
+    <xsl:variable name="whole"><xsl:apply-templates select="node()" mode="pieces" /></xsl:variable>
+    <xsl:variable name="together"><xsl:apply-templates select="exsl:node-set($whole)/node()" mode="together" /></xsl:variable>
+    <xsl:variable name="sized"><xsl:apply-templates select="exsl:node-set($together)/node()" mode="sized" /></xsl:variable>
     <xsl:variable name="prepared"><xsl:apply-templates select="exsl:node-set($sized)/node()" /></xsl:variable>
     <xsl:apply-templates select="exsl:node-set($prepared)/node()" mode="sized" />
   </xsl:template>

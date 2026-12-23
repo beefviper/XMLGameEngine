@@ -2249,6 +2249,14 @@ namespace xge
 		{
 			if (each.name == scene) { sceneTimers[scene] = each.timers; }
 		}
+		// What its on= conditions wait for can begin again.
+		if (!currentState.empty())
+		{
+			for (const Scene& each : currentState.top().scenes)
+			{
+				if (each.name == scene) { watchMoments(each.conditions, false); }
+			}
+		}
 		relabelAll();
 	}
 

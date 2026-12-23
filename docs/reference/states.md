@@ -208,7 +208,7 @@ A condition runs every frame it holds. **`on="start"`** runs it only the frame i
 - **It starts again** after it has stopped: a new game sets the score back to 0, and the next 10,000 wins another life.
 - **With nothing to test**, `<condition on="start">` runs once as its state (or scene) begins: Cannon Hill places its cannons on each field's ground as it comes in, and Putt Park its ball on each hole's tee. `on="end"` with nothing to test stops the load, since it never ends.
 - **For each one:** when its commands name `self`, it starts and ends for each object on its own, so each ball counts the frame it, not the first, gets past a line.
-- **Watched every frame** while its state is on top, even when an earlier condition is the one that runs; a start or end that comes on such a frame runs on the next frame the list gets to it. A scene's are watched while it is shown, and start afresh when it is entered.
+- **Watched every frame** while its state is on top, even when an earlier condition is the one that runs; a start or end that comes on such a frame runs on the next frame the list gets to it. A scene's are watched while it is shown, and start afresh when it is entered or started again (`<reset scene>`).
 - **In a condition holding conditions**, `on=` is for the whole: a held condition with no `on=` of its own takes its holder's, and runs the first frame both hold.
 - Only a state's or a scene's condition says `on=`. One in an action, a rule, an `<any>` or `<computer>` holds or not as it is looked at, so there `on=` stops the load.
 

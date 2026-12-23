@@ -105,6 +105,23 @@ TEST_CASE("Crates: <undo /> takes back moves one at a time, the count with them"
 	CHECK(cellOf(play, worker) == std::pair{ 3, 3 });
 }
 
+TEST_CASE("Crates: a room shows its own best, when there is one, and still does once it is started again", "[puzzles][crates][scenes]")
+{
+	Played play("descriptions/crates.xml");
+	play.game.setVariable("bests", "room1", 5.0f);
+	play.tap(KeyCode::Num1);
+	play.frames(2);
+	CHECK(inRoom(play, "room1", "bestlabel").lookName() == "shown");
+	play.tap(KeyCode::R);
+	play.frames(2);
+	CHECK(inRoom(play, "room1", "bestlabel").lookName() == "shown");
+
+	for (int i = 0; i < 3; ++i) { play.tap(KeyCode::D); play.frames(2); }
+	REQUIRE(play.get("status").variable.at("room") == 2.0f);
+	play.frames(2);
+	CHECK(inRoom(play, "room2", "bestlabel").lookName() == "none");
+}
+
 TEST_CASE("Crates: every room can be finished, the last one wins the game, a new game forgets the moves and keeps the bests", "[puzzles][crates]")
 {
 	Played play("descriptions/crates.xml");

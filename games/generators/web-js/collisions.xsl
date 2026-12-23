@@ -110,11 +110,7 @@
   <xsl:template match="collision" mode="rule">
     <xsl:param name="it" />
     <xsl:param name="indent" />
-    <xsl:for-each select="*[not(self::condition or self::any)]">
-      <xsl:value-of select="$indent" />
-      <xsl:apply-templates select="." mode="do"><xsl:with-param name="it" select="$it" /></xsl:apply-templates>
-      <xsl:text>&#10;</xsl:text>
-    </xsl:for-each>
+    <xsl:call-template name="commands"><xsl:with-param name="things" select="*[not(self::condition or self::any)]" /><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
   </xsl:template>
 
   <!-- A touch's: only of what it names, only while its conditions hold. -->

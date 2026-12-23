@@ -209,7 +209,7 @@
               <enter way="next" />
             </condition>
             <!-- the best for this room, once there is one -->
-            <condition object="bests" variable="room1" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
+            <condition name="hasbest" object="bests" variable="room1" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
           </conditions>
         </scene>
         <scene name="room2" from="room1">
@@ -257,7 +257,7 @@
               <enter way="next" />
             </condition>
             <!-- the best for this room, once there is one -->
-            <condition object="bests" variable="room2" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
+            <condition name="hasbest" object="bests" variable="room2" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
           </conditions>
         </scene>
         <scene name="room3" from="room1">
@@ -305,7 +305,7 @@
               <enter way="next" />
             </condition>
             <!-- the best for this room, once there is one -->
-            <condition object="bests" variable="room3" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
+            <condition name="hasbest" object="bests" variable="room3" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
           </conditions>
         </scene>
         <scene name="room4" from="room1">
@@ -355,7 +355,7 @@
               <enter way="next" />
             </condition>
             <!-- the best for this room, once there is one -->
-            <condition object="bests" variable="room4" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
+            <condition name="hasbest" object="bests" variable="room4" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
           </conditions>
         </scene>
         <scene name="room5" from="room1">
@@ -405,7 +405,7 @@
               <enter way="next" />
             </condition>
             <!-- the best for this room, once there is one -->
-            <condition object="bests" variable="room5" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
+            <condition name="hasbest" object="bests" variable="room5" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
           </conditions>
         </scene>
         <scene name="room6" from="room1">
@@ -454,7 +454,7 @@
               <push state="over" />
             </condition>
             <!-- the best for this room, once there is one -->
-            <condition object="bests" variable="room6" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
+            <condition name="hasbest" object="bests" variable="room6" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
           </conditions>
         </scene>
       </scenes>

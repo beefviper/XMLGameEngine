@@ -930,6 +930,8 @@ TEST_CASE("Mossworm plays: a beetle zigzags across the patch, eats stones there,
 	for (int f = 0; f < 60 * 10 && !beetle(); ++f) { play.frames(1); }
 	REQUIRE(beetle());
 	const std::string name = beetle()->name.str();
+	// One drawn nearly level would be across before it turned.
+	beetle()->velocity.y = 120.0f;
 
 	// Across, never over the patch's line or off the bottom, then gone at the right.
 	const float lineBottom = play.get("playing.field.line.1").position.y + 16.0f;

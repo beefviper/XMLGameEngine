@@ -10,7 +10,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="input/become[@object] | condition/become[@object] | timer/become[@object] | collision/become | action/become | become/@object | become/@sprite" mode="knows" />
+  <xsl:template match="input/become[@object] | condition/become[@object] | timer/become[@object] | collision/become | action/become | action//condition/become | become/@object | become/@sprite" mode="knows" />
 
   <xsl:template match="become" mode="do">
     <xsl:param name="it" />

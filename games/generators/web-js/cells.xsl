@@ -27,6 +27,9 @@
 
   <xsl:variable name="maps" select="(/game/states/objects | /game/states/state/objects)/map" />
   <xsl:variable name="goes" select="$maps//go" />
+  <xsl:variable name="asks" select="$maps//hop | $maps//shove" />
+  <!-- how a step not made ends -->
+  <xsl:variable name="refused"><xsl:text>return</xsl:text><xsl:if test="$asks"> false</xsl:if><xsl:text>;</xsl:text></xsl:variable>
 
   <!-- A group: its list, and what makes one more in it. -->
   <xsl:template match="group" mode="maker">
@@ -48,26 +51,29 @@
     <xsl:call-template name="camel"><xsl:with-param name="name" select="concat('make ', $who)" /></xsl:call-template>
   </xsl:template>
 
+  <xsl:template match="map/row" mode="row-of-letters">
+    <xsl:param name="indent" select="'    '" />
+    <xsl:value-of select="concat($indent, &quot;'&quot;)" />
+    <xsl:call-template name="quoted"><xsl:with-param name="text" select="string(.)" /><xsl:with-param name="marks" select="&quot;'\&quot;" /></xsl:call-template>
+    <xsl:text>',&#10;</xsl:text>
+  </xsl:template>
+
   <xsl:template match="map" mode="record">
     <xsl:variable name="it"><xsl:apply-templates select="." mode="called" /></xsl:variable>
-    <xsl:text>
-// A map drawn by its rows, a letter a cell: what each letter stands for, and
+    <xsl:text>&#10;</xsl:text>
+    <xsl:if test="generate-id() = generate-id($maps[1])"><xsl:text>// A map drawn by its rows, a letter a cell: what each letter stands for, and
 // the lists of what is in it.
-const </xsl:text><xsl:value-of select="$it" /><xsl:text> = {
+</xsl:text></xsl:if>
+    <xsl:text>const </xsl:text><xsl:value-of select="$it" /><xsl:text> = {
   x: </xsl:text><xsl:apply-templates select="position/x" mode="value" /><xsl:if test="not(position/x)">0</xsl:if>
     <xsl:text>, y: </xsl:text><xsl:apply-templates select="position/y" mode="value" /><xsl:if test="not(position/y)">0</xsl:if>
     <xsl:text>,
   tileWidth: </xsl:text><xsl:apply-templates select="tile/width" mode="value" />
     <xsl:text>, tileHeight: </xsl:text><xsl:apply-templates select="tile/height" mode="value" />
     <xsl:text>,
-  rows: [
-</xsl:text>
-    <xsl:for-each select="row">
-      <xsl:text>    '</xsl:text>
-      <xsl:call-template name="quoted"><xsl:with-param name="text" select="string(.)" /><xsl:with-param name="marks" select="&quot;'\&quot;" /></xsl:call-template>
-      <xsl:text>',&#10;</xsl:text>
-    </xsl:for-each>
-    <xsl:text>  ],
+  rows: [</xsl:text>
+    <xsl:if test="row"><xsl:text>&#10;</xsl:text><xsl:apply-templates select="row" mode="row-of-letters" /><xsl:text>  </xsl:text></xsl:if>
+    <xsl:text>],
   letters: {
 </xsl:text>
     <xsl:for-each select="*[@char]">
@@ -87,6 +93,10 @@ const </xsl:text><xsl:value-of select="$it" /><xsl:text> = {
 // Everything in it as the rows have it.
 function </xsl:text><xsl:apply-templates select="." mode="begin-name" /><xsl:text>() {
 </xsl:text>
+    <!-- each scene has rows of its own -->
+    <xsl:if test="@in">
+      <xsl:value-of select="concat('  ', $it, '.rows = ', $scene-one, '.')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
+    </xsl:if>
     <xsl:for-each select="group"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>.length = 0;&#10;</xsl:text></xsl:for-each>
     <xsl:value-of select="concat('  ', $it, '.rows.forEach((letters, row) =&gt; [...letters].forEach((letter, column) =&gt; {&#10;    const thing = ', $it, '.letters[letter]?.();&#10;    if (thing) putInCell(thing, ', $it, ', column + 1, row + 1);&#10;  }));&#10;')" />
     <xsl:for-each select="object">
@@ -163,7 +173,7 @@ function linksOf(thing, kind) {
 }
 </xsl:text>
       </xsl:if>
-      <xsl:if test="$goes">
+      <xsl:if test="$goes or $asks">
         <xsl:text>
 // How far each way is, across and down.
 const ways = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
@@ -177,6 +187,7 @@ const ways = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
 // only if that took it away.</xsl:text>
         <xsl:if test="$chains"> What follows comes after, each into the cell of the
 // one ahead, so the last one's cell is as good as empty.</xsl:if>
+        <xsl:if test="$asks"> Says whether it was.</xsl:if>
         <xsl:text>
 function takeStep(thing, direction) {
   const { map, column, row } = thing;
@@ -186,10 +197,10 @@ function takeStep(thing, direction) {
         <xsl:choose>
           <xsl:when test="$edges"><xsl:text>{
     thing.atEdge?.(thing, sides[direction]);
-    return;
+    </xsl:text><xsl:value-of select="$refused" /><xsl:text>
   }
 </xsl:text></xsl:when>
-          <xsl:otherwise><xsl:text>return;&#10;</xsl:text></xsl:otherwise>
+          <xsl:otherwise><xsl:value-of select="$refused" /><xsl:text>&#10;</xsl:text></xsl:otherwise>
         </xsl:choose>
         <xsl:choose>
           <xsl:when test="$chains">
@@ -213,11 +224,11 @@ function takeStep(thing, direction) {
     other.touches?.(other, thing, opposite[sides[direction]]);
 </xsl:text>
             <xsl:if test="$frees"><xsl:text>    map.steppingInto = undefined;&#10;</xsl:text></xsl:if>
-            <xsl:text>    if (inCell(map, column, row) !== thing || inTheWay()) return;
+            <xsl:text>    if (inCell(map, column, row) !== thing || inTheWay()) </xsl:text><xsl:value-of select="$refused" /><xsl:text>
   }
 </xsl:text>
           </xsl:when>
-          <xsl:otherwise><xsl:text>  if (inTheWay()) return;&#10;</xsl:text></xsl:otherwise>
+          <xsl:otherwise><xsl:text>  if (inTheWay()) </xsl:text><xsl:value-of select="$refused" /><xsl:text>&#10;</xsl:text></xsl:otherwise>
         </xsl:choose>
         <xsl:text>  putInCell(thing, map, ...next);
 </xsl:text>
@@ -230,7 +241,7 @@ function takeStep(thing, direction) {
   }
 </xsl:text>
           <xsl:if test="$grows">
-            <xsl:text>  if (!thing.growing) return;
+            <xsl:text>  if (!thing.growing) return</xsl:text><xsl:if test="$asks"> true</xsl:if><xsl:text>;
   thing.growing -= 1;
 </xsl:text>
             <xsl:if test="$demo and $chances"><xsl:text>  if (demoPlaying) random(); // one was drawn here as the demo was played&#10;</xsl:text></xsl:if>
@@ -245,8 +256,10 @@ function takeStep(thing, direction) {
 </xsl:text>
           </xsl:if>
         </xsl:if>
+        <xsl:if test="$asks"><xsl:text>  return true;&#10;</xsl:text></xsl:if>
         <xsl:text>}
-
+</xsl:text>
+        <xsl:if test="$goes"><xsl:text>
 // Those that go take a step each time their wait is over.
 function stepAll(seconds) {
   for (const thing of </xsl:text><xsl:if test="$staged">current().</xsl:if><xsl:text>things.flat()) {
@@ -258,7 +271,7 @@ function stepAll(seconds) {
     }
   }
 }
-</xsl:text>
+</xsl:text></xsl:if>
       </xsl:if>
     </xsl:if>
   </xsl:template>
