@@ -17,6 +17,7 @@
       <xsl:when test="boolean(circle) != boolean(../..//sprite/circle)">of what is round and of what is not</xsl:when>
       <xsl:when test="circle and ($kinds | $outer-groups)[collisions/type]/collisions/collision[not(@edge)][@class = current()/../../@class or @object = current()/../../@name or not(@class or @object)]">that is round, met by what is touched by what is drawn</xsl:when>
       <xsl:when test="circle" />
+      <xsl:when test="rectangle" />
       <xsl:when test="../..//sprite[2]/*[string(width) != string(../../sprite[1]/*/width) or string(height) != string(../../sprite[1]/*/height)] or ../..//sprite[not(*/width)]">of looks that are not all as big</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -44,6 +45,10 @@
         <xsl:when test="circle">
           <xsl:variable name="across"><xsl:text>2 * </xsl:text><xsl:apply-templates select="circle/radius" mode="value"><xsl:with-param name="wrap" select="3" /></xsl:apply-templates></xsl:variable>
           <xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /></xsl:call-template><xsl:value-of select="concat(', { ', $across, ', ', $across, ' }')" />
+        </xsl:when>
+        <xsl:when test="rectangle">
+          <xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /></xsl:call-template>
+          <xsl:text>, { </xsl:text><xsl:apply-templates select="rectangle/width" mode="value" /><xsl:text>, </xsl:text><xsl:apply-templates select="rectangle/height" mode="value" /><xsl:text> }</xsl:text>
         </xsl:when>
         <xsl:otherwise><xsl:call-template name="inset"><xsl:with-param name="shape" select="$shape" /></xsl:call-template></xsl:otherwise>
       </xsl:choose>

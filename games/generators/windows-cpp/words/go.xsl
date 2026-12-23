@@ -24,11 +24,20 @@
       <xsl:otherwise>Bottom</xsl:otherwise>
     </xsl:choose>
     <xsl:text>, </xsl:text>
-    <xsl:apply-templates select="." mode="value" />
+    <xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates>
     <xsl:text>);</xsl:text>
   </xsl:template>
 
-  <xsl:template match="go" mode="verb">
+  <xsl:template match="go" mode="verb"><xsl:choose><xsl:when test="$walkers">
+// Goes that way from now on: at once when that is where it came from, else at the
+// first tile where it can.
+inline void go(Thing&amp; walker, Side way, float speed)
+{
+	walker.walk.told = Walk::Told::Go;
+	walker.walk.speed = speed;
+	walker.walk.wish = way;
+}
+</xsl:when><xsl:otherwise>
 // Something that steps from cell to cell by itself once told to: which way, how
 // many seconds from step to step, and how long until the next.
 struct Goer : Thing
@@ -105,5 +114,5 @@ inline Cell stepInto(Goer&amp; goer, const Map&amp; map, Cell cell)
 	}
 	return left;
 }
-</xsl:if></xsl:template>
+</xsl:if></xsl:otherwise></xsl:choose></xsl:template>
 </xsl:stylesheet>

@@ -91,7 +91,11 @@
   <xsl:template match="group" mode="first-look">
     <xsl:param name="thing" />
     <xsl:text>&#9;&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(', $thing, ', ')" />
-    <xsl:call-template name="look"><xsl:with-param name="sprite" select="sprite[1]/@name" /></xsl:call-template><xsl:text>);&#10;</xsl:text>
+    <xsl:choose>
+      <xsl:when test="@looks"><xsl:text>static_cast&lt;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>::Look&gt;(sceneNow - 1)</xsl:text></xsl:when>
+      <xsl:otherwise><xsl:call-template name="look"><xsl:with-param name="sprite" select="sprite[1]/@name" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>);&#10;</xsl:text>
   </xsl:template>
 
   <!-- One of many as it starts, whatever it was. -->
@@ -261,7 +265,7 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
   <xsl:variable name="named-in-rules" select="//collision/@object | //collision/@class" />
   <xsl:variable name="wholes" select="$outer-groups[not(ancestor::group)][collisions or not(group[not(collisions)])][not(.//group/collisions/*) and not((.//group/@name | .//group/@class | .//member/@name) = $named-in-rules)]" />
   <!-- and those that something looks for the nearest of, or is on -->
-  <xsl:variable name="listed" select="$wholes | $outer-groups[@name = $near-by-names or @class = //collision/@unless]" />
+  <xsl:variable name="listed" select="$wholes | $outer-groups[@name = $near-by-names or @class = //collision/@unless or count(. | $whole-triggered) = count($whole-triggered)]" />
   <xsl:template match="group[group]" mode="list"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>Things</xsl:template>
   <xsl:template match="group[group]" mode="loop" priority="2">
     <xsl:param name="indent" />

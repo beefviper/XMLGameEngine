@@ -19,13 +19,21 @@
   <xsl:variable name="holds" select="$buttons[../trigger[@action = ($kinds | $outer-groups)/actions/action[move or count(. | $held-on) = count($held-on)]/@name]]" />
 
   <xsl:template match="states/inputs | state/inputs | input | trigger" mode="knows" />
+  <xsl:template match="trigger/@who" mode="knows" />
+  <xsl:template match="collision//trigger[@who = 'other']" mode="knows" priority="2">
+    <xsl:variable name="rule" select="ancestor::collision[last()]" />
+    <xsl:variable name="met"><xsl:apply-templates select="." mode="the-other" /></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="$met = ''">of whichever it met</xsl:when>
+      <xsl:when test="not(($kinds | $outer-groups)[@class = $rule/@class or @name = $rule/@object or member/@name = $rule/@object]/ancestor-or-self::*/actions/action[@name = current()/@action])">of an action it has not</xsl:when>
+    </xsl:choose>
+  </xsl:template>
   <xsl:template match="trigger" mode="knows" priority="1">
-    <xsl:variable name="action" select="($objects[@name = current()/@object] | $objects[@name = current()/@object]/ancestor::group | $kinds[@name = current()/@object] | ancestor::*[self::object or self::group][1][not(current()/@object)])/actions/action[@name = current()/@action]" />
+    <xsl:variable name="action" select="($objects[@name = current()/@object] | $objects[@name = current()/@object]/ancestor::group | ($kinds | $outer-groups)[@name = current()/@object]/ancestor-or-self::group | $kinds[@name = current()/@object] | ancestor::*[self::object or self::group][1][not(current()/@object)])/actions/action[@name = current()/@action]" />
     <xsl:choose>
       <xsl:when test="not($action)">of an action or an object that is not there</xsl:when>
       <xsl:when test="not(parent::input) and $action[move or thrust or turn or swing or play/@sound = $loops/@name]">of a move that no key holds</xsl:when>
       <xsl:when test="$action/track"><xsl:if test="not(parent::input[@axis])">of a &lt;track /&gt; that no mouse leads</xsl:if></xsl:when>
-      <xsl:when test="$action/*[not(self::move or self::thrust or self::turn or self::swing)] and @object and not($objects/@name = @object)">of a whole group</xsl:when>
       <xsl:when test="$action[move] and ($kinds | $outer-groups)/actions/action[@name = current()/@action][not(move)]">of an action that moves one thing and not another</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -61,8 +69,17 @@
     <xsl:param name="thing" />
     <xsl:variable name="does-of" select="@action" />
     <xsl:variable name="does"><xsl:call-template name="capital"><xsl:with-param name="name" select="@action" /></xsl:call-template></xsl:variable>
+    <!-- what it met does -->
+    <xsl:if test="@who = 'other'">
+      <xsl:variable name="rule" select="ancestor::collision[last()]" />
+      <xsl:variable name="met"><xsl:apply-templates select="." mode="the-other" /></xsl:variable>
+      <xsl:for-each select="($kinds | $outer-groups)[@class = $rule/@class or @name = $rule/@object or member/@name = $rule/@object][1]/ancestor-or-self::*[actions/action/@name = $does-of][1]">
+        <xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template>
+        <xsl:text>(</xsl:text><xsl:if test="self::group"><xsl:value-of select="$met" /></xsl:if><xsl:text>);</xsl:text>
+      </xsl:for-each>
+    </xsl:if>
     <!-- by a rule of its own -->
-    <xsl:for-each select="ancestor::*[self::object or self::group][1][not(current()/@object)]">
+    <xsl:for-each select="ancestor::*[self::object or self::group][1][not(current()/@object or current()/@who = 'other')]">
       <xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template>
       <xsl:text>(</xsl:text><xsl:if test="self::group"><xsl:value-of select="$thing" /></xsl:if><xsl:text>);</xsl:text>
     </xsl:for-each>
@@ -72,7 +89,25 @@
       <xsl:call-template name="by-elapsed"><xsl:with-param name="action" select="(. | ancestor::group)/actions/action[@name = $does-of]" /><xsl:with-param name="says" select="concat(substring(', ', 1, 2 * boolean(self::member)), 'elapsed')" /></xsl:call-template>
       <xsl:text>);</xsl:text>
     </xsl:for-each>
+    <!-- for (Gate* gate : northwestThings) { gateSwing(*gate); } -->
+    <xsl:for-each select="$whole-triggered[@name = current()/@object]">
+      <xsl:variable name="call">
+        <xsl:for-each select="ancestor-or-self::group[actions/action/@name = $does-of][1]"><xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template></xsl:for-each>
+        <xsl:value-of select="concat('(', substring('*', 1, number(boolean(group))))" /><xsl:apply-templates select="." mode="one" />
+        <xsl:call-template name="by-elapsed"><xsl:with-param name="action" select="ancestor-or-self::group/actions/action[@name = $does-of]" /><xsl:with-param name="says" select="', elapsed'" /></xsl:call-template>
+        <xsl:text>);</xsl:text>
+      </xsl:variable>
+      <xsl:choose>
+        <xsl:when test="group or columns or rows"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="end" select="' { '" /></xsl:apply-templates><xsl:value-of select="concat($call, ' }')" /></xsl:when>
+        <xsl:otherwise>
+          <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+          <xsl:for-each select="member"><xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if><xsl:value-of select="substring-before($call, concat('(', $one))" />(<xsl:apply-templates select="." mode="field" /><xsl:value-of select="substring-after($call, concat('(', $one))" /></xsl:for-each>
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:for-each>
   </xsl:template>
+  <!-- the groups all of which are told to at once -->
+  <xsl:variable name="whole-triggered" select="($kinds | $outer-groups)[self::group][@name = //trigger[not(@action = ($kinds | $outer-groups)/actions/action[move or count(. | $held-on) = count($held-on)]/@name)]/@object]" />
 
   <!-- steerY(paddle1, held(1, Key::W), held(1, Key::S)); for each thing whose
        actions keys hold -->

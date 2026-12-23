@@ -375,6 +375,7 @@ set(windows_cpp_games
 	games/descriptions/pinball
 	games/descriptions/puttpark
 	games/descriptions/rockfall
+	games/descriptions/sapper
 	games/descriptions/skyshield
 	games/descriptions/snake
 	games/descriptions/sparring
@@ -385,16 +386,22 @@ set(windows_cpp_games
 	games/descriptions/threekeys
 	games/descriptions/volley
 	games/descriptions/volley_min
+	games/descriptions/wicket
+	xge/tests/written/bubbles
 	xge/tests/written/cells
 	xge/tests/written/crossways
 	xge/tests/written/drift
 	xge/tests/written/geese
 	xge/tests/written/hose
 	xge/tests/written/hounds
+	xge/tests/written/jingles
+	xge/tests/written/kettles
 	xge/tests/written/marbles
+	xge/tests/written/marmots
 	xge/tests/written/owls
 	xge/tests/written/rearranged
 	xge/tests/written/screens
+	xge/tests/written/skiff
 	xge/tests/written/tiers)
 
 set(web_js_games

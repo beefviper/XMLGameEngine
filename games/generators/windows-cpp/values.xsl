@@ -97,6 +97,7 @@
     <xsl:choose>
       <xsl:when test="count(. | $asked) = count($asked)">yes</xsl:when>
       <xsl:when test="not($changes or $read[self::self]) or $same[* or contains(., '.') or string(number(.)) = 'NaN'] or $changes[.//*[not(self::self or self::smallest or self::largest or self::add or self::subtract or self::multiply or self::value)] or .//*[not(*)][string(number(.)) != 'NaN' and contains(., '.')] or (string(number(.)) != 'NaN' and contains(., '.'))]
+          or $names[key('lead', concat(., '.', $name))] or $owner//*[count(. | key('lead', $name)) = count(key('lead', $name))]
           or $read[not(self::value[ancestor::set[1][not(.//*[not(self::self or self::smallest or self::largest or self::add or self::subtract or self::multiply or self::value)])]] or self::number[parent::text] or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::inc or self::dec or self::set or self::self[parent::inc or parent::dec or parent::set])]" />
       <xsl:otherwise>
         <!-- the others it is changed by, and those changed by it -->
@@ -142,6 +143,7 @@
   <xsl:template name="count-named">
     <xsl:param name="name" />
     <xsl:param name="asked" select="/.." />
+    <xsl:if test="$limits[@name = $name]">yes</xsl:if>
     <xsl:if test="key('scene-number', $name)"><xsl:call-template name="scene-count"><xsl:with-param name="name" select="$name" /><xsl:with-param name="asked" select="$asked" /></xsl:call-template></xsl:if>
     <xsl:for-each select="$objects[@name = substring-before($name, '.')]">
       <xsl:apply-templates select="(. | parent::group)/variables/variable[@name = substring-after($name, '.')]" mode="is-count"><xsl:with-param name="asked" select="$asked" /></xsl:apply-templates>

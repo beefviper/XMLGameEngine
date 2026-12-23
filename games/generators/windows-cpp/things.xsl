@@ -46,8 +46,9 @@
     </xsl:choose>
   </xsl:template>
 
-  <!-- whole ones that only counts are weighed against -->
-  <xsl:variable name="limits" select="/game/variables/variable[not(*)][string(number(.)) != 'NaN'][not(contains(., '.'))][key('leaf', @name)][not(key('leaf', @name)[not((self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal) and parent::condition/@variable)])]" />
+  <xsl:key name="named-variable" match="variable" use="@name" />
+  <!-- whole ones that things are only counted by, or weighed against -->
+  <xsl:variable name="limits" select="/game/variables/variable[not(*)][string(number(.)) != 'NaN'][not(contains(., '.'))][key('leaf', @name)][not(key('leaf', @name)[not((self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal) and parent::condition/@variable or (self::inc or self::dec or self::set) and key('named-variable', concat(substring-after(@variable, '.'), substring(@variable, 1, 200 * not(contains(@variable, '.')))))[not(* or contains(., '.'))] and not(ancestor::action[count(. | $going-on) = count($going-on)]))])][not(key('lead', @name))]" />
 
   <!-- constexpr float margin = 30; -->
   <xsl:template match="game/variables/variable" mode="constant">
@@ -219,7 +220,7 @@
       <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
     <xsl:if test="sprite/bitmap/@scene or $again-here and not($bare) and sprite/animation and not(sprite[2])"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates></xsl:if>
-    <xsl:if test="sprite | parent::group/sprite"><xsl:apply-templates select="self::*[not(pivot)]" mode="put-in-place" /><xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$field" /></xsl:call-template></xsl:if>
+    <xsl:if test="sprite | parent::group/sprite"><xsl:apply-templates select="self::*[not(pivot)]" mode="put-in-place" /><xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$field" /><xsl:with-param name="bare" select="$bare" /></xsl:call-template></xsl:if>
     <xsl:if test="(sprite | parent::group/sprite) and (velocity | parent::group/velocity or acceleration | ancestor::group/acceleration or ($whole or $again-here) and (count(. | $held-things) = count($held-things) or (. | ancestor::group)/*[self::actions or self::timers or self::collisions]//*[self::move or self::chase or self::hop or self::go or self::bounce or self::knock or self::thrust or self::follow or self::reset[not(@*)]] or //*[starts-with(@variable, concat(current()/@name, '.velocity'))]))">
       <xsl:apply-templates select="." mode="speed-again" />
       <xsl:call-template name="let-go-again"><xsl:with-param name="thing" select="$field" /></xsl:call-template>
