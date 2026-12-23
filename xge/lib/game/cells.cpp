@@ -753,18 +753,24 @@ namespace xge
 		return piece.groupName.empty() ? piece.name : piece.groupName;
 	}
 
-	std::vector<std::pair<int, int>> besideCells(bool hex, bool straight)
+	std::span<const std::pair<int, int>> besideCells(bool hex, bool straight)
 	{
-		if (hex) { return { { 0, -1 }, { 1, -1 }, { -1, 0 }, { 1, 0 }, { -1, 1 }, { 0, 1 } }; }
-		if (straight) { return { { 0, -1 }, { -1, 0 }, { 1, 0 }, { 0, 1 } }; }
-		return { { -1, -1 }, { 0, -1 }, { 1, -1 }, { -1, 0 }, { 1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 } };
+		using Step = std::pair<int, int>;
+		static constexpr std::array six{ Step{ 0, -1 }, Step{ 1, -1 }, Step{ -1, 0 }, Step{ 1, 0 }, Step{ -1, 1 }, Step{ 0, 1 } };
+		static constexpr std::array four{ Step{ 0, -1 }, Step{ -1, 0 }, Step{ 1, 0 }, Step{ 0, 1 } };
+		static constexpr std::array eight{ Step{ -1, -1 }, Step{ 0, -1 }, Step{ 1, -1 }, Step{ -1, 0 }, Step{ 1, 0 }, Step{ -1, 1 }, Step{ 0, 1 }, Step{ 1, 1 } };
+		if (hex) { return six; }
+		if (straight) { return four; }
+		return eight;
 	}
 
-	std::vector<std::pair<int, int>> lineWays(bool hex, bool straight)
+	std::span<const std::pair<int, int>> lineWays(bool hex, bool straight)
 	{
-		if (hex) { return { { 1, 0 }, { 0, 1 }, { -1, 1 } }; }
-		if (straight) { return { { 1, 0 }, { 0, 1 } }; }
-		return { { 1, 0 }, { 0, 1 }, { 1, 1 }, { -1, 1 } };
+		using Step = std::pair<int, int>;
+		static constexpr std::array onHexes{ Step{ 1, 0 }, Step{ 0, 1 }, Step{ -1, 1 } };
+		static constexpr std::array onSquares{ Step{ 1, 0 }, Step{ 0, 1 }, Step{ 1, 1 }, Step{ -1, 1 } };
+		if (hex) { return onHexes; }
+		return std::span(onSquares).first(straight ? 2 : 4);
 	}
 
 	std::vector<Object*> CellMaps::connected(const Object::CellCheck& check, Name map, int columns, int rows, bool hex)
@@ -801,7 +807,7 @@ namespace xge
 				queue.push_back({ column, row });
 			}
 		}
-		const std::vector<std::pair<int, int>> beside = besideCells(hex, true);
+		const std::span<const std::pair<int, int>> beside = besideCells(hex, true);
 		for (std::size_t next = 0; next < queue.size(); ++next)
 		{
 			const auto [column, row] = queue[next];
@@ -856,7 +862,7 @@ namespace xge
 			};
 
 			std::vector<Object*> found;
-			const std::vector<std::pair<int, int>> ways = lineWays(place.hex, check.straight);
+			const std::span<const std::pair<int, int>> ways = lineWays(place.hex, check.straight);
 			for (int row = 1; row <= rows; ++row)
 			{
 				for (int column = 1; column <= columns; ++column)
@@ -1114,7 +1120,8 @@ namespace xge
 		const int column = whole(game.place(piece).column);
 		const int row = whole(game.place(piece).row);
 		const Object::MapPlace& map = game.mapOf(piece);
-		const auto holder = [&](std::pair<int, int> cell) { return cellHolder(map.name, cell.first, cell.second, { &piece }); };
+		const std::vector<Object*> itself{ &piece };
+		const auto holder = [&](std::pair<int, int> cell) { return cellHolder(map.name, cell.first, cell.second, itself); };
 		for (const Object::PieceMove& move : set->moves)
 		{
 			if (move.fly)
@@ -1264,27 +1271,28 @@ namespace xge
 
 	void CellMaps::countCovered()
 	{
-		// Where each piece stands: its map's corner and tile, and its cell,
-		// so a map laid in the same place finds it.
-		using Spot = std::array<int, 6>;
 		const auto spotOf = [&](const Object& object)
 		{
 			const Object::MapPlace& map = game.mapOf(object);
 			return Spot{ whole(map.origin.x), whole(map.origin.y), whole(map.tile.x), whole(map.tile.y), whole(game.place(object).column), whole(game.place(object).row) };
 		};
-		std::map<Spot, float> pieces;
+		pieceSpots.clear();
 		for (Object& piece : game.getCurrentObjects())
 		{
 			if (!piece.exists || !piece.onCells || game.pieceMoves(piece).sets.empty() || !game.isShown(piece)) { continue; }
-			pieces[spotOf(piece)] += 1.0f;
+			pieceSpots.push_back(spotOf(piece));
 		}
+		std::sort(pieceSpots.begin(), pieceSpots.end());
 		for (Object& object : game.getCurrentObjects())
 		{
 			Object::Cells* cells = game.parts().cells.find(object.id);
 			if (!cells) { continue; }
-			const auto found = object.onCells ? pieces.find(spotOf(object)) : pieces.end();
+			cells->place.covered = 0.0f;
+			if (!object.onCells) { continue; }
+			const auto [first, last] = std::equal_range(pieceSpots.begin(), pieceSpots.end(), spotOf(object));
+			if (first == last) { continue; }
 			const bool itself = object.exists && game.isShown(object) && !game.pieceMoves(object).sets.empty();
-			cells->place.covered = found == pieces.end() ? 0.0f : found->second - (itself ? 1.0f : 0.0f);
+			cells->place.covered = static_cast<float>(last - first) - (itself ? 1.0f : 0.0f);
 		}
 	}
 
@@ -1333,6 +1341,7 @@ namespace xge
 			can = true;
 			return trapped;
 		}
+		std::vector<Object*> line;
 		for (const Object::Flank& flank : set->flanks)
 		{
 			for (int dy = -1; dy <= 1; ++dy)
@@ -1341,7 +1350,7 @@ namespace xge
 				{
 					if ((dx == 0 && dy == 0) || (flank.straight && dx != 0 && dy != 0)) { continue; }
 					// A line of the flank's class, then one of its own.
-					std::vector<Object*> line;
+					line.clear();
 					for (int c = column + dx, r = row + dy; onMap(c, r); c += dx, r += dy)
 					{
 						Object* there = cellHolder(game.mapOf(kind).name, c, r, {});
@@ -2046,8 +2055,9 @@ namespace xge
 		if (!piece.onCells || !place.any()) { return found; }
 
 		// The cells, in reading order.
-		const std::vector<std::pair<int, int>> offsets = place.where == CellPlace::Where::Here
-			? std::vector<std::pair<int, int>>{ { 0, 0 } }
+		static constexpr std::array<std::pair<int, int>, 1> itsOwn{};
+		const std::span<const std::pair<int, int>> offsets = place.where == CellPlace::Where::Here
+			? std::span<const std::pair<int, int>>(itsOwn)
 			: besideCells(game.mapOf(piece).hex, place.straight);
 
 		const auto sameLayout = [&](const Object& other)

@@ -118,6 +118,7 @@ set(ENGINE_HEADERS
 	"xge/lib/game/words.h"
 	"xge/lib/game/think.h"
 	"xge/lib/game/cells.h"
+	"xge/lib/game/few.h"
 	"xge/lib/game/holders.h"
 	"xge/lib/game/undo.h"
 	"xge/lib/game/players.h"

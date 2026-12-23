@@ -191,11 +191,19 @@ namespace xge
 			// as many apart as there are items.
 			if (std::all_of(group.begin(), group.end(), [&](std::size_t i) { return of[i].size() == 1; }))
 			{
-				std::vector<float> run;
-				for (const std::size_t i : group) { run.push_back(of[i].front()); }
-				std::sort(run.begin(), run.end());
-				if (std::adjacent_find(run.begin(), run.end()) != run.end()) { return false; }
-				if (!growing && run.back() - run.front() != static_cast<float>(n - 1)) { return false; }
+				float lowest = of[group.front()].front();
+				float highest = lowest;
+				for (std::size_t i = 0; i < n; ++i)
+				{
+					const float value = of[group[i]].front();
+					for (std::size_t before = 0; before < i; ++before)
+					{
+						if (of[group[before]].front() == value) { return false; }
+					}
+					lowest = std::min(lowest, value);
+					highest = std::max(highest, value);
+				}
+				if (!growing && highest - lowest != static_cast<float>(n - 1)) { return false; }
 				continue;
 			}
 			if (growing) { continue; }
