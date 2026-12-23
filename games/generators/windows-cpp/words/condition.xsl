@@ -157,7 +157,7 @@
     <xsl:param name="commands" />
     <xsl:param name="thing" />
     <xsl:param name="indent" />
-    <xsl:variable name="refusable"><xsl:if test="$commands[2]/ancestor::*[self::action or self::timer]"><xsl:apply-templates select="$commands[1]" mode="refusable"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:if></xsl:variable>
+    <xsl:variable name="refusable"><xsl:if test="$commands[2]/ancestor::*[self::action or self::timer or self::then]"><xsl:apply-templates select="$commands[1]" mode="refusable"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:if></xsl:variable>
     <xsl:choose>
       <xsl:when test="not($commands)" />
       <!-- in a timer: what is in it is done if it holds, and then what comes after it -->

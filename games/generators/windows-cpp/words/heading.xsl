@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- heading.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- <heading>: degrees clockwise from straight up that a thing is turned, and drawn
+     so. Its size is that of the square its picture turns in. -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:variable name="headings" select="$kinds/heading | $outer-groups/heading | $kinds/member/heading" />
+
+  <xsl:template match="object/heading | group/heading | member/heading" mode="knows">
+    <xsl:choose>
+      <xsl:when test="@*">that follows something</xsl:when>
+      <xsl:when test="../sprite[not(bitmap or animation)] or ../member/sprite[not(bitmap or animation)]">of what is no picture</xsl:when>
+      <xsl:when test="$pixels and (.. | ../ancestor::group)/collisions">of what is touched where it is drawn</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- tank.heading = 90; as it starts -->
+  <xsl:template name="heading-again">
+    <xsl:param name="thing" />
+    <xsl:param name="indent" select="'&#9;&#9;'" />
+    <xsl:for-each select="(heading | ancestor::group/heading)[last()]">
+      <xsl:value-of select="concat($indent, $thing, '.heading = ')" /><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates><xsl:text>;&#10;</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
+  <!-- after it shows a picture -->
+  <xsl:template name="in-its-square">
+    <xsl:param name="thing" />
+    <xsl:param name="indent" />
+    <xsl:if test="ancestor::*/heading"><xsl:value-of select="concat($indent, $thing, '.size = turned(', $thing, '.size);&#10;')" /></xsl:if>
+  </xsl:template>
+
+  <xsl:template match="heading" mode="verb">
+// The way straight on for something turned so many degrees.
+inline sf::Vector2f ahead(float heading)
+{
+	const float angle = heading * std::numbers::pi_v&lt;float&gt; / 180;
+	return { std::sin(angle), -std::cos(angle) };
+}
+
+// The square a picture of that size turns in.
+inline sf::Vector2f turned(sf::Vector2f size)
+{
+	const float side = std::ceil(std::hypot(size.x, size.y));
+	return { side, side };
+}
+</xsl:template>
+</xsl:stylesheet>

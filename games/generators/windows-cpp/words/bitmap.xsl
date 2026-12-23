@@ -13,14 +13,15 @@
 
   <xsl:template match="game/pictures | pictures/bitmap | pictures/bitmap/@name | sprite/bitmap | bitmap/@from | bitmap/@style
       | bitmap/row | bitmap/scale | bitmap/color/@char | bitmap/flip | bitmap/width | bitmap/height | style/scale | style/color/@char" mode="knows" />
+  <xsl:template match="bitmap/@scene | look | look/@name | look/bitmap" mode="knows" />
   <xsl:template match="sprite/bitmap" mode="knows" priority="1">
     <xsl:if test="../../sprite/text">beside words among its looks</xsl:if>
   </xsl:template>
 
   <xsl:key name="picture" match="pictures/bitmap" use="@name" />
   <!-- looks that change a picture the same way are one -->
-  <xsl:key name="picture-made" match="objects//sprite/bitmap" use="concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char)" />
-  <xsl:variable name="bitmaps" select="//objects//sprite/bitmap | $animated/frame/bitmap" />
+  <xsl:key name="picture-made" match="objects//sprite/bitmap[not(@scene)] | look/bitmap" use="concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char)" />
+  <xsl:variable name="bitmaps" select="//objects//sprite/bitmap[not(@scene)] | $scenes/scene/look/bitmap | $animated/frame/bitmap" />
   <xsl:variable name="made-pictures" select="$bitmaps[not(@from) or @style or row or scale or color or flip][generate-id() = generate-id(key('picture-made', concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1]) or parent::frame]" />
   <xsl:variable name="flips" select="$made-pictures/flip | pictures/bitmap/flip" />
 
@@ -28,13 +29,16 @@
   <xsl:template match="pictures/bitmap" mode="called">
     <xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' picture')" /></xsl:call-template>
   </xsl:template>
-  <xsl:template match="sprite/bitmap" mode="called">
+  <!-- *wave().raiders: another in each scene (../prepare.xsl) -->
+  <xsl:template match="bitmap[@scene]" mode="called" priority="2"><xsl:text>*</xsl:text><xsl:apply-templates select="$scenes" mode="scene-one" /><xsl:text>().</xsl:text><xsl:call-template name="scene-look-name"><xsl:with-param name="name" select="@scene" /></xsl:call-template></xsl:template>
+  <xsl:template match="sprite/bitmap | look/bitmap" mode="called">
     <xsl:choose>
       <xsl:when test="@from and not(@style or row or scale or color or flip)"><xsl:apply-templates select="key('picture', @from)" mode="called" /></xsl:when>
       <xsl:otherwise>
         <xsl:for-each select="key('picture-made', concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1]">
           <xsl:variable name="name">
             <xsl:value-of select="ancestor::*[self::object or self::member or self::group][1]/@name" />
+            <xsl:if test="parent::look"><xsl:value-of select="concat(../@name, ' ', ancestor::scene/@name)" /></xsl:if>
             <xsl:if test="ancestor::member[not(@name)]"><xsl:value-of select="concat(ancestor::group[1]/@name, count(ancestor::member/preceding-sibling::member) + 1)" /></xsl:if>
             <xsl:if test="../../sprite[2]"><xsl:value-of select="concat(' ', ../@name)" /></xsl:if>
           </xsl:variable>
@@ -72,7 +76,7 @@
   <!-- What a look leaves out is as in the picture it is from, and what neither
        says as in a style. -->
   <xsl:template match="bitmap" mode="constant">
-    <xsl:variable name="from" select="self::*[parent::sprite or parent::frame]/@from" />
+    <xsl:variable name="from" select="self::*[parent::sprite or parent::frame or parent::look]/@from" />
     <xsl:variable name="picture" select="key('picture', $from)" />
     <xsl:variable name="style" select="/game/styles/style[@name = current()/@style]" />
     <xsl:variable name="its-style" select="/game/styles/style[@name = $picture/@style]" />
@@ -132,6 +136,7 @@
     <xsl:param name="thing" />
     <xsl:param name="indent" select="'&#9;&#9;'" />
     <xsl:value-of select="concat($indent, 'show(', $thing, ', ')" /><xsl:apply-templates select="bitmap" mode="called" /><xsl:text>);&#10;</xsl:text>
+    <xsl:call-template name="in-its-square"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
   </xsl:template>
 
   <!-- in verbs.h, before the things that show them -->

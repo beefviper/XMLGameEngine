@@ -44,7 +44,7 @@
     <xsl:if test="$kinds[self::group][not(columns or rows)]/@name = $near-by-names"><xsl:text>#include &lt;initializer_list&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touch-rules or $states//timer/after"><xsl:text>#include &lt;limits&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$bitmaps"><xsl:text>#include &lt;map&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="//sine | //cosine | //deflect"><xsl:text>#include &lt;numbers&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="//sine | //cosine | //deflect | $headings"><xsl:text>#include &lt;numbers&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touches"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$pixels"><xsl:text>#include &lt;span&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//text or $bitmaps"><xsl:text>#include &lt;string&gt;&#10;</xsl:text></xsl:if>
@@ -82,6 +82,8 @@ struct Thing
     <xsl:if test="$rounds">&#9;bool round = false;&#10;</xsl:if>
     <xsl:if test="$bitmaps">&#9;const Picture* picture = nullptr; // drawn as that when it has one&#10;</xsl:if>
     <xsl:if test="$moving-looks">&#9;const Animation* animation = nullptr; // going through its pictures when it has one&#10;&#9;std::size_t at = 0; // which of them, and for how long&#10;&#9;float shownFor = 0;&#10;</xsl:if>
+    <xsl:if test="$secret">&#9;bool hidden = false; // in the game, though not drawn&#10;</xsl:if>
+    <xsl:if test="$headings">&#9;float heading = 0; // turned so many degrees clockwise, and drawn so&#10;</xsl:if>
     <xsl:if test="$untouched">&#9;bool touchable = true;&#10;</xsl:if>
     <xsl:if test="//drag">&#9;float drag = 0; // the seconds it takes to lose half its speed&#10;</xsl:if>
     <xsl:if test="//knock">&#9;float mass = 0; // none: as heavy as can be&#10;</xsl:if>
@@ -113,7 +115,8 @@ void add(List&amp; list, Groups&amp;... groups)
 constexpr float slack = 0.0001f;
 </xsl:text>
     </xsl:if>
-    <xsl:apply-templates select="$words" mode="verb"><xsl:sort select="name()" /></xsl:apply-templates>
+    <!-- by name, but ways first: others go along them -->
+    <xsl:apply-templates select="$words" mode="verb"><xsl:sort select="number(not(self::heading))" data-type="number" /><xsl:sort select="name()" /></xsl:apply-templates>
   </xsl:template>
 
   <xsl:template name="header-file">
@@ -219,6 +222,8 @@ constexpr float slack = 0.0001f;
     </xsl:for-each>
     <xsl:call-template name="remaining-names" />
     <xsl:call-template name="become-names" />
+    <xsl:call-template name="reveal-names" />
+    <xsl:call-template name="ending-names" />
     <xsl:if test="$written">&#9;&#9;void writeNumbers();&#10;</xsl:if>
     <xsl:call-template name="play-name" />
     <xsl:text>&#10;</xsl:text>
@@ -296,7 +301,7 @@ constexpr float slack = 0.0001f;
     <xsl:apply-templates select="$kinds[sprite][self::object or columns or rows] | $kinds[not(columns or rows)]/member" mode="create" />
     <xsl:if test="not($new-game)"><xsl:apply-templates select="$groups-restarted[descendant-or-self::group[count(. | $grids-started) = count($grids-started)]]" mode="new-game" /></xsl:if>
     <xsl:if test="($screens or $grids) and not($maps or $copied)"><xsl:text>&#10;</xsl:text><xsl:call-template name="fill-wholes" /><xsl:call-template name="fill-lists" /></xsl:if>
-    <xsl:if test="($maps or $copied) and $wholes"><xsl:text>&#10;</xsl:text><xsl:call-template name="fill-wholes" /></xsl:if>
+    <xsl:if test="($maps or $copied) and $wholes[not(.//group/@copies)]"><xsl:text>&#10;</xsl:text><xsl:call-template name="fill-wholes" /></xsl:if>
     <xsl:if test="($maps or $copied) and not($new-game)">
       <xsl:for-each select="$maps"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="start" /></xsl:for-each>
       <xsl:text>&#9;&#9;listThings();&#10;</xsl:text>
@@ -319,7 +324,7 @@ constexpr float slack = 0.0001f;
       <xsl:if test="$kept">; what is kept stays as it is</xsl:if>
       <xsl:text>.&#10;&#9;void Game::newGame()&#10;&#9;{&#10;</xsl:text>
       <xsl:apply-templates select="($again | $groups-again)[not(ancestor-or-self::*/@in)]" mode="new-game" />
-      <xsl:for-each select="$cleared[not(@in)]"><xsl:text>&#9;&#9;despawn</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
+      <xsl:for-each select="$cleared[not(ancestor-or-self::*/@in)]"><xsl:text>&#9;&#9;despawn</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
       <xsl:for-each select="$scenes"><xsl:text>&#9;&#9;enter</xsl:text><xsl:apply-templates select="." mode="scene-title" /><xsl:text>(1);&#10;</xsl:text></xsl:for-each>
       <xsl:for-each select="$maps"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="start" /></xsl:for-each>
       <xsl:if test="$maps or $copied">&#9;&#9;listThings();&#10;</xsl:if>
@@ -343,6 +348,8 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="scene-functions" />
     <xsl:call-template name="map-functions" />
     <xsl:call-template name="become-functions" />
+    <xsl:call-template name="reveal-functions" />
+    <xsl:call-template name="ending-functions" />
     <xsl:call-template name="write-numbers" />
     <xsl:call-template name="things-function" />
     <xsl:call-template name="play-function" />
@@ -476,6 +483,7 @@ constexpr float slack = 0.0001f;
 #include &lt;algorithm&gt;
 </xsl:text>
     <xsl:if test="$pads">#include &lt;array&gt;&#10;</xsl:if>
+    <xsl:if test="$headings">#include &lt;cmath&gt;&#10;</xsl:if>
     <xsl:if test="$beside">#include &lt;filesystem&gt;&#10;</xsl:if>
     <xsl:if test="$kept">#include &lt;fstream&gt;&#10;</xsl:if>
     <xsl:if test="$bitmaps">#include &lt;map&gt;&#10;</xsl:if>
@@ -580,7 +588,7 @@ int main(int, char* argv[])
     <xsl:text>);
 		for (const Thing* thing : game.things</xsl:text><xsl:if test="$screens">()</xsl:if><xsl:text>)
 		{
-			if (thing->visible) { draw(window, *thing); }
+			if (thing->visible</xsl:text><xsl:if test="$secret"> &amp;&amp; !thing->hidden</xsl:if><xsl:text>) { draw(window, *thing); }
 		}
 		window.display();
 	}
@@ -627,8 +635,17 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
       <xsl:text>	if (thing.picture)
 	{
 		sf::Sprite sprite(painted(*thing.picture));
-		sprite.setPosition(thing.position);
-		sprite.setScale({ thing.picture->scale, thing.picture->scale });
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$headings">
+          <xsl:text>		sprite.setOrigin(sprite.getLocalBounds().size / 2.0f);
+		sprite.setPosition(thing.position + thing.size / 2.0f);
+		sprite.setRotation(sf::degrees(std::round(thing.heading)));
+</xsl:text>
+        </xsl:when>
+        <xsl:otherwise>&#9;&#9;sprite.setPosition(thing.position);&#10;</xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>		sprite.setScale({ thing.picture->scale, thing.picture->scale });
 		window.draw(sprite);
 		return;
 	}

@@ -15,7 +15,7 @@
     <xsl:choose>
       <xsl:when test="not($copied/@name = @object)">of what is no piece of this screen</xsl:when>
       <xsl:when test="not(ancestor::*[self::object or self::group])">by nothing</xsl:when>
-      <xsl:when test="ancestor::*[self::object or self::group][1][heading] or ancestor::*[self::object or self::group][1]//aim">by what turns or aims</xsl:when>
+      <xsl:when test="ancestor::*[self::object or self::group][1]//aim">by what aims</xsl:when>
     </xsl:choose>
   </xsl:template>
 
@@ -28,11 +28,12 @@
     <xsl:text>{ </xsl:text><xsl:value-of select="($way = 'right') - ($way = 'left')" /><xsl:text>, </xsl:text><xsl:value-of select="($way = 'down') - ($way = 'up')" /><xsl:text> }</xsl:text>
   </xsl:template>
 
-  <!-- fire(makeEmber(), imp, { 0, 1 }), true when one left -->
+  <!-- fire(makeEmber(), imp, { 0, 1 }), fireAhead(makeShell(), tank): true when one left -->
   <xsl:template match="fire" mode="refusable">
     <xsl:param name="thing" />
-    <xsl:text>fire(make</xsl:text><xsl:apply-templates select="$copied[@name = current()/@object]" mode="title" /><xsl:value-of select="concat('(), ', $thing)" />
-    <xsl:for-each select="ancestor::*[self::object or self::group][1]/facing"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="way" /></xsl:for-each>
+    <xsl:variable name="ahead" select="ancestor::*[self::object or self::group][1]/ancestor-or-self::*/heading" />
+    <xsl:text>fire</xsl:text><xsl:if test="$ahead">Ahead</xsl:if><xsl:text>(make</xsl:text><xsl:apply-templates select="$copied[@name = current()/@object]" mode="title" /><xsl:value-of select="concat('(), ', $thing)" />
+    <xsl:for-each select="ancestor::*[self::object or self::group][1]/facing[not($ahead)]"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="way" /></xsl:for-each>
     <xsl:text>)</xsl:text>
   </xsl:template>
   <xsl:template match="fire" mode="statement">
@@ -41,8 +42,21 @@
   </xsl:template>
 
   <xsl:template match="fire" mode="verb">
-    <xsl:variable name="facing" select="//fire[ancestor::*[self::object or self::group][1]/facing]" />
-    <xsl:if test="count(//fire) &gt; count($facing)">
+    <xsl:variable name="ahead" select="//fire[ancestor::*[self::object or self::group][1]/ancestor-or-self::*/heading]" />
+    <xsl:variable name="facing" select="//fire[count(. | $ahead) != count($ahead)][ancestor::*[self::object or self::group][1]/facing]" />
+    <xsl:if test="$ahead">
+// Off from the thing's nose, the way it is turned, as fast as the shot goes; false
+// when there is none to send.
+inline bool fireAhead(Thing* shot, const Thing&amp; from)
+{
+	if (!shot) { return false; }
+	const sf::Vector2f way = ahead(from.heading);
+	shot->position = from.position + (from.size - shot->size) / 2.0f + way * (std::max(from.size.x, from.size.y) / 2);
+	shot->velocity = way * std::hypot(shot->velocity.x, shot->velocity.y);
+	return true;
+}
+</xsl:if>
+    <xsl:if test="count(//fire) &gt; count($facing | $ahead)">
 // Off from the middle of the thing's top; false when there is none to send.
 inline bool fire(Thing* shot, const Thing&amp; from)
 {

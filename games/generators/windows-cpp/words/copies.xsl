@@ -17,9 +17,9 @@
   <xsl:template match="group/@copies" mode="knows">
     <xsl:if test=". != 'any' and string(number(.)) = 'NaN'">as many as a name says</xsl:if>
   </xsl:template>
+  <xsl:template match="group/@alike" mode="knows" />
   <xsl:template match="group[@copies]" mode="knows" priority="2">
     <xsl:choose>
-      <xsl:when test="parent::group">of several that are made one by one</xsl:when>
       <xsl:when test="sprite/text">words that come and go</xsl:when>
       <xsl:when test="actions/action/move">that a key moves</xsl:when>
       <xsl:when test="not(sprite)">that nobody sees</xsl:when>
@@ -53,7 +53,7 @@
   </xsl:template>
 
   <!-- those that a rule, a new game or another scene takes away all at once -->
-  <xsl:variable name="cleared" select="$copied[$new-game or @name = (//despawn | //reset)/@object]" />
+  <xsl:variable name="cleared" select="$copied[$new-game or ancestor-or-self::group/@name = (//despawn | //reset)/@object]" />
 
   <xsl:template name="copy-names">
     <xsl:for-each select="$copied"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>* make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
@@ -90,7 +90,7 @@
     </xsl:choose>
     <xsl:apply-templates select="." mode="weights"><xsl:with-param name="thing" select="$one" /></xsl:apply-templates>
     <xsl:if test="$pixels-or-boxes and (. | ancestor::group)/collisions/type"><xsl:value-of select="concat('&#9;&#9;', $one, '.byPixels = true;&#10;')" /></xsl:if>
-    <xsl:if test="hidden"><xsl:value-of select="concat('&#9;&#9;', $one, '.visible = false;&#10;')" /></xsl:if>
+    <xsl:if test="hidden"><xsl:value-of select="concat('&#9;&#9;', $one)" /><xsl:call-template name="unseen" /><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:for-each select="variables/variable[.//random or descendant-or-self::*[not(*)][key('scene-number', normalize-space(.))]]">
       <xsl:value-of select="concat('&#9;&#9;', $one, '.')" /><xsl:call-template name="member-name" /><xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
@@ -101,6 +101,7 @@
         <xsl:value-of select="concat('&#9;&#9;', $one, '.', $part, ' = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="$part" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
     </xsl:for-each>
+    <xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$one" /></xsl:call-template>
   </xsl:template>
 
   <!-- in verbs.h -->

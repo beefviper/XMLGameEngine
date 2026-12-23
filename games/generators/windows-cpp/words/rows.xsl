@@ -37,14 +37,14 @@
   <xsl:template match="group[columns | rows]" mode="create">
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
     <xsl:variable name="body">
-    <xsl:if test="not(@many and sprite[2])"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="'thing'" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates></xsl:if>
+    <xsl:if test="not(@many and sprite[2] or sprite/bitmap/@scene and count(. | $grids-started) = count($grids-started))"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="'thing'" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates></xsl:if>
     <!-- its own among the groups it is one of -->
     <xsl:if test="parent::group">
       <xsl:for-each select="variables/variable[key('shared-number', concat(@name, ' ', generate-id(ancestor::group[last()])))[2]]">
         <xsl:text>&#9;&#9;&#9;thing.</xsl:text><xsl:call-template name="member-name" /><xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
     </xsl:if>
-    <xsl:if test="hidden">&#9;&#9;&#9;thing.visible = false;&#10;</xsl:if>
+    <xsl:if test="hidden">&#9;&#9;&#9;thing<xsl:call-template name="unseen" />&#10;</xsl:if>
     <xsl:apply-templates select="." mode="weights"><xsl:with-param name="thing" select="'thing'" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
     <xsl:if test="$pixels-or-boxes and (. | ancestor::group)/collisions/type">&#9;&#9;&#9;thing.byPixels = true;&#10;</xsl:if>
     <xsl:if test="@many and count(. | $grids-started) != count($grids-started)"><xsl:apply-templates select="." mode="start-each"><xsl:with-param name="thing" select="'thing'" /></xsl:apply-templates></xsl:if>
@@ -67,14 +67,18 @@
       <xsl:value-of select="$indent" /><xsl:text>become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(', $thing, ', ')" />
       <xsl:call-template name="look"><xsl:with-param name="sprite" select="sprite[1]/@name" /></xsl:call-template><xsl:text>);&#10;</xsl:text>
     </xsl:if>
-    <xsl:if test="count(. | $dying) = count($dying)"><xsl:value-of select="concat($indent, $thing, '.visible = true;&#10;')" /></xsl:if>
+    <xsl:if test="sprite/bitmap/@scene"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:if>
+    <xsl:if test="count(. | $dying) = count($dying)"><xsl:value-of select="concat($indent, $thing, '.visible = ', not(waiting), ';&#10;')" /></xsl:if>
     <xsl:if test="$untouched and .//untouchable"><xsl:value-of select="concat($indent, $thing, '.touchable = true;&#10;')" /></xsl:if>
     <xsl:for-each select="variables/variable">
       <xsl:value-of select="concat($indent, $thing, '.')" /><xsl:call-template name="member-name" /><xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:if test="not(waiting)">
     <xsl:for-each select="timers/timer[not(@sprite)]"><xsl:value-of select="$indent" /><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:for-each>
     <xsl:value-of select="concat($indent, $thing, '.position = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
     <xsl:value-of select="concat($indent, $thing, '.velocity = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
+    <xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
+    </xsl:if>
   </xsl:template>
 
   <!-- each in its place, and off at its speed -->
@@ -133,7 +137,7 @@
        of all of theirs: trafficThings. -->
   <xsl:variable name="named-in-rules" select="//collision/@object | //collision/@class" />
   <xsl:variable name="wholes" select="$outer-groups[not(ancestor::group)][collisions][not(.//group/collisions/*) and not((.//group/@name | .//group/@class | .//member/@name) = $named-in-rules)]" />
-  <xsl:template match="group[group]" mode="list"><xsl:call-template name="cpp-name" />Things</xsl:template>
+  <xsl:template match="group[group]" mode="list"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>Things</xsl:template>
   <xsl:template match="group[group]" mode="loop" priority="2">
     <xsl:param name="indent" />
     <xsl:param name="end" select="'&#10;'" />

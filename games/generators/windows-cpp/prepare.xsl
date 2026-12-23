@@ -8,7 +8,10 @@
      written out where it is (../words/prepare.xsl). Then a group whose members
      are all alike, though they have names, is also only counted when no rule names
      one (many="8"); and what is counted is an array of so many, as rows of things
-     are: it has <columns>8</columns>. -->
+     are: it has <columns>8</columns>.
+
+     A thing whose picture is another in each scene shows the scene's:
+     <bitmap scene="raiders" />, and each scene has <look name="raiders"><bitmap>. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:exsl="http://exslt.org/common"
@@ -26,6 +29,40 @@
   </xsl:template>
   <xsl:key name="named" match="@object | @into | @from" use="." />
   <xsl:key name="named" match="@variable[contains(., '.')] | *[not(*)][contains(., '.')]" use="substring-before(normalize-space(.), '.')" />
+
+  <!-- the name of a scene's picture of it: that of the whole group when all of it looks so -->
+  <xsl:template match="*" mode="scene-look">
+    <xsl:variable name="whole" select="ancestor-or-self::*[@looks][last()]" />
+    <xsl:variable name="own"><xsl:apply-templates select="." mode="looks-said" /></xsl:variable>
+    <xsl:variable name="others">
+      <xsl:for-each select="$whole/descendant::*[@looks][sprite]">
+        <xsl:variable name="other"><xsl:apply-templates select="." mode="looks-said" /></xsl:variable>
+        <xsl:if test="string($other) != string($own)">x</xsl:if>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:choose><xsl:when test="$others = ''"><xsl:value-of select="$whole/@name" /></xsl:when><xsl:otherwise><xsl:value-of select="@name" /></xsl:otherwise></xsl:choose>
+  </xsl:template>
+  <xsl:template match="*" mode="looks-said"><xsl:for-each select="sprite//*"><xsl:value-of select="concat(name(), ' ', @from, ' ', @style, ' ', @char, ' ')" /><xsl:if test="not(*)"><xsl:value-of select="." /></xsl:if></xsl:for-each></xsl:template>
+  <xsl:template match="*[@looks][sprite][not(sprite[not(bitmap)])]/sprite" mode="alike">
+    <xsl:if test="not(preceding-sibling::sprite)">
+      <xsl:variable name="name"><xsl:apply-templates select=".." mode="scene-look" /></xsl:variable>
+      <sprite><bitmap scene="{$name}"><xsl:copy-of select="bitmap/*[self::width or self::height]" /></bitmap></sprite>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="scenes/scene" mode="alike">
+    <xsl:variable name="scene" select="@name" />
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()" mode="alike" />
+      <xsl:variable name="looks">
+        <xsl:for-each select="ancestor::state/objects//*[@looks][sprite][not(sprite[not(bitmap)])]">
+          <xsl:variable name="name"><xsl:apply-templates select="." mode="scene-look" /></xsl:variable>
+          <look name="{$name}"><xsl:copy-of select="sprite[@name = $scene]/bitmap" /></look>
+        </xsl:for-each>
+      </xsl:variable>
+      <xsl:copy-of select="exsl:node-set($looks)/look[not(@name = preceding-sibling::look/@name)]" />
+    </xsl:copy>
+  </xsl:template>
+
   <xsl:template match="objects//group[member[2]][not(member/* or columns or rows)][not(key('named', member/@name))]" mode="alike">
     <xsl:copy>
       <xsl:copy-of select="@*" />

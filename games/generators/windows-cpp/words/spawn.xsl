@@ -5,17 +5,89 @@
 <!-- date: Dec 23, 2026 -->
 
 <!-- <spawn object="food"><free /></spawn>: one more of a map's group, in a free
-     cell of the map at random. -->
+     cell of the map at random. Of a piece, <spawn object="boom" />: one more, its
+     middle on that of what makes it, or where a <position> says. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="collision/spawn[free] | action/spawn[free] | timer/spawn[free] | condition/spawn[free] | input/spawn[free] | spawn/free[not(* | @*)]" mode="knows" />
   <xsl:template match="spawn/@object" mode="knows">
-    <xsl:if test="not(. = $map-groups/@name)">that is no group of a map</xsl:if>
+    <xsl:if test="not(. = ($map-groups | $copied)/@name)">that is no group of a map and no piece</xsl:if>
   </xsl:template>
+
+  <xsl:key name="copied" match="group[@copies]" use="@name" />
+  <xsl:template match="spawn[key('copied', @object)][not(free)]" mode="knows">
+    <xsl:choose>
+      <xsl:when test="@*[name() != 'object']">with more to it</xsl:when>
+      <xsl:when test="position and not(ancestor::*[self::object or self::group]) and not(position/x and position/y)">by nothing, with half a place</xsl:when>
+      <xsl:when test="(ancestor::action or ancestor::timer) and following-sibling::* and $copied[@name = current()/@object]/@copies != 'any' and count != 1">of several, and then more</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="spawn/position | spawn/velocity | spawn/count" mode="knows" />
+  <xsl:template match="spawn//position//centered[@*]" mode="knows" priority="3">of another thing</xsl:template>
 
   <!-- the groups more of which come -->
   <xsl:variable name="spawned" select="$map-groups[@name = //spawn/@object]" />
+
+  <!-- spawn(makeBoom(), raider), true when there is one more -->
+  <xsl:template match="spawn[key('copied', @object)]" mode="plain">
+    <xsl:param name="thing" />
+    <xsl:text>spawn(make</xsl:text><xsl:apply-templates select="$copied[@name = current()/@object]" mode="title" /><xsl:value-of select="concat('(), ', $thing, ')')" />
+  </xsl:template>
+  <xsl:template match="spawn[key('copied', @object)][not(position or velocity or count)]" mode="refusable">
+    <xsl:param name="thing" />
+    <xsl:if test="$copied[@name = current()/@object]/@copies != 'any' and ancestor::*[self::object or self::group]"><xsl:apply-templates select="." mode="plain"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:if>
+  </xsl:template>
+  <xsl:template match="spawn[key('copied', @object)]" mode="statement" priority="1">
+    <xsl:param name="thing" />
+    <xsl:variable name="piece" select="$copied[@name = current()/@object]" />
+    <xsl:variable name="by" select="ancestor::*[self::object or self::group]" />
+    <xsl:if test="count"><xsl:text>for (int i = 0; i &lt; </xsl:text><xsl:apply-templates select="count" mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates><xsl:text>; ++i) { </xsl:text></xsl:if>
+    <xsl:choose>
+      <xsl:when test="not(position or velocity)">
+        <xsl:choose>
+          <xsl:when test="$by"><xsl:apply-templates select="." mode="plain"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates><xsl:text>;</xsl:text></xsl:when>
+          <xsl:otherwise><xsl:text>make</xsl:text><xsl:apply-templates select="$piece" mode="title" /><xsl:text>();</xsl:text></xsl:otherwise>
+        </xsl:choose>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="made"><xsl:apply-templates select="$piece" mode="one" /></xsl:variable>
+        <xsl:text>if (</xsl:text><xsl:apply-templates select="$piece" mode="type" /><xsl:value-of select="concat('* ', $made, ' = make')" /><xsl:apply-templates select="$piece" mode="title" /><xsl:text>()) { </xsl:text>
+        <xsl:if test="$by and not(position/x and position/y)"><xsl:value-of select="concat('spawn(', $made, ', ', $thing, '); ')" /></xsl:if>
+        <xsl:for-each select="position/* | velocity/*">
+          <xsl:value-of select="concat($made, '->', name(..), '.', name(), ' = ')" />
+          <xsl:choose>
+            <xsl:when test="centered">
+              <xsl:choose>
+                <xsl:when test="centered[not(offset)][* or normalize-space(.) != '']"><xsl:apply-templates select="centered" mode="value"><xsl:with-param name="self" select="$thing" /><xsl:with-param name="wrap" select="1" /></xsl:apply-templates></xsl:when>
+                <xsl:otherwise>
+                  <xsl:choose><xsl:when test="self::x">windowWidth / 2</xsl:when><xsl:otherwise>windowHeight / 2</xsl:otherwise></xsl:choose>
+                  <xsl:if test="centered/offset"><xsl:text> + </xsl:text><xsl:apply-templates select="centered/offset" mode="value"><xsl:with-param name="self" select="$thing" /><xsl:with-param name="wrap" select="1" /></xsl:apply-templates></xsl:if>
+                </xsl:otherwise>
+              </xsl:choose>
+              <xsl:value-of select="concat(' - ', $made, '->size.', name(), ' / 2')" />
+            </xsl:when>
+            <xsl:otherwise><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates></xsl:otherwise>
+          </xsl:choose>
+          <xsl:text>; </xsl:text>
+        </xsl:for-each>
+        <xsl:text>}</xsl:text>
+      </xsl:otherwise>
+    </xsl:choose>
+    <xsl:if test="count"> }</xsl:if>
+  </xsl:template>
+
+  <xsl:template match="spawn" mode="verb">
+    <xsl:if test="//spawn[@object = $copied/@name][ancestor::object or ancestor::group][not(position/x and position/y)]">
+// In the middle of what made it; false when there is none to put there.
+inline bool spawn(Thing* made, const Thing&amp; by)
+{
+	if (!made) { return false; }
+	made->position = by.position + (by.size - made->size) / 2.0f;
+	return true;
+}
+</xsl:if>
+  </xsl:template>
 
   <xsl:template match="spawn" mode="statement">
     <xsl:text>spawn</xsl:text><xsl:apply-templates select="$map-groups[@name = current()/@object]" mode="title" /><xsl:text>();</xsl:text>

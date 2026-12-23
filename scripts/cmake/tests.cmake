@@ -359,6 +359,7 @@ xge_ctest_folder(xgetest long
 set(windows_cpp_games
 	games/descriptions/brickbat
 	games/descriptions/cometrun
+	games/descriptions/coralkeep
 	games/descriptions/cueball
 	games/descriptions/embers
 	games/descriptions/hedgehop
