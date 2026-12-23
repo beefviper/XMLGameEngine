@@ -15,6 +15,7 @@
   <xsl:variable name="words" select="//*[generate-id() = generate-id(key('word', name())[1])]" />
   <xsl:template match="*" mode="verb" />
   <xsl:template match="*" mode="window" />
+  <xsl:template match="*" mode="window-prototype" />
   <xsl:template match="*" mode="statement" priority="-10">
     <xsl:message terminate="yes">no template writes &lt;<xsl:value-of select="name()" />&gt; as a statement</xsl:message>
   </xsl:template>
@@ -45,12 +46,13 @@ constexpr float windowWidth = </xsl:text><xsl:apply-templates select="window/wid
 constexpr float windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode="value" /><xsl:text>;
 
 // Something on the screen: where its top left is, how it moves in pixels a
-// second, how big it is.
+// second, how big it is, and whether it is drawn.
 struct Thing
 {
 	sf::Vector2f position;
 	sf::Vector2f velocity;
 	sf::Vector2f size;
+	bool visible = true;
 };
 </xsl:text>
     <xsl:if test="//collision"><xsl:call-template name="touching" /></xsl:if>
@@ -68,7 +70,9 @@ struct Thing
 
 #include &lt;SFML/Window/Keyboard.hpp&gt;
 </xsl:text>
-    <xsl:if test="//random">&#10;#include &lt;random&gt;&#10;</xsl:if>
+    <xsl:text>&#10;</xsl:text>
+    <xsl:if test="//random">#include &lt;random&gt;&#10;</xsl:if>
+    <xsl:text>#include &lt;vector&gt;&#10;</xsl:text>
     <xsl:text>&#10;namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>&#10;{&#10;</xsl:text>
     <xsl:apply-templates select="variables/variable" mode="constant" />
     <xsl:apply-templates select="$kinds" mode="record" />
@@ -81,7 +85,9 @@ struct Thing
       <xsl:when test="//random">&#9;&#9;explicit Game(unsigned seed = std::random_device{}());&#10;</xsl:when>
       <xsl:otherwise>&#9;&#9;Game();&#10;</xsl:otherwise>
     </xsl:choose>
-    <xsl:text>
+    <xsl:text>		Game(const Game&amp;) = delete; // things points into it
+		Game&amp; operator=(const Game&amp;) = delete;
+
 		void key(sf::Keyboard::Key key, bool pressed);
 		void frame(float elapsed);
 
@@ -89,6 +95,14 @@ struct Thing
     <xsl:for-each select="$objects">
       <xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text> </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:text>
+		// All of them, in the order they are drawn.
+		const std::vector&lt;Thing*&gt; things{ </xsl:text>
+    <xsl:for-each select="$objects">
+      <xsl:if test="position() &gt; 1">, </xsl:if>
+      <xsl:text>&amp;</xsl:text><xsl:apply-templates select="." mode="field" />
+    </xsl:for-each>
+    <xsl:text> };&#10;</xsl:text>
     <xsl:if test="$restarted | //collision | //random">
       <xsl:text>&#10;&#9;private:&#10;</xsl:text>
       <xsl:for-each select="$restarted">
@@ -165,36 +179,23 @@ struct Thing
 			touches.within(elapsed);
 </xsl:text>
         <xsl:call-template name="what-touches" />
-        <xsl:text>&#10;</xsl:text>
-        <xsl:call-template name="moves"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /><xsl:with-param name="time" select="'touches.time'" /></xsl:call-template>
-        <xsl:text>			elapsed -= touches.time;
+        <xsl:text>
+			for (Thing* thing : things) { thing->position += thing->velocity * touches.time; }
+			elapsed -= touches.time;
 		} while (touches.happen());
 	}
 </xsl:text>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:text>&#10;&#9;void Game::frame(float elapsed)&#10;&#9;{&#10;</xsl:text>
-        <xsl:call-template name="moves"><xsl:with-param name="indent" select="'&#9;&#9;'" /><xsl:with-param name="time" select="'elapsed'" /></xsl:call-template>
-        <xsl:text>&#9;}&#10;</xsl:text>
+        <xsl:text>
+	void Game::frame(float elapsed)
+	{
+		for (Thing* thing : things) { thing->position += thing->velocity * elapsed; }
+	}
+</xsl:text>
       </xsl:otherwise>
     </xsl:choose>
     <xsl:text>}&#10;</xsl:text>
-  </xsl:template>
-
-  <!-- ball.position += ball.velocity * touches.time; -->
-  <xsl:template name="moves">
-    <xsl:param name="indent" />
-    <xsl:param name="time" />
-    <xsl:for-each select="$kinds[velocity or member/velocity or actions/action/move]">
-      <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
-      <xsl:variable name="reach"><xsl:choose><xsl:when test="self::group">-&gt;</xsl:when><xsl:otherwise>.</xsl:otherwise></xsl:choose></xsl:variable>
-      <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
-      <xsl:call-template name="in-loop">
-        <xsl:with-param name="loops" select="self::group" />
-        <xsl:with-param name="indent" select="$indent" />
-        <xsl:with-param name="line" select="concat($one, $reach, 'position += ', $one, $reach, 'velocity * ', $time, ';&#10;')" />
-      </xsl:call-template>
-    </xsl:for-each>
   </xsl:template>
 
   <xsl:template name="main-file">
@@ -210,33 +211,14 @@ struct Thing
 #include &lt;algorithm&gt;
 #include &lt;optional&gt;
 
-namespace
-{
-	const char* const title = </xsl:text><xsl:call-template name="cpp-string"><xsl:with-param name="text" select="$title" /></xsl:call-template><xsl:text>;
-	const sf::VideoMode ownSize({ static_cast&lt;unsigned&gt;(windowWidth), static_cast&lt;unsigned&gt;(windowHeight) });
+const char* const title = </xsl:text><xsl:call-template name="cpp-string"><xsl:with-param name="text" select="$title" /></xsl:call-template><xsl:text>;
+const sf::VideoMode ownSize({ static_cast&lt;unsigned&gt;(windowWidth), static_cast&lt;unsigned&gt;(windowHeight) });
 
-	// The game's own pixels as large as fit in the window, its proportions
-	// kept and the rest left as bars.
-	sf::View fitted(sf::Vector2u window)
-	{
-		const sf::Vector2f across(window);
-		const float scale = std::min(across.x / windowWidth, across.y / windowHeight);
-		const sf::Vector2f part{ windowWidth * scale / across.x, windowHeight * scale / across.y };
-		sf::View view(sf::FloatRect({ 0, 0 }, { windowWidth, windowHeight }));
-		view.setViewport(sf::FloatRect({ (1 - part.x) / 2, (1 - part.y) / 2 }, part));
-		return view;
-	}
-
-	void prepare(sf::RenderWindow&amp; window)
-	{
-		window.setView(fitted(window.getSize()));
-		window.setFramerateLimit(60);
-		window.setKeyRepeatEnabled(false);
-	}
+sf::View fitted(sf::Vector2u window);
+void prepare(sf::RenderWindow&amp; window);
 </xsl:text>
-    <xsl:apply-templates select="$words" mode="window"><xsl:sort select="name()" /></xsl:apply-templates>
-    <xsl:text>}
-
+    <xsl:apply-templates select="$words" mode="window-prototype"><xsl:sort select="name()" /></xsl:apply-templates>
+    <xsl:text>
 int main()
 {
 	sf::RenderWindow window(ownSize, title);
@@ -272,14 +254,34 @@ int main()
 		game.frame(std::min(clock.restart().asSeconds(), 0.125f));
 
 		window.clear();
-</xsl:text>
-    <xsl:for-each select="$objects">
-      <xsl:text>&#9;&#9;draw(window, game.</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>);&#10;</xsl:text>
-    </xsl:for-each>
-    <xsl:text>		window.display();
+		for (const Thing* thing : game.things)
+		{
+			if (thing->visible) { draw(window, *thing); }
+		}
+		window.display();
 	}
 }
+
+// The game's own pixels as large as fit in the window, its proportions kept and
+// the rest left as bars.
+sf::View fitted(sf::Vector2u window)
+{
+	const sf::Vector2f across(window);
+	const float scale = std::min(across.x / windowWidth, across.y / windowHeight);
+	const sf::Vector2f part{ windowWidth * scale / across.x, windowHeight * scale / across.y };
+	sf::View view(sf::FloatRect({ 0, 0 }, { windowWidth, windowHeight }));
+	view.setViewport(sf::FloatRect({ (1 - part.x) / 2, (1 - part.y) / 2 }, part));
+	return view;
+}
+
+void prepare(sf::RenderWindow&amp; window)
+{
+	window.setView(fitted(window.getSize()));
+	window.setFramerateLimit(60);
+	window.setKeyRepeatEnabled(false);
+}
 </xsl:text>
+    <xsl:apply-templates select="$words" mode="window"><xsl:sort select="name()" /></xsl:apply-templates>
   </xsl:template>
 
   <xsl:template name="namespace">

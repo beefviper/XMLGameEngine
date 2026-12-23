@@ -58,6 +58,9 @@ TEST_CASE("the same words in another order are played as the engine plays them")
 	};
 
 	Game game;
+	CHECK_FALSE(game.wall.visible); // <hidden />
+	CHECK(game.puck.visible);
+	CHECK(game.things.size() == 6);
 	auto press = presses.begin();
 	auto moment = moments.begin();
 	for (int frame = 0; moment != moments.end(); ++frame)

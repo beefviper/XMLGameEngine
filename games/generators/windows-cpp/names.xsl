@@ -20,7 +20,7 @@
   <!-- What the game's own file says already, where a number or an object of that
        name would be hidden or hide it. -->
   <xsl:variable name="used" select="concat(
-      ' std sf random between key frame pressed elapsed other side touches low high seed',
+      ' std sf random between things thing key frame pressed elapsed other side touches low high seed',
       ' bounce stick deflect sign sine cosine meeting reaching overlap opposite steerX steerY windowWidth windowHeight',
       ' Game Thing Side Meeting Span Touches Key ')" />
 
@@ -53,7 +53,7 @@
   <xsl:template name="member-name">
     <xsl:call-template name="free-name">
       <xsl:with-param name="name"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:with-param>
-      <xsl:with-param name="taken" select="concat($reserved, ' position velocity size ')" />
+      <xsl:with-param name="taken" select="concat($reserved, ' position velocity size visible ')" />
     </xsl:call-template>
   </xsl:template>
 

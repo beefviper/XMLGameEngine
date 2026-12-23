@@ -102,7 +102,7 @@ xgecli volley_min --generate windows-cpp -o out/volley  # or into the folder nam
 |---|---|
 | `windows-cpp` | a C++ program on SFML 3 with its own `CMakeLists.txt`: `<game>.h` (the numbers and the objects), `<game>.cpp` (where things start, the keys, the rules, a frame), `verbs.h` (what things do, only the verbs the game uses) and `main.cpp` (the window) |
 
-**A game with a word the target cannot write yet is refused**, each such word listed. So far a target writes the words of `volley_min`: rectangles, groups with members, edge and touch rules, `<bounce>`, `<deflect>`, `<stick>`, `<reset>`, `<move>` by keys, `<random>` and the sums ([plan](../plan.md#w1-writing-out-by-the-words)).
+**A game with a word the target cannot write yet is refused**, each such word listed. So far a target writes the words of `volley_min`: rectangles, `<hidden />`, groups with members, edge and touch rules, `<bounce>`, `<deflect>`, `<stick>`, `<reset>`, `<move>` by keys, `<random>` and the sums ([plan](../plan.md#w1-writing-out-by-the-words)).
 
 A written game does what the engine does, not to the last decimal. It uses none of its code.
 
