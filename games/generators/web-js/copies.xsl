@@ -11,7 +11,8 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="objects/group/@copies" mode="knows">
+  <xsl:template match="group/@alike" mode="knows" />
+  <xsl:template match="objects//group/@copies" mode="knows">
     <xsl:if test="$written/*[@name = concat(current()/../@name, 's')]">of a name that something else has</xsl:if>
   </xsl:template>
 
@@ -27,17 +28,34 @@
   </xsl:template>
   <xsl:template match="group[@copies]" mode="one" priority="2"><xsl:call-template name="object-name"><xsl:with-param name="words" select="@name" /></xsl:call-template></xsl:template>
 
+  <!-- of several all alike, one is any of them: a harpoon -->
+  <xsl:template match="group[@alike]/group[@copies]" mode="one" priority="3"><xsl:apply-templates select=".." mode="one" /></xsl:template>
+
+  <!-- makeEmber(), or one of several alike in the list it is told: makeHarpoon(leftharpoons) -->
+  <xsl:template match="group[@copies]" mode="made">
+    <xsl:apply-templates select="." mode="maker-name" /><xsl:text>(</xsl:text>
+    <xsl:if test="../@alike"><xsl:apply-templates select="." mode="called" /></xsl:if>
+    <xsl:text>)</xsl:text>
+  </xsl:template>
+
   <xsl:template match="group[@copies]" mode="maker">
-    <xsl:variable name="list"><xsl:apply-templates select="." mode="called" /></xsl:variable>
+    <xsl:variable name="its-list"><xsl:apply-templates select="." mode="called" /></xsl:variable>
+    <xsl:variable name="alike" select="boolean(../@alike)" />
+    <xsl:variable name="list"><xsl:choose><xsl:when test="$alike">list</xsl:when><xsl:otherwise><xsl:value-of select="$its-list" /></xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
-    <xsl:value-of select="concat('&#10;const ', $list, ' = [];&#10;function ')" />
+    <xsl:if test="not($alike and preceding-sibling::group)"><xsl:text>&#10;</xsl:text></xsl:if>
+    <xsl:value-of select="concat('const ', $its-list, ' = [];&#10;')" />
+    <xsl:if test="not($alike and following-sibling::group)">
+    <xsl:text>function </xsl:text>
     <xsl:apply-templates select="." mode="maker-name" />
-    <xsl:text>() {&#10;</xsl:text>
+    <xsl:value-of select="concat('(', substring('list', 1, 4 * $alike), ') {&#10;')" />
     <xsl:if test="@copies != 'any'"><xsl:value-of select="concat('  if (', $list, '.length &gt;= ', @copies, ') return undefined;&#10;')" /></xsl:if>
     <xsl:value-of select="concat('  const ', $one, ' = {&#10;')" />
-    <xsl:if test="//collision[not(@edge)][@object = current()/@name or @class = current()/@class]"><xsl:value-of select="concat(&quot;    kind: '&quot;, $one, &quot;',&#10;&quot;)" /></xsl:if>
+    <xsl:if test="//collision[not(@edge)][@object = current()/ancestor-or-self::group/@name or @class = current()/ancestor-or-self::group[@class][1]/@class]"><xsl:value-of select="concat(&quot;    kind: '&quot;, $one, &quot;',&#10;&quot;)" /></xsl:if>
+    <xsl:if test="parent::group"><xsl:value-of select="concat('    list', substring(concat(': ', $list), 1, not($alike) * 99), ',&#10;')" /></xsl:if>
     <xsl:apply-templates select="." mode="fields"><xsl:with-param name="indent" select="'    '" /></xsl:apply-templates>
     <xsl:value-of select="concat('  };&#10;  ', $list, '.push(', $one, ');&#10;  changed = true;&#10;  return ', $one, ';&#10;}&#10;')" />
+    </xsl:if>
   </xsl:template>
 
   <!-- Whether there are none of them as the game, or a scene, starts. -->

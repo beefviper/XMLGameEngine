@@ -17,8 +17,8 @@
       ' windowWidth windowHeight canvas pen held keys things moving solid pairs opposite overlapping shallowest last meeting edgeMeeting firstMeeting moveAll steer press letGo frame advance draw drawThing write play between random seeded sine cosine ',
       ' states stack current change push pop replace newGame startTimers countTimers kept putBack keep remember people seats holding hold computerPlays keyChanged personKey padButtons padDown readPads stickAt readStick ',
       ' sounds speakers playSound panSounds localStorage navigator AudioContext demo demoPlaying demoTime demoNext keptBefore startDemo stopDemo playDemo pairsOf ',
-      ' pictures animations pictureOf animation shown fire reverse despawnAll changed gather movers passTime timers paint rowsOf solidParts runsOf touching roundMeeting towards sideFacing wayApart bounceOff knock slowDown wrap hiss track die become canMeet mouse meets ways takeStep stepAll isCell inCell putInCell freeCell linksOf pick despawn go spawn shove sameCell undo undoable changeable undoSteps sameThings watch watched ',
-      ' thing other side seconds bounce deflect fullscreen move stick ')" />
+      ' pictures animations pictureOf animation shown fire reverse reveal showFor picturesShown drawPicture despawnAll changed gather movers passTime timers paint rowsOf solidParts runsOf touching roundMeeting towards sideFacing wayApart bounceOff knock slowDown wrap hiss track die become canMeet mouse meets ways takeStep stepAll isCell inCell putInCell freeCell linksOf pick despawn go spawn shove sameCell undo undoable changeable undoSteps sameThings watch watched ',
+      ' thing other side list seconds bounce deflect fullscreen move stick ')" />
 
   <!-- A name of its own in the page. -->
   <xsl:template name="own-name">

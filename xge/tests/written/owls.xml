@@ -1,0 +1,131 @@
+<!-- owls.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!--
+  Owls: the words of Coral Keep put together another way. Two nights, the second
+  darker. Owls wait out of sight; each night sends one, or two at once, across to
+  the lamp, and the lamp goes out where an owl reaches it: smoke rises, once, and
+  then the lamp is lit again. A gun turned to the right shoots stones, another
+  turned down drops pebbles, one of each at a time. Three owls and the night is over.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+  <window name="Owls">
+    <width>400</width>
+    <height>300</height>
+  </window>
+  <variables>
+    <variable name="branch">100</variable>
+  </variables>
+  <objects>
+    <group name="owls" class="owl">
+      <sprite><rectangle><width>20</width><height>20</height><color>brown</color></rectangle></sprite>
+      <position><x>378.5</x><y>branch</y></position>
+      <velocity><x><negate><value>pace</value></negate></x></velocity>
+      <waiting />
+      <collisions>
+        <collision class="shot"><die /><inc variable="count.hit" /></collision>
+        <collision object="lamp"><die /></collision>
+      </collisions>
+      <member /><member /><member />
+    </group>
+    <!-- one shot of each gun, each with a look of its own -->
+    <group name="shots" class="shot">
+      <velocity><y>-200</y></velocity>
+      <most>1</most>
+      <collisions>
+        <collision edge="all"><despawn /></collision>
+        <collision class="owl"><despawn /></collision>
+      </collisions>
+      <member name="stone"><sprite><rectangle><width>10</width><height>10</height><color>grey</color></rectangle></sprite></member>
+      <member name="pebble"><sprite><rectangle><width>4</width><height>4</height><color>white</color></rectangle></sprite></member>
+    </group>
+    <object name="smoke">
+      <sprite name="thick"><bitmap from="thick" /></sprite>
+      <sprite name="thin"><bitmap from="thin" /></sprite>
+      <animation>
+        <seconds>0.2</seconds>
+        <once />
+        <frame sprite="thick" />
+        <frame sprite="thin"><seconds>0.5</seconds></frame>
+        <then><reveal object="lamp" /><despawn /></then>
+      </animation>
+    </object>
+  </objects>
+  <states>
+    <state name="nights">
+      <objects>
+        <object name="count">
+          <variables><variable name="hit">0</variable></variables>
+        </object>
+        <object name="lamp">
+          <sprite><rectangle><width>10</width><height>30</height><color>yellow</color></rectangle></sprite>
+          <position><x>40</x><y>95</y></position>
+          <collisions>
+            <collision class="owl"><spawn object="smoke" /><die /></collision>
+          </collisions>
+        </object>
+        <object name="right">
+          <sprite><bitmap from="gun" /></sprite>
+          <position><x>60</x><y>98</y></position>
+          <heading>90</heading>
+          <actions><action name="shoot"><fire object="stone" /></action></actions>
+        </object>
+        <object name="down">
+          <sprite><bitmap from="gun" /></sprite>
+          <position><x>200</x><y>20</y></position>
+          <heading>180</heading>
+          <actions><action name="shoot"><fire object="pebble" /></action></actions>
+        </object>
+      </objects>
+      <scenes>
+        <scene name="night1">
+          <variables><variable name="pace">100</variable></variables>
+          <objects>
+            <object name="sky">
+              <sprite><rectangle><width>400</width><height>40</height><color>blue</color></rectangle></sprite>
+              <position><x>0</x><y>260</y></position>
+            </object>
+            <group name="owls" />
+          </objects>
+          <conditions>
+            <condition object="count" variable="hit">
+              <atleast>3</atleast>
+              <reset object="count" />
+              <despawn object="shots" />
+              <enter scene="night2" />
+            </condition>
+          </conditions>
+          <timers>
+            <timer name="call"><every>1</every><reveal object="owls" /></timer>
+          </timers>
+        </scene>
+        <scene name="night2">
+          <variables><variable name="pace">200</variable></variables>
+          <objects>
+            <object name="sky">
+              <sprite><rectangle><width>400</width><height>60</height><color>darkblue</color></rectangle></sprite>
+              <position><x>0</x><y>260</y></position>
+            </object>
+            <group name="owls" />
+          </objects>
+          <timers>
+            <timer name="call"><every>1.5</every><reveal object="owls">2</reveal></timer>
+          </timers>
+        </scene>
+      </scenes>
+      <inputs>
+        <input><button>a</button><trigger object="right" action="shoot" /></input>
+        <input><button>b</button><trigger object="down" action="shoot" /></input>
+        <input><button>r</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <pictures>
+    <bitmap name="gun"><row>.*.</row><row>.*.</row><row>***</row><row>***</row><scale>4</scale><color>gold</color></bitmap>
+    <bitmap name="thick"><row>***</row><row>***</row><scale>4</scale><color>grey</color></bitmap>
+    <bitmap name="thin"><row>*.*</row><row>.*.</row><scale>4</scale><color>grey</color></bitmap>
+  </pictures>
+</game>

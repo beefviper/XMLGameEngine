@@ -62,7 +62,8 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "cometrun", "Comet Run", "wrap(comet, side);" },
 		{ "crates", "Crates", "if (shove(other, side)) playSound('push');" },
 		{ "cueball", "Cue Ball", "knock(ball, other, side);" },
-		{ "embers", "Embers", "fire(makeEmber(), imp);" } }));
+		{ "embers", "Embers", "fire(makeEmber(), imp);" },
+		{ "coralkeep", "Coral Keep", "if (fire(makeHarpoon(leftharpoons), leftpost)) playSound('fire');" } }));
 	INFO(game);
 	const PageFolder folder("xge_test_web_js_page");
 	const GeneratedProgram program = writePage(game, folder.path);

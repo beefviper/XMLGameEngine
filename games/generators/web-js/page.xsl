@@ -79,6 +79,7 @@ function </xsl:text>
     <xsl:if test="$copied"><xsl:text>  gather();&#10;</xsl:text></xsl:if>
     <xsl:if test="$ticking"><xsl:text>  passTime(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$states/timers"><xsl:text>  countTimers(current(), seconds);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$scenes/timers"><xsl:text>  if (current() === </xsl:text><xsl:apply-templates select="$states[scenes]" mode="called" /><xsl:value-of select="concat(') countTimers(', $scene-one, ', seconds);&#10;')" /></xsl:if>
     <xsl:if test="$goes"><xsl:text>  stepAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:choose>
       <xsl:when test="$dragged"><xsl:text>  // half the slowing before the move and half after, so that a thing rolls as far
@@ -144,6 +145,13 @@ function play(now) {
   <xsl:variable name="circles" select="//objects//circle" />
   <!-- the groups of a map are lists that grow and shrink, so a state lists the lists -->
   <xsl:variable name="flat"><xsl:if test="$maps or $copied">.flat()</xsl:if></xsl:variable>
+
+  <xsl:variable name="drawing-picture">
+    <xsl:choose>
+      <xsl:when test="$kinds/heading">drawPicture(thing, picture.painted ??= paint(picture));</xsl:when>
+      <xsl:otherwise>pen.drawImage(picture.painted ??= paint(picture), thing.x, thing.y);</xsl:otherwise>
+    </xsl:choose>
+  </xsl:variable>
 
   <xsl:template name="drawing">
     <xsl:text>&#10;function draw() {&#10;</xsl:text>
@@ -215,12 +223,12 @@ function drawThing(thing) {
             <xsl:choose>
               <xsl:when test="$bitmaps and $shapes">
                 <xsl:text>  if (picture) {
-    pen.drawImage(picture.painted ??= paint(picture), thing.x, thing.y);
+    </xsl:text><xsl:value-of select="$drawing-picture" /><xsl:text>
     return;
   }
 </xsl:text>
               </xsl:when>
-              <xsl:when test="$bitmaps"><xsl:text>  pen.drawImage(picture.painted ??= paint(picture), thing.x, thing.y);&#10;</xsl:text></xsl:when>
+              <xsl:when test="$bitmaps"><xsl:value-of select="concat('  ', $drawing-picture, '&#10;')" /></xsl:when>
             </xsl:choose>
             <xsl:if test="$colored and $shapes"><xsl:text>  pen.fillStyle = color;&#10;</xsl:text></xsl:if>
             <xsl:if test="$circles">
@@ -236,6 +244,22 @@ function drawThing(thing) {
           </xsl:otherwise>
         </xsl:choose>
         <xsl:text>}&#10;</xsl:text>
+        <xsl:if test="$kinds/heading">
+          <xsl:text>
+// One with a heading is turned about its middle, clockwise.
+function drawPicture(thing, painted) {
+  if (!('heading' in thing)) {
+    pen.drawImage(painted, thing.x, thing.y);
+    return;
+  }
+  pen.save();
+  pen.translate(thing.x + thing.width / 2, thing.y + thing.height / 2);
+  pen.rotate(thing.heading * Math.PI / 180);
+  pen.drawImage(painted, -painted.width / 2, -painted.height / 2);
+  pen.restore();
+}
+</xsl:text>
+        </xsl:if>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>

@@ -125,7 +125,7 @@ xgecli volley_min --generate windows-cpp -o out/volley  # or into the folder nam
 | numbers | `<random>` and the sums |
 | `cometrun` | `<bitmap>`s and what a look changes of one, touches by `pixel`, `<wrap />`, rows of a block with a `<velocity>` of their own, `who="self"`, `<centered>` on a value, `noise` |
 | `cueball` | circles that touch, `<knock>` with `<mass>`, `<drag>` |
-| `web-js` only | [pieces](objects.md#pieces-and-from) and [scenes](states.md#scenes) with the same things in each, one after the other, `on="start"`, `<hop>` and `<shove />` from cell to cell, `<count>` of what is `<here />`, `<undo />`, `total="lowest"` and `"highest"`, `<smallest>`, `<largest>`, `<compare>`, pieces [spawned](objects.md#spawn-and-despawn) and fired (`<facing>`, `<most>`), `<despawn>`, `<reverse />`, a thing's own [timers](timers.md), [animations](pictures.md#animation) that go round |
+| `web-js` only | [pieces](objects.md#pieces-and-from) and [scenes](states.md#scenes) with the same things in each, or things that differ only in their look, one after the other, their own timers, `on="start"`, `<hop>` and `<shove />` from cell to cell, `<count>` of what is `<here />`, `<undo />`, `total="lowest"` and `"highest"`, `<smallest>`, `<largest>`, `<compare>`, pieces [spawned](objects.md#spawn-and-despawn) and fired (`<facing>`, `<most>`), `<despawn>`, `<reverse />`, a thing's own [timers](timers.md), [animations](pictures.md#animation) that go round or, of a thing with no other look, are shown `<once />` and `<then>` do something, `<waiting />`, `<reveal>`, `<heading>` of a `<bitmap>` and firing along it, `<negate>` |
 
 A written game does what the engine does, not to the last decimal. It uses none of its code.
 

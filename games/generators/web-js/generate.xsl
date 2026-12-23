@@ -61,6 +61,7 @@
   <xsl:include href="verbs/move.xsl" />
   <xsl:include href="verbs/push.xsl" />
   <xsl:include href="verbs/reset.xsl" />
+  <xsl:include href="verbs/reveal.xsl" />
   <xsl:include href="verbs/reverse.xsl" />
   <xsl:include href="verbs/set.xsl" />
   <xsl:include href="verbs/shove.xsl" />

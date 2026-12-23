@@ -10,7 +10,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="collision/inc | collision/dec | collision/set | action/inc | action/dec | action/set | input/inc | input/dec | input/set
-      | condition/inc | condition/dec | condition/set | timer/inc | timer/dec | timer/set | inc/@variable | dec/@variable | set/@variable" mode="knows" />
+      | condition/inc | condition/dec | condition/set | timer/inc | timer/dec | timer/set | then/inc | then/dec | then/set | inc/@variable | dec/@variable | set/@variable" mode="knows" />
 
   <!-- who="self": the one the rule or the action is of. -->
   <xsl:template match="inc/@who | dec/@who | set/@who" mode="knows">

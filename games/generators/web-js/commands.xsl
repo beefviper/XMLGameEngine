@@ -6,7 +6,7 @@
 
 <!-- What a rule, an action, a key or a condition runs, one after the other. A verb
      that can be refused (a step into a wall) stops those after it: they are done
-     only if it was. -->
+     only if it was. A state's or a scene's timer runs all of its own. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
@@ -14,7 +14,7 @@
     <xsl:param name="things" />
     <xsl:param name="it" />
     <xsl:param name="indent" select="'  '" />
-    <xsl:variable name="asked" select="$things[self::hop or self::shove or self::fire or self::spawn[@object = $copied/@name]][1]" />
+    <xsl:variable name="asked" select="$things[self::hop or self::shove or self::fire or self::spawn[@object = $copied/@name]][not(parent::timer) or ancestor::objects][1]" />
     <xsl:variable name="after" select="$things[preceding-sibling::*[generate-id() = generate-id($asked)]]" />
     <xsl:for-each select="$things[not($after) or following-sibling::*[generate-id() = generate-id($asked)]]">
       <xsl:choose>
