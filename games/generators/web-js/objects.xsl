@@ -140,9 +140,13 @@
   <!-- Those with one that starts them whole, their numbers and looks too: any that
        a <reset object> names, and any that changes where the game starts over. -->
   <xsl:variable name="begun" select="$placed[ancestor-or-self::*[self::object or self::group or self::member]/@name = //reset/@object]
-      | $placed[$starts-over][not(@name = /game/keeps/keep/@object)][(. | parent::group)/velocity or (. | parent::group)/actions/action[move or track]
+      | $placed[$starts-over or ancestor-or-self::*/@in][not(@name = /game/keeps/keep/@object)][(. | parent::group)/velocity or (. | parent::group)/actions/action[move or track]
         or (. | parent::group)/variables or sprite[2] or parent::group/sprite[2] or @name = $changed-things/@name
         or (. | parent::group)/mass or (. | parent::group)[count(. | $dying) = count($dying)]]" />
+
+  <!-- Of those, the ones that never leave their place. -->
+  <xsl:variable name="still" select="$begun[count(. | $placed-by-size) != count($placed-by-size)][count((self::object | parent::group) | $moving) != count($moving)]
+      [not((position | parent::group/position)//*[not(*)][contains(., '.') and string(number(.)) = 'NaN'])][not(concat(@name, '.x') = //@variable or concat(@name, '.y') = //@variable)]" />
 
   <!-- Those a rule puts out of play, and with them how a group of columns and rows
        starts again: only what can change of each. -->
@@ -151,7 +155,7 @@
   <xsl:variable name="renewed" select="$grids[sprite[2] or count(. | $dying) = count($dying) or count(. | $going) = count($going)]" />
   <xsl:variable name="renewed-whole" select="($renewed | $families[not(.//group[not(group)][count(. | $renewed) != count($renewed)])])
       [not(ancestor::group[not(.//group[not(group)][count(. | $renewed) != count($renewed)])])]" />
-  <xsl:variable name="begun-groups" select="($grids | $families[.//group[columns or rows]])[@name = //reset/@object] | $renewed-whole[$starts-over]" />
+  <xsl:variable name="begun-groups" select="($grids | $families[.//group[columns or rows]])[@name = //reset/@object] | $renewed-whole[$starts-over or ancestor-or-self::*/@in]" />
 
   <xsl:variable name="begun-going" select="$going[ancestor-or-self::group[count(. | $begun-groups) = count($begun-groups)]]" />
 
@@ -193,6 +197,7 @@
     </xsl:if>
     <xsl:apply-templates select="$started" mode="start" />
     <xsl:apply-templates select="$begun | $begun-groups" mode="begin" />
+    <xsl:call-template name="scenes" />
   </xsl:template>
 
   <!-- Things in a list: ball, ...paddles; or the group's own list, which grows.
@@ -243,7 +248,7 @@
     <xsl:param name="indent" select="'  '" />
     <xsl:variable name="kind" select="self::object | self::group | self::member/parent::group" />
     <xsl:variable name="sprites" select="($kind | .)/sprite" />
-    <xsl:variable name="starts" select="parent::map or count(. | $started | $begun | $begun-going | $placed-by-size) = count($started | $begun | $begun-going | $placed-by-size)" />
+    <xsl:variable name="starts" select="parent::map or count(. | $still) != count($still) and count(. | $started | $begun | $begun-going | $placed-by-size) = count($started | $begun | $begun-going | $placed-by-size)" />
     <xsl:variable name="line" select="concat(',&#10;', $indent)" />
     <xsl:value-of select="$indent" />
     <xsl:choose>
@@ -255,7 +260,7 @@
     </xsl:choose>
     <xsl:value-of select="$line" />
     <xsl:choose>
-      <xsl:when test="$sprites[1]/text">width: 0, height: 0</xsl:when>
+      <xsl:when test="$sprites[1]/text or not($sprites[1]/*)">width: 0, height: 0</xsl:when>
       <xsl:otherwise>
         <xsl:text>width</xsl:text><xsl:apply-templates select="$sprites[1]/*/width | $sprites[1]/circle/radius" mode="field"><xsl:with-param name="self" select="." /></xsl:apply-templates>
         <xsl:text>, height</xsl:text><xsl:apply-templates select="$sprites[1]/*/height | $sprites[1]/circle/radius" mode="field"><xsl:with-param name="self" select="." /></xsl:apply-templates>
@@ -279,7 +284,10 @@
         <xsl:for-each select="$sprites">
           <xsl:value-of select="$indent" /><xsl:text>  </xsl:text>
           <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
-          <xsl:text>: { </xsl:text><xsl:apply-templates select="text | rectangle | bitmap" mode="looks-like" /><xsl:text> },&#10;</xsl:text>
+          <xsl:choose>
+            <xsl:when test="*"><xsl:text>: { </xsl:text><xsl:apply-templates select="text | rectangle | bitmap" mode="looks-like" /><xsl:text> },&#10;</xsl:text></xsl:when>
+            <xsl:otherwise><xsl:text>: {},&#10;</xsl:text></xsl:otherwise>
+          </xsl:choose>
         </xsl:for-each>
         <xsl:value-of select="concat($indent, '},&#10;')" />
       </xsl:when>
@@ -415,7 +423,14 @@
     </xsl:for-each>
     <xsl:choose>
       <xsl:when test="count(. | $started) = count($started)"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="start-name" /><xsl:text>();&#10;</xsl:text></xsl:when>
-      <xsl:otherwise><xsl:apply-templates select="." mode="back" /></xsl:otherwise>
+      <xsl:when test="count(. | $still) != count($still)"><xsl:apply-templates select="." mode="back" /></xsl:when>
+      <xsl:otherwise>
+        <xsl:for-each select="variables/variable[.//random]">
+          <xsl:sort select="@name" />
+          <xsl:value-of select="concat('  ', $it, '.')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
+          <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
+        </xsl:for-each>
+      </xsl:otherwise>
     </xsl:choose>
     <xsl:text>}&#10;</xsl:text>
   </xsl:template>
@@ -520,14 +535,15 @@
   <!-- As the page loads, each is started once. -->
   <xsl:template name="starting">
     <xsl:text>&#10;</xsl:text>
-    <xsl:for-each select="$started | $begun | $begun-groups[descendant-or-self::group[count(. | $going) = count($going)]]">
+    <xsl:for-each select="($started | $begun | $begun-groups[descendant-or-self::group[count(. | $going) = count($going)]])[count(. | $scene-things) != count($scene-things)]">
       <xsl:choose>
         <xsl:when test="self::group or count(. | $begun) = count($begun)"><xsl:apply-templates select="." mode="begin-name" /></xsl:when>
         <xsl:otherwise><xsl:apply-templates select="." mode="start-name" /></xsl:otherwise>
       </xsl:choose>
       <xsl:text>();&#10;</xsl:text>
     </xsl:for-each>
-    <xsl:apply-templates select="$maps" mode="begin" />
+    <xsl:apply-templates select="$maps[not(@in)]" mode="begin" />
+    <xsl:call-template name="first-scene" />
     <xsl:if test="$kept"><xsl:text>remember();&#10;</xsl:text></xsl:if>
     <xsl:if test="$states/timers"><xsl:text>startTimers(</xsl:text><xsl:apply-templates select="$states[1]" mode="called" /><xsl:text>);&#10;</xsl:text></xsl:if>
   </xsl:template>

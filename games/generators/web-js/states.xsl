@@ -19,7 +19,7 @@
   <xsl:template match="keep[not(@object = //objects/object/@name)]" mode="knows" priority="2">of a group</xsl:template>
 
   <xsl:variable name="states" select="/game/states/state" />
-  <xsl:variable name="staged" select="boolean($states[2] or $states/timers or $states/conditions or $playing or //input//reset or /game/keeps)" />
+  <xsl:variable name="staged" select="boolean($states[2] or $states/timers or $states/conditions or $states/scenes or $playing or //input//reset or /game/keeps)" />
   <xsl:variable name="starts-over" select="boolean(//input//reset[not(@*)] or //condition//reset[not(@*)][ancestor::conditions] or //timers//demo)" />
   <xsl:variable name="kept" select="$objects[@name = /game/keeps/keep/@object]" />
 
@@ -65,8 +65,15 @@
     </xsl:if>
     <xsl:variable name="state" select="." />
     <xsl:if test="inputs//trigger[count(. | $held) = count($held)]"><xsl:text>    steer: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'steer'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
-    <xsl:if test="inputs//input/*[count(. | $pressed) = count($pressed)]"><xsl:text>    press: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'press'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
+    <xsl:if test="inputs//input/*[count(. | $pressed) = count($pressed)]">
+      <xsl:variable name="press"><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'press'" /></xsl:apply-templates></xsl:variable>
+      <xsl:choose>
+        <xsl:when test="inputs//undo"><xsl:value-of select="concat('    press: key =&gt; undoable(() =&gt; ', $press, '(key)),&#10;')" /></xsl:when>
+        <xsl:otherwise><xsl:value-of select="concat('    press: ', $press, ',&#10;')" /></xsl:otherwise>
+      </xsl:choose>
+    </xsl:if>
     <xsl:if test="inputs/input/@axis"><xsl:text>    point: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'point'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
+    <xsl:if test="scenes/scene/conditions and not(conditions/condition)"><xsl:value-of select="concat('    conditions: () =&gt; ', $scene-one, '.conditions', substring('?.', 1, 2 * boolean(scenes/scene[not(conditions)])), '(),&#10;')" /></xsl:if>
     <xsl:if test="conditions/condition"><xsl:text>    conditions: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'conditions'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:if test="count(computer | $playing) = count($playing) and computer"><xsl:text>    computer: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'computer'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:if test="timers/timer">
@@ -150,10 +157,11 @@ function countTimers(seconds) {
         <xsl:if test="$kept">
           <xsl:text>  </xsl:text><xsl:if test="$demo">if (!demoPlaying) </xsl:if><xsl:text>keep();&#10;</xsl:text>
         </xsl:if>
-        <xsl:for-each select="$begun | $renewed-whole">
+        <xsl:for-each select="($begun | $renewed-whole)[count(. | $scene-things) != count($scene-things)]">
           <xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin-name" /><xsl:text>();&#10;</xsl:text>
         </xsl:for-each>
-        <xsl:if test="$maps"><xsl:text>  </xsl:text><xsl:apply-templates select="$maps" mode="begin" /></xsl:if>
+        <xsl:for-each select="$maps[not(@in)]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin" /></xsl:for-each>
+        <xsl:call-template name="first-scene"><xsl:with-param name="indent" select="'  '" /></xsl:call-template>
         <xsl:text>  change([</xsl:text><xsl:apply-templates select="$states[1]" mode="called" /><xsl:text>]);&#10;</xsl:text>
         <xsl:if test="$states/timers"><xsl:text>  startTimers(</xsl:text><xsl:apply-templates select="$states[1]" mode="called" /><xsl:text>);&#10;</xsl:text></xsl:if>
         <xsl:text>}&#10;</xsl:text>

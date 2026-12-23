@@ -33,30 +33,37 @@
   <xsl:include href="inputs.xsl" />
   <xsl:include href="collisions.xsl" />
   <xsl:include href="cells.xsl" />
+  <xsl:include href="commands.xsl" />
   <xsl:include href="conditions.xsl" />
   <xsl:include href="demo.xsl" />
   <xsl:include href="drag.xsl" />
   <xsl:include href="pictures.xsl" />
+  <xsl:include href="scenes.xsl" />
   <xsl:include href="seats.xsl" />
   <xsl:include href="sounds.xsl" />
   <xsl:include href="states.xsl" />
   <xsl:include href="text.xsl" />
   <xsl:include href="verbs/become.xsl" />
   <xsl:include href="verbs/bounce.xsl" />
+  <xsl:include href="verbs/count.xsl" />
   <xsl:include href="verbs/deflect.xsl" />
   <xsl:include href="verbs/despawn.xsl" />
   <xsl:include href="verbs/die.xsl" />
+  <xsl:include href="verbs/enter.xsl" />
   <xsl:include href="verbs/fullscreen.xsl" />
   <xsl:include href="verbs/go.xsl" />
   <xsl:include href="verbs/grow.xsl" />
+  <xsl:include href="verbs/hop.xsl" />
   <xsl:include href="verbs/knock.xsl" />
   <xsl:include href="verbs/move.xsl" />
   <xsl:include href="verbs/push.xsl" />
   <xsl:include href="verbs/reset.xsl" />
   <xsl:include href="verbs/set.xsl" />
+  <xsl:include href="verbs/shove.xsl" />
   <xsl:include href="verbs/spawn.xsl" />
   <xsl:include href="verbs/stick.xsl" />
   <xsl:include href="verbs/track.xsl" />
+  <xsl:include href="verbs/undo.xsl" />
   <xsl:include href="verbs/wrap.xsl" />
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />

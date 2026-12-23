@@ -65,11 +65,7 @@
       <xsl:text>&#10;function </xsl:text>
       <xsl:apply-templates select="$kind" mode="function-name"><xsl:with-param name="does" select="@name" /></xsl:apply-templates>
       <xsl:value-of select="concat('(', $one, substring(', axis, at', 1, 10 * boolean(track)), ') {&#10;')" />
-      <xsl:for-each select="*">
-        <xsl:text>  </xsl:text>
-        <xsl:apply-templates select="." mode="do"><xsl:with-param name="it" select="$one" /></xsl:apply-templates>
-        <xsl:text>&#10;</xsl:text>
-      </xsl:for-each>
+      <xsl:call-template name="commands"><xsl:with-param name="things" select="*" /><xsl:with-param name="it" select="$one" /></xsl:call-template>
       <xsl:text>}&#10;</xsl:text>
     </xsl:for-each>
   </xsl:template>

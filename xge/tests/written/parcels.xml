@@ -1,0 +1,164 @@
+<!-- parcels.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!--
+  Parcels: the words of Crates put together another way. A cart pushes
+  parcels, and the last push of a floor has to be made in time: more steps
+  than its limit and it is over. Three floors with names of their own, a
+  number of their own (limit) and a lamp that swings in each.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+  <window name="Parcels">
+    <width>400</width>
+    <height>300</height>
+  </window>
+  <variables>
+    <variable name="tile">40</variable>
+  </variables>
+  <styles>
+    <style name="hud"><size>20</size></style>
+  </styles>
+  <objects>
+    <map name="hold">
+      <tile><width>tile</width><height>tile</height></tile>
+      <position><x>20</x><y>60</y></position>
+      <cells />
+      <object name="cart" class="cart" char="c">
+        <sprite><rectangle><width>30</width><height>20</height><color>cyan</color></rectangle></sprite>
+        <collisions>
+          <collision class="parcel"><shove /><inc variable="tally.pushes" /><play sound="bump" /></collision>
+        </collisions>
+        <actions>
+          <action name="north"><hop direction="up" /><inc variable="tally.steps" /></action>
+          <action name="south"><hop direction="down" /><inc variable="tally.steps" /></action>
+          <action name="west"><hop direction="left" /><inc variable="tally.steps" /><play sound="roll" /></action>
+          <action name="east"><hop direction="right" /><inc variable="tally.steps" /><play sound="roll" /></action>
+        </actions>
+      </object>
+      <group name="parcels" class="parcel" char="p">
+        <sprite name="loose"><rectangle><width>34</width><height>34</height><color>peach</color></rectangle></sprite>
+        <sprite name="stowed"><rectangle><width>34</width><height>34</height><color>gold</color></rectangle></sprite>
+        <collisions>
+          <collision class="cart"><trigger action="weigh" /></collision>
+        </collisions>
+        <actions>
+          <action name="weigh">
+            <count who="self" class="shelf" into="astray"><here /></count>
+            <condition variable="astray"><atleast>1</atleast><become sprite="stowed" /></condition>
+            <condition variable="astray"><below>1</below><become sprite="loose" /></condition>
+            <set who="self" variable="astray"><subtract><value>1</value><value><self>astray</self></value></subtract></set>
+          </action>
+        </actions>
+        <variables><variable name="astray">1</variable></variables>
+      </group>
+      <object name="pillar" class="pillar" char="#">
+        <sprite><rectangle><width>40</width><height>40</height><color>grey</color></rectangle></sprite>
+      </object>
+    </map>
+    <map name="shelves">
+      <tile><width>tile</width><height>tile</height></tile>
+      <position><x>20</x><y>60</y></position>
+      <cells />
+      <group name="places" class="shelf" char="x">
+        <sprite><circle><radius>6</radius><color>red</color></circle></sprite>
+      </group>
+    </map>
+    <object name="lamp" class="lamp">
+      <sprite><rectangle><width>10</width><height>10</height><color>yellow</color></rectangle></sprite>
+      <position><x>100</x><y>40</y></position>
+      <velocity><x>120</x><y>0</y></velocity>
+      <collisions><collision edge="horizontal"><bounce /></collision></collisions>
+    </object>
+  </objects>
+  <states>
+    <state name="working">
+      <objects>
+        <object name="tally">
+          <variables><variable name="steps">0</variable><variable name="pushes">0</variable></variables>
+        </object>
+        <object name="count">
+          <sprite name="calm"><text style="hud"><content>step</content><number>tally.steps</number></text></sprite>
+          <sprite name="hurry"><text style="hud"><content>hurry</content><number>tally.steps</number></text></sprite>
+          <position><x>10</x><y>10</y></position>
+        </object>
+      </objects>
+      <scenes>
+        <scene name="cellar">
+          <variables><variable name="limit">9</variable></variables>
+          <objects>
+            <object name="lamp" />
+            <map name="hold">
+              <row>......</row>
+              <row>.cp...</row>
+              <row>...#..</row>
+            </map>
+            <map name="shelves">
+              <row>......</row>
+              <row>....x.</row>
+              <row>......</row>
+            </map>
+          </objects>
+          <conditions>
+            <condition name="stowed" class="parcel" variable="astray" total="highest">
+              <below>1</below>
+              <set variable="tally.steps">0</set>
+              <enter scene="attic" />
+            </condition>
+            <condition object="tally" variable="steps" on="start">
+              <atleast><largest><value><subtract><value>limit</value><value>4</value></subtract></value><value>5</value></largest></atleast>
+              <become object="count" sprite="hurry" />
+            </condition>
+            <condition name="late" object="tally" variable="steps"><above>limit</above><push state="done" /></condition>
+          </conditions>
+        </scene>
+        <scene name="attic" from="cellar">
+          <variables><variable name="limit">12</variable></variables>
+          <objects>
+            <map name="hold">
+              <row>.p...</row>
+              <row>.c.#.</row>
+              <row>.p...</row>
+              <row>.....</row>
+            </map>
+            <map name="shelves">
+              <row>...x.</row>
+              <row>.....</row>
+              <row>.....</row>
+              <row>.x...</row>
+            </map>
+          </objects>
+          <conditions>
+            <condition name="stowed" class="parcel" variable="astray" total="highest">
+              <below>1</below>
+              <push state="done" />
+            </condition>
+          </conditions>
+        </scene>
+      </scenes>
+      <inputs>
+        <input button="up"><trigger object="cart" action="north" /></input>
+        <input button="down"><trigger object="cart" action="south" /></input>
+        <input button="left"><trigger object="cart" action="west" /></input>
+        <input button="right"><trigger object="cart" action="east" /></input>
+        <input button="z"><undo /></input>
+      </inputs>
+      <conditions>
+        <condition object="tally" variable="steps">
+          <above>40</above>
+          <push state="done" />
+        </condition>
+      </conditions>
+    </state>
+    <state name="done">
+      <shows><show state="working" /></shows>
+      <inputs><input button="space"><reset /></input></inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="bump"><note pitch="C3">0.05</note></sound>
+    <sound name="roll"><note pitch="C4">0.02</note></sound>
+  </sounds>
+</game>

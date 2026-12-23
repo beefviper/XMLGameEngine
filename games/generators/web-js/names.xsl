@@ -17,7 +17,7 @@
       ' windowWidth windowHeight canvas pen held keys things moving solid pairs opposite overlapping shallowest last meeting edgeMeeting firstMeeting moveAll steer press letGo frame advance draw drawThing write play between random seeded sine cosine ',
       ' states stack current change push pop replace newGame startTimers countTimers kept putBack keep remember people seats holding hold computerPlays keyChanged personKey padButtons padDown readPads ',
       ' sounds speakers playSound panSounds localStorage navigator AudioContext demo demoPlaying demoTime demoNext keptBefore startDemo stopDemo playDemo pairsOf ',
-      ' pictures paint rowsOf solidParts runsOf touching roundMeeting towards sideFacing wayApart bounceOff knock slowDown wrap hiss track die become canMeet mouse meets ways takeStep stepAll isCell inCell putInCell freeCell linksOf pick despawn go spawn ',
+      ' pictures paint rowsOf solidParts runsOf touching roundMeeting towards sideFacing wayApart bounceOff knock slowDown wrap hiss track die become canMeet mouse meets ways takeStep stepAll isCell inCell putInCell freeCell linksOf pick despawn go spawn shove sameCell undo undoable changeable undoSteps sameThings watch watched ',
       ' thing other side seconds bounce deflect fullscreen move stick ')" />
 
   <!-- A name of its own in the page. -->
@@ -44,6 +44,15 @@
       <xsl:when test="$name = 'velocity.x'">velocityX</xsl:when>
       <xsl:when test="$name = 'velocity.y'">velocityY</xsl:when>
       <xsl:otherwise><xsl:call-template name="camel"><xsl:with-param name="name" select="$name" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- .speed, or of a number named as the scene is: [room.name] -->
+  <xsl:template name="field-of">
+    <xsl:param name="name" />
+    <xsl:choose>
+      <xsl:when test="$name = '@scene'"><xsl:value-of select="concat('[', $scene-one, '.name]')" /></xsl:when>
+      <xsl:otherwise><xsl:text>.</xsl:text><xsl:call-template name="field-name"><xsl:with-param name="name" select="$name" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 

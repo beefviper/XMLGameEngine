@@ -23,14 +23,15 @@
     <xsl:variable name="owner" select="$objects[@name = substring-before($text, '.')]" />
     <xsl:variable name="field" select="substring-after($text, '.')" />
     <xsl:variable name="own" select="$owner/variables/variable[@name = $field] or $owner/parent::group/variables/variable[@name = $field]
-        or contains(' x y width height velocity.x velocity.y ', concat(' ', $field, ' '))" />
+        or contains(' x y width height velocity.x velocity.y @scene ', concat(' ', $field, ' '))" />
     <xsl:choose>
       <xsl:when test="/game/variables/variable[@name = $text]"><xsl:apply-templates select="/game/variables/variable[@name = $text]" mode="called" /></xsl:when>
+      <!-- a scene's own number -->
+      <xsl:when test="$scenes/variables/variable[@name = $text]"><xsl:value-of select="concat($scene-one, '.')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="$text" /></xsl:call-template></xsl:when>
       <!-- a record cannot name a record while it is being made -->
       <xsl:when test="$own and not(ancestor::variables)">
         <xsl:apply-templates select="$owner" mode="called" />
-        <xsl:text>.</xsl:text>
-        <xsl:call-template name="field-name"><xsl:with-param name="name" select="$field" /></xsl:call-template>
+        <xsl:call-template name="field-of"><xsl:with-param name="name" select="$field" /></xsl:call-template>
       </xsl:when>
       <xsl:otherwise>
         <xsl:message terminate="yes">web-js cannot write the name <xsl:value-of select="$text" /> in &lt;<xsl:value-of select="name()" />&gt; of <xsl:value-of select="$source" /> yet</xsl:message>
@@ -52,6 +53,28 @@
   <xsl:template match="sign | sine | cosine" mode="knows" />
   <xsl:template match="sign" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.sign(', $of, ')')" /></xsl:template>
   <xsl:template match="sine | cosine" mode="function"><xsl:param name="of" /><xsl:value-of select="concat(name(), '(', $of, ')')" /></xsl:template>
+
+  <!-- The least or the most of some, and 1 for a test that holds. -->
+  <xsl:template match="smallest | largest | smallest/value | largest/value" mode="knows" />
+  <xsl:template match="smallest | largest" mode="operation">
+    <xsl:param name="self" select="/.." />
+    <xsl:choose>
+      <xsl:when test="self::smallest">Math.min(</xsl:when>
+      <xsl:otherwise>Math.max(</xsl:otherwise>
+    </xsl:choose>
+    <xsl:for-each select="value">
+      <xsl:if test="position() &gt; 1">, </xsl:if>
+      <xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$self" /></xsl:apply-templates>
+    </xsl:for-each>
+    <xsl:text>)</xsl:text>
+  </xsl:template>
+  <xsl:template match="compare[parent::value/parent::*[self::add or self::multiply or self::subtract]] | compare/*" mode="knows" />
+  <xsl:template match="compare" mode="operation">
+    <xsl:param name="self" select="/.." />
+    <xsl:text>(</xsl:text><xsl:apply-templates select="value" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="1" /></xsl:apply-templates>
+    <xsl:text> </xsl:text><xsl:apply-templates select="*[2]" mode="sign" /><xsl:text> </xsl:text>
+    <xsl:apply-templates select="*[2]" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="1" /></xsl:apply-templates><xsl:text>)</xsl:text>
+  </xsl:template>
 
   <xsl:template match="random" mode="between">
     <xsl:param name="low" />
