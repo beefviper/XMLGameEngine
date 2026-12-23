@@ -68,8 +68,6 @@ An empty `<sprite name="dealing" />` is a look that draws nothing.
 </object>
 ```
 
-An object with `class="projectile"` starts out of play, waiting to be fired.
-
 ## Groups
 
 A `<group>` is several objects written once. It gives what its members share, then lists them; **whatever a member leaves out it takes from its group**.
@@ -114,7 +112,7 @@ A group can hold groups instead of members; **an inner group takes from the one 
 </group>
 ```
 
-- **A single thing is replaced** (a half of position, velocity or padding; columns, rows, animation, acceleration, heading, facing, active, class). A sprite changes the outer's of its name.
+- **A single thing is replaced** (a half of position, velocity or padding; columns, rows, animation, acceleration, heading, facing, `<waiting />` or `<ready />`, class). A sprite changes the outer's of its name.
 - **A list adds:** inner rules run after the outer's; actions, variables and timers join (one of the same name replaces).
 - **Names.** Members are named after their innermost group (`logrow4.2.1`), and every group around them names them too: `object="river"` is every log.
 - A group holds members, cells or groups, never two of these.

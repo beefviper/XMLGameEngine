@@ -606,7 +606,7 @@ TEST_CASE("a <reveal> back into play draws a <random> again (a copy, fired or sp
 	// again; what it comes back with is noted each time.
 	const std::string rock = box("rock", 0, 0, 10, 10, "<off />", "<waiting />",
 		"<timers><timer><every>0.05</every><die /></timer></timers>",
-		"<x><random><min>-50</min><max>50</max></random></x><y>0</y>", " class=\"projectile\"");
+		"<x><random><min>-50</min><max>50</max></random></x><y>0</y>");
 	const auto distinctSpeeds = [](Loaded& loaded)
 	{
 		std::set<int> seen;
@@ -623,6 +623,13 @@ TEST_CASE("a <reveal> back into play draws a <random> again (a copy, fired or sp
 		"<timers><timer><every>0.1</every><reveal object=\"rock\" /></timer></timers>"),
 		state("playing", { "rock", "keeper" })));
 	CHECK(distinctSpeeds(loaded) > 3);
+}
+
+TEST_CASE("a class is only a name: one called projectile is in play like any other", "[names]")
+{
+	Loaded loaded(gameXml(box("stone", 0, 0, 10, 10, "<off />", {}, {}, "<x>0</x><y>0</y>", " class=\"projectile\""), state("playing", { "stone" })));
+	loaded.frames(1);
+	CHECK(loaded.game.object("stone").isVisible);
 }
 
 TEST_CASE("a condition can change a variable, so it can count and start over", "[conditions]")

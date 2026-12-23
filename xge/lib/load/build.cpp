@@ -200,11 +200,6 @@ namespace xge
 		object.ownerScene = Name::of(writtenObject.ownerScene);
 		startFor(object).ownerScene = object.ownerScene;
 
-		if (writtenObject.objClass == "projectile")
-		{
-			writtenObject.isVisible = false;
-		}
-
 		object.isVisible = writtenObject.isVisible;
 		object.exists = writtenObject.exists;
 		startFor(object).exists = writtenObject.exists;
@@ -861,14 +856,12 @@ namespace xge
 		object.kind->collisionData.lockstep = thisLockstep;
 		object.kind->collisionData.type = writtenObject.writtenCollisionData.type;
 
-		// A pixel collision tests the pixels that are drawn; a line
-		// drawing has them from the start, and a circle or rectangle
-		// is solid all over, but what a text or an image looks like
-		// is only known once a window backend has drawn it.
+		// A pixel collision tests the pixels that are drawn: a line drawing's,
+		// or all of a circle or a rectangle.
 		if (object.kind->collisionData.type == CollisionType::Pixel
 			&& (object.drawn.picture->kind == ShapeKind::Text || object.drawn.picture->kind == ShapeKind::Image))
 		{
-			throw std::runtime_error(where + ": <type>pixel</type> needs a sprite of lines, a circle or a rectangle; the pixels of text and images are only known to a window backend");
+			throw std::runtime_error(where + ": <type>pixel</type> needs a sprite of drawn pixels (lines, a bitmap, a circle, a rectangle), not a text or an image");
 		}
 
 		// Which of its pixels touch: only for a picture of rows, tested
