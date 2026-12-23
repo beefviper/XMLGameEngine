@@ -220,8 +220,8 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
        of all of theirs: trafficThings. -->
   <xsl:variable name="named-in-rules" select="//collision/@object | //collision/@class" />
   <xsl:variable name="wholes" select="$outer-groups[not(ancestor::group)][collisions][not(.//group/collisions/*) and not((.//group/@name | .//group/@class | .//member/@name) = $named-in-rules)]" />
-  <!-- and those that something looks for the nearest of -->
-  <xsl:variable name="listed" select="$wholes | $outer-groups[@name = $near-by-names]" />
+  <!-- and those that something looks for the nearest of, or is on -->
+  <xsl:variable name="listed" select="$wholes | $outer-groups[@name = $near-by-names or @class = //collision/@unless]" />
   <xsl:template match="group[group]" mode="list"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>Things</xsl:template>
   <xsl:template match="group[group]" mode="loop" priority="2">
     <xsl:param name="indent" />

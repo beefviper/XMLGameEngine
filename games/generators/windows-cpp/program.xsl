@@ -92,6 +92,7 @@ struct Thing
     <xsl:if test="$numbered">&#9;int number = 0; // among the others made while the game runs&#10;</xsl:if>
     <xsl:if test="$untouched">&#9;bool touchable = true;&#10;</xsl:if>
     <xsl:if test="$gaining">&#9;sf::Vector2f acceleration; // what it gains in speed, a second&#10;</xsl:if>
+    <xsl:if test="$riders">&#9;sf::Vector2f riding; // how fast what it stands on takes it along&#10;</xsl:if>
     <xsl:if test="//drag">&#9;float drag = 0; // the seconds it takes to lose half its speed&#10;</xsl:if>
     <xsl:if test="//knock">&#9;float mass = 0; // none: as heavy as can be&#10;</xsl:if>
     <xsl:if test="$pixels-or-boxes">&#9;bool byPixels = false; // touched where it is drawn, not by its box&#10;</xsl:if>
@@ -462,6 +463,9 @@ constexpr float slack = 0.0001f;
       <xsl:if test="$drags"><xsl:value-of select="concat('&#9;&#9;slowDown(', $list, ', halfway);&#10;')" /></xsl:if>
       <xsl:if test="$gains"><xsl:value-of select="concat('&#9;&#9;speedUp(', $list, ', halfway);&#10;')" /></xsl:if>
     </xsl:if>
+    <xsl:variable name="rides" select="$its//ride" />
+    <xsl:variable name="going"><xsl:choose><xsl:when test="$rides">motion(*thing)</xsl:when><xsl:otherwise>thing->velocity</xsl:otherwise></xsl:choose></xsl:variable>
+    <xsl:if test="$rides"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { thing->riding = {}; } // until it is touched again&#10;')" /></xsl:if>
     <xsl:choose>
       <xsl:when test="$its//collision">
         <xsl:text>		Touches touches;
@@ -470,13 +474,13 @@ constexpr float slack = 0.0001f;
 			touches.within(elapsed);
 </xsl:text>
         <xsl:call-template name="what-touches"><xsl:with-param name="among" select="$its[not(self::group[group]) and not(ancestor::group[count(. | $wholes) = count($wholes)])] | $wholes[count(. | $its) = count($its)]" /></xsl:call-template>
-        <xsl:value-of select="concat('&#10;&#9;&#9;&#9;for (Thing* thing : ', $list, ') { ', $if-there, 'thing->position += thing->velocity * touches.time;', $and-there, ' }&#10;')" />
+        <xsl:value-of select="concat('&#10;&#9;&#9;&#9;for (Thing* thing : ', $list, ') { ', $if-there, 'thing->position += ', $going, ' * touches.time;', $and-there, ' }&#10;')" />
         <xsl:text>			elapsed -= touches.time;
 		} while (touches.happen());
 </xsl:text>
       </xsl:when>
       <xsl:when test="$its//velocity or $its//acceleration or $its//action or (not($screens) and not($goers))">
-        <xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { ', $if-there, 'thing->position += thing->velocity * elapsed;', $and-there, ' }&#10;')" />
+        <xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { ', $if-there, 'thing->position += ', $going, ' * elapsed;', $and-there, ' }&#10;')" />
       </xsl:when>
     </xsl:choose>
     <xsl:if test="$gains"><xsl:value-of select="concat('&#9;&#9;speedUp(', $list, ', halfway);&#10;')" /></xsl:if>

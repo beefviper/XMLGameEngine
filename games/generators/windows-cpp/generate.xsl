@@ -64,6 +64,7 @@
   <xsl:include href="words/rectangle.xsl" />
   <xsl:include href="words/reset.xsl" />
   <xsl:include href="words/reveal.xsl" />
+  <xsl:include href="words/ride.xsl" />
   <xsl:include href="words/reverse.xsl" />
   <xsl:include href="words/rows.xsl" />
   <xsl:include href="words/scenes.xsl" />

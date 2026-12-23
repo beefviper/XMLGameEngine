@@ -125,8 +125,10 @@
       <xsl:text>look == </xsl:text>
       <xsl:variable name="sprite" select="@sprite" />
       <xsl:for-each select="ancestor::*[self::object or self::group][1]"><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each>
-      <xsl:if test="condition or any"> &amp;&amp; </xsl:if>
+      <xsl:if test="@unless or condition or any"> &amp;&amp; </xsl:if>
     </xsl:if>
+    <xsl:apply-templates select="@unless" mode="test"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates>
+    <xsl:if test="@unless and (condition or any)"> &amp;&amp; </xsl:if>
     <xsl:for-each select="condition | any">
       <xsl:if test="position() &gt; 1"> &amp;&amp; </xsl:if>
       <xsl:apply-templates select="." mode="test"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="wrap" select="last() &gt; 1" /></xsl:apply-templates>

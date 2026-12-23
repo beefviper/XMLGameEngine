@@ -10,9 +10,9 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="bare-restarted" select="$objects[(. | ancestor::group)/collisions/collision/reset[not(@*)]]" />
+  <xsl:variable name="bare-restarted" select="$objects[(. | ancestor::group)/*[self::collisions or self::actions]/*/reset[not(@*)]]" />
   <!-- the groups whose rules start one of them again, a function for any one -->
-  <xsl:variable name="ones-restarted" select="($kinds | $outer-groups)[self::group][collisions/collision/reset[not(@*)]]" />
+  <xsl:variable name="ones-restarted" select="($kinds | $outer-groups)[self::group][*[self::collisions or self::actions]/*/reset[not(@*)]]" />
   <!-- the objects a rule starts again, in a function each -->
   <xsl:variable name="restarted" select="$bare-restarted | $objects[@name = //reset/@object]" />
   <xsl:variable name="new-game" select="//state/inputs//reset[not(@*)] | //state/conditions//reset[not(@*)] | //state/timers//reset[not(@*)] | //state//demo | $scenes" />
@@ -39,7 +39,6 @@
   </xsl:template>
 
   <xsl:template match="group//reset[not(@*)]" mode="knows"><xsl:if test="ancestor::map">of one of a map's group</xsl:if></xsl:template>
-  <xsl:template match="action/reset[not(@*)]" mode="knows">by an action</xsl:template>
 
   <xsl:template match="reset" mode="verb">
     <xsl:if test="$ones-restarted[group[@many]]">
