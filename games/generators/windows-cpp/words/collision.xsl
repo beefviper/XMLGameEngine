@@ -152,18 +152,19 @@
        at when either has a rule about the other. -->
   <xsl:template name="what-touches">
     <xsl:param name="among" />
-    <xsl:for-each select="$among[(. | ancestor::group)/collisions]">
+    <xsl:for-each select="$among[(. | ancestor::group)/collisions or count(. | $wholes) = count($wholes)]">
       <xsl:variable name="one" select="." />
       <xsl:if test="self::group and (. | ancestor::group)/collisions/collision[not(@edge)][not(@class or @object) or @class = $one/ancestor-or-self::group/@class or @object = $one/ancestor-or-self::group/@name or @object = $one/member/@name]">
         <xsl:call-template name="among-themselves" />
       </xsl:if>
-      <xsl:for-each select="$among[(. | ancestor::group)/collisions][preceding::*[generate-id() = generate-id($one)]]">
+      <xsl:for-each select="$among[(. | ancestor::group)/collisions or count(. | $wholes) = count($wholes)][preceding::*[generate-id() = generate-id($one)]]">
+        <xsl:variable name="apart"><xsl:call-template name="rooms-apart"><xsl:with-param name="one" select="$one" /><xsl:with-param name="other" select="." /></xsl:call-template></xsl:variable>
         <xsl:variable name="its" select=". | ancestor::group" />
         <xsl:variable name="ones" select="$one | $one/ancestor::group" />
         <xsl:variable name="as-one" select="$its/collisions/collision[@object = $one/member/@name]" />
         <xsl:variable name="as-other" select="$ones/collisions/collision[@object = current()/member/@name]" />
         <xsl:variable name="another" select="." />
-        <xsl:if test="$ones/collisions/collision[not(@edge)][not(@class or @object) or @class = $its/@class or @object = $its/@name] or $its/collisions/collision[not(@edge)][not(@class or @object) or @class = $ones/@class or @object = $ones/@name]">
+        <xsl:if test="$apart = '' and ($ones/collisions/collision[not(@edge)][not(@class or @object) or @class = $its/@class or @object = $its/@name] or $its/collisions/collision[not(@edge)][not(@class or @object) or @class = $ones/@class or @object = $ones/@name])">
           <!-- two groups of one group: ball and nextBall -->
           <xsl:variable name="called"><xsl:apply-templates select="." mode="one" /></xsl:variable>
           <xsl:variable name="one-called"><xsl:if test="$one/self::group[count(member) != 1]"><xsl:apply-templates select="$one" mode="one" /></xsl:if></xsl:variable>
@@ -177,7 +178,7 @@
           </xsl:call-template>
         </xsl:if>
         <!-- a rule about one of a group only -->
-        <xsl:if test="($as-one or $as-other) and not($ones/collisions/collision[not(@edge)][not(@class or @object) or @class = $its/@class or @object = $its/@name] or $its/collisions/collision[not(@edge)][not(@class or @object) or @class = $ones/@class or @object = $ones/@name])">
+        <xsl:if test="$apart = '' and ($as-one or $as-other) and not($ones/collisions/collision[not(@edge)][not(@class or @object) or @class = $its/@class or @object = $its/@name] or $its/collisions/collision[not(@edge)][not(@class or @object) or @class = $ones/@class or @object = $ones/@name])">
           <xsl:for-each select="($one/member | $another/member)[@name = ($as-one | $as-other)/@object]">
             <xsl:variable name="its-other" select="($one | $another)[generate-id() != generate-id(current()/..)]" />
             <xsl:apply-templates select="$its-other" mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
@@ -477,6 +478,7 @@ inline std::optional&lt;Meeting&gt; meeting(const Box&amp; one, const Box&amp; o
 inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&amp; other, float seconds)
 {
 <xsl:if test="$dying">	if (!one.visible || !other.visible) { return std::nullopt; } // out of the game
+</xsl:if><xsl:if test="$rooms">	if (!one.here || !other.here) { return std::nullopt; }
 </xsl:if><xsl:if test="$untouched">	if (!one.touchable || !other.touchable) { return std::nullopt; }
 </xsl:if>	if (<xsl:call-template name="still"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> &amp;&amp; <xsl:call-template name="still"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>) { return std::nullopt; }
 <xsl:if test="$round">	if (one.round) { return roundMeeting(one, other, seconds); }
@@ -585,6 +587,7 @@ inline std::span&lt;const Box&gt; solidOf(const Thing&amp; thing, const Box&amp;
 inline std::optional&lt;Meeting&gt; touching(const Thing&amp; one, const Thing&amp; other, float seconds)
 {
 <xsl:if test="$dying">	if (!one.visible || !other.visible) { return std::nullopt; } // out of the game
+</xsl:if><xsl:if test="$rooms">	if (!one.here || !other.here) { return std::nullopt; }
 </xsl:if><xsl:if test="$untouched">	if (!one.touchable || !other.touchable) { return std::nullopt; }
 </xsl:if>	if (<xsl:call-template name="still"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> &amp;&amp; <xsl:call-template name="still"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>) { return std::nullopt; }
 	const sf::Vector2f speed = <xsl:call-template name="motion"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> - <xsl:call-template name="motion"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>;
@@ -610,7 +613,7 @@ inline std::optional&lt;Meeting&gt; touching(const Thing&amp; one, const Thing&a
 // one past it already, at once.
 inline std::optional&lt;float&gt; reaching(const Thing&amp; thing, Side side, float seconds)
 {
-	if (<xsl:if test="$dying">!thing.visible || </xsl:if><xsl:if test="$untouched">!thing.touchable || </xsl:if><xsl:call-template name="still"><xsl:with-param name="thing" select="'thing'" /></xsl:call-template>) { return std::nullopt; }
+	if (<xsl:if test="$dying">!thing.visible || </xsl:if><xsl:if test="$rooms">!thing.here || </xsl:if><xsl:if test="$untouched">!thing.touchable || </xsl:if><xsl:call-template name="still"><xsl:with-param name="thing" select="'thing'" /></xsl:call-template>) { return std::nullopt; }
 <xsl:if test="$riders">	const sf::Vector2f going = motion(thing);
 </xsl:if>	float distance = 0;
 	float speed = 0;

@@ -10,7 +10,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="state/conditions | conditions/condition | condition/@object | condition/@class | condition/@variable | condition/@sprite | condition/@distance
+  <xsl:template match="state/conditions | conditions/condition | condition/@object | condition/@class | condition/@variable | condition/@sprite | condition/@distance | condition/@touching
       | condition/atleast | condition/atmost | condition/above | condition/below | condition/equal | condition/unequal
       | rules/condition | condition/condition | any/condition | condition/any | timer/condition | collision/any | collision/condition | condition/remaining" mode="knows" />
   <xsl:template match="condition" mode="knows" priority="1">
@@ -26,6 +26,7 @@
       <xsl:when test="remaining and not(($kinds | $outer-groups)[not(ancestor::map)][@name = current()/@object or @class = current()/@class])">of what is not there, or in a map</xsl:when>
       <xsl:when test="remaining" />
       <xsl:when test="@distance and $tests and not(@class or @variable) and (@object = $objects[not(ancestor::map)]/@name or not(@object) and ancestor::*[self::object or self::group][1]) and $objects[not(ancestor::map)][@name = current()/@distance]" />
+      <xsl:when test="@touching and (equal = 0 or above = 0 or atleast = 1) and @object = $objects[not(ancestor::map)]/@name and not(@variable or @class) and $objects[not(ancestor::map)][@class = current()/@touching]" />
       <xsl:when test="not(@variable and $tests)">unknown</xsl:when>
       <xsl:when test="@object and @class">an object of a class</xsl:when>
       <xsl:when test="@object and not(($grids | $copied)/@name = @object or $objects[@name = current()/@object or parent::group/@name = current()/@object])">of an object that is not in the game's screens</xsl:when>
@@ -70,6 +71,18 @@
           </xsl:when>
           <xsl:otherwise><xsl:message terminate="yes">how far the nearest of a group is</xsl:message></xsl:otherwise>
         </xsl:choose>
+      </xsl:when>
+      <!-- !overlapping(hero, reeds): none of that class -->
+      <xsl:when test="@touching">
+        <xsl:variable name="object"><xsl:apply-templates select="$objects[@name = current()/@object]" mode="field" /></xsl:variable>
+        <xsl:variable name="none" select="boolean(equal)" />
+        <xsl:variable name="its" select="$objects[@class = current()/@touching]" />
+        <xsl:if test="not($none) and $its[2]">(</xsl:if>
+        <xsl:for-each select="$its">
+          <xsl:if test="position() &gt; 1"><xsl:choose><xsl:when test="$none"> &amp;&amp; </xsl:when><xsl:otherwise> || </xsl:otherwise></xsl:choose></xsl:if>
+          <xsl:if test="$none">!</xsl:if><xsl:value-of select="concat('overlapping(', $object, ', ')" /><xsl:apply-templates select="." mode="field" /><xsl:text>)</xsl:text>
+        </xsl:for-each>
+        <xsl:if test="not($none) and $its[2]">)</xsl:if>
       </xsl:when>
       <xsl:when test="any"><xsl:apply-templates select="any" mode="test"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="wrap" select="$wrap" /></xsl:apply-templates></xsl:when>
       <xsl:when test="@object or @class">

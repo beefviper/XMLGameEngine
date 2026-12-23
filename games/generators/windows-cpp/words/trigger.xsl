@@ -199,8 +199,9 @@
     <xsl:if test="$holds">
       <xsl:text>		if (pressed) { keys.insert(key); }
 		else { keys.erase(key); }
-
 </xsl:text>
+      <xsl:if test="$stopped-steering">&#9;&#9;if (!pressed) { standing.erase(key); goOn(); }&#10;</xsl:if>
+      <xsl:text>&#10;</xsl:text>
     </xsl:if>
     <xsl:call-template name="pressed-by-screen"><xsl:with-param name="its" select="$buttons[not(contains(., '.'))]" /></xsl:call-template>
     <xsl:if test="$holds">&#9;&#9;steer();&#10;</xsl:if>
@@ -222,8 +223,13 @@
         <xsl:text>		std::set&lt;Pad&gt;&amp; down = pads.at(static_cast&lt;std::size_t&gt;(number - 1));
 		if (pressed) { down.insert(button); }
 		else { down.erase(button); }
-
 </xsl:text>
+        <xsl:if test="$stopped-steering">
+          <xsl:text>&#9;&#9;if (!pressed) { </xsl:text>
+          <xsl:if test="$stopped-by-pads">standingPads.at(static_cast&lt;std::size_t&gt;(number - 1)).erase(button); </xsl:if>
+          <xsl:text>goOn(); }&#10;</xsl:text>
+        </xsl:if>
+        <xsl:text>&#10;</xsl:text>
       </xsl:if>
       <xsl:call-template name="pressed-by-screen"><xsl:with-param name="its" select="$pads" /></xsl:call-template>
       <xsl:if test="$holds">&#9;&#9;steer();&#10;</xsl:if>

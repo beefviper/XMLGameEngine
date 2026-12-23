@@ -41,7 +41,7 @@
 #include &lt;cmath&gt;
 </xsl:text>
     <xsl:if test="$touches or $picking"><xsl:text>#include &lt;functional&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="$starting or $drawn-with-lines or $kinds[self::group][not(columns or rows)]/@name = $near-by-names"><xsl:text>#include &lt;initializer_list&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$starting or $blocks or $drawn-with-lines or $kinds[self::group][not(columns or rows)]/@name = $near-by-names"><xsl:text>#include &lt;initializer_list&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touch-rules or $states//timer/after or $clocks-read"><xsl:text>#include &lt;limits&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$in-rows or $turned-pixels or $pixels and $rounds"><xsl:text>#include &lt;map&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//sine | //cosine | //deflect | $headings"><xsl:text>#include &lt;numbers&gt;&#10;</xsl:text></xsl:if>
@@ -78,6 +78,7 @@ struct Thing
 	sf::Vector2f size;
 	bool visible = true;
 </xsl:text>
+    <xsl:if test="$rooms">&#9;bool here = true; // in the room that is played&#10;</xsl:if>
     <xsl:if test="$placing and $touches">&#9;sf::Vector2f was; // where the last frame left it&#10;</xsl:if>
     <xsl:if test="$colored">&#9;sf::Color color = sf::Color::White;&#10;</xsl:if>
     <xsl:if test="$rounds">&#9;bool round = false;&#10;</xsl:if>
@@ -101,7 +102,7 @@ struct Thing
     <xsl:if test="$leaving">&#9;bool gone = false; // out of the game, and soon off its list&#10;</xsl:if>
     <xsl:if test="//text">&#9;std::string text; // drawn as words when it has any&#10;&#9;unsigned textSize = 0;&#10;</xsl:if>
     <xsl:text>};&#10;</xsl:text>
-    <xsl:if test="$grids"><xsl:call-template name="arrange" /></xsl:if>
+    <xsl:if test="$grids[@placed or not(@many)]"><xsl:call-template name="arrange" /></xsl:if>
     <xsl:call-template name="start-verb" />
     <xsl:if test="$grids or $lists"><xsl:text>
 // Puts all of these at the end of a list.
@@ -245,6 +246,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="held-names" />
     <xsl:if test="$holds">&#9;&#9;void steer();&#10;</xsl:if>
     <xsl:call-template name="action-names" />
+    <xsl:call-template name="stand-still-names" />
     <xsl:call-template name="drive-names" />
     <xsl:call-template name="think-names" />
     <xsl:if test="$demo or $screens or //collision or $goers"><xsl:text>&#10;</xsl:text></xsl:if>
@@ -261,6 +263,8 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$demo"><xsl:text>&#10;</xsl:text><xsl:call-template name="demo-names" /></xsl:if>
     <xsl:if test="$holds">&#10;&#9;&#9;std::set&lt;Key&gt; keys; // down now&#10;</xsl:if>
     <xsl:if test="$pads and $holds">&#9;&#9;std::array&lt;std::set&lt;Pad&gt;, 2&gt; pads;&#10;</xsl:if>
+    <xsl:if test="$stopped-steering">&#9;&#9;std::set&lt;Key&gt; standing; // down, but moving nothing since a stop, until any is let go&#10;</xsl:if>
+    <xsl:if test="$stopped-by-pads">&#9;&#9;std::array&lt;std::set&lt;Pad&gt;, 2&gt; standingPads;&#10;</xsl:if>
     <xsl:if test="$mouse"><xsl:if test="not($holds)">&#10;</xsl:if>&#9;&#9;sf::Vector2f pointer{ -1, -1 }; // where the mouse was last&#10;</xsl:if>
     <xsl:if test="$sticks">&#9;&#9;std::array&lt;sf::Vector2f, 2&gt; sticks{ sf::Vector2f{ windowWidth, windowHeight } / 2.0f, sf::Vector2f{ windowWidth, windowHeight } / 2.0f }; // where each pad's was&#10;</xsl:if>
     <xsl:if test="$thinking">&#9;&#9;std::set&lt;Key&gt; computerKeys;&#10;</xsl:if>
@@ -316,8 +320,8 @@ constexpr float slack = 0.0001f;
     <xsl:text>&#9;{&#10;</xsl:text>
     <xsl:apply-templates select="$kinds[sprite][self::object or columns or rows] | $kinds[not(columns or rows)]/member" mode="create" />
     <xsl:if test="not($new-game)"><xsl:apply-templates select="$groups-restarted[descendant-or-self::group[count(. | $grids-started) = count($grids-started)]]" mode="new-game" /></xsl:if>
-    <xsl:if test="($screens or $grids) and not($maps or $copied)"><xsl:text>&#10;</xsl:text><xsl:call-template name="fill-wholes" /><xsl:call-template name="fill-lists" /></xsl:if>
-    <xsl:if test="($maps or $copied) and $listed[not(.//group/@copies)]"><xsl:text>&#10;</xsl:text><xsl:call-template name="fill-wholes" /></xsl:if>
+    <xsl:if test="($screens or $grids) and not($maps or $copied or $rooms)"><xsl:text>&#10;</xsl:text><xsl:call-template name="fill-wholes" /><xsl:call-template name="fill-lists" /></xsl:if>
+    <xsl:if test="($maps or $copied or $rooms) and $listed[not(.//group/@copies)]"><xsl:text>&#10;</xsl:text><xsl:call-template name="fill-wholes" /></xsl:if>
     <xsl:if test="($maps or $copied) and not($new-game)">
       <xsl:for-each select="$maps"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="start" /></xsl:for-each>
       <xsl:text>&#9;&#9;listThings();&#10;</xsl:text>
@@ -339,11 +343,12 @@ constexpr float slack = 0.0001f;
       <xsl:text>&#10;&#9;// All that play changes, as it starts</xsl:text>
       <xsl:if test="$kept">; what is kept stays as it is</xsl:if>
       <xsl:text>.&#10;&#9;void Game::newGame()&#10;&#9;{&#10;</xsl:text>
-      <xsl:apply-templates select="($again | $groups-again)[not(ancestor-or-self::*/@in)]" mode="new-game" />
+      <xsl:apply-templates select="($again | $groups-again)[$rooms or not(ancestor-or-self::*/@in)]" mode="new-game" />
       <xsl:for-each select="$cleared[not(ancestor-or-self::*/@in)]"><xsl:text>&#9;&#9;despawn</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
-      <xsl:for-each select="$scenes"><xsl:text>&#9;&#9;enter</xsl:text><xsl:apply-templates select="." mode="scene-title" /><xsl:text>(1);&#10;</xsl:text></xsl:for-each>
+      <xsl:if test="$rooms"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="$rooms" mode="scene-now" /><xsl:text> = 1;&#10;&#9;&#9;fillRooms();&#10;</xsl:text></xsl:if>
+      <xsl:for-each select="$scenes[not(@rooms)]"><xsl:text>&#9;&#9;enter</xsl:text><xsl:apply-templates select="." mode="scene-title" /><xsl:text>(1);&#10;</xsl:text></xsl:for-each>
       <xsl:for-each select="$maps"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="start" /></xsl:for-each>
-      <xsl:if test="$maps or $copied">&#9;&#9;listThings();&#10;</xsl:if>
+      <xsl:if test="$maps or $copied or $rooms">&#9;&#9;listThings();&#10;</xsl:if>
       <xsl:for-each select="$states/timers/timer"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off" /><xsl:text>&#10;</xsl:text></xsl:for-each>
       <xsl:if test="$screens"><xsl:text>&#9;&#9;screens = { </xsl:text><xsl:apply-templates select="$states[1]" mode="screen" /><xsl:text> };&#10;</xsl:text><xsl:if test="$states[1]/music"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="$states[1]" mode="music-again" /><xsl:text>&#10;</xsl:text></xsl:if></xsl:if>
       <xsl:if test="$loops-played">&#9;&#9;looping.clear();&#10;</xsl:if>
@@ -377,6 +382,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="key-functions" />
     <xsl:call-template name="mouse-function" />
     <xsl:call-template name="action-functions" />
+    <xsl:call-template name="stand-still-functions" />
     <xsl:call-template name="drive-functions" />
     <xsl:call-template name="think-functions" />
     <xsl:apply-templates select="$kinds | $outer-groups" mode="rules" />

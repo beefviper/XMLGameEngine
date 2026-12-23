@@ -21,7 +21,7 @@
       or .//random or key('changed-by-name', @name) or key('become-by-name', @name) or .//become
       or (. | parent::group)//*[self::inc or self::dec or self::set][not(contains(@variable, '.'))]][not(@name = /game/keeps/keep/@object)][not(parent::map)]" />
   <!-- groups started again together, and those of rows a new game does -->
-  <xsl:variable name="groups-again" select="($kinds[self::group] | $outer-groups)[$new-game][not(parent::group)][descendant-or-self::group[columns | rows][@many or count(. | $dying) = count($dying) or velocity or row/velocity]]" />
+  <xsl:variable name="groups-again" select="($kinds[self::group] | $outer-groups)[$new-game][not(parent::group)][descendant-or-self::group[columns | rows][not(block)][@many or count(. | $dying) = count($dying) or velocity or row/velocity]]" />
   <xsl:variable name="groups-restarted" select="($kinds[self::group] | $outer-groups)[@name = //reset/@object] | $groups-again" />
   <!-- those whose look a rule changes -->
   <xsl:key name="changed-by-name" match="inc | dec | set" use="substring-before(@variable, '.')" />

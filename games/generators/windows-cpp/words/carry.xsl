@@ -114,7 +114,7 @@ inline void putDown(Thing&amp; thing)
 </xsl:if>
   </xsl:template>
   <xsl:template name="overlapping-verb">
-    <xsl:if test="$drops">
+    <xsl:if test="$drops or //condition/@touching">
 // Whether their boxes overlap now.
 inline bool overlapping(const Thing&amp; one, const Thing&amp; other)
 {

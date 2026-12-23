@@ -23,9 +23,9 @@
       ' std sf random between things thing key frame pressed elapsed other side touches low high seed',
       ' keys steer pads pad held seat button number people screens screen newGame writeNumbers write measured arrange play heard sound follows',
       ' think computerKeys keep recall in out look demoPlaying demoTime beforeDemo nextKey startDemo endDemo playDemo press advance slack runsOut secondsLeft runTimers',
-      ' motion letGo pickUp putDown takeAlong holdCarried overlapping chosen wayTo touches touchesAny Line sizeOf middleOf linesTurned pixelsOf discParts startAll looping goingRound follow touched hitbox many aim fireAimed tie tieLines numbered freeNumber turnTo among turnedParts sizeOf towards mouse pointer trackX trackY remaining beside inCell eachCell putInCell stepInto linksOf go due next letter spot spots changed listThings steppingInto',
+      ' motion letGo pickUp putDown takeAlong holdCarried overlapping chosen wayTo touches touchesAny Line sizeOf middleOf linesTurned pixelsOf discParts startAll layBlocks here inRooms fillRooms looping goingRound follow touched hitbox many aim fireAimed tie tieLines numbered freeNumber turnTo among turnedParts sizeOf towards mouse pointer trackX trackY remaining beside inCell eachCell putInCell stepInto linksOf go due next letter spot spots changed listThings steppingInto',
       ' add which chase nearest distance hop shown moving bounce stick deflect wrap show painted mirrored upsideDown touching solidParts solidOf row bounceOff knock slowDown speedUp turn nearing nearest wayApart along shallowest sideFacing roundMeeting halfway sign sine cosine howMany despawn fire fireAhead ahead turned spawn animate sticks stickOver number moved before meeting reaching overlap opposite steerX steerY windowWidth windowHeight',
-      ' Game Thing Starting Side Meeting Span Touches Key Pad Screen Sound Heard Style Look DemoKey Cell Map Goer Box Picture Way Nearing Envelope Part Animation Frame ')" />
+      ' Game Thing Starting StillBlock Side Meeting Span Touches Key Pad Screen Sound Heard Style Look DemoKey Cell Map Goer Box Picture Way Nearing Envelope Part Animation Frame ')" />
 
   <xsl:template name="free-name">
     <xsl:param name="name" />
@@ -132,7 +132,7 @@
   <xsl:template match="object | group" mode="base">
     <xsl:choose>
       <xsl:when test="actions/action/go">Goer</xsl:when>
-      <xsl:when test="sprite | descendant::group/sprite | member/sprite">Thing</xsl:when>
+      <xsl:when test="sprite | descendant::group/sprite | descendant::member/sprite">Thing</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="member" mode="type"><xsl:apply-templates select=".." mode="type" /></xsl:template>

@@ -88,6 +88,6 @@ TEST_CASE("a log is as heavy as can be", "[tankduel]")
 	play(game, 1);
 	game.key(Key::W, true);
 	play(game, 400);
-	CHECK(game.tank1.position.x + game.tank1.size.x < game.walls1.position.x + 10);
-	CHECK_THAT(game.walls1.position.x, WithinAbs(310, 0.01));
+	CHECK(game.tank1.position.x + game.tank1.size.x < game.walls[0].position.x + 10);
+	CHECK_THAT(game.walls[0].position.x, WithinAbs(310, 0.01));
 }

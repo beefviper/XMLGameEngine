@@ -60,8 +60,9 @@
         <xsl:value-of select="concat('&#9;&#9;', $list, ' = ')" /><xsl:apply-templates select="." mode="list" /><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
       <xsl:variable name="shown" select="shows/show/@object" />
-      <xsl:variable name="its" select="$kinds[sprite or member/sprite][parent::objects/parent::states][@name = $shown or not($screens)] | $kinds[sprite or member/sprite][generate-id(ancestor::state) = generate-id(current())]" />
-      <xsl:call-template name="fill-list"><xsl:with-param name="list" select="string($list)" /><xsl:with-param name="its" select="$its" /><xsl:with-param name="under" select="boolean($under)" /></xsl:call-template>
+      <xsl:if test="scenes/@rooms"><xsl:value-of select="concat('&#9;&#9;', $list, ' = now;&#10;')" /></xsl:if>
+      <xsl:variable name="its" select="$kinds[not(count(. | $roomed) = count($roomed))][sprite or member/sprite][parent::objects/parent::states][@name = $shown or not($screens)] | $kinds[not(count(. | $roomed) = count($roomed))][sprite or member/sprite][generate-id(ancestor::state) = generate-id(current())]" />
+      <xsl:call-template name="fill-list"><xsl:with-param name="list" select="string($list)" /><xsl:with-param name="its" select="$its" /><xsl:with-param name="under" select="boolean($under or scenes/@rooms)" /></xsl:call-template>
     </xsl:for-each>
   </xsl:template>
   <xsl:template name="fill-wholes">

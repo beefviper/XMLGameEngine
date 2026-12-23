@@ -69,6 +69,7 @@
   <xsl:include href="words/reveal.xsl" />
   <xsl:include href="words/ride.xsl" />
   <xsl:include href="words/reverse.xsl" />
+  <xsl:include href="words/rooms.xsl" />
   <xsl:include href="words/rows.xsl" />
   <xsl:include href="words/scenes.xsl" />
   <xsl:include href="words/screens.xsl" />

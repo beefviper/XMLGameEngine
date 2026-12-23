@@ -120,7 +120,7 @@ struct Animation
   <xsl:variable name="endings" select="$moving-looks[(. | /game/pictures/animation[@name = current()/@from])/once]" />
   <xsl:variable name="ending" select="$kinds[.//sprite/animation[once][then or ../../sprite[2]]]" />
   <!-- several looks one may give way to -->
-  <xsl:template match="object | group" mode="keeps-look-before"><xsl:if test="sprite[not(animation/once)][2] and sprite/animation[once][not(then/@sprite)]">yes</xsl:if></xsl:template>
+  <xsl:template match="object | group | member" mode="keeps-look-before"><xsl:if test="sprite[not(animation/once)][2] and sprite/animation[once][not(then/@sprite)]">yes</xsl:if></xsl:template>
   <xsl:template name="ending-head">
     <xsl:param name="class" select="''" />
     <xsl:value-of select="$class" /><xsl:call-template name="rule-name"><xsl:with-param name="what" select="'Shown'" /></xsl:call-template><xsl:text>(</xsl:text>

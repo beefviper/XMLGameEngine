@@ -7,7 +7,9 @@
 <!-- What takes a piece has all of it written out, with its own changes made, and
      so has a scene made from another. The rule for a change is the one for every
      from= (docs/reference/objects.md, "The one change rule"). The pieces
-     themselves then go, but those that are only ever spawned.
+     themselves then go, but those that are only ever spawned. A member of a piece
+     taken by its name is the piece with that member alone; of one piece, those
+     that a scene takes are one group.
 
      Mode "pieces" is the first thing done to a game (prepare.xsl). -->
 <xsl:stylesheet version="1.0"
@@ -28,21 +30,54 @@
     </xsl:if>
   </xsl:template>
   <xsl:template match="/game/states//objects" mode="pieces">
-    <xsl:variable name="list"><xsl:apply-templates select="*" mode="whole-piece" /></xsl:variable>
-    <objects><xsl:call-template name="changed-inside"><xsl:with-param name="list" select="exsl:node-set($list)/*" /><xsl:with-param name="own" select="*" /></xsl:call-template></objects>
+    <xsl:variable name="taken"><xsl:apply-templates select="*" mode="whole-piece" /></xsl:variable>
+    <xsl:variable name="list"><xsl:call-template name="taken-together"><xsl:with-param name="list" select="exsl:node-set($taken)/*" /></xsl:call-template></xsl:variable>
+    <objects><xsl:call-template name="changed-inside"><xsl:with-param name="list" select="exsl:node-set($list)/*" /><xsl:with-param name="own" select="*[not(@name = exsl:node-set($taken)/*[@taken]//member/@name)]" /></xsl:call-template></objects>
   </xsl:template>
   <xsl:template match="scenes/scene" mode="pieces"><xsl:apply-templates select="." mode="whole-scene" /></xsl:template>
 
   <!-- A thing with all of the piece it takes. -->
   <xsl:template match="*" mode="whole-piece">
     <xsl:variable name="piece" select="/game/objects/*[@name = current()/@from or not(current()/@from or current()/parent::objects/parent::game) and @name = current()/@name]" />
+    <xsl:variable name="member" select="/game/objects//member[not($piece)][@name = current()/@from or not(current()/@from or current()/ancestor::objects/parent::game) and @name = current()/@name][not(ancestor::group/@name = current()/../*[count(. | current()) = 2]/@*[name() = 'name' or name() = 'from'])]" />
     <xsl:choose>
       <xsl:when test="$piece">
         <xsl:variable name="base"><xsl:apply-templates select="$piece" mode="whole-piece" /></xsl:variable>
         <xsl:apply-templates select="." mode="changed"><xsl:with-param name="base" select="exsl:node-set($base)/*" /></xsl:apply-templates>
       </xsl:when>
+      <xsl:when test="$member">
+        <xsl:variable name="own" select="." />
+        <xsl:variable name="group"><xsl:apply-templates select="$member/ancestor::group[last()]" mode="only-member"><xsl:with-param name="member" select="$member" /><xsl:with-param name="own" select="." /></xsl:apply-templates></xsl:variable>
+        <xsl:variable name="changes"><group name="{$member/ancestor::group[last()]/@name}" taken="yes"><xsl:copy-of select="*[not(self::sprite or self::animation or self::position or self::velocity)]" /></group></xsl:variable>
+        <xsl:apply-templates select="exsl:node-set($changes)/group" mode="changed"><xsl:with-param name="base" select="exsl:node-set($group)/*" /></xsl:apply-templates>
+      </xsl:when>
       <xsl:otherwise><xsl:copy><xsl:apply-templates select="@* | node()" mode="pieces" /></xsl:copy></xsl:otherwise>
     </xsl:choose>
+  </xsl:template>
+  <xsl:template match="group" mode="only-member">
+    <xsl:param name="member" />
+    <xsl:param name="own" />
+    <xsl:copy>
+      <xsl:copy-of select="@* | *[not(self::group or self::member)]" />
+      <xsl:apply-templates select="group[.//member[count(. | $member) = 1]]" mode="only-member"><xsl:with-param name="member" select="$member" /><xsl:with-param name="own" select="$own" /></xsl:apply-templates>
+      <xsl:for-each select="member[count(. | $member) = 1]">
+        <xsl:variable name="changes"><member name="{$own/@name}"><xsl:copy-of select="$own/*[self::sprite or self::animation or self::position or self::velocity]" /></member></xsl:variable>
+        <xsl:apply-templates select="exsl:node-set($changes)/member" mode="changed"><xsl:with-param name="base" select="." /></xsl:apply-templates>
+      </xsl:for-each>
+    </xsl:copy>
+  </xsl:template>
+  <!-- those taken of one piece, in one group -->
+  <xsl:template name="taken-together">
+    <xsl:param name="list" />
+    <xsl:for-each select="$list">
+      <xsl:variable name="its" select="$list[@taken and @name = current()/@name]" />
+      <xsl:choose>
+        <xsl:when test="not(@taken)"><xsl:copy-of select="." /></xsl:when>
+        <xsl:when test="generate-id() = generate-id($its[1])">
+          <xsl:copy><xsl:copy-of select="@*[name() != 'taken'] | *[not(self::group or self::member)] | $its/group | $its/member" /></xsl:copy>
+        </xsl:when>
+      </xsl:choose>
+    </xsl:for-each>
   </xsl:template>
 
   <!-- $base with what is written here changed in it. A piece in it that is
@@ -150,7 +185,7 @@
         <xsl:variable name="base" select="exsl:node-set($made)/scene" />
         <xsl:variable name="objects" select="objects/*" />
         <scene name="{@name}">
-          <xsl:variable name="list">
+          <xsl:variable name="taken">
             <xsl:for-each select="$base/objects/*">
               <xsl:variable name="named" select="$objects[@name = current()/@name]" />
               <xsl:choose>
@@ -161,7 +196,8 @@
             </xsl:for-each>
             <xsl:apply-templates select="$objects[not(@name = $base/objects/*/@name)]" mode="whole-piece" />
           </xsl:variable>
-          <objects><xsl:call-template name="changed-inside"><xsl:with-param name="list" select="exsl:node-set($list)/*" /><xsl:with-param name="own" select="$objects" /></xsl:call-template></objects>
+          <xsl:variable name="list"><xsl:call-template name="taken-together"><xsl:with-param name="list" select="exsl:node-set($taken)/*" /></xsl:call-template></xsl:variable>
+          <objects><xsl:call-template name="changed-inside"><xsl:with-param name="list" select="exsl:node-set($list)/*" /><xsl:with-param name="own" select="$objects[not(@name = exsl:node-set($taken)/*[@taken]//member/@name)]" /></xsl:call-template></objects>
           <xsl:for-each select="exsl:node-set($own)/scene">
             <xsl:variable name="rest"><xsl:apply-templates select="." mode="changed"><xsl:with-param name="base" select="$base" /></xsl:apply-templates></xsl:variable>
             <xsl:copy-of select="exsl:node-set($rest)/scene/*[not(self::objects)]" />

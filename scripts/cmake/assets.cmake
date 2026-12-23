@@ -215,6 +215,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/reveal.xsl"
 	"games/generators/windows-cpp/words/reverse.xsl"
 	"games/generators/windows-cpp/words/ride.xsl"
+	"games/generators/windows-cpp/words/rooms.xsl"
 	"games/generators/windows-cpp/words/rows.xsl"
 	"games/generators/windows-cpp/words/scenes.xsl"
 	"games/generators/windows-cpp/words/screens.xsl"

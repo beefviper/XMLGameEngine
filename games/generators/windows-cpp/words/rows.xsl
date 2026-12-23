@@ -40,6 +40,20 @@
     <xsl:value-of select="$across * $down" />
   </xsl:template>
 
+  <!-- layBlocks(walls, gold, { { { 0, 0 }, { windowWidth, 12 } }, ... }); -->
+  <xsl:variable name="blocks" select="$kinds[block]" />
+  <xsl:template match="group/block | block/position | block/size | block/size/x | block/size/y" mode="knows" priority="1" />
+  <xsl:template match="group[block]" mode="create" priority="1">
+    <xsl:text>&#9;&#9;layBlocks(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>, </xsl:text>
+    <xsl:choose><xsl:when test="sprite/rectangle/color"><xsl:apply-templates select="sprite/rectangle/color" mode="color" /></xsl:when><xsl:otherwise>sf::Color::White</xsl:otherwise></xsl:choose>
+    <xsl:text>, {&#10;</xsl:text>
+    <xsl:for-each select="block">
+      <xsl:text>&#9;&#9;&#9;{ </xsl:text><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /></xsl:call-template>
+      <xsl:text>, </xsl:text><xsl:call-template name="pair"><xsl:with-param name="part" select="'size'" /></xsl:call-template><xsl:text> },&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:text>&#9;&#9;});&#10;</xsl:text>
+  </xsl:template>
+
   <xsl:template match="group[columns | rows]" mode="create">
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
     <xsl:variable name="body">
@@ -128,6 +142,27 @@
   </xsl:template>
   <xsl:template match="group" mode="places" />
   <xsl:template name="start-verb">
+    <xsl:if test="$blocks">
+// Where each of many still blocks is, and how big.
+struct StillBlock
+{
+	sf::Vector2f position;
+	sf::Vector2f size;
+};
+
+template &lt;typename Things&gt;
+void layBlocks(Things&amp; things, sf::Color color, std::initializer_list&lt;StillBlock&gt; blocks)
+{
+	auto thing = things.begin();
+	for (const StillBlock&amp; its : blocks)
+	{
+		thing->position = its.position;
+		thing->size = its.size;
+		thing->color = color;
+		++thing;
+	}
+}
+</xsl:if>
     <xsl:if test="$of-one-speed">
 // Where each of many starts, all of them as fast.
 template &lt;typename Things&gt;
@@ -219,7 +254,7 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
   <!-- Groups of groups that no rule tells apart are gone over as one, from a list
        of all of theirs: trafficThings. -->
   <xsl:variable name="named-in-rules" select="//collision/@object | //collision/@class" />
-  <xsl:variable name="wholes" select="$outer-groups[not(ancestor::group)][collisions][not(.//group/collisions/*) and not((.//group/@name | .//group/@class | .//member/@name) = $named-in-rules)]" />
+  <xsl:variable name="wholes" select="$outer-groups[not(ancestor::group)][collisions or not(group[not(collisions)])][not(.//group/collisions/*) and not((.//group/@name | .//group/@class | .//member/@name) = $named-in-rules)]" />
   <!-- and those that something looks for the nearest of, or is on -->
   <xsl:variable name="listed" select="$wholes | $outer-groups[@name = $near-by-names or @class = //collision/@unless]" />
   <xsl:template match="group[group]" mode="list"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>Things</xsl:template>
