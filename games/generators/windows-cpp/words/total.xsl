@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- total.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- total="count" and "sum" in a condition: one number over all it is about that are
+     in the game, how many of them or what a number of theirs adds up to. And
+     <remaining> of those with a look or a number: how many of them are. -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:variable name="totals" select="//condition[@total = 'count' or @total = 'sum' or remaining and (@sprite or @variable) and not(@who)]" />
+
+  <xsl:template match="condition/@total" mode="knows"><xsl:if test="not(. = 'count' or . = 'sum')"><xsl:value-of select="concat('the ', .)" /></xsl:if></xsl:template>
+  <xsl:template match="condition[@total = 'count' or @total = 'sum' or remaining and (@sprite or @variable) and not(@who)]" mode="knows" priority="3">
+    <xsl:choose>
+      <xsl:when test="@distance or @touching or @total = 'sum' and @sprite or @total = 'sum' and not(@variable) or @total = 'count' and @variable">of how many are so</xsl:when>
+      <xsl:when test="not(@object or @class) or not(($kinds | $outer-groups | $kinds/member)[not(ancestor::map)][@name = current()/@object or @class = current()/@class])">of what is not there, or in a map</xsl:when>
+      <xsl:when test="@sprite and not((@object | @class) = ($with-looks/@name | $with-looks/member/@name | $with-looks/@class | $looked-together/@name | $looked-together/@class))">of the look of no named object with several</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- countOf(slicesThings, [](const Slice* slice) { return slice->look == Slice::Look::Served; }) -->
+  <xsl:template match="condition" mode="total">
+    <xsl:variable name="asked" select="." />
+    <xsl:variable name="tests" select="(atleast | atmost | above | below | equal | unequal)[current()/remaining]" />
+    <xsl:variable name="whole" select="$outer-groups[count(. | $listed) = count($listed)][@name = current()/@object or @class = current()/@class][not(ancestor::group[@class = current()/@class])]" />
+    <xsl:variable name="rest" select="$kinds[(. | ancestor::group | member)[@name = current()/@object or @class = current()/@class]][not(ancestor::group[count(. | $whole) = count($whole)])]" />
+    <xsl:for-each select="$whole | $rest/self::object | $rest[columns or rows or @copies] | $rest/member[@name = $asked/@object or ../@name = $asked/@object or ../@class = $asked/@class]">
+      <xsl:if test="position() &gt; 1"> + </xsl:if>
+      <xsl:variable name="group" select="boolean(self::group)" />
+      <xsl:variable name="it"><xsl:choose><xsl:when test="$group"><xsl:apply-templates select="." mode="one" /></xsl:when><xsl:otherwise><xsl:apply-templates select="." mode="field" /></xsl:otherwise></xsl:choose></xsl:variable>
+      <xsl:variable name="its" select="concat($it, substring('.', 1, number(not(group))), substring('->', 1, 2 * boolean(group)))" />
+      <xsl:variable name="part"><xsl:if test="$asked/@variable"><xsl:value-of select="$its" /><xsl:variable name="of"><xsl:apply-templates select="." mode="part"><xsl:with-param name="part" select="$asked/@variable" /></xsl:apply-templates></xsl:variable><xsl:value-of select="substring($of, 2)" /></xsl:if></xsl:variable>
+      <xsl:variable name="so">
+        <xsl:if test="(. | descendant::group | parent::group)[count(. | $dying) = count($dying)]"><xsl:value-of select="concat($its, 'visible')" /><xsl:if test="$asked[@sprite] or $tests"> &amp;&amp; </xsl:if></xsl:if>
+        <xsl:if test="$asked/@sprite"><xsl:value-of select="concat($its, 'look == ')" /><xsl:call-template name="look"><xsl:with-param name="sprite" select="$asked/@sprite" /></xsl:call-template><xsl:if test="$tests"> &amp;&amp; </xsl:if></xsl:if>
+        <xsl:if test="$tests"><xsl:value-of select="$part" /><xsl:for-each select="$tests"><xsl:text> </xsl:text><xsl:call-template name="weighed" /><xsl:text> </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:for-each></xsl:if>
+      </xsl:variable>
+      <xsl:if test="$group">
+        <xsl:value-of select="concat(substring('count', 1, 5 * not($asked/@total = 'sum')), substring('sum', 1, 3 * ($asked/@total = 'sum')), 'Of(')" />
+        <xsl:choose><xsl:when test="group"><xsl:apply-templates select="." mode="list" /></xsl:when><xsl:otherwise><xsl:apply-templates select="." mode="field" /></xsl:otherwise></xsl:choose>
+        <xsl:text>, [](const </xsl:text><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat(substring('&amp; ', 1, 2 * not(group)), substring('* ', 1, 2 * boolean(group)), $it, ') { return ')" />
+      </xsl:if>
+      <xsl:choose>
+        <xsl:when test="$asked/@total = 'sum' and $so != ''"><xsl:value-of select="concat(substring('(', 1, number(not($group))), $so, ' ? ', $part, ' : 0', substring(')', 1, number(not($group))))" /></xsl:when>
+        <xsl:when test="$asked/@total = 'sum'"><xsl:value-of select="$part" /></xsl:when>
+        <xsl:when test="$so = '' and $group">true</xsl:when>
+        <xsl:when test="$so = ''">1</xsl:when>
+        <xsl:when test="$group"><xsl:value-of select="$so" /></xsl:when>
+        <xsl:otherwise><xsl:value-of select="concat('(', $so, ' ? 1 : 0)')" /></xsl:otherwise>
+      </xsl:choose>
+      <xsl:if test="$group">; })</xsl:if>
+    </xsl:for-each>
+    <xsl:choose>
+      <xsl:when test="remaining"> &lt;= <xsl:apply-templates select="remaining" mode="value" /></xsl:when>
+      <xsl:otherwise><xsl:for-each select="atleast | atmost | above | below | equal | unequal"><xsl:text> </xsl:text><xsl:call-template name="weighed" /><xsl:text> </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:for-each></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <!-- >= -->
+  <xsl:template name="weighed">
+    <xsl:choose>
+      <xsl:when test="self::atleast">&gt;=</xsl:when>
+      <xsl:when test="self::atmost">&lt;=</xsl:when>
+      <xsl:when test="self::above">&gt;</xsl:when>
+      <xsl:when test="self::below">&lt;</xsl:when>
+      <xsl:when test="self::equal">==</xsl:when>
+      <xsl:otherwise>!=</xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <xsl:template name="total-verbs">
+    <xsl:if test="$totals[not(@total = 'sum')]">
+// How many of them that is so of.
+template &lt;typename Things, typename Test&gt;
+int countOf(const Things&amp; things, Test test)
+{
+	return static_cast&lt;int&gt;(std::count_if(things.begin(), things.end(), test));
+}
+</xsl:if>
+    <xsl:if test="$totals[@total = 'sum']">
+// What that number of theirs adds up to.
+template &lt;typename Things, typename Number&gt;
+auto sumOf(const Things&amp; things, Number number)
+{
+	decltype(number(*things.begin())) sum{};
+	for (const auto&amp; thing : things) { sum += number(thing); }
+	return sum;
+}
+</xsl:if>
+  </xsl:template>
+</xsl:stylesheet>

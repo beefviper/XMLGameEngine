@@ -92,6 +92,7 @@
   <xsl:include href="words/thrust.xsl" />
   <xsl:include href="words/tiles.xsl" />
   <xsl:include href="words/timer.xsl" />
+  <xsl:include href="words/total.xsl" />
   <xsl:include href="words/touchable.xsl" />
   <xsl:include href="words/track.xsl" />
   <xsl:include href="words/trigger.xsl" />

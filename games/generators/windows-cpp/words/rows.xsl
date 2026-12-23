@@ -265,7 +265,7 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
   <xsl:variable name="named-in-rules" select="//collision/@object | //collision/@class" />
   <xsl:variable name="wholes" select="$outer-groups[not(ancestor::group)][collisions or not(group[not(collisions)])][not(.//group/collisions/*) and not((.//group/@name | .//group/@class | .//member/@name) = $named-in-rules)]" />
   <!-- and those that something looks for the nearest of, or is on -->
-  <xsl:variable name="listed" select="$wholes | $outer-groups[@name = $near-by-names or @class = //collision/@unless or count(. | $whole-triggered) = count($whole-triggered)]" />
+  <xsl:variable name="listed" select="$wholes | $outer-groups[@name = $near-by-names or @class = //collision/@unless or count(. | $whole-triggered) = count($whole-triggered) or (actions | collisions | timers)//@who = 'group' or @name = //become/@object or @name = //condition[@total]/@object or @class = //condition[@total]/@class]" />
   <xsl:template match="group[group]" mode="list"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>Things</xsl:template>
   <xsl:template match="group[group]" mode="loop" priority="2">
     <xsl:param name="indent" />

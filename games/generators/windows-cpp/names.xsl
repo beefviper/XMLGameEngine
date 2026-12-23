@@ -24,7 +24,7 @@
       ' keys steer pads pad held seat button number people screens screen newGame writeNumbers write measured arrange play heard sound follows',
       ' think computerKeys keep recall in out look demoPlaying demoTime beforeDemo nextKey startDemo endDemo playDemo press advance slack runsOut secondsLeft runTimers',
       ' motion letGo pickUp putDown takeAlong holdCarried overlapping chosen wayTo touches touchesAny Line sizeOf middleOf linesTurned pixelsOf discParts startAll layBlocks here inRooms fillRooms looping goingRound follow touched hitbox many aim fireAimed tie tieLines numbered freeNumber turnTo among turnedParts sizeOf towards mouse pointer trackX trackY remaining beside inCell eachCell putInCell stepInto linksOf go due next letter spot spots changed listThings steppingInto',
-      ' add which chase nearest distance hop shown moving bounce stick deflect wrap show painted mirrored upsideDown touching solidParts solidOf row bounceOff knock slowDown speedUp turn nearing nearest wayApart along shallowest sideFacing roundMeeting halfway sign sine cosine howMany despawn fire fireAhead ahead turned spawn animate font sticks stickOver number moved before meeting reaching overlap opposite steerX steerY windowWidth windowHeight',
+      ' add which chase nearest distance hop shown moving bounce stick deflect wrap show painted mirrored upsideDown touching solidParts solidOf row bounceOff knock slowDown speedUp turn nearing nearest wayApart along shallowest sideFacing roundMeeting halfway sign sine cosine howMany countOf sumOf despawn fire fireAhead ahead turned spawn animate font sticks stickOver number moved before meeting reaching overlap opposite steerX steerY windowWidth windowHeight',
       ' Game Thing Starting StillBlock Side Meeting Span Touches Key Pad Screen Sound Heard Style Look DemoKey Cell Map Goer Box Picture Way Nearing Envelope Part Animation Frame Font ', substring(' walk hunt wander tileUnder nextTile ways setOff Walk Hunt Maze ', 1, 200 * boolean(//maze)), substring(' leap leapOn Leap ', 1, 200 * boolean(//hop/seconds)))" />
 
   <xsl:template name="free-name">
@@ -73,6 +73,7 @@
     <xsl:variable name="length" select="string-length($name)" />
     <xsl:choose>
       <xsl:when test="$length &gt; 4 and substring($name, $length - 2) = 'ies'"><xsl:value-of select="concat(substring($name, 1, $length - 3), 'y')" /></xsl:when>
+      <xsl:when test="$length &gt; 3 and substring($name, $length - 3) = 'mice'"><xsl:value-of select="concat(substring($name, 1, $length - 3), 'ouse')" /></xsl:when>
       <xsl:when test="$length &gt; 1 and substring($name, $length) = 's' and substring($name, $length - 1) != 'ss'"><xsl:value-of select="substring($name, 1, $length - 1)" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="$name" /></xsl:otherwise>
     </xsl:choose>

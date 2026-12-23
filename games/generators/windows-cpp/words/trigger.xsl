@@ -28,6 +28,24 @@
       <xsl:when test="not(($kinds | $outer-groups)[@class = $rule/@class or @name = $rule/@object or member/@name = $rule/@object]/ancestor-or-self::*/actions/action[@name = current()/@action])">of an action it has not</xsl:when>
     </xsl:choose>
   </xsl:template>
+  <!-- all of its own group: of its letter -->
+  <xsl:template match="trigger[@who = 'group']" mode="knows" priority="2">
+    <xsl:choose>
+      <xsl:when test="not(count(ancestor::group[1] | $grids | $by-letter) = count($grids | $by-letter))">of a group not in rows</xsl:when>
+      <xsl:when test="not(ancestor::group[1]/actions/action[@name = current()/@action])">of an action it has not</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="trigger[@who = 'group']" mode="statement" priority="2">
+    <xsl:param name="thing" />
+    <xsl:variable name="does"><xsl:call-template name="capital"><xsl:with-param name="name" select="@action" /></xsl:call-template></xsl:variable>
+    <xsl:for-each select="ancestor::group[1]">
+      <xsl:variable name="letter" select="count(. | $by-letter) = count($by-letter)" />
+      <xsl:apply-templates select="." mode="loop"><xsl:with-param name="called" select="'each'" /><xsl:with-param name="end" select="' { '" /></xsl:apply-templates>
+      <xsl:if test="$letter"><xsl:value-of select="concat('if (each', substring('.', 1, number(not(group))), substring('->', 1, 2 * boolean(group)), 'letter == ', $thing, '.letter) { ')" /></xsl:if>
+      <xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template><xsl:value-of select="concat('(', substring('*', 1, number(boolean(group))), 'each);')" />
+      <xsl:if test="$letter"> }</xsl:if><xsl:text> }</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
   <xsl:template match="trigger" mode="knows" priority="1">
     <xsl:variable name="action" select="($objects[@name = current()/@object] | $objects[@name = current()/@object]/ancestor::group | ($kinds | $outer-groups)[@name = current()/@object]/ancestor-or-self::group | $kinds[@name = current()/@object] | ancestor::*[self::object or self::group][1][not(current()/@object)])/actions/action[@name = current()/@action]" />
     <xsl:choose>

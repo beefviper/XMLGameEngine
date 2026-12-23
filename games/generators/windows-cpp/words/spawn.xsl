@@ -51,31 +51,44 @@
         </xsl:choose>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:variable name="made"><xsl:apply-templates select="$piece" mode="one" /></xsl:variable>
-        <xsl:text>if (</xsl:text><xsl:apply-templates select="$piece" mode="type" /><xsl:value-of select="concat('* ', $made, ' = make')" /><xsl:apply-templates select="$piece" mode="title" /><xsl:text>()) { </xsl:text>
-        <xsl:if test="$by and not(position/x and position/y)"><xsl:value-of select="concat('spawn(', $made, ', ', $thing, '); ')" /></xsl:if>
-        <xsl:for-each select="position/* | velocity/*">
-          <xsl:value-of select="concat($made, '->', name(..), '.', name(), ' = ')" />
-          <xsl:choose>
-            <xsl:when test="centered">
-              <xsl:choose>
-                <xsl:when test="centered[not(offset)][* or normalize-space(.) != '']"><xsl:apply-templates select="centered" mode="value"><xsl:with-param name="self" select="$thing" /><xsl:with-param name="wrap" select="1" /></xsl:apply-templates></xsl:when>
-                <xsl:otherwise>
-                  <xsl:choose><xsl:when test="self::x">windowWidth / 2</xsl:when><xsl:otherwise>windowHeight / 2</xsl:otherwise></xsl:choose>
-                  <xsl:if test="centered/offset"><xsl:text> + </xsl:text><xsl:apply-templates select="centered/offset" mode="value"><xsl:with-param name="self" select="$thing" /><xsl:with-param name="wrap" select="1" /></xsl:apply-templates></xsl:if>
-                </xsl:otherwise>
-              </xsl:choose>
-              <xsl:value-of select="concat(' - ', $made, '->size.', name(), ' / 2')" />
-            </xsl:when>
-            <xsl:otherwise><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates></xsl:otherwise>
-          </xsl:choose>
-          <xsl:text>; </xsl:text>
-        </xsl:for-each>
+        <xsl:apply-templates select="." mode="made-one" /><xsl:text> { </xsl:text><xsl:apply-templates select="." mode="puts"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates>
         <xsl:text>}</xsl:text>
       </xsl:otherwise>
     </xsl:choose>
     <xsl:if test="count"> }</xsl:if>
   </xsl:template>
+
+  <!-- if (Flour* flour = makeFlour()) -->
+  <xsl:template match="spawn" mode="made-one">
+    <xsl:variable name="piece" select="$copied[@name = current()/@object]" />
+    <xsl:text>if (</xsl:text><xsl:apply-templates select="$piece" mode="type" /><xsl:text>* </xsl:text><xsl:apply-templates select="$piece" mode="one" /><xsl:text> = make</xsl:text><xsl:apply-templates select="$piece" mode="title" /><xsl:text>())</xsl:text>
+  </xsl:template>
+  <!-- flour->position.x = cook.position.x - 28; -->
+  <xsl:template match="spawn" mode="puts">
+    <xsl:param name="thing" />
+    <xsl:variable name="by" select="ancestor::*[self::object or self::group]" />
+    <xsl:variable name="made"><xsl:apply-templates select="$copied[@name = current()/@object]" mode="one" /></xsl:variable>
+    <xsl:if test="$by and not(position/x and position/y)"><xsl:value-of select="concat('spawn(', $made, ', ', $thing, '); ')" /></xsl:if>
+    <xsl:for-each select="position/* | velocity/*">
+      <xsl:value-of select="concat($made, '->', name(..), '.', name(), ' = ')" />
+      <xsl:choose>
+        <xsl:when test="centered">
+          <xsl:choose>
+            <xsl:when test="centered[not(offset)][* or normalize-space(.) != '']"><xsl:apply-templates select="centered" mode="value"><xsl:with-param name="self" select="$thing" /><xsl:with-param name="wrap" select="1" /></xsl:apply-templates></xsl:when>
+            <xsl:otherwise>
+              <xsl:choose><xsl:when test="self::x">windowWidth / 2</xsl:when><xsl:otherwise>windowHeight / 2</xsl:otherwise></xsl:choose>
+              <xsl:if test="centered/offset"><xsl:text> + </xsl:text><xsl:apply-templates select="centered/offset" mode="value"><xsl:with-param name="self" select="$thing" /><xsl:with-param name="wrap" select="1" /></xsl:apply-templates></xsl:if>
+            </xsl:otherwise>
+          </xsl:choose>
+          <xsl:value-of select="concat(' - ', $made, '->size.', name(), ' / 2')" />
+        </xsl:when>
+        <xsl:otherwise><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>; </xsl:text>
+    </xsl:for-each>
+  </xsl:template>
+  <!-- what follows one that may not come is done only when it does -->
+  <xsl:template match="spawn[position or velocity][not(count or free)][ancestor::action or ancestor::timer][following-sibling::*][key('copied', @object)[@copies != 'any']]" mode="then" priority="1">so</xsl:template>
 
   <xsl:template match="spawn" mode="verb">
     <xsl:if test="//spawn[@object = $copied/@name][ancestor::object or ancestor::group][not(position/x and position/y)]">

@@ -160,6 +160,28 @@
       <xsl:apply-templates select="node()" mode="alike" />
     </xsl:copy>
   </xsl:template>
+  <!-- groups that differ by their letter only are one, each thing knowing its letter -->
+  <xsl:template match="objects//group[@letters][not(key('named', group/@name))]" mode="alike" priority="2">
+    <xsl:copy>
+      <xsl:copy-of select="@*[not(name() = 'letters')]" />
+      <xsl:attribute name="many"><xsl:value-of select="sum(group/@many)" /></xsl:attribute>
+      <xsl:copy-of select="group[1]/@map" />
+      <xsl:attribute name="char"><xsl:for-each select="group"><xsl:value-of select="@char" /></xsl:for-each></xsl:attribute>
+      <xsl:attribute name="placed">tiles</xsl:attribute>
+      <columns><xsl:value-of select="sum(group/@many)" /></columns>
+      <xsl:apply-templates select="group[1]/node()" mode="alike" />
+    </xsl:copy>
+  </xsl:template>
+  <!-- rules in one that says only when: each says so itself -->
+  <xsl:template match="collisions/collision[collision][not(@class or @object or @edge)][not(*[not(self::collision[@class or @object or @edge])])]" mode="alike">
+    <xsl:variable name="when" select="@*" />
+    <xsl:for-each select="collision">
+      <xsl:copy>
+        <xsl:copy-of select="$when" />
+        <xsl:apply-templates select="@* | node()" mode="alike" />
+      </xsl:copy>
+    </xsl:for-each>
+  </xsl:template>
   <!-- each on a tile of its letter: rows of things too, of a map's own making -->
   <xsl:template match="objects//group[@many][@map][not(columns or @placed)]" mode="alike" priority="2">
     <xsl:copy>

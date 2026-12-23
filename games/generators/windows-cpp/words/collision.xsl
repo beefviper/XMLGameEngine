@@ -20,7 +20,7 @@
   <xsl:template match="collision/collision" mode="knows" priority="1"><xsl:if test="@class or @object or @edge">that says of what again</xsl:if></xsl:template>
   <xsl:template match="collision/@sprite" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
-    <xsl:if test="$its[not(sprite[@name = current()] or member/sprite[@name = current()])]">that it has not</xsl:if>
+    <xsl:if test="$its[not(sprite[@name = current()] or member/sprite[@name = current()] or self::*[count(. | $looked-together) = count($looked-together)]/descendant::sprite[@name = current()])]">that it has not</xsl:if>
   </xsl:template>
   <!-- Each touch of two things runs one function of either's rules. -->
   <xsl:template match="collision[@class or @object]" mode="knows">

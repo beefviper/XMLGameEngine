@@ -9,6 +9,10 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
+  <!-- one group of several letters, each thing knowing its own (../prepare.xsl), and
+       groups of only such -->
+  <xsl:variable name="lettered" select="$grids[string-length(@char) &gt; 1]" />
+  <xsl:variable name="by-letter" select="$lettered | $outer-groups[not(.//group[not(group)][not(string-length(@char) &gt; 1)])]" />
   <xsl:variable name="tile-maps" select="$states/objects/map[not(cells)]" />
 
   <xsl:template match="state/objects/map[row] | group/@map | group/@char | centered/on-tile | on-tile/@axis | on-tile/@map | on-tile/@char" mode="knows" />
@@ -21,7 +25,10 @@
   <!-- layTiles(cells, comb, '#'); -->
   <xsl:template match="group[@map]" mode="arrange" priority="1">
     <xsl:text>&#9;&#9;layTiles(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>, </xsl:text>
-    <xsl:apply-templates select="$tile-maps[@name = current()/@map]" mode="field" /><xsl:value-of select="concat(', ', $quote, @char, $quote, ');&#10;')" />
+    <xsl:apply-templates select="$tile-maps[@name = current()/@map]" mode="field" /><xsl:text>, </xsl:text><xsl:choose>
+      <xsl:when test="string-length(@char) &gt; 1"><xsl:value-of select="concat('&quot;', @char, '&quot;')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat($quote, @char, $quote)" /></xsl:otherwise>
+    </xsl:choose><xsl:text>);&#10;</xsl:text>
   </xsl:template>
   <xsl:variable name="quote">'</xsl:variable>
 
@@ -62,7 +69,22 @@ inline std::vector&lt;sf::Vector2f&gt; placesOn(const Map&amp; map, char letter,
 	}
 	return places;
 }
-<xsl:if test="$grids[@map]">
+<xsl:if test="$lettered">
+// One of them on each tile with one of those letters, which it knows.
+template &lt;typename Things&gt;
+void layTiles(Things&amp; things, const Map&amp; map, std::string_view letters)
+{
+	std::size_t i = 0;
+	for (const char letter : letters)
+	{
+		for (const sf::Vector2f place : placesOn(map, letter, things.front().size))
+		{
+			things.at(i).start = things.at(i).position = place;
+			things.at(i++).letter = letter;
+		}
+	}
+}
+</xsl:if><xsl:if test="$grids[@map][count(. | $lettered) != count($lettered)]">
 // One of them on each tile with that letter.
 template &lt;typename Things&gt;
 void layTiles(Things&amp; things, const Map&amp; map, char letter)

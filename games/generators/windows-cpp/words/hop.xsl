@@ -15,18 +15,18 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="placing" select="($kinds[not(parent::map)] | $outer-groups)[actions/action/hop or collisions/collision/move or .//timer//move]
-      | //*[self::set or self::inc or self::dec][@variable = 'x' or @variable = 'y' or contains(@variable, '.x') and not(contains(@variable, 'velocity.')) or contains(@variable, '.y') and not(contains(@variable, 'velocity.'))] | $reshaped | //touchable
+  <xsl:variable name="placing" select="($kinds[not(parent::map)] | $outer-groups)[actions/action/hop or collisions/collision/move or .//timer//move or .//timer//hop[not(seconds)]]
+      | //*[self::set or self::inc or self::dec][@variable = 'x' or @variable = 'y' or contains(@variable, '.x') and not(contains(@variable, 'velocity.')) or contains(@variable, '.y') and not(contains(@variable, 'velocity.'))] | $reshaped | $met-anew | //touchable
       | $copied[not(velocity)][@class = //collision/@class or @name = //collision/@object][not(//*[self::fire or self::spawn][@object = current()/@name][velocity])]" />
 
   <xsl:variable name="leaps" select="//hop[seconds][not(ancestor::map)]" />
   <xsl:variable name="leaping" select="($kinds | $outer-groups)[(. | ancestor::group | .//group | .//object)/*[self::actions or self::timers or self::collisions]//hop[seconds]]" />
 
-  <xsl:template match="action/hop | hop/@direction | hop/seconds | collision/move | collision/move/@direction" mode="knows" />
+  <xsl:template match="action/hop | timer/hop | hop/@direction | hop/seconds | collision/move | collision/move/@direction" mode="knows" />
   <xsl:template match="hop" mode="knows" priority="1">
     <xsl:choose>
       <xsl:when test="ancestor::map">from cell to cell</xsl:when>
-      <xsl:when test="not(ancestor::action)">unknown</xsl:when>
+      <xsl:when test="not(ancestor::action or ancestor::timer)">unknown</xsl:when>
       <xsl:when test="arc or onto">with an arc, or onto a cell</xsl:when>
     </xsl:choose>
   </xsl:template>

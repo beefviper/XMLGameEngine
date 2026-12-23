@@ -50,7 +50,7 @@
   <!-- void lambTimers(Lamb& lamb, float elapsed); -->
   <!-- groups of a group that all wait alike do it as one: meteorTimers -->
   <xsl:variable name="clocked-ids">
-    <xsl:for-each select="$outer-groups[group[2]][not(group/group)][not(group[not(timers)] or group/timers//become[not(@object)])]">
+    <xsl:for-each select="$outer-groups[group[2]][not(group/group)][not(group[not(timers)] or group/timers//become[not(@object)] and group[count(. | $with-looks) != count($with-looks)])]">
       <xsl:variable name="first"><xsl:apply-templates select="group[1]/timers" mode="said" /></xsl:variable>
       <xsl:variable name="others"><xsl:for-each select="group[position() &gt; 1]/timers"><xsl:variable name="its"><xsl:apply-templates select="." mode="said" /></xsl:variable><xsl:if test="string($its) != string($first)">x</xsl:if></xsl:for-each></xsl:variable>
       <xsl:if test="$others = ''"><xsl:value-of select="concat(' ', generate-id(), ' ')" /></xsl:if>

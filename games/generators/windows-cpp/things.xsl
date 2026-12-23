@@ -48,7 +48,7 @@
 
   <xsl:key name="named-variable" match="variable" use="@name" />
   <!-- whole ones that things are only counted by, or weighed against -->
-  <xsl:variable name="limits" select="/game/variables/variable[not(*)][string(number(.)) != 'NaN'][not(contains(., '.'))][key('leaf', @name)][not(key('leaf', @name)[not((self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal) and parent::condition/@variable or (self::inc or self::dec or self::set) and key('named-variable', concat(substring-after(@variable, '.'), substring(@variable, 1, 200 * not(contains(@variable, '.')))))[not(* or contains(., '.'))] and not(ancestor::action[count(. | $going-on) = count($going-on)]))])][not(key('lead', @name))]" />
+  <xsl:variable name="limits" select="/game/variables/variable[not(*)][string(number(.)) != 'NaN'][not(contains(., '.'))][key('leaf', @name)][not(key('leaf', @name)[not((self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal) and (parent::condition/@variable or parent::condition/@total = 'count') or (self::inc or self::dec or self::set) and key('named-variable', concat(substring-after(@variable, '.'), substring(@variable, 1, 200 * not(contains(@variable, '.')))))[not(* or contains(., '.'))] and not(ancestor::action[count(. | $going-on) = count($going-on)]))])][not(key('lead', @name))]" />
 
   <!-- constexpr float margin = 30; -->
   <xsl:template match="game/variables/variable" mode="constant">
@@ -75,6 +75,7 @@
       <xsl:if test="$base != ''"><xsl:value-of select="concat(' : ', $base)" /></xsl:if>
       <xsl:text>&#10;&#9;{&#10;</xsl:text>
       <xsl:apply-templates select="." mode="look-enum" />
+      <xsl:if test="count(. | $by-letter) = count($by-letter)">&#9;&#9;char letter = 0; // of its tile, one for all of a group of them&#10;</xsl:if>
       <xsl:variable name="numbers" select="variables/variable | self::group//group/variables/variable" />
       <xsl:for-each select="$numbers[not(ancestor::group[group]) or generate-id() = generate-id(key('shared-number', concat(@name, ' ', generate-id(ancestor::group[last()])))[1])]">
         <xsl:variable name="count"><xsl:apply-templates select="." mode="is-count" /></xsl:variable>

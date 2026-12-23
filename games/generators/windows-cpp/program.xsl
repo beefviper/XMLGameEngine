@@ -77,9 +77,9 @@ struct Cell
     <xsl:call-template name="friction-types" />
     <xsl:call-template name="walk-types" />
     <xsl:call-template name="leap-type" />
-    <xsl:if test="$placing and $touches and //touchable">
+    <xsl:if test="$placing and $touches and (//touchable or $met-anew)">
       <xsl:text>
-// Where what cannot be touched was: it is put there when it can be again.
+// Where a thing was that is to be met anew, though it goes nowhere.
 constexpr sf::Vector2f nowhere{ -1000000, -1000000 };
 </xsl:text>
     </xsl:if>
@@ -151,6 +151,7 @@ void add(List&amp; list, Groups&amp;... groups)
     <xsl:call-template name="tile-verbs" />
     <xsl:call-template name="walk-verbs" />
     <xsl:call-template name="how-many-verb" />
+    <xsl:call-template name="total-verbs" />
     <xsl:call-template name="turn-verb" />
     <xsl:if test="$timed or $goers or $moving-looks">
       <xsl:text>
