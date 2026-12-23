@@ -10,7 +10,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="input/become[@object] | condition/become[@object] | timer/become[@object] | then/become[@object] | collision/become | action/become | action//condition/become | become/@object | become/@sprite | become/@from" mode="knows" />
+  <xsl:template match="input/become[@object] | condition/become[@object] | timer/become | timer//condition/become | then/become[@object] | collision/become | action/become | action//condition/become | become/@object | become/@sprite | become/@from | otherwise/become[@object] | otherwise/become" mode="knows" />
 
   <xsl:template match="become" mode="do">
     <xsl:param name="it" />
@@ -42,23 +42,26 @@
       </xsl:choose>
     </xsl:variable>
     <xsl:choose>
-      <xsl:when test="$resized or $animations"><xsl:value-of select="concat('become(', $it, ', ', $said, ');')" /></xsl:when>
+      <xsl:when test="$resized or $animations or $look-timed"><xsl:value-of select="concat('become(', $it, ', ', $said, ');')" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat($it, '.look = ', $said, ';')" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 
   <!-- written too where only a thing's start shows a look -->
   <xsl:template match="become" mode="function-of" name="become-function">
-    <xsl:if test="$resized or $animations">
+    <xsl:if test="$resized or $animations or $look-timed">
       <xsl:text>
-// Another of its looks, and as big as that is.
+// Another of its looks</xsl:text><xsl:if test="$resized">, and as big as that is</xsl:if><xsl:if test="$look-timed"><xsl:value-of select="concat(substring(',&#10;// and', 1, 7 * boolean($resized)), substring(':', 1, not($resized)), ' the timers of that look from the start')" /></xsl:if><xsl:text>.
 function become(thing, look) {
   thing.look = look;
-  const { width, height } = thing.looks[look];
+</xsl:text>
+      <xsl:if test="$resized or not($look-timed)"><xsl:text>  const { width, height } = thing.looks[look];
   thing.width = width ?? thing.width;
   thing.height = height ?? thing.height;
-</xsl:text>
+</xsl:text></xsl:if>
+      <xsl:if test="$look-timed"><xsl:text>  for (const timer of thing.timers ?? []) if (timer.look === look) timer.left = undefined;&#10;</xsl:text></xsl:if>
       <xsl:if test="$animations"><xsl:text>  thing.shown = 0;&#10;</xsl:text></xsl:if>
+      <xsl:if test="$newcomers"><xsl:text>  newcomers.add(thing);&#10;</xsl:text></xsl:if>
       <xsl:text>}
 </xsl:text>
     </xsl:if>

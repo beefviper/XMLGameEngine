@@ -4,11 +4,13 @@
 <!-- author: beefviper -->
 <!-- date: Dec 23, 2026 -->
 
-<!-- <go>: keeps stepping a way, so many cells a second, until told another. -->
+<!-- <go>: keeps stepping a way, so many cells a second, until told another. What
+     walks a map takes that way at the first tile it can (../walking.xsl). -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="map/object/actions/action/go | go/@direction" mode="knows" />
+  <xsl:template match="object[maze]/actions/action/go | group[.//maze]/actions/action/go" mode="knows" />
   <!-- a turn refused stops the action there -->
   <xsl:template match="action/go[following-sibling::*]" mode="knows" priority="2">with something after it</xsl:template>
 
@@ -18,6 +20,9 @@
   </xsl:template>
 
   <xsl:template match="go" mode="function-of">
+    <xsl:choose><xsl:when test="$walkers"><xsl:call-template name="walk-go" /></xsl:when><xsl:otherwise><xsl:call-template name="step-go" /></xsl:otherwise></xsl:choose>
+  </xsl:template>
+  <xsl:template name="step-go">
     <xsl:text>
 // Goes on a way, so many cells a second</xsl:text>
     <xsl:if test="$maps/*/chain">, but never straight back into what

@@ -8,7 +8,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="collision/spawn[free] | action/spawn[free] | timer/spawn[free] | condition/spawn[free] | input/spawn[free] | spawn/free[not(*)]" mode="knows" />
+  <xsl:template match="collision/spawn[free] | action/spawn[free] | timer/spawn[free] | condition/spawn[free] | input/spawn[free] | spawn/free[not(*)] | otherwise/spawn[free]" mode="knows" />
   <xsl:template match="spawn/@object" mode="knows">
     <xsl:if test="not(. = $maps/group/@name or . = $copied/@name)">that is not made while the game runs</xsl:if>
     <xsl:if test=". = $maps/group/@name and (//spawn/@object = $copied/@name or not(../free))">into a map, and no free cell of it</xsl:if>

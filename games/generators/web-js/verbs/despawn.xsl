@@ -9,7 +9,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="map/group/collisions/collision/despawn[not(@*)] | map/group/actions/action/despawn[not(@*)]" mode="knows" />
-  <xsl:template match="group[@copies or group/@copies]//despawn[not(@*)] | condition/despawn[@object] | collision/despawn[@object] | action/despawn[@object] | timer/despawn[@object] | then/despawn[@object] | input/despawn[@object]" mode="knows" />
+  <xsl:template match="group[@copies or group/@copies]//despawn[not(@*)] | condition/despawn[@object] | collision/despawn[@object] | action/despawn[@object] | timer/despawn[@object] | then/despawn[@object] | input/despawn[@object] | otherwise/despawn[@object]" mode="knows" />
   <xsl:template match="despawn/@object" mode="knows"><xsl:if test="not(. = $copied/ancestor-or-self::group/@name)">that is not made while the game runs</xsl:if></xsl:template>
 
   <xsl:template match="despawn[@object]" mode="do" priority="2">

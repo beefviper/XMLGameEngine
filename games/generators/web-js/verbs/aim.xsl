@@ -16,7 +16,7 @@
 
   <xsl:variable name="aimers" select="$kinds[.//aim]" />
   <!-- Those whose heading something changes. -->
-  <xsl:variable name="turned" select="$kinds[heading][.//aim or .//chase] | $kinds[heading][ancestor-or-self::*[self::object or self::group]//set[@who = 'self']/@variable = 'heading' or concat(descendant-or-self::*/@name, '.heading') = //set/@variable]" />
+  <xsl:variable name="turned" select="$kinds[heading][.//aim or .//chase or maze] | $kinds[heading][ancestor-or-self::*[self::object or self::group]//set[@who = 'self']/@variable = 'heading' or concat(descendant-or-self::*/@name, '.heading') = //set/@variable]" />
 
   <xsl:template match="aim" mode="do">
     <xsl:param name="it" />
@@ -24,11 +24,11 @@
   </xsl:template>
 
   <!-- sight, or nearest(meteor, hamlets) -->
-  <xsl:template match="aim | chase" mode="target">
+  <xsl:template match="aim | chase | hunt" mode="target">
     <xsl:param name="it" />
     <xsl:variable name="named" select="$kinds[ancestor-or-self::*[self::object or self::group]/@name = current()/@object] | $objects[self::member][@name = current()/@object]" />
     <xsl:choose>
-      <xsl:when test="count($named) = 1 and $named[self::object or self::member] and count(($named/self::object | $named/parent::group) | $dying) != count($dying) and not($named/hidden)"><xsl:apply-templates select="$named" mode="called" /></xsl:when>
+      <xsl:when test="count($named) = 1 and $named[self::object or self::member] and count(($named/self::object | $named/parent::group) | $dying) != count($dying)"><xsl:apply-templates select="$named" mode="called" /></xsl:when>
       <xsl:otherwise>
         <xsl:value-of select="concat('nearest(', $it, ', ')" />
         <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$named" /></xsl:call-template>
@@ -94,5 +94,13 @@ function headingOf(x, y) {
     <xsl:variable name="kind" select="self::object | self::group | self::member/parent::group" />
     <xsl:if test="count($kind | $turned) = count($turned)"><xsl:value-of select="concat($indent, $it, '.heading = ')" /><xsl:apply-templates select="$kind/heading" mode="value" /><xsl:text>;&#10;</xsl:text></xsl:if>
     <xsl:if test="count($kind | $aimers) = count($aimers)"><xsl:value-of select="concat($indent, $it, '.aim = undefined;&#10;')" /></xsl:if>
+    <xsl:if test="count($kind | $leaping) = count($leaping)"><xsl:value-of select="concat($indent, $it, '.leap = undefined;&#10;')" /></xsl:if>
+  </xsl:template>
+  <!-- One that walks a map stands still too, facing as it did, when it is started whole. -->
+  <xsl:template match="object | member | group" mode="walk-back">
+    <xsl:param name="it" />
+    <xsl:param name="indent" select="'  '" />
+    <xsl:variable name="kind" select="self::object | self::group | self::member/parent::group" />
+    <xsl:if test="$kind/maze"><xsl:value-of select="concat($indent, $it, &quot;.facing = '&quot;, substring('up', 1, 2 * not($kind/facing)), normalize-space($kind/facing), &quot;';&#10;&quot;, $indent, $it, '.walk = undefined;&#10;')" /></xsl:if>
   </xsl:template>
 </xsl:stylesheet>

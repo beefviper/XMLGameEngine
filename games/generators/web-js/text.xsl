@@ -10,10 +10,11 @@
      when that changes (its record's place()). -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:exsl="http://exslt.org/common"
     xmlns:files="urn:xge:files"
-    exclude-result-prefixes="files">
+    exclude-result-prefixes="exsl files">
 
-  <xsl:template match="game/styles | styles/style | style/@name | style/size | style/color" mode="knows" />
+  <xsl:template match="game/styles | styles/style | style/@name | style/size | style/color | style/font | text/font" mode="knows" />
   <xsl:template match="sprite/text | text/@style | text/size | text/color | text/content | text/number" mode="knows" />
   <xsl:template match="sprite/text[not(@style) and not(size)]" mode="knows" priority="2">with no size and no style</xsl:template>
   <xsl:template match="text/number[*]" mode="knows" priority="2">worked out in the text</xsl:template>
@@ -62,9 +63,38 @@
     <xsl:value-of select="$camel" />
     <xsl:if test="/game/variables/variable[@name = current()/@name] or key('color', @name) or contains($taken, concat(' ', $camel, ' '))">Style</xsl:if>
   </xsl:template>
+
+  <!-- The fonts, by their files. Where there is one, it is the page's Letters. -->
+  <xsl:variable name="plain-font" select="'assets/fonts/tuffy.ttf'" />
+  <xsl:template match="text | style" mode="font">
+    <xsl:variable name="style" select="/game/styles/style[@name = current()/@style]" />
+    <xsl:value-of select="normalize-space((font | $style[not(current()/font)]/font)[1])" />
+    <xsl:if test="not(font or $style/font)"><xsl:value-of select="$plain-font" /></xsl:if>
+  </xsl:template>
+  <xsl:variable name="font-files">
+    <xsl:for-each select="$texts"><file><xsl:apply-templates select="." mode="font" /></file></xsl:for-each>
+  </xsl:variable>
+  <xsl:variable name="fonts" select="exsl:node-set($font-files)/file[not(. = preceding-sibling::file)]" />
+  <!-- pressstart2p of assets/fonts/pressstart2p.ttf -->
+  <xsl:template name="font-name">
+    <xsl:param name="path" />
+    <xsl:choose>
+      <xsl:when test="contains($path, '/')"><xsl:call-template name="font-name"><xsl:with-param name="path" select="substring-after($path, '/')" /></xsl:call-template></xsl:when>
+      <xsl:otherwise><xsl:value-of select="substring-before($path, '.')" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="text | style" mode="font-field">
+    <xsl:if test="count($fonts) &gt; 1">
+      <xsl:text>, font: '</xsl:text>
+      <xsl:call-template name="font-name"><xsl:with-param name="path"><xsl:apply-templates select="." mode="font" /></xsl:with-param></xsl:call-template>
+      <xsl:text>'</xsl:text>
+    </xsl:if>
+  </xsl:template>
+
   <xsl:template match="style | text" mode="size-and-color">
     <xsl:text>{ size: </xsl:text><xsl:apply-templates select="size" mode="value" /><xsl:text>, color: </xsl:text>
     <xsl:apply-templates select="color" mode="color" /><xsl:if test="not(color)">'white'</xsl:if>
+    <xsl:apply-templates select="." mode="font-field" />
     <xsl:text> }</xsl:text>
   </xsl:template>
 
@@ -74,10 +104,11 @@
     <xsl:text>, style: </xsl:text>
     <xsl:variable name="style" select="/game/styles/style[@name = current()/@style]" />
     <xsl:choose>
-      <xsl:when test="$style and (size or color)">
+      <xsl:when test="$style and (size or color or font)">
         <xsl:text>{ ...</xsl:text><xsl:apply-templates select="$style" mode="called" />
         <xsl:if test="size"><xsl:text>, size: </xsl:text><xsl:apply-templates select="size" mode="value" /></xsl:if>
         <xsl:if test="color"><xsl:text>, color: </xsl:text><xsl:apply-templates select="color" mode="color" /></xsl:if>
+        <xsl:if test="font"><xsl:apply-templates select="." mode="font-field" /></xsl:if>
         <xsl:text> }</xsl:text>
       </xsl:when>
       <xsl:when test="$style"><xsl:apply-templates select="$style" mode="called" /></xsl:when>
@@ -99,11 +130,26 @@
       <xsl:choose>
         <xsl:when test="self::number"><xsl:text>${</xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>}</xsl:text></xsl:when>
         <xsl:otherwise>
-          <xsl:call-template name="quoted"><xsl:with-param name="text" select="normalize-space(.)" /><xsl:with-param name="marks" select="concat($mark, '\', substring('$', 1, number($mark = '`')))" /></xsl:call-template>
+          <xsl:variable name="first" select="substring(normalize-space(.), 1, 1)" />
+          <xsl:variable name="trimmed"><xsl:choose>
+            <xsl:when test="contains(., '&#10;')"><xsl:value-of select="normalize-space(.)" /></xsl:when>
+            <xsl:otherwise><xsl:call-template name="without-end"><xsl:with-param name="text" select="concat($first, substring-after(., $first))" /></xsl:call-template></xsl:otherwise>
+          </xsl:choose></xsl:variable>
+          <xsl:call-template name="quoted"><xsl:with-param name="text" select="string($trimmed)" /><xsl:with-param name="marks" select="concat($mark, '\', substring('$', 1, number($mark = '`')))" /></xsl:call-template>
         </xsl:otherwise>
       </xsl:choose>
     </xsl:for-each>
     <xsl:value-of select="$mark" />
+  </xsl:template>
+
+  <!-- A text without the spaces at its end. -->
+  <xsl:template name="without-end">
+    <xsl:param name="text" />
+    <xsl:variable name="shorter" select="substring($text, 1, string-length($text) - 1)" />
+    <xsl:choose>
+      <xsl:when test="$text = concat($shorter, ' ') and $text != ''"><xsl:call-template name="without-end"><xsl:with-param name="text" select="$shorter" /></xsl:call-template></xsl:when>
+      <xsl:otherwise><xsl:value-of select="$text" /></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <!-- A text with a \ before each of the marks. -->
@@ -141,7 +187,7 @@
 // thing placed by its size is placed again when that changes</xsl:if>
       <xsl:text>.
 function write(thing, words, style) {
-  pen.font = `${style.size}px Letters`;
+  pen.font = `${style.size}px </xsl:text><xsl:choose><xsl:when test="count($fonts) &gt; 1">${style.font}</xsl:when><xsl:otherwise>Letters</xsl:otherwise></xsl:choose><xsl:text>`;
   pen.fillStyle = style.color;
   const ink = pen.measureText(words);
   const width = ink.actualBoundingBoxLeft + ink.actualBoundingBoxRight;
@@ -164,10 +210,18 @@ function write(thing, words, style) {
       <xsl:text>
 &lt;!-- The letters the words are written in. --&gt;
 &lt;style&gt;
-@font-face { font-family: Letters; src: url(data:font/ttf;base64,</xsl:text>
-      <xsl:value-of select="files:base64('assets/fonts/tuffy.ttf')" />
-      <xsl:text>); }
-&lt;/style&gt;
+</xsl:text>
+      <xsl:for-each select="$fonts">
+        <xsl:text>@font-face { font-family: </xsl:text>
+        <xsl:choose>
+          <xsl:when test="count($fonts) = 1">Letters</xsl:when>
+          <xsl:otherwise><xsl:call-template name="font-name"><xsl:with-param name="path" select="." /></xsl:call-template></xsl:otherwise>
+        </xsl:choose>
+        <xsl:text>; src: url(data:font/ttf;base64,</xsl:text>
+        <xsl:value-of select="files:base64(string(.))" />
+        <xsl:text>); }&#10;</xsl:text>
+      </xsl:for-each>
+      <xsl:text>&lt;/style&gt;
 </xsl:text>
     </xsl:if>
   </xsl:template>

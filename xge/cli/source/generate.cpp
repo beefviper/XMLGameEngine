@@ -34,6 +34,7 @@
 #include <memory>
 #include <set>
 #include <utility>
+#include <vector>
 #endif
 
 namespace xge
@@ -263,6 +264,27 @@ namespace xge
 			xmlXPathReturnString(parser, xmlStrdup(xml(base64(bytes.str()))));
 		}
 
+		// A font's licences beside it, named after it (pressstart2p.ttf,
+		// pressstart2p-ofl.txt). None for a file that is not a font.
+		std::vector<std::filesystem::path> fontLicences(const std::filesystem::path& font)
+		{
+			std::vector<std::filesystem::path> licences;
+			const std::string extension = font.extension().string();
+			if ((extension != ".ttf" && extension != ".otf") || !std::filesystem::is_directory(font.parent_path()))
+			{
+				return licences;
+			}
+			const std::string prefix = font.stem().string() + "-";
+			for (const auto& entry : std::filesystem::directory_iterator(font.parent_path()))
+			{
+				if (entry.is_regular_file() && entry.path().extension() == ".txt" && entry.path().filename().string().rfind(prefix, 0) == 0)
+				{
+					licences.push_back(entry.path());
+				}
+			}
+			return licences;
+		}
+
 		// Runs the stylesheet on the game and copies in what its list names.
 		GeneratedProgram transform(const GenerateRequest& request, const std::filesystem::path& gameFile, const std::filesystem::path& output)
 		{
@@ -380,22 +402,25 @@ namespace xge
 					copyFile(request.dataFolder / path, output / path);
 					program.assets.push_back(path);
 
-					// A font's licence beside it, named after it
-					// (pressstart2p.ttf, pressstart2p-ofl.txt), goes with it.
-					const std::string extension = path.extension().string();
-					const std::filesystem::path folder = (request.dataFolder / path).parent_path();
-					if ((extension == ".ttf" || extension == ".otf") && std::filesystem::is_directory(folder))
+					for (const std::filesystem::path& licence : fontLicences(request.dataFolder / path))
 					{
-						const std::string prefix = path.stem().string() + "-";
-						for (const auto& entry : std::filesystem::directory_iterator(folder))
+						const std::filesystem::path beside = path.parent_path() / licence.filename();
+						if (copied.insert(beside).second)
 						{
-							const std::string file = entry.path().filename().string();
-							const std::filesystem::path licence = path.parent_path() / file;
-							if (entry.is_regular_file() && file.rfind(prefix, 0) == 0 && entry.path().extension() == ".txt" && copied.insert(licence).second)
-							{
-								copyFile(entry.path(), output / licence);
-								program.assets.push_back(licence);
-							}
+							copyFile(licence, output / beside);
+							program.assets.push_back(beside);
+						}
+					}
+				}
+				else if (element == "embedded")
+				{
+					// a font a written file holds as text: only its licence is copied
+					for (const std::filesystem::path& licence : fontLicences(request.dataFolder / path))
+					{
+						if (copied.insert(licence.filename()).second)
+						{
+							copyFile(licence, output / licence.filename());
+							program.files.push_back(licence.filename());
 						}
 					}
 				}

@@ -25,7 +25,7 @@
   <xsl:template match="map/object/facing" mode="knows" />
   <xsl:template match="map/object/chain[@object = ../../group/@name] | chain/@object" mode="knows" />
 
-  <xsl:variable name="maps" select="(/game/states/objects | /game/states/state/objects)/map" />
+  <xsl:variable name="maps" select="(/game/states/objects | /game/states/state/objects)/map[cells]" />
   <xsl:variable name="goes" select="$maps//go" />
   <xsl:variable name="asks" select="$maps//hop | $maps//shove" />
   <!-- how a step not made ends -->

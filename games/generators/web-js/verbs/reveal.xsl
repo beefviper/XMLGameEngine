@@ -9,7 +9,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="collision/reveal | action/reveal | timer/reveal | condition/reveal | input/reveal | then/reveal" mode="knows" />
+  <xsl:template match="collision/reveal | action/reveal | timer/reveal | condition/reveal | input/reveal | then/reveal | otherwise/reveal" mode="knows" />
   <xsl:template match="reveal/@object" mode="knows">
     <xsl:variable name="named" select="($kinds | $families | $objects)[@name = current()]" />
     <xsl:choose>

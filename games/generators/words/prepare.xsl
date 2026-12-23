@@ -9,6 +9,7 @@
 
      - What takes a piece has all of it (pieces.xsl), and what every scene has is
        written once (scenes.xsl).
+     - What stands on the tiles of a map stands beside it (tiles.xsl).
      - An animation is a look (animations.xsl), and a piece only ever spawned or
        fired a group of copies (copies.xsl).
      - A group in a group has all it takes from the outer one: its sprite, its
@@ -33,13 +34,15 @@
   <xsl:include href="copies.xsl" />
   <xsl:include href="pieces.xsl" />
   <xsl:include href="scenes.xsl" />
+  <xsl:include href="tiles.xsl" />
 
   <!-- The pieces and the scenes first. Then the sizes of the pictures, for places
        are worked out from them, and again of what was put together since. -->
   <xsl:template match="/">
     <xsl:variable name="whole"><xsl:apply-templates select="node()" mode="pieces" /></xsl:variable>
     <xsl:variable name="animated"><xsl:apply-templates select="exsl:node-set($whole)/node()" mode="animated" /></xsl:variable>
-    <xsl:variable name="scened"><xsl:apply-templates select="exsl:node-set($animated)/node()" mode="together" /></xsl:variable>
+    <xsl:variable name="laid"><xsl:apply-templates select="exsl:node-set($animated)/node()" mode="laid" /></xsl:variable>
+    <xsl:variable name="scened"><xsl:apply-templates select="exsl:node-set($laid)/node()" mode="together" /></xsl:variable>
     <xsl:variable name="copied"><xsl:apply-templates select="exsl:node-set($scened)/node()" mode="copied" /></xsl:variable>
     <xsl:variable name="sized"><xsl:apply-templates select="exsl:node-set($copied)/node()" mode="sized" /></xsl:variable>
     <xsl:variable name="prepared"><xsl:apply-templates select="exsl:node-set($sized)/node()" /></xsl:variable>
@@ -131,7 +134,7 @@
         <xsl:if test="$outer/collisions and not(collisions)"><collisions /></xsl:if>
         <xsl:apply-templates select="collisions | actions | *[not(self::collisions or self::actions or self::group or self::sprite or self::position
             or self::velocity or self::padding or self::columns or self::rows or self::variables or self::hidden or self::waiting or self::drag or self::mass
-            or self::heading or self::facing or self::timers or self::ready)]" />
+            or self::heading or self::facing or self::maze or self::timers or self::ready)]" />
       </group>
     </xsl:variable>
     <xsl:variable name="group" select="exsl:node-set($made)/group" />
@@ -141,7 +144,7 @@
           <xsl:copy-of select="$group/@* | $group/collisions | $group/actions" />
           <xsl:copy-of select="$group/*[not(self::collisions or self::actions or self::sprite or self::position or self::velocity
               or self::padding or self::columns or self::rows or self::variables or self::hidden or self::waiting or self::drag or self::mass
-              or self::heading or self::facing or self::timers)]" />
+              or self::heading or self::facing or self::maze or self::timers)]" />
           <xsl:apply-templates select="group" mode="whole"><xsl:with-param name="outer" select="$group" /></xsl:apply-templates>
         </group>
       </xsl:when>
@@ -155,6 +158,7 @@
     <xsl:copy-of select="(columns | $outer/columns[not(current()/columns)]) | (rows | $outer/rows[not(current()/rows)]) | (hidden | $outer/hidden[not(current()/hidden)])
         | (waiting | $outer/waiting[not(current()/waiting or current()/ready)])
         | (heading | $outer/heading[not(current()/heading)]) | (facing | $outer/facing[not(current()/facing)])
+        | (maze | $outer/maze[not(current()/maze)])
         | (drag | $outer/drag[not(current()/drag)]) | (mass | $outer/mass[not(current()/mass)])" />
     <xsl:call-template name="sprites"><xsl:with-param name="outer" select="$outer" /></xsl:call-template>
     <xsl:call-template name="parts"><xsl:with-param name="own" select="position" /><xsl:with-param name="outer" select="$outer/position" /></xsl:call-template>
@@ -234,9 +238,10 @@
     <xsl:param name="own" />
     <xsl:param name="shape" />
     <xsl:variable name="its" select="$own/* | $pictures[@name = $own/@from]/*" />
+    <xsl:variable name="rows" select="$own/row | $pictures[@name = $own/@from][not($own/row)]/row" />
     <xsl:variable name="unsaid">
       <xsl:for-each select="$pictures[@name = $shape/@from]/*[self::scale or self::color]">
-        <xsl:if test="not($its[name() = name(current()) and string(@char) = string(current()/@char)]) and not($shape/*[name() = name(current()) and string(@char) = string(current()/@char)])"><xsl:copy-of select="." /></xsl:if>
+        <xsl:if test="(not(@char) or $rows[contains(., current()/@char)]) and not($its[name() = name(current()) and string(@char) = string(current()/@char)]) and not($shape/*[name() = name(current()) and string(@char) = string(current()/@char)])"><xsl:copy-of select="." /></xsl:if>
       </xsl:for-each>
     </xsl:variable>
     <!-- it is a picture of its own then, rows and all -->
