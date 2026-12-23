@@ -1,0 +1,75 @@
+<!-- crossways.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- The words of volley_min.xml put together another way: a generator that
+     knows the words writes this out with nothing added. Two pucks, a goal at
+     the top only, one bat that goes both across and up and down, a wall that
+     stands still, a line that is only painted, numbers named as words of a language, and two keys for one
+     action. -->
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+  <window name="Cross &amp; ways">
+    <width>400</width>
+    <height>600</height>
+  </window>
+  <variables>
+    <variable name="new">12</variable>
+    <variable name="bat_width"><multiply><value>new</value><value>5</value></multiply></variable>
+    <variable name="wall">8</variable>
+  </variables>
+  <states>
+    <state name="rink">
+      <objects>
+        <object name="bat">
+          <sprite><rectangle><width>bat_width</width><height>new</height></rectangle></sprite>
+          <position>
+            <x><centered /></x>
+            <y><subtract><value><window><bottom /></window></value><value><add><value>new</value><value>28</value></add></value></subtract></y>
+          </position>
+          <collisions>
+            <collision edge="horizontal"><stick /></collision>
+            <collision edge="bottom"><stick /></collision>
+          </collisions>
+          <actions>
+            <action name="left"><move direction="left">200</move></action>
+            <action name="right"><move direction="right">200</move></action>
+            <action name="up"><move direction="up">100</move></action>
+          </actions>
+        </object>
+        <object name="wall">
+          <sprite><rectangle><width>100</width><height>wall</height></rectangle></sprite>
+          <position><x>150</x><y>200</y></position>
+          <collisions />
+        </object>
+        <object name="line">
+          <sprite><rectangle><width>400</width><height>2</height></rectangle></sprite>
+          <position><x>0</x><y>300</y></position>
+        </object>
+        <group name="pucks">
+          <sprite><rectangle><width>10</width><height>10</height></rectangle></sprite>
+          <collisions>
+            <collision edge="left"><bounce /></collision>
+            <collision edge="right"><bounce /></collision>
+            <collision edge="top"><bounce /></collision>
+            <collision edge="bottom"><bounce /></collision>
+            <collision><deflect>30</deflect></collision>
+          </collisions>
+          <member name="puck1">
+            <position><x>50</x><y>300</y></position>
+            <velocity><x>90</x><y>-120</y></velocity>
+          </member>
+          <member name="puck2">
+            <position><x>300</x><y>400</y></position>
+            <velocity><x>-90</x><y>120</y></velocity>
+          </member>
+        </group>
+      </objects>
+      <inputs>
+        <input><button>a</button><button>left</button><trigger object="bat" action="left" /></input>
+        <input><button>d</button><button>right</button><trigger object="bat" action="right" /></input>
+        <input button="space"><trigger object="bat" action="up" /></input>
+      </inputs>
+    </state>
+  </states>
+</game>

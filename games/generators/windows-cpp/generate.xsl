@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- generate.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- The windows-cpp target: a game file in, a program of its own out, on SFML 3
+     and nothing else, as a person would write that one game: its numbers, its
+     objects as records with the file's names, and the verbs it uses as small
+     functions. Nothing in it is the engine's or names it.
+
+     No stylesheet here knows a kind of game. A word has a file in words/, which
+     says where it knows the word (mode "knows", ../words/gaps.xsl) and what is
+     written for it: a line where the file uses it (mode "statement") and its
+     function in verbs.h (mode "verb") or main.cpp (mode "window"), written once
+     and only for a game that uses it. A word no file knows stops the run.
+
+     Run by xgecli (xge/cli/source/generate.cpp) once the engine has read and
+     checked the game. The files are written with EXSLT's exsl:document; this
+     stylesheet's own output is their list, and what xgecli copies in. -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:exsl="http://exslt.org/common"
+    extension-element-prefixes="exsl">
+
+  <xsl:include href="../words/gaps.xsl" />
+  <xsl:include href="names.xsl" />
+  <xsl:include href="values.xsl" />
+  <xsl:include href="things.xsl" />
+  <xsl:include href="program.xsl" />
+  <xsl:include href="project.xsl" />
+  <xsl:include href="words/bounce.xsl" />
+  <xsl:include href="words/collision.xsl" />
+  <xsl:include href="words/deflect.xsl" />
+  <xsl:include href="words/fullscreen.xsl" />
+  <xsl:include href="words/move.xsl" />
+  <xsl:include href="words/rectangle.xsl" />
+  <xsl:include href="words/reset.xsl" />
+  <xsl:include href="words/stick.xsl" />
+  <xsl:include href="words/trigger.xsl" />
+
+  <xsl:output method="xml" indent="yes" encoding="UTF-8" />
+
+  <!-- The program's name (volley_min), the game file it is made from and the
+       date for the files' headers. -->
+  <xsl:param name="name" select="'game'" />
+  <xsl:param name="source" select="concat($name, '.xml')" />
+  <xsl:param name="date" select="''" />
+  <xsl:variable name="title" select="normalize-space(/game/window/@name)" />
+
+  <xsl:template match="/">
+    <xsl:call-template name="stop-at-gaps">
+      <xsl:with-param name="target" select="'windows-cpp'" />
+      <xsl:with-param name="source" select="$source" />
+    </xsl:call-template>
+
+    <xsl:for-each select="game">
+      <exsl:document href="source/verbs.h" method="text" encoding="UTF-8"><xsl:call-template name="verbs-file" /></exsl:document>
+      <exsl:document href="source/{$name}.h" method="text" encoding="UTF-8"><xsl:call-template name="header-file" /></exsl:document>
+      <exsl:document href="source/{$name}.cpp" method="text" encoding="UTF-8"><xsl:call-template name="game-file" /></exsl:document>
+      <exsl:document href="source/main.cpp" method="text" encoding="UTF-8"><xsl:call-template name="main-file" /></exsl:document>
+      <exsl:document href="CMakeLists.txt" method="text" encoding="UTF-8"><xsl:call-template name="cmake-file" /></exsl:document>
+      <exsl:document href="README.md" method="text" encoding="UTF-8"><xsl:call-template name="readme-file" /></exsl:document>
+      <exsl:document href=".gitignore" method="text" encoding="UTF-8"># where the game is built, and the built game
+build/
+output/
+</exsl:document>
+    </xsl:for-each>
+
+    <generated target="windows-cpp" name="{$name}">
+      <file path="source/verbs.h" />
+      <file path="source/{$name}.h" />
+      <file path="source/{$name}.cpp" />
+      <file path="source/main.cpp" />
+      <file path="CMakeLists.txt" />
+      <file path="README.md" />
+      <file path=".gitignore" />
+      <license path="LICENSE" from="LICENSE" />
+    </generated>
+  </xsl:template>
+</xsl:stylesheet>

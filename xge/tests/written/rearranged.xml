@@ -1,0 +1,81 @@
+<!-- rearranged.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- Not a game to play: the words of volley_min.xml in another order, so a target
+     that writes volley_min by its words writes this too, with nothing added for
+     it. The bats go across at the top and the bottom, both by the same keys; two
+     sparks start on their own and come off anything, each other included; a wall
+     only stands there. Some names are ones a language has taken. -->
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+  <window name="The &quot;Other&quot; Way">
+    <width>600</width>
+    <height>800</height>
+  </window>
+  <variables>
+    <variable name="float">240</variable>
+    <variable name="side">10</variable>
+    <variable name="third"><divide><value>800</value><value>3</value></divide></variable>
+    <variable name="batwidth"><multiply><value><add><value>side</value><value>2</value></add></value><value>10</value></multiply></variable>
+  </variables>
+  <states>
+    <inputs>
+      <input><button>f11</button><button>f</button><fullscreen /></input>
+      <input button="space"><trigger object="puck" action="nudge" /></input>
+    </inputs>
+    <state name="playing">
+      <objects>
+        <object name="wall">
+          <sprite><rectangle><width>100</width><height>side</height></rectangle></sprite>
+          <position><x>20</x><y>third</y></position>
+          <collisions />
+        </object>
+        <group name="bats">
+          <sprite><rectangle><width>batwidth</width><height>side</height></rectangle></sprite>
+          <position><x><centered /></x></position>
+          <collisions>
+            <collision edge="left"><stick /></collision>
+            <collision edge="right"><stick /></collision>
+          </collisions>
+          <actions>
+            <action name="left"><move direction="left">float</move></action>
+            <action name="right"><move direction="right">240</move></action>
+          </actions>
+          <member name="top"><position><y>side</y></position></member>
+          <member name="bottom"><position><y><subtract><value><window><bottom /></window></value><value><multiply><value>side</value><value>2</value></multiply></value></subtract></y></position></member>
+        </group>
+        <group name="sparks">
+          <sprite><rectangle><width>side</width><height>side</height></rectangle></sprite>
+          <velocity><x>60</x></velocity>
+          <collisions>
+            <collision edge="all"><bounce /></collision>
+            <collision><deflect>0</deflect></collision>
+          </collisions>
+          <member><position><x>100</x><y>500</y></position></member>
+          <member><position><x>400</x><y>500</y></position><velocity><x>-60</x></velocity></member>
+        </group>
+        <object name="puck">
+          <sprite><rectangle><width>16</width><height>16</height></rectangle></sprite>
+          <position><x><window><x><center /></x></window></x><y><centered /></y></position>
+          <velocity><y><subtract><value>0</value><value>puck.size</value></subtract></y></velocity>
+          <collisions>
+            <collision edge="horizontal"><bounce /></collision>
+            <collision edge="vertical"><reset /></collision>
+            <collision><deflect>30</deflect></collision>
+          </collisions>
+          <actions>
+            <action name="nudge"><move direction="right">puck.size</move></action>
+          </actions>
+          <variables>
+            <variable name="size">300</variable>
+          </variables>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>a</button><button>left</button><trigger object="bats" action="left" /></input>
+        <input><button>d</button><button>right</button><trigger object="bats" action="right" /></input>
+      </inputs>
+    </state>
+  </states>
+</game>
