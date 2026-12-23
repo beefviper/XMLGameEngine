@@ -333,10 +333,11 @@
 
   <!-- One with nothing to see has only its numbers. -->
   <xsl:template match="object[not(sprite)]" mode="fields" priority="2">
+    <xsl:if test="holds"><xsl:text>  has: [],&#10;</xsl:text></xsl:if>
     <xsl:apply-templates select="variables/variable" mode="number-field" />
     <xsl:apply-templates select="timers" mode="record"><xsl:with-param name="indent" select="'  '" /></xsl:apply-templates>
   </xsl:template>
-  <xsl:template match="object[not(sprite)]/*[not(self::variables or self::timers)]" mode="knows" priority="4">of an object with nothing to see</xsl:template>
+  <xsl:template match="object[not(sprite)]/*[not(self::variables or self::timers or self::holds or self::actions)]" mode="knows" priority="4">of an object with nothing to see</xsl:template>
 
   <xsl:template match="object | member | group" mode="fields">
     <xsl:param name="indent" select="'  '" />
@@ -637,6 +638,7 @@
       </xsl:otherwise>
     </xsl:choose>
     <xsl:if test="count((self::object | parent::group) | $footed) = count($footed)"><xsl:value-of select="concat('  ', $it, '.wantedX = 0;&#10;')" /></xsl:if>
+    <xsl:if test="count(. | $halted) = count($halted)"><xsl:value-of select="concat('  ', $it, '.stopped = false;&#10;')" /></xsl:if>
     <xsl:apply-templates select="." mode="walk-back"><xsl:with-param name="it" select="$it" /></xsl:apply-templates>
     <xsl:text>}&#10;</xsl:text>
   </xsl:template>
@@ -825,6 +827,7 @@
     </xsl:for-each>
     <xsl:apply-templates select="$maps[not(@in)]" mode="begin" />
     <xsl:call-template name="first-scene" />
+    <xsl:if test="$holders"><xsl:text>dealOut();&#10;</xsl:text></xsl:if>
     <xsl:if test="$kept"><xsl:text>remember();&#10;</xsl:text></xsl:if>
   </xsl:template>
 </xsl:stylesheet>

@@ -35,6 +35,10 @@
         </xsl:choose>
         <xsl:call-template name="field-of"><xsl:with-param name="name" select="substring-after($field, '.')" /></xsl:call-template>
       </xsl:when>
+      <xsl:when test="$owner/holds and ($field = 'held' or $field = 'cards' or starts-with($field, 'top.'))">
+        <xsl:variable name="it"><xsl:apply-templates select="$owner" mode="called" /></xsl:variable>
+        <xsl:call-template name="held-number"><xsl:with-param name="it" select="$it" /><xsl:with-param name="name" select="$field" /></xsl:call-template>
+      </xsl:when>
       <xsl:when test="$field = 'speed' and $owner and not($owner[ancestor-or-self::*[count(. | $numbered-speed) = count($numbered-speed)]])">speedOf(<xsl:apply-templates select="$owner" mode="called" />)</xsl:when>
       <xsl:when test="/game/variables/variable[@name = $text]"><xsl:apply-templates select="/game/variables/variable[@name = $text]" mode="called" /></xsl:when>
       <!-- a scene's own number -->

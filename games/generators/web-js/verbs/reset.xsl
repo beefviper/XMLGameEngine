@@ -35,6 +35,8 @@
         <xsl:when test="@copies"><xsl:text>despawnAll(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>);</xsl:text></xsl:when>
         <xsl:otherwise><xsl:apply-templates select="." mode="begin-name" /><xsl:text>();</xsl:text></xsl:otherwise>
       </xsl:choose>
+      <!-- the keys that drove it are let go of -->
+      <xsl:if test="count(. | $stood) = count($stood)"><xsl:text> stand(</xsl:text><xsl:apply-templates select="." mode="keys-name" /><xsl:text>);</xsl:text></xsl:if>
     </xsl:for-each>
   </xsl:template>
 </xsl:stylesheet>

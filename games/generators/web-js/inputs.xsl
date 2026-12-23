@@ -204,8 +204,9 @@
 
   <!-- Every key that moves an object, for its reset: 'KeyA', 'ArrowLeft' -->
   <xsl:template match="object | member" mode="steering-keys">
+    <xsl:param name="among" select="$held" />
     <xsl:variable name="names" select="@name | parent::group/@name" />
-    <xsl:call-template name="key-list"><xsl:with-param name="triggers" select="$held[@object = $names]" /></xsl:call-template>
+    <xsl:call-template name="key-list"><xsl:with-param name="triggers" select="$among[@object = $names]" /></xsl:call-template>
   </xsl:template>
   <xsl:template name="key-list">
     <xsl:param name="triggers" />

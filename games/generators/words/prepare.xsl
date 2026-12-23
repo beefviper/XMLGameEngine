@@ -33,6 +33,7 @@
 
   <xsl:include href="animations.xsl" />
   <xsl:include href="copies.xsl" />
+  <xsl:include href="holders.xsl" />
   <xsl:include href="lines.xsl" />
   <xsl:include href="pieces.xsl" />
   <xsl:include href="scenes.xsl" />
@@ -50,6 +51,10 @@
     <xsl:variable name="prepared"><xsl:apply-templates select="exsl:node-set($sized)/node()" /></xsl:variable>
     <xsl:apply-templates select="exsl:node-set($prepared)/node()" mode="sized" />
   </xsl:template>
+
+  <!-- what a condition does <first>, before it chooses among those it holds, stands
+       before them -->
+  <xsl:template match="condition/first" mode="animated"><xsl:apply-templates select="node()" mode="animated" /></xsl:template>
 
   <xsl:template match="@* | node()" mode="sized">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="sized" /></xsl:copy>

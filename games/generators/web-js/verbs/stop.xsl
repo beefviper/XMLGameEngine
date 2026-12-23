@@ -16,14 +16,13 @@
       <xsl:when test="not(ancestor::objects)">of nothing that is there</xsl:when>
       <xsl:when test="$its//maze" />
       <xsl:when test="$kinds-of/ancestor-or-self::*[pull]">of what something pulls</xsl:when>
-      <xsl:when test="$moved[thrust or turn]">of what keys turn or drive</xsl:when>
-      <xsl:when test="$moved[move] and (not($staged) or $its[not(self::object)] or $held[@object = $its/@name][preceding-sibling::trigger or following-sibling::trigger])">of several that keys move</xsl:when>
+      <xsl:when test="$moved[thrust or turn or move] and (not($staged) or $its[not(self::object)] or $held[@object = $its/@name][preceding-sibling::trigger or following-sibling::trigger])">of several that keys move</xsl:when>
     </xsl:choose>
   </xsl:template>
 
   <!-- Those that held keys move, but not after a stop: until one of the keys is
        pressed again, or any is let go. -->
-  <xsl:variable name="stood" select="$objects[actions/action[move]/@name = $inputs/trigger/@action][.//stop]" />
+  <xsl:variable name="stood" select="$objects[actions/action[move or thrust or turn]/@name = $inputs/trigger/@action][.//stop]" />
 
   <xsl:template match="stop" mode="do">
     <xsl:param name="it" />
@@ -41,7 +40,7 @@
 // Keys that are down but move nothing, since a stop, until any key is let go.
 const standing = new Set();
 </xsl:text>
-      <xsl:for-each select="$stood"><xsl:text>const </xsl:text><xsl:apply-templates select="." mode="keys-name" /><xsl:text> = [</xsl:text><xsl:apply-templates select="." mode="steering-keys" /><xsl:text>];&#10;</xsl:text></xsl:for-each>
+      <xsl:for-each select="$stood"><xsl:text>const </xsl:text><xsl:apply-templates select="." mode="keys-name" /><xsl:text> = [</xsl:text><xsl:apply-templates select="." mode="steering-keys"><xsl:with-param name="among" select="$held | $driven" /></xsl:apply-templates><xsl:text>];&#10;</xsl:text></xsl:for-each>
       <xsl:text>
 function stand(keys) {
   for (const key of keys) {
@@ -65,6 +64,8 @@ function moveAgain() {
     <xsl:value-of select="concat('  ', $who, '.velocityX = 0;&#10;  ', $who, '.velocityY = 0;&#10;')" />
     <xsl:if test="$accelerating and not($walking)"><xsl:text>  thing.accelerationX = 0;
   thing.accelerationY = 0;
+</xsl:text></xsl:if>
+    <xsl:if test="$halted"><xsl:text>  thing.stopped = true;
 </xsl:text></xsl:if>
     <xsl:text>}
 </xsl:text>

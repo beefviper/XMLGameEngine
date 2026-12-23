@@ -10,7 +10,9 @@
      copy is drawn over what was there before it, and is a scene's (in="scenes")
      when what makes it is. One made only by another such piece goes where that
      one goes. A group piece whose members are made by their names is a group of
-     such groups (alike="yes" when the members have nothing of their own).
+     such groups (alike="yes" when the members have nothing of their own). One whose
+     members have no names, and only a place or a speed of their own, is made by its
+     own name, each in turn: <x><each><value>-96</value><value>84</value></each></x>.
      What cannot be said so is left, for the list of gaps.
 
      Mode "copied" is done after the scenes are laid together (prepare.xsl). -->
@@ -79,10 +81,40 @@
     </group>
   </xsl:template>
 
+  <xsl:template match="group[member[not(@name)]]" mode="copies" priority="2">
+    <xsl:param name="in" />
+    <xsl:variable name="group" select="." />
+    <group>
+      <xsl:copy-of select="@*" />
+      <xsl:attribute name="copies">any</xsl:attribute>
+      <xsl:attribute name="turns"><xsl:value-of select="count(member)" /></xsl:attribute>
+      <xsl:if test="$in != ''"><xsl:attribute name="in"><xsl:value-of select="$in" /></xsl:attribute></xsl:if>
+      <xsl:copy-of select="*[not(self::member or self::position[../member/position] or self::velocity[../member/velocity])]" />
+      <xsl:for-each select="member/position | member/velocity">
+        <xsl:variable name="what" select="name()" />
+        <xsl:if test="not(../preceding-sibling::member/*[name() = $what])">
+          <xsl:copy>
+            <xsl:for-each select="$group/member/*[name() = $what]/*[name() = 'x'][1] | $group/member/*[name() = $what]/*[name() = 'y'][1]">
+              <xsl:variable name="axis" select="name()" />
+              <xsl:if test="not(../../preceding-sibling::member/*[name() = $what]/*[name() = $axis])">
+                <xsl:copy><each>
+                  <xsl:for-each select="$group/member">
+                    <xsl:variable name="own" select="*[name() = $what]/*[name() = $axis]" />
+                    <value><xsl:copy-of select="($own | $group/*[name() = $what]/*[name() = $axis][not($own)])/node()" /><xsl:if test="not($own | $group/*[name() = $what]/*[name() = $axis])">0</xsl:if></value>
+                  </xsl:for-each>
+                </each></xsl:copy>
+              </xsl:if>
+            </xsl:for-each>
+          </xsl:copy>
+        </xsl:if>
+      </xsl:for-each>
+    </group>
+  </xsl:template>
+
   <!-- The state a piece's copies are in, and "scenes" when they are a scene's;
        nothing for a group with more to it than named members, or one made in more states than one. -->
   <xsl:template match="*" mode="home" />
-  <xsl:template match="object[not(most/*)] | group[member][not(most/* | member/most | member[not(@name)] | columns | rows | group)]" mode="home">
+  <xsl:template match="object[not(most/*)] | group[member][not(most/* | member/most | member[not(@name)][../member[@name] or *[not(self::position or self::velocity)]] | self::group[most][member[not(@name)]] | columns | rows | group)]" mode="home">
     <xsl:param name="asked" select="' '" />
     <xsl:variable name="makers" select="(//spawn | //fire)[@object = current()/descendant-or-self::*[self::object or self::group or self::member]/@name]" />
     <xsl:variable name="states" select="$makers/ancestor::state" />

@@ -15,7 +15,7 @@
   <xsl:template match="conditions/condition | condition/condition | rules/condition | computer/condition | any/condition | any/any
       | action/condition | timer/condition | collision/condition | collision/any | condition/any" mode="knows" />
   <xsl:template match="condition/@variable" mode="knows">
-    <xsl:if test="not(. = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed altitude rise ', concat(' ', ., ' ')))">of a number it does not have</xsl:if>
+    <xsl:if test="not(. = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed altitude rise ', concat(' ', ., ' ')) or ../@object = $holders/@name and (. = 'held' or . = 'cards' or starts-with(., 'top.') and (substring-after(., '.') = $packs/variables/variable/@name or substring-after(., '.') = $packs/*[self::columns or self::rows]/@name)))">of a number it does not have</xsl:if>
   </xsl:template>
   <!-- how fast a thing goes, where it has no number of that name -->
   <xsl:variable name="numbered-speed" select="//*[self::object or self::group or self::member][variables/variable/@name = 'speed']" />
@@ -239,6 +239,7 @@ function speedOf(thing) {
             <xsl:otherwise><xsl:value-of select="concat('speedOf(', $it, ')')" /></xsl:otherwise>
           </xsl:choose>
         </xsl:when>
+        <xsl:when test="@object = $holders/@name and (@variable = 'held' or @variable = 'cards' or starts-with(@variable, 'top.'))"><xsl:call-template name="held-number"><xsl:with-param name="it" select="$it" /><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
         <xsl:otherwise><xsl:value-of select="$it" /><xsl:call-template name="field-of"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:otherwise>
       </xsl:choose>
       <xsl:text> </xsl:text><xsl:apply-templates select="$number" mode="sign" /><xsl:text> </xsl:text>

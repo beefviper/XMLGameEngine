@@ -268,6 +268,8 @@ namespace xge
 			const Vector2f middle = object.position + object.size * 0.5f;
 			const bool shown = showLookNamed(objectParts, object, name);
 			if (shown && objectParts.boundTexts.has(object.id)) { relabel(object); }
+			// Another text may be wider: what is placed by its size moves.
+			textsResized = textsResized || (shown && object.drawn.picture->kind == ShapeKind::Text);
 			if (shown && object.onCells) { object.position = middle - object.size * 0.5f; }
 			return shown;
 		}

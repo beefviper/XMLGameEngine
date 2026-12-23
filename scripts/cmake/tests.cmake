@@ -406,6 +406,7 @@ set(windows_cpp_games
 
 set(web_js_games
 	games/descriptions/baseline
+	games/descriptions/belfry
 	games/descriptions/brickbat
 	games/descriptions/burrow
 	games/descriptions/cometrun
@@ -437,6 +438,7 @@ set(web_js_games
 	games/descriptions/sunwell
 	games/descriptions/tankduel
 	games/descriptions/threekeys
+	games/descriptions/touchdown
 	games/descriptions/vinerun
 	games/descriptions/volley
 	games/descriptions/volley_min

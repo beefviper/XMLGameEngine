@@ -30,6 +30,7 @@
   <xsl:include href="values.xsl" />
   <xsl:include href="page.xsl" />
   <xsl:include href="objects.xsl" />
+  <xsl:include href="holders.xsl" />
   <xsl:include href="inputs.xsl" />
   <xsl:include href="collisions.xsl" />
   <xsl:include href="cells.xsl" />
@@ -83,6 +84,7 @@
   <xsl:include href="verbs/reveal.xsl" />
   <xsl:include href="verbs/reverse.xsl" />
   <xsl:include href="verbs/ride.xsl" />
+  <xsl:include href="verbs/send.xsl" />
   <xsl:include href="verbs/set.xsl" />
   <xsl:include href="verbs/shove.xsl" />
   <xsl:include href="verbs/spawn.xsl" />

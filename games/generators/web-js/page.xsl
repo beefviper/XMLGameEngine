@@ -62,6 +62,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="driving" />
     <xsl:call-template name="facing" />
     <xsl:call-template name="states" />
+    <xsl:call-template name="dealing" />
     <xsl:call-template name="timers" />
     <xsl:if test="$moving"><xsl:call-template name="moving" /></xsl:if>
     <xsl:call-template name="walking" />

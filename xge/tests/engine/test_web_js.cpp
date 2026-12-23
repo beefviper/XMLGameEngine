@@ -61,6 +61,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "brickbat", "Brickbat", "const wall = [...magentaWall, ...goldWall, ...cyanWall, ...peachWall];" },
 		{ "burrow", "Burrow", "hunt(bug, mole, status.pace, { search: true });" },
 		{ "baseline", "Baseline", "for (const each of players) each.points = 3;" },
+		{ "belfry", "Belfry", "function shuffle(list) {" },
 		{ "cometrun", "Comet Run", "wrap(comet, side);" },
 		{ "crates", "Crates", "if (shove(other, side)) playSound('push');" },
 		{ "cueball", "Cue Ball", "knock(ball, other, side);" },
@@ -89,6 +90,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "sunwell", "Sunwell", "pull(ship, star, thePull);" },
 		{ "tankduel", "Tank Duel", "if (down.forward) thrust(tank, drive);" },
 		{ "threekeys", "Three Keys", "putAway(room.things);" },
+		{ "touchdown", "Touchdown", "function burn(thing, fuel, seconds) {" },
 		{ "vinerun", "Vine Run", "function climb(thing, speed, seconds)" },
 		{ "wicket", "Wicket", "hunt(fox, rabbit, status.pace, { ahead: 1 });" } }));
 	INFO(game);
@@ -118,8 +120,8 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 	CHECK(page.find(line) != std::string::npos);
 	for (const std::string word : { "xge", "XGE", "XML", "xml", "engine", "Engine", "NaN" })
 	{
-		// a tank and a ship have a sound of that name
-		if ((game == "tankduel" || game == "sunwell") && word == "engine") { continue; }
+		// a tank and a ship have a sound of that name, and a pod's help tells of one
+		if ((game == "tankduel" || game == "sunwell" || game == "touchdown") && word == "engine") { continue; }
 		INFO(word);
 		CHECK(page.find(word) == std::string::npos);
 	}
