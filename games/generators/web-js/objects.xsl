@@ -368,7 +368,7 @@
           <xsl:value-of select="$indent" /><xsl:text>  </xsl:text>
           <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
           <xsl:choose>
-            <xsl:when test="*"><xsl:text>: { </xsl:text><xsl:apply-templates select="text | rectangle | bitmap | animation" mode="looks-like" /><xsl:text> },&#10;</xsl:text></xsl:when>
+            <xsl:when test="*"><xsl:text>: { </xsl:text><xsl:apply-templates select="text | rectangle | bitmap | animation" mode="looks-like"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates><xsl:text> },&#10;</xsl:text></xsl:when>
             <xsl:otherwise><xsl:text>: {},&#10;</xsl:text></xsl:otherwise>
           </xsl:choose>
         </xsl:for-each>
@@ -389,6 +389,7 @@
     <xsl:if test="$kind/facing and not($kind/maze) and $kind//fire"><xsl:value-of select="concat($indent, &quot;facing: '&quot;, normalize-space($kind/facing), &quot;',&#10;&quot;)" /></xsl:if>
     <xsl:if test="count(. | $placed-by-size) = count($placed-by-size)"><xsl:apply-templates select="." mode="place-function"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:if>
     <xsl:apply-templates select="variables/variable | parent::group/variables/variable[not(@name = current()/variables/variable/@name)]" mode="number-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:apply-templates select="$kind" mode="push-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:for-each select="$kind/mass | $kind/drag">
       <xsl:value-of select="concat($indent, name(), ': ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>,&#10;</xsl:text>
     </xsl:for-each>
@@ -452,7 +453,11 @@
   <!-- a circle is as wide as it is high -->
   <xsl:template match="circle/radius" mode="field">
     <xsl:param name="self" />
-    <xsl:text>: 2 * </xsl:text><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="2" /></xsl:apply-templates>
+    <xsl:text>: </xsl:text>
+    <xsl:choose>
+      <xsl:when test="string(number(.)) != 'NaN'"><xsl:value-of select="2 * ." /></xsl:when>
+      <xsl:otherwise>2 * <xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="2" /></xsl:apply-templates></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
   <xsl:template match="sprite/circle | circle/radius | circle/color" mode="knows" />
   <xsl:template match="sprite[../sprite[2]]/circle" mode="knows" priority="2">of a thing with several looks</xsl:template>

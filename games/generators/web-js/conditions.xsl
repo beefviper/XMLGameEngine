@@ -14,7 +14,22 @@
   <xsl:template match="state/conditions" mode="knows" />
   <xsl:template match="conditions/condition | condition/condition | rules/condition | computer/condition | any/condition | any/any
       | action/condition | timer/condition | collision/condition | collision/any | condition/any" mode="knows" />
-  <xsl:template match="condition/@object | condition/@class | condition/@variable | condition/@who[. = 'self']" mode="knows" />
+  <xsl:template match="condition/@variable" mode="knows">
+    <xsl:if test="not(. = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed ', concat(' ', ., ' ')))">of a number it does not have</xsl:if>
+  </xsl:template>
+  <!-- how fast a thing goes, where it has no number of that name -->
+  <xsl:variable name="numbered-speed" select="//*[self::object or self::group or self::member][variables/variable/@name = 'speed']" />
+  <xsl:variable name="speed-tests" select="//condition[@variable = 'speed'][not(ancestor::*[count(. | $numbered-speed) = count($numbered-speed)] and not(@object or @class) or @object = $numbered-speed/descendant-or-self::*/@name or @class = $numbered-speed/descendant-or-self::*/@class)]" />
+  <xsl:variable name="live-speed" select="$speed-tests or $objects[not(ancestor-or-self::*[count(. | $numbered-speed) = count($numbered-speed)])][concat(@name, '.speed') = //text()[contains(., '.speed')]]" />
+  <xsl:template name="speed-function">
+    <xsl:if test="$live-speed"><xsl:text>
+// How fast a thing goes, whichever way.
+function speedOf(thing) {
+  return Math.hypot(thing.velocityX, thing.velocityY);
+}
+</xsl:text></xsl:if>
+  </xsl:template>
+  <xsl:template match="condition/@object | condition/@class | condition/@who[. = 'self']" mode="knows" />
   <!-- about what is touched, or about those of its own group that are left -->
   <xsl:template match="collision//condition/@who[. = 'other']" mode="knows" />
   <xsl:template match="condition[remaining]/@who[. = 'group']" mode="knows"><xsl:if test="not(ancestor::group)">of no group</xsl:if></xsl:template>
@@ -163,6 +178,13 @@
           <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$kinds[ancestor-or-self::*[self::object or self::group]/@name = current()/@distance or ancestor-or-self::*[@class][1]/@class = current()/@distance]" /></xsl:call-template>
           <xsl:text>)</xsl:text>
         </xsl:when>
+        <xsl:when test="count(. | $speed-tests) = count($speed-tests)">
+          <xsl:variable name="kept"><xsl:apply-templates select="ancestor::collisions" mode="speed-kept"><xsl:with-param name="rules" select="ancestor::collision[last()]" /></xsl:apply-templates></xsl:variable>
+          <xsl:choose>
+            <xsl:when test="$kept = 'true' and not(@object or @class or @who)">speed</xsl:when>
+            <xsl:otherwise><xsl:value-of select="concat('speedOf(', $it, ')')" /></xsl:otherwise>
+          </xsl:choose>
+        </xsl:when>
         <xsl:otherwise><xsl:value-of select="$it" /><xsl:call-template name="field-of"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:otherwise>
       </xsl:choose>
       <xsl:text> </xsl:text><xsl:apply-templates select="$number" mode="sign" /><xsl:text> </xsl:text>
@@ -277,7 +299,6 @@
        whether or not one before it runs. -->
   <xsl:template match="scene/conditions/condition/@on" mode="knows">
     <xsl:if test=". != 'start'">for the moment it ends</xsl:if>
-    <xsl:if test="not(../*[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::any] or ../@sprite)">with nothing to hold</xsl:if>
     <xsl:if test="../*[@who = 'self'] or ..//self">for each thing on its own</xsl:if>
   </xsl:template>
   <xsl:variable name="watched" select="//condition[@on]" />
@@ -285,14 +306,18 @@
     <xsl:variable name="words">
       <xsl:choose>
         <xsl:when test="@name"><xsl:value-of select="@name" /></xsl:when>
-        <xsl:otherwise><xsl:value-of select="concat(@object, @class, ' ', translate(@variable, '@', ''), ' ', count(preceding-sibling::condition) + 1)" /></xsl:otherwise>
+        <xsl:otherwise><xsl:value-of select="concat(@object, @class, substring('beginning', 1, 9 * not(@object or @class or @variable)), ' ', translate(@variable, '@', ''), ' ', count(preceding-sibling::condition) + 1)" /></xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
     <xsl:call-template name="own-name"><xsl:with-param name="words" select="$words" /></xsl:call-template>
   </xsl:template>
   <xsl:template match="condition" mode="watch">
     <xsl:variable name="name"><xsl:apply-templates select="." mode="watch-name" /></xsl:variable>
-    <xsl:value-of select="concat('  const ', $name, &quot; = watch('&quot;, $name, &quot;', &quot;)" /><xsl:apply-templates select="." mode="test" /><xsl:text>);&#10;</xsl:text>
+    <xsl:value-of select="concat('  const ', $name, &quot; = watch('&quot;, $name, &quot;', &quot;)" /><xsl:choose>
+      <!-- one that tests nothing comes to hold as its scene begins -->
+      <xsl:when test="not(*[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::any] or @sprite)">true</xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="." mode="test" /></xsl:otherwise>
+    </xsl:choose><xsl:text>);&#10;</xsl:text>
   </xsl:template>
 
   <xsl:template name="conditions">

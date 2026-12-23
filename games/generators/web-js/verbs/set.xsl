@@ -34,9 +34,10 @@
       <xsl:otherwise> = </xsl:otherwise>
     </xsl:choose>
     <xsl:choose>
-      <xsl:when test="node()"><xsl:apply-templates select="." mode="value" /></xsl:when>
+      <xsl:when test="node()"><xsl:apply-templates select="." mode="value"><xsl:with-param name="wrap" select="count(.. | $adding | $while-down) = count($adding | $while-down)" /></xsl:apply-templates></xsl:when>
       <xsl:otherwise>1</xsl:otherwise>
     </xsl:choose>
+    <xsl:apply-templates select="self::inc | self::dec" mode="a-second" />
     <xsl:text>;</xsl:text>
   </xsl:template>
 </xsl:stylesheet>

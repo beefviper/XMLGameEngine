@@ -68,11 +68,13 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "flaklanes", "Flak Lanes", "gun.heading = 315;" },
 		{ "junkstorm", "Junk Storm", "get level() { return secondsLeft(this.timers[0]); }," },
 		{ "nightwings", "Night Wings", "if (spawn(makeMothling(), moth)) {" },
+		{ "puttpark", "Putt Park", "bounceOff(ball, other, side, 0.8);" },
 		{ "rockfall", "Rockfall", "const column = boulders.indexOf(boulder);" },
 		{ "sapper", "Sapper", "hunt(guard, sapper, status.pace, { search: true });" },
 		{ "shortorder", "Short Order", "land(slice, other, side);" },
 		{ "skyshield", "Sky Shield", "chase(meteor, nearest(meteor, hamlets), wave.speed, seconds);" },
 		{ "subhunt", "Sub Hunt", "music: 'sonar'," },
+		{ "tankduel", "Tank Duel", "if (down.forward) thrust(tank, drive);" },
 		{ "wicket", "Wicket", "hunt(fox, rabbit, status.pace, { ahead: 1 });" } }));
 	INFO(game);
 	const PageFolder folder("xge_test_web_js_page");
@@ -99,8 +101,10 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 	}
 	CHECK(page.find("<title>" + title + "</title>") != std::string::npos);
 	CHECK(page.find(line) != std::string::npos);
-	for (const char* word : { "xge", "XGE", "XML", "xml", "engine", "Engine", "NaN" })
+	for (const std::string word : { "xge", "XGE", "XML", "xml", "engine", "Engine", "NaN" })
 	{
+		// a tank has a sound of that name
+		if (game == "tankduel" && word == "engine") { continue; }
 		INFO(word);
 		CHECK(page.find(word) == std::string::npos);
 	}

@@ -15,6 +15,12 @@
   <xsl:template match="bitmap/row | bitmap/scale | bitmap/color | bitmap/color/@char | bitmap/flip | bitmap/width | bitmap/height" mode="knows" />
   <xsl:template match="style/scale | style/color/@char" mode="knows" />
 
+  <!-- One drawn with lines instead: from here to there, so thick. -->
+  <xsl:template match="bitmap/line | line/from | line/to | from/x | from/y | to/x | to/y | line/color | line/thickness" mode="knows" />
+  <xsl:template match="line//*[not(*)][not(self::color)][string(number(.)) = 'NaN']" mode="knows" priority="2">worked out</xsl:template>
+  <xsl:variable name="lined" select="$bitmaps[line or key('picture', @from)/line]" />
+  <xsl:variable name="squared" select="$bitmaps[not(line or key('picture', @from)/line)]" />
+
   <xsl:variable name="bitmaps" select="//objects//sprite/bitmap | //objects//frame/bitmap | /game/pictures/animation[@name = //objects//animation/@from]/frame/bitmap" />
 
   <!-- An animation: so many seconds a picture, round and round. -->
@@ -73,10 +79,14 @@
 
   <xsl:template name="pictures">
     <xsl:if test="$bitmaps[@from]">
-      <xsl:text>
+      <xsl:choose>
+        <xsl:when test="$squared[@from]"><xsl:text>
 // The pictures: a letter a square, `scale` pixels wide and high, and the color
 // of each letter. A dot is clear.
-const pictures = {
+</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>&#10;// The pictures, drawn with lines.&#10;</xsl:text></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>const pictures = {
 </xsl:text>
       <xsl:for-each select="pictures/bitmap[@name = $bitmaps/@from]">
         <xsl:text>  </xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>: </xsl:text>
@@ -97,6 +107,18 @@ const animations = {
       </xsl:for-each>
       <xsl:text>};&#10;</xsl:text>
     </xsl:if>
+  </xsl:template>
+
+  <!-- { lines: [{ from: { x: 0, y: 10 }, to: { x: 50, y: 10 }, thickness: 4, color: brown }, ...] } -->
+  <xsl:template match="bitmap[line]" mode="picture" priority="2">
+    <xsl:param name="indent" />
+    <xsl:value-of select="concat('{&#10;', $indent, '  lines: [&#10;')" />
+    <xsl:for-each select="line">
+      <xsl:value-of select="concat($indent, '    { from: { x: ', number(from/x), ', y: ', number(from/y), ' }, to: { x: ', number(to/x), ', y: ', number(to/y), ' }, thickness: ', number(sum(thickness) + not(thickness)), ', color: ')" />
+      <xsl:apply-templates select="color" mode="color" /><xsl:if test="not(color)">'white'</xsl:if>
+      <xsl:text> },&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:value-of select="concat($indent, '  ],&#10;', $indent, '}')" />
   </xsl:template>
 
   <!-- A whole picture. -->
@@ -225,6 +247,9 @@ function picturesShown({ seconds</xsl:text><xsl:if test="$uneven">, times</xsl:i
         </xsl:if>
       </xsl:if>
       <xsl:call-template name="picture-rows" />
+      <xsl:if test="$lined"><xsl:call-template name="lines-drawn" /></xsl:if>
+    </xsl:if>
+    <xsl:if test="$squared">
       <xsl:text>
 // A picture painted square by square, once: from then on it is drawn whole.
 function paint(picture) {
@@ -242,6 +267,49 @@ function paint(picture) {
     });
   });
   return painted;
+}
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+
+  <!-- As the lines are drawn, so are they touched. -->
+  <xsl:template name="lines-drawn">
+    <xsl:variable name="turning" select="$lined[ancestor::*/heading]" />
+    <xsl:text>
+// A stroke a line, with round ends.
+function drawLines(thing, picture) {
+  for (const { from, to, thickness, color } of </xsl:text>
+    <xsl:choose>
+      <xsl:when test="$lined[not(ancestor::*/heading)] and $turning">'heading' in thing ? turnedLines(picture, thing.heading, thing.width) : picture.lines</xsl:when>
+      <xsl:when test="$turning">turnedLines(picture, thing.heading, thing.width)</xsl:when>
+      <xsl:otherwise>picture.lines</xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>) {
+    const x = thing.x + thickness / 2;
+    const y = thing.y + thickness / 2;
+    pen.strokeStyle = color;
+    pen.lineWidth = thickness;
+    pen.lineCap = 'round';
+    pen.beginPath();
+    pen.moveTo(x + from.x, y + from.y);
+    pen.lineTo(x + to.x, y + to.y);
+    pen.stroke();
+  }
+}
+</xsl:text>
+    <xsl:if test="$turning">
+      <xsl:text>
+// The lines turned so many degrees about their middle, in a square that wide.
+function turnedLines({ lines }, degrees, side) {
+  const ends = lines.flatMap(({ from, to }) => [from, to]);
+  const middleOfAll = way => (Math.min(...ends.map(end => end[way])) + Math.max(...ends.map(end => end[way]))) / 2;
+  const middleX = middleOfAll('x');
+  const middleY = middleOfAll('y');
+  const turned = ({ x, y }) => ({
+    x: (side - 1) / 2 + (x - middleX) * cosine(degrees) - (y - middleY) * sine(degrees),
+    y: (side - 1) / 2 + (x - middleX) * sine(degrees) + (y - middleY) * cosine(degrees),
+  });
+  return lines.map(line => ({ ...line, from: turned(line.from), to: turned(line.to) }));
 }
 </xsl:text>
     </xsl:if>

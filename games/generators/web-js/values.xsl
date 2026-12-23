@@ -25,6 +25,7 @@
     <xsl:variable name="own" select="$owner/variables/variable[@name = $field] or $owner/parent::group/variables/variable[@name = $field] or $owner/timers/timer[@name = $field] or $field = 'heading' and ($owner | $owner/parent::group)/heading
         or contains(' x y width height velocity.x velocity.y @scene ', concat(' ', $field, ' '))" />
     <xsl:choose>
+      <xsl:when test="$field = 'speed' and $owner and not($owner[ancestor-or-self::*[count(. | $numbered-speed) = count($numbered-speed)]])">speedOf(<xsl:apply-templates select="$owner" mode="called" />)</xsl:when>
       <xsl:when test="/game/variables/variable[@name = $text]"><xsl:apply-templates select="/game/variables/variable[@name = $text]" mode="called" /></xsl:when>
       <!-- a scene's own number -->
       <xsl:when test="$scenes/variables/variable[@name = $text]"><xsl:value-of select="concat($scene-one, '.')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="$text" /></xsl:call-template></xsl:when>
@@ -99,6 +100,7 @@
 
   <!-- The page's own small functions these need. -->
   <xsl:template name="value-functions">
+    <xsl:call-template name="speed-function" />
     <xsl:if test="$chances">
       <xsl:if test="$demo"><xsl:call-template name="seeded" /></xsl:if>
       <xsl:text>&#10;// A number drawn at random between two.&#10;</xsl:text>
@@ -119,7 +121,7 @@ function between(low, high) {
         </xsl:otherwise>
       </xsl:choose>
     </xsl:if>
-    <xsl:if test="//sine | //cosine | //deflect | $kinds[heading]//fire | $drawn/heading">
+    <xsl:if test="//sine | //cosine | //deflect | $kinds[heading]//fire | $drawn/heading or //thrust or $lined[ancestor::*/heading]">
       <xsl:text>
 // Of an angle in degrees.
 function sine(degrees) {

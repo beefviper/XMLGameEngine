@@ -1,0 +1,88 @@
+<!-- skiff.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!--
+  Skiff: the words of Tank Duel and Putt Park put together another way, in one
+  state. A skiff drawn with lines turns and is pushed the way it points, or to
+  either side whichever way that is, while a current draws it down the whole
+  time. It comes off a slanted reef with half its speed. A pair of vanes turn
+  together by one key, and a buoy is rammed as a thing with weight.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+  <window name="Skiff">
+    <width>400</width>
+    <height>300</height>
+  </window>
+  <variables>
+    <variable name="current">20</variable>
+  </variables>
+  <states>
+    <state name="sea">
+      <objects>
+        <object name="log"><variables><variable name="scrapes">0</variable></variables></object>
+        <object name="reef" class="reef">
+          <sprite>
+            <line><from><x>0</x><y>100</y></from><to><x>100</x><y>0</y></to><color>grey</color><thickness>6</thickness></line>
+          </sprite>
+          <position><x>250</x><y>150</y></position>
+          <collisions><type>pixel</type></collisions>
+        </object>
+        <group name="vanes">
+          <sprite>
+            <line><from><x>0</x><y>0</y></from><to><x>30</x><y>0</y></to></line>
+          </sprite>
+          <heading>0</heading>
+          <actions>
+            <action name="swing"><turn direction="counterclockwise">60</turn></action>
+          </actions>
+          <member name="near"><position><x>20</x><y>20</y></position></member>
+          <member name="far"><position><x>90</x><y>20</y></position></member>
+        </group>
+        <object name="buoy" class="buoy">
+          <sprite><circle><radius>8</radius><color>red</color></circle></sprite>
+          <position><x>300</x><y>40</y></position>
+          <mass>1</mass>
+          <collisions />
+        </object>
+        <object name="skiff">
+          <sprite><drawing from="hull" /></sprite>
+          <position><x>100</x><y>100</y></position>
+          <acceleration><x>0</x><y>current</y></acceleration>
+          <heading>0</heading>
+          <mass>3</mass>
+          <collisions>
+            <type>pixel</type>
+            <collision class="reef"><bounce>0.5</bounce><inc variable="log.scrapes" /></collision>
+            <collision class="buoy"><knock /></collision>
+            <collision edge="all"><bounce>0.5</bounce></collision>
+          </collisions>
+          <actions>
+            <action name="row"><thrust>120</thrust></action>
+            <action name="driftleft"><thrust direction="left">50</thrust></action>
+            <action name="driftright"><thrust direction="right">50</thrust></action>
+            <action name="port"><turn direction="counterclockwise">90</turn></action>
+            <action name="starboard"><turn direction="clockwise">90</turn></action>
+          </actions>
+        </object>
+      </objects>
+      <inputs>
+        <input button="up"><trigger object="skiff" action="row" /></input>
+        <input button="a"><trigger object="skiff" action="driftleft" /></input>
+        <input button="d"><trigger object="skiff" action="driftright" /></input>
+        <input button="left"><trigger object="skiff" action="port" /></input>
+        <input button="right"><trigger object="skiff" action="starboard" /></input>
+        <input button="v"><trigger object="vanes" action="swing" /></input>
+      </inputs>
+    </state>
+  </states>
+  <pictures>
+    <drawing name="hull">
+      <line><from><x>10</x><y>0</y></from><to><x>18</x><y>24</y></to><color>white</color><thickness>2</thickness></line>
+      <line><from><x>18</x><y>24</y></from><to><x>2</x><y>24</y></to><color>white</color><thickness>2</thickness></line>
+      <line><from><x>2</x><y>24</y></from><to><x>10</x><y>0</y></to><color>white</color><thickness>2</thickness></line>
+    </drawing>
+  </pictures>
+</game>

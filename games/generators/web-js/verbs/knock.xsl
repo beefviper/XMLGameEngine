@@ -11,11 +11,8 @@
   <xsl:template match="object/mass | group/mass" mode="knows" />
   <xsl:template match="collision[not(@edge)]/knock" mode="knows">
     <xsl:variable name="met" select="$movable[not(current()/../@class) or ancestor-or-self::*[@class][1]/@class = current()/../@class][not(current()/../@object) or (ancestor-or-self::* | member)/@name = current()/../@object][collisions]" />
-    <xsl:choose>
-      <!-- it would go through that, to what lies on the other side of it -->
-      <xsl:when test="$met[not(mass)]">into a thing with no mass</xsl:when>
-      <xsl:when test="($met | ancestor::*[self::object or self::group][1])[collisions/type = 'pixel']">off what is drawn</xsl:when>
-    </xsl:choose>
+    <!-- it would go through that, to what lies on the other side of it -->
+    <xsl:if test="$met[not(mass)]">into a thing with no mass</xsl:if>
   </xsl:template>
 
   <xsl:template match="knock" mode="do">
@@ -31,7 +28,7 @@
 // carry by their masses, and across it each keeps its own. One with no mass is as
 // heavy as can be. `bounciness` is from 0, on together, to 1, off at full speed.
 function knock(thing, other, side, bounciness = 1) {
-  const way = wayApart(thing, other, side);
+  const way = </xsl:text><xsl:value-of select="$way-off" /><xsl:text>(thing, other, side);
   const ease = thing.mass ? 1 / thing.mass : 0;
   const otherEase = other.mass ? 1 / other.mass : 0;
   if (ease + otherEase === 0) return;

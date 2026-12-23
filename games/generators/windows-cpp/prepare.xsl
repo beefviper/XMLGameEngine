@@ -65,50 +65,6 @@
   <xsl:template match="@* | node()" mode="alike">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="alike" /></xsl:copy>
   </xsl:template>
-  <!-- What is drawn with lines is a picture like those in rows, <bitmap><line>...</line></bitmap>:
-       as big as they reach, and with a heading, as the square they turn in. -->
-  <xsl:template match="objects//drawing[@from] | pictures/drawing[line]" mode="animated">
-    <bitmap><xsl:copy-of select="@* | node()" /></bitmap>
-  </xsl:template>
-  <xsl:template match="objects//sprite[line]" mode="animated">
-    <sprite><xsl:copy-of select="@*" /><bitmap><xsl:copy-of select="node()" /></bitmap></sprite>
-  </xsl:template>
-  <xsl:template match="bitmap[line or /game/pictures/bitmap[line]/@name = @from]" mode="size" priority="1">
-    <xsl:variable name="lines" select="line | /game/pictures/bitmap[@name = current()/@from]/line" />
-    <xsl:variable name="thick"><xsl:call-template name="thickest"><xsl:with-param name="lines" select="$lines" /></xsl:call-template></xsl:variable>
-    <xsl:variable name="ends">
-      <xsl:for-each select="$lines/from | $lines/to"><xsl:variable name="its" select="sum(../thickness) + not(../thickness)" /><end x="{x}" y="{y}" right="{round(x) + $its}" bottom="{round(y) + $its}" /></xsl:for-each>
-    </xsl:variable>
-    <xsl:variable name="end" select="exsl:node-set($ends)/end" />
-    <xsl:choose>
-      <xsl:when test="parent::sprite/../heading">
-        <xsl:variable name="across"><xsl:call-template name="outermost"><xsl:with-param name="numbers" select="$end/@x" /></xsl:call-template></xsl:variable>
-        <xsl:variable name="down"><xsl:call-template name="outermost"><xsl:with-param name="numbers" select="$end/@y" /></xsl:call-template></xsl:variable>
-        <xsl:variable name="reaches"><xsl:for-each select="$end"><reach square="{(@x - $across) * (@x - $across) + (@y - $down) * (@y - $down)}" /></xsl:for-each></xsl:variable>
-        <xsl:variable name="far"><xsl:for-each select="exsl:node-set($reaches)/reach"><xsl:sort select="@square" data-type="number" order="descending" /><xsl:if test="position() = 1"><xsl:value-of select="@square" /></xsl:if></xsl:for-each></xsl:variable>
-        <xsl:variable name="reach"><xsl:call-template name="root-above"><xsl:with-param name="square" select="$far" /><xsl:with-param name="from" select="0" /></xsl:call-template></xsl:variable>
-        <width><xsl:value-of select="2 * ($reach + $thick) + 1" /></width><height><xsl:value-of select="2 * ($reach + $thick) + 1" /></height>
-      </xsl:when>
-      <xsl:otherwise>
-        <width><xsl:for-each select="$end"><xsl:sort select="@right" data-type="number" order="descending" /><xsl:if test="position() = 1"><xsl:value-of select="@right" /></xsl:if></xsl:for-each></width>
-        <height><xsl:for-each select="$end"><xsl:sort select="@bottom" data-type="number" order="descending" /><xsl:if test="position() = 1"><xsl:value-of select="@bottom" /></xsl:if></xsl:for-each></height>
-      </xsl:otherwise>
-    </xsl:choose>
-  </xsl:template>
-  <xsl:template name="thickest">
-    <xsl:param name="lines" />
-    <xsl:for-each select="$lines"><xsl:sort select="sum(thickness) + not(thickness)" data-type="number" order="descending" /><xsl:if test="position() = 1"><xsl:value-of select="sum(thickness) + not(thickness)" /></xsl:if></xsl:for-each>
-  </xsl:template>
-  <!-- halfway between the least and the most of them -->
-  <xsl:template name="outermost">
-    <xsl:param name="numbers" />
-    <xsl:variable name="ends"><xsl:for-each select="$numbers"><xsl:sort select="." data-type="number" /><xsl:if test="position() = 1 or position() = last()"><end><xsl:value-of select="." /></end></xsl:if></xsl:for-each></xsl:variable>
-    <xsl:value-of select="sum(exsl:node-set($ends)/end) div 2" />
-  </xsl:template>
-  <!-- the square is worked out of the lines, not of how big it is unturned -->
-  <xsl:template match="objects//bitmap[line or @from = /game/pictures/bitmap[line]/@name]" mode="sized" priority="1">
-    <bitmap><xsl:copy-of select="@* | *[not(self::width or self::height)]" /><xsl:apply-templates select="." mode="size" /></bitmap>
-  </xsl:template>
 
   <xsl:key name="named" match="@object | @into | @from" use="." />
   <xsl:key name="named" match="@variable[contains(., '.')] | *[not(*)][contains(., '.')]" use="substring-before(normalize-space(.), '.')" />

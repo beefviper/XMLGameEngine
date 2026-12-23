@@ -38,6 +38,7 @@
   <xsl:include href="copies.xsl" />
   <xsl:include href="demo.xsl" />
   <xsl:include href="drag.xsl" />
+  <xsl:include href="driving.xsl" />
   <xsl:include href="pictures.xsl" />
   <xsl:include href="scenes.xsl" />
   <xsl:include href="seats.xsl" />

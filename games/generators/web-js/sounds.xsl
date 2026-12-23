@@ -17,7 +17,7 @@
       | sound/attack | sound/decay | sound/sustain | sound/release | sound/curved | part/attack | part/decay | part/sustain | part/release | part/curved" mode="knows" />
   <xsl:template match="collision/play | action/play | input/play | condition/play | timer/play | then/play | play/@sound | otherwise/play" mode="knows">
     <!-- by a key it goes round only while that is held -->
-    <xsl:if test="$sounds[@name = current()/@sound]/loop and (parent::input or parent::action/@name = //input/trigger/@action)">of a sound that goes round while a key is held</xsl:if>
+    <xsl:if test="$sounds[@name = current()/@sound]/loop and (parent::input or parent::action/@name = //input/trigger/@action and parent::action[*[not(self::turn or self::thrust or self::play[@sound = $sounds[loop]/@name])]])">of a sound that goes round while a key is held</xsl:if>
   </xsl:template>
   <xsl:template match="collision/silence | action/silence | input/silence | condition/silence | timer/silence | then/silence | silence/@sound | otherwise/silence" mode="knows" />
   <xsl:template match="state/music | music/@sound" mode="knows" />
@@ -27,7 +27,7 @@
   <xsl:variable name="hisses" select="boolean($sounds//@wave[. = 'noise'])" />
   <xsl:variable name="music" select="$states/music" />
   <xsl:variable name="loops" select="$sounds[loop][@name = //play/@sound or @name = $music/@sound]" />
-  <xsl:variable name="played-loops" select="$loops[@name = //play/@sound]" />
+  <xsl:variable name="played-loops" select="$loops[@name = //play[count(. | $hummed) != count($hummed)]/@sound]" />
   <xsl:variable name="shaped" select="$sounds//*[self::attack or self::decay or self::release]" />
 
   <xsl:template match="play" mode="do">
@@ -99,6 +99,10 @@ addEventListener('keydown', () => { speakers ??= new AudioContext(); });
 const looping = new Set();
 </xsl:text>
       </xsl:if>
+      <xsl:if test="$hummed"><xsl:text>
+// The sounds that go round while a key is down: those of this frame.
+const humming = new Set();
+</xsl:text></xsl:if>
       <xsl:text>
 // Plays a sound from its start</xsl:text><xsl:if test="$played-loops">, or round and round from the next frame on</xsl:if><xsl:text>.
 function playSound(name</xsl:text><xsl:if test="$sounds/pan/follow">, thing</xsl:if><xsl:text>) {
@@ -147,7 +151,9 @@ function loopSounds() {
     if (!sound.loop) continue;
     if (</xsl:text>
         <xsl:if test="$played-loops">!looping.has(name)</xsl:if>
-        <xsl:if test="$played-loops and $music"> &amp;&amp; </xsl:if>
+        <xsl:if test="$played-loops and $hummed"> &amp;&amp; </xsl:if>
+        <xsl:if test="$hummed">!humming.has(name)</xsl:if>
+        <xsl:if test="($played-loops or $hummed) and $music"> &amp;&amp; </xsl:if>
         <xsl:if test="$music">name !== music</xsl:if>
         <xsl:text>) {
       stopNotes(sound);
