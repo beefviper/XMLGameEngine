@@ -7,8 +7,8 @@
 <!-- The game said more plainly before it is written: the same game, with what a
      thing takes from around it written out where it is.
 
-     - What takes a piece has all of it (pieces.xsl), and what every scene has is
-       written once (scenes.xsl).
+     - What takes a piece has all of it (pieces.xsl), a state made from another all
+       of that (states.xsl), and what every scene has is written once (scenes.xsl).
      - What stands on the tiles of a map stands beside it (tiles.xsl).
      - An animation is a look (animations.xsl), and a piece only ever spawned or
        fired a group of copies (copies.xsl).
@@ -37,12 +37,14 @@
   <xsl:include href="lines.xsl" />
   <xsl:include href="pieces.xsl" />
   <xsl:include href="scenes.xsl" />
+  <xsl:include href="states.xsl" />
   <xsl:include href="tiles.xsl" />
 
   <!-- The pieces and the scenes first. Then the sizes of the pictures, for places
        are worked out from them, and again of what was put together since. -->
   <xsl:template match="/">
-    <xsl:variable name="whole"><xsl:apply-templates select="node()" mode="pieces" /></xsl:variable>
+    <xsl:variable name="stated"><xsl:apply-templates select="node()" mode="states" /></xsl:variable>
+    <xsl:variable name="whole"><xsl:apply-templates select="exsl:node-set($stated)/node()" mode="pieces" /></xsl:variable>
     <xsl:variable name="animated"><xsl:apply-templates select="exsl:node-set($whole)/node()" mode="animated" /></xsl:variable>
     <xsl:variable name="laid"><xsl:apply-templates select="exsl:node-set($animated)/node()" mode="laid" /></xsl:variable>
     <xsl:variable name="scened"><xsl:apply-templates select="exsl:node-set($laid)/node()" mode="together" /></xsl:variable>

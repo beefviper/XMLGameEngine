@@ -443,6 +443,7 @@ set(web_js_games
 	games/descriptions/tankduel
 	games/descriptions/threekeys
 	games/descriptions/touchdown
+	games/descriptions/tumblers
 	games/descriptions/vinerun
 	games/descriptions/volley
 	games/descriptions/volley_min

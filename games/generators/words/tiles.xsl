@@ -18,7 +18,9 @@
 
      Mode "laid", before the scenes are put together (prepare.xsl). -->
 <xsl:stylesheet version="1.0"
-    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:exsl="http://exslt.org/common"
+    exclude-result-prefixes="exsl">
 
   <xsl:template match="@* | node()" mode="laid">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="laid" /></xsl:copy>
@@ -64,6 +66,21 @@
   </xsl:template>
   <xsl:template match="spawn/@object[. = //map[cells]/group[not(group[2] or @char)]/group[not(@* [name() != 'name'] or *[not(self::variables)])]/@name]" mode="laid">
     <xsl:attribute name="object"><xsl:value-of select="//map[cells]/group[group/@name = current()]/@name" /></xsl:attribute>
+  </xsl:template>
+
+  <!-- In one that starts empty, groups in a group that each only look another way are
+       the looks of one group: number="yes", for the number of its look is told as one
+       is made. -->
+  <xsl:template match="map[cells][not(row)]/group[group[2]][not(group[not(@name and sprite) or sprite[2] or sprite/@name or *[not(self::sprite)] or @*[not(name() = 'name' or name() = 'char')]])]" mode="laid">
+    <xsl:variable name="outer" select="." />
+    <group number="yes">
+      <xsl:copy-of select="@*[not(name() = 'char')]" />
+      <xsl:for-each select="group">
+        <xsl:variable name="look"><xsl:call-template name="sprites"><xsl:with-param name="outer" select="$outer" /></xsl:call-template></xsl:variable>
+        <sprite name="{@name}"><xsl:copy-of select="exsl:node-set($look)/sprite/*" /></sprite>
+      </xsl:for-each>
+      <xsl:copy-of select="*[not(self::group or self::sprite)]" />
+    </group>
   </xsl:template>
 
   <!-- One of a map that no row has, only ever made while the game runs, is a group. -->

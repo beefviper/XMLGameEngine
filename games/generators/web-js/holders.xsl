@@ -16,9 +16,7 @@
 
   <xsl:template match="object/holds" mode="knows"><xsl:if test="../sprite">of what is seen</xsl:if></xsl:template>
   <xsl:template match="holds/@class" mode="knows" />
-  <xsl:template match="group[columns or rows]/columns/@name | group[columns or rows]/rows/@name" mode="knows">
-    <xsl:if test="not(../../@class = //holds/@class)">of what nothing holds</xsl:if>
-  </xsl:template>
+  <xsl:template match="group[columns or rows]/columns/@name | group[columns or rows]/rows/@name" mode="knows" />
 
   <!-- One of a pack: its numbers, and the row and the column it is of by the names
        they are given. -->

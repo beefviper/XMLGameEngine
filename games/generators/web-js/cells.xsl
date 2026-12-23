@@ -16,8 +16,7 @@
   <xsl:template match="map[cells]/columns[string(number(.)) = 'NaN' or number(.) &gt; 40] | map[cells]/rows[string(number(.)) = 'NaN']" mode="knows" priority="2">worked out</xsl:template>
   <xsl:template match="map/position//centered" mode="knows" priority="2">of a map</xsl:template>
   <xsl:template match="map/row[string-length() != string-length(../row[1])]" mode="knows" priority="2">of another length than the first</xsl:template>
-  <xsl:template match="map/@name[. = //objects//*[self::object or self::group or self::member]/@name]" mode="knows" priority="2">that an object has already</xsl:template>
-  <xsl:template match="map/object | map/group | map/*/@char" mode="knows" />
+  <xsl:template match="map/object | map/group | map/*/@char | map/group/@number" mode="knows" />
   <xsl:template match="map/object[not(@char)]" mode="knows" priority="2">that stands in no cell</xsl:template>
   <xsl:template match="map/*/position | map/*/velocity | map/group/member | map/group/columns | map/group/rows | map/group/padding | map/object/sprite/text" mode="knows" priority="4">in a map's cells</xsl:template>
   <!-- each is told of its map, its cell and how it goes -->
@@ -39,7 +38,7 @@
     <xsl:apply-templates select="." mode="maker-name" />
     <!-- words that tell of the one they are of name it -->
     <xsl:variable name="thing"><xsl:choose><xsl:when test="sprite/text"><xsl:apply-templates select="." mode="one" /></xsl:when><xsl:otherwise>thing</xsl:otherwise></xsl:choose></xsl:variable>
-    <xsl:value-of select="concat('() {&#10;  const ', $thing, ' = {&#10;')" />
+    <xsl:value-of select="concat('(', substring('number', 1, 6 * boolean(@number)), ') {&#10;  const ', $thing, ' = {&#10;')" />
     <xsl:apply-templates select="." mode="fields"><xsl:with-param name="indent" select="'    '" /></xsl:apply-templates>
     <xsl:if test="sprite/text or count(. | $resized) = count($resized)"><xsl:value-of select="concat('    place() { putInCell(', $thing, ', ', $thing, '.map, ', $thing, '.column, ', $thing, '.row); },&#10;')" /></xsl:if>
     <xsl:value-of select="concat('  };&#10;  ', $list, '.push(', $thing, ');&#10;  return ', $thing, ';&#10;}&#10;')" />
@@ -65,9 +64,12 @@
   <xsl:template match="map" mode="record">
     <xsl:variable name="it"><xsl:apply-templates select="." mode="called" /></xsl:variable>
     <xsl:text>&#10;</xsl:text>
-    <xsl:if test="generate-id() = generate-id($maps[1])"><xsl:text>// A map drawn by its rows, a letter a cell: what each letter stands for, and
+    <xsl:if test="generate-id() = generate-id($maps[1])"><xsl:choose>
+      <xsl:when test="*/@char"><xsl:text>// A map drawn by its rows, a letter a cell: what each letter stands for, and
 // the lists of what is in it.
-</xsl:text></xsl:if>
+</xsl:text></xsl:when>
+      <xsl:otherwise><xsl:text>// A map: its cells and the lists of what is in them.&#10;</xsl:text></xsl:otherwise>
+    </xsl:choose></xsl:if>
     <xsl:text>const </xsl:text><xsl:value-of select="$it" /><xsl:text> = {
   x: </xsl:text><xsl:apply-templates select="position/x" mode="value" /><xsl:if test="not(position/x)">0</xsl:if>
     <xsl:text>, y: </xsl:text><xsl:apply-templates select="position/y" mode="value" /><xsl:if test="not(position/y)">0</xsl:if>

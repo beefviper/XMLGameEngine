@@ -61,6 +61,10 @@
   <xsl:template match="object | group | member | map" mode="called">
     <xsl:call-template name="object-name"><xsl:with-param name="words" select="@name" /></xsl:call-template>
   </xsl:template>
+  <!-- a map named as something in it is: answersMap -->
+  <xsl:template match="map[@name = //objects//*[self::object or self::group or self::member]/@name]" mode="called" priority="2">
+    <xsl:call-template name="object-name"><xsl:with-param name="words" select="concat(@name, ' map')" /></xsl:call-template>
+  </xsl:template>
   <!-- a group in a group, called by a color, says whose it is too: goldWall -->
   <xsl:template match="group/group[key('color', @name)]" mode="called">
     <xsl:call-template name="object-name"><xsl:with-param name="words" select="concat(@name, ' ', ../@name)" /></xsl:call-template>

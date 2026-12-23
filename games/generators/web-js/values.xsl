@@ -26,8 +26,15 @@
         or contains(' x y width height velocity.x velocity.y @scene ', concat(' ', $field, ' '))" />
     <!-- grouper.2.y: of the second of a group -->
     <xsl:variable name="number" select="number(substring-before($field, '.'))" />
+    <!-- dials.3.1.hue: of the third column and the first row -->
+    <xsl:variable name="cell" select="$kinds/self::group[columns or rows][@name = substring-before($text, '.')]" />
+    <xsl:variable name="row" select="number(substring-before(substring-after($field, '.'), '.'))" />
     <xsl:variable name="group" select="$kinds/self::group[@name = substring-before($text, '.')][$number &gt;= 1]" />
     <xsl:choose>
+      <xsl:when test="$cell and $row &gt;= 1 and not(ancestor::variables)">
+        <xsl:apply-templates select="$cell" mode="called" /><xsl:value-of select="concat('[', ($row - 1) * sum($cell/columns) + $number - 1 + ($row - 1) * not($cell/columns), ']')" />
+        <xsl:call-template name="field-of"><xsl:with-param name="name" select="substring-after(substring-after($field, '.'), '.')" /></xsl:call-template>
+      </xsl:when>
       <xsl:when test="$group and not(ancestor::variables)">
         <xsl:choose>
           <xsl:when test="$group/member[$number]/@name"><xsl:apply-templates select="$group/member[$number]" mode="called" /></xsl:when>
@@ -86,7 +93,21 @@
     <xsl:call-template name="field-name"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template>
   </xsl:template>
 
-  <xsl:template match="sign | sine | cosine" mode="knows" />
+  <xsl:template match="sign | sine | cosine | floor | ceiling | absolute | squareroot" mode="knows" />
+  <xsl:template match="floor" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.floor(', $of, ')')" /></xsl:template>
+  <xsl:template match="ceiling" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.ceil(', $of, ')')" /></xsl:template>
+  <xsl:template match="absolute" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.abs(', $of, ')')" /></xsl:template>
+  <xsl:template match="squareroot" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.sqrt(', $of, ')')" /></xsl:template>
+  <!-- what is left of one when the other is taken from it as often as can be -->
+  <xsl:template match="remainder | remainder/value" mode="knows" />
+  <xsl:template match="remainder" mode="operation">
+    <xsl:param name="self" select="/.." />
+    <xsl:param name="wrap" select="0" />
+    <xsl:call-template name="chain">
+      <xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="$wrap" />
+      <xsl:with-param name="sign" select="' % '" /><xsl:with-param name="binds" select="3" /><xsl:with-param name="rest" select="4" />
+    </xsl:call-template>
+  </xsl:template>
   <xsl:template match="sign" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.sign(', $of, ')')" /></xsl:template>
   <xsl:template match="sine | cosine" mode="function"><xsl:param name="of" /><xsl:value-of select="concat(name(), '(', $of, ')')" /></xsl:template>
 

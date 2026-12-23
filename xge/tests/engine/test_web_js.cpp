@@ -95,6 +95,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "tankduel", "Tank Duel", "if (down.forward) thrust(tank, drive);" },
 		{ "threekeys", "Three Keys", "putAway(room.things);" },
 		{ "touchdown", "Touchdown", "function burn(thing, fuel, seconds) {" },
+		{ "tumblers", "Tumblers", "status.right = matches(dials, setting, 'hue');" },
 		{ "vinerun", "Vine Run", "function climb(thing, speed, seconds)" },
 		{ "wicket", "Wicket", "hunt(fox, rabbit, status.pace, { ahead: 1 });" } }));
 	INFO(game);

@@ -170,6 +170,7 @@ set(data_generators
 	"games/generators/web-js/verbs/knock.xsl"
 	"games/generators/web-js/verbs/jump.xsl"
 	"games/generators/web-js/verbs/land.xsl"
+	"games/generators/web-js/verbs/match.xsl"
 	"games/generators/web-js/verbs/move.xsl"
 	"games/generators/web-js/verbs/push.xsl"
 	"games/generators/web-js/verbs/reset.xsl"
@@ -274,6 +275,7 @@ set(data_generators
 	"games/generators/words/pitches.xsl"
 	"games/generators/words/prepare.xsl"
 	"games/generators/words/scenes.xsl"
+	"games/generators/words/states.xsl"
 	"games/generators/words/tiles.xsl"
 	"games/generators/words/values.xsl")
 

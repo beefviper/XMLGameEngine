@@ -80,6 +80,7 @@
   <xsl:include href="verbs/knock.xsl" />
   <xsl:include href="verbs/jump.xsl" />
   <xsl:include href="verbs/land.xsl" />
+  <xsl:include href="verbs/match.xsl" />
   <xsl:include href="verbs/move.xsl" />
   <xsl:include href="verbs/push.xsl" />
   <xsl:include href="verbs/reset.xsl" />

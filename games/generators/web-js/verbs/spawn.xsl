@@ -68,8 +68,11 @@
     <xsl:variable name="group" select="$maps/group[@name = current()/@object]" />
     <xsl:text>spawnAt(</xsl:text><xsl:apply-templates select="$group" mode="maker-name" /><xsl:text>, </xsl:text>
     <xsl:apply-templates select="$group/.." mode="called" />
-    <xsl:for-each select="column | row"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:for-each><xsl:text>)</xsl:text>
+    <xsl:apply-templates select="column" mode="told" /><xsl:apply-templates select="row" mode="told" /><xsl:apply-templates select="member" mode="told" /><xsl:text>)</xsl:text>
   </xsl:template>
+  <xsl:template match="spawn/*" mode="told"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:template>
+  <!-- which of its looks one has, by its number -->
+  <xsl:template match="spawn[column]/member" mode="knows"><xsl:if test="not($maps/group[@name = current()/../@object]/@number)">of a group of one kind</xsl:if></xsl:template>
   <xsl:template match="spawn[column]" mode="do" priority="3"><xsl:param name="it" /><xsl:apply-templates select="." mode="asked"><xsl:with-param name="it" select="$it" /></xsl:apply-templates><xsl:text>;</xsl:text></xsl:template>
 
   <xsl:template match="spawn" mode="do">
@@ -105,14 +108,15 @@ function spawn(</xsl:text><xsl:choose><xsl:when test="$worded">make, thing, told
 
   <xsl:template match="spawn" mode="function-of">
     <xsl:if test="//spawn/column"><xsl:text>
-// Makes one more, in a cell of a map if there is nothing in it.
-function spawnAt(make, map, column, row) {
+// Makes one more, in a cell of a map if there is nothing in it</xsl:text><xsl:if test="//spawn[column]/member">, with the look of
+// that number</xsl:if><xsl:text>.
+function spawnAt(make, map, column, row</xsl:text><xsl:if test="//spawn[column]/member">, number</xsl:if><xsl:text>) {
   if (!map.rows[row - 1]?.[column - 1] || inCell(map, column, row)) return false;
-  putInCell(make(), map, column, row);
+  putInCell(make(</xsl:text><xsl:if test="//spawn[column]/member">number</xsl:if><xsl:text>), map, column, row);
   return true;
 }
 </xsl:text></xsl:if>
-    <xsl:text>
+    <xsl:if test="//spawn/free"><xsl:text>
 // Makes one more, in a free cell of a map. A full map gets no more.
 function spawn(make, map) {
   const free = freeCells(map);
@@ -120,6 +124,6 @@ function spawn(make, map) {
   putInCell(make(), map, ...free[Math.floor(between(0, free.length))]);
 </xsl:text><xsl:if test="//spawn[free][following-sibling::*]"><xsl:text>  return true;
 </xsl:text></xsl:if><xsl:text>}
-</xsl:text>
+</xsl:text></xsl:if>
   </xsl:template>
 </xsl:stylesheet>

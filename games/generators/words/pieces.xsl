@@ -184,7 +184,7 @@
   <xsl:template name="changed-inside">
     <xsl:param name="list" />
     <xsl:param name="own" />
-    <xsl:variable name="parts" select="$own[not(@from)][@name = $list//*[self::group or self::member]/@name]" />
+    <xsl:variable name="parts" select="$own[not(@from)][@name = $list//*[self::group or self::member][not(@name = ancestor::*[last()]/@name)]/@name]" /><!-- a map may hold a group named as it is -->
     <xsl:apply-templates select="$list[not(@name = $parts/@name)]" mode="inside"><xsl:with-param name="parts" select="$parts" /></xsl:apply-templates>
   </xsl:template>
   <xsl:template match="*" mode="inside">
