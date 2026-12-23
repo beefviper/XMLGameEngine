@@ -19,22 +19,34 @@ namespace xge
 	{
 		// The audio library asked for, or silence if it will not start (no
 		// sound device, say): a game is still worth playing without sound.
-		std::unique_ptr<Audio> makeAudioOrSilence(AudioBackend backend)
+		std::unique_ptr<Audio> makeAudioOrSilence(Game& game, AudioBackend backend)
 		{
+			StepClock clock(game.loadSteps());
+			std::unique_ptr<Audio> made;
 			try
 			{
-				return AudioFactory::create(backend);
+				made = AudioFactory::create(backend);
 			}
 			catch (const std::exception& error)
 			{
 				std::cerr << "warning: no sound: " << error.what() << '\n';
-				return std::make_unique<NullAudio>();
+				made = std::make_unique<NullAudio>();
 			}
+			clock.done("start the sound");
+			return made;
+		}
+
+		std::unique_ptr<Window> makeWindow(Game& game, WindowBackend backend)
+		{
+			StepClock clock(game.loadSteps());
+			std::unique_ptr<Window> made = WindowFactory::create(game.getWindowDesc(), backend);
+			clock.done("open the window");
+			return made;
 		}
 	}
 
 	Engine::Engine(Game& gameToRun, WindowBackend backend, AudioBackend audioBackend) :
-		Engine(gameToRun, WindowFactory::create(gameToRun.getWindowDesc(), backend), makeAudioOrSilence(audioBackend))
+		Engine(gameToRun, makeWindow(gameToRun, backend), makeAudioOrSilence(gameToRun, audioBackend))
 	{
 	}
 }

@@ -1,6 +1,6 @@
 # Plan
 
-What is next, and nothing else. This is the only list of work in the repository: the design files say why, and point here for what is open. The ordered tasks come first, each written to be picked up cold: what to do, why, which files, what "done" is, and how to check it. Under them is the backlog, which is not ordered and not decided.
+What is next, and nothing else. This is the only list of work in the repository: the design files say why, and point here for what is open. The ordered tasks come first, each written to be picked up cold: what to do, why, which files, what "done" is, and how to check it. Under them are [large pieces](#large-pieces) proposed for the author to pick from, and the backlog, which is not ordered and not decided.
 
 - **Working a task:** do its steps in order, one commit each, and tick the step's box in that commit. When every box is ticked, delete the task from this file and from [the order](#order-of-work). Anything it leaves open goes in [the backlog](#backlog).
 - **Why something was decided** is in [the design files](designs/00-designs.md), not here.
@@ -72,12 +72,90 @@ Taken out whole, kept in git. Each is restored by checking its files out of the 
 
 - **The four generators** (the author, 2026-12-20). `engine-cpp` (the engine copied in with the game as a tree of C++ data) and `web-asm` (the same built by Emscripten into one page) were not needed; `windows-cpp` and `web-js` wrote a game by its shape (W1). Commit `6a10508` holds them, renamed, under `games/generators/deprecated/`: `windows-engine`, `web-asm`, `windows-cpp-shape` and `web-js-shape`, with their tests (`xge/tests/generated/`, `xge/tests/written/`, `test_generate.cpp`), `xgetest-generated` and `ctest --test-dir build/generated` (`scripts/cmake/tests.cmake`, `build_generated.cmake`), the page's window and sound (`window/web`, `audio/web`) and the game as C++ data (`xml/tree`). `git checkout 6a10508 -- <path>` brings a part back. `scripts/shell/windows/xgegen.bat`, which wrote every game out with one generator, was taken out after them; `bb516ea` still has it.
 
+## Large pieces
+
+Whole areas that nothing in this plan covered, found by reading the plan and the designs against the code. **Proposed, not chosen:** the author picks, and a piece picked is split into steps and moves up to [the tasks](#tasks). They are in the order suggested. None needs a camera, and only P4 and P5 add words to the language.
+
+| Piece | What it gives | Size | Suggested |
+|---|---|---|---|
+| [P1](#p1-a-games-tests-written-in-xml) | A game's tests written in XML, not C++ | L | first: it can also check what W1 writes |
+| [P2](#p2-a-playtest-report) | The computer plays a game many times and reports what never happened | M | next |
+| [P3](#p3-a-game-in-its-own-folder-and-a-download) | A game with its own pictures in any folder, and programs to download | M | before 1.0 |
+| [P4](#p4-a-front-page-for-the-games) | A page to pick a game from | M | with P3 |
+| [P5](#p5-the-players-own-settings) | Keys, volume and flashing set by the player, for every game | M | before the words freeze |
+| [P6](#p6-drawing-and-placing-in-xgegui) | Pictures, maps and places edited by hand in `xgegui` | L, in steps | after 1.0 |
+| [P7](#p7-stop-and-go-on-later) | A game closed and gone on with later; the base for rewind | L | after 1.0 |
+
+### P1. A game's tests written in XML
+
+- **Why.** A game is one XML file, but what it should do is written in C++: 640 test cases, some 19,800 lines, in `xge/tests/games/`. Someone who writes a game without C++ cannot test it, and those tests hold only for this engine. "Press 1, wait two seconds, the score is 0 and a ball is moving" is a description too, and could hold for a game written out as well ([W1](#w1-writing-out-by-the-words)).
+- **There already:** a `<demo>` says seeds, keys and times; a `<condition>` says what to test; `--frames`, `--keys` and `--dump` play with no window.
+- **First step.** `games/checks/volley.xml` with a schema of its own, as the dump has, and `xgecli volley --test`, which plays it and names the line that did not hold. Tests of the engine itself stay in C++.
+- **Check:** Volley's C++ tests that only play the game are said again in XML, and a rule broken on purpose fails the right one.
+- **To settle:** a file beside the game (suggested: the game file stays the game) or part of it; how much of a condition's words a test may use; how a written-out program is driven.
+
+### P2. A playtest report
+
+- **Why.** The loader finds names that do not exist, but not a rule that can never happen, a scene nobody reaches, or a game its first player always wins. Today a person has to notice.
+- **There already:** the computer plays any game by looking ahead, and the board and card games by their own; a seed replays a game.
+- **First step.** `xgecli <game> --playtest 20` plays seeds 1 to 20 and prints how many games ended, how long they took, the scores, who won by seat, and each rule, condition, state, scene and look that never came up, with its line and, for a failure, the seed.
+- **Check:** a game with a rule nothing can set off is told so; the 80 games are run once and what is found is fixed or written down.
+- **Limits.** Looking ahead is slow (a demo's thirty seconds takes minutes in a Debug build), so this is a tool run by hand, not part of `ctest`. "Never happened in 20 games" is a hint, not proof.
+
+### P3. A game in its own folder, and a download
+
+- **Why.** Two things stop anyone but a builder of this repository.
+  - A game's pictures and sounds are found from the games folder, which the programs make their working directory. A game kept in a folder of its own cannot have its own `assets/` beside it.
+  - [V7](#v7-the-release) ends in a tag, so playing means having CMake, a compiler and the libraries. Nothing makes a package, and the build puts no library's licence beside the programs.
+- **First step.** An asset is looked for beside the game first, then in the games folder; `saves/` stays where it is. Then a CMake target that zips `output/Release` with the games and every library's licence.
+- **Check:** a test plays a game with its own picture from a scratch folder; the author unzips the package on a Windows machine with no Visual Studio, and it plays.
+- **To settle:** Windows only at first (suggested); whether `xgegui` with Qt is in it; whether a game from a stranger may name files outside its folder.
+
+### P4. A front page for the games
+
+- **Why.** 80 games, and no way to look through them: `xgecli` wants a name and `xgegui` opens a file dialog. A game file says nothing of itself but its window's name, so [the shipped games](reference/games.md) keeps kinds and keys by hand.
+- **First step.** An `<about>` at the top of a game (kind, players, one sentence), optional so no older file breaks; then a page in `xgegui`, shown when no game is named, with each game's picture (drawn as `--picture` does), its line and its best score.
+- **Check:** every shipped game has one, held by a test, and the page opens any of them.
+- **To settle:** the words in `<about>`; whether the kinds are a fixed list; whether the table in the reference is then checked against the games.
+
+### P5. The player's own settings
+
+- **Why.** Nothing belongs to the player: no volume, no keys of their own, nothing for someone who cannot tell two colours apart or must not see flashing. A left-handed player, or one whose laptop has no Pause key, edits the game file.
+- **There already:** keys are only labels on actions, so one table over the bindings remaps every game with no game changed; colours are the engine's names, so they can be swapped in one place too.
+- **First step.** A settings file beside the programs with a volume and a button-for-button table, used by `xgecli` and `xgegui`. Then the language half: text on the screen names keys ("SPACE TO PLAY AGAIN"), so a text needs a way to say "the key for this action".
+- **Check:** a test plays Volley with other keys; a demo still plays with its own.
+- **To settle:** the word for a key in a text, which is why this comes before the words freeze; which colour sets.
+
+### P6. Drawing and placing in xgegui
+
+- **Why.** The File tab edits any value, but as text: a bitmap is rows of characters, a level is a map of characters, a place is two numbers. 57 of the 80 games hold bitmaps and 33 have a map.
+- **First step.** Selecting a `<bitmap>` in the File tab opens a grid to paint, its characters the inks, written back through `XmlText` so only those rows change. Then the same for a `<map>` with its pieces as the paint, then dragging an object on a paused game, then a button that plays a `<sound>`.
+- **Check:** paint, undo and save change only the rows painted, held by a test; the result plays.
+- **Limits.** Only a place written as two plain numbers can be dragged. One said by `<centered />`, an operation or a group's columns shows where it is said instead of being overwritten.
+
+### P7. Stop and go on later
+
+- **Why.** A long card or board game is lost when the window closes: a save holds numbers and looks, not places. Rewind ([backlog](#language-and-engine)) and starting a bug report from the moment it happened want the same thing, a whole game kept and put back.
+- **There already:** `Game::Snapshot` holds all a frame changes and puts it back exactly, but only in memory and made of the engine's own objects.
+- **First step.** A snapshot written as XML and read back by the same game (`xgecli --save` and `--load`), refused with a message when the game file has changed since. Then the programs offer to go on. Rewind keeps changes only, and is its own step.
+- **Check:** for every game: play, save, load, play on, and the dump is the same as without the save.
+- **To settle:** whether going on is the program's (suggested, no new word) or something a game says.
+
 ## Long term
 
 ### A camera and scrolling
 
 - **Version 2, on hold by the author's choice** ([ideas](designs/57-ideas.md)).
 - Positions, screen edges and collisions all assume the window is the world, so the design is worth writing before much more code leans on that.
+
+### Two machines
+
+- **Proposed, after 1.0.** Seats already split a game's keys by player, and a demo already writes a game as a seed and timed presses. A game played by turns needs only those presses sent, so board games are the start.
+- An action game cannot do the same: each machine plays steps of its own length and drifts apart, so one would have to play and the other show it. Cards need the hidden hands kept from the other machine.
+
+### Targets with limits
+
+- **Proposed, after [W1](#w1-writing-out-by-the-words)** ([ideas](designs/57-ideas.md#targets-and-capability-profiles-long-term)). A profile says what a machine can do (colours, objects at once, voices, size), and `xgecli` says what of a game would not fit, before anything is written for that machine.
 
 ## Backlog
 
@@ -106,7 +184,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 - **Cells** ([groups](designs/06-groups.md#cells)): gliding between cells.
 - **Board games** ([board-games](designs/26-board-games.md)): Backgammon's computer looking a roll deeper, and judging the cube beyond the race.
 - **Cards** ([cards](designs/27-cards.md)): `<picked>` and `<starts>` in more forms; a trick following any variable; named values in rows. Dropped by the author as other forms of a game, not missing rules: Blackjack's shoe; Hold'em with more players, side pots or no limit; Hearts' passing all at once; TriPeaks and Golf (new games, not rules).
-- **Rewind** (the author): play run backward a step at a time, beside `<undo />`. `<undo />` keeps a step for each press that changed the game (only the objects that changed, a few kilobytes a move); a rewind needs a step for every frame of an action game, so it wants a cheaper record (changes only, a ring of the last seconds) and a word for how far back.
+- **Rewind** (the author): play run backward a step at a time, beside `<undo />`. `<undo />` keeps a step for each press that changed the game (only the objects that changed, a few kilobytes a move); a rewind needs a step for every frame of an action game, so it wants a cheaper record (changes only, a ring of the last seconds) and a word for how far back. It shares its base with [P7](#p7-stop-and-go-on-later).
 - **Pictures** ([pictures](designs/30-pictures.md), [animation-and-looks](designs/31-animation-and-looks.md)): decals, a hole the shape of a bitmap, pixels turned with a picture for touching.
 - **Sound** ([sound](designs/33-sound.md)): silencing a state's music while current; the faint pulse where a loop meets its start.
 - **Verbs** ([verbs](designs/14-verbs.md)): a verb added in one place: its structs in its own header, one list building both variants and the table.
@@ -119,6 +197,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 
 ### Code
 
+- **Memory that only grows a little:** Ravine's turned bitmaps, kept a degree at a time (about 33 MB after half a minute); a window's textures of pictures the game has let go of; the objects as written, kept for as long as the game is.
 - **Controllers** (the author's idea): [seats](reference/input.md#seats) are built; a person or the computer plays each. Left: a demo driving the step itself (see Demos above).
 - **xgegui's File tab:** the Live tab's own editors could go once File covers them.
 - **xgegui's Qt window on Windows** (the author): slow and uneven on some games, docked more than popped out, while SFML2 and SDL2 play them smoothly. xgegui now shows step, draw and paint times under the frame rate: the author's Windows numbers say where it goes.
@@ -133,6 +212,7 @@ What only eyes, ears or MSVC can check. Whoever lands a change that needs one ad
 - **Cannon Hill and Putt Park:** a cannon sits still on its hill (it rests within a quarter pixel) and drops into a crater dug under it; the computer (title 1) lands near you in still air and misses by the wind; Putt Park's cup feels fair, a firm putt running across it.
 - **Klondike, Gin and Spades:** draw one shows one card and draw three three, U takes back a whole move, the automatic finish is easy to follow; a knock in Gin counts the cards laid off; a Spades computer that bids nil keeps out of tricks.
 - **Computer pacing:** Five Dice's computer (a 0.8 s beat between keys, 0.25 s down the card) and Hold'em's (0.9 s) feel like a person playing.
+- **What xgecli prints** in place of the whole game: the libraries, the loading steps, and the play once its window is closed, on MSVC and in the Windows console.
 - **F11 on each window library:** the whole screen and back, the game fitted with bars, the mouse still right, on SFML, SDL2, raylib, OpenGL, Vulkan, the four Direct3Ds (Win32's part written blind), and xgegui. Under Xvfb only SFML could be seen to change.
 - **Games new since mid December:** Belfry, Burrow, Corner Hop, Crosswise, Crownfall, Fenceline, Foxfold, Hailword, Homefold, Millward, Mowline, Ravine, Sapper, Short Order, Starleap, Sunwell, Tin Row, Tumblers and Wicket play well and read well; so do Three Keys' magpie and marsh, Quadfall's hold and landing mark, Bead Drop's chains and Swarm Dive's looping queens.
 - **xgegui:** the Help menu and About (every library's version, Copy Versions), the box for a value over several lines, the File tab's edit and reload, and the step, draw and paint times on the Qt window that plays unevenly.

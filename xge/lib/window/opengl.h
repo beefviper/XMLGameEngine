@@ -7,7 +7,6 @@
 
 #include "window/window.h"
 
-
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -64,7 +63,7 @@ namespace xge
 		std::vector<std::pair<KeyCode, bool>> pendingKeys;
 
 		Textures<unsigned int> textures{ *this };
-		std::unordered_map<std::string, CachedVisual> visuals;  // by object name
+		std::unordered_map<Name, CachedVisual> visuals;  // by object name
 
 		static void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
 

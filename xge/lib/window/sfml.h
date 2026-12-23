@@ -58,7 +58,7 @@ namespace xge
 		void fitView();
 		float fitNow{ 1.0f };  // window pixels to a game pixel, as fitView left it
 		Textures<sf::Texture> textures{ *this };
-		std::unordered_map<std::string, CachedVisual> visuals;  // by object name
+		std::unordered_map<Name, CachedVisual> visuals;  // by object name
 
 		static KeyCode sfmlKeyToKeyCode(sf::Keyboard::Key key) noexcept;
 

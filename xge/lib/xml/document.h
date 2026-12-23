@@ -7,7 +7,6 @@
 
 #include <cstddef>
 #include <memory>
-#include <ostream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -76,16 +75,6 @@ namespace xge
 		PugiXml,
 		RapidXml
 	};
-
-	// How a document was checked against xgedef.xsd.
-	enum class SchemaValidation
-	{
-		None,   // no schema to check against
-		Weak,   // by load/xsd.h's own check: every backend but Xerces
-		Strong  // by Xerces's XSD engine
-	};
-
-	std::ostream& operator<<(std::ostream& o, SchemaValidation validation);
 
 	// The one place that knows every backend. A program is built with some
 	// of them (options.cmake: Xerces alone by default, all for the tests).

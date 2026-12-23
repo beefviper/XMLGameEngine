@@ -69,7 +69,7 @@ namespace xge
 		bool closeRequested{ false };
 
 		Textures<SDL_Texture*> textures{ *this };
-		std::unordered_map<std::string, CachedVisual> visuals;  // by object name
+		std::unordered_map<Name, CachedVisual> visuals;  // by object name
 
 		static KeyCode sdlKeyToKeyCode(SDL_Keycode key) noexcept;
 

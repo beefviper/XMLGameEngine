@@ -5,6 +5,7 @@
 
 #include "demos.h"
 #include "engine/engine.h"
+#include "engine/folder.h"
 #include "engine/keys.h"
 #include "game/game.h"
 #include "play/frame.h"
@@ -16,11 +17,9 @@
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
-#include <fstream>
 #include <iterator>
 #include <random>
 #include <set>
-#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <tuple>
@@ -339,18 +338,10 @@ namespace xge
 					if (seen.play >= nearEnd) { break; }
 				}
 
-				std::string text;
-				{
-					std::ifstream in(file, std::ios::binary);
-					std::ostringstream read;
-					read << in.rdbuf();
-					text = read.str();
-				}
+				std::string text = fileText(file);
 				const bool crlf = text.find("\r\n") != std::string::npos;
 				text = withDemoTimer(replaced(withDemo(text, demo), "\r\n", "\n"));
-				std::ofstream write(file, std::ios::binary | std::ios::trunc);
-				write << (crlf ? replaced(text, "\n", "\r\n") : text);
-				if (!write) { throw std::runtime_error("could not write the demo into " + file); }
+				replaceFile(file, crlf ? replaced(text, "\n", "\r\n") : text);
 				out << name << ": " << seen.play / 2.0 << " seconds in play, lives " << seen.lives << ", score " << seen.score << ", " << demo.keys.size() << " key changes\n";
 			}
 			catch (const std::exception& error)

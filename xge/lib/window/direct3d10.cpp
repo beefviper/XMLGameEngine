@@ -108,7 +108,7 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv); }
 		ComPtr<ID3D10RasterizerState> rasterizer;
 
 		Window::Textures<ComPtr<ID3D10ShaderResourceView>> textures;
-		std::unordered_map<std::string, Visual> visuals;  // by object name
+		std::unordered_map<Name, Visual> visuals;  // by object name
 
 		void makeTarget()
 		{
@@ -392,7 +392,7 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv); }
 	{
 		// Waits for the screen's refresh, so a picture is never torn; the
 		// engine keeps the game's own pace (Engine::run).
-		parts->swapChain->Present(1, 0);
+		if (FAILED(parts->swapChain->Present(1, 0))) { throw std::runtime_error("Direct3D 10 lost the graphics card"); }
 	}
 
 	float Direct3D10Window::fit() const

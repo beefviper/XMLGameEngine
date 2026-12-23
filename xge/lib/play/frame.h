@@ -27,6 +27,16 @@ namespace xge
 		int columns{};
 		int rows{};
 		std::vector<std::vector<std::size_t>> at;
+		// Whether it has been worked out since the objects last changed.
+		bool found{ false };
+
+		void forget() noexcept
+		{
+			for (auto& tileObjects : at) { tileObjects.clear(); }
+			columns = 0;
+			rows = 0;
+			found = false;
+		}
 
 		bool onMap(int column, int row) const noexcept { return column >= 0 && row >= 0 && column < columns && row < rows; }
 		Vector2f middle(int column, int row) const noexcept
@@ -43,6 +53,42 @@ namespace xge
 	// dragged, a breakpoint) the game goes on from now with one step this
 	// long, rather than leaping through all the time it missed.
 	inline constexpr float kLongestStep = 0.25f;
+
+	// A pair of objects in play that a rule answers for and that can touch,
+	// or an object and a side of the window it has rules for (`second`
+	// none, `j` past the objects: their count plus the edge's index).
+	struct MovePair
+	{
+		Object* first;
+		Object* second;
+		std::size_t i;
+		std::size_t j;
+		bool byPicture;
+		Edge screenEdge = Edge::Top;
+	};
+
+	// What a frame's move keeps about each object, and the pairs it sweeps:
+	// filled anew every frame, in the same room.
+	struct MoveLists
+	{
+		struct Before
+		{
+			Vector2f position;
+			Vector2f motion;
+			Vector2f size;
+			float heading{};
+		};
+		std::vector<char> playing;
+		std::vector<Vector2f> origin;
+		std::vector<float> since;
+		std::vector<float> turnFrom;
+		std::vector<int> originDegrees;
+		std::vector<Box> reach;
+		std::vector<char> fresh;
+		std::vector<Before> before;
+		std::vector<MovePair> pairs;
+		SweepLists sweep;
+	};
 
 	// What a game says should happen, asked by playOneFrame as each moment
 	// of the frame comes: Game answers from the game file. Everything else
@@ -146,6 +192,9 @@ namespace xge
 		// pictures (touchesByPicture); good once partners has been asked.
 		const std::vector<std::vector<char>>& partnersByPicture() const noexcept { return pictureLists; }
 
+		// The room the frame's move works in, kept from frame to frame.
+		MoveLists& moveLists() noexcept { return roomToMove; }
+
 		// The tiles of the <map> named `map` (empty when there is none),
 		// found once for the whole game: a map's pieces never move from
 		// their tiles.
@@ -165,7 +214,10 @@ namespace xge
 		bool partnersFound{ false };
 		std::vector<std::vector<std::size_t>> partnerLists;
 		std::vector<std::vector<char>> pictureLists;
+		// The answers partners finds, by a pair of groups answered alike.
+		std::vector<signed char> answered;
 		std::map<std::string, MazeGrid> mazeGrids;
+		MoveLists roomToMove;
 	};
 
 	// Plays one frame of a game, in the one order every game runs in:

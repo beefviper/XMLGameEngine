@@ -313,36 +313,4 @@ namespace xge
 		}
 		return key;
 	}
-
-	std::ostream& operator<<(std::ostream& o, const SoundDesc& sound)
-	{
-		o << "sound: name=" << sound.name << (sound.loop ? ", loop" : "") << ", volume=" << sound.volume;
-		if (!sound.path.empty()) { return o << ", path=" << sound.path; }
-		o << ", notes=";
-
-		for (std::size_t i = 0; i < sound.notes.size(); ++i)
-		{
-			const SoundNote& note = sound.notes[i];
-			o << (i ? ";" : "");
-			if (note.part > 0) { o << "part" << note.part << ":"; }
-
-			if (note.rest)
-			{
-				o << "rest(" << note.seconds << ")";
-				continue;
-			}
-
-			o << waveformName(note.wave) << "(" << note.startHz;
-			if (note.endHz != note.startHz) { o << "->" << note.endHz; }
-			o << "Hz, " << note.seconds;
-			if (note.attack > 0.0f) { o << ", attack " << note.attack; }
-			if (note.decay > 0.0f) { o << ", decay " << note.decay << (note.sustain > 0.0f ? " to " + exactly(note.sustain) : std::string()); }
-			if (note.release > 0.0f) { o << ", release " << note.release; }
-			if (note.curved) { o << ", curved"; }
-			if (note.pan != 0.0f) { o << ", pan " << note.pan; }
-			o << ")";
-		}
-
-		return o;
-	}
 }

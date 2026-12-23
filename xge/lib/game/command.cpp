@@ -9,10 +9,8 @@
 #include "play/geometry.h"
 #include "verbs/verb.h"
 
-#include <algorithm>
 #include <cctype>
 #include <cmath>
-#include <iostream>
 #include <iterator>
 #include <stdexcept>
 #include <string>
@@ -259,36 +257,9 @@ namespace xge
 		return o << valueText(value);
 	}
 
-	std::ostream& operator<<(std::ostream& o, const WrittenCommand& command)
-	{
-		return o << command.verb;
-	}
-
-	std::ostream& operator<<(std::ostream& o, const std::vector<WrittenCommand>& commands)
-	{
-		for (std::size_t i = 0; i < commands.size(); ++i)
-		{
-			o << (i ? ";" : "") << commands[i];
-		}
-
-		return o;
-	}
-
-	std::ostream& operator<<(std::ostream& o, const WindowDesc& f)
-	{
-		o << "window: ";
-		o << "title=" << f.name;
-		o << ", width=" << f.width;
-		o << ", height=" << f.height << '\n';
-
-		return o;
-	}
-
 	namespace
 	{
-		// A rule's selectors and speeds, as both kinds of rule print them.
-		template <typename Rule>
-		void printRuleFilters(std::ostream& o, const Rule& rule)
+		void printRuleFilters(std::ostream& o, const CollisionRule& rule)
 		{
 			if (!rule.filterClass.empty()) { o << " (class=" << rule.filterClass << ")"; }
 			if (!rule.filterObject.empty()) { o << " (object=" << rule.filterObject << ")"; }
@@ -300,22 +271,6 @@ namespace xge
 		{
 			for (std::size_t i = 0; i < commands.size(); ++i) { o << (i ? ";" : "") << commands[i]; }
 		}
-	}
-
-	std::ostream& operator<<(std::ostream& o, const WrittenCollisionData& f)
-	{
-		if (f.type == CollisionType::Pixel) { o << ", type=pixel"; }
-		for (const Edge edge : { Edge::Top, Edge::Bottom, Edge::Left, Edge::Right })
-		{
-			const auto& rules = f.edges[edgeIndex(edge)].commands;
-			if (!rules.empty()) { o << ", " << edgeName(edge) << "=" << rules; }
-		}
-		for (const auto& rule : f.others)
-		{
-			o << ", others=" << rule.commands;
-			printRuleFilters(o, rule);
-		}
-		return o;
 	}
 
 	std::ostream& operator<<(std::ostream& o, const CollisionData& f)
@@ -333,28 +288,6 @@ namespace xge
 			printCommands(o, rule.commands);
 			printRuleFilters(o, rule);
 		}
-		return o;
-	}
-
-	std::ostream& operator<<(std::ostream& o, const WrittenObject& f) {
-		o << "writtenObject: " << "name=" << f.name << (f.groupName.empty() ? "" : ", group=" + f.groupName) << ", sprite=" << f.sprite.kind
-			<< (f.cell.column > 0 ? " (cell " + std::to_string(f.cell.column) + "." + std::to_string(f.cell.row) + ")" : "")
-			<< (f.hasAnimation ? " (animated, " + std::to_string(f.animation.frames.size()) + " frames)" : "") << '\n'
-			<< "\tpos.x=" << f.writtenPosition.x << ", pos.y=" << f.writtenPosition.y << '\n'
-			<< "\tvel.x=" << f.writtenVelocity.x << ", vel.y=" << f.writtenVelocity.y << '\n'
-			<< "\tcollision=" << (f.writtenCollisionData.enabled ? "true" : "false") << f.writtenCollisionData;
-		o << '\n';
-
-		for (auto& action : f.action)
-		{
-			o << "\taction=" << action.first << ", value=" << action.second << '\n';
-		}
-
-		for (auto& variable : f.variable)
-		{
-			o << "\tvariable=" << variable.first << ", value=" << variable.second << '\n';
-		}
-
 		return o;
 	}
 

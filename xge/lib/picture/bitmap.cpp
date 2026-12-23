@@ -156,7 +156,17 @@ namespace xge
 	Bitmap rasterizeLines(const std::vector<LineSegment>& lines, int minWidth, int minHeight)
 	{
 		Bitmap bitmap;
-		if (lines.empty()) { return bitmap; }
+		rasterizeLines(bitmap, lines, minWidth, minHeight);
+		return bitmap;
+	}
+
+	void rasterizeLines(Bitmap& bitmap, std::span<const LineSegment> lines, int minWidth, int minHeight)
+	{
+		bitmap.width = 0;
+		bitmap.height = 0;
+		bitmap.rgba.clear();
+		bitmap.touching.clear();
+		if (lines.empty()) { return; }
 
 		int right = 0;
 		int bottom = 0;
@@ -242,8 +252,6 @@ namespace xge
 				if (doubled <= dx) { error += dx; y += stepY; }
 			}
 		}
-
-		return bitmap;
 	}
 
 	Bitmap rasterizePolygons(const std::vector<FilledPolygon>& polygons)

@@ -239,9 +239,9 @@ TEST_CASE("every game broken 40 ways stops with a message or plays on, never cra
 				// Xerces (full schema) for half, TinyXML2 (the weaker check) for the rest.
 				const xge::XmlBackend xml = copy % 2 == 0 ? xge::XmlBackend::Xerces : xge::XmlBackend::TinyXml2;
 				INFO(file << ", copy " << copy << ": " << how);
-				std::streambuf* const before = std::cout.rdbuf();
+				std::streambuf* const before = std::cerr.rdbuf();
 				std::ostringstream unheard;
-				std::cout.rdbuf(unheard.rdbuf());
+				std::cerr.rdbuf(unheard.rdbuf());
 				try
 				{
 					xge::fixRandomSeed(static_cast<unsigned>(copy + 1));
@@ -265,7 +265,7 @@ TEST_CASE("every game broken 40 ways stops with a message or plays on, never cra
 				{
 					++refused;
 				}
-				std::cout.rdbuf(before);
+				std::cerr.rdbuf(before);
 			}
 			std::printf("%s: damaged copies: %d; refused at load: %d; stopped while playing: %d; played %d frames: %d\n",
 				name.c_str(), copies, refused, stoppedPlaying, kFrames, playedOn);

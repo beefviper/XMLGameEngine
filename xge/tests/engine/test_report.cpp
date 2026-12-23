@@ -1,0 +1,123 @@
+// test_report.cpp
+// XML Game Engine
+// author: beefviper
+// date: Dec 23, 2026
+//
+// What xgecli says of a game it plays (cli's report.h), files replaced whole
+// or not at all (engine/folder.h), and a game going along that asks for next
+// to no memory.
+
+#include "allocations.h"
+#include "played.h"
+#include "report.h"
+#include "scratch.h"
+#include "load/xml.h"
+#include "engine/folder.h"
+#include "game/random.h"
+#include "window/null.h"
+
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/matchers/catch_matchers_string.hpp>
+
+#include <filesystem>
+#include <iterator>
+#include <memory>
+#include <optional>
+#include <sstream>
+#include <string>
+
+using namespace xge;
+using Catch::Matchers::ContainsSubstring;
+
+namespace
+{
+	// A window closed after so many frames, so Engine::run ends.
+	class ShortWindow : public NullWindow
+	{
+	public:
+		ShortWindow(const WindowDesc& desc, int frames) : NullWindow(desc), left(frames) {}
+		bool isOpen() const override { return left > 0; }
+		void display() override { --left; }
+
+	private:
+		int left;
+	};
+}
+
+TEST_CASE("xgecli says which build and libraries play the game", "[report][cli]")
+{
+	CliOptions options;
+	std::ostringstream out;
+	reportLibraries(out, "volley.xml", options);
+	const std::string said = out.str();
+	CHECK_THAT(said, ContainsSubstring("file:     volley.xml\n"));
+	CHECK_THAT(said, ContainsSubstring("window:   " + windowBackendName(options.window)));
+	CHECK_THAT(said, ContainsSubstring("xml:      " + xmlBackendName(options.xml) + " ("));
+	CHECK_THAT(said, ContainsSubstring("lunasvg "));
+}
+
+TEST_CASE("xgecli says how long each step of loading took, and how the play went", "[report][cli]")
+{
+	for (const XmlBackend xml : XmlDocumentFactory::availableBackends())
+	{
+		INFO(XmlDocumentFactory::name(xml));
+		Game game{ readGame("descriptions/volley.xml", xml) };
+		Engine engine(game, std::make_unique<ShortWindow>(game.getWindowDesc(), 5));
+
+		std::ostringstream loading;
+		reportLoading(loading, game);
+		for (const char* step : { "parse the XML", "check it against the schema", "read the game from it", "make its objects and draw their pictures", "give the window its pictures", "total" })
+		{
+			CHECK_THAT(loading.str(), ContainsSubstring(step));
+		}
+		CHECK_THAT(loading.str(), ContainsSubstring("objects:  " + std::to_string(game.getCurrentObjects().size()) + " of "));
+
+		const PlayStart start(game);
+		engine.run();
+		CHECK(engine.played().frames == 5);
+		std::ostringstream play;
+		reportPlay(play, game, engine, start);
+		CHECK_THAT(play.str(), ContainsSubstring(", 5 frames\n"));
+		CHECK_THAT(play.str(), ContainsSubstring(" times a frame\n"));
+	}
+}
+
+// Volley is a plain game; the dice of Five Dice, the cards of Homefold and
+// the maze of Crumbs each once made the same things over again every frame.
+TEST_CASE("a game going along hardly asks for memory", "[report][allocations]")
+{
+	fixRandomSeed(3u);
+	for (const char* name : { "volley", "fivedice", "homefold", "crumbs", "scaffold" })
+	{
+		INFO(name);
+		played::Played play{ std::string("descriptions/") + name + ".xml" };
+		play.tap(KeyCode::Space);
+		constexpr int frames = 300;
+		const auto going = [&] { for (int frame = 0; frame < frames; ++frame) { play.engine.input(); play.engine.update(kSixtieth); } };
+		going();
+		const unsigned long long before = allocationsMade();
+		going();
+		CHECK((allocationsMade() - before) / frames < 10);
+	}
+	fixRandomSeed(std::nullopt);
+}
+
+TEST_CASE("a file is replaced whole, and one that cannot be is left as it was", "[report][files]")
+{
+	const std::filesystem::path folder = std::filesystem::temp_directory_path() / scratchName("xge_replace");
+	std::filesystem::create_directories(folder);
+	const std::filesystem::path file = folder / "game.xml";
+	replaceFile(file, "one\r\n");
+	CHECK(fileText(file) == "one\r\n");
+	replaceFile(file, "");
+	CHECK(fileText(file).empty());
+	CHECK(std::distance(std::filesystem::directory_iterator(folder), {}) == 1);
+
+	CHECK_THROWS_WITH(fileText(folder / "none.xml"), ContainsSubstring("could not read"));
+	CHECK_THROWS_WITH(replaceFile(folder / "none" / "game.xml", "two"), ContainsSubstring("could not write"));
+	// A folder of that name cannot be replaced by a file.
+	std::filesystem::create_directories(folder / "taken" / "inside");
+	CHECK_THROWS_WITH(replaceFile(folder / "taken", "two"), ContainsSubstring("could not write"));
+	CHECK(std::filesystem::is_directory(folder / "taken" / "inside"));
+	std::filesystem::remove_all(folder);
+}

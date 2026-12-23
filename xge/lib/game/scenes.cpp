@@ -651,8 +651,10 @@ namespace xge
 			}
 
 			// Laid out: what is left of them is the scenes' names, conditions and timers.
-			state.objects.clear();
-			for (WrittenScene& scene : state.scenes) { scene.objects.clear(); }
+			// Swapped away, not cleared, to give back their room: a big map's
+			// is megabytes.
+			std::vector<WrittenObject>().swap(state.objects);
+			for (WrittenScene& scene : state.scenes) { std::vector<WrittenObject>().swap(scene.objects); }
 		}
 
 		// Every name, and no name twice where both can be seen.
