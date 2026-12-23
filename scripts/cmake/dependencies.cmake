@@ -233,8 +233,10 @@ xge_dependency(stb
 # With vcpkg: vcpkg install miniz
 xge_dependency(miniz
 	PACKAGE miniz
-	REPO https://github.com/richgel999/miniz.git TAG 3.1.0
+	REPO https://github.com/richgel999/miniz.git TAG 3.1.2
 	SETTINGS BUILD_EXAMPLES=OFF BUILD_TESTS=OFF BUILD_FUZZERS=OFF INSTALL_PROJECT=OFF)
+# Its CMakeLists.txt asks for the compiler's whole command line to be printed.
+set(CMAKE_PROJECT_miniz_INCLUDE "${CMAKE_CURRENT_LIST_DIR}/quiet.cmake")
 
 # Qt 6 is only for xgegui (xge/gui/); nothing in the engine library uses it. Unlike
 # everything above it is found, never fetched: building Qt from source is not
