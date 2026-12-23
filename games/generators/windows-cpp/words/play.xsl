@@ -54,6 +54,20 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="play[@sound = /game/sounds/sound[loop]/@name]" mode="statement" priority="1">looping.insert(<xsl:call-template name="sound-name"><xsl:with-param name="name" select="@sound" /></xsl:call-template>);</xsl:template>
+  <!-- one that goes round while a key is held: until that is let go -->
+  <xsl:variable name="hushed" select="$loops[@name = //silence/@sound][@name = $held-on/play/@sound]" />
+  <xsl:template match="silence[@sound = //action/play/@sound]" mode="statement" priority="1">hushed.insert(<xsl:call-template name="sound-name"><xsl:with-param name="name" select="@sound" /></xsl:call-template>);</xsl:template>
+  <xsl:template name="heard-again">
+    <xsl:for-each select="$hushed">
+      <xsl:text>&#9;&#9;if (!(</xsl:text>
+      <xsl:for-each select="$held-on[play/@sound = current()/@name]">
+        <xsl:variable name="action" select="." />
+        <xsl:for-each select="../../descendant-or-self::*[self::object or self::member]"><xsl:if test="position() &gt; 1"> || </xsl:if><xsl:apply-templates select="." mode="field" />.<xsl:for-each select="$action"><xsl:call-template name="member-name" /></xsl:for-each></xsl:for-each>
+        <xsl:if test="position() != last()"> || </xsl:if>
+      </xsl:for-each>
+      <xsl:text>)) { hushed.erase(</xsl:text><xsl:call-template name="sound-name" /><xsl:text>); }&#10;</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
   <xsl:template match="silence" mode="statement">looping.erase(<xsl:call-template name="sound-name"><xsl:with-param name="name" select="@sound" /></xsl:call-template>);</xsl:template>
   <xsl:template match="state" mode="music-again">
     <xsl:param name="after" select="''" />
@@ -83,6 +97,7 @@
             <xsl:if test="not(self::group)"><xsl:text>&#9;&#9;</xsl:text></xsl:if>
             <xsl:value-of select="concat('if (', $thing, '.')" /><xsl:for-each select="$play/.."><xsl:call-template name="member-name" /></xsl:for-each>
             <xsl:if test="count(. | $dying) = count($dying)"><xsl:value-of select="concat(' &amp;&amp; ', $thing, '.visible')" /></xsl:if>
+            <xsl:if test="$play/@sound = $hushed/@name"> &amp;&amp; !hushed.contains(<xsl:call-template name="sound-name"><xsl:with-param name="name" select="$play/@sound" /></xsl:call-template>)</xsl:if>
             <xsl:text>) { sounds.insert(</xsl:text><xsl:call-template name="sound-name"><xsl:with-param name="name" select="$play/@sound" /></xsl:call-template><xsl:text>); }</xsl:text>
             <xsl:if test="self::group"> }</xsl:if><xsl:text>&#10;</xsl:text>
           </xsl:for-each>

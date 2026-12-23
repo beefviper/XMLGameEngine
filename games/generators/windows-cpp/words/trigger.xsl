@@ -328,6 +328,7 @@
       </xsl:for-each>
     </xsl:if>
     <xsl:call-template name="steer-calls" />
+    <xsl:call-template name="heard-again" />
     <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:if>
   </xsl:template>

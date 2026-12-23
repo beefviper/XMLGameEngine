@@ -100,7 +100,7 @@
     <xsl:choose>
       <xsl:when test="count(. | $asked) = count($asked)">yes</xsl:when>
       <xsl:when test="not($changes or $read[self::self]) or $same[* or contains(., '.') or string(number(.)) = 'NaN'] or $changes[.//*[not(self::self or self::smallest or self::largest or self::add or self::subtract or self::multiply or self::value)] or .//*[not(*)][string(number(.)) != 'NaN' and contains(., '.')] or (string(number(.)) != 'NaN' and contains(., '.'))]
-          or $names[key('lead', concat(., '.', $name))] or $owner//*[count(. | key('lead', $name)) = count(key('lead', $name))]
+          or $names[key('lead', concat(., '.', $name))] or $owner//thrust/@burn = $name or $owner//*[count(. | key('lead', $name)) = count(key('lead', $name))]
           or $read[not(self::value[ancestor::*[self::set or self::inc or self::dec][1][not(.//*[not(self::self or self::smallest or self::largest or self::add or self::subtract or self::multiply or self::value)])]] or self::number[parent::text] or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::inc or self::dec or self::set or self::self[parent::inc or parent::dec or parent::set])]" />
       <xsl:otherwise>
         <!-- the others it is changed by, and those changed by it -->

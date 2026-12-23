@@ -31,7 +31,11 @@
           or not(ancestor::map) and $kinds[parent::map][@class = current()/@class or @name = current()/@object]">between a map's cells and what is in none</xsl:when>
       <xsl:when test="../collision[not(@edge) and not(@class or @object)]">a rule about one thing beside one about anything</xsl:when>
       <xsl:when test="@object and not(($kinds | $kinds/member | $outer-groups)/@name = @object)">a rule about a thing of no screen</xsl:when>
-      <xsl:when test="@object and (../collision/@class = @object or ../collision/@class = ($kinds | $outer-groups)[@name = current()/@object]/ancestor-or-self::*/@class)">a rule about an object beside one about its class</xsl:when>
+      <xsl:when test="@object and ../collision/@class = @object">a rule about an object beside one about a class of its name</xsl:when>
+      <!-- a function for each it is about, run one after another -->
+      <xsl:when test="preceding-sibling::collision[@class = current()/@class or @object = current()/@object]/following-sibling::collision[not(@edge)][count(. | current()/preceding-sibling::*) = count(current()/preceding-sibling::*)]
+          [not(@class = current()/@class or @object = current()/@object)][$kinds/descendant-or-self::*[self::object or self::group or self::member][ancestor-or-self::*/@class = current()/@class or ancestor-or-self::*/@name = current()/@object]
+            [ancestor-or-self::*/@class = current()/preceding-sibling::collision/@class and current()/@object or ancestor-or-self::*/@name = current()/preceding-sibling::collision/@object]]">a rule about one thing between two about another it is too</xsl:when>
     </xsl:choose>
   </xsl:template>
 
@@ -289,18 +293,20 @@
     <xsl:param name="met" />
     <xsl:variable name="class" select="$met/@class | $met/ancestor::group/@class" />
     <xsl:variable name="name" select="$met/@name | $met/ancestor::group/@name | $met/member/@name" />
-    <xsl:for-each select="($thing/self::object | $thing/self::group | $thing/ancestor::group)[collisions/collision[not(@edge)][not(@class or @object) or @class = $class or @object = $name]]">
-      <xsl:variable name="rules" select="." />
-      <!-- one of those gone round only, or some of them each by its own rules -->
-      <xsl:variable name="only" select="$met[member[2]]/member[@name = current()/collisions/collision/@object][not(current()/collisions/collision[@class = $class])]" />
+    <!-- a function for each thing its rules are about -->
+    <xsl:for-each select="($thing/self::object | $thing/self::group | $thing/ancestor::group)/collisions/collision[not(@edge)][not(@class or @object) or @class = $class or @object = $name]
+        [not(@class = preceding-sibling::collision/@class or @object = preceding-sibling::collision/@object)][@class or @object or not(preceding-sibling::collision[not(@edge or @class or @object)])]">
+      <xsl:variable name="rules" select="../.." />
+      <xsl:variable name="about" select="@class | @object" />
+      <!-- one of those gone round only -->
+      <xsl:variable name="only" select="$met[member[2]]/member[@name = current()/@object]" />
       <xsl:for-each select="$only | self::*[not($only)]">
-      <xsl:variable name="own" select="current()[$only]" />
       <xsl:text> </xsl:text>
       <xsl:if test="$only"><xsl:value-of select="concat('if (', substring-after($others, '*'), ' == &amp;')" /><xsl:apply-templates select="." mode="field" /><xsl:text>) { </xsl:text></xsl:if>
       <xsl:for-each select="$rules">
       <xsl:call-template name="rule-name">
         <xsl:with-param name="what">
-          <xsl:call-template name="meets-name"><xsl:with-param name="met" select="collisions/collision[@class = $class]/@class | collisions/collision[not($own)][@object = $name]/@object | collisions/collision[@object = $own/@name]/@object" /></xsl:call-template>
+          <xsl:call-template name="meets-name"><xsl:with-param name="met" select="$about" /></xsl:call-template>
         </xsl:with-param>
       </xsl:call-template>
       <xsl:text>(</xsl:text>

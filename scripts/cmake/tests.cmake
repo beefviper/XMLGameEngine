@@ -389,6 +389,7 @@ set(windows_cpp_games
 	games/descriptions/sunwell
 	games/descriptions/tankduel
 	games/descriptions/threekeys
+	games/descriptions/touchdown
 	games/descriptions/vinerun
 	games/descriptions/volley
 	games/descriptions/volley_min

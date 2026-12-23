@@ -22,6 +22,8 @@
   <xsl:variable name="gaining" select="$driving/thrust | $accelerating | $pulled" />
 
   <xsl:template match="action/thrust | thrust/@direction" mode="knows" />
+  <xsl:template match="thrust/@burn" mode="knows"><xsl:if test="not((ancestor::*[self::object or self::group])/variables/variable/@name = .)">that it has not</xsl:if></xsl:template>
+  <xsl:variable name="by-seconds" select="$driving[turn or swing or thrust/@burn]" />
   <xsl:template match="action/thrust" mode="knows" priority="1">
     <xsl:if test="not(@direction) and not(ancestor::*/heading or ../../..//heading)">of what is not turned</xsl:if>
   </xsl:template>
@@ -60,8 +62,8 @@
 
   <xsl:template name="drive-head">
     <xsl:call-template name="rule-name"><xsl:with-param name="what" select="'Drive'" /></xsl:call-template><xsl:text>(</xsl:text>
-    <xsl:if test="self::group"><xsl:apply-templates select="." mode="type" />&amp; <xsl:apply-templates select="." mode="one" /><xsl:if test="actions/action/turn">, </xsl:if></xsl:if>
-    <xsl:if test="actions/action[turn or swing]">float elapsed</xsl:if><xsl:text>)</xsl:text>
+    <xsl:if test="self::group"><xsl:apply-templates select="." mode="type" />&amp; <xsl:apply-templates select="." mode="one" /><xsl:if test="actions/action[count(. | $by-seconds) = count($by-seconds)]">, </xsl:if></xsl:if>
+    <xsl:if test="actions/action[count(. | $by-seconds) = count($by-seconds)]">float elapsed</xsl:if><xsl:text>)</xsl:text>
   </xsl:template>
   <xsl:template name="drive-names">
     <xsl:for-each select="$drivers"><xsl:text>&#9;&#9;void </xsl:text><xsl:call-template name="drive-head" /><xsl:text>;&#10;</xsl:text></xsl:for-each>
@@ -78,12 +80,14 @@
   <xsl:template match="thrust | turn | climb" mode="while-held">
     <xsl:param name="one" />
     <xsl:value-of select="concat('(', $one, '.')" /><xsl:for-each select=".."><xsl:call-template name="member-name" /></xsl:for-each>
+    <xsl:if test="@burn"><xsl:value-of select="concat(' &amp;&amp; burn(', $one)" /><xsl:apply-templates select="ancestor::*[self::object or self::group][1]" mode="part"><xsl:with-param name="part" select="@burn" /></xsl:apply-templates><xsl:text>, elapsed)</xsl:text></xsl:if>
     <xsl:text> ? </xsl:text><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$one" /></xsl:apply-templates><xsl:text> : 0.0f)</xsl:text>
   </xsl:template>
   <xsl:template name="drive-functions">
     <xsl:for-each select="$drivers">
       <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
       <xsl:text>&#10;&#9;// What </xsl:text><xsl:choose><xsl:when test="not(pull)">its keys held do</xsl:when><xsl:when test="actions/action[thrust or turn or swing]">its keys held and what pulls on it do</xsl:when><xsl:otherwise>pulls on it does</xsl:otherwise></xsl:choose><xsl:text> to it, a frame.&#10;&#9;void Game::</xsl:text><xsl:call-template name="drive-head" /><xsl:text>&#10;&#9;{&#10;</xsl:text>
+      <xsl:if test="actions/action[turn or thrust/@burn] and descendant-or-self::*[count(. | $dying) = count($dying)]"><xsl:value-of select="concat('&#9;&#9;if (!', $one, '.visible) { return; }&#10;')" /></xsl:if>
       <xsl:if test="actions/action/turn">
         <xsl:value-of select="concat('&#9;&#9;turn(', $one, ', (')" />
         <xsl:call-template name="held-sum"><xsl:with-param name="on" select="actions/action/turn[@direction = 'clockwise']" /><xsl:with-param name="back" select="actions/action/turn[@direction = 'counterclockwise']" /><xsl:with-param name="one" select="$one" /></xsl:call-template>
@@ -123,8 +127,8 @@
   <!-- for (Tank* tank : { &tank1, &tank2 }) { tankDrive(*tank, elapsed); } in a frame -->
   <xsl:template match="object | group" mode="drive-call">
     <xsl:variable name="call"><xsl:call-template name="rule-name"><xsl:with-param name="what" select="'Drive'" /></xsl:call-template><xsl:text>(</xsl:text></xsl:variable>
-    <xsl:variable name="rest"><xsl:if test="actions/action[turn or swing]">elapsed</xsl:if><xsl:text>);</xsl:text></xsl:variable>
-    <xsl:variable name="and"><xsl:if test="self::group and actions/action/turn">, </xsl:if></xsl:variable>
+    <xsl:variable name="rest"><xsl:if test="actions/action[count(. | $by-seconds) = count($by-seconds)]">elapsed</xsl:if><xsl:text>);</xsl:text></xsl:variable>
+    <xsl:variable name="and"><xsl:if test="self::group and actions/action[count(. | $by-seconds) = count($by-seconds)]">, </xsl:if></xsl:variable>
     <xsl:for-each select="self::object | self::group[not(group)] | group">
       <xsl:variable name="loop"><xsl:if test="self::group"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates></xsl:if></xsl:variable>
       <xsl:variable name="line"><xsl:value-of select="$call" /><xsl:if test="self::group"><xsl:apply-templates select="." mode="it" /></xsl:if><xsl:value-of select="concat($and, $rest)" /></xsl:variable>
@@ -152,6 +156,15 @@ inline sf::Vector2f wayTo(const Thing&amp; from, const Thing* to)
 	const sf::Vector2f way = towards(from, *to);
 	const float length = std::hypot(way.x, way.y);
 	return length > 0 ? way / length : sf::Vector2f{};
+}
+</xsl:if>
+    <xsl:if test="$driving/thrust/@burn">
+// Burns 60 of its fuel a second; false when there is none left.
+inline bool burn(float&amp; fuel, float seconds)
+{
+	if (fuel &lt;= 0) { return false; }
+	fuel = std::max(0.0f, fuel - 60 * seconds);
+	return true;
 }
 </xsl:if>
     <xsl:if test="$gaining">

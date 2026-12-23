@@ -308,6 +308,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$sticks">&#9;&#9;std::array&lt;sf::Vector2f, 2&gt; sticks{ sf::Vector2f{ windowWidth, windowHeight } / 2.0f, sf::Vector2f{ windowWidth, windowHeight } / 2.0f }; // where each pad's was&#10;</xsl:if>
     <xsl:if test="$thinking">&#9;&#9;std::set&lt;Key&gt; computerKeys;&#10;</xsl:if>
     <xsl:if test="$loops-played">&#9;&#9;std::set&lt;Sound&gt; looping; // until they are silenced&#10;</xsl:if>
+    <xsl:if test="$hushed">&#9;&#9;std::set&lt;Sound&gt; hushed; // until its key is let go&#10;</xsl:if>
     <xsl:if test="$screens">
       <xsl:text>
 		// The last is on top; each draws its list, in this order.
@@ -321,6 +322,7 @@ constexpr float slack = 0.0001f;
     <xsl:for-each select="$copied"><xsl:if test="position() = 1"><xsl:text>&#10;</xsl:text></xsl:if><xsl:text>&#9;&#9;std::list&lt;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>&gt; </xsl:text><xsl:apply-templates select="." mode="coming" /><xsl:text>;</xsl:text><xsl:if test="position() = 1"> // in the game from the next frame</xsl:if><xsl:text>&#10;</xsl:text></xsl:for-each>
     <xsl:call-template name="scene-fields" />
     <xsl:call-template name="map-fields" />
+    <xsl:call-template name="turn-fields" />
     <xsl:call-template name="maze-fields" />
     <xsl:call-template name="demo-fields" />
     <xsl:if test="$chances">

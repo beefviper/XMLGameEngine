@@ -88,6 +88,15 @@
     <xsl:text> }</xsl:text>
   </xsl:template>
 
+  <!-- its words, without the blanks around them -->
+  <xsl:template match="content" mode="words">
+    <xsl:param name="text" select="concat(substring(normalize-space(.), 1, 1), substring-after(., substring(normalize-space(.), 1, 1)))" />
+    <xsl:choose>
+      <xsl:when test="$text != '' and normalize-space(substring($text, string-length($text))) = ''"><xsl:apply-templates select="." mode="words"><xsl:with-param name="text" select="substring($text, 1, string-length($text) - 1)" /></xsl:apply-templates></xsl:when>
+      <xsl:otherwise><xsl:value-of select="$text" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <!-- write(title, "VOLLEY", banner); -->
   <xsl:template match="sprite[text]" mode="look">
     <xsl:param name="thing" />
@@ -102,9 +111,9 @@
           <xsl:choose><xsl:when test="$count != ''">std::to_string(</xsl:when><xsl:otherwise>shown(</xsl:otherwise></xsl:choose><xsl:apply-templates select="." mode="value" /><xsl:text>)</xsl:text>
         </xsl:when>
         <xsl:when test="position() = 1 and last() &gt; 1">
-          <xsl:text>std::string(</xsl:text><xsl:call-template name="cpp-string"><xsl:with-param name="text" select="string(.)" /></xsl:call-template><xsl:text>)</xsl:text>
+          <xsl:text>std::string(</xsl:text><xsl:call-template name="cpp-string"><xsl:with-param name="text"><xsl:apply-templates select="." mode="words" /></xsl:with-param></xsl:call-template><xsl:text>)</xsl:text>
         </xsl:when>
-        <xsl:otherwise><xsl:call-template name="cpp-string"><xsl:with-param name="text" select="string(.)" /></xsl:call-template></xsl:otherwise>
+        <xsl:otherwise><xsl:call-template name="cpp-string"><xsl:with-param name="text"><xsl:apply-templates select="." mode="words" /></xsl:with-param></xsl:call-template></xsl:otherwise>
       </xsl:choose>
     </xsl:for-each>
     <xsl:text>, </xsl:text>
