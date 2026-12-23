@@ -112,9 +112,25 @@ set(data_assets
 	"games/assets/images/gallery.png"
 	"games/assets/images/gallerytargets.png")
 
-# The stylesheets xgecli --generate runs, a folder per target (generate.cpp).
-# None yet: the earlier four were retired (docs/plan.md, "Retired").
-set(data_generators)
+# The stylesheets xgecli --generate runs, a folder per target (generate.cpp),
+# and words/, what the targets share.
+set(data_generators
+	"games/generators/words/gaps.xsl"
+	"games/generators/words/names.xsl"
+	"games/generators/words/values.xsl"
+	"games/generators/web-js/generate.xsl"
+	"games/generators/web-js/collisions.xsl"
+	"games/generators/web-js/inputs.xsl"
+	"games/generators/web-js/names.xsl"
+	"games/generators/web-js/objects.xsl"
+	"games/generators/web-js/page.xsl"
+	"games/generators/web-js/values.xsl"
+	"games/generators/web-js/verbs/bounce.xsl"
+	"games/generators/web-js/verbs/deflect.xsl"
+	"games/generators/web-js/verbs/fullscreen.xsl"
+	"games/generators/web-js/verbs/move.xsl"
+	"games/generators/web-js/verbs/reset.xsl"
+	"games/generators/web-js/verbs/stick.xsl")
 
 set(data_outputs "")
 foreach(item IN LISTS data_xsd data_xml data_assets data_generators)

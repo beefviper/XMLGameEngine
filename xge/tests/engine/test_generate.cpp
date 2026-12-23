@@ -3,10 +3,9 @@
 // author: beefviper
 // date: Oct 5, 2026
 //
-// Catch2 tests for xgecli --generate (xge/cli/source/generate.cpp). There is
-// no generator in games/generators/ yet, so each test writes a small one of
-// its own into a scratch folder: what generate.cpp does for any target, not
-// what a target writes.
+// Catch2 tests for xgecli --generate (xge/cli/source/generate.cpp):
+// what it does for any target, on small ones each test writes into a scratch
+// folder. What a target writes is in its own test (test_web_js.cpp).
 
 #include "scratch.h"
 #include "generate.h"
@@ -97,9 +96,13 @@ namespace
 	}
 }
 
-TEST_CASE("there is no generator yet", "[generate]")
+TEST_CASE("every target named has its stylesheets beside the games", "[generate]")
 {
-	CHECK(generateTargets().empty());
+	for (const std::string& target : generateTargets())
+	{
+		INFO(target);
+		CHECK(fs::exists(fs::path("generators") / target / "generate.xsl"));
+	}
 }
 
 TEST_CASE("a target's generate.xsl writes the program's files, given the function the game is written as", "[generate]")

@@ -42,8 +42,7 @@ namespace xge
 	};
 
 	// The targets a game can be written out for, each a folder of
-	// stylesheets in games/generators/: a platform and a language. None
-	// yet: the earlier four were retired (docs/plan.md, "Retired").
+	// stylesheets in games/generators/: a platform and a language.
 	std::vector<std::string> generateTargets();
 
 	// Whether this program was built with libxslt, which --generate needs.

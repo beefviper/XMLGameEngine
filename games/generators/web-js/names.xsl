@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- names.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- What the game's names are called in the page: the file's own, in camel case
+     (../words/names.xsl). A name JavaScript or the page itself uses has "the" put
+     before it (new is theNew). -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <!-- The words of JavaScript, then what a browser and the page name. -->
+  <xsl:variable name="taken" select="concat(
+      ' arguments await break case catch class const continue debugger default delete do else enum eval export extends false finally for function if implements import in instanceof interface let new null package private protected public return static super switch this throw true try typeof undefined var void while with yield ',
+      ' document history location name performance screen top window addEventListener requestAnimationFrame Infinity Map Math NaN Set ',
+      ' windowWidth windowHeight canvas pen held keys things solid pairs opposite overlapping shallowest last meeting edgeMeeting firstMeeting moveAll steer press frame draw play between sine cosine ',
+      ' thing other side seconds bounce deflect fullscreen move stick ')" />
+
+  <!-- A name of its own in the page. -->
+  <xsl:template name="own-name">
+    <xsl:param name="words" />
+    <xsl:variable name="camel"><xsl:call-template name="camel"><xsl:with-param name="name" select="$words" /></xsl:call-template></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="contains($taken, concat(' ', $camel, ' '))">
+        <xsl:call-template name="camel"><xsl:with-param name="name" select="concat('the ', $words)" /></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise><xsl:value-of select="$camel" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- A game variable: margin. -->
+  <xsl:template match="game/variables/variable" mode="called">
+    <xsl:call-template name="own-name"><xsl:with-param name="words" select="@name" /></xsl:call-template>
+  </xsl:template>
+
+  <!-- An object or a group, and what a function about a group calls the one it
+       is about: paddle for paddles. One named as a game variable is told apart. -->
+  <xsl:template match="object | group | member" mode="called">
+    <xsl:call-template name="object-name"><xsl:with-param name="words" select="@name" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template match="object" mode="one"><xsl:apply-templates select="." mode="called" /></xsl:template>
+  <xsl:template match="group" mode="one">
+    <xsl:variable name="last" select="string-length(@name)" />
+    <xsl:variable name="singular" select="substring(@name, 1, $last - 1)" />
+    <xsl:choose>
+      <xsl:when test="$last &gt; 1 and substring(@name, $last) = 's' and not(member[@name = $singular])">
+        <xsl:call-template name="object-name"><xsl:with-param name="words" select="$singular" /></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise>thing</xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="object-name">
+    <xsl:param name="words" />
+    <xsl:choose>
+      <xsl:when test="/game/variables/variable[@name = $words]">
+        <xsl:call-template name="own-name"><xsl:with-param name="words" select="concat('the ', $words)" /></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise><xsl:call-template name="own-name"><xsl:with-param name="words" select="$words" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- A function about an object or a group's members: paddleUp, ballAtEdge. -->
+  <xsl:template match="object | group" mode="function-name">
+    <xsl:param name="does" />
+    <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+    <xsl:variable name="who">
+      <xsl:choose>
+        <xsl:when test="$one = 'thing'"><xsl:value-of select="@name" /></xsl:when>
+        <xsl:otherwise><xsl:value-of select="$one" /></xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($who, ' ', $does)" /></xsl:call-template>
+  </xsl:template>
+</xsl:stylesheet>

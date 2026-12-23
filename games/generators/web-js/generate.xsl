@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- generate.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- The web-js target: a game file in, one web page out (<game>.html), plain
+     JavaScript on a canvas that a double click plays. The page is the game's
+     numbers, its objects as records, the verbs it uses as small functions, its
+     rules, and one frame(). Nothing of the engine goes with it and nothing in it
+     names the engine.
+
+     A file here is a part of the page or a word, never a kind of game. Each word
+     is known (mode "knows", ../words/gaps.xsl) beside what it writes, and is in
+     the page only when the game uses it.
+
+     Run by xgecli (xge/cli/source/generate.cpp) with libxslt, after the engine
+     has read and checked the game. -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:exsl="http://exslt.org/common"
+    extension-element-prefixes="exsl">
+
+  <xsl:include href="../words/gaps.xsl" />
+  <xsl:include href="../words/names.xsl" />
+  <xsl:include href="../words/values.xsl" />
+  <xsl:include href="names.xsl" />
+  <xsl:include href="values.xsl" />
+  <xsl:include href="page.xsl" />
+  <xsl:include href="objects.xsl" />
+  <xsl:include href="inputs.xsl" />
+  <xsl:include href="collisions.xsl" />
+  <xsl:include href="verbs/bounce.xsl" />
+  <xsl:include href="verbs/deflect.xsl" />
+  <xsl:include href="verbs/fullscreen.xsl" />
+  <xsl:include href="verbs/move.xsl" />
+  <xsl:include href="verbs/reset.xsl" />
+  <xsl:include href="verbs/stick.xsl" />
+
+  <xsl:output method="xml" indent="yes" encoding="UTF-8" />
+
+  <!-- The page's name (volley_min) and the game file it is made from. -->
+  <xsl:param name="name" select="'game'" />
+  <xsl:param name="source" select="concat($name, '.xml')" />
+
+  <xsl:template match="/">
+    <xsl:call-template name="stop-at-gaps">
+      <xsl:with-param name="target" select="'web-js'" />
+      <xsl:with-param name="source" select="$source" />
+    </xsl:call-template>
+
+    <exsl:document href="{$name}.html" method="text" encoding="UTF-8">
+      <xsl:apply-templates select="game" mode="page" />
+    </exsl:document>
+
+    <generated>
+      <file path="{$name}.html" />
+      <license path="LICENSE" from="LICENSE" />
+    </generated>
+  </xsl:template>
+</xsl:stylesheet>

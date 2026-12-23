@@ -1,0 +1,84 @@
+// test_web_js.cpp
+// XML Game Engine
+// author: beefviper
+// date: Dec 23, 2026
+//
+// What the web-js target (games/generators/web-js/) writes, and what it refuses.
+// How a page plays is checked by running it (xge/tests/written/, tests.cmake).
+
+#include "scratch.h"
+#include "generate.h"
+
+#include <catch2/catch_test_macros.hpp>
+
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+#include <string>
+
+using namespace xge;
+
+namespace
+{
+	namespace fs = std::filesystem;
+
+	// Where one test's page goes, removed afterwards.
+	class PageFolder
+	{
+	public:
+		explicit PageFolder(const std::string& name) : path(fs::temp_directory_path() / scratchName(name)) { fs::remove_all(path); }
+		~PageFolder()
+		{
+			std::error_code ignored;
+			fs::remove_all(path, ignored);
+		}
+		PageFolder(const PageFolder&) = delete;
+		PageFolder& operator=(const PageFolder&) = delete;
+
+		fs::path path;
+	};
+
+	GeneratedProgram writePage(const std::string& game, const fs::path& output)
+	{
+		GenerateRequest request;
+		request.gameFile = fs::current_path() / "descriptions" / (game + ".xml");
+		request.target = "web-js";
+		request.generators = fs::current_path() / "generators";
+		request.dataFolder = fs::current_path();
+		request.engineFolder = XGE_ENGINE_FOLDER;
+		request.output = output;
+		return generateGame(request);
+	}
+}
+
+TEST_CASE("web-js writes one page that names nothing of the engine", "[generate][web-js]")
+{
+	const PageFolder folder("xge_test_web_js_page");
+	const GeneratedProgram program = writePage("volley_min", folder.path);
+	REQUIRE(program.files.size() == 2);
+	CHECK(program.files[0] == fs::path("volley_min.html"));
+	CHECK(program.files[1] == fs::path("LICENSE"));
+
+	std::ifstream in(folder.path / "volley_min.html", std::ios::binary);
+	std::stringstream text;
+	text << in.rdbuf();
+	const std::string page = text.str();
+	CHECK(page.find("<title>Volley</title>") != std::string::npos);
+	CHECK(page.find("deflect(ball, other, side, 45);") != std::string::npos);
+	for (const char* word : { "xge", "XGE", "XML", "xml", "engine", "Engine", "NaN" })
+	{
+		INFO(word);
+		CHECK(page.find(word) == std::string::npos);
+	}
+}
+
+TEST_CASE("web-js lists every word it cannot write yet and writes nothing", "[generate][web-js]")
+{
+	const PageFolder folder("xge_test_web_js_gaps");
+	std::string message;
+	try { writePage("burrow", folder.path); }
+	catch (const GenerateError& error) { message = error.what(); }
+	CHECK(message.find("web-js cannot write these parts of burrow.xml yet:") != std::string::npos);
+	CHECK(message.find("<push> in <input>") != std::string::npos);
+	CHECK_FALSE(fs::exists(folder.path));
+}

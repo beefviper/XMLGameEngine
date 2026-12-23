@@ -222,8 +222,7 @@ TEST_CASE("generate needs a known target and output needs generate", "[cli]")
 	// -g is still the game, not generate.
 	CHECK(parseCommandLine({ "-g", "volley" }).generate.empty());
 	CHECK(parseCommandLine({}).generate.empty());
-	// None yet: the earlier four were retired.
-	CHECK(generateTargets().empty());
+	CHECK(parseCommandLine({ "volley", "--generate", "web-js" }).generate == "web-js");
 }
 
 TEST_CASE("record writes the game played into the game file, once and not when generating", "[cli][demo]")

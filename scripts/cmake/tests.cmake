@@ -129,6 +129,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_cli.cpp"
 	"xge/tests/engine/test_data_folder.cpp"
 	"xge/tests/engine/test_generate.cpp"
+	"xge/tests/engine/test_web_js.cpp"
 	"xge/tests/games/test_swarmdive.cpp"
 	"xge/tests/games/test_vinerun.cpp"
 	"xge/tests/engine/test_places.cpp"
@@ -214,6 +215,23 @@ include(CTest)
 include(Catch)
 catch_discover_tests(xgetest
 	WORKING_DIRECTORY "$<TARGET_FILE_DIR:xgetest>/games")
+
+# The pages the web-js generator writes, played (xge/tests/written/<game>.js)
+# where there is Node.js to run them.
+find_program(XGE_NODE node DOC "Node.js, which plays the pages web-js writes in the tests")
+if (XGE_NODE AND LibXslt_FOUND AND LibXml2_FOUND)
+	foreach(page games/descriptions/volley_min xge/tests/written/crossways)
+		get_filename_component(game "${page}" NAME)
+		add_test(NAME "web-js play: ${game}"
+			COMMAND "${CMAKE_COMMAND}" -DXGECLI=$<TARGET_FILE:xgecli> -DNODE=${XGE_NODE}
+				-DGAME=${PROJECT_SOURCE_DIR}/${page}.xml
+				-DCHECK=${PROJECT_SOURCE_DIR}/xge/tests/written/${game}.js
+				-DOUTPUT=${CMAKE_BINARY_DIR}/written/web-js/${game}
+				-P ${PROJECT_SOURCE_DIR}/scripts/cmake/play_page.cmake)
+	endforeach()
+else()
+	message(STATUS "no Node.js or libxslt: the pages web-js writes are not played in the tests")
+endif()
 
 # A test program kept out of the ordinary ctest, given to ctest in a folder
 # of its own, build/<folder>, so its cases are counted and timed as
