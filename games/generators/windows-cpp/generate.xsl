@@ -30,6 +30,7 @@
   <xsl:include href="program.xsl" />
   <xsl:include href="project.xsl" />
   <xsl:include href="words/become.xsl" />
+  <xsl:include href="words/bitmap.xsl" />
   <xsl:include href="words/bounce.xsl" />
   <xsl:include href="words/cells.xsl" />
   <xsl:include href="words/circle.xsl" />
@@ -60,6 +61,7 @@
   <xsl:include href="words/timer.xsl" />
   <xsl:include href="words/track.xsl" />
   <xsl:include href="words/trigger.xsl" />
+  <xsl:include href="words/wrap.xsl" />
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />
 

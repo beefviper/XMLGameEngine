@@ -9,7 +9,7 @@ What is next, and nothing else. This is the only list of work in the repository:
 ## Where things stand
 
 - **80 games** in `games/descriptions/`, every one an original: arcade, grid puzzles, tables and tracks, boards and cards ([the shipped games](reference/games.md)). Every game from a commercial original was replaced (G1, done).
-- **Generators:** `windows-cpp` and `web-js` write the words of `volley_min`, `volley`, `snake` and `brickbat`, `web-js` those of `cometrun` and `cueball` too ([W1](#w1-writing-out-by-the-words)). The four there were before are [retired](#retired).
+- **Generators:** `windows-cpp` and `web-js` write the words of `volley_min`, `volley`, `snake`, `brickbat` and `cometrun`, `web-js` those of `cueball` too ([W1](#w1-writing-out-by-the-words)). The four there were before are [retired](#retired).
 - **Engine:** delta time, the C++ review, verbs a file each, parts in stores, windows on SFML, SDL2, raylib, GLFW, OpenGL, Vulkan, Win32 and Direct3D 9 to 12: all done. Sounds play from WAV, MP3 and Ogg files as well as synth.
 - **Computer players** are named `<computer>`s in the game file: boards by a search over weighted measures, cards and dice by rules of thumb or written `<rules>`, and any game's player by looking ahead (`xgecli --computer`, `--make-demo`). Every arcade game ships a demo.
 - **Cards:** every card game's rules are written; `<undo />` takes back a move in any game played by steps (Crates, Klondike).

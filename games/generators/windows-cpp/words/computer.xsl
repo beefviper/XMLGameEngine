@@ -9,9 +9,10 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <!-- One is for a game with seats. Where there are none a person always
-       plays, and what would play for them is left out. -->
-  <xsl:variable name="thinking" select="$states/computer[//people or not(number(@seat) = 1)]" />
+  <!-- One for the first seat plays only when nobody sits there. Somebody does
+       until a <people> says fewer than 1: where none does, it and what it goes
+       by are left out. -->
+  <xsl:variable name="thinking" select="$states/computer[not(number(@seat) = 1) or //people[not(number(.) &gt;= 1)]]" />
 
   <xsl:template match="computers | computers/computer | computers/computer/@name | computer/rules | condition/hold
       | state/computer/@seat | computer/think | think/@by | think/@computer" mode="knows" />

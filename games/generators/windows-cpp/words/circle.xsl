@@ -21,6 +21,7 @@
     <xsl:param name="indent" select="'&#9;&#9;'" />
     <xsl:variable name="across"><xsl:text>2 * </xsl:text><xsl:apply-templates select="circle/radius" mode="value"><xsl:with-param name="wrap" select="3" /></xsl:apply-templates></xsl:variable>
     <xsl:value-of select="concat($indent, $thing, '.size = { ', $across, ', ', $across, ' };&#10;', $indent, $thing, '.round = true;&#10;')" />
+    <xsl:if test="../sprite/bitmap"><xsl:value-of select="concat($indent, $thing, '.picture = nullptr;&#10;')" /></xsl:if>
     <xsl:if test="circle/color">
       <xsl:value-of select="concat($indent, $thing, '.color = ')" /><xsl:apply-templates select="circle/color" mode="color" /><xsl:text>;&#10;</xsl:text>
     </xsl:if>

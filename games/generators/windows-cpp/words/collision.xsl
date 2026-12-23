@@ -27,6 +27,12 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- <type>pixel</type>: touched where its picture is drawn, and so is what it
+       touches. Where other pictures are touched by their boxes, each says which. -->
+  <xsl:template match="collisions/type" mode="knows"><xsl:if test="normalize-space(.) != 'pixel'">of <xsl:value-of select="." /></xsl:if></xsl:template>
+  <xsl:variable name="pixels" select="$bitmaps and ($kinds | $outer-groups)/collisions/type" />
+  <xsl:variable name="pixels-or-boxes" select="$pixels and $kinds[.//bitmap][(. | ancestor::group)/collisions][not((. | ancestor::group)/collisions/type)]" />
+
   <!-- of things that move freely; those of a map's cells step (cells.xsl) -->
   <xsl:variable name="edge-rules" select="($kinds[not(parent::map)] | $outer-groups)/collisions/collision[@edge]" />
   <xsl:variable name="touch-rules" select="($kinds[not(parent::map)] | $outer-groups)/collisions/collision[not(@edge)]" />
@@ -102,9 +108,9 @@
         <xsl:with-param name="what" select="$what" />
         <xsl:with-param name="class" select="'Game::'" />
         <xsl:with-param name="used">
-          <xsl:if test="$rules/*[self::bounce or self::stick or self::deflect or self::condition or self::any] or $rules/play[@sound = /game/sounds/sound[pan/follow]/@name] or $rules/*[@variable and not(contains(@variable, '.'))] or $rules//*[self::despawn or self::grow or self::die or self::self or self::become[not(@object)] or self::trigger[not(@object)]]"> thing </xsl:if>
+          <xsl:if test="$rules/*[self::bounce or self::stick or self::wrap or self::reset[not(@*)] or @who or self::deflect or self::condition or self::any] or $rules/play[@sound = /game/sounds/sound[pan/follow]/@name] or $rules/*[@variable and not(contains(@variable, '.'))] or $rules//*[self::despawn or self::grow or self::die or self::self or self::become[not(@object)] or self::trigger[not(@object)]]"> thing </xsl:if>
           <xsl:if test="$rules/deflect"> other </xsl:if>
-          <xsl:if test="$rules/*[self::bounce or self::stick or self::deflect] or $rules[@edge != 'all']"> side </xsl:if>
+          <xsl:if test="$rules/*[self::bounce or self::stick or self::wrap or self::deflect] or $rules[@edge != 'all']"> side </xsl:if>
         </xsl:with-param>
       </xsl:call-template>
       <xsl:text>&#10;&#9;{&#10;</xsl:text>
@@ -258,7 +264,14 @@ inline Span overlap(float one, float oneSize, float other, float otherSize, floa
 	return ahead &lt; 0 &amp;&amp; behind > 0 ? Span{ -ever, ever } : Span{ ever, -ever };
 }
 
-// The moment two moving things first touch in the next `seconds`, if they do:
+<xsl:choose>
+<xsl:when test="$pixels">// The moment two boxes first touch in the next `seconds`, the one going at `speed`
+// past the other, if they do: once they overlap along both axes. Two overlapping
+// already meet at once, on the side they are least far in.
+inline std::optional&lt;Meeting&gt; meeting(const Box&amp; one, const Box&amp; other, sf::Vector2f speed, float seconds)
+{
+</xsl:when>
+<xsl:otherwise>// The moment two moving things first touch in the next `seconds`, if they do:
 // once they overlap along both axes. Two overlapping already meet at once, on
 // the side they are least far in; two standing still do not.
 inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&amp; other, float seconds)
@@ -266,7 +279,8 @@ inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&am
 <xsl:if test="$dying">	if (!one.visible || !other.visible) { return std::nullopt; } // out of the game
 </xsl:if>	if (one.velocity == sf::Vector2f{} &amp;&amp; other.velocity == sf::Vector2f{}) { return std::nullopt; }
 	const sf::Vector2f speed = one.velocity - other.velocity;
-	const Span across = overlap(one.position.x, one.size.x, other.position.x, other.size.x, speed.x);
+</xsl:otherwise>
+</xsl:choose>	const Span across = overlap(one.position.x, one.size.x, other.position.x, other.size.x, speed.x);
 	const Span down = overlap(one.position.y, one.size.y, other.position.y, other.size.y, speed.y);
 	const float from = std::max(across.from, down.from);
 	const float to = std::min(across.to, down.to);
@@ -282,7 +296,39 @@ inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&am
 	if (in.x &lt; in.y) { return Meeting{ 0, apart.x &lt; 0 ? Side::Right : Side::Left }; }
 	return Meeting{ 0, apart.y &lt; 0 ? Side::Bottom : Side::Top };
 }
-</xsl:if>
+<xsl:if test="$pixels">
+// What is solid of a thing, from its top left: what is drawn of its picture, or
+// all of it.
+inline std::span&lt;const Box&gt; solidOf(const Thing&amp; thing, const Box&amp; all)
+{
+	return thing.picture ? std::span&lt;const Box&gt;(thing.picture->solid) : std::span&lt;const Box&gt;(&amp;all, 1);
+}
+
+// The moment two moving things first touch in the next `seconds`, if they do:
+// the first that something solid of one meets something solid of the other. Two
+// standing still do not.
+inline std::optional&lt;Meeting&gt; touching(const Thing&amp; one, const Thing&amp; other, float seconds)
+{
+<xsl:if test="$dying">	if (!one.visible || !other.visible) { return std::nullopt; } // out of the game
+</xsl:if>	if (one.velocity == sf::Vector2f{} &amp;&amp; other.velocity == sf::Vector2f{}) { return std::nullopt; }
+	const sf::Vector2f speed = one.velocity - other.velocity;
+	const std::optional&lt;Meeting&gt; near = meeting({ one.position, one.size }, { other.position, other.size }, speed, seconds);
+	if (!near || (<xsl:choose><xsl:when test="$pixels-or-boxes">!one.byPixels &amp;&amp; !other.byPixels</xsl:when><xsl:otherwise>!one.picture &amp;&amp; !other.picture</xsl:otherwise></xsl:choose>)) { return near; }
+
+	std::optional&lt;Meeting&gt; first;
+	const Box allOfOne{ {}, one.size };
+	const Box allOfOther{ {}, other.size };
+	for (const Box&amp; part : solidOf(one, allOfOne))
+	{
+		for (const Box&amp; its : solidOf(other, allOfOther))
+		{
+			const auto met = meeting({ one.position + part.position, part.size }, { other.position + its.position, its.size }, speed, seconds);
+			if (met &amp;&amp; (!first || met->time &lt; first->time)) { first = met; }
+		}
+	}
+	return first;
+}
+</xsl:if></xsl:if>
 <xsl:if test="$edge-rules">
 // When a moving thing reaches that side of the window in the next `seconds`;
 // one past it already, at once.
@@ -318,7 +364,7 @@ public:
 <xsl:if test="$touch-rules">
 	void between(const Thing&amp; one, const Thing&amp; other, const Rules&amp; run)
 	{
-		if (const auto met = meeting(one, other, time)) { take({ &amp;one, &amp;other, met->side }, met->time, run); }
+		if (const auto met = <xsl:choose><xsl:when test="$pixels">touching</xsl:when><xsl:otherwise>meeting</xsl:otherwise></xsl:choose>(one, other, time)) { take({ &amp;one, &amp;other, met->side }, met->time, run); }
 	}
 </xsl:if>
 <xsl:if test="$edge-rules">
