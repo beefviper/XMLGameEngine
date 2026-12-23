@@ -39,8 +39,11 @@
   </xsl:template>
   <xsl:template name="number-of-an-object">
     <xsl:param name="name" />
-    <xsl:variable name="owner" select="$objects[@name][starts-with($name, concat(@name, '.'))][1]" />
-    <xsl:variable name="clock" select="($owner | $owner/parent::group)/timers/timer[@name = substring-after($name, concat($owner/@name, '.'))]" />
+    <xsl:variable name="owner" select="($objects[@name][starts-with($name, concat(@name, '.'))] | $kinds/member[starts-with($name, concat(../@name, '.', count(preceding-sibling::member) + 1, '.'))])[1]" />
+    <!-- or grouper.2, as its group counts it -->
+    <xsl:variable name="said" select="$owner/@name[starts-with($name, concat(., '.'))]" />
+    <xsl:variable name="part" select="substring-after($name, concat($said, substring(concat($owner/../@name, '.', count($owner/preceding-sibling::member) + 1), 1, 200 * not($said)), '.'))" />
+    <xsl:variable name="clock" select="($owner | $owner/parent::group)/timers/timer[@name = $part]" />
     <xsl:if test="not($owner)">
       <xsl:message terminate="yes">windows-cpp cannot write the number <xsl:value-of select="$name" /> yet</xsl:message>
     </xsl:if>
@@ -55,7 +58,7 @@
       </xsl:when>
       <xsl:otherwise>
         <xsl:apply-templates select="$owner" mode="field" />
-        <xsl:apply-templates select="$owner" mode="part"><xsl:with-param name="part" select="substring-after($name, concat($owner/@name, '.'))" /></xsl:apply-templates>
+        <xsl:apply-templates select="$owner" mode="part"><xsl:with-param name="part" select="$part" /></xsl:apply-templates>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>

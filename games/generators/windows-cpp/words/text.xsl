@@ -10,7 +10,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="written" select="$objects[sprite/text/number]" />
+  <xsl:variable name="written" select="$objects[sprite/text/*[self::number or self::choose]]" />
 
   <xsl:template match="member/sprite | styles | style | style/@name | style/size | sprite/text | text/@style | text/content | text/size | number[parent::text]" mode="knows" />
   <xsl:template match="style" mode="knows"><xsl:if test="not(size) and //text/@style = @name">a &lt;style&gt; with no &lt;size&gt;</xsl:if></xsl:template>
@@ -65,9 +65,10 @@
     <xsl:param name="thing" />
     <xsl:param name="indent" select="'&#9;&#9;'" />
     <xsl:value-of select="concat($indent, 'write(', $thing, ', ')" />
-    <xsl:for-each select="text/*[self::content or self::number]">
+    <xsl:for-each select="text/*[self::content or self::number or self::choose]">
       <xsl:if test="position() &gt; 1"> + " " + </xsl:if>
       <xsl:choose>
+        <xsl:when test="self::choose"><xsl:apply-templates select="." mode="written" /></xsl:when>
         <xsl:when test="self::number">
           <xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable>
           <xsl:choose><xsl:when test="$count != ''">std::to_string(</xsl:when><xsl:otherwise>shown(</xsl:otherwise></xsl:choose><xsl:apply-templates select="." mode="value" /><xsl:text>)</xsl:text>
@@ -97,9 +98,10 @@
 </xsl:text>
       <xsl:for-each select="$written">
         <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
-        <xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates>
+        <xsl:if test="sprite[2]"><xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(', $field, '.look);&#10;')" /></xsl:if>
+        <xsl:apply-templates select="sprite[not(../sprite[2])]" mode="look"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates>
         <xsl:variable name="hangs"><xsl:apply-templates select="." mode="hangs-on-size" /></xsl:variable>
-        <xsl:if test="$hangs != ''"><xsl:apply-templates select="." mode="put-in-place" /></xsl:if>
+        <xsl:if test="$hangs != '' and not(sprite[2])"><xsl:apply-templates select="." mode="put-in-place" /></xsl:if>
       </xsl:for-each>
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:if>

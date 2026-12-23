@@ -25,7 +25,7 @@
       <xsl:when test="remaining and (@variable or @sprite or not(@object or @class))">of some that a test picks</xsl:when>
       <xsl:when test="remaining and not(($kinds | $outer-groups)[not(ancestor::map)][@name = current()/@object or @class = current()/@class])">of what is not there, or in a map</xsl:when>
       <xsl:when test="remaining" />
-      <xsl:when test="@distance and $tests and not(@object or @class or @variable) and ancestor::*[self::object or self::group][1] and $objects[not(ancestor::map)][@name = current()/@distance]" />
+      <xsl:when test="@distance and $tests and not(@class or @variable) and (@object = $objects[not(ancestor::map)]/@name or not(@object) and ancestor::*[self::object or self::group][1]) and $objects[not(ancestor::map)][@name = current()/@distance]" />
       <xsl:when test="not(@variable and $tests)">unknown</xsl:when>
       <xsl:when test="@object and @class">an object of a class</xsl:when>
       <xsl:when test="@object and not(($grids | $copied)/@name = @object or $objects[@name = current()/@object or parent::group/@name = current()/@object])">of an object that is not in the game's screens</xsl:when>
@@ -61,11 +61,12 @@
       <xsl:when test="@distance">
         <!-- distance(lamb, shepherd) &lt; calling -->
         <xsl:variable name="one" select="$objects[@name = current()/@distance]" />
-        <xsl:variable name="nearest"><xsl:call-template name="nearest-of"><xsl:with-param name="name" select="@distance" /><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="from"><xsl:choose><xsl:when test="@object"><xsl:apply-templates select="$objects[@name = current()/@object]" mode="field" /></xsl:when><xsl:otherwise><xsl:value-of select="$thing" /></xsl:otherwise></xsl:choose></xsl:variable>
+        <xsl:variable name="nearest"><xsl:call-template name="nearest-of"><xsl:with-param name="name" select="@distance" /><xsl:with-param name="thing" select="string($from)" /></xsl:call-template></xsl:variable>
         <xsl:choose>
           <xsl:when test="$one">
             <xsl:if test="count($one | $dying) = count($dying)"><xsl:value-of select="concat(substring-after($nearest, '&amp;'), '.visible &amp;&amp; ')" /></xsl:if>
-            <xsl:value-of select="concat('distance(', $thing, ', ', substring-after($nearest, '&amp;'), ')', $against)" />
+            <xsl:value-of select="concat('distance(', $from, ', ', substring-after($nearest, '&amp;'), ')', $against)" />
           </xsl:when>
           <xsl:otherwise><xsl:message terminate="yes">how far the nearest of a group is</xsl:message></xsl:otherwise>
         </xsl:choose>

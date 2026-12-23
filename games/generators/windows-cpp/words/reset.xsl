@@ -84,7 +84,7 @@ bool among(const Thing&amp; thing, const Things&amp; things)
     <xsl:text>&#10;&#9;void Game::start</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; ', $one, ')&#10;&#9;{&#10;')" />
     <xsl:value-of select="concat('&#9;&#9;', $one, '.position = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /><xsl:with-param name="thing" select="$one" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
     <xsl:value-of select="concat('&#9;&#9;', $one, '.velocity = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
-    <xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$one" /></xsl:call-template><xsl:text>&#9;}&#10;</xsl:text>
+    <xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$one" /></xsl:call-template><xsl:call-template name="let-go-again"><xsl:with-param name="thing" select="string($one)" /></xsl:call-template><xsl:text>&#9;}&#10;</xsl:text>
   </xsl:template>
 
   <!-- One of many in groups of a group: as those of its own do. -->
@@ -105,6 +105,7 @@ bool among(const Thing&amp; thing, const Things&amp; things)
     </xsl:for-each>
     <xsl:if test="not(velocity or group/velocity)"><xsl:value-of select="concat('&#9;&#9;', $one, '.velocity = {};&#10;')" /></xsl:if>
     <xsl:for-each select="group[1]"><xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$one" /></xsl:call-template></xsl:for-each>
+    <xsl:call-template name="let-go-again"><xsl:with-param name="thing" select="string($one)" /></xsl:call-template>
     <xsl:text>&#9;}&#10;</xsl:text>
   </xsl:template>
 
@@ -143,6 +144,7 @@ bool among(const Thing&amp; thing, const Things&amp; things)
       </xsl:choose>
     </xsl:for-each>
     <xsl:if test="$others = ''"><xsl:value-of select="$speed" /></xsl:if>
+    <xsl:call-template name="let-go-again"><xsl:with-param name="thing" select="string($one)" /></xsl:call-template>
     <xsl:text>&#9;}&#10;</xsl:text>
   </xsl:template>
 </xsl:stylesheet>
