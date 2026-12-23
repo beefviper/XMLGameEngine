@@ -14,6 +14,22 @@
 
   <xsl:template match="state/inputs | states/inputs | inputs/input[not(ancestor::seat)] | input/@button | input/button" mode="knows" />
   <xsl:template match="actions | actions/action | action/@name" mode="knows" />
+  <!-- The mouse: an input of where it is, each way of its own. -->
+  <xsl:template match="input/@axis" mode="knows">
+    <xsl:if test="not(. = 'mouse.x' or . = 'mouse.y')"><xsl:value-of select="concat('the axis ', .)" /></xsl:if>
+    <xsl:if test="parent::input[button or @button or *[not(self::trigger)]]">with something other than an action</xsl:if>
+    <xsl:if test="ancestor::seat or not(ancestor::state)">of a seat, or in the inputs of every state</xsl:if>
+  </xsl:template>
+  <xsl:template match="input[@axis]/trigger" mode="knows" priority="2">
+    <xsl:if test="not(//objects//*[self::object or self::member][@name = current()/@object]/ancestor-or-self::*[self::object or self::group][1]/actions/action[@name = current()/@action][track and not(*[not(self::track)])])">of an action that does more than track</xsl:if>
+  </xsl:template>
+  <xsl:template match="input[not(@axis)]/trigger[//action[@name = current()/@action]/track]" mode="knows" priority="2">of a &lt;track /&gt; by a key</xsl:template>
+
+  <!-- An action a touch runs, of the thing that touched. -->
+  <xsl:template match="collision/trigger[not(@object)]" mode="knows">
+    <xsl:if test="not(ancestor::*[self::object or self::group][1]/actions/action[@name = current()/@action][not(move or track)])">of an action it cannot find, or one held</xsl:if>
+  </xsl:template>
+
   <xsl:template match="input/trigger | state/timers/timer/trigger" mode="knows">
     <xsl:if test="not(//objects//*[@name = current()/@object]/ancestor-or-self::*[self::object or self::group][1]/actions/action[@name = current()/@action])">of an action or an object it cannot find</xsl:if>
     <xsl:if test="//action[@name = current()/@action][move] and //action[@name = current()/@action][not(move)]">of an action held for one object and not for another</xsl:if>
@@ -22,7 +38,8 @@
   <xsl:template match="trigger/@object | trigger/@action" mode="knows" />
 
   <!-- The keys of the state, and those every state shares that it does not take. -->
-  <xsl:variable name="bound" select="$states/inputs//input" />
+  <xsl:variable name="bound" select="$states/inputs//input[not(@axis)]" />
+  <xsl:variable name="pointed" select="$states/inputs/input[@axis]" />
   <xsl:variable name="shared" select="/game/states/inputs/input[not(@button = $bound/@button or @button = $bound/button or button = $bound/@button or button = $bound/button)]" />
   <xsl:variable name="inputs" select="$bound | $shared" />
   <xsl:template match="states/inputs/input[@button = //state/inputs//button or @button = //state/inputs//input/@button or button = //state/inputs//button or button = //state/inputs//input/@button]" mode="knows" priority="2">
@@ -47,7 +64,7 @@
       <xsl:variable name="one"><xsl:apply-templates select="$kind" mode="one" /></xsl:variable>
       <xsl:text>&#10;function </xsl:text>
       <xsl:apply-templates select="$kind" mode="function-name"><xsl:with-param name="does" select="@name" /></xsl:apply-templates>
-      <xsl:value-of select="concat('(', $one, ') {&#10;')" />
+      <xsl:value-of select="concat('(', $one, substring(', axis, at', 1, 10 * boolean(track)), ') {&#10;')" />
       <xsl:for-each select="*">
         <xsl:text>  </xsl:text>
         <xsl:apply-templates select="." mode="do"><xsl:with-param name="it" select="$one" /></xsl:apply-templates>
@@ -55,6 +72,12 @@
       </xsl:for-each>
       <xsl:text>}&#10;</xsl:text>
     </xsl:for-each>
+  </xsl:template>
+
+  <xsl:template match="collision/trigger[not(@object)]" mode="do" priority="2">
+    <xsl:param name="it" />
+    <xsl:apply-templates select="ancestor::*[self::object or self::group][1]" mode="function-name"><xsl:with-param name="does" select="@action" /></xsl:apply-templates>
+    <xsl:value-of select="concat('(', $it, ');')" />
   </xsl:template>
 
   <!-- <trigger>: the action's function, given the object, or each of a group. -->
@@ -214,6 +237,17 @@ addEventListener('blur', () => held.forEach(letGo));
         <xsl:call-template name="steering"><xsl:with-param name="among" select="$moves" /></xsl:call-template>
         <xsl:text>}&#10;</xsl:text>
       </xsl:if>
+      <xsl:if test="inputs/input/@axis">
+        <xsl:text>&#10;// The mouse has moved along an axis, to so many pixels.&#10;function </xsl:text>
+        <xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'point'" /></xsl:apply-templates><xsl:text>(axis, at) {&#10;</xsl:text>
+        <xsl:for-each select="inputs/input[@axis]/trigger">
+          <xsl:variable name="object" select="//objects//*[self::object or self::member][@name = current()/@object]" />
+          <xsl:value-of select="concat(&quot;  if (axis === '&quot;, substring-after(../@axis, '.'), &quot;') &quot;)" />
+          <xsl:apply-templates select="$object/ancestor-or-self::*[self::object or self::group][1]" mode="function-name"><xsl:with-param name="does" select="@action" /></xsl:apply-templates>
+          <xsl:text>(</xsl:text><xsl:apply-templates select="$object" mode="called" /><xsl:text>, axis, at);&#10;</xsl:text>
+        </xsl:for-each>
+        <xsl:text>}&#10;</xsl:text>
+      </xsl:if>
       <xsl:if test="inputs//input/*[count(. | $pressed) = count($pressed)]">
         <xsl:text>&#10;function </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'press'" /></xsl:apply-templates><xsl:text>(key) {&#10;</xsl:text>
         <xsl:apply-templates select="inputs//input" mode="press" />
@@ -296,6 +330,28 @@ function readPads() {
     }
   });
 }
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+
+  <xsl:template name="pointing">
+    <xsl:if test="$pointed">
+      <xsl:text>
+// The mouse over the picture, in its own pixels however large it is shown. Only
+// as it moves, so the keys work while it lies still.
+const mouse = {};
+canvas.addEventListener('mousemove', event => {
+</xsl:text>
+      <xsl:if test="$demo"><xsl:text>  if (demoPlaying) return;&#10;</xsl:text></xsl:if>
+      <xsl:text>  const scale = Math.min(canvas.clientWidth / windowWidth, canvas.clientHeight / windowHeight);
+  const x = (event.offsetX - canvas.clientWidth / 2) / scale + windowWidth / 2;
+  const y = (event.offsetY - canvas.clientHeight / 2) / scale + windowHeight / 2;
+  if (x &lt; 0 || y &lt; 0 || x &gt;= windowWidth || y &gt;= windowHeight) return;
+  for (const [axis, at] of Object.entries({ x, y })) {
+    if (at !== mouse[axis]) current().point?.(axis, at);
+    mouse[axis] = at;
+  }
+});
 </xsl:text>
     </xsl:if>
   </xsl:template>

@@ -103,7 +103,7 @@ xgecli volley_min --generate windows-cpp -o out/volley  # or into the folder nam
 | `windows-cpp` | a C++ program on SFML 3 with its own `CMakeLists.txt`: `<game>.h` (the numbers and the objects), `<game>.cpp` (where things start, the keys, the rules, a frame), `verbs.h` (what things do, only the verbs the game uses), `main.cpp` (the window) and, when the game has them, `sounds.cpp` and `demo.h` |
 | `web-js` | one web page, `<game>.html`, in plain JavaScript on a canvas: a double click plays it. The numbers, a record per object, the verbs the game uses, its rules, its states and one `frame()`. A page with words holds the font too, at its end |
 
-**A game with a word the target cannot write yet is refused**, each such word listed. So far both write the words of `volley_min`, `volley` and `snake` ([plan](../plan.md#w1-writing-out-by-the-words)).
+**A game with a word the target cannot write yet is refused**, each such word listed. So far both write the words of `volley_min`, `volley` and `snake` below ([plan](../plan.md#w1-writing-out-by-the-words)).
 
 | Of | Written |
 |---|---|
@@ -113,6 +113,7 @@ xgecli volley_min --generate windows-cpp -o out/volley  # or into the folder nam
 | the game | states, `<push>`, `<pop>`, `<show>`, `<keep>`, sounds in notes, the `<demo>`, F11 |
 | maps of `<cells />` | their pieces, `<go>`, `<chain>` and `<grow />`, `<despawn />`, `<spawn>` into a `<free />` cell |
 | numbers | `<random>` and the sums |
+| `web-js` only, from `brickbat` | groups in groups, rows with looks of their own, looks of different sizes, `<right>` and `<bottom>` places, `<die />` and `<remaining>`, `<self>`, `<bounce />` off a thing, an action a touch triggers, the mouse by `<track />` |
 
 A written game does what the engine does, not to the last decimal. It uses none of its code.
 

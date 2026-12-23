@@ -81,7 +81,7 @@ const </xsl:text><xsl:value-of select="$it" /><xsl:text> = {
       <xsl:text>,&#10;</xsl:text>
     </xsl:for-each>
     <xsl:text>  },
-  things: [</xsl:text><xsl:apply-templates select="object | group" mode="listed"><xsl:with-param name="as-lists" select="true()" /></xsl:apply-templates><xsl:text>],
+  things: [</xsl:text><xsl:call-template name="listed"><xsl:with-param name="things" select="object | group" /><xsl:with-param name="as-lists" select="true()" /></xsl:call-template><xsl:text>],
 };
 
 // Everything in it as the rows have it.

@@ -16,6 +16,8 @@
       | collision/condition | collision/any | condition/any" mode="knows" />
   <xsl:template match="condition/@object | condition/@class | condition/@variable" mode="knows" />
   <xsl:template match="condition/atleast | condition/atmost | condition/above | condition/below | condition/equal | condition/unequal" mode="knows" />
+  <xsl:template match="condition/remaining" mode="knows" />
+  <xsl:template match="condition[@variable or @sprite or not(@object or @class)]/remaining" mode="knows" priority="2">of some that a test picks</xsl:template>
   <!-- with no number to test, showing the look is the test -->
   <xsl:template match="condition/@sprite" mode="knows" />
   <xsl:template match="object/@class | group/@class" mode="knows" />
@@ -48,10 +50,21 @@
   <xsl:template match="condition" mode="test">
     <xsl:param name="it" />
     <xsl:param name="among" select="false()" />
-    <xsl:variable name="matched" select="$kinds[not(current()/@class) or @class = current()/@class][not(current()/@object) or @name = current()/@object]
+    <xsl:variable name="matched" select="$kinds[not(current()/@class) or ancestor-or-self::*[@class][1]/@class = current()/@class][not(current()/@object) or ancestor-or-self::*[self::object or self::group]/@name = current()/@object]
         | $objects[self::member][@name = current()/@object]" />
     <xsl:variable name="number" select="atleast | atmost | above | below | equal | unequal" />
     <xsl:choose>
+      <!-- how many are still in play -->
+      <xsl:when test="remaining">
+        <xsl:variable name="list"><xsl:call-template name="list-of"><xsl:with-param name="matched" select="$matched" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="one"><xsl:choose><xsl:when test="count($matched) = 1"><xsl:apply-templates select="$matched" mode="one" /></xsl:when><xsl:otherwise>thing</xsl:otherwise></xsl:choose></xsl:variable>
+        <xsl:variable name="there"><xsl:value-of select="$one" /><xsl:choose><xsl:when test="$hides"><xsl:value-of select="concat(' =&gt; ', $one, '.visible')" /></xsl:when><xsl:otherwise> => true</xsl:otherwise></xsl:choose></xsl:variable>
+        <xsl:choose>
+          <xsl:when test="number(remaining) = 0 and $hides and count($matched) = 1 and not($matched/self::group)"><xsl:text>!</xsl:text><xsl:apply-templates select="$matched" mode="called" />.visible</xsl:when>
+          <xsl:when test="number(remaining) = 0"><xsl:value-of select="concat('!', $list, '.some(', $there, ')')" /></xsl:when>
+          <xsl:otherwise><xsl:value-of select="concat($list, '.filter(', $there, ').length &lt;= ')" /><xsl:apply-templates select="remaining" mode="value" /></xsl:otherwise>
+        </xsl:choose>
+      </xsl:when>
       <xsl:when test="any and not(@object or @class or @variable)"><xsl:apply-templates select="any" mode="test"><xsl:with-param name="it" select="$it" /><xsl:with-param name="among" select="$among" /></xsl:apply-templates></xsl:when>
       <xsl:when test="not(@object or @class)">
         <xsl:apply-templates select="." mode="test-of"><xsl:with-param name="it" select="$it" /><xsl:with-param name="number" select="$number" /></xsl:apply-templates>
@@ -78,9 +91,10 @@
   <!-- paddles, or [ball, ...paddles] -->
   <xsl:template name="list-of">
     <xsl:param name="matched" />
+    <xsl:variable name="names"><xsl:call-template name="listed"><xsl:with-param name="things" select="$matched" /></xsl:call-template></xsl:variable>
     <xsl:choose>
-      <xsl:when test="count($matched) = 1 and $matched/self::group"><xsl:apply-templates select="$matched" mode="called" /></xsl:when>
-      <xsl:otherwise><xsl:text>[</xsl:text><xsl:apply-templates select="$matched" mode="listed" /><xsl:text>]</xsl:text></xsl:otherwise>
+      <xsl:when test="starts-with($names, '...') and not(contains($names, ','))"><xsl:value-of select="substring($names, 4)" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('[', $names, ']')" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 
@@ -101,7 +115,7 @@
   <xsl:template match="condition" mode="if">
     <xsl:param name="indent" select="'  '" />
     <xsl:param name="last" select="''" />
-    <xsl:variable name="runs" select="*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::any)]" />
+    <xsl:variable name="runs" select="*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::any)]" />
     <xsl:value-of select="concat($indent, 'if (')" /><xsl:apply-templates select="." mode="test" /><xsl:text>) </xsl:text>
     <xsl:choose>
       <xsl:when test="count($runs) = 1 and $last = '' and not($runs/self::condition)"><xsl:apply-templates select="$runs" mode="do" /></xsl:when>

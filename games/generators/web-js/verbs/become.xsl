@@ -5,7 +5,8 @@
 <!-- date: Dec 23, 2026 -->
 
 <!-- <become sprite> shows another of a thing's looks, its own or, with object=,
-     another's. -->
+     another's. Where one is of another size than another, the thing's size goes
+     with it. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
@@ -13,7 +14,7 @@
 
   <xsl:template match="become" mode="do">
     <xsl:param name="it" />
-    <xsl:variable name="named" select="($kinds | $objects)[@name = current()/@object]" />
+    <xsl:variable name="named" select="($kinds | $families | $objects)[@name = current()/@object]" />
     <xsl:variable name="one"><xsl:apply-templates select="$named" mode="one" /></xsl:variable>
     <xsl:variable name="who">
       <xsl:choose>
@@ -25,6 +26,29 @@
     <xsl:if test="$named/self::group">
       <xsl:value-of select="concat('for (const ', $one, ' of ')" /><xsl:apply-templates select="$named" mode="called" /><xsl:text>) </xsl:text>
     </xsl:if>
-    <xsl:value-of select="concat($who, &quot;.look = '&quot;, @sprite, &quot;';&quot;)" />
+    <xsl:call-template name="show-look"><xsl:with-param name="it" select="$who" /><xsl:with-param name="look" select="@sprite" /></xsl:call-template>
+  </xsl:template>
+
+  <xsl:template name="show-look">
+    <xsl:param name="it" />
+    <xsl:param name="look" />
+    <xsl:choose>
+      <xsl:when test="$resized"><xsl:value-of select="concat('become(', $it, &quot;, '&quot;, $look, &quot;');&quot;)" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat($it, &quot;.look = '&quot;, $look, &quot;';&quot;)" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <xsl:template match="become" mode="function-of">
+    <xsl:if test="$resized">
+      <xsl:text>
+// Another of its looks, and as big as that is.
+function become(thing, look) {
+  thing.look = look;
+  const { width, height } = thing.looks[look];
+  thing.width = width ?? thing.width;
+  thing.height = height ?? thing.height;
+}
+</xsl:text>
+    </xsl:if>
   </xsl:template>
 </xsl:stylesheet>

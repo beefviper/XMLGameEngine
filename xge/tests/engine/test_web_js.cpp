@@ -54,7 +54,11 @@ namespace
 
 TEST_CASE("web-js writes one page that names nothing of the engine", "[generate][web-js]")
 {
-	const std::string game = GENERATE("volley_min", "volley", "snake");
+	const auto [game, title, line] = GENERATE(table<std::string, std::string, std::string>({
+		{ "volley_min", "Volley", "deflect(ball, other, side, 45);" },
+		{ "volley", "Volley", "deflect(ball, other, side, 45);" },
+		{ "snake", "Snake", "go(head, 'up', status.speed);" },
+		{ "brickbat", "Brickbat", "const wall = [...magentaWall, ...goldWall, ...cyanWall, ...peachWall];" } }));
 	INFO(game);
 	const PageFolder folder("xge_test_web_js_page");
 	const GeneratedProgram program = writePage(game, folder.path);
@@ -75,8 +79,8 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		CHECK(end - font > 200000);
 		page.erase(font, end - font);
 	}
-	CHECK(page.find(game == "snake" ? "<title>Snake</title>" : "<title>Volley</title>") != std::string::npos);
-	CHECK(page.find(game == "snake" ? "go(head, 'up', status.speed);" : "deflect(ball, other, side, 45);") != std::string::npos);
+	CHECK(page.find("<title>" + title + "</title>") != std::string::npos);
+	CHECK(page.find(line) != std::string::npos);
 	for (const char* word : { "xge", "XGE", "XML", "xml", "engine", "Engine", "NaN" })
 	{
 		INFO(word);

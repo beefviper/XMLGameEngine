@@ -1,6 +1,6 @@
 # Generating a program
 
-**Status:** games are written by their words, `windows-cpp` and `web-js` so far those of `volley_min`, `volley` and `snake` ([W1](../plan.md#w1-writing-out-by-the-words)). The four generators before it are retired and kept in git ([the plan](../plan.md#retired)). What `--generate` does for any target: [programs](../reference/programs.md#generating-a-program).
+**Status:** games are written by their words, `windows-cpp` and `web-js` so far those of `volley_min`, `volley` and `snake`, `web-js` those of `brickbat` too ([W1](../plan.md#w1-writing-out-by-the-words)). The four generators before it are retired and kept in git ([the plan](../plan.md#retired)). What `--generate` does for any target: [programs](../reference/programs.md#generating-a-program).
 
 ## What we looked for
 
@@ -39,6 +39,7 @@ The format was chosen partly so a game could be transformed with XML's own tools
 - **The demo needs the engine's own random numbers,** since its keys were pressed at a ball served by them: the page draws from the same seeded generator while the demo plays, and from the browser's own otherwise. The picture is the engine's, but the play drifts apart: one paddle answering a frame later is another rally.
 - **A group that grows is a list and a function that makes one more** (`food`, `makeFood()`), which the map's rows, `<spawn>` and `<grow>` all call. A state then lists the lists, so what draws and steps never knows how many there are. In C++ the list of what is drawn is made again only when something came or went, and what despawned leaves its list at the end of that frame, so no rule is left holding a thing that is gone.
 - **A step from cell to cell is a function of the thing that steps** (`stepHead()`): the next cell, a line for each kind it can touch there, and the step if the cell is free by then. A step has one cell to look at, so it needs nothing swept.
+- **The game is said more plainly first** (`prepare.xsl` of `web-js`): a group in a group is written with all it takes from the outer one, a row with words of its own as a member at its place, so each word's stylesheet meets one way of saying a thing. The rules stay where they are written: the outer group's are one function, and an inner group's own runs it first.
 - **The page carries the font,** as text at its end, so it stays one file with the words as wide as the engine measures them.
 - **Shape of a written game,** kept from the first readable targets because it read well: constants for the game's numbers, a record per object named as in the file, a start function for an object that starts again, a stack of screens drawn a function each, `key()` noting which keys are down, and one `frame(elapsed)`.
 - What writing games out taught about the language: [writing-out](41-writing-out.md).

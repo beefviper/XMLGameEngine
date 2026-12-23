@@ -20,7 +20,7 @@
   </xsl:template>
   <xsl:template match="input/reset[not(@*)] | conditions//condition/reset[not(@*)]" mode="do" priority="2">newGame();</xsl:template>
   <xsl:template match="reset[@object]" mode="do" priority="2">
-    <xsl:for-each select="$objects[@name = current()/@object or parent::group/@name = current()/@object]">
+    <xsl:for-each select="$placed[ancestor-or-self::*[self::object or self::group or self::member]/@name = current()/@object] | $begun-groups[@name = current()/@object]">
       <xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if>
       <xsl:apply-templates select="." mode="begin-name" /><xsl:text>();</xsl:text>
     </xsl:for-each>
