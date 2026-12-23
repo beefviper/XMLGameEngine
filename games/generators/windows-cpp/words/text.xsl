@@ -8,7 +8,9 @@
      shows a number is written again each frame, and placed again if where it is
      hangs on how big it is. -->
 <xsl:stylesheet version="1.0"
-    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:exsl="http://exslt.org/common"
+    exclude-result-prefixes="exsl">
 
   <xsl:variable name="written" select="$objects[sprite/text/*[self::number or self::choose]]" />
 
@@ -29,6 +31,31 @@
     <xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable>
     <xsl:variable name="part" select="substring-after(normalize-space(.), '.')" />
     <xsl:if test="$count = '' and not($objects[@name = substring-before(normalize-space(current()), '.')][(. | parent::group)/variables/variable/@name = $part or contains(' x y width height velocity.x velocity.y ', concat(' ', $part, ' '))])">a number nothing here has</xsl:if>
+  </xsl:template>
+
+  <!-- the files of the fonts, each once -->
+  <xsl:template match="style/font | text/font" mode="knows" />
+  <xsl:template match="text | style" mode="font">
+    <xsl:variable name="style" select="/game/styles/style[@name = current()/@style]" />
+    <xsl:value-of select="normalize-space((font | $style[not(current()/font)]/font)[1])" />
+    <xsl:if test="not(font or $style/font)">assets/fonts/tuffy.ttf</xsl:if>
+  </xsl:template>
+  <xsl:variable name="font-files"><xsl:for-each select="//text"><file><xsl:apply-templates select="." mode="font" /></file></xsl:for-each></xsl:variable>
+  <xsl:variable name="fonts" select="exsl:node-set($font-files)/file[not(. = preceding-sibling::file)]" />
+  <!-- Tuffy of assets/fonts/tuffy.ttf -->
+  <xsl:template name="font-name">
+    <xsl:param name="path" />
+    <xsl:choose>
+      <xsl:when test="contains($path, '/')"><xsl:call-template name="font-name"><xsl:with-param name="path" select="substring-after($path, '/')" /></xsl:call-template></xsl:when>
+      <xsl:otherwise><xsl:call-template name="capital"><xsl:with-param name="name" select="substring-before($path, '.')" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="font-type">
+    <xsl:if test="$fonts[2]">
+      <xsl:text>&#10;// The fonts words are written in.&#10;enum class Font { </xsl:text>
+      <xsl:for-each select="$fonts"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:call-template name="font-name"><xsl:with-param name="path" select="string(.)" /></xsl:call-template></xsl:for-each>
+      <xsl:text> };&#10;</xsl:text>
+    </xsl:if>
   </xsl:template>
 
   <!-- constexpr Style banner{ 160, gold }; -->
@@ -57,6 +84,7 @@
     <xsl:variable name="color" select="color | $style[not(current()/color)]/color[not(@char)]" />
     <xsl:apply-templates select="$color" mode="color" />
     <xsl:if test="not($color)">sf::Color::White</xsl:if>
+    <xsl:if test="$fonts[2]"><xsl:variable name="font"><xsl:apply-templates select="." mode="font" /></xsl:variable><xsl:text>, Font::</xsl:text><xsl:call-template name="font-name"><xsl:with-param name="path" select="string($font)" /></xsl:call-template></xsl:if>
     <xsl:text> }</xsl:text>
   </xsl:template>
 
@@ -113,19 +141,21 @@ struct Style
 {
 	unsigned size;
 	sf::Color color;
-};
+<xsl:if test="$fonts[2]">	Font font;
+</xsl:if>};
 
 // How big words are drawn: the box their letters cover (main.cpp, which has the
 // font).
-sf::Vector2f measured(const std::string&amp; text, unsigned size);
+sf::Vector2f measured(const std::string&amp; text, unsigned size<xsl:if test="$fonts[2]">, Font in</xsl:if>);
 
 inline void write(Thing&amp; thing, const std::string&amp; text, const Style&amp; style)
 {
 	thing.color = style.color;
-	if (thing.text == text &amp;&amp; thing.textSize == style.size) { return; }
+	if (thing.text == text &amp;&amp; thing.textSize == style.size<xsl:if test="$fonts[2]"> &amp;&amp; thing.font == style.font</xsl:if>) { return; }
 	thing.text = text;
 	thing.textSize = style.size;
-	thing.size = measured(text, style.size);
+<xsl:if test="$fonts[2]">	thing.font = style.font;
+</xsl:if>	thing.size = measured(text, style.size<xsl:if test="$fonts[2]">, style.font</xsl:if>);
 }
 </xsl:template>
 
@@ -141,17 +171,17 @@ inline std::string shown(float number)
 </xsl:if>
   </xsl:template>
 
-  <xsl:template match="text" mode="window-prototype"><xsl:text>const sf::Font&amp; font();&#10;</xsl:text></xsl:template>
+  <xsl:template match="text" mode="window-prototype"><xsl:text>const sf::Font&amp; font(</xsl:text><xsl:if test="$fonts[2]">Font which</xsl:if><xsl:text>);&#10;</xsl:text></xsl:template>
   <xsl:template match="text" mode="window">
-const sf::Font&amp; font()
+const sf::Font&amp; font(<xsl:if test="$fonts[2]">Font which</xsl:if>)
 {
-	static const sf::Font tuffy("assets/fonts/tuffy.ttf");
-	return tuffy;
+<xsl:for-each select="$fonts"><xsl:variable name="its"><xsl:call-template name="font-name"><xsl:with-param name="path" select="string(.)" /></xsl:call-template></xsl:variable>	static const sf::Font <xsl:value-of select="concat(translate(substring($its, 1, 1), $upper, $lower), substring($its, 2), '(&quot;', ., '&quot;);&#10;')" /></xsl:for-each>
+<xsl:text>	return </xsl:text><xsl:for-each select="$fonts"><xsl:variable name="its"><xsl:call-template name="font-name"><xsl:with-param name="path" select="string(.)" /></xsl:call-template></xsl:variable><xsl:if test="position() != last()"><xsl:value-of select="concat('which == Font::', $its, ' ? ')" /></xsl:if><xsl:value-of select="concat(translate(substring($its, 1, 1), $upper, $lower), substring($its, 2))" /><xsl:if test="position() != last()"> : </xsl:if></xsl:for-each>;
 }
 
-sf::Vector2f measured(const std::string&amp; text, unsigned size)
+sf::Vector2f measured(const std::string&amp; text, unsigned size<xsl:if test="$fonts[2]">, Font in</xsl:if>)
 {
-	return sf::Text(font(), text, size).getLocalBounds().size;
+	return sf::Text(font(<xsl:if test="$fonts[2]">in</xsl:if>), text, size).getLocalBounds().size;
 }
 </xsl:template>
 </xsl:stylesheet>

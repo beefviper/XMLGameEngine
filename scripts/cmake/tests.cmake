@@ -385,6 +385,7 @@ set(windows_cpp_games
 	games/descriptions/threekeys
 	games/descriptions/volley
 	games/descriptions/volley_min
+	games/descriptions/wicket
 	xge/tests/written/bubbles
 	xge/tests/written/cells
 	xge/tests/written/crossways

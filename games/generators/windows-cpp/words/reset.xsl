@@ -44,7 +44,7 @@
   <xsl:template match="group//reset[not(@*)]" mode="knows"><xsl:if test="ancestor::map">of one of a map's group</xsl:if></xsl:template>
 
   <xsl:template match="reset" mode="verb">
-    <xsl:if test="$ones-restarted[group[@many]]">
+    <xsl:if test="$ones-restarted[group[@many]] or $looked-together//group[columns or rows]">
 // Whether it is one of those.
 template &lt;typename Things&gt;
 bool among(const Thing&amp; thing, const Things&amp; things)

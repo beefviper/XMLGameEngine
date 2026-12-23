@@ -308,9 +308,7 @@
 // Whether it is going somewhere, or was put somewhere<xsl:if test="$reshaped"> or changed</xsl:if> since the last frame.
 inline bool moving(const Thing&amp; thing) { return <xsl:call-template name="motion"><xsl:with-param name="thing" select="'thing'" /></xsl:call-template> != sf::Vector2f{} || thing.position != thing.was<xsl:if test="$reshaped"> || thing.picture != thing.showed</xsl:if>; }
 </xsl:if>
-// A side of a thing, and of the window.
-enum class Side { Left, Right, Top, Bottom };
-<xsl:if test="$touch-rules[not(@class) or @class = ../../preceding::*/@class]/../parent::*[preceding::*[self::object or self::group]] or $met-back or $round">
+<xsl:if test="not($walkers)"><xsl:call-template name="side-type" /></xsl:if><xsl:if test="$walkers or $touch-rules[not(@class) or @class = ../../preceding::*/@class]/../parent::*[preceding::*[self::object or self::group]] or $met-back or $round">
 inline Side opposite(Side side)
 {
 	switch (side)

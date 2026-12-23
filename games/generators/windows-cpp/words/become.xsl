@@ -73,6 +73,16 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- looks in which nothing is drawn: it is as big as in the others -->
+  <xsl:variable name="blanks" select="$with-looks/sprite[not(*)]" />
+  <xsl:template match="sprite[not(*)]" mode="look">
+    <xsl:param name="thing" />
+    <xsl:param name="indent" select="'&#9;&#9;'" />
+    <xsl:for-each select="../sprite[*/width][1]/*[width]">
+      <xsl:value-of select="concat($indent, $thing, '.size = { ')" /><xsl:apply-templates select="width" mode="value" /><xsl:text>, </xsl:text><xsl:apply-templates select="height" mode="value" /><xsl:text> };&#10;</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
+
   <xsl:template name="become-names">
     <xsl:for-each select="$with-looks | $looked-together">
       <xsl:text>&#9;&#9;void become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text><xsl:call-template name="become-thing" /><xsl:apply-templates select="." mode="type" /><xsl:text>::Look look);&#10;</xsl:text>
@@ -97,7 +107,9 @@
       <xsl:variable name="field"><xsl:apply-templates select="." mode="one" /></xsl:variable>
       <xsl:variable name="members" select="member" />
       <xsl:text>&#10;&#9;void Game::become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text><xsl:call-template name="become-thing" /><xsl:apply-templates select="." mode="type" />
-      <xsl:value-of select="concat('::Look look)&#10;&#9;{&#10;&#9;&#9;', $field, '.look = look;&#10;&#9;&#9;switch (look)&#10;&#9;&#9;{&#10;')" />
+      <xsl:value-of select="concat('::Look look)&#10;&#9;{&#10;&#9;&#9;', $field, '.look = look;&#10;')" />
+      <xsl:if test="$blanks[count(.. | current()) = 1]"><xsl:value-of select="concat('&#9;&#9;', $field, '.blank = ')" /><xsl:for-each select="$blanks[count(.. | current()) = 1]"><xsl:variable name="sprite" select="@name" /><xsl:if test="position() &gt; 1"> || </xsl:if>look == <xsl:for-each select=".."><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each></xsl:for-each><xsl:text>;&#10;</xsl:text></xsl:if>
+      <xsl:text>&#9;&#9;switch (look)&#10;&#9;&#9;{&#10;</xsl:text>
       <xsl:for-each select="sprite | member[1]/sprite">
         <xsl:variable name="sprite" select="@name" />
         <xsl:text>&#9;&#9;case </xsl:text>

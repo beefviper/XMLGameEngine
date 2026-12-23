@@ -106,7 +106,7 @@ endif()
 </xsl:text>
     <xsl:if test="$sounds">| `source/sounds.h`, `source/sounds.cpp` | the sounds, made from their notes as it starts |&#10;</xsl:if>
     <xsl:if test="$demo">| `source/demo.h` | the recorded game the title plays when it is left alone |&#10;</xsl:if>
-    <xsl:if test="//text">| `assets/fonts/tuffy.ttf` | the font |&#10;</xsl:if>
+    <xsl:for-each select="$fonts"><xsl:value-of select="concat('| `', ., '` | ')" /><xsl:choose><xsl:when test="$fonts[2]">a font |&#10;</xsl:when><xsl:otherwise>the font |&#10;</xsl:otherwise></xsl:choose></xsl:for-each>
     <xsl:text>| `LICENSE` | the licence (MIT) |
 | `CMakeLists.txt` | the build; it uses installed SFML 3, or downloads and builds it |
 | `.gitignore` | leaves out `build/` and `output/` |
