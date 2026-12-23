@@ -42,7 +42,7 @@
 </xsl:text>
     <xsl:if test="$touches or $picking"><xsl:text>#include &lt;functional&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$starting or $kinds[self::group][not(columns or rows)]/@name = $near-by-names"><xsl:text>#include &lt;initializer_list&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="$touch-rules or $states//timer/after"><xsl:text>#include &lt;limits&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$touch-rules or $states//timer/after or $clocks-read"><xsl:text>#include &lt;limits&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$bitmaps"><xsl:text>#include &lt;map&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//sine | //cosine | //deflect | $headings"><xsl:text>#include &lt;numbers&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touches or $boxed"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>

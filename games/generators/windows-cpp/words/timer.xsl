@@ -157,8 +157,15 @@
     </xsl:choose>
   </xsl:template>
 
+  <xsl:variable name="clocks-read" select="$kinds/timers/timer[@name][key('leaf', concat(../../@name, '.', @name)) or key('leaf', concat(../../member/@name, '.', @name))]" />
   <xsl:template match="timers" mode="verb">
-<xsl:if test="//timer/after">
+<xsl:if test="$clocks-read">
+// What is left of a wait, a second that has begun counted whole.
+inline int secondsLeft(float left)
+{
+	return left &lt; std::numeric_limits&lt;float&gt;::infinity() ? static_cast&lt;int&gt;(std::ceil(std::max(0.0f, left - slack))) : 0;
+}
+</xsl:if><xsl:if test="//timer/after">
 // Takes a frame from what is left of a wait: true in the frame it is over, and
 // not again until it is set.
 inline bool runsOut(float&amp; left, float elapsed)

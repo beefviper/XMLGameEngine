@@ -365,6 +365,7 @@ set(windows_cpp_games
 	games/descriptions/flaklanes
 	games/descriptions/hedgehop
 	games/descriptions/homefold
+	games/descriptions/junkstorm
 	games/descriptions/nightwings
 	games/descriptions/skyshield
 	games/descriptions/snake

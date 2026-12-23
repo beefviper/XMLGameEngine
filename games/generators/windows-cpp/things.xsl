@@ -30,7 +30,7 @@
       | position/*/*[self::left or self::right or self::top or self::bottom]/offset | group[not(group)]/@class" mode="knows" />
   <xsl:template match="object" mode="knows">
     <xsl:choose>
-      <xsl:when test="not(sprite) and (not(variables/variable) or *[not(self::variables)])">an object with no &lt;sprite&gt; that has more than numbers</xsl:when>
+      <xsl:when test="not(sprite) and (not(variables/variable) and not(timers) or *[not(self::variables or self::timers or self::actions)])">an object with no &lt;sprite&gt; that has more than numbers and timers</xsl:when>
       <xsl:when test="$kinds[@name = current()/@name][2]">two of one name</xsl:when>
     </xsl:choose>
   </xsl:template>

@@ -40,11 +40,24 @@
   <xsl:template name="number-of-an-object">
     <xsl:param name="name" />
     <xsl:variable name="owner" select="$objects[@name][starts-with($name, concat(@name, '.'))][1]" />
+    <xsl:variable name="clock" select="($owner | $owner/parent::group)/timers/timer[@name = substring-after($name, concat($owner/@name, '.'))]" />
     <xsl:if test="not($owner)">
       <xsl:message terminate="yes">windows-cpp cannot write the number <xsl:value-of select="$name" /> yet</xsl:message>
     </xsl:if>
-    <xsl:apply-templates select="$owner" mode="field" />
-    <xsl:apply-templates select="$owner" mode="part"><xsl:with-param name="part" select="substring-after($name, concat($owner/@name, '.'))" /></xsl:apply-templates>
+    <xsl:choose>
+      <!-- fuel.level: what is left of its timer named level -->
+      <xsl:when test="$clock">
+        <xsl:variable name="whole"><xsl:apply-templates select="ancestor-or-self::*[self::inc or self::dec or self::set][1]" mode="whole" /></xsl:variable>
+        <xsl:variable name="cast" select="ancestor-or-self::*[self::inc or self::dec or self::set or self::position or self::velocity or self::width or self::height] and $whole = ''" />
+        <xsl:if test="$cast">static_cast&lt;float&gt;(</xsl:if>
+        <xsl:text>secondsLeft(</xsl:text><xsl:apply-templates select="$owner" mode="field" />.<xsl:apply-templates select="$clock[1]" mode="clock" /><xsl:text>)</xsl:text>
+        <xsl:if test="$cast">)</xsl:if>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:apply-templates select="$owner" mode="field" />
+        <xsl:apply-templates select="$owner" mode="part"><xsl:with-param name="part" select="substring-after($name, concat($owner/@name, '.'))" /></xsl:apply-templates>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
   <!-- .speed or .position.x, after the object it is of -->
   <xsl:template match="object | member | group" mode="part">
@@ -80,8 +93,8 @@
     <xsl:variable name="read" select="key('leaf', $name)[ancestor::*[generate-id() = generate-id($whole)]] | //*[not(*)][substring-after(normalize-space(.), '.') = $name][substring-before(normalize-space(.), '.') = $names]" />
     <xsl:choose>
       <xsl:when test="count(. | $asked) = count($asked)">yes</xsl:when>
-      <xsl:when test="not($changes or $read[self::self]) or $same[* or contains(., '.') or string(number(.)) = 'NaN'] or $changes[.//*[not(self::self or self::smallest or self::largest or self::add or self::subtract or self::value)] or .//*[not(*)][string(number(.)) != 'NaN' and contains(., '.')] or (string(number(.)) != 'NaN' and contains(., '.'))]
-          or $read[not(self::value[ancestor::set[1][not(.//*[not(self::self or self::smallest or self::largest or self::add or self::subtract or self::value)])]] or self::number[parent::text] or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::inc or self::dec or self::set or self::self[parent::inc or parent::dec or parent::set])]" />
+      <xsl:when test="not($changes or $read[self::self]) or $same[* or contains(., '.') or string(number(.)) = 'NaN'] or $changes[.//*[not(self::self or self::smallest or self::largest or self::add or self::subtract or self::multiply or self::value)] or .//*[not(*)][string(number(.)) != 'NaN' and contains(., '.')] or (string(number(.)) != 'NaN' and contains(., '.'))]
+          or $read[not(self::value[ancestor::set[1][not(.//*[not(self::self or self::smallest or self::largest or self::add or self::subtract or self::multiply or self::value)])]] or self::number[parent::text] or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::inc or self::dec or self::set or self::self[parent::inc or parent::dec or parent::set])]" />
       <xsl:otherwise>
         <!-- the others it is changed by, and those changed by it -->
         <xsl:variable name="now-asked" select="$asked | $same" />
@@ -114,6 +127,13 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+  <!-- "yes" where what it changes is one -->
+  <xsl:template match="inc | dec | set" mode="whole">
+    <xsl:choose>
+      <xsl:when test="contains(@variable, '.')"><xsl:call-template name="count-named"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable[@name = current()/@variable])[1]" mode="is-count" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
   <!-- "yes" where paddle1.score names one -->
   <xsl:template name="count-named">
     <xsl:param name="name" />
@@ -121,6 +141,7 @@
     <xsl:if test="key('scene-number', $name)"><xsl:call-template name="scene-count"><xsl:with-param name="name" select="$name" /><xsl:with-param name="asked" select="$asked" /></xsl:call-template></xsl:if>
     <xsl:for-each select="$objects[@name = substring-before($name, '.')]">
       <xsl:apply-templates select="(. | parent::group)/variables/variable[@name = substring-after($name, '.')]" mode="is-count"><xsl:with-param name="asked" select="$asked" /></xsl:apply-templates>
+      <xsl:if test="(. | parent::group)/timers/timer[@name = substring-after($name, '.')]">yes</xsl:if>
     </xsl:for-each>
   </xsl:template>
 
@@ -173,10 +194,7 @@ inline float cosine(float degrees) { return std::cos(degrees * std::numbers::pi_
   <xsl:template match="smallest | largest | smallest/value | largest/value" mode="knows" />
   <xsl:template match="smallest | largest" mode="operation">
     <xsl:param name="self" />
-    <xsl:variable name="whole"><xsl:for-each select="ancestor::set[1]"><xsl:choose>
-      <xsl:when test="contains(@variable, '.')"><xsl:call-template name="count-named"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
-      <xsl:otherwise><xsl:apply-templates select="(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable[@name = current()/@variable])[1]" mode="is-count" /></xsl:otherwise>
-    </xsl:choose></xsl:for-each></xsl:variable>
+    <xsl:variable name="whole"><xsl:apply-templates select="ancestor::*[self::inc or self::dec or self::set][1]" mode="whole" /></xsl:variable>
     <xsl:choose><xsl:when test="self::smallest">std::min</xsl:when><xsl:otherwise>std::max</xsl:otherwise></xsl:choose>
     <xsl:if test="$whole = ''">&lt;float&gt;</xsl:if>
     <xsl:text>(</xsl:text><xsl:if test="value[3]">{ </xsl:if>

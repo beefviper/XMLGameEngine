@@ -22,7 +22,7 @@
   <xsl:variable name="used" select="concat(
       ' std sf random between things thing key frame pressed elapsed other side touches low high seed',
       ' keys steer pads pad held seat button number people screens screen newGame writeNumbers write measured arrange play heard sound follows',
-      ' think computerKeys keep recall in out look demoPlaying demoTime beforeDemo nextKey startDemo endDemo playDemo press advance slack runsOut runTimers',
+      ' think computerKeys keep recall in out look demoPlaying demoTime beforeDemo nextKey startDemo endDemo playDemo press advance slack runsOut secondsLeft runTimers',
       ' startAll looping goingRound follow touched hitbox many aim fireAimed tie tieLines numbered freeNumber turnTo among turnedParts sizeOf towards mouse pointer trackX trackY remaining beside inCell eachCell putInCell stepInto linksOf go due next letter spot spots changed listThings steppingInto',
       ' add which chase nearest distance hop shown moving bounce stick deflect wrap show painted mirrored upsideDown touching solidParts solidOf row bounceOff knock slowDown nearing nearest wayApart along shallowest sideFacing roundMeeting halfway sign sine cosine howMany despawn fire fireAhead ahead turned spawn animate sticks stickOver number moved before meeting reaching overlap opposite steerX steerY windowWidth windowHeight',
       ' Game Thing Starting Side Meeting Span Touches Key Pad Screen Sound Heard Style Look DemoKey Cell Map Goer Box Picture Way Nearing Envelope Part Animation Frame ')" />
