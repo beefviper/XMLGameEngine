@@ -164,3 +164,19 @@ TEST_CASE("puttpark.xml: a post kicks the ball off faster than it came", "[puttp
 	REQUIRE(kicked);
 	CHECK(std::hypot(park.ball().velocity.x, park.ball().velocity.y) > before * 1.2f);
 }
+
+TEST_CASE("puttpark.xml: a key let go stops the arrow turning, also while it waits", "[puttpark]")
+{
+	Park park;
+	park.engine.handleKeyPressed(KeyCode::D);
+	park.frames(10);
+	park.putt(20);
+	REQUIRE(park.arrow().lookName() == "waiting");
+	park.engine.handleKeyReleased(KeyCode::D);
+	park.rollOut();
+	REQUIRE(park.arrow().lookName() == "ready");
+
+	const float heading = park.arrow().heading;
+	park.frames(10);
+	CHECK(park.arrow().heading == heading);
+}
