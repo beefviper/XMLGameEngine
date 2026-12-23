@@ -74,15 +74,15 @@
   </xsl:template>
 
   <xsl:template match="timers" mode="verb">
-// A timer this near its end is over: frames do not add up exactly.
-constexpr float slack = 0.0001f;
 <xsl:if test="//state/timers/timer/after">
-// Takes a frame from what is left of a wait: true in the frame it is over.
+// Takes a frame from what is left of a wait: true in the frame it is over, and
+// not again until it is set.
 inline bool runsOut(float&amp; left, float elapsed)
 {
-	const bool waiting = left > slack;
 	left -= elapsed;
-	return waiting &amp;&amp; left &lt;= slack;
+	if (left > slack) { return false; }
+	left = std::numeric_limits&lt;float&gt;::infinity();
+	return true;
 }
 </xsl:if></xsl:template>
 </xsl:stylesheet>

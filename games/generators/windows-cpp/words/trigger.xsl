@@ -134,8 +134,7 @@
     <xsl:choose>
       <xsl:when test="not($doing)" />
       <xsl:when test="$screens">
-        <xsl:text>
-		if (pressed)
+        <xsl:text>		if (pressed)
 		{
 			switch (screen())
 			{
@@ -173,14 +172,16 @@
       <xsl:when test="$demo">&#10;&#9;void Game::press(Key key, bool pressed)&#10;</xsl:when>
       <xsl:otherwise>&#10;&#9;void Game::key(Key key, bool pressed)&#10;</xsl:otherwise>
     </xsl:choose>
-    <xsl:text>	{
-		if (pressed) { keys.insert(key); }
+    <xsl:text>&#9;{&#10;</xsl:text>
+    <xsl:if test="$holds">
+      <xsl:text>		if (pressed) { keys.insert(key); }
 		else { keys.erase(key); }
+
 </xsl:text>
+    </xsl:if>
     <xsl:call-template name="pressed-by-screen"><xsl:with-param name="its" select="$buttons[not(contains(., '.'))]" /></xsl:call-template>
-    <xsl:text>		steer();
-	}
-</xsl:text>
+    <xsl:if test="$holds">&#9;&#9;steer();&#10;</xsl:if>
+    <xsl:text>&#9;}&#10;</xsl:text>
     <xsl:if test="$pads">
       <xsl:text>
 	void Game::pad(int number, Pad button, bool pressed)
@@ -194,16 +195,19 @@
 		}
 </xsl:text>
       </xsl:if>
-      <xsl:text>		std::set&lt;Pad&gt;&amp; down = pads.at(static_cast&lt;std::size_t&gt;(number - 1));
+      <xsl:if test="$holds">
+        <xsl:text>		std::set&lt;Pad&gt;&amp; down = pads.at(static_cast&lt;std::size_t&gt;(number - 1));
 		if (pressed) { down.insert(button); }
 		else { down.erase(button); }
+
 </xsl:text>
+      </xsl:if>
       <xsl:call-template name="pressed-by-screen"><xsl:with-param name="its" select="$pads" /></xsl:call-template>
-      <xsl:text>		steer();
-	}
-</xsl:text>
+      <xsl:if test="$holds">&#9;&#9;steer();&#10;</xsl:if>
+      <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:if>
     <xsl:call-template name="held-functions" />
+    <xsl:if test="$holds">
     <xsl:text>
 	// What the keys that are down make things do.
 	void Game::steer()
@@ -216,6 +220,7 @@
     </xsl:if>
     <xsl:call-template name="steer-calls" />
     <xsl:text>&#9;}&#10;</xsl:text>
+    </xsl:if>
   </xsl:template>
 
   <!-- Key::W, or Pad::Up for pad.up, pad1.up; nothing for one there is no name for -->

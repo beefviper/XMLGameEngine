@@ -17,6 +17,9 @@
   <xsl:template match="collision[@class or @object]" mode="knows">
     <xsl:choose>
       <xsl:when test="@class and @object">an object of a class</xsl:when>
+      <!-- what steps and what moves freely never meet -->
+      <xsl:when test="ancestor::map and $kinds[not(parent::map)][@class = current()/@class or @name = current()/@object]
+          or not(ancestor::map) and $kinds[parent::map][@class = current()/@class or @name = current()/@object]">between a map's cells and what is in none</xsl:when>
       <xsl:when test="../collision[not(@edge) and not(@class or @object)]">a rule about one thing beside one about anything</xsl:when>
       <xsl:when test="@object and not($kinds/@name = @object)">a rule about one of a group, or a thing of no screen</xsl:when>
       <xsl:when test="@object and (../collision/@class = @object or ../collision/@class = $kinds[@name = current()/@object]/@class)">a rule about an object beside one about its class</xsl:when>
@@ -24,8 +27,10 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:variable name="edge-rules" select="$kinds/collisions/collision[@edge]" />
-  <xsl:variable name="touch-rules" select="$kinds/collisions/collision[not(@edge)]" />
+  <!-- of things that move freely; those of a map's cells step (cells.xsl) -->
+  <xsl:variable name="edge-rules" select="$kinds[not(parent::map)]/collisions/collision[@edge]" />
+  <xsl:variable name="touch-rules" select="$kinds[not(parent::map)]/collisions/collision[not(@edge)]" />
+  <xsl:variable name="touches" select="$edge-rules | $touch-rules" />
 
   <!-- void ballAtEdge(Side side); void ballMeets(const Thing& other, Side side); -->
   <xsl:template match="object | group" mode="rule-names">
@@ -97,7 +102,7 @@
         <xsl:with-param name="what" select="$what" />
         <xsl:with-param name="class" select="'Game::'" />
         <xsl:with-param name="used">
-          <xsl:if test="$rules/*[self::bounce or self::stick or self::deflect or self::condition or self::any] or $rules/play[@sound = /game/sounds/sound[pan/follow]/@name] or $rules/*[@variable and not(contains(@variable, '.'))]"> thing </xsl:if>
+          <xsl:if test="$rules/*[self::bounce or self::stick or self::deflect or self::condition or self::any] or $rules/play[@sound = /game/sounds/sound[pan/follow]/@name] or $rules/*[@variable and not(contains(@variable, '.'))] or $rules/*[self::despawn or self::grow]"> thing </xsl:if>
           <xsl:if test="$rules/deflect"> other </xsl:if>
           <xsl:if test="$rules/*[self::bounce or self::stick or self::deflect] or $rules[@edge != 'all']"> side </xsl:if>
         </xsl:with-param>
@@ -209,7 +214,7 @@
   <xsl:template name="touching">
 // A side of a thing, and of the window.
 enum class Side { Left, Right, Top, Bottom };
-<xsl:if test="$touch-rules[not(@class) or @class = ../../preceding-sibling::*/@class]/../parent::*[preceding-sibling::*]">
+<xsl:if test="$touch-rules[not(@class) or @class = ../../preceding-sibling::*/@class]/../parent::*[preceding-sibling::*] or $met-back">
 inline Side opposite(Side side)
 {
 	switch (side)
@@ -291,6 +296,7 @@ inline std::optional&lt;float&gt; reaching(const Thing&amp; thing, Side side, fl
 	return distance / speed;
 }
 </xsl:if>
+<xsl:if test="$touches">
 // The first touch in what is left of a frame. The same two touch once a frame.
 class Touches
 {
@@ -352,5 +358,6 @@ private:
 	Rules rules;
 	std::vector&lt;Touch&gt; done;
 };
+</xsl:if>
 </xsl:template>
 </xsl:stylesheet>

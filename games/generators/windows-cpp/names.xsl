@@ -23,8 +23,9 @@
       ' std sf random between things thing key frame pressed elapsed other side touches low high seed',
       ' keys steer pads pad held seat button number people screens screen newGame writeNumbers write measured arrange play heard sound follows',
       ' think computerKeys keep recall in out look demoPlaying demoTime beforeDemo nextKey startDemo endDemo playDemo press advance slack runsOut runTimers',
+      ' beside inCell eachCell putInCell stepInto linksOf go due next letter spot spots changed listThings steppingInto',
       ' bounce stick deflect sign sine cosine meeting reaching overlap opposite steerX steerY windowWidth windowHeight',
-      ' Game Thing Side Meeting Span Touches Key Pad Screen Sound Heard Style Look DemoKey ')" />
+      ' Game Thing Side Meeting Span Touches Key Pad Screen Sound Heard Style Look DemoKey Cell Map Goer ')" />
 
   <xsl:template name="free-name">
     <xsl:param name="name" />
@@ -34,7 +35,7 @@
   </xsl:template>
 
   <!-- A game number: margin; wall_ when an object is the wall. -->
-  <xsl:variable name="object-names"><xsl:for-each select="$objects"><xsl:text> </xsl:text><xsl:apply-templates select="." mode="field" /></xsl:for-each><xsl:text> </xsl:text></xsl:variable>
+  <xsl:variable name="object-names"><xsl:for-each select="$objects | $lists | $maps"><xsl:text> </xsl:text><xsl:apply-templates select="." mode="field" /></xsl:for-each><xsl:text> </xsl:text></xsl:variable>
   <xsl:template name="number-name">
     <xsl:param name="name" select="@name" />
     <xsl:call-template name="free-name">
@@ -55,13 +56,13 @@
   <xsl:template name="member-name">
     <xsl:call-template name="free-name">
       <xsl:with-param name="name"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:with-param>
-      <xsl:with-param name="taken" select="concat($reserved, ' position velocity size visible color text textSize look Look ')" />
+      <xsl:with-param name="taken" select="concat($reserved, ' position velocity size visible color round text textSize look Look cell gone going way every wait links growing ')" />
     </xsl:call-template>
   </xsl:template>
 
   <!-- An object as the game holds it: ball, paddle1; a member with no name
        after its group and its place there. -->
-  <xsl:template match="object | member[@name] | group[columns | rows]" mode="field"><xsl:call-template name="cpp-name" /></xsl:template>
+  <xsl:template match="object | member[@name] | group[columns | rows] | map/group | map" mode="field"><xsl:call-template name="cpp-name" /></xsl:template>
   <xsl:template match="member" mode="field">
     <xsl:call-template name="cpp-name"><xsl:with-param name="name" select="concat(../@name, count(preceding-sibling::member) + 1)" /></xsl:call-template>
   </xsl:template>
@@ -82,7 +83,8 @@
   <xsl:template match="group" mode="one">
     <xsl:variable name="one"><xsl:call-template name="singular"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:variable>
     <xsl:choose>
-      <xsl:when test="//*[self::object or self::member or self::variable or self::group[columns | rows]][@name = $one]">each<xsl:call-template name="capital"><xsl:with-param name="name" select="$one" /></xsl:call-template></xsl:when>
+      <xsl:when test="parent::map and @name = $one">thing</xsl:when>
+      <xsl:when test="//*[self::object or self::member or self::variable or self::group[columns | rows or parent::map]][@name = $one]">each<xsl:call-template name="capital"><xsl:with-param name="name" select="$one" /></xsl:call-template></xsl:when>
       <xsl:otherwise><xsl:call-template name="cpp-name"><xsl:with-param name="name" select="$one" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -106,10 +108,17 @@
   <!-- Its type: a record of its own when it has variables or actions. -->
   <xsl:template match="object | group" mode="type">
     <xsl:choose>
-      <xsl:when test="variables/variable | actions/action | sprite[2]">
+      <xsl:when test="variables/variable | actions/action/move | sprite[2]">
         <xsl:call-template name="free-name"><xsl:with-param name="name"><xsl:apply-templates select="." mode="title" /></xsl:with-param></xsl:call-template>
       </xsl:when>
-      <xsl:otherwise>Thing</xsl:otherwise>
+      <xsl:otherwise><xsl:apply-templates select="." mode="base" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <!-- what its record is made on -->
+  <xsl:template match="object | group" mode="base">
+    <xsl:choose>
+      <xsl:when test="actions/action/go">Goer</xsl:when>
+      <xsl:when test="sprite">Thing</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="member" mode="type"><xsl:apply-templates select=".." mode="type" /></xsl:template>

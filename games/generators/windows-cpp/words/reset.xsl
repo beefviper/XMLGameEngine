@@ -17,7 +17,7 @@
   <!-- and those a new game does -->
   <xsl:variable name="again" select="$restarted | $objects[$new-game][velocity or parent::group/velocity or actions or parent::group/actions
       or .//random or key('changed-by-name', @name) or key('become-by-name', @name) or .//become
-      or (. | parent::group)//*[self::inc or self::dec or self::set][not(contains(@variable, '.'))]][not(@name = /game/keeps/keep/@object)]" />
+      or (. | parent::group)//*[self::inc or self::dec or self::set][not(contains(@variable, '.'))]][not(@name = /game/keeps/keep/@object)][not(parent::map)]" />
   <!-- those whose look a rule changes -->
   <xsl:key name="changed-by-name" match="inc | dec | set" use="substring-before(@variable, '.')" />
   <xsl:key name="become-by-name" match="become" use="@object" />
@@ -27,6 +27,7 @@
   <xsl:template match="reset[@object]" mode="knows" priority="1">
     <xsl:choose>
       <xsl:when test="not(@object = $objects[self::object]/@name)">of a group or a member of one</xsl:when>
+      <xsl:when test="@object = $maps/object/@name">of what stands in a map's cells</xsl:when>
       <xsl:when test="@object = $bare-restarted/@name">of an object that also starts again with a bare &lt;reset /&gt;</xsl:when>
     </xsl:choose>
   </xsl:template>

@@ -82,19 +82,19 @@ struct DemoKey
       <xsl:text>		demoPlaying = true;
 		demoTime = 0;
 		nextKey = 0;
-		keys.clear();
 </xsl:text>
-      <xsl:if test="$pads">&#9;&#9;for (std::set&lt;Pad&gt;&amp; down : pads) { down.clear(); }&#10;</xsl:if>
-      <xsl:if test="//random">&#9;&#9;random.seed(demoSeed);&#10;</xsl:if>
+      <xsl:if test="$holds">&#9;&#9;keys.clear();&#10;</xsl:if>
+      <xsl:if test="$pads and $holds">&#9;&#9;for (std::set&lt;Pad&gt;&amp; down : pads) { down.clear(); }&#10;</xsl:if>
+      <xsl:if test="$chances">&#9;&#9;random.seed(demoSeed);&#10;</xsl:if>
       <xsl:text>		newGame();
 	}
 
 	void Game::endDemo()
 	{
 		demoPlaying = false;
-		keys.clear();
 </xsl:text>
-      <xsl:if test="//random">&#9;&#9;random.seed(std::random_device{}());&#10;</xsl:if>
+      <xsl:if test="$holds">&#9;&#9;keys.clear();&#10;</xsl:if>
+      <xsl:if test="$chances">&#9;&#9;random.seed(std::random_device{}());&#10;</xsl:if>
       <xsl:text>&#9;&#9;newGame();&#10;</xsl:text>
       <xsl:if test="$kept">
         <xsl:text>		std::istringstream kept(beforeDemo);

@@ -21,7 +21,8 @@
     <xsl:if test="rectangle/color">
       <xsl:value-of select="concat($indent, $thing, '.color = ')" /><xsl:apply-templates select="rectangle/color" mode="color" /><xsl:text>;&#10;</xsl:text>
     </xsl:if>
+    <xsl:if test="../sprite/circle"><xsl:value-of select="concat($indent, $thing, '.round = false;&#10;')" /></xsl:if>
     <!-- white, after another look's color -->
-    <xsl:if test="not(rectangle/color) and ../sprite/rectangle/color"><xsl:value-of select="concat($indent, $thing, '.color = sf::Color::White;&#10;')" /></xsl:if>
+    <xsl:if test="not(rectangle/color) and ../sprite/*/color"><xsl:value-of select="concat($indent, $thing, '.color = sf::Color::White;&#10;')" /></xsl:if>
   </xsl:template>
 </xsl:stylesheet>

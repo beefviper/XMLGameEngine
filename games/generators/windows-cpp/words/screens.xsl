@@ -54,22 +54,25 @@
   <xsl:template name="fill-lists">
     <xsl:for-each select="$states">
       <xsl:variable name="list"><xsl:apply-templates select="." mode="list" /></xsl:variable>
-      <xsl:for-each select="$states[@name = current()/shows/show/@state]">
+      <xsl:variable name="under" select="$states[@name = current()/shows/show/@state]" />
+      <xsl:for-each select="$under">
         <xsl:value-of select="concat('&#9;&#9;', $list, ' = ')" /><xsl:apply-templates select="." mode="list" /><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
       <xsl:variable name="shown" select="shows/show/@object" />
-      <xsl:variable name="its" select="/game/states/objects/*[@name = $shown or not($screens)] | objects/*" />
+      <xsl:variable name="its" select="/game/states/objects/*[sprite][@name = $shown or not($screens)] | objects/*[sprite] | objects/map/*[sprite]" />
       <xsl:for-each select="$its">
         <xsl:variable name="at" select="position()" />
         <xsl:choose>
-          <xsl:when test="columns | rows">
+          <xsl:when test="columns | rows | self::group[parent::map]">
             <xsl:text>&#9;&#9;for (Thing&amp; thing : </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat(') { ', $list, '.push_back(&amp;thing); }&#10;')" />
           </xsl:when>
           <!-- the first of a run of things by name: the whole run -->
-          <xsl:when test="$at = 1 or $its[$at - 1][columns | rows]">
-            <xsl:value-of select="concat('&#9;&#9;', $list, '.insert(', $list, '.end(), { ')" />
-            <xsl:call-template name="run"><xsl:with-param name="its" select="$its" /><xsl:with-param name="at" select="$at" /></xsl:call-template>
-            <xsl:text> });&#10;</xsl:text>
+          <xsl:when test="$at = 1 or $its[$at - 1][columns | rows | self::group[parent::map]]">
+            <xsl:variable name="run"><xsl:call-template name="run"><xsl:with-param name="its" select="$its" /><xsl:with-param name="at" select="$at" /></xsl:call-template></xsl:variable>
+            <xsl:choose>
+              <xsl:when test="$at = 1 and not($under)"><xsl:value-of select="concat('&#9;&#9;', $list, ' = { ', $run, ' };&#10;')" /></xsl:when>
+              <xsl:otherwise><xsl:value-of select="concat('&#9;&#9;', $list, '.insert(', $list, '.end(), { ', $run, ' });&#10;')" /></xsl:otherwise>
+            </xsl:choose>
           </xsl:when>
         </xsl:choose>
       </xsl:for-each>
@@ -79,7 +82,7 @@
     <xsl:param name="its" />
     <xsl:param name="at" />
     <xsl:param name="first" select="true()" />
-    <xsl:if test="$its[$at] and not($its[$at][columns | rows])">
+    <xsl:if test="$its[$at] and not($its[$at][columns | rows | self::group[parent::map]])">
       <xsl:for-each select="$its[$at]/self::object | $its[$at]/member">
         <xsl:if test="not($first) or position() &gt; 1">, </xsl:if>
         <xsl:text>&amp;</xsl:text><xsl:apply-templates select="." mode="field" />
