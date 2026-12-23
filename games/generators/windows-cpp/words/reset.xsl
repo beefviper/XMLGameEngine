@@ -15,9 +15,9 @@
   <xsl:variable name="ones-restarted" select="($kinds | $outer-groups)[self::group][collisions/collision/reset[not(@*)]]" />
   <!-- the objects a rule starts again, in a function each -->
   <xsl:variable name="restarted" select="$bare-restarted | $objects[@name = //reset/@object]" />
-  <xsl:variable name="new-game" select="//state/inputs//reset[not(@*)] | //state/conditions//reset[not(@*)] | //state/timers//reset[not(@*)] | //state//demo" />
+  <xsl:variable name="new-game" select="//state/inputs//reset[not(@*)] | //state/conditions//reset[not(@*)] | //state/timers//reset[not(@*)] | //state//demo | $scenes" />
   <!-- and those a new game does -->
-  <xsl:variable name="again" select="$restarted | $objects[$new-game][count(. | $dying) = count($dying) or velocity or parent::group/velocity or actions or parent::group/actions or timers or ancestor::group/timers or count(. | $untouching) = count($untouching)
+  <xsl:variable name="again" select="$restarted | $objects[$new-game][count(. | $dying) = count($dying) or velocity or parent::group/velocity or actions or parent::group/actions or timers or ancestor::group/timers or (position | velocity | variables | parent::group/position | parent::group/velocity)/descendant::*[not(*)][key('scene-number', normalize-space(.))] or count(. | $untouching) = count($untouching)
       or .//random or key('changed-by-name', @name) or key('become-by-name', @name) or .//become
       or (. | parent::group)//*[self::inc or self::dec or self::set][not(contains(@variable, '.'))]][not(@name = /game/keeps/keep/@object)][not(parent::map)]" />
   <!-- groups started again together, and those of rows a new game does -->

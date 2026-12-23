@@ -30,7 +30,7 @@
        touches. Where other pictures are touched by their boxes, each says which. -->
   <xsl:template match="collisions/type" mode="knows"><xsl:if test="normalize-space(.) != 'pixel'">of <xsl:value-of select="." /></xsl:if></xsl:template>
   <xsl:variable name="pixels" select="$bitmaps and ($kinds | $outer-groups)/collisions/type" />
-  <xsl:variable name="pixels-or-boxes" select="$pixels and $kinds[.//bitmap][(. | ancestor::group)/collisions][not((. | ancestor::group)/collisions/type)]" />
+  <xsl:variable name="pixels-or-boxes" select="$pixels and $kinds[.//bitmap or .//sprite/animation][(. | ancestor::group)/collisions][not((. | ancestor::group)/collisions/type)]" />
 
   <!-- of things that move freely; those of a map's cells step (cells.xsl) -->
   <xsl:variable name="edge-rules" select="($kinds[not(parent::map)] | $outer-groups)/collisions/collision[@edge]" />
@@ -109,7 +109,7 @@
         <xsl:with-param name="class" select="'Game::'" />
         <xsl:with-param name="changing" select="boolean($rules/knock)" />
         <xsl:with-param name="used">
-          <xsl:if test="$rules/*[self::bounce or self::stick or self::wrap or self::knock or self::move or self::reset[not(@*)] or @who or self::deflect or self::condition or self::any] or $rules/play[@sound = /game/sounds/sound[pan/follow]/@name] or $rules/*[@variable and not(contains(@variable, '.'))] or $rules//*[self::despawn or self::grow or self::die or self::self or self::become[not(@object)] or self::untouchable or self::touchable or self::chase or self::trigger[not(@object)]]"> thing </xsl:if>
+          <xsl:if test="$rules/*[self::bounce or self::stick or self::wrap or self::knock or self::move or self::reset[not(@*)] or @who or self::deflect or self::condition or self::any] or $rules/play[@sound = /game/sounds/sound[pan/follow]/@name] or $rules/*[@variable and not(contains(@variable, '.'))] or $rules//*[self::despawn[not(@object)] or self::fire or self::reverse or self::grow or self::die or self::self or self::become[not(@object)] or self::untouchable or self::touchable or self::chase or self::trigger[not(@object)]]"> thing </xsl:if>
           <xsl:if test="$rules/deflect or $rules/knock or $round and $rules[not(@edge)]/bounce"> other </xsl:if>
           <xsl:if test="$rules/*[self::bounce or self::stick or self::wrap or self::knock or self::deflect] or $rules[@edge != 'all']"> side </xsl:if>
         </xsl:with-param>
@@ -208,7 +208,7 @@
         </xsl:if>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:variable name="grid" select="boolean(columns | rows)" />
+        <xsl:variable name="grid" select="boolean(columns | rows | @copies)" />
         <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
         <xsl:variable name="next">next<xsl:call-template name="capital"><xsl:with-param name="name" select="$one" /></xsl:call-template></xsl:variable>
         <xsl:variable name="star" select="substring('*', 1 + $grid)" />
@@ -226,7 +226,7 @@
   <xsl:template match="object | member" mode="captured" />
   <xsl:template match="group" mode="captured">, <xsl:apply-templates select="." mode="one" /></xsl:template>
   <xsl:template match="group[count(member) = 1]" mode="captured" priority="1" />
-  <xsl:template match="group[columns | rows]" mode="captured">, &amp;<xsl:apply-templates select="." mode="one" /></xsl:template>
+  <xsl:template match="group[columns | rows] | group[@copies]" mode="captured">, &amp;<xsl:apply-templates select="." mode="one" /></xsl:template>
 
   <!-- touches.between(ball, *paddle, [this, paddle](Side side) { ballMeets(*paddle, side); }); -->
   <xsl:template name="between">

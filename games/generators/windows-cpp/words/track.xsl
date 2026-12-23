@@ -4,16 +4,17 @@
 <!-- author: beefviper -->
 <!-- date: Dec 23, 2026 -->
 
-<!-- <input axis="mouse.x">, and <track /> in the action it triggers: a thing's middle
+<!-- <input axis="mouse.x"> or a pad's stick (pad1.x), and <track /> in the action it triggers: a thing's middle
      goes where the mouse is, across or down. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="mouse" select="$states/inputs/input[@axis]" />
+  <xsl:variable name="mouse" select="$states/inputs/input[starts-with(@axis, 'mouse.')]" />
+  <xsl:variable name="sticks" select="$states/inputs/input[starts-with(@axis, 'pad')]" />
 
   <xsl:template match="input/@axis" mode="knows">
     <xsl:choose>
-      <xsl:when test="not(. = 'mouse.x' or . = 'mouse.y')"><xsl:value-of select="." /></xsl:when>
+      <xsl:when test="not(contains(' mouse.x mouse.y pad1.x pad1.y pad2.x pad2.y ', concat(' ', ., ' ')))"><xsl:value-of select="." /></xsl:when>
       <xsl:when test="ancestor::seat">of a seat</xsl:when>
       <xsl:when test="not(ancestor::state)">of every state</xsl:when>
       <xsl:when test="../*[not(self::trigger[@object = $objects[self::object][actions/action[track]/@name = current()/../trigger/@action]/@name])]">that does more than lead one thing</xsl:when>
@@ -24,14 +25,14 @@
   </xsl:template>
 
   <xsl:template match="track" mode="verb">
-    <xsl:if test="$mouse[@axis = 'mouse.x']">
+    <xsl:if test="($mouse | $sticks)[contains(@axis, '.x')]">
 // Its middle that far across the window, all of it kept inside.
 inline void trackX(Thing&amp; thing, float x)
 {
 	thing.position.x = std::clamp(x - thing.size.x / 2, 0.0f, windowWidth - thing.size.x);
 }
 </xsl:if>
-    <xsl:if test="$mouse[@axis = 'mouse.y']">
+    <xsl:if test="($mouse | $sticks)[contains(@axis, '.y')]">
 // Its middle that far down the window, all of it kept inside.
 inline void trackY(Thing&amp; thing, float y)
 {
@@ -49,18 +50,41 @@ inline void trackY(Thing&amp; thing, float y)
 </xsl:text>
       <xsl:for-each select="$mouse">
         <xsl:variable name="axis" select="substring-after(@axis, '.')" />
-        <xsl:text>&#9;&#9;if (</xsl:text>
-        <xsl:if test="$demo">!demoPlaying &amp;&amp; </xsl:if>
-        <xsl:if test="$screens"><xsl:text>screen() == </xsl:text><xsl:apply-templates select="ancestor::state" mode="screen" /> &amp;&amp; </xsl:if>
-        <xsl:value-of select="concat('at.', $axis, ' != pointer.', $axis, ') {')" />
-        <xsl:for-each select="trigger">
-          <xsl:value-of select="concat(' track', translate($axis, 'xy', 'XY'), '(')" /><xsl:apply-templates select="$objects[@name = current()/@object]" mode="field" /><xsl:value-of select="concat(', at.', $axis, ');')" />
-        </xsl:for-each>
-        <xsl:text> }&#10;</xsl:text>
+        <xsl:call-template name="leads"><xsl:with-param name="axis" select="$axis" /><xsl:with-param name="moved" select="concat('at.', $axis, ' != pointer.', $axis)" /></xsl:call-template>
       </xsl:for-each>
       <xsl:text>		pointer = at;
 	}
 </xsl:text>
     </xsl:if>
+    <xsl:if test="$sticks">
+      <xsl:text>
+	// Where a pad's stick points, laid over the window: its middle is the
+	// window's. A stick that rests lets the keys and the mouse lead.
+	void Game::padStick(int number, sf::Vector2f at)
+	{
+		sf::Vector2f&amp; before = sticks.at(static_cast&lt;std::size_t&gt;(number - 1));
+		const auto moved = [](float now, float then, float all) { return std::abs(now - then) &gt;= 0.0005f * all; };
+</xsl:text>
+      <xsl:for-each select="$sticks">
+        <xsl:variable name="axis" select="substring-after(@axis, '.')" />
+        <xsl:call-template name="leads"><xsl:with-param name="axis" select="$axis" /><xsl:with-param name="moved" select="concat('number == ', substring(@axis, 4, 1), ' &amp;&amp; moved(at.', $axis, ', before.', $axis, ', ', substring('windowWidth', 1, 11 * ($axis = 'x')), substring('windowHeight', 1, 12 * ($axis = 'y')), ')')" /></xsl:call-template>
+      </xsl:for-each>
+      <xsl:text>		before = at;
+	}
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+  <!-- if (screen() == Screen::Playing && $moved) { trackX(paddle, at.x); } -->
+  <xsl:template name="leads">
+    <xsl:param name="axis" />
+    <xsl:param name="moved" />
+    <xsl:text>&#9;&#9;if (</xsl:text>
+    <xsl:if test="$demo">!demoPlaying &amp;&amp; </xsl:if>
+    <xsl:if test="$screens"><xsl:text>screen() == </xsl:text><xsl:apply-templates select="ancestor::state" mode="screen" /> &amp;&amp; </xsl:if>
+    <xsl:value-of select="concat($moved, ') {')" />
+    <xsl:for-each select="trigger">
+      <xsl:value-of select="concat(' track', translate($axis, 'xy', 'XY'), '(')" /><xsl:apply-templates select="$objects[@name = current()/@object]" mode="field" /><xsl:value-of select="concat(', at.', $axis, ');')" />
+    </xsl:for-each>
+    <xsl:text> }&#10;</xsl:text>
   </xsl:template>
 </xsl:stylesheet>

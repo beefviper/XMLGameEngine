@@ -120,14 +120,14 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="group[columns | rows]" mode="loop">
+  <xsl:template match="group[columns | rows] | group[@copies]" mode="loop">
     <xsl:param name="indent" />
     <xsl:param name="end" select="'&#10;'" />
     <xsl:param name="called"><xsl:apply-templates select="." mode="one" /></xsl:param>
     <xsl:value-of select="concat($indent, 'for (')" /><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; ', $called)" />
     <xsl:text> : </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat(')', $end)" />
   </xsl:template>
-  <xsl:template match="group[columns | rows]" mode="it"><xsl:apply-templates select="." mode="one" /></xsl:template>
+  <xsl:template match="group[columns | rows] | group[@copies]" mode="it"><xsl:apply-templates select="." mode="one" /></xsl:template>
 
   <!-- Groups of groups that no rule tells apart are gone over as one, from a list
        of all of theirs: trafficThings. -->

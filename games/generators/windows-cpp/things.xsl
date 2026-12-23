@@ -85,7 +85,7 @@
         <xsl:call-template name="member-name" />
         <xsl:text> = </xsl:text>
         <xsl:choose>
-          <xsl:when test=".//random or $numbers[@name = current()/@name][2]">0</xsl:when>
+          <xsl:when test=".//random or descendant-or-self::*[not(*)][key('scene-number', normalize-space(.))] or $numbers[@name = current()/@name][2]">0</xsl:when>
           <xsl:otherwise><xsl:apply-templates select="." mode="value" /></xsl:otherwise>
         </xsl:choose>
         <xsl:text>;&#10;</xsl:text>

@@ -28,6 +28,7 @@
   <xsl:template match="*" mode="name">
     <xsl:variable name="name" select="normalize-space(.)" />
     <xsl:choose>
+      <xsl:when test="key('scene-number', $name)"><xsl:call-template name="number-of-the-scene"><xsl:with-param name="name" select="$name" /></xsl:call-template></xsl:when>
       <xsl:when test="/game/variables/variable/@name = $name">
         <!-- <variable name="seconds">seconds</variable> of an object -->
         <xsl:if test="ancestor-or-self::variable[parent::variables[not(parent::game)]]/../variable/@name = $name"><xsl:call-template name="namespace" />::</xsl:if>
@@ -116,6 +117,7 @@
   <xsl:template name="count-named">
     <xsl:param name="name" />
     <xsl:param name="asked" select="/.." />
+    <xsl:if test="key('scene-number', $name)"><xsl:call-template name="scene-count"><xsl:with-param name="name" select="$name" /><xsl:with-param name="asked" select="$asked" /></xsl:call-template></xsl:if>
     <xsl:for-each select="$objects[@name = substring-before($name, '.')]">
       <xsl:apply-templates select="(. | parent::group)/variables/variable[@name = substring-after($name, '.')]" mode="is-count"><xsl:with-param name="asked" select="$asked" /></xsl:apply-templates>
     </xsl:for-each>

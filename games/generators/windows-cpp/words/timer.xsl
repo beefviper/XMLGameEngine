@@ -41,7 +41,7 @@
     <xsl:if test="$thing"><xsl:value-of select="concat($thing, '.')" /></xsl:if>
     <xsl:apply-templates select="." mode="clock" /><xsl:text> = </xsl:text>
     <xsl:choose>
-      <xsl:when test="$whole and (.//random or (after | every)/descendant-or-self::*[not(*)][string(number(.)) = 'NaN' and contains(., '.')])">0</xsl:when>
+      <xsl:when test="$whole and (.//random or (after | every)/descendant-or-self::*[not(*)][string(number(.)) = 'NaN' and (contains(., '.') or key('scene-number', normalize-space(.)))])">0</xsl:when>
       <xsl:otherwise><xsl:apply-templates select="after | every" mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates></xsl:otherwise>
     </xsl:choose>
     <xsl:text>;</xsl:text>

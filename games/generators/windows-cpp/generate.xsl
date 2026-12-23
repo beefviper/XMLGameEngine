@@ -29,6 +29,7 @@
   <xsl:include href="things.xsl" />
   <xsl:include href="program.xsl" />
   <xsl:include href="project.xsl" />
+  <xsl:include href="words/animation.xsl" />
   <xsl:include href="words/become.xsl" />
   <xsl:include href="words/bitmap.xsl" />
   <xsl:include href="words/bounce.xsl" />
@@ -39,11 +40,13 @@
   <xsl:include href="words/color.xsl" />
   <xsl:include href="words/computer.xsl" />
   <xsl:include href="words/condition.xsl" />
+  <xsl:include href="words/copies.xsl" />
   <xsl:include href="words/deflect.xsl" />
   <xsl:include href="words/demo.xsl" />
   <xsl:include href="words/despawn.xsl" />
   <xsl:include href="words/die.xsl" />
   <xsl:include href="words/drag.xsl" />
+  <xsl:include href="words/fire.xsl" />
   <xsl:include href="words/fullscreen.xsl" />
   <xsl:include href="words/go.xsl" />
   <xsl:include href="words/grow.xsl" />
@@ -56,7 +59,9 @@
   <xsl:include href="words/play.xsl" />
   <xsl:include href="words/rectangle.xsl" />
   <xsl:include href="words/reset.xsl" />
+  <xsl:include href="words/reverse.xsl" />
   <xsl:include href="words/rows.xsl" />
+  <xsl:include href="words/scenes.xsl" />
   <xsl:include href="words/screens.xsl" />
   <xsl:include href="words/seat.xsl" />
   <xsl:include href="words/spawn.xsl" />

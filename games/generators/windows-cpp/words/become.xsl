@@ -14,7 +14,7 @@
   <xsl:template match="object[count(sprite) &gt; 1]/sprite/@name | group[count(sprite) &gt; 1]/sprite/@name | member[count(sprite) &gt; 1]/sprite/@name" mode="knows" />
   <xsl:template match="group[count(sprite) &gt; 1]/sprite[text]" mode="knows" priority="1">words that one of a group changes</xsl:template>
   <xsl:template match="object[count(sprite) &gt; 1]/sprite[not(@name)]" mode="knows">one look of several, with no name</xsl:template>
-  <xsl:template match="become/@object | become/@sprite" mode="knows" />
+  <xsl:template match="become/@object | become/@sprite | become/@from" mode="knows" />
   <xsl:template match="become" mode="knows"><xsl:if test="not(@object = $with-looks[self::object]/@name) and (@object or not(ancestor::*[self::object or self::group][1][count(. | $with-looks) = count($with-looks)]))">of no named object with several looks</xsl:if></xsl:template>
 
   <!-- a group's are those of its first member -->
@@ -48,11 +48,13 @@
   <xsl:template match="become" mode="statement">
     <xsl:param name="thing" />
     <xsl:variable name="sprite" select="@sprite" />
+    <xsl:variable name="from" select="@from" />
     <xsl:for-each select="$objects[@name = current()/@object] | ancestor::*[self::object or self::group][1][not(current()/@object)]">
+      <xsl:if test="$from"><xsl:text>if (</xsl:text><xsl:if test="self::group"><xsl:value-of select="$thing" /></xsl:if><xsl:if test="not(self::group)"><xsl:apply-templates select="." mode="field" /></xsl:if><xsl:text>.look == </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="$from" /></xsl:call-template><xsl:text>) { </xsl:text></xsl:if>
       <xsl:text>become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text>
       <xsl:if test="self::group"><xsl:value-of select="concat($thing, ', ')" /></xsl:if>
       <xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template>
-      <xsl:text>);</xsl:text>
+      <xsl:text>);</xsl:text><xsl:if test="$from"> }</xsl:if>
     </xsl:for-each>
   </xsl:template>
 

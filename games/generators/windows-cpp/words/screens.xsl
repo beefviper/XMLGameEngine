@@ -77,9 +77,9 @@
     <xsl:param name="under" select="false()" />
     <xsl:for-each select="$its">
       <xsl:variable name="at" select="position()" />
-      <xsl:variable name="many" select="boolean(self::group[columns or rows or parent::map])" />
+      <xsl:variable name="many" select="boolean(self::group[columns or rows or parent::map or @copies])" />
       <!-- the first of a run of its kind: the whole run -->
-      <xsl:if test="$at = 1 or $many != boolean($its[$at - 1]/self::group[columns or rows or parent::map])">
+      <xsl:if test="$at = 1 or $many != boolean($its[$at - 1]/self::group[columns or rows or parent::map or @copies])">
         <xsl:variable name="run"><xsl:call-template name="run"><xsl:with-param name="its" select="$its" /><xsl:with-param name="at" select="$at" /><xsl:with-param name="many" select="$many" /></xsl:call-template></xsl:variable>
         <xsl:choose>
           <xsl:when test="$many"><xsl:value-of select="concat('&#9;&#9;add(', $list, $run, ');&#10;')" /></xsl:when>
@@ -93,7 +93,7 @@
     <xsl:param name="its" />
     <xsl:param name="at" />
     <xsl:param name="many" />
-    <xsl:if test="$its[$at] and $many = boolean($its[$at]/self::group[columns or rows or parent::map])">
+    <xsl:if test="$its[$at] and $many = boolean($its[$at]/self::group[columns or rows or parent::map or @copies])">
       <xsl:for-each select="$its[$at][$many] | $its[$at][not($many)]/self::object | $its[$at][not($many)]/member">
         <xsl:text>, </xsl:text><xsl:if test="not($many)">&amp;</xsl:if><xsl:apply-templates select="." mode="field" />
       </xsl:for-each>

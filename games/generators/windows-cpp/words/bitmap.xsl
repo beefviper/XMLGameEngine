@@ -20,8 +20,8 @@
   <xsl:key name="picture" match="pictures/bitmap" use="@name" />
   <!-- looks that change a picture the same way are one -->
   <xsl:key name="picture-made" match="objects//sprite/bitmap" use="concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char)" />
-  <xsl:variable name="bitmaps" select="//objects//sprite/bitmap" />
-  <xsl:variable name="made-pictures" select="$bitmaps[not(@from) or @style or row or scale or color or flip][generate-id() = generate-id(key('picture-made', concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1])]" />
+  <xsl:variable name="bitmaps" select="//objects//sprite/bitmap | $animated/frame/bitmap" />
+  <xsl:variable name="made-pictures" select="$bitmaps[not(@from) or @style or row or scale or color or flip][generate-id() = generate-id(key('picture-made', concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1]) or parent::frame]" />
   <xsl:variable name="flips" select="$made-pictures/flip | pictures/bitmap/flip" />
 
   <!-- rocketPicture; gateOpenPicture for one look of the gate -->
@@ -46,6 +46,17 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- emberPicture2, the second of the ember's -->
+  <xsl:template match="frame/bitmap" mode="called">
+    <xsl:choose>
+      <xsl:when test="@from and not(@style or row or scale or color or flip)"><xsl:apply-templates select="key('picture', @from)" mode="called" /></xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="animation"><xsl:apply-templates select="ancestor::animation" mode="called" /></xsl:variable>
+        <xsl:value-of select="concat(substring($animation, 1, string-length($animation) - string-length('Animation')), 'Picture', count(../preceding-sibling::frame) + 1)" />
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <xsl:template name="picture-constants">
     <xsl:if test="$bitmaps">
       <xsl:text>
@@ -54,13 +65,14 @@
 </xsl:text>
       <xsl:apply-templates select="pictures/bitmap[@name = $bitmaps[not(row)]/@from]" mode="constant" />
       <xsl:apply-templates select="$made-pictures" mode="constant" />
+      <xsl:call-template name="animation-constants" />
     </xsl:if>
   </xsl:template>
 
   <!-- What a look leaves out is as in the picture it is from, and what neither
        says as in a style. -->
   <xsl:template match="bitmap" mode="constant">
-    <xsl:variable name="from" select="self::*[parent::sprite]/@from" />
+    <xsl:variable name="from" select="self::*[parent::sprite or parent::frame]/@from" />
     <xsl:variable name="picture" select="key('picture', $from)" />
     <xsl:variable name="style" select="/game/styles/style[@name = current()/@style]" />
     <xsl:variable name="its-style" select="/game/styles/style[@name = $picture/@style]" />
@@ -164,6 +176,7 @@ struct Picture
       <xsl:if test="$pixels">&#9;std::vector&lt;Box&gt; solid = solidParts(rows, scale);&#10;</xsl:if>
       <xsl:text>};&#10;</xsl:text>
     </xsl:if>
+    <xsl:call-template name="animation-type" />
     <xsl:if test="$flips = 'horizontal'">
       <xsl:text>
 inline std::vector&lt;std::string&gt; mirrored(std::vector&lt;std::string&gt; rows)
@@ -191,8 +204,11 @@ inline void show(Thing&amp; thing, const Picture&amp; picture)
 {
 	thing.picture = &amp;picture;
 	thing.size = sf::Vector2f(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) * picture.scale;
-}
 </xsl:text>
+      <xsl:if test="$moving-looks">&#9;thing.animation = nullptr;&#10;&#9;thing.at = 0;&#10;&#9;thing.shownFor = 0;&#10;</xsl:if>
+      <xsl:text>}
+</xsl:text>
+      <xsl:call-template name="animation-verbs" />
     </xsl:if>
   </xsl:template>
 
