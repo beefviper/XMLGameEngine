@@ -7,11 +7,11 @@
 
 #include "audio/decoders.h"
 #include "audio/wave.h"
+#include "engine/package.h"
 
 #include <algorithm>
 #include <cctype>
-#include <fstream>
-#include <iterator>
+#include <optional>
 #include <stdexcept>
 #include <string>
 
@@ -26,9 +26,9 @@ namespace xge
 
 		std::vector<unsigned char> bytesOf(const std::filesystem::path& file)
 		{
-			std::ifstream in(file, std::ios::binary);
-			if (!in) { throw failure(file, "cannot be opened"); }
-			return { std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>() };
+			const std::optional<std::string> read = wholeFile(file);
+			if (!read) { throw failure(file, "cannot be opened"); }
+			return { read->begin(), read->end() };
 		}
 
 		// Interleaved samples of one or two channels at `rate`, checked for

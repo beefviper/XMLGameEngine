@@ -82,7 +82,7 @@ Whole areas that nothing in this plan covered, found by reading the plan and the
 |---|---|---|---|
 | [P1](#p1-a-games-tests-written-in-xml) | A game's tests written in XML, not C++ | L | first: it can also check what W1 writes |
 | [P2](#p2-a-playtest-report) | The computer plays a game many times and reports what never happened | M | next |
-| [P3](#p3-a-game-in-its-own-folder-and-a-download) | A game with its own pictures in any folder, and programs to download | M | before 1.0 |
+| [P3](#p3-a-download) | Programs to download (a game in one `.xge` file is [built](designs/55-packages.md)) | S | before 1.0 |
 | [P4](#p4-a-front-page-for-the-games) | A page to pick a game from | M | with P3 |
 | [P5](#p5-the-players-own-settings) | Keys, volume and flashing set by the player, for every game | M | before the words freeze |
 | [P6](#p6-drawing-and-placing-in-xgegui) | Pictures, maps and places edited by hand in `xgegui` | L, in steps | after 1.0 |
@@ -104,14 +104,12 @@ Whole areas that nothing in this plan covered, found by reading the plan and the
 - **Check:** a game with a rule nothing can set off is told so; the 80 games are run once and what is found is fixed or written down.
 - **Limits.** Looking ahead is slow (a demo's thirty seconds takes minutes in a Debug build), so this is a tool run by hand, not part of `ctest`. "Never happened in 20 games" is a hint, not proof.
 
-### P3. A game in its own folder, and a download
+### P3. A download
 
-- **Why.** Two things stop anyone but a builder of this repository.
-  - A game's pictures and sounds are found from the games folder, which the programs make their working directory. A game kept in a folder of its own cannot have its own `assets/` beside it.
-  - [V7](#v7-the-release) ends in a tag, so playing means having CMake, a compiler and the libraries. Nothing makes a package, and the build puts no library's licence beside the programs.
-- **First step.** An asset is looked for beside the game first, then in the games folder; `saves/` stays where it is. Then a CMake target that zips `output/Release` with the games and every library's licence.
-- **Check:** a test plays a game with its own picture from a scratch folder; the author unzips the package on a Windows machine with no Visual Studio, and it plays.
-- **To settle:** Windows only at first (suggested); whether `xgegui` with Qt is in it; whether a game from a stranger may name files outside its folder.
+- **Why.** A game can be given to somebody in one file ([packed games](reference/programs.md#packed-games)), but not the engine that plays it: [V7](#v7-the-release) ends in a tag, so playing means having CMake, a compiler and the libraries.
+- **First step.** A CMake target that zips `output/Release` with the games and every library's licence. The build leaves out Microsoft's C++ runtime (`windeployqt --no-compiler-runtime`), so that has to go in too.
+- **Check:** the author unzips it on a Windows machine with no Visual Studio, and it plays.
+- **To settle:** Windows only at first (suggested); whether `xgegui` with Qt is in it.
 
 ### P4. A front page for the games
 
@@ -202,6 +200,8 @@ Not ordered and not decided. Each item points at the design file that holds the 
 - **Memory that only grows a little:** Ravine's turned bitmaps, kept a degree at a time (about 33 MB after half a minute); a window's textures of pictures the game has let go of; the objects as written, kept for as long as the game is.
 - **Controllers** (the author's idea): [seats](reference/input.md#seats) are built; a person or the computer plays each. Left: a demo driving the step itself (see Demos above).
 - **xgegui's File tab:** the Live tab's own editors could go once File covers them.
+- **The schema inside the programs:** the engine reads `games/xgedef.xsd` from the disk and loads no game without it. Built into the programs as well, it could be used, or written out again, when the file is gone.
+- **Packed games** ([packages](designs/55-packages.md)): a Pack item in `xgegui`'s File menu; two games of one file name share one file in `saves/`, packed or not.
 - **xgegui's Qt window on Windows** (the author): slow and uneven on some games, docked more than popped out, while SFML2 and SDL2 play them smoothly. xgegui now shows step, draw and paint times under the frame rate: the author's Windows numbers say where it goes.
 
 ## Waiting for a look on Windows
@@ -214,6 +214,7 @@ What only eyes, ears or MSVC can check. Whoever lands a change that needs one ad
 - **Cannon Hill and Putt Park:** a cannon sits still on its hill (it rests within a quarter pixel) and drops into a crater dug under it; the computer (title 1) lands near you in still air and misses by the wind; Putt Park's cup feels fair, a firm putt running across it.
 - **Klondike, Gin and Spades:** draw one shows one card and draw three three, U takes back a whole move, the automatic finish is easy to follow; a knock in Gin counts the cards laid off; a Spades computer that bids nil keeps out of tricks.
 - **Computer pacing:** Five Dice's computer (a 0.8 s beat between keys, 0.25 s down the card) and Hold'em's (0.9 s) feel like a person playing.
+- **Packed games:** a `.xge` from `output/<config>/packages/` plays with `xgecli` and opens in `xgegui` (File > Open Game lists them, the File tab's Unpack and Edit makes a folder beside it and opens that), sounds and all; Windows' own zip folder opens one renamed to `.zip`.
 - **What xgecli prints** in place of the whole game: the libraries, the loading steps, and the play once its window is closed, on MSVC and in the Windows console.
 - **F11 on each window library:** the whole screen and back, the game fitted with bars, the mouse still right, on SFML, SDL2, raylib, OpenGL, Vulkan, the four Direct3Ds (Win32's part written blind), and xgegui. Under Xvfb only SFML could be seen to change.
 - **Games new since mid December:** Belfry, Burrow, Corner Hop, Crosswise, Crownfall, Fenceline, Foxfold, Hailword, Homefold, Millward, Mowline, Ravine, Sapper, Short Order, Starleap, Sunwell, Tin Row, Tumblers and Wicket play well and read well; so do Three Keys' magpie and marsh, Quadfall's hold and landing mark, Bead Drop's chains and Swarm Dive's looping queens.

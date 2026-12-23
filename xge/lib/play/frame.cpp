@@ -1132,8 +1132,11 @@ namespace xge
 			}
 
 			// Emptied, not remade: a game that spawns asks this often.
-			partnerLists.resize(objects.size());
-			pictureLists.resize(objects.size());
+			if (partnerLists.size() < objects.size())
+			{
+				partnerLists.resize(objects.size());
+				pictureLists.resize(objects.size());
+			}
 			for (auto& list : partnerLists) { list.clear(); }
 			for (auto& list : pictureLists) { list.clear(); }
 

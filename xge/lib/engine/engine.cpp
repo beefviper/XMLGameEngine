@@ -138,16 +138,15 @@ namespace xge
 			playingLoops.erase(name);
 		}
 
-		const std::set<std::string> wanted = game.sounds().playing();
-		for (const std::string& name : playingLoops)
-		{
-			if (!wanted.count(name)) { audio->stop(name); }
-		}
-		for (const std::string& name : wanted)
-		{
-			if (!playingLoops.count(name)) { audio->loop(name); }
-		}
-		playingLoops = wanted;
+		std::erase_if(playingLoops, [&](const std::string& name)
+			{
+				if (game.sounds().playing(name)) { return false; }
+				audio->stop(name);
+				return true;
+			});
+		const auto start = [&](const std::string& name) { if (playingLoops.insert(name).second) { audio->loop(name); } };
+		for (const std::string& name : game.sounds().looping()) { start(name); }
+		if (const std::string* const music = game.sounds().music()) { start(*music); }
 
 		for (const auto& [name, where] : game.soundPans())
 		{
@@ -464,8 +463,9 @@ namespace xge
 
 	void Engine::playComputer(float seconds)
 	{
-		std::set<KeyCode> taps;
-		std::set<KeyCode> wanted = game.computerButtons(taps, seconds);
+		std::set<KeyCode>& wanted = computerWants;
+		std::set<KeyCode>& taps = computerTaps;
+		game.computerButtons(wanted, taps, seconds);
 		if (trying) { wanted.insert(tryKeys.begin(), tryKeys.end()); }
 		else if (ahead.computer && !ahead.choices.empty()) { wanted.insert(ahead.choices[ahead.chosen].begin(), ahead.choices[ahead.chosen].end()); }
 		computerPressing = true;
@@ -486,7 +486,7 @@ namespace xge
 		}
 		computerPressing = false;
 		game.players().pressingForComputer(false);
-		computerHeld = wanted;
+		computerHeld.swap(wanted);
 	}
 
 	void Engine::handleKeyPressed(KeyCode key)

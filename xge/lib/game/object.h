@@ -2637,7 +2637,7 @@ namespace xge
 	// style: a text's size and color, a bitmap's scale and colors (each char=
 	// it does not give). A style no <style> has, or a text left with no
 	// size, stops the load.
-	void applyStyles(std::vector<WrittenObject>& objects, const std::vector<WrittenStyle>& styles);
+	void applyStyles(std::vector<WrittenObject>& objects, const std::vector<WrittenStyle>& styles, const std::string& standardFont = {});
 
 	// The looks of an object with named <animation>s, from its `sprites`
 	// (each named) and `animations` (each named): first each animation, a

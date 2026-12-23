@@ -12,6 +12,8 @@
 #include "options_dialog.h"
 #include "generate.h"
 #include "help_menu.h"
+#include "engine/package.h"
+#include "load/pack.h"
 #include "load/xml.h"
 
 #include <QAction>
@@ -200,6 +202,7 @@ namespace xge
 		redoAction = editMenu->addAction(tr("&Redo"), this, [this] { inspector->file().redo(); });
 		redoAction->setShortcuts({ QKeySequence(Qt::CTRL | Qt::Key_Y), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Z) });
 		connect(&inspector->file(), &FileTree::stateChanged, this, &MainWindow::updateEditActions);
+		connect(&inspector->file(), &FileTree::unpackAsked, this, &MainWindow::unpackGame);
 		updateEditActions();
 
 		auto* viewMenu = menuBar()->addMenu(tr("&View"));
@@ -267,7 +270,7 @@ namespace xge
 
 	void MainWindow::chooseGame()
 	{
-		const QString file = QFileDialog::getOpenFileName(this, tr("Open Game"), lastDirectory, tr("Game files (*.xml)"));
+		const QString file = QFileDialog::getOpenFileName(this, tr("Open Game"), lastDirectory, tr("Game files (*.xml *.xge)"));
 		if (!file.isEmpty())
 		{
 			openGame(file);
@@ -481,6 +484,8 @@ namespace xge
 		{
 			action->setEnabled(session->isLoaded());
 		}
+		// A demo is written into the game's file, which a package is not.
+		if (isPackage(session->file().toStdString())) { recordAction->setEnabled(false); }
 		const auto seed = session->seed();
 		seedAction->setText(seed ? tr("S&eed: %1...").arg(*seed) : tr("S&eed..."));
 	}
@@ -642,12 +647,32 @@ namespace xge
 		else { QMessageBox::warning(this, tr("Save State"), session->error()); }
 	}
 
+	void MainWindow::unpackGame()
+	{
+		QString game;
+		try
+		{
+			game = QString::fromStdString(xge::unpackGame(session->file().toStdString()));
+		}
+		catch (const std::exception& e)
+		{
+			QMessageBox::warning(this, tr("Unpack"), QString::fromStdString(e.what()));
+			return;
+		}
+		if (openGame(game)) { statusBar()->showMessage(tr("Unpacked into %1").arg(QDir::toNativeSeparators(QFileInfo(game).absolutePath())), 10000); }
+	}
+
 	void MainWindow::generateProgram()
 	{
 		if (!canGenerate())
 		{
 			QMessageBox::information(this, tr("Generate Program"),
 				tr("This build of xgegui has no libxslt, which writing a game out as a program needs."));
+			return;
+		}
+		if (isPackage(session->file().toStdString()))
+		{
+			QMessageBox::information(this, tr("Generate Program"), tr("A packed game is only played. Unpack it first, with the button on its File tab."));
 			return;
 		}
 		if (generateTargets().empty())

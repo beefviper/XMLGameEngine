@@ -122,6 +122,8 @@ endif()
 # inside it, plutovg, also reads picture files (picture/image.cpp) and draws text
 # (picture/font.cpp) for every window.
 target_link_libraries(xgelib PRIVATE lunasvg::lunasvg plutovg::plutovg)
+# miniz, the zip library, PRIVATE as well: only engine/package.cpp uses it.
+target_link_libraries(xgelib PRIVATE miniz::miniz)
 # The MP3 and Ogg decoders, PRIVATE too: only audio/file.cpp and decoders.cpp see them.
 target_link_libraries(xgelib PRIVATE xge_dr_libs xge_stb)
 

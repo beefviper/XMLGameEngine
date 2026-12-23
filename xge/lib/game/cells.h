@@ -254,7 +254,7 @@ namespace xge
 			CellMaps& maps;
 			bool first;  // the outermost guard lets go
 			explicit CellsStill(CellMaps& owner) : maps(owner), first(!owner.heldCells.on) { maps.heldCells.on = true; }
-			~CellsStill() { if (first) { maps.heldCells = {}; } }
+			~CellsStill() { if (first) { maps.heldCells.on = false; maps.heldCells.maps.clear(); } }
 			CellsStill(const CellsStill&) = delete;
 			CellsStill& operator=(const CellsStill&) = delete;
 		};

@@ -138,7 +138,8 @@ macro(xge_dependency name)
 endmacro()
 
 # Only the libraries of the backends that are built (options.cmake) are found
-# or fetched: the engine itself needs lunasvg, and nothing else.
+# or fetched: the engine itself needs lunasvg, miniz and the two
+# sound decoders, and nothing else.
 xge_dependency(XercesC WHEN XGE_WITH_XERCES
 	PACKAGE XercesC
 	REPO https://github.com/apache/xerces-c.git TAG v3.3.0)
@@ -228,6 +229,15 @@ xge_dependency(stb
 	HEADER stb_vorbis.c
 	REPO https://github.com/nothings/stb.git TAG 21866938dc8288aec83f31bb02e655a0d3847cd7)
 
+# miniz reads and writes the zip a packed game is (xge/lib/engine/package.cpp).
+# With vcpkg: vcpkg install miniz
+xge_dependency(miniz
+	PACKAGE miniz
+	REPO https://github.com/richgel999/miniz.git TAG 3.1.2
+	SETTINGS BUILD_EXAMPLES=OFF BUILD_TESTS=OFF BUILD_FUZZERS=OFF INSTALL_PROJECT=OFF)
+# Its CMakeLists.txt asks for the compiler's whole command line to be printed.
+set(CMAKE_PROJECT_miniz_INCLUDE "${CMAKE_CURRENT_LIST_DIR}/quiet.cmake")
+
 # Qt 6 is only for xgegui (xge/gui/); nothing in the engine library uses it. Unlike
 # everything above it is found, never fetched: building Qt from source is not
 # something a configure step should do. Without it xgegui is left out and the
@@ -303,6 +313,10 @@ function(xge_silence_directory directory)
 	endforeach()
 endfunction()
 
+# A library may still ask for a CMake so old (miniz: 3.5) that a new one warns
+# of it. It is read as if it asked for 3.10, which is what stops the warning.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
+
 if (FETCHED_LIBRARIES)
 	FetchContent_MakeAvailable(${FETCHED_LIBRARIES})
 
@@ -346,6 +360,13 @@ foreach(decoder IN ITEMS dr_libs stb)
 		endif()
 	endif()
 endforeach()
+
+# miniz fetched has no miniz::miniz of its own, and puts its programs' and
+# DLL's folder in its sources: with the other libraries instead.
+if (NOT TARGET miniz::miniz)
+	add_library(miniz::miniz ALIAS miniz)
+	set_target_properties(miniz PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${XGE_LIBRARY_DIR}")
+endif()
 
 # raylib's own CMake exports a plain `raylib` target (not namespaced) either
 # way (found or fetched) - nothing to alias. SDL2 modern

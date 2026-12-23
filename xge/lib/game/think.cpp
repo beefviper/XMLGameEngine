@@ -305,7 +305,8 @@ namespace xge
 			{
 				const int none = columns * rows;
 				std::vector<int> best(static_cast<std::size_t>(columns * rows), none);
-				std::deque<std::pair<int, int>> open;
+				std::vector<std::pair<int, int>> open;       // as near as any left
+				std::vector<std::pair<int, int>> further;    // a step on
 				for (int row = 1; row <= rows; ++row)
 				{
 					for (int column = 1; column <= columns; ++column)
@@ -313,15 +314,15 @@ namespace xge
 						const int step = cost(column, row, side);
 						if (!atEdge(from, column, row) || step < 0) { continue; }
 						best[cell(column, row)] = step;
-						if (step == 0) { open.push_front({ column, row }); }
-						else { open.push_back({ column, row }); }
+						(step == 0 ? open : further).push_back({ column, row });
 					}
 				}
 				const std::vector<std::pair<int, int>> beside = besideCells(hex, true);
-				while (!open.empty())
+				while (!open.empty() || !further.empty())
 				{
-					const auto [column, row] = open.front();
-					open.pop_front();
+					if (open.empty()) { open.swap(further); }
+					const auto [column, row] = open.back();
+					open.pop_back();
 					const int here = best[cell(column, row)];
 					for (const auto& [across, down] : beside)
 					{
@@ -333,8 +334,7 @@ namespace xge
 						int& there = best[cell(c, r)];
 						if (here + step >= there) { continue; }
 						there = here + step;
-						if (step == 0) { open.push_front({ c, r }); }
-						else { open.push_back({ c, r }); }
+						(step == 0 ? open : further).push_back({ c, r });
 					}
 				}
 				return best;

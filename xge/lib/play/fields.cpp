@@ -12,7 +12,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <deque>
 #include <optional>
 #include <utility>
 
@@ -251,12 +250,11 @@ namespace xge
 				const int sx = static_cast<int>(std::lround(start.x));
 				const int sy = static_cast<int>(std::lround(start.y));
 				if (sx < 0 || sy < 0 || sx >= width || sy >= height) { return steps; }
-				std::deque<std::pair<int, int>> next{ { sx, sy } };
+				std::vector<std::pair<int, int>> reached{ { sx, sy } };
 				steps[at(sx, sy)] = 0;
-				while (!next.empty())
+				for (std::size_t next = 0; next < reached.size(); ++next)
 				{
-					const auto [x, y] = next.front();
-					next.pop_front();
+					const auto [x, y] = reached[next];
 					for (const Direction way : { Direction::Up, Direction::Left, Direction::Down, Direction::Right })
 					{
 						const Vector2f here{ static_cast<float>(x), static_cast<float>(y) };
@@ -266,7 +264,7 @@ namespace xge
 						const int ny = static_cast<int>(there.y);
 						if (nx < 0 || ny < 0 || nx >= width || ny >= height || steps[at(nx, ny)] >= 0) { continue; }
 						steps[at(nx, ny)] = steps[at(x, y)] + 1;
-						next.emplace_back(nx, ny);
+						reached.emplace_back(nx, ny);
 					}
 				}
 				return steps;

@@ -60,7 +60,7 @@ output/Debug/xgecli lilyrun
 
 | Program | What |
 |---|---|
-| `xgecli` | plays a game from the command line; `--generate` writes one out as plain code a person could have written (so far only the smallest game) |
+| `xgecli` | plays a game from the command line; `--pack` puts one in a single [`.xge` file](docs/reference/programs.md#packed-games) to give somebody; `--generate` writes one out as plain code a person could have written (so far some of the games) |
 | `xgegui` | a Qt 6 app that shows a game beside a tree of its data (built only when Qt 6 is found) |
 | `xgetest` | the tests: `cmake -B build -DBUILD_TESTING=ON`, then `output/Debug/xgetest` |
 
@@ -81,6 +81,7 @@ It is built on these, each found through vcpkg or the system, or fetched and bui
 | [Xerces-C](https://github.com/apache/xerces-c) | parsing and full XSD validation |
 | [SFML 3](https://github.com/SFML/SFML) | window, keys and sound |
 | [lunasvg](https://github.com/sammycage/lunasvg) | drawing SVG sprites, and reading picture sheets |
+| [miniz](https://github.com/richgel999/miniz) | reading and writing packed games (`.xge`) |
 | [dr_mp3](https://github.com/mackron/dr_libs), [stb_vorbis](https://github.com/nothings/stb) | reading MP3 and Ogg Vorbis recordings |
 | Qt 6, libxslt, [Catch2](https://github.com/catchorg/Catch2) | `xgegui`, `--generate`, the tests |
 
