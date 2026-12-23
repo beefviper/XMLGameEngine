@@ -141,7 +141,7 @@
           <xsl:call-template name="key"><xsl:with-param name="button" select="$button" /></xsl:call-template>
           <xsl:if test="contains($button, '.') and not($one-pad)">)</xsl:if>
         </xsl:for-each>
-        <xsl:if test="ancestor::seat[number(@number) &gt; 1 or //people[not(number(.) &gt;= 1)]] and $mine[2]">)</xsl:if>
+        <xsl:if test="($sat or $one-pad) and $mine[2]">)</xsl:if>
       </xsl:variable>
       <xsl:if test="$commands">
         <xsl:value-of select="concat($indent, 'if (', $test, ') {')" />
