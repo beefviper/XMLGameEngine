@@ -70,7 +70,7 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
 
 Taken out whole, kept in git. Each is restored by checking its files out of the commit named.
 
-- **The four generators** (the author, 2026-12-20). `engine-cpp` (the engine copied in with the game as a tree of C++ data) and `web-asm` (the same built by Emscripten into one page) were not needed; `windows-cpp` and `web-js` wrote a game by its shape (W1). Commit `6a10508` holds them, renamed, under `games/generators/deprecated/`: `windows-engine`, `web-asm`, `windows-cpp-shape` and `web-js-shape`, with their tests (`xge/tests/generated/`, `xge/tests/written/`, `test_generate.cpp`), `xgetest-generated` and `ctest --test-dir build/generated` (`scripts/cmake/tests.cmake`, `build_generated.cmake`), the page's window and sound (`window/web`, `audio/web`) and the game as C++ data (`xml/tree`). `git checkout 6a10508 -- <path>` brings a part back.
+- **The four generators** (the author, 2026-12-20). `engine-cpp` (the engine copied in with the game as a tree of C++ data) and `web-asm` (the same built by Emscripten into one page) were not needed; `windows-cpp` and `web-js` wrote a game by its shape (W1). Commit `6a10508` holds them, renamed, under `games/generators/deprecated/`: `windows-engine`, `web-asm`, `windows-cpp-shape` and `web-js-shape`, with their tests (`xge/tests/generated/`, `xge/tests/written/`, `test_generate.cpp`), `xgetest-generated` and `ctest --test-dir build/generated` (`scripts/cmake/tests.cmake`, `build_generated.cmake`), the page's window and sound (`window/web`, `audio/web`) and the game as C++ data (`xml/tree`). `git checkout 6a10508 -- <path>` brings a part back. `scripts/shell/windows/xgegen.bat`, which wrote every game out with one generator, was taken out after them; `bb516ea` still has it.
 
 ## Long term
 
@@ -116,7 +116,6 @@ Not ordered and not decided. Each item points at the design file that holds the 
 ### The games
 
 - Crumbs: other treats.
-- Pinball at 10 frames a second (the author): once a flipper went on turning on the game over screen (not seen again; the ball now settles).
 
 ### The project
 
@@ -139,6 +138,8 @@ What only eyes, ears or MSVC can check. Whoever lands a change that needs one ad
 - **Klondike, Gin and Spades:** draw one shows one card and draw three three, U takes back a whole move, the automatic finish is easy to follow; a knock in Gin counts the cards laid off; a Spades computer that bids nil keeps out of tricks.
 - **Computer pacing:** Five Dice's computer (a 0.8 s beat between keys, 0.25 s down the card) and Hold'em's (0.9 s) feel like a person playing.
 - **F11 on each window library:** the whole screen and back, the game fitted with bars, the mouse still right, on SFML, SDL2, raylib, OpenGL, Vulkan, the four Direct3Ds (Win32's part written blind), and xgegui. Under Xvfb only SFML could be seen to change.
+- **Games new since mid December:** Belfry, Burrow, Corner Hop, Crosswise, Crownfall, Fenceline, Foxfold, Hailword, Homefold, Millward, Mowline, Ravine, Sapper, Short Order, Starleap, Sunwell, Tin Row, Tumblers and Wicket play well and read well; so do Three Keys' magpie and marsh, Quadfall's hold and landing mark, Bead Drop's chains and Swarm Dive's looping queens.
+- **xgegui:** the Help menu and About (every library's version, Copy Versions), the box for a value over several lines, the File tab's edit and reload, and the step, draw and paint times on the Qt window that plays unevenly.
 - **The schema's documentation in an editor, not urgent:** hovering a tag in VS Code with the XML extension shows its sentence.
 
 ## Known untested

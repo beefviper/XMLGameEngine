@@ -111,4 +111,4 @@ A target is a folder in `games/generators/` holding a `generate.xsl`, run by lib
 </generated>
 ```
 
-A stylesheet that stops (`<xsl:message terminate="yes">`) leaves no folder behind. On Windows, `scripts\shell\windows\xgegen.bat <generator> [game]` writes every game, or the one named, to `output\<config>\generated\<generator>\<game>`. Without libxslt, `xgecli` is built without `--generate` and says so. Design: [generator](../designs/40-generator.md).
+A stylesheet that stops (`<xsl:message terminate="yes">`) leaves no folder behind. Without libxslt, `xgecli` is built without `--generate` and says so. Design: [generator](../designs/40-generator.md).
