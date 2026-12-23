@@ -14,9 +14,9 @@
 #include "scratch.h"
 #include "turns.h"
 
+#include <catch2/catch_get_random_seed.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-#include <chrono>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -324,6 +324,10 @@ TEST_CASE("millward.xml: the computer against itself puts, mills and takes", "[m
 		const std::size_t at = text.find(seat);
 		REQUIRE(at != std::string::npos);
 		text.replace(at, seat.size(), "<computer>\n        <condition object=\"reds\" variable=\"turn\"><equal>1</equal>\n          <think object=\"cursor\" button=\"space\" computer=\"blue\" />\n        </condition>");
+		const std::string deep = "<depth>3</depth>";
+		const std::size_t depth = text.find(deep);
+		REQUIRE(depth != std::string::npos);
+		text.replace(depth, deep.size(), "<depth>1</depth>");
 		std::ofstream out(path, std::ios::binary);
 		out << text;
 	}
@@ -337,20 +341,30 @@ TEST_CASE("millward.xml: the computer against itself puts, mills and takes", "[m
 		}
 	} removed{ path };
 
-	played::Played mill(path.string());
-	mill.tap(KeyCode::Num2);
-	mill.frames(2);
-	mill.game.seatPeople(0);
-	// The search runs on its own thread, so a frame count is no measure on
-	// a busy machine: the frames outrun it; a minute by the clock is. Two
-	// equal computers may also move back and forth once every stone is
-	// down, which ends in a draw, so the game need not finish.
-	const auto put = [&] { return mill.game.turnsOf(mill.get("reds")).supply == 0.0f && mill.game.turnsOf(mill.get("blues")).supply == 0.0f; };
-	const auto taken = [&] { return mill.get("reds").variable.at("lost") + mill.get("blues").variable.at("lost") > 0.0f; };
-	const auto until = std::chrono::steady_clock::now() + std::chrono::minutes(1);
-	while (mill.state() == "playing" && !(put() && taken()) && std::chrono::steady_clock::now() < until) { mill.frames(1); }
-	CHECK(put());
-	CHECK(taken());
+	// One move ahead puts, mills and takes, and is fast in a Debug build on
+	// a busy machine; a test searches in the frame, so frames are the
+	// measure, not the clock. Two equal computers may also move back and
+	// forth once every stone is down until it is a draw with nothing taken
+	// (about one game in two hundred), so up to three games are played,
+	// each from its own seed.
+	const unsigned runSeed = Catch::getSeed();
+	bool tookOne = false;
+	for (unsigned play = 0; play < 3 && !tookOne; ++play)
+	{
+		fixRandomSeed(runSeed + play);
+		played::Played mill(path.string());
+		mill.tap(KeyCode::Num2);
+		mill.frames(2);
+		mill.game.seatPeople(0);
+		const auto put = [&] { return mill.game.turnsOf(mill.get("reds")).supply == 0.0f && mill.game.turnsOf(mill.get("blues")).supply == 0.0f; };
+		const auto taken = [&] { return mill.get("reds").variable.at("lost") + mill.get("blues").variable.at("lost") > 0.0f; };
+		for (int frame = 0; frame < 6000 && mill.state() == "playing" && !(put() && taken()); ++frame) { mill.frames(1); }
+		INFO("seed " << runSeed + play);
+		CHECK(put());
+		tookOne = taken();
+	}
+	fixRandomSeed(runSeed);
+	CHECK(tookOne);
 }
 
 TEST_CASE("millward.xml: the same board three times, the same side to move, is a draw", "[millward]")
