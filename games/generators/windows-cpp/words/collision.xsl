@@ -53,7 +53,7 @@
     <xsl:for-each select="collisions/collision[not(@edge)][not(@class = preceding-sibling::collision/@class or @object = preceding-sibling::collision/@object)][@class or @object or not(preceding-sibling::collision[not(@edge)])]">
       <xsl:variable name="about" select="@class | @object" />
       <xsl:for-each select="../..">
-        <xsl:text>&#9;&#9;void </xsl:text><xsl:call-template name="rule-head"><xsl:with-param name="changing" select="boolean(collisions/collision[not(@edge)][not($about) or @class = $about or @object = $about]//knock)" /><xsl:with-param name="what"><xsl:call-template name="meets-name"><xsl:with-param name="met" select="$about" /></xsl:call-template></xsl:with-param></xsl:call-template><xsl:text>;&#10;</xsl:text>
+        <xsl:text>&#9;&#9;void </xsl:text><xsl:call-template name="rule-head"><xsl:with-param name="changing" select="boolean(collisions/collision[not(@edge)][not($about) or @class = $about or @object = $about]//*[self::knock or self::carry])" /><xsl:with-param name="what"><xsl:call-template name="meets-name"><xsl:with-param name="met" select="$about" /></xsl:call-template></xsl:with-param></xsl:call-template><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
     </xsl:for-each>
   </xsl:template>
@@ -115,10 +115,10 @@
       <xsl:call-template name="rule-head">
         <xsl:with-param name="what" select="$what" />
         <xsl:with-param name="class" select="'Game::'" />
-        <xsl:with-param name="changing" select="boolean($rules//knock)" />
+        <xsl:with-param name="changing" select="boolean($rules//*[self::knock or self::carry])" />
         <xsl:with-param name="used">
-          <xsl:if test="$rules/descendant-or-self::collision/@*[name() = 'sprite' or name() = 'unless'] or $rules//*[self::bounce or self::stick or self::wrap or self::knock or self::move or self::reset[not(@*)] or self::ride or @who or self::deflect or self::condition or self::any] or $rules//play[@sound = /game/sounds/sound[pan/follow]/@name] or $rules//*[@variable and not(contains(@variable, '.'))] or $rules//*[self::spawn[@object = $copied/@name][not(position/x and position/y)] or self::aim or self::despawn[not(@object)] or self::fire or self::reverse or self::grow or self::die or self::self or self::become[not(@object)] or self::untouchable or self::touchable or self::chase or self::trigger[not(@object)]]"> thing </xsl:if>
-          <xsl:if test="$rules//deflect or $rules//ride or $rules//knock or $round and $rules[not(@edge)]//bounce"> other </xsl:if>
+          <xsl:if test="$rules/descendant-or-self::collision/@*[name() = 'sprite' or name() = 'unless' or name() = 'by' or name() = 'hitbox'] or $rules//*[self::bounce or self::stick or self::wrap or self::knock or self::move or self::reset[not(@*)] or self::ride or self::carry or self::stop or self::drop or @who or self::deflect or self::condition or self::any] or $rules//play[@sound = /game/sounds/sound[pan/follow]/@name] or $rules//*[@variable and not(contains(@variable, '.'))] or $rules//*[self::spawn[@object = $copied/@name][not(position/x and position/y)] or self::aim or self::despawn[not(@object)] or self::fire or self::reverse or self::grow or self::die or self::self or self::become[not(@object)] or self::untouchable or self::touchable or self::chase or self::trigger[not(@object)]]"> thing </xsl:if>
+          <xsl:if test="$rules/descendant-or-self::collision/@*[name() = 'by' or name() = 'hitbox'] or $rules//deflect or $rules//ride or $rules//*[self::knock or self::carry] or $round and $rules[not(@edge)]//bounce"> other </xsl:if>
           <xsl:if test="$rules//*[self::bounce or self::stick or self::wrap or self::knock or self::deflect] or $rules[@edge != 'all']"> side </xsl:if>
         </xsl:with-param>
       </xsl:call-template>
@@ -152,18 +152,19 @@
        at when either has a rule about the other. -->
   <xsl:template name="what-touches">
     <xsl:param name="among" />
-    <xsl:for-each select="$among[(. | ancestor::group)/collisions]">
+    <xsl:for-each select="$among[(. | ancestor::group)/collisions or count(. | $wholes) = count($wholes)]">
       <xsl:variable name="one" select="." />
       <xsl:if test="self::group and (. | ancestor::group)/collisions/collision[not(@edge)][not(@class or @object) or @class = $one/ancestor-or-self::group/@class or @object = $one/ancestor-or-self::group/@name or @object = $one/member/@name]">
         <xsl:call-template name="among-themselves" />
       </xsl:if>
-      <xsl:for-each select="$among[(. | ancestor::group)/collisions][preceding::*[generate-id() = generate-id($one)]]">
+      <xsl:for-each select="$among[(. | ancestor::group)/collisions or count(. | $wholes) = count($wholes)][preceding::*[generate-id() = generate-id($one)]]">
+        <xsl:variable name="apart"><xsl:call-template name="rooms-apart"><xsl:with-param name="one" select="$one" /><xsl:with-param name="other" select="." /></xsl:call-template></xsl:variable>
         <xsl:variable name="its" select=". | ancestor::group" />
         <xsl:variable name="ones" select="$one | $one/ancestor::group" />
         <xsl:variable name="as-one" select="$its/collisions/collision[@object = $one/member/@name]" />
         <xsl:variable name="as-other" select="$ones/collisions/collision[@object = current()/member/@name]" />
         <xsl:variable name="another" select="." />
-        <xsl:if test="$ones/collisions/collision[not(@edge)][not(@class or @object) or @class = $its/@class or @object = $its/@name] or $its/collisions/collision[not(@edge)][not(@class or @object) or @class = $ones/@class or @object = $ones/@name]">
+        <xsl:if test="$apart = '' and ($ones/collisions/collision[not(@edge)][not(@class or @object) or @class = $its/@class or @object = $its/@name] or $its/collisions/collision[not(@edge)][not(@class or @object) or @class = $ones/@class or @object = $ones/@name])">
           <!-- two groups of one group: ball and nextBall -->
           <xsl:variable name="called"><xsl:apply-templates select="." mode="one" /></xsl:variable>
           <xsl:variable name="one-called"><xsl:if test="$one/self::group[count(member) != 1]"><xsl:apply-templates select="$one" mode="one" /></xsl:if></xsl:variable>
@@ -177,7 +178,7 @@
           </xsl:call-template>
         </xsl:if>
         <!-- a rule about one of a group only -->
-        <xsl:if test="($as-one or $as-other) and not($ones/collisions/collision[not(@edge)][not(@class or @object) or @class = $its/@class or @object = $its/@name] or $its/collisions/collision[not(@edge)][not(@class or @object) or @class = $ones/@class or @object = $ones/@name])">
+        <xsl:if test="$apart = '' and ($as-one or $as-other) and not($ones/collisions/collision[not(@edge)][not(@class or @object) or @class = $its/@class or @object = $its/@name] or $its/collisions/collision[not(@edge)][not(@class or @object) or @class = $ones/@class or @object = $ones/@name])">
           <xsl:for-each select="($one/member | $another/member)[@name = ($as-one | $as-other)/@object]">
             <xsl:variable name="its-other" select="($one | $another)[generate-id() != generate-id(current()/..)]" />
             <xsl:apply-templates select="$its-other" mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
@@ -267,19 +268,25 @@
     <xsl:variable name="class" select="$met/@class | $met/ancestor::group/@class" />
     <xsl:variable name="name" select="$met/@name | $met/ancestor::group/@name | $met/member/@name" />
     <xsl:for-each select="($thing/self::object | $thing/self::group | $thing/ancestor::group)[collisions/collision[not(@edge)][not(@class or @object) or @class = $class or @object = $name]]">
-      <xsl:text> </xsl:text>
-      <!-- one of those gone round only -->
+      <xsl:variable name="rules" select="." />
+      <!-- one of those gone round only, or some of them each by its own rules -->
       <xsl:variable name="only" select="$met[member[2]]/member[@name = current()/collisions/collision/@object][not(current()/collisions/collision[@class = $class])]" />
-      <xsl:if test="$only"><xsl:value-of select="concat('if (', substring-after($others, '*'), ' == &amp;')" /><xsl:apply-templates select="$only[1]" mode="field" /><xsl:text>) { </xsl:text></xsl:if>
+      <xsl:for-each select="$only | self::*[not($only)]">
+      <xsl:variable name="own" select="current()[$only]" />
+      <xsl:text> </xsl:text>
+      <xsl:if test="$only"><xsl:value-of select="concat('if (', substring-after($others, '*'), ' == &amp;')" /><xsl:apply-templates select="." mode="field" /><xsl:text>) { </xsl:text></xsl:if>
+      <xsl:for-each select="$rules">
       <xsl:call-template name="rule-name">
         <xsl:with-param name="what">
-          <xsl:call-template name="meets-name"><xsl:with-param name="met" select="collisions/collision[@class = $class]/@class | collisions/collision[@object = $name]/@object" /></xsl:call-template>
+          <xsl:call-template name="meets-name"><xsl:with-param name="met" select="collisions/collision[@class = $class]/@class | collisions/collision[not($own)][@object = $name]/@object | collisions/collision[@object = $own/@name]/@object" /></xsl:call-template>
         </xsl:with-param>
       </xsl:call-template>
       <xsl:text>(</xsl:text>
       <xsl:if test="self::group"><xsl:value-of select="concat($its, ', ')" /></xsl:if>
       <xsl:value-of select="concat($others, ', ', $side, ');')" />
+      </xsl:for-each>
       <xsl:if test="$only"> }</xsl:if>
+      </xsl:for-each>
     </xsl:for-each>
   </xsl:template>
 
@@ -298,8 +305,8 @@
     <xsl:variable name="box-one"><xsl:choose><xsl:when test="$boxed and not($pixels)">its</xsl:when><xsl:otherwise>one</xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:variable name="box-other"><xsl:choose><xsl:when test="$boxed and not($pixels)">others</xsl:when><xsl:otherwise>other</xsl:otherwise></xsl:choose></xsl:variable>
 <xsl:call-template name="motion-verb" /><xsl:if test="$placing">
-// Whether it is going somewhere, or was put somewhere since the last frame.
-inline bool moving(const Thing&amp; thing) { return <xsl:call-template name="motion"><xsl:with-param name="thing" select="'thing'" /></xsl:call-template> != sf::Vector2f{} || thing.position != thing.was; }
+// Whether it is going somewhere, or was put somewhere<xsl:if test="$reshaped"> or changed</xsl:if> since the last frame.
+inline bool moving(const Thing&amp; thing) { return <xsl:call-template name="motion"><xsl:with-param name="thing" select="'thing'" /></xsl:call-template> != sf::Vector2f{} || thing.position != thing.was<xsl:if test="$reshaped"> || thing.picture != thing.showed</xsl:if>; }
 </xsl:if>
 // A side of a thing, and of the window.
 enum class Side { Left, Right, Top, Bottom };
@@ -458,8 +465,8 @@ inline std::optional&lt;Meeting&gt; roundMeeting(const Thing&amp; ball, const Th
 	else if (along(off, speed) >= 0) { return std::nullopt; } // going away
 	return Meeting{ time, sideFacing(near.middle + speed * time - point) };
 }
-</xsl:if></xsl:if><xsl:call-template name="touched-part" /><xsl:choose>
-<xsl:when test="$pixels">// The moment two boxes first touch in the next `seconds`, the one going at `speed`
+</xsl:if></xsl:if><xsl:call-template name="touched-part" /><xsl:if test="$parted"><xsl:call-template name="each-part" /></xsl:if><xsl:choose>
+<xsl:when test="$pixels or $parted">// The moment two boxes first touch in the next `seconds`, the one going at `speed`
 // past the other, if they do: once they overlap along both axes. Two overlapping
 // already meet at once, on the side they are least far in.
 inline std::optional&lt;Meeting&gt; meeting(const Box&amp; one, const Box&amp; other, sf::Vector2f speed, float seconds)
@@ -471,6 +478,7 @@ inline std::optional&lt;Meeting&gt; meeting(const Box&amp; one, const Box&amp; o
 inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&amp; other, float seconds)
 {
 <xsl:if test="$dying">	if (!one.visible || !other.visible) { return std::nullopt; } // out of the game
+</xsl:if><xsl:if test="$rooms">	if (!one.here || !other.here) { return std::nullopt; }
 </xsl:if><xsl:if test="$untouched">	if (!one.touchable || !other.touchable) { return std::nullopt; }
 </xsl:if>	if (<xsl:call-template name="still"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> &amp;&amp; <xsl:call-template name="still"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>) { return std::nullopt; }
 <xsl:if test="$round">	if (one.round) { return roundMeeting(one, other, seconds); }
@@ -500,7 +508,7 @@ inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&am
 	if (in.x &lt; in.y) { return Meeting{ 0, apart.x &lt; 0 ? Side::Right : Side::Left }; }
 	return Meeting{ 0, apart.y &lt; 0 ? Side::Bottom : Side::Top };
 }
-<xsl:if test="$pixels">
+<xsl:if test="$parted">&#10;<xsl:call-template name="parts-touching" /></xsl:if><xsl:if test="$pixels">
 <xsl:if test="$turned-pixels">&#10;// The drawn pixels of a picture turned so many degrees in the square it has room
 // in, a box for each run of them: worked out once.
 inline const std::vector&lt;Box&gt;&amp; turnedParts(const Picture&amp; picture, int degrees)
@@ -568,6 +576,7 @@ inline std::span&lt;const Box&gt; solidOf(const Thing&amp; thing, const Box&amp;
 {
 <xsl:if test="$boxed">	if (thing.hitbox) { return { &amp;*thing.hitbox, 1 }; }
 </xsl:if><xsl:if test="$rounds">	if (thing.round) { return discParts(thing.size.x); }
+</xsl:if><xsl:if test="$pixels-or-boxes">	if (!thing.byPixels) { return { &amp;all, 1 }; }
 </xsl:if><xsl:choose><xsl:when test="$turned-pixels">	if (!thing.picture) { return { &amp;all, 1 }; }
 	return thing.size == sizeOf(*thing.picture) ? thing.picture->solid : turnedParts(*thing.picture, static_cast&lt;int&gt;(std::round(thing.heading)));
 </xsl:when><xsl:otherwise>	return thing.picture ? std::span&lt;const Box&gt;(thing.picture->solid) : std::span&lt;const Box&gt;(&amp;all, 1);
@@ -579,6 +588,7 @@ inline std::span&lt;const Box&gt; solidOf(const Thing&amp; thing, const Box&amp;
 inline std::optional&lt;Meeting&gt; touching(const Thing&amp; one, const Thing&amp; other, float seconds)
 {
 <xsl:if test="$dying">	if (!one.visible || !other.visible) { return std::nullopt; } // out of the game
+</xsl:if><xsl:if test="$rooms">	if (!one.here || !other.here) { return std::nullopt; }
 </xsl:if><xsl:if test="$untouched">	if (!one.touchable || !other.touchable) { return std::nullopt; }
 </xsl:if>	if (<xsl:call-template name="still"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> &amp;&amp; <xsl:call-template name="still"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>) { return std::nullopt; }
 	const sf::Vector2f speed = <xsl:call-template name="motion"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> - <xsl:call-template name="motion"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>;
@@ -604,7 +614,7 @@ inline std::optional&lt;Meeting&gt; touching(const Thing&amp; one, const Thing&a
 // one past it already, at once.
 inline std::optional&lt;float&gt; reaching(const Thing&amp; thing, Side side, float seconds)
 {
-	if (<xsl:if test="$dying">!thing.visible || </xsl:if><xsl:if test="$untouched">!thing.touchable || </xsl:if><xsl:call-template name="still"><xsl:with-param name="thing" select="'thing'" /></xsl:call-template>) { return std::nullopt; }
+	if (<xsl:if test="$dying">!thing.visible || </xsl:if><xsl:if test="$rooms">!thing.here || </xsl:if><xsl:if test="$untouched">!thing.touchable || </xsl:if><xsl:call-template name="still"><xsl:with-param name="thing" select="'thing'" /></xsl:call-template>) { return std::nullopt; }
 <xsl:if test="$riders">	const sf::Vector2f going = motion(thing);
 </xsl:if>	float distance = 0;
 	float speed = 0;

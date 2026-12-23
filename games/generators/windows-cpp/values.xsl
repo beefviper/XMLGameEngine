@@ -39,8 +39,11 @@
   </xsl:template>
   <xsl:template name="number-of-an-object">
     <xsl:param name="name" />
-    <xsl:variable name="owner" select="$objects[@name][starts-with($name, concat(@name, '.'))][1]" />
-    <xsl:variable name="clock" select="($owner | $owner/parent::group)/timers/timer[@name = substring-after($name, concat($owner/@name, '.'))]" />
+    <xsl:variable name="owner" select="($objects[@name][starts-with($name, concat(@name, '.'))] | $kinds/member[starts-with($name, concat(../@name, '.', count(preceding-sibling::member) + 1, '.'))])[1]" />
+    <!-- or grouper.2, as its group counts it -->
+    <xsl:variable name="said" select="$owner/@name[starts-with($name, concat(., '.'))]" />
+    <xsl:variable name="part" select="substring-after($name, concat($said, substring(concat($owner/../@name, '.', count($owner/preceding-sibling::member) + 1), 1, 200 * not($said)), '.'))" />
+    <xsl:variable name="clock" select="($owner | $owner/parent::group)/timers/timer[@name = $part]" />
     <xsl:if test="not($owner)">
       <xsl:message terminate="yes">windows-cpp cannot write the number <xsl:value-of select="$name" /> yet</xsl:message>
     </xsl:if>
@@ -55,7 +58,7 @@
       </xsl:when>
       <xsl:otherwise>
         <xsl:apply-templates select="$owner" mode="field" />
-        <xsl:apply-templates select="$owner" mode="part"><xsl:with-param name="part" select="substring-after($name, concat($owner/@name, '.'))" /></xsl:apply-templates>
+        <xsl:apply-templates select="$owner" mode="part"><xsl:with-param name="part" select="$part" /></xsl:apply-templates>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -70,7 +73,7 @@
       <xsl:when test="$part = 'velocity.x' or $part = 'velocity.y'"><xsl:value-of select="$part" /></xsl:when>
       <xsl:when test="$part = 'width'">size.x</xsl:when>
       <xsl:when test="$part = 'height'">size.y</xsl:when>
-      <xsl:when test="$part = 'heading'">heading</xsl:when>
+      <xsl:when test="$part = 'heading' or $part = 'altitude' or $part = 'rise'"><xsl:value-of select="$part" /></xsl:when>
       <xsl:otherwise><xsl:message terminate="yes">windows-cpp cannot write the number <xsl:value-of select="$part" /> of <xsl:value-of select="@name" /> yet</xsl:message></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -89,7 +92,7 @@
     <xsl:variable name="whole" select="$owner[not(parent::group)] | $owner/ancestor::group[last()]" />
     <xsl:variable name="same" select=". | $whole[self::group]//group/variables/variable[@name = $name]" />
     <xsl:variable name="names" select="$owner/@name | $owner/member/@name" />
-    <xsl:variable name="changes" select="key('changed', $name)[ancestor::*[generate-id() = generate-id($whole)]] | //*[@variable][self::inc or self::dec or self::set][substring-after(@variable, '.') = $name][substring-before(@variable, '.') = $names]" />
+    <xsl:variable name="changes" select="key('changed', $name)[ancestor::*[generate-id() = generate-id($whole)]] | //*[@variable][self::inc or self::dec or self::set][substring-after(@variable, '.') = $name][substring-before(@variable, '.') = $names] | //set[@variable = $name][@group = $whole/descendant-or-self::group/@name]" />
     <xsl:variable name="read" select="key('leaf', $name)[ancestor::*[generate-id() = generate-id($whole)]] | //*[not(*)][substring-after(normalize-space(.), '.') = $name][substring-before(normalize-space(.), '.') = $names]" />
     <xsl:choose>
       <xsl:when test="count(. | $asked) = count($asked)">yes</xsl:when>
@@ -131,6 +134,7 @@
   <xsl:template match="inc | dec | set" mode="whole">
     <xsl:choose>
       <xsl:when test="contains(@variable, '.')"><xsl:call-template name="count-named"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
+      <xsl:when test="@group"><xsl:apply-templates select="(($kinds | $outer-groups)[@name = current()/@group]/descendant-or-self::*/variables/variable[@name = current()/@variable])[1]" mode="is-count" /></xsl:when>
       <xsl:otherwise><xsl:apply-templates select="(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable[@name = current()/@variable])[1]" mode="is-count" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>

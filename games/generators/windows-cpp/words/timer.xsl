@@ -69,6 +69,7 @@
     <xsl:variable name="kind" select="." />
     <xsl:text>&#10;&#9;void </xsl:text><xsl:call-template name="clocked-head"><xsl:with-param name="class" select="'Game::'" /></xsl:call-template><xsl:text>&#10;&#9;{&#10;</xsl:text>
     <xsl:if test="hidden or .//die or .//despawn or .//off or descendant-or-self::*[count(. | $dying) = count($dying)]"><xsl:value-of select="concat('&#9;&#9;if (!', $one, '.visible) { return; }&#10;')" /></xsl:if>
+    <xsl:if test="count(. | $roomed) = count($roomed)"><xsl:value-of select="concat('&#9;&#9;if (!', $one, '.here) { return; }&#10;')" /></xsl:if>
     <xsl:for-each select="self::*[not(group)]/timers/timer | group[1]/timers/timer">
       <xsl:variable name="sprite" select="@sprite" />
       <xsl:variable name="shows"><xsl:if test="$sprite"><xsl:value-of select="concat($one, '.look == ')" /><xsl:for-each select="$kind"><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each></xsl:if></xsl:variable>

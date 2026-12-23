@@ -17,10 +17,10 @@
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="animated" /></xsl:copy>
   </xsl:template>
 
-  <xsl:template match="objects//*[self::object or self::group or self::member]/animation" mode="animated">
-    <xsl:variable name="framed" select="../sprite[@name = current()/frame/@sprite]" />
+  <xsl:template match="objects//*[self::object or self::group or self::member]/animation | objects//group/row/animation" mode="animated">
+    <xsl:variable name="framed" select="(.. | parent::row/..)/sprite[@name = current()/frame/@sprite]" />
     <xsl:choose>
-      <xsl:when test="not(@name) and count(../sprite) != count($framed)"><xsl:copy-of select="." /></xsl:when>
+      <xsl:when test="not(@name) and count((.. | parent::row/..)/sprite) != count($framed)"><xsl:copy-of select="." /></xsl:when>
       <xsl:otherwise>
         <sprite>
           <xsl:copy-of select="@name" />

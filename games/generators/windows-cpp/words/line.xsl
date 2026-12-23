@@ -183,14 +183,14 @@ inline sf::Vector2f turned(const Picture&amp; picture)
 			const sf::Vector2f along = line.to - line.from;
 			sf::RectangleShape bar({ std::hypot(along.x, along.y), line.thickness });
 			bar.setOrigin({ 0, half });
-			bar.setPosition(thing.position + line.from + sf::Vector2f{ half, half });
+			bar.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text> + line.from + sf::Vector2f{ half, half });
 			bar.setRotation(sf::radians(std::atan2(along.y, along.x)));
 			bar.setFillColor(line.color);
 			window.draw(bar);
 			for (const sf::Vector2f end : { line.from, line.to })
 			{
 				sf::CircleShape round(half);
-				round.setPosition(thing.position + end);
+				round.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text> + end);
 				round.setFillColor(line.color);
 				window.draw(round);
 			}

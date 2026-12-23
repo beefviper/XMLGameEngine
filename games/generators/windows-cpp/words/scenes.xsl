@@ -154,6 +154,7 @@
   </xsl:template>
   <xsl:template name="scene-fields">
     <xsl:for-each select="$scenes"><xsl:text>&#9;&#9;int </xsl:text><xsl:apply-templates select="." mode="scene-now" /><xsl:value-of select="concat(' = 1; // of the ', @many, ', counted from 1&#10;')" /></xsl:for-each>
+    <xsl:call-template name="room-fields" />
     <xsl:for-each select="$scene-timers"><xsl:text>&#9;&#9;float </xsl:text><xsl:apply-templates select="." mode="clock" /><xsl:text> = 0;&#10;</xsl:text></xsl:for-each>
   </xsl:template>
 
@@ -207,7 +208,8 @@
 
   <!-- what every scene has, and starts as it is entered -->
   <xsl:template name="scene-functions">
-    <xsl:for-each select="$scenes">
+    <xsl:call-template name="room-functions" />
+    <xsl:for-each select="$scenes[not(@rooms)]">
       <xsl:value-of select="concat('&#10;&#9;// What every ', @one, ' has, as it starts in that one.&#10;&#9;void Game::enter')" /><xsl:apply-templates select="." mode="scene-title" /><xsl:text>(int number)&#10;&#9;{&#10;&#9;&#9;</xsl:text>
       <xsl:apply-templates select="." mode="scene-now" /><xsl:text> = number;&#10;</xsl:text>
       <xsl:apply-templates select="$scene-timers" mode="in-scenes"><xsl:with-param name="indent" select="'&#9;&#9;'" /><xsl:with-param name="part" select="'wait'" /></xsl:apply-templates>

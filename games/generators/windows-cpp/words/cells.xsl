@@ -12,7 +12,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="maps" select="$states/objects/map" />
+  <xsl:variable name="maps" select="$states/objects/map[cells]" />
   <xsl:variable name="map-groups" select="$maps/group" />
   <xsl:variable name="lists" select="$map-groups | $copied" />
   <xsl:variable name="goers" select="$maps/object[actions/action/go]" />
@@ -40,7 +40,11 @@
   <!-- The map as the file draws it. -->
   <xsl:template match="map" mode="record">
     <xsl:text>&#10;&#9;// A letter a cell: what each stands for is in </xsl:text><xsl:apply-templates select="." mode="start-name" />
-    <xsl:text>().&#10;&#9;inline const Map </xsl:text><xsl:apply-templates select="." mode="field" />
+    <xsl:text>().&#10;</xsl:text>
+    <xsl:call-template name="map-record" />
+  </xsl:template>
+  <xsl:template name="map-record">
+    <xsl:text>&#9;inline const Map </xsl:text><xsl:apply-templates select="." mode="field" />
     <xsl:text>{ </xsl:text><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /></xsl:call-template>
     <xsl:text>, { </xsl:text><xsl:apply-templates select="tile/width" mode="value" /><xsl:text>, </xsl:text><xsl:apply-templates select="tile/height" mode="value" />
     <xsl:text> }, {&#10;</xsl:text>
@@ -63,7 +67,8 @@
     <xsl:for-each select="$spawned"><xsl:text>&#9;&#9;void spawn</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
     <xsl:call-template name="copy-names" />
     <xsl:if test="$leaving">&#9;&#9;void despawn(Thing&amp; thing);&#10;</xsl:if>
-    <xsl:if test="$maps or $copied">&#9;&#9;void listThings();&#10;</xsl:if>
+    <xsl:call-template name="room-names" />
+    <xsl:if test="$maps or $copied or $rooms">&#9;&#9;void listThings();&#10;</xsl:if>
   </xsl:template>
   <xsl:template match="map" mode="taken-name"><xsl:text>takenIn</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:template>
   <xsl:template name="map-fields">
@@ -109,7 +114,7 @@
 	}
 </xsl:text>
     </xsl:if>
-    <xsl:if test="$maps or $copied">
+    <xsl:if test="$maps or $copied or $rooms">
       <xsl:choose>
         <xsl:when test="$screens">
           <xsl:text>
@@ -130,7 +135,8 @@
         <xsl:value-of select="concat('&#9;&#9;', $field)" /><xsl:text>.remove_if([](const Thing&amp; thing) { return thing.gone; });&#10;</xsl:text>
         <xsl:if test="@copies"><xsl:value-of select="concat('&#9;&#9;', $field, '.splice(', $field, '.end(), ')" /><xsl:apply-templates select="." mode="coming" /><xsl:text>);&#10;</xsl:text></xsl:if>
       </xsl:for-each>
-      <xsl:for-each select="$states[not(shows/show/@state)][(objects/descendant::*[self::object or self::group][sprite or member/sprite][not(ancestor::object)])[1][columns | rows | self::group[parent::map or @copies]]]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>.clear();&#10;</xsl:text></xsl:for-each>
+      <xsl:call-template name="who-is-here" />
+      <xsl:for-each select="$states[not(shows/show/@state) and not(scenes/@rooms)][(objects/descendant::*[self::object or self::group][sprite or member/sprite][not(ancestor::object)])[1][columns | rows | self::group[parent::map or @copies]]]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>.clear();&#10;</xsl:text></xsl:for-each>
       <xsl:for-each select="$listed[.//group/@copies]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>.clear();&#10;</xsl:text></xsl:for-each>
       <xsl:call-template name="fill-wholes"><xsl:with-param name="its" select="$listed[.//group/@copies]" /></xsl:call-template>
       <xsl:call-template name="fill-lists" />

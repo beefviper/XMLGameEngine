@@ -13,7 +13,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:variable name="placing" select="($kinds[not(parent::map)] | $outer-groups)[actions/action/hop or collisions/collision/move or .//timer//move]
-      | //*[self::set or self::inc or self::dec][@variable = 'x' or @variable = 'y' or contains(@variable, '.x') and not(contains(@variable, 'velocity.')) or contains(@variable, '.y') and not(contains(@variable, 'velocity.'))]" />
+      | //*[self::set or self::inc or self::dec][@variable = 'x' or @variable = 'y' or contains(@variable, '.x') and not(contains(@variable, 'velocity.')) or contains(@variable, '.y') and not(contains(@variable, 'velocity.'))] | $reshaped" />
 
   <xsl:template match="action/hop | hop/@direction | collision/move | collision/move/@direction" mode="knows" />
   <xsl:template match="hop" mode="knows" priority="1">

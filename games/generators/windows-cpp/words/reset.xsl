@@ -21,8 +21,8 @@
       or .//random or key('changed-by-name', @name) or key('become-by-name', @name) or .//become
       or (. | parent::group)//*[self::inc or self::dec or self::set][not(contains(@variable, '.'))]][not(@name = /game/keeps/keep/@object)][not(parent::map)]" />
   <!-- groups started again together, and those of rows a new game does -->
-  <xsl:variable name="groups-again" select="($kinds[self::group] | $outer-groups)[$new-game][not(parent::group)][descendant-or-self::group[columns | rows][@many or count(. | $dying) = count($dying) or velocity or row/velocity]]" />
-  <xsl:variable name="groups-restarted" select="($kinds[self::group] | $outer-groups)[@name = //reset/@object] | $groups-again" />
+  <xsl:variable name="groups-again" select="($kinds[self::group] | $outer-groups)[$new-game][not(parent::group)][descendant-or-self::group[columns | rows][not(block)][@many or count(. | $dying) = count($dying) or velocity or row/velocity]]" />
+  <xsl:variable name="groups-restarted" select="($kinds[self::group][not(@copies)] | $outer-groups)[@name = //reset/@object] | $groups-again" />
   <!-- those whose look a rule changes -->
   <xsl:key name="changed-by-name" match="inc | dec | set" use="substring-before(@variable, '.')" />
   <xsl:key name="become-by-name" match="become" use="@object" />
@@ -55,6 +55,8 @@ bool among(const Thing&amp; thing, const Things&amp; things)
     <xsl:choose>
       <xsl:when test="@object">
         <xsl:apply-templates select="$objects[@name = current()/@object]" mode="start-one" />
+        <!-- none of what is made while the game runs was there -->
+        <xsl:for-each select="$copied[@name = current()/@object]"><xsl:text>despawn</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>();</xsl:text></xsl:for-each>
         <xsl:for-each select="$groups-restarted[@name = current()/@object]"><xsl:text>start</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>();</xsl:text></xsl:for-each>
       </xsl:when>
       <xsl:when test="ancestor::group"><xsl:apply-templates select="ancestor::group[1]" mode="start-one"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:when>
@@ -84,7 +86,7 @@ bool among(const Thing&amp; thing, const Things&amp; things)
     <xsl:text>&#10;&#9;void Game::start</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; ', $one, ')&#10;&#9;{&#10;')" />
     <xsl:value-of select="concat('&#9;&#9;', $one, '.position = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /><xsl:with-param name="thing" select="$one" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
     <xsl:value-of select="concat('&#9;&#9;', $one, '.velocity = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
-    <xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$one" /></xsl:call-template><xsl:text>&#9;}&#10;</xsl:text>
+    <xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$one" /></xsl:call-template><xsl:call-template name="let-go-again"><xsl:with-param name="thing" select="string($one)" /></xsl:call-template><xsl:text>&#9;}&#10;</xsl:text>
   </xsl:template>
 
   <!-- One of many in groups of a group: as those of its own do. -->
@@ -105,6 +107,7 @@ bool among(const Thing&amp; thing, const Things&amp; things)
     </xsl:for-each>
     <xsl:if test="not(velocity or group/velocity)"><xsl:value-of select="concat('&#9;&#9;', $one, '.velocity = {};&#10;')" /></xsl:if>
     <xsl:for-each select="group[1]"><xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$one" /></xsl:call-template></xsl:for-each>
+    <xsl:call-template name="let-go-again"><xsl:with-param name="thing" select="string($one)" /></xsl:call-template>
     <xsl:text>&#9;}&#10;</xsl:text>
   </xsl:template>
 
@@ -143,6 +146,7 @@ bool among(const Thing&amp; thing, const Things&amp; things)
       </xsl:choose>
     </xsl:for-each>
     <xsl:if test="$others = ''"><xsl:value-of select="$speed" /></xsl:if>
+    <xsl:call-template name="let-go-again"><xsl:with-param name="thing" select="string($one)" /></xsl:call-template>
     <xsl:text>&#9;}&#10;</xsl:text>
   </xsl:template>
 </xsl:stylesheet>

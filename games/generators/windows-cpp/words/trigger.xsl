@@ -40,9 +40,24 @@
     <xsl:if test="$key = ''"><xsl:value-of select="." /></xsl:if>
   </xsl:template>
   <xsl:template match="trigger/@object | trigger/@action" mode="knows" />
+  <!-- only while it looks so -->
+  <xsl:template match="trigger/@from" mode="knows">
+    <xsl:if test="not(../@object = $objects/@name) or $holds/../trigger[count(. | current()/..) = 1] or not($objects[@name = current()/../@object]/sprite[@name = current()])">of a move, or of a look that is not there</xsl:if>
+  </xsl:template>
+  <xsl:template match="trigger[@from]" mode="statement" priority="1">
+    <xsl:variable name="from" select="@from" />
+    <xsl:text>if (</xsl:text>
+    <xsl:for-each select="$objects[@name = current()/@object]"><xsl:apply-templates select="." mode="field" /><xsl:text>.look == </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="$from" /></xsl:call-template></xsl:for-each>
+    <xsl:text>) { </xsl:text><xsl:apply-templates select="." mode="does" /><xsl:text> }</xsl:text>
+  </xsl:template>
+  <xsl:template match="trigger" mode="does"><xsl:param name="thing" /><xsl:call-template name="act"><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:template>
 
   <!-- dotStop(); paddleServe(paddle1); -->
   <xsl:template match="trigger" mode="statement">
+    <xsl:param name="thing" />
+    <xsl:call-template name="act"><xsl:with-param name="thing" select="$thing" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template name="act">
     <xsl:param name="thing" />
     <xsl:variable name="does-of" select="@action" />
     <xsl:variable name="does"><xsl:call-template name="capital"><xsl:with-param name="name" select="@action" /></xsl:call-template></xsl:variable>
@@ -66,8 +81,12 @@
       <xsl:if test="$holds/../trigger/@object = $names">
         <xsl:for-each select="(. | ancestor::group)[actions]">
           <xsl:variable name="kind" select="." />
+          <xsl:variable name="looks" select="count(. | $lookers) = count($lookers)" />
+          <xsl:variable name="before"><xsl:apply-templates select="$thing" mode="field" />Before</xsl:variable>
+          <xsl:if test="$looks"><xsl:text>&#9;&#9;const </xsl:text><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat(' ', $before, ' = ')" /><xsl:apply-templates select="$thing" mode="field" /><xsl:text>;&#10;</xsl:text></xsl:if>
           <xsl:call-template name="steer-call"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="names" select="$names" /><xsl:with-param name="axis" select="'x'" /></xsl:call-template>
           <xsl:call-template name="steer-call"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="names" select="$names" /><xsl:with-param name="axis" select="'y'" /></xsl:call-template>
+          <xsl:if test="$looks"><xsl:text>&#9;&#9;lookAhead(</xsl:text><xsl:apply-templates select="$thing" mode="field" /><xsl:value-of select="concat(', ', $before, ');&#10;')" /></xsl:if>
           <xsl:call-template name="hold-calls"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="names" select="$names" /></xsl:call-template>
         </xsl:for-each>
       </xsl:if>
@@ -199,8 +218,9 @@
     <xsl:if test="$holds">
       <xsl:text>		if (pressed) { keys.insert(key); }
 		else { keys.erase(key); }
-
 </xsl:text>
+      <xsl:if test="$stopped-steering">&#9;&#9;if (!pressed) { standing.erase(key); goOn(); }&#10;</xsl:if>
+      <xsl:text>&#10;</xsl:text>
     </xsl:if>
     <xsl:call-template name="pressed-by-screen"><xsl:with-param name="its" select="$buttons[not(contains(., '.'))]" /></xsl:call-template>
     <xsl:if test="$holds">&#9;&#9;steer();&#10;</xsl:if>
@@ -222,8 +242,13 @@
         <xsl:text>		std::set&lt;Pad&gt;&amp; down = pads.at(static_cast&lt;std::size_t&gt;(number - 1));
 		if (pressed) { down.insert(button); }
 		else { down.erase(button); }
-
 </xsl:text>
+        <xsl:if test="$stopped-steering">
+          <xsl:text>&#9;&#9;if (!pressed) { </xsl:text>
+          <xsl:if test="$stopped-by-pads">standingPads.at(static_cast&lt;std::size_t&gt;(number - 1)).erase(button); </xsl:if>
+          <xsl:text>goOn(); }&#10;</xsl:text>
+        </xsl:if>
+        <xsl:text>&#10;</xsl:text>
       </xsl:if>
       <xsl:call-template name="pressed-by-screen"><xsl:with-param name="its" select="$pads" /></xsl:call-template>
       <xsl:if test="$holds">&#9;&#9;steer();&#10;</xsl:if>

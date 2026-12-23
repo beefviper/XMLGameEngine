@@ -8,9 +8,11 @@
      when all has moved, and the first that holds is the only one that runs. One in
      a rule of a touch only says when the rule runs. -->
 <xsl:stylesheet version="1.0"
-    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:exsl="http://exslt.org/common"
+    exclude-result-prefixes="exsl">
 
-  <xsl:template match="state/conditions | conditions/condition | condition/@object | condition/@class | condition/@variable | condition/@sprite | condition/@distance
+  <xsl:template match="state/conditions | conditions/condition | condition/@object | condition/@class | condition/@variable | condition/@sprite | condition/@distance | condition/@touching
       | condition/atleast | condition/atmost | condition/above | condition/below | condition/equal | condition/unequal
       | rules/condition | condition/condition | any/condition | condition/any | timer/condition | collision/any | collision/condition | condition/remaining" mode="knows" />
   <xsl:template match="condition" mode="knows" priority="1">
@@ -25,12 +27,13 @@
       <xsl:when test="remaining and (@variable or @sprite or not(@object or @class))">of some that a test picks</xsl:when>
       <xsl:when test="remaining and not(($kinds | $outer-groups)[not(ancestor::map)][@name = current()/@object or @class = current()/@class])">of what is not there, or in a map</xsl:when>
       <xsl:when test="remaining" />
-      <xsl:when test="@distance and $tests and not(@object or @class or @variable) and ancestor::*[self::object or self::group][1] and $objects[not(ancestor::map)][@name = current()/@distance]" />
+      <xsl:when test="@distance and $tests and not(@class or @variable) and (@object = $objects[not(ancestor::map)]/@name or not(@object) and ancestor::*[self::object or self::group][1]) and $objects[not(ancestor::map)][@name = current()/@distance]" />
+      <xsl:when test="@touching and (equal = 0 or above = 0 or atleast = 1) and @object = $objects[not(ancestor::map)]/@name and not(@variable or @class) and $objects[not(ancestor::map)][@class = current()/@touching]" />
       <xsl:when test="not(@variable and $tests)">unknown</xsl:when>
       <xsl:when test="@object and @class">an object of a class</xsl:when>
       <xsl:when test="@object and not(($grids | $copied)/@name = @object or $objects[@name = current()/@object or parent::group/@name = current()/@object])">of an object that is not in the game's screens</xsl:when>
       <xsl:when test="not(@object or @class) and not(ancestor::collision or ancestor::*[self::object or self::group][1]//timer)">of no object</xsl:when>
-      <xsl:when test="not(@object or @class) and not(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable/@name = @variable or contains(' x y velocity.x velocity.y ', concat(' ', @variable, ' ')))">how its own object moves</xsl:when>
+      <xsl:when test="not(@object or @class) and not(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable/@name = @variable or contains(' x y velocity.x velocity.y ', concat(' ', @variable, ' ')) or contains(' altitude rise ', concat(' ', @variable, ' ')) and ancestor::*/altitude)">how its own object moves</xsl:when>
     </xsl:choose>
   </xsl:template>
 
@@ -61,14 +64,27 @@
       <xsl:when test="@distance">
         <!-- distance(lamb, shepherd) &lt; calling -->
         <xsl:variable name="one" select="$objects[@name = current()/@distance]" />
-        <xsl:variable name="nearest"><xsl:call-template name="nearest-of"><xsl:with-param name="name" select="@distance" /><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="from"><xsl:choose><xsl:when test="@object"><xsl:apply-templates select="$objects[@name = current()/@object]" mode="field" /></xsl:when><xsl:otherwise><xsl:value-of select="$thing" /></xsl:otherwise></xsl:choose></xsl:variable>
+        <xsl:variable name="nearest"><xsl:call-template name="nearest-of"><xsl:with-param name="name" select="@distance" /><xsl:with-param name="thing" select="string($from)" /></xsl:call-template></xsl:variable>
         <xsl:choose>
           <xsl:when test="$one">
             <xsl:if test="count($one | $dying) = count($dying)"><xsl:value-of select="concat(substring-after($nearest, '&amp;'), '.visible &amp;&amp; ')" /></xsl:if>
-            <xsl:value-of select="concat('distance(', $thing, ', ', substring-after($nearest, '&amp;'), ')', $against)" />
+            <xsl:value-of select="concat('distance(', $from, ', ', substring-after($nearest, '&amp;'), ')', $against)" />
           </xsl:when>
           <xsl:otherwise><xsl:message terminate="yes">how far the nearest of a group is</xsl:message></xsl:otherwise>
         </xsl:choose>
+      </xsl:when>
+      <!-- !overlapping(hero, reeds): none of that class -->
+      <xsl:when test="@touching">
+        <xsl:variable name="object"><xsl:apply-templates select="$objects[@name = current()/@object]" mode="field" /></xsl:variable>
+        <xsl:variable name="none" select="boolean(equal)" />
+        <xsl:variable name="its" select="$objects[@class = current()/@touching]" />
+        <xsl:if test="not($none) and $its[2]">(</xsl:if>
+        <xsl:for-each select="$its">
+          <xsl:if test="position() &gt; 1"><xsl:choose><xsl:when test="$none"> &amp;&amp; </xsl:when><xsl:otherwise> || </xsl:otherwise></xsl:choose></xsl:if>
+          <xsl:if test="$none">!</xsl:if><xsl:value-of select="concat('overlapping(', $object, ', ')" /><xsl:apply-templates select="." mode="field" /><xsl:text>)</xsl:text>
+        </xsl:for-each>
+        <xsl:if test="not($none) and $its[2]">)</xsl:if>
       </xsl:when>
       <xsl:when test="any"><xsl:apply-templates select="any" mode="test"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="wrap" select="$wrap" /></xsl:apply-templates></xsl:when>
       <xsl:when test="@object or @class">
@@ -120,19 +136,31 @@
   <!-- every test of a rule: all must hold -->
   <xsl:template match="collision" mode="tests">
     <xsl:param name="thing" />
-    <xsl:if test="@sprite">
-      <xsl:if test="not(ancestor-or-self::collision[last()]/../collision//become[not(@object)])"><xsl:value-of select="concat($thing, '.')" /></xsl:if>
-      <xsl:text>look == </xsl:text>
-      <xsl:variable name="sprite" select="@sprite" />
-      <xsl:for-each select="ancestor::*[self::object or self::group][1]"><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each>
-      <xsl:if test="@unless or condition or any"> &amp;&amp; </xsl:if>
-    </xsl:if>
-    <xsl:apply-templates select="@unless" mode="test"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates>
-    <xsl:if test="@unless and (condition or any)"> &amp;&amp; </xsl:if>
-    <xsl:for-each select="condition | any">
-      <xsl:if test="position() &gt; 1"> &amp;&amp; </xsl:if>
-      <xsl:apply-templates select="." mode="test"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="wrap" select="last() &gt; 1" /></xsl:apply-templates>
-    </xsl:for-each>
+    <xsl:variable name="tests">
+      <!-- which part of each: what its rule in this one says too -->
+      <xsl:if test="@by or @hitbox">
+        <test>
+          <xsl:value-of select="concat('partsTouch(', $thing, ', ')" />
+          <xsl:choose><xsl:when test="ancestor-or-self::collision/@hitbox"><xsl:apply-templates select="ancestor-or-self::collision[@hitbox][1]/@hitbox" mode="part-name" /></xsl:when><xsl:otherwise>Part::Any</xsl:otherwise></xsl:choose>
+          <xsl:text>, other, </xsl:text>
+          <xsl:choose><xsl:when test="ancestor-or-self::collision/@by"><xsl:apply-templates select="ancestor-or-self::collision[@by][1]/@by" mode="part-name" /></xsl:when><xsl:otherwise>Part::Any</xsl:otherwise></xsl:choose>
+          <xsl:text>)</xsl:text>
+        </test>
+      </xsl:if>
+      <xsl:if test="@sprite">
+        <test>
+          <xsl:if test="not(ancestor-or-self::collision[last()]/../collision//become[not(@object)])"><xsl:value-of select="concat($thing, '.')" /></xsl:if>
+          <xsl:text>look == </xsl:text>
+          <xsl:variable name="sprite" select="@sprite" />
+          <xsl:for-each select="ancestor::*[self::object or self::group][1]"><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each>
+        </test>
+      </xsl:if>
+      <xsl:if test="@unless"><test><xsl:apply-templates select="@unless" mode="test"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></test></xsl:if>
+      <xsl:for-each select="condition | any">
+        <test><xsl:apply-templates select="." mode="test"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="wrap" select="last() &gt; 1" /></xsl:apply-templates></test>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:for-each select="exsl:node-set($tests)/test"><xsl:if test="position() &gt; 1"> &amp;&amp; </xsl:if><xsl:value-of select="." /></xsl:for-each>
   </xsl:template>
 
   <!-- if ($test) { one; two; }, a line each when there are more; no if when

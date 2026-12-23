@@ -16,6 +16,9 @@
     <xsl:if test="*[not(self::button or self::trigger)]">a player's key that does more than trigger an action</xsl:if>
   </xsl:template>
 
+  <!-- <people /> in a value: how many of the seats have a person -->
+  <xsl:template match="people[not(parent::input)][not(* or text())]" mode="knows"><xsl:if test="not(//input/people)">where nothing says how many</xsl:if></xsl:template>
+  <xsl:template match="people" mode="operation">static_cast&lt;float&gt;(people)</xsl:template>
   <xsl:template match="people" mode="statement"><xsl:value-of select="concat('people = ', normalize-space(.), ';')" /></xsl:template>
 
   <xsl:template name="held-names">

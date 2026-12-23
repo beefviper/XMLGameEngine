@@ -358,13 +358,16 @@ xge_ctest_folder(xgetest long
 #
 # A game that a generator can write gets a line in its list.
 set(windows_cpp_games
+	games/descriptions/baseline
 	games/descriptions/brickbat
 	games/descriptions/cometrun
 	games/descriptions/coralkeep
 	games/descriptions/cueball
+	games/descriptions/dockside
 	games/descriptions/embers
 	games/descriptions/flaklanes
 	games/descriptions/hedgehop
+	games/descriptions/hivebreaker
 	games/descriptions/homefold
 	games/descriptions/junkstorm
 	games/descriptions/lilyrun
@@ -372,9 +375,11 @@ set(windows_cpp_games
 	games/descriptions/rockfall
 	games/descriptions/skyshield
 	games/descriptions/snake
+	games/descriptions/sparring
 	games/descriptions/subhunt
 	games/descriptions/sunwell
 	games/descriptions/tankduel
+	games/descriptions/threekeys
 	games/descriptions/volley
 	games/descriptions/volley_min
 	xge/tests/written/cells

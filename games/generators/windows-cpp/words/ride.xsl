@@ -10,7 +10,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="riders" select="($kinds | $outer-groups)/collisions//ride" />
+  <xsl:variable name="riders" select="($kinds | $outer-groups)/collisions//*[self::ride or self::carry]" />
 
   <xsl:template match="collision[not(@edge)]/ride" mode="knows" />
   <xsl:template match="ride" mode="statement">
@@ -27,8 +27,9 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template name="motion-verb">
+    <xsl:call-template name="overlapping-verb" />
     <xsl:if test="$riders">
-// How fast it goes, what it rides and all.
+// How fast it goes, what takes it along and all.
 inline sf::Vector2f motion(const Thing&amp; thing) { return thing.velocity + thing.riding; }
 </xsl:if>
   </xsl:template>
@@ -39,7 +40,7 @@ inline sf::Vector2f motion(const Thing&amp; thing) { return thing.velocity + thi
       <xsl:when test="ancestor::map">in a map</xsl:when>
       <xsl:when test="not(($kinds[not(parent::map)] | $outer-groups)/@class = string(.))">of a class nothing has</xsl:when>
       <xsl:when test="ancestor::collision/@class = string(.)">of the class it is about</xsl:when>
-      <xsl:when test="$pixels">where pictures are touched</xsl:when>
+      <xsl:when test="$pixels and ((ancestor::object | ancestor::group)/collisions/type or ($kinds | $outer-groups)[@class = current()][collisions/type or ancestor::group/collisions/type])">where pictures are touched</xsl:when>
     </xsl:choose>
   </xsl:template>
 

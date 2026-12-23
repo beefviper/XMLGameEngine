@@ -12,6 +12,8 @@
      are: it has <columns>8</columns>. Rows that do more than stand there are
      counted so too, and are placed="rows": each starts at its place among them.
 
+     Walls and the like, still blocks of one color, are one array too, a <block> each.
+
      A thing whose picture is another in each scene shows the scene's:
      <bitmap scene="raiders" />, and each scene has <look name="raiders"><bitmap>. -->
 <xsl:stylesheet version="1.0"
@@ -21,9 +23,43 @@
 
   <xsl:import href="../words/prepare.xsl" />
 
+  <!-- twice: first two of a name in different states are told apart -->
   <xsl:template match="/">
-    <xsl:variable name="prepared"><xsl:apply-imports /></xsl:variable>
-    <xsl:apply-templates select="exsl:node-set($prepared)/node()" mode="alike" />
+    <xsl:param name="apart" select="false()" />
+    <xsl:choose>
+      <xsl:when test="$apart">
+        <xsl:variable name="prepared"><xsl:apply-imports /></xsl:variable>
+        <xsl:apply-templates select="exsl:node-set($prepared)/node()" mode="alike" />
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="told"><xsl:apply-templates select="node()" mode="apart" /></xsl:variable>
+        <xsl:apply-templates select="exsl:node-set($told)"><xsl:with-param name="apart" select="true()" /></xsl:apply-templates>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- the message of the state over, when another has one too, is over-message -->
+  <xsl:key name="state-things" match="state/objects/*[self::object or self::group]" use="@name" />
+  <xsl:template match="@* | node()" mode="apart">
+    <xsl:copy><xsl:apply-templates select="@* | node()" mode="apart" /></xsl:copy>
+  </xsl:template>
+  <xsl:template match="state/objects/*[self::object or self::group][key('state-things', @name)[2]]/@name" mode="apart">
+    <xsl:attribute name="name"><xsl:value-of select="concat(ancestor::state/@name, '-', .)" /></xsl:attribute>
+  </xsl:template>
+  <xsl:template match="@object | @variable | @into | @distance" mode="apart">
+    <xsl:attribute name="{name()}"><xsl:call-template name="told-apart" /></xsl:attribute>
+  </xsl:template>
+  <xsl:template match="states//*[not(*)][contains(., '.')]/text()" mode="apart"><xsl:call-template name="told-apart" /></xsl:template>
+  <!-- over.message.x is over-message.x, as message.x is in that state -->
+  <xsl:template name="told-apart">
+    <xsl:variable name="first" select="substring-before(concat(normalize-space(.), '.'), '.')" />
+    <xsl:variable name="rest" select="substring-after(normalize-space(.), '.')" />
+    <xsl:variable name="second" select="substring-before(concat($rest, '.'), '.')" />
+    <xsl:choose>
+      <xsl:when test="key('state-things', $second)[2] and key('state-things', $second)/ancestor::state[@name = $first]"><xsl:value-of select="concat($first, '-', $rest)" /></xsl:when>
+      <xsl:when test="key('state-things', $first)[2] and key('state-things', $first)[generate-id(ancestor::state) = generate-id(current()/ancestor::state)]"><xsl:value-of select="concat(ancestor::state/@name, '-', normalize-space(.))" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="." /></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="@* | node()" mode="alike">
@@ -52,10 +88,19 @@
       <sprite><bitmap scene="{$name}"><xsl:copy-of select="bitmap/*[self::width or self::height]" /></bitmap></sprite>
     </xsl:if>
   </xsl:template>
+  <!-- where a room's ways lead is a number of its own: <variable name="way-east">3 -->
+  <xsl:template match="scenes[@rooms]/scene" mode="ways-counted">
+    <xsl:for-each select="ways/way"><variable name="way-{@name}"><xsl:value-of select="count(../../../scene[@name = current()/@scene]/preceding-sibling::scene) + 1" /></variable></xsl:for-each>
+  </xsl:template>
+  <xsl:template match="scenes/scene" mode="ways-counted" priority="-1" />
+  <xsl:template match="scene/variables" mode="alike">
+    <variables><xsl:apply-templates select="node()" mode="alike" /><xsl:apply-templates select=".." mode="ways-counted" /></variables>
+  </xsl:template>
   <xsl:template match="scenes/scene" mode="alike">
     <xsl:variable name="scene" select="@name" />
     <xsl:copy>
       <xsl:apply-templates select="@* | node()" mode="alike" />
+      <xsl:if test="not(variables) and ../@rooms and ways/way"><variables><xsl:apply-templates select="." mode="ways-counted" /></variables></xsl:if>
       <xsl:variable name="looks">
         <xsl:for-each select="ancestor::state/objects//*[@looks][sprite][not(sprite[not(bitmap)])]">
           <xsl:variable name="name"><xsl:apply-templates select="." mode="scene-look" /></xsl:variable>
@@ -76,7 +121,7 @@
   </xsl:template>
   <xsl:key name="one-again" match="reveal" use="@object" />
   <xsl:template match="objects//group[member[2]][not(member[@name or *[not(self::position or self::velocity)] or .//*[self::centered or self::right or self::bottom or self::self]] or columns or rows or ancestor::map)]
-      [not((. | ancestor::group)/collisions//reset[not(@object)] or key('one-again', @name) or key('one-again', ../@name))]" mode="alike" priority="1">
+      [not((. | ancestor::group)/*[self::collisions or self::actions]//reset[not(@object)] or key('one-again', @name) or key('one-again', ../@name))]" mode="alike" priority="1">
     <xsl:copy>
       <xsl:copy-of select="@*" />
       <xsl:attribute name="many"><xsl:value-of select="count(member)" /></xsl:attribute>
@@ -85,6 +130,23 @@
       <xsl:for-each select="member"><start><xsl:copy-of select="*" /></start></xsl:for-each>
     </xsl:copy>
   </xsl:template>
+  <!-- blocks: rectangles of a color, that nothing moves, changes or names -->
+  <xsl:key name="done-to" match="*[not(self::collision or self::has)][@object]" use="@object" />
+  <xsl:template match="objects//group[member[3]][not(member[count(sprite) != 1 or *[not(self::sprite or self::position)] or position//*[self::centered or self::self or self::random]] or columns or rows or hidden or waiting or variables or ancestor::map)]
+      [not(member/sprite/*[not(self::rectangle)] or member/sprite/rectangle/color[string(.) != string(../../../../member[1]/sprite/rectangle/color)])]
+      [not((. | ancestor::group)/*[self::velocity or self::acceleration or self::actions or self::timers or self::heading])]
+      [not(key('named', member/@name) or key('done-to', @name) or key('done-to', ancestor::group/@name))]
+      [not((. | ancestor::group)/collisions//collision//*[not(self::play or self::enter or self::collision or @variable[contains(., '.')])])]" mode="alike" priority="3">
+    <xsl:copy>
+      <xsl:copy-of select="@*" />
+      <xsl:attribute name="many"><xsl:value-of select="count(member)" /></xsl:attribute>
+      <columns><xsl:value-of select="count(member)" /></columns>
+      <xsl:apply-templates select="node()[not(self::member or self::sprite)]" mode="alike" />
+      <xsl:copy-of select="member[1]/sprite" />
+      <xsl:for-each select="member"><block><xsl:copy-of select="position" /><size><x><xsl:copy-of select="sprite/rectangle/width/node()" /></x><y><xsl:copy-of select="sprite/rectangle/height/node()" /></y></size></block></xsl:for-each>
+    </xsl:copy>
+  </xsl:template>
+
   <xsl:key name="named-things" match="become[@object] | reveal" use="@object" />
   <xsl:key name="changed-things" match="inc | dec | set" use="substring-before(@variable, '.')" />
   <xsl:template match="objects//group[(columns or rows) and not(group or member or @many or @copies or row or ancestor::map)]
@@ -95,6 +157,15 @@
       <xsl:copy-of select="@*" />
       <xsl:attribute name="many"><xsl:value-of select="(1 - boolean(columns) + sum(columns)) * (1 - boolean(rows) + sum(rows))" /></xsl:attribute>
       <xsl:attribute name="placed">rows</xsl:attribute>
+      <xsl:apply-templates select="node()" mode="alike" />
+    </xsl:copy>
+  </xsl:template>
+  <!-- each on a tile of its letter: rows of things too, of a map's own making -->
+  <xsl:template match="objects//group[@many][@map][not(columns or @placed)]" mode="alike" priority="2">
+    <xsl:copy>
+      <xsl:copy-of select="@*" />
+      <xsl:attribute name="placed">tiles</xsl:attribute>
+      <columns><xsl:value-of select="@many" /></columns>
       <xsl:apply-templates select="node()" mode="alike" />
     </xsl:copy>
   </xsl:template>
