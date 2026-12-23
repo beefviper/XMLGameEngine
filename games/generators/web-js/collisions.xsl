@@ -197,6 +197,18 @@ function touchesAny(thing, others) {
   <xsl:template match="collision/@object[. = //objects/group[@alike]/group/@name]" mode="knows" priority="2">that is one of several alike, made while the game runs</xsl:template>
   <xsl:template match="collision[@class and @object]" mode="knows" priority="2">of a class and an object</xsl:template>
 
+  <!-- <solid char="*" />: of its pictures only what is drawn with that letter is met -->
+  <xsl:variable name="inked" select="boolean($by-drawing and $drawn/ancestor-or-self::*/collisions/solid)" />
+  <xsl:template match="collisions/solid | solid/@char" mode="knows" />
+  <xsl:template match="collisions/solid" mode="knows" priority="2">
+    <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
+    <xsl:choose>
+      <xsl:when test="not(contains('*#+=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', @char))">of a letter that stands for more in a search</xsl:when>
+      <xsl:when test="$its/heading">of a thing that turns</xsl:when>
+      <xsl:when test="//objects//bitmap[@from = $its//bitmap/@from][not(ancestor::*[self::object or self::group][collisions/solid])]">of a picture others are drawn with</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+
   <xsl:variable name="touches" select="($movable | $families)/collisions/collision[not(@edge)]" />
   <!-- Whether there are so many that touch that each says what it can meet. -->
   <xsl:variable name="many" select="boolean($grids[ancestor-or-self::group/collisions/collision[not(@edge)]] or $swinging)" />
@@ -225,6 +237,7 @@ function touchesAny(thing, others) {
       <xsl:value-of select="$indent" /><xsl:text>touches: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'touches'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text>
     </xsl:for-each>
     <xsl:if test="$by-drawing and count(. | $drawn) = count($drawn)"><xsl:value-of select="concat($indent, 'drawn: true,&#10;')" /></xsl:if>
+    <xsl:if test="$inked and count(. | $drawn) = count($drawn) and $ruled/collisions/solid"><xsl:value-of select="concat($indent, &quot;solid: '&quot;)" /><xsl:for-each select="$ruled[collisions/solid][last()]/collisions/solid"><xsl:value-of select="@char" /></xsl:for-each><xsl:text>',&#10;</xsl:text></xsl:if>
     <xsl:for-each select="self::*[count(. | $boxed) = count($boxed)]">
       <xsl:variable name="shape" select="(sprite | member/sprite)[1]/*[width]" />
       <xsl:choose>
@@ -387,7 +400,8 @@ function touchesAny(thing, others) {
   </xsl:template>
   <xsl:template match="collision" mode="touch-rule">
     <xsl:param name="it" />
-    <xsl:apply-templates select="." mode="rule"><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="'  '" /></xsl:apply-templates>
+    <xsl:param name="indent" select="'  '" />
+    <xsl:apply-templates select="." mode="rule"><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
   </xsl:template>
   <xsl:template match="@sprite" mode="among">
     <xsl:param name="it" />
@@ -778,9 +792,9 @@ function solidParts(thing</xsl:text><xsl:if test="$discs">, inPixels</xsl:if><xs
     <xsl:choose>
       <xsl:when test="$drawn/heading"><xsl:text>  const runs = 'heading' in thing
     ? turnedRuns(picture, Math.round(thing.heading)</xsl:text><xsl:if test="$turned-lines">, thing.width</xsl:if><xsl:text>)
-    : (picture.runs ??= runsOf(picture));
+    : (picture.runs ??= runsOf(picture</xsl:text><xsl:if test="$inked">, thing.solid</xsl:if><xsl:text>));
 </xsl:text></xsl:when>
-      <xsl:otherwise><xsl:text>  const runs = picture.runs ??= runsOf(picture);&#10;</xsl:text></xsl:otherwise>
+      <xsl:otherwise><xsl:text>  const runs = picture.runs ??= runsOf(picture</xsl:text><xsl:if test="$inked">, thing.solid</xsl:if><xsl:text>);&#10;</xsl:text></xsl:otherwise>
     </xsl:choose>
     <xsl:choose>
       <xsl:when test="$boxed"><xsl:text>  return runs.map(run => partOf(thing, run));
@@ -852,7 +866,7 @@ function isOn({ from, to, thickness }, x, y) {
 }
 </xsl:text></xsl:if>
     <xsl:text>
-function runsOf(picture) {
+function runsOf(picture</xsl:text><xsl:if test="$inked">, solid</xsl:if><xsl:text>) {
 </xsl:text>
     <xsl:if test="$drawn-lines"><xsl:choose>
       <xsl:when test="$squared"><xsl:text>  if (picture.lines) return linedRuns(picture.lines);&#10;</xsl:text></xsl:when>
@@ -860,7 +874,8 @@ function runsOf(picture) {
     </xsl:choose></xsl:if>
     <xsl:if test="$squared or not($drawn-lines)">
     <xsl:call-template name="read-rows" />
-    <xsl:text>  return rows.flatMap((row, down) => Array.from(row.matchAll(/[^.]+/g), run => ({
+    <xsl:if test="$inked"><xsl:text>  const inked = solid ? new RegExp(`[${solid}]+`, 'g') : /[^.]+/g;&#10;</xsl:text></xsl:if>
+    <xsl:text>  return rows.flatMap((row, down) => Array.from(row.matchAll(</xsl:text><xsl:if test="$inked">inked</xsl:if><xsl:if test="not($inked)">/[^.]+/g</xsl:if><xsl:text>), run => ({
     x: run.index * scale,
     y: down * scale,
     width: run[0].length * scale,

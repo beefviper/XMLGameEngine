@@ -122,6 +122,8 @@ function headingOf(x, y) {
     <xsl:if test="count($kind | $turned) = count($turned)"><xsl:value-of select="concat($indent, $it, '.heading = ')" /><xsl:apply-templates select="$kind/heading" mode="value" /><xsl:text>;&#10;</xsl:text></xsl:if>
     <xsl:if test="count($kind | $aimers | $facing-ahead) = count($aimers | $facing-ahead)"><xsl:value-of select="concat($indent, $it, '.aim = undefined;&#10;')" /></xsl:if>
     <xsl:if test="count($kind | $leaping) = count($leaping)"><xsl:value-of select="concat($indent, $it, '.leap = undefined;&#10;')" /></xsl:if>
+    <xsl:if test="$kind/mirror"><xsl:value-of select="concat($indent, $it, &quot;.toward = 'right';&#10;&quot;)" /></xsl:if>
+    <xsl:if test="count($kind | $leaping) = count($leaping) and $arched"><xsl:value-of select="concat($indent, $it, '.lift = 0;&#10;')" /></xsl:if>
     <xsl:apply-templates select="." mode="light-back"><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:if test="count($kind | $followers) = count($followers)"><xsl:value-of select="concat($indent, $it, '.onPath = undefined;&#10;')" /></xsl:if>
   </xsl:template>

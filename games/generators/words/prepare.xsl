@@ -259,7 +259,7 @@
   <!-- Rows that say something, in a group of rows only: a member each. -->
   <xsl:template match="group" mode="rows-apart">
     <xsl:choose>
-      <xsl:when test="row and not(columns) and not(column or cell or member) and not(row[not(@number)]) and not(row/*[not(self::sprite)]) and not(position//@object) and string(number(rows)) != 'NaN'">
+      <xsl:when test="row and not(columns) and not(column or cell or member) and not(row[not(@number)]) and not(row/*[not(self::sprite or self::padding[y and not(*[2]) and string(number(y)) != 'NaN' and string(number(current()/padding/y)) != 'NaN'])]) and not(position//@object) and string(number(rows)) != 'NaN'">
         <group>
           <xsl:copy-of select="@*" />
           <xsl:copy-of select="*[not(self::row or self::rows or self::padding or self::sprite or self::position)]" />
@@ -325,6 +325,8 @@
     <xsl:variable name="plain" select="not(exsl:node-set($step)/*) and string(number($step)) != 'NaN'" />
     <xsl:variable name="on">
       <xsl:choose>
+        <!-- a row's own padding is the way to it from the one before -->
+        <xsl:when test="$plain and row/padding"><xsl:value-of select="$rows * $step + sum(row[@number &gt; 1 and @number &lt;= $rows + 1]/padding/y) - count(row[@number &gt; 1 and @number &lt;= $rows + 1]/padding/y) * padding/y" /></xsl:when>
         <xsl:when test="$plain"><xsl:value-of select="$rows * $step" /></xsl:when>
         <xsl:when test="$rows = 1"><xsl:copy-of select="$step" /></xsl:when>
         <xsl:otherwise><multiply><value><xsl:value-of select="$rows" /></value><value><xsl:copy-of select="$step" /></value></multiply></xsl:otherwise>

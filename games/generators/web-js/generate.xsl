@@ -42,6 +42,7 @@
   <xsl:include href="driving.xsl" />
   <xsl:include href="friction.xsl" />
   <xsl:include href="grip.xsl" />
+  <xsl:include href="mirror.xsl" />
   <xsl:include href="paths.xsl" />
   <xsl:include href="swinging.xsl" />
   <xsl:include href="facing.xsl" />
@@ -75,6 +76,7 @@
   <xsl:include href="verbs/go.xsl" />
   <xsl:include href="verbs/grow.xsl" />
   <xsl:include href="verbs/hop.xsl" />
+  <xsl:include href="verbs/hunt.xsl" />
   <xsl:include href="verbs/knock.xsl" />
   <xsl:include href="verbs/jump.xsl" />
   <xsl:include href="verbs/land.xsl" />

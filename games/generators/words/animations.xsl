@@ -17,7 +17,17 @@
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="animated" /></xsl:copy>
   </xsl:template>
 
-  <xsl:template match="objects//*[self::object or self::group or self::member]/animation | objects//group/row/animation" mode="animated">
+  <!-- Of a thing's looks the animations come first, then the sprites, then what is
+       played once: it starts as the first. -->
+  <xsl:template match="objects//*[self::object or self::group or self::member][sprite]/animation[@name]" mode="animated" priority="1" />
+  <xsl:template match="objects//*[self::object or self::group or self::member][animation[@name]]/sprite" mode="animated" priority="1">
+    <xsl:if test="not(preceding-sibling::sprite)"><xsl:apply-templates select="../animation[not(once or @from = /game/pictures/animation[once]/@name)]" mode="a-look" /></xsl:if>
+    <xsl:copy-of select="." />
+    <xsl:if test="not(following-sibling::sprite)"><xsl:apply-templates select="../animation[once or @from = /game/pictures/animation[once]/@name]" mode="a-look" /></xsl:if>
+  </xsl:template>
+  <xsl:template match="objects//*[self::object or self::group or self::member]/animation | objects//group/row/animation" mode="animated"><xsl:apply-templates select="." mode="a-look" /></xsl:template>
+
+  <xsl:template match="animation" mode="a-look">
     <xsl:variable name="framed" select="(.. | parent::row/..)/sprite[@name = current()/frame/@sprite]" />
     <xsl:choose>
       <xsl:when test="not(@name) and count((.. | parent::row/..)/sprite) != count($framed)"><xsl:copy-of select="." /></xsl:when>

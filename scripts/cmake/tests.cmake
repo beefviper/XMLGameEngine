@@ -412,6 +412,7 @@ set(web_js_games
 	games/descriptions/cometrun
 	games/descriptions/coralkeep
 	games/descriptions/crates
+	games/descriptions/cubehop
 	games/descriptions/cueball
 	games/descriptions/darkmanor
 	games/descriptions/dockside

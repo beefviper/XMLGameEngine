@@ -12,6 +12,8 @@
   <xsl:template match="game/window | game/window/@name | game/window/width | game/window/height" mode="knows" />
   <!-- the most frames a second: a browser shows as many as the screen does -->
   <xsl:template match="window/framerate" mode="knows"><xsl:if test="number(.) &lt; 60">below 60</xsl:if></xsl:template>
+  <!-- so many pixels of the screen to one of the game -->
+  <xsl:template match="window/scale" mode="knows"><xsl:if test="string(number(.) * number(../width)) = 'NaN'">worked out</xsl:if></xsl:template>
   <xsl:template match="game/variables | game/variables/variable | variable/@name" mode="knows" />
 
   <xsl:template match="game" mode="page">
@@ -25,7 +27,7 @@
 &lt;title&gt;</xsl:text><xsl:value-of select="$title" /><xsl:text>&lt;/title&gt;
 &lt;style&gt;
   body { margin: 0; height: 100vh; display: flex; background: #222; }
-  canvas { margin: auto; max-width: 100%; max-height: 100%; background: black; }
+  canvas { margin: auto; max-width: 100%; max-height: 100%; background: black; </xsl:text><xsl:if test="window/scale"><xsl:value-of select="concat('width: ', window/scale * window/width, 'px; object-fit: contain; image-rendering: pixelated; ')" /></xsl:if><xsl:text>}
   canvas:fullscreen { width: 100%; height: 100%; object-fit: contain; }
 &lt;/style&gt;
 &lt;/head&gt;
@@ -162,6 +164,7 @@ const pen = canvas.getContext('2d');
     <xsl:call-template name="painting" />
     <xsl:call-template name="writing" />
     <xsl:call-template name="drawing" />
+    <xsl:call-template name="mirroring" />
     <xsl:call-template name="pointing" />
     <xsl:text>
 // The browser calls this for each picture it shows. A page left and come back
@@ -248,6 +251,16 @@ function drawThing(thing) {
 </xsl:text>
         <xsl:if test="$aloft"><xsl:text>  if (thing.altitude) {
     drawThing({ ...thing, y: thing.y - thing.altitude, altitude: 0 });
+    return;
+  }
+</xsl:text></xsl:if>
+        <xsl:if test="$arched"><xsl:text>  if (thing.lift) {
+    drawThing({ ...thing, y: thing.y - thing.lift, lift: 0 });
+    return;
+  }
+</xsl:text></xsl:if>
+        <xsl:if test="$mirrored"><xsl:text>  if (thing.mirror) {
+    drawMirrored(thing);
     return;
   }
 </xsl:text></xsl:if>

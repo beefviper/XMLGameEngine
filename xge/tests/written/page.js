@@ -21,6 +21,7 @@ const pen = {
   fill() {},
   drawImage() {},
   save() {},
+  scale() {},
   translate() {},
   moveTo() {},
   lineTo() {},

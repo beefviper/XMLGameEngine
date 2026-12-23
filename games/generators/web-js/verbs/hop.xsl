@@ -15,16 +15,18 @@
     <xsl:if test="contains(., '-') and not(../node())">to a cell that is slanting</xsl:if>
   </xsl:template>
 
-  <xsl:template match="action/hop[seconds] | timer/hop[seconds] | condition/hop[seconds] | otherwise/hop[seconds] | hop[seconds]/seconds" mode="knows">
-    <xsl:if test="ancestor-or-self::hop/*[not(self::seconds or self::x or self::y)]">with something other than how far and <xsl:text>&lt;seconds&gt;</xsl:text></xsl:if>
+  <xsl:template match="action/hop[seconds] | timer/hop[seconds] | condition/hop[seconds] | otherwise/hop[seconds] | hop[seconds]/seconds | hop[seconds]/arc" mode="knows">
+    <xsl:if test="ancestor-or-self::hop/*[not(self::seconds or self::x or self::y or self::arc)]">with something other than how far, <xsl:text>&lt;seconds&gt; and &lt;arc&gt;</xsl:text></xsl:if>
     <xsl:if test="ancestor-or-self::hop[not(text()[normalize-space()] or x and y)]">of no distance</xsl:if>
   </xsl:template>
   <xsl:variable name="leaping" select="$kinds[ancestor-or-self::*[self::object or self::group][.//hop/seconds]]" />
 
   <xsl:template match="action/hop[not(seconds)][node()] | timer/hop[not(seconds)][node()] | condition/hop[not(seconds)][node()] | otherwise/hop[not(seconds)][node()] | hop/x | hop/y" mode="knows">
-    <xsl:if test="ancestor-or-self::hop/*[not(self::seconds or self::x or self::y)]">with something other than how far</xsl:if>
+    <xsl:if test="ancestor-or-self::hop[not(seconds)]/*[not(self::seconds or self::x or self::y)]">with something other than how far</xsl:if>
   </xsl:template>
   <xsl:variable name="hopping" select="$kinds[ancestor-or-self::*[self::object or self::group][.//hop[node()][not(seconds)]]]" />
+
+  <xsl:variable name="arched" select="//objects//hop[seconds]/arc" />
 
   <!-- hop(hedgehog, 0, -cell) or leap(mouse, 0, drop, 0.3) -->
   <xsl:template match="hop[node()]" mode="asked" priority="2">
@@ -34,6 +36,7 @@
     <xsl:text>, </xsl:text>
     <xsl:call-template name="hop-along"><xsl:with-param name="back" select="contains(@direction, 'up')" /><xsl:with-param name="on" select="contains(@direction, 'down')" /><xsl:with-param name="far" select="y" /></xsl:call-template>
     <xsl:if test="seconds"><xsl:text>, </xsl:text><xsl:apply-templates select="seconds" mode="value" /></xsl:if>
+    <xsl:if test="arc"><xsl:text>, </xsl:text><xsl:apply-templates select="arc" mode="value" /></xsl:if>
     <xsl:text>)</xsl:text>
   </xsl:template>
   <!-- cell, -cell or 0 -->
@@ -78,14 +81,16 @@ function hop(thing, across, down) {
     <xsl:if test="$leaping">
       <xsl:text>
 // Off through the air, so far in so many seconds. Not when it is in the air
-// already, nor out of the window.
-function leap(thing, across, down, seconds) {
+// already, nor out of the window</xsl:text><xsl:if test="$arched">. Midway it is so high above the straight way there</xsl:if><xsl:text>.
+function leap(thing, across, down, seconds</xsl:text><xsl:if test="$arched">, arc = 0</xsl:if><xsl:text>) {
   const x = thing.x + across;
   const y = thing.y + down;
   const inside = x >= 0 &amp;&amp; x + thing.width &lt;= windowWidth &amp;&amp; y >= 0 &amp;&amp; y + thing.height &lt;= windowHeight;
   if (thing.leap || !inside) return false;
-  thing.leap = { across, down, seconds, flown: 0 };
-  return true;
+  thing.leap = { across, down, seconds, </xsl:text><xsl:if test="$arched">arc, </xsl:if><xsl:text>flown: 0 };
+</xsl:text>
+      <xsl:if test="$mirrored"><xsl:text>  if (across) thing.toward = across &lt; 0 ? 'left' : 'right';&#10;</xsl:text></xsl:if>
+      <xsl:text>  return true;
 }
 
 // Those in the air go on. One that lands may touch what it lands on.
@@ -97,8 +102,14 @@ function leapAll(seconds) {
     thing.x += leap.across * step / leap.seconds;
     thing.y += leap.down * step / leap.seconds;
     leap.flown += step;
-    if (leap.flown &lt; leap.seconds - 1e-4) continue;
-    thing.leap = undefined;
+</xsl:text>
+      <xsl:if test="$arched"><xsl:text>    const share = leap.flown / leap.seconds;
+    thing.lift = 4 * leap.arc * share * (1 - share);
+</xsl:text></xsl:if>
+      <xsl:text>    if (leap.flown &lt; leap.seconds - 1e-4) continue;
+</xsl:text>
+      <xsl:if test="$arched"><xsl:text>    thing.lift = 0;&#10;</xsl:text></xsl:if>
+      <xsl:text>    thing.leap = undefined;
 </xsl:text>
       <xsl:if test="$newcomers"><xsl:text>    newcomers.add(thing);&#10;</xsl:text></xsl:if>
       <xsl:text>  }
