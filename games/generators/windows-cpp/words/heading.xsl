@@ -27,6 +27,7 @@
     </xsl:for-each>
     <xsl:if test="(. | parent::group)[count(. | $aimers) = count($aimers)]"><xsl:value-of select="concat($indent, $thing, '.aim = {};&#10;')" /></xsl:if>
     <xsl:for-each select="(. | parent::group)[count(. | $lookers) = count($lookers)]"><xsl:value-of select="concat($indent, $thing, '.facing = ')" /><xsl:apply-templates select="facing" mode="way" /><xsl:text>;&#10;</xsl:text></xsl:for-each>
+    <xsl:if test="(. | parent::group)[count(. | $followers) = count($followers)]"><xsl:value-of select="concat($indent, $thing, '.path = nullptr;&#10;')" /></xsl:if>
     <xsl:call-template name="altitude-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
   </xsl:template>
   <!-- after it shows a picture -->
@@ -50,7 +51,7 @@ inline sf::Vector2f turned(sf::Vector2f size)
 	const float side = std::ceil(std::hypot(size.x, size.y));
 	return { side, side };
 }
-<xsl:if test="$kinds[heading][.//aim or .//chase]">
+<xsl:if test="$kinds[heading][.//aim or .//chase or .//follow] or $followers/ancestor::group/heading">
 // Turned to look that way.
 inline void turnTo(Thing&amp; thing, sf::Vector2f way)
 {

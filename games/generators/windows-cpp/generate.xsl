@@ -51,8 +51,10 @@
   <xsl:include href="words/die.xsl" />
   <xsl:include href="words/drag.xsl" />
   <xsl:include href="words/fire.xsl" />
+  <xsl:include href="words/follow.xsl" />
   <xsl:include href="words/fullscreen.xsl" />
   <xsl:include href="words/go.xsl" />
+  <xsl:include href="words/grip.xsl" />
   <xsl:include href="words/grow.xsl" />
   <xsl:include href="words/heading.xsl" />
   <xsl:include href="words/hitbox.xsl" />

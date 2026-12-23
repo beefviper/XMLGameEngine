@@ -158,7 +158,7 @@
         <xsl:apply-templates select="." mode="variables-again" />
         <!-- one that never moves is where it was -->
         <xsl:variable name="set" select="key('changed-by-name', @name)/@variable" />
-        <xsl:if test="velocity | parent::group/velocity | actions | ancestor::group/actions | .//random
+        <xsl:if test="velocity | parent::group/velocity | actions | ancestor::group/actions | .//random | .//follow
             | $set[contains(., '.x') or contains(., '.y')]"><xsl:apply-templates select="." mode="start" /></xsl:if>
       </xsl:otherwise>
     </xsl:choose>
@@ -220,7 +220,7 @@
     </xsl:for-each>
     <xsl:if test="sprite/bitmap/@scene or $again-here and not($bare) and sprite/animation and not(sprite[2])"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates></xsl:if>
     <xsl:if test="sprite | parent::group/sprite"><xsl:apply-templates select="." mode="put-in-place" /><xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$field" /></xsl:call-template></xsl:if>
-    <xsl:if test="(sprite | parent::group/sprite) and (velocity | parent::group/velocity or acceleration | ancestor::group/acceleration or ($whole or $again-here) and (count(. | $held-things) = count($held-things) or (. | ancestor::group)/*[self::actions or self::timers or self::collisions]//*[self::move or self::chase or self::hop or self::go or self::bounce or self::knock or self::thrust or self::reset[not(@*)]] or //*[starts-with(@variable, concat(current()/@name, '.velocity'))]))">
+    <xsl:if test="(sprite | parent::group/sprite) and (velocity | parent::group/velocity or acceleration | ancestor::group/acceleration or ($whole or $again-here) and (count(. | $held-things) = count($held-things) or (. | ancestor::group)/*[self::actions or self::timers or self::collisions]//*[self::move or self::chase or self::hop or self::go or self::bounce or self::knock or self::thrust or self::follow or self::reset[not(@*)]] or //*[starts-with(@variable, concat(current()/@name, '.velocity'))]))">
       <xsl:apply-templates select="." mode="speed-again" />
       <xsl:call-template name="let-go-again"><xsl:with-param name="thing" select="$field" /></xsl:call-template>
       <!-- steer() finds the keys still held -->

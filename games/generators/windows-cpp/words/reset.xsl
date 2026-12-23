@@ -20,8 +20,11 @@
   <xsl:variable name="again" select="$restarted | $objects[$new-game][count(. | $dying) = count($dying) or velocity or parent::group/velocity or sprite/bitmap/@scene or @looks or (. | parent::group)/actions/action/*[not(self::fire or self::spawn or self::play)] or timers or ancestor::group/timers or (position | velocity | variables | parent::group/position | parent::group/velocity)/descendant::*[not(*)][key('scene-number', normalize-space(.))] or count(. | $untouching) = count($untouching)
       or .//random or key('changed-by-name', @name) or key('become-by-name', @name) or .//become
       or (. | parent::group)//*[self::inc or self::dec or self::set][not(contains(@variable, '.'))]][not(@name = /game/keeps/keep/@object)][not(parent::map)]" />
+  <!-- of many that each have a place, those that nothing ever changes -->
+  <xsl:variable name="standing" select="$grids-staying[not(sprite[2] or sprite/bitmap/@scene or (. | ancestor::group)/*[self::timers or self::variables or self::heading or self::facing or self::altitude or self::actions]
+      or key('changed-by-name', @name) or key('become-by-name', @name) or .//become or .//untouchable or collisions/off)]" />
   <!-- groups started again together, and those of rows a new game does -->
-  <xsl:variable name="groups-again" select="($kinds[self::group] | $outer-groups)[$new-game][not(parent::group)][descendant-or-self::group[columns | rows][not(block)][@many or count(. | $dying) = count($dying) or velocity or row/velocity]]" />
+  <xsl:variable name="groups-again" select="($kinds[self::group] | $outer-groups)[$new-game][not(parent::group)][descendant-or-self::group[columns | rows][not(block)][@many and not(count(. | $standing) = count($standing)) or count(. | $dying) = count($dying) or velocity or row/velocity]]" />
   <xsl:variable name="groups-restarted" select="($kinds[self::group][not(@copies)] | $outer-groups)[@name = //reset/@object] | $groups-again" />
   <!-- those whose look a rule changes -->
   <xsl:key name="changed-by-name" match="inc | dec | set" use="substring-before(@variable, '.')" />

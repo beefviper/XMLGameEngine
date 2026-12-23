@@ -75,7 +75,7 @@
   <styles>
     <style name="banner"><size>90</size><color>yellow</color></style>
     <style name="prompt"><size>34</size></style>
-    <style name="help"><size>24</size></style>
+    <style name="help"><size>21</size></style>
     <style name="hud"><size>22</size><color>lightgrey</color></style>
   </styles>
   <objects>

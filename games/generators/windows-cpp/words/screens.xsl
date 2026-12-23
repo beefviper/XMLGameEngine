@@ -37,6 +37,7 @@
     <!-- after the frame has worked out what goes by others -->
     <xsl:variable name="late" select="ancestor::conditions" />
     <xsl:for-each select="$states[@name = current()/@state]">
+      <xsl:if test="conditions[count(. | $begun) = count($begun)]"><xsl:call-template name="new-name" /><xsl:text> = true; </xsl:text></xsl:if>
       <xsl:for-each select="timers/timer"><xsl:apply-templates select="." mode="set-off" /><xsl:text> </xsl:text></xsl:for-each>
       <xsl:choose>
         <xsl:when test="$over"><xsl:text>screens.back() = </xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>;</xsl:text></xsl:when>
