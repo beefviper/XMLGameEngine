@@ -20,8 +20,16 @@
   </xsl:template>
   <xsl:template match="hold/@button" mode="knows" />
 
+  <!-- One for the first seat plays only when nobody sits there, and with no
+       <people> somebody always does: it and what it goes by are left out. -->
+  <xsl:variable name="playing" select="$states/computer[//people or not(number(@seat) = 1)]" />
+  <xsl:template match="computers/computer/strategy | computers/computer/lookahead | computers/computer/manner" mode="knows">
+    <xsl:if test="$playing//think[@computer = current()/../@name or @by]">looking ahead</xsl:if>
+  </xsl:template>
+  <xsl:template match="computer/strategy//* | computer/lookahead//* | computer/manner//* | computer/strategy//@* | computer/lookahead//@* | computer/manner//@*" mode="knows" />
+
   <xsl:variable name="seated" select="boolean(//inputs/seat)" />
-  <xsl:variable name="computers" select="boolean($states/computer)" />
+  <xsl:variable name="computers" select="boolean($playing)" />
 
   <xsl:template match="people" mode="do">people = <xsl:apply-templates select="." mode="value" />;</xsl:template>
   <xsl:template match="hold" mode="do">hold('<xsl:apply-templates select="@button" mode="key-code" />');</xsl:template>
@@ -73,13 +81,13 @@ function computerPlays() {
   for (const key of holding) if (!before.has(key)) keyChanged(key, true);
 }
 </xsl:text>
-      <xsl:for-each select="$states[computer]">
+      <xsl:for-each select="$playing/..">
         <xsl:text>&#10;function </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'computer'" /></xsl:apply-templates><xsl:text>() {&#10;</xsl:text>
         <xsl:if test="computer/@seat"><xsl:value-of select="concat('  if (people &gt;= ', computer/@seat, ') return;&#10;')" /></xsl:if>
         <xsl:apply-templates select="computer/*" mode="plays" />
         <xsl:text>}&#10;</xsl:text>
       </xsl:for-each>
-      <xsl:for-each select="/game/computers/computer[@name = $states/computer//think/@computer or @name = //objects/object[@name = $states/computer//think/@by]/sprite/@name]">
+      <xsl:for-each select="/game/computers/computer[@name = $playing//think/@computer or @name = //objects/object[@name = $playing//think/@by]/sprite/@name]">
         <xsl:text>&#10;function </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>() {&#10;</xsl:text>
         <xsl:apply-templates select="rules/*" mode="plays" />
         <xsl:text>}&#10;</xsl:text>

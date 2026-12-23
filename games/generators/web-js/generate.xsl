@@ -43,6 +43,7 @@
   <xsl:include href="verbs/bounce.xsl" />
   <xsl:include href="verbs/deflect.xsl" />
   <xsl:include href="verbs/despawn.xsl" />
+  <xsl:include href="verbs/die.xsl" />
   <xsl:include href="verbs/fullscreen.xsl" />
   <xsl:include href="verbs/go.xsl" />
   <xsl:include href="verbs/grow.xsl" />
@@ -52,6 +53,7 @@
   <xsl:include href="verbs/set.xsl" />
   <xsl:include href="verbs/spawn.xsl" />
   <xsl:include href="verbs/stick.xsl" />
+  <xsl:include href="verbs/track.xsl" />
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />
 

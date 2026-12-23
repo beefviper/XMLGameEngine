@@ -63,6 +63,10 @@ function open(file, localStorage = browserStorage()) {
   const listeners = {};
   const canvas = {
     getContext: () => pen,
+    addEventListener: (type, listener) => { (listeners[type] ??= []).push(listener); },
+    // shown at half its size
+    get clientWidth() { return canvas.width / 2; },
+    get clientHeight() { return canvas.height / 2; },
     requestFullscreen() { page.document.fullscreenElement = canvas; },
   };
   const pads = [null, null];
@@ -106,6 +110,8 @@ function open(file, localStorage = browserStorage()) {
       this.key(code, true);
       this.key(code, false);
     },
+    // the mouse over a place of the picture, in its own pixels
+    point: (x, y) => tell('mousemove', { offsetX: x / 2, offsetY: y / 2 }),
     blur: () => tell('blur'),
     leave: () => tell('pagehide'),
     draw: () => page.draw(),

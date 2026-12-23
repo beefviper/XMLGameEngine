@@ -17,7 +17,7 @@
       ' windowWidth windowHeight canvas pen held keys things moving solid pairs opposite overlapping shallowest last meeting edgeMeeting firstMeeting moveAll steer press letGo frame advance draw drawThing write play between random seeded sine cosine ',
       ' states stack current change push pop replace newGame startTimers countTimers kept putBack keep remember people seats holding hold computerPlays keyChanged personKey padButtons padDown readPads ',
       ' sounds speakers playSound panSounds localStorage navigator AudioContext demo demoPlaying demoTime demoNext keptBefore startDemo stopDemo playDemo pairsOf ',
-      ' ways takeStep stepAll isCell inCell putInCell freeCell linksOf pick despawn go spawn ',
+      ' track die become canMeet mouse meets ways takeStep stepAll isCell inCell putInCell freeCell linksOf pick despawn go spawn ',
       ' thing other side seconds bounce deflect fullscreen move stick ')" />
 
   <!-- A name of its own in the page. -->
@@ -52,10 +52,20 @@
   <xsl:template match="object | group | member | map" mode="called">
     <xsl:call-template name="object-name"><xsl:with-param name="words" select="@name" /></xsl:call-template>
   </xsl:template>
-  <!-- a member with no name goes by its number: spark1 -->
+  <!-- a group in a group, called by a color, says whose it is too: goldWall -->
+  <xsl:template match="group/group[key('color', @name)]" mode="called">
+    <xsl:call-template name="object-name"><xsl:with-param name="words" select="concat(@name, ' ', ../@name)" /></xsl:call-template>
+  </xsl:template>
+  <!-- a member with no name goes by its number: spark1, help2 -->
   <xsl:template match="member[not(@name)]" mode="called" priority="2">
     <xsl:variable name="one"><xsl:apply-templates select=".." mode="one" /></xsl:variable>
-    <xsl:call-template name="object-name"><xsl:with-param name="words" select="concat($one, ' ', count(preceding-sibling::member) + 1)" /></xsl:call-template>
+    <xsl:variable name="words">
+      <xsl:choose>
+        <xsl:when test="$one = 'thing'"><xsl:value-of select="../@name" /></xsl:when>
+        <xsl:otherwise><xsl:value-of select="$one" /></xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
+    <xsl:call-template name="object-name"><xsl:with-param name="words" select="concat($words, ' ', count(preceding-sibling::member) + 1)" /></xsl:call-template>
   </xsl:template>
   <xsl:template match="object" mode="one"><xsl:apply-templates select="." mode="called" /></xsl:template>
   <xsl:template match="group" mode="one">
@@ -84,6 +94,7 @@
     <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
     <xsl:variable name="who">
       <xsl:choose>
+        <xsl:when test="$one = 'thing' and parent::group"><xsl:apply-templates select="." mode="called" /></xsl:when>
         <xsl:when test="$one = 'thing'"><xsl:value-of select="@name" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="$one" /></xsl:otherwise>
       </xsl:choose>

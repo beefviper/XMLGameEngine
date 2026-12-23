@@ -1,0 +1,116 @@
+<!-- tiers.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- The words of brickbat in another arrangement: one state only, groups three
+     deep, one of them with no rules of its own, one that is not laid out, rows of
+     shapes, a thing that goes out of play and comes back, looks of different
+     sizes for a whole group, two mouse ways, and what remains counted above
+     none. A target that knows the words writes it with nothing new. -->
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+  <window name="Tiers">
+    <width>300</width>
+    <height>200</height>
+  </window>
+  <variables>
+    <variable name="gap">5</variable>
+    <variable name="red">10</variable>
+  </variables>
+  <states>
+    <state name="field">
+      <objects>
+        <object name="tally">
+          <variables>
+            <variable name="hits">0</variable>
+            <variable name="worth">0</variable>
+            <variable name="refills">0</variable>
+          </variables>
+        </object>
+        <group name="tiers" class="tier">
+          <columns>4</columns>
+          <padding><x>gap</x></padding>
+          <sprite><rectangle><width>20</width><height>8</height><color>grey</color></rectangle></sprite>
+          <position><x>30</x></position>
+          <collisions>
+            <collision class="shot"><inc variable="tally.hits" /><die /></collision>
+          </collisions>
+          <variables><variable name="worth">1</variable></variables>
+          <group name="red">
+            <sprite><rectangle><color>red</color></rectangle></sprite>
+            <position><y>20</y></position>
+          </group>
+          <group name="deep">
+            <columns>2</columns>
+            <position><x>200</x></position>
+            <collisions>
+              <collision object="ball"><inc variable="tally.worth"><self>worth</self></inc></collision>
+            </collisions>
+            <group name="blue">
+              <rows>2</rows>
+              <padding><y>2</y></padding>
+              <sprite><rectangle><height>6</height><color>blue</color></rectangle></sprite>
+              <position><y>40</y></position>
+              <collisions>
+                <collision object="ball"><inc variable="tally.worth">100</inc></collision>
+              </collisions>
+              <variables><variable name="worth">20</variable></variables>
+            </group>
+            <group name="plain">
+              <position><y>80</y></position>
+            </group>
+          </group>
+        </group>
+        <!-- rows of shapes, each with something of its own -->
+        <group name="steps" class="step">
+          <rows>3</rows>
+          <padding><y>gap</y></padding>
+          <sprite name="up"><rectangle><width>30</width><height>10</height></rectangle></sprite>
+          <sprite name="down"><rectangle><width>12</width><height>4</height><color>green</color></rectangle></sprite>
+          <position><x><right><offset>gap</offset></right></x><y>120</y></position>
+          <collisions>
+            <collision object="ball"><become sprite="down" /></collision>
+          </collisions>
+          <row number="2"><sprite name="up"><rectangle><color>orange</color></rectangle></sprite></row>
+        </group>
+        <object name="bat">
+          <sprite><rectangle><width>40</width><height>6</height></rectangle></sprite>
+          <position><x>20</x><y><bottom><offset>12</offset></bottom></y></position>
+          <actions><action name="follow"><track /></action></actions>
+        </object>
+        <object name="ball" class="shot">
+          <sprite><rectangle><width>6</width><height>6</height></rectangle></sprite>
+          <position><x>40</x><y>100</y></position>
+          <velocity><x>50</x><y>-70</y></velocity>
+          <collisions>
+            <collision edge="all"><bounce /><trigger action="turn" /></collision>
+            <collision class="tier"><bounce /></collision>
+            <collision class="step"><bounce /></collision>
+          </collisions>
+          <actions><action name="turn"><inc variable="ball.turns" /></action></actions>
+          <variables><variable name="turns">0</variable></variables>
+        </object>
+        <object name="dart" class="shot">
+          <sprite><rectangle><width>4</width><height>4</height><color>yellow</color></rectangle></sprite>
+          <position><x>35</x><y>150</y></position>
+          <velocity><x>10</x><y>-90</y></velocity>
+          <collisions><collision class="tier"><die /></collision></collisions>
+        </object>
+      </objects>
+      <inputs>
+        <input axis="mouse.x"><trigger object="bat" action="follow" /></input>
+        <input axis="mouse.y"><trigger object="bat" action="follow" /></input>
+        <input><button>r</button><reset object="deep" /><reset object="steps" /></input>
+      </inputs>
+      <conditions>
+        <condition object="dart"><remaining>0</remaining>
+          <condition object="tiers"><remaining>7</remaining>
+            <inc variable="tally.refills" />
+            <reset object="tiers" />
+            <reset object="dart" />
+          </condition>
+        </condition>
+      </conditions>
+    </state>
+  </states>
+</game>

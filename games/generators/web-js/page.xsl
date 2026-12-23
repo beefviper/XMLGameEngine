@@ -95,6 +95,7 @@ const pen = canvas.getContext('2d');
 </xsl:text>
     <xsl:call-template name="writing" />
     <xsl:call-template name="drawing" />
+    <xsl:call-template name="pointing" />
     <xsl:text>
 // The browser calls this for each picture it shows. A page left and come back
 // to carries on from where it was.

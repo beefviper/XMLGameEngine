@@ -118,7 +118,7 @@
 
   <!-- Those placed by the size of their words. -->
   <xsl:variable name="placed-by-size" select="($objects[sprite/text or parent::group/sprite/text])[
-      (position | parent::group/position)//centered
+      (position | parent::group/position)//*[self::centered or self::right or self::bottom][parent::x or parent::y][not(ancestor::window)]
       or (position | parent::group/position)//*[not(*)][normalize-space(.) = concat(../ancestor::object/@name, '.width') or normalize-space(.) = concat(../ancestor::object/@name, '.height')]]" />
 
   <xsl:template match="object | member" mode="place-function">

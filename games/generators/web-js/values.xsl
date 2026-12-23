@@ -38,6 +38,17 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- <self>worth</self>: of the thing whose rule or action it is in -->
+  <xsl:template match="collision/*//self | action/*//self" mode="knows">
+    <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
+    <xsl:if test="not($its/descendant-or-self::*/variables/variable[@name = normalize-space(current())])">of a number it does not have</xsl:if>
+  </xsl:template>
+  <xsl:template match="self" mode="operation">
+    <xsl:apply-templates select="ancestor::*[self::object or self::group][1]" mode="one" />
+    <xsl:text>.</xsl:text>
+    <xsl:call-template name="field-name"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template>
+  </xsl:template>
+
   <xsl:template match="sign | sine | cosine" mode="knows" />
   <xsl:template match="sign" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.sign(', $of, ')')" /></xsl:template>
   <xsl:template match="sine | cosine" mode="function"><xsl:param name="of" /><xsl:value-of select="concat(name(), '(', $of, ')')" /></xsl:template>
