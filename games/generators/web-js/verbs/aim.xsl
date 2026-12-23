@@ -94,13 +94,19 @@ function headingOf(x, y) {
     <xsl:variable name="kind" select="self::object | self::group | self::member/parent::group" />
     <xsl:if test="count($kind | $turned) = count($turned)"><xsl:value-of select="concat($indent, $it, '.heading = ')" /><xsl:apply-templates select="$kind/heading" mode="value" /><xsl:text>;&#10;</xsl:text></xsl:if>
     <xsl:if test="count($kind | $aimers) = count($aimers)"><xsl:value-of select="concat($indent, $it, '.aim = undefined;&#10;')" /></xsl:if>
+    <xsl:if test="count($kind | $facing-ahead) = count($facing-ahead)"><xsl:value-of select="concat($indent, $it, '.aim = ')" /><xsl:apply-templates select="$kind/facing" mode="as-aim" /><xsl:text>;&#10;</xsl:text></xsl:if>
     <xsl:if test="count($kind | $leaping) = count($leaping)"><xsl:value-of select="concat($indent, $it, '.leap = undefined;&#10;')" /></xsl:if>
   </xsl:template>
-  <!-- One that walks a map stands still too, facing as it did, when it is started whole. -->
+  <!-- Started whole, one that walks a map stands still too, facing as it did, and one
+       in the air is as high up as at first. -->
   <xsl:template match="object | member | group" mode="walk-back">
     <xsl:param name="it" />
     <xsl:param name="indent" select="'  '" />
     <xsl:variable name="kind" select="self::object | self::group | self::member/parent::group" />
+    <xsl:for-each select="$kind/altitude">
+      <xsl:value-of select="concat($indent, $it, '.altitude = ')" /><xsl:call-template name="aloft"><xsl:with-param name="part" select="start" /></xsl:call-template>
+      <xsl:value-of select="concat(';&#10;', $indent, $it, '.rise = ')" /><xsl:call-template name="aloft"><xsl:with-param name="part" select="rise" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
+    </xsl:for-each>
     <xsl:if test="$kind/maze"><xsl:value-of select="concat($indent, $it, &quot;.facing = '&quot;, substring('up', 1, 2 * not($kind/facing)), normalize-space($kind/facing), &quot;';&#10;&quot;, $indent, $it, '.walk = undefined;&#10;')" /></xsl:if>
   </xsl:template>
 </xsl:stylesheet>

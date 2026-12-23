@@ -10,7 +10,11 @@
      one kind:
 
        <group name="moths" many="6">
-         <places><place><position> <velocity>... -->
+         <places><place><position> <velocity>...
+
+     Rows with a look of their own each have all of it, every row or the odd and
+     the even ones. A name that things of two states have is that of the first:
+     the others have their state's in front (over-message). -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:exsl="http://exslt.org/common"
@@ -19,13 +23,82 @@
   <xsl:import href="../words/prepare.xsl" />
 
   <xsl:template match="/">
-    <xsl:variable name="plain"><xsl:apply-imports /></xsl:variable>
-    <xsl:apply-templates select="exsl:node-set($plain)/node()" mode="placed" />
+    <xsl:choose>
+      <xsl:when test="not(/game/@named)">
+        <xsl:variable name="named"><xsl:apply-templates select="node()" mode="named" /></xsl:variable>
+        <xsl:apply-templates select="exsl:node-set($named)" />
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="plain"><xsl:apply-imports /></xsl:variable>
+        <xsl:apply-templates select="exsl:node-set($plain)/node()" mode="placed" />
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <xsl:template match="@* | node()" mode="named">
+    <xsl:copy><xsl:apply-templates select="@* | node()" mode="named" /></xsl:copy>
+  </xsl:template>
+  <xsl:template match="/game" mode="named"><game named="yes"><xsl:apply-templates select="@* | node()" mode="named" /></game></xsl:template>
+  <xsl:template match="states/state[not(@from or @name = ../state/@from)]//objects//*[self::object or self::group or self::map or self::member]/@name[. = ancestor::state/preceding-sibling::state//objects//*[self::object or self::group or self::map or self::member]/@name]" mode="named" priority="2">
+    <xsl:attribute name="name"><xsl:value-of select="concat(ancestor::state/@name, '-', .)" /></xsl:attribute>
+    <xsl:if test="not(../@from) and /game/objects/*[@name = current()]"><xsl:attribute name="from"><xsl:value-of select="." /></xsl:attribute></xsl:if>
+  </xsl:template>
+  <!-- message.x in that state, and over.message.x in any -->
+  <xsl:template match="states//@object | states//@variable | states//@into | states//@group | states//text()[contains(., '.') and not(parent::content or parent::row)]" mode="named">
+    <xsl:variable name="said" select="normalize-space(.)" />
+    <xsl:variable name="first" select="substring-before(concat($said, '.'), '.')" />
+    <xsl:variable name="other" select="/game/states/state[@name = $first][contains($said, '.')]" />
+    <xsl:variable name="state" select="$other | ancestor::state[not($other)]" />
+    <xsl:variable name="rest"><xsl:choose><xsl:when test="$other"><xsl:value-of select="substring-after($said, '.')" /></xsl:when><xsl:otherwise><xsl:value-of select="$said" /></xsl:otherwise></xsl:choose></xsl:variable>
+    <xsl:variable name="its" select="substring-before(concat($rest, '.'), '.')" />
+    <xsl:variable name="again" select="$state[not(@from or @name = ../state/@from)]//objects//*[self::object or self::group or self::map or self::member][@name = $its] and $state/preceding-sibling::state//objects//*[self::object or self::group or self::map or self::member]/@name = $its" />
+    <xsl:variable name="now"><xsl:choose><xsl:when test="$again"><xsl:value-of select="concat($state/@name, '-', $rest)" /></xsl:when><xsl:otherwise><xsl:value-of select="." /></xsl:otherwise></xsl:choose></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="self::text()"><xsl:value-of select="$now" /></xsl:when>
+      <xsl:otherwise><xsl:attribute name="{name()}"><xsl:value-of select="$now" /></xsl:attribute></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="@* | node()" mode="placed">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="placed" /></xsl:copy>
   </xsl:template>
+  <xsl:template match="/game/@named" mode="placed" />
+
+  <xsl:template match="objects//group[row/sprite][not(column/sprite or cell/sprite or row[sprite][velocity])]" mode="placed">
+    <xsl:variable name="outer" select="." />
+    <xsl:variable name="alternate" select="not(row[sprite][@number or number]) and not(row[sprite][odd and even])" />
+    <group>
+      <xsl:copy-of select="@* | *[not(self::row[sprite] or self::sprite)]" />
+      <xsl:variable name="looks">
+        <xsl:choose>
+          <xsl:when test="$alternate">
+            <row><odd /><xsl:call-template name="row-look"><xsl:with-param name="group" select="$outer" /><xsl:with-param name="own" select="$outer/row[sprite][odd]" /></xsl:call-template></row>
+            <row><even /><xsl:call-template name="row-look"><xsl:with-param name="group" select="$outer" /><xsl:with-param name="own" select="$outer/row[sprite][even]" /></xsl:call-template></row>
+          </xsl:when>
+          <xsl:otherwise><xsl:call-template name="row-looks"><xsl:with-param name="number" select="1" /></xsl:call-template></xsl:otherwise>
+        </xsl:choose>
+      </xsl:variable>
+      <xsl:copy-of select="exsl:node-set($looks)/row[1]/sprite" />
+      <xsl:copy-of select="$looks" />
+      <xsl:for-each select="row[sprite][*[not(self::sprite or self::number or self::odd or self::even)]]"><row><xsl:copy-of select="@* | *[not(self::sprite)]" /></row></xsl:for-each>
+    </group>
+  </xsl:template>
+  <xsl:template name="row-looks">
+    <xsl:param name="number" />
+    <row number="{$number}">
+      <xsl:call-template name="row-look"><xsl:with-param name="group" select="." /><xsl:with-param name="own" select="row[sprite][@number = $number or number = $number or odd and $number mod 2 = 1 or even and $number mod 2 = 0][last()]" /></xsl:call-template>
+    </row>
+    <xsl:if test="$number &lt; rows"><xsl:call-template name="row-looks"><xsl:with-param name="number" select="$number + 1" /></xsl:call-template></xsl:if>
+  </xsl:template>
+  <xsl:template name="row-look">
+    <xsl:param name="group" />
+    <xsl:param name="own" />
+    <xsl:choose>
+      <xsl:when test="$own"><xsl:for-each select="$own[last()]"><xsl:call-template name="sprites"><xsl:with-param name="outer" select="$group" /></xsl:call-template></xsl:for-each></xsl:when>
+      <xsl:otherwise><xsl:copy-of select="$group/sprite" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <xsl:template match="objects//group[member[3]][sprite[not(text)]][timers or sprite[2] or sprite/animation][not(group or columns or rows or @copies or parent::map)]
       [not(member/@* or member/*[not(self::position or self::velocity)])]" mode="placed">
     <xsl:variable name="names" select="ancestor-or-self::group/@name" />

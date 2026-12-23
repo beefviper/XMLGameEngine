@@ -112,15 +112,15 @@
   </xsl:template>
 
   <xsl:template name="driving">
-    <xsl:if test="$driven">
-      <xsl:call-template name="drives" />
+    <xsl:if test="$driven"><xsl:call-template name="drives" /></xsl:if>
+    <xsl:if test="$driven or $facing-ahead">
       <xsl:text>
 function anyDown(...some) {
   return some.some(key => held.has(key));
 }
 </xsl:text>
-      <xsl:apply-templates select="$states" mode="drive" />
     </xsl:if>
+    <xsl:if test="$driven"><xsl:apply-templates select="$states" mode="drive" /></xsl:if>
   </xsl:template>
 
   <xsl:template match="turn" mode="function-of">

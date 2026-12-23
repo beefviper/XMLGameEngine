@@ -340,6 +340,7 @@ const keys = [</xsl:text>
     <xsl:if test="$held">
       <xsl:text>&#10;// A key went down or up: what it moves goes by the keys now held.&#10;function steer(key) {&#10;</xsl:text>
       <xsl:call-template name="steering"><xsl:with-param name="among" select="$held" /></xsl:call-template>
+      <xsl:call-template name="face-ahead"><xsl:with-param name="among" select="$held" /></xsl:call-template>
       <xsl:text>}&#10;</xsl:text>
     </xsl:if>
     <xsl:if test="$pressed">
@@ -375,6 +376,7 @@ addEventListener('blur', () => held.forEach(letGo));
         <xsl:text>&#10;// A key went down or up: what it moves goes by the keys now held.&#10;function </xsl:text>
         <xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'steer'" /></xsl:apply-templates><xsl:text>(key) {&#10;</xsl:text>
         <xsl:call-template name="steering"><xsl:with-param name="among" select="$moves" /></xsl:call-template>
+        <xsl:call-template name="face-ahead"><xsl:with-param name="among" select="$moves" /></xsl:call-template>
         <xsl:text>}&#10;</xsl:text>
       </xsl:if>
       <xsl:if test="inputs/input/@axis">

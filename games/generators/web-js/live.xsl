@@ -16,13 +16,13 @@
     <xsl:if test="ancestor::map or ancestor::object[not(sprite)]">of a map's, or of what is not seen</xsl:if>
   </xsl:template>
 
-  <xsl:variable name="live" select="$kinds/position/*[@update = 'live'] | $kinds/variables/variable[@update = 'live'] | $kinds/heading[@update = 'live']" />
+  <xsl:variable name="live" select="$kinds/position/*[@update = 'live'] | $kinds/variables/variable[@update = 'live'] | $kinds/heading[@update = 'live'] | $kinds/shadow" />
 
   <xsl:template match="object | group" mode="follow">
     <xsl:param name="indent" />
     <xsl:param name="it" />
     <xsl:variable name="numbers" select="(position/* | variables/variable | heading)[@update = 'live']" />
-    <xsl:if test="$numbers">
+    <xsl:if test="$numbers or shadow">
       <xsl:value-of select="concat($indent, 'follow(', $it, ') {&#10;')" />
       <xsl:for-each select="$numbers">
         <xsl:value-of select="concat($indent, '  ', $it, '.')" />
@@ -31,6 +31,12 @@
           <xsl:otherwise><xsl:value-of select="name()" /></xsl:otherwise>
         </xsl:choose>
         <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="ancestor::*[self::object or self::group][1]" /></xsl:apply-templates><xsl:text>;&#10;</xsl:text>
+      </xsl:for-each>
+      <xsl:for-each select="shadow">
+        <xsl:variable name="of"><xsl:apply-templates select="$objects[@name = current()/@object]" mode="called" /></xsl:variable>
+        <xsl:value-of select="concat($indent, '  ', $it, '.x = ', $of, '.x + ', $of, '.width / 2 - ', $it, '.width / 2;&#10;')" />
+        <xsl:value-of select="concat($indent, '  ', $it, '.y = ', $of, '.y + ', $of, '.height / 2 - ', $it, '.height / 2;&#10;')" />
+        <xsl:if test="$hides"><xsl:value-of select="concat($indent, '  ', $it, '.visible = ', $of, '.visible;&#10;')" /></xsl:if>
       </xsl:for-each>
       <xsl:value-of select="concat($indent, '},&#10;')" />
     </xsl:if>

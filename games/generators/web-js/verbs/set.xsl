@@ -12,6 +12,15 @@
   <xsl:template match="collision/inc | collision/dec | collision/set | action/inc | action/dec | action/set | input/inc | input/dec | input/set
       | condition/inc | condition/dec | condition/set | timer/inc | timer/dec | timer/set | then/inc | then/dec | then/set | inc/@variable | dec/@variable | set/@variable | otherwise/inc | otherwise/dec | otherwise/set" mode="knows" />
 
+  <!-- group="dice": of each of them -->
+  <xsl:template match="set/@group" mode="knows">
+    <xsl:variable name="its" select="$kinds/ancestor-or-self::group[@name = current()]" />
+    <xsl:choose>
+      <xsl:when test="not($its)">that is not there</xsl:when>
+      <xsl:when test="not($its//variables/variable/@name = ../@variable or $its/ancestor::*/variables/variable/@name = ../@variable or contains(' x y velocity.x velocity.y ', concat(' ', ../@variable, ' ')))">of a number they do not have</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+
   <!-- who="self": the one the rule or the action is of. -->
   <xsl:template match="inc/@who | dec/@who | set/@who" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
@@ -25,7 +34,13 @@
 
   <xsl:template match="inc | dec | set" mode="do">
     <xsl:param name="it" />
+    <xsl:if test="@group">
+      <xsl:text>for (const each of </xsl:text>
+      <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$kinds[ancestor-or-self::group/@name = current()/@group]" /></xsl:call-template>
+      <xsl:text>) </xsl:text>
+    </xsl:if>
     <xsl:choose>
+      <xsl:when test="@group">each.<xsl:call-template name="field-name"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
       <xsl:when test="@who = 'others'">other.<xsl:call-template name="field-name"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
       <xsl:when test="@who = 'self'"><xsl:value-of select="concat($it, '.')" /><xsl:call-template name="field-name"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
       <xsl:otherwise><xsl:call-template name="live"><xsl:with-param name="text" select="@variable" /></xsl:call-template></xsl:otherwise>

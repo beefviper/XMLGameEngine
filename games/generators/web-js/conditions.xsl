@@ -15,7 +15,7 @@
   <xsl:template match="conditions/condition | condition/condition | rules/condition | computer/condition | any/condition | any/any
       | action/condition | timer/condition | collision/condition | collision/any | condition/any" mode="knows" />
   <xsl:template match="condition/@variable" mode="knows">
-    <xsl:if test="not(. = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed ', concat(' ', ., ' ')))">of a number it does not have</xsl:if>
+    <xsl:if test="not(. = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed altitude rise ', concat(' ', ., ' ')))">of a number it does not have</xsl:if>
   </xsl:template>
   <!-- how fast a thing goes, where it has no number of that name -->
   <xsl:variable name="numbered-speed" select="//*[self::object or self::group or self::member][variables/variable/@name = 'speed']" />

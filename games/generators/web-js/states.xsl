@@ -112,14 +112,14 @@ function change(next) {
   stack = next;
   for (const key of down) held.add(key);
   for (const key of down) current().steer?.(key);
-</xsl:text><xsl:if test="$while-down or $let-go"><xsl:text>  pressedHere.clear();&#10;</xsl:text></xsl:if><xsl:if test="$going-on"><xsl:text>  current().hold?.();&#10;</xsl:text></xsl:if><xsl:text>}
+</xsl:text><xsl:if test="$live/ancestor::state"><xsl:text>  followAll();&#10;</xsl:text></xsl:if><xsl:if test="$while-down or $let-go"><xsl:text>  pressedHere.clear();&#10;</xsl:text></xsl:if><xsl:if test="$going-on"><xsl:text>  current().hold?.();&#10;</xsl:text></xsl:if><xsl:text>}
 </xsl:text>
           </xsl:when>
           <xsl:otherwise>
             <xsl:text>
 function change(next) {
   stack = next;
-</xsl:text><xsl:if test="$while-down or $let-go"><xsl:text>  pressedHere.clear();&#10;</xsl:text></xsl:if><xsl:if test="$going-on"><xsl:text>  current().hold?.();&#10;</xsl:text></xsl:if><xsl:text>}
+</xsl:text><xsl:if test="$live/ancestor::state"><xsl:text>  followAll();&#10;</xsl:text></xsl:if><xsl:if test="$while-down or $let-go"><xsl:text>  pressedHere.clear();&#10;</xsl:text></xsl:if><xsl:if test="$going-on"><xsl:text>  current().hold?.();&#10;</xsl:text></xsl:if><xsl:text>}
 </xsl:text>
           </xsl:otherwise>
         </xsl:choose>

@@ -62,9 +62,12 @@
     <xsl:choose>
       <xsl:when test="not($movable/ancestor-or-self::*[@class][1]/@class = current())">of a class nothing has</xsl:when>
       <xsl:when test="ancestor::collision/@class = current()">of the class it is about</xsl:when>
-      <xsl:when test="$by-drawing or $round">where something round, or drawn, is touched</xsl:when>
+      <xsl:when test="$round-parts or $unless-things/sprite/circle or $unless-things/member/sprite/circle">where something round is touched</xsl:when>
     </xsl:choose>
   </xsl:template>
+  <!-- what is not to touch, and what it is not to touch -->
+  <xsl:variable name="unless-things" select="$movable[ancestor-or-self::*[@class][1]/@class = $unlesses or ancestor-or-self::*[collisions//collision/@unless]]" />
+  <xsl:variable name="unless-drawn" select="$by-drawing and $unless-things[count(. | $drawn) = count($drawn)]" />
   <xsl:template match="@unless" mode="among">
     <xsl:param name="it" />
     <xsl:value-of select="concat(' &amp;&amp; !touchesAny(', $it, ', ')" />
@@ -81,18 +84,28 @@ function touchesAny(thing, others) {
       <xsl:if test="$hides"><xsl:text>    if (!other.visible) return false;&#10;</xsl:text></xsl:if>
       <xsl:if test="$untouched"><xsl:text>    if (other.touchable === false) return false;&#10;</xsl:text></xsl:if>
       <xsl:choose>
+        <xsl:when test="$unless-drawn"><xsl:text>    return solidParts(thing).some(its =&gt; solidParts(other).some(that =&gt;
+      its.x &lt; that.x + that.width &amp;&amp; that.x &lt; its.x + its.width
+      &amp;&amp; its.y &lt; that.y + that.height &amp;&amp; that.y &lt; its.y + its.height));
+  });
+}
+</xsl:text></xsl:when>
+        <xsl:otherwise>
+          <xsl:choose>
         <xsl:when test="$boxed"><xsl:text>    const its = solidPart(thing);
     const that = solidPart(other);
 </xsl:text></xsl:when>
         <xsl:otherwise><xsl:text>    const its = thing;
     const that = other;
 </xsl:text></xsl:otherwise>
-      </xsl:choose>
-      <xsl:text>    return its.x &lt; that.x + that.width &amp;&amp; that.x &lt; its.x + its.width
+          </xsl:choose>
+          <xsl:text>    return its.x &lt; that.x + that.width &amp;&amp; that.x &lt; its.x + its.width
       &amp;&amp; its.y &lt; that.y + that.height &amp;&amp; that.y &lt; its.y + its.height;
   });
 }
 </xsl:text>
+        </xsl:otherwise>
+      </xsl:choose>
     </xsl:if>
   </xsl:template>
 

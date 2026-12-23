@@ -57,6 +57,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="seats" />
     <xsl:call-template name="keys" />
     <xsl:call-template name="driving" />
+    <xsl:call-template name="facing" />
     <xsl:call-template name="states" />
     <xsl:call-template name="timers" />
     <xsl:if test="$moving"><xsl:call-template name="moving" /></xsl:if>
@@ -67,6 +68,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="follow-all" />
     <xsl:call-template name="carrying" />
     <xsl:call-template name="pulling" />
+    <xsl:call-template name="rising" />
     <xsl:call-template name="dragging" />
     <xsl:call-template name="demo" />
     <xsl:text>
@@ -100,6 +102,7 @@ function </xsl:text>
       </xsl:choose>
     </xsl:if>
     <xsl:if test="$pulled | $seeking"><xsl:text>  drawAllTo(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$aloft"><xsl:text>  riseAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:choose>
       <xsl:when test="$speeding">
         <xsl:variable name="speeds">
@@ -228,6 +231,11 @@ function play(now) {
 
 function drawThing(thing) {
 </xsl:text>
+        <xsl:if test="$aloft"><xsl:text>  if (thing.altitude) {
+    drawThing({ ...thing, y: thing.y - thing.altitude, altitude: 0 });
+    return;
+  }
+</xsl:text></xsl:if>
         <xsl:if test="$hides"><xsl:text>  if (!thing.visible</xsl:text><xsl:if test="$unseen"> || thing.unseen</xsl:if><xsl:text>) return;&#10;</xsl:text></xsl:if>
         <xsl:if test="$colored">
           <xsl:text>  const { </xsl:text>
