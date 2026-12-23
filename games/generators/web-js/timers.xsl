@@ -13,10 +13,16 @@
 
   <xsl:template match="state/timers | scene/timers | object/timers | group/timers | timers/timer | timer/after | timer/every" mode="knows" />
   <xsl:template match="state/timers/timer/@name | scene/timers/timer/@name" mode="knows" />
+  <xsl:template match="object/timers/timer/@name | group/timers/timer/@name" mode="knows">
+    <xsl:if test="../../parent::group and $named-numbers[. = concat(current()/../../../@name, '.', current())]">of a group's timer, read as a number</xsl:if>
+  </xsl:template>
   <xsl:template match="timer/every[number(.) &lt;= 0]" mode="knows" priority="2">of no time</xsl:template>
   <xsl:template match="map/*/timers" mode="knows" priority="4">of each of several</xsl:template>
 
   <xsl:variable name="timed" select="$kinds[timers]" />
+  <!-- The timers read as a number: the seconds they have left. -->
+  <xsl:variable name="named-numbers" select="//text()[contains(., '.')][not(parent::content or parent::row)]" />
+  <xsl:variable name="read-timers" select="$objects/timers/timer[@name][concat(../../@name, '.', @name) = $named-numbers]" />
   <!-- Whether time does something to the things themselves. -->
   <xsl:variable name="ticking" select="$timed or $animations" />
 
@@ -44,6 +50,13 @@
       <xsl:text> },&#10;</xsl:text>
     </xsl:for-each>
     <xsl:value-of select="concat($indent, '],&#10;')" />
+    <xsl:for-each select="timer">
+      <xsl:if test="count(. | $read-timers) = count($read-timers)">
+        <xsl:value-of select="concat($indent, 'get ')" />
+        <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
+        <xsl:value-of select="concat('() { return secondsLeft(this.timers[', position() - 1, ']); },&#10;')" />
+      </xsl:if>
+    </xsl:for-each>
   </xsl:template>
 
   <xsl:template name="timers">
@@ -67,6 +80,22 @@ function countTimers(owner, seconds) {
       timer.run(owner</xsl:text><xsl:if test="//timer//chase">, seconds</xsl:if><xsl:text>);
     }
   }
+}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$read-timers">
+      <xsl:variable name="starts">
+        <xsl:choose>
+          <xsl:when test="$read-timers/every and $read-timers/after">(timer.after ?? timer.every)()</xsl:when>
+          <xsl:when test="$read-timers/every">timer.every()</xsl:when>
+          <xsl:otherwise>timer.after()</xsl:otherwise>
+        </xsl:choose>
+      </xsl:variable>
+      <xsl:text>
+// The seconds until it goes off, whole ones: 3, 2, 1, and then 0.
+function secondsLeft(timer) {
+  const left = timer.left ?? </xsl:text><xsl:value-of select="$starts" /><xsl:text>;
+  return left === Infinity ? 0 : Math.max(0, Math.ceil(left - 1e-4));
 }
 </xsl:text>
     </xsl:if>
@@ -100,7 +129,8 @@ function passTime(seconds) {
       </xsl:if>
       <xsl:if test="$timed">
         <xsl:value-of select="concat('  for (const thing of ', $things, ') {&#10;    ')" />
-        <xsl:if test="$hides"><xsl:text>if (thing.visible) </xsl:text></xsl:if>
+        <!-- what has no picture says nothing of being visible -->
+        <xsl:if test="$hides"><xsl:value-of select="concat('if (thing.visible', substring(' !== false', 1, 10 * boolean($timed[self::object][not(sprite)])), ') ')" /></xsl:if>
         <xsl:text>countTimers(thing, seconds);&#10;  }&#10;</xsl:text>
       </xsl:if>
       <xsl:text>}

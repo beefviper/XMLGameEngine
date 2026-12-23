@@ -31,12 +31,12 @@
   </xsl:template>
   <xsl:template match="input[not(@axis)]/trigger[//action[@name = current()/@action]/track]" mode="knows" priority="2">of a &lt;track /&gt; by a key</xsl:template>
 
-  <!-- An action a touch runs, of the thing that touched. -->
-  <xsl:template match="collision/trigger[not(@object)]" mode="knows">
+  <!-- An action a touch or a timer of its own runs, of the thing itself. -->
+  <xsl:template match="collision/trigger[not(@object)] | timer/trigger[not(@object)]" mode="knows">
     <xsl:if test="not(ancestor::*[self::object or self::group][1]/actions/action[@name = current()/@action][not(move or track)])">of an action it cannot find, or one held</xsl:if>
   </xsl:template>
 
-  <xsl:template match="input/trigger | state/timers/timer/trigger" mode="knows">
+  <xsl:template match="input/trigger | timer/trigger[@object]" mode="knows">
     <xsl:if test="not(//objects//*[@name = current()/@object]/ancestor-or-self::*[self::object or self::group][1]/actions/action[@name = current()/@action])">of an action or an object it cannot find</xsl:if>
     <xsl:if test="//action[@name = current()/@action][move] and //action[@name = current()/@action][not(move)]">of an action held for one object and not for another</xsl:if>
     <xsl:if test="parent::timer and //action[@name = current()/@action][move]">of a &lt;move&gt;, which goes on while a key is held</xsl:if>
@@ -77,7 +77,7 @@
     </xsl:for-each>
   </xsl:template>
 
-  <xsl:template match="collision/trigger[not(@object)]" mode="do" priority="2">
+  <xsl:template match="collision/trigger[not(@object)] | timer/trigger[not(@object)]" mode="do" priority="2">
     <xsl:param name="it" />
     <xsl:apply-templates select="ancestor::*[self::object or self::group][1]" mode="function-name"><xsl:with-param name="does" select="@action" /></xsl:apply-templates>
     <xsl:value-of select="concat('(', $it, ');')" />

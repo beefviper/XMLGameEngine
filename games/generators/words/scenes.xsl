@@ -19,6 +19,8 @@
        <conditions like="room1" />.
      - A thing that only looks different in each has a look for each, named as the
        scene is, and shows that one (<group name="raiders" looks="scenes">).
+     - A thing that only starts elsewhere in each, or goes another way, has that as
+       a number of the scene: <variable name="cup-x">, "junk-velocity-y".
      - One that waits in some and is ready in others is ready, and the scene says
        what waits in it: <waiting object="more" />.
      - One that some scenes do not have waits in those.
@@ -57,7 +59,9 @@
   </xsl:template>
 
   <xsl:template match="state[scenes]" mode="together">
-    <xsl:variable name="made"><xsl:apply-templates select="scenes/scene" mode="as-said" /></xsl:variable>
+    <xsl:variable name="as-said"><xsl:apply-templates select="scenes/scene" mode="as-said" /></xsl:variable>
+    <xsl:variable name="numbers"><xsl:apply-templates select="exsl:node-set($as-said)/scene/objects/*[not(@name = ../../preceding-sibling::scene/objects/*/@name)]" mode="numbers-apart" /></xsl:variable>
+    <xsl:variable name="made"><xsl:apply-templates select="exsl:node-set($as-said)/scene" mode="numbered"><xsl:with-param name="numbers" select="exsl:node-set($numbers)/number" /></xsl:apply-templates></xsl:variable>
     <xsl:variable name="scenes" select="exsl:node-set($made)/scene" />
     <!-- each thing the first time its name is met, and whether all have it so -->
     <xsl:variable name="found">
@@ -166,6 +170,92 @@
     </xsl:copy>
   </xsl:template>
   <xsl:template match="scene" mode="as-said"><xsl:copy><xsl:apply-templates select="@* | *" mode="together" /></xsl:copy></xsl:template>
+
+  <!-- The numbers a thing starts with that are not the same in every scene, if with
+       them named (<number of="junk" word="velocity" way="y">) it says the same in
+       each, but for its look and whether it waits. -->
+  <xsl:template match="objects/*" mode="numbers-apart">
+    <xsl:variable name="all" select="../../../scene/objects/*[@name = current()/@name]" />
+    <xsl:variable name="numbers">
+      <xsl:for-each select="$all[self::object or self::group]/position/x[1] | $all[self::object or self::group]/position/y[1] | $all[self::object or self::group]/velocity/x[1] | $all[self::object or self::group]/velocity/y[1]">
+        <number of="{../../@name}" word="{name(..)}" way="{name()}" />
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:variable name="apart">
+      <xsl:for-each select="exsl:node-set($numbers)/number">
+        <xsl:variable name="its" select="$all/*[name() = current()/@word]/*[name() = current()/@way]" />
+        <xsl:variable name="alike"><xsl:call-template name="alike"><xsl:with-param name="things" select="$its" /></xsl:call-template></xsl:variable>
+        <xsl:if test="not(preceding-sibling::number[@word = current()/@word and @way = current()/@way]) and (count($its) != count($all) or $alike = 'false') and not($its[@* or */descendant-or-self::*[not(self::value or self::add or self::subtract or self::multiply or self::divide)]])">
+          <xsl:copy-of select="." />
+        </xsl:if>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:if test="$apart != '' or exsl:node-set($apart)/number">
+      <xsl:variable name="named"><xsl:apply-templates select="$all" mode="numbered"><xsl:with-param name="numbers" select="exsl:node-set($apart)/number" /></xsl:apply-templates></xsl:variable>
+      <xsl:variable name="ready"><xsl:apply-templates select="exsl:node-set($named)/*" mode="ready" /></xsl:variable>
+      <xsl:variable name="alike"><xsl:call-template name="alike"><xsl:with-param name="things" select="exsl:node-set($ready)/*" /></xsl:call-template></xsl:variable>
+      <xsl:variable name="alike-but-looks"><xsl:call-template name="alike-but-looks"><xsl:with-param name="things" select="exsl:node-set($ready)/*" /></xsl:call-template></xsl:variable>
+      <xsl:if test="$alike = 'true' or $alike-but-looks = 'true'"><xsl:copy-of select="$apart" /></xsl:if>
+    </xsl:if>
+  </xsl:template>
+
+  <xsl:template match="number" mode="number-name"><xsl:value-of select="concat(@of, substring('-velocity', 1, 9 * (@word = 'velocity')), '-', @way)" /></xsl:template>
+
+  <!-- A scene with those numbers its own, and its things naming them. -->
+  <xsl:template match="@* | node()" mode="numbered">
+    <xsl:param name="numbers" />
+    <xsl:copy><xsl:apply-templates select="@* | node()" mode="numbered"><xsl:with-param name="numbers" select="$numbers" /></xsl:apply-templates></xsl:copy>
+  </xsl:template>
+  <xsl:template match="scene" mode="numbered">
+    <xsl:param name="numbers" />
+    <xsl:variable name="scene" select="." />
+    <xsl:copy>
+      <xsl:copy-of select="@* | *[not(self::objects or self::variables)]" />
+      <xsl:variable name="its" select="$numbers[@of = $scene/objects/*/@name]" />
+      <xsl:if test="variables or $its">
+        <variables>
+          <xsl:copy-of select="variables/*" />
+          <xsl:for-each select="$its">
+            <xsl:sort select="concat(@of, ' ', @word, ' ', @way)" />
+            <xsl:variable name="said" select="$scene/objects/*[@name = current()/@of]/*[name() = current()/@word]/*[name() = current()/@way]" />
+            <variable>
+              <xsl:attribute name="name"><xsl:apply-templates select="." mode="number-name" /></xsl:attribute>
+              <xsl:copy-of select="$said/node()" /><xsl:if test="not($said)">0</xsl:if>
+            </variable>
+          </xsl:for-each>
+        </variables>
+      </xsl:if>
+      <xsl:apply-templates select="objects" mode="numbered"><xsl:with-param name="numbers" select="$numbers" /></xsl:apply-templates>
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="object[@name] | group[@name]" mode="numbered">
+    <xsl:param name="numbers" />
+    <xsl:variable name="its" select="$numbers[@of = current()/@name]" />
+    <xsl:copy>
+      <xsl:copy-of select="@*" />
+      <xsl:choose>
+        <xsl:when test="$its and not(ancestor::group)">
+          <xsl:variable name="thing" select="." />
+          <xsl:for-each select="$its[not(@word = preceding-sibling::number[@of = $thing/@name]/@word)]">
+            <xsl:variable name="word" select="@word" />
+            <xsl:element name="{$word}">
+              <xsl:copy-of select="$thing/*[name() = $word]/@*" />
+              <xsl:choose>
+                <xsl:when test="$its[@word = $word][@way = 'x']"><x><xsl:apply-templates select="$its[@word = $word][@way = 'x']" mode="number-name" /></x></xsl:when>
+                <xsl:otherwise><xsl:copy-of select="$thing/*[name() = $word]/x" /></xsl:otherwise>
+              </xsl:choose>
+              <xsl:choose>
+                <xsl:when test="$its[@word = $word][@way = 'y']"><y><xsl:apply-templates select="$its[@word = $word][@way = 'y']" mode="number-name" /></y></xsl:when>
+                <xsl:otherwise><xsl:copy-of select="$thing/*[name() = $word]/y" /></xsl:otherwise>
+              </xsl:choose>
+            </xsl:element>
+          </xsl:for-each>
+          <xsl:copy-of select="*[not(name() = $its/@word)]" />
+        </xsl:when>
+        <xsl:otherwise><xsl:copy-of select="node()" /></xsl:otherwise>
+      </xsl:choose>
+    </xsl:copy>
+  </xsl:template>
 
   <!-- Things as they are when nothing in them waits. -->
   <xsl:template match="@* | node()" mode="ready"><xsl:copy><xsl:apply-templates select="@* | node()" mode="ready" /></xsl:copy></xsl:template>

@@ -1,0 +1,92 @@
+<!-- kettles.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!--
+  Kettles: the words of Junk Storm put together another way. A kettle on a stove
+  boils every three seconds, which a number counts down to, and puffs steam up at
+  the flies over it; its flame is high in the last second. In the pantry the cup
+  stands elsewhere than in the kitchen, and the flies go another way.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+  <window name="Kettles">
+    <width>400</width>
+    <height>300</height>
+  </window>
+  <variables>
+    <variable name="shelf">200</variable>
+  </variables>
+  <objects>
+    <object name="steam" class="steam">
+      <sprite><rectangle><width>20</width><height>10</height><color>white</color></rectangle></sprite>
+      <velocity><y>-100</y></velocity>
+      <most>2</most>
+      <collisions>
+        <collision edge="top"><despawn /></collision>
+      </collisions>
+    </object>
+    <object name="cup">
+      <sprite><rectangle><width>14</width><height>12</height><color>cyan</color></rectangle></sprite>
+      <position><y>shelf</y></position>
+    </object>
+    <group name="flies">
+      <sprite><rectangle><width>8</width><height>6</height><color>grey</color></rectangle></sprite>
+      <velocity><x>60</x></velocity>
+      <collisions>
+        <collision edge="all"><bounce /></collision>
+        <collision class="steam"><inc variable="tally.steamed" /><die /></collision>
+      </collisions>
+      <timers><timer><every>5</every><reverse /></timer></timers>
+      <member><position><x>20</x><y>40</y></position></member>
+      <member><position><x>150</x><y>60</y></position></member>
+      <member><position><x>300</x><y>80</y></position></member>
+    </group>
+  </objects>
+  <states>
+    <state name="stove">
+      <objects>
+        <object name="tally"><variables><variable name="steamed">0</variable><variable name="boiled">0</variable></variables></object>
+        <object name="kettle">
+          <sprite><rectangle><width>40</width><height>30</height><color>red</color></rectangle></sprite>
+          <position><x>180</x><y>230</y></position>
+          <actions>
+            <action name="whistle"><inc variable="tally.boiled" /><spawn object="steam" /></action>
+          </actions>
+          <timers>
+            <timer><every>0.5</every><set variable="flame.y"><subtract><value>270</value><value>kettle.boil</value></subtract></set></timer>
+            <timer name="boil"><every>3</every><trigger action="whistle" /></timer>
+          </timers>
+        </object>
+        <object name="flame">
+          <sprite><rectangle><width>20</width><height>10</height><color>orange</color></rectangle></sprite>
+          <position><x>190</x><y>270</y></position>
+        </object>
+        <object name="clock">
+          <sprite><text><number>kettle.boil</number><size>20</size></text></sprite>
+          <position><x>10</x><y>270</y></position>
+        </object>
+      </objects>
+      <scenes>
+        <scene name="kitchen">
+          <objects>
+            <object name="cup"><position><x>30</x></position></object>
+            <group name="flies" />
+          </objects>
+          <conditions><condition object="flies"><remaining>0</remaining><enter scene="pantry" /></condition></conditions>
+        </scene>
+        <scene name="pantry">
+          <objects>
+            <object name="cup"><position><x>340</x><y><add><value>shelf</value><value>20</value></add></y></position></object>
+            <group name="flies"><sprite><rectangle><width>12</width><height>9</height><color>yellow</color></rectangle></sprite><velocity><x>-40</x><y>30</y></velocity></group>
+          </objects>
+        </scene>
+      </scenes>
+      <inputs>
+        <input><button>k</button><reset object="kettle" /></input>
+        <input><button>r</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+</game>

@@ -156,22 +156,26 @@
   <xsl:variable name="started" select="$reset | $placed[sprite or parent::group/sprite][not(sprite/text or parent::group/sprite/text)][count(. | $begun) != count($begun)][variables/variable//random
       or (position | velocity | parent::group/position | parent::group/velocity)//*[not(*)][contains(., '.') and string(number(.)) = 'NaN']]" />
 
+  <!-- Those whose place is a number of the scene. -->
+  <xsl:variable name="scene-numbers" select="$scenes/variables/variable/@name" />
+  <xsl:variable name="scene-placed" select="($placed | $grids)[(position | parent::group/position)//*[not(*)][normalize-space(.) = $scene-numbers]]" />
+
   <!-- Those with one that starts them whole, their numbers and looks too: any that
        a <reset object> names, and any that changes where the game starts over. -->
   <xsl:variable name="begun" select="$placed[ancestor-or-self::*[self::object or self::group or self::member]/@name = //reset/@object]
       | $placed[$starts-over or ancestor-or-self::*/@in][not(@name = /game/keeps/keep/@object)][(. | parent::group)/velocity or (. | parent::group)/actions/action[move or track]
         or (. | parent::group)/variables or sprite[2] or parent::group/sprite[2] or @name = $changed-things/@name
         or (. | parent::group)/timers or sprite/animation or parent::group/sprite/animation
-        or (. | parent::group)/mass or (. | parent::group)[count(. | $dying) = count($dying)]]" />
+        or (. | parent::group)/mass or count(. | $scene-placed) = count($scene-placed) or (. | parent::group)[count(. | $dying) = count($dying)]]" />
 
   <!-- Of those, the ones that never leave their place. -->
-  <xsl:variable name="still" select="$begun[count(. | $placed-by-size) != count($placed-by-size)][count((self::object | parent::group) | $moving) != count($moving)]
+  <xsl:variable name="still" select="$begun[count(. | $placed-by-size) != count($placed-by-size)][count((self::object | parent::group) | $moving) != count($moving)][count(. | $scene-placed) != count($scene-placed)]
       [not((position | parent::group/position)//*[not(*)][contains(., '.') and string(number(.)) = 'NaN'])][not(concat(@name, '.x') = //@variable or concat(@name, '.y') = //@variable)]" />
 
   <!-- Those a rule puts out of play, and with them how a group of columns and rows
        starts again: only what can change of each. -->
   <xsl:variable name="dying" select="$kinds[ancestor-or-self::*[self::object or self::group]//die[not(@object)][ancestor::collisions or ancestor::actions] or waiting or @name = $scenes/waiting/@object]" />
-  <xsl:variable name="going" select="$grids[velocity or row/velocity or places]" />
+  <xsl:variable name="going" select="$grids[velocity or row/velocity or places or count(. | $scene-placed) = count($scene-placed)]" />
   <xsl:variable name="renewed" select="$grids[sprite[2] or timers or sprite/animation or count(. | $dying) = count($dying) or count(. | $going) = count($going)]" />
   <xsl:variable name="renewed-whole" select="($renewed | $families[not(.//group[not(group)][count(. | $renewed) != count($renewed)])])
       [not(ancestor::group[not(.//group[not(group)][count(. | $renewed) != count($renewed)])][not(group/@only)])][not(group/@only)]" />
@@ -565,14 +569,15 @@
     </xsl:choose>
   </xsl:template>
 
-  <!-- const mothPlaces = [ { x: 70, y: 70, velocityX: 120, velocityY: 0 }, ... ]; -->
+  <!-- const mothPlaces = [ { x: 70, y: 70, velocityX: 120, velocityY: 0 }, ... ];
+       without the speeds where all go alike. -->
   <xsl:template match="places" mode="places-name">
     <xsl:variable name="one"><xsl:apply-templates select=".." mode="own-one" /></xsl:variable>
     <xsl:variable name="whose"><xsl:choose><xsl:when test="$one = 'thing'"><xsl:value-of select="../@name" /></xsl:when><xsl:otherwise><xsl:value-of select="$one" /></xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($whose, ' places')" /></xsl:call-template>
   </xsl:template>
   <xsl:template match="places" mode="table">
-    <xsl:variable name="goes" select="count(.. | $moving) = count($moving)" />
+    <xsl:variable name="goes" select="count(.. | $moving) = count($moving) and (place/velocity or ../velocity//random)" />
     <xsl:text>  const </xsl:text><xsl:apply-templates select="." mode="places-name" /><xsl:text> = [&#10;</xsl:text>
     <xsl:for-each select="place">
       <xsl:variable name="place" select="." />
@@ -593,6 +598,12 @@
     <xsl:param name="one" />
     <xsl:param name="indent" select="'    '" />
     <xsl:value-of select="concat($indent, 'Object.assign(', $one, ', ')" /><xsl:apply-templates select="places" mode="places-name" /><xsl:text>[index]);&#10;</xsl:text>
+    <!-- as fast as each other -->
+    <xsl:if test="count(. | $moving) = count($moving) and not(places/place/velocity or velocity//random)">
+      <xsl:value-of select="concat($indent, $one, '.velocityX = ')" /><xsl:apply-templates select="." mode="speed"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
+      <xsl:value-of select="concat(';&#10;', $indent, $one, '.velocityY = ')" /><xsl:apply-templates select="." mode="speed"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
+      <xsl:text>;&#10;</xsl:text>
+    </xsl:if>
     <xsl:apply-templates select="." mode="turned-back"><xsl:with-param name="it" select="$one" /><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
   </xsl:template>
 

@@ -81,6 +81,10 @@
     <xsl:variable name="last" select="string-length(@name)" />
     <xsl:variable name="singular" select="substring(@name, 1, $last - 1)" />
     <xsl:choose>
+      <!-- fly of flies, but tie of ties -->
+      <xsl:when test="$last &gt; 4 and substring(@name, $last - 2) = 'ies'">
+        <xsl:call-template name="object-name"><xsl:with-param name="words" select="concat(substring(@name, 1, $last - 3), 'y')" /></xsl:call-template>
+      </xsl:when>
       <xsl:when test="$last &gt; 1 and substring(@name, $last) = 's' and not(member[@name = $singular])">
         <xsl:call-template name="object-name"><xsl:with-param name="words" select="$singular" /></xsl:call-template>
       </xsl:when>
