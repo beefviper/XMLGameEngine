@@ -76,6 +76,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "nightwings", "Night Wings", "if (spawn(makeMothling(), moth)) {" },
 		{ "pinball", "Pinball", "swing(leftflipper, down.flip, 30, -60, 0.1, seconds);" },
 		{ "puttpark", "Putt Park", "bounceOff(ball, other, side, 0.8);" },
+		{ "robothalls", "Robot Halls", "if (canSee(robot, nearest(robot, [thePlayer]), [...posts, ...acrosses, ...downs, ...doors])) {" },
 		{ "rockfall", "Rockfall", "const column = boulders.indexOf(boulder);" },
 		{ "sapper", "Sapper", "hunt(guard, sapper, status.pace, { search: true });" },
 		{ "shortorder", "Short Order", "land(slice, other, side);" },

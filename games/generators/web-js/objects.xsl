@@ -401,8 +401,7 @@
     </xsl:for-each>
     <xsl:if test="$kind/heading"><xsl:value-of select="concat($indent, 'heading: ')" /><xsl:apply-templates select="$kind/heading" mode="value" /><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:apply-templates select="$kind" mode="walk-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
-    <xsl:if test="count($kind | $facing-ahead) = count($facing-ahead)"><xsl:value-of select="concat($indent, 'aim: ')" /><xsl:apply-templates select="$kind/facing" mode="as-aim" /><xsl:text>,&#10;</xsl:text></xsl:if>
-    <xsl:if test="$kind/facing and not($kind/maze) and $kind//fire and count($kind | $facing-ahead) != count($facing-ahead)"><xsl:value-of select="concat($indent, &quot;facing: '&quot;, normalize-space($kind/facing), &quot;',&#10;&quot;)" /></xsl:if>
+    <xsl:if test="$kind/facing and not($kind/maze) and $kind//fire"><xsl:value-of select="concat($indent, &quot;facing: '&quot;, normalize-space($kind/facing), &quot;',&#10;&quot;)" /></xsl:if>
     <xsl:if test="count(. | $placed-by-size) = count($placed-by-size)"><xsl:apply-templates select="." mode="place-function"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:if>
     <xsl:apply-templates select="variables/variable | parent::group/variables/variable[not(@name = current()/variables/variable/@name)]" mode="number-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="push-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
@@ -759,7 +758,7 @@
     </xsl:choose>
     <xsl:if test="count((self::object | parent::group) | $moving) = count($moving)">
       <!-- one a held key moves, put back by a bare <reset />, goes on as the key says -->
-      <xsl:variable name="keys"><xsl:if test="(. | parent::group)/collisions//collision/reset[not(@*)]"><xsl:apply-templates select="." mode="steering-keys" /></xsl:if></xsl:variable>
+      <xsl:variable name="keys"><xsl:if test="(. | ancestor::group)/*[self::collisions or self::actions or self::timers]//reset[not(@*)]"><xsl:apply-templates select="." mode="steering-keys" /></xsl:if></xsl:variable>
       <xsl:variable name="indent">
         <xsl:text>  </xsl:text>
         <xsl:if test="$keys != ''"><xsl:text>  </xsl:text></xsl:if>

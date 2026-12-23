@@ -50,7 +50,7 @@
     <xsl:if test="not($alike and following-sibling::group)">
     <xsl:text>function </xsl:text>
     <xsl:apply-templates select="." mode="maker-name" />
-    <xsl:value-of select="concat('(', substring('list', 1, 4 * $alike), ') {&#10;')" />
+    <xsl:value-of select="concat('(', substring('list', 1, 4 * $alike), substring('at', 1, 2 * boolean(@map)), ') {&#10;')" />
     <xsl:if test="@copies != 'any'"><xsl:value-of select="concat('  if (', $list, '.length &gt;= ', @copies, ') return undefined;&#10;')" /></xsl:if>
     <xsl:value-of select="concat('  const ', $one, ' = {&#10;')" />
     <xsl:if test="//collision[not(@edge)][@object = current()/ancestor-or-self::group/@name or @class = current()/ancestor-or-self::group[@class][1]/@class]"><xsl:value-of select="concat(&quot;    kind: '&quot;, $one, &quot;',&#10;&quot;)" /></xsl:if>
@@ -63,8 +63,12 @@
     </xsl:if>
   </xsl:template>
 
-  <!-- Whether there are none of them as the game, or a scene, starts. -->
-  <xsl:template match="group[@copies]" mode="begin"><xsl:text>despawnAll(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>);&#10;</xsl:text></xsl:template>
+  <!-- There are none of them as the game, or a scene, starts, or one on each tile of
+       their letter: tilesOf(maze, '+').forEach(makePost); -->
+  <xsl:template match="group[@copies]" mode="begin">
+    <xsl:text>despawnAll(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>);&#10;</xsl:text>
+    <xsl:if test="@map"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="its-tiles" /><xsl:text>.forEach(</xsl:text><xsl:apply-templates select="." mode="maker-name" /><xsl:text>);&#10;</xsl:text></xsl:if>
+  </xsl:template>
 
   <xsl:template name="gathering">
     <xsl:call-template name="numbering" />

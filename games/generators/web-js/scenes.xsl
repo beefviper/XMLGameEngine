@@ -87,6 +87,7 @@
       <xsl:text>() {&#10;</xsl:text>
       <xsl:if test="$watched"><xsl:text>  watched = {};&#10;</xsl:text></xsl:if>
       <xsl:if test="$scenes/timers"><xsl:value-of select="concat('  startTimers(', $scene-one, ');&#10;')" /></xsl:if>
+      <xsl:for-each select="$tiled[@in]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="its-rows" /></xsl:for-each>
       <xsl:apply-templates select="($started | $begun | $begun-groups)[count(. | $scene-things) = count($scene-things)][not(ancestor-or-self::*/@only)]" mode="start-call" />
       <xsl:variable name="only" select="($started | $begun | $begun-groups)[ancestor-or-self::*/@only]" />
       <xsl:if test="$only"><xsl:value-of select="concat('  ', $scene-one, '.start', substring('?.', 1, 2 * boolean($scenes[not(@name = $only/ancestor-or-self::*/@only)])), '();&#10;')" /></xsl:if>

@@ -12,7 +12,8 @@
          <position><x><centered><on-tile axis="x" /></centered></x>...
 
      A group of groups that have nothing of their own but a letter says so:
-     letters="yes". A map of <cells />, which things step about in, is left as it is. What starts
+     letters="yes". In a scene, where another has other rows, how many is not said:
+     copies="any", made again from the rows of the scene that is entered. A map of <cells />, which things step about in, is left as it is. What starts
      the map again starts what was in it.
 
      Mode "laid", before the scenes are put together (prepare.xsl). -->
@@ -23,7 +24,7 @@
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="laid" /></xsl:copy>
   </xsl:template>
 
-  <xsl:template match="state/objects/map[row and not(cells)]" mode="laid">
+  <xsl:template match="state/objects/map[row and not(cells)] | scene/objects/map[row and not(cells)]" mode="laid">
     <map><xsl:copy-of select="@* | *[not(self::group or self::object)]" /></map>
     <xsl:apply-templates select="group | object" mode="laid" />
   </xsl:template>
@@ -34,7 +35,10 @@
     <xsl:copy>
       <xsl:copy-of select="@name | @class" />
       <xsl:if test="self::group">
-        <xsl:attribute name="many"><xsl:value-of select="string-length($rows) - string-length(translate($rows, @char, ''))" /></xsl:attribute>
+        <xsl:choose>
+          <xsl:when test="ancestor::scene"><xsl:attribute name="copies">any</xsl:attribute></xsl:when>
+          <xsl:otherwise><xsl:attribute name="many"><xsl:value-of select="string-length($rows) - string-length(translate($rows, @char, ''))" /></xsl:attribute></xsl:otherwise>
+        </xsl:choose>
         <xsl:attribute name="map"><xsl:value-of select="$map/@name" /></xsl:attribute>
         <xsl:copy-of select="@char" />
       </xsl:if>

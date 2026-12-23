@@ -172,10 +172,15 @@
     </xsl:if>
   </xsl:template>
 
+  <!-- What stands beside words, by how wide or high those are, goes with them. -->
+  <xsl:variable name="beside-words" select="$objects[count((self::object | parent::group) | $moving) != count($moving)][position//*[not(*)][substring-before(normalize-space(.), '.width') = //object[sprite/text]/@name or substring-before(normalize-space(.), '.height') = //object[sprite/text]/@name]]
+      [not(position//*[not(*)][normalize-space(.) = concat(ancestor::object/@name, '.width') or normalize-space(.) = concat(ancestor::object/@name, '.height')])]" />
+
   <!-- Those placed by the size of their words. -->
   <xsl:variable name="placed-by-size" select="($objects[sprite/text or parent::group/sprite/text])[
       (position | parent::group/position)//*[self::centered or self::right or self::bottom][parent::x or parent::y][not(ancestor::window)]
-      or (position | parent::group/position)//*[not(*)][normalize-space(.) = concat(../ancestor::object/@name, '.width') or normalize-space(.) = concat(../ancestor::object/@name, '.height')]]" />
+      or (position | parent::group/position)//*[not(*)][normalize-space(.) = concat(../ancestor::object/@name, '.width') or normalize-space(.) = concat(../ancestor::object/@name, '.height')]]
+      | $objects[self::object][sprite/text][concat(@name, '.width') = $beside-words/position//*[not(*)]/text() or concat(@name, '.height') = $beside-words/position//*[not(*)]/text()]" />
 
   <xsl:template match="object | member" mode="place-function">
     <xsl:param name="indent" />
@@ -184,7 +189,11 @@
     <xsl:apply-templates select="." mode="where"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
     <xsl:value-of select="concat(';&#10;', $indent, '  ', $it, '.y = ')" />
     <xsl:apply-templates select="." mode="where"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
-    <xsl:value-of select="concat(';&#10;', $indent, '},&#10;')" />
+    <xsl:text>;&#10;</xsl:text>
+    <xsl:for-each select="$beside-words[position//*[not(*)][normalize-space(.) = concat(current()/@name, '.width') or normalize-space(.) = concat(current()/@name, '.height')]]">
+      <xsl:value-of select="concat($indent, '  ')" /><xsl:apply-templates select="." mode="start-name" /><xsl:text>();&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:value-of select="concat($indent, '},&#10;')" />
   </xsl:template>
 
   <xsl:template name="writing">

@@ -27,7 +27,8 @@
      - A group that is another in each is a group of groups, one a scene, named
        as the scene is (moths: wave1-moths, wave2-moths; each only="wave1"), and
        what a scene does not have waits in it.
-     - Scenes that are gone back to, each as it was left, are rooms: <scenes
+     - Scenes that are gone back to, each as it was left (no <reset way=> before
+       the <enter way=>), are rooms: <scenes
        rooms="yes">. A thing in several is one thing only when nothing in play changes
        it, and each says what it has: <has object="lamp" />.
        Members of one name in several rooms have the room's before it.
@@ -65,7 +66,8 @@
   <xsl:template match="state[scenes]" mode="together">
     <xsl:variable name="game" select="/" />
     <xsl:variable name="as-said"><xsl:apply-templates select="scenes/scene" mode="as-said" /></xsl:variable>
-    <xsl:variable name="rooms" select="boolean(scenes/scene/ways/way[@name = (../..//enter | ../../../..//enter[not(ancestor::scene)])/@way][not(@scene = (../.. | ../../following-sibling::scene)/@name)] | scenes/scene//enter[@scene][not(@scene = ancestor::scene/following-sibling::scene/@name | ancestor::scene/@name)])" />
+    <xsl:variable name="as-left" select="scenes/scene//enter | ..//enter[not(ancestor::scene)]" />
+    <xsl:variable name="rooms" select="$as-left[not(preceding-sibling::*[1][self::reset]/@way = @way)] and boolean(scenes/scene/ways/way[@name = (../..//enter | ../../../..//enter[not(ancestor::scene)])/@way][not(@scene = (../.. | ../../following-sibling::scene)/@name)] | scenes/scene//enter[@scene][not(@scene = ancestor::scene/following-sibling::scene/@name | ancestor::scene/@name)])" />
     <xsl:variable name="numbers"><xsl:apply-templates select="exsl:node-set($as-said)/scene[not($rooms)]/objects/*[not(@name = ../../preceding-sibling::scene/objects/*/@name)]" mode="numbers-apart" /></xsl:variable>
     <xsl:variable name="made"><xsl:apply-templates select="exsl:node-set($as-said)/scene" mode="numbered"><xsl:with-param name="numbers" select="exsl:node-set($numbers)/number" /></xsl:apply-templates></xsl:variable>
     <xsl:variable name="scenes" select="exsl:node-set($made)/scene" />
@@ -104,14 +106,19 @@
               <xsl:variable name="shared"><xsl:call-template name="rules-alike"><xsl:with-param name="things" select="$all" /></xsl:call-template></xsl:variable>
               <xsl:if test="$shared &gt; 0 and not($all/collisions/*[not(self::collision)])"><collisions><xsl:copy-of select="collisions/collision[position() &lt;= $shared]" /></collisions></xsl:if>
               <xsl:variable name="rest" select="$shared * not($all/collisions/*[not(self::collision)])" />
+              <!-- and so is what all of them can be told -->
+              <xsl:variable name="actions-alike"><xsl:if test="count($all/actions) = count($all)"><xsl:call-template name="alike"><xsl:with-param name="things" select="$all/actions" /></xsl:call-template></xsl:if></xsl:variable>
+              <xsl:if test="$actions-alike = 'true'"><xsl:copy-of select="actions" /></xsl:if>
               <xsl:for-each select="$all">
                 <group name="{ancestor::scene/@name}-{@name}" only="{ancestor::scene/@name}">
-                  <xsl:copy-of select="@*[name() != 'name' and not(name() = 'class' and $class)] | *[not(self::collisions or self::member)]" />
+                  <xsl:copy-of select="@*[name() != 'name' and not(name() = 'class' and $class)] | *[not(self::collisions or self::member or self::actions and $actions-alike = 'true')]" />
                   <xsl:variable name="scene" select="ancestor::scene/@name" />
                   <xsl:for-each select="member">
                     <xsl:copy>
-                      <xsl:copy-of select="@*" />
-                      <xsl:if test="@name = $all[count(. | current()/..) = 2]/member/@name"><xsl:attribute name="name"><xsl:value-of select="concat($scene, '-', @name)" /></xsl:attribute></xsl:if>
+                      <!-- a name it was only taken by from a piece says nothing more -->
+                      <xsl:variable name="asked" select="$game//@object[. = current()/@name] | $game//@variable[starts-with(., concat(current()/@name, '.'))] | $game//text()[starts-with(normalize-space(.), concat(current()/@name, '.'))] | current()[not(../member[3]) or ../member/*[not(self::position or self::velocity)]]" />
+                      <xsl:copy-of select="@*[name() != 'name' or $asked]" />
+                      <xsl:if test="$asked and @name = $all[count(. | current()/..) = 2]/member/@name"><xsl:attribute name="name"><xsl:value-of select="concat($scene, '-', @name)" /></xsl:attribute></xsl:if>
                       <xsl:copy-of select="node()" />
                     </xsl:copy>
                   </xsl:for-each>

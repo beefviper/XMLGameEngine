@@ -114,7 +114,7 @@
 
   <xsl:template name="driving">
     <xsl:if test="$driven"><xsl:call-template name="drives" /></xsl:if>
-    <xsl:if test="$driven or $facing-ahead">
+    <xsl:if test="$driven">
       <xsl:text>
 function anyDown(...some) {
   return some.some(key => held.has(key));
