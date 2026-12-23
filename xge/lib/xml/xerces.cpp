@@ -184,11 +184,6 @@ namespace xge
 
 		const std::string named = xmlChToStr(resource->getSystemId());
 		const std::filesystem::path found = findSchema(gameFile, named);
-		if (isInPackage(found))
-		{
-			packedSchema = wholeFile(found).value_or(std::string{});
-			return fromMemory(packedSchema, found.string());
-		}
 		if (!isInPackage(gameFile) && found == std::filesystem::path(gameFile).parent_path() / named)
 		{
 			return nullptr;

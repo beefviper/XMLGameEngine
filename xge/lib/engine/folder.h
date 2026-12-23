@@ -58,8 +58,7 @@ namespace xge
 	// xgedef.xsd, the working directory's (the games folder). A game
 	// names ../xgedef.xsd: the schema sits in the games folder, in the
 	// repository and in output/<config> alike (assets.cmake).
-	// The path as named when it is found nowhere. A packed game is checked
-	// against the games folder's, the engine's own, and against the one in its
-	// package only when there is none.
+	// The path as named when it is found nowhere. A packed game holds
+	// no schema: it is always checked against the games folder's.
 	std::filesystem::path findSchema(const std::filesystem::path& gameFile, const std::string& schemaLocation);
 }

@@ -13,6 +13,7 @@
 #include "generate.h"
 #include "help_menu.h"
 #include "engine/package.h"
+#include "load/pack.h"
 #include "load/xml.h"
 
 #include <QAction>
@@ -201,6 +202,7 @@ namespace xge
 		redoAction = editMenu->addAction(tr("&Redo"), this, [this] { inspector->file().redo(); });
 		redoAction->setShortcuts({ QKeySequence(Qt::CTRL | Qt::Key_Y), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Z) });
 		connect(&inspector->file(), &FileTree::stateChanged, this, &MainWindow::updateEditActions);
+		connect(&inspector->file(), &FileTree::unpackAsked, this, &MainWindow::unpackGame);
 		updateEditActions();
 
 		auto* viewMenu = menuBar()->addMenu(tr("&View"));
@@ -645,6 +647,21 @@ namespace xge
 		else { QMessageBox::warning(this, tr("Save State"), session->error()); }
 	}
 
+	void MainWindow::unpackGame()
+	{
+		QString game;
+		try
+		{
+			game = QString::fromStdString(xge::unpackGame(session->file().toStdString()));
+		}
+		catch (const std::exception& e)
+		{
+			QMessageBox::warning(this, tr("Unpack"), QString::fromStdString(e.what()));
+			return;
+		}
+		if (openGame(game)) { statusBar()->showMessage(tr("Unpacked into %1").arg(QDir::toNativeSeparators(QFileInfo(game).absolutePath())), 10000); }
+	}
+
 	void MainWindow::generateProgram()
 	{
 		if (!canGenerate())
@@ -655,7 +672,7 @@ namespace xge
 		}
 		if (isPackage(session->file().toStdString()))
 		{
-			QMessageBox::information(this, tr("Generate Program"), tr("A packed game is only played. Unzip it and open the .xml in it to write it out."));
+			QMessageBox::information(this, tr("Generate Program"), tr("A packed game is only played. Unpack it first, with the button on its File tab."));
 			return;
 		}
 		if (generateTargets().empty())

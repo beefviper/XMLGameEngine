@@ -160,10 +160,7 @@ namespace xge
 
 		const std::filesystem::path folder = gameFile.parent_path();
 		const std::filesystem::path engines{ "xgedef.xsd" };   // in the working directory, the games folder
-		if (isInPackage(gameFile))
-		{
-			return isFile(engines) ? engines : folder / std::filesystem::path(schemaLocation).filename();
-		}
+		if (isInPackage(gameFile)) { return engines; }
 
 		const std::filesystem::path named = folder / schemaLocation;
 		if (isFile(named))

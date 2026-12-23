@@ -19,6 +19,7 @@
 #include <vector>
 
 class QLabel;
+class QPushButton;
 class QTreeWidget;
 class QPoint;
 class QTreeWidgetItem;
@@ -48,8 +49,6 @@ namespace xge
 		const std::string& text() const noexcept { return written.text(); }
 
 		// Whether the text differs from the file as last read or saved.
-		// Whether the file is a package: shown, and not to be edited.
-		bool isPacked() const noexcept { return packed; }
 		bool isUnsaved() const noexcept { return history.size() > 0 && at != savedAt; }
 		bool canUndo() const noexcept { return at > 0; }
 		bool canRedo() const noexcept { return at + 1 < history.size(); }
@@ -68,15 +67,18 @@ namespace xge
 		void edited();
 		// Unsaved, undo or redo may have changed.
 		void stateChanged();
+		// The button under a packed game was pressed.
+		void unpackAsked();
 
 	private:
 		QLabel* message;
+		QPushButton* unpackButton;
 		QTreeWidget* tree;
 		XmlText written;
 		SchemaGuide guide;
 		bool guided = false;
 		QString openFile;
-		bool packed = false;
+		bool packed = false;   // the file is a package: shown, and not to be edited
 
 		// Every text the file has had since it was read, and where in that
 		// list it is now and was last saved.
