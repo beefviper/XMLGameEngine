@@ -1,0 +1,134 @@
+<!-- geese.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!--
+  Geese: the words of Night Wings put together another way. A pond boat, moved
+  up and down by the keys, throws bread across at geese, its flag always on it.
+  In the morning they swim up and down by the far side, and one that has had
+  its bread leaves three goslings, which come at the boat; in the evening there
+  are two rows of them, asleep until the first piece wakes them, and a swan. A
+  goose at the boat, but for its bow and its stern, sinks it for a while.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+  <window name="Geese">
+    <width>400</width>
+    <height>300</height>
+  </window>
+  <variables>
+    <variable name="rowing">120</variable>
+  </variables>
+  <objects>
+    <object name="crumb" class="bread">
+      <sprite><rectangle><width>6</width><height>4</height><color>white</color></rectangle></sprite>
+      <position><x>0</x><y update="live"><add><value>boat.y</value><value>8</value></add></y></position>
+      <velocity><x>300</x></velocity>
+      <most>1</most>
+      <collisions>
+        <collision edge="all"><despawn /></collision>
+        <collision class="goose"><despawn /></collision>
+      </collisions>
+    </object>
+    <object name="gosling" class="goose">
+      <sprite><rectangle><width>6</width><height>6</height><color>yellow</color></rectangle></sprite>
+      <velocity><x>-90</x><y><random><min>-30</min><max>30</max></random></y></velocity>
+      <most>5</most>
+      <collisions>
+        <collision edge="vertical"><bounce /></collision>
+        <collision edge="left"><despawn /></collision>
+        <collision class="bread"><despawn /></collision>
+      </collisions>
+    </object>
+    <object name="splash">
+      <sprite name="a"><bitmap><row>**</row><row>**</row><scale>10</scale><color>cyan</color></bitmap></sprite>
+      <sprite name="b"><bitmap><row>*.</row><row>.*</row><scale>10</scale><color>cyan</color></bitmap></sprite>
+      <animation><seconds>0.5</seconds><once /><frame sprite="a" /><frame sprite="b" /><then><reveal object="boat" /><despawn /></then></animation>
+      <most>1</most>
+    </object>
+  </objects>
+  <states>
+    <state name="pond">
+      <objects>
+        <object name="tally"><variables><variable name="fed">0</variable></variables></object>
+        <object name="boat">
+          <sprite><rectangle><width>12</width><height>20</height><color>brown</color></rectangle></sprite>
+          <position><x>20</x><y>140</y></position>
+          <collisions>
+            <hitbox><vertical>6</vertical><right>2</right></hitbox>
+            <collision edge="vertical"><stick /></collision>
+            <collision class="goose"><trigger action="sink" /></collision>
+          </collisions>
+          <actions>
+            <action name="up"><move direction="up">rowing</move></action>
+            <action name="down"><move direction="down">rowing</move></action>
+            <action name="throw"><fire object="crumb" /></action>
+            <action name="sink"><die /><spawn object="splash" /></action>
+          </actions>
+        </object>
+        <object name="flag">
+          <sprite><rectangle><width>4</width><height>4</height><color>red</color></rectangle></sprite>
+          <position><x update="live"><add><value>boat.x</value><value>4</value></add></x><y update="live"><subtract><value>boat.y</value><value>4</value></subtract></y></position>
+        </object>
+      </objects>
+      <scenes>
+        <scene name="morning">
+          <variables><variable name="pace">50</variable></variables>
+          <objects>
+            <group name="geese" class="goose">
+              <sprite><rectangle><width>16</width><height>12</height><color>grey</color></rectangle></sprite>
+              <position><x>340</x></position>
+              <velocity><y>pace</y></velocity>
+              <collisions>
+                <collision edge="vertical"><bounce /></collision>
+                <collision object="crumb">
+                  <inc variable="tally.fed" />
+                  <spawn object="gosling"><count>3</count></spawn>
+                  <die />
+                </collision>
+              </collisions>
+              <timers><timer><every><random><min>1</min><max>2</max></random></every><reverse /></timer></timers>
+              <member><position><y>40</y></position></member>
+              <member><position><x>360</x><y>130</y></position><velocity><y><negate><value>pace</value></negate></y></velocity></member>
+              <member><position><y>220</y></position></member>
+            </group>
+          </objects>
+          <conditions><condition class="goose"><remaining>0</remaining><enter scene="evening" /></condition></conditions>
+        </scene>
+        <scene name="evening">
+          <variables><variable name="pace">80</variable></variables>
+          <objects>
+            <group name="geese" class="goose">
+              <columns>2</columns><rows>3</rows>
+              <padding><x>10</x><y>40</y></padding>
+              <sprite name="asleep"><rectangle><width>16</width><height>12</height><color>darkgrey</color></rectangle></sprite>
+              <sprite name="awake"><rectangle><width>16</width><height>12</height><color>grey</color></rectangle></sprite>
+              <position><x>330</x><y>60</y></position>
+              <collisions>
+                <collision edge="vertical"><bounce /></collision>
+                <collision class="bread">
+                  <collision sprite="asleep"><become sprite="awake" /></collision>
+                  <collision sprite="awake"><inc variable="tally.fed" /><die /></collision>
+                </collision>
+              </collisions>
+            </group>
+            <object name="swan">
+              <sprite><rectangle><width>30</width><height>20</height><color>white</color></rectangle></sprite>
+              <position><x>280</x><y>20</y></position>
+              <velocity><y>pace</y></velocity>
+              <collisions><hitbox><all>5</all></hitbox><collision edge="vertical"><bounce /></collision><collision object="crumb"><inc variable="tally.fed">10</inc></collision></collisions>
+            </object>
+          </objects>
+          <conditions><condition object="geese"><remaining>0</remaining><reset /></condition></conditions>
+        </scene>
+      </scenes>
+      <inputs>
+        <input><button>w</button><trigger object="boat" action="up" /></input>
+        <input><button>s</button><trigger object="boat" action="down" /></input>
+        <input><button>space</button><trigger object="boat" action="throw" /></input>
+        <input><button>r</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+</game>

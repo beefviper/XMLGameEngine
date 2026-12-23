@@ -40,7 +40,7 @@
       <xsl:otherwise>the top of the thing</xsl:otherwise>
     </xsl:choose>
     <xsl:text>.</xsl:text>
-    <xsl:choose><xsl:when test="$aimed"><xsl:text>&#10;// </xsl:text></xsl:when><xsl:otherwise><xsl:text> </xsl:text></xsl:otherwise></xsl:choose>
+    <xsl:choose><xsl:when test="$aimed or ($shooters[facing] and $shooters[not(facing)])"><xsl:text>&#10;// </xsl:text></xsl:when><xsl:otherwise><xsl:text> </xsl:text></xsl:otherwise></xsl:choose>
     <xsl:text>None may be left to send.
 function fire(shot, thing) {
   if (!shot) return</xsl:text><xsl:value-of select="$says" /><xsl:text>;

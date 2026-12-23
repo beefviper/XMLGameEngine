@@ -14,7 +14,7 @@
   <xsl:template match="state/timers | scene/timers | object/timers | group/timers | timers/timer | timer/after | timer/every" mode="knows" />
   <xsl:template match="state/timers/timer/@name | scene/timers/timer/@name" mode="knows" />
   <xsl:template match="timer/every[number(.) &lt;= 0]" mode="knows" priority="2">of no time</xsl:template>
-  <xsl:template match="map/*/timers | group[columns or member]/timers" mode="knows" priority="4">of each of several</xsl:template>
+  <xsl:template match="map/*/timers" mode="knows" priority="4">of each of several</xsl:template>
 
   <xsl:variable name="timed" select="$kinds[timers]" />
   <!-- Whether time does something to the things themselves. -->

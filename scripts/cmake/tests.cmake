@@ -386,6 +386,7 @@ set(web_js_games
 	games/descriptions/crates
 	games/descriptions/cueball
 	games/descriptions/embers
+	games/descriptions/nightwings
 	games/descriptions/skyshield
 	games/descriptions/snake
 	games/descriptions/volley
@@ -393,6 +394,7 @@ set(web_js_games
 	xge/tests/written/cells
 	xge/tests/written/crossways
 	xge/tests/written/drift
+	xge/tests/written/geese
 	xge/tests/written/hose
 	xge/tests/written/hounds
 	xge/tests/written/marbles

@@ -43,6 +43,7 @@
   <xsl:include href="seats.xsl" />
   <xsl:include href="sounds.xsl" />
   <xsl:include href="states.xsl" />
+  <xsl:include href="live.xsl" />
   <xsl:include href="tethers.xsl" />
   <xsl:include href="text.xsl" />
   <xsl:include href="timers.xsl" />

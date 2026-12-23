@@ -208,6 +208,20 @@ TEST_CASE("a moth of the second wave splits in two mothlings, which score when s
 	CHECK(play.wave() == "playing.wave3");
 }
 
+TEST_CASE("the second wave goes on when its last moth splits", "[nightwings]")
+{
+	Play play("descriptions/nightwings.xml");
+	play.tap(KeyCode::Num1);
+	clearWave(play, "wave1");
+	REQUIRE(play.wave() == "playing.wave2");
+
+	play.object("playing.wave2.moths.1").velocity = { 0.0f, 0.0f };
+	for (const char* name : { "playing.wave2.moths.2", "playing.wave2.moths.3", "playing.wave2.moths.4" }) { play.object(name).isVisible = false; play.object(name).collisionsOn = false; }
+	shoot(play, "playing.wave2.moths.1");
+	CHECK(play.wave() == "playing.wave2");
+	CHECK(play.alive("wave2") == 2);
+}
+
 TEST_CASE("a hawk moth of the third wave takes two shots", "[nightwings]")
 {
 	Play play("descriptions/nightwings.xml");

@@ -59,6 +59,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="timers" />
     <xsl:if test="$moving"><xsl:call-template name="moving" /></xsl:if>
     <xsl:call-template name="gathering" />
+    <xsl:call-template name="follow-all" />
     <xsl:call-template name="dragging" />
     <xsl:call-template name="demo" />
     <xsl:text>
@@ -90,6 +91,7 @@ function </xsl:text>
 </xsl:text></xsl:when>
       <xsl:when test="$moving"><xsl:text>  moveAll(seconds);&#10;</xsl:text></xsl:when>
     </xsl:choose>
+    <xsl:if test="$live"><xsl:text>  followAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$states/conditions or $scenes/conditions"><xsl:text>  current().conditions?.();&#10;</xsl:text></xsl:if>
     <xsl:if test="//play and $sounds/pan/follow"><xsl:text>  panSounds();&#10;</xsl:text></xsl:if>
     <xsl:text>}

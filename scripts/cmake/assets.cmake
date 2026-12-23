@@ -133,6 +133,7 @@ set(data_generators
 	"games/generators/web-js/seats.xsl"
 	"games/generators/web-js/sounds.xsl"
 	"games/generators/web-js/states.xsl"
+	"games/generators/web-js/live.xsl"
 	"games/generators/web-js/tethers.xsl"
 	"games/generators/web-js/text.xsl"
 	"games/generators/web-js/timers.xsl"

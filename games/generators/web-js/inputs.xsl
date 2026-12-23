@@ -83,12 +83,27 @@
     <xsl:value-of select="concat('(', $it, ');')" />
   </xsl:template>
 
-  <!-- <trigger>: the action's function, given the object, or each of a group. -->
+  <!-- <trigger>: the action's function, given the object, or each of a group. One
+       that is out of play does nothing. -->
+  <xsl:template match="trigger" mode="may-be-out">
+    <xsl:param name="object" select="//objects//*[self::object or self::member or self::group][@name = current()/@object]" />
+    <xsl:value-of select="boolean($object/descendant-or-self::*[count((. | parent::group) | $dying) = count($dying) or count(. | $dying) = count($dying)])" />
+  </xsl:template>
   <xsl:template match="trigger" mode="do">
     <xsl:param name="object" select="//objects//*[self::object or self::member or self::group][@name = current()/@object]" />
+    <xsl:param name="asked" select="false()" />
+    <xsl:variable name="may-be-out"><xsl:apply-templates select="." mode="may-be-out"><xsl:with-param name="object" select="$object" /></xsl:apply-templates></xsl:variable>
     <xsl:variable name="one"><xsl:apply-templates select="$object[self::group]" mode="one" /></xsl:variable>
     <xsl:if test="$object[self::group]">
       <xsl:value-of select="concat('for (const ', $one, ' of ')" /><xsl:apply-templates select="$object" mode="called" /><xsl:text>) </xsl:text>
+    </xsl:if>
+    <xsl:if test="$may-be-out = 'true' and not($asked) and not(parent::input and count(. | $held) = count($held))">
+      <xsl:text>if (</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$one != ''"><xsl:value-of select="$one" /></xsl:when>
+        <xsl:otherwise><xsl:apply-templates select="$object" mode="called" /></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>.visible) </xsl:text>
     </xsl:if>
     <xsl:apply-templates select="$object/ancestor-or-self::*[self::object or self::group][1]" mode="function-name"><xsl:with-param name="does" select="@action" /></xsl:apply-templates>
     <xsl:text>(</xsl:text>
@@ -129,6 +144,7 @@
         <xsl:when test="contains($moving, ',')"><xsl:value-of select="concat('[', $moving, '].includes(key)')" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="concat('key === ', $moving)" /></xsl:otherwise>
       </xsl:choose>
+      <xsl:if test="count((. | parent::group) | $dying) = count($dying) or count(. | $dying) = count($dying)"> &amp;&amp; <xsl:apply-templates select="." mode="called" />.visible</xsl:if>
       <xsl:text>) {&#10;    </xsl:text>
       <xsl:apply-templates select="." mode="called" /><xsl:value-of select="concat('.', $speed, ' = 0;&#10;')" />
       <xsl:for-each select="$triggers">
@@ -156,13 +172,20 @@
   <xsl:template match="input" mode="press">
     <xsl:variable name="does" select="*[count(. | $pressed) = count($pressed)]" />
     <xsl:if test="$does">
-      <xsl:text>  if (</xsl:text>
+      <!-- key === 'Space' && player.visible -->
+      <xsl:variable name="object" select="//objects//*[self::object or self::member][not($does[2])][@name = $does[self::trigger]/@object]" />
+      <xsl:variable name="out"><xsl:if test="$object"><xsl:apply-templates select="$does" mode="may-be-out" /></xsl:if></xsl:variable>
+      <xsl:variable name="several" select="$out = 'true' and count(@button | button) &gt; 1" />
+      <xsl:text>  if (</xsl:text><xsl:if test="$several">(</xsl:if>
       <xsl:for-each select="@button | button">
         <xsl:if test="position() &gt; 1"> || </xsl:if>
         <xsl:text>key === '</xsl:text><xsl:apply-templates select="." mode="key-code" /><xsl:text>'</xsl:text>
       </xsl:for-each>
+      <xsl:if test="$several">)</xsl:if>
+      <xsl:if test="$out = 'true'"> &amp;&amp; <xsl:apply-templates select="$object" mode="called" />.visible</xsl:if>
       <xsl:text>) </xsl:text>
       <xsl:choose>
+        <xsl:when test="$out = 'true'"><xsl:apply-templates select="$does" mode="do"><xsl:with-param name="asked" select="true()" /></xsl:apply-templates></xsl:when>
         <xsl:when test="$does[2]">
           <xsl:text>{&#10;</xsl:text>
           <xsl:for-each select="$does"><xsl:text>    </xsl:text><xsl:apply-templates select="." mode="do" /><xsl:text>&#10;</xsl:text></xsl:for-each>
