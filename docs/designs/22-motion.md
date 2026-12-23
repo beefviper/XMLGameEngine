@@ -14,7 +14,7 @@
 |---|---|
 | `bounce`, `stick`, `die`, `reset`, `inc` | Volley, Brickbat, Prism Fall |
 | `dec`, `atmost`, `hop`, `wrap`, `ride`, `unless` | Lily Run |
-| `<line>`, `pixel`, `<acceleration>`, `<accelerate burn>`, `<stop />`, a condition on `speed` | Touchdown |
+| `<line>`, `pixel`, `<acceleration>`, `<thrust burn>`, `<stop />`, a condition on `speed` | Touchdown |
 | `<heading>`, `<turn>`, `<thrust>`, `<drag>`, `<spawn>` with a `<count>`, amounts on `inc`/`dec` | Void Drift |
 | `<knock>`, `<mass>` | Cue Ball, Cellar Pests |
 | timers, `<facing>`, timed `<hop>`, `<reverse />`, looks, `<reveal>` | a read of every game for workarounds |
@@ -27,13 +27,13 @@
 ## Gravity and thrust
 
 - **Gravity is a property of the object** (`<acceleration>`), not a world setting: most games want some things to float.
-- **Thrust is a held verb that burns a variable:** `<thrust burn="fuel">` adds every frame while held and stops at 0; along the heading, or with `direction=` one way across the screen (once `<accelerate>`, a second word for the same push). Rejected: a plain rule on the key (needs "while held" and "until empty" spelled out).
+- **Thrust is a held verb that burns a variable:** `<thrust burn="fuel">` adds speed each second it is held and stops at 0; along the heading, or with `direction=` one way across the screen (once `<accelerate>`, a second word for the same push). Rejected: a plain rule on the key (needs "while held" and "until empty" spelled out).
 - `<stop />` clears velocity, acceleration and held thrust, so a landed pod stays landed.
 
 ## Headings
 
 - **Heading** is degrees clockwise from up. `<turn>` and `<thrust>` are held and need a heading. `<drag>` is the half-life of its speed, so thrust has a top speed ([time](29-time.md#units)).
-- **Pictures are turned by the engine**, not backends: four backends would change, and the pixel test needs the turned picture anyway ([pictures](30-pictures.md)).
+- **Pictures are turned by the engine**, not backends: every backend would change, and the pixel test needs the turned picture anyway ([pictures](30-pictures.md)).
 
 ## Steps and jumps
 
@@ -46,7 +46,7 @@
 ## Pulls and seeking
 
 - **`<pull>` and `<seek>` are properties, not verbs:** they act every frame, as acceleration does; a verb run by a timer would make a smooth pull a staircase.
-- `<seek>` turns the way of travel by at most so many degrees a frame, keeping speed, so a missile overshoots and comes round.
+- `<seek>` turns the way of travel by at most so many degrees a second, keeping speed, so a missile overshoots and comes round.
 - Open: a pull that falls off with distance (a Spacewar sun), a range (a magnet that draws things), a turret that seeks with no velocity.
 
 ## Height and shadows

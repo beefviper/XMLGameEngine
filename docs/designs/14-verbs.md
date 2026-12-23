@@ -17,8 +17,8 @@ One place for everything the engine knows about a verb.
 - **The work is the verb's file.** What one verb does is a function in its file, given the game: `bounceOff` and `bounceOffEdge` above `runBounce`, the spawn's placing, the hop's flight, the knock's trade of speed.
   - What several share stays shared: `rub` (bounce and knock) and the object helpers in `play/verbs.cpp`, the arithmetic in `play/geometry.cpp`, `hopObject` (a hop, and a hunt by hops) in `hop.cpp`, declared in `verb.h`.
   - `CommandExecutor` runs lists of commands and holds what they share: the trigger's flood guard and the held share of an `<inc>`.
-- **Printing is the verb's too.** `operator<<` for a `Command` asks its verb's `print`; a `WrittenCommand` prints its tag. Only the two kinds that are no verb's, a condition in a list (`CmdWhen`) and a command worked out as it runs (`CmdLive`), are printed in `game/command.cpp`. The tests of generated games compare these printouts, so the text is part of what a verb is.
-- **The `Cmd*` structs and the `Command` variant stay in `game/command.h`**: tests and the generator make them.
+- **Printing is the verb's too.** `operator<<` for a `Command` asks its verb's `print`; a `WrittenCommand` prints its tag. Only the two kinds that are no verb's, a condition in a list (`CmdWhen`) and a command worked out as it runs (`CmdLive`), are printed in `game/command.cpp`. Tests compare these printouts, so the text is part of what a verb is.
+- **The `Cmd*` structs and the `Command` variant stay in `game/command.h`**: tests make them.
 
 ## Choices
 
@@ -28,7 +28,7 @@ One place for everything the engine knows about a verb.
   - A test holds the list against the schema's groups of commands, so a forgotten line fails.
 - **Places as the engine has them, narrower than the schema's.** The schema sorts commands into groups and each place takes some groups; the engine also knows that a `<wrap />` does nothing against another object. Each form names its places from the same groups (`places::changes`, `places::self`...), and the test checks that no verb goes where the schema would refuse it.
 - **A condition in an action is not a verb.** It is the list's own flow, run and checked by the code that walks the list.
-- **Compiled as one.** Seventy-five small files each including the game's headers would more than double the build time, so CMake compiles the folder as one unit (`UNITY_GROUP`). Hence a verb's functions are named for it (`makeBounce`, `runBounce`), not hidden in an unnamed namespace where two files' would collide.
+- **Compiled as one.** Eighty small files each including the game's headers would more than double the build time, so CMake compiles the folder as one unit (`UNITY_GROUP`). Hence a verb's functions are named for it (`makeBounce`, `runBounce`), not hidden in an unnamed namespace where two files' would collide.
 - **Its own data.** `WrittenCommand` was one struct of about fifty fields shared by all, each meaning something different per verb (`amount` was a bounce's share, a hop's distance and a spawn's count). Now it holds the verb, its line, the names every command may have (`object`, `direction`, `into`...) and `own`, a `std::variant` of the verb's own data as written (`WrittenBounce`, `WrittenHop`, `WrittenSpawn`... beside `WrittenValue` in `game/command.h`). Each part is named for what it is there and is a `std::optional` when it may be left out; each struct lists its numbers for `WrittenCommand::forEachValue`, the one walk renames and live numbers go by.
   - Two verbs share one struct where they read alike: a hunt by hops reads a `WrittenHop`, a `<distribute>` a `WrittenSend`. A verb with nothing to work out keeps what it read as made (the cells of a `<trigger>` or a `<count>` are a `CellPlace`).
   - `WrittenCommand` went from 3,328 to 2,496 bytes; a spawn's eleven numbers are most of it. It is load-time data only.

@@ -38,9 +38,9 @@
 - **A game that mocks bad play:** doing badly earns power-ups with sarcastic messages, doing well takes things away (dynamic difficulty made visible); needs conditions that read performance and change stats. **Unwinnable starts:** guarantee a solvable setup or flag one that is not.
 - **Combat resolution styles** (candidates for a battle verb): pairwise (matched one to one, the weaker dies), aggregate/attrition (each side loses a share by strength ratio; the stronger loses less but never nothing), dominance (the stronger wins with near-zero loss). RPG variants: using the target's stat against it, damage as a fraction of max health, reflecting a share of damage.
 - **Placement and packing:** large bases on a grid; with a one-cell gap a destroyed base leaves a hole that fits one enemy base, with two cells it fits four. Footprint and spacing are game parameters worth exposing; failure modes depend non-linearly on spacing.
-- **Balance math, as value helpers:** clamp, saturate (0 to 1), floor/ceiling, hard cap, diminishing returns, smooth steps, switching a term off by multiplying with a comparison result ([values-and-names](04-values-and-names.md)).
+- **Balance math, as value helpers:** saturate (0 to 1), diminishing returns, smooth steps, switching a term off by multiplying with a comparison result ([values-and-names](04-values-and-names.md)).
 - Observations: a successful game's new mechanics become a genre named after it; simulators keep adding fidelity (a physics layer may be asked to model a machine); some games hide a very different game under a simple opening (how much of a game should one XML file hold).
-- Candidate next games: a step on from Swarm Dive (curved paths, a capture beam, a formation that breathes), a game that needs a real jump (a climbing platformer).
+- Candidate next games: a step on from Swarm Dive (a capture beam, a formation that breathes).
 
 ## Smaller ideas
 

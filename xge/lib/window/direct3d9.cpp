@@ -125,7 +125,7 @@ namespace xge
 		if (!p.direct3d) { throw std::runtime_error("Direct3D 9 is not on this computer"); }
 
 		// A window's worth, swapped on the screen's refresh so a picture is
-		// never torn; the engine keeps the game's own pace (Engine::loop).
+		// never torn; the engine keeps the game's own pace (Engine::run).
 		p.present.Windowed = TRUE;
 		p.present.SwapEffect = D3DSWAPEFFECT_DISCARD;
 		p.present.BackBufferFormat = D3DFMT_UNKNOWN;   // the screen's own

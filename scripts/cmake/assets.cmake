@@ -6,8 +6,8 @@
 add_dependencies(xgelib xgedata)
 
 # The games are copied into output/<config> (output.cmake), next to the
-# programs, in the same folders as in the repository: games/descriptions/,
-# games/assets/ and games/generators/, and the schema, games/xgedef.xsd, which
+# programs, in the same folders as in the repository: games/descriptions/ and
+# games/assets/, and the schema, games/xgedef.xsd, which
 # a game names as ../xgedef.xsd (the engine also looks for it by its file name
 # in the folders above a game when it is not there: findSchema, engine/folder.h).
 # Each file is its own copy step, so a build copies only the files that

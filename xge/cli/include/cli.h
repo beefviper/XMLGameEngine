@@ -170,7 +170,7 @@ namespace xge
 	// not shown; warnings still go to std::cerr. Gives back how many failed.
 	int checkGames(const std::vector<std::string>& files, XmlBackend xml, std::ostream& out);
 
-	// --frames: loads the game file (with options.xml, from options.seed if
+	// --frames: loads the game file (with the library options.xml names, from options.seed if
 	// there is one, playing back options.keys if given), plays options.frames frames with a null window and no
 	// sound, writes options.dump and options.picture if asked, and writes one line to `out` saying how far it got. A game that
 	// will not load, or throws while it plays, is "Error: " and what it said.

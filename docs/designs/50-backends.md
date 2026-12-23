@@ -1,6 +1,6 @@
 # Backends and the library
 
-**Status:** Built: 4 XML, 4 window and 3 sound libraries plus a null window and silence; a library and two programs. Reference: [the engine](../reference/engine.md#backends).
+**Status:** Built: four XML libraries; windows by SFML, raylib, SDL2, OpenGL, Vulkan and Direct3D 9 to 12; three sound libraries; a null window and silence; a library and two programs. Reference: [the engine](../reference/engine.md#backends).
 
 ## Why backends
 
@@ -9,7 +9,7 @@ The prototype was hard-wired to Xerces and SFML. Each library sits behind an int
 **Backends are a feature (chosen by the author).** Wide support for libraries is part of what the project is, as an emulator front end supports many.
 
 - Dropping some to save upkeep was proposed and rejected.
-- Lower-level ones are wanted next (OpenGL, Vulkan and Direct3D 9, 10, 11 and 12 are there), and Xerces as the full validator with a lighter built-in one behind the other parsers is intended.
+- Lower-level ones were wanted beside the friendly ones (OpenGL, Vulkan, Direct3D 9 to 12), and Xerces as the full validator with a lighter built-in one behind the other parsers is intended.
 - A backend is cheap: with text and image files made by the engine, it only opens a window, shows bitmaps and reads keys, and a test opens every one built (`test_backends.cpp`). The next is added the way Direct3D 9 to 12 and Vulkan were, one small file at a time.
 
 ## XML: `XmlDocument` and `XmlNode`
@@ -29,18 +29,16 @@ The prototype was hard-wired to Xerces and SFML. Each library sits behind an int
 
 ## Window and sound
 
-- **`Window`** speaks only in engine terms (`Object`, `KeyCode`, `Color`): `init`, `pollEvents`, `controls`, `clear`, `prepare`, `draw`, `display`, `setTitle`. Every picture is made by the engine (`Object::drawnPicture`; plutovg reads fonts and image files and fills circles), so a window shows only bitmaps. Every library opens a window of its own and throws if it cannot start. What a window must do is a numbered contract in [the engine](../reference/engine.md#what-a-window-must-do).
+- **`Window`** speaks only in engine terms (`Object`, `KeyCode`, `Color`): `init`, `pollEvents`, `controls`, `clear`, `prepare`, `draw`, `display`, `setTitle`. Every picture is made by the engine (`Window::pictureOf`; plutovg reads fonts and image files and fills circles), so a window shows only bitmaps. Every library opens a window of its own and throws if it cannot start. What a window must do is a numbered contract in [the engine](../reference/engine.md#what-a-window-must-do).
 - **Text and shapes are drawn by the engine**, so they look and measure the same in every window and a window holds no font or drawing code ([text](32-text.md)). Circles had been filled four ways: SFML's polygon, Qt's smoothed ellipse, and a hard pixel test in SDL2 and OpenGL.
 - **A window measures nothing.** Every size is known when the game loads, so a window only turns finished bitmaps into textures and changes nothing on an object but `drawn.visualDirty`.
 - **`Audio`**: `load`, `play`, `loop`, `stop`, `stopAll`, `update` ([sound](33-sound.md)).
 - **Pace** is the engine's, not a library's: each library once kept time its own way (SFML's frame limit, raylib's target, a clock in the OpenGL window, only vsync in SDL2, which ran a game too fast on a fast screen).
-  - Now `Engine::loop` steps whole frames by the clock and every window waits for the refresh, so the picture never tears and the speed never depends on the screen.
-  - A variable time step was not taken: every number in a game counts frames, and play, demos and tests must come out the same on every machine.
-  - Drawing between two frames on a screen faster than the game is open.
+  - Now `Engine::run` moves the game by the time that passed ([time](29-time.md)), at most `<framerate>` times a second, and every window waits for the refresh, so the picture never tears and the speed never depends on the screen.
 - **Direct3D 11** (the author wants the low-level libraries too): one file, a Win32 window of its own, every object one textured rectangle drawn by two small shaders compiled when the window opens (no shader files to ship), pads from XInput. It resizes like the SFML window. Built only on Windows, where its SDK comes with Visual Studio; `BUILD_TESTING` turns it on there and nowhere else.
 - **Direct3D 9** (older machines): the same rectangles drawn by the fixed pipeline, already in the window's pixels, so no shaders and no compiler. Managed textures outlive a reset, so a resize or a lost device needs only `Reset`. The device is made with `FPU_PRESERVE`: without it Direct3D 9 drops the whole program's sums to single precision.
 - **One Win32 window** (`window/win32.cpp`) serves every Direct3D backend: its messages, keys, XInput pads, and where the game is fitted in it. A Direct3D backend adds only its drawing.
-- **Vulkan** opens its window with GLFW, not Win32, so it runs on Linux too and is built and tested there (Mesa's software driver under Xvfb, with the validation layer) before Windows sees it. No SDK: volk finds the driver's library at run time, Khronos's headers are fetched, and the two shaders are kept in the source as SPIR-V words, with their GLSL beside them. One frame in flight; a picture replaced while drawing is let go once that frame is done. 
+- **Vulkan** opens its window with GLFW, not Win32, so it runs on Linux too and is built and tested there (Mesa's software driver under Xvfb, with the validation layer) before Windows sees it. No SDK: volk finds the driver's library at run time, Khronos's headers are fetched, and the two shaders are kept in the source as SPIR-V words, with their GLSL beside them. One frame in flight; a picture replaced while drawing is let go once that frame is done.
 - **Direct3D 12** has Vulkan's shape on the shared Win32 window: one frame in flight behind a fence, pictures copied up through an upload buffer, each a slot in one shader-visible heap, the same rectangle drawn from four corners with no vertex buffer, and both samplers fixed in the root signature (a constant picks one). Its shaders are compiled when the window opens, as Direct3D 11's. A Debug build turns on the debug layer when Windows has it ("Graphics Tools"). It cannot be built off Windows, so it is written blind and tested by the author.
 - **Direct3D 10** (Windows Vista and 7 machines without 11): Direct3D 11's window line for line, since 11 grew out of 10. The device does the drawing itself (no device context), and the shaders compile for shader model 4. Written blind, like Direct3D 12.
 - **One test for every window:** opening each library for real, drawing known pictures and reading the pixels back (`capture()`), with a key pressed as a person would. Hidden from ordinary runs, since it opens windows; under Xvfb on Linux. Rejected: a fake of each library (it tests the fake).

@@ -10,17 +10,15 @@
 
 namespace xge
 {
-	// The one source of random numbers a game draws from, a <random> in the
-	// file or a generated game's draw alike, so the two draw the same numbers
-	// in the same order.
+	// The one source of random numbers a game draws from.
 
 	// Starts the numbers over: from the seed fixRandomSeed gave, or, with
 	// none, from a new one each time. A game calls it once as it loads.
 	void seedRandom();
 
 	// Every seedRandom() after this starts from `value`, the same way each
-	// time, so two copies of a game play alike (a test of a generated game
-	// against its file); nullopt goes back to a new start each time.
+	// time, so two copies of a game play alike (a demo and its recording);
+	// nullopt goes back to a new start each time.
 	void fixRandomSeed(std::optional<unsigned int> value) noexcept;
 
 	// The seed fixRandomSeed last gave, so a caller can put it back.

@@ -356,7 +356,7 @@ namespace xge
 		std::set<std::string> liveGameNames;
 
 		// The numbers every object has while the game runs (livePartNames:
-		// ball.x, ball.velocity.y, ...), bound into symbolTable as the variables
+		// ball.x, ball.velocity.y, ...), bound into calc as the variables
 		// are. Before a value is worked out while the game runs,
 		// Game writes them from where everything is (Game::evaluateNow).
 		// While loading they have no meaning yet, and a value that names one

@@ -2,7 +2,7 @@
 
 These files record **why**: what we looked for, what we looked at, what we chose, and what is still only an idea. Work still to do is in [the plan](../plan.md) only; a design file's Open section points there. How the engine works **today** is the [reference](../reference/); when the two disagree, the code and the reference win and the design file should be fixed.
 
-Status words: **Built** is in the code. **Decided** is chosen, not built. **Open** is undecided. **Idea** is floated, not adopted. Each file is one topic: scan the table and open only the one you need. What is next is in [the plan](../plan.md).
+Status words: **Built** is in the code. **Decided** is chosen, not built. **Open** is undecided. **Idea** is floated, not adopted. Each file is one topic: scan the table and open only the one you need.
 
 ## Language
 
@@ -11,7 +11,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [vision](01-vision.md) | What we want; declarative with triggers; the VGDL landscape; what version 1 is | Built; version 1 Decided |
 | [file-format](02-file-format.md) | Why XML; attributes name, content computes; commands in groups | Built |
 | [arithmetic](03-arithmetic.md) | Text arithmetic and operation tags | Built |
-| [values-and-names](04-values-and-names.md) | `<random>`, values read when used, evaluation order, variables, names | Built; anchors Idea |
+| [values-and-names](04-values-and-names.md) | `<random>`, values read when used, evaluation order, variables, names | Built |
 | [objects](05-objects.md) | What an object is, storage, layered values, lockstep | Built |
 | [groups](06-groups.md) | Groups, columns and rows, groups inside a group, maps, cells for grid puzzles | Built |
 | [states-and-conditions](07-states-and-conditions.md) | The stack, `from=`, conditions, keeps, best tables, turns, demos | Built |
@@ -21,8 +21,8 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [vocabulary-map](11-vocabulary-map.md) | How the words fit together, and what kinds are missing | Map |
 | [scenes](12-scenes.md) | Scenes inside a state, ways, what conditions count | Built |
 | [pieces](13-pieces.md) | Pieces (the top-level `<objects>`), `from=` and the one change rule | Built |
-| [verbs](14-verbs.md) | A file per verb, the list, and why it is written out | Built; reading open |
-| [lists](15-lists.md) | Sequences as holders: the bag of seven, Crumbs' schedule, `top.` variables, spawn by member | Built; remembered sequences planned |
+| [verbs](14-verbs.md) | A file per verb, the list, and why it is written out | Built |
+| [lists](15-lists.md) | Sequences as holders: the bag of seven, Crumbs' schedule, `top.` variables, spawn by member | Built |
 | [engine-structure](16-engine-structure.md) | Resources held once, parts as components, input/update/render, names | Built |
 | [object-parts](17-object-parts.md) | Every part of an object: size, how many objects use it, how each is held | Built |
 
@@ -30,15 +30,15 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 
 | File | Topic | Status |
 |---|---|---|
-| [computer-players](18-computer-players.md) | What every computer player decides and where: arcade steering, `<computer>` conditions, `<think>` | Inventory; words Open |
+| [computer-players](18-computer-players.md) | What every computer player decides and where: arcade steering, `<computer>` conditions, `<think>` | Built |
 | [claiming-area](19-claiming-area.md) | Claiming a field by drawing lines: on cells (Mowline), on true lines and polygons (Fenceline) | Built |
 | [collisions](20-collisions.md) | Detection, sweeps, pixels, riding and carrying, contacts, knocks, bounce by the normal | Built |
 | [collisions-open](21-collisions-open.md) | Weaknesses, response alternatives | Open |
 | [motion](22-motion.md) | The verb principle, gravity, thrust, headings, hops, pulls, altitude | Built |
 | [platforming](23-platforming.md) | Standing, jumping, ladders, arc and grip | Built; air control Idea |
-| [chase-and-paths](24-chase-and-paths.md) | Chasing, aiming, mazes, paths, computer players | Built; curves Idea |
+| [chase-and-paths](24-chase-and-paths.md) | Chasing, aiming, mazes, paths, computer players | Built |
 | [tables-and-tracks](25-tables-and-tracks.md) | Mini golf, artillery, pinball, racing | Built |
-| [board-games](26-board-games.md) | Moves, the picker, puts, `<think>` | Built; action lookahead Open |
+| [board-games](26-board-games.md) | Moves, the picker, puts, `<think>` | Built |
 | [cards](27-cards.md) | Decks, piles, hands, patterns, tricks, melds | Built; single cards Open |
 | [cell-puzzles](28-cell-puzzles.md) | Pushing, merging, counting around, undo, conditions in actions | Built |
 | [time](29-time.md) | Movement by time passed: a real step each frame, per-second units | Built |

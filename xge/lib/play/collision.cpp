@@ -245,7 +245,7 @@ namespace xge
 		// it (from that box's top left) touches with. One turning is turned
 		// about its pivot, which goes with the move, and is the picture
 		// showHeading would show then (at the nearest whole degree, kept by
-		// Turnable::turnedTo), so the sweep and the touch see one shape.
+		// Turnable::turned), so the sweep and the touch see one shape.
 		struct Posed
 		{
 			Box box;

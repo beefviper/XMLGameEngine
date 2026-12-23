@@ -487,7 +487,7 @@ namespace xge
 			about.compositeAlpha = (can.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR) != 0
 				? VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR : VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR;
 			// Waits for the screen's refresh, so a picture is never torn; the
-			// engine keeps the game's own pace (Engine::loop).
+			// engine keeps the game's own pace (Engine::run).
 			about.presentMode = VK_PRESENT_MODE_FIFO_KHR;
 			about.clipped = VK_TRUE;
 			about.oldSwapchain = swapchain;

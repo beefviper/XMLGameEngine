@@ -545,7 +545,7 @@ TEST_CASE("checkers.xml: the cursor follows the mouse, and a click picks up and 
 
 TEST_CASE("checkers.xml: the computer thinks on its own thread, as it does in a window, and answers the same way", "[checkers][think]")
 {
-	// Engine::loop thinks beside the game; frame by frame the tests think at
+	// Engine::run thinks beside the game; frame by frame the tests think at
 	// once. This plays the loop's way, so the thread is run (and, in a
 	// XGE_SANITIZE=thread build, checked).
 	Board board(true);

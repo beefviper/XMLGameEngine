@@ -126,7 +126,7 @@ target_link_libraries(xgelib PRIVATE lunasvg::lunasvg plutovg::plutovg)
 target_link_libraries(xgelib PRIVATE xge_dr_libs xge_stb)
 
 # TinyXML2, PugiXML and RapidXML XML backends - see xml/tinyxml2.h/
-# xml/pugixml.h/xml_rapidxml.h. Every game parses with one (chosen by whichever
+# xml/pugixml.h/xml/rapidxml.h. Every game parses with one (chosen by whichever
 # XmlBackend Game is constructed with - see xml/document.h), out of the ones
 # built.
 if (XGE_WITH_TINYXML2)

@@ -670,7 +670,7 @@ namespace xge
 		}
 
 		// <altitude>: what is in the air rises by its rise, which falls by its
-		// fall each frame; at the ground it stops there, sent back up with
+		// fall each second; at the ground it stops there, sent back up with
 		// its bounce's share of how fast it came down (none, once that is
 		// less than a frame's fall, frames never counted shorter than a
 		// sixtieth, so it comes to rest).

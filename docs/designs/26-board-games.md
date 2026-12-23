@@ -1,6 +1,6 @@
 # Board games
 
-**Status:** Built: Checkers with a computer, marks, put back and the mouse; Reversi, Four in a Row, Tic-Tac-Toe, Dots and Boxes; Backgammon, against the computer or for two. Open: other board games, lookahead for action games. Reference: [board games](../reference/boards.md), [thinking](../reference/states.md#thinking).
+**Status:** Built: Checkers with a computer, marks, put back and the mouse; Reversi, Four in a Row, Tic-Tac-Toe, Dots and Boxes; Backgammon; sliding pieces; hexagons, chains and leaps; boards of points and lines; a computer for each. Reference: [board games](../reference/boards.md), [thinking](../reference/states.md#thinking).
 
 ## What we looked for
 
@@ -68,7 +68,7 @@ Turn games on cells. Maps of cells already knew which piece is where; missing we
 - **The star** is a hexagon map whose unused tiles are `<gap>`s. Looked at: a mask map laid over the board, and leaving the cells and hiding them with pictures. A gap names a character, as pieces do, so the rows still draw the board, and every move, search and the mouse ask one question, `isCell`.
 - **`<leap>` beside `<jump>`:** a jump takes and must go on; a leap takes nothing and may go on. Ending a run by placing the piece where it stands uses the press a player already makes, so no new key or verb is needed; a run never ending at its start keeps a turn from being passed with no move.
 - **`<toward class>`** names the goal by the class of the holes there, not by rows: other boards (halma's corners) say theirs the same way. Live `arrived` makes the win an ordinary class condition, as `along` does for routes. A side could stop the other winning by leaving a marble in its own point, so, as in the game this is of the kind of, a point is full when every hole holds a marble: the holes' live `covered` counts what stands on each, a number of the cell rather than a rule of the goal, so any board can ask it.
-- **The computer** sums each side's steps to its furthest goal cell. Summing alone left one marble at home, shut in by the other side's arrivals; counting the hindmost six times more plays every test game to a finish. The rule some sets play, an opponent's marble left in your point counting as yours, is not built.
+- **The computer** sums each side's steps to its furthest goal cell. Summing alone left one marble at home, shut in by the other side's arrivals; counting the hindmost six times more plays every test game to a finish.
 - **Halma's kind took no new word** (Cornerhop): the same steps, leaps and `<toward>` eight ways on a square board, the corners named by class as `<toward>` expected.
 
 ## Boards of points and lines
@@ -83,7 +83,6 @@ Turn games on cells. Maps of cells already knew which piece is where; missing we
 ## The computer
 
 Everything it decides, beside the other kinds of computer player, is listed in [computer players](18-computer-players.md).
-
 
 - The ask: a generic player that knows the rules and goals, not a strong one. The rules are already data, so the computer need only play them forward.
 - **`<think>`** copies the board into a small table and searches with negamax and alpha-beta, depth 4 by default, by the pieces' own `<moves>`. In a game of claims, the last board looked at is first played out by closings alone (closing keeps the turn), the way a chess search plays out captures: without it a box left ready at the edge of the search looked safe, so Dots and Boxes gave away whichever chain came first. Reversi weighs `corners` and `mobility` besides discs, the usual rules of thumb. It presses keys as a person would, walking the picker, so the game's own actions do the move. While its condition holds, people's keys do not reach the picker it walks, so it shares the player's key and cursor. It pauses as a person would, so its move can be followed: a moment before starting, from which the time it spent thinking is taken (a long think needs no extra wait), then steady steps and a beat on the cell before each press.

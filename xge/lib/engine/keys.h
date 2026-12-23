@@ -115,8 +115,7 @@ namespace xge
 
 	// Which keys are down. A held key repeats as press events on some window
 	// libraries; only the first counts, so a game hears each key go down
-	// once and come up once. The engine and a generated game both listen
-	// through one.
+	// once and come up once.
 	class HeldKeys
 	{
 	public:

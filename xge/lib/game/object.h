@@ -50,7 +50,7 @@ namespace xge
 	// edge="...">) has no "other object" to filter against.
 	struct WrittenCollisionRule
 	{
-		int line{ 0 }; // of its <collision> tag in the game file; 0 when not known (a generated program)
+		int line{ 0 }; // of its <collision> tag in the game file; 0 when not known
 		std::string filterClass;
 		std::string filterObject;
 
@@ -679,7 +679,7 @@ namespace xge
 	struct WrittenObject
 	{
 		std::string name;
-		int line{ 0 }; // of its tag (a member: its group's) in the game file; 0 when not known (a generated program)
+		int line{ 0 }; // of its tag (a member: its group's) in the game file; 0 when not known
 		std::string objClass;
 
 		// What the object looks like: its only <sprite>, or, when it has an
@@ -1094,7 +1094,7 @@ namespace xge
 	{
 		// A <move>'s step held each way: 0 for a way not held, else the
 		// magnitude of the action's own step.
-		// CommandExecutor::applyActionVelocity recombines all four into
+		// holdStep (verbs/move.cpp) recombines all four into
 		// velocity.x/velocity.y on every key transition, so holding Down
 		// and tapping Up cancels out to a standstill, and releasing Up
 		// afterward resumes moving Down, rather than leaving it stopped.
@@ -1258,7 +1258,7 @@ namespace xge
 		Vector2f position;
 		Vector2f velocity;
 
-		// A constant pull on the velocity, added to it every frame (gravity
+		// A constant pull on the velocity, that much more a second (gravity
 		// is an acceleration with only a y) - see playOneFrame. <stop /> takes
 		// it away and a reset brings it back.
 		Vector2f acceleration;
@@ -1636,7 +1636,7 @@ namespace xge
 		// Its place on a <map> (see WrittenCell): the map's name ("" for an object
 		// no map placed), its tile counting from 0, and the map's top left,
 		// the size of a tile and how many tiles across and down it is. The
-		// maps a walker finds its way on are made from these (buildMazes).
+		// maps a walker finds its way on are made from these (play/maze.h).
 		// A part (Parts::mapPlaces, Game::mapOf), for a piece of a map only.
 		struct MapPlace
 		{
@@ -2121,7 +2121,7 @@ namespace xge
 		// looks.shown is the one showing; a reset shows the first again. An object
 		// with one sprite, or one unnamed animation, has none. A look that
 		// moves (a named <animation>) has its pictures in `frames`, each
-		// shown `frameSeconds`, and `bitmap` the first.
+		// with its time, and `bitmap` the first.
 		struct Look
 		{
 			Name name;
@@ -2337,7 +2337,7 @@ namespace xge
 		struct Pull
 		{
 			// <pull>: it is pulled toward the middle of the nearest of each
-			// name or group in play, by that much speed a frame (gravity
+			// name or group in play, by that much more speed a second (gravity
 			// toward a sun, a tractor beam, a magnet).
 			std::vector<std::pair<Name, float>> toward;
 
@@ -2565,7 +2565,7 @@ namespace xge
 		friend std::ostream& operator<<(std::ostream& o, Object const& f);
 	};
 
-	// A <map> (load/xml's readMap; a generated game's map function): its
+	// A <map> (load/xml's readMap): its
 	// name, its rows of characters, a character a tile, where its top left
 	// is, and the size of a tile.
 	struct WrittenMap

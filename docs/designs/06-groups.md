@@ -37,7 +37,6 @@
 - **From the general to the particular.** A single thing (a half of position, columns, heading, class...) is replaced; a sprite is merged by name; lists add: collision rules run after the outer's, and actions, variables and timers join it, a repeated name replacing.
 - **Names:** members take their innermost group's name (`logrow3.2`), and every enclosing group's name means them too (`outerGroups`). Lockstep blocks are the innermost groups.
 - A group holds members, cells or groups, never two kinds. The schema's `innerGroupType` differs only in allowing partial sprites.
-- Generated games make each group a function that takes the outer's `Member` and changes it, so the C++ reads like the file.
 - `<heading>` may be given by a group, so Tank Duel's two tanks are one group.
 
 ## Maps
@@ -45,7 +44,7 @@
 - **Problem:** a maze game's maze is hundreds of pieces; as groups the file would not show the maze.
 - **Chosen: `<map>`, rows of characters.** Pieces pick their character with `char=`; a group gets a member on every tile of it, an object takes the one tile it is on, and `between="right"` or `"down"` starts it half a tile on (the mouse of Crumbs starts between two tiles). The letter doubled (`@@`) was the first way; it hid the half tile in the drawing of the map, could not say "down" without a letter in two rows, and every generator had to look for the pair. A doubled letter now stops the load with the attribute to use. A piece is centred by its first look, or its largest when the first is empty: Crumbs' cookie starts as an empty look and was placed by its corner. Centring every piece by its largest moved the cats, whose scores are bigger than they are. Any character can be any piece.
 - A map's members are named under the map (`maze.dots.17`), so two maps can each have `walls`; the group's own name still means all of them.
-- The layout is shared code (`WrittenMap`, `tilesOf`, `placeOnMap`), so a generated game lays a map out the same.
+- The layout is shared code (`WrittenMap`, `tilesOf`, `placeOnMap`).
 - Rejected: one element per piece kind, a separate legend. Open: a map taking pieces one by one from the pieces.
 
 ## Cells

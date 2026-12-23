@@ -4,7 +4,7 @@
 
 ## Why
 
-The vocabulary grew one game at a time (a word is added only when a real game cannot be written without it), so it was never laid out as a whole. Laid out, it shows where the language is rich (collision, motion), where it is thin (values), and what kind of word each gap needs.
+The vocabulary grew one game at a time (a word is added only when a real game cannot be written without it), so it was never laid out as a whole. Laid out, it shows where the language is rich (collision, motion), where it is thin, and what kind of word each gap needs.
 
 ## The words as grammar
 
@@ -14,7 +14,7 @@ The vocabulary grew one game at a time (a word is added only when a real game ca
 | Verbs | commands | `move`, `bounce`, `fire`, `inc`, `become`, `push` ([commands](../reference/commands.md)) |
 | Adjectives | properties of a noun | `velocity`, `heading`, `drag`, `mass`, `grip`, `light`, `type`, `hitbox` |
 | Prepositions | who, when, where | `edge=`, `class=`, `object=`, `side=`, `unless=`, `from=`, `into=` |
-| Pronouns | names that point | `ball.radius`, `<window><right /></window>`, `aliens.3.2`, `self.`, `touch.`, `energy.level` |
+| Pronouns | names that point | `ball.radius`, `<window><right /></window>`, `shards.3.2`, `<self>`, `<other>`, `energy.level` |
 | Adverbs | how, how much, how long | `every`, `after`, `seconds`, `burn`, a verb's amount |
 | Values | numbers | a number or a name, sides (`<left>`, `<right>`, ...), `<random>`, operation tags (`<add>`, `<clamp>`, ...) |
 
@@ -29,26 +29,24 @@ Adverbs are each verb's own: there is no shared "how" vocabulary. Its likely mem
 | Data model: objects, groups, maps, cells, pieces, states and scenes, keeps | solid |
 | Appearance: shapes, bitmaps with inks, SVG, animation, looks, poses, turning, light, shadows, holes | solid |
 | Kinematics: velocity, acceleration, heading, drag, mass, pull, seek, altitude, grip, swing | good; no air control in a `<jump>` |
-| Steering: chase, aim, paths, maze walking | good; straight legs only, no lead |
+| Steering: chase, aim, paths, maze walking | good; no easing on a path |
 | Collision: edges, filters, conditions, pixel tests, the touching verbs | the largest layer, where verbs, adjectives and prepositions meet |
-| Time: timers, intervals, seconds | built; counts frames |
+| Time: timers, intervals, seconds | built; counts seconds |
 | Sound: notes, parts, waves, music, envelope, pan | built |
 | Input: keys, axes, the three moments, computer players | small and clean |
 | Flow: the stack, scenes, conditions, turns, demos | enough for the shipped games |
 | Boards and cards: moves, picker, think, packs, holders, patterns | built for the shipped games |
-| Values: numbers, names, `<random>`, operations | thinnest: no power, root, tangent or "if" |
+| Values: numbers, names, `<random>`, operations | built; no "if", which `<compare>` as 1 or 0 stands in for |
 
 ## Kinds of word the language does not have
 
 | Missing | Words it would hold | Where |
 |---|---|---|
-| More maths | power, square root, tangent, an integer `random` | [arithmetic](03-arithmetic.md) |
-| Planning | leading a target, curved paths | [chase-and-paths](24-chase-and-paths.md) |
 | Queries | a total or distance inside a value | [states-and-conditions](07-states-and-conditions.md) |
-| Branching and events | `if`, `goto`, an event queue. Kept out on purpose: conditions join tests but have no else | [vision](01-vision.md) |
-| Presentation | a camera and scrolling (version 2), per-frame intervals, decals | [ideas](57-ideas.md) |
+| Branching and events | `if`, `goto`, an event queue. Kept out on purpose: a condition in an action, with its `<otherwise>`, is as far as branching goes | [vision](01-vision.md) |
+| Presentation | a camera and scrolling (version 2), decals | [ideas](57-ideas.md) |
 
-Time, sound, conditions over many objects, maze walking and searching, line of sight (`<sees>`), spawning, `negate`, `floor` and `sign` were all gaps once. Each closed the same way: a game could not be written, the word was added where commands already go, and the workaround objects were deleted.
+Time, sound, conditions over many objects, maze walking and searching, line of sight (`<sees>`), leading a target, curved paths, spawning, `negate`, `floor`, `sign`, powers and roots were all gaps once. Each closed the same way: a game could not be written, the word was added where commands already go, and the workaround objects were deleted.
 
 ## The shape this suggests
 

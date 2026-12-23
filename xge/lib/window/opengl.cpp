@@ -59,7 +59,7 @@ namespace xge
 
 		glfwMakeContextCurrent(window);
 
-		// The engine sets the game's speed (Engine::loop); the window only waits
+		// The engine sets the game's speed (Engine::run); the window only waits
 		// for the screen's refresh, so a picture is never torn.
 		glfwSwapInterval(1);
 

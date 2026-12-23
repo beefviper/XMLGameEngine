@@ -12,10 +12,10 @@ What the engine cannot do today. Why, and what might come, is in the [design fil
 ## Jumping, steering and paths
 
 - Jumps are an instant step (`<hop>`), a timed straight line with an optional drawn arc, or a fixed arc under a pull (`<jump>`). No air control.
-- `<chase>` and `<aim>` go straight, through walls, with no lead.
-- A path is straight legs at one speed. Enemies fire on timers from wherever they are (a shard behind others fires through them).
+- `<chase>` and `<aim>` go straight, through walls; only an `<aim>` can lead its target.
+- A path's legs are straight or an arc, all at one speed. Enemies fire on timers from wherever they are (a shard behind others fires through them).
 - Cell pieces jump a cell at a time; nothing glides. A `<go>` on cells keeps its speed until the next turn, and steps at most 256 cells a frame; a chain cannot wrap round the map.
-- Cell checks cannot find touching groups of alike pieces (Puyo Puyo) or count a chain's rounds. No hold, lock delay, drop shadow or hidden rows; `<random />` is a plain pick; a bag of seven is a holder (Quadfall's).
+- Cell checks cannot find touching groups of alike pieces, and a map has no hidden rows. `<random />` is a plain pick; a bag of seven is a holder (Quadfall's).
 - `<undo />` takes back presses only (turn-by-turn games); there is no rewind of an action game ([plan](../plan.md)). A spawn picks no number by weight: Doubles draws its 2 or 4 with a formula on `<random>`.
 - `<facing>` is one of four ways (diagonals only from two held keys) and never turns the picture.
 
@@ -27,14 +27,14 @@ What the engine cannot do today. Why, and what might come, is in the [design fil
 - The built-in 8x8 font is only a fallback, and its widths differ from the real font's.
 - Text is one glyph after another: no hinting, kerning or shaping (no ligatures, nothing right to left). A font with CFF outlines may not load.
 - An object's own variable named `width` or `height` shadows its size.
-- Music is a chip's: one wave a part, a straight `<decay>` the only envelope, no stereo. A recording is an uncompressed WAV only (no MP3 or Ogg), played in mono, at most 60 seconds. A state's looping music restarts after a pause and cannot be silenced while current. A sound is made when the window opens, so notes cannot follow a variable.
+- Written music is a chip's: one wave a part. A recording is at most 60 seconds, and a WAV must be uncompressed. A state's looping music restarts after a pause and cannot be silenced while current. A sound is made when the window opens, so notes cannot follow a variable.
 
 ## Values
 
 - Values outside a command, a condition's test or an `update="live"` number are fixed at load; a velocity and a size cannot be live, and a text showing a live game variable shows it as it was at load. A class condition cannot compare each object with its own other variable.
-- No tangent, square root, power or "if" among the operations: a comparison is a 1 or 0 to multiply by.
+- No "if" among the operations: a comparison is a 1 or 0 to multiply by.
 - A `<divide>` by something not known at load gives 0; only positions and timer intervals are worked out again.
-- Expressions are text to the schema, so a typo is found at load, not by validation. Without Xerces, the engine's own schema checker reads only the XSD constructs and built-in types the schemas use.
+- A name in a value is only text to the schema, so a typo in one is found at load, not by validation. Without Xerces, the engine's own schema checker reads only the XSD constructs and built-in types the schemas use.
 - The window's size and frame rate are read once.
 
 ## States, turns, demos

@@ -8,7 +8,7 @@
 
         * An attribute NAMES or PICKS something: name, class, object, variable,
           state, action, button, edge, direction, unless, burn, sprite, sound,
-          wave, pitch, to, keys. These are labels, and they cannot be computed.
+          wave, pitch, to. These are labels, and they cannot be computed.
         * Everything else is the content of an element. Where the content is a
           number (valueType below) it is one number or one name, or a value tag
           that makes the number: <random><min>-7</min><max>7</max></random>, or
@@ -1542,7 +1542,7 @@
       </xs:element>
       <xs:element name="altitude" type="altitudeType" minOccurs="0">
         <xs:annotation>
-          <xs:documentation>how high off the ground it starts, how fast it rises, how much less each frame, how much it bounces back up</xs:documentation>
+          <xs:documentation>how high off the ground it starts, how fast it rises, how much less each second, how much it bounces back up</xs:documentation>
         </xs:annotation>
       </xs:element>
       <xs:element name="shadow" type="objectRefType" minOccurs="0">
@@ -1788,7 +1788,7 @@
 
   <xs:complexType name="stepType" mixed="true">
     <xs:annotation>
-      <xs:documentation><![CDATA[move: a direction, and how far a frame; on a map with <cells />, how many cells a second while held, after one at once and a <wait> of so many seconds.]]></xs:documentation>
+      <xs:documentation><![CDATA[move: a direction, and how fast (pixels a second) while held; on a map with <cells />, how many cells a second while held, after one at once and a <wait> of so many seconds.]]></xs:documentation>
     </xs:annotation>
     <xs:sequence>
       <xs:group ref="valueTag" minOccurs="0" />
@@ -1832,7 +1832,7 @@
 
   <xs:complexType name="thrustType" mixed="true">
     <xs:annotation>
-      <xs:documentation>thrust: how much to add to the velocity each frame while held, the way it faces (its heading), or with direction= one way across the screen; and optionally the variable it burns.</xs:documentation>
+      <xs:documentation>thrust: how much to add to the velocity each second while held, the way it faces (its heading), or with direction= one way across the screen; and optionally the variable it burns.</xs:documentation>
     </xs:annotation>
     <xs:sequence>
       <xs:group ref="valueTag" minOccurs="0" />
@@ -1843,7 +1843,7 @@
 
   <xs:complexType name="turnType" mixed="true">
     <xs:annotation>
-      <xs:documentation><![CDATA[turn: clockwise or counterclockwise (direction=), and how many degrees a frame while the key is held; a shape on a map with <cells />, a quarter turn with nothing written.]]></xs:documentation>
+      <xs:documentation><![CDATA[turn: clockwise or counterclockwise (direction=), and how many degrees a second while the key is held; a shape on a map with <cells />, a quarter turn with nothing written.]]></xs:documentation>
     </xs:annotation>
     <xs:sequence>
       <xs:group ref="valueTag" minOccurs="0" />
@@ -1900,7 +1900,7 @@
 
   <xs:complexType name="climbType" mixed="true">
     <xs:annotation>
-      <xs:documentation>climb: up or down, the class of what is climbed (a ladder), and the step a frame.</xs:documentation>
+      <xs:documentation>climb: up or down, the class of what is climbed (a ladder), and how fast (pixels a second).</xs:documentation>
     </xs:annotation>
     <xs:sequence>
       <xs:group ref="valueTag" minOccurs="0" />
@@ -2003,7 +2003,7 @@
 
   <xs:complexType name="goType" mixed="true">
     <xs:annotation>
-      <xs:documentation>go: the way to turn at the first gap, and the speed (pixels a frame).</xs:documentation>
+      <xs:documentation>go: the way to turn at the first gap, and the speed (pixels a second; on a map with cells, cells a second).</xs:documentation>
     </xs:annotation>
     <xs:sequence>
       <xs:group ref="valueTag" minOccurs="0" />
@@ -2804,7 +2804,7 @@
   <xs:complexType name="pathStepType">
     <xs:annotation>
       <xs:documentation>
-        A path: how fast it is flown (pixels a frame), where it begins (left out:
+        A path: how fast it is flown (pixels a second), where it begins (left out:
         wherever the object is), then its legs in order. A step moves the object
         by x and y from where the step began, and runs its commands as it sets
         off; a bend (degrees, clockwise more, under a whole circle) flies it
@@ -3586,12 +3586,12 @@
       </xs:element>
       <xs:element name="pull" type="targetValueType" minOccurs="0" maxOccurs="unbounded">
         <xs:annotation>
-          <xs:documentation>pulled toward the nearest of each, that much speed a frame</xs:documentation>
+          <xs:documentation>pulled toward the nearest of each, that much more speed a second</xs:documentation>
         </xs:annotation>
       </xs:element>
       <xs:element name="seek" type="targetValueType" minOccurs="0">
         <xs:annotation>
-          <xs:documentation>turns the way it goes toward the nearest of it, at most that many degrees a frame</xs:documentation>
+          <xs:documentation>turns the way it goes toward the nearest of it, at most that many degrees a second</xs:documentation>
         </xs:annotation>
       </xs:element>
       <xs:group ref="sightParts" />

@@ -45,7 +45,7 @@ Text and `<image>` files are made by the engine as well (plutovg reads both), so
 
 - the author: sprite animations and card sheets are the same idea, so one neutral word for both, dead simple for a plain grid and able to say groups, margins, gaps, split runs and scattered pictures when needed.
 - **Sheets named once, in the `<pictures>`** (once a game-level `<sheets>`): a path, a grid (`<columns>`/`<rows>` or a `<cell>` size), `<margin>` and `<gap>` (0 when left out), `<hide>` for SVG.
-  - Sprites take `<cell sheet>` by column and row or by x, y, width, height; animations take `<cell>`s and runs of `<cells>` (`<count>`, `<down />`); a deck takes `sheet=` and optional `<faces>` runs.
+  - Sprites take `<cell sheet>` by column and row or by x, y, width, height; animations take `<cell>`s and runs of `<cells>` (`<count>`, `<down />`).
   - One reader (`picture/image.cpp`, plutovg for PNG, JPEG, BMP; lunasvg for SVG), one cutter, area-average shrink.
 - **Runs mirror group layout:** start, count, along or down. A run never wraps at the row's end; a split animation is two runs, as the author described it.
 - **Animation cells need no sprites:** each is a sprite named `walk.N`, so `<become>`, looks and `from=` treat it like any other.
@@ -72,7 +72,7 @@ Text and `<image>` files are made by the engine as well (plutovg reads both), so
 
 ## Light and dark
 
-- Dark Manor: walls seen only by a match. **`<light>`** is a radius; **`<dark>`** `unlit` draws only while lit, `unseen` from the first time lit. Only drawing changes, in one place (`drawObject`), so every library and generated game gets it.
+- Dark Manor: walls seen only by a match. **`<light>`** is a radius; **`<dark>`** `unlit` draws only while lit, `unseen` from the first time lit. Only drawing changes, in one place (`drawObject`), so every library gets it.
 - Rejected: darkening the screen and cutting a circle (a backend effect four times), clipping pixels to the circle, a map of seen tiles.
 - **Line of sight:** `<past class>` in a `<light>` names what it does not shine through. A dark thing is lit when the line to its nearest part (a pixel in, so a touching neighbour does not count) crosses none in play; the test is `lineCrosses` (play/collision), shared with `<sees>`. Rejected: casting shadows as shapes (a backend effect), a map of seen tiles.
 - Open: lights that fade at the edge.

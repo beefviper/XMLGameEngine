@@ -34,7 +34,7 @@ Reached by removing a small scripting language that had grown inside attribute s
 
 ## Commands in groups
 
-- The schema once had one list of all commands, legal everywhere, and the loader turned away misplaced ones. **Chosen:** nine groups by what a command needs (changes, flow, self, steering, touch, edge, bounce, controls, press), each command in exactly one, and each place naming the groups it takes. The table is in [commands](../reference/commands.md#where-a-command-can-go).
+- The schema once had one list of all commands, legal everywhere, and the loader turned away misplaced ones. **Chosen:** ten groups by what a command needs (changes, flow, self, steering, touch, edge, bounce, controls, cells, press), each command in exactly one, and each place naming the groups it takes. The table is in [commands](../reference/commands.md#where-a-command-can-go).
 - The loader's places are each verb's own, named from the same groups (`places::` in `verbs/verb.h`), and a test holds them against the schema ([verbs](14-verbs.md)).
 - Sorting found gaps, filled rather than written in: an action can now stop, reverse, spawn and steer, and a collision rule can fire.
 - Open: the two kinds of `<collision>` differ by attribute, which XSD 1.0 cannot tell apart; two tags would let the schema check it.
@@ -45,7 +45,7 @@ Reached by removing a small scripting language that had grown inside attribute s
 - In a long game a path such as `object 'playing.ground.1.1' > <position>` is slow to find, and a group member's name is not written anywhere. **Wanted:** every load error ends with the line of the file.
 - All four XML libraries give a tag's line (`XmlNode::line`): TinyXML2 keeps it, PugiXML and RapidXML give an offset counted into lines, and Xerces' parser records the line as it builds each element. Copies made for pieces and `from=` keep the line they were copied from.
 - **Chosen:** a reader that holds a tag runs inside `onLine` (`load/reading.h`), which adds the tag's line to an error that has none yet, so the innermost one wins. The written objects, commands, conditions, rules and states keep their line for the checks made after reading.
-- Those checks work on what is made, and a made command keeps no line, so a misspelt name gives the line of what holds it. Open: each command's own line, cheap once a command is `{ verb, data }` ([plan](../plan.md) A1 step 4).
+- Those checks work on what is made, and a made command keeps no line, so a misspelt name gives the line of what holds it. Open: each made command's own line.
 
 ## The schema documents itself
 

@@ -3,7 +3,7 @@
 // author: beefviper
 // date: Nov 10, 2026
 //
-// Engine::loop plays one step a frame, of the real time that passed, at no
+// Engine::run plays one step a frame, of the real time that passed, at no
 // more frames a second than the game's <framerate>, whatever the window
 // does. These tests wait in real time, so they are hidden in xgetest ([.long]),
 // run on its own, never beside others with ctest -j.
@@ -80,7 +80,7 @@ namespace
 	};
 
 	// A mover at 100 pixels a second, in a game of at most 60 frames a
-	// second, played through Engine::loop for `seconds` of real time, the
+	// second, played through Engine::run for `seconds` of real time, the
 	// window taking `displayTime` to show each picture.
 	Paced playMover(double seconds, std::chrono::milliseconds displayTime)
 	{

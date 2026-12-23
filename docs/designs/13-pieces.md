@@ -32,7 +32,7 @@ The wish: define objects once, up top, and customize them lower down.
 ## How it was built
 
 - **The merge is done on the XML, before reading** (`load/merge.cpp`): each `<objects>` is copied into small in-memory elements, laid out, and read through an `XmlNode` view of them, so the readers did not change.
-- **The rule is a definition, not steps:** base's children in order, each kept or changed by the last one alike, then the written ones that took no place. It was first written so XSLT 1.0 could say it too (a generator once merged in XSLT); a generated program now runs `load/merge.cpp` on its tree.
+- **The rule is a definition, not steps:** base's children in order, each kept or changed by the last one alike, then the written ones that took no place. It was first written so XSLT 1.0 could say it too, and a generator writing a game out needs the same rule (`load/merge.cpp`).
 - What is spawned is read from the XML too, round by round, so a piece whose copies spawn another brings that one in.
 
 ## Open

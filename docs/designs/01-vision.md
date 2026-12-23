@@ -8,7 +8,6 @@
 - Target: 2D non-scrolling games of the late 1970s and early 1980s, described with a small closed vocabulary of verbs. Scrolling games later, with the same approach.
 - The vocabulary grows only when a real game cannot otherwise be described. Like number systems: each extension is small and made because something real could not be said. The test for a good verb: it names a behavior (`ride` says an object rides another), not an implementation or one game's name for it.
 
-
 ## Declarative, with triggers
 
 | Option | Verdict |
@@ -23,7 +22,6 @@
 - The lineage argument: every game is a variation of Volley (Brickbat = turn it 90 degrees, a grid of blocks that die; a fleet shooter = blocks that step sideways and a ball that fires; Swarm Dive = a fleet that flies in patterns). Small tweaks, repeated, rebuild the 1970s vocabulary. A written Volley-to-Swarm-Dive chain of "which verb each step adds" is an unwritten idea.
 - Origin: Volley in plain C++, pieces moved into XML one at a time. The current code is a ground-up rewrite that keeps the XML design; the prototype's collision code (detection and response tangled, hand-parsed action strings) is what [collisions](20-collisions.md) replaced.
 
-
 ## The VGDL landscape (reference only)
 
 - Academic VGDL (Ebner et al. 2013; Schaul's `py-vgdl`) is declarative and text-based for 2D arcade games: hierarchical sprite sets with inheritance, a level map with a legend, collision-only interaction rules, win/lose termination sets.
@@ -36,7 +34,6 @@
 - Only the arXiv pages for GVGAI, Griddly and the two GitHub repositories were confirmed to exist; other links from the research were never re-checked.
 - Open research angle: how small can a vocabulary be and still describe a class of games.
 
-
 ## Keeping the language small
 
 The same thing has happened many times: a first form was built, grew by additions, and was later replaced by something smaller (function-call strings by operation tags, pools by copies, `<kit>` by the top-level `<objects>`, phase numbers by looks, card nouns by holders). Two rules came out of it.
@@ -48,9 +45,9 @@ The same thing has happened many times: a first form was built, grew by addition
 
 **Decided by the author.** Version 1 is the non-scrolling games: everything one screen can hold.
 
-- **Genres in:** single-screen action (paddles, shooters, crossing, duels, platforms and rooms, maze chases), grid puzzles, tables and tracks, board games, card and dice games, claiming area and digging, remembered sequences, sliding board moves, hex boards and boards of points and lines ([the shipped games](../reference/games.md)).
-- **Out until version 2:** anything that scrolls, first person, typed words and text adventures, team sports, fighting beyond Sparring (combos, specials).
-- **Frozen at 1.0:** every word in the schema. After 1.0 a change that breaks a file raises the language version and ships a stylesheet that upgrades older files; a new word does not.
+- **Genres in:** single-screen action (paddles, shooters, crossing, duels, platforms and rooms, maze chases), grid puzzles, tables and tracks, board games, card and dice games, claiming area and digging, remembered sequences, typing, sliding board moves, hex boards and boards of points and lines ([the shipped games](../reference/games.md)).
+- **Out until version 2:** anything that scrolls, first person, text adventures, team sports, fighting beyond Sparring (combos, specials).
+- **Frozen at 1.0:** every word in the schema. After 1.0 a change that breaks a file raises the language version and ships a stylesheet that upgrades older files; a new word does not. The version number itself is on hold ([V3](../plan.md#v3-a-language-version-on-every-game)).
 - **Targets at 1.0:** `xgecli` and `xgegui` on every backend, `windows-cpp` and `web-js` for the games they write ([W1](../plan.md#w1-writing-out-by-the-words)).
 - **Not needed for 1.0:** computer players for action games beyond those that ship, more backends.
 - **Why:** each task had added to the language and nothing said when it was whole. A finish line makes "what is missing" a list that ends, and freezing is what makes a version number worth having.

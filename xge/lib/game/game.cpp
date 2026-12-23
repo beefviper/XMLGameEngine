@@ -907,8 +907,7 @@ namespace xge
 
 		// The position, then the velocity, the order they are drawn in when the
 		// game loads (load/expr::init), so a start drawn again takes the same
-		// numbers as the first did, and a generated program, which draws them
-		// in that order, draws the same ones.
+		// numbers as the first did.
 		startFor(object).position = Vector2f{ expr.evaluate(written->writtenPosition.x, where), expr.evaluate(written->writtenPosition.y, where) } + object.layout.cellOffset;
 
 		startFor(object).velocity = { expr.evaluate(written->writtenVelocity.x, where), expr.evaluate(written->writtenVelocity.y, where) };
@@ -2458,7 +2457,7 @@ namespace xge
 	}
 
 	// A thruster burns 60 units a second of the object's own `variable`,
-	// if it has any left (one a frame at 60, as it always did).
+	// if it has any left (one each sixtieth).
 	bool Game::burn(Object& object, Name variable)
 	{
 		const auto fuel = object.variable.find(variable);

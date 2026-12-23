@@ -45,9 +45,8 @@ namespace xge
 	inline constexpr float kLongestStep = 0.25f;
 
 	// What a game says should happen, asked by playOneFrame as each moment
-	// of the frame comes: Game answers from the game file, a generated game
-	// with code written from it. Everything else (the order, the moving, the
-	// sweep, the pull) is playOneFrame's own, so the two play alike.
+	// of the frame comes: Game answers from the game file. Everything else
+	// (the order, the moving, the sweep, the pull) is playOneFrame's own.
 	class FrameRules
 	{
 	public:

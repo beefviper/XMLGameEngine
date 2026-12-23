@@ -16,7 +16,7 @@ Tips for changing values, objects, frames, touches, spawning and loading. Back t
 
 - An object's collision rules, actions and timers are `object.kind` (how far its timers have counted is its own, `object.clocks`) (`Kind`, `game/object.h`), shared by every member of its group and by its copies: never change them while playing. What a rule says of `self` or `other` is found as it runs (`Game::makeNow`, `Game::holdsFor`), so a command or a test must never be made for one object by name at load.
 - An object's changing numbers are its `Moment` (`game/object.h`), with `start` (a whole `Moment`) and `before` (only its position, `collisionsOn` and `isVisible`, what the next frame reads). A number a reset should put back goes in `Moment`, unless only some objects have it: then it goes in their part, with a `start` the reset puts back (a cell piece's `Object::Cells::Place`). Read a cell place with `Game::place` (an empty one for an object with none) and write it with `placeFor`. `placed` marks a reset or load between frames, whose place is not a move.
-- The rest of an object is in parts, one per feature (`object.drawn`, `object.motion`, `object.turning`, ...). Parts few objects use live in a store each (`Game::parts()`, which the frame reads as `FrameRules::parts()`: holders, drives, hands, mazes, cells, tethers, pulls, alofts, rests, carries, pickers), moving there one by one (plan CR3). A new field goes in the part of its feature, or starts one; `struct Object` keeps only what every object has.
+- The rest of an object is in parts, one per feature (`object.drawn`, `object.motion`, `object.turning`, ...). Parts few objects use live in a store each (`Game::parts()`, which the frame reads as `FrameRules::parts()`: holders, drives, hands, mazes, cells, tethers, pulls, alofts, rests, carries, pickers). A new field goes in the part of its feature, or starts one; `struct Object` keeps only what every object has.
 - The pieces (top-level `<objects>`) and every `from=` are worked out on the XML first (`load/merge.cpp`).
 - `layOutScenes` flattens owned objects into `data.objects` named by path and writes every name out in full.
 - `isShown` is visible and running in the top state; `isStill` is drawn under a `<show state>`; `isAway` is in a scene not current.
@@ -27,7 +27,7 @@ Tips for changing values, objects, frames, touches, spawning and loading. Back t
 
 ## Frames and touches
 
-- Timers count frames. A push starts a state's timers over; a pop back does not.
+- Timers count seconds. A push starts a state's timers over; a pop back does not.
 - `Game::applyPaths` runs after timers, before acceleration. Anything ending a path clears `path.name`.
 - An object mid-jump (`isAirborne()`) is in no pair. A resting object stays touching its platform only because its pull moves it each frame, so `<stop />` ends that.
 - **Touches at one moment run in file order, and a still pair is skipped:** a `<land />` that runs first can hide a hazard met at the same moment (Vine Run's open mouths are written before the hippos).
@@ -35,7 +35,7 @@ Tips for changing values, objects, frames, touches, spawning and loading. Back t
 - **Shared pictures:** `drawn.picture` and a look's `picture` are a `HeldPicture`, one between an object and its looks. Read through `->`; write through `edit()`, which copies a shared one first. A write that skips `edit()` will not compile, so a look is never changed by accident.
 - **Swings:** a swing's turn is `turning.spin`; `moveObjects` (its `FrameSweep`) turns it through the frame in `advanceTo`, and `sweepTurning` tests the pictures at each whole degree. The heading follows half a cosine over its `Swing` part's `seconds` (`Parts::swings`, given by the first `<swing>`). `knock` uses `velocityAt(touch.point)`.
 - **Resting:** pixel contact depth is measured by pixels; `knockedApart`'s settle (four frames of pull) stops a resting ball hopping; `<friction>` (`rub`) may set `rest.resting`, which `applyAcceleration` wakes when the thing or a support moves.
-- Drag and grip in a frame are `surface.groundDrag`/`surface.groundGrip` from `findGround`; use those, not `drag`/`grip`.
+- Drag and grip in a frame are `object.ground.drag`/`object.ground.grip` from `findGround`; use those, not `drag`/`grip`.
 - Edge rules: `sprite=`/`unless=` are an `EdgeGuard`; `class=` or `object=` on one is a load error.
 - `Game` never touches audio: `<play>` queues a name.
 

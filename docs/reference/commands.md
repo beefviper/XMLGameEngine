@@ -8,14 +8,14 @@ Commands are sorted by what they need. Each place takes only the groups that mea
 
 | Group | Commands | Needs |
 |---|---|---|
-| changes | `inc`, `dec`, `set`, `copy`, `rank`, `play`, `silence`, `become`, `reveal`, `follow`, `shift`, `enter`, `reset`, `spawn`, `despawn object=`, `untouchable object=`, `touchable object=`, `trigger`, `count`; for [holders](cards.md#holders) `send`, `distribute`, `order` | nothing: they name what they change |
-| flow | `push`, `pop`, `turns`, `pass`, `out`, `demo`, `fullscreen`, `undo` | the game's running order |
-| self | `die`, `drop`, `move`, `reverse`, `stop`, `fire`, `despawn`, `untouchable`, `touchable`; on cells `settle`, `slide`, `cycle`, `grow`, `split`, [`fill`](maps.md#trails-and-claiming-area), `pick`, `place`, [`put`](boards.md#pieces-put-not-moved); a hand's [`call`](cards.md#holders) | an object running it |
+| changes | `inc`, `dec`, `set`, `copy`, `rank`, `play`, `silence`, `become`, `reveal`, `follow`, `shift`, `enter`, `reset`, `spawn`, `despawn object=`, `untouchable object=`, `touchable object=`, `trigger`, `count`, `match`, and in a key's commands or an action [`type`](#typing); for [holders](cards.md#holders) `send`, `distribute`, `order` | nothing: they name what they change |
+| flow | `push`, `pop`, `alternate`, `pass`, `out`, `people`, `demo`, `fullscreen`, `undo` | the game's running order |
+| self | `die`, `drop`, `hop`, `move`, `reverse`, `stop`, `fire`, `despawn`, `untouchable`, `touchable`; on cells `settle`, `slide`, `cycle`, `grow`, `split`, [`fill`](maps.md#trails-and-claiming-area), `pick`, `place`, [`put`](boards.md#pieces-put-not-moved), [`take`](maps.md#checks); a hand's [`call`](cards.md#holders), [`select`](cards.md#choosing-cards-to-give) | an object running it |
 | steering | `aim`, `chase`, `hunt`, `wander` | an object to steer |
 | touch | `carry`, `deflect`, `hole`, `knock`, `land`, `ride`; on cells `shove`, `merge`, `through` | another object touched |
 | edge | `stick`, `wrap` | a screen edge |
 | bounce | `bounce` | a screen edge or another object |
-| controls | `climb`, `go`, `hop`, `jump`, `swing`, `thrust`, `turn`, `track` | a key held or pressed |
+| controls | `climb`, `go`, `jump`, `swing`, `thrust`, `turn`, `track` | a key held or pressed |
 | cells | `clear`, `collapse`, `fall` | what a [map's check](maps.md#checks) found |
 | press | `hold`, `think` | a [computer player](states.md#computer-players) |
 
@@ -156,6 +156,8 @@ An object with **`<words>`** holds one of them, drawn at random as it comes into
 | `<pop state="over" />` | this state goes and that one takes its place |
 | `<trigger object="ship" action="fire" />` | runs an object's action as one press. On a group, each member. `from="normal"` only those showing that look (on a key, the look at the press). In an object's own places `object=` may be left out. In a key's input it may hold an [`<otherwise>`](input.md#keys). `class="square"` with [`<around />`](maps.md#pushing-merging-and-counting): those of the class in the cells round it |
 | `<alternate>`, `<pass />`, `<out />` | players taking turns, [each with a game of their own](states.md#alternating-games); `<pass />` also hands on a [players group](states.md#players-as-a-group)'s turn |
+| `<people>2</people>` | how many [seats](input.md#seats) people take |
+| `<undo />` | takes back the [last press that changed the game](maps.md#pushing-merging-and-counting) |
 | `<demo />` | plays the recorded [`<demo>`](states.md#attract-mode) |
 | `<fullscreen />` | the window fills the screen, the game fitted in it with bars beside, or goes back to the window it was. A window that is not one of its own (`none`, a picture) ignores it |
 | `<hold button="l" />` | a computer player holds that key |
@@ -198,7 +200,7 @@ there is no key named 'spcae' (did you mean 'space'?)
 ```
 
 - an unknown command, or one missing an attribute;
-- a state, object, action, projectile, sound, look, scene or way that does not exist;
+- a state, object, action, piece, sound, look, scene or way that does not exist;
 - a collision rule's `class=`, `unless=` or `through=` that no object has as its class, or an `object=` that names no object or group: such a rule would never run (a piece only ever spawned counts);
 - a condition's `class=` or `object=` (in a state, a scene, an action, a rule or a `<computer>`) that matches no object, with the classes there are;
 - a condition's `variable=` that nothing it looks at has, as its own variable or as a number the engine keeps (`x`, `moves`, ...);

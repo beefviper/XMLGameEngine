@@ -28,7 +28,7 @@
 - Need: a text took about ten lines (sprite, text, content, size, color, position), its size and color repeated across a game's title, pause and end screens, and 209 of the games' positions said `window.width.center - name.width / 2`, naming the object inside its own position.
 - **Styles, chosen:** a game-level `<styles>` of `<style name>`s, each an optional `<size>` and `<color>`; `<text style="...">` takes what it leaves out, and its own wins.
   - A style's size is worked out with the game's names, after `layOutScenes`, so a scene's variable of the same name does not change it.
-  - Resolved in shared C++ (`applyStyles`), so the generator only writes the style down.
+  - Resolved in shared C++ (`applyStyles`), so nothing after it knows of styles.
   - Now a style also holds a bitmap's scale and colors ([pictures](30-pictures.md)).
   - Looked at: a style on the state or scene (each game file is one standalone screen set, and one list is enough), and a style holding a position too (a place is not a look).
 - **`<centered>`, chosen:** a value tag of a position only, holding where the middle goes (empty: the window's middle on that axis).

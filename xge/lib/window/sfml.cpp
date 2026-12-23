@@ -39,7 +39,7 @@ namespace xge
 		view = sf::View(sf::FloatRect({ 0.0f, 0.0f }, { windowDesc.width, windowDesc.height }));
 		fitView();
 		setPictureScale(fitNow);
-		// The engine sets the game's speed (Engine::loop); the window only waits
+		// The engine sets the game's speed (Engine::run); the window only waits
 		// for the screen's refresh, so a picture is never torn.
 		window.setVerticalSyncEnabled(true);
 	}

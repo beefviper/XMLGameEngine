@@ -390,7 +390,7 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv); }
 	void Direct3D11Window::display()
 	{
 		// Waits for the screen's refresh, so a picture is never torn; the
-		// engine keeps the game's own pace (Engine::loop).
+		// engine keeps the game's own pace (Engine::run).
 		parts->swapChain->Present(1, 0);
 	}
 

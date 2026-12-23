@@ -37,11 +37,10 @@ namespace xge
 		return {};
 	}
 
-
 	std::string gameFunctionName(const std::filesystem::path& gameFile)
 	{
 		// Words split at anything that is not a letter or digit, run together
-		// in camel case, never starting with a digit; as camel in text.xsl.
+		// in camel case, never starting with a digit.
 		std::string text;
 		bool upper = false;
 		for (const char each : gameFile.stem().string())

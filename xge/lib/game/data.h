@@ -39,9 +39,7 @@ namespace xge
 	};
 
 	// A game as written, before any of it is worked out: what load/xml reads
-	// from a game file (readGame), or what a generated program writes out as
-	// C++ (xge/cli/source/generate.cpp). Game works it out (load/expr) and runs
-	// it, the same way whichever it came from.
+	// from a game file (readGame). Game works it out (load/expr) and runs it.
 	struct GameData
 	{
 		WindowDesc window;

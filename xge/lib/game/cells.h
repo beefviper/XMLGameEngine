@@ -168,7 +168,7 @@ namespace xge
 		// <supply>: the member that owns the class and how many it has still
 		// to put; null when the class has no supply.
 		Object::Turns* supplierOf(Name objClass);
-		// Every piece's moveCount (the live number `moves`), counted again.
+		// Every piece's live number `moves`, counted again.
 		void countMoves();
 		// Every placed object's live number `covered`, counted again.
 		void countCovered();

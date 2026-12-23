@@ -1076,7 +1076,7 @@ namespace xge
 		const char* last{ nullptr };
 
 		// <compare>: its second operand is named for the test, one of
-		// comparisonWords (<value>a</value><atleast>b</atleast>), not `rest`.
+		// isComparisonWord's (<value>a</value><atleast>b</atleast>), not `rest`.
 		bool compares{ false };
 
 		// The role the operand at `index` plays.
@@ -1360,7 +1360,7 @@ namespace xge
 	struct WrittenCommand
 	{
 		std::string verb;
-		int line{ 0 }; // of its tag in the game file; 0 when not known (a generated program)
+		int line{ 0 }; // of its tag in the game file; 0 when not known
 		std::string object;    // reset, fire, release, trigger, chase, aim
 		std::string variable;  // inc, dec, copy (the one read), set (the one written)
 		std::string into;      // copy (the one written)

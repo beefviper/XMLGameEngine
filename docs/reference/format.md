@@ -14,6 +14,7 @@ One `<game>` root, its children in this order (the schema enforces it):
   <paths> ... </paths>                 <!-- optional: routes objects fly -->
   <styles> ... </styles>               <!-- optional: named text and bitmap looks -->
   <patterns> ... </patterns>           <!-- optional: what cards may make -->
+  <computers> ... </computers>         <!-- optional: computer players, by name -->
   <objects> ... </objects>             <!-- optional: pieces, written once, never in play themselves -->
   <keeps> ... </keeps>                 <!-- optional: what a new game passes over -->
   <states>                             <!-- title, playing, paused, game over ... -->
@@ -32,7 +33,7 @@ One `<game>` root, its children in this order (the schema enforces it):
 - **Where an object is written says how long it lasts,** and the deeper it is written, the shorter: the top-level `<objects>` never (they are [pieces](objects.md#pieces-and-from), taken below or only spawned), `<states>`' own `<objects>` for the whole game, a [state](states.md#states)'s while it is current, a [scene](states.md#scenes)'s while that scene is current. An object is only a definition; where it stands says whether, and for how long, it is in play.
 - **Numbers are a second:** speeds are pixels a second, pulls pixels a second each second, turns degrees a second, held counts added each second, and `<drag>` and `<grip>` half-lives in seconds ([units](../designs/29-time.md#units)).
 - A game with no `xsi:noNamespaceSchemaLocation` is checked against the engine's own: the `xgedef.xsd` beside it or in the nearest folder above it, else the one in the working folder (the games folder). The schema checks shape and where each command may go; the loader checks names and meaning once everything is read.
-- **A load error says where:** the path to the tag, then the line of the file it is on: `object 'duckling' > <sprite> > <polygon>: unknown <corner>; ... (line 8)`. A misspelt name found once everything is read gives the line of what holds it (the rule, condition, object or state; for a command in an action, its object). A member of a group gives its group's line; a generated program, which has no file, gives none.
+- **A load error says where:** the path to the tag, then the line of the file it is on: `object 'duckling' > <sprite> > <polygon>: unknown <corner>; ... (line 8)`. A misspelt name found once everything is read gives the line of what holds it (the rule, condition, object or state; for a command in an action, its object). A member of a group gives its group's line.
 
 ## The format's one rule
 
@@ -190,7 +191,7 @@ An operation is written straight in a value. Its operands are `<value>`s, each a
 | `<clamp>` | `<value>`, `<atleast>`, `<atmost>` | the value kept between the two |
 | `<compare>` | `<value>`, then one of `<above>`, `<below>`, `<atleast>`, `<atmost>`, `<equal>` | 1 if it passes, else 0 |
 
-- An operand is a **name or a number**, never an expression.
+- An operand's text is **one name or one number**; anything more is another operation, nested.
 - The first value is combined with each of the others in turn: `a - b - c` is one `<subtract>` of three `<value>`s.
 - `<compare>` uses a [condition's test words](states.md#conditions). Crumbs' cats chase for ever from wave four: `20 + 100000 ×` a `<compare><value>mode.waves</value><atleast>4</atleast></compare>`.
 - **Dividing by 0** in a `<divide>`. A divisor certainly 0 at load stops the load, naming the `<divide>`. One that is 0 only because it is not known yet (another object's variable) gives 0, and a position or interval made from it is worked out again later. While running, it gives 0 and one warning per place.
@@ -239,7 +240,7 @@ Names are dotted, and every dot means "inside":
 </variables>
 ```
 
-Game-level variables are **named constants**, worked out in the order written. Declaring one twice keeps the later. Numbers that change belong to objects (`paddle1.score`); an object with no picture can hold them ([numbers only](objects.md#numbers-only)).
+Game-level variables are **named constants** unless [live](#live-numbers-of-an-object), worked out in the order written. Declaring one twice keeps the later. Numbers that change belong to objects (`paddle1.score`); an object with no picture can hold them ([numbers only](objects.md#numbers-only)).
 
 **`update="live"`** makes a game variable a formula worked out again every frame, before the objects' live numbers, so a sum written once is read everywhere. It names objects by their state's path, since it stands above the states. A condition's test and a command read it as it is; a start value cannot, since it has no value until the game runs, and no command sets it.
 

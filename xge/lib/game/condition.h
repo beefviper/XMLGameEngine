@@ -50,7 +50,7 @@ namespace xge
 		// frame it stops; left out, every frame it holds.
 		enum class Moment { Every, Start, End };
 
-		int line{ 0 }; // of its tag in the game file; 0 when not known (a generated program)
+		int line{ 0 }; // of its tag in the game file; 0 when not known
 		std::string filterClass;
 		std::string filterObject;
 		std::string variableName;

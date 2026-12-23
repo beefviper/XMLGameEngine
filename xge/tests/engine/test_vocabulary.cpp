@@ -67,8 +67,8 @@ namespace
 		return used;
 	}
 
-	// Words no game uses, and why each stays for now. The plan decides
-	// each (plan V2): a game takes it up, or it goes from the schema and this list.
+	// Words no game uses, and why each stays for now, until a game takes it up
+	// or it goes from the schema.
 	const std::map<std::string, std::string> kUnused{
 	};
 }
@@ -95,7 +95,7 @@ TEST_CASE("every word of the schema is used by some game, or is listed with why 
 		CHECK(words.count(word));
 	}
 
-	// The words one game alone uses, for R1 to look at.
+	// The words one game alone uses.
 	std::ostringstream alone;
 	int count = 0;
 	for (const auto& [word, games] : used)

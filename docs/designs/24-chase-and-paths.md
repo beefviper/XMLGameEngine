@@ -1,6 +1,6 @@
 # Chasing, aiming and paths
 
-**Status:** Built: `<chase>`, `<aim>`, maze walking, paths of straight steps, computer players. Built too: a maze search (`<search />`), upright mazes, line of sight (`<sees>`). Built too: curved legs (`<bend>`). Reference: [steering](../reference/commands.md#steering), [maps](../reference/maps.md#walking-a-map), [paths](../reference/timers.md#paths).
+**Status:** Built: `<chase>`, `<aim>`, maze walking and a maze search (`<search />`), upright mazes, line of sight (`<sees>`), paths of straight and curved steps (`<bend>`), computer players. Reference: [steering](../reference/commands.md#steering), [maps](../reference/maps.md#walking-a-map), [paths](../reference/timers.md#paths).
 
 ## Chasing and aiming
 

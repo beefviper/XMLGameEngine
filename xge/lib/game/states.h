@@ -57,7 +57,7 @@ namespace xge
 	{
 	public:
 		std::string name;
-		int line{ 0 }; // of its tag in the game file; 0 when not known (a generated program)
+		int line{ 0 }; // of its tag in the game file; 0 when not known
 		std::vector<std::string> show;
 		// <input button="...">: what a key runs when pressed (and, for the
 		// verbs that are held, for as long as it stays down); with

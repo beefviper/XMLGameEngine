@@ -63,7 +63,7 @@ All are self verbs. Since a refused verb ends its list, what is written after `<
 ...
 <action name="place"><place /><play sound="move" /><become sprite="free" /><pass object="players" /></action>
 ```
- members are the words saying whose move it is; the one cursor plays for whoever's turn it is.
+The members here are the words saying whose move it is; the one cursor plays for whoever's turn it is.
 
 **The mouse.** A [`<track />`](input.md#pointing-controls) on a map of cells puts the object in the cell under the pointer. `<onto>` narrows it to useful cells:
 

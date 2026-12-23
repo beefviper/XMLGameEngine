@@ -10,8 +10,7 @@
 namespace xge
 {
 	// Lays out what states and scenes own among the game's own objects, once,
-	// before anything is worked out (Game's constructor), the same for a game
-	// read from its file and one a generated program wrote out.
+	// before anything is worked out (Game's constructor).
 	//
 	// Each scene's objects are made: what it is from= first, then, in the
 	// order written, the pieces it takes from its state's pieces (or from that

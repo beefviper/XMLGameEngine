@@ -7,18 +7,23 @@
 ```
 xgecli [game] [options]
   -g, --game <game>    the game, same as giving it bare
-  -w, --window <name>  sfml3 (default), raylib, sdl2, opengl, none
+  -w, --window <name>  sfml3 (default), raylib, sdl2, opengl, vulkan,
+                       direct3d9, direct3d10, direct3d11, direct3d12, none
   -x, --xml <name>     xerces (default), tinyxml2, pugixml, rapidxml
   -a, --audio <name>   sfml3 (default), raylib, sdl2, none
   --generate <target>  write the game out as a program instead of playing it
   -o, --output <dir>   where --generate writes (default <game>-<target>)
   --record             play, and write what was played into the game file as its <demo>
   --make-demo          play the games (none: those with one) until each has a <demo>
+  --computer           the computer plays the first seat, looking ahead
   --check              load the games (none: all) and say ok or what is wrong
   --frames <n>         play n frames with no window and no sound, then stop
+  --step <seconds>     with --frames, how long each step is (default 1/60)
+  --framerate <n>      in a window, at most n frames a second
   --seed <n>           the random numbers start from n
   --keys <file>        play back the <demo> in the file
-  --dump <file>        with --frames, write the state as XML (--dump-every <n> as well)
+  --dump <file>        with --frames, write the state as XML at the end
+  --dump-every <n>     and every n frames on the way
   --picture <file>     with --frames, draw the last frame into a PNG
   -h, --help
 ```
@@ -41,7 +46,7 @@ xgecli [game] [options]
 - **Recording** ([states-and-conditions](07-states-and-conditions.md), attract mode): `--record` plays as usual from a new seed and, when the window closes, writes the `<demo>` into the game file (`withDemo`), replacing the one there and keeping the file's line endings. Long form only, like `--generate`, with which it cannot go. It writes the repository's file on purpose: the demo is part of the game.
 - **Making demos** (`--make-demo`, `demos.cpp`): the shipped demos are made by the program, not by hand. The computer [looking ahead](18-computer-players.md#looking-ahead) plays the first seat for thirty seconds with its keys recorded, and the demo is checked by playing it back. Where its game ends early, the older way is tried too, and the further game kept: on the null window a second at a time, keeping a random try that, played on, keeps the game going with no life lost a few seconds later, and backing up a second when none does. Then it writes the keys with `withDemo`, as `--record` does. Kept in xgecli rather than a script so the project stays C++ and XML, and so it drives the engine directly. Its numbers start from a hash of the game's name, so a game gets the same demo.
 - **Watching the computer** (`--computer`): `Game::letComputerPlay` gives it the first seat in every state, so any game can be watched, tested or recorded (`--record` then records its keys) without a word added to the file.
-- - A backend that this build leaves out is refused by name, with the list of those built in.
+- A backend that this build leaves out is refused by name, with the list of those built in.
 - **Checking** (`--check`): "does this game load?" with no window, for authors, scripts and the long tests. It loads as play does (the reader, then the engine on the null window, so positions made from text sizes are worked out too), hides the libraries' loading chatter, and prints one line a game. Several games only here; none means all. `-w`/`-a` are refused with it, since it opens and plays nothing.
 - **Stepping** (`--frames`, `--seed`): so an agent, which cannot watch a window, can play a game and read what happened. `--frames` plays as fast as the frames go on the null window (`playFrames` in `cli.cpp`, a loop of `input`, `update` and `render`), so it is the play the window would have shown, frame for frame. A real window or sound named with it is refused rather than ignored. `--seed` fixes the numbers before the game loads, because loading already draws them (a `<random>` position).
 - **Playing keys back** (`--keys`): the file is a `<demo>`, the format `--record` already writes, so a person's recording is an agent's input and the other way round; no second key format. A game file is taken too (its `<demo>` is a child of the root), so `--record` then `--keys` on the same file needs nothing in between. `Engine::replay` starts a new game from the demo's seed, as `record()` started the one recorded, and presses each key at the start of its frame, where a window's key would have been handled. The demo's seed is the only one that replays it, so `--seed` with it is refused.

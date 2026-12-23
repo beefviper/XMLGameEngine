@@ -10,7 +10,7 @@ Every game was written to try the language: what each one forced, in three parts
 
 ## The first games
 
-**Status:** Every game in `games/descriptions/` is built; most are played frame by frame in `xge/tests/games/test_<game>.cpp`. All were rewritten once with the newer vocabulary, closer to the originals in graphics, sound and play. The list: [the shipped games](../reference/games.md).
+**Status:** Every game in `games/descriptions/` is built; most are played frame by frame in `xge/tests/games/test_<game>.cpp`. All were rewritten once with the newer vocabulary, and those that copied a commercial game again as [originals of their kind](#originals-for-copied-games). The list: [the shipped games](../reference/games.md).
 
 ### What each game forced
 
@@ -23,9 +23,9 @@ Every game was written to try the language: what each one forced, in three parts
 | Embers | `<random>` in a group; states that differ only in what they show | timers, `<facing>` fire, `<reset object>` in a rule | speed-up within a wave |
 | Sub Hunt | many barrels against a clock | nothing | the charges' depth setting |
 | Rockfall | Embers' pieces plus a gun | nothing | levels, faster stones |
-| a moon-landing game (now Touchdown) | gravity, limited thrust, landing by speed, pixel terrain | lines, pixel, acceleration, `burn`, `stop`, a condition on `speed` | scrolling close-up, abort, hard landings |
-| Void Drift | facing, coasting, wrapping, breaking | heading, turn, thrust, drag, piece copies, despawn, a distance total, a thrusting pose | hunter shots cracking shards |
-| Crumbs | a tile maze, steering, four cats | `<map>`, `<maze>`, `<go>`, `<hunt>`, `<wander>`, look timers, `<become from>` | later levels' schedules, other fruit |
+| a moon-landing game (now Touchdown) | gravity, limited thrust, landing by speed, pixel terrain | lines, pixel, acceleration, `burn`, `stop`, a condition on `speed` | scrolling close-up, abort |
+| Void Drift | facing, coasting, wrapping, breaking | heading, turn, thrust, drag, piece copies, despawn, a distance total, a thrusting pose | |
+| Crumbs | a tile maze, steering, four cats | `<map>`, `<maze>`, `<go>`, `<hunt>`, `<wander>`, look timers, `<become from>` | |
 
 ### The road-and-river crossing (now Lily Run)
 
@@ -112,11 +112,11 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 
 ### Crumbs
 
-- The arcade's own maze, 28 by 31 tiles of 16 pixels. Walls are outlined through the middle of their edge tiles, as the arcade does.
+- A kitchen maze of its own, 28 by 31 tiles of 16 pixels. Walls are outlined through the middle of their edge tiles.
 - Each cat's chase is a `<hunt>` variant (ahead, doubled from Ginger, shy within eight tiles). They leave the basket by crumb counts, with a four-second nudge.
-- **Scatter and chase are looks of a `mode` object**, whose look timers run the first level's schedule; each switch turns cats round with `<trigger from="normal">`. Chosen over a mode verb: looks already are modes, and the schedule stays in the game.
+- **Scatter and chase are looks of a `mode` object**, whose look timers run the schedule, the later rounds' shorter one a holder of waves ordered by a variable; each switch turns cats round with `<trigger from="normal">`. Chosen over a mode verb: looks already are modes, and the schedule stays in the game.
 - A cat chased off is worth `status.worth`, doubled each time. GET READY is a state over the still maze.
-- Kept simple: one schedule for every level, one fruit, eyes that do not look where they go.
+- Kept simple: eyes that do not look where they go.
 
 ### Paddle and ball
 
@@ -141,7 +141,7 @@ The author asked another AI to write three games (a robot-maze shooter, a winged
 **Lesson:** the vocabulary was enough (no tag was added), but the schema could not tell an author a command was in the wrong place.
 
 - **Chosen:** the loader refuses, as errors not warnings, unknown keys and colours, a command where it does nothing, and a change to a variable no object has, each naming what to write instead, with a "did you mean".
-- Where a command works is `ruleFor` in `load/check.cpp`; later the schema's command groups said the same ([file format](02-file-format.md#commands-in-groups)).
+- Where a command works is each verb's own list of places ([verbs](14-verbs.md)); later the schema's command groups said the same ([file format](02-file-format.md#commands-in-groups)).
 
 ### The rewrites
 
@@ -175,7 +175,7 @@ The author listed about thirty non-scrolling Atari 2600 games and asked for five
 | Cellar Pests | a knock through a floor | fireballs, icicles, later phases |
 | Cube Hop | diagonal hops, a map stack | more rounds, more kinds of enemy |
 | Hive Breaker | `<seek>` | a ghost of the wasp |
-| a tennis game (now Baseline) | altitude, shadows, a computer player | serving, the net stopping a low ball |
+| a tennis game (now Baseline) | altitude, shadows, a computer player | the net stopping a low ball |
 | Dark Manor | light and dark | a second treasure to guard, harder floors |
 | a fishing contest (now Dockside) | values read when used, tethers | the shark's dive |
 | Prism Fall's pylons | `<hole>` | shards eating the pylons |

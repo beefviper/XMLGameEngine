@@ -208,7 +208,7 @@ namespace xge
 		else if (writtenCondition.total == "lowest") { condition.total = Total::Lowest; }
 
 		// A number that names something that changes is worked out again
-		// each time the condition is tested (Game::testCondition); now, it
+		// each time the condition is tested (Game::testHolds); now, it
 		// may read where things are as 0, as a command's values may.
 		const bool shows = writtenCondition.test == WrittenCondition::Test::Shows || writtenCondition.test == WrittenCondition::Test::Lowest || writtenCondition.test == WrittenCondition::Test::Highest
 			|| writtenCondition.test == WrittenCondition::Test::Sees;

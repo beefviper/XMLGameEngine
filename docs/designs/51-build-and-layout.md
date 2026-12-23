@@ -13,7 +13,7 @@
 - **Sanitizers.** **Chosen:** `XGE_SANITIZE` (`address`, which brings `undefined`, or `thread`, the two cannot be mixed), off by default, on the engine's own targets through `xge_warnings()`, which then drops the strict warnings and builds at `-O0`: with the warnings GCC 13 took over fifteen minutes on each large file, and at `-O1` over two hours on the verbs' one unit; at `-O0` without them, seconds.
   - GCC and Clang only; MSVC has `/fsanitize=address` alone, a possible later addition.
   - Rejected: instrumenting the fetched libraries (a rebuild of everything for little).
-- **`output/<Config>/`** holds the programs, a copy of `games/` and `libraries/`, and `generated/` for games written out, so they do not crowd the main ones. Directories are set before any target so fetched libraries follow.
+- **`output/<Config>/`** holds the programs, a copy of `games/` and `libraries/`. Directories are set before any target so fetched libraries follow.
 - **DLLs in `libraries/` on Windows** by a private assembly: each program embeds a manifest naming the assembly `libraries`, whose manifest lists every DLL. Delay-loading was out (Qt and SFML export data). Linux and macOS use the run path `$ORIGIN/libraries`. Qt plug-ins go through `windeployqt`.
 - C++20. Shell scripts install prerequisites for apt, dnf and pacman.
 
@@ -28,8 +28,8 @@
 
 ## Layout
 
-- **Two groups at the top:** `xge/` is the engine and its programs (`lib/`, `cli/`, `gui/`, `tests/`); `games/` is what a game is made of (`xgedef.xsd`, `descriptions/`, `assets/`, `generators/`). The root keeps `docs/`, `scripts/` and the build files.
-- **The programs run in `games/`,** so asset paths in a game (`assets/images/paddle.jpg`) stay short and a generated program has `assets/` beside it. Rejected: the repository root as working directory.
+- **Two groups at the top:** `xge/` is the engine and its programs (`lib/`, `cli/`, `gui/`, `tests/`); `games/` is what a game is made of (`xgedef.xsd`, `descriptions/`, `assets/`, and `generators/` when there is one). The root keeps `docs/`, `scripts/` and the build files.
+- **The programs run in `games/`,** so asset paths in a game (`assets/images/paddle.jpg`) stay short. Rejected: the repository root as working directory.
 - **`assets/` holds three folders by kind:** `images/`, `sounds/` and `fonts/`, a font's licence beside it. One flat folder had become a heap.
 - **The schema sits beside the games,** so `../xgedef.xsd` is right in the repository and in the output alike. When it is not there, `findSchema` takes the nearest one above.
 - **Engine folders:** a folder per part, header beside source, a short name inside (`game/`, `play/`, `load/`, `xml/`, `window/`, `audio/`, `picture/`, `engine/`). Includes name the folder (`"window/sfml.h"`). Names avoid Windows macros (`near`, `min`, `small`, `interface`).

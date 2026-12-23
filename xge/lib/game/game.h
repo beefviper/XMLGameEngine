@@ -48,8 +48,7 @@ namespace xge
 	// The interpreter: it reads the game file into objects and states, and
 	// answers what the file says should happen (FrameRules), running the
 	// verbs it names through CommandExecutor. It plays no part in how a
-	// frame runs or what a verb does: playOneFrame (play/frame.h) and the verbs
-	// (play/verbs.h, play/geometry.h) are shared with generated games.
+	// frame runs (playOneFrame, play/frame.h) or what a verb does (verbs/).
 	class Game : private FrameRules
 	{
 	public:
@@ -73,7 +72,7 @@ namespace xge
 
 		// A computer's <think> searches on a thread of its own, so the game
 		// goes on (drawn, heard) while it thinks; off, it searches in the
-		// frame, the same each run (the tests). Engine::loop turns it on.
+		// frame, the same each run (the tests). Engine::run turns it on.
 		void thinkInBackground(bool aside) noexcept { thinker.inBackground(aside); }
 		// Maps with <cells /> and the board games on them.
 		CellMaps& cellMaps() noexcept { return cellMapping; }

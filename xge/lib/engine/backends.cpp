@@ -5,7 +5,7 @@
 
 // Engine's constructor that picks its window and sound libraries by name,
 // through the factories (window/window.cpp, audio/audio.cpp). Kept apart from engine/engine.cpp
-// so a program built for one library, a generated game on SFML, makes its
+// so a program built for one library makes its
 // window and audio itself and leaves the factories out.
 
 #include "engine/engine.h"

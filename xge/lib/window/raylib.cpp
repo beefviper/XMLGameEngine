@@ -93,7 +93,7 @@ namespace xge
 		SetTraceLogLevel(LOG_WARNING);
 		scale = static_cast<float>(std::max(1, windowDesc.scale));
 		setPictureScale(scale);
-		// The engine sets the game's speed (Engine::loop); the window only waits
+		// The engine sets the game's speed (Engine::run); the window only waits
 		// for the screen's refresh, so a picture is never torn.
 		SetConfigFlags(FLAG_VSYNC_HINT);
 		InitWindow(static_cast<int>(windowDesc.width * scale), static_cast<int>(windowDesc.height * scale), windowDesc.name.c_str());

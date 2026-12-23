@@ -370,7 +370,7 @@ float4 ps(Shaded shaded) : SV_TARGET
 		check(p.device->CreateCommandQueue(&queueDescription, IID_PPV_ARGS(&p.queue)), "start a command queue");
 
 		// Two buffers flipped on the screen's refresh, so a picture is never
-		// torn; the engine keeps the game's own pace (Engine::loop).
+		// torn; the engine keeps the game's own pace (Engine::run).
 		DXGI_SWAP_CHAIN_DESC1 chain{};
 		chain.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
 		chain.SampleDesc.Count = 1;

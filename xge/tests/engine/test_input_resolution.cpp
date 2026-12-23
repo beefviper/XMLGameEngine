@@ -3,7 +3,7 @@
 // author: beefviper
 // date: Sept 28, 2026
 //
-// Catch2 tests for CommandExecutor::triggerObjectAction/applyActionVelocity
+// Catch2 tests for CommandExecutor::triggerObjectAction and a held <move>
 // (xge/lib/play/executor.cpp) against a real xge::Game built from
 // games/descriptions/baseline.xml - not a reimplementation. Game's constructor fully
 // evaluates every object's <action> list (including each move's numeric

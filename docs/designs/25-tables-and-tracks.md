@@ -32,17 +32,17 @@
 
 ## The games
 
-- **Putt Park:** six holes as scenes. Space held adds power, let go strikes, both `from="ready"` so a rolling ball cannot be struck. A condition stops the ball under 0.08 a frame. The cup takes a ball only below a speed (`drops`) and once its middle is over the hole: the cup's `<hitbox>` is the hole less the ball's radius, so a fast or grazing ball runs on. Open: sand and water, a best round.
+- **Putt Park:** six holes as scenes. Space held adds power, let go strikes, both `from="ready"` so a rolling ball cannot be struck. A condition stops the ball once it is slow. The cup takes a ball only below a speed (`drops`) and once its middle is over the hole: the cup's `<hitbox>` is the hole less the ball's radius, so a fast or grazing ball runs on. Open: sand and water, a best round.
 - **Cannon Hill:** hills are a `<polygon>` (lines have no fill; a bitmap hill is a page of stairs), cut by the existing `<hole>`. A cannon `<land>`s by the way the pixels under it face, since inside a hill's box the box's nearest side says nothing. Its computer holds seat 2's keys like a person, to an angle it picked and the charge the shot's equations give in still air; it does not read the wind, which is the person's edge.
   - Wind is a spawn's `<acceleration>`, so each shell keeps its turn's wind; a `<pull>` was rejected (a pull is toward a place).
   - The barrels are a players group (`<group name="barrels" from="barrel">` with `<turns sprite="idle">`), since both play on one field; where a shot is stays the table's look.
   - One barrel piece serves both sides by `heading = level - side * elevation`.
   - A cannon falls (an `<acceleration>` down) and `<land>`s on the hill. A `<land />` against pixels used to put it on the picture's box, the top of the window for a hill; it now lifts it out by the pixels' depth, so it rests on the drawn slope and drops into a crater dug under it. Its barrel's `y` is `update="live"` from the cannon's.
-  - Open: a computer player, a picture-shaped hole (`<hole sprite>`).
+  - Open: a picture-shaped hole (`<hole sprite>`).
 - **Pinball:** walls are one pixel picture of lines; bumpers bounce above 1. Flippers are a `<line>` piece with a `<pivot>`, a `<swing>` and `<knock>0.3</knock>`; the slopes end just above the hinge so the ball rolls on with no bump. The plunger is Space held and let go. Open: multiball, drop targets, tilt, ramps (a layer above the table).
 - **Speedway:** `<grip>` with a heading is a wheel's grip, the speed across the heading halving in that time; reused rather than a new word.
   - Rejected: turning the velocity to the heading (a skid would lose no speed).
   - `<surface>` is the ground under anything with a grip; rejected the car naming the ground it feels.
   - Laps by four gate rules, no `<gates>` word.
   - Path followers with a heading face their way.
-  - Open: steering by speed, computer cars that race, lap times.
+  - Open: steering by speed, computer cars that race rather than fly their paths, lap times.

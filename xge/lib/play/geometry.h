@@ -18,10 +18,8 @@ namespace xge
 {
 	// Where things are, whether they touch, and where a touch or a verb sends
 	// them, on plain numbers: a box is a top left and a size, and a velocity is
-	// how far a thing goes in a frame. Nothing here knows about Object, a game
-	// file or a window library, so the engine (play/collision,
-	// CommandExecutor, Game) and a program xgecli generates (whose physics.h
-	// hands these SFML's shapes) work a game out with the same code.
+	// how far a thing goes in a second. Nothing here knows about Object, a
+	// game file or a window library.
 
 	struct Box
 	{
@@ -586,7 +584,7 @@ namespace xge
 	// so a platform can be walked past and jumped up through.
 	bool landOn(Vector2f& position, Vector2f& velocity, const Vector2f& size, const Box& other, Edge edge, bool climbing) noexcept;
 
-	// <jump>: the speed up that, under a pull of `pull` a frame, rises
+	// <jump>: the speed up that, under a pull of `pull` a second, rises
 	// `height`: v * v = 2 * pull * height.
 	float jumpSpeed(float pull, float height) noexcept;
 
