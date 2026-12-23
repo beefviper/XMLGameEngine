@@ -9,7 +9,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="collision[not(@edge)]/land" mode="knows">
-    <xsl:if test="//jump or //climb or $by-drawing">where something jumps, climbs or is met by what is drawn of it</xsl:if>
+    <xsl:if test="$by-drawing">where something is met by what is drawn of it</xsl:if>
   </xsl:template>
 
   <xsl:template match="land" mode="do"><xsl:param name="it" /><xsl:value-of select="concat('land(', $it, ', other, side);')" /></xsl:template>
@@ -19,10 +19,17 @@
 // Come down onto the top of another, it lies there. A touch of another side does
 // nothing.
 function land(thing, other, side) {
-  if (side !== 'bottom' || thing.velocityY &lt; 0) return;
+  if (side !== 'bottom' || thing.velocityY &lt; 0</xsl:text><xsl:if test="//climb"> || thing.climbing</xsl:if><xsl:text>) return;
   thing.y = other.y - thing.height;
   thing.velocityY = 0;
-}
+</xsl:text>
+    <xsl:if test="$footed"><xsl:text>  thing.grounded = true;
+  if (thing.jumping) {
+    thing.jumping = false;
+    thing.velocityX = thing.wantedX; // as its keys say again
+  }
+</xsl:text></xsl:if>
+    <xsl:text>}
 </xsl:text>
   </xsl:template>
 </xsl:stylesheet>

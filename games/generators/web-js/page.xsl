@@ -130,6 +130,7 @@ function </xsl:text>
   // far whatever a frame's length
 </xsl:text></xsl:otherwise>
         </xsl:choose>
+        <xsl:call-template name="off-ground" />
         <xsl:value-of select="concat('  ', $speeds, '(seconds / 2);&#10;  moveAll(seconds);&#10;  ', $speeds, '(seconds / 2);&#10;')" />
       </xsl:when>
       <xsl:when test="$moving"><xsl:text>  moveAll(seconds);&#10;</xsl:text></xsl:when>

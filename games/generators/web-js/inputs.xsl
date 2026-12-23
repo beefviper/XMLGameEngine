@@ -234,7 +234,12 @@
       </xsl:choose>
       <xsl:if test="count((. | parent::group) | $dying) = count($dying) or count(. | $dying) = count($dying)"> &amp;&amp; <xsl:apply-templates select="." mode="called" />.visible</xsl:if>
       <xsl:text>) {&#10;    </xsl:text>
-      <xsl:apply-templates select="." mode="called" /><xsl:value-of select="concat('.', $speed, ' = 0;&#10;')" />
+      <xsl:variable name="footed" select="$one-way = 'left' and count((self::object | parent::group) | $footed) = count($footed)" />
+      <xsl:apply-templates select="." mode="called" />
+      <xsl:choose>
+        <xsl:when test="$footed">.wantedX = 0;&#10;</xsl:when>
+        <xsl:otherwise><xsl:value-of select="concat('.', $speed, ' = 0;&#10;')" /></xsl:otherwise>
+      </xsl:choose>
       <xsl:for-each select="$triggers">
         <xsl:text>    if (</xsl:text>
         <xsl:for-each select="../@button | ../button">
@@ -243,6 +248,10 @@
         </xsl:for-each>
         <xsl:text>) </xsl:text><xsl:apply-templates select="." mode="do"><xsl:with-param name="object" select="$it" /><xsl:with-param name="steering" select="true()" /></xsl:apply-templates><xsl:text>&#10;</xsl:text>
       </xsl:for-each>
+      <xsl:if test="$footed">
+        <xsl:variable name="called"><xsl:apply-templates select="." mode="called" /></xsl:variable>
+        <xsl:value-of select="concat('    if (!', $called, '.jumping) ', $called, '.velocityX = ', $called, '.wantedX;&#10;')" />
+      </xsl:if>
       <xsl:text>  }&#10;</xsl:text>
     </xsl:if>
   </xsl:template>

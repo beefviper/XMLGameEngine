@@ -617,7 +617,7 @@ function wayApart(thing, other, side = shallowest(thing, other)) {
   <xsl:variable name="named-by-still" select="$standing-still/ancestor-or-self::*/collisions//collision[not(@edge)]" />
   <xsl:variable name="put-still" select="$standing-still[@copies][ancestor-or-self::*[self::object or self::group]/@name = $named-by-still/@object or ancestor-or-self::*[@class][1]/@class = $named-by-still/@class
       or $standing-still/ancestor-or-self::*[self::object or self::group]/@name = ancestor-or-self::*/collisions//collision/@object or $standing-still/ancestor-or-self::*[@class][1]/@class = ancestor-or-self::*/collisions//collision/@class]" />
-  <xsl:variable name="newcomers" select="$touches and ($pictured-parts or $put-still or //touchable or $drawn[ancestor-or-self::*/actions/action/turn] or ($leaping | $hopping)[ancestor-or-self::*/collisions])" />
+  <xsl:variable name="newcomers" select="$touches and ($pictured-parts or $put-still or $put-aside or //touchable or $drawn[ancestor-or-self::*/actions/action/turn] or ($leaping | $hopping)[ancestor-or-self::*/collisions])" />
 
   <!-- what sticks at a side and may be moved past it by a touch or by what it rides -->
   <xsl:variable name="pushed-out" select="$movable[self::object][ancestor-or-self::*/collisions/collision[not(@edge)][.//move or .//ride]][ancestor-or-self::*/collisions/collision[@edge][stick][not(condition or any or @sprite or @unless)]]" />
@@ -1095,11 +1095,14 @@ function moveAll(seconds) {
 </xsl:text>
     <xsl:if test="$staged">
       <xsl:choose>
-        <xsl:when test="$copied"><xsl:text>  const { movers, pairs } = current();&#10;</xsl:text></xsl:when>
-        <xsl:when test="$some-still"><xsl:text>  const { things, moving = things, pairs } = current();&#10;</xsl:text></xsl:when>
-        <xsl:otherwise><xsl:text>  const { things, pairs } = current();&#10;</xsl:text></xsl:otherwise>
+        <xsl:when test="$copied"><xsl:text>  const { movers, pairs</xsl:text><xsl:value-of select="substring(': all', 1, 5 * boolean($rooms))" /><xsl:text> } = current();&#10;</xsl:text></xsl:when>
+        <xsl:when test="$some-still"><xsl:text>  const { things, moving = things, pairs</xsl:text><xsl:value-of select="substring(': all', 1, 5 * boolean($rooms))" /><xsl:text> } = current();&#10;</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>  const { things, pairs</xsl:text><xsl:value-of select="substring(': all', 1, 5 * boolean($rooms))" /><xsl:text> } = current();&#10;</xsl:text></xsl:otherwise>
       </xsl:choose>
     </xsl:if>
+    <xsl:if test="$staged and $rooms"><xsl:text>  // what comes in with a room is met from the next frame on
+  const pairs = all.filter(({ thing, other }) => thing.visible &amp;&amp; (!other || other.visible));
+</xsl:text></xsl:if>
     <xsl:if test="$hopping"><xsl:text>  stood.clear();&#10;</xsl:text></xsl:if>
     <xsl:if test="$riders"><xsl:value-of select="concat('  for (const thing of ', substring('movers', 1, 6 * boolean($copied)), substring('moving', 1, 6 * boolean($some-still and not($copied))), substring('things', 1, 6 * not($some-still or $copied)), ') thing.riding = undefined;&#10;')" /></xsl:if>
     <xsl:if test="$carriers"><xsl:text>  takeAlong();&#10;</xsl:text></xsl:if>

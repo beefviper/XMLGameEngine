@@ -89,6 +89,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "sunwell", "Sunwell", "pull(ship, star, thePull);" },
 		{ "tankduel", "Tank Duel", "if (down.forward) thrust(tank, drive);" },
 		{ "threekeys", "Three Keys", "putAway(room.things);" },
+		{ "vinerun", "Vine Run", "function climb(thing, speed, seconds)" },
 		{ "wicket", "Wicket", "hunt(fox, rabbit, status.pace, { ahead: 1 });" } }));
 	INFO(game);
 	const PageFolder folder("xge_test_web_js_page");

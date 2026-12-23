@@ -141,7 +141,8 @@
               <xsl:copy-of select="@class | *[not(self::position or self::velocity or self::sprite and $looks-alike = 'false')]" />
               <xsl:for-each select="$all">
                 <member name="{ancestor::scene/@name}-{@name}" only="{ancestor::scene/@name}">
-                  <xsl:copy-of select="sprite[$looks-alike = 'false'] | position | velocity" />
+                  <xsl:copy-of select="sprite[$looks-alike = 'false']" />
+                  <xsl:apply-templates select="position | velocity" mode="own" />
                 </member>
               </xsl:for-each>
             </group>
@@ -221,6 +222,15 @@
         </xsl:otherwise>
       </xsl:choose>
     </xsl:copy>
+  </xsl:template>
+  <!-- treasure.height, in what has another name now, is cellar-treasure.height -->
+  <xsl:template match="@* | node()" mode="own"><xsl:copy><xsl:apply-templates select="@* | node()" mode="own" /></xsl:copy></xsl:template>
+  <xsl:template match="objects/object/*//text()" mode="own">
+    <xsl:variable name="name" select="ancestor::object[last()]/@name" />
+    <xsl:choose>
+      <xsl:when test="starts-with(normalize-space(.), concat($name, '.'))"><xsl:value-of select="concat(ancestor::scene/@name, '-', normalize-space(.))" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="." /></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
   <xsl:template match="scene" mode="as-said"><xsl:copy><xsl:apply-templates select="@* | *" mode="together" /></xsl:copy></xsl:template>
 

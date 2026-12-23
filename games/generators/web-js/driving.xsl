@@ -11,7 +11,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="driving" select="//actions/action[thrust or swing or turn[node()] or play/@sound = $sounds[loop]/@name][@name = $inputs/trigger/@action]" />
+  <xsl:variable name="driving" select="//actions/action[thrust or swing or climb or turn[node()] or play/@sound = $sounds[loop]/@name][@name = $inputs/trigger/@action]" />
   <xsl:variable name="driven" select="$inputs/trigger[@action = $driving/@name]" />
   <xsl:variable name="thrusting" select="$movable[ancestor-or-self::*[self::object or self::group]/actions/action/thrust]" />
   <xsl:variable name="accelerating" select="$movable[acceleration or ancestor-or-self::*[pull]]" />
@@ -26,7 +26,7 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="turn/@direction | thrust/@direction" mode="knows" />
-  <xsl:template match="input[@on or @axis]/trigger[@action = //action[thrust or turn or swing]/@name]" mode="knows" priority="4">of what goes on while a key is held</xsl:template>
+  <xsl:template match="input[@on or @axis]/trigger[@action = //action[thrust or turn or swing or climb]/@name]" mode="knows" priority="4">of what goes on while a key is held</xsl:template>
   <xsl:template match="object/acceleration | group/acceleration | acceleration/x | acceleration/y" mode="knows" />
   <xsl:template match="acceleration[.//random]" mode="knows" priority="2">drawn at random</xsl:template>
 
@@ -52,8 +52,9 @@
       <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
       <xsl:text>&#10;// Each frame: what its keys that are down do to it.&#10;function </xsl:text>
       <xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'drive'" /></xsl:apply-templates>
-      <xsl:value-of select="concat('(', $one, ', down', substring(', seconds', 1, 9 * boolean($its/turn or $its/swing)), ') {&#10;')" />
+      <xsl:value-of select="concat('(', $one, ', down', substring(', seconds', 1, 9 * boolean($its/turn or $its/swing or $its/climb)), ') {&#10;')" />
       <xsl:apply-templates select="$its/swing" mode="drive"><xsl:with-param name="it" select="$one" /></xsl:apply-templates>
+      <xsl:call-template name="climb-drive"><xsl:with-param name="its" select="$its" /><xsl:with-param name="one" select="$one" /></xsl:call-template>
       <!-- it turns first, and goes the way it then faces -->
       <xsl:for-each select="$its/turn">
         <xsl:text>  if (down.</xsl:text><xsl:call-template name="drive-key" /><xsl:value-of select="concat(') turn(', $one, ', ', substring('-', 1, 1 * (@direction = 'counterclockwise')))" />
@@ -106,7 +107,7 @@
           <xsl:call-template name="key-list"><xsl:with-param name="triggers" select="$triggers[@object = current()/@object][@action = current()/@action]" /></xsl:call-template>
           <xsl:text>),&#10;</xsl:text>
         </xsl:for-each>
-        <xsl:text>  }</xsl:text><xsl:if test="$whose/actions/action[count(. | $driving) = count($driving)][turn or swing]">, seconds</xsl:if><xsl:text>);&#10;</xsl:text>
+        <xsl:text>  }</xsl:text><xsl:if test="$whose/actions/action[count(. | $driving) = count($driving)][turn or swing or climb]">, seconds</xsl:if><xsl:text>);&#10;</xsl:text>
       </xsl:for-each>
       <xsl:text>}&#10;</xsl:text>
     </xsl:if>

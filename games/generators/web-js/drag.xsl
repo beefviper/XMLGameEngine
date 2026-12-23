@@ -56,12 +56,13 @@ function changeSpeeds(seconds) {</xsl:otherwise>
         </xsl:choose><xsl:text>    thing.velocityX *= kept;
     thing.velocityY *= kept;
 </xsl:text></xsl:when>
-        <xsl:when test="not($dragged)"><xsl:text>    if (thing.accelerationX === undefined) continue;
+        <xsl:when test="not($dragged)"><xsl:text>    if (thing.accelerationX === undefined</xsl:text><xsl:if test="$footed"> || thing.grounded</xsl:if><xsl:if test="//climb"> || thing.climbing</xsl:if><xsl:text>) continue;
 </xsl:text><xsl:call-template name="lying" /><xsl:text>    thing.velocityX += thing.accelerationX * seconds;
     thing.velocityY += thing.accelerationY * seconds;
 </xsl:text></xsl:when>
         <xsl:otherwise>
           <xsl:call-template name="lying" />
+          <xsl:if test="$footed"><xsl:text>    if (thing.grounded</xsl:text><xsl:if test="//climb"> || thing.climbing</xsl:if><xsl:text>) continue;&#10;</xsl:text></xsl:if>
           <xsl:choose>
             <xsl:when test="$gripping and $grounds"><xsl:text>    const { accelerationX = 0, accelerationY = 0 } = thing;
     const { drag } = thing.under ?? thing;

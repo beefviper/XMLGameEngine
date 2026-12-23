@@ -13,10 +13,10 @@
   <!-- What is drawn with lines is a picture like those in rows, <bitmap><line>...</line></bitmap>:
        as big as they reach, and with a heading, as the square they turn in. -->
   <xsl:template match="objects//drawing[@from] | pictures/drawing[line]" mode="animated">
-    <bitmap><xsl:copy-of select="@* | node()" /></bitmap>
+    <bitmap><xsl:apply-templates select="@* | node()" mode="animated" /></bitmap>
   </xsl:template>
   <xsl:template match="objects//sprite[line]" mode="animated">
-    <sprite><xsl:copy-of select="@*" /><bitmap><xsl:copy-of select="node()" /></bitmap></sprite>
+    <sprite><xsl:copy-of select="@*" /><bitmap><xsl:apply-templates select="node()" mode="animated" /></bitmap></sprite>
   </xsl:template>
   <xsl:template match="bitmap[line or /game/pictures/bitmap[line]/@name = @from]" mode="size" priority="1">
     <xsl:variable name="lines" select="line | /game/pictures/bitmap[@name = current()/@from]/line" />
@@ -43,6 +43,39 @@
   <xsl:template name="thickest">
     <xsl:param name="lines" />
     <xsl:for-each select="$lines"><xsl:sort select="sum(thickness) + not(thickness)" data-type="number" order="descending" /><xsl:if test="position() = 1"><xsl:value-of select="sum(thickness) + not(thickness)" /></xsl:if></xsl:for-each>
+  </xsl:template>
+  <!-- a place along a line that is said with the game's numbers -->
+  <xsl:template match="line/from/*[string(number(.)) = 'NaN'] | line/to/*[string(number(.)) = 'NaN'] | line/thickness[string(number(.)) = 'NaN']" mode="animated">
+    <xsl:copy><xsl:apply-templates select="." mode="reckoned" /></xsl:copy>
+  </xsl:template>
+  <xsl:template match="*" mode="reckoned">
+    <xsl:variable name="named" select="/game/variables/variable[@name = normalize-space(current())]" />
+    <xsl:choose>
+      <xsl:when test="*"><xsl:apply-templates select="*[1]" mode="reckoned" /></xsl:when>
+      <xsl:when test="$named"><xsl:apply-templates select="$named" mode="reckoned" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="normalize-space(.)" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="add | subtract | multiply | divide" mode="reckoned">
+    <xsl:param name="so-far"><xsl:apply-templates select="value[1]" mode="reckoned" /></xsl:param>
+    <xsl:param name="next" select="2" />
+    <xsl:choose>
+      <xsl:when test="value[$next]">
+        <xsl:variable name="number"><xsl:apply-templates select="value[$next]" mode="reckoned" /></xsl:variable>
+        <xsl:apply-templates select="." mode="reckoned">
+          <xsl:with-param name="so-far">
+            <xsl:choose>
+              <xsl:when test="self::add"><xsl:value-of select="$so-far + $number" /></xsl:when>
+              <xsl:when test="self::subtract"><xsl:value-of select="$so-far - $number" /></xsl:when>
+              <xsl:when test="self::multiply"><xsl:value-of select="$so-far * $number" /></xsl:when>
+              <xsl:otherwise><xsl:value-of select="$so-far div $number" /></xsl:otherwise>
+            </xsl:choose>
+          </xsl:with-param>
+          <xsl:with-param name="next" select="$next + 1" />
+        </xsl:apply-templates>
+      </xsl:when>
+      <xsl:otherwise><xsl:value-of select="$so-far" /></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
   <!-- halfway between the least and the most of them -->
   <xsl:template name="outermost">

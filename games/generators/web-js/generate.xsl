@@ -62,6 +62,8 @@
   <xsl:include href="verbs/bounce.xsl" />
   <xsl:include href="verbs/carry.xsl" />
   <xsl:include href="verbs/chase.xsl" />
+  <xsl:include href="verbs/climb.xsl" />
+  <xsl:include href="verbs/copy.xsl" />
   <xsl:include href="verbs/count.xsl" />
   <xsl:include href="verbs/deflect.xsl" />
   <xsl:include href="verbs/despawn.xsl" />
@@ -73,6 +75,7 @@
   <xsl:include href="verbs/grow.xsl" />
   <xsl:include href="verbs/hop.xsl" />
   <xsl:include href="verbs/knock.xsl" />
+  <xsl:include href="verbs/jump.xsl" />
   <xsl:include href="verbs/land.xsl" />
   <xsl:include href="verbs/move.xsl" />
   <xsl:include href="verbs/push.xsl" />
