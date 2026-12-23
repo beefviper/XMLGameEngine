@@ -296,10 +296,17 @@ function solidParts(thing) {
         <xsl:text>thing;&#10;</xsl:text>
       </xsl:otherwise>
     </xsl:choose>
-    <xsl:text>  if (!picture) return [thing];
-  picture.runs ??= runsOf(picture);
-  const { velocityX, velocityY } = thing;
-  return picture.runs.map(({ x, y, width, height }) =>
+    <xsl:text>  if (!picture || !thing.drawn) return [thing];
+</xsl:text>
+    <xsl:choose>
+      <xsl:when test="$drawn/heading"><xsl:text>  const runs = 'heading' in thing
+    ? turnedRuns(picture, Math.round(thing.heading))
+    : (picture.runs ??= runsOf(picture));
+</xsl:text></xsl:when>
+      <xsl:otherwise><xsl:text>  const runs = picture.runs ??= runsOf(picture);&#10;</xsl:text></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>  const { velocityX, velocityY } = thing;
+  return runs.map(({ x, y, width, height }) =>
     ({ x: thing.x + x, y: thing.y + y, width, height, velocityX, velocityY }));
 }
 
@@ -314,6 +321,42 @@ function runsOf(picture) {
   })));
 }
 </xsl:text>
+    <xsl:if test="$drawn/heading">
+      <xsl:text>
+// The same of a picture turned so many degrees about the middle of a square that
+// has room for it at any heading: runs one pixel high.
+function turnedRuns(picture, degrees) {
+  picture.turnedRuns ??= {};
+  return picture.turnedRuns[degrees] ??= findTurnedRuns(picture, degrees);
+}
+
+function findTurnedRuns(picture, degrees) {
+</xsl:text>
+      <xsl:call-template name="read-rows" />
+      <xsl:text>  const width = rows[0].length * scale;
+  const height = rows.length * scale;
+  const side = Math.ceil(Math.hypot(width, height));
+  // what of the picture lies under a pixel of the square, turned back
+  const solidAt = (x, y) => {
+    const right = x + 0.5 - side / 2;
+    const down = y + 0.5 - side / 2;
+    const column = Math.floor((right * cosine(degrees) + down * sine(degrees) + width / 2 + 1e-4) / scale);
+    const row = Math.floor((down * cosine(degrees) - right * sine(degrees) + height / 2 + 1e-4) / scale);
+    return (rows[row]?.[column] ?? '.') !== '.';
+  };
+  const runs = [];
+  for (let y = 0; y &lt; side; ++y) {
+    for (let x = 0; x &lt; side; ++x) {
+      if (!solidAt(x, y)) continue;
+      const from = x;
+      while (solidAt(x + 1, y)) ++x;
+      runs.push({ x: from, y, width: x + 1 - from, height: 1 });
+    }
+  }
+  return runs;
+}
+</xsl:text>
+    </xsl:if>
   </xsl:template>
 
   <xsl:template name="moving">

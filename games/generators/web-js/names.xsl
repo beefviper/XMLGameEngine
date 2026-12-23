@@ -18,7 +18,7 @@
       ' states stack current change push pop replace newGame startTimers countTimers kept putBack keep remember people seats holding hold computerPlays keyChanged personKey padButtons padDown readPads stickAt readStick ',
       ' sounds speakers playSound panSounds localStorage navigator AudioContext demo demoPlaying demoTime demoNext keptBefore startDemo stopDemo playDemo pairsOf ',
       ' pictures animations pictureOf animation shown fire reverse reveal showFor picturesShown drawPicture despawnAll changed gather movers passTime timers paint rowsOf solidParts runsOf touching roundMeeting towards sideFacing wayApart bounceOff knock slowDown wrap hiss track die become canMeet mouse meets ways takeStep stepAll isCell inCell putInCell freeCell linksOf pick despawn go spawn shove sameCell undo undoable changeable undoSteps sameThings watch watched ',
-      ' thing other side list seconds bounce deflect fullscreen move stick ')" />
+      ' findTurnedRuns aim chase nearest wayTo headingOf drawLine freeNumber turnedRuns findTurnedRuns thing other side list seconds bounce deflect fullscreen move stick ')" />
 
   <!-- A name of its own in the page. -->
   <xsl:template name="own-name">
@@ -67,7 +67,7 @@
   </xsl:template>
   <!-- a member with no name goes by its number: spark1, help2 -->
   <xsl:template match="member[not(@name)]" mode="called" priority="2">
-    <xsl:variable name="one"><xsl:apply-templates select=".." mode="one" /></xsl:variable>
+    <xsl:variable name="one"><xsl:apply-templates select=".." mode="own-one" /></xsl:variable>
     <xsl:variable name="words">
       <xsl:choose>
         <xsl:when test="$one = 'thing'"><xsl:value-of select="../@name" /></xsl:when>
@@ -84,7 +84,19 @@
       <xsl:when test="$last &gt; 1 and substring(@name, $last) = 's' and not(member[@name = $singular])">
         <xsl:call-template name="object-name"><xsl:with-param name="words" select="$singular" /></xsl:call-template>
       </xsl:when>
+      <!-- one of the salvo is a meteor -->
+      <xsl:when test="parent::group"><xsl:apply-templates select=".." mode="one" /></xsl:when>
       <xsl:otherwise>thing</xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <!-- The same for a name that has to be the group's own: thing where only the
+       group around it says what they are. -->
+  <xsl:template match="object | group" mode="own-one">
+    <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+    <xsl:variable name="outer"><xsl:apply-templates select="parent::group" mode="one" /></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="$one = $outer">thing</xsl:when>
+      <xsl:otherwise><xsl:value-of select="$one" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
   <xsl:template name="object-name">
@@ -100,7 +112,7 @@
   <!-- A function about an object or a group's members: paddleUp, ballAtEdge. -->
   <xsl:template match="object | group" mode="function-name">
     <xsl:param name="does" />
-    <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+    <xsl:variable name="one"><xsl:apply-templates select="." mode="own-one" /></xsl:variable>
     <xsl:variable name="who">
       <xsl:choose>
         <xsl:when test="$one = 'thing' and parent::group"><xsl:apply-templates select="." mode="called" /></xsl:when>

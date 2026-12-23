@@ -41,7 +41,7 @@
     <xsl:value-of select="concat('  };&#10;  ', $list, '.push(thing);&#10;  return thing;&#10;}&#10;')" />
   </xsl:template>
   <xsl:template match="group" mode="maker-name">
-    <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+    <xsl:variable name="one"><xsl:apply-templates select="." mode="own-one" /></xsl:variable>
     <xsl:variable name="who">
       <xsl:choose>
         <xsl:when test="$one = 'thing'"><xsl:value-of select="@name" /></xsl:when>

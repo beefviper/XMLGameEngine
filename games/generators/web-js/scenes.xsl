@@ -12,11 +12,11 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="state/scenes | scenes/@one | scenes/@many | scenes/scene | scene/@name | scene/ways | ways/way | way/@name | way/@scene
-      | scene/variables | scene/variables/variable | scene/map | scene/conditions | scene/timers | conditions/@like | objects/*/@in" mode="knows" />
+      | scene/variables | scene/variables/variable | scene/map | scene/conditions | scene/timers | scene/waiting | scene/waiting/@object | conditions/@like | objects/*/@in" mode="knows" />
   <xsl:template match="scenes[@apart]" mode="knows" priority="2">with something of each in &apos;<xsl:value-of select="@apart" />&apos;</xsl:template>
   <xsl:template match="state[preceding-sibling::state/scenes]/scenes" mode="knows" priority="3">in a second state</xsl:template>
-  <xsl:template match="way/@name[. = ../../../variables/variable/@name or . = ../../../map/@name or . = 'name' or . = 'conditions' or . = 'timers']
-      | scene/variables/variable/@name[. = ../../../map/@name or . = 'name' or . = 'conditions' or . = 'timers']" mode="knows" priority="2">that something else of the scene has</xsl:template>
+  <xsl:template match="way/@name[. = ../../../variables/variable/@name or . = ../../../map/@name or . = 'name' or . = 'conditions' or . = 'timers' or . = 'waiting']
+      | scene/variables/variable/@name[. = ../../../map/@name or . = 'name' or . = 'conditions' or . = 'timers' or . = 'waiting']" mode="knows" priority="2">that something else of the scene has</xsl:template>
 
   <xsl:variable name="scenes" select="$states/scenes[not(@apart)]/scene" />
   <xsl:variable name="scene-one" select="string($scenes[1]/../@one)" />
@@ -64,6 +64,9 @@
           <xsl:apply-templates select="row" mode="row-of-letters"><xsl:with-param name="indent" select="'      '" /></xsl:apply-templates>
           <xsl:text>    ],&#10;</xsl:text>
         </xsl:for-each>
+        <xsl:if test="waiting">
+          <xsl:text>    waiting: </xsl:text><xsl:call-template name="list-of"><xsl:with-param name="matched" select="$kinds[@name = current()/waiting/@object]" /></xsl:call-template><xsl:text>,&#10;</xsl:text>
+        </xsl:if>
         <xsl:apply-templates select="timers[timer]" mode="record"><xsl:with-param name="indent" select="'    '" /></xsl:apply-templates>
         <xsl:for-each select="conditions">
           <xsl:text>    conditions: </xsl:text><xsl:apply-templates select="parent::scene[not(current()/@like)] | $scenes[@name = current()/@like]" mode="conditions-name" /><xsl:text>,&#10;</xsl:text>
@@ -91,6 +94,7 @@
       </xsl:for-each>
       <xsl:for-each select="$copied[ancestor-or-self::*/@in]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin" /></xsl:for-each>
       <xsl:for-each select="$maps[@in]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin" /></xsl:for-each>
+      <xsl:if test="$scenes/waiting"><xsl:value-of select="concat('  for (const thing of ', $scene-one, '.waiting', substring(' ?? []', 1, 9 * boolean($scenes[not(waiting)])), ') thing.visible = false;&#10;')" /></xsl:if>
       <xsl:text>}&#10;</xsl:text>
     </xsl:if>
   </xsl:template>

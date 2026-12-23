@@ -12,7 +12,7 @@
      - An animation is a look (animations.xsl), and a piece only ever spawned or
        fired a group of copies (copies.xsl).
      - A group in a group has all it takes from the outer one: its sprite, its
-       place, its columns and rows, its numbers. The rules stay with the group
+       place, its columns and rows, its numbers, its timers. The rules stay with the group
        they are written in, for they are one function for all it holds.
      - A member that changes a look of its group's has it whole, and so have the
        others of that group.
@@ -130,7 +130,8 @@
         <xsl:apply-templates select="." mode="taken"><xsl:with-param name="outer" select="$outer" /></xsl:apply-templates>
         <xsl:if test="$outer/collisions and not(collisions)"><collisions /></xsl:if>
         <xsl:apply-templates select="collisions | actions | *[not(self::collisions or self::actions or self::group or self::sprite or self::position
-            or self::velocity or self::padding or self::columns or self::rows or self::variables or self::hidden or self::waiting or self::drag or self::mass)]" />
+            or self::velocity or self::padding or self::columns or self::rows or self::variables or self::hidden or self::waiting or self::drag or self::mass
+            or self::heading or self::facing or self::timers or self::ready)]" />
       </group>
     </xsl:variable>
     <xsl:variable name="group" select="exsl:node-set($made)/group" />
@@ -139,7 +140,8 @@
         <group>
           <xsl:copy-of select="$group/@* | $group/collisions | $group/actions" />
           <xsl:copy-of select="$group/*[not(self::collisions or self::actions or self::sprite or self::position or self::velocity
-              or self::padding or self::columns or self::rows or self::variables or self::hidden or self::waiting or self::drag or self::mass)]" />
+              or self::padding or self::columns or self::rows or self::variables or self::hidden or self::waiting or self::drag or self::mass
+              or self::heading or self::facing or self::timers)]" />
           <xsl:apply-templates select="group" mode="whole"><xsl:with-param name="outer" select="$group" /></xsl:apply-templates>
         </group>
       </xsl:when>
@@ -151,12 +153,18 @@
   <xsl:template match="group | row" mode="taken">
     <xsl:param name="outer" />
     <xsl:copy-of select="(columns | $outer/columns[not(current()/columns)]) | (rows | $outer/rows[not(current()/rows)]) | (hidden | $outer/hidden[not(current()/hidden)])
-        | (waiting | $outer/waiting[not(current()/waiting)])
+        | (waiting | $outer/waiting[not(current()/waiting or current()/ready)])
+        | (heading | $outer/heading[not(current()/heading)]) | (facing | $outer/facing[not(current()/facing)])
         | (drag | $outer/drag[not(current()/drag)]) | (mass | $outer/mass[not(current()/mass)])" />
     <xsl:call-template name="sprites"><xsl:with-param name="outer" select="$outer" /></xsl:call-template>
     <xsl:call-template name="parts"><xsl:with-param name="own" select="position" /><xsl:with-param name="outer" select="$outer/position" /></xsl:call-template>
     <xsl:call-template name="parts"><xsl:with-param name="own" select="velocity" /><xsl:with-param name="outer" select="$outer/velocity" /></xsl:call-template>
     <xsl:call-template name="parts"><xsl:with-param name="own" select="padding" /><xsl:with-param name="outer" select="$outer/padding" /></xsl:call-template>
+    <xsl:if test="timers or $outer/timers">
+      <timers>
+        <xsl:copy-of select="$outer/timers/timer[not(@name and @name = current()/timers/timer/@name)] | timers/timer" />
+      </timers>
+    </xsl:if>
     <xsl:if test="variables or $outer/variables">
       <variables>
         <xsl:copy-of select="$outer/variables/variable[not(@name = current()/variables/variable/@name)] | variables/variable" />

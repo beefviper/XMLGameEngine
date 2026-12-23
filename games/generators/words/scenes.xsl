@@ -19,6 +19,8 @@
        <conditions like="room1" />.
      - A thing that only looks different in each has a look for each, named as the
        scene is, and shows that one (<group name="raiders" looks="scenes">).
+     - One that waits in some and is ready in others is ready, and the scene says
+       what waits in it: <waiting object="more" />.
      - A thing that is not the same in every scene leaves the scenes as they were,
        with its name (<scenes apart="ridge">), for the list of gaps. -->
 <xsl:stylesheet version="1.0"
@@ -59,20 +61,24 @@
         <xsl:variable name="all" select="$scenes/objects/*[@name = current()/@name]" />
         <xsl:variable name="alike"><xsl:call-template name="alike"><xsl:with-param name="things" select="$all" /></xsl:call-template></xsl:variable>
         <xsl:variable name="alike-but-looks">
-          <xsl:if test="$alike = 'false' and not($all[count(sprite) != 1 or sprite/@name])">
-            <xsl:variable name="bare"><xsl:apply-templates select="$all" mode="bare" /></xsl:variable>
-            <xsl:call-template name="alike"><xsl:with-param name="things" select="exsl:node-set($bare)/*" /></xsl:call-template>
-          </xsl:if>
+          <xsl:if test="$alike = 'false'"><xsl:call-template name="alike-but-looks"><xsl:with-param name="things" select="$all" /></xsl:call-template></xsl:if>
         </xsl:variable>
-        <thing name="{@name}" same="{count($all) = count($scenes) and ($alike = 'true' or $alike-but-looks = 'true')}">
+        <xsl:variable name="waits" select="$alike = 'false' and $alike-but-looks != 'true' and $all//*[self::waiting or self::ready]" />
+        <xsl:variable name="none-waits"><xsl:if test="$waits"><xsl:apply-templates select="$all" mode="ready" /></xsl:if></xsl:variable>
+        <xsl:variable name="ready" select="exsl:node-set($none-waits)/*" />
+        <xsl:variable name="ready-alike"><xsl:if test="$waits"><xsl:call-template name="alike"><xsl:with-param name="things" select="$ready" /></xsl:call-template></xsl:if></xsl:variable>
+        <xsl:variable name="ready-but-looks"><xsl:if test="$ready-alike = 'false'"><xsl:call-template name="alike-but-looks"><xsl:with-param name="things" select="$ready" /></xsl:call-template></xsl:if></xsl:variable>
+        <thing name="{@name}" same="{count($all) = count($scenes) and contains(concat($alike, $alike-but-looks, $ready-alike, $ready-but-looks), 'true')}">
+          <xsl:if test="$waits"><xsl:attribute name="waits">apart</xsl:attribute></xsl:if>
           <xsl:copy>
             <xsl:copy-of select="@*" /><xsl:attribute name="in">scenes</xsl:attribute>
             <xsl:choose>
-              <xsl:when test="$alike-but-looks = 'true'">
+              <xsl:when test="$alike-but-looks = 'true' or $ready-but-looks = 'true'">
                 <xsl:attribute name="looks">scenes</xsl:attribute>
                 <xsl:for-each select="$all"><sprite name="{ancestor::scene/@name}"><xsl:copy-of select="sprite/*" /></sprite></xsl:for-each>
-                <xsl:copy-of select="*[not(self::sprite)]" />
+                <xsl:copy-of select="$ready[1]/*[not(self::sprite)] | *[not($waits)][not(self::sprite)]" />
               </xsl:when>
+              <xsl:when test="$waits"><xsl:copy-of select="$ready[1]/*" /></xsl:when>
               <xsl:otherwise><xsl:copy-of select="*[not(self::row and parent::map)]" /></xsl:otherwise>
             </xsl:choose>
           </xsl:copy>
@@ -103,6 +109,7 @@
             <xsl:for-each select="$scenes">
               <xsl:copy>
                 <xsl:copy-of select="@* | *[not(self::objects or self::conditions)]" />
+                <xsl:for-each select="objects/*[@name = $things[@waits]/@name]/descendant-or-self::*[self::object or self::group][not(group)][ancestor-or-self::*[waiting or ready][1]/waiting]"><waiting object="{@name}" /></xsl:for-each>
                 <xsl:for-each select="objects/map"><map name="{@name}"><xsl:copy-of select="row" /></map></xsl:for-each>
                 <xsl:for-each select="conditions">
                   <xsl:variable name="said"><xsl:apply-templates select="." mode="said" /></xsl:variable>
@@ -126,6 +133,19 @@
     </xsl:copy>
   </xsl:template>
   <xsl:template match="scene" mode="as-said"><xsl:copy><xsl:apply-templates select="@* | *" mode="together" /></xsl:copy></xsl:template>
+
+  <!-- Things as they are when nothing in them waits. -->
+  <xsl:template match="@* | node()" mode="ready"><xsl:copy><xsl:apply-templates select="@* | node()" mode="ready" /></xsl:copy></xsl:template>
+  <xsl:template match="*[self::object or self::group][@name]/waiting | *[self::object or self::group][@name]/ready" mode="ready" />
+
+  <!-- Whether they say the same but for how they look, each with one look. -->
+  <xsl:template name="alike-but-looks">
+    <xsl:param name="things" />
+    <xsl:if test="not($things[count(sprite) != 1 or sprite/@name])">
+      <xsl:variable name="bare"><xsl:apply-templates select="$things" mode="bare" /></xsl:variable>
+      <xsl:call-template name="alike"><xsl:with-param name="things" select="exsl:node-set($bare)/*" /></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
 
   <!-- Whether all of some things say the same. -->
   <xsl:template name="alike">

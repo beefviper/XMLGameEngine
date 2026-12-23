@@ -1,0 +1,104 @@
+<!-- hounds.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!--
+  Hounds: the words of Sky Shield put together another way. A fox, moved by the
+  keys, is chased by hounds that keep a little way off and turn to it; the far
+  ones only come out at dusk, when the kite on its string has come down. A gun
+  that turns shoots darts at the nearest hound, the second dart on a wire, and
+  a hound that is hit runs from its kennel again.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+  <window name="Hounds">
+    <width>400</width>
+    <height>300</height>
+  </window>
+  <variables>
+    <variable name="stride">90</variable>
+  </variables>
+  <objects>
+    <group name="hounds" class="hound">
+      <sprite><bitmap from="hound" /></sprite>
+      <position><x>20</x><y>20</y></position>
+      <heading>90</heading>
+      <collisions>
+        <type>pixel</type>
+        <collision class="dart"><inc variable="tally.hit" /><reset /></collision>
+      </collisions>
+      <timers><timer><every>0.01</every><chase object="fox">pace<near>40</near></chase></timer></timers>
+      <group name="closer"><member /><member /></group>
+      <group name="farther"><position><x>350</x><y>260</y></position><member /><member /><member /></group>
+    </group>
+    <object name="dart" class="dart">
+      <sprite><rectangle><width>4</width><height>4</height><color>white</color></rectangle></sprite>
+      <velocity><y>-150</y></velocity>
+      <most>2</most>
+      <collisions>
+        <collision edge="all"><despawn /></collision>
+        <collision class="hound"><despawn /></collision>
+      </collisions>
+    </object>
+  </objects>
+  <states>
+    <state name="heath">
+      <objects>
+        <object name="tally"><variables><variable name="hit">0</variable></variables></object>
+        <object name="fox">
+          <sprite><rectangle><width>16</width><height>10</height><color>orange</color></rectangle></sprite>
+          <position><x>200</x><y>200</y></position>
+          <collisions><collision edge="all"><stick /></collision></collisions>
+          <actions>
+            <action name="left"><move direction="left">stride</move></action>
+            <action name="right"><move direction="right">stride</move></action>
+            <action name="up"><move direction="up">stride</move></action>
+            <action name="down"><move direction="down">stride</move></action>
+          </actions>
+        </object>
+        <object name="gun">
+          <sprite><bitmap from="gun" /></sprite>
+          <position><x>190</x><y>120</y></position>
+          <heading>0</heading>
+          <timers><timer><every>0.8</every><aim object="hounds" /><fire object="dart" /></timer></timers>
+        </object>
+        <object name="wire"><sprite><tether from="gun" to="dart.2"><thickness>2</thickness><color>red</color></tether></sprite><position><x>0</x><y>0</y></position></object>
+        <object name="string"><sprite><tether from="fox" to="kite" /></sprite><position><x>0</x><y>0</y></position></object>
+      </objects>
+      <scenes>
+        <scene name="noon">
+          <variables><variable name="pace">60</variable></variables>
+          <objects>
+            <group name="hounds" />
+            <group name="farther"><waiting /></group>
+            <object name="kite">
+              <sprite><rectangle><width>12</width><height>12</height><color>cyan</color></rectangle></sprite>
+              <position><x>300</x><y>40</y></position>
+            </object>
+          </objects>
+          <timers><timer name="turn"><after>8</after><enter scene="dusk" /></timer></timers>
+        </scene>
+        <scene name="dusk" from="noon">
+          <variables><variable name="pace">80</variable></variables>
+          <objects>
+            <group name="farther"><ready /></group>
+            <object name="kite"><waiting /></object>
+          </objects>
+          <timers><timer name="turn"><after>8</after><reset object="gun" /></timer></timers>
+        </scene>
+      </scenes>
+      <inputs>
+        <input><button>a</button><trigger object="fox" action="left" /></input>
+        <input><button>d</button><trigger object="fox" action="right" /></input>
+        <input><button>w</button><trigger object="fox" action="up" /></input>
+        <input><button>s</button><trigger object="fox" action="down" /></input>
+        <input><button>r</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <pictures>
+    <bitmap name="hound"><row>.*.</row><row>***</row><row>.*.</row><row>.*.</row><row>*.*</row><scale>4</scale><color>brown</color></bitmap>
+    <bitmap name="gun"><row>.*.</row><row>.*.</row><row>***</row><scale>5</scale><color>grey</color></bitmap>
+  </pictures>
+</game>

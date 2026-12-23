@@ -43,10 +43,13 @@
   <xsl:include href="seats.xsl" />
   <xsl:include href="sounds.xsl" />
   <xsl:include href="states.xsl" />
+  <xsl:include href="tethers.xsl" />
   <xsl:include href="text.xsl" />
   <xsl:include href="timers.xsl" />
+  <xsl:include href="verbs/aim.xsl" />
   <xsl:include href="verbs/become.xsl" />
   <xsl:include href="verbs/bounce.xsl" />
+  <xsl:include href="verbs/chase.xsl" />
   <xsl:include href="verbs/count.xsl" />
   <xsl:include href="verbs/deflect.xsl" />
   <xsl:include href="verbs/despawn.xsl" />

@@ -14,7 +14,7 @@
   <xsl:template match="state/timers | scene/timers | object/timers | group/timers | timers/timer | timer/after | timer/every" mode="knows" />
   <xsl:template match="state/timers/timer/@name | scene/timers/timer/@name" mode="knows" />
   <xsl:template match="timer/every[number(.) &lt;= 0]" mode="knows" priority="2">of no time</xsl:template>
-  <xsl:template match="map/*/timers | group[group or columns or member]/timers" mode="knows" priority="4">of each of several</xsl:template>
+  <xsl:template match="map/*/timers | group[columns or member]/timers" mode="knows" priority="4">of each of several</xsl:template>
 
   <xsl:variable name="timed" select="$kinds[timers]" />
   <!-- Whether time does something to the things themselves. -->
@@ -29,7 +29,7 @@
       <xsl:variable name="runs" select="*[not(self::after or self::every)]" />
       <xsl:value-of select="concat($indent, '  { ', name(after | every), ': () =&gt; ')" />
       <xsl:apply-templates select="after | every" mode="value" />
-      <xsl:value-of select="concat(', run(', $it, ') {')" />
+      <xsl:value-of select="concat(', run(', $it, substring(', seconds', 1, 9 * boolean($runs/descendant-or-self::chase)), ') {')" />
       <xsl:choose>
         <xsl:when test="$runs[self::condition or self::hop or self::shove or self::fire or self::spawn][following-sibling::*] or $runs/self::condition">
           <xsl:text>&#10;</xsl:text>
@@ -64,7 +64,7 @@ function countTimers(owner, seconds) {
       if (timer.left &gt; 1e-4) break;
       due = -timer.left;
       timer.left = timer.after ? Infinity : undefined;
-      timer.run(owner);
+      timer.run(owner</xsl:text><xsl:if test="//timer//chase">, seconds</xsl:if><xsl:text>);
     }
   }
 }

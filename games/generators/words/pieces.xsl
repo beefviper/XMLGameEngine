@@ -27,7 +27,10 @@
       <objects><xsl:apply-templates select="$left" mode="whole-piece" /></objects>
     </xsl:if>
   </xsl:template>
-  <xsl:template match="/game/states//objects/*" mode="pieces"><xsl:apply-templates select="." mode="whole-piece" /></xsl:template>
+  <xsl:template match="/game/states//objects" mode="pieces">
+    <xsl:variable name="list"><xsl:apply-templates select="*" mode="whole-piece" /></xsl:variable>
+    <objects><xsl:call-template name="changed-inside"><xsl:with-param name="list" select="exsl:node-set($list)/*" /><xsl:with-param name="own" select="*" /></xsl:call-template></objects>
+  </xsl:template>
   <xsl:template match="scenes/scene" mode="pieces"><xsl:apply-templates select="." mode="whole-scene" /></xsl:template>
 
   <!-- A thing with all of the piece it takes. -->
@@ -79,6 +82,7 @@
           <xsl:when test="self::collisions">
             <xsl:copy><xsl:copy-of select="@* | $same/@*" /><xsl:copy-of select="*" /><xsl:copy-of select="$same/*" /></xsl:copy>
           </xsl:when>
+          <xsl:when test="self::waiting and $own/ready or self::ready and $own/waiting" />
           <!-- these all go when any is written, and any other is replaced -->
           <xsl:when test="not($same)"><xsl:copy-of select="." /></xsl:when>
         </xsl:choose>
@@ -94,6 +98,30 @@
               or self::timers or self::ways or self::conditions or self::collisions">
             <xsl:if test="not($there)"><xsl:copy-of select="." /></xsl:if>
           </xsl:when>
+          <xsl:otherwise><xsl:copy-of select="." /></xsl:otherwise>
+        </xsl:choose>
+      </xsl:for-each>
+    </xsl:copy>
+  </xsl:template>
+
+  <!-- Some things, where one named like a part of another of them is a change of
+       that part: <group name="more"><waiting /></group> beside the meteors, which
+       hold it. -->
+  <xsl:template name="changed-inside">
+    <xsl:param name="list" />
+    <xsl:param name="own" />
+    <xsl:variable name="parts" select="$own[not(@from)][@name = $list//*[self::group or self::member]/@name]" />
+    <xsl:apply-templates select="$list[not(@name = $parts/@name)]" mode="inside"><xsl:with-param name="parts" select="$parts" /></xsl:apply-templates>
+  </xsl:template>
+  <xsl:template match="*" mode="inside">
+    <xsl:param name="parts" />
+    <xsl:copy>
+      <xsl:copy-of select="@*" />
+      <xsl:for-each select="node()">
+        <xsl:variable name="part" select="$parts[(current()/self::group or current()/self::member) and @name = current()/@name]" />
+        <xsl:choose>
+          <xsl:when test="$part"><xsl:apply-templates select="$part" mode="changed"><xsl:with-param name="base" select="." /></xsl:apply-templates></xsl:when>
+          <xsl:when test="self::group"><xsl:apply-templates select="." mode="inside"><xsl:with-param name="parts" select="$parts" /></xsl:apply-templates></xsl:when>
           <xsl:otherwise><xsl:copy-of select="." /></xsl:otherwise>
         </xsl:choose>
       </xsl:for-each>
@@ -122,7 +150,7 @@
         <xsl:variable name="base" select="exsl:node-set($made)/scene" />
         <xsl:variable name="objects" select="objects/*" />
         <scene name="{@name}">
-          <objects>
+          <xsl:variable name="list">
             <xsl:for-each select="$base/objects/*">
               <xsl:variable name="named" select="$objects[@name = current()/@name]" />
               <xsl:choose>
@@ -132,7 +160,8 @@
               </xsl:choose>
             </xsl:for-each>
             <xsl:apply-templates select="$objects[not(@name = $base/objects/*/@name)]" mode="whole-piece" />
-          </objects>
+          </xsl:variable>
+          <objects><xsl:call-template name="changed-inside"><xsl:with-param name="list" select="exsl:node-set($list)/*" /><xsl:with-param name="own" select="$objects" /></xsl:call-template></objects>
           <xsl:for-each select="exsl:node-set($own)/scene">
             <xsl:variable name="rest"><xsl:apply-templates select="." mode="changed"><xsl:with-param name="base" select="$base" /></xsl:apply-templates></xsl:variable>
             <xsl:copy-of select="exsl:node-set($rest)/scene/*[not(self::objects)]" />

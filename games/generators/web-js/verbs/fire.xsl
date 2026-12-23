@@ -22,10 +22,13 @@
   <xsl:template match="fire" mode="function-of">
     <xsl:variable name="turned" select="$kinds[.//fire][heading]" />
     <xsl:variable name="shooters" select="$kinds[.//fire][not(heading)]" />
+    <xsl:variable name="aimed" select="$kinds[.//fire][.//aim]" />
     <xsl:variable name="says"><xsl:if test="//fire[following-sibling::*]"> false</xsl:if></xsl:variable>
     <xsl:text>
 // Sends a shot</xsl:text>
-    <xsl:if test="$turned"><xsl:text> at its own speed the way the thing is turned, from its rim</xsl:text><xsl:if test="$shooters">;
+    <xsl:if test="$aimed"><xsl:text> straight the way the thing is aimed, at its own speed, just clear
+// of it; one not aimed yet sends it</xsl:text></xsl:if>
+    <xsl:if test="$turned"><xsl:text> at its own speed the way the thing is turned</xsl:text><xsl:choose><xsl:when test="$aimed">,&#10;// from its rim</xsl:when><xsl:otherwise>, from its rim</xsl:otherwise></xsl:choose><xsl:if test="$shooters">;
 // or</xsl:if></xsl:if>
     <xsl:if test="$shooters"> from the middle of </xsl:if>
     <xsl:choose>
@@ -36,10 +39,25 @@
 // speed</xsl:when>
       <xsl:otherwise>the top of the thing</xsl:otherwise>
     </xsl:choose>
-    <xsl:text>. None may be left to send.
+    <xsl:text>.</xsl:text>
+    <xsl:choose><xsl:when test="$aimed"><xsl:text>&#10;// </xsl:text></xsl:when><xsl:otherwise><xsl:text> </xsl:text></xsl:otherwise></xsl:choose>
+    <xsl:text>None may be left to send.
 function fire(shot, thing) {
   if (!shot) return</xsl:text><xsl:value-of select="$says" /><xsl:text>;
 </xsl:text>
+    <xsl:if test="$aimed">
+      <xsl:text>  if (thing.aim) {
+    const { x, y } = thing.aim;
+    const clear = Math.max(Math.abs(x) * (thing.width + shot.width), Math.abs(y) * (thing.height + shot.height)) / 2;
+    const speed = Math.hypot(shot.velocityX, shot.velocityY);
+    shot.x = thing.x + thing.width / 2 + x * clear - shot.width / 2;
+    shot.y = thing.y + thing.height / 2 + y * clear - shot.height / 2;
+    shot.velocityX = x * speed;
+    shot.velocityY = y * speed;
+    return</xsl:text><xsl:if test="$says != ''"> true</xsl:if><xsl:text>;
+  }
+</xsl:text>
+    </xsl:if>
     <xsl:if test="$turned">
       <xsl:variable name="in"><xsl:if test="$shooters"><xsl:text>  </xsl:text></xsl:if></xsl:variable>
       <xsl:if test="$shooters"><xsl:text>  if ('heading' in thing) {&#10;</xsl:text></xsl:if>

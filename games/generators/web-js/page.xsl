@@ -191,10 +191,11 @@ function drawThing(thing) {
         <xsl:if test="$colored">
           <xsl:text>  const { </xsl:text>
           <xsl:variable name="fields">
-            <xsl:if test="$shapes">, color</xsl:if>
+            <xsl:if test="$shapes or $tethers">, color</xsl:if>
             <xsl:if test="$circles">, round</xsl:if>
             <xsl:if test="$bitmaps and not($animations)">, picture</xsl:if>
             <xsl:if test="$texts">, words, style</xsl:if>
+            <xsl:if test="$tethers">, ends, thickness</xsl:if>
           </xsl:variable>
           <xsl:value-of select="substring($fields, 3)" />
           <xsl:text> } = </xsl:text>
@@ -206,7 +207,7 @@ function drawThing(thing) {
           <xsl:if test="$animations"><xsl:text>  const picture = pictureOf(thing);&#10;</xsl:text></xsl:if>
         </xsl:if>
         <xsl:choose>
-          <xsl:when test="$texts and not($shapes or $bitmaps)"><xsl:text>  write(thing, words(), style);&#10;</xsl:text></xsl:when>
+          <xsl:when test="$texts and not($shapes or $bitmaps or $tethers)"><xsl:text>  write(thing, words(), style);&#10;</xsl:text></xsl:when>
           <xsl:otherwise>
             <xsl:if test="//objects//sprite[@name][not(*)]">
               <xsl:text>  if (!(</xsl:text>
@@ -216,6 +217,13 @@ function drawThing(thing) {
             <xsl:if test="$texts">
               <xsl:text>  if (words) {
     write(thing, words(), style);
+    return;
+  }
+</xsl:text>
+            </xsl:if>
+            <xsl:if test="$tethers">
+              <xsl:text>  if (ends) {
+    drawLine(ends(), thickness, color);
     return;
   }
 </xsl:text>
@@ -244,6 +252,7 @@ function drawThing(thing) {
           </xsl:otherwise>
         </xsl:choose>
         <xsl:text>}&#10;</xsl:text>
+        <xsl:call-template name="lines" />
         <xsl:if test="$kinds/heading">
           <xsl:text>
 // One with a heading is turned about its middle, clockwise.

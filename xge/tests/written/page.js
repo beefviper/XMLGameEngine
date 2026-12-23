@@ -22,6 +22,9 @@ const pen = {
   drawImage() {},
   save() {},
   translate() {},
+  moveTo() {},
+  lineTo() {},
+  stroke() {},
   rotate() {},
   restore() {},
   measureText: words => ({

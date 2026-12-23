@@ -28,6 +28,8 @@
   </xsl:template>
   <xsl:template match="group[@copies]" mode="one" priority="2"><xsl:call-template name="object-name"><xsl:with-param name="words" select="@name" /></xsl:call-template></xsl:template>
 
+  <xsl:template match="group[@copies]" mode="own-one"><xsl:apply-templates select="." mode="one" /></xsl:template>
+
   <!-- of several all alike, one is any of them: a harpoon -->
   <xsl:template match="group[@alike]/group[@copies]" mode="one" priority="3"><xsl:apply-templates select=".." mode="one" /></xsl:template>
 
@@ -52,6 +54,7 @@
     <xsl:if test="@copies != 'any'"><xsl:value-of select="concat('  if (', $list, '.length &gt;= ', @copies, ') return undefined;&#10;')" /></xsl:if>
     <xsl:value-of select="concat('  const ', $one, ' = {&#10;')" />
     <xsl:if test="//collision[not(@edge)][@object = current()/ancestor-or-self::group/@name or @class = current()/ancestor-or-self::group[@class][1]/@class]"><xsl:value-of select="concat(&quot;    kind: '&quot;, $one, &quot;',&#10;&quot;)" /></xsl:if>
+    <xsl:if test="count(. | $numbered) = count($numbered)"><xsl:value-of select="concat('    number: freeNumber(', $list, '),&#10;')" /></xsl:if>
     <xsl:if test="parent::group"><xsl:value-of select="concat('    list', substring(concat(': ', $list), 1, not($alike) * 99), ',&#10;')" /></xsl:if>
     <xsl:apply-templates select="." mode="fields"><xsl:with-param name="indent" select="'    '" /></xsl:apply-templates>
     <xsl:value-of select="concat('  };&#10;  ', $list, '.push(', $one, ');&#10;  changed = true;&#10;  return ', $one, ';&#10;}&#10;')" />
@@ -62,6 +65,7 @@
   <xsl:template match="group[@copies]" mode="begin"><xsl:text>despawnAll(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>);&#10;</xsl:text></xsl:template>
 
   <xsl:template name="gathering">
+    <xsl:call-template name="numbering" />
     <xsl:if test="$copied">
       <xsl:text>
 // What moves in a state and every two of it that can meet, listed again when

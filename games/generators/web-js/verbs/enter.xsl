@@ -11,7 +11,7 @@
 
   <!-- The scenes a verb can be run in: that whose condition it is in and those
        like it, or any. -->
-  <xsl:template match="conditions//condition/enter | input/enter | collision/enter | action/enter" mode="knows">
+  <xsl:template match="conditions//condition/enter | input/enter | collision/enter | action/enter | timer/enter" mode="knows">
     <xsl:variable name="own" select="ancestor::scene/@name" />
     <xsl:variable name="from" select="$scenes[not($own) or @name = $own or conditions/@like = $own]" />
     <xsl:choose>
