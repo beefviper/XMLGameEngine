@@ -103,7 +103,7 @@ xgecli volley_min --generate windows-cpp -o out/volley  # or into the folder nam
 | `windows-cpp` | a C++ program on SFML 3 with its own `CMakeLists.txt`: `<game>.h` (the numbers and the objects), `<game>.cpp` (where things start, the keys, the rules, a frame), `verbs.h` (what things do, only the verbs the game uses), `main.cpp` (the window) and, when the game has them, `sounds.cpp` and `demo.h` |
 | `web-js` | one web page, `<game>.html`, in plain JavaScript on a canvas: a double click plays it. The numbers, a record per object, the verbs the game uses, its rules, its states and one `frame()`. A page with words holds the font too, at its end |
 
-**A game with a word the target cannot write yet is refused**, each such word listed. So far both write the words of `volley_min` and `volley` ([plan](../plan.md#w1-writing-out-by-the-words)).
+**A game with a word the target cannot write yet is refused**, each such word listed. So far both write the words of `volley_min` and `volley`, and `web-js` those of `snake` ([plan](../plan.md#w1-writing-out-by-the-words)).
 
 | Of | Written |
 |---|---|

@@ -48,9 +48,12 @@
     <xsl:value-of select="concat('between(', $low, ', ', $high, ')')" />
   </xsl:template>
 
+  <!-- Whatever draws a number at random. -->
+  <xsl:variable name="chances" select="//random | //spawn/free" />
+
   <!-- The page's own small functions these need. -->
   <xsl:template name="value-functions">
-    <xsl:if test="//random">
+    <xsl:if test="$chances">
       <xsl:if test="$demo"><xsl:call-template name="seeded" /></xsl:if>
       <xsl:text>&#10;// A number drawn at random between two.&#10;</xsl:text>
       <xsl:choose>

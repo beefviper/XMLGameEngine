@@ -1,0 +1,102 @@
+<!-- cells.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- The words of snake in another arrangement: one state only, cells wider than
+     they are high, two that go, one of them with nothing behind it, letters
+     JavaScript has other uses for, the map's edge touched, a thing taken by
+     either, and a ball bouncing over it all. A target that knows the words
+     writes it with nothing new. -->
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+  <window name="Cells">
+    <width>200</width>
+    <height>120</height>
+  </window>
+  <variables>
+    <variable name="map">20</variable>
+  </variables>
+  <states>
+    <state name="field">
+      <objects>
+        <object name="tally">
+          <variables>
+            <variable name="edges">0</variable>
+            <variable name="taken">0</variable>
+          </variables>
+        </object>
+        <map name="yard">
+          <tile><width>map</width><height>10</height></tile>
+          <position><x>20</x><y>30</y></position>
+          <cells />
+          <row>........</row>
+          <row>.'.\....</row>
+          <row>.tt.....</row>
+          <row>.t@..$..</row>
+          <row>........</row>
+          <row>.......%</row>
+          <group name="coins" class="coin" char="$">
+            <sprite><circle><radius>4</radius><color>yellow</color></circle></sprite>
+            <collisions>
+              <collision class="goer">
+                <spawn object="coins"><free /></spawn>
+                <despawn />
+              </collision>
+            </collisions>
+          </group>
+          <group name="posts" class="post" char="'">
+            <sprite><rectangle><width>10</width><height>10</height></rectangle></sprite>
+          </group>
+          <group name="bars" class="post" char="\">
+            <sprite><rectangle><width>20</width><height>4</height><color>brown</color></rectangle></sprite>
+          </group>
+          <group name="tail" class="tail" char="t">
+            <sprite><rectangle><width>8</width><height>8</height></rectangle></sprite>
+          </group>
+          <object name="worm" class="goer" char="@">
+            <sprite><rectangle><width>12</width><height>8</height><color>green</color></rectangle></sprite>
+            <chain object="tail" />
+            <collisions>
+              <collision edge="right"><inc variable="tally.edges" /></collision>
+              <collision edge="vertical"><inc variable="tally.edges">10</inc></collision>
+              <collision class="coin"><inc variable="tally.taken" /></collision>
+            </collisions>
+            <actions>
+              <action name="right"><go direction="right">4</go></action>
+              <action name="left"><go direction="left">4</go></action>
+              <action name="up"><go direction="up">10</go></action>
+              <action name="grow"><grow /></action>
+            </actions>
+          </object>
+          <object name="mole" class="goer" char="%">
+            <sprite><circle><radius>5</radius><color>brown</color></circle></sprite>
+            <collisions>
+              <collision class="post"><inc variable="mole.speed" /></collision>
+            </collisions>
+            <actions>
+              <action name="up"><go direction="up">mole.speed</go></action>
+              <action name="left"><go direction="left">mole.speed</go></action>
+            </actions>
+            <variables><variable name="speed">5</variable></variables>
+          </object>
+        </map>
+        <object name="ball">
+          <sprite><rectangle><width>6</width><height>6</height></rectangle></sprite>
+          <position><x>90</x><y>50</y></position>
+          <velocity><x>60</x><y>45</y></velocity>
+          <collisions>
+            <collision edge="all"><bounce /></collision>
+          </collisions>
+        </object>
+      </objects>
+      <inputs>
+        <input button="d"><trigger object="worm" action="right" /></input>
+        <input button="a"><trigger object="worm" action="left" /></input>
+        <input button="w"><trigger object="worm" action="up" /></input>
+        <input button="g"><trigger object="worm" action="grow" /></input>
+        <input button="up"><trigger object="mole" action="up" /></input>
+        <input button="left"><trigger object="mole" action="left" /></input>
+      </inputs>
+    </state>
+  </states>
+</game>

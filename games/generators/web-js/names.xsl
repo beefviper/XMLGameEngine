@@ -17,6 +17,7 @@
       ' windowWidth windowHeight canvas pen held keys things moving solid pairs opposite overlapping shallowest last meeting edgeMeeting firstMeeting moveAll steer press letGo frame advance draw drawThing write play between random seeded sine cosine ',
       ' states stack current change push pop replace newGame startTimers countTimers kept putBack keep remember people seats holding hold computerPlays keyChanged personKey padButtons padDown readPads ',
       ' sounds speakers playSound panSounds localStorage navigator AudioContext demo demoPlaying demoTime demoNext keptBefore startDemo stopDemo playDemo pairsOf ',
+      ' ways takeStep stepAll isCell inCell putInCell freeCell linksOf pick despawn go spawn ',
       ' thing other side seconds bounce deflect fullscreen move stick ')" />
 
   <!-- A name of its own in the page. -->
@@ -48,7 +49,7 @@
 
   <!-- An object or a group, and what a function about a group calls the one it
        is about: paddle for paddles. One named as a game variable is told apart. -->
-  <xsl:template match="object | group | member" mode="called">
+  <xsl:template match="object | group | member | map" mode="called">
     <xsl:call-template name="object-name"><xsl:with-param name="words" select="@name" /></xsl:call-template>
   </xsl:template>
   <!-- a member with no name goes by its number: spark1 -->

@@ -14,9 +14,10 @@
 
   <xsl:template match="state/inputs | states/inputs | inputs/input[not(ancestor::seat)] | input/@button | input/button" mode="knows" />
   <xsl:template match="actions | actions/action | action/@name" mode="knows" />
-  <xsl:template match="input/trigger" mode="knows">
+  <xsl:template match="input/trigger | state/timers/timer/trigger" mode="knows">
     <xsl:if test="not(//objects//*[@name = current()/@object]/ancestor-or-self::*[self::object or self::group][1]/actions/action[@name = current()/@action])">of an action or an object it cannot find</xsl:if>
     <xsl:if test="//action[@name = current()/@action][move] and //action[@name = current()/@action][not(move)]">of an action held for one object and not for another</xsl:if>
+    <xsl:if test="parent::timer and //action[@name = current()/@action][move]">of a &lt;move&gt;, which goes on while a key is held</xsl:if>
   </xsl:template>
   <xsl:template match="trigger/@object | trigger/@action" mode="knows" />
 

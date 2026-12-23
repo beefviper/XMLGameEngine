@@ -32,6 +32,7 @@
   <xsl:include href="objects.xsl" />
   <xsl:include href="inputs.xsl" />
   <xsl:include href="collisions.xsl" />
+  <xsl:include href="cells.xsl" />
   <xsl:include href="conditions.xsl" />
   <xsl:include href="demo.xsl" />
   <xsl:include href="seats.xsl" />
@@ -41,11 +42,15 @@
   <xsl:include href="verbs/become.xsl" />
   <xsl:include href="verbs/bounce.xsl" />
   <xsl:include href="verbs/deflect.xsl" />
+  <xsl:include href="verbs/despawn.xsl" />
   <xsl:include href="verbs/fullscreen.xsl" />
+  <xsl:include href="verbs/go.xsl" />
+  <xsl:include href="verbs/grow.xsl" />
   <xsl:include href="verbs/move.xsl" />
   <xsl:include href="verbs/push.xsl" />
   <xsl:include href="verbs/reset.xsl" />
   <xsl:include href="verbs/set.xsl" />
+  <xsl:include href="verbs/spawn.xsl" />
   <xsl:include href="verbs/stick.xsl" />
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />
