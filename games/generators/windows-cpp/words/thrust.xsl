@@ -8,16 +8,18 @@
      with direction= one way across the screen, and so many degrees a second round. The
      action is a bool of its record, on while a key of its is down; tankDrive(), once a
      frame, turns it and says what it gains in speed. <acceleration>: what something
-     gains by itself, as what falls does. -->
+     gains by itself, as what falls does. <pull>: a push towards the middle of something,
+     or of the nearest of several. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <!-- the actions that go on while a key is held -->
   <xsl:variable name="driving" select="($kinds | $outer-groups)/actions/action[thrust or turn]" />
   <xsl:variable name="held-on" select="$driving | ($kinds | $outer-groups)/actions/action[play/@sound = $loops/@name]" />
-  <xsl:variable name="drivers" select="($kinds | $outer-groups)[actions/action[count(. | $driving) = count($driving)]]" />
+  <xsl:variable name="pulled" select="($kinds | $outer-groups)[pull]" />
+  <xsl:variable name="drivers" select="($kinds | $outer-groups)[actions/action[count(. | $driving) = count($driving)]] | $pulled" />
   <xsl:variable name="accelerating" select="($kinds | $outer-groups | $kinds/member)[acceleration]" />
-  <xsl:variable name="gaining" select="$driving/thrust | $accelerating" />
+  <xsl:variable name="gaining" select="$driving/thrust | $accelerating | $pulled" />
 
   <xsl:template match="action/thrust | thrust/@direction" mode="knows" />
   <xsl:template match="action/thrust" mode="knows" priority="1">
@@ -30,6 +32,8 @@
       <xsl:when test="not(ancestor::*/heading or ../../..//heading)">of what is not turned</xsl:when>
     </xsl:choose>
   </xsl:template>
+  <xsl:template match="object/pull | group/pull | pull/@object" mode="knows" />
+  <xsl:template match="pull" mode="knows" priority="1"><xsl:if test="ancestor::map or not(($objects | $kinds | $outer-groups)[not(ancestor::map)]/@name = @object)">of what is not there, or in a map</xsl:if></xsl:template>
   <xsl:template match="object/acceleration | group/acceleration | member/acceleration | acceleration/x | acceleration/y" mode="knows" />
   <xsl:template match="acceleration" mode="knows" priority="1"><xsl:if test=".//random or ancestor::map">drawn at &lt;random&gt;, or in a map</xsl:if></xsl:template>
 
@@ -72,23 +76,29 @@
   <xsl:template name="drive-functions">
     <xsl:for-each select="$drivers">
       <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
-      <xsl:text>&#10;&#9;// What its keys held do to it, a frame.&#10;&#9;void Game::</xsl:text><xsl:call-template name="drive-head" /><xsl:text>&#10;&#9;{&#10;</xsl:text>
+      <xsl:text>&#10;&#9;// What </xsl:text><xsl:choose><xsl:when test="not(pull)">its keys held do</xsl:when><xsl:when test="actions/action[thrust or turn]">its keys held and what pulls on it do</xsl:when><xsl:otherwise>pulls on it does</xsl:otherwise></xsl:choose><xsl:text> to it, a frame.&#10;&#9;void Game::</xsl:text><xsl:call-template name="drive-head" /><xsl:text>&#10;&#9;{&#10;</xsl:text>
       <xsl:if test="actions/action/turn">
         <xsl:value-of select="concat('&#9;&#9;turn(', $one, ', (')" />
         <xsl:call-template name="held-sum"><xsl:with-param name="on" select="actions/action/turn[@direction = 'clockwise']" /><xsl:with-param name="back" select="actions/action/turn[@direction = 'counterclockwise']" /><xsl:with-param name="one" select="$one" /></xsl:call-template>
         <xsl:text>) * elapsed);&#10;</xsl:text>
       </xsl:if>
       <xsl:variable name="thrusts" select="actions/action/thrust" />
-      <xsl:if test="$thrusts">
+      <xsl:if test="$thrusts or pull">
         <xsl:value-of select="concat('&#9;&#9;', $one, '.acceleration = ')" />
-        <xsl:if test="acceleration"><xsl:text>sf::Vector2f</xsl:text><xsl:call-template name="pair"><xsl:with-param name="part" select="'acceleration'" /></xsl:call-template> + </xsl:if>
+        <xsl:for-each select="pull">
+          <xsl:if test="position() &gt; 1"> + </xsl:if>
+          <xsl:value-of select="concat('wayTo(', $one, ', ')" /><xsl:call-template name="nearest-of"><xsl:with-param name="name" select="@object" /><xsl:with-param name="thing" select="$one" /></xsl:call-template><xsl:text>) * </xsl:text>
+          <xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$one" /></xsl:apply-templates>
+        </xsl:for-each>
+        <xsl:if test="pull and ($thrusts or acceleration)"> + </xsl:if>
+        <xsl:if test="acceleration"><xsl:text>sf::Vector2f</xsl:text><xsl:call-template name="pair"><xsl:with-param name="part" select="'acceleration'" /></xsl:call-template><xsl:if test="$thrusts"> + </xsl:if></xsl:if>
         <xsl:if test="$thrusts[not(@direction)]">
           <xsl:value-of select="concat('ahead(', $one, '.heading) * ')" />
           <xsl:if test="$thrusts[not(@direction)][2]">(</xsl:if><xsl:call-template name="held-sum"><xsl:with-param name="on" select="$thrusts[not(@direction)]" /><xsl:with-param name="one" select="$one" /></xsl:call-template><xsl:if test="$thrusts[not(@direction)][2]">)</xsl:if>
         </xsl:if>
         <xsl:if test="$thrusts[@direction]">
           <xsl:if test="$thrusts[not(@direction)]"> + </xsl:if>
-          <xsl:if test="acceleration or $thrusts[not(@direction)]">sf::Vector2f</xsl:if><xsl:text>{ </xsl:text>
+          <xsl:if test="acceleration or pull or $thrusts[not(@direction)]">sf::Vector2f</xsl:if><xsl:text>{ </xsl:text>
           <xsl:call-template name="held-sum"><xsl:with-param name="on" select="$thrusts[@direction = 'right']" /><xsl:with-param name="back" select="$thrusts[@direction = 'left']" /><xsl:with-param name="one" select="$one" /></xsl:call-template><xsl:text>, </xsl:text>
           <xsl:call-template name="held-sum"><xsl:with-param name="on" select="$thrusts[@direction = 'down']" /><xsl:with-param name="back" select="$thrusts[@direction = 'up']" /><xsl:with-param name="one" select="$one" /></xsl:call-template><xsl:text> }</xsl:text>
         </xsl:if>
@@ -118,6 +128,17 @@
 inline void turn(Thing&amp; thing, float degrees)
 {
 	thing.heading = std::fmod(thing.heading + degrees + 360, 360.0f);
+}
+</xsl:if>
+    <xsl:if test="$pulled">
+// The way from the middle of one to the middle of the other, one long; none when there
+// is no other, or it is right there.
+inline sf::Vector2f wayTo(const Thing&amp; from, const Thing* to)
+{
+	if (!to<xsl:if test="$dying"> || !to->visible</xsl:if>) { return {}; }
+	const sf::Vector2f way = towards(from, *to);
+	const float length = std::hypot(way.x, way.y);
+	return length > 0 ? way / length : sf::Vector2f{};
 }
 </xsl:if>
     <xsl:if test="$gaining">

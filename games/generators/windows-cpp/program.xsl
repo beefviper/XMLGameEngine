@@ -41,13 +41,13 @@
 #include &lt;cmath&gt;
 </xsl:text>
     <xsl:if test="$touches or $picking"><xsl:text>#include &lt;functional&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="$starting or $kinds[self::group][not(columns or rows)]/@name = $near-by-names"><xsl:text>#include &lt;initializer_list&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$starting or $drawn-with-lines or $kinds[self::group][not(columns or rows)]/@name = $near-by-names"><xsl:text>#include &lt;initializer_list&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touch-rules or $states//timer/after or $clocks-read"><xsl:text>#include &lt;limits&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="$bitmaps"><xsl:text>#include &lt;map&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$in-rows or $turned-pixels or $pixels and $rounds"><xsl:text>#include &lt;map&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//sine | //cosine | //deflect | $headings"><xsl:text>#include &lt;numbers&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touches or $boxed"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$pixels"><xsl:text>#include &lt;span&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="//text or $bitmaps"><xsl:text>#include &lt;string&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="//text or $in-rows"><xsl:text>#include &lt;string&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$maps"><xsl:text>#include &lt;string_view&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touches or $maps or $bitmaps or $picking or $listed or //drag or $gaining"><xsl:text>#include &lt;vector&gt;&#10;</xsl:text></xsl:if>
     <xsl:text>
@@ -510,10 +510,10 @@ constexpr float slack = 0.0001f;
 #include &lt;algorithm&gt;
 </xsl:text>
     <xsl:if test="$pads">#include &lt;array&gt;&#10;</xsl:if>
-    <xsl:if test="$headings or $lines">#include &lt;cmath&gt;&#10;</xsl:if>
+    <xsl:if test="$headings or $lines or $drawn-with-lines">#include &lt;cmath&gt;&#10;</xsl:if>
     <xsl:if test="$beside">#include &lt;filesystem&gt;&#10;</xsl:if>
     <xsl:if test="$kept">#include &lt;fstream&gt;&#10;</xsl:if>
-    <xsl:if test="$bitmaps">#include &lt;map&gt;&#10;</xsl:if>
+    <xsl:if test="$in-rows">#include &lt;map&gt;&#10;</xsl:if>
     <xsl:text>#include &lt;optional&gt;&#10;</xsl:text>
     <xsl:if test="$pads">#include &lt;set&gt;&#10;</xsl:if>
     <xsl:if test="//text">#include &lt;string&gt;&#10;</xsl:if>
@@ -659,7 +659,8 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
 	}
 </xsl:text>
     </xsl:if>
-    <xsl:if test="$bitmaps">
+    <xsl:call-template name="draw-lines" />
+    <xsl:if test="$in-rows">
       <xsl:text>	if (thing.picture)
 	{
 		sf::Sprite sprite(painted(*thing.picture));

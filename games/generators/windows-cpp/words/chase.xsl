@@ -75,8 +75,8 @@
   </xsl:template>
 
   <xsl:variable name="chasers-turned" select="$kinds[heading][.//chase]" />
-  <xsl:variable name="near-by" select="//chase | //aim | //condition[@distance]" />
-  <xsl:variable name="near-by-names" select="//chase/@object | //aim/@object | //condition/@distance" />
+  <xsl:variable name="near-by" select="//chase | //aim | //pull | //condition[@distance]" />
+  <xsl:variable name="near-by-names" select="//chase/@object | //aim/@object | //pull/@object | //condition/@distance" />
   <xsl:template name="nearness">
     <xsl:if test="$near-by">
       <xsl:text>

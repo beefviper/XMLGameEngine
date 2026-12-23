@@ -50,7 +50,7 @@
   <!-- void lambTimers(Lamb& lamb, float elapsed); -->
   <!-- groups of a group that all wait alike do it as one: meteorTimers -->
   <xsl:variable name="clocked-ids">
-    <xsl:for-each select="$outer-groups[group[2]][not(group/group)][not(group[not(timers)])]">
+    <xsl:for-each select="$outer-groups[group[2]][not(group/group)][not(group[not(timers)] or group/timers//become[not(@object)])]">
       <xsl:variable name="first"><xsl:apply-templates select="group[1]/timers" mode="said" /></xsl:variable>
       <xsl:variable name="others"><xsl:for-each select="group[position() &gt; 1]/timers"><xsl:variable name="its"><xsl:apply-templates select="." mode="said" /></xsl:variable><xsl:if test="string($its) != string($first)">x</xsl:if></xsl:for-each></xsl:variable>
       <xsl:if test="$others = ''"><xsl:value-of select="concat(' ', generate-id(), ' ')" /></xsl:if>
@@ -87,20 +87,17 @@
   <!-- for (Lamb& lamb : lambs) { lambTimers(lamb, elapsed); } -->
   <xsl:template match="object | group" mode="clocked-call">
     <xsl:param name="indent" />
-    <xsl:variable name="call"><xsl:call-template name="rule-name"><xsl:with-param name="what" select="'Timers'" /></xsl:call-template><xsl:text>(</xsl:text><xsl:if test="self::group"><xsl:apply-templates select="(self::*[not(group)] | group[1])" mode="it" />, </xsl:if><xsl:text>elapsed);</xsl:text></xsl:variable>
+    <xsl:variable name="as-one" select="self::group[group]" />
+    <xsl:for-each select="self::*[not(group)] | group">
+    <xsl:variable name="call"><xsl:for-each select="$as-one | self::*[not($as-one)]"><xsl:call-template name="rule-name"><xsl:with-param name="what" select="'Timers'" /></xsl:call-template></xsl:for-each><xsl:text>(</xsl:text><xsl:if test="self::group"><xsl:apply-templates select="." mode="it" />, </xsl:if><xsl:text>elapsed);</xsl:text></xsl:variable>
     <xsl:choose>
-      <xsl:when test="group">
-        <xsl:for-each select="group">
-          <xsl:variable name="loop"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:variable>
-          <xsl:value-of select="concat(substring-before($loop, '&#10;'), ' { ', $call, ' }&#10;')" />
-        </xsl:for-each>
-      </xsl:when>
       <xsl:when test="self::group[count(member) != 1]">
         <xsl:variable name="loop"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:variable>
         <xsl:value-of select="concat(substring-before($loop, '&#10;'), ' { ', $call, ' }&#10;')" />
       </xsl:when>
       <xsl:otherwise><xsl:value-of select="concat($indent, $call, '&#10;')" /></xsl:otherwise>
     </xsl:choose>
+    </xsl:for-each>
   </xsl:template>
 
   <!-- All of them, before anything moves: a screen one of them brings up plays

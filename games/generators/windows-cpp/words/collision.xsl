@@ -501,21 +501,22 @@ inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&am
 	return Meeting{ 0, apart.y &lt; 0 ? Side::Bottom : Side::Top };
 }
 <xsl:if test="$pixels">
-<xsl:if test="$turned-pixels">inline sf::Vector2f sizeOf(const Picture&amp; picture)
-{
-	return sf::Vector2f(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) * picture.scale;
-}
-
-// The drawn pixels of a picture turned so many degrees in the square it has room
+<xsl:if test="$turned-pixels">&#10;// The drawn pixels of a picture turned so many degrees in the square it has room
 // in, a box for each run of them: worked out once.
 inline const std::vector&lt;Box&gt;&amp; turnedParts(const Picture&amp; picture, int degrees)
 {
-	static std::map&lt;std::pair&lt;const Picture*, int&gt;, std::vector&lt;Box&gt;&gt; all;
-	const auto [found, missing] = all.try_emplace({ &amp;picture, degrees });
+	static std::map&lt;std::pair&lt;const Picture*, int&gt;, std::vector&lt;Box&gt;&gt; known;
+	const auto [found, missing] = known.try_emplace({ &amp;picture, degrees });
 	std::vector&lt;Box&gt;&amp; parts = found->second;
 	if (!missing) { return parts; }
 
-	const sf::Vector2f size = sizeOf(picture);
+<xsl:if test="$drawn-with-lines"><xsl:if test="$in-rows">	if (!picture.lines.empty())
+	{
+	</xsl:if>	const sf::Vector2f square = turned(picture);
+<xsl:if test="$in-rows">	</xsl:if>	parts = pixelsOf(linesTurned(picture.lines, square.x, static_cast&lt;float&gt;(degrees)), square);
+<xsl:if test="$in-rows">		return parts;
+	}
+</xsl:if></xsl:if><xsl:if test="$in-rows">	const sf::Vector2f size = sizeOf(picture);
 	const int side = static_cast&lt;int&gt;(std::ceil(std::hypot(size.x, size.y)));
 	const float angle = static_cast&lt;float&gt;(degrees) * std::numbers::pi_v&lt;float&gt; / 180;
 	const sf::Vector2f right{ std::cos(angle), std::sin(angle) };
@@ -539,6 +540,25 @@ inline const std::vector&lt;Box&gt;&amp; turnedParts(const Picture&amp; picture,
 			if (x > from) { parts.push_back({ sf::Vector2f(sf::Vector2{ from, y }), sf::Vector2f(sf::Vector2{ x - from, 1 }) }); }
 		}
 	}
+</xsl:if>	return parts;
+}
+
+</xsl:if><xsl:if test="$rounds">// The pixels of a disc that wide, a box for each row of them: worked out once.
+inline const std::vector&lt;Box&gt;&amp; discParts(float width)
+{
+	static std::map&lt;float, std::vector&lt;Box&gt;&gt; known;
+	const auto [found, missing] = known.try_emplace(width);
+	std::vector&lt;Box&gt;&amp; parts = found->second;
+	if (!missing) { return parts; }
+
+	const float radius = width / 2;
+	for (float y = 0.5f; y &lt; width; ++y)
+	{
+		const float half = std::sqrt(std::max(0.0f, radius * radius - (y - radius) * (y - radius)));
+		const float from = std::ceil(radius - half - 0.5f);
+		const float to = std::floor(radius + half + 0.5f);
+		if (to > from) { parts.push_back({ { from, y - 0.5f }, { to - from, 1 } }); }
+	}
 	return parts;
 }
 
@@ -547,6 +567,7 @@ inline const std::vector&lt;Box&gt;&amp; turnedParts(const Picture&amp; picture,
 inline std::span&lt;const Box&gt; solidOf(const Thing&amp; thing, const Box&amp; all)
 {
 <xsl:if test="$boxed">	if (thing.hitbox) { return { &amp;*thing.hitbox, 1 }; }
+</xsl:if><xsl:if test="$rounds">	if (thing.round) { return discParts(thing.size.x); }
 </xsl:if><xsl:choose><xsl:when test="$turned-pixels">	if (!thing.picture) { return { &amp;all, 1 }; }
 	return thing.size == sizeOf(*thing.picture) ? thing.picture->solid : turnedParts(*thing.picture, static_cast&lt;int&gt;(std::round(thing.heading)));
 </xsl:when><xsl:otherwise>	return thing.picture ? std::span&lt;const Box&gt;(thing.picture->solid) : std::span&lt;const Box&gt;(&amp;all, 1);
@@ -562,7 +583,7 @@ inline std::optional&lt;Meeting&gt; touching(const Thing&amp; one, const Thing&a
 </xsl:if>	if (<xsl:call-template name="still"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> &amp;&amp; <xsl:call-template name="still"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>) { return std::nullopt; }
 	const sf::Vector2f speed = <xsl:call-template name="motion"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> - <xsl:call-template name="motion"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>;
 	const std::optional&lt;Meeting&gt; near = meeting({ one.position, one.size }, { other.position, other.size }, speed, seconds);
-	if (!near || (<xsl:choose><xsl:when test="$pixels-or-boxes">!one.byPixels &amp;&amp; !other.byPixels</xsl:when><xsl:otherwise>!one.picture &amp;&amp; !other.picture</xsl:otherwise></xsl:choose><xsl:if test="$boxed"> &amp;&amp; !one.hitbox &amp;&amp; !other.hitbox</xsl:if>)) { return near; }
+	if (!near || (<xsl:choose><xsl:when test="$pixels-or-boxes">!one.byPixels &amp;&amp; !other.byPixels</xsl:when><xsl:when test="$rounds">!one.picture &amp;&amp; !other.picture &amp;&amp; !one.round &amp;&amp; !other.round</xsl:when><xsl:otherwise>!one.picture &amp;&amp; !other.picture</xsl:otherwise></xsl:choose><xsl:if test="$boxed"> &amp;&amp; !one.hitbox &amp;&amp; !other.hitbox</xsl:if>)) { return near; }
 
 	std::optional&lt;Meeting&gt; first;
 	const Box allOfOne{ {}, one.size };
