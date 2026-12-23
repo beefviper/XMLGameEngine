@@ -619,8 +619,8 @@ function wayApart(thing, other, side = shallowest(thing, other)) {
       or $standing-still/ancestor-or-self::*[self::object or self::group]/@name = ancestor-or-self::*/collisions//collision/@object or $standing-still/ancestor-or-self::*[@class][1]/@class = ancestor-or-self::*/collisions//collision/@class]" />
   <xsl:variable name="newcomers" select="$touches and ($pictured-parts or $put-still or //touchable or $drawn[ancestor-or-self::*/actions/action/turn] or ($leaping | $hopping)[ancestor-or-self::*/collisions])" />
 
-  <!-- what sticks at a side and may be moved past it by a touch -->
-  <xsl:variable name="pushed-out" select="$movable[self::object][ancestor-or-self::*/collisions/collision[not(@edge)]//move][ancestor-or-self::*/collisions/collision[@edge][stick][not(condition or any or @sprite or @unless)]]" />
+  <!-- what sticks at a side and may be moved past it by a touch or by what it rides -->
+  <xsl:variable name="pushed-out" select="$movable[self::object][ancestor-or-self::*/collisions/collision[not(@edge)][.//move or .//ride]][ancestor-or-self::*/collisions/collision[@edge][stick][not(condition or any or @sprite or @unless)]]" />
 
   <xsl:variable name="meeting">
     <xsl:choose>
@@ -1155,7 +1155,7 @@ function moveAll(seconds) {
     </xsl:choose>
     <xsl:text>  }
 </xsl:text>
-    <xsl:if test="$pushed-out"><xsl:text>  // what a touch pushed out past a side is put back against it&#10;</xsl:text></xsl:if>
+    <xsl:if test="$pushed-out"><xsl:text>  // what was pushed or taken out past a side is put back against it&#10;</xsl:text></xsl:if>
     <xsl:if test="$pushed-out">
       <xsl:variable name="held-at" select="$pushed-out/ancestor-or-self::*/collisions/collision[stick]/@edge" />
       <xsl:text>  for (const thing of </xsl:text><xsl:call-template name="list-of"><xsl:with-param name="matched" select="$pushed-out" /></xsl:call-template><xsl:text>) {&#10;</xsl:text>
