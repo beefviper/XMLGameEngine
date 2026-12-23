@@ -436,6 +436,7 @@ set(web_js_games
 	games/descriptions/subhunt
 	games/descriptions/sunwell
 	games/descriptions/tankduel
+	games/descriptions/threekeys
 	games/descriptions/volley
 	games/descriptions/volley_min
 	games/descriptions/wicket

@@ -86,6 +86,11 @@ function speedOf(thing) {
     <xsl:if test="not($kinds/ancestor-or-self::*[self::object or self::group]/@name = current() or $kinds/ancestor-or-self::*[@class][1]/@class = current())">from something it cannot find</xsl:if>
     <xsl:if test="not(../*[self::atleast or self::atmost or self::above or self::below])">with nothing to be more or less than</xsl:if>
   </xsl:template>
+  <!-- whether it is on any of a class now -->
+  <xsl:template match="condition/@touching" mode="knows">
+    <xsl:if test="not($movable/ancestor-or-self::*[@class][1]/@class = current())">of a class nothing has</xsl:if>
+    <xsl:if test="not(../equal = 0 or ../atmost = 0 or ../atleast = 1 or ../above = 0 or ../unequal = 0)">that counts how many</xsl:if>
+  </xsl:template>
   <!-- with no number to test, showing the look is the test -->
   <xsl:template match="condition/@sprite" mode="knows" />
   <xsl:template match="object/@class | group/@class" mode="knows" />
@@ -214,7 +219,13 @@ function speedOf(thing) {
     </xsl:if>
     <xsl:if test="@sprite"><xsl:value-of select="concat($it, &quot;.look === '&quot;, @sprite, &quot;'&quot;)" /></xsl:if>
     <xsl:if test="@sprite and $number"> &amp;&amp; </xsl:if>
-    <xsl:if test="$number">
+    <xsl:if test="@touching">
+      <xsl:if test="$number[self::equal or self::atmost]">!</xsl:if>
+      <xsl:value-of select="concat('touchesAny(', $it, ', ')" />
+      <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$movable[ancestor-or-self::*[@class][1]/@class = current()/@touching]" /></xsl:call-template>
+      <xsl:text>)</xsl:text>
+    </xsl:if>
+    <xsl:if test="$number and not(@touching)">
       <xsl:choose>
         <xsl:when test="@distance">
           <xsl:value-of select="concat('howFar(', $it, ', ')" />

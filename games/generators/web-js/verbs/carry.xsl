@@ -13,7 +13,6 @@
   <xsl:variable name="carriers" select="$movable[ancestor-or-self::*/collisions//carry]" />
   <xsl:template match="collision[not(@edge)]/carry" mode="knows">
     <xsl:choose>
-      <xsl:when test="$by-drawing or $round">where something round, or drawn, is touched</xsl:when>
       <xsl:when test="$carriers/heading">by what is turned</xsl:when>
     </xsl:choose>
   </xsl:template>

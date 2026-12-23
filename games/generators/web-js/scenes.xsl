@@ -108,10 +108,9 @@
   <xsl:template name="room-functions">
     <xsl:variable name="many" select="$scenes[1]/../@many" />
     <xsl:variable name="enter"><xsl:call-template name="scene-does"><xsl:with-param name="does" select="'enter'" /></xsl:call-template></xsl:variable>
-    <xsl:variable name="leave"><xsl:call-template name="scene-does"><xsl:with-param name="does" select="'leave'" /></xsl:call-template></xsl:variable>
     <xsl:variable name="start"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat('start ', $many)" /></xsl:call-template></xsl:variable>
     <xsl:variable name="show"><xsl:call-template name="scene-does"><xsl:with-param name="does" select="'show'" /></xsl:call-template></xsl:variable>
-    <xsl:value-of select="concat('&#10;// The things of a ', $scene-one, ' that is left stay as they are, out of play.&#10;function ', $leave, '({ things }) {&#10;')" />
+    <xsl:value-of select="concat('&#10;// The things of a ', $scene-one, ' that is left stay as they are, out of play.&#10;function putAway(things) {&#10;')" />
     <xsl:text>  for (const thing of things) {
     thing.asLeft = thing.visible;
     thing.visible = false;
@@ -133,7 +132,7 @@ function </xsl:text>
       <xsl:value-of select="concat(') {&#10;    if (!', $things, '.includes(carried)) continue;&#10;    ', $things, ' = ', $things, '.filter(thing =&gt; thing !== carried);&#10;')" />
       <xsl:text>    next.things = [...next.things, carried];&#10;  }&#10;</xsl:text>
     </xsl:if>
-    <xsl:value-of select="concat('  ', $leave, '(', $scene-one, ');&#10;  ', $scene-one, ' = ')" />
+    <xsl:value-of select="concat('  putAway(', $scene-one, '.things);&#10;  ', $scene-one, ' = ')" />
     <xsl:choose>
       <xsl:when test="$carriers">next</xsl:when>
       <xsl:otherwise><xsl:value-of select="concat($many, '[name]')" /></xsl:otherwise>
@@ -147,7 +146,9 @@ function </xsl:text>
       <xsl:apply-templates select="($begun | $started)[count(. | $room-tiled) = count($room-tiled)][ancestor-or-self::*/@name = $scene/has/@object]" mode="start-call" />
     </xsl:for-each>
     <xsl:apply-templates select="($begun | $begun-groups | $started)[count(. | $scene-things) = count($scene-things)][count(. | $room-tiled) != count($room-tiled)]" mode="start-call" />
-    <xsl:value-of select="concat('  for (const each of Object.values(', $many, ')) ', $leave, '(each);&#10;  ', $scene-one, ' = ', $many, '.')" />
+    <!-- one in several rooms once -->
+    <xsl:variable name="shared" select="boolean($scenes/has[@object = ../following-sibling::scene/has/@object][@object = $kinds[not(@copies)]/@name])" />
+    <xsl:value-of select="concat('  putAway(', substring('new Set(', 1, 8 * $shared), 'Object.values(', $many, ').flatMap(each =&gt; each.things)', substring(')', 1, 1 * $shared), ');&#10;  ', $scene-one, ' = ', $many, '.')" />
     <xsl:call-template name="camel"><xsl:with-param name="name" select="$scenes[1]/@name" /></xsl:call-template>
     <xsl:value-of select="concat(';&#10;  ', $show, '();&#10;}&#10;')" />
   </xsl:template>

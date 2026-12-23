@@ -86,7 +86,7 @@
   <xsl:variable name="wholes" select="$whole-fields != ''" />
 
   <!-- unless="logs": not while it touches one of those too -->
-  <xsl:variable name="unlesses" select="//collision/@unless" />
+  <xsl:variable name="unlesses" select="//collision/@unless | //condition/@touching" />
   <xsl:template match="collision/@unless" mode="knows">
     <xsl:choose>
       <xsl:when test="not($movable/ancestor-or-self::*[@class][1]/@class = current())">of a class nothing has</xsl:when>
@@ -95,7 +95,7 @@
     </xsl:choose>
   </xsl:template>
   <!-- what is not to touch, and what it is not to touch -->
-  <xsl:variable name="unless-things" select="$movable[ancestor-or-self::*[@class][1]/@class = $unlesses or ancestor-or-self::*[collisions//collision/@unless]]" />
+  <xsl:variable name="unless-things" select="$movable[ancestor-or-self::*[@class][1]/@class = $unlesses or ancestor-or-self::*[collisions//collision/@unless or .//condition/@touching or @name = //condition[@touching]/@object]]" />
   <xsl:variable name="unless-drawn" select="$by-drawing and $unless-things[count(. | $drawn) = count($drawn)]" />
   <xsl:template match="@unless" mode="among">
     <xsl:param name="it" />
@@ -423,8 +423,8 @@ function touchesAny(thing, others) {
 // when the two are `reach` apart.
 function roundMeeting(ball, other, seconds) {
   const { x, y, reach, left, right, top, bottom } = towards(ball, other);
-  const speedX = ball.velocityX - other.velocityX;
-  const speedY = ball.velocityY - other.velocityY;
+  const speedX = </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'ball'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text>;
+  const speedY = </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'ball'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text>;
   if (speedX === 0 &amp;&amp; speedY === 0) return undefined;
   const way = wayApart(ball, other);
   if (way.depth > 1e-9) return { time: 0, side: sideFacing(way) };
@@ -726,8 +726,8 @@ function solidPart(thing) {
   <xsl:template name="touching-drawn">
     <xsl:if test="$drawn-lines"><xsl:text>  const otherParts = solidParts(other</xsl:text><xsl:if test="$discs">, thing.drawn</xsl:if><xsl:text>).filter(part => isNear(
     thing, part,
-    Math.abs(thing.velocityX - other.velocityX) * seconds + 1,
-    Math.abs(thing.velocityY - other.velocityY) * seconds + 1,
+    Math.abs(</xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text>) * seconds + 1,
+    Math.abs(</xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text>) * seconds + 1,
   ));
 </xsl:text></xsl:if>
     <xsl:text>  let first;
@@ -743,8 +743,8 @@ function solidPart(thing) {
   if (!first) return undefined;
 </xsl:text>
     <xsl:if test="$boxed"><xsl:text>  if (!thing.drawn &amp;&amp; !other.drawn) return first;&#10;</xsl:text></xsl:if>
-    <xsl:text>  const speedX = thing.velocityX - other.velocityX;
-  const speedY = thing.velocityY - other.velocityY;
+    <xsl:text>  const speedX = </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text>;
+  const speedY = </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text>;
   const side = Math.abs(speedX) >= Math.abs(speedY)
     ? (speedX > 0 ? 'right' : 'left')
     : (speedY > 0 ? 'bottom' : 'top');
@@ -788,26 +788,26 @@ function solidParts(thing</xsl:text><xsl:if test="$discs">, inPixels</xsl:if><xs
 
 // A box in a thing, going along with it.
 function partOf(thing, { x, y, width, height</xsl:text><xsl:if test="$round-parts">, round</xsl:if><xsl:text> }) {
-  const { velocityX, velocityY } = thing;
-  return { x: thing.x + x, y: thing.y + y, width, height, velocityX, velocityY</xsl:text><xsl:if test="$round-parts">, round</xsl:if><xsl:text> };
+  const { velocityX, velocityY</xsl:text><xsl:if test="$riders">, riding</xsl:if><xsl:text> } = thing;
+  return { x: thing.x + x, y: thing.y + y, width, height, velocityX, velocityY</xsl:text><xsl:if test="$riders">, riding</xsl:if><xsl:if test="$round-parts">, round</xsl:if><xsl:text> };
 }
 </xsl:text></xsl:when>
-      <xsl:otherwise><xsl:text>  const { velocityX, velocityY } = thing;
+      <xsl:otherwise><xsl:text>  const { velocityX, velocityY</xsl:text><xsl:if test="$riders">, riding</xsl:if><xsl:text> } = thing;
   return runs.map(({ x, y, width, height }) =>
-    ({ x: thing.x + x, y: thing.y + y, width, height, velocityX, velocityY }));
+    ({ x: thing.x + x, y: thing.y + y, width, height, velocityX, velocityY</xsl:text><xsl:if test="$riders">, riding</xsl:if><xsl:text> }));
 }
 </xsl:text></xsl:otherwise>
     </xsl:choose>
     <xsl:if test="$discs"><xsl:text>
 // The pixels of a ball: a box as wide as it is there, a row.
-function discRows({ x, y, width, velocityX, velocityY }) {
+function discRows({ x, y, width, velocityX, velocityY</xsl:text><xsl:if test="$riders">, riding</xsl:if><xsl:text> }) {
   const radius = width / 2;
   const rows = [];
   for (let down = 0; down &lt; width; ++down) {
     const half = Math.sqrt(Math.max(0, radius ** 2 - (down + 0.5 - radius) ** 2));
     const from = Math.ceil(radius - half - 0.5);
     const to = Math.floor(radius + half - 0.5);
-    if (to >= from) rows.push({ x: x + from, y: y + down, width: to + 1 - from, height: 1, velocityX, velocityY });
+    if (to >= from) rows.push({ x: x + from, y: y + down, width: to + 1 - from, height: 1, velocityX, velocityY</xsl:text><xsl:if test="$riders">, riding</xsl:if><xsl:text> });
   }
   return rows;
 }
