@@ -76,7 +76,7 @@ The author's ruling: every game that copied a commercial one is rewritten as an 
 | Was | Now | What changed |
 |---|---|---|
 | a falling-shapes puzzle | `quadfall` | a glass well twelve by eighteen, shapes of four pebbles drawn as discs, its own colours, pace and tunes |
-| a dot-eating maze chase | `crumbs` | a mouse, four cats and a kitchen maze of its own, crumbs, cheese and a cookie, its own pictures and tunes |
+| a dot-eating maze chase | `crumbs` | a mouse, four cats and a kitchen maze of its own, crumbs, cheese and a treat a round (cookie, muffin, pie, cake), its own pictures and tunes |
 | a worm-and-mushroom shooter | `mossworm` | a worm through a bed of stones of its own layout, a gardener throwing seeds, stones worn to nothing as discs, its own colours, picture and tunes |
 | a dark-mansion search by match light | `darkmanor` | a candle flame in a shuttered manor, rats, moths and a shade, a three-part locket, its own colours, pictures and tunes |
 | a castle-and-dragons quest | `threekeys` | a round hero, a sun tower and a moon tower, three trolls, a magpie, three keys (the star key brought home wins), its own pictures and tunes |

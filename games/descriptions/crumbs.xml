@@ -9,8 +9,9 @@
   its own way; cheese makes the cats take fright for a while, and a
   frightened cat the mouse runs into is chased off, for 200, 400, 800 and
   then 1600 points. Its eyes hurry back to the basket, and it comes out
-  again. A cookie shows under the basket after 80 crumbs and again after
-  190. Clear the maze and the next round starts, the cats a little faster
+  again. A treat shows under the basket after 80 crumbs and again after
+  190: a cookie for 100 the first round, then a muffin for 300, a pie for
+  500, and a cake for 700 from the fourth round on. Clear the maze and the next round starts, the cats a little faster
   and frightened for less long. A cat that catches the mouse costs a life,
   and a life is won at 10,000 points; with none left it is game over. The
   high score is kept.
@@ -22,7 +23,7 @@
     the file shows the maze as it looks. Every group and object on the map
     picks a character with char=: a group has a member on each tile of it
     (the crumbs, a cupboard), an object starts on its one tile, or half a
-    tile on with between="right" (the mouse, the cookie). The cupboards are whole tiles, one
+    tile on with between="right" (the mouse, the treat). The cupboards are whole tiles, one
     group of class wall.
   * The mouse and the cats walk the map (<maze map="maze">): they keep to
     the middle of a lane, turn only in the middle of a tile, and never go
@@ -57,9 +58,10 @@
     out.
   * A cat's worth is status.worth, which cheese sets to 200 and each cat
     chased off doubles (<set>), read as the cat is touched.
-  * The cookie is an object with two looks, none and cookie; a condition on
-    how many crumbs are left gives it the cookie look, which plays
-    <once /> and <then> goes back to none.
+  * The treat is an object with a look for each treat and none; a
+    condition on how many crumbs are left asks it to show, and it takes
+    the look of the round's treat, which plays <once /> and <then> goes
+    back to none. The mouse scores what the look it touches is worth.
   * Caught, the mouse goes out of play and the state dying stands the maze
     still while a picture of it, kept where it was by a live <position>,
     plays its dizzy spin <once />; then a life is gone.
@@ -402,25 +404,36 @@
             <hidden />
             <collisions />
           </object>
-          <!-- the cookie: none until enough crumbs are eaten, then for a while -->
+          <!-- the treat: none until enough crumbs are eaten, then for a while;
+               a cookie the first round, then a muffin, a pie, and a cake from the fourth on -->
           <object name="treat" char="f" between="right">
             <sprite name="none" />
-            <sprite name="treat">
-              <bitmap from="cookie" />
-            </sprite>
-            <animation name="cookie">
-              <seconds>9.5</seconds>
-              <once />
-              <frame sprite="treat" />
-              <then sprite="none" />
-            </animation>
+            <sprite name="cookieshown"><bitmap from="cookie" /></sprite>
+            <sprite name="muffinshown"><bitmap from="muffin" /></sprite>
+            <sprite name="pieshown"><bitmap from="pie" /></sprite>
+            <sprite name="cakeshown"><bitmap from="cake" /></sprite>
+            <animation name="cookie"><seconds>9.5</seconds><once /><frame sprite="cookieshown" /><then sprite="none" /></animation>
+            <animation name="muffin"><seconds>9.5</seconds><once /><frame sprite="muffinshown" /><then sprite="none" /></animation>
+            <animation name="pie"><seconds>9.5</seconds><once /><frame sprite="pieshown" /><then sprite="none" /></animation>
+            <animation name="cake"><seconds>9.5</seconds><once /><frame sprite="cakeshown" /><then sprite="none" /></animation>
             <collisions>
-              <collision object="mouse" sprite="cookie">
-                <inc variable="status.score">100</inc>
+              <collision object="mouse" sprite="cookie"><inc variable="status.score">100</inc><trigger action="eaten" /></collision>
+              <collision object="mouse" sprite="muffin"><inc variable="status.score">300</inc><trigger action="eaten" /></collision>
+              <collision object="mouse" sprite="pie"><inc variable="status.score">500</inc><trigger action="eaten" /></collision>
+              <collision object="mouse" sprite="cake"><inc variable="status.score">700</inc><trigger action="eaten" /></collision>
+            </collisions>
+            <actions>
+              <action name="show">
+                <condition object="status" variable="round"><equal>1</equal><become sprite="cookie" /></condition>
+                <condition object="status" variable="round"><equal>2</equal><become sprite="muffin" /></condition>
+                <condition object="status" variable="round"><equal>3</equal><become sprite="pie" /></condition>
+                <condition object="status" variable="round"><atleast>4</atleast><become sprite="cake" /></condition>
+              </action>
+              <action name="eaten">
                 <play sound="treat" />
                 <become sprite="none" />
-              </collision>
-            </collisions>
+              </action>
+            </actions>
           </object>
           <object name="mouse" char="@" between="right">
             <sprite name="still">
@@ -707,12 +720,12 @@
             <trigger object="socks" action="out" />
           </condition>
         </condition>
-        <!-- the cookie, after 80 crumbs and after 190 -->
+        <!-- the treat, after 80 crumbs and after 190 -->
         <condition name="cookie" class="food" total="count" on="start"><atmost>204</atmost>
-          <become object="treat" sprite="cookie" />
+          <trigger object="treat" action="show" />
         </condition>
         <condition name="secondcookie" class="food" total="count" on="start"><atmost>94</atmost>
-          <become object="treat" sprite="cookie" />
+          <trigger object="treat" action="show" />
         </condition>
         <!-- a life at 10,000 points -->
         <condition name="extralife" object="status" variable="score" on="start"><atleast>10000</atleast>
@@ -1031,7 +1044,55 @@
         </bitmap>
       </frame>
     </animation>
-    <!-- a cookie with chips -->
+    <!-- the treats: a muffin, a slice of pie, a slice of cake, a cookie with chips -->
+    <bitmap name="muffin">
+      <row>...c*c*c....</row>
+      <row>..*c**c**c..</row>
+      <row>.**c*c**c**.</row>
+      <row>.***c**c***.</row>
+      <row>************</row>
+      <row>.pppppppppp.</row>
+      <row>.p.p.p.p.p..</row>
+      <row>.pppppppppp.</row>
+      <row>..p.p.p.p.p.</row>
+      <row>..pppppppp..</row>
+      <row>..p.p.p.p...</row>
+      <row>...pppppp...</row>
+      <scale>2</scale>
+      <color>brown</color>
+      <color char="c">purple</color>
+      <color char="p">lightgrey</color>
+    </bitmap>
+    <bitmap name="pie">
+      <row>...........*</row>
+      <row>.........***</row>
+      <row>.......**r**</row>
+      <row>.....**rrr**</row>
+      <row>...**rrrrr**</row>
+      <row>.**rrrrrrr**</row>
+      <row>**rrrrrrrr**</row>
+      <row>************</row>
+      <row>............</row>
+      <scale>2</scale>
+      <color>peach</color>
+      <color char="r">red</color>
+    </bitmap>
+    <bitmap name="cake">
+      <row>.....rr.....</row>
+      <row>.....rr.....</row>
+      <row>wwwwwwwwwwww</row>
+      <row>wwwwwwwwwwww</row>
+      <row>************</row>
+      <row>************</row>
+      <row>wwwwwwwwwwww</row>
+      <row>************</row>
+      <row>************</row>
+      <row>wwwwwwwwwwww</row>
+      <scale>2</scale>
+      <color>brown</color>
+      <color char="w">white</color>
+      <color char="r">red</color>
+    </bitmap>
     <bitmap name="cookie">
       <row>....****....</row>
       <row>..********..</row>

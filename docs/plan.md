@@ -113,10 +113,6 @@ Not ordered and not decided. Each item points at the design file that holds the 
 - **Generating** ([generator](designs/40-generator.md), [writing-out](designs/41-writing-out.md)): what a target must write for each word ([W1](#w1-writing-out-by-the-words)); another target is a port of the runtime, not a generator ([ideas](designs/57-ideas.md)).
 - **Collisions** ([collisions-open](designs/21-collisions-open.md)): a spatial broad phase for thousands of objects.
 
-### The games
-
-- Crumbs: other treats.
-
 ### The project
 
 - **The reference's word list generated from the schema** (`docs/reference/words.md`). Held by the author: the word index in `docs/readme.md` stays hand made, with its groups, for now.

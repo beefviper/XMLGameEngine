@@ -587,6 +587,37 @@ TEST_CASE("crumbs: the cookie shows after 80 crumbs, for a while, and scores 100
 	CHECK(treat.lookName() == "none");
 }
 
+TEST_CASE("crumbs: later rounds bring a muffin, a pie and then a cake, each worth more", "[crumbs][looks]")
+{
+	const auto shownIn = [](float round, const std::string& look, float worth)
+	{
+		CrumbsPlay maze;
+		maze.onlyCat("");
+		maze.game.object("playing.status").variable["round"] = round;
+		Object& treat = maze.game.object("playing.treat");
+		int eaten = 0;
+		for (auto& object : maze.game.getCurrentObjects())
+		{
+			if (object.inGroup("playing.crumbs") && eaten < 80)
+			{
+				object.isVisible = false;
+				++eaten;
+			}
+		}
+		maze.frames(1);
+		INFO("round " << round);
+		CHECK(treat.lookName() == look);
+		const float before = maze.status("score");
+		maze.touch(treat);
+		CHECK(maze.status("score") - before == worth);
+		CHECK(treat.lookName() == "none");
+	};
+	shownIn(2.0f, "muffin", 300.0f);
+	shownIn(3.0f, "pie", 500.0f);
+	shownIn(4.0f, "cake", 700.0f);
+	shownIn(9.0f, "cake", 700.0f);
+}
+
 TEST_CASE("crumbs: caught three times is game over; a cleared maze is the next round", "[crumbs]")
 {
 	SECTION("caught")
@@ -741,11 +772,11 @@ TEST_CASE("crumbs: both schema checkers take the game", "[crumbs][schema]")
 	auto strong = XmlDocumentFactory::create(XmlBackend::Xerces);
 	CHECK(strong->load("descriptions/crumbs.xml"));
 }
-TEST_CASE("crumbs: the cookie sits in the middle under the basket, and the mouse spins where it was drawn", "[crumbs]")
+TEST_CASE("crumbs: the treat sits in the middle under the basket, and the mouse spins where it was drawn", "[crumbs]")
 {
 	CrumbsPlay maze;
 	Object& treat = maze.game.object("playing.treat");
-	maze.game.become("playing.treat", "treat");
+	maze.game.become("playing.treat", "cookieshown");
 	CHECK(middleOf(treat).x == Approx(start().x));
 	CHECK(middleOf(treat).y == Approx(tile(13, 17).y));
 
