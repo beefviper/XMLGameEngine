@@ -313,6 +313,10 @@ function(xge_silence_directory directory)
 	endforeach()
 endfunction()
 
+# A library may still ask for a CMake so old (miniz: 3.5) that a new one warns
+# of it. It is read as if it asked for 3.10, which is what stops the warning.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
+
 if (FETCHED_LIBRARIES)
 	FetchContent_MakeAvailable(${FETCHED_LIBRARIES})
 
