@@ -286,6 +286,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="moment-names" />
     <xsl:call-template name="stand-still-names" />
     <xsl:call-template name="drive-names" />
+    <xsl:call-template name="pose-names" />
     <xsl:call-template name="think-names" />
     <xsl:if test="$demo or $screens or //collision or $goers"><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:if test="$screens">
@@ -431,6 +432,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="moment-functions" />
     <xsl:call-template name="stand-still-functions" />
     <xsl:call-template name="drive-functions" />
+    <xsl:call-template name="pose-functions" />
     <xsl:call-template name="think-functions" />
     <xsl:apply-templates select="$kinds | $outer-groups" mode="rules" />
     <xsl:apply-templates select="$goers" mode="step" />
@@ -568,6 +570,7 @@ constexpr float slack = 0.0001f;
     <xsl:for-each select="$its[self::object or self::group][.//ride]"><xsl:call-template name="ridden-inside" /></xsl:for-each>
     <xsl:if test="$placing and $its//collision"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { thing->was = ', substring('thing->touchable ? thing->position : nowhere', 1, 200 * boolean(//touchable)), substring('thing->position', 1, 200 * not(//touchable)), ';', substring(' thing->showed = thing->picture;', 1, 32 * boolean($reshaped)), ' }&#10;')" /></xsl:if>
     <xsl:if test="$its//dark"><xsl:value-of select="concat('&#9;&#9;lightUp(', $list, ');&#10;')" /></xsl:if>
+    <xsl:for-each select="$its[poses]"><xsl:text>&#9;&#9;pose</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
     <xsl:apply-templates select="." mode="conditions"><xsl:with-param name="first" select="not($its//collision or $its//velocity or $its//acceleration or $its//action or computer[count(. | $thinking) = count($thinking)] or $goers[generate-id(ancestor::state) = generate-id(current())] or not($screens))" /></xsl:apply-templates>
     <xsl:if test="$comings and not($screens)">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
     <xsl:if test="not($screens)"><xsl:call-template name="shown-again" /></xsl:if>

@@ -115,7 +115,7 @@
         <xsl:if test="$makers/ancestor::scene or $makers/ancestor::objects/*[@in]/descendant-or-self::*[count(. | $makers) = count($makers)]">scenes</xsl:if>
       </xsl:when>
       <xsl:when test="not($states) and not(contains($asked, concat(' ', @name, ' ')))">
-        <xsl:apply-templates select="($makers/ancestor::object[parent::objects/parent::game][@name != current()/@name])[1]" mode="home"><xsl:with-param name="asked" select="concat($asked, @name, ' ')" /></xsl:apply-templates>
+        <xsl:apply-templates select="($makers/ancestor::*[self::object or self::group][parent::objects/parent::game][@name != current()/@name])[1]" mode="home"><xsl:with-param name="asked" select="concat($asked, @name, ' ')" /></xsl:apply-templates>
       </xsl:when>
     </xsl:choose>
   </xsl:template>

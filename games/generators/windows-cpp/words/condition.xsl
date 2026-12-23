@@ -108,6 +108,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
     </xsl:variable>
     <xsl:choose>
       <xsl:when test="@on"><xsl:for-each select="(ancestor::state | ancestor::scenes)[last()]"><xsl:call-template name="new-name" /></xsl:for-each></xsl:when>
+      <xsl:when test="count(. | $nearest-of-class) = count($nearest-of-class)"><xsl:apply-templates select="." mode="nearest-of-class" /></xsl:when>
       <xsl:when test="count(. | $totals) = count($totals)"><xsl:apply-templates select="." mode="total" /></xsl:when>
       <!-- other.look == Mouse::Look::Run -->
       <xsl:when test="@who = 'other'">
@@ -207,12 +208,14 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
   <xsl:template match="any" mode="test">
     <xsl:param name="thing" />
     <xsl:param name="wrap" select="false()" />
-    <xsl:if test="$wrap and condition[2]">(</xsl:if>
-    <xsl:for-each select="condition">
+    <!-- none of them near is so of none at all too -->
+    <xsl:variable name="asked" select="condition[not(number(remaining) = 0 and @class = ../condition[@total = 'lowest'][@distance][above or atleast]/@class)]" />
+    <xsl:if test="$wrap and $asked[2]">(</xsl:if>
+    <xsl:for-each select="$asked">
       <xsl:if test="position() &gt; 1"> || </xsl:if>
       <xsl:apply-templates select="." mode="test"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates>
     </xsl:for-each>
-    <xsl:if test="$wrap and condition[2]">)</xsl:if>
+    <xsl:if test="$wrap and $asked[2]">)</xsl:if>
   </xsl:template>
 
   <!-- every test of a rule: all must hold -->

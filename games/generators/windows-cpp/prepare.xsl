@@ -91,6 +91,10 @@
     </xsl:if>
   </xsl:template>
   <!-- <copy variable="a.b" into="c.d" /> sets the one to the other -->
+  <!-- a place, and nothing to see there -->
+  <xsl:template match="objects/object[position][not(sprite or animation)]" mode="alike">
+    <object><xsl:copy-of select="@*" /><sprite><rectangle><width>0</width><height>0</height></rectangle></sprite><xsl:if test="not(hidden)"><hidden /></xsl:if><xsl:apply-templates select="node()" mode="alike" /></object>
+  </xsl:template>
   <xsl:template match="copy[@into]" mode="alike"><set variable="{@into}"><xsl:value-of select="@variable" /></set></xsl:template>
   <!-- where a room's ways lead is a number of its own: <variable name="way-east">3 -->
   <xsl:template match="scenes[@rooms]/scene" mode="ways-counted">

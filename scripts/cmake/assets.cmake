@@ -227,6 +227,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/pad.xsl"
 	"games/generators/windows-cpp/words/parts.xsl"
 	"games/generators/windows-cpp/words/play.xsl"
+	"games/generators/windows-cpp/words/poses.xsl"
 	"games/generators/windows-cpp/words/rectangle.xsl"
 	"games/generators/windows-cpp/words/reset.xsl"
 	"games/generators/windows-cpp/words/reveal.xsl"

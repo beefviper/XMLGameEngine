@@ -391,6 +391,7 @@ set(windows_cpp_games
 	games/descriptions/threekeys
 	games/descriptions/touchdown
 	games/descriptions/vinerun
+	games/descriptions/voiddrift
 	games/descriptions/volley
 	games/descriptions/volley_min
 	games/descriptions/wicket

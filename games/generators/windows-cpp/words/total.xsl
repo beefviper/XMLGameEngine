@@ -21,6 +21,34 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- distance= with total="lowest": of the nearest of a class. None further than that
+       is also so of none at all, which the file says beside it. -->
+  <xsl:variable name="nearest-of-class" select="//condition[@distance][@total = 'lowest'][@class]" />
+  <xsl:template match="condition[@distance][@class]/@total[. = 'lowest']" mode="knows" priority="2" />
+  <xsl:template match="condition[@distance][@total = 'lowest'][@class]" mode="knows" priority="3">
+    <xsl:choose>
+      <xsl:when test="@variable or @sprite or @object or @touching or equal or unequal">of what else is so of them</xsl:when>
+      <xsl:when test="not($objects[not(ancestor::map)]/@name = @distance) or not(($kinds | $outer-groups)[not(ancestor::map)]/@class = @class)">of what is not there, or in a map</xsl:when>
+      <xsl:when test="(above or atleast) and not(parent::any/condition[@class = current()/@class][number(remaining) = 0][not(@sprite or @variable)])">of some that may all be gone</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <!-- !(distanceToNearest(centre, shards) <= 150 || ...) -->
+  <xsl:template match="condition" mode="nearest-of-class">
+    <xsl:variable name="asked" select="." />
+    <xsl:variable name="from"><xsl:apply-templates select="$objects[@name = current()/@distance]" mode="field" /></xsl:variable>
+    <xsl:variable name="not" select="boolean(above | atleast)" />
+    <xsl:if test="$not">!(</xsl:if>
+    <xsl:for-each select="($kinds | $outer-groups)[@class = $asked/@class][not(ancestor::group[@class = $asked/@class])]">
+      <xsl:if test="position() &gt; 1"> || </xsl:if>
+      <xsl:value-of select="concat('distanceToNearest(', $from, ', ')" />
+      <xsl:choose><xsl:when test="group"><xsl:apply-templates select="." mode="list" /></xsl:when><xsl:otherwise><xsl:call-template name="all-of" /></xsl:otherwise></xsl:choose>
+      <xsl:text>)</xsl:text>
+      <xsl:choose><xsl:when test="$asked/above"> &lt;= </xsl:when><xsl:when test="$asked/atleast"> &lt; </xsl:when><xsl:when test="$asked/below"> &lt; </xsl:when><xsl:otherwise> &lt;= </xsl:otherwise></xsl:choose>
+      <xsl:apply-templates select="$asked/*[self::above or self::atleast or self::below or self::atmost]" mode="value" />
+    </xsl:for-each>
+    <xsl:if test="$not">)</xsl:if>
+  </xsl:template>
+
   <!-- countOf(slicesThings, [](const Slice* slice) { return slice->look == Slice::Look::Served; }) -->
   <xsl:template match="condition" mode="total">
     <xsl:variable name="asked" select="." />

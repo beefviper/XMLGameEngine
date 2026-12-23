@@ -30,7 +30,7 @@
             <xsl:copy-of select="@from | *[not(self::frame)]" />
             <xsl:for-each select="frame">
               <frame>
-                <xsl:copy-of select="$framed[@name = current()/@sprite]/* | *" />
+                <xsl:apply-templates select="$framed[@name = current()/@sprite]/* | *" mode="animated" />
               </frame>
             </xsl:for-each>
           </animation>

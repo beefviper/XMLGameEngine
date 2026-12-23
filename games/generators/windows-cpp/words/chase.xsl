@@ -65,7 +65,7 @@
   <!-- lambs, or { &wolf1, &wolf2 } -->
   <xsl:template name="all-of">
     <xsl:choose>
-      <xsl:when test="columns | rows"><xsl:apply-templates select="." mode="field" /></xsl:when>
+      <xsl:when test="columns | rows | @copies"><xsl:apply-templates select="." mode="field" /></xsl:when>
       <xsl:otherwise>
         <xsl:text>{ </xsl:text>
         <xsl:for-each select="self::object | member"><xsl:if test="position() &gt; 1">, </xsl:if>&amp;<xsl:apply-templates select="." mode="field" /></xsl:for-each>
@@ -76,7 +76,7 @@
 
   <xsl:variable name="chasers-turned" select="$kinds[heading][.//chase]" />
   <xsl:variable name="near-by" select="//chase | //seek | //aim | //pull | //condition[@distance] | //sees" />
-  <xsl:variable name="near-by-names" select="//chase/@object | //seek/@object | //aim/@object | //pull/@object | //condition/@distance | //sees/@object" />
+  <xsl:variable name="near-by-names" select="//chase/@object | //seek/@object | //aim/@object | //pull/@object | //condition/@distance | //sees/@object | ($kinds | $outer-groups)[@class = $nearest-of-class/@class][not(ancestor::group[@class = $nearest-of-class/@class])]/@name" />
   <xsl:template name="nearness">
     <xsl:if test="$near-by">
       <xsl:text>
@@ -96,7 +96,7 @@ inline float distance(const Thing&amp; from, const Thing&amp; to)
 // The nearest of them to that one that is in the game, leaving itself out;
 // nullptr when none is.
 </xsl:text>
-        <xsl:if test="$grids/@name = $near-by-names">
+        <xsl:if test="($grids | $copied)/@name = $near-by-names">
           <xsl:text>template &lt;typename Things&gt;
 const Thing* nearest(const Thing&amp; from, const Things&amp; things)
 {
@@ -124,7 +124,7 @@ const Thing* nearest(const Thing&amp; from, const std::vector&lt;Any*&gt;&amp; t
 }
 </xsl:text>
         </xsl:if>
-        <xsl:if test="$kinds[self::group][not(columns or rows)]/@name = $near-by-names">
+        <xsl:if test="$kinds[self::group][not(columns or rows or @copies)]/@name = $near-by-names">
           <xsl:text>inline const Thing* nearest(const Thing&amp; from, std::initializer_list&lt;const Thing*&gt; things)
 {
 	const Thing* found = nullptr;
@@ -137,7 +137,7 @@ const Thing* nearest(const Thing&amp; from, const std::vector&lt;Any*&gt;&amp; t
 }
 </xsl:text>
         </xsl:if>
-        <xsl:if test="($kinds[self::group] | $outer-groups)/@name = //condition/@distance"><xsl:text>
+        <xsl:if test="$nearest-of-class or ($kinds[self::group] | $outer-groups)/@name = //condition/@distance"><xsl:text>
 // How far the nearest of them is; not a number, which no test holds for, when
 // there is none.
 template &lt;typename Things&gt;

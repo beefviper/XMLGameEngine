@@ -545,7 +545,7 @@ inline const std::vector&lt;Box&gt;&amp; turnedParts(const Picture&amp; picture,
 <xsl:if test="$drawn-with-lines"><xsl:if test="$in-rows">	if (!picture.lines.empty())
 	{
 	</xsl:if>	const sf::Vector2f square = turned(picture);
-<xsl:if test="$in-rows">	</xsl:if>	parts = pixelsOf(linesTurned(picture.lines, square.x, static_cast&lt;float&gt;(degrees)), square);
+<xsl:if test="$in-rows"><xsl:text>&#9;</xsl:text></xsl:if>	parts = pixelsOf(linesTurned(picture.lines, square.x, static_cast&lt;float&gt;(degrees)), square);
 <xsl:if test="$in-rows">		return parts;
 	}
 </xsl:if></xsl:if><xsl:if test="$in-rows">	const sf::Vector2f size = sizeOf(picture);

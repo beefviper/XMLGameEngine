@@ -47,7 +47,7 @@
   <xsl:template name="in-its-square">
     <xsl:param name="thing" />
     <xsl:param name="indent" />
-    <xsl:if test="ancestor::*/heading"><xsl:value-of select="concat($indent, $thing, '.size = turned(')" /><xsl:choose><xsl:when test="bitmap[count(. | $drawn-with-lines) = count($drawn-with-lines)]"><xsl:apply-templates select="bitmap" mode="called" /></xsl:when><xsl:otherwise><xsl:value-of select="concat($thing, '.size')" /></xsl:otherwise></xsl:choose><xsl:text>);&#10;</xsl:text></xsl:if>
+    <xsl:if test="ancestor::*/heading"><xsl:value-of select="concat($indent, $thing, '.size = turned(')" /><xsl:choose><xsl:when test="(bitmap | animation/frame[1]/bitmap)[count(. | $drawn-with-lines) = count($drawn-with-lines)]"><xsl:apply-templates select="bitmap | animation/frame[1]/bitmap" mode="called" /></xsl:when><xsl:otherwise><xsl:value-of select="concat($thing, '.size')" /></xsl:otherwise></xsl:choose><xsl:text>);&#10;</xsl:text></xsl:if>
   </xsl:template>
 
   <xsl:template match="heading" mode="verb">

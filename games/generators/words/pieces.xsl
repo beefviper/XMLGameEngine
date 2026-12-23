@@ -49,7 +49,13 @@
         <xsl:variable name="own" select="." />
         <xsl:variable name="group"><xsl:apply-templates select="$member/ancestor::group[last()]" mode="only-member"><xsl:with-param name="member" select="$member" /><xsl:with-param name="own" select="." /></xsl:apply-templates></xsl:variable>
         <xsl:variable name="changes"><group name="{$member/ancestor::group[last()]/@name}" taken="yes"><xsl:copy-of select="*[not(self::sprite or self::animation or self::position or self::velocity)]" /></group></xsl:variable>
-        <xsl:apply-templates select="exsl:node-set($changes)/group" mode="changed"><xsl:with-param name="base" select="exsl:node-set($group)/*" /></xsl:apply-templates>
+        <xsl:variable name="whole"><xsl:apply-templates select="exsl:node-set($changes)/group" mode="changed"><xsl:with-param name="base" select="exsl:node-set($group)/*" /></xsl:apply-templates></xsl:variable>
+        <xsl:for-each select="exsl:node-set($whole)/group">
+          <xsl:copy>
+            <xsl:copy-of select="@* | node()" />
+            <xsl:if test="exsl:node-set($changes)/group/*"><before><xsl:copy-of select="$group" /></before><own><xsl:copy-of select="exsl:node-set($changes)/group/*" /></own></xsl:if>
+          </xsl:copy>
+        </xsl:for-each>
       </xsl:when>
       <xsl:otherwise><xsl:copy><xsl:apply-templates select="@* | node()" mode="pieces" /></xsl:copy></xsl:otherwise>
     </xsl:choose>
@@ -83,8 +89,22 @@
   <!-- groups of one name, each with some of what it holds: one that holds it all -->
   <xsl:template name="as-one">
     <xsl:param name="its" />
+    <xsl:choose>
+    <!-- each with more of its own: a group in it for each of those -->
+    <xsl:when test="$its[2] and $its/own and not($its/group)">
+      <xsl:copy>
+        <xsl:copy-of select="@*[name() != 'taken'] | $its[own][1]/before/group/*[not(self::member)]" />
+        <xsl:for-each select="$its">
+          <xsl:choose>
+            <xsl:when test="own"><group name="{member/@name}"><xsl:copy-of select="own/*" /><member><xsl:copy-of select="member/@*[name() != 'name'] | member/*" /></member></group></xsl:when>
+            <xsl:otherwise><xsl:copy-of select="member" /></xsl:otherwise>
+          </xsl:choose>
+        </xsl:for-each>
+      </xsl:copy>
+    </xsl:when>
+    <xsl:otherwise>
     <xsl:copy>
-      <xsl:copy-of select="@*[name() != 'taken'] | *[not(self::group or self::member)]" />
+      <xsl:copy-of select="@*[name() != 'taken'] | *[not(self::group or self::member or self::before or self::own)]" />
       <xsl:for-each select="$its/group">
         <xsl:variable name="same" select="$its/group[@name = current()/@name]" />
         <xsl:choose>
@@ -94,6 +114,8 @@
       </xsl:for-each>
       <xsl:copy-of select="$its/member" />
     </xsl:copy>
+    </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <!-- $base with what is written here changed in it. A piece in it that is
