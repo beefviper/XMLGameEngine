@@ -71,7 +71,7 @@
       </xsl:for-each>
       <xsl:text>&#9;&#9;}&#10;</xsl:text>
       <xsl:variable name="hangs"><xsl:apply-templates select="." mode="hangs-on-size" /></xsl:variable>
-      <xsl:if test="$hangs != ''"><xsl:apply-templates select="." mode="place" /></xsl:if>
+      <xsl:if test="$hangs != ''"><xsl:apply-templates select="." mode="put-in-place" /></xsl:if>
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:for-each>
   </xsl:template>

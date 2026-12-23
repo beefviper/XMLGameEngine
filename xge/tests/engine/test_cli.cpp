@@ -223,6 +223,7 @@ TEST_CASE("generate needs a known target and output needs generate", "[cli]")
 	CHECK(parseCommandLine({ "-g", "volley" }).generate.empty());
 	CHECK(parseCommandLine({}).generate.empty());
 	CHECK(parseCommandLine({ "--generate", "windows-cpp" }).generate == "windows-cpp");
+	CHECK(parseCommandLine({ "volley", "--generate", "web-js" }).generate == "web-js");
 }
 
 TEST_CASE("record writes the game played into the game file, once and not when generating", "[cli][demo]")

@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- page.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- The page itself: the canvas, the game's numbers, then each part of the game
+     in turn, one frame(), drawing, and the browser's loop. -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:template match="game/window | game/window/@name | game/window/width | game/window/height" mode="knows" />
+  <xsl:template match="game/variables | game/variables/variable | variable/@name" mode="knows" />
+
+  <xsl:template match="game" mode="page">
+    <xsl:variable name="title">
+      <xsl:call-template name="escaped"><xsl:with-param name="text" select="window/@name" /></xsl:call-template>
+    </xsl:variable>
+    <xsl:text>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;title&gt;</xsl:text><xsl:value-of select="$title" /><xsl:text>&lt;/title&gt;
+&lt;style&gt;
+  body { margin: 0; height: 100vh; display: flex; background: #222; }
+  canvas { margin: auto; max-width: 100%; max-height: 100%; background: black; }
+  canvas:fullscreen { width: 100%; height: 100%; object-fit: contain; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;canvas&gt;&lt;/canvas&gt;
+&lt;script&gt;
+'use strict';
+
+const windowWidth = </xsl:text><xsl:apply-templates select="window/width" mode="value" /><xsl:text>;
+const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode="value" /><xsl:text>;
+</xsl:text>
+    <xsl:if test="variables/variable">
+      <xsl:text>&#10;// The game's numbers.&#10;</xsl:text>
+      <xsl:for-each select="variables/variable">
+        <xsl:text>const </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text> = </xsl:text>
+        <xsl:apply-templates select="." mode="value" />
+        <xsl:text>;&#10;</xsl:text>
+      </xsl:for-each>
+    </xsl:if>
+    <xsl:call-template name="styles" />
+    <xsl:call-template name="value-functions" />
+    <xsl:call-template name="objects" />
+    <xsl:call-template name="sounds" />
+    <xsl:call-template name="verbs" />
+    <xsl:call-template name="rules" />
+    <xsl:call-template name="actions" />
+    <xsl:call-template name="conditions" />
+    <xsl:call-template name="seats" />
+    <xsl:call-template name="keys" />
+    <xsl:call-template name="states" />
+    <xsl:call-template name="moving" />
+    <xsl:call-template name="demo" />
+    <xsl:text>
+// One frame: </xsl:text>
+    <xsl:choose>
+      <xsl:when test="$staged">the time passes, everything moves and meets, then the state's conditions.</xsl:when>
+      <xsl:otherwise>everything moves and meets.</xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>
+function </xsl:text>
+    <xsl:choose>
+      <xsl:when test="$demo">advance</xsl:when>
+      <xsl:otherwise>frame</xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>(seconds) {
+</xsl:text>
+    <xsl:if test="$computers"><xsl:text>  computerPlays();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$states/timers"><xsl:text>  countTimers(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:text>  moveAll(seconds);
+</xsl:text>
+    <xsl:if test="$states/conditions"><xsl:text>  current().conditions?.();&#10;</xsl:text></xsl:if>
+    <xsl:if test="//play and $sounds/pan/follow"><xsl:text>  panSounds();&#10;</xsl:text></xsl:if>
+    <xsl:text>}
+</xsl:text>
+    <xsl:if test="$demo">
+      <xsl:text>
+function frame(seconds) {
+  if (demoPlaying) playDemo(seconds);
+  else advance(seconds);
+}
+</xsl:text>
+    </xsl:if>
+    <xsl:text>
+const canvas = document.querySelector('canvas');
+canvas.width = windowWidth;
+canvas.height = windowHeight;
+const pen = canvas.getContext('2d');
+</xsl:text>
+    <xsl:call-template name="writing" />
+    <xsl:call-template name="drawing" />
+    <xsl:text>
+// The browser calls this for each picture it shows. A page left and come back
+// to carries on from where it was.
+let last;
+function play(now) {
+  if (last !== undefined) {
+    </xsl:text><xsl:if test="$pads"><xsl:text>readPads();
+    </xsl:text></xsl:if><xsl:text>frame(Math.min((now - last) / 1000, 0.1));
+  }
+  last = now;
+  draw();
+  requestAnimationFrame(play);
+}
+</xsl:text>
+    <xsl:call-template name="starting" />
+    <xsl:choose>
+      <xsl:when test="$texts">document.fonts.load('48px Letters').finally(() => requestAnimationFrame(play));</xsl:when>
+      <xsl:otherwise>requestAnimationFrame(play);</xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>
+&lt;/script&gt;</xsl:text>
+    <xsl:call-template name="font" />
+    <xsl:if test="not($texts)"><xsl:text>&#10;</xsl:text></xsl:if>
+    <xsl:text>&lt;/body&gt;
+&lt;/html&gt;
+</xsl:text>
+  </xsl:template>
+
+  <xsl:template name="drawing">
+    <xsl:text>&#10;function draw() {&#10;</xsl:text>
+    <xsl:choose>
+      <xsl:when test="window/background">
+        <xsl:text>  pen.fillStyle = </xsl:text><xsl:apply-templates select="window/background" mode="color" /><xsl:text>;
+  pen.fillRect(0, 0, windowWidth, windowHeight);
+</xsl:text>
+      </xsl:when>
+      <xsl:otherwise><xsl:text>  pen.clearRect(0, 0, windowWidth, windowHeight);&#10;</xsl:text></xsl:otherwise>
+    </xsl:choose>
+    <xsl:if test="not($colored)"><xsl:text>  pen.fillStyle = 'white';&#10;</xsl:text></xsl:if>
+    <xsl:choose>
+      <xsl:when test="not($staged) and not($colored)">
+        <xsl:text>  for (const thing of things) {
+    </xsl:text><xsl:if test="$hides">if (thing.visible) </xsl:if><xsl:text>pen.fillRect(thing.x, thing.y, thing.width, thing.height);
+  }
+}
+</xsl:text>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:choose>
+          <xsl:when test="$states/shows/show/@state">
+            <xsl:text>  const state = current();
+  for (const name of state.behind ?? []) states[name].things.forEach(drawThing);
+  state.things.forEach(drawThing);
+</xsl:text>
+          </xsl:when>
+          <xsl:when test="$staged"><xsl:text>  current().things.forEach(drawThing);&#10;</xsl:text></xsl:when>
+          <xsl:otherwise><xsl:text>  things.forEach(drawThing);&#10;</xsl:text></xsl:otherwise>
+        </xsl:choose>
+        <xsl:text>}
+
+function drawThing(thing) {
+</xsl:text>
+        <xsl:if test="$hides"><xsl:text>  if (!thing.visible) return;&#10;</xsl:text></xsl:if>
+        <xsl:if test="$colored">
+          <xsl:text>  const { </xsl:text>
+          <xsl:choose>
+            <xsl:when test="not($texts)">color</xsl:when>
+            <xsl:when test="//objects//rectangle">color, words, style</xsl:when>
+            <xsl:otherwise>words, style</xsl:otherwise>
+          </xsl:choose>
+          <xsl:text> } = </xsl:text>
+          <xsl:choose>
+            <xsl:when test="//objects//sprite[2]">thing.looks?.[thing.look] ?? thing</xsl:when>
+            <xsl:otherwise>thing</xsl:otherwise>
+          </xsl:choose>
+          <xsl:text>;&#10;</xsl:text>
+        </xsl:if>
+        <xsl:choose>
+          <xsl:when test="$texts and not(//objects//rectangle)"><xsl:text>  write(thing, words(), style);&#10;</xsl:text></xsl:when>
+          <xsl:otherwise>
+            <xsl:if test="$texts">
+              <xsl:text>  if (words) {
+    write(thing, words(), style);
+    return;
+  }
+</xsl:text>
+            </xsl:if>
+            <xsl:if test="$colored"><xsl:text>  pen.fillStyle = color;&#10;</xsl:text></xsl:if>
+            <xsl:text>  pen.fillRect(thing.x, thing.y, thing.width, thing.height);&#10;</xsl:text>
+          </xsl:otherwise>
+        </xsl:choose>
+        <xsl:text>}&#10;</xsl:text>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- Text safe in HTML. -->
+  <xsl:template name="escaped">
+    <xsl:param name="text" />
+    <xsl:choose>
+      <xsl:when test="$text = ''" />
+      <xsl:otherwise>
+        <xsl:variable name="first" select="substring($text, 1, 1)" />
+        <xsl:choose>
+          <xsl:when test="$first = '&lt;'">&amp;lt;</xsl:when>
+          <xsl:when test="$first = '&amp;'">&amp;amp;</xsl:when>
+          <xsl:otherwise><xsl:value-of select="$first" /></xsl:otherwise>
+        </xsl:choose>
+        <xsl:call-template name="escaped"><xsl:with-param name="text" select="substring($text, 2)" /></xsl:call-template>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+</xsl:stylesheet>

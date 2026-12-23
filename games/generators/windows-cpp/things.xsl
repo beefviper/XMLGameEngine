@@ -143,7 +143,7 @@
     <xsl:if test="$place//centered or $place//*[not(*)][normalize-space(.) = concat(current()/@name, '.width') or normalize-space(.) = concat(current()/@name, '.height')]">yes</xsl:if>
   </xsl:template>
 
-  <xsl:template match="object | member" mode="place">
+  <xsl:template match="object | member" mode="put-in-place">
     <xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.position = </xsl:text>
     <xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /></xsl:call-template>
     <xsl:text>;&#10;</xsl:text>
@@ -159,7 +159,7 @@
       <xsl:value-of select="concat('&#9;&#9;', $field, '.')" /><xsl:call-template name="member-name" />
       <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
-    <xsl:apply-templates select="." mode="place" />
+    <xsl:apply-templates select="." mode="put-in-place" />
     <xsl:if test="velocity | parent::group/velocity | $again-here">
       <xsl:text>&#9;&#9;</xsl:text>
       <xsl:if test="$bare and $moved">
