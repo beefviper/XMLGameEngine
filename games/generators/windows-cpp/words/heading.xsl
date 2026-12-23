@@ -56,7 +56,7 @@ inline sf::Vector2f turned(sf::Vector2f size)
 	const float side = std::ceil(std::hypot(size.x, size.y));
 	return { side, side };
 }
-<xsl:if test="$kinds[heading][.//aim or .//chase or .//follow] or $followers/ancestor::group/heading">
+<xsl:if test="$kinds[heading][.//aim or .//chase or .//follow or maze] or $followers/ancestor::group/heading">
 // Turned to look that way.
 inline void turnTo(Thing&amp; thing, sf::Vector2f way)
 {

@@ -53,7 +53,7 @@
       <xsl:when test="remaining and (@variable or @sprite or not(@object or @class))">of some that a test picks</xsl:when>
       <xsl:when test="remaining and not(($kinds | $outer-groups)[not(ancestor::map)][@name = current()/@object or @class = current()/@class])">of what is not there, or in a map</xsl:when>
       <xsl:when test="remaining" />
-      <xsl:when test="@distance and $tests and not(@class or @variable) and (@object = $objects[not(ancestor::map)]/@name or not(@object) and ancestor::*[self::object or self::group][1]) and $objects[not(ancestor::map)][@name = current()/@distance]" />
+      <xsl:when test="@distance and $tests and not(@class or @variable) and (@object = $objects[not(ancestor::map)]/@name or not(@object) and ancestor::*[self::object or self::group][1]) and ($objects | $kinds | $outer-groups)[not(ancestor::map)][@name = current()/@distance]" />
       <xsl:when test="@touching and (equal = 0 or above = 0 or atleast = 1) and @object = $objects[not(ancestor::map)]/@name and not(@variable or @class) and $objects[not(ancestor::map)][@class = current()/@touching]" />
       <xsl:when test="not(@variable and $tests)">unknown</xsl:when>
       <xsl:when test="@object and @class">an object of a class</xsl:when>
@@ -140,7 +140,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
             <xsl:if test="count($one | $dying) = count($dying)"><xsl:value-of select="concat(substring-after($nearest, '&amp;'), '.visible &amp;&amp; ')" /></xsl:if>
             <xsl:value-of select="concat('distance(', $from, ', ', substring-after($nearest, '&amp;'), ')', $against)" />
           </xsl:when>
-          <xsl:otherwise><xsl:message terminate="yes">how far the nearest of a group is</xsl:message></xsl:otherwise>
+          <xsl:otherwise><xsl:value-of select="concat('distanceToN', substring($nearest, 2), $against)" /></xsl:otherwise>
         </xsl:choose>
       </xsl:when>
       <!-- !overlapping(hero, reeds): none of that class -->
@@ -228,7 +228,9 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
       </xsl:if>
       <xsl:if test="@sprite">
         <test>
-          <xsl:if test="not(ancestor-or-self::collision[last()]/../collision//become[not(@object)])"><xsl:value-of select="concat($thing, '.')" /></xsl:if>
+          <!-- as they touched, when a rule for that touch changes it -->
+          <xsl:variable name="rule" select="ancestor-or-self::collision[last()]" />
+          <xsl:if test="not($rule/../collision[string(@class) = string($rule/@class) and string(@object) = string($rule/@object) and boolean(@edge) = boolean($rule/@edge)]//become[not(@object)])"><xsl:value-of select="concat($thing, '.')" /></xsl:if>
           <xsl:text>look == </xsl:text>
           <xsl:variable name="sprite" select="@sprite" />
           <xsl:for-each select="ancestor::*[self::object or self::group][1]"><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each>

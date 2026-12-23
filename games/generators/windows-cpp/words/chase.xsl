@@ -137,6 +137,17 @@ const Thing* nearest(const Thing&amp; from, const std::vector&lt;Any*&gt;&amp; t
 }
 </xsl:text>
         </xsl:if>
+        <xsl:if test="($kinds[self::group] | $outer-groups)/@name = //condition/@distance"><xsl:text>
+// How far the nearest of them is; not a number, which no test holds for, when
+// there is none.
+template &lt;typename Things&gt;
+float distanceToNearest(const Thing&amp; from, const Things&amp; things)
+{
+	const Thing* found = nearest(from, things);
+	return found ? distance(from, *found) : std::numeric_limits&lt;float&gt;::quiet_NaN();
+}
+</xsl:text>
+        </xsl:if>
       </xsl:if>
     </xsl:if>
   </xsl:template>

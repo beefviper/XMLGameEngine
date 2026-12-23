@@ -47,7 +47,7 @@
     </xsl:for-each>
   </xsl:template>
   <xsl:template match="trigger" mode="knows" priority="1">
-    <xsl:variable name="action" select="($objects[@name = current()/@object] | $objects[@name = current()/@object]/ancestor::group | ($kinds | $outer-groups)[@name = current()/@object]/ancestor-or-self::group | $kinds[@name = current()/@object] | ancestor::*[self::object or self::group][1][not(current()/@object)])/actions/action[@name = current()/@action]" />
+    <xsl:variable name="action" select="($objects[@name = current()/@object] | $objects[@name = current()/@object]/ancestor::group | ($kinds | $outer-groups)[@name = current()/@object]/ancestor-or-self::group | $kinds[@name = current()/@object] | ancestor::*[self::object or self::group][not(current()/@object)])/actions/action[@name = current()/@action]" />
     <xsl:choose>
       <xsl:when test="not($action)">of an action or an object that is not there</xsl:when>
       <xsl:when test="not(parent::input) and $action[move or thrust or turn or swing or play/@sound = $loops/@name]">of a move that no key holds</xsl:when>
@@ -97,7 +97,7 @@
       </xsl:for-each>
     </xsl:if>
     <!-- by a rule of its own -->
-    <xsl:for-each select="ancestor::*[self::object or self::group][1][not(current()/@object or current()/@who = 'other')]">
+    <xsl:for-each select="ancestor::*[self::object or self::group][actions/action/@name = $does-of][1][not(current()/@object or current()/@who = 'other')]">
       <xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template>
       <xsl:text>(</xsl:text><xsl:if test="self::group"><xsl:value-of select="$thing" /></xsl:if><xsl:text>);</xsl:text>
     </xsl:for-each>

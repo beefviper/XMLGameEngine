@@ -25,13 +25,14 @@
   <xsl:variable name="planned" select="$upright and $walls-open and $hunts[search]" />
   <xsl:variable name="between-tiles" select="$walkers//on-tile[@between] | $walkers/ancestor-or-self::*[self::object or self::group]/*[self::actions or self::timers or self::collisions]//stop" />
 
-  <xsl:template match="maze/@map | maze/wall | wall/@class | maze/ladder | ladder/@class | maze/stand | stand/@class | maze/falling" mode="knows" />
+  <xsl:template match="maze/@map | maze/wall | wall/@class | wall/@sprite | maze/ladder | ladder/@class | maze/stand | stand/@class | maze/falling" mode="knows" />
   <xsl:template match="object/maze | group/maze" mode="knows">
     <xsl:choose>
       <xsl:when test="not(@map = $tile-maps/@name)">of a map that is not one of tiles</xsl:when>
       <xsl:when test="$goers">beside what steps from cell to cell</xsl:when>
       <xsl:when test="$upright and not(ladder)">seen from above beside one seen from the side</xsl:when>
-      <xsl:when test="../heading">of what turns as it goes</xsl:when>
+      <xsl:when test="wall[@sprite][not(@sprite = ../../sprite/@name)]">with a wall while it shows what it has not</xsl:when>
+      <xsl:when test="wall[@sprite]/@class != wall[@sprite]/@class">with walls of two classes that are some only while it shows a look</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="hunt/@object | hunt/search | hunt/ahead" mode="knows" />
@@ -110,24 +111,35 @@ enum class Side { Left, Right, Top, Bottom };
     </xsl:for-each>
     <xsl:text>Maze</xsl:text>
   </xsl:template>
+  <!-- bugOpenMaze: as it is while it shows a look to which some walls are none -->
+  <xsl:template match="maze" mode="called-open">
+    <xsl:variable name="called"><xsl:apply-templates select="." mode="called" /></xsl:variable>
+    <xsl:value-of select="concat(substring($called, 1, string-length($called) - 4), 'OpenMaze')" />
+  </xsl:template>
   <xsl:template name="maze-fields">
     <xsl:for-each select="$mazes">
       <xsl:if test="position() = 1"><xsl:text>&#10;</xsl:text></xsl:if>
       <xsl:text>&#9;&#9;Maze </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>{ </xsl:text><xsl:apply-templates select="$tile-maps[@name = current()/@map]" mode="field" />
       <xsl:if test="falling"><xsl:text>, </xsl:text><xsl:apply-templates select="falling" mode="value" /></xsl:if>
       <xsl:text> };</xsl:text><xsl:if test="position() = 1"> // what is a wall to each that walks</xsl:if><xsl:text>&#10;</xsl:text>
+      <xsl:if test="wall/@sprite"><xsl:text>&#9;&#9;Maze </xsl:text><xsl:apply-templates select="." mode="called-open" /><xsl:text>{ </xsl:text><xsl:apply-templates select="$tile-maps[@name = current()/@map]" mode="field" /><xsl:if test="falling"><xsl:text>, </xsl:text><xsl:apply-templates select="falling" mode="value" /></xsl:if> }; // while <xsl:value-of select="wall[@sprite][1]/@class" /> is no wall to it&#10;</xsl:if>
     </xsl:for-each>
   </xsl:template>
   <xsl:template name="fill-mazes">
     <xsl:for-each select="$mazes">
-      <xsl:variable name="maze"><xsl:apply-templates select="." mode="called" /></xsl:variable>
       <xsl:if test="position() = 1"><xsl:text>&#10;</xsl:text></xsl:if>
-      <xsl:for-each select="wall[1] | ladder[1] | stand[1]">
-        <xsl:call-template name="fill-list">
-          <xsl:with-param name="list" select="concat($maze, '.', name(), 's')" />
-          <xsl:with-param name="its" select="$kinds[ancestor-or-self::*[@class][1]/@class = current()/../*[name() = name(current())]/@class]" />
-        </xsl:call-template>
-      </xsl:for-each>
+      <xsl:call-template name="fill-maze"><xsl:with-param name="maze"><xsl:apply-templates select="." mode="called" /></xsl:with-param></xsl:call-template>
+      <xsl:if test="wall/@sprite"><xsl:call-template name="fill-maze"><xsl:with-param name="maze"><xsl:apply-templates select="." mode="called-open" /></xsl:with-param><xsl:with-param name="open" select="wall[@sprite]/@class" /></xsl:call-template></xsl:if>
+    </xsl:for-each>
+  </xsl:template>
+  <xsl:template name="fill-maze">
+    <xsl:param name="maze" />
+    <xsl:param name="open" select="/.." /><!-- a class that is no wall -->
+    <xsl:for-each select="wall[not(@class = $open)][1] | ladder[1] | stand[1]">
+      <xsl:call-template name="fill-list">
+        <xsl:with-param name="list" select="concat($maze, '.', name(), 's')" />
+        <xsl:with-param name="its" select="$kinds[ancestor-or-self::*[@class][1]/@class = current()/../*[name() = name(current())][not(self::wall and @class = $open)]/@class]" />
+      </xsl:call-template>
     </xsl:for-each>
   </xsl:template>
 
@@ -145,7 +157,18 @@ enum class Side { Left, Right, Top, Bottom };
       <xsl:when test="self::group"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /><xsl:with-param name="end" select="' { '" /></xsl:apply-templates></xsl:when>
       <xsl:otherwise><xsl:text>&#9;&#9;</xsl:text></xsl:otherwise>
     </xsl:choose>
-    <xsl:value-of select="concat('walk(', substring('*', 1, number($together)), $one, ', ')" /><xsl:apply-templates select="maze" mode="called" /><xsl:text>, elapsed</xsl:text><xsl:if test="$wanders">, random</xsl:if><xsl:text>);</xsl:text>
+    <xsl:value-of select="concat('walk(', substring('*', 1, number($together)), $one, ', ')" />
+    <!-- bug->look == Bug::Look::Awake ? bugMaze : bugOpenMaze -->
+    <xsl:for-each select="maze/wall[@sprite]">
+      <xsl:if test="position() &gt; 1"> || </xsl:if>
+      <xsl:value-of select="concat($one, substring('.', 1, number(not($together))), substring('->', 1, 2 * $together), 'look == ')" />
+      <xsl:variable name="sprite" select="@sprite" />
+      <xsl:for-each select="$all[$together] | parent::*/parent::*[not($together)]"><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each>
+      <xsl:if test="position() = last()"> ? </xsl:if>
+    </xsl:for-each>
+    <xsl:apply-templates select="maze" mode="called" /><xsl:for-each select="maze[wall/@sprite]"> : <xsl:apply-templates select="." mode="called-open" /></xsl:for-each>
+    <xsl:text>, elapsed</xsl:text><xsl:if test="$wanders">, random</xsl:if><xsl:text>);</xsl:text>
+    <xsl:if test="(. | ancestor::group)/heading"><xsl:variable name="it" select="concat($one, substring('.', 1, number(not($together))), substring('->', 1, 2 * $together))" /><xsl:value-of select="concat(substring('&#10;&#9;&#9;', 1, 3 * not(self::group)), substring(' ', 1, number(boolean(self::group))), 'if (', $it, 'velocity != sf::Vector2f{}) { turnTo(', substring('*', 1, number($together)), $one, ', ', $it, 'velocity); }')" /></xsl:if>
     <xsl:if test="self::group"> }</xsl:if><xsl:text>&#10;</xsl:text>
     </xsl:if>
   </xsl:template>
