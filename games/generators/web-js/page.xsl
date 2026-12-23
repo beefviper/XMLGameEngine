@@ -57,6 +57,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="keys" />
     <xsl:call-template name="states" />
     <xsl:if test="$moving"><xsl:call-template name="moving" /></xsl:if>
+    <xsl:call-template name="dragging" />
     <xsl:call-template name="demo" />
     <xsl:text>
 // One frame: </xsl:text>
@@ -75,7 +76,15 @@ function </xsl:text>
     <xsl:if test="$computers"><xsl:text>  computerPlays();&#10;</xsl:text></xsl:if>
     <xsl:if test="$states/timers"><xsl:text>  countTimers(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$goes"><xsl:text>  stepAll(seconds);&#10;</xsl:text></xsl:if>
-    <xsl:if test="$moving"><xsl:text>  moveAll(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:choose>
+      <xsl:when test="$dragged"><xsl:text>  // half the slowing before the move and half after, so that a thing rolls as far
+  // whatever a frame's length
+  slowDown(seconds / 2);
+  moveAll(seconds);
+  slowDown(seconds / 2);
+</xsl:text></xsl:when>
+      <xsl:when test="$moving"><xsl:text>  moveAll(seconds);&#10;</xsl:text></xsl:when>
+    </xsl:choose>
     <xsl:if test="$states/conditions"><xsl:text>  current().conditions?.();&#10;</xsl:text></xsl:if>
     <xsl:if test="//play and $sounds/pan/follow"><xsl:text>  panSounds();&#10;</xsl:text></xsl:if>
     <xsl:text>}

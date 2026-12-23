@@ -149,6 +149,97 @@
   <xsl:variable name="some-still" select="count($kinds[sprite or member/sprite]) != count($moving)" />
   <xsl:variable name="some-apart" select="$touches and $moving[not(collisions)]" />
 
+  <!-- Whether any that can touch is round, and what a touch asks for the way apart. -->
+  <xsl:variable name="round" select="boolean($touches and $movable[collisions][sprite/circle or member/sprite/circle])" />
+  <xsl:variable name="ways" select="//knock or $round and //collision[not(@edge)]/bounce" />
+
+  <!-- A circle against a box or another circle. -->
+  <xsl:template name="round-meeting">
+    <xsl:text>
+// As meeting, where one or both are round. The middle of the ball goes against
+// the core of the other, all of it or, of another ball, its middle: they touch
+// when the two are `reach` apart.
+function roundMeeting(ball, other, seconds) {
+  const { x, y, reach, left, right, top, bottom } = towards(ball, other);
+  const speedX = ball.velocityX - other.velocityX;
+  const speedY = ball.velocityY - other.velocityY;
+  if (speedX === 0 &amp;&amp; speedY === 0) return undefined;
+  const way = wayApart(ball, other);
+  if (way.depth > 1e-9) return { time: 0, side: sideFacing(way) };
+  const across = overlapping(x, 0, speedX, left - reach, right - left + 2 * reach);
+  const down = overlapping(y, 0, speedY, top - reach, bottom - top + 2 * reach);
+  let time = Math.max(across.from, down.from, 0);
+  if (time >= Math.min(across.to, down.to) || time > seconds) return undefined;
+  const nearX = Math.max(left, Math.min(right, x + speedX * time));
+  const nearY = Math.max(top, Math.min(bottom, y + speedY * time));
+  if (nearX !== x + speedX * time &amp;&amp; nearY !== y + speedY * time) {
+    // coming at a corner, or at a ball: when that point is `reach` away
+    const offX = x - nearX;
+    const offY = y - nearY;
+    const speed = speedX ** 2 + speedY ** 2;
+    const closing = -(offX * speedX + offY * speedY);
+    const inside = closing ** 2 - speed * (offX ** 2 + offY ** 2 - reach ** 2);
+    if (closing &lt;= 0 || inside &lt; 0) return undefined;
+    time = Math.max((closing - Math.sqrt(inside)) / speed, 0);
+    if (time > seconds) return undefined;
+  } else if ((nearX - x) * speedX + (nearY - y) * speedY &lt;= 0) return undefined;
+  return { time, side: sideFacing({ x: x + speedX * time - nearX, y: y + speedY * time - nearY }) };
+}
+
+// The middle of a ball, the core of what it goes against, and how near they come.
+function towards(ball, other) {
+  const inner = other.round ? other.width / 2 : 0;
+  return {
+    x: ball.x + ball.width / 2,
+    y: ball.y + ball.height / 2,
+    reach: ball.width / 2 + inner,
+    left: other.x + inner,
+    right: other.x + other.width - inner,
+    top: other.y + inner,
+    bottom: other.y + other.height - inner,
+  };
+}
+
+// The side of a ball that is towards what it is that way out of.
+function sideFacing(way) {
+  if (Math.abs(way.x) > Math.abs(way.y)) return way.x > 0 ? 'left' : 'right';
+  return way.y > 0 ? 'top' : 'bottom';
+}
+</xsl:text>
+  </xsl:template>
+
+  <xsl:template name="way-apart">
+    <xsl:text>
+// The way straight out of the other towards the thing, one long, and how deep
+// the thing is in.
+function wayApart(thing, other, side = shallowest(thing, other)) {
+</xsl:text>
+    <xsl:if test="$round">
+      <xsl:text>  if (!thing.round &amp;&amp; other.round) {
+    const { x, y, depth } = wayApart(other, thing, opposite[side]);
+    return { x: -x, y: -y, depth };
+  }
+  if (thing.round) {
+    const { x, y, reach, left, right, top, bottom } = towards(thing, other);
+    const awayX = x - Math.max(left, Math.min(right, x));
+    const awayY = y - Math.max(top, Math.min(bottom, y));
+    const distance = Math.hypot(awayX, awayY);
+    if (distance > 1e-4) return { x: awayX / distance, y: awayY / distance, depth: Math.max(0, reach - distance) };
+  }
+</xsl:text>
+    </xsl:if>
+    <xsl:text>  const out = { left: [1, 0], right: [-1, 0], top: [0, 1], bottom: [0, -1] }[side];
+  const depth = {
+    left: other.x + other.width - thing.x,
+    right: thing.x + thing.width - other.x,
+    top: other.y + other.height - thing.y,
+    bottom: thing.y + thing.height - other.y,
+  }[side];
+  return { x: out[0], y: out[1], depth: Math.max(0, depth) };
+}
+</xsl:text>
+  </xsl:template>
+
   <xsl:variable name="meeting">
     <xsl:choose>
       <xsl:when test="$by-drawing">touching</xsl:when>
@@ -273,7 +364,16 @@ const opposite = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' };
 // of its sides; nothing when it does not. Going along with the thing, the
 // other stands still: they touch once they overlap both across and down.
 function meeting(thing, other, seconds) {
-  const speedX = thing.velocityX - other.velocityX;
+</xsl:text>
+      <xsl:if test="$round">
+        <xsl:text>  if (thing.round) return roundMeeting(thing, other, seconds);
+  if (other.round) {
+    const found = roundMeeting(other, thing, seconds);
+    return found &amp;&amp; { time: found.time, side: opposite[found.side] };
+  }
+</xsl:text>
+      </xsl:if>
+      <xsl:text>  const speedX = thing.velocityX - other.velocityX;
   const speedY = thing.velocityY - other.velocityY;
   const across = overlapping(thing.x, thing.width, speedX, other.x, other.width);
   const down = overlapping(thing.y, thing.height, speedY, other.y, other.height);
@@ -308,6 +408,8 @@ function shallowest(thing, other) {
   return Object.keys(depths).reduce((best, side) => depths[side] &lt; depths[best] ? side : best);
 }
 </xsl:text>
+      <xsl:if test="$round"><xsl:call-template name="round-meeting" /></xsl:if>
+      <xsl:if test="$round or $ways"><xsl:call-template name="way-apart" /></xsl:if>
       <xsl:if test="$by-drawing"><xsl:call-template name="touching" /></xsl:if>
     </xsl:if>
     <xsl:if test="$edges">

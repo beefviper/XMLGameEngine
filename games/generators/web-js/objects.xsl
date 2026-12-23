@@ -141,7 +141,8 @@
        a <reset object> names, and any that changes where the game starts over. -->
   <xsl:variable name="begun" select="$placed[ancestor-or-self::*[self::object or self::group or self::member]/@name = //reset/@object]
       | $placed[$starts-over][not(@name = /game/keeps/keep/@object)][(. | parent::group)/velocity or (. | parent::group)/actions/action[move or track]
-        or (. | parent::group)/variables or sprite[2] or parent::group/sprite[2] or @name = $changed-things/@name or count((. | parent::group) | $dying) = count($dying)]" />
+        or (. | parent::group)/variables or sprite[2] or parent::group/sprite[2] or @name = $changed-things/@name
+        or (. | parent::group)/mass or (. | parent::group)[count(. | $dying) = count($dying)]]" />
 
   <!-- Those a rule puts out of play, and with them how a group of columns and rows
        starts again: only what can change of each. -->
@@ -286,6 +287,9 @@
     </xsl:choose>
     <xsl:if test="count(. | $placed-by-size) = count($placed-by-size)"><xsl:apply-templates select="." mode="place-function"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:if>
     <xsl:apply-templates select="variables/variable | parent::group/variables/variable[not(@name = current()/variables/variable/@name)]" mode="number-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:for-each select="$kind/mass | $kind/drag">
+      <xsl:value-of select="concat($indent, name(), ': ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>,&#10;</xsl:text>
+    </xsl:for-each>
     <xsl:if test="self::member and count(. | $reset) = count($reset)"><xsl:value-of select="concat($indent, 'reset: ')" /><xsl:apply-templates select="." mode="start-name" /><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:if test="chain"><xsl:value-of select="concat($indent, 'links: [],&#10;', $indent, 'growing: 0,&#10;')" /></xsl:if>
     <xsl:apply-templates select="$kind" mode="record-rules"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
@@ -320,7 +324,7 @@
   </xsl:template>
 
   <!-- A variable named as one of a record's own fields. -->
-  <xsl:template match="object/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture place atEdge touches meets drawn reset links growing ', concat(' ', @name, ' '))] | group/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture place atEdge touches meets drawn reset links growing ', concat(' ', @name, ' '))]" mode="knows" priority="2">named as a field of its own</xsl:template>
+  <xsl:template match="object/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture mass drag round place atEdge touches meets drawn reset links growing ', concat(' ', @name, ' '))] | group/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture mass drag round place atEdge touches meets drawn reset links growing ', concat(' ', @name, ' '))]" mode="knows" priority="2">named as a field of its own</xsl:template>
 
   <!-- : width, or nothing more when the number is named as the field is. -->
   <xsl:template match="*" mode="field">
@@ -341,7 +345,6 @@
   </xsl:template>
   <xsl:template match="sprite/circle | circle/radius | circle/color" mode="knows" />
   <xsl:template match="sprite[../sprite[2]]/circle" mode="knows" priority="2">of a thing with several looks</xsl:template>
-  <xsl:template match="*[not(parent::map)][collisions or parent::group/collisions]/sprite/circle" mode="knows" priority="2">that touches things other than in a map's cells</xsl:template>
 
   <!-- Where it starts and how fast, along an axis: a member's own, else its
        group's, else 0; a cell of a group as far on as its column or its row. -->

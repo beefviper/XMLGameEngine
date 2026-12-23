@@ -1,0 +1,73 @@
+<!-- marbles.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!--
+  The words of cueball arranged another way, for the generators' tests: heavy
+  and light things that knock, round ones against square ones and square ones
+  against each other, one that keeps only some of the knock, a post whose
+  corner turns a marble aside, and a drag of a thing's own inside a group's.
+  One state, no words on the screen.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+  <window name="Marbles">
+    <width>400</width>
+    <height>300</height>
+  </window>
+  <variables>
+    <variable name="size">10</variable>
+  </variables>
+  <states>
+    <state name="floor">
+      <objects>
+        <object name="post" class="post">
+          <sprite><rectangle><width>40</width><height>40</height></rectangle></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+          <collisions />
+        </object>
+        <object name="peg" class="post">
+          <sprite><circle><radius>15</radius><color>grey</color></circle></sprite>
+          <position><x>300</x><y>40</y></position>
+          <collisions />
+        </object>
+        <group name="things" class="thing">
+          <drag>4</drag>
+          <mass>1</mass>
+          <collisions>
+            <collision edge="all"><bounce /></collision>
+            <collision class="post"><bounce /></collision>
+          </collisions>
+          <group name="marbles">
+            <sprite><circle><radius>size</radius><color>cyan</color></circle></sprite>
+            <collisions>
+              <collision class="thing"><knock /><inc who="self" variable="knocks" /></collision>
+            </collisions>
+            <variables><variable name="knocks">0</variable></variables>
+            <member name="light"><position><x>40</x><y>40</y></position><velocity><x>200</x><y>12</y></velocity></member>
+            <member name="still"><position><x>120</x><y>44</y></position></member>
+          </group>
+          <group name="boulders">
+            <sprite><circle><radius>20</radius><color>brown</color></circle></sprite>
+            <drag>1</drag>
+            <mass>3</mass>
+            <member name="boulder"><position><x>200</x><y>30</y></position></member>
+          </group>
+          <group name="crates">
+            <sprite><rectangle><width>24</width><height>16</height><color>orange</color></rectangle></sprite>
+            <mass>2</mass>
+            <collisions>
+              <collision object="crates"><knock>0.5</knock></collision>
+            </collisions>
+            <member name="crate1"><position><x>40</x><y>200</y></position><velocity><x>120</x></velocity></member>
+            <member name="crate2"><position><x>120</x><y>206</y></position></member>
+          </group>
+        </group>
+      </objects>
+      <inputs>
+        <input><button>r</button><reset object="light" /></input>
+      </inputs>
+    </state>
+  </states>
+</game>

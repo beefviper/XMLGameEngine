@@ -225,9 +225,9 @@ catch_discover_tests(xgetest
 # where there is Node.js to run them.
 find_program(XGE_NODE node DOC "Node.js, which plays the pages web-js writes in the tests")
 if (XGE_NODE AND LibXslt_FOUND AND LibXml2_FOUND)
-	foreach(page games/descriptions/brickbat games/descriptions/cometrun games/descriptions/snake
+	foreach(page games/descriptions/brickbat games/descriptions/cometrun games/descriptions/cueball games/descriptions/snake
 		games/descriptions/volley games/descriptions/volley_min
-		xge/tests/written/cells xge/tests/written/crossways xge/tests/written/drift
+		xge/tests/written/cells xge/tests/written/crossways xge/tests/written/drift xge/tests/written/marbles
 		xge/tests/written/rearranged xge/tests/written/screens xge/tests/written/tiers)
 		get_filename_component(game "${page}" NAME)
 		add_test(NAME "web-js play: ${game}"
