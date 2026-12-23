@@ -172,6 +172,24 @@ TEST_CASE("Space puts it down, and it is not picked up again until the hero has 
 	CHECK(play.carrying("sword"));
 }
 
+TEST_CASE("what is carried is still carried after a pause", "[threekeys][carry]")
+{
+	ThreeKeys play;
+	play.start();
+	play.put("hero", 80, 380);
+	play.put("sword", 100, 380);
+	play.hold(KeyCode::D, 10);
+	REQUIRE(play.carrying("sword"));
+
+	play.tap(KeyCode::Pause);
+	play.frames(5);
+	REQUIRE(play.state() == "paused");
+	play.tap(KeyCode::Pause);
+	play.frames(1);
+	REQUIRE(play.state() == "playing");
+	CHECK(play.carrying("sword"));
+}
+
 TEST_CASE("the door stops the hero, and opens for its own key the hero carries", "[threekeys][carry]")
 {
 	ThreeKeys play;

@@ -572,8 +572,8 @@ namespace xge
 
 		// What is carried goes the way its carrier goes this frame, lent the
 		// carrier's motion as a ride is, so it is swept and meets what is on
-		// the way (a key reaching a gate). Either out of play, and it is put
-		// down.
+		// the way (a key reaching a gate). One of the two out of play, and it
+		// is put down.
 		void lendCarried(std::vector<Object>& objects, FrameRules& rules)
 		{
 			if (rules.parts().carries.size() == 0) { return; }
@@ -583,7 +583,10 @@ namespace xge
 				if (!carry || carry->what.empty()) { continue; }
 
 				Object* item = named(objects, carry->what);
-				if (!item || !rules.inPlay(carrier) || !rules.inPlay(*item))
+				const bool there = item && carrier.isVisible && item->isVisible;
+				const int playing = there ? rules.inPlay(carrier) + rules.inPlay(*item) : 0;
+				if (there && playing == 0) { continue; } // paused: still held when play goes on
+				if (playing < 2)
 				{
 					carry->what.clear();
 					continue;
