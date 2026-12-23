@@ -140,7 +140,7 @@ What only eyes, ears or MSVC can check. Whoever lands a change that needs one ad
 
 ## Known untested
 
-- Sanitizers: the whole of `xgetest` is clean under `-DXGE_SANITIZE=address`, as are its hidden long tests' random keys and damaged files; the board-game search on its own thread is clean under `-DXGE_SANITIZE=thread`. `xgegui` played and quit ten games under `address` with nothing of ours found (one leak inside the system's D-Bus library); its File tab's editing has not been run under one.
+- Sanitizers: the whole of `xgetest` is clean under `-DXGE_SANITIZE=address`, as are its hidden long tests' random keys and damaged files; the board-game search on its own thread is clean under `-DXGE_SANITIZE=thread`. `xgegui` played and quit ten games under `address` with nothing of ours found (one leak inside the system's D-Bus library), and so did its File tab's editing: values typed and picked, a comment edited in its box, an element added that stops the load, undo, redo, save and reload.
 - MSVC is checked by hand, not automatically; older versions are untested.
 - A default build (no options) and one with only `-DXGE_WITH_OPENGL=ON` have no automatic check ([build-and-layout](designs/51-build-and-layout.md)); both built clean by hand after the default one was found not to link (SFML's audio carries its own MP3 decoder).
 - Agents build in a Linux sandbox and cannot watch or listen, so how a game feels and sounds is unchecked.
