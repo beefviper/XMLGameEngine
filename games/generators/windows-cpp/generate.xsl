@@ -52,6 +52,7 @@
   <xsl:include href="words/drag.xsl" />
   <xsl:include href="words/fire.xsl" />
   <xsl:include href="words/follow.xsl" />
+  <xsl:include href="words/friction.xsl" />
   <xsl:include href="words/fullscreen.xsl" />
   <xsl:include href="words/go.xsl" />
   <xsl:include href="words/grip.xsl" />
@@ -82,6 +83,7 @@
   <xsl:include href="words/seek.xsl" />
   <xsl:include href="words/spawn.xsl" />
   <xsl:include href="words/stick.xsl" />
+  <xsl:include href="words/swing.xsl" />
   <xsl:include href="words/tether.xsl" />
   <xsl:include href="words/text.xsl" />
   <xsl:include href="words/stop.xsl" />

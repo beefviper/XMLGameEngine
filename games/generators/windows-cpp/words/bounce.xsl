@@ -9,10 +9,10 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <!-- where what touches has corners, or is touched where it is drawn, and so may face any way -->
-  <xsl:variable name="slanting" select="($round or $pixels) and $touch-rules//bounce" />
+  <xsl:variable name="slanting" select="($round or $pixels or $settling) and $touch-rules//bounce" />
   <xsl:variable name="shared" select="$touches//bounce[node()]" />
 
-  <xsl:template match="collision/bounce[not(@*)]" mode="knows"><xsl:if test="node() and $touches//bounce/ancestor::*/acceleration">of what is pulled</xsl:if></xsl:template>
+  <xsl:template match="collision/bounce[not(@*)]" mode="knows" />
   <xsl:template match="bounce" mode="statement">
     <xsl:param name="thing" />
     <xsl:choose>
@@ -33,8 +33,13 @@ inline void bounceOff(Thing&amp; thing, const Thing&amp; other, Side side<xsl:va
 {
 	const Way way = wayApart(thing, other, side);
 	const float speed = along(thing.velocity, way.out);
-	if (speed &lt; 0) { thing.velocity -= way.out * (<xsl:choose><xsl:when test="$shared">(1 + share)</xsl:when><xsl:otherwise>2</xsl:otherwise></xsl:choose> * speed); }
-}
+<xsl:choose><xsl:when test="$settling">	if (speed >= 0) { return; }
+	const bool settles = <xsl:if test="$shared">share &lt;= 1 &amp;&amp; </xsl:if>-speed &lt; settlingSpeed(thing, way.out);
+<xsl:if test="$rubbing">	const sf::Vector2f before = thing.velocity;
+</xsl:if>	thing.velocity -= way.out * ((settles ? 1 : <xsl:choose><xsl:when test="$shared">1 + share</xsl:when><xsl:otherwise>2.0f</xsl:otherwise></xsl:choose>) * speed);
+<xsl:if test="$rubbing">	rub(thing, other, way.out, {}, before);
+</xsl:if></xsl:when><xsl:otherwise>	if (speed &lt; 0) { thing.velocity -= way.out * (<xsl:choose><xsl:when test="$shared">(1 + share)</xsl:when><xsl:otherwise>2</xsl:otherwise></xsl:choose> * speed); }
+</xsl:otherwise></xsl:choose>}
 </xsl:if>
 <xsl:if test="not($slanting) or //collision[@edge]//bounce">// Back from the side it reached, <xsl:value-of select="$how-fast" />.
 inline void bounce(Thing&amp; thing, Side side<xsl:value-of select="$share" />)

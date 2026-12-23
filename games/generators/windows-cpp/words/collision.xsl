@@ -295,7 +295,7 @@
     <xsl:param name="thing" />
     <xsl:choose>
       <xsl:when test="$placing"><xsl:value-of select="concat('!moving(', $thing, ')')" /></xsl:when>
-      <xsl:otherwise><xsl:call-template name="motion"><xsl:with-param name="thing" select="$thing" /></xsl:call-template> == sf::Vector2f{}</xsl:otherwise>
+      <xsl:otherwise><xsl:call-template name="motion"><xsl:with-param name="thing" select="$thing" /></xsl:call-template> == sf::Vector2f{}<xsl:if test="$swinging"> &amp;&amp; <xsl:value-of select="$thing" />.spin == 0</xsl:if></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 
@@ -367,7 +367,8 @@ struct Way
 {
 	sf::Vector2f out;
 	float depth;
-};
+<xsl:if test="$swinging">	sf::Vector2f point{}; // where they meet
+</xsl:if>};
 <xsl:if test="$round"><xsl:if test="$boxed"><xsl:text>
 </xsl:text><xsl:call-template name="touched-part" /></xsl:if>
 // A ball against another thing: the middle of the one, and the core of the other,
@@ -410,7 +411,7 @@ Way drawnWay(const Thing&amp; thing, const Thing&amp; other, Side side);
 </xsl:if><xsl:if test="$round">	if (!thing.round &amp;&amp; other.round)
 	{
 		const Way way = wayApart(other, thing, opposite(side));
-		return { -way.out, way.depth };
+		return { -way.out, way.depth<xsl:if test="$swinging">, way.point</xsl:if> };
 	}
 	if (thing.round)
 	{
@@ -578,7 +579,7 @@ inline std::span&lt;const Box&gt; solidOf(const Thing&amp; thing, const Box&amp;
 </xsl:when><xsl:otherwise>	return thing.picture ? std::span&lt;const Box&gt;(thing.picture->solid) : std::span&lt;const Box&gt;(&amp;all, 1);
 </xsl:otherwise></xsl:choose>}
 
-// The moment two moving things first touch in the next `seconds`, if they do:
+<xsl:call-template name="turning-meeting" />// The moment two moving things first touch in the next `seconds`, if they do:
 // the first that something solid of one meets something solid of the other. Two
 // standing still do not.
 inline std::optional&lt;Meeting&gt; touching(const Thing&amp; one, const Thing&amp; other, float seconds)
@@ -591,6 +592,7 @@ inline std::optional&lt;Meeting&gt; touching(const Thing&amp; one, const Thing&a
 <xsl:if test="$round">	if (!one.byPixels &amp;&amp; !other.byPixels)
 	{
 <xsl:call-template name="round-first"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:call-template>	}
+</xsl:if><xsl:if test="$swinging">	if (one.spin != 0 || other.spin != 0) { return turningMeeting(one, other, seconds); }
 </xsl:if>	const std::optional&lt;Meeting&gt; near = meeting({ one.position, one.size }, { other.position, other.size }, speed, seconds);
 	if (!near || (<xsl:choose><xsl:when test="$pixels-or-boxes">!one.byPixels &amp;&amp; !other.byPixels</xsl:when><xsl:when test="$rounds">!one.picture &amp;&amp; !other.picture &amp;&amp; !one.round &amp;&amp; !other.round</xsl:when><xsl:otherwise>!one.picture &amp;&amp; !other.picture</xsl:otherwise></xsl:choose><xsl:if test="$boxed"> &amp;&amp; !one.hitbox &amp;&amp; !other.hitbox</xsl:if>)) { return near; }
 
@@ -778,22 +780,26 @@ inline std::optional&lt;sf::Vector2f&gt; meetingPoint(const Thing&amp; one, cons
 	const float top = std::floor(std::max(one.position.y, other.position.y)) - 0.5f;
 	const float right = std::ceil(std::min(one.position.x + one.size.x, other.position.x + other.size.x)) + 1;
 	const float bottom = std::ceil(std::min(one.position.y + one.size.y, other.position.y + other.size.y)) + 1;
-	sf::Vector2f both;
-	sf::Vector2f beside;
-	float bothCount = 0;
-	float besideCount = 0;
+	std::vector&lt;sf::Vector2f&gt; ones;
+	std::vector&lt;sf::Vector2f&gt; others;
 	for (sf::Vector2f at{ left, top }; at.y &lt; bottom; at.y += 1)
 	{
 		for (at.x = left; at.x &lt; right; at.x += 1)
 		{
-			if (!solidAt(one, at)) { continue; }
-			if (solidAt(other, at)) { both += at; bothCount += 1; }
-			else if (solidAt(other, at + sf::Vector2f{ 1, 0 }) || solidAt(other, at - sf::Vector2f{ 1, 0 })
-				|| solidAt(other, at + sf::Vector2f{ 0, 1 }) || solidAt(other, at - sf::Vector2f{ 0, 1 })) { beside += at; besideCount += 1; }
+			if (solidAt(one, at)) { ones.push_back(at); }
+			if (solidAt(other, at)) { others.push_back(at); }
 		}
 	}
-	if (bothCount > 0) { return both / bothCount; }
-	if (besideCount > 0) { return beside / besideCount; }
+	for (const float apart : { 0.0f, 1.0f, 1.5f, 2.9f }) // in both, beside, at a corner, and nearly
+	{
+		sf::Vector2f sum;
+		float count = 0;
+		for (const sf::Vector2f at : ones)
+		{
+			if (std::any_of(others.begin(), others.end(), [&amp;](sf::Vector2f its) { return std::hypot(its.x - at.x, its.y - at.y) &lt;= apart; })) { sum += at; count += 1; }
+		}
+		if (count > 0) { return sum / count; }
+	}
 	return std::nullopt;
 }
 <xsl:if test="//knock">
@@ -834,7 +840,8 @@ inline float howDeep(const Thing&amp; one, const Thing&amp; other, sf::Vector2f 
 inline Way drawnWay(const Thing&amp; thing, const Thing&amp; other, Side side)
 {
 	sf::Vector2f out;
-	if (const auto point = meetingPoint(thing, other))
+<xsl:choose><xsl:when test="$swinging">	const auto point = meetingPoint(thing, other);
+	if (point)</xsl:when><xsl:otherwise>	if (const auto point = meetingPoint(thing, other))</xsl:otherwise></xsl:choose>
 	{
 		const Lie its = lieRound(thing, *point);
 		const Lie others = lieRound(other, *point);
@@ -857,7 +864,7 @@ inline Way drawnWay(const Thing&amp; thing, const Thing&amp; other, Side side)
 		}
 	}
 	out /= std::hypot(out.x, out.y);
-	return { out, <xsl:choose><xsl:when test="//knock">howDeep(thing, other, out)</xsl:when><xsl:otherwise>0</xsl:otherwise></xsl:choose> };
+	return { out, <xsl:choose><xsl:when test="//knock">howDeep(thing, other, out)</xsl:when><xsl:otherwise>0</xsl:otherwise></xsl:choose><xsl:if test="$swinging">, point.value_or(other.position + other.size / 2.0f)</xsl:if> };
 }
 </xsl:template>
 </xsl:stylesheet>

@@ -23,9 +23,9 @@
     <xsl:variable name="action" select="($objects[@name = current()/@object] | $objects[@name = current()/@object]/ancestor::group | $kinds[@name = current()/@object] | ancestor::*[self::object or self::group][1][not(current()/@object)])/actions/action[@name = current()/@action]" />
     <xsl:choose>
       <xsl:when test="not($action)">of an action or an object that is not there</xsl:when>
-      <xsl:when test="not(parent::input) and $action[move or thrust or turn or play/@sound = $loops/@name]">of a move that no key holds</xsl:when>
+      <xsl:when test="not(parent::input) and $action[move or thrust or turn or swing or play/@sound = $loops/@name]">of a move that no key holds</xsl:when>
       <xsl:when test="$action/track"><xsl:if test="not(parent::input[@axis])">of a &lt;track /&gt; that no mouse leads</xsl:if></xsl:when>
-      <xsl:when test="$action/*[not(self::move or self::thrust or self::turn)] and @object and not($objects/@name = @object)">of a whole group</xsl:when>
+      <xsl:when test="$action/*[not(self::move or self::thrust or self::turn or self::swing)] and @object and not($objects/@name = @object)">of a whole group</xsl:when>
       <xsl:when test="$action[move] and ($kinds | $outer-groups)/actions/action[@name = current()/@action][not(move)]">of an action that moves one thing and not another</xsl:when>
     </xsl:choose>
   </xsl:template>

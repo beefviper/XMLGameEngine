@@ -70,6 +70,7 @@ struct Cell
     <xsl:call-template name="picture-type" />
     <xsl:call-template name="path-type" />
     <xsl:call-template name="ground-type" />
+    <xsl:call-template name="friction-types" />
     <xsl:text>
 // Something on the screen: where its top left is, how it moves in pixels a
 // second, how big it is, and whether it is drawn.
@@ -104,6 +105,8 @@ struct Thing
     <xsl:if test="//drag">&#9;float drag = 0; // the seconds it takes to lose half its speed&#10;</xsl:if>
     <xsl:call-template name="ground-fields" />
     <xsl:call-template name="path-fields" />
+    <xsl:call-template name="swing-fields" />
+    <xsl:call-template name="friction-fields" />
     <xsl:if test="//knock">&#9;float mass = 0; // none: as heavy as can be&#10;</xsl:if>
     <xsl:if test="$pixels-or-boxes">&#9;bool byPixels = false; // touched where it is drawn, not by its box&#10;</xsl:if>
     <xsl:if test="$maps">&#9;Cell cell; // in a map&#10;</xsl:if>
@@ -124,7 +127,9 @@ void add(List&amp; list, Groups&amp;... groups)
 	(addAll(groups), ...);
 }
 </xsl:text></xsl:if>
+    <xsl:call-template name="swing-helpers" />
     <xsl:if test="$touches or $goers"><xsl:call-template name="touching" /></xsl:if>
+    <xsl:call-template name="friction-verbs" />
     <xsl:call-template name="nearness" />
     <xsl:call-template name="speed-of" />
     <xsl:call-template name="map-verbs" />
@@ -508,13 +513,23 @@ constexpr float slack = 0.0001f;
 			touches.within(elapsed);
 </xsl:text>
         <xsl:call-template name="what-touches"><xsl:with-param name="among" select="$its[not(self::group[group]) and not(ancestor::group[count(. | $wholes) = count($wholes)])] | $wholes[count(. | $its) = count($its)]" /></xsl:call-template>
-        <xsl:value-of select="concat('&#10;&#9;&#9;&#9;for (Thing* thing : ', $list, ') { ', $if-there, 'thing->position += ', $going, ' * touches.time;', $and-there, ' }&#10;')" />
+        <xsl:value-of select="concat('&#10;&#9;&#9;&#9;for (Thing* thing : ', $list, ') { ', $if-there)" />
+        <xsl:choose>
+          <xsl:when test="$swinging">moveOn(*thing, touches.time);</xsl:when>
+          <xsl:otherwise><xsl:value-of select="concat('thing->position += ', $going, ' * touches.time;')" /></xsl:otherwise>
+        </xsl:choose>
+        <xsl:value-of select="concat($and-there, ' }&#10;')" />
         <xsl:text>			elapsed -= touches.time;
 		} while (touches.happen());
 </xsl:text>
       </xsl:when>
       <xsl:when test="$its//velocity or $its//acceleration or $its//action or (not($screens) and not($goers))">
-        <xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { ', $if-there, 'thing->position += ', $going, ' * elapsed;', $and-there, ' }&#10;')" />
+        <xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { ', $if-there)" />
+        <xsl:choose>
+          <xsl:when test="$swinging">moveOn(*thing, elapsed);</xsl:when>
+          <xsl:otherwise><xsl:value-of select="concat('thing->position += ', $going, ' * elapsed;')" /></xsl:otherwise>
+        </xsl:choose>
+        <xsl:value-of select="concat($and-there, ' }&#10;')" />
       </xsl:when>
     </xsl:choose>
     <xsl:if test="$gains"><xsl:value-of select="concat('&#9;&#9;speedUp(', $list, ', halfway);&#10;')" /></xsl:if>
@@ -674,7 +689,7 @@ sf::View fitted(sf::Vector2u window)
 void prepare(sf::RenderWindow&amp; window)
 {
 	window.setView(fitted(window.getSize()));
-	window.setFramerateLimit(60);
+	window.setFramerateLimit(</xsl:text><xsl:value-of select="sum(window/framerate) + 60 * not(window/framerate)" /><xsl:text>);
 	window.setKeyRepeatEnabled(false);
 }
 </xsl:text>
