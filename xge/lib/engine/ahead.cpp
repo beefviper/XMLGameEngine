@@ -296,7 +296,7 @@ namespace xge
 
 	Engine::KeysDown Engine::keysDown() const
 	{
-		return { heldKeys, heldCommands, pressedInState, computerHeld, syncedStateChanges };
+		return { heldKeys, heldCommands, pressedInState, computerHeld, pressedByComputer, syncedStateChanges };
 	}
 
 	void Engine::keysDown(const KeysDown& keys)
@@ -305,6 +305,7 @@ namespace xge
 		heldCommands = keys.commands;
 		pressedInState = keys.pressedIn;
 		computerHeld = keys.computer;
+		pressedByComputer = keys.byComputer;
 		syncedStateChanges = keys.synced;
 	}
 

@@ -358,9 +358,10 @@ namespace xge
 		{
 			if (heldKeys.isDown(static_cast<KeyCode>(key)))
 			{
-				handleKeyReleased(static_cast<KeyCode>(key));
+				letGo(static_cast<KeyCode>(key));
 			}
 		}
+		computerHeld.clear();
 	}
 
 	void Engine::startDemo(void)
@@ -509,6 +510,7 @@ namespace xge
 		{
 			return;
 		}
+		if (computerPressing) { pressedByComputer.insert(key); }
 		pressedInState[index] = game.stateChangeCount();
 		game.typedLetter = key >= KeyCode::A && key <= KeyCode::Z ? static_cast<char>('A' + (static_cast<int>(key) - static_cast<int>(KeyCode::A))) : '\0';
 
@@ -529,6 +531,13 @@ namespace xge
 
 	void Engine::handleKeyReleased(KeyCode key)
 	{
+		// Only whoever pressed a key lets it go.
+		if (heldKeys.isDown(key) && pressedByComputer.contains(key) != computerPressing) { return; }
+		letGo(key);
+	}
+
+	void Engine::letGo(KeyCode key)
+	{
 		const auto index = static_cast<std::size_t>(key);
 
 		const bool wasDown = heldKeys.isDown(key);
@@ -538,6 +547,7 @@ namespace xge
 		}
 
 		heldKeys.release(key);
+		pressedByComputer.erase(key);
 
 		// Release exactly what this key's press started, even if the state has
 		// changed since (see heldCommands in engine/engine.h). A key that ran nothing

@@ -175,6 +175,9 @@ namespace xge
 
 		// Which keys are down; a repeated press of a held key is not a new one.
 		HeldKeys heldKeys;
+		// Of those, the ones the computer pressed: a person letting go of the
+		// same key does not lift it for the computer, nor the other way round.
+		std::set<KeyCode> pressedByComputer;
 
 		// What handleControls last saw: whether it has seen anything yet,
 		// each mouse and pad button, and each control's place (0 to 1;
@@ -292,6 +295,7 @@ namespace xge
 			std::array<std::vector<Command>, static_cast<std::size_t>(KeyCode::Count)> commands{};
 			std::array<unsigned long, static_cast<std::size_t>(KeyCode::Count)> pressedIn{};
 			std::set<KeyCode> computer;
+			std::set<KeyCode> byComputer;
 			unsigned long synced{ 0 };
 		};
 		KeysDown keysDown() const;
@@ -348,6 +352,7 @@ namespace xge
 		void startDemo(void);
 		void stopDemo(void);
 		void releaseHeldKeys(void);
+		void letGo(KeyCode key);
 
 		// One step of the game, with no recording played: the computer's and
 		// the held keys, everything moved and checked, sounds played.
