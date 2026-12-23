@@ -342,11 +342,13 @@ function speedOf(thing) {
 
   <!-- One that runs only as it comes to hold, on="start", is watched each frame,
        whether or not one before it runs. -->
-  <xsl:template match="scene/conditions/condition/@on" mode="knows">
+  <xsl:template match="scene/conditions/condition/@on | state/conditions/condition/@on" mode="knows">
     <xsl:if test=". != 'start'">for the moment it ends</xsl:if>
     <xsl:if test="../*[@who = 'self'] or ..//self">for each thing on its own</xsl:if>
+    <xsl:if test="$watching[2] or generate-id(../../../self::state) = generate-id($states[1])">in more than one state, or in the first</xsl:if>
   </xsl:template>
   <xsl:variable name="watched" select="//condition[@on]" />
+  <xsl:variable name="watching" select="$states[conditions/condition/@on or scenes/scene/conditions/condition/@on]" />
   <xsl:template match="condition" mode="watch-name">
     <xsl:variable name="words">
       <xsl:choose>
@@ -437,6 +439,7 @@ function watch(name, holds) {
       <xsl:text>&#10;// The first of these that holds runs, and no other in that frame.&#10;function </xsl:text>
       <xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'conditions'" /></xsl:apply-templates>
       <xsl:text>() {&#10;</xsl:text>
+      <xsl:apply-templates select="conditions/condition[@on]" mode="watch" />
       <xsl:for-each select="conditions/condition">
         <xsl:apply-templates select="." mode="if"><xsl:with-param name="last" select="substring('return;', 1, 7 * (position() != last() or boolean(../../scenes/scene/conditions)))" /></xsl:apply-templates>
       </xsl:for-each>

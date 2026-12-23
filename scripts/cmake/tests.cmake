@@ -431,6 +431,7 @@ set(web_js_games
 	games/descriptions/snake
 	games/descriptions/snowhouse
 	games/descriptions/sparring
+	games/descriptions/speedway
 	games/descriptions/subhunt
 	games/descriptions/sunwell
 	games/descriptions/tankduel

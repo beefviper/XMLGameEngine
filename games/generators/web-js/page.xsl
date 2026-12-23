@@ -50,6 +50,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="value-functions" />
     <xsl:call-template name="pictures" />
     <xsl:call-template name="objects" />
+    <xsl:call-template name="paths" />
     <xsl:call-template name="sounds" />
     <xsl:call-template name="verbs" />
     <xsl:call-template name="cells" />
@@ -71,6 +72,8 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="carrying" />
     <xsl:call-template name="pulling" />
     <xsl:call-template name="rising" />
+    <xsl:call-template name="along-paths" />
+    <xsl:call-template name="gripping" />
     <xsl:call-template name="dragging" />
     <xsl:call-template name="settling" />
     <xsl:call-template name="swinging" />
@@ -95,9 +98,11 @@ function </xsl:text>
     <xsl:if test="$ticking"><xsl:text>  passTime(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$states/timers"><xsl:text>  countTimers(current(), seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$scenes/timers"><xsl:text>  if (current() === </xsl:text><xsl:apply-templates select="$states[scenes]" mode="called" /><xsl:value-of select="concat(') countTimers(', $scene-one, ', seconds);&#10;')" /></xsl:if>
+    <xsl:if test="$followers"><xsl:text>  goAlongPaths(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$goes"><xsl:text>  stepAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$walkers"><xsl:text>  walkAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$leaping"><xsl:text>  leapAll(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$gripping"><xsl:if test="$grounds"><xsl:text>  findGround();&#10;</xsl:text></xsl:if><xsl:text>  gripAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$driven">
       <xsl:if test="$hummed"><xsl:text>  humming.clear();&#10;</xsl:text></xsl:if>
       <xsl:choose>

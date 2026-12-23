@@ -158,7 +158,7 @@
 
   <!-- The objects and groups that move or can be met. The rest are only seen,
        where they are. -->
-  <xsl:variable name="moving" select="$movable[velocity or member/velocity or places/place/velocity or row/velocity or collisions or maze or ancestor-or-self::*/actions/action/move
+  <xsl:variable name="moving" select="$movable[velocity or member/velocity or places/place/velocity or row/velocity or collisions or maze or .//follow[@path] or ancestor-or-self::*/actions/action/move
       or (. | member)[count(. | $changed-things) = count($changed-things)][key('changed', @name)[contains(@variable, '.velocity') or contains(concat(@variable, ' '), '.x ') or contains(concat(@variable, ' '), '.y ')]]]" />
 
   <!-- Those with a function that puts them where they start: every one with a
@@ -407,7 +407,8 @@
     <xsl:apply-templates select="$kind" mode="push-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="pull-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="self::object" mode="swing-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
-    <xsl:for-each select="$kind/mass | $kind/drag | $kind/friction">
+    <xsl:apply-templates select="$kind" mode="ground-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:for-each select="$kind/mass | $kind/drag | $kind/grip | $kind/friction">
       <xsl:value-of select="concat($indent, name(), ': ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>,&#10;</xsl:text>
     </xsl:for-each>
     <xsl:if test="count(. | $each-back) = count($each-back) or (self::member or count(. | $revealed) = count($revealed)) and count(. | $reset) = count($reset)"><xsl:value-of select="concat($indent, 'reset: ')" /><xsl:apply-templates select="." mode="start-name" /><xsl:text>,&#10;</xsl:text></xsl:if>
@@ -486,7 +487,7 @@
 
   <!-- A variable named as one of a record's own fields. -->
   <xsl:template match="object[maze]/variables/variable[contains(' map walls walk ladders stands falling ', concat(' ', @name, ' '))] | group[maze]/variables/variable[contains(' map walls walk ladders stands falling ', concat(' ', @name, ' '))]" mode="knows" priority="3">named as a field of its own</xsl:template>
-  <xsl:template match="object/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture mass drag round place atEdge touches meets drawn reset links growing animation shown facing timers gone kind heading then list reset aim ends thickness number hitbox follow unseen touchable leap mates tile pivot stroke spin friction settled rest ', concat(' ', @name, ' '))] | group/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture mass drag round place atEdge touches meets drawn reset links growing animation shown facing timers gone kind heading then list reset aim ends thickness number hitbox follow unseen touchable leap mates tile pivot stroke spin friction settled rest ', concat(' ', @name, ' '))]" mode="knows" priority="2">named as a field of its own</xsl:template>
+  <xsl:template match="object/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture mass drag round place atEdge touches meets drawn reset links growing animation shown facing timers gone kind heading then list reset aim ends thickness number hitbox follow unseen touchable leap mates tile onPath grip ground under pivot stroke spin friction settled rest ', concat(' ', @name, ' '))] | group/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture mass drag round place atEdge touches meets drawn reset links growing animation shown facing timers gone kind heading then list reset aim ends thickness number hitbox follow unseen touchable leap mates tile onPath grip ground under pivot stroke spin friction settled rest ', concat(' ', @name, ' '))]" mode="knows" priority="2">named as a field of its own</xsl:template>
 
   <!-- : width, or nothing more when the number is named as the field is. -->
   <xsl:template match="*" mode="field">

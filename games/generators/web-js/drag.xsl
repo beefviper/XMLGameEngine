@@ -45,9 +45,15 @@ function changeSpeeds(seconds) {</xsl:otherwise>
 </xsl:text>
       <xsl:variable name="all-drag" select="not($speeding[not(drag)])" />
       <xsl:choose>
-        <xsl:when test="not($thrusting | $accelerating)"><xsl:text>    if (thing.drag === undefined) continue;
+        <xsl:when test="not($thrusting | $accelerating)"><xsl:choose>
+          <xsl:when test="$gripping and $grounds"><xsl:text>    const { drag } = thing.under ?? thing;
+    if (drag === undefined) continue;
+    const kept = 0.5 ** (seconds / drag);
+</xsl:text></xsl:when>
+          <xsl:otherwise><xsl:text>    if (thing.drag === undefined) continue;
     const kept = 0.5 ** (seconds / thing.drag);
-    thing.velocityX *= kept;
+</xsl:text></xsl:otherwise>
+        </xsl:choose><xsl:text>    thing.velocityX *= kept;
     thing.velocityY *= kept;
 </xsl:text></xsl:when>
         <xsl:when test="not($dragged)"><xsl:text>    if (thing.accelerationX === undefined) continue;
@@ -56,8 +62,13 @@ function changeSpeeds(seconds) {</xsl:otherwise>
 </xsl:text></xsl:when>
         <xsl:otherwise>
           <xsl:call-template name="lying" />
-          <xsl:text>    const { drag, accelerationX = 0, accelerationY = 0 } = thing;
-</xsl:text>
+          <xsl:choose>
+            <xsl:when test="$gripping and $grounds"><xsl:text>    const { accelerationX = 0, accelerationY = 0 } = thing;
+    const { drag } = thing.under ?? thing;
+</xsl:text></xsl:when>
+            <xsl:otherwise><xsl:text>    const { drag, accelerationX = 0, accelerationY = 0 } = thing;
+</xsl:text></xsl:otherwise>
+          </xsl:choose>
           <xsl:choose>
             <xsl:when test="$all-drag"><xsl:text>    if (drag === undefined) continue;&#10;</xsl:text></xsl:when>
             <xsl:otherwise><xsl:text>    if (drag === undefined) {

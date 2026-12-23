@@ -23,7 +23,7 @@
     <xsl:text>);</xsl:text>
   </xsl:template>
 
-  <xsl:template name="its-timers"><xsl:if test="$watched"><xsl:text>  if (state === </xsl:text><xsl:apply-templates select="$states[scenes]" mode="called" /><xsl:text>) watched = {};&#10;</xsl:text></xsl:if><xsl:if test="$states/timers"><xsl:text>  startTimers(state);&#10;</xsl:text></xsl:if>
+  <xsl:template name="its-timers"><xsl:if test="$watched"><xsl:text>  if (state === </xsl:text><xsl:apply-templates select="$watching" mode="called" /><xsl:text>) watched = {};&#10;</xsl:text></xsl:if><xsl:if test="$states/timers"><xsl:text>  startTimers(state);&#10;</xsl:text></xsl:if>
     <xsl:if test="$music[not(@sound = $loops/@name)]"><xsl:value-of select="concat('  if (state.music', substring(' &amp;&amp; !sounds[state.music].loop', 1, 99 * boolean($music[@sound = $loops/@name])), ') playSound(state.music);&#10;')" /></xsl:if></xsl:template>
   <xsl:template match="push" mode="state-verb">
     <xsl:text>

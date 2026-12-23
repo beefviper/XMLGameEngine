@@ -19,7 +19,7 @@
 
   <xsl:variable name="aimers" select="$kinds[.//aim]" />
   <!-- Those whose heading something changes. -->
-  <xsl:variable name="turned" select="$kinds[heading][ancestor-or-self::*[seek] or .//aim or .//chase or maze or ancestor-or-self::*[self::object or self::group]/actions/action/turn] | $kinds[heading][ancestor-or-self::*[self::object or self::group]//set[@who = 'self']/@variable = 'heading' or concat(descendant-or-self::*/@name, '.heading') = //set/@variable]" />
+  <xsl:variable name="turned" select="$kinds[heading][ancestor-or-self::*[seek] or .//aim or .//chase or .//follow[@path] or maze or ancestor-or-self::*[self::object or self::group]/actions/action/turn] | $kinds[heading][ancestor-or-self::*[self::object or self::group]//set[@who = 'self']/@variable = 'heading' or concat(descendant-or-self::*/@name, '.heading') = //set/@variable]" />
 
   <xsl:template match="aim" mode="do">
     <xsl:param name="it" />
@@ -103,14 +103,15 @@ function nearest(thing, things) {
   return best;
 }
 </xsl:text>
-    <xsl:if test="$turned">
+    <xsl:if test="$turned"><xsl:call-template name="heading-of" /></xsl:if>
+  </xsl:template>
+  <xsl:template name="heading-of">
       <xsl:text>
 // The heading of something that goes that way, in degrees clockwise from up.
 function headingOf(x, y) {
   return (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
 }
 </xsl:text>
-    </xsl:if>
   </xsl:template>
 
   <!-- As a thing starts it is turned as it was, and aimed at nothing. -->
@@ -121,6 +122,7 @@ function headingOf(x, y) {
     <xsl:if test="count($kind | $turned) = count($turned)"><xsl:value-of select="concat($indent, $it, '.heading = ')" /><xsl:apply-templates select="$kind/heading" mode="value" /><xsl:text>;&#10;</xsl:text></xsl:if>
     <xsl:if test="count($kind | $aimers | $facing-ahead) = count($aimers | $facing-ahead)"><xsl:value-of select="concat($indent, $it, '.aim = undefined;&#10;')" /></xsl:if>
     <xsl:if test="count($kind | $leaping) = count($leaping)"><xsl:value-of select="concat($indent, $it, '.leap = undefined;&#10;')" /></xsl:if>
+    <xsl:if test="count($kind | $followers) = count($followers)"><xsl:value-of select="concat($indent, $it, '.onPath = undefined;&#10;')" /></xsl:if>
   </xsl:template>
   <!-- Started whole, one faces as it did, one that walks a map stands still too, and one
        in the air is as high up as at first. -->

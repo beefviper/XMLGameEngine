@@ -83,6 +83,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "skyshield", "Sky Shield", "chase(meteor, nearest(meteor, hamlets), wave.speed, seconds);" },
 		{ "snowhouse", "Snow House", "if (leap(pim, 0, -rowgap, hoptime)) playSound('jump');" },
 		{ "sparring", "Sparring", "look === 'jab'" },
+		{ "speedway", "Speedway", "{ every: () => 0.1, run(cpu1) { followPath(cpu1, paths.outer); } }," },
 		{ "subhunt", "Sub Hunt", "music: 'sonar'," },
 		{ "sunwell", "Sunwell", "pull(ship, star, thePull);" },
 		{ "tankduel", "Tank Duel", "if (down.forward) thrust(tank, drive);" },
