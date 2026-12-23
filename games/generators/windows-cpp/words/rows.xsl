@@ -56,6 +56,7 @@
       <xsl:otherwise><xsl:value-of select="concat('&#10;&#9;&#9;{&#10;', $body, '&#9;&#9;}&#10;')" /></xsl:otherwise>
     </xsl:choose>
     </xsl:if>
+    <xsl:if test="@many and count(. | $grids-started) != count($grids-started)"><xsl:apply-templates select="." mode="places" /></xsl:if>
     <xsl:if test="not(@many) and count(. | $grids-started) != count($grids-started)"><xsl:apply-templates select="." mode="arrange" /></xsl:if>
   </xsl:template>
 
@@ -75,10 +76,47 @@
     </xsl:for-each>
     <xsl:if test="not(waiting)">
     <xsl:for-each select="timers/timer[not(@sprite)]"><xsl:value-of select="$indent" /><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:for-each>
+    <xsl:if test="not(start)">
     <xsl:value-of select="concat($indent, $thing, '.position = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
     <xsl:value-of select="concat($indent, $thing, '.velocity = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
+    </xsl:if>
     <xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
     </xsl:if>
+  </xsl:template>
+
+  <!-- A place and a speed each: startAll(moths, { { { 70, 70 }, { 120, 0 } }, ... }); -->
+  <xsl:variable name="starting" select="$kinds[start]" />
+  <xsl:template match="group/start | start/position | start/velocity" mode="knows" />
+  <xsl:template match="group[start]" mode="places">
+    <xsl:text>&#9;&#9;startAll(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>, {&#10;</xsl:text>
+    <xsl:for-each select="start">
+      <xsl:text>&#9;&#9;&#9;{ </xsl:text><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /></xsl:call-template>
+      <xsl:text>, </xsl:text><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template><xsl:text> },&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:text>&#9;&#9;});&#10;</xsl:text>
+  </xsl:template>
+  <xsl:template match="group" mode="places" />
+  <xsl:template name="start-verb">
+    <xsl:if test="$starting">
+// Where one of many starts, and how fast.
+struct Starting
+{
+	sf::Vector2f position;
+	sf::Vector2f velocity;
+};
+
+template &lt;typename Things&gt;
+void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
+{
+	auto thing = things.begin();
+	for (const Starting&amp; its : starts)
+	{
+		thing->position = its.position;
+		thing->velocity = its.velocity;
+		++thing;
+	}
+}
+</xsl:if>
   </xsl:template>
 
   <!-- each in its place, and off at its speed -->

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- hitbox.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- <hitbox>: the part of a thing that touches others, so far in from each side of its
+     picture. The edge of the window is met by all of it. -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:variable name="boxed" select="$kinds[ancestor-or-self::*[self::object or self::group][collisions/hitbox]]" />
+
+  <xsl:template match="collisions/hitbox" mode="knows">
+    <xsl:choose>
+      <xsl:when test="@name or ../hitbox[2]">one of several, or with a name</xsl:when>
+      <xsl:when test="ancestor::map">of what is in a map</xsl:when>
+      <xsl:when test="$rounds">where balls are round</xsl:when>
+      <xsl:when test="../..//sprite[2]/*[string(width) != string(../../sprite[1]/*/width) or string(height) != string(../../sprite[1]/*/height)] or ../..//sprite[not(*/width)]">of looks that are not all as big</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="hitbox/all[not(*)] | hitbox/horizontal[not(*)] | hitbox/vertical[not(*)] | hitbox/left[not(*)] | hitbox/right[not(*)] | hitbox/top[not(*)] | hitbox/bottom[not(*)]" mode="knows">
+    <xsl:if test="string(number(.)) = 'NaN'">worked out</xsl:if>
+  </xsl:template>
+
+  <!-- player.hitbox = Box{ { 3, 6 }, { 33, 15 } }; -->
+  <xsl:template match="object | group | member" mode="its-hitbox">
+    <xsl:param name="thing" />
+    <xsl:param name="indent" select="'&#9;&#9;'" />
+    <xsl:variable name="shape" select="(sprite | parent::group[current()/self::member]/sprite)[1]/*[width]" />
+    <xsl:for-each select="ancestor-or-self::*[self::object or self::group][collisions/hitbox][1]/collisions/hitbox">
+      <xsl:variable name="left" select="sum((left | horizontal[not(../left)] | all[not(../left or ../horizontal)])[1])" />
+      <xsl:variable name="right" select="sum((right | horizontal[not(../right)] | all[not(../right or ../horizontal)])[1])" />
+      <xsl:variable name="top" select="sum((top | vertical[not(../top)] | all[not(../top or ../vertical)])[1])" />
+      <xsl:variable name="bottom" select="sum((bottom | vertical[not(../bottom)] | all[not(../bottom or ../vertical)])[1])" />
+      <xsl:value-of select="concat($indent, $thing, '.hitbox = Box{ { ')" />
+      <xsl:call-template name="literal"><xsl:with-param name="number" select="$left" /></xsl:call-template><xsl:text>, </xsl:text><xsl:call-template name="literal"><xsl:with-param name="number" select="$top" /></xsl:call-template>
+      <xsl:text> }, { </xsl:text>
+      <xsl:apply-templates select="$shape/width" mode="less"><xsl:with-param name="by" select="$left + $right" /></xsl:apply-templates>
+      <xsl:text>, </xsl:text>
+      <xsl:apply-templates select="$shape/height" mode="less"><xsl:with-param name="by" select="$top + $bottom" /></xsl:apply-templates>
+      <xsl:text> } };&#10;</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
+  <xsl:template name="literal"><xsl:param name="number" /><xsl:value-of select="$number" /><xsl:if test="contains($number, '.')">f</xsl:if></xsl:template>
+  <xsl:template match="width | height" mode="less">
+    <xsl:param name="by" />
+    <xsl:choose>
+      <xsl:when test="string(number(.)) != 'NaN'"><xsl:call-template name="literal"><xsl:with-param name="number" select=". - $by" /></xsl:call-template></xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="." mode="value"><xsl:with-param name="wrap" select="1" /></xsl:apply-templates><xsl:text> - </xsl:text><xsl:call-template name="literal"><xsl:with-param name="number" select="$by" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <xsl:template name="box-type">
+    <xsl:if test="$pixels or $boxed">
+      <xsl:text>
+// A place on the screen, or in a picture, and how big it is.
+struct Box
+{
+	sf::Vector2f position;
+	sf::Vector2f size;
+};
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template name="touched-part">
+    <xsl:if test="$boxed">// Where the part of it is that touches others.
+inline Box touched(const Thing&amp; thing)
+{
+	if (thing.hitbox) { return { thing.position + thing.hitbox->position, thing.hitbox->size }; }
+	return { thing.position, thing.size };
+}
+
+</xsl:if>
+  </xsl:template>
+</xsl:stylesheet>

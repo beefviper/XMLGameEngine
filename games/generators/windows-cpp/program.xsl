@@ -41,11 +41,11 @@
 #include &lt;cmath&gt;
 </xsl:text>
     <xsl:if test="$touches or $picking"><xsl:text>#include &lt;functional&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="$kinds[self::group][not(columns or rows)]/@name = $near-by-names"><xsl:text>#include &lt;initializer_list&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$starting or $kinds[self::group][not(columns or rows)]/@name = $near-by-names"><xsl:text>#include &lt;initializer_list&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touch-rules or $states//timer/after"><xsl:text>#include &lt;limits&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$bitmaps"><xsl:text>#include &lt;map&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//sine | //cosine | //deflect | $headings"><xsl:text>#include &lt;numbers&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="$touches"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$touches or $boxed"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$pixels"><xsl:text>#include &lt;span&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//text or $bitmaps"><xsl:text>#include &lt;string&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$maps"><xsl:text>#include &lt;string_view&gt;&#10;</xsl:text></xsl:if>
@@ -66,6 +66,7 @@ struct Cell
 };
 </xsl:text>
     </xsl:if>
+    <xsl:call-template name="box-type" />
     <xsl:call-template name="picture-type" />
     <xsl:text>
 // Something on the screen: where its top left is, how it moves in pixels a
@@ -84,6 +85,7 @@ struct Thing
     <xsl:if test="$moving-looks">&#9;const Animation* animation = nullptr; // going through its pictures when it has one&#10;&#9;std::size_t at = 0; // which of them, and for how long&#10;&#9;float shownFor = 0;&#10;</xsl:if>
     <xsl:if test="$secret">&#9;bool hidden = false; // in the game, though not drawn&#10;</xsl:if>
     <xsl:if test="$headings">&#9;float heading = 0; // turned so many degrees clockwise, and drawn so&#10;</xsl:if>
+    <xsl:if test="$boxed">&#9;std::optional&lt;Box&gt; hitbox; // the part of it that touches others, when not all does&#10;</xsl:if>
     <xsl:if test="$grids-revealed">&#9;sf::Vector2f start; // its place among its rows&#10;</xsl:if>
     <xsl:if test="$aimers">&#9;sf::Vector2f aim; // the way its shots go; none before it aims&#10;</xsl:if>
     <xsl:if test="$lines">&#9;float thickness = 0; // a line that wide, from its position as far as its size&#10;</xsl:if>
@@ -97,6 +99,7 @@ struct Thing
     <xsl:if test="//text">&#9;std::string text; // drawn as words when it has any&#10;&#9;unsigned textSize = 0;&#10;</xsl:if>
     <xsl:text>};&#10;</xsl:text>
     <xsl:if test="$grids"><xsl:call-template name="arrange" /></xsl:if>
+    <xsl:call-template name="start-verb" />
     <xsl:if test="$grids or $lists"><xsl:text>
 // Puts all of these at the end of a list.
 template &lt;typename List, typename... Groups&gt;
@@ -228,6 +231,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="remaining-names" />
     <xsl:call-template name="become-names" />
     <xsl:call-template name="reveal-names" />
+    <xsl:call-template name="follow-names" />
     <xsl:call-template name="ending-names" />
     <xsl:if test="$written">&#9;&#9;void writeNumbers();&#10;</xsl:if>
     <xsl:if test="$lines">&#9;&#9;void tieLines();&#10;</xsl:if>
@@ -357,6 +361,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="map-functions" />
     <xsl:call-template name="become-functions" />
     <xsl:call-template name="reveal-functions" />
+    <xsl:call-template name="follow-functions" />
     <xsl:call-template name="ending-functions" />
     <xsl:call-template name="write-numbers" />
     <xsl:call-template name="line-functions" />
@@ -425,7 +430,7 @@ constexpr float slack = 0.0001f;
     <xsl:variable name="its" select="$kinds[not(parent::map)][generate-id(ancestor::state) = generate-id(current())] | $outer-groups[generate-id(ancestor::state) = generate-id(current())]" />
     <xsl:variable name="list"><xsl:apply-templates select="." mode="list" /></xsl:variable>
     <!-- what is out of the game goes nowhere -->
-    <xsl:variable name="if-there"><xsl:if test="$dying[(. | parent::group)/*[self::velocity or self::actions or self::timers]]">if (thing->visible) { </xsl:if></xsl:variable>
+    <xsl:variable name="if-there"><xsl:if test="$dying[start/velocity or (. | parent::group)/*[self::velocity or self::actions or self::timers]]">if (thing->visible) { </xsl:if></xsl:variable>
     <xsl:variable name="and-there"><xsl:if test="$if-there != ''"> }</xsl:if></xsl:variable>
     <xsl:text>&#10;</xsl:text>
     <xsl:if test="$its//collision">
@@ -468,6 +473,7 @@ constexpr float slack = 0.0001f;
       </xsl:when>
     </xsl:choose>
     <xsl:if test="$drags"><xsl:value-of select="concat('&#9;&#9;slowDown(', $list, ', halfway);&#10;')" /></xsl:if>
+    <xsl:if test="count(. | $followings) = count($followings)"><xsl:text>&#9;&#9;</xsl:text><xsl:call-template name="follow-name" /><xsl:text>();&#10;</xsl:text></xsl:if>
     <xsl:if test="$placing and $its//collision"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { thing->was = thing->position; }&#10;')" /></xsl:if>
     <xsl:apply-templates select="." mode="conditions"><xsl:with-param name="first" select="not($its//collision or $its//velocity or $its//action or computer[count(. | $thinking) = count($thinking)] or $goers[generate-id(ancestor::state) = generate-id(current())] or not($screens))" /></xsl:apply-templates>
     <xsl:if test="$comings and not($screens)">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>

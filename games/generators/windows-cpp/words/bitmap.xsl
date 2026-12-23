@@ -143,13 +143,6 @@
   <xsl:template name="picture-type">
     <xsl:if test="$pixels">
       <xsl:text>
-// A place on the screen, or in a picture, and how big it is.
-struct Box
-{
-	sf::Vector2f position;
-	sf::Vector2f size;
-};
-
 // The squares drawn in the rows of a picture: a box for each run of them.
 inline std::vector&lt;Box&gt; solidParts(const std::vector&lt;std::string&gt;&amp; rows, float scale)
 {

@@ -70,8 +70,8 @@ TEST_CASE("the same words in another order are played as the engine plays them")
 			INFO("frame " << frame);
 			CHECK_THAT(game.top.position.x, WithinAbs(moment->top, 1));
 			CHECK(game.bottom.position.x == game.top.position.x);
-			CHECK_THAT(game.sparks1.position.x, WithinAbs(moment->spark1, 1));
-			CHECK_THAT(game.sparks2.position.x, WithinAbs(moment->spark2, 1));
+			CHECK_THAT(game.sparks[0].position.x, WithinAbs(moment->spark1, 1));
+			CHECK_THAT(game.sparks[1].position.x, WithinAbs(moment->spark2, 1));
 			CHECK_THAT(game.puck.position.x, WithinAbs(moment->puck.x, 1));
 			CHECK_THAT(game.puck.position.y, WithinAbs(moment->puck.y, 1));
 			++moment;

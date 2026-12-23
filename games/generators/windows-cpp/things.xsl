@@ -313,6 +313,7 @@
       <xsl:text>&#9;&#9;{&#10;</xsl:text>
       <xsl:apply-templates select="." mode="start-each"><xsl:with-param name="thing" select="string($one)" /></xsl:apply-templates>
       <xsl:text>&#9;&#9;}&#10;</xsl:text>
+      <xsl:apply-templates select="." mode="places" />
     </xsl:for-each>
     <xsl:for-each select="descendant-or-self::group[columns | rows][not(@many)][count(. | $dying) = count($dying) or velocity or row/velocity]">
       <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>

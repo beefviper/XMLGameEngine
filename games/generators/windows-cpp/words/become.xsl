@@ -19,7 +19,7 @@
 
   <!-- a group's are those of its first member -->
   <xsl:template match="object | group" mode="look-enum">
-    <xsl:variable name="looks" select="sprite | member[1]/sprite" />
+    <xsl:variable name="looks" select="sprite | member[1]/sprite | self::group/descendant::group[not(group)][sprite[2] or member[1]/sprite[2]][1]/descendant::sprite[parent::group or parent::member[not(preceding-sibling::member)]]" />
     <xsl:if test="$looks[2]">
       <xsl:text>&#9;&#9;enum class Look { </xsl:text>
       <xsl:for-each select="$looks">

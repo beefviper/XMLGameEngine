@@ -22,7 +22,7 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="scenes/@one | scenes/@many | scenes/scene | scene/@name | scene/ways | scene/variables | scene/conditions | conditions/@like | condition/@name
-      | objects/*/@in[. = 'scenes'] | ways/way | way/@name | way/@scene | objects//*/@looks" mode="knows" />
+      | objects//*/@only | objects/*/@in[. = 'scenes'] | ways/way | way/@name | way/@scene | objects//*/@looks" mode="knows" />
   <xsl:template match="scene/variables/variable" mode="knows">
     <xsl:choose>
       <xsl:when test=".//random">a scene's number drawn at &lt;random&gt;</xsl:when>

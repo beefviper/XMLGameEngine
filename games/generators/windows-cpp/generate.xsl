@@ -52,6 +52,8 @@
   <xsl:include href="words/go.xsl" />
   <xsl:include href="words/grow.xsl" />
   <xsl:include href="words/heading.xsl" />
+  <xsl:include href="words/hitbox.xsl" />
+  <xsl:include href="words/live.xsl" />
   <xsl:include href="words/hop.xsl" />
   <xsl:include href="words/inc.xsl" />
   <xsl:include href="words/keep.xsl" />

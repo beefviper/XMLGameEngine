@@ -120,6 +120,13 @@
   <!-- every test of a rule: all must hold -->
   <xsl:template match="collision" mode="tests">
     <xsl:param name="thing" />
+    <xsl:if test="@sprite">
+      <xsl:if test="not(ancestor-or-self::collision[last()]/../collision//become[not(@object)])"><xsl:value-of select="concat($thing, '.')" /></xsl:if>
+      <xsl:text>look == </xsl:text>
+      <xsl:variable name="sprite" select="@sprite" />
+      <xsl:for-each select="ancestor::*[self::object or self::group][1]"><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each>
+      <xsl:if test="condition or any"> &amp;&amp; </xsl:if>
+    </xsl:if>
     <xsl:for-each select="condition | any">
       <xsl:if test="position() &gt; 1"> &amp;&amp; </xsl:if>
       <xsl:apply-templates select="." mode="test"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="wrap" select="last() &gt; 1" /></xsl:apply-templates>
@@ -138,7 +145,7 @@
       <xsl:when test="$test = ''">
         <xsl:call-template name="lines"><xsl:with-param name="commands" select="$commands" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
       </xsl:when>
-      <xsl:when test="count($commands) &lt; 2 and not($commands[self::condition])">
+      <xsl:when test="count($commands) &lt; 2 and not($commands[self::condition or self::collision])">
         <xsl:value-of select="concat($indent, $word, 'if (', $test, ') { ')" />
         <xsl:apply-templates select="$commands" mode="statement"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates>
         <xsl:text> }&#10;</xsl:text>
@@ -160,6 +167,16 @@
     <xsl:variable name="refusable"><xsl:if test="$commands[2]/ancestor::*[self::action or self::timer or self::then]"><xsl:apply-templates select="$commands[1]" mode="refusable"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:if></xsl:variable>
     <xsl:choose>
       <xsl:when test="not($commands)" />
+      <xsl:when test="$commands[1][self::collision]">
+        <xsl:for-each select="$commands[1]">
+          <xsl:call-template name="when">
+            <xsl:with-param name="test"><xsl:apply-templates select="." mode="tests"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:with-param>
+            <xsl:with-param name="commands" select="*[not(self::condition or self::any)]" />
+            <xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" />
+          </xsl:call-template>
+        </xsl:for-each>
+        <xsl:call-template name="lines"><xsl:with-param name="commands" select="$commands[position() &gt; 1]" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
+      </xsl:when>
       <!-- in a timer: what is in it is done if it holds, and then what comes after it -->
       <xsl:when test="$commands[1][self::condition]">
         <xsl:for-each select="$commands[1]">

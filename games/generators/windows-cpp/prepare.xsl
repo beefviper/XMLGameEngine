@@ -7,7 +7,8 @@
 <!-- Run on the game before generate.xsl: what a thing takes from around it is
      written out where it is (../words/prepare.xsl). Then a group whose members
      are all alike, though they have names, is also only counted when no rule names
-     one (many="8"); and what is counted is an array of so many, as rows of things
+     one (many="8"). Nor do those that only start each at a place or a speed of
+     their own: that is a <start> each. And what is counted is an array of so many, as rows of things
      are: it has <columns>8</columns>.
 
      A thing whose picture is another in each scene shows the scene's:
@@ -69,6 +70,17 @@
       <xsl:attribute name="many"><xsl:value-of select="count(member)" /></xsl:attribute>
       <columns><xsl:value-of select="count(member)" /></columns>
       <xsl:apply-templates select="node()[not(self::member)]" mode="alike" />
+    </xsl:copy>
+  </xsl:template>
+  <xsl:key name="one-again" match="reveal" use="@object" />
+  <xsl:template match="objects//group[member[2]][not(member[@name or *[not(self::position or self::velocity)] or .//*[self::centered or self::right or self::bottom or self::self]] or columns or rows or ancestor::map)]
+      [not((. | ancestor::group)/collisions//reset[not(@object)] or key('one-again', @name) or key('one-again', ../@name))]" mode="alike" priority="1">
+    <xsl:copy>
+      <xsl:copy-of select="@*" />
+      <xsl:attribute name="many"><xsl:value-of select="count(member)" /></xsl:attribute>
+      <columns><xsl:value-of select="count(member)" /></columns>
+      <xsl:apply-templates select="node()[not(self::member)]" mode="alike" />
+      <xsl:for-each select="member"><start><xsl:copy-of select="*" /></start></xsl:for-each>
     </xsl:copy>
   </xsl:template>
   <xsl:template match="objects//group[@many][not(columns)]" mode="alike">
