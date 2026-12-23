@@ -17,8 +17,8 @@
   <xsl:template match="game/styles | styles/style | style/@name | style/size | style/color | style/font | text/font" mode="knows" />
   <xsl:template match="sprite/text | text/@style | text/size | text/color | text/content | text/number" mode="knows" />
   <xsl:template match="sprite/text[not(@style) and not(size)]" mode="knows" priority="2">with no size and no style</xsl:template>
-  <xsl:template match="text/number[*]" mode="knows" priority="2">worked out in the text</xsl:template>
-  <xsl:template match="*[self::object or self::group][collisions]/sprite/text | *[self::object or self::group][collisions]/member/sprite/text" mode="knows" priority="3"><xsl:if test="not(ancestor::group[1]/@copies)">that something can touch</xsl:if></xsl:template>
+  <xsl:template match="text/number[*[not(self::self)]]" mode="knows" priority="2">worked out in the text</xsl:template>
+  <xsl:template match="*[self::object or self::group][collisions]/sprite/text | *[self::object or self::group][collisions]/member/sprite/text" mode="knows" priority="3"><xsl:if test="not(ancestor::group[1]/@copies or ancestor::map/cells)">that something can touch</xsl:if></xsl:template>
   <!-- one made while the game runs is measured as it is made -->
   <xsl:variable name="measured" select="$kinds[@copies][collisions or words][sprite/text]" />
   <xsl:template match="rectangle/color | window/background" mode="knows" />

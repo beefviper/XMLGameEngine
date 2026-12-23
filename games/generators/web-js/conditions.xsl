@@ -76,8 +76,9 @@ function speedOf(thing) {
   </xsl:template>
   <!-- The lowest of them is that much when every one is, the highest when any is. -->
   <xsl:template match="condition/@total" mode="knows">
-    <xsl:if test="not(. = 'count' or (. = 'lowest' or . = 'highest') and ../*[self::atleast or self::atmost or self::above or self::below])"><xsl:value-of select="concat('the ', .)" /></xsl:if>
+    <xsl:if test="not(. = 'count' or . = 'sum' or (. = 'lowest' or . = 'highest') and ../*[self::atleast or self::atmost or self::above or self::below])"><xsl:value-of select="concat('the ', .)" /></xsl:if>
     <xsl:if test=". = 'count' and (../@variable or ../@distance or not(../@object or ../@class))">of a number</xsl:if>
+    <xsl:if test=". = 'sum' and not(../@variable)">of nothing</xsl:if>
     <xsl:if test="$hides and . != 'count'">of things that may be out of play</xsl:if>
   </xsl:template>
   <xsl:template match="condition[@variable or not(@object or @class or @who = 'group')]/remaining" mode="knows" priority="2">of some that a test picks</xsl:template>
@@ -149,8 +150,15 @@ function speedOf(thing) {
       </xsl:when>
       <xsl:when test="@total = 'count'">
         <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$matched" /></xsl:call-template>
-        <xsl:text>.filter(thing =&gt; </xsl:text><xsl:apply-templates select="." mode="counted"><xsl:with-param name="one" select="'thing'" /><xsl:with-param name="matched" select="$matched" /></xsl:apply-templates>
-        <xsl:text>).length </xsl:text><xsl:apply-templates select="$number" mode="sign" /><xsl:text> </xsl:text><xsl:apply-templates select="$number" mode="value" />
+        <xsl:variable name="counted"><xsl:apply-templates select="." mode="counted"><xsl:with-param name="one" select="'thing'" /><xsl:with-param name="matched" select="$matched" /></xsl:apply-templates></xsl:variable>
+        <xsl:if test="$counted != 'true'"><xsl:value-of select="concat('.filter(thing =&gt; ', $counted, ')')" /></xsl:if>
+        <xsl:text>.length </xsl:text><xsl:apply-templates select="$number" mode="sign" /><xsl:text> </xsl:text><xsl:apply-templates select="$number" mode="value" />
+      </xsl:when>
+      <xsl:when test="@total = 'sum'">
+        <xsl:variable name="one"><xsl:choose><xsl:when test="count($matched) = 1"><xsl:apply-templates select="$matched" mode="one" /></xsl:when><xsl:otherwise>thing</xsl:otherwise></xsl:choose></xsl:variable>
+        <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$matched" /></xsl:call-template>
+        <xsl:value-of select="concat('.reduce((sum, ', $one, ') =&gt; sum + ', $one, '.')" /><xsl:call-template name="field-name"><xsl:with-param name="name" select="@variable" /></xsl:call-template>
+        <xsl:text>, 0) </xsl:text><xsl:apply-templates select="$number" mode="sign" /><xsl:text> </xsl:text><xsl:apply-templates select="$number" mode="value" />
       </xsl:when>
       <xsl:when test="any and not(@object or @class or @variable)"><xsl:apply-templates select="any" mode="test"><xsl:with-param name="it" select="$it" /><xsl:with-param name="among" select="$among" /></xsl:apply-templates></xsl:when>
       <xsl:when test="not(@object or @class)">

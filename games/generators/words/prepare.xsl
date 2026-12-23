@@ -81,6 +81,16 @@
       </xsl:choose>
     </xsl:copy>
   </xsl:template>
+  <!-- a circle beside other looks says how wide it is, as they do -->
+  <xsl:template match="objects//sprite[../sprite[2]]/circle[not(width)]" mode="sized">
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()" mode="sized" />
+      <xsl:if test="../../sprite[not(circle)] or ../../sprite/circle[normalize-space(radius) != normalize-space(current()/radius)]">
+        <width><multiply><value>2</value><value><xsl:copy-of select="radius/node()" /></value></multiply></width>
+        <height><multiply><value>2</value><value><xsl:copy-of select="radius/node()" /></value></multiply></height>
+      </xsl:if>
+    </xsl:copy>
+  </xsl:template>
   <!-- the first whole number whose square is as much -->
   <xsl:template name="root-above">
     <xsl:param name="square" />

@@ -179,6 +179,7 @@ set(data_generators
 	"games/generators/web-js/verbs/send.xsl"
 	"games/generators/web-js/verbs/set.xsl"
 	"games/generators/web-js/verbs/shove.xsl"
+	"games/generators/web-js/verbs/slide.xsl"
 	"games/generators/web-js/verbs/spawn.xsl"
 	"games/generators/web-js/verbs/stick.xsl"
 	"games/generators/web-js/verbs/stop.xsl"

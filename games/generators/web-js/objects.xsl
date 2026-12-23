@@ -206,6 +206,9 @@
   <!-- Whether a thing has a look of another size. -->
   <xsl:variable name="resized" select="($kinds | $objects)[sprite[1]/* or not(position//on-tile)][sprite[position() &gt; 1]/*[normalize-space(width) != normalize-space(../../sprite[1]/*/width) or normalize-space(height) != normalize-space(../../sprite[1]/*/height)]]" />
 
+  <!-- looks of which some are round -->
+  <xsl:variable name="mixed-round" select="//objects//sprite/circle[width]" />
+
   <xsl:template name="objects">
     <xsl:text>&#10;// The objects: where each is, how big, and how fast it goes in a second.&#10;</xsl:text>
     <xsl:call-template name="tile-maps" />
@@ -359,8 +362,8 @@
     <xsl:choose>
       <xsl:when test="$shape/self::text or not($shape)">width: 0, height: 0</xsl:when>
       <xsl:otherwise>
-        <xsl:text>width</xsl:text><xsl:apply-templates select="$shape/width | $shape/self::circle/radius" mode="field"><xsl:with-param name="self" select="." /></xsl:apply-templates>
-        <xsl:text>, height</xsl:text><xsl:apply-templates select="$shape/height | $shape/self::circle/radius" mode="field"><xsl:with-param name="self" select="." /></xsl:apply-templates>
+        <xsl:text>width</xsl:text><xsl:apply-templates select="$shape/width | $shape/self::circle[not(width)]/radius" mode="field"><xsl:with-param name="self" select="." /></xsl:apply-templates>
+        <xsl:text>, height</xsl:text><xsl:apply-templates select="$shape/height | $shape/self::circle[not(height)]/radius" mode="field"><xsl:with-param name="self" select="." /></xsl:apply-templates>
       </xsl:otherwise>
     </xsl:choose>
     <xsl:if test="count($kind | $moving) = count($moving)">
@@ -389,7 +392,7 @@
       </xsl:when>
       <xsl:otherwise><xsl:call-template name="look-fields"><xsl:with-param name="sprites" select="$sprites" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
-    <xsl:if test="$sprites[2]/circle"><xsl:value-of select="concat($indent, 'round: true,&#10;')" /></xsl:if>
+    <xsl:if test="$sprites[2]/circle[not(width)]"><xsl:value-of select="concat($indent, 'round: true,&#10;')" /></xsl:if>
     <xsl:if test="count($kind | $untouched) = count($untouched)"><xsl:value-of select="concat($indent, 'touchable: ', not($kind/ancestor-or-self::*/collisions/off), ',&#10;')" /></xsl:if>
     <xsl:if test="$sprites/animation"><xsl:value-of select="concat($indent, 'shown: 0,&#10;')" /></xsl:if>
     <xsl:for-each select="$sprites[last() = 1]/animation/then[*]">
@@ -437,7 +440,7 @@
     <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
     <xsl:text>: </xsl:text>
     <xsl:choose>
-      <xsl:when test=".//random and not(ancestor::group/@copies)">0</xsl:when>
+      <xsl:when test=".//random and not(ancestor::group/@copies or ancestor::group/parent::map)">0</xsl:when>
       <xsl:otherwise><xsl:apply-templates select="." mode="value" /></xsl:otherwise>
     </xsl:choose>
     <xsl:text>,&#10;</xsl:text>
@@ -450,7 +453,7 @@
   <xsl:template match="rectangle | circle" mode="looks-like">
     <xsl:apply-templates select="." mode="look-size" />
     <xsl:text>color: </xsl:text><xsl:apply-templates select="color" mode="color" /><xsl:if test="not(color)">'white'</xsl:if>
-    <xsl:if test="self::circle[not(../../sprite[2])]">, round: true</xsl:if>
+    <xsl:if test="self::circle[not(../../sprite[2]) or $mixed-round]">, round: true</xsl:if>
   </xsl:template>
 
   <!-- What it looks like, one way or several. -->
@@ -470,7 +473,7 @@
           <xsl:value-of select="$indent" /><xsl:text>  </xsl:text>
           <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
           <xsl:choose>
-            <xsl:when test="*"><xsl:text>: { </xsl:text><xsl:apply-templates select="text | rectangle | bitmap | animation" mode="looks-like"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates><xsl:apply-templates select="animation/then" mode="after-look"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates><xsl:text> },&#10;</xsl:text></xsl:when>
+            <xsl:when test="*"><xsl:text>: { </xsl:text><xsl:apply-templates select="text | rectangle | circle | bitmap | animation" mode="looks-like"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates><xsl:apply-templates select="animation/then" mode="after-look"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates><xsl:text> },&#10;</xsl:text></xsl:when>
             <xsl:otherwise><xsl:text>: {},&#10;</xsl:text></xsl:otherwise>
           </xsl:choose>
         </xsl:for-each>
@@ -524,9 +527,9 @@
       <xsl:otherwise>2 * <xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="2" /></xsl:apply-templates></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="sprite/circle | circle/radius | circle/color" mode="knows" />
+  <xsl:template match="sprite/circle | circle/radius | circle/color | circle/width | circle/height" mode="knows" />
   <xsl:template match="sprite[../sprite[2]]/circle" mode="knows" priority="2">
-    <xsl:if test="../../sprite[not(circle) or normalize-space(circle/radius) != normalize-space(current()/radius)]">of a thing with other looks</xsl:if>
+    <xsl:if test="width and ancestor::*/collisions and not(ancestor::map/cells)">of a thing with other looks</xsl:if>
   </xsl:template>
 
   <!-- Where it starts and how fast, along an axis: a member's own, else its

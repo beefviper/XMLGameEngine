@@ -198,7 +198,7 @@ function play(now) {
   <xsl:variable name="shapes" select="//objects//rectangle | //objects//circle" />
   <xsl:variable name="circles" select="//objects//circle" />
   <!-- one that is round whatever it looks like -->
-  <xsl:variable name="round-looks" select="$circles[parent::sprite/../sprite[2]]" />
+  <xsl:variable name="round-looks" select="$circles[parent::sprite/../sprite[2]][not($mixed-round)]" />
   <!-- the groups of a map are lists that grow and shrink, so a state lists the lists -->
   <xsl:variable name="flat"><xsl:if test="$maps or $copied">.flat()</xsl:if></xsl:variable>
 

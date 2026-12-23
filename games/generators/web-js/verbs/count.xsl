@@ -19,6 +19,28 @@
       <xsl:when test="not(ancestor::*[self::object or self::group][1]/variables/variable/@name = @into)">into a number it does not have</xsl:when>
     </xsl:choose>
   </xsl:template>
+  <!-- how many are in the cells about it, or only of those that are like it -->
+  <xsl:template match="count[@who = 'self'][around][not(*[not(self::around)])]" mode="knows">
+    <xsl:variable name="map" select="ancestor::map" />
+    <xsl:variable name="others" select="$maps[*[self::object or self::group]/@class = current()/@class]" />
+    <xsl:choose>
+      <xsl:when test="not($map and (ancestor::action or ancestor::collision))">by a thing that stands in no cell</xsl:when>
+      <xsl:when test="not($others)">of a class that is on no map</xsl:when>
+      <xsl:when test="$others[normalize-space(tile) != normalize-space($map/tile) or normalize-space(position) != normalize-space($map/position)]">over a map laid in another place</xsl:when>
+      <xsl:when test="not(ancestor::*[self::object or self::group][1]/variables/variable/@name = @into)">into a number it does not have</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="count/around | around/straight | around/alike | around/alike/@variable" mode="knows" />
+  <!-- sameCell(spot, crate), or beside(each, tile) && each.value === tile.value -->
+  <xsl:template match="count | trigger" mode="counts-if">
+    <xsl:param name="each" />
+    <xsl:param name="it" />
+    <xsl:value-of select="concat(substring('sameCell', 1, 8 * boolean(here)), substring('beside', 1, 6 * boolean(around/straight)), substring('around', 1, 6 * boolean(around[not(straight)])), '(', $each, ', ', $it, ')')" />
+    <xsl:for-each select="around/alike">
+      <xsl:variable name="field"><xsl:call-template name="field-name"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:variable>
+      <xsl:value-of select="concat(' &amp;&amp; ', $each, '.', $field, ' === ', $it, '.', $field)" />
+    </xsl:for-each>
+  </xsl:template>
   <xsl:template match="count/@who | count/@class | count/@into | count/here" mode="knows" />
 
   <xsl:template match="count" mode="do">
@@ -28,14 +50,8 @@
     <xsl:variable name="each"><xsl:choose><xsl:when test="$one = $it">each</xsl:when><xsl:otherwise><xsl:value-of select="$one" /></xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:value-of select="concat($it, '.')" /><xsl:call-template name="field-name"><xsl:with-param name="name" select="@into" /></xsl:call-template><xsl:text> = </xsl:text>
     <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$counted" /></xsl:call-template>
-    <xsl:value-of select="concat('.filter(', $each, ' =&gt; sameCell(', $each, ', ', $it, ')).length;')" />
-  </xsl:template>
-
-  <xsl:template match="count" mode="function-of">
-    <xsl:text>
-function sameCell(one, other) {
-  return one.column === other.column &amp;&amp; one.row === other.row;
-}
-</xsl:text>
+    <xsl:value-of select="concat('.filter(', $each, ' =&gt; ')" />
+    <xsl:apply-templates select="." mode="counts-if"><xsl:with-param name="each" select="$each" /><xsl:with-param name="it" select="$it" /></xsl:apply-templates>
+    <xsl:text>).length;</xsl:text>
   </xsl:template>
 </xsl:stylesheet>

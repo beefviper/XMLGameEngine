@@ -12,13 +12,14 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="objects/map[cells] | map/@name | map/tile | tile/width | tile/height | map/position | map/cells[not(* | @*)] | map/row" mode="knows" />
+  <xsl:template match="objects/map[cells] | map/@name | map/tile | tile/width | tile/height | map/position | map/cells[not(* | @*)] | map/row | map[cells]/columns | map[cells]/rows" mode="knows" />
+  <xsl:template match="map[cells]/columns[string(number(.)) = 'NaN' or number(.) &gt; 40] | map[cells]/rows[string(number(.)) = 'NaN']" mode="knows" priority="2">worked out</xsl:template>
   <xsl:template match="map/position//centered" mode="knows" priority="2">of a map</xsl:template>
   <xsl:template match="map/row[string-length() != string-length(../row[1])]" mode="knows" priority="2">of another length than the first</xsl:template>
   <xsl:template match="map/@name[. = //objects//*[self::object or self::group or self::member]/@name]" mode="knows" priority="2">that an object has already</xsl:template>
   <xsl:template match="map/object | map/group | map/*/@char" mode="knows" />
   <xsl:template match="map/object[not(@char)]" mode="knows" priority="2">that stands in no cell</xsl:template>
-  <xsl:template match="map/*/position | map/*/velocity | map/group/member | map/group/columns | map/group/rows | map/group/padding | map/*/sprite/text" mode="knows" priority="4">in a map's cells</xsl:template>
+  <xsl:template match="map/*/position | map/*/velocity | map/group/member | map/group/columns | map/group/rows | map/group/padding | map/object/sprite/text" mode="knows" priority="4">in a map's cells</xsl:template>
   <!-- each is told of its map, its cell and how it goes -->
   <xsl:template match="map/*/variables/variable[contains(' map column row links growing direction wait every ', concat(' ', @name, ' '))]" mode="knows" priority="3">named as a field of its own</xsl:template>
   <!-- which way it looks at first: nothing written yet asks -->
@@ -27,7 +28,7 @@
 
   <xsl:variable name="maps" select="(/game/states/objects | /game/states/state/objects)/map[cells]" />
   <xsl:variable name="goes" select="$maps//go" />
-  <xsl:variable name="asks" select="$maps//hop | $maps//shove" />
+  <xsl:variable name="asks" select="$maps//hop | $maps//shove | //slide[@class]" />
   <!-- how a step not made ends -->
   <xsl:variable name="refused"><xsl:text>return</xsl:text><xsl:if test="$asks"> false</xsl:if><xsl:text>;</xsl:text></xsl:variable>
 
@@ -36,9 +37,12 @@
     <xsl:variable name="list"><xsl:apply-templates select="." mode="called" /></xsl:variable>
     <xsl:value-of select="concat('&#10;const ', $list, ' = [];&#10;function ')" />
     <xsl:apply-templates select="." mode="maker-name" />
-    <xsl:text>() {&#10;  const thing = {&#10;</xsl:text>
+    <!-- words that tell of the one they are of name it -->
+    <xsl:variable name="thing"><xsl:choose><xsl:when test="sprite/text"><xsl:apply-templates select="." mode="one" /></xsl:when><xsl:otherwise>thing</xsl:otherwise></xsl:choose></xsl:variable>
+    <xsl:value-of select="concat('() {&#10;  const ', $thing, ' = {&#10;')" />
     <xsl:apply-templates select="." mode="fields"><xsl:with-param name="indent" select="'    '" /></xsl:apply-templates>
-    <xsl:value-of select="concat('  };&#10;  ', $list, '.push(thing);&#10;  return thing;&#10;}&#10;')" />
+    <xsl:if test="sprite/text or count(. | $resized) = count($resized)"><xsl:value-of select="concat('    place() { putInCell(', $thing, ', ', $thing, '.map, ', $thing, '.column, ', $thing, '.row); },&#10;')" /></xsl:if>
+    <xsl:value-of select="concat('  };&#10;  ', $list, '.push(', $thing, ');&#10;  return ', $thing, ';&#10;}&#10;')" />
   </xsl:template>
   <xsl:template match="group" mode="maker-name">
     <xsl:variable name="one"><xsl:apply-templates select="." mode="own-one" /></xsl:variable>
@@ -71,10 +75,14 @@
   tileWidth: </xsl:text><xsl:apply-templates select="tile/width" mode="value" />
     <xsl:text>, tileHeight: </xsl:text><xsl:apply-templates select="tile/height" mode="value" />
     <xsl:text>,
-  rows: [</xsl:text>
-    <xsl:if test="row"><xsl:text>&#10;</xsl:text><xsl:apply-templates select="row" mode="row-of-letters" /><xsl:text>  </xsl:text></xsl:if>
-    <xsl:text>],
-  letters: {
+  rows: </xsl:text>
+    <xsl:choose>
+      <xsl:when test="rows"><xsl:value-of select="concat('Array(', number(rows), &quot;).fill('&quot;, substring('........................................', 1, columns), &quot;')&quot;)" /></xsl:when>
+      <xsl:otherwise>[<xsl:if test="row"><xsl:text>&#10;</xsl:text><xsl:apply-templates select="row" mode="row-of-letters" /><xsl:text>  </xsl:text></xsl:if>]</xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>,
+</xsl:text>
+    <xsl:if test="*/@char"><xsl:text>  letters: {
 </xsl:text>
     <xsl:for-each select="*[@char]">
       <xsl:text>    '</xsl:text>
@@ -87,10 +95,11 @@
       <xsl:text>,&#10;</xsl:text>
     </xsl:for-each>
     <xsl:text>  },
-  things: [</xsl:text><xsl:call-template name="listed"><xsl:with-param name="things" select="object | group" /><xsl:with-param name="as-lists" select="true()" /></xsl:call-template><xsl:text>],
+</xsl:text></xsl:if>
+    <xsl:text>  things: [</xsl:text><xsl:call-template name="listed"><xsl:with-param name="things" select="object | group" /><xsl:with-param name="as-lists" select="true()" /></xsl:call-template><xsl:text>],
 };
 
-// Everything in it as the rows have it.
+// </xsl:text><xsl:choose><xsl:when test="*/@char">Everything in it as the rows have it.</xsl:when><xsl:otherwise>Empty, as it starts.</xsl:otherwise></xsl:choose><xsl:text>
 function </xsl:text><xsl:apply-templates select="." mode="begin-name" /><xsl:text>() {
 </xsl:text>
     <!-- each scene has rows of its own -->
@@ -98,7 +107,7 @@ function </xsl:text><xsl:apply-templates select="." mode="begin-name" /><xsl:tex
       <xsl:value-of select="concat('  ', $it, '.rows = ', $scene-one, '.')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
     </xsl:if>
     <xsl:for-each select="group"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>.length = 0;&#10;</xsl:text></xsl:for-each>
-    <xsl:value-of select="concat('  ', $it, '.rows.forEach((letters, row) =&gt; [...letters].forEach((letter, column) =&gt; {&#10;    const thing = ', $it, '.letters[letter]?.();&#10;    if (thing) putInCell(thing, ', $it, ', column + 1, row + 1);&#10;  }));&#10;')" />
+    <xsl:if test="*/@char"><xsl:value-of select="concat('  ', $it, '.rows.forEach((letters, row) =&gt; [...letters].forEach((letter, column) =&gt; {&#10;    const thing = ', $it, '.letters[letter]?.();&#10;    if (thing) putInCell(thing, ', $it, ', column + 1, row + 1);&#10;  }));&#10;')" /></xsl:if>
     <xsl:for-each select="object">
       <xsl:variable name="thing"><xsl:apply-templates select="." mode="called" /></xsl:variable>
       <xsl:if test="sprite[2]"><xsl:value-of select="concat('  ', $thing, &quot;.look = '&quot;, sprite[1]/@name, &quot;';&#10;&quot;)" /></xsl:if>
@@ -144,16 +153,39 @@ function inCell(map, column, row) {
   return map.things.flat().find(thing =&gt; thing.column === column &amp;&amp; thing.row === row);
 }
 </xsl:text>
+      <xsl:if test="//count/here or //trigger/here">
+        <xsl:text>
+function sameCell(one, other) {
+  return one.column === other.column &amp;&amp; one.row === other.row;
+}
+</xsl:text>
+      </xsl:if>
+      <xsl:if test="//around/straight">
+        <xsl:text>
+// Whether one is in the next cell to another's, across or down.
+function beside(one, other) {
+  return Math.abs(one.column - other.column) + Math.abs(one.row - other.row) === 1;
+}
+</xsl:text>
+      </xsl:if>
+      <xsl:if test="//around[not(straight)]">
+        <xsl:text>
+// Whether one is in a cell next to another's, slanting too.
+function around(one, other) {
+  return Math.max(Math.abs(one.column - other.column), Math.abs(one.row - other.row)) === 1;
+}
+</xsl:text>
+      </xsl:if>
       <xsl:if test="$frees">
         <xsl:text>
-// One of the cells with nothing in it, and that nothing is stepping into.
-function freeCell(map) {
+// The cells with nothing in them, and that nothing is stepping into.
+function freeCells(map) {
   const free = [];
   map.rows.forEach((letters, row) =&gt; [...letters].forEach((letter, column) =&gt; {
     const cell = [column + 1, row + 1];
     if (!inCell(map, ...cell) &amp;&amp; String(cell) !== String(map.steppingInto)) free.push(cell);
   }));
-  return free[Math.floor(between(0, free.length))];
+  return free;
 }
 </xsl:text>
       </xsl:if>

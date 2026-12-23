@@ -14,7 +14,7 @@
     <xsl:param name="things" />
     <xsl:param name="it" />
     <xsl:param name="indent" select="'  '" />
-    <xsl:variable name="asked" select="$things[self::send or self::type or self::hop or self::jump or self::shove or self::fire or self::aim[lined] or self::spawn[@object = $copied/@name]][not(parent::timer) or ancestor::objects][1]" />
+    <xsl:variable name="asked" select="$things[self::send or self::type or self::hop or self::jump or self::shove or self::fire or self::aim[lined] or self::slide or self::merge or self::spawn[@object = $copied/@name] or self::spawn[free][ancestor::action]][not(parent::timer) or ancestor::objects][1]" />
     <xsl:variable name="after" select="$things[preceding-sibling::*[generate-id() = generate-id($asked)]]" />
     <xsl:for-each select="$things[not($after) or following-sibling::*[generate-id() = generate-id($asked)]]">
       <xsl:choose>

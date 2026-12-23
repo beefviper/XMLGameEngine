@@ -416,6 +416,7 @@ set(web_js_games
 	games/descriptions/cueball
 	games/descriptions/darkmanor
 	games/descriptions/dockside
+	games/descriptions/doubles
 	games/descriptions/embers
 	games/descriptions/flaklanes
 	games/descriptions/hailword
@@ -424,6 +425,7 @@ set(web_js_games
 	games/descriptions/homefold
 	games/descriptions/junkstorm
 	games/descriptions/lilyrun
+	games/descriptions/minefield
 	games/descriptions/nightwings
 	games/descriptions/pinball
 	games/descriptions/puttpark

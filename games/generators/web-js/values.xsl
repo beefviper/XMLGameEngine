@@ -67,9 +67,9 @@
   </xsl:template>
 
   <!-- <self>worth</self>: of the thing whose rule or action it is in -->
-  <xsl:template match="collision/*//self | action/*//self | object/timers//self | group/timers//self" mode="knows">
+  <xsl:template match="map/group/sprite/text/number/self | collision/*//self | action/*//self | object/timers//self | group/timers//self" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
-    <xsl:if test="not($its/descendant-or-self::*/variables/variable[@name = normalize-space(current())])">of a number it does not have</xsl:if>
+    <xsl:if test="not($its/descendant-or-self::*/variables/variable[@name = normalize-space(current())] or $its/parent::map and contains(' column row ', concat(' ', normalize-space(.), ' ')))">of a number it does not have</xsl:if>
   </xsl:template>
   <xsl:template match="conditions/condition/*//self | set[@who = 'others']//others" mode="knows">
     <xsl:if test="not(count(ancestor::condition[last()] | $each-found) = count($each-found))">where it is of none</xsl:if>

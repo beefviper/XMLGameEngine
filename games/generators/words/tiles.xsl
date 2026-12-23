@@ -52,6 +52,25 @@
   <xsl:template match="map[row and not(cells)]//group[group[2]][not(group[not(@char) or * or @*[not(name() = 'name' or name() = 'char')]])]" mode="laid">
     <group letters="yes"><xsl:apply-templates select="@* | node()" mode="laid" /></group>
   </xsl:template>
+
+  <!-- A map of <cells /> where all of a group are made as the one group in it says,
+       <group name="fresh">: that group is the outer one, with its own numbers. -->
+  <xsl:template match="map[cells]/group[group[@name][not(@* [name() != 'name'] or *[not(self::variables)])]][not(group[2] or @char)]" mode="laid">
+    <group>
+      <xsl:copy-of select="@*" />
+      <xsl:apply-templates select="group" mode="taken"><xsl:with-param name="outer" select="." /></xsl:apply-templates>
+      <xsl:copy-of select="*[not(self::group or self::variables or self::sprite)]" />
+    </group>
+  </xsl:template>
+  <xsl:template match="spawn/@object[. = //map[cells]/group[not(group[2] or @char)]/group[not(@* [name() != 'name'] or *[not(self::variables)])]/@name]" mode="laid">
+    <xsl:attribute name="object"><xsl:value-of select="//map[cells]/group[group/@name = current()]/@name" /></xsl:attribute>
+  </xsl:template>
+
+  <!-- One of a map that no row has, only ever made while the game runs, is a group. -->
+  <xsl:template match="map[cells]/object[not(@char)][@name = //spawn/@object]" mode="laid">
+    <group><xsl:apply-templates select="@* | node()" mode="laid" /></group>
+  </xsl:template>
+
   <!-- one thing says the letter; of a group each has one of its own -->
   <xsl:template name="which-tile">
     <xsl:param name="map" />

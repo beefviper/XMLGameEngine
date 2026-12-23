@@ -157,6 +157,32 @@
     <xsl:apply-templates select="($kinds[ancestor-or-self::*[@class][1]/@class = current()/ancestor::collision/@class or ancestor-or-self::*/@name = current()/ancestor::collision/@object]/ancestor-or-self::*[actions/action[@name = current()/@action]])[1]" mode="function-name"><xsl:with-param name="does" select="@action" /></xsl:apply-templates>
     <xsl:text>(other);</xsl:text>
   </xsl:template>
+  <!-- <trigger class> with <here /> or <around>: the action of those in the cell it
+       is in, or in those about it. What they do may lead on to it again, and ends
+       only as each asks first whether it is to. -->
+  <xsl:template match="action//trigger[@class][here or around]" mode="knows" priority="4">
+    <xsl:variable name="others" select="$maps/*[@class = current()/@class]" />
+    <xsl:variable name="its" select="$others/actions/action[@name = current()/@action]" />
+    <xsl:choose>
+      <xsl:when test="not(ancestor::map)">by a thing that stands in no cell</xsl:when>
+      <xsl:when test="count($its) != 1 or count($others) != 1">of an action it cannot find</xsl:when>
+      <xsl:when test="around and $its/*[not(self::condition)]">of what does not ask first</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="trigger[here or around]/@class | trigger/here | trigger/around" mode="knows" />
+  <xsl:template match="trigger[@class][here or around]" mode="do" priority="5">
+    <xsl:param name="it" />
+    <xsl:variable name="others" select="$maps/*[@class = current()/@class]" />
+    <xsl:variable name="one"><xsl:apply-templates select="$others" mode="one" /></xsl:variable>
+    <xsl:variable name="each"><xsl:choose><xsl:when test="$one = $it">each</xsl:when><xsl:otherwise><xsl:value-of select="$one" /></xsl:otherwise></xsl:choose></xsl:variable>
+    <xsl:value-of select="concat('for (const ', $each, ' of ')" />
+    <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$others" /></xsl:call-template>
+    <xsl:value-of select="concat('.filter(', $each, ' =&gt; ')" />
+    <xsl:apply-templates select="." mode="counts-if"><xsl:with-param name="each" select="$each" /><xsl:with-param name="it" select="$it" /></xsl:apply-templates>
+    <xsl:text>)) </xsl:text>
+    <xsl:apply-templates select="$others" mode="function-name"><xsl:with-param name="does" select="@action" /></xsl:apply-templates>
+    <xsl:value-of select="concat('(', $each, ');')" />
+  </xsl:template>
   <xsl:template match="trigger[not(@object)]" mode="do" priority="2">
     <xsl:param name="it" />
     <xsl:apply-templates select="ancestor::*[self::object or self::group][actions/action[@name = current()/@action]][1]" mode="function-name"><xsl:with-param name="does" select="@action" /></xsl:apply-templates>
@@ -374,7 +400,7 @@ const pressedHere = new Set();
     <xsl:text>
 // The game's own keys do nothing else in the browser.
 const keys = [</xsl:text>
-    <xsl:for-each select="($inputs/@button | $inputs/button)[not(starts-with(., 'pad'))][generate-id() = generate-id(key('button', normalize-space(.))[1])]">
+    <xsl:for-each select="($inputs/@button | $inputs/button)[not(starts-with(., 'pad') or starts-with(., 'mouse.'))][generate-id() = generate-id(key('button', normalize-space(.))[1])]">
       <xsl:if test="position() &gt; 1">, </xsl:if>
       <xsl:text>'</xsl:text><xsl:apply-templates select="." mode="key-code" /><xsl:text>'</xsl:text>
     </xsl:for-each>
@@ -530,6 +556,15 @@ function keyChanged(key, down) {
 addEventListener('keyup', event => </xsl:text><xsl:value-of select="$change" /><xsl:text>(event.code, false));
 addEventListener('blur', () => </xsl:text><xsl:choose><xsl:when test="$stood">[...held, ...standing]</xsl:when><xsl:otherwise>held</xsl:otherwise></xsl:choose><xsl:text>.forEach(key => </xsl:text><xsl:value-of select="$change" /><xsl:text>(key, false)));
 </xsl:text>
+    <xsl:if test="$clicked">
+      <xsl:text>
+// The buttons of the mouse are keys too.
+const mouseButtons = ['MouseLeft', 'MouseMiddle', 'MouseRight'];
+addEventListener('mousedown', event => </xsl:text><xsl:value-of select="$change" /><xsl:text>(mouseButtons[event.button], true));
+addEventListener('mouseup', event => </xsl:text><xsl:value-of select="$change" /><xsl:text>(mouseButtons[event.button], false));
+addEventListener('contextmenu', event => event.preventDefault());
+</xsl:text>
+    </xsl:if>
     <xsl:if test="$pads">
       <xsl:text>
 // The two pads, each button a key of its own (Pad1Start) and the left stick,
@@ -607,6 +642,11 @@ canvas.addEventListener('mousemove', event => {
       <xsl:value-of select="concat('Pad', $number, translate(substring($button, 1, 1), $lower, $upper), substring($button, 2))" />
     </xsl:if>
   </xsl:template>
+  <!-- the mouse's are keys too, of names of our own -->
+  <xsl:template match="@button[starts-with(., 'mouse.')] | button[starts-with(., 'mouse.')]" mode="key-code" priority="2">
+    <xsl:if test=". = 'mouse.left' or . = 'mouse.right' or . = 'mouse.middle'"><xsl:value-of select="concat('Mouse', translate(substring(., 7, 1), $lower, $upper), substring(., 8))" /></xsl:if>
+  </xsl:template>
+  <xsl:variable name="clicked" select="boolean($inputs/@button[starts-with(., 'mouse.')] or $inputs/button[starts-with(., 'mouse.')])" />
   <xsl:template match="@button | button" mode="key-code">
     <xsl:variable name="key" select="normalize-space(.)" />
     <xsl:variable name="named" select="concat(' ', $key, '=')" />

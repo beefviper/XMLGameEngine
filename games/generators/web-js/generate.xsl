@@ -89,6 +89,7 @@
   <xsl:include href="verbs/send.xsl" />
   <xsl:include href="verbs/set.xsl" />
   <xsl:include href="verbs/shove.xsl" />
+  <xsl:include href="verbs/slide.xsl" />
   <xsl:include href="verbs/spawn.xsl" />
   <xsl:include href="verbs/stick.xsl" />
   <xsl:include href="verbs/stop.xsl" />
