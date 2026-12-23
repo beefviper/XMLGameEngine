@@ -39,7 +39,7 @@
             <xsl:if test="../../sprite[2]"><xsl:value-of select="concat(' ', ../@name)" /></xsl:if>
           </xsl:variable>
           <xsl:call-template name="camel">
-            <xsl:with-param name="name"><xsl:value-of select="$name" /><xsl:if test="key('picture', $name)"> own</xsl:if> picture</xsl:with-param>
+            <xsl:with-param name="name"><xsl:value-of select="$name" /><xsl:if test="key('picture', $name)[@name = $bitmaps[not(row)]/@from]"> own</xsl:if> picture</xsl:with-param>
           </xsl:call-template>
         </xsl:for-each>
       </xsl:otherwise>
@@ -52,7 +52,7 @@
 	// The pictures: a letter a square, how many pixels wide and high that is, and
 	// the color of each letter. A dot is clear.
 </xsl:text>
-      <xsl:apply-templates select="pictures/bitmap[@name = $bitmaps/@from]" mode="constant" />
+      <xsl:apply-templates select="pictures/bitmap[@name = $bitmaps[not(row)]/@from]" mode="constant" />
       <xsl:apply-templates select="$made-pictures" mode="constant" />
     </xsl:if>
   </xsl:template>

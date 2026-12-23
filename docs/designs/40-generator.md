@@ -1,6 +1,6 @@
 # Generating a program
 
-**Status:** games are written by their words, `windows-cpp` and `web-js` so far those of `volley_min`, `volley`, `snake`, `brickbat`, `cometrun` and `cueball`, `web-js` also those of `crates` ([W1](../plan.md#w1-writing-out-by-the-words)). The four generators before it are retired and kept in git ([the plan](../plan.md#retired)). What `--generate` does for any target: [programs](../reference/programs.md#generating-a-program).
+**Status:** games are written by their words, `windows-cpp` and `web-js` so far those of `volley_min`, `volley`, `snake`, `brickbat`, `cometrun` and `cueball`, `web-js` also those of `crates`, `windows-cpp` those of `hedgehop` ([W1](../plan.md#w1-writing-out-by-the-words)). The four generators before it are retired and kept in git ([the plan](../plan.md#retired)). What `--generate` does for any target: [programs](../reference/programs.md#generating-a-program).
 
 ## What we looked for
 

@@ -43,7 +43,6 @@
     <xsl:choose>
       <xsl:when test="ancestor::group and .//random">a group's variable drawn at &lt;random&gt;</xsl:when>
       <xsl:when test="descendant-or-self::*[not(*)][string(number(.)) = 'NaN' and contains(., '.')]">a variable that starts as another object's</xsl:when>
-      <xsl:when test="descendant-or-self::*[not(*)][normalize-space(.) = current()/../variable/@name]">a variable that starts as a game number called the same</xsl:when>
     </xsl:choose>
   </xsl:template>
 

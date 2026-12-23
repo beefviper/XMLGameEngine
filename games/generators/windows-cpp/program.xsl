@@ -76,6 +76,7 @@ struct Thing
 	sf::Vector2f size;
 	bool visible = true;
 </xsl:text>
+    <xsl:if test="$placing and $touches">&#9;sf::Vector2f was; // where the last frame left it&#10;</xsl:if>
     <xsl:if test="$colored">&#9;sf::Color color = sf::Color::White;&#10;</xsl:if>
     <xsl:if test="$rounds">&#9;bool round = false;&#10;</xsl:if>
     <xsl:if test="$bitmaps">&#9;const Picture* picture = nullptr; // drawn as that when it has one&#10;</xsl:if>
@@ -87,6 +88,18 @@ struct Thing
     <xsl:if test="//text">&#9;std::string text; // drawn as words when it has any&#10;&#9;unsigned textSize = 0;&#10;</xsl:if>
     <xsl:text>};&#10;</xsl:text>
     <xsl:if test="$grids"><xsl:call-template name="arrange" /></xsl:if>
+    <xsl:if test="$grids or $lists"><xsl:text>
+// Puts all of these at the end of a list.
+template &lt;typename List, typename... Groups&gt;
+void add(List&amp; list, Groups&amp;... groups)
+{
+	const auto addAll = [&amp;list](auto&amp; things)
+	{
+		for (auto&amp; thing : things) { list.push_back(&amp;thing); }
+	};
+	(addAll(groups), ...);
+}
+</xsl:text></xsl:if>
     <xsl:if test="$touches or $goers"><xsl:call-template name="touching" /></xsl:if>
     <xsl:call-template name="map-verbs" />
     <xsl:if test="$timed or $goers">
@@ -166,6 +179,7 @@ constexpr float slack = 0.0001f;
         </xsl:otherwise>
       </xsl:choose>
     </xsl:for-each>
+    <xsl:for-each select="$wholes"><xsl:text>&#9;&#9;std::vector&lt;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>*&gt; </xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>; // all of the </xsl:text><xsl:value-of select="@name" /><xsl:text>&#10;</xsl:text></xsl:for-each>
     <xsl:if test="$seats">&#9;&#9;int people = 1;&#10;</xsl:if>
     <xsl:if test="$sounds">
       <xsl:text>&#10;&#9;&#9;std::vector&lt;</xsl:text><xsl:call-template name="heard-type" /><xsl:text>&gt; heard; // since it was last emptied&#10;</xsl:text>
@@ -270,7 +284,7 @@ constexpr float slack = 0.0001f;
     <xsl:text>&#9;{&#10;</xsl:text>
     <xsl:apply-templates select="$kinds[sprite][self::object or columns or rows] | $kinds[not(columns or rows)]/member" mode="create" />
     <xsl:if test="not($new-game)"><xsl:apply-templates select="$groups-restarted[descendant-or-self::group[count(. | $grids-started) = count($grids-started)]]" mode="new-game" /></xsl:if>
-    <xsl:if test="($screens or $grids) and not($maps)"><xsl:text>&#10;</xsl:text><xsl:call-template name="fill-lists" /></xsl:if>
+    <xsl:if test="($screens or $grids) and not($maps)"><xsl:text>&#10;</xsl:text><xsl:call-template name="fill-wholes" /><xsl:call-template name="fill-lists" /></xsl:if>
     <xsl:if test="$maps and not($new-game)">
       <xsl:for-each select="$maps"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="start" /></xsl:for-each>
       <xsl:text>&#9;&#9;listThings();&#10;</xsl:text>
@@ -406,7 +420,7 @@ constexpr float slack = 0.0001f;
 		{
 			touches.within(elapsed);
 </xsl:text>
-        <xsl:call-template name="what-touches"><xsl:with-param name="among" select="$its[not(self::group[group])]" /></xsl:call-template>
+        <xsl:call-template name="what-touches"><xsl:with-param name="among" select="$its[not(self::group[group]) and not(ancestor::group[count(. | $wholes) = count($wholes)])] | $wholes[count(. | $its) = count($its)]" /></xsl:call-template>
         <xsl:value-of select="concat('&#10;&#9;&#9;&#9;for (Thing* thing : ', $list, ') { ', $if-there, 'thing->position += thing->velocity * touches.time;', $and-there, ' }&#10;')" />
         <xsl:text>			elapsed -= touches.time;
 		} while (touches.happen());
@@ -417,6 +431,7 @@ constexpr float slack = 0.0001f;
       </xsl:when>
     </xsl:choose>
     <xsl:if test="$drags"><xsl:value-of select="concat('&#9;&#9;slowDown(', $list, ', halfway);&#10;')" /></xsl:if>
+    <xsl:if test="$placing and $its//collision"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { thing->was = thing->position; }&#10;')" /></xsl:if>
     <xsl:apply-templates select="." mode="conditions"><xsl:with-param name="first" select="not($its//collision or $its//velocity or $its//action or computer[count(. | $thinking) = count($thinking)] or $goers[generate-id(ancestor::state) = generate-id(current())] or not($screens))" /></xsl:apply-templates>
     <xsl:if test="$comings and not($screens)">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
     <xsl:if test="$written and not($screens)">&#9;&#9;writeNumbers();&#10;</xsl:if>

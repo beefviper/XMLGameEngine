@@ -107,9 +107,7 @@
     <xsl:param name="word" select="''" />
     <xsl:choose>
       <xsl:when test="$test = ''">
-        <xsl:for-each select="$commands">
-          <xsl:value-of select="$indent" /><xsl:apply-templates select="." mode="statement"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates><xsl:text>&#10;</xsl:text>
-        </xsl:for-each>
+        <xsl:call-template name="lines"><xsl:with-param name="commands" select="$commands" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
       </xsl:when>
       <xsl:when test="count($commands) &lt; 2">
         <xsl:value-of select="concat($indent, $word, 'if (', $test, ') { ')" />
@@ -118,13 +116,31 @@
       </xsl:when>
       <xsl:otherwise>
         <xsl:value-of select="concat($indent, $word, 'if (', $test, ')&#10;', $indent, '{&#10;')" />
-        <xsl:for-each select="$commands">
-          <xsl:value-of select="concat($indent, '&#9;')" /><xsl:apply-templates select="." mode="statement"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates><xsl:text>&#10;</xsl:text>
-        </xsl:for-each>
+        <xsl:call-template name="lines"><xsl:with-param name="commands" select="$commands" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="concat($indent, '&#9;')" /></xsl:call-template>
         <xsl:value-of select="concat($indent, '}&#10;')" />
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+
+  <!-- A line each. What follows one that can be refused, in an action or a timer,
+       is done only when it is not: if (hop(...)) { play(...); } -->
+  <xsl:template name="lines">
+    <xsl:param name="commands" />
+    <xsl:param name="thing" />
+    <xsl:param name="indent" />
+    <xsl:variable name="refusable"><xsl:if test="$commands[2]/ancestor::*[self::action or self::timer]"><xsl:apply-templates select="$commands[1]" mode="refusable"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:if></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="not($commands)" />
+      <xsl:when test="$refusable != ''">
+        <xsl:call-template name="when"><xsl:with-param name="test" select="string($refusable)" /><xsl:with-param name="commands" select="$commands[position() &gt; 1]" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:value-of select="$indent" /><xsl:apply-templates select="$commands[1]" mode="statement"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates><xsl:text>&#10;</xsl:text>
+        <xsl:call-template name="lines"><xsl:with-param name="commands" select="$commands[position() &gt; 1]" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="*" mode="refusable" />
 
   <!-- A state's: the first that holds, one inside others when they do too. -->
   <xsl:template match="state" mode="conditions">

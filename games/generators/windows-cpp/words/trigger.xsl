@@ -115,17 +115,19 @@
       <xsl:variable name="commands" select="*[not(self::button or self::fullscreen or self::trigger[not(@action = $doing/@name)])]" />
       <xsl:variable name="mine" select="(@button | button)[count(. | $its) = count($its)]" />
       <xsl:variable name="test">
-        <xsl:if test="ancestor::seat"><xsl:value-of select="concat('people &gt;= ', ancestor::seat/@number, ' &amp;&amp; ')" /><xsl:if test="$mine[2]">(</xsl:if></xsl:if>
+        <!-- a person's seat: the first always is, unless the computer may have both -->
+        <xsl:variable name="sat" select="ancestor::seat[number(@number) &gt; 1 or //people[not(number(.) &gt;= 1)]]" />
+        <xsl:if test="$sat"><xsl:value-of select="concat('people &gt;= ', $sat/@number, ' &amp;&amp; ')" /><xsl:if test="$mine[2]">(</xsl:if></xsl:if>
         <xsl:for-each select="$mine">
           <xsl:if test="position() &gt; 1"> || </xsl:if>
           <xsl:variable name="button" select="normalize-space(.)" />
           <xsl:choose>
-            <xsl:when test="contains($button, '.')"><xsl:value-of select="concat('number == ', substring(substring-before($button, '.'), 4), ' &amp;&amp; button == ')" /></xsl:when>
+            <xsl:when test="contains($button, '.')"><xsl:value-of select="concat('number == ', substring(substring-before($button, '.'), 4), ancestor::seat[starts-with($button, 'pad.')]/@number, ' &amp;&amp; button == ')" /></xsl:when>
             <xsl:otherwise>key == </xsl:otherwise>
           </xsl:choose>
           <xsl:call-template name="key"><xsl:with-param name="button" select="$button" /></xsl:call-template>
         </xsl:for-each>
-        <xsl:if test="ancestor::seat and $mine[2]">)</xsl:if>
+        <xsl:if test="ancestor::seat[number(@number) &gt; 1 or //people[not(number(.) &gt;= 1)]] and $mine[2]">)</xsl:if>
       </xsl:variable>
       <xsl:if test="$commands">
         <xsl:value-of select="concat($indent, 'if (', $test, ') {')" />

@@ -33,7 +33,7 @@
 
   <xsl:template match="group[columns | rows]" mode="create">
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
-    <xsl:value-of select="'&#9;&#9;for ('" /><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; thing : ', $field, ')&#10;&#9;&#9;{&#10;')" />
+    <xsl:variable name="body">
     <xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="'thing'" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
     <!-- its own among the groups it is one of -->
     <xsl:if test="parent::group">
@@ -44,7 +44,12 @@
     <xsl:if test="hidden">&#9;&#9;&#9;thing.visible = false;&#10;</xsl:if>
     <xsl:apply-templates select="." mode="weights"><xsl:with-param name="thing" select="'thing'" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
     <xsl:if test="$pixels-or-boxes and (. | ancestor::group)/collisions/type">&#9;&#9;&#9;thing.byPixels = true;&#10;</xsl:if>
-    <xsl:text>&#9;&#9;}&#10;</xsl:text>
+    </xsl:variable>
+    <xsl:value-of select="'&#9;&#9;for ('" /><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; thing : ', $field, ')')" />
+    <xsl:choose>
+      <xsl:when test="substring-after($body, ';&#10;') = '' and not(starts-with($body, '&#9;&#9;&#9;{'))"><xsl:value-of select="concat(' { ', substring-before(substring-after($body, '&#9;&#9;&#9;'), '&#10;'), ' }&#10;')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('&#10;&#9;&#9;{&#10;', $body, '&#9;&#9;}&#10;')" /></xsl:otherwise>
+    </xsl:choose>
     <xsl:if test="count(. | $grids-started) != count($grids-started)"><xsl:apply-templates select="." mode="arrange" /></xsl:if>
   </xsl:template>
 
@@ -99,6 +104,18 @@
     <xsl:text> : </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat(')', $end)" />
   </xsl:template>
   <xsl:template match="group[columns | rows]" mode="it"><xsl:apply-templates select="." mode="one" /></xsl:template>
+
+  <!-- Groups of groups that no rule tells apart are gone over as one, from a list
+       of all of theirs: trafficThings. -->
+  <xsl:variable name="named-in-rules" select="//collision/@object | //collision/@class" />
+  <xsl:variable name="wholes" select="$outer-groups[not(ancestor::group)][collisions][not(.//group/collisions/*) and not((.//group/@name | .//group/@class | .//member/@name) = $named-in-rules)]" />
+  <xsl:template match="group[group]" mode="list"><xsl:call-template name="cpp-name" />Things</xsl:template>
+  <xsl:template match="group[group]" mode="loop" priority="2">
+    <xsl:param name="indent" />
+    <xsl:param name="end" select="'&#10;'" />
+    <xsl:param name="called"><xsl:apply-templates select="." mode="one" /></xsl:param>
+    <xsl:value-of select="concat($indent, 'for (')" /><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('* ', $called, ' : ')" /><xsl:apply-templates select="." mode="list" /><xsl:value-of select="concat(')', $end)" />
+  </xsl:template>
 
   <!-- how wide or high the whole block is, for <centered /> -->
   <xsl:template match="group[columns | rows]" mode="extent">

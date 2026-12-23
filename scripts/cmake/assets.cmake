@@ -180,6 +180,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/fullscreen.xsl"
 	"games/generators/windows-cpp/words/go.xsl"
 	"games/generators/windows-cpp/words/grow.xsl"
+	"games/generators/windows-cpp/words/hop.xsl"
 	"games/generators/windows-cpp/words/inc.xsl"
 	"games/generators/windows-cpp/words/keep.xsl"
 	"games/generators/windows-cpp/words/knock.xsl"

@@ -27,7 +27,8 @@
   </xsl:template>
   <xsl:template match="text/number" mode="knows">
     <xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable>
-    <xsl:if test="$count = ''">a number that is not an object's count</xsl:if>
+    <xsl:variable name="part" select="substring-after(normalize-space(.), '.')" />
+    <xsl:if test="$count = '' and not($objects[@name = substring-before(normalize-space(current()), '.')][(. | parent::group)/variables/variable/@name = $part or contains(' x y width height velocity.x velocity.y ', concat(' ', $part, ' '))])">a number nothing here has</xsl:if>
   </xsl:template>
 
   <!-- constexpr Style banner{ 160, gold }; -->
@@ -68,7 +69,8 @@
       <xsl:if test="position() &gt; 1"> + " " + </xsl:if>
       <xsl:choose>
         <xsl:when test="self::number">
-          <xsl:text>std::to_string(</xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>)</xsl:text>
+          <xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable>
+          <xsl:choose><xsl:when test="$count != ''">std::to_string(</xsl:when><xsl:otherwise>shown(</xsl:otherwise></xsl:choose><xsl:apply-templates select="." mode="value" /><xsl:text>)</xsl:text>
         </xsl:when>
         <xsl:when test="position() = 1 and last() &gt; 1">
           <xsl:text>std::string(</xsl:text><xsl:call-template name="cpp-string"><xsl:with-param name="text" select="string(.)" /></xsl:call-template><xsl:text>)</xsl:text>
@@ -124,6 +126,18 @@ inline void write(Thing&amp; thing, const std::string&amp; text, const Style&amp
 	thing.size = measured(text, style.size);
 }
 </xsl:template>
+
+  <!-- shows one that is no count -->
+  <xsl:template match="number" mode="verb">
+    <xsl:variable name="others"><xsl:for-each select="//text/number"><xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable><xsl:if test="$count = ''">yes</xsl:if></xsl:for-each></xsl:variable>
+    <xsl:if test="$others != ''">
+// A number in words: 120, or 0.250000 for one that is not whole.
+inline std::string shown(float number)
+{
+	return number == std::floor(number) ? std::to_string(static_cast&lt;long long>(number)) : std::to_string(number);
+}
+</xsl:if>
+  </xsl:template>
 
   <xsl:template match="text" mode="window-prototype"><xsl:text>const sf::Font&amp; font();&#10;</xsl:text></xsl:template>
   <xsl:template match="text" mode="window">
