@@ -16,19 +16,21 @@
     <xsl:param name="thing" />
     <xsl:param name="indent" select="'&#9;&#9;'" />
     <xsl:if test="$boxed or $parted"><xsl:apply-templates select="." mode="its-hitbox"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:if>
-    <xsl:for-each select="(. | parent::group[current()/self::member])/*[self::drag or self::mass and //knock or self::acceleration]">
+    <xsl:for-each select="(. | parent::group[current()/self::member])/*[self::drag or self::grip or self::mass and //knock or self::acceleration]">
       <xsl:value-of select="concat($indent, $thing, '.', name(), ' = ')" /><xsl:choose><xsl:when test="self::acceleration"><xsl:for-each select=".."><xsl:call-template name="pair"><xsl:with-param name="part" select="'acceleration'" /></xsl:call-template></xsl:for-each></xsl:when><xsl:otherwise><xsl:apply-templates select="." mode="value" /></xsl:otherwise></xsl:choose><xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:for-each select="(. | parent::group[current()/self::member])/surface"><xsl:value-of select="concat($indent, $thing, '.ground = Ground{ ')" /><xsl:apply-templates select="drag" mode="value" /><xsl:text>, </xsl:text><xsl:apply-templates select="grip" mode="value" /><xsl:text> };&#10;</xsl:text></xsl:for-each>
     <xsl:call-template name="altitude-weights"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
   </xsl:template>
 
   <xsl:template match="drag" mode="verb">
+<xsl:variable name="its"><xsl:choose><xsl:when test="$surfaces">thing->under.drag</xsl:when><xsl:otherwise>thing->drag</xsl:otherwise></xsl:choose></xsl:variable>
 // What drags loses half its speed every `drag` seconds.
 inline void slowDown(const std::vector&lt;Thing*&gt;&amp; things, float seconds)
 {
 	for (Thing* thing : things)
 	{
-		if (thing->drag > 0) { thing->velocity *= std::pow(0.5f, seconds / thing->drag); }
+		if (<xsl:value-of select="$its" /> > 0) { thing->velocity *= std::pow(0.5f, seconds / <xsl:value-of select="$its" />); }
 	}
 }
 </xsl:template>

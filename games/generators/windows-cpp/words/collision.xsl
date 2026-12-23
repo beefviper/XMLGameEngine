@@ -118,7 +118,7 @@
         <xsl:with-param name="changing" select="boolean($rules//*[self::knock or self::carry])" />
         <xsl:with-param name="used">
           <xsl:if test="$rules/descendant-or-self::collision/@*[name() = 'sprite' or name() = 'unless' or name() = 'by' or name() = 'hitbox'] or $rules//*[self::bounce or self::stick or self::wrap or self::knock or self::move or self::reset[not(@*)] or self::ride or self::carry or self::stop or self::drop or @who or self::deflect or self::condition or self::any] or $rules//play[@sound = /game/sounds/sound[pan/follow]/@name] or $rules//*[@variable and not(contains(@variable, '.'))] or $rules//*[self::spawn[@object = $copied/@name][not(position/x and position/y)] or self::aim or self::despawn[not(@object)] or self::fire or self::reverse or self::grow or self::die or self::self or self::become[not(@object)] or self::untouchable or self::touchable or self::chase or self::trigger[not(@object)]]"> thing </xsl:if>
-          <xsl:if test="$rules/descendant-or-self::collision/@*[name() = 'by' or name() = 'hitbox'] or $rules//deflect or $rules//ride or $rules//*[self::knock or self::carry] or $round and $rules[not(@edge)]//bounce"> other </xsl:if>
+          <xsl:if test="$rules/descendant-or-self::collision/@*[name() = 'by' or name() = 'hitbox'] or $rules//deflect or $rules//ride or $rules//*[self::knock or self::carry] or $slanting and $rules[not(@edge)]//bounce"> other </xsl:if>
           <xsl:if test="$rules//*[self::bounce or self::stick or self::wrap or self::knock or self::deflect] or $rules[@edge != 'all']"> side </xsl:if>
         </xsl:with-param>
       </xsl:call-template>
@@ -348,10 +348,10 @@ inline Span overlap(float one, float oneSize, float other, float otherSize, floa
 	return ahead &lt; 0 &amp;&amp; behind > 0 ? Span{ -ever, ever } : Span{ ever, -ever };
 }
 
-<xsl:if test="$round or //knock">
+<xsl:if test="$round or //knock or $slanting">
 // How much of a speed is that way, `way` one long.
 inline float along(sf::Vector2f speed, sf::Vector2f way) { return speed.x * way.x + speed.y * way.y; }
-
+<xsl:if test="$round">
 // Of two that overlap: the side the one is least far in by.
 inline Side shallowest(const Thing&amp; one, const Thing&amp; other)
 {
@@ -360,7 +360,7 @@ inline Side shallowest(const Thing&amp; one, const Thing&amp; other)
 	if (in.x &lt; in.y) { return apart.x &lt; 0 ? Side::Right : Side::Left; }
 	return apart.y &lt; 0 ? Side::Bottom : Side::Top;
 }
-
+</xsl:if>
 // The way straight out of the other towards the thing, one long, and how deep the
 // thing is in.
 struct Way
@@ -394,7 +394,10 @@ inline sf::Vector2f nearest(const Nearing&amp; near, sf::Vector2f point)
 	return { std::clamp(point.x, near.low.x, near.high.x), std::clamp(point.y, near.low.y, near.high.y) };
 }
 </xsl:if>
-inline Way wayApart(const Thing&amp; thing, const Thing&amp; other, Side side)
+<xsl:if test="$pixels">
+Way drawnWay(const Thing&amp; thing, const Thing&amp; other, Side side);
+
+</xsl:if>inline Way wayApart(const Thing&amp; thing, const Thing&amp; other, Side side)
 {
 <xsl:if test="$round">	if (!thing.round &amp;&amp; other.round)
 	{
@@ -408,16 +411,7 @@ inline Way wayApart(const Thing&amp; thing, const Thing&amp; other, Side side)
 		const float distance = std::hypot(away.x, away.y);
 		if (distance > 0.0001f) { return { away / distance, std::max(0.0f, near.reach - distance) }; }
 	}
-</xsl:if><xsl:if test="$pixels">	if (thing.picture || other.picture) // what is drawn only just meets
-	{
-		switch (side)
-		{
-		case Side::Left: return { { 1, 0 }, 0 };
-		case Side::Right: return { { -1, 0 }, 0 };
-		case Side::Top: return { { 0, 1 }, 0 };
-		default: return { { 0, -1 }, 0 };
-		}
-	}
+</xsl:if><xsl:if test="$pixels">	if (<xsl:choose><xsl:when test="$pixels-or-boxes">thing.byPixels || other.byPixels</xsl:when><xsl:otherwise>thing.picture || other.picture</xsl:otherwise></xsl:choose>) { return drawnWay(thing, other, side); }
 </xsl:if>	switch (side)
 	{
 	case Side::Left: return { { 1, 0 }, std::max(0.0f, other.position.x + other.size.x - thing.position.x) };
@@ -608,7 +602,7 @@ inline std::optional&lt;Meeting&gt; touching(const Thing&amp; one, const Thing&a
 	}
 	return first;
 }
-</xsl:if></xsl:if>
+<xsl:if test="//knock or $slanting"><xsl:call-template name="drawn-way" /></xsl:if></xsl:if></xsl:if>
 <xsl:call-template name="unless-verbs" /><xsl:if test="$edge-rules">
 // When a moving thing reaches that side of the window in the next `seconds`;
 // one past it already, at once.
@@ -693,5 +687,163 @@ private:
 	std::vector&lt;Touch&gt; done;
 };
 </xsl:if>
+</xsl:template>
+
+  <!-- the way out of what is drawn at any slope -->
+  <xsl:template name="drawn-way">
+// Whether there is something solid of a thing at that point.
+inline bool solidAt(const Thing&amp; thing, sf::Vector2f point)
+{
+	const Box all{ {}, thing.size };
+	const sf::Vector2f in = point - thing.position;
+	const std::span&lt;const Box&gt; parts = solidOf(thing, all);
+	return std::any_of(parts.begin(), parts.end(), [&amp;](const Box&amp; part)
+	{
+		const sf::Vector2f at = in - part.position;
+		return at.x >= 0 &amp;&amp; at.y >= 0 &amp;&amp; at.x &lt; part.size.x &amp;&amp; at.y &lt; part.size.y;
+	});
+}
+
+// How the pixels of a thing round a point lie: where their middle is, which way they
+// go furthest and how far, and how much further that is than across.
+struct Lie
+{
+	int count = 0;
+	sf::Vector2f middle;
+	sf::Vector2f along{ 1, 0 };
+	float reach = 0;
+	float stretch = 0;
+};
+
+inline Lie lieRound(const Thing&amp; thing, sf::Vector2f point)
+{
+	constexpr int radius = 4;
+	Lie lie;
+	sf::Vector2f sum;
+	std::vector&lt;sf::Vector2f&gt; pixels;
+	for (int y = -radius; y &lt;= radius; ++y)
+	{
+		for (int x = -radius; x &lt;= radius; ++x)
+		{
+			const sf::Vector2f at{ std::floor(point.x) + static_cast&lt;float&gt;(x) + 0.5f, std::floor(point.y) + static_cast&lt;float&gt;(y) + 0.5f };
+			if (x * x + y * y > radius * radius || !solidAt(thing, at)) { continue; }
+			pixels.push_back(at);
+			sum += at;
+		}
+	}
+	lie.count = static_cast&lt;int&gt;(pixels.size());
+	if (pixels.empty()) { return lie; }
+
+	const float count = static_cast&lt;float&gt;(lie.count);
+	lie.middle = sum / count;
+	float across = 0;
+	float down = 0;
+	float both = 0;
+	for (const sf::Vector2f pixel : pixels)
+	{
+		const sf::Vector2f off = pixel - lie.middle;
+		across += off.x * off.x / count;
+		down += off.y * off.y / count;
+		both += off.x * off.y / count;
+	}
+	const float half = (across + down) / 2;
+	const float more = std::hypot((across - down) / 2, both);
+	const float angle = std::atan2(2 * both, across - down) / 2;
+	constexpr float pixel = 1.0f / 12; // it is a square, not a point
+	lie.along = { std::cos(angle), std::sin(angle) };
+	lie.reach = std::sqrt(half + more);
+	lie.stretch = (half + more + pixel) / (half - more + pixel);
+	return lie;
+}
+
+// Where what is drawn of the two meets: the middle of what is in both, or else of what
+// of the one is beside the other.
+inline std::optional&lt;sf::Vector2f&gt; meetingPoint(const Thing&amp; one, const Thing&amp; other)
+{
+	const float left = std::floor(std::max(one.position.x, other.position.x)) - 0.5f;
+	const float top = std::floor(std::max(one.position.y, other.position.y)) - 0.5f;
+	const float right = std::ceil(std::min(one.position.x + one.size.x, other.position.x + other.size.x)) + 1;
+	const float bottom = std::ceil(std::min(one.position.y + one.size.y, other.position.y + other.size.y)) + 1;
+	sf::Vector2f both;
+	sf::Vector2f beside;
+	float bothCount = 0;
+	float besideCount = 0;
+	for (sf::Vector2f at{ left, top }; at.y &lt; bottom; at.y += 1)
+	{
+		for (at.x = left; at.x &lt; right; at.x += 1)
+		{
+			if (!solidAt(one, at)) { continue; }
+			if (solidAt(other, at)) { both += at; bothCount += 1; }
+			else if (solidAt(other, at + sf::Vector2f{ 1, 0 }) || solidAt(other, at - sf::Vector2f{ 1, 0 })
+				|| solidAt(other, at + sf::Vector2f{ 0, 1 }) || solidAt(other, at - sf::Vector2f{ 0, 1 })) { beside += at; besideCount += 1; }
+		}
+	}
+	if (bothCount > 0) { return both / bothCount; }
+	if (besideCount > 0) { return beside / besideCount; }
+	return std::nullopt;
+}
+<xsl:if test="//knock">
+// How far the one has to go that way for what is drawn of the two not to overlap.
+inline float howDeep(const Thing&amp; one, const Thing&amp; other, sf::Vector2f way)
+{
+	const Box allOfOne{ {}, one.size };
+	const Box allOfOther{ {}, other.size };
+	const auto clear = [&amp;](float far)
+	{
+		const sf::Vector2f off = one.position + way * far - other.position;
+		for (const Box&amp; part : solidOf(one, allOfOne))
+		{
+			for (const Box&amp; its : solidOf(other, allOfOther))
+			{
+				const sf::Vector2f at = off + part.position - its.position;
+				constexpr float hair = 0.001f;
+				if (at.x &lt; its.size.x - hair &amp;&amp; at.y &lt; its.size.y - hair &amp;&amp; at.x + part.size.x > hair &amp;&amp; at.y + part.size.y > hair) { return false; }
+			}
+		}
+		return true;
+	};
+	float far = 0;
+	while (!clear(far) &amp;&amp; far &lt; one.size.x + one.size.y) { far += 0.5f; }
+	float near = std::max(0.0f, far - 0.5f);
+	for (int i = 0; i &lt; 6 &amp;&amp; far > 0; ++i)
+	{
+		const float middle = (near + far) / 2;
+		if (clear(middle)) { far = middle; }
+		else { near = middle; }
+	}
+	return far;
+}
+</xsl:if>
+// Of two that meet where they are drawn: straight out of a line or a side drawn
+// there, of whichever lies straighter; where neither does, a corner or a tip, from
+// the middle of the other there to that of the thing.
+inline Way drawnWay(const Thing&amp; thing, const Thing&amp; other, Side side)
+{
+	sf::Vector2f out;
+	if (const auto point = meetingPoint(thing, other))
+	{
+		const Lie its = lieRound(thing, *point);
+		const Lie others = lieRound(other, *point);
+		const Lie&amp; straighter = others.stretch >= its.stretch ? others : its;
+		const sf::Vector2f apart = its.middle - others.middle;
+		const bool straight = straighter.stretch >= 1.5f &amp;&amp; straighter.count >= 3
+			&amp;&amp; std::abs(along(*point - straighter.middle, straighter.along)) &lt; straighter.reach / 2;
+		out = straight ? sf::Vector2f{ -straighter.along.y, straighter.along.x } : apart;
+		if (along(out, apart) &lt; 0) { out = -out; }
+		if (along(out, apart) &lt; 0.0001f) { out = {}; }
+	}
+	if (out == sf::Vector2f{})
+	{
+		switch (side)
+		{
+		case Side::Left: out = { 1, 0 }; break;
+		case Side::Right: out = { -1, 0 }; break;
+		case Side::Top: out = { 0, 1 }; break;
+		case Side::Bottom: out = { 0, -1 }; break;
+		}
+	}
+	out /= std::hypot(out.x, out.y);
+	return { out, <xsl:choose><xsl:when test="//knock">howDeep(thing, other, out)</xsl:when><xsl:otherwise>0</xsl:otherwise></xsl:choose> };
+}
 </xsl:template>
 </xsl:stylesheet>

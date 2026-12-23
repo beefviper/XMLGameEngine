@@ -37,6 +37,14 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- <condition on="start"> of nothing: once, as its state begins -->
+  <xsl:variable name="begun" select="$states/conditions[condition[@on = 'start'][not(@object or @class)]]" />
+  <xsl:template match="condition/@on" mode="knows" />
+  <xsl:template match="condition[@on]" mode="knows" priority="2">
+    <xsl:if test="@on != 'start' or @object or @class or @variable or @sprite or any or condition or not(count(.. | $begun) = count($begun))">of when a test starts or stops holding</xsl:if>
+  </xsl:template>
+  <xsl:template name="new-name"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' new')" /></xsl:call-template></xsl:template>
+
   <!-- those that do something to each it holds for, or to the others of them -->
   <xsl:variable name="picking" select="$states/conditions//condition[*[not(self::condition)][@who = 'self' or @who = 'others' or @as = 'self' or .//self or .//others]]" />
 
@@ -60,6 +68,7 @@
       <xsl:if test="$number"><xsl:apply-templates select="$number" mode="value" /></xsl:if>
     </xsl:variable>
     <xsl:choose>
+      <xsl:when test="@on"><xsl:for-each select="ancestor::state"><xsl:call-template name="new-name" /></xsl:for-each></xsl:when>
       <xsl:when test="remaining"><xsl:call-template name="remaining" /></xsl:when>
       <xsl:when test="@distance">
         <!-- distance(lamb, shepherd) &lt; calling -->
@@ -227,7 +236,8 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="*" mode="refusable" />
+  <xsl:template match="@* | *" mode="refusable" />
+  <xsl:template match="condition/@on" mode="statement"><xsl:for-each select="ancestor::state"><xsl:call-template name="new-name" /></xsl:for-each> = false;</xsl:template>
 
   <!-- One that is about each it holds for: what is done to the others of them, to
        itself, and then once. -->
@@ -314,7 +324,7 @@ auto which(Things&amp; things, Test test)
           <xsl:otherwise>
             <xsl:call-template name="when">
               <xsl:with-param name="test" select="string($test)" />
-              <xsl:with-param name="commands" select="*[not(self::any or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining)]" />
+              <xsl:with-param name="commands" select="@on | *[not(self::any or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining)]" />
               <xsl:with-param name="word" select="string($word)" />
             </xsl:call-template>
           </xsl:otherwise>
