@@ -96,7 +96,6 @@ namespace xge
 			xc::InputSource* resolveEntity(xc::XMLResourceIdentifier* resource) override;
 
 			std::string gameFile;
-			std::string packedSchema;   // a schema read from a package, held while Xerces reads it
 		};
 
 		std::unique_ptr<XercesLineParser> domParser;

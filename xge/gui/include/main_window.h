@@ -72,6 +72,7 @@ namespace xge
 		void savePicture();
 		void saveState();
 		void generateProgram();
+		void unpackGame();
 
 		// The controls in this window, and the game in a window of its own.
 		void enterTwoWindows();

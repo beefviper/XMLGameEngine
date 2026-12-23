@@ -71,6 +71,13 @@ namespace xge
 
 			bool has(const std::string& name) const { return files.count(name) > 0; }
 
+			std::vector<std::string> names() const
+			{
+				std::vector<std::string> all;
+				for (const auto& [name, index] : files) { all.push_back(name); }
+				return all;
+			}
+
 			std::optional<std::string> read(const std::string& name)
 			{
 				const auto found = files.find(name);
@@ -186,6 +193,11 @@ namespace xge
 		std::error_code error;
 		if (!isPackage(file) || !std::filesystem::is_regular_file(file, error)) { return file; }
 		return file + "/" + openPackage(file)->gameName();
+	}
+
+	std::vector<std::string> filesIn(const std::filesystem::path& package)
+	{
+		return openPackage(package)->names();
 	}
 
 	std::string assetFor(const std::string& gameFile, const std::string& written)

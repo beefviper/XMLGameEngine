@@ -12,6 +12,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <fstream>
 #include <map>
 #include <optional>
 #include <set>
@@ -25,6 +26,7 @@ namespace xge
 		namespace fs = std::filesystem;
 
 		constexpr const char* kSchemaAttribute = "xsi:noNamespaceSchemaLocation";
+		constexpr const char* kSchema = "xgedef.xsd";
 
 		std::string lowerCase(std::string text)
 		{
@@ -59,6 +61,15 @@ namespace xge
 				if (part != ".." && !part.empty()) { parts.names.push_back(part.string()); }
 			}
 			return parts;
+		}
+
+		// Whether a name in a package, joined to a folder, is a file in that
+		// folder on any system: no drive, no root, nothing that climbs out.
+		bool staysInside(const std::string& name)
+		{
+			if (name.empty() || name.front() == '/' || name.find_first_of(":\\") != std::string::npos) { return false; }
+			const fs::path path(name);
+			return std::none_of(path.begin(), path.end(), [](const fs::path& part) { return part == ".." || part == "."; });
 		}
 
 		// The elements of a game that name a file: a <font>, and a <path>
@@ -154,6 +165,41 @@ namespace xge
 				if (const auto bytes = wholeFile(licence)) { contents.add((fs::path(packedFont).parent_path() / licence.filename()).generic_string(), *bytes); }
 			}
 		}
+	}
+
+	std::string unpackGame(const fs::path& package)
+	{
+		const std::string game = fs::path(gameFileIn(package.string())).filename().string();
+		const std::vector<std::string> names = filesIn(package);
+		for (const std::string& name : names)
+		{
+			if (!staysInside(name)) { throw std::runtime_error(package.string() + " holds a file named " + name + ", which would not stay in its folder"); }
+		}
+
+		const auto fail = [](const fs::path& file) { return std::runtime_error("could not write " + file.string()); };
+		fs::path folder = package.parent_path() / package.stem();
+		std::error_code error;
+		for (int number = 2; fs::exists(folder, error); ++number) { folder = package.parent_path() / (package.stem().string() + std::to_string(number)); }
+		if (!fs::create_directory(folder, error)) { throw fail(folder); }
+		try
+		{
+			for (const std::string& name : names)
+			{
+				const std::string bytes = wholeFile(package / name).value_or(std::string{});
+				const fs::path file = folder / name;
+				fs::create_directories(file.parent_path(), error);
+				std::ofstream out(file, std::ios::binary);
+				out.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+				out.close();
+				if (!out) { throw fail(file); }
+			}
+		}
+		catch (...)
+		{
+			fs::remove_all(folder, error);
+			throw;
+		}
+		return (folder / game).string();
 	}
 
 	std::vector<std::string> packedNames(const std::vector<std::string>& written)
@@ -259,14 +305,9 @@ namespace xge
 			if (packed[path] != path && !xml.setText(*element, packed[path])) { throw std::runtime_error(shown + ": could not write " + packed[path] + " for " + path); }
 		}
 
-		if (const std::string schema = attributeOf(xml.node(xml.root()), kSchemaAttribute); !schema.empty())
-		{
-			if (const auto bytes = wholeFile(findSchema(gameFile, schema)))
-			{
-				const std::string name = contents.add(fs::path(schema).filename().string(), *bytes);
-				if (name != schema && !xml.setAttribute(xml.root(), kSchemaAttribute, name)) { throw std::runtime_error(shown + ": could not write " + name + " as its schema"); }
-			}
-		}
+		// The schema is the engine's, not the game's: named, not packed.
+		const std::string schema = attributeOf(xml.node(xml.root()), kSchemaAttribute);
+		if (!schema.empty() && schema != kSchema && !xml.setAttribute(xml.root(), kSchemaAttribute, kSchema)) { throw std::runtime_error(shown + ": could not write " + kSchema + " as its schema"); }
 
 		const fs::path beside = fs::path(gameFile).parent_path();
 		for (const fs::path& readme : { beside / (fs::path(gameFile).stem().string() + ".txt"), beside / "readme.txt" })

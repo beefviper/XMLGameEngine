@@ -35,7 +35,7 @@
 
 - The File menu does what `xgecli`'s options do, by the same code, not a copy: `Engine::record`/`recorded` and `withDemo` for a demo, `readDemo` and `Engine::replay` to play one, `fixRandomSeed` for a seed, `PictureWindow` and `writePng` for a picture, `beginDump` and `Game::describe` for a state, and `generate.cpp`, built into both programs, for a program.
 - A demo is written into the file on disk, and the watcher reloads it, so a recording is refused while File holds edits not saved: the two would be mixed or one lost.
-- A packed game is shown and played, not edited: an edit would have to write the zip again, and what somebody was given is better unzipped first.
+- A packed game is shown and played, not edited: an edit would have to write the zip again, and what somebody was given stays as it was. One button unpacks it beside itself and opens that.
 - A picture is drawn again into a `PictureWindow` rather than read back from the window, so every library gives the same picture; drawing marks each object's picture as made, so those marks are put back for the game's own window.
 
 ## Options and settings

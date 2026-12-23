@@ -19,7 +19,7 @@ namespace xge
 	// What is in a package is named by a path through it, as if the package
 	// were a folder: "games/volley.xge/assets/images/paddle.jpg". wholeFile
 	// reads such a path as it reads any other, and it is what reads a game,
-	// its schema, its pictures, sounds and fonts, so a packed game is played
+	// its pictures, sounds and fonts, so a packed game is played
 	// from the zip with nothing unpacked to disk.
 
 	// Whether a name ends in .xge, in any case of letters.
@@ -39,6 +39,9 @@ namespace xge
 	// .xml at its top; any other file as given. Throws std::runtime_error for a
 	// package with no game or several.
 	std::string gameFileIn(const std::string& file);
+
+	// The name in a package of each file it holds, in order.
+	std::vector<std::string> filesIn(const std::filesystem::path& package);
 
 	// Where a file is that the game names: beside the game when it is there
 	// (a game in a folder of its own, with its own assets/), else as written,

@@ -100,8 +100,9 @@ xgecli volley.xge                  # plays it; so does xgegui
 |---|---|
 | `volley.xml` | the game, at the top; there is only one |
 | `assets/` | every file the game names, a font's licence with it, and the engine's own font when a text names none |
-| `xgedef.xsd` | the schema, for an editor once it is unzipped |
 | `readme.txt` | the `volley.txt` beside the game, or a `readme.txt` there, if there is one |
+
+**The schema** stays out: it is the engine's. The packed game names plain `xgedef.xsd`, and is checked against the one in the games folder.
 
 **Paths.** All files go under `assets/`, in the folders they were in. Where that makes another path, only the packed copy of the game is changed, and `--pack` prints each one.
 
@@ -118,7 +119,7 @@ xgecli volley.xge                  # plays it; so does xgegui
 
 **Playing.** A package is read from the zip; nothing is unpacked to disk. It uses only what is in it, and one naming anything else does not load. High scores go in `saves/` as any game's do, by the game's file name. `--check`, `--frames` and the rest of playing work on one; `--record`, `--make-demo` and `--generate` do not.
 
-**Unpacking.** Any zip program. The folder is a game that plays, can be edited, and can be packed again. One made by hand plays too: zip what is in the game's folder, not the folder itself.
+**Unpacking.** Any zip program, or Unpack and Edit in `xgegui`. The folder is a game that plays, can be edited, and can be packed again; an XML editor needs `xgedef.xsd` put beside it for its hints. One made by hand plays too: zip what is in the game's folder, not the folder itself.
 
 Every shipped game is packed by the tests (`xgetest "[packages]"`, part of `ctest`) into `output/<config>/packages/`. Design: [packages](../designs/55-packages.md).
 
@@ -132,7 +133,7 @@ The Qt 6 application, built only when Qt is found.
 - **Help** opens the project's pages on GitHub in the browser: Home Page, Guide, Reference, The Games, Plan, and Report a Problem (its issues). **About XMLGameEngine** shows the repository, the licence, how the program was built (Debug or Release, compiler, C++ version) and every library and font it is made with, each with its version and a link to its home; **Copy Versions** puts the list on the clipboard for a problem report. The engine's part of the list is `libraries()` (`engine/libraries.h`), read from each library's own headers, so it names only the backends built.
 - While it plays, a line under the frame rate says where a frame's time goes, averaged over each half second: **step** (the game's `input()` and `update()`), **draw** (`render()`), and **paint** (Qt putting the picture on the screen, the Qt renderer's only).
 - A game that will not load is shown as a message, and the program carries on.
-- A [packed game](#packed-games) opens as any other does. File shows its XML but does not edit it, and Record Demo is off, as nothing is written into a package.
+- A [packed game](#packed-games) opens as any other does. File shows its XML but does not edit it; **Unpack and Edit** under it writes the package's files into a folder of its name beside it (`volley/`, or `volley2/` when there is one: nothing is written over) and opens the game there. Record Demo is off, as nothing is written into a package.
 - The game is drawn as large as fits, keeping its proportions. A bar under it shows the defined size, its scale and the percent shown, with smaller, 100% and bigger buttons.
 - One window or two: the game can have its own window, opened by the chosen library.
 

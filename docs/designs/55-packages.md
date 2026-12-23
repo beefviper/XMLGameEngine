@@ -11,7 +11,7 @@
 
 - **A `.xge` is a plain zip,** so any zip program opens one, and one made by hand plays. The game's `.xml` is at the top, everything it names is under `assets/`. Rejected: a format of our own, and a list of contents inside (the game already names its files).
 - **The one `.xml` at the top is the game.** Its name is kept, not made `game.xml`, so an unzipped package is a game like any other.
-- **The schema goes in,** since the game names it and an editor needs it once unzipped. The engine still checks a packed game against its own schema: the one inside could have been loosened by whoever made the package. The one inside is used only where there is no games folder.
+- **The schema stays out** (the author's rule): it belongs to the engine, which always has its own. The packed game names plain `xgedef.xsd`. A copy inside could be out of date, or loosened by whoever made the package.
 - **The engine's own font goes in** when a text names no font, so the game looks the same with any engine. A game whose folder or package holds `assets/fonts/tuffy.ttf` uses that one.
 
 ## Packing
@@ -24,7 +24,7 @@
 
 ## Reading
 
-- **A path goes through the package as through a folder:** `volley.xge/assets/images/paddle.jpg`. `wholeFile` (`engine/package.cpp`) reads such a path or an ordinary one, and pictures, sounds, fonts, the XML libraries and the schema all read through it.
+- **A path goes through the package as through a folder:** `volley.xge/assets/images/paddle.jpg`. `wholeFile` (`engine/package.cpp`) reads such a path or an ordinary one, and pictures, sounds, fonts, and the XML libraries all read through it.
   - Rejected: unpacking to a temporary folder (files left behind, and a stranger's names written to disk), and a "current package" for the whole program (a computer player reads the game again on a thread of its own, and `xgegui` loads one game after another).
 - **The game's names are made whole as it is read.** `FoundAssets` (`load/file.cpp`) gives each `<path>` and `<font>` as where it was found, so the reader and all after it know nothing of packages. A game in a folder of its own is found the same way: beside the game first, then the games folder.
 - Files are unzipped when asked for and not kept; the package's zipped bytes are, for the last one read.

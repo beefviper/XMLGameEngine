@@ -25,6 +25,7 @@
 #include <QMessageBox>
 #include <QPixmap>
 #include <QPlainTextEdit>
+#include <QPushButton>
 #include <QSaveFile>
 #include <QScrollBar>
 #include <QSet>
@@ -243,11 +244,14 @@ namespace xge
 	FileTree::FileTree(QWidget* parent) :
 		QWidget(parent),
 		message(new QLabel(this)),
+		unpackButton(new QPushButton(tr("&Unpack and Edit"), this)),
 		tree(new QTreeWidget(this))
 	{
 		message->setWordWrap(true);
 		message->setTextInteractionFlags(Qt::TextSelectableByMouse);
 		message->hide();
+		unpackButton->hide();
+		connect(unpackButton, &QPushButton::clicked, this, &FileTree::unpackAsked);
 
 		tree->setColumnCount(2);
 		tree->setHeaderLabels({ tr("Element"), tr("Value") });
@@ -300,6 +304,7 @@ namespace xge
 		// Below the tree, so the rows do not move when it shows.
 		layout->addWidget(tree, 1);
 		layout->addWidget(message);
+		layout->addWidget(unpackButton);
 	}
 
 	void FileTree::close()
@@ -311,6 +316,7 @@ namespace xge
 		history.clear();
 		at = savedAt = 0;
 		message->hide();
+		unpackButton->hide();
 		emit stateChanged();
 	}
 
@@ -325,7 +331,7 @@ namespace xge
 	void FileTree::showPackedNote()
 	{
 		message->setStyleSheet(QString());
-		message->setText(tr("A packed game is shown, not edited. To change it, unzip it and open the .xml in it."));
+		message->setText(tr("A packed game has to be unpacked before it can be edited. That makes a folder of its files beside it."));
 		message->show();
 	}
 
@@ -370,6 +376,7 @@ namespace xge
 			showProblem(tr("Cannot read %1").arg(file));
 			return;
 		}
+		unpackButton->setVisible(packed);
 		if (packed) { showPackedNote(); }
 		if (!written.read(*read))
 		{

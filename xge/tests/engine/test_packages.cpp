@@ -134,7 +134,7 @@ TEST_CASE("a game with files outside its folder packs into one that has them all
 
 	CHECK(bytesOf(game) == written);
 	CHECK(report.files == std::vector<std::string>{ "tiny.xml", "assets/enemies/boss.png", "assets/enemies/boss2.png", "assets/shared/art/enemies/boss.jpg",
-		"assets/shared/fonts/pixel-licence.txt", "assets/shared/fonts/pixel.ttf", "readme.txt", "xgedef.xsd" });
+		"assets/shared/fonts/pixel-licence.txt", "assets/shared/fonts/pixel.ttf", "readme.txt" });
 	CHECK(report.moved.size() == 3);
 	CHECK(bytesOf(package + "/assets/enemies/boss.png") == cards);
 	CHECK(bytesOf(package + "/assets/enemies/boss2.png") == paddle);
@@ -159,8 +159,9 @@ TEST_CASE("a game with files outside its folder packs into one that has them all
 	}
 
 	// Packed again it is the same file; unzipped it is a game in a folder.
-	const fs::path unzipped = folder.root / "unzipped";
-	for (const std::string& file : report.files) { folder.write("unzipped/" + file, bytesOf(package + "/" + file)); }
+	const fs::path unzipped = folder.root / "out" / "tiny";
+	CHECK(unpackGame(package) == (unzipped / "tiny.xml").string());
+	for (const std::string& file : report.files) { CHECK((bytesOf((unzipped / file).string()) == bytesOf(package + "/" + file))); }
 	std::ostringstream out;
 	CHECK(checkGames({ (unzipped / "tiny.xml").string() }, XmlDocumentFactory::defaultBackend(), out) == 0);
 	packGame((unzipped / "tiny.xml").string(), unzipped / "again.xge");
@@ -212,6 +213,31 @@ TEST_CASE("a package names nothing outside itself", "[packages]")
 	writePackage(package, { { "bad.xml", gameShowing({ "assets/a.svg" }) }, { "assets/a.svg", "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"4\" height=\"4\"><image href=\"" + outside + "\"/></svg>" } });
 	std::ostringstream out;
 	CHECK(checkGames({ package }, XmlDocumentFactory::defaultBackend(), out) == 1);
+}
+
+TEST_CASE("unpacking writes over nothing, and only in its own folder", "[packages]")
+{
+	const Folder folder;
+	const fs::path package = folder.root / "tiny.xge";
+	writePackage(package, { { "tiny.xml", gameShowing({}) }, { "assets/a.txt", "a" } });
+	folder.write("tiny/tiny.xml", "worked on");
+	CHECK(unpackGame(package) == (folder.root / "tiny2" / "tiny.xml").string());
+	CHECK(bytesOf((folder.root / "tiny2/assets/a.txt").string()) == "a");
+	CHECK(bytesOf((folder.root / "tiny/tiny.xml").string()) == "worked on");
+
+	for (const std::string name : { "../out.txt", "assets/../../out.txt", "/tmp/out.txt", "C:/out.txt", "..\\out.txt" })
+	{
+		INFO(name);
+		std::string written = name;
+		std::replace(written.begin(), written.end(), '/', '#');
+		writePackage(package, { { "tiny.xml", gameShowing({}) }, { written, "out" } });
+		// The zip library refuses some such names itself, so they are put in after.
+		std::string bytes = bytesOf(package.string());
+		for (std::size_t at = bytes.find(written); at != std::string::npos; at = bytes.find(written, at + 1)) { bytes.replace(at, name.size(), name); }
+		folder.write("tiny.xge", bytes);
+		CHECK_THROWS_WITH(unpackGame(package), ContainsSubstring("would not stay in its folder"));
+		CHECK_FALSE(fs::exists(folder.root / "tiny3"));
+	}
 }
 
 TEST_CASE("a file that is no package says so", "[packages]")
