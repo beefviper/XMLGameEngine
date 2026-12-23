@@ -32,7 +32,8 @@ One `<game>` root, its children in this order (the schema enforces it):
 
 - **Where an object is written says how long it lasts,** and the deeper it is written, the shorter: the top-level `<objects>` never (they are [pieces](objects.md#pieces-and-from), taken below or only spawned), `<states>`' own `<objects>` for the whole game, a [state](states.md#states)'s while it is current, a [scene](states.md#scenes)'s while that scene is current. An object is only a definition; where it stands says whether, and for how long, it is in play.
 - **Numbers are a second:** speeds are pixels a second, pulls pixels a second each second, turns degrees a second, held counts added each second, and `<drag>` and `<grip>` half-lives in seconds ([units](../designs/29-time.md#units)).
-- A game with no `xsi:noNamespaceSchemaLocation` is checked against the engine's own: the `xgedef.xsd` beside it or in the nearest folder above it, else the one in the working folder (the games folder). The schema checks shape and where each command may go; the loader checks names and meaning once everything is read.
+- A game with no `xsi:noNamespaceSchemaLocation` is checked against the engine's own: the `xgedef.xsd` beside it or in the nearest folder above it, else the one in the working folder (the games folder), which is also where a game that names `xgedef.xsd` finds it when it is nowhere nearer. The schema checks shape and where each command may go; the loader checks names and meaning once everything is read.
+- **A file a game names** (a `<path>`, a `<font>`) is looked for beside the game, then in the games folder. A game and its files can be [packed](programs.md#packed-games) into one `.xge`.
 - **A load error says where:** the path to the tag, then the line of the file it is on: `object 'duckling' > <sprite> > <polygon>: unknown <corner>; ... (line 8)`. A misspelt name found once everything is read gives the line of what holds it (the rule, condition, object or state; for a command in an action, its object). A member of a group gives its group's line.
 
 ## The format's one rule
@@ -274,7 +275,7 @@ A style is a named look taken by `<text style="...">` or `<bitmap style="...">`.
 | `<size>` | text | a value, worked out with the game's names |
 | `<scale>` | bitmap | pixels per character |
 | `<color>`, `<color char="x">` | text takes the plain one; a bitmap all | colours |
-| `<font>` | text | a font file under the games folder. Default `assets/fonts/tuffy.ttf`; `assets/fonts/pressstart2p.ttf` is 8 by 8 at size 8 (use multiples of 8), under the SIL OFL in `pressstart2p-ofl.txt` |
+| `<font>` | text | a font file, looked for beside the game, then in the games folder. Default `assets/fonts/tuffy.ttf`; `assets/fonts/pressstart2p.ttf` is 8 by 8 at size 8 (use multiples of 8), under the SIL OFL in `pressstart2p-ofl.txt` |
 
 A `style=` naming no style, or a text left with no size, stops the load. The games name styles by role: `banner`, `prompt`, `help`, `keys`, `hud`.
 

@@ -6,9 +6,11 @@
 #include "xml/xerces.h"
 
 #include "engine/folder.h"
+#include "engine/package.h"
 
 #include <xercesc/dom/DOMException.hpp>
 #include <xercesc/framework/LocalFileInputSource.hpp>
+#include <xercesc/framework/MemBufInputSource.hpp>
 #include <xercesc/internal/XMLScanner.hpp>
 #include <xercesc/sax/Locator.hpp>
 #include <xercesc/sax/SAXException.hpp>
@@ -19,6 +21,7 @@
 
 #include <filesystem>
 #include <iostream>
+#include <optional>
 
 namespace xge
 {
@@ -62,6 +65,14 @@ namespace xge
 		private:
 			XMLCh* data;
 		};
+
+		const std::string nothing;
+
+		// Bytes held elsewhere, for as long as Xerces reads them.
+		xc::InputSource* fromMemory(const std::string& bytes, const std::string& name)
+		{
+			return new xc::MemBufInputSource(reinterpret_cast<const XMLByte*>(bytes.data()), bytes.size(), name.c_str());
+		}
 	}
 
 	XercesXmlNode::XercesXmlNode(const xc::DOMElement* domElement, const XercesLines* parsedLines) noexcept :
@@ -167,14 +178,18 @@ namespace xge
 
 	xc::InputSource* XercesXmlDocument::SchemaResolver::resolveEntity(xc::XMLResourceIdentifier* resource)
 	{
-		if (!resource || resource->getResourceIdentifierType() != xc::XMLResourceIdentifier::SchemaGrammar || !resource->getSystemId())
-		{
-			return nullptr;
-		}
+		const bool isSchema = resource && resource->getResourceIdentifierType() == xc::XMLResourceIdentifier::SchemaGrammar && resource->getSystemId();
+		// Nothing outside a package is read for a file in it.
+		if (!isSchema) { return isInPackage(gameFile) ? fromMemory(nothing, "nothing") : nullptr; }
 
 		const std::string named = xmlChToStr(resource->getSystemId());
 		const std::filesystem::path found = findSchema(gameFile, named);
-		if (found == std::filesystem::path(gameFile).parent_path() / named)
+		if (isInPackage(found))
+		{
+			packedSchema = wholeFile(found).value_or(std::string{});
+			return fromMemory(packedSchema, found.string());
+		}
+		if (!isInPackage(gameFile) && found == std::filesystem::path(gameFile).parent_path() / named)
 		{
 			return nullptr;
 		}
@@ -228,7 +243,18 @@ namespace xge
 
 		try
 		{
-			domParser->parse(filename.c_str());
+			if (isInPackage(filename))
+			{
+				const std::optional<std::string> text = wholeFile(filename);
+				if (!text)
+				{
+					errorMessage = "Failed to open file: " + filename;
+					return false;
+				}
+				const std::unique_ptr<xc::InputSource> source(fromMemory(*text, filename));
+				domParser->parse(*source);
+			}
+			else { domParser->parse(filename.c_str()); }
 		}
 		// parse() throws for what the error handler never sees, such as a
 		// file that cannot be read; the same three catches as Xerces's own

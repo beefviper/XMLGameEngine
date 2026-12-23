@@ -5,6 +5,8 @@
 
 #include "picture/svg.h"
 
+#include "engine/package.h"
+
 #include <lunasvg.h>
 
 #include <algorithm>
@@ -14,6 +16,7 @@
 #include <cstdint>
 #include <cstring>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 
@@ -31,14 +34,28 @@ namespace xge
 				return std::isalnum(c) != 0 || c == '_' || c == '-' || c == '.' || c == ':';
 			});
 		}
+
+		std::unique_ptr<lunasvg::Document> openSvg(const std::string& path)
+		{
+			const std::optional<std::string> drawing = wholeFile(path);
+			if (drawing && isInPackage(path))
+			{
+				if (const std::string outside = fileNamedInSvg(*drawing); !outside.empty())
+				{
+					throw std::runtime_error("the svg file " + path + " names the picture " + outside + "; in a package a drawing holds its pictures itself");
+				}
+			}
+			std::unique_ptr<lunasvg::Document> document = drawing ? lunasvg::Document::loadFromData(*drawing) : nullptr;
+			if (!document) { throw std::runtime_error("could not read the svg file " + path + " (missing, or not an SVG)"); }
+			return document;
+		}
 	}
 
 	Bitmap rasterizeSvg(const std::string& path, const SvgRegion& region, float scale, const std::vector<std::string>& hide)
 	{
 		if (!(scale > 0.0f)) { throw std::invalid_argument("an svg's <scale> is " + std::to_string(scale) + "; expected a number above 0"); }
 
-		const std::unique_ptr<lunasvg::Document> document = lunasvg::Document::loadFromFile(path);
-		if (!document) { throw std::runtime_error("could not read the svg file " + path + " (missing, or not an SVG)"); }
+		const std::unique_ptr<lunasvg::Document> document = openSvg(path);
 
 		std::string style;
 		for (const std::string& id : hide)
@@ -96,8 +113,7 @@ namespace xge
 
 	SvgRegion svgSize(const std::string& path)
 	{
-		const std::unique_ptr<lunasvg::Document> document = lunasvg::Document::loadFromFile(path);
-		if (!document) { throw std::runtime_error("could not read the svg file " + path + " (missing, or not an SVG)"); }
+		const std::unique_ptr<lunasvg::Document> document = openSvg(path);
 		return { 0.0f, 0.0f, document->width(), document->height() };
 	}
 }

@@ -5,6 +5,8 @@
 
 #include "picture/font.h"
 
+#include "engine/package.h"
+
 #include <plutovg.h>
 
 #include <algorithm>
@@ -17,6 +19,8 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
+#include <utility>
 #include <vector>
 
 namespace xge
@@ -266,7 +270,15 @@ namespace xge
 		{
 			const auto found = faces.find(file);
 			if (found != faces.end()) { return found->second.get(); }
-			plutovg_font_face_t* face = plutovg_font_face_load_from_file(file.c_str(), 0);
+			// The face reads its glyphs from the file's bytes as it needs them,
+			// so it keeps them.
+			plutovg_font_face_t* face = nullptr;
+			if (std::optional<std::string> read = wholeFile(file))
+			{
+				auto* bytes = new std::string(std::move(*read));
+				face = plutovg_font_face_load_from_data(bytes->data(), static_cast<unsigned int>(bytes->size()), 0,
+					[](void* kept) { delete static_cast<std::string*>(kept); }, bytes);
+			}
 			if (face == nullptr)
 			{
 				std::cerr << "error: failed to load font: " << file << " - drawing text with the built-in 8x8 font instead" << std::endl;

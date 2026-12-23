@@ -7,6 +7,8 @@
 #include "generate.h"
 #include "engine/engine.h"
 #include "engine/folder.h"
+#include "engine/package.h"
+#include "load/pack.h"
 #include "game/game.h"
 #include "game/random.h"
 #include "load/xml.h"
@@ -154,7 +156,7 @@ namespace xge
 		// Which option an argument is, and the value stuck to it if any.
 		struct OptionMatch
 		{
-			char key = 0; // 'g', 'w', 'x', 'a', 'G' (--generate), 'o', 'r' (--record) or 'h'
+			char key = 0; // 'g', 'w', 'x', 'a', 'G' (--generate), 'o', 'r' (--record), 'P' (--pack) or 'h'
 			std::optional<std::string> attachedValue;
 		};
 
@@ -171,6 +173,7 @@ namespace xge
 			if (arg == "--make-demo") return 'm';
 			if (arg == "--computer") return 'C';
 			if (arg == "--check")  return 'c';
+			if (arg == "--pack")   return 'P';
 			if (arg == "--frames") return 'f';
 			if (arg == "--framerate") return 'F';
 			if (arg == "--step")   return 'S';
@@ -185,7 +188,7 @@ namespace xge
 
 		bool takesValue(char key)
 		{
-			return key != 'h' && key != 'r' && key != 'c' && key != 'm' && key != 'C';
+			return key != 'h' && key != 'r' && key != 'P' && key != 'c' && key != 'm' && key != 'C';
 		}
 
 		std::string optionName(char key)
@@ -223,7 +226,7 @@ namespace xge
 		bool haveOutput = false;
 		bool haveFrames = false;
 
-		// Several only for --check, which may come after them: worked out at the end.
+		// Several only for --check and its like, which may come after them: worked out at the end.
 		auto setGame = [&](const std::string& game)
 		{
 			if (!haveGame) { options.game = game; }
@@ -410,6 +413,15 @@ namespace xge
 				options.check = true;
 				continue;
 			}
+			if (match.key == 'P')
+			{
+				if (options.pack)
+				{
+					throw CliError("--pack was given more than once");
+				}
+				options.pack = true;
+				continue;
+			}
 			if (match.key == 'C')
 			{
 				if (options.computer)
@@ -463,9 +475,24 @@ namespace xge
 			setOption(match.key, value);
 		}
 
-		if (options.games.size() > 1 && !options.check && !options.makeDemo)
+		if (options.games.size() > 1 && !options.check && !options.makeDemo && !options.pack)
 		{
-			throw CliError("more than one game given ('" + options.games[0] + "' and '" + options.games[1] + "'); only --check and --make-demo take several");
+			throw CliError("more than one game given ('" + options.games[0] + "' and '" + options.games[1] + "'); only --check, --make-demo and --pack take several");
+		}
+		if (options.pack)
+		{
+			if (options.games.empty()) { throw CliError("--pack needs the game to pack: xgecli volley --pack"); }
+			if (options.check || options.record || options.makeDemo || options.computer || haveGenerate || haveFrames || haveWindow || haveAudio || options.seed || !options.keys.empty())
+			{
+				throw CliError("--pack writes the games into packages and plays nothing: it goes with no other option but -o and -x");
+			}
+		}
+		for (const std::string& game : options.games)
+		{
+			if (isPackage(game) && (options.record || options.makeDemo || haveGenerate || options.pack))
+			{
+				throw CliError(game + " is a package, which is only played or checked; unzip it to change it, write it out or pack it again");
+			}
 		}
 		if (options.computer && (options.check || haveGenerate || options.makeDemo))
 		{
@@ -479,9 +506,9 @@ namespace xge
 		{
 			throw CliError("--check only loads the games: it opens no window, plays no sound, and does not --record or --generate");
 		}
-		if (haveOutput && !haveGenerate)
+		if (haveOutput && !haveGenerate && !options.pack)
 		{
-			throw CliError("an output folder is only for --generate");
+			throw CliError("an output folder is only for --generate and --pack");
 		}
 		if (options.record && haveGenerate)
 		{
@@ -596,7 +623,8 @@ namespace xge
 		return
 			"usage: xgecli [game] [options]\n"
 			"\n"
-			"  game                 a game name (volley) or file (volley.xml, path/to/volley.xml);\n"
+			"  game                 a game name (volley) or file (volley.xml, path/to/volley.xml,\n"
+			"                       or a packed volley.xge);\n"
 			"                       looked for as given, then in the working directory,\n"
 			"                       then in games/descriptions/ (in the working directory,\n"
 			"                       next to the program, or one folder above it).\n"
@@ -609,7 +637,10 @@ namespace xge
 			"  -a, --audio <name>   sound library: " + namesOf(audioNames) + " (default " + AudioFactory::name(AudioFactory::defaultBackend()) + ")\n"
 			"  --generate <target>  write the game out as a program instead of playing it,\n"
 			"                       with a generator in games/generators/ (none yet)\n"
-			"  -o, --output <dir>   where --generate writes it (default <game>-<target>)\n"
+			"  --pack               pack the games given into a .xge file each, holding the\n"
+			"                       game and every picture, sound and font it uses\n"
+			"  -o, --output <dir>   where --generate writes it (default <game>-<target>), or\n"
+			"                       the folder --pack writes in (default the working one)\n"
 			"  --record             play, and write what was played into the game file as\n"
 			"                       its <demo> when the window closes (the attract mode)\n"
 			"  --make-demo          make the games' <demo>s (several, or none for every game\n"
@@ -652,26 +683,66 @@ namespace xge
 		return files;
 	}
 
+	namespace
+	{
+		// The game loaded as for play: what stopped it, or empty.
+		std::string problemLoading(const std::string& file, XmlBackend xml)
+		{
+			std::string problem = "it does not load";
+			try
+			{
+				Game game{ readGame(file, xml) };
+				Engine engine(game, WindowBackend::None, AudioBackend::None);
+				return {};
+			}
+			catch (const std::exception& error)
+			{
+				if (*error.what() != '\0') { problem = error.what(); }
+			}
+			catch (...)
+			{
+			}
+			return problem;
+		}
+	}
+
+	int packGames(const std::vector<std::string>& files, const std::filesystem::path& folder, XmlBackend xml, std::ostream& out)
+	{
+		int failed = 0;
+		for (const std::string& file : files)
+		{
+			const std::filesystem::path game(file);
+			const std::filesystem::path package = folder / game.filename().replace_extension(".xge");
+			std::string problem = problemLoading(file, xml);
+			if (problem.empty())
+			{
+				try
+				{
+					const PackReport report = packGame(file, package);
+					out << "packed " << package.string() << " (" << (report.bytes + 1023) / 1024 << " KB):\n";
+					for (const std::string& name : report.files) { out << "  " << name << '\n'; }
+					for (const auto& [written, packed] : report.moved) { out << "  (the packed game names " << packed << " for " << written << ")\n"; }
+				}
+				catch (const std::exception& error)
+				{
+					problem = error.what();
+				}
+			}
+			if (!problem.empty())
+			{
+				out << game.filename().string() << " was not packed: " << problem << '\n';
+				++failed;
+			}
+		}
+		return failed;
+	}
+
 	int checkGames(const std::vector<std::string>& files, XmlBackend xml, std::ostream& out)
 	{
 		int failed = 0;
 		for (const std::string& file : files)
 		{
-			std::string problem;
-			try
-			{
-				Game game{ readGame(file, xml) };
-				Engine engine(game, WindowBackend::None, AudioBackend::None);
-			}
-			catch (const std::exception& error)
-			{
-				problem = error.what();
-				if (problem.empty()) { problem = "it does not load"; }
-			}
-			catch (...)
-			{
-				problem = "it does not load";
-			}
+			const std::string problem = problemLoading(file, xml);
 			out << std::filesystem::path(file).filename().string() << ": " << (problem.empty() ? "ok" : problem) << '\n';
 			if (!problem.empty()) { ++failed; }
 		}

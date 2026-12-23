@@ -48,6 +48,8 @@ namespace xge
 		const std::string& text() const noexcept { return written.text(); }
 
 		// Whether the text differs from the file as last read or saved.
+		// Whether the file is a package: shown, and not to be edited.
+		bool isPacked() const noexcept { return packed; }
 		bool isUnsaved() const noexcept { return history.size() > 0 && at != savedAt; }
 		bool canUndo() const noexcept { return at > 0; }
 		bool canRedo() const noexcept { return at + 1 < history.size(); }
@@ -74,6 +76,7 @@ namespace xge
 		SchemaGuide guide;
 		bool guided = false;
 		QString openFile;
+		bool packed = false;
 
 		// Every text the file has had since it was read, and where in that
 		// list it is now and was last saved.
@@ -86,6 +89,7 @@ namespace xge
 		void addElement(QTreeWidgetItem* parent, std::size_t index, SchemaPlace place, bool listed);
 		void addComment(QTreeWidgetItem* parent, std::size_t index);
 		void showProblem(const QString& problem);
+		void showPackedNote();
 
 		// A row's new value written into the text: `row` says what the row
 		// is, `node` the node it edits, `attribute` the attribute if any.

@@ -138,7 +138,8 @@ macro(xge_dependency name)
 endmacro()
 
 # Only the libraries of the backends that are built (options.cmake) are found
-# or fetched: the engine itself needs lunasvg, and nothing else.
+# or fetched: the engine itself needs lunasvg, miniz and the two
+# sound decoders, and nothing else.
 xge_dependency(XercesC WHEN XGE_WITH_XERCES
 	PACKAGE XercesC
 	REPO https://github.com/apache/xerces-c.git TAG v3.3.0)
@@ -227,6 +228,13 @@ xge_dependency(dr_libs
 xge_dependency(stb
 	HEADER stb_vorbis.c
 	REPO https://github.com/nothings/stb.git TAG 21866938dc8288aec83f31bb02e655a0d3847cd7)
+
+# miniz reads and writes the zip a packed game is (xge/lib/engine/package.cpp).
+# With vcpkg: vcpkg install miniz
+xge_dependency(miniz
+	PACKAGE miniz
+	REPO https://github.com/richgel999/miniz.git TAG 3.1.0
+	SETTINGS BUILD_EXAMPLES=OFF BUILD_TESTS=OFF BUILD_FUZZERS=OFF INSTALL_PROJECT=OFF)
 
 # Qt 6 is only for xgegui (xge/gui/); nothing in the engine library uses it. Unlike
 # everything above it is found, never fetched: building Qt from source is not
@@ -346,6 +354,13 @@ foreach(decoder IN ITEMS dr_libs stb)
 		endif()
 	endif()
 endforeach()
+
+# miniz fetched has no miniz::miniz of its own, and puts its programs' and
+# DLL's folder in its sources: with the other libraries instead.
+if (NOT TARGET miniz::miniz)
+	add_library(miniz::miniz ALIAS miniz)
+	set_target_properties(miniz PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${XGE_LIBRARY_DIR}")
+endif()
 
 # raylib's own CMake exports a plain `raylib` target (not namespaced) either
 # way (found or fetched) - nothing to alias. SDL2 modern

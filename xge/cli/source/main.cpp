@@ -80,6 +80,17 @@ int main(int argc, char* argv[])
 			return failed == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 		}
 
+		// --pack: each game into a package, where the program was started or in
+		// the folder given.
+		if (options.pack)
+		{
+			std::vector<std::string> files;
+			for (const std::string& game : options.games) { files.push_back(std::filesystem::absolute(xge::findGameFile(game, gamesDirectory)).string()); }
+			const std::filesystem::path folder = options.output.empty() ? std::filesystem::current_path() : std::filesystem::absolute(options.output);
+			workIn(dataFolder);
+			return xge::packGames(files, folder, options.xml, std::cout) == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+		}
+
 		// --make-demo: each game played until it has a demo, nothing shown.
 		if (options.makeDemo)
 		{

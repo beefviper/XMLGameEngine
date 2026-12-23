@@ -6,9 +6,11 @@
 #include "load/xml.h"
 
 #include "engine/folder.h"
+#include "engine/package.h"
 #include "game/game.h"
 #include "load/reading.h"
 #include "load/xsd.h"
+#include "picture/font.h"
 
 #include <cstdio>
 #include <filesystem>
@@ -41,6 +43,48 @@ namespace xge
 			return written;
 		}
 
+		// The game's elements with each file they name (a <font>, a <path>
+		// that is text) given as where it is found (assetFor), so nothing past
+		// this has to know whether the game is packed or in a folder of its own.
+		class FoundAssets : public XmlNode
+		{
+		public:
+			FoundAssets(std::unique_ptr<XmlNode> element, const std::string& gameFileRead) : node(std::move(element)), gameFile(gameFileRead) {}
+
+			std::string getName() const override { return node->getName(); }
+			std::string getAttribute(const std::string& name) const override { return node->getAttribute(name); }
+			std::vector<std::pair<std::string, std::string>> getAttributes() const override { return node->getAttributes(); }
+			std::string getText() const override
+			{
+				std::string text = node->getText();
+				const std::string name = node->getName();
+				if (name != "font" && name != "path") { return text; }
+				const auto first = text.find_first_not_of(" \t\r\n");
+				if (first == std::string::npos) { return text; }
+				return assetFor(gameFile, text.substr(first, text.find_last_not_of(" \t\r\n") - first + 1));
+			}
+			std::unique_ptr<XmlNode> getFirstChild() const override { return found(node->getFirstChild()); }
+			std::unique_ptr<XmlNode> getNextSibling() const override { return found(node->getNextSibling()); }
+			int line() const override { return node->line(); }
+
+		private:
+			std::unique_ptr<XmlNode> node;
+			const std::string& gameFile;
+
+			std::unique_ptr<XmlNode> found(std::unique_ptr<XmlNode> element) const
+			{
+				return element ? std::make_unique<FoundAssets>(std::move(element), gameFile) : nullptr;
+			}
+		};
+
+		// A DOCTYPE is how an XML file reads others in, or grows as it is
+		// read. No game needs one, and a packed one comes from anybody.
+		void refuseDoctype(const std::string& gameFile)
+		{
+			const std::string text = wholeFile(gameFile).value_or(std::string{});
+			if (text.find("<!DOCTYPE") != std::string::npos) { throw std::runtime_error(gameFile + " has a <!DOCTYPE>, which a packed game may not"); }
+		}
+
 		// The game file loaded and checked against its schema.
 		std::unique_ptr<XmlDocument> loadGameFile(const std::string& filename, XmlBackend backend, StepClock& clock)
 		{
@@ -70,8 +114,8 @@ namespace xge
 			{
 				clock.done("parse the XML");
 				std::filesystem::path found = findSchema(filename, schemaLocation.empty() ? std::string(engineSchema) : schemaLocation);
-				if (schemaLocation.empty() && !std::filesystem::exists(found)) { found = engineSchema; }
-				if (!std::filesystem::exists(found))
+				if (schemaLocation.empty() && !fileExists(found)) { found = engineSchema; }
+				if (!fileExists(found))
 				{
 					throw std::runtime_error("XML file names no schema, and there is no " + std::string(engineSchema) + " beside it, above it or in the working folder to check it against");
 				}
@@ -94,8 +138,12 @@ namespace xge
 	{
 		std::vector<LoadStep> steps;
 		StepClock clock(steps);
-		const std::unique_ptr<XmlDocument> document = loadGameFile(filename, backend, clock);
-		GameData data = readGame(*document->getRootElement());
+		const std::string gameFile = gameFileIn(filename);
+		if (isInPackage(gameFile)) { refuseDoctype(gameFile); }
+		const std::unique_ptr<XmlDocument> document = loadGameFile(gameFile, backend, clock);
+		GameData data = readGame(FoundAssets(document->getRootElement(), gameFile));
+		const std::filesystem::path ownFont = std::filesystem::path(gameFile).parent_path() / textFontFile("");
+		if (fileExists(ownFont)) { data.standardFont = ownFont.string(); }
 		clock.done("read the game from it");
 		data.loading = std::move(steps);
 		return data;
@@ -121,7 +169,7 @@ namespace xge
 	WrittenDemo readDemo(const std::string& filename, XmlBackend backend)
 	{
 		std::unique_ptr<XmlDocument> document = XmlDocumentFactory::create(backend);
-		if (!document->load(filename))
+		if (!document->load(gameFileIn(filename)))
 		{
 			throw std::runtime_error("the keys file failed to load: " + document->getErrorMessage());
 		}
