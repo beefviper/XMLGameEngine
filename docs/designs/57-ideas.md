@@ -48,3 +48,12 @@
 - Evenly spaced group members (`count`, `gap`).
 - Polish: a per-glyph or per-value offset in the text vocabulary (a score "1" looks too close to the center line).
 - Performance-driven conditions, state predicates (no moves left, a timer).
+
+## Looked at for the plan and left out
+
+Large pieces weighed when [the plan's](../plan.md#large-pieces) were proposed, and why each is not there.
+
+- **Games in several languages:** the shipped games say few words, and text is one glyph after another, so many scripts could not be drawn anyway. An optional word can come after 1.0 without breaking a file.
+- **Phones and touch:** a target's job, once `web-js` writes games again, not the engine's.
+- **Reading other description languages** (VGDL, PuzzleScript): their rules are find and replace on a grid or collisions alone, so what came in would be neither theirs nor good XML here.
+- **Bodies that stack, joints and ropes:** outside the games version 1 is about; one that needs them would bring the word.
