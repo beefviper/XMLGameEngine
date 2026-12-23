@@ -14,7 +14,7 @@
     <xsl:if test="self::chase">
       <xsl:choose>
         <xsl:when test="not(ancestor::timer[parent::timers[parent::object or parent::group]])">but by a thing's timer</xsl:when>
-        <xsl:when test="not(($objects | $kinds)[not(ancestor::map)]/@name = @object)">of what is not there, or in a map</xsl:when>
+        <xsl:when test="not(($objects | $kinds | $outer-groups)[not(ancestor::map)]/@name = @object)">of what is not there, or in a map</xsl:when>
         <xsl:when test="heading">of what turns</xsl:when>
       </xsl:choose>
     </xsl:if>
@@ -23,7 +23,8 @@
   <!-- chase(wolf, nearest(wolf, lambs), status.pace, elapsed); -->
   <xsl:template match="chase" mode="statement">
     <xsl:param name="thing" />
-    <xsl:value-of select="concat('chase(', $thing, ', ')" />
+    <xsl:variable name="turns" select="ancestor::*[self::object or self::group][1]/ancestor-or-self::*/heading" />
+    <xsl:if test="$turns">if (</xsl:if><xsl:value-of select="concat('chase(', $thing, ', ')" />
     <xsl:call-template name="nearest-of"><xsl:with-param name="name" select="@object" /><xsl:with-param name="thing" select="$thing" /></xsl:call-template>
     <xsl:text>, </xsl:text><xsl:choose>
       <xsl:when test="speed | value"><xsl:apply-templates select="(speed | value)[1]" mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates></xsl:when>
@@ -31,7 +32,7 @@
     </xsl:choose>
     <xsl:text>, elapsed</xsl:text>
     <xsl:if test="near"><xsl:text>, </xsl:text><xsl:apply-templates select="near" mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates></xsl:if>
-    <xsl:text>);</xsl:text>
+    <xsl:text>)</xsl:text><xsl:choose><xsl:when test="$turns"><xsl:value-of select="concat(') { turnTo(', $thing, ', ', $thing, '.velocity); }')" /></xsl:when><xsl:otherwise>;</xsl:otherwise></xsl:choose>
   </xsl:template>
   <!-- the value a verb says before its own parts: <chase>trot<near>...</near> -->
   <xsl:template name="lead-value">
@@ -41,6 +42,7 @@
       <xsl:when test="$lead = ''"><xsl:apply-templates select="*[1]" mode="operation"><xsl:with-param name="self" select="$self" /></xsl:apply-templates></xsl:when>
       <xsl:when test="string(number($lead)) != 'NaN'"><xsl:value-of select="$lead" /><xsl:if test="contains($lead, '.')">f</xsl:if></xsl:when>
       <xsl:when test="/game/variables/variable/@name = $lead"><xsl:call-template name="number-name"><xsl:with-param name="name" select="$lead" /></xsl:call-template></xsl:when>
+      <xsl:when test="key('scene-number', $lead)"><xsl:call-template name="number-of-the-scene"><xsl:with-param name="name" select="$lead" /></xsl:call-template></xsl:when>
       <xsl:otherwise><xsl:call-template name="number-of-an-object"><xsl:with-param name="name" select="$lead" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -55,6 +57,7 @@
       <xsl:otherwise>
         <xsl:value-of select="concat('nearest(', $thing, ', ')" />
         <xsl:for-each select="$kinds[@name = $name]"><xsl:call-template name="all-of" /></xsl:for-each>
+        <xsl:apply-templates select="$outer-groups[@name = $name]" mode="list" />
         <xsl:text>)</xsl:text>
       </xsl:otherwise>
     </xsl:choose>
@@ -71,8 +74,9 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:variable name="near-by" select="//chase | //condition[@distance]" />
-  <xsl:variable name="near-by-names" select="//chase/@object | //condition/@distance" />
+  <xsl:variable name="chasers-turned" select="$kinds[heading][.//chase]" />
+  <xsl:variable name="near-by" select="//chase | //aim | //condition[@distance]" />
+  <xsl:variable name="near-by-names" select="//chase/@object | //aim/@object | //condition/@distance" />
   <xsl:template name="nearness">
     <xsl:if test="$near-by">
       <xsl:text>
@@ -87,14 +91,13 @@ inline float distance(const Thing&amp; from, const Thing&amp; to)
 	return std::hypot(way.x, way.y);
 }
 </xsl:text>
-      <xsl:if test="$kinds[self::group]/@name = $near-by-names">
+      <xsl:if test="($kinds[self::group] | $outer-groups)/@name = $near-by-names">
         <xsl:text>
 // The nearest of them to that one that is in the game, leaving itself out;
 // nullptr when none is.
 </xsl:text>
-        <xsl:choose>
-          <xsl:when test="$grids/@name = $near-by-names">
-            <xsl:text>template &lt;typename Things&gt;
+        <xsl:if test="$grids/@name = $near-by-names">
+          <xsl:text>template &lt;typename Things&gt;
 const Thing* nearest(const Thing&amp; from, const Things&amp; things)
 {
 	const Thing* found = nullptr;
@@ -106,8 +109,21 @@ const Thing* nearest(const Thing&amp; from, const Things&amp; things)
 	return found;
 }
 </xsl:text>
-          </xsl:when>
-        </xsl:choose>
+        </xsl:if>
+        <xsl:if test="$outer-groups/@name = $near-by-names">
+          <xsl:text>template &lt;typename Any&gt;
+const Thing* nearest(const Thing&amp; from, const std::vector&lt;Any*&gt;&amp; things)
+{
+	const Thing* found = nullptr;
+	for (const Thing* thing : things)
+	{
+		if (!thing->visible || thing == &amp;from) { continue; }
+		if (!found || distance(from, *thing) &lt; distance(from, *found)) { found = thing; }
+	}
+	return found;
+}
+</xsl:text>
+        </xsl:if>
         <xsl:if test="$kinds[self::group][not(columns or rows)]/@name = $near-by-names">
           <xsl:text>inline const Thing* nearest(const Thing&amp; from, std::initializer_list&lt;const Thing*&gt; things)
 {
@@ -126,12 +142,14 @@ const Thing* nearest(const Thing&amp; from, const Things&amp; things)
   </xsl:template>
   <xsl:template match="chase" mode="verb">
 // Straight at the other at `speed`, no nearer than `within` and no further than
-// that in a frame of `elapsed`. With none to chase it goes on as it was.
-inline void chase(Thing&amp; thing, const Thing* other, float speed, float elapsed, float within = 0)
+// that in a frame of `elapsed`. With none to chase it goes on as it was<xsl:if test="$chasers-turned">, and
+// this is false, as when it is there</xsl:if>.
+inline <xsl:choose><xsl:when test="$chasers-turned">bool</xsl:when><xsl:otherwise>void</xsl:otherwise></xsl:choose> chase(Thing&amp; thing, const Thing* other, float speed, float elapsed, float within = 0)
 {
-	if (!other || !other->visible) { return; }
+	if (!other || !other->visible) { return<xsl:if test="$chasers-turned"> false</xsl:if>; }
 	const float apart = distance(thing, *other);
 	thing.velocity = apart &lt;= within ? sf::Vector2f{} : towards(thing, *other) / apart * std::min(speed, (apart - within) / elapsed);
-}
+<xsl:if test="$chasers-turned">	return thing.velocity != sf::Vector2f{};
+</xsl:if>}
 </xsl:template>
 </xsl:stylesheet>

@@ -41,6 +41,16 @@
   <xsl:template match="group//reset[not(@*)]" mode="knows"><xsl:if test="ancestor::map">of one of a map's group</xsl:if></xsl:template>
   <xsl:template match="action/reset[not(@*)]" mode="knows">by an action</xsl:template>
 
+  <xsl:template match="reset" mode="verb">
+    <xsl:if test="$ones-restarted[group[@many]]">
+// Whether it is one of those.
+template &lt;typename Things&gt;
+bool among(const Thing&amp; thing, const Things&amp; things)
+{
+	return std::any_of(things.begin(), things.end(), [&amp;thing](const Thing&amp; its) { return &amp;its == &amp;thing; });
+}
+</xsl:if>
+  </xsl:template>
   <xsl:template match="reset" mode="statement">
     <xsl:param name="thing" />
     <xsl:choose>
@@ -74,7 +84,29 @@
     <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
     <xsl:text>&#10;&#9;void Game::start</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; ', $one, ')&#10;&#9;{&#10;')" />
     <xsl:value-of select="concat('&#9;&#9;', $one, '.position = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
-    <xsl:value-of select="concat('&#9;&#9;', $one, '.velocity = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template><xsl:text>;&#10;&#9;}&#10;</xsl:text>
+    <xsl:value-of select="concat('&#9;&#9;', $one, '.velocity = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
+    <xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$one" /></xsl:call-template><xsl:text>&#9;}&#10;</xsl:text>
+  </xsl:template>
+
+  <!-- One of many in groups of a group: as those of its own do. -->
+  <xsl:template match="group[group[@many]]" mode="start-any" priority="2">
+    <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+    <xsl:text>&#10;&#9;void Game::start</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; ', $one, ')&#10;&#9;{&#10;')" />
+    <xsl:for-each select="position | velocity | group[1]/position[not(../../position)] | group[1]/velocity[not(../../velocity)]">
+      <xsl:variable name="part" select="name()" />
+      <xsl:for-each select="ancestor::group[last()]/group">
+        <xsl:variable name="its"><xsl:call-template name="pair"><xsl:with-param name="part" select="$part" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="before"><xsl:for-each select="preceding-sibling::group"><xsl:text>|</xsl:text><xsl:call-template name="pair"><xsl:with-param name="part" select="$part" /></xsl:call-template><xsl:text>|</xsl:text></xsl:for-each></xsl:variable>
+        <xsl:if test="not(contains($before, concat('|', $its, '|')))">
+          <xsl:text>&#9;&#9;</xsl:text>
+          <xsl:if test="preceding-sibling::group"><xsl:value-of select="concat('if (among(', $one, ', ')" /><xsl:apply-templates select="." mode="field" /><xsl:text>)) { </xsl:text></xsl:if>
+          <xsl:value-of select="concat($one, '.', $part, ' = ', $its, ';')" /><xsl:if test="preceding-sibling::group"> }</xsl:if><xsl:text>&#10;</xsl:text>
+        </xsl:if>
+      </xsl:for-each>
+    </xsl:for-each>
+    <xsl:if test="not(velocity or group/velocity)"><xsl:value-of select="concat('&#9;&#9;', $one, '.velocity = {};&#10;')" /></xsl:if>
+    <xsl:for-each select="group[1]"><xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$one" /></xsl:call-template></xsl:for-each>
+    <xsl:text>&#9;}&#10;</xsl:text>
   </xsl:template>
 
   <!-- One of a group started again: each member's own place, and what they

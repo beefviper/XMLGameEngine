@@ -9,7 +9,17 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="waiting" select="$kinds[waiting] | $objects[waiting or parent::group/waiting]" />
+  <xsl:variable name="waiting" select="$kinds[waiting] | $objects[waiting or parent::group/waiting] | ($kinds | $kinds/member)[(. | parent::group)/@name = $scenes/scene/waiting/@object]" />
+  <xsl:template match="scene/waiting | scene/waiting/@object" mode="knows" />
+  <!-- whether it is there from the start: true, false, or in which scenes -->
+  <xsl:template match="object | group | member" mode="there">
+    <xsl:variable name="without" select="$scenes/scene[waiting/@object = (current() | current()/parent::group)/@name]" />
+    <xsl:choose>
+      <xsl:when test="waiting or parent::group/waiting">false</xsl:when>
+      <xsl:when test="$without"><xsl:call-template name="where"><xsl:with-param name="its" select="$scenes/scene[count(. | $without) != count($without)]" /></xsl:call-template></xsl:when>
+      <xsl:otherwise>true</xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
   <xsl:variable name="revealed" select="($kinds | $outer-groups)[@name = //reveal/@object]" />
 
   <xsl:template match="object/waiting | group/waiting" mode="knows" />

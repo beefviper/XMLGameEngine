@@ -15,7 +15,6 @@
     <xsl:choose>
       <xsl:when test="@*">that follows something</xsl:when>
       <xsl:when test="../sprite[not(bitmap or animation)] or ../member/sprite[not(bitmap or animation)]">of what is no picture</xsl:when>
-      <xsl:when test="$pixels and (.. | ../ancestor::group)/collisions">of what is touched where it is drawn</xsl:when>
     </xsl:choose>
   </xsl:template>
 
@@ -26,6 +25,7 @@
     <xsl:for-each select="(heading | ancestor::group/heading)[last()]">
       <xsl:value-of select="concat($indent, $thing, '.heading = ')" /><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates><xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:if test="(. | parent::group)[count(. | $aimers) = count($aimers)]"><xsl:value-of select="concat($indent, $thing, '.aim = {};&#10;')" /></xsl:if>
   </xsl:template>
   <!-- after it shows a picture -->
   <xsl:template name="in-its-square">
@@ -48,5 +48,12 @@ inline sf::Vector2f turned(sf::Vector2f size)
 	const float side = std::ceil(std::hypot(size.x, size.y));
 	return { side, side };
 }
-</xsl:template>
+<xsl:if test="$kinds[heading][.//aim or .//chase]">
+// Turned to look that way.
+inline void turnTo(Thing&amp; thing, sf::Vector2f way)
+{
+	const float heading = std::atan2(way.x, -way.y) * 180 / std::numbers::pi_v&lt;float&gt;;
+	thing.heading = heading &lt; 0 ? heading + 360 : heading;
+}
+</xsl:if></xsl:template>
 </xsl:stylesheet>

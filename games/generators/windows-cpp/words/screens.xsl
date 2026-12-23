@@ -64,7 +64,7 @@
     </xsl:for-each>
   </xsl:template>
   <xsl:template name="fill-wholes">
-    <xsl:param name="its" select="$wholes[not(.//group/@copies)]" />
+    <xsl:param name="its" select="$listed[not(.//group/@copies)]" />
     <xsl:for-each select="$its">
       <xsl:variable name="list"><xsl:apply-templates select="." mode="list" /></xsl:variable>
       <xsl:call-template name="fill-list"><xsl:with-param name="list" select="string($list)" /><xsl:with-param name="its" select=".//group[not(group)]" /></xsl:call-template>

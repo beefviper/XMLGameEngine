@@ -89,6 +89,7 @@
       <xsl:otherwise><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="$one" /></xsl:apply-templates></xsl:otherwise>
     </xsl:choose>
     <xsl:apply-templates select="." mode="weights"><xsl:with-param name="thing" select="$one" /></xsl:apply-templates>
+    <xsl:if test="count(. | $numbered) = count($numbered)"><xsl:value-of select="concat('&#9;&#9;', $one, '.number = freeNumber(')" /><xsl:apply-templates select="." mode="field" /><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="coming" /><xsl:text>);&#10;</xsl:text></xsl:if>
     <xsl:if test="$pixels-or-boxes and (. | ancestor::group)/collisions/type"><xsl:value-of select="concat('&#9;&#9;', $one, '.byPixels = true;&#10;')" /></xsl:if>
     <xsl:if test="hidden"><xsl:value-of select="concat('&#9;&#9;', $one)" /><xsl:call-template name="unseen" /><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:for-each select="variables/variable[.//random or descendant-or-self::*[not(*)][key('scene-number', normalize-space(.))]]">

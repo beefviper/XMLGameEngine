@@ -15,7 +15,6 @@
     <xsl:choose>
       <xsl:when test="not($copied/@name = @object)">of what is no piece of this screen</xsl:when>
       <xsl:when test="not(ancestor::*[self::object or self::group])">by nothing</xsl:when>
-      <xsl:when test="ancestor::*[self::object or self::group][1]//aim">by what aims</xsl:when>
     </xsl:choose>
   </xsl:template>
 
@@ -32,8 +31,9 @@
   <xsl:template match="fire" mode="refusable">
     <xsl:param name="thing" />
     <xsl:variable name="ahead" select="ancestor::*[self::object or self::group][1]/ancestor-or-self::*/heading" />
-    <xsl:text>fire</xsl:text><xsl:if test="$ahead">Ahead</xsl:if><xsl:text>(make</xsl:text><xsl:apply-templates select="$copied[@name = current()/@object]" mode="title" /><xsl:value-of select="concat('(), ', $thing)" />
-    <xsl:for-each select="ancestor::*[self::object or self::group][1]/facing[not($ahead)]"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="way" /></xsl:for-each>
+    <xsl:variable name="aimed" select="ancestor::*[self::object or self::group]//aim" />
+    <xsl:text>fire</xsl:text><xsl:choose><xsl:when test="$aimed">Aimed</xsl:when><xsl:when test="$ahead">Ahead</xsl:when></xsl:choose><xsl:text>(make</xsl:text><xsl:apply-templates select="$copied[@name = current()/@object]" mode="title" /><xsl:value-of select="concat('(), ', $thing)" />
+    <xsl:for-each select="ancestor::*[self::object or self::group][1]/facing[not($ahead or $aimed)]"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="way" /></xsl:for-each>
     <xsl:text>)</xsl:text>
   </xsl:template>
   <xsl:template match="fire" mode="statement">
@@ -62,6 +62,19 @@ inline bool fire(Thing* shot, const Thing&amp; from)
 {
 	if (!shot) { return false; }
 	shot->position = { from.position.x + (from.size.x - shot->size.x) / 2, from.position.y };
+	return true;
+}
+</xsl:if>
+    <xsl:if test="$aimers//fire">
+// Off the way it is aimed, just clear of the thing, as fast as the shot goes; as
+// one that does not aim before it has. False when there is none to send.
+inline bool fireAimed(Thing* shot, const Thing&amp; from)
+{
+	if (from.aim == sf::Vector2f{}) { return fire<xsl:if test="$aimers/heading">Ahead</xsl:if>(shot, from); }
+	if (!shot) { return false; }
+	const float clear = std::max(std::abs(from.aim.x) * (from.size.x + shot->size.x), std::abs(from.aim.y) * (from.size.y + shot->size.y)) / 2;
+	shot->position = from.position + (from.size - shot->size) / 2.0f + from.aim * clear;
+	shot->velocity = from.aim * std::hypot(shot->velocity.x, shot->velocity.y);
 	return true;
 }
 </xsl:if>

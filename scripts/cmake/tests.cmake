@@ -364,6 +364,7 @@ set(windows_cpp_games
 	games/descriptions/embers
 	games/descriptions/hedgehop
 	games/descriptions/homefold
+	games/descriptions/skyshield
 	games/descriptions/snake
 	games/descriptions/volley
 	games/descriptions/volley_min
@@ -371,6 +372,7 @@ set(windows_cpp_games
 	xge/tests/written/crossways
 	xge/tests/written/drift
 	xge/tests/written/hose
+	xge/tests/written/hounds
 	xge/tests/written/marbles
 	xge/tests/written/owls
 	xge/tests/written/rearranged

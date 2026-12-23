@@ -30,6 +30,7 @@
        touches. Where other pictures are touched by their boxes, each says which. -->
   <xsl:template match="collisions/type" mode="knows"><xsl:if test="normalize-space(.) != 'pixel'">of <xsl:value-of select="." /></xsl:if></xsl:template>
   <xsl:variable name="pixels" select="$bitmaps and ($kinds | $outer-groups)/collisions/type" />
+  <xsl:variable name="turned-pixels" select="$pixels and $headings[(.. | ../ancestor::group)/collisions]" />
   <xsl:variable name="pixels-or-boxes" select="$pixels and $kinds[.//bitmap or .//sprite/animation][(. | ancestor::group)/collisions][not((. | ancestor::group)/collisions/type)]" />
 
   <!-- of things that move freely; those of a map's cells step (cells.xsl) -->
@@ -109,7 +110,7 @@
         <xsl:with-param name="class" select="'Game::'" />
         <xsl:with-param name="changing" select="boolean($rules/knock)" />
         <xsl:with-param name="used">
-          <xsl:if test="$rules/*[self::bounce or self::stick or self::wrap or self::knock or self::move or self::reset[not(@*)] or @who or self::deflect or self::condition or self::any] or $rules/play[@sound = /game/sounds/sound[pan/follow]/@name] or $rules/*[@variable and not(contains(@variable, '.'))] or $rules//*[self::spawn[@object = $copied/@name][not(position/x and position/y)] or self::despawn[not(@object)] or self::fire or self::reverse or self::grow or self::die or self::self or self::become[not(@object)] or self::untouchable or self::touchable or self::chase or self::trigger[not(@object)]]"> thing </xsl:if>
+          <xsl:if test="$rules/*[self::bounce or self::stick or self::wrap or self::knock or self::move or self::reset[not(@*)] or @who or self::deflect or self::condition or self::any] or $rules/play[@sound = /game/sounds/sound[pan/follow]/@name] or $rules/*[@variable and not(contains(@variable, '.'))] or $rules//*[self::spawn[@object = $copied/@name][not(position/x and position/y)] or self::aim or self::despawn[not(@object)] or self::fire or self::reverse or self::grow or self::die or self::self or self::become[not(@object)] or self::untouchable or self::touchable or self::chase or self::trigger[not(@object)]]"> thing </xsl:if>
           <xsl:if test="$rules/deflect or $rules/knock or $round and $rules[not(@edge)]/bounce"> other </xsl:if>
           <xsl:if test="$rules/*[self::bounce or self::stick or self::wrap or self::knock or self::deflect] or $rules[@edge != 'all']"> side </xsl:if>
         </xsl:with-param>
@@ -476,12 +477,55 @@ inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&am
 	return Meeting{ 0, apart.y &lt; 0 ? Side::Bottom : Side::Top };
 }
 <xsl:if test="$pixels">
-// What is solid of a thing, from its top left: what is drawn of its picture, or
+<xsl:if test="$turned-pixels">inline sf::Vector2f sizeOf(const Picture&amp; picture)
+{
+	return sf::Vector2f(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) * picture.scale;
+}
+
+// The drawn pixels of a picture turned so many degrees in the square it has room
+// in, a box for each run of them: worked out once.
+inline const std::vector&lt;Box&gt;&amp; turnedParts(const Picture&amp; picture, int degrees)
+{
+	static std::map&lt;std::pair&lt;const Picture*, int&gt;, std::vector&lt;Box&gt;&gt; all;
+	const auto [found, missing] = all.try_emplace({ &amp;picture, degrees });
+	std::vector&lt;Box&gt;&amp; parts = found->second;
+	if (!missing) { return parts; }
+
+	const sf::Vector2f size = sizeOf(picture);
+	const int side = static_cast&lt;int&gt;(std::ceil(std::hypot(size.x, size.y)));
+	const float angle = static_cast&lt;float&gt;(degrees) * std::numbers::pi_v&lt;float&gt; / 180;
+	const sf::Vector2f right{ std::cos(angle), std::sin(angle) };
+	// what of the picture is under a pixel of the square, turned back
+	const auto drawn = [&amp;](int x, int y)
+	{
+		constexpr float edge = 0.0001f;
+		const sf::Vector2f at = sf::Vector2f{ static_cast&lt;float&gt;(x) + 0.5f, static_cast&lt;float&gt;(y) + 0.5f } - sf::Vector2f(sf::Vector2{ side, side }) / 2.0f;
+		const auto column = static_cast&lt;int&gt;(std::floor((at.x * right.x + at.y * right.y + size.x / 2 + edge) / picture.scale));
+		const auto row = static_cast&lt;int&gt;(std::floor((at.y * right.x - at.x * right.y + size.y / 2 + edge) / picture.scale));
+		if (row &lt; 0 || row >= static_cast&lt;int&gt;(picture.rows.size())) { return false; }
+		const std::string&amp; squares = picture.rows[static_cast&lt;std::size_t&gt;(row)];
+		return column >= 0 &amp;&amp; column &lt; static_cast&lt;int&gt;(squares.size()) &amp;&amp; squares[static_cast&lt;std::size_t&gt;(column)] != '.';
+	};
+	for (int y = 0; y &lt; side; ++y)
+	{
+		for (int x = 0; x &lt; side; ++x)
+		{
+			const int from = x;
+			while (x &lt; side &amp;&amp; drawn(x, y)) { ++x; }
+			if (x > from) { parts.push_back({ sf::Vector2f(sf::Vector2{ from, y }), sf::Vector2f(sf::Vector2{ x - from, 1 }) }); }
+		}
+	}
+	return parts;
+}
+
+</xsl:if>// What is solid of a thing, from its top left: what is drawn of its picture, or
 // all of it.
 inline std::span&lt;const Box&gt; solidOf(const Thing&amp; thing, const Box&amp; all)
 {
-	return thing.picture ? std::span&lt;const Box&gt;(thing.picture->solid) : std::span&lt;const Box&gt;(&amp;all, 1);
-}
+<xsl:choose><xsl:when test="$turned-pixels">	if (!thing.picture) { return { &amp;all, 1 }; }
+	return thing.size == sizeOf(*thing.picture) ? thing.picture->solid : turnedParts(*thing.picture, static_cast&lt;int&gt;(std::round(thing.heading)));
+</xsl:when><xsl:otherwise>	return thing.picture ? std::span&lt;const Box&gt;(thing.picture->solid) : std::span&lt;const Box&gt;(&amp;all, 1);
+</xsl:otherwise></xsl:choose>}
 
 // The moment two moving things first touch in the next `seconds`, if they do:
 // the first that something solid of one meets something solid of the other. Two

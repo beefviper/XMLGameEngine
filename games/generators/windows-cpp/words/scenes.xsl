@@ -70,6 +70,8 @@
     <xsl:for-each select="key('scene-number', $name)[1]"><xsl:call-template name="member-name" /></xsl:for-each>
   </xsl:template>
 
+  <!-- a value said before a verb's own parts: <chase>pace<near> -->
+  <xsl:key name="lead" match="*[*][text()[normalize-space(.) != '']]" use="normalize-space(text()[normalize-space(.) != ''][1])" />
   <!-- "yes" where a scene's number only counts: whole in every scene, read only
        by words, tests and changes of what counts too -->
   <xsl:template name="scene-count">
@@ -79,6 +81,7 @@
     <xsl:variable name="read" select="key('leaf', $name)" />
     <xsl:choose>
       <xsl:when test="count($all | $asked) = count($asked)">yes</xsl:when>
+      <xsl:when test="key('lead', $name)" />
       <xsl:when test="$all[* or contains(., '.') or string(number(.)) = 'NaN']
           or $read[not(self::number[parent::text] or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::inc or self::dec or self::set)]" />
       <xsl:otherwise>

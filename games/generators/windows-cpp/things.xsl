@@ -90,7 +90,20 @@
         </xsl:choose>
         <xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
-      <xsl:for-each select="timers/timer | self::group//group/timers/timer"><xsl:text>&#9;&#9;float </xsl:text><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="whole" select="true()" /></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:for-each>
+      <xsl:variable name="clocks" select="timers/timer | self::group//group/timers/timer" />
+      <xsl:for-each select="$clocks">
+        <xsl:variable name="at" select="position()" />
+        <xsl:variable name="clock"><xsl:apply-templates select="." mode="clock" /></xsl:variable>
+        <xsl:variable name="before"><xsl:text> </xsl:text><xsl:for-each select="$clocks[position() &lt; $at]"><xsl:apply-templates select="." mode="clock" /><xsl:text> </xsl:text></xsl:for-each></xsl:variable>
+        <xsl:if test="not(contains($before, concat(' ', $clock, ' ')))">
+          <xsl:text>&#9;&#9;float </xsl:text>
+          <xsl:choose>
+            <xsl:when test="$at = 1 and count($clocks[1]/../timer) = count($clocks)"><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="whole" select="true()" /></xsl:apply-templates></xsl:when>
+            <xsl:when test="ancestor::group[2]"><xsl:value-of select="concat($clock, ' = 0;')" /></xsl:when>
+            <xsl:otherwise><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="whole" select="true()" /></xsl:apply-templates></xsl:otherwise>
+          </xsl:choose><xsl:text>&#10;</xsl:text>
+        </xsl:if>
+      </xsl:for-each>
       <xsl:apply-templates select="actions/action" mode="held" />
       <xsl:text>&#9;};&#10;</xsl:text>
     </xsl:if>
@@ -155,7 +168,7 @@
       </xsl:choose>
       <xsl:text>);&#10;</xsl:text>
     </xsl:if>
-    <xsl:if test="count(. | $dying) = count($dying)"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat('.visible = ', not(waiting or parent::group/waiting), ';&#10;')" /></xsl:if>
+    <xsl:if test="count(. | $dying) = count($dying)"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.visible = </xsl:text><xsl:apply-templates select="." mode="there" /><xsl:text>;&#10;</xsl:text></xsl:if>
     <xsl:if test="count(. | $untouching) = count($untouching)"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.touchable = true;&#10;</xsl:text></xsl:if>
     <xsl:for-each select="(. | ancestor::group)/timers/timer[not(@sprite)]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing"><xsl:apply-templates select="$here" mode="field" /></xsl:with-param></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:for-each>
     <xsl:variable name="names" select="@name | parent::group/@name" />
@@ -198,7 +211,7 @@
     </xsl:for-each>
     <xsl:if test="sprite/bitmap/@scene"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates></xsl:if>
     <xsl:if test="sprite | parent::group/sprite"><xsl:apply-templates select="." mode="put-in-place" /><xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$field" /></xsl:call-template></xsl:if>
-    <xsl:if test="(sprite | parent::group/sprite) and ($whole or velocity | parent::group/velocity | $again-here)">
+    <xsl:if test="(sprite | parent::group/sprite) and (velocity | parent::group/velocity or ($whole or $again-here) and ((. | ancestor::group)/*[self::actions or self::timers or self::collisions]//*[self::move or self::chase or self::hop or self::go or self::bounce or self::knock or self::thrust or self::turn or self::reset[not(@*)]] or //*[starts-with(@variable, concat(current()/@name, '.velocity'))]))">
       <xsl:apply-templates select="." mode="speed-again" />
       <!-- steer() finds the keys still held -->
       <xsl:if test="not($bare) and $moved and ($whole or $restarted[generate-id() = generate-id(current())] or ($again-here and $holds/ancestor::state[not(preceding-sibling::state)]))">

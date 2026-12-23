@@ -29,6 +29,7 @@
   <xsl:include href="things.xsl" />
   <xsl:include href="program.xsl" />
   <xsl:include href="project.xsl" />
+  <xsl:include href="words/aim.xsl" />
   <xsl:include href="words/animation.xsl" />
   <xsl:include href="words/become.xsl" />
   <xsl:include href="words/bitmap.xsl" />
@@ -68,6 +69,7 @@
   <xsl:include href="words/seat.xsl" />
   <xsl:include href="words/spawn.xsl" />
   <xsl:include href="words/stick.xsl" />
+  <xsl:include href="words/tether.xsl" />
   <xsl:include href="words/text.xsl" />
   <xsl:include href="words/timer.xsl" />
   <xsl:include href="words/touchable.xsl" />
