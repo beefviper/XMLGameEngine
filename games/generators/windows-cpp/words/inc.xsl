@@ -8,11 +8,10 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="collision/inc | collision/dec | collision/set | condition/inc | condition/dec | condition/set
-      | input/inc | input/dec | input/set" mode="knows">
+  <xsl:template match="inc | dec | set" mode="knows">
     <xsl:choose>
       <xsl:when test="$objects[starts-with(current()/@variable, concat(@name, '.'))]" />
-      <xsl:when test="ancestor::collision and ancestor::*[self::object or self::group][1]/variables/variable/@name = @variable" />
+      <xsl:when test="(ancestor::collision or ancestor::action) and ancestor::*[self::object or self::group][1]/variables/variable/@name = @variable" />
       <xsl:otherwise>of <xsl:value-of select="@variable" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>

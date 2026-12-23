@@ -22,7 +22,7 @@
   <xsl:variable name="used" select="concat(
       ' std sf random between things thing key frame pressed elapsed other side touches low high seed',
       ' keys steer pads pad held seat button number people screens screen newGame writeNumbers write measured arrange play heard sound follows',
-      ' think computerKeys keep recall in out look demoPlaying demoTime beforeDemo nextKey startDemo endDemo playDemo press advance',
+      ' think computerKeys keep recall in out look demoPlaying demoTime beforeDemo nextKey startDemo endDemo playDemo press advance slack runsOut runTimers',
       ' bounce stick deflect sign sine cosine meeting reaching overlap opposite steerX steerY windowWidth windowHeight',
       ' Game Thing Side Meeting Span Touches Key Pad Screen Sound Heard Style Look DemoKey ')" />
 
@@ -82,7 +82,7 @@
   <xsl:template match="group" mode="one">
     <xsl:variable name="one"><xsl:call-template name="singular"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:variable>
     <xsl:choose>
-      <xsl:when test="//*[self::object or self::member or self::variable][@name = $one]">each<xsl:call-template name="capital"><xsl:with-param name="name" select="$one" /></xsl:call-template></xsl:when>
+      <xsl:when test="//*[self::object or self::member or self::variable or self::group[columns | rows]][@name = $one]">each<xsl:call-template name="capital"><xsl:with-param name="name" select="$one" /></xsl:call-template></xsl:when>
       <xsl:otherwise><xsl:call-template name="cpp-name"><xsl:with-param name="name" select="$one" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
   </xsl:template>

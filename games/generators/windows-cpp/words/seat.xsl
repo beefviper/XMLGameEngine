@@ -13,7 +13,7 @@
 
   <xsl:template match="inputs/seat | seat/@number | input/people" mode="knows" />
   <xsl:template match="seat/input" mode="knows">
-    <xsl:if test="*[not(self::button or self::trigger)]">a player's key that does more than hold an action</xsl:if>
+    <xsl:if test="*[not(self::button or self::trigger)]">a player's key that does more than trigger an action</xsl:if>
   </xsl:template>
 
   <xsl:template match="people" mode="statement"><xsl:value-of select="concat('people = ', normalize-space(.), ';')" /></xsl:template>

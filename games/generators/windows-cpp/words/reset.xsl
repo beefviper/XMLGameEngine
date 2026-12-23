@@ -13,22 +13,26 @@
   <xsl:variable name="bare-restarted" select="$objects[collisions/collision/reset[not(@*)]]" />
   <!-- the objects a rule starts again, in a function each -->
   <xsl:variable name="restarted" select="$bare-restarted | $objects[@name = //reset/@object]" />
-  <xsl:variable name="new-game" select="//state/inputs//reset[not(@*)] | //state/conditions//reset[not(@*)] | //state//demo" />
+  <xsl:variable name="new-game" select="//state/inputs//reset[not(@*)] | //state/conditions//reset[not(@*)] | //state/timers//reset[not(@*)] | //state//demo" />
   <!-- and those a new game does -->
   <xsl:variable name="again" select="$restarted | $objects[$new-game][velocity or parent::group/velocity or actions or parent::group/actions
-      or .//random or @name = $changed-owners
+      or .//random or key('changed-by-name', @name) or key('become-by-name', @name) or .//become
       or (. | parent::group)//*[self::inc or self::dec or self::set][not(contains(@variable, '.'))]][not(@name = /game/keeps/keep/@object)]" />
-  <xsl:variable name="changed-owners" select="$objects[//*[self::inc or self::dec or self::set][starts-with(@variable, concat(current()/@name, '.'))]]/@name" />
+  <!-- those whose look a rule changes -->
+  <xsl:key name="changed-by-name" match="inc | dec | set" use="substring-before(@variable, '.')" />
+  <xsl:key name="become-by-name" match="become" use="@object" />
+  <xsl:variable name="looked" select="$objects[sprite[2]][key('become-by-name', @name) or .//become[not(@object)]]" />
 
-  <xsl:template match="object/collisions/collision/reset[not(@*)] | collision/reset[@object] | reset/@object
-      | state/inputs//reset[not(@*)] | state/conditions/condition/reset[not(@*)]" mode="knows" />
+  <xsl:template match="reset | reset/@object" mode="knows" />
   <xsl:template match="reset[@object]" mode="knows" priority="1">
     <xsl:choose>
-      <xsl:when test="not(parent::collision or parent::condition)">unknown</xsl:when>
       <xsl:when test="not(@object = $objects[self::object]/@name)">of a group or a member of one</xsl:when>
       <xsl:when test="@object = $bare-restarted/@name">of an object that also starts again with a bare &lt;reset /&gt;</xsl:when>
     </xsl:choose>
   </xsl:template>
+
+  <xsl:template match="group//reset[not(@*)]" mode="knows">of one of a group</xsl:template>
+  <xsl:template match="action/reset[not(@*)]" mode="knows">by an action</xsl:template>
 
   <xsl:template match="reset" mode="statement">
     <xsl:choose>

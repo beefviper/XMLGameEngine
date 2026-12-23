@@ -14,7 +14,7 @@
   <xsl:template match="group/columns | group/rows | group/padding | padding/x | padding/y" mode="knows" />
   <xsl:template match="group[columns | rows]" mode="knows">
     <xsl:choose>
-      <xsl:when test="velocity | collisions | actions | variables | @class">rows of things that do more than stand there</xsl:when>
+      <xsl:when test="velocity | actions | variables | collisions/collision/reset | collisions/collision[@variable]">rows of things that do more than stand there</xsl:when>
       <xsl:when test="string(number((columns | rows)[1])) = 'NaN' or string(number((columns | rows)[last()])) = 'NaN'">as many as a name says</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -38,6 +38,13 @@
     <xsl:call-template name="pair"><xsl:with-param name="part" select="'padding'" /></xsl:call-template>
     <xsl:text>);&#10;</xsl:text>
   </xsl:template>
+
+  <xsl:template match="group[columns | rows]" mode="loop">
+    <xsl:param name="indent" />
+    <xsl:value-of select="concat($indent, 'for (Thing&amp; ')" /><xsl:apply-templates select="." mode="one" />
+    <xsl:text> : </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>)&#10;</xsl:text>
+  </xsl:template>
+  <xsl:template match="group[columns | rows]" mode="it"><xsl:apply-templates select="." mode="one" /></xsl:template>
 
   <!-- how wide or high the whole block is, for <centered /> -->
   <xsl:template match="group[columns | rows]" mode="extent">

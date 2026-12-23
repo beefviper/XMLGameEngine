@@ -13,8 +13,8 @@
 
   <xsl:template match="object[count(sprite) &gt; 1]/sprite/@name" mode="knows" />
   <xsl:template match="object[count(sprite) &gt; 1]/sprite[not(@name)]" mode="knows">one look of several, with no name</xsl:template>
-  <xsl:template match="input/become | condition/become | collision/become | become/@object | become/@sprite" mode="knows" />
-  <xsl:template match="become" mode="knows"><xsl:if test="not(@object) or not(@object = $with-looks/@name)">of no named object with several looks</xsl:if></xsl:template>
+  <xsl:template match="become/@object | become/@sprite" mode="knows" />
+  <xsl:template match="become" mode="knows"><xsl:if test="not(@object = $with-looks/@name) and (@object or not(ancestor::object[count(sprite) &gt; 1]))">of no named object with several looks</xsl:if></xsl:template>
 
   <xsl:template match="object" mode="look-enum">
     <xsl:if test="count(sprite) &gt; 1">
@@ -44,7 +44,7 @@
   <!-- becomeComputer(Computer::Look::Smart); -->
   <xsl:template match="become" mode="statement">
     <xsl:variable name="sprite" select="@sprite" />
-    <xsl:for-each select="$objects[@name = current()/@object]">
+    <xsl:for-each select="$objects[@name = current()/@object] | ancestor::object[not(current()/@object)]">
       <xsl:text>become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text>
       <xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template>
       <xsl:text>);</xsl:text>

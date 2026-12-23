@@ -5,8 +5,9 @@
 <!-- date: Dec 23, 2026 -->
 
 <!-- <move direction="up">step</move> in an action: a velocity while its key is
-     held. An action is a bool of its record, on while a key of its is down;
-     steerX and steerY make the velocity of those held, when that changes. -->
+     held. The action is a bool of its record, on while a key of its is down;
+     steerX and steerY make the velocity of those held, when that changes. What
+     else an action does, it does once, in a function of its own (dotStop). -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
@@ -19,8 +20,34 @@
     <xsl:if test="count(ancestor::actions/action/move[@direction = current()/@direction]) &gt; 1">two actions that move the same way</xsl:if>
   </xsl:template>
 
-  <xsl:template match="action" mode="held">
+  <xsl:template match="action[not(move)]" mode="held" />
+  <xsl:template match="action[move]" mode="held">
     <xsl:text>&#9;&#9;bool </xsl:text><xsl:call-template name="member-name" /><xsl:text> = false;&#10;</xsl:text>
+  </xsl:template>
+
+  <!-- void dotStop(); void paddleServe(Paddle& paddle); -->
+  <xsl:variable name="doing" select="$kinds/actions/action[*[not(self::move)]]" />
+  <xsl:template name="action-head">
+    <xsl:variable name="does" select="@name" />
+    <xsl:for-each select="../..">
+      <xsl:call-template name="rule-name"><xsl:with-param name="what"><xsl:call-template name="capital"><xsl:with-param name="name" select="$does" /></xsl:call-template></xsl:with-param></xsl:call-template>
+      <xsl:text>(</xsl:text>
+      <xsl:if test="self::group"><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; </xsl:text><xsl:apply-templates select="." mode="one" /></xsl:if>
+      <xsl:text>)</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
+  <xsl:template name="action-names">
+    <xsl:for-each select="$doing"><xsl:text>&#9;&#9;void </xsl:text><xsl:call-template name="action-head" /><xsl:text>;&#10;</xsl:text></xsl:for-each>
+  </xsl:template>
+  <xsl:template name="action-functions">
+    <xsl:for-each select="$doing">
+      <xsl:text>&#10;&#9;void Game::</xsl:text><xsl:call-template name="action-head" /><xsl:text>&#10;&#9;{&#10;</xsl:text>
+      <xsl:call-template name="when">
+        <xsl:with-param name="test" select="''" /><xsl:with-param name="commands" select="*[not(self::move)]" />
+        <xsl:with-param name="thing"><xsl:apply-templates select="../.." mode="one" /></xsl:with-param>
+      </xsl:call-template>
+      <xsl:text>&#9;}&#10;</xsl:text>
+    </xsl:for-each>
   </xsl:template>
 
   <!-- those of an axis, in the order of the file -->

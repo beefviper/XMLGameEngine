@@ -15,7 +15,7 @@
   <xsl:template match="styles | style | style/@name | style/size | sprite/text | text/@style | text/content | text/size | number[parent::text]" mode="knows" />
   <xsl:template match="style" mode="knows"><xsl:if test="not(size)">a &lt;style&gt; with no &lt;size&gt;</xsl:if></xsl:template>
   <xsl:template match="style/size | text/size" mode="knows"><xsl:if test="string(number(.)) = 'NaN'">a size that is not a plain number</xsl:if></xsl:template>
-  <xsl:template match="text" mode="knows">
+  <xsl:template match="text" mode="knows" priority="1">
     <xsl:choose>
       <xsl:when test="ancestor::group">words in a group</xsl:when>
       <xsl:when test="not(@style) and not(size)">words with no size</xsl:when>
@@ -31,9 +31,19 @@
   <!-- constexpr Style banner{ 160, gold }; -->
   <xsl:template match="style" mode="constant">
     <xsl:text>&#9;constexpr Style </xsl:text>
-    <xsl:call-template name="number-name" />
+    <xsl:call-template name="style-name"><xsl:with-param name="name" select="@name" /></xsl:call-template>
     <xsl:call-template name="style" />
     <xsl:text>;&#10;</xsl:text>
+  </xsl:template>
+  <!-- banner, or goldStyle where gold is a color -->
+  <xsl:template name="style-name">
+    <xsl:param name="name" />
+    <xsl:call-template name="number-name">
+      <xsl:with-param name="name">
+        <xsl:value-of select="$name" />
+        <xsl:if test="//*[self::color or self::background][normalize-space(.) = $name]">Style</xsl:if>
+      </xsl:with-param>
+    </xsl:call-template>
   </xsl:template>
   <!-- { 160, gold }, what a text leaves out taken from its style -->
   <xsl:template name="style">
@@ -67,7 +77,7 @@
     <xsl:text>, </xsl:text>
     <xsl:for-each select="text">
       <xsl:choose>
-        <xsl:when test="@style and not(size | color)"><xsl:call-template name="number-name"><xsl:with-param name="name" select="@style" /></xsl:call-template></xsl:when>
+        <xsl:when test="@style and not(size | color)"><xsl:call-template name="style-name"><xsl:with-param name="name" select="@style" /></xsl:call-template></xsl:when>
         <xsl:otherwise><xsl:call-template name="style" /></xsl:otherwise>
       </xsl:choose>
     </xsl:for-each>

@@ -371,7 +371,8 @@ set(written_games
 	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/volley.xml"
 	"${CMAKE_CURRENT_SOURCE_DIR}/games/descriptions/volley_min.xml"
 	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/crossways.xml"
-	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/rearranged.xml")
+	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/rearranged.xml"
+	"${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/screens.xml")
 
 function(xge_written_folder)
 	set(folder "${CMAKE_BINARY_DIR}/written")

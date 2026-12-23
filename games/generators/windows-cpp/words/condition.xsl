@@ -10,13 +10,16 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="state/conditions | conditions/condition | condition/@object | condition/@class | condition/@variable
+  <xsl:template match="state/conditions | conditions/condition | condition/@object | condition/@class | condition/@variable | condition/@sprite
       | condition/atleast | condition/atmost | condition/above | condition/below | condition/equal | condition/unequal
-      | rules/condition | rules//condition/condition | any/condition | condition/any | collision/any | collision/condition" mode="knows" />
-  <xsl:template match="condition" mode="knows">
+      | rules/condition | condition/condition | any/condition | condition/any | collision/any | collision/condition" mode="knows" />
+  <xsl:template match="condition" mode="knows" priority="1">
     <xsl:variable name="tests" select="atleast | atmost | above | below | equal | unequal" />
     <xsl:choose>
       <xsl:when test="any" />
+      <xsl:when test="condition and not(ancestor::conditions or ancestor::rules)">that holds others</xsl:when>
+      <xsl:when test="@sprite and not(@object = $with-looks/@name)">of the look of no named object with several</xsl:when>
+      <xsl:when test="not($tests) and @sprite" />
       <xsl:when test="not(@variable and $tests)">unknown</xsl:when>
       <xsl:when test="@object and @class">an object of a class</xsl:when>
       <xsl:when test="@object and not($objects[@name = current()/@object or parent::group/@name = current()/@object])">of an object that is not in the game's screens</xsl:when>
@@ -30,6 +33,8 @@
     <xsl:param name="thing" />
     <xsl:param name="wrap" select="false()" />
     <xsl:variable name="variable" select="@variable" />
+    <xsl:variable name="sprite" select="@sprite" />
+    <xsl:variable name="number" select="atleast | atmost | above | below | equal | unequal" />
     <xsl:variable name="against">
       <xsl:choose>
         <xsl:when test="atleast"> &gt;= </xsl:when>
@@ -39,7 +44,7 @@
         <xsl:when test="equal"> == </xsl:when>
         <xsl:otherwise> != </xsl:otherwise>
       </xsl:choose>
-      <xsl:apply-templates select="atleast | atmost | above | below | equal | unequal" mode="value" />
+      <xsl:if test="$number"><xsl:apply-templates select="$number" mode="value" /></xsl:if>
     </xsl:variable>
     <xsl:choose>
       <xsl:when test="any"><xsl:apply-templates select="any" mode="test"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="wrap" select="$wrap" /></xsl:apply-templates></xsl:when>
@@ -48,9 +53,16 @@
         <xsl:if test="$wrap and count($about) &gt; 1">(</xsl:if>
         <xsl:for-each select="$about">
           <xsl:if test="position() &gt; 1"> || </xsl:if>
-          <xsl:apply-templates select="." mode="field" />
-          <xsl:apply-templates select="." mode="part"><xsl:with-param name="part" select="$variable" /></xsl:apply-templates>
-          <xsl:value-of select="$against" />
+          <xsl:if test="$sprite">
+            <xsl:apply-templates select="." mode="field" /><xsl:text>.look == </xsl:text>
+            <xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template>
+            <xsl:if test="$number"> &amp;&amp; </xsl:if>
+          </xsl:if>
+          <xsl:if test="$number">
+            <xsl:apply-templates select="." mode="field" />
+            <xsl:apply-templates select="." mode="part"><xsl:with-param name="part" select="$variable" /></xsl:apply-templates>
+            <xsl:value-of select="$against" />
+          </xsl:if>
         </xsl:for-each>
         <xsl:if test="$wrap and count($about) &gt; 1">)</xsl:if>
       </xsl:when>
@@ -110,19 +122,25 @@
     </xsl:choose>
   </xsl:template>
 
-  <!-- A state's: the first that holds. -->
+  <!-- A state's: the first that holds, one inside others when they do too. -->
   <xsl:template match="state" mode="conditions">
-    <xsl:if test="conditions/condition">
-      <xsl:text>&#10;&#9;&#9;// the first of these that holds&#10;</xsl:text>
-      <xsl:for-each select="conditions/condition">
-        <xsl:variable name="test"><xsl:apply-templates select="." mode="test" /></xsl:variable>
+    <xsl:variable name="each" select="conditions//condition[not(ancestor::any)][not(condition)]" />
+    <xsl:if test="$each">
+      <xsl:text>&#10;</xsl:text>
+      <xsl:if test="$each[2]">&#9;&#9;// the first of these that holds&#10;</xsl:if>
+      <xsl:for-each select="$each">
+        <xsl:variable name="test">
+          <xsl:for-each select="ancestor-or-self::condition">
+            <xsl:if test="position() &gt; 1"> &amp;&amp; </xsl:if>
+            <xsl:apply-templates select="." mode="test"><xsl:with-param name="wrap" select="last() &gt; 1" /></xsl:apply-templates>
+          </xsl:for-each>
+        </xsl:variable>
         <xsl:call-template name="when">
           <xsl:with-param name="test" select="string($test)" />
           <xsl:with-param name="commands" select="*[not(self::any or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal)]" />
           <xsl:with-param name="word"><xsl:if test="position() &gt; 1">else </xsl:if></xsl:with-param>
         </xsl:call-template>
       </xsl:for-each>
-      <xsl:if test="conditions//*[self::push or self::pop or self::reset]">&#9;&#9;steer();&#10;</xsl:if>
     </xsl:if>
   </xsl:template>
 </xsl:stylesheet>

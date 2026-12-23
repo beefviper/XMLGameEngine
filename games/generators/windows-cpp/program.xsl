@@ -160,15 +160,18 @@ struct Thing
     <xsl:text>&#10;</xsl:text>
     <xsl:if test="$demo">&#9;&#9;void press(Key key, bool pressed);&#10;</xsl:if>
     <xsl:call-template name="held-names" />
-    <xsl:text>&#9;&#9;void steer();&#10;</xsl:text>
+    <xsl:if test="$holds">&#9;&#9;void steer();&#10;</xsl:if>
+    <xsl:call-template name="action-names" />
     <xsl:call-template name="think-names" />
     <xsl:if test="$demo or $screens or //collision"><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:if test="$screens">
       <xsl:if test="$demo">&#9;&#9;void advance(float elapsed);&#10;</xsl:if>
+      <xsl:call-template name="timers-name" />
       <xsl:for-each select="$framed">
         <xsl:text>&#9;&#9;void frame</xsl:text><xsl:apply-templates select="." mode="screen-title" /><xsl:text>(float elapsed);&#10;</xsl:text>
       </xsl:for-each>
     </xsl:if>
+    <xsl:if test="not($screens)"><xsl:call-template name="timers-name" /></xsl:if>
     <xsl:apply-templates select="$kinds" mode="rule-names" />
     <xsl:if test="$demo"><xsl:text>&#10;</xsl:text><xsl:call-template name="demo-names" /></xsl:if>
     <xsl:text>&#10;&#9;&#9;std::set&lt;Key&gt; keys; // down now&#10;</xsl:text>
@@ -182,9 +185,7 @@ struct Thing
         <xsl:text>&#9;&#9;std::vector&lt;Thing*&gt; </xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
     </xsl:if>
-    <xsl:for-each select="$states[timers]">
-      <xsl:text>&#9;&#9;float </xsl:text><xsl:apply-templates select="." mode="clock" /><xsl:text> = 0;&#10;</xsl:text>
-    </xsl:for-each>
+    <xsl:for-each select="$states/timers/timer"><xsl:text>&#9;&#9;float </xsl:text><xsl:apply-templates select="." mode="set-off" /><xsl:text>&#10;</xsl:text></xsl:for-each>
     <xsl:call-template name="demo-fields" />
     <xsl:if test="//random">
       <xsl:text>
@@ -196,7 +197,7 @@ struct Thing
   </xsl:template>
 
   <!-- the states with something to do each frame -->
-  <xsl:variable name="framed" select="$states[timers or computer or conditions or objects//collision or objects//velocity or objects//action]" />
+  <xsl:variable name="framed" select="$states[computer or conditions or objects//collision or objects//velocity or objects//action]" />
 
   <xsl:template name="screen-type">
     <xsl:if test="$screens">
@@ -239,14 +240,15 @@ struct Thing
       <xsl:if test="$kept">; what is kept stays as it is</xsl:if>
       <xsl:text>.&#10;&#9;void Game::newGame()&#10;&#9;{&#10;</xsl:text>
       <xsl:apply-templates select="$again" mode="new-game" />
-      <xsl:for-each select="$states[timers]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="clock" /><xsl:text> = 0;&#10;</xsl:text></xsl:for-each>
+      <xsl:for-each select="$states/timers/timer"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off" /><xsl:text>&#10;</xsl:text></xsl:for-each>
       <xsl:if test="$screens"><xsl:text>&#9;&#9;screens = { </xsl:text><xsl:apply-templates select="$states[1]" mode="screen" /><xsl:text> };&#10;</xsl:text></xsl:if>
       <xsl:if test="$written">&#9;&#9;writeNumbers();&#10;</xsl:if>
-      <xsl:text>&#9;&#9;steer();&#10;&#9;}&#10;</xsl:text>
+      <xsl:if test="$holds">&#9;&#9;steer();&#10;</xsl:if><xsl:text>&#9;}&#10;</xsl:text>
     </xsl:if>
     <xsl:for-each select="$restarted">
       <xsl:text>&#10;&#9;void Game::start</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>()&#10;&#9;{&#10;</xsl:text>
       <xsl:apply-templates select="." mode="start" />
+      <xsl:if test="$holds and actions/action/move and not($bare-restarted[generate-id() = generate-id(current())])">&#9;&#9;steer();&#10;</xsl:if>
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:for-each>
     <xsl:call-template name="become-functions" />
@@ -255,8 +257,10 @@ struct Thing
     <xsl:call-template name="play-function" />
     <xsl:apply-templates select="$kinds" mode="steer" />
     <xsl:call-template name="key-functions" />
+    <xsl:call-template name="action-functions" />
     <xsl:call-template name="think-functions" />
     <xsl:apply-templates select="$kinds" mode="rules" />
+    <xsl:call-template name="timers-function" />
     <xsl:call-template name="frames" />
     <xsl:call-template name="demo-functions" />
     <xsl:call-template name="keep-functions" />
@@ -283,14 +287,19 @@ struct Thing
         <xsl:choose><xsl:when test="$demo">advance</xsl:when><xsl:otherwise>frame</xsl:otherwise></xsl:choose>
         <xsl:text>(float elapsed)
 	{
-		switch (screen())
+</xsl:text>
+        <xsl:if test="$timed">&#9;&#9;runTimers(elapsed);&#10;</xsl:if>
+        <xsl:text>		switch (screen())
 		{
 </xsl:text>
         <xsl:for-each select="$framed">
           <xsl:text>&#9;&#9;case </xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>: frame</xsl:text><xsl:apply-templates select="." mode="screen-title" /><xsl:text>(elapsed); break;&#10;</xsl:text>
         </xsl:for-each>
         <xsl:if test="count($framed) &lt; count($states)">&#9;&#9;default: break;&#10;</xsl:if>
-        <xsl:text>&#9;&#9;}&#10;&#9;}&#10;</xsl:text>
+        <xsl:text>&#9;&#9;}&#10;</xsl:text>
+        <xsl:if test="$holds and $states/*[self::conditions or self::timers]//*[self::push or self::pop]">&#9;&#9;steer(); // the screen may be another&#10;</xsl:if>
+        <xsl:if test="$written">&#9;&#9;writeNumbers();&#10;</xsl:if>
+        <xsl:text>&#9;}&#10;</xsl:text>
         <xsl:for-each select="$framed">
           <xsl:apply-templates select="." mode="frame"><xsl:with-param name="function"><xsl:text>frame</xsl:text><xsl:apply-templates select="." mode="screen-title" /></xsl:with-param></xsl:apply-templates>
         </xsl:for-each>
@@ -309,7 +318,7 @@ struct Thing
 </xsl:text>
     </xsl:if>
     <xsl:value-of select="concat('&#9;void Game::', $function, '(float elapsed)&#10;&#9;{&#10;')" />
-    <xsl:apply-templates select="." mode="timers" />
+    <xsl:if test="$timed and not($screens)">&#9;&#9;runTimers(elapsed);&#10;&#10;</xsl:if>
     <xsl:if test="computer">&#9;&#9;think();&#10;&#10;</xsl:if>
     <xsl:choose>
       <xsl:when test="$its/collisions/collision">
@@ -324,12 +333,12 @@ struct Thing
 		} while (touches.happen());
 </xsl:text>
       </xsl:when>
-      <xsl:when test="$its//velocity or $its//action or not($screens or timers)">
+      <xsl:when test="$its//velocity or $its//action or not($screens)">
         <xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { thing->position += thing->velocity * elapsed; }&#10;')" />
       </xsl:when>
     </xsl:choose>
     <xsl:apply-templates select="." mode="conditions" />
-    <xsl:if test="$written[not($screens)] | $written[ancestor::state = current()] | (computer | conditions | $its/collisions)[$written]">&#9;&#9;writeNumbers();&#10;</xsl:if>
+    <xsl:if test="$written and not($screens)">&#9;&#9;writeNumbers();&#10;</xsl:if>
     <xsl:text>&#9;}&#10;</xsl:text>
   </xsl:template>
 

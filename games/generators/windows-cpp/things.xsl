@@ -97,7 +97,7 @@
     </xsl:choose>
     <xsl:if test="hidden | parent::group/hidden"><xsl:value-of select="concat('&#9;&#9;', $field, '.visible = false;&#10;')" /></xsl:if>
     <xsl:choose>
-      <xsl:when test="$again[generate-id() = generate-id(current())]">
+      <xsl:when test="$again[generate-id() = generate-id(current())] and ($restarted[generate-id() = generate-id(current())] or velocity or parent::group/velocity or actions or parent::group/actions or .//random)">
         <xsl:if test="not($new-game)"><xsl:text>&#9;&#9;start</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text></xsl:if>
       </xsl:when>
       <!-- placed with its words -->
@@ -116,13 +116,21 @@
       </xsl:when>
       <xsl:otherwise>
         <xsl:apply-templates select="." mode="variables-again" />
-        <xsl:apply-templates select="." mode="start" />
+        <!-- one that never moves is where it was -->
+        <xsl:variable name="set" select="key('changed-by-name', @name)/@variable" />
+        <xsl:if test="velocity | parent::group/velocity | actions | parent::group/actions | .//random
+            | $set[contains(., '.x') or contains(., '.y')]"><xsl:apply-templates select="." mode="start" /></xsl:if>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 
-  <!-- paddle1.score = 0; for each number a rule changes -->
+  <!-- its first look, and paddle1.score = 0; for each number a rule changes -->
   <xsl:template match="object | member" mode="variables-again">
+    <xsl:if test="count(. | $looked) = count($looked)">
+      <xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text>
+      <xsl:call-template name="look"><xsl:with-param name="sprite" select="sprite[1]/@name" /></xsl:call-template>
+      <xsl:text>);&#10;</xsl:text>
+    </xsl:if>
     <xsl:variable name="names" select="@name | parent::group/@name" />
     <xsl:variable name="thing" select=". | parent::group" />
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
@@ -177,6 +185,12 @@
       <xsl:text>;</xsl:text>
       <xsl:if test="$bare and $moved"> }</xsl:if>
       <xsl:text>&#10;</xsl:text>
+      <!-- steer() finds the keys still held -->
+      <xsl:if test="not($bare) and $moved and ($restarted[generate-id() = generate-id(current())] or ($again-here and $holds/ancestor::state[not(preceding-sibling::state)]))">
+        <xsl:for-each select="$moved/..">
+          <xsl:value-of select="concat('&#9;&#9;', $field, '.')" /><xsl:call-template name="member-name" /><xsl:text> = false;&#10;</xsl:text>
+        </xsl:for-each>
+      </xsl:if>
     </xsl:if>
   </xsl:template>
 

@@ -16,7 +16,7 @@
     <xsl:variable name="object" select="$objects[@name = current()/@object]" />
     <xsl:choose>
       <xsl:when test="not($object)">of a group</xsl:when>
-      <xsl:when test="$object/variables or $object/velocity or $object/actions or not($object/sprite[2])">of more than a look</xsl:when>
+      <xsl:when test="$object/velocity or $object/actions">of a thing that moves</xsl:when>
     </xsl:choose>
   </xsl:template>
 
@@ -36,18 +36,32 @@
 </xsl:text>
       </xsl:if>
       <xsl:for-each select="$kept">
-        <xsl:text>&#9;&#9;out &lt;&lt; static_cast&lt;int&gt;(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.look) &lt;&lt; '\n';&#10;</xsl:text>
+        <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
+        <xsl:if test="sprite[2]"><xsl:value-of select="concat('&#9;&#9;out &lt;&lt; static_cast&lt;int&gt;(', $field, '.look)')" /> &lt;&lt; '\n';&#10;</xsl:if>
+        <xsl:for-each select="variables/variable">
+          <xsl:value-of select="concat('&#9;&#9;out &lt;&lt; ', $field, '.')" /><xsl:call-template name="member-name" /> &lt;&lt; '\n';&#10;<xsl:text />
+        </xsl:for-each>
       </xsl:for-each>
       <xsl:text>	}
 
 	void Game::recall(std::istream&amp; in)
 	{
-		int look = 0;
 </xsl:text>
+      <xsl:if test="$kept/sprite[2]">&#9;&#9;int look = 0;&#10;</xsl:if>
       <xsl:for-each select="$kept">
-        <xsl:value-of select="concat('&#9;&#9;if (in &gt;&gt; look &amp;&amp; look &gt;= 0 &amp;&amp; look &lt; ', count(sprite), ') { become')" /><xsl:apply-templates select="." mode="title" />
-        <xsl:text>(static_cast&lt;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>::Look&gt;(look)); }&#10;</xsl:text>
+        <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
+        <xsl:if test="sprite[2]">
+          <xsl:value-of select="concat('&#9;&#9;if (in &gt;&gt; look &amp;&amp; look &gt;= 0 &amp;&amp; look &lt; ', count(sprite), ') { become')" /><xsl:apply-templates select="." mode="title" />
+          <xsl:text>(static_cast&lt;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>::Look&gt;(look)); }&#10;</xsl:text>
+        </xsl:if>
+        <xsl:for-each select="variables/variable">
+          <xsl:variable name="count"><xsl:apply-templates select="." mode="is-count" /></xsl:variable>
+          <xsl:variable name="name"><xsl:call-template name="member-name" /></xsl:variable>
+          <xsl:text>&#9;&#9;if (</xsl:text><xsl:choose><xsl:when test="$count != ''">int</xsl:when><xsl:otherwise>float</xsl:otherwise></xsl:choose>
+          <xsl:value-of select="concat(' ', $name, ' = 0; in &gt;&gt; ', $name, ') { ', $field, '.', $name, ' = ', $name, '; }&#10;')" />
+        </xsl:for-each>
       </xsl:for-each>
+      <xsl:if test="$written">&#9;&#9;writeNumbers();&#10;</xsl:if>
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:if>
   </xsl:template>

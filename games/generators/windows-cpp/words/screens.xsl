@@ -24,24 +24,28 @@
   </xsl:template>
 
   <xsl:template match="state/shows | shows/show | show/@object | show/@state" mode="knows" />
-  <xsl:template match="show" mode="knows">
+  <xsl:template match="show" mode="knows" priority="1">
     <xsl:choose>
       <xsl:when test="@object"><xsl:if test="not(/game/states/objects/*/@name = @object)">of another state's object</xsl:if></xsl:when>
       <xsl:when test="../../objects//*[self::velocity or self::actions or self::timers] or $states[@name = current()/@state]/shows/show/@state">under things that move, or that show another</xsl:when>
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="input/push | condition/push | push/@state | input/pop[not(@*)] | condition/pop[not(@*)]" mode="knows" />
-  <xsl:template match="push" mode="statement">
+  <xsl:template match="push | push/@state | pop | pop/@state" mode="knows" />
+  <xsl:template match="push | pop[@state]" mode="statement">
+    <xsl:variable name="over" select="boolean(self::pop)" />
     <xsl:for-each select="$states[@name = current()/@state]">
-      <xsl:if test="timers"><xsl:apply-templates select="." mode="clock" /><xsl:text> = 0; </xsl:text></xsl:if>
-      <xsl:text>screens.push_back(</xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>);</xsl:text>
+      <xsl:for-each select="timers/timer"><xsl:apply-templates select="." mode="set-off" /><xsl:text> </xsl:text></xsl:for-each>
+      <xsl:choose>
+        <xsl:when test="$over"><xsl:text>screens.back() = </xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>;</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>screens.push_back(</xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>);</xsl:text></xsl:otherwise>
+      </xsl:choose>
     </xsl:for-each>
   </xsl:template>
-  <!-- the first is never taken off -->
-  <xsl:template match="pop" mode="statement">
+  <!-- the first is never taken off; <pop state="..."> puts that one in its place -->
+  <xsl:template match="pop[not(@state)]" mode="statement">
     <xsl:choose>
-      <xsl:when test="ancestor::state[not(preceding-sibling::state)]">if (screens.size() > 1) { screens.pop_back(); }</xsl:when>
+      <xsl:when test="ancestor::state[not(preceding-sibling::state) or @name = //pop/@state]">if (screens.size() > 1) { screens.pop_back(); }</xsl:when>
       <xsl:otherwise>screens.pop_back();</xsl:otherwise>
     </xsl:choose>
   </xsl:template>
