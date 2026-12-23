@@ -243,6 +243,9 @@ namespace xge
 		// The buttons the state's <computer> is holding down, which it presses
 		// and lets go as a player would, and is not recorded doing.
 		std::set<KeyCode> computerHeld;
+		// playComputer's own: what it wants held this frame, and tapped.
+		std::set<KeyCode> computerWants;
+		std::set<KeyCode> computerTaps;
 		bool computerPressing = false;
 		void playComputer(float seconds);
 

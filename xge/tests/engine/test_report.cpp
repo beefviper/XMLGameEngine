@@ -91,14 +91,20 @@ TEST_CASE("a game going along hardly asks for memory", "[report][allocations]")
 	{
 		INFO(name);
 		played::Played play{ std::string("descriptions/") + name + ".xml" };
-		play.tap(KeyCode::Space);
+		const std::string title = play.state();
+		play.tap(KeyCode::Num1);
+		REQUIRE(play.state() != title);
 		constexpr int frames = 300;
 		const auto going = [&] { for (int frame = 0; frame < frames; ++frame) { play.engine.input(); play.engine.update(kSixtieth); } };
 		going();
+		allocationsBySize();
 		const unsigned long long before = allocationsMade();
 		going();
 		const unsigned long long aFrame = (allocationsMade() - before) / frames;
-		CHECK(aFrame < 10);
+		INFO("in " << frames << " frames: " << allocationsBySize());
+		// A few here, more in Visual C++, whose empty sets and maps ask too;
+		// making things over again each frame is hundreds.
+		CHECK(aFrame < 25);
 	}
 	fixRandomSeed(std::nullopt);
 }

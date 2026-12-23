@@ -41,6 +41,7 @@ TEST_CASE("How often every game asks for memory", "[.long][every_allocation]")
 		played::Played play{ "descriptions/" + name + ".xml" };
 		const unsigned long long loaded = xge::allocationsMade();
 		const xge::KeyCode keys[] = { xge::KeyCode::D, xge::KeyCode::W, xge::KeyCode::A, xge::KeyCode::S };
+		const std::string title = play.state();
 		const auto go = [&](int frames)
 		{
 			for (int frame = 0; frame < frames; ++frame)
@@ -50,7 +51,8 @@ TEST_CASE("How often every game asks for memory", "[.long][every_allocation]")
 					play.engine.handleKeyReleased(keys[(frame / 60 + 3) % 4]);
 					play.engine.handleKeyPressed(keys[(frame / 60) % 4]);
 				}
-				if (frame % 45 == 0) { play.tap(xge::KeyCode::Space); }
+				// 1 starts a game, and starts it again once it is over.
+				if (frame % 45 == 0) { play.tap(play.state() == title ? xge::KeyCode::Num1 : xge::KeyCode::Space); }
 				play.engine.input(); play.engine.update(xge::kSixtieth);
 			}
 		};
