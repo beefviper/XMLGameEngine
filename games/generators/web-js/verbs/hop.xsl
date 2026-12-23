@@ -5,33 +5,73 @@
 <!-- date: Dec 23, 2026 -->
 
 <!-- <hop>: a step into the next cell of its map, at once (takeStep, cells.xsl), or
+     of a distance, so far at once, or
      with <seconds> a leap: so far through the air, touching nothing until it lands. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="map/object/actions/action/hop[not(node())]" mode="knows" />
   <xsl:template match="hop/@direction" mode="knows">
-    <xsl:if test="contains(., '-')">to a cell that is slanting</xsl:if>
+    <xsl:if test="contains(., '-') and not(../node())">to a cell that is slanting</xsl:if>
   </xsl:template>
 
   <xsl:template match="action/hop[seconds] | timer/hop[seconds] | condition/hop[seconds] | otherwise/hop[seconds] | hop[seconds]/seconds" mode="knows">
-    <xsl:if test="ancestor-or-self::hop/*[not(self::seconds)]">with something other than <xsl:text>&lt;seconds&gt;</xsl:text></xsl:if>
-    <xsl:if test="ancestor-or-self::hop[not(text()[normalize-space()])]">of no distance</xsl:if>
+    <xsl:if test="ancestor-or-self::hop/*[not(self::seconds or self::x or self::y)]">with something other than how far and <xsl:text>&lt;seconds&gt;</xsl:text></xsl:if>
+    <xsl:if test="ancestor-or-self::hop[not(text()[normalize-space()] or x and y)]">of no distance</xsl:if>
   </xsl:template>
   <xsl:variable name="leaping" select="$kinds[ancestor-or-self::*[self::object or self::group][.//hop/seconds]]" />
 
-  <!-- leap(mouse, 0, drop, 0.3) -->
-  <xsl:template match="hop[seconds]" mode="asked" priority="2">
+  <xsl:template match="action/hop[not(seconds)][node()] | timer/hop[not(seconds)][node()] | condition/hop[not(seconds)][node()] | otherwise/hop[not(seconds)][node()] | hop/x | hop/y" mode="knows">
+    <xsl:if test="ancestor-or-self::hop/*[not(self::seconds or self::x or self::y)]">with something other than how far</xsl:if>
+  </xsl:template>
+  <xsl:variable name="hopping" select="$kinds[ancestor-or-self::*[self::object or self::group][.//hop[node()][not(seconds)]]]" />
+
+  <!-- hop(hedgehog, 0, -cell) or leap(mouse, 0, drop, 0.3) -->
+  <xsl:template match="hop[node()]" mode="asked" priority="2">
     <xsl:param name="it" />
-    <xsl:variable name="far"><xsl:apply-templates select="." mode="lead-value" /></xsl:variable>
-    <xsl:value-of select="concat('leap(', $it, ', ')" />
+    <xsl:value-of select="concat(substring('hop', 1, 3 * not(seconds)), substring('leap', 1, 4 * boolean(seconds)), '(', $it, ', ')" />
+    <xsl:call-template name="hop-along"><xsl:with-param name="back" select="contains(@direction, 'left')" /><xsl:with-param name="on" select="contains(@direction, 'right')" /><xsl:with-param name="far" select="x" /></xsl:call-template>
+    <xsl:text>, </xsl:text>
+    <xsl:call-template name="hop-along"><xsl:with-param name="back" select="contains(@direction, 'up')" /><xsl:with-param name="on" select="contains(@direction, 'down')" /><xsl:with-param name="far" select="y" /></xsl:call-template>
+    <xsl:if test="seconds"><xsl:text>, </xsl:text><xsl:apply-templates select="seconds" mode="value" /></xsl:if>
+    <xsl:text>)</xsl:text>
+  </xsl:template>
+  <!-- cell, -cell or 0 -->
+  <xsl:template name="hop-along">
+    <xsl:param name="back" />
+    <xsl:param name="on" />
+    <xsl:param name="far" />
     <xsl:choose>
-      <xsl:when test="@direction = 'left'"><xsl:value-of select="concat('-', $far, ', 0')" /></xsl:when>
-      <xsl:when test="@direction = 'right'"><xsl:value-of select="concat($far, ', 0')" /></xsl:when>
-      <xsl:when test="@direction = 'up'"><xsl:value-of select="concat('0, -', $far)" /></xsl:when>
-      <xsl:otherwise><xsl:value-of select="concat('0, ', $far)" /></xsl:otherwise>
+      <xsl:when test="not($back or $on)">0</xsl:when>
+      <xsl:otherwise>
+        <xsl:if test="$back">-</xsl:if>
+        <xsl:apply-templates select="$far" mode="value"><xsl:with-param name="wrap" select="1" /></xsl:apply-templates>
+        <xsl:if test="not($far)"><xsl:apply-templates select="." mode="lead-value" /></xsl:if>
+      </xsl:otherwise>
     </xsl:choose>
-    <xsl:text>, </xsl:text><xsl:apply-templates select="seconds" mode="value" /><xsl:text>)</xsl:text>
+  </xsl:template>
+
+  <xsl:template name="hopping">
+    <xsl:if test="$hopping">
+      <xsl:text>
+// So far at once, but not out of the window. Of two in a frame the later counts,
+// from where the thing stood.
+const stood = new Map();
+function hop(thing, across, down) {
+  const from = stood.get(thing) ?? { x: thing.x, y: thing.y };
+  const x = from.x + across;
+  const y = from.y + down;
+  const inside = x >= 0 &amp;&amp; x + thing.width &lt;= windowWidth &amp;&amp; y >= 0 &amp;&amp; y + thing.height &lt;= windowHeight;
+  if (</xsl:text><xsl:if test="$leaping">thing.leap || </xsl:if><xsl:text>!inside) return false;
+  stood.set(thing, from);
+  thing.x = x;
+  thing.y = y;
+</xsl:text>
+      <xsl:if test="$newcomers"><xsl:text>  newcomers.add(thing);&#10;</xsl:text></xsl:if>
+      <xsl:text>  return true;
+}
+</xsl:text>
+    </xsl:if>
   </xsl:template>
 
   <xsl:template name="leaping">

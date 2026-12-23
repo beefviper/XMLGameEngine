@@ -403,7 +403,10 @@ set(web_js_games
 	games/descriptions/cueball
 	games/descriptions/embers
 	games/descriptions/flaklanes
+	games/descriptions/hedgehop
+	games/descriptions/homefold
 	games/descriptions/junkstorm
+	games/descriptions/lilyrun
 	games/descriptions/nightwings
 	games/descriptions/puttpark
 	games/descriptions/rockfall
@@ -412,6 +415,7 @@ set(web_js_games
 	games/descriptions/skyshield
 	games/descriptions/snake
 	games/descriptions/subhunt
+	games/descriptions/sunwell
 	games/descriptions/tankduel
 	games/descriptions/volley
 	games/descriptions/volley_min

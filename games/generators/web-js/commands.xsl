@@ -19,6 +19,17 @@
     <xsl:for-each select="$things[not($after) or following-sibling::*[generate-id() = generate-id($asked)]]">
       <xsl:choose>
         <xsl:when test="self::condition"><xsl:apply-templates select="." mode="if"><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:when>
+        <!-- for each of the others, all that is set of them -->
+        <xsl:when test="@who = 'others' and preceding-sibling::*[1]/@who = 'others'" />
+        <xsl:when test="@who = 'others'">
+          <xsl:variable name="first" select="." />
+          <xsl:value-of select="concat($indent, 'for (const other of ')" /><xsl:apply-templates select="ancestor::condition[last()]" mode="found" /><xsl:text>) {&#10;</xsl:text>
+          <xsl:value-of select="concat($indent, '  if (other === ', $it, ') continue;&#10;')" />
+          <xsl:for-each select=". | following-sibling::*[@who = 'others'][generate-id(preceding-sibling::*[@who = 'others'][not(preceding-sibling::*[1]/@who = 'others')][1]) = generate-id($first)]">
+            <xsl:value-of select="concat($indent, '  ')" /><xsl:apply-templates select="." mode="do" /><xsl:text>&#10;</xsl:text>
+          </xsl:for-each>
+          <xsl:value-of select="concat($indent, '}&#10;')" />
+        </xsl:when>
         <xsl:otherwise>
           <xsl:value-of select="$indent" /><xsl:apply-templates select="." mode="do"><xsl:with-param name="it" select="$it" /></xsl:apply-templates><xsl:text>&#10;</xsl:text>
         </xsl:otherwise>

@@ -66,7 +66,10 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "embers", "Embers", "fire(makeEmber(), imp);" },
 		{ "coralkeep", "Coral Keep", "if (fire(makeHarpoon(leftharpoons), leftpost)) playSound('fire');" },
 		{ "flaklanes", "Flak Lanes", "gun.heading = 315;" },
+		{ "hedgehop", "Hedgehop", "if (hop(hedgehog, 0, -cell)) playSound('hop');" },
+		{ "homefold", "Homefold", "for (const other of lambs) {" },
 		{ "junkstorm", "Junk Storm", "get level() { return secondsLeft(this.timers[0]); }," },
+		{ "lilyrun", "Lily Run", "if (other === water && !touchesAny(duckling, river)) {" },
 		{ "nightwings", "Night Wings", "if (spawn(makeMothling(), moth)) {" },
 		{ "puttpark", "Putt Park", "bounceOff(ball, other, side, 0.8);" },
 		{ "rockfall", "Rockfall", "const column = boulders.indexOf(boulder);" },
@@ -74,6 +77,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "shortorder", "Short Order", "land(slice, other, side);" },
 		{ "skyshield", "Sky Shield", "chase(meteor, nearest(meteor, hamlets), wave.speed, seconds);" },
 		{ "subhunt", "Sub Hunt", "music: 'sonar'," },
+		{ "sunwell", "Sunwell", "pull(ship, star, thePull);" },
 		{ "tankduel", "Tank Duel", "if (down.forward) thrust(tank, drive);" },
 		{ "wicket", "Wicket", "hunt(fox, rabbit, status.pace, { ahead: 1 });" } }));
 	INFO(game);
@@ -103,8 +107,8 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 	CHECK(page.find(line) != std::string::npos);
 	for (const std::string word : { "xge", "XGE", "XML", "xml", "engine", "Engine", "NaN" })
 	{
-		// a tank has a sound of that name
-		if (game == "tankduel" && word == "engine") { continue; }
+		// a tank and a ship have a sound of that name
+		if ((game == "tankduel" || game == "sunwell") && word == "engine") { continue; }
 		INFO(word);
 		CHECK(page.find(word) == std::string::npos);
 	}

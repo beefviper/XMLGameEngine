@@ -16,7 +16,7 @@
 
   <xsl:variable name="aimers" select="$kinds[.//aim]" />
   <!-- Those whose heading something changes. -->
-  <xsl:variable name="turned" select="$kinds[heading][.//aim or .//chase or maze or ancestor-or-self::*[self::object or self::group]/actions/action/turn] | $kinds[heading][ancestor-or-self::*[self::object or self::group]//set[@who = 'self']/@variable = 'heading' or concat(descendant-or-self::*/@name, '.heading') = //set/@variable]" />
+  <xsl:variable name="turned" select="$kinds[heading][ancestor-or-self::*[seek] or .//aim or .//chase or maze or ancestor-or-self::*[self::object or self::group]/actions/action/turn] | $kinds[heading][ancestor-or-self::*[self::object or self::group]//set[@who = 'self']/@variable = 'heading' or concat(descendant-or-self::*/@name, '.heading') = //set/@variable]" />
 
   <xsl:template match="aim" mode="do">
     <xsl:param name="it" />
@@ -24,7 +24,7 @@
   </xsl:template>
 
   <!-- sight, or nearest(meteor, hamlets) -->
-  <xsl:template match="aim | chase | hunt" mode="target">
+  <xsl:template match="aim | chase | hunt | pull | seek" mode="target">
     <xsl:param name="it" />
     <xsl:variable name="named" select="$kinds[ancestor-or-self::*[self::object or self::group]/@name = current()/@object] | $objects[self::member][@name = current()/@object]" />
     <xsl:choose>

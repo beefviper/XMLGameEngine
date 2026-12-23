@@ -14,7 +14,7 @@
   <xsl:variable name="driving" select="//actions/action[thrust or turn[node()] or play/@sound = $sounds[loop]/@name][@name = $inputs/trigger/@action]" />
   <xsl:variable name="driven" select="$inputs/trigger[@action = $driving/@name]" />
   <xsl:variable name="thrusting" select="$movable[ancestor-or-self::*[self::object or self::group]/actions/action/thrust]" />
-  <xsl:variable name="accelerating" select="$movable[acceleration]" />
+  <xsl:variable name="accelerating" select="$movable[acceleration or ancestor-or-self::*[pull]]" />
   <xsl:variable name="hummed" select="$driving/play" />
 
   <xsl:template match="action/turn | action/thrust" mode="knows">

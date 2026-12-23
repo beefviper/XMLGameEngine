@@ -11,6 +11,22 @@
 
   <xsl:template match="action/move | move/@direction" mode="knows" />
 
+  <!-- in a rule: so many pixels that way, once -->
+  <xsl:template match="collision/move" mode="knows">
+    <xsl:if test="*[self::wait]">that waits</xsl:if>
+  </xsl:template>
+  <xsl:template match="collision//move" mode="do" priority="2">
+    <xsl:param name="it" />
+    <xsl:value-of select="$it" />
+    <xsl:choose>
+      <xsl:when test="@direction = 'left'">.x -= </xsl:when>
+      <xsl:when test="@direction = 'right'">.x += </xsl:when>
+      <xsl:when test="@direction = 'up'">.y -= </xsl:when>
+      <xsl:otherwise>.y += </xsl:otherwise>
+    </xsl:choose>
+    <xsl:apply-templates select="." mode="value" /><xsl:text>;</xsl:text>
+  </xsl:template>
+
   <xsl:template match="move" mode="do">
     <xsl:param name="it" />
     <xsl:value-of select="concat('move(', $it, &quot;, '&quot;, @direction, &quot;', &quot;)" />
@@ -19,7 +35,7 @@
   </xsl:template>
 
   <xsl:template match="move" mode="function-of">
-    <xsl:text>
+    <xsl:if test="//action/move"><xsl:text>
 // Going that way, on top of any other way it is asked to go.
 function move(thing, direction, speed) {
   if (direction === 'left') thing.velocityX -= speed;
@@ -27,6 +43,6 @@ function move(thing, direction, speed) {
   if (direction === 'up') thing.velocityY -= speed;
   if (direction === 'down') thing.velocityY += speed;
 }
-</xsl:text>
+</xsl:text></xsl:if>
   </xsl:template>
 </xsl:stylesheet>

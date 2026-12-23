@@ -16,6 +16,7 @@
   <xsl:template match="inc/@who | dec/@who | set/@who" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
     <xsl:choose>
+      <xsl:when test=". = 'others' and ../self::set and count(ancestor::condition[last()] | $each-found) = count($each-found)"><xsl:if test="not(contains(' x y velocity.x velocity.y ', concat(' ', ../@variable, ' ')))">of a number they do not have</xsl:if></xsl:when>
       <xsl:when test=". != 'self'"><xsl:value-of select="." /></xsl:when>
       <xsl:when test="not(ancestor::collision or ancestor::action or ancestor::timer[ancestor::objects])">of itself, outside its own rules</xsl:when>
       <xsl:when test="not($its/descendant-or-self::*/variables/variable[@name = current()/../@variable]) and not(contains(' x y velocity.x velocity.y ', concat(' ', ../@variable, ' '))) and not(../@variable = 'heading' and $its/descendant-or-self::*/heading)">of a number it does not have</xsl:when>
@@ -25,6 +26,7 @@
   <xsl:template match="inc | dec | set" mode="do">
     <xsl:param name="it" />
     <xsl:choose>
+      <xsl:when test="@who = 'others'">other.<xsl:call-template name="field-name"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
       <xsl:when test="@who = 'self'"><xsl:value-of select="concat($it, '.')" /><xsl:call-template name="field-name"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
       <xsl:otherwise><xsl:call-template name="live"><xsl:with-param name="text" select="@variable" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
