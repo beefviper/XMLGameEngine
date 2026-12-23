@@ -51,7 +51,17 @@ xgecli crumbs --frames 600 --keys start.xml --picture crumbs.png  # draw the las
 - The games folder is the first folder holding both `descriptions/` and `assets/`, looked for in the working directory, the program's folder and the folder above, each itself and then its `games/`.
 - The program then makes the games folder its working directory, so it runs from anywhere and asset paths (`assets/images/paddle.jpg`) are relative to it (`engine/folder.h`).
 
-**Output.** It prints the file, window, XML and sound library it chose, one a line. A game that will not load (schema, an expression, a name it does not have) prints a message saying where, and exits.
+**Output.** In a window it prints what it is made of and how it did, never the game's own contents (`--dump` is for those):
+
+| When | What |
+|---|---|
+| at once | the build (Debug or Release, and its compiler), the game's file, and the XML, window and sound library it uses with their versions, one a line |
+| once loaded | how long each step of loading took and all of them together; how many objects, kinds, pictures and sounds there are, and the memory the program holds |
+| once closed | how long was played; what a frame took to play and to draw; the copies made and gone; the pictures drawn while playing; the memory held beside what it began with, and how often a frame asked for more |
+
+A game going along asks for memory a few times a frame at most. A number that is large, or memory that climbs as long as a game is played, says something is made over and over or never let go of.
+
+`--frames` and `--check` print only their own line. A game that will not load (schema, an expression, a name it does not have) prints a message to the error output saying where, and exits.
 
 ### The dump
 

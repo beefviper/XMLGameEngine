@@ -269,7 +269,7 @@ namespace xge
 			plutovg_font_face_t* face = plutovg_font_face_load_from_file(file.c_str(), 0);
 			if (face == nullptr)
 			{
-				std::cout << "error: failed to load font: " << file << " - drawing text with the built-in 8x8 font instead" << std::endl;
+				std::cerr << "error: failed to load font: " << file << " - drawing text with the built-in 8x8 font instead" << std::endl;
 			}
 			return faces.emplace(file, face).first->second.get();
 		}

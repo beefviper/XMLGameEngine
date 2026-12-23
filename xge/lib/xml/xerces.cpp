@@ -150,7 +150,7 @@ namespace xge
 	{
 		const std::string where = "line " + std::to_string(ex.getLineNumber()) + " column " + std::to_string(ex.getColumnNumber());
 		const std::string message = xmlChToStr(ex.getMessage());
-		std::cout << "at " << where << " " << message << '\n';
+		if (!isError) { std::cerr << "warning: " << where << ": " << message << '\n'; }
 
 		// Kept, so the error a front end shows says what was wrong and where,
 		// not only that something was.
@@ -209,8 +209,6 @@ namespace xge
 
 	bool XercesXmlDocument::load(const std::string& filename)
 	{
-		std::cout << "[Xerces] Loading file: " << filename << '\n';
-
 		// The constructor cannot throw; Xerces failing to start shows up here.
 		if (!domParser)
 		{
@@ -258,16 +256,7 @@ namespace xge
 		const std::string schemaLocation = rootProbe.getAttribute("xsi:noNamespaceSchemaLocation");
 		const auto errorCount = domParser->getErrorCount();
 
-		if (errorCount == 0 && !schemaLocation.empty())
-		{
-			std::cout << "[Xerces] XML file validated against the schema successfully\n\n";
-			return true;
-		}
-		if (errorCount == 0)
-		{
-			std::cout << "[Xerces] XML file was parsed successfully\n\n";
-			return true;
-		}
+		if (errorCount == 0) { return true; }
 
 		errorMessage = !schemaLocation.empty()
 			? "XML file failed to validate against the schema"

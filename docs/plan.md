@@ -119,6 +119,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 
 ### Code
 
+- **Memory that only grows a little:** Ravine's turned bitmaps, kept a degree at a time (about 33 MB after half a minute); a window's textures of pictures the game has let go of; the objects as written, kept for as long as the game is.
 - **Controllers** (the author's idea): [seats](reference/input.md#seats) are built; a person or the computer plays each. Left: a demo driving the step itself (see Demos above).
 - **xgegui's File tab:** the Live tab's own editors could go once File covers them.
 - **xgegui's Qt window on Windows** (the author): slow and uneven on some games, docked more than popped out, while SFML2 and SDL2 play them smoothly. xgegui now shows step, draw and paint times under the frame rate: the author's Windows numbers say where it goes.
@@ -133,6 +134,7 @@ What only eyes, ears or MSVC can check. Whoever lands a change that needs one ad
 - **Cannon Hill and Putt Park:** a cannon sits still on its hill (it rests within a quarter pixel) and drops into a crater dug under it; the computer (title 1) lands near you in still air and misses by the wind; Putt Park's cup feels fair, a firm putt running across it.
 - **Klondike, Gin and Spades:** draw one shows one card and draw three three, U takes back a whole move, the automatic finish is easy to follow; a knock in Gin counts the cards laid off; a Spades computer that bids nil keeps out of tricks.
 - **Computer pacing:** Five Dice's computer (a 0.8 s beat between keys, 0.25 s down the card) and Hold'em's (0.9 s) feel like a person playing.
+- **What xgecli prints** in place of the whole game: the libraries, the loading steps, and the play once its window is closed, on MSVC and in the Windows console.
 - **F11 on each window library:** the whole screen and back, the game fitted with bars, the mouse still right, on SFML, SDL2, raylib, OpenGL, Vulkan, the four Direct3Ds (Win32's part written blind), and xgegui. Under Xvfb only SFML could be seen to change.
 - **Games new since mid December:** Belfry, Burrow, Corner Hop, Crosswise, Crownfall, Fenceline, Foxfold, Hailword, Homefold, Millward, Mowline, Ravine, Sapper, Short Order, Starleap, Sunwell, Tin Row, Tumblers and Wicket play well and read well; so do Three Keys' magpie and marsh, Quadfall's hold and landing mark, Bead Drop's chains and Swarm Dive's looping queens.
 - **xgegui:** the Help menu and About (every library's version, Copy Versions), the box for a value over several lines, the File tab's edit and reload, and the step, draw and paint times on the Qt window that plays unevenly.

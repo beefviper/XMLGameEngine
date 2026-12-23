@@ -5,6 +5,7 @@
 
 #include "engine/engine.h"
 
+#include "engine/folder.h"
 #include "game/random.h"
 
 #include <algorithm>
@@ -69,13 +70,16 @@ namespace xge
 		window(std::move(newWindow)),
 		audio(newAudio ? std::move(newAudio) : std::make_unique<NullAudio>())
 	{
+		StepClock clock(game.loadSteps());
 		this->audio->load(game.getSounds(), game.resources());
+		clock.done("load its sounds");
 
 		// The window makes every object's picture, at its own scale; the
 		// pictures are drawn again at its size once a resize settles (render).
 		this->window->usePictures(game.resources());
 		this->window->init(game.getCurrentObjects());
 		settledFit = SettledFit(this->window->pictureScale());
+		clock.done("give the window its pictures");
 
 		game.setCurrentState(0);
 		syncedStateChanges = game.stateChangeCount();
@@ -198,8 +202,19 @@ namespace xge
 			last = now;
 			input();
 			update(seconds);
+			const Clock::time_point stepped = Clock::now();
 			if (isWindowOpen()) { render(); }
+			notePlayed(seconds, stepped - now, Clock::now() - stepped);
 		}
+	}
+
+	void Engine::notePlayed(float seconds, std::chrono::duration<double, std::milli> step, std::chrono::duration<double, std::milli> draw) noexcept
+	{
+		++playedSoFar.frames;
+		playedSoFar.seconds += static_cast<double>(seconds);
+		playedSoFar.stepping += step.count();
+		playedSoFar.longestStep = std::max(playedSoFar.longestStep, step.count());
+		playedSoFar.drawing += draw.count();
 	}
 
 	void Engine::input(void)
@@ -407,20 +422,13 @@ namespace xge
 			return;
 		}
 
-		// Written beside it and moved into place, so a program stopped while
-		// writing leaves the last good one.
 		try
 		{
 			const std::filesystem::path path{ keptFile };
 			if (path.has_parent_path()) { std::filesystem::create_directories(path.parent_path()); }
-			std::filesystem::path partial = path;
-			partial += ".partial";
-			{
-				std::ofstream out(partial, std::ios::trunc);
-				game.saveKept(out);
-				if (!out) { throw std::runtime_error("could not write " + partial.string()); }
-			}
-			std::filesystem::rename(partial, path);
+			std::ostringstream kept;
+			game.saveKept(kept);
+			replaceFile(path, kept.str());
 		}
 		catch (const std::exception& error)
 		{
@@ -614,21 +622,24 @@ namespace xge
 
 	void Engine::playHeldKeys(void)
 	{
-		const auto& holding = game.getCurrentState().holding;
-		if (holding.empty()) { return; }
+		if (game.getCurrentState().holding.empty()) { return; }
 
-		// A copy, as a command run may push or pop the state.
-		const auto bindings = holding;
 		const unsigned long now = game.stateChangeCount();
-		for (const auto& [key, commands] : bindings)
+		std::optional<KeyCode> last;
+		while (game.stateChangeCount() == now)
 		{
-			if (heldKeys.isDown(key) && pressedInState[static_cast<std::size_t>(key)] == now && game.stateChangeCount() == now)
-			{
-				// Held for this step: what it adds goes by the time passed.
-				commandExecutor.heldShare = game.stepTime();
-				runAsPress(commands);
-				commandExecutor.heldShare = 1.0f;
-			}
+			const auto& holding = game.getCurrentState().holding;
+			const auto next = last ? holding.upper_bound(*last) : holding.begin();
+			if (next == holding.end()) { break; }
+			last = next->first;
+			if (!heldKeys.isDown(*last) || pressedInState[static_cast<std::size_t>(*last)] != now) { continue; }
+
+			// Copied, as a command run may leave the state they are in.
+			holdRunning = next->second;
+			// Held for this step: what it adds goes by the time passed.
+			commandExecutor.heldShare = game.stepTime();
+			runAsPress(holdRunning);
+			commandExecutor.heldShare = 1.0f;
 		}
 		syncHeldKeysToState();
 	}

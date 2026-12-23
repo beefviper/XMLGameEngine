@@ -176,7 +176,7 @@ float4 ps(Shaded shaded) : SV_TARGET
 		Stage stage{ Stage::Idle };
 
 		Window::Textures<Picture> textures;
-		std::unordered_map<std::string, Visual> visuals;  // by object name
+		std::unordered_map<Name, Visual> visuals;  // by object name
 		// Pictures replaced while a frame may still draw them: let go once it
 		// is done.
 		std::vector<Picture> retired;
@@ -185,14 +185,14 @@ float4 ps(Shaded shaded) : SV_TARGET
 		void waitFor(UINT64 value)
 		{
 			if (fence->GetCompletedValue() >= value) { return; }
-			fence->SetEventOnCompletion(value, done);
+			check(fence->SetEventOnCompletion(value, done), "wait for the graphics card");
 			WaitForSingleObject(done, INFINITE);
 		}
 
 		UINT64 signal()
 		{
 			++fenceValue;
-			queue->Signal(fence.Get(), fenceValue);
+			check(queue->Signal(fence.Get(), fenceValue), "wait for the graphics card");
 			return fenceValue;
 		}
 
@@ -617,7 +617,7 @@ float4 ps(Shaded shaded) : SV_TARGET
 		if (p.stage == Parts::Stage::Recording) { p.submit(nullptr, {}); }
 		if (p.stage != Parts::Stage::Submitted) { return; }
 		p.stage = Parts::Stage::Idle;
-		p.swapChain->Present(1, 0);
+		check(p.swapChain->Present(1, 0), "show a frame (the graphics card was lost)");
 	}
 
 	float Direct3D12Window::fit() const

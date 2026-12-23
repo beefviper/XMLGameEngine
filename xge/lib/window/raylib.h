@@ -67,7 +67,7 @@ namespace xge
 		bool frameControlChecked{ false };
 		bool manualFrameControl{ false };
 		Textures<Texture2D> textures{ *this };
-		std::unordered_map<std::string, CachedVisual> visuals;  // by object name
+		std::unordered_map<Name, CachedVisual> visuals;  // by object name
 
 		// Makes the object's picture again, at pictureScale().
 		void build(Object& object, CachedVisual& visual);

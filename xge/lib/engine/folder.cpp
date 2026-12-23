@@ -5,6 +5,9 @@
 
 #include "engine/folder.h"
 
+#include <fstream>
+#include <sstream>
+#include <stdexcept>
 #include <system_error>
 #include <vector>
 
@@ -104,6 +107,32 @@ namespace xge
 
 		std::filesystem::current_path(folder, error);
 		return error ? std::filesystem::path() : folder;
+	}
+
+	std::string fileText(const std::filesystem::path& file)
+	{
+		std::ifstream in(file, std::ios::binary);
+		std::ostringstream read;
+		if (in && in.peek() != std::ifstream::traits_type::eof()) { read << in.rdbuf(); }
+		if (!in.is_open() || in.bad() || !read) { throw std::runtime_error("could not read " + file.string()); }
+		return read.str();
+	}
+
+	void replaceFile(const std::filesystem::path& file, const std::string& text)
+	{
+		std::filesystem::path partial = file;
+		partial += ".partial";
+		std::ofstream out(partial, std::ios::binary | std::ios::trunc);
+		out << text;
+		out.close();   // where a full disk shows
+		std::error_code error;
+		if (out) { std::filesystem::rename(partial, file, error); }
+		if (!out || error)
+		{
+			std::error_code ignored;
+			std::filesystem::remove(partial, ignored);
+			throw std::runtime_error("could not write " + file.string() + (error ? ": " + error.message() : std::string()));
+		}
 	}
 
 	std::filesystem::path gameFileGiven(const std::string& game)

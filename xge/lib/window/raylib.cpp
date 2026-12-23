@@ -14,7 +14,6 @@
 #include <cstdint>
 #include <memory>
 #include <cstdlib>
-#include <iostream>
 #include <stdexcept>
 
 namespace xge
@@ -277,11 +276,6 @@ namespace xge
 		{
 			frameControlChecked = true;
 			manualFrameControl = (GetFrameTime() == 0.0f);
-
-			if (manualFrameControl)
-			{
-				std::cout << "raylib: built with custom frame control, so the window swaps and polls for each frame itself" << std::endl;
-			}
 		}
 
 		if (manualFrameControl)
@@ -290,7 +284,6 @@ namespace xge
 			PollInputEvents();
 		}
 	}
-
 
 	Bitmap RaylibWindow::capture()
 	{

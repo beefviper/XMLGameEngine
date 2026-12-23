@@ -19,6 +19,7 @@
 #include <limits>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 #include <map>
@@ -39,8 +40,6 @@ namespace xge
 		std::string background;
 		std::string fullscreen;
 		int framerate{};
-
-		friend std::ostream& operator<<(std::ostream& o, WindowDesc const& f);
 	};
 
 	// One <collision> rule about another object, still unparsed. class/object
@@ -192,8 +191,6 @@ namespace xge
 		// object= selector, or with no selector at all (matches anything), as
 		// against the window's edges above.
 		std::vector<WrittenCollisionRule> others;
-
-		friend std::ostream& operator<<(std::ostream& o, WrittenCollisionData const& f);
 	};
 
 	// A parsed, ready-to-run version of WrittenCollisionRule.
@@ -1007,8 +1004,6 @@ namespace xge
 		// scenes are laid out (game/scenes.h), never read from the file.
 		std::string ownerState;
 		std::string ownerScene;
-
-		friend std::ostream& operator<<(std::ostream& o, WrittenObject const& f);
 	};
 
 	// Where a maze walker is headed (see play/maze.h): what its last <go>, <hunt>
@@ -1329,7 +1324,6 @@ namespace xge
 		// WrittenObject::line, for the messages of the checks made once all is loaded.
 		int line{ 0 };
 
-
 		// What the next frame reads of how the last one left it: whether it
 		// moved, or came into play or into view (playOneFrame).
 		struct Before
@@ -1346,7 +1340,6 @@ namespace xge
 			}
 		};
 		Before before;
-
 
 		// What it showed when the last frame ended: a picture that changed
 		// can touch what the old one did not, though nothing moved (a
@@ -1576,7 +1569,6 @@ namespace xge
 		// Points `bitmap` at the picture animation.index names (turned to the
 		// heading, if it turns) and marks the visual to be rebuilt.
 		void showAnimationFrame();
-
 
 		// Where its turning point is on the screen: the pivot, or the middle.
 		Vector2f pivotOnScreen() const;
@@ -1995,7 +1987,6 @@ namespace xge
 			float heldEvery{};
 		};
 
-
 		// A timed <hop> under way (a flight), a part (Parts::flights) while
 		// `airborne`: the whole way it goes, the
 		// seconds it takes, and the seconds flown so far (a double, so many
@@ -2398,7 +2389,6 @@ namespace xge
 		// object that does not turn.
 		void showHeading();
 
-
 		// Motion this object is given for one frame besides its own velocity.
 		// `riding` is the velocity of whatever it is riding (a collision rule
 		// with <ride />, e.g. a frog on a log): worked out again every frame,
@@ -2551,8 +2541,11 @@ namespace xge
 			Name to;
 			int thickness{ 1 };
 			Color color{};
-			// The line as last drawn, the tether's own picture.
+			// The line as last drawn, the tether's own picture, and its two
+			// ends in it.
 			PictureId drawn;
+			Vector2f drawnFrom;
+			Vector2f drawnTo;
 		};
 
 		// Its <hitbox>es (see WrittenCollisionData), any of them a touch; none,
@@ -2749,6 +2742,11 @@ namespace xge
 	// else one of livePartNames() (a heading only if it has one); nothing
 	// for neither. What a condition tests and compares with.
 	std::optional<float> numberOf(const Parts& parts, const Object& object, const std::string& name);
+
+	// Whether a text, or any text in a value (its operations' operands too),
+	// names something of `owner`'s: `owner` a whole word, then a dot.
+	bool saysOwner(const std::string& text, std::string_view owner);
+	bool saysOwner(const WrittenValue& value, std::string_view owner);
 
 	// Every name in `text` that starts with `from` (a whole word, followed
 	// by a dot) made to start with `to` instead; whether any was.

@@ -5,8 +5,6 @@
 
 #include "xml/tinyxml2.h"
 
-#include <iostream>
-
 namespace xge
 {
 	TinyXml2Node::TinyXml2Node(const tinyxml2::XMLElement* tinyElement) noexcept :
@@ -80,17 +78,13 @@ namespace xge
 
 	bool TinyXml2Document::load(const std::string& filename)
 	{
-		std::cout << "[TinyXML2] Loading file: " << filename << '\n';
-
 		const tinyxml2::XMLError error = document.LoadFile(filename.c_str());
 		if (error != tinyxml2::XML_SUCCESS)
 		{
 			errorMessage = document.ErrorStr();
-			std::cout << "[TinyXML2] XML file failed to parse: " << errorMessage << "\n\n";
 			return false;
 		}
 
-		std::cout << "[TinyXML2] XML file was parsed successfully\n\n";
 		return true;
 	}
 

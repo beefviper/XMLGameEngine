@@ -93,7 +93,7 @@ namespace xge
 
 		// The first hole makes the picture its own, kept whole for a reset;
 		// each after that is cut into it.
-		if (parts.unholed.has(object.id)) { resources.replace(object.drawn.bitmap, std::move(cut)); }
+		if (parts.unholed.has(object.id)) { resources.redraw(object.drawn.bitmap, [&](Bitmap& picture) { std::swap(picture, cut); }); }
 		else
 		{
 			parts.unholed.add(object.id, parts.orderOf(object.id), { object.drawn.bitmap });

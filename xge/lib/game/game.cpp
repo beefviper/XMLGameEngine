@@ -14,12 +14,12 @@
 #include "load/spelling.h"
 #include "play/verbs.h"
 
-
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <iomanip>
+#include <iostream>
 #include <limits>
 #include <optional>
 #include <regex>
@@ -32,8 +32,9 @@
 
 namespace xge
 {
-	Game::Game(GameData data)
+	Game::Game(GameData data) : loading(std::move(data.loading))
 	{
+		StepClock clock(loading);
 		// States that are copies of others, then what states and scenes own,
 		// among the game's objects and named in full.
 		takeStates(data.states);
@@ -48,7 +49,6 @@ namespace xge
 		nameOther(data.objects);
 		centerOnOwnSize(data.objects);
 		windowDesc = std::move(data.window);
-		validation = std::move(data.validation);
 		writtenVariables = std::move(data.variables);
 		writtenStates = std::move(data.states);
 		writtenObjects = std::move(data.objects);
@@ -73,7 +73,8 @@ namespace xge
 		expr.parts = &objectParts;
 		expr.styles = data.styles;
 		expr.sheets = data.sheets;
-		expr.init(windowDesc, writtenVariables, variables, writtenStates, states, writtenObjects, objects, writtenSounds, soundDescs, writtenPaths, paths);
+		clock.done("lay out its states and scenes");
+		expr.init(clock, windowDesc, writtenVariables, variables, writtenStates, states, writtenObjects, objects, writtenSounds, soundDescs, writtenPaths, paths);
 		expr.finishLoading();
 		for (std::size_t i = 0; i < objects.size(); ++i) { objectParts.placeAt(objects[i].id, i); }
 		expr.whenLiveRead = [this] { refreshLive(); };
@@ -220,6 +221,7 @@ namespace xge
 		follow();
 		// Positions made from a text's size, from the text it shows now.
 		resolveSizeDependentPositions();
+		clock.done("put everything in its place");
 	}
 
 	void Game::resolveSizeDependentPositions(void)
@@ -439,6 +441,7 @@ namespace xge
 		startFor(made).isVisible = true;
 		// Its picture is the one it is copied from, and so its size.
 		made.size = original.size;
+		++copiesSoFar.made;
 		writtenCopies[name] = std::make_shared<const WrittenObject>(std::move(copy));
 		spawned.push_back(std::move(made));
 		if (objectParts.boundTexts.has(spawned.back().id)) { relabel(spawned.back()); }
@@ -507,6 +510,7 @@ namespace xge
 			{
 				if (gone(object))
 				{
+					++copiesSoFar.gone;
 					letGoOwnPictures(object);
 					objectParts.freeId(object.id);
 				}
@@ -529,6 +533,7 @@ namespace xge
 				}
 				else
 				{
+					++copiesSoFar.gone;
 					letGoOwnPictures(object);
 					objectParts.freeId(object.id);
 				}
@@ -564,39 +569,6 @@ namespace xge
 		runsInTopStage.assign(objects.size(), 0);
 		if (!samePartners) { forgetPartners(); }
 		stageChanged();
-	}
-
-	void Game::printGame(void)
-	{
-		std::cout << "schema validation: " << validation << "\n\n";
-
-		std::cout << windowDesc << '\n';
-
-		for (auto& variable : variables)
-		{
-			std::cout << "variable: name=" << variable.first << ", value=" << variable.second << '\n';
-		}
-		std::cout << '\n';
-
-		for (auto& writtenObject : writtenObjects)
-		{
-			std::cout << writtenObject << '\n';
-		}
-
-		for (auto& object : objects)
-		{
-			std::cout << object << '\n';
-		}
-
-		for (auto& state : states)
-		{
-			std::cout << state << '\n';
-		}
-
-		for (const auto& sound : soundDescs)
-		{
-			std::cout << sound << '\n';
-		}
 	}
 
 	const std::vector<SoundDesc>& Game::getSounds(void) const noexcept
@@ -740,21 +712,21 @@ namespace xge
 		// The shortest path wins, as when the game loads (playing.rock, the
 		// rock of every room, over playing.room1.rock); two as short: neither.
 		const auto dots = [](const std::string& text) { return std::count(text.begin(), text.end(), '.'); };
-		std::string found;
+		Name found;
 		bool tied = false;
+		const auto weigh = [&](Name calling)
+		{
+			if (calling == found || !endsWith(calling)) { return; }
+			if (found.empty() || dots(calling) < dots(found)) { found = calling; tied = false; }
+			else if (dots(calling) == dots(found)) { tied = true; }
+		};
 		for (const Object& object : objects)
 		{
-			std::vector<std::string> callings{ object.name };
-			if (!object.groupName.empty()) { callings.push_back(object.groupName); }
-			callings.insert(callings.end(), object.outerGroups.begin(), object.outerGroups.end());
-			for (const std::string& calling : callings)
-			{
-				if (!endsWith(calling) || calling == found) { continue; }
-				if (found.empty() || dots(calling) < dots(found)) { found = calling; tied = false; }
-				else if (dots(calling) == dots(found)) { tied = true; }
-			}
+			weigh(object.name);
+			weigh(object.groupName);
+			for (const Name group : object.outerGroups) { weigh(group); }
 		}
-		return found.empty() || tied ? name : Name(found);
+		return found.empty() || tied ? name : found;
 	}
 
 	Object& Game::object(Name name)
@@ -968,7 +940,7 @@ namespace xge
 		}
 		else
 		{
-			std::cout << "warning: no variable " << target.written() << " to change\n";
+			std::cerr << "warning: no variable " << target.written() << " to change\n";
 		}
 	}
 
@@ -977,7 +949,7 @@ namespace xge
 		const float* value = variableOf(from);
 		if (!value || !variableOf(into))
 		{
-			std::cout << "warning: <copy variable=\"" << from.written() << "\" into=\"" << into.written() << "\" />: no such variable\n";
+			std::cerr << "warning: <copy variable=\"" << from.written() << "\" into=\"" << into.written() << "\" />: no such variable\n";
 			return;
 		}
 		setVariable(into.owner, into.variable, *value);
@@ -1391,7 +1363,7 @@ namespace xge
 				}
 				catch (const std::exception&)
 				{
-					std::cout << "warning: kept " << object->name << "." << variable->first << " is \"" << match[2].str() << "\", which is no number; left as it was\n";
+					std::cerr << "warning: kept " << object->name << "." << variable->first << " is \"" << match[2].str() << "\", which is no number; left as it was\n";
 				}
 			}
 		}
@@ -1404,7 +1376,7 @@ namespace xge
 		const std::string& by = entry.variable;
 		if (!from || !from->variable.countText(by))
 		{
-			std::cout << "warning: <rank variable=\"" << entry.written() << "\" into=\"" << table << "\" />: no such variable\n";
+			std::cerr << "warning: <rank variable=\"" << entry.written() << "\" into=\"" << table << "\" />: no such variable\n";
 			return;
 		}
 
@@ -1792,7 +1764,7 @@ namespace xge
 		Object* object = find(name);
 		if (!object)
 		{
-			std::cout << "warning: <reset object=\"" << name << "\" />: no such object\n";
+			std::cerr << "warning: <reset object=\"" << name << "\" />: no such object\n";
 			return;
 		}
 
@@ -2231,7 +2203,7 @@ namespace xge
 				if (found != scene.ways.end()) { return found->second; }
 			}
 		}
-		std::cout << "warning: way=\"" << way << "\": the current scene has no way of that name\n";
+		std::cerr << "warning: way=\"" << way << "\": the current scene has no way of that name\n";
 		return {};
 	}
 
@@ -2400,12 +2372,12 @@ namespace xge
 	{
 		// The names rules pick by (not only a class): what bears one of them
 		// is answered for alone, and so is what has such a rule.
-		std::set<std::string, std::less<>> picked;
+		std::vector<Name> picked;
 		for (const Object& object : among)
 		{
 			for (const CollisionRule& rule : object.kind->collisionData.others)
 			{
-				if (!rule.filterObject.empty()) { picked.insert(rule.filterObject); }
+				if (!rule.filterObject.empty() && std::find(picked.begin(), picked.end(), rule.filterObject) == picked.end()) { picked.push_back(rule.filterObject); }
 			}
 		}
 		const auto alone = [&](const Object& object)
@@ -2574,11 +2546,12 @@ namespace xge
 			const std::vector<LivePart>& live = liveParts();
 			for (std::size_t i = 0; i < objects.size(); ++i)
 			{
-				const std::vector<float*>& numbers = liveNumbersFor(objects[i].name);
-				for (std::size_t part = 0; part < numbers.size(); ++part)
+				const auto read = expr.liveReadOf.find(asRead(objects[i].name));
+				if (read == expr.liveReadOf.end()) { continue; }
+				for (const Evaluator::LiveRead& each : read->second)
 				{
-					if (!numbers[part] || (live[part].has && !live[part].has(objectParts, objects[i]))) { continue; }
-					liveLinks.push_back({ numbers[part], i, part });
+					if (live[each.part].has && !live[each.part].has(objectParts, objects[i])) { continue; }
+					liveLinks.push_back({ each.number, i, each.part });
 				}
 			}
 		}
@@ -2590,25 +2563,10 @@ namespace xge
 		}
 	}
 
-	const std::vector<float*>& Game::liveNumbersFor(Name owner)
+	Name Game::asRead(Name owner)
 	{
-		// Calc reads more of them: each is found again.
-		if (liveNumbersAt != expr.liveRead)
-		{
-			liveNumbersOf.clear();
-			liveNumbersAt = expr.liveRead;
-		}
-		const auto [at, added] = liveNumbersOf.try_emplace(owner);
-		if (added)
-		{
-			const std::string prefix = Calc::nameOf(owner) + ".";
-			for (const std::string& part : livePartNames())
-			{
-				const std::string name = prefix + part;
-				const auto found = expr.liveNumbers.find(name);
-				at->second.push_back(found != expr.liveNumbers.end() && expr.calc.has(name) ? &found->second : nullptr);
-			}
-		}
+		const auto [at, added] = namesAsRead.try_emplace(owner);
+		if (added) { at->second = Name::of(Calc::nameOf(owner)); }
 		return at->second;
 	}
 
@@ -2704,7 +2662,7 @@ namespace xge
 		{
 			if (liveWarned.insert(live.where + error.what()).second)
 			{
-				std::cout << "warning: " << error.what() << "; it does what it did as the game loaded\n";
+				std::cerr << "warning: " << error.what() << "; it does what it did as the game loaded\n";
 			}
 			return live.loaded->command;
 		}
@@ -2720,7 +2678,7 @@ namespace xge
 		const LivePart* part = livePartNamed(target.variable);
 		if (!part)
 		{
-			std::cout << "warning: <set variable=\"" << target.written() << "\">: no such variable\n";
+			std::cerr << "warning: <set variable=\"" << target.written() << "\">: no such variable\n";
 			return false;
 		}
 
@@ -2736,7 +2694,7 @@ namespace xge
 		}
 		if (!found)
 		{
-			std::cout << "warning: <set variable=\"" << target.written() << "\">: no object named '" << owner << "'\n";
+			std::cerr << "warning: <set variable=\"" << target.written() << "\">: no object named '" << owner << "'\n";
 		}
 		return found;
 	}
@@ -3017,7 +2975,7 @@ namespace xge
 			{
 				if (liveWarned.insert(condition.where + error.what()).second)
 				{
-					std::cout << "warning: " << error.what() << "; the condition compares with what it was as the game loaded\n";
+					std::cerr << "warning: " << error.what() << "; the condition compares with what it was as the game loaded\n";
 				}
 			}
 		}

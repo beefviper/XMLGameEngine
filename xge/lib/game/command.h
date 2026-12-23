@@ -775,7 +775,6 @@ namespace xge
 		std::shared_ptr<WhenBody> body;
 	};
 
-
 	// <pick class="red" />: a picker over a board game's map of cells takes
 	// up the piece of that class in its cell (column and row), one with a
 	// move it can make; refused when there is none, or while the piece it
@@ -1553,9 +1552,5 @@ namespace xge
 
 	std::ostream& operator<<(std::ostream& o, const Command& command);
 	std::ostream& operator<<(std::ostream& o, const Picture& picture);
-
-	// How a value and a command tag read in printGame()'s output.
 	std::ostream& operator<<(std::ostream& o, const WrittenValue& value);
-	std::ostream& operator<<(std::ostream& o, const WrittenCommand& command);
-	std::ostream& operator<<(std::ostream& o, const std::vector<WrittenCommand>& commands);
 }

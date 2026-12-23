@@ -56,13 +56,22 @@ namespace xge
 
 		// One object's own picture, which nothing else shows (a picture with
 		// holes cut in it, a tether's line): drawn again in place by
-		// `replace`, and let go by `release` when the object is done with it
+		// `redraw`, and let go by `release` when the object is done with it
 		// (it then reads as empty). Only for what own() gave. In a copy of
 		// a game that a computer tries moves on, a picture of the game it
-		// copies is never changed: replace gives `owned` a new one of its
+		// copies is never changed: redraw gives `owned` a new one of its
 		// own, and release leaves it.
 		PictureId own(Bitmap made);
-		void replace(PictureId& owned, Bitmap made);
+
+		// `draw` draws the whole picture into the Bitmap it is given, which
+		// holds an earlier drawing: one drawn again every frame keeps going
+		// through the same two, rather than making one a frame.
+		template <typename Draw>
+		void redraw(PictureId& owned, Draw&& draw)
+		{
+			draw(spare);
+			showSpare(owned);
+		}
 		void release(PictureId owned);
 
 		// While a computer tries a move on the game (Game::Snapshot), what
@@ -91,11 +100,13 @@ namespace xge
 
 	private:
 		PictureId keep(std::shared_ptr<const Bitmap> made);
+		void showSpare(PictureId& owned);
 		bool holds(PictureId id) const noexcept;
 		PictureId::Held& held(PictureId id) { return pictures[id.index() - 1]; }
 		const PictureId::Held& held(PictureId id) const { return pictures[id.index() - 1]; }
 
 		std::deque<PictureId::Held> pictures;   // [0] is id 1
+		Bitmap spare;                           // what redraw draws in
 		bool trying{ false };
 		std::vector<std::pair<std::uint32_t, PictureId::Held>> changedInTry;   // each picture as it was, by index
 		std::vector<std::uint32_t> madeInTry;

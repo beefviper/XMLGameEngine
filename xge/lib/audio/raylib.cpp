@@ -99,6 +99,8 @@ namespace xge
 			if (!IsSoundValid(sounds[desc.name]))
 			{
 				std::cerr << "warning: raylib could not make the sound '" << desc.name << "'\n";
+				sounds.erase(desc.name);
+				continue;
 			}
 
 			if (desc.loop)
@@ -106,6 +108,12 @@ namespace xge
 				Loop& loop = loops[desc.name];
 				loop.wav = wavOf(samples);
 				loop.music = LoadMusicStreamFromMemory(".wav", loop.wav.data(), static_cast<int>(loop.wav.size()));
+				if (!IsMusicValid(loop.music))
+				{
+					std::cerr << "warning: raylib could not make the looping sound '" << desc.name << "'\n";
+					loops.erase(desc.name);
+					continue;
+				}
 				loop.music.looping = true;
 			}
 		}

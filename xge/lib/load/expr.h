@@ -12,13 +12,13 @@
 #include "picture/color.h"
 #include "game/command.h"
 #include "load/calc.h"
+#include "load/steps.h"
 #include "game/object.h"
 #include "game/random.h"
 #include "audio/sound.h"
 #include "game/states.h"
 
 #include <functional>
-#include <iostream>
 #include <map>
 #include <memory>
 #include <optional>
@@ -149,7 +149,7 @@ namespace xge
 		// size) and the object made, its pictures shared with `from`'s.
 		Object spawnObject(WrittenObject& written, const Object& from);
 
-		void init(const WindowDesc& windowDesc,
+		void init(StepClock& clock, const WindowDesc& windowDesc,
 			const std::vector<std::pair<std::string, WrittenValue>>& writtenVariables, std::map<std::string, float>& variables,
 			std::vector<WrittenState>& writtenStates, std::vector<State>& states,
 			std::vector<WrittenObject>& writtenObjects, std::vector<Object>& objects,
@@ -213,10 +213,25 @@ namespace xge
 		void bind(const std::string& name, float& value);
 		std::unordered_map<std::string, float*> unbound;
 
+		// Where a value is written, said only in a message: a text, and the
+		// operations inside it that lead to the value. Linked rather than
+		// joined up, as a value is worked out many times a frame.
+		class Place
+		{
+		public:
+			Place(const std::string& written) : text(&written) {}
+			Place(const Place& around, const std::string& op) : outer(&around), text(&op) {}
+			std::string said() const { return outer ? outer->said() + " > <" + *text + ">" : *text; }
+
+		private:
+			const Place* outer{ nullptr };
+			const std::string* text;
+		};
+
 		// A value's number: its expression worked out, or the number its tag
 		// makes. `where` says whose value it is, for the message if the
 		// expression does not compile (std::runtime_error).
-		float evaluate(const WrittenValue& value, const std::string& where);
+		float evaluate(const WrittenValue& value, const Place& where);
 		// The same for where an object starts: an update="live" one may read
 		// what is only known while the game runs (Object::follows).
 		float evaluateStart(const WrittenValue& value, const std::string& where);
@@ -241,11 +256,11 @@ namespace xge
 		// combined with each of the others in turn. A divisor of 0 gives 0:
 		// while loading it is an error unless the divisor is `late`; while
 		// the game runs, where throwing would end it, a warning once a place.
-		Answer evaluateOperation(const WrittenOperation& operation, const std::string& where);
+		Answer evaluateOperation(const WrittenOperation& operation, const Place& where);
 
 		// Whether an operand's name is something that is `late` while loading.
 		bool isLate(const std::string& name) const;
-		float evaluateExpression(const std::string& text, const std::string& where);
+		float evaluateExpression(const std::string& text, const Place& where);
 
 		// The Picture for a sprite, as the window backends draw it. For a
 		// drawing of lines, a <bitmap> (rows of text) or an <svg>, a Line the
@@ -285,7 +300,6 @@ namespace xge
 			return resources.picture(key, std::forward<Draw>(draw));
 		}
 
-
 		// Every picture the game has loaded or made, each held once.
 		Resources resources;
 
@@ -297,7 +311,6 @@ namespace xge
 
 		// The game's <styles>, for the palettes a <become style> asks for.
 		std::vector<WrittenStyle> styles;
-
 
 		// The game's <sheets> (their pictures are opened by the Resources).
 		std::vector<Sheet> sheets;
@@ -366,9 +379,18 @@ namespace xge
 		std::unordered_map<std::string, float> liveNumbers;
 		// On the heap, so a text compiled to read it still can after a move.
 		std::unique_ptr<float> people = std::make_unique<float>(1.0f);
-		// How many of them have gone into calc so far; one that goes in while
-		// the game runs is first given its number by whenLiveRead.
+		// Those that have gone into calc, by the object they are of (its name
+		// as Calc::nameOf has it), each with its place in livePartNames; and
+		// how many. One that goes in while the game runs is first given its
+		// number by whenLiveRead.
+		struct LiveRead
+		{
+			std::size_t part;
+			float* number;
+		};
+		std::unordered_map<Name, std::vector<LiveRead>> liveReadOf;
 		std::size_t liveRead = 0;
+		void noteLiveRead(const std::string& name, float& number);
 		std::function<void()> whenLiveRead;
 
 		// The texts already found to name none of liveNumbers while loading,

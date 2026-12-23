@@ -57,7 +57,7 @@ namespace xge
 		bool drawing{ false };   // between BeginScene and EndScene
 
 		Window::Textures<ComPtr<IDirect3DTexture9>> textures;
-		std::unordered_map<std::string, Visual> visuals;  // by object name
+		std::unordered_map<Name, Visual> visuals;  // by object name
 
 		// Fits the window's drawing to its size again, after a resize or when
 		// the device was lost (another program took the screen) and is back.

@@ -13,8 +13,6 @@
 #include <string>
 #include <vector>
 #include <map>
-#include <optional>
-#include <ostream>
 
 namespace xge
 {
@@ -107,10 +105,7 @@ namespace xge
 		// objects are copied already. Empty when it is a state of its own.
 		std::string from;
 
-		friend std::ostream& operator<<(std::ostream& o, WrittenState const& f);
-
 	private:
-
 	};
 
 	// A scene, made ready to run: its path (playing.room1), and the
@@ -173,9 +168,6 @@ namespace xge
 		// again after a pause carries on where it was.
 		std::vector<Timer> timers;
 
-		friend std::ostream& operator<<(std::ostream& o, State const& f);
-
 	private:
-
 	};
 }

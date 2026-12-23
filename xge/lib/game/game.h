@@ -23,7 +23,6 @@
 #include "game/goals.h"
 
 #include <functional>
-#include <iostream>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -38,7 +37,6 @@
 #include <optional>
 #include <random>
 #include <tuple>
-#include <assert.h>
 
 namespace xge
 {
@@ -114,9 +112,15 @@ namespace xge
 		// after a frame in which a text's words changed its size. See
 		// Object::Layout.
 		void resolveSizeDependentPositions(void);
-		void printGame(void);
 
 		WindowDesc& getWindowDesc(void) noexcept;
+
+		// How long each step of its loading took, in order; what plays it
+		// adds its own (Engine).
+		std::vector<LoadStep>& loadSteps() noexcept { return loading; }
+		// How many copies have been made and have left since it loaded.
+		struct Copies { unsigned long made{ 0 }; unsigned long gone{ 0 }; };
+		const Copies& copies() const noexcept { return copiesSoFar; }
 
 		// Every picture the game has loaded or made, each held once.
 		const Resources& resources() const noexcept { return expr.resources; }
@@ -708,7 +712,6 @@ namespace xge
 		Players playerGroups{ *this };
 		Sounds soundBoard{ *this };
 
-
 		// Marks the objects (and every member of the groups) of these names
 		// as kept (Object::kept); a name that is no object stops the load.
 		void keep(const std::vector<Name>& names);
@@ -723,12 +726,9 @@ namespace xge
 		// Only those a text has read are kept up (Evaluator::liveRead).
 		struct LiveLink { float* number; std::size_t object; std::size_t part; };
 		std::vector<LiveLink> liveLinks;
-		// For an object's name, the number each live part is read through
-		// (null: no text reads it), found by text once while calc reads the
-		// same live numbers.
-		std::unordered_map<Name, std::vector<float*>> liveNumbersOf;
-		std::size_t liveNumbersAt = 0;
-		const std::vector<float*>& liveNumbersFor(Name owner);
+		// An object's name as a text reads it (Calc::nameOf), made once.
+		std::unordered_map<Name, Name> namesAsRead;
+		Name asRead(Name owner);
 		bool liveLinked = false;
 		std::size_t liveLinkedAt = 0;
 		std::set<std::string> liveWarned;
@@ -739,14 +739,12 @@ namespace xge
 		std::unordered_map<VariableName, float*, VariableName::Hash> expressionSlots;
 		std::size_t expressionSlotsOf = 0;
 
-
 		WindowDesc windowDesc;
 
 		Evaluator expr;
 
-		// How the game file was checked against xgedef.xsd (GameData),
-		// only ever read back by printGame().
-		std::string validation;
+		// How long each part of its loading took (GameData).
+		std::vector<LoadStep> loading;
 
 		std::vector<std::pair<std::string, WrittenValue>> writtenVariables;
 		std::map<std::string, float> variables;
@@ -817,6 +815,7 @@ namespace xge
 		std::unordered_map<std::pair<Name, Name>, std::vector<std::size_t>, ByTwoNames> filtered;
 		const std::vector<std::size_t>& matching(Name filterClass, Name filterObject);
 		unsigned long resets = 0;
+		Copies copiesSoFar;
 		WrittenDemo demo;
 		bool demoAsked = false;
 		bool fullscreenAsked = false;

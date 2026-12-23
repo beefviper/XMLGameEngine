@@ -23,6 +23,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
+#include <iostream>
 #include <memory>
 #include <optional>
 #include <set>
@@ -35,8 +36,7 @@ namespace xge
 		// Whether a value says self.
 		bool saysSelf(const WrittenValue& value)
 		{
-			WrittenValue probe = value;
-			return renameInValue(probe, "@self", "@self_");
+			return saysOwner(value, "@self");
 		}
 
 		// Whether a condition's class= and object= pick the object.
@@ -329,7 +329,7 @@ namespace xge
 
 		if ((condition.remaining || condition.total == Total::Count) && std::none_of(objects.begin(), objects.end(), [&](const Object& object) { return matchesFilter(writtenCondition, object); }))
 		{
-			std::cout << "warning: " << owner << (condition.remaining ? ": a condition with remaining= matches no object at all, so it would fire at once\n"
+			std::cerr << "warning: " << owner << (condition.remaining ? ": a condition with remaining= matches no object at all, so it would fire at once\n"
 				: ": a condition with total=\"count\" matches no object at all, so it counts 0\n");
 		}
 	}

@@ -359,12 +359,12 @@ namespace xge
 			if (picture.rgba.empty())
 			{
 				const std::uint8_t clear[4] = { 0, 0, 0, 0 };
-				if (!made.resize({ 1, 1 })) { std::cout << "error: SFML: failed to make a texture for '" << object.name << "'\n"; }
+				if (!made.resize({ 1, 1 })) { std::cerr << "error: SFML: failed to make a texture for '" << object.name << "'\n"; }
 				made.update(clear);
 			}
 			else if (!made.loadFromImage(sf::Image(sf::Vector2u(width, height), picture.rgba.data())))
 			{
-				std::cout << "error: SFML: failed to make a texture from the picture of '" << object.name << "'\n";
+				std::cerr << "error: SFML: failed to make a texture from the picture of '" << object.name << "'\n";
 			}
 			made.setSmooth(smooth);
 		});

@@ -159,7 +159,6 @@ namespace xge
 		if (renderer) { SDL_DestroyRenderer(renderer); renderer = nullptr; }
 		if (window) { SDL_DestroyWindow(window); window = nullptr; }
 
-
 		for (SDL_GameController*& pad : pads)
 		{
 			if (pad) { SDL_GameControllerClose(pad); pad = nullptr; }
@@ -383,14 +382,15 @@ namespace xge
 				picture.width, picture.height, 32, picture.width * 4, SDL_PIXELFORMAT_RGBA32);
 			if (!surface)
 			{
-				std::cout << "error: SDL2: failed to make a surface from the picture of '" << object.name << "': " << SDL_GetError() << std::endl;
+				std::cerr << "error: SDL2: failed to make a surface from the picture of '" << object.name << "': " << SDL_GetError() << std::endl;
 				return;
 			}
 
 			made = SDL_CreateTextureFromSurface(renderer, surface);
 			SDL_FreeSurface(surface);
 
-			if (made)
+			if (!made) { std::cerr << "error: SDL2: failed to make a texture from the picture of '" << object.name << "': " << SDL_GetError() << std::endl; }
+			else
 			{
 				SDL_SetTextureBlendMode(made, SDL_BLENDMODE_BLEND);
 				SDL_SetTextureScaleMode(made, smooth ? SDL_ScaleModeLinear : SDL_ScaleModeNearest);

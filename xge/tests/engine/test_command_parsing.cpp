@@ -97,7 +97,6 @@ TEST_CASE("an unknown command tag is an error that names it", "[command_parsing]
 
 TEST_CASE("operator<<(CmdResetObject) prints readably", "[command_parsing]")
 {
-	// Used by Game::printGame's debug output.
 	std::ostringstream out;
 	out << Command{ CmdResetObject{ "paddle2" } };
 
