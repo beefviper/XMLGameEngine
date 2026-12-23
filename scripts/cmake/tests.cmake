@@ -376,6 +376,7 @@ set(windows_cpp_games
 	xge/tests/written/cells
 	xge/tests/written/crossways
 	xge/tests/written/drift
+	xge/tests/written/geese
 	xge/tests/written/hose
 	xge/tests/written/hounds
 	xge/tests/written/marbles
