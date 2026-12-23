@@ -65,6 +65,7 @@
   <xsl:include href="words/inc.xsl" />
   <xsl:include href="words/keep.xsl" />
   <xsl:include href="words/knock.xsl" />
+  <xsl:include href="words/land.xsl" />
   <xsl:include href="words/line.xsl" />
   <xsl:include href="words/maze.xsl" />
   <xsl:include href="words/move.xsl" />

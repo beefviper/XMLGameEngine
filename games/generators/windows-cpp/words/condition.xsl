@@ -22,6 +22,15 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="condition/@who" mode="knows"><xsl:if test=". != 'self' or not(ancestor::object or ancestor::group)">of another</xsl:if></xsl:template>
+  <!-- who="group": of any of the group the rule is in; none of them with <remaining> 0 -->
+  <xsl:template match="condition/@who[. = 'group']" mode="knows" priority="1" />
+  <xsl:template match="condition[@who = 'group']" mode="knows" priority="3">
+    <xsl:choose>
+      <xsl:when test="not(count(ancestor::group[1] | $grids) = count($grids))">of a group not in rows</xsl:when>
+      <xsl:when test="@object or @class or @distance or @touching or not(@sprite or @variable)">of what else is so of its group</xsl:when>
+      <xsl:when test="remaining and (@variable or not(number(remaining) = 0))">of how many of its group are left</xsl:when>
+    </xsl:choose>
+  </xsl:template>
   <!-- one that only holds others: what of them has none of its own to do is asked at once -->
   <xsl:template match="condition[not(@*)][condition][not(*[not(self::condition or self::first or self::otherwise)])]" mode="knows" priority="2" />
   <xsl:template match="condition" mode="knows" priority="1">
@@ -76,6 +85,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
     <xsl:variable name="variable" select="@variable" />
     <xsl:variable name="sprite" select="@sprite" />
     <xsl:variable name="number" select="atleast | atmost | above | below | equal | unequal" />
+    <xsl:variable name="none-left" select="remaining" />
     <xsl:variable name="against">
       <xsl:choose>
         <xsl:when test="atleast"> &gt;= </xsl:when>
@@ -89,6 +99,16 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
     </xsl:variable>
     <xsl:choose>
       <xsl:when test="@on"><xsl:for-each select="(ancestor::state | ancestor::scenes)[last()]"><xsl:call-template name="new-name" /></xsl:for-each></xsl:when>
+      <!-- !any(boulders, [](const Boulder&amp; each) { return each.look == Look::Round; }) -->
+      <xsl:when test="@who = 'group'">
+        <xsl:for-each select="ancestor::group[1]">
+          <xsl:value-of select="substring('!', 1, number(boolean($none-left)))" /><xsl:text>any(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>, [</xsl:text><xsl:if test="$number[* or string(number(.)) = 'NaN']">this</xsl:if><xsl:text>](const </xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; each) { return </xsl:text>
+          <xsl:if test="count(. | $dying) = count($dying)">each.visible &amp;&amp; </xsl:if>
+          <xsl:if test="$sprite"><xsl:text>each.look == </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template><xsl:if test="$number"> &amp;&amp; </xsl:if></xsl:if>
+          <xsl:if test="$number"><xsl:text>each</xsl:text><xsl:apply-templates select="." mode="part"><xsl:with-param name="part" select="$variable" /></xsl:apply-templates><xsl:value-of select="$against" /></xsl:if>
+          <xsl:text>; })</xsl:text>
+        </xsl:for-each>
+      </xsl:when>
       <xsl:when test="remaining"><xsl:call-template name="remaining" /></xsl:when>
       <xsl:when test="@distance">
         <!-- distance(lamb, shepherd) &lt; calling -->
@@ -350,7 +370,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
 
   <xsl:template match="condition" mode="verb">
     <xsl:variable name="asked" select="$states/conditions//condition[@sprite or @variable][@object = ($grids | $copied)/@name or @class = ($grids | $copied)/@class]" />
-    <xsl:if test="$asked[count(. | $picking) != count($picking)]">
+    <xsl:if test="$asked[count(. | $picking) != count($picking)] or //condition[@who = 'group']">
 // Whether that is so of any of them.
 template &lt;typename Things, typename Test&gt;
 bool any(const Things&amp; things, Test test)

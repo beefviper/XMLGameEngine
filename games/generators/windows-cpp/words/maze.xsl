@@ -252,7 +252,7 @@ inline bool isLadder(const Maze&amp; maze, Cell tile)
 // Held up on a tile: by a ladder there, or by the bottom of the map, a wall<xsl:choose><xsl:when test="$stood-on">,
 // a ladder or what it stands on under it.</xsl:when><xsl:otherwise> or
 // a ladder under it.</xsl:otherwise></xsl:choose>
-inline bool isHeld(const Thing&amp; walker, const Maze&amp; maze, Cell tile, const std::vector&lt;bool&gt;&amp; shut)
+inline bool isHeld(<xsl:if test="$stood-on">const Thing&amp; walker, </xsl:if>const Maze&amp; maze, Cell tile, const std::vector&lt;bool&gt;&amp; shut)
 {
 	const Cell under = nextTile(tile, Side::Bottom);
 	if (isLadder(maze, tile) || !isTile(maze.map, under) || shut[indexOf(maze.map, under)] || isLadder(maze, under)) { return true; }
@@ -265,11 +265,11 @@ inline bool isHeld(const Thing&amp; walker, const Maze&amp; maze, Cell tile, con
 
 // Whether it may step that way from a tile: not into a wall, only down where nothing
 // holds it up, up a ladder only, and down one or onto one.
-inline bool canStep(const Thing&amp; walker, const Maze&amp; maze, Cell tile, Side way, const std::vector&lt;bool&gt;&amp; shut)
+inline bool canStep(<xsl:if test="$stood-on">const Thing&amp; walker, </xsl:if>const Maze&amp; maze, Cell tile, Side way, const std::vector&lt;bool&gt;&amp; shut)
 {
 	const Cell next = nextTile(tile, way);
 	if (!isTile(maze.map, next) || shut[indexOf(maze.map, next)]) { return false; }
-	if (!isHeld(walker, maze, tile, shut)) { return way == Side::Bottom; }
+	if (!isHeld(<xsl:if test="$stood-on">walker, </xsl:if>maze, tile, shut)) { return way == Side::Bottom; }
 	if (way == Side::Top) { return isLadder(maze, tile); }
 	if (way == Side::Bottom) { return isLadder(maze, tile) || isLadder(maze, next); }
 	return true;
@@ -277,7 +277,7 @@ inline bool canStep(const Thing&amp; walker, const Maze&amp; maze, Cell tile, Si
 </xsl:if><xsl:if test="$hunts/search">
 // How many steps it is to a tile from every one that leads there, -1 from the others:
 // out from it, a step at a time<xsl:if test="$upright">, by the ways the walker may go</xsl:if>.
-inline std::vector&lt;int&gt; stepsTo(<xsl:if test="$upright">const Thing&amp; walker, const Maze&amp; maze, </xsl:if><xsl:if test="not($upright)">const Map&amp; map, </xsl:if>Cell to, const std::vector&lt;bool&gt;&amp; shut)
+inline std::vector&lt;int&gt; stepsTo(<xsl:if test="$stood-on">const Thing&amp; walker, </xsl:if><xsl:if test="$upright">const Maze&amp; maze, </xsl:if><xsl:if test="not($upright)">const Map&amp; map, </xsl:if>Cell to, const std::vector&lt;bool&gt;&amp; shut)
 {
 <xsl:if test="$upright">	const Map&amp; map = maze.map;
 </xsl:if>	std::vector&lt;int&gt; steps(shut.size(), -1);
@@ -290,7 +290,7 @@ inline std::vector&lt;int&gt; stepsTo(<xsl:if test="$upright">const Thing&amp; w
 		for (const Side way : ways)
 		{
 <xsl:choose><xsl:when test="$upright">			const Cell from = nextTile(tile, opposite(way));
-			if (!isTile(map, from) || shut[indexOf(map, from)] || steps[indexOf(map, from)] &gt;= 0 || !canStep(walker, maze, from, way, shut)) { continue; }
+			if (!isTile(map, from) || shut[indexOf(map, from)] || steps[indexOf(map, from)] &gt;= 0 || !canStep(<xsl:if test="$stood-on">walker, </xsl:if>maze, from, way, shut)) { continue; }
 </xsl:when><xsl:otherwise>			const Cell from = nextTile(tile, way);
 			if (!isTile(map, from) || shut[indexOf(map, from)] || steps[indexOf(map, from)] &gt;= 0) { continue; }
 </xsl:otherwise></xsl:choose>			steps[indexOf(map, from)] = steps[indexOf(map, tile)] + 1;
@@ -314,7 +314,7 @@ inline Side huntersWay(const Thing&amp; walker, const Maze&amp; maze, Cell tile,
 <xsl:if test="$hunts[not(search)]">
 	if (hunt.search)
 	{</xsl:if>
-	const std::vector&lt;int&gt; steps = stepsTo(<xsl:choose><xsl:when test="$upright">walker, maze</xsl:when><xsl:otherwise>maze.map</xsl:otherwise></xsl:choose>, tileUnder(maze.map, *hunt.quarry), <xsl:choose><xsl:when test="$planned">shutTiles(maze, true)</xsl:when><xsl:otherwise>shut</xsl:otherwise></xsl:choose>);
+	const std::vector&lt;int&gt; steps = stepsTo(<xsl:choose><xsl:when test="$upright"><xsl:if test="$stood-on">walker, </xsl:if>maze</xsl:when><xsl:otherwise>maze.map</xsl:otherwise></xsl:choose>, tileUnder(maze.map, *hunt.quarry), <xsl:choose><xsl:when test="$planned">shutTiles(maze, true)</xsl:when><xsl:otherwise>shut</xsl:otherwise></xsl:choose>);
 	std::optional&lt;Side&gt; shortest;
 	int fewest = 0;
 	for (const Side way : open)
@@ -343,8 +343,8 @@ inline std::optional&lt;Side&gt; chooseWay(const Thing&amp; walker, const Maze&a
 	const Walk&amp; walk = walker.walk;
 	const bool moving = walker.velocity != sf::Vector2f{};
 	const std::vector&lt;bool&gt; shut = shutTiles(maze);
-<xsl:choose><xsl:when test="$upright">	const auto isOpen = [&amp;](Side way) { return canStep(walker, maze, tile, way, shut); };
-	if (!isHeld(walker, maze, tile, shut)) { return isOpen(Side::Bottom) ? std::optional(Side::Bottom) : std::nullopt; }
+<xsl:choose><xsl:when test="$upright">	const auto isOpen = [&amp;](Side way) { return canStep(<xsl:if test="$stood-on">walker, </xsl:if>maze, tile, way, shut); };
+	if (!isHeld(<xsl:if test="$stood-on">walker, </xsl:if>maze, tile, shut)) { return isOpen(Side::Bottom) ? std::optional(Side::Bottom) : std::nullopt; }
 	if (walk.told == Walk::Told::Nothing) { return std::nullopt; }
 </xsl:when><xsl:otherwise>	const auto isOpen = [&amp;](Side way)
 	{
@@ -382,11 +382,12 @@ inline void walk(Thing&amp; walker, const Maze&amp; maze, float elapsed<xsl:if t
 {
 	Walk&amp; walk = walker.walk;
 <xsl:if test="$walkers[count(. | $dying) = count($dying)]">	if (!walker.visible) { return; }
+</xsl:if><xsl:if test="$walkers[(. | ancestor::group)[count(. | $leaping) = count($leaping)]]">	if (walker.leap) { return; }
 </xsl:if><xsl:if test="not($upright)">	if (walk.told == Walk::Told::Nothing) { return; }
 </xsl:if>	const Cell tile = tileUnder(maze.map, walker);
 	const bool onMap = isTile(maze.map, tile);
 	const sf::Vector2f middle = middleOfTile(maze.map, tile) - walker.size / 2.0f; // where it is in the middle of its tile
-<xsl:choose><xsl:when test="$upright">	const bool held = !onMap || isHeld(walker, maze, tile, shutTiles(maze));
+<xsl:choose><xsl:when test="$upright">	const bool held = !onMap || isHeld(<xsl:if test="$stood-on">walker, </xsl:if>maze, tile, shutTiles(maze));
 	const bool falls = !held || (walker.velocity.y &gt; 0 &amp;&amp; !isLadder(maze, tile) &amp;&amp; !isLadder(maze, nextTile(tile, Side::Bottom)));
 	const float speed = walk.told == Walk::Told::Nothing || falls ? maze.falling : walk.speed;
 </xsl:when><xsl:otherwise>	const float speed = walk.speed;

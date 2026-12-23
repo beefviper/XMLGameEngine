@@ -12,7 +12,7 @@
     <xsl:choose>
       <xsl:when test="ancestor::map">of one in a map</xsl:when>
       <xsl:when test="not(ancestor::object or ancestor::group)">of nothing</xsl:when>
-      <xsl:when test="ancestor::group/actions/action[move] or (ancestor::object | ancestor::group)/actions/action[thrust or turn or hop or climb or jump or swing] or ancestor::object/actions/action/move and $states/computer">of one that its keys move</xsl:when>
+      <xsl:when test="ancestor::group/actions/action[move] or (ancestor::object | ancestor::group)/actions/action[thrust or turn or climb or jump or swing] or ancestor::object/actions/action/move and $states/computer">of one that its keys move</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="stop" mode="statement">
