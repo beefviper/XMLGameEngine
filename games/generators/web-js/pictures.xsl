@@ -328,11 +328,11 @@ function turnedLines({ lines }, degrees, side) {
   const middleOfAll = way => (Math.min(...ends.map(end => end[way])) + Math.max(...ends.map(end => end[way]))) / 2;
   const middleX = middleOfAll('x');
   const middleY = middleOfAll('y');
-  const turned = ({ x, y }) => ({
-    x: (side - 1) / 2 + (x - middleX) * cosine(degrees) - (y - middleY) * sine(degrees),
-    y: (side - 1) / 2 + (x - middleX) * sine(degrees) + (y - middleY) * cosine(degrees),
+  const turned = ({ x, y }, { thickness }) => ({
+    x: (side - thickness) / 2 + (x - middleX) * cosine(degrees) - (y - middleY) * sine(degrees),
+    y: (side - thickness) / 2 + (x - middleX) * sine(degrees) + (y - middleY) * cosine(degrees),
   });
-  return lines.map(line => ({ ...line, from: turned(line.from), to: turned(line.to) }));
+  return lines.map(({ from, to, ...line }) => ({ ...line, from: turned(from, line), to: turned(to, line) }));
 }
 </xsl:text>
     </xsl:if>

@@ -14,6 +14,11 @@
   <xsl:variable name="dragged" select="$movable[drag]" />
   <xsl:variable name="speeding" select="$dragged | $thrusting | $accelerating" />
 
+  <xsl:template name="lying">
+    <xsl:if test="$rubbed"><xsl:text>    if (thing.settled) thing.settled.ago += seconds;
+    if (isLying(thing)) continue;
+</xsl:text></xsl:if>
+  </xsl:template>
   <xsl:template name="dragging">
     <xsl:if test="$speeding">
       <xsl:text>
@@ -46,10 +51,11 @@ function changeSpeeds(seconds) {</xsl:otherwise>
     thing.velocityY *= kept;
 </xsl:text></xsl:when>
         <xsl:when test="not($dragged)"><xsl:text>    if (thing.accelerationX === undefined) continue;
-    thing.velocityX += thing.accelerationX * seconds;
+</xsl:text><xsl:call-template name="lying" /><xsl:text>    thing.velocityX += thing.accelerationX * seconds;
     thing.velocityY += thing.accelerationY * seconds;
 </xsl:text></xsl:when>
         <xsl:otherwise>
+          <xsl:call-template name="lying" />
           <xsl:text>    const { drag, accelerationX = 0, accelerationY = 0 } = thing;
 </xsl:text>
           <xsl:choose>

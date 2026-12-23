@@ -168,7 +168,7 @@
   <xsl:variable name="reset" select="$placed[(. | ancestor::group)/*[self::collisions or self::actions or self::timers]//reset[not(@*)]] | $placed[count(. | $revealed) = count($revealed)]" />
   <xsl:variable name="each-back" select="$grids[@many][count(. | $revealed) = count($revealed) or (velocity or maze or count(. | $sent) = count($sent)) and not(places) or ancestor-or-self::group/*[self::collisions or self::actions or self::timers]//reset[not(@*)]]
       | $grids[not(@many)][count(. | $revealed) = count($revealed) or ancestor-or-self::group/*[self::collisions or self::actions or self::timers]//reset[not(@*)]]" />
-  <xsl:variable name="started" select="$reset | $placed[sprite or parent::group/sprite][not(sprite/text or parent::group/sprite/text)][count(. | $begun) != count($begun)][variables/variable//random
+  <xsl:variable name="started" select="$reset | $placed[pivot][count(. | $begun) != count($begun)] | $placed[sprite or parent::group/sprite][not(sprite/text or parent::group/sprite/text)][count(. | $begun) != count($begun)][variables/variable//random
       or (position | velocity | parent::group/position | parent::group/velocity)//*[not(*)][contains(., '.') and string(number(.)) = 'NaN']]" />
 
   <!-- Those whose place is a number of the scene. -->
@@ -181,7 +181,7 @@
       | $placed[$starts-over or ancestor-or-self::*/@in][not(@name = /game/keeps/keep/@object)][(. | parent::group)/velocity or (. | parent::group)/maze or (. | ancestor::group)/actions/action[move or track]
         or (. | parent::group)/variables/variable[not(@update = 'live')] or sprite[2] or parent::group/sprite[2] or @name = $changed-things/@name
         or (. | parent::group)/timers or sprite/animation or parent::group/sprite/animation
-        or (. | parent::group)/mass or count(. | $scene-placed) = count($scene-placed) or (. | parent::group)[count(. | $dying) = count($dying)]]" />
+        or (. | parent::group)/mass or pivot or count(. | $scene-placed) = count($scene-placed) or (. | parent::group)[count(. | $dying) = count($dying)]]" />
 
   <!-- Of those, the ones that never leave their place. -->
   <xsl:variable name="still" select="$begun[count(. | $placed-by-size) != count($placed-by-size)][count((self::object | parent::group) | $moving) != count($moving)][count(. | $scene-placed) != count($scene-placed)]
@@ -384,6 +384,7 @@
       </xsl:when>
       <xsl:otherwise><xsl:call-template name="look-fields"><xsl:with-param name="sprites" select="$sprites" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
+    <xsl:if test="$sprites[2]/circle"><xsl:value-of select="concat($indent, 'round: true,&#10;')" /></xsl:if>
     <xsl:if test="count($kind | $untouched) = count($untouched)"><xsl:value-of select="concat($indent, 'touchable: ', not($kind/ancestor-or-self::*/collisions/off), ',&#10;')" /></xsl:if>
     <xsl:if test="$sprites/animation"><xsl:value-of select="concat($indent, 'shown: 0,&#10;')" /></xsl:if>
     <xsl:for-each select="$sprites[last() = 1]/animation/then[*]">
@@ -406,7 +407,8 @@
     <xsl:apply-templates select="variables/variable | parent::group/variables/variable[not(@name = current()/variables/variable/@name)]" mode="number-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="push-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="pull-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
-    <xsl:for-each select="$kind/mass | $kind/drag">
+    <xsl:apply-templates select="self::object" mode="swing-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:for-each select="$kind/mass | $kind/drag | $kind/friction">
       <xsl:value-of select="concat($indent, name(), ': ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>,&#10;</xsl:text>
     </xsl:for-each>
     <xsl:if test="count(. | $each-back) = count($each-back) or (self::member or count(. | $revealed) = count($revealed)) and count(. | $reset) = count($reset)"><xsl:value-of select="concat($indent, 'reset: ')" /><xsl:apply-templates select="." mode="start-name" /><xsl:text>,&#10;</xsl:text></xsl:if>
@@ -440,7 +442,7 @@
   <xsl:template match="rectangle | circle" mode="looks-like">
     <xsl:apply-templates select="." mode="look-size" />
     <xsl:text>color: </xsl:text><xsl:apply-templates select="color" mode="color" /><xsl:if test="not(color)">'white'</xsl:if>
-    <xsl:if test="self::circle">, round: true</xsl:if>
+    <xsl:if test="self::circle[not(../../sprite[2])]">, round: true</xsl:if>
   </xsl:template>
 
   <!-- What it looks like, one way or several. -->
@@ -485,7 +487,7 @@
 
   <!-- A variable named as one of a record's own fields. -->
   <xsl:template match="object[maze]/variables/variable[contains(' map walls walk ladders stands falling ', concat(' ', @name, ' '))] | group[maze]/variables/variable[contains(' map walls walk ladders stands falling ', concat(' ', @name, ' '))]" mode="knows" priority="3">named as a field of its own</xsl:template>
-  <xsl:template match="object/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture mass drag round place atEdge touches meets drawn reset links growing animation shown facing timers gone kind heading then list reset aim ends thickness number hitbox follow unseen touchable leap mates tile ', concat(' ', @name, ' '))] | group/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture mass drag round place atEdge touches meets drawn reset links growing animation shown facing timers gone kind heading then list reset aim ends thickness number hitbox follow unseen touchable leap mates tile ', concat(' ', @name, ' '))]" mode="knows" priority="2">named as a field of its own</xsl:template>
+  <xsl:template match="object/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture mass drag round place atEdge touches meets drawn reset links growing animation shown facing timers gone kind heading then list reset aim ends thickness number hitbox follow unseen touchable leap mates tile pivot stroke spin friction settled rest ', concat(' ', @name, ' '))] | group/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture mass drag round place atEdge touches meets drawn reset links growing animation shown facing timers gone kind heading then list reset aim ends thickness number hitbox follow unseen touchable leap mates tile pivot stroke spin friction settled rest ', concat(' ', @name, ' '))]" mode="knows" priority="2">named as a field of its own</xsl:template>
 
   <!-- : width, or nothing more when the number is named as the field is. -->
   <xsl:template match="*" mode="field">
@@ -509,7 +511,9 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="sprite/circle | circle/radius | circle/color" mode="knows" />
-  <xsl:template match="sprite[../sprite[2]]/circle" mode="knows" priority="2">of a thing with several looks</xsl:template>
+  <xsl:template match="sprite[../sprite[2]]/circle" mode="knows" priority="2">
+    <xsl:if test="../../sprite[not(circle) or normalize-space(circle/radius) != normalize-space(current()/radius)]">of a thing with other looks</xsl:if>
+  </xsl:template>
 
   <!-- Where it starts and how fast, along an axis: a member's own, else its
        group's, else 0; a cell of a group as far on as its column or its row. -->
@@ -743,6 +747,7 @@
     </xsl:for-each>
     <xsl:choose>
       <xsl:when test="self::object[not(sprite)]" />
+      <xsl:when test="self::object/pivot"><xsl:apply-templates select="." mode="hang-again"><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:when>
       <xsl:when test="count(. | $placed-by-size) = count($placed-by-size)"><xsl:value-of select="concat('  ', $it, '.place();&#10;')" /></xsl:when>
       <xsl:otherwise>
         <xsl:value-of select="concat('  ', $it, '.x = ')" />

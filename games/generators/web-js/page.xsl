@@ -10,6 +10,8 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="game/window | game/window/@name | game/window/width | game/window/height" mode="knows" />
+  <!-- the most frames a second: a browser shows as many as the screen does -->
+  <xsl:template match="window/framerate" mode="knows"><xsl:if test="number(.) &lt; 60">below 60</xsl:if></xsl:template>
   <xsl:template match="game/variables | game/variables/variable | variable/@name" mode="knows" />
 
   <xsl:template match="game" mode="page">
@@ -70,6 +72,8 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="pulling" />
     <xsl:call-template name="rising" />
     <xsl:call-template name="dragging" />
+    <xsl:call-template name="settling" />
+    <xsl:call-template name="swinging" />
     <xsl:call-template name="demo" />
     <xsl:text>
 // One frame: </xsl:text>
@@ -181,6 +185,8 @@ function play(now) {
 
   <xsl:variable name="shapes" select="//objects//rectangle | //objects//circle" />
   <xsl:variable name="circles" select="//objects//circle" />
+  <!-- one that is round whatever it looks like -->
+  <xsl:variable name="round-looks" select="$circles[parent::sprite/../sprite[2]]" />
   <!-- the groups of a map are lists that grow and shrink, so a state lists the lists -->
   <xsl:variable name="flat"><xsl:if test="$maps or $copied">.flat()</xsl:if></xsl:variable>
 
@@ -241,7 +247,7 @@ function drawThing(thing) {
           <xsl:text>  const { </xsl:text>
           <xsl:variable name="fields">
             <xsl:if test="$shapes or $tethers">, color</xsl:if>
-            <xsl:if test="$circles">, round</xsl:if>
+            <xsl:if test="$circles and not($round-looks)">, round</xsl:if>
             <xsl:if test="$bitmaps and not($animations)">, picture</xsl:if>
             <xsl:if test="$texts">, words, style</xsl:if>
             <xsl:if test="$tethers">, ends, thickness</xsl:if>
@@ -289,7 +295,7 @@ function drawThing(thing) {
             </xsl:choose>
             <xsl:if test="$colored and $shapes"><xsl:text>  pen.fillStyle = color;&#10;</xsl:text></xsl:if>
             <xsl:if test="$circles">
-              <xsl:text>  if (round) {
+              <xsl:text>  if (</xsl:text><xsl:if test="$round-looks">thing.</xsl:if><xsl:text>round) {
     pen.beginPath();
     pen.arc(thing.x + thing.width / 2, thing.y + thing.height / 2, thing.width / 2, 0, 2 * Math.PI);
     pen.fill();

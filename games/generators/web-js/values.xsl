@@ -154,7 +154,7 @@ function between(low, high) {
         </xsl:otherwise>
       </xsl:choose>
     </xsl:if>
-    <xsl:if test="//sine | //cosine | //deflect | $kinds[heading]//fire | $drawn/heading or //thrust or $lined[ancestor::*/heading]">
+    <xsl:if test="//sine | //cosine | //deflect | $kinds[heading]//fire | $drawn/heading or $hinged or //thrust or $lined[ancestor::*/heading]">
       <xsl:text>
 // Of an angle in degrees.
 function sine(degrees) {

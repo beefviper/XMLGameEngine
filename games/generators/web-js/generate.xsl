@@ -39,6 +39,8 @@
   <xsl:include href="demo.xsl" />
   <xsl:include href="drag.xsl" />
   <xsl:include href="driving.xsl" />
+  <xsl:include href="friction.xsl" />
+  <xsl:include href="swinging.xsl" />
   <xsl:include href="facing.xsl" />
   <xsl:include href="rising.xsl" />
   <xsl:include href="pictures.xsl" />

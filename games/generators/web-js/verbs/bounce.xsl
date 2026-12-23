@@ -30,9 +30,23 @@ function bounceOff(thing, other, side</xsl:text><xsl:if test="$bounce-shares">, 
   const way = </xsl:text><xsl:value-of select="$way-off" /><xsl:text>(thing, other, side);
   const speed = thing.velocityX * way.x + thing.velocityY * way.y;
   if (speed &gt;= 0) return;
-  thing.velocityX -= </xsl:text><xsl:value-of select="$twice" /><xsl:text> * speed * way.x;
+</xsl:text>
+      <xsl:if test="$rubbed"><xsl:text>  const before = { x: thing.velocityX, y: thing.velocityY };&#10;</xsl:text></xsl:if>
+      <xsl:choose>
+        <xsl:when test="$settling">
+          <xsl:text>  // what is pulled settles rather than bounce for ever
+  const settles = </xsl:text><xsl:if test="$bounce-shares">share &lt;= 1 &amp;&amp; </xsl:if><xsl:text>-speed &lt; settlingSpeed(thing, way);
+  const lost = settles ? speed : </xsl:text><xsl:value-of select="$twice" /><xsl:text> * speed;
+  thing.velocityX -= lost * way.x;
+  thing.velocityY -= lost * way.y;
+</xsl:text>
+        </xsl:when>
+        <xsl:otherwise><xsl:text>  thing.velocityX -= </xsl:text><xsl:value-of select="$twice" /><xsl:text> * speed * way.x;
   thing.velocityY -= </xsl:text><xsl:value-of select="$twice" /><xsl:text> * speed * way.y;
-}
+</xsl:text></xsl:otherwise>
+      </xsl:choose>
+      <xsl:if test="$rubbed"><xsl:text>  rub(thing, other, way, before);&#10;</xsl:text></xsl:if>
+      <xsl:text>}
 </xsl:text>
     </xsl:if>
     <xsl:if test="not($slanted) or //collision[@edge]/bounce"><xsl:call-template name="bounce-side" /></xsl:if>

@@ -199,7 +199,7 @@ function touchesAny(thing, others) {
 
   <xsl:variable name="touches" select="($movable | $families)/collisions/collision[not(@edge)]" />
   <!-- Whether there are so many that touch that each says what it can meet. -->
-  <xsl:variable name="many" select="boolean($grids[ancestor-or-self::group/collisions/collision[not(@edge)]])" />
+  <xsl:variable name="many" select="boolean($grids[ancestor-or-self::group/collisions/collision[not(@edge)]] or $swinging)" />
 
   <xsl:key name="verb" match="collision/* | action/* | input/*[not(self::button)] | condition/* | otherwise/* | timer/* | then/*" use="name()" />
 
@@ -495,7 +495,7 @@ function surfaceBetween(thing, other) {
     y = flatter.alongX * out;
   }
   const length = Math.hypot(x, y);
-  return length > 0.01 ? { x: x / length, y: y / length } : undefined;
+  return length > 0.01 ? { x: x / length, y: y / length</xsl:text><xsl:if test="$swinging">, point</xsl:if><xsl:text> } : undefined;
 }
 
 // The middle of the pixels drawn in both or, of two that only just touch, of those of
@@ -570,8 +570,15 @@ function spreadNear(parts, point) {
 // The way one thing goes off another: off what is drawn, across its surface there.
 function wayOff(thing, other, side) {
   const way = (thing.drawn || other.drawn) &amp;&amp; surfaceBetween(thing, other);
-  return way ? { ...way, depth: 0 } : wayApart(thing, other, side);
-}
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$swinging"><xsl:text>  if (way) return { ...way, depth: howDeep(thing, other, way) };
+  return { ...wayApart(thing, other, side), point: middleOfBox(other) };
+</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>  return way ? { ...way, depth: 0 } : wayApart(thing, other, side);
+</xsl:text></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>}
 </xsl:text></xsl:if>
     <xsl:text>
 // The way straight out of the other towards the thing, one long, and how deep
@@ -642,6 +649,7 @@ function wayApart(thing, other, side = shallowest(thing, other)) {
     </xsl:choose>
     <xsl:text>function touching(thing, other, seconds</xsl:text><xsl:if test="$newcomers">, anew</xsl:if><xsl:text>) {
 </xsl:text>
+    <xsl:if test="$swinging"><xsl:text>  if (thing.spin || other.spin) return turningMeeting(thing, other, seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$by-drawing"><xsl:text>  const near = meeting(thing, other, seconds</xsl:text><xsl:if test="$newcomers">, anew</xsl:if><xsl:text>);
   if (!near</xsl:text></xsl:if>
     <xsl:choose>
@@ -1109,9 +1117,14 @@ function moveAll(seconds) {
     <xsl:text>) {
 </xsl:text>
     <xsl:if test="$hides"><xsl:text>      if (!thing.visible) continue;&#10;</xsl:text></xsl:if>
-    <xsl:text>      thing.x += </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text> * time;
+    <xsl:choose>
+      <xsl:when test="$swinging"><xsl:text>      moveOn(thing, time);
+</xsl:text></xsl:when>
+      <xsl:otherwise><xsl:text>      thing.x += </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text> * time;
       thing.y += </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text> * time;
-    }
+</xsl:text></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>    }
     if (!next) </xsl:text>
     <xsl:choose>
       <xsl:when test="$newcomers"><xsl:text>break;
