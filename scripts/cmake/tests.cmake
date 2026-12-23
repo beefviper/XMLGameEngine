@@ -376,6 +376,7 @@ set(windows_cpp_games
 	games/descriptions/nightwings
 	games/descriptions/pinball
 	games/descriptions/puttpark
+	games/descriptions/ravine
 	games/descriptions/robothalls
 	games/descriptions/rockfall
 	games/descriptions/sapper

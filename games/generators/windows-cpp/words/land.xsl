@@ -9,7 +9,8 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="collision[not(@edge)]//land" mode="knows">
-    <xsl:if test="$pixels">where something is met by what is drawn of it</xsl:if>
+    <xsl:variable name="met" select="ancestor::collision/@class | ancestor::collision/@object" />
+    <xsl:if test="($kinds | $outer-groups)[(@name | @class) = $met or generate-id() = generate-id(current()/ancestor::collisions/..)]/descendant-or-self::*/collisions/type or ($kinds | $outer-groups)[(@name | @class) = $met or generate-id() = generate-id(current()/ancestor::collisions/..)]/ancestor::group/collisions/type">where something is met by what is drawn of it</xsl:if>
   </xsl:template>
   <xsl:template match="land" mode="statement">
     <xsl:param name="thing" />

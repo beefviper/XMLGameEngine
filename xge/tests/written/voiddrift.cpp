@@ -136,10 +136,10 @@ TEST_CASE("the small hunter aims at where the ship is going to be")
 	game.hunting.due = 1;
 	game.hunting.luck = -1;
 	play(game, 1);
-	REQUIRE(game.smallhunter1.visible);
-	CHECK_FALSE(game.hunter1.visible);
-	game.smallhunter1.position = { 100, 500 };
-	game.smallhunter1.velocity = { 0, 0 };
+	REQUIRE(game.smallhunter.visible);
+	CHECK_FALSE(game.hunter.visible);
+	game.smallhunter.position = { 100, 500 };
+	game.smallhunter.velocity = { 0, 0 };
 	game.ship.position = { 300, 480 };
 	game.ship.velocity = { 0, -60 };
 	game.ship.drag = 0;

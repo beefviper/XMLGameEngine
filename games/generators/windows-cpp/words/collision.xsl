@@ -18,6 +18,7 @@
   <!-- One in another: when both say so. <collision sprite>: while it looks so, as it did
        when they touched. -->
   <xsl:template match="collision/collision" mode="knows" priority="1"><xsl:if test="@class or @object or @edge">that says of what again</xsl:if></xsl:template>
+  <xsl:template match="collision/@side" mode="knows"><xsl:if test="ancestor::map or ../@edge">in a map, or of an edge</xsl:if></xsl:template>
   <xsl:template match="collision/@sprite" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
     <xsl:if test="$its[not(sprite[@name = current()] or member/sprite[@name = current()] or self::*[count(. | $looked-together) = count($looked-together)]/descendant::sprite[@name = current()])]">that it has not</xsl:if>
@@ -155,13 +156,21 @@
   <xsl:template match="collision" mode="rule">
     <xsl:param name="one" />
     <xsl:variable name="when">
-      <xsl:if test="@edge and @edge != 'all'">
+      <xsl:variable name="side" select="(@edge | @side)[. != 'all']" />
+      <xsl:if test="$side">
+        <xsl:variable name="more" select="@sprite or @unless or condition or any" />
         <xsl:choose>
-          <xsl:when test="@edge = 'vertical'">side == Side::Top || side == Side::Bottom</xsl:when>
-          <xsl:when test="@edge = 'horizontal'">side == Side::Left || side == Side::Right</xsl:when>
-          <xsl:otherwise>side == Side::<xsl:value-of select="concat(translate(substring(@edge, 1, 1), $lower, $upper), substring(@edge, 2))" /></xsl:otherwise>
+          <xsl:when test="$side = 'vertical' or $side = 'horizontal'">
+            <xsl:if test="$more">(</xsl:if>
+            <xsl:choose>
+              <xsl:when test="$side = 'vertical'">side == Side::Top || side == Side::Bottom</xsl:when>
+              <xsl:otherwise>side == Side::Left || side == Side::Right</xsl:otherwise>
+            </xsl:choose>
+            <xsl:if test="$more">)</xsl:if>
+          </xsl:when>
+          <xsl:otherwise>side == Side::<xsl:value-of select="concat(translate(substring($side, 1, 1), $lower, $upper), substring($side, 2))" /></xsl:otherwise>
         </xsl:choose>
-        <xsl:if test="@sprite or @unless or condition or any"> &amp;&amp; </xsl:if>
+        <xsl:if test="$more"> &amp;&amp; </xsl:if>
       </xsl:if>
       <xsl:apply-templates select="." mode="tests"><xsl:with-param name="thing" select="string($one)" /></xsl:apply-templates>
     </xsl:variable>
@@ -561,7 +570,7 @@ inline const std::vector&lt;Box&gt;&amp; turnedParts(const Picture&amp; picture,
 		const auto row = static_cast&lt;int&gt;(std::floor((at.y * right.x - at.x * right.y + size.y / 2 + edge) / picture.scale));
 		if (row &lt; 0 || row >= static_cast&lt;int&gt;(picture.rows.size())) { return false; }
 		const std::string&amp; squares = picture.rows[static_cast&lt;std::size_t&gt;(row)];
-		return column >= 0 &amp;&amp; column &lt; static_cast&lt;int&gt;(squares.size()) &amp;&amp; squares[static_cast&lt;std::size_t&gt;(column)] != '.';
+		return column >= 0 &amp;&amp; column &lt; static_cast&lt;int&gt;(squares.size()) &amp;&amp; <xsl:choose><xsl:when test="$solids">isSolid(squares[static_cast&lt;std::size_t&gt;(column)], picture.letters)</xsl:when><xsl:otherwise>squares[static_cast&lt;std::size_t&gt;(column)] != '.'</xsl:otherwise></xsl:choose>;
 	};
 	for (int y = 0; y &lt; side; ++y)
 	{
@@ -643,7 +652,7 @@ inline std::optional&lt;Meeting&gt; touching(const Thing&amp; one, const Thing&a
 // one past it already, at once.
 inline std::optional&lt;float&gt; reaching(const Thing&amp; thing, Side side, float seconds)
 {
-	if (<xsl:if test="$dying">!thing.visible || </xsl:if><xsl:if test="$rooms">!thing.here || </xsl:if><xsl:if test="$untouched">!thing.touchable || </xsl:if><xsl:if test="$leaps">thing.leap || </xsl:if><xsl:call-template name="still"><xsl:with-param name="thing" select="'thing'" /></xsl:call-template>) { return std::nullopt; }
+	if (<xsl:if test="$dying">!thing.visible || </xsl:if><xsl:if test="$rooms">!thing.here || </xsl:if><xsl:if test="$untouched">!thing.touchable || </xsl:if><xsl:if test="$leaps">thing.leap || </xsl:if><xsl:variable name="apart" select="$swinging and ($dying or $rooms or $untouched or $leaps) and not($placing)" /><xsl:if test="$apart">(</xsl:if><xsl:call-template name="still"><xsl:with-param name="thing" select="'thing'" /></xsl:call-template><xsl:if test="$apart">)</xsl:if>) { return std::nullopt; }
 <xsl:if test="$riders">	const sf::Vector2f going = motion(thing);
 </xsl:if>	float distance = 0;
 	float speed = 0;

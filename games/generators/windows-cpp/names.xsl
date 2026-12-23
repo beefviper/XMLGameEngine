@@ -56,7 +56,7 @@
   <xsl:template name="member-name">
     <xsl:call-template name="free-name">
       <xsl:with-param name="name"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:with-param>
-      <xsl:with-param name="taken" select="concat($reserved, ' position velocity size visible color round text textSize look Look picture riding acceleration byPixels was timer touchable drag mass cell gone animation at shownFor lookBefore start hitbox hitboxes heading aim thickness number hidden going way every wait links growing carries carriedAt carrier dropped ', substring('altitude rise fall springs ', 1, 27 * boolean($flying)), substring('light dark lit opaque lights ', 1, 29 * boolean($darks)), substring('facing ', 1, 7 * boolean($lookers)), substring('grounded jumping climbing climb ladder floor across ', 1, 60 * boolean($footed)))" />
+      <xsl:with-param name="taken" select="concat($reserved, ' position velocity size visible color round text textSize look Look picture riding acceleration byPixels was timer touchable drag mass cell gone animation at shownFor lookBefore start hitbox hitboxes heading aim thickness number hidden going way every wait links growing carries carriedAt carrier dropped ', substring('altitude rise fall springs ', 1, 27 * boolean($flying)), substring('spin stroke swayed pivot ', 1, 200 * boolean(//sway | //pivot)), substring('light dark lit opaque lights ', 1, 29 * boolean($darks)), substring('facing ', 1, 7 * boolean($lookers)), substring('grounded jumping climbing climb ladder floor across ', 1, 60 * boolean($footed)))" />
     </xsl:call-template>
   </xsl:template>
 
@@ -66,6 +66,9 @@
   <xsl:template match="member" mode="field">
     <xsl:call-template name="cpp-name"><xsl:with-param name="name" select="concat(../@name, count(preceding-sibling::member) + 1)" /></xsl:call-template>
   </xsl:template>
+
+  <!-- all there is of a group in a group -->
+  <xsl:template match="group/group[not(columns or rows)]/member[not(@name) and count(../member) = 1]" mode="field" priority="2"><xsl:call-template name="cpp-name"><xsl:with-param name="name" select="../@name" /></xsl:call-template></xsl:template>
 
   <!-- one of paddles: paddle, of flies: fly -->
   <xsl:template name="singular">

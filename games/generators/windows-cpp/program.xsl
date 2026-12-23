@@ -520,6 +520,7 @@ constexpr float slack = 0.0001f;
       <xsl:value-of select="concat('&#9;&#9;grip(', $list, ', elapsed);&#10;')" />
     </xsl:if>
     <xsl:apply-templates select="$its[count(. | $drivers) = count($drivers)]" mode="drive-call" />
+    <xsl:apply-templates select="$its[sway]" mode="sway-call" />
     <xsl:apply-templates select="$its[count(. | $seekers) = count($seekers)]" mode="seek-call" />
     <xsl:variable name="gains" select="$its[count(. | $gaining) = count($gaining)] | $its/member[count(. | $gaining) = count($gaining)] | $its//thrust" />
     <xsl:if test="$its[count(. | $footed) = count($footed)]"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { thing->grounded = false; } // until it lands again&#10;')" /></xsl:if>

@@ -6,7 +6,8 @@
 
 <!-- <carry />: picks up what it touched, one thing at a time, and takes it along where it
      was held until a <drop /> or until either starts again. What is carried goes as
-     its carrier does, so it still meets what is on the way. -->
+     its carrier does, so it still meets what is on the way. A carrier that swings takes it
+     round its hinge, as fast as that point of it goes. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
@@ -19,7 +20,8 @@
   <xsl:template match="collision[not(@edge)]/carry" mode="knows">
     <xsl:choose>
       <xsl:when test="ancestor::map">in a map</xsl:when>
-      <xsl:when test="(ancestor::object | ancestor::group)/heading">by one that turns</xsl:when>
+      <xsl:when test="$swinging and not($carries[not(ancestor::*[self::object or self::group][last()]/descendant-or-self::*[count(. | $swinging) = count($swinging)])])" />
+      <xsl:when test="(ancestor::object | ancestor::group)/heading or $swinging">by one that turns</xsl:when>
       <xsl:when test="not(ancestor::collision/@class or ancestor::collision/@object)">of whatever it touches</xsl:when>
       <xsl:when test="$copied[(@name | @class | ancestor::group/@name | ancestor::group/@class) = current()/ancestor::collision/@*[name() = 'class' or name() = 'object']] or ancestor::group[@copies]">of or by copies</xsl:when>
     </xsl:choose>
@@ -76,7 +78,7 @@ inline void pickUp(Thing&amp; thing, Thing&amp; other)
 	if (thing.carries) { thing.carries->carrier = nullptr; }
 	if (other.carrier) { other.carrier->carries = nullptr; }
 	thing.carries = &amp;other;
-	thing.carriedAt = other.position - thing.position;
+	thing.carriedAt = </xsl:text><xsl:choose><xsl:when test="$swinging">turnedBy(other.position + other.size / 2.0f - hingeOf(thing), -thing.heading)</xsl:when><xsl:otherwise>other.position - thing.position</xsl:otherwise></xsl:choose><xsl:text>;
 	other.carrier = &amp;thing;
 }
 
@@ -91,13 +93,20 @@ inline void takeAlong(const std::vector&lt;Thing*>&amp; things)
 	}
 }
 
-// Exactly where it is held, its carrier stopped on the way or not.
+// Exactly where it is held, its carrier stopped on the way or not</xsl:text><xsl:if test="$swinging">: round its hinge, and
+// as fast as that point of it goes</xsl:if><xsl:text>.
 inline void holdCarried(const std::vector&lt;Thing*>&amp; things)
 {
 	for (Thing* thing : things)
 	{
-		if (thing->carries) { thing->carries->position = thing->position + thing->carriedAt; }
-</xsl:text><xsl:if test="$drops">&#9;&#9;if (thing->dropped &amp;&amp; !overlapping(*thing, *thing->dropped)) { thing->dropped = nullptr; }&#10;</xsl:if><xsl:text>	}
+</xsl:text><xsl:choose><xsl:when test="$swinging">		if (thing->carries)
+		{
+			const sf::Vector2f middle = hingeOf(*thing) + turnedBy(thing->carriedAt, thing->heading);
+			thing->carries->position = middle - thing->carries->size / 2.0f;
+			thing->carries->velocity = speedAt(*thing, middle);
+		}
+</xsl:when><xsl:otherwise>		if (thing->carries) { thing->carries->position = thing->position + thing->carriedAt; }
+</xsl:otherwise></xsl:choose><xsl:if test="$drops">&#9;&#9;if (thing->dropped &amp;&amp; !overlapping(*thing, *thing->dropped)) { thing->dropped = nullptr; }&#10;</xsl:if><xsl:text>	}
 }
 </xsl:text>
   </xsl:template>

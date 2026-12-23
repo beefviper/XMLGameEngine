@@ -111,7 +111,24 @@
       <xsl:with-param name="third" select="$style/color" />
       <xsl:with-param name="last" select="$its-style/color" />
     </xsl:call-template>
-    <xsl:text> } };&#10;</xsl:text>
+    <xsl:text> }</xsl:text>
+    <xsl:variable name="letters"><xsl:apply-templates select="." mode="solid-letters" /></xsl:variable>
+    <xsl:if test="$letters != ''"><xsl:value-of select="concat(substring(', {}', 1, 4 * boolean($drawn-with-lines)), ', &quot;', $letters, '&quot;')" /></xsl:if>
+    <xsl:text> };&#10;</xsl:text>
+  </xsl:template>
+
+  <!-- <solid char>: only those letters of its pictures touch others -->
+  <xsl:variable name="solids" select="($kinds | $outer-groups)/collisions/solid" />
+  <xsl:template match="collisions/solid | solid/@char" mode="knows" />
+  <xsl:template match="collisions/solid" mode="knows" priority="1">
+    <xsl:variable name="its" select="../.." />
+    <xsl:choose>
+      <xsl:when test="../type[normalize-space(.) != 'pixel'] or not(../type)">of what is touched by a box</xsl:when>
+      <xsl:when test="$kinds[not(count(. | $its | $its//group) = count($its | $its//group))][(. | ancestor::group)/collisions/type][.//bitmap/@from = $its//bitmap/@from]">of a picture another shows too</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="bitmap" mode="solid-letters">
+    <xsl:for-each select="(ancestor::*[self::object or self::group] | $kinds[current()/parent::pictures][.//bitmap/@from = current()/@name]/ancestor-or-self::*[self::object or self::group])/collisions/solid"><xsl:value-of select="@char" /></xsl:for-each>
   </xsl:template>
 
   <!-- { '*', red }, { 'w', sf::Color::White }: of each letter, what is said first.
@@ -148,20 +165,32 @@
     <xsl:call-template name="line-type" />
     <xsl:if test="$pixels and $in-rows">
       <xsl:text>
-// The squares drawn in the rows of a picture: a box for each run of them.
-inline std::vector&lt;Box&gt; solidParts(const std::vector&lt;std::string&gt;&amp; rows, float scale)
+</xsl:text><xsl:if test="$solids"><xsl:text>// Whether a square of a picture touches others: one of those letters, or any but a dot.
+inline bool isSolid(char square, const std::string&amp; letters)
+{
+	return letters.empty() ? square != '.' : letters.find(square) != std::string::npos;
+}
+
+</xsl:text></xsl:if><xsl:text>// The </xsl:text><xsl:choose><xsl:when test="$solids">solid squares</xsl:when><xsl:otherwise>squares drawn</xsl:otherwise></xsl:choose><xsl:text> in the rows of a picture: a box for each run of them.
+inline std::vector&lt;Box&gt; solidParts(const std::vector&lt;std::string&gt;&amp; rows, float scale</xsl:text><xsl:if test="$solids">, const std::string&amp; letters</xsl:if><xsl:text>)
 {
 	std::vector&lt;Box&gt; parts;
 	for (std::size_t down = 0; down &lt; rows.size(); ++down)
 	{
 		const std::string&amp; row = rows[down];
-		for (std::size_t from = row.find_first_not_of('.'); from != std::string::npos;)
+</xsl:text><xsl:choose><xsl:when test="$solids"><xsl:text>		for (std::size_t to = 0; to &lt; row.size(); ++to)
+		{
+			const std::size_t from = to;
+			while (to &lt; row.size() &amp;&amp; isSolid(row[to], letters)) { ++to; }
+			if (to > from) { parts.push_back({ sf::Vector2f(sf::Vector2{ from, down }) * scale, sf::Vector2f(sf::Vector2{ to - from, std::size_t{ 1 } }) * scale }); }
+		}
+</xsl:text></xsl:when><xsl:otherwise><xsl:text>		for (std::size_t from = row.find_first_not_of('.'); from != std::string::npos;)
 		{
 			const std::size_t to = std::min(row.find('.', from), row.size());
 			parts.push_back({ sf::Vector2f(sf::Vector2{ from, down }) * scale, sf::Vector2f(sf::Vector2{ to - from, std::size_t{ 1 } }) * scale });
 			from = row.find_first_not_of('.', to);
 		}
-	}
+</xsl:text></xsl:otherwise></xsl:choose><xsl:text>	}
 	return parts;
 }
 </xsl:text>
@@ -178,10 +207,11 @@ struct Picture
 </xsl:text>
       <xsl:if test="$in-rows">&#9;std::vector&lt;std::string&gt; rows;&#10;&#9;float scale;&#10;&#9;std::map&lt;char, sf::Color&gt; colors;&#10;</xsl:if>
       <xsl:if test="$drawn-with-lines">&#9;std::vector&lt;Line&gt; lines<xsl:if test="$in-rows">{}</xsl:if>;&#10;</xsl:if>
+      <xsl:if test="$solids">&#9;std::string letters{}; // the only ones that touch others, when not all do&#10;</xsl:if>
       <xsl:if test="$pixels">&#9;std::vector&lt;Box&gt; solid = <xsl:choose>
-        <xsl:when test="not($drawn-with-lines)">solidParts(rows, scale)</xsl:when>
+        <xsl:when test="not($drawn-with-lines)">solidParts(rows, scale<xsl:if test="$solids">, letters</xsl:if>)</xsl:when>
         <xsl:when test="not($in-rows)">pixelsOf(lines, sizeOf(lines))</xsl:when>
-        <xsl:otherwise>lines.empty() ? solidParts(rows, scale) : pixelsOf(lines, sizeOf(lines))</xsl:otherwise>
+        <xsl:otherwise>lines.empty() ? solidParts(rows, scale<xsl:if test="$solids">, letters</xsl:if>) : pixelsOf(lines, sizeOf(lines))</xsl:otherwise>
       </xsl:choose>;&#10;</xsl:if>
       <xsl:text>};&#10;</xsl:text>
       <xsl:call-template name="picture-size" />
