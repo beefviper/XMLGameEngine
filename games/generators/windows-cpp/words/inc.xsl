@@ -11,6 +11,10 @@
   <xsl:template match="inc | dec | set" mode="knows">
     <xsl:choose>
       <xsl:when test="@who and count(.. | $picking) = count($picking) and contains(' x y velocity.x velocity.y ', concat(' ', @variable, ' '))" />
+      <xsl:when test="@who = 'other' and ancestor::collision[not(@edge)]">
+        <xsl:variable name="met"><xsl:apply-templates select="." mode="the-other" /></xsl:variable>
+        <xsl:if test="$met = ''">of whichever it met</xsl:if>
+      </xsl:when>
       <xsl:when test="@who and @who != 'self'">of <xsl:value-of select="@who" /></xsl:when>
       <xsl:when test="@who and contains(' x y velocity.x velocity.y heading ', concat(' ', @variable, ' '))" />
       <xsl:when test="@group and not($kinds[not(ancestor::map)][@name = current()/@group][(. | parent::group)/variables/variable/@name = current()/@variable or contains(' x y velocity.x velocity.y ', concat(' ', current()/@variable, ' '))])">of each of a group</xsl:when>
@@ -22,6 +26,13 @@
   </xsl:template>
   <xsl:template match="inc/@variable | dec/@variable | set/@variable" mode="knows" />
   <xsl:template match="inc/@who | dec/@who | set/@who | set/@group" mode="knows" />
+
+  <!-- the only one a rule can be about -->
+  <xsl:template match="*" mode="the-other">
+    <xsl:variable name="rule" select="ancestor::collision[last()]" />
+    <xsl:variable name="met" select="($kinds | $outer-groups)[@class = $rule/@class or @name = $rule/@object][count(. | $rule/../..) = 2]" />
+    <xsl:if test="$met/self::object and not($met[2])"><xsl:apply-templates select="$met" mode="field" /></xsl:if>
+  </xsl:template>
 
   <!-- for (Player* player : { &amp;cpu, &amp;player1 }) { player->points = 0; } -->
   <xsl:template match="set[@group]" mode="statement" priority="1">
@@ -41,7 +52,7 @@
     <xsl:choose>
       <xsl:when test="contains(@variable, '.') and not(@who)"><xsl:call-template name="number-of-an-object"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
       <xsl:otherwise>
-        <xsl:choose><xsl:when test="@who = 'others'">other</xsl:when><xsl:otherwise><xsl:value-of select="$thing" /></xsl:otherwise></xsl:choose>
+        <xsl:choose><xsl:when test="@who = 'other'"><xsl:apply-templates select="." mode="the-other" /></xsl:when><xsl:when test="@who = 'others'">other</xsl:when><xsl:otherwise><xsl:value-of select="$thing" /></xsl:otherwise></xsl:choose>
         <xsl:call-template name="whose-part"><xsl:with-param name="part" select="@variable" /></xsl:call-template>
       </xsl:otherwise>
     </xsl:choose>

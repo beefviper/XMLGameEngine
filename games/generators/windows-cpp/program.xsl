@@ -80,6 +80,7 @@ struct Thing
 </xsl:text>
     <xsl:if test="$rooms">&#9;bool here = true; // in the room that is played&#10;</xsl:if>
     <xsl:if test="$placing and $touches">&#9;sf::Vector2f was; // where the last frame left it&#10;</xsl:if>
+    <xsl:if test="$reshaped">&#9;const Picture* showed = nullptr; // and as what&#10;</xsl:if>
     <xsl:if test="$colored">&#9;sf::Color color = sf::Color::White;&#10;</xsl:if>
     <xsl:if test="$rounds">&#9;bool round = false;&#10;</xsl:if>
     <xsl:if test="$bitmaps">&#9;const Picture* picture = nullptr; // drawn as that when it has one&#10;</xsl:if>
@@ -87,6 +88,7 @@ struct Thing
     <xsl:if test="$secret">&#9;bool hidden = false; // in the game, though not drawn&#10;</xsl:if>
     <xsl:if test="$headings">&#9;float heading = 0; // turned so many degrees clockwise, and drawn so&#10;</xsl:if>
     <xsl:if test="$boxed">&#9;std::optional&lt;Box&gt; hitbox; // the part of it that touches others, when not all does&#10;</xsl:if>
+    <xsl:if test="$parted">&#9;std::vector&lt;Hitbox&gt; hitboxes; // the parts of it that touch others, when not all does&#10;</xsl:if>
     <xsl:if test="$grids-revealed | $grids-placed">&#9;sf::Vector2f start; // its place among its rows&#10;</xsl:if>
     <xsl:if test="$aimers">&#9;sf::Vector2f aim; // the way its shots go; none before it aims&#10;</xsl:if>
     <xsl:if test="$lookers">&#9;sf::Vector2f facing; // the way it looks, which its shots go&#10;</xsl:if>
@@ -500,7 +502,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$drags"><xsl:value-of select="concat('&#9;&#9;slowDown(', $list, ', halfway);&#10;')" /></xsl:if>
     <xsl:if test="$its//carry"><xsl:call-template name="hold-carried"><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:if>
     <xsl:if test="count(. | $followings) = count($followings)"><xsl:text>&#9;&#9;</xsl:text><xsl:call-template name="follow-name" /><xsl:text>();&#10;</xsl:text></xsl:if>
-    <xsl:if test="$placing and $its//collision"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { thing->was = thing->position; }&#10;')" /></xsl:if>
+    <xsl:if test="$placing and $its//collision"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { thing->was = thing->position;', substring(' thing->showed = thing->picture;', 1, 32 * boolean($reshaped)), ' }&#10;')" /></xsl:if>
     <xsl:apply-templates select="." mode="conditions"><xsl:with-param name="first" select="not($its//collision or $its//velocity or $its//acceleration or $its//action or computer[count(. | $thinking) = count($thinking)] or $goers[generate-id(ancestor::state) = generate-id(current())] or not($screens))" /></xsl:apply-templates>
     <xsl:if test="$comings and not($screens)">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
     <xsl:if test="not($screens)"><xsl:call-template name="shown-again" /></xsl:if>

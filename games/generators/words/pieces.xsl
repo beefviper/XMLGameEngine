@@ -115,7 +115,11 @@
             </xsl:copy>
           </xsl:when>
           <xsl:when test="self::collisions">
-            <xsl:copy><xsl:copy-of select="@* | $same/@*" /><xsl:copy-of select="*" /><xsl:copy-of select="$same/*" /></xsl:copy>
+            <xsl:copy>
+              <xsl:copy-of select="@* | $same/@*" />
+              <xsl:copy-of select="*[not(self::hitbox and @name = $same/hitbox/@name)]" /><!-- another of that name instead -->
+              <xsl:copy-of select="$same/*" />
+            </xsl:copy>
           </xsl:when>
           <xsl:when test="self::waiting and $own/ready or self::ready and $own/waiting" />
           <!-- these all go when any is written, and any other is replaced -->

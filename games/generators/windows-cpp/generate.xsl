@@ -64,6 +64,7 @@
   <xsl:include href="words/line.xsl" />
   <xsl:include href="words/move.xsl" />
   <xsl:include href="words/pad.xsl" />
+  <xsl:include href="words/parts.xsl" />
   <xsl:include href="words/play.xsl" />
   <xsl:include href="words/rectangle.xsl" />
   <xsl:include href="words/reset.xsl" />

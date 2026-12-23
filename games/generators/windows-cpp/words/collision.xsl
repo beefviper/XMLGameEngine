@@ -117,8 +117,8 @@
         <xsl:with-param name="class" select="'Game::'" />
         <xsl:with-param name="changing" select="boolean($rules//*[self::knock or self::carry])" />
         <xsl:with-param name="used">
-          <xsl:if test="$rules/descendant-or-self::collision/@*[name() = 'sprite' or name() = 'unless'] or $rules//*[self::bounce or self::stick or self::wrap or self::knock or self::move or self::reset[not(@*)] or self::ride or self::carry or self::stop or self::drop or @who or self::deflect or self::condition or self::any] or $rules//play[@sound = /game/sounds/sound[pan/follow]/@name] or $rules//*[@variable and not(contains(@variable, '.'))] or $rules//*[self::spawn[@object = $copied/@name][not(position/x and position/y)] or self::aim or self::despawn[not(@object)] or self::fire or self::reverse or self::grow or self::die or self::self or self::become[not(@object)] or self::untouchable or self::touchable or self::chase or self::trigger[not(@object)]]"> thing </xsl:if>
-          <xsl:if test="$rules//deflect or $rules//ride or $rules//*[self::knock or self::carry] or $round and $rules[not(@edge)]//bounce"> other </xsl:if>
+          <xsl:if test="$rules/descendant-or-self::collision/@*[name() = 'sprite' or name() = 'unless' or name() = 'by' or name() = 'hitbox'] or $rules//*[self::bounce or self::stick or self::wrap or self::knock or self::move or self::reset[not(@*)] or self::ride or self::carry or self::stop or self::drop or @who or self::deflect or self::condition or self::any] or $rules//play[@sound = /game/sounds/sound[pan/follow]/@name] or $rules//*[@variable and not(contains(@variable, '.'))] or $rules//*[self::spawn[@object = $copied/@name][not(position/x and position/y)] or self::aim or self::despawn[not(@object)] or self::fire or self::reverse or self::grow or self::die or self::self or self::become[not(@object)] or self::untouchable or self::touchable or self::chase or self::trigger[not(@object)]]"> thing </xsl:if>
+          <xsl:if test="$rules/descendant-or-self::collision/@*[name() = 'by' or name() = 'hitbox'] or $rules//deflect or $rules//ride or $rules//*[self::knock or self::carry] or $round and $rules[not(@edge)]//bounce"> other </xsl:if>
           <xsl:if test="$rules//*[self::bounce or self::stick or self::wrap or self::knock or self::deflect] or $rules[@edge != 'all']"> side </xsl:if>
         </xsl:with-param>
       </xsl:call-template>
@@ -305,8 +305,8 @@
     <xsl:variable name="box-one"><xsl:choose><xsl:when test="$boxed and not($pixels)">its</xsl:when><xsl:otherwise>one</xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:variable name="box-other"><xsl:choose><xsl:when test="$boxed and not($pixels)">others</xsl:when><xsl:otherwise>other</xsl:otherwise></xsl:choose></xsl:variable>
 <xsl:call-template name="motion-verb" /><xsl:if test="$placing">
-// Whether it is going somewhere, or was put somewhere since the last frame.
-inline bool moving(const Thing&amp; thing) { return <xsl:call-template name="motion"><xsl:with-param name="thing" select="'thing'" /></xsl:call-template> != sf::Vector2f{} || thing.position != thing.was; }
+// Whether it is going somewhere, or was put somewhere<xsl:if test="$reshaped"> or changed</xsl:if> since the last frame.
+inline bool moving(const Thing&amp; thing) { return <xsl:call-template name="motion"><xsl:with-param name="thing" select="'thing'" /></xsl:call-template> != sf::Vector2f{} || thing.position != thing.was<xsl:if test="$reshaped"> || thing.picture != thing.showed</xsl:if>; }
 </xsl:if>
 // A side of a thing, and of the window.
 enum class Side { Left, Right, Top, Bottom };
@@ -465,8 +465,8 @@ inline std::optional&lt;Meeting&gt; roundMeeting(const Thing&amp; ball, const Th
 	else if (along(off, speed) >= 0) { return std::nullopt; } // going away
 	return Meeting{ time, sideFacing(near.middle + speed * time - point) };
 }
-</xsl:if></xsl:if><xsl:call-template name="touched-part" /><xsl:choose>
-<xsl:when test="$pixels">// The moment two boxes first touch in the next `seconds`, the one going at `speed`
+</xsl:if></xsl:if><xsl:call-template name="touched-part" /><xsl:if test="$parted"><xsl:call-template name="each-part" /></xsl:if><xsl:choose>
+<xsl:when test="$pixels or $parted">// The moment two boxes first touch in the next `seconds`, the one going at `speed`
 // past the other, if they do: once they overlap along both axes. Two overlapping
 // already meet at once, on the side they are least far in.
 inline std::optional&lt;Meeting&gt; meeting(const Box&amp; one, const Box&amp; other, sf::Vector2f speed, float seconds)
@@ -508,7 +508,7 @@ inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&am
 	if (in.x &lt; in.y) { return Meeting{ 0, apart.x &lt; 0 ? Side::Right : Side::Left }; }
 	return Meeting{ 0, apart.y &lt; 0 ? Side::Bottom : Side::Top };
 }
-<xsl:if test="$pixels">
+<xsl:if test="$parted">&#10;<xsl:call-template name="parts-touching" /></xsl:if><xsl:if test="$pixels">
 <xsl:if test="$turned-pixels">&#10;// The drawn pixels of a picture turned so many degrees in the square it has room
 // in, a box for each run of them: worked out once.
 inline const std::vector&lt;Box&gt;&amp; turnedParts(const Picture&amp; picture, int degrees)

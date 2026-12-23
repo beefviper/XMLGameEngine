@@ -21,7 +21,7 @@
     <xsl:choose>
       <xsl:when test="not($its)">of nothing</xsl:when>
       <xsl:when test="$its/*[not(self::seconds or self::frame or self::width or self::height or self::once or self::then)]"><xsl:value-of select="concat('with &lt;', name($its/*[not(self::seconds or self::frame or self::width or self::height or self::once or self::then)][1]), '&gt;')" /></xsl:when>
-      <xsl:when test="$its/frame[not(bitmap) or *[not(self::bitmap or self::seconds)]]">of more than pictures</xsl:when>
+      <xsl:when test="$its/frame[not(bitmap) or *[not(self::bitmap or self::seconds or self::hitbox)]]">of more than pictures</xsl:when>
       <xsl:when test="($its/seconds | $its/frame/seconds)[string(number(.)) = 'NaN']">at a pace that changes</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -55,7 +55,7 @@
       <xsl:text>&#9;inline const Animation </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>{ {</xsl:text>
       <xsl:for-each select="frame">
         <xsl:if test="position() &gt; 1">,</xsl:if>
-        <xsl:text> { &amp;</xsl:text><xsl:apply-templates select="bitmap" mode="called" /><xsl:text>, </xsl:text><xsl:apply-templates select="(seconds | $seconds[not(current()/seconds)])[1]" mode="value" /><xsl:text> }</xsl:text>
+        <xsl:text> { &amp;</xsl:text><xsl:apply-templates select="bitmap" mode="called" /><xsl:text>, </xsl:text><xsl:apply-templates select="(seconds | $seconds[not(current()/seconds)])[1]" mode="value" /><xsl:if test="hitbox"><xsl:text>, { </xsl:text><xsl:for-each select="hitbox"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:apply-templates select="." mode="part"><xsl:with-param name="shape" select="../bitmap" /></xsl:apply-templates></xsl:for-each><xsl:text> }</xsl:text></xsl:if><xsl:text> }</xsl:text>
       </xsl:for-each>
       <xsl:text> }</xsl:text><xsl:if test="$played-once"><xsl:value-of select="concat(', ', boolean(once))" /></xsl:if><xsl:text> };&#10;</xsl:text>
     </xsl:for-each>
@@ -70,7 +70,7 @@ struct Frame
 {
 	const Picture* picture;
 	float seconds;
-};
+</xsl:text><xsl:if test="$parted[parent::frame]">&#9;std::vector&lt;Hitbox&gt; hitboxes{}; // what of it is there only while this shows&#10;</xsl:if><xsl:text>};
 struct Animation
 {
 	std::vector&lt;Frame&gt; frames;

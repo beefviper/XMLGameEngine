@@ -375,6 +375,7 @@ set(windows_cpp_games
 	games/descriptions/rockfall
 	games/descriptions/skyshield
 	games/descriptions/snake
+	games/descriptions/sparring
 	games/descriptions/subhunt
 	games/descriptions/sunwell
 	games/descriptions/tankduel

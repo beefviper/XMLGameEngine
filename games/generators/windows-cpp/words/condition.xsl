@@ -8,7 +8,9 @@
      when all has moved, and the first that holds is the only one that runs. One in
      a rule of a touch only says when the rule runs. -->
 <xsl:stylesheet version="1.0"
-    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:exsl="http://exslt.org/common"
+    exclude-result-prefixes="exsl">
 
   <xsl:template match="state/conditions | conditions/condition | condition/@object | condition/@class | condition/@variable | condition/@sprite | condition/@distance | condition/@touching
       | condition/atleast | condition/atmost | condition/above | condition/below | condition/equal | condition/unequal
@@ -134,19 +136,31 @@
   <!-- every test of a rule: all must hold -->
   <xsl:template match="collision" mode="tests">
     <xsl:param name="thing" />
-    <xsl:if test="@sprite">
-      <xsl:if test="not(ancestor-or-self::collision[last()]/../collision//become[not(@object)])"><xsl:value-of select="concat($thing, '.')" /></xsl:if>
-      <xsl:text>look == </xsl:text>
-      <xsl:variable name="sprite" select="@sprite" />
-      <xsl:for-each select="ancestor::*[self::object or self::group][1]"><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each>
-      <xsl:if test="@unless or condition or any"> &amp;&amp; </xsl:if>
-    </xsl:if>
-    <xsl:apply-templates select="@unless" mode="test"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates>
-    <xsl:if test="@unless and (condition or any)"> &amp;&amp; </xsl:if>
-    <xsl:for-each select="condition | any">
-      <xsl:if test="position() &gt; 1"> &amp;&amp; </xsl:if>
-      <xsl:apply-templates select="." mode="test"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="wrap" select="last() &gt; 1" /></xsl:apply-templates>
-    </xsl:for-each>
+    <xsl:variable name="tests">
+      <!-- which part of each: what its rule in this one says too -->
+      <xsl:if test="@by or @hitbox">
+        <test>
+          <xsl:value-of select="concat('partsTouch(', $thing, ', ')" />
+          <xsl:choose><xsl:when test="ancestor-or-self::collision/@hitbox"><xsl:apply-templates select="ancestor-or-self::collision[@hitbox][1]/@hitbox" mode="part-name" /></xsl:when><xsl:otherwise>Part::Any</xsl:otherwise></xsl:choose>
+          <xsl:text>, other, </xsl:text>
+          <xsl:choose><xsl:when test="ancestor-or-self::collision/@by"><xsl:apply-templates select="ancestor-or-self::collision[@by][1]/@by" mode="part-name" /></xsl:when><xsl:otherwise>Part::Any</xsl:otherwise></xsl:choose>
+          <xsl:text>)</xsl:text>
+        </test>
+      </xsl:if>
+      <xsl:if test="@sprite">
+        <test>
+          <xsl:if test="not(ancestor-or-self::collision[last()]/../collision//become[not(@object)])"><xsl:value-of select="concat($thing, '.')" /></xsl:if>
+          <xsl:text>look == </xsl:text>
+          <xsl:variable name="sprite" select="@sprite" />
+          <xsl:for-each select="ancestor::*[self::object or self::group][1]"><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each>
+        </test>
+      </xsl:if>
+      <xsl:if test="@unless"><test><xsl:apply-templates select="@unless" mode="test"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></test></xsl:if>
+      <xsl:for-each select="condition | any">
+        <test><xsl:apply-templates select="." mode="test"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="wrap" select="last() &gt; 1" /></xsl:apply-templates></test>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:for-each select="exsl:node-set($tests)/test"><xsl:if test="position() &gt; 1"> &amp;&amp; </xsl:if><xsl:value-of select="." /></xsl:for-each>
   </xsl:template>
 
   <!-- if ($test) { one; two; }, a line each when there are more; no if when

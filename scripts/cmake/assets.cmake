@@ -210,6 +210,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/live.xsl"
 	"games/generators/windows-cpp/words/move.xsl"
 	"games/generators/windows-cpp/words/pad.xsl"
+	"games/generators/windows-cpp/words/parts.xsl"
 	"games/generators/windows-cpp/words/play.xsl"
 	"games/generators/windows-cpp/words/rectangle.xsl"
 	"games/generators/windows-cpp/words/reset.xsl"

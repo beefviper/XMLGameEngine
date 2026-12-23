@@ -40,9 +40,24 @@
     <xsl:if test="$key = ''"><xsl:value-of select="." /></xsl:if>
   </xsl:template>
   <xsl:template match="trigger/@object | trigger/@action" mode="knows" />
+  <!-- only while it looks so -->
+  <xsl:template match="trigger/@from" mode="knows">
+    <xsl:if test="not(../@object = $objects/@name) or $holds/../trigger[count(. | current()/..) = 1] or not($objects[@name = current()/../@object]/sprite[@name = current()])">of a move, or of a look that is not there</xsl:if>
+  </xsl:template>
+  <xsl:template match="trigger[@from]" mode="statement" priority="1">
+    <xsl:variable name="from" select="@from" />
+    <xsl:text>if (</xsl:text>
+    <xsl:for-each select="$objects[@name = current()/@object]"><xsl:apply-templates select="." mode="field" /><xsl:text>.look == </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="$from" /></xsl:call-template></xsl:for-each>
+    <xsl:text>) { </xsl:text><xsl:apply-templates select="." mode="does" /><xsl:text> }</xsl:text>
+  </xsl:template>
+  <xsl:template match="trigger" mode="does"><xsl:param name="thing" /><xsl:call-template name="act"><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:template>
 
   <!-- dotStop(); paddleServe(paddle1); -->
   <xsl:template match="trigger" mode="statement">
+    <xsl:param name="thing" />
+    <xsl:call-template name="act"><xsl:with-param name="thing" select="$thing" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template name="act">
     <xsl:param name="thing" />
     <xsl:variable name="does-of" select="@action" />
     <xsl:variable name="does"><xsl:call-template name="capital"><xsl:with-param name="name" select="@action" /></xsl:call-template></xsl:variable>
