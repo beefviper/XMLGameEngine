@@ -14,14 +14,24 @@
 
   <xsl:template match="stick" mode="function-of">
     <xsl:text>
-// Stopped at a side of the window, against it.
+// Kept inside a side of the window, against it: it goes no further that way.
 function stick(thing, side) {
-  if (side === 'left' || side === 'right') thing.velocityX = 0;
-  else thing.velocityY = 0;
-  if (side === 'left') thing.x = 0;
-  if (side === 'right') thing.x = windowWidth - thing.width;
-  if (side === 'top') thing.y = 0;
-  if (side === 'bottom') thing.y = windowHeight - thing.height;
+  if (side === 'left') {
+    thing.x = 0;
+    thing.velocityX = Math.max(thing.velocityX, 0);
+  }
+  if (side === 'right') {
+    thing.x = windowWidth - thing.width;
+    thing.velocityX = Math.min(thing.velocityX, 0);
+  }
+  if (side === 'top') {
+    thing.y = 0;
+    thing.velocityY = Math.max(thing.velocityY, 0);
+  }
+  if (side === 'bottom') {
+    thing.y = windowHeight - thing.height;
+    thing.velocityY = Math.min(thing.velocityY, 0);
+  }
 }
 </xsl:text>
   </xsl:template>

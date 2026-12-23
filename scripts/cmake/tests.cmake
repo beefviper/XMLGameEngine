@@ -418,6 +418,7 @@ set(web_js_games
 	games/descriptions/shortorder
 	games/descriptions/skyshield
 	games/descriptions/snake
+	games/descriptions/sparring
 	games/descriptions/subhunt
 	games/descriptions/sunwell
 	games/descriptions/tankduel

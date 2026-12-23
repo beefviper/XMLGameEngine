@@ -79,6 +79,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "sapper", "Sapper", "hunt(guard, sapper, status.pace, { search: true });" },
 		{ "shortorder", "Short Order", "land(slice, other, side);" },
 		{ "skyshield", "Sky Shield", "chase(meteor, nearest(meteor, hamlets), wave.speed, seconds);" },
+		{ "sparring", "Sparring", "look === 'jab'" },
 		{ "subhunt", "Sub Hunt", "music: 'sonar'," },
 		{ "sunwell", "Sunwell", "pull(ship, star, thePull);" },
 		{ "tankduel", "Tank Duel", "if (down.forward) thrust(tank, drive);" },

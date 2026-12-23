@@ -105,7 +105,43 @@ function secondsLeft(timer) {
 }
 </xsl:text>
     </xsl:if>
-    <xsl:if test="$once">
+    <xsl:if test="$passing or $pictured-parts">
+      <xsl:text>
+// Shown for so much longer.</xsl:text>
+      <xsl:if test="$passing"><xsl:text> A look that is shown only once gives way, as it
+// ends, to the one after it: the one it says, or the one there was before.</xsl:text></xsl:if>
+      <xsl:text>
+function showFor(thing, seconds) {
+  const { animation</xsl:text><xsl:if test="$passing/then/@sprite">, next</xsl:if><xsl:if test="$passing/then/*">, then</xsl:if><xsl:text> } = </xsl:text><xsl:if test="//objects//sprite[2]">thing.looks?.[thing.look] ?? </xsl:if><xsl:text>thing;
+  if (!animation) return;
+  const before = picturesShown(animation, thing.shown);
+  thing.shown += seconds;
+  const now = picturesShown(animation, thing.shown);
+</xsl:text>
+      <xsl:if test="$pictured-parts"><xsl:text>  if (animation.parts &amp;&amp; now !== before) newcomers.add(thing);&#10;</xsl:text></xsl:if>
+      <xsl:if test="$once">
+        <xsl:text>  const { once, frames } = animation;
+  if (!once || before >= frames.length || now &lt; frames.length) return;
+</xsl:text>
+        <xsl:variable name="single" select="$once[not(count(.. | $passing) = count($passing))]" />
+        <xsl:if test="$passing">
+          <xsl:variable name="next"><xsl:if test="$passing/then/@sprite">next ?? </xsl:if>thing.lookBefore</xsl:variable>
+          <xsl:choose>
+            <xsl:when test="$single"><xsl:value-of select="concat('  if (thing.looks) become(thing, ', $next, ');&#10;')" /></xsl:when>
+            <xsl:otherwise><xsl:value-of select="concat('  become(thing, ', $next, ');&#10;')" /></xsl:otherwise>
+          </xsl:choose>
+        </xsl:if>
+        <xsl:choose>
+          <xsl:when test="$passing/then/*">  then?.(thing);
+</xsl:when>
+          <xsl:when test="$single/../then">  thing.then?.(thing);
+</xsl:when>
+        </xsl:choose>
+      </xsl:if>
+      <xsl:text>}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$once and not($passing or $pictured-parts)">
       <xsl:text>
 // Shown for so much longer. One that is shown only once ends with its last
 // picture, and does then what it is to do.
@@ -128,7 +164,7 @@ function passTime(seconds) {
       <xsl:if test="$animations">
         <xsl:value-of select="concat('  for (const thing of ', $things, ') {&#10;')" />
         <xsl:choose>
-          <xsl:when test="$once"><xsl:text>    if ('shown' in thing</xsl:text><xsl:if test="$hides"> &amp;&amp; thing.visible</xsl:if><xsl:text>) showFor(thing, seconds);&#10;</xsl:text></xsl:when>
+          <xsl:when test="$once or $pictured-parts"><xsl:text>    if ('shown' in thing</xsl:text><xsl:if test="$hides"> &amp;&amp; thing.visible</xsl:if><xsl:text>) showFor(thing, seconds);&#10;</xsl:text></xsl:when>
           <xsl:otherwise><xsl:text>    if ('shown' in thing</xsl:text><xsl:if test="$hides"> &amp;&amp; thing.visible</xsl:if><xsl:text>) thing.shown += seconds;&#10;</xsl:text></xsl:otherwise>
         </xsl:choose>
         <xsl:text>  }&#10;</xsl:text>

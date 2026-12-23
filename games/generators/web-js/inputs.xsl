@@ -95,7 +95,7 @@
   <xsl:variable name="held" select="$inputs/trigger[@action = $holding/@name]" />
   <xsl:variable name="pressed" select="$inputs[not(@on = 'hold' or @on = 'release')]/*[not(self::button)][count(. | $held) != count($held)][count(. | $driven) != count($driven)]" />
   <!-- keys that move what a rule puts back while they are down -->
-  <xsl:variable name="put-back" select="//reset/@object" />
+  <xsl:variable name="put-back" select="//reset/@object | $pushed-out/@name" />
   <xsl:variable name="steering-on" select="$held[@object = //*[self::object or self::group or self::member][@name = $put-back]/descendant-or-self::*/@name]" />
   <!-- A way told to what walks a map, told again while its key is down. -->
   <xsl:variable name="going-on" select="$inputs[not(@on = 'hold' or @on = 'release')]/trigger[@action = $walkers/ancestor-or-self::*/actions/action[go]/@name]" />

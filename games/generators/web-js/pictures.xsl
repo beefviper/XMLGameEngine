@@ -25,11 +25,15 @@
 
   <!-- An animation: so many seconds a picture, round and round. -->
   <xsl:template match="pictures/animation | animation/@name | sprite/animation | animation/@from | animation/width | animation/height" mode="knows" />
-  <xsl:template match="animation/seconds[number(.) &gt; 0] | animation/frame[bitmap][not(@* | *[not(self::bitmap or self::seconds)])] | frame/seconds[number(.) &gt; 0]" mode="knows" />
+  <xsl:template match="animation/seconds[number(.) &gt; 0] | animation/frame[bitmap][not(@* | *[not(self::bitmap or self::seconds or self::hitbox)])] | frame/seconds[number(.) &gt; 0]" mode="knows" />
   <xsl:variable name="animations" select="//objects//sprite/animation" />
   <!-- One shown once ends with its last picture, and then does something. -->
-  <xsl:template match="sprite/animation/once | sprite/animation/then" mode="knows">
-    <xsl:if test="count(ancestor::sprite/../sprite) &gt; 1">of a thing with several looks</xsl:if>
+  <xsl:template match="sprite/animation/once | sprite/animation/then" mode="knows" />
+  <!-- One of several looks gives way to the look it says, or else to the one
+       there was before it. -->
+  <xsl:variable name="passing" select="//objects//sprite[preceding-sibling::sprite or following-sibling::sprite]/animation[once]" />
+  <xsl:template match="sprite/animation/then/@sprite" mode="knows">
+    <xsl:if test="not(ancestor::sprite/../sprite/@name = current())">that is not there</xsl:if>
   </xsl:template>
   <xsl:variable name="once" select="//objects//sprite/animation/once" />
   <xsl:variable name="uneven" select="($animations | /game/pictures/animation[@name = $animations/@from])/frame/seconds" />
@@ -66,7 +70,16 @@
       <xsl:if test="position() &gt; 1">, </xsl:if>
       <xsl:apply-templates select="." mode="picture-said"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates>
     </xsl:for-each>
-    <xsl:value-of select="concat('],&#10;', $indent, '}')" />
+    <xsl:text>],&#10;</xsl:text>
+    <xsl:if test="frame/hitbox">
+      <xsl:value-of select="concat($indent, '  parts: [')" />
+      <xsl:for-each select="frame">
+        <xsl:if test="position() &gt; 1">, </xsl:if>
+        <xsl:call-template name="part-list"><xsl:with-param name="boxes" select="hitbox" /><xsl:with-param name="shape" select="*[width]" /></xsl:call-template>
+      </xsl:for-each>
+      <xsl:text>], // while each shows&#10;</xsl:text>
+    </xsl:if>
+    <xsl:value-of select="concat($indent, '}')" />
   </xsl:template>
   <xsl:variable name="flips" select="boolean(//bitmap/flip)" />
 
@@ -215,6 +228,16 @@ function pictureOf(thing) {
   if (!animation) return picture;
 </xsl:text>
         <xsl:choose>
+          <xsl:when test="$pictured-parts"><xsl:text>  return animation.frames[frameShown(animation, thing.shown)];
+}
+
+// Which picture of an animation it is time for after so long.
+function frameShown(animation, shown) {
+  const number = picturesShown(animation, shown);
+  const { length } = animation.frames;
+  return </xsl:text><xsl:if test="$once">animation.once ? Math.min(number, length - 1) : </xsl:if><xsl:text>number % length;
+}
+</xsl:text></xsl:when>
           <xsl:when test="$once"><xsl:text>  const { frames, once } = animation;
   const number = picturesShown(animation, thing.shown);
   return frames[once ? Math.min(number, frames.length - 1) : number % frames.length];
@@ -229,7 +252,7 @@ function pictureOf(thing) {
 }
 </xsl:text></xsl:otherwise>
         </xsl:choose>
-        <xsl:if test="$once or $uneven">
+        <xsl:if test="$once or $uneven or $pictured-parts">
           <xsl:text>
 // How many pictures of an animation are over after so long.
 function picturesShown({ seconds</xsl:text><xsl:if test="$uneven">, times</xsl:if><xsl:text> }, shown) {

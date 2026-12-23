@@ -26,6 +26,10 @@
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
     <xsl:choose>
       <xsl:when test=". = 'others' and ../self::set and count(ancestor::condition[last()] | $each-found) = count($each-found)"><xsl:if test="not(contains(' x y velocity.x velocity.y ', concat(' ', ../@variable, ' ')))">of a number they do not have</xsl:if></xsl:when>
+      <xsl:when test=". = 'other' and ancestor::collision[not(@edge)]">
+        <xsl:variable name="met" select="$movable[not(current()/ancestor::collision/@class) or ancestor-or-self::*[@class][1]/@class = current()/ancestor::collision/@class][not(current()/ancestor::collision/@object) or ancestor-or-self::*/@name = current()/ancestor::collision/@object]" />
+        <xsl:if test="not(contains(' x y velocity.x velocity.y ', concat(' ', ../@variable, ' '))) and $met[not(ancestor-or-self::*/variables/variable/@name = current()/../@variable)]">of a number not all it touches have</xsl:if>
+      </xsl:when>
       <xsl:when test=". != 'self'"><xsl:value-of select="." /></xsl:when>
       <xsl:when test="not(ancestor::collision or ancestor::action or ancestor::timer[ancestor::objects])">of itself, outside its own rules</xsl:when>
       <xsl:when test="not($its/descendant-or-self::*/variables/variable[@name = current()/../@variable]) and not(contains(' x y velocity.x velocity.y ', concat(' ', ../@variable, ' '))) and not(../@variable = 'heading' and $its/descendant-or-self::*/heading)">of a number it does not have</xsl:when>
@@ -41,7 +45,7 @@
     </xsl:if>
     <xsl:choose>
       <xsl:when test="@group">each.<xsl:call-template name="field-name"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
-      <xsl:when test="@who = 'others'">other.<xsl:call-template name="field-name"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
+      <xsl:when test="@who = 'others' or @who = 'other'">other.<xsl:call-template name="field-name"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
       <xsl:when test="@who = 'self'"><xsl:value-of select="concat($it, '.')" /><xsl:call-template name="field-name"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
       <xsl:otherwise><xsl:call-template name="live"><xsl:with-param name="text" select="@variable" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>

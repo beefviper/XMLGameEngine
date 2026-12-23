@@ -386,7 +386,7 @@
     </xsl:choose>
     <xsl:if test="count($kind | $untouched) = count($untouched)"><xsl:value-of select="concat($indent, 'touchable: ', not($kind/ancestor-or-self::*/collisions/off), ',&#10;')" /></xsl:if>
     <xsl:if test="$sprites/animation"><xsl:value-of select="concat($indent, 'shown: 0,&#10;')" /></xsl:if>
-    <xsl:for-each select="$sprites/animation/then">
+    <xsl:for-each select="$sprites[last() = 1]/animation/then[*]">
       <xsl:variable name="its"><xsl:apply-templates select="$kind" mode="one" /></xsl:variable>
       <xsl:value-of select="concat($indent, 'then(', $its, ') {&#10;')" />
       <xsl:call-template name="commands"><xsl:with-param name="things" select="*" /><xsl:with-param name="it" select="$its" /><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:call-template>
@@ -454,7 +454,7 @@
           <xsl:value-of select="$indent" /><xsl:text>  </xsl:text>
           <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
           <xsl:choose>
-            <xsl:when test="*"><xsl:text>: { </xsl:text><xsl:apply-templates select="text | rectangle | bitmap | animation" mode="looks-like"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates><xsl:text> },&#10;</xsl:text></xsl:when>
+            <xsl:when test="*"><xsl:text>: { </xsl:text><xsl:apply-templates select="text | rectangle | bitmap | animation" mode="looks-like"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates><xsl:apply-templates select="animation/then" mode="after-look"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates><xsl:text> },&#10;</xsl:text></xsl:when>
             <xsl:otherwise><xsl:text>: {},&#10;</xsl:text></xsl:otherwise>
           </xsl:choose>
         </xsl:for-each>
@@ -462,6 +462,18 @@
       </xsl:when>
       <xsl:when test="$colored"><xsl:value-of select="$indent" /><xsl:apply-templates select="$sprites/*" mode="looks-like"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:when>
     </xsl:choose>
+  </xsl:template>
+
+  <!-- , next: 'still', then(bell) { ... } -->
+  <xsl:template match="animation/then" mode="after-look">
+    <xsl:param name="indent" />
+    <xsl:if test="@sprite"><xsl:value-of select="concat(&quot;, next: '&quot;, @sprite, &quot;'&quot;)" /></xsl:if>
+    <xsl:if test="*">
+      <xsl:variable name="one"><xsl:apply-templates select="ancestor::*[self::object or self::group][1]" mode="one" /></xsl:variable>
+      <xsl:value-of select="concat(', then(', $one, ') {&#10;')" />
+      <xsl:call-template name="commands"><xsl:with-param name="things" select="*" /><xsl:with-param name="it" select="$one" /><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:call-template>
+      <xsl:value-of select="concat($indent, '}')" />
+    </xsl:if>
   </xsl:template>
 
   <xsl:template match="rectangle | circle | bitmap | animation" mode="look-size">
