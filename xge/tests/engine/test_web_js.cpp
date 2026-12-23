@@ -10,6 +10,7 @@
 #include "generate.h"
 
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 
 #include <filesystem>
 #include <fstream>
@@ -53,16 +54,27 @@ namespace
 
 TEST_CASE("web-js writes one page that names nothing of the engine", "[generate][web-js]")
 {
+	const std::string game = GENERATE("volley_min", "volley");
+	INFO(game);
 	const PageFolder folder("xge_test_web_js_page");
-	const GeneratedProgram program = writePage("volley_min", folder.path);
+	const GeneratedProgram program = writePage(game, folder.path);
 	REQUIRE(program.files.size() == 2);
-	CHECK(program.files[0] == fs::path("volley_min.html"));
+	CHECK(program.files[0] == fs::path(game + ".html"));
 	CHECK(program.files[1] == fs::path("LICENSE"));
 
-	std::ifstream in(folder.path / "volley_min.html", std::ios::binary);
+	std::ifstream in(folder.path / (game + ".html"), std::ios::binary);
 	std::stringstream text;
 	text << in.rdbuf();
-	const std::string page = text.str();
+	std::string page = text.str();
+	// the font is in the page as text, where any letters may stand together
+	const std::size_t font = page.find("base64,");
+	CHECK((font != std::string::npos) == (game == "volley"));
+	if (font != std::string::npos)
+	{
+		const std::size_t end = page.find(')', font);
+		CHECK(end - font > 200000);
+		page.erase(font, end - font);
+	}
 	CHECK(page.find("<title>Volley</title>") != std::string::npos);
 	CHECK(page.find("deflect(ball, other, side, 45);") != std::string::npos);
 	for (const char* word : { "xge", "XGE", "XML", "xml", "engine", "Engine", "NaN" })
@@ -79,6 +91,7 @@ TEST_CASE("web-js lists every word it cannot write yet and writes nothing", "[ge
 	try { writePage("burrow", folder.path); }
 	catch (const GenerateError& error) { message = error.what(); }
 	CHECK(message.find("web-js cannot write these parts of burrow.xml yet:") != std::string::npos);
-	CHECK(message.find("<push> in <input>") != std::string::npos);
+	CHECK(message.find("<map> in <objects>") != std::string::npos);
+	CHECK(message.find("<push>") == std::string::npos);
 	CHECK_FALSE(fs::exists(folder.path));
 }

@@ -65,17 +65,18 @@
     <xsl:variable name="when">
       <xsl:apply-templates select="condition | any" mode="among"><xsl:with-param name="it" select="$it" /></xsl:apply-templates>
     </xsl:variable>
+    <xsl:variable name="always" select="@edge = 'all'" />
     <xsl:variable name="either" select="$when != '' and (@edge = 'vertical' or @edge = 'horizontal')" />
     <xsl:text>  if (</xsl:text>
     <xsl:if test="$either">(</xsl:if>
     <xsl:choose>
-      <xsl:when test="@edge = 'all'">true</xsl:when>
+      <xsl:when test="$always" />
       <xsl:when test="@edge = 'vertical'">side === 'top' || side === 'bottom'</xsl:when>
       <xsl:when test="@edge = 'horizontal'">side === 'left' || side === 'right'</xsl:when>
       <xsl:otherwise><xsl:value-of select="concat(&quot;side === '&quot;, @edge, &quot;'&quot;)" /></xsl:otherwise>
     </xsl:choose>
     <xsl:if test="$either">)</xsl:if>
-    <xsl:value-of select="$when" />
+    <xsl:value-of select="substring($when, 1 + 4 * $always)" />
     <xsl:text>) {&#10;</xsl:text>
     <xsl:apply-templates select="." mode="rule"><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="'    '" /></xsl:apply-templates>
     <xsl:text>  }&#10;</xsl:text>

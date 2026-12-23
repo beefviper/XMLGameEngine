@@ -25,12 +25,12 @@
   <xsl:template match="group/columns[not(*)] | group/rows[not(*)] | group/padding | padding/x | padding/y" mode="knows" />
   <xsl:template match="group[columns or rows]/member | group[columns or rows]/variables | group[columns or rows]/velocity | group[columns or rows]/actions" mode="knows" priority="3">laid out in columns and rows</xsl:template>
 
-  <!-- In the middle of the window: half its room less half the object. -->
+  <!-- In the middle of the window: half its room less half the object (of columns
+       and rows, the first). -->
   <xsl:template match="position/x/centered | position/y/centered | centered/offset" mode="knows" />
   <xsl:template match="centered" mode="operation">
     <xsl:param name="self" />
     <xsl:variable name="across" select="boolean(parent::x)" />
-    <xsl:variable name="group" select="$self/self::group | $self/parent::group" />
     <xsl:variable name="sprite" select="($self/sprite | $self/parent::group/sprite)[1]" />
     <xsl:choose>
       <xsl:when test="$across">windowWidth</xsl:when>
@@ -44,15 +44,6 @@
           <xsl:when test="$across">.width</xsl:when>
           <xsl:otherwise>.height</xsl:otherwise>
         </xsl:choose>
-      </xsl:when>
-      <!-- the whole of a group's columns and rows -->
-      <xsl:when test="($across and $self/self::group/columns &gt; 1) or (not($across) and $self/self::group/rows &gt; 1)">
-        <xsl:text>(</xsl:text>
-        <xsl:value-of select="concat(number($group/*[name() = substring('columnsrows', 1 + 7 * not($across), 7 - 3 * not($across))]), ' * ')" />
-        <xsl:apply-templates select="$group" mode="step"><xsl:with-param name="across" select="$across" /></xsl:apply-templates>
-        <xsl:variable name="padding" select="$group/padding/*[name() = substring('xy', 1 + not($across), 1)]" />
-        <xsl:if test="$padding"><xsl:text> - </xsl:text><xsl:apply-templates select="$padding" mode="value"><xsl:with-param name="wrap" select="2" /></xsl:apply-templates></xsl:if>
-        <xsl:text>)</xsl:text>
       </xsl:when>
       <xsl:when test="$across"><xsl:apply-templates select="$sprite/rectangle/width" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="3" /></xsl:apply-templates></xsl:when>
       <xsl:otherwise><xsl:apply-templates select="$sprite/rectangle/height" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="3" /></xsl:apply-templates></xsl:otherwise>
@@ -298,13 +289,13 @@
       </xsl:otherwise>
     </xsl:choose>
     <xsl:if test="count((self::object | parent::group) | $moving) = count($moving)">
-      <!-- one a held key moves goes on as the key says -->
-      <xsl:variable name="keys"><xsl:if test="count(. | $reset) = count($reset) or (@name | parent::group/@name) = //reset/@object"><xsl:apply-templates select="." mode="steering-keys" /></xsl:if></xsl:variable>
+      <!-- one a held key moves, put back by a bare <reset />, goes on as the key says -->
+      <xsl:variable name="keys"><xsl:if test="count(. | $reset) = count($reset)"><xsl:apply-templates select="." mode="steering-keys" /></xsl:if></xsl:variable>
       <xsl:variable name="indent">
         <xsl:text>  </xsl:text>
         <xsl:if test="$keys != ''"><xsl:text>  </xsl:text></xsl:if>
       </xsl:variable>
-      <xsl:if test="$keys != ''"><xsl:value-of select="concat('  if (![', $keys, '].some(key => held.has(key))) {&#10;')" /></xsl:if>
+      <xsl:if test="$keys != ''"><xsl:value-of select="concat('  if (![', $keys, '].some(key =&gt; held.has(key))) {&#10;')" /></xsl:if>
       <xsl:value-of select="concat($indent, $it, '.velocityX = ')" />
       <xsl:apply-templates select="." mode="speed"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
       <xsl:value-of select="concat(';&#10;', $indent, $it, '.velocityY = ')" />

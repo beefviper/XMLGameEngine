@@ -609,7 +609,7 @@ namespace xge
 			"  -x, --xml <name>     XML library: " + namesOf(xmlNames) + " (default " + XmlDocumentFactory::name(XmlDocumentFactory::defaultBackend()) + ")\n"
 			"  -a, --audio <name>   sound library: " + namesOf(audioNames) + " (default " + AudioFactory::name(AudioFactory::defaultBackend()) + ")\n"
 			"  --generate <target>  write the game out as a program instead of playing it,\n"
-			"                       with a generator in games/generators/ (none yet)\n"
+			"                       with a generator in games/generators/ (windows-cpp, web-js)\n"
 			"  -o, --output <dir>   where --generate writes it (default <game>-<target>)\n"
 			"  --record             play, and write what was played into the game file as\n"
 			"                       its <demo> when the window closes (the attract mode)\n"

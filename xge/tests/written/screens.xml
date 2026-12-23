@@ -1,0 +1,123 @@
+<!-- screens.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- The words of volley in another arrangement: a wall laid out in columns and
+     rows, a lamp whose looks are colors, a count that a timer adds to and that
+     ends the game, a state put in another's place, names two things share, and
+     one seat only. A target that knows the words writes it with nothing new. -->
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+  <window name="Screens">
+    <width>400</width>
+    <height>300</height>
+    <background>brown</background>
+  </window>
+  <variables>
+    <variable name="gap">4</variable>
+  </variables>
+  <styles>
+    <style name="green"><size>20</size><color>green</color></style>
+  </styles>
+  <keeps>
+    <keep object="best" />
+  </keeps>
+  <states>
+    <objects>
+      <object name="best">
+        <sprite><text style="green"><content>it's</content><number>best.count</number><content>`so far`</content><color>peach</color></text></sprite>
+        <position><x>gap</x><y>gap</y></position>
+        <variables><variable name="count">0</variable></variables>
+      </object>
+    </objects>
+    <inputs>
+      <input button="f"><fullscreen /></input>
+    </inputs>
+    <state name="ready">
+      <objects>
+        <object name="ready">
+          <sprite><text><content>ready</content><size>40</size></text></sprite>
+          <position><x><centered><offset>-50</offset></centered></x><y>100</y></position>
+        </object>
+      </objects>
+      <shows>
+        <show object="best" />
+      </shows>
+      <inputs>
+        <input button="enter"><pop state="counting" /></input>
+        <input button="left"><push state="counting" /></input>
+      </inputs>
+      <timers>
+        <timer><after>2</after><push state="counting" /></timer>
+      </timers>
+    </state>
+    <state name="counting">
+      <objects>
+        <group name="wall" class="solids">
+          <columns>3</columns>
+          <rows>2</rows>
+          <padding><x>gap</x><y>6</y></padding>
+          <sprite><rectangle><width>36</width><height>14</height><color>darkgrey</color></rectangle></sprite>
+          <position><x><centered /></x><y>200</y></position>
+          <collisions />
+        </group>
+        <object name="lamp" class="solids">
+          <sprite name="off"><rectangle><width>20</width><height>20</height><color>grey</color></rectangle></sprite>
+          <sprite name="on"><rectangle><width>20</width><height>20</height></rectangle></sprite>
+          <position><x>10</x><y>140</y></position>
+          <collisions>
+            <collision object="dot"><become sprite="on" /></collision>
+          </collisions>
+        </object>
+        <object name="dot">
+          <sprite><rectangle><width>10</width><height>10</height><color>green</color></rectangle></sprite>
+          <position><x>195</x><y>145</y></position>
+          <velocity><x>-100</x></velocity>
+          <collisions>
+            <collision edge="all">
+              <condition variable="touched"><atleast>1</atleast></condition>
+              <bounce />
+              <play sound="tick" />
+            </collision>
+            <collision class="solids"><deflect>0</deflect><inc variable="dot.touched">2</inc></collision>
+          </collisions>
+          <actions>
+            <action name="up"><move direction="up">50</move></action>
+            <action name="stop"><set variable="dot.velocity.x">0</set><dec variable="dot.touched" /></action>
+          </actions>
+          <variables><variable name="touched">0</variable></variables>
+        </object>
+        <object name="tally">
+          <sprite><text style="green"><number>tally.count</number></text></sprite>
+          <position><x><subtract><value><window><right /></window></value><value>tally.width</value><value>gap</value></subtract></x><y>gap</y></position>
+          <variables><variable name="count">8</variable></variables>
+        </object>
+      </objects>
+      <inputs>
+        <seat number="1">
+          <input><button>up</button><trigger object="dot" action="up" /></input>
+          <input button="down"><trigger object="dot" action="stop" /></input>
+        </seat>
+        <input button="r"><reset object="dot" /></input>
+        <input button="escape"><pop /></input>
+      </inputs>
+      <conditions>
+        <condition object="tally" variable="count"><atleast>12</atleast>
+          <condition object="lamp" sprite="on">
+            <set variable="best.count">tally.count</set>
+            <play sound="done" />
+            <reset />
+          </condition>
+        </condition>
+        <condition object="tally" variable="count"><above>20</above><reset /></condition>
+      </conditions>
+      <timers>
+        <timer><every>0.5</every><inc variable="tally.count" /></timer>
+      </timers>
+    </state>
+  </states>
+  <sounds>
+    <sound name="tick" wave="triangle"><volume>0.2</volume><note pitch="A5">0.05</note></sound>
+    <sound name="done"><note pitch="C4">0.1</note><rest>0.05</rest><note pitch="F#5" to="A3" wave="sine">0.2</note></sound>
+  </sounds>
+</game>

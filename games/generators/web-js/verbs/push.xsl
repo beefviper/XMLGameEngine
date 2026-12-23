@@ -5,7 +5,7 @@
 <!-- date: Dec 23, 2026 -->
 
 <!-- <push state> puts a state over the one played, <pop /> goes back to the one
-     below, and <pop state> puts another in its place. The first is never popped. -->
+     below, and <pop state> puts another in its place. The last one left is never popped. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
@@ -44,7 +44,7 @@ function pop() {
     <xsl:text>
 // Another state in place of this one.
 function replace(state) {
-  change([...stack.slice(0, Math.max(stack.length - 1, 1)), state]);
+  change([...stack.slice(0, -1), state]);
 </xsl:text><xsl:call-template name="its-timers" /><xsl:text>}
 </xsl:text>
   </xsl:template>

@@ -134,7 +134,7 @@ function startTimers(state) {
 function countTimers(seconds) {
   for (const timer of current().timers ?? []) {
     timer.left -= seconds;
-    while (timer.left &lt;= 0) {
+    while (timer.left &lt; 1e-9) {
       const over = timer.left;
       timer.left = Infinity;
       timer.run();
