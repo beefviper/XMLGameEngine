@@ -63,6 +63,7 @@
     </xsl:if>
     <xsl:variable name="state" select="." />
     <xsl:if test="inputs//trigger[count(. | $held) = count($held)]"><xsl:text>    steer: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'steer'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
+    <xsl:if test="inputs//trigger[count(. | $driven) = count($driven)]"><xsl:text>    drive: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'drive'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:if test="inputs//input[@on = 'hold']"><xsl:text>    whileDown: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'while down'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:if test="inputs//input[@on = 'release']"><xsl:text>    letGo: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'let go'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:if test="inputs//trigger[count(. | $going-on) = count($going-on)]"><xsl:text>    hold: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'hold'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>

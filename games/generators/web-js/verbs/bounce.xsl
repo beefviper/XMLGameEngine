@@ -8,49 +8,54 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="collision/bounce[not(node())]" mode="knows">
-    <xsl:if test="not(../@edge) and (ancestor::*[self::object or self::group][1] | $movable[ancestor-or-self::*[@class][1]/@class = current()/../@class or (ancestor-or-self::* | member)/@name = current()/../@object])[collisions/type = 'pixel']">off what is drawn</xsl:if>
-  </xsl:template>
+  <xsl:template match="collision/bounce" mode="knows" />
 
-  <xsl:template match="bounce" mode="do"><xsl:param name="it" /><xsl:value-of select="concat('bounce(', $it, ', side);')" /></xsl:template>
-  <!-- where round things meet, by the way apart and not by the side -->
+  <xsl:template match="bounce" mode="do"><xsl:param name="it" /><xsl:value-of select="concat('bounce(', $it, ', side')" /><xsl:apply-templates select="." mode="share" />);</xsl:template>
+  <xsl:template match="bounce" mode="share"><xsl:if test="node()">, <xsl:apply-templates select="." mode="value" /></xsl:if></xsl:template>
+  <xsl:variable name="bounce-shares" select="boolean(//bounce[node()])" />
+  <!-- where round things or pictures meet, by the way apart and not by the side -->
   <xsl:template match="collision[not(@edge)]/bounce" mode="do" priority="2">
     <xsl:param name="it" />
     <xsl:choose>
-      <xsl:when test="$round"><xsl:value-of select="concat('bounceOff(', $it, ', other, side);')" /></xsl:when>
-      <xsl:otherwise><xsl:value-of select="concat('bounce(', $it, ', side);')" /></xsl:otherwise>
+      <xsl:when test="$slanted"><xsl:value-of select="concat('bounceOff(', $it, ', other, side')" /><xsl:apply-templates select="." mode="share" />);</xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('bounce(', $it, ', side')" /><xsl:apply-templates select="." mode="share" />);</xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 
   <xsl:template match="bounce" mode="function-of">
-    <xsl:if test="$round and //collision[not(@edge)]/bounce">
+    <xsl:if test="$slanted and //collision[not(@edge)]/bounce">
       <xsl:text>
-// Off what it met as light off a mirror, unless it is already on its way.
-function bounceOff(thing, other, side) {
-  const way = wayApart(thing, other, side);
+// Off what it met as light off a mirror, unless it is already on its way</xsl:text><xsl:call-template name="share-kept" /><xsl:text>.
+function bounceOff(thing, other, side</xsl:text><xsl:if test="$bounce-shares">, share = 1</xsl:if><xsl:text>) {
+  const way = </xsl:text><xsl:value-of select="$way-off" /><xsl:text>(thing, other, side);
   const speed = thing.velocityX * way.x + thing.velocityY * way.y;
   if (speed &gt;= 0) return;
-  thing.velocityX -= 2 * speed * way.x;
-  thing.velocityY -= 2 * speed * way.y;
+  thing.velocityX -= </xsl:text><xsl:value-of select="$twice" /><xsl:text> * speed * way.x;
+  thing.velocityY -= </xsl:text><xsl:value-of select="$twice" /><xsl:text> * speed * way.y;
 }
 </xsl:text>
     </xsl:if>
-    <xsl:if test="not($round) or //collision[@edge]/bounce"><xsl:call-template name="bounce-side" /></xsl:if>
+    <xsl:if test="not($slanted) or //collision[@edge]/bounce"><xsl:call-template name="bounce-side" /></xsl:if>
   </xsl:template>
+
+  <xsl:variable name="twice"><xsl:choose><xsl:when test="$bounce-shares">(1 + share)</xsl:when><xsl:otherwise>2</xsl:otherwise></xsl:choose></xsl:variable>
+  <xsl:template name="share-kept"><xsl:if test="$bounce-shares"><xsl:text>.
+// Of the speed it came at it keeps a share</xsl:text></xsl:if></xsl:template>
 
   <xsl:template name="bounce-side">
     <xsl:text>
 </xsl:text>
     <xsl:choose>
-      <xsl:when test="not($round) and //collision[not(@edge)]/bounce">// Back off what it met with that side of it, at the same speed.</xsl:when>
-      <xsl:otherwise>// Back off a side of the window at the same speed.</xsl:otherwise>
+      <xsl:when test="not($slanted) and //collision[not(@edge)]/bounce">// Back off what it met with that side of it<xsl:choose><xsl:when test="$bounce-shares">, with a share of its speed</xsl:when><xsl:otherwise>, at the same speed</xsl:otherwise></xsl:choose>.</xsl:when>
+      <xsl:otherwise>// Back off a side of the window <xsl:choose><xsl:when test="$bounce-shares">with a share of its</xsl:when><xsl:otherwise>at the same</xsl:otherwise></xsl:choose> speed.</xsl:otherwise>
     </xsl:choose>
+    <xsl:variable name="kept"><xsl:if test="$bounce-shares"> * share</xsl:if></xsl:variable>
     <xsl:text>
-function bounce(thing, side) {
-  if (side === 'left') thing.velocityX = Math.abs(thing.velocityX);
-  if (side === 'right') thing.velocityX = -Math.abs(thing.velocityX);
-  if (side === 'top') thing.velocityY = Math.abs(thing.velocityY);
-  if (side === 'bottom') thing.velocityY = -Math.abs(thing.velocityY);
+function bounce(thing, side</xsl:text><xsl:if test="$bounce-shares">, share = 1</xsl:if><xsl:text>) {
+  if (side === 'left') thing.velocityX = Math.abs(thing.velocityX)</xsl:text><xsl:value-of select="$kept" /><xsl:text>;
+  if (side === 'right') thing.velocityX = -Math.abs(thing.velocityX)</xsl:text><xsl:value-of select="$kept" /><xsl:text>;
+  if (side === 'top') thing.velocityY = Math.abs(thing.velocityY)</xsl:text><xsl:value-of select="$kept" /><xsl:text>;
+  if (side === 'bottom') thing.velocityY = -Math.abs(thing.velocityY)</xsl:text><xsl:value-of select="$kept" /><xsl:text>;
 }
 </xsl:text>
   </xsl:template>

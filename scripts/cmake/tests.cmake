@@ -400,12 +400,14 @@ set(web_js_games
 	games/descriptions/flaklanes
 	games/descriptions/junkstorm
 	games/descriptions/nightwings
+	games/descriptions/puttpark
 	games/descriptions/rockfall
 	games/descriptions/sapper
 	games/descriptions/shortorder
 	games/descriptions/skyshield
 	games/descriptions/snake
 	games/descriptions/subhunt
+	games/descriptions/tankduel
 	games/descriptions/volley
 	games/descriptions/volley_min
 	games/descriptions/wicket
@@ -424,6 +426,7 @@ set(web_js_games
 	xge/tests/written/parcels
 	xge/tests/written/rearranged
 	xge/tests/written/screens
+	xge/tests/written/skiff
 	xge/tests/written/tiers)
 
 find_program(XGE_NODE node DOC "Node.js, which plays the pages web-js writes in the tests")

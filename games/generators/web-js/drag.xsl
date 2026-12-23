@@ -4,32 +4,72 @@
 <!-- author: beefviper -->
 <!-- date: Dec 23, 2026 -->
 
-<!-- <drag>: how many seconds a thing takes to lose half its speed. -->
+<!-- <drag>: how many seconds a thing takes to lose half its speed. With what pushes a
+     thing (driving.xsl) it says how fast it goes. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="object/drag | group/drag" mode="knows" />
 
   <xsl:variable name="dragged" select="$movable[drag]" />
+  <xsl:variable name="speeding" select="$dragged | $thrusting | $accelerating" />
 
   <xsl:template name="dragging">
-    <xsl:if test="$dragged">
+    <xsl:if test="$speeding">
       <xsl:text>
-// What drags loses half its speed every `drag` seconds.
-function slowDown(seconds) {
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="count($speeding) = count($dragged) and not($thrusting | $accelerating)">// What drags loses half its speed every `drag` seconds.
+function slowDown(seconds) {</xsl:when>
+        <xsl:when test="not($dragged)">// What is pushed gains speed.
+function speedUp(seconds) {</xsl:when>
+        <xsl:otherwise>// What is pushed gains speed, and what drags loses half of it every `drag` seconds:
+// it nears the speed at which the one makes up for the other.
+function changeSpeeds(seconds) {</xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>
   for (const thing of </xsl:text>
       <xsl:choose>
+        <xsl:when test="$copied">current().movers</xsl:when>
         <xsl:when test="$staged and $some-still">current().moving ?? current().things</xsl:when>
         <xsl:when test="$staged">current().things</xsl:when>
         <xsl:when test="$some-still">moving</xsl:when>
         <xsl:otherwise>things</xsl:otherwise>
       </xsl:choose>
       <xsl:text>) {
-    if (thing.drag === undefined) continue;
+</xsl:text>
+      <xsl:variable name="all-drag" select="not($speeding[not(drag)])" />
+      <xsl:choose>
+        <xsl:when test="not($thrusting | $accelerating)"><xsl:text>    if (thing.drag === undefined) continue;
     const kept = 0.5 ** (seconds / thing.drag);
     thing.velocityX *= kept;
     thing.velocityY *= kept;
-  }
+</xsl:text></xsl:when>
+        <xsl:when test="not($dragged)"><xsl:text>    if (thing.accelerationX === undefined) continue;
+    thing.velocityX += thing.accelerationX * seconds;
+    thing.velocityY += thing.accelerationY * seconds;
+</xsl:text></xsl:when>
+        <xsl:otherwise>
+          <xsl:text>    const { drag, accelerationX = 0, accelerationY = 0 } = thing;
+</xsl:text>
+          <xsl:choose>
+            <xsl:when test="$all-drag"><xsl:text>    if (drag === undefined) continue;&#10;</xsl:text></xsl:when>
+            <xsl:otherwise><xsl:text>    if (drag === undefined) {
+      thing.velocityX += accelerationX * seconds;
+      thing.velocityY += accelerationY * seconds;
+      continue;
+    }
+</xsl:text></xsl:otherwise>
+          </xsl:choose>
+          <xsl:text>    const kept = 0.5 ** (seconds / drag);
+    const reachedX = accelerationX * drag / Math.LN2;
+    const reachedY = accelerationY * drag / Math.LN2;
+    thing.velocityX = reachedX + (thing.velocityX - reachedX) * kept;
+    thing.velocityY = reachedY + (thing.velocityY - reachedY) * kept;
+</xsl:text>
+        </xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>  }
 }
 </xsl:text>
     </xsl:if>

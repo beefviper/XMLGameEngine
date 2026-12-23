@@ -55,6 +55,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="conditions" />
     <xsl:call-template name="seats" />
     <xsl:call-template name="keys" />
+    <xsl:call-template name="driving" />
     <xsl:call-template name="states" />
     <xsl:call-template name="timers" />
     <xsl:if test="$moving"><xsl:call-template name="moving" /></xsl:if>
@@ -79,7 +80,7 @@ function </xsl:text>
     <xsl:text>(seconds) {
 </xsl:text>
     <xsl:if test="$computers"><xsl:text>  computerPlays();&#10;</xsl:text></xsl:if>
-    <xsl:if test="$while-down"><xsl:text>  current().whileDown?.();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$while-down"><xsl:text>  current().whileDown?.(</xsl:text><xsl:if test="$adding or $while-down[inc or dec]">seconds</xsl:if><xsl:text>);&#10;</xsl:text></xsl:if>
     <xsl:if test="$copied"><xsl:text>  gather();&#10;</xsl:text></xsl:if>
     <xsl:if test="$ticking"><xsl:text>  passTime(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$states/timers"><xsl:text>  countTimers(current(), seconds);&#10;</xsl:text></xsl:if>
@@ -87,13 +88,32 @@ function </xsl:text>
     <xsl:if test="$goes"><xsl:text>  stepAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$walkers"><xsl:text>  walkAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$leaping"><xsl:text>  leapAll(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$driven">
+      <xsl:if test="$hummed"><xsl:text>  humming.clear();&#10;</xsl:text></xsl:if>
+      <xsl:choose>
+        <xsl:when test="$staged"><xsl:text>  current().drive?.(seconds);&#10;</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>  driveAll(seconds);&#10;</xsl:text></xsl:otherwise>
+      </xsl:choose>
+    </xsl:if>
     <xsl:choose>
-      <xsl:when test="$dragged"><xsl:text>  // half the slowing before the move and half after, so that a thing rolls as far
+      <xsl:when test="$speeding">
+        <xsl:variable name="speeds">
+          <xsl:choose>
+            <xsl:when test="not($thrusting | $accelerating)">slowDown</xsl:when>
+            <xsl:when test="not($dragged)">speedUp</xsl:when>
+            <xsl:otherwise>changeSpeeds</xsl:otherwise>
+          </xsl:choose>
+        </xsl:variable>
+        <xsl:choose>
+          <xsl:when test="$speeds = 'slowDown'"><xsl:text>  // half the slowing before the move and half after, so that a thing rolls as far
   // whatever a frame's length
-  slowDown(seconds / 2);
-  moveAll(seconds);
-  slowDown(seconds / 2);
 </xsl:text></xsl:when>
+          <xsl:otherwise><xsl:text>  // half the change of speed before the move and half after, so that a thing goes as
+  // far whatever a frame's length
+</xsl:text></xsl:otherwise>
+        </xsl:choose>
+        <xsl:value-of select="concat('  ', $speeds, '(seconds / 2);&#10;  moveAll(seconds);&#10;  ', $speeds, '(seconds / 2);&#10;')" />
+      </xsl:when>
       <xsl:when test="$moving"><xsl:text>  moveAll(seconds);&#10;</xsl:text></xsl:when>
     </xsl:choose>
     <xsl:if test="$live"><xsl:text>  followAll();&#10;</xsl:text></xsl:if>
@@ -116,7 +136,7 @@ canvas.width = windowWidth;
 canvas.height = windowHeight;
 const pen = canvas.getContext('2d');
 </xsl:text>
-    <xsl:if test="$bitmaps"><xsl:text>pen.imageSmoothingEnabled = false;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$squared"><xsl:text>pen.imageSmoothingEnabled = false;&#10;</xsl:text></xsl:if>
     <xsl:call-template name="painting" />
     <xsl:call-template name="writing" />
     <xsl:call-template name="drawing" />
@@ -157,6 +177,12 @@ function play(now) {
 
   <xsl:variable name="drawing-picture">
     <xsl:choose>
+      <xsl:when test="$lined and $squared">if (picture.lines) drawLines(thing, picture);
+    else </xsl:when>
+      <xsl:when test="$lined">drawLines(thing, picture);</xsl:when>
+    </xsl:choose>
+    <xsl:choose>
+      <xsl:when test="not($squared)" />
       <xsl:when test="$kinds/heading">drawPicture(thing, picture.painted ??= paint(picture));</xsl:when>
       <xsl:otherwise>pen.drawImage(picture.painted ??= paint(picture), thing.x, thing.y);</xsl:otherwise>
     </xsl:choose>
@@ -262,7 +288,7 @@ function drawThing(thing) {
         </xsl:choose>
         <xsl:text>}&#10;</xsl:text>
         <xsl:call-template name="lines" />
-        <xsl:if test="$kinds/heading">
+        <xsl:if test="$kinds/heading and $squared">
           <xsl:text>
 // One with a heading is turned about its middle, clockwise.
 function drawPicture(thing, painted) {

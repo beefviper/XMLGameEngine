@@ -29,7 +29,7 @@
   <xsl:template match="collisions/hitbox" mode="knows">
     <xsl:choose>
       <xsl:when test="@name or ../hitbox[2]">one of several, or with a name</xsl:when>
-      <xsl:when test="../../sprite[*][not(*/width)]">of what is not a box itself</xsl:when>
+      <xsl:when test="not(rectangle or circle) and ../../sprite[*][not(*/width)]">of what is not a box itself</xsl:when>
       <xsl:when test="$standing[count(. | current()/../collision) = count(current()/../collision)]
           or $standing[not(@class or @object) or @class = current()/ancestor::*[@class][1]/@class or @object = current()/ancestor::*[self::object or self::group]/@name]">of a thing that is stood on, stopped or bounced off by all of it</xsl:when>
     </xsl:choose>
@@ -47,6 +47,14 @@
     <xsl:text>, width: </xsl:text><xsl:apply-templates select="rectangle/width" mode="value" />
     <xsl:text>, height: </xsl:text><xsl:apply-templates select="rectangle/height" mode="value" /><xsl:text> }</xsl:text>
   </xsl:template>
+  <xsl:template match="hitbox/circle | hitbox/circle/radius" mode="knows" />
+  <xsl:template match="hitbox[circle]" mode="box" priority="2">
+    <xsl:text>{ x: </xsl:text><xsl:apply-templates select="position/x" mode="value" /><xsl:if test="not(position/x)">0</xsl:if>
+    <xsl:text>, y: </xsl:text><xsl:apply-templates select="position/y" mode="value" /><xsl:if test="not(position/y)">0</xsl:if>
+    <xsl:value-of select="concat(', width: ', 2 * circle/radius, ', height: ', 2 * circle/radius, ', round: true }')" />
+  </xsl:template>
+  <xsl:template match="hitbox/circle/radius[string(number(.)) = 'NaN']" mode="knows" priority="2">worked out</xsl:template>
+  <xsl:variable name="round-parts" select="boolean($boxed/ancestor-or-self::*[collisions/hitbox][1]/collisions/hitbox/circle)" />
   <xsl:template match="hitbox" mode="box">
     <xsl:param name="shape" />
     <xsl:variable name="left" select="sum((left | horizontal[not(../left)] | all[not(../left or ../horizontal)])[1])" />
@@ -145,6 +153,14 @@
     <xsl:param name="it" />
     <xsl:variable name="was"><xsl:apply-templates select="$rules/descendant-or-self::collision[@sprite]" mode="look-was"><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:variable>
     <xsl:if test="starts-with($was, 'looklook') or $was = 'look'"><xsl:value-of select="concat('  const { look } = ', $it, ';&#10;')" /></xsl:if>
+    <xsl:variable name="fast"><xsl:apply-templates select="." mode="speed-kept"><xsl:with-param name="rules" select="$rules" /></xsl:apply-templates></xsl:variable>
+    <xsl:if test="$fast = 'true'"><xsl:value-of select="concat('  const speed = speedOf(', $it, '); // as it touches&#10;')" /></xsl:if>
+  </xsl:template>
+  <!-- whether more than one rule goes by how fast it touched -->
+  <xsl:template match="collisions" mode="speed-kept">
+    <xsl:param name="rules" />
+    <xsl:variable name="alike" select="collision[boolean(@edge) = boolean($rules/@edge)]" />
+    <xsl:value-of select="count($alike//condition[count(. | $speed-tests) = count($speed-tests)][not(@object or @class or @who)]) &gt; 1" />
   </xsl:template>
 
   <xsl:template match="collision[@edge = 'all'][not(condition or any or @sprite)]" mode="edge-rule">
@@ -260,8 +276,15 @@
   <xsl:variable name="some-apart" select="$touches and $moving[not(collisions)]" />
 
   <!-- Whether any that can touch is round, and what a touch asks for the way apart. -->
-  <xsl:variable name="round" select="boolean($touches and $movable[collisions][sprite/circle or member/sprite/circle])" />
-  <xsl:variable name="ways" select="//knock or $round and //collision[not(@edge)]/bounce" />
+  <xsl:variable name="round" select="boolean($touches and $movable[collisions][sprite/circle or member/sprite/circle] or $touches and $round-parts)" />
+  <!-- what is met by the pixels of its lines -->
+  <xsl:variable name="drawn-lines" select="$by-drawing and $lined[count(ancestor::* | $drawn) &lt; count(ancestor::*) + count($drawn)]" />
+  <xsl:variable name="turned-lines" select="$by-drawing and $lined[ancestor::*[heading][count(. | $drawn) = count($drawn)]]" />
+  <!-- a ball against what is met by its pixels goes by its own -->
+  <xsl:variable name="discs" select="$by-drawing and $movable[ancestor-or-self::*/collisions][sprite/circle or member/sprite/circle]" />
+  <xsl:variable name="surfaces" select="boolean($by-drawing and //collision[not(@edge)][bounce or knock])" />
+  <xsl:variable name="slanted" select="$round or $surfaces" />
+  <xsl:variable name="ways" select="//knock or $slanted and //collision[not(@edge)]/bounce" />
 
   <!-- A circle against a box or another circle. -->
   <xsl:template name="round-meeting">
@@ -318,7 +341,109 @@ function sideFacing(way) {
 </xsl:text>
   </xsl:template>
 
+  <!-- A picture has no sides: what is drawn of the two where they meet says which way
+       the one goes off the other. -->
+  <xsl:template name="surface">
+    <xsl:text>
+// Where two that are drawn meet, the way straight out of the other towards the thing,
+// one long. It is across the flatter of the two there, or between them where neither
+// is flat (a corner, a point).
+function surfaceBetween(thing, other) {
+  const parts = solidParts(thing</xsl:text><xsl:if test="$discs">, other.drawn</xsl:if><xsl:text>);
+  const otherParts = solidParts(other</xsl:text><xsl:if test="$discs">, thing.drawn</xsl:if><xsl:text>)</xsl:text><xsl:if test="$drawn-lines">.filter(part => isNear(thing, part, 6, 6))</xsl:if><xsl:text>;
+  const point = meetingPoint(parts, otherParts);
+  const otherPoint = meetingPoint(otherParts, parts);
+  if (!point) return undefined;
+  const near = spreadNear(parts, point);
+  const otherNear = spreadNear(otherParts, otherPoint);
+  let x = near.x - otherNear.x;
+  let y = near.y - otherNear.y;
+  const [flatter, at] = otherNear.stretch >= near.stretch ? [otherNear, otherPoint] : [near, point];
+  const along = (at.x - flatter.x) * flatter.alongX + (at.y - flatter.y) * flatter.alongY;
+  if (flatter.stretch >= 1.5 &amp;&amp; flatter.count >= 3 &amp;&amp; Math.abs(along) &lt; flatter.reach / 2) {
+    const out = Math.sign(y * flatter.alongX - x * flatter.alongY);
+    x = -flatter.alongY * out;
+    y = flatter.alongX * out;
+  }
+  const length = Math.hypot(x, y);
+  return length > 0.01 ? { x: x / length, y: y / length } : undefined;
+}
+
+// The middle of the pixels drawn in both or, of two that only just touch, of those of
+// the one beside those of the other, or corner to corner with them.
+function meetingPoint(parts, otherParts) {
+  const from = (all, side) => Math.floor(Math.min(...all.map(part => part[side])));
+  const to = (all, side, size) => Math.ceil(Math.max(...all.map(part => part[side] + part[size])));
+  const left = Math.max(from(parts, 'x'), from(otherParts, 'x')) - 1;
+  const right = Math.min(to(parts, 'x', 'width'), to(otherParts, 'x', 'width')) + 1;
+  const top = Math.max(from(parts, 'y'), from(otherParts, 'y')) - 1;
+  const bottom = Math.min(to(parts, 'y', 'height'), to(otherParts, 'y', 'height')) + 1;
+  const both = [];
+  const beside = [];
+  const cornering = [];
+  for (let y = top + 0.5; y &lt; bottom; ++y) {
+    for (let x = left + 0.5; x &lt; right; ++x) {
+      if (!isIn(parts, x, y)) continue;
+      const isBy = ([across, down]) => isIn(otherParts, x + across, y + down);
+      if (isIn(otherParts, x, y)) both.push({ x, y });
+      else if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(isBy)) beside.push({ x, y });
+      else if ([[1, 1], [1, -1], [-1, 1], [-1, -1]].some(isBy)) cornering.push({ x, y });
+    }
+  }
+  const found = [both, beside, cornering].find(some => some.length > 0);
+  return found &amp;&amp; middleOf(found);
+}
+
+function isIn(parts, x, y) {
+  return parts.some(part => x >= part.x &amp;&amp; x &lt; part.x + part.width &amp;&amp; y >= part.y &amp;&amp; y &lt; part.y + part.height);
+}
+
+function middleOf(points) {
+  const sum = way => points.reduce((total, point) => total + point[way], 0);
+  return { x: sum('x') / points.length, y: sum('y') / points.length };
+}
+
+// The pixels within four of a point: how many, their middle, the way they lie, how
+// many times further that way than across it, and how far.
+function spreadNear(parts, point) {
+  const found = [];
+  for (let down = -4; down &lt;= 4; ++down) {
+    for (let across = -4; across &lt;= 4; ++across) {
+      const x = Math.floor(point.x) + across + 0.5;
+      const y = Math.floor(point.y) + down + 0.5;
+      if (across ** 2 + down ** 2 &lt;= 16 &amp;&amp; isIn(parts, x, y)) found.push({ x, y });
+    }
+  }
+  if (found.length === 0) return { x: 0, y: 0, count: 0, stretch: 0 };
+  const { x, y } = middleOf(found);
+  const mean = of => found.reduce((total, at) => total + of(at.x - x, at.y - y), 0) / found.length;
+  const wide = mean(across => across ** 2);
+  const high = mean((across, down) => down ** 2);
+  const slant = mean((across, down) => across * down);
+  const half = (wide + high) / 2;
+  const more = Math.hypot((wide - high) / 2, slant);
+  const angle = Math.atan2(2 * slant, wide - high) / 2;
+  return {
+    x, y,
+    count: found.length,
+    alongX: Math.cos(angle),
+    alongY: Math.sin(angle),
+    stretch: (half + more + 1 / 12) / (half - more + 1 / 12),
+    reach: Math.sqrt(half + more),
+  };
+}
+</xsl:text>
+  </xsl:template>
+
+  <xsl:variable name="way-off"><xsl:choose><xsl:when test="$surfaces">wayOff</xsl:when><xsl:otherwise>wayApart</xsl:otherwise></xsl:choose></xsl:variable>
   <xsl:template name="way-apart">
+    <xsl:if test="$surfaces"><xsl:text>
+// The way one thing goes off another: off what is drawn, across its surface there.
+function wayOff(thing, other, side) {
+  const way = (thing.drawn || other.drawn) &amp;&amp; surfaceBetween(thing, other);
+  return way ? { ...way, depth: 0 } : wayApart(thing, other, side);
+}
+</xsl:text></xsl:if>
     <xsl:text>
 // The way straight out of the other towards the thing, one long, and how deep
 // the thing is in.
@@ -356,7 +481,7 @@ function wayApart(thing, other, side = shallowest(thing, other)) {
   <xsl:variable name="named-by-still" select="$standing-still/ancestor-or-self::*/collisions//collision[not(@edge)]" />
   <xsl:variable name="put-still" select="$standing-still[@copies][ancestor-or-self::*[self::object or self::group]/@name = $named-by-still/@object or ancestor-or-self::*[@class][1]/@class = $named-by-still/@class
       or $standing-still/ancestor-or-self::*[self::object or self::group]/@name = ancestor-or-self::*/collisions//collision/@object or $standing-still/ancestor-or-self::*[@class][1]/@class = ancestor-or-self::*/collisions//collision/@class]" />
-  <xsl:variable name="newcomers" select="$touches and ($put-still or //touchable or $leaping[ancestor-or-self::*/collisions])" />
+  <xsl:variable name="newcomers" select="$touches and ($put-still or //touchable or $drawn[ancestor-or-self::*/actions/action/turn] or $leaping[ancestor-or-self::*/collisions])" />
 
   <xsl:variable name="meeting">
     <xsl:choose>
@@ -393,18 +518,27 @@ function wayApart(thing, other, side = shallowest(thing, other)) {
 
 function solidPart(thing) {
   if (!thing.hitbox) return thing;
-  const { x, y, width, height } = thing.hitbox;
+  const { x, y, width, height<xsl:if test="$round-parts">, round</xsl:if> } = thing.hitbox;
   const { velocityX, velocityY } = thing;
-  return { x: thing.x + x, y: thing.y + y, width, height, velocityX, velocityY };
+  return { x: thing.x + x, y: thing.y + y, width, height, velocityX, velocityY<xsl:if test="$round-parts">, round</xsl:if> };
 }
 </xsl:otherwise>
     </xsl:choose>
     <xsl:if test="$by-drawing"><xsl:call-template name="touching-drawn" /></xsl:if>
   </xsl:template>
   <xsl:template name="touching-drawn">
+    <xsl:if test="$drawn-lines"><xsl:text>  const otherParts = solidParts(other</xsl:text><xsl:if test="$discs">, thing.drawn</xsl:if><xsl:text>).filter(part => isNear(
+    thing, part,
+    Math.abs(thing.velocityX - other.velocityX) * seconds + 1,
+    Math.abs(thing.velocityY - other.velocityY) * seconds + 1,
+  ));
+</xsl:text></xsl:if>
     <xsl:text>  let first;
-  for (const part of solidParts(thing)) {
-    for (const otherPart of solidParts(other)) {
+  for (const part of solidParts(thing</xsl:text><xsl:if test="$discs">, other.drawn</xsl:if><xsl:text>)) {
+    for (const otherPart of </xsl:text><xsl:choose>
+      <xsl:when test="$drawn-lines">otherParts</xsl:when>
+      <xsl:otherwise>solidParts(other<xsl:if test="$discs">, thing.drawn</xsl:if>)</xsl:otherwise>
+    </xsl:choose><xsl:text>) {
       const found = meeting(part, otherPart, seconds</xsl:text><xsl:if test="$newcomers">, anew</xsl:if><xsl:text>);
       if (found &amp;&amp; (!first || found.time &lt; first.time)) first = found;
     }
@@ -421,8 +555,9 @@ function solidPart(thing) {
 }
 
 // What is solid of a thing: the runs of drawn squares in the rows of its
-// picture, each a box that goes along with it; with no picture, all of it.
-function solidParts(thing) {
+// picture, each a box that goes along with it; with no picture, all of it</xsl:text><xsl:if test="$discs"> or,
+// if asked for in pixels, the rows of a ball</xsl:if><xsl:text>.
+function solidParts(thing</xsl:text><xsl:if test="$discs">, inPixels</xsl:if><xsl:text>) {
 </xsl:text>
     <xsl:choose>
       <xsl:when test="$animations"><xsl:text>  const picture = pictureOf(thing);&#10;</xsl:text></xsl:when>
@@ -432,11 +567,20 @@ function solidParts(thing) {
         <xsl:text>thing;&#10;</xsl:text>
       </xsl:otherwise>
     </xsl:choose>
-    <xsl:text>  if (!picture || !thing.drawn) return [thing</xsl:text><xsl:if test="$boxed">.hitbox ? partOf(thing, thing.hitbox) : thing</xsl:if><xsl:text>];
-</xsl:text>
+    <xsl:choose>
+      <xsl:when test="$discs and not($boxed)"><xsl:text>  if (!picture || !thing.drawn) return inPixels &amp;&amp; thing.round ? discRows(thing) : [thing];
+</xsl:text></xsl:when>
+      <xsl:when test="$discs"><xsl:text>  if (!picture || !thing.drawn) {
+    const all = thing.hitbox ? partOf(thing, thing.hitbox) : thing;
+    return inPixels &amp;&amp; all.round ? discRows(all) : [all];
+  }
+</xsl:text></xsl:when>
+      <xsl:otherwise><xsl:text>  if (!picture || !thing.drawn) return [thing</xsl:text><xsl:if test="$boxed">.hitbox ? partOf(thing, thing.hitbox) : thing</xsl:if><xsl:text>];
+</xsl:text></xsl:otherwise>
+    </xsl:choose>
     <xsl:choose>
       <xsl:when test="$drawn/heading"><xsl:text>  const runs = 'heading' in thing
-    ? turnedRuns(picture, Math.round(thing.heading))
+    ? turnedRuns(picture, Math.round(thing.heading)</xsl:text><xsl:if test="$turned-lines">, thing.width</xsl:if><xsl:text>)
     : (picture.runs ??= runsOf(picture));
 </xsl:text></xsl:when>
       <xsl:otherwise><xsl:text>  const runs = picture.runs ??= runsOf(picture);&#10;</xsl:text></xsl:otherwise>
@@ -446,9 +590,9 @@ function solidParts(thing) {
 }
 
 // A box in a thing, going along with it.
-function partOf(thing, { x, y, width, height }) {
+function partOf(thing, { x, y, width, height</xsl:text><xsl:if test="$round-parts">, round</xsl:if><xsl:text> }) {
   const { velocityX, velocityY } = thing;
-  return { x: thing.x + x, y: thing.y + y, width, height, velocityX, velocityY };
+  return { x: thing.x + x, y: thing.y + y, width, height, velocityX, velocityY</xsl:text><xsl:if test="$round-parts">, round</xsl:if><xsl:text> };
 }
 </xsl:text></xsl:when>
       <xsl:otherwise><xsl:text>  const { velocityX, velocityY } = thing;
@@ -457,9 +601,67 @@ function partOf(thing, { x, y, width, height }) {
 }
 </xsl:text></xsl:otherwise>
     </xsl:choose>
+    <xsl:if test="$discs"><xsl:text>
+// The pixels of a ball: a box as wide as it is there, a row.
+function discRows({ x, y, width, velocityX, velocityY }) {
+  const radius = width / 2;
+  const rows = [];
+  for (let down = 0; down &lt; width; ++down) {
+    const half = Math.sqrt(Math.max(0, radius ** 2 - (down + 0.5 - radius) ** 2));
+    const from = Math.ceil(radius - half - 0.5);
+    const to = Math.floor(radius + half - 0.5);
+    if (to >= from) rows.push({ x: x + from, y: y + down, width: to + 1 - from, height: 1, velocityX, velocityY });
+  }
+  return rows;
+}
+</xsl:text></xsl:if>
+    <xsl:if test="$drawn-lines"><xsl:text>
+// Whether a part of something else is no further from a thing than so much each way.
+function isNear(thing, part, across, down) {
+  return part.x &lt;= thing.x + thing.width + across &amp;&amp; part.x + part.width >= thing.x - across
+    &amp;&amp; part.y &lt;= thing.y + thing.height + down &amp;&amp; part.y + part.height >= thing.y - down;
+}
+
+// The pixels of some lines: those whose middle is no further from one than half its
+// thickness. In each row of a line, out both ways from where it crosses the row.
+function linedRuns(lines) {
+  const runs = [];
+  for (const line of lines) {
+    const { from, to, thickness } = line;
+    const bottom = Math.max(from.y, to.y) + thickness;
+    for (let y = Math.floor(Math.min(from.y, to.y)); y &lt; bottom; ++y) {
+      const down = y + 0.5 - thickness / 2 - from.y;
+      const along = Math.max(0, Math.min(1, down / (to.y - from.y || 1)));
+      const crossing = Math.floor(from.x + along * (to.x - from.x) + thickness / 2);
+      const on = x => isOn(line, x + 0.5, y + 0.5);
+      if (!on(crossing)) continue;
+      let left = crossing;
+      let right = crossing + 1;
+      while (on(left - 1)) --left;
+      while (on(right)) ++right;
+      runs.push({ x: left, y, width: right - left, height: 1 });
+    }
+  }
+  return runs;
+}
+
+function isOn({ from, to, thickness }, x, y) {
+  const across = to.x - from.x;
+  const down = to.y - from.y;
+  const offX = x - thickness / 2 - from.x;
+  const offY = y - thickness / 2 - from.y;
+  const along = Math.max(0, Math.min(1, (offX * across + offY * down) / (across ** 2 + down ** 2 || 1)));
+  return Math.hypot(offX - along * across, offY - along * down) &lt;= thickness / 2;
+}
+</xsl:text></xsl:if>
     <xsl:text>
 function runsOf(picture) {
 </xsl:text>
+    <xsl:if test="$drawn-lines"><xsl:choose>
+      <xsl:when test="$squared"><xsl:text>  if (picture.lines) return linedRuns(picture.lines);&#10;</xsl:text></xsl:when>
+      <xsl:otherwise><xsl:text>  return linedRuns(picture.lines);&#10;}&#10;</xsl:text></xsl:otherwise>
+    </xsl:choose></xsl:if>
+    <xsl:if test="$squared or not($drawn-lines)">
     <xsl:call-template name="read-rows" />
     <xsl:text>  return rows.flatMap((row, down) => Array.from(row.matchAll(/[^.]+/g), run => ({
     x: run.index * scale,
@@ -469,15 +671,29 @@ function runsOf(picture) {
   })));
 }
 </xsl:text>
+    </xsl:if>
     <xsl:if test="$drawn/heading">
       <xsl:text>
 // The same of a picture turned so many degrees about the middle of a square that
 // has room for it at any heading: runs one pixel high.
-function turnedRuns(picture, degrees) {
+function turnedRuns(picture, degrees</xsl:text><xsl:if test="$turned-lines">, side</xsl:if><xsl:text>) {
   picture.turnedRuns ??= {};
-  return picture.turnedRuns[degrees] ??= findTurnedRuns(picture, degrees);
+  return picture.turnedRuns[degrees] ??= </xsl:text><xsl:choose>
+        <xsl:when test="not($turned-lines)">findTurnedRuns(picture, degrees);
 }
-
+</xsl:when>
+        <xsl:when test="$squared">picture.lines
+    ? linedRuns(turnedLines(picture, degrees, side))
+    : findTurnedRuns(picture, degrees);
+}
+</xsl:when>
+        <xsl:otherwise>linedRuns(turnedLines(picture, degrees, side));
+}
+</xsl:otherwise>
+      </xsl:choose>
+    </xsl:if>
+    <xsl:if test="$drawn/heading and ($squared or not($turned-lines))">
+      <xsl:text>
 function findTurnedRuns(picture, degrees) {
 </xsl:text>
       <xsl:call-template name="read-rows" />
@@ -613,6 +829,7 @@ function shallowest(thing, other) {
 </xsl:text>
       <xsl:if test="$round"><xsl:call-template name="round-meeting" /></xsl:if>
       <xsl:if test="$round or $ways"><xsl:call-template name="way-apart" /></xsl:if>
+      <xsl:if test="$surfaces"><xsl:call-template name="surface" /></xsl:if>
       <xsl:if test="$by-parts"><xsl:call-template name="touching" /></xsl:if>
     </xsl:if>
     <xsl:if test="$edges">

@@ -20,6 +20,7 @@
      - A row with something of its own, in a group of rows only, is a member at
        its own place.
      - Members with nothing of their own are only counted: many="3".
+     - What is drawn with lines is a picture (lines.xsl).
      - A picture written as text says how big it comes out. That of a thing with a
        heading is turned in a square, which is as big as it is at any heading.
      - What a state holds is named without the state (over.message is message).
@@ -32,6 +33,7 @@
 
   <xsl:include href="animations.xsl" />
   <xsl:include href="copies.xsl" />
+  <xsl:include href="lines.xsl" />
   <xsl:include href="pieces.xsl" />
   <xsl:include href="scenes.xsl" />
   <xsl:include href="tiles.xsl" />

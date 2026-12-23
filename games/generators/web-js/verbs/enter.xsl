@@ -16,7 +16,7 @@
     <xsl:variable name="from" select="$scenes[not($own) or @name = $own or conditions/@like = $own]" />
     <xsl:choose>
       <xsl:when test="@way and $from[not(ways/way/@name = current()/@way)]">by a way that a scene does not have</xsl:when>
-      <xsl:when test="$from[not(following-sibling::scene/@name = current()/@scene or following-sibling::scene/@name = ways/way[@name = current()/@way]/@scene)]">of a scene that may have been left before</xsl:when>
+      <xsl:when test="$from[not((. | following-sibling::scene)/@name = current()/@scene or (. | following-sibling::scene)/@name = ways/way[@name = current()/@way]/@scene)]">of a scene that may have been left before</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="enter/@way | enter/@scene | reset/@way | reset/@scene" mode="knows" />
