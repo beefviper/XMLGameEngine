@@ -6,16 +6,29 @@
 
 <!-- The game's <sounds>, notes played on the browser's oscillators, and <play>. A
      sound played again starts again, and one that follows is heard from where
-     across the window the thing that played it is. -->
+     across the window the thing that played it is. One that loops goes round until
+     it is silenced or the game starts over, or as a state's <music> while that
+     state is the one played. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="game/sounds | sounds/sound | sound/@name | sound/@wave | sound/volume | sound/note | note/@pitch | note/@to | note/@wave | sound/rest
-      | sound/pan | pan/follow" mode="knows" />
-  <xsl:template match="collision/play | action/play | input/play | condition/play | timer/play | then/play | play/@sound" mode="knows" />
+      | sound/pan | pan/follow | sound/loop | sound/part | part/@wave | part/note | part/rest
+      | sound/attack | sound/decay | sound/sustain | sound/release | sound/curved | part/attack | part/decay | part/sustain | part/release | part/curved" mode="knows" />
+  <xsl:template match="collision/play | action/play | input/play | condition/play | timer/play | then/play | play/@sound" mode="knows">
+    <!-- by a key it goes round only while that is held -->
+    <xsl:if test="$sounds[@name = current()/@sound]/loop and (parent::input or parent::action/@name = //input/trigger/@action)">of a sound that goes round while a key is held</xsl:if>
+  </xsl:template>
+  <xsl:template match="collision/silence | action/silence | input/silence | condition/silence | timer/silence | then/silence | silence/@sound" mode="knows" />
+  <xsl:template match="state/music | music/@sound" mode="knows" />
+  <xsl:template match="state[1]/music[not(@sound = //sounds/sound[loop]/@name)]" mode="knows" priority="2">of the first state, played once</xsl:template>
 
   <xsl:variable name="sounds" select="/game/sounds/sound" />
   <xsl:variable name="hisses" select="boolean($sounds//@wave[. = 'noise'])" />
+  <xsl:variable name="music" select="$states/music" />
+  <xsl:variable name="loops" select="$sounds[loop][@name = //play/@sound or @name = $music/@sound]" />
+  <xsl:variable name="played-loops" select="$loops[@name = //play/@sound]" />
+  <xsl:variable name="shaped" select="$sounds//*[self::attack or self::decay or self::release]" />
 
   <xsl:template match="play" mode="do">
     <xsl:param name="it" />
@@ -23,86 +36,183 @@
     <xsl:if test="$it != '' and $sounds[@name = current()/@sound]/pan/follow"><xsl:value-of select="concat(', ', $it)" /></xsl:if>
     <xsl:text>);</xsl:text>
   </xsl:template>
+  <xsl:template match="silence" mode="do"><xsl:value-of select="concat(&quot;silence('&quot;, @sound, &quot;');&quot;)" /></xsl:template>
+
+  <!-- notes: [{ pitch: 440, wave: 'sine', seconds: 0.1 }, ...] of a sound or a part -->
+  <xsl:template match="sound | part" mode="notes">
+    <xsl:variable name="its" select="." />
+    <!-- how loud along each note: its own, else its sound's -->
+    <xsl:for-each select="attack | decay | sustain | release | curved | ../self::sound/*[self::attack or self::decay or self::sustain or self::release or self::curved][not($its/*[name() = name(current())])]">
+      <xsl:value-of select="concat(' ', name(), ': ')" />
+      <xsl:choose><xsl:when test="self::curved">true</xsl:when><xsl:otherwise><xsl:value-of select="number(.)" /></xsl:otherwise></xsl:choose>
+      <xsl:text>,</xsl:text>
+    </xsl:for-each>
+    <xsl:text> notes: [</xsl:text>
+    <xsl:for-each select="note | rest">
+      <xsl:if test="position() &gt; 1">, </xsl:if>
+      <xsl:text>{ </xsl:text>
+      <xsl:if test="self::note">
+        <xsl:text>pitch: </xsl:text><xsl:call-template name="hertz"><xsl:with-param name="pitch" select="@pitch" /></xsl:call-template><xsl:text>, </xsl:text>
+        <xsl:if test="@to"><xsl:text>to: </xsl:text><xsl:call-template name="hertz"><xsl:with-param name="pitch" select="@to" /></xsl:call-template><xsl:text>, </xsl:text></xsl:if>
+        <xsl:variable name="wave" select="ancestor-or-self::*[@wave][1]/@wave" />
+        <xsl:if test="$wave and $wave != 'square'"><xsl:value-of select="concat(&quot;wave: '&quot;, $wave, &quot;', &quot;)" /></xsl:if>
+      </xsl:if>
+      <xsl:value-of select="concat('seconds: ', number(.), ' }')" />
+    </xsl:for-each>
+    <xsl:text>]</xsl:text>
+  </xsl:template>
 
   <xsl:template name="sounds">
-    <xsl:if test="$sounds and //play">
+    <xsl:if test="$sounds and (//play or $music)">
       <xsl:text>
 // The sounds: the notes of each, how high (in hertz), what they slide to and
-// how many seconds long.
+// how many seconds long</xsl:text>
+      <xsl:if test="$sounds/part">; some have parts that play at once</xsl:if>
+      <xsl:text>.
 const sounds = {
 </xsl:text>
       <xsl:for-each select="$sounds">
         <xsl:value-of select="concat(&quot;  '&quot;, @name, &quot;': {&quot;)" />
+        <xsl:if test="loop"> loop: true,</xsl:if>
         <xsl:if test="volume"><xsl:value-of select="concat(' volume: ', number(volume), ',')" /></xsl:if>
         <xsl:if test="pan/follow"> follows: true,</xsl:if>
         <xsl:if test="pan[not(*)]"><xsl:value-of select="concat(' pan: ', number(pan), ',')" /></xsl:if>
-        <xsl:text> notes: [</xsl:text>
-        <xsl:for-each select="note | rest">
-          <xsl:if test="position() &gt; 1">, </xsl:if>
-          <xsl:text>{ </xsl:text>
-          <xsl:if test="self::note">
-            <xsl:text>pitch: </xsl:text><xsl:call-template name="hertz"><xsl:with-param name="pitch" select="@pitch" /></xsl:call-template><xsl:text>, </xsl:text>
-            <xsl:if test="@to"><xsl:text>to: </xsl:text><xsl:call-template name="hertz"><xsl:with-param name="pitch" select="@to" /></xsl:call-template><xsl:text>, </xsl:text></xsl:if>
-            <xsl:variable name="wave" select="(@wave | ../@wave[not(current()/@wave)])[1]" />
-            <xsl:if test="$wave and $wave != 'square'"><xsl:value-of select="concat(&quot;wave: '&quot;, $wave, &quot;', &quot;)" /></xsl:if>
-          </xsl:if>
-          <xsl:value-of select="concat('seconds: ', number(.), ' }')" />
-        </xsl:for-each>
-        <xsl:text>] },&#10;</xsl:text>
+        <xsl:choose>
+          <xsl:when test="part">
+            <xsl:text> parts: [&#10;</xsl:text>
+            <xsl:for-each select="part"><xsl:text>    {</xsl:text><xsl:apply-templates select="." mode="notes" /><xsl:text> },&#10;</xsl:text></xsl:for-each>
+            <xsl:text>  ]</xsl:text>
+          </xsl:when>
+          <xsl:otherwise><xsl:apply-templates select="." mode="notes" /></xsl:otherwise>
+        </xsl:choose>
+        <xsl:text> },&#10;</xsl:text>
       </xsl:for-each>
       <xsl:text>};
 
 // A browser lets a page be heard only once a key has been pressed.
 let speakers;
 addEventListener('keydown', () => { speakers ??= new AudioContext(); });
-
-// Plays a sound from its start, each note rising and falling over two
-// thousandths of a second so that it does not click.
+</xsl:text>
+      <xsl:if test="$played-loops">
+        <xsl:text>
+// The sounds that go round and round now.
+const looping = new Set();
+</xsl:text>
+      </xsl:if>
+      <xsl:text>
+// Plays a sound from its start</xsl:text><xsl:if test="$played-loops">, or round and round from the next frame on</xsl:if><xsl:text>.
 function playSound(name</xsl:text><xsl:if test="$sounds/pan/follow">, thing</xsl:if><xsl:text>) {
-  if (!speakers) return;
+</xsl:text>
+      <xsl:if test="$played-loops"><xsl:text>  if (sounds[name].loop) {
+    looping.add(name);
+    return;
+  }
+</xsl:text></xsl:if>
+      <xsl:text>  if (!speakers) return;
   const sound = sounds[name];
+</xsl:text>
+      <xsl:if test="$sounds/pan/follow"><xsl:text>  if (sound.follows) sound.thing = thing;&#10;</xsl:text></xsl:if>
+      <xsl:text>  stopNotes(sound);
+  playNotes(sound, speakers.currentTime);
+}
+
+function stopNotes(sound) {
   sound.tones?.forEach(tone => tone.stop());
   sound.tones = [];
+}
+</xsl:text>
+      <xsl:if test="//silence">
+        <xsl:text>
+function silence(name) {
+  </xsl:text><xsl:if test="$played-loops">looping.delete(name);
+  </xsl:if><xsl:text>stopNotes(sounds[name]);
+}
+</xsl:text>
+      </xsl:if>
+      <xsl:if test="$loops">
+        <xsl:text>
+// Each time round is ready a little before the last one ends, so that there is no
+// gap. What is not to be heard any more stops.
+function loopSounds() {
+  if (!speakers) return;
+  const { currentTime } = speakers;
+</xsl:text>
+        <xsl:if test="$music">
+          <xsl:choose>
+            <xsl:when test="$staged"><xsl:text>  const { music } = current();&#10;</xsl:text></xsl:when>
+            <xsl:otherwise><xsl:value-of select="concat(&quot;  const music = '&quot;, $music/@sound, &quot;';&#10;&quot;)" /></xsl:otherwise>
+          </xsl:choose>
+        </xsl:if>
+        <xsl:text>  for (const [name, sound] of Object.entries(sounds)) {
+    if (!sound.loop) continue;
+    if (</xsl:text>
+        <xsl:if test="$played-loops">!looping.has(name)</xsl:if>
+        <xsl:if test="$played-loops and $music"> &amp;&amp; </xsl:if>
+        <xsl:if test="$music">name !== music</xsl:if>
+        <xsl:text>) {
+      stopNotes(sound);
+      sound.ends = 0;
+    } else if (!(sound.ends &gt; currentTime + 0.1)) {
+      sound.ends = playNotes(sound, Math.max(sound.ends ?? 0, currentTime));
+    }
+  }
+}
+</xsl:text>
+      </xsl:if>
+      <xsl:text>
+// Plays the notes of a sound one after the other from a time on</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$shaped">, each as loud
+// along its length as loudnessAlong says</xsl:when>
+        <xsl:otherwise>, each rising
+// and falling over two thousandths of a second so that it does not click</xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>.
+function playNotes(sound, start) {
   sound.panner ??= speakers.createStereoPanner();
   sound.panner.connect(speakers.destination);
   sound.panner.pan.value = sound.pan ?? 0;
 </xsl:text>
-      <xsl:if test="$sounds/pan/follow"><xsl:text>  if (sound.follows) sound.thing = thing;&#10;</xsl:text></xsl:if>
-      <xsl:text>  let at = speakers.currentTime;
-  for (const { pitch, to = pitch, seconds, wave = 'square' } of sound.notes) {
-    if (pitch) {
-      const tone = </xsl:text><xsl:if test="$hisses">wave === 'noise' ? hiss(pitch, to, seconds) : </xsl:if><xsl:text>speakers.createOscillator();
-</xsl:text>
+      <xsl:if test="$loops"><xsl:text>  sound.tones = (sound.tones ?? []).filter(tone =&gt; tone.ends &gt; speakers.currentTime);&#10;</xsl:text></xsl:if>
       <xsl:choose>
-        <xsl:when test="$hisses">
-          <xsl:text>      if (wave !== 'noise') {
-        tone.type = wave;
-        tone.frequency.setValueAtTime(pitch, at);
-        tone.frequency.exponentialRampToValueAtTime(to, at + seconds);
-      }
-</xsl:text>
+        <xsl:when test="$sounds/part">
+          <xsl:if test="$loops"><xsl:text>  let ends = start;&#10;</xsl:text></xsl:if>
+          <xsl:text>  for (const part of sound.parts ?? [sound]) {&#10;    let at = start;&#10;</xsl:text>
+          <xsl:call-template name="play-notes"><xsl:with-param name="notes" select="'part.notes'" /><xsl:with-param name="shape" select="'part'" /><xsl:with-param name="indent" select="'    '" /></xsl:call-template>
+          <xsl:if test="$loops"><xsl:text>    ends = Math.max(ends, at);&#10;</xsl:text></xsl:if>
+          <xsl:text>  }&#10;</xsl:text>
+          <xsl:if test="$loops"><xsl:text>  return ends;&#10;</xsl:text></xsl:if>
         </xsl:when>
         <xsl:otherwise>
-          <xsl:text>      tone.type = wave;
-      tone.frequency.setValueAtTime(pitch, at);
-      tone.frequency.exponentialRampToValueAtTime(to, at + seconds);
-</xsl:text>
+          <xsl:text>  let at = start;&#10;</xsl:text>
+          <xsl:call-template name="play-notes"><xsl:with-param name="notes" select="'sound.notes'" /><xsl:with-param name="shape" select="'sound'" /><xsl:with-param name="indent" select="'  '" /></xsl:call-template>
+          <xsl:if test="$loops"><xsl:text>  return at;&#10;</xsl:text></xsl:if>
         </xsl:otherwise>
       </xsl:choose>
-      <xsl:text>      const loudness = speakers.createGain();
-      loudness.gain.setValueAtTime(0, at);
-      loudness.gain.linearRampToValueAtTime(sound.volume ?? 0.3, at + 0.002);
-      loudness.gain.setValueAtTime(sound.volume ?? 0.3, at + seconds - 0.002);
-      loudness.gain.linearRampToValueAtTime(0, at + seconds);
-      tone.connect(loudness).connect(sound.panner);
-      tone.start(at);
-      tone.stop(at + seconds);
-      sound.tones.push(tone);
-    }
-    at += seconds;
-  }
+      <xsl:text>}&#10;</xsl:text>
+      <xsl:if test="$shaped">
+        <xsl:text>
+// How loud a note is every two thousandths of a second: up in its first `attack`
+// seconds, down to `sustain` in the next `decay`, and to nothing in the last
+// `release`. A `curved` one falls quickly at first, as a bell does.
+function loudnessAlong(seconds, volume, { attack = 0.002, decay = 0, sustain = 0, release = 0.002, curved }) {
+  const fall = (from, to, done) => {
+    const left = Math.max(0, 1 - done);
+    return to + (from - to) * (curved ? left ** 3 : left);
+  };
+  const held = at => {
+    if (at &lt; attack) return at / attack;
+    return decay ? fall(1, sustain, (at - attack) / decay) : 1;
+  };
+  const letGo = Math.max(0, seconds - release);
+  const count = Math.ceil(seconds * 500) + 1;
+  return Float32Array.from({ length: count }, (_, index) => {
+    const at = index / (count - 1) * seconds;
+    return volume * (at &gt; letGo ? fall(held(letGo), 0, (at - letGo) / release) : held(at));
+  });
 }
 </xsl:text>
+      </xsl:if>
       <xsl:if test="$hisses">
         <xsl:text>
 // Noise: a height drawn at random twice in each wave, so that a high one hisses
@@ -140,5 +250,38 @@ function panSounds() {
 </xsl:text>
       </xsl:if>
     </xsl:if>
+  </xsl:template>
+
+  <xsl:template name="play-notes">
+    <xsl:param name="notes" />
+    <xsl:param name="shape" />
+    <xsl:param name="indent" />
+    <xsl:value-of select="concat($indent, &quot;for (const { pitch, to = pitch, seconds, wave = 'square' } of &quot;, $notes, ') {&#10;')" />
+    <xsl:value-of select="$indent" /><xsl:text>  if (pitch) {&#10;</xsl:text>
+    <xsl:value-of select="$indent" /><xsl:text>    const tone = </xsl:text><xsl:if test="$hisses">wave === 'noise' ? hiss(pitch, to, seconds) : </xsl:if><xsl:text>speakers.createOscillator();&#10;</xsl:text>
+    <xsl:variable name="further"><xsl:if test="$hisses"><xsl:text>  </xsl:text></xsl:if></xsl:variable>
+    <xsl:if test="$hisses"><xsl:value-of select="concat($indent, &quot;    if (wave !== 'noise') {&#10;&quot;)" /></xsl:if>
+    <xsl:value-of select="concat($indent, $further, '    tone.type = wave;&#10;')" />
+    <xsl:value-of select="concat($indent, $further, '    tone.frequency.setValueAtTime(pitch, at);&#10;')" />
+    <xsl:value-of select="concat($indent, $further, '    tone.frequency.exponentialRampToValueAtTime(to, at + seconds);&#10;')" />
+    <xsl:if test="$hisses"><xsl:value-of select="concat($indent, '    }&#10;')" /></xsl:if>
+    <xsl:value-of select="$indent" /><xsl:text>    const loudness = speakers.createGain();&#10;</xsl:text>
+    <xsl:choose>
+      <xsl:when test="$shaped"><xsl:value-of select="concat($indent, '    loudness.gain.setValueCurveAtTime(loudnessAlong(seconds, sound.volume ?? 0.3, ', $shape, '), at, seconds);&#10;')" /></xsl:when>
+      <xsl:otherwise>
+        <xsl:value-of select="$indent" /><xsl:text>    loudness.gain.setValueAtTime(0, at);&#10;</xsl:text>
+        <xsl:value-of select="$indent" /><xsl:text>    loudness.gain.linearRampToValueAtTime(sound.volume ?? 0.3, at + 0.002);&#10;</xsl:text>
+        <xsl:value-of select="$indent" /><xsl:text>    loudness.gain.setValueAtTime(sound.volume ?? 0.3, at + seconds - 0.002);&#10;</xsl:text>
+        <xsl:value-of select="$indent" /><xsl:text>    loudness.gain.linearRampToValueAtTime(0, at + seconds);&#10;</xsl:text>
+      </xsl:otherwise>
+    </xsl:choose>
+    <xsl:value-of select="$indent" /><xsl:text>    tone.connect(loudness).connect(sound.panner);&#10;</xsl:text>
+    <xsl:value-of select="$indent" /><xsl:text>    tone.start(at);&#10;</xsl:text>
+    <xsl:value-of select="$indent" /><xsl:text>    tone.stop(at + seconds);&#10;</xsl:text>
+    <xsl:if test="$loops"><xsl:value-of select="concat($indent, '    tone.ends = at + seconds;&#10;')" /></xsl:if>
+    <xsl:value-of select="$indent" /><xsl:text>    sound.tones.push(tone);&#10;</xsl:text>
+    <xsl:value-of select="$indent" /><xsl:text>  }&#10;</xsl:text>
+    <xsl:value-of select="$indent" /><xsl:text>  at += seconds;&#10;</xsl:text>
+    <xsl:value-of select="$indent" /><xsl:text>}&#10;</xsl:text>
   </xsl:template>
 </xsl:stylesheet>

@@ -18,7 +18,7 @@
     <xsl:choose>
       <xsl:when test=". != 'self'"><xsl:value-of select="." /></xsl:when>
       <xsl:when test="not(ancestor::collision or ancestor::action)">of itself, outside its own rules</xsl:when>
-      <xsl:when test="not($its/descendant-or-self::*/variables/variable[@name = current()/../@variable]) and not(contains(' x y velocity.x velocity.y ', concat(' ', ../@variable, ' ')))">of a number it does not have</xsl:when>
+      <xsl:when test="not($its/descendant-or-self::*/variables/variable[@name = current()/../@variable]) and not(contains(' x y velocity.x velocity.y ', concat(' ', ../@variable, ' '))) and not(../@variable = 'heading' and $its/descendant-or-self::*/heading)">of a number it does not have</xsl:when>
     </xsl:choose>
   </xsl:template>
 

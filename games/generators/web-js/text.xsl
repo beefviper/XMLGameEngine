@@ -58,8 +58,9 @@
   </xsl:template>
 
   <xsl:template match="style" mode="called">
-    <xsl:call-template name="own-name"><xsl:with-param name="words" select="@name" /></xsl:call-template>
-    <xsl:if test="/game/variables/variable[@name = current()/@name] or key('color', @name)">Style</xsl:if>
+    <xsl:variable name="camel"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:variable>
+    <xsl:value-of select="$camel" />
+    <xsl:if test="/game/variables/variable[@name = current()/@name] or key('color', @name) or contains($taken, concat(' ', $camel, ' '))">Style</xsl:if>
   </xsl:template>
   <xsl:template match="style | text" mode="size-and-color">
     <xsl:text>{ size: </xsl:text><xsl:apply-templates select="size" mode="value" /><xsl:text>, color: </xsl:text>

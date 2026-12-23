@@ -61,6 +61,7 @@ class Setting {
   value = 0;
   setValueAtTime() {}
   linearRampToValueAtTime() {}
+  setValueCurveAtTime(curve) { this.curve = curve; }
   exponentialRampToValueAtTime(value) { if (value <= 0) throw new RangeError('slides to nothing'); }
 }
 

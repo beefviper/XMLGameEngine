@@ -70,6 +70,7 @@
         <xsl:otherwise><xsl:value-of select="concat('    press: ', $press, ',&#10;')" /></xsl:otherwise>
       </xsl:choose>
     </xsl:if>
+    <xsl:if test="music"><xsl:value-of select="concat(&quot;    music: '&quot;, music/@sound, &quot;',&#10;&quot;)" /></xsl:if>
     <xsl:if test="inputs/input/@axis"><xsl:text>    point: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'point'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:if test="scenes/scene/conditions and not(conditions/condition)"><xsl:value-of select="concat('    conditions: () =&gt; ', $scene-one, '.conditions', substring('?.', 1, 2 * boolean(scenes/scene[not(conditions)])), '(),&#10;')" /></xsl:if>
     <xsl:if test="conditions/condition"><xsl:text>    conditions: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'conditions'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
@@ -122,6 +123,7 @@ function change(next) {
       <xsl:apply-templates select="(//push)[1] | (//pop[not(@state)])[1] | (//pop[@state])[1]" mode="state-verb" />
       <xsl:if test="$starts-over">
         <xsl:text>&#10;// Everything as it started</xsl:text><xsl:if test="$kept"> but what is kept</xsl:if><xsl:text>, from the first state.&#10;function newGame() {&#10;</xsl:text>
+        <xsl:if test="$played-loops"><xsl:text>  looping.clear();&#10;</xsl:text></xsl:if>
         <xsl:if test="$kept">
           <xsl:text>  </xsl:text><xsl:if test="$demo">if (!demoPlaying) </xsl:if><xsl:text>keep();&#10;</xsl:text>
         </xsl:if>

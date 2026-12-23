@@ -50,7 +50,7 @@
   <!-- A group in a group, which has taken what it does from the outer one
        (prepare.xsl). The outer one has the rules they share. -->
   <xsl:template match="objects//group/group" mode="knows" />
-  <xsl:template match="group[group]/member | group[group]/actions" mode="knows" priority="3">of a group that holds groups</xsl:template>
+  <xsl:template match="group[group]/member" mode="knows" priority="3">of a group that holds groups</xsl:template>
 
   <!-- In the middle of the window: half its room less half the object (of columns
        and rows, the first). At its right or bottom side: all its room less the
@@ -144,7 +144,7 @@
 
   <!-- The objects and groups that move or can be met. The rest are only seen,
        where they are. -->
-  <xsl:variable name="moving" select="$movable[velocity or member/velocity or places/place/velocity or row/velocity or collisions or actions/action/move
+  <xsl:variable name="moving" select="$movable[velocity or member/velocity or places/place/velocity or row/velocity or collisions or ancestor-or-self::*/actions/action/move
       or (. | member)[count(. | $changed-things) = count($changed-things)][key('changed', @name)[contains(@variable, '.velocity') or contains(concat(@variable, ' '), '.x ') or contains(concat(@variable, ' '), '.y ')]]]" />
 
   <!-- Those with a function that puts them where they start: every one with a
@@ -164,7 +164,7 @@
   <!-- Those with one that starts them whole, their numbers and looks too: any that
        a <reset object> names, and any that changes where the game starts over. -->
   <xsl:variable name="begun" select="$placed[ancestor-or-self::*[self::object or self::group or self::member]/@name = //reset/@object]
-      | $placed[$starts-over or ancestor-or-self::*/@in][not(@name = /game/keeps/keep/@object)][(. | parent::group)/velocity or (. | parent::group)/actions/action[move or track]
+      | $placed[$starts-over or ancestor-or-self::*/@in][not(@name = /game/keeps/keep/@object)][(. | parent::group)/velocity or (. | ancestor::group)/actions/action[move or track]
         or (. | parent::group)/variables or sprite[2] or parent::group/sprite[2] or @name = $changed-things/@name
         or (. | parent::group)/timers or sprite/animation or parent::group/sprite/animation
         or (. | parent::group)/mass or count(. | $scene-placed) = count($scene-placed) or (. | parent::group)[count(. | $dying) = count($dying)]]" />
@@ -515,7 +515,7 @@
     <xsl:if test="(. | parent::group)/timers"><xsl:value-of select="concat('  startTimers(', $it, ');&#10;')" /></xsl:if>
     <!-- its numbers that something changes -->
     <xsl:for-each select="(variables/variable | parent::group/variables/variable[not(@name = current()/variables/variable/@name)])[not(.//random)][concat(current()/@name, '.', @name) = //*[self::inc or self::dec or self::set]/@variable
-        or @name = (current() | current()/parent::group)//*[self::inc or self::dec or self::set][@who = 'self']/@variable]">
+        or @name = (current() | current()/ancestor::group)//*[self::inc or self::dec or self::set][@who = 'self']/@variable]">
       <xsl:value-of select="concat('  ', $it, '.')" />
       <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
       <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>

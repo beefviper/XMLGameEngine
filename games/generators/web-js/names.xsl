@@ -17,7 +17,7 @@
       ' windowWidth windowHeight canvas pen held keys things moving solid pairs opposite overlapping shallowest last meeting edgeMeeting firstMeeting moveAll steer press letGo frame advance draw drawThing write play between random seeded sine cosine ',
       ' states stack current change push pop replace newGame startTimers countTimers kept putBack keep remember people seats holding hold computerPlays keyChanged personKey padButtons padDown readPads stickAt readStick ',
       ' sounds speakers playSound panSounds localStorage navigator AudioContext demo demoPlaying demoTime demoNext keptBefore startDemo stopDemo playDemo pairsOf ',
-      ' pictures animations pictureOf animation shown fire reverse reveal showFor picturesShown drawPicture despawnAll changed gather movers passTime timers paint rowsOf solidParts runsOf touching roundMeeting towards sideFacing wayApart bounceOff knock slowDown wrap hiss track die become canMeet mouse meets ways takeStep stepAll isCell inCell putInCell freeCell linksOf pick despawn go spawn shove sameCell undo undoable changeable undoSteps sameThings watch watched ',
+      ' looping loopSounds stopNotes playNotes silence loudnessAlong pictures animations pictureOf animation shown fire reverse reveal showFor picturesShown drawPicture despawnAll changed gather movers passTime timers paint rowsOf solidParts runsOf touching roundMeeting towards sideFacing wayApart bounceOff knock slowDown wrap hiss track die become canMeet mouse meets ways takeStep stepAll isCell inCell putInCell freeCell linksOf pick despawn go spawn shove sameCell undo undoable changeable undoSteps sameThings watch watched ',
       ' findTurnedRuns aim chase nearest wayTo headingOf drawLine freeNumber turnedRuns findTurnedRuns hitbox follow followAll look thing other side list seconds bounce deflect fullscreen move stick ')" />
 
   <!-- A name of its own in the page. -->
@@ -81,11 +81,11 @@
     <xsl:variable name="last" select="string-length(@name)" />
     <xsl:variable name="singular" select="substring(@name, 1, $last - 1)" />
     <xsl:choose>
-      <!-- fly of flies, but tie of ties -->
+      <!-- fly of flies, but tie of ties; brass is no plural -->
       <xsl:when test="$last &gt; 4 and substring(@name, $last - 2) = 'ies'">
         <xsl:call-template name="object-name"><xsl:with-param name="words" select="concat(substring(@name, 1, $last - 3), 'y')" /></xsl:call-template>
       </xsl:when>
-      <xsl:when test="$last &gt; 1 and substring(@name, $last) = 's' and not(member[@name = $singular])">
+      <xsl:when test="$last &gt; 1 and substring(@name, $last) = 's' and substring(@name, $last - 1) != 'ss' and not(member[@name = $singular])">
         <xsl:call-template name="object-name"><xsl:with-param name="words" select="$singular" /></xsl:call-template>
       </xsl:when>
       <!-- one of the salvo is a meteor -->

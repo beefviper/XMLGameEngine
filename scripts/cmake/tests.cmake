@@ -384,11 +384,13 @@ set(web_js_games
 	games/descriptions/crates
 	games/descriptions/cueball
 	games/descriptions/embers
+	games/descriptions/flaklanes
 	games/descriptions/junkstorm
 	games/descriptions/nightwings
 	games/descriptions/rockfall
 	games/descriptions/skyshield
 	games/descriptions/snake
+	games/descriptions/subhunt
 	games/descriptions/volley
 	games/descriptions/volley_min
 	xge/tests/written/bubbles
@@ -398,6 +400,7 @@ set(web_js_games
 	xge/tests/written/geese
 	xge/tests/written/hose
 	xge/tests/written/hounds
+	xge/tests/written/jingles
 	xge/tests/written/kettles
 	xge/tests/written/marbles
 	xge/tests/written/owls

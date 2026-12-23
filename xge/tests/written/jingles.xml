@@ -1,0 +1,103 @@
+<!-- jingles.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!--
+  Jingles: the words of Sub Hunt and Flak Lanes put together another way. A
+  sleigh runs to and fro: at the right a drone starts that goes round until the
+  left silences it. Two pairs of vanes are turned by the arrows, all by what
+  their group does, and rung by what each pair does itself. The first screen has
+  a tune in two parts that goes round, the second one that is played once.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+  <window name="Jingles">
+    <width>400</width>
+    <height>300</height>
+  </window>
+  <variables>
+    <variable name="rate">200</variable>
+  </variables>
+  <states>
+    <state name="yard">
+      <objects>
+        <object name="sleigh">
+          <sprite><rectangle><width>40</width><height>20</height><color>red</color></rectangle></sprite>
+          <position><x>180</x><y>40</y></position>
+          <velocity><x>rate</x></velocity>
+          <collisions>
+            <collision edge="right"><bounce /><play sound="drone" /></collision>
+            <collision edge="left"><bounce /><silence sound="drone" /></collision>
+          </collisions>
+        </object>
+        <group name="vanes">
+          <sprite><bitmap><row>1</row><row>1</row><row>1</row><scale>8</scale><color char="1">white</color></bitmap></sprite>
+          <position><y>200</y></position>
+          <heading>90</heading>
+          <actions>
+            <action name="up"><set who="self" variable="heading">0</set></action>
+          </actions>
+          <variables><variable name="rung">0</variable></variables>
+          <group name="brass">
+            <actions>
+              <action name="ring"><inc who="self" variable="rung">1</inc><play sound="bell" /></action>
+            </actions>
+            <member name="brass1"><position><x>40</x></position></member>
+            <member name="brass2"><position><x>90</x></position></member>
+          </group>
+          <group name="tin">
+            <actions>
+              <action name="ring"><inc who="self" variable="rung">2</inc><play sound="bell" /></action>
+            </actions>
+            <member name="tin1"><position><x>240</x></position></member>
+            <member name="tin2"><position><x>290</x></position></member>
+          </group>
+        </group>
+      </objects>
+      <music sound="carol" />
+      <inputs>
+        <input button="up"><trigger object="brass2" action="up" /></input>
+        <input button="b"><trigger object="brass1" action="ring" /></input>
+        <input button="t"><trigger object="tin1" action="ring" /></input>
+        <input button="space"><push state="stage" /></input>
+        <input button="r"><reset /></input>
+      </inputs>
+    </state>
+    <state name="stage">
+      <objects>
+        <object name="bow">
+          <sprite><rectangle><width>10</width><height>10</height><color>gold</color></rectangle></sprite>
+          <position><x>195</x><y>145</y></position>
+        </object>
+      </objects>
+      <music sound="fanfare" />
+      <inputs><input button="space"><pop /></input></inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="drone" wave="sine">
+      <loop />
+      <volume>0.1</volume>
+      <note pitch="A2">0.5</note>
+    </sound>
+    <sound name="carol">
+      <loop />
+      <volume>0.2</volume>
+      <part wave="triangle"><note pitch="C5">0.25</note><rest>0.25</rest><note pitch="E5">0.5</note></part>
+      <part wave="sine"><note pitch="C3">0.5</note></part>
+    </sound>
+    <sound name="bell" wave="sine">
+      <volume>0.5</volume>
+      <attack>0.1</attack>
+      <decay>0.4</decay>
+      <sustain>0.5</sustain>
+      <release>0.2</release>
+      <note pitch="A5">1</note>
+    </sound>
+    <sound name="fanfare">
+      <note pitch="G4">0.2</note>
+      <note pitch="C5" to="G5">0.4</note>
+    </sound>
+  </sounds>
+</game>
