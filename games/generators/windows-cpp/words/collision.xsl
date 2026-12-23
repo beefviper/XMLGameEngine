@@ -53,7 +53,7 @@
     <xsl:for-each select="collisions/collision[not(@edge)][not(@class = preceding-sibling::collision/@class or @object = preceding-sibling::collision/@object)][@class or @object or not(preceding-sibling::collision[not(@edge)])]">
       <xsl:variable name="about" select="@class | @object" />
       <xsl:for-each select="../..">
-        <xsl:text>&#9;&#9;void </xsl:text><xsl:call-template name="rule-head"><xsl:with-param name="changing" select="boolean(collisions/collision[not(@edge)][not($about) or @class = $about or @object = $about]//*[self::knock or self::carry])" /><xsl:with-param name="what"><xsl:call-template name="meets-name"><xsl:with-param name="met" select="$about" /></xsl:call-template></xsl:with-param></xsl:call-template><xsl:text>;&#10;</xsl:text>
+        <xsl:text>&#9;&#9;void </xsl:text><xsl:call-template name="rule-head"><xsl:with-param name="about" select="collisions/collision[not(@edge)][not($about) or @class = $about or @object = $about]//*[@who = 'other']" /><xsl:with-param name="changing" select="boolean(collisions/collision[not(@edge)][not($about) or @class = $about or @object = $about]//*[self::knock or self::carry])" /><xsl:with-param name="what"><xsl:call-template name="meets-name"><xsl:with-param name="met" select="$about" /></xsl:call-template></xsl:with-param></xsl:call-template><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
     </xsl:for-each>
   </xsl:template>
@@ -70,6 +70,8 @@
     <xsl:param name="class" select="''" />
     <xsl:param name="used" select="' thing other side '" />
     <xsl:param name="changing" select="false()" />
+    <!-- the rules that are about what is met too: it comes as what it is -->
+    <xsl:param name="about" select="/.." />
     <xsl:value-of select="$class" />
     <xsl:call-template name="rule-name"><xsl:with-param name="what" select="$what" /></xsl:call-template>
     <xsl:text>(</xsl:text>
@@ -79,10 +81,20 @@
       <xsl:text>, </xsl:text>
     </xsl:if>
     <xsl:if test="starts-with($what, 'Meets')">
-      <xsl:if test="not($changing)">const </xsl:if><xsl:text>Thing&amp;</xsl:text><xsl:if test="contains($used, ' other ')"> other</xsl:if><xsl:text>, </xsl:text>
+      <xsl:variable name="its-type"><xsl:apply-templates select="$about[1]" mode="met-type" /></xsl:variable>
+      <xsl:choose>
+        <xsl:when test="$its-type != ''"><xsl:value-of select="concat($its-type, '&amp;')" /></xsl:when>
+        <xsl:otherwise><xsl:if test="not($changing)">const </xsl:if><xsl:text>Thing&amp;</xsl:text></xsl:otherwise>
+      </xsl:choose><xsl:if test="contains($used, ' other ') or $its-type != ''"> other</xsl:if><xsl:text>, </xsl:text>
     </xsl:if>
     <xsl:text>Side</xsl:text><xsl:if test="contains($used, ' side ')"> side</xsl:if>
     <xsl:text>)</xsl:text>
+  </xsl:template>
+  <!-- Guard, where something in a rule is done to whichever guard it met, or asked of it -->
+  <xsl:template match="*[@who = 'other']" mode="met-type">
+    <xsl:variable name="one"><xsl:apply-templates select="." mode="the-other" /></xsl:variable>
+    <xsl:variable name="rule" select="ancestor::collision[last()]" />
+    <xsl:if test="$one = 'other'"><xsl:apply-templates select="($kinds | $outer-groups)[@class = $rule/@class or @name = $rule/@object or member/@name = $rule/@object][1]" mode="type" /></xsl:if>
   </xsl:template>
   <xsl:template name="rule-name">
     <xsl:param name="what" />
@@ -116,8 +128,9 @@
         <xsl:with-param name="what" select="$what" />
         <xsl:with-param name="class" select="'Game::'" />
         <xsl:with-param name="changing" select="boolean($rules//*[self::knock or self::carry])" />
+        <xsl:with-param name="about" select="$rules//*[@who = 'other']" />
         <xsl:with-param name="used">
-          <xsl:if test="$rules/descendant-or-self::collision/@*[name() = 'sprite' or name() = 'unless' or name() = 'by' or name() = 'hitbox'] or $rules//*[self::bounce or self::stick or self::wrap or self::knock or self::move or self::reset[not(@*)] or self::ride or self::carry or self::stop or self::drop or @who or self::deflect or self::condition or self::any] or $rules//play[@sound = /game/sounds/sound[pan/follow]/@name] or $rules//*[@variable and not(contains(@variable, '.'))] or $rules//*[self::spawn[@object = $copied/@name][not(position/x and position/y)] or self::aim or self::despawn[not(@object)] or self::fire or self::reverse or self::grow or self::die or self::self or self::become[not(@object)] or self::untouchable or self::touchable or self::chase or self::trigger[not(@object)]]"> thing </xsl:if>
+          <xsl:if test="$rules/descendant-or-self::collision/@*[name() = 'sprite' or name() = 'unless' or name() = 'by' or name() = 'hitbox'] or $rules//*[self::bounce or self::stick or self::wrap or self::knock or self::move or self::reset[not(@*)] or self::ride or self::carry or self::stop or self::drop or @who != 'other' or self::deflect or self::condition[not(@who = 'other')]] or $rules//play[@sound = /game/sounds/sound[pan/follow]/@name] or $rules//*[@variable and not(contains(@variable, '.')) and not(@who = 'other')] or $rules//*[self::spawn[@object = $copied/@name][not(position/x and position/y)] or self::aim or self::despawn[not(@object)] or self::fire or self::reverse or self::grow or self::die or self::self or self::become[not(@object)] or self::untouchable or self::touchable or self::chase or self::trigger[not(@object or @who)]]"> thing </xsl:if>
           <xsl:if test="$rules/descendant-or-self::collision/@*[name() = 'by' or name() = 'hitbox'] or $rules//deflect or $rules//ride or $rules//*[self::knock or self::carry] or $slanting and $rules[not(@edge)]//bounce"> other </xsl:if>
           <xsl:if test="$rules//*[self::bounce or self::stick or self::wrap or self::knock or self::deflect] or $rules[@edge != 'all']"> side </xsl:if>
         </xsl:with-param>

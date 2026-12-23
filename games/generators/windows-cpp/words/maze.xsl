@@ -23,7 +23,7 @@
   <xsl:variable name="walls-open" select="$wall-kinds[self::object[count(. | $untouching) = count($untouching)] or (. | ancestor::group)//*[self::untouchable or self::off]]" />
   <!-- a hunter plans over the maze as it was built, and falls into a hole -->
   <xsl:variable name="planned" select="$upright and $walls-open and $hunts[search]" />
-  <xsl:variable name="between-tiles" select="$walkers//on-tile[@between]" />
+  <xsl:variable name="between-tiles" select="$walkers//on-tile[@between] | $walkers/ancestor-or-self::*[self::object or self::group]/*[self::actions or self::timers or self::collisions]//stop" />
 
   <xsl:template match="maze/@map | maze/wall | wall/@class | maze/ladder | ladder/@class | maze/stand | stand/@class | maze/falling" mode="knows" />
   <xsl:template match="object/maze | group/maze" mode="knows">
@@ -309,7 +309,7 @@ inline Side huntersWay(const Thing&amp; walker, const Maze&amp; maze, Cell tile,
 		const bool on = walker.velocity != sf::Vector2f{} &amp;&amp; std::find(open.begin(), open.end(), walker.walk.way) != open.end();
 		return on ? walker.walk.way : open.front();
 	}
-</xsl:if>	<xsl:choose><xsl:when test="$hunts/ahead">const sf::Vector2f point = middleOf(*hunt.quarry) + pointing(hunt.quarry-&gt;walk.way) * (hunt.ahead * maze.map.tile.x);</xsl:when><xsl:otherwise>const sf::Vector2f point = middleOf(*hunt.quarry);</xsl:otherwise></xsl:choose>
+</xsl:if><xsl:text>&#9;</xsl:text><xsl:choose><xsl:when test="$hunts/ahead">const sf::Vector2f point = middleOf(*hunt.quarry) + pointing(hunt.quarry-&gt;walk.way) * (hunt.ahead * maze.map.tile.x);</xsl:when><xsl:otherwise>const sf::Vector2f point = middleOf(*hunt.quarry);</xsl:otherwise></xsl:choose>
 <xsl:if test="$hunts/search">
 <xsl:if test="$hunts[not(search)]">
 	if (hunt.search)
@@ -394,7 +394,7 @@ inline void walk(Thing&amp; walker, const Maze&amp; maze, float elapsed<xsl:if t
 	{
 		if (!onMap<xsl:if test="$upright"> || (held &amp;&amp; walk.told == Walk::Told::Nothing)</xsl:if>) { return; }
 		const std::optional&lt;Side&gt; way = chooseWay(walker, maze, tile<xsl:if test="$wanders">, random</xsl:if>);
-<xsl:choose><xsl:when test="$between-tiles">		// one between two tiles goes on along that way from there
+<xsl:choose><xsl:when test="$between-tiles">		// one that stands between two tiles goes on along that way from there
 		const bool between = way &amp;&amp; (pointing(*way).x != 0 ? walker.position.y == middle.y : walker.position.x == middle.x);
 		if (!between) { walker.position = middle; }
 </xsl:when><xsl:otherwise>		walker.position = middle;

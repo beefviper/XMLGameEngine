@@ -69,7 +69,7 @@ TEST_CASE("the rabbit goes on along a lane, eating, and turns at the first tile 
 	pass(game, 1);
 	CHECK(game.rabbit.velocity.x > 0);
 	CHECK(left(game) < all - 1);
-	CHECK(game.status.score == static_cast<float>(10 * (all - left(game))));
+	CHECK(game.status.score == 10 * (all - left(game)));
 	const float lane = game.rabbit.position.y;
 	tap(game, Key::D);
 	pass(game, 8);

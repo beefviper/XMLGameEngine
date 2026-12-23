@@ -31,7 +31,13 @@
   <xsl:template match="*" mode="the-other">
     <xsl:variable name="rule" select="ancestor::collision[last()]" />
     <xsl:variable name="met" select="($kinds | $outer-groups)[@class = $rule/@class or @name = $rule/@object][count(. | $rule/../..) = 2]" />
-    <xsl:if test="$met/self::object and not($met[2])"><xsl:apply-templates select="$met" mode="field" /></xsl:if>
+    <xsl:variable name="any" select="($kinds | $outer-groups)[@class = $rule/@class or @name = $rule/@object or member/@name = $rule/@object]" />
+    <xsl:variable name="types"><xsl:for-each select="$any"><xsl:variable name="type"><xsl:apply-templates select="." mode="type" /></xsl:variable><xsl:variable name="first"><xsl:apply-templates select="$any[1]" mode="type" /></xsl:variable><xsl:if test="$type != $first">x</xsl:if></xsl:for-each></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="$met/self::object and not($met[2])"><xsl:apply-templates select="$met" mode="field" /></xsl:when>
+      <!-- the one it met, handed to the rule -->
+      <xsl:when test="$any and $types = ''">other</xsl:when>
+    </xsl:choose>
   </xsl:template>
 
   <!-- for (Player* player : { &amp;cpu, &amp;player1 }) { player->points = 0; } -->

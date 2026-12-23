@@ -76,6 +76,12 @@ struct Cell
     <xsl:call-template name="ground-type" />
     <xsl:call-template name="friction-types" />
     <xsl:call-template name="walk-types" />
+    <xsl:if test="$placing and $touches and //touchable">
+      <xsl:text>
+// Where what cannot be touched was: it is put there when it can be again.
+constexpr sf::Vector2f nowhere{ -1000000, -1000000 };
+</xsl:text>
+    </xsl:if>
     <xsl:text>
 // Something on the screen: where its top left is, how it moves in pixels a
 // second, how big it is, and whether it is drawn.
@@ -166,11 +172,11 @@ constexpr float slack = 0.0001f;
 #include &lt;SFML/Window/Keyboard.hpp&gt;
 
 </xsl:text>
-    <xsl:if test="$grids or $scenes/scene/variables or $sticks or ($pads and $holds)">#include &lt;array&gt;&#10;</xsl:if>
+    <xsl:if test="$grids or $scenes/scene/variables or $sticks or ($pads and $holds) or $moment-pads">#include &lt;array&gt;&#10;</xsl:if>
     <xsl:if test="$kept">#include &lt;iosfwd&gt;&#10;</xsl:if>
     <xsl:if test="$lists">#include &lt;list&gt;&#10;</xsl:if>
     <xsl:if test="$chances">#include &lt;random&gt;&#10;</xsl:if>
-    <xsl:if test="$holds or $thinking or $loops">#include &lt;set&gt;&#10;</xsl:if>
+    <xsl:if test="$holds or $thinking or $loops or $moment-buttons">#include &lt;set&gt;&#10;</xsl:if>
     <xsl:if test="$kept and $demo">#include &lt;string&gt;&#10;</xsl:if>
     <xsl:text>#include &lt;vector&gt;&#10;</xsl:text>
     <xsl:text>&#10;namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>&#10;{&#10;&#9;using Key = sf::Keyboard::Key;&#10;&#10;</xsl:text>
@@ -448,7 +454,7 @@ constexpr float slack = 0.0001f;
 	{
 </xsl:text>
         <xsl:if test="$copied"><xsl:if test="($states//input | ($kinds | $outer-groups)/actions)//*[self::fire or self::spawn]">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if></xsl:if>
-        <xsl:if test="$ongoing">&#9;&#9;holdKeys(elapsed);&#10;</xsl:if>
+        <xsl:if test="$ongoing">&#9;&#9;holdKeys(<xsl:if test="$by-time">elapsed</xsl:if>);&#10;</xsl:if>
         <xsl:call-template name="animate" />
         <xsl:if test="$timed">&#9;&#9;runTimers(elapsed);&#10;</xsl:if>
         <xsl:text>		switch (screen())
@@ -486,7 +492,7 @@ constexpr float slack = 0.0001f;
     <xsl:value-of select="concat('&#9;void Game::', $function, '(', substring('float elapsed', 1, 13 * (not($screens) or count(. | $moving) = count($moving))), ')&#10;&#9;{&#10;')" />
     <xsl:if test="not($screens)">
       <xsl:if test="$copied"><xsl:if test="($states//input | ($kinds | $outer-groups)/actions)//*[self::fire or self::spawn]">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if></xsl:if>
-      <xsl:if test="$ongoing">&#9;&#9;holdKeys(elapsed);&#10;</xsl:if>
+      <xsl:if test="$ongoing">&#9;&#9;holdKeys(<xsl:if test="$by-time">elapsed</xsl:if>);&#10;</xsl:if>
       <xsl:call-template name="animate" />
     </xsl:if>
     <xsl:if test="$timed and not($screens)">&#9;&#9;runTimers(elapsed);&#10;&#10;</xsl:if>
@@ -547,7 +553,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$drags"><xsl:value-of select="concat('&#9;&#9;slowDown(', $list, ', halfway);&#10;')" /></xsl:if>
     <xsl:if test="$its//carry"><xsl:call-template name="hold-carried"><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:if>
     <xsl:if test="count(. | $followings) = count($followings)"><xsl:text>&#9;&#9;</xsl:text><xsl:call-template name="follow-name" /><xsl:text>();&#10;</xsl:text></xsl:if>
-    <xsl:if test="$placing and $its//collision"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { thing->was = thing->position;', substring(' thing->showed = thing->picture;', 1, 32 * boolean($reshaped)), ' }&#10;')" /></xsl:if>
+    <xsl:if test="$placing and $its//collision"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { thing->was = ', substring('thing->touchable ? thing->position : nowhere', 1, 200 * boolean(//touchable)), substring('thing->position', 1, 200 * not(//touchable)), ';', substring(' thing->showed = thing->picture;', 1, 32 * boolean($reshaped)), ' }&#10;')" /></xsl:if>
     <xsl:apply-templates select="." mode="conditions"><xsl:with-param name="first" select="not($its//collision or $its//velocity or $its//acceleration or $its//action or computer[count(. | $thinking) = count($thinking)] or $goers[generate-id(ancestor::state) = generate-id(current())] or not($screens))" /></xsl:apply-templates>
     <xsl:if test="$comings and not($screens)">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
     <xsl:if test="not($screens)"><xsl:call-template name="shown-again" /></xsl:if>

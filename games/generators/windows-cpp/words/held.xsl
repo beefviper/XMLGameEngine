@@ -18,6 +18,9 @@
   <!-- the actions that go on so -->
   <xsl:variable name="going-on" select="($kinds | $outer-groups)/actions/action[@name = $ongoing/trigger/@action]" />
 
+  <!-- and those of them that do so much of it -->
+  <xsl:variable name="by-time" select="$going-on[*[not(self::go)]]" />
+
   <xsl:template match="input/@on" mode="knows">
     <xsl:choose>
       <xsl:when test="not(. = 'press' or . = 'hold' or . = 'release')">of <xsl:value-of select="." /></xsl:when>
@@ -32,11 +35,11 @@
   <xsl:template name="by-elapsed">
     <xsl:param name="action" />
     <xsl:param name="says" />
-    <xsl:if test="$action[count(. | $going-on) = count($going-on)]"><xsl:value-of select="$says" /></xsl:if>
+    <xsl:if test="$action[count(. | $by-time) = count($by-time)]"><xsl:value-of select="$says" /></xsl:if>
   </xsl:template>
 
   <xsl:template name="moment-names">
-    <xsl:if test="$ongoing">&#9;&#9;void holdKeys(float elapsed);&#10;</xsl:if>
+    <xsl:if test="$ongoing">&#9;&#9;void holdKeys(<xsl:if test="$by-time">float elapsed</xsl:if>);&#10;</xsl:if>
   </xsl:template>
   <xsl:template name="moment-fields">
     <xsl:if test="$moment-buttons[not(contains(., '.'))]">&#9;&#9;std::set&lt;Key&gt; pressedHere; // of those down, the ones pressed on this screen&#10;</xsl:if>
@@ -79,7 +82,7 @@
       <xsl:variable name="its" select="$ongoing/@button | $ongoing/button" />
       <xsl:text>
 	// What goes on while a key is down that was pressed on this screen.
-	void Game::holdKeys(float elapsed)
+	void Game::holdKeys(</xsl:text><xsl:if test="$by-time">float elapsed</xsl:if><xsl:text>)
 	{
 </xsl:text>
       <xsl:if test="$its[not(contains(., '.'))]">

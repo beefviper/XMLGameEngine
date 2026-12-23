@@ -19,6 +19,15 @@
   <xsl:variable name="holds" select="$buttons[../trigger[@action = ($kinds | $outer-groups)/actions/action[move or count(. | $held-on) = count($held-on)]/@name]]" />
 
   <xsl:template match="states/inputs | state/inputs | input | trigger" mode="knows" />
+  <xsl:template match="trigger/@who" mode="knows" />
+  <xsl:template match="collision//trigger[@who = 'other']" mode="knows" priority="2">
+    <xsl:variable name="rule" select="ancestor::collision[last()]" />
+    <xsl:variable name="met"><xsl:apply-templates select="." mode="the-other" /></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="$met = ''">of whichever it met</xsl:when>
+      <xsl:when test="not(($kinds | $outer-groups)[@class = $rule/@class or @name = $rule/@object or member/@name = $rule/@object]/ancestor-or-self::*/actions/action[@name = current()/@action])">of an action it has not</xsl:when>
+    </xsl:choose>
+  </xsl:template>
   <xsl:template match="trigger" mode="knows" priority="1">
     <xsl:variable name="action" select="($objects[@name = current()/@object] | $objects[@name = current()/@object]/ancestor::group | ($kinds | $outer-groups)[@name = current()/@object]/ancestor-or-self::group | $kinds[@name = current()/@object] | ancestor::*[self::object or self::group][1][not(current()/@object)])/actions/action[@name = current()/@action]" />
     <xsl:choose>
@@ -60,8 +69,17 @@
     <xsl:param name="thing" />
     <xsl:variable name="does-of" select="@action" />
     <xsl:variable name="does"><xsl:call-template name="capital"><xsl:with-param name="name" select="@action" /></xsl:call-template></xsl:variable>
+    <!-- what it met does -->
+    <xsl:if test="@who = 'other'">
+      <xsl:variable name="rule" select="ancestor::collision[last()]" />
+      <xsl:variable name="met"><xsl:apply-templates select="." mode="the-other" /></xsl:variable>
+      <xsl:for-each select="($kinds | $outer-groups)[@class = $rule/@class or @name = $rule/@object or member/@name = $rule/@object][1]/ancestor-or-self::*[actions/action/@name = $does-of][1]">
+        <xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template>
+        <xsl:text>(</xsl:text><xsl:if test="self::group"><xsl:value-of select="$met" /></xsl:if><xsl:text>);</xsl:text>
+      </xsl:for-each>
+    </xsl:if>
     <!-- by a rule of its own -->
-    <xsl:for-each select="ancestor::*[self::object or self::group][1][not(current()/@object)]">
+    <xsl:for-each select="ancestor::*[self::object or self::group][1][not(current()/@object or current()/@who = 'other')]">
       <xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template>
       <xsl:text>(</xsl:text><xsl:if test="self::group"><xsl:value-of select="$thing" /></xsl:if><xsl:text>);</xsl:text>
     </xsl:for-each>

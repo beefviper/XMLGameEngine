@@ -375,6 +375,7 @@ set(windows_cpp_games
 	games/descriptions/pinball
 	games/descriptions/puttpark
 	games/descriptions/rockfall
+	games/descriptions/sapper
 	games/descriptions/skyshield
 	games/descriptions/snake
 	games/descriptions/sparring

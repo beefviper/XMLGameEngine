@@ -19,7 +19,7 @@
     <xsl:param name="thing" />
     <xsl:choose>
       <xsl:when test="ancestor::object[count(. | $stopped-steering) = count($stopped-steering)]"><xsl:for-each select="ancestor::object"><xsl:call-template name="stand-still" /></xsl:for-each><xsl:text>;</xsl:text></xsl:when>
-      <xsl:otherwise><xsl:value-of select="concat($thing, '.velocity = {};')" /></xsl:otherwise>
+      <xsl:otherwise><xsl:value-of select="concat($thing, '.velocity = {};')" /><xsl:if test="(ancestor::object | ancestor::group)[descendant-or-self::*[count(. | $walkers) = count($walkers)]]"><xsl:value-of select="concat(' ', $thing, '.walk.told = Walk::Told::Nothing;')" /></xsl:if></xsl:otherwise>
     </xsl:choose>
     <xsl:if test="(ancestor::object | ancestor::group)/acceleration"><xsl:value-of select="concat(' ', $thing, '.acceleration = {};')" /></xsl:if>
   </xsl:template>
