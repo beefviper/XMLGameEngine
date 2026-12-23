@@ -24,7 +24,7 @@
       ' keys steer pads pad held seat button number people screens screen newGame writeNumbers write measured arrange play heard sound follows',
       ' think computerKeys keep recall in out look demoPlaying demoTime beforeDemo nextKey startDemo endDemo playDemo press advance slack runsOut runTimers',
       ' mouse pointer trackX trackY remaining beside inCell eachCell putInCell stepInto linksOf go due next letter spot spots changed listThings steppingInto',
-      ' add hop shown moving bounce stick deflect wrap show painted mirrored upsideDown touching solidParts solidOf row bounceOff knock slowDown nearing nearest wayApart along shallowest sideFacing roundMeeting halfway sign sine cosine meeting reaching overlap opposite steerX steerY windowWidth windowHeight',
+      ' add which chase nearest distance hop shown moving bounce stick deflect wrap show painted mirrored upsideDown touching solidParts solidOf row bounceOff knock slowDown nearing nearest wayApart along shallowest sideFacing roundMeeting halfway sign sine cosine meeting reaching overlap opposite steerX steerY windowWidth windowHeight',
       ' Game Thing Side Meeting Span Touches Key Pad Screen Sound Heard Style Look DemoKey Cell Map Goer Box Picture Way Nearing Envelope Part ')" />
 
   <xsl:template name="free-name">
@@ -56,7 +56,7 @@
   <xsl:template name="member-name">
     <xsl:call-template name="free-name">
       <xsl:with-param name="name"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:with-param>
-      <xsl:with-param name="taken" select="concat($reserved, ' position velocity size visible color round text textSize look Look picture byPixels was drag mass cell gone going way every wait links growing ')" />
+      <xsl:with-param name="taken" select="concat($reserved, ' position velocity size visible color round text textSize look Look picture byPixels was timer touchable drag mass cell gone going way every wait links growing ')" />
     </xsl:call-template>
   </xsl:template>
 
@@ -79,7 +79,13 @@
 
   <!-- What one of a group is, in the file's words: a paddle of paddles, and the
        class of a group of groups (a brick of the wall). -->
-  <xsl:template match="group" mode="one-of-them"><xsl:call-template name="singular"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:template>
+  <xsl:template match="group" mode="one-of-them">
+    <xsl:choose>
+      <!-- wolves are of the class wolf -->
+      <xsl:when test="string-length(@class) &gt; 2 and substring(@name, string-length(@name)) = 's' and starts-with(@name, substring(@class, 1, string-length(@class) - 1))"><xsl:value-of select="@class" /></xsl:when>
+      <xsl:otherwise><xsl:call-template name="singular"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
   <xsl:template match="group[group][@class]" mode="one-of-them"><xsl:value-of select="@class" /></xsl:template>
 
   <!-- One of a group in a loop, or a rule's own object: paddle, or eachPaddle
@@ -116,7 +122,7 @@
   <xsl:template match="group/group" mode="type"><xsl:apply-templates select="ancestor::group[last()]" mode="type" /></xsl:template>
   <xsl:template match="object | group" mode="type">
     <xsl:choose>
-      <xsl:when test="self::object[variables/variable or actions/action/move or sprite[2]] or self::group[.//variables/variable or .//action/move or sprite[2] or member/sprite[2]]">
+      <xsl:when test="self::object[variables/variable or timers/timer or actions/action/move or sprite[2]] or self::group[.//variables/variable or .//timers/timer or .//action/move or sprite[2] or member/sprite[2]]">
         <xsl:call-template name="free-name"><xsl:with-param name="name"><xsl:apply-templates select="." mode="title" /></xsl:with-param></xsl:call-template>
       </xsl:when>
       <xsl:otherwise><xsl:apply-templates select="." mode="base" /></xsl:otherwise>

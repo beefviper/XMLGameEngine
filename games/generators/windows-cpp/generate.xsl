@@ -33,6 +33,7 @@
   <xsl:include href="words/bitmap.xsl" />
   <xsl:include href="words/bounce.xsl" />
   <xsl:include href="words/cells.xsl" />
+  <xsl:include href="words/chase.xsl" />
   <xsl:include href="words/circle.xsl" />
   <xsl:include href="words/collision.xsl" />
   <xsl:include href="words/color.xsl" />
@@ -62,6 +63,7 @@
   <xsl:include href="words/stick.xsl" />
   <xsl:include href="words/text.xsl" />
   <xsl:include href="words/timer.xsl" />
+  <xsl:include href="words/touchable.xsl" />
   <xsl:include href="words/track.xsl" />
   <xsl:include href="words/trigger.xsl" />
   <xsl:include href="words/wrap.xsl" />

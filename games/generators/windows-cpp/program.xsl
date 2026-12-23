@@ -40,15 +40,16 @@
 #include &lt;algorithm&gt;
 #include &lt;cmath&gt;
 </xsl:text>
-    <xsl:if test="$touches"><xsl:text>#include &lt;functional&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="$touch-rules or $states/timers/timer/after"><xsl:text>#include &lt;limits&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$touches or $picking"><xsl:text>#include &lt;functional&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$kinds[self::group][not(columns or rows)]/@name = $near-by-names"><xsl:text>#include &lt;initializer_list&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$touch-rules or $states//timer/after"><xsl:text>#include &lt;limits&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$bitmaps"><xsl:text>#include &lt;map&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//sine | //cosine | //deflect"><xsl:text>#include &lt;numbers&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touches"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$pixels"><xsl:text>#include &lt;span&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//text or $bitmaps"><xsl:text>#include &lt;string&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$maps"><xsl:text>#include &lt;string_view&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="$touches or $maps or $bitmaps or //drag"><xsl:text>#include &lt;vector&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$touches or $maps or $bitmaps or $picking or //drag"><xsl:text>#include &lt;vector&gt;&#10;</xsl:text></xsl:if>
     <xsl:text>
 constexpr float windowWidth = </xsl:text><xsl:apply-templates select="window/width" mode="value" /><xsl:text>;
 constexpr float windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode="value" /><xsl:text>;
@@ -80,6 +81,7 @@ struct Thing
     <xsl:if test="$colored">&#9;sf::Color color = sf::Color::White;&#10;</xsl:if>
     <xsl:if test="$rounds">&#9;bool round = false;&#10;</xsl:if>
     <xsl:if test="$bitmaps">&#9;const Picture* picture = nullptr; // drawn as that when it has one&#10;</xsl:if>
+    <xsl:if test="$untouched">&#9;bool touchable = true;&#10;</xsl:if>
     <xsl:if test="//drag">&#9;float drag = 0; // the seconds it takes to lose half its speed&#10;</xsl:if>
     <xsl:if test="//knock">&#9;float mass = 0; // none: as heavy as can be&#10;</xsl:if>
     <xsl:if test="$pixels-or-boxes">&#9;bool byPixels = false; // touched where it is drawn, not by its box&#10;</xsl:if>
@@ -101,6 +103,7 @@ void add(List&amp; list, Groups&amp;... groups)
 }
 </xsl:text></xsl:if>
     <xsl:if test="$touches or $goers"><xsl:call-template name="touching" /></xsl:if>
+    <xsl:call-template name="nearness" />
     <xsl:call-template name="map-verbs" />
     <xsl:if test="$timed or $goers">
       <xsl:text>
@@ -392,7 +395,7 @@ constexpr float slack = 0.0001f;
     <xsl:variable name="its" select="$kinds[not(parent::map)][generate-id(ancestor::state) = generate-id(current())] | $outer-groups[generate-id(ancestor::state) = generate-id(current())]" />
     <xsl:variable name="list"><xsl:apply-templates select="." mode="list" /></xsl:variable>
     <!-- what is out of the game goes nowhere -->
-    <xsl:variable name="if-there"><xsl:if test="$dying[velocity | parent::group/velocity | actions | parent::group/actions]">if (thing->visible) { </xsl:if></xsl:variable>
+    <xsl:variable name="if-there"><xsl:if test="$dying[(. | parent::group)/*[self::velocity or self::actions or self::timers]]">if (thing->visible) { </xsl:if></xsl:variable>
     <xsl:variable name="and-there"><xsl:if test="$if-there != ''"> }</xsl:if></xsl:variable>
     <xsl:text>&#10;</xsl:text>
     <xsl:if test="$its//collision">

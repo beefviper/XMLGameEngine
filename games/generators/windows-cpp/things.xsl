@@ -46,10 +46,14 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- whole ones that only counts are weighed against -->
+  <xsl:variable name="limits" select="/game/variables/variable[not(*)][string(number(.)) != 'NaN'][not(contains(., '.'))][key('leaf', @name)][not(key('leaf', @name)[not((self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal) and parent::condition/@variable)])]" />
+
   <!-- constexpr float margin = 30; -->
   <xsl:template match="game/variables/variable" mode="constant">
     <xsl:choose>
       <xsl:when test=".//sine | .//cosine | .//sign">&#9;const float </xsl:when>
+      <xsl:when test="count(. | $limits) = count($limits)">&#9;constexpr int </xsl:when>
       <xsl:otherwise>&#9;constexpr float </xsl:otherwise>
     </xsl:choose>
     <xsl:call-template name="number-name" />
@@ -86,6 +90,7 @@
         </xsl:choose>
         <xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
+      <xsl:for-each select="timers/timer | self::group//group/timers/timer"><xsl:text>&#9;&#9;float </xsl:text><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="whole" select="true()" /></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:for-each>
       <xsl:apply-templates select="actions/action" mode="held" />
       <xsl:text>&#9;};&#10;</xsl:text>
     </xsl:if>
@@ -139,6 +144,7 @@
 
   <!-- its first look, and paddle1.score = 0; for each number a rule changes -->
   <xsl:template match="object | member" mode="variables-again">
+    <xsl:variable name="here" select="." />
     <xsl:if test="count(. | $looked) = count($looked)">
       <xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text>
       <xsl:if test="self::member"><xsl:apply-templates select="." mode="field" />, </xsl:if>
@@ -146,6 +152,8 @@
       <xsl:text>);&#10;</xsl:text>
     </xsl:if>
     <xsl:if test="count(. | $dying) = count($dying)"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.visible = true;&#10;</xsl:text></xsl:if>
+    <xsl:if test="count(. | $untouching) = count($untouching)"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.touchable = true;&#10;</xsl:text></xsl:if>
+    <xsl:for-each select="(. | ancestor::group)/timers/timer[not(@sprite)]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing"><xsl:apply-templates select="$here" mode="field" /></xsl:with-param></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:for-each>
     <xsl:variable name="names" select="@name | parent::group/@name" />
     <xsl:variable name="thing" select=". | parent::group" />
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
@@ -279,9 +287,16 @@
     <xsl:variable name="named" select="@name = //reset/@object" />
     <xsl:for-each select="descendant::member">
       <xsl:apply-templates select="." mode="variables-again" />
-      <xsl:if test="$named and (velocity or parent::group/velocity or parent::group/actions or parent::group/mass or .//random or key('changed-by-name', @name)[contains(@variable, '.x') or contains(@variable, '.y')])"><xsl:apply-templates select="." mode="start"><xsl:with-param name="whole" select="true()" /></xsl:apply-templates></xsl:if>
+      <xsl:if test="$named and (velocity or parent::group/velocity or parent::group/actions or parent::group/timers or parent::group/collisions//reset[not(@*)] or parent::group/mass or .//random or key('changed-by-name', @name)[contains(@variable, '.x') or contains(@variable, '.y')])"><xsl:apply-templates select="." mode="start"><xsl:with-param name="whole" select="true()" /></xsl:apply-templates></xsl:if>
     </xsl:for-each>
-    <xsl:for-each select="descendant-or-self::group[columns | rows][count(. | $dying) = count($dying) or velocity or row/velocity]">
+    <xsl:for-each select="descendant-or-self::group[@many]">
+      <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+      <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates>
+      <xsl:text>&#9;&#9;{&#10;</xsl:text>
+      <xsl:apply-templates select="." mode="start-each"><xsl:with-param name="thing" select="string($one)" /></xsl:apply-templates>
+      <xsl:text>&#9;&#9;}&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:for-each select="descendant-or-self::group[columns | rows][not(@many)][count(. | $dying) = count($dying) or velocity or row/velocity]">
       <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
       <xsl:if test="velocity or row/velocity"><xsl:apply-templates select="." mode="arrange" /></xsl:if>
       <xsl:if test="count(. | $dying) = count($dying)"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /><xsl:with-param name="end" select="concat(' { ', $one, '.visible = true; }&#10;')" /></xsl:apply-templates></xsl:if>

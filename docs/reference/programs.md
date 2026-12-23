@@ -125,7 +125,7 @@ xgecli volley_min --generate windows-cpp -o out/volley  # or into the folder nam
 | numbers | `<random>` and the sums |
 | `cometrun` | `<bitmap>`s and what a look changes of one, touches by `pixel`, `<wrap />`, rows of a block with a `<velocity>` of their own, `who="self"`, `<centered>` on a value, `noise` |
 | `cueball` | circles that touch, `<knock>` with `<mass>`, `<drag>` |
-| `windows-cpp` only | `<hop>` through the air and what only a rule moves, a group's groups gone over as one list, a text showing any number, sounds with `<part>`s and `<envelope>`s (`hedgehop`) |
+| `windows-cpp` only | `<hop>` through the air and what only a rule moves, a group's groups gone over as one list, a text showing any number, sounds with `<part>`s and `<envelope>`s (`hedgehop`); a thing's own [timers](timers.md), `<chase>` and `distance=`, `<untouchable />`, a condition's `self` and `others`, `<clamp>` (`homefold`) |
 | `web-js` only | [pieces](objects.md#pieces-and-from) and [scenes](states.md#scenes) with the same things in each, one after the other, `on="start"`, `<hop>` and `<shove />` from cell to cell, `<count>` of what is `<here />`, `<undo />`, `total="lowest"` and `"highest"`, `<smallest>`, `<largest>`, `<compare>`, pieces [spawned](objects.md#spawn-and-despawn) and fired (`<facing>`, `<most>`), `<despawn>`, `<reverse />`, a thing's own [timers](timers.md), [animations](pictures.md#animation) that go round |
 
 A written game does what the engine does, not to the last decimal. It uses none of its code.

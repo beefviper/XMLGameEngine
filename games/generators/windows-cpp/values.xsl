@@ -19,7 +19,7 @@
     <xsl:value-of select="$number" />
     <xsl:choose>
       <xsl:when test="contains($number, '.')">f</xsl:when>
-      <xsl:when test="ancestor-or-self::move or ancestor-or-self::value[parent::divide][not(preceding-sibling::value)]">.0f</xsl:when>
+      <xsl:when test="ancestor-or-self::move or parent::clamp or parent::negate/parent::*/parent::clamp or ancestor-or-self::value[parent::divide][not(preceding-sibling::value)]">.0f</xsl:when>
     </xsl:choose>
   </xsl:template>
 
@@ -97,6 +97,7 @@
             <xsl:variable name="other"><xsl:apply-templates select="(($kinds | $kinds/member | $outer-groups)[@name = current()/@object or @class = current()/@class] | ancestor::*[self::object or self::group][1][not(current()/@object or current()/@class)])/descendant-or-self::*/ancestor-or-self::*/variables/variable[@name = current()/@variable][1]" mode="is-count"><xsl:with-param name="asked" select="$now-asked" /></xsl:apply-templates></xsl:variable>
             <xsl:if test="$other = ''">no</xsl:if>
           </xsl:for-each>
+          <xsl:if test="$kinds and ($read[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal] | //condition[@variable = $name or substring-after(@variable, '.') = $name][(@object | @class) = ($names | $owner/@class) or ancestor::*[generate-id() = generate-id($whole)]]/*[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal])[normalize-space(.) = /game/variables/variable[count(. | $limits) != count($limits)]/@name]">no</xsl:if>
           <xsl:for-each select="$read[self::inc or self::dec or self::set] | $read[self::self]/..">
             <xsl:variable name="other">
               <xsl:choose>
@@ -149,14 +150,36 @@ inline float cosine(float degrees) { return std::cos(degrees * std::numbers::pi_
        what that is called there -->
   <xsl:template match="self" mode="knows">
     <xsl:choose>
-      <xsl:when test="not(ancestor::inc or ancestor::dec or ancestor::set) or not(ancestor::collision or ancestor::action)">where no rule of a thing changes a number</xsl:when>
+      <xsl:when test="ancestor::*[count(. | $picking) = count($picking)]"><xsl:if test="not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')))">a number of its own</xsl:if></xsl:when>
+      <xsl:when test="not(ancestor::inc or ancestor::dec or ancestor::set) or not(ancestor::collision or ancestor::action or ancestor::timer)">where no rule of a thing changes a number</xsl:when>
       <xsl:when test="not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' '))) and not(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable[@name = normalize-space(current())])">a number it has not</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="self" mode="operation">
     <xsl:param name="self" />
     <xsl:value-of select="$self" />
-    <xsl:apply-templates select="ancestor::*[self::object or self::group][1]" mode="part"><xsl:with-param name="part" select="normalize-space(.)" /></xsl:apply-templates>
+    <xsl:call-template name="whose-part"><xsl:with-param name="part" select="normalize-space(.)" /></xsl:call-template>
+  </xsl:template>
+  <!-- <others>x</others>: of the other one it is done to -->
+  <xsl:template match="others" mode="knows"><xsl:if test="not(ancestor::*[@who = 'others'][count(.. | $picking) = count($picking)]) or not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')))">where nothing is done to the others</xsl:if></xsl:template>
+  <xsl:template match="others" mode="operation">
+    <xsl:text>other</xsl:text><xsl:call-template name="whose-part"><xsl:with-param name="part" select="normalize-space(.)" /></xsl:call-template>
+  </xsl:template>
+
+  <!-- std::clamp(speed, -most, most) -->
+  <xsl:template match="clamp | clamp/value | clamp/atleast | clamp/atmost" mode="knows" />
+  <xsl:template match="clamp" mode="operation">
+    <xsl:param name="self" />
+    <xsl:text>std::clamp(</xsl:text><xsl:apply-templates select="value" mode="value"><xsl:with-param name="self" select="$self" /></xsl:apply-templates>
+    <xsl:text>, </xsl:text><xsl:apply-templates select="atleast" mode="value"><xsl:with-param name="self" select="$self" /></xsl:apply-templates>
+    <xsl:text>, </xsl:text><xsl:apply-templates select="atmost" mode="value"><xsl:with-param name="self" select="$self" /></xsl:apply-templates>
+    <xsl:text>)</xsl:text>
+  </xsl:template>
+
+  <xsl:template match="negate" mode="knows" />
+  <xsl:template match="negate" mode="operation" priority="1">
+    <xsl:param name="self" />
+    <xsl:text>-</xsl:text><xsl:apply-templates select="value" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="4" /></xsl:apply-templates>
   </xsl:template>
 
   <!-- <right><offset>40</offset></right>: that side of it on the window's, or so
