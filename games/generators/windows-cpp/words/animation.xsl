@@ -142,7 +142,7 @@ struct Animation
             <xsl:variable name="after" select="animation/then/@sprite | ../sprite[not(animation/once)][1][not(current()/animation/then/@sprite)]/@name" />
             <xsl:variable name="before"><xsl:apply-templates select=".." mode="keeps-look-before" /></xsl:variable>
             <xsl:text>&#9;&#9;case </xsl:text><xsl:apply-templates select="$kind" mode="its-look"><xsl:with-param name="sprite" select="@name" /></xsl:apply-templates><xsl:text>:&#10;&#9;&#9;&#9;become</xsl:text>
-            <xsl:apply-templates select="$kind" mode="title" /><xsl:text>(</xsl:text><xsl:if test="$kind/self::group"><xsl:value-of select="concat($one, ', ')" /></xsl:if>
+            <xsl:apply-templates select="$kind" mode="become-title" /><xsl:text>(</xsl:text><xsl:if test="$kind/self::group"><xsl:value-of select="concat($one, ', ')" /></xsl:if>
             <xsl:choose>
               <xsl:when test="$before != '' and not(animation/then/@sprite)"><xsl:value-of select="concat($one, '.lookBefore')" /></xsl:when>
               <xsl:otherwise><xsl:apply-templates select="$kind" mode="its-look"><xsl:with-param name="sprite" select="$after" /></xsl:apply-templates></xsl:otherwise>

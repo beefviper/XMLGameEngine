@@ -118,7 +118,7 @@
     <xsl:variable name="hangs"><xsl:apply-templates select="." mode="hangs-on-size" /></xsl:variable>
     <xsl:choose>
       <xsl:when test="(. | parent::group)/sprite[2]">
-        <xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text>
+        <xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="become-title" /><xsl:text>(</xsl:text>
         <xsl:if test="self::member"><xsl:value-of select="concat($field, ', ')" /></xsl:if>
         <xsl:value-of select="concat($field, '.look);&#10;')" />
       </xsl:when>
@@ -170,7 +170,7 @@
   <xsl:template match="object | member" mode="variables-again">
     <xsl:variable name="here" select="." />
     <xsl:if test="count(. | $looked) = count($looked)">
-      <xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text>
+      <xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="become-title" /><xsl:text>(</xsl:text>
       <xsl:if test="self::member"><xsl:apply-templates select="." mode="field" />, </xsl:if>
       <xsl:choose>
         <!-- that of the scene -->
@@ -237,8 +237,8 @@
   <!-- ball.velocity = { speed, 0 }; -->
   <xsl:template match="object | member" mode="speed-again">
     <xsl:param name="field"><xsl:apply-templates select="." mode="field" /></xsl:param>
+    <xsl:param name="bare" select="$bare-restarted[generate-id() = generate-id(current())]" />
     <xsl:variable name="moved" select="(actions | ancestor::group/actions)/action/move" />
-    <xsl:variable name="bare" select="$bare-restarted[generate-id() = generate-id(current())]" />
     <xsl:text>&#9;&#9;</xsl:text>
     <xsl:if test="$bare and $moved">
       <!-- a key that moves it goes on moving it -->
@@ -353,7 +353,8 @@
     <xsl:for-each select="descendant-or-self::group[columns | rows][not(@many)][count(. | $dying) = count($dying) or velocity or row/velocity]">
       <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
       <xsl:if test="velocity or row/velocity"><xsl:apply-templates select="." mode="arrange" /></xsl:if>
-      <xsl:if test="count(. | $dying) = count($dying)"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /><xsl:with-param name="end" select="concat(' { ', $one, '.visible = true; }&#10;')" /></xsl:apply-templates></xsl:if>
+      <xsl:variable name="there"><xsl:apply-templates select="." mode="there" /></xsl:variable>
+      <xsl:if test="count(. | $dying) = count($dying)"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /><xsl:with-param name="end" select="concat(' { ', $one, '.visible = ', $there, '; }&#10;')" /></xsl:apply-templates></xsl:if>
     </xsl:for-each>
   </xsl:template>
 

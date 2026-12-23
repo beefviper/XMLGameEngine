@@ -14,6 +14,39 @@
   <!-- groups of a group whose rules put a look on any one of them -->
   <xsl:variable name="looked-together" select="$outer-groups[collisions//become[not(@object)] or actions//become[not(@object)] or timers//become[not(@object)] or @name = //become/@object or count(. | $clocked-as-one) = count($clocked-as-one) and group/timers//become[not(@object)]][not(descendant::group[not(group)][count(. | $with-looks) != count($with-looks)])]" />
 
+  <!-- all of whose groups look the same: one function for them -->
+  <xsl:variable name="looked-alike" select="$looked-together[not(descendant::timers/timer[@sprite])][not(descendant::group/sprite[contains(@name, '.')])]" />
+  <xsl:template match="*" mode="looks-alike">
+    <xsl:variable name="its" select="descendant::group[not(group)]" />
+    <xsl:variable name="first"><xsl:apply-templates select="$its[1]" mode="looks-in-full" /></xsl:variable>
+    <xsl:variable name="others">
+      <xsl:for-each select="$its[position() &gt; 1]">
+        <xsl:variable name="other"><xsl:apply-templates select="." mode="looks-in-full" /></xsl:variable>
+        <xsl:if test="string($other) != string($first)">x</xsl:if>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:if test="$others = '' and count(. | $looked-alike) = count($looked-alike)">yes</xsl:if>
+  </xsl:template>
+  <xsl:template match="group" mode="looks-in-full">
+    <xsl:value-of select="concat(count(member), count(. | $met-anew) = count($met-anew))" /><xsl:for-each select="sprite | member/sprite">
+      <xsl:for-each select="descendant-or-self::* | descendant-or-self::*/@*"><xsl:value-of select="concat(name(), '=', substring(., 1, 999 * not(*)), ' ')" /></xsl:for-each>
+    </xsl:for-each>
+  </xsl:template>
+  <!-- becomeFloe, for each of its rows -->
+  <xsl:template match="*" mode="become-title">
+    <xsl:variable name="outer" select="ancestor::group[count(. | $looked-together) = count($looked-together)][last()]" />
+    <xsl:variable name="alike"><xsl:apply-templates select="$outer" mode="looks-alike" /></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="$alike = 'yes'"><xsl:apply-templates select="$outer" mode="title" /></xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="." mode="title" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <!-- "yes" for a group whose look another function puts on -->
+  <xsl:template name="looks-as-another">
+    <xsl:variable name="outer" select="ancestor-or-self::group[count(. | $looked-together) = count($looked-together)][last()]" />
+    <xsl:if test="$outer[count(descendant::group[not(group)][1] | current()) = 2]"><xsl:apply-templates select="$outer" mode="looks-alike" /></xsl:if>
+  </xsl:template>
+
   <!-- what is asked how it looks as it is touched: changed, it is met anew -->
   <xsl:variable name="met-anew" select="$with-looks[(. | ancestor::group)/collisions//collision/@sprite[. = //become/@sprite] or (. | ancestor::group)[@class = //collision[.//condition[@who = 'other']/@sprite]/@class]]" />
 
@@ -62,7 +95,7 @@
     <xsl:variable name="together" select="ancestor::timers/parent::group/parent::group[count(. | $clocked-as-one) = count($clocked-as-one)][not(current()/@object)]" />
     <xsl:for-each select="$objects[@name = current()/@object] | $together | ancestor::*[self::object or self::group][1][not(current()/@object or $together)]">
       <xsl:if test="$from"><xsl:text>if (</xsl:text><xsl:if test="self::group"><xsl:value-of select="$thing" /></xsl:if><xsl:if test="not(self::group)"><xsl:apply-templates select="." mode="field" /></xsl:if><xsl:text>.look == </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="$from" /></xsl:call-template><xsl:text>) { </xsl:text></xsl:if>
-      <xsl:text>become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text>
+      <xsl:text>become</xsl:text><xsl:apply-templates select="." mode="become-title" /><xsl:text>(</xsl:text>
       <xsl:if test="self::group"><xsl:value-of select="concat($thing, ', ')" /></xsl:if>
       <xsl:if test="self::member"><xsl:apply-templates select="." mode="field" />, </xsl:if>
       <xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template>
@@ -72,14 +105,18 @@
 
   <!-- all of a group: for (Mouse& mouse : mice) { becomeMouse(mouse, Mouse::Look::Run); } -->
   <xsl:template match="become[@object]" mode="statement" priority="1">
+    <xsl:param name="thing" />
     <xsl:variable name="group" select="($with-looks[self::group] | $looked-together)[@name = current()/@object][not($objects/@name = current()/@object)]" />
     <xsl:variable name="sprite" select="@sprite" />
     <xsl:choose>
       <xsl:when test="$group">
         <xsl:for-each select="$group">
-          <xsl:variable name="loop"><xsl:apply-templates select="." mode="loop" /></xsl:variable>
+          <!-- by one of them: each -->
+          <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+          <xsl:variable name="it"><xsl:choose><xsl:when test="string($one) = string($thing)">each</xsl:when><xsl:otherwise><xsl:value-of select="$one" /></xsl:otherwise></xsl:choose></xsl:variable>
+          <xsl:variable name="loop"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="called" select="string($it)" /></xsl:apply-templates></xsl:variable>
           <xsl:value-of select="concat(substring-before($loop, '&#10;'), ' { ')" />
-          <xsl:text>become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text><xsl:apply-templates select="." mode="it" /><xsl:text>, </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template><xsl:text>); }</xsl:text>
+          <xsl:text>become</xsl:text><xsl:apply-templates select="." mode="become-title" /><xsl:text>(</xsl:text><xsl:variable name="its-it"><xsl:apply-templates select="." mode="it" /></xsl:variable><xsl:if test="starts-with($its-it, '*')">*</xsl:if><xsl:value-of select="$it" /><xsl:text>, </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template><xsl:text>); }</xsl:text>
         </xsl:for-each>
       </xsl:when>
       <xsl:otherwise><xsl:apply-templates select="." mode="become-one"><xsl:with-param name="thing" select="/.." /></xsl:apply-templates></xsl:otherwise>
@@ -107,7 +144,10 @@
 
   <xsl:template name="become-names">
     <xsl:for-each select="$with-looks | $looked-together">
-      <xsl:text>&#9;&#9;void become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text><xsl:call-template name="become-thing" /><xsl:apply-templates select="." mode="type" /><xsl:text>::Look look);&#10;</xsl:text>
+      <xsl:variable name="as-another"><xsl:call-template name="looks-as-another" /></xsl:variable>
+      <xsl:if test="$as-another = ''">
+      <xsl:text>&#9;&#9;void become</xsl:text><xsl:apply-templates select="." mode="become-title" /><xsl:text>(</xsl:text><xsl:call-template name="become-thing" /><xsl:apply-templates select="." mode="type" /><xsl:text>::Look look);&#10;</xsl:text>
+      </xsl:if>
     </xsl:for-each>
   </xsl:template>
   <!-- which of a group -->
@@ -117,18 +157,23 @@
   <xsl:template name="become-functions">
     <xsl:for-each select="$looked-together">
       <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
-      <xsl:text>&#10;&#9;// Each as its own group looks so.&#10;&#9;void Game::become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text><xsl:call-template name="become-thing" /><xsl:apply-templates select="." mode="type" /><xsl:text>::Look look)&#10;&#9;{&#10;</xsl:text>
+      <xsl:variable name="alike"><xsl:apply-templates select="." mode="looks-alike" /></xsl:variable>
+      <xsl:if test="$alike = ''">
+      <xsl:text>&#10;&#9;// Each as its own group looks so.&#10;&#9;void Game::become</xsl:text><xsl:apply-templates select="." mode="become-title" /><xsl:text>(</xsl:text><xsl:call-template name="become-thing" /><xsl:apply-templates select="." mode="type" /><xsl:text>::Look look)&#10;&#9;{&#10;</xsl:text>
       <xsl:for-each select="descendant::group[not(group)]">
         <xsl:text>&#9;&#9;</xsl:text><xsl:if test="position() &gt; 1">else </xsl:if>
         <xsl:if test="position() != last()"><xsl:text>if (</xsl:text><xsl:apply-templates select="." mode="is-of"><xsl:with-param name="thing" select="string($one)" /></xsl:apply-templates><xsl:text>) </xsl:text></xsl:if>
-        <xsl:text>{ become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(', $one, ', look); }&#10;')" />
+        <xsl:text>{ become</xsl:text><xsl:apply-templates select="." mode="become-title" /><xsl:value-of select="concat('(', $one, ', look); }&#10;')" />
       </xsl:for-each>
       <xsl:text>&#9;}&#10;</xsl:text>
+      </xsl:if>
     </xsl:for-each>
     <xsl:for-each select="$with-looks">
+      <xsl:variable name="as-another"><xsl:call-template name="looks-as-another" /></xsl:variable>
+      <xsl:if test="$as-another = ''">
       <xsl:variable name="field"><xsl:apply-templates select="." mode="one" /></xsl:variable>
       <xsl:variable name="members" select="member" />
-      <xsl:text>&#10;&#9;void Game::become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text><xsl:call-template name="become-thing" /><xsl:apply-templates select="." mode="type" />
+      <xsl:text>&#10;&#9;void Game::become</xsl:text><xsl:apply-templates select="." mode="become-title" /><xsl:text>(</xsl:text><xsl:call-template name="become-thing" /><xsl:apply-templates select="." mode="type" />
       <xsl:text>::Look look)&#10;&#9;{&#10;</xsl:text>
       <xsl:if test="count(. | $met-anew) = count($met-anew)"><xsl:value-of select="concat('&#9;&#9;if (', $field, '.look != look) { ', $field, '.was = nowhere; } // touched anew&#10;')" /></xsl:if>
       <xsl:value-of select="concat('&#9;&#9;', $field, '.look = look;&#10;')" />
@@ -158,6 +203,7 @@
       <xsl:variable name="hangs"><xsl:apply-templates select="self::object" mode="hangs-on-size" /></xsl:variable>
       <xsl:if test="$hangs != '' and sprite/text"><xsl:apply-templates select="." mode="put-in-place" /></xsl:if>
       <xsl:text>&#9;}&#10;</xsl:text>
+      </xsl:if>
     </xsl:for-each>
   </xsl:template>
 </xsl:stylesheet>

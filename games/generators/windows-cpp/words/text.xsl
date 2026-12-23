@@ -126,7 +126,7 @@
 </xsl:text>
       <xsl:for-each select="$written">
         <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
-        <xsl:if test="sprite[2]"><xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(', $field, '.look);&#10;')" /></xsl:if>
+        <xsl:if test="sprite[2]"><xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="become-title" /><xsl:value-of select="concat('(', $field, '.look);&#10;')" /></xsl:if>
         <xsl:apply-templates select="sprite[not(../sprite[2])]" mode="look"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates>
         <xsl:variable name="hangs"><xsl:apply-templates select="." mode="hangs-on-size" /></xsl:variable>
         <xsl:if test="$hangs != '' and not(sprite[2])"><xsl:apply-templates select="." mode="put-in-place" /></xsl:if>

@@ -97,7 +97,11 @@
       <xsl:when test="(columns or rows) and not(@many)"><xsl:value-of select="concat($thing, '.start')" /></xsl:when>
       <xsl:otherwise><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:otherwise>
     </xsl:choose><xsl:text>;&#10;</xsl:text>
-    <xsl:value-of select="concat($indent, $thing, '.velocity = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
+    <xsl:choose>
+      <!-- by the keys that are held -->
+      <xsl:when test="self::object/actions/action/move"><xsl:value-of select="substring($indent, 3)" /><xsl:apply-templates select="." mode="speed-again"><xsl:with-param name="field" select="$thing" /><xsl:with-param name="bare" select="true()" /></xsl:apply-templates></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat($indent, $thing, '.velocity = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template><xsl:text>;&#10;</xsl:text></xsl:otherwise>
+    </xsl:choose>
     <xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
   </xsl:template>
 </xsl:stylesheet>

@@ -45,15 +45,19 @@
     <xsl:choose>
       <xsl:when test="@way and not($ways)">by no way</xsl:when>
       <xsl:when test="@scene and not($scenes/scene/@name = @scene)">of no scene</xsl:when>
+      <!-- where it leads is in the table of the scenes -->
+      <xsl:when test="key('scene-number', concat('way-', @way)) and (preceding-sibling::reset[1]/@way = @way or preceding-sibling::reset[1]/@scene = @scene)" />
       <xsl:when test="@way and $ways[count(. | $stays) != count($stays) or not($stays)][not(@scene = ../../following-sibling::scene/@name)] or @scene and not(ancestor::scene/following-sibling::scene/@name = @scene)">of one that was there before</xsl:when>
       <xsl:when test="$ways[count(. | $onward | $stays) != count($onward | $stays)]">that skips some</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="enter" mode="statement">
-    <xsl:variable name="to-the-last" select="@way = $stays/@name" />
+    <xsl:variable name="in-table" select="boolean(key('scene-number', concat('way-', @way)))" />
+    <xsl:variable name="to-the-last" select="@way = $stays/@name and not($in-table)" />
     <xsl:if test="$to-the-last"><xsl:text>if (</xsl:text><xsl:apply-templates select="$scenes" mode="scene-now" /><xsl:value-of select="concat(' &lt; ', count($scenes/scene), ') { ')" /></xsl:if>
     <xsl:text>enter</xsl:text><xsl:apply-templates select="$scenes" mode="scene-title" /><xsl:text>(</xsl:text>
     <xsl:choose>
+      <xsl:when test="$in-table"><xsl:call-template name="number-of-the-scene"><xsl:with-param name="name" select="concat('way-', @way)" /></xsl:call-template></xsl:when>
       <xsl:when test="@way"><xsl:apply-templates select="$scenes" mode="scene-now" /> + 1</xsl:when>
       <xsl:otherwise><xsl:apply-templates select="$scenes/scene[@name = current()/@scene]" mode="place-of" /></xsl:otherwise>
     </xsl:choose>

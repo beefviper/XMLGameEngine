@@ -28,11 +28,12 @@
   <!-- void dotStop(); void paddleServe(Paddle& paddle); -->
   <xsl:variable name="doing" select="($kinds | $outer-groups)/actions/action[*[not(self::move or self::track or self::thrust or self::turn or self::swing or self::play[@sound = $loops/@name])]]" />
   <xsl:template name="action-head">
+    <xsl:param name="named" select="true()" />
     <xsl:variable name="does" select="@name" />
     <xsl:for-each select="../..">
       <xsl:call-template name="rule-name"><xsl:with-param name="what"><xsl:call-template name="capital"><xsl:with-param name="name" select="$does" /></xsl:call-template></xsl:with-param></xsl:call-template>
       <xsl:text>(</xsl:text>
-      <xsl:if test="self::group"><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; </xsl:text><xsl:apply-templates select="." mode="one" /></xsl:if>
+      <xsl:if test="self::group"><xsl:apply-templates select="." mode="type" /><xsl:text>&amp;</xsl:text><xsl:if test="$named"><xsl:text> </xsl:text><xsl:apply-templates select="." mode="one" /></xsl:if></xsl:if>
       <xsl:call-template name="by-elapsed"><xsl:with-param name="action" select="actions/action[@name = $does]" /><xsl:with-param name="says" select="concat(substring(', ', 1, 2 * boolean(self::group)), 'float elapsed')" /></xsl:call-template>
       <xsl:text>)</xsl:text>
     </xsl:for-each>
@@ -42,13 +43,18 @@
   </xsl:template>
   <xsl:template name="action-functions">
     <xsl:for-each select="$doing">
-      <xsl:text>&#10;&#9;void Game::</xsl:text><xsl:call-template name="action-head" /><xsl:text>&#10;&#9;{&#10;</xsl:text>
+      <xsl:variable name="one"><xsl:apply-templates select="../.." mode="one" /></xsl:variable>
+      <xsl:variable name="body">
       <!-- what is out of the game answers no key -->
       <xsl:for-each select="ancestor::*[2][descendant-or-self::*[count(. | $dying) = count($dying)]]"><xsl:text>&#9;&#9;if (!</xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text>.visible) { return; }&#10;</xsl:text></xsl:for-each>
       <xsl:call-template name="when">
         <xsl:with-param name="test" select="''" /><xsl:with-param name="commands" select="*[not(self::move or self::thrust or self::turn or self::swing or self::play[@sound = $loops/@name])]" />
-        <xsl:with-param name="thing"><xsl:apply-templates select="../.." mode="one" /></xsl:with-param>
+        <xsl:with-param name="thing" select="string($one)" />
       </xsl:call-template>
+      </xsl:variable>
+      <!-- what it does may be the same whichever does it -->
+      <xsl:text>&#10;&#9;void Game::</xsl:text><xsl:call-template name="action-head"><xsl:with-param name="named" select="contains(translate($body, '.,()&amp;;*&#9;&#10;', '          '), concat(' ', $one, ' '))" /></xsl:call-template><xsl:text>&#10;&#9;{&#10;</xsl:text>
+      <xsl:value-of select="$body" />
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:for-each>
   </xsl:template>

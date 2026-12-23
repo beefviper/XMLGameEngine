@@ -41,6 +41,17 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- a scene as it started: all it is, where it is entered next, or that of a way back to itself -->
+  <xsl:template match="reset/@way | reset/@scene" mode="knows">
+    <xsl:variable name="entered" select="../following-sibling::enter[1]/@*[name() = name(current())] = ." />
+    <xsl:if test="$scenes/@rooms or not($entered) and (name() = 'scene' or $scenes/scene[not(ways/way[@name = current()]/@scene = @name)])">of one that is not entered with it</xsl:if>
+  </xsl:template>
+  <xsl:template match="reset[@way or @scene]" mode="statement" priority="1">
+    <xsl:if test="not(following-sibling::enter[1][@way = current()/@way or @scene = current()/@scene])">
+      <xsl:text>enter</xsl:text><xsl:apply-templates select="$scenes" mode="scene-title" /><xsl:text>(</xsl:text><xsl:apply-templates select="$scenes" mode="scene-now" /><xsl:text>);</xsl:text>
+    </xsl:if>
+  </xsl:template>
+
   <xsl:template match="group//reset[not(@*)]" mode="knows"><xsl:if test="ancestor::map">of one of a map's group</xsl:if></xsl:template>
 
   <xsl:template match="reset" mode="verb">

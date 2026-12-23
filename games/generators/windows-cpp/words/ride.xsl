@@ -18,6 +18,26 @@
     <xsl:value-of select="concat($thing, '.riding = other.velocity;')" />
   </xsl:template>
 
+  <!-- What it rides takes it no further than where it sticks:
+       pim.position.x = std::clamp(pim.position.x, 0.0f, windowWidth - pim.size.x); -->
+  <xsl:template name="ridden-inside">
+    <xsl:variable name="edges" select="collisions/collision[stick]/@edge" />
+    <xsl:if test="$edges">
+      <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+      <xsl:variable name="loop"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates></xsl:variable>
+      <xsl:variable name="each" select="concat($one, substring('->', 1, 2 * boolean(self::group[not(columns or rows)])), substring('.', 1, 1 * not(self::group[not(columns or rows)])))" />
+      <xsl:value-of select="$loop" /><xsl:text>&#9;&#9;</xsl:text><xsl:if test="$loop != ''">{&#10;&#9;&#9;&#9;</xsl:if>
+      <xsl:for-each select="$edges[. = 'horizontal' or . = 'all'][1]"><xsl:value-of select="concat($each, 'position.x = std::clamp(', $each, 'position.x, 0.0f, windowWidth - ', $each, 'size.x);')" /></xsl:for-each>
+      <xsl:for-each select="$edges[. = 'left']"><xsl:value-of select="concat($each, 'position.x = std::max(', $each, 'position.x, 0.0f);')" /></xsl:for-each>
+      <xsl:for-each select="$edges[. = 'right']"><xsl:value-of select="concat($each, 'position.x = std::min(', $each, 'position.x, windowWidth - ', $each, 'size.x);')" /></xsl:for-each>
+      <xsl:if test="$edges[. = 'horizontal' or . = 'all' or . = 'left' or . = 'right'] and $edges[. = 'all' or . = 'vertical' or . = 'top' or . = 'bottom']"><xsl:text> </xsl:text></xsl:if>
+      <xsl:for-each select="$edges[. = 'vertical' or . = 'all'][1]"><xsl:value-of select="concat($each, 'position.y = std::clamp(', $each, 'position.y, 0.0f, windowHeight - ', $each, 'size.y);')" /></xsl:for-each>
+      <xsl:for-each select="$edges[. = 'top']"><xsl:value-of select="concat($each, 'position.y = std::max(', $each, 'position.y, 0.0f);')" /></xsl:for-each>
+      <xsl:for-each select="$edges[. = 'bottom']"><xsl:value-of select="concat($each, 'position.y = std::min(', $each, 'position.y, windowHeight - ', $each, 'size.y);')" /></xsl:for-each>
+      <xsl:text> // carried no further than where it sticks&#10;</xsl:text><xsl:if test="$loop != ''">&#9;&#9;}&#10;</xsl:if>
+    </xsl:if>
+  </xsl:template>
+
   <!-- how fast a thing goes: ball.velocity, or motion(frog) where something rides -->
   <xsl:template name="motion">
     <xsl:param name="thing" />

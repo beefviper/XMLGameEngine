@@ -30,6 +30,7 @@
      - Scenes that are gone back to, each as it was left, are rooms: <scenes
        rooms="yes">. A thing in several is one thing only when nothing in play changes
        it, and each says what it has: <has object="lamp" />.
+       (Not so where each is always started again as it is entered.)
        Members of one name in several rooms have the room's before it.
        One that goes on in each as it was there is a group with one a room (rat:
        floor1-rat, floor2-rat), and a group of which each room has others is one.
@@ -39,6 +40,10 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:exsl="http://exslt.org/common"
     exclude-result-prefixes="exsl">
+
+  <!-- whether the target writes <reset way="..." /><enter way="..." /> as one: its own
+       stylesheet says true() -->
+  <xsl:variable name="enters-afresh" select="false()" />
 
   <xsl:template match="@* | node()" mode="together">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="together" /></xsl:copy>
@@ -67,7 +72,9 @@
   <xsl:template match="state[scenes]" mode="together">
     <xsl:variable name="game" select="/" />
     <xsl:variable name="as-said"><xsl:apply-templates select="scenes/scene" mode="as-said" /></xsl:variable>
-    <xsl:variable name="rooms" select="boolean(scenes/scene/ways/way[@name = (../..//enter | ../../../..//enter[not(ancestor::scene)])/@way][not(@scene = (../.. | ../../following-sibling::scene)/@name)] | scenes/scene//enter[@scene][not(@scene = ancestor::scene/following-sibling::scene/@name | ancestor::scene/@name)])" />
+    <!-- a scene that starts again as it is entered is not left as it was -->
+    <xsl:variable name="afresh" select="$enters-afresh and not(//enter[not(@way = preceding-sibling::reset[1]/@way or @scene = preceding-sibling::reset[1]/@scene)])" />
+    <xsl:variable name="rooms" select="not($afresh) and boolean(scenes/scene/ways/way[@name = (../..//enter | ../../../..//enter[not(ancestor::scene)])/@way][not(@scene = (../.. | ../../following-sibling::scene)/@name)] | scenes/scene//enter[@scene][not(@scene = ancestor::scene/following-sibling::scene/@name | ancestor::scene/@name)])" />
     <xsl:variable name="numbers"><xsl:apply-templates select="exsl:node-set($as-said)/scene[not($rooms)]/objects/*[not(@name = ../../preceding-sibling::scene/objects/*/@name)]" mode="numbers-apart" /></xsl:variable>
     <xsl:variable name="made"><xsl:apply-templates select="exsl:node-set($as-said)/scene" mode="numbered"><xsl:with-param name="numbers" select="exsl:node-set($numbers)/number" /></xsl:apply-templates></xsl:variable>
     <xsl:variable name="scenes" select="exsl:node-set($made)/scene" />

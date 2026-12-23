@@ -381,6 +381,7 @@ set(windows_cpp_games
 	games/descriptions/shortorder
 	games/descriptions/skyshield
 	games/descriptions/snake
+	games/descriptions/snowhouse
 	games/descriptions/sparring
 	games/descriptions/speedway
 	games/descriptions/subhunt

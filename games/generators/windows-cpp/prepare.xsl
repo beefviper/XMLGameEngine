@@ -23,6 +23,8 @@
 
   <xsl:import href="../words/prepare.xsl" />
 
+  <xsl:variable name="enters-afresh" select="true()" />
+
   <!-- twice: first two of a name in different states are told apart -->
   <xsl:template match="/">
     <xsl:param name="apart" select="false()" />
@@ -92,7 +94,13 @@
   <xsl:template match="scenes[@rooms]/scene" mode="ways-counted">
     <xsl:for-each select="ways/way"><variable name="way-{@name}"><xsl:value-of select="count(../../../scene[@name = current()/@scene]/preceding-sibling::scene) + 1" /></variable></xsl:for-each>
   </xsl:template>
-  <xsl:template match="scenes/scene" mode="ways-counted" priority="-1" />
+  <!-- and so is a way of scenes that does not lead to the next one from each, or from
+       the last to itself -->
+  <xsl:template match="scenes/scene" mode="ways-counted" priority="-1">
+    <xsl:for-each select="ways/way[@name = //enter/@way[. = ../preceding-sibling::reset[1]/@way]][@name = ../../../scene/ways/way[not(@scene = ../../following-sibling::scene[1]/@name or @scene = ../../@name and not(../../following-sibling::scene))]/@name]">
+      <variable name="way-{@name}"><xsl:value-of select="count(../../../scene[@name = current()/@scene]/preceding-sibling::scene) + 1" /></variable>
+    </xsl:for-each>
+  </xsl:template>
   <xsl:template match="scene/variables" mode="alike">
     <variables><xsl:apply-templates select="node()" mode="alike" /><xsl:apply-templates select=".." mode="ways-counted" /></variables>
   </xsl:template>
@@ -100,7 +108,10 @@
     <xsl:variable name="scene" select="@name" />
     <xsl:copy>
       <xsl:apply-templates select="@* | node()" mode="alike" />
-      <xsl:if test="not(variables) and ../@rooms and ways/way"><variables><xsl:apply-templates select="." mode="ways-counted" /></variables></xsl:if>
+      <xsl:if test="not(variables)">
+        <xsl:variable name="ways"><xsl:apply-templates select="." mode="ways-counted" /></xsl:variable>
+        <xsl:if test="string($ways) != ''"><variables><xsl:copy-of select="$ways" /></variables></xsl:if>
+      </xsl:if>
       <xsl:variable name="looks">
         <xsl:for-each select="ancestor::state/objects//*[@looks][sprite][not(sprite[not(bitmap)])]">
           <xsl:variable name="name"><xsl:apply-templates select="." mode="scene-look" /></xsl:variable>
