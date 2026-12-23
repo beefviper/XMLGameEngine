@@ -23,7 +23,7 @@
   <xsl:variable name="texts" select="//objects//sprite/text" />
 
   <!-- Whether the page has more than plain white rectangles to draw. -->
-  <xsl:variable name="colored" select="//rectangle/color | //circle | /game/window/background | $texts" />
+  <xsl:variable name="colored" select="//rectangle/color | //circle | //objects//bitmap | /game/window/background | $texts" />
 
   <!-- 'white', or the name of the page's own colour where a browser means
        another by it. -->
@@ -47,9 +47,10 @@
         <xsl:text>)';&#10;</xsl:text>
       </xsl:for-each>
     </xsl:if>
-    <xsl:if test="styles/style">
+    <xsl:variable name="writing" select="styles/style[@name = $texts/@style or not(@name = //bitmap/@style)]" />
+    <xsl:if test="$writing">
       <xsl:text>&#10;// How words are written.&#10;</xsl:text>
-      <xsl:for-each select="styles/style">
+      <xsl:for-each select="$writing">
         <xsl:text>const </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text> = </xsl:text>
         <xsl:apply-templates select="." mode="size-and-color" /><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>

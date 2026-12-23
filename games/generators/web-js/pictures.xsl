@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- pictures.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- Pictures written as text, a letter a square: those of the <pictures> once,
+     by name, and a thing's look names the one it shows. A look that changes some
+     of it (its colors, its size, which way round) is that picture with those
+     changed. How big each comes out is worked out beforehand (prepare.xsl). -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:template match="game/pictures | pictures/bitmap | pictures/bitmap/@name | sprite/bitmap | bitmap/@from | bitmap/@style" mode="knows" />
+  <xsl:template match="bitmap/row | bitmap/scale | bitmap/color | bitmap/color/@char | bitmap/flip | bitmap/width | bitmap/height" mode="knows" />
+  <xsl:template match="style/scale | style/color/@char" mode="knows" />
+
+  <xsl:variable name="bitmaps" select="//objects//sprite/bitmap" />
+  <xsl:variable name="flips" select="boolean(//bitmap/flip)" />
+
+  <xsl:key name="picture" match="pictures/bitmap" use="@name" />
+
+  <!-- pictures.rocket -->
+  <xsl:template match="pictures/bitmap" mode="called">
+    <xsl:text>pictures.</xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
+  </xsl:template>
+
+  <xsl:template name="pictures">
+    <xsl:if test="$bitmaps[@from]">
+      <xsl:text>
+// The pictures: a letter a square, `scale` pixels wide and high, and the color
+// of each letter. A dot is clear.
+const pictures = {
+</xsl:text>
+      <xsl:for-each select="pictures/bitmap[@name = $bitmaps/@from]">
+        <xsl:text>  </xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>: </xsl:text>
+        <xsl:apply-templates select="." mode="picture"><xsl:with-param name="indent" select="'  '" /></xsl:apply-templates>
+        <xsl:text>,&#10;</xsl:text>
+      </xsl:for-each>
+      <xsl:text>};&#10;</xsl:text>
+    </xsl:if>
+  </xsl:template>
+
+  <!-- A whole picture. -->
+  <xsl:template match="bitmap" mode="picture">
+    <xsl:param name="indent" />
+    <xsl:variable name="line" select="concat('&#10;', $indent, '  ')" />
+    <xsl:value-of select="concat('{', $line, 'scale: ')" />
+    <xsl:variable name="scale" select="(scale | /game/styles/style[@name = current()/@style]/scale[not(current()/scale)])[1]" />
+    <xsl:choose>
+      <xsl:when test="$scale"><xsl:value-of select="number($scale)" /></xsl:when>
+      <xsl:otherwise>1</xsl:otherwise>
+    </xsl:choose>
+    <xsl:value-of select="concat(',', $line, 'colors: { ')" /><xsl:apply-templates select="." mode="colors" /><xsl:text> },</xsl:text>
+    <xsl:if test="flip"><xsl:value-of select="concat($line, &quot;flip: '&quot;, normalize-space(flip), &quot;',&quot;)" /></xsl:if>
+    <xsl:value-of select="concat($line, 'rows: ')" /><xsl:apply-templates select="." mode="rows"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates>
+    <xsl:value-of select="concat(',&#10;', $indent, '}')" />
+  </xsl:template>
+
+  <xsl:template match="bitmap" mode="rows">
+    <xsl:param name="indent" />
+    <xsl:text>[&#10;</xsl:text>
+    <xsl:for-each select="row"><xsl:value-of select="concat($indent, &quot;  '&quot;, normalize-space(.), &quot;',&#10;&quot;)" /></xsl:for-each>
+    <xsl:value-of select="concat($indent, ']')" />
+  </xsl:template>
+
+  <!-- '*': 'red', w: 'white': those the picture says itself, then those of the
+       style it is in, then the plain one, which is white when nothing says. -->
+  <xsl:template match="bitmap" mode="colors">
+    <xsl:variable name="style" select="/game/styles/style[@name = current()/@style]" />
+    <xsl:variable name="own" select="color" />
+    <xsl:variable name="all" select="$own | $style/color[not(string(@char) = $own/@char) and not(not(@char) and $own[not(@char)])]" />
+    <xsl:variable name="plain" select="contains(string(row[contains(., '*')][1]), '*')" />
+    <xsl:choose>
+      <xsl:when test="$all[not(@char)]"><xsl:apply-templates select="$all[not(@char)]" mode="letter-color" /></xsl:when>
+      <xsl:when test="$plain">'*': 'white'</xsl:when>
+    </xsl:choose>
+    <xsl:for-each select="$all[@char]">
+      <xsl:if test="position() &gt; 1 or $plain or $all[not(@char)]">, </xsl:if>
+      <xsl:apply-templates select="." mode="letter-color" />
+    </xsl:for-each>
+  </xsl:template>
+  <xsl:template match="color" mode="letter-color">
+    <xsl:choose>
+      <xsl:when test="not(@char)">'*'</xsl:when>
+      <xsl:when test="contains(concat($lower, $upper), @char)"><xsl:value-of select="@char" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat(&quot;'&quot;, @char, &quot;'&quot;)" /></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>: </xsl:text><xsl:apply-templates select="." mode="color" />
+  </xsl:template>
+
+  <!-- In a record: picture: pictures.rocket -->
+  <xsl:template match="bitmap" mode="looks-like">
+    <xsl:apply-templates select="." mode="look-size" />
+    <xsl:text>picture: </xsl:text>
+    <xsl:variable name="from" select="key('picture', @from)" />
+    <xsl:choose>
+      <xsl:when test="not(@from)"><xsl:apply-templates select="." mode="picture"><xsl:with-param name="indent" select="'  '" /></xsl:apply-templates></xsl:when>
+      <xsl:when test="not(@style or row or scale or color or flip)"><xsl:apply-templates select="$from" mode="called" /></xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="name"><xsl:apply-templates select="$from" mode="called" /></xsl:variable>
+        <xsl:variable name="scale" select="(scale | /game/styles/style[@name = current()/@style]/scale[not(current()/scale or $from/scale)])[1]" />
+        <xsl:value-of select="concat('{ ...', $name)" />
+        <xsl:if test="$scale"><xsl:value-of select="concat(', scale: ', number($scale))" /></xsl:if>
+        <xsl:if test="@style or color"><xsl:value-of select="concat(', colors: { ...', $name, '.colors, ')" /><xsl:apply-templates select="." mode="own-colors" /><xsl:text> }</xsl:text></xsl:if>
+        <xsl:if test="flip"><xsl:value-of select="concat(&quot;, flip: '&quot;, normalize-space(flip), &quot;'&quot;)" /></xsl:if>
+        <xsl:if test="row"><xsl:text>, rows: </xsl:text><xsl:apply-templates select="." mode="rows"><xsl:with-param name="indent" select="'  '" /></xsl:apply-templates></xsl:if>
+        <xsl:text> }</xsl:text>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- What a look changes of its picture's colors. A color the picture says
+       itself is not changed by the look's style, only by the look. -->
+  <xsl:template match="bitmap" mode="own-colors">
+    <xsl:variable name="from" select="key('picture', @from)" />
+    <xsl:variable name="said" select="color | $from/color" />
+    <xsl:for-each select="color | /game/styles/style[@name = current()/@style]/color[not(string(@char) = $said/@char) and not(not(@char) and $said[not(@char)])]">
+      <xsl:if test="position() &gt; 1">, </xsl:if>
+      <xsl:apply-templates select="." mode="letter-color" />
+    </xsl:for-each>
+  </xsl:template>
+
+  <xsl:template name="painting">
+    <xsl:if test="$bitmaps">
+      <xsl:call-template name="picture-rows" />
+      <xsl:text>
+// A picture painted square by square, once: from then on it is drawn whole.
+function paint(picture) {
+</xsl:text>
+      <xsl:call-template name="read-rows"><xsl:with-param name="also" select="', colors'" /></xsl:call-template>
+      <xsl:text>  const painted = document.createElement('canvas');
+  painted.width = rows[0].length * scale;
+  painted.height = rows.length * scale;
+  const brush = painted.getContext('2d');
+  rows.forEach((row, down) => {
+    [...row].forEach((letter, across) => {
+      if (letter === '.') return;
+      brush.fillStyle = colors[letter];
+      brush.fillRect(across * scale, down * scale, scale, scale);
+    });
+  });
+  return painted;
+}
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+
+  <!-- What both the painting and the touching read of a picture. -->
+  <xsl:template name="picture-rows">
+    <xsl:if test="$flips">
+      <xsl:text>
+// The rows of a picture the way round it is shown.
+function rowsOf({ rows, flip }) {
+  if (flip === 'horizontal') return rows.map(row => [...row].reverse().join(''));
+  if (flip === 'vertical') return [...rows].reverse();
+  return rows;
+}
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template name="read-rows">
+    <xsl:param name="also" />
+    <xsl:choose>
+      <xsl:when test="$flips"><xsl:value-of select="concat('  const { scale', $also, ' } = picture;&#10;  const rows = rowsOf(picture);&#10;')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('  const { scale, rows', $also, ' } = picture;&#10;')" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+</xsl:stylesheet>

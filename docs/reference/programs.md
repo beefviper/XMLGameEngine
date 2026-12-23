@@ -123,6 +123,7 @@ xgecli volley_min --generate windows-cpp -o out/volley  # or into the folder nam
 | the game | states, `<push>`, `<pop>`, `<show>`, `<keep>`, sounds in notes, the `<demo>`, F11 |
 | maps of `<cells />` | their pieces, `<go>`, `<chain>` and `<grow />`, `<despawn />`, `<spawn>` into a `<free />` cell |
 | numbers | `<random>` and the sums |
+| `web-js` only | from `cometrun`: `<bitmap>`s and what a look changes of one, touches by `pixel`, `<wrap />`, rows of a block with a `<velocity>` of their own, `who="self"`, `<centered>` on a value, `noise`; from `cueball`: circles that touch, `<knock>` with `<mass>`, `<drag>` |
 
 A written game does what the engine does, not to the last decimal. It uses none of its code.
 

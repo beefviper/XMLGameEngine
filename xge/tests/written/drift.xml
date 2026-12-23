@@ -1,0 +1,106 @@
+<!-- drift.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!--
+  The words of cometrun arranged another way, for the generators' tests:
+  pictures taken whole and with their colors, size, rows and way round
+  changed; a look of another size; a hole that something flies through; a
+  dart faster than the gate it hits is wide; rows that go by odd and even,
+  round at every side, started again by a key.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+  <window name="Drift">
+    <width>300</width>
+    <height>200</height>
+  </window>
+  <variables>
+    <variable name="speed">60</variable>
+  </variables>
+  <styles>
+    <style name="dusk"><scale>2</scale><color>orange</color><color char="g">gold</color></style>
+  </styles>
+  <states>
+    <state name="sky">
+      <objects>
+        <group name="flakes" class="flake">
+          <columns>3</columns>
+          <rows>5</rows>
+          <padding><x>80</x><y>14</y></padding>
+          <sprite><bitmap from="flake" /></sprite>
+          <position><x>10</x><y>0</y></position>
+          <velocity><x>speed</x><y>20</y></velocity>
+          <collisions><collision edge="all"><wrap /></collision></collisions>
+          <row><even /><velocity><x>-30</x></velocity></row>
+          <row number="5"><velocity><x>0</x></velocity></row>
+        </group>
+        <!-- a ring: its middle is open -->
+        <object name="gate" class="solid">
+          <sprite name="shut"><bitmap from="ring" /></sprite>
+          <sprite name="open"><bitmap from="ring"><scale>1</scale><color char="g">red</color></bitmap></sprite>
+          <position><x><centered>150</centered></x><y><centered><divide><value><window><bottom /></window></value><value>2</value></divide></centered></y></position>
+          <collisions><type>pixel</type></collisions>
+        </object>
+        <group name="hooks" class="solid">
+          <sprite><bitmap from="hook" style="dusk" /></sprite>
+          <collisions>
+            <type>pixel</type>
+            <collision object="dart"><inc who="self" variable="hits" /><play sound="knock" /></collision>
+            <collision edge="right"><reset /></collision>
+          </collisions>
+          <variables><variable name="hits">0</variable></variables>
+          <member name="left"><position><x>20</x><y>150</y></position></member>
+          <member name="right"><sprite><bitmap from="hook"><color>cyan</color><flip>horizontal</flip></bitmap></sprite><position><x>60</x><y>150</y></position></member>
+          <member name="over"><sprite><bitmap from="hook"><flip>vertical</flip></bitmap></sprite><position><x>100</x><y>150</y></position></member>
+        </group>
+        <object name="dart" class="dart">
+          <sprite>
+            <bitmap><row>***</row></bitmap>
+          </sprite>
+          <position><x>5</x><y>99</y></position>
+          <velocity><x>speed</x><y>0</y></velocity>
+          <collisions>
+            <type>pixel</type>
+            <collision edge="horizontal"><wrap /></collision>
+            <collision class="solid"><inc who="self" variable="struck" /><trigger action="turn" /></collision>
+          </collisions>
+          <actions><action name="turn"><set who="self" variable="velocity.x">0</set></action></actions>
+          <variables><variable name="struck">0</variable></variables>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>r</button><reset object="flakes" /></input>
+        <input><button>o</button><become object="gate" sprite="open" /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="knock">
+      <note pitch="400" wave="noise">0.05</note>
+      <note pitch="A4">0.05</note>
+    </sound>
+  </sounds>
+  <pictures>
+    <bitmap name="flake">
+      <row>.*.</row>
+      <row>***</row>
+      <row>.*.</row>
+      <scale>2</scale>
+    </bitmap>
+    <bitmap name="ring" style="dusk">
+      <row>g***g</row>
+      <row>*...*</row>
+      <row>*...*</row>
+      <row>*...*</row>
+      <row>g***g</row>
+      <scale>4</scale>
+    </bitmap>
+    <bitmap name="hook">
+      <row>*...</row>
+      <row>*...</row>
+      <row>****</row>
+    </bitmap>
+  </pictures>
+</game>

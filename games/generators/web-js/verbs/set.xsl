@@ -12,8 +12,22 @@
   <xsl:template match="collision/inc | collision/dec | collision/set | action/inc | action/dec | action/set | input/inc | input/dec | input/set
       | condition/inc | condition/dec | condition/set | timer/inc | timer/dec | timer/set | inc/@variable | dec/@variable | set/@variable" mode="knows" />
 
+  <!-- who="self": the one the rule or the action is of. -->
+  <xsl:template match="inc/@who | dec/@who | set/@who" mode="knows">
+    <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
+    <xsl:choose>
+      <xsl:when test=". != 'self'"><xsl:value-of select="." /></xsl:when>
+      <xsl:when test="not(ancestor::collision or ancestor::action)">of itself, outside its own rules</xsl:when>
+      <xsl:when test="not($its/descendant-or-self::*/variables/variable[@name = current()/../@variable]) and not(contains(' x y velocity.x velocity.y ', concat(' ', ../@variable, ' ')))">of a number it does not have</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+
   <xsl:template match="inc | dec | set" mode="do">
-    <xsl:call-template name="live"><xsl:with-param name="text" select="@variable" /></xsl:call-template>
+    <xsl:param name="it" />
+    <xsl:choose>
+      <xsl:when test="@who = 'self'"><xsl:value-of select="concat($it, '.')" /><xsl:call-template name="field-name"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
+      <xsl:otherwise><xsl:call-template name="live"><xsl:with-param name="text" select="@variable" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
     <xsl:choose>
       <xsl:when test="self::inc"> += </xsl:when>
       <xsl:when test="self::dec"> -= </xsl:when>

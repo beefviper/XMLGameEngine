@@ -10,8 +10,11 @@
      - A group in a group has all it takes from the outer one: its sprite, its
        place, its columns and rows, its numbers. The rules stay with the group
        they are written in, for they are one function for all it holds.
+     - A member that changes a look of its group's has it whole, and so have the
+       others of that group.
      - A row with something of its own, in a group of rows only, is a member at
        its own place.
+     - A picture written as text says how big it comes out.
      - What a state holds is named without the state (over.message is message).
 
      What cannot be said so is left as it was, for the list of gaps. -->
@@ -19,6 +22,36 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:exsl="http://exslt.org/common"
     exclude-result-prefixes="exsl">
+
+  <!-- The sizes of the pictures first, for places are worked out from them, and
+       again of what was put together since. -->
+  <xsl:template match="/">
+    <xsl:variable name="sized"><xsl:apply-templates select="node()" mode="sized" /></xsl:variable>
+    <xsl:variable name="prepared"><xsl:apply-templates select="exsl:node-set($sized)/node()" /></xsl:variable>
+    <xsl:apply-templates select="exsl:node-set($prepared)/node()" mode="sized" />
+  </xsl:template>
+
+  <xsl:template match="@* | node()" mode="sized">
+    <xsl:copy><xsl:apply-templates select="@* | node()" mode="sized" /></xsl:copy>
+  </xsl:template>
+  <xsl:template match="objects//bitmap/width | objects//bitmap/height" mode="sized" />
+  <xsl:template match="objects//bitmap[@from or row]" mode="sized">
+    <xsl:variable name="from" select="/game/pictures/bitmap[@name = current()/@from]" />
+    <xsl:variable name="rows" select="row | $from/row[not(current()/row)]" />
+    <xsl:variable name="styles" select="/game/styles/style[@name = current()/@style or @name = $from/@style and not(current()/@style)]" />
+    <xsl:variable name="said" select="scale | $from/scale[not(current()/scale)] | $styles/scale[not(current()/scale or $from/scale)]" />
+    <xsl:variable name="scale">
+      <xsl:choose>
+        <xsl:when test="$said"><xsl:value-of select="$said" /></xsl:when>
+        <xsl:otherwise>1</xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()" mode="sized" />
+      <width><xsl:value-of select="$scale * string-length(normalize-space($rows[1]))" /></width>
+      <height><xsl:value-of select="$scale * count($rows)" /></height>
+    </xsl:copy>
+  </xsl:template>
 
   <xsl:template match="@* | node()">
     <xsl:copy><xsl:apply-templates select="@* | node()" /></xsl:copy>
@@ -47,7 +80,7 @@
         <xsl:apply-templates select="." mode="taken"><xsl:with-param name="outer" select="$outer" /></xsl:apply-templates>
         <xsl:if test="$outer/collisions and not(collisions)"><collisions /></xsl:if>
         <xsl:apply-templates select="collisions | actions | *[not(self::collisions or self::actions or self::group or self::sprite or self::position
-            or self::velocity or self::padding or self::columns or self::rows or self::variables or self::hidden)]" />
+            or self::velocity or self::padding or self::columns or self::rows or self::variables or self::hidden or self::drag or self::mass)]" />
       </group>
     </xsl:variable>
     <xsl:variable name="group" select="exsl:node-set($made)/group" />
@@ -56,7 +89,7 @@
         <group>
           <xsl:copy-of select="$group/@* | $group/collisions | $group/actions" />
           <xsl:copy-of select="$group/*[not(self::collisions or self::actions or self::sprite or self::position or self::velocity
-              or self::padding or self::columns or self::rows or self::variables or self::hidden)]" />
+              or self::padding or self::columns or self::rows or self::variables or self::hidden or self::drag or self::mass)]" />
           <xsl:apply-templates select="group" mode="whole"><xsl:with-param name="outer" select="$group" /></xsl:apply-templates>
         </group>
       </xsl:when>
@@ -67,7 +100,23 @@
   <!-- What an inner group has of its own takes the place of the outer's. -->
   <xsl:template match="group | row" mode="taken">
     <xsl:param name="outer" />
-    <xsl:copy-of select="(columns | $outer/columns[not(current()/columns)]) | (rows | $outer/rows[not(current()/rows)]) | (hidden | $outer/hidden[not(current()/hidden)])" />
+    <xsl:copy-of select="(columns | $outer/columns[not(current()/columns)]) | (rows | $outer/rows[not(current()/rows)]) | (hidden | $outer/hidden[not(current()/hidden)])
+        | (drag | $outer/drag[not(current()/drag)]) | (mass | $outer/mass[not(current()/mass)])" />
+    <xsl:call-template name="sprites"><xsl:with-param name="outer" select="$outer" /></xsl:call-template>
+    <xsl:call-template name="parts"><xsl:with-param name="own" select="position" /><xsl:with-param name="outer" select="$outer/position" /></xsl:call-template>
+    <xsl:call-template name="parts"><xsl:with-param name="own" select="velocity" /><xsl:with-param name="outer" select="$outer/velocity" /></xsl:call-template>
+    <xsl:call-template name="parts"><xsl:with-param name="own" select="padding" /><xsl:with-param name="outer" select="$outer/padding" /></xsl:call-template>
+    <xsl:if test="variables or $outer/variables">
+      <variables>
+        <xsl:copy-of select="$outer/variables/variable[not(@name = current()/variables/variable/@name)] | variables/variable" />
+      </variables>
+    </xsl:if>
+  </xsl:template>
+
+  <!-- The outer looks, each with what the inner one of that name changes, then
+       those only the inner one has. -->
+  <xsl:template name="sprites">
+    <xsl:param name="outer" />
     <xsl:variable name="own" select="." />
     <xsl:for-each select="$outer/sprite">
       <xsl:choose>
@@ -80,14 +129,6 @@
     <xsl:for-each select="sprite">
       <xsl:if test="not($outer/sprite[string(@name) = string(current()/@name)])"><xsl:copy-of select="." /></xsl:if>
     </xsl:for-each>
-    <xsl:call-template name="parts"><xsl:with-param name="own" select="position" /><xsl:with-param name="outer" select="$outer/position" /></xsl:call-template>
-    <xsl:call-template name="parts"><xsl:with-param name="own" select="velocity" /><xsl:with-param name="outer" select="$outer/velocity" /></xsl:call-template>
-    <xsl:call-template name="parts"><xsl:with-param name="own" select="padding" /><xsl:with-param name="outer" select="$outer/padding" /></xsl:call-template>
-    <xsl:if test="variables or $outer/variables">
-      <variables>
-        <xsl:copy-of select="$outer/variables/variable[not(@name = current()/variables/variable/@name)] | variables/variable" />
-      </variables>
-    </xsl:if>
   </xsl:template>
 
   <!-- <x> of one and <y> of the other -->
@@ -116,7 +157,7 @@
               <xsl:copy-of select="$shape/@*" /><xsl:copy-of select="@*" />
               <xsl:for-each select="$shape/*">
                 <xsl:variable name="words" select="self::content or self::number" />
-                <xsl:if test="not($own/*[name() = name(current())]) and not($words and $own/*[self::content or self::number])"><xsl:copy-of select="." /></xsl:if>
+                <xsl:if test="not($own/*[name() = name(current()) and string(@char) = string(current()/@char)]) and not($words and $own/*[self::content or self::number])"><xsl:copy-of select="." /></xsl:if>
               </xsl:for-each>
               <xsl:copy-of select="*" />
             </xsl:copy>
@@ -135,6 +176,19 @@
           <xsl:copy-of select="@*" />
           <xsl:copy-of select="*[not(self::row or self::rows or self::padding or self::sprite or self::position)]" />
           <xsl:call-template name="row-members"><xsl:with-param name="number" select="1" /></xsl:call-template>
+        </group>
+      </xsl:when>
+      <xsl:when test="sprite and member/sprite">
+        <xsl:variable name="outer" select="." />
+        <group>
+          <xsl:copy-of select="@* | *[not(self::sprite or self::member)]" />
+          <xsl:for-each select="member">
+            <member>
+              <xsl:copy-of select="@*" />
+              <xsl:call-template name="sprites"><xsl:with-param name="outer" select="$outer" /></xsl:call-template>
+              <xsl:copy-of select="*[not(self::sprite)]" />
+            </member>
+          </xsl:for-each>
         </group>
       </xsl:when>
       <xsl:otherwise><xsl:copy-of select="." /></xsl:otherwise>
