@@ -12,8 +12,8 @@
   a layer that drops off the lowest shelf lands on its plate. Mice run
   after the cook over the shelves and up and down the ladders: a layer
   that lands on one squashes it, one standing on a layer as it drops
-  rides it down for more points, and a pinch of flour, thrown, stuns it
-  for a while. Serve all three sandwiches and the next order is up, the mice a
+  rides it down for more points and sends it a shelf further, and a pinch
+  of flour, thrown, stuns it for a while. Serve all three sandwiches and the next order is up, the mice a
   little faster. A mouse that catches the cook costs a life; with none left
   it is game over.
 
@@ -37,6 +37,8 @@
     way, with it, and scores on landing. A hop touches nothing until it
     lands, so a layer first "tips" for a frame at rest: a mouse touching
     it then was on it; one under it is met only where the drop lands.
+    Each rider counts once on every piece (who="group"), and the layer
+    tips again on landing, a shelf further for each.
   * Off the lowest shelf a layer falls, at a speed, and <land>s on its
     plate or on a layer served before it.
 -->
@@ -317,7 +319,14 @@
               <collision object="cook" sprite="up"><trigger action="press" /></collision>
               <!-- a mouse touching a layer as it tips off its shelf was standing on it, and rides it down -->
               <collision sprite="tipping">
-                <collision class="mouse"><trigger who="other" action="ride" /></collision>
+                <collision class="mouse">
+                  <any>
+                    <condition who="other" sprite="run" />
+                    <condition who="other" sprite="dazed" />
+                  </any>
+                  <trigger who="other" action="ride" />
+                  <trigger who="group" action="ridden" />
+                </collision>
               </collision>
               <collision sprite="falling">
                 <collision class="mouse"><trigger who="other" action="squashed" /></collision>
@@ -344,6 +353,7 @@
                   <trigger who="group" action="drop" />
                 </condition>
               </action>
+              <action name="ridden"><inc who="self" variable="riders" /></action>
               <action name="knocked"><trigger who="group" action="drop" /></action>
               <action name="drop">
                 <become sprite="tipping" />
@@ -352,10 +362,13 @@
               </action>
               <action name="serve">
                 <become sprite="served" />
+                <set who="self" variable="riders">0</set>
                 <inc variable="status.score">dropworth</inc>
                 <play sound="served" />
               </action>
             </actions>
+            <!-- how many mice rode the layer down: a shelf further for each -->
+            <variables><variable name="riders">0</variable></variables>
             <timers>
               <!-- a frame at rest while it tips, for a mouse on it to be found, then the drop -->
               <timer sprite="tipping">
@@ -371,6 +384,12 @@
                     <above>tray</above>
                     <become sprite="dropping" />
                     <set who="self" variable="velocity.y">fallspeed</set>
+                  </condition>
+                  <!-- a shelf further for each mouse that rode it -->
+                  <condition who="self" variable="riders">
+                    <above>0</above>
+                    <dec who="self" variable="riders" />
+                    <become sprite="tipping" />
                   </condition>
                   <otherwise><become sprite="up" /></otherwise>
                 </condition>

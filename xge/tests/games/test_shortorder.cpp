@@ -6,8 +6,8 @@
 // Catch2 tests for games/descriptions/shortorder.xml, the stacking game:
 // layers in pieces that drop, all of a layer, once each piece is stepped on
 // (who="group"), knock the layer they land on down, squash mice, carry the
-// mice standing on them down, and land on their plates; flour that stuns a
-// mouse.
+// mice standing on them down, a shelf further for each, and land on their
+// plates; flour that stuns a mouse.
 
 #include "played.h"
 #include "play/verbs.h"
@@ -241,6 +241,7 @@ TEST_CASE("shortorder: a mouse standing on a layer as it drops rides it down, fo
 	play.put(play.cook(), 0, 6);
 	play.put(play.mouse(1), 0, 0);
 	const float mouseFrom = kTile + 6 * kTile;
+	const float layerFrom = play.layer("meat1").front()->position.y;
 	play.engine.handleKeyPressed(KeyCode::D);
 	for (int frame = 0; frame < 120 && play.showing("meat1", "up") > 0; ++frame)
 	{
@@ -262,4 +263,10 @@ TEST_CASE("shortorder: a mouse standing on a layer as it drops rides it down, fo
 	CHECK(play.mouse(1).lookName() == "away");
 	CHECK(play.status("score") == 1100);
 	CHECK(play.state() == "playing");
+
+	// One rider: the layer goes a shelf further, and stays there.
+	play.frames(60);
+	CHECK(play.showing("meat1", "up") == 4);
+	CHECK(play.layer("meat1").front()->position.y == Approx(layerFrom + 4 * kTile).margin(1.0));
+	CHECK(play.layer("meat1").front()->variable.at("riders") == 0);
 }
