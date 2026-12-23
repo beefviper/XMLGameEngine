@@ -26,7 +26,7 @@
       or key('changed-by-name', (. | ancestor::group)/@name) or key('become-by-name', (. | ancestor::group)/@name) or .//untouchable or key('by-carry', (@name | @class | ancestor::group/@class)))]" />
   <xsl:key name="by-carry" match="collision[.//carry]" use="@object | @class" />
 
-  <xsl:template match="group/columns | group/rows | row/sprite | group/padding | padding/x | padding/y | group/@many | group/@placed" mode="knows" />
+  <xsl:template match="group/columns | group/rows | group/slope | row/sprite | group/padding | padding/x | padding/y | group/@many | group/@placed" mode="knows" />
   <xsl:template match="group[columns | rows]" mode="knows">
     <xsl:choose>
       <xsl:when test="@many" />
@@ -223,6 +223,7 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
     <xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /><xsl:with-param name="corner" select="true()" /></xsl:call-template>
     <xsl:text>, </xsl:text>
     <xsl:call-template name="pair"><xsl:with-param name="part" select="'padding'" /></xsl:call-template>
+    <xsl:if test="slope and number(slope) != 0"><xsl:text>, </xsl:text><xsl:apply-templates select="slope" mode="value" /></xsl:if>
     <xsl:text>);&#10;</xsl:text>
     <xsl:variable name="speed"><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template></xsl:variable>
     <xsl:choose>
@@ -301,16 +302,17 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
   </xsl:template>
 
   <xsl:template name="arrange">
-// In rows of that many across, the first of them at `corner` and `gap` between.
+// In rows of that many across, the first of them at `corner` and `gap` between<xsl:if test="$grids/slope">, each
+// that much lower than the one before</xsl:if>.
 template &lt;typename Things&gt;
-void arrange(Things&amp; things, std::size_t across, sf::Vector2f corner, sf::Vector2f gap)
+void arrange(Things&amp; things, std::size_t across, sf::Vector2f corner, sf::Vector2f gap<xsl:if test="$grids/slope">, float slope = 0</xsl:if>)
 {
 	for (std::size_t i = 0; i &lt; things.size(); ++i)
 	{
 		const sf::Vector2f pitch = things[i].size + gap;
 		const auto column = static_cast&lt;float&gt;(i % across);
 		const auto row = static_cast&lt;float&gt;(i / across);
-		things[i].<xsl:if test="$grids-revealed | $grids-placed">start = </xsl:if><xsl:if test="$grids-revealed | $grids-placed">things[i].</xsl:if>position = corner + sf::Vector2f{ column * pitch.x, row * pitch.y };
+		things[i].<xsl:if test="$grids-revealed | $grids-placed">start = </xsl:if><xsl:if test="$grids-revealed | $grids-placed">things[i].</xsl:if>position = corner + sf::Vector2f{ column * pitch.x, row * pitch.y<xsl:if test="$grids/slope"> + column * slope</xsl:if> };
 	}
 }
 </xsl:template>

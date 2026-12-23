@@ -23,9 +23,9 @@
 
   <!-- distance= with total="lowest": of the nearest of a class. None further than that
        is also so of none at all, which the file says beside it. -->
-  <xsl:variable name="nearest-of-class" select="//condition[@distance][@total = 'lowest'][@class]" />
+  <xsl:variable name="nearest-of-class" select="//condition[@distance][@class][@total = 'lowest' or not(@total) and (below or atmost)]" />
   <xsl:template match="condition[@distance][@class]/@total[. = 'lowest']" mode="knows" priority="2" />
-  <xsl:template match="condition[@distance][@total = 'lowest'][@class]" mode="knows" priority="3">
+  <xsl:template match="condition[@distance][@class][@total = 'lowest' or not(@total) and (below or atmost)]" mode="knows" priority="3">
     <xsl:choose>
       <xsl:when test="@variable or @sprite or @object or @touching or equal or unequal">of what else is so of them</xsl:when>
       <xsl:when test="not($objects[not(ancestor::map)]/@name = @distance) or not(($kinds | $outer-groups)[not(ancestor::map)]/@class = @class)">of what is not there, or in a map</xsl:when>

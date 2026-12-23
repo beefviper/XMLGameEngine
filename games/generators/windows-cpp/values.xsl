@@ -184,7 +184,8 @@ inline float cosine(float degrees) { return std::cos(degrees * std::numbers::pi_
   <xsl:template match="self" mode="knows">
     <xsl:choose>
       <xsl:when test="ancestor::*[count(. | $picking) = count($picking)]"><xsl:if test="not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')))">a number of its own</xsl:if></xsl:when>
-      <xsl:when test="not(ancestor::inc or ancestor::dec or ancestor::set) or not(ancestor::collision or ancestor::action or ancestor::timer)">where no rule of a thing changes a number</xsl:when>
+      <xsl:when test="ancestor::variable/@update = 'live'" />
+      <xsl:when test="not(ancestor::inc or ancestor::dec or ancestor::set or ancestor::condition) or not(ancestor::collision or ancestor::action or ancestor::timer)">where no rule of a thing changes a number</xsl:when>
       <xsl:when test="not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' '))) and not(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable[@name = normalize-space(current())])">a number it has not</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -197,6 +198,23 @@ inline float cosine(float degrees) { return std::cos(degrees * std::numbers::pi_
   <xsl:template match="others" mode="knows"><xsl:if test="not(ancestor::*[@who = 'others'][count(.. | $picking) = count($picking)]) or not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')))">where nothing is done to the others</xsl:if></xsl:template>
   <xsl:template match="others" mode="operation">
     <xsl:text>other</xsl:text><xsl:call-template name="whose-part"><xsl:with-param name="part" select="normalize-space(.)" /></xsl:call-template>
+  </xsl:template>
+
+  <!-- (builder.y - tyre.y > 20 ? 1.0f : 0.0f) -->
+  <xsl:template match="compare | compare/value | compare/above | compare/below | compare/atleast | compare/atmost | compare/equal | compare/unequal" mode="knows" />
+  <xsl:template match="compare" mode="operation">
+    <xsl:param name="self" />
+    <xsl:text>(</xsl:text>
+    <xsl:for-each select="*[not(self::value)]">
+      <xsl:if test="position() &gt; 1"> &amp;&amp; </xsl:if>
+      <xsl:apply-templates select="../value" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="1" /></xsl:apply-templates>
+      <xsl:choose>
+        <xsl:when test="self::above"> &gt; </xsl:when><xsl:when test="self::below"> &lt; </xsl:when><xsl:when test="self::atleast"> &gt;= </xsl:when>
+        <xsl:when test="self::atmost"> &lt;= </xsl:when><xsl:when test="self::equal"> == </xsl:when><xsl:otherwise> != </xsl:otherwise>
+      </xsl:choose>
+      <xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="1" /></xsl:apply-templates>
+    </xsl:for-each>
+    <xsl:text> ? 1.0f : 0.0f)</xsl:text>
   </xsl:template>
 
   <!-- std::min(6, player.lives + 1), and of what is no count std::min<float> -->

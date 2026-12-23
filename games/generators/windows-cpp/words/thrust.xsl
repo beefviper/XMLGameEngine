@@ -15,7 +15,7 @@
 
   <!-- the actions that go on while a key is held -->
   <xsl:variable name="driving" select="($kinds | $outer-groups)/actions/action[thrust or turn or swing]" />
-  <xsl:variable name="held-on" select="$driving | ($kinds | $outer-groups)/actions/action[climb] | ($kinds | $outer-groups)/actions/action[play/@sound = $loops/@name]" />
+  <xsl:variable name="held-on" select="$driving | ($kinds | $outer-groups)/actions/action[climb][not(count(climb | $climbs-once) = count($climbs-once))] | ($kinds | $outer-groups)/actions/action[play/@sound = $loops/@name]" />
   <xsl:variable name="pulled" select="($kinds | $outer-groups)[pull]" />
   <xsl:variable name="drivers" select="($kinds | $outer-groups)[actions/action[count(. | $driving) = count($driving)]] | $pulled" />
   <xsl:variable name="accelerating" select="($kinds | $outer-groups | $kinds/member)[acceleration]" />

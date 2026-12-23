@@ -38,6 +38,17 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+  <!-- the looks in the order it goes by, as it starts as the first: those that go round
+       and round, the pictures, and those shown once -->
+  <xsl:template match="objects//*[self::object or self::group or self::member][not(animation[not(@name)])][animation[not(once)][preceding-sibling::sprite or preceding-sibling::animation[once]] or animation[once][following-sibling::sprite]]" mode="animated">
+    <xsl:copy>
+      <xsl:apply-templates select="@*" mode="animated" />
+      <xsl:apply-templates select="animation[not(once)]" mode="animated" />
+      <xsl:apply-templates select="sprite" mode="animated" />
+      <xsl:apply-templates select="animation[once]" mode="animated" />
+      <xsl:apply-templates select="node()[not(self::animation or self::sprite)]" mode="animated" />
+    </xsl:copy>
+  </xsl:template>
   <!-- looks an inner group changes, that are the frames of an animation around it:
        the animation, with those -->
   <xsl:template match="objects//group//*[self::group or self::member][not(animation)][sprite][sprite/@name = ancestor::group/animation[not(@name)]/frame/@sprite]/sprite" mode="animated" priority="1">

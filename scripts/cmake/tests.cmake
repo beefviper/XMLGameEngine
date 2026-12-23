@@ -380,6 +380,7 @@ set(windows_cpp_games
 	games/descriptions/robothalls
 	games/descriptions/rockfall
 	games/descriptions/sapper
+	games/descriptions/scaffold
 	games/descriptions/shortorder
 	games/descriptions/skyshield
 	games/descriptions/snake

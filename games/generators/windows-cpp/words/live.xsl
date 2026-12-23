@@ -45,7 +45,10 @@
             <xsl:when test="self::heading">.heading</xsl:when>
             <xsl:otherwise><xsl:value-of select="concat('.position.', name())" /></xsl:otherwise>
           </xsl:choose>
-          <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="ancestor::*[self::object or self::group or self::member][1]" /></xsl:apply-templates><xsl:text>;&#10;</xsl:text>
+          <xsl:text> = </xsl:text><xsl:choose>
+            <xsl:when test="self::variable"><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="string($thing)" /></xsl:apply-templates></xsl:when>
+            <xsl:otherwise><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="ancestor::*[self::object or self::group or self::member][1]" /></xsl:apply-templates></xsl:otherwise>
+          </xsl:choose><xsl:text>;&#10;</xsl:text>
         </xsl:for-each>
         <xsl:if test="$loop != ''">&#9;&#9;}&#10;</xsl:if>
       </xsl:for-each>

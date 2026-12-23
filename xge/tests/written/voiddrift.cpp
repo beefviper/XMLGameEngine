@@ -60,6 +60,7 @@ TEST_CASE("the ship turns, is pushed the way it points with its flame out, and c
 	Game game;
 	begin(game);
 	quiet(game);
+	play(game, 1);
 	CHECK(game.ship.look == Ship::Look::Coasting);
 	game.key(Key::W, true);
 	play(game, 10);

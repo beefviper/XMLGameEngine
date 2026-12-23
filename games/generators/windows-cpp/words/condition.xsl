@@ -104,7 +104,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
         <xsl:when test="equal"> == </xsl:when>
         <xsl:otherwise> != </xsl:otherwise>
       </xsl:choose>
-      <xsl:if test="$number"><xsl:apply-templates select="$number" mode="value" /></xsl:if>
+      <xsl:if test="$number"><xsl:apply-templates select="$number" mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates></xsl:if>
     </xsl:variable>
     <xsl:choose>
       <xsl:when test="@on"><xsl:for-each select="(ancestor::state | ancestor::scenes)[last()]"><xsl:call-template name="new-name" /></xsl:for-each></xsl:when>

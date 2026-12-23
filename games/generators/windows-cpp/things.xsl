@@ -41,8 +41,8 @@
   <!-- A variable starts as its number, or is drawn as its object starts. -->
   <xsl:template match="object/variables/variable | group/variables/variable" mode="knows">
     <xsl:choose>
-      <xsl:when test="ancestor::group and .//random">a group's variable drawn at &lt;random&gt;</xsl:when>
-      <xsl:when test="descendant-or-self::*[not(*)][string(number(.)) = 'NaN' and contains(., '.')]">a variable that starts as another object's</xsl:when>
+      <xsl:when test="ancestor::group[not(@copies)] and .//random">a group's variable drawn at &lt;random&gt;</xsl:when>
+      <xsl:when test="not(@update = 'live') and descendant-or-self::*[not(*)][string(number(.)) = 'NaN' and contains(., '.')]">a variable that starts as another object's</xsl:when>
     </xsl:choose>
   </xsl:template>
 
@@ -87,7 +87,7 @@
         <xsl:call-template name="member-name" />
         <xsl:text> = </xsl:text>
         <xsl:choose>
-          <xsl:when test=".//random or .//people or descendant-or-self::*[not(*)][key('scene-number', normalize-space(.))] or $numbers[@name = current()/@name][2]">0</xsl:when>
+          <xsl:when test=".//random or .//people or descendant-or-self::*[not(*)][key('scene-number', normalize-space(.))] or $numbers[@name = current()/@name][2] or @update = 'live' and (.//self or descendant-or-self::*[not(*)][contains(., '.') and string(number(.)) = 'NaN'])">0</xsl:when>
           <xsl:otherwise><xsl:apply-templates select="." mode="value" /></xsl:otherwise>
         </xsl:choose>
         <xsl:text>;&#10;</xsl:text>
