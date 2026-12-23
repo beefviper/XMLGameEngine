@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- copies.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- A piece that is only ever made while the game runs, by a <spawn> or a <fire>:
+     a group of its copies, as many as there may be (copies="10", its <most>, or
+     copies="any"). It goes last among the things of the state it is made in, for a
+     copy is drawn over what was there before it, and is a scene's (in="scenes")
+     when what makes it is. One made only by another such piece goes where that
+     one goes. What cannot be said so is left, for the list of gaps.
+
+     Mode "copied" is done after the scenes are laid together (prepare.xsl). -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:template match="@* | node()" mode="copied">
+    <xsl:copy><xsl:apply-templates select="@* | node()" mode="copied" /></xsl:copy>
+  </xsl:template>
+
+  <xsl:template match="/game/objects" mode="copied">
+    <xsl:variable name="left">
+      <xsl:for-each select="*">
+        <xsl:variable name="home"><xsl:apply-templates select="." mode="home" /></xsl:variable>
+        <xsl:if test="$home = ''"><xsl:value-of select="concat(' ', @name, ' ')" /></xsl:if>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:if test="$left != ''"><objects><xsl:copy-of select="*[contains($left, concat(' ', @name, ' '))]" /></objects></xsl:if>
+  </xsl:template>
+
+  <xsl:template match="state[objects]/objects | state[not(objects)]" mode="copied">
+    <xsl:variable name="state" select="ancestor-or-self::state" />
+    <xsl:variable name="copies">
+      <xsl:for-each select="/game/objects/*">
+        <xsl:variable name="home"><xsl:apply-templates select="." mode="home" /></xsl:variable>
+        <xsl:if test="starts-with($home, concat(generate-id($state), ' '))">
+          <xsl:apply-templates select="." mode="copies"><xsl:with-param name="in" select="substring-after($home, ' ')" /></xsl:apply-templates>
+        </xsl:if>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:copy>
+      <xsl:apply-templates select="@*" mode="copied" />
+      <xsl:if test="self::objects"><xsl:apply-templates select="*" mode="copied" /></xsl:if>
+      <xsl:choose>
+        <xsl:when test="self::objects"><xsl:copy-of select="$copies" /></xsl:when>
+        <xsl:when test="string($copies) != ''"><objects><xsl:copy-of select="$copies" /></objects></xsl:when>
+      </xsl:choose>
+      <xsl:if test="self::state"><xsl:apply-templates select="*" mode="copied" /></xsl:if>
+    </xsl:copy>
+  </xsl:template>
+
+  <xsl:template match="object" mode="copies">
+    <xsl:param name="in" />
+    <group>
+      <xsl:copy-of select="@*" />
+      <xsl:attribute name="copies">
+        <xsl:choose>
+          <xsl:when test="most"><xsl:value-of select="normalize-space(most)" /></xsl:when>
+          <xsl:otherwise>any</xsl:otherwise>
+        </xsl:choose>
+      </xsl:attribute>
+      <xsl:if test="$in != ''"><xsl:attribute name="in"><xsl:value-of select="$in" /></xsl:attribute></xsl:if>
+      <xsl:copy-of select="*[not(self::most)]" />
+    </group>
+  </xsl:template>
+
+  <!-- The state a piece's copies are in, and "scenes" when they are a scene's;
+       nothing for a group, or one made in more states than one. -->
+  <xsl:template match="*" mode="home" />
+  <xsl:template match="object[not(most/*)]" mode="home">
+    <xsl:param name="asked" select="' '" />
+    <xsl:variable name="makers" select="(//spawn | //fire)[@object = current()/@name]" />
+    <xsl:variable name="states" select="$makers/ancestor::state" />
+    <xsl:choose>
+      <xsl:when test="count($states) = 1">
+        <xsl:value-of select="concat(generate-id($states), ' ')" />
+        <xsl:if test="$makers/ancestor::scene or $makers/ancestor::objects/*[@in]/descendant-or-self::*[count(. | $makers) = count($makers)]">scenes</xsl:if>
+      </xsl:when>
+      <xsl:when test="not($states) and not(contains($asked, concat(' ', @name, ' ')))">
+        <xsl:apply-templates select="($makers/ancestor::object[parent::objects/parent::game][@name != current()/@name])[1]" mode="home"><xsl:with-param name="asked" select="concat($asked, @name, ' ')" /></xsl:apply-templates>
+      </xsl:when>
+    </xsl:choose>
+  </xsl:template>
+</xsl:stylesheet>

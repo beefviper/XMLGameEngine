@@ -56,7 +56,9 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="seats" />
     <xsl:call-template name="keys" />
     <xsl:call-template name="states" />
+    <xsl:call-template name="timers" />
     <xsl:if test="$moving"><xsl:call-template name="moving" /></xsl:if>
+    <xsl:call-template name="gathering" />
     <xsl:call-template name="dragging" />
     <xsl:call-template name="demo" />
     <xsl:text>
@@ -74,7 +76,9 @@ function </xsl:text>
     <xsl:text>(seconds) {
 </xsl:text>
     <xsl:if test="$computers"><xsl:text>  computerPlays();&#10;</xsl:text></xsl:if>
-    <xsl:if test="$states/timers"><xsl:text>  countTimers(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$copied"><xsl:text>  gather();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$ticking"><xsl:text>  passTime(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$states/timers"><xsl:text>  countTimers(current(), seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$goes"><xsl:text>  stepAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:choose>
       <xsl:when test="$dragged"><xsl:text>  // half the slowing before the move and half after, so that a thing rolls as far
@@ -139,7 +143,7 @@ function play(now) {
   <xsl:variable name="shapes" select="//objects//rectangle | //objects//circle" />
   <xsl:variable name="circles" select="//objects//circle" />
   <!-- the groups of a map are lists that grow and shrink, so a state lists the lists -->
-  <xsl:variable name="flat"><xsl:if test="$maps">.flat()</xsl:if></xsl:variable>
+  <xsl:variable name="flat"><xsl:if test="$maps or $copied">.flat()</xsl:if></xsl:variable>
 
   <xsl:template name="drawing">
     <xsl:text>&#10;function draw() {&#10;</xsl:text>
@@ -181,7 +185,7 @@ function drawThing(thing) {
           <xsl:variable name="fields">
             <xsl:if test="$shapes">, color</xsl:if>
             <xsl:if test="$circles">, round</xsl:if>
-            <xsl:if test="$bitmaps">, picture</xsl:if>
+            <xsl:if test="$bitmaps and not($animations)">, picture</xsl:if>
             <xsl:if test="$texts">, words, style</xsl:if>
           </xsl:variable>
           <xsl:value-of select="substring($fields, 3)" />
@@ -191,6 +195,7 @@ function drawThing(thing) {
             <xsl:otherwise>thing</xsl:otherwise>
           </xsl:choose>
           <xsl:text>;&#10;</xsl:text>
+          <xsl:if test="$animations"><xsl:text>  const picture = pictureOf(thing);&#10;</xsl:text></xsl:if>
         </xsl:if>
         <xsl:choose>
           <xsl:when test="$texts and not($shapes or $bitmaps)"><xsl:text>  write(thing, words(), style);&#10;</xsl:text></xsl:when>

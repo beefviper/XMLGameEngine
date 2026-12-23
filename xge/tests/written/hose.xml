@@ -1,0 +1,114 @@
+<!-- hose.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!--
+  Hose: the words of Embers put together another way, with no scenes. A hose
+  shoots drops up from its top, three at a time at most; a bee hovers and lets
+  a seed go from its middle every second; a drop that hits a seed leaves a puff
+  that flickers and is gone after half a second. A cloud comes by, from where
+  and as fast as the state that sends it says.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+  <window name="Hose">
+    <width>400</width>
+    <height>300</height>
+  </window>
+  <variables>
+    <variable name="step">240</variable>
+  </variables>
+  <objects>
+    <object name="drop" class="drop">
+      <sprite><rectangle><width>4</width><height>10</height><color>cyan</color></rectangle></sprite>
+      <velocity><y>-300</y></velocity>
+      <most>3</most>
+      <collisions>
+        <collision edge="top"><despawn /></collision>
+        <collision class="seed">
+          <despawn />
+          <spawn object="puff" />
+          <inc variable="hose.hits" />
+        </collision>
+      </collisions>
+    </object>
+    <object name="seed" class="seed">
+      <sprite><rectangle><width>8</width><height>8</height><color>gold</color></rectangle></sprite>
+      <velocity><y>60</y></velocity>
+      <collisions>
+        <collision class="drop"><despawn /></collision>
+        <collision edge="bottom"><despawn object="seed" /></collision>
+      </collisions>
+    </object>
+    <object name="puff">
+      <sprite name="wide"><bitmap from="wide" /></sprite>
+      <sprite name="narrow"><bitmap from="narrow" /></sprite>
+      <animation>
+        <seconds>0.1</seconds>
+        <frame sprite="wide" />
+        <frame sprite="narrow" />
+      </animation>
+      <timers>
+        <timer><after>0.5</after><despawn /></timer>
+      </timers>
+    </object>
+    <object name="cloud">
+      <sprite><rectangle><width>60</width><height>20</height><color>grey</color></rectangle></sprite>
+      <velocity><x>10</x></velocity>
+      <most>1</most>
+    </object>
+  </objects>
+  <states>
+    <state name="watering">
+      <objects>
+        <object name="bee">
+          <sprite><rectangle><width>20</width><height>12</height><color>yellow</color></rectangle></sprite>
+          <position><x>100</x><y>40</y></position>
+          <velocity><x>50</x></velocity>
+          <collisions>
+            <collision edge="horizontal"><bounce /></collision>
+          </collisions>
+          <timers>
+            <timer><every>1</every><spawn object="seed" /></timer>
+            <timer><every>2.5</every><reverse /></timer>
+          </timers>
+        </object>
+        <object name="hose">
+          <sprite><rectangle><width>16</width><height>30</height><color>green</color></rectangle></sprite>
+          <position><x><centered /></x><y>260</y></position>
+          <collisions>
+            <collision edge="horizontal"><stick /></collision>
+          </collisions>
+          <actions>
+            <action name="left"><move direction="left">step</move></action>
+            <action name="right"><move direction="right">step</move></action>
+            <action name="squirt"><fire object="drop" /><play sound="squirt" /></action>
+          </actions>
+          <variables>
+            <variable name="hits">0</variable>
+          </variables>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>left</button><trigger object="hose" action="left" /></input>
+        <input><button>right</button><trigger object="hose" action="right" /></input>
+        <input><button>space</button><trigger object="hose" action="squirt" /></input>
+        <input><button>r</button><reset /></input>
+      </inputs>
+      <timers>
+        <timer>
+          <every>3</every>
+          <spawn object="cloud"><position><x>-60</x><y><centered /></y></position><velocity><x><random><min>20</min><max>90</max></random></x></velocity></spawn>
+        </timer>
+      </timers>
+    </state>
+  </states>
+  <sounds>
+    <sound name="squirt" wave="noise"><note pitch="3000" to="5000">0.05</note></sound>
+  </sounds>
+  <pictures>
+    <bitmap name="wide"><row>*.*</row><row>.*.</row><row>*.*</row><scale>4</scale><color>cyan</color></bitmap>
+    <bitmap name="narrow"><row>...</row><row>.*.</row><row>...</row><scale>4</scale><color>white</color></bitmap>
+  </pictures>
+</game>

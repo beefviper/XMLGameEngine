@@ -13,13 +13,11 @@
 
   <xsl:template match="game/states | states/state | state/@name | states/objects" mode="knows" />
   <xsl:template match="state/shows | shows/show | show/@object | show/@state" mode="knows" />
-  <xsl:template match="state/timers | state/timers/timer | state/timers/timer/after | state/timers/timer/every | state/timers/timer/@name" mode="knows" />
-  <xsl:template match="timer/every[number(.) &lt;= 0]" mode="knows" priority="2">of no time</xsl:template>
   <xsl:template match="game/keeps | keeps/keep | keep/@object" mode="knows" />
   <xsl:template match="keep[not(@object = //objects/object/@name)]" mode="knows" priority="2">of a group</xsl:template>
 
   <xsl:variable name="states" select="/game/states/state" />
-  <xsl:variable name="staged" select="boolean($states[2] or $states/timers or $states/conditions or $states/scenes or $playing or //input//reset or /game/keeps)" />
+  <xsl:variable name="staged" select="boolean($states[2] or $states/timers or $states/conditions or $states/scenes or $playing or //objects/group/@copies or //input//reset or /game/keeps)" />
   <xsl:variable name="starts-over" select="boolean(//input//reset[not(@*)] or //condition//reset[not(@*)][ancestor::conditions] or //timers//demo)" />
   <xsl:variable name="kept" select="$objects[@name = /game/keeps/keep/@object]" />
 
@@ -40,19 +38,19 @@
     <xsl:param name="after" />
     <xsl:variable name="moves" select="$there[count(. | $moving) = count($moving)]" />
     <xsl:variable name="touching" select="$moves[collisions]" />
-    <xsl:value-of select="concat($before, 'things', $between, '[')" /><xsl:call-template name="listed"><xsl:with-param name="things" select="$there" /><xsl:with-param name="as-lists" select="boolean($maps)" /></xsl:call-template><xsl:value-of select="concat(']', $after)" />
-    <xsl:if test="$moving and (count($moves) != count($there) or $maps and $there[self::group])">
-      <xsl:value-of select="concat($before, 'moving', $between, '[')" /><xsl:call-template name="listed"><xsl:with-param name="things" select="$moves" /></xsl:call-template><xsl:value-of select="concat(']', $after)" />
+    <xsl:value-of select="concat($before, 'things', $between, '[')" /><xsl:call-template name="listed"><xsl:with-param name="things" select="$there" /><xsl:with-param name="as-lists" select="boolean($maps or $copied)" /></xsl:call-template><xsl:value-of select="concat(']', $after)" />
+    <xsl:if test="$moving and (count($moves) != count($there) or $maps and $there[self::group] and not($copied))">
+      <xsl:value-of select="concat($before, 'moving', $between, '[')" /><xsl:call-template name="listed"><xsl:with-param name="things" select="$moves" /><xsl:with-param name="as-lists" select="boolean($copied)" /></xsl:call-template><xsl:value-of select="concat(']', $after)" />
     </xsl:if>
     <xsl:if test="$touches and count($touching) != count($moves)">
-      <xsl:value-of select="concat($before, 'solid', $between, '[')" /><xsl:call-template name="listed"><xsl:with-param name="things" select="$touching" /></xsl:call-template><xsl:value-of select="concat(']', $after)" />
+      <xsl:value-of select="concat($before, 'solid', $between, '[')" /><xsl:call-template name="listed"><xsl:with-param name="things" select="$touching" /><xsl:with-param name="as-lists" select="boolean($copied)" /></xsl:call-template><xsl:value-of select="concat(']', $after)" />
     </xsl:if>
   </xsl:template>
 
   <xsl:template match="state" mode="record">
     <xsl:text>  </xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>: {&#10;</xsl:text>
     <xsl:call-template name="lists">
-      <xsl:with-param name="there" select="$kinds[ancestor::state[1][generate-id() = generate-id(current())] or ancestor-or-self::*[self::object or self::group]/@name = current()/shows/show/@object][sprite or member/sprite]" />
+      <xsl:with-param name="there" select="$kinds[ancestor::state[1][generate-id() = generate-id(current())] or ancestor-or-self::*[self::object or self::group]/@name = current()/shows/show/@object][sprite or member/sprite or timers]" />
       <xsl:with-param name="before" select="'    '" /><xsl:with-param name="between" select="': '" /><xsl:with-param name="after" select="',&#10;'" />
     </xsl:call-template>
     <xsl:if test="shows/show/@state">
@@ -76,17 +74,7 @@
     <xsl:if test="scenes/scene/conditions and not(conditions/condition)"><xsl:value-of select="concat('    conditions: () =&gt; ', $scene-one, '.conditions', substring('?.', 1, 2 * boolean(scenes/scene[not(conditions)])), '(),&#10;')" /></xsl:if>
     <xsl:if test="conditions/condition"><xsl:text>    conditions: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'conditions'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:if test="count(computer | $playing) = count($playing) and computer"><xsl:text>    computer: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'computer'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
-    <xsl:if test="timers/timer">
-      <xsl:text>    timers: [&#10;</xsl:text>
-      <xsl:for-each select="timers/timer">
-        <xsl:value-of select="concat('      { ', name(after | every), ': () => ')" />
-        <xsl:apply-templates select="after | every" mode="value" />
-        <xsl:text>, run() { </xsl:text>
-        <xsl:for-each select="*[not(self::after or self::every)]"><xsl:apply-templates select="." mode="do" /><xsl:text> </xsl:text></xsl:for-each>
-        <xsl:text>} },&#10;</xsl:text>
-      </xsl:for-each>
-      <xsl:text>    ],&#10;</xsl:text>
-    </xsl:if>
+    <xsl:apply-templates select="timers[timer]" mode="record"><xsl:with-param name="indent" select="'    '" /></xsl:apply-templates>
     <xsl:text>  },&#10;</xsl:text>
   </xsl:template>
 
@@ -132,26 +120,6 @@ function change(next) {
         </xsl:choose>
       </xsl:if>
       <xsl:apply-templates select="(//push)[1] | (//pop[not(@state)])[1] | (//pop[@state])[1]" mode="state-verb" />
-      <xsl:if test="$states/timers">
-        <xsl:text>
-function startTimers(state) {
-  for (const timer of state.timers ?? []) timer.left = (timer.after ?? timer.every)();
-}
-
-// Those due run, one that comes `every` so long as often as it is due.
-function countTimers(seconds) {
-  for (const timer of current().timers ?? []) {
-    timer.left -= seconds;
-    while (timer.left &lt; 1e-4) {
-      const over = timer.left;
-      timer.left = Infinity;
-      timer.run();
-      if (timer.every &amp;&amp; timer.left === Infinity) timer.left = over + timer.every();
-    }
-  }
-}
-</xsl:text>
-      </xsl:if>
       <xsl:if test="$starts-over">
         <xsl:text>&#10;// Everything as it started</xsl:text><xsl:if test="$kept"> but what is kept</xsl:if><xsl:text>, from the first state.&#10;function newGame() {&#10;</xsl:text>
         <xsl:if test="$kept">
@@ -160,6 +128,7 @@ function countTimers(seconds) {
         <xsl:for-each select="($begun | $renewed-whole)[count(. | $scene-things) != count($scene-things)]">
           <xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin-name" /><xsl:text>();&#10;</xsl:text>
         </xsl:for-each>
+        <xsl:for-each select="$copied[not(@in)]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin" /></xsl:for-each>
         <xsl:for-each select="$maps[not(@in)]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin" /></xsl:for-each>
         <xsl:call-template name="first-scene"><xsl:with-param name="indent" select="'  '" /></xsl:call-template>
         <xsl:text>  change([</xsl:text><xsl:apply-templates select="$states[1]" mode="called" /><xsl:text>]);&#10;</xsl:text>

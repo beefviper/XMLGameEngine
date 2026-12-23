@@ -40,7 +40,7 @@
   </xsl:template>
 
   <!-- <self>worth</self>: of the thing whose rule or action it is in -->
-  <xsl:template match="collision/*//self | action/*//self" mode="knows">
+  <xsl:template match="collision/*//self | action/*//self | object/timers//self | group/timers//self" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
     <xsl:if test="not($its/descendant-or-self::*/variables/variable[@name = normalize-space(current())])">of a number it does not have</xsl:if>
   </xsl:template>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- copies.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- What is made while the game runs (../words/copies.xsl): a list, empty at first,
+     and a function that makes one more in it (makeEmber), or none when there are
+     as many as there may be. So what moves and what can meet is not the same all
+     game: it is listed again when something has come or gone. -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:template match="objects/group/@copies" mode="knows">
+    <xsl:if test="$written/*[@name = concat(current()/../@name, 's')]">of a name that something else has</xsl:if>
+  </xsl:template>
+
+  <xsl:variable name="copied" select="$kinds[@copies]" />
+
+  <!-- shots, bosses -->
+  <xsl:template match="group[@copies]" mode="called">
+    <xsl:variable name="end" select="substring(@name, string-length(@name))" />
+    <xsl:variable name="last-two" select="substring(@name, string-length(@name) - 1)" />
+    <xsl:call-template name="object-name">
+      <xsl:with-param name="words"><xsl:value-of select="@name" /><xsl:if test="contains('sxz', $end) or $last-two = 'ch' or $last-two = 'sh'">e</xsl:if>s</xsl:with-param>
+    </xsl:call-template>
+  </xsl:template>
+  <xsl:template match="group[@copies]" mode="one" priority="2"><xsl:call-template name="object-name"><xsl:with-param name="words" select="@name" /></xsl:call-template></xsl:template>
+
+  <xsl:template match="group[@copies]" mode="maker">
+    <xsl:variable name="list"><xsl:apply-templates select="." mode="called" /></xsl:variable>
+    <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+    <xsl:value-of select="concat('&#10;const ', $list, ' = [];&#10;function ')" />
+    <xsl:apply-templates select="." mode="maker-name" />
+    <xsl:text>() {&#10;</xsl:text>
+    <xsl:if test="@copies != 'any'"><xsl:value-of select="concat('  if (', $list, '.length &gt;= ', @copies, ') return undefined;&#10;')" /></xsl:if>
+    <xsl:value-of select="concat('  const ', $one, ' = {&#10;')" />
+    <xsl:if test="//collision[not(@edge)][@object = current()/@name or @class = current()/@class]"><xsl:value-of select="concat(&quot;    kind: '&quot;, $one, &quot;',&#10;&quot;)" /></xsl:if>
+    <xsl:apply-templates select="." mode="fields"><xsl:with-param name="indent" select="'    '" /></xsl:apply-templates>
+    <xsl:value-of select="concat('  };&#10;  ', $list, '.push(', $one, ');&#10;  changed = true;&#10;  return ', $one, ';&#10;}&#10;')" />
+  </xsl:template>
+
+  <!-- Whether there are none of them as the game, or a scene, starts. -->
+  <xsl:template match="group[@copies]" mode="begin"><xsl:text>despawnAll(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>);&#10;</xsl:text></xsl:template>
+
+  <xsl:template name="gathering">
+    <xsl:if test="$copied">
+      <xsl:text>
+// What moves in a state and every two of it that can meet, listed again when
+// something has come or gone. What comes in a frame moves from the next one on.
+let changed = true;
+
+function gather() {
+  if (!changed) return;
+  changed = false;
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$staged">
+          <xsl:text>  for (const state of Object.values(states)) {
+    state.movers = (</xsl:text><xsl:if test="$some-still">state.moving ?? </xsl:if><xsl:text>state.things).flat();
+    state.pairs = pairsOf(</xsl:text>
+          <xsl:choose>
+            <xsl:when test="$some-apart">state.solid?.flat() ?? state.movers</xsl:when>
+            <xsl:otherwise>state.movers</xsl:otherwise>
+          </xsl:choose>
+          <xsl:text>);
+  }
+</xsl:text>
+        </xsl:when>
+      </xsl:choose>
+      <xsl:text>}
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+</xsl:stylesheet>

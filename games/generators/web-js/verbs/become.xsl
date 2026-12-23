@@ -10,7 +10,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="input/become[@object] | condition/become[@object] | timer/become[@object] | collision/become | action/become | action//condition/become | become/@object | become/@sprite" mode="knows" />
+  <xsl:template match="input/become[@object] | condition/become[@object] | timer/become[@object] | collision/become | action/become | action//condition/become | become/@object | become/@sprite | become/@from" mode="knows" />
 
   <xsl:template match="become" mode="do">
     <xsl:param name="it" />
@@ -26,6 +26,8 @@
     <xsl:if test="$named/self::group">
       <xsl:value-of select="concat('for (const ', $one, ' of ')" /><xsl:apply-templates select="$named" mode="called" /><xsl:text>) </xsl:text>
     </xsl:if>
+    <!-- only one that shows that look -->
+    <xsl:if test="@from"><xsl:value-of select="concat('if (', $who, &quot;.look === '&quot;, @from, &quot;') &quot;)" /></xsl:if>
     <xsl:call-template name="show-look"><xsl:with-param name="it" select="$who" /><xsl:with-param name="look" select="@sprite" /></xsl:call-template>
   </xsl:template>
 
@@ -33,13 +35,13 @@
     <xsl:param name="it" />
     <xsl:param name="look" />
     <xsl:choose>
-      <xsl:when test="$resized"><xsl:value-of select="concat('become(', $it, &quot;, '&quot;, $look, &quot;');&quot;)" /></xsl:when>
+      <xsl:when test="$resized or $animations"><xsl:value-of select="concat('become(', $it, &quot;, '&quot;, $look, &quot;');&quot;)" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat($it, &quot;.look = '&quot;, $look, &quot;';&quot;)" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 
   <xsl:template match="become" mode="function-of">
-    <xsl:if test="$resized">
+    <xsl:if test="$resized or $animations">
       <xsl:text>
 // Another of its looks, and as big as that is.
 function become(thing, look) {
@@ -47,7 +49,9 @@ function become(thing, look) {
   const { width, height } = thing.looks[look];
   thing.width = width ?? thing.width;
   thing.height = height ?? thing.height;
-}
+</xsl:text>
+      <xsl:if test="$animations"><xsl:text>  thing.shown = 0;&#10;</xsl:text></xsl:if>
+      <xsl:text>}
 </xsl:text>
     </xsl:if>
   </xsl:template>
