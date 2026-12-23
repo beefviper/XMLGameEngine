@@ -120,14 +120,20 @@
   <xsl:template match="text" mode="words">
     <xsl:variable name="mark">
       <xsl:choose>
-        <xsl:when test="number">`</xsl:when>
+        <xsl:when test="choose and count(content | number | choose) = 1" />
+        <xsl:when test="number or choose">`</xsl:when>
         <xsl:otherwise>'</xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
     <xsl:value-of select="$mark" />
-    <xsl:for-each select="content | number">
+    <xsl:for-each select="content | number | choose">
       <xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if>
       <xsl:choose>
+        <xsl:when test="self::choose">
+          <xsl:if test="$mark != ''">${</xsl:if><xsl:text>oneOf([</xsl:text>
+          <xsl:for-each select="word"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:text>'</xsl:text><xsl:call-template name="quoted"><xsl:with-param name="text" select="normalize-space(.)" /><xsl:with-param name="marks" select="concat('\', &quot;'&quot;)" /></xsl:call-template><xsl:text>'</xsl:text></xsl:for-each>
+          <xsl:text>], </xsl:text><xsl:apply-templates select="by" mode="value" /><xsl:text>)</xsl:text><xsl:if test="$mark != ''">}</xsl:if>
+        </xsl:when>
         <xsl:when test="self::number"><xsl:text>${</xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>}</xsl:text></xsl:when>
         <xsl:otherwise>
           <xsl:variable name="first" select="substring(normalize-space(.), 1, 1)" />
@@ -141,6 +147,8 @@
     </xsl:for-each>
     <xsl:value-of select="$mark" />
   </xsl:template>
+
+  <xsl:template match="text/choose | choose/by | choose/word" mode="knows" />
 
   <!-- A text without the spaces at its end. -->
   <xsl:template name="without-end">
@@ -180,6 +188,14 @@
   </xsl:template>
 
   <xsl:template name="writing">
+    <xsl:if test="$texts/choose">
+      <xsl:text>
+// One of some words, the first for 0 and the last for any more than there are.
+function oneOf(words, number) {
+  return words[Math.max(0, Math.min(words.length - 1, Math.trunc(number)))];
+}
+</xsl:text>
+    </xsl:if>
     <xsl:if test="$texts">
       <xsl:text>
 // Words, from the top left of their letters. Their size is the letters' own</xsl:text>

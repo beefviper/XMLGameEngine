@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- carry.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!-- <carry />: a thing takes what it touches along with it, one at a time, until it
+     drops it or either starts again. What is carried goes as fast as its carrier in
+     the frame's move (ride.xsl), then is put where it is held. -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:variable name="carriers" select="$movable[ancestor-or-self::*/collisions//carry]" />
+  <xsl:template match="collision[not(@edge)]/carry" mode="knows">
+    <xsl:choose>
+      <xsl:when test="$by-drawing or $round">where something round, or drawn, is touched</xsl:when>
+      <xsl:when test="$carriers/heading">by what is turned</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="action/drop | timer/drop | collision/drop" mode="knows">
+    <xsl:if test="not(count(ancestor::*[self::object or self::group][1]/descendant-or-self::* | $carriers) &lt; count(ancestor::*[self::object or self::group][1]/descendant-or-self::*) + count($carriers))">of what carries nothing</xsl:if>
+  </xsl:template>
+  <xsl:variable name="drops" select="//drop" />
+
+  <xsl:template match="carry" mode="do"><xsl:param name="it" /><xsl:value-of select="concat('carry(', $it, ', other);')" /></xsl:template>
+  <xsl:template match="drop" mode="do"><xsl:param name="it" /><xsl:value-of select="concat('letDrop(', $it, ');')" /></xsl:template>
+
+  <xsl:template name="carrier-list">
+    <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$carriers" /></xsl:call-template>
+  </xsl:template>
+
+  <xsl:template match="carry" mode="function-of">
+    <xsl:text>
+// A thing takes another along, from whatever had it</xsl:text><xsl:if test="$drops">, but not one it has just put
+// down and still touches</xsl:if><xsl:text>.
+function carry(thing, other) {
+  if (thing.carried === other</xsl:text><xsl:if test="$drops"> || thing.dropped === other</xsl:if><xsl:text>) return;
+  putDown(other);
+  thing.carried = other;
+  thing.held = { x: other.x - thing.x, y: other.y - thing.y };
+}
+
+// Nothing carries it any more.
+function putDown(thing) {
+  for (const carrier of </xsl:text><xsl:call-template name="carrier-list" /><xsl:text>) {
+    if (carrier.carried === thing) carrier.carried = undefined;
+  }
+}
+</xsl:text>
+  </xsl:template>
+  <xsl:template match="drop" mode="function-of">
+    <xsl:text>
+function letDrop(thing) {
+  if (!thing.carried) return;
+  thing.dropped = thing.carried;
+  thing.carried = undefined;
+}
+</xsl:text>
+  </xsl:template>
+
+  <!-- As a thing starts again it carries nothing, and nothing carries it. -->
+  <xsl:template match="object | member | group" mode="carry-back">
+    <xsl:param name="it" />
+    <xsl:param name="indent" select="'  '" />
+    <xsl:if test="$carriers">
+      <xsl:variable name="kind" select="self::object | self::group | self::member/parent::group" />
+      <xsl:variable name="names" select="$kind/ancestor-or-self::*[self::object or self::group]/@name | self::member/@name" />
+      <xsl:variable name="class" select="$kind/ancestor-or-self::*[@class][1]/@class" />
+      <xsl:if test="count($kind | $carriers) = count($carriers)"><xsl:value-of select="concat($indent, $it, '.carried = undefined;&#10;')" /></xsl:if>
+      <xsl:if test="$carriers/ancestor-or-self::*/collisions//carry/ancestor::collision[@class = $class or @object = $names]"><xsl:value-of select="concat($indent, 'putDown(', $it, ');&#10;')" /></xsl:if>
+    </xsl:if>
+  </xsl:template>
+
+  <xsl:template name="carrying">
+    <xsl:if test="$carriers">
+      <xsl:text>
+// What is carried goes as its carrier does this frame.
+function takeAlong() {
+  for (const thing of </xsl:text><xsl:call-template name="carrier-list" /><xsl:text>) {
+    const { carried } = thing;
+    if (carried) carried.riding = { velocityX: thing.velocityX - carried.velocityX, velocityY: thing.velocityY - carried.velocityY };
+  }
+}
+
+// After the move it is where it is held, wherever its carrier was stopped</xsl:text><xsl:if test="$drops">. What was
+// put down can be taken again once its carrier is off it</xsl:if><xsl:text>.
+function holdAll() {
+  for (const thing of </xsl:text><xsl:call-template name="carrier-list" /><xsl:text>) {
+    const { carried, held</xsl:text><xsl:if test="$drops">, dropped</xsl:if><xsl:text> } = thing;
+    if (carried) {
+      carried.x = thing.x + held.x;
+      carried.y = thing.y + held.y;
+    }
+</xsl:text>
+      <xsl:if test="$drops"><xsl:text>    if (dropped &amp;&amp; !(dropped.x &lt; thing.x + thing.width &amp;&amp; thing.x &lt; dropped.x + dropped.width
+      &amp;&amp; dropped.y &lt; thing.y + thing.height &amp;&amp; thing.y &lt; dropped.y + dropped.height)) thing.dropped = undefined;
+</xsl:text></xsl:if>
+      <xsl:text>  }
+}
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+</xsl:stylesheet>

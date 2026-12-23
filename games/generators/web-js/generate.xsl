@@ -53,6 +53,7 @@
   <xsl:include href="verbs/aim.xsl" />
   <xsl:include href="verbs/become.xsl" />
   <xsl:include href="verbs/bounce.xsl" />
+  <xsl:include href="verbs/carry.xsl" />
   <xsl:include href="verbs/chase.xsl" />
   <xsl:include href="verbs/count.xsl" />
   <xsl:include href="verbs/deflect.xsl" />
@@ -76,6 +77,7 @@
   <xsl:include href="verbs/shove.xsl" />
   <xsl:include href="verbs/spawn.xsl" />
   <xsl:include href="verbs/stick.xsl" />
+  <xsl:include href="verbs/stop.xsl" />
   <xsl:include href="verbs/touchable.xsl" />
   <xsl:include href="verbs/track.xsl" />
   <xsl:include href="verbs/undo.xsl" />

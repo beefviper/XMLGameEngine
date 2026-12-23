@@ -402,6 +402,7 @@ set(web_js_games
 	games/descriptions/coralkeep
 	games/descriptions/crates
 	games/descriptions/cueball
+	games/descriptions/dockside
 	games/descriptions/embers
 	games/descriptions/flaklanes
 	games/descriptions/hedgehop

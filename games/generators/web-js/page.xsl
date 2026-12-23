@@ -43,6 +43,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
         <xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
     </xsl:if>
+    <xsl:if test="$people-shown"><xsl:call-template name="people-count" /></xsl:if>
     <xsl:call-template name="styles" />
     <xsl:call-template name="value-functions" />
     <xsl:call-template name="pictures" />
@@ -64,6 +65,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="leaping" />
     <xsl:call-template name="gathering" />
     <xsl:call-template name="follow-all" />
+    <xsl:call-template name="carrying" />
     <xsl:call-template name="pulling" />
     <xsl:call-template name="dragging" />
     <xsl:call-template name="demo" />
@@ -119,6 +121,7 @@ function </xsl:text>
       </xsl:when>
       <xsl:when test="$moving"><xsl:text>  moveAll(seconds);&#10;</xsl:text></xsl:when>
     </xsl:choose>
+    <xsl:if test="$carriers"><xsl:text>  holdAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$live"><xsl:text>  followAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$states/conditions or $scenes/conditions"><xsl:text>  current().conditions?.();&#10;</xsl:text></xsl:if>
     <xsl:if test="//play and $sounds/pan/follow"><xsl:text>  panSounds();&#10;</xsl:text></xsl:if>

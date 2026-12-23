@@ -281,8 +281,9 @@ function speedOf(thing) {
     <xsl:param name="indent" />
     <xsl:param name="last" />
     <xsl:variable name="cases" select="$things/self::condition" />
-    <!-- one whose own conditions may all fail leaves it to the next -->
-    <xsl:variable name="chain" select="$last = '' and not($cases[condition and not(otherwise)][position() != last() or $things/self::otherwise])" />
+    <!-- one whose own conditions may all fail leaves it to the next; a computer does
+         all that hold -->
+    <xsl:variable name="chain" select="$last = '' and not($things/ancestor::computer) and not($cases[condition and not(otherwise)][position() != last() or $things/self::otherwise])" />
     <xsl:for-each select="$things[not(self::otherwise)]">
       <xsl:choose>
         <xsl:when test="self::condition">

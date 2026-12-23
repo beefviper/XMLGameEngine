@@ -33,6 +33,8 @@
   <xsl:variable name="computers" select="boolean($playing)" />
 
   <xsl:template match="people" mode="do">people = <xsl:apply-templates select="." mode="value" />;</xsl:template>
+  <xsl:template match="value/people[not(node())]" mode="knows"><xsl:if test="not($seated)">where nobody has a seat</xsl:if></xsl:template>
+  <xsl:template match="people[not(node())]" mode="operation">people</xsl:template>
   <xsl:template match="hold" mode="do">hold('<xsl:apply-templates select="@button" mode="key-code" />');</xsl:template>
   <xsl:template match="think[@computer]" mode="do">
     <xsl:apply-templates select="/game/computers/computer[@name = current()/@computer]" mode="called" /><xsl:text>();</xsl:text>
@@ -41,12 +43,19 @@
     <xsl:call-template name="camel"><xsl:with-param name="name" select="concat('play ', @name)" /></xsl:call-template>
   </xsl:template>
 
-  <xsl:template name="seats">
-    <xsl:if test="$seated">
-      <xsl:text>
+  <!-- What asks how many comes before the seats. -->
+  <xsl:variable name="people-shown" select="//value/people[not(node())]" />
+  <xsl:template name="people-count">
+    <xsl:text>
 // Who plays: people sit in the seats up to this one, the computer in the rest.
 let people = 1;
+</xsl:text>
+  </xsl:template>
 
+  <xsl:template name="seats">
+    <xsl:if test="$seated">
+      <xsl:if test="not($people-shown)"><xsl:call-template name="people-count" /></xsl:if>
+      <xsl:text>
 // The keys of each seat; any other key is everybody's.
 const seats = {
 </xsl:text>

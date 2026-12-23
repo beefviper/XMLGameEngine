@@ -969,6 +969,7 @@ function moveAll(seconds) {
     </xsl:if>
     <xsl:if test="$hopping"><xsl:text>  stood.clear();&#10;</xsl:text></xsl:if>
     <xsl:if test="$riders"><xsl:value-of select="concat('  for (const thing of ', substring('movers', 1, 6 * boolean($copied)), substring('moving', 1, 6 * boolean($some-still and not($copied))), substring('things', 1, 6 * not($some-still or $copied)), ') thing.riding = undefined;&#10;')" /></xsl:if>
+    <xsl:if test="$carriers"><xsl:text>  takeAlong();&#10;</xsl:text></xsl:if>
     <xsl:text>  const met = new Set();
   let left = seconds;
   for (;;) {

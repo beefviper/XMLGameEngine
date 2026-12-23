@@ -12,7 +12,7 @@
   <xsl:template match="collision[not(@edge)]/ride" mode="knows">
     <xsl:if test="$by-drawing or $round">where something round, or drawn, is touched</xsl:if>
   </xsl:template>
-  <xsl:variable name="riders" select="//collision/ride" />
+  <xsl:variable name="riders" select="//collision/ride | //collision/carry" />
 
   <xsl:template match="ride" mode="do"><xsl:param name="it" /><xsl:value-of select="concat($it, '.riding = other;')" /></xsl:template>
 
