@@ -14,7 +14,6 @@
     <xsl:variable name="named" select="($kinds | $families | $objects)[@name = current()]" />
     <xsl:choose>
       <xsl:when test="not($named)">that is not there</xsl:when>
-      <xsl:when test="$named/descendant-or-self::group[columns or rows]">that is laid out in columns and rows</xsl:when>
       <xsl:when test="$named[ancestor-or-self::group/@copies or parent::map]">that is made while the game runs, or of a map</xsl:when>
     </xsl:choose>
   </xsl:template>

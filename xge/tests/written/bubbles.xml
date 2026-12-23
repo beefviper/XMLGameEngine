@@ -1,0 +1,67 @@
+<!-- bubbles.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 23, 2026 -->
+
+<!--
+  Bubbles: the words of Rockfall put together another way. Two rows of three
+  bubbles go up at any speed, and one at the top starts over at its own place. A
+  touch of the fish, which the arrows steer, pops one out of play and makes the
+  crab step aside; every two seconds the first of those popped comes back.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+  <window name="Bubbles">
+    <width>400</width>
+    <height>300</height>
+  </window>
+  <variables>
+    <variable name="swimming">200</variable>
+  </variables>
+  <states>
+    <state name="pool">
+      <objects>
+        <group name="bubbles" class="bubble">
+          <columns>3</columns>
+          <rows>2</rows>
+          <padding><x>90</x><y>30</y></padding>
+          <sprite><rectangle><width>10</width><height>10</height><color>cyan</color></rectangle></sprite>
+          <position><x>60</x><y>200</y></position>
+          <velocity><y><random><min>-90</min><max>-30</max></random></y></velocity>
+          <collisions>
+            <collision edge="top"><reset /></collision>
+            <collision object="fish">
+              <inc variable="fish.popped"><self>worth</self></inc>
+              <trigger object="crab" action="sidle" />
+              <die />
+            </collision>
+          </collisions>
+          <variables><variable name="worth">3</variable></variables>
+        </group>
+        <object name="crab">
+          <sprite><rectangle><width>30</width><height>10</height><color>red</color></rectangle></sprite>
+          <position><x>20</x><y>285</y></position>
+          <actions>
+            <action name="sidle"><set variable="crab.x"><add><value>crab.x</value><value>15</value></add></set></action>
+          </actions>
+        </object>
+        <object name="fish">
+          <sprite><rectangle><width>24</width><height>12</height><color>orange</color></rectangle></sprite>
+          <position><x>180</x><y>100</y></position>
+          <collisions><collision edge="all"><stick /></collision></collisions>
+          <actions>
+            <action name="left"><move direction="left">swimming</move></action>
+            <action name="right"><move direction="right">swimming</move></action>
+          </actions>
+          <variables><variable name="popped">0</variable></variables>
+        </object>
+      </objects>
+      <inputs>
+        <input button="left"><trigger object="fish" action="left" /></input>
+        <input button="right"><trigger object="fish" action="right" /></input>
+        <input button="r"><reset /></input>
+      </inputs>
+      <timers><timer><every>2</every><reveal object="bubbles" /></timer></timers>
+    </state>
+  </states>
+</game>

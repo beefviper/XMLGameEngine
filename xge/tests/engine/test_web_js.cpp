@@ -64,8 +64,12 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "cueball", "Cue Ball", "knock(ball, other, side);" },
 		{ "embers", "Embers", "fire(makeEmber(), imp);" },
 		{ "coralkeep", "Coral Keep", "if (fire(makeHarpoon(leftharpoons), leftpost)) playSound('fire');" },
+		{ "flaklanes", "Flak Lanes", "gun.heading = 315;" },
+		{ "junkstorm", "Junk Storm", "get level() { return secondsLeft(this.timers[0]); }," },
 		{ "nightwings", "Night Wings", "if (spawn(makeMothling(), moth)) {" },
-		{ "skyshield", "Sky Shield", "chase(meteor, nearest(meteor, hamlets), wave.speed, seconds);" } }));
+		{ "rockfall", "Rockfall", "const column = boulders.indexOf(boulder);" },
+		{ "skyshield", "Sky Shield", "chase(meteor, nearest(meteor, hamlets), wave.speed, seconds);" },
+		{ "subhunt", "Sub Hunt", "music: 'sonar'," } }));
 	INFO(game);
 	const PageFolder folder("xge_test_web_js_page");
 	const GeneratedProgram program = writePage(game, folder.path);

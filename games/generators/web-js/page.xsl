@@ -94,6 +94,7 @@ function </xsl:text>
     <xsl:if test="$live"><xsl:text>  followAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$states/conditions or $scenes/conditions"><xsl:text>  current().conditions?.();&#10;</xsl:text></xsl:if>
     <xsl:if test="//play and $sounds/pan/follow"><xsl:text>  panSounds();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$loops"><xsl:text>  loopSounds();&#10;</xsl:text></xsl:if>
     <xsl:text>}
 </xsl:text>
     <xsl:if test="$demo">

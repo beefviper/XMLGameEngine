@@ -58,12 +58,12 @@ TEST_CASE("a wave gone is a bonus of the fuel left, a full tank and the next wav
 	Game game(3);
 	tap(game, Key::Num1);
 	play(game, 2);
-	CHECK(game.wave1Junk[7].visible);
+	CHECK(game.junk[7].visible);
 	game.fuel.levelTimer = 30.5f;
-	for (auto& junk : game.wave1Junk) { junk.visible = false; }
+	for (auto& piece : game.junk) { piece.visible = false; }
 	play(game, 1);
 	CHECK(game.player.score == 310);
 	CHECK_THAT(game.fuel.levelTimer, WithinAbs(45, 0.1));
-	CHECK(game.wave2Junk[0].visible);
-	CHECK(game.wave2Junk[0].velocity.y > 0);
+	CHECK(game.junk[0].visible);
+	CHECK(game.junk[0].velocity.y > 0);
 }
