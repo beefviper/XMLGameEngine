@@ -166,8 +166,7 @@ namespace xge
 	// Loads each game file as for play (the reader, then the engine with a
 	// null window and no sound, so sizes and the positions made from them are
 	// worked out too), and writes a line each to `out`: "volley.xml: ok", or
-	// "volley.xml: " and what stopped it. What the libraries say while reading is
-	// not shown; warnings still go to std::cerr. Gives back how many failed.
+	// "volley.xml: " and what stopped it. Warnings go to std::cerr. Gives back how many failed.
 	int checkGames(const std::vector<std::string>& files, XmlBackend xml, std::ostream& out);
 
 	// --frames: loads the game file (with the library options.xml names, from options.seed if

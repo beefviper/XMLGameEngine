@@ -6,7 +6,6 @@
 #include "xml/rapidxml.h"
 
 #include <fstream>
-#include <iostream>
 #include <sstream>
 
 namespace xge
@@ -87,13 +86,10 @@ namespace xge
 
 	bool RapidXmlDocument::load(const std::string& filename)
 	{
-		std::cout << "[RapidXML] Loading file: " << filename << '\n';
-
 		std::ifstream file(filename, std::ios::binary);
 		if (!file.is_open())
 		{
 			errorMessage = "Failed to open file: " + filename;
-			std::cout << "[RapidXML] XML file failed to parse: " << errorMessage << "\n\n";
 			return false;
 		}
 
@@ -111,11 +107,9 @@ namespace xge
 		catch (const rapidxml::parse_error& e)
 		{
 			errorMessage = e.what();
-			std::cout << "[RapidXML] XML file failed to parse: " << errorMessage << "\n\n";
 			return false;
 		}
 
-		std::cout << "[RapidXML] XML file was parsed successfully\n\n";
 		return true;
 	}
 

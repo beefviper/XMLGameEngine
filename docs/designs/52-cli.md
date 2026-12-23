@@ -34,7 +34,10 @@ xgecli [game] [options]
   - A repeated option or game is an error (not "last wins": a quiet way to run the wrong backend); unknown option or backend errors list the valid names.
   - A value starting with `-` is never taken as the previous option's value.
   - Bare and `-g` are the same game, so giving both is an error.
-- Start message before anything else: `file:`, `window:`, `xml:`, `audio:`, one per line.
+- **What it prints** (`report.cpp`): the libraries before the window opens, the loading steps once loaded, the play once closed. It used to print the whole game as read, which was thousands of lines nobody read; `--dump` answers that now. The author asked for what helps to find a fault or a slow place instead.
+  - The engine times its own steps (`StepClock`, `load/steps.h`), so the times are of the work itself and any program can show them.
+  - Memory asked for is counted by xgecli's own `operator new` (`allocations.cpp`), not the engine's, so a program using the engine keeps its own.
+- **A file is written whole or not at all** (`replaceFile`, `engine/folder.h`): beside the old one, then put in its place. `--record` writes the author's own game file, so a full disk must not leave half of it.
 - **Finding the game:** add `.xml` if no extension; then as given; then its file name alone in the working directory; then in `descriptions/` of the data folder.
   - The **data folder** is the games folder: the first folder with both `descriptions/` and `assets/` in it, looking at the working directory, the program's folder and the folder above it, each itself and then its `games/`; then the working directory is changed to it (the engine reads `assets/` relative to it), so the program starts from anywhere.
   - Shared with xgegui through `xge/lib/engine/folder.h` so they cannot drift.

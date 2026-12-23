@@ -389,6 +389,23 @@ namespace xge
 		bool far{ false };
 	};
 
+	// What playFrame keeps as it goes, which one that plays frame after frame
+	// hands it again, so that the lists are made once.
+	struct SweepLists
+	{
+		// The pairs still to sweep, in order; the far ones are left out of it
+		// until a reaction changes one of their two (pairsOf lists every
+		// pair each thing is in: pairsOf[first[thing]] to pairsOf[first[thing + 1]]).
+		std::vector<std::size_t> awake;
+		std::vector<char> asleep;
+		std::vector<std::size_t> first;
+		std::vector<std::size_t> pairsOf;
+		std::vector<std::size_t> filled;
+		std::vector<std::size_t> changed;
+		std::vector<std::size_t> woken;
+		std::vector<std::size_t> merged;
+	};
+
 	// One frame's move, as the engine plays it (playOneFrame): not in one
 	// jump, but from touch to touch. Of `pairs`, the two things in each that
 	// may touch, in order (each pair names its things by index, .i and .j,
@@ -409,34 +426,27 @@ namespace xge
 	// of its two (what is left of the frame only gets shorter), so a busy
 	// frame with many reactions sweeps only the pairs near each other again.
 	template <typename Pair, typename Sweep, typename Advance, typename React>
-	void playFrame(const std::vector<Pair>& pairs, std::size_t things, Sweep sweep, Advance advanceTo, React react)
+	void playFrame(const std::vector<Pair>& pairs, std::size_t things, SweepLists& lists, Sweep sweep, Advance advanceTo, React react)
 	{
-		// The pairs still to sweep, in order; the far ones are left out of it
-		// until a reaction changes one of their two (pairsOf lists every
-		// pair each thing is in: pairsOf[first[thing]] to pairsOf[first[thing + 1]]).
-		std::vector<std::size_t> awake(pairs.size());
+		auto& [awake, asleep, first, pairsOf, filled, changed, woken, merged] = lists;
+		awake.resize(pairs.size());
 		for (std::size_t p = 0; p < pairs.size(); ++p) { awake[p] = p; }
-		std::vector<char> asleep(pairs.size(), 0);
+		asleep.assign(pairs.size(), 0);
 
-		std::vector<std::size_t> first(things + 1, 0);
+		first.assign(things + 1, 0);
 		for (const Pair& pair : pairs)
 		{
 			++first[pair.i + 1];
 			++first[pair.j + 1];
 		}
 		for (std::size_t thing = 0; thing < things; ++thing) { first[thing + 1] += first[thing]; }
-		std::vector<std::size_t> pairsOf(first.back());
+		pairsOf.resize(first.back());
+		filled.assign(first.begin(), first.end() - 1);
+		for (std::size_t p = 0; p < pairs.size(); ++p)
 		{
-			std::vector<std::size_t> filled(first.begin(), first.end() - 1);
-			for (std::size_t p = 0; p < pairs.size(); ++p)
-			{
-				pairsOf[filled[pairs[p].i]++] = p;
-				pairsOf[filled[pairs[p].j]++] = p;
-			}
+			pairsOf[filled[pairs[p].i]++] = p;
+			pairsOf[filled[pairs[p].j]++] = p;
 		}
-
-		std::vector<std::size_t> changed;
-		std::vector<std::size_t> woken;
 
 		float played = 0.0f;
 		for (std::size_t reactions = 0; reactions <= pairs.size() && played < 1.0f; ++reactions)
@@ -495,9 +505,9 @@ namespace xge
 			{
 				// One thing's pairs are listed in order already.
 				if (changed.size() > 1) { std::sort(woken.begin(), woken.end()); }
-				const auto middle = static_cast<std::ptrdiff_t>(awake.size());
-				awake.insert(awake.end(), woken.begin(), woken.end());
-				std::inplace_merge(awake.begin(), awake.begin() + middle, awake.end());
+				merged.resize(awake.size() + woken.size());
+				std::merge(awake.begin(), awake.end(), woken.begin(), woken.end(), merged.begin());
+				awake.swap(merged);
 			}
 		}
 

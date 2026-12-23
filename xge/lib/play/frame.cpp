@@ -18,7 +18,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
-#include <unordered_map>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -829,30 +829,21 @@ namespace xge
 				line.color = ends->color;
 				line.thickness = ends->thickness;
 
-				Bitmap drawn = rasterizeLines({ line });
 				tether.position = corner;
-				tether.size = { static_cast<float>(drawn.width), static_cast<float>(drawn.height) };
+				const Vector2f lineFrom{ line.x1, line.y1 };
+				const Vector2f lineTo{ line.x2, line.y2 };
+				if (ends->drawn.get() && tether.drawn.bitmap == ends->drawn && lineFrom == ends->drawnFrom && lineTo == ends->drawnTo) { continue; }
+
+				rules.resources().redraw(ends->drawn, [&](Bitmap& bitmap) { rasterizeLines(bitmap, std::span<const LineSegment>(&line, 1)); });
+				ends->drawnFrom = lineFrom;
+				ends->drawnTo = lineTo;
+				tether.size = { static_cast<float>(ends->drawn->width), static_cast<float>(ends->drawn->height) };
 				tether.drawn.picture.edit().kind = ShapeKind::Line;
 				tether.drawn.picture.edit().size = tether.size;
-				if (ends->drawn) { rules.resources().replace(ends->drawn, std::move(drawn)); }
-				else { ends->drawn = rules.resources().own(std::move(drawn)); }
 				tether.drawn.bitmap = ends->drawn;
 				tether.drawn.visualDirty = true;
 			}
 		}
-
-		// A pair of objects in play that a rule answers for and that can touch,
-		// or an object and a side of the window it has rules for (`second`
-		// none, `j` past the objects: their count plus the edge's index).
-		struct Pair
-		{
-			Object* first;
-			Object* second;
-			std::size_t i;
-			std::size_t j;
-			bool byPicture;
-			Edge screenEdge = Edge::Top;
-		};
 
 		// The window's sides are met in the sweep, at the moment of crossing,
 		// by an object with rules for them. A <stepped /> one jumps, so has no
@@ -868,9 +859,18 @@ namespace xge
 		{
 		public:
 			FrameSweep(std::vector<Object>& objects, const WindowDesc& windowDesc, FrameRules& frameRules, float stepT)
-				: all(objects), window(windowDesc), rules(frameRules), t(stepT), playing(objects.size()), origin(objects.size()), since(objects.size(), 0.0f),
-				turnFrom(objects.size(), 0.0f), originDegrees(objects.size(), 0), reach(objects.size()), fresh(objects.size(), 0), before(objects.size())
+				: all(objects), window(windowDesc), rules(frameRules), t(stepT), lists(frameRules.moveLists())
 			{
+				const std::size_t count = objects.size();
+				playing.assign(count, 0);
+				origin.resize(count);
+				since.assign(count, 0.0f);
+				turnFrom.assign(count, 0.0f);
+				originDegrees.resize(count);
+				reach.resize(count);
+				fresh.assign(count, 0);
+				before.resize(count);
+
 				// Whether each is in play, asked once and again only after a
 				// reaction (which may hide something, or change the state): asking
 				// for every pair, every time the frame is swept on, was most of a
@@ -904,11 +904,12 @@ namespace xge
 
 			// Only the pairs a rule answers for (partners), and of those the
 			// ones that can touch now.
-			std::vector<Pair> pairs() const
+			const std::vector<MovePair>& pairs()
 			{
 				const std::vector<std::vector<std::size_t>>& partners = rules.partners(all);
 				const std::vector<std::vector<char>>& byPicture = rules.partnersByPicture();
-				std::vector<Pair> found;
+				std::vector<MovePair>& found = lists.pairs;
+				found.clear();
 				for (std::size_t i = 0; i < all.size(); ++i)
 				{
 					if (!playing[i])
@@ -964,7 +965,7 @@ namespace xge
 			// bullet that just died), or that is not moving, sits out. Two too
 			// far apart to meet over the rest of the frame are far (playFrame
 			// leaves them be until a reaction changes one of them).
-			PairSweep sweep(const Pair& pair, float left)
+			PairSweep sweep(const MovePair& pair, float left)
 			{
 				if (!pair.second) { return sweepEdge(pair, left); }
 				Object& a = *pair.first;
@@ -989,7 +990,7 @@ namespace xge
 
 			// The pair's rules run. A reaction that moved, turned, showed or hid
 			// anything starts that object again from where it is now.
-			void react(const Pair& pair, Edge edgeOfSecond, float at, std::vector<std::size_t>& changed)
+			void react(const MovePair& pair, Edge edgeOfSecond, float at, std::vector<std::size_t>& changed)
 			{
 				for (std::size_t i = 0; i < all.size(); ++i)
 				{
@@ -1035,14 +1036,6 @@ namespace xge
 			}
 
 		private:
-			struct Before
-			{
-				Vector2f position;
-				Vector2f motion;
-				Vector2f size;
-				float heading;
-			};
-
 			bool spinning(std::size_t i) const { return all[i].turning.spin != 0.0f && all[i].turning.hasHeading; }
 
 			// An object and a side of the window: already past it (a hit at
@@ -1050,7 +1043,7 @@ namespace xge
 			// it past; far when it will not get there unless a reaction
 			// changes it. One that is not moving sits out, as it did before
 			// the sides were swept.
-			PairSweep sweepEdge(const Pair& pair, float left)
+			PairSweep sweepEdge(const MovePair& pair, float left)
 			{
 				const Object& object = *pair.first;
 				if (!playing[pair.i] || !object.collisionsOn || !isMoving(object)) { return { std::nullopt, true }; }
@@ -1085,14 +1078,15 @@ namespace xge
 			FrameRules& rules;
 			// The step's length in seconds.
 			float t;
-			std::vector<char> playing;
-			std::vector<Vector2f> origin;
-			std::vector<float> since;
-			std::vector<float> turnFrom;
-			std::vector<int> originDegrees;
-			std::vector<Box> reach;
-			std::vector<char> fresh;
-			std::vector<Before> before;
+			MoveLists& lists;
+			std::vector<char>& playing{ lists.playing };
+			std::vector<Vector2f>& origin{ lists.origin };
+			std::vector<float>& since{ lists.since };
+			std::vector<float>& turnFrom{ lists.turnFrom };
+			std::vector<int>& originDegrees{ lists.originDegrees };
+			std::vector<Box>& reach{ lists.reach };
+			std::vector<char>& fresh{ lists.fresh };
+			std::vector<MoveLists::Before>& before{ lists.before };
 			float played = 0.0f;
 		};
 
@@ -1105,10 +1099,10 @@ namespace xge
 			lendCarried(all, rules);
 
 			FrameSweep frame(all, window, rules, seconds);
-			playFrame(frame.pairs(), frame.things(),
-				[&](const Pair& pair, float left) { return frame.sweep(pair, left); },
+			playFrame(frame.pairs(), frame.things(), rules.moveLists().sweep,
+				[&](const MovePair& pair, float left) { return frame.sweep(pair, left); },
 				[&](float total) { frame.advanceTo(total); },
-				[&](const Pair& pair, Edge edgeOfSecond, float at, std::vector<std::size_t>& changed) { frame.react(pair, edgeOfSecond, at, changed); });
+				[&](const MovePair& pair, Edge edgeOfSecond, float at, std::vector<std::size_t>& changed) { frame.react(pair, edgeOfSecond, at, changed); });
 		}
 	}
 
@@ -1118,9 +1112,7 @@ namespace xge
 		keptFor = objects.data();
 		keptCount = objects.size();
 		partnersFound = false;
-		partnerLists.clear();
-		pictureLists.clear();
-		mazeGrids.clear();
+		for (auto& [map, grid] : mazeGrids) { grid.forget(); }
 	}
 
 	const std::vector<std::vector<std::size_t>>& FrameRules::partners(const std::vector<Object>& objects)
@@ -1139,24 +1131,26 @@ namespace xge
 				if (asks[i]) { askers.push_back(i); }
 			}
 
-			partnerLists.assign(objects.size(), {});
-			pictureLists.assign(objects.size(), {});
+			// Emptied, not remade: a game that spawns asks this often.
+			partnerLists.resize(objects.size());
+			pictureLists.resize(objects.size());
+			for (auto& list : partnerLists) { list.clear(); }
+			for (auto& list : pictureLists) { list.clear(); }
 
 			// Objects answered alike are asked about once a pair of groups,
 			// the answer kept in a table (while it stays small).
 			const std::vector<std::size_t> alike = answerGroups(objects);
-			std::vector<std::uint32_t> group(objects.size());
-			std::size_t groups = 0;
+			std::vector<std::size_t> numbers = alike;
+			std::sort(numbers.begin(), numbers.end());
+			numbers.erase(std::unique(numbers.begin(), numbers.end()), numbers.end());
+			const std::size_t groups = numbers.size();
+			std::vector<std::size_t> group(alike.size());
+			for (std::size_t i = 0; i < alike.size(); ++i)
 			{
-				std::unordered_map<std::size_t, std::uint32_t> numbered;
-				for (std::size_t i = 0; i < alike.size(); ++i)
-				{
-					group[i] = numbered.emplace(alike[i], static_cast<std::uint32_t>(numbered.size())).first->second;
-				}
-				groups = numbered.size();
+				group[i] = static_cast<std::size_t>(std::lower_bound(numbers.begin(), numbers.end(), alike[i]) - numbers.begin());
 			}
 			const bool table = !alike.empty() && groups <= 2048;
-			std::vector<signed char> answered(table ? groups * groups : 0, -1);
+			answered.assign(table ? groups * groups : 0, -1);
 			const auto canMeet = [&](std::size_t i, std::size_t j)
 			{
 				if (!table) { return canCollide(objects[i], objects[j]); }
@@ -1196,16 +1190,15 @@ namespace xge
 	const MazeGrid& FrameRules::mazeGrid(const std::vector<Object>& objects, const std::string& map)
 	{
 		keepFor(objects);
-		auto found = mazeGrids.find(map);
-		if (found != mazeGrids.end()) { return found->second; }
-
-		MazeGrid grid;
+		MazeGrid& grid = mazeGrids[map];
+		if (grid.found) { return grid; }
+		grid.found = true;
 		for (std::size_t i = 0; i < objects.size(); ++i)
 		{
 			const Object& object = objects[i];
 			const Object::MapPlace& place = mapOf(parts(), object);
 			if (place.name != map) { continue; }
-			if (grid.at.empty())
+			if (grid.columns == 0)
 			{
 				grid.origin = place.origin;
 				grid.tile = place.tile;
@@ -1218,7 +1211,7 @@ namespace xge
 				grid.at[static_cast<std::size_t>(place.row) * static_cast<std::size_t>(grid.columns) + static_cast<std::size_t>(place.column)].push_back(i);
 			}
 		}
-		return mazeGrids.emplace(map, std::move(grid)).first->second;
+		return grid;
 	}
 
 	// A picture that changes with time (an <animation>) counts this step

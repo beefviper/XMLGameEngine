@@ -17,14 +17,13 @@
 #include "play/numbers.h"
 
 #include <algorithm>
-#include <functional>
 #include <initializer_list>
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
+#include <iostream>
 #include <memory>
 #include <optional>
-#include <set>
 #include <stdexcept>
 
 namespace xge
@@ -165,10 +164,9 @@ namespace xge
 				}
 			}
 		}
-
 	}
 
-	void Evaluator::init(const WindowDesc& windowDesc,
+	void Evaluator::init(StepClock& clock, const WindowDesc& windowDesc,
 		const std::vector<std::pair<std::string, WrittenValue>>& writtenVariables, std::map<std::string, float>& variables,
 		std::vector<WrittenState>& writtenStates, std::vector<State>& states,
 		std::vector<WrittenObject>& writtenObjects, std::vector<Object>& objects,
@@ -184,6 +182,7 @@ namespace xge
 		nameNumbers(windowDesc, writtenVariables, variables, writtenObjects);
 		makeObjects(writtenObjects, objects);
 		makeRuleTests(writtenObjects, objects);
+		clock.done("make its objects and draw their pictures");
 		makeStates(writtenStates, states, objects);
 		makeSounds(writtenSounds, sounds);
 		makePaths(writtenPaths, paths, states, objects);
@@ -194,6 +193,7 @@ namespace xge
 		}
 		shareKinds(objects);
 		shareLooks(objects);
+		clock.done("make its states, sounds and paths");
 	}
 
 	void Evaluator::shareKinds(std::vector<Object>& objects)
@@ -412,7 +412,6 @@ namespace xge
 			if (!objectVariables.count(name + ".height")) { bind(name + ".height", size.y); }
 		}
 
-
 		// Where each cell of a group laid out in <columns> and <rows> goes.
 		const std::map<std::string, Vector2f> cellOffsets = layOutCells(writtenObjects, firstPassPictures);
 
@@ -448,7 +447,6 @@ namespace xge
 			first.animationTurned = firstPassAnimationTurned[writtenObject.name];
 			const auto offset = cellOffsets.find(writtenObject.name);
 			objects.push_back(onLine(writtenObject.line, [&] { return makeObject(writtenObject, first, offset == cellOffsets.end() ? Vector2f{} : offset->second, thisLockstep); }));
-
 
 			if (writtenObject.writtenCollisionData.lockstep && writtenObject.groupName.empty()) {
 				lockstepNum++;
@@ -730,9 +728,11 @@ namespace xge
 			const std::string name = written.name + "." + variable;
 			if (objectVariables.emplace(name, 0.0f).second) { bind(name, objectVariables[name]); }
 		}
+		const std::string owner = Calc::nameOf(written.name) + ".";
 		for (const std::string& part : livePartNames())
 		{
-			if (!written.variable.count(part)) { liveNumbers.try_emplace(Calc::nameOf(written.name) + "." + part, 0.0f); }
+			// There already: so are the rest, from an earlier copy of the name.
+			if (!written.variable.count(part) && !liveNumbers.try_emplace(owner + part, 0.0f).second) { break; }
 		}
 		if (const auto size = objectSizes.find(from.name); size != objectSizes.end() && !objectSizes.count(written.name))
 		{
@@ -960,7 +960,7 @@ namespace xge
 		}
 	}
 
-	float Evaluator::evaluate(const WrittenValue& value, const std::string& where)
+	float Evaluator::evaluate(const WrittenValue& value, const Place& where)
 	{
 		switch (value.kind)
 		{
@@ -973,7 +973,7 @@ namespace xge
 				const auto end = [&](const WrittenValue& written, const char* tag)
 				{
 					try { return evaluate(written, std::string{}); }
-					catch (const std::runtime_error& error) { throw std::runtime_error(where + " > <random> > <" + tag + ">" + error.what()); }
+					catch (const std::runtime_error& error) { throw std::runtime_error(where.said() + " > <random> > <" + tag + ">" + error.what()); }
 				};
 				const float low = end(ends.operands[0].value, "min");
 				const float high = end(ends.operands[1].value, "max");
@@ -989,13 +989,13 @@ namespace xge
 			const float answer = evaluateOperation(value.operations->front(), where).value;
 			if (loading && !std::isfinite(answer))
 			{
-				throw std::runtime_error(where + ": comes out as " + (std::isnan(answer) ? std::string("not a number") : std::string("infinity")));
+				throw std::runtime_error(where.said() + ": comes out as " + (std::isnan(answer) ? std::string("not a number") : std::string("infinity")));
 			}
 			return answer;
 		}
 
 		case WrittenValue::Kind::Centered:
-			throw std::runtime_error(where + ": <centered> is only for an object's <position>");
+			throw std::runtime_error(where.said() + ": <centered> is only for an object's <position>");
 
 		case WrittenValue::Kind::Expression:
 			break;
@@ -1021,9 +1021,9 @@ namespace xge
 		return false;
 	}
 
-	Evaluator::Answer Evaluator::evaluateOperation(const WrittenOperation& operation, const std::string& where)
+	Evaluator::Answer Evaluator::evaluateOperation(const WrittenOperation& operation, const Place& where)
 	{
-		const std::string here = where + " > <" + operation.op + ">";
+		const Place here{ where, operation.op };
 
 		const auto operandAnswer = [&](const WrittenOperand& operand)
 		{
@@ -1060,10 +1060,10 @@ namespace xge
 		{
 			if (x < 0.0f)
 			{
-				if (loading && !answer.late) { throw std::runtime_error(here + ": the number is below 0"); }
-				if (!loading && warnedPlaces.insert(here).second)
+				if (loading && !answer.late) { throw std::runtime_error(here.said() + ": the number is below 0"); }
+				if (!loading && warnedPlaces.insert(here.said()).second)
 				{
-					std::cerr << "warning: " << here << ": the number is below 0; using 0 for the answer" << std::endl;
+					std::cerr << "warning: " << here.said() << ": the number is below 0; using 0 for the answer" << std::endl;
 				}
 				answer.value = 0.0f;
 				return answer;
@@ -1088,12 +1088,12 @@ namespace xge
 
 			if ((operation.op == "divide" || operation.op == "remainder") && operand.value == 0.0f)
 			{
-				if (loading && !operand.late) { throw std::runtime_error(here + ": the divisor is 0"); }
+				if (loading && !operand.late) { throw std::runtime_error(here.said() + ": the divisor is 0"); }
 
 				// Late while loading: not known yet, so nothing to say; it is worked out again.
-				if (!loading && warnedPlaces.insert(here).second)
+				if (!loading && warnedPlaces.insert(here.said()).second)
 				{
-					std::cerr << "warning: " << here << ": the divisor is 0; using 0 for the answer" << std::endl;
+					std::cerr << "warning: " << here.said() << ": the divisor is 0; using 0 for the answer" << std::endl;
 				}
 				return Answer{ 0.0f, answer.late };
 			}
@@ -1124,7 +1124,7 @@ namespace xge
 		return answer;
 	}
 
-	float Evaluator::evaluateExpression(const std::string& text, const std::string& where)
+	float Evaluator::evaluateExpression(const std::string& text, const Place& where)
 	{
 		// Each text is compiled once: a value worked out while the game runs
 		// (a timer starting over, a command made again each time it runs)
@@ -1156,7 +1156,7 @@ namespace xge
 				else if (const auto live = liveNumbers.find(name); live != liveNumbers.end() && !calc.has(name))
 				{
 					calc.variable(name, live->second);
-					++liveRead;
+					noteLiveRead(name, live->second);
 					if (whenLiveRead) { whenLiveRead(); }
 				}
 			}
@@ -1167,7 +1167,7 @@ namespace xge
 			}
 			catch (const std::invalid_argument& error)
 			{
-				throw std::runtime_error(where + ": cannot read \"" + text + "\": " + error.what());
+				throw std::runtime_error(where.said() + ": cannot read \"" + text + "\": " + error.what());
 			}
 		}
 
@@ -1178,7 +1178,7 @@ namespace xge
 			{
 				if (liveNumbers.count(name) || liveGameNames.count(name))
 				{
-					throw std::runtime_error(where + ": \"" + text + "\" reads " + name + ", which is only known while the game runs;"
+					throw std::runtime_error(where.said() + ": \"" + text + "\" reads " + name + ", which is only known while the game runs;"
 						" a command's value can read it, worked out when the command runs");
 				}
 			}
@@ -1188,9 +1188,24 @@ namespace xge
 		const float value = Calc::run(found->second);
 		if (loading && !std::isfinite(value))
 		{
-			throw std::runtime_error(where + ": \"" + text + "\" comes out as " + (std::isnan(value) ? "not a number" : "infinity"));
+			throw std::runtime_error(where.said() + ": \"" + text + "\" comes out as " + (std::isnan(value) ? "not a number" : "infinity"));
 		}
 		return value;
+	}
+
+	void Evaluator::noteLiveRead(const std::string& name, float& number)
+	{
+		++liveRead;
+		const std::vector<std::string>& names = livePartNames();
+		for (std::size_t part = 0; part < names.size(); ++part)
+		{
+			// Every way to read it: ship.velocity.x is ship's velocity.x, and
+			// would be the x of an object named ship.velocity.
+			if (name.size() <= names[part].size() + 1) { continue; }
+			const std::size_t dot = name.size() - names[part].size() - 1;
+			if (name[dot] != '.' || name.compare(dot + 1, std::string::npos, names[part]) != 0) { continue; }
+			liveReadOf[Name::of(std::string_view(name).substr(0, dot))].push_back({ part, &number });
+		}
 	}
 
 	void Evaluator::bind(const std::string& name, float& value)
@@ -1220,7 +1235,6 @@ namespace xge
 		}
 		return false;
 	}
-
 
 	std::vector<Timer> Evaluator::processTimers(const std::vector<WrittenTimer>& written, const std::string& where)
 	{

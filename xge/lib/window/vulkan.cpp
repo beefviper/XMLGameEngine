@@ -243,7 +243,7 @@ namespace xge
 		Stage stage{ Stage::Idle };
 
 		Textures<Picture> textures;
-		std::unordered_map<std::string, Visual> visuals;  // by object name
+		std::unordered_map<Name, Visual> visuals;  // by object name
 		// Pictures replaced this frame: the last one may still be drawing
 		// them, so they go once it is done.
 		std::vector<Picture> retired;
@@ -783,7 +783,7 @@ namespace xge
 			const VkDeviceSize bytes = source.rgba.size();
 			const auto [staging, stagingMemory] = hostBuffer(bytes, VK_BUFFER_USAGE_TRANSFER_SRC_BIT);
 			void* mapped = nullptr;
-			vkMapMemory(device, stagingMemory, 0, bytes, 0, &mapped);
+			check(vkMapMemory(device, stagingMemory, 0, bytes, 0, &mapped), "copy a picture");
 			std::memcpy(mapped, source.rgba.data(), source.rgba.size());
 			vkUnmapMemory(device, stagingMemory);
 
@@ -1118,6 +1118,7 @@ namespace xge
 		show.pImageIndices = &p.shownImage;
 		const VkResult shown = vkQueuePresentKHR(p.queue, &show);
 		if (shown == VK_ERROR_OUT_OF_DATE_KHR || shown == VK_SUBOPTIMAL_KHR) { p.resized = true; }
+		else { check(shown, "show a frame"); }
 	}
 
 	float VulkanWindow::fit() const
@@ -1141,7 +1142,7 @@ namespace xge
 		bitmap.height = static_cast<int>(p.extent.height);
 		bitmap.rgba.resize(static_cast<std::size_t>(bytes));
 		void* mapped = nullptr;
-		vkMapMemory(p.device, memory, 0, bytes, 0, &mapped);
+		check(vkMapMemory(p.device, memory, 0, bytes, 0, &mapped), "read its window's picture");
 		std::memcpy(bitmap.rgba.data(), mapped, bitmap.rgba.size());
 		vkUnmapMemory(p.device, memory);
 		vkDestroyBuffer(p.device, buffer, nullptr);

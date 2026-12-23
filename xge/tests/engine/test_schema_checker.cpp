@@ -668,7 +668,8 @@ TEST_CASE("a game that names no schema is checked against the engine's own", "[s
 		INFO(XmlDocumentFactory::name(backend));
 		const ScratchFile good{ std::filesystem::temp_directory_path() / scratchName("xge_unnamed_good.xml") };
 		std::ofstream(good.path) << volley;
-		CHECK(readGame(good.path.string(), backend).validation.find("weak") == 0);
+		const std::vector<LoadStep> steps = readGame(good.path.string(), backend).loading;
+		CHECK(std::any_of(steps.begin(), steps.end(), [](const LoadStep& step) { return step.name == "check it against the schema"; }));
 
 		const ScratchFile bad{ std::filesystem::temp_directory_path() / scratchName("xge_unnamed_bad.xml") };
 		std::ofstream(bad.path) << wrong;

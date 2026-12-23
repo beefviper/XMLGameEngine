@@ -18,9 +18,13 @@ add_executable(xgecli
 	"xge/cli/source/cli.cpp"
 	"xge/cli/source/generate.cpp"
 	"xge/cli/source/demos.cpp"
+	"xge/cli/source/report.cpp"
+	"xge/cli/source/allocations.cpp"
 	"xge/cli/include/cli.h"
 	"xge/cli/include/generate.h"
 	"xge/cli/include/demos.h"
+	"xge/cli/include/report.h"
+	"xge/cli/include/allocations.h"
 )
 
 set(XGE_PROGRAMS xgecli)

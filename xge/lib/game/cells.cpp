@@ -970,14 +970,15 @@ namespace xge
 			if (std::find(looks.begin(), looks.end(), piece.looks.shown) == looks.end()) { return; }
 
 			// Falling, the other cells of its shape; settled, those it came with.
-			std::vector<Name> partners = game.place(piece).joinedWith;
+			static const std::vector<Name> none;
+			const std::vector<Name>* partners = &game.place(piece).joinedWith;
 			if (!game.cellPart(piece).shapeOwner.empty())
 			{
 				const Object* shape = game.findSpawning(game.cellPart(piece).shapeOwner);
-				partners = shape ? game.cellPart(*shape).shapeParts : std::vector<Name>{};
+				partners = shape ? &game.cellPart(*shape).shapeParts : &none;
 			}
 			Object::Join way = Object::Join::Alone;
-			for (const Name name : partners)
+			for (const Name name : *partners)
 			{
 				const Object* other = game.findSpawning(name);
 				if (!other || other == &piece || !other->exists || game.mapOf(*other).name != game.mapOf(piece).name) { continue; }

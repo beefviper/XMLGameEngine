@@ -54,9 +54,7 @@ namespace xge
 			const std::string from = picture.text + '\n' + picture.font.str() + '\n' + std::to_string(pixels) + '\n' + picture.color.str();
 			DrawnText& text = texts[object.id.index];
 			if (text.picture && text.drawnFrom == from) { return text.picture; }
-			Bitmap drawn = drawText(picture.text, pixels, colorFromName(picture.color), textFontFile(picture.font));
-			if (text.picture) { gamePictures->replace(text.picture, std::move(drawn)); }
-			else { text.picture = gamePictures->own(std::move(drawn)); }
+			gamePictures->redraw(text.picture, [&](Bitmap& bitmap) { bitmap = drawText(picture.text, pixels, colorFromName(picture.color), textFontFile(picture.font)); });
 			text.drawnFrom = from;
 			return text.picture;
 		}

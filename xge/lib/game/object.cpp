@@ -680,27 +680,52 @@ namespace xge
 		});
 	}
 
-	bool renameStart(std::string& text, const std::string& from, const std::string& to)
+	namespace
 	{
-		const auto word = [](char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0 || c == '_' || c == '.' || c == '@'; };
-		// A name that starts with `from` and a dot, at the start of a word.
-		const auto startsHere = [&](std::size_t i)
+		bool inWord(char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0 || c == '_' || c == '.' || c == '@'; }
+
+		// Whether `from` and a dot stand at `i`.
+		bool startsAt(const std::string& text, std::size_t i, std::string_view from)
 		{
 			return text.compare(i, from.size(), from) == 0 && i + from.size() < text.size() && text[i + from.size()] == '.';
-		};
-		std::size_t found = text.find(from);
-		while (found != std::string::npos && (!startsHere(found) || (found > 0 && word(text[found - 1])))) { found = text.find(from, found + 1); }
-		if (found == std::string::npos) { return false; }
+		}
+	}
+
+	bool saysOwner(const std::string& text, std::string_view owner)
+	{
+		for (std::size_t found = text.find(owner); found != std::string::npos; found = text.find(owner, found + 1))
+		{
+			if (startsAt(text, found, owner) && (found == 0 || !inWord(text[found - 1]))) { return true; }
+		}
+		return false;
+	}
+
+	bool saysOwner(const WrittenValue& value, std::string_view owner)
+	{
+		for (const std::string* text : { &value.text, &value.min, &value.max, &value.offset })
+		{
+			if (saysOwner(*text, owner)) { return true; }
+		}
+		if (!value.operations) { return false; }
+		return std::any_of(value.operations->begin(), value.operations->end(), [&](const WrittenOperation& operation)
+		{
+			return std::any_of(operation.operands.begin(), operation.operands.end(), [&](const WrittenOperand& operand) { return saysOwner(operand.value, owner); });
+		});
+	}
+
+	bool renameStart(std::string& text, const std::string& from, const std::string& to)
+	{
+		if (!saysOwner(text, from)) { return false; }
 
 		std::string out;
 		out.reserve(text.size() + to.size());
 		std::size_t i = 0;
 		while (i < text.size())
 		{
-			if (!word(text[i])) { out += text[i++]; continue; }
+			if (!inWord(text[i])) { out += text[i++]; continue; }
 			std::size_t end = i;
-			while (end < text.size() && word(text[end])) { ++end; }
-			if (end - i > from.size() && startsHere(i)) { out.append(to).append(text, i + from.size(), end - i - from.size()); }
+			while (end < text.size() && inWord(text[end])) { ++end; }
+			if (end - i > from.size() && startsAt(text, i, from)) { out.append(to).append(text, i + from.size(), end - i - from.size()); }
 			else { out.append(text, i, end - i); }
 			i = end;
 		}
@@ -747,6 +772,8 @@ namespace xge
 
 	bool renameInValue(WrittenValue& each, const std::string& from, const std::string& to)
 	{
+		if (!saysOwner(each, from)) { return false; }
+
 		bool changed = false;
 		for (std::string* text : { &each.text, &each.min, &each.max, &each.offset })
 		{
@@ -762,6 +789,17 @@ namespace xge
 			each.operations = std::move(operations);
 		}
 		return changed;
+	}
+
+	namespace
+	{
+		// Whether a command's variables or numbers name one of `owner`'s.
+		bool saysOwnerIn(const WrittenCommand& command, std::string_view owner)
+		{
+			bool says = saysOwner(command.variable, owner) || saysOwner(command.into, owner);
+			command.forEachValue([&](const WrittenValue& each) { says = says || saysOwner(each, owner); });
+			return says;
+		}
 	}
 
 	bool nameSelfIn(std::vector<WrittenCommand>& list, const std::string& name)
@@ -816,33 +854,13 @@ namespace xge
 
 	bool namesSelf(const WrittenCommand& command)
 	{
-		WrittenCommand probe = command;
-		return nameSelfIn(probe, "@self_");
+		if (command.test || (namesOf(command).object == Naming::OneObject && command.object.empty())) { return true; }
+		return saysOwnerIn(command, "@self");
 	}
 
 	namespace
 	{
-		// `from.` at the start of a name in a value made `to.`; whether any was.
-		bool renameObjectInValue(WrittenValue& each, const std::string& from, const std::string& to)
-		{
-			bool changed = false;
-			for (std::string* text : { &each.text, &each.offset, &each.min, &each.max })
-			{
-				changed = renameStart(*text, from, to) || changed;
-			}
-			if (each.operations)
-			{
-				auto operations = std::make_shared<std::vector<WrittenOperation>>(*each.operations);
-				for (WrittenOperation& operation : *operations)
-				{
-					for (WrittenOperand& operand : operation.operands) { changed = renameObjectInValue(operand.value, from, to) || changed; }
-				}
-				each.operations = std::move(operations);
-			}
-			return changed;
-		}
-
-		// The same in a test: the object it is about or measures to, its
+		// `from` made `to` in a test: the object it is about or measures to, its
 		// variable, its number, and what it holds.
 		bool renameObjectInCheck(WrittenCondition& condition, const std::string& from, const std::string& to)
 		{
@@ -852,7 +870,7 @@ namespace xge
 				if (*each == from) { *each = to; changed = true; }
 			}
 			changed = renameStart(condition.variableName, from, to) || changed;
-			changed = renameObjectInValue(condition.threshold, from, to) || changed;
+			changed = renameInValue(condition.threshold, from, to) || changed;
 			for (std::vector<WrittenCondition>* list : { &condition.parts, &condition.inner })
 			{
 				for (WrittenCondition& part : *list) { changed = renameObjectInCheck(part, from, to) || changed; }
@@ -877,7 +895,7 @@ namespace xge
 			{
 				changed = renameStart(*text, from, to) || changed;
 			}
-			command.forEachValue([&](WrittenValue& each) { changed = renameObjectInValue(each, from, to) || changed; });
+			command.forEachValue([&](WrittenValue& each) { changed = renameInValue(each, from, to) || changed; });
 			if (command.test)
 			{
 				auto test = std::make_shared<WrittenCondition>(*command.test);
@@ -889,14 +907,19 @@ namespace xge
 
 	bool namesOther(const WrittenCommand& command)
 	{
-		std::vector<WrittenCommand> probe{ command };
-		return renameObjectIn(probe, "@other", "@other_");
+		const WrittenHunt* hunt = std::get_if<WrittenHunt>(&command.own);
+		return command.object == "@other" || (hunt && (hunt->partner == "@other" || hunt->retreat == "@other"))
+			|| saysOwnerIn(command, "@other") || (command.test && namesOther(*command.test));
 	}
 
 	bool namesOther(const WrittenCondition& condition)
 	{
-		WrittenCondition probe = condition;
-		return renameObjectInCheck(probe, "@other", "@other_");
+		const auto test = [](const WrittenCondition& part) { return namesOther(part); };
+		const auto command = [](const WrittenCommand& each) { return namesOther(each); };
+		return condition.filterObject == "@other" || condition.distance == "@other" || condition.sees == "@other"
+			|| saysOwner(condition.variableName, "@other") || saysOwner(condition.threshold, "@other")
+			|| std::any_of(condition.parts.begin(), condition.parts.end(), test) || std::any_of(condition.inner.begin(), condition.inner.end(), test)
+			|| std::any_of(condition.first.begin(), condition.first.end(), command) || std::any_of(condition.commands.begin(), condition.commands.end(), command);
 	}
 
 	void nameOtherInTest(WrittenCondition& condition, const std::string& name)
@@ -911,10 +934,9 @@ namespace xge
 			std::vector<WrittenCollisionRule> rules;
 			for (WrittenCollisionRule& rule : object.writtenCollisionData.others)
 			{
-				WrittenCollisionRule probe = rule;
-				const bool inCommands = renameObjectIn(probe.commands, "@other", "@other_");
-				const bool inCheck = renameObjectInCheck(probe.check, "@other", "@other_");
-				if (!inCommands && !inCheck)
+				const bool saysOther = namesOther(rule.check)
+					|| std::any_of(rule.commands.begin(), rule.commands.end(), [](const WrittenCommand& command) { return namesOther(command); });
+				if (!saysOther)
 				{
 					rules.push_back(std::move(rule));
 					continue;

@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <span>
 #include <string>
 #include <map>
 #include <utility>
@@ -75,7 +76,7 @@ namespace xge
 		// keeps a texture by.
 		std::uint32_t index() const noexcept { return held ? held->index : 0; }
 		// How many times one object's own picture has been drawn again in
-		// place (Resources::replace): a window's texture of it made at
+		// place (Resources::redraw): a window's texture of it made at
 		// another is stale. Always 0 for a shared picture.
 		std::uint32_t version() const noexcept { return held ? held->version : 0; }
 
@@ -125,6 +126,8 @@ namespace xge
 	// negative (std::invalid_argument). minWidth and minHeight make it at
 	// least that big (the lines stay where they are, the rest is transparent).
 	Bitmap rasterizeLines(const std::vector<LineSegment>& lines, int minWidth = 0, int minHeight = 0);
+	// The same drawn into `bitmap`, in the room it has.
+	void rasterizeLines(Bitmap& bitmap, std::span<const LineSegment> lines, int minWidth = 0, int minHeight = 0);
 
 	// One filled shape to draw: its corners in order, in pixels from the top
 	// left of the sprite, the last joined back to the first.

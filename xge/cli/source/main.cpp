@@ -7,6 +7,7 @@
 #include "demos.h"
 #include "engine/folder.h"
 #include "generate.h"
+#include "report.h"
 #include "game/game.h"
 #include "game/random.h"
 #include "load/xml.h"
@@ -15,12 +16,19 @@
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
-#include <fstream>
 #include <iostream>
-#include <sstream>
-#include <stdexcept>
 #include <string>
 #include <vector>
+
+namespace
+{
+	// Games name their assets from the games folder, so it is made the
+	// working directory; one not found leaves it as it is.
+	void workIn(const std::filesystem::path& dataFolder)
+	{
+		if (!dataFolder.empty()) { std::filesystem::current_path(dataFolder); }
+	}
+}
 
 int main(int argc, char* argv[])
 {
@@ -67,11 +75,7 @@ int main(int argc, char* argv[])
 				}
 			}
 			if (files.empty() && missing == 0) { throw xge::CliError("no games to check in " + gamesDirectory.string()); }
-			if (!dataFolder.empty())
-			{
-				std::error_code ignored;
-				std::filesystem::current_path(dataFolder, ignored);
-			}
+			workIn(dataFolder);
 			const int failed = xge::checkGames(files, options.xml, std::cout) + missing;
 			return failed == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 		}
@@ -88,11 +92,7 @@ int main(int argc, char* argv[])
 					if (xge::readGame(file, options.xml).demo.recorded) { files.push_back(file); }
 				}
 			}
-			if (!dataFolder.empty())
-			{
-				std::error_code ignored;
-				std::filesystem::current_path(dataFolder, ignored);
-			}
+			workIn(dataFolder);
 			return xge::makeDemos(files, options.xml, std::cout);
 		}
 
@@ -115,6 +115,11 @@ int main(int argc, char* argv[])
 	catch (const xge::CliError& error)
 	{
 		std::cerr << "Error: " << error.what() << "\n\n" << xge::usageText();
+		return EXIT_FAILURE;
+	}
+	catch (const std::exception& error)
+	{
+		std::cerr << "Error: " << error.what() << '\n';
 		return EXIT_FAILURE;
 	}
 
@@ -159,41 +164,31 @@ int main(int argc, char* argv[])
 		return EXIT_SUCCESS;
 	}
 
-	// The engine reads assets/ relative to the working directory, so that is
-	// the games folder.
-	if (!dataFolder.empty())
-	{
-		std::error_code ignored;
-		std::filesystem::current_path(dataFolder, ignored);
-	}
-
-	std::cout << "file: " << filename << '\n'
-		<< "window: " << xge::windowBackendName(options.window) << '\n'
-		<< "xml: " << xge::xmlBackendName(options.xml) << '\n'
-		<< "audio: " << xge::audioBackendName(options.audio) << "\n\n";
-
-	// --frames: played to the end with no window, nothing printed but how
-	// far it got.
-	if (options.frames > 0)
-	{
-		return xge::playFrames(filename, options, std::cout);
-	}
-	if (options.seed)
-	{
-		xge::fixRandomSeed(options.seed);
-	}
-
 	// A game file that is wrong - an unknown tag, a missing <radius>, a value
 	// that will not evaluate - is reported by the exception loading it throws,
 	// with where in the file it was found.
 	try
 	{
+		workIn(dataFolder);
+
+		// --frames: played to the end with no window, nothing printed but how
+		// far it got.
+		if (options.frames > 0)
+		{
+			return xge::playFrames(filename, options, std::cout);
+		}
+		if (options.seed)
+		{
+			xge::fixRandomSeed(options.seed);
+		}
+
+		xge::reportLibraries(std::cout, filename, options);
+
 		// Game is fully evaluated the moment its constructor returns: every
 		// object's position, size, velocity, action and variable is real, with
 		// no window (the engine draws text and reads image files itself).
 		xge::Game game{ xge::readGame(filename, options.xml) };
 		game.copyFrom(xge::copiesOf(filename, options.xml));
-		game.printGame();
 		game.letComputerPlay(options.computer);
 
 		xge::Engine engine(game, options.window, options.audio);
@@ -209,30 +204,21 @@ int main(int argc, char* argv[])
 		}
 
 		if (options.framerate > 0) { engine.setFramerate(options.framerate); }
+		xge::reportLoading(std::cout, game);
+		const xge::PlayStart start(game);
 		engine.run();
+		xge::reportPlay(std::cout, game, engine, start);
 
 		if (options.record)
 		{
-			std::string text;
-			{
-				std::ifstream in(filename, std::ios::binary);
-				std::ostringstream read;
-				read << in.rdbuf();
-				text = read.str();
-			}
 			const xge::WrittenDemo demo = engine.recorded();
-			std::ofstream out(filename, std::ios::binary | std::ios::trunc);
-			out << xge::withDemo(text, demo);
-			if (!out)
-			{
-				throw std::runtime_error("could not write the demo into " + filename);
-			}
+			xge::replaceFile(filename, xge::withDemo(xge::fileText(filename), demo));
 			std::cout << "recorded " << demo.seconds << " seconds and " << demo.keys.size() << " key changes into " << std::filesystem::absolute(filename).string() << " as its <demo>\n";
 		}
 	}
 	catch (const std::exception& error)
 	{
-		std::cout << "Error: " << error.what() << '\n';
+		std::cerr << "Error: " << error.what() << '\n';
 		return EXIT_FAILURE;
 	}
 

@@ -39,23 +39,28 @@ namespace xge
 
 	PictureId Resources::own(Bitmap made)
 	{
-		const PictureId kept = keep(std::make_shared<const Bitmap>(std::move(made)));
+		const PictureId kept = keep(std::make_shared<Bitmap>(std::move(made)));
 		if (trying) { madeInTry.push_back(kept.index()); }
 		return kept;
 	}
 
-	void Resources::replace(PictureId& owned, Bitmap made)
+	void Resources::showSpare(PictureId& owned)
 	{
-		if (!owned) { return; }
-		// Another game's (the one this copy tries moves for): its own, new.
-		if (!holds(owned))
+		// None yet, or another game's (the one this copy tries moves for):
+		// its own, new.
+		if (!owned || !holds(owned))
 		{
-			owned = own(std::move(made));
+			owned = own(std::move(spare));
+			spare = {};
 			return;
 		}
 		noteChange(owned);
-		held(owned).bitmap = std::make_shared<const Bitmap>(std::move(made));
-		++held(owned).version;
+		PictureId::Held& shown = held(owned);
+		// Kept by a try too, or let go: a new one. Otherwise the two change
+		// places (own made it, so it is not a const Bitmap).
+		if (shown.bitmap.use_count() != 1) { shown.bitmap = std::make_shared<Bitmap>(std::move(spare)); spare = {}; }
+		else { std::swap(const_cast<Bitmap&>(*shown.bitmap), spare); }
+		++shown.version;
 	}
 
 	void Resources::release(PictureId owned)

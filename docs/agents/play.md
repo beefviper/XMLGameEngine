@@ -50,7 +50,9 @@ Tips for changing values, objects, frames, touches, spawning and loading. Back t
 
 Each rests on something that never changes while a game runs: `FrameRules::partners` and `mazeGrid`; `find`'s answers and `matching`; `Evaluator::compiled`; `isShown`, kept until `stageChanged()`. Anything new that changes the state stack, a scene or an object's owner calls `stageChanged()`.
 
-`xgetest "[speed]"` prints every game's load and frame times to compare builds.
+`xgetest "[speed]"` prints every game's load and frame times to compare builds, and `xgetest "[every_allocation]"` how often each asks for memory a frame and how much more it holds after three minutes.
+
+A frame makes nothing it can keep: a list worked out each frame is a member emptied and filled again (`MoveLists`, `SweepLists`), a picture drawn again goes into the room it had (`Resources::redraw`), and an error message's text is put together only where it is thrown. These lists belong to a `Game` or its `FrameRules`, never to the program: copies of a game play side by side on worker threads.
 
 ## Loading
 

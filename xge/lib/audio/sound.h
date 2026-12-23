@@ -7,7 +7,6 @@
 
 #include <cstdint>
 #include <optional>
-#include <ostream>
 #include <string>
 #include <vector>
 
@@ -111,6 +110,4 @@ namespace xge
 	// Everything that decides a sound's samples, as text with its numbers
 	// exact: two sounds with the same key sound the same (Resources::samples).
 	std::string soundKey(const SoundDesc& sound);
-
-	std::ostream& operator<<(std::ostream& o, const SoundDesc& sound);
 }

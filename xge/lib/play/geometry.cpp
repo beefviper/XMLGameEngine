@@ -492,7 +492,7 @@ namespace xge
 		switch (edge)
 		{
 		case Edge::Left:   return thing.position.x < 0;
-		case Edge::Right:  return thing.position.x > window.x - thing.size.x - 1;
+		case Edge::Right:  return thing.position.x > window.x - thing.size.x;
 		case Edge::Top:    return thing.position.y < 0;
 		case Edge::Bottom: return thing.position.y > window.y - thing.size.y;
 		}

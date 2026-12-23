@@ -41,6 +41,13 @@ namespace xge
 	std::optional<std::filesystem::path> locateGameFile(const std::string& game,
 		const std::filesystem::path& gamesDirectory);
 
+	// A file's whole text, and a file made to hold `text`: written beside it
+	// and moved into its place, so one that cannot be written whole (a full
+	// disk, the program stopped) leaves what was there. Each throws
+	// std::runtime_error, naming the file, when it cannot.
+	std::string fileText(const std::filesystem::path& file);
+	void replaceFile(const std::filesystem::path& file, const std::string& text);
+
 	// Where what a game <keeps> lasts between runs (Engine::keepIn):
 	// saves/<game>.xml, in the working directory (the games folder).
 	std::filesystem::path keptFileFor(const std::filesystem::path& gameFile);

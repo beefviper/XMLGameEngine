@@ -9,6 +9,7 @@
 #include "game/computer.h"
 #include "game/object.h"
 #include "game/states.h"
+#include "load/steps.h"
 #include "picture/image.h"
 
 #include <string>
@@ -69,8 +70,7 @@ namespace xge
 		// <demo>: a recorded game the attract mode plays (see WrittenDemo).
 		WrittenDemo demo;
 
-
-		// How it was checked against xgedef.xsd, as printGame() says it.
-		std::string validation;
+		// How long each step of reading it took, which Game adds its own to.
+		std::vector<LoadStep> loading;
 	};
 }

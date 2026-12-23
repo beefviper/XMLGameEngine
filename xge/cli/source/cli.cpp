@@ -18,7 +18,6 @@
 #include <exception>
 #include <filesystem>
 #include <fstream>
-#include <iostream>
 #include <memory>
 #include <optional>
 #include <string_view>
@@ -659,28 +658,19 @@ namespace xge
 		for (const std::string& file : files)
 		{
 			std::string problem;
+			try
 			{
-				// The libraries' "loading, parsed" lines are not the answer.
-				struct Unheard : std::streambuf
-				{
-					int overflow(int c) override { return traits_type::not_eof(c); }
-				} unheard;
-				std::streambuf* const before = std::cout.rdbuf(&unheard);
-				try
-				{
-					Game game{ readGame(file, xml) };
-					Engine engine(game, WindowBackend::None, AudioBackend::None);
-				}
-				catch (const std::exception& error)
-				{
-					problem = error.what();
-					if (problem.empty()) { problem = "it does not load"; }
-				}
-				catch (...)
-				{
-					problem = "it does not load";
-				}
-				std::cout.rdbuf(before);
+				Game game{ readGame(file, xml) };
+				Engine engine(game, WindowBackend::None, AudioBackend::None);
+			}
+			catch (const std::exception& error)
+			{
+				problem = error.what();
+				if (problem.empty()) { problem = "it does not load"; }
+			}
+			catch (...)
+			{
+				problem = "it does not load";
 			}
 			out << std::filesystem::path(file).filename().string() << ": " << (problem.empty() ? "ok" : problem) << '\n';
 			if (!problem.empty()) { ++failed; }
@@ -754,6 +744,11 @@ namespace xge
 				if (options.dumpEvery > 0 && played % options.dumpEvery == 0 && played < options.frames) { describe(); }
 			}
 			describe();
+			if (dump.is_open() && !dump.flush())
+			{
+				out << "Error: cannot write the dump to " << options.dump << '\n';
+				return EXIT_FAILURE;
+			}
 			if (picture)
 			{
 				engine.render();

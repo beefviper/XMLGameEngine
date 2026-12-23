@@ -421,7 +421,6 @@ TEST_CASE("cellarpests.xml: the BANG block turns over every beetle on its feet, 
 	CHECK(play.tam().variable.at("lives") == Approx(3.0f));
 }
 
-
 TEST_CASE("cellarpests.xml: the beetles come out of the top pipes, fall floor by floor and go back in at the bottom", "[cellarpests]")
 {
 	Played play("descriptions/cellarpests.xml");
@@ -600,4 +599,22 @@ TEST_CASE("cellarpests.xml: only a bump through a floor turns a beetle over; Tam
 	again.frames(30);
 	CHECK_FALSE(again.beetle().isVisible);
 	CHECK(again.get("tally").variable.at("kicked") == Approx(1.0f));
+}
+
+TEST_CASE("each side of the window is passed only by what is over it, the same on every side", "[geometry]")
+{
+	const Vector2f window{ 100, 80 };
+	const auto past = [&](float x, float y, Edge edge) { return pastWindowEdge(Box{ { x, y }, { 10, 10 } }, window, edge); };
+	CHECK_FALSE(past(0, 35, Edge::Left));
+	CHECK_FALSE(past(90, 35, Edge::Right));
+	CHECK_FALSE(past(89.5f, 35, Edge::Right));
+	CHECK_FALSE(past(45, 0, Edge::Top));
+	CHECK_FALSE(past(45, 70, Edge::Bottom));
+	CHECK(past(-0.5f, 35, Edge::Left));
+	CHECK(past(90.5f, 35, Edge::Right));
+	CHECK(past(45, -0.5f, Edge::Top));
+	CHECK(past(45, 70.5f, Edge::Bottom));
+
+	// It gets there when its side does, not a pixel before.
+	CHECK(timeToWindowEdge(Box{ { 80, 35 }, { 10, 10 } }, { 20, 0 }, window, Edge::Right) == 0.5f);
 }

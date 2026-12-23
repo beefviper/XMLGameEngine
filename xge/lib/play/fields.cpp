@@ -286,9 +286,8 @@ namespace xge
 			}
 		};
 
-		Bitmap blank(int width, int height, const Color& color)
+		void clear(Bitmap& bitmap, int width, int height, const Color& color)
 		{
-			Bitmap bitmap;
 			bitmap.width = width;
 			bitmap.height = height;
 			bitmap.rgba.resize(static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 4);
@@ -299,7 +298,6 @@ namespace xge
 				bitmap.rgba[i + 2] = color.b;
 				bitmap.rgba[i + 3] = color.a;
 			}
-			return bitmap;
 		}
 
 		void put(Bitmap& bitmap, int x, int y, const Color& color)
@@ -423,7 +421,7 @@ namespace xge
 				const int height = static_cast<int>(size.y);
 				if (part.redraw)
 				{
-					part.base = blank(width, height, part.claimedColor);
+					clear(part.base, width, height, part.claimedColor);
 					fill(part.base, part.open, part.openColor);
 					for (const Points& each : part.parts) { drawOutline(part.base, each, part.linesColor); }
 					drawOutline(part.base, part.open, part.linesColor);
@@ -431,7 +429,24 @@ namespace xge
 				const bool shown = field.drawn.picture->kind == ShapeKind::Line && part.picture && field.drawn.bitmap == part.picture;
 				if (shown && !part.redraw && !drawing && !part.showsDrawing) { return; }
 
-				Bitmap picture = part.base;
+				rules.resources().redraw(part.picture, [&](Bitmap& picture)
+				{
+					picture = part.base;
+					drawLines(picture, field, part);
+				});
+				part.redraw = false;
+				part.showsDrawing = drawing;
+
+				Picture& kind = field.drawn.picture.edit();
+				kind.kind = ShapeKind::Line;
+				kind.size = { static_cast<float>(width), static_cast<float>(height) };
+				field.drawn.bitmap = part.picture;
+				field.drawn.visualDirty = true;
+			}
+
+			// The lines its riders are drawing, and how far each has burnt.
+			void drawLines(Bitmap& picture, const Object& field, const Object::Field& part)
+			{
 				for (const Object& rider : objects)
 				{
 					const Object::Rider* riding = rules.parts().riders.find(rider.id);
@@ -457,16 +472,6 @@ namespace xge
 						burning -= length;
 					}
 				}
-				part.redraw = false;
-				part.showsDrawing = drawing;
-
-				if (part.picture) { rules.resources().replace(part.picture, std::move(picture)); }
-				else { part.picture = rules.resources().own(std::move(picture)); }
-				Picture& kind = field.drawn.picture.edit();
-				kind.kind = ShapeKind::Line;
-				kind.size = { static_cast<float>(width), static_cast<float>(height) };
-				field.drawn.bitmap = part.picture;
-				field.drawn.visualDirty = true;
 			}
 
 			void ride(Object& field, Object::Field& part, Object& rider, Object::Rider& riding, std::size_t riderIndex)
