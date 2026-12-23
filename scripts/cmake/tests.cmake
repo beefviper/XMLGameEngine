@@ -362,6 +362,7 @@ set(windows_cpp_games
 	games/descriptions/cometrun
 	games/descriptions/coralkeep
 	games/descriptions/cueball
+	games/descriptions/dockside
 	games/descriptions/embers
 	games/descriptions/flaklanes
 	games/descriptions/hedgehop

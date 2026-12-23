@@ -125,6 +125,13 @@
     </xsl:choose>
     <xsl:apply-templates select="." mode="weights"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates>
     <xsl:if test="$pixels-or-boxes and (. | ancestor::group)/collisions/type"><xsl:value-of select="concat('&#9;&#9;', $field, '.byPixels = true;&#10;')" /></xsl:if>
+    <!-- a number no rule changes, of its own among the groups its group is one of -->
+    <xsl:for-each select="self::member/parent::group[parent::group]/variables/variable">
+      <xsl:if test="key('shared-number', concat(@name, ' ', generate-id(ancestor::group[last()])))[2] and not(.//random)
+          and not(//*[self::inc or self::dec or self::set][@variable = current()/@name or substring-after(@variable, '.') = current()/@name])">
+        <xsl:value-of select="concat('&#9;&#9;', $field, '.')" /><xsl:call-template name="member-name" /><xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
+      </xsl:if>
+    </xsl:for-each>
     <xsl:if test="hidden | parent::group/hidden"><xsl:value-of select="concat('&#9;&#9;', $field)" /><xsl:call-template name="unseen" /><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:choose>
       <xsl:when test="parent::map" />
