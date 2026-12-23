@@ -59,7 +59,7 @@
     <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
     <xsl:variable name="kind" select="." />
     <xsl:text>&#10;&#9;void </xsl:text><xsl:call-template name="clocked-head"><xsl:with-param name="class" select="'Game::'" /></xsl:call-template><xsl:text>&#10;&#9;{&#10;</xsl:text>
-    <xsl:if test="hidden or .//die or .//despawn or .//off"><xsl:value-of select="concat('&#9;&#9;if (!', $one, '.visible) { return; }&#10;')" /></xsl:if>
+    <xsl:if test="hidden or .//die or .//despawn or .//off or descendant-or-self::*[count(. | $dying) = count($dying)]"><xsl:value-of select="concat('&#9;&#9;if (!', $one, '.visible) { return; }&#10;')" /></xsl:if>
     <xsl:for-each select="timers/timer">
       <xsl:variable name="sprite" select="@sprite" />
       <xsl:variable name="shows"><xsl:if test="$sprite"><xsl:value-of select="concat($one, '.look == ')" /><xsl:for-each select="$kind"><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each></xsl:if></xsl:variable>
@@ -90,7 +90,7 @@
 
   <!-- All of them, before anything moves: a screen one of them brings up plays
        what is left of the frame. -->
-  <xsl:variable name="timed" select="$states[timers/timer or objects//timers/timer[parent::timers[parent::object or parent::group]]]" />
+  <xsl:variable name="timed" select="$states[timers/timer or scenes/scene/timers/timer or objects//timers/timer[parent::timers[parent::object or parent::group]]]" />
   <xsl:template name="timers-name">
     <xsl:if test="$timed">&#9;&#9;void runTimers(float elapsed);&#10;</xsl:if>
     <xsl:for-each select="$clocked"><xsl:text>&#9;&#9;void </xsl:text><xsl:call-template name="clocked-head" /><xsl:text>;&#10;</xsl:text></xsl:for-each>
@@ -110,14 +110,16 @@
             <xsl:text>if (screen() == </xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>)&#10;&#9;&#9;{&#10;</xsl:text>
             <xsl:apply-templates select="$clocked[generate-id(ancestor::state) = generate-id(current())]" mode="clocked-call"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
             <xsl:apply-templates select="timers/timer" mode="run"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
+            <xsl:apply-templates select="self::state[scenes]" mode="scene-timers"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
             <xsl:text>&#9;&#9;}&#10;</xsl:text>
           </xsl:for-each>
         </xsl:when>
-        <xsl:otherwise><xsl:apply-templates select="$clocked" mode="clocked-call"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates><xsl:apply-templates select="$timed/timers/timer" mode="run"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates></xsl:otherwise>
+        <xsl:otherwise><xsl:apply-templates select="$clocked" mode="clocked-call"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates><xsl:apply-templates select="$timed/timers/timer" mode="run"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates><xsl:apply-templates select="$timed[scenes]" mode="scene-timers"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates></xsl:otherwise>
       </xsl:choose>
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:if>
   </xsl:template>
+  <xsl:template match="state" mode="scene-timers"><xsl:param name="indent" /><xsl:apply-templates select="$scene-timers" mode="in-scenes"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:template>
   <xsl:template match="timer" mode="run">
     <xsl:param name="indent" />
     <xsl:param name="thing" />

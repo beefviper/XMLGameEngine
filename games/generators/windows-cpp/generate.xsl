@@ -50,6 +50,7 @@
   <xsl:include href="words/fullscreen.xsl" />
   <xsl:include href="words/go.xsl" />
   <xsl:include href="words/grow.xsl" />
+  <xsl:include href="words/heading.xsl" />
   <xsl:include href="words/hop.xsl" />
   <xsl:include href="words/inc.xsl" />
   <xsl:include href="words/keep.xsl" />
@@ -59,6 +60,7 @@
   <xsl:include href="words/play.xsl" />
   <xsl:include href="words/rectangle.xsl" />
   <xsl:include href="words/reset.xsl" />
+  <xsl:include href="words/reveal.xsl" />
   <xsl:include href="words/reverse.xsl" />
   <xsl:include href="words/rows.xsl" />
   <xsl:include href="words/scenes.xsl" />

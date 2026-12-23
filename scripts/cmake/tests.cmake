@@ -359,6 +359,7 @@ xge_ctest_folder(xgetest long
 set(windows_cpp_games
 	games/descriptions/brickbat
 	games/descriptions/cometrun
+	games/descriptions/coralkeep
 	games/descriptions/cueball
 	games/descriptions/embers
 	games/descriptions/hedgehop
@@ -369,7 +370,9 @@ set(windows_cpp_games
 	xge/tests/written/cells
 	xge/tests/written/crossways
 	xge/tests/written/drift
+	xge/tests/written/hose
 	xge/tests/written/marbles
+	xge/tests/written/owls
 	xge/tests/written/rearranged
 	xge/tests/written/screens
 	xge/tests/written/tiers)

@@ -17,7 +17,7 @@
   <xsl:variable name="restarted" select="$bare-restarted | $objects[@name = //reset/@object]" />
   <xsl:variable name="new-game" select="//state/inputs//reset[not(@*)] | //state/conditions//reset[not(@*)] | //state/timers//reset[not(@*)] | //state//demo | $scenes" />
   <!-- and those a new game does -->
-  <xsl:variable name="again" select="$restarted | $objects[$new-game][count(. | $dying) = count($dying) or velocity or parent::group/velocity or actions or parent::group/actions or timers or ancestor::group/timers or (position | velocity | variables | parent::group/position | parent::group/velocity)/descendant::*[not(*)][key('scene-number', normalize-space(.))] or count(. | $untouching) = count($untouching)
+  <xsl:variable name="again" select="$restarted | $objects[$new-game][count(. | $dying) = count($dying) or velocity or parent::group/velocity or sprite/bitmap/@scene or @looks or (. | parent::group)/actions/action/*[not(self::fire or self::spawn or self::play)] or timers or ancestor::group/timers or (position | velocity | variables | parent::group/position | parent::group/velocity)/descendant::*[not(*)][key('scene-number', normalize-space(.))] or count(. | $untouching) = count($untouching)
       or .//random or key('changed-by-name', @name) or key('become-by-name', @name) or .//become
       or (. | parent::group)//*[self::inc or self::dec or self::set][not(contains(@variable, '.'))]][not(@name = /game/keeps/keep/@object)][not(parent::map)]" />
   <!-- groups started again together, and those of rows a new game does -->
@@ -26,7 +26,7 @@
   <!-- those whose look a rule changes -->
   <xsl:key name="changed-by-name" match="inc | dec | set" use="substring-before(@variable, '.')" />
   <xsl:key name="become-by-name" match="become" use="@object" />
-  <xsl:variable name="looked" select="$objects[(. | parent::group)/sprite[2]][key('become-by-name', @name) or (. | parent::group)//become[not(@object)]]" />
+  <xsl:variable name="looked" select="$objects[(. | parent::group)/sprite[2]][key('become-by-name', @name) or @looks or (. | parent::group)//become[not(@object)]]" />
 
   <xsl:template match="reset | reset/@object" mode="knows" />
   <xsl:template match="reset[@object]" mode="knows" priority="1">

@@ -112,7 +112,7 @@
     </xsl:choose>
     <xsl:apply-templates select="." mode="weights"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates>
     <xsl:if test="$pixels-or-boxes and (. | ancestor::group)/collisions/type"><xsl:value-of select="concat('&#9;&#9;', $field, '.byPixels = true;&#10;')" /></xsl:if>
-    <xsl:if test="hidden | parent::group/hidden"><xsl:value-of select="concat('&#9;&#9;', $field, '.visible = false;&#10;')" /></xsl:if>
+    <xsl:if test="hidden | parent::group/hidden"><xsl:value-of select="concat('&#9;&#9;', $field)" /><xsl:call-template name="unseen" /><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:choose>
       <xsl:when test="parent::map" />
       <xsl:when test="$again[generate-id() = generate-id(current())] and ($restarted[generate-id() = generate-id(current())] or velocity or parent::group/velocity or actions or parent::group/actions or .//random)">
@@ -148,10 +148,14 @@
     <xsl:if test="count(. | $looked) = count($looked)">
       <xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text>
       <xsl:if test="self::member"><xsl:apply-templates select="." mode="field" />, </xsl:if>
-      <xsl:call-template name="look"><xsl:with-param name="sprite" select="(. | parent::group)/sprite[1]/@name" /></xsl:call-template>
+      <xsl:choose>
+        <!-- that of the scene -->
+        <xsl:when test="(. | parent::group)/@looks"><xsl:text>static_cast&lt;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>::Look&gt;(number - 1)</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:call-template name="look"><xsl:with-param name="sprite" select="(. | parent::group)/sprite[1]/@name" /></xsl:call-template></xsl:otherwise>
+      </xsl:choose>
       <xsl:text>);&#10;</xsl:text>
     </xsl:if>
-    <xsl:if test="count(. | $dying) = count($dying)"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.visible = true;&#10;</xsl:text></xsl:if>
+    <xsl:if test="count(. | $dying) = count($dying)"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat('.visible = ', not(waiting or parent::group/waiting), ';&#10;')" /></xsl:if>
     <xsl:if test="count(. | $untouching) = count($untouching)"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.touchable = true;&#10;</xsl:text></xsl:if>
     <xsl:for-each select="(. | ancestor::group)/timers/timer[not(@sprite)]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing"><xsl:apply-templates select="$here" mode="field" /></xsl:with-param></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:for-each>
     <xsl:variable name="names" select="@name | parent::group/@name" />
@@ -192,7 +196,8 @@
       <xsl:value-of select="concat('&#9;&#9;', $field, '.')" /><xsl:call-template name="member-name" />
       <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
-    <xsl:if test="sprite | parent::group/sprite"><xsl:apply-templates select="." mode="put-in-place" /></xsl:if>
+    <xsl:if test="sprite/bitmap/@scene"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates></xsl:if>
+    <xsl:if test="sprite | parent::group/sprite"><xsl:apply-templates select="." mode="put-in-place" /><xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$field" /></xsl:call-template></xsl:if>
     <xsl:if test="(sprite | parent::group/sprite) and ($whole or velocity | parent::group/velocity | $again-here)">
       <xsl:apply-templates select="." mode="speed-again" />
       <!-- steer() finds the keys still held -->

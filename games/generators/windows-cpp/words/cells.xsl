@@ -77,7 +77,7 @@
       <xsl:text>&#10;&#9;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; Game::make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>()&#10;&#9;{&#10;&#9;&#9;</xsl:text>
       <xsl:apply-templates select="." mode="type" /><xsl:text>&amp; thing = </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.emplace_back();&#10;</xsl:text>
       <xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="'thing'" /></xsl:apply-templates>
-      <xsl:if test="hidden">&#9;&#9;thing.visible = false;&#10;</xsl:if>
+      <xsl:if test="hidden">&#9;&#9;thing<xsl:call-template name="unseen" />&#10;</xsl:if>
       <xsl:if test="$comings">&#9;&#9;changed = true;&#10;</xsl:if>
       <xsl:text>&#9;&#9;return thing;&#10;&#9;}&#10;</xsl:text>
     </xsl:for-each>
@@ -130,7 +130,9 @@
         <xsl:value-of select="concat('&#9;&#9;', $field)" /><xsl:text>.remove_if([](const Thing&amp; thing) { return thing.gone; });&#10;</xsl:text>
         <xsl:if test="@copies"><xsl:value-of select="concat('&#9;&#9;', $field, '.splice(', $field, '.end(), ')" /><xsl:apply-templates select="." mode="coming" /><xsl:text>);&#10;</xsl:text></xsl:if>
       </xsl:for-each>
-      <xsl:for-each select="$states[not(shows/show/@state)][(objects/*[sprite] | objects/map/*[sprite])[1][columns | rows | self::group[parent::map or @copies]]]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>.clear();&#10;</xsl:text></xsl:for-each>
+      <xsl:for-each select="$states[not(shows/show/@state)][(objects/descendant::*[self::object or self::group][sprite or member/sprite][not(ancestor::object)])[1][columns | rows | self::group[parent::map or @copies]]]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>.clear();&#10;</xsl:text></xsl:for-each>
+      <xsl:for-each select="$wholes[.//group/@copies]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>.clear();&#10;</xsl:text></xsl:for-each>
+      <xsl:call-template name="fill-wholes"><xsl:with-param name="its" select="$wholes[.//group/@copies]" /></xsl:call-template>
       <xsl:call-template name="fill-lists" />
       <xsl:if test="$comings">&#9;&#9;changed = false;&#10;</xsl:if>
       <xsl:text>&#9;}&#10;</xsl:text>

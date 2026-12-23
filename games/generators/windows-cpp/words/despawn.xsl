@@ -14,13 +14,13 @@
     <xsl:if test="ancestor::map/object/chain/@object = ancestor::group/@name">of what follows something</xsl:if>
   </xsl:template>
 
-  <xsl:template match="group[@copies]//despawn[not(@* or node())]" mode="knows" />
-  <xsl:template match="despawn[@object] | despawn/@object" mode="knows"><xsl:if test="self::despawn and not(@object = $copied/@name)">of what is there from the start</xsl:if></xsl:template>
+  <xsl:template match="group[@copies]//despawn[not(@* or node())] | group[group/@copies]//despawn[not(@* or node())]" mode="knows" />
+  <xsl:template match="despawn[@object] | despawn/@object" mode="knows"><xsl:if test="self::despawn and not(@object = $copied/ancestor-or-self::group/@name)">of what is there from the start</xsl:if></xsl:template>
 
   <xsl:template match="despawn" mode="statement">
     <xsl:param name="thing" />
     <xsl:choose>
-      <xsl:when test="@object"><xsl:text>despawn</xsl:text><xsl:apply-templates select="$copied[@name = current()/@object]" mode="titles" /><xsl:text>();</xsl:text></xsl:when>
+      <xsl:when test="@object"><xsl:for-each select="$copied[ancestor-or-self::group/@name = current()/@object]"><xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if><xsl:text>despawn</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>();</xsl:text></xsl:for-each></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat('despawn(', $thing, ');')" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>

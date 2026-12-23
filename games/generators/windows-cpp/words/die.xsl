@@ -10,12 +10,14 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <!-- what a rule takes out: things, and rows of them -->
-  <xsl:variable name="dying" select="$kinds[(. | ancestor::group)/*[self::collisions or self::actions or self::timers]//die] | $objects[ancestor::group/*[self::collisions or self::actions or self::timers]//die] | $copied" />
+  <xsl:variable name="dying" select="$kinds[(. | ancestor::group)/*[self::collisions or self::actions or self::timers]//die] | $objects[ancestor::group/*[self::collisions or self::actions or self::timers]//die] | $copied | $waiting" />
+  <!-- where things leave, what is in the game but not drawn says so -->
+  <xsl:variable name="secret" select="$dying and $kinds[hidden or member/hidden]" />
+  <xsl:template name="unseen"><xsl:choose><xsl:when test="$secret">.hidden = true;</xsl:when><xsl:otherwise>.visible = false;</xsl:otherwise></xsl:choose></xsl:template>
 
   <xsl:template match="collision/die[not(@* or node())] | action/die[not(@* or node())] | object/timers//die[not(@* or node())] | group/timers//die[not(@* or node())]" mode="knows">
     <xsl:choose>
       <xsl:when test="ancestor::map">of one of a map's</xsl:when>
-      <xsl:when test="$kinds[hidden or member/hidden]">in a game that hides things still in it</xsl:when>
     </xsl:choose>
   </xsl:template>
 
