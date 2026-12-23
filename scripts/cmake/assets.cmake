@@ -160,6 +160,7 @@ set(data_generators
 	"games/generators/web-js/verbs/spawn.xsl"
 	"games/generators/web-js/verbs/stick.xsl"
 	"games/generators/web-js/verbs/track.xsl"
+	"games/generators/words/colors.xsl"
 	"games/generators/words/gaps.xsl"
 	"games/generators/words/names.xsl"
 	"games/generators/words/pitches.xsl"
