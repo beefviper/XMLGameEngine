@@ -62,6 +62,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [build-and-layout](51-build-and-layout.md) | CMake, output, folders, pipeline | Built |
 | [cli](52-cli.md), [gui](53-gui.md) | `xgecli`; `xgegui` | Built |
 | [games](54-games.md) | Games as tests: what each game forced, three written from the schema alone, the 2600 list | Built |
+| [packages](55-packages.md) | A game in one `.xge` file: what is in it, how it is made and read | Built |
 | [ideas](57-ideas.md) | Scrolling, target profiles, state export, game ideas, large pieces left out | Idea |
 
 ## Keeping these files

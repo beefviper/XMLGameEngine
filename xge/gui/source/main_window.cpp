@@ -12,6 +12,7 @@
 #include "options_dialog.h"
 #include "generate.h"
 #include "help_menu.h"
+#include "engine/package.h"
 #include "load/xml.h"
 
 #include <QAction>
@@ -267,7 +268,7 @@ namespace xge
 
 	void MainWindow::chooseGame()
 	{
-		const QString file = QFileDialog::getOpenFileName(this, tr("Open Game"), lastDirectory, tr("Game files (*.xml)"));
+		const QString file = QFileDialog::getOpenFileName(this, tr("Open Game"), lastDirectory, tr("Game files (*.xml *.xge)"));
 		if (!file.isEmpty())
 		{
 			openGame(file);
@@ -481,6 +482,8 @@ namespace xge
 		{
 			action->setEnabled(session->isLoaded());
 		}
+		// A demo is written into the game's file, which a package is not.
+		if (isPackage(session->file().toStdString())) { recordAction->setEnabled(false); }
 		const auto seed = session->seed();
 		seedAction->setText(seed ? tr("S&eed: %1...").arg(*seed) : tr("S&eed..."));
 	}
@@ -648,6 +651,11 @@ namespace xge
 		{
 			QMessageBox::information(this, tr("Generate Program"),
 				tr("This build of xgegui has no libxslt, which writing a game out as a program needs."));
+			return;
+		}
+		if (isPackage(session->file().toStdString()))
+		{
+			QMessageBox::information(this, tr("Generate Program"), tr("A packed game is only played. Unzip it and open the .xml in it to write it out."));
 			return;
 		}
 		if (generateTargets().empty())

@@ -41,15 +41,17 @@ xgecli crumbs --frames 600 --keys start.xml --picture crumbs.png  # draw the las
 | `--dump-every <n>` | with `--dump`: also every n frames on the way |
 | `--picture <file>` | with `--frames`: draw the last frame into the file as a PNG, the game's size times its `<scale>`, with no window (`window/picture.h` draws it from the engine's own pictures) |
 | `--generate <target>` | write the game out as a program instead of playing it ([below](#generating-a-program)) |
-| `-o`, `--output <dir>` | where `--generate` writes (default `<game>-<target>`); an error without `--generate` |
+| `--pack` | pack the games given (several allowed, at least one) into a `<game>.xge` each ([below](#packed-games)). Exits 1 if any was not packed. Takes `-o` and `-x` only |
+| `-o`, `--output <dir>` | where `--generate` writes (default `<game>-<target>`), or the folder `--pack` writes in (default the working directory); an error without one of them |
 | `-h`, `--help` | usage, listing the libraries this build has |
 
-**Options.** A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a long one needs the space (`--game volley`, never `--game=volley`). Names are not case sensitive, and each option may be given once. Only libraries this build has can be named ([backends](engine.md#backends)). `--record`, `--check`, `--generate`, `--frames`, `--step`, `--framerate`, `--seed`, `--keys`, `--dump` and `--picture` are long only; `--record`, `--check`, `--generate` and `--frames` do not go together.
+**Options.** A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a long one needs the space (`--game volley`, never `--game=volley`). Names are not case sensitive, and each option may be given once. Only libraries this build has can be named ([backends](engine.md#backends)). `--record`, `--check`, `--generate`, `--frames`, `--step`, `--framerate`, `--seed`, `--keys`, `--dump`, `--picture` and `--pack` are long only; `--record`, `--check`, `--generate` and `--frames` do not go together.
 
 **Finding the game.** In order: as given; its file name in the working directory; `descriptions/` of the **games folder**.
 
 - The games folder is the first folder holding both `descriptions/` and `assets/`, looked for in the working directory, the program's folder and the folder above, each itself and then its `games/`.
 - The program then makes the games folder its working directory, so it runs from anywhere and asset paths (`assets/images/paddle.jpg`) are relative to it (`engine/folder.h`).
+- A file a game names is looked for beside the game first, then in the games folder, so a game can have a folder of its own anywhere, with its own `assets/`.
 
 **Output.** In a window it prints what it is made of and how it did, never the game's own contents (`--dump` is for those):
 
@@ -84,6 +86,42 @@ One `<moment>` each time it was written, inside a `<dump>` that names `games/xge
 
 An object has `sprite=` when it shows a named look. A run that throws still closes the file, with the moments written before it.
 
+## Packed games
+
+A `.xge` is one game in one file, to be given to somebody: a zip of the game's XML and every picture, sound and font it uses. It holds no program.
+
+```
+xgecli volley --pack               # writes volley.xge where it was started
+xgecli volley snake --pack -o out  # out/volley.xge and out/snake.xge
+xgecli volley.xge                  # plays it; so does xgegui
+```
+
+| In it | What |
+|---|---|
+| `volley.xml` | the game, at the top; there is only one |
+| `assets/` | every file the game names, a font's licence with it, and the engine's own font when a text names none |
+| `xgedef.xsd` | the schema, for an editor once it is unzipped |
+| `readme.txt` | the `volley.txt` beside the game, or a `readme.txt` there, if there is one |
+
+**Paths.** All files go under `assets/`, in the folders they were in. Where that makes another path, only the packed copy of the game is changed, and `--pack` prints each one.
+
+| The game names | In the package |
+|---|---|
+| `assets/images/player.jpg` | `assets/images/player.jpg` |
+| `../../../assets/pictures/player.jpg` | `assets/pictures/player.jpg` |
+| `../../art/enemies/boss.png` | `assets/art/enemies/boss.png` |
+| `sprites/hero.png` | `assets/sprites/hero.png` |
+| `C:\pictures\hero.png` | `assets/hero.png` (whole paths lose the folders they all share) |
+
+- Two different files that would get one name: the second is numbered (`boss2.png`).
+- A missing file, a game that will not load, or an SVG naming picture files of its own stops the packing, and nothing is written.
+
+**Playing.** A package is read from the zip; nothing is unpacked to disk. It uses only what is in it, and one naming anything else does not load. High scores go in `saves/` as any game's do, by the game's file name. `--check`, `--frames` and the rest of playing work on one; `--record`, `--make-demo` and `--generate` do not.
+
+**Unpacking.** Any zip program. The folder is a game that plays, can be edited, and can be packed again. One made by hand plays too: zip what is in the game's folder, not the folder itself.
+
+Every shipped game is packed by the tests (`xgetest "[packages]"`, part of `ctest`) into `output/<config>/packages/`. Design: [packages](../designs/55-packages.md).
+
 ## xgegui
 
 The Qt 6 application, built only when Qt is found.
@@ -94,6 +132,7 @@ The Qt 6 application, built only when Qt is found.
 - **Help** opens the project's pages on GitHub in the browser: Home Page, Guide, Reference, The Games, Plan, and Report a Problem (its issues). **About XMLGameEngine** shows the repository, the licence, how the program was built (Debug or Release, compiler, C++ version) and every library and font it is made with, each with its version and a link to its home; **Copy Versions** puts the list on the clipboard for a problem report. The engine's part of the list is `libraries()` (`engine/libraries.h`), read from each library's own headers, so it names only the backends built.
 - While it plays, a line under the frame rate says where a frame's time goes, averaged over each half second: **step** (the game's `input()` and `update()`), **draw** (`render()`), and **paint** (Qt putting the picture on the screen, the Qt renderer's only).
 - A game that will not load is shown as a message, and the program carries on.
+- A [packed game](#packed-games) opens as any other does. File shows its XML but does not edit it, and Record Demo is off, as nothing is written into a package.
 - The game is drawn as large as fits, keeping its proportions. A bar under it shows the defined size, its scale and the percent shown, with smaller, 100% and bigger buttons.
 - One window or two: the game can have its own window, opened by the chosen library.
 

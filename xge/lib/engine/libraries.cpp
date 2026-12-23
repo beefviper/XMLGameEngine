@@ -7,6 +7,7 @@
 
 #include <dr_mp3.h>
 #include <lunasvg.h>
+#include <miniz.h>
 #include <plutovg.h>
 
 #ifdef XGE_WITH_XERCES
@@ -86,6 +87,7 @@ namespace xge
 		all.push_back({ "lunasvg", LUNASVG_VERSION_STRING, "https://github.com/sammycage/lunasvg", "drawing SVG pictures" });
 		all.push_back({ "plutovg", PLUTOVG_VERSION_STRING, "https://github.com/sammycage/plutovg", "reading picture files, drawing text" });
 		all.push_back({ "dr_mp3", DRMP3_VERSION_STRING, "https://github.com/mackron/dr_libs", "reading MP3 sounds" });
+		all.push_back({ "miniz", MZ_VERSION, "https://github.com/richgel999/miniz", "reading and writing .xge packages" });
 		all.push_back({ "stb_vorbis", "1.25", "https://github.com/nothings/stb", "reading Ogg sounds" });
 		return all;
 	}

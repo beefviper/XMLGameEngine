@@ -5,6 +5,8 @@
 
 #include "engine/folder.h"
 
+#include "engine/package.h"
+
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
@@ -157,6 +159,12 @@ namespace xge
 		};
 
 		const std::filesystem::path folder = gameFile.parent_path();
+		const std::filesystem::path engines{ "xgedef.xsd" };   // in the working directory, the games folder
+		if (isInPackage(gameFile))
+		{
+			return isFile(engines) ? engines : folder / std::filesystem::path(schemaLocation).filename();
+		}
+
 		const std::filesystem::path named = folder / schemaLocation;
 		if (isFile(named))
 		{
@@ -179,6 +187,8 @@ namespace xge
 			at = at.parent_path();
 		}
 
+		// A game kept in a folder of its own, away from the games folder.
+		if (name == engines && isFile(engines)) { return std::filesystem::absolute(engines, error); }
 		return named;
 	}
 

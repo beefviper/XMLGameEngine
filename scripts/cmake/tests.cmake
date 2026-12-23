@@ -129,6 +129,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_cli.cpp"
 	"xge/tests/engine/test_report.cpp"
 	"xge/tests/engine/test_data_folder.cpp"
+	"xge/tests/engine/test_packages.cpp"
 	"xge/tests/engine/test_generate.cpp"
 	"xge/tests/games/test_swarmdive.cpp"
 	"xge/tests/games/test_vinerun.cpp"

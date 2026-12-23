@@ -5,9 +5,11 @@
 
 #include "xml/pugixml.h"
 
+#include "engine/package.h"
+
 #include <cstddef>
-#include <fstream>
-#include <sstream>
+#include <optional>
+#include <string>
 
 namespace xge
 {
@@ -76,7 +78,8 @@ namespace xge
 
 	bool PugiXmlDocument::load(const std::string& filename)
 	{
-		const pugi::xml_parse_result result = document.load_file(filename.c_str());
+		const std::optional<std::string> text = wholeFile(filename);
+		const pugi::xml_parse_result result = text ? document.load_buffer(text->data(), text->size()) : document.load_file(filename.c_str());
 		if (!result)
 		{
 			errorMessage = result.description();
@@ -85,10 +88,7 @@ namespace xge
 
 		// The lines, for each element's line(): PugiXML knows where in the
 		// file a tag is, not on which line.
-		std::ifstream file(filename, std::ios::binary);
-		std::stringstream text;
-		text << file.rdbuf();
-		lines = lineStarts(text.str());
+		lines = lineStarts(text.value_or(std::string{}));
 
 		return true;
 	}

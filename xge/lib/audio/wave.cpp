@@ -6,12 +6,12 @@
 #include "audio/wave.h"
 
 #include "audio/sound.h"
+#include "engine/package.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <fstream>
-#include <iterator>
+#include <optional>
 #include <stdexcept>
 #include <string>
 
@@ -49,9 +49,9 @@ namespace xge
 			return std::runtime_error("the sound file '" + file.generic_string() + "' " + why);
 		};
 
-		std::ifstream in(file, std::ios::binary);
-		if (!in) { throw fail("cannot be opened"); }
-		const std::vector<unsigned char> bytes{ std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>() };
+		const std::optional<std::string> read = wholeFile(file);
+		if (!read) { throw fail("cannot be opened"); }
+		const std::vector<unsigned char> bytes(read->begin(), read->end());
 		if (bytes.size() < 12 || !tagAt(bytes, 0, "RIFF") || !tagAt(bytes, 8, "WAVE")) { throw fail("is not a WAV file"); }
 
 		// The chunks after the header, each a tag, a size and that many bytes

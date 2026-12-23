@@ -53,6 +53,10 @@ namespace xge
 		// <styles>: what a <text> or a <bitmap> can take by style="..." (see applyStyles).
 		std::vector<WrittenStyle> styles;
 
+		// The font of a <text> that names none, when the game's own folder or
+		// package holds it (assets/fonts/tuffy.ttf there); empty: the engine's.
+		std::string standardFont;
+
 		// <sheets>: the picture files sprites, animations and packs cut their
 		// pictures from (see Sheet).
 		std::vector<Sheet> sheets;

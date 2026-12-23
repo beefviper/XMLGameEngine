@@ -6,6 +6,7 @@
 #include "file_tree.h"
 
 #include "engine/folder.h"
+#include "engine/package.h"
 #include "picture/color.h"
 #include "xml/document.h"
 
@@ -15,7 +16,6 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
-#include <QFile>
 #include <QFont>
 #include <QHeaderView>
 #include <QIcon>
@@ -37,8 +37,10 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <exception>
 #include <functional>
 #include <limits>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
@@ -305,6 +307,7 @@ namespace xge
 		tree->clear();
 		written = XmlText{};
 		openFile.clear();
+		packed = false;
 		history.clear();
 		at = savedAt = 0;
 		message->hide();
@@ -319,11 +322,19 @@ namespace xge
 		message->show();
 	}
 
+	void FileTree::showPackedNote()
+	{
+		message->setStyleSheet(QString());
+		message->setText(tr("A packed game is shown, not edited. To change it, unzip it and open the .xml in it."));
+		message->show();
+	}
+
 	void FileTree::showLoadProblem(const QString& problem)
 	{
 		message->setStyleSheet(QStringLiteral("color: %1").arg(kProblemColor.name()));
 		message->setText(problem);
 		message->setVisible(!problem.isEmpty());
+		if (problem.isEmpty() && packed) { showPackedNote(); }
 	}
 
 	void FileTree::open(const QString& file)
@@ -341,14 +352,26 @@ namespace xge
 		}
 		openFile = file;
 
-		QFile reading(file);
-		if (!reading.open(QIODevice::ReadOnly))
+		packed = isPackage(file.toStdString());
+		std::string gameFile;
+		std::optional<std::string> read;
+		try
+		{
+			gameFile = gameFileIn(file.toStdString());
+			read = wholeFile(gameFile);
+		}
+		catch (const std::exception& e)
+		{
+			showProblem(qtext(e.what()));
+			return;
+		}
+		if (!read)
 		{
 			showProblem(tr("Cannot read %1").arg(file));
 			return;
 		}
-		const QByteArray bytes = reading.readAll();
-		if (!written.read(std::string(bytes.constData(), static_cast<std::size_t>(bytes.size()))))
+		if (packed) { showPackedNote(); }
+		if (!written.read(*read))
 		{
 			showProblem(tr("%1 is not well formed: %2").arg(file, qtext(written.error())));
 			return;
@@ -363,8 +386,8 @@ namespace xge
 		{
 			if (attribute.name == "xsi:noNamespaceSchemaLocation") { location = attribute.value; }
 		}
-		const std::filesystem::path schema = findSchema(file.toStdString(), location);
-		guided = std::filesystem::exists(schema) && guide.load(schema.string(), XmlDocumentFactory::defaultBackend());
+		const std::filesystem::path schema = findSchema(gameFile, location);
+		guided = fileExists(schema) && guide.load(schema.string(), XmlDocumentFactory::defaultBackend());
 
 		fill();
 		emit stateChanged();
@@ -397,6 +420,10 @@ namespace xge
 			if (!node.parent && node.kind == XmlText::Node::Kind::Comment) { addComment(nullptr, index); }
 		}
 		addElement(nullptr, written.root(), place, false);
+		if (packed)
+		{
+			for (QTreeWidgetItemIterator it(tree); *it; ++it) { (*it)->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable); }
+		}
 
 		if (first)
 		{
@@ -740,7 +767,7 @@ namespace xge
 	void FileTree::showMenu(const QPoint& point)
 	{
 		QTreeWidgetItem* item = tree->itemAt(point);
-		if (!item) { return; }
+		if (!item || packed) { return; }
 		const Row row = static_cast<Row>(item->data(0, kRowRole).toInt());
 		const std::size_t node = item->data(0, kNodeRole).toULongLong();
 		QMenu menu(this);
