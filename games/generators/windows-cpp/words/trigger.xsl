@@ -128,7 +128,7 @@
         <xsl:text>);</xsl:text>
       </xsl:variable>
       <xsl:choose>
-        <xsl:when test="group or columns or rows"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="end" select="' { '" /></xsl:apply-templates><xsl:value-of select="concat($call, ' }')" /></xsl:when>
+        <xsl:when test="group or columns or rows or parent::map"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="end" select="' { '" /></xsl:apply-templates><xsl:value-of select="concat($call, ' }')" /></xsl:when>
         <xsl:otherwise>
           <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
           <xsl:for-each select="member"><xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if><xsl:value-of select="substring-before($call, concat('(', $one))" />(<xsl:apply-templates select="." mode="field" /><xsl:value-of select="substring-after($call, concat('(', $one))" /></xsl:for-each>
@@ -246,7 +246,7 @@
       <xsl:when test="$screens">
         <xsl:text>		if (pressed)
 		{
-			switch (screen())
+</xsl:text><xsl:call-template name="step-begins" /><xsl:text>			switch (screen())
 			{
 </xsl:text>
         <xsl:for-each select="$states[count(.//input[(@button | button | letters)[count(. | $doing) = count($doing)]]) &gt; 0]">
@@ -255,7 +255,7 @@
           <xsl:text>&#9;&#9;&#9;&#9;break;&#10;</xsl:text>
         </xsl:for-each>
         <xsl:if test="$states[not(.//input[(@button | button | letters)[count(. | $doing) = count($doing)]])]">&#9;&#9;&#9;default: break;&#10;</xsl:if>
-        <xsl:text>&#9;&#9;&#9;}&#10;&#9;&#9;}&#10;</xsl:text>
+        <xsl:text>&#9;&#9;&#9;}&#10;</xsl:text><xsl:call-template name="step-ends" /><xsl:text>&#9;&#9;}&#10;</xsl:text>
       </xsl:when>
       <xsl:otherwise>
         <xsl:text>&#9;&#9;if (pressed)&#10;&#9;&#9;{&#10;</xsl:text>

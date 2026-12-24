@@ -55,10 +55,12 @@
       </xsl:choose>
     </xsl:for-each>
   </xsl:template>
-  <xsl:template match="objects/map[@in][not(cells)] | scenes/scene/map[@name = //objects/map[not(cells)]/@name] | scene/map/@name" mode="knows" />
-  <xsl:template match="map[@in][not(cells)]" mode="record" priority="1">
+  <xsl:template match="objects/map[@in] | scenes/scene/map[@name = //objects/map/@name] | scene/map/@name" mode="knows" />
+  <!-- the maps of cells that have other rows in each scene -->
+  <xsl:variable name="rooms-of-maps" select="$maps[@in]" />
+  <xsl:template match="map[@in]" mode="record" priority="1">
     <xsl:variable name="map" select="." />
-    <xsl:value-of select="concat('&#10;&#9;// A letter a tile, for what starts there: the ', @name, ' of each ', $scenes/@one, '.&#10;&#9;inline const std::array&lt;Map, ', count($scenes/scene), '&gt; ')" />
+    <xsl:value-of select="concat('&#10;&#9;// A letter a ', substring('tile, for what starts there', 1, 99 * not(cells)), substring('cell', 1, 4 * boolean(cells)), ': the ', @name, ' of each ', $scenes/@one, '.&#10;&#9;inline const std::array&lt;Map, ', count($scenes/scene), '&gt; ')" />
     <xsl:apply-templates select="." mode="of-rooms" /><xsl:text>{ {&#10;</xsl:text>
     <xsl:for-each select="$scenes/scene">
       <xsl:text>&#9;&#9;{ </xsl:text>

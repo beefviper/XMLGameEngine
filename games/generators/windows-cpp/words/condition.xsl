@@ -58,8 +58,8 @@
       <xsl:when test="@touching and (equal = 0 or above = 0 or atleast = 1) and @object = $objects[not(ancestor::map)]/@name and not(@variable or @class) and $objects[not(ancestor::map)][@class = current()/@touching]" />
       <xsl:when test="not(@variable and $tests)">unknown</xsl:when>
       <xsl:when test="@object and @class">an object of a class</xsl:when>
-      <xsl:when test="@object and not(($grids | $copied)/@name = @object or $objects[@name = current()/@object or parent::group/@name = current()/@object])">of an object that is not in the game's screens</xsl:when>
-      <xsl:when test="not(@object or @class) and not(ancestor::collision or ancestor::*[self::object or self::group][1]//timer)">of no object</xsl:when>
+      <xsl:when test="@object and not(($grids | $lists)/@name = @object or $objects[@name = current()/@object or parent::group/@name = current()/@object])">of an object that is not in the game's screens</xsl:when>
+      <xsl:when test="not(@object or @class) and not(ancestor::collision or ancestor::action or ancestor::*[self::object or self::group][1]//timer)">of no object</xsl:when>
       <xsl:when test="not(@object or @class) and not(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable/@name = @variable or contains(' x y velocity.x velocity.y ', concat(' ', @variable, ' ')) or @variable = 'speed' and $speeding or @variable = 'heading' and (ancestor::*/heading or ancestor::*[self::object or self::group][1]//heading) or contains(' altitude rise ', concat(' ', @variable, ' ')) and ancestor::*/altitude)">how its own object moves</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -68,7 +68,39 @@
   <xsl:variable name="begun" select="($states | $states/scenes/scene)/conditions[condition[@on = 'start'][not(@object or @class)]]" />
   <xsl:template match="condition/@on" mode="knows" />
   <xsl:template match="condition[@on]" mode="knows" priority="2">
-    <xsl:if test="@on != 'start' or @object or @class or @variable or @sprite or any or condition or not(count(.. | $begun) = count($begun))">of when a test starts or stops holding</xsl:if>
+    <xsl:if test="@on != 'start' or any or not(count(. | $beginning) = count($beginning) or count(.. | $begun) = count($begun))">of when a test stops holding, or in another</xsl:if>
+  </xsl:template>
+  <!-- of something: once each time that begins to be so -->
+  <xsl:variable name="beginning" select="($states | $states/scenes/scene)/conditions/condition[@on = 'start'][@object or @class]" />
+  <xsl:key name="beginning-named" match="condition[@on = 'start'][@object or @class][@name]" use="@name" />
+  <!-- one for all the scenes' of a name -->
+  <xsl:variable name="beginnings" select="$beginning[not(@name) or generate-id() = generate-id(key('beginning-named', @name)[1])]" />
+  <xsl:template name="beginning-name">
+    <xsl:call-template name="camel"><xsl:with-param name="name"><xsl:value-of select="@name" /><xsl:if test="not(@name)"><xsl:value-of select="concat(../../@name, ' ', count(preceding-sibling::condition) + 1)" /></xsl:if> begins</xsl:with-param></xsl:call-template>
+  </xsl:template>
+  <xsl:template name="beginning-type">
+    <xsl:if test="$beginning">
+// Something that is done once each time it begins to be so.
+struct Beginning
+{
+	bool held = false;
+	bool due = false;
+
+	void see(bool holds)
+	{
+		due = due || (holds &amp;&amp; !held);
+		held = holds;
+	}
+	bool now() { return std::exchange(due, false); }
+};
+</xsl:if>
+  </xsl:template>
+  <xsl:template name="beginning-fields">
+    <xsl:for-each select="$beginnings"><xsl:text>&#9;&#9;Beginning </xsl:text><xsl:call-template name="beginning-name" /><xsl:text>;&#10;</xsl:text></xsl:for-each>
+  </xsl:template>
+  <xsl:template name="beginnings-again">
+    <xsl:param name="of" select="$beginnings" />
+    <xsl:for-each select="$of"><xsl:text>&#9;&#9;</xsl:text><xsl:call-template name="beginning-name" /><xsl:text> = {};&#10;</xsl:text></xsl:for-each>
   </xsl:template>
   <xsl:template name="new-name"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, self::scenes/@one, ' new')" /></xsl:call-template></xsl:template>
 
@@ -91,6 +123,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
     <xsl:param name="thing" />
     <xsl:param name="wrap" select="false()" />
     <xsl:param name="which" select="false()" />
+    <xsl:param name="seen" select="false()" />
     <xsl:variable name="variable" select="@variable" />
     <xsl:variable name="sprite" select="@sprite" />
     <xsl:variable name="number" select="atleast | atmost | above | below | equal | unequal" />
@@ -107,8 +140,10 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
       <xsl:if test="$number"><xsl:apply-templates select="$number" mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates></xsl:if>
     </xsl:variable>
     <xsl:choose>
-      <xsl:when test="@on"><xsl:for-each select="(ancestor::state | ancestor::scenes)[last()]"><xsl:call-template name="new-name" /></xsl:for-each></xsl:when>
+      <xsl:when test="count(. | $beginning) = count($beginning) and not($seen)"><xsl:call-template name="beginning-name" />.now()</xsl:when>
+      <xsl:when test="@on and not(@object or @class)"><xsl:for-each select="(ancestor::state | ancestor::scenes)[last()]"><xsl:call-template name="new-name" /></xsl:for-each></xsl:when>
       <xsl:when test="count(. | $nearest-of-class) = count($nearest-of-class)"><xsl:apply-templates select="." mode="nearest-of-class" /></xsl:when>
+      <xsl:when test="count(. | $extremes) = count($extremes)"><xsl:apply-templates select="." mode="extreme" /></xsl:when>
       <xsl:when test="count(. | $totals) = count($totals)"><xsl:apply-templates select="." mode="total" /></xsl:when>
       <!-- other.look == Mouse::Look::Run -->
       <xsl:when test="@who = 'other'">
@@ -161,7 +196,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
       </xsl:when>
       <xsl:when test="any"><xsl:apply-templates select="any" mode="test"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="wrap" select="$wrap" /></xsl:apply-templates></xsl:when>
       <xsl:when test="@object or @class">
-        <xsl:variable name="about" select="$objects[@name = current()/@object or parent::group/@name = current()/@object or @class = current()/@class or parent::group/@class = current()/@class] | ($grids | $copied)[@name = current()/@object or @class = current()/@class]" />
+        <xsl:variable name="about" select="$objects[@name = current()/@object or parent::group/@name = current()/@object or @class = current()/@class or parent::group/@class = current()/@class] | ($grids | $lists)[@name = current()/@object or @class = current()/@class]" />
         <xsl:if test="$wrap and count($about) &gt; 1">(</xsl:if>
         <xsl:for-each select="$about">
           <xsl:if test="position() &gt; 1"> || </xsl:if>
@@ -301,7 +336,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
       <xsl:otherwise>
         <xsl:call-template name="when">
           <xsl:with-param name="test" select="$test" />
-          <xsl:with-param name="commands" select="@on | *[not(self::any or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees)]" />
+          <xsl:with-param name="commands" select="@on[not(../@object or ../@class)] | *[not(self::any or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees)]" />
           <xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="word" select="$word" />
         </xsl:call-template>
       </xsl:otherwise>
@@ -339,7 +374,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
     <xsl:param name="commands" />
     <xsl:param name="thing" />
     <xsl:param name="indent" />
-    <xsl:variable name="refusable"><xsl:if test="$commands[2]/ancestor::*[self::action or self::timer or self::then]"><xsl:apply-templates select="$commands[1]" mode="refusable"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:if></xsl:variable>
+    <xsl:variable name="refusable"><xsl:if test="$commands[2]/ancestor::*[self::action or self::timer or self::then] or $commands[2] and $commands[1][self::shove or self::merge]"><xsl:apply-templates select="$commands[1]" mode="refusable"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:if></xsl:variable>
     <xsl:variable name="then"><xsl:apply-templates select="$commands[1]" mode="then" /></xsl:variable>
     <xsl:choose>
       <xsl:when test="not($commands)" />
@@ -407,7 +442,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
   </xsl:template>
 
   <xsl:template match="condition" mode="verb">
-    <xsl:variable name="asked" select="$states/conditions//condition[@sprite or @variable][@object = ($grids | $copied)/@name or @class = ($grids | $copied)/@class]" />
+    <xsl:variable name="asked" select="$states/conditions//condition[@sprite or @variable][@object = ($grids | $lists)/@name or @class = ($grids | $lists)/@class][count(. | $totals) != count($totals) or not($totals)][count(. | $extremes) != count($extremes) or not($extremes) or @total = 'lowest' and (atmost or below) or @total = 'highest' and (atleast or above)]" />
     <xsl:if test="$asked[count(. | $picking) != count($picking)] or //condition[@who = 'group']">
 // Whether that is so of any of them.
 template &lt;typename Things, typename Test&gt;
@@ -449,6 +484,7 @@ auto which(Things&amp; things, Test test)
     <xsl:variable name="each" select="$own | scenes/scene/conditions//condition[not(ancestor::any)][not(condition)]" />
     <xsl:if test="$each">
       <xsl:if test="not($first)"><xsl:text>&#10;</xsl:text></xsl:if>
+      <xsl:for-each select="$beginnings[generate-id(ancestor::state) = generate-id(current())]"><xsl:text>&#9;&#9;</xsl:text><xsl:call-template name="beginning-name" /><xsl:text>.see(</xsl:text><xsl:apply-templates select="." mode="test"><xsl:with-param name="seen" select="true()" /></xsl:apply-templates><xsl:text>);&#10;</xsl:text></xsl:for-each>
       <xsl:if test="$each[2]">&#9;&#9;// the first of these that holds&#10;</xsl:if>
       <!-- the state's before its scene's -->
       <xsl:for-each select="$each">

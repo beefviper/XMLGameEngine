@@ -330,9 +330,11 @@ set(windows_cpp_games
 	games/descriptions/burrow
 	games/descriptions/cometrun
 	games/descriptions/coralkeep
+	games/descriptions/crates
 	games/descriptions/cueball
 	games/descriptions/darkmanor
 	games/descriptions/dockside
+	games/descriptions/doubles
 	games/descriptions/embers
 	games/descriptions/flaklanes
 	games/descriptions/hailword

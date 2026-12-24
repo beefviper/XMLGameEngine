@@ -87,6 +87,7 @@
   <xsl:include href="words/seat.xsl" />
   <xsl:include href="words/sees.xsl" />
   <xsl:include href="words/seek.xsl" />
+  <xsl:include href="words/shove.xsl" />
   <xsl:include href="words/spawn.xsl" />
   <xsl:include href="words/stick.xsl" />
   <xsl:include href="words/swing.xsl" />
@@ -101,6 +102,7 @@
   <xsl:include href="words/track.xsl" />
   <xsl:include href="words/trigger.xsl" />
   <xsl:include href="words/type.xsl" />
+  <xsl:include href="words/undo.xsl" />
   <xsl:include href="words/wrap.xsl" />
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />

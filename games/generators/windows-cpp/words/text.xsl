@@ -14,24 +14,27 @@
 
   <xsl:variable name="written" select="$objects[sprite/text/*[self::number or self::choose]]" />
 
+  <!-- pieces of a map with a number on them -->
+  <xsl:variable name="written-cells" select="$map-groups[sprite/text/number]" />
+
   <xsl:template match="member/sprite | styles | style | style/@name | style/size | sprite/text | text/@style | text/content | text/size | number[parent::text]" mode="knows" />
   <xsl:template match="style" mode="knows"><xsl:if test="not(size) and //text/@style = @name">a &lt;style&gt; with no &lt;size&gt;</xsl:if></xsl:template>
   <xsl:template match="style/size | text/size" mode="knows"><xsl:if test="string(number(.)) = 'NaN'">a size that is not a plain number</xsl:if></xsl:template>
   <xsl:template match="text" mode="knows" priority="1">
     <xsl:choose>
       <xsl:when test="word and count(*) = 1 and @style" />
+      <xsl:when test="ancestor::map and count(../../sprite) = 1 and @style" />
       <xsl:when test="ancestor::group and not(ancestor::member)">words in a group, the same for all of it</xsl:when>
       <xsl:when test="ancestor::member and ../../sprite[2]">words that one of a group changes</xsl:when>
       <xsl:when test="ancestor::member and number">a number one of a group shows</xsl:when>
       <xsl:when test="not(@style) and not(size)">words with no size</xsl:when>
-      <xsl:when test="number and count(../../sprite) &gt; 1">a number in one look of several</xsl:when>
       <xsl:when test="number and ../../velocity">a number that moves</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="text/number" mode="knows">
     <xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable>
     <xsl:variable name="part" select="substring-after(normalize-space(.), '.')" />
-    <xsl:if test="$count = '' and not($objects[@name = substring-before(normalize-space(current()), '.')][(. | parent::group)/variables/variable/@name = $part or contains(' x y width height velocity.x velocity.y ', concat(' ', $part, ' '))])">a number nothing here has</xsl:if>
+    <xsl:if test="$count = '' and not(self) and not($part = '@scene' and $objects[@name = substring-before(normalize-space(current()), '.')]) and not($objects[@name = substring-before(normalize-space(current()), '.')][(. | parent::group)/variables/variable/@name = $part or contains(' x y width height velocity.x velocity.y ', concat(' ', $part, ' '))])">a number nothing here has</xsl:if>
   </xsl:template>
 
   <!-- the files of the fonts, each once -->
@@ -110,7 +113,7 @@
         <xsl:when test="self::choose"><xsl:apply-templates select="." mode="written" /></xsl:when>
         <xsl:when test="self::number">
           <xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable>
-          <xsl:choose><xsl:when test="$count != ''">std::to_string(</xsl:when><xsl:otherwise>shown(</xsl:otherwise></xsl:choose><xsl:apply-templates select="." mode="value" /><xsl:text>)</xsl:text>
+          <xsl:choose><xsl:when test="$count != ''">std::to_string(</xsl:when><xsl:otherwise>shown(</xsl:otherwise></xsl:choose><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates><xsl:text>)</xsl:text>
         </xsl:when>
         <xsl:when test="position() = 1 and last() &gt; 1">
           <xsl:text>std::string(</xsl:text><xsl:call-template name="cpp-string"><xsl:with-param name="text"><xsl:apply-templates select="." mode="words" /></xsl:with-param></xsl:call-template><xsl:text>)</xsl:text>
@@ -130,7 +133,7 @@
   </xsl:template>
 
   <xsl:template name="write-numbers">
-    <xsl:if test="$written">
+    <xsl:if test="$written or $written-cells">
       <xsl:text>
 	// The words that show a number, as it is now.
 	void Game::writeNumbers()
@@ -142,6 +145,12 @@
         <xsl:apply-templates select="sprite[not(../sprite[2])]" mode="look"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates>
         <xsl:variable name="hangs"><xsl:apply-templates select="." mode="hangs-on-size" /></xsl:variable>
         <xsl:if test="$hangs != '' and not(sprite[2])"><xsl:apply-templates select="." mode="put-in-place" /></xsl:if>
+      </xsl:for-each>
+      <xsl:for-each select="$written-cells">
+        <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+        <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates><xsl:text>&#9;&#9;{&#10;</xsl:text>
+        <xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="string($one)" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
+        <xsl:value-of select="concat('&#9;&#9;&#9;putInCell(', $one, ', ')" /><xsl:apply-templates select=".." mode="field" /><xsl:value-of select="concat(', ', $one, '.cell);&#10;&#9;&#9;}&#10;')" />
       </xsl:for-each>
       <!-- what stands beside words that grow -->
       <xsl:apply-templates select="$objects[position//*[not(*)][substring-after(normalize-space(.), '.') = 'width' or substring-after(normalize-space(.), '.') = 'height'][substring-before(normalize-space(.), '.') = $written/@name]][count(. | $written) != count($written)][not(position/*[@update])]" mode="put-in-place" />

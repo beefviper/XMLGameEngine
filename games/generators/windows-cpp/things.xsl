@@ -41,7 +41,7 @@
   <!-- A variable starts as its number, or is drawn as its object starts. -->
   <xsl:template match="object/variables/variable | group/variables/variable" mode="knows">
     <xsl:choose>
-      <xsl:when test="ancestor::group[not(@copies)] and .//random">a group's variable drawn at &lt;random&gt;</xsl:when>
+      <xsl:when test="ancestor::group[not(@copies or parent::map)] and .//random">a group's variable drawn at &lt;random&gt;</xsl:when>
       <xsl:when test="not(@update = 'live') and descendant-or-self::*[not(*)][string(number(.)) = 'NaN' and contains(., '.')]">a variable that starts as another object's</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -106,8 +106,11 @@
           </xsl:choose><xsl:text>&#10;</xsl:text>
         </xsl:if>
       </xsl:for-each>
+      <xsl:call-template name="merge-field" />
       <xsl:apply-templates select="self::group[words]" mode="word-fields" />
+      <xsl:call-template name="of-scene" />
       <xsl:apply-templates select="actions/action" mode="held" />
+      <xsl:call-template name="same-field"><xsl:with-param name="type" select="string($type)" /></xsl:call-template>
       <xsl:text>&#9;};&#10;</xsl:text>
     </xsl:if>
   </xsl:template>

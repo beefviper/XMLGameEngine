@@ -50,18 +50,6 @@ struct Goer : Thing
 </xsl:if><xsl:if test="//grow">	int growing = 0; // links still to come
 </xsl:if>};
 
-// The next cell that way.
-inline Cell beside(Cell cell, Side way)
-{
-	switch (way)
-	{
-	case Side::Left: return { cell.column - 1, cell.row };
-	case Side::Right: return { cell.column + 1, cell.row };
-	case Side::Top: return { cell.column, cell.row - 1 };
-	default: return { cell.column, cell.row + 1 };
-	}
-}
-
 // Goes on that way, so many cells a second<xsl:if test="$chains">, but never straight back into what
 // follows it</xsl:if>.
 inline void go(Goer&amp; goer, Side way, float speed)

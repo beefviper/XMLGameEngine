@@ -25,7 +25,7 @@
   <xsl:template match="action/hop | timer/hop | hop/@direction | hop/seconds | collision/move | collision/move/@direction" mode="knows" />
   <xsl:template match="hop" mode="knows" priority="1">
     <xsl:choose>
-      <xsl:when test="ancestor::map">from cell to cell</xsl:when>
+      <xsl:when test="ancestor::map"><xsl:if test="seconds or x or y or not(contains(' up down left right ', concat(' ', @direction, ' ')))">from cell to cell that takes time, or not to the next</xsl:if></xsl:when>
       <xsl:when test="not(ancestor::action or ancestor::timer)">unknown</xsl:when>
       <xsl:when test="arc or onto">with an arc, or onto a cell</xsl:when>
     </xsl:choose>

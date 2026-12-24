@@ -158,6 +158,7 @@
     <xsl:for-each select="$scenes">
       <xsl:if test="scene/variables/variable or scene/look"><xsl:text>&#9;&#9;const </xsl:text><xsl:apply-templates select="." mode="scene-type" /><xsl:text>&amp; </xsl:text><xsl:apply-templates select="." mode="scene-one" /><xsl:text>() const { return </xsl:text><xsl:apply-templates select="." mode="scene-all" /><xsl:text>.at(static_cast&lt;std::size_t&gt;(</xsl:text><xsl:apply-templates select="." mode="scene-now" /><xsl:text> - 1)); }&#10;</xsl:text></xsl:if>
       <xsl:text>&#9;&#9;void enter</xsl:text><xsl:apply-templates select="." mode="scene-title" /><xsl:text>(int number);&#10;</xsl:text>
+      <xsl:for-each select="$rooms-of-maps"><xsl:text>&#9;&#9;const Map&amp; </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text> const { return </xsl:text><xsl:apply-templates select="." mode="of-rooms" /><xsl:text>.at(static_cast&lt;std::size_t&gt;(</xsl:text><xsl:apply-templates select="$scenes" mode="scene-now" /><xsl:text> - 1)); }&#10;</xsl:text></xsl:for-each>
     </xsl:for-each>
   </xsl:template>
   <xsl:template name="scene-fields">
@@ -218,12 +219,14 @@
   <xsl:template name="scene-functions">
     <xsl:call-template name="room-functions" />
     <xsl:for-each select="$scenes[not(@rooms)]">
-      <xsl:value-of select="concat('&#10;&#9;// What every ', @one, ' has, as it starts in that one.&#10;&#9;void Game::enter')" /><xsl:apply-templates select="." mode="scene-title" /><xsl:text>(int number)&#10;&#9;{&#10;&#9;&#9;</xsl:text>
+      <xsl:value-of select="concat('&#10;&#9;// What every ', @one, ' has, as it starts in that one.&#10;&#9;void Game::enter')" /><xsl:apply-templates select="." mode="scene-title" /><xsl:text>(int number)&#10;&#9;{&#10;</xsl:text><xsl:call-template name="undo-forgotten"><xsl:with-param name="entering" select="true()" /></xsl:call-template><xsl:text>&#9;&#9;</xsl:text>
       <xsl:apply-templates select="." mode="scene-now" /><xsl:text> = number;&#10;</xsl:text>
       <xsl:call-template name="lay-again" />
+      <xsl:call-template name="beginnings-again"><xsl:with-param name="of" select="$beginnings[ancestor::scene]" /></xsl:call-template>
       <xsl:if test="scene/conditions[count(. | $begun) = count($begun)]"><xsl:text>&#9;&#9;</xsl:text><xsl:call-template name="new-name" /><xsl:text> = true;&#10;</xsl:text></xsl:if>
       <xsl:apply-templates select="$scene-timers" mode="in-scenes"><xsl:with-param name="indent" select="'&#9;&#9;'" /><xsl:with-param name="part" select="'wait'" /></xsl:apply-templates>
       <xsl:apply-templates select="($again | $groups-again)[ancestor-or-self::*/@in]" mode="new-game" />
+      <xsl:for-each select="$rooms-of-maps"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="start" /></xsl:for-each>
       <xsl:for-each select="$cleared[ancestor-or-self::*/@in]"><xsl:text>&#9;&#9;despawn</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:for-each>

@@ -65,6 +65,19 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+  <!-- bests.@scene: the one with the name of the scene that is played -->
+  <xsl:variable name="of-scenes" select="$objects[@name = //condition[@variable = '@scene']/@object] | $objects[concat(@name, '.@scene') = //@variable]" />
+  <xsl:template name="of-scene">
+    <xsl:if test="count(. | $of-scenes) = count($of-scenes)">
+      <xsl:variable name="own" select="." />
+      <xsl:variable name="count"><xsl:apply-templates select="variables/variable[@name = $scenes/scene/@name][1]" mode="is-count" /></xsl:variable>
+      <xsl:value-of select="concat('&#10;&#9;&#9;// That of a ', $scenes/@one, ', counted from 1.&#10;&#9;&#9;', substring('float', 1, 5 * ($count = '')), substring('int', 1, 3 * ($count != '')), '&amp; of')" /><xsl:apply-templates select="$scenes" mode="scene-title" />
+      <xsl:text>(int number) { return *std::array{ </xsl:text>
+      <xsl:for-each select="$scenes/scene"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:text>&amp;</xsl:text><xsl:for-each select="$own/variables/variable[@name = current()/@name]"><xsl:call-template name="member-name" /></xsl:for-each></xsl:for-each>
+      <xsl:text> }.at(static_cast&lt;std::size_t&gt;(number - 1)); }&#10;</xsl:text>
+    </xsl:if>
+  </xsl:template>
+
   <!-- .speed or .position.x, after the object it is of -->
   <xsl:template match="object | member | group" mode="part">
     <xsl:param name="part" />
@@ -74,6 +87,7 @@
       <xsl:when test="$variable"><xsl:for-each select="$variable[1]"><xsl:call-template name="member-name" /></xsl:for-each></xsl:when>
       <xsl:when test="$part = 'x' or $part = 'y'"><xsl:value-of select="concat('position.', $part)" /></xsl:when>
       <xsl:when test="$part = 'velocity.x' or $part = 'velocity.y'"><xsl:value-of select="$part" /></xsl:when>
+      <xsl:when test="$part = '@scene'"><xsl:text>of</xsl:text><xsl:apply-templates select="$scenes" mode="scene-title" /><xsl:text>(</xsl:text><xsl:apply-templates select="$scenes" mode="scene-now" /><xsl:text>)</xsl:text></xsl:when>
       <xsl:when test="$part = 'width'">size.x</xsl:when>
       <xsl:when test="$part = 'height'">size.y</xsl:when>
       <xsl:when test="$part = 'untyped' and words">word.size()</xsl:when>
@@ -97,10 +111,11 @@
     <xsl:variable name="same" select=". | $whole[self::group]//group/variables/variable[@name = $name]" />
     <xsl:variable name="names" select="$owner/@name | $owner/member/@name" />
     <xsl:variable name="changes" select="key('changed', $name)[ancestor::*[generate-id() = generate-id($whole)]] | //*[@variable][self::inc or self::dec or self::set][substring-after(@variable, '.') = $name][substring-before(@variable, '.') = $names] | //set[@variable = $name][@group = $whole/descendant-or-self::group/@name]" />
+    <xsl:variable name="counted" select="$whole//count[@into = $name]" />
     <xsl:variable name="read" select="key('leaf', $name)[ancestor::*[generate-id() = generate-id($whole)]] | //*[not(*)][substring-after(normalize-space(.), '.') = $name][substring-before(normalize-space(.), '.') = $names]" />
     <xsl:choose>
       <xsl:when test="count(. | $asked) = count($asked)">yes</xsl:when>
-      <xsl:when test="not($changes or $read[self::self]) or $same[* or contains(., '.') or string(number(.)) = 'NaN'] or $changes[.//*[not(self::self or self::smallest or self::largest or self::add or self::subtract or self::multiply or self::value)] or .//*[not(*)][string(number(.)) != 'NaN' and contains(., '.')] or (string(number(.)) != 'NaN' and contains(., '.'))]
+      <xsl:when test="not($changes or $counted or $read[self::self]) or $same[* or contains(., '.') or string(number(.)) = 'NaN'] or $changes[.//*[not(self::self or self::smallest or self::largest or self::add or self::subtract or self::multiply or self::value)] or .//*[not(*)][string(number(.)) != 'NaN' and contains(., '.')] or (string(number(.)) != 'NaN' and contains(., '.'))]
           or $names[key('lead', concat(., '.', $name))] or $owner//thrust/@burn = $name or $owner//*[count(. | key('lead', $name)) = count(key('lead', $name))]
           or $read[not(self::value[ancestor::*[self::set or self::inc or self::dec][1][not(.//*[not(self::self or self::smallest or self::largest or self::add or self::subtract or self::multiply or self::value)])]] or self::number[parent::text] or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::inc or self::dec or self::set or self::self[parent::inc or parent::dec or parent::set])]" />
       <xsl:otherwise>
@@ -185,7 +200,7 @@ inline float cosine(float degrees) { return std::cos(degrees * std::numbers::pi_
   <xsl:template match="self" mode="knows">
     <xsl:choose>
       <xsl:when test="ancestor::*[count(. | $picking) = count($picking)]"><xsl:if test="not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')))">a number of its own</xsl:if></xsl:when>
-      <xsl:when test="ancestor::variable/@update = 'live'" />
+      <xsl:when test="ancestor::variable/@update = 'live' or ancestor::map//sprite/text/number[count(. | current()/..) = 1]" />
       <xsl:when test="not(ancestor::inc or ancestor::dec or ancestor::set or ancestor::condition) or not(ancestor::collision or ancestor::action or ancestor::timer)">where no rule of a thing changes a number</xsl:when>
       <xsl:when test="not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' '))) and not(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable[@name = normalize-space(current())])">a number it has not</xsl:when>
     </xsl:choose>

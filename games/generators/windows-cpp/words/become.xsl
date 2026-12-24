@@ -9,7 +9,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="with-looks" select="$kinds[self::object][sprite[2]] | $kinds[self::group][not(parent::map)][@many or not(columns or rows)][sprite[2] or member/sprite[2]]" />
+  <xsl:variable name="with-looks" select="$kinds[self::object][sprite[2]] | $kinds[self::group][@many or not(columns or rows)][sprite[2] or member/sprite[2]]" />
 
   <!-- groups of a group whose rules put a look on any one of them -->
   <xsl:variable name="looked-together" select="$outer-groups[collisions//become[not(@object)] or actions//become[not(@object)] or timers//become[not(@object)] or @name = //become/@object or count(. | $clocked-as-one) = count($clocked-as-one) and group/timers//become[not(@object)]][not(descendant::group[not(group)][count(. | $with-looks) != count($with-looks)])]" />

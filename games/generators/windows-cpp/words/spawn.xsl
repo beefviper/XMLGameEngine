@@ -15,6 +15,8 @@
     <xsl:if test="not(. = ($map-groups | $copied)/@name)">that is no group of a map and no piece</xsl:if>
   </xsl:template>
 
+  <xsl:template match="spawn/@into" mode="knows"><xsl:if test="not(../free) or not($map-groups[@name = current()/../@object]/../@name = .)">another map than its own</xsl:if></xsl:template>
+
   <xsl:key name="copied" match="group[@copies]" use="@name" />
   <xsl:template match="spawn[key('copied', @object)][not(free)]" mode="knows">
     <xsl:choose>
