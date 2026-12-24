@@ -296,7 +296,7 @@
           <sprite><text style="hud"><number>paddle2.score</number></text></sprite>
           <position><x><add><value><window><x><center /></x></window></value><value>80</value></add></x><y>margin</y></position>
         </object>
-        <!-- served from the middle at ball.speed, within 30 degrees of straight left or right, to either side -->
+        <!-- served from the middle at ball.serve, within 30 degrees of straight left or right, to either side -->
         <object name="ball">
           <sprite><rectangle><width>ball.size</width><height>ball.size</height></rectangle></sprite>
           <position><x><centered /></x><y><centered /></y></position>
@@ -304,13 +304,13 @@
             <x>
               <multiply>
                 <value><sign><value>ball.side</value></sign></value>
-                <value>ball.speed</value>
+                <value>ball.serve</value>
                 <value><cosine><value>ball.angle</value></cosine></value>
               </multiply>
             </x>
             <y>
               <multiply>
-                <value>ball.speed</value>
+                <value>ball.serve</value>
                 <value><sine><value>ball.angle</value></sine></value>
               </multiply>
             </y>
@@ -346,7 +346,7 @@
           </collisions>
           <variables>
             <variable name="size">16</variable>
-            <variable name="speed">540</variable>
+            <variable name="serve">540</variable>
             <variable name="hits">0</variable>
             <variable name="angle"><random><min>-30</min><max>30</max></random></variable>
             <variable name="side"><random><min>-1</min><max>1</max></random></variable>

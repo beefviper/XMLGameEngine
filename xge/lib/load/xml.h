@@ -11,6 +11,7 @@
 #include "game/object.h"
 #include "audio/sound.h"
 #include "game/states.h"
+#include "load/steps.h"
 #include "xml/document.h"
 
 #include <functional>
@@ -47,6 +48,11 @@ namespace xge
 	// Xerces checked it as it loaded, Weak when the engine's own checker did
 	// (load/xsd.h).
 	GameData readGame(const std::string& filename, XmlBackend backend = XmlDocumentFactory::defaultBackend());
+
+	// An XML file loaded with that library and checked against the schema it
+	// names, or when it names none the one called `schema` beside it, in a
+	// folder above it or in the games folder. Throws, saying what is wrong.
+	std::unique_ptr<XmlDocument> loadChecked(const std::string& filename, const std::string& schema, XmlBackend backend, StepClock& clock);
 
 	class Game;
 	// Copies of the game in that file, for a computer to try moves on

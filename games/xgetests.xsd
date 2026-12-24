@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  xgetests.xsd
+
+  What a game should do, said as plays of it: a file in games/tests/ for
+  the game of the same name in games/descriptions/. It names only what the
+  game file names and what a player presses and sees, in seconds and the
+  game's own pixels, so it holds for the game however it is played: by this
+  engine, or written out as a program.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" attributeFormDefault="unqualified" elementFormDefault="qualified">
+
+  <xs:complexType name="emptyType" />
+
+  <xs:simpleType name="secondsType">
+    <xs:restriction base="xs:decimal">
+      <xs:minExclusive value="0" />
+      <xs:maxInclusive value="600" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="buttonType">
+    <xs:attribute name="button" type="xs:NMTOKEN" use="required" />
+  </xs:complexType>
+
+  <xs:complexType name="numberType" mixed="true">
+    <xs:annotation>
+      <xs:documentation><![CDATA[
+        A number: text (a number; a game <variable>; ball.x, an object's; or
+        before.x, one of a <remember>ed object's) or one operation, not both.
+        An object's numbers are its own <variable>s and those the engine keeps
+        for it (x, y, velocity.x, speed, ...), and its width and height.
+      ]]></xs:documentation>
+    </xs:annotation>
+    <xs:choice minOccurs="0">
+      <xs:element name="add" type="operationType" />
+      <xs:element name="subtract" type="operationType" />
+      <xs:element name="multiply" type="operationType" />
+      <xs:element name="divide" type="operationType" />
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="operationType">
+    <xs:annotation>
+      <xs:documentation>The first value combined with each of the others in turn, as in a game.</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="value" type="numberType" minOccurs="2" maxOccurs="unbounded" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="setType" mixed="true">
+    <xs:annotation>
+      <xs:documentation><![CDATA[Gives an object's number a value, to begin from there: <set variable="ball.x">60</set>.]]></xs:documentation>
+    </xs:annotation>
+    <xs:complexContent>
+      <xs:extension base="numberType">
+        <xs:attribute name="variable" type="xs:NMTOKEN" use="required" />
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="rememberType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[
+        Keeps an object's numbers as they are now under a name, to compare with
+        later: after <remember name="before" object="ball" />, before.x is where
+        the ball was.
+      ]]></xs:documentation>
+    </xs:annotation>
+    <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
+    <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+  </xs:complexType>
+
+  <xs:complexType name="expectType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[
+        What should be so now, or, with <within>, at some moment in the next so
+        many seconds (the test goes on from that moment). One of:
+        state=, the state the game is in;
+        object= and variable= and a comparison, as in a <condition>, where equal
+        is to a hundredth;
+        object= and sprite=, the look it shows;
+        object= and <shown /> or <hidden />, whether it is on the screen, which
+        a game held still under its pause is.
+      ]]></xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:choice minOccurs="0">
+        <xs:element name="atleast" type="numberType" />
+        <xs:element name="atmost" type="numberType" />
+        <xs:element name="above" type="numberType" />
+        <xs:element name="below" type="numberType" />
+        <xs:element name="equal" type="numberType" />
+        <xs:element name="unequal" type="numberType" />
+        <xs:element name="shown" type="emptyType" />
+        <xs:element name="hidden" type="emptyType" />
+      </xs:choice>
+      <xs:element name="within" type="secondsType" minOccurs="0" />
+    </xs:sequence>
+    <xs:attribute name="state" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="variable" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="sprite" type="xs:NMTOKEN" use="optional" />
+  </xs:complexType>
+
+  <xs:complexType name="testType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[
+        One play of the game, from its start or, with from=, from where another
+        test ends: what it checks in words, then its steps in order. A tap
+        presses a button and lets it go; a press holds it down until its release.
+      ]]></xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="says" type="xs:string" />
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="tap" type="buttonType" />
+        <xs:element name="press" type="buttonType" />
+        <xs:element name="release" type="buttonType" />
+        <xs:element name="wait" type="secondsType" />
+        <xs:element name="set" type="setType" />
+        <xs:element name="remember" type="rememberType" />
+        <xs:element name="expect" type="expectType" />
+      </xs:choice>
+    </xs:sequence>
+    <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
+    <xs:attribute name="from" type="xs:NMTOKEN" use="optional" />
+  </xs:complexType>
+
+  <xs:element name="tests">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="test" type="testType" maxOccurs="unbounded" />
+      </xs:sequence>
+      <xs:attribute name="game" type="xs:NMTOKEN" use="required" />
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

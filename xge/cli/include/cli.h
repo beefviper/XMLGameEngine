@@ -66,6 +66,11 @@ namespace xge
 		// games/descriptions/) as for play, print ok or what is wrong, and
 		// play nothing (checkGames).
 		bool check = false;
+
+		// --test: play the tests of each game (`games`; none given, every one
+		// that has some in games/tests/) with no window and no sound, in steps
+		// of `step` and from `seed` (testGames).
+		bool test = false;
 		std::vector<std::string> games;
 
 		// --frames N: play that many frames as fast as they go, with no window
@@ -123,6 +128,7 @@ namespace xge
 	//                          file as its <demo>, for its attract mode
 	//   --make-demo            make the games' <demo>s by playing them, no window
 	//   --computer             the computer plays the first seat
+	//   --test                 play the games' tests, no window
 	//   --frames 600           play that many frames with no window and no
 	//                          sound, then stop
 	//   --seed 1               the random numbers start from this seed
@@ -174,6 +180,15 @@ namespace xge
 	// worked out too), and writes a line each to `out`: "volley.xml: ok", or
 	// "volley.xml: " and what stopped it. Warnings go to std::cerr. Gives back how many failed.
 	int checkGames(const std::vector<std::string>& files, XmlBackend xml, std::ostream& out);
+
+	// The tests of a game: the file of the same name in tests/ beside the
+	// game's folder (games/tests/volley.xml for games/descriptions/volley.xml).
+	std::filesystem::path testsFileOf(const std::filesystem::path& game);
+
+	// Plays the tests of each game (playTests, engine/tests.h) and writes a
+	// line each to `out`, with what did not hold, then how many held. A game
+	// with no tests has failed. Gives back how many games failed.
+	int testGames(const std::vector<std::string>& files, const CliOptions& options, std::ostream& out);
 
 	// Checks each game as checkGames does and, when it loads, packs it into
 	// <game>.xge in `folder` (packGame, load/pack.h), writing to `out` what

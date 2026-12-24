@@ -127,6 +127,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_resources.cpp"
 	"xge/tests/engine/test_store.cpp"
 	"xge/tests/engine/test_cli.cpp"
+	"xge/tests/engine/test_game_tests.cpp"
 	"xge/tests/engine/test_report.cpp"
 	"xge/tests/engine/test_data_folder.cpp"
 	"xge/tests/engine/test_packages.cpp"

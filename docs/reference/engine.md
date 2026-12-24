@@ -134,6 +134,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `load/conditions.cpp` | conditions and their tests, as states, rules and holders use them |
 | | `load/pictures.cpp` | pictures (`buildPicture`, `drawPicture`), animations, styles and palettes, cell layout |
 | | `load/calc.cpp` | a value's text: one number or one name, bound once |
+| | `load/tests.cpp`, `engine/tests.cpp` | a game's [tests](tests.md) read, and played |
 | | `load/check.cpp` | load-time checks of names, and of where commands may go (each verb's places) |
 | | `load/xsd.cpp`, `load/spelling.cpp` | the weak validator, and `SchemaGuide` (the schema read as answers for an editor: what an element may hold, the kind of each value); "did you mean" (`didYouMean`, `listOf`) |
 | the game | `game/game.cpp` | the interpreter: objects, the state stack, scenes, conditions, resets, paths, spawns, the answers to `FrameRules` |

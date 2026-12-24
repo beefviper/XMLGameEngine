@@ -84,54 +84,53 @@ namespace xge
 			const std::string text = wholeFile(gameFile).value_or(std::string{});
 			if (text.find("<!DOCTYPE") != std::string::npos) { throw std::runtime_error(gameFile + " has a <!DOCTYPE>, which a packed game may not"); }
 		}
+	}
 
-		// The game file loaded and checked against its schema.
-		std::unique_ptr<XmlDocument> loadGameFile(const std::string& filename, XmlBackend backend, StepClock& clock)
+	std::unique_ptr<XmlDocument> loadChecked(const std::string& filename, const std::string& schema, XmlBackend backend, StepClock& clock)
+	{
+		std::unique_ptr<XmlDocument> document = XmlDocumentFactory::create(backend);
+
+		if (!document->load(filename))
 		{
-			std::unique_ptr<XmlDocument> document = XmlDocumentFactory::create(backend);
-
-			if (!document->load(filename))
-			{
-				// Thrown, not exit(): a front end that loads games one after another
-				// (xgegui) tells the user and carries on.
-				throw std::runtime_error("XML file failed to load: " + document->getErrorMessage());
-			}
-
-			const std::unique_ptr<XmlNode> root = document->getRootElement();
-			if (!root) { throw std::runtime_error("XML file failed to load: it has no element in it"); }
-
-			// Xerces checked the schema the file names as it loaded; every other
-			// library is checked here by the engine's own checker (load/xsd.h),
-			// against the same file. A game that names none is checked against
-			// the xgedef.xsd beside it or above it, else the games folder's.
-			const std::string schemaLocation = root->getAttribute("xsi:noNamespaceSchemaLocation");
-
-			if (!schemaLocation.empty() && backend == XmlBackend::Xerces)
-			{
-				clock.done("parse the XML and check it against the schema");
-			}
-			else
-			{
-				clock.done("parse the XML");
-				std::filesystem::path found = findSchema(filename, schemaLocation.empty() ? std::string(engineSchema) : schemaLocation);
-				if (schemaLocation.empty() && !fileExists(found)) { found = engineSchema; }
-				if (!fileExists(found))
-				{
-					throw std::runtime_error("XML file names no schema, and there is no " + std::string(engineSchema) + " beside it, above it or in the working folder to check it against");
-				}
-				const std::string schemaPath = found.string();
-
-				std::string why;
-				if (!validateWithKeptSchema(*root, schemaPath, backend, why))
-				{
-					throw std::runtime_error("XML file failed to validate against the schema: " + why);
-				}
-
-				clock.done("check it against the schema");
-			}
-
-			return document;
+			// Thrown, not exit(): a front end that loads games one after another
+			// (xgegui) tells the user and carries on.
+			throw std::runtime_error("XML file failed to load: " + document->getErrorMessage());
 		}
+
+		const std::unique_ptr<XmlNode> root = document->getRootElement();
+		if (!root) { throw std::runtime_error("XML file failed to load: it has no element in it"); }
+
+		// Xerces checked the schema the file names as it loaded; every other
+		// library is checked here by the engine's own checker (load/xsd.h),
+		// against the same file. A file that names none is checked against
+		// the `schema` beside it or above it, else the games folder's.
+		const std::string schemaLocation = root->getAttribute("xsi:noNamespaceSchemaLocation");
+
+		if (!schemaLocation.empty() && backend == XmlBackend::Xerces)
+		{
+			clock.done("parse the XML and check it against the schema");
+		}
+		else
+		{
+			clock.done("parse the XML");
+			std::filesystem::path found = findSchema(filename, schemaLocation.empty() ? schema : schemaLocation);
+			if (schemaLocation.empty() && !fileExists(found)) { found = schema; }
+			if (!fileExists(found))
+			{
+				throw std::runtime_error("XML file names no schema, and there is no " + schema + " beside it, above it or in the working folder to check it against");
+			}
+			const std::string schemaPath = found.string();
+
+			std::string why;
+			if (!validateWithKeptSchema(*root, schemaPath, backend, why))
+			{
+				throw std::runtime_error("XML file failed to validate against the schema: " + why);
+			}
+
+			clock.done("check it against the schema");
+		}
+
+		return document;
 	}
 
 	GameData readGame(const std::string& filename, XmlBackend backend)
@@ -140,7 +139,7 @@ namespace xge
 		StepClock clock(steps);
 		const std::string gameFile = gameFileIn(filename);
 		if (isInPackage(gameFile)) { refuseDoctype(gameFile); }
-		const std::unique_ptr<XmlDocument> document = loadGameFile(gameFile, backend, clock);
+		const std::unique_ptr<XmlDocument> document = loadChecked(gameFile, engineSchema, backend, clock);
 		GameData data = readGame(FoundAssets(document->getRootElement(), gameFile));
 		const std::filesystem::path ownFont = std::filesystem::path(gameFile).parent_path() / textFontFile("");
 		if (fileExists(ownFont)) { data.standardFont = ownFont.string(); }

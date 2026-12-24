@@ -25,6 +25,7 @@ One task at a time, top to bottom, toward 1.0 as [the vision](designs/01-vision.
 | [V3](#v3-a-language-version-on-every-game) | A language version on every game, and the first upgrade stylesheet: on hold, the author is not sure about versions yet | M |
 | [V7](#v7-the-release) | The release: suites green, master, a tag | S |
 | [W1](#w1-writing-out-by-the-words) | `windows-cpp` and `web-js` written anew: a game from its words, not by recognising its kind | L, in steps |
+| [P1](#p1-a-games-tests-written-in-xml) | The games' tests moved from C++ to XML, to hold for a game anywhere | L, in steps |
 
 ## Rules for every task
 
@@ -66,6 +67,16 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
   - [ ] **3. The rest (M).** What still cannot be written out is written down here.
 - **Check:** each written game built with zero warnings and checked by a test; the stylesheets stay a file per word.
 
+### P1. A game's tests written in XML
+
+- **Why.** Most of what the games should do is still in C++, in `xge/tests/games/`, so it holds for this engine only. [The tests file](reference/tests.md) says it in XML; [why it is so](designs/42-game-tests.md).
+- **Steps.**
+  - [x] **1. Volley (L).** `games/tests/volley.xml`, its schema, `xgecli --test`, and every file played by `xgetest "[tests]"`.
+  - [ ] **2. The author** reads Volley's and says whether to move the rest.
+  - [ ] **3. Homefold and Checkers (M).** The words they need: `class=` and a `total=` in an `<expect>`, `<set group=>`, a `<map>` to begin from and one to expect, drawn as rows. **Check:** their C++ tests that only play the game are taken out.
+  - [ ] **4. The other games (L),** in groups of about ten. A new word only when a game's tests cannot be said without it, `<expect sound=>` among them.
+  - [ ] **5. A written-out game (M),** with [W1](#w1-writing-out-by-the-words): how a program answers the same few questions, so one file checks both.
+
 ### Retired
 
 Taken out whole, kept in git. Each is restored by checking its files out of the commit named.
@@ -78,21 +89,12 @@ Whole areas that nothing in this plan covered, found by reading the plan and the
 
 | Piece | What it gives | Size | Suggested |
 |---|---|---|---|
-| [P1](#p1-a-games-tests-written-in-xml) | A game's tests written in XML, not C++ | L | first: it can also check what W1 writes |
-| [P2](#p2-a-playtest-report) | The computer plays a game many times and reports what never happened | M | next |
+| [P2](#p2-a-playtest-report) | The computer plays a game many times and reports what never happened | M | first |
 | [P3](#p3-a-download) | Programs to download (a game in one `.xge` file is [built](designs/55-packages.md)) | S | before 1.0 |
 | [P4](#p4-a-front-page-for-the-games) | A page to pick a game from | M | with P3 |
 | [P5](#p5-the-players-own-settings) | Keys, volume and flashing set by the player, for every game | M | before the words freeze |
 | [P6](#p6-drawing-and-placing-in-xgegui) | Pictures, maps and places edited by hand in `xgegui` | L, in steps | after 1.0 |
 | [P7](#p7-stop-and-go-on-later) | A game closed and gone on with later; the base for rewind | L | after 1.0 |
-
-### P1. A game's tests written in XML
-
-- **Why.** A game is one XML file, but what it should do is written in C++: 640 test cases, some 19,800 lines, in `xge/tests/games/`. Someone who writes a game without C++ cannot test it, and those tests hold only for this engine. "Press 1, wait two seconds, the score is 0 and a ball is moving" is a description too, and could hold for a game written out as well ([W1](#w1-writing-out-by-the-words)).
-- **There already:** a `<demo>` says seeds, keys and times; a `<condition>` says what to test; `--frames`, `--keys` and `--dump` play with no window.
-- **First step.** `games/checks/volley.xml` with a schema of its own, as the dump has, and `xgecli volley --test`, which plays it and names the line that did not hold. Tests of the engine itself stay in C++.
-- **Check:** Volley's C++ tests that only play the game are said again in XML, and a rule broken on purpose fails the right one.
-- **To settle:** a file beside the game (suggested: the game file stays the game) or part of it; how much of a condition's words a test may use; how a written-out program is driven.
 
 ### P2. A playtest report
 

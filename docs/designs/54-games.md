@@ -10,7 +10,7 @@ Every game was written to try the language: what each one forced, in three parts
 
 ## The first games
 
-**Status:** Every game in `games/descriptions/` is built; most are played frame by frame in `xge/tests/games/test_<game>.cpp`. All were rewritten once with the newer vocabulary, and those that copied a commercial game again as [originals of their kind](#originals-for-copied-games). The list: [the shipped games](../reference/games.md).
+**Status:** Every game in `games/descriptions/` is built; most are played frame by frame in `xge/tests/games/test_<game>.cpp`, Volley in [XML](42-game-tests.md). All were rewritten once with the newer vocabulary, and those that copied a commercial game again as [originals of their kind](#originals-for-copied-games). The list: [the shipped games](../reference/games.md).
 
 ### What each game forced
 

@@ -399,9 +399,9 @@ TEST_CASE("the light schema checker refuses a schema that is wrong, or that it d
 	}
 }
 
-TEST_CASE("the light schema checker reads xgedef.xsd and xgedump.xsd through every XML library", "[schema][checker]")
+TEST_CASE("the light schema checker reads every schema through every XML library", "[schema][checker]")
 {
-	for (const std::string& schema : { std::string("xgedef.xsd"), std::string("xgedump.xsd") })
+	for (const std::string& schema : { std::string("xgedef.xsd"), std::string("xgedump.xsd"), std::string("xgetests.xsd") })
 	{
 		if (!std::filesystem::exists(schema)) { continue; }
 		for (const XmlBackend backend : { XmlBackend::TinyXml2, XmlBackend::PugiXml, XmlBackend::RapidXml })

@@ -6,6 +6,7 @@
 #include "cli.h"
 #include "generate.h"
 #include "engine/engine.h"
+#include "engine/tests.h"
 #include "engine/folder.h"
 #include "engine/package.h"
 #include "load/pack.h"
@@ -173,6 +174,7 @@ namespace xge
 			if (arg == "--make-demo") return 'm';
 			if (arg == "--computer") return 'C';
 			if (arg == "--check")  return 'c';
+			if (arg == "--test")   return 't';
 			if (arg == "--pack")   return 'P';
 			if (arg == "--frames") return 'f';
 			if (arg == "--framerate") return 'F';
@@ -188,7 +190,7 @@ namespace xge
 
 		bool takesValue(char key)
 		{
-			return key != 'h' && key != 'r' && key != 'P' && key != 'c' && key != 'm' && key != 'C';
+			return key != 'h' && key != 'r' && key != 'P' && key != 'c' && key != 't' && key != 'm' && key != 'C';
 		}
 
 		std::string optionName(char key)
@@ -413,6 +415,15 @@ namespace xge
 				options.check = true;
 				continue;
 			}
+			if (match.key == 't')
+			{
+				if (options.test)
+				{
+					throw CliError("--test was given more than once");
+				}
+				options.test = true;
+				continue;
+			}
 			if (match.key == 'P')
 			{
 				if (options.pack)
@@ -475,9 +486,9 @@ namespace xge
 			setOption(match.key, value);
 		}
 
-		if (options.games.size() > 1 && !options.check && !options.makeDemo && !options.pack)
+		if (options.games.size() > 1 && !options.check && !options.test && !options.makeDemo && !options.pack)
 		{
-			throw CliError("more than one game given ('" + options.games[0] + "' and '" + options.games[1] + "'); only --check, --make-demo and --pack take several");
+			throw CliError("more than one game given ('" + options.games[0] + "' and '" + options.games[1] + "'); only --check, --test, --make-demo and --pack take several");
 		}
 		if (options.pack)
 		{
@@ -487,11 +498,15 @@ namespace xge
 				throw CliError("--pack writes the games into packages and plays nothing: it goes with no other option but -o and -x");
 			}
 		}
+		if (options.test && (options.check || options.record || options.makeDemo || options.pack || options.computer || haveGenerate || haveFrames || haveWindow || haveAudio || !options.keys.empty()))
+		{
+			throw CliError("--test plays the games' tests itself, with no window and no sound: it goes with no other option but -x, --seed and --step");
+		}
 		for (const std::string& game : options.games)
 		{
-			if (isPackage(game) && (options.record || options.makeDemo || haveGenerate || options.pack))
+			if (isPackage(game) && (options.test || options.record || options.makeDemo || haveGenerate || options.pack))
 			{
-				throw CliError(game + " is a package, which is only played or checked; unzip it to change it, write it out or pack it again");
+				throw CliError(game + " is a package, which is only played or checked; unzip it to test it, change it, write it out or pack it again");
 			}
 		}
 		if (options.computer && (options.check || haveGenerate || options.makeDemo))
@@ -537,9 +552,9 @@ namespace xge
 		{
 			throw CliError("--dump-every says how often --dump writes; give --dump too");
 		}
-		if (options.step && !haveFrames)
+		if (options.step && !haveFrames && !options.test)
 		{
-			throw CliError("--step is the length of each step --frames plays; give --frames too");
+			throw CliError("--step is the length of each step --frames or --test plays; give one of them too");
 		}
 		if (options.framerate > 0 && haveFrames)
 		{
@@ -651,9 +666,12 @@ namespace xge
 			"  --check              load the games given (several, or none for every game in\n"
 			"                       games/descriptions/) and print ok or what is wrong with\n"
 			"                       each; exits 1 if any is wrong\n"
+			"  --test               play the tests of the games given (several, or none for\n"
+			"                       every game with a file in games/tests/) with no window,\n"
+			"                       and print what did not hold; exits 1 if any did not\n"
 			"  --frames <n>         play n steps as fast as they go, with no window and no\n"
 			"                       sound, then stop\n"
-			"  --step <seconds>     with --frames, how long each step is (default 1/60)\n"
+			"  --step <seconds>     with --frames or --test, how long each step is (default 1/60)\n"
 			"  --framerate <n>      in a window, at most n frames a second, in place of the\n"
 			"                       game's <framerate>; each plays the time that passed\n"
 			"  --seed <n>           the random numbers start from n, so a game plays the\n"
@@ -745,6 +763,48 @@ namespace xge
 			const std::string problem = problemLoading(file, xml);
 			out << std::filesystem::path(file).filename().string() << ": " << (problem.empty() ? "ok" : problem) << '\n';
 			if (!problem.empty()) { ++failed; }
+		}
+		return failed;
+	}
+
+	std::filesystem::path testsFileOf(const std::filesystem::path& game)
+	{
+		return game.parent_path().parent_path() / "tests" / game.filename();
+	}
+
+	int testGames(const std::vector<std::string>& files, const CliOptions& options, std::ostream& out)
+	{
+		TestPace pace;
+		if (options.step) { pace.step = *options.step; }
+		if (options.seed) { pace.seed = *options.seed; }
+
+		int failed = 0;
+		for (const std::string& file : files)
+		{
+			const std::filesystem::path game(file);
+			const std::string tests = testsFileOf(game).string();
+			try
+			{
+				if (!std::filesystem::exists(tests)) { throw std::runtime_error("it has no tests: there is no " + tests); }
+				const GameTests read = readTests(tests, options.xml);
+				if (read.game != game.stem().string()) { throw std::runtime_error(tests + " says it tests '" + read.game + "'"); }
+				std::size_t held = 0;
+				const std::vector<TestResult> results = playTests(read, file, options.xml, pace);
+				for (const TestResult& result : results)
+				{
+					out << (result.problem.empty() ? "ok    " : "FAIL  ") << result.name << ": " << result.says << '\n';
+					if (result.problem.empty()) { ++held; continue; }
+					std::istringstream lines(result.problem);
+					for (std::string line; std::getline(lines, line);) { out << "      " << line << '\n'; }
+				}
+				out << game.filename().string() << ": " << held << " of " << results.size() << " tests hold\n";
+				if (held < results.size()) { ++failed; }
+			}
+			catch (const std::exception& error)
+			{
+				out << game.filename().string() << ": " << error.what() << '\n';
+				++failed;
+			}
 		}
 		return failed;
 	}

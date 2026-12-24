@@ -341,6 +341,7 @@ namespace xge
 		void stopDrive(const Object& object) { objectParts.drives.remove(object.id); }
 		const Parts& parts() const noexcept { return objectParts; }
 		float getVariable(Name name);
+		bool hasVariable(const std::string& name) const { return variables.count(name) > 0; }
 
 		// The state on top of the stack. Only good until the stack changes: a
 		// caller that runs commands (which may push or pop) copies what it needs.
