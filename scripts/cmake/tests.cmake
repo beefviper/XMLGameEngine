@@ -338,6 +338,7 @@ set(windows_cpp_games
 	games/descriptions/dockside
 	games/descriptions/doubles
 	games/descriptions/embers
+	games/descriptions/fenceline
 	games/descriptions/flaklanes
 	games/descriptions/hailword
 	games/descriptions/hedgehop

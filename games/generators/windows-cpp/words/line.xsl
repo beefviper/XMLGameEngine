@@ -128,16 +128,18 @@ inline std::vector&lt;Box&gt; pixelsOf(const std::vector&lt;Line&gt;&amp; lines,
 
   <!-- after the picture's type -->
   <xsl:template name="picture-size">
-    <xsl:if test="$drawn-with-lines or $turned-pixels">
+    <xsl:if test="$drawn-with-lines or $turned-pixels or $with-polygons">
       <xsl:text>
 inline sf::Vector2f sizeOf(const Picture&amp; picture)
 {
 </xsl:text>
       <xsl:choose>
-        <xsl:when test="$drawn-with-lines and $in-rows">&#9;if (!picture.lines.empty()) { return sizeOf(picture.lines); }&#10;</xsl:when>
+        <xsl:when test="$drawn-with-lines and $painted">&#9;if (!picture.lines.empty()) { return sizeOf(picture.lines); }&#10;</xsl:when>
         <xsl:when test="$drawn-with-lines">&#9;return sizeOf(picture.lines);&#10;</xsl:when>
       </xsl:choose>
-      <xsl:if test="$in-rows">&#9;return sf::Vector2f(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) * picture.scale;&#10;</xsl:if>
+      <xsl:if test="$with-polygons and $in-rows">&#9;if (!picture.rows.empty()) { return sf::Vector2f(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) * picture.scale; }&#10;</xsl:if>
+      <xsl:if test="$with-polygons"><xsl:call-template name="polygon-size" /></xsl:if>
+      <xsl:if test="$in-rows and not($with-polygons)">&#9;return sf::Vector2f(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) * picture.scale;&#10;</xsl:if>
       <xsl:text>}&#10;</xsl:text>
       <xsl:call-template name="turned-lines" />
     </xsl:if>
@@ -166,8 +168,7 @@ inline sf::Vector2f turned(const Picture&amp; picture)
   <!-- in main.cpp, in draw() -->
   <xsl:template name="draw-lines">
     <xsl:if test="$drawn-with-lines">
-      <xsl:variable name="in"><xsl:if test="$in-rows">&#9;</xsl:if></xsl:variable>
-      <xsl:text>	if (thing.picture</xsl:text><xsl:if test="$in-rows"> &amp;&amp; !thing.picture->lines.empty()</xsl:if><xsl:text>)
+      <xsl:text>	if (thing.picture</xsl:text><xsl:if test="$painted"> &amp;&amp; !thing.picture->lines.empty()</xsl:if><xsl:text>)
 	{
 </xsl:text>
       <xsl:choose>

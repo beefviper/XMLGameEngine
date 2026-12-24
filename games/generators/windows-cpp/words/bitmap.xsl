@@ -163,6 +163,7 @@
   <!-- in verbs.h, before the things that show them -->
   <xsl:template name="picture-type">
     <xsl:call-template name="line-type" />
+    <xsl:call-template name="polygon-type" />
     <xsl:if test="$pixels and $in-rows">
       <xsl:text>
 </xsl:text><xsl:if test="$solids"><xsl:text>// Whether a square of a picture touches others: one of those letters, or any but a dot.
@@ -201,12 +202,15 @@ inline std::vector&lt;Box&gt; solidParts(const std::vector&lt;std::string&gt;&am
 // and high, and the color of each letter. A dot is clear.</xsl:text></xsl:if>
       <xsl:if test="$drawn-with-lines"><xsl:text>
 // A picture of lines</xsl:text><xsl:if test="$in-rows"> has no rows</xsl:if>.</xsl:if>
+      <xsl:if test="$with-polygons"><xsl:text>
+// A picture of filled shapes</xsl:text><xsl:if test="$in-rows or $drawn-with-lines"> has <xsl:if test="$in-rows">no rows</xsl:if><xsl:if test="$in-rows and $drawn-with-lines"> and </xsl:if><xsl:if test="$drawn-with-lines">no lines</xsl:if></xsl:if>.</xsl:if>
       <xsl:text>
 struct Picture
 {
 </xsl:text>
       <xsl:if test="$in-rows">&#9;std::vector&lt;std::string&gt; rows;&#10;&#9;float scale;&#10;&#9;std::map&lt;char, sf::Color&gt; colors;&#10;</xsl:if>
-      <xsl:if test="$drawn-with-lines">&#9;std::vector&lt;Line&gt; lines<xsl:if test="$in-rows">{}</xsl:if>;&#10;</xsl:if>
+      <xsl:if test="$drawn-with-lines">&#9;std::vector&lt;Line&gt; lines<xsl:if test="$painted">{}</xsl:if>;&#10;</xsl:if>
+      <xsl:if test="$with-polygons">&#9;std::vector&lt;Polygon&gt; polygons<xsl:if test="$in-rows or $drawn-with-lines">{}</xsl:if>;&#10;</xsl:if>
       <xsl:if test="$solids">&#9;std::string letters{}; // the only ones that touch others, when not all do&#10;</xsl:if>
       <xsl:if test="$pixels">&#9;std::vector&lt;Box&gt; solid = <xsl:choose>
         <xsl:when test="not($drawn-with-lines)">solidParts(rows, scale<xsl:if test="$solids">, letters</xsl:if>)</xsl:when>
@@ -243,7 +247,7 @@ inline std::vector&lt;std::string&gt; upsideDown(std::vector&lt;std::string&gt; 
 inline void show(Thing&amp; thing, const Picture&amp; picture)
 {
 	thing.picture = &amp;picture;
-</xsl:text><xsl:if test="$cuts | $images">&#9;thing.sheet = nullptr;&#10;</xsl:if><xsl:text>&#9;thing.size = </xsl:text><xsl:choose><xsl:when test="$drawn-with-lines or $turned-pixels">sizeOf(picture)</xsl:when><xsl:otherwise>sf::Vector2f(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) * picture.scale</xsl:otherwise></xsl:choose><xsl:text>;&#10;</xsl:text>
+</xsl:text><xsl:if test="$cuts | $images">&#9;thing.sheet = nullptr;&#10;</xsl:if><xsl:text>&#9;thing.size = </xsl:text><xsl:choose><xsl:when test="$drawn-with-lines or $turned-pixels or $with-polygons">sizeOf(picture)</xsl:when><xsl:otherwise>sf::Vector2f(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) * picture.scale</xsl:otherwise></xsl:choose><xsl:text>;&#10;</xsl:text>
       <xsl:if test="$moving-looks">&#9;thing.animation = nullptr;&#10;&#9;thing.at = 0;&#10;&#9;thing.shownFor = 0;&#10;</xsl:if>
       <xsl:text>}
 </xsl:text>
@@ -251,19 +255,21 @@ inline void show(Thing&amp; thing, const Picture&amp; picture)
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="bitmap" mode="window-prototype"><xsl:if test="$in-rows">const sf::Texture&amp; painted(const Picture&amp; picture);&#10;</xsl:if></xsl:template>
+  <xsl:template match="bitmap" mode="window-prototype"><xsl:if test="$painted">const sf::Texture&amp; painted(const Picture&amp; picture);&#10;</xsl:if></xsl:template>
   <xsl:template match="bitmap" mode="window">
-    <xsl:if test="$in-rows">
+    <xsl:if test="$painted">
       <xsl:text>
-// A picture painted square by square, once: from then on it is drawn whole.
+// A picture painted </xsl:text><xsl:choose><xsl:when test="$in-rows">square by square</xsl:when><xsl:otherwise>row by row</xsl:otherwise></xsl:choose><xsl:text>, once: from then on it is drawn whole.
 const sf::Texture&amp; painted(const Picture&amp; picture)
 {
 	static std::map&lt;const Picture*, sf::Texture&gt; all;
 	if (const auto done = all.find(&amp;picture); done != all.end()) { return done->second; }
 
-	const sf::Vector2u size(sf::Vector2{ picture.rows.front().size(), picture.rows.size() });
+	const sf::Vector2u size(</xsl:text><xsl:choose><xsl:when test="$with-polygons and $in-rows">picture.polygons.empty() ? sf::Vector2u(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) : sf::Vector2u(sizeOf(picture))</xsl:when><xsl:when test="$with-polygons">sizeOf(picture)</xsl:when><xsl:otherwise>sf::Vector2{ picture.rows.front().size(), picture.rows.size() }</xsl:otherwise></xsl:choose><xsl:text>);
 	sf::Image image(size, sf::Color::Transparent);
-	for (unsigned y = 0; y &lt; size.y; ++y)
+</xsl:text>
+      <xsl:if test="$with-polygons"><xsl:call-template name="paint-polygons"><xsl:with-param name="indent" select="'&#9;'" /></xsl:call-template></xsl:if>
+      <xsl:if test="$in-rows"><xsl:text>	for (unsigned y = 0; y &lt; </xsl:text><xsl:choose><xsl:when test="$with-polygons">picture.rows.size()</xsl:when><xsl:otherwise>size.y</xsl:otherwise></xsl:choose><xsl:text>; ++y)
 	{
 		for (unsigned x = 0; x &lt; size.x; ++x)
 		{
@@ -271,7 +277,7 @@ const sf::Texture&amp; painted(const Picture&amp; picture)
 			if (letter != '.') { image.setPixel({ x, y }, picture.colors.at(letter)); }
 		}
 	}
-	return all.try_emplace(&amp;picture, image).first->second;
+</xsl:text></xsl:if><xsl:text>	return all.try_emplace(&amp;picture, image).first->second;
 }
 </xsl:text>
     </xsl:if>

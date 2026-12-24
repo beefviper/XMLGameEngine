@@ -14,6 +14,7 @@
 
   <!-- Each color the game names, once. -->
   <xsl:key name="color" match="color | background" use="normalize-space(.)" />
+  <xsl:key name="color" match="object/field/*" use="normalize-space(.)" />
   <xsl:variable name="colored" select="//rectangle/color | //circle/color | //text | //style | $bitmaps" />
 
   <xsl:template match="window/background | rectangle/color | circle/color | style/color | text/color | bitmap/color" mode="knows">
@@ -21,7 +22,7 @@
   </xsl:template>
 
   <xsl:template name="color-constants">
-    <xsl:for-each select="(//color | //background)[generate-id() = generate-id(key('color', normalize-space(.))[1])]">
+    <xsl:for-each select="(//color | //background | $fields/field/*)[generate-id() = generate-id(key('color', normalize-space(.))[1])]">
       <xsl:variable name="name" select="normalize-space(.)" />
       <xsl:if test="$name != 'white' and $name != 'black'">
         <xsl:text>&#9;constexpr sf::Color </xsl:text>
@@ -31,7 +32,7 @@
     </xsl:for-each>
   </xsl:template>
 
-  <xsl:template match="color | background" mode="color">
+  <xsl:template match="color | background | object/field/*" mode="color">
     <xsl:choose>
       <xsl:when test="normalize-space(.) = 'white'">sf::Color::White</xsl:when>
       <xsl:when test="normalize-space(.) = 'black'">sf::Color::Black</xsl:when>

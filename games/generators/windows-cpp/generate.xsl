@@ -50,6 +50,7 @@
   <xsl:include href="words/despawn.xsl" />
   <xsl:include href="words/die.xsl" />
   <xsl:include href="words/drag.xsl" />
+  <xsl:include href="words/field.xsl" />
   <xsl:include href="words/fire.xsl" />
   <xsl:include href="words/follow.xsl" />
   <xsl:include href="words/friction.xsl" />
@@ -76,6 +77,7 @@
   <xsl:include href="words/pad.xsl" />
   <xsl:include href="words/parts.xsl" />
   <xsl:include href="words/play.xsl" />
+  <xsl:include href="words/polygon.xsl" />
   <xsl:include href="words/poses.xsl" />
   <xsl:include href="words/rectangle.xsl" />
   <xsl:include href="words/reset.xsl" />

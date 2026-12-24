@@ -199,7 +199,7 @@ enum class Side { Left, Right, Top, Bottom };
     <xsl:text> });</xsl:text>
   </xsl:template>
   <xsl:template match="wander" mode="statement"><xsl:param name="thing" /><xsl:value-of select="concat('wander(', $thing, ', ')" /><xsl:call-template name="lead-value"><xsl:with-param name="self" select="$thing" /></xsl:call-template><xsl:text>);</xsl:text></xsl:template>
-  <xsl:template match="hunt[//hunt[not(hop)]]" mode="verb">
+  <xsl:template match="hunt[//maze][//hunt[not(hop)]]" mode="verb">
 // Goes for something from now on, choosing its way at each tile.
 inline void hunt(Thing&amp; walker, float speed, const Hunt&amp; how)
 {
@@ -208,7 +208,7 @@ inline void hunt(Thing&amp; walker, float speed, const Hunt&amp; how)
 	walker.walk.hunt = how;
 }
 </xsl:template>
-  <xsl:template match="wander" mode="verb">
+  <xsl:template match="wander[//maze]" mode="verb">
 // Takes any way at each tile from now on<xsl:if test="not($upright)">, but never back</xsl:if>.
 inline void wander(Thing&amp; walker, float speed)
 {

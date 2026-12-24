@@ -117,6 +117,20 @@
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="alike" /></xsl:copy>
   </xsl:template>
 
+  <!-- what a rule may ask of a field and who rides it -->
+  <xsl:template match="objects/object[field or rides]" mode="alike">
+    <object>
+      <xsl:copy-of select="@*" />
+      <variables>
+        <xsl:if test="field"><variable name="claimed" ready="field">0</variable></xsl:if>
+        <xsl:if test="rides/draws"><variable name="drawing" ready="field">0</variable></xsl:if>
+        <xsl:if test="rides/fuse"><variable name="fused" ready="field">0</variable></xsl:if>
+        <xsl:apply-templates select="variables/node()" mode="alike" />
+      </variables>
+      <xsl:apply-templates select="*[not(self::variables)]" mode="alike" />
+    </object>
+  </xsl:template>
+
   <xsl:key name="named" match="@object | @into | @from" use="." />
   <xsl:key name="named" match="@variable[contains(., '.')] | *[not(*)][contains(., '.')]" use="substring-before(normalize-space(.), '.')" />
 

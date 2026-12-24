@@ -45,11 +45,11 @@
     <xsl:if test="$touches or $picking"><xsl:text>#include &lt;functional&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$starting or $blocks or $drawn-with-lines or $kinds[self::group][not(columns or rows)]/@name = $near-by-names"><xsl:text>#include &lt;initializer_list&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touch-rules or $states//timer/after or $clocks-read"><xsl:text>#include &lt;limits&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="$in-rows or $turned-pixels or $pixels and $rounds"><xsl:text>#include &lt;map&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$in-rows or $turned-pixels or $pixels and $rounds or $fields"><xsl:text>#include &lt;map&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//sine | //cosine | //deflect | //seek | $headings"><xsl:text>#include &lt;numbers&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touches or $boxed or $surfaces or $walkers or $leaps"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$pixels"><xsl:text>#include &lt;span&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="$wanders"><xsl:text>#include &lt;random&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$wanders or $line-wanderers"><xsl:text>#include &lt;random&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//text or $in-rows"><xsl:text>#include &lt;string&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$maps"><xsl:text>#include &lt;string_view&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$beginning"><xsl:text>#include &lt;utility&gt;&#10;</xsl:text></xsl:if>
@@ -80,6 +80,7 @@ struct Cell
     <xsl:call-template name="friction-types" />
     <xsl:call-template name="walk-types" />
     <xsl:call-template name="leap-type" />
+    <xsl:call-template name="patch-type" />
     <xsl:if test="$placing and $touches and (//touchable or $met-anew)">
       <xsl:text>
 // Where a thing was that is to be met anew, though it goes nowhere.
@@ -103,6 +104,7 @@ struct Thing
     <xsl:if test="$rounds">&#9;bool round = false;&#10;</xsl:if>
     <xsl:if test="$bitmaps">&#9;const Picture* picture = nullptr; // drawn as that when it has one&#10;</xsl:if>
     <xsl:call-template name="sheet-field" />
+    <xsl:call-template name="patch-field" />
     <xsl:if test="$moving-looks">&#9;const Animation* animation = nullptr; // going through its pictures when it has one&#10;&#9;std::size_t at = 0; // which of them, and for how long&#10;&#9;float shownFor = 0;&#10;</xsl:if>
     <xsl:if test="$secret">&#9;bool hidden = false; // in the game, though not drawn&#10;</xsl:if>
     <xsl:if test="$blanks">&#9;bool blank = false; // looks like nothing now&#10;</xsl:if>
@@ -169,7 +171,10 @@ constexpr float slack = 0.0001f;
     </xsl:if>
     <!-- by name, but ways first: others go along them -->
     <xsl:call-template name="jump-verbs" />
-    <xsl:apply-templates select="$words" mode="verb"><xsl:sort select="number(not(self::heading))" data-type="number" /><xsl:sort select="name()" /></xsl:apply-templates>
+    <xsl:variable name="before-ways" select="$words[self::heading]" />
+    <xsl:apply-templates select="$before-ways[$fields]" mode="verb" />
+    <xsl:call-template name="field-verbs" />
+    <xsl:apply-templates select="$words[not($fields and self::heading)]" mode="verb"><xsl:sort select="number(not(self::heading))" data-type="number" /><xsl:sort select="name()" /></xsl:apply-templates>
   </xsl:template>
 
   <xsl:template name="header-file">
@@ -545,6 +550,9 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$goers[generate-id(ancestor::state) = generate-id(current())] and ($its//collision or $its//velocity or $its//acceleration or $its//action[not(../action/slide)])"><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:variable name="drags" select="$its/drag" />
     <xsl:apply-templates select="$its[count(. | $walkers) = count($walkers)]" mode="walk-call" />
+    <xsl:variable name="field-riders" select="$its[count(. | $line-riders) = count($line-riders)]" />
+    <xsl:apply-templates select="$field-riders" mode="ride-call" />
+    <xsl:apply-templates select="$fields[@name = $field-riders/rides/@object]" mode="paint-call" />
     <xsl:if test="$its[count(. | $leaping) = count($leaping)]"><xsl:value-of select="concat('&#9;&#9;leapOn(', $list, ', elapsed);&#10;')" /></xsl:if>
     <xsl:if test="$its[count(. | $followers) = count($followers)]"><xsl:value-of select="concat('&#9;&#9;goAlongPaths(', $list, ', elapsed);&#10;')" /></xsl:if>
     <xsl:apply-templates select="$its[count(. | $climbers) = count($climbers)]" mode="climb-call"><xsl:with-param name="list" select="$list" /></xsl:apply-templates>
@@ -599,6 +607,7 @@ constexpr float slack = 0.0001f;
     </xsl:choose>
     <xsl:if test="$gains"><xsl:value-of select="concat('&#9;&#9;speedUp(', $list, ', halfway);&#10;')" /></xsl:if>
     <xsl:if test="$drags"><xsl:value-of select="concat('&#9;&#9;slowDown(', $list, ', halfway);&#10;')" /></xsl:if>
+    <xsl:apply-templates select="$fields[@name = $field-riders/rides/@object]" mode="keep-in" />
     <xsl:if test="$its//carry"><xsl:call-template name="hold-carried"><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:if>
     <xsl:if test="count(. | $followings) = count($followings)"><xsl:text>&#9;&#9;</xsl:text><xsl:call-template name="follow-name" /><xsl:text>();&#10;</xsl:text></xsl:if>
     <xsl:for-each select="$its[self::object or self::group][.//ride]"><xsl:call-template name="ridden-inside" /></xsl:for-each>
@@ -630,10 +639,10 @@ constexpr float slack = 0.0001f;
 #include &lt;algorithm&gt;
 </xsl:text>
     <xsl:if test="$pads">#include &lt;array&gt;&#10;</xsl:if>
-    <xsl:if test="$headings or $lines or $drawn-with-lines">#include &lt;cmath&gt;&#10;</xsl:if>
+    <xsl:if test="$headings or $lines or $drawn-with-lines or $with-polygons">#include &lt;cmath&gt;&#10;</xsl:if>
     <xsl:if test="$beside">#include &lt;filesystem&gt;&#10;</xsl:if>
     <xsl:if test="$kept">#include &lt;fstream&gt;&#10;</xsl:if>
-    <xsl:if test="$in-rows or $picture-files">#include &lt;map&gt;&#10;</xsl:if>
+    <xsl:if test="$painted or $picture-files">#include &lt;map&gt;&#10;</xsl:if>
     <xsl:text>#include &lt;optional&gt;&#10;</xsl:text>
     <xsl:if test="$pads">#include &lt;set&gt;&#10;</xsl:if>
     <xsl:if test="//text">#include &lt;string&gt;&#10;</xsl:if>
@@ -785,8 +794,9 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
 	}
 </xsl:text>
     </xsl:if>
+    <xsl:call-template name="draw-patches" />
     <xsl:call-template name="draw-lines" />
-    <xsl:if test="$in-rows">
+    <xsl:if test="$painted">
       <xsl:text>	if (thing.picture)
 	{
 		sf::Sprite sprite(painted(*thing.picture));
@@ -806,8 +816,9 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
         </xsl:when>
         <xsl:otherwise><xsl:value-of select="concat('&#9;&#9;sprite.setPosition(', $drawn-at, ');&#10;')" /></xsl:otherwise>
       </xsl:choose>
-      <xsl:text>		sprite.setScale({ </xsl:text><xsl:if test="$mirrors">turned ? -thing.picture->scale : </xsl:if><xsl:text>thing.picture->scale, thing.picture->scale });
-		window.draw(sprite);
+      <xsl:if test="$in-rows"><xsl:text>		sprite.setScale({ </xsl:text><xsl:if test="$mirrors">turned ? -thing.picture->scale : </xsl:if><xsl:text>thing.picture->scale, thing.picture->scale });
+</xsl:text></xsl:if>
+      <xsl:text>		window.draw(sprite);
 		return;
 	}
 </xsl:text>

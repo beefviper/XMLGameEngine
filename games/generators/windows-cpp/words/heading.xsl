@@ -34,6 +34,7 @@
     <xsl:if test="not($bare or $revealed)"><xsl:call-template name="facing-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:if>
     <xsl:if test="(. | parent::group)[count(. | $followers) = count($followers)]"><xsl:value-of select="concat($indent, $thing, '.path = nullptr;&#10;')" /></xsl:if>
     <xsl:if test="not($bare)"><xsl:call-template name="walk-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:if>
+    <xsl:if test="not($bare)"><xsl:call-template name="field-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:if>
     <xsl:if test="not($bare)"><xsl:call-template name="light-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:if>
     <xsl:call-template name="leap-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
     <xsl:call-template name="altitude-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
@@ -64,7 +65,7 @@ inline sf::Vector2f turned(sf::Vector2f size)
 	const float side = std::ceil(std::hypot(size.x, size.y));
 	return { side, side };
 }
-<xsl:if test="$kinds[heading][.//aim or .//chase or .//follow or maze] or $followers/ancestor::group/heading">
+<xsl:if test="$kinds[heading][.//aim or .//chase or .//follow or maze or rides] or $followers/ancestor::group/heading">
 // Turned to look that way.
 inline void turnTo(Thing&amp; thing, sf::Vector2f way)
 {
