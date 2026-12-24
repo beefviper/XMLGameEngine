@@ -58,6 +58,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="paths" />
     <xsl:call-template name="sounds" />
     <xsl:call-template name="boards" />
+    <xsl:call-template name="hop-onto" />
     <xsl:call-template name="marks" />
     <xsl:call-template name="verbs" />
     <xsl:call-template name="cells" />

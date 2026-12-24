@@ -46,6 +46,18 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- one goes <on> a place that waits for it, of two kinds maybe, a piece for each; and
+       <close>s the boxes it walls in: they are its side's, and it goes again -->
+  <xsl:variable name="claims" select="boolean($rules/close)" />
+  <xsl:variable name="places" select="$sided[@class = $sides[1]]/moves/on/@class" />
+  <xsl:template match="moves/on | moves/close | on/@class | close/@class | close/@object" mode="knows">
+    <xsl:choose>
+      <xsl:when test="$sided[count(moves) != 1 or count(moves/on) != 1 or count(moves/close) != 1 or moves/*[not(self::on or self::close)] or moves/close/@class != $rules/close/@class]">beside other moves, or of some pieces only</xsl:when>
+      <xsl:when test="$sided[not(moves/on/@class = $places)] or count($sided) != 2 * count($places)">that both sides have not alike</xsl:when>
+      <xsl:when test="$sided/moves/*/@class[not(. = $board/group/@class)] or $sided/moves/close/@object[not(. = $board/group/@name)]">that is not on the board</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+
   <!-- kind: 'x', of a piece; owns: 'x', of its player -->
   <xsl:template match="object | group" mode="board-fields">
     <xsl:param name="indent" />
@@ -71,10 +83,19 @@
   <xsl:template match="checks/line" mode="made">
     <xsl:value-of select="concat(&quot;hasLine(board, '&quot;, @class, &quot;')&quot;)" />
   </xsl:template>
+  <!-- <connects>: a chain of its pieces from one edge to another -->
+  <xsl:variable name="board-chains" select="$board/checks/connects" />
+  <xsl:template match="map[*/moves]/checks/connects" mode="knows" priority="2"><xsl:if test="not(@class = $sides) or @class = preceding-sibling::connects/@class or not($board-chains/@class = $sides[1] and $board-chains/@class = $sides[2])">of no side, or not one a side</xsl:if></xsl:template>
+  <xsl:template match="connects/@class | connects/@from | connects/@to" mode="knows" priority="2" />
+  <xsl:template match="checks/connects" mode="made">
+    <xsl:value-of select="concat(&quot;isJoined(board, '&quot;, @class, &quot;')&quot;)" />
+  </xsl:template>
   <!-- the side that did this has won: hasLine(next, side) -->
   <xsl:template name="has-won">
     <xsl:param name="board" />
     <xsl:if test="$board-lines"><xsl:value-of select="concat('hasLine(', $board, ', side)')" /></xsl:if>
+    <xsl:if test="$board-lines and $board-chains"> || </xsl:if>
+    <xsl:if test="$board-chains"><xsl:value-of select="concat('isJoined(', $board, ', side)')" /></xsl:if>
   </xsl:template>
 
   <xsl:template name="boards">
@@ -107,12 +128,13 @@ function otherSide(side) {
   return side === </xsl:text><xsl:value-of select="$quote" /><xsl:value-of select="$sides[1]" /><xsl:value-of select="$quote" /><xsl:text> ? </xsl:text><xsl:value-of select="$quote" /><xsl:value-of select="$sides[2]" /><xsl:value-of select="$quote" /><xsl:text> : </xsl:text><xsl:value-of select="$quote" /><xsl:value-of select="$sides[1]" /><xsl:value-of select="$quote" /><xsl:text>;
 }
 
-// The cells a side can put a piece in</xsl:text><xsl:if test="$rules/fall">: the lowest that is free, of each column</xsl:if><xsl:if test="$rules/flank">: where it turns some</xsl:if><xsl:text>.
+// The cells a side can put a piece in</xsl:text><xsl:if test="$rules/fall">: the lowest that is free, of each column</xsl:if><xsl:if test="$rules/flank">: where it turns some</xsl:if><xsl:if test="$claims">: the places left, the same for both</xsl:if><xsl:text>.
 function movesOf(board, side) {
   return cells.filter(cell =&gt; </xsl:text>
       <xsl:choose>
         <xsl:when test="$rules/fall">!board[cell] &amp;&amp; (!cellFrom(cell, 0, 1) || board[cellFrom(cell, 0, 1)])</xsl:when>
         <xsl:when test="$rules/flank">turnedBy(board, side, cell).length</xsl:when>
+        <xsl:when test="$claims">isPlace(board[cell])</xsl:when>
         <xsl:otherwise>!board[cell]</xsl:otherwise>
       </xsl:choose>
       <xsl:text>);
@@ -121,7 +143,8 @@ function movesOf(board, side) {
 // The board once a side has put a piece there.
 function after(board, side, cell) {
   const next = [...board];
-  </xsl:text><xsl:choose><xsl:when test="$rules/flank">for (const each of [cell, ...turnedBy(board, side, cell)]) next[each] = side;</xsl:when><xsl:otherwise>next[cell] = side;</xsl:otherwise></xsl:choose><xsl:text>
+  </xsl:text><xsl:choose><xsl:when test="$rules/flank">for (const each of [cell, ...turnedBy(board, side, cell)]) next[each] = side;</xsl:when><xsl:when test="$claims">for (const box of closedBy(board, cell)) next[box] = claimed[side];
+  next[cell] = side;</xsl:when><xsl:otherwise>next[cell] = side;</xsl:otherwise></xsl:choose><xsl:text>
   return next;
 }
 </xsl:text>
@@ -145,7 +168,30 @@ function turnedBy(board, side, cell) {
 const everyWay = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
 </xsl:text>
       </xsl:if>
-      <xsl:if test="$marks or $rules/flank">
+      <xsl:if test="$board-chains or $claims">
+        <xsl:text>
+// The cells beside each cell</xsl:text><xsl:if test="$hexes">, a hexagon</xsl:if><xsl:text>.
+const beside = [</xsl:text><xsl:choose><xsl:when test="$hexes">[0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1]</xsl:when><xsl:otherwise>[0, -1], [-1, 0], [1, 0], [0, 1]</xsl:otherwise></xsl:choose><xsl:text>];
+const neighbours = cells.map(cell => beside
+  .map(([across, down]) => cellFrom(cell, across, down))
+  .filter(next => next !== undefined));
+</xsl:text>
+      </xsl:if>
+      <xsl:if test="$claims">
+        <xsl:text>
+const isPlace = kind =&gt; </xsl:text><xsl:for-each select="$places"><xsl:if test="position() &gt; 1"> || </xsl:if><xsl:value-of select="concat('kind === ', $quote, ., $quote)" /></xsl:for-each><xsl:text>;
+
+// The </xsl:text><xsl:value-of select="$rules/close/@class" /><xsl:text> pieces that a new one in a cell would close: this was the last place around them.
+function closedBy(board, cell) {
+  return neighbours[cell].filter(box =&gt; board[box] === </xsl:text><xsl:value-of select="concat($quote, $rules/close/@class, $quote)" /><xsl:text> &amp;&amp; neighbours[box].length === 4
+    &amp;&amp; neighbours[box].every(each =&gt; each === cell || board[each] &amp;&amp; !isPlace(board[each])));
+}
+
+// What a closed one becomes, whoever closed it.
+const claimed = { </xsl:text><xsl:for-each select="$sides"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:value-of select="concat(., ': ', $quote, $board/group[@name = $sided[@class = current()][1]/moves/close/@object]/@class, $quote)" /></xsl:for-each><xsl:text> };
+</xsl:text>
+      </xsl:if>
+      <xsl:if test="$marks or $rules/flank or $claims">
         <xsl:text>
 // A thing into a cell of the board, or of a map that lies as it does.
 function putOnBoard(thing, map, cell) {
@@ -153,7 +199,7 @@ function putOnBoard(thing, map, cell) {
 }
 </xsl:text>
       </xsl:if>
-      <xsl:if test="$rules/flank">
+      <xsl:if test="$rules/flank or $claims">
         <xsl:text>
 // What is in a cell of the board is there no more.
 function takeOff(cell) {
@@ -176,6 +222,32 @@ const stretches = cells.flatMap(cell =&gt; [[1, 0], [0, 1]</xsl:text><xsl:value-
 
 function hasLine(board, side) {
   return stretches.some(stretch => stretch.every(cell => board[cell] === side));
+}
+</xsl:text>
+      </xsl:if>
+      <xsl:if test="$board-chains">
+        <xsl:text>
+// Whether a cell is at an edge, and the two edges each side is to join.
+const edges = {
+  top: cell => cell &lt; boardColumns,
+  bottom: cell => cell >= boardColumns * (boardRows - 1),
+  left: cell => cell % boardColumns === 0,
+  right: cell => cell % boardColumns === boardColumns - 1,
+};
+const goals = {
+</xsl:text>
+        <xsl:for-each select="$board-chains"><xsl:value-of select="concat('  ', @class, ': [edges.', @from, ', edges.', @to, '],&#10;')" /></xsl:for-each>
+        <xsl:text>};
+
+// Whether a chain of a side's pieces, each beside the next, joins its two edges.
+function isJoined(board, side) {
+  const [from, to] = goals[side];
+  const chain = new Set(cells.filter(cell => from(cell) &amp;&amp; board[cell] === side));
+  for (const cell of chain) { // it grows meanwhile
+    if (to(cell)) return true;
+    for (const next of neighbours[cell]) if (board[next] === side) chain.add(next);
+  }
+  return false;
 }
 </xsl:text>
       </xsl:if>

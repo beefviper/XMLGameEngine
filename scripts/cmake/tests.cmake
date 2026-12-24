@@ -383,10 +383,12 @@ set(web_js_games
 	games/descriptions/coralkeep
 	games/descriptions/crates
 	games/descriptions/crazyeights
+	games/descriptions/crosswise
 	games/descriptions/cubehop
 	games/descriptions/cueball
 	games/descriptions/darkmanor
 	games/descriptions/dockside
+	games/descriptions/dotsandboxes
 	games/descriptions/doubles
 	games/descriptions/embers
 	games/descriptions/fenceline

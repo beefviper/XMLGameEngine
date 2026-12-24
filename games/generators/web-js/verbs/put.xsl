@@ -16,7 +16,7 @@
     <xsl:text>
 // A new piece of the one whose turn it is, </xsl:text><xsl:choose><xsl:when test="$rules/fall">in the column another thing is in: it falls as far
 // as it can</xsl:when><xsl:otherwise>in the cell another thing is at</xsl:otherwise></xsl:choose><xsl:text>. Whether
-// it may be there.
+// it may be there</xsl:text><xsl:if test="$claims">, and the turn is over: one that closes something goes again</xsl:if><xsl:text>.
 function put(at) {
   const side = onTurn().owns;
 </xsl:text>
@@ -32,8 +32,20 @@ function put(at) {
 </xsl:text>
       </xsl:otherwise>
     </xsl:choose>
+    <xsl:if test="$claims"><xsl:text>  const place = boardNow()[cell];
+  const closed = closedBy(boardNow(), cell);
+</xsl:text></xsl:if>
     <xsl:variable name="another"><xsl:value-of select="concat('side === ', $quote, $sides[1], $quote, ' ? ')" /><xsl:apply-templates select="$sided[@class = $sides[1]][1]" mode="maker-name" /><xsl:text> : </xsl:text><xsl:apply-templates select="$sided[@class = $sides[2]][1]" mode="maker-name" /></xsl:variable>
     <xsl:choose>
+      <xsl:when test="$claims">
+        <xsl:text>  takeOff(cell);
+  putOnBoard(makers[side][place](), </xsl:text><xsl:value-of select="$board-name" /><xsl:text>, cell);
+  for (const box of closed) {
+    takeOff(box);
+    putOnBoard(makers[side].closed(), </xsl:text><xsl:value-of select="$board-name" /><xsl:text>, box);
+  }
+</xsl:text>
+      </xsl:when>
       <xsl:when test="$rules/flank">
         <xsl:value-of select="concat('  const another = ', $another, ';&#10;')" />
         <xsl:text>  for (const each of [cell, ...turnedBy(boardNow(), side, cell)]) {
@@ -51,8 +63,25 @@ function put(at) {
     </xsl:choose>
     <xsl:if test="$marks/self::last"><xsl:text>  lastMove = [cell];&#10;</xsl:text></xsl:if>
     <xsl:if test="$board-checks"><xsl:value-of select="concat('  ', $ask-board, '();&#10;')" /></xsl:if>
-    <xsl:text>  return true;
+    <xsl:choose>
+      <xsl:when test="$claims">
+        <xsl:text>  return !closed.length;
 }
+
+const makers = {
 </xsl:text>
+        <xsl:for-each select="$sides">
+          <xsl:value-of select="concat('  ', ., ': { ')" />
+          <xsl:for-each select="$sided[@class = current()]"><xsl:value-of select="concat(moves/on/@class, ': ')" /><xsl:apply-templates select="." mode="maker-name" /><xsl:text>, </xsl:text></xsl:for-each>
+          <xsl:text>closed: </xsl:text><xsl:apply-templates select="$board/group[@name = $sided[@class = current()][1]/moves/close/@object]" mode="maker-name" />
+          <xsl:text> },&#10;</xsl:text>
+        </xsl:for-each>
+        <xsl:text>};
+</xsl:text>
+      </xsl:when>
+      <xsl:otherwise><xsl:text>  return true;
+}
+</xsl:text></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 </xsl:stylesheet>

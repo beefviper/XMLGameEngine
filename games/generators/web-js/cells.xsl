@@ -48,6 +48,15 @@
   <xsl:variable name="trails" select="$maps//trail" />
 
   <xsl:variable name="maps" select="(/game/states/objects | /game/states/state/objects)/map[cells]" />
+  <!-- <hex />: each row lies half a tile further right than the one above it. -->
+  <xsl:template match="map/cells[hex][not(@* | *[not(self::hex)])]" mode="knows" priority="2">
+    <xsl:choose>
+      <xsl:when test="$maps[not(cells/hex)]">beside a map that has none</xsl:when>
+      <xsl:when test="$board-lines">of a board with lines</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="map/cells/hex" mode="knows" />
+  <xsl:variable name="hexes" select="boolean($maps/cells/hex)" />
   <xsl:variable name="goes" select="$maps//go | $maps//action/move" />
   <xsl:variable name="asks" select="$maps//hop | $maps//shove | //slide[@class]" />
   <!-- how a step not made ends -->
@@ -209,10 +218,27 @@ function </xsl:text><xsl:apply-templates select="." mode="begin-name" /><xsl:tex
 // counted from 1.
 function putInCell(thing, map, column, row) {
   Object.assign(thing, { map, column, row });
-  thing.x = map.x + (column - 0.5) * map.tileWidth - thing.width / 2;
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$hexes"><xsl:text>  const { x, y } = middleOf(map, column, row);
+  thing.x = x - thing.width / 2;
+  thing.y = y - thing.height / 2;
+</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>  thing.x = map.x + (column - 0.5) * map.tileWidth - thing.width / 2;
   thing.y = map.y + (row - 0.5) * map.tileHeight - thing.height / 2;
-</xsl:text><xsl:if test="$met-in-cells and $newcomers"><xsl:text>  newcomers.add(thing);&#10;</xsl:text></xsl:if><xsl:text>}
-
+</xsl:text></xsl:otherwise>
+      </xsl:choose><xsl:if test="$met-in-cells and $newcomers"><xsl:text>  newcomers.add(thing);&#10;</xsl:text></xsl:if><xsl:text>}
+</xsl:text>
+      <xsl:if test="$hexes"><xsl:text>
+// The cells are hexagons: each row lies half a tile further right than the one above.
+function middleOf(map, column, row) {
+  return {
+    x: map.x + (column - 0.5 + (row - 1) / 2) * map.tileWidth,
+    y: map.y + (row - 0.5) * map.tileHeight,
+  };
+}
+</xsl:text></xsl:if>
+      <xsl:text>
 // What is in a cell, if anything.
 function inCell(map, column, row</xsl:text><xsl:if test="$chains and $throughs">, but</xsl:if><xsl:text>) {
   return map.things.flat().find(thing =&gt; </xsl:text><xsl:if test="$pieced">thing.map === map &amp;&amp; </xsl:if><xsl:text>thing.column === column &amp;&amp; thing.row === row</xsl:text><xsl:if test="$chains and $throughs"> &amp;&amp; thing !== but</xsl:if><xsl:text>);
