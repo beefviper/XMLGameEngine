@@ -383,6 +383,7 @@ set(windows_cpp_games
 	xge/tests/written/marbles
 	xge/tests/written/marmots
 	xge/tests/written/owls
+	xge/tests/written/parcels
 	xge/tests/written/rearranged
 	xge/tests/written/screens
 	xge/tests/written/skiff

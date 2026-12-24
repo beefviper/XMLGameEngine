@@ -91,7 +91,7 @@
       <xsl:when test="count($all | $asked) = count($asked)">yes</xsl:when>
       <xsl:when test="key('lead', $name)" />
       <xsl:when test="$all[* or contains(., '.') or string(number(.)) = 'NaN']
-          or $read[not(self::number[parent::text] or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::inc or self::dec or self::set)]" />
+          or $read[not(self::number[parent::text] or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::inc or self::dec or self::set or self::value[ancestor::*[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal][1][not(.//*[not(self::smallest or self::largest or self::add or self::subtract or self::multiply or self::value)])]])]" />
       <xsl:otherwise>
         <xsl:variable name="broken">
           <xsl:for-each select="$read[self::inc or self::dec or self::set]">
@@ -103,7 +103,7 @@
             </xsl:variable>
             <xsl:if test="$other = ''">no</xsl:if>
           </xsl:for-each>
-          <xsl:for-each select="$read[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal]/..">
+          <xsl:for-each select="$read/ancestor-or-self::*[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal][1]/..">
             <xsl:variable name="other"><xsl:apply-templates select="(($kinds | $kinds/member | $outer-groups)[@name = current()/@object or @class = current()/@class] | ancestor::*[self::object or self::group][1][not(current()/@object or current()/@class)])/descendant-or-self::*/ancestor-or-self::*/variables/variable[@name = current()/@variable][1]" mode="is-count"><xsl:with-param name="asked" select="$asked | $all" /></xsl:apply-templates></xsl:variable>
             <xsl:if test="$other = ''">no</xsl:if>
           </xsl:for-each>

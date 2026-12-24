@@ -180,6 +180,22 @@
       <xsl:otherwise><xsl:apply-templates select="(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable[@name = current()/@variable])[1]" mode="is-count" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+  <!-- and where what a number is weighed against is whole, a sum of counts -->
+  <xsl:template match="atleast | atmost | above | below | equal | unequal" mode="whole">
+    <xsl:variable name="broken">
+      <xsl:if test=".//*[not(self::smallest or self::largest or self::add or self::subtract or self::multiply or self::value)]">no</xsl:if>
+      <xsl:for-each select=".//*[not(*)]">
+        <xsl:choose>
+          <xsl:when test="string(number(.)) != 'NaN'"><xsl:if test="contains(., '.')">no</xsl:if></xsl:when>
+          <xsl:otherwise>
+            <xsl:variable name="one"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable>
+            <xsl:if test="$one = ''">no</xsl:if>
+          </xsl:otherwise>
+        </xsl:choose>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:if test="$broken = ''">yes</xsl:if>
+  </xsl:template>
   <!-- "yes" where paddle1.score names one -->
   <xsl:template name="count-named">
     <xsl:param name="name" />
@@ -315,7 +331,7 @@ inline float cosine(float degrees) { return std::cos(degrees * std::numbers::pi_
   <xsl:template match="smallest | largest | smallest/value | largest/value" mode="knows" />
   <xsl:template match="smallest | largest" mode="operation">
     <xsl:param name="self" />
-    <xsl:variable name="whole"><xsl:apply-templates select="ancestor::*[self::inc or self::dec or self::set][1]" mode="whole" /></xsl:variable>
+    <xsl:variable name="whole"><xsl:apply-templates select="ancestor::*[self::inc or self::dec or self::set or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal][1]" mode="whole" /></xsl:variable>
     <xsl:choose><xsl:when test="self::smallest">std::min</xsl:when><xsl:otherwise>std::max</xsl:otherwise></xsl:choose>
     <xsl:if test="$whole = ''">&lt;float&gt;</xsl:if>
     <xsl:text>(</xsl:text><xsl:if test="value[3]">{ </xsl:if>
