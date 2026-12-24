@@ -133,7 +133,7 @@
     <xsl:variable name="counted" select="$whole//count[@into = $name] | //match[substring-after(@into, '.') = $name][substring-before(@into, '.') = $names]" />
     <xsl:variable name="read" select="key('leaf', $name)[ancestor::*[generate-id() = generate-id($whole)]] | //*[not(*)][substring-after(normalize-space(.), '.') = $name][substring-before(normalize-space(.), '.') = $names]" />
     <xsl:choose>
-      <xsl:when test="count(. | $asked) = count($asked)">yes</xsl:when>
+      <xsl:when test="count(. | $asked) = count($asked) or $owner/kinds and not($changes or $owner/kinds/variable[contains(., '.') or string(number(.)) = 'NaN'])">yes</xsl:when>
       <xsl:when test="not($changes or $counted or $read[self::self] or @counts) or $same[* or contains(., '.') or string(number(.)) = 'NaN'] or $changes[.//*[not(self::self or self::smallest or self::largest or self::add or self::subtract or self::multiply or self::value or self::floor or self::remainder or ancestor::floor)] or .//*[not(*)][string(number(.)) != 'NaN' and contains(., '.')] or (string(number(.)) != 'NaN' and contains(., '.'))]
           or $names[key('lead', concat(., '.', $name))] or $owner//thrust/@burn = $name or $owner//*[count(. | key('lead', $name)) = count(key('lead', $name))]
           or $read[not(self::value[ancestor::*[self::set or self::inc or self::dec][1][not(.//*[not(self::self or self::smallest or self::largest or self::add or self::subtract or self::multiply or self::value or self::floor or self::remainder or ancestor::floor)])]] or self::value[ancestor::spawn[column]] or self::column or self::row or self::member or self::number[parent::text] or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::inc or self::dec or self::set or self::self[ancestor::*[self::set or self::inc or self::dec][1][not(.//*[not(self::self or self::smallest or self::largest or self::add or self::subtract or self::multiply or self::value or self::floor or self::remainder or ancestor::floor)])]])]" />
@@ -154,7 +154,7 @@
             <xsl:if test="$other = ''">no</xsl:if>
           </xsl:for-each>
           <!-- those it is weighed against -->
-          <xsl:for-each select="$read[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal]/..">
+          <xsl:for-each select="$read[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal]/parent::*[@variable or not(@total)]">
             <xsl:variable name="other"><xsl:apply-templates select="(($kinds | $kinds/member | $outer-groups)[@name = current()/@object or @class = current()/@class] | ancestor::*[self::object or self::group][1][not(current()/@object or current()/@class)])/descendant-or-self::*/ancestor-or-self::*/variables/variable[@name = current()/@variable][1]" mode="is-count"><xsl:with-param name="asked" select="$now-asked" /></xsl:apply-templates></xsl:variable>
             <xsl:if test="$other = ''">no</xsl:if>
           </xsl:for-each>

@@ -40,7 +40,7 @@
   <xsl:template match="map/@name[. = //objects//*[self::object or self::group or self::member]/@name]" mode="knows" priority="2">that an object has already</xsl:template>
   <xsl:template match="map/object/@char | map/group/@char" mode="knows" />
   <xsl:template match="map/object[not(@char)] | map/group[not(@char or kind)][not(@name = //spawn/@object or shape or @marks or @name = ../group/letter/@group)]" mode="knows" priority="2">that stands in no cell</xsl:template>
-  <xsl:template match="map/object[not(sprite)] | map/group[not(sprite or shape)] | map/group[sprite[2]][sprite/animation]" mode="knows" priority="2">in a map's cells with no look, or with several that move</xsl:template>
+  <xsl:template match="map/object[not(sprite)] | map/group[not(sprite or shape)] | map/group[sprite[2]][sprite/animation][not(kinds)]" mode="knows" priority="2">in a map's cells with no look, or with several that move</xsl:template>
   <xsl:template match="map/*/position | map/*/velocity | map/group/member | map/group/columns | map/group/rows | map/group/padding | map/object/sprite/text | map//move | map//bounce | map//stick | map//deflect | map//reset" mode="knows" priority="4">in a map's cells</xsl:template>
   <xsl:template match="map/object/facing" mode="knows" /><!-- nothing written yet asks which way it looks -->
   <xsl:template match="map/object[actions/action/go]/chain[@object = ../../group/@name] | map/group[actions/action/go]/chain[@object = ../@name] | chain/@object" mode="knows" />
@@ -84,17 +84,21 @@
     <xsl:call-template name="split-names" />
     <xsl:call-template name="shape-names" />
     <xsl:call-template name="check-names" />
+    <xsl:call-template name="joins-names" />
     <xsl:for-each select="$spawned-in"><xsl:text>&#9;&#9;bool spawn</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(Cell spot', substring(', int kind', 1, 10 * boolean(@number)), ');&#10;')" /></xsl:for-each>
-    <xsl:for-each select="$spawned-free"><xsl:text>&#9;&#9;void spawn</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
+    <xsl:for-each select="$spawned-free"><xsl:text>&#9;&#9;void spawn</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(', substring('int kind', 1, 8 * boolean(@number)), substring(', ', 1, 2 * boolean(@number and //spawn[@object = current()/@name]/free/below)), substring('int below', 1, 9 * boolean(//spawn[@object = current()/@name]/free/below)), ');&#10;')" /></xsl:for-each>
     <xsl:call-template name="copy-names" />
     <xsl:if test="$leaving">&#9;&#9;void despawn(Thing&amp; thing);&#10;</xsl:if>
     <xsl:call-template name="room-names" />
     <xsl:if test="$maps or $copied or $rooms">&#9;&#9;void listThings();&#10;</xsl:if>
   </xsl:template>
+  <xsl:template match="map" mode="taken-in"><xsl:apply-templates select="." mode="taken-name" />(spot)</xsl:template>
+  <xsl:template match="map[group/shape]" mode="taken-in"><xsl:text>taken(</xsl:text><xsl:apply-templates select="." mode="field" />, spot)</xsl:template>
   <xsl:template match="map" mode="taken-name"><xsl:text>takenIn</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:template>
   <xsl:template name="map-fields">
     <xsl:if test="$comings">&#10;&#9;&#9;bool changed = false; // something came or went since the lists were made&#10;</xsl:if>
     <xsl:call-template name="split-fields" />
+    <xsl:call-template name="joins-fields" />
     <xsl:if test="$spawned-in-steps">&#9;&#9;Cell steppingInto; // while the touch there is answered&#10;</xsl:if>
   </xsl:template>
 
@@ -104,6 +108,7 @@
     <xsl:call-template name="split-functions" />
     <xsl:call-template name="shape-functions" />
     <xsl:call-template name="check-functions" />
+    <xsl:call-template name="joins-functions" />
     <xsl:for-each select="$map-groups">
       <xsl:text>&#10;&#9;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; Game::make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(', substring('int kind', 1, 8 * boolean(@number)), ')&#10;&#9;{&#10;&#9;&#9;')" />
       <xsl:apply-templates select="." mode="type" /><xsl:text>&amp; thing = </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.emplace_back();&#10;</xsl:text>
@@ -113,23 +118,25 @@
     </xsl:for-each>
     <xsl:for-each select="$spawned-in">
       <xsl:text>&#10;&#9;// One more, in that cell; false when it is taken or there is none.&#10;&#9;bool Game::spawn</xsl:text><xsl:apply-templates select="." mode="title" />
-      <xsl:value-of select="concat('(Cell spot', substring(', int kind', 1, 10 * boolean(@number)), ')&#10;&#9;{&#10;&#9;&#9;if (!')" /><xsl:apply-templates select=".." mode="field" /><xsl:text>.has(spot) || </xsl:text><xsl:apply-templates select=".." mode="taken-name" />
-      <xsl:text>(spot)) { return false; }&#10;&#9;&#9;putInCell(make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(', substring('kind', 1, 4 * boolean(@number)), '), ')" /><xsl:apply-templates select=".." mode="field" />
+      <xsl:value-of select="concat('(Cell spot', substring(', int kind', 1, 10 * boolean(@number)), ')&#10;&#9;{&#10;&#9;&#9;if (!')" /><xsl:apply-templates select=".." mode="field" /><xsl:text>.has(spot) || </xsl:text><xsl:apply-templates select=".." mode="taken-in" />
+      <xsl:text>) { return false; }&#10;&#9;&#9;putInCell(make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(', substring('kind', 1, 4 * boolean(@number)), '), ')" /><xsl:apply-templates select=".." mode="field" />
       <xsl:text>, spot);&#10;&#9;&#9;return true;&#10;&#9;}&#10;</xsl:text>
     </xsl:for-each>
     <xsl:for-each select="$spawned-free">
       <xsl:variable name="map"><xsl:apply-templates select=".." mode="field" /></xsl:variable>
       <xsl:text>&#10;&#9;// One more, in a free cell at random; none when there is no such cell.&#10;&#9;void Game::spawn</xsl:text><xsl:apply-templates select="." mode="title" />
-      <xsl:text>()
+      <xsl:variable name="under" select="boolean(//spawn[@object = current()/@name]/free/below)" />
+      <xsl:value-of select="concat('(', substring('int kind', 1, 8 * boolean(@number)), substring(', ', 1, 2 * boolean(@number and $under)), substring('int below', 1, 9 * $under), ')')" />
+      <xsl:text>
 	{
 		std::vector&lt;Cell&gt; spots;
 		eachCell(</xsl:text><xsl:value-of select="$map" /><xsl:text>, [&amp;](Cell spot, char)
 		{
-			if (!</xsl:text><xsl:apply-templates select=".." mode="taken-name" /><xsl:text>(spot)</xsl:text><xsl:if test="count(. | $spawned-in-steps) = count($spawned-in-steps)"> &amp;&amp; spot != steppingInto</xsl:if><xsl:text>) { spots.push_back(spot); }
+			if (</xsl:text><xsl:if test="$under">spot.row &gt; below &amp;&amp; </xsl:if><xsl:text>!</xsl:text><xsl:apply-templates select=".." mode="taken-in" /><xsl:if test="count(. | $spawned-in-steps) = count($spawned-in-steps)"> &amp;&amp; spot != steppingInto</xsl:if><xsl:text>) { spots.push_back(spot); }
 		});
 		if (spots.empty()) { return; }
 		const auto pick = static_cast&lt;std::size_t&gt;(between(0, static_cast&lt;float&gt;(spots.size())));
-		putInCell(make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(), ', $map)" /><xsl:text>, spots[std::min(pick, spots.size() - 1)]);
+		putInCell(make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(', substring('kind', 1, 4 * boolean(@number)), '), ', $map)" /><xsl:text>, spots[std::min(pick, spots.size() - 1)]);
 	}
 </xsl:text>
     </xsl:for-each>

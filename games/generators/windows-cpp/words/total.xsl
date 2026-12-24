@@ -92,7 +92,7 @@
       <xsl:variable name="its" select="concat($it, substring('.', 1, number(not(group))), substring('->', 1, 2 * boolean(group)))" />
       <xsl:variable name="part"><xsl:if test="$asked/@variable"><xsl:value-of select="$its" /><xsl:variable name="of"><xsl:apply-templates select="." mode="part"><xsl:with-param name="part" select="$asked/@variable" /></xsl:apply-templates></xsl:variable><xsl:value-of select="substring($of, 2)" /></xsl:if></xsl:variable>
       <xsl:variable name="so">
-        <xsl:if test="parent::map and (.//despawn or .//merge)"><xsl:value-of select="concat('!', $its, 'gone')" /><xsl:if test="$asked[@sprite] or $tests"> &amp;&amp; </xsl:if></xsl:if>
+        <xsl:if test="parent::map and (.//despawn or .//merge or ../checks//clear)"><xsl:value-of select="concat('!', $its, 'gone')" /><xsl:if test="$asked[@sprite] or $tests"> &amp;&amp; </xsl:if></xsl:if>
         <xsl:if test="(. | descendant::group | parent::group)[count(. | $dying) = count($dying)]"><xsl:value-of select="concat($its, 'visible')" /><xsl:if test="$asked[@sprite] or $tests"> &amp;&amp; </xsl:if></xsl:if>
         <xsl:if test="$asked/@sprite"><xsl:value-of select="concat($its, 'look == ')" /><xsl:call-template name="look"><xsl:with-param name="sprite" select="$asked/@sprite" /></xsl:call-template><xsl:if test="$tests"> &amp;&amp; </xsl:if></xsl:if>
         <xsl:if test="$tests"><xsl:value-of select="$part" /><xsl:for-each select="$tests"><xsl:text> </xsl:text><xsl:call-template name="weighed" /><xsl:text> </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:for-each></xsl:if>

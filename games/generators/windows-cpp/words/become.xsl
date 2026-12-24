@@ -216,7 +216,7 @@
       <xsl:variable name="hangs"><xsl:apply-templates select="self::object" mode="hangs-on-size" /></xsl:variable>
       <xsl:if test="$hangs != '' and sprite/text"><xsl:apply-templates select="." mode="put-in-place" /></xsl:if>
       <!-- in the middle of its cell, however big it looks -->
-      <xsl:if test="parent::map and sprite[*[not(self::rectangle)] or string(rectangle/width) != string(../sprite[1]/rectangle/width) or string(rectangle/height) != string(../sprite[1]/rectangle/height)]"><xsl:value-of select="concat('&#9;&#9;putInCell(', $field, ', ')" /><xsl:apply-templates select=".." mode="field" /><xsl:value-of select="concat(', ', $field, '.cell);&#10;')" /></xsl:if>
+      <xsl:if test="parent::map and sprite[*[not(self::rectangle or self::bitmap[string(width) = string(../../sprite[1]/bitmap/width) and string(height) = string(../../sprite[1]/bitmap/height)])] or string(rectangle/width) != string(../sprite[1]/rectangle/width) or string(rectangle/height) != string(../sprite[1]/rectangle/height)]"><xsl:value-of select="concat('&#9;&#9;putInCell(', $field, ', ')" /><xsl:apply-templates select=".." mode="field" /><xsl:value-of select="concat(', ', $field, '.cell);&#10;')" /></xsl:if>
       <xsl:text>&#9;}&#10;</xsl:text>
       </xsl:if>
     </xsl:for-each>

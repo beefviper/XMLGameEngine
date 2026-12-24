@@ -114,10 +114,11 @@
     <xsl:param name="one" />
     <xsl:apply-templates select="self::group[words]" mode="word-made"><xsl:with-param name="one" select="$one" /></xsl:apply-templates>
     <xsl:choose>
-      <xsl:when test="sprite[2]"><xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="become-title" /><xsl:value-of select="concat('(', $one, ', ')" /><xsl:choose><xsl:when test="@number">static_cast&lt;<xsl:apply-templates select="." mode="type" />::Look&gt;(kind - 1)</xsl:when><xsl:otherwise><xsl:value-of select="concat($one, '.look')" /></xsl:otherwise></xsl:choose><xsl:text>);&#10;</xsl:text></xsl:when>
+      <xsl:when test="sprite[2]"><xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="become-title" /><xsl:value-of select="concat('(', $one, ', ')" /><xsl:choose><xsl:when test="@number">static_cast&lt;<xsl:apply-templates select="." mode="type" />::Look&gt;(<xsl:choose><xsl:when test="@sides"><xsl:value-of select="concat('(kind - 1) * ', @sides)" /></xsl:when><xsl:otherwise>kind - 1</xsl:otherwise></xsl:choose>)</xsl:when><xsl:otherwise><xsl:value-of select="concat($one, '.look')" /></xsl:otherwise></xsl:choose><xsl:text>);&#10;</xsl:text></xsl:when>
       <xsl:when test="turn/sprite or count(. | $written-cells) = count($written-cells)" />
       <xsl:otherwise><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="$one" /></xsl:apply-templates></xsl:otherwise>
     </xsl:choose>
+    <xsl:call-template name="kinds-made"><xsl:with-param name="one" select="$one" /></xsl:call-template>
     <xsl:apply-templates select="." mode="weights"><xsl:with-param name="thing" select="$one" /></xsl:apply-templates>
     <xsl:if test="count(. | $numbered) = count($numbered)"><xsl:value-of select="concat('&#9;&#9;', $one, '.number = freeNumber(')" /><xsl:apply-templates select="." mode="field" /><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="coming" /><xsl:text>);&#10;</xsl:text></xsl:if>
     <xsl:if test="$pixels-or-boxes and (. | ancestor::group)/collisions/type"><xsl:value-of select="concat('&#9;&#9;', $one, '.byPixels = true;&#10;')" /></xsl:if>

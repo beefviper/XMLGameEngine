@@ -146,6 +146,7 @@
 </xsl:text>
       <xsl:variable name="drawn"><xsl:apply-templates select="." mode="drawn-name" /></xsl:variable>
       <xsl:if test="$several"><xsl:value-of select="concat('&#9;&#9;if (shape &lt; 1 || shape &gt; static_cast&lt;int&gt;(', $drawn, '.size())) { return false; }&#10;')" /></xsl:if>
+      <xsl:if test="$demo and not($several) and $shape-spawns[@object = current()/@name]/random">&#9;&#9;if (demoPlaying) { between(0, 1); } // the recording drew a number here&#10;</xsl:if>
       <xsl:value-of select="concat('&#9;&#9;const auto&amp; rows = ', $drawn)" /><xsl:choose><xsl:when test="$several">[static_cast&lt;std::size_t&gt;(shape - 1)]</xsl:when><xsl:otherwise>.front()</xsl:otherwise></xsl:choose><xsl:text>;
 		const std::vector&lt;Lettered&gt; letters = lettersOf(rows, first);
 		if (std::any_of(letters.begin(), letters.end(), [&amp;](const Lettered&amp; each) { return !map.has(each.cell) || taken(map, each.cell); })) { return false; }
@@ -153,6 +154,7 @@
 		</xsl:text><xsl:value-of select="concat($type, '&amp; ', $one, ' = ', $all, '.emplace_back();&#10;')" />
       <xsl:value-of select="concat('&#9;&#9;', $one, '.map = &amp;map;&#10;&#9;&#9;', $one, '.cell = first;&#10;')" />
       <xsl:value-of select="concat('&#9;&#9;', $one, '.across = static_cast&lt;int&gt;(std::max(rows.size(), rows.front().size()));&#10;')" />
+      <xsl:if test="count(. | $joining) = count($joining)"><xsl:value-of select="concat('&#9;&#9;++', @name, 'Made;&#10;')" /></xsl:if>
       <xsl:text>		for (const Lettered&amp; each : letters)
 		{
 </xsl:text>
@@ -166,6 +168,7 @@
       </xsl:choose>
       <xsl:value-of select="concat('&#9;&#9;&#9;putInCell(', $part-one, ', map, each.cell);&#10;')" />
       <xsl:value-of select="concat('&#9;&#9;&#9;', $one, '.parts.splice(', $one, '.parts.end(), ', $lying, ', std::prev(', $lying, '.end())); // it does not lie there yet&#10;')" />
+      <xsl:if test="count(. | $joining) = count($joining)"><xsl:value-of select="concat('&#9;&#9;&#9;', $part-one, '.', $one, ' = ', @name, 'Made;&#10;')" /></xsl:if>
       <xsl:text>		}
 		return true;
 	}

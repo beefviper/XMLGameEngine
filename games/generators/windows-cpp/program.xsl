@@ -627,6 +627,7 @@ constexpr float slack = 0.0001f;
     <xsl:for-each select="$its[poses]"><xsl:text>&#9;&#9;pose</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
     <xsl:if test="$landings[generate-id(ancestor::state) = generate-id(current())]">&#9;&#9;markLandings();&#10;</xsl:if>
     <xsl:apply-templates select="." mode="conditions"><xsl:with-param name="first" select="not($its//collision or $its//velocity or $its//acceleration or $its//action[not(../action/slide or $shaped)] or computer[count(. | $thinking) = count($thinking)] or ($goers | $landings | $shaped[.//hold-step])[generate-id(ancestor::state) = generate-id(current())] or not($screens))" /></xsl:apply-templates>
+    <xsl:call-template name="show-joins" />
     <xsl:if test="$comings and not($screens)">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
     <xsl:if test="not($screens)"><xsl:call-template name="shown-again" /></xsl:if>
     <xsl:text>&#9;}&#10;</xsl:text>

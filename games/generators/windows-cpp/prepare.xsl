@@ -156,6 +156,29 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- Groups in a map's group that each look another way and have numbers of their
+       own are the kinds of one group too: number="yes", each kind's looks one after
+       the other, sides="5" of them, and what it has of its own in <kinds>. Those it
+       is <joins>ed with say which looks there are; else each has the one it starts with. -->
+  <xsl:template match="map[cells][not(row)]/group[group[2]][not(@char)][group/sprite][not(group[not(@name) or *[not(self::sprite or self::variables)] or @*[not(name() = 'name' or name() = 'char')]])][joins or group/variables]" mode="laid" priority="3">
+    <xsl:variable name="outer" select="." />
+    <group number="yes">
+      <xsl:if test="joins"><xsl:attribute name="sides">5</xsl:attribute></xsl:if>
+      <xsl:copy-of select="@*" />
+      <xsl:for-each select="group">
+        <xsl:variable name="kind" select="@name" />
+        <xsl:variable name="all"><xsl:call-template name="sprites"><xsl:with-param name="outer" select="$outer" /></xsl:call-template></xsl:variable>
+        <xsl:for-each select="$outer/joins/alone | $outer/joins/left | $outer/joins/right | $outer/joins/up | $outer/joins/down"><xsl:sort select="number(translate(substring(name(), 1, 1), 'alrud', '12345'))" data-type="number" />
+          <sprite name="{$kind}-{@sprite}"><xsl:copy-of select="exsl:node-set($all)/sprite[@name = current()/@sprite]/*" /></sprite>
+        </xsl:for-each>
+        <xsl:if test="not($outer/joins)"><sprite name="{$kind}"><xsl:copy-of select="exsl:node-set($all)/sprite[1]/*" /></sprite></xsl:if>
+      </xsl:for-each>
+      <xsl:if test="variables or group/variables"><variables><xsl:copy-of select="variables/variable[not(@name = ../../group/variables/variable/@name)] | group[1]/variables/variable" /></variables></xsl:if>
+      <xsl:for-each select="group"><kinds><xsl:copy-of select="variables/variable" /></kinds></xsl:for-each>
+      <xsl:copy-of select="*[not(self::group or self::sprite or self::variables)]" />
+    </group>
+  </xsl:template>
+
   <xsl:template match="@* | node()" mode="alike">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="alike" /></xsl:copy>
   </xsl:template>

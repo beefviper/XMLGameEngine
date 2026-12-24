@@ -48,6 +48,37 @@
       <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
       <xsl:variable name="all"><xsl:apply-templates select="." mode="field" /></xsl:variable>
       <xsl:variable name="map"><xsl:apply-templates select=".." mode="field" /></xsl:variable>
+      <xsl:choose>
+      <xsl:when test="joins">
+        <xsl:variable name="by"><xsl:apply-templates select="." mode="joined-by" /></xsl:variable>
+        <xsl:text>
+	// Each as far down as there is room for it and what it is joined to, again
+	// and again until none has any.
+	void Game::fall</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>()
+	{
+		for (bool fell = true; fell;)
+		{
+			fell = false;
+			for (</xsl:text><xsl:value-of select="concat($type, '&amp; ', $one, ' : ', $all, ')')" /><xsl:text>
+			{
+				const auto isJoined = [&amp;](const </xsl:text><xsl:value-of select="concat($type, '&amp; other) { return !other.gone &amp;&amp; other.', $by, ' == ', $one, '.', $by, '; };')" /><xsl:text>
+				const auto hasRoom = [&amp;](const </xsl:text><xsl:value-of select="$type" /><xsl:text>&amp; other)
+				{
+					const Cell below = beside(other.cell, Side::Bottom);
+					const </xsl:text><xsl:value-of select="concat($type, '* under = inCell(', $all, ', below);')" /><xsl:text>
+					return !isJoined(other) || (under ? isJoined(*under) : </xsl:text><xsl:value-of select="concat($map, '.has(below) &amp;&amp; !taken(', $map, ', below));')" /><xsl:text>
+				};
+				while (</xsl:text><xsl:value-of select="concat('!', $one, '.gone &amp;&amp; std::all_of(', $all, '.begin(), ', $all, '.end(), hasRoom))')" /><xsl:text>
+				{
+					for (</xsl:text><xsl:value-of select="concat($type, '&amp; other : ', $all, ') { if (isJoined(other)) { putInCell(other, ', $map)" /><xsl:text>, beside(other.cell, Side::Bottom)); } }
+					fell = true;
+				}
+			}
+		}
+	}
+</xsl:text>
+      </xsl:when>
+      <xsl:otherwise>
       <xsl:text>
 	// Each as far down as there is room, again and again until none has any.
 	void Game::fall</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>()
@@ -67,6 +98,8 @@
 		}
 	}
 </xsl:text>
+      </xsl:otherwise>
+      </xsl:choose>
     </xsl:for-each>
   </xsl:template>
 
@@ -85,7 +118,7 @@
       <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
       <xsl:value-of select="concat('&#9;&#9;&#9;if (const auto* ', $one, ' = inCell(')" /><xsl:apply-templates select="." mode="field" /><xsl:text>, spot)) { return </xsl:text>
       <xsl:choose>
-        <xsl:when test="$line/alike"><xsl:value-of select="concat($one, '-&gt;')" /><xsl:variable name="part"><xsl:call-template name="whose-part"><xsl:with-param name="part" select="string($line/alike/@variable)" /></xsl:call-template></xsl:variable><xsl:value-of select="substring($part, 2)" /></xsl:when>
+        <xsl:when test="$line/alike"><xsl:value-of select="concat($one, '-&gt;')" /><xsl:for-each select="variables/variable[@name = $line/alike/@variable]"><xsl:call-template name="member-name" /></xsl:for-each></xsl:when>
         <xsl:otherwise><xsl:value-of select="concat($one, '-&gt;look')" /></xsl:otherwise>
       </xsl:choose>
       <xsl:text>; }&#10;</xsl:text>

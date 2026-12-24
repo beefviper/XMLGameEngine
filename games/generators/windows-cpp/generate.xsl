@@ -68,6 +68,7 @@
   <xsl:include href="words/hole.xsl" />
   <xsl:include href="words/hop.xsl" />
   <xsl:include href="words/inc.xsl" />
+  <xsl:include href="words/joins.xsl" />
   <xsl:include href="words/jump.xsl" />
   <xsl:include href="words/keep.xsl" />
   <xsl:include href="words/knock.xsl" />
