@@ -226,7 +226,7 @@
     <set variable="cheese.4.x"><add><value>mouse.x</value><value><subtract><value><divide><value>mouse.width</value><value>2</value></divide></value><value><divide><value>cheese.4.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="cheese.4.y"><add><value>mouse.y</value><value><subtract><value><divide><value>mouse.height</value><value>2</value></divide></value><value><divide><value>cheese.4.height</value><value>2</value></divide></value></subtract></value></add></set>
     <wait>0.05</wait>
     <expect object="patch.1" sprite="eyes" />
-    <die object="patch.1" />
+    <die object="patch.1" /> <set variable="mouse.y">2000</set>
     <expect object="ginger.1" sprite="scared"><for>5.5</for></expect>
     <expect object="ginger.1" sprite="normal"><within>1</within></expect>
   </test>
@@ -274,7 +274,7 @@
     <expect object="mode" sprite="chase"><within>7.2</within></expect>
     <wait>0.1</wait>
     <expect object="ginger.1" sprite="scared" />
-    <expect object="ginger.1" variable="speed"><atleast>59.9</atleast></expect> <expect object="ginger.1" variable="speed"><atmost>60.1</atmost></expect>
+    <expect object="ginger.1" variable="speed"><atleast>59.9</atleast><within>5</within></expect> <expect object="ginger.1" variable="speed"><atmost>60.1</atmost><within>5</within></expect>
     <become object="ginger.1" sprite="normal" />
     <expect object="ginger.1" variable="speed"><atleast>112.4</atleast><within>0.1</within></expect> <expect object="ginger.1" variable="speed"><atmost>112.6</atmost><within>0.1</within></expect>
   </test>

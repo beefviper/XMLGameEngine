@@ -327,7 +327,7 @@
       <for>200</for>
       <condition state="playing">
         <expect object="hand" sprite="betting"><within>10</within></expect>
-        <expect object="hand" sprite="done"><within>300</within></expect>
+        <expect object="hand" sprite="done"><within>300</within></expect> <wait>0.1</wait>
       </condition>
     </repeat>
   </test>

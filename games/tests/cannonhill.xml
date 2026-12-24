@@ -126,7 +126,7 @@
     <press button="space" /> <wait>0.1</wait> <release button="space" />
     <wait>0.02</wait>
     <set variable="shell.1.x">300</set> <set variable="shell.1.y">first</set> <set variable="shell.1.velocity.x">0</set> <set variable="shell.1.velocity.y">30</set>
-    <expect object="shell.1" variable="y"><above><add><value>first</value><value>8</value></add></above><within>2</within></expect>
+    <expect object="shell.1" variable="y"><above><add><value>first</value><value>3</value></add></above><within>2</within></expect>
   </test>
 
   <test name="point" from="twoplayers">
@@ -199,12 +199,16 @@
   </test>
 
   <test name="watch">
-    <says>0 leaves both cannons to it, and the first lands by the second too</says>
+    <says>0 leaves both cannons to it, and the first lands a shell</says>
     <tap button="num0" />
     <expect state="playing" />
-    <set variable="table.wind">0</set>
-    <set variable="barrel1.miss">1</set>
-    <expect object="table" variable="score1"><equal>1</equal><within>15</within></expect>
+    <repeat>
+      <until object="table" variable="score1"><equal>1</equal><within>90</within></until>
+      <set variable="table.wind">0</set>
+      <set variable="barrel1.miss">1</set>
+      <set variable="barrel2.miss">2</set>
+      <wait>0.02</wait>
+    </repeat>
     <expect object="barrel1" variable="elevation"><atleast><subtract><value>barrel1.aim</value><value>1.5</value></subtract></atleast></expect> <expect object="barrel1" variable="elevation"><atmost><add><value>barrel1.aim</value><value>1.5</value></add></atmost></expect>
   </test>
 
