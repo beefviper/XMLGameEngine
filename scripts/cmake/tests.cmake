@@ -326,6 +326,7 @@ xge_ctest_folder(xgetest long
 # A game that a generator can write gets a line in its list.
 set(windows_cpp_games
 	games/descriptions/baseline
+	games/descriptions/belfry
 	games/descriptions/brickbat
 	games/descriptions/burrow
 	games/descriptions/cometrun

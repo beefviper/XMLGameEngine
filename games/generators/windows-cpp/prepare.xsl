@@ -79,7 +79,7 @@
       <variables>
         <xsl:apply-templates select="variables/node()" mode="apart" />
         <xsl:variable name="group" select="." />
-        <xsl:for-each select="(columns | rows)[@name = $group//@variable or @name = $group//self or key('told', concat($group/@name, '.', @name))]"><variable name="{@name}" counts="{name()}">1</variable></xsl:for-each>
+        <xsl:for-each select="(columns | rows)[@name][key('held', $group/@class) or @name = $group//@variable or @name = $group//self or key('told', concat($group/@name, '.', @name))]"><variable name="{@name}" counts="{name()}">0</variable></xsl:for-each>
       </variables>
     </group>
   </xsl:template>

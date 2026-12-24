@@ -217,16 +217,9 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
   </xsl:template>
 
   <!-- each in its place, and off at its speed -->
-  <xsl:template match="group" mode="arrange">
+  <!-- for (...; ++i) { dials[i].place = static_cast<int>(i % 4 + 1); } -->
+  <xsl:template match="group" mode="counted">
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
-    <xsl:value-of select="concat('&#9;&#9;arrange(', $field, ', ')" />
-    <xsl:choose><xsl:when test="columns"><xsl:value-of select="number(columns)" /></xsl:when><xsl:otherwise>1</xsl:otherwise></xsl:choose>
-    <xsl:text>, </xsl:text>
-    <xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /><xsl:with-param name="corner" select="true()" /></xsl:call-template>
-    <xsl:text>, </xsl:text>
-    <xsl:call-template name="pair"><xsl:with-param name="part" select="'padding'" /></xsl:call-template>
-    <xsl:if test="slope and number(slope) != 0"><xsl:text>, </xsl:text><xsl:apply-templates select="slope" mode="value" /></xsl:if>
-    <xsl:text>);&#10;</xsl:text>
     <xsl:if test="variables/variable[@counts]">
       <xsl:variable name="across" select="number(concat('0', columns)) + not(columns)" />
       <xsl:value-of select="concat('&#9;&#9;for (std::size_t i = 0; i &lt; ', $field, '.size(); ++i) {')" />
@@ -237,6 +230,18 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
       </xsl:for-each>
       <xsl:text> }&#10;</xsl:text>
     </xsl:if>
+  </xsl:template>
+  <xsl:template match="group" mode="arrange">
+    <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
+    <xsl:value-of select="concat('&#9;&#9;arrange(', $field, ', ')" />
+    <xsl:choose><xsl:when test="columns"><xsl:value-of select="number(columns)" /></xsl:when><xsl:otherwise>1</xsl:otherwise></xsl:choose>
+    <xsl:text>, </xsl:text>
+    <xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /><xsl:with-param name="corner" select="true()" /></xsl:call-template>
+    <xsl:text>, </xsl:text>
+    <xsl:call-template name="pair"><xsl:with-param name="part" select="'padding'" /></xsl:call-template>
+    <xsl:if test="slope and number(slope) != 0"><xsl:text>, </xsl:text><xsl:apply-templates select="slope" mode="value" /></xsl:if>
+    <xsl:text>);&#10;</xsl:text>
+    <xsl:apply-templates select="." mode="counted" />
     <xsl:variable name="speed"><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template></xsl:variable>
     <xsl:choose>
       <xsl:when test="row/velocity or row/sprite or row/variables">

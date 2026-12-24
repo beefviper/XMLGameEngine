@@ -268,6 +268,7 @@ constexpr float slack = 0.0001f;
     </xsl:choose>
     <xsl:text>&#10;&#9;private:&#10;</xsl:text>
     <xsl:if test="$new-game">&#9;&#9;void newGame();&#10;</xsl:if>
+    <xsl:call-template name="deal-name" />
     <xsl:call-template name="undo-names" />
     <xsl:call-template name="scene-names" />
     <xsl:call-template name="map-names" />
@@ -375,6 +376,7 @@ constexpr float slack = 0.0001f;
     </xsl:choose>
     <xsl:text>&#9;{&#10;</xsl:text>
     <xsl:apply-templates select="$kinds[sprite][self::object or columns or rows] | $kinds[not(columns or rows)]/member" mode="create" />
+    <xsl:apply-templates select="$grids[not(sprite)]" mode="counted" />
     <xsl:if test="not($new-game)"><xsl:apply-templates select="$groups-restarted[descendant-or-self::group[count(. | $grids-started) = count($grids-started)]]" mode="new-game" /></xsl:if>
     <xsl:if test="($screens or $grids) and not($maps or $copied or $rooms)"><xsl:text>&#10;</xsl:text><xsl:call-template name="fill-wholes" /><xsl:call-template name="fill-lists" /></xsl:if>
     <xsl:if test="($maps or $copied or $rooms) and $listed[not(.//group/@copies)]"><xsl:text>&#10;</xsl:text><xsl:call-template name="fill-wholes" /></xsl:if>
@@ -408,6 +410,7 @@ constexpr float slack = 0.0001f;
       <xsl:for-each select="$scenes[not(@rooms)]"><xsl:text>&#9;&#9;enter</xsl:text><xsl:apply-templates select="." mode="scene-title" /><xsl:text>(1);&#10;</xsl:text></xsl:for-each>
       <xsl:for-each select="$maps[not(@in)]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="start" /></xsl:for-each>
       <xsl:if test="$maps or $copied or $rooms">&#9;&#9;listThings();&#10;</xsl:if>
+      <xsl:call-template name="deal" />
       <xsl:for-each select="$states/timers/timer"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off" /><xsl:text>&#10;</xsl:text></xsl:for-each>
       <xsl:if test="$screens"><xsl:text>&#9;&#9;screens = { </xsl:text><xsl:apply-templates select="$states[1]" mode="screen" /><xsl:text> };&#10;</xsl:text><xsl:if test="$states[1]/music"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="$states[1]" mode="music-again" /><xsl:text>&#10;</xsl:text></xsl:if></xsl:if>
       <xsl:if test="$loops-played">&#9;&#9;looping.clear();&#10;</xsl:if>
@@ -416,6 +419,7 @@ constexpr float slack = 0.0001f;
       <xsl:call-template name="shown-again" />
       <xsl:if test="$holds">&#9;&#9;steer();&#10;</xsl:if><xsl:text>&#9;}&#10;</xsl:text>
     </xsl:if>
+    <xsl:call-template name="deal-function" />
     <xsl:apply-templates select="$ones-restarted" mode="start-any" />
     <xsl:for-each select="$restarted[self::object or @name = //reset/@object]">
       <xsl:text>&#10;&#9;void Game::start</xsl:text><xsl:apply-templates select="self::object" mode="title" /><xsl:for-each select="self::member"><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:for-each><xsl:text>()&#10;&#9;{&#10;</xsl:text>

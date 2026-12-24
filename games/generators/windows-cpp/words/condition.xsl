@@ -374,7 +374,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
     <xsl:param name="commands" />
     <xsl:param name="thing" />
     <xsl:param name="indent" />
-    <xsl:variable name="refusable"><xsl:if test="$commands[2]/ancestor::*[self::action or self::timer or self::then] or $commands[2] and $commands[1][self::shove or self::merge]"><xsl:apply-templates select="$commands[1]" mode="refusable"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:if></xsl:variable>
+    <xsl:variable name="refusable"><xsl:if test="$commands[2]/ancestor::*[self::action or self::timer or self::then] or $commands[2] and $commands[1][self::shove or self::merge or self::send]"><xsl:apply-templates select="$commands[1]" mode="refusable"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:if></xsl:variable>
     <xsl:variable name="then"><xsl:apply-templates select="$commands[1]" mode="then" /></xsl:variable>
     <xsl:choose>
       <xsl:when test="not($commands)" />
