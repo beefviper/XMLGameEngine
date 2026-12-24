@@ -20,7 +20,7 @@
   <xsl:template match="group/@alike" mode="knows" />
   <xsl:template match="group[@copies]" mode="knows" priority="2">
     <xsl:choose>
-      <xsl:when test="sprite/text">words that come and go</xsl:when>
+      <xsl:when test="sprite/text[not(word)]">words that come and go</xsl:when>
       <xsl:when test="actions/action/move">that a key moves</xsl:when>
       <xsl:when test="not(sprite)">that nobody sees</xsl:when>
     </xsl:choose>
@@ -112,6 +112,7 @@
   <!-- how it looks and what it starts with, where its record does not say so -->
   <xsl:template match="group" mode="made">
     <xsl:param name="one" />
+    <xsl:apply-templates select="self::group[words]" mode="word-made"><xsl:with-param name="one" select="$one" /></xsl:apply-templates>
     <xsl:choose>
       <xsl:when test="sprite[2]"><xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="become-title" /><xsl:value-of select="concat('(', $one, ', ', $one, '.look);&#10;')" /></xsl:when>
       <xsl:when test="turn/sprite" />

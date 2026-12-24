@@ -335,6 +335,7 @@ set(windows_cpp_games
 	games/descriptions/dockside
 	games/descriptions/embers
 	games/descriptions/flaklanes
+	games/descriptions/hailword
 	games/descriptions/hedgehop
 	games/descriptions/hivebreaker
 	games/descriptions/homefold

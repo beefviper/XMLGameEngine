@@ -100,6 +100,7 @@
   <xsl:include href="words/touchable.xsl" />
   <xsl:include href="words/track.xsl" />
   <xsl:include href="words/trigger.xsl" />
+  <xsl:include href="words/type.xsl" />
   <xsl:include href="words/wrap.xsl" />
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />

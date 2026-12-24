@@ -22,7 +22,7 @@
   <!-- lists that change as the game is played -->
   <xsl:variable name="comings" select="$copied or $maps and (//spawn or //despawn or //grow)" />
   <!-- something is drawn at random -->
-  <xsl:variable name="chances" select="//random | //spawn/free | //wander" />
+  <xsl:variable name="chances" select="//random | //spawn/free | //wander | //words" />
   <!-- rules of what a goer steps at -->
   <xsl:variable name="met-back" select="$maps/*/collisions/collision[not(@edge)][not(@class or @object) or @class = $goers/@class or @object = $goers/@name]" />
 

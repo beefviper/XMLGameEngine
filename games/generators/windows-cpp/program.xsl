@@ -179,12 +179,12 @@ constexpr float slack = 0.0001f;
 #include &lt;SFML/Window/Keyboard.hpp&gt;
 
 </xsl:text>
-    <xsl:if test="$grids or $scenes/scene/variables or $sticks or ($pads and $holds) or $moment-pads">#include &lt;array&gt;&#10;</xsl:if>
+    <xsl:if test="$grids or $worded or $scenes/scene/variables or $sticks or ($pads and $holds) or $moment-pads">#include &lt;array&gt;&#10;</xsl:if>
     <xsl:if test="$kept">#include &lt;iosfwd&gt;&#10;</xsl:if>
     <xsl:if test="$lists">#include &lt;list&gt;&#10;</xsl:if>
     <xsl:if test="$chances">#include &lt;random&gt;&#10;</xsl:if>
     <xsl:if test="$holds or $thinking or $loops or $moment-buttons">#include &lt;set&gt;&#10;</xsl:if>
-    <xsl:if test="$kept and $demo">#include &lt;string&gt;&#10;</xsl:if>
+    <xsl:if test="$worded or $kept and $demo">#include &lt;string&gt;&#10;</xsl:if><xsl:if test="$worded">#include &lt;string_view&gt;&#10;</xsl:if>
     <xsl:text>#include &lt;vector&gt;&#10;</xsl:text>
     <xsl:text>&#10;namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>&#10;{&#10;&#9;using Key = sf::Keyboard::Key;&#10;&#10;</xsl:text>
     <xsl:apply-templates select="variables/variable" mode="constant" />
@@ -193,6 +193,7 @@ constexpr float slack = 0.0001f;
       <xsl:call-template name="color-constants" />
       <xsl:apply-templates select="styles/style[size]" mode="constant" />
     </xsl:if>
+    <xsl:call-template name="word-lists" />
     <xsl:call-template name="picture-constants" />
     <xsl:call-template name="path-constants" />
     <xsl:call-template name="screen-type" />

@@ -106,6 +106,7 @@
           </xsl:choose><xsl:text>&#10;</xsl:text>
         </xsl:if>
       </xsl:for-each>
+      <xsl:apply-templates select="self::group[words]" mode="word-fields" />
       <xsl:apply-templates select="actions/action" mode="held" />
       <xsl:text>&#9;};&#10;</xsl:text>
     </xsl:if>
@@ -185,7 +186,10 @@
     </xsl:if>
     <xsl:if test="count(. | $dying) = count($dying)"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.visible = </xsl:text><xsl:apply-templates select="." mode="there" /><xsl:text>;&#10;</xsl:text></xsl:if>
     <xsl:if test="count(. | $untouching) = count($untouching)"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.touchable = </xsl:text><xsl:apply-templates select="." mode="touchable" /><xsl:text>;&#10;</xsl:text></xsl:if>
-    <xsl:for-each select="(. | ancestor::group)/timers/timer[not(@sprite)]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing"><xsl:apply-templates select="$here" mode="field" /></xsl:with-param></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:for-each>
+    <xsl:variable name="clocks" select="(. | ancestor::group)/timers/timer[not(@sprite)]" />
+    <!-- how long some wait hangs on a number of the game: those are set after it -->
+    <xsl:variable name="hanging" select="$clocks[(after | every)/descendant-or-self::*[not(*)][contains(., '.') and string(number(.)) = 'NaN']]" />
+    <xsl:for-each select="$clocks[count(. | $hanging) != count($hanging)]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing"><xsl:apply-templates select="$here" mode="field" /></xsl:with-param></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:for-each>
     <xsl:variable name="names" select="@name | parent::group/@name" />
     <xsl:variable name="thing" select=". | parent::group" />
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
@@ -197,6 +201,7 @@
         <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
       </xsl:if>
     </xsl:for-each>
+    <xsl:for-each select="$hanging"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing"><xsl:apply-templates select="$here" mode="field" /></xsl:with-param></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:for-each>
   </xsl:template>
 
   <!-- something when where it is hangs on how big it is: a place centred, or by

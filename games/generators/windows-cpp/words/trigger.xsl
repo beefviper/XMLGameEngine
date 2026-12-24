@@ -12,7 +12,7 @@
 
   <!-- Every key a state answers: its own, and those beside the states that no
        state has for its own. -->
-  <xsl:variable name="own-buttons" select="$states/inputs//input/@button | $states/inputs//input/button" />
+  <xsl:variable name="own-buttons" select="$states/inputs//input/@button | $states/inputs//input/*[self::button or self::letters]" />
   <xsl:variable name="shared-buttons" select="/game/states/inputs/input/@button | /game/states/inputs/input/button" />
   <xsl:variable name="buttons" select="$own-buttons | $shared-buttons[not(. = $own-buttons)]" />
   <xsl:variable name="pads" select="$buttons[starts-with(normalize-space(.), 'pad') and contains(., '.')]" />
@@ -77,6 +77,18 @@
     <xsl:text>) { </xsl:text><xsl:apply-templates select="." mode="does" /><xsl:text> }</xsl:text>
   </xsl:template>
   <xsl:template match="trigger" mode="does"><xsl:param name="thing" /><xsl:call-template name="act"><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:template>
+
+  <!-- if (!gardenerKey(letter)) { play(Sound::Miss); } -->
+  <xsl:template match="trigger/otherwise" mode="knows">
+    <xsl:variable name="done" select="$doing[@name = current()/../@action]" />
+    <xsl:if test="not(ancestor::input) or ../@from or count($done) != 1 or $done/*[self::condition or self::collision or self::fire or self::spawn or self::aim]">of an action that chooses, or not by a key</xsl:if>
+  </xsl:template>
+  <xsl:template match="trigger[otherwise]" mode="statement" priority="2">
+    <xsl:variable name="call"><xsl:call-template name="act" /></xsl:variable>
+    <xsl:value-of select="concat('if (!', substring-before($call, ';'), ') {')" />
+    <xsl:for-each select="otherwise/*"><xsl:text> </xsl:text><xsl:apply-templates select="." mode="statement" /></xsl:for-each>
+    <xsl:text> }</xsl:text>
+  </xsl:template>
 
   <!-- dotStop(); paddleServe(paddle1); -->
   <xsl:template match="trigger" mode="statement">
@@ -192,9 +204,9 @@
     <xsl:param name="state" />
     <xsl:param name="its" />
     <xsl:param name="indent" />
-    <xsl:for-each select="($state/inputs//input | /game/states/inputs/input)[(@button | button)[count(. | $its) = count($its)]]">
-      <xsl:variable name="commands" select="*[not(self::button or self::fullscreen or self::trigger[not(@action = $doing/@name)])]" />
-      <xsl:variable name="mine" select="(@button | button)[count(. | $its) = count($its)]" />
+    <xsl:for-each select="($state/inputs//input | /game/states/inputs/input)[(@button | button | letters)[count(. | $its) = count($its)]]">
+      <xsl:variable name="commands" select="*[not(self::button or self::letters or self::fullscreen or self::trigger[not(@action = $doing/@name)])]" />
+      <xsl:variable name="mine" select="(@button | button | letters)[count(. | $its) = count($its)]" />
       <!-- number == 1, when they are all of one pad -->
       <xsl:variable name="pad" select="substring-before(normalize-space($mine[1]), '.')" />
       <xsl:variable name="one-pad" select="$pad != '' and not($mine[substring-before(normalize-space(.), '.') != $pad])" />
@@ -204,7 +216,8 @@
         <xsl:variable name="sat" select="ancestor::seat[number(@number) &gt; 1 or //people[not(number(.) &gt;= 1)]]" />
         <xsl:if test="$sat"><xsl:value-of select="concat('people &gt;= ', $sat/@number, ' &amp;&amp; ')" /><xsl:if test="$mine[2] and not($one-pad)">(</xsl:if></xsl:if>
         <xsl:if test="$one-pad and $mine[2]"><xsl:value-of select="concat($on-pad, ' &amp;&amp; (')" /></xsl:if>
-        <xsl:for-each select="$mine">
+        <xsl:if test="letters">const char letter = letterOf(key)</xsl:if>
+        <xsl:for-each select="$mine[not(self::letters)]">
           <xsl:if test="position() &gt; 1"> || </xsl:if>
           <xsl:variable name="button" select="normalize-space(.)" />
           <xsl:choose>
@@ -227,7 +240,7 @@
   <!-- the same in every screen: a case each -->
   <xsl:template name="pressed-by-screen">
     <xsl:param name="its" />
-    <xsl:variable name="doing" select="$its[../*[not(self::button or self::fullscreen or self::trigger[not(@action = $doing/@name)])]]" />
+    <xsl:variable name="doing" select="$its[../*[not(self::button or self::letters or self::fullscreen or self::trigger[not(@action = $doing/@name)])]]" />
     <xsl:choose>
       <xsl:when test="not($doing)" />
       <xsl:when test="$screens">
@@ -236,12 +249,12 @@
 			switch (screen())
 			{
 </xsl:text>
-        <xsl:for-each select="$states[count(.//input[(@button | button)[count(. | $doing) = count($doing)]]) &gt; 0]">
+        <xsl:for-each select="$states[count(.//input[(@button | button | letters)[count(. | $doing) = count($doing)]]) &gt; 0]">
           <xsl:text>&#9;&#9;&#9;case </xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>:&#10;</xsl:text>
           <xsl:call-template name="pressed"><xsl:with-param name="state" select="." /><xsl:with-param name="its" select="$doing" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;&#9;'" /></xsl:call-template>
           <xsl:text>&#9;&#9;&#9;&#9;break;&#10;</xsl:text>
         </xsl:for-each>
-        <xsl:if test="$states[not(.//input[(@button | button)[count(. | $doing) = count($doing)]])]">&#9;&#9;&#9;default: break;&#10;</xsl:if>
+        <xsl:if test="$states[not(.//input[(@button | button | letters)[count(. | $doing) = count($doing)]])]">&#9;&#9;&#9;default: break;&#10;</xsl:if>
         <xsl:text>&#9;&#9;&#9;}&#10;&#9;&#9;}&#10;</xsl:text>
       </xsl:when>
       <xsl:otherwise>

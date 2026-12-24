@@ -19,6 +19,7 @@
   <xsl:template match="style/size | text/size" mode="knows"><xsl:if test="string(number(.)) = 'NaN'">a size that is not a plain number</xsl:if></xsl:template>
   <xsl:template match="text" mode="knows" priority="1">
     <xsl:choose>
+      <xsl:when test="word and count(*) = 1 and @style" />
       <xsl:when test="ancestor::group and not(ancestor::member)">words in a group, the same for all of it</xsl:when>
       <xsl:when test="ancestor::member and ../../sprite[2]">words that one of a group changes</xsl:when>
       <xsl:when test="ancestor::member and number">a number one of a group shows</xsl:when>
@@ -102,9 +103,10 @@
     <xsl:param name="thing" />
     <xsl:param name="indent" select="'&#9;&#9;'" />
     <xsl:value-of select="concat($indent, 'write(', $thing, ', ')" />
-    <xsl:for-each select="text/*[self::content or self::number or self::choose]">
+    <xsl:for-each select="text/*[self::content or self::number or self::choose or self::word]">
       <xsl:if test="position() &gt; 1"> + " " + </xsl:if>
       <xsl:choose>
+        <xsl:when test="self::word"><xsl:value-of select="concat($thing, '.word')" /></xsl:when>
         <xsl:when test="self::choose"><xsl:apply-templates select="." mode="written" /></xsl:when>
         <xsl:when test="self::number">
           <xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable>
@@ -117,13 +119,14 @@
       </xsl:choose>
     </xsl:for-each>
     <xsl:text>, </xsl:text>
-    <xsl:for-each select="text">
-      <xsl:choose>
-        <xsl:when test="@style and not(size | color)"><xsl:call-template name="style-name"><xsl:with-param name="name" select="@style" /></xsl:call-template></xsl:when>
-        <xsl:otherwise><xsl:call-template name="style" /></xsl:otherwise>
-      </xsl:choose>
-    </xsl:for-each>
+    <xsl:for-each select="text"><xsl:call-template name="text-style" /></xsl:for-each>
     <xsl:text>);&#10;</xsl:text>
+  </xsl:template>
+  <xsl:template name="text-style">
+    <xsl:choose>
+      <xsl:when test="@style and not(size | color)"><xsl:call-template name="style-name"><xsl:with-param name="name" select="@style" /></xsl:call-template></xsl:when>
+      <xsl:otherwise><xsl:call-template name="style" /></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template name="write-numbers">

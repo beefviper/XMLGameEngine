@@ -38,25 +38,46 @@
       <xsl:text>)</xsl:text>
     </xsl:for-each>
   </xsl:template>
+  <!-- those that say whether they were done: <trigger ...><otherwise> -->
+  <xsl:variable name="answering" select="$doing[@name = //trigger[otherwise]/@action]" />
+  <xsl:template name="action-returns"><xsl:choose><xsl:when test="count(. | $answering) = count($answering)">bool </xsl:when><xsl:otherwise>void </xsl:otherwise></xsl:choose></xsl:template>
   <xsl:template name="action-names">
-    <xsl:for-each select="$doing"><xsl:text>&#9;&#9;void </xsl:text><xsl:call-template name="action-head" /><xsl:text>;&#10;</xsl:text></xsl:for-each>
+    <xsl:for-each select="$doing"><xsl:text>&#9;&#9;</xsl:text><xsl:call-template name="action-returns" /><xsl:call-template name="action-head" /><xsl:text>;&#10;</xsl:text></xsl:for-each>
   </xsl:template>
   <xsl:template name="action-functions">
     <xsl:for-each select="$doing">
       <xsl:variable name="one"><xsl:apply-templates select="../.." mode="one" /></xsl:variable>
+      <xsl:variable name="answers" select="count(. | $answering) = count($answering)" />
       <xsl:variable name="body">
       <!-- what is out of the game answers no key -->
-      <xsl:for-each select="ancestor::*[2][descendant-or-self::*[count(. | $dying) = count($dying)]]"><xsl:text>&#9;&#9;if (!</xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text>.visible) { return; }&#10;</xsl:text></xsl:for-each>
+      <xsl:for-each select="ancestor::*[2][descendant-or-self::*[count(. | $dying) = count($dying)]]"><xsl:text>&#9;&#9;if (!</xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text>.visible) { return</xsl:text><xsl:if test="$answers"> false</xsl:if><xsl:text>; }&#10;</xsl:text></xsl:for-each>
+      <xsl:if test="$answers"><xsl:call-template name="answered"><xsl:with-param name="commands" select="*" /><xsl:with-param name="thing" select="string($one)" /></xsl:call-template></xsl:if>
+      <xsl:if test="not($answers)">
       <xsl:call-template name="when">
         <xsl:with-param name="test" select="''" /><xsl:with-param name="commands" select="*[not(self::move or self::climb[not(count(. | $climbs-once) = count($climbs-once))] or self::thrust or self::turn or self::swing or self::play[@sound = $loops/@name])]" />
         <xsl:with-param name="thing" select="string($one)" />
       </xsl:call-template>
+      </xsl:if>
       </xsl:variable>
       <!-- what it does may be the same whichever does it -->
-      <xsl:text>&#10;&#9;void Game::</xsl:text><xsl:call-template name="action-head"><xsl:with-param name="named" select="contains(translate($body, '.,()&amp;;*&#9;&#10;', '          '), concat(' ', $one, ' '))" /></xsl:call-template><xsl:text>&#10;&#9;{&#10;</xsl:text>
+      <xsl:text>&#10;&#9;</xsl:text><xsl:call-template name="action-returns" /><xsl:text>Game::</xsl:text><xsl:call-template name="action-head"><xsl:with-param name="named" select="contains(translate($body, '.,()&amp;;*&#9;&#10;', '          '), concat(' ', $one, ' '))" /></xsl:call-template><xsl:text>&#10;&#9;{&#10;</xsl:text>
       <xsl:value-of select="$body" />
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:for-each>
+  </xsl:template>
+
+  <!-- if (!type(...)) { return false; } play(...); return true; -->
+  <xsl:template name="answered">
+    <xsl:param name="commands" />
+    <xsl:param name="thing" />
+    <xsl:for-each select="$commands">
+      <xsl:variable name="refusable"><xsl:apply-templates select="." mode="refusable"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:variable>
+      <xsl:choose>
+        <xsl:when test="$refusable != ''"><xsl:value-of select="concat('&#9;&#9;if (!', $refusable, ') { return false; }&#10;')" /></xsl:when>
+        <xsl:otherwise><xsl:call-template name="lines"><xsl:with-param name="commands" select="." /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:call-template></xsl:otherwise>
+      </xsl:choose>
+    </xsl:for-each>
+    <xsl:text>&#9;&#9;return true;&#10;</xsl:text>
   </xsl:template>
 
   <!-- those of an axis, in the order of the file -->
