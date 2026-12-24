@@ -20,6 +20,7 @@ const pen = {
   arc() {},
   fill() {},
   drawImage() {},
+  getImageData: (x, y, width, height) => ({ data: new Uint8ClampedArray(4 * width * height).fill(255) }),
   save() {},
   scale() {},
   translate() {},
@@ -88,6 +89,7 @@ function open(file, localStorage = browserStorage()) {
   const pads = [null, null];
   const page = {
     AudioContext,
+    Image: class { decode() { return Promise.resolve(); } },
     localStorage,
     navigator: { getGamepads: () => pads },
     document: {
@@ -95,8 +97,8 @@ function open(file, localStorage = browserStorage()) {
       fullscreenElement: null,
       querySelector: () => canvas,
       getElementById(id) {
-        if (!html.includes(` id="${id}"`)) throw new Error(`no picture ${id} in the page`);
-        return {};
+        if (!html.includes(` id="${id}"`)) throw new Error(`no ${id} in the page`);
+        return { outerHTML: '', play() {} };
       },
       createElement: () => ({ getContext: () => pen }),
       exitFullscreen() { page.document.fullscreenElement = null; },

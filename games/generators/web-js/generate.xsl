@@ -40,6 +40,7 @@
   <xsl:include href="copies.xsl" />
   <xsl:include href="demo.xsl" />
   <xsl:include href="drag.xsl" />
+  <xsl:include href="drawings.xsl" />
   <xsl:include href="driving.xsl" />
   <xsl:include href="fields.xsl" />
   <xsl:include href="friction.xsl" />
@@ -75,6 +76,7 @@
   <xsl:include href="verbs/despawn.xsl" />
   <xsl:include href="verbs/die.xsl" />
   <xsl:include href="verbs/enter.xsl" />
+  <xsl:include href="verbs/fill.xsl" />
   <xsl:include href="verbs/fire.xsl" />
   <xsl:include href="verbs/fullscreen.xsl" />
   <xsl:include href="verbs/go.xsl" />

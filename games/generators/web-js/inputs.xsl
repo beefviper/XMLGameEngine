@@ -46,7 +46,7 @@
   <!-- what these add is so much a second -->
   <xsl:variable name="adding" select="//actions/action[inc or dec][@name = $while-down/trigger/@action]" />
   <xsl:template match="inc | dec" mode="a-second"><xsl:if test="count(.. | $adding | $while-down) = count($adding | $while-down)"> * seconds</xsl:if></xsl:template>
-  <xsl:variable name="let-go" select="$inputs/../input[@on = 'release']" />
+  <xsl:variable name="let-go" select="$inputs/../input[@on = 'release'] | $inputs[trigger/@action = $key-steps/@name]" />
 
   <!-- An action a touch or a timer of its own runs, of the thing itself. -->
   <xsl:template match="collision/trigger[not(@object)] | timer/trigger[not(@object)] | action/trigger[not(@object)] | condition/trigger[not(@object)] | otherwise/trigger[not(@object)]" mode="knows">
@@ -92,7 +92,7 @@
   <xsl:variable name="pads" select="boolean($pointed-by-stick or $inputs/@button[starts-with(., 'pad')] or $inputs/button[starts-with(., 'pad')])" />
 
   <!-- What a held key goes on doing, and what a press does once. -->
-  <xsl:variable name="holding" select="//action[move]" />
+  <xsl:variable name="holding" select="//action[move][not(ancestor::map[cells])]" />
   <xsl:variable name="held" select="$inputs/trigger[@action = $holding/@name]" />
   <!-- held, and something else that is done once -->
   <xsl:variable name="held-and-more" select="//action[move][*[not(self::move)]]" />
@@ -479,9 +479,21 @@ addEventListener('blur', () => held.forEach(letGo));
         <xsl:text>}&#10;</xsl:text>
       </xsl:if>
       <xsl:variable name="ends" select="inputs//input[@on = 'release']" />
-      <xsl:if test="$ends">
+      <xsl:variable name="steps" select="inputs//input[count(. | $let-go) = count($let-go)][not(@on)]" />
+      <xsl:if test="$ends | $steps">
         <xsl:text>&#10;function </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'let go'" /></xsl:apply-templates><xsl:text>(key) {&#10;</xsl:text>
         <xsl:apply-templates select="$ends" mode="press"><xsl:with-param name="let-go" select="true()" /></xsl:apply-templates>
+        <xsl:for-each select="$steps">
+          <xsl:variable name="object" select="$objects[@name = current()/trigger/@object]" />
+          <xsl:text>  if ((</xsl:text>
+          <xsl:for-each select="@button | button">
+            <xsl:if test="position() &gt; 1"> || </xsl:if>
+            <xsl:text>key === '</xsl:text><xsl:apply-templates select="." mode="key-code" /><xsl:text>'</xsl:text>
+          </xsl:for-each>
+          <xsl:text>) &amp;&amp; </xsl:text><xsl:apply-templates select="$object" mode="called" />
+          <xsl:value-of select="concat(&quot;.direction === '&quot;, $object/actions/action[@name = current()/trigger/@action]/move/@direction, &quot;') &quot;)" />
+          <xsl:apply-templates select="$object" mode="called" /><xsl:text>.direction = undefined;&#10;</xsl:text>
+        </xsl:for-each>
         <xsl:text>}&#10;</xsl:text>
       </xsl:if>
       <xsl:if test="inputs//input/*[count(. | $pressed) = count($pressed)]">

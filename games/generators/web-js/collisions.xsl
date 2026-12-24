@@ -254,6 +254,7 @@ function touchesAny(thing, others) {
     <xsl:for-each select="$ruled[collisions/collision[not(@edge)]][last()]">
       <xsl:value-of select="$indent" /><xsl:text>touches: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'touches'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:for-each select="../group[@name = current()/trail/@object]"><xsl:value-of select="concat($indent, 'trail: ')" /><xsl:apply-templates select="." mode="maker-name" /><xsl:text>,&#10;</xsl:text></xsl:for-each>
     <xsl:if test="$by-drawing and count(. | $drawn) = count($drawn)"><xsl:value-of select="concat($indent, 'drawn: true,&#10;')" /></xsl:if>
     <xsl:if test="$inked and count(. | $drawn) = count($drawn) and $ruled/collisions/solid"><xsl:value-of select="concat($indent, &quot;solid: '&quot;)" /><xsl:for-each select="$ruled[collisions/solid][last()]/collisions/solid"><xsl:value-of select="@char" /></xsl:for-each><xsl:text>',&#10;</xsl:text></xsl:if>
     <xsl:for-each select="self::*[count(. | $boxed) = count($boxed)]">
@@ -896,6 +897,7 @@ function runsOf(picture</xsl:text><xsl:if test="$inked">, solid</xsl:if><xsl:tex
       <xsl:otherwise><xsl:text>  return linedRuns(picture.lines);&#10;}&#10;</xsl:text></xsl:otherwise>
     </xsl:choose></xsl:if>
     <xsl:if test="$squared or not($drawn-lines)">
+    <xsl:if test="$drawings"><xsl:text>  if (picture.drawing) return runsOf({ scale: 1, rows: paintedRows(picture) });&#10;</xsl:text></xsl:if>
     <xsl:call-template name="read-rows" />
     <xsl:if test="$inked"><xsl:text>  const inked = solid ? new RegExp(`[${solid}]+`, 'g') : /[^.]+/g;&#10;</xsl:text></xsl:if>
     <xsl:text>  return rows.flatMap((row, down) => Array.from(row.matchAll(</xsl:text><xsl:if test="$inked">inked</xsl:if><xsl:if test="not($inked)">/[^.]+/g</xsl:if><xsl:text>), run => ({

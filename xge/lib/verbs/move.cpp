@@ -135,7 +135,8 @@ namespace xge
 
 	static bool keepMoving(const CmdMove& move, const Doer& doer)
 	{
-		if (!doer.self) { return false; }
+		// On cells it goes by steps, never by a velocity.
+		if (!doer.self || doer.self->onCells) { return false; }
 		holdStep(*doer.self, doer.game().driveFor(*doer.self), move.direction, move.step);
 		return true;
 	}

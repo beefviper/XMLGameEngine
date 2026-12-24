@@ -4,8 +4,8 @@
 <!-- author: beefviper -->
 <!-- date: Dec 23, 2026 -->
 
-<!-- <count> about a cell: how many of a class are where a thing stands, on any map
-     laid in the same place. -->
+<!-- <count>: how many of a class there are on the maps. About a cell: how many are
+     where a thing stands, on any map laid in the same place. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
@@ -29,6 +29,15 @@
       <xsl:when test="$others[normalize-space(tile) != normalize-space($map/tile) or normalize-space(position) != normalize-space($map/position)]">over a map laid in another place</xsl:when>
       <xsl:when test="not(ancestor::*[self::object or self::group][1]/variables/variable/@name = @into)">into a number it does not have</xsl:when>
     </xsl:choose>
+  </xsl:template>
+  <xsl:template match="count[not(*)]" mode="knows">
+    <xsl:if test="$kinds[ancestor-or-self::*[@class][1]/@class = current()/@class][not(ancestor::map) or self::object]">of what may be out of play</xsl:if>
+    <xsl:if test="not(contains(@into, '.'))">into no thing's number</xsl:if>
+  </xsl:template>
+  <xsl:template match="count[not(*)]" mode="do" priority="2">
+    <xsl:apply-templates select="@into" mode="value" /><xsl:text> = </xsl:text>
+    <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$kinds[ancestor-or-self::*[@class][1]/@class = current()/@class]" /></xsl:call-template>
+    <xsl:text>.length;</xsl:text>
   </xsl:template>
   <xsl:template match="count/around | around/straight | around/alike | around/alike/@variable" mode="knows" />
   <!-- sameCell(spot, crate), or beside(each, tile) && each.value === tile.value -->

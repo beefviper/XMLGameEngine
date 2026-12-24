@@ -49,8 +49,25 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- in the cells of a map -->
+  <xsl:template match="map[cells]//action/move" mode="do" priority="4">
+    <xsl:param name="it" />
+    <xsl:value-of select="concat('stepOn(', $it, &quot;, '&quot;, @direction, &quot;', &quot;)" />
+    <xsl:apply-templates select="self::move[wait]" mode="lead-value" /><xsl:apply-templates select="self::move[not(wait)]" mode="value" />
+    <xsl:if test="wait"><xsl:text>, </xsl:text><xsl:apply-templates select="wait" mode="value" /></xsl:if>
+    <xsl:text>);</xsl:text>
+  </xsl:template>
+
   <xsl:template match="move" mode="function-of">
-    <xsl:variable name="some"><xsl:for-each select="//action/move"><xsl:variable name="footed"><xsl:apply-templates select="." mode="of-footed" /></xsl:variable><xsl:if test="$footed != 'true'">x</xsl:if></xsl:for-each></xsl:variable>
+    <xsl:if test="$key-steps"><xsl:text>
+// Steps a way at once, and on that way so many cells a second, the first time after
+// a wait, until its key is let go.
+function stepOn(thing, direction, speed, wait = 1 / speed) {
+  Object.assign(thing, { direction, wait, every: 1 / speed });
+  takeStep(thing, direction);
+}
+</xsl:text></xsl:if>
+    <xsl:variable name="some"><xsl:for-each select="//action/move[not(ancestor::map[cells])]"><xsl:variable name="footed"><xsl:apply-templates select="." mode="of-footed" /></xsl:variable><xsl:if test="$footed != 'true'">x</xsl:if></xsl:for-each></xsl:variable>
     <xsl:if test="$some != ''"><xsl:text>
 // Going that way, on top of any other way it is asked to go.
 function move(thing, direction, speed) {

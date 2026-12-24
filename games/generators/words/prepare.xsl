@@ -33,6 +33,7 @@
 
   <xsl:include href="animations.xsl" />
   <xsl:include href="copies.xsl" />
+  <xsl:include href="drawings.xsl" />
   <xsl:include href="holders.xsl" />
   <xsl:include href="images.xsl" />
   <xsl:include href="lines.xsl" />
@@ -46,7 +47,8 @@
   <xsl:template match="/">
     <xsl:variable name="stated"><xsl:apply-templates select="node()" mode="states" /></xsl:variable>
     <xsl:variable name="whole"><xsl:apply-templates select="exsl:node-set($stated)/node()" mode="pieces" /></xsl:variable>
-    <xsl:variable name="animated"><xsl:apply-templates select="exsl:node-set($whole)/node()" mode="animated" /></xsl:variable>
+    <xsl:variable name="drawn"><xsl:apply-templates select="exsl:node-set($whole)/node()" mode="drawn" /></xsl:variable>
+    <xsl:variable name="animated"><xsl:apply-templates select="exsl:node-set($drawn)/node()" mode="animated" /></xsl:variable>
     <xsl:variable name="laid"><xsl:apply-templates select="exsl:node-set($animated)/node()" mode="laid" /></xsl:variable>
     <xsl:variable name="scened"><xsl:apply-templates select="exsl:node-set($laid)/node()" mode="together" /></xsl:variable>
     <xsl:variable name="copied"><xsl:apply-templates select="exsl:node-set($scened)/node()" mode="copied" /></xsl:variable>
@@ -63,7 +65,7 @@
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="sized" /></xsl:copy>
   </xsl:template>
   <xsl:template match="objects//bitmap/width | objects//bitmap/height | sprite/animation/width | sprite/animation/height" mode="sized" />
-  <xsl:template match="objects//bitmap[@from or row or polygon]" mode="sized">
+  <xsl:template match="objects//bitmap[@from or @drawing or row or polygon]" mode="sized">
     <xsl:variable name="size"><xsl:apply-templates select="." mode="size" /></xsl:variable>
     <xsl:copy>
       <xsl:apply-templates select="@* | node()" mode="sized" />

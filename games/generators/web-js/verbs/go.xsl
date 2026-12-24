@@ -9,10 +9,10 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="map//action/go | go/@direction" mode="knows" />
+  <xsl:template match="map//action/go | map//action//condition/go | map//action//otherwise/go | go/@direction" mode="knows" />
   <xsl:template match="object[maze]/actions/action/go | group[.//maze]/actions/action/go" mode="knows" />
   <!-- a turn refused stops the action there -->
-  <xsl:template match="action/go[following-sibling::*]" mode="knows" priority="2">with something after it</xsl:template>
+  <xsl:template match="action/go[following-sibling::*] | condition/go[following-sibling::*[not(self::condition or self::otherwise)]] | otherwise/go[following-sibling::*]" mode="knows" priority="2">with something after it</xsl:template>
 
   <xsl:template match="go" mode="do">
     <xsl:param name="it" />

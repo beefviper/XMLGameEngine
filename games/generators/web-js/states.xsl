@@ -65,7 +65,7 @@
     <xsl:if test="inputs//trigger[count(. | $held) = count($held)]"><xsl:text>    steer: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'steer'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:if test="inputs//trigger[count(. | $driven) = count($driven)]"><xsl:text>    drive: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'drive'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:if test="inputs//input[@on = 'hold']"><xsl:text>    whileDown: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'while down'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
-    <xsl:if test="inputs//input[@on = 'release']"><xsl:text>    letGo: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'let go'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
+    <xsl:if test="inputs//input[count(. | $let-go) = count($let-go)]"><xsl:text>    letGo: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'let go'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:if test="inputs//trigger[count(. | $going-on) = count($going-on)]"><xsl:text>    hold: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'hold'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:if test="inputs//input/*[count(. | $pressed) = count($pressed)]">
       <xsl:variable name="press"><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'press'" /></xsl:apply-templates></xsl:variable>
@@ -112,14 +112,14 @@ function change(next) {
   stack = next;
   for (const key of down) held.add(key);
   for (const key of down) current().steer?.(key);
-</xsl:text><xsl:if test="$live/ancestor::state"><xsl:text>  followAll();&#10;</xsl:text></xsl:if><xsl:if test="$while-down or $let-go"><xsl:text>  pressedHere.clear();&#10;</xsl:text></xsl:if><xsl:if test="$going-on"><xsl:text>  current().hold?.();&#10;</xsl:text></xsl:if><xsl:text>}
+</xsl:text><xsl:if test="$live/ancestor::state"><xsl:text>  followAll();&#10;</xsl:text></xsl:if><xsl:if test="$while-down or $let-go"><xsl:text>  pressedHere.clear();&#10;</xsl:text></xsl:if><xsl:call-template name="steps-end" /><xsl:if test="$going-on"><xsl:text>  current().hold?.();&#10;</xsl:text></xsl:if><xsl:text>}
 </xsl:text>
           </xsl:when>
           <xsl:otherwise>
             <xsl:text>
 function change(next) {
   stack = next;
-</xsl:text><xsl:if test="$live/ancestor::state"><xsl:text>  followAll();&#10;</xsl:text></xsl:if><xsl:if test="$while-down or $let-go"><xsl:text>  pressedHere.clear();&#10;</xsl:text></xsl:if><xsl:if test="$going-on"><xsl:text>  current().hold?.();&#10;</xsl:text></xsl:if><xsl:text>}
+</xsl:text><xsl:if test="$live/ancestor::state"><xsl:text>  followAll();&#10;</xsl:text></xsl:if><xsl:if test="$while-down or $let-go"><xsl:text>  pressedHere.clear();&#10;</xsl:text></xsl:if><xsl:call-template name="steps-end" /><xsl:if test="$going-on"><xsl:text>  current().hold?.();&#10;</xsl:text></xsl:if><xsl:text>}
 </xsl:text>
           </xsl:otherwise>
         </xsl:choose>
