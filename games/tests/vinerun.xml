@@ -1,0 +1,293 @@
+<!-- vinerun.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Vine Run should do.
+
+  The path is 300 down, and the floor of the crypt 440.
+-->
+<tests game="vinerun" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: Ivy stands on the path of the first screen</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect scene="screen1" />
+    <wait>1</wait>
+    <expect object="ivy" variable="y"><atleast><subtract><value><subtract><value>300</value><value>ivy.height</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="ivy" variable="y"><atmost><add><value><subtract><value>300</value><value>ivy.height</value></subtract></value><value>0.01</value></add></atmost></expect>
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+    <expect object="status" variable="score"><equal>2000</equal></expect>
+  </test>
+
+  <!-- the screens -->
+
+  <test name="right" from="playing">
+    <says>off the right is the next screen</says>
+    <set variable="ivy.x">600</set> <set variable="ivy.y"><subtract><value>300</value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set> <wait>0.03</wait>
+    <press button="d" /> <wait>0.5</wait> <release button="d" />
+    <wait>0.03</wait>
+    <expect scene="screen2" />
+    <expect object="ivy" variable="x"><below>100</below></expect>
+    <expect object="ivy" variable="y"><atleast><subtract><value><subtract><value>300</value><value>ivy.height</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="ivy" variable="y"><atmost><add><value><subtract><value>300</value><value>ivy.height</value></subtract></value><value>0.01</value></add></atmost></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="back" from="right">
+    <says>and off the left the one before</says>
+    <set variable="ivy.x">10</set> <set variable="ivy.y"><subtract><value>300</value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set> <wait>0.03</wait>
+    <press button="a" /> <wait>0.33</wait> <release button="a" />
+    <wait>0.03</wait>
+    <expect scene="screen1" />
+    <expect object="ivy" variable="x"><above>500</above></expect>
+  </test>
+
+  <test name="round" from="back">
+    <says>the garden goes round: left of the first is the fourth, and right of that the first</says>
+    <set variable="ivy.x">10</set> <set variable="ivy.y"><subtract><value>300</value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set> <wait>0.03</wait>
+    <press button="a" /> <wait>0.33</wait> <release button="a" />
+    <wait>0.03</wait>
+    <expect scene="screen4" />
+    <set variable="ivy.x">600</set> <set variable="ivy.y"><subtract><value>300</value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set> <wait>0.03</wait>
+    <press button="d" /> <wait>0.5</wait> <release button="d" />
+    <wait>0.03</wait>
+    <expect scene="screen1" />
+  </test>
+
+  <!-- the wheels -->
+
+  <test name="wheel" from="playing">
+    <says>one knocks Ivy back again and again, and costs points</says>
+    <set variable="ivy.x"><subtract><value>wheels.1.x</value><value>40</value></subtract></set> <set variable="ivy.y"><subtract><value>300</value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set> <wait>0.03</wait>
+    <press button="d" />
+    <repeat>
+      <for>1</for>
+      <expect object="ivy" variable="x"><below><add><value>wheels.1.x</value><value>wheels.1.width</value></add></below></expect>
+    </repeat>
+    <release button="d" />
+    <expect object="status" variable="score"><below>2000</below></expect>
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="clears" from="playing">
+    <says>a jump clears it</says>
+    <set variable="ivy.x"><subtract><value>wheels.1.x</value><value>40</value></subtract></set> <set variable="ivy.y"><subtract><value>300</value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set> <wait>0.03</wait>
+    <press button="d" />
+    <tap button="space" />
+    <wait>0.5</wait>
+    <release button="d" />
+    <wait>0.03</wait>
+    <expect object="ivy" variable="x"><above><add><value>wheels.1.x</value><value>wheels.1.width</value></add></above></expect>
+    <expect object="status" variable="score"><equal>2000</equal></expect>
+  </test>
+
+  <!-- the mud -->
+
+  <test name="mud" from="right">
+    <says>the mud pit costs a life</says>
+    <set variable="ivy.x">260</set> <set variable="ivy.y"><subtract><value>300</value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set> <wait>0.03</wait>
+    <press button="d" />
+    <expect state="caught"><within>1</within></expect>
+    <expect state="playing"><within>1.6</within></expect>
+    <expect object="status" variable="lives"><equal>2</equal></expect>
+    <expect object="ivy" variable="x"><below>100</below></expect>
+    <release button="d" />
+  </test>
+
+  <test name="overmud" from="right">
+    <says>unless Ivy jumps over it</says>
+    <set variable="ivy.x">280</set> <set variable="ivy.y"><subtract><value>300</value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set> <wait>0.03</wait>
+    <press button="d" />
+    <tap button="space" />
+    <wait>0.83</wait>
+    <release button="d" />
+    <wait>0.1</wait>
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+    <expect object="ivy" variable="x"><above>348</above></expect>
+    <expect object="ivy" variable="y"><atleast><subtract><value><subtract><value>300</value><value>ivy.height</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="ivy" variable="y"><atmost><add><value><subtract><value>300</value><value>ivy.height</value></subtract></value><value>0.01</value></add></atmost></expect>
+  </test>
+
+  <!-- the pool -->
+
+  <test name="hippo" from="playing">
+    <says>a hippo can be stood on until its mouth opens</says>
+    <enter scene="screen3" /> <wait>0.08</wait>
+    <set variable="ivy.x"><add><value>hippos.1.x</value><value>7</value></add></set> <set variable="ivy.y"><subtract><value>hippos.1.y</value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set> <wait>0.03</wait>
+    <wait>1</wait>
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+    <expect object="ivy" variable="y"><atleast><subtract><value><subtract><value>hippos.1.y</value><value>ivy.height</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="ivy" variable="y"><atmost><add><value><subtract><value>hippos.1.y</value><value>ivy.height</value></subtract></value><value>0.01</value></add></atmost></expect>
+    <expect state="caught"><within>3</within></expect>
+    <expect state="playing"><within>1.6</within></expect>
+    <expect object="status" variable="lives"><equal>2</equal></expect>
+    <expect object="ivy" variable="x"><below>100</below></expect>
+  </test>
+
+  <test name="drowns" from="playing">
+    <says>the water drowns</says>
+    <enter scene="screen3" /> <wait>0.08</wait>
+    <set variable="ivy.x">190</set> <set variable="ivy.y"><subtract><value>300</value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set> <wait>0.03</wait>
+    <press button="d" />
+    <expect state="caught"><within>1</within></expect>
+    <expect state="playing"><within>1.6</within></expect>
+    <expect object="status" variable="lives"><equal>2</equal></expect>
+    <expect object="ivy" variable="x"><below>100</below></expect>
+    <release button="d" />
+  </test>
+
+  <test name="crossed" from="playing">
+    <says>from head to head between bites Ivy crosses it</says>
+    <enter scene="screen3" />
+    <set variable="ivy.x">186</set> <set variable="ivy.y"><subtract><value>300</value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set> <wait>0.03</wait>
+    <press button="d" />
+    <repeat>
+      <until object="ivy" variable="y"><below>262</below><within>0.3</within></until>
+      <tap button="space" />
+    </repeat>
+    <expect object="ivy" variable="y"><atleast>265</atleast><within>0.6</within></expect>
+    <repeat>
+      <until object="ivy" variable="y"><below>262</below><within>0.3</within></until>
+      <tap button="space" />
+    </repeat>
+    <expect object="ivy" variable="y"><atleast>265</atleast><within>0.6</within></expect>
+    <repeat>
+      <until object="ivy" variable="y"><below>262</below><within>0.3</within></until>
+      <tap button="space" />
+    </repeat>
+    <expect object="ivy" variable="y"><atleast>265</atleast><within>0.6</within></expect>
+    <repeat>
+      <until object="ivy" variable="y"><below>262</below><within>0.3</within></until>
+      <tap button="space" />
+    </repeat>
+    <expect object="ivy" variable="y"><atleast>265</atleast><within>0.6</within></expect>
+    <release button="d" />
+    <wait>0.1</wait>
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+    <expect object="ivy" variable="x"><above>490</above></expect>
+    <expect object="ivy" variable="y"><atleast><subtract><value><subtract><value>300</value><value>ivy.height</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="ivy" variable="y"><atmost><add><value><subtract><value>300</value><value>ivy.height</value></subtract></value><value>0.01</value></add></atmost></expect>
+  </test>
+
+  <!-- the crypt -->
+
+  <test name="ladder" from="playing">
+    <says>the hole is too narrow to fall down, and the ladder goes down it and up again</says>
+    <enter scene="screen4" /> <wait>0.08</wait>
+    <set variable="ivy.x"><add><value>ladder.x</value><value>2</value></add></set> <set variable="ivy.y"><subtract><value>300</value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set> <wait>0.03</wait>
+    <wait>0.5</wait>
+    <expect object="ivy" variable="y"><atleast><subtract><value><subtract><value>300</value><value>ivy.height</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="ivy" variable="y"><atmost><add><value><subtract><value>300</value><value>ivy.height</value></subtract></value><value>0.01</value></add></atmost></expect>
+    <press button="s" /> <wait>1.67</wait> <release button="s" />
+    <wait>0.1</wait>
+    <expect object="ivy" variable="y"><atleast><subtract><value><subtract><value>440</value><value>ivy.height</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="ivy" variable="y"><atmost><add><value><subtract><value>440</value><value>ivy.height</value></subtract></value><value>0.01</value></add></atmost></expect>
+    <press button="w" /> <wait>1.67</wait> <release button="w" />
+    <wait>0.1</wait>
+    <expect object="ivy" variable="y"><atleast><subtract><value><subtract><value>300</value><value>ivy.height</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="ivy" variable="y"><atmost><add><value><subtract><value>300</value><value>ivy.height</value></subtract></value><value>0.01</value></add></atmost></expect>
+  </test>
+
+  <!-- the relics -->
+
+  <test name="scroll" from="right">
+    <says>a relic is its worth, once</says>
+    <expect object="screen2.treasure" variable="x"><equal>570</equal></expect>
+    <expect object="screen2.treasure" variable="y"><atleast><subtract><value><subtract><value>300</value><value>screen2.treasure.height</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="screen2.treasure" variable="y"><atmost><add><value><subtract><value>300</value><value>screen2.treasure.height</value></subtract></value><value>0.01</value></add></atmost></expect>
+    <set variable="ivy.x">540</set> <set variable="ivy.y"><subtract><value>300</value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set> <wait>0.03</wait>
+    <press button="d" /> <wait>0.25</wait> <release button="d" />
+    <expect object="status" variable="score"><equal>5000</equal></expect>
+    <expect object="status" variable="found"><equal>1</equal></expect>
+    <expect object="screen2.treasure"><hidden /></expect>
+  </test>
+
+  <test name="stays" from="scroll">
+    <says>and stays taken when Ivy comes back</says>
+    <set variable="ivy.x">600</set> <set variable="ivy.y"><subtract><value>300</value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set> <wait>0.03</wait>
+    <press button="d" /> <wait>0.5</wait> <release button="d" />
+    <wait>0.03</wait>
+    <expect scene="screen3" />
+    <set variable="ivy.x">10</set> <set variable="ivy.y"><subtract><value>300</value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set> <wait>0.03</wait>
+    <press button="a" /> <wait>0.33</wait> <release button="a" />
+    <wait>0.03</wait>
+    <expect scene="screen2" />
+    <expect object="screen2.treasure"><hidden /></expect>
+    <expect object="status" variable="found"><equal>1</equal></expect>
+    <expect object="status" variable="score"><equal>5000</equal></expect>
+  </test>
+
+  <test name="three" from="scroll">
+    <says>the crown is on the far bank, and the gem in the crypt</says>
+    <enter scene="screen3" /> <wait>0.08</wait>
+    <set variable="ivy.x">540</set> <set variable="ivy.y"><subtract><value>300</value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set> <wait>0.03</wait>
+    <press button="d" /> <wait>0.25</wait> <release button="d" />
+    <expect object="status" variable="score"><equal>9000</equal></expect>
+    <enter scene="screen4" /> <wait>0.08</wait>
+    <expect object="screen4.treasure" variable="y"><atleast><subtract><value><subtract><value>440</value><value>screen4.treasure.height</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="screen4.treasure" variable="y"><atmost><add><value><subtract><value>440</value><value>screen4.treasure.height</value></subtract></value><value>0.01</value></add></atmost></expect>
+    <set variable="ivy.x">540</set> <set variable="ivy.y"><subtract><value>440</value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set> <wait>0.03</wait>
+    <press button="d" /> <wait>0.25</wait> <release button="d" />
+    <expect object="status" variable="score"><equal>14000</equal></expect>
+    <expect object="status" variable="found"><equal>3</equal></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="won" from="three">
+    <says>all four win</says>
+    <enter scene="screen1" /> <wait>0.08</wait>
+    <set variable="screen1.wheels.1.x">100</set>
+    <set variable="screen1.wheels.2.x">200</set>
+    <set variable="ivy.x">560</set> <set variable="ivy.y"><subtract><value>300</value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set> <wait>0.03</wait>
+    <press button="d" />
+    <expect state="over"><within>0.3</within></expect>
+    <release button="d" />
+    <expect object="over.message" sprite="won" />
+    <expect object="status" variable="found"><equal>4</equal></expect>
+  </test>
+
+  <!-- the clock -->
+
+  <test name="clock" from="playing">
+    <says>it goes down a second at a time</says>
+    <remember name="was" object="status" />
+    <wait>2</wait>
+    <expect object="status" variable="time"><atleast><subtract><value><subtract><value>was.time</value><value>2</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="status" variable="time"><atmost><add><value><subtract><value>was.time</value><value>2</value></subtract></value><value>0.01</value></add></atmost></expect>
+  </test>
+
+  <test name="lost" from="playing">
+    <says>and when it is out so is Ivy</says>
+    <set variable="status.time">1</set>
+    <expect state="over"><within>1.1</within></expect>
+    <expect object="over.message" sprite="lost" />
+  </test>
+
+  <test name="newgame" from="lost">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="status" variable="time"><equal>180</equal></expect>
+    <expect scene="screen1" />
+  </test>
+
+  <test name="best" from="playing">
+    <says>the last points of a game count for the best score too</says>
+    <set variable="status.score">90000</set> <set variable="status.lives">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="best" variable="score"><equal>90000</equal></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still, and lets it go on</says>
+    <expect object="ivy"><shown /></expect>
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <expect object="wheels.1"><shown /></expect>
+    <remember name="then" object="wheels.1" />
+    <wait>0.5</wait>
+    <expect object="wheels.1" variable="x"><equal>then.x</equal></expect>
+    <expect object="wheels.1" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

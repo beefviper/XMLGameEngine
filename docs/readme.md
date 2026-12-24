@@ -42,6 +42,7 @@ A small whole game is in the [root readme](../readme.md#a-whole-game). Run a gam
 | [Board games](reference/boards.md) | moves, the picker, marks, put pieces |
 | [Cards](reference/cards.md) | packs, holders, patterns, tricks, the computer |
 | [The shipped games](reference/games.md) | the key convention and each game, by kind |
+| [A game's tests](reference/tests.md) | what a game should do, written in XML and played |
 | [Programs](reference/programs.md) | `xgecli`, `xgegui`, packed games, generating a program |
 | [The engine](reference/engine.md) | loading, each frame, backends, building, source map |
 | [Known limitations](reference/limits.md) | what it cannot do yet |

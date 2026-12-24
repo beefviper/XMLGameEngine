@@ -15,7 +15,91 @@ add_dependencies(xgelib xgedata)
 # xge/lib/ in the repository (xge_link_xslt, targets.cmake).
 set(data_xsd
 	"games/xgedef.xsd"
-	"games/xgedump.xsd")
+	"games/xgedump.xsd"
+	"games/xgetests.xsd")
+
+# What each game should do (xgecli --test).
+set(data_tests
+	"games/tests/backgammon.xml"
+	"games/tests/baseline.xml"
+	"games/tests/beaddrop.xml"
+	"games/tests/belfry.xml"
+	"games/tests/blackjack.xml"
+	"games/tests/brickbat.xml"
+	"games/tests/burrow.xml"
+	"games/tests/cannonhill.xml"
+	"games/tests/capsules.xml"
+	"games/tests/cellarpests.xml"
+	"games/tests/checkers.xml"
+	"games/tests/cometrun.xml"
+	"games/tests/coralkeep.xml"
+	"games/tests/cornerhop.xml"
+	"games/tests/crates.xml"
+	"games/tests/crazyeights.xml"
+	"games/tests/crosswise.xml"
+	"games/tests/crownfall.xml"
+	"games/tests/crumbs.xml"
+	"games/tests/cubehop.xml"
+	"games/tests/cueball.xml"
+	"games/tests/darkmanor.xml"
+	"games/tests/dockside.xml"
+	"games/tests/dotsandboxes.xml"
+	"games/tests/doubles.xml"
+	"games/tests/embers.xml"
+	"games/tests/fenceline.xml"
+	"games/tests/fivedice.xml"
+	"games/tests/flaklanes.xml"
+	"games/tests/fourinarow.xml"
+	"games/tests/foxfold.xml"
+	"games/tests/gin.xml"
+	"games/tests/hailword.xml"
+	"games/tests/hearts.xml"
+	"games/tests/hedgehop.xml"
+	"games/tests/hivebreaker.xml"
+	"games/tests/holdem.xml"
+	"games/tests/homefold.xml"
+	"games/tests/junkstorm.xml"
+	"games/tests/klondike.xml"
+	"games/tests/lilyrun.xml"
+	"games/tests/millward.xml"
+	"games/tests/minefield.xml"
+	"games/tests/mossworm.xml"
+	"games/tests/mowline.xml"
+	"games/tests/nightwings.xml"
+	"games/tests/pinball.xml"
+	"games/tests/prismfall.xml"
+	"games/tests/prismfall2.xml"
+	"games/tests/puttpark.xml"
+	"games/tests/pyramid.xml"
+	"games/tests/quadfall.xml"
+	"games/tests/ravine.xml"
+	"games/tests/reversi.xml"
+	"games/tests/robothalls.xml"
+	"games/tests/rockfall.xml"
+	"games/tests/sapper.xml"
+	"games/tests/scaffold.xml"
+	"games/tests/shortorder.xml"
+	"games/tests/skyshield.xml"
+	"games/tests/snake.xml"
+	"games/tests/snowhouse.xml"
+	"games/tests/spades.xml"
+	"games/tests/sparring.xml"
+	"games/tests/speedway.xml"
+	"games/tests/starleap.xml"
+	"games/tests/subhunt.xml"
+	"games/tests/sunwell.xml"
+	"games/tests/swarmdive.xml"
+	"games/tests/tankduel.xml"
+	"games/tests/threekeys.xml"
+	"games/tests/tictactoe.xml"
+	"games/tests/tinrow.xml"
+	"games/tests/touchdown.xml"
+	"games/tests/tumblers.xml"
+	"games/tests/vinerun.xml"
+	"games/tests/voiddrift.xml"
+	"games/tests/volley.xml"
+	"games/tests/volley_min.xml"
+	"games/tests/wicket.xml")
 
 set(data_xml
 	"games/descriptions/volley.xml"
@@ -282,7 +366,7 @@ set(data_generators
 	"games/generators/words/values.xsl")
 
 set(data_outputs "")
-foreach(item IN LISTS data_xsd data_xml data_assets data_generators)
+foreach(item IN LISTS data_xsd data_xml data_tests data_assets data_generators)
 	message(STATUS ${item})
 	add_custom_command(
 		OUTPUT "${XGE_OUTPUT_DIR}/${item}"
@@ -293,7 +377,7 @@ endforeach()
 
 add_custom_target(xgedata ALL
 	DEPENDS ${data_outputs}
-	SOURCES	${data_xsd} ${data_xml} ${data_assets} ${data_generators})
+	SOURCES	${data_xsd} ${data_xml} ${data_tests} ${data_assets} ${data_generators})
 
 function(add_data_source_group group_name)
 	source_group("${group_name}" FILES ${ARGN})
@@ -301,5 +385,6 @@ endfunction()
 
 add_data_source_group("XSD Files" ${data_xsd})
 add_data_source_group("XML Files" ${data_xml})
+add_data_source_group("Test Files" ${data_tests})
 add_data_source_group("Asset Files" ${data_assets})
 add_data_source_group("Generator Files" ${data_generators})

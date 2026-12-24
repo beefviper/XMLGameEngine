@@ -38,7 +38,7 @@ Commands are sorted by what they need. Each place takes only the groups that mea
 <fire object="bullet" /><play sound="shoot" />   <!-- sounds only when a shot leaves -->
 ```
 
-Refused are: a `<fire>` or `<spawn>` at its `<most>`; a `<hop>` or hunt by hops in the air or landing outside the window; a `<jump>` off the ground; an `<aim>` with `<lined>` not lined up; a [`<pick>`, `<place>` or `<put>`](boards.md#the-picker) that is no move; a card [`<send>` or `<distribute>`](cards.md#holders) with nothing to send; a spawn into a taken cell. So write the verb first and its answers after.
+Refused are: a `<fire>` or `<spawn>` at its `<most>`; a `<hop>` or hunt by hops in the air or landing outside the window; a `<jump>` off the ground; an `<aim>` with `<lined>` not lined up; a [`<pick>`, `<place>` or `<put>`](boards.md#the-picker) that is no move; a card [`<send>` or `<distribute>`](cards.md#holders) with nothing to send; a `<carry />` of what it has, or has just put down and still touches; a spawn into a taken cell. So write the verb first and its answers after.
 
 An object out of play does nothing when its action is pressed or triggered; letting go still lets go.
 

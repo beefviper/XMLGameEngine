@@ -1225,14 +1225,6 @@ namespace xge
 				const std::size_t j = std::min(i - 1, static_cast<std::size_t>(randomBetween(0.0f, static_cast<float>(i))));
 				std::swap(items[i - 1], items[j]);
 			}
-			// Stacked (tests): those items last, so on top, the first last of all.
-			for (auto each = stackedStart.rbegin(); each != stackedStart.rend(); ++each)
-			{
-				const auto at = std::find(items.begin(), items.end(), *each);
-				if (at == items.end()) { continue; }
-				items.erase(at);
-				items.push_back(*each);
-			}
 			for (const int item : items)
 			{
 				if (Object* each = itemAt(item)) { turnItem(*each, false); }
@@ -1267,8 +1259,6 @@ namespace xge
 			for (auto& [each, count] : wanting) { showTop(*each); }
 			showTop(*holder);
 		}
-
-		stackedStart.clear();
 
 		// A wild card turned up to start: its own suit is the one called.
 		for (Object& object : game.getCurrentObjects())
@@ -1944,6 +1934,36 @@ namespace xge
 		return true;
 	}
 
+	bool Holders::layItem(Object& item, Object& into, Name sprite)
+	{
+		const std::optional<bool> up = sprite.empty() ? std::nullopt : faceFor(item, sprite);
+		if (!game.itemOf(item).is || !game.isHolder(into) || (!sprite.empty() && !up)) { return false; }
+		const int number = game.itemOf(item).number;
+		for (Object& object : game.getCurrentObjects())
+		{
+			if (game.isHand(object)) { std::erase(game.handOf(object).held, number); }
+			if (!game.isHolder(object) || std::erase(game.holderOf(object).items, number) == 0) { continue; }
+			refreshHolder(object);
+			if (&object != &into) { showTop(object); }
+		}
+		putInHolder(into, number);
+		if (up) { turnItem(item, *up); }
+		refreshHolder(into);
+		layOutItems();
+		return true;
+	}
+
+	Name Holders::whereIs(const Object& item)
+	{
+		const int number = game.itemOf(item).is ? game.itemOf(item).number : 0;
+		const auto has = [number](const std::vector<int>& items) { return std::find(items.begin(), items.end(), number) != items.end(); };
+		for (const Object& object : game.getCurrentObjects())
+		{
+			if ((game.isHolder(object) && has(game.holderOf(object).items)) || (game.isHand(object) && has(game.handOf(object).held))) { return object.name; }
+		}
+		return {};
+	}
+
 	bool Holders::orderHeld(Name name)
 	{
 		Object* holder = holderNamed(name);
@@ -1954,15 +1974,6 @@ namespace xge
 			const std::size_t j = std::min(i - 1, static_cast<std::size_t>(randomBetween(0.0f, static_cast<float>(i))));
 			std::swap(items[i - 1], items[j]);
 		}
-		// Stacked (tests): those items last, so on top, the first last of all.
-		for (auto each = stackedStart.rbegin(); each != stackedStart.rend(); ++each)
-		{
-			const auto at = std::find(items.begin(), items.end(), *each);
-			if (at == items.end()) { continue; }
-			items.erase(at);
-			items.push_back(*each);
-		}
-		stackedStart.clear();
 		refreshHolder(*holder);
 		showTop(*holder);
 		layOutItems();

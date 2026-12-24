@@ -1,0 +1,89 @@
+<!-- sparring.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Sparring should do.
+
+  A fist in reach knocks the other back 30.
+-->
+<tests game="sparring" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a bout, both on guard</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect object="boxer1" sprite="guard" />
+    <expect object="boxer2" sprite="guard" />
+    <expect object="boxer1" variable="points"><equal>0</equal></expect>
+    <expect object="boxer2" variable="points"><equal>0</equal></expect>
+  </test>
+
+  <test name="jab" from="playing">
+    <says>a jab in reach is a point, and sets the other reeling, knocked back</says>
+    <set variable="boxer1.x">200</set> <set variable="boxer2.x">230</set> <wait>0.02</wait>
+    <tap button="w" />
+    <expect object="boxer1" variable="points"><equal>1</equal><within>0.17</within></expect>
+    <expect object="boxer2" variable="points"><equal>0</equal></expect>
+    <expect object="boxer2" sprite="reeling" />
+    <expect object="boxer2" variable="x"><equal>260</equal></expect>
+  </test>
+
+  <test name="one" from="jab">
+    <says>one point, and then both are on guard again</says>
+    <wait>1</wait>
+    <expect object="boxer1" variable="points"><equal>1</equal></expect>
+    <expect object="boxer1" sprite="guard" />
+    <expect object="boxer2" sprite="guard" />
+  </test>
+
+  <test name="other" from="playing">
+    <says>player 2's fist goes the other way</says>
+    <set variable="boxer1.x">200</set> <set variable="boxer2.x">230</set> <wait>0.02</wait>
+    <tap button="up" />
+    <expect object="boxer2" variable="points"><equal>1</equal><within>0.17</within></expect>
+    <expect object="boxer1" variable="x"><equal>170</equal></expect>
+    <expect object="boxer1" sprite="reeling" />
+  </test>
+
+  <test name="guarded" from="playing">
+    <says>a guarded jab knocks back, but is no point</says>
+    <set variable="boxer1.x">200</set> <set variable="boxer2.x">230</set> <wait>0.02</wait>
+    <tap button="down" />
+    <wait>0.02</wait>
+    <tap button="w" />
+    <expect object="boxer2" variable="x"><equal>260</equal><within>0.17</within></expect>
+    <expect object="boxer1" variable="points"><equal>0</equal></expect>
+  </test>
+
+  <test name="misses" from="playing">
+    <says>one out of reach misses</says>
+    <set variable="boxer1.x">200</set> <set variable="boxer2.x">260</set> <wait>0.02</wait>
+    <tap button="w" />
+    <wait>0.5</wait>
+    <expect object="boxer1" variable="points"><equal>0</equal></expect>
+    <expect object="boxer2" variable="x"><equal>260</equal></expect>
+  </test>
+
+  <test name="bodies" from="playing">
+    <says>two bodies never pass through each other</says>
+    <set variable="boxer1.x">200</set> <set variable="boxer2.x">280</set> <wait>0.02</wait>
+    <press button="d" /> <wait>1</wait> <release button="d" />
+    <expect object="boxer2" variable="x"><atleast><add><value>boxer1.x</value><value>16</value></add></atleast></expect>
+  </test>
+
+  <test name="won" from="playing">
+    <says>the tenth point wins</says>
+    <set variable="boxer2.points">9</set>
+    <set variable="boxer1.x">200</set> <set variable="boxer2.x">230</set> <wait>0.02</wait>
+    <tap button="up" />
+    <expect state="over"><within>0.2</within></expect>
+    <expect object="boxer2" variable="points"><equal>10</equal></expect>
+    <expect object="over.winner" sprite="player2" />
+  </test>
+
+</tests>

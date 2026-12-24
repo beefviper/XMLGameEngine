@@ -1,0 +1,249 @@
+<!-- darkmanor.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Dark Manor should do. A tile is 40 pixels, and the map begins a tile down the
+  window, so the candle in the middle of a tile is 11 in and 15 down from its corner.
+  What the dark hides is not on the screen.
+-->
+<tests game="darkmanor" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 lights a candle inside the door, with nine lives</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect scene="floor1" />
+    <expect object="player"><shown /></expect>
+    <expect object="player" variable="lives"><equal>9</equal></expect>
+    <expect object="player" variable="parts"><equal>0</equal></expect>
+  </test>
+
+  <test name="walks" from="playing">
+    <says>the keys walk the candle, and a wall stops it</says>
+    <die object="rat" />
+    <remember name="was" object="player" />
+    <press button="d" /> <wait>0.3</wait> <release button="d" />
+    <expect object="player" variable="x"><above>was.x</above></expect>
+    <press button="a" /> <wait>2</wait> <release button="a" />
+    <expect object="player" variable="x"><atleast>40</atleast></expect>
+  </test>
+
+  <!-- the dark -->
+
+  <test name="dark" from="playing">
+    <says>only what is near the candle shows</says>
+    <wait>0.02</wait>
+    <expect class="wall" total="count"><above>0</above></expect>
+    <expect class="wall" total="count"><below>6</below></expect>
+    <expect object="rat"><hidden /></expect>
+    <expect object="key"><hidden /></expect>
+  </test>
+
+  <test name="match" from="dark">
+    <says>a match shows much more, and is counted</says>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect class="wall" total="count"><atleast>10</atleast></expect>
+    <expect object="player" variable="matches"><equal>1</equal></expect>
+    <expect object="player" variable="light"><above>200</above></expect>
+    <expect object="hud"><reads>MATCHES 1 LIVES 9 LOCKET 0 OF 3</reads></expect>
+  </test>
+
+  <test name="burnsdown" from="match">
+    <says>and burns down again</says>
+    <die object="rat" />
+    <wait>5</wait>
+    <expect class="wall" total="count"><below>6</below></expect>
+    <expect object="player" variable="light"><equal>40</equal></expect>
+  </test>
+
+  <test name="more" from="playing">
+    <says>there are always more matches</says>
+    <tap button="space">13</tap>
+    <expect object="player" variable="matches"><equal>13</equal></expect>
+    <expect object="player" variable="light"><above>200</above></expect>
+  </test>
+
+  <!-- the house -->
+
+  <test name="stairs" from="playing">
+    <says>the stairs lead up, and the candle comes out where it was</says>
+    <die object="rat" />
+    <remember name="x">731</remember>
+    <set variable="player.x">731</set> <set variable="player.y">135</set> <press button="w" /> <expect scene="floor2"><within>1</within></expect> <release button="w" />
+    <expect object="player" variable="x"><atleast>727</atleast></expect> <expect object="player" variable="x"><atmost>735</atmost></expect>
+    <wait>0.5</wait>
+    <expect scene="floor2" />
+  </test>
+
+  <test name="top" from="stairs">
+    <says>the next flight to the third floor, and on to the fourth</says>
+    <die object="rat" /> <die object="moth" />
+    <set variable="player.x">51</set> <set variable="player.y">135</set> <press button="w" /> <expect scene="floor3"><within>1</within></expect> <release button="w" />
+    <die object="moth" /> <die object="shade" />
+    <set variable="player.x">731</set> <set variable="player.y">135</set> <press button="w" /> <expect scene="floor4"><within>1</within></expect> <release button="w" />
+  </test>
+
+  <test name="down" from="top">
+    <says>and down again</says>
+    <die object="rat" /> <die object="moth" /> <die object="shade" />
+    <set variable="player.x">611</set> <set variable="player.y">135</set> <press button="w" /> <expect scene="floor3"><within>1</within></expect> <release button="w" />
+  </test>
+
+  <test name="colors" from="playing">
+    <says>the walls of each floor have a color of their own</says>
+    <die object="rat" />
+    <set variable="player.x">171</set> <set variable="player.y">135</set>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect class="wall"><color>brown</color></expect>
+    <set variable="player.x">731</set> <set variable="player.y">135</set> <press button="w" /> <expect scene="floor2"><within>1</within></expect> <release button="w" />
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect class="wall"><color>darkblue</color></expect>
+  </test>
+
+  <test name="locked" from="stairs">
+    <says>a locked door stops the candle</says>
+    <die object="rat" /> <die object="moth" />
+    <set variable="player.x">571</set> <set variable="player.y">255</set>
+    <press button="a" /> <wait>0.7</wait> <release button="a" />
+    <expect object="player" variable="x"><above>480</above></expect>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="door"><shown /></expect>
+  </test>
+
+  <test name="key" from="playing">
+    <says>the key goes with the candle, up the stairs too</says>
+    <die object="rat" />
+    <set variable="player.x">171</set> <set variable="player.y">255</set>
+    <press button="d" /> <wait>0.4</wait> <release button="d" />
+    <expect object="key"><shown /></expect>
+    <set variable="player.x">731</set> <set variable="player.y">135</set> <press button="w" /> <expect scene="floor2"><within>1</within></expect> <release button="w" />
+    <wait>0.1</wait>
+    <expect object="key"><shown /></expect>
+    <expect object="key" distance="player"><below>60</below></expect>
+  </test>
+
+  <test name="unlocks" from="key">
+    <says>and opens the door</says>
+    <die object="rat" /> <die object="moth" />
+    <set variable="player.x">571</set> <set variable="player.y">255</set>
+    <press button="a" /> <wait>0.7</wait> <release button="a" />
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="door"><hidden /></expect>
+    <expect object="player" variable="x"><below>520</below></expect>
+  </test>
+
+  <!-- the locket -->
+
+  <test name="finds" from="stairs">
+    <says>a part of the locket is in the dark, behind a wall, until a light finds it</says>
+    <die object="rat" /> <die object="moth" /> <die object="door" />
+    <set variable="player.x">491</set> <set variable="player.y">335</set>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="piece1"><hidden /></expect>
+    <set variable="player.x">491</set> <set variable="player.y">255</set>
+    <wait>0.02</wait>
+    <expect object="piece1"><shown /></expect>
+  </test>
+
+  <test name="found" from="finds">
+    <says>and then it is seen from anywhere</says>
+    <set variable="player.x">91</set> <set variable="player.y">135</set>
+    <wait>5</wait>
+    <expect object="piece1"><shown /></expect>
+  </test>
+
+  <test name="floorbelow" from="stairs">
+    <says>a light on one floor finds nothing on the floor above it</says>
+    <die object="rat" /> <die object="moth" />
+    <set variable="player.x">691</set> <set variable="player.y">135</set>
+    <enter scene="floor1" />
+    <set variable="player.x">491</set> <set variable="player.y">255</set>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect scene="floor1" />
+    <enter scene="floor2" />
+    <expect object="piece1"><hidden /></expect>
+  </test>
+
+  <test name="takes" from="found">
+    <says>taken, it is one of three</says>
+    <set variable="player.x"><add><value>piece1.x</value><value>25</value></add></set> <set variable="player.y">piece1.y</set>
+    <press button="a" /> <wait>0.3</wait> <release button="a" />
+    <expect object="player" variable="parts"><equal>1</equal></expect>
+    <expect object="piece1"><hidden /></expect>
+  </test>
+
+  <test name="won" from="playing">
+    <says>the whole locket brought back to the door wins</says>
+    <die object="rat" />
+    <set variable="player.parts">3</set>
+    <set variable="player.x">411</set> <set variable="player.y">455</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <set variable="player.x">51</set> <set variable="player.y">495</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="message" sprite="won" />
+  </test>
+
+  <test name="again" from="won">
+    <says>space plays again</says>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+
+  <!-- the dangers -->
+
+  <test name="hunts" from="playing">
+    <says>the rat hunts the candle</says>
+    <remember name="was" object="rat" />
+    <wait>2</wait>
+    <expect object="rat" variable="x"><unequal>was.x</unequal></expect>
+  </test>
+
+  <test name="caught" from="playing">
+    <says>a creature that reaches the candle costs a life and blows out the match</says>
+    <remember name="was" object="rat" />
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="player" variable="light"><above>200</above></expect>
+    <set variable="rat.x"><add><value>player.x</value><value>4</value></add></set> <set variable="rat.y">player.y</set>
+    <expect object="player" variable="lives"><equal>8</equal><within>0.1</within></expect>
+    <expect object="player" variable="light"><atmost>40.5</atmost></expect>
+    <expect object="rat" variable="x"><atleast><subtract><value>was.x</value><value>2</value></subtract></atleast></expect> <expect object="rat" variable="x"><atmost><add><value>was.x</value><value>2</value></add></atmost></expect>
+    <expect object="rat" variable="y"><atleast><subtract><value>was.y</value><value>2</value></subtract></atleast></expect> <expect object="rat" variable="y"><atmost><add><value>was.y</value><value>2</value></add></atmost></expect>
+  </test>
+
+  <test name="flares" from="caught">
+    <says>the candle flares red, and is itself again</says>
+    <expect object="player" sprite="scared" />
+    <expect object="player" sprite="open"><within>1.2</within></expect>
+  </test>
+
+  <test name="lost" from="playing">
+    <says>the last life gone, the manor wins</says>
+    <set variable="player.lives">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="message" sprite="lost" />
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still</says>
+    <wait>0.2</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <remember name="was" object="rat" />
+    <wait>0.5</wait>
+    <expect object="rat" variable="x"><equal>was.x</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

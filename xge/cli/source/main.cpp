@@ -80,6 +80,23 @@ int main(int argc, char* argv[])
 			return failed == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 		}
 
+		// --test: the tests of each game played, nothing shown.
+		if (options.test)
+		{
+			std::vector<std::string> files;
+			for (const std::string& game : options.games) { files.push_back(std::filesystem::absolute(xge::findGameFile(game, gamesDirectory)).string()); }
+			if (files.empty())
+			{
+				for (const std::string& tests : xge::gameFilesIn(gamesDirectory.parent_path() / "tests"))
+				{
+					files.push_back(std::filesystem::absolute(gamesDirectory / std::filesystem::path(tests).filename()).string());
+				}
+				if (files.empty()) { throw xge::CliError("no games have tests in " + (gamesDirectory.parent_path() / "tests").string()); }
+			}
+			workIn(dataFolder);
+			return xge::testGames(files, options, std::cout) == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+		}
+
 		// --pack: each game into a package, where the program was started or in
 		// the folder given.
 		if (options.pack)

@@ -47,6 +47,17 @@ const frames = (page, count) => { for (let i = 0; i < count; ++i) page.frame(1 /
   assert.deepStrictEqual([boxer1.points, boxer2.look, boxer2.x], [0, 'guarding', 430]);
 }
 
+// one that walks into the other stops there until its key goes down again
+{
+  const page = start();
+  const [boxer1, boxer2] = ['boxer1', 'boxer2'].map(page.at);
+  boxer1.x = 370;
+  page.key('KeyD', true);
+  frames(page, 60);
+  assert.ok(boxer1.x < boxer2.x - 16);
+  assert.strictEqual(boxer1.velocityX, 0);
+}
+
 // two that walk into each other push apart, and none leaves the ring
 {
   const page = start();
@@ -68,4 +79,10 @@ const frames = (page, count) => { for (let i = 0; i < count; ++i) page.frame(1 /
   assert.ok(page.at('current() === states.over'));
   assert.strictEqual(page.at('winner.look'), 'player2');
   near(assert, page.at('boxer2.points'), 10);
+
+  // and the next match begins at none
+  page.draw();
+  page.tap('Space');
+  page.tap('Digit1');
+  assert.deepStrictEqual([page.at('current() === states.playing'), page.at('boxer2.points')], [true, 0]);
 }

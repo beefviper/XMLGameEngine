@@ -14,6 +14,7 @@ xgecli brickbat --make-demo  # the computer plays it with no window; what it pla
 xgecli brickbat --computer   # watch the computer play the first seat
 xgecli --check               # load every game, a line each: ok or what is wrong
 xgecli volley lilyrun --check -x tinyxml2
+xgecli volley --test         # play the game's tests
 xgecli crumbs --frames 600 --seed 1  # play 600 frames with no window, then stop
 xgecli swarmdive --frames 3600 --keys swarmdive.xml  # play the <demo> --record wrote back
 xgecli volley --frames 600 --seed 1 --dump volley-state.xml --dump-every 60
@@ -32,8 +33,9 @@ xgecli crumbs --frames 600 --keys start.xml --picture crumbs.png  # draw the las
 | `--make-demo` | make each game's [`<demo>`](states.md#attract-mode) by playing it with no window and no sound (several games allowed; none: every game that has one), write it in, and give the title a timer that plays it after ten seconds. The computer [looking ahead](states.md#looking-ahead) plays it, from 1 pressed on the title; a game it does not keep going to near the end is played again by keys tried at random, and the further of the two kept. Takes `-x` only |
 | `--computer` | the computer plays the first seat, [looking ahead](states.md#looking-ahead), in every state: as a state's `<computer>` says if it names one, else with the measures' defaults. With a window, `--frames` or `--record` (which then records its keys too); not with `--check`, `--generate` or `--make-demo` |
 | `--check` | load the games given (several allowed; none: every game in `descriptions/`) as for play, with a null window and no sound, and print `volley.xml: ok` or what stopped it, a line each. Exits 1 if any failed. Takes `-x`; not `-w`, `-a`, `--record` or `--generate` |
+| `--test` | play the [tests](tests.md) of the games given (several allowed; none: every game with a file in `games/tests/`), with no window and no sound, and print a line each and what did not hold. Exits 1 if any did not. Takes `-x`, `--seed` (default 1) and `--step` only |
 | `--frames <n>` | play n steps (each `--step` long) as fast as they go, with no window and no sound, then print `played 600 frames of crumbs.xml; the state is playing` and exit (1, with the message, when the game throws). The window and sound are `none` without saying; naming another is an error. Not with `--record`, `--check` or `--generate` |
-| `--step <seconds>` | with `--frames`: the length of each step, above 0 and at most a quarter second (default a sixtieth) |
+| `--step <seconds>` | with `--frames` or `--test`: the length of each step, above 0 and at most a quarter second (default a sixtieth) |
 | `--framerate <n>` | in a window: at most n frames a second, in place of the game's `<framerate>`. Each frame plays the time that passed, so the game's speed stays the same. Not with `--frames` |
 | `--seed <n>` | the random numbers start from n, from the moment the game loads, so the same command plays the same game every time. With or without `--frames`; not with `--check` or `--generate` |
 | `--keys <file>` | play back the `<demo>` in the file, the file's root or a child of it (a game file `--record` wrote into): a new game from the demo's seed, each key pressed and let go at its recorded time. With `--frames` or in a window; not with `--seed`, `--record`, `--check` or `--generate`. A recording in which the game's own attract mode started and was stopped by a key does not play back the same, since that key was not recorded |
@@ -45,7 +47,7 @@ xgecli crumbs --frames 600 --keys start.xml --picture crumbs.png  # draw the las
 | `-o`, `--output <dir>` | where `--generate` writes (default `<game>-<target>`), or the folder `--pack` writes in (default the working directory); an error without one of them |
 | `-h`, `--help` | usage, listing the libraries this build has |
 
-**Options.** A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a long one needs the space (`--game volley`, never `--game=volley`). Names are not case sensitive, and each option may be given once. Only libraries this build has can be named ([backends](engine.md#backends)). `--record`, `--check`, `--generate`, `--frames`, `--step`, `--framerate`, `--seed`, `--keys`, `--dump`, `--picture` and `--pack` are long only; `--record`, `--check`, `--generate` and `--frames` do not go together.
+**Options.** A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a long one needs the space (`--game volley`, never `--game=volley`). Names are not case sensitive, and each option may be given once. Only libraries this build has can be named ([backends](engine.md#backends)). `--record`, `--check`, `--test`, `--generate`, `--frames`, `--step`, `--framerate`, `--seed`, `--keys`, `--dump`, `--picture` and `--pack` are long only; `--record`, `--check`, `--generate` and `--frames` do not go together.
 
 **Finding the game.** In order: as given; its file name in the working directory; `descriptions/` of the **games folder**.
 

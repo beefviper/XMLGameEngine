@@ -15,7 +15,6 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <fstream>
-#include <iterator>
 #include <string>
 #include <vector>
 
@@ -39,6 +38,23 @@ TEST_CASE("prismfall.xml: a press of shine while the beam is in flight makes no 
 	(void)play.game.sounds().takeRequests();
 	play.tap(KeyCode::Space);
 	CHECK(play.game.sounds().takeRequests().empty());
+}
+
+TEST_CASE("ravine.xml: a rope let go of does not take up the explorer it still touches, nor does the rest of its rule run", "[refused][carry]")
+{
+	Played play("descriptions/ravine.xml");
+	play.tap(KeyCode::Num1);
+	REQUIRE(play.state() == "playing");
+	Object& explorer = play.get("playing.explorer");
+	const Object& rope = play.get("playing.second.1");
+	explorer.position = rope.pivotOnScreen() + Vector2f{ 0.0f, 172.0f } - explorer.size * 0.5f;
+	play.frames(2);
+	REQUIRE(explorer.variable.at("hanging") == 1.0f);
+
+	play.tap(KeyCode::Space);
+	play.frames(1);
+	CHECK(play.game.carrying(rope).empty());
+	CHECK(explorer.variable.at("hanging") == 0.0f);
 }
 
 TEST_CASE("cubehop.xml: a key pressed in the air changes neither Pip's look nor makes a sound", "[refused][cubehop]")

@@ -1,0 +1,138 @@
+<!-- homefold.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Homefold should do. Where a test needs a lamb or a wolf somewhere, it
+  puts it there: "field" begins with the shepherd in the middle and the whole
+  flock away at the top, out of everyone's way.
+-->
+<tests game="homefold" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <!-- starting and ending -->
+
+  <test name="playing">
+    <says>1 on the title starts the game, with eight lambs in the field</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="lambs" total="count"><equal>8</equal></expect>
+  </test>
+
+  <test name="nightfall" from="playing">
+    <says>five lambs lost is the end</says>
+    <set variable="status.lost">4</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <set variable="status.lost">5</set>
+    <expect state="over"><within>0.1</within></expect>
+  </test>
+
+  <test name="again" from="nightfall">
+    <says>space plays again, with nothing lost</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="status" variable="lost"><equal>0</equal></expect>
+  </test>
+
+  <!-- the shepherd and the lambs -->
+
+  <test name="walks" from="playing">
+    <says>D walks the shepherd right for as long as it is held</says>
+    <remember name="before" object="shepherd" />
+    <press button="d" />
+    <wait>0.5</wait>
+    <release button="d" />
+    <expect object="shepherd" variable="x"><above><add><value>before.x</value><value>60</value></add></above></expect>
+    <expect object="shepherd" variable="y"><equal>before.y</equal></expect>
+    <wait>0.1</wait>
+    <remember name="stopped" object="shepherd" />
+    <wait>0.5</wait>
+    <expect object="shepherd" variable="x"><equal>stopped.x</equal></expect>
+  </test>
+
+  <test name="field" from="playing">
+    <says>the shepherd stands in the middle, and every lamb is far off at the top</says>
+    <set variable="shepherd.x">400</set>
+    <set variable="shepherd.y">300</set>
+    <set group="lambs" variable="x">600</set>
+    <set group="lambs" variable="y">20</set>
+    <expect state="playing" />
+  </test>
+
+  <test name="follows" from="field">
+    <says>a lamb near the shepherd trots after them and stops a step short; one far off stays</says>
+    <set variable="lamb1.x">300</set>
+    <set variable="lamb1.y">300</set>
+    <set variable="lamb2.x">100</set>
+    <set variable="lamb2.y">500</set>
+    <wait>1.5</wait>
+    <expect object="lamb1" variable="x"><atleast>340</atleast></expect>
+    <expect object="lamb1" variable="x"><atmost>365</atmost></expect>
+    <expect object="lamb1" variable="speed"><atmost>1</atmost></expect>
+    <expect object="lamb2" variable="x"><equal>100</equal></expect>
+  </test>
+
+  <test name="safe" from="field">
+    <says>a lamb in the fold is safe: 100 points, and it is gone from the field</says>
+    <set variable="lamb1.x"><add><value>fold.x</value><value>30</value></add></set>
+    <set variable="lamb1.y"><add><value>fold.y</value><value>50</value></add></set>
+    <expect object="status" variable="saved"><equal>1</equal><within>0.1</within></expect>
+    <expect object="status" variable="score"><equal>100</equal></expect>
+    <expect object="lamb1"><hidden /></expect>
+    <expect object="lambs" total="count"><equal>7</equal></expect>
+  </test>
+
+  <test name="cleared" from="field">
+    <says>a field cleared brings a new flock and faster wolves</says>
+    <remember name="before" object="status" />
+    <set group="lambs" variable="x"><add><value>fold.x</value><value>30</value></add></set>
+    <set group="lambs" variable="y"><add><value>fold.y</value><value>50</value></add></set>
+    <expect object="status" variable="saved"><equal>8</equal><within>0.1</within></expect>
+    <expect object="lambs" total="count"><equal>8</equal><within>0.1</within></expect>
+    <expect object="status" variable="pace"><equal><add><value>before.pace</value><value>15</value></add></equal></expect>
+  </test>
+
+  <!-- the wolves -->
+
+  <test name="taken" from="field">
+    <says>a wolf takes a lamb and runs off with it, and the lambs on either side bolt away</says>
+    <set variable="shepherd.x">700</set>
+    <set variable="shepherd.y">550</set>
+    <set variable="lamb1.x">400</set>
+    <set variable="lamb1.y">300</set>
+    <set variable="lamb2.x">340</set>
+    <set variable="lamb2.y">300</set>
+    <set variable="lamb3.x">460</set>
+    <set variable="lamb3.y">300</set>
+    <set variable="wolf1.x">390</set>
+    <set variable="wolf1.y">296</set>
+    <expect object="status" variable="lost"><equal>1</equal><within>0.1</within></expect>
+    <expect object="lamb1" sprite="taken" />
+    <expect object="wolf1" variable="x"><below>0</below></expect>
+    <expect object="lamb2" variable="velocity.x"><below>-50</below><within>0.1</within></expect>
+    <expect object="lamb3" variable="velocity.x"><above>50</above></expect>
+  </test>
+
+  <test name="calm" from="taken">
+    <says>the lamb taken is gone a moment later, and the others slow down again</says>
+    <expect object="lamb1"><hidden /><within>0.5</within></expect>
+    <expect object="lambs" total="count"><equal>7</equal></expect>
+    <wait>2</wait>
+    <expect object="lamb2" variable="speed"><below>5</below></expect>
+    <expect object="lamb3" variable="speed"><below>5</below></expect>
+    <expect object="status" variable="lost"><equal>1</equal></expect>
+  </test>
+
+  <test name="drivenoff" from="field">
+    <says>a wolf that meets the shepherd is driven off, for 20</says>
+    <set variable="wolf2.x">396</set>
+    <set variable="wolf2.y">300</set>
+    <expect object="status" variable="score"><equal>20</equal><within>0.1</within></expect>
+    <expect object="wolf2" variable="x"><below>0</below></expect>
+  </test>
+
+</tests>

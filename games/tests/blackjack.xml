@@ -1,0 +1,287 @@
+<!-- blackjack.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Blackjack should do.
+
+  A card is cards.rank.suit: ranks 1 (the ace) to 13, suits 1 spades, 2 hearts, 3 clubs
+  and 4 diamonds, so the nine of hearts is cards.9.2.
+  The cards come off the top of the stock: yours, the dealer's, yours, the dealer's
+  hidden one. You begin with 200 chips and a bet of 10.
+-->
+<tests game="blackjack" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 sits you down to bet</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="table" sprite="betting" />
+    <expect object="stock" variable="held"><equal>52</equal></expect>
+    <expect object="table" variable="bank"><equal>200</equal></expect>
+    <expect object="table" variable="bet"><equal>10</equal></expect>
+  </test>
+
+  <test name="points" from="playing">
+    <says>the cards showing are counted, an ace 11 while that is within 21</says>
+    <send object="cards.9.2" into="stock" /> <send object="cards.13.4" into="stock" /> <send object="cards.6.3" into="stock" />
+        <send object="cards.9.1" into="stock" /> <send object="cards.1.2" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="playing"><within>0.5</within></expect>
+    <expect object="table" variable="bank"><equal>190</equal></expect>
+    <expect object="player" variable="worth"><equal>17</equal></expect>
+    <expect object="dealer" variable="worth"><equal>9</equal></expect>
+    <expect object="dealer" variable="held"><equal>2</equal></expect>
+    <expect object="cards.13.4" sprite="back" />
+    <expect object="dealerpoints"><reads>dealer 9</reads></expect>
+  </test>
+
+  <test name="aceone" from="points">
+    <says>and 1 after that</says>
+    <tap button="w" />
+    <expect object="cards.9.2" holder="player" />
+    <expect object="player" variable="worth"><equal>16</equal></expect>
+    <expect object="yourpoints"><reads>you 16</reads></expect>
+  </test>
+
+  <test name="dealer" from="playing">
+    <says>the dealer draws to 17, and the nearer to 21 wins</says>
+    <send object="cards.4.2" into="stock" /> <send object="cards.3.2" into="stock" /> <send object="cards.5.4" into="stock" />
+        <send object="cards.9.3" into="stock" /> <send object="cards.6.1" into="stock" /> <send object="cards.10.2" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="playing"><within>0.5</within></expect>
+    <tap button="s" />
+    <expect object="table" sprite="done"><within>5</within></expect>
+    <expect object="dealer" variable="held"><equal>4</equal></expect>
+    <expect object="dealer" variable="worth"><equal>18</equal></expect>
+    <expect object="result" sprite="win" />
+    <expect object="table" variable="bank"><equal>210</equal></expect>
+    <expect object="dealer" variable="hidden"><equal>0</equal></expect>
+  </test>
+
+  <test name="next" from="dealer">
+    <says>space clears the table for the next hand</says>
+    <tap button="space" />
+    <expect object="player" variable="held"><equal>0</equal></expect>
+    <expect object="dealer" variable="held"><equal>0</equal></expect>
+    <expect object="stock" variable="held"><equal>52</equal></expect>
+    <expect object="table" sprite="betting" />
+    <expect object="result" sprite="none" />
+  </test>
+
+  <test name="push" from="playing">
+    <says>the same points give the bet back</says>
+    <send object="cards.8.2" into="stock" /> <send object="cards.5.4" into="stock" /> <send object="cards.9.3" into="stock" />
+        <send object="cards.6.1" into="stock" /> <send object="cards.10.2" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="playing"><within>0.5</within></expect>
+    <tap button="s" />
+    <expect object="table" sprite="done"><within>5</within></expect>
+    <expect object="result" sprite="push" />
+    <expect object="table" variable="bank"><equal>200</equal></expect>
+  </test>
+
+  <test name="lose" from="playing">
+    <says>fewer lose it</says>
+    <send object="cards.8.2" into="stock" /> <send object="cards.5.4" into="stock" /> <send object="cards.8.3" into="stock" />
+        <send object="cards.6.1" into="stock" /> <send object="cards.10.2" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="playing"><within>0.5</within></expect>
+    <tap button="s" />
+    <expect object="table" sprite="done"><within>5</within></expect>
+    <expect object="result" sprite="lose" />
+    <expect object="table" variable="bank"><equal>190</equal></expect>
+  </test>
+
+  <test name="dealerbust" from="playing">
+    <says>a dealer over 21 loses</says>
+    <send object="cards.8.2" into="stock" /> <send object="cards.13.4" into="stock" /> <send object="cards.2.3" into="stock" />
+        <send object="cards.6.1" into="stock" /> <send object="cards.10.2" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="playing"><within>0.5</within></expect>
+    <tap button="s" />
+    <expect object="table" sprite="done"><within>5</within></expect>
+    <expect object="result" sprite="dealerbust" />
+    <expect object="table" variable="bank"><equal>210</equal></expect>
+  </test>
+
+  <test name="bust" from="playing">
+    <says>over 21 you lose, and the hidden card is shown</says>
+    <send object="cards.13.3" into="stock" /> <send object="cards.5.4" into="stock" /> <send object="cards.9.3" into="stock" />
+        <send object="cards.6.1" into="stock" /> <send object="cards.10.2" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="playing"><within>0.5</within></expect>
+    <tap button="w" />
+    <expect object="table" sprite="done"><within>5</within></expect>
+    <expect object="player" variable="worth"><equal>29</equal></expect>
+    <expect object="result" sprite="bust" />
+    <expect object="table" variable="bank"><equal>190</equal></expect>
+    <expect object="dealer" variable="hidden"><equal>0</equal></expect>
+    <expect object="cards.5.4" sprite="face" />
+  </test>
+
+  <test name="blackjack" from="playing">
+    <says>an ace and a ten pay three to two</says>
+    <send object="cards.5.4" into="stock" /> <send object="cards.13.3" into="stock" /> <send object="cards.6.1" into="stock" />
+        <send object="cards.1.2" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="done"><within>5</within></expect>
+    <expect object="result" sprite="blackjack" />
+    <expect object="table" variable="bank"><equal>215</equal></expect>
+  </test>
+
+  <!-- doubling -->
+
+  <test name="doubles" from="playing">
+    <says>d doubles the bet, takes one card and stands</says>
+    <send object="cards.13.3" into="stock" /> <send object="cards.8.4" into="stock" /> <send object="cards.5.3" into="stock" />
+        <send object="cards.10.1" into="stock" /> <send object="cards.6.2" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="playing"><within>0.5</within></expect>
+    <tap button="d" />
+    <expect object="table" sprite="done"><within>5</within></expect>
+    <expect object="player" variable="held"><equal>3</equal></expect>
+    <expect object="table" variable="stake"><equal>20</equal></expect>
+    <expect object="result" sprite="win" />
+    <expect object="table" variable="bank"><equal>220</equal></expect>
+  </test>
+
+  <test name="nodouble" from="playing">
+    <says>not with three cards</says>
+    <send object="cards.4.3" into="stock" /> <send object="cards.8.4" into="stock" /> <send object="cards.3.3" into="stock" />
+        <send object="cards.10.1" into="stock" /> <send object="cards.2.2" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="playing"><within>0.5</within></expect>
+    <tap button="w" />
+    <tap button="d" />
+    <expect object="player" variable="held"><equal>3</equal></expect>
+    <expect object="table" variable="stake"><equal>10</equal></expect>
+    <expect object="table" sprite="playing" />
+  </test>
+
+  <!-- splitting -->
+
+  <test name="splits" from="playing">
+    <says>a pair splits into two hands, each with a bet of its own</says>
+    <send object="cards.13.1" into="stock" /> <send object="cards.10.2" into="stock" /> <send object="cards.3.3" into="stock" />
+        <send object="cards.7.4" into="stock" /> <send object="cards.8.3" into="stock" /> <send object="cards.10.1" into="stock" />
+        <send object="cards.8.2" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="playing"><within>0.5</within></expect>
+    <tap button="a" />
+    <expect object="table" variable="stake2"><equal>10</equal></expect>
+    <expect object="table" variable="bank"><equal>180</equal></expect>
+    <expect object="player" variable="held"><equal>2</equal></expect>
+    <expect object="split" variable="held"><equal>2</equal></expect>
+    <expect object="player" variable="worth"><equal>11</equal></expect>
+    <expect object="split" variable="worth"><equal>18</equal></expect>
+  </test>
+
+  <test name="both" from="splits">
+    <says>both are played, and both may win</says>
+    <tap button="w" />
+    <expect object="table" sprite="playing2"><within>0.5</within></expect>
+    <tap button="s" />
+    <expect object="table" sprite="done"><within>5</within></expect>
+    <expect object="result" sprite="win" />
+    <expect object="result2" sprite="win" />
+    <expect object="table" variable="bank"><equal>220</equal></expect>
+  </test>
+
+  <test name="nosplit" from="playing">
+    <says>cards that are no pair do not split</says>
+    <send object="cards.7.4" into="stock" /> <send object="cards.9.3" into="stock" /> <send object="cards.10.1" into="stock" />
+        <send object="cards.8.2" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="playing"><within>0.5</within></expect>
+    <tap button="a" />
+    <expect object="table" variable="stake2"><equal>0</equal></expect>
+    <expect object="split" variable="held"><equal>0</equal></expect>
+    <expect object="player" variable="held"><equal>2</equal></expect>
+  </test>
+
+  <test name="aces" from="playing">
+    <says>split aces take one card each</says>
+    <send object="cards.5.2" into="stock" /> <send object="cards.13.3" into="stock" /> <send object="cards.9.4" into="stock" />
+        <send object="cards.1.3" into="stock" /> <send object="cards.10.1" into="stock" /> <send object="cards.1.2" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="playing"><within>0.5</within></expect>
+    <tap button="a" />
+    <expect object="table" sprite="done"><within>5</within></expect>
+    <expect object="player" variable="held"><equal>2</equal></expect>
+    <expect object="split" variable="held"><equal>2</equal></expect>
+    <expect object="result" sprite="win" />
+    <expect object="result2" sprite="lose" />
+    <expect object="table" variable="bank"><equal>200</equal></expect>
+  </test>
+
+  <test name="tens" from="playing">
+    <says>any two tens split</says>
+    <send object="cards.9.4" into="stock" /> <send object="cards.12.3" into="stock" /> <send object="cards.10.1" into="stock" />
+        <send object="cards.13.2" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="playing"><within>0.5</within></expect>
+    <tap button="a" />
+    <expect object="table" variable="stake2"><equal>10</equal></expect>
+  </test>
+
+  <!-- the dealer's ace -->
+
+  <test name="insures" from="playing">
+    <says>insurance pays two to one when the dealer has blackjack</says>
+    <send object="cards.13.4" into="stock" /> <send object="cards.8.3" into="stock" /> <send object="cards.1.1" into="stock" />
+        <send object="cards.9.2" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="insurance"><within>0.5</within></expect>
+    <tap button="w" />
+    <expect object="table" sprite="done"><within>5</within></expect>
+    <expect object="table" variable="insured"><equal>5</equal></expect>
+    <expect object="result" sprite="dealerjack" />
+    <expect object="table" variable="bank"><equal>200</equal></expect>
+  </test>
+
+  <test name="declines" from="playing">
+    <says>declined, with no blackjack there, play goes on</says>
+    <send object="cards.6.4" into="stock" /> <send object="cards.8.3" into="stock" /> <send object="cards.1.1" into="stock" />
+        <send object="cards.9.2" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="insurance"><within>0.5</within></expect>
+    <tap button="s" />
+    <expect object="table" sprite="playing"><within>0.5</within></expect>
+    <expect object="table" variable="insured"><equal>0</equal></expect>
+  </test>
+
+  <test name="peeks" from="playing">
+    <says>with a ten showing and an ace under it, the dealer looks, and you lose at once</says>
+    <send object="cards.1.4" into="stock" /> <send object="cards.8.3" into="stock" /> <send object="cards.13.1" into="stock" />
+        <send object="cards.9.2" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="done"><within>5</within></expect>
+    <expect object="player" variable="held"><equal>2</equal></expect>
+    <expect object="result" sprite="dealerjack" />
+    <expect object="table" variable="bank"><equal>190</equal></expect>
+  </test>
+
+  <!-- the bet -->
+
+  <test name="bets" from="playing">
+    <says>a and d change the bet by ten, from 10 to 100</says>
+    <tap button="a" />
+    <wait>0.02</wait>
+    <expect object="table" variable="bet"><equal>10</equal></expect>
+    <tap button="d" />
+    <expect object="table" variable="bet"><equal>20</equal></expect>
+    <tap button="d">14</tap>
+    <wait>0.02</wait>
+    <expect object="table" variable="bet"><equal>100</equal></expect>
+    <tap button="a" />
+    <expect object="table" variable="bet"><equal>90</equal></expect>
+  </test>
+
+  <test name="within" from="bets">
+    <says>but no more than your chips</says>
+    <set variable="table.bank">40</set>
+    <wait>0.1</wait>
+    <expect object="table" variable="bet"><equal>40</equal></expect>
+  </test>
+
+  <test name="broke" from="playing">
+    <says>fewer than ten chips is the end</says>
+    <set variable="table.bank">5</set>
+    <expect state="over"><within>0.2</within></expect>
+  </test>
+
+  <test name="newgame" from="broke">
+    <says>space starts again</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="table" variable="bank"><equal>200</equal></expect>
+  </test>
+
+</tests>

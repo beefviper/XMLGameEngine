@@ -1,0 +1,207 @@
+<!-- fourinarow.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Four in a Row should do. The board is drawn as in the game: r is red,
+  y is yellow. A test that starts with a <map> begins from that board.
+  The cursor begins over column 4; A and D take it a column at a time.
+-->
+<tests game="fourinarow" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <!-- dropping a disc -->
+
+  <test name="twoplayers">
+    <says>2 starts a game for two, red to move</says>
+    <expect state="title" />
+    <tap button="num2" />
+    <expect state="playing" />
+    <expect object="reds" sprite="moving" />
+  </test>
+
+  <test name="falls" from="twoplayers">
+    <says>a disc falls to the bottom, and the next onto it</says>
+    <tap button="space" />
+    <expect map="board">
+      <row>.......</row>
+      <row>.......</row>
+      <row>.......</row>
+      <row>.......</row>
+      <row>.......</row>
+      <row>...r...</row>
+    </expect>
+    <expect object="yellows" sprite="moving" />
+    <expect object="cursor" sprite="yellow" />
+    <tap button="space" />
+    <expect map="board">
+      <row>.......</row>
+      <row>.......</row>
+      <row>.......</row>
+      <row>.......</row>
+      <row>...y...</row>
+      <row>...r...</row>
+    </expect>
+    <expect object="reds" sprite="moving" />
+  </test>
+
+  <test name="full" from="twoplayers">
+    <says>a full column refuses a disc</says>
+    <tap button="a">3</tap> <tap button="space" />
+    <tap button="space" />
+    <tap button="space" />
+    <tap button="space" />
+    <tap button="space" />
+    <tap button="space" />
+    <tap button="space" />
+    <expect map="board">
+      <row>y......</row>
+      <row>r......</row>
+      <row>y......</row>
+      <row>r......</row>
+      <row>y......</row>
+      <row>r......</row>
+    </expect>
+    <expect object="reds" sprite="moving" />
+    <expect object="match" variable="made"><equal>6</equal></expect>
+  </test>
+
+  <!-- how it ends -->
+
+  <test name="across" from="twoplayers">
+    <says>four across wins</says>
+    <tap button="a">3</tap> <tap button="space" />
+    <tap button="space" />
+    <tap button="d" /> <tap button="space" />
+    <tap button="space" />
+    <tap button="d" /> <tap button="space" />
+    <tap button="space" />
+    <expect state="playing" />
+    <tap button="d" /> <tap button="space" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="red" />
+  </test>
+
+  <test name="newgame" from="across">
+    <says>space goes to the title, and the next game has an empty board</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num2" />
+    <expect state="playing" />
+    <expect map="board">
+      <row>.......</row>
+      <row>.......</row>
+      <row>.......</row>
+      <row>.......</row>
+      <row>.......</row>
+      <row>.......</row>
+    </expect>
+  </test>
+
+  <test name="slant" from="twoplayers">
+    <says>four on a slant wins</says>
+    <tap button="a">3</tap> <tap button="space" />
+    <tap button="d" /> <tap button="space" />
+    <tap button="space" />
+    <tap button="d" /> <tap button="space" />
+    <tap button="space" />
+    <tap button="d" /> <tap button="space" />
+    <tap button="a" /> <tap button="space" />
+    <tap button="d" /> <tap button="space" />
+    <tap button="d" /> <tap button="space" />
+    <tap button="a" /> <tap button="space" />
+    <expect state="playing" />
+    <tap button="space" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="red" />
+  </test>
+
+  <!-- the computer -->
+
+  <test name="computer">
+    <says>1 starts a game against the computer, which plays yellow</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="reds" variable="person"><equal>1</equal></expect>
+    <expect object="yellows" variable="person"><equal>0</equal></expect>
+  </test>
+
+  <test name="answers" from="computer">
+    <says>the computer drops a disc of its own</says>
+    <tap button="space" />
+    <expect object="yellows" sprite="moving" />
+    <expect object="cursor" sprite="yellow" />
+    <expect object="reds" sprite="moving"><within>10</within></expect>
+    <expect object="yellow" total="count"><equal>1</equal></expect>
+    <expect object="match" variable="made"><equal>2</equal></expect>
+  </test>
+
+  <test name="notyourturn" from="computer">
+    <says>your keys do not reach the cursor on the computer's turn</says>
+    <tap button="space" />
+    <expect object="yellows" sprite="moving" />
+    <remember name="before" object="cursor" />
+    <tap button="a" />
+    <expect object="cursor" variable="column"><equal>before.column</equal></expect>
+  </test>
+
+  <test name="blocks" from="computer">
+    <says>the computer blocks three</says>
+    <map name="board">
+      <row>.......</row>
+      <row>.......</row>
+      <row>.......</row>
+      <row>.......</row>
+      <row>yy.....</row>
+      <row>rr.....</row>
+    </map>
+    <tap button="a" /> <tap button="space" />
+    <expect object="reds" sprite="moving"><within>10</within></expect>
+    <expect map="board">
+      <row>.......</row>
+      <row>.......</row>
+      <row>.......</row>
+      <row>.......</row>
+      <row>yy.....</row>
+      <row>rrry...</row>
+    </expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="takesfour" from="computer">
+    <says>the computer makes four when it can</says>
+    <map name="board">
+      <row>.......</row>
+      <row>.......</row>
+      <row>.......</row>
+      <row>.......</row>
+      <row>......r</row>
+      <row>yyy..rr</row>
+    </map>
+    <tap button="d" /> <tap button="space" />
+    <expect state="over"><within>10</within></expect>
+    <expect object="winner" sprite="yellow" />
+    <expect map="board">
+      <row>.......</row>
+      <row>.......</row>
+      <row>.......</row>
+      <row>.......</row>
+      <row>......r</row>
+      <row>yyyyrrr</row>
+    </expect>
+  </test>
+
+  <test name="watch">
+    <says>0 leaves both sides to the computer, and your keys do nothing</says>
+    <tap button="num0" />
+    <expect state="playing" />
+    <remember name="before" object="cursor" />
+    <tap button="d" />
+    <expect object="cursor" variable="column"><equal>before.column</equal></expect>
+    <expect object="yellows" sprite="moving"><within>20</within></expect>
+    <expect object="reds" sprite="moving"><within>20</within></expect>
+    <expect object="yellows" sprite="moving"><within>20</within></expect>
+    <expect object="reds" sprite="moving"><within>20</within></expect>
+  </test>
+
+</tests>

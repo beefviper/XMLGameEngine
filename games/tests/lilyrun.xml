@@ -1,0 +1,345 @@
+<!-- lilyrun.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Lily Run should do.
+
+  The pond and the road are cells of 48, thirteen across: row 1 the nests, 2 to 6
+  the river, 7 the bank, 8 to 12 the road and 13 the path the duckling starts on.
+  It stands 4 and 8 inside its cell.
+-->
+<tests game="lilyrun" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: the duckling on the path, five nests, three lives</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect class="nests" total="count"><equal>5</equal></expect>
+    <expect class="logs" total="count"><equal>15</equal></expect>
+    <expect class="hazard" total="count"><equal>15</equal></expect>
+    <expect object="duckling" variable="lives"><equal>3</equal></expect>
+    <expect object="duckling" variable="score"><equal>0</equal></expect>
+    <expect object="duckling" variable="x"><equal>292</equal></expect> <expect object="duckling" variable="y"><equal>632</equal></expect>
+    <expect object="duckling"><shown /></expect>
+    <expect object="carrow9.1.1"><shown /></expect>
+    <expect object="lives"><shown /></expect>
+  </test>
+
+  <!-- hopping -->
+
+  <test name="hops" from="playing">
+    <says>a hop is one cell, once</says>
+    <tap button="w" /> <wait>0.02</wait>
+    <expect object="duckling" variable="x"><equal>292</equal></expect> <expect object="duckling" variable="y"><equal>584</equal></expect>
+    <wait>0.17</wait>
+    <expect object="duckling" variable="y"><equal>584</equal></expect>
+    <tap button="d" /> <wait>0.02</wait>
+    <expect object="duckling" variable="x"><equal>340</equal></expect>
+    <expect object="duckling" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="held" from="playing">
+    <says>a key held hops once, and again only when pressed again</says>
+    <press button="up" />
+    <wait>0.02</wait>
+    <expect object="duckling" variable="y"><equal>584</equal></expect>
+    <wait>0.5</wait>
+    <expect object="duckling" variable="y"><equal>584</equal></expect>
+    <tap button="pause" />
+    <expect state="paused" />
+    <tap button="pause" />
+    <expect state="playing" />
+    <wait>0.08</wait>
+    <expect object="duckling" variable="y"><equal>584</equal></expect>
+    <release button="up" />
+    <wait>0.02</wait>
+    <press button="up" />
+    <wait>0.02</wait>
+    <expect object="duckling" variable="y"><equal>536</equal></expect>
+    <release button="up" />
+  </test>
+
+  <test name="edges" from="playing">
+    <says>a hop that would leave the window is refused, and costs nothing</says>
+    <set variable="duckling.x">4</set> <set variable="duckling.y">632</set>
+    <tap button="a" /> <wait>0.02</wait>
+    <expect object="duckling" variable="x"><equal>4</equal></expect>
+    <set variable="duckling.x">580</set> <set variable="duckling.y">632</set>
+    <tap button="d" /> <wait>0.02</wait>
+    <expect object="duckling" variable="x"><equal>580</equal></expect>
+    <set variable="duckling.x">292</set> <set variable="duckling.y">632</set>
+    <tap button="s" /> <wait>0.02</wait>
+    <expect object="duckling" variable="y"><equal>632</equal></expect>
+    <expect object="duckling" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <!-- the road -->
+
+  <test name="hit" from="playing">
+    <says>a car takes a life, and the next duckling is at the start</says>
+    <set variable="duckling.x">carrow12.1.1.x</set> <set variable="duckling.y">carrow12.1.1.y</set>
+    <wait>0.02</wait>
+    <expect sound="squash" />
+    <expect object="duckling"><hidden /></expect>
+    <expect object="duckling" variable="lives"><equal>3</equal></expect>
+    <expect object="duckling" variable="lives"><equal>2</equal><within>1.9</within></expect>
+    <expect object="duckling" variable="x"><equal>292</equal></expect> <expect object="duckling" variable="y"><equal>632</equal></expect>
+    <expect object="lives"><reads>LIVES 2</reads></expect>
+  </test>
+
+  <test name="grazed" from="playing">
+    <says>one that only grazes the tips of its feet misses</says>
+    <set variable="duckling.x">carrow12.1.1.x</set> <set variable="duckling.y"><subtract><value>carrow12.1.1.y</value><value><subtract><value>duckling.height</value><value>3</value></subtract></value></subtract></set>
+    <wait>0.17</wait>
+    <expect state="playing" />
+    <expect object="duckling"><shown /></expect>
+  </test>
+
+  <test name="safe" from="playing">
+    <says>on the path and on the bank it is safe</says>
+    <expect object="duckling" variable="lives"><equal>3</equal><for>15</for></expect>
+    <set variable="duckling.x">292</set> <set variable="duckling.y">344</set>
+    <expect object="duckling" variable="lives"><equal>3</equal><for>15</for></expect>
+    <expect object="duckling" variable="x"><equal>292</equal></expect>
+  </test>
+
+  <!-- the river -->
+
+  <test name="drowns" from="playing">
+    <says>a hop into the river with no log there costs a life</says>
+    <set variable="duckling.x">190</set> <set variable="duckling.y">344</set>
+    <tap button="w" />
+    <expect sound="splash"><within>0.1</within></expect>
+    <expect object="duckling"><hidden /></expect>
+    <expect object="duckling" variable="lives"><equal>3</equal></expect>
+    <expect object="duckling" variable="lives"><equal>2</equal><within>1.9</within></expect>
+    <expect object="duckling" variable="x"><equal>292</equal></expect> <expect object="duckling" variable="y"><equal>632</equal></expect>
+  </test>
+
+  <test name="rides" from="playing">
+    <says>one onto a log is safe, and the duckling rides it</says>
+    <set variable="duckling.x"><add><value>logrow5.1.1.x</value><value>40</value></add></set> <set variable="duckling.y">296</set>
+    <tap button="w" /> <wait>0.02</wait>
+    <remember name="along"><subtract><value>duckling.x</value><value>logrow5.1.1.x</value></subtract></remember>
+    <wait>1</wait>
+    <expect object="duckling" variable="x"><equal><add><value>logrow5.1.1.x</value><value>along</value></add></equal></expect>
+    <expect object="duckling" variable="x"><above>90</above></expect>
+    <expect object="duckling" variable="y"><equal>248</equal></expect>
+    <expect object="duckling" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="ridesoff" from="playing">
+    <says>but riding off the side costs a life</says>
+    <set variable="logrow5.3.1.x">480</set>
+    <set variable="duckling.x">560</set> <set variable="duckling.y">296</set>
+    <tap button="w" /> <wait>0.02</wait>
+    <expect object="duckling"><shown /></expect>
+    <expect object="duckling"><hidden /><within>1</within></expect>
+    <expect object="duckling" variable="lives"><equal>3</equal></expect>
+    <expect object="duckling" variable="lives"><equal>2</equal><within>1.9</within></expect>
+    <expect object="duckling" variable="x"><equal>292</equal></expect> <expect object="duckling" variable="y"><equal>632</equal></expect>
+  </test>
+
+  <test name="sinks" from="playing">
+    <says>a lily pad that sinks takes the duckling with it</says>
+    <set variable="lilyrow3.1.1.velocity.x">0</set>
+    <set variable="lilyrow3.1.1.x">200</set>
+    <set variable="duckling.x">220</set> <set variable="duckling.y">152</set>
+    <expect object="duckling" variable="lives"><equal>3</equal><for>3.3</for></expect>
+    <expect object="lilyrow3.1.1" sprite="under"><within>0.4</within></expect>
+    <expect object="duckling"><hidden /><within>0.1</within></expect>
+    <expect object="duckling" variable="lives"><equal>3</equal></expect>
+    <expect object="duckling" variable="lives"><equal>2</equal><within>1.9</within></expect>
+    <expect object="duckling" variable="x"><equal>292</equal></expect> <expect object="duckling" variable="y"><equal>632</equal></expect>
+  </test>
+
+  <!-- the nests -->
+
+  <test name="home" from="playing">
+    <says>a nest is 50, and ten for every second left, and the next duckling is off</says>
+    <set variable="duckling.x">100</set> <set variable="duckling.y">104</set> <tap button="w" /> <wait>0.02</wait>
+    <expect object="duckling" variable="homes"><equal>1</equal></expect>
+    <expect object="duckling" variable="score"><equal>450</equal></expect>
+    <expect object="duckling" variable="lives"><equal>3</equal></expect>
+    <expect object="nests.1.1" sprite="home" />
+    <expect object="duckling" variable="x"><equal>292</equal></expect> <expect object="duckling" variable="y"><equal>632</equal></expect>
+  </test>
+
+  <test name="taken" from="home">
+    <says>a nest with a duckling in it costs a life</says>
+    <set variable="duckling.x">100</set> <set variable="duckling.y">104</set> <tap button="w" /> <wait>0.02</wait>
+    <expect object="duckling" variable="homes"><equal>1</equal></expect>
+    <expect object="duckling" variable="lives"><equal>3</equal></expect>
+    <expect object="duckling" variable="lives"><equal>2</equal><within>1.9</within></expect>
+    <expect object="duckling" variable="x"><equal>292</equal></expect> <expect object="duckling" variable="y"><equal>632</equal></expect>
+  </test>
+
+  <test name="reeds" from="playing">
+    <says>and so do the reeds between them</says>
+    <set variable="duckling.x">148</set> <set variable="duckling.y">104</set>
+    <tap button="w" /> <wait>0.02</wait>
+    <expect object="duckling" variable="lives"><equal>3</equal></expect>
+    <expect object="duckling" variable="lives"><equal>2</equal><within>1.9</within></expect>
+    <expect object="duckling" variable="x"><equal>292</equal></expect> <expect object="duckling" variable="y"><equal>632</equal></expect>
+  </test>
+
+  <test name="won" from="playing">
+    <says>all five nests win</says>
+    <expect state="playing" />
+    <set variable="duckling.x">100</set> <set variable="duckling.y">104</set> <tap button="w" /> <wait>0.02</wait>
+    <set variable="duckling.x">196</set> <set variable="duckling.y">104</set> <tap button="w" /> <wait>0.02</wait>
+    <set variable="duckling.x">292</set> <set variable="duckling.y">104</set> <tap button="w" /> <wait>0.02</wait>
+    <set variable="duckling.x">388</set> <set variable="duckling.y">104</set> <tap button="w" /> <wait>0.02</wait>
+    <set variable="duckling.x">484</set> <set variable="duckling.y">104</set> <tap button="w" /> <wait>0.02</wait>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="duckling" variable="homes"><equal>5</equal></expect>
+    <expect object="over.message" sprite="won" />
+    <expect object="nests.5.1"><shown /></expect>
+    <expect object="over.continue"><shown /></expect>
+  </test>
+
+  <test name="lost" from="playing">
+    <says>the third life lost is the end</says>
+    <set variable="duckling.x">148</set> <set variable="duckling.y">104</set> <tap button="w" /> <wait>0.02</wait> <expect object="duckling" variable="lives"><equal>2</equal><within>1.9</within></expect>
+    <set variable="duckling.x">148</set> <set variable="duckling.y">104</set> <tap button="w" /> <wait>0.02</wait> <expect object="duckling" variable="lives"><equal>1</equal><within>1.9</within></expect>
+    <set variable="duckling.x">148</set> <set variable="duckling.y">104</set> <tap button="w" /> <wait>0.02</wait> <expect object="duckling" variable="lives"><equal>0</equal><within>1.9</within></expect>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message" sprite="lost" />
+    <expect object="nests.1.1"><shown /></expect>
+    <expect object="over.continue"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="lost">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="duckling" variable="lives"><equal>3</equal></expect>
+    <expect object="duckling" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <!-- the clock -->
+
+  <test name="clock" from="playing">
+    <says>each duckling has forty seconds</says>
+    <expect object="clock" variable="time"><equal>40</equal></expect>
+    <wait>2.1</wait>
+    <expect object="clock" variable="time"><equal>38</equal></expect>
+    <set variable="clock.time">1</set>
+    <expect object="duckling"><hidden /><within>1.1</within></expect>
+    <expect object="duckling" variable="lives"><equal>2</equal><within>1.9</within></expect>
+    <expect object="clock" variable="time"><atleast>39</atleast></expect>
+  </test>
+
+  <!-- going round -->
+
+  <test name="spacing" from="playing">
+    <says>what goes round keeps its spacing</says>
+    <remember name="gap0"><subtract><value>truckrow8.2.1.x</value><value>truckrow8.1.1.x</value></subtract></remember>
+    <remember name="gap1"><subtract><value>carrow9.2.1.x</value><value>carrow9.1.1.x</value></subtract></remember>
+    <remember name="gap2"><subtract><value>carrow10.2.1.x</value><value>carrow10.1.1.x</value></subtract></remember>
+    <remember name="gap3"><subtract><value>carrow11.2.1.x</value><value>carrow11.1.1.x</value></subtract></remember>
+    <remember name="gap4"><subtract><value>carrow12.2.1.x</value><value>carrow12.1.1.x</value></subtract></remember>
+    <remember name="gap5"><subtract><value>logrow2.2.1.x</value><value>logrow2.1.1.x</value></subtract></remember>
+    <remember name="gap6"><subtract><value>lilyrow3.2.1.x</value><value>lilyrow3.1.1.x</value></subtract></remember>
+    <remember name="gap7"><subtract><value>logrow4.2.1.x</value><value>logrow4.1.1.x</value></subtract></remember>
+    <remember name="gap8"><subtract><value>logrow5.2.1.x</value><value>logrow5.1.1.x</value></subtract></remember>
+    <remember name="gap9"><subtract><value>lilyrow6.2.1.x</value><value>lilyrow6.1.1.x</value></subtract></remember>
+    <wait>30</wait>
+    <condition object="truckrow8.2.1" variable="x"><above>truckrow8.1.1.x</above>
+      <expect object="truckrow8.2.1" variable="x"><atleast><subtract><value><add><value>truckrow8.1.1.x</value><value>gap0</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="truckrow8.2.1" variable="x"><atmost><add><value><add><value>truckrow8.1.1.x</value><value>gap0</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="truckrow8.2.1" variable="x"><atleast><subtract><value><subtract><value><add><value>truckrow8.1.1.x</value><value>gap0</value></add></value><value><add><value>624</value><value>truckrow8.1.1.width</value></add></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="truckrow8.2.1" variable="x"><atmost><add><value><subtract><value><add><value>truckrow8.1.1.x</value><value>gap0</value></add></value><value><add><value>624</value><value>truckrow8.1.1.width</value></add></value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="carrow9.2.1" variable="x"><above>carrow9.1.1.x</above>
+      <expect object="carrow9.2.1" variable="x"><atleast><subtract><value><add><value>carrow9.1.1.x</value><value>gap1</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="carrow9.2.1" variable="x"><atmost><add><value><add><value>carrow9.1.1.x</value><value>gap1</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="carrow9.2.1" variable="x"><atleast><subtract><value><subtract><value><add><value>carrow9.1.1.x</value><value>gap1</value></add></value><value><add><value>624</value><value>carrow9.1.1.width</value></add></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="carrow9.2.1" variable="x"><atmost><add><value><subtract><value><add><value>carrow9.1.1.x</value><value>gap1</value></add></value><value><add><value>624</value><value>carrow9.1.1.width</value></add></value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="carrow10.2.1" variable="x"><above>carrow10.1.1.x</above>
+      <expect object="carrow10.2.1" variable="x"><atleast><subtract><value><add><value>carrow10.1.1.x</value><value>gap2</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="carrow10.2.1" variable="x"><atmost><add><value><add><value>carrow10.1.1.x</value><value>gap2</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="carrow10.2.1" variable="x"><atleast><subtract><value><subtract><value><add><value>carrow10.1.1.x</value><value>gap2</value></add></value><value><add><value>624</value><value>carrow10.1.1.width</value></add></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="carrow10.2.1" variable="x"><atmost><add><value><subtract><value><add><value>carrow10.1.1.x</value><value>gap2</value></add></value><value><add><value>624</value><value>carrow10.1.1.width</value></add></value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="carrow11.2.1" variable="x"><above>carrow11.1.1.x</above>
+      <expect object="carrow11.2.1" variable="x"><atleast><subtract><value><add><value>carrow11.1.1.x</value><value>gap3</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="carrow11.2.1" variable="x"><atmost><add><value><add><value>carrow11.1.1.x</value><value>gap3</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="carrow11.2.1" variable="x"><atleast><subtract><value><subtract><value><add><value>carrow11.1.1.x</value><value>gap3</value></add></value><value><add><value>624</value><value>carrow11.1.1.width</value></add></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="carrow11.2.1" variable="x"><atmost><add><value><subtract><value><add><value>carrow11.1.1.x</value><value>gap3</value></add></value><value><add><value>624</value><value>carrow11.1.1.width</value></add></value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="carrow12.2.1" variable="x"><above>carrow12.1.1.x</above>
+      <expect object="carrow12.2.1" variable="x"><atleast><subtract><value><add><value>carrow12.1.1.x</value><value>gap4</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="carrow12.2.1" variable="x"><atmost><add><value><add><value>carrow12.1.1.x</value><value>gap4</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="carrow12.2.1" variable="x"><atleast><subtract><value><subtract><value><add><value>carrow12.1.1.x</value><value>gap4</value></add></value><value><add><value>624</value><value>carrow12.1.1.width</value></add></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="carrow12.2.1" variable="x"><atmost><add><value><subtract><value><add><value>carrow12.1.1.x</value><value>gap4</value></add></value><value><add><value>624</value><value>carrow12.1.1.width</value></add></value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="logrow2.2.1" variable="x"><above>logrow2.1.1.x</above>
+      <expect object="logrow2.2.1" variable="x"><atleast><subtract><value><add><value>logrow2.1.1.x</value><value>gap5</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="logrow2.2.1" variable="x"><atmost><add><value><add><value>logrow2.1.1.x</value><value>gap5</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="logrow2.2.1" variable="x"><atleast><subtract><value><subtract><value><add><value>logrow2.1.1.x</value><value>gap5</value></add></value><value><add><value>624</value><value>logrow2.1.1.width</value></add></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="logrow2.2.1" variable="x"><atmost><add><value><subtract><value><add><value>logrow2.1.1.x</value><value>gap5</value></add></value><value><add><value>624</value><value>logrow2.1.1.width</value></add></value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="lilyrow3.2.1" variable="x"><above>lilyrow3.1.1.x</above>
+      <expect object="lilyrow3.2.1" variable="x"><atleast><subtract><value><add><value>lilyrow3.1.1.x</value><value>gap6</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="lilyrow3.2.1" variable="x"><atmost><add><value><add><value>lilyrow3.1.1.x</value><value>gap6</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="lilyrow3.2.1" variable="x"><atleast><subtract><value><subtract><value><add><value>lilyrow3.1.1.x</value><value>gap6</value></add></value><value><add><value>624</value><value>lilyrow3.1.1.width</value></add></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="lilyrow3.2.1" variable="x"><atmost><add><value><subtract><value><add><value>lilyrow3.1.1.x</value><value>gap6</value></add></value><value><add><value>624</value><value>lilyrow3.1.1.width</value></add></value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="logrow4.2.1" variable="x"><above>logrow4.1.1.x</above>
+      <expect object="logrow4.2.1" variable="x"><atleast><subtract><value><add><value>logrow4.1.1.x</value><value>gap7</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="logrow4.2.1" variable="x"><atmost><add><value><add><value>logrow4.1.1.x</value><value>gap7</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="logrow4.2.1" variable="x"><atleast><subtract><value><subtract><value><add><value>logrow4.1.1.x</value><value>gap7</value></add></value><value><add><value>624</value><value>logrow4.1.1.width</value></add></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="logrow4.2.1" variable="x"><atmost><add><value><subtract><value><add><value>logrow4.1.1.x</value><value>gap7</value></add></value><value><add><value>624</value><value>logrow4.1.1.width</value></add></value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="logrow5.2.1" variable="x"><above>logrow5.1.1.x</above>
+      <expect object="logrow5.2.1" variable="x"><atleast><subtract><value><add><value>logrow5.1.1.x</value><value>gap8</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="logrow5.2.1" variable="x"><atmost><add><value><add><value>logrow5.1.1.x</value><value>gap8</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="logrow5.2.1" variable="x"><atleast><subtract><value><subtract><value><add><value>logrow5.1.1.x</value><value>gap8</value></add></value><value><add><value>624</value><value>logrow5.1.1.width</value></add></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="logrow5.2.1" variable="x"><atmost><add><value><subtract><value><add><value>logrow5.1.1.x</value><value>gap8</value></add></value><value><add><value>624</value><value>logrow5.1.1.width</value></add></value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="lilyrow6.2.1" variable="x"><above>lilyrow6.1.1.x</above>
+      <expect object="lilyrow6.2.1" variable="x"><atleast><subtract><value><add><value>lilyrow6.1.1.x</value><value>gap9</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="lilyrow6.2.1" variable="x"><atmost><add><value><add><value>lilyrow6.1.1.x</value><value>gap9</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="lilyrow6.2.1" variable="x"><atleast><subtract><value><subtract><value><add><value>lilyrow6.1.1.x</value><value>gap9</value></add></value><value><add><value>624</value><value>lilyrow6.1.1.width</value></add></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="lilyrow6.2.1" variable="x"><atmost><add><value><subtract><value><add><value>lilyrow6.1.1.x</value><value>gap9</value></add></value><value><add><value>624</value><value>lilyrow6.1.1.width</value></add></value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+  </test>
+
+  <test name="wraps" from="playing">
+    <says>and goes round only once it is right off the screen</says>
+    <set variable="carrow9.1.1.x">604</set>
+    <wait>0.02</wait>
+    <expect object="carrow9.1.1" variable="x"><atleast>604</atleast></expect>
+    <set variable="carrow9.1.1.x">625</set>
+    <wait>0.02</wait>
+    <expect object="carrow9.1.1" variable="x"><below>0</below></expect>
+    <set variable="carrow10.1.1.x">-42</set>
+    <wait>0.02</wait>
+    <expect object="carrow10.1.1" variable="x"><above>600</above></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still, and lets it go on</says>
+    <expect object="duckling"><shown /></expect>
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <expect object="carrow9.1.1"><shown /></expect>
+    <remember name="then" object="carrow9.1.1" />
+    <wait>0.5</wait>
+    <expect object="carrow9.1.1" variable="x"><equal>then.x</equal></expect>
+    <expect object="carrow9.1.1" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

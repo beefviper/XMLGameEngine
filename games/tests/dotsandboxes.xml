@@ -1,0 +1,379 @@
+<!-- dotsandboxes.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Dots and Boxes should do.
+
+  The grid is drawn as in the game: o a dot, h and v the places for a line
+  across and down, b a box. A line drawn is r across and R down for red, c and
+  C for blue; a box claimed is 1 for red and 2 for blue. A test that starts
+  with a <map> begins from that grid. The places left are added up by their
+  row where which of them was drawn matters.
+-->
+<tests game="dotsandboxes" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="twoplayers">
+    <says>2 starts a game for two, red to move</says>
+    <expect state="title" />
+    <tap button="num2" />
+    <expect state="playing" />
+    <expect object="reds" sprite="moving" />
+    <expect object="score" variable="open"><equal>25</equal></expect>
+  </test>
+
+  <test name="lines" from="twoplayers">
+    <says>a line goes on its place, across or down, and the turn passes</says>
+    <tap button="space" />
+    <expect map="grid">
+      <row>orohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+    </expect>
+    <expect object="blues" sprite="moving" />
+    <tap button="s" /> <tap button="space" />
+    <expect map="grid">
+      <row>orohohohoho</row>
+      <row>Cbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+    </expect>
+    <expect object="reds" sprite="moving" />
+  </test>
+
+  <test name="cursor" from="twoplayers">
+    <says>the cursor steps over places for a line only, keeping near its column</says>
+    <tap button="d" /> <expect object="cursor" variable="column"><equal>4</equal></expect> <expect object="cursor" variable="row"><equal>1</equal></expect>
+    <tap button="s" /> <expect object="cursor" variable="row"><equal>2</equal></expect> <expect object="cursor" variable="column"><equal>3</equal></expect>
+    <tap button="s" /> <expect object="cursor" variable="row"><equal>3</equal></expect> <expect object="cursor" variable="column"><equal>4</equal></expect>
+    <tap button="a" /> <expect object="cursor" variable="column"><equal>2</equal></expect>
+  </test>
+
+  <test name="stepsover">
+    <says>a line drawn is stepped over; with nothing left that way it stays</says>
+    <map name="grid">
+      <row>ohorohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohocohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+    </map>
+    <tap button="num2" />
+    <tap button="d" /> <expect object="cursor" variable="column"><equal>6</equal></expect>
+    <tap button="a" /> <expect object="cursor" variable="column"><equal>2</equal></expect>
+    <tap button="a" /> <expect object="cursor" variable="column"><equal>2</equal></expect>
+  </test>
+
+  <!-- boxes -->
+
+  <test name="closes">
+    <says>closing a box claims it and keeps the turn, until a line closes none</says>
+    <map name="grid">
+      <row>orohohohoco</row>
+      <row>CbRbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+    </map>
+    <tap button="num2" />
+    <tap button="s">2</tap> <tap button="a" /> <tap button="space" />
+    <expect map="grid">
+      <row>orohohohoco</row>
+      <row>C1Rbvbvbvbv</row>
+      <row>orohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+    </expect>
+    <expect object="score" variable="red"><equal>1</equal></expect>
+    <expect object="score" variable="open"><equal>24</equal></expect>
+    <expect object="reds" sprite="moving" />
+    <tap button="w" /> <tap button="d" /> <tap button="w" /> <tap button="space" />
+    <expect object="blues" sprite="moving" />
+  </test>
+
+  <test name="two">
+    <says>one line can close two boxes</says>
+    <map name="grid">
+      <row>orocohohoho</row>
+      <row>RbvbCbvbvbv</row>
+      <row>orocohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+    </map>
+    <tap button="num2" />
+    <tap button="s" /> <tap button="space" />
+    <expect map="grid">
+      <row>orocohohoho</row>
+      <row>R1R1Cbvbvbv</row>
+      <row>orocohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+    </expect>
+    <expect object="score" variable="red"><equal>2</equal></expect>
+    <expect object="reds" sprite="moving" />
+  </test>
+
+  <test name="over">
+    <says>every box claimed ends the game, and more boxes wins</says>
+    <map name="grid">
+      <row>ohororororo</row>
+      <row>RbR1R1R1R1R</row>
+      <row>orororororo</row>
+      <row>R1R1R1R1R1R</row>
+      <row>orororororo</row>
+      <row>R1R1R1R1R1R</row>
+      <row>orororororo</row>
+      <row>R1R1R1R1R1R</row>
+      <row>orororororo</row>
+      <row>R1R1R1R1R1R</row>
+      <row>orororororo</row>
+    </map>
+    <tap button="num2" />
+    <tap button="space" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="score" variable="red"><equal>25</equal></expect>
+    <expect object="score" variable="open"><equal>0</equal></expect>
+    <expect object="winner" sprite="red" />
+  </test>
+
+  <test name="newgame" from="over">
+    <says>space goes to the title, and the next game has its grid again</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num2" />
+    <expect state="playing" />
+    <expect object="hslots"><shown /></expect>
+  </test>
+
+  <!-- the computer -->
+
+  <test name="computer">
+    <says>1 starts a game against the computer, which plays blue</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="reds" variable="person"><equal>1</equal></expect>
+    <expect object="blues" variable="person"><equal>0</equal></expect>
+  </test>
+
+  <test name="answers" from="computer">
+    <says>it draws one line, and it is red's turn again</says>
+    <tap button="space" />
+    <expect map="grid">
+      <row>orohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+    </expect>
+    <expect object="blues" sprite="thinking"><within>0.1</within></expect>
+    <remember name="before" object="cursor" />
+    <tap button="d" /> <tap button="s" />
+    <expect object="cursor" variable="column"><equal>before.column</equal></expect> <expect object="cursor" variable="row"><equal>before.row</equal></expect>
+    <expect object="reds" sprite="moving"><within>20</within></expect>
+    <expect class="blueline" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="takes">
+    <says>it takes a box it is given, and goes again</says>
+    <map name="grid">
+      <row>orohohohoho</row>
+      <row>CbRbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoco</row>
+    </map>
+    <tap button="num1" />
+    <tap button="d">4</tap> <tap button="space" />
+    <expect object="blues" sprite="thinking"><within>0.1</within></expect>
+    <expect object="reds" sprite="moving"><within>30</within></expect>
+    <expect object="score" variable="blue"><equal>1</equal></expect>
+    <expect class="blueline" total="count"><equal>4</equal></expect>
+  </test>
+
+  <test name="shortchain">
+    <says>made to give boxes away, it gives the shorter chain: the two in the corner, not the row of five</says>
+    <map name="grid">
+      <row>orororororo</row>
+      <row>vbvbvbvbvbv</row>
+      <row>orororororo</row>
+      <row>R1R1R1R1R1R</row>
+      <row>orororororo</row>
+      <row>R1R1R1R1R1R</row>
+      <row>orororororo</row>
+      <row>vbR1R1R1R1R</row>
+      <row>ohororororo</row>
+      <row>RbR1R1R1R1R</row>
+      <row>ohororororo</row>
+    </map>
+    <tap button="num0" />
+    <expect object="vslots" variable="row" total="sum"><equal>20</equal></expect>
+    <expect object="reds" sprite="waiting"><within>20</within></expect>
+    <expect object="vslots" variable="row" total="sum"><unequal>18</unequal></expect>
+  </test>
+
+  <test name="manyready">
+    <says>many boxes ready at once are soon taken, every one</says>
+    <map name="grid">
+      <row>orororororo</row>
+      <row>RbvbRbvbRbv</row>
+      <row>orororororo</row>
+      <row>RbvbRbvbRbv</row>
+      <row>orororororo</row>
+      <row>RbvbRbvbRbv</row>
+      <row>orororororo</row>
+      <row>RbvbRbvbRbv</row>
+      <row>orororororo</row>
+      <row>RbvbRbvbRbv</row>
+      <row>orororororo</row>
+    </map>
+    <tap button="num0" />
+    <expect state="over"><within>100</within></expect>
+    <expect object="score" variable="red"><equal>25</equal></expect>
+  </test>
+
+  <test name="watch">
+    <says>0 leaves both sides to the computer, and your keys do nothing</says>
+    <tap button="num0" />
+    <expect state="playing" />
+    <remember name="before" object="cursor" />
+    <tap button="d" />
+    <expect object="cursor" variable="column"><equal>before.column</equal></expect>
+    <expect object="blues" sprite="thinking"><within>20</within></expect>
+    <expect object="reds" sprite="moving"><within>20</within></expect>
+  </test>
+
+  <test name="nothird">
+    <says>the computer does not draw a third side while there is a line that is none</says>
+    <map name="grid">
+      <row>ohororohoro</row>
+      <row>RbvbvbvbRbv</row>
+      <row>orororohoho</row>
+      <row>vbvbvbvbRbv</row>
+      <row>orororororo</row>
+      <row>vbvbvbRbvbR</row>
+      <row>ororohohoho</row>
+      <row>vbvbvbRbRbv</row>
+      <row>orohohohoro</row>
+      <row>vbvbRbvbvbv</row>
+      <row>orororororo</row>
+    </map>
+    <tap button="num1" />
+    <point><x>480</x><y>130</y></point>
+    <tap button="mouse.left" />
+    <expect object="reds" sprite="moving"><within>20</within></expect>
+    <expect map="grid">
+      <row>ohororororo</row>
+      <row>RbvbvbvbRbv</row>
+      <row>orororohoho</row>
+      <row>vbvbvbvbRbv</row>
+      <row>orororororo</row>
+      <row>vbvbvbRbvbR</row>
+      <row>ororohohoho</row>
+      <row>vbvbCbRbRbv</row>
+      <row>orohohohoro</row>
+      <row>vbvbRbvbvbv</row>
+      <row>orororororo</row>
+    </expect>
+  </test>
+
+  <test name="wholegame" from="computer">
+    <says>whatever you do, a game comes to an end with every box claimed</says>
+    <repeat>
+      <until state="over"><within>300</within></until>
+      <point><x><random><min>180</min><max>620</max></random></x><y><random><min>110</min><max>550</max></random></y></point>
+      <tap button="mouse.left" />
+    </repeat>
+    <expect object="score" variable="red"><equal><subtract><value>25</value><value>score.blue</value></subtract></equal></expect>
+  </test>
+
+  <!-- the mouse -->
+
+  <test name="mouse" from="twoplayers">
+    <says>the mouse picks the free place nearest it</says>
+    <point><x>320</x><y>215</y></point>
+    <wait>0.05</wait>
+    <expect object="cursor" variable="column"><equal>4</equal></expect> <expect object="cursor" variable="row"><equal>3</equal></expect>
+    <point><x>312</x><y>250</y></point>
+    <tap button="mouse.left" />
+    <expect map="grid">
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbRbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+      <row>vbvbvbvbvbv</row>
+      <row>ohohohohoho</row>
+    </expect>
+  </test>
+
+  <test name="mousetaken" from="mouse">
+    <says>a line drawn is no place: the mouse takes the nearest free one</says>
+    <point><x>280</x><y>250</y></point>
+    <wait>0.05</wait>
+    <tap button="mouse.left" />
+    <expect class="blueline" total="count"><equal>1</equal></expect>
+  </test>
+
+</tests>

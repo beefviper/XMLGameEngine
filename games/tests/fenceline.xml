@@ -1,0 +1,206 @@
+<!-- fenceline.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Fenceline should do.
+
+  The field is 479 pixels by 383, its top left at 16, 48. Most tests take the
+  sparks out and stand the wisp still where they want it.
+-->
+<tests game="fenceline" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game, the marker on the fence and nothing claimed</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="marker" variable="x"><equal>248</equal></expect> <expect object="marker" variable="y"><equal>423</equal></expect>
+    <expect object="field" variable="claimed"><equal>0</equal></expect>
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="quiet" from="playing">
+    <says>without the sparks, and the wisp stood still</says>
+    <die object="hunter" /> <die object="rover" />
+    <set variable="wisp.x">396</set> <set variable="wisp.y">148</set> <set variable="wisp.velocity.x">0</set> <set variable="wisp.velocity.y">0</set>
+    <expect object="hunter"><hidden /></expect>
+    <expect object="rover"><hidden /></expect>
+  </test>
+
+  <!-- drawing -->
+
+  <test name="along" from="quiet">
+    <says>along the fence the way held, stopping at a corner</says>
+    <press button="left" /> <wait>0.5</wait> <release button="left" />
+    <expect object="marker" variable="x"><atleast>186</atleast></expect> <expect object="marker" variable="x"><atmost>190</atmost></expect> <expect object="marker" variable="y"><equal>423</equal></expect>
+    <press button="left" /> <wait>2</wait> <release button="left" />
+    <expect object="marker" variable="x"><equal>8</equal></expect> <expect object="marker" variable="y"><equal>423</equal></expect>
+    <press button="up" /> <wait>0.5</wait> <release button="up" />
+    <expect object="marker" variable="y"><atleast>361</atleast></expect> <expect object="marker" variable="y"><atmost>365</atmost></expect>
+    <expect object="marker" variable="x"><equal>8</equal></expect>
+    <expect object="marker" variable="drawing"><equal>0</equal></expect>
+  </test>
+
+  <test name="draws" from="quiet">
+    <says>off the fence it draws, and straight back is refused</says>
+    <press button="up" /> <wait>1</wait> <release button="up" />
+    <expect object="marker" variable="x"><equal>248</equal></expect> <expect object="marker" variable="y"><atleast>301</atleast></expect> <expect object="marker" variable="y"><atmost>305</atmost></expect>
+    <expect object="marker" variable="drawing"><equal>1</equal></expect>
+    <remember name="here" object="marker" />
+    <press button="down" /> <wait>0.2</wait> <release button="down" />
+    <expect object="marker" variable="y"><equal>here.y</equal></expect>
+  </test>
+
+  <test name="claims" from="draws">
+    <says>closing the line claims the side without the wisp</says>
+    <press button="left" /> <wait>2.2</wait> <release button="left" />
+    <expect object="marker" variable="x"><equal>8</equal></expect> <expect object="marker" variable="y"><atleast>301</atleast></expect> <expect object="marker" variable="y"><atmost>305</atmost></expect>
+    <expect object="marker" variable="drawing"><equal>0</equal></expect>
+    <expect object="field" variable="claimed"><equal>15</equal></expect>
+    <expect object="status" variable="score"><equal>1500</equal></expect>
+  </test>
+
+  <test name="newfence" from="claims">
+    <says>the new fence is fence: along it, and down it to the bottom</says>
+    <press button="right" /> <wait>3.3</wait> <release button="right" />
+    <expect object="marker" variable="x"><equal>248</equal></expect> <expect object="marker" variable="y"><atleast>301</atleast></expect> <expect object="marker" variable="y"><atmost>305</atmost></expect>
+    <press button="down" /> <wait>1.3</wait> <release button="down" />
+    <expect object="marker" variable="x"><equal>248</equal></expect> <expect object="marker" variable="y"><equal>423</equal></expect>
+    <expect object="field" variable="claimed"><equal>15</equal></expect>
+  </test>
+
+  <test name="buried" from="claims">
+    <says>the lines round what is claimed are still ridden</says>
+    <press button="down" /> <wait>1.2</wait> <release button="down" />
+    <expect object="marker" variable="x"><equal>8</equal></expect> <expect object="marker" variable="y"><equal>423</equal></expect>
+    <press button="right" /> <wait>2.5</wait> <release button="right" />
+    <expect object="marker" variable="x"><atleast>306</atleast></expect> <expect object="marker" variable="x"><atmost>310</atmost></expect> <expect object="marker" variable="y"><equal>423</equal></expect>
+    <expect object="marker" variable="drawing"><equal>0</equal></expect>
+  </test>
+
+  <test name="fromclaimed" from="buried">
+    <says>a line can start from the edge of what is claimed</says>
+    <set variable="marker.x">248</set>
+    <press button="up" /> <wait>1.2</wait> <release button="up" />
+    <expect object="marker" variable="x"><equal>248</equal></expect> <expect object="marker" variable="y"><atleast>301</atleast></expect> <expect object="marker" variable="y"><atmost>305</atmost></expect>
+    <press button="left" /> <wait>1</wait> <release button="left" />
+    <expect object="marker" variable="x"><atleast>126</atleast></expect> <expect object="marker" variable="x"><atmost>130</atmost></expect> <expect object="marker" variable="y"><atleast>301</atleast></expect> <expect object="marker" variable="y"><atmost>305</atmost></expect>
+    <press button="up" /> <wait>0.4</wait> <release button="up" />
+    <expect object="marker" variable="drawing"><equal>1</equal></expect>
+    <expect object="marker" variable="y"><below>270</below></expect>
+  </test>
+
+  <test name="nocrossing" from="quiet">
+    <says>a line never crosses itself: it stops beside it, still drawing</says>
+    <press button="up" /> <wait>0.66667</wait> <release button="up" /> <press button="left" /> <wait>0.33333</wait> <release button="left" />
+    <press button="down" /> <wait>0.33333</wait> <release button="down" /> <press button="right" /> <wait>0.66667</wait> <release button="right" />
+    <expect object="marker" variable="x"><below>248</below></expect> <expect object="marker" variable="x"><atleast>245</atleast></expect>
+    <expect object="marker" variable="drawing"><equal>1</equal></expect>
+  </test>
+
+  <!-- what catches it -->
+
+  <test name="wisp" from="quiet">
+    <says>the wisp touching the line catches the marker</says>
+    <press button="up" /> <wait>1</wait> <release button="up" />
+    <set variable="wisp.x">316</set> <set variable="wisp.y">348</set> <set variable="wisp.velocity.x">-120</set> <set variable="wisp.velocity.y">0</set>
+    <expect state="caught"><within>1</within></expect>
+  </test>
+
+  <test name="lostone" from="wisp">
+    <says>caught, a marker is gone, and the next starts on the fence with no line</says>
+    <expect state="playing"><within>1.7</within></expect>
+    <expect object="status" variable="lives"><equal>2</equal></expect>
+    <expect object="marker" variable="drawing"><equal>0</equal></expect>
+    <expect object="marker" variable="x"><equal>248</equal></expect> <expect object="marker" variable="y"><equal>423</equal></expect>
+  </test>
+
+  <test name="safe" from="quiet">
+    <says>on a line the marker is safe from the wisp</says>
+    <set variable="wisp.x">246</set> <set variable="wisp.y">419</set> <set variable="wisp.velocity.x">0</set> <set variable="wisp.velocity.y">0</set>
+    <expect state="playing"><for>0.3</for></expect>
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="unsafe" from="safe">
+    <says>out drawing, the same touch catches it</says>
+    <set variable="wisp.x">116</set> <set variable="wisp.y">148</set> <set variable="wisp.velocity.x">0</set> <set variable="wisp.velocity.y">0</set>
+    <press button="up" /> <wait>0.5</wait> <release button="up" />
+    <set variable="wisp.x">marker.x</set> <set variable="wisp.y">marker.y</set>
+    <expect state="caught"><within>0.1</within></expect>
+  </test>
+
+  <test name="fuse" from="quiet">
+    <says>stood still out drawing, the fuse burns to the marker</says>
+    <press button="up" /> <wait>0.5</wait> <release button="up" />
+    <expect state="playing"><for>0.5</for></expect>
+    <expect state="caught"><within>3</within></expect>
+  </test>
+
+  <test name="putout" from="quiet">
+    <says>moving puts the fuse out, and it starts again</says>
+    <press button="up" /> <wait>0.5</wait> <release button="up" />
+    <wait>0.5</wait>
+    <press button="up" /> <wait>0.1</wait> <release button="up" />
+    <expect state="playing"><for>1</for></expect>
+    <expect state="caught"><within>2</within></expect>
+    <expect state="playing"><within>1.7</within></expect>
+    <expect object="marker" variable="drawing"><equal>0</equal></expect>
+    <expect object="marker" variable="fused"><equal>0</equal></expect>
+    <expect object="status" variable="lives"><equal>2</equal></expect>
+  </test>
+
+  <test name="hunter" from="playing">
+    <says>the hunter runs round the fence the shorter way to the marker, and catches it</says>
+    <die object="rover" />
+    <set variable="wisp.x">396</set> <set variable="wisp.y">148</set> <set variable="wisp.velocity.x">0</set> <set variable="wisp.velocity.y">0</set>
+    <wait>0.5</wait>
+    <expect object="hunter" variable="y"><above>63</above></expect>
+    <expect object="hunter" variable="x"><atmost>12</atmost><for>4</for></expect>
+    <wait>0.7</wait>
+    <expect object="hunter" variable="y"><atleast>425</atleast><for>1.5</for></expect>
+    <expect state="caught"><within>2</within></expect>
+  </test>
+
+  <test name="inside" from="playing">
+    <says>the wisp stays inside the fence</says>
+    <die object="hunter" /> <die object="rover" />
+    <expect object="wisp" variable="x"><atleast>16</atleast><for>4</for></expect>
+    <expect object="wisp" variable="y"><atleast>48</atleast><for>4</for></expect>
+    <expect object="wisp" variable="x"><atmost><subtract><value>496</value><value>wisp.width</value></subtract></atmost><for>4</for></expect>
+    <expect object="wisp" variable="y"><atmost><subtract><value>432</value><value>wisp.height</value></subtract></atmost><for>4</for></expect>
+    <expect state="playing" />
+  </test>
+
+  <!-- a field fenced -->
+
+  <test name="half" from="quiet">
+    <says>up the middle to near the top and left, half of it</says>
+    <set variable="wisp.x">436</set> <set variable="wisp.y">68</set> <set variable="wisp.velocity.x">0</set> <set variable="wisp.velocity.y">0</set>
+    <press button="up" /> <wait>3</wait> <release button="up" />
+    <press button="left" /> <wait>2.1</wait> <release button="left" />
+    <expect object="field" variable="claimed"><atleast>45</atleast></expect> <expect object="field" variable="claimed"><atmost>48</atmost></expect>
+  </test>
+
+  <test name="cleared" from="half">
+    <says>three quarters claimed clears the field</says>
+    <press button="right" /> <wait>2.2</wait> <release button="right" />
+    <expect object="marker" variable="x"><equal>248</equal></expect> <expect object="marker" variable="y"><atleast>61</atleast></expect> <expect object="marker" variable="y"><atmost>65</atmost></expect>
+    <wait>0.1</wait>
+    <press button="right" /> <wait>1.33333</wait> <release button="right" />
+    <press button="down" /> <wait>3.2</wait> <release button="down" />
+    <expect state="cleared"><within>0.4</within></expect>
+    <expect object="field" variable="claimed"><atleast>75</atleast></expect>
+  </test>
+
+  <test name="nextfield" from="cleared">
+    <says>the next field is fresh</says>
+    <expect state="playing"><within>2.2</within></expect>
+    <expect object="status" variable="level"><equal>2</equal></expect>
+    <expect object="field" variable="claimed"><equal>0</equal><within>0.1</within></expect>
+    <expect object="hunter"><shown /></expect>
+  </test>
+
+</tests>

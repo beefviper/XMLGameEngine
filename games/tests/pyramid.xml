@@ -1,0 +1,155 @@
+<!-- pyramid.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Pyramid should do.
+
+  A card is cards.rank.suit: ranks 1 (the ace) to 13, suits 1 spades, 2 hearts, 3 clubs
+  and 4 diamonds, so the nine of hearts is cards.9.2.
+  A place of the pyramid is its row and how far along it: row7.4.1.
+-->
+<tests game="pyramid" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 deals 28 cards in seven rows, and 24 in the stock</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="row1" variable="held" total="sum"><equal>1</equal></expect> <expect object="row1" variable="held" total="lowest"><equal>1</equal></expect>
+    <expect object="row2" variable="held" total="sum"><equal>2</equal></expect> <expect object="row2" variable="held" total="lowest"><equal>1</equal></expect>
+    <expect object="row3" variable="held" total="sum"><equal>3</equal></expect> <expect object="row3" variable="held" total="lowest"><equal>1</equal></expect>
+    <expect object="row4" variable="held" total="sum"><equal>4</equal></expect> <expect object="row4" variable="held" total="lowest"><equal>1</equal></expect>
+    <expect object="row5" variable="held" total="sum"><equal>5</equal></expect> <expect object="row5" variable="held" total="lowest"><equal>1</equal></expect>
+    <expect object="row6" variable="held" total="sum"><equal>6</equal></expect> <expect object="row6" variable="held" total="lowest"><equal>1</equal></expect>
+    <expect object="row7" variable="held" total="sum"><equal>7</equal></expect> <expect object="row7" variable="held" total="lowest"><equal>1</equal></expect>
+    <expect object="stock" variable="held"><equal>24</equal></expect>
+    <expect object="waste" variable="held"><equal>0</equal></expect>
+    <expect object="hand" sprite="free" />
+  </test>
+
+  <test name="laid" from="playing">
+    <says>with a pyramid of known cards</says>
+    <send from="cards" into="stock"><all /></send>
+    <send object="cards.13.1" into="row1.1.1" /> <send object="cards.1.4" into="row2.1.1" /> <send object="cards.2.4" into="row2.2.1" />
+        <send object="cards.3.4" into="row3.1.1" /> <send object="cards.4.4" into="row3.2.1" /> <send object="cards.5.4" into="row3.3.1" />
+        <send object="cards.6.4" into="row4.1.1" /> <send object="cards.7.4" into="row4.2.1" /> <send object="cards.8.4" into="row4.3.1" />
+        <send object="cards.9.4" into="row4.4.1" /> <send object="cards.10.4" into="row5.1.1" /> <send object="cards.12.4" into="row5.2.1" />
+        <send object="cards.13.4" into="row5.3.1" /> <send object="cards.1.3" into="row5.4.1" /> <send object="cards.3.3" into="row5.5.1" />
+        <send object="cards.11.4" into="row6.1.1" /> <send object="cards.4.3" into="row6.2.1" /> <send object="cards.5.3" into="row6.3.1" />
+        <send object="cards.7.3" into="row6.4.1" /> <send object="cards.8.3" into="row6.5.1" /> <send object="cards.9.3" into="row6.6.1" />
+        <send object="cards.12.2" into="row7.1.1" /> <send object="cards.1.1" into="row7.2.1" /> <send object="cards.5.2" into="row7.3.1" />
+        <send object="cards.6.3" into="row7.4.1" /> <send object="cards.2.3" into="row7.5.1" /> <send object="cards.13.2" into="row7.6.1" />
+        <send object="cards.3.2" into="row7.7.1" />
+    <send object="cards.10.1" into="stock" />
+    <expect object="stock" variable="held"><equal>24</equal></expect>
+    <expect object="pairs" variable="held"><equal>0</equal></expect>
+  </test>
+
+  <test name="covered" from="laid">
+    <says>a covered card cannot be taken</says>
+    <point><x><add><value>row1.1.1.x</value><value>20</value></add></x><y><add><value>row1.1.1.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="cards.13.1" holder="row1.1.1" />
+    <expect object="hand" sprite="free" />
+    <point><x><add><value>cards.11.4.x</value><value>20</value></add></x><y><add><value>cards.11.4.y</value><value>10</value></add></y></point> <tap button="space" />
+    <expect object="cards.11.4" holder="row6.1.1" />
+    <expect object="hand" sprite="free" />
+  </test>
+
+  <test name="king" from="laid">
+    <says>a king goes alone</says>
+    <point><x><add><value>cards.13.2.x</value><value>20</value></add></x><y><add><value>cards.13.2.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="cards.13.2" holder="pairs" />
+    <expect object="row7.6.1" variable="held"><equal>0</equal></expect>
+    <expect object="hand" sprite="free" />
+  </test>
+
+  <test name="pair" from="laid">
+    <says>two free cards that make 13 go together</says>
+    <point><x><add><value>cards.12.2.x</value><value>20</value></add></x><y><add><value>cards.12.2.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="hand" sprite="held" />
+    <point><x><add><value>cards.1.1.x</value><value>20</value></add></x><y><add><value>cards.1.1.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="cards.12.2" holder="pairs" />
+    <expect object="cards.1.1" holder="pairs" />
+    <expect object="hand" sprite="free" />
+  </test>
+
+  <test name="nopair" from="laid">
+    <says>two that do not go back</says>
+    <point><x><add><value>cards.5.2.x</value><value>20</value></add></x><y><add><value>cards.5.2.y</value><value>30</value></add></y></point> <tap button="space" />
+    <point><x><add><value>cards.6.3.x</value><value>20</value></add></x><y><add><value>cards.6.3.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="cards.5.2" holder="row7.3.1" />
+    <expect object="cards.6.3" holder="row7.4.1" />
+    <expect object="hand" sprite="free" />
+    <expect object="pairs" variable="held"><equal>0</equal></expect>
+  </test>
+
+  <test name="freed" from="pair">
+    <says>the two on a card gone, it is free</says>
+    <point><x><add><value>cards.11.4.x</value><value>20</value></add></x><y><add><value>cards.11.4.y</value><value>30</value></add></y></point> <tap button="space" />
+    <point><x><add><value>cards.2.3.x</value><value>20</value></add></x><y><add><value>cards.2.3.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="cards.11.4" holder="pairs" />
+    <expect object="cards.2.3" holder="pairs" />
+  </test>
+
+  <test name="putback" from="laid">
+    <says>x puts a card back</says>
+    <point><x><add><value>cards.12.2.x</value><value>20</value></add></x><y><add><value>cards.12.2.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="hand" sprite="held" />
+    <tap button="x" />
+    <expect object="hand" sprite="free" />
+    <expect object="cards.12.2" holder="row7.1.1" />
+  </test>
+
+  <test name="mouse" from="laid">
+    <says>clicks do the same</says>
+    <point><x><add><value>cards.12.2.x</value><value>20</value></add></x><y><add><value>cards.12.2.y</value><value>30</value></add></y></point> <tap button="mouse.left" />
+    <point><x><add><value>cards.1.1.x</value><value>20</value></add></x><y><add><value>cards.1.1.y</value><value>30</value></add></y></point> <tap button="mouse.left" />
+    <expect object="pairs" variable="held"><equal>2</equal></expect>
+  </test>
+
+  <test name="waste" from="laid">
+    <says>the stock turns onto the waste, whose top pairs with the pyramid</says>
+    <point><x><add><value>stock.x</value><value>20</value></add></x><y><add><value>stock.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="cards.10.1" holder="waste" />
+    <expect object="cards.10.1" sprite="face" />
+    <point><x><add><value>cards.10.1.x</value><value>20</value></add></x><y><add><value>cards.10.1.y</value><value>30</value></add></y></point> <tap button="space" />
+    <point><x><add><value>cards.3.2.x</value><value>20</value></add></x><y><add><value>cards.3.2.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="cards.10.1" holder="pairs" />
+    <expect object="cards.3.2" holder="pairs" />
+  </test>
+
+  <test name="turned" from="laid">
+    <says>the stock empty, the waste is turned back</says>
+    <point><x><add><value>stock.x</value><value>20</value></add></x><y><add><value>stock.y</value><value>30</value></add></y></point> <tap button="space" />
+    <tap button="space">23</tap>
+    <expect object="stock" variable="held"><equal>0</equal></expect>
+    <expect object="waste" variable="held"><equal>24</equal></expect>
+    <tap button="space" />
+    <expect object="stock" variable="held"><equal>24</equal></expect>
+    <expect object="waste" variable="held"><equal>0</equal></expect>
+    <expect object="cards.10.1" holder="stock" />
+    <expect object="cards.10.1" sprite="back" />
+  </test>
+
+  <test name="clears" from="playing">
+    <says>the pyramid cleared wins</says>
+    <send from="cards" into="stock"><all /></send>
+    <send object="cards.12.2" into="row7.1.1" />
+    <send object="cards.1.1" into="row7.2.1" />
+    <point><x><add><value>cards.12.2.x</value><value>20</value></add></x><y><add><value>cards.12.2.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect state="playing" />
+    <point><x><add><value>cards.1.1.x</value><value>20</value></add></x><y><add><value>cards.1.1.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect state="over"><within>0.2</within></expect>
+    <expect object="winner"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="clears">
+    <says>space plays again</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="stock" variable="held"><equal>24</equal></expect>
+  </test>
+
+</tests>

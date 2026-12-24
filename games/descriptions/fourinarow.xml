@@ -142,14 +142,18 @@
         <map name="board">
           <tile><width>square</width><height>square</height></tile>
           <position><x>left</x><y>top</y></position>
-          <columns>7</columns>
-          <rows>6</rows>
           <cells />
-          <group name="red" class="red">
+          <row>.......</row>
+          <row>.......</row>
+          <row>.......</row>
+          <row>.......</row>
+          <row>.......</row>
+          <row>.......</row>
+          <group name="red" class="red" char="r">
             <sprite><circle><radius>26</radius><color>red</color></circle></sprite>
             <moves><fall /></moves>
           </group>
-          <group name="yellow" class="yellow">
+          <group name="yellow" class="yellow" char="y">
             <sprite><circle><radius>26</radius><color>yellow</color></circle></sprite>
             <moves><fall /></moves>
           </group>

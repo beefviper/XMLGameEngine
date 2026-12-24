@@ -98,12 +98,12 @@ assert.deepStrictEqual([ivy.y, ivy.climbing], [crypt, false]);
 hold('KeyW', 1.3);
 assert.deepStrictEqual([ivy.y, ivy.climbing], [ground, false]);
 
-// the fourth relic wins; the best score is that of the frame before
+// the fourth relic wins; its points count for the best score too
 status.found = 3;
 put(550, crypt);
 hold('KeyD', 0.3);
 assert.deepStrictEqual([state(), page.at('message').look], ['over', 'won']);
-assert.strictEqual(page.at('best').score, 3950);
+assert.strictEqual(page.at('best').score, 8950);
 page.draw();
 page.tap('Space');
 assert.deepStrictEqual([state(), status.score, status.found], ['title', 2000, 0]);

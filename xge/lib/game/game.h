@@ -343,6 +343,7 @@ namespace xge
 		void stopDrive(const Object& object) { objectParts.drives.remove(object.id); }
 		const Parts& parts() const noexcept { return objectParts; }
 		float getVariable(Name name);
+		bool hasVariable(const std::string& name) const { return variables.count(name) > 0; }
 
 		// The state on top of the stack. Only good until the stack changes: a
 		// caller that runs commands (which may push or pop) copies what it needs.
@@ -432,6 +433,9 @@ namespace xge
 		// class being typed, or of the lowest one starting with it; false
 		// when no word takes it.
 		bool typeLetter(Name objClass);
+		// Gives an object of <words> this one to hold, none of it typed: how
+		// a game's test says what falls. False for one that holds none.
+		bool giveWord(Object& object, const std::string& word);
 
 		// Every sound the game file describes (<sounds>), worked out; what an
 		// Audio backend loads (see audio/audio.h, Engine).

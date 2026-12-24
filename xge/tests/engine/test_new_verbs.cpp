@@ -6,7 +6,7 @@
 // Catch2 tests for the verbs the road-and-river crossing added, on their
 // own: how dec, hop, wrap and ride parse and print, what a collision rule
 // about another object can do now (reset, inc, dec, move, ride), and the new
-// named colors. The verbs at work in a whole game are in test_lilyrun.cpp.
+// named colors. The verbs at work in a whole game are in games/tests/lilyrun.xml.
 // Also here: an amount on inc and dec.
 
 #include "picture/color.h"

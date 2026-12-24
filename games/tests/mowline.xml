@@ -1,0 +1,148 @@
+<!-- mowline.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Mowline should do.
+
+  A press drives the mower one cell. A speed of 0 before the game starts holds
+  the snakes where the meadow has them: their heads in column 12 of row 7 and
+  column 21 of row 16.
+-->
+<tests game="mowline" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game, the mower on the mown edge and nothing claimed</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="mower" variable="column"><equal>16</equal></expect> <expect object="mower" variable="row"><equal>24</equal></expect>
+    <expect object="status" variable="mown"><equal>108</equal></expect>
+    <expect object="status" variable="percent"><equal>0</equal></expect>
+    <expect class="cut" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="held">
+    <says>the snakes held where they are</says>
+    <set variable="status.speed">0</set>
+    <tap button="num1" />
+    <remember name="start" object="heads.1" />
+    <wait>2</wait>
+    <expect object="heads.1" variable="column"><equal>start.column</equal></expect> <expect object="heads.1" variable="row"><equal>start.row</equal></expect>
+  </test>
+
+  <!-- mowing -->
+
+  <test name="line" from="held">
+    <says>out in the tall grass it leaves a line of cuts, never on its first step</says>
+    <tap button="w" />
+    <expect object="mower" variable="column"><equal>16</equal></expect> <expect object="mower" variable="row"><equal>23</equal></expect>
+    <expect class="cut" total="count"><equal>0</equal></expect>
+    <tap button="w">3</tap>
+    <expect object="mower" variable="column"><equal>16</equal></expect> <expect object="mower" variable="row"><equal>20</equal></expect>
+    <expect class="cut" total="count"><equal>3</equal></expect>
+  </test>
+
+  <test name="ownline" from="line">
+    <says>its own line stops it</says>
+    <tap button="s" />
+    <expect object="mower" variable="column"><equal>16</equal></expect> <expect object="mower" variable="row"><equal>20</equal></expect>
+  </test>
+
+  <test name="claims" from="line">
+    <says>back on mown grass, the line and the patch it shuts off are mown</says>
+    <tap button="d">4</tap> <tap button="s">4</tap>
+    <expect object="mower" variable="column"><equal>20</equal></expect> <expect object="mower" variable="row"><equal>24</equal></expect>
+    <expect class="cut" total="count"><equal>0</equal><within>0.1</within></expect>
+    <expect object="status" variable="mown"><equal>128</equal></expect>
+    <expect object="status" variable="percent"><equal>3</equal></expect>
+    <expect object="status" variable="score"><equal>200</equal></expect>
+  </test>
+
+  <test name="snakestays" from="held">
+    <says>a patch with a snake in it stays tall: only the line is mown</says>
+    <tap button="w">23</tap>
+    <expect object="mower" variable="column"><equal>16</equal></expect> <expect object="mower" variable="row"><equal>1</equal></expect>
+    <expect object="status" variable="mown"><equal>130</equal><within>0.1</within></expect>
+  </test>
+
+  <test name="snakeless" from="snakestays">
+    <says>and one without is mown, however large</says>
+    <tap button="d">10</tap> <tap button="s">23</tap>
+    <expect object="status" variable="mown"><equal>262</equal><within>0.1</within></expect>
+  </test>
+
+  <test name="cleared" from="claims">
+    <says>three quarters mown clears the meadow</says>
+    <set variable="status.percent">75</set>
+    <expect state="cleared"><within>0.1</within></expect>
+  </test>
+
+  <test name="nextmeadow" from="cleared">
+    <says>the next meadow is tall again, its snakes faster</says>
+    <set variable="status.speed">6</set>
+    <expect state="playing"><within>2.2</within></expect>
+    <expect object="status" variable="level"><equal>2</equal></expect>
+    <expect object="status" variable="speed"><equal>7</equal></expect>
+    <expect object="status" variable="mown"><equal>108</equal><within>0.1</within></expect>
+    <expect object="status" variable="percent"><equal>0</equal></expect>
+    <expect object="mower" variable="column"><equal>16</equal></expect> <expect object="mower" variable="row"><equal>24</equal></expect>
+  </test>
+
+  <!-- the snakes -->
+
+  <test name="bitten" from="held">
+    <says>driven into a snake out in the tall grass, the mower is bitten</says>
+    <tap button="w">17</tap>
+    <expect object="mower" variable="column"><equal>16</equal></expect> <expect object="mower" variable="row"><equal>7</equal></expect>
+    <tap button="a">3</tap>
+    <expect object="mower" variable="column"><equal>13</equal></expect> <expect object="mower" variable="row"><equal>7</equal></expect>
+    <expect class="cut" total="count"><above>0</above></expect>
+    <tap button="a" />
+    <expect state="bitten"><within>0.1</within></expect>
+  </test>
+
+  <test name="growsback" from="bitten">
+    <says>the line grows back, and a mower is gone</says>
+    <expect state="playing"><within>1.7</within></expect>
+    <expect object="status" variable="lives"><equal>2</equal></expect>
+    <expect class="cut" total="count"><equal>0</equal></expect>
+    <expect object="mower" variable="column"><equal>16</equal></expect> <expect object="mower" variable="row"><equal>24</equal></expect>
+    <expect object="status" variable="mown"><equal>108</equal></expect>
+  </test>
+
+  <test name="wander" from="playing">
+    <says>the snakes wander, never onto mown grass</says>
+    <remember name="first" object="heads.1" />
+    <remember name="second" object="heads.2" />
+    <expect object="heads" variable="column" total="lowest"><atleast>2</atleast><for>5</for></expect>
+    <expect object="heads" variable="column" total="highest"><atmost>31</atmost><for>5</for></expect>
+    <expect object="heads" variable="row" total="lowest"><atleast>2</atleast><for>5</for></expect>
+    <expect object="heads" variable="row" total="highest"><atmost>23</atmost><for>5</for></expect>
+    <expect object="status" variable="mown"><equal>108</equal></expect>
+  </test>
+
+  <!-- the picture -->
+
+  <!-- the picture -->
+
+  <!-- the picture -->
+
+  <test name="bodies" from="playing">
+    <says>each snake's body goes after its own head, a cell behind the one before</says>
+    <repeat>
+      <for>20</for>
+      <expect object="bodies.5" distance="heads.1"><equal>16</equal></expect> <expect object="bodies.4" distance="bodies.5"><equal>16</equal></expect> <expect object="bodies.3" distance="bodies.4"><equal>16</equal></expect> <expect object="bodies.2" distance="bodies.3"><equal>16</equal></expect> <expect object="bodies.1" distance="bodies.2"><equal>16</equal></expect>
+      <expect object="bodies.6" distance="heads.2"><equal>16</equal></expect> <expect object="bodies.7" distance="bodies.6"><equal>16</equal></expect> <expect object="bodies.8" distance="bodies.7"><equal>16</equal></expect> <expect object="bodies.9" distance="bodies.8"><equal>16</equal></expect>
+    </repeat>
+  </test>
+
+  <!-- the picture -->
+
+  <test name="ontop" from="line">
+    <says>the mower is drawn over the mown grass it stands on, also what was mown since</says>
+    <expect object="mower"><infront class="mown" /></expect>
+  </test>
+
+</tests>

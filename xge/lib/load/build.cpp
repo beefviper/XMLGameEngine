@@ -705,6 +705,7 @@ namespace xge
 			}
 			mapPlace.column = writtenObject.cell.mapColumn - 1;
 			mapPlace.row = writtenObject.cell.mapRow - 1;
+			mapPlace.character = writtenObject.cell.character;
 			mapPlace.columns = writtenObject.cell.mapColumns;
 			mapPlace.rows = writtenObject.cell.mapRows;
 			mapPlace.tile = { evaluate(writtenObject.cell.tileWidth, where), evaluate(writtenObject.cell.tileHeight, where) };

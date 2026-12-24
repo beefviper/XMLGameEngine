@@ -24,6 +24,7 @@ cd build && ctest -j16          # each case its own run, side by side
 ctest --test-dir build/long -j16    # xgetest's hidden [.long] tests: minutes
 ctest --test-dir build/generated -j16   # games written out by --generate, built and checked
 xvfb-run -a output/Debug/xgetest "[window]"   # opens every window backend
+output/Debug/xgecli volley --test   # the game's own tests, games/tests/volley.xml
 output/Debug/xgecli lilyrun     # -w window, -x xml, -a audio libraries
 ```
 
@@ -48,7 +49,8 @@ The programs make `games/` their working directory, so paths in a game file (`as
 | New | Also goes in |
 |---|---|
 | a game | `games/descriptions/`, `data_xml` in `scripts/cmake/assets.cmake`, a test in `xge/tests/games/`, a row in `docs/reference/games.md` |
-| a test file | `scripts/cmake/tests.cmake` |
+| a game's [tests](docs/reference/tests.md) | `games/tests/`, `data_tests` in `scripts/cmake/assets.cmake` |
+| a C++ test file | `scripts/cmake/tests.cmake` |
 | an engine source | `ENGINE_SOURCES` in the top `CMakeLists.txt` |
 | a verb | a file in `xge/lib/verbs/`, and a line in its `all.cpp` |
 

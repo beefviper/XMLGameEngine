@@ -1,0 +1,251 @@
+<!-- capsules.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Capsules should do.
+
+  The bottle is 8 by 16 cells of 32. Its germs and the halves of a capsule are of chance
+  hues, so a test that needs its own takes the germs away and puts others, and begins
+  games until the left half of the capsule in the bottle is red.1.
+-->
+<tests game="capsules" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: eight germs low in the bottle, a capsule in it and one with Doc</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.5</wait>
+    <expect class="germ" total="count"><equal>8</equal></expect>
+    <expect object="status" variable="germs"><equal>8</equal></expect>
+    <expect class="germ" variable="row" total="lowest"><above>6</above></expect>
+    <expect class="pill" total="count"><equal>4</equal></expect>
+    <expect map="next">
+      <row>cc</row>
+    </expect>
+    <expect object="doctor" sprite="hold" />
+  </test>
+
+  <test name="red" from="playing">
+    <says>with red at the left of the capsule, and one red germ in a corner</says>
+    <repeat>
+      <until object="red.1" variable="column"><equal>4</equal></until>
+      <push state="over" /> <tap button="space" /> <tap button="num1" /> <wait>0.5</wait>
+    </repeat>
+    <die object="germs" /> <set variable="status.germs">1</set>
+        <spawn object="redgerm" into="bottle"><column>8</column><row>16</row></spawn>
+    <wait>0.1</wait>
+    <expect class="germ" total="count"><equal>1</equal></expect>
+    <set variable="status.score">0</set>
+  </test>
+
+  <test name="across" from="red">
+    <says>a and d move it, up to the side</says>
+    <tap button="a" />
+    <wait>0.02</wait>
+    <expect object="red.1" variable="column"><equal>3</equal></expect>
+    <press button="a" /> <wait>0.9</wait> <release button="a" />
+    <expect object="red.1" variable="column"><equal>1</equal></expect>
+    <press button="d" /> <wait>1.2</wait> <release button="d" />
+    <expect object="red.1" variable="column"><equal>7</equal></expect>
+  </test>
+
+  <test name="turns" from="red">
+    <says>w turns it, its halves rounded at their ends</says>
+    <expect object="red.1" sprite="openright" />
+    <tap button="w" />
+    <wait>0.05</wait>
+    <expect object="red.1" variable="row"><unequal>0</unequal></expect>
+    <expect object="red.1" variable="column"><equal>4</equal></expect>
+    <tap button="x" />
+    <wait>0.05</wait>
+    <expect object="red.1" sprite="openleft"><within>0.1</within></expect>
+    <expect object="red.1" variable="column"><equal>5</equal></expect>
+  </test>
+
+  <test name="back" from="turns">
+    <says>and e turns it back</says>
+    <tap button="e" />
+    <wait>0.05</wait>
+    <expect object="red.1" variable="column"><equal>4</equal></expect>
+    <tap button="c" />
+    <wait>0.05</wait>
+    <expect object="red.1" sprite="openright" />
+    <expect object="red.1" variable="column"><equal>4</equal></expect>
+  </test>
+
+  <test name="falls" from="red">
+    <says>it falls a cell every 0.8 seconds</says>
+    <remember name="was" object="red.1" />
+    <wait>0.85</wait>
+    <expect object="red.1" variable="row"><equal><add><value>was.row</value><value>1</value></add></equal></expect>
+  </test>
+
+  <test name="faster" from="red">
+    <says>s makes it fall faster</says>
+    <press button="s" /> <wait>0.4</wait> <release button="s" />
+    <expect object="red.1" variable="row"><atleast>7</atleast></expect>
+  </test>
+
+  <test name="lands" from="red">
+    <says>it lands on the floor whole, Doc throws the next in, and holds another</says>
+    <press button="s" /> <expect object="red.1" variable="row"><above>12</above><within>2</within></expect> <release button="s" />
+    <expect object="red.1" variable="row"><equal>16</equal><within>4</within></expect>
+    <expect class="pill" total="count"><equal>6</equal><within>2</within></expect>
+    <expect object="doctor" sprite="throw" />
+    <expect object="red.1" sprite="openright" />
+    <expect map="next">
+      <row>cc</row>
+    </expect>
+    <expect object="doctor" sprite="hold"><within>1</within></expect>
+  </test>
+
+  <test name="four" from="playing">
+    <says>four of a hue go, germs and halves alike; the half left over is round, and falls</says>
+    <repeat>
+      <until object="red.1" variable="column"><equal>4</equal></until>
+      <push state="over" /> <tap button="space" /> <tap button="num1" /> <wait>0.5</wait>
+    </repeat>
+    <die object="germs" /> <set variable="status.germs">4</set>
+        <spawn object="redgerm" into="bottle"><column>4</column><row>16</row></spawn>
+        <spawn object="redgerm" into="bottle"><column>4</column><row>15</row></spawn>
+        <spawn object="redgerm" into="bottle"><column>4</column><row>14</row></spawn>
+        <spawn object="bluegerm" into="bottle"><column>8</column><row>16</row></spawn>
+    <wait>0.1</wait>
+    <set variable="status.score">0</set>
+    <press button="s" />
+    <expect class="germ" total="count"><equal>1</equal><within>3</within></expect>
+    <release button="s" />
+    <expect object="red.1"><hidden /></expect>
+    <wait>0.1</wait>
+    <expect object="status" variable="score"><equal>300</equal></expect>
+    <expect object="halves" total="count"><equal>5</equal></expect>
+    <expect object="halves" sprite="alone" />
+    <expect object="halves" variable="row" total="highest"><equal>16</equal></expect>
+  </test>
+
+  <test name="hold" from="playing">
+    <says>germs do not fall, and hold up what lands on them</says>
+    <repeat>
+      <until object="red.1" variable="column"><equal>4</equal></until>
+      <push state="over" /> <tap button="space" /> <tap button="num1" /> <wait>0.5</wait>
+    </repeat>
+    <die object="germs" /> <set variable="status.germs">5</set>
+        <spawn object="redgerm" into="bottle"><column>4</column><row>16</row></spawn>
+        <spawn object="redgerm" into="bottle"><column>4</column><row>15</row></spawn>
+        <spawn object="redgerm" into="bottle"><column>4</column><row>14</row></spawn>
+        <spawn object="bluegerm" into="bottle"><column>5</column><row>15</row></spawn>
+        <spawn object="yellowgerm" into="bottle"><column>2</column><row>10</row></spawn>
+    <wait>0.1</wait>
+    <press button="s" />
+    <expect class="germ" total="count"><equal>2</equal><within>3</within></expect>
+    <release button="s" />
+    <wait>0.1</wait>
+    <expect object="halves" sprite="alone" />
+    <expect object="yellowgerm" variable="row"><equal>10</equal></expect>
+    <expect object="halves" variable="row" total="highest"><equal>14</equal></expect>
+  </test>
+
+  <test name="three" from="playing">
+    <says>three do not</says>
+    <repeat>
+      <until object="red.1" variable="column"><equal>4</equal></until>
+      <push state="over" /> <tap button="space" /> <tap button="num1" /> <wait>0.5</wait>
+    </repeat>
+    <die object="germs" /> <set variable="status.germs">3</set>
+        <spawn object="redgerm" into="bottle"><column>4</column><row>16</row></spawn>
+        <spawn object="redgerm" into="bottle"><column>4</column><row>15</row></spawn>
+        <spawn object="bluegerm" into="bottle"><column>8</column><row>16</row></spawn>
+    <wait>0.1</wait>
+    <press button="s" /> <expect object="red.1" variable="row"><above>12</above><within>2</within></expect> <release button="s" />
+    <expect class="pill" total="count"><equal>6</equal><within>4</within></expect>
+    <expect class="germ" total="count"><equal>3</equal></expect>
+  </test>
+
+  <test name="slant" from="playing">
+    <says>nor four slantwise</says>
+    <repeat>
+      <until object="red.1" variable="column"><equal>4</equal></until>
+      <push state="over" /> <tap button="space" /> <tap button="num1" /> <wait>0.5</wait>
+    </repeat>
+    <die object="germs" /> <set variable="status.germs">4</set>
+        <spawn object="redgerm" into="bottle"><column>5</column><row>14</row></spawn>
+        <spawn object="redgerm" into="bottle"><column>6</column><row>15</row></spawn>
+        <spawn object="redgerm" into="bottle"><column>7</column><row>16</row></spawn>
+        <spawn object="redgerm" into="bottle"><column>4</column><row>14</row></spawn>
+    <wait>0.1</wait>
+    <press button="s" /> <expect object="red.1" variable="row"><above>12</above><within>2</within></expect> <release button="s" />
+    <expect class="pill" total="count"><equal>6</equal><within>4</within></expect>
+    <expect class="germ" total="count"><equal>4</equal></expect>
+  </test>
+
+  <!-- levels -->
+
+  <test name="level" from="playing">
+    <says>every germ gone, their points count and the next level brings more</says>
+    <die object="germs" />
+    <expect object="status" variable="level"><equal>2</equal><within>0.5</within></expect>
+    <expect class="germ" total="count"><equal>12</equal><within>2</within></expect>
+    <expect object="status" variable="score"><equal>800</equal></expect>
+    <expect object="status" variable="germs"><equal>12</equal></expect>
+    <expect class="pill" total="count"><equal>4</equal></expect>
+    <expect object="status" variable="gravity"><atleast>0.719</atleast></expect> <expect object="status" variable="gravity"><atmost>0.721</atmost></expect>
+  </test>
+
+  <test name="dearer" from="level">
+    <says>a germ of the second level is 200</says>
+    <remember name="was" object="status" />
+    <die object="germs" />
+    <wait>1</wait>
+    <expect object="status" variable="score"><equal>3200</equal></expect>
+    <expect object="status" variable="level"><equal>3</equal></expect>
+  </test>
+
+  <test name="goeson" from="level">
+    <says>the next one can be thrown</says>
+    <press button="s" />
+    <expect class="pill" total="count"><atleast>6</atleast><within>6</within></expect>
+    <release button="s" />
+  </test>
+
+  <!-- the end -->
+
+  <test name="full" from="playing">
+    <says>no room for the next is the end</says>
+    <press button="s" />
+    <repeat>
+      <until state="over"><within>300</within></until>
+      <wait>0.1</wait>
+    </repeat>
+    <expect object="message"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="full">
+    <says>space starts over</says>
+    <release button="s" />
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <wait>0.5</wait>
+    <expect state="playing" />
+    <expect class="germ" total="count"><equal>8</equal></expect>
+    <expect class="pill" total="count"><equal>4</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="pause" from="red">
+    <says>while it is paused nothing falls or moves</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <remember name="was" object="red.1" />
+    <tap button="a" />
+    <wait>2</wait>
+    <expect object="red.1" variable="row"><equal>was.row</equal></expect>
+    <expect object="red.1" variable="column"><equal>4</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+    <expect object="red.1" variable="row"><equal><add><value>was.row</value><value>1</value></add></equal><within>1</within></expect>
+  </test>
+
+</tests>

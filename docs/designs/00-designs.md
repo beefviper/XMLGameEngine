@@ -60,6 +60,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [writing-out](41-writing-out.md) | Why a description must be easy to write out; what a target must copy; what makes a file easy to write out | Built |
 | [backends](50-backends.md) | Interfaces and factories, scale, the library | Built |
 | [build-and-layout](51-build-and-layout.md) | CMake, output, folders, pipeline | Built |
+| [game-tests](42-game-tests.md) | A game's tests in XML: why a file and a schema of their own, and words any way of running a game can answer | Built for Volley |
 | [cli](52-cli.md), [gui](53-gui.md) | `xgecli`; `xgegui` | Built |
 | [games](54-games.md) | Games as tests: what each game forced, three written from the schema alone, the 2600 list | Built |
 | [packages](55-packages.md) | A game in one `.xge` file: what is in it, how it is made and read | Built |

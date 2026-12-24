@@ -1,0 +1,282 @@
+<!-- minefield.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Minefield should do.
+
+  The field is 9 by 9 squares of 48, squares.1 to squares.81 a row at a time, and the
+  cursor begins in the middle. Ten mines are laid when the first square is opened. A
+  test that needs to know where they are lays its own.
+-->
+<tests game="minefield" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game, every square closed</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="cursor" variable="column"><equal>5</equal></expect>
+    <expect object="cursor" variable="row"><equal>5</equal></expect>
+    <expect object="squares" total="count"><equal>81</equal></expect>
+    <expect object="squares.1" sprite="closed" />
+    <expect object="squares.81" sprite="closed" />
+    <expect object="mine" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="laid" from="playing">
+    <says>the first square opened lays ten mines</says>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="status" variable="laid"><equal>1</equal></expect>
+    <expect object="status" variable="opened"><atleast>1</atleast></expect>
+    <expect object="status" variable="lost"><equal>0</equal></expect>
+    <expect object="squares.41" variable="open"><equal>1</equal></expect>
+  </test>
+
+  <test name="safe" from="playing">
+    <says>and is never a mine, wherever it is</says>
+    <tries>40</tries>
+    <point><x><random><min>30</min><max>450</max></random></x><y><random><min>110</min><max>530</max></random></y></point>
+    <tap button="mouse.left" />
+    <wait>0.02</wait>
+    <expect object="status" variable="opened"><atleast>1</atleast></expect>
+    <expect object="status" variable="lost"><equal>0</equal></expect>
+  </test>
+
+  <test name="counts" from="playing">
+    <says>an opened square shows how many mines touch it</says>
+    <set variable="status.laid">1</set> <spawn object="mine" into="mines"><column>4</column><row>4</row></spawn>
+        <spawn object="mine" into="mines"><column>6</column><row>4</row></spawn>
+        <spawn object="mine" into="mines"><column>4</column><row>6</row></spawn>
+        <spawn object="mine" into="mines"><column>6</column><row>6</row></spawn>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="squares.41" sprite="n4" />
+    <expect object="squares.41" variable="near"><equal>4</equal></expect>
+    <expect object="status" variable="opened"><equal>1</equal></expect>
+    <expect object="squares.32" sprite="closed" />
+  </test>
+
+  <test name="beside" from="counts">
+    <says>as do the others</says>
+    <tap button="w" />
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="squares.32" sprite="n2" />
+    <tap button="w" />
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="squares.23" sprite="n2" />
+    <tap button="d" />
+    <tap button="d" />
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="squares.25" sprite="n1" />
+    <expect object="status" variable="opened"><equal>4</equal></expect>
+  </test>
+
+  <test name="spreads" from="playing">
+    <says>one that touches none opens those round it, up to the numbers</says>
+    <set variable="status.laid">1</set> <spawn object="mine" into="mines"><column>3</column><row>1</row></spawn>
+        <spawn object="mine" into="mines"><column>3</column><row>2</row></spawn>
+        <spawn object="mine" into="mines"><column>3</column><row>3</row></spawn>
+        <spawn object="mine" into="mines"><column>3</column><row>4</row></spawn>
+        <spawn object="mine" into="mines"><column>3</column><row>5</row></spawn>
+        <spawn object="mine" into="mines"><column>3</column><row>6</row></spawn>
+        <spawn object="mine" into="mines"><column>3</column><row>7</row></spawn>
+        <spawn object="mine" into="mines"><column>3</column><row>8</row></spawn>
+        <spawn object="mine" into="mines"><column>3</column><row>9</row></spawn>
+        <spawn object="mine" into="mines"><column>9</column><row>9</row></spawn>
+    <tap button="d" />
+    <tap button="d" />
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="squares.43" sprite="n0" />
+    <expect object="squares.40" sprite="n3" />
+    <expect object="squares.4" sprite="n2" />
+    <expect object="squares.71" sprite="n1" />
+    <expect object="squares.38" sprite="closed" />
+    <expect object="squares.37" sprite="closed" />
+    <expect object="squares.81" sprite="closed" />
+    <expect object="status" variable="opened"><equal>53</equal></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="boom" from="playing">
+    <says>a mine opened ends the game, and shows the others</says>
+    <set variable="status.laid">1</set> <spawn object="mine" into="mines"><column>4</column><row>4</row></spawn>
+        <spawn object="mine" into="mines"><column>6</column><row>4</row></spawn>
+        <spawn object="mine" into="mines"><column>4</column><row>6</row></spawn>
+        <spawn object="mine" into="mines"><column>6</column><row>6</row></spawn>
+        <spawn object="mine" into="mines"><column>5</column><row>5</row></spawn>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect state="over"><within>0.2</within></expect>
+    <expect object="message" sprite="lost" />
+    <expect object="squares.41" sprite="boom" />
+    <expect object="squares.31" sprite="mine" />
+    <expect object="squares.51" sprite="mine" />
+    <expect object="squares.32" sprite="closed" />
+  </test>
+
+  <test name="cleared" from="playing">
+    <says>every other square open wins</says>
+    <set variable="status.laid">1</set> <spawn object="mine" into="mines"><column>1</column><row>1</row></spawn>
+        <spawn object="mine" into="mines"><column>1</column><row>2</row></spawn>
+        <spawn object="mine" into="mines"><column>1</column><row>3</row></spawn>
+        <spawn object="mine" into="mines"><column>1</column><row>4</row></spawn>
+        <spawn object="mine" into="mines"><column>1</column><row>5</row></spawn>
+        <spawn object="mine" into="mines"><column>1</column><row>6</row></spawn>
+        <spawn object="mine" into="mines"><column>1</column><row>7</row></spawn>
+        <spawn object="mine" into="mines"><column>1</column><row>8</row></spawn>
+        <spawn object="mine" into="mines"><column>1</column><row>9</row></spawn>
+        <spawn object="mine" into="mines"><column>9</column><row>1</row></spawn>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect state="over"><within>0.2</within></expect>
+    <expect object="message" sprite="won" />
+    <expect object="status" variable="opened"><equal>71</equal></expect>
+    <expect object="status" variable="lost"><equal>0</equal></expect>
+  </test>
+
+  <test name="lastone" from="playing">
+    <says>and not one sooner</says>
+    <set variable="status.laid">1</set> <spawn object="mine" into="mines"><column>1</column><row>1</row></spawn>
+        <spawn object="mine" into="mines"><column>1</column><row>2</row></spawn>
+        <spawn object="mine" into="mines"><column>1</column><row>3</row></spawn>
+        <spawn object="mine" into="mines"><column>1</column><row>4</row></spawn>
+        <spawn object="mine" into="mines"><column>1</column><row>5</row></spawn>
+        <spawn object="mine" into="mines"><column>1</column><row>6</row></spawn>
+        <spawn object="mine" into="mines"><column>1</column><row>7</row></spawn>
+        <spawn object="mine" into="mines"><column>1</column><row>8</row></spawn>
+        <spawn object="mine" into="mines"><column>2</column><row>1</row></spawn>
+    <set variable="status.laid">1</set> <spawn object="mine" into="mines"><column>2</column><row>9</row></spawn>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="status" variable="opened"><equal>70</equal></expect>
+    <tap button="a" />
+    <tap button="a" />
+    <tap button="a" />
+    <tap button="a" />
+    <tap button="s" />
+    <tap button="s" />
+    <tap button="s" />
+    <tap button="s" />
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect state="over"><within>0.2</within></expect>
+    <expect object="message" sprite="won" />
+  </test>
+
+  <!-- flags -->
+
+  <test name="flag" from="playing">
+    <says>a flag goes on, and is counted</says>
+    <tap button="f" />
+    <wait>0.02</wait>
+    <expect object="squares.41" sprite="flag" />
+    <expect object="status" variable="flags"><equal>1</equal></expect>
+    <expect object="flaglabel"><reads>flags 1 of 10</reads></expect>
+  </test>
+
+  <test name="flagoff" from="flag">
+    <says>and comes off</says>
+    <tap button="f" />
+    <wait>0.02</wait>
+    <expect object="squares.41" sprite="closed" />
+    <expect object="status" variable="flags"><equal>0</equal></expect>
+  </test>
+
+  <test name="guarded" from="flag">
+    <says>a flagged square does not open</says>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="squares.41" sprite="flag" />
+    <expect object="status" variable="opened"><equal>0</equal></expect>
+  </test>
+
+  <test name="openflag" from="counts">
+    <says>an open one takes no flag</says>
+    <tap button="f" />
+    <wait>0.02</wait>
+    <expect object="squares.41" sprite="n4" />
+    <expect object="status" variable="flags"><equal>0</equal></expect>
+  </test>
+
+  <test name="flagshown" from="playing">
+    <says>a flag on a mine stays when the others show</says>
+    <set variable="status.laid">1</set> <spawn object="mine" into="mines"><column>5</column><row>5</row></spawn>
+        <spawn object="mine" into="mines"><column>5</column><row>6</row></spawn>
+    <tap button="f" />
+    <tap button="s" />
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect state="over"><within>0.2</within></expect>
+    <expect object="squares.41" sprite="flag" />
+    <expect object="squares.50" sprite="boom" />
+  </test>
+
+  <!-- the cursor -->
+
+  <test name="moves" from="playing">
+    <says>the keys move the cursor a square, up to the edge</says>
+    <tap button="a" /> <tap button="w" /> <tap button="w" /> <tap button="w" /> <tap button="w" /> <tap button="w" /> <tap button="w" />
+    <wait>0.02</wait>
+    <expect object="cursor" variable="column"><equal>4</equal></expect>
+    <expect object="cursor" variable="row"><equal>1</equal></expect>
+    <tap button="d" /> <tap button="d" /> <tap button="d" /> <tap button="d" /> <tap button="d" /> <tap button="d" /> <tap button="s" />
+    <wait>0.02</wait>
+    <expect object="cursor" variable="column"><equal>9</equal></expect>
+    <expect object="cursor" variable="row"><equal>2</equal></expect>
+  </test>
+
+  <test name="mouse" from="playing">
+    <says>the mouse moves it too, and its buttons open and flag</says>
+    <set variable="status.laid">1</set> <spawn object="mine" into="mines"><column>4</column><row>4</row></spawn>
+        <spawn object="mine" into="mines"><column>6</column><row>4</row></spawn>
+        <spawn object="mine" into="mines"><column>4</column><row>6</row></spawn>
+        <spawn object="mine" into="mines"><column>6</column><row>6</row></spawn>
+    <point><x>50</x><y>130</y></point>
+    <wait>0.02</wait>
+    <expect object="cursor" variable="column"><equal>1</equal></expect>
+    <expect object="cursor" variable="row"><equal>1</equal></expect>
+    <tap button="mouse.right" />
+    <wait>0.02</wait>
+    <expect object="squares.1" sprite="flag" />
+    <point><x>240</x><y>320</y></point>
+    <wait>0.02</wait>
+    <tap button="mouse.left" />
+    <wait>0.02</wait>
+    <expect object="squares.41" sprite="n4" />
+  </test>
+
+  <test name="newgame" from="cleared">
+    <says>space starts over with a closed field</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <wait>0.02</wait>
+    <expect object="squares.41" sprite="closed" />
+    <expect object="status" variable="opened"><equal>0</equal></expect>
+    <expect object="status" variable="laid"><equal>0</equal></expect>
+    <expect object="mine" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="pause" from="playing">
+    <says>while it is paused nothing opens</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="squares.41" sprite="closed" />
+    <tap button="pause" />
+    <expect state="playing" />
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="squares.41" variable="open"><equal>1</equal></expect>
+  </test>
+
+</tests>

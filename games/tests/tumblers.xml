@@ -1,0 +1,155 @@
+<!-- tumblers.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Tumblers should do.
+
+  A colour is a stone's hue: 1 red, 2 green, 3 cyan, 4 yellow, 5 magenta,
+  6 orange. On the board a try is a row of them as a to f; beside it, 0 to 4 is
+  how many are right in place, and f to j how many more only in colour.
+-->
+<tests game="tumblers" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: the setting hidden, a colour of the six each, the dials red</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="setting.1.1" sprite="hidden" />
+    <expect object="setting.2.1" sprite="hidden" />
+    <expect object="setting.3.1" sprite="hidden" />
+    <expect object="setting.4.1" sprite="hidden" />
+    <expect object="setting" variable="hue" total="lowest"><atleast>1</atleast></expect>
+    <expect object="setting" variable="hue" total="highest"><atmost>6</atmost></expect>
+    <expect object="dials.1.1" sprite="red" />
+    <expect object="dials.2.1" sprite="red" />
+    <expect object="dials.3.1" sprite="red" />
+    <expect object="dials.4.1" sprite="red" />
+  </test>
+
+  <test name="turn" from="playing">
+    <says>w turns the dial picked to the next colour, and no other</says>
+    <tap button="w" />
+    <expect object="dials.1.1" variable="hue"><equal>2</equal></expect>
+    <expect object="dials.1.1" sprite="green" />
+    <expect object="dials.2.1" variable="hue"><equal>1</equal></expect>
+  </test>
+
+  <test name="pick" from="turn">
+    <says>d picks the next dial, a the one before, and not past the first</says>
+    <tap button="a" />
+    <expect object="cursor" variable="at"><equal>1</equal></expect>
+    <tap button="d" />
+    <expect object="cursor" variable="at"><equal>2</equal></expect>
+    <expect object="cursor" variable="x"><equal>dials.2.1.x</equal></expect>
+  </test>
+
+  <test name="back" from="pick">
+    <says>s turns it back, from the first colour to the last</says>
+    <tap button="s" />
+    <expect object="dials.2.1" variable="hue"><equal>6</equal></expect>
+    <expect object="dials.2.1" sprite="orange" />
+    <expect object="dials.1.1" variable="hue"><equal>2</equal></expect>
+  </test>
+
+  <!-- a try -->
+
+  <test name="try" from="playing">
+    <says>a try says how many are right in place, and how many more only in colour</says>
+    <set variable="setting.1.1.hue">1</set> <set variable="setting.2.1.hue">1</set> <set variable="setting.3.1.hue">2</set> <set variable="setting.4.1.hue">3</set>
+    <set variable="dials.1.1.hue">1</set> <set variable="dials.2.1.hue">2</set> <set variable="dials.3.1.hue">1</set> <set variable="dials.4.1.hue">4</set>
+    <tap button="space" />
+    <expect object="status" variable="tries"><equal>1</equal></expect>
+    <expect object="status" variable="right"><equal>1</equal></expect>
+    <expect object="status" variable="near"><equal>2</equal></expect>
+    <expect map="board">
+      <row>abad</row>
+      <row>....</row>
+      <row>....</row>
+      <row>....</row>
+      <row>....</row>
+      <row>....</row>
+      <row>....</row>
+      <row>....</row>
+      <row>....</row>
+      <row>....</row>
+    </expect>
+    <expect map="answers">
+      <row>1h</row>
+      <row>..</row>
+      <row>..</row>
+      <row>..</row>
+      <row>..</row>
+      <row>..</row>
+      <row>..</row>
+      <row>..</row>
+      <row>..</row>
+      <row>..</row>
+    </expect>
+  </test>
+
+  <test name="once" from="try">
+    <says>a colour counts once: one too many is not near</says>
+    <set variable="dials.1.1.hue">3</set> <set variable="dials.2.1.hue">3</set> <set variable="dials.3.1.hue">3</set> <set variable="dials.4.1.hue">3</set>
+    <tap button="space" />
+    <expect object="status" variable="right"><equal>1</equal></expect>
+    <expect object="status" variable="near"><equal>0</equal></expect>
+    <expect map="board">
+      <row>abad</row>
+      <row>cccc</row>
+      <row>....</row>
+      <row>....</row>
+      <row>....</row>
+      <row>....</row>
+      <row>....</row>
+      <row>....</row>
+      <row>....</row>
+      <row>....</row>
+    </expect>
+    <expect map="answers">
+      <row>1h</row>
+      <row>1f</row>
+      <row>..</row>
+      <row>..</row>
+      <row>..</row>
+      <row>..</row>
+      <row>..</row>
+      <row>..</row>
+      <row>..</row>
+      <row>..</row>
+    </expect>
+    <expect state="playing" />
+  </test>
+
+  <!-- the end -->
+
+  <test name="opened" from="playing">
+    <says>all four right opens the lock, and shows the setting</says>
+    <set variable="setting.1.1.hue">5</set> <set variable="setting.2.1.hue">2</set> <set variable="setting.3.1.hue">2</set> <set variable="setting.4.1.hue">6</set>
+    <set variable="dials.1.1.hue">5</set> <set variable="dials.2.1.hue">2</set> <set variable="dials.3.1.hue">2</set> <set variable="dials.4.1.hue">6</set>
+    <tap button="space" />
+    <expect state="opened"><within>0.1</within></expect>
+    <expect object="setting.1.1" sprite="magenta" />
+    <expect object="setting.4.1" sprite="orange" />
+  </test>
+
+  <test name="shut" from="playing">
+    <says>ten tries without leave it shut</says>
+    <set variable="setting.1.1.hue">1</set> <set variable="setting.2.1.hue">1</set> <set variable="setting.3.1.hue">1</set> <set variable="setting.4.1.hue">1</set>
+    <set variable="dials.1.1.hue">2</set> <set variable="dials.2.1.hue">2</set> <set variable="dials.3.1.hue">2</set> <set variable="dials.4.1.hue">2</set>
+    <tap button="space">9</tap>
+    <expect state="playing"><for>0.1</for></expect>
+    <tap button="space" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="setting.1.1" sprite="red" />
+  </test>
+
+  <test name="again" from="shut">
+    <says>space goes back to the title</says>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+
+</tests>

@@ -595,6 +595,10 @@
       </inputs>
       <!-- how a game ends: out of lives or time, or every relic found -->
       <conditions>
+        <condition object="status" variable="score">
+          <above>best.score</above>
+          <copy variable="status.score" into="best.score" />
+        </condition>
         <condition object="status" variable="caught"><atleast>1</atleast>
           <set variable="status.caught">0</set>
           <push state="caught" />
@@ -613,10 +617,6 @@
           <atleast>4</atleast>
           <become object="over.message" sprite="won" />
           <push state="over" />
-        </condition>
-        <condition object="status" variable="score">
-          <above>best.score</above>
-          <copy variable="status.score" into="best.score" />
         </condition>
       </conditions>
       <timers>

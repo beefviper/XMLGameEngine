@@ -1,0 +1,518 @@
+<!-- voiddrift.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Void Drift should do.
+
+  A heading is in degrees clockwise from straight up. Hunters come every 12 to 24
+  seconds.
+-->
+<tests game="voiddrift" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: a ship at rest in the middle, facing up, and four big shards</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect object="ship" variable="x"><atleast><subtract><value><subtract><value>400</value><value><divide><value>ship.width</value><value>2</value></divide></value></subtract></value><value>1</value></subtract></atleast></expect> <expect object="ship" variable="x"><atmost><add><value><subtract><value>400</value><value><divide><value>ship.width</value><value>2</value></divide></value></subtract></value><value>1</value></add></atmost></expect> <expect object="ship" variable="y"><atleast><subtract><value><subtract><value>300</value><value><divide><value>ship.height</value><value>2</value></divide></value></subtract></value><value>1</value></subtract></atleast></expect> <expect object="ship" variable="y"><atmost><add><value><subtract><value>300</value><value><divide><value>ship.height</value><value>2</value></divide></value></subtract></value><value>1</value></add></atmost></expect>
+    <expect object="ship" variable="heading"><equal>0</equal></expect>
+    <expect object="ship" variable="lives"><equal>3</equal></expect>
+    <expect object="ship" variable="score"><equal>0</equal></expect>
+    <expect object="bigshards" total="count"><equal>4</equal></expect>
+    <expect object="mediumshards" total="count"><equal>0</equal></expect>
+    <expect object="smallshards" total="count"><equal>0</equal></expect>
+    <expect object="shot" total="count"><equal>0</equal></expect>
+    <expect object="hunter"><hidden /></expect>
+    <expect object="smallhunter"><hidden /></expect>
+    <expect object="best"><shown /></expect>
+  </test>
+
+  <test name="calm" from="playing">
+    <says>the shards out of the way and still</says>
+    <set group="bigshards" variable="x">740</set> <set group="bigshards" variable="y">540</set> <set group="bigshards" variable="velocity.x">0</set> <set group="bigshards" variable="velocity.y">0</set>
+  </test>
+
+  <!-- turning -->
+
+  <test name="turns" from="calm">
+    <says>a turn key turns the ship 240 a second for as long as it is held, and moves nothing else</says>
+    <remember name="was" object="ship" />
+    <press button="right" /> <wait>0.25</wait> <release button="right" />
+    <expect object="ship" variable="heading"><atleast>47</atleast></expect> <expect object="ship" variable="heading"><atmost>73</atmost></expect>
+    <remember name="then" object="ship" />
+    <wait>0.2</wait>
+    <expect object="ship" variable="heading"><equal>then.heading</equal></expect>
+    <expect object="ship" variable="x"><equal>was.x</equal></expect>
+    <expect object="ship" variable="y"><equal>was.y</equal></expect>
+    <expect object="ship" variable="width"><equal>was.width</equal></expect>
+  </test>
+
+  <test name="round" from="calm">
+    <says>counterclockwise from 0 comes from 360</says>
+    <press button="left" /> <wait>0.1</wait> <release button="left" />
+    <expect object="ship" variable="heading"><above>300</above></expect>
+    <expect object="ship" variable="heading"><below>345</below></expect>
+  </test>
+
+  <test name="both" from="turns">
+    <says>both ways at once cancel</says>
+    <press button="right" />
+    <press button="left" />
+    <remember name="was" object="ship" />
+    <wait>0.2</wait>
+    <expect object="ship" variable="heading"><equal>was.heading</equal></expect>
+    <release button="left" />
+    <release button="right" />
+  </test>
+
+  <!-- the engine -->
+
+  <test name="pushes" from="calm">
+    <says>it pushes the way the ship faces</says>
+    <press button="w" /> <wait>0.1</wait> <release button="w" />
+    <expect object="ship" variable="velocity.y"><below>-15</below></expect>
+    <expect object="ship" variable="velocity.x"><atleast>-0.01</atleast></expect> <expect object="ship" variable="velocity.x"><atmost>0.01</atmost></expect>
+    <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">90</set> <press button="w" /> <wait>0.1</wait> <release button="w" /> <expect object="ship" variable="velocity.x"><above>15</above></expect> <expect object="ship" variable="velocity.y"><atleast>-0.01</atleast></expect> <expect object="ship" variable="velocity.y"><atmost>0.01</atmost></expect>
+    <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">180</set> <press button="w" /> <wait>0.1</wait> <release button="w" /> <expect object="ship" variable="velocity.y"><above>15</above></expect>
+    <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">270</set> <press button="w" /> <wait>0.1</wait> <release button="w" /> <expect object="ship" variable="velocity.x"><below>-15</below></expect>
+    <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">45</set> <press button="w" /> <wait>0.1</wait> <release button="w" /> <expect object="ship" variable="velocity.x"><above>10</above></expect> <expect object="ship" variable="velocity.y"><atleast><subtract><value><subtract><value>0</value><value>ship.velocity.x</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="ship" variable="velocity.y"><atmost><add><value><subtract><value>0</value><value>ship.velocity.x</value></subtract></value><value>0.01</value></add></atmost></expect>
+  </test>
+
+  <test name="flame" from="calm">
+    <says>and shows its flame while it is held</says>
+    <expect object="ship" sprite="coasting" />
+    <set variable="ship.heading">90</set>
+    <press button="w" />
+    <wait>0.02</wait>
+    <expect object="ship" sprite="burning" />
+    <release button="w" />
+    <wait>0.02</wait>
+    <expect object="ship" sprite="coasting" />
+  </test>
+
+  <test name="drifts" from="calm">
+    <says>without it the ship drifts, losing half its speed in 0.57 seconds</says>
+    <set variable="ship.x">300</set> <set variable="ship.y">250</set> <set variable="ship.velocity.x">180</set>
+    <wait>0.57</wait>
+    <expect object="ship" variable="velocity.x"><atleast>83</atleast></expect> <expect object="ship" variable="velocity.x"><atmost>97</atmost></expect>
+    <expect object="ship" variable="x"><above>360</above></expect>
+  </test>
+
+  <test name="topspeed" from="calm">
+    <says>held, it has a top speed</says>
+    <set variable="ship.heading">90</set>
+    <press button="w" />
+    <wait>5</wait>
+    <expect object="ship" variable="velocity.x"><atleast>262</atleast></expect> <expect object="ship" variable="velocity.x"><atmost>270</atmost></expect>
+    <release button="w" />
+  </test>
+
+  <test name="across" from="calm">
+    <says>held across a pause it is still held after it</says>
+    <press button="w" />
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="playing" />
+    <set variable="ship.velocity.y">0</set>
+    <wait>0.1</wait>
+    <expect object="ship" variable="velocity.y"><below>-15</below></expect>
+    <release button="w" />
+  </test>
+
+  <!-- the edges -->
+
+  <test name="side" from="calm">
+    <says>what leaves on one side comes in on the other</says>
+    <set variable="ship.x">760</set> <set variable="ship.y">250</set> <set variable="ship.velocity.x">180</set>
+    <expect object="ship" variable="x"><below>0</below><within>0.8</within></expect>
+    <expect object="ship" variable="x"><above><subtract><value>0</value><value>ship.width</value></subtract></above></expect>
+  </test>
+
+  <test name="top" from="calm">
+    <says>top and bottom too</says>
+    <set variable="ship.x">300</set> <set variable="ship.y">4</set> <set variable="ship.velocity.y">-180</set>
+    <expect object="ship" variable="y"><above>500</above><within>1</within></expect>
+  </test>
+
+  <test name="shard" from="calm">
+    <says>and shards</says>
+    <set variable="bigshards.1.x">780</set> <set variable="bigshards.1.y">300</set> <set variable="bigshards.1.velocity.x">120</set>
+    <expect object="bigshards.1" variable="x"><below>0</below><within>1</within></expect>
+    <expect object="bigshards.1"><shown /></expect>
+  </test>
+
+  <!-- shooting -->
+
+  <test name="fires" from="calm">
+    <says>a shot leaves the nose, the way the ship faces</says>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="shot" total="count"><equal>1</equal></expect>
+    <expect object="shot.1" variable="velocity.x"><equal>0</equal></expect>
+    <expect object="shot.1" variable="velocity.y"><equal>-480</equal></expect>
+    <expect object="shot.1" variable="x"><atleast><subtract><value><subtract><value><add><value>ship.x</value><value><divide><value>ship.width</value><value>2</value></divide></value></add></value><value><divide><value>shot.1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="shot.1" variable="x"><atmost><add><value><subtract><value><add><value>ship.x</value><value><divide><value>ship.width</value><value>2</value></divide></value></add></value><value><divide><value>shot.1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="shot.1" variable="y"><below>290</below></expect>
+  </test>
+
+  <test name="aside" from="fires">
+    <says>turned, it goes that way</says>
+    <set variable="ship.heading">90</set>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="shot.2" variable="velocity.x"><equal>480</equal></expect>
+    <expect object="shot.2" variable="velocity.y"><atleast>-0.01</atleast></expect> <expect object="shot.2" variable="velocity.y"><atmost>0.01</atmost></expect>
+    <expect object="shot.2" variable="x"><above>410</above></expect>
+  </test>
+
+  <test name="four" from="calm">
+    <says>four at most in the air, and then there is room again</says>
+    <tap button="space">4</tap>
+    <wait>0.02</wait>
+    <expect object="shot" total="count"><equal>4</equal></expect>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="shot" total="count"><equal>4</equal></expect>
+    <expect object="shot" total="count"><equal>0</equal><within>1.2</within></expect>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="shot" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="wraps" from="calm">
+    <says>a shot goes round the screen, and is gone after a second</says>
+    <tap button="space" />
+    <wait>0.8</wait>
+    <expect object="shot.1" variable="y"><above>300</above></expect>
+    <expect object="shot" total="count"><equal>0</equal><within>0.3</within></expect>
+  </test>
+
+  <!-- breaking shards -->
+
+  <test name="big" from="calm">
+    <says>a big shard is 20, and breaks into two medium ones where it was</says>
+    <set variable="ship.x">300</set> <set variable="ship.y">480</set> <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">0</set>
+    <wait>0.02</wait>
+    <set variable="bigshards.1.x"><subtract><value><add><value>ship.x</value><value><divide><value>ship.width</value><value>2</value></divide></value></add></value><value><divide><value>bigshards.1.width</value><value>2</value></divide></value></subtract></set> <set variable="bigshards.1.y">200</set> <set variable="bigshards.1.velocity.x">0</set> <set variable="bigshards.1.velocity.y">0</set>
+    <tap button="space" />
+    <repeat>
+      <until object="mediumshards" total="count"><equal>2</equal><within>1</within></until>
+      <wait>0.02</wait>
+    </repeat>
+    <expect object="ship" variable="score"><equal>20</equal></expect>
+    <expect object="bigshards.1"><hidden /></expect>
+    <expect object="shot" total="count"><equal>0</equal></expect>
+    <expect object="mediumA.1" variable="x"><atleast><subtract><value><subtract><value><add><value>bigshards.1.x</value><value><divide><value>bigshards.1.width</value><value>2</value></divide></value></add></value><value><divide><value>mediumA.1.width</value><value>2</value></divide></value></subtract></value><value>14</value></subtract></atleast></expect> <expect object="mediumA.1" variable="x"><atmost><add><value><subtract><value><add><value>bigshards.1.x</value><value><divide><value>bigshards.1.width</value><value>2</value></divide></value></add></value><value><divide><value>mediumA.1.width</value><value>2</value></divide></value></subtract></value><value>14</value></add></atmost></expect> <expect object="mediumA.1" variable="y"><atleast><subtract><value><subtract><value><add><value>bigshards.1.y</value><value><divide><value>bigshards.1.height</value><value>2</value></divide></value></add></value><value><divide><value>mediumA.1.height</value><value>2</value></divide></value></subtract></value><value>14</value></subtract></atleast></expect> <expect object="mediumA.1" variable="y"><atmost><add><value><subtract><value><add><value>bigshards.1.y</value><value><divide><value>bigshards.1.height</value><value>2</value></divide></value></add></value><value><divide><value>mediumA.1.height</value><value>2</value></divide></value></subtract></value><value>14</value></add></atmost></expect>
+    <expect object="mediumB.1" variable="x"><atleast><subtract><value><subtract><value><add><value>bigshards.1.x</value><value><divide><value>bigshards.1.width</value><value>2</value></divide></value></add></value><value><divide><value>mediumB.1.width</value><value>2</value></divide></value></subtract></value><value>14</value></subtract></atleast></expect> <expect object="mediumB.1" variable="x"><atmost><add><value><subtract><value><add><value>bigshards.1.x</value><value><divide><value>bigshards.1.width</value><value>2</value></divide></value></add></value><value><divide><value>mediumB.1.width</value><value>2</value></divide></value></subtract></value><value>14</value></add></atmost></expect> <expect object="mediumB.1" variable="y"><atleast><subtract><value><subtract><value><add><value>bigshards.1.y</value><value><divide><value>bigshards.1.height</value><value>2</value></divide></value></add></value><value><divide><value>mediumB.1.height</value><value>2</value></divide></value></subtract></value><value>14</value></subtract></atleast></expect> <expect object="mediumB.1" variable="y"><atmost><add><value><subtract><value><add><value>bigshards.1.y</value><value><divide><value>bigshards.1.height</value><value>2</value></divide></value></add></value><value><divide><value>mediumB.1.height</value><value>2</value></divide></value></subtract></value><value>14</value></add></atmost></expect>
+    <expect object="mediumA.1" variable="velocity.y"><above>0</above></expect>
+    <expect object="mediumB.1" variable="velocity.y"><below>0</below></expect>
+  </test>
+
+  <test name="medium" from="calm">
+    <says>a medium one is 50, and breaks into two small ones</says>
+    <spawn object="mediumshards" />
+    <wait>0.02</wait>
+    <set variable="ship.x">300</set> <set variable="ship.y">480</set> <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">0</set> <wait>0.02</wait> <set variable="mediumA.1.x"><subtract><value><add><value>ship.x</value><value><divide><value>ship.width</value><value>2</value></divide></value></add></value><value><divide><value>mediumA.1.width</value><value>2</value></divide></value></subtract></set> <set variable="mediumA.1.y">200</set> <set variable="mediumA.1.velocity.x">0</set> <set variable="mediumA.1.velocity.y">0</set> <tap button="space" />
+    <expect object="smallshards" total="count"><equal>2</equal><within>1</within></expect>
+    <expect object="mediumshards" total="count"><equal>0</equal></expect>
+    <expect object="ship" variable="score"><equal>50</equal></expect>
+  </test>
+
+  <test name="small" from="calm">
+    <says>a small one is 100, and nothing comes out of it</says>
+    <spawn object="smallshards" />
+    <wait>0.02</wait>
+    <set variable="ship.x">300</set> <set variable="ship.y">480</set> <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">0</set> <wait>0.02</wait> <set variable="smallA.1.x"><subtract><value><add><value>ship.x</value><value><divide><value>ship.width</value><value>2</value></divide></value></add></value><value><divide><value>smallA.1.width</value><value>2</value></divide></value></subtract></set> <set variable="smallA.1.y">200</set> <set variable="smallA.1.velocity.x">0</set> <set variable="smallA.1.velocity.y">0</set> <tap button="space" />
+    <expect object="smallshards" total="count"><equal>0</equal><within>1</within></expect>
+    <expect object="ship" variable="score"><equal>100</equal></expect>
+  </test>
+
+  <test name="nolimit" from="calm">
+    <says>there is no limit to them</says>
+    <spawn object="mediumshards" />
+    <spawn object="mediumshards" />
+    <spawn object="mediumshards" />
+    <spawn object="mediumshards" />
+    <spawn object="mediumshards" />
+    <spawn object="mediumshards" />
+    <spawn object="mediumshards" />
+    <spawn object="mediumshards" />
+    <wait>0.02</wait>
+    <expect object="mediumshards" total="count"><equal>8</equal></expect>
+    <set variable="ship.x">300</set> <set variable="ship.y">480</set> <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">0</set> <wait>0.02</wait> <set variable="bigshards.1.x"><subtract><value><add><value>ship.x</value><value><divide><value>ship.width</value><value>2</value></divide></value></add></value><value><divide><value>bigshards.1.width</value><value>2</value></divide></value></subtract></set> <set variable="bigshards.1.y">200</set> <set variable="bigshards.1.velocity.x">0</set> <set variable="bigshards.1.velocity.y">0</set> <tap button="space" />
+    <expect object="mediumshards" total="count"><equal>10</equal><within>1</within></expect>
+  </test>
+
+  <test name="theirs" from="calm">
+    <says>a hunter's shot breaks one too, for no points, and is spent</says>
+    <set variable="ship.x">60</set> <set variable="ship.y">520</set> <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">0</set>
+    <set variable="bigshards.1.x">400</set> <set variable="bigshards.1.y">200</set>
+    <spawn object="huntershot"><position><x>420</x><y>140</y></position></spawn>
+    <expect object="mediumshards" total="count"><equal>2</equal><within>0.5</within></expect>
+    <expect object="bigshards.1"><hidden /></expect>
+    <expect object="huntershot" total="count"><equal>0</equal></expect>
+    <expect object="ship" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="wave" from="calm">
+    <says>a whole wave broken down is 2080, and the next comes in</says>
+    <set variable="ship.x">300</set> <set variable="ship.y">480</set> <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">0</set>
+    <repeat>
+      <until object="bigshards" total="count"><equal>0</equal><within>60</within></until>
+      <die object="hunter" /> <die object="smallhunter" />
+      <set group="mediumshards" variable="x">740</set> <set group="mediumshards" variable="y">540</set> <set group="mediumshards" variable="velocity.x">0</set> <set group="mediumshards" variable="velocity.y">0</set>
+      <set group="bigshards" variable="x"><subtract><value><add><value>ship.x</value><value><divide><value>ship.width</value><value>2</value></divide></value></add></value><value>30</value></subtract></set>
+      <set group="bigshards" variable="y">200</set>
+      <set group="bigshards" variable="velocity.x">0</set>
+      <set group="bigshards" variable="velocity.y">0</set>
+      <tap button="space" />
+      <wait>0.1</wait>
+    </repeat> <expect object="ship" variable="score"><equal>80</equal></expect>
+    <repeat>
+      <until object="mediumshards" total="count"><equal>0</equal><within>60</within></until>
+      <die object="hunter" /> <die object="smallhunter" />
+      <set group="smallshards" variable="x">740</set> <set group="smallshards" variable="y">540</set> <set group="smallshards" variable="velocity.x">0</set> <set group="smallshards" variable="velocity.y">0</set>
+      <set group="mediumshards" variable="x"><subtract><value><add><value>ship.x</value><value><divide><value>ship.width</value><value>2</value></divide></value></add></value><value>20</value></subtract></set>
+      <set group="mediumshards" variable="y">200</set>
+      <set group="mediumshards" variable="velocity.x">0</set>
+      <set group="mediumshards" variable="velocity.y">0</set>
+      <tap button="space" />
+      <wait>0.1</wait>
+    </repeat> <expect object="ship" variable="score"><equal>480</equal></expect>
+    <repeat>
+      <until object="ship" variable="score"><atleast>2080</atleast><within>60</within></until>
+      <die object="hunter" /> <die object="smallhunter" />
+      <set group="smallshards" variable="x"><subtract><value><add><value>ship.x</value><value><divide><value>ship.width</value><value>2</value></divide></value></add></value><value>10</value></subtract></set>
+      <set group="smallshards" variable="y">200</set>
+      <set group="smallshards" variable="velocity.x">0</set>
+      <set group="smallshards" variable="velocity.y">0</set>
+      <tap button="space" />
+      <wait>0.1</wait>
+    </repeat> <expect object="ship" variable="score"><equal>2080</equal></expect>
+    <expect object="ship" variable="score"><equal>2080</equal></expect>
+    <expect object="bigshards" total="count"><equal>4</equal><within>0.1</within></expect>
+    <expect object="mediumshards" total="count"><equal>0</equal></expect>
+    <expect object="smallshards" total="count"><equal>0</equal></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="goeson" from="calm">
+    <says>with even a small one left the wave goes on</says>
+    <spawn object="smallshards" />
+    <wait>0.02</wait>
+    <set variable="smallA.1.x">700</set> <set variable="smallA.1.y">500</set> <set variable="smallA.1.velocity.x">0</set> <set variable="smallA.1.velocity.y">0</set>
+    <die object="bigshards" />
+    <wait>0.3</wait>
+    <expect object="bigshards" total="count"><equal>0</equal></expect>
+    <expect state="playing" />
+  </test>
+
+  <!-- the ship -->
+
+  <test name="hit" from="calm">
+    <says>a shard that hits it costs a ship, and breaks</says>
+    <set variable="ship.x">100</set> <set variable="ship.y">100</set> <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">0</set> <set variable="ship.velocity.x">60</set> <set variable="ship.velocity.y">30</set> <set variable="bigshards.3.x">105</set> <set variable="bigshards.3.y">105</set>
+    <set variable="ship.heading">135</set>
+    <expect object="ship"><hidden /><within>0.2</within></expect>
+    <expect object="ship" variable="lives"><equal>2</equal></expect>
+    <expect object="ship" variable="score"><equal>20</equal></expect>
+    <expect object="bigshards.3"><hidden /></expect>
+    <expect object="mediumshards" total="count"><equal>2</equal></expect>
+    <expect object="wreck.1"><shown /></expect>
+  </test>
+
+  <test name="back" from="hit">
+    <says>two seconds later it is back in the middle, at rest, facing up</says>
+    <set group="mediumshards" variable="x">740</set> <set group="mediumshards" variable="y">540</set> <set group="mediumshards" variable="velocity.x">0</set> <set group="mediumshards" variable="velocity.y">0</set>
+    <wait>1.7</wait>
+    <expect object="ship"><hidden /></expect>
+    <expect object="ship"><shown /><within>0.4</within></expect>
+    <expect object="ship" variable="x"><atleast><subtract><value><subtract><value>400</value><value><divide><value>ship.width</value><value>2</value></divide></value></subtract></value><value>1</value></subtract></atleast></expect> <expect object="ship" variable="x"><atmost><add><value><subtract><value>400</value><value><divide><value>ship.width</value><value>2</value></divide></value></subtract></value><value>1</value></add></atmost></expect> <expect object="ship" variable="y"><atleast><subtract><value><subtract><value>300</value><value><divide><value>ship.height</value><value>2</value></divide></value></subtract></value><value>1</value></subtract></atleast></expect> <expect object="ship" variable="y"><atmost><add><value><subtract><value>300</value><value><divide><value>ship.height</value><value>2</value></divide></value></subtract></value><value>1</value></add></atmost></expect>
+    <expect object="ship" variable="heading"><equal>0</equal></expect>
+    <expect object="ship" variable="velocity.x"><equal>0</equal></expect>
+    <expect object="ship" variable="velocity.y"><equal>0</equal></expect>
+    <expect object="wreck" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="clear" from="hit">
+    <says>but not before the middle is clear</says>
+    <set group="mediumshards" variable="x">740</set> <set group="mediumshards" variable="y">540</set> <set group="mediumshards" variable="velocity.x">0</set> <set group="mediumshards" variable="velocity.y">0</set>
+    <set variable="bigshards.2.x"><subtract><value>460</value><value><divide><value>bigshards.2.width</value><value>2</value></divide></value></subtract></set> <set variable="bigshards.2.y"><subtract><value>300</value><value><divide><value>bigshards.2.height</value><value>2</value></divide></value></subtract></set> <set variable="bigshards.2.velocity.x">0</set> <set variable="bigshards.2.velocity.y">0</set>
+    <expect object="ship"><hidden /><for>5</for></expect>
+    <set group="bigshards" variable="x">740</set> <set group="bigshards" variable="y">540</set> <set group="bigshards" variable="velocity.x">0</set> <set group="bigshards" variable="velocity.y">0</set>
+    <expect object="ship"><shown /><within>0.1</within></expect>
+  </test>
+
+  <test name="pixels" from="calm">
+    <says>it is its lines that touch: a shard in the corner of its box does not</says>
+    <set variable="ship.x">100</set> <set variable="ship.y">100</set> <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">0</set>
+    <set variable="bigshards.4.x"><add><value>96</value><value>ship.width</value></add></set> <set variable="bigshards.4.y">102</set>
+    <wait>0.1</wait>
+    <expect object="ship"><shown /></expect>
+    <expect object="ship" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="warp" from="calm">
+    <says>warp puts it somewhere else in the window</says>
+    <remember name="was" object="ship" />
+    <tap button="s" />
+    <wait>0.02</wait>
+    <expect object="ship" variable="x"><unequal>was.x</unequal></expect>
+    <expect object="ship" variable="x"><atleast>20</atleast></expect> <expect object="ship" variable="x"><atmost>740</atmost></expect>
+    <expect object="ship" variable="y"><atleast>20</atleast></expect> <expect object="ship" variable="y"><atmost>540</atmost></expect>
+  </test>
+
+  <test name="extra" from="calm">
+    <says>every ten thousand points is another ship, and the best score follows</says>
+    <set variable="ship.score">10020</set>
+    <expect object="ship" variable="lives"><equal>4</equal><within>0.1</within></expect>
+    <expect object="ship" variable="next"><equal>20000</equal></expect>
+    <wait>0.1</wait>
+    <expect object="ship" variable="lives"><equal>4</equal></expect>
+    <expect object="best" variable="score"><equal>10020</equal></expect>
+  </test>
+
+  <!-- the hunters -->
+
+  <test name="hunter" from="calm">
+    <says>within 24 seconds one comes in from the left, and shoots</says>
+    <expect object="hunter"><shown /><within>24.3</within></expect>
+    <expect object="hunter" variable="x"><below>0</below></expect>
+    <expect object="hunter" variable="velocity.x"><above>0</above></expect>
+    <expect object="wildshot" total="count"><equal>1</equal><within>1.2</within></expect>
+  </test>
+
+  <test name="twohundred" from="calm">
+    <says>shot, it is 200</says>
+    <set variable="ship.x">300</set> <set variable="ship.y">480</set> <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">0</set>
+    <reveal object="hunter" />
+    <wait>0.02</wait>
+    <set variable="hunter.x"><subtract><value><add><value>ship.x</value><value><divide><value>ship.width</value><value>2</value></divide></value></add></value><value><divide><value>hunter.width</value><value>2</value></divide></value></subtract></set> <set variable="hunter.y">200</set> <set variable="hunter.velocity.x">0</set> <set variable="hunter.velocity.y">0</set>
+    <tap button="space" />
+    <expect object="hunter"><hidden /><within>1</within></expect>
+    <expect object="ship" variable="score"><equal>200</equal></expect>
+  </test>
+
+  <test name="meetshunter" from="calm">
+    <says>a shard that meets the big one breaks it, and itself, for no points</says>
+    <set variable="ship.x">60</set> <set variable="ship.y">60</set> <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">0</set>
+    <reveal object="hunter" />
+    <set variable="hunter.x">380</set> <set variable="hunter.y">300</set> <set variable="hunter.velocity.x">0</set> <set variable="hunter.velocity.y">0</set>
+    <set variable="bigshards.1.x">360</set> <set variable="bigshards.1.y">280</set> <set variable="bigshards.1.velocity.x">60</set> <set variable="bigshards.1.velocity.y">60</set>
+    <expect object="hunter"><hidden /><within>0.6</within></expect>
+    <expect object="bigshards.1"><hidden /></expect>
+    <expect object="mediumshards" total="count"><equal>2</equal></expect>
+    <expect object="ship" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="meetssmallhunter" from="calm">
+    <says>a shard that meets the small one breaks it, and itself, for no points</says>
+    <set variable="ship.x">60</set> <set variable="ship.y">60</set> <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">0</set>
+    <reveal object="smallhunter" />
+    <set variable="smallhunter.x">380</set> <set variable="smallhunter.y">300</set> <set variable="smallhunter.velocity.x">0</set> <set variable="smallhunter.velocity.y">0</set>
+    <set variable="bigshards.1.x">360</set> <set variable="bigshards.1.y">280</set> <set variable="bigshards.1.velocity.x">60</set> <set variable="bigshards.1.velocity.y">60</set>
+    <expect object="smallhunter"><hidden /><within>0.6</within></expect>
+    <expect object="bigshards.1"><hidden /></expect>
+    <expect object="mediumshards" total="count"><equal>2</equal></expect>
+    <expect object="ship" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="bigone" from="calm">
+    <says>at no score it is always the big one</says>
+    <set variable="hunting.luck">0.1</set>
+    <set variable="hunting.due">1</set>
+    <expect object="hunter"><shown /><within>0.1</within></expect>
+    <expect object="smallhunter"><hidden /></expect>
+    <expect object="hunting" variable="due"><equal>0</equal></expect>
+  </test>
+
+  <test name="smallone" from="calm">
+    <says>the higher the score, the likelier the small one, which aims at the ship</says>
+    <set variable="ship.score">8000</set>
+    <set variable="hunting.luck">0.1</set>
+    <set variable="hunting.due">1</set>
+    <expect object="smallhunter"><shown /><within>0.1</within></expect>
+    <expect object="hunter"><hidden /></expect>
+    <expect object="smallhunter" variable="width"><below>hunter.width</below></expect>
+    <expect object="huntershot" total="count"><equal>1</equal><within>1.2</within></expect>
+    <expect object="huntershot.1" variable="velocity.x"><above>100</above></expect>
+  </test>
+
+  <test name="thousand" from="smallone">
+    <says>and is a thousand</says>
+    <set variable="ship.x">300</set> <set variable="ship.y">480</set> <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">0</set>
+    <wait>0.02</wait>
+    <set variable="smallhunter.x"><subtract><value><add><value>ship.x</value><value><divide><value>ship.width</value><value>2</value></divide></value></add></value><value><divide><value>smallhunter.width</value><value>2</value></divide></value></subtract></set> <set variable="smallhunter.y">200</set> <set variable="smallhunter.velocity.x">0</set> <set variable="smallhunter.velocity.y">0</set>
+    <set variable="huntershot.1.x">10</set> <set variable="huntershot.1.y">10</set> <set variable="huntershot.1.velocity.x">0</set> <set variable="huntershot.1.velocity.y">0</set>
+    <tap button="space" />
+    <expect object="smallhunter"><hidden /><within>1</within></expect>
+    <expect object="ship" variable="score"><equal>9000</equal></expect>
+  </test>
+
+  <test name="leads" from="calm">
+    <says>it shoots where the ship will be</says>
+    <reveal object="smallhunter" />
+    <repeat>
+      <until object="huntershot" total="count"><equal>1</equal><within>1.6</within></until>
+      <set variable="smallhunter.x">380</set> <set variable="smallhunter.y">150</set> <set variable="smallhunter.velocity.x">0</set> <set variable="smallhunter.velocity.y">0</set>
+      <set variable="ship.x">380</set> <set variable="ship.y">450</set> <set variable="ship.velocity.x">150</set> <set variable="ship.velocity.y">0</set>
+      <wait>0.02</wait>
+    </repeat>
+    <expect object="huntershot.1" variable="velocity.y"><above>0</above></expect>
+    <expect object="huntershot.1" variable="velocity.x"><above><multiply><value>0.2</value><value>huntershot.1.velocity.y</value></multiply></above></expect>
+  </test>
+
+  <!-- the end -->
+
+  <test name="lost" from="calm">
+    <says>the last ship lost is the end, the shards still under it</says>
+    <set variable="ship.lives">1</set>
+    <set variable="ship.x">100</set> <set variable="ship.y">100</set> <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">0</set> <set variable="ship.velocity.x">60</set> <set variable="ship.velocity.y">30</set> <set variable="bigshards.3.x">105</set> <set variable="bigshards.3.y">105</set>
+    <expect state="over"><within>0.3</within></expect>
+    <expect object="over.message"><shown /></expect>
+    <expect object="over.again"><shown /></expect>
+    <expect object="bigshards.1"><shown /></expect>
+    <wait>2.5</wait>
+    <expect object="ship" variable="lives"><equal>0</equal></expect>
+    <expect object="ship"><hidden /></expect>
+  </test>
+
+  <test name="newgame" from="lost">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="ship" variable="lives"><equal>3</equal></expect>
+    <expect object="ship" variable="score"><equal>0</equal></expect>
+    <expect object="ship" variable="heading"><equal>0</equal></expect>
+    <expect object="bigshards" total="count"><equal>4</equal></expect>
+    <expect object="mediumshards" total="count"><equal>0</equal></expect>
+    <expect object="shot" total="count"><equal>0</equal></expect>
+    <expect object="ship"><shown /></expect>
+    <expect object="best" variable="score"><equal>20</equal></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still, and lets it go on</says>
+    <expect object="ship"><shown /></expect>
+    <expect object="score"><shown /></expect>
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <expect object="bigshards.1"><shown /></expect>
+    <remember name="then" object="bigshards.1" />
+    <wait>0.5</wait>
+    <expect object="bigshards.1" variable="x"><equal>then.x</equal></expect>
+    <expect object="bigshards.1" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

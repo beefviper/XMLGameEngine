@@ -1,0 +1,305 @@
+<!-- volley.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Volley should do. Each test plays the game from its title, or from
+  where another test ends (from=).
+
+  The speeds: the ball is served at 540, and goes 702 from the fourth hit
+  and 912.6 from the twelfth.
+-->
+<tests game="volley" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <!-- the screens -->
+
+  <test name="title">
+    <says>the title shows its own words and nothing of the game</says>
+    <expect state="title" />
+    <expect object="title"><shown /></expect>
+    <expect object="start"><shown /></expect>
+    <expect object="ball"><hidden /></expect>
+    <expect object="paddles"><hidden /></expect>
+  </test>
+
+  <test name="space" from="title">
+    <says>Space does not start it: 1 and 2 say how many play</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="numpad2" />
+    <expect state="playing" />
+  </test>
+
+  <test name="playing" from="title">
+    <says>1 starts a game, with the ball, both paddles, the scores and the net</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="ball"><shown /></expect>
+    <expect object="paddle1"><shown /></expect>
+    <expect object="paddle2"><shown /></expect>
+    <expect object="score1"><shown /></expect>
+    <expect object="score2"><shown /></expect>
+    <expect object="net"><shown /></expect>
+    <expect object="title"><hidden /></expect>
+    <expect object="paused"><hidden /></expect>
+    <expect object="ball" variable="width"><equal>ball.size</equal></expect>
+    <expect object="ball" variable="height"><equal>ball.size</equal></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>Pause holds the game still, drawn under the word, and Pause again plays on</says>
+    <wait>0.2</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused"><shown /></expect>
+    <expect object="ball"><shown /></expect>
+    <expect object="score2"><shown /></expect>
+    <remember name="before" object="ball" />
+    <wait>0.5</wait>
+    <expect object="ball" variable="x"><equal>before.x</equal></expect>
+    <expect object="ball" variable="y"><equal>before.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+    <wait>0.1</wait>
+    <expect object="ball" variable="x"><unequal>before.x</unequal></expect>
+  </test>
+
+  <test name="over" from="playing">
+    <says>eleven points end it, over the game held still, and Space goes back to the title at nothing all</says>
+    <set variable="paddle2.score">11</set>
+    <expect state="over"><within>0.5</within></expect>
+    <expect object="gameover"><shown /></expect>
+    <expect object="continue"><shown /></expect>
+    <expect object="ball"><shown /></expect>
+    <expect object="score2"><shown /></expect>
+    <tap button="space" />
+    <expect state="title" />
+    <expect object="ball"><hidden /></expect>
+    <expect object="paddle2" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <!-- the ball -->
+
+  <test name="firsthit" from="playing">
+    <says>a ball met by the middle of the paddle goes straight back as fast as it came</says>
+    <set variable="ball.x">60</set>
+    <set variable="ball.y">352</set>
+    <set variable="ball.velocity.x">-540</set>
+    <set variable="ball.velocity.y">0</set>
+    <expect object="ball" variable="hits"><equal>1</equal><within>0.5</within></expect>
+    <expect object="ball" variable="velocity.x"><equal>540</equal></expect>
+    <expect object="ball" variable="velocity.y"><equal>0</equal></expect>
+  </test>
+
+  <test name="fourthhit" from="playing">
+    <says>the fourth hit makes the ball faster</says>
+    <set variable="ball.hits">3</set>
+    <set variable="ball.x">60</set>
+    <set variable="ball.y">352</set>
+    <set variable="ball.velocity.x">-540</set>
+    <set variable="ball.velocity.y">0</set>
+    <expect object="ball" variable="hits"><equal>4</equal><within>0.5</within></expect>
+    <expect object="ball" variable="speed"><equal>702</equal></expect>
+  </test>
+
+  <test name="fifthhit" from="fourthhit">
+    <says>the hits after the fourth leave its speed alone</says>
+    <set variable="ball.velocity.x">-702</set>
+    <expect object="ball" variable="hits"><equal>5</equal><within>0.5</within></expect>
+    <expect object="ball" variable="speed"><equal>702</equal></expect>
+  </test>
+
+  <test name="twelfthhit" from="fourthhit">
+    <says>the twelfth hit makes it faster again</says>
+    <set variable="ball.hits">11</set>
+    <set variable="ball.velocity.x">-702</set>
+    <expect object="ball" variable="hits"><equal>12</equal><within>0.5</within></expect>
+    <expect object="ball" variable="speed"><equal>912.6</equal></expect>
+  </test>
+
+  <test name="point" from="fourthhit">
+    <says>a ball past the left paddle is a point to the right one, and is served again at its first speed</says>
+    <set variable="ball.x">4</set>
+    <set variable="ball.velocity.x">-702</set>
+    <expect object="paddle2" variable="score"><equal>1</equal><within>0.5</within></expect>
+    <expect object="paddle1" variable="score"><equal>0</equal></expect>
+    <expect object="ball" variable="hits"><equal>0</equal></expect>
+    <expect object="ball" variable="speed"><equal>540</equal></expect>
+  </test>
+
+  <!-- who plays -->
+
+  <test name="watching" from="title">
+    <says>0 lets the computer play the left paddle too: it goes to meet the ball</says>
+    <tap button="num0" />
+    <expect state="playing" />
+    <set variable="paddle1.y">20</set>
+    <set variable="ball.x">640</set>
+    <set variable="ball.y">600</set>
+    <set variable="ball.velocity.x">-300</set>
+    <set variable="ball.velocity.y">0</set>
+    <expect object="paddle1" variable="y"><above>200</above><within>1</within></expect>
+  </test>
+
+  <test name="oneperson" from="playing">
+    <says>after 1 the left paddle is the person's: the computer leaves it alone</says>
+    <set variable="paddle1.y">20</set>
+    <set variable="ball.x">640</set>
+    <set variable="ball.y">600</set>
+    <set variable="ball.velocity.x">-300</set>
+    <set variable="ball.velocity.y">0</set>
+    <wait>1</wait>
+    <expect object="paddle1" variable="y"><equal>20</equal></expect>
+  </test>
+
+  <test name="computerfollows" from="playing">
+    <says>after 1 the computer has the right paddle, and keeps its middle by the ball's</says>
+    <set variable="ball.x">600</set>
+    <set variable="ball.y">600</set>
+    <set variable="ball.velocity.x">180</set>
+    <set variable="ball.velocity.y">0</set>
+    <wait>1.4</wait>
+    <expect object="paddle2" variable="y"><atleast>
+      <subtract><value>608</value><value><divide><value>paddle2.height</value><value>2</value></divide></value><value>15</value></subtract>
+    </atleast></expect>
+    <expect object="paddle2" variable="y"><atmost>
+      <add><value><subtract><value>608</value><value><divide><value>paddle2.height</value><value>2</value></divide></value></subtract></value><value>15</value></add>
+    </atmost></expect>
+  </test>
+
+  <test name="computerseat" from="playing">
+    <says>Up does nothing while the computer has the right paddle</says>
+    <set variable="ball.x">600</set>
+    <set variable="ball.y">352</set>
+    <set variable="ball.velocity.x">-60</set>
+    <set variable="ball.velocity.y">0</set>
+    <remember name="before" object="paddle2" />
+    <press button="up" />
+    <wait>0.2</wait>
+    <release button="up" />
+    <expect object="paddle2" variable="y"><equal>before.y</equal></expect>
+  </test>
+
+  <test name="twopeople" from="title">
+    <says>after 2 the right paddle is a person's: it stays where it is</says>
+    <tap button="num2" />
+    <expect state="playing" />
+    <remember name="before" object="paddle2" />
+    <set variable="ball.x">600</set>
+    <set variable="ball.y">600</set>
+    <set variable="ball.velocity.x">180</set>
+    <set variable="ball.velocity.y">0</set>
+    <wait>1.4</wait>
+    <expect object="paddle2" variable="y"><equal>before.y</equal></expect>
+  </test>
+
+  <test name="secondperson" from="twopeople">
+    <says>Up moves it for as long as it is held</says>
+    <press button="up" />
+    <wait>0.2</wait>
+    <release button="up" />
+    <wait>0.1</wait>
+    <expect object="paddle2" variable="y"><below><subtract><value>before.y</value><value>45</value></subtract></below></expect>
+    <expect object="paddle2" variable="velocity.y"><equal>0</equal></expect>
+    <remember name="letgo" object="paddle2" />
+    <wait>0.2</wait>
+    <expect object="paddle2" variable="y"><equal>letgo.y</equal></expect>
+  </test>
+
+  <!-- how well the computer plays -->
+
+  <test name="easyreturns" from="playing">
+    <says>the easy computer gets from the top to a corner to corner ball at the first speed</says>
+    <set variable="paddle2.y">0</set>
+    <set variable="ball.x">52</set>
+    <set variable="ball.y">24</set>
+    <set variable="ball.velocity.x">466.8</set>
+    <set variable="ball.velocity.y">271.5</set>
+    <expect object="ball" variable="hits"><equal>1</equal><within>5</within></expect>
+    <expect object="paddle1" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="easybeaten" from="playing">
+    <says>once the ball is faster, that shot beats it</says>
+    <set variable="paddle2.y">0</set>
+    <set variable="ball.x">52</set>
+    <set variable="ball.y">24</set>
+    <set variable="ball.velocity.x">606.8</set>
+    <set variable="ball.velocity.y">353</set>
+    <expect object="paddle1" variable="score"><equal>1</equal><within>5</within></expect>
+  </test>
+
+  <test name="smart" from="title">
+    <says>D on the title chooses the smart computer</says>
+    <tap button="a" />
+    <expect object="computer" sprite="easy" />
+    <tap button="d" />
+    <expect object="computer" sprite="smart" />
+    <tap button="num1" />
+    <expect state="playing" />
+  </test>
+
+  <test name="choicekept" from="smart">
+    <says>the choice is kept from one game to the next</says>
+    <set variable="paddle1.score">11</set>
+    <expect state="over"><within>0.5</within></expect>
+    <tap button="space" />
+    <expect state="title" />
+    <expect object="computer" sprite="smart" />
+  </test>
+
+  <test name="smartmiddle" from="smart">
+    <says>the smart computer goes back to the middle once the ball has left it</says>
+    <set variable="paddle2.y">0</set>
+    <set variable="ball.x">1000</set>
+    <set variable="ball.y">100</set>
+    <set variable="ball.velocity.x">-180</set>
+    <set variable="ball.velocity.y">0</set>
+    <wait>1.4</wait>
+    <expect object="paddle2" variable="y"><atleast>285</atleast></expect>
+    <expect object="paddle2" variable="y"><atmost>315</atmost></expect>
+  </test>
+
+  <test name="smartreturns" from="smartmiddle">
+    <says>from there it gets to the corner to corner ball the easy one loses to</says>
+    <set variable="ball.x">52</set>
+    <set variable="ball.y">24</set>
+    <set variable="ball.velocity.x">606.8</set>
+    <set variable="ball.velocity.y">353</set>
+    <expect object="ball" variable="hits"><equal>1</equal><within>5</within></expect>
+    <expect object="paddle1" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="smartbeaten" from="smartmiddle">
+    <says>and is beaten by it only at the speed of the twelfth hit</says>
+    <set variable="ball.x">52</set>
+    <set variable="ball.y">24</set>
+    <set variable="ball.velocity.x">788.8</set>
+    <set variable="ball.velocity.y">458.9</set>
+    <expect object="paddle1" variable="score"><equal>1</equal><within>5</within></expect>
+  </test>
+
+  <test name="chase" from="playing">
+    <says>the computer goes up to a ball at the top</says>
+    <set variable="ball.x">300</set> <set variable="ball.y">20</set> <set variable="ball.velocity.x">200</set> <set variable="ball.velocity.y">0</set> <set variable="paddle2.y">400</set>
+    <wait>0.08</wait> <wait>0.08</wait> <wait>0.08</wait> <wait>0.08</wait>
+    <wait>0.08</wait> <wait>0.08</wait> <wait>0.08</wait> <wait>0.08</wait>
+    <expect object="paddle2" variable="y"><below>350</below></expect>
+  </test>
+
+  <test name="yourkeys" from="playing">
+    <says>the other seat's keys, tapped, do not stop the computer's paddle on its way</says>
+    <set variable="ball.x">300</set> <set variable="ball.y">20</set> <set variable="ball.velocity.x">200</set> <set variable="ball.velocity.y">0</set> <set variable="paddle2.y">400</set>
+    <press button="up" /> <release button="up" /> <press button="down" /> <release button="down" /> <wait>0.08</wait>
+    <press button="up" /> <release button="up" /> <press button="down" /> <release button="down" /> <wait>0.08</wait>
+    <press button="up" /> <release button="up" /> <press button="down" /> <release button="down" /> <wait>0.08</wait>
+    <press button="up" /> <release button="up" /> <press button="down" /> <release button="down" /> <wait>0.08</wait>
+    <press button="up" /> <release button="up" /> <press button="down" /> <release button="down" /> <wait>0.08</wait>
+    <press button="up" /> <release button="up" /> <press button="down" /> <release button="down" /> <wait>0.08</wait>
+    <press button="up" /> <release button="up" /> <press button="down" /> <release button="down" /> <wait>0.08</wait>
+    <press button="up" /> <release button="up" /> <press button="down" /> <release button="down" /> <wait>0.08</wait>
+    <expect same="chase" />
+  </test>
+
+</tests>

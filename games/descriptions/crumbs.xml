@@ -664,6 +664,10 @@
         </input>
       </inputs>
       <conditions>
+        <condition object="status" variable="score">
+          <above>best.score</above>
+          <copy variable="status.score" into="best.score" />
+        </condition>
         <condition object="status" variable="lives">
           <atmost>0</atmost>
           <push state="over" />
@@ -731,10 +735,6 @@
         <condition name="extralife" object="status" variable="score" on="start"><atleast>10000</atleast>
           <inc variable="status.lives" />
           <play sound="extra" />
-        </condition>
-        <condition object="status" variable="score">
-          <above>best.score</above>
-          <copy variable="status.score" into="best.score" />
         </condition>
       </conditions>
     </state>

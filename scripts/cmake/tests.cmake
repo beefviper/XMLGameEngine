@@ -57,10 +57,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_schema_guide.cpp"
 	"xge/tests/engine/test_xml_text.cpp"
 	"xge/tests/engine/test_command_values.cpp"
-	"xge/tests/games/test_crumbs.cpp"
 	"xge/tests/engine/test_sound.cpp"
-	"xge/tests/games/test_scaffold.cpp"
-	"xge/tests/games/test_robothalls.cpp"
 	"xge/tests/engine/test_command_parsing.cpp"
 	"xge/tests/engine/test_object_variables.cpp"
 	"xge/tests/engine/test_conditions.cpp"
@@ -82,39 +79,13 @@ add_executable(xgetest
 	"xge/tests/engine/test_calc.cpp"
 	"xge/tests/engine/test_backends.cpp"
 	"xge/tests/engine/test_group.cpp"
-	"xge/tests/games/test_volley.cpp"
-	"xge/tests/games/test_brickbat.cpp"
-	"xge/tests/games/test_lilyrun.cpp"
-	"xge/tests/games/test_prismfall.cpp"
-	"xge/tests/games/test_cometrun.cpp"
-	"xge/tests/games/test_sparring.cpp"
-	"xge/tests/games/test_embers.cpp"
-	"xge/tests/games/test_tinrow.cpp"
-	"xge/tests/games/test_belfry.cpp"
 	"xge/tests/games/test_tumblers.cpp"
-	"xge/tests/games/test_crownfall.cpp"
-	"xge/tests/games/test_sunwell.cpp"
-	"xge/tests/games/test_homefold.cpp"
-	"xge/tests/games/test_mowline.cpp"
-	"xge/tests/games/test_fenceline.cpp"
-	"xge/tests/games/test_burrow.cpp"
-	"xge/tests/games/test_sapper.cpp"
-	"xge/tests/games/test_shortorder.cpp"
-	"xge/tests/games/test_wicket.cpp"
-	"xge/tests/games/test_ravine.cpp"
-	"xge/tests/games/test_hailword.cpp"
 	"xge/tests/engine/test_cells.cpp"
 	"xge/tests/engine/test_puzzles.cpp"
-	"xge/tests/games/test_hedgehop.cpp"
-	"xge/tests/games/test_subhunt.cpp"
-	"xge/tests/games/test_rockfall.cpp"
-	"xge/tests/games/test_coralkeep.cpp"
 	"xge/tests/engine/test_lines_and_pixels.cpp"
 	"xge/tests/engine/test_bitmap_sprites.cpp"
 	"xge/tests/engine/test_svg_sprites.cpp"
-	"xge/tests/games/test_touchdown.cpp"
-	"xge/tests/games/test_voiddrift.cpp"
-	"xge/tests/games/test_nightwings.cpp"
+	"xge/tests/engine/test_headings.cpp"
 	"xge/tests/engine/test_builtin_font.cpp"
 	"xge/tests/engine/test_drawn_text.cpp"
 	"xge/tests/engine/test_picture_scale.cpp"
@@ -122,50 +93,33 @@ add_executable(xgetest
 	"xge/tests/engine/test_pieces.cpp"
 	"xge/tests/engine/test_scenes.cpp"
 	"xge/tests/engine/test_text.cpp"
-	"xge/tests/games/test_snowhouse.cpp"
 	"xge/tests/engine/test_pictures.cpp"
 	"xge/tests/engine/test_resources.cpp"
 	"xge/tests/engine/test_store.cpp"
 	"xge/tests/engine/test_cli.cpp"
+	"xge/tests/engine/test_game_tests.cpp"
 	"xge/tests/engine/test_report.cpp"
 	"xge/tests/engine/test_data_folder.cpp"
 	"xge/tests/engine/test_packages.cpp"
 	"xge/tests/engine/test_generate.cpp"
 	"xge/tests/engine/test_web_js.cpp"
 	"xge/tests/engine/test_windows_cpp.cpp"
-	"xge/tests/games/test_swarmdive.cpp"
-	"xge/tests/games/test_vinerun.cpp"
+	"xge/tests/engine/test_paths.cpp"
+	"xge/tests/engine/test_demos.cpp"
 	"xge/tests/engine/test_places.cpp"
 	"xge/tests/engine/test_verbs.cpp"
-	"xge/tests/games/test_skyshield.cpp"
-	"xge/tests/games/test_tankduel.cpp"
-	"xge/tests/games/test_flaklanes.cpp"
-	"xge/tests/games/test_junkstorm.cpp"
-	"xge/tests/games/test_threekeys.cpp"
 	"xge/tests/engine/test_knock.cpp"
 	"xge/tests/engine/test_slopes_and_keys.cpp"
-	"xge/tests/games/test_puttpark.cpp"
 	"xge/tests/engine/test_flippers.cpp"
-	"xge/tests/games/test_pinball.cpp"
-	"xge/tests/games/test_cannonhill.cpp"
-	"xge/tests/games/test_speedway.cpp"
-	"xge/tests/games/test_checkers.cpp"
-	"xge/tests/games/test_reversi.cpp"
-	"xge/tests/games/test_fivedice.cpp"
-	"xge/tests/games/test_backgammon.cpp"
-	"xge/tests/games/test_inarow.cpp"
-	"xge/tests/games/test_crosswise.cpp"
-	"xge/tests/games/test_starleap.cpp"
-	"xge/tests/games/test_cornerhop.cpp"
 	"xge/tests/games/test_foxfold.cpp"
 	"xge/tests/games/test_computers.cpp"
 	"xge/tests/games/test_ahead.cpp"
-	"xge/tests/games/test_millward.cpp"
-	"xge/tests/games/test_dotsandboxes.cpp"
 	"xge/tests/engine/test_cards.cpp"
 	"xge/tests/engine/test_live.cpp"
 	"xge/tests/engine/test_steering.cpp"
 	"xge/tests/engine/test_hitbox.cpp"
+	"xge/tests/engine/test_maps.cpp"
+	"xge/tests/engine/test_thinking.cpp"
 	"xge/tests/engine/test_refused.cpp"
 	"xge/tests/engine/test_holes.cpp"
 	"xge/tests/engine/test_altitude.cpp"
@@ -173,8 +127,6 @@ add_executable(xgetest
 	"xge/tests/engine/test_computer.cpp"
 	"xge/tests/engine/test_spawn.cpp"
 	"xge/tests/engine/test_poses.cpp"
-	"xge/tests/games/test_cubehop.cpp"
-	"xge/tests/games/test_cellarpests.cpp"
 	"xge/cli/source/cli.cpp"
 	"xge/cli/source/generate.cpp"
 	"xge/cli/source/demos.cpp"
@@ -220,7 +172,21 @@ xge_place_program(xgetest)
 include(CTest)
 include(Catch)
 catch_discover_tests(xgetest
+	TEST_SPEC "~[own]"
 	WORKING_DIRECTORY "$<TARGET_FILE_DIR:xgetest>/games")
+
+# The games' own tests (games/tests/), a test per game: once as xgecli
+# --test plays them, and in the long tests on other steps and seeds.
+set(own_tests_long "")
+foreach(tests_file IN LISTS data_tests)
+	get_filename_component(game "${tests_file}" NAME_WE)
+	add_test(NAME "${game}.xml: the game's own tests"
+		COMMAND xgetest "[own]" -c "${game}"
+		WORKING_DIRECTORY "$<TARGET_FILE_DIR:xgetest>/games")
+	string(APPEND own_tests_long
+		"  add_test(\"own tests: ${game}\" \"$<TARGET_FILE:xgetest>\" \"[long][ownsteps]\" -c \"${game}\")\n"
+		"  set_tests_properties(\"own tests: ${game}\" PROPERTIES WORKING_DIRECTORY \"$<TARGET_FILE_DIR:xgetest>/games\")\n")
+endforeach()
 
 # A test program kept out of the ordinary ctest, given to ctest in a folder
 # of its own, build/<folder>, so its cases are counted and timed as
@@ -335,17 +301,18 @@ endfunction()
 # ordinary run skips them: every game with random keys for a long while,
 # every game damaged many ways, load and frame times, pace by the clock.
 # ctest --test-dir build/long -C <config> runs them, a test per game for the
-# random keys and the damaged files.
+# random keys, the damaged files and the games' own tests on other steps.
 set(shipped_games "")
 foreach(game_file IN LISTS data_xml)
 	get_filename_component(game "${game_file}" NAME_WE)
 	list(APPEND shipped_games "${game}")
 endforeach()
 xge_ctest_folder(xgetest long
-	SPEC "[long]"
+	SPEC "[long]~[ownsteps]"
 	EACH_GAME keys damaged demos
 	GAMES ${shipped_games}
-	SERIAL speed pace)
+	SERIAL speed pace
+	LINES ${own_tests_long})
 
 # Games written out by --generate, each a test: written into
 # output/<config>/generated/<generator>/<game>/, where it can be opened and

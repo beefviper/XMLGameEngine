@@ -1,0 +1,367 @@
+<!-- swarmdive.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Swarm Dive should do.
+
+  In its place a hornet is 40 from the next, and the rows are at 70, 100, 130, 160,
+  190 and 220 down. The swarm has flown in after six seconds.
+-->
+<tests game="swarmdive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: a swarm of 46, none of it on the screen yet</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect class="hornet" total="count"><equal>46</equal></expect>
+    <expect object="dragonfly" variable="lives"><equal>3</equal></expect>
+    <expect object="dragonfly" variable="score"><equal>0</equal></expect>
+    <expect object="dragonfly"><shown /></expect>
+    <expect object="best"><shown /></expect>
+    <expect object="queens.1.1" variable="y"><below>0</below></expect>
+    <expect object="guards.1.1" variable="y"><below>0</below></expect>
+    <expect object="wasps.1.1" variable="y"><below>0</below></expect>
+    <expect object="drones1.10.1" variable="x"><below>0</below></expect>
+    <expect object="drones3.1.1" variable="x"><below>0</below></expect>
+    <expect object="drones2.10.1" variable="x"><above>560</above></expect>
+  </test>
+
+  <test name="settled" from="playing">
+    <says>it flies in one behind another, and settles into six rows</says>
+    <wait>1</wait>
+    <expect object="drones1.1.1" variable="x"><above><add><value>drones1.10.1.x</value><value>100</value></add></above></expect>
+    <expect object="drones3.10.1" variable="x"><below>0</below></expect>
+    <wait>5.7</wait>
+    <expect object="queens.1.1" variable="y"><equal>70</equal></expect>
+    <expect object="guards.1.1" variable="y"><equal>100</equal></expect>
+    <expect object="wasps.1.1" variable="y"><equal>130</equal></expect>
+    <expect object="drones1.1.1" variable="y"><equal>160</equal></expect>
+    <expect object="drones2.1.1" variable="y"><equal>190</equal></expect>
+    <expect object="drones3.1.1" variable="y"><equal>220</equal></expect>
+    <expect object="drones1.10.1" variable="x"><atleast><subtract><value><add><value>drones1.1.1.x</value><value>360</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="drones1.10.1" variable="x"><atmost><add><value><add><value>drones1.1.1.x</value><value>360</value></add></value><value>0.01</value></add></atmost></expect>
+    <expect object="drones3.5.1" variable="x"><atleast><subtract><value><add><value>drones1.1.1.x</value><value>160</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="drones3.5.1" variable="x"><atmost><add><value><add><value>drones1.1.1.x</value><value>160</value></add></value><value>0.01</value></add></atmost></expect>
+    <expect object="guards.1.1" variable="x"><atleast><subtract><value><add><value>drones1.1.1.x</value><value>80</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="guards.1.1" variable="x"><atmost><add><value><add><value>drones1.1.1.x</value><value>80</value></add></value><value>0.01</value></add></atmost></expect>
+  </test>
+
+  <!-- the swarm -->
+
+  <test name="sways" from="settled">
+    <says>it sways from side to side</says>
+    <expect object="drones1.1.1" variable="x"><below>95</below><within>4.1</within></expect>
+    <expect object="drones1.1.1" variable="x"><above>110</above><within>4.1</within></expect>
+    <expect object="drones1.1.1" variable="x"><below>95</below><within>4.1</within></expect>
+    <expect object="drones1.1.1" variable="x"><above>75</above></expect>
+  </test>
+
+  <test name="dives" from="settled">
+    <says>a diver weaves down, aimed at the dragonfly</says>
+    <set variable="dragonfly.x">400</set>
+    <die object="dragonfly" />
+    <trigger object="guards.1.1" action="dive" />
+    <expect object="sting" total="count"><atleast>1</atleast><within>4</within></expect>
+    <expect object="guards.1.1" variable="y"><above>440</above><within>3</within></expect>
+    <expect object="guards.1.1" variable="x"><atleast>370</atleast></expect> <expect object="guards.1.1" variable="x"><atmost>430</atmost></expect>
+  </test>
+
+  <test name="returns" from="dives">
+    <says>goes off the bottom, and comes back to its place from the top</says>
+    <expect object="guards.1.1" variable="y"><below>0</below><within>2</within></expect>
+    <expect object="guards.1.1" variable="y"><equal>100</equal><within>2</within></expect>
+    <wait>1.7</wait>
+    <expect object="guards.1.1" variable="x"><atleast><subtract><value><subtract><value>guards.2.1.x</value><value>40</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="guards.1.1" variable="x"><atmost><add><value><subtract><value>guards.2.1.x</value><value>40</value></subtract></value><value>0.01</value></add></atmost></expect>
+    <expect object="guards.1.1" variable="x"><atleast><subtract><value><add><value>drones1.1.1.x</value><value>80</value></add></value><value>2</value></subtract></atleast></expect> <expect object="guards.1.1" variable="x"><atmost><add><value><add><value>drones1.1.1.x</value><value>80</value></add></value><value>2</value></add></atmost></expect>
+  </test>
+
+  <test name="escort" from="settled">
+    <says>a queen dives with the two guards nearest it</says>
+    <trigger object="queens.1.1" action="dive" />
+    <wait>0.6</wait>
+    <expect object="queens.1.1" variable="y"><unequal>70</unequal></expect>
+    <expect object="guards.2.1" variable="y"><unequal>100</unequal></expect>
+    <expect object="guards.4.1" variable="y"><equal>100</equal></expect>
+    <expect object="guards.5.1" variable="y"><equal>100</equal></expect>
+    <expect object="guards.6.1" variable="y"><equal>100</equal></expect>
+  </test>
+
+  <test name="fifty" from="settled">
+    <says>a guard shot in its place is 50</says>
+    <spawn object="shot"><position><x>300</x><y>500</y></position></spawn>
+    <wait>0.02</wait>
+    <set variable="shot.1.x"><add><value>guards.6.1.x</value><value>15</value></add></set> <set variable="shot.1.y">110</set>
+    <expect object="dragonfly" variable="score"><equal>50</equal><within>0.1</within></expect>
+    <expect object="guards.6.1"><hidden /></expect>
+    <expect object="boom.1"><shown /></expect>
+  </test>
+
+  <test name="hundred" from="settled">
+    <says>and diving 100</says>
+    <trigger object="guards.1.1" action="dive" />
+    <spawn object="shot"><position><x>300</x><y>500</y></position></spawn>
+    <wait>0.1</wait>
+    <set variable="shot.1.x"><add><value>guards.1.1.x</value><value><divide><value>guards.1.1.width</value><value>2</value></divide></value></add></set> <set variable="shot.1.y"><add><value>guards.1.1.y</value><value><divide><value>guards.1.1.height</value><value>2</value></divide></value></add></set> <set variable="shot.1.velocity.y">0</set>
+    <expect object="dragonfly" variable="score"><equal>100</equal><within>0.1</within></expect>
+    <expect object="guards.1.1"><hidden /></expect>
+  </test>
+
+  <test name="shot" from="settled">
+    <says>one shot from the dragonfly scores too</says>
+    <set variable="dragonfly.x"><subtract><value><add><value>drones3.5.1.x</value><value><divide><value>drones3.5.1.width</value><value>2</value></divide></value></add></value><value><divide><value>dragonfly.width</value><value>2</value></divide></value></subtract></set>
+    <tap button="space" />
+    <expect object="drones3.5.1"><hidden /><within>1</within></expect>
+    <expect object="dragonfly" variable="score"><equal>30</equal></expect>
+  </test>
+
+  <test name="next" from="shot">
+    <says>the swarm down, the next one flies in, the score and the dragonflies kept</says>
+    <die object="swarm" />
+    <wait>0.02</wait>
+    <expect class="hornet" total="count"><equal>46</equal></expect>
+    <expect object="queens.1.1" variable="y"><below>0</below></expect>
+    <expect object="guards.1.1" variable="y"><below>0</below></expect>
+    <expect object="wasps.1.1" variable="y"><below>0</below></expect>
+    <expect object="drones1.10.1" variable="x"><below>0</below></expect>
+    <expect object="drones3.1.1" variable="x"><below>0</below></expect>
+    <expect object="drones2.10.1" variable="x"><above>560</above></expect>
+    <expect object="dragonfly" variable="score"><equal>30</equal></expect>
+    <expect object="dragonfly" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <!-- the dragonfly -->
+
+  <test name="moves" from="playing">
+    <says>it moves both ways, and stops at the sides</says>
+    <remember name="was" object="dragonfly" />
+    <press button="a" /> <wait>0.2</wait> <release button="a" />
+    <expect object="dragonfly" variable="x"><below>was.x</below></expect>
+    <press button="d" /> <wait>3</wait> <release button="d" />
+    <expect object="dragonfly" variable="x"><above>500</above></expect>
+    <remember name="edge" object="dragonfly" />
+    <press button="d" /> <wait>0.2</wait> <release button="d" />
+    <expect object="dragonfly" variable="x"><atleast><subtract><value>edge.x</value><value>0.01</value></subtract></atleast></expect> <expect object="dragonfly" variable="x"><atmost><add><value>edge.x</value><value>0.01</value></add></atmost></expect>
+  </test>
+
+  <test name="bursts" from="settled">
+    <says>hit, it bursts, and only then is one lost and a fresh one in the middle</says>
+    <remember name="home" object="dragonfly" />
+    <set variable="dragonfly.x">100</set>
+    <spawn object="sting" />
+    <wait>0.02</wait>
+    <set variable="sting.1.x">110</set> <set variable="sting.1.y"><subtract><value>dragonfly.y</value><value>12</value></subtract></set>
+    <expect object="dragonfly"><hidden /><within>0.2</within></expect>
+    <expect object="dragonfly" variable="lives"><equal>3</equal></expect>
+    <expect object="wreck.1"><shown /></expect>
+    <expect object="dragonfly"><shown /><within>1.6</within></expect>
+    <expect object="dragonfly" variable="lives"><equal>2</equal></expect>
+  </test>
+
+  <!-- the best scores -->
+
+  <test name="best" from="playing">
+    <says>the best score follows the score up</says>
+    <set variable="dragonfly.score">240</set>
+    <wait>0.02</wait>
+    <expect object="best" variable="score"><equal>240</equal></expect>
+    <expect object="best"><reads>240</reads></expect>
+  </test>
+
+  <test name="lastpoints" from="playing">
+    <says>the last points of a game count for it too</says>
+    <set variable="dragonfly.score">500</set>
+    <set variable="dragonfly.lives">0</set>
+    <expect state="initial1"><within>0.2</within></expect>
+    <expect object="best" variable="score"><equal>500</equal></expect>
+  </test>
+
+  <test name="table">
+    <says>above the fifth best it asks for three letters: up and down go round them, space is the next</says>
+    <expect state="title" />
+    <expect object="table.1"><shown /></expect>
+    <expect object="table.1"><reads>AAA 0</reads></expect>
+    <tap button="num1" />
+    <set variable="dragonfly.score">240</set> <wait>0.02</wait> <set variable="dragonfly.lives">0</set> <expect state="initial1"><within>0.2</within></expect>
+    <expect object="entryscore"><reads>240</reads></expect>
+    <tap button="up">2</tap>
+    <wait>0.02</wait>
+    <expect object="letter1"><reads>C</reads></expect>
+    <tap button="s">3</tap>
+    <wait>0.02</wait>
+    <expect object="letter1"><reads>Z</reads></expect>
+    <tap button="space" />
+    <expect state="initial2" />
+    <tap button="w" />
+    <tap button="space" />
+    <expect state="initial3" />
+    <tap button="space" />
+    <expect state="title" />
+    <expect object="table.1"><reads>ZBA 240</reads></expect>
+    <expect object="table.2"><reads>AAA 0</reads></expect>
+    <expect object="dragonfly" variable="score"><equal>0</equal></expect>
+    <expect object="best"><reads>240</reads></expect>
+  </test>
+
+  <test name="lower" from="table">
+    <says>a lower one goes below it, and leaves the best alone</says>
+    <tap button="num1" />
+    <set variable="dragonfly.score">100</set> <wait>0.02</wait> <set variable="dragonfly.lives">0</set> <expect state="initial1"><within>0.2</within></expect>
+    <expect object="best" variable="score"><equal>240</equal></expect>
+    <expect object="letter1"><reads>A</reads></expect>
+    <tap button="space" />
+    <tap button="space" />
+    <tap button="space" />
+    <expect state="title" />
+    <expect object="table.1"><reads>ZBA 240</reads></expect>
+    <expect object="table.2"><reads>AAA 100</reads></expect>
+  </test>
+
+  <test name="higher" from="lower">
+    <says>a higher one above</says>
+    <tap button="num1" />
+    <set variable="dragonfly.score">300</set> <wait>0.02</wait> <set variable="dragonfly.lives">0</set> <expect state="initial1"><within>0.2</within></expect>
+    <tap button="down" />
+    <tap button="space" />
+    <tap button="space" />
+    <tap button="space" />
+    <expect state="title" />
+    <expect object="table.1"><reads>ZAA 300</reads></expect>
+    <expect object="table.2"><reads>ZBA 240</reads></expect>
+    <expect object="table.3"><reads>AAA 100</reads></expect>
+    <expect object="best"><reads>300</reads></expect>
+  </test>
+
+  <test name="notin" from="playing">
+    <says>one no better than the fifth is not asked</says>
+    <set group="table" variable="score">50</set>
+    <set variable="dragonfly.score">50</set>
+    <wait>0.02</wait>
+    <set variable="dragonfly.lives">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect state="over"><for>0.3</for></expect>
+    <expect object="again"><shown /></expect>
+    <expect object="drones1.1.1"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="notin">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="dragonfly" variable="score"><equal>0</equal></expect>
+    <expect object="dragonfly" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="alone" from="playing">
+    <says>on your own a dragonfly lost passes to no one</says>
+    <set variable="dragonfly.score">10</set>
+    <set variable="dragonfly.lost">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="dragonfly" variable="lost"><equal>0</equal></expect>
+    <expect object="dragonfly" variable="score"><equal>10</equal></expect>
+  </test>
+
+  <!-- two players -->
+
+  <test name="two">
+    <says>2 is a game for two: player 1 is told first, the game still under it</says>
+    <expect state="title" />
+    <tap button="num2" />
+    <expect state="player1" />
+    <expect object="player1.whose"><shown /></expect>
+    <remember name="was" object="dragonfly" />
+    <expect object="dragonfly"><shown /></expect>
+    <expect state="playing"><within>2.1</within></expect>
+    <set group="table" variable="score">1000</set>
+  </test>
+
+  <test name="second" from="two">
+    <says>a dragonfly lost, it is the other's turn, with a game of their own</says>
+    <set variable="dragonfly.score">120</set>
+    <set variable="dragonfly.x">40</set>
+    <set variable="dragonfly.lives"><subtract><value>dragonfly.lives</value><value>1</value></subtract></set> <set variable="dragonfly.lost">1</set>
+    <expect state="player2"><within>0.1</within></expect>
+    <expect object="dragonfly" variable="score"><equal>0</equal></expect>
+    <expect object="dragonfly" variable="lives"><equal>3</equal></expect>
+    <expect object="score"><reads>0</reads></expect>
+    <tap button="space" />
+    <expect state="playing" />
+  </test>
+
+  <test name="first" from="second">
+    <says>and then the first one's comes back as it was</says>
+    <set variable="dragonfly.score">30</set>
+    <set variable="dragonfly.lives"><subtract><value>dragonfly.lives</value><value>1</value></subtract></set> <set variable="dragonfly.lost">1</set>
+    <expect state="player1"><within>0.1</within></expect>
+    <expect object="dragonfly" variable="score"><equal>120</equal></expect>
+    <expect object="dragonfly" variable="lives"><equal>2</equal></expect>
+    <expect object="dragonfly" variable="lost"><equal>0</equal></expect>
+    <expect object="dragonfly" variable="x"><equal>40</equal></expect>
+    <expect object="score"><reads>120</reads></expect>
+  </test>
+
+  <test name="out" from="first">
+    <says>one player out, the other plays on alone</says>
+    <tap button="space" />
+    <expect state="playing" />
+    <set variable="dragonfly.lives">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <tap button="space" />
+    <expect state="player2" />
+    <expect object="dragonfly" variable="score"><equal>30</equal></expect>
+    <tap button="space" />
+    <expect state="playing" />
+    <set variable="dragonfly.lost">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
+
+  <test name="bothout" from="out">
+    <says>both out, it is the title again</says>
+    <set variable="dragonfly.lives">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+
+  <test name="letgo" from="two">
+    <says>a key held when the turn passes does not go on moving that dragonfly</says>
+    <press button="left" />
+    <wait>0.1</wait>
+    <expect object="dragonfly" variable="velocity.x"><below>0</below></expect>
+    <set variable="dragonfly.lives"><subtract><value>dragonfly.lives</value><value>1</value></subtract></set> <set variable="dragonfly.lost">1</set>
+    <expect state="player2"><within>0.1</within></expect>
+    <release button="left" />
+    <tap button="space" />
+    <expect state="playing" />
+    <expect object="dragonfly" variable="velocity.x"><equal>0</equal></expect>
+    <set variable="dragonfly.lives"><subtract><value>dragonfly.lives</value><value>1</value></subtract></set> <set variable="dragonfly.lost">1</set>
+    <expect state="player1"><within>0.1</within></expect>
+    <tap button="space" />
+    <expect state="playing" />
+    <remember name="was" object="dragonfly" />
+    <wait>0.2</wait>
+    <expect object="dragonfly" variable="x"><equal>was.x</equal></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still, and lets it go on</says>
+    <expect object="dragonfly"><shown /></expect>
+    <wait>0.4</wait>
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <expect object="drones1.1.1"><shown /></expect>
+    <remember name="then" object="drones1.1.1" />
+    <wait>0.5</wait>
+    <expect object="drones1.1.1" variable="x"><equal>then.x</equal></expect>
+    <expect object="drones1.1.1" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

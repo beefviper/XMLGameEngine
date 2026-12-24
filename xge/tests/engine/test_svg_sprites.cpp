@@ -18,7 +18,6 @@
 #include "picture/bitmap.h"
 #include "play/executor.h"
 #include "engine/folder.h"
-#include "copies.h"
 #include "game/game.h"
 #include "picture/svg.h"
 #include "xml/document.h"
@@ -28,8 +27,6 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_string.hpp>
 
-#include <algorithm>
-#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -634,73 +631,6 @@ TEST_CASE("the shards of Prism Fall 2 step through three pictures, all together,
 	CHECK(onPicture(2));
 	frames(game, 30);
 	CHECK(onPicture(0));
-}
-
-TEST_CASE("a beam from the lens of Prism Fall 2 can still break a shard", "[prismfall2]")
-{
-	Sky sky;
-	Game& game = sky.game;
-	const auto whole = [&]()
-	{
-		const auto shards = shardsOf(game);
-		return static_cast<int>(std::count_if(shards.begin(), shards.end(), [](const Object* shard) { return shard->isVisible; }));
-	};
-	REQUIRE(whole() == 36);
-
-	// Clear of the pylons, under the fourth column.
-	game.object("lens").position.x = game.object("shards.4.4").position.x;
-	sky.executor.executeInput(Command{ CmdTriggerAction{ "lens", "shine" } }, true);
-	game.settleSpawns();
-	REQUIRE(copies::count(game, "beam") == 1);
-	game.object("beam.1").size = measureShapeSize(game.object("beam.1").drawn.picture);
-	frames(game, 80);
-
-	CHECK(whole() == 35);
-	CHECK(copies::count(game, "beam") == 0);
-}
-
-TEST_CASE("a spark on the lens of Prism Fall 2 cracks it, the lattice standing still, then it comes back", "[prismfall2]")
-{
-	Sky sky;
-	Game& game = sky.game;
-	Object& lens = game.object("lens");
-	const std::string spark = game.spawn("spark")->name;
-	game.settleSpawns();
-	game.object(spark).position = lens.position;
-	frames(game, 2);
-	CHECK(game.getCurrentState().name == "cracked");
-	CHECK_FALSE(lens.isVisible);
-	CHECK(lens.variable.at("lives") == 2.0f);
-	CHECK(game.isShown(game.object("shatter")));
-
-	frames(game, 65);
-	CHECK(game.getCurrentState().name == "playing");
-	CHECK(lens.isVisible);
-	CHECK(copies::count(game, "spark") == 0);
-}
-
-TEST_CASE("paused, Prism Fall 2 draws the lattice still under the word", "[prismfall2][scenes][shows]")
-{
-	Sky sky;
-	Game& game = sky.game;
-	CHECK(game.object("shards.1.1").name == "playing.shards.1.1");
-	CHECK(game.object("lens").name == "lens"); // the game's own: the title and playing show it
-
-	frames(game, 5);
-	game.pushState("paused");
-	const Vector2f at = game.object("shards.1.1").position;
-	frames(game, 30);
-	CHECK(game.object("shards.1.1").position.x == at.x);
-	CHECK(game.isStill(game.object("shards.1.1")));
-	CHECK(game.isStill(game.object("lens")));
-	CHECK(game.isShown(game.object("paused")));
-	game.popState();
-	CHECK(game.isShown(game.object("shards.1.1")));
-
-	game.pushState("over");
-	CHECK(game.isStill(game.object("shards.1.1")));
-	CHECK(game.isShown(game.object("over.message")));
-	CHECK(game.isShown(game.object("continue")));
 }
 
 // ----------------------------------------------------------------- schema

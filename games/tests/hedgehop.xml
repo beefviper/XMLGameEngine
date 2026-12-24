@@ -1,0 +1,207 @@
+<!-- hedgehop.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Hedgehop should do.
+
+  The road is ten lanes of 50, the first 50 down; a hedgehog stands 9 down its lane
+  and starts below the tenth.
+-->
+<tests game="hedgehop" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a race for two, each hedgehog in its own half</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect object="hedgehog1" variable="y"><equal>559</equal></expect> <expect object="hedgehog2" variable="y"><equal>559</equal></expect>
+    <expect object="hedgehog1" variable="x"><atleast><subtract><value><subtract><value>200</value><value><divide><value>hedgehog1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="hedgehog1" variable="x"><atmost><add><value><subtract><value>200</value><value><divide><value>hedgehog1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="hedgehog2" variable="x"><atleast><subtract><value><subtract><value>600</value><value><divide><value>hedgehog2.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="hedgehog2" variable="x"><atmost><add><value><subtract><value>600</value><value><divide><value>hedgehog2.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="hedgehog1" variable="score"><equal>0</equal></expect>
+    <expect object="hedgehog2" variable="score"><equal>0</equal></expect>
+    <expect class="traffic" total="count"><equal>28</equal></expect>
+    <expect object="lane5.1.1"><shown /></expect>
+  </test>
+
+  <!-- the traffic -->
+
+  <test name="lanes" from="playing">
+    <says>each lane is a row of its own, the top five driving left and the others right</says>
+    <expect object="lane1.1.1" variable="y"><equal>61</equal></expect> <expect object="lane1.1.1" variable="velocity.x"><below>0</below></expect> <expect object="lane1.2.1" variable="y"><equal>61</equal></expect> <expect object="lane1.2.1" variable="velocity.x"><equal>lane1.1.1.velocity.x</equal></expect>
+    <expect object="lane2.1.1" variable="y"><equal>111</equal></expect> <expect object="lane2.1.1" variable="velocity.x"><below>0</below></expect> <expect object="lane2.2.1" variable="y"><equal>111</equal></expect> <expect object="lane2.2.1" variable="velocity.x"><equal>lane2.1.1.velocity.x</equal></expect>
+    <expect object="lane3.1.1" variable="y"><equal>161</equal></expect> <expect object="lane3.1.1" variable="velocity.x"><below>0</below></expect> <expect object="lane3.2.1" variable="y"><equal>161</equal></expect> <expect object="lane3.2.1" variable="velocity.x"><equal>lane3.1.1.velocity.x</equal></expect>
+    <expect object="lane4.1.1" variable="y"><equal>211</equal></expect> <expect object="lane4.1.1" variable="velocity.x"><below>0</below></expect> <expect object="lane4.2.1" variable="y"><equal>211</equal></expect> <expect object="lane4.2.1" variable="velocity.x"><equal>lane4.1.1.velocity.x</equal></expect>
+    <expect object="lane5.1.1" variable="y"><equal>261</equal></expect> <expect object="lane5.1.1" variable="velocity.x"><below>0</below></expect> <expect object="lane5.2.1" variable="y"><equal>261</equal></expect> <expect object="lane5.2.1" variable="velocity.x"><equal>lane5.1.1.velocity.x</equal></expect>
+    <expect object="lane6.1.1" variable="y"><equal>311</equal></expect> <expect object="lane6.1.1" variable="velocity.x"><above>0</above></expect> <expect object="lane6.2.1" variable="y"><equal>311</equal></expect> <expect object="lane6.2.1" variable="velocity.x"><equal>lane6.1.1.velocity.x</equal></expect>
+    <expect object="lane7.1.1" variable="y"><equal>361</equal></expect> <expect object="lane7.1.1" variable="velocity.x"><above>0</above></expect> <expect object="lane7.2.1" variable="y"><equal>361</equal></expect> <expect object="lane7.2.1" variable="velocity.x"><equal>lane7.1.1.velocity.x</equal></expect>
+    <expect object="lane8.1.1" variable="y"><equal>411</equal></expect> <expect object="lane8.1.1" variable="velocity.x"><above>0</above></expect> <expect object="lane8.2.1" variable="y"><equal>411</equal></expect> <expect object="lane8.2.1" variable="velocity.x"><equal>lane8.1.1.velocity.x</equal></expect>
+    <expect object="lane9.1.1" variable="y"><equal>461</equal></expect> <expect object="lane9.1.1" variable="velocity.x"><above>0</above></expect> <expect object="lane9.2.1" variable="y"><equal>461</equal></expect> <expect object="lane9.2.1" variable="velocity.x"><equal>lane9.1.1.velocity.x</equal></expect>
+    <expect object="lane10.1.1" variable="y"><equal>511</equal></expect> <expect object="lane10.1.1" variable="velocity.x"><above>0</above></expect> <expect object="lane10.2.1" variable="y"><equal>511</equal></expect> <expect object="lane10.2.1" variable="velocity.x"><equal>lane10.1.1.velocity.x</equal></expect>
+  </test>
+
+  <test name="round" from="playing">
+    <says>what leaves on one side comes in from the other</says>
+    <set variable="lane7.1.1.x">801</set>
+    <set variable="lane1.1.1.x"><subtract><value>-1</value><value>lane1.1.1.width</value></subtract></set>
+    <wait>0.02</wait>
+    <expect object="lane7.1.1" variable="x"><below>0</below></expect>
+    <expect object="lane1.1.1" variable="x"><above><subtract><value>790</value><value>lane1.1.1.width</value></subtract></above></expect>
+  </test>
+
+  <test name="careless" from="playing">
+    <says>whoever hops on without looking is hit</says>
+    <repeat>
+      <until sound="hit"><within>60</within></until>
+      <tap button="w" />
+      <wait>0.2</wait>
+    </repeat>
+  </test>
+
+  <!-- hopping, on an empty road -->
+
+  <test name="empty" from="playing">
+    <says>the traffic out of play</says>
+    <die object="traffic" />
+  </test>
+
+  <test name="hops" from="empty">
+    <says>a hop is one lane, once, and none goes below the start</says>
+    <tap button="w" /> <wait>0.02</wait>
+    <expect object="hedgehog1" variable="y"><equal>509</equal></expect>
+    <wait>0.17</wait>
+    <expect object="hedgehog1" variable="y"><equal>509</equal></expect>
+    <tap button="s" /> <wait>0.02</wait>
+    <expect object="hedgehog1" variable="y"><equal>559</equal></expect>
+    <tap button="s" /> <wait>0.02</wait>
+    <expect object="hedgehog1" variable="y"><equal>559</equal></expect>
+  </test>
+
+  <test name="apart" from="empty">
+    <says>each has its own keys</says>
+    <tap button="up" /> <wait>0.02</wait>
+    <expect object="hedgehog2" variable="y"><equal>509</equal></expect>
+    <expect object="hedgehog1" variable="y"><equal>559</equal></expect>
+    <tap button="w" /> <wait>0.02</wait>
+    <expect object="hedgehog1" variable="y"><equal>509</equal></expect>
+    <tap button="s" />
+    <tap button="down" />
+    <wait>0.02</wait>
+    <expect object="hedgehog1" variable="y"><equal>559</equal></expect>
+    <expect object="hedgehog2" variable="y"><equal>559</equal></expect>
+  </test>
+
+  <test name="nohurt" from="empty">
+    <says>they do not get in each other's way</says>
+    <set variable="hedgehog2.x">hedgehog1.x</set>
+    <wait>0.1</wait>
+    <expect object="hedgehog1" variable="y"><equal>559</equal></expect>
+    <expect object="hedgehog2" variable="y"><equal>559</equal></expect>
+    <expect object="hedgehog1" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="crosses" from="empty">
+    <says>getting across is a point, and back to the start</says>
+    <set variable="hedgehog1.y">59</set>
+    <tap button="w" /> <wait>0.02</wait>
+    <expect object="hedgehog1" variable="score"><equal>1</equal></expect>
+    <expect object="hedgehog2" variable="score"><equal>0</equal></expect>
+    <expect object="hedgehog1" variable="x"><atleast><subtract><value><subtract><value>200</value><value><divide><value>hedgehog1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="hedgehog1" variable="x"><atmost><add><value><subtract><value>200</value><value><divide><value>hedgehog1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="hedgehog1" variable="y"><equal>559</equal></expect>
+    <expect object="score1"><reads>1</reads></expect>
+    <expect object="score2"><reads>0</reads></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="hit" from="empty">
+    <says>a car knocks a hedgehog back a lane, and no more</says>
+    <set variable="hedgehog2.score">3</set>
+    <set variable="hedgehog2.y">259</set>
+    <reveal object="lane5.1.1" />
+    <set variable="lane5.1.1.x">hedgehog2.x</set> <set variable="lane5.1.1.velocity.x">-180</set>
+    <wait>0.02</wait>
+    <expect object="hedgehog2" variable="y"><equal>309</equal></expect>
+    <expect object="hedgehog2" variable="score"><equal>3</equal></expect>
+    <expect object="hedgehog1" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="into" from="empty">
+    <says>so does hopping in front of one</says>
+    <reveal object="lane10.1.1" />
+    <set variable="lane10.1.1.x"><subtract><value>hedgehog1.x</value><value>5</value></subtract></set> <set variable="lane10.1.1.velocity.x">0</set>
+    <tap button="w" /> <wait>0.02</wait>
+    <expect object="hedgehog1" variable="y"><equal>559</equal></expect>
+  </test>
+
+  <!-- the clock -->
+
+  <test name="clock" from="empty">
+    <says>the race is two minutes</says>
+    <expect object="clock" variable="seconds"><equal>120</equal></expect>
+    <wait>1.1</wait>
+    <expect object="clock" variable="seconds"><equal>119</equal></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="first" from="empty">
+    <says>then the most crossings win</says>
+    <set variable="hedgehog1.score">4</set>
+    <set variable="hedgehog2.score">2</set>
+    <set variable="clock.seconds">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.winner" sprite="player1"><within>0.1</within></expect>
+    <expect object="score1"><shown /></expect>
+    <expect object="score2"><shown /></expect>
+    <expect object="over.again"><shown /></expect>
+  </test>
+
+  <test name="second" from="empty">
+    <says>for player 2 too</says>
+    <set variable="hedgehog1.score">1</set>
+    <set variable="hedgehog2.score">3</set>
+    <set variable="clock.seconds">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.winner" sprite="player2"><within>0.1</within></expect>
+  </test>
+
+  <test name="draw" from="empty">
+    <says>as many each is a draw</says>
+    <set variable="hedgehog1.score">2</set>
+    <set variable="hedgehog2.score">2</set>
+    <set variable="clock.seconds">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.winner" sprite="draw" />
+  </test>
+
+  <test name="newgame" from="second">
+    <says>space starts over with the scores and the clock back</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="hedgehog1" variable="score"><equal>0</equal></expect>
+    <expect object="hedgehog2" variable="score"><equal>0</equal></expect>
+    <expect object="clock" variable="seconds"><equal>120</equal></expect>
+    <expect object="score2"><reads>0</reads></expect>
+    <expect object="over.winner" sprite="draw" />
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still, and lets it go on</says>
+    <expect object="hedgehog1"><shown /></expect>
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <expect object="lane2.1.1"><shown /></expect>
+    <remember name="then" object="lane2.1.1" />
+    <wait>0.5</wait>
+    <expect object="lane2.1.1" variable="x"><equal>then.x</equal></expect>
+    <expect object="lane2.1.1" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

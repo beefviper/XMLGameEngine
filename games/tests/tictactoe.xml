@@ -1,0 +1,173 @@
+<!-- tictactoe.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Tic-Tac-Toe should do. The grid is drawn as in the game, x and o. The
+  cursor begins in the middle; W A S D take it a square at a time.
+-->
+<tests game="tictactoe" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="twoplayers">
+    <says>2 starts a game for two, x to move</says>
+    <expect state="title" />
+    <tap button="num2" />
+    <expect state="playing" />
+    <expect object="crosses" sprite="moving" />
+  </test>
+
+  <test name="marks" from="twoplayers">
+    <says>a mark goes in a free square, never a taken one</says>
+    <tap button="space" />
+    <expect map="grid">
+      <row>...</row>
+      <row>.x.</row>
+      <row>...</row>
+    </expect>
+    <expect object="noughts" sprite="moving" />
+    <tap button="space" />
+    <expect map="grid">
+      <row>...</row>
+      <row>.x.</row>
+      <row>...</row>
+    </expect>
+    <expect object="noughts" sprite="moving" />
+    <tap button="a" /> <tap button="w" /> <tap button="space" />
+    <expect map="grid">
+      <row>o..</row>
+      <row>.x.</row>
+      <row>...</row>
+    </expect>
+    <expect object="crosses" sprite="moving" />
+  </test>
+
+  <test name="line" from="twoplayers">
+    <says>three in a line wins</says>
+    <tap button="a" /> <tap button="w" /> <tap button="space" />
+    <tap button="s" /> <tap button="space" />
+    <tap button="d" /> <tap button="space" />
+    <tap button="a" /> <tap button="s" /> <tap button="space" />
+    <expect state="playing" />
+    <tap button="d">2</tap> <tap button="space" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="x" />
+  </test>
+
+  <test name="newgame" from="line">
+    <says>space goes to the title, and the next game has an empty grid</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num2" />
+    <expect state="playing" />
+    <expect map="grid">
+      <row>...</row>
+      <row>...</row>
+      <row>...</row>
+    </expect>
+  </test>
+
+  <test name="draw" from="twoplayers">
+    <says>a full grid with no line is a draw</says>
+    <tap button="a" /> <tap button="w" /> <tap button="space" />
+    <tap button="d" /> <tap button="space" />
+    <tap button="d" /> <tap button="space" />
+    <tap button="a" /> <tap button="s" /> <tap button="space" />
+    <tap button="a" /> <tap button="space" />
+    <tap button="d">2</tap> <tap button="space" />
+    <tap button="a" /> <tap button="s" /> <tap button="space" />
+    <tap button="a" /> <tap button="space" />
+    <expect state="playing" />
+    <tap button="d">2</tap> <tap button="space" />
+    <expect map="grid">
+      <row>xox</row>
+      <row>xoo</row>
+      <row>oxx</row>
+    </expect>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="draw" />
+  </test>
+
+  <test name="computer">
+    <says>1 starts a game against the computer, which plays o</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="crosses" variable="person"><equal>1</equal></expect>
+    <expect object="noughts" variable="person"><equal>0</equal></expect>
+  </test>
+
+  <test name="answers" from="computer">
+    <says>the computer answers with one mark of its own</says>
+    <tap button="space" />
+    <expect object="noughts" sprite="moving" />
+    <expect object="crosses" sprite="moving"><within>10</within></expect>
+    <expect object="o" total="count"><equal>1</equal></expect>
+    <expect object="x" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="blocks" from="computer">
+    <says>the smart computer blocks two in a line</says>
+    <map name="grid">
+      <row>x..</row>
+      <row>...</row>
+      <row>..o</row>
+    </map>
+    <expect object="options" sprite="smart" />
+    <tap button="w" /> <tap button="space" />
+    <expect object="crosses" sprite="moving"><within>10</within></expect>
+    <expect map="grid">
+      <row>xxo</row>
+      <row>...</row>
+      <row>..o</row>
+    </expect>
+  </test>
+
+  <test name="wins" from="computer">
+    <says>the computer takes a line when it can</says>
+    <map name="grid">
+      <row>x..</row>
+      <row>oo.</row>
+      <row>..x</row>
+    </map>
+    <tap button="w" /> <tap button="space" />
+    <expect state="over"><within>10</within></expect>
+    <expect object="winner" sprite="o" />
+  </test>
+
+  <test name="easy">
+    <says>A on the title makes the computer easy, D smart again</says>
+    <expect object="options" sprite="smart" />
+    <tap button="a" />
+    <expect object="options" sprite="easy" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="options" sprite="easy" />
+  </test>
+
+  <test name="unbeaten" from="computer">
+    <says>whatever you do, you do not beat the smart computer</says>
+    <tries>30</tries>
+    <repeat>
+      <until state="over" />
+      <point><x><random><min>220</min><max>580</max></random></x><y><random><min>110</min><max>470</max></random></y></point>
+      <tap button="mouse.left" />
+    </repeat>
+    <expect object="winner" sprite="x"><often><equal>0</equal></often></expect>
+  </test>
+
+  <test name="doesnotblock" from="easy">
+    <says>the easy computer mostly does not see two in a line</says>
+    <tries>40</tries>
+    <point><x>280</x><y>170</y></point>
+    <tap button="mouse.left" />
+    <expect object="crosses" sprite="moving"><within>10</within></expect>
+    <point><x>400</x><y>170</y></point>
+    <tap button="mouse.left" />
+    <expect object="crosses" sprite="moving"><within>10</within></expect>
+    <point><x>520</x><y>170</y></point>
+    <tap button="mouse.left" />
+    <wait>0.1</wait>
+    <expect object="winner" sprite="x"><often><atleast>40</atleast></often></expect>
+  </test>
+
+</tests>

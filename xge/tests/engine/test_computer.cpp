@@ -130,18 +130,6 @@ TEST_CASE("a condition can test where an object is and how it goes, against a nu
 	CHECK(play.get("bat").position.y == Approx(0));
 }
 
-TEST_CASE("baseline.xml: the computer walks its racket under the ball", "[computer][baseline]")
-{
-	Played play("descriptions/baseline.xml");
-	play.tap(KeyCode::Num1);
-	Object& ball = play.get("ball");
-	Object& cpu = play.get("cpu");
-	ball.position.x = 200;
-	ball.velocity = { 0, 0 };
-	play.frames(120);
-	CHECK(std::abs(cpu.position.x - ball.position.x) <= 3.0f);
-}
-
 namespace
 {
 	// Two bats, each in its own seat, the second played by the computer
@@ -253,26 +241,6 @@ TEST_CASE("pad.left outside a seat, or in seat 3, stops the load", "[computer][s
 	}
 }
 
-TEST_CASE("baseline.xml: the set's banner says YOU and CPU against the computer, PLAYER 1 and 2 between people", "[computer][baseline][seats]")
-{
-	const auto banner = [](KeyCode start, const char* winner)
-	{
-		Played play("descriptions/baseline.xml");
-		play.tap(start);
-		play.frames(1);
-		play.game.setVariable(winner, "games", 6.0f);
-		play.frames(2);
-		REQUIRE(play.state() == "over");
-		return std::make_pair(play.get("over.message").drawn.picture->text, play.get("playing.cpuscore").drawn.picture->text);
-	};
-	CHECK(banner(KeyCode::Num1, "player").first == "SET, YOU");
-	CHECK(banner(KeyCode::Num1, "cpu").first == "SET, CPU");
-	CHECK_THAT(banner(KeyCode::Num1, "cpu").second, ContainsSubstring("CPU"));
-	CHECK(banner(KeyCode::Num2, "player").first == "SET, PLAYER 1");
-	CHECK(banner(KeyCode::Num2, "cpu").first == "SET, PLAYER 2");
-	CHECK_THAT(banner(KeyCode::Num2, "cpu").second, ContainsSubstring("P2"));
-}
-
 TEST_CASE("a seated computer holds another seat's keys only while no person has that seat: 0 people, to watch", "[computer][seats]")
 {
 	const std::string both = "<computer seat=\"2\"><condition object=\"one\" variable=\"x\"><above>100</above><hold button=\"a\" /></condition></computer>";
@@ -289,38 +257,5 @@ TEST_CASE("a seated computer holds another seat's keys only while no person has 
 		play.game.seatPeople(0);
 		play.frames(2);
 		CHECK(play.get("one").velocity.x == Approx(-120));
-	}
-}
-
-TEST_CASE("baseline.xml and dockside.xml: 0 on the title lets the computer play the near player too, to watch", "[computer][seats][watch]")
-{
-	{
-		Played play("descriptions/baseline.xml");
-		play.tap(KeyCode::Num0);
-		play.frames(1);
-		REQUIRE(play.state() == "playing");
-		// The ball off to the near player's right: it walks that way.
-		play.get("ball").position.x = play.get("player").position.x + 200.0f;
-		play.frames(3);
-		CHECK(play.get("player").velocity.x > 0.0f);
-	}
-	{
-		Played play("descriptions/dockside.xml");
-		play.tap(KeyCode::Num0);
-		play.frames(1);
-		REQUIRE(play.state() == "playing");
-		// A free hook goes down toward its grouper.
-		const float top = play.get("hook1").position.y;
-		play.frames(60);
-		CHECK(play.get("hook1").position.y > top);
-	}
-	{
-		// With 1 the near hook is the person's, and waits.
-		Played play("descriptions/dockside.xml");
-		play.tap(KeyCode::Num1);
-		play.frames(1);
-		const float top = play.get("hook1").position.y;
-		play.frames(60);
-		CHECK(play.get("hook1").position.y == top);
 	}
 }

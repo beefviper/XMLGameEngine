@@ -409,6 +409,10 @@
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
+        <condition object="player" variable="score">
+          <above>best.score</above>
+          <copy variable="player.score" into="best.score" />
+        </condition>
         <condition object="player" variable="blocks">
           <atleast>28</atleast>
           <play sound="done" />
@@ -427,10 +431,6 @@
           <atmost>0</atmost>
           <become object="over.message" sprite="lost" />
           <push state="over" />
-        </condition>
-        <condition object="player" variable="score">
-          <above>best.score</above>
-          <copy variable="player.score" into="best.score" />
         </condition>
       </conditions>
     </state>
