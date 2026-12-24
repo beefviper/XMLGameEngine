@@ -3,9 +3,8 @@
 // author: beefviper
 // date: Oct 31, 2026
 //
-// What Checkers' own tests (games/tests/checkers.xml) cannot say: the mouse,
-// the computer thinking on its own thread, and the board games watched from
-// 0 on their titles.
+// What Checkers' own tests (games/tests/checkers.xml) cannot say yet: the
+// mouse; and the computer thinking on its own thread.
 
 #include "played.h"
 #include "turns.h"
@@ -74,26 +73,6 @@ namespace
 			return nullptr;
 		}
 	};
-}
-
-TEST_CASE("board games: 0 on the title, and the computer plays both sides", "[think][watch]")
-{
-	for (const char* name : { "dotsandboxes", "backgammon" })
-	{
-		INFO(name);
-		Played board(std::string("descriptions/") + name + ".xml");
-		board.tap(KeyCode::Num0);
-		board.frames(2);
-		REQUIRE(board.state() == "playing");
-		int turns = 0;
-		float was = turns::number(board.game);
-		for (int frame = 0; frame < 6000 && turns < 3 && board.state() == "playing"; ++frame)
-		{
-			board.frames(1);
-			if (turns::number(board.game) != was) { ++turns; was = turns::number(board.game); }
-		}
-		CHECK(turns == 3);
-	}
 }
 
 TEST_CASE("checkers.xml: the cursor follows the mouse, and a click picks up and puts down", "[checkers][mouse]")

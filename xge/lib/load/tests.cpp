@@ -91,7 +91,11 @@ namespace xge
 			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
 			{
 				const std::string name = child->getName();
-				if (name == "within") { step.seconds = std::strtod(child->getText().c_str(), nullptr); }
+				if (name == "within" || name == "for")
+				{
+					step.seconds = std::strtod(child->getText().c_str(), nullptr);
+					step.throughout = name == "for";
+				}
 				else if (const auto found = compares.find(name); found != compares.end())
 				{
 					note("compare");
@@ -155,6 +159,11 @@ namespace xge
 				step.object = node.getAttribute("group");
 				step.variable = requireAttribute(node, "variable", here);
 				step.value = readNumber(node, here);
+			}
+			else if (tag == "die")
+			{
+				step.kind = TestStep::Kind::Die;
+				step.object = requireAttribute(node, "object", here);
 			}
 			else if (tag == "remember")
 			{

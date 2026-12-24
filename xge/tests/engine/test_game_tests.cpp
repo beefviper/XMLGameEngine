@@ -186,6 +186,22 @@ TEST_CASE("a test's class= is everything of that class, whatever its group", "[t
 	CHECK(problemReading("<expect object=\"ball\" class=\"ball\"><shown /></expect>").find("says one thing") != std::string::npos);
 }
 
+TEST_CASE("a test's <for> holds all the while, not at some moment", "[tests]")
+{
+	const std::string start = "<tap button=\"num1\" />\n";
+	CHECK(problemPlaying(start + "<expect state=\"playing\"><for>1</for></expect>").empty());
+	CHECK(problemPlaying(start + "<remember name=\"start\" object=\"ball\" /><expect object=\"ball\" variable=\"x\"><equal>start.x</equal><for>5</for></expect>").find("ball.x is") != std::string::npos);
+	CHECK(problemReading("<expect state=\"title\"><within>1</within><for>1</for></expect>").find("schema") != std::string::npos);
+}
+
+TEST_CASE("a test's <die> takes an object, or a whole group, out of play", "[tests]")
+{
+	const std::string start = "<tap button=\"num1\" />\n";
+	CHECK(problemPlaying(start + "<die object=\"paddle1\" /><expect object=\"paddles\" total=\"count\"><equal>1</equal></expect>").empty());
+	CHECK(problemPlaying(start + "<die object=\"paddles\" /><expect object=\"paddles\"><hidden /></expect>").empty());
+	CHECK(problemPlaying("<die object=\"padle1\" />").find("did you mean 'paddle1'") != std::string::npos);
+}
+
 TEST_CASE("a test's rows are not asked about what is no cell", "[tests]")
 {
 	// Foxfold's lines are drawn between its points; Crownfall is all cells.

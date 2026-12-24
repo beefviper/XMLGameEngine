@@ -29,19 +29,20 @@ namespace xge
 
 	struct TestStep
 	{
-		enum class Kind { Tap, Press, Release, Wait, Set, Remember, State, Compared, Look, Shown, Hidden, Map };
+		enum class Kind { Tap, Press, Release, Wait, Set, Die, Remember, State, Compared, Look, Shown, Hidden, Map };
 
 		Kind kind{};
 		int line{};
 		std::string name;      // the button, the state, the look, or what <remember> keeps it under
-		std::string object;    // Set: the object, or the group for each of its members
+		std::string object;    // what it is about; Set: a group, for each of its members
 		bool byClass{ false }; // an <expect>: `object` is a class, not a name
 		std::string variable;
 		Total total{};         // Compared: of all of them together
 		int times{ 1 };        // Tap
 		Compare compare{};     // Compared: how
 		TestNumber value;      // Set, Compared
-		double seconds{};      // Wait: how long; an <expect>: its <within>
+		double seconds{};      // Wait: how long; an <expect>: its <within> or <for>
+		bool throughout{ false }; // an <expect>: all of those seconds, not at some moment in them
 		std::vector<std::string> rows; // Map: what lies on the map called `name`
 	};
 

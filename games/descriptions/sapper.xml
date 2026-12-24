@@ -63,7 +63,7 @@
       <most>2</most>
       <collisions />
       <timers>
-        <timer><after>0.05</after><despawn /></timer>
+        <timer><after>0.1</after><despawn /></timer>
       </timers>
     </object>
   </objects>

@@ -8,6 +8,8 @@
 // dice, <hit>, coming in from the start first, bearing off at the end,
 // a turn using as many dice as it can, the live number `along`, and the
 // game's turns, cube and points.
+//
+// What games/tests/backgammon.xml cannot say yet.
 
 #include "played.h"
 
@@ -233,22 +235,6 @@ TEST_CASE("backgammon: a lone checker is hit to the bar, and comes in before any
 	REQUIRE(play.count("white", kWhiteBar) == 1);
 }
 
-TEST_CASE("backgammon: no move with the dice left: the turn is stuck until Space passes", "[backgammon]")
-{
-	Board play;
-	// Red on the bar; white holds all six points it could come in on.
-	play.arrange("red", { kRedBar, redPoint(19), redPoint(19) }, kRedTray);
-	play.arrange("white", { whitePoint(19), whitePoint(19), whitePoint(20), whitePoint(20), whitePoint(21), whitePoint(21),
-		whitePoint(22), whitePoint(22), whitePoint(23), whitePoint(23), whitePoint(24), whitePoint(24) }, kWhiteTray);
-	play.roll({ 3, 5 });
-	play.frames(1);
-	REQUIRE(play.phase() == "stuck");
-	play.space();
-	play.frames(1);
-	REQUIRE(play.turnOf("whiteside"));
-	REQUIRE(play.phase() == "rolling");
-}
-
 TEST_CASE("backgammon: as many dice as can be played must be, the bigger when only one fits", "[backgammon]")
 {
 	Board play;
@@ -316,38 +302,6 @@ TEST_CASE("backgammon: bearing off once all are home, past the end only from the
 	REQUIRE(play.get("score").variable.at("red") == 3);
 }
 
-TEST_CASE("backgammon: the cube doubled and taken, then doubled and dropped", "[backgammon]")
-{
-	Board play;
-	play.tap(KeyCode::C);
-	play.frames(2);
-	REQUIRE(play.state() == "offered");
-	play.tap(KeyCode::Y);
-	play.frames(1);
-	REQUIRE(play.state() == "playing");
-	REQUIRE(play.get("cube").variable.at("value") == 2);
-	REQUIRE(play.get("cube").variable.at("owner") == 2);
-
-	// Red may not double again: the cube is white's.
-	play.tap(KeyCode::C);
-	play.frames(2);
-	REQUIRE(play.state() == "playing");
-
-	play.roll({ 3, 1 });
-	play.move(redPoint(17), redPoint(20));
-	play.move(redPoint(19), redPoint(20));
-	play.frames(1);
-	REQUIRE(play.turnOf("whiteside"));
-	play.tap(KeyCode::C);
-	play.frames(2);
-	REQUIRE(play.state() == "offered");
-	play.tap(KeyCode::N);
-	play.frames(1);
-	REQUIRE(play.state() == "over");
-	REQUIRE(play.get("match").variable.at("winner") == 1);
-	REQUIRE(play.get("score").variable.at("white") == 2);
-}
-
 TEST_CASE("backgammon: each side's live pips is what its checkers have still to go", "[backgammon]")
 {
 	Board play(true);
@@ -358,68 +312,6 @@ TEST_CASE("backgammon: each side's live pips is what its checkers have still to 
 	play.move(redPoint(19), redPoint(20));
 	REQUIRE(play.turnOf("whiteside"));
 	CHECK(play.game.turnsOf(play.get("redside")).pips == 163.0f);
-}
-
-TEST_CASE("backgammon: the computer doubles when well ahead in the race, and red may take", "[backgammon][cube]")
-{
-	Board play(true);
-	play.arrange("white", std::vector<Cell>(15, whitePoint(22)), kWhiteTray);
-	play.arrange("red", std::vector<Cell>(15, redPoint(5)), kRedTray);
-	play.roll({ 1, 2 });
-	play.move(redPoint(5), redPoint(6));
-	play.move(redPoint(5), redPoint(7));
-	REQUIRE(play.turnOf("whiteside"));
-	for (int i = 0; i < 600 && play.state() == "playing"; ++i) { play.frames(1); }
-	REQUIRE(play.state() == "offered");
-	play.tap(KeyCode::Y);
-	play.frames(1);
-	REQUIRE(play.state() == "playing");
-	CHECK(play.get("cube").variable.at("value") == 2);
-	CHECK(play.get("cube").variable.at("owner") == 1);
-	// Then it plays its turn.
-	for (int i = 0; i < 1200 && !play.turnOf("redside"); ++i) { play.frames(1); }
-	CHECK(play.turnOf("redside"));
-}
-
-TEST_CASE("backgammon: the computer drops a double when far behind in the race", "[backgammon][cube]")
-{
-	Board play(true);
-	play.arrange("red", std::vector<Cell>(15, redPoint(22)), kRedTray);
-	play.arrange("white", std::vector<Cell>(15, whitePoint(5)), kWhiteTray);
-	play.roll({ 1, 2 });
-	play.move(redPoint(22), redPoint(23));
-	play.move(redPoint(22), redPoint(24));
-	REQUIRE(play.turnOf("whiteside"));
-	for (int i = 0; i < 1200 && !play.turnOf("redside"); ++i) { play.frames(1); }
-	REQUIRE(play.turnOf("redside"));
-	REQUIRE(play.state() == "playing");
-	play.tap(KeyCode::C);
-	for (int i = 0; i < 120 && play.state() != "over"; ++i) { play.frames(1); }
-	CHECK(play.state() == "over");
-	CHECK(play.get("match").variable.at("winner") == 0); // red's
-	CHECK(play.get("score").variable.at("red") == 1);
-}
-
-TEST_CASE("backgammon: the computer plays white's turn, rolling, moving and passing it back", "[backgammon]")
-{
-	Board play(true);
-	play.roll({ 3, 1 });
-	play.move(redPoint(17), redPoint(20));
-	play.move(redPoint(19), redPoint(20));
-	REQUIRE(play.turnOf("whiteside"));
-
-	const auto whereWhite = [&]
-	{
-		std::vector<Cell> cells;
-		for (Object* piece : play.side("white")) { cells.emplace_back(whole(play.game.place(*piece).column), whole(play.game.place(*piece).row)); }
-		std::sort(cells.begin(), cells.end());
-		return cells;
-	};
-	const std::vector<Cell> before = whereWhite();
-	for (int i = 0; i < 1200 && !play.turnOf("redside"); ++i) { play.frames(1); }
-	REQUIRE(play.turnOf("redside"));
-	REQUIRE(play.phase() == "rolling");
-	REQUIRE(whereWhite() != before);
 }
 
 TEST_CASE("backgammon: the computer's move hits a lone checker", "[backgammon]")

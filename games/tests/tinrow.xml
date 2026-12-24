@@ -1,0 +1,109 @@
+<!-- tinrow.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Tin Row should do.
+
+  A target is named by its column and its shelf from the top: targets.3.2 is
+  the third star. To hit one, it is stood still and the sight put on it.
+-->
+<tests game="tinrow" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game with a load of six</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="status" variable="shells"><equal>6</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="shelves" from="playing">
+    <says>odd shelves slide right and the even one left</says>
+    <expect object="targets.1.1" variable="velocity.x"><equal>90</equal></expect>
+    <expect object="targets.1.2" variable="velocity.x"><equal>-90</equal></expect>
+    <expect object="targets.1.3" variable="velocity.x"><equal>90</equal></expect>
+  </test>
+
+  <!-- hits -->
+
+  <test name="middle" from="playing">
+    <says>a shot in the middle of a tin pays its worth and 10 more, and it falls</says>
+    <set variable="targets.3.2.velocity.x">0</set> <set variable="sight.x"><subtract><value><add><value>targets.3.2.x</value><value>24</value></add></value><value><divide><value>sight.width</value><value>2</value></divide></value></subtract></set>
+    <set variable="sight.y"><subtract><value><add><value>targets.3.2.y</value><value>24</value></add></value><value><divide><value>sight.height</value><value>2</value></divide></value></subtract></set> <tap button="space" />
+    <expect object="status" variable="score"><equal>30</equal><within>0.1</within></expect>
+    <expect object="targets.3.2"><hidden /></expect>
+  </test>
+
+  <test name="offmiddle" from="playing">
+    <says>the further from the middle the less the bonus</says>
+    <set variable="targets.2.1.velocity.x">0</set> <set variable="sight.x"><subtract><value><add><value>targets.2.1.x</value><value>39</value></add></value><value><divide><value>sight.width</value><value>2</value></divide></value></subtract></set>
+    <set variable="sight.y"><subtract><value><add><value>targets.2.1.y</value><value>24</value></add></value><value><divide><value>sight.height</value><value>2</value></divide></value></subtract></set> <tap button="space" />
+    <expect object="status" variable="score"><equal>17</equal><within>0.1</within></expect>
+  </test>
+
+  <test name="edge" from="playing">
+    <says>near the edge of a tin there is hardly any</says>
+    <set variable="targets.4.1.velocity.x">0</set> <set variable="sight.x"><subtract><value><add><value>targets.4.1.x</value><value>2</value></add></value><value><divide><value>sight.width</value><value>2</value></divide></value></subtract></set>
+    <set variable="sight.y"><subtract><value><add><value>targets.4.1.y</value><value>24</value></add></value><value><divide><value>sight.height</value><value>2</value></divide></value></subtract></set> <tap button="space" />
+    <expect object="status" variable="score"><equal>15.6</equal><within>0.1</within></expect>
+  </test>
+
+  <test name="bottle" from="playing">
+    <says>a bottle pays the most of the three</says>
+    <set variable="targets.2.3.velocity.x">0</set> <set variable="sight.x"><subtract><value><add><value>targets.2.3.x</value><value>24</value></add></value><value><divide><value>sight.width</value><value>2</value></divide></value></subtract></set>
+    <set variable="sight.y"><subtract><value><add><value>targets.2.3.y</value><value>24</value></add></value><value><divide><value>sight.height</value><value>2</value></divide></value></subtract></set> <tap button="space" />
+    <expect object="status" variable="score"><equal>40</equal><within>0.1</within></expect>
+  </test>
+
+  <test name="bell" from="playing">
+    <says>now and then a bell crosses the top, which pays 50</says>
+    <expect object="bell"><hidden /></expect>
+    <expect object="bell"><shown /><within>9.5</within></expect>
+    <set variable="bell.x">300</set>
+    <set variable="bell.velocity.x">0</set> <set variable="sight.x"><subtract><value><add><value>bell.x</value><value>24</value></add></value><value><divide><value>sight.width</value><value>2</value></divide></value></subtract></set>
+    <set variable="sight.y"><subtract><value><add><value>bell.y</value><value>24</value></add></value><value><divide><value>sight.height</value><value>2</value></divide></value></subtract></set> <tap button="space" />
+    <expect object="status" variable="score"><equal>60</equal><within>0.1</within></expect>
+    <expect object="bell"><hidden /></expect>
+  </test>
+
+  <!-- shells -->
+
+  <test name="load" from="playing">
+    <says>a load is six shells, and the seventh shot starts the next</says>
+    <set variable="sight.x">380</set> <set variable="sight.y">100</set>
+    <tap button="space" /> <wait>0.1</wait>
+    <expect object="status" variable="shells"><equal>5</equal></expect>
+    <tap button="space" /> <wait>0.1</wait>
+    <tap button="space" /> <wait>0.1</wait>
+    <tap button="space" /> <wait>0.1</wait>
+    <tap button="space" /> <wait>0.1</wait>
+    <expect object="status" variable="shells"><equal>1</equal></expect>
+    <tap button="space" /> <wait>0.1</wait>
+    <expect object="status" variable="shells"><equal>6</equal></expect>
+    <tap button="space" /> <wait>0.1</wait>
+    <expect object="status" variable="shells"><equal>5</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="rack" from="playing">
+    <says>a rack knocked down is set up again, with 100 more</says>
+    <die object="targets" />
+    <expect object="status" variable="racks"><equal>1</equal><within>0.1</within></expect>
+    <expect object="status" variable="score"><equal>100</equal></expect>
+    <expect object="targets" total="count"><equal>18</equal></expect>
+  </test>
+
+  <test name="over" from="playing">
+    <says>the last shell of ten loads ends the game</says>
+    <set variable="sight.x">380</set> <set variable="sight.y">100</set>
+    <set variable="status.shots">59</set>
+    <tap button="space" />
+    <expect state="over"><within>0.2</within></expect>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+
+</tests>

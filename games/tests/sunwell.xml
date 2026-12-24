@@ -1,0 +1,108 @@
+<!-- sunwell.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Sunwell should do.
+
+  A ship comes in phased out, and is touchable again a second and a half on.
+-->
+<tests game="sunwell" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game, both ships phased out</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="ship1" sprite="phased" />
+    <expect object="ship2" sprite="phased" />
+  </test>
+
+  <test name="falls" from="playing">
+    <says>each ship falls round the star, its pull bending the way it goes</says>
+    <remember name="start" object="ship1" />
+    <wait>0.5</wait>
+    <expect object="ship1" variable="velocity.x"><above><add><value>start.velocity.x</value><value>20</value></add></above></expect>
+  </test>
+
+  <test name="touchable" from="playing">
+    <says>a second and a half on they are there</says>
+    <expect object="ship1" sprite="phased"><for>1.2</for></expect>
+    <expect object="ship1" sprite="ship"><within>0.5</within></expect>
+    <expect object="ship2" sprite="ship"><within>0.1</within></expect>
+  </test>
+
+  <!-- points -->
+
+  <test name="star" from="playing">
+    <says>a ship flown into the star is a point for the other, and comes back phased out</says>
+    <remember name="start" object="ship1" />
+    <wait>1.7</wait>
+    <set variable="ship1.x"><subtract><value><add><value>star.x</value><value><divide><value>star.width</value><value>2</value></divide></value></add></value><value><divide><value>ship1.width</value><value>2</value></divide></value></subtract></set> <set variable="ship1.y"><subtract><value><add><value>star.y</value><value><divide><value>star.height</value><value>2</value></divide></value></add></value><value><divide><value>ship1.height</value><value>2</value></divide></value></subtract></set>
+    <expect object="ship2" variable="hits"><equal>1</equal><within>0.1</within></expect>
+    <expect object="ship1" variable="hits"><equal>0</equal></expect>
+    <expect object="ship1" sprite="phased" />
+    <expect object="ship1" variable="x"><atleast><subtract><value>start.x</value><value>10</value></subtract></atleast></expect> <expect object="ship1" variable="x"><atmost><add><value>start.x</value><value>10</value></add></atmost></expect>
+  </test>
+
+  <test name="passes" from="star">
+    <says>phased out, it passes through the star</says>
+    <set variable="ship1.x"><subtract><value><add><value>star.x</value><value><divide><value>star.width</value><value>2</value></divide></value></add></value><value><divide><value>ship1.width</value><value>2</value></divide></value></subtract></set> <set variable="ship1.y"><subtract><value><add><value>star.y</value><value><divide><value>star.height</value><value>2</value></divide></value></add></value><value><divide><value>ship1.height</value><value>2</value></divide></value></subtract></set>
+    <expect object="ship2" variable="hits"><equal>1</equal><for>0.2</for></expect>
+  </test>
+
+  <test name="torpedo" from="touchable">
+    <says>a torpedo that hits the other ship is a point for the one that fired it</says>
+    <set group="ships" variable="velocity.x">0</set> <set group="ships" variable="velocity.y">0</set>
+    <set variable="ship2.x">ship1.x</set> <set variable="ship2.y"><subtract><value>ship1.y</value><value>50</value></subtract></set>
+    <tap button="f" />
+    <expect object="ship1" variable="hits"><equal>1</equal><within>0.2</within></expect>
+    <expect object="ship2" sprite="phased" />
+  </test>
+
+  <!-- phasing out -->
+
+  <test name="phase" from="touchable">
+    <says>s phases a ship out, and it passes through the star</says>
+    <tap button="s" />
+    <expect object="ship1" sprite="phased" />
+    <expect object="ship1" variable="phases"><equal>2</equal></expect>
+    <set variable="ship1.x"><subtract><value><add><value>star.x</value><value><divide><value>star.width</value><value>2</value></divide></value></add></value><value><divide><value>ship1.width</value><value>2</value></divide></value></subtract></set> <set variable="ship1.y"><subtract><value><add><value>star.y</value><value><divide><value>star.height</value><value>2</value></divide></value></add></value><value><divide><value>ship1.height</value><value>2</value></divide></value></subtract></set>
+    <expect object="ship2" variable="hits"><equal>0</equal><for>0.1</for></expect>
+  </test>
+
+  <test name="phaseback" from="touchable">
+    <says>and a second and a half on it is there again</says>
+    <tap button="s" />
+    <expect object="ship1" sprite="ship"><within>1.7</within></expect>
+  </test>
+
+  <test name="threetimes" from="touchable">
+    <says>a ship phases out three times a round, and no more</says>
+    <tap button="down" /> <expect object="ship2" sprite="phased" /> <wait>1.7</wait> <expect object="ship2" sprite="ship" />
+    <tap button="down" /> <expect object="ship2" sprite="phased" /> <wait>1.7</wait> <expect object="ship2" sprite="ship" />
+    <tap button="down" /> <expect object="ship2" sprite="phased" /> <wait>1.7</wait> <expect object="ship2" sprite="ship" />
+    <expect object="ship2" variable="phases"><equal>0</equal></expect>
+    <tap button="down" />
+    <expect object="ship2" sprite="ship"><for>0.2</for></expect>
+    <expect object="ship2" variable="phases"><equal>0</equal></expect>
+  </test>
+
+  <!-- the end -->
+
+  <test name="cyan" from="playing">
+    <says>five points win, and the win screen names the winner</says>
+    <set variable="ship1.hits">5</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="cyan"><within>0.1</within></expect>
+  </test>
+
+  <test name="magenta" from="playing">
+    <says>the other ship is named when it is the winner</says>
+    <set variable="ship2.hits">5</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="magenta"><within>0.1</within></expect>
+  </test>
+
+</tests>

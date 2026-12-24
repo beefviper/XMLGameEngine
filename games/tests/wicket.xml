@@ -1,0 +1,126 @@
+<!-- wicket.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Wicket should do.
+
+  Four gates, each two arms upright and two across: the pair that shows its
+  bar keeps the foxes out, and the rabbit can push through it. A tile is 32
+  pixels, the first row at y 32.
+-->
+<tests game="wicket" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: the rabbit at the bottom, four foxes, four gates each with its bar</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="rabbit" variable="x"><equal>224</equal></expect> <expect object="rabbit" variable="y"><equal>448</equal></expect>
+    <expect object="foxes" total="count"><equal>4</equal></expect>
+    <expect object="gates" total="count"><equal>16</equal></expect>
+    <expect object="northwestupright" sprite="bar" /> <expect object="northwestacross" sprite="open" />
+    <expect object="northeastupright" sprite="open" /> <expect object="northeastacross" sprite="bar" />
+    <expect object="southeastupright" sprite="bar" /> <expect object="southeastacross" sprite="open" />
+    <expect object="southwestupright" sprite="open" /> <expect object="southwestacross" sprite="bar" />
+  </test>
+
+  <test name="alone" from="playing">
+    <says>without the foxes</says>
+    <die object="foxes" />
+    <expect object="foxes"><hidden /></expect>
+  </test>
+
+  <!-- the gates -->
+
+  <test name="swings" from="alone">
+    <says>the rabbit walks through a bar, and the gate swings round behind it, no other with it</says>
+    <set variable="rabbit.x">224</set> <set variable="rabbit.y">352</set>
+    <tap button="a" />
+    <expect object="rabbit" variable="x"><below>112</below><within>1.5</within></expect>
+    <expect object="rabbit" variable="y"><equal>352</equal></expect>
+    <expect object="southwestupright" sprite="bar" /> <expect object="southwestacross" sprite="open" />
+    <expect object="northwestupright" sprite="bar" /> <expect object="northwestacross" sprite="open" />
+    <expect object="northeastupright" sprite="open" /> <expect object="northeastacross" sprite="bar" />
+    <expect object="southeastupright" sprite="bar" /> <expect object="southeastacross" sprite="open" />
+  </test>
+
+  <test name="corner" from="alone">
+    <says>through a gate and round the corner, it swings twice and shuts the way behind</says>
+    <set variable="rabbit.x">224</set> <set variable="rabbit.y">352</set>
+    <tap button="a" />
+    <wait>0.5</wait>
+    <tap button="w" />
+    <expect object="rabbit" variable="y"><below>304</below><within>1.5</within></expect>
+    <expect object="rabbit" variable="x"><equal>128</equal></expect>
+    <expect object="southwestupright" sprite="open" /> <expect object="southwestacross" sprite="bar" />
+  </test>
+
+  <test name="openarms" from="alone">
+    <says>walking along open arms swings nothing</says>
+    <set variable="rabbit.x">32</set> <set variable="rabbit.y">160</set>
+    <tap button="d" />
+    <expect object="rabbit" variable="x"><above>176</above><within>2</within></expect>
+    <expect object="northwestupright" sprite="bar" /> <expect object="northwestacross" sprite="open" />
+  </test>
+
+  <!-- the foxes -->
+
+  <test name="caught" from="playing">
+    <says>a fox comes out of its earth and catches the rabbit</says>
+    <expect object="tod" variable="y"><equal>tod.y</equal></expect>
+    <expect state="caught"><within>20</within></expect>
+  </test>
+
+  <test name="lostone" from="caught">
+    <says>caught, a rabbit is gone and the next starts at the bottom</says>
+    <expect state="playing"><within>1.7</within></expect>
+    <expect object="status" variable="lives"><equal>2</equal></expect>
+    <expect object="rabbit" variable="x"><equal>224</equal></expect> <expect object="rabbit" variable="y"><equal>448</equal></expect>
+  </test>
+
+  <!-- clover -->
+
+  <test name="carrot">
+    <says>a carrot is 100 and clover 10</says>
+    <map name="garden">
+      <row>###############</row>
+      <row>#_____________#</row>
+      <row>#_##_##_##_##_#</row>
+      <row>#_##a##_##c##_#</row>
+      <row>#__b_b___d_d__#</row>
+      <row>#_##a#####c##_#</row>
+      <row>#_##_#___#_##_#</row>
+      <row>#____#123#____#</row>
+      <row>#_##_#_4_#_##_#</row>
+      <row>#_##e##=##g##_#</row>
+      <row>#__f_f___h_h__#</row>
+      <row>#_##e##_##g##_#</row>
+      <row>#_##_##_##_##_#</row>
+      <row>#___.v_@______#</row>
+      <row>###############</row>
+    </map>
+    <tap button="num1" />
+    <die object="foxes" />
+    <tap button="a" />
+    <expect object="status" variable="score"><equal>100</equal><within>1</within></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="cleared" from="carrot">
+    <says>the last of the clover clears the garden</says>
+    <expect state="cleared"><within>1</within></expect>
+    <expect object="status" variable="score"><equal>110</equal></expect>
+  </test>
+
+  <test name="nextgarden" from="cleared">
+    <says>the next garden has its clover again, and faster foxes</says>
+    <expect state="playing"><within>2.2</within></expect>
+    <expect object="status" variable="garden"><equal>2</equal></expect>
+    <expect object="clover" total="count"><equal>1</equal></expect>
+    <expect object="foxes" total="count"><equal>4</equal></expect>
+    <expect object="status" variable="pace"><above>72</above></expect>
+  </test>
+
+</tests>

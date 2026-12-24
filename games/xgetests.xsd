@@ -87,6 +87,14 @@
     </xs:complexContent>
   </xs:complexType>
 
+  <xs:complexType name="dieType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[Takes an object, or every member of a group, out of play, as a game's own
+        <die /> does: <die object="foxes" />.]]></xs:documentation>
+    </xs:annotation>
+    <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+  </xs:complexType>
+
   <xs:complexType name="rememberType">
     <xs:annotation>
       <xs:documentation><![CDATA[
@@ -111,12 +119,14 @@
   <xs:complexType name="expectType">
     <xs:annotation>
       <xs:documentation><![CDATA[
-        What should be so now, or, with <within>, at some moment in the next so
-        many seconds (the test goes on from that moment). One of:
+        What should be so now; with <within>, at some moment in the next so many
+        seconds (the test goes on from that moment); or with <for>, all the
+        while, now and until so many seconds on. One of:
         state=, the state the game is in;
         object= (or class=, everything of that class) and variable= and a
-        comparison, as in a <condition>, where equal is to a hundredth, and total= makes one number of all of them on the
-        screen (count, of how many there are, takes no variable=);
+        comparison, as in a <condition>, where equal is to a hundredth, and
+        total= makes one number of all of them on the screen (count, of how many
+        there are, takes no variable=);
         object= and sprite=, the look it shows;
         object= and <shown /> or <hidden />, whether it is on the screen, which
         a game held still under its pause is;
@@ -136,7 +146,10 @@
         <xs:element name="hidden" type="emptyType" />
         <xs:element name="row" type="xs:string" maxOccurs="unbounded" />
       </xs:choice>
-      <xs:element name="within" type="secondsType" minOccurs="0" />
+      <xs:choice minOccurs="0">
+        <xs:element name="within" type="secondsType" />
+        <xs:element name="for" type="secondsType" />
+      </xs:choice>
     </xs:sequence>
     <xs:attribute name="state" type="xs:NMTOKEN" use="optional" />
     <xs:attribute name="map" type="xs:NMTOKEN" use="optional" />
@@ -165,6 +178,7 @@
         <xs:element name="release" type="buttonType" />
         <xs:element name="wait" type="secondsType" />
         <xs:element name="set" type="setType" />
+        <xs:element name="die" type="dieType" />
         <xs:element name="remember" type="rememberType" />
         <xs:element name="expect" type="expectType" />
       </xs:choice>

@@ -6,6 +6,8 @@
 // Catch2 tests for games/descriptions/hailword.xml, the typing game:
 // stones that each hold one of their <words>, every letter key bound by
 // <letters />, and <type> knocking the letter pressed off a word.
+//
+// What games/tests/hailword.xml cannot say yet.
 
 #include "played.h"
 #include "game/parts.h"
@@ -72,17 +74,6 @@ namespace
 	};
 }
 
-TEST_CASE("hailword: a stone falls holding one of its words", "[hailword]")
-{
-	Hailword play;
-	Object& stone = play.firstStone();
-	const Object::Word& word = play.wordOf(stone);
-	CHECK(word.word.size() >= 3);
-	CHECK(word.left == Approx(static_cast<float>(word.word.size())));
-	CHECK(stone.velocity.y > 0.0f);
-	CHECK(play.status("panes") == Approx(5.0f));
-}
-
 TEST_CASE("hailword: a letter typed right is knocked off the front, the rest staying where it was", "[hailword]")
 {
 	Hailword play;
@@ -138,34 +129,4 @@ TEST_CASE("hailword: a fresh letter goes to the lowest stone starting with it", 
 	play.type('L');
 	CHECK(play.wordOf(first).rest() == "EEK");
 	CHECK(play.wordOf(second).rest() == "LILY");
-}
-
-TEST_CASE("hailword: a stone on the roof breaks a pane", "[hailword]")
-{
-	Hailword play;
-	Object& stone = play.firstStone();
-	stone.position.y = 400.0f;
-	play.frames(30);
-	CHECK(play.status("panes") == Approx(4.0f));
-	int broken = 0;
-	for (Object& object : play.game.getCurrentObjects())
-	{
-		if (object.objClass == Name::of("pane") && object.lookName() == "broken") { ++broken; }
-	}
-	CHECK(broken == 1);
-}
-
-TEST_CASE("hailword: ten stones melted make the storm heavier", "[hailword]")
-{
-	Hailword play;
-	play.get("status").variable.at("melted") = 9.0f;
-	Object& stone = play.firstStone();
-	play.give(stone, "FIG");
-	play.type('F');
-	play.type('I');
-	play.type('G');
-	play.frames(5);
-	CHECK(play.status("storm") == Approx(2.0f));
-	CHECK(play.status("pace") == Approx(36.0f));
-	CHECK(play.status("gap") == Approx(2.4f));
 }

@@ -1,0 +1,57 @@
+<!-- hailword.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Hailword should do.
+
+  The words are drawn by chance, so a test cannot type one: what a letter does
+  is not tested here.
+-->
+<tests game="hailword" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game under a whole roof</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="status" variable="panes"><equal>5</equal></expect>
+    <expect object="roof.1" sprite="whole" />
+    <expect object="roof.2" sprite="whole" />
+    <expect object="roof.3" sprite="whole" />
+    <expect object="roof.4" sprite="whole" />
+    <expect object="roof.5" sprite="whole" />
+  </test>
+
+  <test name="stone" from="playing">
+    <says>a stone falls, a word to type on it</says>
+    <expect class="stone" total="count"><equal>1</equal><within>4</within></expect>
+    <expect class="stone" variable="velocity.y"><above>0</above></expect>
+    <expect class="stone" variable="untyped"><atleast>3</atleast></expect>
+  </test>
+
+  <test name="pane" from="stone">
+    <says>a stone on the roof breaks a pane</says>
+    <set variable="stone.1.y">400</set>
+    <expect object="status" variable="panes"><equal>4</equal><within>0.5</within></expect>
+    <expect object="roof" sprite="broken" />
+  </test>
+
+  <test name="heavier" from="playing">
+    <says>ten stones melted make the storm heavier</says>
+    <set variable="status.melted">10</set>
+    <expect object="status" variable="storm"><equal>2</equal><within>0.1</within></expect>
+    <expect object="status" variable="pace"><equal>36</equal></expect>
+    <expect object="status" variable="gap"><equal>2.4</equal></expect>
+  </test>
+
+  <test name="over" from="playing">
+    <says>the last pane broken ends the game</says>
+    <set variable="status.panes">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+
+</tests>

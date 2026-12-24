@@ -50,6 +50,7 @@ FAIL  fourthhit: the fourth hit makes the ball faster
 | `<wait>0.5</wait>` | plays for so many seconds |
 | `<set variable="ball.x">60</set>` | gives an object's number a value, to begin from there |
 | `<set group="lambs" variable="y">20</set>` | the same for each member of a group |
+| `<die object="foxes" />` | takes an object, or every member of a group, out of play, as a game's own `<die />` does |
 | `<remember name="before" object="ball" />` | keeps the object's numbers as they are now: `before.x` is one later |
 | `<expect ...>` | says what should be so |
 
@@ -93,6 +94,7 @@ There are as many rows as in the game, as wide, and each piece is the character 
 | `<expect map="board"><row>..r.</row>...</expect>` | the pieces on a [map of cells](maps.md#cells) lie so, a `<row>` for each of its rows |
 
 - **`<within>2</within>`**, last in an `<expect>`, lets it come true at some moment in the next two seconds, and the test goes on from that moment.
+- **`<for>2</for>`** in its place says it is so all the while: now, and until two seconds on.
 - **Equal is to a hundredth.** Another machine need not agree further than that.
 - **A group's name** is any of its members: one of them is enough, and `<hidden />` is none.
 - **`class="gold"`** in place of `object=` is everything of that [class](objects.md), in whatever groups: a side of several kinds of piece.

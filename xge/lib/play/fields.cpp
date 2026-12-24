@@ -526,7 +526,7 @@ namespace xge
 							break;
 						}
 						const float next = lines.toNext(at, way);
-						const float step = next < 0.0f ? left : std::min(left, next);
+						const float step = next < 0.0f || next - left > kArrived ? left : next;
 						at = at + unit(way) * step;
 						if (step == next) { at = snapped(at); }
 						went += step;
@@ -555,6 +555,10 @@ namespace xge
 			}
 
 			static constexpr int kMostStops = 64;
+
+			// Pixels short of where lines meet or end that count as there:
+			// many small steps add up to a little under the way.
+			static constexpr float kArrived = 0.02f;
 
 			static Vector2f snapped(const Vector2f& p) noexcept { return { std::round(p.x), std::round(p.y) }; }
 
@@ -588,7 +592,7 @@ namespace xge
 				for (int stops = 0; stops < kMostStops && left > 0.0f; ++stops)
 				{
 					const float next = lines.toNext(at, riding.going);
-					if (next < 0.0f || left < next)
+					if (next < 0.0f || next - left > kArrived)
 					{
 						at = at + unit(riding.going) * left;
 						last += left;

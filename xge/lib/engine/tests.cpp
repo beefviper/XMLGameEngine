@@ -12,6 +12,7 @@
 #include "load/check.h"
 #include "load/spelling.h"
 #include "load/xml.h"
+#include "play/verbs.h"
 #include "window/null.h"
 
 #include <algorithm>
@@ -81,6 +82,7 @@ namespace xge
 				case TestStep::Kind::Release: engine.handleKeyReleased(keyOf(each)); break;
 				case TestStep::Kind::Wait: wait(each.seconds); break;
 				case TestStep::Kind::Set: set(each); break;
+				case TestStep::Kind::Die: takeOut(each.object); break;
 				case TestStep::Kind::Remember: remembered[each.name] = numbersOf(objectNamed(each.object)); break;
 				default: expect(each); break;
 				}
@@ -238,15 +240,22 @@ namespace xge
 				}
 			}
 
-			// Looked at now and then after each step of its <within>.
+			void takeOut(const std::string& name)
+			{
+				for (const Object* found : objectsNamed(name)) { die(*game.find(found->id), game.parts()); }
+			}
+
+			// Looked at now and then after each step of its <within> or <for>.
 			void expect(const TestStep& each)
 			{
 				const double end = played + each.seconds;
 				while (true)
 				{
 					const std::string wrong = whatIsWrong(each);
-					if (wrong.empty()) { return; }
-					if (end - played <= 1e-4) { throw std::runtime_error(wrong); }
+					if (wrong.empty() && !each.throughout) { return; }
+					const bool last = end - played <= 1e-4;
+					if (!wrong.empty() && (each.throughout || last)) { throw std::runtime_error(wrong); }
+					if (last) { return; }
 					forward(std::min(step, static_cast<float>(end - played)));
 				}
 			}
@@ -385,7 +394,8 @@ namespace xge
 				{
 					for (const auto& look : object->looks.all()) { looks.push_back(look.name); }
 					if (object->lookName() == each.name) { return {}; }
-					found += (found.empty() ? "'" : ", '") + std::string(object->lookName()) + "'";
+					const std::string shows = "'" + std::string(object->lookName()) + "'";
+					if (found.find(shows) == std::string::npos) { found += (found.empty() ? "" : ", ") + shows; }
 				}
 				if (std::find(looks.begin(), looks.end(), each.name) == looks.end())
 				{

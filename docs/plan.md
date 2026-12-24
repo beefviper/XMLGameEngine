@@ -74,7 +74,7 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
   - [x] **1. Volley (L).** `games/tests/volley.xml`, its schema, `xgecli --test`, and every file played by `xgetest "[tests]"`.
   - [x] **2. The author** reads Volley's and says whether to move the rest.
   - [x] **3. Homefold and Checkers (M).** Counts and totals, a whole group set, a map to begin from and one to expect, drawn as rows.
-  - [ ] **4. The other games (L),** in groups of about ten. The board games are done, but for Dots and Boxes and Backgammon. A C++ test is taken out only when an XML one checks the same. A new word comes only when a game's tests cannot be said without it: the mouse (six tests in the board games), which scene is played (Robot Halls, Three Keys, Vine Run), sounds (Brickbat), the words on the screen (Five Dice, Hailword). Tests of the engine that only use a game stay in C++.
+  - [ ] **4. The other games (L),** in groups of about ten; the board games and the puzzles are done. A C++ test is taken out only when an XML one checks the same, and every test of a game moves: only a test of the engine that borrows a game stays in C++. **The words still missing are the author's to agree first:** the mouse, the scene played, sounds, words on the screen, how a thing is drawn, a player that answers, chance over many tries, two plays compared, a restart, and the games' own verbs as steps.
   - [ ] **5. A written-out game (M),** with [W1](#w1-writing-out-by-the-words): how a program answers the same few questions, so one file checks both.
 
 ### Retired

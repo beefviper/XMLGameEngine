@@ -1,0 +1,257 @@
+<!-- backgammon.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Backgammon should do.
+
+  The board is drawn six tiles to a point: r is red, w is white. Column 7 is
+  the bar and column 14 the trays, and red goes round to column 13 of the top.
+  The dice are thrown by chance, so a test begins where any throw does the
+  same.
+-->
+<tests game="backgammon" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="twoplayers">
+    <says>2 starts a game for two, red to roll, 167 pips each to go</says>
+    <expect state="title" />
+    <tap button="num2" />
+    <expect state="playing" />
+    <expect object="redside" sprite="playing" />
+    <expect object="table" sprite="rolling" />
+    <expect class="red" total="count"><equal>15</equal></expect>
+    <expect class="white" total="count"><equal>15</equal></expect>
+    <expect object="redside" variable="pips"><equal>167</equal></expect>
+    <expect object="whiteside" variable="pips"><equal>167</equal></expect>
+  </test>
+
+  <test name="stuck">
+    <says>on the bar with every way in closed there is no move, until space passes</says>
+    <map name="board">
+      <row>.......r....w.</row>
+      <row>.......r....w.</row>
+      <row>............w.</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>.......wwwwww.</row>
+      <row>......rwwwwww.</row>
+    </map>
+    <tap button="num2" />
+    <tap button="space" />
+    <expect object="table" sprite="stuck"><within>0.2</within></expect>
+    <tap button="space" />
+    <expect object="whiteside" sprite="playing" />
+    <expect object="table" sprite="rolling" />
+  </test>
+
+  <test name="gammon">
+    <says>the last checker borne off wins, twice over when the other side has borne off none</says>
+    <map name="board">
+      <row>w...........r.</row>
+      <row>w.............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+    </map>
+    <tap button="num2" />
+    <tap button="space" />
+    <expect object="table" sprite="moving"><within>0.1</within></expect>
+    <tap button="w" /> <tap button="space" /> <tap button="d" /> <tap button="space" />
+    <expect state="over"><within>0.2</within></expect>
+    <expect object="match" variable="winner"><equal>0</equal></expect>
+    <expect object="match" variable="won"><equal>2</equal></expect>
+    <expect object="score" variable="red"><equal>2</equal></expect>
+  </test>
+
+  <test name="backgammon">
+    <says>three times when one of those is still in the winner's last six</says>
+    <map name="board">
+      <row>w.......w...r.</row>
+      <row>w.............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+    </map>
+    <tap button="num2" />
+    <tap button="space" />
+    <expect object="table" sprite="moving"><within>0.1</within></expect>
+    <tap button="w" /> <tap button="space" /> <tap button="d" /> <tap button="space" />
+    <expect state="over"><within>0.2</within></expect>
+    <expect object="match" variable="won"><equal>3</equal></expect>
+    <expect object="score" variable="red"><equal>3</equal></expect>
+  </test>
+
+  <test name="single">
+    <says>and once when it has borne one off</says>
+    <map name="board">
+      <row>w...........r.</row>
+      <row>w.............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>.............w</row>
+    </map>
+    <tap button="num2" />
+    <tap button="space" />
+    <expect object="table" sprite="moving"><within>0.1</within></expect>
+    <tap button="w" /> <tap button="space" /> <tap button="d" /> <tap button="space" />
+    <expect state="over"><within>0.2</within></expect>
+    <expect object="match" variable="won"><equal>1</equal></expect>
+  </test>
+
+  <!-- the cube -->
+
+  <test name="taken" from="twoplayers">
+    <says>c offers to double; taken, the cube is the other side's, and red may not double again</says>
+    <tap button="c" />
+    <expect state="offered"><within>0.1</within></expect>
+    <tap button="y" />
+    <expect state="playing"><within>0.1</within></expect>
+    <expect object="cube" variable="value"><equal>2</equal></expect>
+    <expect object="cube" variable="owner"><equal>2</equal></expect>
+    <tap button="c" />
+    <expect state="playing"><for>0.2</for></expect>
+  </test>
+
+  <test name="dropped" from="twoplayers">
+    <says>dropped, the game goes to the one who doubled</says>
+    <tap button="c" />
+    <expect state="offered"><within>0.1</within></expect>
+    <tap button="n" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="match" variable="winner"><equal>0</equal></expect>
+    <expect object="score" variable="red"><equal>1</equal></expect>
+  </test>
+
+  <!-- the computer -->
+
+  <test name="computer">
+    <says>1 starts a game against the computer, which plays white</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="redside" variable="person"><equal>1</equal></expect>
+    <expect object="whiteside" variable="person"><equal>0</equal></expect>
+  </test>
+
+  <test name="takes" from="computer">
+    <says>it takes a double when the race is even</says>
+    <tap button="c" />
+    <expect object="cube" variable="value"><equal>2</equal><within>3</within></expect>
+    <expect object="cube" variable="owner"><equal>2</equal></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="drops">
+    <says>it drops one when far behind</says>
+    <map name="board">
+      <row>.....w.ww.rrr.</row>
+      <row>.....w.ww.rrr.</row>
+      <row>.....w.ww.rrr.</row>
+      <row>.....w.ww.rrr.</row>
+      <row>.....w.ww.rrr.</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+    </map>
+    <tap button="num1" />
+    <tap button="c" />
+    <expect state="over"><within>3</within></expect>
+    <expect object="match" variable="winner"><equal>0</equal></expect>
+    <expect object="score" variable="red"><equal>1</equal></expect>
+  </test>
+
+  <test name="plays">
+    <says>it plays its turn: rolls, moves and passes it back</says>
+    <map name="board">
+      <row>.......r....w.</row>
+      <row>.......r....w.</row>
+      <row>............w.</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>.......wwwwww.</row>
+      <row>......rwwwwww.</row>
+    </map>
+    <tap button="num1" />
+    <tap button="space" />
+    <expect object="table" sprite="stuck"><within>0.2</within></expect>
+    <tap button="space" />
+    <remember name="before" object="whiteside" />
+    <expect object="whiteside" sprite="playing" />
+    <expect object="redside" sprite="playing"><within>20</within></expect>
+    <expect object="whiteside" variable="pips"><below>before.pips</below></expect>
+  </test>
+
+  <test name="doubles">
+    <says>it doubles when well ahead</says>
+    <map name="board">
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>...........rr.</row>
+      <row>...........rr.</row>
+      <row>...........rr.</row>
+      <row>.......wwwwww.</row>
+      <row>......rwwwwww.</row>
+    </map>
+    <tap button="num1" />
+    <tap button="space" />
+    <expect object="table" sprite="stuck"><within>0.2</within></expect>
+    <tap button="space" />
+    <expect state="offered"><within>10</within></expect>
+    <tap button="y" />
+    <expect state="playing"><within>0.1</within></expect>
+    <expect object="cube" variable="value"><equal>2</equal></expect>
+    <expect object="cube" variable="owner"><equal>1</equal></expect>
+    <expect object="redside" sprite="playing"><within>20</within></expect>
+  </test>
+
+  <test name="watch">
+    <says>0 leaves both sides to the computer</says>
+    <tap button="num0" />
+    <expect state="playing" />
+    <expect object="whiteside" sprite="playing"><within>20</within></expect>
+    <expect object="redside" sprite="playing"><within>20</within></expect>
+    <expect object="redside" variable="pips"><unequal>167</unequal></expect>
+    <expect object="whiteside" variable="pips"><unequal>167</unequal></expect>
+  </test>
+
+</tests>

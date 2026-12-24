@@ -9,6 +9,8 @@
 // claiming a box and keeping the turn,
 // the computer taking boxes and going again (thinking after the player's
 // line is shown), and a cursor that stands only on places still free.
+//
+// What games/tests/dotsandboxes.xml cannot say yet.
 
 #include "played.h"
 #include "turns.h"
@@ -97,61 +99,6 @@ namespace
 	};
 }
 
-TEST_CASE("dotsandboxes.xml: a line goes on its place, across or down, and the turn passes", "[dotsandboxes]")
-{
-	Dots board;
-	REQUIRE(board.at(2, 1) == "hslot");
-	board.draw(2, 1);
-	CHECK(board.at(2, 1) == "redline");
-	CHECK(board.turn() == 2.0f);
-	board.draw(1, 2);
-	CHECK(board.at(1, 2) == "blueline");
-	CHECK(board.turn() == 1.0f);
-	// A line drawn already is no place: Space there does nothing.
-	board.engine.handleKeyPressed(KeyCode::Space);
-	board.engine.handleKeyReleased(KeyCode::Space);
-	board.frames(1);
-	CHECK(board.turn() == 1.0f);
-}
-
-TEST_CASE("dotsandboxes.xml: the cursor steps over free places only", "[dotsandboxes]")
-{
-	Dots board;
-	REQUIRE(board.column() == 2);
-	REQUIRE(board.row() == 1);
-	// Along a row of across lines, two cells a step.
-	board.tap(KeyCode::D);
-	CHECK(board.column() == 4);
-	CHECK(board.row() == 1);
-	// Down: a row of down lines, then across lines again, keeping near column 4.
-	board.tap(KeyCode::S);
-	CHECK(board.row() == 2);
-	CHECK(board.column() == 3);
-	board.tap(KeyCode::S);
-	CHECK(board.row() == 3);
-	CHECK(board.column() == 4);
-	board.tap(KeyCode::A);
-	CHECK(board.column() == 2);
-	// A line drawn is stepped over; nothing left that way, and it stays.
-	board.draw(4, 1);
-	board.draw(4, 3);
-	board.to(6, 1);
-	board.tap(KeyCode::A);
-	CHECK(board.column() == 2);
-	board.tap(KeyCode::A);
-	CHECK(board.column() == 2);
-	board.tap(KeyCode::W);
-	CHECK(board.row() == 1);
-	// Never a dot or a box.
-	for (int i = 0; i < 30; ++i)
-	{
-		const KeyCode keys[4] = { KeyCode::S, KeyCode::D, KeyCode::S, KeyCode::A };
-		board.tap(keys[i % 4]);
-		const std::string under = board.at(board.column(), board.row());
-		CHECK((under == "hslot" || under == "vslot"));
-	}
-}
-
 TEST_CASE("dotsandboxes.xml: the mouse picks the free place nearest it", "[dotsandboxes][mouse]")
 {
 	Dots board;
@@ -171,103 +118,6 @@ TEST_CASE("dotsandboxes.xml: the mouse picks the free place nearest it", "[dotsa
 	// Drawn, it is no place: the nearest free one is taken instead.
 	board.mouse(Dots::middleX(3), Dots::middleY(4));
 	CHECK(board.at(board.column(), board.row()).find("slot") != std::string::npos);
-}
-
-TEST_CASE("dotsandboxes.xml: against the computer, the keys do nothing on its turn", "[dotsandboxes][think]")
-{
-	Dots board(true);
-	board.draw(2, 1);
-	CHECK(board.at(2, 1) == "redline");
-	REQUIRE(board.turn() == 2.0f);
-	board.frames(1);
-	CHECK(board.get("blues").lookName() == "thinking");
-	const int column = board.column();
-	const int row = board.row();
-	board.tap(KeyCode::D);
-	board.tap(KeyCode::S);
-	board.mouse(Dots::middleX(10), Dots::middleY(11));
-	CHECK(board.column() == column);
-	CHECK(board.row() == row);
-	board.untilRed();
-	CHECK(board.get("reds").lookName() == "moving");
-}
-
-TEST_CASE("dotsandboxes.xml: closing a box claims it and keeps the turn", "[dotsandboxes]")
-{
-	Dots board;
-	board.draw(2, 1);
-	board.draw(1, 2);
-	board.draw(3, 2);
-	REQUIRE(board.turn() == 2.0f);
-	board.draw(2, 3);
-	CHECK(board.at(2, 2) == "bluebox");
-	CHECK(board.score("blue") == 1.0f);
-	CHECK(board.score("open") == 24.0f);
-	CHECK(board.turn() == 2.0f);
-	CHECK(board.get("blues").lookName() == "moving");
-	board.draw(6, 1);
-	CHECK(board.turn() == 1.0f);
-}
-
-TEST_CASE("dotsandboxes.xml: one line can close two boxes", "[dotsandboxes]")
-{
-	Dots board;
-	// Boxes (2,2) and (4,2) share the line at (3,2).
-	board.draw(2, 1);
-	board.draw(4, 1);
-	board.draw(1, 2);
-	board.draw(5, 2);
-	board.draw(2, 3);
-	board.draw(4, 3);
-	REQUIRE(board.turn() == 1.0f);
-	board.draw(3, 2);
-	CHECK(board.at(2, 2) == "redbox");
-	CHECK(board.at(4, 2) == "redbox");
-	CHECK(board.score("red") == 2.0f);
-	CHECK(board.turn() == 1.0f);
-}
-
-TEST_CASE("dotsandboxes.xml: every box claimed ends the game, more boxes wins", "[dotsandboxes]")
-{
-	Dots board;
-	// Every line, row by row: whoever closes boxes goes on.
-	for (int row = 1; row <= 11 && board.state() == "playing"; ++row)
-	{
-		for (int column = 1; column <= 11 && board.state() == "playing"; ++column)
-		{
-			const std::string here = board.at(column, row);
-			if (here == "hslot" || here == "vslot") { board.draw(column, row); }
-		}
-	}
-	board.frames(1);
-	CHECK(board.state() == "over");
-	CHECK(board.score("open") == 0.0f);
-	CHECK(board.score("red") + board.score("blue") == 25.0f);
-	CHECK(board.get("winner").lookName() == (board.score("red") > board.score("blue") ? "red" : "blue"));
-}
-
-TEST_CASE("dotsandboxes.xml: the computer takes a box it is given, and goes again", "[dotsandboxes][think]")
-{
-	Dots board;
-	// Three sides of box (2,2) drawn, red to move.
-	board.draw(2, 1);
-	board.draw(1, 2);
-	board.draw(3, 2);
-	board.draw(10, 11);
-	REQUIRE(board.turn() == 1.0f);
-	board.game.seatPeople(1);
-	// Red draws far away; blue (the computer) closes the box, then draws again.
-	board.draw(10, 1);
-	board.untilRed();
-	CHECK(board.at(2, 2) == "bluebox");
-	CHECK(board.score("blue") == 1.0f);
-	CHECK(board.turn() == 1.0f);
-	int blue = 0;
-	for (int row = 1; row <= 11; ++row)
-	{
-		for (int column = 1; column <= 11; ++column) { blue += board.at(column, row) == "blueline" ? 1 : 0; }
-	}
-	CHECK(blue == 4);
 }
 
 TEST_CASE("dotsandboxes.xml: the computer does not draw a box's third side when it need not", "[dotsandboxes][think]")
@@ -297,63 +147,6 @@ TEST_CASE("dotsandboxes.xml: the computer does not draw a box's third side when 
 		}
 	}
 	CHECK(given == 0);
-}
-
-TEST_CASE("dotsandboxes.xml: made to give boxes away, the computer gives the shorter chain", "[dotsandboxes][think]")
-{
-	Dots board;
-	// Every line but two chains' drawn: the top row's five boxes, open at
-	// both ends and between, and the two in the bottom left corner.
-	const std::set<std::pair<int, int>> open{ { 1, 2 }, { 3, 2 }, { 5, 2 }, { 7, 2 }, { 9, 2 }, { 11, 2 }, { 1, 8 }, { 2, 9 }, { 2, 11 } };
-	for (int row = 1; row <= 11; ++row)
-	{
-		for (int column = 1; column <= 11; ++column)
-		{
-			if ((row + column) % 2 == 0 || open.count({ column, row })) { continue; }
-			board.draw(column, row);
-		}
-	}
-	for (int row = 1; row <= 11; ++row)
-	{
-		for (int column = 1; column <= 11; ++column)
-		{
-			INFO(column << ", " << row);
-			if ((row + column) % 2 == 1) { CHECK((board.at(column, row).find("line") != std::string::npos) == !open.count({ column, row })); }
-		}
-	}
-	REQUIRE(board.score("red") + board.score("blue") == 18.0f);
-	// The computer's turn: any line gives boxes; the corner's two cost less than the row's five.
-	board.game.seatPeople(1);
-	board.game.players().passPlayersTo("playing.players", 2);
-	board.frames(1);
-	const float blueBefore = board.score("blue");
-	for (int i = 0; i < 3000 && board.turn() == 2.0f; ++i) { board.frames(1); }
-	REQUIRE(board.turn() == 1.0f);
-	CHECK(board.score("blue") == blueBefore);
-	int corner = 0;
-	for (const auto& [column, row] : { std::pair{ 1, 8 }, std::pair{ 2, 9 }, std::pair{ 2, 11 } }) { corner += board.at(column, row) == "blueline" ? 1 : 0; }
-	CHECK(corner == 1);
-}
-
-TEST_CASE("dotsandboxes.xml: many boxes ready at once are not thought about in every order", "[dotsandboxes][think]")
-{
-	Dots board;
-	// Every row of boxes with only three lines left to draw, each of them
-	// closing the one or two boxes beside it: fifteen in all.
-	for (int row = 1; row <= 11; ++row)
-	{
-		for (int column = 1; column <= 11; ++column)
-		{
-			if ((row + column) % 2 == 0 || column == 3 || column == 7 || column == 11) { continue; }
-			board.draw(column, row);
-		}
-	}
-	REQUIRE(board.score("red") + board.score("blue") == 0.0f);
-	board.game.seatPeople(1);
-	board.game.players().passPlayersTo("playing.players", 2);
-	for (int i = 0; i < 6000 && board.state() == "playing"; ++i) { board.frames(1); }
-	CHECK(board.state() == "over");
-	CHECK(board.score("blue") == 25.0f);
 }
 
 TEST_CASE("dotsandboxes.xml: a whole game against the computer comes to an end", "[.long][dotsandboxes][think]")

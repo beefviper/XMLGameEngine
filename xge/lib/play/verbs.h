@@ -76,4 +76,7 @@ namespace xge
 	// surface and may bring it to rest there (Object::Rest). What a <bounce>
 	// and a <knock> share; `step` is the frame's seconds.
 	void rub(Object& mover, Object::Rest* rest, const Object& surface, const Vector2f& out, const Vector2f& surfaceAt, const Vector2f& before, float settle, float step);
+
+	// <die />: out of play; not drawn, moved or collided with.
+	void die(Object& object, Parts& parts);
 }

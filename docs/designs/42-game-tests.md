@@ -1,6 +1,6 @@
 # A game's tests
 
-**Status:** Built for Volley, Homefold and the board games. Reference: [a game's tests](../reference/tests.md).
+**Status:** Built for Volley, Homefold, the board games and the puzzles. Reference: [a game's tests](../reference/tests.md).
 
 ## What was wanted
 
@@ -13,6 +13,8 @@ A game is one XML file, but what it should do was written in C++, against the en
 - **The game's own words where they mean the same:** `<set>`, the comparisons, the operations, `sprite=`, `state=`, `from=`; `<press>` and `<release>` from a `<demo>`, though here they act at once and hold no time.
 - **`from=` in place of shared setup.** A test begins where another ends, as a state is taken from another and then changed. One word does what a setup, a group and a helper would.
 - **`<within>`, not "wait until".** One element says both what should happen and how long it may take, and the test goes on from the moment it did.
+- **`<for>`,** the other half of `<within>`: a wisp that never leaves its field cannot be told by one look.
+- **`<die object=>`,** a game's own verb. A test of one fox needs the other three gone, and moving them far off is not the same everywhere.
 - **Seconds, and equal to a hundredth.** Frames are the engine's. Volley's tests hold on steps from a 144th to a 20th of a second, which the long tests ask of every game: a tests file that leans on the engine's step would show there.
 - **No seed in the file.** Two machines draw different random numbers from one seed, so a test must set what matters; `--seed` is there to find one that does not.
 - **A board is drawn as rows,** both the one a test begins from and the one it expects, with the game's own characters: a test of a board game is read by looking at it. The rows take the place of the game's before it starts, so the pieces are the game's own, as many as drawn, and nothing has to be taken off a board or moved about on it.
@@ -29,7 +31,7 @@ A game is one XML file, but what it should do was written in C++, against the en
 ## What it does not say
 
 - **Two plays compared** frame by frame (a person tapping the computer's keys changes nothing): that one of Volley's stays in C++.
-- **A player that answers.** The steps are written before the play, so a test cannot look at the board and then choose: that Tic-Tac-Toe's computer is never beaten, whatever is tried, stays in C++.
+- **A player that answers.** The steps are written before the play, so a test cannot look at the board and then choose: that Tic-Tac-Toe's computer is never beaten, whatever is tried, is still in C++.
 - **The mouse,** sounds and the words on the screen, until a game's tests are moved that need them.
 - **Sums are long,** as they are in a game.
 - An object's number hides the engine's of the same name: Volley's ball had a `speed` of its own, the one it is served at, so a test could not read how fast it went. It is `serve` now.

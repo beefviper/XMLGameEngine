@@ -191,24 +191,24 @@
           </group>
           <!-- a line drawn on its place, in the colour of who drew it; one that
                walls in a box claims it in that colour -->
-          <object name="redacross" class="redline">
+          <group name="redacross" char="r" class="redline">
             <sprite><rectangle><width><multiply><value>square</value><value>2</value></multiply></width><height>6</height><color>red</color></rectangle></sprite>
             <moves><on class="hslot" /><close class="box" object="redbox" /></moves>
-          </object>
-          <object name="reddown" class="redline">
+          </group>
+          <group name="reddown" char="R" class="redline">
             <sprite><rectangle><width>6</width><height><multiply><value>square</value><value>2</value></multiply></height><color>red</color></rectangle></sprite>
             <moves><on class="vslot" /><close class="box" object="redbox" /></moves>
-          </object>
-          <object name="blueacross" class="blueline">
+          </group>
+          <group name="blueacross" char="c" class="blueline">
             <sprite><rectangle><width><multiply><value>square</value><value>2</value></multiply></width><height>6</height><color>cyan</color></rectangle></sprite>
             <moves><on class="hslot" /><close class="box" object="bluebox" /></moves>
-          </object>
-          <object name="bluedown" class="blueline">
+          </group>
+          <group name="bluedown" char="C" class="blueline">
             <sprite><rectangle><width>6</width><height><multiply><value>square</value><value>2</value></multiply></height><color>cyan</color></rectangle></sprite>
             <moves><on class="vslot" /><close class="box" object="bluebox" /></moves>
-          </object>
+          </group>
           <!-- a box claimed -->
-          <object name="redbox" class="redbox">
+          <group name="redbox" char="1" class="redbox">
             <sprite><rectangle><width>
               <subtract>
                 <value><multiply><value>square</value><value>2</value></multiply></value>
@@ -220,8 +220,8 @@
                 <value>14</value>
               </subtract>
             </height><color>red</color></rectangle></sprite>
-          </object>
-          <object name="bluebox" class="bluebox">
+          </group>
+          <group name="bluebox" char="2" class="bluebox">
             <sprite><rectangle><width>
               <subtract>
                 <value><multiply><value>square</value><value>2</value></multiply></value>
@@ -233,7 +233,7 @@
                 <value>14</value>
               </subtract>
             </height><color>cyan</color></rectangle></sprite>
-          </object>
+          </group>
         </map>
 
         <!-- the last line drawn, marked -->
