@@ -78,7 +78,7 @@ namespace
 
 TEST_CASE("board games: 0 on the title, and the computer plays both sides", "[think][watch]")
 {
-	for (const char* name : { "reversi", "fourinarow", "tictactoe", "crosswise", "crownfall", "foxfold", "millward", "starleap", "cornerhop", "dotsandboxes", "backgammon" })
+	for (const char* name : { "dotsandboxes", "backgammon" })
 	{
 		INFO(name);
 		Played board(std::string("descriptions/") + name + ".xml");

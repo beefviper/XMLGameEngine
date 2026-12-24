@@ -35,6 +35,7 @@ namespace xge
 		int line{};
 		std::string name;      // the button, the state, the look, or what <remember> keeps it under
 		std::string object;    // Set: the object, or the group for each of its members
+		bool byClass{ false }; // an <expect>: `object` is a class, not a name
 		std::string variable;
 		Total total{};         // Compared: of all of them together
 		int times{ 1 };        // Tap

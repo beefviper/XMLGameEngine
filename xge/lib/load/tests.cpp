@@ -81,10 +81,12 @@ namespace xge
 
 			std::string madeOf;
 			const auto note = [&](const std::string& part) { madeOf += (madeOf.empty() ? "" : " ") + part; };
-			for (const char* attribute : { "state", "map", "object", "variable", "total", "sprite" })
+			for (const char* attribute : { "state", "map", "object", "class", "variable", "total", "sprite" })
 			{
 				const std::string value = node.getAttribute(attribute);
-				if (!value.empty()) { note(value == "count" && attribute == std::string("total") ? value : attribute); }
+				if (value.empty()) { continue; }
+				const std::string name = attribute;
+				note(name == "total" && value == "count" ? value : name == "class" ? "object" : name);
 			}
 			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
 			{
@@ -106,10 +108,12 @@ namespace xge
 			const auto kind = kinds.find(madeOf);
 			if (kind == kinds.end())
 			{
-				fail(where, "says one thing: state=; map= with its <row>s; or object= with variable= and a comparison (or total=, of all of them), with sprite=, or with <shown /> or <hidden />");
+				fail(where, "says one thing: state=; map= with its <row>s; or object= (or class=) with variable= and a comparison (or total=, of all of them), with sprite=, or with <shown /> or <hidden />");
 			}
 			step.kind = kind->second;
 			step.object = node.getAttribute("object");
+			step.byClass = step.object.empty();
+			if (step.byClass) { step.object = node.getAttribute("class"); }
 			step.variable = node.getAttribute("variable");
 			if (const auto total = totals.find(node.getAttribute("total")); total != totals.end()) { step.total = total->second; }
 			if (step.kind == TestStep::Kind::State) { step.name = node.getAttribute("state"); }

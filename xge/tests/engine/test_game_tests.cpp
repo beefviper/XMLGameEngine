@@ -93,13 +93,14 @@ namespace
 	}
 }
 
-TEST_CASE("every game's own tests hold", "[tests]")
+// ctest has a test per game for these two (scripts/cmake/tests.cmake).
+TEST_CASE("every game's own tests hold", "[tests][own]")
 {
 	const std::vector<std::string> files = gameFilesIn("tests");
 	REQUIRE_FALSE(files.empty());
 	for (const std::string& file : files)
 	{
-		DYNAMIC_SECTION(file)
+		DYNAMIC_SECTION(std::filesystem::path(file).stem().string())
 		{
 			const GameTests tests = readTests(file);
 			const std::string problems = problemsOf(playTests(tests, "descriptions/" + tests.game + ".xml"));
@@ -109,11 +110,11 @@ TEST_CASE("every game's own tests hold", "[tests]")
 	}
 }
 
-TEST_CASE("a game's tests hold on steps of another length and from other random numbers", "[tests]")
+TEST_CASE("a game's tests hold on steps of another length and from other random numbers", "[.long][tests][ownsteps]")
 {
 	for (const std::string& file : gameFilesIn("tests"))
 	{
-		DYNAMIC_SECTION(file)
+		DYNAMIC_SECTION(std::filesystem::path(file).stem().string())
 		{
 			const GameTests tests = readTests(file);
 			for (const float step : { 1.0f / 60.0f, 1.0f / 20.0f, 1.0f / 144.0f })
@@ -141,6 +142,8 @@ TEST_CASE("a rule broken on purpose fails the tests about it and no others", "[t
 	CHECK(failWith("homefold", "heel</near>", "20</near>") == "follows");
 	CHECK(failWith("checkers", "variable=\"repeats\"><atleast>3</atleast>", "variable=\"repeats\"><atleast>4</atleast>") == "draw");
 	CHECK(failWith("checkers", "<action name=\"only\"><pick><only /></pick>", "<action name=\"only\"><pick />") == "jumper");
+	CHECK(failWith("crownfall", "<promote sprite=\"sage\"><row>1</row></promote>", "<promote sprite=\"sage\"><row>6</row></promote>") == "sage");
+	CHECK(failWith("crosswise", "<become object=\"over.winner\" sprite=\"blue\" />", "<become object=\"over.winner\" sprite=\"red\" />") == "leftright");
 }
 
 TEST_CASE("a group in a game's test is each of its members, and one number of all of them", "[tests]")
@@ -172,6 +175,36 @@ TEST_CASE("a game's test begins from other rows of a map, and is shown the rows 
 	CHECK(problemPlaying(board("board", ".w.....") + wait, "checkers").find("has 8 rows of 8") != std::string::npos);
 	CHECK(problemPlaying(board("board", ".x......") + wait, "checkers").find("picked by 'x'") != std::string::npos);
 	CHECK(problemPlaying("<expect map=\"bored\"><row>.</row></expect>", "checkers").find("no map of cells named 'bored'") != std::string::npos);
+}
+
+TEST_CASE("a test's class= is everything of that class, whatever its group", "[tests]")
+{
+	const std::string start = "<tap button=\"num2\" />\n";
+	CHECK(problemPlaying(start + "<expect class=\"gold\" total=\"count\"><equal>12</equal></expect><expect object=\"goldfootmen\" total=\"count\"><equal>6</equal></expect>", "crownfall").empty());
+	CHECK(problemPlaying(start + "<expect class=\"gold\" variable=\"moves\" total=\"sum\"><equal>0</equal></expect>", "crownfall").find("the sum of gold.moves is 16") != std::string::npos);
+	CHECK(problemPlaying("<expect class=\"golden\" total=\"count\"><equal>0</equal></expect>", "crownfall").find("nothing is of class 'golden'") != std::string::npos);
+	CHECK(problemReading("<expect object=\"ball\" class=\"ball\"><shown /></expect>").find("says one thing") != std::string::npos);
+}
+
+TEST_CASE("a test's rows are not asked about what is no cell", "[tests]")
+{
+	// Foxfold's lines are drawn between its points; Crownfall is all cells.
+	const GameTests foxfold = readTests("tests/foxfold.xml");
+	std::string rows;
+	for (const GameTest& test : foxfold.tests)
+	{
+		for (const TestStep& step : test.steps)
+		{
+			if (rows.empty() && step.kind == TestStep::Kind::Map)
+			{
+				for (const std::string& row : step.rows) { rows += "<row>" + row + "</row>"; }
+			}
+		}
+	}
+	const std::size_t line = rows.find('-');
+	REQUIRE(line != std::string::npos);
+	rows[line] = '.';
+	CHECK(problemPlaying("<tap button=\"num2\" /><expect map=\"board\">" + rows + "</expect>", "foxfold").empty());
 }
 
 TEST_CASE("a step that does not hold says its line, when, what it says and what is so", "[tests]")

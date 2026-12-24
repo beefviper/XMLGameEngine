@@ -133,6 +133,23 @@ namespace xge
 				return found;
 			}
 
+			// What an <expect> is about: its object, group or class.
+			std::vector<const Object*> objectsOf(const TestStep& each)
+			{
+				if (!each.byClass) { return objectsNamed(each.object); }
+				const Name wanted = Name::of(each.object);
+				std::vector<const Object*> found;
+				bool any = false;
+				for (const Object& object : game.getCurrentObjects())
+				{
+					if (!(object.objClass == wanted)) { continue; }
+					any = true;
+					if (object.exists) { found.push_back(&object); }
+				}
+				if (!any) { throw std::runtime_error("nothing is of class '" + each.object + "'"); }
+				return found;
+			}
+
 			std::optional<float> numberIn(const Object& object, const std::string& variable) const
 			{
 				if (const std::optional<float> number = numberOf(game.parts(), object, variable)) { return number; }
@@ -268,7 +285,7 @@ namespace xge
 			{
 				const float against = valueOf(each.value);
 				std::string found;
-				for (const Object* object : objectsNamed(each.object))
+				for (const Object* object : objectsOf(each))
 				{
 					const std::optional<float> number = numberIn(*object, each.variable);
 					if (!number) { continue; }
@@ -286,7 +303,7 @@ namespace xge
 			{
 				float total = 0.0f;
 				float count = 0.0f;
-				for (const Object* object : objectsNamed(each.object))
+				for (const Object* object : objectsOf(each))
 				{
 					if (!object->exists || !isOnScreen(*object)) { continue; }
 					float number = 1.0f;
@@ -317,8 +334,9 @@ namespace xge
 			}
 
 			// The map as rows: each cell the character of the piece on it, '.'
-			// for one with none.
-			std::vector<std::string> rowsNow(const std::string& map)
+			// for one with none. What is no cell (a gap, a line drawn between
+			// two) is as the test writes it.
+			std::vector<std::string> rowsNow(const std::string& map, const std::vector<std::string>& expected)
 			{
 				std::vector<std::string> rows;
 				for (const Object& object : game.getCurrentObjects())
@@ -326,7 +344,7 @@ namespace xge
 					const Object::MapPlace& on = game.mapOf(object);
 					if (!object.onCells || !isMap(on.name.str(), map)) { continue; }
 					if (on.stack > 1) { throw std::runtime_error("map '" + map + "' has several pieces to a cell, which rows cannot say"); }
-					if (rows.empty()) { rows.assign(static_cast<std::size_t>(on.rows), std::string(static_cast<std::size_t>(on.columns), '.')); }
+					if (rows.empty()) { rows = emptyRows(on, expected); }
 					if (!object.exists || !isOnScreen(object)) { continue; }
 					const int column = static_cast<int>(std::lround(game.place(object).column));
 					const int row = static_cast<int>(std::lround(game.place(object).row));
@@ -337,9 +355,22 @@ namespace xge
 				return rows;
 			}
 
+			static std::vector<std::string> emptyRows(const Object::MapPlace& map, const std::vector<std::string>& expected)
+			{
+				std::vector<std::string> rows(static_cast<std::size_t>(map.rows), std::string(static_cast<std::size_t>(map.columns), '.'));
+				for (std::size_t row = 0; row < rows.size() && row < expected.size(); ++row)
+				{
+					for (std::size_t column = 0; column < rows[row].size() && column < expected[row].size(); ++column)
+					{
+						if (!map.isCell(static_cast<int>(column) + 1, static_cast<int>(row) + 1)) { rows[row][column] = expected[row][column]; }
+					}
+				}
+				return rows;
+			}
+
 			std::string wrongMap(const TestStep& each)
 			{
-				const std::vector<std::string> rows = rowsNow(each.name);
+				const std::vector<std::string> rows = rowsNow(each.name, each.rows);
 				if (rows == each.rows) { return {}; }
 				std::string found = "map " + each.name + " is";
 				for (const std::string& row : rows) { found += "\n  " + row; }
@@ -350,7 +381,7 @@ namespace xge
 			{
 				std::vector<std::string> looks;
 				std::string found;
-				for (const Object* object : objectsNamed(each.object))
+				for (const Object* object : objectsOf(each))
 				{
 					for (const auto& look : object->looks.all()) { looks.push_back(look.name); }
 					if (object->lookName() == each.name) { return {}; }
@@ -366,7 +397,7 @@ namespace xge
 			// A group is shown when one of it is, and hidden when none is.
 			std::string wrongOnScreen(const TestStep& each)
 			{
-				const std::vector<const Object*> objects = objectsNamed(each.object);
+				const std::vector<const Object*> objects = objectsOf(each);
 				const bool shown = std::any_of(objects.begin(), objects.end(), [&](const Object* object) { return isOnScreen(*object); });
 				if (shown == (each.kind == TestStep::Kind::Shown)) { return {}; }
 				return each.object + (shown ? " is on the screen" : " is not on the screen");

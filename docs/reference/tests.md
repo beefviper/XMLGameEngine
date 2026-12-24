@@ -95,7 +95,8 @@ There are as many rows as in the game, as wide, and each piece is the character 
 - **`<within>2</within>`**, last in an `<expect>`, lets it come true at some moment in the next two seconds, and the test goes on from that moment.
 - **Equal is to a hundredth.** Another machine need not agree further than that.
 - **A group's name** is any of its members: one of them is enough, and `<hidden />` is none.
-- **A map's rows** show each piece by the character the game writes it with, whatever its look, and `.` for a cell with none. When they are not so, the rows that are get shown.
+- **`class="gold"`** in place of `object=` is everything of that [class](objects.md), in whatever groups: a side of several kinds of piece.
+- **A map's rows** show each piece by the character the game writes it with, whatever its look, and `.` for a cell with none. A [gap](maps.md#gaps) or an [edge](maps.md#edges) is not looked at. When the rows are not so, the ones that are get shown.
 
 ## Numbers
 

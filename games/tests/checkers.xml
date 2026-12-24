@@ -5,7 +5,8 @@
 
 <!--
   What Checkers should do. The board is drawn as in the game: r is red, w is
-  white, the same for a man and a king. A test that starts with a <map> begins
+  white, the same for a man and a king; on the map of marks, h is the piece
+  held, m a move it has, o a piece that can move and l the last move. A test that starts with a <map> begins
   from that board.
 
   The cursor begins on red's man in column 3, row 6, and stops on the dark
@@ -464,23 +465,31 @@
   <test name="marks" from="twoplayers">
     <says>the piece held is ringed, and where it can go is dotted</says>
     <tap button="space" />
-    <expect object="heldmark" total="count"><equal>1</equal></expect>
-    <expect object="heldmark" variable="column"><equal>3</equal></expect>
-    <expect object="heldmark" variable="row"><equal>6</equal></expect>
-    <expect object="movemark" total="count"><equal>2</equal></expect>
-    <expect object="movemark" variable="column"><equal>2</equal></expect>
-    <expect object="movemark" variable="column"><equal>4</equal></expect>
-    <expect object="movemark" variable="row"><equal>5</equal></expect>
+    <expect map="marks">
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>.m.m....</row>
+      <row>..h.....</row>
+      <row>........</row>
+      <row>........</row>
+    </expect>
   </test>
 
   <test name="lastmove" from="marks">
     <says>the move made is cornered, and the other marks are gone</says>
     <tap button="w" /> <tap button="d" /> <tap button="space" />
-    <expect object="heldmark"><hidden /></expect>
-    <expect object="movemark"><hidden /></expect>
-    <expect object="lastmark" total="count"><equal>2</equal></expect>
-    <expect object="lastmark" variable="column"><equal>3</equal></expect>
-    <expect object="lastmark" variable="column"><equal>4</equal></expect>
+    <expect map="marks">
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>...l....</row>
+      <row>..l.....</row>
+      <row>........</row>
+      <row>........</row>
+    </expect>
   </test>
 
   <test name="markoptions" from="twoplayers">
@@ -488,12 +497,27 @@
     <set variable="options.moves">0</set>
     <set variable="options.movable">1</set>
     <wait>0.1</wait>
-    <expect object="movablemark" total="count"><equal>4</equal></expect>
-    <expect object="movablemark" variable="row"><equal>6</equal></expect>
+    <expect map="marks">
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>o.o.o.o.</row>
+      <row>........</row>
+      <row>........</row>
+    </expect>
     <tap button="space" />
-    <expect object="movablemark"><hidden /></expect>
-    <expect object="movemark"><hidden /></expect>
-    <expect object="heldmark" total="count"><equal>1</equal></expect>
+    <expect map="marks">
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>..h.....</row>
+      <row>........</row>
+      <row>........</row>
+    </expect>
   </test>
 
   <test name="jumper" from="twoplayers">
@@ -511,8 +535,16 @@
     <set variable="options.jumper">1</set>
     <wait>0.1</wait>
     <expect object="cursor" sprite="held" />
-    <expect object="heldmark" variable="column"><equal>4</equal></expect>
-    <expect object="heldmark" variable="row"><equal>5</equal></expect>
+    <expect map="marks">
+      <row>........</row>
+      <row>........</row>
+      <row>.....m..</row>
+      <row>........</row>
+      <row>...h....</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+    </expect>
     <tap button="w">3</tap> <tap button="d">2</tap> <tap button="space" />
     <expect map="board">
       <row>.......w</row>

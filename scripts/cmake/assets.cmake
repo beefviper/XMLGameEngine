@@ -20,9 +20,18 @@ set(data_xsd
 
 # What each game should do (xgecli --test).
 set(data_tests
-	"games/tests/volley.xml"
 	"games/tests/checkers.xml"
-	"games/tests/homefold.xml")
+	"games/tests/cornerhop.xml"
+	"games/tests/crosswise.xml"
+	"games/tests/crownfall.xml"
+	"games/tests/fourinarow.xml"
+	"games/tests/foxfold.xml"
+	"games/tests/homefold.xml"
+	"games/tests/millward.xml"
+	"games/tests/reversi.xml"
+	"games/tests/starleap.xml"
+	"games/tests/tictactoe.xml"
+	"games/tests/volley.xml")
 
 set(data_xml
 	"games/descriptions/volley.xml"

@@ -114,8 +114,8 @@
         What should be so now, or, with <within>, at some moment in the next so
         many seconds (the test goes on from that moment). One of:
         state=, the state the game is in;
-        object= and variable= and a comparison, as in a <condition>, where equal
-        is to a hundredth, and total= makes one number of all of them on the
+        object= (or class=, everything of that class) and variable= and a
+        comparison, as in a <condition>, where equal is to a hundredth, and total= makes one number of all of them on the
         screen (count, of how many there are, takes no variable=);
         object= and sprite=, the look it shows;
         object= and <shown /> or <hidden />, whether it is on the screen, which
@@ -141,6 +141,7 @@
     <xs:attribute name="state" type="xs:NMTOKEN" use="optional" />
     <xs:attribute name="map" type="xs:NMTOKEN" use="optional" />
     <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
     <xs:attribute name="variable" type="xs:NMTOKEN" use="optional" />
     <xs:attribute name="total" type="totalType" use="optional" />
     <xs:attribute name="sprite" type="xs:NMTOKEN" use="optional" />

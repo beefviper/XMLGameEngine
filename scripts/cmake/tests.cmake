@@ -92,7 +92,6 @@ add_executable(xgetest
 	"xge/tests/games/test_tinrow.cpp"
 	"xge/tests/games/test_belfry.cpp"
 	"xge/tests/games/test_tumblers.cpp"
-	"xge/tests/games/test_crownfall.cpp"
 	"xge/tests/games/test_sunwell.cpp"
 	"xge/tests/games/test_mowline.cpp"
 	"xge/tests/games/test_fenceline.cpp"
@@ -151,10 +150,9 @@ add_executable(xgetest
 	"xge/tests/games/test_reversi.cpp"
 	"xge/tests/games/test_fivedice.cpp"
 	"xge/tests/games/test_backgammon.cpp"
-	"xge/tests/games/test_inarow.cpp"
+	"xge/tests/games/test_tictactoe.cpp"
 	"xge/tests/games/test_crosswise.cpp"
 	"xge/tests/games/test_starleap.cpp"
-	"xge/tests/games/test_cornerhop.cpp"
 	"xge/tests/games/test_foxfold.cpp"
 	"xge/tests/games/test_computers.cpp"
 	"xge/tests/games/test_ahead.cpp"
@@ -218,7 +216,21 @@ xge_place_program(xgetest)
 include(CTest)
 include(Catch)
 catch_discover_tests(xgetest
+	TEST_SPEC "~[own]"
 	WORKING_DIRECTORY "$<TARGET_FILE_DIR:xgetest>/games")
+
+# The games' own tests (games/tests/), a test per game: once as xgecli
+# --test plays them, and in the long tests on other steps and seeds.
+set(own_tests_long "")
+foreach(tests_file IN LISTS data_tests)
+	get_filename_component(game "${tests_file}" NAME_WE)
+	add_test(NAME "${game}.xml: the game's own tests"
+		COMMAND xgetest "[own]" -c "${game}"
+		WORKING_DIRECTORY "$<TARGET_FILE_DIR:xgetest>/games")
+	string(APPEND own_tests_long
+		"  add_test(\"own tests: ${game}\" \"$<TARGET_FILE:xgetest>\" \"[long][ownsteps]\" -c \"${game}\")\n"
+		"  set_tests_properties(\"own tests: ${game}\" PROPERTIES WORKING_DIRECTORY \"$<TARGET_FILE_DIR:xgetest>/games\")\n")
+endforeach()
 
 # A test program kept out of the ordinary ctest, given to ctest in a folder
 # of its own, build/<folder>, so its cases are counted and timed as
@@ -333,15 +345,16 @@ endfunction()
 # ordinary run skips them: every game with random keys for a long while,
 # every game damaged many ways, load and frame times, pace by the clock.
 # ctest --test-dir build/long -C <config> runs them, a test per game for the
-# random keys and the damaged files.
+# random keys, the damaged files and the games' own tests on other steps.
 set(shipped_games "")
 foreach(game_file IN LISTS data_xml)
 	get_filename_component(game "${game_file}" NAME_WE)
 	list(APPEND shipped_games "${game}")
 endforeach()
 xge_ctest_folder(xgetest long
-	SPEC "[long]"
+	SPEC "[long]~[ownsteps]"
 	EACH_GAME keys damaged demos
 	GAMES ${shipped_games}
-	SERIAL speed pace)
+	SERIAL speed pace
+	LINES ${own_tests_long})
 
