@@ -73,6 +73,7 @@ struct Cell
     </xsl:if>
     <xsl:call-template name="box-type" />
     <xsl:call-template name="picture-type" />
+    <xsl:call-template name="sheet-type" />
     <xsl:call-template name="path-type" />
     <xsl:call-template name="ground-type" />
     <xsl:call-template name="light-types" />
@@ -101,6 +102,7 @@ struct Thing
     <xsl:if test="$colored">&#9;sf::Color color = sf::Color::White;&#10;</xsl:if>
     <xsl:if test="$rounds">&#9;bool round = false;&#10;</xsl:if>
     <xsl:if test="$bitmaps">&#9;const Picture* picture = nullptr; // drawn as that when it has one&#10;</xsl:if>
+    <xsl:call-template name="sheet-field" />
     <xsl:if test="$moving-looks">&#9;const Animation* animation = nullptr; // going through its pictures when it has one&#10;&#9;std::size_t at = 0; // which of them, and for how long&#10;&#9;float shownFor = 0;&#10;</xsl:if>
     <xsl:if test="$secret">&#9;bool hidden = false; // in the game, though not drawn&#10;</xsl:if>
     <xsl:if test="$blanks">&#9;bool blank = false; // looks like nothing now&#10;</xsl:if>
@@ -198,6 +200,7 @@ constexpr float slack = 0.0001f;
     </xsl:if>
     <xsl:call-template name="word-lists" />
     <xsl:call-template name="picture-constants" />
+    <xsl:call-template name="sheet-constants" />
     <xsl:call-template name="path-constants" />
     <xsl:call-template name="screen-type" />
     <xsl:call-template name="pad-type" />
@@ -615,7 +618,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$headings or $lines or $drawn-with-lines">#include &lt;cmath&gt;&#10;</xsl:if>
     <xsl:if test="$beside">#include &lt;filesystem&gt;&#10;</xsl:if>
     <xsl:if test="$kept">#include &lt;fstream&gt;&#10;</xsl:if>
-    <xsl:if test="$in-rows">#include &lt;map&gt;&#10;</xsl:if>
+    <xsl:if test="$in-rows or $picture-files">#include &lt;map&gt;&#10;</xsl:if>
     <xsl:text>#include &lt;optional&gt;&#10;</xsl:text>
     <xsl:if test="$pads">#include &lt;set&gt;&#10;</xsl:if>
     <xsl:if test="//text">#include &lt;string&gt;&#10;</xsl:if>
@@ -630,6 +633,7 @@ sf::View fitted(sf::Vector2u window);
 void prepare(sf::RenderWindow&amp; window);
 </xsl:text>
     <xsl:apply-templates select="$words" mode="window-prototype"><xsl:sort select="name()" /></xsl:apply-templates>
+    <xsl:call-template name="sheet-prototype" />
     <xsl:text>void draw(sf::RenderWindow&amp; window, const Thing&amp; thing);&#10;</xsl:text>
     <xsl:call-template name="pad-prototypes" />
     <xsl:choose>
@@ -747,6 +751,7 @@ void prepare(sf::RenderWindow&amp; window)
 }
 </xsl:text>
     <xsl:apply-templates select="$words" mode="window"><xsl:sort select="name()" /></xsl:apply-templates>
+    <xsl:call-template name="sheet-window" />
     <xsl:text>
 void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
 {
@@ -784,6 +789,7 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
 	}
 </xsl:text>
     </xsl:if>
+    <xsl:call-template name="draw-sheets" />
     <xsl:if test="$rounds">
       <xsl:text>	if (thing.round)
 	{
@@ -821,7 +827,7 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
   </xsl:template>
 
   <!-- files beside the program: a font, what is kept -->
-  <xsl:variable name="beside" select="//text | $kept" />
+  <xsl:variable name="beside" select="//text | $kept | $picture-files" />
 
   <xsl:template name="namespace">
     <xsl:if test="contains($digits, substring($name, 1, 1))">n</xsl:if>

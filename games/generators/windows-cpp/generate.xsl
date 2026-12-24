@@ -88,6 +88,7 @@
   <xsl:include href="words/seat.xsl" />
   <xsl:include href="words/sees.xsl" />
   <xsl:include href="words/seek.xsl" />
+  <xsl:include href="words/sheet.xsl" />
   <xsl:include href="words/shove.xsl" />
   <xsl:include href="words/spawn.xsl" />
   <xsl:include href="words/stick.xsl" />
@@ -156,6 +157,7 @@ output/
       <file path=".gitignore" />
       <license path="LICENSE" from="LICENSE" />
       <xsl:for-each select="$fonts"><asset path="{.}" /></xsl:for-each>
+      <xsl:for-each select="$picture-files"><asset path="{normalize-space(.)}" /></xsl:for-each>
     </generated>
   </xsl:template>
 </xsl:stylesheet>

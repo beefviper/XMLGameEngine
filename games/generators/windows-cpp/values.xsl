@@ -202,6 +202,11 @@
   </xsl:template>
 
   <!-- std::floor(x), and as a whole number where one is wanted -->
+  <xsl:template match="absolute | squareroot" mode="knows" />
+  <xsl:template match="absolute | squareroot" mode="function">
+    <xsl:param name="of" />
+    <xsl:value-of select="concat(substring('std::abs(', 1, 9 * boolean(self::absolute)), substring('std::sqrt(', 1, 10 * boolean(self::squareroot)), $of, ')')" />
+  </xsl:template>
   <xsl:template match="floor" mode="knows" />
   <xsl:template match="floor" mode="function">
     <xsl:param name="of" />
@@ -262,6 +267,26 @@ inline float cosine(float degrees) { return std::cos(degrees * std::numbers::pi_
     <xsl:param name="self" />
     <xsl:value-of select="$self" />
     <xsl:call-template name="whose-part"><xsl:with-param name="part" select="normalize-space(.)" /></xsl:call-template>
+  </xsl:template>
+  <!-- <other>worth</other>: of what it met -->
+  <xsl:template match="other" mode="knows">
+    <xsl:variable name="rule" select="ancestor::collision[last()]" />
+    <xsl:choose>
+      <xsl:when test="not($rule[not(@edge)]) or not(ancestor::inc or ancestor::dec or ancestor::set)">where nothing is met</xsl:when>
+      <xsl:when test="contains(' x y width height ', concat(' ', normalize-space(.), ' '))" />
+      <xsl:when test="($kinds | $outer-groups)[@class = $rule/@class or @name = $rule/@object][not(variables/variable/@name = normalize-space(current()))]">a number not all it can meet have</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="other" mode="operation">
+    <xsl:variable name="part" select="normalize-space(.)" />
+    <xsl:variable name="rule" select="ancestor::collision[last()]" />
+    <xsl:text>other.</xsl:text>
+    <xsl:choose>
+      <xsl:when test="$part = 'x' or $part = 'y'"><xsl:value-of select="concat('position.', $part)" /></xsl:when>
+      <xsl:when test="$part = 'width'">size.x</xsl:when>
+      <xsl:when test="$part = 'height'">size.y</xsl:when>
+      <xsl:otherwise><xsl:for-each select="(($kinds | $outer-groups)[@class = $rule/@class or @name = $rule/@object]/variables/variable[@name = $part])[1]"><xsl:call-template name="member-name" /></xsl:for-each></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
   <!-- <others>x</others>: of the other one it is done to -->
   <xsl:template match="others" mode="knows"><xsl:if test="not(ancestor::*[@who = 'others'][count(.. | $picking) = count($picking)]) or not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')))">where nothing is done to the others</xsl:if></xsl:template>

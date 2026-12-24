@@ -38,7 +38,8 @@
 
   <!-- a <row> that goes at a speed of its own -->
   <xsl:template match="group/columns/@name | group/rows/@name | variables/variable/@counts" mode="knows" />
-  <xsl:template match="group[rows]/row[velocity][not(*[not(self::number or self::odd or self::even or self::velocity)])] | row/@number | row/number | row/odd | row/even | row/velocity" mode="knows" />
+  <xsl:template match="group[rows]/row[velocity][not(*[not(self::number or self::odd or self::even or self::velocity)])] | group[rows]/row[variables][not(*[not(self::number or self::odd or self::even or self::velocity or self::variables or self::sprite)])]
+      | row/variables | row/variables/variable | row/sprite/cell | row/@number | row/number | row/odd | row/even | row/velocity" mode="knows" />
   <!-- or has a look of its own -->
   <xsl:template match="group[rows]/row[sprite][not(*[not(self::number or self::odd or self::even or self::velocity or self::sprite)])]" mode="knows">
     <xsl:if test="sprite[2] or not(sprite/animation or sprite/bitmap) or ../sprite[2]">of several looks, or of words or a shape</xsl:if>
@@ -238,7 +239,7 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
     </xsl:if>
     <xsl:variable name="speed"><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template></xsl:variable>
     <xsl:choose>
-      <xsl:when test="row/velocity or row/sprite">
+      <xsl:when test="row/velocity or row/sprite or row/variables">
         <xsl:value-of select="concat('&#9;&#9;for (std::size_t i = 0; i &lt; ', $field, '.size(); ++i)&#10;&#9;&#9;{&#10;&#9;&#9;&#9;const std::size_t row = i')" />
         <xsl:if test="columns"><xsl:value-of select="concat(' / ', number(columns))" /></xsl:if><xsl:text> + 1;&#10;</xsl:text>
         <xsl:if test="velocity"><xsl:value-of select="concat('&#9;&#9;&#9;', $field, '[i].velocity = ', $speed, ';&#10;')" /></xsl:if>
@@ -254,6 +255,9 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
           </xsl:for-each>
           <xsl:text>) {</xsl:text>
           <xsl:if test="sprite"><xsl:variable name="shows"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="concat($field, '[i]')" /><xsl:with-param name="indent" select="' '" /></xsl:apply-templates></xsl:variable><xsl:value-of select="translate($shows, '&#10;', '')" /></xsl:if>
+          <xsl:for-each select="variables/variable">
+            <xsl:value-of select="concat(' ', $field, '[i].')" /><xsl:call-template name="member-name" /><xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;</xsl:text>
+          </xsl:for-each>
           <xsl:for-each select="velocity/x | velocity/y">
             <xsl:value-of select="concat(' ', $field, '[i].velocity.', name(), ' = ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>;</xsl:text>
           </xsl:for-each>

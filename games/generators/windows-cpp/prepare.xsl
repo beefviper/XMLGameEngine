@@ -52,6 +52,7 @@
   </xsl:template>
   <xsl:template match="state/objects/*[self::object or self::group][key('state-things', @name)[2]]/@name" mode="apart">
     <xsl:attribute name="name"><xsl:value-of select="concat(ancestor::state/@name, '-', .)" /></xsl:attribute>
+    <xsl:if test="not(../@from) and /game/objects/*/@name = ."><xsl:attribute name="from"><xsl:value-of select="." /></xsl:attribute></xsl:if>
   </xsl:template>
   <!-- and a map called as an object is, answers-map -->
   <xsl:key name="thing" match="objects//object | objects//group" use="@name" />
@@ -62,6 +63,16 @@
     <xsl:attribute name="{name()}"><xsl:value-of select="concat(., '-map')" /></xsl:attribute>
   </xsl:template>
   <!-- <columns name="place">: a number of each, its column, as if it had said so -->
+  <!-- and what its rows say of their own, <row number="2"><variables>: each has one -->
+  <xsl:template match="objects//group[not(columns/@name or rows/@name)][row/variables]" mode="apart">
+    <group>
+      <xsl:apply-templates select="@* | *[not(self::variables)]" mode="apart" />
+      <variables>
+        <xsl:apply-templates select="variables/node()" mode="apart" />
+        <xsl:for-each select="row/variables/variable[not(@name = ../../../variables/variable/@name)][not(@name = ../../preceding-sibling::row/variables/variable/@name)]"><variable name="{@name}">0</variable></xsl:for-each>
+      </variables>
+    </group>
+  </xsl:template>
   <xsl:template match="objects//group[columns/@name or rows/@name][not(columns/* or rows/*)]" mode="apart">
     <group>
       <xsl:apply-templates select="@* | *[not(self::variables)]" mode="apart" />

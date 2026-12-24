@@ -60,7 +60,7 @@
     <xsl:for-each select="collisions/collision[not(@edge)][not(@class = preceding-sibling::collision/@class or @object = preceding-sibling::collision/@object)][@class or @object or not(preceding-sibling::collision[not(@edge)])]">
       <xsl:variable name="about" select="@class | @object" />
       <xsl:for-each select="../..">
-        <xsl:text>&#9;&#9;void </xsl:text><xsl:call-template name="rule-head"><xsl:with-param name="about" select="collisions/collision[not(@edge)][not($about) or @class = $about or @object = $about]//*[@who = 'other' or self::shove or self::merge]" /><xsl:with-param name="changing" select="boolean(collisions/collision[not(@edge)][not($about) or @class = $about or @object = $about]//*[self::knock or self::carry])" /><xsl:with-param name="what"><xsl:call-template name="meets-name"><xsl:with-param name="met" select="$about" /></xsl:call-template></xsl:with-param></xsl:call-template><xsl:text>;&#10;</xsl:text>
+        <xsl:text>&#9;&#9;void </xsl:text><xsl:call-template name="rule-head"><xsl:with-param name="about" select="collisions/collision[not(@edge)][not($about) or @class = $about or @object = $about]//*[@who = 'other' or self::shove or self::merge or self::other]" /><xsl:with-param name="changing" select="boolean(collisions/collision[not(@edge)][not($about) or @class = $about or @object = $about]//*[self::knock or self::carry])" /><xsl:with-param name="what"><xsl:call-template name="meets-name"><xsl:with-param name="met" select="$about" /></xsl:call-template></xsl:with-param></xsl:call-template><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
     </xsl:for-each>
   </xsl:template>
@@ -103,6 +103,16 @@
     <xsl:variable name="rule" select="ancestor::collision[last()]" />
     <xsl:if test="$one = 'other'"><xsl:apply-templates select="($kinds | $outer-groups)[@class = $rule/@class or @name = $rule/@object or member/@name = $rule/@object][1]" mode="type" /></xsl:if>
   </xsl:template>
+  <!-- auto, of several kinds that all have the number asked for -->
+  <xsl:template match="other" mode="met-type">
+    <xsl:variable name="rule" select="ancestor::collision[last()]" />
+    <xsl:variable name="one"><xsl:apply-templates select="." mode="the-other" /></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="contains(' x y width height ', concat(' ', normalize-space(.), ' '))" />
+      <xsl:when test="$one = 'other'"><xsl:apply-templates select="($kinds | $outer-groups)[@class = $rule/@class or @name = $rule/@object or member/@name = $rule/@object][1]" mode="type" /></xsl:when>
+      <xsl:otherwise>const auto</xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
   <xsl:template name="rule-name">
     <xsl:param name="what" />
     <xsl:variable name="title"><xsl:apply-templates select="." mode="title" /></xsl:variable>
@@ -135,7 +145,7 @@
         <xsl:with-param name="what" select="$what" />
         <xsl:with-param name="class" select="'Game::'" />
         <xsl:with-param name="changing" select="boolean($rules//*[self::knock or self::carry])" />
-        <xsl:with-param name="about" select="$rules//*[@who = 'other' or self::shove or self::merge]" />
+        <xsl:with-param name="about" select="$rules//*[@who = 'other' or self::shove or self::merge or self::other]" />
         <!-- those named in what the rules do -->
         <xsl:with-param name="used">
           <xsl:variable name="called"><xsl:apply-templates select="." mode="one" /></xsl:variable>

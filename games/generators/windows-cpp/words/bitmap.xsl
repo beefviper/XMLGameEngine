@@ -243,7 +243,7 @@ inline std::vector&lt;std::string&gt; upsideDown(std::vector&lt;std::string&gt; 
 inline void show(Thing&amp; thing, const Picture&amp; picture)
 {
 	thing.picture = &amp;picture;
-&#9;thing.size = </xsl:text><xsl:choose><xsl:when test="$drawn-with-lines or $turned-pixels">sizeOf(picture)</xsl:when><xsl:otherwise>sf::Vector2f(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) * picture.scale</xsl:otherwise></xsl:choose><xsl:text>;&#10;</xsl:text>
+</xsl:text><xsl:if test="$cuts | $images">&#9;thing.sheet = nullptr;&#10;</xsl:if><xsl:text>&#9;thing.size = </xsl:text><xsl:choose><xsl:when test="$drawn-with-lines or $turned-pixels">sizeOf(picture)</xsl:when><xsl:otherwise>sf::Vector2f(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) * picture.scale</xsl:otherwise></xsl:choose><xsl:text>;&#10;</xsl:text>
       <xsl:if test="$moving-looks">&#9;thing.animation = nullptr;&#10;&#9;thing.at = 0;&#10;&#9;thing.shownFor = 0;&#10;</xsl:if>
       <xsl:text>}
 </xsl:text>
