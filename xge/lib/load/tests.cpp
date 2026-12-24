@@ -9,12 +9,15 @@
 #include "load/spelling.h"
 #include "load/steps.h"
 #include "load/xml.h"
+#include "verbs/verb.h"
 
 #include <algorithm>
 #include <cstdlib>
 #include <fstream>
 #include <map>
 #include <memory>
+#include <set>
+#include <string>
 #include <utility>
 
 namespace xge
@@ -25,7 +28,8 @@ namespace xge
 		{
 			static const std::map<std::string, TestNumber::Kind> operations{
 				{ "add", TestNumber::Kind::Add }, { "subtract", TestNumber::Kind::Subtract },
-				{ "multiply", TestNumber::Kind::Multiply }, { "divide", TestNumber::Kind::Divide } };
+				{ "multiply", TestNumber::Kind::Multiply }, { "divide", TestNumber::Kind::Divide },
+				{ "random", TestNumber::Kind::Random } };
 
 			TestNumber read;
 			const std::string text = trim(node.getText());
@@ -61,19 +65,42 @@ namespace xge
 			return rows;
 		}
 
-		void readExpect(const XmlNode& node, const std::string& where, TestStep& step)
+		const std::map<std::string, Compare>& comparisons()
 		{
 			static const std::map<std::string, Compare> compares{
 				{ "atleast", Compare::AtLeast }, { "atmost", Compare::AtMost }, { "above", Compare::Above },
 				{ "below", Compare::Below }, { "equal", Compare::Equal }, { "unequal", Compare::Unequal } };
+			return compares;
+		}
+
+		Often readOften(const XmlNode& node)
+		{
+			const std::unique_ptr<XmlNode> compared = node.getFirstChild();
+			return { comparisons().at(compared->getName()), std::strtof(compared->getText().c_str(), nullptr) };
+		}
+
+		// What an <expect>, an <until> or a <condition> asks. A <condition>'s
+		// steps come after it (`firstStep`).
+		void readAsked(const XmlNode& node, const std::string& where, TestStep& step, std::unique_ptr<XmlNode>* firstStep = nullptr)
+		{
+			static const std::set<std::string> said{ "shown", "hidden", "reads", "infront", "mirrored", "color", "row" };
 			static const std::map<std::string, Total> totals{
 				{ "count", Total::Count }, { "sum", Total::Sum }, { "highest", Total::Highest }, { "lowest", Total::Lowest } };
 			// What it may be made of: its attributes, then what is in it.
 			static const std::map<std::string, TestStep::Kind> kinds{
 				{ "state", TestStep::Kind::State },
+				{ "scene", TestStep::Kind::Scene },
+				{ "sound", TestStep::Kind::Sound },
+				{ "same", TestStep::Kind::Same },
+				{ "object reads", TestStep::Kind::Reads },
+				{ "object infront", TestStep::Kind::InFront },
+				{ "object mirrored", TestStep::Kind::Mirrored },
+				{ "object color", TestStep::Kind::Colored },
 				{ "map row", TestStep::Kind::Map },
 				{ "object variable compare", TestStep::Kind::Compared },
 				{ "object variable total compare", TestStep::Kind::Compared },
+				{ "object distance compare", TestStep::Kind::Compared },
+				{ "object distance total compare", TestStep::Kind::Compared },
 				{ "object count compare", TestStep::Kind::Compared },
 				{ "object sprite", TestStep::Kind::Look },
 				{ "object shown", TestStep::Kind::Shown },
@@ -81,22 +108,25 @@ namespace xge
 
 			std::string madeOf;
 			const auto note = [&](const std::string& part) { madeOf += (madeOf.empty() ? "" : " ") + part; };
-			for (const char* attribute : { "state", "map", "object", "class", "variable", "total", "sprite" })
+			for (const char* attribute : { "state", "scene", "sound", "same", "map", "object", "class", "variable", "distance", "total", "sprite" })
 			{
 				const std::string value = node.getAttribute(attribute);
 				if (value.empty()) { continue; }
 				const std::string name = attribute;
 				note(name == "total" && value == "count" ? value : name == "class" ? "object" : name);
 			}
-			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
+			std::unique_ptr<XmlNode> child = node.getFirstChild();
+			for (; child; child = child->getNextSibling())
 			{
 				const std::string name = child->getName();
+				if (firstStep && !comparisons().contains(name) && !said.contains(name)) { break; }
 				if (name == "within" || name == "for")
 				{
 					step.seconds = std::strtod(child->getText().c_str(), nullptr);
 					step.throughout = name == "for";
 				}
-				else if (const auto found = compares.find(name); found != compares.end())
+				else if (name == "often") { step.often = readOften(*child); }
+				else if (const auto found = comparisons().find(name); found != comparisons().end())
 				{
 					note("compare");
 					step.compare = found->second;
@@ -105,24 +135,35 @@ namespace xge
 				else if (name != "row" || step.rows.empty())
 				{
 					note(name);
-					step.rows = readRows(node);
+					if (name == "row") { step.rows = readRows(node); }
+					else if (name == "infront")
+					{
+						step.behind = child->getAttribute("object");
+						step.behindByClass = step.behind.empty();
+						if (step.behindByClass) { step.behind = requireAttribute(*child, "class", where + " > <infront>"); }
+					}
+					else if (name == "mirrored") { step.mirrored = trim(child->getText()) != "false"; }
+					else { step.name = trim(child->getText()); }
 				}
 			}
+			if (firstStep) { *firstStep = std::move(child); }
 
 			const auto kind = kinds.find(madeOf);
 			if (kind == kinds.end())
 			{
-				fail(where, "says one thing: state=; map= with its <row>s; or object= (or class=) with variable= and a comparison (or total=, of all of them), with sprite=, or with <shown /> or <hidden />");
+				fail(where, "says one thing: state=, scene=, sound= or same=; map= with its <row>s; or object= (or class=) with variable= or distance= and a comparison (or total=, of all of them), with sprite=, or with one of <shown />, <hidden />, <reads>, <infront />, <mirrored /> and <color>");
 			}
 			step.kind = kind->second;
 			step.object = node.getAttribute("object");
 			step.byClass = step.object.empty();
 			if (step.byClass) { step.object = node.getAttribute("class"); }
 			step.variable = node.getAttribute("variable");
+			step.distance = node.getAttribute("distance");
 			if (const auto total = totals.find(node.getAttribute("total")); total != totals.end()) { step.total = total->second; }
-			if (step.kind == TestStep::Kind::State) { step.name = node.getAttribute("state"); }
-			else if (step.kind == TestStep::Kind::Map) { step.name = node.getAttribute("map"); }
-			else if (step.kind == TestStep::Kind::Look) { step.name = node.getAttribute("sprite"); }
+			for (const char* named : { "state", "scene", "sound", "same", "map", "sprite" })
+			{
+				if (const std::string name = node.getAttribute(named); !name.empty()) { step.name = name; }
+			}
 		}
 
 		// How many times a <tap> is made: once when it does not say.
@@ -136,8 +177,61 @@ namespace xge
 			return times;
 		}
 
+		TestStep readStep(const XmlNode& node, const std::string& where);
+
+		std::vector<TestStep> readSteps(std::unique_ptr<XmlNode> first, const std::string& where)
+		{
+			std::vector<TestStep> steps;
+			for (std::unique_ptr<XmlNode> child = std::move(first); child; child = child->getNextSibling())
+			{
+				steps.push_back(onLineOf(*child, [&] { return readStep(*child, where); }));
+			}
+			return steps;
+		}
+
+		// <repeat>: its <until> or <for>, then the steps done over and over
+		// until that holds, or for so long.
+		void readRepeat(const XmlNode& node, const std::string& where, TestStep& step)
+		{
+			const std::unique_ptr<XmlNode> until = node.getFirstChild();
+			step.steps = readSteps(until->getNextSibling(), where);
+			if (until->getName() == "for")
+			{
+				step.seconds = std::strtod(until->getText().c_str(), nullptr);
+				return;
+			}
+			TestStep& asked = step.asked.emplace_back();
+			asked.line = until->line();
+			readAsked(*until, where + " > <until>", asked);
+			if (asked.throughout || asked.often) { fail(where + " > <until>", "takes <within>, how long it may take, not <for> or <often>"); }
+		}
+
+		// <condition>: what it asks, the steps done when that is so, and
+		// last an <otherwise> with those done when it is not.
+		void readCondition(const XmlNode& node, const std::string& where, TestStep& step)
+		{
+			TestStep& asked = step.asked.emplace_back();
+			asked.line = node.line();
+			std::unique_ptr<XmlNode> child;
+			readAsked(node, where, asked, &child);
+			for (; child; child = child->getNextSibling())
+			{
+				if (child->getName() == "otherwise") { step.otherwise = readSteps(child->getFirstChild(), where + " > <otherwise>"); }
+				else { step.steps.push_back(onLineOf(*child, [&] { return readStep(*child, where); })); }
+			}
+		}
+
+		void readPoint(const XmlNode& node, const std::string& where, TestStep& step)
+		{
+			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
+			{
+				(child->getName() == "x" ? step.x : step.y) = readNumber(*child, where + " > <" + child->getName() + ">");
+			}
+		}
+
 		TestStep readStep(const XmlNode& node, const std::string& where)
 		{
+			static const std::set<std::string> verbs{ "become", "spawn", "reveal", "send", "pass", "enter", "push" };
 			const std::string tag = node.getName();
 			const std::string here = where + " > <" + tag + ">";
 			TestStep step;
@@ -169,9 +263,33 @@ namespace xge
 			{
 				step.kind = TestStep::Kind::Remember;
 				step.name = requireAttribute(node, "name", here);
-				step.object = requireAttribute(node, "object", here);
+				step.object = node.getAttribute("object");
+				const bool number = node.getFirstChild() || !trim(node.getText()).empty();
+				if (number != step.object.empty()) { fail(here, "keeps an object's numbers (object=) or one number, written in it"); }
+				if (number) { step.value = readNumber(node, here); }
 			}
-			else { readExpect(node, here, step); }
+			else if (tag == "point")
+			{
+				step.kind = TestStep::Kind::Point;
+				readPoint(node, here, step);
+			}
+			else if (tag == "restart") { step.kind = TestStep::Kind::Restart; }
+			else if (tag == "repeat")
+			{
+				step.kind = TestStep::Kind::Repeat;
+				readRepeat(node, here, step);
+			}
+			else if (tag == "condition")
+			{
+				step.kind = TestStep::Kind::Condition;
+				readCondition(node, here, step);
+			}
+			else if (verbs.contains(tag))
+			{
+				step.kind = TestStep::Kind::Verb;
+				step.verb = std::make_shared<const WrittenCommand>(readCommand(node, where));
+			}
+			else { readAsked(node, here, step); }
 			return step;
 		}
 
@@ -190,15 +308,29 @@ namespace xge
 			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
 			{
 				if (child->getName() == "says") { test.says = trim(child->getText()); }
+				else if (child->getName() == "tries") { test.tries = onLineOf(*child, [&] { return readTimes(*child, "test '" + test.name + "' > <tries>"); }); }
 				else if (child->getName() == "map") { onLineOf(*child, [&] { readBegin(*child, "test '" + test.name + "'", test.begin); }); }
 				else { test.steps.push_back(onLineOf(*child, [&] { return readStep(*child, "test '" + test.name + "'"); })); }
 			}
 			return test;
 		}
 
-		// A from= names a test written before it, so none can go round in a
-		// circle and a file reads from the top.
-		void checkFrom(const GameTest& test, const std::vector<GameTest>& before)
+		// Calls `so` with each step and those in it.
+		template <typename So>
+		void forEachStep(const std::vector<TestStep>& steps, const So& so)
+		{
+			for (const TestStep& step : steps)
+			{
+				so(step);
+				forEachStep(step.asked, so);
+				forEachStep(step.steps, so);
+				forEachStep(step.otherwise, so);
+			}
+		}
+
+		// A from= or same= names a test written before it, so none can go
+		// round in a circle and a file reads from the top.
+		void checkNames(const GameTest& test, const std::vector<GameTest>& before)
 		{
 			std::vector<std::string> names;
 			for (const GameTest& each : before) { names.push_back(each.name); }
@@ -208,6 +340,15 @@ namespace xge
 			{
 				fail(where, "from=\"" + test.from + "\" names no test above it" + didYouMean(test.from, names));
 			}
+			forEachStep(test.steps, [&](const TestStep& step)
+			{
+				const std::string here = "line " + std::to_string(step.line) + ", " + where;
+				if (step.kind == TestStep::Kind::Same && std::find(names.begin(), names.end(), step.name) == names.end())
+				{
+					fail(here, "same=\"" + step.name + "\" names no test above it" + didYouMean(step.name, names));
+				}
+				if (step.often && test.tries == 1) { fail(here, "<often> is of a test's <tries>, and this one is played once"); }
+			});
 		}
 
 		std::vector<std::string> linesOf(const std::string& filename)
@@ -233,7 +374,7 @@ namespace xge
 		for (std::unique_ptr<XmlNode> node = root->getFirstChild(); node; node = node->getNextSibling())
 		{
 			GameTest test = readTest(*node);
-			onLineOf(*node, [&] { checkFrom(test, read.tests); });
+			onLineOf(*node, [&] { checkNames(test, read.tests); });
 			read.tests.push_back(std::move(test));
 		}
 		read.lines = linesOf(filename);

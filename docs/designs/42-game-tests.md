@@ -1,6 +1,6 @@
 # A game's tests
 
-**Status:** Built for Volley, Homefold, the board games and the puzzles. Reference: [a game's tests](../reference/tests.md).
+**Status:** Built for Volley, Homefold, the board games, the puzzles and ten action games. Reference: [a game's tests](../reference/tests.md).
 
 ## What was wanted
 
@@ -22,17 +22,21 @@ A game is one XML file, but what it should do was written in C++, against the en
 - **A piece's look is not in its rows:** a king is drawn as the man it was. The game's characters say which piece, and `sprite=` says the look.
 - **`total=`, not `<remaining>`,** to count. In a condition `<remaining>8</remaining>` holds for eight or fewer, which would let a test pass with none.
 - **`class=` as well as `object=`,** only to expect: Crownfall's side is six groups, a kind of piece in each, and how many moves it has is one number.
+- **A game's own verbs as steps,** seven of them, each naming its object. They reach into a game as `<set>` does, and a target that writes a game out has the verb already.
+- **`<repeat>` and `<condition>`: a player that answers.** That a computer is never beaten, or that a fox never goes through a bar, cannot be said by steps written before the play. Both are the games' shapes: `<condition>` with `<otherwise>`, and `<until>` asks what an `<expect>` would.
+- **A player that does anything at all** is a `<random>` point and a click, over many `<tries>`. It found more than a list of moves written out would, and needs no board looked at.
+- **`<often>` in a hundred,** not a number of times, so the tries can be more or fewer without the rest being rewritten.
+- **`same=` compares two ends,** not every picture on the way: a hand on the other seat's keys that changed anything would leave the ball or a paddle elsewhere.
+- **Sounds by name, begun since the last step that did something.** A test cannot hear; when the sound was asked for is what the game decides.
 - **`<shown />` and `<hidden />`** are about what a player sees: the game held still under its pause is shown. The engine's own difference, in play or drawn still, is told by whether it moves.
 
 ## How it is read and played
 
-`load/tests` reads the file into steps, checked by the schema and for names no schema can check. `engine/tests` plays them on the null window. The words are worked out there and not by the game's `Evaluator`: a test's numbers are few and are read as it runs. `xgecli --test` prints them (`testGames`), and `xgetest "[tests]"` plays every file in `games/tests/`, so a new one needs no C++.
+`load/tests` reads the file into steps, checked by the schema and for names no schema can check. `engine/testplay` plays them on the null window, and `engine/tests` runs a file of them. The words are worked out there and not by the game's `Evaluator`: a test's numbers are few and are read as it runs. `xgecli --test` prints them (`testGames`), and `xgetest "[tests]"` plays every file in `games/tests/`, so a new one needs no C++.
 
 ## What it does not say
 
-- **Two plays compared** frame by frame (a person tapping the computer's keys changes nothing): that one of Volley's stays in C++.
-- **A player that answers.** The steps are written before the play, so a test cannot look at the board and then choose: that Tic-Tac-Toe's computer is never beaten, whatever is tried, is still in C++.
-- **The mouse,** sounds and the words on the screen, until a game's tests are moved that need them.
+- **The engine's own ways:** a computer thinking on another thread, one XML library or another, how a map is refused. Those tests stay in C++, whatever game they borrow.
 - **Sums are long,** as they are in a game.
 - An object's number hides the engine's of the same name: Volley's ball had a `speed` of its own, the one it is served at, so a test could not read how fast it went. It is `serve` now.
 

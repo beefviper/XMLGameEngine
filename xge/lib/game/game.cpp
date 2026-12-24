@@ -2131,6 +2131,16 @@ namespace xge
 		return true;
 	}
 
+	bool Game::giveWord(Object& object, const std::string& word)
+	{
+		Object::Word* const holds = objectParts.words.find(object.id);
+		if (!holds || word.empty()) { return false; }
+		holds->word = word;
+		holds->left = static_cast<float>(word.size());
+		relabel(object);
+		return true;
+	}
+
 	void Game::relabel(Object& object)
 	{
 		Object::BoundText* bound = objectParts.boundTexts.find(object.id);

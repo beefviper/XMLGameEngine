@@ -47,14 +47,67 @@ FAIL  fourthhit: the fourth hit makes the ball faster
 |---|---|
 | `<tap button="space" />` | presses a key and lets it go; `<tap button="w">3</tap>` does so three times |
 | `<press button="up" />`, `<release button="up" />` | holds a key down until it is let go |
+| `<point><x>430</x><y>330</y></point>` | moves the mouse there, in the game's own pixels; a click is `<tap button="mouse.left" />` |
 | `<wait>0.5</wait>` | plays for so many seconds |
 | `<set variable="ball.x">60</set>` | gives an object's number a value, to begin from there |
 | `<set group="lambs" variable="y">20</set>` | the same for each member of a group |
 | `<die object="foxes" />` | takes an object, or every member of a group, out of play, as a game's own `<die />` does |
+| `<set variable="stone.1.word">BASIL</set>` | gives an object of [`<words>`](commands.md#typing) that word to hold |
+| `<become>`, `<spawn>`, `<reveal>`, `<send>`, `<pass>`, `<enter>`, `<push>` | the [games' own verbs](#the-games-own-verbs), done from outside |
+| `<restart />` | closes the game and starts it again: only what it [keeps](states.md#keeps) is left |
+| `<repeat>`, `<condition>` | [a player that answers](#a-player-that-answers) |
 | `<remember name="before" object="ball" />` | keeps the object's numbers as they are now: `before.x` is one later |
+| `<remember name="first">tune.top.bell</remember>` | keeps that one number: `first` |
 | `<expect ...>` | says what should be so |
 
 The keys are [the game's](input.md).
+
+### The games' own verbs
+
+Each names what it is about, since there is no object running it, and does what it does [in a game](commands.md). One the game refuses fails the test.
+
+```xml
+<become object="table" sprite="moving" />
+<spawn object="hunter"><position><x>40</x><y>200</y></position></spawn>
+<reveal object="lane3">2</reveal>
+<send from="used" into="rolled">2</send>
+<pass object="players" />
+<enter scene="wave3" />
+<push state="over" />
+```
+
+### A player that answers
+
+**`<repeat>`** does its steps over and over until something is so. `<until>` asks it as an `<expect>` does, and is looked at before each round; its `<within>` is the longest it may take (600 seconds when it does not say). `<for>20</for>` in its place goes on for so many seconds. A round in which no time passes lasts one picture of the game, so an `<expect>` in one is asked of every picture.
+
+**`<condition>`** does its steps only when something is so now, and those in its `<otherwise>` when it is not, as [in a game](states.md#conditions).
+
+```xml
+<repeat>
+  <until object="paddle1" variable="score"><atleast>3</atleast><within>120</within></until>
+  <condition object="ball" variable="y"><above>paddle1.y</above>
+    <press button="s" /> <release button="w" />
+    <otherwise><press button="w" /> <release button="s" /></otherwise>
+  </condition>
+</repeat>
+```
+
+### Many tries
+
+`<tries>200</tries>` after `<says>` plays the test that many times, each with other random numbers. An `<expect>` with `<often>`, last in it, is then to hold in so many of a hundred of them; one without holds in every one.
+
+```xml
+<test name="unbeaten" from="computer">
+  <says>whatever you do, you do not beat the smart computer</says>
+  <tries>30</tries>
+  <repeat>
+    <until state="over" />
+    <point><x><random><min>220</min><max>580</max></random></x><y><random><min>110</min><max>470</max></random></y></point>
+    <tap button="mouse.left" />
+  </repeat>
+  <expect object="winner" sprite="x"><often><equal>0</equal></often></expect>
+</test>
+```
 
 ### Beginning from another board
 
@@ -78,31 +131,40 @@ A `<map>` right after `<says>` gives one of the game's [maps](maps.md) other row
 </test>
 ```
 
-There are as many rows as in the game, as wide, and each piece is the character the game writes it with.
+There are as many rows as in the game, as wide, and each piece is the character the game writes it with. A cell of several tiles ([`<height>`](maps.md#cells)) is that many rows.
 
 ## What to expect
 
 | Form | Holds when |
 |---|---|
 | `<expect state="over" />` | the game is in that [state](states.md#states) |
+| `<expect scene="wave2" />` | the state is in that [scene](states.md#scenes) |
 | `<expect object="ball" variable="hits"><equal>4</equal></expect>` | the number compares so: `<atleast>`, `<atmost>`, `<above>`, `<below>`, `<equal>`, `<unequal>`, as in a [condition](states.md#conditions) |
+| `<expect object="fox" distance="rabbit"><below>32</below></expect>` | its middle is so far from that of the nearest `rabbit` on the screen |
 | `<expect object="computer" sprite="smart" />` | it shows that look |
+| `<expect object="offer"><reads>25</reads></expect>` | a text on the screen says just that |
+| `<expect object="meteor"><color>orange</color></expect>` | some of its picture is that [color](pictures.md) |
+| `<expect object="pip"><mirrored /></expect>` | its `<mirror>` has turned its picture round; `<mirrored>false</mirrored>`, it has not |
+| `<expect object="mower"><infront class="mown" /></expect>` | it is drawn over all of those |
 | `<expect object="ball"><shown /></expect>` | it is on the screen, moving or held still under a pause |
 | `<expect object="ball"><hidden /></expect>` | it is not |
 | `<expect object="lambs" total="count"><equal>8</equal></expect>` | so many of them are on the screen |
 | `<expect object="red" variable="moves" total="sum"><equal>7</equal></expect>` | the numbers of all those on the screen make this one: `sum`, `highest` or `lowest` |
 | `<expect map="board"><row>..r.</row>...</expect>` | the pieces on a [map of cells](maps.md#cells) lie so, a `<row>` for each of its rows |
+| `<expect sound="bat" />` | that sound began since the last step that was not an `<expect>`, or is playing over and over |
+| `<expect same="quiet" />` | everything is as the test of that name, written above, ends: each object's numbers, its look, whether it is on the screen, and the state |
 
 - **`<within>2</within>`**, last in an `<expect>`, lets it come true at some moment in the next two seconds, and the test goes on from that moment.
 - **`<for>2</for>`** in its place says it is so all the while: now, and until two seconds on.
 - **Equal is to a hundredth.** Another machine need not agree further than that.
 - **A group's name** is any of its members: one of them is enough, and `<hidden />` is none.
+- **A copy that is gone** (`ember.2` of a `<spawn object="ember">`) is hidden.
 - **`class="gold"`** in place of `object=` is everything of that [class](objects.md), in whatever groups: a side of several kinds of piece.
 - **A map's rows** show each piece by the character the game writes it with, whatever its look, and `.` for a cell with none. A [gap](maps.md#gaps) or an [edge](maps.md#edges) is not looked at. When the rows are not so, the ones that are get shown.
 
 ## Numbers
 
-A number, a name, or `<add>`, `<subtract>`, `<multiply>` or `<divide>` of `<value>`s, as in a [game](format.md#arithmetic-as-tags). A name is:
+A number, a name, or `<add>`, `<subtract>`, `<multiply>` or `<divide>` of `<value>`s, or a `<random>` from `<min>` to `<max>`, as in a [game](format.md#arithmetic-as-tags). A name is:
 
 - a game `<variable>`: `margin`;
 - an object's number: `ball.x`, `paddle1.score`, any a condition can test, and its `width` and `height`;
@@ -113,4 +175,4 @@ A number, a name, or `<add>`, `<subtract>`, `<multiply>` or `<divide>` of `<valu
 A tests file names only what the game file names and what a player presses and sees. Nothing in it is about this engine, so it can hold for the game [written out](programs.md#generating-a-program) as well.
 
 - Time is in seconds, never frames. Give an `<expect>` a `<within>` rather than counting to the moment.
-- Do not count on a `<random>`: set the numbers that matter. `xgecli volley --test --seed 7` plays from other random numbers, and `--step 0.02` on steps of another length; a good test holds on both.
+- Do not count on chance: set the numbers that matter, or play many `<tries>`. `xgecli volley --test --seed 7` plays from other random numbers, and `--step 0.02` on steps of another length; a good test holds on both.

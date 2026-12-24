@@ -62,6 +62,17 @@
       <xs:element name="subtract" type="operationType" />
       <xs:element name="multiply" type="operationType" />
       <xs:element name="divide" type="operationType" />
+      <xs:element name="random">
+        <xs:annotation>
+          <xs:documentation>One from min to max, another each time: a player that does anything at all.</xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="min" type="numberType" />
+            <xs:element name="max" type="numberType" />
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
     </xs:choice>
   </xs:complexType>
 
@@ -95,16 +106,115 @@
     <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
   </xs:complexType>
 
-  <xs:complexType name="rememberType">
+  <xs:complexType name="pointType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[Moves the mouse there, in the game's own pixels:
+        <point><x>430</x><y>330</y></point>. A click is a tap of mouse.left.]]></xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="x" type="numberType" />
+      <xs:element name="y" type="numberType" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="becomeType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[This and the other verbs below are the games' own, done here from outside
+        the game to begin from there: <become object="glasses" sprite="full" />.]]></xs:documentation>
+    </xs:annotation>
+    <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+    <xs:attribute name="sprite" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="style" type="xs:NMTOKEN" use="optional" />
+  </xs:complexType>
+
+  <xs:complexType name="spawnType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[Puts a copy of a piece in play, at a <position> or on a map's <column> and
+        <row>, or where the game file says it starts.]]></xs:documentation>
+    </xs:annotation>
+    <xs:choice minOccurs="0">
+      <xs:element name="position">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="x" type="numberType" />
+            <xs:element name="y" type="numberType" />
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:sequence>
+        <xs:element name="column" type="numberType" />
+        <xs:element name="row" type="numberType" />
+      </xs:sequence>
+    </xs:choice>
+    <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+    <xs:attribute name="into" type="xs:NMTOKEN" use="optional" />
+  </xs:complexType>
+
+  <xs:complexType name="revealType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[Brings so many of a group into play, one when it does not say: <reveal object="row1">3</reveal>.]]></xs:documentation>
+    </xs:annotation>
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="sendType" mixed="true">
+    <xs:annotation>
+      <xs:documentation><![CDATA[Moves held things (cards, dice) from one holder to another, so many or
+        <all />; or with object=, a piece from one map to another.]]></xs:documentation>
+    </xs:annotation>
+    <xs:choice minOccurs="0">
+      <xs:element name="all" type="emptyType" />
+      <xs:sequence>
+        <xs:element name="column" type="numberType" />
+        <xs:element name="row" type="numberType" />
+      </xs:sequence>
+    </xs:choice>
+    <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="from" type="xs:NMTOKEN" use="required" />
+    <xs:attribute name="into" type="xs:NMTOKEN" use="required" />
+    <xs:attribute name="sprite" type="xs:NMTOKEN" use="optional" />
+  </xs:complexType>
+
+  <xs:complexType name="passType">
+    <xs:annotation>
+      <xs:documentation>Makes it the next player's turn: of the group object= names, where one takes turns.</xs:documentation>
+    </xs:annotation>
+    <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
+  </xs:complexType>
+
+  <xs:complexType name="enterType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[Goes to another scene, a room or a wave: <enter scene="wave3" />.]]></xs:documentation>
+    </xs:annotation>
+    <xs:attribute name="scene" type="xs:NMTOKEN" use="required" />
+  </xs:complexType>
+
+  <xs:complexType name="pushType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[Puts the game in another state, over the one it is in: <push state="over" />.]]></xs:documentation>
+    </xs:annotation>
+    <xs:attribute name="state" type="xs:NMTOKEN" use="required" />
+  </xs:complexType>
+
+  <xs:complexType name="rememberType" mixed="true">
     <xs:annotation>
       <xs:documentation><![CDATA[
         Keeps an object's numbers as they are now under a name, to compare with
         later: after <remember name="before" object="ball" />, before.x is where
-        the ball was.
+        the ball was. With a number in place of object=, that number by itself:
+        <remember name="first">tune.top.bell</remember>.
       ]]></xs:documentation>
     </xs:annotation>
-    <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
-    <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+    <xs:complexContent>
+      <xs:extension base="numberType">
+        <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
+        <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
+      </xs:extension>
+    </xs:complexContent>
   </xs:complexType>
 
   <xs:simpleType name="totalType">
@@ -116,72 +226,203 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <xs:complexType name="behindType">
+    <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
+  </xs:complexType>
+
+  <xs:complexType name="oftenType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[In how many of a hundred of the test's <tries> it is to be so:
+        <often><atleast>30</atleast></often>.]]></xs:documentation>
+    </xs:annotation>
+    <xs:choice>
+      <xs:element name="atleast" type="xs:decimal" />
+      <xs:element name="atmost" type="xs:decimal" />
+      <xs:element name="above" type="xs:decimal" />
+      <xs:element name="below" type="xs:decimal" />
+      <xs:element name="equal" type="xs:decimal" />
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:group name="askedGroup">
+    <xs:annotation>
+      <xs:documentation><![CDATA[
+        What an <expect>, an <until> or a <condition> asks. One of:
+        state=, the state the game is in; scene=, the scene (a room, a wave);
+        object= (or class=, everything of that class) and variable= and a
+        comparison, as in a game's <condition>, where equal is to a hundredth, and
+        total= makes one number of all of them on the screen (count, of how many
+        there are, takes no variable=);
+        object= and distance= and a comparison, how far its middle is from that of
+        the nearest one of another name;
+        object= and sprite=, the look it shows;
+        object= and <shown /> or <hidden />, whether it is on the screen, which
+        a game held still under its pause is;
+        object= and <reads>, the words of a text as they show now;
+        object= and <infront object="mown" />, drawn over all of those;
+        object= and <mirrored /> (or <mirrored>false</mirrored>), whether its
+        <mirror> has its picture turned round;
+        object= and <color>, a color some of its picture is;
+        sound=, one begun since the last step that was not an <expect>, or
+        playing over and over now;
+        map= and a <row> for each of its rows, the pieces on a map of cells, each
+        the character the game writes it with, '.' for none;
+        same=, everything as another test, written above, ends.
+      ]]></xs:documentation>
+    </xs:annotation>
+    <xs:choice>
+      <xs:element name="atleast" type="numberType" />
+      <xs:element name="atmost" type="numberType" />
+      <xs:element name="above" type="numberType" />
+      <xs:element name="below" type="numberType" />
+      <xs:element name="equal" type="numberType" />
+      <xs:element name="unequal" type="numberType" />
+      <xs:element name="shown" type="emptyType" />
+      <xs:element name="hidden" type="emptyType" />
+      <xs:element name="reads" type="xs:string" />
+      <xs:element name="infront" type="behindType" />
+      <xs:element name="mirrored">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="" />
+            <xs:enumeration value="true" />
+            <xs:enumeration value="false" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="color" type="xs:NMTOKEN" />
+      <xs:element name="row" type="xs:string" maxOccurs="unbounded" />
+    </xs:choice>
+  </xs:group>
+
+  <xs:attributeGroup name="askedAttributes">
+    <xs:attribute name="state" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="scene" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="sound" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="same" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="map" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="variable" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="distance" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="total" type="totalType" use="optional" />
+    <xs:attribute name="sprite" type="xs:NMTOKEN" use="optional" />
+  </xs:attributeGroup>
+
   <xs:complexType name="expectType">
     <xs:annotation>
       <xs:documentation><![CDATA[
         What should be so now; with <within>, at some moment in the next so many
         seconds (the test goes on from that moment); or with <for>, all the
-        while, now and until so many seconds on. One of:
-        state=, the state the game is in;
-        object= (or class=, everything of that class) and variable= and a
-        comparison, as in a <condition>, where equal is to a hundredth, and
-        total= makes one number of all of them on the screen (count, of how many
-        there are, takes no variable=);
-        object= and sprite=, the look it shows;
-        object= and <shown /> or <hidden />, whether it is on the screen, which
-        a game held still under its pause is;
-        map= and a <row> for each of its rows, the pieces on a map of cells, each
-        the character the game writes it with, '.' for none.
+        while, now and until so many seconds on. With <often>, in so many of the
+        test's <tries>.
       ]]></xs:documentation>
     </xs:annotation>
     <xs:sequence>
-      <xs:choice minOccurs="0">
-        <xs:element name="atleast" type="numberType" />
-        <xs:element name="atmost" type="numberType" />
-        <xs:element name="above" type="numberType" />
-        <xs:element name="below" type="numberType" />
-        <xs:element name="equal" type="numberType" />
-        <xs:element name="unequal" type="numberType" />
-        <xs:element name="shown" type="emptyType" />
-        <xs:element name="hidden" type="emptyType" />
-        <xs:element name="row" type="xs:string" maxOccurs="unbounded" />
-      </xs:choice>
+      <xs:group ref="askedGroup" minOccurs="0" />
       <xs:choice minOccurs="0">
         <xs:element name="within" type="secondsType" />
         <xs:element name="for" type="secondsType" />
       </xs:choice>
+      <xs:element name="often" type="oftenType" minOccurs="0" />
     </xs:sequence>
-    <xs:attribute name="state" type="xs:NMTOKEN" use="optional" />
-    <xs:attribute name="map" type="xs:NMTOKEN" use="optional" />
-    <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
-    <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
-    <xs:attribute name="variable" type="xs:NMTOKEN" use="optional" />
-    <xs:attribute name="total" type="totalType" use="optional" />
-    <xs:attribute name="sprite" type="xs:NMTOKEN" use="optional" />
+    <xs:attributeGroup ref="askedAttributes" />
   </xs:complexType>
+
+  <xs:complexType name="untilType">
+    <xs:sequence>
+      <xs:group ref="askedGroup" minOccurs="0" />
+      <xs:element name="within" type="secondsType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>The longest it may take, in seconds of play; 600 when it does not say.</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+    <xs:attributeGroup ref="askedAttributes" />
+  </xs:complexType>
+
+  <xs:complexType name="repeatType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[
+        Its steps done over and over until what <until> asks is so, looked at
+        before each round: a player that goes on playing; or, with <for> in place
+        of <until>, for so many seconds. A round that takes no
+        time lasts a moment, one picture of the game.
+      ]]></xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:choice>
+        <xs:element name="until" type="untilType" />
+        <xs:element name="for" type="secondsType" />
+      </xs:choice>
+      <xs:group ref="stepGroup" maxOccurs="unbounded" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="conditionType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[
+        Steps done only when something is so now, as a game's own <condition>:
+        what it asks, the steps, and the steps when it is not so in an <otherwise>.
+      ]]></xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:group ref="askedGroup" minOccurs="0" />
+      <xs:group ref="stepGroup" minOccurs="0" maxOccurs="unbounded" />
+      <xs:element name="otherwise" minOccurs="0">
+        <xs:complexType>
+          <xs:group ref="stepGroup" maxOccurs="unbounded" />
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attributeGroup ref="askedAttributes" />
+  </xs:complexType>
+
+  <xs:group name="stepGroup">
+    <xs:annotation>
+      <xs:documentation><![CDATA[
+        A tap presses a button and lets it go; a press holds it down until its
+        release. A <restart /> closes the game and starts it again, with only
+        what it keeps.
+      ]]></xs:documentation>
+    </xs:annotation>
+    <xs:choice>
+      <xs:element name="tap" type="tapType" />
+      <xs:element name="press" type="buttonType" />
+      <xs:element name="release" type="buttonType" />
+      <xs:element name="point" type="pointType" />
+      <xs:element name="wait" type="secondsType" />
+      <xs:element name="set" type="setType" />
+      <xs:element name="die" type="dieType" />
+      <xs:element name="become" type="becomeType" />
+      <xs:element name="spawn" type="spawnType" />
+      <xs:element name="reveal" type="revealType" />
+      <xs:element name="send" type="sendType" />
+      <xs:element name="pass" type="passType" />
+      <xs:element name="enter" type="enterType" />
+      <xs:element name="push" type="pushType" />
+      <xs:element name="remember" type="rememberType" />
+      <xs:element name="restart" type="emptyType" />
+      <xs:element name="repeat" type="repeatType" />
+      <xs:element name="condition" type="conditionType" />
+      <xs:element name="expect" type="expectType" />
+    </xs:choice>
+  </xs:group>
 
   <xs:complexType name="testType">
     <xs:annotation>
       <xs:documentation><![CDATA[
         One play of the game, from its start or, with from=, from where another
         test ends: what it checks in words, any map it begins from, then its steps
-        in order. A tap
-        presses a button and lets it go; a press holds it down until its release.
+        in order. With <tries>, so many plays, each with other random numbers.
       ]]></xs:documentation>
     </xs:annotation>
     <xs:sequence>
       <xs:element name="says" type="xs:string" />
+      <xs:element name="tries" type="xs:positiveInteger" minOccurs="0" />
       <xs:element name="map" type="mapType" minOccurs="0" maxOccurs="unbounded" />
-      <xs:choice maxOccurs="unbounded">
-        <xs:element name="tap" type="tapType" />
-        <xs:element name="press" type="buttonType" />
-        <xs:element name="release" type="buttonType" />
-        <xs:element name="wait" type="secondsType" />
-        <xs:element name="set" type="setType" />
-        <xs:element name="die" type="dieType" />
-        <xs:element name="remember" type="rememberType" />
-        <xs:element name="expect" type="expectType" />
-      </xs:choice>
+      <xs:group ref="stepGroup" maxOccurs="unbounded" />
     </xs:sequence>
     <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
     <xs:attribute name="from" type="xs:NMTOKEN" use="optional" />

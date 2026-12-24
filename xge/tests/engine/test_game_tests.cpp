@@ -202,6 +202,129 @@ TEST_CASE("a test's <die> takes an object, or a whole group, out of play", "[tes
 	CHECK(problemPlaying("<die object=\"padle1\" />").find("did you mean 'paddle1'") != std::string::npos);
 }
 
+TEST_CASE("a test's <point> moves the mouse, and mouse.left clicks there", "[tests]")
+{
+	const std::string click = "<tap button=\"num2\" /><point><x>280</x><y>170</y></point><tap button=\"mouse.left\" />";
+	CHECK(problemPlaying(click + "<expect map=\"grid\"><row>x..</row><row>...</row><row>...</row></expect>", "tictactoe").empty());
+	const std::string anywhere = "<tap button=\"num2\" /><point><x><random><min>220</min><max>330</max></random></x><y>170</y></point><tap button=\"mouse.left\" />";
+	CHECK(problemPlaying(anywhere + "<expect map=\"grid\"><row>x..</row><row>...</row><row>...</row></expect>", "tictactoe").empty());
+}
+
+TEST_CASE("a test does the games' own verbs, and says when one is refused", "[tests]")
+{
+	CHECK(problemPlaying("<tap button=\"num1\" /><push state=\"over\" /><expect state=\"over\" />").empty());
+	CHECK(problemPlaying("<become object=\"computer\" sprite=\"smart\" /><expect object=\"computer\" sprite=\"smart\" />").empty());
+	CHECK(problemPlaying("<become object=\"computer\" sprite=\"smrt\" />").find("did you mean 'smart'") != std::string::npos);
+	CHECK(problemPlaying("<tap button=\"num2\" /><pass object=\"players\" /><expect object=\"whiteside\" sprite=\"playing\" />", "backgammon").empty());
+	CHECK(problemPlaying("<tap button=\"num2\" /><send from=\"used\" into=\"rolled\">3</send><expect object=\"rolled\" variable=\"held\"><equal>3</equal></expect>", "backgammon").empty());
+
+	const std::string stone = "<spawn object=\"stone\"><position><x>100</x><y>50</y></position></spawn>";
+	CHECK(problemPlaying("<tap button=\"num1\" />" + stone + "<expect class=\"stone\" total=\"count\"><equal>1</equal><within>0.1</within></expect>", "hailword").empty());
+	std::string nine = "<tap button=\"num1\" />";
+	for (int i = 0; i < 9; ++i) { nine += stone; }
+	CHECK(problemPlaying(nine, "hailword").find("the game refuses it") != std::string::npos);
+}
+
+TEST_CASE("a test asks what scene the game is in, and enters another", "[tests]")
+{
+	CHECK(problemPlaying("<tap button=\"num1\" /><expect scene=\"wave1\" /><enter scene=\"wave2\" /><expect scene=\"wave2\" />", "embers").empty());
+	CHECK(problemPlaying("<tap button=\"num1\" /><expect scene=\"wave2\" />", "embers").find("the scene is 'playing.wave1'") != std::string::npos);
+	CHECK(problemPlaying("<enter scene=\"wav2\" />", "embers").find("no scene named 'wav2'") != std::string::npos);
+}
+
+TEST_CASE("a test hears the sounds begun since its last step that did something", "[tests]")
+{
+	const std::string wall = "<tap button=\"num1\" /><set variable=\"ball.y\">1</set><set variable=\"ball.velocity.y\">-200</set>";
+	CHECK(problemPlaying(wall + "<wait>0.1</wait><expect state=\"playing\" /><expect sound=\"wall\" />").empty());
+	CHECK(problemPlaying(wall + "<expect sound=\"wall\"><within>0.1</within></expect>").empty());
+	CHECK(problemPlaying(wall + "<wait>0.1</wait><wait>0.1</wait><expect sound=\"wall\" />").find("no sound is played") != std::string::npos);
+	CHECK(problemPlaying(wall + "<wait>0.1</wait><expect sound=\"paddle\" />").find("played: 'wall'") != std::string::npos);
+	CHECK(problemPlaying("<expect sound=\"wal\" />").find("did you mean 'wall'") != std::string::npos);
+}
+
+TEST_CASE("a test looks at the picture: words, colors, which way round and what is over what", "[tests]")
+{
+	const std::string stone = "<tap button=\"num1\" /><spawn object=\"stone\" /><wait>0.05</wait><set variable=\"stone.1.word\">BASIL</set>";
+	CHECK(problemPlaying(stone + "<expect object=\"stone.1\"><reads>BASIL</reads></expect><tap button=\"b\" /><expect object=\"stone.1\"><reads>ASIL</reads></expect>", "hailword").empty());
+	CHECK(problemPlaying(stone + "<expect object=\"stone.1\"><reads>MINT</reads></expect>", "hailword").find("stone.1 reads 'BASIL'") != std::string::npos);
+	CHECK(problemPlaying("<tap button=\"num1\" /><expect object=\"ball\"><reads>5</reads></expect>").find("'ball' is no text") != std::string::npos);
+
+	CHECK(problemPlaying("<tap button=\"num2\" /><expect object=\"felt\"><color>darkgreen</color></expect><expect object=\"red\"><color>red</color></expect>", "backgammon").find("no object named 'red'") != std::string::npos);
+	CHECK(problemPlaying("<tap button=\"num2\" /><expect object=\"felt\"><color>darkgreen</color></expect><expect class=\"red\"><color>red</color></expect>", "backgammon").empty());
+	CHECK(problemPlaying("<tap button=\"num2\" /><expect class=\"red\"><color>cyan</color></expect>", "backgammon").find("nothing of red on the screen is cyan") != std::string::npos);
+	CHECK(problemPlaying("<expect object=\"title\"><color>rde</color></expect>").find("no color named 'rde'") != std::string::npos);
+
+	CHECK(problemPlaying("<tap button=\"num2\" /><expect class=\"red\"><infront object=\"felt\" /></expect>", "backgammon").empty());
+	CHECK(problemPlaying("<tap button=\"num2\" /><expect object=\"felt\"><infront class=\"red\" /></expect>", "backgammon").find("felt is drawn under") != std::string::npos);
+
+	CHECK(problemPlaying("<tap button=\"num1\" /><expect object=\"pip\"><mirrored>false</mirrored></expect>", "cubehop").empty());
+	CHECK(problemPlaying("<tap button=\"num1\" /><expect object=\"pip\"><mirrored /></expect>", "cubehop").find("pip is not mirrored") != std::string::npos);
+	CHECK(problemPlaying("<expect object=\"title\"><mirrored /></expect>").find("has no <mirror>") != std::string::npos);
+}
+
+TEST_CASE("a test measures how far one thing is from the nearest of another", "[tests]")
+{
+	const std::string put = "<tap button=\"num1\" /><set variable=\"ball.x\"><add><value>paddle1.x</value><value>100</value></add></set><set variable=\"ball.y\">paddle1.y</set>";
+	CHECK(problemPlaying(put + "<expect object=\"ball\" distance=\"paddles\"><below>120</below></expect>").empty());
+	CHECK(problemPlaying(put + "<expect object=\"ball\" distance=\"paddle1\"><below>20</below></expect>").find("ball's distance from paddle1 is") != std::string::npos);
+}
+
+TEST_CASE("a test repeats its steps until something is so, or for some seconds", "[tests]")
+{
+	const std::string tapping = "<repeat><until object=\"pip\" sprite=\"nosuchlook\" /><wait>0.1</wait></repeat>";
+	CHECK(problemPlaying(tapping, "cubehop").find("has no look named") != std::string::npos);
+	const std::string count = "<tap button=\"num1\" /><set variable=\"paddle1.score\">0</set>";
+	const std::string more = "<set variable=\"paddle1.score\"><add><value>paddle1.score</value><value>1</value></add></set>";
+	const std::string is = "<expect object=\"paddle1\" variable=\"score\"><equal>";
+	CHECK(problemPlaying(count + "<repeat><until object=\"paddle1\" variable=\"score\"><atleast>4</atleast></until>" + more + "</repeat>" + is + "4</equal></expect>").empty());
+	CHECK(problemPlaying(count + "<repeat><for>0.5</for>" + more + "<wait>0.1</wait></repeat>" + is + "5</equal></expect>").empty());
+	CHECK(problemPlaying(count + "<repeat><until state=\"title\"><within>1</within></until><wait>0.1</wait></repeat>").find("after 1 seconds of it, the state is 'playing'") != std::string::npos);
+	// A step inside that does not hold is the one shown.
+	CHECK(problemPlaying("<repeat>\n<for>1</for>\n<expect state=\"over\" />\n</repeat>").find("line 5") == 0);
+}
+
+TEST_CASE("a test's <condition> does its steps when it is so, and its <otherwise> when not", "[tests]")
+{
+	const std::string either = "\"><tap button=\"num1\" /><otherwise><tap button=\"a\" /></otherwise></condition>";
+	CHECK(problemPlaying("<condition state=\"title" + either + "<expect state=\"playing\" />").empty());
+	CHECK(problemPlaying("<condition state=\"over" + either + "<expect state=\"title\" />").empty());
+	CHECK(problemPlaying("<condition object=\"title\"><shown /><tap button=\"num1\" /></condition><expect state=\"playing\" />").empty());
+}
+
+TEST_CASE("a test's <tries> are plays with other random numbers, and <often> says in how many of them", "[tests]")
+{
+	const std::string tries = "<tries>40</tries><set variable=\"ball.x\"><random><min>0</min><max>100</max></random></set>";
+	const std::string half = "<expect object=\"ball\" variable=\"x\"><above>50</above><often>";
+	CHECK(problemPlaying(tries + half + "<atleast>25</atleast></often></expect>" + half + "<atmost>75</atmost></often></expect>").empty());
+	const std::string problem = problemPlaying(tries + "\n" + half + "<above>90</above></often></expect>");
+	INFO(problem);
+	CHECK(problem.find("line 4: <expect") == 0);
+	CHECK(problem.find("times of 40") != std::string::npos);
+	CHECK(problemPlaying(tries + "<expect object=\"ball\" variable=\"x\"><above>50</above></expect>").find("of 40, line 3") != std::string::npos);
+	CHECK(problemReading(half + "<atleast>1</atleast></often></expect>").find("played once") != std::string::npos);
+}
+
+TEST_CASE("a test's same= compares everything with how another test ends", "[tests]")
+{
+	const auto second = [](const std::string& steps)
+	{
+		const GameTests tests = testsSaying("<tap button=\"num1\" /><wait>0.5</wait></test><test name=\"two\"><says>two</says>" + steps + "<expect same=\"one\" />");
+		return playTests(tests, "descriptions/volley.xml").back().problem;
+	};
+	CHECK(second("<tap button=\"num1\" /><wait>0.5</wait>").empty());
+	const std::string problem = second("<tap button=\"num1\" /><wait>0.5</wait><set variable=\"paddle1.score\">3</set>");
+	INFO(problem);
+	CHECK(problem.find("paddle1.score is 3; it is 0 at the end of 'one'") != std::string::npos);
+	CHECK(problemReading("<expect same=\"oen\" />").find("names no test above it") != std::string::npos);
+}
+
+TEST_CASE("a test's <restart /> keeps only what the game keeps", "[tests]")
+{
+	const std::string played = "<tap button=\"num2\" /><set variable=\"score.red\">3</set><set variable=\"cube.value\">8</set><restart /><expect state=\"title\" />";
+	CHECK(problemPlaying(played + "<expect object=\"score\" variable=\"red\"><equal>3</equal></expect>", "backgammon").empty());
+	CHECK(problemPlaying(played + "<expect object=\"cube\" variable=\"value\"><equal>1</equal></expect>", "backgammon").empty());
+}
+
 TEST_CASE("a test's rows are not asked about what is no cell", "[tests]")
 {
 	// Foxfold's lines are drawn between its points; Crownfall is all cells.
