@@ -1,0 +1,199 @@
+<!-- shortorder.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Short Order should do.
+
+  The shelves are tiles of 32, sixteen across, the first row 32 down. A layer is four
+  pieces, and a shelf is two rows below the one above.
+-->
+<tests game="shortorder" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts an order: the cook on the bottom shelf, two mice, twelve layers of four</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect object="cook" variable="x"><equal>224</equal></expect> <expect object="cook" variable="y"><equal>352</equal></expect>
+    <expect class="mouse" total="count"><equal>2</equal></expect>
+    <expect class="slice" total="count"><equal>48</equal></expect>
+    <expect class="plate" total="count"><equal>12</equal></expect>
+    <expect object="meat1.1" sprite="up" /> <expect object="meat1.2" sprite="up" /> <expect object="meat1.3" sprite="up" /> <expect object="meat1.4" sprite="up" />
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+    <expect object="status" variable="flour"><equal>5</equal></expect>
+  </test>
+
+  <!-- the layers -->
+
+  <test name="nomice" from="playing">
+    <says>the mice out of play</says>
+    <die object="mice.1" /> <die object="mice.2" />
+  </test>
+
+  <test name="steps" from="nomice">
+    <says>a piece stepped on is pressed, and its layer stays while one is not</says>
+    <set variable="cook.x">0</set> <set variable="cook.y">224</set>
+    <remember name="was" object="meat1.1" />
+    <press button="d" /> <wait>0.5</wait> <release button="d" />
+    <expect object="meat1.1" sprite="pressed" />
+    <expect object="meat1.4" sprite="up" />
+    <expect object="meat1.1" variable="y"><equal>was.y</equal></expect>
+  </test>
+
+  <test name="drops" from="steps">
+    <says>stepped on all along, it drops to the next shelf and is up again</says>
+    <press button="d" /> <wait>1</wait> <release button="d" />
+    <wait>0.5</wait>
+    <expect object="meat1.1" sprite="up" /> <expect object="meat1.2" sprite="up" /> <expect object="meat1.3" sprite="up" /> <expect object="meat1.4" sprite="up" />
+    <expect object="meat1.1" variable="y"><atleast><subtract><value><add><value>was.y</value><value>64</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="meat1.1" variable="y"><atmost><add><value><add><value>was.y</value><value>64</value></add></value><value>0.01</value></add></atmost></expect>
+    <expect object="meat1.2" variable="y"><atleast><subtract><value><add><value>was.y</value><value>64</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="meat1.2" variable="y"><atmost><add><value><add><value>was.y</value><value>64</value></add></value><value>0.01</value></add></atmost></expect>
+    <expect object="meat1.3" variable="y"><atleast><subtract><value><add><value>was.y</value><value>64</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="meat1.3" variable="y"><atmost><add><value><add><value>was.y</value><value>64</value></add></value><value>0.01</value></add></atmost></expect>
+    <expect object="meat1.4" variable="y"><atleast><subtract><value><add><value>was.y</value><value>64</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="meat1.4" variable="y"><atmost><add><value><add><value>was.y</value><value>64</value></add></value><value>0.01</value></add></atmost></expect>
+    <expect object="status" variable="score"><equal>100</equal></expect>
+  </test>
+
+  <test name="knocks" from="nomice">
+    <says>one that lands on another knocks it down, and off the lowest shelf it is served on its plate</says>
+    <set variable="cook.x">320</set> <set variable="cook.y">288</set>
+    <remember name="was" object="meat2.1" />
+    <press button="a" /> <wait>1.83</wait> <release button="a" />
+    <wait>1.5</wait>
+    <expect object="meat2.1" sprite="up" /> <expect object="meat2.2" sprite="up" /> <expect object="meat2.3" sprite="up" /> <expect object="meat2.4" sprite="up" />
+    <expect object="meat2.1" variable="y"><atleast><subtract><value><add><value>was.y</value><value>64</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="meat2.1" variable="y"><atmost><add><value><add><value>was.y</value><value>64</value></add></value><value>0.01</value></add></atmost></expect>
+    <expect object="bottom2.1" sprite="served" /> <expect object="bottom2.2" sprite="served" /> <expect object="bottom2.3" sprite="served" /> <expect object="bottom2.4" sprite="served" />
+    <expect object="bottom2.1" variable="y"><atleast><subtract><value><subtract><value>plates.5.y</value><value>bottom2.1.height</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="bottom2.1" variable="y"><atmost><add><value><subtract><value>plates.5.y</value><value>bottom2.1.height</value></subtract></value><value>0.01</value></add></atmost></expect>
+    <expect object="bottom2.2" variable="y"><atleast><subtract><value><subtract><value>plates.5.y</value><value>bottom2.2.height</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="bottom2.2" variable="y"><atmost><add><value><subtract><value>plates.5.y</value><value>bottom2.2.height</value></subtract></value><value>0.01</value></add></atmost></expect>
+    <expect object="bottom2.3" variable="y"><atleast><subtract><value><subtract><value>plates.5.y</value><value>bottom2.3.height</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="bottom2.3" variable="y"><atmost><add><value><subtract><value>plates.5.y</value><value>bottom2.3.height</value></subtract></value><value>0.01</value></add></atmost></expect>
+    <expect object="bottom2.4" variable="y"><atleast><subtract><value><subtract><value>plates.5.y</value><value>bottom2.4.height</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="bottom2.4" variable="y"><atmost><add><value><subtract><value>plates.5.y</value><value>bottom2.4.height</value></subtract></value><value>0.01</value></add></atmost></expect>
+    <expect object="status" variable="score"><equal>300</equal></expect>
+  </test>
+
+  <test name="order" from="nomice">
+    <says>every layer served, the next order comes up with a pinch more flour</says>
+    <become object="slices" sprite="served" />
+    <expect state="served"><within>0.1</within></expect>
+    <expect state="playing"><within>2.1</within></expect>
+    <expect object="status" variable="order"><equal>2</equal></expect>
+    <expect object="status" variable="flour"><equal>6</equal></expect>
+    <expect object="top1.1" sprite="up" /> <expect object="top1.2" sprite="up" /> <expect object="top1.3" sprite="up" /> <expect object="top1.4" sprite="up" />
+    <expect class="mouse" total="count"><equal>2</equal></expect>
+  </test>
+
+  <!-- the mice -->
+
+  <test name="onemouse" from="playing">
+    <says>one mouse out of play</says>
+    <die object="mice.2" />
+  </test>
+
+  <test name="squash" from="onemouse">
+    <says>a layer that lands on a mouse squashes it, and it is back in four seconds</says>
+    <set variable="cook.x">0</set> <set variable="cook.y">224</set>
+    <press button="d" />
+    <expect object="meat1.1" sprite="falling"><within>2</within></expect>
+    <release button="d" />
+    <set variable="mice.1.x">64</set> <set variable="mice.1.y">288</set>
+    <expect object="mice.1" sprite="away"><within>0.45</within></expect>
+    <expect object="status" variable="score"><equal>600</equal></expect>
+    <expect object="mice.1" sprite="run"><within>4.1</within></expect>
+  </test>
+
+  <test name="rides" from="onemouse">
+    <says>one standing on a layer as it drops rides it down for a thousand, and the layer goes a shelf further</says>
+    <set variable="cook.x">0</set> <set variable="cook.y">224</set>
+    <set variable="mice.1.x">0</set> <set variable="mice.1.y">32</set>
+    <remember name="was" object="meat1.1" />
+    <press button="d" />
+    <repeat>
+      <until object="meat1.1" sprite="tipping"><within>3</within></until>
+      <condition object="cook" variable="x"><atleast>80</atleast>
+        <set variable="mice.1.x">32</set> <set variable="mice.1.y">224</set>
+      </condition>
+    </repeat>
+    <release button="d" />
+    <expect object="mice.1" sprite="riding"><within>0.12</within></expect>
+    <expect object="mice.1" variable="y"><atleast>287</atleast><within>0.35</within></expect> <expect object="mice.1" variable="y"><atmost>289</atmost><within>0.35</within></expect>
+    <expect object="mice.1" sprite="away"><within>0.45</within></expect>
+    <expect object="status" variable="score"><equal>1100</equal></expect>
+    <expect state="playing" />
+    <wait>1</wait>
+    <expect object="meat1.1" sprite="up" /> <expect object="meat1.2" sprite="up" /> <expect object="meat1.3" sprite="up" /> <expect object="meat1.4" sprite="up" />
+    <expect object="meat1.1" variable="y"><atleast><subtract><value><add><value>was.y</value><value>128</value></add></value><value>1</value></subtract></atleast></expect> <expect object="meat1.1" variable="y"><atmost><add><value><add><value>was.y</value><value>128</value></add></value><value>1</value></add></atmost></expect>
+    <expect object="meat1.1" variable="riders"><equal>0</equal></expect>
+  </test>
+
+  <test name="caught" from="onemouse">
+    <says>one that reaches the cook costs a life, and the cook is back at the start</says>
+    <set variable="mice.1.x">256</set> <set variable="mice.1.y">352</set>
+    <expect state="caught"><within>0.5</within></expect>
+    <expect state="playing"><within>1.6</within></expect>
+    <expect object="status" variable="lives"><equal>2</equal></expect>
+    <expect object="cook" variable="x"><equal>224</equal></expect>
+  </test>
+
+  <!-- the flour -->
+
+  <test name="dazed" from="onemouse">
+    <says>flour dazes a mouse for three seconds</says>
+    <set variable="mice.1.x">256</set> <set variable="mice.1.y">352</set>
+    <tap button="e" />
+    <expect object="mice.1" sprite="dazed"><within>0.1</within></expect>
+    <expect object="status" variable="flour"><equal>4</equal></expect>
+    <wait>2.8</wait>
+    <expect object="mice.1" sprite="dazed" />
+    <expect state="playing" />
+    <expect object="mice.1" sprite="run"><within>0.3</within></expect>
+  </test>
+
+  <test name="pinches" from="nomice">
+    <says>there are five pinches of flour an order</says>
+    <tap button="e" /> <wait>0.35</wait> <expect object="status" variable="flour"><equal>4</equal></expect>
+    <tap button="e" /> <wait>0.35</wait> <expect object="status" variable="flour"><equal>3</equal></expect>
+    <tap button="e" /> <wait>0.35</wait> <expect object="status" variable="flour"><equal>2</equal></expect>
+    <tap button="e" /> <wait>0.35</wait> <expect object="status" variable="flour"><equal>1</equal></expect>
+    <tap button="e" /> <wait>0.35</wait> <expect object="status" variable="flour"><equal>0</equal></expect>
+    <tap button="e" /> <wait>0.35</wait> <expect object="status" variable="flour"><equal>0</equal></expect>
+  </test>
+
+  <!-- the end -->
+
+  <test name="lost" from="onemouse">
+    <says>the last life lost is the end</says>
+    <set variable="status.lives">1</set>
+    <set variable="mice.1.x">256</set> <set variable="mice.1.y">352</set>
+    <expect state="caught"><within>0.5</within></expect>
+    <expect state="over"><within>1.6</within></expect>
+    <expect object="over.message"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="lost">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+    <expect object="status" variable="order"><equal>1</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still, and lets it go on</says>
+    <wait>0.3</wait>
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <expect object="mice.1"><shown /></expect>
+    <remember name="then" object="mice.1" />
+    <wait>0.5</wait>
+    <expect object="mice.1" variable="x"><equal>then.x</equal></expect>
+    <expect object="mice.1" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

@@ -1,0 +1,213 @@
+<!-- junkstorm.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Junk Storm should do.
+
+  No piece of junk drips in the first two seconds of a wave.
+-->
+<tests game="junkstorm" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: the first wave of eight, three tugs, a full tank</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect scene="wave1" />
+    <expect class="junk" total="count"><equal>8</equal></expect>
+    <expect object="player" variable="lives"><equal>3</equal></expect>
+    <expect object="player" variable="score"><equal>0</equal></expect>
+    <expect object="fuel" variable="level"><equal>45</equal></expect>
+    <expect class="zap" total="count"><equal>0</equal></expect>
+  </test>
+
+  <!-- the waves -->
+
+  <test name="round" from="playing">
+    <says>a bolt goes off one side and comes in again on the other, no lower</says>
+    <remember name="was" object="junk.4" />
+    <wait>2</wait>
+    <expect object="junk.4"><shown /></expect>
+    <expect object="junk.4" variable="x"><below>300</below></expect>
+    <expect object="junk.4" variable="y"><equal>was.y</equal></expect>
+  </test>
+
+  <test name="formations" from="playing">
+    <says>each wave has its own speed and its own rows</says>
+    <enter scene="wave1" /> <expect object="wave1.junk.1" variable="velocity.x"><equal>120</equal></expect> <expect object="wave1.junk.1" variable="velocity.y"><equal>0</equal></expect> <expect object="wave1.junk.1" variable="y"><equal>80</equal></expect> <expect object="wave1.junk.8" variable="y"><equal>150</equal></expect>
+    <enter scene="wave2" /> <expect object="wave2.junk.1" variable="velocity.x"><equal>120</equal></expect> <expect object="wave2.junk.1" variable="velocity.y"><equal>60</equal></expect> <expect object="wave2.junk.1" variable="y"><equal>60</equal></expect> <expect object="wave2.junk.8" variable="y"><equal>140</equal></expect>
+    <enter scene="wave3" /> <expect object="wave3.junk.1" variable="velocity.x"><equal>-180</equal></expect> <expect object="wave3.junk.1" variable="velocity.y"><equal>0</equal></expect> <expect object="wave3.junk.1" variable="y"><equal>90</equal></expect> <expect object="wave3.junk.8" variable="y"><equal>170</equal></expect>
+    <enter scene="wave4" /> <expect object="wave4.junk.1" variable="velocity.x"><equal>180</equal></expect> <expect object="wave4.junk.1" variable="velocity.y"><equal>120</equal></expect> <expect object="wave4.junk.1" variable="y"><equal>60</equal></expect> <expect object="wave4.junk.8" variable="y"><equal>130</equal></expect>
+    <enter scene="wave5" /> <expect object="wave5.junk.1" variable="velocity.x"><equal>-180</equal></expect> <expect object="wave5.junk.1" variable="velocity.y"><equal>90</equal></expect> <expect object="wave5.junk.1" variable="y"><equal>70</equal></expect> <expect object="wave5.junk.8" variable="y"><equal>140</equal></expect>
+    <enter scene="wave6" /> <expect object="wave6.junk.1" variable="velocity.x"><equal>240</equal></expect> <expect object="wave6.junk.1" variable="velocity.y"><equal>0</equal></expect> <expect object="wave6.junk.1" variable="y"><equal>90</equal></expect> <expect object="wave6.junk.8" variable="y"><equal>160</equal></expect>
+    <enter scene="wave7" /> <expect object="wave7.junk.1" variable="velocity.x"><equal>-180</equal></expect> <expect object="wave7.junk.1" variable="velocity.y"><equal>150</equal></expect> <expect object="wave7.junk.1" variable="y"><equal>60</equal></expect> <expect object="wave7.junk.8" variable="y"><equal>130</equal></expect>
+    <enter scene="wave8" /> <expect object="wave8.junk.1" variable="velocity.x"><equal>240</equal></expect> <expect object="wave8.junk.1" variable="velocity.y"><equal>120</equal></expect> <expect object="wave8.junk.1" variable="y"><equal>70</equal></expect> <expect object="wave8.junk.8" variable="y"><equal>150</equal></expect>
+  </test>
+
+  <test name="worth" from="playing">
+    <says>and its own worth</says>
+    <enter scene="wave1" /> <set variable="player.score">0</set> <set group="wave1.junk" variable="velocity.x">0</set> <set group="wave1.junk" variable="velocity.y">0</set> <set variable="player.x"><subtract><value><add><value>wave1.junk.5.x</value><value><divide><value>wave1.junk.5.width</value><value>2</value></divide></value></add></value><value><divide><value>player.width</value><value>2</value></divide></value></subtract></set> <tap button="space" /> <expect object="player" variable="score"><equal>20</equal><within>1</within></expect> <expect object="wave1.junk.5"><hidden /></expect>
+    <enter scene="wave2" /> <set variable="player.score">0</set> <set group="wave2.junk" variable="velocity.x">0</set> <set group="wave2.junk" variable="velocity.y">0</set> <set variable="player.x"><subtract><value><add><value>wave2.junk.5.x</value><value><divide><value>wave2.junk.5.width</value><value>2</value></divide></value></add></value><value><divide><value>player.width</value><value>2</value></divide></value></subtract></set> <tap button="space" /> <expect object="player" variable="score"><equal>30</equal><within>1</within></expect> <expect object="wave2.junk.5"><hidden /></expect>
+    <enter scene="wave3" /> <set variable="player.score">0</set> <set group="wave3.junk" variable="velocity.x">0</set> <set group="wave3.junk" variable="velocity.y">0</set> <set variable="player.x"><subtract><value><add><value>wave3.junk.5.x</value><value><divide><value>wave3.junk.5.width</value><value>2</value></divide></value></add></value><value><divide><value>player.width</value><value>2</value></divide></value></subtract></set> <tap button="space" /> <expect object="player" variable="score"><equal>40</equal><within>1</within></expect> <expect object="wave3.junk.5"><hidden /></expect>
+    <enter scene="wave4" /> <set variable="player.score">0</set> <set group="wave4.junk" variable="velocity.x">0</set> <set group="wave4.junk" variable="velocity.y">0</set> <set variable="player.x"><subtract><value><add><value>wave4.junk.5.x</value><value><divide><value>wave4.junk.5.width</value><value>2</value></divide></value></add></value><value><divide><value>player.width</value><value>2</value></divide></value></subtract></set> <tap button="space" /> <expect object="player" variable="score"><equal>50</equal><within>1</within></expect> <expect object="wave4.junk.5"><hidden /></expect>
+    <enter scene="wave5" /> <set variable="player.score">0</set> <set group="wave5.junk" variable="velocity.x">0</set> <set group="wave5.junk" variable="velocity.y">0</set> <set variable="player.x"><subtract><value><add><value>wave5.junk.5.x</value><value><divide><value>wave5.junk.5.width</value><value>2</value></divide></value></add></value><value><divide><value>player.width</value><value>2</value></divide></value></subtract></set> <tap button="space" /> <expect object="player" variable="score"><equal>60</equal><within>1</within></expect> <expect object="wave5.junk.5"><hidden /></expect>
+    <enter scene="wave6" /> <set variable="player.score">0</set> <set group="wave6.junk" variable="velocity.x">0</set> <set group="wave6.junk" variable="velocity.y">0</set> <set variable="player.x"><subtract><value><add><value>wave6.junk.5.x</value><value><divide><value>wave6.junk.5.width</value><value>2</value></divide></value></add></value><value><divide><value>player.width</value><value>2</value></divide></value></subtract></set> <tap button="space" /> <expect object="player" variable="score"><equal>70</equal><within>1</within></expect> <expect object="wave6.junk.5"><hidden /></expect>
+    <enter scene="wave7" /> <set variable="player.score">0</set> <set group="wave7.junk" variable="velocity.x">0</set> <set group="wave7.junk" variable="velocity.y">0</set> <set variable="player.x"><subtract><value><add><value>wave7.junk.5.x</value><value><divide><value>wave7.junk.5.width</value><value>2</value></divide></value></add></value><value><divide><value>player.width</value><value>2</value></divide></value></subtract></set> <tap button="space" /> <expect object="player" variable="score"><equal>80</equal><within>1</within></expect> <expect object="wave7.junk.5"><hidden /></expect>
+    <enter scene="wave8" /> <set variable="player.score">0</set> <set group="wave8.junk" variable="velocity.x">0</set> <set group="wave8.junk" variable="velocity.y">0</set> <set variable="player.x"><subtract><value><add><value>wave8.junk.5.x</value><value><divide><value>wave8.junk.5.width</value><value>2</value></divide></value></add></value><value><divide><value>player.width</value><value>2</value></divide></value></subtract></set> <tap button="space" /> <expect object="player" variable="score"><equal>90</equal><within>1</within></expect> <expect object="wave8.junk.5"><hidden /></expect>
+  </test>
+
+  <test name="slant" from="playing">
+    <says>the cans come down at a slant, and bounce back up</says>
+    <enter scene="wave2" />
+    <expect object="wave2.junk.1" variable="velocity.y"><above>0</above></expect>
+    <set variable="wave2.junk.1.y">450</set>
+    <expect object="wave2.junk.1" variable="velocity.y"><below>0</below><within>0.4</within></expect>
+  </test>
+
+  <test name="won" from="playing">
+    <says>each wave cleared is the next, and the eighth wins</says>
+    <die object="wave1.junk" /> <expect scene="wave2"><within>0.1</within></expect> <expect class="junk" total="count"><equal>8</equal></expect>
+    <die object="wave2.junk" /> <expect scene="wave3"><within>0.1</within></expect> <expect class="junk" total="count"><equal>8</equal></expect>
+    <die object="wave3.junk" /> <expect scene="wave4"><within>0.1</within></expect> <expect class="junk" total="count"><equal>8</equal></expect>
+    <die object="wave4.junk" /> <expect scene="wave5"><within>0.1</within></expect> <expect class="junk" total="count"><equal>8</equal></expect>
+    <die object="wave5.junk" /> <expect scene="wave6"><within>0.1</within></expect> <expect class="junk" total="count"><equal>8</equal></expect>
+    <die object="wave6.junk" /> <expect scene="wave7"><within>0.1</within></expect> <expect class="junk" total="count"><equal>8</equal></expect>
+    <die object="wave7.junk" /> <expect scene="wave8"><within>0.1</within></expect> <expect class="junk" total="count"><equal>8</equal></expect>
+    <die object="wave8.junk" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message" sprite="won" />
+    <expect object="player"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="won">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect scene="wave1" />
+    <expect class="junk" total="count"><equal>8</equal></expect>
+    <expect object="player" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <!-- the zap -->
+
+  <test name="one" from="playing">
+    <says>one zap at a time</says>
+    <tap button="space" />
+    <expect sound="fire" />
+    <wait>0.02</wait>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="zap.1"><shown /></expect>
+    <expect class="zap" total="count"><equal>1</equal></expect>
+    <expect object="zap.1"><hidden /><within>1</within></expect>
+  </test>
+
+  <test name="steered" from="playing">
+    <says>it is steered with the tug</says>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <press button="a" /> <wait>0.17</wait> <release button="a" />
+    <wait>0.02</wait>
+    <expect object="zap.1" variable="x"><atleast><subtract><value><add><value>player.x</value><value>16.5</value></add></value><value>0.5</value></subtract></atleast></expect> <expect object="zap.1" variable="x"><atmost><add><value><add><value>player.x</value><value>16.5</value></add></value><value>0.5</value></add></atmost></expect>
+    <expect object="player" variable="x"><below>290</below></expect>
+  </test>
+
+  <test name="hits" from="playing">
+    <says>it takes out what it meets, and is gone</says>
+    <set variable="junk.5.velocity.x">0</set>
+    <set variable="player.x"><subtract><value><add><value>junk.5.x</value><value><divide><value>junk.5.width</value><value>2</value></divide></value></add></value><value><divide><value>player.width</value><value>2</value></divide></value></subtract></set>
+    <tap button="space" />
+    <expect object="junk.5"><hidden /><within>1</within></expect>
+    <expect sound="hit" />
+    <expect object="player" variable="score"><equal>20</equal></expect>
+    <wait>0.02</wait>
+    <expect class="zap" total="count"><equal>0</equal></expect>
+  </test>
+
+  <!-- the oil -->
+
+  <test name="drips" from="playing">
+    <says>the junk drips oil</says>
+    <expect class="drip" total="count"><atleast>1</atleast><within>5.1</within></expect>
+    <expect class="drip" total="count"><atmost>6</atmost></expect>
+  </test>
+
+  <test name="hit" from="playing">
+    <says>a drip bursts the tug, and then it is lost, and the oil is gone</says>
+    <spawn object="drip" />
+    <set variable="drip.1.x"><add><value>player.x</value><value>10</value></add></set> <set variable="drip.1.y"><subtract><value>player.y</value><value>30</value></subtract></set>
+    <expect object="player"><hidden /><within>0.3</within></expect>
+    <expect object="player" variable="lives"><equal>3</equal></expect>
+    <expect object="player"><shown /><within>1.4</within></expect>
+    <expect object="player" variable="lives"><equal>2</equal></expect>
+    <expect class="drip" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="lost" from="playing">
+    <says>the last tug lost is the end</says>
+    <set variable="player.lives">1</set>
+    <spawn object="drip" />
+    <set variable="drip.1.x"><add><value>player.x</value><value>10</value></add></set> <set variable="drip.1.y"><subtract><value>player.y</value><value>30</value></subtract></set>
+    <expect state="over"><within>1.7</within></expect>
+    <expect object="over.message" sprite="lost" />
+  </test>
+
+  <!-- the fuel -->
+
+  <test name="burns" from="playing">
+    <says>the fuel goes a second at a time, and its bar is covered as it does</says>
+    <die object="player" />
+    <wait>10.05</wait>
+    <expect object="fuel" variable="level"><atleast>34</atleast></expect> <expect object="fuel" variable="level"><atmost>36</atmost></expect>
+    <expect object="cover" variable="x"><atleast><subtract><value><subtract><value>500</value><value><multiply><value>8</value><value><subtract><value>45</value><value>fuel.level</value></subtract></value></multiply></value></subtract></value><value>9</value></subtract></atleast></expect> <expect object="cover" variable="x"><atmost><add><value><subtract><value>500</value><value><multiply><value>8</value><value><subtract><value>45</value><value>fuel.level</value></subtract></value></multiply></value></subtract></value><value>9</value></add></atmost></expect>
+  </test>
+
+  <test name="bonus" from="burns">
+    <says>what is left is worth ten a second, and the next wave starts full</says>
+    <remember name="left">fuel.level</remember>
+    <die object="wave1.junk" />
+    <expect scene="wave2"><within>0.1</within></expect>
+    <expect object="player" variable="score"><atleast><subtract><value><multiply><value>left</value><value>10</value></multiply></value><value>10</value></subtract></atleast></expect> <expect object="player" variable="score"><atmost><add><value><multiply><value>left</value><value>10</value></multiply></value><value>10</value></add></atmost></expect>
+    <expect object="fuel" variable="level"><equal>45</equal></expect>
+  </test>
+
+  <test name="empty" from="playing">
+    <says>running out costs a tug, and the tank is full again</says>
+    <die object="wave1.junk.1" />
+    <die object="wave1.junk.2" />
+    <die object="wave1.junk.3" />
+    <die object="wave1.junk.4" />
+    <die object="wave1.junk.5" />
+    <die object="wave1.junk.6" />
+    <die object="wave1.junk.7" />
+    <set variable="wave1.junk.8.velocity.x">0</set>
+    <wait>44</wait>
+    <expect object="fuel" variable="level"><equal>1</equal></expect>
+    <expect object="player"><shown /></expect>
+    <expect object="player"><hidden /><within>1.1</within></expect>
+    <expect object="player" variable="lives"><equal>2</equal><within>1.4</within></expect>
+    <expect object="fuel" variable="level"><atleast>44</atleast></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still, and lets it go on</says>
+    <expect object="player"><shown /></expect>
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <expect object="junk.1"><shown /></expect>
+    <remember name="then" object="junk.1" />
+    <wait>0.5</wait>
+    <expect object="junk.1" variable="x"><equal>then.x</equal></expect>
+    <expect object="junk.1" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

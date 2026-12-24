@@ -370,9 +370,9 @@
             <!-- how many mice rode the layer down: a shelf further for each -->
             <variables><variable name="riders">0</variable></variables>
             <timers>
-              <!-- a frame at rest while it tips, for a mouse on it to be found, then the drop -->
+              <!-- a moment at rest while it tips, for a mouse on it to be found, then the drop -->
               <timer sprite="tipping">
-                <after>0.03</after>
+                <after>0.06</after>
                 <hop direction="down">drop<seconds>0.3</seconds></hop>
                 <become sprite="falling" />
               </timer>

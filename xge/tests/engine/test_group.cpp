@@ -145,6 +145,15 @@ TEST_CASE("a group is read as one object for each member", "[group]")
 	}
 }
 
+TEST_CASE("who=\"group\" names an object's own group, and one in none stops the load", "[group]")
+{
+	const std::string calls = "<position><x>0</x><y>0</y></position>"
+		"<actions><action name=\"go\"><trigger who=\"group\" action=\"halt\" /></action><action name=\"halt\"><stop /></action></actions>";
+
+	CHECK_NOTHROW(Loaded(gameXml("<group name=\"lane\">" + kSprite + calls + "<member /><member /></group>")));
+	CHECK_THROWS_WITH(Loaded(gameXml("<object name=\"lane\">" + kSprite + calls + "</object>")), ContainsSubstring("in none"));
+}
+
 TEST_CASE("what a game leaves out is nothing: still, and touching nothing", "[group]")
 {
 	// No <velocity> and no <collisions>, in a group and in an object; a

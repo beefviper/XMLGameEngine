@@ -1,0 +1,371 @@
+<!-- threekeys.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Three Keys should do.
+
+  The hero walks 180 a second.
+-->
+<tests game="threekeys" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: the hero in the sun tower's room, with the sword lying there</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect scene="suntower" />
+    <expect object="sword"><shown /></expect>
+    <expect object="sundoor"><shown /></expect>
+    <expect object="hero"><shown /></expect>
+  </test>
+
+  <test name="alone" from="playing">
+    <says>the trolls and the magpie out of play</says>
+    <die object="lump" /> <die object="gruff" /> <die object="moss" /> <die object="magpie" />
+  </test>
+
+  <!-- carrying -->
+
+  <test name="carries" from="alone">
+    <says>what the hero walks into comes along, held where it was</says>
+    <set variable="hero.x">80</set> <set variable="hero.y">380</set>
+    <set variable="sword.x">100</set> <set variable="sword.y">380</set>
+    <press button="d" /> <wait>0.17</wait> <release button="d" />
+    <remember name="dx"><subtract><value>sword.x</value><value>hero.x</value></subtract></remember> <remember name="dy"><subtract><value>sword.y</value><value>hero.y</value></subtract></remember>
+    <expect object="sword" variable="x"><above>hero.x</above></expect>
+    <press button="w" /> <wait>0.5</wait> <release button="w" />
+    <press button="d" /> <wait>0.5</wait> <release button="d" />
+    <expect object="hero" variable="y"><atleast>289</atleast></expect> <expect object="hero" variable="y"><atmost>291</atmost></expect>
+    <expect object="hero" variable="x"><above>160</above></expect>
+    <expect object="sword" variable="x"><atleast><subtract><value><add><value>hero.x</value><value>dx</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="sword" variable="x"><atmost><add><value><add><value>hero.x</value><value>dx</value></add></value><value>0.01</value></add></atmost></expect> <expect object="sword" variable="y"><atleast><subtract><value><add><value>hero.y</value><value>dy</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="sword" variable="y"><atmost><add><value><add><value>hero.y</value><value>dy</value></add></value><value>0.01</value></add></atmost></expect>
+  </test>
+
+  <test name="swaps" from="carries">
+    <says>one thing at a time: another puts the first down where it is</says>
+    <enter scene="meadow" />
+    <set variable="hero.x">300</set> <set variable="hero.y">300</set>
+    <set variable="sunkey.x">300</set> <set variable="sunkey.y">220</set>
+    <press button="up" /> <wait>0.67</wait> <release button="up" />
+    <remember name="dx"><subtract><value>sunkey.x</value><value>hero.x</value></subtract></remember> <remember name="dy"><subtract><value>sunkey.y</value><value>hero.y</value></subtract></remember>
+    <expect object="sword"><shown /></expect>
+    <remember name="left" object="sword" />
+    <press button="down" /> <wait>0.33</wait> <release button="down" />
+    <expect object="sword" variable="x"><equal>left.x</equal></expect>
+    <expect object="sword" variable="y"><equal>left.y</equal></expect>
+    <expect object="sunkey" variable="x"><atleast><subtract><value><add><value>hero.x</value><value>dx</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="sunkey" variable="x"><atmost><add><value><add><value>hero.x</value><value>dx</value></add></value><value>0.01</value></add></atmost></expect> <expect object="sunkey" variable="y"><atleast><subtract><value><add><value>hero.y</value><value>dy</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="sunkey" variable="y"><atmost><add><value><add><value>hero.y</value><value>dy</value></add></value><value>0.01</value></add></atmost></expect>
+    <expect object="sunkey" variable="y"><above>220</above></expect>
+  </test>
+
+  <test name="drops" from="alone">
+    <says>space puts it down, and it is not picked up again while the hero is still on it</says>
+    <set variable="hero.x">120</set> <set variable="hero.y">380</set>
+    <set variable="sword.x">105</set> <set variable="sword.y">382</set>
+    <press button="left" /> <wait>0.05</wait> <release button="left" />
+    <remember name="dx"><subtract><value>sword.x</value><value>hero.x</value></subtract></remember> <remember name="dy"><subtract><value>sword.y</value><value>hero.y</value></subtract></remember>
+    <tap button="space" />
+    <remember name="left" object="sword" />
+    <press button="left" /> <wait>0.05</wait> <release button="left" />
+    <expect object="sword" variable="x"><equal>left.x</equal></expect>
+    <expect object="sword" variable="y"><equal>left.y</equal></expect>
+  </test>
+
+  <test name="again" from="drops">
+    <says>until the hero has walked off it</says>
+    <press button="left" /> <wait>0.33</wait> <release button="left" />
+    <expect object="sword" variable="x"><equal>left.x</equal></expect>
+    <expect object="sword" variable="y"><equal>left.y</equal></expect>
+    <press button="right" /> <wait>0.45</wait> <release button="right" />
+    <remember name="dx"><subtract><value>sword.x</value><value>hero.x</value></subtract></remember> <remember name="dy"><subtract><value>sword.y</value><value>hero.y</value></subtract></remember>
+    <press button="right" /> <wait>0.2</wait> <release button="right" />
+    <expect object="sword" variable="x"><atleast><subtract><value><add><value>hero.x</value><value>dx</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="sword" variable="x"><atmost><add><value><add><value>hero.x</value><value>dx</value></add></value><value>0.01</value></add></atmost></expect> <expect object="sword" variable="y"><atleast><subtract><value><add><value>hero.y</value><value>dy</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="sword" variable="y"><atmost><add><value><add><value>hero.y</value><value>dy</value></add></value><value>0.01</value></add></atmost></expect>
+    <expect object="sword" variable="x"><above>left.x</above></expect>
+  </test>
+
+  <test name="through" from="carries">
+    <says>it is still carried after a pause</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="playing" />
+    <press button="d" /> <wait>0.1</wait> <release button="d" />
+    <expect object="sword" variable="x"><atleast><subtract><value><add><value>hero.x</value><value>dx</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="sword" variable="x"><atmost><add><value><add><value>hero.x</value><value>dx</value></add></value><value>0.01</value></add></atmost></expect> <expect object="sword" variable="y"><atleast><subtract><value><add><value>hero.y</value><value>dy</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="sword" variable="y"><atmost><add><value><add><value>hero.y</value><value>dy</value></add></value><value>0.01</value></add></atmost></expect>
+  </test>
+
+  <test name="gone" from="carries">
+    <says>a carrier out of play puts it down</says>
+    <die object="hero" />
+    <wait>0.02</wait>
+    <remember name="left" object="sword" />
+    <reveal object="hero" />
+    <set variable="hero.x">300</set> <set variable="hero.y">200</set>
+    <press button="d" /> <wait>0.1</wait> <release button="d" />
+    <expect object="sword" variable="x"><equal>left.x</equal></expect>
+    <expect object="sword" variable="y"><equal>left.y</equal></expect>
+  </test>
+
+  <!-- the doors -->
+
+  <test name="locked" from="alone">
+    <says>a door stops the hero</says>
+    <set variable="hero.x">315</set> <set variable="hero.y">300</set>
+    <press button="up" /> <wait>1</wait> <release button="up" />
+    <expect object="hero" variable="y"><atleast><subtract><value><add><value>sundoor.y</value><value>sundoor.height</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="hero" variable="y"><atmost><add><value><add><value>sundoor.y</value><value>sundoor.height</value></add></value><value>0.01</value></add></atmost></expect>
+    <expect object="sundoor"><shown /></expect>
+  </test>
+
+  <test name="wrongkey" from="alone">
+    <says>another's key does nothing to it</says>
+    <enter scene="marsh" />
+    <set variable="hero.x"><add><value>moonkey.x</value><value>3</value></add></set> <set variable="hero.y"><add><value>moonkey.y</value><value>20</value></add></set>
+    <press button="up" /> <wait>0.1</wait> <release button="up" />
+    <remember name="dx"><subtract><value>moonkey.x</value><value>hero.x</value></subtract></remember> <remember name="dy"><subtract><value>moonkey.y</value><value>hero.y</value></subtract></remember>
+    <enter scene="suntower" />
+    <set variable="hero.x">315</set> <set variable="hero.y">300</set>
+    <press button="up" /> <wait>1</wait> <release button="up" />
+    <expect object="moonkey" variable="x"><atleast><subtract><value><add><value>hero.x</value><value>dx</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="moonkey" variable="x"><atmost><add><value><add><value>hero.x</value><value>dx</value></add></value><value>0.01</value></add></atmost></expect> <expect object="moonkey" variable="y"><atleast><subtract><value><add><value>hero.y</value><value>dy</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="moonkey" variable="y"><atmost><add><value><add><value>hero.y</value><value>dy</value></add></value><value>0.01</value></add></atmost></expect>
+    <expect object="sundoor"><shown /></expect>
+  </test>
+
+  <test name="opens" from="alone">
+    <says>its own, carried to it, opens it</says>
+    <enter scene="meadow" />
+    <set variable="hero.x"><add><value>sunkey.x</value><value>3</value></add></set> <set variable="hero.y"><add><value>sunkey.y</value><value>20</value></add></set>
+    <press button="up" /> <wait>0.1</wait> <release button="up" />
+    <remember name="dx"><subtract><value>sunkey.x</value><value>hero.x</value></subtract></remember> <remember name="dy"><subtract><value>sunkey.y</value><value>hero.y</value></subtract></remember>
+    <enter scene="suntower" />
+    <set variable="hero.x">315</set> <set variable="hero.y">300</set>
+    <press button="up" /> <wait>0.67</wait> <release button="up" />
+    <expect object="sundoor"><hidden /></expect>
+    <expect object="hero" variable="y"><below><add><value>sundoor.y</value><value>sundoor.height</value></add></below></expect>
+  </test>
+
+  <!-- the rooms -->
+
+  <test name="hall" from="alone">
+    <says>through the arch is the hall</says>
+    <die object="sundoor" />
+    <set variable="hero.x">315</set> <set variable="hero.y">260</set>
+    <press button="up" /> <wait>0.75</wait> <release button="up" />
+    <expect scene="hall" />
+    <expect object="hero" variable="y"><above>380</above></expect>
+    <expect object="moonkey"><hidden /></expect>
+  </test>
+
+  <test name="hallout" from="hall">
+    <says>and out at its bottom the room again</says>
+    <press button="down" /> <wait>0.67</wait> <release button="down" />
+    <expect scene="suntower" />
+    <expect object="hero" variable="y"><above>200</above></expect>
+    <expect object="hero" variable="y"><below>300</below></expect>
+  </test>
+
+  <test name="east" from="playing">
+    <says>east of the sun tower is the meadow, and the room left waits as it was</says>
+    <expect object="lump"><hidden /></expect>
+    <remember name="was" object="lump" />
+    <set variable="hero.x">560</set> <set variable="hero.y">300</set>
+    <press button="right" /> <wait>0.67</wait> <release button="right" />
+    <expect scene="meadow" />
+    <expect object="hero" variable="x"><below>100</below></expect>
+    <expect object="lump"><shown /></expect>
+    <expect object="sword"><hidden /></expect>
+    <expect object="lump" variable="x"><equal>was.x</equal></expect>
+    <expect object="lump" variable="y"><equal>was.y</equal></expect>
+  </test>
+
+  <test name="west" from="east">
+    <says>a troll left behind stays where it was</says>
+    <set variable="lump.x"><add><value>hero.x</value><value>120</value></add></set> <set variable="lump.y">hero.y</set>
+    <expect object="lump" sprite="awake"><within>0.1</within></expect>
+    <press button="left" /> <wait>0.6</wait> <release button="left" />
+    <expect scene="suntower" />
+    <expect object="hero" variable="x"><above>500</above></expect>
+    <remember name="was" object="lump" />
+    <wait>1</wait>
+    <expect object="lump" variable="x"><equal>was.x</equal></expect>
+    <expect object="lump" variable="y"><equal>was.y</equal></expect>
+  </test>
+
+  <test name="wall" from="alone">
+    <says>east of the meadow is the moon tower, and east of that a wall</says>
+    <enter scene="meadow" />
+    <set variable="hero.x">560</set> <set variable="hero.y">400</set>
+    <press button="right" /> <wait>0.67</wait> <release button="right" />
+    <expect scene="moontower" />
+    <press button="right" /> <wait>4.2</wait> <release button="right" />
+    <expect scene="moontower" />
+  </test>
+
+  <test name="marsh" from="alone">
+    <says>south of the meadow is the marsh, with the moon key</says>
+    <enter scene="meadow" />
+    <set variable="hero.x">315</set> <set variable="hero.y">420</set>
+    <press button="down" /> <wait>0.67</wait> <release button="down" />
+    <expect scene="marsh" />
+    <expect object="hero" variable="y"><below>200</below></expect>
+    <expect object="moonkey"><shown /></expect>
+    <press button="up" /> <wait>1</wait> <release button="up" />
+    <expect scene="meadow" />
+    <expect object="hero" variable="y"><above>300</above></expect>
+  </test>
+
+  <test name="ford" from="alone">
+    <says>east of the marsh is the ford, and north of that the moon tower</says>
+    <enter scene="marsh" />
+    <set variable="hero.x">560</set> <set variable="hero.y">300</set>
+    <press button="right" /> <wait>0.67</wait> <release button="right" />
+    <expect scene="ford" />
+    <set variable="hero.x">315</set> <set variable="hero.y">60</set>
+    <press button="up" /> <wait>0.5</wait> <release button="up" />
+    <expect scene="moontower" />
+    <expect object="hero" variable="y"><above>360</above></expect>
+    <press button="down" /> <wait>0.67</wait> <release button="down" />
+    <expect scene="ford" />
+  </test>
+
+  <!-- the trolls -->
+
+  <test name="sleeps" from="playing">
+    <says>a troll sleeps while the hero is far off</says>
+    <enter scene="meadow" />
+    <set variable="hero.x">100</set> <set variable="hero.y">300</set>
+    <set variable="lump.x">400</set> <set variable="lump.y">300</set>
+    <wait>1</wait>
+    <expect object="lump" sprite="asleep" />
+    <expect object="lump" variable="x"><equal>400</equal></expect>
+  </test>
+
+  <test name="wakes" from="sleeps">
+    <says>wakes once when the hero comes near, and is after the hero</says>
+    <set variable="hero.x">260</set> <set variable="hero.y">300</set>
+    <expect object="lump" sprite="awake"><within>0.1</within></expect>
+    <expect object="lump" variable="awake"><equal>1</equal></expect>
+    <wait>0.5</wait>
+    <expect object="lump" variable="x"><below>400</below></expect>
+    <expect object="lump" variable="awake"><equal>1</equal></expect>
+    <expect object="gruff" sprite="asleep" />
+  </test>
+
+  <test name="lost" from="playing">
+    <says>one that catches the hero is the end</says>
+    <enter scene="meadow" />
+    <set variable="hero.x">300</set> <set variable="hero.y">200</set>
+    <set variable="lump.x">350</set> <set variable="lump.y">200</set>
+    <expect state="over"><within>2</within></expect>
+    <expect object="over.message" sprite="lost" />
+  </test>
+
+  <test name="newgame" from="lost">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="lump" sprite="asleep" />
+    <expect object="lump" variable="awake"><equal>0</equal></expect>
+    <expect scene="suntower" />
+  </test>
+
+  <test name="sword" from="playing">
+    <says>the sword lying in its way fells it</says>
+    <die object="magpie" />
+    <set variable="hero.x">80</set> <set variable="hero.y">380</set>
+    <set variable="sword.x">100</set> <set variable="sword.y">385</set>
+    <press button="d" /> <wait>0.15</wait> <release button="d" />
+    <enter scene="meadow" />
+    <set variable="hero.x">300</set> <set variable="hero.y">200</set>
+    <wait>0.02</wait>
+    <tap button="space" />
+    <set variable="sword.x">330</set> <set variable="sword.y">215</set>
+    <set variable="lump.x">380</set> <set variable="lump.y">200</set>
+    <expect object="lump"><hidden /><within>2</within></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="moss" from="playing">
+    <says>in the reeds Moss does not hear the hero, and out of them it does</says>
+    <enter scene="ford" />
+    <set variable="hero.x">300</set> <set variable="hero.y">330</set>
+    <wait>0.17</wait>
+    <expect object="moss" sprite="asleep" />
+    <set variable="hero.x">150</set> <set variable="hero.y">240</set>
+    <expect object="moss" sprite="awake"><within>0.1</within></expect>
+  </test>
+
+  <!-- the magpie -->
+
+  <test name="magpie" from="playing">
+    <says>it makes off with what the hero carries, and turns back at the hero</says>
+    <die object="lump" /> <die object="gruff" /> <die object="moss" />
+    <enter scene="meadow" />
+    <set variable="hero.x">300</set> <set variable="hero.y">300</set>
+    <set variable="hero.x"><add><value>sunkey.x</value><value>3</value></add></set> <set variable="hero.y"><add><value>sunkey.y</value><value>20</value></add></set>
+    <press button="up" /> <wait>0.1</wait> <release button="up" />
+    <remember name="dx"><subtract><value>sunkey.x</value><value>hero.x</value></subtract></remember> <remember name="dy"><subtract><value>sunkey.y</value><value>hero.y</value></subtract></remember>
+    <set variable="magpie.x"><subtract><value>sunkey.x</value><value>30</value></subtract></set> <set variable="magpie.y">sunkey.y</set> <set variable="magpie.velocity.x">110</set> <set variable="magpie.velocity.y">0</set>
+    <expect object="magpie" variable="velocity.x"><below>0</below><within>0.5</within></expect>
+    <remember name="was" object="sunkey" />
+    <wait>0.33</wait>
+    <expect object="sunkey" variable="x"><below><subtract><value>was.x</value><value>20</value></subtract></below></expect>
+    <expect object="magpie" distance="sunkey"><above>60</above><within>6</within></expect>
+  </test>
+
+  <test name="won" from="alone">
+    <says>the star key home in the sun tower's hall wins</says>
+    <die object="sundoor" /> <die object="moondoor" />
+    <enter scene="crypt" />
+    <set variable="hero.x">315</set> <set variable="hero.y">400</set>
+    <set variable="starkey.x">292</set> <set variable="starkey.y">400</set>
+    <press button="left" /> <wait>0.05</wait> <release button="left" />
+    <remember name="dx"><subtract><value>starkey.x</value><value>hero.x</value></subtract></remember> <remember name="dy"><subtract><value>starkey.y</value><value>hero.y</value></subtract></remember>
+    <press button="down" /> <wait>0.67</wait> <release button="down" />
+    <expect scene="moontower" />
+    <expect object="starkey" variable="x"><atleast><subtract><value><add><value>hero.x</value><value>dx</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="starkey" variable="x"><atmost><add><value><add><value>hero.x</value><value>dx</value></add></value><value>0.01</value></add></atmost></expect> <expect object="starkey" variable="y"><atleast><subtract><value><add><value>hero.y</value><value>dy</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="starkey" variable="y"><atmost><add><value><add><value>hero.y</value><value>dy</value></add></value><value>0.01</value></add></atmost></expect>
+    <press button="left" /> <wait>2</wait> <release button="left" />
+    <expect scene="meadow" />
+    <press button="left" /> <wait>3.67</wait> <release button="left" />
+    <expect scene="suntower" />
+    <expect object="starkey" variable="x"><atleast><subtract><value><add><value>hero.x</value><value>dx</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="starkey" variable="x"><atmost><add><value><add><value>hero.x</value><value>dx</value></add></value><value>0.01</value></add></atmost></expect> <expect object="starkey" variable="y"><atleast><subtract><value><add><value>hero.y</value><value>dy</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="starkey" variable="y"><atmost><add><value><add><value>hero.y</value><value>dy</value></add></value><value>0.01</value></add></atmost></expect>
+    <set variable="hero.x">318</set> <set variable="hero.y">230</set>
+    <press button="up" />
+    <expect state="over"><within>1</within></expect>
+    <release button="up" />
+    <expect object="over.message" sprite="won" />
+    <expect object="hero"><shown /></expect>
+  </test>
+
+  <test name="anew" from="won">
+    <says>and a new game has it back in the crypt</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect scene="suntower" />
+    <enter scene="crypt" />
+    <expect object="starkey" variable="x"><equal>300</equal></expect> <expect object="starkey" variable="y"><equal>120</equal></expect>
+    <expect object="sword"><hidden /></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still, and lets it go on</says>
+    <enter scene="meadow" />
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <expect object="hero"><shown /></expect>
+    <expect object="sunkey"><shown /></expect>
+    <expect object="sword"><hidden /></expect>
+    <remember name="then" object="magpie" />
+    <wait>0.5</wait>
+    <expect object="magpie" variable="x"><equal>then.x</equal></expect>
+    <expect object="magpie" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+    <wait>0.02</wait>
+    <expect object="magpie" variable="x"><unequal>then.x</unequal></expect>
+  </test>
+
+</tests>

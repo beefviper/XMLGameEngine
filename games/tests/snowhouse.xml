@@ -1,0 +1,253 @@
+<!-- snowhouse.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Snow House should do.
+
+  The rows of ice are 90 apart, and a jump from one to the next takes 0.35 seconds.
+-->
+<tests game="snowhouse" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: Pim on the shore, four rows of three white floes, no house yet</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect scene="night1" />
+    <expect object="night1.row1.1.1" sprite="white" /> <expect object="night1.row1.2.1" sprite="white" /> <expect object="night1.row1.3.1" sprite="white" />
+    <expect object="night1.row2.1.1" sprite="white" /> <expect object="night1.row2.2.1" sprite="white" /> <expect object="night1.row2.3.1" sprite="white" />
+    <expect object="night1.row3.1.1" sprite="white" /> <expect object="night1.row3.2.1" sprite="white" /> <expect object="night1.row3.3.1" sprite="white" />
+    <expect object="night1.row4.1.1" sprite="white" /> <expect object="night1.row4.2.1" sprite="white" /> <expect object="night1.row4.3.1" sprite="white" />
+    <expect class="floe" total="count"><equal>12</equal></expect>
+    <expect class="block" total="count"><equal>0</equal></expect>
+    <expect object="night1.door"><hidden /></expect>
+    <expect object="thermometer" variable="degrees"><equal>45</equal></expect>
+    <expect object="pim" variable="lives"><equal>4</equal></expect>
+    <expect object="pim" variable="y"><atmost><subtract><value>125</value><value>pim.height</value></subtract></atmost></expect>
+  </test>
+
+  <test name="calm" from="playing">
+    <says>the ice, the gulls and the fish held still</says>
+    <set group="night1.row1" variable="velocity.x">0</set>
+    <set group="night1.row2" variable="velocity.x">0</set>
+    <set group="night1.row3" variable="velocity.x">0</set>
+    <set group="night1.row4" variable="velocity.x">0</set>
+    <set variable="gull1.velocity.x">0</set>
+    <set variable="gull2.velocity.x">0</set>
+    <set variable="fish.velocity.x">0</set>
+  </test>
+
+  <!-- jumping -->
+
+  <test name="lands" from="calm">
+    <says>a jump down takes its time, and the row it lands on turns blue and builds a block</says>
+    <set variable="night1.row1.1.1.x"><subtract><value>pim.x</value><value>40</value></subtract></set>
+    <remember name="was" object="pim" />
+    <tap button="s" />
+    <wait>0.17</wait>
+    <expect object="pim" variable="y"><above>was.y</above></expect> <expect object="pim" variable="y"><below><add><value>was.y</value><value>90</value></add></below></expect>
+    <expect object="night1.row1.1.1" sprite="white" /> <expect object="night1.row1.2.1" sprite="white" /> <expect object="night1.row1.3.1" sprite="white" />
+    <wait>0.23</wait>
+    <expect object="pim" variable="y"><atleast><subtract><value><add><value>was.y</value><value>90</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="pim" variable="y"><atmost><add><value><add><value>was.y</value><value>90</value></add></value><value>0.01</value></add></atmost></expect>
+    <expect object="pim" variable="lives"><equal>4</equal></expect>
+    <expect object="night1.row1.1.1" sprite="blue" /> <expect object="night1.row1.2.1" sprite="blue" /> <expect object="night1.row1.3.1" sprite="blue" />
+    <expect object="night1.row2.1.1" sprite="white" /> <expect object="night1.row2.2.1" sprite="white" /> <expect object="night1.row2.3.1" sprite="white" />
+    <expect object="pim" variable="score"><equal>10</equal></expect>
+    <expect class="block" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="once" from="lands">
+    <says>standing on it or landing on it again earns nothing more</says>
+    <wait>1</wait>
+    <expect object="pim" variable="score"><equal>10</equal></expect>
+    <tap button="w" /> <wait>0.4</wait>
+    <tap button="s" /> <wait>0.4</wait>
+    <expect object="pim" variable="score"><equal>10</equal></expect>
+    <expect class="block" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="up" from="calm">
+    <says>up from the shore goes nowhere</says>
+    <remember name="was" object="pim" />
+    <tap button="w" /> <wait>0.4</wait>
+    <expect object="pim" variable="y"><equal>was.y</equal></expect>
+    <expect object="pim" variable="lives"><equal>4</equal></expect>
+  </test>
+
+  <test name="water" from="calm">
+    <says>a jump into the water costs a life, and Pim is home again and warm</says>
+    <remember name="home" object="pim" />
+    <set variable="pim.x">200</set>
+    <wait>1.5</wait>
+    <expect object="thermometer" variable="degrees"><below>45</below></expect>
+    <tap button="s" />
+    <expect object="pim"><hidden /><within>0.5</within></expect>
+    <expect object="pim" variable="lives"><equal>4</equal></expect>
+    <expect object="pim"><shown /><within>1.5</within></expect>
+    <expect object="pim" variable="lives"><equal>3</equal></expect>
+    <expect object="thermometer" variable="degrees"><equal>45</equal></expect>
+    <expect object="pim" variable="x"><equal>home.x</equal></expect>
+    <expect object="pim" variable="y"><equal>home.y</equal></expect>
+  </test>
+
+  <test name="midair" from="lands">
+    <says>nothing is touched in mid-air</says>
+    <set variable="night1.row2.1.1.x"><subtract><value>pim.x</value><value>40</value></subtract></set>
+    <set variable="gull1.x"><add><value>pim.x</value><value>30</value></add></set>
+    <remember name="was" object="pim" />
+    <tap button="s" />
+    <wait>0.3</wait>
+    <expect object="pim" variable="x"><equal>was.x</equal></expect>
+    <expect object="pim" variable="lives"><equal>4</equal></expect>
+  </test>
+
+  <test name="rides" from="playing">
+    <says>Pim rides a floe</says>
+    <set variable="night1.row1.1.1.x"><subtract><value>pim.x</value><value>40</value></subtract></set>
+    <tap button="s" /> <wait>0.4</wait>
+    <expect object="pim" variable="lives"><equal>4</equal></expect>
+    <remember name="was" object="pim" />
+    <remember name="on"><subtract><value>pim.x</value><value>night1.row1.1.1.x</value></subtract></remember>
+    <wait>0.5</wait>
+    <expect object="pim" variable="x"><atleast><subtract><value><add><value>night1.row1.1.1.x</value><value>on</value></add></value><value>0.01</value></subtract></atleast></expect> <expect object="pim" variable="x"><atmost><add><value><add><value>night1.row1.1.1.x</value><value>on</value></add></value><value>0.01</value></add></atmost></expect>
+    <expect object="pim" variable="x"><atleast><subtract><value><add><value>was.x</value><value>36</value></add></value><value>1</value></subtract></atleast></expect> <expect object="pim" variable="x"><atmost><add><value><add><value>was.x</value><value>36</value></add></value><value>1</value></add></atmost></expect>
+  </test>
+
+  <test name="gull" from="rides">
+    <says>and a gull that meets Pim takes Pim along</says>
+    <set variable="gull1.x"><subtract><value>pim.x</value><value>30</value></subtract></set> <set variable="gull1.y"><add><value>pim.y</value><value>10</value></add></set>
+    <remember name="was" object="pim" />
+    <wait>0.1</wait>
+    <expect object="pim" variable="x"><above><add><value>was.x</value><value>8.2</value></add></above></expect>
+  </test>
+
+  <test name="allblue" from="calm">
+    <says>once all four rows are blue they turn white, but for the one Pim stands on</says>
+    <set variable="night1.row1.1.1.x"><subtract><value>pim.x</value><value>40</value></subtract></set>
+    <set variable="night1.row2.1.1.x"><subtract><value>pim.x</value><value>40</value></subtract></set>
+    <set variable="night1.row3.1.1.x"><subtract><value>pim.x</value><value>40</value></subtract></set>
+    <set variable="night1.row4.1.1.x"><subtract><value>pim.x</value><value>40</value></subtract></set>
+    <tap button="s" /> <wait>0.4</wait>
+    <tap button="s" /> <wait>0.4</wait>
+    <tap button="s" /> <wait>0.4</wait>
+    <expect object="night1.row3.1.1" sprite="blue" /> <expect object="night1.row3.2.1" sprite="blue" /> <expect object="night1.row3.3.1" sprite="blue" />
+    <expect object="pim" variable="lives"><equal>4</equal></expect>
+    <tap button="s" /> <wait>0.4</wait>
+    <wait>0.02</wait>
+    <expect object="pim" variable="score"><equal>50</equal></expect>
+    <expect class="block" total="count"><equal>5</equal></expect>
+    <expect object="night1.row1.1.1" sprite="white" /> <expect object="night1.row1.2.1" sprite="white" /> <expect object="night1.row1.3.1" sprite="white" />
+    <expect object="night1.row2.1.1" sprite="white" /> <expect object="night1.row2.2.1" sprite="white" /> <expect object="night1.row2.3.1" sprite="white" />
+    <expect object="night1.row3.1.1" sprite="white" /> <expect object="night1.row3.2.1" sprite="white" /> <expect object="night1.row3.3.1" sprite="white" />
+    <expect object="night1.row4.1.1" sprite="blue" /> <expect object="night1.row4.2.1" sprite="blue" /> <expect object="night1.row4.3.1" sprite="blue" />
+    <expect object="pim" variable="blue"><equal>1</equal></expect>
+  </test>
+
+  <!-- the cold -->
+
+  <test name="cold" from="calm">
+    <says>it is a degree colder every second</says>
+    <wait>3.02</wait>
+    <expect object="thermometer" variable="degrees"><equal>42</equal></expect>
+  </test>
+
+  <test name="freezes" from="cold">
+    <says>and at nought Pim freezes, and starts again on the shore, warm</says>
+    <set variable="pim.x">300</set>
+    <set variable="thermometer.degrees">1</set>
+    <expect object="pim"><hidden /><within>1.1</within></expect>
+    <expect object="pim" variable="lives"><equal>4</equal></expect>
+    <expect object="pim"><shown /><within>1.7</within></expect>
+    <expect object="pim" variable="lives"><equal>3</equal></expect>
+    <expect object="thermometer" variable="degrees"><atleast>44</atleast></expect>
+    <expect object="pim" variable="x"><equal>110</equal></expect>
+  </test>
+
+  <!-- the house -->
+
+  <test name="door" from="calm">
+    <says>a finished house opens its door; in at it is a bonus for the warmth left, and the next night</says>
+    <set variable="pim.blocks">15</set>
+    <expect object="night1.door"><shown /><within>0.1</within></expect>
+    <remember name="warm">thermometer.degrees</remember>
+    <press button="d" />
+    <expect object="pim" variable="nights"><equal>1</equal><within>6.7</within></expect>
+    <release button="d" />
+    <expect object="pim" variable="score"><atleast><multiply><value>10</value><value><subtract><value>warm</value><value>7</value></subtract></value></multiply></atleast></expect>
+    <expect object="pim" variable="blocks"><equal>0</equal></expect>
+    <expect scene="night2" />
+    <expect object="pim" variable="x"><atleast>97</atleast></expect> <expect object="pim" variable="x"><atmost>123</atmost></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="faster" from="door">
+    <says>the ice of the second night drifts faster</says>
+    <expect object="night2.row1.1.1" variable="velocity.x"><equal>100.8</equal></expect>
+  </test>
+
+  <test name="won" from="door">
+    <says>the third night home wins</says>
+    <set variable="pim.nights">2</set>
+    <set variable="pim.blocks">15</set>
+    <press button="d" />
+    <expect state="over"><within>6.7</within></expect>
+    <release button="d" />
+    <expect object="over.message" sprite="won" />
+  </test>
+
+  <test name="fish" from="calm">
+    <says>the fish is 200, and back a while later</says>
+    <set variable="fish.velocity.x">-60</set>
+    <set variable="night1.row3.1.1.x"><subtract><value>fish.x</value><value>40</value></subtract></set>
+    <remember name="home" object="pim" />
+    <set variable="pim.x">fish.x</set> <set variable="pim.y"><subtract><value>night1.row3.1.1.y</value><value>2</value></subtract></set>
+    <expect object="pim" variable="score"><atleast>200</atleast><within>0.1</within></expect>
+    <expect object="fish"><hidden /></expect>
+    <set variable="pim.x">home.x</set> <set variable="pim.y">home.y</set>
+    <expect object="fish"><shown /><within>12.1</within></expect>
+  </test>
+
+  <test name="lost" from="lands">
+    <says>no lives left is the end</says>
+    <set variable="pim.lives">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message" sprite="lost" />
+    <expect object="over.again"><shown /></expect>
+    <expect object="score"><shown /></expect>
+    <expect object="night1.row4.3.1"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="lost">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="night1.row1.1.1" sprite="white" /> <expect object="night1.row1.2.1" sprite="white" /> <expect object="night1.row1.3.1" sprite="white" />
+    <expect class="block" total="count"><equal>0</equal></expect>
+    <expect object="pim" variable="lives"><equal>4</equal></expect>
+    <expect object="thermometer" variable="degrees"><equal>45</equal></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still, and lets it go on</says>
+    <expect object="pim"><shown /></expect>
+    <expect object="snow"><shown /></expect>
+    <expect object="night1.door"><hidden /></expect>
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <expect object="night1.row1.1.1"><shown /></expect>
+    <remember name="then" object="night1.row1.1.1" />
+    <wait>0.5</wait>
+    <expect object="night1.row1.1.1" variable="x"><equal>then.x</equal></expect>
+    <expect object="night1.row1.1.1" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

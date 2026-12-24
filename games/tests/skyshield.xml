@@ -1,0 +1,188 @@
+<!-- skyshield.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Sky Shield should do.
+-->
+<tests game="skyshield" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts the first shower: four meteors, six hamlets</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect scene="wave1" />
+    <expect class="hamlet" total="count"><equal>6</equal></expect>
+    <expect class="meteor" total="count"><equal>4</equal></expect>
+  </test>
+
+  <!-- the meteors -->
+
+  <test name="falls" from="playing">
+    <says>each comes down out of the sky at the shower's speed</says>
+    <wait>0.5</wait>
+    <expect object="salvo.1" variable="y"><below>24</below></expect> <expect object="salvo.1" variable="velocity.y"><above>0</above></expect> <expect object="salvo.1" variable="speed"><atleast>47.9</atleast></expect> <expect object="salvo.1" variable="speed"><atmost>48.1</atmost></expect>
+    <expect object="salvo.2" variable="y"><below>24</below></expect> <expect object="salvo.2" variable="velocity.y"><above>0</above></expect> <expect object="salvo.2" variable="speed"><atleast>47.9</atleast></expect> <expect object="salvo.2" variable="speed"><atmost>48.1</atmost></expect>
+    <expect object="salvo.3" variable="y"><below>24</below></expect> <expect object="salvo.3" variable="velocity.y"><above>0</above></expect> <expect object="salvo.3" variable="speed"><atleast>47.9</atleast></expect> <expect object="salvo.3" variable="speed"><atmost>48.1</atmost></expect>
+    <expect object="salvo.4" variable="y"><below>24</below></expect> <expect object="salvo.4" variable="velocity.y"><above>0</above></expect> <expect object="salvo.4" variable="speed"><atleast>47.9</atleast></expect> <expect object="salvo.4" variable="speed"><atmost>48.1</atmost></expect>
+  </test>
+
+  <test name="points" from="playing">
+    <says>a streak that points the way it flies</says>
+    <expect object="salvo.1" variable="heading"><equal>180</equal></expect>
+    <set variable="salvo.1.x"><subtract><value><add><value>hamlets.1.1.x</value><value><divide><value>hamlets.1.1.width</value><value>2</value></divide></value></add></value><value>200</value></subtract></set> <set variable="salvo.1.y">100</set>
+    <wait>0.33</wait>
+    <expect object="salvo.1" variable="velocity.x"><above>0</above></expect>
+    <expect object="salvo.1" variable="heading"><below>180</below></expect>
+    <expect object="salvo.1" variable="heading"><above>90</above></expect>
+  </test>
+
+  <test name="nosky" from="playing">
+    <says>the meteors far up out of the way</says>
+    <set group="meteors" variable="x">300</set>
+    <set group="meteors" variable="y">-9000</set>
+    <set group="meteors" variable="velocity.x">0</set>
+    <set group="meteors" variable="velocity.y">0</set>
+  </test>
+
+  <test name="strikes" from="nosky">
+    <says>one that reaches a hamlet is the end of it, and no score</says>
+    <set variable="salvo.1.x"><add><value>hamlets.1.1.x</value><value><divide><value>hamlets.1.1.width</value><value>2</value></divide></value></add></set> <set variable="salvo.1.y"><subtract><value>hamlets.1.1.y</value><value>20</value></subtract></set> <set variable="salvo.1.velocity.x">0</set> <set variable="salvo.1.velocity.y">120</set>
+    <expect object="hamlets.1.1"><hidden /><within>0.3</within></expect>
+    <expect class="hamlet" total="count"><equal>5</equal></expect>
+    <expect object="status" variable="spent"><equal>1</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="turns" from="nosky">
+    <says>when its hamlet is gone it turns for another</says>
+    <set variable="salvo.2.x"><subtract><value><add><value>hamlets.1.1.x</value><value><divide><value>hamlets.1.1.width</value><value>2</value></divide></value></add></value><value>2</value></subtract></set> <set variable="salvo.2.y">100</set> <set variable="salvo.2.velocity.x">0</set> <set variable="salvo.2.velocity.y">48</set>
+    <wait>0.33</wait>
+    <expect object="salvo.2" variable="velocity.x"><atleast>-3</atleast></expect> <expect object="salvo.2" variable="velocity.x"><atmost>3</atmost></expect>
+    <die object="hamlets.1.1" />
+    <wait>0.33</wait>
+    <expect object="salvo.2" variable="velocity.x"><above>0.1</above></expect>
+  </test>
+
+  <test name="lost" from="nosky">
+    <says>every hamlet gone is the end</says>
+    <die object="hamlets" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message" sprite="lost" />
+  </test>
+
+  <test name="newgame" from="lost">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect class="hamlet" total="count"><equal>6</equal></expect>
+    <expect scene="wave1" />
+  </test>
+
+  <!-- the flares -->
+
+  <test name="sight" from="nosky">
+    <says>the sight goes where it is steered</says>
+    <press button="a" /> <wait>0.33</wait> <release button="a" />
+    <expect object="sight" variable="x"><below>240</below></expect>
+    <wait>0.1</wait>
+  </test>
+
+  <test name="flares" from="sight">
+    <says>a flare flies to it, trailing a line back to the tower</says>
+    <expect object="trail1"><hidden /></expect>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="flare.1" variable="velocity.x"><below>0</below></expect>
+    <expect object="flare.1" variable="velocity.y"><below>0</below></expect>
+    <expect object="flare.1" variable="speed"><atleast>419.9</atleast></expect> <expect object="flare.1" variable="speed"><atmost>420.1</atmost></expect>
+    <wait>0.05</wait>
+    <expect object="trail1"><shown /></expect>
+    <expect object="trail1" variable="y"><atmost><add><value><add><value>flare.1.y</value><value><divide><value>flare.1.height</value><value>2</value></divide></value></add></value><value>1</value></add></atmost></expect>
+    <expect object="trail1" variable="y"><atleast><subtract><value><subtract><value><add><value>tower.y</value><value><divide><value>tower.height</value><value>2</value></divide></value></add></value><value>trail1.height</value></subtract></value><value>1</value></subtract></atleast></expect>
+  </test>
+
+  <test name="shields" from="flares">
+    <says>and opens into a shield there for three quarters of a second</says>
+    <expect object="flare.1"><hidden /><within>1</within></expect>
+    <expect object="shield.1"><shown /><within>0.11</within></expect>
+    <expect object="trail1"><hidden /><within>0.05</within></expect>
+    <expect object="shield.1" variable="x"><atleast><subtract><value><subtract><value><add><value>sight.x</value><value><divide><value>sight.width</value><value>2</value></divide></value></add></value><value><divide><value>shield.1.width</value><value>2</value></divide></value></subtract></value><value>12</value></subtract></atleast></expect> <expect object="shield.1" variable="x"><atmost><add><value><subtract><value><add><value>sight.x</value><value><divide><value>sight.width</value><value>2</value></divide></value></add></value><value><divide><value>shield.1.width</value><value>2</value></divide></value></subtract></value><value>12</value></add></atmost></expect>
+    <expect object="shield.1" variable="y"><atleast><subtract><value><subtract><value><add><value>sight.y</value><value><divide><value>sight.height</value><value>2</value></divide></value></add></value><value><divide><value>shield.1.height</value><value>2</value></divide></value></subtract></value><value>12</value></subtract></atleast></expect> <expect object="shield.1" variable="y"><atmost><add><value><subtract><value><add><value>sight.y</value><value><divide><value>sight.height</value><value>2</value></divide></value></add></value><value><divide><value>shield.1.height</value><value>2</value></divide></value></subtract></value><value>12</value></add></atmost></expect>
+    <expect object="shield.1"><shown /><for>0.6</for></expect>
+    <expect object="shield.1"><hidden /><within>0.3</within></expect>
+  </test>
+
+  <test name="stops" from="nosky">
+    <says>a meteor that flies into it is 25, and starts again above the sky</says>
+    <tap button="space" />
+    <expect object="shield.1"><shown /><within>1</within></expect>
+    <set variable="salvo.1.x"><subtract><value><add><value>shield.1.x</value><value><divide><value>shield.1.width</value><value>2</value></divide></value></add></value><value>2</value></subtract></set> <set variable="salvo.1.y"><subtract><value>shield.1.y</value><value>30</value></subtract></set> <set variable="salvo.1.velocity.x">0</set> <set variable="salvo.1.velocity.y">120</set>
+    <expect object="status" variable="score"><equal>25</equal><within>0.4</within></expect>
+    <expect object="status" variable="spent"><equal>1</equal></expect>
+    <expect object="salvo.1" variable="y"><below>0</below></expect>
+  </test>
+
+  <!-- the showers -->
+
+  <test name="second" from="nosky">
+    <says>a shower is over when enough are done with, and the next has more</says>
+    <set variable="status.spent">12</set>
+    <expect scene="wave2"><within>0.1</within></expect>
+    <expect object="status" variable="spent"><equal>0</equal></expect>
+    <expect object="status" variable="wave"><equal>2</equal></expect>
+    <expect class="meteor" total="count"><equal>6</equal></expect>
+  </test>
+
+  <test name="third" from="second">
+    <says>and the third the most</says>
+    <set group="meteors" variable="x">300</set>
+    <set group="meteors" variable="y">-9000</set>
+    <set group="meteors" variable="velocity.x">0</set>
+    <set group="meteors" variable="velocity.y">0</set>
+    <set variable="status.spent">18</set>
+    <expect scene="wave3"><within>0.1</within></expect>
+    <expect class="meteor" total="count"><equal>8</equal></expect>
+  </test>
+
+  <test name="won" from="third">
+    <says>the third over wins</says>
+    <set group="meteors" variable="x">300</set>
+    <set group="meteors" variable="y">-9000</set>
+    <set group="meteors" variable="velocity.x">0</set>
+    <set group="meteors" variable="velocity.y">0</set>
+    <set variable="status.spent">24</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message" sprite="won" />
+    <expect object="tower"><shown /></expect>
+  </test>
+
+  <test name="looks" from="playing">
+    <says>each falls at its own speed, in its own color</says>
+    <enter scene="wave1" /> <expect object="salvo.1" variable="velocity.y"><equal>48</equal></expect> <expect object="salvo.1"><color>orange</color></expect>
+    <enter scene="wave2" /> <expect object="salvo.1" variable="velocity.y"><equal>66</equal></expect> <expect object="salvo.1"><color>yellow</color></expect>
+    <enter scene="wave3" /> <expect object="salvo.1" variable="velocity.y"><equal>84</equal></expect> <expect object="salvo.1"><color>white</color></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still, and lets it go on</says>
+    <expect object="sight"><shown /></expect>
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <expect object="salvo.1"><shown /></expect>
+    <remember name="then" object="salvo.1" />
+    <wait>0.5</wait>
+    <expect object="salvo.1" variable="x"><equal>then.x</equal></expect>
+    <expect object="salvo.1" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>
