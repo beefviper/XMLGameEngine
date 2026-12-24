@@ -122,6 +122,7 @@ void nearestFirst(std::vector&lt;Piece*&gt;&amp; pieces, Side side)
     <xsl:variable name="map" select="ancestor::map" />
     <xsl:variable name="others" select="$maps[*/@class = current()/@class]" />
     <xsl:choose>
+      <xsl:when test="not(@who or *) and $others"><xsl:if test="not(contains(@into, '.'))">into a number of its own</xsl:if></xsl:when>
       <xsl:when test="not(@who = 'self') or not($map) or count(*) != 1">by a thing that stands in no cell</xsl:when>
       <xsl:when test="not($others)">of a class that is on no map</xsl:when>
       <xsl:when test="$others[normalize-space(tile) != normalize-space($map/tile) or normalize-space(position) != normalize-space($map/position)]">over a map laid in another place</xsl:when>
@@ -131,7 +132,13 @@ void nearestFirst(std::vector&lt;Piece*&gt;&amp; pieces, Side side)
   <xsl:template match="count[@into]" mode="statement">
     <xsl:param name="thing" />
     <xsl:variable name="count" select="." />
-    <xsl:value-of select="$thing" /><xsl:call-template name="whose-part"><xsl:with-param name="part" select="@into" /></xsl:call-template><xsl:text> = </xsl:text>
+    <xsl:choose>
+      <xsl:when test="contains(@into, '.')"><xsl:call-template name="number-of-an-object"><xsl:with-param name="name" select="@into" /></xsl:call-template></xsl:when>
+      <xsl:otherwise><xsl:value-of select="$thing" /><xsl:call-template name="whose-part"><xsl:with-param name="part" select="@into" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text> = </xsl:text>
+    <xsl:variable name="cast"><xsl:if test="contains(@into, '.')"><xsl:call-template name="count-named"><xsl:with-param name="name" select="@into" /></xsl:call-template>-</xsl:if></xsl:variable>
+    <xsl:if test="$cast = '-'">static_cast&lt;float&gt;(</xsl:if>
     <xsl:for-each select="$maps/*[@class = current()/@class]">
       <xsl:if test="position() &gt; 1"> + </xsl:if>
       <xsl:variable name="own"><xsl:apply-templates select="." mode="one" /></xsl:variable>
@@ -140,10 +147,13 @@ void nearestFirst(std::vector&lt;Piece*&gt;&amp; pieces, Side side)
         <xsl:for-each select="$count"><xsl:call-template name="about-it"><xsl:with-param name="each" select="string($each)" /><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:for-each>
       </xsl:variable>
       <xsl:choose>
-        <xsl:when test="self::group"><xsl:text>countOf(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat(', [&amp;', $thing, '](const ')" /><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; ', $each, ') { return ', substring(concat('!', $each, '.gone &amp;&amp; '), 1, 99 * (.//despawn or .//merge)), $so, '; })')" /></xsl:when>
+        <xsl:when test="not($count/*) and self::group"><xsl:text>countOf(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>, [](const Thing&amp; each) { return !each.gone; })</xsl:text></xsl:when>
+        <xsl:when test="not($count/*)">1</xsl:when>
+        <xsl:when test="self::group"><xsl:text>countOf(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat(', [', substring(concat('&amp;', $thing), 1, 99 * boolean($count/ancestor::group)), substring('this', 1, 4 * not($count/ancestor::group)), '](const ')" /><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; ', $each, ') { return ', substring(concat('!', $each, '.gone &amp;&amp; '), 1, 99 * (.//despawn or .//merge)), $so, '; })')" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="concat('(', $so, ' ? 1 : 0)')" /></xsl:otherwise>
       </xsl:choose>
     </xsl:for-each>
+    <xsl:if test="$cast = '-'">)</xsl:if>
     <xsl:text>;</xsl:text>
   </xsl:template>
 </xsl:stylesheet>

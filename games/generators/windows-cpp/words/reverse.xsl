@@ -11,7 +11,7 @@
   <xsl:template match="reverse[not(* or @*)]" mode="knows">
     <xsl:if test="ancestor::map or not(ancestor::object or ancestor::group)">of nothing that moves freely</xsl:if>
   </xsl:template>
-  <xsl:template match="map/*[actions/action/go]//reverse[not(* or @*)]" mode="knows" priority="1" />
+  <xsl:template match="map/*[actions/action//go]//reverse[not(* or @*)]" mode="knows" priority="1" />
   <xsl:template match="map//reverse" mode="statement" priority="1">
     <xsl:param name="thing" />
     <xsl:value-of select="concat($thing, '.way = opposite(', $thing, '.way);')" />

@@ -38,8 +38,9 @@
     <xsl:choose>
       <xsl:when test="($kinds | $outer-groups)[self::group][@name = current()/@object][not(parent::map)]" />
       <xsl:when test="@object = $map-groups/@name"><xsl:if test="not(ancestor::timer or ancestor::condition)">of a map's group, as things move</xsl:if></xsl:when>
+      <xsl:when test="@object = $held-maps/@name" />
       <xsl:when test="not(@object = $objects/@name)">of what is in no screen</xsl:when>
-      <xsl:when test="@object = $maps/object/@name">of what stands in a map's cells</xsl:when>
+      <xsl:when test="@object = $maps/object[not(@char) or chain or actions/action//go]/@name">of what stands in a map's cells</xsl:when>
       <xsl:when test="@object = $bare-restarted/@name">of an object that also starts again with a bare &lt;reset /&gt;</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -72,6 +73,7 @@ bool among(const Thing&amp; thing, const Things&amp; things)
     <xsl:choose>
       <xsl:when test="@object">
         <xsl:apply-templates select="$objects[@name = current()/@object]" mode="start-one" />
+        <xsl:for-each select="$held-maps[@name = current()/@object]"><xsl:apply-templates select="." mode="start-name" /><xsl:text>();</xsl:text></xsl:for-each>
         <xsl:for-each select="$map-groups[@name = current()/@object]"><xsl:text>start</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>(); listThings();</xsl:text></xsl:for-each>
         <!-- none of what is made while the game runs was there -->
         <xsl:for-each select="$copied[@name = current()/@object]"><xsl:text>despawn</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>();</xsl:text></xsl:for-each>

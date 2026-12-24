@@ -137,7 +137,7 @@
   <!-- what its record is made on -->
   <xsl:template match="object | group" mode="base">
     <xsl:choose>
-      <xsl:when test="actions/action/go and $goers">Goer</xsl:when>
+      <xsl:when test="actions/action//go and $goers">Goer</xsl:when>
       <xsl:when test="sprite | descendant::group/sprite | descendant::member/sprite">Thing</xsl:when>
     </xsl:choose>
   </xsl:template>

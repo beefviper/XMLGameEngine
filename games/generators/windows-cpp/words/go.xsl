@@ -9,7 +9,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="map/object/actions/action/go | map/group/actions/action/go | go/@direction" mode="knows" />
+  <xsl:template match="map/object/actions/action//go | map/group/actions/action//go | go/@direction" mode="knows" />
   <!-- a turn refused stops the action there -->
   <xsl:template match="action/go[following-sibling::*]" mode="knows" priority="2">with something after it</xsl:template>
 

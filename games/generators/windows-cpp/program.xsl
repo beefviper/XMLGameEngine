@@ -49,7 +49,7 @@
     <xsl:if test="$shaped"><xsl:text>#include &lt;list&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$in-rows or $turned-pixels or $pixels and $rounds or $fields"><xsl:text>#include &lt;map&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//sine | //cosine | //deflect | //seek | $headings"><xsl:text>#include &lt;numbers&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="$touches or $boxed or $surfaces or $walkers or $leaps or $shape-holds"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$touches or $boxed or $surfaces or $walkers or $leaps or $shape-holds or $held-steppers"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$pixels"><xsl:text>#include &lt;span&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$wanders or $line-wanderers or $rough-holes"><xsl:text>#include &lt;random&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//text or $in-rows"><xsl:text>#include &lt;string&gt;&#10;</xsl:text></xsl:if>
@@ -556,6 +556,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$timed and not($screens)">&#9;&#9;runTimers(elapsed);&#10;&#10;</xsl:if>
     <xsl:if test="computer[count(. | $thinking) = count($thinking)]">&#9;&#9;think();&#10;&#10;</xsl:if>
     <xsl:apply-templates select="$goers[generate-id(ancestor::state) = generate-id(current())]" mode="steps" />
+    <xsl:call-template name="held-steps" />
     <xsl:for-each select="$shaped[.//hold-step][generate-id(ancestor::state) = generate-id(current())]"><xsl:text>&#9;&#9;move</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>(elapsed);&#10;</xsl:text></xsl:for-each>
     <xsl:if test="$goers[generate-id(ancestor::state) = generate-id(current())] and ($its//collision or $its//velocity or $its//acceleration or $its//action[not(../action/slide or $shaped)])"><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:variable name="drags" select="$its/drag" />

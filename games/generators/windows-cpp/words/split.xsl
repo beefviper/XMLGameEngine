@@ -90,7 +90,7 @@
   <!-- those that lead know what follows them -->
   <xsl:template name="map-group-links">
     <xsl:if test="chain and count(. | $goers) = count($goers)">
-      <xsl:variable name="leads" select="kind[@name = //trigger[@action = current()/actions/action[go]/@name]/@object]" />
+      <xsl:variable name="leads" select="kind[@name = //trigger[@action = current()/actions/action[.//go]/@name]/@object]" />
       <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /><xsl:with-param name="called" select="'each'" /><xsl:with-param name="end" select="' { '" /></xsl:apply-templates>
       <xsl:if test="$leads"><xsl:text>if (</xsl:text><xsl:for-each select="$leads"><xsl:if test="position() &gt; 1"> || </xsl:if><xsl:value-of select="concat(&quot;each.letter == '&quot;, @char, &quot;'&quot;)" /></xsl:for-each><xsl:text>) { </xsl:text></xsl:if>
       <xsl:text>each.links = linksOf(each, </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>);</xsl:text><xsl:if test="$leads"> }</xsl:if><xsl:text> }&#10;</xsl:text>

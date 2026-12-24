@@ -324,7 +324,11 @@
   <!-- what they do -->
   <xsl:template match="hold-step" mode="statement">
     <xsl:param name="thing" />
-    <xsl:text>hold</xsl:text><xsl:apply-templates select="ancestor::group[1]" mode="title" /><xsl:value-of select="concat('(', $thing, ', ')" /><xsl:call-template name="side-of" />
+    <xsl:text>hold</xsl:text><xsl:apply-templates select="ancestor::group[1]" mode="title" /><xsl:value-of select="concat('(', $thing, ', ')" /><xsl:call-template name="step-pace"><xsl:with-param name="thing" select="$thing" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template name="step-pace">
+    <xsl:param name="thing" />
+    <xsl:call-template name="side-of" />
     <xsl:text>, 1 / </xsl:text><xsl:value-of select="concat(normalize-space(text()), '.0f, ')" />
     <xsl:choose><xsl:when test="wait"><xsl:apply-templates select="wait" mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates></xsl:when><xsl:otherwise><xsl:value-of select="concat('1 / ', normalize-space(text()), '.0f')" /></xsl:otherwise></xsl:choose>
     <xsl:text>);</xsl:text>
@@ -398,16 +402,16 @@
   <!-- a key let go -->
   <xsl:template name="shapes-let-go">
     <xsl:param name="its" />
-    <xsl:variable name="inputs" select="$states/inputs//input[trigger[key('shaped', @object)/actions/action[@name = current()/@action or true()]/hold-step]][(@button | button)[count(. | $its) = count($its)]]" />
+    <xsl:variable name="inputs" select="$states/inputs//input[trigger[(key('shaped', @object) | $held-steppers[@name = current()/@object or true()])/actions/action/hold-step]][(@button | button)[count(. | $its) = count($its)]]" />
     <xsl:variable name="lines">
       <xsl:for-each select="$inputs">
         <xsl:variable name="mine" select="(@button | button)[count(. | $its) = count($its)]" />
         <xsl:for-each select="trigger">
-          <xsl:variable name="group" select="key('shaped', @object)" />
+          <xsl:variable name="group" select="key('shaped', @object) | $held-steppers[@name = current()/@object]" />
           <xsl:for-each select="$group/actions/action[@name = current()/@action]/hold-step">
             <xsl:text>&#9;&#9;&#9;if (</xsl:text>
             <xsl:for-each select="$mine"><xsl:if test="position() &gt; 1"> || </xsl:if><xsl:choose><xsl:when test="contains(normalize-space(.), '.')">button == </xsl:when><xsl:otherwise>key == </xsl:otherwise></xsl:choose><xsl:call-template name="key"><xsl:with-param name="button" select="normalize-space(.)" /></xsl:call-template></xsl:for-each>
-            <xsl:text>) { letGo</xsl:text><xsl:apply-templates select="$group" mode="titles" /><xsl:text>(</xsl:text><xsl:call-template name="side-of" /><xsl:text>); }&#10;</xsl:text>
+            <xsl:text>) { letGo</xsl:text><xsl:apply-templates select="$group/self::group[shape]" mode="titles" /><xsl:apply-templates select="$group[not(shape)]" mode="title" /><xsl:text>(</xsl:text><xsl:call-template name="side-of" /><xsl:text>); }&#10;</xsl:text>
           </xsl:for-each>
         </xsl:for-each>
       </xsl:for-each>

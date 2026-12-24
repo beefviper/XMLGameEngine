@@ -100,6 +100,34 @@
   <xsl:template match="@* | node()" mode="shaped"><xsl:copy><xsl:apply-templates select="@* | node()" mode="shaped" /></xsl:copy></xsl:template>
   <xsl:template match="action/move" mode="shaped"><hold-step><xsl:copy-of select="@* | node()" /></hold-step></xsl:template>
   <xsl:template match="action/turn" mode="shaped"><quarter-turn><xsl:copy-of select="@* | node()" /></quarter-turn></xsl:template>
+  <!-- a step from cell to cell is not a speed -->
+  <xsl:template match="objects/map[cells]/object/actions/action/move | objects/map[cells]/group[not(.//shape)]/actions/action/move" mode="apart"><hold-step><xsl:apply-templates select="@* | node()" mode="apart" /></hold-step></xsl:template>
+  <!-- what a line is drawn with -->
+  <xsl:template match="objects/map/object[not(@char)][@name = ../*/trail/@object]" mode="apart" priority="2">
+    <group><xsl:apply-templates select="@* | node()" mode="apart" /></group>
+  </xsl:template>
+  <!-- groups of a map's group with rules and timers of their own are one too: a kind's
+       are for those that look so -->
+  <xsl:template match="objects/map/group[group[@char]][group[collisions or timers]][not(group[not(@char) or @*[not(name() = 'name' or name() = 'char')] or *[not(self::sprite[not(@name)] or self::collisions or self::timers)] or count(sprite) != 1])]" mode="apart" priority="2">
+    <group>
+      <xsl:copy-of select="@*" />
+      <xsl:for-each select="group"><kind name="{@name}" char="{@char}" sprite="{@name}" /></xsl:for-each>
+      <xsl:for-each select="group"><sprite name="{@name}"><xsl:apply-templates select="sprite/node()" mode="apart" /></sprite></xsl:for-each>
+      <xsl:if test="collisions or group/collisions">
+        <collisions>
+          <xsl:apply-templates select="collisions/node()" mode="apart" />
+          <xsl:for-each select="group/collisions/collision"><collision sprite="{../../@name}"><xsl:apply-templates select="@* | node()" mode="apart" /></collision></xsl:for-each>
+        </collisions>
+      </xsl:if>
+      <xsl:if test="timers or group/timers">
+        <timers>
+          <xsl:apply-templates select="timers/node()" mode="apart" />
+          <xsl:for-each select="group/timers/timer"><timer sprite="{../../@name}"><xsl:apply-templates select="@* | node()" mode="apart" /></timer></xsl:for-each>
+        </timers>
+      </xsl:if>
+      <xsl:apply-templates select="*[not(self::group or self::sprite or self::collisions or self::timers)]" mode="apart" />
+    </group>
+  </xsl:template>
   <!-- a letter only a shape has is none of the map's -->
   <xsl:template match="objects/map[not(row)][group/shape or group/group/shape]//*[self::group or self::object]/@char" mode="apart" priority="3" />
   <!-- the marks <marks> puts down are a group of the map they are in -->

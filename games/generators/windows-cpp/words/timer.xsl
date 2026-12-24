@@ -14,7 +14,7 @@
     exclude-result-prefixes="exsl">
 
   <xsl:template match="state/timers | timers/timer | timer/@name | timer/after | timer/every | object/timers | group[not(group)]/timers | timer/@sprite" mode="knows" />
-  <xsl:template match="map//timers | states/objects//timers" mode="knows" priority="2"><xsl:if test="not(parent::group/shape)">of what is in a map, or in every state</xsl:if></xsl:template>
+  <xsl:template match="map//timers | states/objects//timers" mode="knows" priority="2"><xsl:if test="not(parent::group/parent::map)">of what is in a map, or in every state</xsl:if></xsl:template>
   <xsl:template match="object/timers/timer/condition | group/timers/timer/condition" mode="knows" priority="2" />
   <xsl:template match="timer/every[number(.) &lt;= 0]" mode="knows" priority="1">of no time</xsl:template>
 

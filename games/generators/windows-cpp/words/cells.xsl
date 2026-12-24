@@ -19,15 +19,15 @@
   <!-- those that hold more than shapes sent to them to be shown -->
   <xsl:variable name="held-maps" select="$maps[object or group]" />
   <xsl:variable name="lists" select="$map-groups | $copied" />
-  <xsl:variable name="goers" select="$maps/*[self::object or self::group][actions/action/go]" />
+  <xsl:variable name="goers" select="$maps/*[self::object or self::group][actions/action//go]" />
   <xsl:variable name="chains" select="$goers/chain" />
   <!-- what steps when told to: hopping, shoved, or sliding with all of its class -->
-  <xsl:variable name="stepped" select="$maps/*[self::object or self::group[not(shape)]][.//hop[@direction] or @class = ../*/collisions/collision[.//shove]/@class or @name = ../*/collisions/collision[.//shove]/@object or @class = //slide/@class]" />
+  <xsl:variable name="stepped" select="$maps/*[self::object or self::group[not(shape)]][.//hop[@direction] or @class = ../*/collisions/collision[.//shove]/@class or @name = ../*/collisions/collision[.//shove]/@object or @class = //slide/@class or actions/action/hold-step]" />
   <xsl:variable name="steppers" select="$goers | $stepped" />
   <!-- what leaves the game -->
   <xsl:variable name="leaving" select="//despawn | //merge | $cleared | $shaped | $marked | $checked//clear" />
   <!-- lists that change as the game is played -->
-  <xsl:variable name="comings" select="$copied or $maps and (//spawn or //despawn or //grow or //merge or //undo or $maps/@in or $landings)" />
+  <xsl:variable name="comings" select="$copied or $maps and (//spawn or //despawn or //grow or //merge or //undo or //fill or //trail or $maps/@in or $landings)" />
   <!-- something is drawn at random -->
   <xsl:variable name="chances" select="//random | //spawn/free | //wander | //words" />
   <!-- rules of what one that steps comes at -->
@@ -39,11 +39,11 @@
   <xsl:template match="map/row[string-length() != string-length(../row[1])]" mode="knows" priority="2">of another length than the first</xsl:template>
   <xsl:template match="map/@name[. = //objects//*[self::object or self::group or self::member]/@name]" mode="knows" priority="2">that an object has already</xsl:template>
   <xsl:template match="map/object/@char | map/group/@char" mode="knows" />
-  <xsl:template match="map/object[not(@char)] | map/group[not(@char or kind)][not(@name = //spawn/@object or shape or @marks or @name = ../group/letter/@group)]" mode="knows" priority="2">that stands in no cell</xsl:template>
+  <xsl:template match="map/object[not(@char)] | map/group[not(@char or kind)][not(@name = //spawn/@object or shape or @marks or @name = ../group/letter/@group or @name = ../*/trail/@object)]" mode="knows" priority="2">that stands in no cell</xsl:template>
   <xsl:template match="map/object[not(sprite)] | map/group[not(sprite or shape)] | map/group[sprite[2]][sprite/animation][not(kinds)]" mode="knows" priority="2">in a map's cells with no look, or with several that move</xsl:template>
   <xsl:template match="map/*/position | map/*/velocity | map/group/member | map/group/columns | map/group/rows | map/group/padding | map/object/sprite/text | map//move | map//bounce | map//stick | map//deflect | map//reset" mode="knows" priority="4">in a map's cells</xsl:template>
   <xsl:template match="map/object/facing" mode="knows" /><!-- nothing written yet asks which way it looks -->
-  <xsl:template match="map/object[actions/action/go]/chain[@object = ../../group/@name] | map/group[actions/action/go]/chain[@object = ../@name] | chain/@object" mode="knows" />
+  <xsl:template match="map/object[actions/action//go]/chain[@object = ../../group/@name] | map/group[actions/action//go]/chain[@object = ../@name] | chain/@object" mode="knows" />
 
   <!-- The map as the file draws it. -->
   <xsl:template match="map" mode="record">
@@ -85,6 +85,7 @@
     <xsl:call-template name="shape-names" />
     <xsl:call-template name="check-names" />
     <xsl:call-template name="joins-names" />
+    <xsl:call-template name="held-step-names" />
     <xsl:for-each select="$spawned-in"><xsl:text>&#9;&#9;bool spawn</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(Cell spot', substring(', int kind', 1, 10 * boolean(@number)), ');&#10;')" /></xsl:for-each>
     <xsl:for-each select="$spawned-free"><xsl:text>&#9;&#9;void spawn</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(', substring('int kind', 1, 8 * boolean(@number)), substring(', ', 1, 2 * boolean(@number and //spawn[@object = current()/@name]/free/below)), substring('int below', 1, 9 * boolean(//spawn[@object = current()/@name]/free/below)), ');&#10;')" /></xsl:for-each>
     <xsl:call-template name="copy-names" />
@@ -109,6 +110,7 @@
     <xsl:call-template name="shape-functions" />
     <xsl:call-template name="check-functions" />
     <xsl:call-template name="joins-functions" />
+    <xsl:call-template name="held-step-functions" />
     <xsl:for-each select="$map-groups">
       <xsl:text>&#10;&#9;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; Game::make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(', substring('int kind', 1, 8 * boolean(@number)), ')&#10;&#9;{&#10;&#9;&#9;')" />
       <xsl:apply-templates select="." mode="type" /><xsl:text>&amp; thing = </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.emplace_back();&#10;</xsl:text>
@@ -227,7 +229,7 @@
         <xsl:value-of select="concat('&#9;&#9;', $field, '.')" /><xsl:call-template name="member-name" />
         <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
-      <xsl:if test="actions/action/go"><xsl:value-of select="concat('&#9;&#9;', $field, '.going = false;&#10;')" /></xsl:if>
+      <xsl:if test="actions/action//go"><xsl:value-of select="concat('&#9;&#9;', $field, '.going = false;&#10;')" /></xsl:if>
       <xsl:if test="chain">
         <xsl:value-of select="concat('&#9;&#9;', $field, '.links = linksOf(', $field, ', ')" /><xsl:apply-templates select="../group[@name = current()/chain/@object]" mode="field" /><xsl:text>);&#10;</xsl:text>
         <xsl:if test="//grow"><xsl:value-of select="concat('&#9;&#9;', $field, '.growing = 0;&#10;')" /></xsl:if>
@@ -332,6 +334,7 @@
     <xsl:if test="$lets"><xsl:value-of select="concat(substring('(', 1, number($turns)), '!through &amp;&amp; ')" /></xsl:if>
     <xsl:apply-templates select=".." mode="taken-name" /><xsl:value-of select="concat('(next)', substring(')', 1, number($turns and boolean($lets))), ') { ', $refused, ' }&#10;')" />
     <xsl:if test="chain">&#9;&#9;}&#10;</xsl:if>
+    <xsl:if test="trail"><xsl:value-of select="concat('&#9;&#9;const Cell left = ', $it, '.cell;&#10;')" /></xsl:if>
     <xsl:choose>
       <xsl:when test="$grows">
         <xsl:value-of select="concat('&#10;&#9;&#9;const Cell left = stepInto(', $it, ', ', $map, ', next);&#10;&#9;&#9;if (', $it, '.growing == 0) { return; }&#10;&#9;&#9;', $it, '.growing -= 1;&#10;')" />
@@ -343,6 +346,7 @@
       <xsl:when test="chain"><xsl:value-of select="concat('&#9;&#9;stepInto(', $it, ', ', $map, ', next);&#10;')" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat('&#9;&#9;putInCell(', $it, ', ', $map, ', next);&#10;')" /></xsl:otherwise>
     </xsl:choose>
+    <xsl:call-template name="leave-trail"><xsl:with-param name="it" select="$it" /><xsl:with-param name="map" select="$map" /></xsl:call-template>
     <xsl:if test="not($goes)">&#9;&#9;return true;&#10;</xsl:if>
     <xsl:text>&#9;}&#10;</xsl:text>
   </xsl:template>
