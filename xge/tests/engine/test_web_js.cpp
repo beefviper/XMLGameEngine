@@ -67,7 +67,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "cubehop", "Cube Hop", "if (leap(thePip, across, down, flight, height)) {" },
 		{ "cueball", "Cue Ball", "knock(ball, other, side);" },
 		{ "darkmanor", "Dark Manor", "lightAll();" },
-		{ "dockside", "Dockside", "carry(hook, other);" },
+		{ "dockside", "Dockside", "if (carry(hook, other)) {" },
 		{ "doubles", "Doubles", "if (slide(tiles, 'up')) statusNext(status);" },
 		{ "embers", "Embers", "fire(makeEmber(), imp);" },
 		{ "coralkeep", "Coral Keep", "if (fire(makeHarpoon(leftharpoons), leftpost)) playSound('fire');" },
@@ -82,6 +82,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "nightwings", "Night Wings", "if (spawn(makeMothling(), moth)) {" },
 		{ "pinball", "Pinball", "swing(leftflipper, down.flip, 30, -60, 0.1, seconds);" },
 		{ "puttpark", "Putt Park", "bounceOff(ball, other, side, 0.8);" },
+		{ "ravine", "Ravine", "sway: { from: 0, degrees: 35, seconds: 2.4 }" },
 		{ "robothalls", "Robot Halls", "if (canSee(robot, nearest(robot, [thePlayer]), [...posts, ...acrosses, ...downs, ...doors])) {" },
 		{ "rockfall", "Rockfall", "const column = boulders.indexOf(boulder);" },
 		{ "sapper", "Sapper", "hunt(guard, sapper, status.pace, { search: true });" },
@@ -104,7 +105,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 	const PageFolder folder("xge_test_web_js_page");
 	const GeneratedProgram program = writePage(game, folder.path);
 	// a font under a licence of its own brings that along
-	const bool pressStart = game == "burrow" || game == "cubehop" || game == "hailword" || game == "sapper" || game == "scaffold" || game == "shortorder" || game == "wicket";
+	const bool pressStart = game == "burrow" || game == "cubehop" || game == "hailword" || game == "ravine" || game == "sapper" || game == "scaffold" || game == "shortorder" || game == "wicket";
 	REQUIRE(program.files.size() == (pressStart ? 3 : 2));
 	CHECK(program.files[0] == fs::path(game + ".html"));
 	CHECK(program.files[1] == fs::path("LICENSE"));

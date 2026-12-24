@@ -9,7 +9,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="collision[not(@edge)]/land" mode="knows">
-    <xsl:if test="$by-drawing">where something is met by what is drawn of it</xsl:if>
+    <xsl:if test="$drawn[ancestor-or-self::*/collisions/collision[generate-id() = generate-id(current()/..)] or ancestor-or-self::*[@class][1]/@class = current()/../@class or ancestor-or-self::*/@name = current()/../@object]">where something is met by what is drawn of it</xsl:if>
   </xsl:template>
 
   <xsl:template match="land" mode="do"><xsl:param name="it" /><xsl:value-of select="concat('land(', $it, ', other, side);')" /></xsl:template>

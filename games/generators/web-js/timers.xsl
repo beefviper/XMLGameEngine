@@ -33,6 +33,8 @@
   <xsl:template match="timers" mode="record">
     <xsl:param name="indent" />
     <xsl:param name="it" />
+    <!-- what a rule calls it: a thing there is one of by its name -->
+    <xsl:param name="self" select="$it" />
     <xsl:value-of select="concat($indent, 'timers: [&#10;')" />
     <xsl:for-each select="timer">
       <xsl:variable name="runs" select="*[not(self::after or self::every)]" />
@@ -44,11 +46,11 @@
       <xsl:choose>
         <xsl:when test="$runs[self::condition or self::hop or self::shove or self::fire or self::spawn][following-sibling::*] or $runs/self::condition">
           <xsl:text>&#10;</xsl:text>
-          <xsl:call-template name="commands"><xsl:with-param name="things" select="$runs" /><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="concat($indent, '    ')" /></xsl:call-template>
+          <xsl:call-template name="commands"><xsl:with-param name="things" select="$runs" /><xsl:with-param name="it" select="$self" /><xsl:with-param name="indent" select="concat($indent, '    ')" /></xsl:call-template>
           <xsl:value-of select="concat($indent, '  }')" />
         </xsl:when>
         <xsl:otherwise>
-          <xsl:for-each select="$runs"><xsl:text> </xsl:text><xsl:apply-templates select="." mode="do"><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:for-each>
+          <xsl:for-each select="$runs"><xsl:text> </xsl:text><xsl:apply-templates select="." mode="do"><xsl:with-param name="it" select="$self" /></xsl:apply-templates></xsl:for-each>
           <xsl:text> }</xsl:text>
         </xsl:otherwise>
       </xsl:choose>

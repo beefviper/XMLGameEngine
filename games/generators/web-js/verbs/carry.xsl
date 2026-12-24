@@ -6,14 +6,15 @@
 
 <!-- <carry />: a thing takes what it touches along with it, one at a time, until it
      drops it or either starts again. What is carried goes as fast as its carrier in
-     the frame's move (ride.xsl), then is put where it is held. -->
+     the frame's move (ride.xsl), then is put where it is held. By what turns about its
+     <pivot> it is held at that point of it, and goes as fast as the point does. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:variable name="carriers" select="$movable[ancestor-or-self::*/collisions//carry]" />
   <xsl:template match="collision[not(@edge)]/carry" mode="knows">
     <xsl:choose>
-      <xsl:when test="$carriers/heading">by what is turned</xsl:when>
+      <xsl:when test="$carriers/heading and $carriers[not(pivot) or count(. | $swinging) != count($swinging)]">by what is turned, but swings about no <xsl:text>&lt;pivot&gt;</xsl:text></xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="action/drop | timer/drop | collision/drop" mode="knows">
@@ -21,7 +22,7 @@
   </xsl:template>
   <xsl:variable name="drops" select="//drop" />
 
-  <xsl:template match="carry" mode="do"><xsl:param name="it" /><xsl:value-of select="concat('carry(', $it, ', other);')" /></xsl:template>
+  <xsl:template match="carry" mode="asked"><xsl:param name="it" /><xsl:value-of select="concat('carry(', $it, ', other)')" /></xsl:template>
   <xsl:template match="drop" mode="do"><xsl:param name="it" /><xsl:value-of select="concat('letDrop(', $it, ');')" /></xsl:template>
 
   <xsl:template name="carrier-list">
@@ -30,15 +31,26 @@
   </xsl:template>
 
   <xsl:template match="carry" mode="function-of">
+    <xsl:variable name="told" select="//carry[following-sibling::*]" />
     <xsl:text>
 // A thing takes another along, from whatever had it</xsl:text><xsl:if test="$drops">, but not one it has just put
 // down and still touches</xsl:if><xsl:text>.
 function carry(thing, other) {
-  if (thing.carried === other</xsl:text><xsl:if test="$drops"> || thing.dropped === other</xsl:if><xsl:text>) return;
+  if (thing.carried === other</xsl:text><xsl:if test="$drops"> || thing.dropped === other</xsl:if><xsl:text>) return</xsl:text><xsl:if test="$told"> false</xsl:if><xsl:text>;
   putDown(other);
   thing.carried = other;
-  thing.held = { x: other.x - thing.x, y: other.y - thing.y };
-}
+</xsl:text>
+    <xsl:choose>
+      <xsl:when test="$carriers/pivot"><xsl:text>  // where the middle of it is from the hinge, as the thing is turned now
+  const middle = middleOfBox(other);
+  const hinge = hingeOf(thing);
+  thing.held = { x: middle.x - hinge.x, y: middle.y - hinge.y, heading: thing.heading };
+</xsl:text></xsl:when>
+      <xsl:otherwise><xsl:text>  thing.held = { x: other.x - thing.x, y: other.y - thing.y };
+</xsl:text></xsl:otherwise>
+    </xsl:choose>
+    <xsl:if test="$told"><xsl:text>  return true;&#10;</xsl:text></xsl:if>
+    <xsl:text>}
 
 // Nothing carries it any more.
 function putDown(thing) {
@@ -88,9 +100,25 @@ function holdAll() {
   for (const thing of </xsl:text><xsl:call-template name="carrier-list" /><xsl:text>) {
     const { carried, held</xsl:text><xsl:if test="$drops">, dropped</xsl:if><xsl:text> } = thing;
     if (carried) {
-      carried.x = thing.x + held.x;
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$carriers/pivot"><xsl:text>      const turned = thing.heading - held.heading;
+      const hinge = hingeOf(thing);
+      const point = {
+        x: hinge.x + held.x * cosine(turned) - held.y * sine(turned),
+        y: hinge.y + held.x * sine(turned) + held.y * cosine(turned),
+      };
+      const speed = speedAt(thing, point);
+      carried.x = point.x - carried.width / 2;
+      carried.y = point.y - carried.height / 2;
+      carried.velocityX = speed.x;
+      carried.velocityY = speed.y;
+</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>      carried.x = thing.x + held.x;
       carried.y = thing.y + held.y;
-    }
+</xsl:text></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>    }
 </xsl:text>
       <xsl:if test="$drops"><xsl:text>    if (dropped &amp;&amp; !(dropped.x &lt; thing.x + thing.width &amp;&amp; thing.x &lt; dropped.x + dropped.width
       &amp;&amp; dropped.y &lt; thing.y + thing.height &amp;&amp; thing.y &lt; dropped.y + dropped.height)) thing.dropped = undefined;

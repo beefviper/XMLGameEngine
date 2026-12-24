@@ -6,20 +6,22 @@
 
 <!-- <swing>: a stroke round a hinge while a key is held, and back when it is let go;
      what it meets on the way is met as it turns, and goes off at the speed it has
-     there. <pivot>: that hinge, the point of its picture a thing turns about, and
+     there. <sway>: the same by itself, there and back. <pivot>: that hinge, the point of its picture a thing turns about, and
      whose place its <position> is. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:variable name="hinged" select="$movable[pivot]" />
-  <xsl:variable name="swinging" select="$movable[actions/action/swing]" />
+  <xsl:variable name="swinging" select="$movable[actions/action/swing or sway]" />
+  <xsl:variable name="swaying" select="$movable[sway]" />
 
-  <xsl:template match="object/pivot | pivot/x | pivot/y" mode="knows" />
-  <xsl:template match="object/pivot" mode="knows" priority="2">
+  <xsl:template match="object/pivot | group/pivot | pivot/x | pivot/y" mode="knows" />
+  <xsl:template match="object/pivot | group/pivot" mode="knows" priority="2">
     <xsl:choose>
       <xsl:when test="ancestor::map">of one of several</xsl:when>
-      <xsl:when test="not(../heading) or ../sprite[2] or not(../sprite/bitmap[count(. | $lined) = count($lined)])">of what is not drawn with lines and turned</xsl:when>
+      <xsl:when test="not(../heading) or ../sprite[2] or not(../sprite/bitmap)">of what is not a <xsl:text>&lt;bitmap&gt;</xsl:text> that is turned</xsl:when>
       <xsl:when test="*[string(number(.)) = 'NaN'] or ../position//centered">worked out</xsl:when>
+      <xsl:when test="parent::group[places or columns or rows]">of what stands in rows, or in another place each time</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="action/swing | swing/@direction | swing/degrees | swing/seconds" mode="knows" />
@@ -33,18 +35,42 @@
     </xsl:choose>
   </xsl:template>
 
+  <xsl:template match="object/sway | group/sway | sway/degrees | sway/seconds" mode="knows" />
+  <xsl:template match="object/sway | group/sway" mode="knows" priority="2">
+    <xsl:choose>
+      <xsl:when test="not(../pivot)">of what has no <xsl:text>&lt;pivot&gt;</xsl:text></xsl:when>
+      <xsl:when test="../actions//turn or ../actions//swing">of what is turned by a key</xsl:when>
+      <xsl:when test="$copied">where things are made while the game runs</xsl:when>
+      <xsl:when test="not($by-drawing) or $boxed">of what is touched by a box</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+
   <!-- pivot: { x: -35, y: 0 }, from the middle of its picture -->
-  <xsl:template match="object" mode="swing-fields">
+  <xsl:template match="object | group" mode="swing-fields">
     <xsl:param name="indent" select="'  '" />
     <xsl:if test="pivot">
-      <xsl:variable name="lines" select="(sprite/bitmap | key('picture', sprite/bitmap/@from))/line" />
+      <xsl:variable name="picture" select="sprite/bitmap | key('picture', sprite/bitmap/@from)" />
+      <xsl:variable name="lines" select="$picture/line" />
+      <xsl:variable name="scale" select="sum($picture/scale) + not($picture/scale)" />
       <xsl:value-of select="concat($indent, 'pivot: { x: ')" />
-      <xsl:call-template name="off-middle"><xsl:with-param name="at" select="pivot/x" /><xsl:with-param name="ends" select="$lines/*/x" /></xsl:call-template>
+      <xsl:choose>
+        <xsl:when test="$lines"><xsl:call-template name="off-middle"><xsl:with-param name="at" select="pivot/x" /><xsl:with-param name="ends" select="$lines/*/x" /></xsl:call-template></xsl:when>
+        <xsl:otherwise><xsl:value-of select="sum(pivot/x) - string-length(normalize-space($picture/row[1])) * $scale div 2" /></xsl:otherwise>
+      </xsl:choose>
       <xsl:text>, y: </xsl:text>
-      <xsl:call-template name="off-middle"><xsl:with-param name="at" select="pivot/y" /><xsl:with-param name="ends" select="$lines/*/y" /></xsl:call-template>
+      <xsl:choose>
+        <xsl:when test="$lines"><xsl:call-template name="off-middle"><xsl:with-param name="at" select="pivot/y" /><xsl:with-param name="ends" select="$lines/*/y" /></xsl:call-template></xsl:when>
+        <xsl:otherwise><xsl:value-of select="sum(pivot/y) - count($picture/row) * $scale div 2" /></xsl:otherwise>
+      </xsl:choose>
       <xsl:text> }, // what it turns about, from the middle of its picture&#10;</xsl:text>
     </xsl:if>
     <xsl:if test="actions/action/swing"><xsl:value-of select="concat($indent, 'stroke: 0, spin: 0,&#10;')" /></xsl:if>
+    <xsl:for-each select="sway">
+      <xsl:value-of select="concat($indent, 'sway: { from: ')" /><xsl:apply-templates select="../heading" mode="value" />
+      <xsl:text>, degrees: </xsl:text><xsl:apply-templates select="degrees" mode="value" />
+      <xsl:text>, seconds: </xsl:text><xsl:apply-templates select="seconds" mode="value" />
+      <xsl:text> }, swayed: 0, spin: 0,&#10;</xsl:text>
+    </xsl:for-each>
   </xsl:template>
   <xsl:template name="off-middle">
     <xsl:param name="at" />
@@ -55,9 +81,10 @@
   </xsl:template>
 
   <!-- hang(leftflipper, 141, 539); once it is turned as it starts -->
-  <xsl:template match="object[pivot]" mode="hang-again">
+  <xsl:template match="object | member" mode="hang-again">
     <xsl:param name="it" />
-    <xsl:value-of select="concat('  ', $it, '.heading = ')" /><xsl:apply-templates select="heading" mode="value" /><xsl:text>;&#10;</xsl:text>
+    <xsl:value-of select="concat('  ', $it, '.heading = ')" /><xsl:apply-templates select="(self::object | parent::group)/heading" mode="value" /><xsl:text>;&#10;</xsl:text>
+    <xsl:if test="(self::object | parent::group)/sway"><xsl:value-of select="concat('  ', $it, '.swayed = 0;&#10;')" /></xsl:if>
     <xsl:if test="actions/action/swing"><xsl:value-of select="concat('  ', $it, '.stroke = 0;&#10;')" /></xsl:if>
     <xsl:value-of select="concat('  hang(', $it, ', ')" />
     <xsl:apply-templates select="position/x" mode="value" /><xsl:text>, </xsl:text>
@@ -73,6 +100,20 @@
     <xsl:apply-templates select="degrees" mode="value"><xsl:with-param name="wrap" select="3" /></xsl:apply-templates>
     <xsl:text>, </xsl:text><xsl:apply-templates select="seconds" mode="value" />
     <xsl:text>, seconds);&#10;</xsl:text>
+  </xsl:template>
+
+  <xsl:template name="swaying">
+    <xsl:if test="$swaying"><xsl:text>
+// What hangs swings there and back by itself: still at both ends, fastest between.
+function swayAll(seconds) {
+  for (const thing of current().things) {
+    if (!thing.sway) continue;
+    thing.swayed += seconds;
+    const heading = thing.sway.from + thing.sway.degrees * sine(360 * thing.swayed / thing.sway.seconds);
+    thing.spin = (heading - thing.heading) / seconds;
+  }
+}
+</xsl:text></xsl:if>
   </xsl:template>
 
   <xsl:template match="swing" mode="function-of">
@@ -91,6 +132,7 @@ function swing(thing, isHeld, from, degrees, lasts, seconds) {
   </xsl:template>
 
   <xsl:template name="swinging">
+    <xsl:call-template name="swaying" />
     <xsl:if test="$hinged">
       <xsl:text>
 // Where on the screen the point is that a thing turns about.
@@ -113,8 +155,8 @@ function hang(thing, x, y) {
       <xsl:text>
 // On for so many seconds: along the way it goes, and round.
 function moveOn(thing, seconds) {
-  thing.x += thing.velocityX * seconds;
-  thing.y += thing.velocityY * seconds;
+  thing.x += </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text> * seconds;
+  thing.y += </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text> * seconds;
   if (!thing.spin) return;
   const hinge = hingeOf(thing);
   thing.heading += thing.spin * seconds;
@@ -124,11 +166,11 @@ function moveOn(thing, seconds) {
 // How fast a thing goes at that point of it: when it swings, the faster the further
 // out the point is.
 function speedAt(thing, point) {
-  const { velocityX, velocityY, spin } = thing;
-  if (!spin) return { x: velocityX, y: velocityY };
+  const speed = { x: </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text>, y: </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text> };
+  if (!thing.spin) return speed;
   const hinge = hingeOf(thing);
-  const turning = spin * Math.PI / 180;
-  return { x: velocityX - (point.y - hinge.y) * turning, y: velocityY + (point.x - hinge.x) * turning };
+  const turning = thing.spin * Math.PI / 180;
+  return { x: speed.x - (point.y - hinge.y) * turning, y: speed.y + (point.x - hinge.x) * turning };
 }
 
 function middleOfBox({ x, y, width, height }) {
@@ -141,6 +183,11 @@ function turningMeeting(thing, other, seconds) {
   const after = (one, time) => {
     const later = { ...one };
     moveOn(later, time);
+    if (!later.spin) return later;
+    // by whole degrees, as its picture is turned
+    const hinge = hingeOf(later);
+    later.heading = Math.round(later.heading);
+    hang(later, hinge.x, hinge.y);
     return later;
   };
   const touch = time => areOver(after(thing, time), after(other, time));
@@ -156,7 +203,7 @@ function turningMeeting(thing, other, seconds) {
   // how far the tip of what swings goes in a second
   const tipSpeed = ({ spin, width, height, pivot }) =>
     spin ? Math.abs(spin) * Math.PI / 180 * (Math.hypot(width, height) / 2 + Math.hypot(pivot.x, pivot.y)) : 0;
-  const goes = Math.hypot(thing.velocityX - other.velocityX, thing.velocityY - other.velocityY);
+  const goes = Math.hypot(</xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text>, </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text>);
   const looks = Math.max(1, Math.ceil(2 * (goes + tipSpeed(thing) + tipSpeed(other)) * seconds));
   for (let look = 1; look &lt;= looks; ++look) {
     let time = seconds * look / looks;

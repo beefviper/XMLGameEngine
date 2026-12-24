@@ -215,7 +215,6 @@ function touchesAny(thing, others) {
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
     <xsl:choose>
       <xsl:when test="not(contains('*#+=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', @char))">of a letter that stands for more in a search</xsl:when>
-      <xsl:when test="$its/heading">of a thing that turns</xsl:when>
       <xsl:when test="//objects//bitmap[@from = $its//bitmap/@from][not(ancestor::*[self::object or self::group][collisions/solid])]">of a picture others are drawn with</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -807,7 +806,7 @@ function solidParts(thing</xsl:text><xsl:if test="$discs">, inPixels</xsl:if><xs
     </xsl:choose>
     <xsl:choose>
       <xsl:when test="$drawn/heading"><xsl:text>  const runs = 'heading' in thing
-    ? turnedRuns(picture, Math.round(thing.heading)</xsl:text><xsl:if test="$turned-lines">, thing.width</xsl:if><xsl:text>)
+    ? turnedRuns(picture, Math.round(thing.heading)</xsl:text><xsl:if test="$turned-lines">, thing.width</xsl:if><xsl:if test="$inked">, thing.solid</xsl:if><xsl:text>)
     : (picture.runs ??= runsOf(picture</xsl:text><xsl:if test="$inked">, thing.solid</xsl:if><xsl:text>));
 </xsl:text></xsl:when>
       <xsl:otherwise><xsl:text>  const runs = picture.runs ??= runsOf(picture</xsl:text><xsl:if test="$inked">, thing.solid</xsl:if><xsl:text>);&#10;</xsl:text></xsl:otherwise>
@@ -904,15 +903,15 @@ function runsOf(picture</xsl:text><xsl:if test="$inked">, solid</xsl:if><xsl:tex
       <xsl:text>
 // The same of a picture turned so many degrees about the middle of a square that
 // has room for it at any heading: runs one pixel high.
-function turnedRuns(picture, degrees</xsl:text><xsl:if test="$turned-lines">, side</xsl:if><xsl:text>) {
+function turnedRuns(picture, degrees</xsl:text><xsl:if test="$turned-lines">, side</xsl:if><xsl:if test="$inked">, solid</xsl:if><xsl:text>) {
   picture.turnedRuns ??= {};
   return picture.turnedRuns[degrees] ??= </xsl:text><xsl:choose>
-        <xsl:when test="not($turned-lines)">findTurnedRuns(picture, degrees);
+        <xsl:when test="not($turned-lines)">findTurnedRuns(picture, degrees<xsl:if test="$inked">, solid</xsl:if>);
 }
 </xsl:when>
         <xsl:when test="$squared">picture.lines
     ? linedRuns(turnedLines(picture, degrees, side))
-    : findTurnedRuns(picture, degrees);
+    : findTurnedRuns(picture, degrees<xsl:if test="$inked">, solid</xsl:if>);
 }
 </xsl:when>
         <xsl:otherwise>linedRuns(turnedLines(picture, degrees, side));
@@ -922,7 +921,7 @@ function turnedRuns(picture, degrees</xsl:text><xsl:if test="$turned-lines">, si
     </xsl:if>
     <xsl:if test="$drawn/heading and ($squared or not($turned-lines))">
       <xsl:text>
-function findTurnedRuns(picture, degrees) {
+function findTurnedRuns(picture, degrees</xsl:text><xsl:if test="$inked">, solid</xsl:if><xsl:text>) {
 </xsl:text>
       <xsl:call-template name="read-rows" />
       <xsl:text>  const width = rows[0].length * scale;
@@ -934,8 +933,15 @@ function findTurnedRuns(picture, degrees) {
     const down = y + 0.5 - side / 2;
     const column = Math.floor((right * cosine(degrees) + down * sine(degrees) + width / 2 + 1e-4) / scale);
     const row = Math.floor((down * cosine(degrees) - right * sine(degrees) + height / 2 + 1e-4) / scale);
-    return (rows[row]?.[column] ?? '.') !== '.';
-  };
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$inked"><xsl:text>    const drawn = rows[row]?.[column] ?? '.';
+    return solid ? solid.includes(drawn) : drawn !== '.';
+</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>    return (rows[row]?.[column] ?? '.') !== '.';
+</xsl:text></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>  };
   const runs = [];
   for (let y = 0; y &lt; side; ++y) {
     for (let x = 0; x &lt; side; ++x) {

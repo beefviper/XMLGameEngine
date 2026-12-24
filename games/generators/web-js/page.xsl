@@ -116,6 +116,7 @@ function </xsl:text>
         <xsl:otherwise><xsl:text>  driveAll(seconds);&#10;</xsl:text></xsl:otherwise>
       </xsl:choose>
     </xsl:if>
+    <xsl:if test="$swaying"><xsl:text>  swayAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$pulled | $seeking"><xsl:text>  drawAllTo(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$aloft"><xsl:text>  riseAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:choose>

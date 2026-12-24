@@ -154,7 +154,7 @@
         <xsl:if test="$outer/collisions and not(collisions)"><collisions /></xsl:if>
         <xsl:apply-templates select="collisions | actions | *[not(self::collisions or self::actions or self::group or self::sprite or self::position
             or self::velocity or self::padding or self::columns or self::rows or self::variables or self::hidden or self::waiting or self::drag or self::mass
-            or self::heading or self::facing or self::maze or self::timers or self::ready or self::slope)]" />
+            or self::heading or self::facing or self::maze or self::timers or self::ready or self::slope or self::pivot)]" />
       </group>
     </xsl:variable>
     <xsl:variable name="group" select="exsl:node-set($made)/group" />
@@ -164,7 +164,7 @@
           <xsl:copy-of select="$group/@* | $group/collisions | $group/actions" />
           <xsl:copy-of select="$group/*[not(self::collisions or self::actions or self::sprite or self::position or self::velocity
               or self::padding or self::columns or self::rows or self::variables or self::hidden or self::waiting or self::drag or self::mass
-              or self::heading or self::facing or self::maze or self::timers or self::slope)]" />
+              or self::heading or self::facing or self::maze or self::timers or self::slope or self::pivot)]" />
           <xsl:apply-templates select="group" mode="whole"><xsl:with-param name="outer" select="$group" /></xsl:apply-templates>
         </group>
       </xsl:when>
@@ -178,7 +178,7 @@
     <xsl:copy-of select="(columns | $outer/columns[not(current()/columns)]) | (rows | $outer/rows[not(current()/rows)]) | (hidden | $outer/hidden[not(current()/hidden)])
         | (waiting | $outer/waiting[not(current()/waiting or current()/ready)])
         | (heading | $outer/heading[not(current()/heading)]) | (facing | $outer/facing[not(current()/facing)])
-        | (maze | $outer/maze[not(current()/maze)]) | (slope | $outer/slope[not(current()/slope)])
+        | (maze | $outer/maze[not(current()/maze)]) | (slope | $outer/slope[not(current()/slope)]) | (pivot | $outer/pivot[not(current()/pivot)])
         | (drag | $outer/drag[not(current()/drag)]) | (mass | $outer/mass[not(current()/mass)])" />
     <xsl:call-template name="sprites"><xsl:with-param name="outer" select="$outer" /></xsl:call-template>
     <xsl:call-template name="parts"><xsl:with-param name="own" select="position" /><xsl:with-param name="outer" select="$outer/position" /></xsl:call-template>
