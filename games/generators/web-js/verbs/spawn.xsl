@@ -14,7 +14,7 @@
   <xsl:template match="spawn[column or row][not(column and row)]" mode="knows" priority="3">into a cell with only its column or its row</xsl:template>
   <xsl:template match="spawn/@object" mode="knows">
     <xsl:if test="$worded and $copied[@name = current()]/../@alike">of several alike, in a game of words</xsl:if>
-    <xsl:if test="not(. = $maps/group/@name or . = $copied/@name)">that is not made while the game runs</xsl:if>
+    <xsl:if test="not(. = $maps/group/@name or . = ($copied | $mixed-makers)/@name)">that is not made while the game runs</xsl:if>
     <xsl:if test=". = $maps/group/@name and (//spawn/@object = $copied/@name or not(../free or ../column))">into a map, and no free cell of it</xsl:if>
   </xsl:template>
 
@@ -23,7 +23,7 @@
   <xsl:template match="spawn[not(free)] | spawn/position | spawn/velocity | spawn/position/x | spawn/position/y | spawn/velocity/x | spawn/velocity/y | spawn/count" mode="knows" />
   <xsl:template match="spawn[not(free)]" mode="asked" priority="2">
     <xsl:param name="it" />
-    <xsl:variable name="group" select="$copied[@name = current()/@object]" />
+    <xsl:variable name="group" select="($copied | $mixed-makers)[@name = current()/@object]" />
     <xsl:variable name="by"><xsl:if test="ancestor::objects and not(ancestor::object[1][not(sprite or animation)])"><xsl:value-of select="$it" /></xsl:if></xsl:variable>
     <!-- where words are drawn, where one goes is drawn before what it is: spawn(makeStone, status, { x: 40 }) -->
     <xsl:variable name="made"><xsl:choose>

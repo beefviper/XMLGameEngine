@@ -70,6 +70,10 @@
         <xsl:value-of select="concat('  ', $one, '.accelerationX = ', substring($unless, 1, 99 * not(number($pushed/acceleration/x) = 0)))" /><xsl:apply-templates select="$pushed" mode="push"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
         <xsl:value-of select="concat(';&#10;  ', $one, '.accelerationY = ', substring($unless, 1, 99 * not(number($pushed/acceleration/y) = 0)))" /><xsl:apply-templates select="$pushed" mode="push"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates><xsl:text>;&#10;</xsl:text>
       </xsl:if>
+      <xsl:if test="$its/thrust and poses/thrusting">
+        <xsl:value-of select="concat('  ', $one, '.thrusting = ')" />
+        <xsl:for-each select="$its/thrust"><xsl:if test="position() &gt; 1"> || </xsl:if><xsl:text>down.</xsl:text><xsl:call-template name="drive-key" /></xsl:for-each><xsl:text>;&#10;</xsl:text>
+      </xsl:if>
       <xsl:for-each select="$its/thrust">
         <xsl:text>  if (down.</xsl:text><xsl:call-template name="drive-key" />
         <xsl:if test="@burn"><xsl:value-of select="concat(' &amp;&amp; burn(', $one, &quot;, '&quot;)" /><xsl:call-template name="camel"><xsl:with-param name="name" select="@burn" /></xsl:call-template><xsl:text>', seconds)</xsl:text></xsl:if>

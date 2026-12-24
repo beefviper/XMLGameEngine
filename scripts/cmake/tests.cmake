@@ -416,6 +416,7 @@ set(web_js_games
 	games/descriptions/touchdown
 	games/descriptions/tumblers
 	games/descriptions/vinerun
+	games/descriptions/voiddrift
 	games/descriptions/volley
 	games/descriptions/volley_min
 	games/descriptions/wicket

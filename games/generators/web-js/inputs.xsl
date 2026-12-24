@@ -148,7 +148,7 @@
     <xsl:param name="it" />
     <xsl:variable name="group" select="ancestor::*[self::object or self::group][1]" />
     <xsl:choose>
-      <xsl:when test="$group/group"><xsl:value-of select="concat($it, '.mates()')" /></xsl:when>
+      <xsl:when test="$group/group or $group/object"><xsl:value-of select="concat($it, '.mates()')" /></xsl:when>
       <xsl:otherwise><xsl:apply-templates select="$group" mode="called" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -194,7 +194,7 @@
   <xsl:template match="input/trigger/otherwise" mode="knows"><xsl:if test="../@from and ../following-sibling::* | ../preceding-sibling::* or ../../@axis">beside something else</xsl:if></xsl:template>
   <xsl:template match="trigger" mode="may-be-out">
     <xsl:param name="object" select="//objects//*[self::object or self::member or self::group][@name = current()/@object]" />
-    <xsl:value-of select="boolean($object/descendant-or-self::*[count((. | parent::group) | $dying) = count($dying) or count(. | $dying) = count($dying)])" />
+    <xsl:value-of select="boolean($object/descendant-or-self::*[count((. | self::member/parent::group) | $dying) = count($dying) or count(. | $dying) = count($dying)])" />
   </xsl:template>
   <xsl:template match="trigger" mode="do">
     <xsl:param name="object" select="//objects//*[self::object or self::member or self::group][@name = current()/@object]" />
@@ -275,9 +275,9 @@
         <xsl:when test="contains($moving, ',')"><xsl:value-of select="concat('[', $moving, '].includes(key)')" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="concat('key === ', $moving)" /></xsl:otherwise>
       </xsl:choose>
-      <xsl:if test="count((. | parent::group) | $dying) = count($dying) or count(. | $dying) = count($dying)"> &amp;&amp; <xsl:apply-templates select="." mode="called" />.visible</xsl:if>
+      <xsl:if test="count((. | self::member/parent::group) | $dying) = count($dying) or count(. | $dying) = count($dying)"> &amp;&amp; <xsl:apply-templates select="." mode="called" />.visible</xsl:if>
       <xsl:text>) {&#10;    </xsl:text>
-      <xsl:variable name="footed" select="$one-way = 'left' and count((self::object | parent::group) | $footed) = count($footed)" />
+      <xsl:variable name="footed" select="$one-way = 'left' and count((self::object | self::member/parent::group) | $footed) = count($footed)" />
       <xsl:apply-templates select="." mode="called" />
       <xsl:choose>
         <xsl:when test="$footed">.wantedX = 0;&#10;</xsl:when>

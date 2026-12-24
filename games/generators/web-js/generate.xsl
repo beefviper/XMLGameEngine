@@ -45,6 +45,7 @@
   <xsl:include href="friction.xsl" />
   <xsl:include href="grip.xsl" />
   <xsl:include href="mirror.xsl" />
+  <xsl:include href="poses.xsl" />
   <xsl:include href="paths.xsl" />
   <xsl:include href="swinging.xsl" />
   <xsl:include href="facing.xsl" />

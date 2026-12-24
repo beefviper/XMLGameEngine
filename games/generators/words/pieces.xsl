@@ -49,7 +49,23 @@
         <xsl:variable name="own" select="." />
         <xsl:variable name="group"><xsl:apply-templates select="$member/ancestor::group[last()]" mode="only-member"><xsl:with-param name="member" select="$member" /><xsl:with-param name="own" select="." /></xsl:apply-templates></xsl:variable>
         <xsl:variable name="changes"><group name="{$member/ancestor::group[last()]/@name}" taken="yes"><xsl:copy-of select="*[not(self::sprite or self::animation or self::position or self::velocity)]" /></group></xsl:variable>
-        <xsl:apply-templates select="exsl:node-set($changes)/group" mode="changed"><xsl:with-param name="base" select="exsl:node-set($group)/*" /></xsl:apply-templates>
+        <xsl:variable name="made"><xsl:apply-templates select="exsl:node-set($changes)/group" mode="changed"><xsl:with-param name="base" select="exsl:node-set($group)/*" /></xsl:apply-templates></xsl:variable>
+        <xsl:for-each select="exsl:node-set($made)/group">
+          <xsl:copy>
+            <xsl:copy-of select="@* | *" />
+            <!-- for one with rules that others taken with it do not have -->
+            <xsl:if test="$member/parent::group/parent::objects">
+              <single>
+                <xsl:for-each select="$member/..">
+                  <xsl:copy>
+                    <xsl:copy-of select="@* | *[not(self::group or self::member)]" />
+                    <group single="yes"><xsl:copy-of select="$own/@name" /><xsl:copy-of select="exsl:node-set($made)/group/member/* | $own/*[not(self::sprite or self::animation or self::position or self::velocity)]" /></group>
+                  </xsl:copy>
+                </xsl:for-each>
+              </single>
+            </xsl:if>
+          </xsl:copy>
+        </xsl:for-each>
       </xsl:when>
       <xsl:otherwise><xsl:copy><xsl:apply-templates select="@* | node()" mode="pieces" /></xsl:copy></xsl:otherwise>
     </xsl:choose>
@@ -66,7 +82,7 @@
       </xsl:for-each>
     </xsl:copy>
   </xsl:template>
-  <!-- those taken of one piece, in one group -->
+  <!-- those taken of one piece, in one group: with rules of their own, an object each in it -->
   <xsl:template name="taken-together">
     <xsl:param name="list" />
     <xsl:variable name="asked" select="//@object" />
@@ -75,18 +91,32 @@
       <xsl:choose>
         <xsl:when test="not(@taken)"><xsl:copy-of select="." /></xsl:when>
         <xsl:when test="generate-id() = generate-id($its[1])">
-          <xsl:variable name="whole"><xsl:call-template name="groups-together"><xsl:with-param name="its" select="$its" /></xsl:call-template></xsl:variable>
+          <xsl:variable name="first"><xsl:apply-templates select="$its[1]/*[not(self::member or self::single)]" mode="as-text" /></xsl:variable>
+          <xsl:variable name="others">
+            <xsl:for-each select="$its[position() &gt; 1]">
+              <xsl:variable name="other"><xsl:apply-templates select="*[not(self::member or self::single)]" mode="as-text" /></xsl:variable>
+              <xsl:if test="string($other) != string($first)">x</xsl:if>
+            </xsl:for-each>
+          </xsl:variable>
+          <xsl:variable name="whole"><xsl:call-template name="groups-together"><xsl:with-param name="its" select="$its[$others = '' or not(single)] | $its[$others != '']/single/group" /></xsl:call-template></xsl:variable>
           <xsl:call-template name="group-alone"><xsl:with-param name="group" select="exsl:node-set($whole)/group" /><xsl:with-param name="asked" select="$asked" /></xsl:call-template>
         </xsl:when>
       </xsl:choose>
     </xsl:for-each>
   </xsl:template>
 
+  <xsl:template match="*" mode="as-text">
+    <xsl:value-of select="concat('&lt;', name())" />
+    <xsl:for-each select="@*"><xsl:sort select="name()" /><xsl:value-of select="concat(' ', name(), '=', .)" /></xsl:for-each>
+    <xsl:text>&gt;</xsl:text><xsl:apply-templates select="node()" mode="as-text" /><xsl:text>&lt;/&gt;</xsl:text>
+  </xsl:template>
+  <xsl:template match="text()" mode="as-text"><xsl:value-of select="normalize-space(.)" /></xsl:template>
+
   <!-- The same group several times, each with some of its members: with all of them. -->
   <xsl:template name="groups-together">
     <xsl:param name="its" />
     <group>
-      <xsl:copy-of select="$its[1]/@*[name() != 'taken'] | $its[1]/*[not(self::group or self::member)] | $its/member" />
+      <xsl:copy-of select="$its[1]/@*[name() != 'taken'] | $its[1]/*[not(self::group or self::member or self::single)] | $its/member" />
       <xsl:for-each select="$its/group">
         <xsl:variable name="same" select="$its/group[@name = current()/@name]" />
         <xsl:if test="generate-id() = generate-id($same[1])"><xsl:call-template name="groups-together"><xsl:with-param name="its" select="$same" /></xsl:call-template></xsl:if>

@@ -75,6 +75,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="gathering" />
     <xsl:call-template name="follow-all" />
     <xsl:call-template name="lighting" />
+    <xsl:call-template name="posing" />
     <xsl:call-template name="carrying" />
     <xsl:call-template name="pulling" />
     <xsl:call-template name="rising" />
@@ -147,6 +148,7 @@ function </xsl:text>
     <xsl:if test="$carriers"><xsl:text>  holdAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$live"><xsl:text>  followAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$dark"><xsl:text>  lightAll();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$posed"><xsl:text>  poseAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$states/conditions or $scenes/conditions"><xsl:text>  current().conditions?.();&#10;</xsl:text></xsl:if>
     <xsl:if test="//play and $sounds/pan/follow"><xsl:text>  panSounds();&#10;</xsl:text></xsl:if>
     <xsl:if test="$loops"><xsl:text>  loopSounds();&#10;</xsl:text></xsl:if>

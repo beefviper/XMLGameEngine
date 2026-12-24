@@ -80,7 +80,7 @@ function speedOf(thing) {
     <xsl:if test="not(. = 'count' or . = 'sum' or (. = 'lowest' or . = 'highest') and ../*[self::atleast or self::atmost or self::above or self::below])"><xsl:value-of select="concat('the ', .)" /></xsl:if>
     <xsl:if test=". = 'count' and (../@variable or ../@distance or not(../@object or ../@class))">of a number</xsl:if>
     <xsl:if test=". = 'sum' and not(../@variable)">of nothing</xsl:if>
-    <xsl:if test="$hides and . != 'count'">of things that may be out of play</xsl:if>
+    <xsl:if test="$hides and . != 'count' and not(. = 'lowest' and ../@distance = $objects/@name)">of things that may be out of play</xsl:if>
   </xsl:template>
   <xsl:template match="condition[@variable or not(@object or @class or @who = 'group')]/remaining" mode="knows" priority="2">of some that a test picks</xsl:template>
   <!-- how far it is from the nearest of some, middle to middle -->
@@ -148,6 +148,14 @@ function speedOf(thing) {
           <xsl:when test="number(remaining) = 0"><xsl:value-of select="concat('!', $list, '.some(', $there, ')')" /></xsl:when>
           <xsl:otherwise><xsl:value-of select="concat($list, '.filter(', $there, ').length &lt;= ')" /><xsl:apply-templates select="remaining" mode="value" /></xsl:otherwise>
         </xsl:choose>
+      </xsl:when>
+      <!-- the nearest of them to one thing is as far off as that is from the nearest: howFar(centre, shards) -->
+      <xsl:when test="@total = 'lowest' and @distance = $objects/@name">
+        <xsl:variable name="middle" select="$objects[@name = current()/@distance]" />
+        <xsl:if test="count(($middle/self::object | $middle/self::member/parent::group) | $dying) = count($dying)"><xsl:apply-templates select="$middle" mode="called" />.visible &amp;&amp; </xsl:if>
+        <xsl:text>howFar(</xsl:text><xsl:apply-templates select="$middle" mode="called" /><xsl:text>, </xsl:text>
+        <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$matched" /></xsl:call-template>
+        <xsl:text>) </xsl:text><xsl:apply-templates select="$number" mode="sign" /><xsl:text> </xsl:text><xsl:apply-templates select="$number" mode="value" />
       </xsl:when>
       <xsl:when test="@total = 'count'">
         <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$matched" /></xsl:call-template>

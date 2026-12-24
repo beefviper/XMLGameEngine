@@ -101,6 +101,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "touchdown", "Touchdown", "function burn(thing, fuel, seconds) {" },
 		{ "tumblers", "Tumblers", "status.right = matches(dials, setting, 'hue');" },
 		{ "vinerun", "Vine Run", "function climb(thing, speed, seconds)" },
+		{ "voiddrift", "Void Drift", "return [makeMediumA, makeMediumB, makeMediumC][mediumshardsMade++ % 3]();" },
 		{ "wicket", "Wicket", "hunt(fox, rabbit, status.pace, { ahead: 1 });" } }));
 	INFO(game);
 	const PageFolder folder("xge_test_web_js_page");
@@ -129,8 +130,8 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 	CHECK(page.find(line) != std::string::npos);
 	for (const std::string word : { "xge", "XGE", "XML", "xml", "engine", "Engine", "NaN" })
 	{
-		// a tank and a ship have a sound of that name, and a pod's help tells of one
-		if ((game == "tankduel" || game == "sunwell" || game == "touchdown") && word == "engine") { continue; }
+		// a tank and a ship have a sound of that name, and the help of two games tells of one
+		if ((game == "tankduel" || game == "sunwell" || game == "touchdown" || game == "voiddrift") && word == "engine") { continue; }
 		INFO(word);
 		CHECK(page.find(word) == std::string::npos);
 	}

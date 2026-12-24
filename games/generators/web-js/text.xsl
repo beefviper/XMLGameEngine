@@ -177,7 +177,7 @@
   </xsl:template>
 
   <!-- What stands beside words, by how wide or high those are, goes with them. -->
-  <xsl:variable name="beside-words" select="$objects[count((self::object | parent::group) | $moving) != count($moving)][position//*[not(*)][substring-before(normalize-space(.), '.width') = //object[sprite/text]/@name or substring-before(normalize-space(.), '.height') = //object[sprite/text]/@name]]
+  <xsl:variable name="beside-words" select="$objects[count((self::object | self::member/parent::group) | $moving) != count($moving)][position//*[not(*)][substring-before(normalize-space(.), '.width') = //object[sprite/text]/@name or substring-before(normalize-space(.), '.height') = //object[sprite/text]/@name]]
       [not(position//*[not(*)][normalize-space(.) = concat(ancestor::object/@name, '.width') or normalize-space(.) = concat(ancestor::object/@name, '.height')])]" />
 
   <!-- Those placed by the size of their words. -->

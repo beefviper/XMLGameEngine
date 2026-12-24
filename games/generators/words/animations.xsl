@@ -22,7 +22,7 @@
   <xsl:template match="objects//*[self::object or self::group or self::member][sprite]/animation[@name]" mode="animated" priority="1" />
   <xsl:template match="objects//*[self::object or self::group or self::member][animation[@name]]/sprite" mode="animated" priority="1">
     <xsl:if test="not(preceding-sibling::sprite)"><xsl:apply-templates select="../animation[not(once or @from = /game/pictures/animation[once]/@name)]" mode="a-look" /></xsl:if>
-    <xsl:copy-of select="." />
+    <xsl:copy><xsl:apply-templates select="@* | node()" mode="animated" /></xsl:copy>
     <xsl:if test="not(following-sibling::sprite)"><xsl:apply-templates select="../animation[once or @from = /game/pictures/animation[once]/@name]" mode="a-look" /></xsl:if>
   </xsl:template>
   <xsl:template match="objects//*[self::object or self::group or self::member]/animation | objects//group/row/animation" mode="animated"><xsl:apply-templates select="." mode="a-look" /></xsl:template>
@@ -38,7 +38,7 @@
             <xsl:copy-of select="@from | *[not(self::frame)]" />
             <xsl:for-each select="frame">
               <frame>
-                <xsl:copy-of select="$framed[@name = current()/@sprite]/* | *" />
+                <xsl:apply-templates select="$framed[@name = current()/@sprite]/* | *" mode="animated" />
               </frame>
             </xsl:for-each>
           </animation>
@@ -48,6 +48,6 @@
   </xsl:template>
   <!-- the looks that were there only for its frames -->
   <xsl:template match="objects//*[animation[not(@name)]]/sprite" mode="animated">
-    <xsl:if test="../sprite[not(@name = ../animation/frame/@sprite)]"><xsl:copy-of select="." /></xsl:if>
+    <xsl:if test="../sprite[not(@name = ../animation/frame/@sprite)]"><xsl:copy><xsl:apply-templates select="@* | node()" mode="animated" /></xsl:copy></xsl:if>
   </xsl:template>
 </xsl:stylesheet>

@@ -20,7 +20,7 @@
 
   <xsl:template match="reveal" mode="do">
     <xsl:text>reveal(</xsl:text>
-    <xsl:call-template name="list-of"><xsl:with-param name="matched" select="($kinds | $objects/self::member | $families//group[not(group)])[ancestor-or-self::*[@name = current()/@object]][not(self::member and parent::*[ancestor-or-self::*/@name = current()/@object])]" /></xsl:call-template>
+    <xsl:call-template name="list-of"><xsl:with-param name="matched" select="($kinds | $objects/self::member | $families//*[self::group or self::object][not(group or object)])[ancestor-or-self::*[@name = current()/@object]][not(self::member and parent::*[ancestor-or-self::*/@name = current()/@object])]" /></xsl:call-template>
     <xsl:if test="normalize-space(.) != ''"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:if>
     <xsl:text>);</xsl:text>
   </xsl:template>

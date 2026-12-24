@@ -223,6 +223,7 @@ set(data_generators
 	"games/generators/web-js/page.xsl"
 	"games/generators/web-js/paths.xsl"
 	"games/generators/web-js/pictures.xsl"
+	"games/generators/web-js/poses.xsl"
 	"games/generators/web-js/prepare.xsl"
 	"games/generators/web-js/pulling.xsl"
 	"games/generators/web-js/rising.xsl"

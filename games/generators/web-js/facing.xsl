@@ -16,9 +16,9 @@
 
   <xsl:template name="face-ahead">
     <xsl:param name="among" />
-    <xsl:for-each select="$objects[count((self::object | parent::group) | $facing-ahead) = count($facing-ahead)][@name = $among/@object]">
+    <xsl:for-each select="$objects[count((self::object | self::member/parent::group) | $facing-ahead) = count($facing-ahead)][@name = $among/@object]">
       <xsl:variable name="its" select="$among[@object = current()/@name]" />
-      <xsl:variable name="moves" select="(. | parent::group)/actions/action/move" />
+      <xsl:variable name="moves" select="(. | self::member/parent::group)/actions/action/move" />
       <xsl:text>  faceAhead(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>, key, {&#10;</xsl:text>
       <xsl:for-each select="$moves[not(@direction = ../preceding-sibling::action/move/@direction)]">
         <xsl:value-of select="concat('    ', @direction, ': [')" />

@@ -68,7 +68,7 @@
     <xsl:copy>
       <xsl:apply-templates select="@* | node()" mode="sized" />
       <xsl:choose>
-        <xsl:when test="parent::sprite/../heading">
+        <xsl:when test="ancestor::sprite/../heading">
           <xsl:variable name="width" select="exsl:node-set($size)/width" />
           <xsl:variable name="height" select="exsl:node-set($size)/height" />
           <xsl:variable name="side">
@@ -272,6 +272,7 @@
   <!-- Rows that say something, in a group of rows only: a member each. -->
   <xsl:template match="group" mode="rows-apart">
     <xsl:choose>
+      <xsl:when test="@single"><object><xsl:copy-of select="@*[name() != 'single'] | *" /></object></xsl:when>
       <xsl:when test="row and not(columns) and not(column or cell or member) and not(row[not(@number)]) and not(row/*[not(self::sprite or self::padding[y and not(*[2]) and string(number(y)) != 'NaN' and string(number(current()/padding/y)) != 'NaN'])]) and not(position//@object) and string(number(rows)) != 'NaN'">
         <group>
           <xsl:copy-of select="@*" />

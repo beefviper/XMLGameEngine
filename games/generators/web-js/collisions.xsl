@@ -392,7 +392,10 @@ function touchesAny(thing, others) {
               <xsl:if test="position() &gt; 1"> || </xsl:if>
               <xsl:text>other.kind === '</xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text>'</xsl:text>
             </xsl:for-each>
-            <xsl:if test="$rest"> || <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$rest" /></xsl:call-template>.includes(other)</xsl:if>
+            <xsl:choose>
+              <xsl:when test="count($rest) = 1 and not($rest/self::group)"> || other === <xsl:apply-templates select="$rest" mode="called" /></xsl:when>
+              <xsl:when test="$rest"> || <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$rest" /></xsl:call-template>.includes(other)</xsl:when>
+            </xsl:choose>
             <xsl:if test="count($kinds-named | $rest) &gt; 1 and (@sprite or @side or condition or any)">)</xsl:if>
           </xsl:when>
           <xsl:otherwise><xsl:call-template name="list-of"><xsl:with-param name="matched" select="$named" /></xsl:call-template><xsl:text>.includes(other)</xsl:text></xsl:otherwise>

@@ -65,6 +65,14 @@
   </xsl:template>
   <xsl:template match="/game/@named" mode="placed" />
 
+  <!-- it starts as it stands -->
+  <xsl:template match="objects//*[poses][sprite[1]/@name != poses/standing/@sprite]" mode="placed">
+    <xsl:copy>
+      <xsl:copy-of select="@* | sprite[@name = current()/poses/standing/@sprite]" />
+      <xsl:copy-of select="*[not(self::sprite and @name = current()/poses/standing/@sprite)]" />
+    </xsl:copy>
+  </xsl:template>
+
   <xsl:template match="objects//group[row/sprite][not(column/sprite or cell/sprite or row[sprite][velocity])]" mode="placed">
     <xsl:variable name="outer" select="." />
     <xsl:variable name="alternate" select="not(row[sprite][@number or number]) and not(row[sprite][odd and even])" />
