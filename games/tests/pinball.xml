@@ -1,0 +1,133 @@
+<!-- pinball.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Pinball should do.
+
+  The ball is 12 across; the lane it is shot up is on the right, from 430 to 460.
+  The flippers rest 30 degrees down and swing to 30 above level, in 0.1 seconds.
+-->
+<tests game="pinball" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game, the ball on the plunger</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.05</wait>
+    <expect object="ball" variable="x"><atleast>438.9</atleast></expect> <expect object="ball" variable="x"><atmost>439.1</atmost></expect>
+    <expect object="ball" variable="y"><atleast>587.5</atleast></expect> <expect object="ball" variable="y"><atmost>588.5</atmost></expect>
+    <expect object="plunger" sprite="loaded" />
+    <expect object="table" variable="balls"><equal>3</equal></expect>
+  </test>
+
+  <!-- the plunger -->
+
+  <test name="pulls" from="playing">
+    <says>space held pulls it back, the ball on it, as far as it goes</says>
+    <press button="space" />
+    <wait>1.35</wait>
+    <expect object="plunger" variable="power"><equal>100</equal></expect>
+    <expect object="ball" variable="y"><atleast>607</atleast></expect> <expect object="ball" variable="y"><atmost>609</atmost></expect>
+  </test>
+
+  <test name="shoots" from="pulls">
+    <says>let go, it shoots the ball up the lane, and off the curve into the table</says>
+    <release button="space" />
+    <expect object="plunger" sprite="empty" />
+    <expect object="ball" variable="velocity.y"><equal>-1080</equal></expect>
+    <expect object="ball" variable="x"><below>424</below><within>1.4</within></expect>
+    <expect object="ball" variable="y"><below>124</below></expect>
+    <expect object="ball" variable="velocity.x"><below>0</below></expect>
+  </test>
+
+  <!-- the flippers -->
+
+  <test name="flips" from="playing">
+    <says>one sends a ball coming down onto it back up the table</says>
+    <set variable="ball.x">179</set> <set variable="ball.y">514</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">180</set>
+    <press button="a" />
+    <expect object="leftflipper" variable="heading"><equal>330</equal><within>0.12</within></expect>
+    <expect object="ball" variable="velocity.y"><below>-360</below></expect>
+    <expect object="ball" variable="y"><below>394</below><within>0.4</within></expect>
+    <release button="a" />
+  </test>
+
+  <test name="rolls" from="playing">
+    <says>a ball lying on one rolls off it and down the drain, and the next is on the plunger</says>
+    <set variable="ball.x">164</set> <set variable="ball.y">534</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set>
+    <expect object="table" variable="balls"><equal>2</equal><within>3.5</within></expect>
+    <expect object="ball" variable="x"><atleast>438.9</atleast></expect> <expect object="ball" variable="x"><atmost>439.1</atmost></expect>
+    <expect object="plunger" sprite="loaded"><within>0.1</within></expect>
+  </test>
+
+  <test name="dropped" from="playing">
+    <says>one dropped onto it is never thrown higher than it was</says>
+    <set variable="ball.x">179</set> <set variable="ball.y">524</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set>
+    <repeat>
+      <for>0.67</for>
+      <expect object="ball" variable="y"><atleast>523</atleast></expect>
+      <expect object="ball" variable="speed"><atmost>300</atmost></expect>
+    </repeat>
+  </test>
+
+  <test name="caught" from="playing">
+    <says>one caught on a raised flipper rolls to the hinge, and lies there without a tremble</says>
+    <press button="a" />
+    <wait>0.1</wait>
+    <set variable="ball.x">179</set> <set variable="ball.y">494</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set>
+    <wait>3</wait>
+    <expect object="ball" variable="x"><below>149</below></expect>
+    <remember name="settled" object="ball" />
+    <repeat>
+      <for>1</for>
+      <expect object="ball" variable="x"><equal>settled.x</equal></expect>
+      <expect object="ball" variable="y"><equal>settled.y</equal></expect>
+    </repeat>
+  </test>
+
+  <test name="again" from="caught">
+    <says>let go it rolls down the flipper, and the next flip sends it up</says>
+    <release button="a" />
+    <wait>0.33</wait>
+    <expect object="ball" variable="x"><above><add><value>settled.x</value><value>10</value></add></above></expect>
+    <press button="a" />
+    <expect object="ball" variable="velocity.y"><below>-480</below><within>0.14</within></expect>
+  </test>
+
+  <!-- the table -->
+
+  <test name="bumper" from="playing">
+    <says>a bumper is 100, lights, and kicks the ball away faster</says>
+    <set variable="ball.x">219</set> <set variable="ball.y">214</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">240</set>
+    <expect object="ball" variable="velocity.y"><below>-240</below><within>0.17</within></expect>
+    <expect object="table" variable="score"><equal>100</equal></expect>
+    <expect object="bumper3" sprite="lit" />
+    <expect object="bumper3" sprite="dark"><within>0.25</within></expect>
+  </test>
+
+  <test name="lanes" from="playing">
+    <says>the three lanes lit give a bonus, flash, and go dark</says>
+    <set variable="ball.x"><subtract><value>lane1.x</value><value>2</value></subtract></set> <set variable="ball.y"><subtract><value>lane1.y</value><value>16</value></subtract></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">120</set> <wait>0.133</wait>
+    <set variable="ball.x"><subtract><value>lane2.x</value><value>2</value></subtract></set> <set variable="ball.y"><subtract><value>lane2.y</value><value>16</value></subtract></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">120</set> <wait>0.133</wait>
+    <set variable="ball.x"><subtract><value>lane3.x</value><value>2</value></subtract></set> <set variable="ball.y"><subtract><value>lane3.y</value><value>16</value></subtract></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">120</set> <wait>0.133</wait>
+    <expect object="table" variable="score"><equal>1150</equal></expect>
+    <expect object="table" variable="lit"><equal>0</equal></expect>
+    <expect object="lane3" sprite="flash" />
+    <expect object="lane1" sprite="dark"><within>0.7</within></expect>
+    <expect object="table" variable="score"><equal>1150</equal></expect>
+  </test>
+
+  <test name="over" from="playing">
+    <says>the third ball down the drain is the end</says>
+    <set variable="ball.x">219</set> <set variable="ball.y">604</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">360</set> <expect object="table" variable="balls"><equal>2</equal><within>0.17</within></expect>
+    <set variable="ball.x">219</set> <set variable="ball.y">604</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">360</set> <expect object="table" variable="balls"><equal>1</equal><within>0.17</within></expect>
+    <set variable="ball.x">219</set> <set variable="ball.y">604</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">360</set> <expect object="table" variable="balls"><equal>0</equal><within>0.17</within></expect>
+    <expect state="over"><within>0.1</within></expect>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+
+</tests>

@@ -1,0 +1,107 @@
+<!-- puttpark.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Putt Park should do.
+
+  Most tests give the putt its power, from 0 to 100, and let it go at once. The
+  first cup is at 650, straight ahead of the tee at 150.
+-->
+<tests game="puttpark" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a round: the ball on the first tee, the arrow on it</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.1</wait>
+    <expect object="arrow" sprite="ready"><within>0.1</within></expect>
+    <expect object="ball" variable="x"><atleast><subtract><value><subtract><value>150</value><value><divide><value>ball.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="ball" variable="x"><atmost><add><value><subtract><value>150</value><value><divide><value>ball.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect> <expect object="ball" variable="y"><atleast><subtract><value><subtract><value>300</value><value><divide><value>ball.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="ball" variable="y"><atmost><add><value><subtract><value>300</value><value><divide><value>ball.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="arrow" variable="x"><atleast><subtract><value><subtract><value>150</value><value><divide><value>arrow.width</value><value>2</value></divide></value></subtract></value><value>1</value></subtract></atleast></expect> <expect object="arrow" variable="x"><atmost><add><value><subtract><value>150</value><value><divide><value>arrow.width</value><value>2</value></divide></value></subtract></value><value>1</value></add></atmost></expect> <expect object="arrow" variable="y"><atleast><subtract><value><subtract><value>300</value><value><divide><value>arrow.height</value><value>2</value></divide></value></subtract></value><value>1</value></subtract></atleast></expect> <expect object="arrow" variable="y"><atmost><add><value><subtract><value>300</value><value><divide><value>arrow.height</value><value>2</value></divide></value></subtract></value><value>1</value></add></atmost></expect>
+    <expect object="card" variable="hole"><equal>1</equal></expect>
+  </test>
+
+  <!-- putting -->
+
+  <test name="power" from="playing">
+    <says>space held builds the power, to 100 and no further</says>
+    <press button="space" />
+    <wait>0.5</wait>
+    <expect object="arrow" variable="power"><atleast>55</atleast></expect>
+    <expect object="arrow" variable="power"><atmost>66</atmost></expect>
+    <expect object="ball" variable="velocity.x"><equal>0</equal></expect>
+    <wait>1.5</wait>
+    <expect object="arrow" variable="power"><equal>100</equal></expect>
+  </test>
+
+  <test name="strikes" from="power">
+    <says>let go, it strikes the ball along the arrow, and counts</says>
+    <release button="space" />
+    <expect object="ball" variable="velocity.x"><equal>600</equal></expect> <expect object="ball" variable="velocity.y"><atleast>-0.01</atleast></expect> <expect object="ball" variable="velocity.y"><atmost>0.01</atmost></expect>
+    <expect object="arrow" sprite="waiting" />
+    <expect object="arrow" variable="power"><equal>0</equal></expect>
+    <expect object="card" variable="strokes"><equal>1</equal></expect>
+  </test>
+
+  <test name="rolling" from="strikes">
+    <says>while it rolls space does nothing</says>
+    <press button="space" /> <wait>0.17</wait> <release button="space" />
+    <expect object="card" variable="strokes"><equal>1</equal></expect>
+  </test>
+
+  <test name="gentle" from="playing">
+    <says>a gentle putt rolls to a stop, and gets the arrow back</says>
+    <set variable="arrow.power">20</set> <press button="space" /> <release button="space" />
+    <expect object="arrow" sprite="waiting" />
+    <expect object="arrow" sprite="ready"><within>15</within></expect>
+    <expect object="ball" variable="velocity.x"><equal>0</equal></expect>
+    <expect object="ball" variable="x"><above>170</above></expect>
+    <expect object="arrow" variable="x"><atleast><subtract><value><add><value>ball.x</value><value><subtract><value><divide><value>ball.width</value><value>2</value></divide></value><value><divide><value>arrow.width</value><value>2</value></divide></value></subtract></value></add></value><value>1</value></subtract></atleast></expect> <expect object="arrow" variable="x"><atmost><add><value><add><value>ball.x</value><value><subtract><value><divide><value>ball.width</value><value>2</value></divide></value><value><divide><value>arrow.width</value><value>2</value></divide></value></subtract></value></add></value><value>1</value></add></atmost></expect>
+  </test>
+
+  <!-- the holes -->
+
+  <test name="sunk" from="playing">
+    <says>straight at the cup it drops in, and on to the next tee</says>
+    <set variable="arrow.power">70</set> <press button="space" /> <release button="space" />
+    <expect object="card" variable="sunk"><equal>1</equal><within>10</within></expect>
+    <expect sound="cup" />
+    <expect object="card" variable="hole"><equal>2</equal><within>0.1</within></expect>
+    <expect object="card" variable="total"><equal>1</equal></expect>
+    <expect object="card" variable="strokes"><equal>0</equal></expect>
+    <expect object="ball" variable="x"><atleast><subtract><value><subtract><value>150</value><value><divide><value>ball.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="ball" variable="x"><atmost><add><value><subtract><value>150</value><value><divide><value>ball.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect> <expect object="ball" variable="y"><atleast><subtract><value><subtract><value>180</value><value><divide><value>ball.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="ball" variable="y"><atmost><add><value><subtract><value>180</value><value><divide><value>ball.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="arrow" sprite="ready"><within>0.2</within></expect>
+  </test>
+
+  <test name="toofast" from="playing">
+    <says>too fast, it runs across the cup</says>
+    <set variable="arrow.power">100</set> <press button="space" /> <release button="space" />
+    <expect object="ball" variable="x"><above>661</above><within>2</within></expect>
+    <expect object="card" variable="sunk"><equal>0</equal></expect>
+    <expect object="card" variable="hole"><equal>1</equal></expect>
+  </test>
+
+  <test name="bank" from="sunk">
+    <says>the bank on the second hole turns the ball down</says>
+    <set variable="arrow.power">100</set> <press button="space" /> <release button="space" />
+    <expect object="ball" variable="velocity.y"><above>100</above><within>3.4</within></expect>
+    <expect object="ball" variable="velocity.y"><above><multiply><value>ball.velocity.x</value><value>0.5</value></multiply></above></expect>
+  </test>
+
+  <test name="post" from="playing">
+    <says>a post kicks the ball off faster than it came</says>
+    <enter scene="hole3" />
+    <expect object="card" variable="hole"><equal>3</equal><within>0.1</within></expect>
+    <expect object="arrow" sprite="ready"><within>0.1</within></expect>
+    <set variable="arrow.power">80</set> <press button="space" /> <release button="space" />
+    <repeat>
+      <until object="ball" variable="velocity.x"><below>0</below><within>4</within></until>
+      <remember name="before">ball.speed</remember>
+      <wait>0.02</wait>
+    </repeat>
+    <expect object="ball" variable="speed"><above><multiply><value>before</value><value>1.2</value></multiply></above></expect>
+  </test>
+
+</tests>

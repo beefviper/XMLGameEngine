@@ -1,0 +1,160 @@
+<!-- flaklanes.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Flak Lanes should do.
+
+  The guns turn at once: 315 is up and to the left, 0 straight up, 45 to the right.
+-->
+<tests game="flaklanes" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a round of two minutes</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect object="status" variable="time"><equal>120</equal></expect>
+    <expect object="gun1"><shown /></expect>
+    <expect object="hill"><shown /></expect>
+  </test>
+
+  <test name="fliers" from="playing">
+    <says>the fliers fly in and go round, each in its lane</says>
+    <expect object="biplanes.3.1" variable="x"><below>0</below></expect>
+    <expect object="gliders.1.1" variable="velocity.x"><below>0</below></expect>
+    <wait>2</wait>
+    <expect object="biplanes.3.1" variable="x"><above>0</above></expect>
+    <expect object="biplanes.3.1" variable="x"><below>640</below></expect>
+    <wait>4</wait>
+    <expect object="biplanes.3.1"><shown /></expect>
+    <expect object="biplanes.3.1" variable="x"><below>400</below></expect>
+    <expect object="biplanes.3.1" variable="y"><equal>60</equal></expect>
+  </test>
+
+  <!-- the guns -->
+
+  <test name="fires" from="playing">
+    <says>a gun fires straight up</says>
+    <tap button="w" />
+    <wait>0.02</wait>
+    <expect object="shell1.1" variable="velocity.x"><atleast>-0.01</atleast></expect> <expect object="shell1.1" variable="velocity.x"><atmost>0.01</atmost></expect> <expect object="shell1.1" variable="velocity.y"><equal>-360</equal></expect>
+  </test>
+
+  <test name="slants" from="fires">
+    <says>or slanted, the way it points</says>
+    <press button="d" /> <wait>0.25</wait> <release button="d" />
+    <expect object="gun1" variable="heading"><equal>45</equal></expect>
+    <tap button="w" />
+    <wait>0.02</wait>
+    <expect object="shell1.2" variable="velocity.x"><atleast>254.51</atleast></expect> <expect object="shell1.2" variable="velocity.x"><atmost>254.61</atmost></expect> <expect object="shell1.2" variable="velocity.y"><atleast>-254.61</atleast></expect> <expect object="shell1.2" variable="velocity.y"><atmost>-254.51</atmost></expect>
+  </test>
+
+  <test name="two" from="slants">
+    <says>with two shells in the air at most</says>
+    <tap button="w" />
+    <wait>0.02</wait>
+    <expect object="shell1.1"><shown /></expect>
+    <expect object="shell1.2"><shown /></expect>
+    <expect object="shell1.3"><hidden /></expect>
+  </test>
+
+  <test name="turns" from="playing">
+    <says>left, and up again; the other gun has keys of its own</says>
+    <tap button="a" />
+    <expect object="gun1" variable="heading"><equal>315</equal></expect>
+    <tap button="s" />
+    <expect object="gun1" variable="heading"><equal>0</equal></expect>
+    <tap button="right" />
+    <expect object="gun2" variable="heading"><equal>45</equal></expect>
+    <expect object="gun1" variable="heading"><equal>0</equal></expect>
+  </test>
+
+  <test name="hit" from="playing">
+    <says>a flier shot down is a point for whoever shot it</says>
+    <set variable="balloons.1.1.x"><add><value>gun2.x</value><value><subtract><value><divide><value>gun2.width</value><value>2</value></divide></value><value><divide><value>balloons.1.1.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="balloons.1.1.velocity.x">0</set>
+    <tap button="up" />
+    <expect object="balloons.1.1"><hidden /><within>1</within></expect>
+    <expect object="gun2" variable="score"><equal>1</equal></expect>
+    <expect object="gun1" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="back" from="hit">
+    <says>and another flies in where it came from</says>
+    <expect object="balloons.1.1"><shown /><within>1.6</within></expect>
+    <expect object="balloons.1.1" variable="x"><below>30</below></expect>
+    <expect object="balloons.1.1" variable="y"><equal>200</equal></expect>
+  </test>
+
+  <!-- time up -->
+
+  <test name="time" from="playing">
+    <says>the clock counts the seconds, but not while paused</says>
+    <wait>2.1</wait>
+    <expect object="status" variable="time"><equal>118</equal></expect>
+    <tap button="pause" />
+    <wait>2</wait>
+    <tap button="pause" />
+    <expect object="status" variable="time"><equal>118</equal></expect>
+  </test>
+
+  <test name="orange" from="playing">
+    <says>the most hits win</says>
+    <set variable="gun1.score">7</set>
+    <set variable="gun2.score">3</set>
+    <set variable="status.time">1</set>
+    <expect state="over"><within>1.1</within></expect>
+    <expect object="over.outcome" sprite="orange" />
+    <expect object="timeup"><shown /></expect>
+    <expect object="again"><shown /></expect>
+    <expect object="score1"><shown /></expect>
+    <expect object="hill"><shown /></expect>
+  </test>
+
+  <test name="white" from="playing">
+    <says>for the other gun too</says>
+    <set variable="gun1.score">0</set>
+    <set variable="gun2.score">1</set>
+    <set variable="status.time">1</set>
+    <expect state="over"><within>1.1</within></expect>
+    <expect object="over.outcome" sprite="white" />
+  </test>
+
+  <test name="draw" from="playing">
+    <says>as many each is a draw</says>
+    <set variable="gun1.score">5</set>
+    <set variable="gun2.score">5</set>
+    <set variable="status.time">1</set>
+    <expect state="over"><within>1.1</within></expect>
+    <expect object="over.outcome" sprite="draw" />
+  </test>
+
+  <test name="newgame" from="draw">
+    <says>space goes back to the title</says>
+    <tap button="space" />
+    <expect state="title" />
+    <expect object="timeup"><hidden /></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still, and lets it go on</says>
+    <expect object="gun1"><shown /></expect>
+    <expect object="clock"><shown /></expect>
+    <expect object="shell1.1"><hidden /></expect>
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <expect object="biplanes.1.1"><shown /></expect>
+    <remember name="then" object="biplanes.1.1" />
+    <wait>0.5</wait>
+    <expect object="biplanes.1.1" variable="x"><equal>then.x</equal></expect>
+    <expect object="biplanes.1.1" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>
