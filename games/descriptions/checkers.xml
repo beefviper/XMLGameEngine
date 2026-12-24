@@ -296,18 +296,18 @@
           <columns>8</columns>
           <rows>8</rows>
           <cells />
-          <object name="heldmark">
+          <object name="heldmark" char="h">
             <sprite>
               <bitmap from="heldmark" />
             </sprite>
           </object>
-          <object name="movemark">
+          <object name="movemark" char="m">
             <sprite><circle><radius>9</radius><color>yellow</color></circle></sprite>
           </object>
-          <object name="movablemark">
+          <object name="movablemark" char="o">
             <sprite><circle><radius>6</radius><color>cyan</color></circle></sprite>
           </object>
-          <object name="lastmark">
+          <object name="lastmark" char="l">
             <sprite>
               <bitmap from="lastmark" />
             </sprite>

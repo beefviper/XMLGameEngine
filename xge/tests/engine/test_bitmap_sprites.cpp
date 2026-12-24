@@ -33,7 +33,6 @@
 #include <fstream>
 #include <iterator>
 #include <set>
-#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -1406,85 +1405,6 @@ TEST_CASE("the shards' two pictures differ, so there is something to see", "[pri
 	CHECK(shard.animation.frames.shows().bitmaps[0]->height == shard.animation.frames.shows().bitmaps[1]->height);
 }
 
-TEST_CASE("a beam from the lens breaks exactly one shard and is taken away", "[prismfall]")
-{
-	Sky sky;
-	Game& game = sky.game;
-
-	REQUIRE(sky.whole() == 36);
-
-	// Clear of the pylons, under the fourth column.
-	Object& lens = game.object("lens");
-	lens.position.x = game.object("shards.4.4").position.x;
-	sky.executor.executeInput(Command{ CmdTriggerAction{ "lens", "shine" } }, true);
-	game.settleSpawns();
-	REQUIRE(copies::count(game, "beam") == 1);
-
-	// A thin beam leaves the middle of the lens.
-	Object& beam = game.object("beam.1");
-	beam.size = measureShapeSize(beam.drawn.picture);
-	CHECK(beam.position.x + 1.5f == Catch::Approx(lens.position.x + 27.5f));
-
-	frames(game, 80);
-
-	CHECK(sky.whole() == 35);
-	CHECK(copies::count(game, "beam") == 0);
-}
-
-TEST_CASE("the shards still win the game for the player when they are all gone, and a reset brings them back", "[prismfall]")
-{
-	Sky sky;
-	Game& game = sky.game;
-
-	for (const Object* shard : shardsOf(game)) { const_cast<Object*>(shard)->isVisible = false; }
-	REQUIRE(sky.whole() == 0);
-
-	frames(game, 1);
-	CHECK(game.getCurrentState().name == "over");
-	CHECK(game.object("over.message").lookName() == "won");
-
-	game.resetAll();
-	CHECK(sky.whole() == 36);
-}
-
-TEST_CASE("each state of Prism Fall has its own objects, and paused and the endings draw the lattice still", "[prismfall][scenes][shows]")
-{
-	Sky sky;
-	Game& game = sky.game;
-	CHECK(game.object("shards.1.1").name == "playing.shards.1.1");
-	CHECK(game.object("lives").name == "playing.lives");
-	CHECK(game.object("lens").name == "lens"); // the game's own: the title and playing show it
-	CHECK(game.isShown(game.object("lens")));
-	CHECK(game.isShown(game.object("shards.1.1")));
-	CHECK_FALSE(game.isShown(game.object("title")));
-
-	game.setCurrentState("title");
-	CHECK(game.isShown(game.object("title")));
-	CHECK(game.isShown(game.object("lens")));
-	CHECK_FALSE(game.isShown(game.object("shards.1.1")));
-	CHECK_FALSE(game.isStill(game.object("shards.1.1")));
-
-	// Paused: the lattice stands where it was, drawn under the word, lens and all.
-	game.setCurrentState("playing");
-	frames(game, 5);
-	game.pushState("paused");
-	const Vector2f at = game.object("shards.1.1").position;
-	frames(game, 40);
-	CHECK(game.object("shards.1.1").position.x == at.x);
-	CHECK(game.isStill(game.object("shards.1.1")));
-	CHECK(game.isStill(game.object("lens")));
-	CHECK(game.isStill(game.object("lives")));
-	CHECK(game.isShown(game.object("paused")));
-	game.popState();
-	frames(game, 40);
-	CHECK(game.object("shards.1.1").position.x != at.x);
-
-	game.pushState("over");
-	CHECK(game.isStill(game.object("shards.1.1")));
-	CHECK(game.isShown(game.object("over.message")));
-	CHECK(game.isShown(game.object("continue")));
-}
-
 // ------------------------------------------------------------------ schema
 
 namespace
@@ -1567,67 +1487,6 @@ TEST_CASE("an attribute the schema does not declare is turned away by both valid
 	CHECK_FALSE(verdict.weakAccepts);
 	CHECK_THAT(verdict.weakMessage, ContainsSubstring("is not declared for"));
 	CHECK_FALSE(verdict.strongAccepts);
-}
-
-TEST_CASE("the shards shed sparks four at most, and three on the lens end the game", "[prismfall][facing]")
-{
-	Game game{ "descriptions/prismfall.xml" };
-	for (auto& object : game.getCurrentObjects())
-	{
-		object.size = measureShapeSize(object.drawn.picture);
-	}
-	game.setCurrentState(0);
-	game.pushState("playing");
-
-	const auto falling = [&]
-	{
-		int n = 0;
-		for (const auto& object : game.getCurrentObjects()) { if (object.objClass == "spark" && object.isVisible) { ++n; } }
-		return n;
-	};
-
-	// The lens out of the way of the sparks while they are counted.
-	game.object("lens").collisionsOn = false;
-	int most = 0;
-	for (int frame = 0; frame < 600; ++frame)
-	{
-		game.updateObjects(xge::kSixtieth);
-		most = std::max(most, falling());
-	}
-	CHECK(most >= 1);
-	CHECK(most <= 4);
-
-	// Every spark falls straight down from below a shard, and none breaks one.
-	for (const auto& object : game.getCurrentObjects())
-	{
-		if (object.objClass == "spark" && object.isVisible) { CHECK(object.velocity.y > 0); }
-	}
-	int shards = 0;
-	for (const auto& object : game.getCurrentObjects()) { if (object.objClass == "shards" && object.isVisible) { ++shards; } }
-	CHECK(shards == 36);
-
-	// Sparks put on the lens (a stray one may find it first) until the game is
-	// lost. Each hit holds everything still for a second ("cracked").
-	Object& lens = game.object("lens");
-	lens.collisionsOn = true;
-	bool cracked = false;
-	for (int frame = 0; frame < 20000 && game.getCurrentState().name != "over"; ++frame)
-	{
-		game.updateObjects(xge::kSixtieth);
-		if (game.getCurrentState().name == "cracked") { cracked = true; continue; }
-		for (auto& object : game.getCurrentObjects())
-		{
-			if (object.objClass == "spark" && object.isVisible && object.position.y < lens.position.y - 40)
-			{
-				object.position = { lens.position.x + lens.size.x / 2, lens.position.y - object.size.y - 2 };
-				break;
-			}
-		}
-	}
-	CHECK(cracked);
-	CHECK(lens.variable.at("lives") <= 0);
-	CHECK(game.getCurrentState().name == "over");
-	CHECK(game.object("over.message").lookName() == "lost");
 }
 
 TEST_CASE("each kind of shard scores its own, and the lattice drifts faster as it thins", "[prismfall]")

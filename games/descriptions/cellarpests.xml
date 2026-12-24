@@ -994,6 +994,14 @@
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
+        <condition object="tam" variable="score">
+          <above>best.score</above>
+          <copy variable="tam.score" into="best.score" />
+        </condition>
+        <condition object="bess" variable="score">
+          <above>best.score</above>
+          <copy variable="bess.score" into="best.score" />
+        </condition>
         <condition object="tam" variable="lives"><atmost>0</atmost>
           <condition object="bess" variable="lives"><atmost>0</atmost>
             <become object="over.message" sprite="lost" />
@@ -1027,14 +1035,6 @@
         <condition object="bess" variable="down"><equal>1</equal>
           <set variable="bess.down">2</set>
           <push state="down" />
-        </condition>
-        <condition object="tam" variable="score">
-          <above>best.score</above>
-          <copy variable="tam.score" into="best.score" />
-        </condition>
-        <condition object="bess" variable="score">
-          <above>best.score</above>
-          <copy variable="bess.score" into="best.score" />
         </condition>
       </conditions>
     </state>

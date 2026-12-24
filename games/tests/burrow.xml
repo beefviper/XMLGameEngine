@@ -1,0 +1,133 @@
+<!-- burrow.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Burrow should do.
+
+  The ground is tiles of 32, the first of them 32 down; the mole starts on the
+  lawn in column 7, counting from 0, with the soil under it.
+-->
+<tests game="burrow" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: the mole on the lawn, four bugs and five stones in the soil</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="mole" variable="x"><equal>225.5</equal></expect> <expect object="mole" variable="y"><equal>65.5</equal></expect>
+    <expect object="bugs" total="count"><equal>4</equal></expect>
+    <expect object="stones" total="count"><equal>5</equal></expect>
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <!-- digging -->
+
+  <test name="digs" from="playing">
+    <says>the mole digs the soil it walks into, 10 a tile, and stops when let go</says>
+    <press button="s" /> <wait>0.67</wait> <release button="s" />
+    <expect object="status" variable="score"><atleast>10</atleast></expect>
+    <expect object="mole" variable="y"><atleast>81.5</atleast></expect>
+    <expect object="mole" distance="soil"><atleast>20</atleast></expect>
+    <remember name="before" object="mole" />
+    <wait>0.33</wait>
+    <expect object="mole" variable="x"><equal>before.x</equal></expect> <expect object="mole" variable="y"><equal>before.y</equal></expect>
+  </test>
+
+  <!-- the bugs -->
+
+  <test name="pocket" from="playing">
+    <says>an awake bug keeps to its pocket while no tunnel leads out</says>
+    <repeat>
+      <for>3</for>
+      <expect object="beetles.1" sprite="awake" />
+      <expect object="beetles.1" variable="y"><atleast>150</atleast></expect> <expect object="beetles.1" variable="y"><below>182</below></expect>
+      <expect object="beetles.1" variable="x"><atleast>182</atleast></expect> <expect object="beetles.1" variable="x"><below>310</below></expect>
+    </repeat>
+  </test>
+
+  <test name="restless" from="playing">
+    <says>a restless bug burrows through the soil as eyes, and comes out in a tunnel</says>
+    <die object="beetles" />
+    <expect object="grubs.1" sprite="eyes"><within>5</within></expect>
+    <expect object="grubs.1" sprite="awake"><within>10</within></expect>
+    <expect state="playing" />
+    <expect object="grubs.1" distance="soil"><atleast>29</atleast></expect>
+  </test>
+
+  <test name="tunnel" from="playing">
+    <says>a tunnel dug down from the lawn, the mole back at its top</says>
+    <press button="s" /> <wait>0.67</wait> <release button="s" />
+    <press button="w" /> <wait>0.67</wait> <release button="w" />
+    <expect object="mole" variable="y"><atleast>49.5</atleast></expect> <expect object="mole" variable="y"><below>81.5</below></expect>
+    <press button="s" /> <wait>0.02</wait> <release button="s" />
+  </test>
+
+  <test name="puff" from="tunnel">
+    <says>a puff dazes a bug</says>
+    <set variable="beetles.1.velocity.x">0</set> <set variable="beetles.1.velocity.y">0</set> <set variable="beetles.1.x">230</set> <set variable="beetles.1.y">134</set>
+    <tap button="space" />
+    <expect object="beetles.1" sprite="dazed"><within>0.4</within></expect>
+    <expect sound="puffed" />
+    <expect object="beetles.1" variable="hits"><equal>1</equal></expect>
+  </test>
+
+  <test name="puffedaway" from="puff">
+    <says>three before it comes round clear it</says>
+    <tap button="space" /> <wait>0.33</wait>
+    <tap button="space" />
+    <expect object="beetles.1"><hidden /><within>0.4</within></expect>
+    <expect object="status" variable="score"><atleast>200</atleast></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="comesround" from="puff">
+    <says>left alone, it comes round</says>
+    <expect object="beetles.1" sprite="dazed"><for>1.5</for></expect>
+    <expect object="beetles.1" sprite="awake"><within>0.8</within></expect>
+    <expect object="beetles.1" variable="hits"><equal>0</equal></expect>
+  </test>
+
+  <test name="caught" from="playing">
+    <says>an awake bug touching the mole catches it: a life gone, and the bugs home again</says>
+    <set variable="beetles.1.x">294</set> <set variable="beetles.1.y">70</set>
+    <expect state="caught"><within>1</within></expect>
+    <expect state="playing"><within>2</within></expect>
+    <expect object="status" variable="lives"><equal>2</equal></expect>
+    <expect object="beetles.1" variable="y"><atleast>150</atleast></expect> <expect object="beetles.1" variable="y"><below>182</below></expect>
+  </test>
+
+  <!-- the stones -->
+
+  <test name="rocks" from="playing">
+    <says>dug under, a stone rocks</says>
+    <expect object="stones.1" sprite="still" />
+    <press button="s" /> <wait>0.33</wait> <release button="s" />
+    <press button="a" /> <wait>1.67</wait> <release button="a" />
+    <expect object="mole" variable="x"><atleast>49.5</atleast></expect> <expect object="mole" variable="x"><below>81.5</below></expect>
+    <press button="s" /> <wait>0.67</wait> <release button="s" />
+    <expect object="mole" variable="y"><atleast>145.5</atleast></expect> <expect object="mole" variable="y"><below>177.5</below></expect>
+    <press button="d" />
+    <expect object="stones.1" sprite="rocking"><within>0.3</within></expect>
+    <release button="d" />
+  </test>
+
+  <test name="breaks" from="rocks">
+    <says>then drops, and breaks on the soil below</says>
+    <set variable="mole.x">385.5</set> <set variable="mole.y">65.5</set>
+    <expect object="stones.1" sprite="falling"><within>1</within></expect>
+    <expect object="stones.1"><hidden /><within>1</within></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="crushes" from="rocks">
+    <says>a bug it falls on is crushed, for 1000</says>
+    <set variable="mole.x">385.5</set> <set variable="mole.y">65.5</set>
+    <expect object="stones.1" sprite="falling"><within>1</within></expect>
+    <set variable="beetles.1.x">102</set> <set variable="beetles.1.y">166</set>
+    <expect object="beetles.1"><hidden /><within>0.5</within></expect>
+    <expect object="status" variable="score"><atleast>1000</atleast></expect>
+  </test>
+
+</tests>

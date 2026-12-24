@@ -1,0 +1,178 @@
+<!-- coralkeep.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Coral Keep should do.
+
+  The lanes are 50, 105, 160 and 215 down. A test that needs a raider in one of
+  them reveals it there.
+-->
+<tests game="coralkeep" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: six buildings, three posts turned their ways, and no raider yet</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect scene="wave1" />
+    <expect class="building" total="count"><equal>6</equal></expect>
+    <expect object="leftpost" variable="heading"><equal>45</equal></expect>
+    <expect object="middlepost" variable="heading"><equal>0</equal></expect>
+    <expect object="rightpost" variable="heading"><equal>315</equal></expect>
+    <expect class="raider" total="count"><equal>0</equal></expect>
+  </test>
+
+  <!-- the raiders -->
+
+  <test name="launch" from="playing">
+    <says>every three seconds one is off across the top lane</says>
+    <wait>2.85</wait>
+    <expect class="raider" total="count"><equal>0</equal></expect>
+    <expect class="raider" total="count"><equal>1</equal><within>0.4</within></expect>
+    <expect class="raider" variable="y"><equal>50</equal></expect>
+    <expect class="raider" variable="velocity.x"><equal>120</equal></expect>
+  </test>
+
+  <test name="lower" from="playing">
+    <says>off the right edge, one comes back a lane lower</says>
+    <reveal object="wave1.lane1.1" />
+    <set variable="wave1.lane1.1.x"><subtract><value>639</value><value>wave1.lane1.1.width</value></subtract></set>
+    <wait>0.02</wait>
+    <expect object="wave1.lane1.1"><hidden /><within>0.1</within></expect>
+    <expect class="raider" total="count"><equal>1</equal></expect>
+    <expect class="raider" variable="y"><equal>105</equal></expect>
+    <expect class="raider" variable="x"><below>0</below></expect>
+  </test>
+
+  <test name="lowest" from="playing">
+    <says>the lowest lane goes round and round</says>
+    <reveal object="wave1.lane4.1" />
+    <expect object="wave1.lane4.1" variable="y"><equal>215</equal></expect>
+    <set variable="wave1.lane4.1.x">641</set>
+    <wait>0.02</wait>
+    <expect object="wave1.lane4.1"><shown /></expect>
+    <expect object="wave1.lane4.1" variable="x"><below>100</below></expect>
+    <expect object="wave1.lane4.1" variable="y"><equal>215</equal></expect>
+  </test>
+
+  <test name="bolt" from="lowest">
+    <says>and fires bolts, that fall</says>
+    <expect class="bolt" total="count"><equal>1</equal><within>5</within></expect>
+    <expect object="bolt.1" variable="velocity.y"><equal>300</equal></expect>
+    <expect object="bolt.1" variable="y"><atleast><add><value>wave1.lane4.1.y</value><value><subtract><value>wave1.lane4.1.height</value><value>1</value></subtract></value></add></atleast></expect>
+  </test>
+
+  <test name="building" from="bolt">
+    <says>a bolt takes a building, which leaves a burst for a moment</says>
+    <set variable="bolt.1.x"><add><value>domes.1.1.x</value><value>10</value></add></set> <set variable="bolt.1.y"><subtract><value>domes.1.1.y</value><value><add><value>bolt.1.height</value><value>2</value></add></value></subtract></set>
+    <wait>0.05</wait>
+    <expect object="domes.1.1"><hidden /></expect>
+    <expect sound="lost" />
+    <expect class="building" total="count"><equal>5</equal></expect>
+    <expect object="ruin.1"><shown /></expect>
+    <expect object="ruin.1"><hidden /><within>1</within></expect>
+  </test>
+
+  <!-- the posts -->
+
+  <test name="fires" from="playing">
+    <says>each post fires along its own heading</says>
+    <tap button="a" />
+    <tap button="w" />
+    <tap button="d" />
+    <wait>0.02</wait>
+    <expect class="harpoon" total="count"><equal>3</equal></expect>
+    <expect object="leftharpoon.1" variable="velocity.x"><above>240</above></expect> <expect object="leftharpoon.1" variable="velocity.y"><below>-240</below></expect>
+    <expect object="middleharpoon.1" variable="velocity.x"><atleast>-0.01</atleast></expect> <expect object="middleharpoon.1" variable="velocity.x"><atmost>0.01</atmost></expect> <expect object="middleharpoon.1" variable="velocity.y"><equal>-420</equal></expect>
+    <expect object="rightharpoon.1" variable="velocity.x"><below>-240</below></expect> <expect object="rightharpoon.1" variable="velocity.y"><below>-240</below></expect>
+  </test>
+
+  <test name="arrows" from="playing">
+    <says>the arrows fire them too</says>
+    <tap button="left" />
+    <tap button="up" />
+    <tap button="right" />
+    <wait>0.02</wait>
+    <expect class="harpoon" total="count"><equal>3</equal></expect>
+  </test>
+
+  <test name="hit" from="fires">
+    <says>a harpoon takes a raider, for 100, and both are gone but for a burst</says>
+    <reveal object="wave1.lane3.1" />
+    <set variable="wave1.lane3.1.x"><subtract><value>middleharpoon.1.x</value><value><divide><value>wave1.lane3.1.width</value><value>2</value></divide></value></subtract></set> <set variable="wave1.lane3.1.y"><subtract><value>middleharpoon.1.y</value><value><add><value>wave1.lane3.1.height</value><value>4</value></add></value></subtract></set>
+    <wait>0.05</wait>
+    <expect object="wave1.lane3.1"><hidden /></expect>
+    <expect object="middleharpoon.1"><hidden /></expect>
+    <expect object="status" variable="score"><equal>100</equal></expect>
+    <expect object="tally" variable="downed"><equal>1</equal></expect>
+    <expect object="boom.1"><shown /></expect>
+    <expect object="boom.1"><hidden /><within>0.6</within></expect>
+  </test>
+
+  <!-- the waves -->
+
+  <test name="second" from="playing">
+    <says>twelve down brings the second wave, quicker, its count begun again</says>
+    <set variable="tally.downed">12</set>
+    <expect scene="wave2"><within>0.1</within></expect>
+    <expect object="tally" variable="downed"><equal>0</equal></expect>
+    <expect state="playing" />
+    <expect class="raider" total="count"><equal>1</equal><within>2.4</within></expect>
+    <expect class="raider" variable="velocity.x"><equal>168</equal></expect>
+  </test>
+
+  <test name="third" from="second">
+    <says>and sixteen the third, which fills two lanes at once</says>
+    <set variable="tally.downed">15</set>
+    <wait>0.05</wait>
+    <expect scene="wave2" />
+    <set variable="tally.downed">16</set>
+    <expect scene="wave3"><within>0.1</within></expect>
+    <wait>2</wait>
+    <expect class="raider" total="count"><equal>0</equal></expect>
+    <expect class="raider" total="count"><equal>2</equal><within>0.4</within></expect>
+    <expect class="raider" variable="y"><equal>50</equal></expect>
+    <expect class="raider" variable="y"><equal>160</equal></expect>
+    <expect class="raider" variable="velocity.x"><equal>210</equal></expect>
+  </test>
+
+  <test name="won" from="third">
+    <says>twenty there win</says>
+    <set variable="tally.downed">20</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message" sprite="won" />
+  </test>
+
+  <test name="lost" from="playing">
+    <says>the keep gone is the end</says>
+    <die object="keep" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message" sprite="lost" />
+    <expect object="leftpost"><shown /></expect>
+    <expect object="again"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="lost">
+    <says>space plays again with everything back</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect class="building" total="count"><equal>6</equal></expect>
+  </test>
+
+  <test name="paused" from="bolt">
+    <says>pause holds it all still</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="middlepost"><shown /></expect>
+    <expect object="domes.1.1"><shown /></expect>
+    <remember name="then" object="bolt.1" />
+    <wait>0.3</wait>
+    <expect object="bolt.1" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

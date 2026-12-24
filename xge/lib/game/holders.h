@@ -55,6 +55,11 @@ namespace xge
 		// of them, by its number, sent into another (false: not there).
 		std::vector<Object*> heldIn(Name holder);
 		bool sendItem(int number, Name from, Name into);
+		// A game's test: that item laid on a holder from wherever it lies,
+		// showing `sprite` if given; and the name of the holder or the hand
+		// that has it (empty: none).
+		bool layItem(Object& item, Object& into, Name sprite);
+		Name whereIs(const Object& item);
 
 		// The deal at the start of a state, and where every held item is drawn.
 		void sendStarts();
@@ -82,10 +87,6 @@ namespace xge
 		float itemWait{};
 		bool itemTurnBegun{ true };
 		static constexpr float kItemPace = 0.5f;
-
-		// For tests: the next <starts> puts these items on top of the starting
-		// holder after shuffling, the first on top, before the holders are dealt.
-		std::vector<int> stackedStart;
 
 	private:
 		Game& game;

@@ -1,0 +1,357 @@
+<!-- embers.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Embers should do.
+
+  The pails are 110 wide, 420 down in a window 800 wide and 600 high; the imp
+  stands on the ridge, 104 down.
+-->
+<tests game="embers" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: a stack of three pails, the imp on the ridge, no ember yet</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect scene="wave1" />
+    <expect object="pail" sprite="three" />
+    <expect object="pail" variable="pails"><equal>3</equal></expect>
+    <expect object="pail" variable="score"><equal>0</equal></expect>
+    <expect object="wave1.imp" variable="y"><atleast><subtract><value><subtract><value>104</value><value>wave1.imp.height</value></subtract></value><value>1</value></subtract></atleast></expect> <expect object="wave1.imp" variable="y"><atmost><add><value><subtract><value>104</value><value>wave1.imp.height</value></subtract></value><value>1</value></add></atmost></expect>
+    <expect class="ember" total="count"><equal>0</equal></expect>
+  </test>
+
+  <!-- the imp -->
+
+  <test name="drops" from="playing">
+    <says>it drops an ember from under itself every 0.7 seconds</says>
+    <wait>0.5</wait>
+    <expect class="ember" total="count"><equal>0</equal></expect>
+    <expect class="ember" total="count"><equal>1</equal><within>0.3</within></expect>
+    <expect object="wave1.ember.1" variable="x"><atleast><subtract><value><add><value>wave1.imp.x</value><value>10</value></add></value><value>14</value></subtract></atleast></expect> <expect object="wave1.ember.1" variable="x"><atmost><add><value><add><value>wave1.imp.x</value><value>10</value></add></value><value>14</value></add></atmost></expect>
+    <expect object="wave1.ember.1" variable="y"><atleast>104</atleast></expect>
+    <expect object="wave1.ember.1" variable="velocity.x"><equal>0</equal></expect> <expect object="wave1.ember.1" variable="velocity.y"><equal>150</equal></expect>
+    <set variable="pail.y">2000</set>
+    <expect class="ember" total="count"><equal>4</equal><within>2.3</within></expect>
+  </test>
+
+  <test name="ridge" from="playing">
+    <says>it keeps to the ridge, and between the sides</says>
+    <set variable="pail.pails">100</set>
+    <repeat>
+      <for>20</for>
+      <expect object="wave1.imp" variable="x"><atleast>-10</atleast></expect>
+      <expect object="wave1.imp" variable="x"><atmost><subtract><value>810</value><value>wave1.imp.width</value></subtract></atmost></expect>
+      <expect object="wave1.imp" variable="velocity.y"><equal>0</equal></expect>
+    </repeat>
+  </test>
+
+  <test name="mind" from="playing">
+    <says>it changes its mind long before it gets to a side</says>
+    <remember name="way">wave1.imp.velocity.x</remember>
+    <expect object="wave1.imp" variable="velocity.x"><equal><subtract><value>0</value><value>way</value></subtract></equal><within>1.6</within></expect>
+    <expect object="wave1.imp" variable="x"><atleast>20</atleast></expect>
+    <expect object="wave1.imp" variable="x"><atmost><subtract><value>780</value><value>wave1.imp.width</value></subtract></atmost></expect>
+  </test>
+
+  <!-- the pails -->
+
+  <test name="slides" from="playing">
+    <says>the keys slide them, and they stop at the sides</says>
+    <set variable="pail.pails">100</set>
+    <remember name="from">pail.x</remember>
+    <press button="a" /> <wait>0.1</wait> <release button="a" />
+    <expect object="pail" variable="x"><atleast><subtract><value><subtract><value>from</value><value>54</value></subtract></value><value>0.5</value></subtract></atleast></expect> <expect object="pail" variable="x"><atmost><add><value><subtract><value>from</value><value>54</value></subtract></value><value>0.5</value></add></atmost></expect>
+    <press button="a" /> <wait>3</wait> <release button="a" />
+    <expect object="pail" variable="x"><equal>0</equal></expect>
+    <press button="d" /> <wait>3</wait> <release button="d" />
+    <expect object="pail" variable="x"><equal>690</equal></expect>
+  </test>
+
+  <test name="mouse" from="playing">
+    <says>the mouse moves them</says>
+    <point><x>200</x><y>430</y></point>
+    <wait>0.02</wait>
+    <expect object="pail" variable="x"><atleast>144</atleast></expect> <expect object="pail" variable="x"><atmost>146</atmost></expect>
+  </test>
+
+  <test name="caught" from="playing">
+    <says>an ember caught is a point, and gone</says>
+    <expect class="ember" total="count"><equal>1</equal><within>0.8</within></expect>
+    <set variable="wave1.ember.1.x"><add><value>pail.x</value><value>20</value></add></set> <set variable="wave1.ember.1.y"><subtract><value>pail.y</value><value>24</value></subtract></set>
+    <wait>0.05</wait>
+    <expect object="wave1.ember.1"><hidden /></expect>
+    <expect object="pail" variable="score"><equal>1</equal></expect>
+    <expect sound="hiss" />
+  </test>
+
+  <test name="missed" from="playing">
+    <says>one on the ground costs a pail, and puts out every ember in the air</says>
+    <set variable="pail.x">0</set>
+    <expect class="ember" total="count"><equal>3</equal><within>2.3</within></expect>
+    <set variable="wave1.ember.1.x">700</set> <set variable="wave1.ember.1.y">575</set>
+    <wait>0.05</wait>
+    <expect object="pail" variable="pails"><equal>2</equal></expect>
+    <expect object="pail" sprite="two" />
+    <expect class="ember" total="count"><equal>0</equal></expect>
+    <expect object="pail" variable="score"><equal>0</equal></expect>
+    <!-- the imp goes on -->
+    <expect class="ember" total="count"><equal>1</equal><within>0.8</within></expect>
+  </test>
+
+  <test name="lost" from="missed">
+    <says>the third pail lost is the end</says>
+    <set variable="wave1.ember.1.x">700</set> <set variable="wave1.ember.1.y">575</set>
+    <wait>0.05</wait>
+    <expect object="pail" sprite="one" />
+    <expect state="playing" />
+    <expect class="ember" total="count"><equal>1</equal><within>0.8</within></expect>
+    <set variable="wave1.ember.1.x">700</set> <set variable="wave1.ember.1.y">575</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="pail" variable="pails"><equal>0</equal></expect>
+    <expect object="over.message" sprite="lost" />
+  </test>
+
+  <test name="newgame" from="lost">
+    <says>space starts over with everything back</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect scene="wave1" />
+    <expect object="pail" sprite="three" />
+    <expect object="pail" variable="pails"><equal>3</equal></expect>
+    <expect object="pail" variable="score"><equal>0</equal></expect>
+    <expect class="ember" total="count"><equal>0</equal></expect>
+  </test>
+
+  <!-- the waves -->
+
+  <test name="wave2" from="playing">
+    <says>10 ends wave 1; the next has a quicker imp, and embers worth 2</says>
+    <set variable="pail.score">10</set>
+    <expect scene="wave2"><within>0.1</within></expect>
+    <expect state="playing" />
+    <expect class="ember" total="count"><equal>1</equal><within>0.8</within></expect>
+    <expect object="wave2.ember.1" variable="velocity.y"><atleast>179.9</atleast></expect> <expect object="wave2.ember.1" variable="velocity.y"><atmost>180.1</atmost></expect>
+    <condition object="wave2.imp" variable="velocity.x"><above>0</above>
+      <expect object="wave2.imp" variable="velocity.x"><atleast>179.9</atleast></expect> <expect object="wave2.imp" variable="velocity.x"><atmost>180.1</atmost></expect>
+      <otherwise>
+        <expect object="wave2.imp" variable="velocity.x"><atleast>-180.1</atleast></expect> <expect object="wave2.imp" variable="velocity.x"><atmost>-179.9</atmost></expect>
+      </otherwise>
+    </condition>
+    <set variable="wave2.ember.1.x"><add><value>pail.x</value><value>20</value></add></set> <set variable="wave2.ember.1.y"><subtract><value>pail.y</value><value>24</value></subtract></set>
+    <wait>0.05</wait>
+    <expect object="pail" variable="score"><equal>12</equal></expect>
+  </test>
+
+  <test name="wave3" from="wave2">
+    <says>50 ends wave 2; the next has a quicker imp, and embers worth 3</says>
+    <set variable="pail.score">50</set>
+    <expect scene="wave3"><within>0.1</within></expect>
+    <expect state="playing" />
+    <expect class="ember" total="count"><equal>1</equal><within>0.8</within></expect>
+    <expect object="wave3.ember.1" variable="velocity.y"><atleast>209.9</atleast></expect> <expect object="wave3.ember.1" variable="velocity.y"><atmost>210.1</atmost></expect>
+    <condition object="wave3.imp" variable="velocity.x"><above>0</above>
+      <expect object="wave3.imp" variable="velocity.x"><atleast>209.9</atleast></expect> <expect object="wave3.imp" variable="velocity.x"><atmost>210.1</atmost></expect>
+      <otherwise>
+        <expect object="wave3.imp" variable="velocity.x"><atleast>-210.1</atleast></expect> <expect object="wave3.imp" variable="velocity.x"><atmost>-209.9</atmost></expect>
+      </otherwise>
+    </condition>
+    <set variable="wave3.ember.1.x"><add><value>pail.x</value><value>20</value></add></set> <set variable="wave3.ember.1.y"><subtract><value>pail.y</value><value>24</value></subtract></set>
+    <wait>0.05</wait>
+    <expect object="pail" variable="score"><equal>53</equal></expect>
+  </test>
+
+  <test name="wave4" from="wave3">
+    <says>140 ends wave 3; the next has a quicker imp, and embers worth 4</says>
+    <set variable="pail.score">140</set>
+    <expect scene="wave4"><within>0.1</within></expect>
+    <expect state="playing" />
+    <expect class="ember" total="count"><equal>1</equal><within>0.8</within></expect>
+    <expect object="wave4.ember.1" variable="velocity.y"><atleast>239.9</atleast></expect> <expect object="wave4.ember.1" variable="velocity.y"><atmost>240.1</atmost></expect>
+    <condition object="wave4.imp" variable="velocity.x"><above>0</above>
+      <expect object="wave4.imp" variable="velocity.x"><atleast>239.9</atleast></expect> <expect object="wave4.imp" variable="velocity.x"><atmost>240.1</atmost></expect>
+      <otherwise>
+        <expect object="wave4.imp" variable="velocity.x"><atleast>-240.1</atleast></expect> <expect object="wave4.imp" variable="velocity.x"><atmost>-239.9</atmost></expect>
+      </otherwise>
+    </condition>
+    <set variable="wave4.ember.1.x"><add><value>pail.x</value><value>20</value></add></set> <set variable="wave4.ember.1.y"><subtract><value>pail.y</value><value>24</value></subtract></set>
+    <wait>0.05</wait>
+    <expect object="pail" variable="score"><equal>144</equal></expect>
+  </test>
+
+  <test name="wave5" from="wave4">
+    <says>300 ends wave 4; the next has a quicker imp, and embers worth 5</says>
+    <set variable="pail.score">300</set>
+    <expect scene="wave5"><within>0.1</within></expect>
+    <expect state="playing" />
+    <expect class="ember" total="count"><equal>1</equal><within>0.8</within></expect>
+    <expect object="wave5.ember.1" variable="velocity.y"><atleast>269.9</atleast></expect> <expect object="wave5.ember.1" variable="velocity.y"><atmost>270.1</atmost></expect>
+    <condition object="wave5.imp" variable="velocity.x"><above>0</above>
+      <expect object="wave5.imp" variable="velocity.x"><atleast>269.9</atleast></expect> <expect object="wave5.imp" variable="velocity.x"><atmost>270.1</atmost></expect>
+      <otherwise>
+        <expect object="wave5.imp" variable="velocity.x"><atleast>-270.1</atleast></expect> <expect object="wave5.imp" variable="velocity.x"><atmost>-269.9</atmost></expect>
+      </otherwise>
+    </condition>
+    <set variable="wave5.ember.1.x"><add><value>pail.x</value><value>20</value></add></set> <set variable="wave5.ember.1.y"><subtract><value>pail.y</value><value>24</value></subtract></set>
+    <wait>0.05</wait>
+    <expect object="pail" variable="score"><equal>305</equal></expect>
+  </test>
+
+  <test name="wave6" from="wave5">
+    <says>550 ends wave 5; the next has a quicker imp, and embers worth 6</says>
+    <set variable="pail.score">550</set>
+    <expect scene="wave6"><within>0.1</within></expect>
+    <expect state="playing" />
+    <expect class="ember" total="count"><equal>1</equal><within>0.8</within></expect>
+    <expect object="wave6.ember.1" variable="velocity.y"><atleast>299.9</atleast></expect> <expect object="wave6.ember.1" variable="velocity.y"><atmost>300.1</atmost></expect>
+    <condition object="wave6.imp" variable="velocity.x"><above>0</above>
+      <expect object="wave6.imp" variable="velocity.x"><atleast>299.9</atleast></expect> <expect object="wave6.imp" variable="velocity.x"><atmost>300.1</atmost></expect>
+      <otherwise>
+        <expect object="wave6.imp" variable="velocity.x"><atleast>-300.1</atleast></expect> <expect object="wave6.imp" variable="velocity.x"><atmost>-299.9</atmost></expect>
+      </otherwise>
+    </condition>
+    <set variable="wave6.ember.1.x"><add><value>pail.x</value><value>20</value></add></set> <set variable="wave6.ember.1.y"><subtract><value>pail.y</value><value>24</value></subtract></set>
+    <wait>0.05</wait>
+    <expect object="pail" variable="score"><equal>556</equal></expect>
+  </test>
+
+  <test name="wave7" from="wave6">
+    <says>1000 ends wave 6; the next has a quicker imp, and embers worth 7</says>
+    <set variable="pail.score">1000</set>
+    <expect scene="wave7"><within>0.1</within></expect>
+    <expect state="playing" />
+    <expect class="ember" total="count"><equal>1</equal><within>0.8</within></expect>
+    <expect object="wave7.ember.1" variable="velocity.y"><atleast>329.9</atleast></expect> <expect object="wave7.ember.1" variable="velocity.y"><atmost>330.1</atmost></expect>
+    <condition object="wave7.imp" variable="velocity.x"><above>0</above>
+      <expect object="wave7.imp" variable="velocity.x"><atleast>329.9</atleast></expect> <expect object="wave7.imp" variable="velocity.x"><atmost>330.1</atmost></expect>
+      <otherwise>
+        <expect object="wave7.imp" variable="velocity.x"><atleast>-330.1</atleast></expect> <expect object="wave7.imp" variable="velocity.x"><atmost>-329.9</atmost></expect>
+      </otherwise>
+    </condition>
+    <set variable="wave7.ember.1.x"><add><value>pail.x</value><value>20</value></add></set> <set variable="wave7.ember.1.y"><subtract><value>pail.y</value><value>24</value></subtract></set>
+    <wait>0.05</wait>
+    <expect object="pail" variable="score"><equal>1007</equal></expect>
+  </test>
+
+  <test name="wave8" from="wave7">
+    <says>1700 ends wave 7; the next has a quicker imp, and embers worth 8</says>
+    <set variable="pail.score">1700</set>
+    <expect scene="wave8"><within>0.1</within></expect>
+    <expect state="playing" />
+    <expect class="ember" total="count"><equal>1</equal><within>0.8</within></expect>
+    <expect object="wave8.ember.1" variable="velocity.y"><atleast>359.9</atleast></expect> <expect object="wave8.ember.1" variable="velocity.y"><atmost>360.1</atmost></expect>
+    <condition object="wave8.imp" variable="velocity.x"><above>0</above>
+      <expect object="wave8.imp" variable="velocity.x"><atleast>359.9</atleast></expect> <expect object="wave8.imp" variable="velocity.x"><atmost>360.1</atmost></expect>
+      <otherwise>
+        <expect object="wave8.imp" variable="velocity.x"><atleast>-360.1</atleast></expect> <expect object="wave8.imp" variable="velocity.x"><atmost>-359.9</atmost></expect>
+      </otherwise>
+    </condition>
+    <set variable="wave8.ember.1.x"><add><value>pail.x</value><value>20</value></add></set> <set variable="wave8.ember.1.y"><subtract><value>pail.y</value><value>24</value></subtract></set>
+    <wait>0.05</wait>
+    <expect object="pail" variable="score"><equal>1708</equal></expect>
+  </test>
+
+  <test name="often" from="wave8">
+    <says>the last wave drops one every 0.24 seconds</says>
+    <set variable="pail.y">2000</set>
+    <wait>0.1</wait>
+    <expect class="ember" total="count"><equal>5</equal><within>1.35</within></expect>
+  </test>
+
+  <test name="won" from="wave8">
+    <says>2900 in it wins</says>
+    <set variable="pail.score">2900</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message" sprite="won" />
+  </test>
+
+  <test name="left" from="playing">
+    <says>a wave left is gone, its imp and its embers</says>
+    <set variable="pail.pails">100</set>
+    <expect class="ember" total="count"><equal>2</equal><within>1.5</within></expect>
+    <set variable="pail.score">10</set>
+    <expect scene="wave2"><within>0.1</within></expect>
+    <expect object="wave1.imp"><hidden /></expect>
+    <expect object="wave2.imp"><shown /></expect>
+    <remember name="stood">wave1.imp.x</remember>
+    <wait>1</wait>
+    <expect object="wave1.imp" variable="x"><equal>stood</equal></expect>
+  </test>
+
+  <test name="carries" from="playing">
+    <says>a key held carries on into the next wave</says>
+    <set variable="pail.pails">100</set>
+    <remember name="from">pail.x</remember>
+    <press button="d" />
+    <wait>0.1</wait>
+    <expect object="pail" variable="x"><atleast><subtract><value><add><value>from</value><value>54</value></add></value><value>0.5</value></subtract></atleast></expect> <expect object="pail" variable="x"><atmost><add><value><add><value>from</value><value>54</value></add></value><value>0.5</value></add></atmost></expect>
+    <set variable="pail.score">10</set>
+    <wait>0.1</wait>
+    <expect scene="wave2" />
+    <expect object="pail" variable="x"><atleast><subtract><value><add><value>from</value><value>108</value></add></value><value>0.5</value></subtract></atleast></expect> <expect object="pail" variable="x"><atmost><add><value><add><value>from</value><value>108</value></add></value><value>0.5</value></add></atmost></expect>
+    <release button="d" />
+  </test>
+
+  <test name="paused" from="drops">
+    <says>pause holds it all still</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="pail"><shown /></expect>
+    <expect object="wave1.imp"><shown /></expect>
+    <expect object="score"><shown /></expect>
+    <remember name="then" object="wave1.imp" />
+    <wait>0.4</wait>
+    <expect object="wave1.imp" variable="x"><equal>then.x</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+    <expect scene="wave1" />
+  </test>
+
+  <!-- whole waves -->
+
+  <test name="quick" from="playing">
+    <says>whoever is always under the lowest ember gets through the first with every pail</says>
+    <remember name="under">400</remember>
+    <repeat>
+      <until scene="wave2"><within>20</within></until>
+      <!-- the pails go under the lowest ember -->
+      <remember name="lowest">0</remember>
+      <condition object="wave1.ember.1" variable="y"><above>lowest</above>
+        <remember name="lowest">wave1.ember.1.y</remember>
+        <remember name="under"><add><value>wave1.ember.1.x</value><value>12</value></add></remember>
+      </condition>
+      <condition object="wave1.ember.2" variable="y"><above>lowest</above>
+        <remember name="lowest">wave1.ember.2.y</remember>
+        <remember name="under"><add><value>wave1.ember.2.x</value><value>12</value></add></remember>
+      </condition>
+      <condition object="wave1.ember.3" variable="y"><above>lowest</above>
+        <remember name="lowest">wave1.ember.3.y</remember>
+        <remember name="under"><add><value>wave1.ember.3.x</value><value>12</value></add></remember>
+      </condition>
+      <condition object="wave1.ember.4" variable="y"><above>lowest</above>
+        <remember name="lowest">wave1.ember.4.y</remember>
+        <remember name="under"><add><value>wave1.ember.4.x</value><value>12</value></add></remember>
+      </condition>
+      <condition object="wave1.ember.5" variable="y"><above>lowest</above>
+        <remember name="lowest">wave1.ember.5.y</remember>
+        <remember name="under"><add><value>wave1.ember.5.x</value><value>12</value></add></remember>
+      </condition>
+      <condition object="wave1.ember.6" variable="y"><above>lowest</above>
+        <remember name="lowest">wave1.ember.6.y</remember>
+        <remember name="under"><add><value>wave1.ember.6.x</value><value>12</value></add></remember>
+      </condition>
+      <condition object="wave1.ember.7" variable="y"><above>lowest</above>
+        <remember name="lowest">wave1.ember.7.y</remember>
+        <remember name="under"><add><value>wave1.ember.7.x</value><value>12</value></add></remember>
+      </condition>
+      <point><x>under</x><y>430</y></point>
+      <wait>0.02</wait>
+    </repeat>
+    <expect object="pail" variable="pails"><equal>3</equal></expect>
+  </test>
+
+</tests>

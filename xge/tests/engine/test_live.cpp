@@ -21,13 +21,10 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_string.hpp>
 
-#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <memory>
 #include <string>
-#include <utility>
-#include <vector>
 
 using namespace xge;
 using Catch::Approx;
@@ -301,90 +298,6 @@ TEST_CASE("an object out of play does not act on a key", "[live]")
 	play.tap(KeyCode::Space);
 	play.frames(1);
 	CHECK(copies::count(play.game, "shot") == 1);
-}
-
-TEST_CASE("dockside.xml: a fish that bites is claimed by that hook, landed for its worth, and back in its row", "[live][dockside]")
-{
-	Played play("descriptions/dockside.xml");
-	play.tap(KeyCode::Num1);
-	REQUIRE(play.state() == "playing");
-
-	// Keep the shark well away, and put the hook just over the first grouper.
-	play.get("shark").position = { 700, 195 };
-	play.get("shark").velocity = { 0, 0 };
-	Object& fish = play.get("grouper.1");
-	REQUIRE(fish.variable.at("worth") == Approx(6));
-	const Vector2f start = fish.position;
-	Object& hook = play.get("hook1");
-	hook.position = { fish.position.x + 10, fish.position.y - 6 };
-	play.frames(2);
-	CHECK(play.game.carrying(play.get("hook1")) == fish.name);
-	CHECK(play.get("hook1").variable.at("line") == Approx(2));
-	CHECK(fish.variable.at("by") == Approx(1));
-	CHECK(fish.velocity.x == Approx(0));
-
-	// Reel it up.
-	play.engine.handleKeyPressed(KeyCode::W);
-	for (int i = 0; i < 400 && play.get("left").variable.at("score") == 0.0f; ++i) { play.frames(1); }
-	play.engine.handleKeyReleased(KeyCode::W);
-
-	CHECK(play.get("left").variable.at("score") == Approx(6));
-	CHECK(play.get("right").variable.at("score") == Approx(0));
-	CHECK(play.game.carrying(play.get("hook1")).empty());
-	CHECK(play.get("hook1").variable.at("line") == Approx(0));
-	const Object& again = play.get("grouper.1");
-	CHECK(again.isVisible);
-	CHECK(again.variable.at("by") == Approx(0));
-	CHECK(again.position.y == Approx(start.y).margin(2));
-}
-
-TEST_CASE("dockside.xml: a hook on its way up takes no second fish, and the shark eats the one on it", "[live][dockside]")
-{
-	Played play("descriptions/dockside.xml");
-	play.tap(KeyCode::Num1);
-	play.get("shark").position = { 700, 195 };
-	play.get("shark").velocity = { 0, 0 };
-
-	Object& grouper = play.get("grouper.1");
-	Object& hook = play.get("hook1");
-	hook.position = { grouper.position.x + 10, grouper.position.y - 6 };
-	play.frames(2);
-	REQUIRE(play.game.carrying(hook) == grouper.name);
-
-	// Reel up through a bream: the hook keeps the grouper.
-	Object& bream = play.get("bream.2");
-	bream.position = { hook.position.x - 10, hook.position.y - 30 };
-	bream.velocity = { 0, 0 };
-	play.engine.handleKeyPressed(KeyCode::W);
-	play.frames(20);
-	play.engine.handleKeyReleased(KeyCode::W);
-	CHECK(play.game.carrying(play.get("hook1")) == grouper.name);
-	CHECK(play.get("bream.2").variable.at("by") == Approx(0));
-
-	// The shark swims into the grouper: gone, back in its row, the hook put back.
-	Object& shark = play.get("shark");
-	shark.position = { play.get("grouper.1").position.x - 100, play.get("grouper.1").position.y - 4 };
-	shark.velocity = { 240, 0 };
-	play.frames(30);
-	CHECK(play.game.carrying(play.get("hook1")).empty());
-	CHECK(play.get("hook1").variable.at("line") == Approx(0));
-	CHECK(play.get("grouper.1").variable.at("by") == Approx(0));
-	CHECK(play.get("grouper.1").position.y == Approx(470).margin(2));
-	CHECK(play.get("left").variable.at("score") == Approx(0));
-}
-
-TEST_CASE("dockside.xml: the computer takes its hook down and lands what bites", "[live][dockside]")
-{
-	Played play("descriptions/dockside.xml");
-	play.tap(KeyCode::Num1);
-	play.get("shark").velocity = { 0, 0 };
-	play.get("shark").position = { 0, 195 };
-	const float startY = play.get("hook2").position.y;
-	play.frames(30);
-	CHECK(play.get("hook2").position.y > startY);
-	for (int i = 0; i < 3000 && play.get("right").variable.at("score") == 0.0f; ++i) { play.frames(1); }
-	CHECK(play.get("right").variable.at("score") > 0.0f);
-	CHECK(play.get("left").variable.at("score") == Approx(0));
 }
 
 TEST_CASE("a named timer's time left is a number of its object: whole seconds, rounded up", "[live][timers]")

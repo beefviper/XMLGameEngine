@@ -60,8 +60,8 @@ namespace xge
 				Walk& walk = maze.walk;
 				const Vector2f size = sizeOf(walker);
 				const Vector2f middle = walker.position + size * 0.5f;
-				const int column = static_cast<int>(std::floor((middle.x - grid.origin.x) / grid.tile.x));
-				const int row = static_cast<int>(std::floor((middle.y - grid.origin.y) / grid.tile.y));
+				int column = static_cast<int>(std::floor((middle.x - grid.origin.x) / grid.tile.x));
+				int row = static_cast<int>(std::floor((middle.y - grid.origin.y) / grid.tile.y));
 				const bool onMap = grid.onMap(column, row);
 				speed = onMap ? walk.speed * shareAt(column, row) : walk.speed;
 				// Upright, it falls at its own speed, to the bottom of the tile
@@ -126,18 +126,25 @@ namespace xge
 					return;
 				}
 
-				if (!onMap || (walk.chose && walk.chosenColumn == column && walk.chosenRow == row))
+				if (!onMap)
 				{
 					head(going);
 					return;
 				}
 
 				// It chooses in the step that would take it to (or past) the
-				// middle of the tile.
+				// middle of the tile, or of the next when it is past this one's.
 				constexpr float slack = 0.01f;
 				const float reach = speed * t;
-				const float ahead = (lane.x - middle.x) * unit(going).x + (lane.y - middle.y) * unit(going).y;
-				if (ahead < -slack || ahead >= reach - slack)
+				float ahead = (lane.x - middle.x) * unit(going).x + (lane.y - middle.y) * unit(going).y;
+				const bool choseHere = walk.chose && walk.chosenColumn == column && walk.chosenRow == row;
+				if (choseHere || ahead < -slack)
+				{
+					column += static_cast<int>(unit(going).x);
+					row += static_cast<int>(unit(going).y);
+					ahead += std::abs(unit(going).x) * grid.tile.x + std::abs(unit(going).y) * grid.tile.y;
+				}
+				if (!grid.onMap(column, row) || ahead >= reach - slack)
 				{
 					head(going);
 					return;
@@ -151,14 +158,14 @@ namespace xge
 				if (!way)
 				{
 					// A wall ahead and no way it may take: it stops in the middle.
-					walker.position = lane - size * 0.5f;
+					walker.position = grid.middle(column, row) - size * 0.5f;
 					walker.velocity = {};
 					return;
 				}
 
 				// A long step passes the middles of the tiles beyond as well,
 				// choosing at each.
-				Vector2f at = lane;
+				Vector2f at = grid.middle(column, row);
 				Direction now = *way;
 				float left = reach - ahead;
 				int atColumn = column;

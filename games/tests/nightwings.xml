@@ -1,0 +1,183 @@
+<!-- nightwings.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Night Wings should do.
+-->
+<tests game="nightwings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: six moths, three lanterns, no beam</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect scene="wave1" />
+    <expect class="moth" total="count"><equal>6</equal></expect>
+    <expect object="player" variable="lives"><equal>3</equal></expect>
+    <expect class="beam" total="count"><equal>0</equal></expect>
+  </test>
+
+  <!-- the lantern -->
+
+  <test name="slides" from="playing">
+    <says>it slides on a and d and the arrows</says>
+    <remember name="was" object="player" />
+    <press button="d" /> <wait>0.1</wait> <release button="d" />
+    <expect object="player" variable="x"><above>was.x</above></expect>
+    <remember name="was" object="player" />
+    <press button="left" /> <wait>0.1</wait> <release button="left" />
+    <expect object="player" variable="x"><below>was.x</below></expect>
+  </test>
+
+  <test name="beam" from="playing">
+    <says>one beam at a time, that follows the lantern as it flies</says>
+    <set group="wave1.moths" variable="velocity.x">0</set>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <press button="d" /> <wait>0.17</wait> <release button="d" />
+    <wait>0.02</wait>
+    <expect object="beam.1" variable="x"><atleast><subtract><value><add><value>player.x</value><value>18</value></add></value><value>0.5</value></subtract></atleast></expect> <expect object="beam.1" variable="x"><atmost><add><value><add><value>player.x</value><value>18</value></add></value><value>0.5</value></add></atmost></expect>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect class="beam" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="spores" from="playing">
+    <says>the moths shake down spores</says>
+    <expect class="spore" total="count"><atleast>1</atleast><within>5.1</within></expect>
+  </test>
+
+  <test name="hit" from="playing">
+    <says>a spore puts the lantern out, and then it is lost</says>
+    <spawn object="spore" />
+    <set variable="spore.1.x"><add><value>player.x</value><value>15</value></add></set> <set variable="spore.1.y"><subtract><value>player.y</value><value>50</value></subtract></set>
+    <expect object="player"><hidden /><within>0.4</within></expect>
+    <expect object="player" variable="lives"><equal>3</equal></expect>
+    <expect object="player"><shown /><within>1.4</within></expect>
+    <expect object="player" variable="lives"><equal>2</equal></expect>
+    <expect class="spore" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="touched" from="playing">
+    <says>and so does a moth</says>
+    <set group="wave1.moths" variable="velocity.x">0</set>
+    <set variable="player.x"><subtract><value>wave1.moths.4.x</value><value>40</value></subtract></set> <set variable="player.y">wave1.moths.4.y</set>
+    <press button="d" />
+    <expect object="player"><hidden /><within>0.3</within></expect>
+    <release button="d" />
+    <set variable="player.y">400</set>
+    <expect object="player" variable="lives"><equal>3</equal></expect>
+    <expect object="player"><shown /><within>1.3</within></expect>
+    <expect object="player" variable="lives"><equal>2</equal></expect>
+  </test>
+
+  <test name="lost" from="playing">
+    <says>the last lantern lost is the end</says>
+    <set variable="player.lives">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message" sprite="lost" />
+  </test>
+
+  <test name="newgame" from="lost">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="player" variable="lives"><equal>3</equal></expect>
+    <expect scene="wave1" />
+    <expect class="moth" total="count"><equal>6</equal></expect>
+  </test>
+
+  <!-- the moths -->
+
+  <test name="speeds" from="playing">
+    <says>each wave is faster, and waits where it starts till it is its turn</says>
+    <expect object="wave1.moths.1" variable="velocity.x"><equal>120</equal></expect>
+    <wait>1.5</wait>
+    <enter scene="wave2" />
+    <expect object="wave2.moths.1" variable="x"><equal>100</equal></expect>
+    <expect object="wave2.moths.1" variable="velocity.x"><equal>150</equal></expect>
+    <enter scene="wave3" />
+    <expect object="wave3.moths.1" variable="x"><equal>120</equal></expect>
+    <expect object="wave3.moths.1" variable="velocity.x"><equal>180</equal></expect>
+  </test>
+
+  <test name="shot" from="playing">
+    <says>a moth lit is thirty</says>
+    <set group="wave1.moths" variable="velocity.x">0</set>
+    <set variable="player.x">wave1.moths.1.x</set> <tap button="space" />
+    <expect object="wave1.moths.1"><hidden /><within>1</within></expect>
+    <expect object="player" variable="score"><equal>30</equal></expect>
+    <expect class="moth" total="count"><equal>5</equal></expect>
+  </test>
+
+  <test name="second" from="shot">
+    <says>the last one moves on to the second wave, with a lantern more</says>
+    <die object="wave1.moths" />
+    <expect scene="wave2"><within>0.1</within></expect>
+    <expect object="player" variable="lives"><equal>4</equal></expect>
+    <expect class="moth" total="count"><equal>4</equal></expect>
+  </test>
+
+  <test name="splits" from="second">
+    <says>one of the second wave splits in two mothlings</says>
+    <set group="wave2.moths" variable="velocity.x">0</set>
+    <set variable="player.x">wave2.moths.1.x</set> <tap button="space" />
+    <expect object="wave2.moths.1"><hidden /><within>1</within></expect>
+    <expect object="player" variable="score"><equal>80</equal></expect>
+    <expect class="moth" total="count"><equal>5</equal></expect>
+    <expect object="mothling.1"><shown /></expect>
+    <expect object="mothling.2"><shown /></expect>
+    <expect object="mothling.1" variable="velocity.y"><above>0</above></expect>
+  </test>
+
+  <test name="mothlings" from="splits">
+    <says>and the wave is not over until they are gone too</says>
+    <die object="wave2.moths" />
+    <wait>0.1</wait>
+    <expect scene="wave2" />
+    <expect scene="wave3"><within>8</within></expect>
+  </test>
+
+  <test name="hawk" from="playing">
+    <says>a hawk moth of the third takes two</says>
+    <enter scene="wave3" />
+    <set group="wave3.moths" variable="velocity.x">0</set>
+    <set variable="player.x">wave3.moths.1.x</set> <tap button="space" />
+    <expect object="wave3.moths.1" sprite="singed"><within>1</within></expect>
+    <expect object="player" variable="score"><equal>20</equal></expect>
+    <wait>0.02</wait>
+    <set variable="player.x">wave3.moths.1.x</set> <tap button="space" />
+    <expect object="wave3.moths.1"><hidden /><within>1</within></expect>
+    <expect object="player" variable="score"><equal>120</equal></expect>
+  </test>
+
+  <test name="won" from="hawk">
+    <says>and the third wave gone wins</says>
+    <die object="wave3.moths" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message" sprite="won" />
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still, and lets it go on</says>
+    <expect object="player"><shown /></expect>
+    <expect object="score"><shown /></expect>
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <expect object="wave1.moths.1"><shown /></expect>
+    <remember name="then" object="wave1.moths.1" />
+    <wait>0.5</wait>
+    <expect object="wave1.moths.1" variable="x"><equal>then.x</equal></expect>
+    <expect object="wave1.moths.1" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

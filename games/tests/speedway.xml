@@ -1,0 +1,136 @@
+<!-- speedway.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Speedway should do.
+
+  Heading 90 is to the right, 180 down. The track is 40 to a tile; the top straight
+  is 180 down, the back straight, with the oil, 460.
+-->
+<tests game="speedway" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="ready">
+    <says>1 starts a race, after a moment on the grid</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="ready"><within>0.1</within></expect>
+    <expect object="p1"><shown /></expect>
+    <remember name="grid" object="cpu1" />
+    <wait>1</wait>
+    <expect object="cpu1" variable="x"><equal>grid.x</equal></expect>
+  </test>
+
+  <test name="playing" from="ready">
+    <says>then every car is on lap 1</says>
+    <expect state="playing"><within>0.7</within></expect>
+    <expect object="p1" variable="lap"><equal>1</equal></expect> <expect object="p1" variable="heading"><equal>90</equal></expect>
+    <expect object="p2" variable="lap"><equal>1</equal></expect> <expect object="p2" variable="heading"><equal>90</equal></expect>
+    <expect object="cpu1" variable="lap"><equal>1</equal></expect> <expect object="cpu1" variable="heading"><equal>90</equal></expect>
+    <expect object="cpu2" variable="lap"><equal>1</equal></expect> <expect object="cpu2" variable="heading"><equal>90</equal></expect>
+  </test>
+
+  <!-- driving -->
+
+  <test name="drives" from="playing">
+    <says>a car goes where it points, up to a top speed</says>
+    <remember name="grid" object="p1" />
+    <press button="w" /> <wait>1</wait> <release button="w" />
+    <expect object="p1" variable="velocity.x"><above>180</above></expect>
+    <expect object="p1" variable="velocity.y"><atleast>-0.01</atleast></expect> <expect object="p1" variable="velocity.y"><atmost>0.01</atmost></expect>
+    <expect object="p1" variable="x"><above><add><value>grid.x</value><value>100</value></add></above></expect>
+    <expect object="p1" variable="speed"><below>277</below></expect>
+  </test>
+
+  <test name="grips" from="playing">
+    <says>turned, its way turns with it</says>
+    <set variable="p1.heading">180</set> <set variable="p1.x"><subtract><value>300</value><value><divide><value>p1.width</value><value>2</value></divide></value></subtract></set> <set variable="p1.y"><subtract><value>180</value><value><divide><value>p1.height</value><value>2</value></divide></value></subtract></set> <set variable="p1.velocity.x">240</set> <set variable="p1.velocity.y">0</set>
+    <wait>0.0834</wait>
+    <expect object="p1" variable="velocity.x"><below>48</below></expect>
+    <expect object="p1" variable="velocity.x"><above>-48</above></expect>
+  </test>
+
+  <test name="oil" from="playing">
+    <says>but on oil it slides on</says>
+    <set variable="p1.heading">0</set> <set variable="p1.x"><subtract><value>390</value><value><divide><value>p1.width</value><value>2</value></divide></value></subtract></set> <set variable="p1.y"><subtract><value>460</value><value><divide><value>p1.height</value><value>2</value></divide></value></subtract></set> <set variable="p1.velocity.x">-240</set> <set variable="p1.velocity.y">0</set>
+    <wait>0.0834</wait>
+    <expect object="p1" variable="velocity.x"><below>-210</below></expect>
+  </test>
+
+  <test name="grass" from="playing">
+    <says>and the grass slows it</says>
+    <set variable="p1.heading">90</set> <set variable="p1.x"><subtract><value>260</value><value><divide><value>p1.width</value><value>2</value></divide></value></subtract></set> <set variable="p1.y"><subtract><value>260</value><value><divide><value>p1.height</value><value>2</value></divide></value></subtract></set> <set variable="p1.velocity.x">0</set> <set variable="p1.velocity.y">0</set>
+    <press button="w" /> <wait>0.5</wait> <release button="w" />
+    <expect object="p1" variable="speed"><below>120</below></expect>
+  </test>
+
+  <test name="barrier" from="playing">
+    <says>it bounces off the barriers</says>
+    <set variable="p1.heading">0</set> <set variable="p1.x"><subtract><value>440</value><value><divide><value>p1.width</value><value>2</value></divide></value></subtract></set> <set variable="p1.y"><subtract><value>100</value><value><divide><value>p1.height</value><value>2</value></divide></value></subtract></set> <set variable="p1.velocity.x">0</set> <set variable="p1.velocity.y">-240</set>
+    <wait>0.1667</wait>
+    <expect object="p1" variable="velocity.y"><above>0</above></expect>
+    <expect object="p1" variable="y"><above><subtract><value>85</value><value><divide><value>p1.height</value><value>2</value></divide></value></subtract></above></expect>
+  </test>
+
+  <!-- the race -->
+
+  <test name="others" from="playing">
+    <says>the computer's cars go round their lanes, facing the way they go, on the track</says>
+    <wait>0.4</wait>
+    <expect object="cpu1" variable="heading"><equal>90</equal></expect>
+    <expect object="cpu1" variable="velocity.x"><equal>204</equal></expect>
+    <expect object="cpu1" variable="heading"><equal>135</equal><within>0.7</within></expect>
+    <repeat>
+      <until object="cpu1" variable="lap"><equal>2</equal><within>12</within></until>
+      <expect object="cpu1" variable="x"><above><subtract><value>80</value><value><divide><value>cpu1.width</value><value>2</value></divide></value></subtract></above></expect>
+      <expect object="cpu1" variable="x"><below><subtract><value>720</value><value><divide><value>cpu1.width</value><value>2</value></divide></value></subtract></below></expect>
+      <expect object="cpu1" variable="y"><above><subtract><value>120</value><value><divide><value>cpu1.height</value><value>2</value></divide></value></subtract></above></expect>
+      <expect object="cpu1" variable="y"><below><subtract><value>520</value><value><divide><value>cpu1.height</value><value>2</value></divide></value></subtract></below></expect>
+      <!-- and never over the grass in the middle -->
+      <condition object="cpu1" variable="x"><above><subtract><value>200</value><value><divide><value>cpu1.width</value><value>2</value></divide></value></subtract></above>
+        <condition object="cpu1" variable="x"><below><subtract><value>600</value><value><divide><value>cpu1.width</value><value>2</value></divide></value></subtract></below>
+          <condition object="cpu1" variable="y"><below><subtract><value>320</value><value><divide><value>cpu1.height</value><value>2</value></divide></value></subtract></below>
+            <expect object="cpu1" variable="y"><atmost><subtract><value>240</value><value><divide><value>cpu1.height</value><value>2</value></divide></value></subtract></atmost></expect>
+            <otherwise>
+              <expect object="cpu1" variable="y"><atleast><subtract><value>400</value><value><divide><value>cpu1.height</value><value>2</value></divide></value></subtract></atleast></expect>
+            </otherwise>
+          </condition>
+        </condition>
+      </condition>
+    </repeat>
+  </test>
+
+  <test name="backwards" from="playing">
+    <says>back over the finish line is no lap</says>
+    <set variable="p1.heading">270</set> <set variable="p1.x"><subtract><value>400</value><value><divide><value>p1.width</value><value>2</value></divide></value></subtract></set> <set variable="p1.y"><subtract><value>160</value><value><divide><value>p1.height</value><value>2</value></divide></value></subtract></set> <set variable="p1.velocity.x">-180</set> <set variable="p1.velocity.y">0</set>
+    <wait>0.17</wait>
+    <expect object="p1" variable="lap"><equal>1</equal></expect>
+    <expect object="p1" variable="next"><equal>2</equal></expect>
+  </test>
+
+  <test name="lap" from="backwards">
+    <says>a lap is every gate in order, and the finish line</says>
+    <set variable="p1.heading">180</set> <set variable="p1.x"><subtract><value>660</value><value><divide><value>p1.width</value><value>2</value></divide></value></subtract></set> <set variable="p1.y"><subtract><value>300</value><value><divide><value>p1.height</value><value>2</value></divide></value></subtract></set> <set variable="p1.velocity.x">0</set> <set variable="p1.velocity.y">180</set>
+    <expect object="p1" variable="next"><equal>3</equal><within>0.2</within></expect>
+    <set variable="p1.heading">270</set> <set variable="p1.x"><subtract><value>420</value><value><divide><value>p1.width</value><value>2</value></divide></value></subtract></set> <set variable="p1.y"><subtract><value>460</value><value><divide><value>p1.height</value><value>2</value></divide></value></subtract></set> <set variable="p1.velocity.x">-180</set> <set variable="p1.velocity.y">0</set>
+    <expect object="p1" variable="next"><equal>4</equal><within>0.2</within></expect>
+    <set variable="p1.heading">0</set> <set variable="p1.x"><subtract><value>140</value><value><divide><value>p1.width</value><value>2</value></divide></value></subtract></set> <set variable="p1.y"><subtract><value>340</value><value><divide><value>p1.height</value><value>2</value></divide></value></subtract></set> <set variable="p1.velocity.x">0</set> <set variable="p1.velocity.y">-180</set>
+    <expect object="p1" variable="next"><equal>1</equal><within>0.2</within></expect>
+    <set variable="p1.heading">90</set> <set variable="p1.x"><subtract><value>360</value><value><divide><value>p1.width</value><value>2</value></divide></value></subtract></set> <set variable="p1.y"><subtract><value>160</value><value><divide><value>p1.height</value><value>2</value></divide></value></subtract></set> <set variable="p1.velocity.x">180</set> <set variable="p1.velocity.y">0</set>
+    <expect object="p1" variable="lap"><equal>2</equal><within>0.2</within></expect>
+    <expect object="p1" variable="next"><equal>2</equal></expect>
+  </test>
+
+  <test name="won" from="playing">
+    <says>the first home after three laps wins</says>
+    <set variable="p2.lap">3</set>
+    <set variable="p2.next">1</set>
+    <set variable="p2.heading">90</set> <set variable="p2.x"><subtract><value>360</value><value><divide><value>p2.width</value><value>2</value></divide></value></subtract></set> <set variable="p2.y"><subtract><value>200</value><value><divide><value>p2.height</value><value>2</value></divide></value></subtract></set> <set variable="p2.velocity.x">180</set> <set variable="p2.velocity.y">0</set>
+    <expect state="over"><within>0.2</within></expect>
+    <expect object="winner" sprite="p2" />
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+
+</tests>

@@ -1,0 +1,80 @@
+<!-- volley_min.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What the smallest Volley should do. It has no title and keeps no score.
+-->
+<tests game="volley_min" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="serve">
+    <says>the ball leaves the middle, to one side or the other</says>
+    <expect state="playing" />
+    <expect object="ball" variable="y"><atleast>322</atleast></expect> <expect object="ball" variable="y"><atmost>382</atmost></expect>
+    <expect object="ball" variable="velocity.x"><unequal>0</unequal></expect>
+    <wait>0.5</wait>
+    <expect object="ball" variable="x"><unequal>632</unequal></expect>
+  </test>
+
+  <test name="sides">
+    <says>as often as not to the right</says>
+    <tries>100</tries>
+    <wait>0.1</wait>
+    <expect object="ball" variable="velocity.x"><above>0</above><often><atleast>25</atleast></often></expect>
+  </test>
+
+  <test name="moves">
+    <says>w and s move the left paddle, the arrows the right one</says>
+    <set variable="ball.x">640</set> <set variable="ball.y">360</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set>
+    <remember name="a" object="paddle1" />
+    <remember name="b" object="paddle2" />
+    <press button="w" />
+    <press button="down" />
+    <wait>0.3</wait>
+    <release button="w" />
+    <release button="down" />
+    <expect object="paddle1" variable="y"><below>a.y</below></expect>
+    <expect object="paddle2" variable="y"><above>b.y</above></expect>
+    <remember name="c" object="paddle1" />
+    <wait>0.2</wait>
+    <expect object="paddle1" variable="y"><equal>c.y</equal></expect>
+  </test>
+
+  <test name="within">
+    <says>a paddle stays in the window</says>
+    <set variable="ball.x">640</set> <set variable="ball.y">360</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set>
+    <press button="w" /> <wait>2</wait> <release button="w" />
+    <expect object="paddle1" variable="y"><atleast>-0.5</atleast></expect> <expect object="paddle1" variable="y"><atmost>0.5</atmost></expect>
+    <press button="s" /> <wait>4</wait> <release button="s" />
+    <expect object="paddle1" variable="y"><atleast>599.5</atleast></expect> <expect object="paddle1" variable="y"><atmost>600.5</atmost></expect>
+  </test>
+
+  <test name="hits">
+    <says>a paddle sends the ball back</says>
+    <set variable="ball.x">200</set> <set variable="ball.y"><add><value>paddle1.y</value><value>52</value></add></set> <set variable="ball.velocity.x">-360</set> <set variable="ball.velocity.y">0</set>
+    <expect object="ball" variable="velocity.x"><above>0</above><within>1</within></expect>
+  </test>
+
+  <test name="slants">
+    <says>met above its middle, it goes up</says>
+    <set variable="ball.x">200</set> <set variable="ball.y"><add><value>paddle1.y</value><value>4</value></add></set> <set variable="ball.velocity.x">-360</set> <set variable="ball.velocity.y">0</set>
+    <expect object="ball" variable="velocity.x"><above>0</above><within>1</within></expect>
+    <expect object="ball" variable="velocity.y"><below>-50</below></expect>
+  </test>
+
+  <test name="bounces">
+    <says>the top and the bottom send it back</says>
+    <set variable="ball.x">640</set> <set variable="ball.y">40</set> <set variable="ball.velocity.x">200</set> <set variable="ball.velocity.y">-300</set>
+    <expect object="ball" variable="velocity.y"><above>0</above><within>1</within></expect>
+    <set variable="ball.x">640</set> <set variable="ball.y">660</set> <set variable="ball.velocity.x">200</set> <set variable="ball.velocity.y">300</set>
+    <expect object="ball" variable="velocity.y"><below>0</below><within>1</within></expect>
+  </test>
+
+  <test name="past">
+    <says>past a paddle it is served again</says>
+    <set variable="ball.x">100</set> <set variable="ball.y">20</set> <set variable="ball.velocity.x">-360</set> <set variable="ball.velocity.y">0</set>
+    <expect object="ball" variable="x"><atleast>602</atleast><within>1</within></expect> <expect object="ball" variable="x"><atmost>662</atmost><within>1</within></expect>
+  </test>
+
+</tests>

@@ -1,0 +1,215 @@
+<!-- cannonhill.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Cannon Hill should do.
+
+  A cannon is 8 high and stands on the ground of its field: the first field's is
+  440 down under player 1 and 430 under player 2.
+-->
+<tests game="cannonhill" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="twoplayers">
+    <says>2 starts a game for two, player 1 to aim</says>
+    <expect state="title" />
+    <tap button="num2" />
+    <expect state="playing" />
+    <expect scene="field1" />
+    <expect object="table" sprite="aiming" />
+    <expect object="barrel1" sprite="ready" />
+    <expect object="barrel2" sprite="idle" />
+  </test>
+
+  <test name="stand" from="twoplayers">
+    <says>each cannon stands on the ground, its barrel on its top, both aimed inwards</says>
+    <expect object="cannon1" variable="y"><atleast>431.2</atleast></expect> <expect object="cannon1" variable="y"><atmost>432.8</atmost></expect>
+    <expect object="cannon2" variable="y"><atleast>421.2</atleast></expect> <expect object="cannon2" variable="y"><atmost>422.8</atmost></expect>
+    <expect object="cannon1" variable="x"><equal>90</equal></expect>
+    <expect object="barrel1" variable="x"><atleast>83.4</atleast></expect> <expect object="barrel1" variable="x"><atmost>83.6</atmost></expect>
+    <expect object="barrel1" variable="y"><atleast><subtract><value><subtract><value>cannon1.y</value><value>16.5</value></subtract></value><value>0.1</value></subtract></atleast></expect> <expect object="barrel1" variable="y"><atmost><add><value><subtract><value>cannon1.y</value><value>16.5</value></subtract></value><value>0.1</value></add></atmost></expect>
+    <expect object="barrel1" variable="heading"><equal>45</equal></expect>
+    <expect object="barrel2" variable="heading"><equal>315</equal></expect>
+  </test>
+
+  <test name="falls" from="twoplayers">
+    <says>a cannon with nothing under it falls to the ground, its barrel with it</says>
+    <set variable="cannon1.y">392</set>
+    <wait>0.02</wait>
+    <expect object="barrel1" variable="y"><atleast><subtract><value><subtract><value>cannon1.y</value><value>16.5</value></subtract></value><value>0.5</value></subtract></atleast></expect> <expect object="barrel1" variable="y"><atmost><add><value><subtract><value>cannon1.y</value><value>16.5</value></subtract></value><value>0.5</value></add></atmost></expect>
+    <expect object="cannon1" variable="y"><atleast>431.2</atleast><within>1</within></expect>
+    <wait>0.5</wait>
+    <expect object="cannon1" variable="y"><atleast>431.2</atleast></expect> <expect object="cannon1" variable="y"><atmost>432.8</atmost></expect>
+    <expect object="barrel1" variable="y"><atleast><subtract><value><subtract><value>cannon1.y</value><value>16.5</value></subtract></value><value>0.5</value></subtract></atleast></expect> <expect object="barrel1" variable="y"><atmost><add><value><subtract><value>cannon1.y</value><value>16.5</value></subtract></value><value>0.5</value></add></atmost></expect>
+  </test>
+
+  <test name="everyfield" from="twoplayers">
+    <says>both rest on the ground of the other fields too</says>
+    <set variable="table.score1">0</set>
+    <become object="table" sprite="point" />
+    <expect scene="field2"><within>0.2</within></expect>
+    <wait>2</wait>
+    <expect object="cannon1" variable="y"><atleast>461.2</atleast></expect> <expect object="cannon1" variable="y"><atmost>462.8</atmost></expect>
+    <expect object="cannon2" variable="y"><atleast>381.2</atleast></expect> <expect object="cannon2" variable="y"><atmost>382.8</atmost></expect>
+    <set variable="table.score1">1</set>
+    <become object="table" sprite="point" />
+    <expect scene="field3"><within>0.2</within></expect>
+    <wait>2</wait>
+    <expect object="cannon1" variable="y"><atleast>321.2</atleast></expect> <expect object="cannon1" variable="y"><atmost>322.8</atmost></expect>
+    <expect object="cannon2" variable="y"><atleast>341.2</atleast></expect> <expect object="cannon2" variable="y"><atmost>342.8</atmost></expect>
+  </test>
+
+  <!-- aiming -->
+
+  <test name="turns" from="twoplayers">
+    <says>the barrel turns, from level to straight up and no further</says>
+    <press button="w" /> <wait>0.1667</wait> <release button="w" />
+    <expect object="barrel1" variable="elevation"><atleast>54.9</atleast></expect> <expect object="barrel1" variable="elevation"><atmost>55.1</atmost></expect>
+    <expect object="barrel1" variable="heading"><equal><subtract><value>90</value><value>barrel1.elevation</value></subtract></equal></expect>
+    <press button="w" /> <wait>1.5</wait> <release button="w" />
+    <expect object="barrel1" variable="elevation"><equal>90</equal></expect>
+    <expect object="barrel1" variable="heading"><equal>0</equal></expect>
+    <press button="s" /> <wait>3</wait> <release button="s" />
+    <expect object="barrel1" variable="elevation"><equal>0</equal></expect>
+    <expect object="barrel1" variable="heading"><equal>90</equal></expect>
+    <expect object="barrel2" variable="heading"><equal>315</equal></expect>
+  </test>
+
+  <test name="fires" from="twoplayers">
+    <says>a shell leaves the tip along the barrel at the speed of its charge, the wind in it</says>
+    <set variable="table.wind">3</set>
+    <press button="space" /> <wait>1.3333</wait> <release button="space" />
+    <expect object="barrel1" variable="last"><atleast>59.9</atleast></expect> <expect object="barrel1" variable="last"><atmost>60.1</atmost></expect>
+    <wait>0.02</wait>
+    <expect object="barrel1" sprite="idle" />
+    <expect object="table" sprite="flying" />
+    <expect object="shell.1" variable="speed"><atleast>528</atleast></expect> <expect object="shell.1" variable="speed"><atmost>552</atmost></expect>
+    <expect object="shell.1" variable="velocity.x"><above>0</above></expect> <expect object="shell.1" variable="velocity.y"><below>0</below></expect>
+    <expect object="shell.1" distance="barrel1"><above>14</above></expect> <expect object="shell.1" distance="barrel1"><below>40</below></expect>
+    <remember name="then" object="shell.1" />
+    <wait>0.25</wait>
+    <expect object="shell.1" variable="velocity.x"><atleast><subtract><value><add><value>then.velocity.x</value><value>10.8</value></add></value><value>0.2</value></subtract></atleast></expect> <expect object="shell.1" variable="velocity.x"><atmost><add><value><add><value>then.velocity.x</value><value>10.8</value></add></value><value>0.2</value></add></atmost></expect>
+    <expect object="shell.1" variable="velocity.y"><atleast><subtract><value><add><value>then.velocity.y</value><value>108</value></add></value><value>0.5</value></subtract></atleast></expect> <expect object="shell.1" variable="velocity.y"><atmost><add><value><add><value>then.velocity.y</value><value>108</value></add></value><value>0.5</value></add></atmost></expect>
+  </test>
+
+  <!-- landing -->
+
+  <test name="wide" from="twoplayers">
+    <says>one that lands wide passes the turn, with a new wind, a whole number from -5 to 5</says>
+    <set variable="table.wind">0</set>
+    <press button="space" /> <wait>0.67</wait> <release button="space" />
+    <expect object="barrel2" sprite="ready"><within>10</within></expect>
+    <expect object="barrel1" sprite="idle" />
+    <expect object="table" sprite="aiming" />
+    <expect object="table" variable="score1"><equal>0</equal></expect>
+    <expect object="table" variable="score2"><equal>0</equal></expect>
+    <remember name="whole">-5</remember>
+    <repeat>
+      <until object="table" variable="wind"><equal>whole</equal><within>0.6</within></until>
+      <remember name="whole"><add><value>whole</value><value>1</value></add></remember>
+    </repeat>
+  </test>
+
+  <test name="crater" from="twoplayers">
+    <says>a crater is cut where it landed: another dropped there falls deeper</says>
+    <press button="space" /> <wait>0.1</wait> <release button="space" />
+    <wait>0.02</wait>
+    <set variable="shell.1.x">300</set> <set variable="shell.1.y">300</set>
+    <repeat>
+      <until object="shell.1"><hidden /><within>10</within></until>
+      <set variable="shell.1.velocity.x">0</set> <set variable="shell.1.velocity.y">60</set>
+      <remember name="first">shell.1.y</remember>
+      <wait>0.02</wait>
+    </repeat>
+    <expect object="barrel2" sprite="ready"><within>5</within></expect>
+    <press button="space" /> <wait>0.1</wait> <release button="space" />
+    <wait>0.02</wait>
+    <set variable="shell.1.x">300</set> <set variable="shell.1.y">first</set> <set variable="shell.1.velocity.x">0</set> <set variable="shell.1.velocity.y">30</set>
+    <expect object="shell.1" variable="y"><above><add><value>first</value><value>3</value></add></above><within>2</within></expect>
+  </test>
+
+  <test name="point" from="twoplayers">
+    <says>one that lands by the other cannon wins the point</says>
+    <press button="space" /> <wait>0.1</wait> <release button="space" />
+    <wait>0.02</wait>
+    <set variable="shell.1.x"><subtract><value>cannon2.x</value><value>-7</value></subtract></set> <set variable="shell.1.y"><subtract><value>cannon2.y</value><value>30</value></subtract></set> <set variable="shell.1.velocity.x">0</set> <set variable="shell.1.velocity.y">180</set>
+    <expect state="point"><within>1</within></expect>
+    <expect object="table" variable="score1"><equal>1</equal></expect>
+    <expect object="pointshown" sprite="one" />
+  </test>
+
+  <test name="nextfield" from="point">
+    <says>and the next field, whole, the turn passed</says>
+    <expect state="playing"><within>3</within></expect>
+    <expect scene="field2"><within>0.2</within></expect>
+    <expect object="table" sprite="aiming"><within>2</within></expect>
+    <expect object="barrel2" sprite="ready" />
+    <expect object="cannon1" variable="y"><atleast>461.2</atleast></expect> <expect object="cannon1" variable="y"><atmost>462.8</atmost></expect>
+    <expect object="table" variable="score1"><equal>1</equal></expect>
+  </test>
+
+  <test name="match" from="twoplayers">
+    <says>three points win the match, one's own cannon hit counting for the other</says>
+    <set variable="table.score2">2</set>
+    <press button="space" /> <wait>0.1</wait> <release button="space" />
+    <wait>0.02</wait>
+    <set variable="shell.1.x"><subtract><value>cannon1.x</value><value>-7</value></subtract></set> <set variable="shell.1.y"><subtract><value>cannon1.y</value><value>30</value></subtract></set> <set variable="shell.1.velocity.x">0</set> <set variable="shell.1.velocity.y">180</set>
+    <expect state="over"><within>4</within></expect>
+    <expect object="winner" sprite="two" />
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+
+  <!-- the computer -->
+
+  <test name="computer">
+    <says>in still air it lands its shell by your cannon, on every field, and wins</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <repeat>
+      <until object="table" variable="score2"><equal>1</equal><within>90</within></until>
+      <condition object="barrel1" sprite="ready">
+        <press button="space" /> <wait>0.67</wait> <release button="space" />
+      </condition>
+      <set variable="table.wind">0</set>
+      <set variable="barrel2.miss">1</set>
+      <wait>0.02</wait>
+    </repeat>
+    <repeat>
+      <until object="table" variable="score2"><equal>2</equal><within>90</within></until>
+      <condition object="barrel1" sprite="ready">
+        <press button="space" /> <wait>0.67</wait> <release button="space" />
+      </condition>
+      <set variable="table.wind">0</set>
+      <set variable="barrel2.miss">1</set>
+      <wait>0.02</wait>
+    </repeat>
+    <repeat>
+      <until object="table" variable="score2"><equal>3</equal><within>90</within></until>
+      <condition object="barrel1" sprite="ready">
+        <press button="space" /> <wait>0.67</wait> <release button="space" />
+      </condition>
+      <set variable="table.wind">0</set>
+      <set variable="barrel2.miss">1</set>
+      <wait>0.02</wait>
+    </repeat>
+    <expect state="over"><within>3</within></expect>
+    <expect object="winner" sprite="two" />
+  </test>
+
+  <test name="watch">
+    <says>0 leaves both cannons to it, and the first lands a shell</says>
+    <tap button="num0" />
+    <expect state="playing" />
+    <repeat>
+      <until object="table" variable="score1"><equal>1</equal><within>90</within></until>
+      <set variable="table.wind">0</set>
+      <set variable="barrel1.miss">1</set>
+      <set variable="barrel2.miss">2</set>
+      <wait>0.02</wait>
+    </repeat>
+    <expect object="barrel1" variable="elevation"><atleast><subtract><value>barrel1.aim</value><value>1.5</value></subtract></atleast></expect> <expect object="barrel1" variable="elevation"><atmost><add><value>barrel1.aim</value><value>1.5</value></add></atmost></expect>
+  </test>
+
+</tests>

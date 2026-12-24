@@ -1360,6 +1360,7 @@ namespace xge
 				try
 				{
 					variable->second = std::stof(match[2].str());
+					variableChanged(object->name, variable->first, variable->second);
 				}
 				catch (const std::exception&)
 				{
@@ -2128,6 +2129,16 @@ namespace xge
 		const float wide = target->size.x;
 		relabel(*target);
 		target->position.x += wide - target->size.x;
+		return true;
+	}
+
+	bool Game::giveWord(Object& object, const std::string& word)
+	{
+		Object::Word* const holds = objectParts.words.find(object.id);
+		if (!holds || word.empty()) { return false; }
+		holds->word = word;
+		holds->left = static_cast<float>(word.size());
+		relabel(object);
 		return true;
 	}
 

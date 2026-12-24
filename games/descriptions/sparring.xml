@@ -24,7 +24,7 @@
     reeling) or a point.
   * A jab or a guard is only thrown from the guard (<trigger from>).
   * Each knocks itself back the way it faces away, and two bodies that
-    meet push apart, so the boxers never pass through each other.
+    meet stop and push apart, so the boxers never pass through each other.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
@@ -151,7 +151,7 @@
           <position><x>180</x></position>
           <collisions>
             <collision class="boxer" by="fist"><move direction="left">knock</move></collision>
-            <collision class="boxer" hitbox="body" by="body"><move direction="left">shove</move></collision>
+            <collision class="boxer" hitbox="body" by="body"><stick /><move direction="left">shove</move></collision>
           </collisions>
         </object>
         <object name="boxer2" from="boxer">
@@ -177,7 +177,7 @@
           <collisions>
             <hitbox name="body"><left>22</left><right>4</right></hitbox>
             <collision class="boxer" by="fist"><move direction="right">knock</move></collision>
-            <collision class="boxer" hitbox="body" by="body"><move direction="right">shove</move></collision>
+            <collision class="boxer" hitbox="body" by="body"><stick /><move direction="right">shove</move></collision>
           </collisions>
         </object>
         <object name="score1">

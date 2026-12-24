@@ -1,0 +1,268 @@
+<!-- rockfall.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Rockfall should do.
+
+  The ground is 560 down, and the canyon 800 across.
+-->
+<tests game="rockfall" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: eight stones and two burrs above the canyon, the cart in the middle of the ground</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect class="rocks" total="count"><equal>8</equal></expect>
+    <expect class="burr" total="count"><equal>2</equal></expect>
+    <expect object="cart" variable="score"><equal>0</equal></expect>
+    <expect object="cart" variable="lives"><equal>4</equal></expect>
+    <expect object="cart" variable="x"><atleast><subtract><value><subtract><value>400</value><value><divide><value>cart.width</value><value>2</value></divide></value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="cart" variable="x"><atmost><add><value><subtract><value>400</value><value><divide><value>cart.width</value><value>2</value></divide></value></subtract></value><value>0.01</value></add></atmost></expect>
+    <expect object="cart" variable="y"><atleast><subtract><value><subtract><value>560</value><value>cart.height</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="cart" variable="y"><atmost><add><value><subtract><value>560</value><value>cart.height</value></subtract></value><value>0.01</value></add></atmost></expect>
+    <expect class="projectile" total="count"><equal>0</equal></expect>
+    <expect object="score"><shown /></expect>
+    <expect object="title.title"><hidden /></expect>
+  </test>
+
+  <!-- the stones -->
+
+  <test name="starts" from="playing">
+    <says>every stone starts above the screen, and falls at a slant of its own</says>
+    <tries>20</tries>
+    <expect object="boulders.1.1" variable="y"><atleast>-600</atleast></expect> <expect object="boulders.1.1" variable="y"><atmost>5</atmost></expect> <expect object="boulders.1.1" variable="velocity.x"><atleast>-60</atleast></expect> <expect object="boulders.1.1" variable="velocity.x"><atmost>60</atmost></expect> <expect object="boulders.1.1" variable="velocity.y"><atleast>60</atleast></expect> <expect object="boulders.1.1" variable="velocity.y"><atmost>150</atmost></expect> <expect object="pebbles.1.1" variable="y"><atleast>-800</atleast></expect> <expect object="pebbles.1.1" variable="y"><atmost>5</atmost></expect> <expect object="pebbles.1.1" variable="velocity.x"><atleast>-60</atleast></expect> <expect object="pebbles.1.1" variable="velocity.x"><atmost>60</atmost></expect> <expect object="pebbles.1.1" variable="velocity.y"><atleast>120</atleast></expect> <expect object="pebbles.1.1" variable="velocity.y"><atmost>210</atmost></expect>
+    <expect object="boulders.2.1" variable="y"><atleast>-600</atleast></expect> <expect object="boulders.2.1" variable="y"><atmost>5</atmost></expect> <expect object="boulders.2.1" variable="velocity.x"><atleast>-60</atleast></expect> <expect object="boulders.2.1" variable="velocity.x"><atmost>60</atmost></expect> <expect object="boulders.2.1" variable="velocity.y"><atleast>60</atleast></expect> <expect object="boulders.2.1" variable="velocity.y"><atmost>150</atmost></expect> <expect object="pebbles.2.1" variable="y"><atleast>-800</atleast></expect> <expect object="pebbles.2.1" variable="y"><atmost>5</atmost></expect> <expect object="pebbles.2.1" variable="velocity.x"><atleast>-60</atleast></expect> <expect object="pebbles.2.1" variable="velocity.x"><atmost>60</atmost></expect> <expect object="pebbles.2.1" variable="velocity.y"><atleast>120</atleast></expect> <expect object="pebbles.2.1" variable="velocity.y"><atmost>210</atmost></expect>
+    <expect object="boulders.3.1" variable="y"><atleast>-600</atleast></expect> <expect object="boulders.3.1" variable="y"><atmost>5</atmost></expect> <expect object="boulders.3.1" variable="velocity.x"><atleast>-60</atleast></expect> <expect object="boulders.3.1" variable="velocity.x"><atmost>60</atmost></expect> <expect object="boulders.3.1" variable="velocity.y"><atleast>60</atleast></expect> <expect object="boulders.3.1" variable="velocity.y"><atmost>150</atmost></expect> <expect object="pebbles.3.1" variable="y"><atleast>-800</atleast></expect> <expect object="pebbles.3.1" variable="y"><atmost>5</atmost></expect> <expect object="pebbles.3.1" variable="velocity.x"><atleast>-60</atleast></expect> <expect object="pebbles.3.1" variable="velocity.x"><atmost>60</atmost></expect> <expect object="pebbles.3.1" variable="velocity.y"><atleast>120</atleast></expect> <expect object="pebbles.3.1" variable="velocity.y"><atmost>210</atmost></expect>
+    <expect object="boulders.4.1" variable="y"><atleast>-600</atleast></expect> <expect object="boulders.4.1" variable="y"><atmost>5</atmost></expect> <expect object="boulders.4.1" variable="velocity.x"><atleast>-60</atleast></expect> <expect object="boulders.4.1" variable="velocity.x"><atmost>60</atmost></expect> <expect object="boulders.4.1" variable="velocity.y"><atleast>60</atleast></expect> <expect object="boulders.4.1" variable="velocity.y"><atmost>150</atmost></expect> <expect object="pebbles.4.1" variable="y"><atleast>-800</atleast></expect> <expect object="pebbles.4.1" variable="y"><atmost>5</atmost></expect> <expect object="pebbles.4.1" variable="velocity.x"><atleast>-60</atleast></expect> <expect object="pebbles.4.1" variable="velocity.x"><atmost>60</atmost></expect> <expect object="pebbles.4.1" variable="velocity.y"><atleast>120</atleast></expect> <expect object="pebbles.4.1" variable="velocity.y"><atmost>210</atmost></expect>
+    <expect object="boulders.1.1" variable="velocity.y"><unequal>boulders.2.1.velocity.y</unequal></expect>
+    <expect object="boulders.1.1" variable="y"><unequal>boulders.2.1.y</unequal></expect>
+  </test>
+
+  <test name="calm" from="playing">
+    <says>every stone and burr held still above the screen</says>
+    <set group="rocks" variable="y">-400</set>
+    <set group="rocks" variable="velocity.x">0</set>
+    <set group="rocks" variable="velocity.y">0</set>
+    <set group="burrs" variable="y">-400</set>
+    <set group="burrs" variable="velocity.y">0</set>
+  </test>
+
+  <test name="lands" from="calm">
+    <says>one that lands takes half its worth off the score, and starts over</says>
+    <set variable="cart.x">700</set>
+    <set variable="cart.score">100</set>
+    <set variable="pebbles.1.1.velocity.x">0</set> <set variable="pebbles.1.1.velocity.y">120</set> <set variable="pebbles.1.1.y"><subtract><value>559</value><value>pebbles.1.1.height</value></subtract></set>
+    <expect object="cart" variable="score"><equal>90</equal><within>0.1</within></expect>
+    <expect object="cart" variable="lives"><equal>4</equal></expect>
+    <expect object="pebbles.1.1" variable="y"><below>0</below></expect>
+  </test>
+
+  <test name="nought" from="lands">
+    <says>but never below nought</says>
+    <set variable="cart.score">2</set>
+    <set variable="pebbles.1.1.velocity.x">0</set> <set variable="pebbles.1.1.velocity.y">120</set> <set variable="pebbles.1.1.y"><subtract><value>559</value><value>pebbles.1.1.height</value></subtract></set>
+    <expect object="cart" variable="score"><equal>0</equal><within>0.1</within></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="burrlands" from="calm">
+    <says>a burr that lands wrecks the cart</says>
+    <set variable="cart.x">0</set>
+    <set variable="burrs.2.1.velocity.y">120</set> <set variable="burrs.2.1.y"><subtract><value>559</value><value>burrs.2.1.height</value></subtract></set>
+    <expect object="cart" variable="lives"><equal>3</equal><within>1.4</within></expect>
+    <expect object="burrs.2.1" variable="y"><below>0</below></expect>
+  </test>
+
+  <!-- the cart -->
+
+  <test name="slides" from="calm">
+    <says>it slides while a key is held, and stops at the sides</says>
+    <set variable="cart.lives">1000</set>
+    <remember name="from">cart.x</remember>
+    <press button="d" /> <wait>0.5</wait> <release button="d" />
+    <expect object="cart" variable="x"><atleast><subtract><value><add><value>from</value><value>210</value></add></value><value>4</value></subtract></atleast></expect> <expect object="cart" variable="x"><atmost><add><value><add><value>from</value><value>210</value></add></value><value>4</value></add></atmost></expect>
+    <remember name="was" object="cart" />
+    <wait>0.2</wait>
+    <expect object="cart" variable="x"><equal>was.x</equal></expect>
+    <press button="left" /> <wait>3</wait> <release button="left" />
+    <expect object="cart" variable="x"><equal>0</equal></expect>
+    <press button="right" /> <wait>3</wait> <release button="right" />
+    <expect object="cart" variable="x"><atleast><subtract><value><subtract><value>800</value><value>cart.width</value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="cart" variable="x"><atmost><add><value><subtract><value>800</value><value>cart.width</value></subtract></value><value>0.01</value></add></atmost></expect>
+  </test>
+
+  <test name="wrecked" from="calm">
+    <says>a stone on it wrecks it, and then the canyon clears</says>
+    <set variable="pebbles.1.1.velocity.x">0</set> <set variable="pebbles.1.1.velocity.y">180</set> <set variable="pebbles.1.1.x"><add><value>cart.x</value><value>10</value></add></set> <set variable="pebbles.1.1.y"><add><value><subtract><value>cart.y</value><value>pebbles.1.1.height</value></subtract></value><value>6</value></add></set>
+    <set variable="boulders.2.1.y">300</set>
+    <expect object="cart"><hidden /><within>0.1</within></expect>
+    <expect object="cart" variable="lives"><equal>4</equal></expect>
+    <expect object="cart"><shown /><within>1.3</within></expect>
+    <expect object="cart" variable="lives"><equal>3</equal></expect>
+    <expect object="cart" variable="score"><equal>0</equal></expect>
+    <expect object="pebbles.1.1" variable="y"><below>0</below></expect>
+    <expect object="boulders.2.1" variable="y"><below>0</below></expect>
+  </test>
+
+  <test name="lost" from="calm">
+    <says>the last one wrecked is the end</says>
+    <set variable="cart.lives">1</set>
+    <set variable="pebbles.1.1.velocity.x">0</set> <set variable="pebbles.1.1.velocity.y">180</set> <set variable="pebbles.1.1.x"><add><value>cart.x</value><value>10</value></add></set> <set variable="pebbles.1.1.y"><add><value><subtract><value>cart.y</value><value>pebbles.1.1.height</value></subtract></value><value>6</value></add></set>
+    <expect state="over"><within>1.4</within></expect>
+    <expect object="over.message"><shown /></expect>
+    <expect object="over.again"><shown /></expect>
+    <expect object="score"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="lost">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="cart" variable="score"><equal>0</equal></expect>
+    <expect object="cart" variable="lives"><equal>4</equal></expect>
+    <expect object="score"><reads>0</reads></expect>
+    <expect object="lives"><reads>4</reads></expect>
+    <expect class="rocks" total="count"><equal>8</equal></expect>
+    <expect class="projectile" total="count"><equal>0</equal></expect>
+  </test>
+
+  <!-- the sling -->
+
+  <test name="slings" from="calm">
+    <says>a shot goes up from the middle of the cart, one at a time</says>
+    <tap button="space" />
+    <wait>0.02</wait>
+    
+    <expect object="shot.1" variable="x"><atleast><subtract><value><subtract><value><add><value>cart.x</value><value><divide><value>cart.width</value><value>2</value></divide></value></add></value><value><divide><value>shot.1.width</value><value>2</value></divide></value></subtract></value><value>0.01</value></subtract></atleast></expect> <expect object="shot.1" variable="x"><atmost><add><value><subtract><value><add><value>cart.x</value><value><divide><value>cart.width</value><value>2</value></divide></value></add></value><value><divide><value>shot.1.width</value><value>2</value></divide></value></subtract></value><value>0.01</value></add></atmost></expect>
+    <expect object="shot.1" variable="velocity.y"><equal>-660</equal></expect>
+    <remember name="was" object="shot.1" />
+    <press button="d" /> <wait>0.05</wait> <release button="d" />
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect class="projectile" total="count"><equal>1</equal></expect>
+    <expect object="shot.1" variable="y"><below>was.y</below></expect>
+    <expect object="shot.1" variable="x"><equal>was.x</equal></expect>
+  </test>
+
+  <test name="top" from="calm">
+    <says>one that reaches the top is gone, and the sling is ready</says>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <set variable="shot.1.y">6</set>
+    <expect class="projectile" total="count"><equal>0</equal><within>0.1</within></expect>
+    <expect object="cart" variable="score"><equal>0</equal></expect>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect class="projectile" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="boulder" from="calm">
+    <says>a boulder is 10, starts over and breaks into two chips</says>
+    <set variable="boulders.2.1.y">200</set>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <set variable="shot.1.x"><add><value>boulders.2.1.x</value><value><divide><value>boulders.2.1.width</value><value>2</value></divide></value></add></set> <set variable="shot.1.y"><add><value>boulders.2.1.y</value><value><add><value>boulders.2.1.height</value><value>4</value></add></value></add></set>
+    <expect object="cart" variable="score"><equal>10</equal><within>0.1</within></expect>
+    <expect object="peak"><reads>PEAK 10</reads></expect>
+    <wait>0.02</wait>
+    <expect class="projectile" total="count"><equal>0</equal></expect>
+    <expect object="boulders.2.1" variable="y"><below>0</below></expect>
+    <expect object="chip.1"><shown /></expect>
+    <expect object="chip.2"><shown /></expect>
+    <expect object="chip.3"><hidden /></expect>
+    <expect object="chip.1" variable="velocity.y"><above>0</above></expect>
+  </test>
+
+  <test name="chip" from="boulder">
+    <says>a chip is 20, and gone</says>
+    <set variable="chip.2.velocity.x">0</set> <set variable="chip.2.velocity.y">0</set> <set variable="chip.2.x">20</set> <set variable="chip.2.y">20</set>
+    <set variable="chip.1.velocity.x">0</set> <set variable="chip.1.velocity.y">0</set>
+    <set variable="chip.1.y">200</set>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <set variable="shot.1.x"><add><value>chip.1.x</value><value><divide><value>chip.1.width</value><value>2</value></divide></value></add></set> <set variable="shot.1.y"><add><value>chip.1.y</value><value><add><value>chip.1.height</value><value>4</value></add></value></add></set>
+    <expect object="cart" variable="score"><equal>30</equal><within>0.1</within></expect>
+    <expect object="chip.1"><hidden /></expect>
+  </test>
+
+  <test name="pebble" from="calm">
+    <says>a pebble is 20, and breaks into nothing</says>
+    <set variable="pebbles.3.1.y">200</set>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <set variable="shot.1.x"><add><value>pebbles.3.1.x</value><value><divide><value>pebbles.3.1.width</value><value>2</value></divide></value></add></set> <set variable="shot.1.y"><add><value>pebbles.3.1.y</value><value><add><value>pebbles.3.1.height</value><value>4</value></add></value></add></set>
+    <expect object="cart" variable="score"><equal>20</equal><within>0.1</within></expect>
+    <wait>0.02</wait>
+    <expect object="pebbles.3.1" variable="y"><below>0</below></expect>
+    <expect object="chip.1"><hidden /></expect>
+  </test>
+
+  <test name="burr" from="calm">
+    <says>a burr is 40</says>
+    <set variable="burrs.1.1.y">200</set>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <set variable="shot.1.x"><add><value>burrs.1.1.x</value><value><divide><value>burrs.1.1.width</value><value>2</value></divide></value></add></set> <set variable="shot.1.y"><add><value>burrs.1.1.y</value><value><add><value>burrs.1.1.height</value><value>4</value></add></value></add></set>
+    <expect object="cart" variable="score"><equal>40</equal><within>0.1</within></expect>
+  </test>
+
+  <test name="spare" from="calm">
+    <says>every thousand is a spare cart</says>
+    <set variable="cart.score">995</set>
+    <set variable="boulders.1.1.y">200</set>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <set variable="shot.1.x"><add><value>boulders.1.1.x</value><value><divide><value>boulders.1.1.width</value><value>2</value></divide></value></add></set> <set variable="shot.1.y"><add><value>boulders.1.1.y</value><value><add><value>boulders.1.1.height</value><value>4</value></add></value></add></set>
+    <expect object="cart" variable="score"><equal>1005</equal><within>0.1</within></expect>
+    <wait>0.02</wait>
+    <expect object="cart" variable="lives"><equal>5</equal></expect>
+    <expect object="cart" variable="spare"><equal>2000</equal></expect>
+    <expect object="cart" variable="peak"><equal>1005</equal></expect>
+  </test>
+
+  <test name="peak" from="spare">
+    <says>and the peak stays when the score falls</says>
+    <set variable="cart.x">700</set>
+    <set variable="boulders.1.1.velocity.x">0</set> <set variable="boulders.1.1.velocity.y">120</set> <set variable="boulders.1.1.y"><subtract><value>559</value><value>boulders.1.1.height</value></subtract></set>
+    <expect object="cart" variable="score"><equal>1000</equal><within>0.1</within></expect>
+    <expect object="cart" variable="peak"><equal>1005</equal></expect>
+    <expect object="cart" variable="lives"><equal>5</equal></expect>
+  </test>
+
+  <test name="player" from="playing">
+    <says>a player who stays under a boulder and shoots hits something</says>
+    <set variable="cart.lives">1000</set>
+    <repeat>
+      <until object="cart" variable="peak"><above>0</above><within>60</within></until>
+      <condition object="boulders.1.1" variable="x"><above>cart.x</above>
+        <press button="d" />
+        <release button="a" />
+        <otherwise>
+          <press button="a" />
+          <release button="d" />
+        </otherwise>
+      </condition>
+      <tap button="space" />
+    </repeat>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still, and lets it go on</says>
+    <expect object="cart"><shown /></expect>
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <expect object="boulders.1.1"><shown /></expect>
+    <remember name="then" object="boulders.1.1" />
+    <wait>0.5</wait>
+    <expect object="boulders.1.1" variable="x"><equal>then.x</equal></expect>
+    <expect object="boulders.1.1" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

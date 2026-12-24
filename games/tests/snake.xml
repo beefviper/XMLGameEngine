@@ -1,0 +1,276 @@
+<!-- snake.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Snake should do.
+
+  The field is 32 by 22 cells of 20 with a wall round it. The snake begins at column 10,
+  row 12, going right 8 cells a second.
+-->
+<tests game="snake" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: the snake goes right, the body behind it</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.55</wait>
+    <expect object="head" variable="row"><equal>12</equal></expect>
+    <expect object="head" variable="column"><atleast>13</atleast></expect>
+    <expect object="head" variable="column"><atmost>15</atmost></expect>
+    <expect object="body" total="count"><equal>3</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="body">
+    <says>the body follows the head through each cell</says>
+    <map name="field">
+          <row>################################</row>
+          <row>#..............................#</row>
+          <row>#..........................f...#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#......oo@.....................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>################################</row>
+        </map>
+    <tap button="num1" />
+    <tap button="w" />
+    <wait>0.3</wait>
+    <tap button="d" />
+    <wait>0.55</wait>
+    <expect object="head" variable="row"><equal><subtract><value>body.1.row</value><value>0</value></subtract></equal></expect>
+    <expect object="body" total="count"><equal>2</equal></expect>
+    <expect object="body.2" variable="y"><atleast><subtract><value>body.1.y</value><value>0.1</value></subtract></atleast></expect> <expect object="body.2" variable="y"><atmost><add><value>body.1.y</value><value>0.1</value></add></atmost></expect>
+    <expect object="body.1" variable="x"><below>head.x</below></expect>
+  </test>
+
+  <test name="eats">
+    <says>food is 10, one more of a body, and a little faster</says>
+    <map name="field">
+          <row>################################</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#......oo@..f..................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>################################</row>
+        </map>
+    <tap button="num1" />
+    <expect object="status" variable="score"><equal>10</equal><within>0.6</within></expect>
+    <expect sound="eat" />
+    <expect object="status" variable="speed"><equal>8.25</equal></expect>
+    <expect object="body" total="count"><equal>3</equal></expect>
+  </test>
+
+  <test name="morefood" from="eats">
+    <says>more food comes up somewhere free</says>
+    <wait>0.02</wait>
+    <expect object="food" total="count"><equal>1</equal></expect>
+    <expect object="food" variable="column"><atleast>2</atleast></expect>
+    <expect object="food" variable="column"><atmost>31</atmost></expect>
+    <expect object="food" variable="row"><atleast>2</atleast></expect>
+    <expect object="food" variable="row"><atmost>21</atmost></expect>
+  </test>
+
+  <test name="turns">
+    <says>it turns each way</says>
+    <map name="field">
+          <row>################################</row>
+          <row>#..............................#</row>
+          <row>#..........................f...#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#......oo@.....................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>################################</row>
+        </map>
+    <tap button="num1" />
+    <tap button="w" />
+    <wait>0.45</wait>
+    <expect object="head" variable="column"><equal>10</equal></expect>
+    <expect object="head" variable="row"><atmost>9</atmost></expect>
+    <tap button="a" />
+    <wait>0.45</wait>
+    <expect object="head" variable="column"><below>8</below></expect>
+    <remember name="was" object="head" />
+    <tap button="s" />
+    <wait>0.45</wait>
+    <expect object="head" variable="row"><above>was.row</above></expect>
+    <remember name="was" object="head" />
+    <tap button="d" />
+    <wait>0.45</wait>
+    <expect object="head" variable="column"><above>was.column</above></expect>
+  </test>
+
+  <test name="noback">
+    <says>but not straight back</says>
+    <map name="field">
+          <row>################################</row>
+          <row>#..............................#</row>
+          <row>#..........................f...#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#....ooooo@....................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>################################</row>
+        </map>
+    <tap button="num1" />
+    <tap button="a" />
+    <wait>0.55</wait>
+    <expect state="playing" />
+    <expect object="head" variable="column"><above>13</above></expect>
+  </test>
+
+  <test name="wall">
+    <says>the wall is the end</says>
+    <map name="field">
+          <row>################################</row>
+          <row>#..............................#</row>
+          <row>#..........................f...#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#......oo@.....................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>################################</row>
+        </map>
+    <tap button="num1" />
+    <tap button="w" />
+    <expect state="over"><within>2</within></expect>
+    <expect object="head" variable="row"><equal>2</equal></expect>
+    <expect object="message"><shown /></expect>
+  </test>
+
+  <test name="itself">
+    <says>and so is its own body</says>
+    <map name="field">
+          <row>################################</row>
+          <row>#..............................#</row>
+          <row>#..........................f...#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#....ooooo@....................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>#..............................#</row>
+          <row>################################</row>
+        </map>
+    <tap button="num1" />
+    <wait>0.2</wait>
+    <remember name="was" object="head" />
+    <tap button="w" />
+    <expect object="head" variable="row"><unequal>was.row</unequal><within>0.2</within></expect>
+    <tap button="a" />
+    <expect object="head" variable="column"><unequal>was.column</unequal><within>0.2</within></expect>
+    <tap button="s" />
+    <expect state="over"><within>0.5</within></expect>
+  </test>
+
+  <test name="newgame" from="wall">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="head" variable="row"><equal>12</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="pause" from="playing">
+    <says>while it is paused it stands still</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <remember name="was" object="head" />
+    <wait>1</wait>
+    <expect object="head" variable="column"><equal>was.column</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+    <expect object="head" variable="column"><above>was.column</above><within>0.5</within></expect>
+  </test>
+
+</tests>

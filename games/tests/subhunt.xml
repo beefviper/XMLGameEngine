@@ -1,0 +1,153 @@
+<!-- subhunt.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Sub Hunt should do.
+
+  The four lanes are 170, 260, 350 and 440 down, worth 20, 40, 60 and 80.
+-->
+<tests game="subhunt" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a hunt: ten submarines in four lanes, no barrel or mine yet</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect class="sub" total="count"><equal>10</equal></expect>
+    <expect class="barrel" total="count"><equal>0</equal></expect>
+    <expect class="mine" total="count"><equal>0</equal></expect>
+    <expect object="status" variable="time"><equal>90</equal></expect>
+    <expect object="status" variable="boats"><equal>3</equal></expect>
+    <expect object="lane1.1.1" variable="worth"><equal>20</equal></expect> <expect object="lane1.1.1" variable="y"><equal>170</equal></expect>
+    <expect object="lane2.1.1" variable="worth"><equal>40</equal></expect> <expect object="lane2.1.1" variable="y"><equal>260</equal></expect>
+    <expect object="lane3.1.1" variable="worth"><equal>60</equal></expect> <expect object="lane3.1.1" variable="y"><equal>350</equal></expect>
+    <expect object="lane4.1.1" variable="worth"><equal>80</equal></expect> <expect object="lane4.1.1" variable="y"><equal>440</equal></expect>
+  </test>
+
+  <!-- the boat -->
+
+  <test name="slides" from="playing">
+    <says>the keys slide it, and it stops at the sides</says>
+    <remember name="was" object="boat" />
+    <press button="a" /> <wait>0.1667</wait> <release button="a" />
+    <expect object="boat" variable="x"><atleast><subtract><value><subtract><value>was.x</value><value>40</value></subtract></value><value>0.1</value></subtract></atleast></expect> <expect object="boat" variable="x"><atmost><add><value><subtract><value>was.x</value><value>40</value></subtract></value><value>0.1</value></add></atmost></expect>
+    <press button="a" /> <wait>3.4</wait> <release button="a" />
+    <expect object="boat" variable="x"><equal>0</equal></expect>
+  </test>
+
+  <test name="drops" from="playing">
+    <says>space drops a pair of barrels, one off each side, sinking</says>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect class="barrel" total="count"><equal>2</equal></expect>
+    <expect object="barrel.1" variable="x"><atleast><subtract><value><subtract><value><add><value>boat.x</value><value>6</value></add></value><value><divide><value>barrel.1.width</value><value>2</value></divide></value></subtract></value><value>0.1</value></subtract></atleast></expect> <expect object="barrel.1" variable="x"><atmost><add><value><subtract><value><add><value>boat.x</value><value>6</value></add></value><value><divide><value>barrel.1.width</value><value>2</value></divide></value></subtract></value><value>0.1</value></add></atmost></expect>
+    <expect object="barrel.2" variable="x"><atleast><subtract><value><subtract><value><add><value>boat.x</value><value><subtract><value>boat.width</value><value>6</value></subtract></value></add></value><value><divide><value>barrel.2.width</value><value>2</value></divide></value></subtract></value><value>0.1</value></subtract></atleast></expect> <expect object="barrel.2" variable="x"><atmost><add><value><subtract><value><add><value>boat.x</value><value><subtract><value>boat.width</value><value>6</value></subtract></value></add></value><value><divide><value>barrel.2.width</value><value>2</value></divide></value></subtract></value><value>0.1</value></add></atmost></expect>
+    <expect object="barrel.1" variable="velocity.y"><equal>120</equal></expect>
+  </test>
+
+  <test name="three" from="drops">
+    <says>three pairs in the water at most</says>
+    <tap button="space">3</tap>
+    <wait>0.02</wait>
+    <expect class="barrel" total="count"><equal>6</equal></expect>
+    <expect object="barrel.6"><shown /></expect>
+    <expect object="barrel.7"><hidden /></expect>
+  </test>
+
+  <test name="sinks" from="playing">
+    <says>a barrel sinks a submarine for its lane's worth, with a plume for a moment</says>
+    <set group="subs" variable="velocity.x">0</set>
+    <set variable="lane4.1.1.x">300</set>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <die object="barrel.2" />
+    <set variable="barrel.1.x"><add><value>lane4.1.1.x</value><value><divide><value>lane4.1.1.width</value><value>2</value></divide></value></add></set> <set variable="barrel.1.y"><subtract><value>lane4.1.1.y</value><value>10</value></subtract></set>
+    <expect object="lane4.1.1"><hidden /><within>0.2</within></expect>
+    <expect sound="sink" />
+    <expect object="status" variable="score"><equal>80</equal></expect>
+    <expect class="barrel" total="count"><equal>0</equal></expect>
+    <expect object="plume.1"><shown /></expect>
+    <expect object="plume.1"><hidden /><within>0.7</within></expect>
+  </test>
+
+  <test name="back" from="sinks">
+    <says>and it comes back into its lane</says>
+    <expect object="lane4.1.1"><shown /><within>2.1</within></expect>
+    <expect object="lane4.1.1" variable="y"><equal>440</equal></expect>
+  </test>
+
+  <!-- the mines -->
+
+  <test name="open" from="playing">
+    <says>one laid in the open goes off at the top of the water</says>
+    <set group="subs" variable="velocity.x">0</set>
+    <spawn object="mine"><position><x>20</x><y>130</y></position></spawn>
+    <expect object="mine.1" variable="velocity.y"><atleast>-72.01</atleast></expect> <expect object="mine.1" variable="velocity.y"><atmost>-71.99</atmost></expect>
+    <expect class="mine"><hidden /><within>0.7</within></expect>
+    <expect object="status" variable="boats"><equal>3</equal></expect>
+  </test>
+
+  <test name="under" from="playing">
+    <says>one that comes up under the boat costs a boat</says>
+    <set group="subs" variable="velocity.x">0</set>
+    <spawn object="mine"><position><x>20</x><y>130</y></position></spawn>
+    <set variable="mine.1.x"><add><value>boat.x</value><value><divide><value>boat.width</value><value>2</value></divide></value></add></set>
+    <expect class="mine"><hidden /><within>0.7</within></expect>
+    <expect object="status" variable="boats"><equal>2</equal></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="lays" from="playing">
+    <says>the submarines lay them on their own</says>
+    <set variable="status.boats">9</set>
+    <expect class="mine"><shown /><within>9.5</within></expect>
+  </test>
+
+  <!-- the end -->
+
+  <test name="time" from="playing">
+    <says>a second at a time the clock runs out, and that is the end</says>
+    <wait>2.1</wait>
+    <expect object="status" variable="time"><equal>88</equal></expect>
+    <set variable="status.time">1</set>
+    <expect state="over"><within>1.1</within></expect>
+  </test>
+
+  <test name="lost" from="playing">
+    <says>and so is the last boat</says>
+    <set variable="status.boats">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="boat"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="lost">
+    <says>space and 1 start again</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="status" variable="boats"><equal>3</equal></expect>
+    <expect object="status" variable="time"><equal>90</equal></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still, and lets it go on</says>
+    <expect object="boat"><shown /></expect>
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <expect object="lane1.1.1"><shown /></expect>
+    <remember name="then" object="lane1.1.1" />
+    <wait>0.5</wait>
+    <expect object="lane1.1.1" variable="x"><equal>then.x</equal></expect>
+    <expect object="lane1.1.1" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

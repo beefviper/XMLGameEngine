@@ -150,16 +150,17 @@
         <map name="grid">
           <tile><width>square</width><height>square</height></tile>
           <position><x>left</x><y>top</y></position>
-          <columns>3</columns>
-          <rows>3</rows>
           <cells />
-          <group name="x" class="x">
+          <row>...</row>
+          <row>...</row>
+          <row>...</row>
+          <group name="x" class="x" char="x">
             <sprite>
               <bitmap from="x" />
             </sprite>
             <moves />
           </group>
-          <group name="o" class="o">
+          <group name="o" class="o" char="o">
             <sprite>
               <bitmap from="o" />
             </sprite>

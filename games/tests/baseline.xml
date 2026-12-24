@@ -1,0 +1,243 @@
+<!-- baseline.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Baseline should do. The computer's racket is cpu, at the top; yours is player.
+-->
+<tests game="baseline" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>2 is for two players: the ball comes from the top, and no one has a point</says>
+    <tap button="num2" />
+    <expect state="playing" />
+    <expect object="ball" variable="velocity.y"><above>0</above></expect>
+    <expect object="player" variable="points"><equal>0</equal></expect>
+    <expect object="cpu" variable="points"><equal>0</equal></expect>
+    <expect object="playerscore"><reads>P1 0 LOVE</reads></expect>
+    <expect object="cpuscore"><reads>P2 0 LOVE</reads></expect>
+  </test>
+
+  <test name="one">
+    <says>against the computer it says so</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="playerscore"><reads>YOU 0 LOVE</reads></expect>
+    <expect object="cpuscore"><reads>CPU 0 LOVE</reads></expect>
+  </test>
+
+  <test name="moves" from="playing">
+    <says>w a s d move your racket, the arrows the other</says>
+    <set variable="ball.x">100</set> <set variable="ball.y">300</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set>
+    <remember name="p" object="player" />
+    <remember name="c" object="cpu" />
+    <press button="w" />
+    <press button="a" />
+    <press button="down" />
+    <press button="right" />
+    <wait>0.4</wait>
+    <release button="w" />
+    <release button="a" />
+    <release button="down" />
+    <release button="right" />
+    <expect object="player" variable="x"><below>p.x</below></expect>
+    <expect object="player" variable="y"><below>p.y</below></expect>
+    <expect object="cpu" variable="x"><above>c.x</above></expect>
+    <expect object="cpu" variable="y"><above>c.y</above></expect>
+  </test>
+
+  <test name="within" from="playing">
+    <says>a racket stays in the window</says>
+    <set variable="ball.x">100</set> <set variable="ball.y">300</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set>
+    <press button="s" /> <wait>2</wait> <release button="s" />
+    <expect object="player" variable="y"><atmost>600</atmost></expect>
+    <expect object="player"><shown /></expect>
+  </test>
+
+  <!-- the ball -->
+
+  <test name="bounces" from="playing">
+    <says>the ball rises and falls, and bounces a little lower each time</says>
+    <set variable="ball.x">100</set> <set variable="ball.y">250</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set> <set variable="ball.altitude">100</set> <set variable="ball.rise">0</set>
+    <expect object="ball" variable="rise"><below>-100</below><within>2</within></expect>
+    <expect object="ball" variable="rise"><above>50</above><within>2</within></expect>
+    <repeat>
+      <until object="ball" variable="rise"><below>0</below></until>
+      <wait>0.02</wait>
+    </repeat>
+    <expect object="ball" variable="altitude"><below>90</below></expect>
+    <expect object="shadow"><shown /></expect>
+  </test>
+
+  <test name="hits" from="playing">
+    <says>your racket sends it back up the court, rising</says>
+    <set variable="ball.x"><add><value>player.x</value><value>9</value></add></set> <set variable="ball.y">470</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">180</set> <set variable="ball.altitude">20</set> <set variable="ball.rise">0</set>
+    <expect object="ball" variable="velocity.y"><below>0</below><within>2</within></expect>
+    <expect object="ball" variable="velocity.y"><equal>-270</equal></expect>
+    <expect object="ball" variable="rise"><above>0</above></expect>
+  </test>
+
+  <test name="sound" from="playing">
+    <says>with a sound</says>
+    <set variable="ball.x"><add><value>player.x</value><value>9</value></add></set> <set variable="ball.y">470</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">180</set> <set variable="ball.altitude">20</set> <set variable="ball.rise">0</set>
+    <expect sound="hit"><within>2</within></expect>
+  </test>
+
+  <test name="slants" from="playing">
+    <says>met off the racket's middle, it goes to that side</says>
+    <set variable="ball.x"><add><value>player.x</value><value>19</value></add></set> <set variable="ball.y">470</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">180</set> <set variable="ball.altitude">20</set> <set variable="ball.rise">0</set>
+    <expect object="ball" variable="velocity.y"><below>0</below><within>2</within></expect>
+    <expect object="ball" variable="velocity.x"><above>20</above></expect>
+  </test>
+
+  <test name="over" from="playing">
+    <says>too high, it flies over the racket</says>
+    <set variable="ball.x"><add><value>player.x</value><value>9</value></add></set> <set variable="ball.y">480</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">300</set> <set variable="ball.altitude">200</set> <set variable="ball.rise">0</set>
+    <expect object="cpu" variable="points"><equal>1</equal><within>2</within></expect>
+  </test>
+
+  <test name="theirs" from="playing">
+    <says>the other racket sends it down</says>
+    <set variable="ball.x"><add><value>cpu.x</value><value>9</value></add></set> <set variable="ball.y">100</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-180</set> <set variable="ball.altitude">20</set> <set variable="ball.rise">0</set>
+    <expect object="ball" variable="velocity.y"><equal>270</equal><within>2</within></expect>
+  </test>
+
+  <!-- the score -->
+
+  <test name="point" from="playing">
+    <says>past your end, the other has the point, and the ball starts again</says>
+    <set variable="ball.x">700</set> <set variable="ball.y">585</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">300</set> <set variable="ball.altitude">20</set> <set variable="ball.rise">0</set>
+    <expect sound="point"><within>0.5</within></expect>
+    <expect object="cpu" variable="points"><equal>1</equal></expect>
+    <expect object="cpuscore"><reads>P2 0 15</reads></expect>
+    <expect object="ball" variable="y"><atleast>70</atleast></expect> <expect object="ball" variable="y"><atmost>110</atmost></expect>
+  </test>
+
+  <test name="yours" from="playing">
+    <says>past the top end, you have</says>
+    <set variable="ball.x">100</set> <set variable="ball.y">6</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-300</set> <set variable="ball.altitude">20</set> <set variable="ball.rise">0</set>
+    <expect object="player" variable="points"><equal>1</equal><within>0.5</within></expect>
+    <expect object="playerscore"><reads>P1 0 15</reads></expect>
+  </test>
+
+  <test name="game" from="playing">
+    <says>a fourth point is a game</says>
+    <set variable="player.points">3</set>
+    <set variable="cpu.points">2</set>
+    <set variable="ball.x">100</set> <set variable="ball.y">6</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-300</set> <set variable="ball.altitude">20</set> <set variable="ball.rise">0</set>
+    <expect object="player" variable="games"><equal>1</equal><within>0.5</within></expect>
+    <wait>0.05</wait>
+    <expect object="player" variable="points"><equal>0</equal></expect>
+    <expect object="cpu" variable="points"><equal>0</equal></expect>
+    <expect object="playerscore"><reads>P1 1 LOVE</reads></expect>
+  </test>
+
+  <test name="ad" from="playing">
+    <says>from 40 all it takes two more in a row: the first is the advantage</says>
+    <set variable="player.points">3</set>
+    <set variable="cpu.points">3</set>
+    <set variable="ball.x">100</set> <set variable="ball.y">6</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-300</set> <set variable="ball.altitude">20</set> <set variable="ball.rise">0</set>
+    <expect object="player" variable="points"><equal>4</equal><within>0.5</within></expect>
+    <wait>0.05</wait>
+    <expect object="player" variable="games"><equal>0</equal></expect>
+    <expect object="playerscore"><reads>P1 0 AD</reads></expect>
+  </test>
+
+  <test name="deuce" from="ad">
+    <says>the other's point takes it away</says>
+    <set variable="ball.x">700</set> <set variable="ball.y">585</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">300</set> <set variable="ball.altitude">20</set> <set variable="ball.rise">0</set>
+    <expect object="player" variable="points"><equal>3</equal><within>0.5</within></expect>
+    <expect object="cpu" variable="points"><equal>3</equal></expect>
+    <expect object="player" variable="games"><equal>0</equal></expect>
+  </test>
+
+  <test name="adwon" from="ad">
+    <says>and a second wins the game</says>
+    <set variable="ball.x">100</set> <set variable="ball.y">6</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-300</set> <set variable="ball.altitude">20</set> <set variable="ball.rise">0</set>
+    <expect object="player" variable="games"><equal>1</equal><within>0.5</within></expect>
+    <expect object="player" variable="points"><equal>0</equal><within>0.1</within></expect>
+  </test>
+
+  <test name="theirgame" from="playing">
+    <says>so for the other</says>
+    <set variable="player.points">3</set>
+    <set variable="cpu.points">4</set>
+    <set variable="ball.x">700</set> <set variable="ball.y">585</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">300</set> <set variable="ball.altitude">20</set> <set variable="ball.rise">0</set>
+    <expect object="cpu" variable="games"><equal>1</equal><within>0.5</within></expect>
+    <expect object="player" variable="games"><equal>0</equal></expect>
+  </test>
+
+  <test name="set" from="playing">
+    <says>six games win the set</says>
+    <set variable="player.games">5</set>
+    <set variable="player.points">3</set>
+    <set variable="ball.x">100</set> <set variable="ball.y">6</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-300</set> <set variable="ball.altitude">20</set> <set variable="ball.rise">0</set>
+    <expect state="over"><within>0.5</within></expect>
+    <expect object="message" sprite="won" />
+    <expect object="message"><reads>SET, PLAYER 1</reads></expect>
+  </test>
+
+  <test name="lost" from="one">
+    <says>or lose it</says>
+    <set variable="cpu.games">5</set>
+    <set variable="cpu.points">3</set>
+    <set variable="ball.x">700</set> <set variable="ball.y">585</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">300</set> <set variable="ball.altitude">20</set> <set variable="ball.rise">0</set>
+    <expect state="over"><within>0.5</within></expect>
+    <expect object="message" sprite="lost" />
+    <expect object="message"><reads>SET, CPU</reads></expect>
+  </test>
+
+  <test name="again" from="set">
+    <says>space plays again</says>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+
+  <!-- the computer -->
+
+  <test name="chases" from="one">
+    <says>the computer runs to where the ball is</says>
+    <set variable="cpu.x">200</set>
+    <set variable="ball.x">560</set> <set variable="ball.y">120</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">60</set> <set variable="ball.altitude">20</set> <set variable="ball.rise">0</set>
+    <expect object="cpu" variable="x"><above>500</above><within>4</within></expect>
+    <expect object="cpuscore"><reads>CPU 0 LOVE</reads></expect>
+  </test>
+
+  <test name="returns" from="one">
+    <says>and sends back most that reach it</says>
+    <tries>40</tries>
+    <set variable="ball.x">300</set> <set variable="ball.y">480</set> <set variable="ball.velocity.x"><random><min>-60</min><max>60</max></random></set> <set variable="ball.velocity.y">-270</set> <set variable="ball.altitude">20</set> <set variable="ball.rise">360</set>
+    <expect object="player" variable="points"><equal>0</equal></expect>
+    <repeat>
+      <until object="ball" variable="velocity.y"><above>0</above><within>5</within></until>
+      <wait>0.02</wait>
+    </repeat>
+    <expect object="player" variable="points"><equal>0</equal><often><atleast>60</atleast></often></expect>
+  </test>
+
+  <test name="watch">
+    <says>0 plays both sides</says>
+    <tap button="num0" />
+    <expect state="playing" />
+    <set variable="ball.x"><add><value>player.x</value><value>200</value></add></set> <set variable="ball.y">300</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set>
+    <remember name="was" object="player" />
+    <wait>0.3</wait>
+    <expect object="player" variable="x"><above>was.x</above></expect>
+    <expect object="cpu" variable="x"><above>was.x</above></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds the ball where it is</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <remember name="was" object="ball" />
+    <wait>0.5</wait>
+    <expect object="ball" variable="x"><equal>was.x</equal></expect>
+    <expect object="ball" variable="y"><equal>was.y</equal></expect>
+    <expect object="paused"><shown /></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

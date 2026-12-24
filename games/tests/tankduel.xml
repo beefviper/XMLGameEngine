@@ -1,0 +1,143 @@
+<!-- tankduel.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Tank Duel should do.
+
+  A log stands in the middle of the yard, 310 across, between the two tanks.
+-->
+<tests game="tankduel" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a duel, the tanks facing each other</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect object="tank1" variable="heading"><equal>90</equal></expect>
+    <expect object="tank2" variable="heading"><equal>270</equal></expect>
+    <expect object="tank2" variable="x"><above>tank1.x</above></expect>
+  </test>
+
+  <test name="drives" from="playing">
+    <says>a tank drives the way it points, and stops when let go</says>
+    <remember name="was" object="tank1" />
+    <press button="w" /> <wait>0.5</wait> <release button="w" />
+    <expect object="tank1" variable="x"><above><add><value>was.x</value><value>30</value></add></above></expect>
+    <expect object="tank1" variable="y"><atleast><subtract><value>was.y</value><value>0.5</value></subtract></atleast></expect> <expect object="tank1" variable="y"><atmost><add><value>was.y</value><value>0.5</value></add></atmost></expect>
+    <wait>1</wait>
+    <expect object="tank1" variable="speed"><below>0.05</below></expect>
+  </test>
+
+  <test name="backs" from="drives">
+    <says>it backs up</says>
+    <remember name="was" object="tank1" />
+    <press button="s" /> <wait>0.5</wait> <release button="s" />
+    <wait>1</wait>
+    <expect object="tank1" variable="x"><below><subtract><value>was.x</value><value>10</value></subtract></below></expect>
+  </test>
+
+  <test name="turns" from="playing">
+    <says>and turns, a quarter in half a second</says>
+    <press button="d" /> <wait>0.5</wait> <release button="d" />
+    <expect object="tank1" variable="heading"><atleast>179.9</atleast></expect> <expect object="tank1" variable="heading"><atmost>180.1</atmost></expect>
+    <remember name="was" object="tank1" />
+    <press button="w" /> <wait>0.33</wait> <release button="w" />
+    <expect object="tank1" variable="y"><above><add><value>was.y</value><value>15</value></add></above></expect>
+  </test>
+
+  <test name="nologs" from="playing">
+    <says>the log in the middle out of play</says>
+    <die object="walls.1" />
+  </test>
+
+  <test name="fires" from="nologs">
+    <says>a shell flies from the gun, one at a time</says>
+    <tap button="f" />
+    <wait>0.02</wait>
+    <expect object="shell1.1" variable="velocity.x"><equal>360</equal></expect> <expect object="shell1.1" variable="velocity.y"><atleast>-0.01</atleast></expect> <expect object="shell1.1" variable="velocity.y"><atmost>0.01</atmost></expect>
+    <expect object="shell1.1" variable="x"><above><add><value>tank1.x</value><value><divide><value>tank1.width</value><value>2</value></divide></value></add></above></expect>
+    <tap button="f" />
+    <wait>0.02</wait>
+    <expect object="shell1.2"><hidden /></expect>
+    <expect object="shell1.1"><shown /></expect>
+  </test>
+
+  <test name="hit" from="fires">
+    <says>a hit is a point, and knocks the other tank back without turning it</says>
+    <press button="up" />
+    <expect object="tank2" variable="velocity.x"><above>0</above><within>2</within></expect>
+    <release button="up" />
+    <expect object="tank1" variable="hits"><equal>1</equal></expect>
+    <expect object="shell1.1"><hidden /></expect>
+    <expect object="tank2" variable="heading"><equal>270</equal></expect>
+  </test>
+
+  <test name="log" from="playing">
+    <says>a shell stops at a log</says>
+    <tap button="rshift" />
+    <wait>0.02</wait>
+    <expect object="shell2.1"><shown /></expect>
+    <expect object="shell2.1"><hidden /><within>2</within></expect>
+    <expect object="tank1" variable="hits"><equal>0</equal></expect>
+    <expect object="tank2" variable="hits"><equal>0</equal></expect>
+  </test>
+
+  <test name="bounces" from="playing">
+    <says>and so does a tank</says>
+    <press button="w" /> <wait>4</wait> <release button="w" />
+    <expect object="tank1" variable="x"><below><subtract><value>320</value><value>tank1.width</value></subtract></below></expect>
+  </test>
+
+  <!-- after two minutes -->
+
+  <test name="over" from="playing">
+    <says>the most hits win</says>
+    <set variable="tank2.hits">3</set>
+    <wait>119</wait>
+    <expect state="playing" />
+    <expect state="over"><within>1.2</within></expect>
+    <expect object="over.winner" sprite="white"><within>0.1</within></expect>
+    <expect object="tank2"><shown /></expect>
+    <expect object="score1"><shown /></expect>
+    <expect object="again"><shown /></expect>
+  </test>
+
+  <test name="orange" from="playing">
+    <says>for the other tank too</says>
+    <set variable="tank1.hits">5</set>
+    <push state="over" />
+    <wait>0.02</wait>
+    <expect object="over.winner" sprite="orange" />
+  </test>
+
+  <test name="newgame" from="over">
+    <says>space plays again</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="tank2" variable="hits"><equal>0</equal></expect>
+    <expect object="over.winner" sprite="draw" />
+  </test>
+
+  <test name="paused" from="fires">
+    <says>pause holds it all still, a shell in flight too</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <expect object="tank1"><shown /></expect>
+    <expect object="walls.2"><shown /></expect>
+    <remember name="then" object="shell1.1" />
+    <wait>0.5</wait>
+    <expect object="shell1.1" variable="x"><equal>then.x</equal></expect>
+    <expect object="shell1.1" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+    <wait>0.02</wait>
+    <expect object="shell1.1" variable="x"><above>then.x</above></expect>
+  </test>
+
+</tests>

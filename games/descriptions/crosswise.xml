@@ -163,14 +163,23 @@
         <map name="board">
           <tile><width>across</width><height>down</height></tile>
           <position><x><add><value>left</value><value>48</value></add></x><y><add><value>top</value><value>down</value></add></y></position>
-          <columns>11</columns>
-          <rows>11</rows>
           <cells><hex /></cells>
-          <group name="red" class="red">
+          <row>...........</row>
+          <row>...........</row>
+          <row>...........</row>
+          <row>...........</row>
+          <row>...........</row>
+          <row>...........</row>
+          <row>...........</row>
+          <row>...........</row>
+          <row>...........</row>
+          <row>...........</row>
+          <row>...........</row>
+          <group name="red" class="red" char="r">
             <sprite><drawing from="redstone" /></sprite>
             <moves />
           </group>
-          <group name="blue" class="blue">
+          <group name="blue" class="blue" char="b">
             <sprite><drawing from="bluestone" /></sprite>
             <moves />
           </group>

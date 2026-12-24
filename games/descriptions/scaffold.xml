@@ -560,6 +560,10 @@
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
+        <condition object="builder" variable="score">
+          <above>best.score</above>
+          <copy variable="builder.score" into="best.score" />
+        </condition>
         <condition object="builder" variable="rescues">
           <atleast>goal</atleast>
           <become object="over.message" sprite="won" />
@@ -585,10 +589,6 @@
             <set variable="builder.jumped">0</set>
             <set variable="builder.over">1</set>
           </condition>
-        </condition>
-        <condition object="builder" variable="score">
-          <above>best.score</above>
-          <copy variable="builder.score" into="best.score" />
         </condition>
       </conditions>
       <timers>

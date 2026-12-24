@@ -236,10 +236,10 @@
           <columns>8</columns>
           <rows>8</rows>
           <cells />
-          <object name="putmark">
+          <object name="putmark" char="p">
             <sprite><circle><radius>7</radius><color>yellow</color></circle></sprite>
           </object>
-          <object name="lastmark">
+          <object name="lastmark" char="l">
             <sprite>
               <bitmap from="lastmark" />
             </sprite>

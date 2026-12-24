@@ -1,0 +1,280 @@
+<!-- touchdown.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Touchdown should do.
+
+  The pads are 459 to 549 down, and a pod comes in 40 down.
+-->
+<tests game="touchdown" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: a pod upright with a full tank, and three pads</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect object="pod" variable="heading"><equal>0</equal></expect>
+    <expect object="pod" variable="fuel"><equal>1000</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+    <expect object="pad5" variable="width"><below>pad3.width</below></expect>
+    <expect object="pad3" variable="width"><below>pad2.width</below></expect>
+    <expect object="terrain"><shown /></expect>
+  </test>
+
+  <!-- flying -->
+
+  <test name="falls" from="playing">
+    <says>left alone it falls faster, and drifts</says>
+    <remember name="was" object="pod" />
+    <wait>1</wait>
+    <expect object="pod" variable="velocity.y"><atleast><subtract><value><add><value>was.velocity.y</value><value>36</value></add></value><value>0.1</value></subtract></atleast></expect> <expect object="pod" variable="velocity.y"><atmost><add><value><add><value>was.velocity.y</value><value>36</value></add></value><value>0.1</value></add></atmost></expect>
+    <expect object="pod" variable="y"><above><add><value>was.y</value><value>15</value></add></above></expect>
+    <expect object="pod" variable="velocity.x"><equal>was.velocity.x</equal></expect>
+    <expect object="pod" variable="velocity.x"><atleast>30</atleast></expect>
+    <expect object="pod" variable="velocity.x"><atmost>72</atmost></expect>
+  </test>
+
+  <test name="thrusts" from="playing">
+    <says>the engine pushes the way it points, and burns 60 of fuel a second</says>
+    <set variable="pod.x">400</set> <set variable="pod.y">200</set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">0</set>
+    <press button="up" /> <wait>0.5</wait> <release button="up" />
+    <expect object="pod" variable="velocity.y"><atleast>-43</atleast></expect> <expect object="pod" variable="velocity.y"><atmost>-29</atmost></expect>
+    <expect object="pod" variable="velocity.x"><atleast>-0.01</atleast></expect> <expect object="pod" variable="velocity.x"><atmost>0.01</atmost></expect>
+    <expect object="pod" variable="fuel"><atleast>966</atleast></expect> <expect object="pod" variable="fuel"><atmost>974</atmost></expect>
+  </test>
+
+  <test name="turns" from="thrusts">
+    <says>it turns for nothing, and then pushes sideways</says>
+    <remember name="left">pod.fuel</remember>
+    <press button="right" /> <wait>0.5</wait> <release button="right" />
+    <expect object="pod" variable="heading"><atleast>89</atleast></expect> <expect object="pod" variable="heading"><atmost>91</atmost></expect>
+    <expect object="pod" variable="fuel"><equal>left</equal></expect>
+    <press button="up" /> <wait>0.5</wait> <release button="up" />
+    <expect object="pod" variable="velocity.x"><atleast>48</atleast></expect> <expect object="pod" variable="velocity.x"><atmost>60</atmost></expect>
+    <expect object="pod" variable="fuel"><atleast><subtract><value><subtract><value>left</value><value>30</value></subtract></value><value>4</value></subtract></atleast></expect> <expect object="pod" variable="fuel"><atmost><add><value><subtract><value>left</value><value>30</value></subtract></value><value>4</value></add></atmost></expect>
+  </test>
+
+  <test name="dry" from="playing">
+    <says>with no fuel the engine does nothing</says>
+    <set variable="pod.fuel">0</set>
+    <set variable="pod.velocity.y">0</set>
+    <press button="up" /> <wait>0.5</wait> <release button="up" />
+    <expect object="pod" variable="velocity.y"><atleast>16</atleast></expect> <expect object="pod" variable="velocity.y"><atmost>20</atmost></expect>
+    <expect object="pod" variable="fuel"><equal>0</equal></expect>
+  </test>
+
+  <test name="shows" from="playing">
+    <says>the fuel and the score are shown</says>
+    <set variable="pod.fuel">975</set>
+    <wait>0.02</wait>
+    <expect object="fuel"><reads>FUEL 975</reads></expect>
+    <expect object="score"><reads>SCORE 0</reads></expect>
+  </test>
+
+  <test name="edges" from="playing">
+    <says>it cannot leave at the sides or the top</says>
+    <set variable="pod.x">2</set> <set variable="pod.y">100</set> <set variable="pod.velocity.x">-300</set> <set variable="pod.velocity.y">0</set>
+    <wait>0.1</wait>
+    <expect object="pod" variable="x"><atleast>0</atleast></expect>
+    <set variable="pod.x"><subtract><value>798</value><value>pod.width</value></subtract></set> <set variable="pod.y">100</set> <set variable="pod.velocity.x">300</set> <set variable="pod.velocity.y">0</set>
+    <wait>0.1</wait>
+    <expect object="pod" variable="x"><atmost><subtract><value>800</value><value>pod.width</value></subtract></atmost></expect>
+    <set variable="pod.x">300</set> <set variable="pod.y">2</set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">-300</set>
+    <wait>0.1</wait>
+    <expect object="pod" variable="y"><atleast>0</atleast></expect>
+  </test>
+
+  <test name="lines" from="playing">
+    <says>it is its lines that touch: low in a valley it hits nothing</says>
+    <set variable="pod.x">262</set> <set variable="pod.y">450</set> <set variable="pod.velocity.x">60</set> <set variable="pod.velocity.y">0</set>
+    <wait>0.33</wait>
+    <expect object="pod"><shown /></expect>
+    <expect object="pod" variable="x"><atleast>281</atleast></expect> <expect object="pod" variable="x"><atmost>283</atmost></expect>
+    <expect state="playing" />
+  </test>
+
+  <!-- landing -->
+
+  <test name="pad2" from="playing">
+    <says>a slow and upright landing on the widest pad is 100</says>
+    <set variable="pod.x"><subtract><value><add><value>pad2.x</value><value><divide><value>pad2.width</value><value>2</value></divide></value></add></value><value><divide><value>pod.width</value><value>2</value></divide></value></subtract></set> <set variable="pod.y"><subtract><value>pad2.y</value><value>60</value></subtract></set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">10</set>
+    <expect state="landed"><within>3</within></expect>
+    <expect object="pod"><shown /></expect>
+    <expect object="status" variable="score"><equal>100</equal></expect>
+    <expect object="pod" variable="velocity.y"><equal>0</equal></expect>
+    <expect object="landed.message" sprite="soft" />
+    <expect object="landed.points"><reads>100 POINTS</reads></expect>
+    <remember name="then" object="pod" />
+    <wait>1</wait>
+    <expect object="pod" variable="x"><equal>then.x</equal></expect>
+    <expect object="pod" variable="y"><equal>then.y</equal></expect>
+  </test>
+
+  <test name="pad3" from="playing">
+    <says>a slow and upright landing on the middle one is 150</says>
+    <set variable="pod.x"><subtract><value><add><value>pad3.x</value><value><divide><value>pad3.width</value><value>2</value></divide></value></add></value><value><divide><value>pod.width</value><value>2</value></divide></value></subtract></set> <set variable="pod.y"><subtract><value>pad3.y</value><value>60</value></subtract></set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">10</set>
+    <expect state="landed"><within>3</within></expect>
+    <expect object="pod"><shown /></expect>
+    <expect object="status" variable="score"><equal>150</equal></expect>
+    <expect object="pod" variable="velocity.y"><equal>0</equal></expect>
+    <expect object="landed.message" sprite="soft" />
+    <expect object="landed.points"><reads>150 POINTS</reads></expect>
+    <remember name="then" object="pod" />
+    <wait>1</wait>
+    <expect object="pod" variable="x"><equal>then.x</equal></expect>
+    <expect object="pod" variable="y"><equal>then.y</equal></expect>
+  </test>
+
+  <test name="pad5" from="playing">
+    <says>a slow and upright landing on the narrowest is 250</says>
+    <set variable="pod.x"><subtract><value><add><value>pad5.x</value><value><divide><value>pad5.width</value><value>2</value></divide></value></add></value><value><divide><value>pod.width</value><value>2</value></divide></value></subtract></set> <set variable="pod.y"><subtract><value>pad5.y</value><value>60</value></subtract></set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">10</set>
+    <expect state="landed"><within>3</within></expect>
+    <expect object="pod"><shown /></expect>
+    <expect object="status" variable="score"><equal>250</equal></expect>
+    <expect object="pod" variable="velocity.y"><equal>0</equal></expect>
+    <expect object="landed.message" sprite="soft" />
+    <expect object="landed.points"><reads>250 POINTS</reads></expect>
+    <remember name="then" object="pod" />
+    <wait>1</wait>
+    <expect object="pod" variable="x"><equal>then.x</equal></expect>
+    <expect object="pod" variable="y"><equal>then.y</equal></expect>
+  </test>
+
+  <test name="next" from="playing">
+    <says>the next pod comes in from the top, the fuel and the score kept</says>
+    <set variable="pod.fuel">900</set>
+    <set variable="pod.x"><subtract><value><add><value>pad2.x</value><value><divide><value>pad2.width</value><value>2</value></divide></value></add></value><value><divide><value>pod.width</value><value>2</value></divide></value></subtract></set> <set variable="pod.y"><subtract><value>pad2.y</value><value>60</value></subtract></set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">10</set>
+    <expect state="landed"><within>3</within></expect>
+    <expect state="playing"><within>2.6</within></expect>
+    <expect object="pod" variable="y"><below>45</below></expect>
+    <expect object="pod" variable="heading"><equal>0</equal></expect>
+    <expect object="pod" variable="velocity.y"><above>-1</above></expect>
+    <expect object="status" variable="score"><equal>100</equal></expect>
+    <expect object="pod" variable="fuel"><equal>900</equal></expect>
+  </test>
+
+  <test name="both" from="next">
+    <says>and what it lands on is added</says>
+    <set variable="pod.x"><subtract><value><add><value>pad3.x</value><value><divide><value>pad3.width</value><value>2</value></divide></value></add></value><value><divide><value>pod.width</value><value>2</value></divide></value></subtract></set> <set variable="pod.y"><subtract><value>pad3.y</value><value>60</value></subtract></set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">10</set>
+    <expect state="landed"><within>3</within></expect>
+    <expect object="status" variable="score"><equal>250</equal></expect>
+  </test>
+
+  <test name="lean" from="playing">
+    <says>a little lean is still a landing</says>
+    <set variable="pod.x"><subtract><value><add><value>pad2.x</value><value><divide><value>pad2.width</value><value>2</value></divide></value></add></value><value><divide><value>pod.width</value><value>2</value></divide></value></subtract></set> <set variable="pod.y"><subtract><value>pad2.y</value><value>60</value></subtract></set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">10</set>
+    <set variable="pod.heading">354</set>
+    <expect state="landed"><within>3</within></expect>
+  </test>
+
+  <test name="hard" from="playing">
+    <says>a little too fast is a hard landing: half the points, and some fuel</says>
+    <set variable="pod.x"><subtract><value><add><value>pad2.x</value><value><divide><value>pad2.width</value><value>2</value></divide></value></add></value><value><divide><value>pod.width</value><value>2</value></divide></value></subtract></set> <set variable="pod.y"><subtract><value>pad2.y</value><value>40</value></subtract></set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">90</set>
+    <expect state="landed"><within>3</within></expect>
+    <expect object="pod"><shown /></expect>
+    <expect object="status" variable="score"><equal>50</equal></expect>
+    <expect object="pod" variable="fuel"><equal>900</equal></expect>
+    <expect object="landed.message" sprite="hard" />
+  </test>
+
+  <test name="pilot" from="playing">
+    <says>a pilot who brakes with the engine brings it down, with fuel left</says>
+    <set variable="pod.x"><subtract><value><add><value>pad2.x</value><value><divide><value>pad2.width</value><value>2</value></divide></value></add></value><value><divide><value>pod.width</value><value>2</value></divide></value></subtract></set> <set variable="pod.y"><subtract><value>pad2.y</value><value>449</value></subtract></set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">0</set>
+    <repeat>
+      <until state="landed"><within>25</within></until>
+      <condition object="pod" variable="velocity.y"><above>48</above>
+        <press button="up" />
+        <otherwise>
+          <release button="up" />
+        </otherwise>
+      </condition>
+    </repeat>
+    <expect object="pod" variable="fuel"><above>0</above></expect>
+    <expect object="pod" variable="fuel"><below>1000</below></expect>
+  </test>
+
+  <!-- wrecks -->
+
+  <test name="leaning" from="playing">
+    <says>leaning too far it is wrecked, however slow</says>
+    <set variable="pod.x"><subtract><value><add><value>pad2.x</value><value><divide><value>pad2.width</value><value>2</value></divide></value></add></value><value><divide><value>pod.width</value><value>2</value></divide></value></subtract></set> <set variable="pod.y"><subtract><value>pad2.y</value><value>60</value></subtract></set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">10</set>
+    <set variable="pod.heading">30</set>
+    <expect object="pod"><hidden /><within>3</within></expect>
+    <expect state="playing" />
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="fast" from="playing">
+    <says>and so it is too fast</says>
+    <set variable="pod.x"><subtract><value><add><value>pad2.x</value><value><divide><value>pad2.width</value><value>2</value></divide></value></add></value><value><divide><value>pod.width</value><value>2</value></divide></value></subtract></set> <set variable="pod.y"><subtract><value>pad2.y</value><value>80</value></subtract></set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">120</set>
+    <expect object="pod"><hidden /><within>3</within></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="wreck" from="playing">
+    <says>a wreck breaks up, and costs 200 of fuel</says>
+    <set variable="pod.x">85</set> <set variable="pod.y">300</set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">18</set>
+    <expect object="pod"><hidden /><within>8</within></expect>
+    <wait>0.02</wait>
+    <expect object="pod" variable="fuel"><equal>800</equal></expect>
+    <expect object="wrecked"><shown /></expect>
+    <expect object="scrap.1.1"><shown /></expect>
+    <expect object="scrap.2.1"><shown /></expect>
+    <expect object="scrap.3.1"><shown /></expect>
+    <expect object="scrap.4.1"><shown /></expect>
+    <remember name="was" object="scrap.1.1" />
+    <wait>0.33</wait>
+    <expect object="scrap.1.1" variable="y"><unequal>was.y</unequal></expect>
+  </test>
+
+  <test name="after" from="wreck">
+    <says>and then the next pod comes in, the pieces gone</says>
+    <expect object="pod"><shown /><within>2.5</within></expect>
+    <expect object="pod" variable="y"><below>45</below></expect>
+    <expect object="wrecked"><hidden /></expect>
+    <expect object="scrap.1.1"><hidden /></expect>
+    <expect object="pod" variable="fuel"><equal>800</equal></expect>
+  </test>
+
+  <test name="lost" from="playing">
+    <says>the last one wrecked with the tank dry is the end</says>
+    <set variable="pod.fuel">150</set>
+    <set variable="pod.x">85</set> <set variable="pod.y">300</set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">18</set>
+    <expect object="pod"><hidden /><within>8</within></expect>
+    <expect state="over"><within>2.7</within></expect>
+    <expect object="pod" variable="fuel"><equal>0</equal></expect>
+    <expect object="over.message"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="lost">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="pod" variable="fuel"><equal>1000</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+    <expect object="pod"><shown /></expect>
+    <expect object="pod" variable="heading"><equal>0</equal></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still, and lets it go on</says>
+    <expect object="terrain"><shown /></expect>
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <expect object="pod"><shown /></expect>
+    <remember name="then" object="pod" />
+    <wait>0.5</wait>
+    <expect object="pod" variable="x"><equal>then.x</equal></expect>
+    <expect object="pod" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

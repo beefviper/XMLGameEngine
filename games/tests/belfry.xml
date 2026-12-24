@@ -1,0 +1,137 @@
+<!-- belfry.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Belfry should do.
+
+  The peal is drawn by chance. A test plays it back by looking at the stroke on
+  top of the tune, the next one to ring: 1 north, 2 west, 3 east, 4 south.
+-->
+<tests game="belfry" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game, the ringer to begin</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="cue" sprite="listen" />
+    <expect object="pool" variable="held"><equal>128</equal></expect>
+  </test>
+
+  <test name="first" from="playing">
+    <says>the ringer rings one bell, then it is your turn</says>
+    <expect object="tune" variable="held"><equal>1</equal><within>2</within></expect>
+    <remember name="first">tune.top.bell</remember>
+    <repeat>
+      <until object="status" variable="turn"><equal>1</equal><within>20</within></until>
+      <condition object="north" sprite="ringing">
+        <expect object="tune" variable="held"><atmost>1</atmost></expect>
+      </condition>
+    </repeat>
+    <expect object="cue" sprite="ring" />
+    <expect object="tune" variable="held"><equal>1</equal></expect>
+    <expect object="tune" variable="top.bell"><equal>first</equal></expect>
+  </test>
+
+  <test name="rungback" from="first">
+    <says>rung back, the round is won</says>
+    <condition object="tune" variable="top.bell"><equal>1</equal>
+      <tap button="w" />
+      <otherwise>
+        <condition object="tune" variable="top.bell"><equal>2</equal>
+          <tap button="a" />
+          <otherwise>
+            <condition object="tune" variable="top.bell"><equal>3</equal>
+              <tap button="d" />
+              <otherwise>
+                <tap button="s" />
+              </otherwise>
+            </condition>
+          </otherwise>
+        </condition>
+      </otherwise>
+    </condition>
+    <expect object="status" variable="score"><equal>1</equal><within>0.1</within></expect>
+    <expect object="cue" sprite="listen" />
+    <expect object="tune" variable="held"><equal>0</equal></expect>
+    <expect object="heard" variable="held"><equal>1</equal></expect>
+  </test>
+
+  <test name="longer" from="rungback">
+    <says>the next peal is the same with one stroke more, rung from its start</says>
+    <expect object="tune" variable="held"><equal>2</equal><within>2</within></expect>
+    <expect object="tune" variable="top.bell"><equal>first</equal></expect>
+    <condition object="tune" variable="top.bell"><equal>1</equal>
+      <expect object="north" sprite="ringing"><within>2</within></expect>
+    </condition>
+    <condition object="tune" variable="top.bell"><equal>2</equal>
+      <expect object="west" sprite="ringing"><within>2</within></expect>
+    </condition>
+    <condition object="tune" variable="top.bell"><equal>3</equal>
+      <expect object="east" sprite="ringing"><within>2</within></expect>
+    </condition>
+    <condition object="tune" variable="top.bell"><equal>4</equal>
+      <expect object="south" sprite="ringing"><within>2</within></expect>
+    </condition>
+    <expect object="status" variable="turn"><equal>1</equal><within>20</within></expect>
+    <expect object="cue" sprite="ring" />
+    <expect object="tune" variable="held"><equal>2</equal></expect>
+    <expect object="tune" variable="top.bell"><equal>first</equal></expect>
+  </test>
+
+  <test name="sixth" from="longer">
+    <says>and so round after round, for who rings each peal back</says>
+    <repeat>
+      <until object="status" variable="score"><equal>6</equal><within>200</within></until>
+      <expect object="status" variable="turn"><equal>1</equal><within>20</within></expect>
+      <expect object="tune" variable="top.bell"><equal>first</equal></expect>
+      <repeat>
+        <until object="status" variable="turn"><equal>3</equal><within>10</within></until>
+        <!-- the next bell of the peal -->
+        <condition object="tune" variable="top.bell"><equal>1</equal>
+          <tap button="w" />
+          <otherwise>
+            <condition object="tune" variable="top.bell"><equal>2</equal>
+              <tap button="a" />
+              <otherwise>
+                <condition object="tune" variable="top.bell"><equal>3</equal>
+                  <tap button="d" />
+                  <otherwise>
+                    <tap button="s" />
+                  </otherwise>
+                </condition>
+              </otherwise>
+            </condition>
+          </otherwise>
+        </condition>
+        <wait>0.02</wait>
+      </repeat>
+    </repeat>
+    <expect object="heard" variable="held"><equal>6</equal></expect>
+    <expect object="pool" variable="held"><equal>122</equal></expect>
+  </test>
+
+  <test name="notyours" from="playing">
+    <says>a key on the ringer's turn does nothing</says>
+    <expect object="status" variable="turn"><equal>0</equal><within>2</within></expect>
+    <tap button="w" />
+    <expect object="status" variable="turn"><equal>0</equal></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="broken" from="first">
+    <says>a wrong bell breaks the peal</says>
+    <condition object="tune" variable="top.bell"><equal>1</equal>
+      <tap button="a" />
+      <otherwise>
+        <tap button="w" />
+      </otherwise>
+    </condition>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+    <expect sound="broken" />
+  </test>
+
+</tests>

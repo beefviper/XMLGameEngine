@@ -1,0 +1,162 @@
+<!-- sapper.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Sapper should do.
+
+  A tile is 32 pixels, the first row at y 32: the sapper starts on the bottom
+  floor, at 224, 416, and a floor is 96 above the one below it.
+-->
+<tests game="sapper" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game on the bottom floor, two guards and six kegs about, the door shut</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="sapper" variable="x"><equal>224</equal></expect>
+    <expect object="sapper" variable="y"><equal>416</equal></expect>
+    <expect object="guards" total="count"><equal>2</equal></expect>
+    <expect object="kegs" total="count"><equal>6</equal></expect>
+    <expect object="door" sprite="shut" />
+  </test>
+
+  <test name="alone" from="playing">
+    <says>without the guards</says>
+    <die object="guards" />
+    <expect object="guards"><hidden /></expect>
+  </test>
+
+  <!-- climbing and digging -->
+
+  <test name="noladder" from="alone">
+    <says>where there is no ladder, up does nothing</says>
+    <press button="w" /> <wait>0.5</wait> <release button="w" />
+    <expect object="sapper" variable="y"><equal>416</equal></expect>
+  </test>
+
+  <test name="ladder" from="noladder">
+    <says>up a ladder and off its top onto the floor above, where the sapper stands</says>
+    <press button="d" /> <wait>1.08</wait> <release button="d" />
+    <expect object="sapper" variable="x"><atleast>304</atleast></expect> <expect object="sapper" variable="x"><below>336</below></expect>
+    <press button="w" /> <wait>1.17</wait> <release button="w" />
+    <expect object="sapper" variable="y"><atleast>304</atleast></expect> <expect object="sapper" variable="y"><below>336</below></expect>
+    <expect object="sapper" variable="y"><atleast>304</atleast></expect> <expect object="sapper" variable="y"><below>336</below></expect>
+    <wait>0.5</wait>
+    <expect object="sapper" variable="y"><atleast>304</atleast></expect> <expect object="sapper" variable="y"><below>336</below></expect>
+    <expect object="sapper" variable="x"><atleast>304</atleast></expect> <expect object="sapper" variable="x"><below>336</below></expect>
+  </test>
+
+  <test name="hole" from="alone">
+    <says>q digs a hole to the left, which the sapper can fall into</says>
+    <tap button="q" />
+    <expect object="earth" sprite="dug"><within>0.1</within></expect>
+    <press button="a" /> <wait>0.25</wait> <release button="a" />
+    <wait>0.5</wait>
+    <expect object="sapper" variable="x"><atleast>176</atleast></expect> <expect object="sapper" variable="x"><below>208</below></expect>
+    <expect object="sapper" variable="y"><atleast>432</atleast></expect> <expect object="sapper" variable="y"><below>464</below></expect>
+  </test>
+
+  <test name="fills" from="alone">
+    <says>five seconds on it is filled in, and walked over</says>
+    <tap button="q" />
+    <expect object="earth" sprite="dug"><within>0.1</within></expect>
+    <wait>5.2</wait>
+    <press button="a" /> <wait>0.7</wait> <release button="a" />
+    <expect object="sapper" variable="x"><atleast>144</atleast></expect> <expect object="sapper" variable="x"><below>176</below></expect>
+    <expect object="sapper" variable="y"><atleast>400</atleast></expect> <expect object="sapper" variable="y"><below>432</below></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="filledin" from="hole">
+    <says>caught in a hole as it fills, the sapper is lost</says>
+    <expect state="caught"><within>5</within></expect>
+    <expect state="playing"><within>1.7</within></expect>
+    <expect object="status" variable="lives"><equal>2</equal></expect>
+    <expect object="sapper" variable="x"><equal>224</equal></expect>
+    <expect object="sapper" variable="y"><equal>416</equal></expect>
+  </test>
+
+  <!-- the guards -->
+
+  <test name="hunt" from="playing">
+    <says>the guards come for the sapper, down the ladders</says>
+    <expect state="caught"><within>8</within></expect>
+  </test>
+
+  <test name="trapped" from="playing">
+    <says>a guard falls into a hole</says>
+    <die object="guards.1" />
+    <wait>1.7</wait>
+    <tap button="q" />
+    <expect object="guards.2" variable="y"><atleast>432</atleast><within>4</within></expect>
+    <expect object="guards.2" variable="x"><atleast>176</atleast></expect> <expect object="guards.2" variable="x"><below>208</below></expect>
+  </test>
+
+  <test name="overhead" from="trapped">
+    <says>the sapper walks over its head</says>
+    <wait>0.3</wait>
+    <press button="a" /> <wait>0.6</wait> <release button="a" />
+    <expect object="sapper" variable="y"><atleast>400</atleast></expect> <expect object="sapper" variable="y"><below>432</below></expect>
+    <expect object="sapper" variable="x"><below>176</below></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="buriedguard" from="playing">
+    <says>the earth fills in over it, for 300, and it is back where it came from</says>
+    <remember name="start" object="guards.2" />
+    <die object="guards.1" />
+    <wait>1.7</wait>
+    <tap button="q" />
+    <expect object="guards.2" variable="y"><atleast>432</atleast><within>4</within></expect>
+    <wait>0.3</wait>
+    <press button="a" /> <wait>0.6</wait> <release button="a" />
+    <expect object="status" variable="score"><equal>300</equal><within>5</within></expect>
+    <expect object="guards.2" variable="x"><atleast><subtract><value>start.x</value><value>8</value></subtract></atleast></expect> <expect object="guards.2" variable="x"><atmost><add><value>start.x</value><value>8</value></add></atmost></expect>
+    <expect object="guards.2" variable="y"><equal>start.y</equal></expect>
+    <expect state="playing" />
+  </test>
+
+  <!-- out -->
+
+  <test name="lastkeg">
+    <says>the last keg opens the door</says>
+    <map name="floors">
+      <row>D..@k...........</row>
+      <row>===#=======H====</row>
+      <row>===========H====</row>
+      <row>...........H.G..</row>
+      <row>=H========#==H==</row>
+      <row>=H===========H==</row>
+      <row>.H...........H..</row>
+      <row>======H====#====</row>
+      <row>======H=========</row>
+      <row>.G....H.........</row>
+      <row>===H======H=====</row>
+      <row>===H======H=====</row>
+      <row>...H......H.....</row>
+      <row>================</row>
+      <row>################</row>
+    </map>
+    <tap button="num1" />
+    <die object="guards" />
+    <expect object="door" sprite="shut" />
+    <press button="d" /> <wait>0.5</wait> <release button="d" />
+    <expect object="status" variable="score"><equal>100</equal></expect>
+    <expect object="door" sprite="open"><within>0.1</within></expect>
+  </test>
+
+  <test name="door" from="lastkeg">
+    <says>the door leads out, and to the next fort</says>
+    <press button="a" />
+    <expect state="cleared"><within>3</within></expect>
+    <release button="a" />
+    <expect state="playing"><within>2.2</within></expect>
+    <expect object="status" variable="fort"><equal>2</equal></expect>
+    <expect object="kegs" total="count"><equal>1</equal></expect>
+    <expect object="door" sprite="shut" />
+  </test>
+
+</tests>

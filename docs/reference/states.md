@@ -106,7 +106,7 @@ What several states share comes with [`from=`](#a-state-from-another); each stat
 </condition>
 ```
 
-A condition is checked every frame while its state (or scene) is current. It holds when an object matching `class=` and/or `object=` passes its test, and then runs its commands. **The first condition that holds runs, and no more that frame**, so order matters. A `name=` lets a scene's `from=` replace it.
+A condition is checked every frame while its state (or scene) is current. It holds when an object matching `class=` and/or `object=` passes its test, and then runs its commands. **The first condition that holds runs, and no more that frame**, so order matters: one that copies a new best score goes before the one that ends the game, or the last points are lost. A `name=` lets a scene's `from=` replace it.
 
 | Test | Holds when the number is |
 |---|---|

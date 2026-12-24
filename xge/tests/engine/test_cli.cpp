@@ -282,6 +282,25 @@ TEST_CASE("check takes any number of games, and nothing that plays", "[cli][chec
 	CHECK(usageText().find("--check") != std::string::npos);
 }
 
+TEST_CASE("test names the games whose tests are played, and goes with what a test can use", "[cli][tests]")
+{
+	const CliOptions one = parseCommandLine({ "volley", "--test", "--seed", "3", "--step", "0.02" });
+	CHECK(one.test);
+	CHECK(one.seed == 3u);
+	REQUIRE(one.step);
+	CHECK(*one.step == 0.02f);
+	CHECK(parseCommandLine({ "--test" }).games.empty());
+	CHECK(parseCommandLine({ "--test", "volley", "lilyrun" }).games.size() == 2);
+
+	CHECK_THROWS_AS(parseCommandLine({ "-t" }), CliError); // long form only
+	CHECK_THROWS_AS(parseCommandLine({ "--test", "--test" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "--test", "--check" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "--test", "--frames", "10" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "--test", "-w", "none" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "--test", "volley.xge" }), CliError);
+	CHECK(usageText().find("--test") != std::string::npos);
+}
+
 TEST_CASE("check loads each game as for play and says ok or what is wrong", "[cli][check]")
 {
 	const std::filesystem::path broken = scratchName("descriptions/check_broken.xml");

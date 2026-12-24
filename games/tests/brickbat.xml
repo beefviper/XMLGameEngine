@@ -1,0 +1,170 @@
+<!-- brickbat.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Brickbat should do.
+
+  A test of one brick puts the ball inside it, going up, so it meets that brick
+  alone.
+-->
+<tests game="brickbat" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game, three balls and no score</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="ball"><shown /></expect>
+    <expect object="title"><hidden /></expect>
+    <expect object="status" variable="balls"><equal>3</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="title">
+    <says>the title shows no wall</says>
+    <expect object="title"><shown /></expect>
+    <expect object="ball"><hidden /></expect>
+    <expect object="wall"><hidden /></expect>
+  </test>
+
+  <!-- the wall -->
+
+  <test name="wall" from="playing">
+    <says>eight rows of fourteen, two rows of each color, in the middle of the window</says>
+    <expect class="brick" total="count"><equal>112</equal></expect>
+    <expect object="magenta.1.1" variable="width"><equal>38</equal></expect> <expect object="magenta.1.1" variable="height"><equal>14</equal></expect>
+    <expect object="magenta.1.1" variable="x"><equal>28</equal></expect> <expect object="magenta.1.1" variable="y"><equal>110</equal></expect>
+    <expect object="magenta.1.2" variable="y"><equal>128</equal></expect>
+    <expect object="gold.1.1" variable="y"><equal>146</equal></expect>
+    <expect object="peach.14.2" variable="x"><equal>574</equal></expect> <expect object="peach.14.2" variable="y"><equal>236</equal></expect>
+  </test>
+
+  <test name="worth" from="playing">
+    <says>a brick scores its color's worth and sounds its color's pitch</says>
+    <set variable="ball.x"><add><value>peach.5.2.x</value><value>14</value></add></set> <set variable="ball.y"><add><value>peach.5.2.y</value><value>2</value></add></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-60</set> <wait>0.02</wait>
+    <expect sound="peach" />
+    <expect object="status" variable="score"><equal>1</equal></expect>
+    <expect object="peach.5.2"><hidden /></expect>
+    <expect object="peach.4.2"><shown /></expect>
+    <set variable="ball.x"><add><value>cyan.5.2.x</value><value>14</value></add></set> <set variable="ball.y"><add><value>cyan.5.2.y</value><value>2</value></add></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-60</set> <wait>0.02</wait>
+    <expect sound="cyan" />
+    <expect object="status" variable="score"><equal>4</equal></expect>
+    <set variable="ball.x"><add><value>gold.5.2.x</value><value>14</value></add></set> <set variable="ball.y"><add><value>gold.5.2.y</value><value>2</value></add></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-60</set> <wait>0.02</wait>
+    <expect sound="gold" />
+    <expect object="status" variable="score"><equal>9</equal></expect>
+    <set variable="ball.x"><add><value>magenta.5.2.x</value><value>14</value></add></set> <set variable="ball.y"><add><value>magenta.5.2.y</value><value>2</value></add></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-60</set> <wait>0.02</wait>
+    <expect sound="magenta" />
+    <expect object="status" variable="score"><equal>16</equal></expect>
+    <expect class="brick" total="count"><equal>108</equal></expect>
+  </test>
+
+  <test name="back" from="playing">
+    <says>the first brick in the back four rows makes the ball faster, once</says>
+    <set variable="ball.x"><add><value>cyan.3.1.x</value><value>14</value></add></set> <set variable="ball.y"><add><value>cyan.3.1.y</value><value>2</value></add></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-240</set> <wait>0.02</wait>
+    <expect object="ball" variable="speed"><equal>240</equal></expect>
+    <set variable="ball.x"><add><value>gold.3.2.x</value><value>14</value></add></set> <set variable="ball.y"><add><value>gold.3.2.y</value><value>2</value></add></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-240</set> <wait>0.02</wait>
+    <expect object="ball" variable="speed"><equal>300</equal></expect>
+    <set variable="ball.x"><add><value>magenta.3.1.x</value><value>14</value></add></set> <set variable="ball.y"><add><value>magenta.3.1.y</value><value>2</value></add></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-240</set> <wait>0.02</wait>
+    <expect object="ball" variable="speed"><equal>240</equal></expect>
+  </test>
+
+  <test name="cleared" from="playing">
+    <says>the first wall cleared builds a second, and the score carries on</says>
+    <set variable="status.score">448</set>
+    <die object="wall" />
+    <wait>0.05</wait>
+    <expect class="brick" total="count"><equal>112</equal></expect>
+    <expect object="status" variable="walls"><equal>1</equal></expect>
+    <expect object="status" variable="score"><equal>448</equal></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="won" from="cleared">
+    <says>clearing that wins</says>
+    <die object="wall" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message" sprite="won" />
+    <expect object="again"><shown /></expect>
+    <expect class="brick" total="count"><equal>0</equal></expect>
+  </test>
+
+  <!-- the ball -->
+
+  <test name="hits" from="playing">
+    <says>the fourth and the twelfth hit of the paddle make the ball faster, no other</says>
+    <set variable="ball.hits">2</set> <set variable="ball.x"><add><value>player.x</value><value>27</value></add></set> <set variable="ball.y"><subtract><value>player.y</value><value>12</value></subtract></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">240</set> <wait>0.05</wait>
+    <expect sound="bat" />
+    <expect object="ball" variable="speed"><equal>240</equal></expect>
+    <set variable="ball.hits">3</set> <set variable="ball.x"><add><value>player.x</value><value>27</value></add></set> <set variable="ball.y"><subtract><value>player.y</value><value>12</value></subtract></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">240</set> <wait>0.05</wait>
+    <expect object="ball" variable="speed"><equal>300</equal></expect>
+    <set variable="ball.hits">4</set> <set variable="ball.x"><add><value>player.x</value><value>27</value></add></set> <set variable="ball.y"><subtract><value>player.y</value><value>12</value></subtract></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">240</set> <wait>0.05</wait>
+    <expect object="ball" variable="speed"><equal>240</equal></expect>
+    <set variable="ball.hits">10</set> <set variable="ball.x"><add><value>player.x</value><value>27</value></add></set> <set variable="ball.y"><subtract><value>player.y</value><value>12</value></subtract></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">240</set> <wait>0.05</wait>
+    <expect object="ball" variable="speed"><equal>240</equal></expect>
+    <set variable="ball.hits">11</set> <set variable="ball.x"><add><value>player.x</value><value>27</value></add></set> <set variable="ball.y"><subtract><value>player.y</value><value>12</value></subtract></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">240</set> <wait>0.05</wait>
+    <expect object="ball" variable="speed"><equal>300</equal></expect>
+    <expect object="ball" variable="hits"><equal>12</equal></expect>
+  </test>
+
+  <test name="half" from="playing">
+    <says>once the ball reaches the top wall the paddle is half as wide</says>
+    <expect object="player" sprite="full" />
+    <set variable="ball.x">300</set> <set variable="ball.y">4</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-180</set>
+    <wait>0.05</wait>
+    <expect sound="wall" />
+    <expect object="player" sprite="half" />
+    <expect object="ball" variable="velocity.y"><above>0</above></expect>
+    <expect object="player" variable="width"><equal>32</equal></expect>
+  </test>
+
+  <test name="lost" from="playing">
+    <says>a ball lost is served again from the middle, and the third is the end</says>
+    <set variable="ball.x">300</set> <set variable="ball.y">715</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">240</set>
+    <expect object="status" variable="balls"><equal>2</equal><within>0.2</within></expect>
+    <expect sound="lost" />
+    <expect object="ball" variable="y"><below>400</below></expect>
+    <expect state="playing" />
+    <set variable="ball.x">300</set> <set variable="ball.y">715</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">240</set>
+    <expect object="status" variable="balls"><equal>1</equal><within>0.2</within></expect>
+    <expect sound="lost" />
+    <expect object="ball" variable="y"><below>400</below></expect>
+    <expect state="playing" />
+    <set variable="ball.x">300</set> <set variable="ball.y">715</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">240</set>
+    <expect object="status" variable="balls"><equal>0</equal><within>0.2</within></expect>
+    <expect sound="lost" />
+    <expect object="ball" variable="y"><below>400</below></expect>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message" sprite="lost" />
+    <expect object="peach.1.1"><shown /></expect>
+    <expect object="again"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="lost">
+    <says>space starts over, the paddle whole again</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="player" sprite="full" />
+    <expect object="status" variable="balls"><equal>3</equal></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds everything still, the wall and the paddle under the word</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <remember name="before" object="ball" />
+    <wait>0.2</wait>
+    <expect object="ball" variable="x"><equal>before.x</equal></expect>
+    <expect object="ball" variable="y"><equal>before.y</equal></expect>
+    <expect object="paused"><shown /></expect>
+    <expect object="ball"><shown /></expect>
+    <expect object="player"><shown /></expect>
+    <expect object="peach.1.1"><shown /></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+    <expect object="paused"><hidden /></expect>
+  </test>
+
+</tests>

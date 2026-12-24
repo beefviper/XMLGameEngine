@@ -365,8 +365,15 @@ namespace xge
 					continue;
 				}
 
+				// Held still, as under a pause: the turn it was making stops too.
+				if (!rules.inPlay(object))
+				{
+					object.turning.spin = 0.0f;
+					continue;
+				}
+
 				// On a ladder nothing pulls it (applyClimbing moves it).
-				if (!rules.inPlay(object) || object.footing.climbing) { continue; }
+				if (object.footing.climbing) { continue; }
 
 				// At rest (Object::Rest): nothing pulls it while it lies
 				// where it came to rest, still, on something still there as

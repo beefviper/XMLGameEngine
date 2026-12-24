@@ -1,0 +1,173 @@
+<!-- ravine.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Ravine should do.
+
+  The ropes hang from 60 down, their knots 172 below that; the second's top is 320 across.
+-->
+<tests game="ravine" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: the explorer on the near cliff, three ropes, three fruit</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect object="explorer" variable="x"><below>100</below></expect>
+    <expect class="rope" total="count"><equal>3</equal></expect>
+    <expect class="fruit" total="count"><equal>3</equal></expect>
+    <expect object="explorer" variable="hanging"><equal>0</equal></expect>
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="sways" from="playing">
+    <says>a rope sways by itself, 35 degrees each way, there and back in 2.4 seconds</says>
+    <remember name="was" object="first.1" />
+    <repeat>
+      <for>2.5</for>
+      <condition object="first.1" variable="heading"><below>180</below>
+        <expect object="first.1" variable="heading"><atmost>35.5</atmost></expect>
+        <otherwise>
+          <expect object="first.1" variable="heading"><atleast>324.5</atleast></expect>
+        </otherwise>
+      </condition>
+    </repeat>
+    <repeat>
+      <until object="first.1" variable="heading"><below>100</below><within>3</within></until>
+      <wait>0.01</wait>
+    </repeat>
+    <expect object="first.1" variable="heading"><atleast>100</atleast><within>3</within></expect>
+    <expect object="first.1" variable="heading"><atmost>327</atmost><within>1.2</within></expect>
+    <expect object="first.1" variable="heading"><below>100</below><within>3</within></expect>
+    <expect object="first.1" variable="heading"><atleast>33</atleast><within>1.2</within></expect>
+    <wait>0.3</wait>
+    <remember name="then" object="first.1" />
+    <wait>2.4</wait>
+    <expect object="first.1" variable="heading"><atleast><subtract><value>then.heading</value><value>4</value></subtract></atleast></expect> <expect object="first.1" variable="heading"><atmost><add><value>then.heading</value><value>4</value></add></atmost></expect>
+  </test>
+
+  <test name="caught" from="playing">
+    <says>caught by the knot, the explorer goes round with the rope</says>
+    <repeat>
+      <until object="second.1" variable="heading"><atmost>7</atmost><within>5</within></until>
+      <wait>0.01</wait>
+    </repeat>
+    <set variable="explorer.x"><subtract><value>308</value><value><multiply><value>3</value><value>second.1.heading</value></multiply></value></subtract></set> <set variable="explorer.y">214</set> <set variable="explorer.velocity.x">0</set> <set variable="explorer.velocity.y">0</set>
+    <expect object="explorer" variable="hanging"><equal>1</equal><within>0.1</within></expect>
+    <repeat>
+      <until object="second.1" variable="heading"><below>100</below><within>3</within></until>
+      <wait>0.01</wait>
+    </repeat>
+    <expect object="second.1" variable="heading"><atleast>100</atleast><within>3</within></expect>
+    <expect object="second.1" variable="heading"><atmost>327</atmost><within>1.2</within></expect>
+    <expect object="explorer" variable="x"><atleast>388</atleast></expect> <expect object="explorer" variable="x"><atmost>424</atmost></expect>
+    <expect object="explorer" variable="y"><atleast>167</atleast></expect> <expect object="explorer" variable="y"><atmost>203</atmost></expect>
+    <expect object="second.1" variable="heading"><below>100</below><within>3</within></expect>
+    <expect object="second.1" variable="heading"><atleast>33</atleast><within>1.2</within></expect>
+    <expect object="explorer" variable="x"><atleast>192</atleast></expect> <expect object="explorer" variable="x"><atmost>228</atmost></expect>
+    <expect object="explorer" variable="y"><atleast>167</atleast></expect> <expect object="explorer" variable="y"><atmost>203</atmost></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="letsgo" from="playing">
+    <says>let go, it flies off as fast as the knot was going</says>
+    <die object="first" /> <die object="third" />
+    <repeat>
+      <until object="second.1" variable="heading"><atmost>7</atmost><within>5</within></until>
+      <wait>0.01</wait>
+    </repeat>
+    <set variable="explorer.x"><subtract><value>308</value><value><multiply><value>3</value><value>second.1.heading</value></multiply></value></subtract></set> <set variable="explorer.y">214</set> <set variable="explorer.velocity.x">0</set> <set variable="explorer.velocity.y">0</set>
+    <expect object="explorer" variable="hanging"><equal>1</equal><within>0.1</within></expect>
+    <remember name="speed">explorer.velocity.x</remember>
+    <tap button="space" />
+    <expect object="explorer" variable="hanging"><equal>0</equal></expect>
+    <expect object="explorer" variable="velocity.x"><atleast><subtract><value>speed</value><value>30</value></subtract></atleast></expect> <expect object="explorer" variable="velocity.x"><atmost><add><value>speed</value><value>30</value></add></atmost></expect>
+    <wait>0.15</wait>
+    <expect object="explorer" variable="hanging"><equal>0</equal></expect>
+    <expect object="explorer" variable="velocity.x"><atleast><subtract><value>speed</value><value>30</value></subtract></atleast></expect> <expect object="explorer" variable="velocity.x"><atmost><add><value>speed</value><value>30</value></add></atmost></expect>
+    <condition object="explorer" variable="velocity.x"><above>0</above>
+      <expect object="explorer" variable="velocity.x"><atleast>50</atleast></expect>
+      <otherwise><expect object="explorer" variable="velocity.x"><atmost>-50</atmost></expect></otherwise>
+    </condition>
+  </test>
+
+  <test name="falls" from="letsgo">
+    <says>with nothing under it, it is in the river, and a life gone is back on the near cliff</says>
+    <expect state="fallen"><within>2</within></expect>
+    <expect state="playing"><within>1.6</within></expect>
+    <expect object="status" variable="lives"><equal>2</equal></expect>
+    <expect object="explorer" variable="x"><below>100</below></expect>
+  </test>
+
+  <test name="fruit" from="playing">
+    <says>a fruit is 100</says>
+    <set variable="explorer.x">fruit.1.x</set> <set variable="explorer.y">fruit.1.y</set>
+    <expect object="status" variable="score"><equal>100</equal><within>0.1</within></expect>
+    <expect class="fruit" total="count"><equal>2</equal></expect>
+  </test>
+
+  <test name="across" from="playing">
+    <says>down on the far cliff, the crossing banks the bonus left</says>
+    <wait>1</wait>
+    <expect object="status" variable="bonus"><below>1000</below></expect>
+    <remember name="left">status.bonus</remember>
+    <set variable="explorer.x">568</set> <set variable="explorer.y">244</set> <set variable="explorer.velocity.x">0</set> <set variable="explorer.velocity.y">0</set>
+    <expect state="crossed"><within>1</within></expect>
+    <expect object="status" variable="score"><atleast><subtract><value>left</value><value>20</value></subtract></atleast></expect>
+    <expect object="status" variable="crossings"><equal>1</equal></expect>
+    <expect state="playing"><within>2.1</within></expect>
+    <expect object="status" variable="bonus"><atleast>990</atleast></expect>
+    <expect object="explorer" variable="x"><below>100</below></expect>
+    <expect class="fruit" total="count"><equal>3</equal></expect>
+  </test>
+
+  <test name="jumps" from="playing">
+    <says>a run and a jump off the edge reach the first rope</says>
+    <press button="d" />
+    <wait>0.6</wait>
+    <tap button="space" />
+    <wait>0.05</wait>
+    <release button="d" />
+    <expect object="explorer" variable="hanging"><equal>1</equal><within>1</within></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="lost" from="playing">
+    <says>the last life lost is the end</says>
+    <set variable="status.lives">1</set>
+    <set variable="explorer.x">308</set> <set variable="explorer.y">384</set> <set variable="explorer.velocity.x">0</set> <set variable="explorer.velocity.y">0</set>
+    <expect state="fallen"><within>1</within></expect>
+    <expect state="over"><within>1.7</within></expect>
+    <expect object="over.message"><shown /></expect>
+    <expect object="explorer"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="lost">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still, and lets it go on</says>
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <expect object="first.1"><shown /></expect>
+    <remember name="then" object="first.1" />
+    <wait>0.5</wait>
+    <expect object="first.1" variable="x"><equal>then.x</equal></expect>
+    <expect object="first.1" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

@@ -1,0 +1,302 @@
+<!-- cometrun.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Comet Run should do.
+
+  The rockets start 10 off the bottom, 600 down, and the comets fill the way up
+  from 402 to 50. A comet row has eight, 101 apart, going round.
+-->
+<tests game="cometrun" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a race for two, no points yet</says>
+    <expect state="title" />
+    <expect object="title"><shown /></expect>
+    <expect object="rocket1"><hidden /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="rocket1"><shown /></expect>
+    <expect object="title"><hidden /></expect>
+    <expect object="rocket1" variable="score"><equal>0</equal></expect>
+    <expect object="rocket2" variable="score"><equal>0</equal></expect>
+    <expect object="comets.4.5"><shown /></expect>
+    <expect object="score2"><shown /></expect>
+  </test>
+
+  <test name="start" from="playing">
+    <says>a rocket in each half, side by side, a stream of comets above</says>
+    <expect class="comet" total="count"><equal>96</equal></expect>
+    <expect object="rocket1" variable="width"><equal>15</equal></expect> <expect object="rocket1" variable="height"><equal>21</equal></expect>
+    <expect object="rocket1" variable="y"><equal>569</equal></expect> <expect object="rocket2" variable="y"><equal>569</equal></expect>
+    <expect object="rocket1" variable="x"><atleast>192</atleast></expect> <expect object="rocket1" variable="x"><atmost>193</atmost></expect> <expect object="rocket2" variable="x"><atleast>592</atleast></expect> <expect object="rocket2" variable="x"><atmost>593</atmost></expect>
+  </test>
+
+  <test name="flies" from="playing">
+    <says>a held key flies a rocket up, and it stops at the bottom of the screen</says>
+    <press button="w" /> <wait>0.1667</wait> <release button="w" />
+    <expect object="rocket1" variable="y"><atleast>543.9</atleast></expect> <expect object="rocket1" variable="y"><atmost>544.1</atmost></expect>
+    <expect object="rocket2" variable="y"><equal>569</equal></expect>
+    <press button="s" /> <wait>1</wait> <release button="s" />
+    <expect object="rocket1" variable="y"><equal>579</equal></expect>
+    <press button="s" /> <wait>1</wait> <release button="s" />
+    <expect object="rocket1" variable="y"><equal>579</equal></expect>
+  </test>
+
+  <test name="hit" from="playing">
+    <says>a comet sends a rocket back to the start</says>
+    <remember name="start" object="rocket2" />
+    <set variable="rocket2.x"><subtract><value>comets.4.5.x</value><value>4</value></subtract></set> <set variable="rocket2.y"><subtract><value>comets.4.5.y</value><value>10</value></subtract></set>
+    <wait>0.02</wait>
+    <expect sound="smash" />
+    <expect object="rocket2" variable="x"><equal>start.x</equal></expect> <expect object="rocket2" variable="y"><equal>start.y</equal></expect>
+    <expect object="rocket2" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="nohurt" from="playing">
+    <says>the rockets do not hurt each other</says>
+    <set variable="rocket1.x">300</set> <set variable="rocket1.y">500</set>
+    <set variable="rocket2.x">300</set> <set variable="rocket2.y">500</set>
+    <press button="w" /> <wait>0.05</wait> <release button="w" />
+    <expect object="rocket2" variable="x"><equal>300</equal></expect> <expect object="rocket2" variable="y"><equal>500</equal></expect>
+  </test>
+
+  <test name="point" from="playing">
+    <says>getting off the top is a point, and another run from the bottom</says>
+    <set variable="rocket2.y">10</set>
+    <press button="up" />
+    <expect object="rocket2" variable="score"><equal>1</equal><within>0.3</within></expect>
+    <expect sound="score" />
+    <release button="up" />
+    <expect object="rocket1" variable="score"><equal>0</equal></expect>
+    <expect object="rocket2" variable="y"><above>540</above></expect>
+    <expect object="score2"><reads>1</reads></expect>
+    <expect state="playing" />
+  </test>
+
+  <!-- the clock -->
+
+  <test name="minute" from="playing">
+    <says>the race runs until the clock has sunk out of sight, in a minute</says>
+    <wait>59.5</wait>
+    <expect state="playing" />
+    <expect state="over"><within>0.7</within></expect>
+  </test>
+
+  <test name="first" from="playing">
+    <says>the most crossings win</says>
+    <set variable="rocket1.score">3</set>
+    <set variable="rocket2.score">2</set>
+    <set variable="clock.y">600</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.winner" sprite="player1"><within>0.1</within></expect>
+  </test>
+
+  <test name="second" from="playing">
+    <says>for player 2 as well</says>
+    <set variable="rocket2.score">1</set>
+    <set variable="clock.y">600</set>
+    <expect object="over.winner" sprite="player2"><within>0.1</within></expect>
+  </test>
+
+  <test name="newgame" from="second">
+    <says>space goes back to the title, and the scores to 0</says>
+    <tap button="space" />
+    <expect state="title" />
+    <expect object="rocket2" variable="score"><equal>0</equal></expect>
+    <tap button="num1" />
+    <expect object="over.winner" sprite="draw" />
+    <expect object="score2"><reads>0</reads></expect>
+  </test>
+
+  <test name="draw" from="playing">
+    <says>as many each is a draw</says>
+    <set variable="rocket1.score">2</set>
+    <set variable="rocket2.score">2</set>
+    <set variable="clock.y">600</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.winner" sprite="draw" />
+  </test>
+
+  <test name="still" from="second">
+    <says>the win screen shows the race standing still, and the way on</says>
+    <expect object="rocket2"><shown /></expect>
+    <expect object="score2"><shown /></expect>
+    <expect object="over.winner"><shown /></expect>
+    <expect object="continue"><shown /></expect>
+    <remember name="then" object="comets.4.5" />
+    <wait>0.2</wait>
+    <expect object="comets.4.5" variable="x"><equal>then.x</equal></expect>
+  </test>
+
+  <!-- the comets -->
+
+  <test name="spacing" from="playing">
+    <says>the comets loop round without losing their spacing</says>
+    <condition object="comets.2.1" variable="x"><above>comets.1.1.x</above>
+      <expect object="comets.2.1" variable="x"><atleast><subtract><value><add><value>comets.1.1.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.2.1" variable="x"><atmost><add><value><add><value>comets.1.1.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.2.1" variable="x"><atleast><subtract><value><subtract><value>comets.1.1.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.2.1" variable="x"><atmost><add><value><subtract><value>comets.1.1.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.5.1" variable="x"><above>comets.4.1.x</above>
+      <expect object="comets.5.1" variable="x"><atleast><subtract><value><add><value>comets.4.1.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.5.1" variable="x"><atmost><add><value><add><value>comets.4.1.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.5.1" variable="x"><atleast><subtract><value><subtract><value>comets.4.1.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.5.1" variable="x"><atmost><add><value><subtract><value>comets.4.1.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.8.1" variable="x"><above>comets.7.1.x</above>
+      <expect object="comets.8.1" variable="x"><atleast><subtract><value><add><value>comets.7.1.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.8.1" variable="x"><atmost><add><value><add><value>comets.7.1.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.8.1" variable="x"><atleast><subtract><value><subtract><value>comets.7.1.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.8.1" variable="x"><atmost><add><value><subtract><value>comets.7.1.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.2.2" variable="x"><above>comets.1.2.x</above>
+      <expect object="comets.2.2" variable="x"><atleast><subtract><value><add><value>comets.1.2.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.2.2" variable="x"><atmost><add><value><add><value>comets.1.2.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.2.2" variable="x"><atleast><subtract><value><subtract><value>comets.1.2.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.2.2" variable="x"><atmost><add><value><subtract><value>comets.1.2.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.5.2" variable="x"><above>comets.4.2.x</above>
+      <expect object="comets.5.2" variable="x"><atleast><subtract><value><add><value>comets.4.2.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.5.2" variable="x"><atmost><add><value><add><value>comets.4.2.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.5.2" variable="x"><atleast><subtract><value><subtract><value>comets.4.2.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.5.2" variable="x"><atmost><add><value><subtract><value>comets.4.2.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.8.2" variable="x"><above>comets.7.2.x</above>
+      <expect object="comets.8.2" variable="x"><atleast><subtract><value><add><value>comets.7.2.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.8.2" variable="x"><atmost><add><value><add><value>comets.7.2.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.8.2" variable="x"><atleast><subtract><value><subtract><value>comets.7.2.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.8.2" variable="x"><atmost><add><value><subtract><value>comets.7.2.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.2.3" variable="x"><above>comets.1.3.x</above>
+      <expect object="comets.2.3" variable="x"><atleast><subtract><value><add><value>comets.1.3.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.2.3" variable="x"><atmost><add><value><add><value>comets.1.3.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.2.3" variable="x"><atleast><subtract><value><subtract><value>comets.1.3.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.2.3" variable="x"><atmost><add><value><subtract><value>comets.1.3.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.5.3" variable="x"><above>comets.4.3.x</above>
+      <expect object="comets.5.3" variable="x"><atleast><subtract><value><add><value>comets.4.3.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.5.3" variable="x"><atmost><add><value><add><value>comets.4.3.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.5.3" variable="x"><atleast><subtract><value><subtract><value>comets.4.3.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.5.3" variable="x"><atmost><add><value><subtract><value>comets.4.3.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.8.3" variable="x"><above>comets.7.3.x</above>
+      <expect object="comets.8.3" variable="x"><atleast><subtract><value><add><value>comets.7.3.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.8.3" variable="x"><atmost><add><value><add><value>comets.7.3.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.8.3" variable="x"><atleast><subtract><value><subtract><value>comets.7.3.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.8.3" variable="x"><atmost><add><value><subtract><value>comets.7.3.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.2.4" variable="x"><above>comets.1.4.x</above>
+      <expect object="comets.2.4" variable="x"><atleast><subtract><value><add><value>comets.1.4.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.2.4" variable="x"><atmost><add><value><add><value>comets.1.4.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.2.4" variable="x"><atleast><subtract><value><subtract><value>comets.1.4.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.2.4" variable="x"><atmost><add><value><subtract><value>comets.1.4.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.5.4" variable="x"><above>comets.4.4.x</above>
+      <expect object="comets.5.4" variable="x"><atleast><subtract><value><add><value>comets.4.4.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.5.4" variable="x"><atmost><add><value><add><value>comets.4.4.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.5.4" variable="x"><atleast><subtract><value><subtract><value>comets.4.4.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.5.4" variable="x"><atmost><add><value><subtract><value>comets.4.4.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.8.4" variable="x"><above>comets.7.4.x</above>
+      <expect object="comets.8.4" variable="x"><atleast><subtract><value><add><value>comets.7.4.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.8.4" variable="x"><atmost><add><value><add><value>comets.7.4.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.8.4" variable="x"><atleast><subtract><value><subtract><value>comets.7.4.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.8.4" variable="x"><atmost><add><value><subtract><value>comets.7.4.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <wait>30</wait>
+    <condition object="comets.2.1" variable="x"><above>comets.1.1.x</above>
+      <expect object="comets.2.1" variable="x"><atleast><subtract><value><add><value>comets.1.1.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.2.1" variable="x"><atmost><add><value><add><value>comets.1.1.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.2.1" variable="x"><atleast><subtract><value><subtract><value>comets.1.1.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.2.1" variable="x"><atmost><add><value><subtract><value>comets.1.1.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.5.1" variable="x"><above>comets.4.1.x</above>
+      <expect object="comets.5.1" variable="x"><atleast><subtract><value><add><value>comets.4.1.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.5.1" variable="x"><atmost><add><value><add><value>comets.4.1.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.5.1" variable="x"><atleast><subtract><value><subtract><value>comets.4.1.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.5.1" variable="x"><atmost><add><value><subtract><value>comets.4.1.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.8.1" variable="x"><above>comets.7.1.x</above>
+      <expect object="comets.8.1" variable="x"><atleast><subtract><value><add><value>comets.7.1.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.8.1" variable="x"><atmost><add><value><add><value>comets.7.1.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.8.1" variable="x"><atleast><subtract><value><subtract><value>comets.7.1.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.8.1" variable="x"><atmost><add><value><subtract><value>comets.7.1.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.2.2" variable="x"><above>comets.1.2.x</above>
+      <expect object="comets.2.2" variable="x"><atleast><subtract><value><add><value>comets.1.2.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.2.2" variable="x"><atmost><add><value><add><value>comets.1.2.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.2.2" variable="x"><atleast><subtract><value><subtract><value>comets.1.2.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.2.2" variable="x"><atmost><add><value><subtract><value>comets.1.2.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.5.2" variable="x"><above>comets.4.2.x</above>
+      <expect object="comets.5.2" variable="x"><atleast><subtract><value><add><value>comets.4.2.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.5.2" variable="x"><atmost><add><value><add><value>comets.4.2.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.5.2" variable="x"><atleast><subtract><value><subtract><value>comets.4.2.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.5.2" variable="x"><atmost><add><value><subtract><value>comets.4.2.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.8.2" variable="x"><above>comets.7.2.x</above>
+      <expect object="comets.8.2" variable="x"><atleast><subtract><value><add><value>comets.7.2.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.8.2" variable="x"><atmost><add><value><add><value>comets.7.2.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.8.2" variable="x"><atleast><subtract><value><subtract><value>comets.7.2.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.8.2" variable="x"><atmost><add><value><subtract><value>comets.7.2.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.2.3" variable="x"><above>comets.1.3.x</above>
+      <expect object="comets.2.3" variable="x"><atleast><subtract><value><add><value>comets.1.3.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.2.3" variable="x"><atmost><add><value><add><value>comets.1.3.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.2.3" variable="x"><atleast><subtract><value><subtract><value>comets.1.3.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.2.3" variable="x"><atmost><add><value><subtract><value>comets.1.3.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.5.3" variable="x"><above>comets.4.3.x</above>
+      <expect object="comets.5.3" variable="x"><atleast><subtract><value><add><value>comets.4.3.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.5.3" variable="x"><atmost><add><value><add><value>comets.4.3.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.5.3" variable="x"><atleast><subtract><value><subtract><value>comets.4.3.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.5.3" variable="x"><atmost><add><value><subtract><value>comets.4.3.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.8.3" variable="x"><above>comets.7.3.x</above>
+      <expect object="comets.8.3" variable="x"><atleast><subtract><value><add><value>comets.7.3.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.8.3" variable="x"><atmost><add><value><add><value>comets.7.3.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.8.3" variable="x"><atleast><subtract><value><subtract><value>comets.7.3.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.8.3" variable="x"><atmost><add><value><subtract><value>comets.7.3.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.2.4" variable="x"><above>comets.1.4.x</above>
+      <expect object="comets.2.4" variable="x"><atleast><subtract><value><add><value>comets.1.4.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.2.4" variable="x"><atmost><add><value><add><value>comets.1.4.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.2.4" variable="x"><atleast><subtract><value><subtract><value>comets.1.4.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.2.4" variable="x"><atmost><add><value><subtract><value>comets.1.4.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.5.4" variable="x"><above>comets.4.4.x</above>
+      <expect object="comets.5.4" variable="x"><atleast><subtract><value><add><value>comets.4.4.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.5.4" variable="x"><atmost><add><value><add><value>comets.4.4.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.5.4" variable="x"><atleast><subtract><value><subtract><value>comets.4.4.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.5.4" variable="x"><atmost><add><value><subtract><value>comets.4.4.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+    <condition object="comets.8.4" variable="x"><above>comets.7.4.x</above>
+      <expect object="comets.8.4" variable="x"><atleast><subtract><value><add><value>comets.7.4.x</value><value>101</value></add></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.8.4" variable="x"><atmost><add><value><add><value>comets.7.4.x</value><value>101</value></add></value><value>0.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.8.4" variable="x"><atleast><subtract><value><subtract><value>comets.7.4.x</value><value>707</value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="comets.8.4" variable="x"><atmost><add><value><subtract><value>comets.7.4.x</value><value>707</value></subtract></value><value>0.6</value></add></atmost></expect>
+      </otherwise>
+    </condition>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds the race still, and lets it go on</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <remember name="then" object="comets.4.5" />
+    <remember name="sunk">clock.y</remember>
+    <wait>0.5</wait>
+    <expect object="comets.4.5" variable="x"><equal>then.x</equal></expect>
+    <expect object="clock" variable="y"><equal>sunk</equal></expect>
+    <expect object="rocket1"><shown /></expect>
+    <expect object="paused.paused"><shown /></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+    <wait>0.1</wait>
+    <expect object="comets.4.5" variable="x"><above>then.x</above></expect>
+  </test>
+
+</tests>

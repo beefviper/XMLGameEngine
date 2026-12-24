@@ -1635,6 +1635,7 @@ namespace xge
 			Name name;
 			int column{};
 			int row{};
+			char character{}; // what picked it in the map's rows ('\0' for none)
 			Vector2f origin{};
 			Vector2f tile{};
 			int columns{};

@@ -1,0 +1,469 @@
+<!-- scaffold.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Scaffold should do.
+
+  Each plank is made of pieces 16 wide, each a little lower or higher than the one
+  before. The builder walks 150 a second and climbs 120.
+-->
+<tests game="scaffold" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: the builder on the floor, the goat and the kitten on their planks</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect object="goat"><shown /></expect>
+    <expect object="kitten"><shown /></expect>
+    <expect object="wrench"><shown /></expect>
+    <wait>1</wait>
+    <expect object="builder" variable="y"><atleast>624.65</atleast></expect> <expect object="builder" variable="y"><atmost>627.85</atmost></expect>
+    <expect object="builder" variable="velocity.y"><equal>0</equal></expect>
+    <expect object="builder" variable="lives"><equal>3</equal></expect>
+    <expect object="builder" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="calm" from="playing">
+    <says>with the goat gone no tyre comes</says>
+    <die object="goat" />
+    <expect class="tyre" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="slope" from="playing">
+    <says>the planks slope half a pixel a piece, down to their open ends</says>
+    <expect object="first.1.1" variable="y"><equal>548</equal></expect>
+    <expect object="first.2.1" variable="y"><equal>548.5</equal></expect>
+    <expect object="first.45.1" variable="y"><equal>570</equal></expect>
+    <expect object="second.1.1" variable="y"><equal>470</equal></expect>
+    <expect object="second.44.1" variable="y"><equal>448.5</equal></expect>
+    <expect object="perch.13.1" variable="y"><equal>85</equal></expect>
+  </test>
+
+  <!-- walking and jumping -->
+
+  <test name="walks" from="calm">
+    <says>the builder walks along a plank without sinking</says>
+    <set variable="builder.x">600</set> <set variable="builder.y">534.0</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <press button="d" /> <wait>0.33</wait> <release button="d" />
+    <expect object="builder" variable="x"><atleast>642</atleast></expect> <expect object="builder" variable="x"><atmost>658</atmost></expect>
+    <expect object="builder" variable="y"><atleast>534.9</atleast></expect> <expect object="builder" variable="y"><atmost>538.1</atmost></expect>
+  </test>
+
+  <test name="uphill" from="calm">
+    <says>and up a sloping one a piece at a time</says>
+    <set variable="builder.x">200</set> <set variable="builder.y">433.5</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <press button="d" /> <wait>1.07</wait> <release button="d" />
+    <wait>0.1</wait>
+    <expect object="builder" variable="x"><atleast>352</atleast></expect> <expect object="builder" variable="x"><atmost>368</atmost></expect>
+    <expect object="builder" variable="y"><atleast>427.9</atleast></expect> <expect object="builder" variable="y"><atmost>431.1</atmost></expect>
+  </test>
+
+  <test name="falls" from="walks">
+    <says>past its open end the builder drops to the plank below</says>
+    <press button="d" /> <wait>1</wait> <release button="d" />
+    <wait>1</wait>
+    <expect object="builder" variable="x"><above>710</above></expect>
+    <expect object="builder" variable="y"><atleast>613.9</atleast></expect> <expect object="builder" variable="y"><atmost>617.1</atmost></expect>
+  </test>
+
+  <test name="jumps" from="calm">
+    <says>a jump rises 44 and lands, and a second press in the air does nothing</says>
+    <set variable="builder.x">300</set> <set variable="builder.y">622.25</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <remember name="was" object="builder" />
+    <tap button="space" />
+    <wait>0.1</wait>
+    <tap button="space" />
+    <expect object="builder" variable="y"><below><subtract><value>was.y</value><value>38</value></subtract></below><within>0.3</within></expect>
+    <repeat>
+      <for>0.45</for>
+      <expect object="builder" variable="y"><atleast><subtract><value>was.y</value><value>49</value></subtract></atleast></expect>
+      <wait>0.02</wait>
+    </repeat>
+    <wait>0.1</wait>
+    <expect object="builder" variable="y"><atleast><subtract><value>was.y</value><value>1.6</value></subtract></atleast></expect> <expect object="builder" variable="y"><atmost><add><value>was.y</value><value>1.6</value></add></atmost></expect>
+  </test>
+
+  <test name="committed" from="calm">
+    <says>the way across a jump is fixed at the take-off</says>
+    <set variable="builder.x">300</set> <set variable="builder.y">622.25</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <press button="d" />
+    <wait>0.1</wait>
+    <tap button="space" />
+    <wait>0.05</wait>
+    <release button="d" />
+    <remember name="off" object="builder" />
+    <press button="a" />
+    <wait>0.2</wait>
+    <expect object="builder" variable="x"><atleast><subtract><value><add><value>off.x</value><value>30</value></add></value><value>8</value></subtract></atleast></expect> <expect object="builder" variable="x"><atmost><add><value><add><value>off.x</value><value>30</value></add></value><value>8</value></add></atmost></expect>
+    <wait>0.5</wait>
+    <remember name="down" object="builder" />
+    <wait>0.2</wait>
+    <expect object="builder" variable="x"><atleast><subtract><value><subtract><value>down.x</value><value>30</value></subtract></value><value>8</value></subtract></atleast></expect> <expect object="builder" variable="x"><atmost><add><value><subtract><value>down.x</value><value>30</value></subtract></value><value>8</value></add></atmost></expect>
+    <release button="a" />
+  </test>
+
+  <!-- ladders -->
+
+  <test name="noladder" from="calm">
+    <says>away from a ladder up does nothing</says>
+    <set variable="builder.x">300</set> <set variable="builder.y">622.25</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <remember name="was" object="builder" />
+    <press button="w" /> <wait>0.5</wait> <release button="w" />
+    <expect object="builder" variable="y"><atleast><subtract><value>was.y</value><value>0.6</value></subtract></atleast></expect> <expect object="builder" variable="y"><atmost><add><value>was.y</value><value>0.6</value></add></atmost></expect>
+  </test>
+
+  <test name="climbs" from="calm">
+    <says>at one it climbs, lined up with it</says>
+    <set variable="builder.x">504</set> <set variable="builder.y">619.0</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <expect object="builder" variable="y"><atleast>619.4</atleast></expect> <expect object="builder" variable="y"><atmost>620.6</atmost></expect>
+    <press button="w" />
+    <wait>0.17</wait>
+    <release button="w" />
+    <expect object="builder" variable="x"><equal>508</equal></expect>
+    <expect object="builder" variable="y"><below>606</below></expect>
+    <expect object="builder" variable="y"><above>592</above></expect>
+  </test>
+
+  <test name="holds" from="climbs">
+    <says>let go partway the builder stays there, and walking does not leave the ladder</says>
+    <remember name="was" object="builder" />
+    <wait>0.5</wait>
+    <expect object="builder" variable="x"><equal>was.x</equal></expect>
+    <expect object="builder" variable="y"><equal>was.y</equal></expect>
+    <press button="a" /> <wait>0.17</wait> <release button="a" />
+    <expect object="builder" variable="x"><equal>was.x</equal></expect>
+    <expect object="builder" variable="y"><equal>was.y</equal></expect>
+  </test>
+
+  <test name="top" from="holds">
+    <says>at the top the builder steps off onto the plank</says>
+    <press button="w" /> <wait>1</wait> <release button="w" />
+    <wait>0.17</wait>
+    <expect object="builder" variable="y"><atleast>531.4</atleast></expect> <expect object="builder" variable="y"><atmost>532.6</atmost></expect>
+    <press button="d" /> <wait>0.2</wait> <release button="d" />
+    <expect object="builder" variable="x"><above>530</above></expect>
+  </test>
+
+  <test name="down" from="holds">
+    <says>and down again goes through it</says>
+    <press button="w" /> <wait>1</wait> <release button="w" />
+    <wait>0.17</wait>
+    <press button="s" /> <wait>1.4</wait> <release button="s" />
+    <wait>0.17</wait>
+    <expect object="builder" variable="y"><atleast>619.4</atleast></expect> <expect object="builder" variable="y"><atmost>620.6</atmost></expect>
+    <press button="d" /> <wait>0.2</wait> <release button="d" />
+    <expect object="builder" variable="x"><above>530</above></expect>
+  </test>
+
+  <test name="broken" from="calm">
+    <says>a broken ladder goes partway, and holds the builder at its top</says>
+    <set variable="builder.x">254</set> <set variable="builder.y">623.0</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <expect object="builder" variable="y"><atleast>623.4</atleast></expect> <expect object="builder" variable="y"><atmost>624.6</atmost></expect>
+    <press button="w" /> <wait>0.6</wait> <release button="w" />
+    <expect object="builder" variable="y"><atleast>607.4</atleast></expect> <expect object="builder" variable="y"><atmost>608.6</atmost></expect>
+    <wait>0.5</wait>
+    <expect object="builder" variable="y"><atleast>607.4</atleast></expect> <expect object="builder" variable="y"><atmost>608.6</atmost></expect>
+    <press button="s" /> <wait>0.5</wait> <release button="s" />
+    <wait>0.1</wait>
+    <expect object="builder" variable="y"><atleast>623.4</atleast></expect> <expect object="builder" variable="y"><atmost>624.6</atmost></expect>
+  </test>
+
+  <!-- the tyres -->
+
+  <test name="goat" from="playing">
+    <says>the goat kicks a tyre, which rolls down every plank to the brazier</says>
+    <set variable="goat.wait">1000</set>
+    <set variable="builder.x">420</set> <set variable="builder.y">52</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <expect class="tyre" total="count"><equal>1</equal><within>3</within></expect>
+    <expect object="tyre.1" variable="velocity.x"><above>0</above></expect>
+    <expect object="tyre.1" variable="velocity.x"><below>0</below><within>20</within></expect>
+    <expect object="tyre.1" variable="y"><above>480</above><within>40</within></expect>
+    <expect object="tyre.1" variable="x"><below>150</below><within>30</within></expect>
+    <expect class="tyre" total="count"><equal>0</equal><within>40</within></expect>
+    <expect class="ember" total="count"><equal>1</equal></expect>
+    <expect object="builder" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="over" from="calm">
+    <says>a tyre jumped over is 100</says>
+    <set variable="builder.x">300</set> <set variable="builder.y">622.25</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <spawn object="tyre"><position><x>100</x><y>200</y></position></spawn> <wait>0.02</wait> <set variable="tyre.1.x">450</set> <set variable="tyre.1.y">631.0</set> <set variable="tyre.1.velocity.x">-150</set> <set variable="tyre.1.velocity.y">0</set> <set variable="tyre.1.luck">0.9</set>
+    <repeat>
+      <until object="tyre.1" variable="x"><below>344</below><within>1</within></until>
+      <wait>0.02</wait>
+    </repeat>
+    <tap button="space" />
+    <wait>1</wait>
+    <expect object="builder" variable="lives"><equal>3</equal></expect>
+    <expect object="tyre.1" variable="x"><below>300</below></expect>
+    <expect object="builder" variable="score"><equal>100</equal></expect>
+  </test>
+
+  <test name="hit" from="calm">
+    <says>one that reaches the builder costs a life, and clears the planks</says>
+    <set variable="builder.x">300</set> <set variable="builder.y">622.25</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <spawn object="tyre"><position><x>100</x><y>200</y></position></spawn> <wait>0.02</wait> <set variable="tyre.1.x">450</set> <set variable="tyre.1.y">631.0</set> <set variable="tyre.1.velocity.x">-150</set> <set variable="tyre.1.velocity.y">0</set> <set variable="tyre.1.luck">0.9</set>
+    <expect state="fallen"><within>1.5</within></expect>
+    <expect object="builder" variable="lives"><equal>3</equal></expect>
+    <expect state="playing"><within>2.7</within></expect>
+    <expect object="builder" variable="lives"><equal>2</equal></expect>
+    <expect class="tyre" total="count"><equal>0</equal></expect>
+    <expect object="builder" variable="x"><atleast>99.99</atleast></expect> <expect object="builder" variable="x"><atmost>100.01</atmost></expect>
+  </test>
+
+  <test name="unlucky" from="calm">
+    <says>an unlucky one goes down a ladder and rolls on the other way</says>
+    <set variable="builder.x">420</set> <set variable="builder.y">52</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <spawn object="tyre"><position><x>100</x><y>200</y></position></spawn> <wait>0.02</wait> <set variable="tyre.1.x">500</set> <set variable="tyre.1.y">153.5</set> <set variable="tyre.1.velocity.x">150</set> <set variable="tyre.1.velocity.y">0</set> <set variable="tyre.1.luck">0</set>
+    <expect object="tyre.1" sprite="down"><within>1</within></expect>
+    <wait>0.1</wait>
+    <expect object="tyre.1" variable="x"><atleast><subtract><value><subtract><value>568</value><value><divide><value>tyre.1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="tyre.1" variable="x"><atmost><add><value><subtract><value>568</value><value><divide><value>tyre.1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="tyre.1" sprite="rolling"><within>2</within></expect>
+    <expect object="tyre.1" variable="velocity.x"><equal>-150</equal></expect>
+    <expect object="tyre.1" variable="y"><atleast>233.5</atleast></expect> <expect object="tyre.1" variable="y"><atmost>237.5</atmost></expect>
+  </test>
+
+  <test name="lucky" from="calm">
+    <says>a lucky one rolls past it</says>
+    <set variable="builder.x">420</set> <set variable="builder.y">52</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <spawn object="tyre"><position><x>100</x><y>200</y></position></spawn> <wait>0.02</wait> <set variable="tyre.1.x">500</set> <set variable="tyre.1.y">153.5</set> <set variable="tyre.1.velocity.x">150</set> <set variable="tyre.1.velocity.y">0</set> <set variable="tyre.1.luck">0.9</set>
+    <repeat>
+      <for>0.8</for>
+      <expect object="tyre.1" sprite="rolling" />
+      <wait>0.02</wait>
+    </repeat>
+    <expect object="tyre.1" variable="x"><above>580</above></expect>
+  </test>
+
+  <test name="chance" from="calm">
+    <says>it is likelier to go down with the builder lower and near</says>
+    <set variable="builder.x">420</set> <set variable="builder.y">52</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <spawn object="tyre"><position><x>100</x><y>200</y></position></spawn> <wait>0.02</wait> <set variable="tyre.1.x">500</set> <set variable="tyre.1.y">153.5</set> <set variable="tyre.1.velocity.x">150</set> <set variable="tyre.1.velocity.y">0</set> <set variable="tyre.1.luck">0.5</set>
+    <repeat>
+      <for>0.8</for>
+      <expect object="tyre.1" sprite="rolling" />
+      <wait>0.02</wait>
+    </repeat>
+    <expect object="tyre.1" variable="x"><above>580</above></expect>
+  </test>
+
+  <test name="near" from="calm">
+    <says>as here</says>
+    <set variable="builder.x">560</set> <set variable="builder.y">224.5</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <spawn object="tyre"><position><x>100</x><y>200</y></position></spawn> <wait>0.02</wait> <set variable="tyre.1.x">500</set> <set variable="tyre.1.y">153.5</set> <set variable="tyre.1.velocity.x">150</set> <set variable="tyre.1.velocity.y">0</set> <set variable="tyre.1.luck">0.5</set>
+    <expect object="tyre.1" sprite="down"><within>1</within></expect>
+  </test>
+
+  <test name="nearlucky" from="calm">
+    <says>but not always</says>
+    <set variable="builder.x">560</set> <set variable="builder.y">224.5</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <spawn object="tyre"><position><x>100</x><y>200</y></position></spawn> <wait>0.02</wait> <set variable="tyre.1.x">500</set> <set variable="tyre.1.y">153.5</set> <set variable="tyre.1.velocity.x">150</set> <set variable="tyre.1.velocity.y">0</set> <set variable="tyre.1.luck">0.9</set>
+    <repeat>
+      <for>0.8</for>
+      <expect object="tyre.1" sprite="rolling" />
+      <wait>0.02</wait>
+    </repeat>
+    <expect object="tyre.1" variable="x"><above>580</above></expect>
+  </test>
+
+  <test name="through" from="calm">
+    <says>going down it passes the planks on the way, and rolls on at the foot</says>
+    <spawn object="tyre"><position><x>100</x><y>200</y></position></spawn> <wait>0.02</wait> <set variable="tyre.1.x">508</set> <set variable="tyre.1.y">542.0</set> <set variable="tyre.1.velocity.x">60</set> <set variable="tyre.1.velocity.y">0</set> <set variable="tyre.1.luck">0</set>
+    <expect object="tyre.1" sprite="down"><within>0.4</within></expect>
+    <wait>0.1</wait>
+    <expect object="tyre.1" variable="velocity.x"><equal>0</equal></expect>
+    <expect object="tyre.1" sprite="rolling"><within>2</within></expect>
+    <expect object="tyre.1" variable="velocity.x"><below>0</below></expect>
+    <expect object="tyre.1" variable="y"><atleast>628</atleast></expect> <expect object="tyre.1" variable="y"><atmost>632</atmost></expect>
+  </test>
+
+  <test name="onladder" from="calm">
+    <says>one coming down the ladder the builder is on costs a life</says>
+    <set variable="builder.x">504</set> <set variable="builder.y">619.0</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <press button="w" /> <wait>0.25</wait> <release button="w" />
+    <spawn object="tyre"><position><x>100</x><y>200</y></position></spawn> <wait>0.02</wait> <set variable="tyre.1.x">508</set> <set variable="tyre.1.y">542.0</set> <set variable="tyre.1.velocity.x">60</set> <set variable="tyre.1.velocity.y">0</set> <set variable="tyre.1.luck">0</set>
+    <expect state="fallen"><within>1.5</within></expect>
+    <expect object="builder" variable="lives"><equal>3</equal></expect>
+    <expect state="playing"><within>2.7</within></expect>
+    <expect object="builder" variable="lives"><equal>2</equal></expect>
+  </test>
+
+  <test name="foot" from="calm">
+    <says>and so does one rolling past its foot</says>
+    <set variable="builder.x">504</set> <set variable="builder.y">619.0</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <press button="w" /> <wait>0.06</wait> <release button="w" />
+    <spawn object="tyre"><position><x>100</x><y>200</y></position></spawn> <wait>0.02</wait> <set variable="tyre.1.x">600</set> <set variable="tyre.1.y">628.5</set> <set variable="tyre.1.velocity.x">-150</set> <set variable="tyre.1.velocity.y">0</set> <set variable="tyre.1.luck">0.9</set>
+    <expect state="fallen"><within>1.5</within></expect>
+    <expect object="builder" variable="lives"><equal>3</equal></expect>
+    <expect state="playing"><within>2.7</within></expect>
+    <expect object="builder" variable="lives"><equal>2</equal></expect>
+  </test>
+
+  <!-- the brazier -->
+
+  <test name="ember" from="calm">
+    <says>a tyre in the brazier lets out an ember</says>
+    <set variable="builder.x">420</set> <set variable="builder.y">52</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <spawn object="tyre"><position><x>100</x><y>200</y></position></spawn> <wait>0.02</wait> <set variable="tyre.1.x">60</set> <set variable="tyre.1.y">637.0</set> <set variable="tyre.1.velocity.x">-150</set> <set variable="tyre.1.velocity.y">0</set> <set variable="tyre.1.luck">0.9</set>
+    <expect class="ember" total="count"><equal>1</equal><within>0.5</within></expect>
+    <expect class="tyre" total="count"><equal>0</equal></expect>
+    <expect object="ember.1" variable="x"><below>60</below></expect>
+  </test>
+
+  <test name="burns" from="calm">
+    <says>an ember costs a life</says>
+    <set variable="builder.x">300</set> <set variable="builder.y">622.25</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <spawn object="ember"><position><x>100</x><y>200</y></position></spawn> <wait>0.02</wait> <set variable="ember.1.x">270</set> <set variable="ember.1.y">635.75</set> <set variable="ember.1.velocity.x">60</set> <set variable="ember.1.velocity.y">0</set> <set variable="ember.1.luck">0.9</set>
+    <expect state="fallen"><within>1.5</within></expect>
+    <expect object="builder" variable="lives"><equal>3</equal></expect>
+    <expect state="playing"><within>2.7</within></expect>
+    <expect object="builder" variable="lives"><equal>2</equal></expect>
+    <expect class="ember" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="rises" from="calm">
+    <says>an unlucky one climbs a ladder to the plank above</says>
+    <set variable="builder.x">420</set> <set variable="builder.y">52</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <spawn object="ember"><position><x>100</x><y>200</y></position></spawn> <wait>0.02</wait> <set variable="ember.1.x">480</set> <set variable="ember.1.y">632.5</set> <set variable="ember.1.velocity.x">60</set> <set variable="ember.1.velocity.y">0</set> <set variable="ember.1.luck">0</set>
+    <expect object="ember.1" sprite="climbing"><within>1</within></expect>
+    <expect object="ember.1" sprite="burning"><within>3</within></expect>
+    <expect object="ember.1" variable="velocity.x"><equal>60</equal></expect>
+    <expect object="ember.1" variable="y"><atleast>542</atleast></expect> <expect object="ember.1" variable="y"><atmost>546</atmost></expect>
+  </test>
+
+  <!-- the wrench -->
+
+  <test name="wrench" from="calm">
+    <says>jumped for, it is the builder's</says>
+    <set variable="builder.x">100</set> <set variable="builder.y">320.5</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <tap button="space" />
+    <expect object="builder" variable="wrench"><equal>1</equal><within>0.4</within></expect>
+    <expect object="builder" sprite="wrench" />
+    <expect object="wrench"><hidden /></expect>
+  </test>
+
+  <test name="smash" from="wrench">
+    <says>a tyre met with it is smashed, for 300</says>
+    <wait>0.4</wait>
+    <spawn object="tyre"><position><x>100</x><y>200</y></position></spawn> <wait>0.02</wait> <set variable="tyre.1.x">160</set> <set variable="tyre.1.y">333.0</set> <set variable="tyre.1.velocity.x">-150</set> <set variable="tyre.1.velocity.y">0</set> <set variable="tyre.1.luck">0.9</set>
+    <expect class="tyre" total="count"><equal>0</equal><within>0.6</within></expect>
+    <expect object="builder" variable="score"><equal>300</equal></expect>
+    <expect object="builder" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="ember500" from="wrench">
+    <says>and an ember for 500</says>
+    <wait>0.4</wait>
+    <spawn object="ember"><position><x>100</x><y>200</y></position></spawn> <wait>0.02</wait> <set variable="ember.1.x">140</set> <set variable="ember.1.y">334.5</set> <set variable="ember.1.velocity.x">-60</set> <set variable="ember.1.velocity.y">0</set> <set variable="ember.1.luck">0.9</set>
+    <expect class="ember" total="count"><equal>0</equal><within>0.9</within></expect>
+    <expect object="builder" variable="score"><equal>500</equal></expect>
+    <expect object="builder" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="wears" from="wrench">
+    <says>it wears off after nine seconds</says>
+    <wait>8.7</wait>
+    <expect object="builder" variable="wrench"><equal>1</equal></expect>
+    <expect object="builder" variable="wrench"><equal>0</equal><within>0.5</within></expect>
+    <expect object="builder" sprite="plain" />
+  </test>
+
+  <!-- the bonus and the kitten -->
+
+  <test name="bonus" from="calm">
+    <says>the bonus counts down 100 every two seconds</says>
+    <set variable="builder.bonus">5000</set>
+    <expect object="builder" variable="bonus"><equal>4900</equal><within>2.05</within></expect>
+    <wait>1.9</wait>
+    <expect object="builder" variable="bonus"><equal>4900</equal></expect>
+    <expect object="builder" variable="bonus"><equal>4800</equal><within>0.2</within></expect>
+  </test>
+
+  <test name="runsout" from="calm">
+    <says>running out costs a life, and it starts again</says>
+    <set variable="builder.bonus">100</set>
+    <expect state="fallen"><within>1.5</within></expect>
+    <expect object="builder" variable="lives"><equal>3</equal></expect>
+    <expect state="playing"><within>2.7</within></expect>
+    <expect object="builder" variable="lives"><equal>2</equal></expect>
+    <expect object="builder" variable="bonus"><atleast>4900</atleast></expect> <expect object="builder" variable="bonus"><atmost>5100</atmost></expect>
+  </test>
+
+  <test name="saved" from="calm">
+    <says>reaching the kitten is the bonus, and the climb starts again with the goat quicker</says>
+    <set variable="builder.bonus">4800</set>
+    <set variable="builder.x">340</set> <set variable="builder.y">52</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <press button="a" />
+    <expect object="builder" variable="rescues"><equal>1</equal><within>0.6</within></expect>
+    <release button="a" />
+    <expect object="builder" variable="score"><equal>4800</equal></expect>
+    <expect object="builder" variable="bonus"><equal>5000</equal></expect>
+    <expect object="goat" variable="wait"><atleast>2.199</atleast></expect> <expect object="goat" variable="wait"><atmost>2.201</atmost></expect>
+    <expect object="builder" variable="x"><atleast>88</atleast></expect> <expect object="builder" variable="x"><atmost>112</atmost></expect>
+  </test>
+
+  <test name="won" from="calm">
+    <says>three saves win</says>
+    <set variable="builder.x">340</set> <set variable="builder.y">52</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <press button="a" />
+    <expect object="builder" variable="rescues"><equal>1</equal><within>0.6</within></expect>
+    <release button="a" />
+    <set variable="builder.x">340</set> <set variable="builder.y">52</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <press button="a" />
+    <expect object="builder" variable="rescues"><equal>2</equal><within>0.6</within></expect>
+    <release button="a" />
+    <set variable="builder.x">340</set> <set variable="builder.y">52</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <press button="a" />
+    <expect object="builder" variable="rescues"><equal>3</equal><within>0.6</within></expect>
+    <release button="a" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message" sprite="won" />
+    <expect object="again"><shown /></expect>
+    <expect object="builder"><shown /></expect>
+  </test>
+
+  <test name="lost" from="playing">
+    <says>no lives left is the end</says>
+    <set variable="builder.score">700</set>
+    <set variable="builder.lives">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message" sprite="lost" />
+    <expect object="builder"><shown /></expect>
+    <expect object="score"><shown /></expect>
+    <expect object="again"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="lost">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="builder" variable="rescues"><equal>0</equal></expect>
+    <expect object="builder" variable="score"><equal>0</equal></expect>
+    <expect object="goat" variable="wait"><equal>2.8</equal></expect>
+    <expect object="best" variable="score"><equal>700</equal></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still, and lets it go on</says>
+    <set variable="builder.x">420</set> <set variable="builder.y">52</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set> <wait>0.1</wait>
+    <expect class="tyre" total="count"><equal>1</equal><within>3</within></expect>
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <expect object="tyre.1"><shown /></expect>
+    <remember name="then" object="tyre.1" />
+    <wait>0.5</wait>
+    <expect object="tyre.1" variable="x"><equal>then.x</equal></expect>
+    <expect object="tyre.1" variable="y"><equal>then.y</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>
