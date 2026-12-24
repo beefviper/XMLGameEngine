@@ -639,7 +639,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$sounds">#include "sounds.h"&#10;</xsl:if>
     <xsl:text>
 #include &lt;SFML/Graphics.hpp&gt;
-
+</xsl:text><xsl:if test="$with-drawings">#include &lt;lunasvg.h&gt;&#10;</xsl:if><xsl:text>
 #include &lt;algorithm&gt;
 </xsl:text>
     <xsl:if test="$pads">#include &lt;array&gt;&#10;</xsl:if>
@@ -649,7 +649,8 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$painted or $picture-files">#include &lt;map&gt;&#10;</xsl:if>
     <xsl:text>#include &lt;optional&gt;&#10;</xsl:text>
     <xsl:if test="$pads">#include &lt;set&gt;&#10;</xsl:if>
-    <xsl:if test="//text">#include &lt;string&gt;&#10;</xsl:if>
+    <xsl:if test="$with-drawings">#include &lt;stdexcept&gt;&#10;</xsl:if>
+    <xsl:if test="//text or $with-drawings">#include &lt;string&gt;&#10;</xsl:if>
     <xsl:if test="$pads"><xsl:value-of select="concat('&#10;using ', $game, '::Pad;&#10;')" /></xsl:if>
     <xsl:text>
 const char* const title = </xsl:text><xsl:call-template name="cpp-string"><xsl:with-param name="text" select="$title" /></xsl:call-template><xsl:text>;
@@ -662,6 +663,7 @@ void prepare(sf::RenderWindow&amp; window);
 </xsl:text>
     <xsl:apply-templates select="$words" mode="window-prototype"><xsl:sort select="name()" /></xsl:apply-templates>
     <xsl:call-template name="sheet-prototype" />
+    <xsl:call-template name="drawing-prototype" />
     <xsl:text>void draw(sf::RenderWindow&amp; window, const Thing&amp; thing);&#10;</xsl:text>
     <xsl:call-template name="pad-prototypes" />
     <xsl:choose>
@@ -780,6 +782,7 @@ void prepare(sf::RenderWindow&amp; window)
 </xsl:text>
     <xsl:apply-templates select="$words" mode="window"><xsl:sort select="name()" /></xsl:apply-templates>
     <xsl:call-template name="sheet-window" />
+    <xsl:call-template name="drawing-window" />
     <xsl:text>
 void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
 {
@@ -865,7 +868,7 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
   </xsl:template>
 
   <!-- files beside the program: a font, what is kept -->
-  <xsl:variable name="beside" select="//text | $kept | $picture-files" />
+  <xsl:variable name="beside" select="//text | $kept | $picture-files | $recordings" />
 
   <xsl:template name="namespace">
     <xsl:if test="contains($digits, substring($name, 1, 1))">n</xsl:if>

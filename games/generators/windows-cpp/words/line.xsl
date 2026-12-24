@@ -128,7 +128,14 @@ inline std::vector&lt;Box&gt; pixelsOf(const std::vector&lt;Line&gt;&amp; lines,
 
   <!-- after the picture's type -->
   <xsl:template name="picture-size">
-    <xsl:if test="$drawn-with-lines or $turned-pixels or $with-polygons">
+    <xsl:if test="$with-drawings">
+// So many whole pixels, the last one for what is left over.
+inline sf::Vector2f sizeOf(const Drawing&amp; drawing)
+{
+	return { std::ceil(drawing.size.x * drawing.scale - 0.001f), std::ceil(drawing.size.y * drawing.scale - 0.001f) };
+}
+</xsl:if>
+    <xsl:if test="$drawn-with-lines or $turned-pixels or $with-polygons or $with-drawings">
       <xsl:text>
 inline sf::Vector2f sizeOf(const Picture&amp; picture)
 {
@@ -137,6 +144,7 @@ inline sf::Vector2f sizeOf(const Picture&amp; picture)
         <xsl:when test="$drawn-with-lines and $painted">&#9;if (!picture.lines.empty()) { return sizeOf(picture.lines); }&#10;</xsl:when>
         <xsl:when test="$drawn-with-lines">&#9;return sizeOf(picture.lines);&#10;</xsl:when>
       </xsl:choose>
+      <xsl:if test="$with-drawings">&#9;<xsl:if test="$in-rows or $with-polygons">if (!picture.drawing.file.empty()) { </xsl:if>return sizeOf(picture.drawing);<xsl:if test="$in-rows or $with-polygons"> }</xsl:if>&#10;</xsl:if>
       <xsl:if test="$with-polygons and $in-rows">&#9;if (!picture.rows.empty()) { return sf::Vector2f(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) * picture.scale; }&#10;</xsl:if>
       <xsl:if test="$with-polygons"><xsl:call-template name="polygon-size" /></xsl:if>
       <xsl:if test="$in-rows and not($with-polygons)">&#9;return sf::Vector2f(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) * picture.scale;&#10;</xsl:if>

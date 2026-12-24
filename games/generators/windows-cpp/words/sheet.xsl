@@ -18,7 +18,7 @@
   <xsl:variable name="sheets" select="/game/pictures/sheet[@name = $cuts/@sheet]" />
   <xsl:key name="image-file" match="objects//sprite/image" use="normalize-space(path)" />
   <xsl:variable name="image-files" select="$images[generate-id() = generate-id(key('image-file', normalize-space(path))[1])]" />
-  <xsl:variable name="picture-files" select="$image-files/path | $sheets/path" />
+  <xsl:variable name="picture-files" select="$image-files/path | $sheets/path | $drawing-files" />
 
   <xsl:template match="sprite/image | image/path | image/width | image/height | pictures/sheet | sheet/@name | sheet/path | sheet/cell | sheet/cell/width | sheet/cell/height
       | sheet/margin | sheet/gap | sheet/columns | sheet/rows | cell/@sheet | sprite/cell/column | sprite/cell/row | sprite/cell/width | sprite/cell/height | sprite/cell/scale" mode="knows" />

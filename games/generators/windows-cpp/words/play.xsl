@@ -19,8 +19,12 @@
 
   <xsl:template match="sounds | sound/@name | sound/volume | sound/pan | pan/follow | sound/note | note/@pitch | note/@to | sound/@wave | note/@wave | sound/rest
       | play/@sound" mode="knows" />
-  <xsl:template match="sounds/sound" mode="knows"><xsl:if test="not(note or part)">one with no notes of its own</xsl:if></xsl:template>
+  <xsl:template match="sounds/sound" mode="knows"><xsl:if test="not(note or part or path)">one with no notes of its own</xsl:if></xsl:template>
   <xsl:template match="play" mode="knows"><xsl:if test="not(ancestor::collision or ancestor::action) and @sound = $followed/@name">of a sound that follows a thing, by no thing</xsl:if></xsl:template>
+
+  <!-- a sound in a file, recorded -->
+  <xsl:variable name="recordings" select="$sounds[path]" />
+  <xsl:template match="sound/path" mode="knows" />
 
   <!-- voices together, and notes that ring and fall -->
   <xsl:variable name="envelopes" select="$sounds/descendant-or-self::*[attack or decay or release]" />
@@ -383,6 +387,17 @@ namespace
 		return buffer;
 	}
 </xsl:text>
+    <xsl:if test="$recordings">
+      <xsl:text>
+	// A sound in a file.
+	sf::SoundBuffer recorded(const char* file)
+	{
+		sf::SoundBuffer buffer;
+		if (!buffer.loadFromFile(file)) { std::cerr &lt;&lt; "there is no sound in " &lt;&lt; file &lt;&lt; '\n'; }
+		return buffer;
+	}
+</xsl:text>
+    </xsl:if>
     <xsl:if test="$followed">
       <xsl:text>
 	// Where across the window its middle is: -1 at the left edge, 1 at the right.
@@ -399,6 +414,8 @@ Speaker::Speaker()
 </xsl:text>
     <xsl:for-each select="$sounds">
       <xsl:variable name="sound"><xsl:call-template name="sound-name" /></xsl:variable>
+      <xsl:if test="path"><xsl:value-of select="concat('&#9;voices.try_emplace(', $sound, ', recorded(&quot;', normalize-space(path), '&quot;)).first->second.sound.setVolume(', 100 * sum(volume) + 30 * not(volume), ');&#10;')" /></xsl:if>
+      <xsl:if test="not(path)">
       <xsl:value-of select="concat('&#9;voices.try_emplace(', $sound, ', tone(')" />
       <xsl:choose><xsl:when test="volume"><xsl:value-of select="normalize-space(volume)" /></xsl:when><xsl:otherwise>0.3</xsl:otherwise></xsl:choose>
       <xsl:text>, { </xsl:text>
@@ -423,6 +440,7 @@ Speaker::Speaker()
         <xsl:otherwise><xsl:apply-templates select="note | rest" mode="note" /></xsl:otherwise>
       </xsl:choose>
       <xsl:text> }));&#10;</xsl:text>
+      </xsl:if>
       <xsl:if test="loop"><xsl:value-of select="concat('&#9;voices.at(', $sound, ').sound.setLooping(true);&#10;')" /></xsl:if>
       <xsl:if test="pan[not(*)]">
         <xsl:value-of select="concat('&#9;voices.at(', $sound, ').sound.setPan(')" />

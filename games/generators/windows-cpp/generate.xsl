@@ -50,6 +50,7 @@
   <xsl:include href="words/despawn.xsl" />
   <xsl:include href="words/die.xsl" />
   <xsl:include href="words/drag.xsl" />
+  <xsl:include href="words/drawing.xsl" />
   <xsl:include href="words/field.xsl" />
   <xsl:include href="words/fire.xsl" />
   <xsl:include href="words/follow.xsl" />
@@ -163,7 +164,7 @@ output/
       <file path=".gitignore" />
       <license path="LICENSE" from="LICENSE" />
       <xsl:for-each select="$fonts"><asset path="{.}" /></xsl:for-each>
-      <xsl:for-each select="$picture-files"><asset path="{normalize-space(.)}" /></xsl:for-each>
+      <xsl:for-each select="$picture-files | $recordings/path"><asset path="{normalize-space(.)}" /></xsl:for-each>
     </generated>
   </xsl:template>
 </xsl:stylesheet>

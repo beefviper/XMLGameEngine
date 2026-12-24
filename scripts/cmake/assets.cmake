@@ -311,6 +311,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/despawn.xsl"
 	"games/generators/windows-cpp/words/die.xsl"
 	"games/generators/windows-cpp/words/drag.xsl"
+	"games/generators/windows-cpp/words/drawing.xsl"
 	"games/generators/windows-cpp/words/field.xsl"
 	"games/generators/windows-cpp/words/fire.xsl"
 	"games/generators/windows-cpp/words/follow.xsl"

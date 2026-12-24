@@ -22,7 +22,7 @@
       <xsl:when test="not($its)">of nothing</xsl:when>
       <xsl:when test="$its/*[not(self::seconds or self::frame or self::width or self::height or self::once or self::then)]"><xsl:value-of select="concat('with &lt;', name($its/*[not(self::seconds or self::frame or self::width or self::height or self::once or self::then)][1]), '&gt;')" /></xsl:when>
       <xsl:when test="$its/frame[not(bitmap) or *[not(self::bitmap or self::seconds or self::hitbox)]]">of more than pictures</xsl:when>
-      <xsl:when test="($its/seconds | $its/frame/seconds)[string(number(.)) = 'NaN']">at a pace that changes</xsl:when>
+      <xsl:when test="($its/seconds | $its/frame/seconds)[string(number(.)) = 'NaN'][not(normalize-space(.) = /game/variables/variable/@name)]">at a pace that changes</xsl:when>
     </xsl:choose>
   </xsl:template>
 

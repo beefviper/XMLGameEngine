@@ -41,7 +41,7 @@
   <!-- A variable starts as its number, or is drawn as its object starts. -->
   <xsl:template match="object/variables/variable | group/variables/variable" mode="knows">
     <xsl:choose>
-      <xsl:when test="ancestor::group[not(@copies or parent::map)] and .//random">a group's variable drawn at &lt;random&gt;</xsl:when>
+      <xsl:when test="ancestor::group[not(@copies or parent::map or member)] and .//random">a group's variable drawn at &lt;random&gt;</xsl:when>
       <xsl:when test="not(@update = 'live') and descendant-or-self::*[not(*)][string(number(.)) = 'NaN' and contains(., '.')]">a variable that starts as another object's</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -229,7 +229,7 @@
     <xsl:variable name="again-here" select="$again[generate-id() = generate-id(current())]" />
     <xsl:variable name="bare" select="$bare-restarted[generate-id() = generate-id(current())]" />
     <xsl:if test="$restarted[generate-id() = generate-id(current())] and not($bare)"><xsl:apply-templates select="." mode="variables-again" /></xsl:if>
-    <xsl:for-each select="variables/variable[.//random]">
+    <xsl:for-each select="(. | parent::group)/variables/variable[.//random]">
       <xsl:value-of select="concat('&#9;&#9;', $field, '.')" /><xsl:call-template name="member-name" />
       <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
@@ -371,7 +371,7 @@
       <xsl:variable name="there"><xsl:apply-templates select="." mode="there" /></xsl:variable>
       <xsl:variable name="body">
         <xsl:if test="count(. | $dying) = count($dying)"><xsl:value-of select="concat(' ', $one, '.visible = ', $there, ';')" /></xsl:if>
-        <xsl:if test="count(. | $holed) = count($holed) or count(. | $marchers) = count($marchers) and not(row/sprite)"><xsl:variable name="shows"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="$one" /><xsl:with-param name="indent" select="' '" /></xsl:apply-templates></xsl:variable><xsl:value-of select="translate($shows, '&#10;', '')" /></xsl:if>
+        <xsl:if test="count(. | $holed) = count($holed) or sprite/animation and not(sprite[2] or row/sprite)"><xsl:variable name="shows"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="$one" /><xsl:with-param name="indent" select="' '" /></xsl:apply-templates></xsl:variable><xsl:value-of select="translate($shows, '&#10;', '')" /></xsl:if>
         <xsl:for-each select="timers/timer"><xsl:text> </xsl:text><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing" select="$one" /></xsl:apply-templates></xsl:for-each>
       </xsl:variable>
       <xsl:if test="$body != ''"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /><xsl:with-param name="end" select="concat(' {', $body, ' }&#10;')" /></xsl:apply-templates></xsl:if>

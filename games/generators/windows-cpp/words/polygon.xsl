@@ -12,7 +12,7 @@
 
   <xsl:variable name="with-polygons" select="$bitmaps[polygon or key('picture', @from)/polygon]" />
   <!-- not drawn afresh each time, as lines are -->
-  <xsl:variable name="painted" select="$in-rows | $with-polygons" />
+  <xsl:variable name="painted" select="$in-rows | $with-polygons | $with-drawings" />
 
   <xsl:template match="bitmap/polygon | polygon/point" mode="knows" />
   <xsl:template match="bitmap/polygon" mode="knows" priority="1"><xsl:if test="$pixels">touched where it is drawn</xsl:if></xsl:template>
