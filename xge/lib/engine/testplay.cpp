@@ -226,6 +226,20 @@ namespace xge
 				}
 			}
 
+			// An action nothing named has is a mistake in the test, not a step that does nothing.
+			static void wantAction(const std::vector<const Object*>& objects, const std::string& called, const std::string& action)
+			{
+				std::vector<std::string> names;
+				for (const Object* object : objects)
+				{
+					for (const auto& entry : object->kind->action) { names.push_back(entry.first); }
+				}
+				if (std::find(names.begin(), names.end(), action) == names.end())
+				{
+					throw std::runtime_error("'" + called + "' has no action named '" + action + "'" + didYouMean(action, names));
+				}
+			}
+
 			// One of the games' own verbs, done as a state's list would do it.
 			void doVerb(const WrittenCommand& said)
 			{
@@ -243,6 +257,7 @@ namespace xge
 				{
 					const std::vector<const Object*> objects = objectsNamed(command.object);
 					if (command.verb == "become" && !command.sprite.empty()) { wantLook(objects, command.object, command.sprite); }
+					if (command.verb == "trigger") { wantAction(objects, command.object, command.action); }
 				}
 				const Command made = makeCommand(command, [&](const WrittenValue& value)
 				{
