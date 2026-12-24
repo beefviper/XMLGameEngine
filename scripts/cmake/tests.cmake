@@ -336,6 +336,7 @@ set(windows_cpp_games
 	games/descriptions/coralkeep
 	games/descriptions/cornerhop
 	games/descriptions/crates
+	games/descriptions/crosswise
 	games/descriptions/crownfall
 	games/descriptions/cubehop
 	games/descriptions/cueball

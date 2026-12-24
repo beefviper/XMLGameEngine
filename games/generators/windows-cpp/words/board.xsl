@@ -55,7 +55,7 @@
   <xsl:template match="put" mode="statement"><xsl:param name="thing" /><xsl:value-of select="concat('put(', $thing, '.cell);')" /></xsl:template>
 
   <!-- checks of a board: <line class="x"> -->
-  <xsl:template match="map[group/moves]/checks | checks/connects | connects/@class | connects/@from | connects/@to" mode="knows" />
+  <xsl:template match="map[group/moves]/checks | connects/@class | connects/@from | connects/@to" mode="knows" />
   <xsl:template match="map[group/moves]/checks/line" mode="knows" priority="2">
     <xsl:choose>
       <xsl:when test="not(@class = $players/member/owns/@class)">of no player's pieces</xsl:when>
@@ -187,8 +187,8 @@ namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>
 #include "board.h"
 
 #include &lt;algorithm&gt;
-#include &lt;iterator&gt;
-</xsl:text><xsl:if test="$slipping or $claiming or $moving-pieces">#include &lt;utility&gt;&#10;</xsl:if><xsl:text>
+</xsl:text><xsl:if test="$weights[self::middle]">#include &lt;cstdlib&gt;&#10;</xsl:if><xsl:text>#include &lt;iterator&gt;
+</xsl:text><xsl:if test="$slipping or $claiming or $moving-pieces or $board-chains">#include &lt;utility&gt;&#10;</xsl:if><xsl:text>
 namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>
 {
 	namespace
@@ -238,6 +238,7 @@ namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>
 	}
 </xsl:text>
     </xsl:if>
+    <xsl:call-template name="chain-rules" />
     <xsl:call-template name="looking-ahead" />
     <xsl:text>}
 </xsl:text>

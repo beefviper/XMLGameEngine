@@ -29,7 +29,7 @@
   </xsl:template>
   <xsl:template match="computer/condition/think/@object | computer/condition/think/@button" mode="knows" priority="2" />
   <xsl:template match="computers/computer/strategy[//map/group/moves]" mode="knows" priority="2">
-    <xsl:if test="*[not(self::lines or self::pieces or self::mobility or self::claims or self::worth or self::corners or self::toward or self::hindmost)] or . != ../../computer[1]/strategy and not($unlike)">that weighs more than lines, or another way than the first</xsl:if>
+    <xsl:if test="*[not(self::lines or self::middle or self::chain[../ways and not($unlike)] or self::ways[../chain and not($unlike)] or self::pieces or self::mobility or self::claims or self::worth or self::corners or self::toward or self::hindmost)] or . != ../../computer[1]/strategy and not($unlike)">that weighs more than lines, or another way than the first</xsl:if>
   </xsl:template>
   <xsl:template match="computers/computer/lookahead[//map/group/moves][depth] | computers/computer/manner[//map/group/moves][not(*[not(self::slip or self::pause or self::pace or self::beat)])]" mode="knows" priority="2" />
 
@@ -90,9 +90,9 @@
         <xsl:text>&#9;&#9;&#9;return total</xsl:text>
       </xsl:if>
       <xsl:if test="not($unlike)">return </xsl:if>
-      <xsl:for-each select="$weights[not($unlike)]">
+      <xsl:for-each select="$weights[not($unlike)][not(self::ways)]">
         <xsl:if test="position() &gt; 1"> + </xsl:if>
-        <xsl:if test="number(.) != 1"><xsl:apply-templates select="." mode="value" /> * </xsl:if>
+        <xsl:if test="number(.) != 1 and not(self::chain)"><xsl:apply-templates select="." mode="value" /> * </xsl:if>
         <xsl:value-of select="concat(name(), 'Of(board, side)')" />
       </xsl:for-each>
       <xsl:text>;
@@ -134,7 +134,7 @@
       </xsl:choose>
       <xsl:text>				Board after = board;
 				after.put(side, cell);
-				const float good = </xsl:text><xsl:if test="$board-lines">after.hasLine(side) ? won + static_cast&lt;float&gt;(ahead) : </xsl:if><xsl:text>-value(after, 3 - side, ahead - 1, -atMost, -atLeast);
+				const float good = </xsl:text><xsl:if test="$board-lines or $board-chains">after.has<xsl:if test="$board-lines">Line</xsl:if><xsl:if test="not($board-lines)">Chain</xsl:if>(side) ? won + static_cast&lt;float&gt;(ahead) : </xsl:if><xsl:text>-value(after, 3 - side, ahead - 1, -atMost, -atLeast);
 				atLeast = std::max(atLeast, good);
 				if (atLeast &gt;= atMost) { break; }
 			}
@@ -154,7 +154,7 @@
 			after.put(side, cell);
 </xsl:text>
       <xsl:if test="$slipping">&#9;&#9;&#9;const float atLeast = skill.slips &gt; 0 ? -2 * won : best - 0.5f; // worse than that is not worth knowing&#10;</xsl:if>
-      <xsl:text>			const float good = </xsl:text><xsl:if test="$board-lines">after.hasLine(side) ? won + static_cast&lt;float&gt;(skill.ahead) : </xsl:if><xsl:text>-value(after, 3 - side, skill.ahead - 1, -2 * won, </xsl:text>
+      <xsl:text>			const float good = </xsl:text><xsl:if test="$board-lines or $board-chains">after.has<xsl:if test="$board-lines">Line</xsl:if><xsl:if test="not($board-lines)">Chain</xsl:if>(side) ? won + static_cast&lt;float&gt;(skill.ahead) : </xsl:if><xsl:text>-value(after, 3 - side, skill.ahead - 1, -2 * won, </xsl:text>
       <xsl:choose><xsl:when test="$slipping">-atLeast</xsl:when><xsl:otherwise>0.5f - best</xsl:otherwise></xsl:choose><xsl:text>);
 			if (good &gt; best)
 			{

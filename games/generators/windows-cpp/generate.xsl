@@ -112,6 +112,7 @@
   <xsl:include href="words/hexagons.xsl" />
   <xsl:include href="words/moves.xsl" />
   <xsl:include href="words/supply.xsl" />
+  <xsl:include href="words/connects.xsl" />
   <xsl:include href="words/onto.xsl" />
   <xsl:include href="words/think.xsl" />
   <xsl:include href="words/text.xsl" />

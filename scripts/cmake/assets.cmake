@@ -315,6 +315,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/color.xsl"
 	"games/generators/windows-cpp/words/computer.xsl"
 	"games/generators/windows-cpp/words/condition.xsl"
+	"games/generators/windows-cpp/words/connects.xsl"
 	"games/generators/windows-cpp/words/copies.xsl"
 	"games/generators/windows-cpp/words/deflect.xsl"
 	"games/generators/windows-cpp/words/demo.xsl"
