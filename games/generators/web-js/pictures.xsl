@@ -36,7 +36,7 @@
 
   <!-- An animation: so many seconds a picture, round and round. -->
   <xsl:template match="pictures/animation | animation/@name | sprite/animation | animation/@from | animation/width | animation/height" mode="knows" />
-  <xsl:template match="animation/seconds[number(.) &gt; 0] | animation/frame[bitmap][not(@* | *[not(self::bitmap or self::seconds or self::hitbox)])] | frame/seconds[number(.) &gt; 0]" mode="knows" />
+  <xsl:template match="animation/seconds[number(.) &gt; 0 or not(* or @update) and normalize-space(.) = /game/variables/variable/@name] | animation/frame[bitmap][not(@* | *[not(self::bitmap or self::seconds or self::hitbox)])] | frame/seconds[number(.) &gt; 0]" mode="knows" />
   <xsl:variable name="animations" select="//objects//sprite/animation" />
   <!-- One shown once ends with its last picture, and then does something. -->
   <xsl:template match="sprite/animation/once | sprite/animation/then" mode="knows" />
@@ -73,7 +73,7 @@
         </xsl:for-each>
         <xsl:text>]</xsl:text>
       </xsl:when>
-      <xsl:otherwise><xsl:value-of select="concat('  seconds: ', number(seconds))" /></xsl:otherwise>
+      <xsl:otherwise><xsl:text>  seconds: </xsl:text><xsl:apply-templates select="seconds" mode="value" /></xsl:otherwise>
     </xsl:choose>
     <xsl:text>,&#10;</xsl:text>
     <xsl:if test="once"><xsl:value-of select="concat($indent, '  once: true,&#10;')" /></xsl:if>
@@ -93,7 +93,7 @@
     </xsl:if>
     <xsl:value-of select="concat($indent, '}')" />
   </xsl:template>
-  <xsl:variable name="flips" select="boolean(//bitmap/flip)" />
+  <xsl:variable name="flips" select="boolean(//bitmap[not(@drawing)]/flip)" />
 
   <xsl:key name="picture" match="pictures/bitmap" use="@name" />
   <xsl:key name="shown" match="sprite/bitmap | frame/bitmap" use="@from" />
@@ -303,6 +303,7 @@ function picturesShown({ seconds</xsl:text><xsl:if test="$uneven">, times</xsl:i
         </xsl:if>
       </xsl:if>
       <xsl:call-template name="picture-rows" />
+      <xsl:call-template name="part-painting" />
       <xsl:if test="$lined"><xsl:call-template name="lines-drawn" /></xsl:if>
     </xsl:if>
     <xsl:if test="$cornered">
@@ -329,6 +330,7 @@ function paint</xsl:text><xsl:if test="$in-rows">Polygons</xsl:if><xsl:text>({ w
 function paint(picture) {
 </xsl:text>
       <xsl:if test="$cornered"><xsl:text>  if (picture.polygons) return paintPolygons(picture);&#10;</xsl:text></xsl:if>
+      <xsl:if test="$drawings"><xsl:text>  if (picture.drawing) return paintPart(picture);&#10;</xsl:text></xsl:if>
       <xsl:call-template name="read-rows"><xsl:with-param name="also" select="', colors'" /></xsl:call-template>
       <xsl:text>  const painted = document.createElement('canvas');
   painted.width = rows[0].length * scale;

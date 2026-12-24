@@ -896,6 +896,7 @@ function runsOf(picture</xsl:text><xsl:if test="$inked">, solid</xsl:if><xsl:tex
       <xsl:otherwise><xsl:text>  return linedRuns(picture.lines);&#10;}&#10;</xsl:text></xsl:otherwise>
     </xsl:choose></xsl:if>
     <xsl:if test="$squared or not($drawn-lines)">
+    <xsl:if test="$drawings"><xsl:text>  if (picture.drawing) return runsOf({ scale: 1, rows: paintedRows(picture) });&#10;</xsl:text></xsl:if>
     <xsl:call-template name="read-rows" />
     <xsl:if test="$inked"><xsl:text>  const inked = solid ? new RegExp(`[${solid}]+`, 'g') : /[^.]+/g;&#10;</xsl:text></xsl:if>
     <xsl:text>  return rows.flatMap((row, down) => Array.from(row.matchAll(</xsl:text><xsl:if test="$inked">inked</xsl:if><xsl:if test="not($inked)">/[^.]+/g</xsl:if><xsl:text>), run => ({

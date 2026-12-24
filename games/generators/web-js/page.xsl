@@ -32,7 +32,9 @@
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
-&lt;canvas&gt;&lt;/canvas&gt;
+&lt;canvas&gt;&lt;/canvas&gt;</xsl:text>
+    <xsl:call-template name="drawing-files" />
+    <xsl:text>
 &lt;script&gt;
 'use strict';
 
@@ -191,6 +193,11 @@ function play(now) {
 </xsl:text>
     <xsl:call-template name="starting" />
     <xsl:choose>
+      <xsl:when test="$drawings">
+        <xsl:text>Promise.allSettled([</xsl:text>
+        <xsl:choose><xsl:when test="$fonts[2]">...[...document.fonts].map(font => font.load()), </xsl:when><xsl:when test="$texts">document.fonts.load('48px Letters'), </xsl:when></xsl:choose>
+        <xsl:text>...Object.values(drawings).map(drawing => drawing.decode())]).finally(() => requestAnimationFrame(play));</xsl:text>
+      </xsl:when>
       <xsl:when test="$fonts[2]">Promise.allSettled([...document.fonts].map(font => font.load())).finally(() => requestAnimationFrame(play));</xsl:when>
       <xsl:when test="$texts">document.fonts.load('48px Letters').finally(() => requestAnimationFrame(play));</xsl:when>
       <xsl:otherwise>requestAnimationFrame(play);</xsl:otherwise>
@@ -199,6 +206,7 @@ function play(now) {
 &lt;/script&gt;</xsl:text>
     <xsl:call-template name="font" />
     <xsl:call-template name="image-files" />
+    <xsl:call-template name="recordings" />
     <xsl:if test="not($texts)"><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:text>&lt;/body&gt;
 &lt;/html&gt;

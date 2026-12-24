@@ -84,6 +84,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "nightwings", "Night Wings", "if (spawn(makeMothling(), moth)) {" },
 		{ "pinball", "Pinball", "swing(leftflipper, down.flip, 30, -60, 0.1, seconds);" },
 		{ "prismfall", "Prism Fall", "if (turnBack(shards, side)) for (const each of shards) each.y += 12;" },
+		{ "prismfall2", "Prism Fall 2", "// A part of a drawing painted once, as big as it is shown: from then on it is drawn whole." },
 		{ "puttpark", "Putt Park", "bounceOff(ball, other, side, 0.8);" },
 		{ "ravine", "Ravine", "sway: { from: 0, degrees: 35, seconds: 2.4 }" },
 		{ "robothalls", "Robot Halls", "if (canSee(robot, nearest(robot, [thePlayer]), [...posts, ...acrosses, ...downs, ...doors])) {" },
@@ -128,12 +129,16 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		CHECK(end - font > 100000);
 		page.erase(font, end - font);
 	}
+	// so are its recordings and its pictures
+	for (std::size_t file = 0; (file = page.find("base64,", file)) != std::string::npos; ++file) { page.erase(file, page.find('"', file) - file); }
 	CHECK(page.find("<title>" + title + "</title>") != std::string::npos);
 	CHECK(page.find(line) != std::string::npos);
 	for (const std::string word : { "xge", "XGE", "XML", "xml", "engine", "Engine", "NaN" })
 	{
 		// a tank and a ship have a sound of that name, and the help of two games tells of one
 		if ((game == "tankduel" || game == "sunwell" || game == "touchdown" || game == "voiddrift") && word == "engine") { continue; }
+		// an SVG drawing says that it is one
+		if (game == "prismfall2" && word == "xml") { continue; }
 		INFO(word);
 		CHECK(page.find(word) == std::string::npos);
 	}

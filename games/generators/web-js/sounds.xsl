@@ -10,7 +10,9 @@
      it is silenced or the game starts over, or as a state's <music> while that
      state is the one played. -->
 <xsl:stylesheet version="1.0"
-    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:files="urn:xge:files"
+    exclude-result-prefixes="files">
 
   <xsl:template match="game/sounds | sounds/sound | sound/@name | sound/@wave | sound/volume | sound/note | note/@pitch | note/@to | note/@wave | sound/rest
       | sound/pan | pan/follow | sound/loop | sound/part | part/@wave | part/note | part/rest
@@ -22,6 +24,35 @@
   <xsl:template match="collision/silence | action/silence | input/silence | condition/silence | timer/silence | then/silence | silence/@sound | otherwise/silence" mode="knows" />
   <xsl:template match="state/music | music/@sound" mode="knows" />
   <xsl:template match="state[1]/music[not(@sound = //sounds/sound[loop]/@name)]" mode="knows" priority="2">of the first state, played once</xsl:template>
+
+  <!-- a recording: a file of its own in the page, played as it is -->
+  <xsl:template match="sound/path" mode="knows">
+    <xsl:if test="../loop or ../pan or ../@name = //silence/@sound or ../@name = //music/@sound">of a sound that goes round, is panned or is silenced</xsl:if>
+  </xsl:template>
+  <xsl:variable name="recordings" select="/game/sounds/sound[path]" />
+  <xsl:template match="sound/path" mode="file-name">
+    <xsl:param name="path" select="normalize-space(.)" />
+    <xsl:choose>
+      <xsl:when test="contains($path, '/')"><xsl:apply-templates select="." mode="file-name"><xsl:with-param name="path" select="substring-after($path, '/')" /></xsl:apply-templates></xsl:when>
+      <xsl:otherwise><xsl:value-of select="$path" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="recordings">
+    <xsl:if test="$recordings">
+      <xsl:text>
+&lt;!-- The recordings. --&gt;
+</xsl:text>
+      <xsl:for-each select="$recordings/path[not(normalize-space(.) = preceding::path)]">
+        <xsl:variable name="name"><xsl:apply-templates select="." mode="file-name" /></xsl:variable>
+        <xsl:value-of select="concat('&lt;audio id=&quot;', $name, '&quot; src=&quot;data:audio/')" />
+        <xsl:choose>
+          <xsl:when test="substring-after($name, '.') = 'mp3'">mpeg</xsl:when>
+          <xsl:otherwise><xsl:value-of select="substring-after($name, '.')" /></xsl:otherwise>
+        </xsl:choose>
+        <xsl:value-of select="concat(';base64,', files:base64(normalize-space(.)), '&quot;&gt;&lt;/audio&gt;&#10;')" />
+      </xsl:for-each>
+    </xsl:if>
+  </xsl:template>
 
   <xsl:variable name="sounds" select="/game/sounds/sound" />
   <xsl:variable name="hisses" select="boolean($sounds//@wave[. = 'noise'])" />
@@ -68,6 +99,8 @@
 // The sounds: the notes of each, how high (in hertz), what they slide to and
 // how many seconds long</xsl:text>
       <xsl:if test="$sounds/part">; some have parts that play at once</xsl:if>
+      <xsl:if test="$recordings">.
+// Some are recordings</xsl:if>
       <xsl:text>.
 const sounds = {
 </xsl:text>
@@ -83,6 +116,7 @@ const sounds = {
             <xsl:for-each select="part"><xsl:text>    {</xsl:text><xsl:apply-templates select="." mode="notes" /><xsl:text> },&#10;</xsl:text></xsl:for-each>
             <xsl:text>  ]</xsl:text>
           </xsl:when>
+          <xsl:when test="path"> recording: '<xsl:apply-templates select="path" mode="file-name" />'</xsl:when>
           <xsl:otherwise><xsl:apply-templates select="." mode="notes" /></xsl:otherwise>
         </xsl:choose>
         <xsl:text> },&#10;</xsl:text>
@@ -120,6 +154,14 @@ function playSound(name</xsl:text><xsl:if test="$sounds/pan/follow">, thing</xsl
   sound.began = speakers.currentTime;
 </xsl:text></xsl:if>
       <xsl:if test="$sounds/pan/follow"><xsl:text>  if (sound.follows) sound.thing = thing;&#10;</xsl:text></xsl:if>
+      <xsl:if test="$recordings"><xsl:text>  if (sound.recording) {
+    const recording = document.getElementById(sound.recording);
+    recording.volume = sound.volume</xsl:text><xsl:if test="$recordings[not(volume)]"> ?? 0.3</xsl:if><xsl:text>;
+    recording.currentTime = 0;
+    recording.play();
+    return;
+  }
+</xsl:text></xsl:if>
       <xsl:text>  stopNotes(sound);
   playNotes(sound, speakers.currentTime);
 }
