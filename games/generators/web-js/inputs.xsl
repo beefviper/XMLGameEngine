@@ -549,7 +549,7 @@ function keyChanged(key, down) {
     </xsl:if>
     <xsl:text>}
 </xsl:text>
-    <xsl:variable name="person" select="$seated or $demo" />
+    <xsl:variable name="person" select="$seated or $in-turn or $demo" />
     <xsl:variable name="change">
       <xsl:choose>
         <xsl:when test="$person">personKey</xsl:when>
@@ -559,6 +559,7 @@ function keyChanged(key, down) {
     <xsl:if test="$person">
       <xsl:text>&#10;// A person's key.</xsl:text>
       <xsl:if test="$seated"> One of a seat nobody has does nothing.</xsl:if>
+      <xsl:if test="$in-turn"> Those of a turn that is the computer's do nothing.</xsl:if>
       <xsl:if test="$demo"> Any key ends the demo.</xsl:if>
       <xsl:text>&#10;function personKey(key, down) {&#10;</xsl:text>
       <xsl:if test="$demo"><xsl:text>  if (demoPlaying) {
@@ -567,6 +568,11 @@ function keyChanged(key, down) {
   }
 </xsl:text></xsl:if>
       <xsl:choose>
+        <xsl:when test="$in-turn">
+          <xsl:text>  if (down &amp;&amp; </xsl:text>
+          <xsl:if test="$states[not(inputs/seat)]/inputs/input[@button = //seat/input/@button or @button = //seat/input/button or button = //seat/input/@button or button = //seat/input/button]"><xsl:text>current() === </xsl:text><xsl:apply-templates select="$states[inputs/seat]" mode="called" /><xsl:text> &amp;&amp; </xsl:text></xsl:if>
+          <xsl:value-of select="concat('turnKeys.includes(key) &amp;&amp; ', $players, '.indexOf(onTurn()) &gt;= people) return;&#10;')" />
+        </xsl:when>
         <xsl:when test="$computers"><xsl:text>  if (seats[key] &gt; people &amp;&amp; (down || holding.has(key))) return;&#10;</xsl:text></xsl:when>
         <xsl:when test="$seated"><xsl:text>  if (seats[key] &gt; people &amp;&amp; down) return;&#10;</xsl:text></xsl:when>
       </xsl:choose>

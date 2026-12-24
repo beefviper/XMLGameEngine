@@ -87,6 +87,14 @@
     <computer name="ducker" from="taker">
       <strategy><tricks>-1</tricks></strategy>
     </computer>
+    <!-- your bid and the next hand, with no one in your seat: after a moment to read -->
+    <computer name="watcher">
+      <rules>
+        <condition object="table" sprite="bid"><hold button="space" /></condition>
+        <condition object="table" sprite="done"><hold button="space" /></condition>
+      </rules>
+      <manner><pause>2</pause><pace>1</pace><beat>1</beat></manner>
+    </computer>
   </computers>
   <states>
     <inputs>
@@ -550,10 +558,7 @@
         <condition object="table" sprite="dealing"><become object="message" sprite="dealing" /></condition>
       </conditions>
       <!-- with no one in the first seat (0 on the title, to watch): your bid as your cards say, and the next hand dealt -->
-      <computer seat="1">
-        <condition object="table" sprite="bid"><hold button="space" /></condition>
-        <condition object="table" sprite="done"><hold button="space" /></condition>
-      </computer>
+      <computer seat="1"><think computer="watcher" /></computer>
     </state>
     <state name="paused">
       <objects>

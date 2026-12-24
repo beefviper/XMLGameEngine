@@ -17,13 +17,13 @@
 
   <xsl:template match="game/patterns" mode="knows">
     <xsl:choose>
-      <xsl:when test="count(. | $melds) != count($melds)">that no pile melds by</xsl:when>
-      <xsl:when test=".//run[@variable = 'worth'] and $packs//variables/variable/@name = 'high'">of a run in which one counts high</xsl:when>
+      <xsl:when test="count(. | $melds | $ranking) != count($melds | $ranking)">that no pile goes by</xsl:when>
+      <xsl:when test=".//run[@variable = 'worth'] and count(. | $melds) = count($melds) and $packs//variables/variable/@name = 'high'">of a run in which one counts high</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="patterns/@name | patterns/pattern | pattern/@name | pattern/alike | pattern/run[not(preceding-sibling::run)]" mode="knows" />
   <xsl:template match="pattern/alike/@variable | pattern/run/@variable" mode="knows">
-    <xsl:if test="not(. = $seen-packs//variables/variable/@name or . = $seen-packs/*/@name)">that they do not have</xsl:if>
+    <xsl:if test="not(. = $seen-packs//variables/variable/@name or . = 'worth' or . = $seen-packs/*/@name)">that they do not have</xsl:if>
   </xsl:template>
   <xsl:template match="holds/score[melds]" mode="knows">
     <xsl:choose>

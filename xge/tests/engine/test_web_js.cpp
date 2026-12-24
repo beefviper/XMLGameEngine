@@ -82,6 +82,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "hearts", "Hearts", "opens: card => card.suit === 3 && card.rank === 2," },
 		{ "hedgehop", "Hedgehop", "if (hop(hedgehog, 0, -cell)) playSound('hop');" },
 		{ "hivebreaker", "Hive Breaker", "seek(guard, nearest(guard, [wasp]), 120 * seconds);" },
+		{ "holdem", "Texas Hold'em", "  { inRow: true, ofSuit: true }, // straightflush" },
 		{ "homefold", "Homefold", "for (const other of lambs) {" },
 		{ "junkstorm", "Junk Storm", "get level() { return secondsLeft(this.timers[0]); }," },
 		{ "klondike", "Klondike", "function sendFitting(from, onto) {" },

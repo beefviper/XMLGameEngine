@@ -391,7 +391,7 @@ function followPile(hand) {
       <xsl:text>  hand.at = Math.min(hand.at, on.has.length - 1);
 </xsl:text>
       <xsl:if test="$holders/holds/lift">  // the card pointed at lifted, so that all of it shows
-  if (on.lift &amp;&amp; isUp(on.has[hand.at])) on.has[hand.at].y = on.y - on.lift;
+  if (on.lift &amp;&amp; isUp(on.has[hand.at])) on.has[hand.at].y = on.y - on.lift<xsl:if test="$selecting/lift"> - (on.has[hand.at].selected ? on.selecting.lift : 0)</xsl:if>;
 </xsl:if><xsl:text>  const { x, y, width, height } = on.has[hand.at] ?? on;
   hand.x = x + (width - hand.width) / 2;
   hand.y = y + (height - hand.height) / 2;

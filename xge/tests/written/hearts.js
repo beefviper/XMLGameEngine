@@ -151,8 +151,15 @@ page.frame(1 / 60);
 assert.ok(page.at('current() === states.over'));
 assert.strictEqual(page.at('winner').look, 'west');
 press('Space');
+assert.deepStrictEqual(players.map(({ score, got }) => score + got), [0, 0, 0, 0]);
 
-// With nobody playing the computer deals the next hand too.
+// With nobody playing the computer deals the next hand too, once the score has been
+// there to read.
 press('Digit0');
-frames(80);
-assert.ok(table.way > 2 || table.way === 2 && you.score + west.score + north.score + east.score >= 26);
+const until = (seconds, done) => { for (let i = 0; i < seconds * 60 && !done(); ++i) page.frame(1 / 60); };
+until(120, () => table.look === 'done');
+assert.strictEqual(table.look, 'done');
+frames(1.5);
+assert.strictEqual(table.look, 'done');
+until(2, () => table.look === 'passing');
+assert.deepStrictEqual([table.look, table.way], ['passing', 2]);

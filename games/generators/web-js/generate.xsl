@@ -67,6 +67,7 @@
   <xsl:include href="tethers.xsl" />
   <xsl:include href="tricks.xsl" />
   <xsl:include href="patterns.xsl" />
+  <xsl:include href="scoring.xsl" />
   <xsl:include href="text.xsl" />
   <xsl:include href="timers.xsl" />
   <xsl:include href="walking.xsl" />

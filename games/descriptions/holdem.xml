@@ -129,7 +129,7 @@
           </condition>
         </condition>
       </rules>
-      <manner><pause>0.9</pause><beat>0.9</beat></manner>
+      <manner><pause>0.9</pause><pace>0.9</pace><beat>0.9</beat></manner>
     </computer>
     <!-- yours the same way, when no one has your seat (0 on the title, to watch); and it deals the next hand -->
     <computer name="yourplayer">
@@ -170,7 +170,7 @@
           </condition>
         </condition>
       </rules>
-      <manner><pause>0.9</pause><beat>0.9</beat></manner>
+      <manner><pause>0.9</pause><pace>0.9</pace><beat>0.9</beat></manner>
     </computer>
   </computers>
   <states>

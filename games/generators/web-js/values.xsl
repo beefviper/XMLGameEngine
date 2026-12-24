@@ -51,17 +51,21 @@
         </xsl:choose>
         <xsl:call-template name="field-of"><xsl:with-param name="name" select="substring-after($field, '.')" /></xsl:call-template>
       </xsl:when>
-      <xsl:when test="$owner/holds and ($field = 'held' or $field = 'cards' or $field = 'hidden' or $field = 'calling' or $field = 'called' or $field = 'selected' or ($field = 'winner' or $field = 'opener') and $owner/holds/trick or ($field = 'deadwood' or $field = 'laidoff') and $owner/holds/score/melds or $field = 'tricks' and $tricks and $owner[@name = $owning/owns/@object] or $field = $owner/holds/counts/@variable or starts-with($field, 'top.'))">
+      <xsl:when test="$owner/holds and ($field = 'held' or $field = 'cards' or $field = 'hidden' or $field = 'calling' or $field = 'called' or $field = 'selected' or ($field = 'winner' or $field = 'opener') and $owner/holds/trick or ($field = 'deadwood' or $field = 'laidoff') and $owner/holds/score/melds or ($field = 'pattern' or $field = 'strength' or $field = 'odds') and $owner/holds/score[not(melds)] or $field = 'tricks' and $tricks and $owner[@name = $owning/owns/@object] or $field = $owner/holds/counts/@variable or starts-with($field, 'top.'))">
         <xsl:variable name="it"><xsl:apply-templates select="$owner" mode="called" /></xsl:variable>
         <xsl:call-template name="held-number"><xsl:with-param name="it" select="$it" /><xsl:with-param name="name" select="$field" /></xsl:call-template>
       </xsl:when>
       <xsl:when test="$field = 'speed' and $owner and not($owner[ancestor-or-self::*[count(. | $numbered-speed) = count($numbered-speed)]])">speedOf(<xsl:apply-templates select="$owner" mode="called" />)</xsl:when>
-      <xsl:when test="/game/variables/variable[@name = $text]"><xsl:apply-templates select="/game/variables/variable[@name = $text]" mode="called" /></xsl:when>
+      <xsl:when test="/game/variables/variable[@name = $text]"><xsl:apply-templates select="/game/variables/variable[@name = $text]" mode="called" /><xsl:if test="/game/variables/variable[@name = $text]/@update = 'live'">()</xsl:if></xsl:when>
       <!-- a scene's own number -->
       <xsl:when test="$scenes/variables/variable[@name = $text]"><xsl:value-of select="concat($scene-one, '.')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="$text" /></xsl:call-template></xsl:when>
       <xsl:when test="$own and $made">
         <xsl:apply-templates select="$owner" mode="called" />
         <xsl:call-template name="field-of"><xsl:with-param name="name" select="$field" /></xsl:call-template>
+      </xsl:when>
+      <!-- playing.table.owed, by the state it is in -->
+      <xsl:when test="$states[@name = substring-before($text, '.')]/objects/*[starts-with($field, concat(@name, '.'))]">
+        <xsl:call-template name="live"><xsl:with-param name="text" select="$field" /></xsl:call-template>
       </xsl:when>
       <xsl:otherwise>
         <xsl:message terminate="yes">web-js cannot write the name <xsl:value-of select="$text" /> in &lt;<xsl:value-of select="name()" />&gt; of <xsl:value-of select="$source" /> yet</xsl:message>

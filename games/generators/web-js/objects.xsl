@@ -171,6 +171,8 @@
   <xsl:key name="changed" match="set[@group]" use="@group" />
   <!-- and by what touches it -->
   <xsl:key name="changed-by-touch" match="inc[@who = 'other'] | dec[@who = 'other'] | set[@who = 'other']" use="ancestor::collision/@object | ancestor::collision/@class" />
+  <!-- or of those a condition is about: <condition class="player" ...><inc who="self" variable="score"> -->
+  <xsl:key name="changed-by-touch" match="condition//inc[@who = 'self' or @who = 'others'] | condition//dec[@who = 'self' or @who = 'others'] | condition//set[@who = 'self' or @who = 'others']" use="ancestor::condition/@object | ancestor::condition/@class" />
   <xsl:key name="changed" match="copy | match" use="substring-before(@into, '.')" />
   <xsl:variable name="changed-things" select="$objects[key('changed', @name) or ancestor::group[key('changed', @name)]]" />
 
@@ -259,7 +261,7 @@
       </xsl:for-each>
     </xsl:for-each>
     <xsl:apply-templates select="$maps" mode="record" />
-    <xsl:call-template name="patterns" />
+    <xsl:call-template name="patterns" /><xsl:call-template name="ranks" />
     <xsl:call-template name="piles" />
     <xsl:if test="not($staged)">
       <xsl:if test="$maps"><xsl:text>&#10;</xsl:text></xsl:if>

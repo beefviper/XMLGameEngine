@@ -14,7 +14,7 @@
   <xsl:template match="window/framerate" mode="knows"><xsl:if test="number(.) &lt; 60">below 60</xsl:if></xsl:template>
   <!-- so many pixels of the screen to one of the game -->
   <xsl:template match="window/scale" mode="knows"><xsl:if test="string(number(.) * number(../width)) = 'NaN'">worked out</xsl:if></xsl:template>
-  <xsl:template match="game/variables | game/variables/variable | variable/@name" mode="knows" />
+  <xsl:template match="game/variables | game/variables/variable | variable/@name | game/variables/variable/@update[. = 'live']" mode="knows" />
 
   <xsl:template match="game" mode="page">
     <xsl:variable name="title">
@@ -45,7 +45,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
       <xsl:text>&#10;// The game's numbers.&#10;</xsl:text>
       <xsl:for-each select="variables/variable">
         <xsl:text>const </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text> = </xsl:text>
-        <xsl:apply-templates select="." mode="value" />
+        <xsl:if test="@update = 'live'">() =&gt; </xsl:if><xsl:apply-templates select="." mode="value" />
         <xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
     </xsl:if>
@@ -104,7 +104,7 @@ function </xsl:text>
     </xsl:choose>
     <xsl:text>(seconds) {
 </xsl:text>
-    <xsl:if test="$computers"><xsl:text>  computerPlays();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$computers"><xsl:value-of select="concat('  computerPlays(', substring('seconds', 1, 7 * boolean($paced)), ');&#10;')" /></xsl:if>
     <xsl:if test="$thinking"><xsl:value-of select="concat('  ', $computer-steps, '(seconds);&#10;')" /></xsl:if>
     <xsl:if test="$while-down"><xsl:text>  current().whileDown?.(</xsl:text><xsl:if test="$adding or $while-down[inc or dec]">seconds</xsl:if><xsl:text>);&#10;</xsl:text></xsl:if>
     <xsl:if test="$gathered"><xsl:text>  gather();&#10;</xsl:text></xsl:if>

@@ -68,6 +68,7 @@
       <xsl:apply-templates select="." mode="trick-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
       <xsl:apply-templates select="." mode="selecting-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
       <xsl:apply-templates select="." mode="meld-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+      <xsl:apply-templates select="." mode="score-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
       <xsl:apply-templates select="." mode="picked-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     </xsl:for-each>
   </xsl:template>
@@ -85,7 +86,7 @@
     <xsl:if test="$selecting"><xsl:value-of select="concat($indent, 'selected: false,&#10;')" /></xsl:if>
     <xsl:if test="$tricks"><xsl:value-of select="concat($indent, 'by: undefined,&#10;')" /></xsl:if>
     <xsl:variable name="own" select="variables/variable | */variables/variable" />
-    <xsl:if test="not($own/@name = 'worth') and ((//counts | //accepts//condition)/@variable = 'worth' or $holders/@name = //@object[../@variable = 'top.worth'])"><xsl:value-of select="concat($indent, 'worth: column + 1,&#10;')" /></xsl:if>
+    <xsl:if test="not($own/@name = 'worth') and ((//counts | //accepts//condition)/@variable = 'worth' or $scoring or $holders/@name = //@object[../@variable = 'top.worth'])"><xsl:value-of select="concat($indent, 'worth: column + 1,&#10;')" /></xsl:if>
     <xsl:for-each select="$own[not(@name = (../../preceding-sibling::*/variables | ../../../variables[current()/../parent::*[not(self::group)]])/variable/@name)]">
       <xsl:variable name="name" select="@name" />
       <xsl:value-of select="$indent" /><xsl:call-template name="camel"><xsl:with-param name="name" select="$name" /></xsl:call-template><xsl:text>: </xsl:text>
@@ -146,6 +147,7 @@
       </xsl:when>
       <xsl:when test="$name = 'held' or $name = 'cards'"><xsl:value-of select="concat($it, '.has.length')" /></xsl:when>
       <xsl:when test="$name = 'selected'"><xsl:value-of select="concat('selected(', $it, ').length')" /></xsl:when>
+      <xsl:when test="$scoring and contains(' pattern strength odds ', concat(' ', $name, ' '))"><xsl:call-template name="score-number"><xsl:with-param name="it" select="$it" /><xsl:with-param name="name" select="$name" /></xsl:call-template></xsl:when>
       <xsl:when test="$name = 'deadwood'"><xsl:value-of select="concat($it, '.deadwood')" /></xsl:when>
       <xsl:when test="$name = 'laidoff'">
         <xsl:value-of select="concat('laidOff(', $it, ', ')" />
@@ -255,6 +257,7 @@ function lay(cards, into, look = into.shows) {
 </xsl:text></xsl:if>
     <xsl:if test="$holders/holds/order"><xsl:text>  if (into.order) into.has.sort(into.order);&#10;</xsl:text></xsl:if>
     <xsl:if test="$melding"><xsl:text>  if (into.counts) sortMelds(into);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$scoring and $odds-read"><xsl:text>  for (const pile of [</xsl:text><xsl:call-template name="listed"><xsl:with-param name="things" select="$scoring" /></xsl:call-template><xsl:text>]) pile.odds = undefined;&#10;</xsl:text></xsl:if>
     <xsl:if test="$wild"><xsl:text>  if (into.wild) into.called = 0;&#10;</xsl:text></xsl:if>
     <xsl:text>  layOut(into);
 }
@@ -332,6 +335,7 @@ function shuffle(holder) {
     <xsl:call-template name="selecting-functions" />
     <xsl:call-template name="trick-functions" />
     <xsl:call-template name="meld-functions" />
+    <xsl:call-template name="score-functions" />
     <xsl:for-each select="$holders/holds/counts[not(@variable = ../../preceding::holds/counts/@variable)]">
       <xsl:variable name="most" select="$holders/holds/counts[@variable = current()/@variable]/atmost" />
       <xsl:variable name="number"><xsl:call-template name="camel"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:variable>

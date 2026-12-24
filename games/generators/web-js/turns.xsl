@@ -51,7 +51,7 @@
     <xsl:variable name="thing" select="$objects[@name = substring-before(current(), '.')]" />
     <xsl:if test="not(. &gt;= 0 and . &lt;= count($turn-takers/member) or . = concat($tricks/@name, '.winner') or . = concat($tricks/@name, '.opener') or $thing/variables/variable/@name = substring-after(., '.'))">as this one is</xsl:if>
   </xsl:template>
-  <xsl:variable name="nobody" select="//pass[@member]/@member[not(. &gt; 0)]" />
+  <xsl:variable name="nobody" select="//pass/@member[. = 0]" />
   <xsl:template match="pass[@object][not(@member)]" mode="asked" priority="2">pass(onTurn())</xsl:template>
   <xsl:template match="pass[@member]" mode="do" priority="3">
     <xsl:text>giveTurn(</xsl:text>
