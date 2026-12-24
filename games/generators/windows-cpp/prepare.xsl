@@ -185,8 +185,8 @@
   <!-- a letter only a shape has is none of the map's -->
   <xsl:template match="objects/map[not(row)][group/shape or group/group/shape]//*[self::group or self::object]/@char" mode="apart" priority="3" />
   <!-- the marks <marks> puts down are a group of the map they are in -->
-  <xsl:template match="objects/map/object[not(@char)][@name = //marks/*/@object]" mode="apart" priority="3">
-    <group marks="yes"><xsl:apply-templates select="@* | node()" mode="apart" /></group>
+  <xsl:template match="objects/map/object[not(@char and ../row)][@name = //marks/*/@object]" mode="apart" priority="3">
+    <group marks="yes"><xsl:apply-templates select="@*[name() != 'char'] | node()" mode="apart" /></group>
   </xsl:template>
   <!-- what makes another in its own cell says so -->
   <xsl:key name="in-map" match="map/group" use="@name" />

@@ -359,6 +359,7 @@ set(windows_cpp_games
 	games/descriptions/puttpark
 	games/descriptions/quadfall
 	games/descriptions/ravine
+	games/descriptions/reversi
 	games/descriptions/robothalls
 	games/descriptions/rockfall
 	games/descriptions/sapper

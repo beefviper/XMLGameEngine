@@ -26,7 +26,7 @@
   </xsl:template>
   <xsl:template match="computer/condition/think/@object | computer/condition/think/@button" mode="knows" priority="2" />
   <xsl:template match="computers/computer/strategy[//map/group/moves]" mode="knows" priority="2">
-    <xsl:if test="*[not(self::lines)] or . != ../../computer[1]/strategy">that weighs more than lines, or another way than the first</xsl:if>
+    <xsl:if test="*[not(self::lines or self::pieces or self::mobility or self::corners)] or . != ../../computer[1]/strategy">that weighs more than lines, or another way than the first</xsl:if>
   </xsl:template>
   <xsl:template match="computers/computer/lookahead[//map/group/moves][depth] | computers/computer/manner[//map/group/moves][not(*[not(self::slip or self::pause or self::pace or self::beat)])]" mode="knows" priority="2" />
 
@@ -89,14 +89,29 @@
 		// than atMost the other side will not let it have.
 		float value(const Board&amp; board, int side, int ahead, float atLeast, float atMost)
 		{
-			const std::vector&lt;Cell&gt; moves = board.puts(side);
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$putting/moves/flank"><xsl:text>			if (!board.canMove(side))
+			{
+				const float now = worth(board, side);
+				if (board.canMove(3 - side)) { return ahead == 0 ? now : -value(board, 3 - side, ahead - 1, -atMost, -atLeast); } // it passes
+				const float sure = won + static_cast&lt;float&gt;(ahead); // the end, and the sooner a win the better
+				return now &gt; 0 ? sure + now : now &lt; 0 ? now - sure : 0;
+			}
+			if (ahead == 0) { return worth(board, side); }
+			for (const Cell cell : board.puts(side))
+			{
+</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>			const std::vector&lt;Cell&gt; moves = board.puts(side);
 			if (moves.empty()) { return 0; } // the board is full: a draw
 			if (ahead == 0) { return worth(board, side); }
 			for (const Cell cell : moves)
 			{
-				Board after = board;
+</xsl:text></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>				Board after = board;
 				after.put(side, cell);
-				const float good = after.hasLine(side) ? won + static_cast&lt;float&gt;(ahead) : -value(after, 3 - side, ahead - 1, -atMost, -atLeast);
+				const float good = </xsl:text><xsl:if test="$board-lines">after.hasLine(side) ? won + static_cast&lt;float&gt;(ahead) : </xsl:if><xsl:text>-value(after, 3 - side, ahead - 1, -atMost, -atLeast);
 				atLeast = std::max(atLeast, good);
 				if (atLeast &gt;= atMost) { break; }
 			}
@@ -116,7 +131,7 @@
 			after.put(side, cell);
 </xsl:text>
       <xsl:if test="$slipping">&#9;&#9;&#9;const float atLeast = skill.slips &gt; 0 ? -2 * won : best - 0.5f; // worse than that is not worth knowing&#10;</xsl:if>
-      <xsl:text>			const float good = after.hasLine(side) ? won + static_cast&lt;float&gt;(skill.ahead) : -value(after, 3 - side, skill.ahead - 1, -2 * won, </xsl:text>
+      <xsl:text>			const float good = </xsl:text><xsl:if test="$board-lines">after.hasLine(side) ? won + static_cast&lt;float&gt;(skill.ahead) : </xsl:if><xsl:text>-value(after, 3 - side, skill.ahead - 1, -2 * won, </xsl:text>
       <xsl:choose><xsl:when test="$slipping">-atLeast</xsl:when><xsl:otherwise>0.5f - best</xsl:otherwise></xsl:choose><xsl:text>);
 			if (good &gt; best)
 			{
@@ -161,6 +176,39 @@
 				}
 			}
 			return static_cast&lt;float&gt;(side == 1 ? total : -total);
+		}
+</xsl:text>
+  </xsl:template>
+
+  <xsl:template match="strategy/pieces" mode="weighs">
+    <xsl:text>
+		// How many pieces it has more than the other side.
+		float piecesOf(const Board&amp; board, int side)
+		{
+			return static_cast&lt;float&gt;(std::ranges::count(board.sides, side) - std::ranges::count(board.sides, 3 - side));
+		}
+</xsl:text>
+  </xsl:template>
+  <xsl:template match="strategy/mobility" mode="weighs">
+    <xsl:text>
+		// How many moves it has more than the other side.
+		float mobilityOf(const Board&amp; board, int side)
+		{
+			return static_cast&lt;float&gt;(board.puts(side).size()) - static_cast&lt;float&gt;(board.puts(3 - side).size());
+		}
+</xsl:text>
+  </xsl:template>
+  <xsl:template match="strategy/corners" mode="weighs">
+    <xsl:text>
+		// How many corners it holds more than the other side.
+		float cornersOf(const Board&amp; board, int side)
+		{
+			int total = 0;
+			for (const Cell corner : { Cell{ 1, 1 }, Cell{ Board::columns, 1 }, Cell{ 1, Board::rows }, Cell{ Board::columns, Board::rows } })
+			{
+				if (board.at(corner) != 0) { total += board.at(corner) == side ? 1 : -1; }
+			}
+			return static_cast&lt;float&gt;(total);
 		}
 </xsl:text>
   </xsl:template>

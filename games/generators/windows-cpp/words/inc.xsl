@@ -76,5 +76,6 @@
       <xsl:otherwise>1</xsl:otherwise>
     </xsl:choose>
     <xsl:text>;</xsl:text>
+    <xsl:if test="@variable = $board-marks/@variable"> changed = true;</xsl:if>
   </xsl:template>
 </xsl:stylesheet>

@@ -29,6 +29,15 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- none of a side's moves left: !boardNow().canMove(1) -->
+  <xsl:template match="condition[@variable = 'moves'][@total = 'sum'][@class = //group/member/owns/@class]" mode="knows" priority="5">
+    <xsl:if test="*[self::atleast or self::atmost or self::above or self::below or self::unequal] or not(equal = 0)">but whether there are any</xsl:if>
+  </xsl:template>
+  <xsl:template match="condition[@variable = 'moves'][@total = 'sum'][@class = //group/member/owns/@class]" mode="test" priority="5">
+    <xsl:text>!boardNow().canMove(</xsl:text><xsl:call-template name="whose" />)<xsl:text />
+  </xsl:template>
+  <xsl:variable name="asks-moves" select="//condition[@variable = 'moves'][@total = 'sum'] or $putting/moves/flank and $looking-ahead" />
+
   <!-- 1 or 2: whose a class of piece is -->
   <xsl:template name="whose">
     <xsl:param name="class" select="@class" />
@@ -88,11 +97,19 @@
       <xsl:if test="$putting/moves/fall">&#9;&#9;spot = now.landing(spot);&#10;</xsl:if>
       <xsl:text>		if (!now.canPut(seat(), spot)) { return false; }
 </xsl:text>
-      <xsl:if test="$putting/moves/flank">&#9;&#9;for (const Cell turned : now.turned(seat(), spot)) { replace(turned); }&#10;</xsl:if>
       <xsl:for-each select="$putting">
-        <xsl:text>&#9;&#9;</xsl:text><xsl:if test="position() &gt; 1">else </xsl:if>
-        <xsl:if test="position() != last()"><xsl:text>if (seat() == </xsl:text><xsl:call-template name="whose" /><xsl:text>) </xsl:text></xsl:if>
-        <xsl:text>{ putInCell(make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(), ', $map, ', spot); }&#10;')" />
+        <xsl:text>&#9;&#9;</xsl:text><xsl:if test="position() &gt; 1">else<xsl:if test="not(moves/flank)"><xsl:text> </xsl:text></xsl:if></xsl:if>
+        <xsl:if test="position() != last()"><xsl:text>if (seat() == </xsl:text><xsl:call-template name="whose" />)<xsl:if test="not(moves/flank)"><xsl:text> </xsl:text></xsl:if></xsl:if>
+        <xsl:choose>
+          <xsl:when test="moves/flank">
+            <xsl:variable name="others"><xsl:apply-templates select="$putting[@class = current()/moves/flank/@class]" mode="field" /></xsl:variable>
+            <xsl:variable name="make"><xsl:text>putInCell(make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(), ', $map, ', ')" /></xsl:variable>
+            <xsl:text>&#10;&#9;&#9;</xsl:text>
+            <xsl:value-of select="concat('{&#10;&#9;&#9;&#9;', $make, 'spot);&#10;&#9;&#9;&#9;for (const Cell turned : now.turned(')" /><xsl:call-template name="whose" />
+            <xsl:value-of select="concat(', spot))&#10;&#9;&#9;&#9;{&#10;&#9;&#9;&#9;&#9;', $others, '.remove_if([&amp;](const Thing&amp; thing) { return thing.cell == turned; });&#10;&#9;&#9;&#9;&#9;', $make, 'turned);&#10;&#9;&#9;&#9;}&#10;&#9;&#9;}&#10;')" />
+          </xsl:when>
+          <xsl:otherwise><xsl:text>{ putInCell(make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(), ', $map, ', spot); }&#10;')" /></xsl:otherwise>
+        </xsl:choose>
       </xsl:for-each>
       <xsl:if test="$last-marked">&#9;&#9;lastMove = { spot };&#10;</xsl:if>
       <xsl:for-each select="$board-map[checks]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="check-name" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
@@ -133,7 +150,7 @@ namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>
       <xsl:text>
 		bool canPut(int side, Cell cell) const;
 		std::vector&lt;Cell&gt; puts(int side) const; // each cell it can put a piece in
-		void put(int side, Cell cell);
+</xsl:text><xsl:if test="$asks-moves">&#9;&#9;bool canMove(int side) const;&#10;</xsl:if><xsl:text>		void put(int side, Cell cell);
 </xsl:text>
     </xsl:if>
     <xsl:if test="$putting/moves/fall">&#9;&#9;Cell landing(Cell cell) const; // of a piece let fall in that column&#10;</xsl:if>
@@ -234,7 +251,12 @@ namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>
 		return cells;
 	}
 
-	void Board::put(int side, Cell cell)
+</xsl:text><xsl:if test="$asks-moves"><xsl:text>	bool Board::canMove(int side) const
+	{
+		return std::ranges::any_of(allCells, [&amp;](Cell cell) { return canPut(side, cell); });
+	}
+
+</xsl:text></xsl:if><xsl:text>	void Board::put(int side, Cell cell)
 	{
 </xsl:text>
     <xsl:if test="$putting/moves/flank">&#9;&#9;for (const Cell other : turned(side, cell)) { at(other) = side; }&#10;</xsl:if>

@@ -10,7 +10,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="totals" select="//condition[@total = 'count' or @total = 'sum' or remaining and (@sprite or @variable) and not(@who)]" />
+  <xsl:variable name="totals" select="//condition[not(@variable = 'moves' and @class = $players/member/owns/@class)][@total = 'count' or @total = 'sum' or remaining and (@sprite or @variable) and not(@who)]" />
 
   <xsl:template match="condition/@total" mode="knows"><xsl:if test="not(. = 'count' or . = 'sum')"><xsl:value-of select="concat('the ', .)" /></xsl:if></xsl:template>
   <xsl:template match="condition[@total = 'count' or @total = 'sum' or remaining and (@sprite or @variable) and not(@who)]" mode="knows" priority="3">

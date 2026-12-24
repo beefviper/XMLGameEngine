@@ -77,7 +77,14 @@
         </xsl:when>
         <xsl:otherwise><xsl:value-of select="concat('&#9;&#9;onTurn = onTurn == &amp;', $first, ' ? &amp;', $second, ' : &amp;', $first, ';&#10;')" /></xsl:otherwise>
       </xsl:choose>
-      <xsl:if test="turns/@sprite"><xsl:call-template name="player-looks"><xsl:with-param name="who" select="'*onTurn'" /><xsl:with-param name="on" select="true()" /></xsl:call-template></xsl:if>
+      <!-- one given another look before its turn keeps it -->
+      <xsl:variable name="kept" select="//become[@object = current()/member/@name or @object = current()/@name]" />
+      <xsl:if test="turns/@sprite">
+        <xsl:if test="$kept"><xsl:text>&#9;&#9;if (onTurn-&gt;look == </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="turns/@sprite" /></xsl:call-template>)<xsl:text>&#10;&#9;&#9;{&#10;&#9;</xsl:text></xsl:if>
+        <xsl:call-template name="player-looks"><xsl:with-param name="who" select="'*onTurn'" /><xsl:with-param name="on" select="true()" /></xsl:call-template>
+        <xsl:if test="$kept">&#9;&#9;}&#10;</xsl:if>
+      </xsl:if>
+      <xsl:if test="$board-marks[self::put or self::movable]">&#9;&#9;changed = true; // other marks to show&#10;</xsl:if>
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:for-each>
   </xsl:template>

@@ -147,6 +147,7 @@ void nearestFirst(std::vector&lt;Piece*&gt;&amp; pieces, Side side)
         <xsl:for-each select="$count"><xsl:call-template name="about-it"><xsl:with-param name="each" select="string($each)" /><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:for-each>
       </xsl:variable>
       <xsl:choose>
+        <xsl:when test="not($count/* or $leaving) and self::group"><xsl:apply-templates select="." mode="field" />.size()</xsl:when>
         <xsl:when test="not($count/*) and self::group"><xsl:text>countOf(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>, [](const Thing&amp; each) { return !each.gone; })</xsl:text></xsl:when>
         <xsl:when test="not($count/*)">1</xsl:when>
         <xsl:when test="self::group"><xsl:text>countOf(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat(', [', substring(concat('&amp;', $thing), 1, 99 * boolean($count/ancestor::group)), substring('this', 1, 4 * not($count/ancestor::group)), '](const ')" /><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; ', $each, ') { return ', substring(concat('!', $each, '.gone &amp;&amp; '), 1, 99 * (.//despawn or .//merge)), $so, '; })')" /></xsl:when>
