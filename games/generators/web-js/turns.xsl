@@ -106,6 +106,7 @@ function giveTurn(next) {
       <xsl:if test="$thinking"><xsl:text>  untilStep = undefined;&#10;</xsl:text></xsl:if>
       <xsl:text>}
 </xsl:text>
+      <xsl:call-template name="first-turn-function" />
       <xsl:if test="$thinking">
         <xsl:text>
 // The one whose turn it is, if whoever presses plays for it: a person for those that
@@ -118,6 +119,16 @@ function answering() {
 }
 </xsl:text>
       </xsl:if>
+    </xsl:if>
+  </xsl:template>
+
+  <!-- of those that hold nothing, a function of its own; the others' is with what is dealt -->
+  <xsl:variable name="turn-begins" select="$turn-takers[not($hand-kinds)]" />
+  <xsl:template name="first-turn-function">
+    <xsl:if test="$turn-begins">
+      <xsl:text>&#10;// The first has the turn as a game begins.&#10;function startTurns() {&#10;</xsl:text>
+      <xsl:call-template name="first-turn" />
+      <xsl:text>}&#10;</xsl:text>
     </xsl:if>
   </xsl:template>
 

@@ -391,6 +391,7 @@ set(web_js_games
 	games/descriptions/embers
 	games/descriptions/fenceline
 	games/descriptions/flaklanes
+	games/descriptions/fourinarow
 	games/descriptions/gin
 	games/descriptions/hailword
 	games/descriptions/hearts
@@ -412,6 +413,7 @@ set(web_js_games
 	games/descriptions/pyramid
 	games/descriptions/quadfall
 	games/descriptions/ravine
+	games/descriptions/reversi
 	games/descriptions/robothalls
 	games/descriptions/rockfall
 	games/descriptions/sapper
@@ -427,6 +429,7 @@ set(web_js_games
 	games/descriptions/sunwell
 	games/descriptions/tankduel
 	games/descriptions/threekeys
+	games/descriptions/tictactoe
 	games/descriptions/tinrow
 	games/descriptions/touchdown
 	games/descriptions/tumblers

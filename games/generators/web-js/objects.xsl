@@ -173,7 +173,7 @@
   <xsl:key name="changed-by-touch" match="inc[@who = 'other'] | dec[@who = 'other'] | set[@who = 'other']" use="ancestor::collision/@object | ancestor::collision/@class" />
   <!-- or of those a condition is about: <condition class="player" ...><inc who="self" variable="score"> -->
   <xsl:key name="changed-by-touch" match="condition//inc[@who = 'self' or @who = 'others'] | condition//dec[@who = 'self' or @who = 'others'] | condition//set[@who = 'self' or @who = 'others']" use="ancestor::condition/@object | ancestor::condition/@class" />
-  <xsl:key name="changed" match="copy | match" use="substring-before(@into, '.')" />
+  <xsl:key name="changed" match="copy | match | count" use="substring-before(@into, '.')" />
   <xsl:variable name="changed-things" select="$objects[key('changed', @name) or ancestor::group[key('changed', @name)]]" />
 
   <!-- Those sent somewhere other than by the speed they have at first. -->
@@ -456,6 +456,7 @@
     <xsl:apply-templates select="self::object | self::group" mode="holder-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="self::object | self::member" mode="name-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="self::member" mode="turn-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:apply-templates select="self::member | self::object | self::group" mode="board-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="self::object | self::member" mode="hand-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="variables/variable[not($card)][not(@name = current()/row/variables/variable/@name)] | parent::group/variables/variable[not(@name = current()/variables/variable/@name)]" mode="number-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="push-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
@@ -701,7 +702,7 @@
     <xsl:if test="(. | self::member/parent::group)/timers"><xsl:value-of select="concat('  startTimers(', $it, ');&#10;')" /></xsl:if>
     <xsl:if test="count((self::object | self::member/parent::group) | $untouched) = count($untouched)"><xsl:value-of select="concat('  ', $it, '.touchable = ', not(ancestor-or-self::*/collisions/off), ';&#10;')" /></xsl:if>
     <!-- its numbers that something changes -->
-    <xsl:for-each select="(variables/variable | parent::group/variables/variable[not(@name = current()/variables/variable/@name)])[not(.//random)][concat(current()/@name, '.', @name) = //*[self::inc or self::dec or self::set]/@variable or concat(current()/@name, '.', @name) = (//copy | //match)/@into
+    <xsl:for-each select="(variables/variable | parent::group/variables/variable[not(@name = current()/variables/variable/@name)])[not(.//random)][concat(current()/@name, '.', @name) = //*[self::inc or self::dec or self::set]/@variable or concat(current()/@name, '.', @name) = (//copy | //match | //count)/@into
         or @name = (current() | current()/ancestor::group)//*[self::inc or self::dec or self::set][@who = 'self']/@variable or @name = key('changed', current()/ancestor::group/@name)/self::set[@group]/@variable or @name = key('changed-by-touch', current()/ancestor-or-self::*/@*[name() = 'name' or name() = 'class'])/@variable]">
       <xsl:value-of select="concat('  ', $it, '.')" />
       <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
@@ -914,6 +915,7 @@
     <xsl:apply-templates select="$maps[not(@in)]" mode="begin" />
     <xsl:call-template name="first-scene" />
     <xsl:if test="$holders"><xsl:text>dealOut();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$turn-begins"><xsl:text>startTurns();&#10;</xsl:text></xsl:if>
     <xsl:if test="$kept"><xsl:text>remember();&#10;</xsl:text></xsl:if>
   </xsl:template>
 </xsl:stylesheet>

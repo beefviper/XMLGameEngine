@@ -57,6 +57,8 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="objects" />
     <xsl:call-template name="paths" />
     <xsl:call-template name="sounds" />
+    <xsl:call-template name="boards" />
+    <xsl:call-template name="marks" />
     <xsl:call-template name="verbs" />
     <xsl:call-template name="cells" />
     <xsl:call-template name="rules" />
@@ -65,6 +67,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="seats" />
     <xsl:call-template name="turns" />
     <xsl:call-template name="choosing" />
+    <xsl:call-template name="thinking" />
     <xsl:call-template name="keys" />
     <xsl:call-template name="driving" />
     <xsl:call-template name="facing" />
@@ -104,7 +107,7 @@ function </xsl:text>
     </xsl:choose>
     <xsl:text>(seconds) {
 </xsl:text>
-    <xsl:if test="$computers"><xsl:value-of select="concat('  computerPlays(', substring('seconds', 1, 7 * boolean($paced)), ');&#10;')" /></xsl:if>
+    <xsl:if test="$computers"><xsl:value-of select="concat('  computerPlays(', substring('seconds', 1, 7 * boolean($paced or $thinks)), ');&#10;')" /></xsl:if>
     <xsl:if test="$thinking"><xsl:value-of select="concat('  ', $computer-steps, '(seconds);&#10;')" /></xsl:if>
     <xsl:if test="$while-down"><xsl:text>  current().whileDown?.(</xsl:text><xsl:if test="$adding or $while-down[inc or dec]">seconds</xsl:if><xsl:text>);&#10;</xsl:text></xsl:if>
     <xsl:if test="$gathered"><xsl:text>  gather();&#10;</xsl:text></xsl:if>
@@ -155,6 +158,7 @@ function </xsl:text>
     <xsl:if test="$live"><xsl:text>  followAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$dark"><xsl:text>  lightAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$posed"><xsl:text>  poseAll();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$marks"><xsl:value-of select="concat('  if (current() === states.', $board/ancestor::state/@name, ') showMarks();&#10;')" /></xsl:if>
     <xsl:if test="$states/conditions or $scenes/conditions"><xsl:text>  current().conditions?.();&#10;</xsl:text></xsl:if>
     <xsl:call-template name="shapes-seen" />
     <xsl:if test="//play and $sounds/pan/follow"><xsl:text>  panSounds();&#10;</xsl:text></xsl:if>

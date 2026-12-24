@@ -37,6 +37,7 @@
   <xsl:template match="computers/computer/strategy | computers/computer/lookahead | computers/computer/manner" mode="knows">
     <xsl:choose>
       <xsl:when test="not($playing//think[@computer = current()/../@name or @by])" />
+      <xsl:when test="$thinks"><xsl:apply-templates select="." mode="looks-ahead" /></xsl:when>
       <xsl:when test="not(self::manner[../rules])">looking ahead</xsl:when>
       <xsl:when test="not($turn-takers)">where nobody takes turns</xsl:when>
       <xsl:when test="not(pause and beat and pace = beat) or slip">with no pause, or a pace that is not its beat</xsl:when>
@@ -109,7 +110,7 @@ const turnKeys = [</xsl:text>
 </xsl:text>
     </xsl:if>
     <xsl:if test="$paced"><xsl:call-template name="paced" /></xsl:if>
-    <xsl:if test="$computers and not($paced)">
+    <xsl:if test="$computers and not($paced or $thinks)">
       <xsl:text>
 // The keys the computer holds, chosen again each frame.</xsl:text><xsl:if test="$seated"> It holds none of a
 // person's.</xsl:if><xsl:text>
@@ -128,7 +129,7 @@ function computerPlays() {
 }
 </xsl:text>
     </xsl:if>
-    <xsl:if test="$computers">
+    <xsl:if test="$computers and not($thinks)">
       <xsl:for-each select="$playing/..">
         <xsl:text>&#10;function </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'computer'" /></xsl:apply-templates><xsl:text>() {&#10;</xsl:text>
         <xsl:if test="computer/@seat"><xsl:value-of select="concat('  if (people &gt;= ', computer/@seat, ') return', substring(' undefined', 1, 10 * boolean($paced)), ';&#10;')" /></xsl:if>

@@ -168,7 +168,7 @@
   </xsl:template>
 
   <!-- Whatever draws a number at random. -->
-  <xsl:variable name="chances" select="//random | //spawn/free | //wander | //hole/rough" />
+  <xsl:variable name="chances" select="//random | //spawn/free | //wander | //hole/rough | $thinks" />
 
   <!-- The page's own small functions these need. -->
   <xsl:template name="value-functions">

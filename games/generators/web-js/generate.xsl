@@ -68,6 +68,9 @@
   <xsl:include href="tricks.xsl" />
   <xsl:include href="patterns.xsl" />
   <xsl:include href="scoring.xsl" />
+  <xsl:include href="boards.xsl" />
+  <xsl:include href="marks.xsl" />
+  <xsl:include href="thinking.xsl" />
   <xsl:include href="text.xsl" />
   <xsl:include href="timers.xsl" />
   <xsl:include href="walking.xsl" />
@@ -97,6 +100,7 @@
   <xsl:include href="verbs/match.xsl" />
   <xsl:include href="verbs/move.xsl" />
   <xsl:include href="verbs/push.xsl" />
+  <xsl:include href="verbs/put.xsl" />
   <xsl:include href="verbs/reset.xsl" />
   <xsl:include href="verbs/reveal.xsl" />
   <xsl:include href="verbs/reverse.xsl" />

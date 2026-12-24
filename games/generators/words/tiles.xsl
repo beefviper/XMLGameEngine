@@ -98,9 +98,9 @@
     </group>
   </xsl:template>
 
-  <!-- What marks where a shape would land comes and goes: a group. -->
-  <xsl:template match="map[cells]/object[not(@char)][@name = //landing/@object]" mode="laid">
-    <group><xsl:apply-templates select="@* | node()" mode="laid" /></group>
+  <!-- What marks where a shape would land, or a move may go, comes and goes: a group. -->
+  <xsl:template match="map[cells]/object[not(@char) or not(contains(../row, @char))][@name = //marks/*/@object]" mode="laid" priority="2">
+    <group><xsl:apply-templates select="@*[name() != 'char'] | node()" mode="laid" /></group>
   </xsl:template>
 
   <!-- One of a map that no row has, only ever made while the game runs, is a group. -->

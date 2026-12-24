@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- boards.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!-- A board: a <map> of cells whose pieces have <moves>. Its rules are functions of a
+     plain list, what is in each cell, so that the game can ask them of the board as it
+     is and the computer (thinking.xsl) of one it plays ahead on:
+
+       boardNow()                  the class of the piece in each cell
+       movesOf(board, side)        what a side can do
+       after(board, side, move)    the board once it is done
+       hasLine(board, side)        and what its <checks> ask
+
+     A side is the class its player <owns>. -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:variable name="boards" select="$maps[*/moves]" />
+  <xsl:variable name="board" select="$boards[1]" />
+  <xsl:variable name="board-name"><xsl:apply-templates select="$board" mode="called" /></xsl:variable>
+  <xsl:variable name="sided" select="$board/*[moves]" />
+  <xsl:variable name="sides" select="$turn-takers/member/owns/@class" />
+  <xsl:variable name="across-board" select="string-length($board/row[1])" />
+  <xsl:variable name="down-board" select="count($board/row)" />
+
+  <xsl:template match="map/group/moves | map/object/moves" mode="knows">
+    <xsl:choose>
+      <xsl:when test="$boards[2]">on a second map</xsl:when>
+      <xsl:when test="count($sides) != 2 or $sided[not(@class = $sides)] or $sides[not(. = $sided/@class)]">of what is not one of two players'</xsl:when>
+      <xsl:when test="contains(../@class, '-') or not(../../row)">that a page cannot name</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="member/owns[@class]" mode="knows" priority="2"><xsl:if test="not(@class = $sided/@class)">of what is not on a board</xsl:if></xsl:template>
+  <xsl:template match="member/owns/@class" mode="knows" />
+
+  <!-- <moves>: a piece that <fall />s lies on the floor or on another; one that
+       <flank>s turns the other side's it shuts in, and must turn some. -->
+  <xsl:variable name="rules" select="$sided[1]/moves" />
+  <xsl:template match="moves/fall | moves/flank | flank/@class" mode="knows">
+    <xsl:variable name="word" select="local-name(self::* | self::node()[not(self::*)]/..)" />
+    <xsl:choose>
+      <xsl:when test="$sided[count(moves) != 1 or count(moves/fall) != count($rules/fall) or count(moves/flank) != count($rules/flank)] or count($sided) != 2">of some pieces only</xsl:when>
+      <xsl:when test="ancestor-or-self::flank[straight or not(@class = $sides[. != current()/ancestor::*[parent::map]/@class])]">that is not the other side's, or not every way</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- kind: 'x', of a piece; owns: 'x', of its player -->
+  <xsl:template match="object | group" mode="board-fields">
+    <xsl:param name="indent" />
+    <xsl:if test="$board and count(ancestor::map | $board) = 1"><xsl:value-of select="concat($indent, &quot;kind: '&quot;, @class, &quot;',&#10;&quot;)" /></xsl:if>
+  </xsl:template>
+  <xsl:template match="member" mode="board-fields">
+    <xsl:param name="indent" />
+    <xsl:if test="owns/@class"><xsl:value-of select="concat($indent, &quot;owns: '&quot;, owns/@class, &quot;',&#10;&quot;)" /></xsl:if>
+  </xsl:template>
+
+  <!-- <checks>, asked once a piece is on the board. -->
+  <xsl:template match="map[*/moves]/checks" mode="knows" priority="2" />
+  <xsl:template match="map[*/moves]/checks/line" mode="knows" priority="2">
+    <xsl:choose>
+      <xsl:when test="not(@class = $sides)">of no side</xsl:when>
+      <xsl:when test="not(number(atleast) &gt; 1) or atleast != $board/checks/line[1]/atleast or boolean(straight) != boolean($board/checks/line[1]/straight)">of a number worked out, or not as another is</xsl:when>
+      <xsl:when test="alike or clear or fall or take or moved">that asks more, or takes something away</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:variable name="board-checks" select="$board/checks" />
+  <xsl:variable name="board-lines" select="$board/checks/line" />
+  <xsl:variable name="ask-board"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat('check ', $board/@name)" /></xsl:call-template></xsl:variable>
+  <xsl:template match="checks/line" mode="made">
+    <xsl:value-of select="concat(&quot;hasLine(board, '&quot;, @class, &quot;')&quot;)" />
+  </xsl:template>
+  <!-- the side that did this has won: hasLine(next, side) -->
+  <xsl:template name="has-won">
+    <xsl:param name="board" />
+    <xsl:if test="$board-lines"><xsl:value-of select="concat('hasLine(', $board, ', side)')" /></xsl:if>
+  </xsl:template>
+
+  <xsl:template name="boards">
+    <xsl:if test="$board">
+      <xsl:text>
+// The </xsl:text><xsl:value-of select="$board-name" /><xsl:text> as its rules see it: what is in each cell, row after row, the kind of
+// a piece or nothing. The cells are counted from 0.
+const boardColumns = </xsl:text><xsl:value-of select="$across-board" /><xsl:text>;
+const boardRows = </xsl:text><xsl:value-of select="$down-board" /><xsl:text>;
+const cells = [...Array(boardColumns * boardRows).keys()];
+
+function boardNow() {
+  const board = [];
+  for (const piece of </xsl:text><xsl:value-of select="$board-name" /><xsl:text>.things.flat()) board[cellOf(piece)] = piece.kind;
+  return board;
+}
+
+function cellOf({ column, row }) {
+  return (row - 1) * boardColumns + column - 1;
+}
+
+// The cell so far across and down from another, where the board goes on that far.
+function cellFrom(cell, across, down) {
+  const column = cell % boardColumns + across;
+  const row = Math.floor(cell / boardColumns) + down;
+  return column &gt;= 0 &amp;&amp; column &lt; boardColumns &amp;&amp; row &gt;= 0 &amp;&amp; row &lt; boardRows ? row * boardColumns + column : undefined;
+}
+
+function otherSide(side) {
+  return side === </xsl:text><xsl:value-of select="$quote" /><xsl:value-of select="$sides[1]" /><xsl:value-of select="$quote" /><xsl:text> ? </xsl:text><xsl:value-of select="$quote" /><xsl:value-of select="$sides[2]" /><xsl:value-of select="$quote" /><xsl:text> : </xsl:text><xsl:value-of select="$quote" /><xsl:value-of select="$sides[1]" /><xsl:value-of select="$quote" /><xsl:text>;
+}
+
+// The cells a side can put a piece in</xsl:text><xsl:if test="$rules/fall">: the lowest that is free, of each column</xsl:if><xsl:if test="$rules/flank">: where it turns some</xsl:if><xsl:text>.
+function movesOf(board, side) {
+  return cells.filter(cell =&gt; </xsl:text>
+      <xsl:choose>
+        <xsl:when test="$rules/fall">!board[cell] &amp;&amp; (!cellFrom(cell, 0, 1) || board[cellFrom(cell, 0, 1)])</xsl:when>
+        <xsl:when test="$rules/flank">turnedBy(board, side, cell).length</xsl:when>
+        <xsl:otherwise>!board[cell]</xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>);
+}
+
+// The board once a side has put a piece there.
+function after(board, side, cell) {
+  const next = [...board];
+  </xsl:text><xsl:choose><xsl:when test="$rules/flank">for (const each of [cell, ...turnedBy(board, side, cell)]) next[each] = side;</xsl:when><xsl:otherwise>next[cell] = side;</xsl:otherwise></xsl:choose><xsl:text>
+  return next;
+}
+</xsl:text>
+      <xsl:if test="$rules/flank">
+        <xsl:text>
+// The pieces a new one there would turn: those of the other side in a row from it, on any
+// way, with one of its own behind them.
+function turnedBy(board, side, cell) {
+  const turned = [];
+  if (board[cell]) return turned;
+  for (const [across, down] of everyWay) {
+    let last = cellFrom(cell, across, down);
+    if (board[last] !== otherSide(side)) continue;
+    while (board[last] === otherSide(side)) last = cellFrom(last, across, down);
+    if (board[last] !== side) continue;
+    for (let each = cellFrom(cell, across, down); each !== last; each = cellFrom(each, across, down)) turned.push(each);
+  }
+  return turned;
+}
+
+const everyWay = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+</xsl:text>
+      </xsl:if>
+      <xsl:if test="$marks or $rules/flank">
+        <xsl:text>
+// A thing into a cell of the board, or of a map that lies as it does.
+function putOnBoard(thing, map, cell) {
+  putInCell(thing, map, cell % boardColumns + 1, Math.floor(cell / boardColumns) + 1);
+}
+</xsl:text>
+      </xsl:if>
+      <xsl:if test="$rules/flank">
+        <xsl:text>
+// What is in a cell of the board is there no more.
+function takeOff(cell) {
+  for (const pieces of </xsl:text><xsl:value-of select="$board-name" /><xsl:text>.things) {
+    const at = pieces.findIndex(piece =&gt; cellOf(piece) === cell);
+    if (at &gt;= 0) pieces.splice(at, 1);
+  }
+}
+</xsl:text>
+      </xsl:if>
+      
+      <xsl:if test="$board-lines">
+        <xsl:text>
+// Every stretch of </xsl:text><xsl:value-of select="number($board-lines/atleast)" /><xsl:text> cells that can be a line: across, down</xsl:text><xsl:value-of select="substring(' or on a slant', 1, 14 * not($board-lines/straight))" /><xsl:text>.
+const stretches = cells.flatMap(cell =&gt; [[1, 0], [0, 1]</xsl:text><xsl:value-of select="substring(', [1, 1], [1, -1]', 1, 17 * not($board-lines/straight))" /><xsl:text>]
+  .map(([across, down]) =&gt; [</xsl:text>
+        <xsl:call-template name="numbers-to"><xsl:with-param name="last" select="$board-lines/atleast - 1" /></xsl:call-template>
+        <xsl:text>].map(step => cellFrom(cell, across * step, down * step)))
+  .filter(stretch => !stretch.includes(undefined)));
+
+function hasLine(board, side) {
+  return stretches.some(stretch => stretch.every(cell => board[cell] === side));
+}
+</xsl:text>
+      </xsl:if>
+      <xsl:if test="$board-checks">
+        <xsl:value-of select="concat('&#10;// What comes of the ', $board-name, ' as it is now.&#10;function ', $ask-board, '() {&#10;  const board = boardNow();&#10;')" />
+        <xsl:for-each select="$board-checks/*">
+          <xsl:text>  if (</xsl:text><xsl:apply-templates select="." mode="made" /><xsl:text>) {&#10;</xsl:text>
+          <xsl:call-template name="commands"><xsl:with-param name="things" select="*[not(self::atleast or self::straight)]" /><xsl:with-param name="indent" select="'    '" /></xsl:call-template>
+          <xsl:text>  }&#10;</xsl:text>
+        </xsl:for-each>
+        <xsl:text>}&#10;</xsl:text>
+      </xsl:if>
+    </xsl:if>
+  </xsl:template>
+  <xsl:variable name="quote">'</xsl:variable>
+  <!-- 0, 1, 2 -->
+  <xsl:template name="numbers-to">
+    <xsl:param name="last" />
+    <xsl:param name="from" select="0" />
+    <xsl:value-of select="$from" />
+    <xsl:if test="$from &lt; $last"><xsl:text>, </xsl:text><xsl:call-template name="numbers-to"><xsl:with-param name="last" select="$last" /><xsl:with-param name="from" select="$from + 1" /></xsl:call-template></xsl:if>
+  </xsl:template>
+</xsl:stylesheet>

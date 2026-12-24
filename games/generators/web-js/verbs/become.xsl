@@ -10,7 +10,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="input/become[@object] | condition/become[@object] | timer/become | timer//condition/become | then/become[@object] | collision/become | action/become | action//condition/become | become/@object | become/@sprite | become/@from | otherwise/become[@object] | otherwise/become" mode="knows" />
+  <xsl:template match="input/become[@object] | checks/*/become[@object] | condition/become[@object] | timer/become | timer//condition/become | then/become[@object] | collision/become | action/become | action//condition/become | become/@object | become/@sprite | become/@from | otherwise/become[@object] | otherwise/become" mode="knows" />
 
   <!-- as="self": the look named after the one it is about -->
   <xsl:template match="condition/become/@as[. = 'self']" mode="knows"><xsl:if test="not(count(ancestor::condition[1] | $each-found) = count($each-found)) or not(../@object = $objects/@name)">where it is of none</xsl:if></xsl:template>

@@ -25,7 +25,7 @@
       <xsl:otherwise><xsl:value-of select="concat('the axis ', .)" /></xsl:otherwise>
     </xsl:choose>
     <xsl:if test="parent::input[button or @button or *[not(self::trigger)]]">with something other than an action</xsl:if>
-    <xsl:if test="ancestor::seat or not(ancestor::state)">of a seat, or in the inputs of every state</xsl:if>
+    <xsl:if test="ancestor::seat and not($in-turn) or not(ancestor::state)">of a seat, or in the inputs of every state</xsl:if>
   </xsl:template>
   <xsl:template match="input[@axis]/trigger" mode="knows" priority="2">
     <xsl:if test="not(//objects//*[self::object or self::member or self::group[turns]][@name = current()/@object]/ancestor-or-self::*[self::object or self::group]/actions/action[@name = current()/@action][track and not(*[not(self::track)])])">of an action that does more than track</xsl:if>
@@ -78,7 +78,7 @@
 
   <!-- The keys of the state, and those every state shares that it does not take. -->
   <xsl:variable name="bound" select="$states/inputs//input[not(@axis)]" />
-  <xsl:variable name="pointed" select="$states/inputs/input[@axis]" />
+  <xsl:variable name="pointed" select="$states/inputs//input[@axis]" />
   <xsl:variable name="pointed-by-stick" select="$pointed[starts-with(@axis, 'pad')]" />
   <xsl:variable name="shared" select="/game/states/inputs/input[not(@button = $bound/@button or @button = $bound/button or button = $bound/@button or button = $bound/button)]" />
   <xsl:variable name="inputs" select="$bound | $shared" />
@@ -461,11 +461,12 @@ addEventListener('blur', () => held.forEach(letGo));
         <xsl:call-template name="face-ahead"><xsl:with-param name="among" select="$moves" /></xsl:call-template>
         <xsl:text>}&#10;</xsl:text>
       </xsl:if>
-      <xsl:if test="inputs/input/@axis">
-        <xsl:text>&#10;// The mouse</xsl:text><xsl:if test="inputs/input[starts-with(@axis, 'pad')]"> or the stick</xsl:if><xsl:text> has moved along an axis, to so many pixels.&#10;function </xsl:text>
+      <xsl:if test="inputs//input/@axis">
+        <xsl:text>&#10;// The mouse</xsl:text><xsl:if test="inputs//input[starts-with(@axis, 'pad')]"> or the stick</xsl:if><xsl:text> has moved along an axis, to so many pixels.&#10;function </xsl:text>
         <xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'point'" /></xsl:apply-templates><xsl:text>(axis, at) {&#10;</xsl:text>
-        <xsl:call-template name="who-answers"><xsl:with-param name="triggers" select="inputs/input[@axis]/trigger" /></xsl:call-template>
-        <xsl:for-each select="inputs/input[starts-with(@axis, 'mouse')]/trigger">
+        <xsl:if test="inputs/seat/input/@axis"><xsl:value-of select="concat('  if (', $players, '.indexOf(onTurn()) &gt;= people) return; // the computer has the turn&#10;')" /></xsl:if>
+        <xsl:call-template name="who-answers"><xsl:with-param name="triggers" select="inputs//input[@axis]/trigger" /></xsl:call-template>
+        <xsl:for-each select="inputs//input[starts-with(@axis, 'mouse')]/trigger">
           <xsl:variable name="object" select="//objects//*[self::object or self::member or self::group[turns]][@name = current()/@object]" />
           <xsl:variable name="its"><xsl:choose><xsl:when test="$object/turns"><xsl:value-of select="$player" /></xsl:when><xsl:otherwise><xsl:apply-templates select="$object" mode="called" /></xsl:otherwise></xsl:choose></xsl:variable>
           <xsl:value-of select="concat(&quot;  if (axis === '&quot;, substring-after(../@axis, '.'), &quot;'&quot;, substring(concat(' &amp;&amp; ', $its), 1, 99 * boolean($object/turns)), ') ')" />
@@ -569,6 +570,12 @@ function keyChanged(key, down) {
 </xsl:text></xsl:if>
       <xsl:choose>
         <xsl:when test="$in-turn">
+          <xsl:if test="//seat/input/@button[starts-with(., 'pad.')] or //seat/input/button[starts-with(., 'pad.')]">
+            <xsl:text>  // PadUp is up on the pad of the one whose turn it is
+  const onPad = key.replace(/^Pad\d/, 'Pad');
+  if (turnKeys.includes(onPad) &amp;&amp; (!down || key.startsWith(`Pad${</xsl:text><xsl:value-of select="$players" /><xsl:text>.indexOf(onTurn()) + 1}`))) key = onPad;
+</xsl:text>
+          </xsl:if>
           <xsl:text>  if (down &amp;&amp; </xsl:text>
           <xsl:if test="$states[not(inputs/seat)]/inputs/input[@button = //seat/input/@button or @button = //seat/input/button or button = //seat/input/@button or button = //seat/input/button]"><xsl:text>current() === </xsl:text><xsl:apply-templates select="$states[inputs/seat]" mode="called" /><xsl:text> &amp;&amp; </xsl:text></xsl:if>
           <xsl:value-of select="concat('turnKeys.includes(key) &amp;&amp; ', $players, '.indexOf(onTurn()) &gt;= people) return;&#10;')" />
@@ -674,7 +681,7 @@ canvas.addEventListener('mousemove', event => {
     <xsl:variable name="button" select="substring-after(., '.')" />
     <xsl:variable name="number" select="substring(concat(substring-before(substring(., 4), '.'), ancestor::seat/@number), 1, 1)" />
     <xsl:if test="$button != '' and contains(' a b x y lb rb back start up down left right ', concat(' ', $button, ' ')) and ($number = 1 or $number = 2)">
-      <xsl:value-of select="concat('Pad', $number, translate(substring($button, 1, 1), $lower, $upper), substring($button, 2))" />
+      <xsl:value-of select="concat('Pad', substring($number, 1, not($in-turn and ancestor::seat)), translate(substring($button, 1, 1), $lower, $upper), substring($button, 2))" />
     </xsl:if>
   </xsl:template>
   <!-- the mouse's are keys too, of names of our own -->

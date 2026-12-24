@@ -16,7 +16,7 @@
       | action/condition | timer/condition | collision/condition | collision/any | condition/any" mode="knows" />
   <xsl:template match="condition/@variable" mode="knows">
     <xsl:variable name="of-lines"><xsl:apply-templates select="self::node()[. = 'claimed' or . = 'drawing' or . = 'fused']" mode="of-lines" /></xsl:variable>
-    <xsl:if test="not($of-lines = 'true' or . = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed altitude rise ', concat(' ', ., ' ')) or . = //objects//*[self::columns or self::rows]/@name or . = 'untyped' and $worded or . = 'turn' and $turn-takers or . = 'tricks' and $tricks and ../@object = $owning/owns/@object or (. = 'deadwood' or . = 'laidoff') and ../@object = $melding/@name or (. = 'pattern' or . = 'strength' or . = 'odds') and ../@object = $scoring/@name or . = 'person' and ../@object = $turn-takers/member/@name or . = 'selected' and $selecting and (../@object = $seen-holders/@name or ../@class = $seen-holders/@class) or ../@object = $holders/@name and (. = 'held' or . = 'cards' or . = 'hidden' and $seen-holders or (. = 'calling' or . = 'called') and $wild or . = $holders/holds/counts/@variable or starts-with(., 'top.') and (. = 'top.worth' or substring-after(., '.') = $packs/*/variables/variable/@name or substring-after(., '.') = $packs/variables/variable/@name or substring-after(., '.') = $packs/*[self::columns or self::rows]/@name)))">of a number it does not have</xsl:if>
+    <xsl:if test="not($of-lines = 'true' or . = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed altitude rise ', concat(' ', ., ' ')) or . = //objects//*[self::columns or self::rows]/@name or . = 'moves' and $board or . = 'untyped' and $worded or . = 'turn' and $turn-takers or . = 'tricks' and $tricks and ../@object = $owning/owns/@object or (. = 'deadwood' or . = 'laidoff') and ../@object = $melding/@name or (. = 'pattern' or . = 'strength' or . = 'odds') and ../@object = $scoring/@name or . = 'person' and ../@object = $turn-takers/member/@name or . = 'selected' and $selecting and (../@object = $seen-holders/@name or ../@class = $seen-holders/@class) or ../@object = $holders/@name and (. = 'held' or . = 'cards' or . = 'hidden' and $seen-holders or (. = 'calling' or . = 'called') and $wild or . = $holders/holds/counts/@variable or starts-with(., 'top.') and (. = 'top.worth' or substring-after(., '.') = $packs/*/variables/variable/@name or substring-after(., '.') = $packs/variables/variable/@name or substring-after(., '.') = $packs/*[self::columns or self::rows]/@name)))">of a number it does not have</xsl:if>
   </xsl:template>
   <!-- how fast a thing goes, where it has no number of that name -->
   <xsl:variable name="numbered-speed" select="//*[self::object or self::group or self::member][variables/variable/@name = 'speed']" />
@@ -237,6 +237,12 @@ function speedOf(thing) {
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+
+  <!-- what a side can do on a board: !movesOf(boardNow(), 'white').length -->
+  <xsl:template match="condition[@class and @variable = 'moves'][@total]" mode="test" priority="2">
+    <xsl:value-of select="concat('!movesOf(boardNow(), ', $quote, @class, $quote, ').length')" />
+  </xsl:template>
+  <xsl:template match="condition[@variable = 'moves'][@total]/@total" mode="knows" priority="2"><xsl:if test="$board and not(. = 'sum' and ../equal = 0 and ../@class = $sides)">of moves other than none</xsl:if></xsl:template>
 
   <!-- Whether one of them counts: it is there, and shows the look asked for. -->
   <xsl:template match="condition" mode="counted">
