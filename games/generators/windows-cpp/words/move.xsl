@@ -13,7 +13,7 @@
 
   <xsl:template match="object/actions | group/actions | action | action/move/@direction" mode="knows" />
   <xsl:template match="action/@name" mode="knows">
-    <xsl:if test="../../../variables/variable/@name = string(.)">an action and a variable both called <xsl:value-of select="." /></xsl:if>
+    <xsl:if test="../../../variables/variable/@name = string(.) and (../*[self::move or self::thrust or self::turn or self::swing or self::play] or $held-on[count(. | current()/..) = 1])">an action and a variable both called <xsl:value-of select="." /></xsl:if>
   </xsl:template>
   <xsl:template match="action/move" mode="knows">
     <xsl:if test="wait">a &lt;move&gt; from cell to cell</xsl:if>

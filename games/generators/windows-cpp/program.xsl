@@ -180,7 +180,7 @@ constexpr float slack = 0.0001f;
 #include "verbs.h"
 
 #include &lt;SFML/Window/Keyboard.hpp&gt;
-
+</xsl:text><xsl:if test="$clicks">#include &lt;SFML/Window/Mouse.hpp&gt;&#10;</xsl:if><xsl:text>
 </xsl:text>
     <xsl:if test="$grids or $maps/@in or $worded or $scenes/scene/variables or $sticks or ($pads and $holds) or $moment-pads">#include &lt;array&gt;&#10;</xsl:if>
     <xsl:if test="$kept">#include &lt;iosfwd&gt;&#10;</xsl:if>
@@ -189,7 +189,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$holds or $thinking or $loops or $moment-buttons">#include &lt;set&gt;&#10;</xsl:if>
     <xsl:if test="$worded or $kept and $demo">#include &lt;string&gt;&#10;</xsl:if><xsl:if test="$worded">#include &lt;string_view&gt;&#10;</xsl:if>
     <xsl:text>#include &lt;vector&gt;&#10;</xsl:text>
-    <xsl:text>&#10;namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>&#10;{&#10;&#9;using Key = sf::Keyboard::Key;&#10;&#10;</xsl:text>
+    <xsl:text>&#10;namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>&#10;{&#10;&#9;using Key = sf::Keyboard::Key;&#10;</xsl:text><xsl:if test="$clicks">&#9;using Button = sf::Mouse::Button;&#10;</xsl:if><xsl:text>&#10;</xsl:text>
     <xsl:apply-templates select="variables/variable" mode="constant" />
     <xsl:if test="$colored or window/background">
       <xsl:text>&#10;</xsl:text>
@@ -220,6 +220,7 @@ constexpr float slack = 0.0001f;
 		void key(Key key, bool pressed);
 </xsl:text>
     <xsl:if test="$mouse">&#9;&#9;void mouse(sf::Vector2f at);&#10;</xsl:if>
+    <xsl:if test="$clicks">&#9;&#9;void click(Button button, bool pressed);&#10;</xsl:if>
     <xsl:if test="$pads">&#9;&#9;void pad(int number, Pad button, bool pressed);&#10;</xsl:if>
     <xsl:if test="$sticks">&#9;&#9;void padStick(int number, sf::Vector2f at);&#10;</xsl:if>
     <xsl:text>&#9;&#9;void frame(float elapsed);&#10;</xsl:text>
@@ -439,6 +440,7 @@ constexpr float slack = 0.0001f;
     <xsl:apply-templates select="$kinds | $outer-groups" mode="steer" />
     <xsl:call-template name="key-functions" />
     <xsl:call-template name="mouse-function" />
+    <xsl:call-template name="click-function" />
     <xsl:call-template name="action-functions" />
     <xsl:call-template name="moment-functions" />
     <xsl:call-template name="stand-still-functions" />
@@ -659,6 +661,7 @@ int main(int, char* argv[])
 			if (const auto* resized = event->getIf&lt;sf::Event::Resized>()) { window.setView(fitted(resized->size)); }
 </xsl:text>
     <xsl:if test="$mouse">&#9;&#9;&#9;if (const auto* moved = event->getIf&lt;sf::Event::MouseMoved>()) { game.mouse(window.mapPixelToCoords(moved->position)); }&#10;</xsl:if>
+    <xsl:if test="$clicks">&#9;&#9;&#9;if (const auto* click = event->getIf&lt;sf::Event::MouseButtonPressed>()) { game.click(click->button, true); }&#10;&#9;&#9;&#9;if (const auto* click = event->getIf&lt;sf::Event::MouseButtonReleased>()) { game.click(click->button, false); }&#10;</xsl:if>
     <xsl:text>			if (const auto* key = event->getIf&lt;sf::Event::KeyReleased>()) { game.key(key->code, false); }
 			if (const auto* key = event->getIf&lt;sf::Event::KeyPressed>())
 			{

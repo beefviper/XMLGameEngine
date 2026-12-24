@@ -106,6 +106,16 @@ void nearestFirst(std::vector&lt;Piece*&gt;&amp; pieces, Side side)
 }
 </xsl:template>
 
+  <!-- spot.cell == crate.cell, or isBeside(each, tile) and of the same value -->
+  <xsl:template name="about-it">
+    <xsl:param name="each" />
+    <xsl:param name="thing" />
+    <xsl:variable name="count" select="." />
+    <xsl:for-each select="here"><xsl:value-of select="concat($each, '.cell == ', $thing, '.cell')" /></xsl:for-each>
+    <xsl:for-each select="around"><xsl:value-of select="concat(substring('isBeside(', 1, 9 * boolean(straight)), substring('isAround(', 1, 9 * not(straight)), $each, ', ', $thing, ')')" /></xsl:for-each>
+    <xsl:for-each select="around/alike"><xsl:variable name="alike" select="@variable" /><xsl:for-each select="$count"><xsl:value-of select="concat(' &amp;&amp; ', $each)" /><xsl:call-template name="whose-part"><xsl:with-param name="part" select="$alike" /></xsl:call-template><xsl:value-of select="concat(' == ', $thing)" /><xsl:call-template name="whose-part"><xsl:with-param name="part" select="$alike" /></xsl:call-template></xsl:for-each></xsl:for-each>
+  </xsl:template>
+
   <!-- <count>: crate.home = countOf(spots, [&amp;crate](const Thing&amp; spot) { return spot.cell == crate.cell; }); -->
   <xsl:template match="count[parent::action or parent::collision] | count/@who | count/@class | count/@into | count/here | count/around | around/straight | around/alike | around/alike/@variable" mode="knows" />
   <xsl:template match="count[@into]" mode="knows" priority="1">
@@ -127,11 +137,7 @@ void nearestFirst(std::vector&lt;Piece*&gt;&amp; pieces, Side side)
       <xsl:variable name="own"><xsl:apply-templates select="." mode="one" /></xsl:variable>
       <xsl:variable name="each"><xsl:choose><xsl:when test="self::object"><xsl:apply-templates select="." mode="field" /></xsl:when><xsl:when test="string($own) = string($thing)">each</xsl:when><xsl:otherwise><xsl:value-of select="$own" /></xsl:otherwise></xsl:choose></xsl:variable>
       <xsl:variable name="so">
-        <xsl:for-each select="$count/here"><xsl:value-of select="concat($each, '.cell == ', $thing, '.cell')" /></xsl:for-each>
-        <xsl:for-each select="$count/around">
-          <xsl:value-of select="concat(substring('isBeside(', 1, 9 * boolean(straight)), substring('isAround(', 1, 9 * not(straight)), $each, ', ', $thing, ')')" />
-        </xsl:for-each>
-        <xsl:for-each select="$count/around/alike"><xsl:variable name="alike" select="@variable" /><xsl:for-each select="$count"><xsl:value-of select="concat(' &amp;&amp; ', $each)" /><xsl:call-template name="whose-part"><xsl:with-param name="part" select="$alike" /></xsl:call-template><xsl:value-of select="concat(' == ', $thing)" /><xsl:call-template name="whose-part"><xsl:with-param name="part" select="$alike" /></xsl:call-template></xsl:for-each></xsl:for-each>
+        <xsl:for-each select="$count"><xsl:call-template name="about-it"><xsl:with-param name="each" select="string($each)" /><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:for-each>
       </xsl:variable>
       <xsl:choose>
         <xsl:when test="self::group"><xsl:text>countOf(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat(', [&amp;', $thing, '](const ')" /><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; ', $each, ') { return ', substring(concat('!', $each, '.gone &amp;&amp; '), 1, 99 * (.//despawn or .//merge)), $so, '; })')" /></xsl:when>

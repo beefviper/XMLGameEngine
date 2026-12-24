@@ -24,7 +24,36 @@
     <xsl:if test="../*[not(self::track)]">beside other things its action does</xsl:if>
   </xsl:template>
 
+  <!-- the mouse's buttons -->
+  <xsl:variable name="clicks" select="$buttons[starts-with(normalize-space(.), 'mouse.')]" />
+  <xsl:template name="click-function">
+    <xsl:if test="$clicks">
+      <xsl:text>
+	void Game::click(Button button, bool pressed)
+	{
+</xsl:text>
+      <xsl:call-template name="pressed-by-screen"><xsl:with-param name="its" select="$clicks" /></xsl:call-template>
+      <xsl:text>&#9;}&#10;</xsl:text>
+    </xsl:if>
+  </xsl:template>
+
   <xsl:template match="track" mode="verb">
+    <xsl:if test="$maps//track">
+// Into the column that far across the window, and the row that far down it, when
+// the map has one there.
+inline void trackColumn(Thing&amp; thing, const Map&amp; map, float x)
+{
+	const Cell cell{ static_cast&lt;int&gt;(std::floor((x - map.corner.x) / map.tile.x)) + 1, thing.cell.row };
+	if (map.has(cell)) { putInCell(thing, map, cell); }
+}
+
+inline void trackRow(Thing&amp; thing, const Map&amp; map, float y)
+{
+	const Cell cell{ thing.cell.column, static_cast&lt;int&gt;(std::floor((y - map.corner.y) / map.tile.y)) + 1 };
+	if (map.has(cell)) { putInCell(thing, map, cell); }
+}
+</xsl:if>
+    <xsl:if test="//track[not(ancestor::map/cells)]">
     <xsl:if test="($mouse | $sticks)[contains(@axis, '.x')]">
 // Its middle that far across the window, all of it kept inside.
 inline void trackX(Thing&amp; thing, float x)
@@ -38,6 +67,7 @@ inline void trackY(Thing&amp; thing, float y)
 {
 	thing.position.y = std::clamp(y - thing.size.y / 2, 0.0f, windowHeight - thing.size.y);
 }
+</xsl:if>
 </xsl:if>
   </xsl:template>
 
@@ -82,7 +112,10 @@ inline void trackY(Thing&amp; thing, float y)
     <xsl:if test="$demo">!demoPlaying &amp;&amp; </xsl:if>
     <xsl:if test="$screens"><xsl:text>screen() == </xsl:text><xsl:apply-templates select="ancestor::state" mode="screen" /> &amp;&amp; </xsl:if>
     <xsl:value-of select="concat($moved, ') {')" />
-    <xsl:for-each select="trigger">
+    <xsl:for-each select="trigger[@object = $maps/object/@name]">
+      <xsl:for-each select="$maps/object[@name = current()/@object]"><xsl:value-of select="concat(' track', substring('Column', 1, 6 * ($axis = 'x')), substring('Row', 1, 3 * ($axis = 'y')), '(')" /><xsl:apply-templates select="." mode="field" /><xsl:text>, </xsl:text><xsl:apply-templates select=".." mode="field" /><xsl:value-of select="concat(', at.', $axis, ');')" /></xsl:for-each>
+    </xsl:for-each>
+    <xsl:for-each select="trigger[not(@object = $maps/object/@name)]">
       <xsl:value-of select="concat(' track', translate($axis, 'xy', 'XY'), '(')" /><xsl:apply-templates select="$objects[@name = current()/@object]" mode="field" /><xsl:value-of select="concat(', at.', $axis, ');')" />
     </xsl:for-each>
     <xsl:text> }&#10;</xsl:text>

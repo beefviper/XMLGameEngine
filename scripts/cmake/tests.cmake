@@ -343,6 +343,7 @@ set(windows_cpp_games
 	games/descriptions/homefold
 	games/descriptions/junkstorm
 	games/descriptions/lilyrun
+	games/descriptions/minefield
 	games/descriptions/nightwings
 	games/descriptions/pinball
 	games/descriptions/puttpark

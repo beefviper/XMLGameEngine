@@ -46,6 +46,28 @@
       <xsl:if test="$letter"> }</xsl:if><xsl:text> }</xsl:text>
     </xsl:for-each>
   </xsl:template>
+  <!-- every one of a class that is in its cell, or about it -->
+  <xsl:template match="trigger[@class][here or around][not(*[not(self::here or self::around)])]" mode="knows" priority="2">
+    <xsl:variable name="map" select="ancestor::map" />
+    <xsl:choose>
+      <xsl:when test="not($map and (ancestor::action or ancestor::collision))">by a thing that stands in no cell</xsl:when>
+      <xsl:when test="count($maps/group[@class = current()/@class][actions/action/@name = current()/@action]) != 1 or $maps/object/@class = @class">of a class that is on no map, or of several kinds</xsl:when>
+      <xsl:when test="$maps[*/@class = current()/@class][normalize-space(tile) != normalize-space($map/tile) or normalize-space(position) != normalize-space($map/position)]">over a map laid in another place</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="trigger/@class | trigger/here | trigger/around" mode="knows" />
+  <xsl:template match="trigger[@class][here or around]" mode="statement" priority="2">
+    <xsl:param name="thing" />
+    <xsl:variable name="trigger" select="." />
+    <xsl:variable name="does"><xsl:call-template name="capital"><xsl:with-param name="name" select="@action" /></xsl:call-template></xsl:variable>
+    <xsl:for-each select="$maps/group[@class = current()/@class]">
+      <xsl:variable name="own"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+      <xsl:variable name="each"><xsl:choose><xsl:when test="string($own) = string($thing)">each</xsl:when><xsl:otherwise><xsl:value-of select="$own" /></xsl:otherwise></xsl:choose></xsl:variable>
+      <xsl:apply-templates select="." mode="loop"><xsl:with-param name="called" select="string($each)" /><xsl:with-param name="end" select="' { if ('" /></xsl:apply-templates>
+      <xsl:for-each select="$trigger"><xsl:call-template name="about-it"><xsl:with-param name="each" select="string($each)" /><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:for-each>
+      <xsl:text>) { </xsl:text><xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template><xsl:value-of select="concat('(', $each, '); } }')" />
+    </xsl:for-each>
+  </xsl:template>
   <xsl:template match="trigger" mode="knows" priority="1">
     <xsl:variable name="action" select="($objects[@name = current()/@object] | $objects[@name = current()/@object]/ancestor::group | ($kinds | $outer-groups)[@name = current()/@object]/ancestor-or-self::group | $kinds[@name = current()/@object] | ancestor::*[self::object or self::group][not(current()/@object)])/actions/action[@name = current()/@action]" />
     <xsl:choose>
@@ -121,16 +143,18 @@
     </xsl:for-each>
     <!-- for (Gate* gate : northwestThings) { gateSwing(*gate); } -->
     <xsl:for-each select="$whole-triggered[@name = current()/@object]">
+      <xsl:variable name="its-name"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+      <xsl:variable name="called"><xsl:choose><xsl:when test="parent::map and string($its-name) = string($thing)">each</xsl:when><xsl:otherwise><xsl:value-of select="$its-name" /></xsl:otherwise></xsl:choose></xsl:variable>
       <xsl:variable name="call">
         <xsl:for-each select="ancestor-or-self::group[actions/action/@name = $does-of][1]"><xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template></xsl:for-each>
-        <xsl:value-of select="concat('(', substring('*', 1, number(boolean(group))))" /><xsl:apply-templates select="." mode="one" />
+        <xsl:value-of select="concat('(', substring('*', 1, number(boolean(group))), $called)" />
         <xsl:call-template name="by-elapsed"><xsl:with-param name="action" select="ancestor-or-self::group/actions/action[@name = $does-of]" /><xsl:with-param name="says" select="', elapsed'" /></xsl:call-template>
         <xsl:text>);</xsl:text>
       </xsl:variable>
       <xsl:choose>
-        <xsl:when test="group or columns or rows or parent::map"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="end" select="' { '" /></xsl:apply-templates><xsl:value-of select="concat($call, ' }')" /></xsl:when>
+        <xsl:when test="group or columns or rows or parent::map"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="called" select="string($called)" /><xsl:with-param name="end" select="' { '" /></xsl:apply-templates><xsl:value-of select="concat($call, ' }')" /></xsl:when>
         <xsl:otherwise>
-          <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+          <xsl:variable name="one" select="string($called)" />
           <xsl:for-each select="member"><xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if><xsl:value-of select="substring-before($call, concat('(', $one))" />(<xsl:apply-templates select="." mode="field" /><xsl:value-of select="substring-after($call, concat('(', $one))" /></xsl:for-each>
         </xsl:otherwise>
       </xsl:choose>
@@ -209,7 +233,7 @@
       <xsl:variable name="mine" select="(@button | button | letters)[count(. | $its) = count($its)]" />
       <!-- number == 1, when they are all of one pad -->
       <xsl:variable name="pad" select="substring-before(normalize-space($mine[1]), '.')" />
-      <xsl:variable name="one-pad" select="$pad != '' and not($mine[substring-before(normalize-space(.), '.') != $pad])" />
+      <xsl:variable name="one-pad" select="starts-with($pad, 'pad') and not($mine[substring-before(normalize-space(.), '.') != $pad])" />
       <xsl:variable name="on-pad"><xsl:value-of select="concat('number == ', substring($pad, 4))" /><xsl:if test="$pad = 'pad'"><xsl:value-of select="ancestor::seat/@number" /></xsl:if></xsl:variable>
       <xsl:variable name="test">
         <!-- a person's seat: the first always is, unless the computer may have both -->
@@ -222,11 +246,12 @@
           <xsl:variable name="button" select="normalize-space(.)" />
           <xsl:choose>
             <xsl:when test="$one-pad"><xsl:if test="not($mine[2])"><xsl:value-of select="concat($on-pad, ' &amp;&amp; ')" /></xsl:if>button == </xsl:when>
+            <xsl:when test="starts-with($button, 'mouse.')">button == </xsl:when>
             <xsl:when test="contains($button, '.')"><xsl:value-of select="concat('(number == ', substring(substring-before($button, '.'), 4), ancestor::seat[starts-with($button, 'pad.')]/@number, ' &amp;&amp; button == ')" /></xsl:when>
             <xsl:otherwise>key == </xsl:otherwise>
           </xsl:choose>
           <xsl:call-template name="key"><xsl:with-param name="button" select="$button" /></xsl:call-template>
-          <xsl:if test="contains($button, '.') and not($one-pad)">)</xsl:if>
+          <xsl:if test="starts-with($button, 'pad') and contains($button, '.') and not($one-pad)">)</xsl:if>
         </xsl:for-each>
         <xsl:if test="($sat or $one-pad) and $mine[2]">)</xsl:if>
       </xsl:variable>
@@ -360,11 +385,12 @@
             </xsl:choose>
           </xsl:if>
         </xsl:when>
+        <xsl:when test="$button = 'mouse.left' or $button = 'mouse.right' or $button = 'mouse.middle'"><xsl:value-of select="concat(translate(substring($part, 1, 1), $lower, $upper), substring($part, 2))" /></xsl:when>
         <xsl:when test="$part = ''"><xsl:call-template name="key-name"><xsl:with-param name="button" select="$button" /></xsl:call-template></xsl:when>
       </xsl:choose>
     </xsl:variable>
     <xsl:if test="$name != ''">
-      <xsl:choose><xsl:when test="$part != ''">Pad::</xsl:when><xsl:otherwise>Key::</xsl:otherwise></xsl:choose>
+      <xsl:choose><xsl:when test="starts-with($button, 'mouse')">Button::</xsl:when><xsl:when test="$part != ''">Pad::</xsl:when><xsl:otherwise>Key::</xsl:otherwise></xsl:choose>
       <xsl:value-of select="$name" />
     </xsl:if>
   </xsl:template>

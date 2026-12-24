@@ -23,7 +23,7 @@
   <xsl:template match="text" mode="knows" priority="1">
     <xsl:choose>
       <xsl:when test="word and count(*) = 1 and @style" />
-      <xsl:when test="ancestor::map and count(../../sprite) = 1 and @style" />
+      <xsl:when test="ancestor::map and (@style or size) and (count(../../sprite) = 1 or not(number))" />
       <xsl:when test="ancestor::group and not(ancestor::member)">words in a group, the same for all of it</xsl:when>
       <xsl:when test="ancestor::member and ../../sprite[2]">words that one of a group changes</xsl:when>
       <xsl:when test="ancestor::member and number">a number one of a group shows</xsl:when>

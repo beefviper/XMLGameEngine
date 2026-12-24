@@ -71,7 +71,7 @@
       <xsl:text>&#9;&#9;bool </xsl:text><xsl:apply-templates select="." mode="taken-name" /><xsl:text>(Cell spot) const;&#10;</xsl:text>
     </xsl:for-each>
     <xsl:for-each select="$map-groups"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
-    <xsl:for-each select="$spawned"><xsl:text>&#9;&#9;void spawn</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
+    <xsl:for-each select="$spawned-free"><xsl:text>&#9;&#9;void spawn</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
     <xsl:call-template name="copy-names" />
     <xsl:if test="$leaving">&#9;&#9;void despawn(Thing&amp; thing);&#10;</xsl:if>
     <xsl:call-template name="room-names" />
@@ -80,7 +80,7 @@
   <xsl:template match="map" mode="taken-name"><xsl:text>takenIn</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:template>
   <xsl:template name="map-fields">
     <xsl:if test="$comings">&#10;&#9;&#9;bool changed = false; // something came or went since the lists were made&#10;</xsl:if>
-    <xsl:if test="$spawned">&#9;&#9;Cell steppingInto; // while the touch there is answered&#10;</xsl:if>
+    <xsl:if test="$spawned-in-steps">&#9;&#9;Cell steppingInto; // while the touch there is answered&#10;</xsl:if>
   </xsl:template>
 
   <xsl:template name="map-functions">
@@ -92,7 +92,7 @@
       <xsl:if test="$comings">&#9;&#9;changed = true;&#10;</xsl:if>
       <xsl:text>&#9;&#9;return thing;&#10;&#9;}&#10;</xsl:text>
     </xsl:for-each>
-    <xsl:for-each select="$spawned">
+    <xsl:for-each select="$spawned-free">
       <xsl:variable name="map"><xsl:apply-templates select=".." mode="field" /></xsl:variable>
       <xsl:text>&#10;&#9;// One more, in a free cell at random; none when there is no such cell.&#10;&#9;void Game::spawn</xsl:text><xsl:apply-templates select="." mode="title" />
       <xsl:text>()
@@ -100,7 +100,7 @@
 		std::vector&lt;Cell&gt; spots;
 		eachCell(</xsl:text><xsl:value-of select="$map" /><xsl:text>, [&amp;](Cell spot, char)
 		{
-			if (!</xsl:text><xsl:apply-templates select=".." mode="taken-name" /><xsl:text>(spot) &amp;&amp; spot != steppingInto) { spots.push_back(spot); }
+			if (!</xsl:text><xsl:apply-templates select=".." mode="taken-name" /><xsl:text>(spot)</xsl:text><xsl:if test="count(. | $spawned-in-steps) = count($spawned-in-steps)"> &amp;&amp; spot != steppingInto</xsl:if><xsl:text>) { spots.push_back(spot); }
 		});
 		if (spots.empty()) { return; }
 		const auto pick = static_cast&lt;std::size_t&gt;(between(0, static_cast&lt;float&gt;(spots.size())));
@@ -136,7 +136,7 @@
 	void Game::listThings()
 	{
 </xsl:text>
-      <xsl:for-each select="$map-groups[.//despawn or .//merge] | $copied">
+      <xsl:for-each select="$map-groups[.//despawn[not(@object)] or .//merge or @name = //despawn/@object] | $copied">
         <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
         <xsl:value-of select="concat('&#9;&#9;', $field)" /><xsl:text>.remove_if([](const Thing&amp; thing) { return thing.gone; });&#10;</xsl:text>
         <xsl:if test="@copies"><xsl:value-of select="concat('&#9;&#9;', $field, '.splice(', $field, '.end(), ')" /><xsl:apply-templates select="." mode="coming" /><xsl:text>);&#10;</xsl:text></xsl:if>
@@ -273,9 +273,10 @@
       </xsl:for-each>
     </xsl:variable>
     <xsl:if test="$touches != ''">
-      <xsl:if test="$spawned"><xsl:value-of select="concat($indent, 'steppingInto = next;&#10;')" /></xsl:if>
+      <xsl:variable name="spawns" select="../*[count(. | $spawned-in-steps) = count($spawned-in-steps)]" />
+      <xsl:if test="$spawns"><xsl:value-of select="concat($indent, 'steppingInto = next;&#10;')" /></xsl:if>
       <xsl:value-of select="$touches" />
-      <xsl:if test="$spawned"><xsl:value-of select="concat($indent, 'steppingInto = {};&#10;')" /></xsl:if>
+      <xsl:if test="$spawns"><xsl:value-of select="concat($indent, 'steppingInto = {};&#10;')" /></xsl:if>
     </xsl:if>
     <xsl:value-of select="concat($indent, 'if (')" /><xsl:apply-templates select=".." mode="taken-name" /><xsl:value-of select="concat('(next)) { ', $refused, ' }&#10;')" />
     <xsl:if test="chain">&#9;&#9;}&#10;</xsl:if>
