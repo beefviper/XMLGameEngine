@@ -162,6 +162,7 @@ void add(List&amp; list, Groups&amp;... groups)
     <xsl:call-template name="speed-of" />
     <xsl:call-template name="map-verbs" />
     <xsl:call-template name="shape-verbs" />
+    <xsl:call-template name="check-verbs" />
     <xsl:call-template name="tile-verbs" />
     <xsl:call-template name="walk-verbs" />
     <xsl:call-template name="beginning-type" />

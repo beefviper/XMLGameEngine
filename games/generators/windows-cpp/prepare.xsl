@@ -26,6 +26,7 @@
   <xsl:variable name="enters-afresh" select="true()" />
   <xsl:variable name="groups-of-one" select="true()" />
   <xsl:variable name="made-by-turns" select="true()" />
+  <xsl:variable name="told-by-cell" select="false()" />
 
   <!-- a condition says itself what it does first -->
   <xsl:template match="condition/first" mode="animated"><first><xsl:apply-templates select="node()" mode="animated" /></first></xsl:template>

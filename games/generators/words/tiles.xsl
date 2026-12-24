@@ -72,18 +72,19 @@
        the looks of one group: number="yes", for the number of its look is told as one
        is made. Of what a shape's cells are, told="yes": the letter of the cell tells
        which, or any="yes" when they share one, for it is any of them. -->
+  <xsl:variable name="told-by-cell" select="true()" />
   <xsl:template match="map[cells][not(row)]/group[group[2]][not(group[not(@name and sprite) or sprite[2] or sprite/@name or *[not(self::sprite)] or @*[not(name() = 'name' or name() = 'char')]])]" mode="laid">
     <xsl:variable name="outer" select="." />
     <group>
       <xsl:choose>
-        <xsl:when test="..//shape and @char"><xsl:attribute name="any">yes</xsl:attribute><xsl:copy-of select="@char" /></xsl:when>
-        <xsl:when test="..//shape"><xsl:attribute name="told">yes</xsl:attribute></xsl:when>
+        <xsl:when test="$told-by-cell and ..//shape and @char"><xsl:attribute name="any">yes</xsl:attribute><xsl:copy-of select="@char" /></xsl:when>
+        <xsl:when test="$told-by-cell and ..//shape"><xsl:attribute name="told">yes</xsl:attribute></xsl:when>
         <xsl:otherwise><xsl:attribute name="number">yes</xsl:attribute></xsl:otherwise>
       </xsl:choose>
       <xsl:copy-of select="@*[not(name() = 'char')]" />
       <xsl:for-each select="group">
         <xsl:variable name="look"><xsl:call-template name="sprites"><xsl:with-param name="outer" select="$outer" /></xsl:call-template></xsl:variable>
-        <sprite name="{@name}"><xsl:if test="$outer/..//shape"><xsl:copy-of select="@char" /></xsl:if><xsl:copy-of select="exsl:node-set($look)/sprite/*" /></sprite>
+        <sprite name="{@name}"><xsl:if test="$told-by-cell and $outer/..//shape"><xsl:copy-of select="@char" /></xsl:if><xsl:copy-of select="exsl:node-set($look)/sprite/*" /></sprite>
       </xsl:for-each>
       <xsl:copy-of select="*[not(self::group or self::sprite)]" />
     </group>
