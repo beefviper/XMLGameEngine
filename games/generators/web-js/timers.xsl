@@ -44,7 +44,7 @@
       <xsl:apply-templates select="after | every" mode="value" />
       <xsl:value-of select="concat(', run(', $it, substring(', seconds', 1, 9 * boolean($runs/descendant-or-self::chase)), ') {')" />
       <xsl:choose>
-        <xsl:when test="$runs[self::condition or self::hop or self::shove or self::fire or self::spawn][following-sibling::*] or $runs/self::condition">
+        <xsl:when test="$runs[self::condition or self::hop or self::shove or self::fire or self::spawn or self::send][following-sibling::*] or $runs/self::condition">
           <xsl:text>&#10;</xsl:text>
           <xsl:call-template name="commands"><xsl:with-param name="things" select="$runs" /><xsl:with-param name="it" select="$self" /><xsl:with-param name="indent" select="concat($indent, '    ')" /></xsl:call-template>
           <xsl:value-of select="concat($indent, '  }')" />

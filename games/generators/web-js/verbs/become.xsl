@@ -12,7 +12,18 @@
 
   <xsl:template match="input/become[@object] | condition/become[@object] | timer/become | timer//condition/become | then/become[@object] | collision/become | action/become | action//condition/become | become/@object | become/@sprite | become/@from | otherwise/become[@object] | otherwise/become" mode="knows" />
 
-  <xsl:template match="become" mode="do">
+  <!-- all a holder holds, turned to a look of theirs -->
+  <xsl:template match="become[@object = //holds/../@name]" mode="do" priority="2">
+    <xsl:param name="it" />
+    <xsl:choose>
+      <xsl:when test="$seen-holders[@name = current()/@object][not(sprite/@name = current()/@sprite)]"><xsl:call-template name="turn-held" /></xsl:when>
+      <xsl:otherwise><xsl:call-template name="become-another"><xsl:with-param name="it" select="$it" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="turn-held">
+    <xsl:text>for (const card of </xsl:text><xsl:apply-templates select="$seen-holders[@name = current()/@object]" mode="called" /><xsl:value-of select="concat(&quot;.has) card.look = '&quot;, @sprite, &quot;';&quot;)" />
+  </xsl:template>
+  <xsl:template match="become" mode="do" name="become-another">
     <xsl:param name="it" />
     <xsl:variable name="named" select="($kinds | $families | $objects)[@name = current()/@object]" />
     <xsl:variable name="one"><xsl:apply-templates select="$named" mode="one" /></xsl:variable>

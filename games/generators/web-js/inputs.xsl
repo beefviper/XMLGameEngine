@@ -217,6 +217,8 @@
       <xsl:text>.visible) </xsl:text>
     </xsl:if>
     <xsl:if test="@from and not($look-asked)">
+      <!-- the look it has as the key is pressed: not one that the trigger before gave it -->
+      <xsl:if test="$one = '' and $may-be-out != 'true' and preceding-sibling::*[1]/self::trigger[@from != current()/@from][@object = current()/@object][not(otherwise)]">else </xsl:if>
       <xsl:text>if (</xsl:text>
       <xsl:choose>
         <xsl:when test="$one != ''"><xsl:value-of select="concat($one, '.look')" /></xsl:when>

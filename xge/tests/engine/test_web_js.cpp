@@ -63,6 +63,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "baseline", "Baseline", "for (const each of players) each.points = 3;" },
 		{ "beaddrop", "Bead Drop", "function linesIn(map, count) {" },
 		{ "belfry", "Belfry", "function shuffle(list) {" },
+		{ "blackjack", "Blackjack", "function worthOf({ has, most = Infinity }) {" },
 		{ "capsules", "Capsules", "function showJoins() {" },
 		{ "cometrun", "Comet Run", "wrap(comet, side);" },
 		{ "crates", "Crates", "if (shove(other, side)) playSound('push');" },
@@ -152,10 +153,10 @@ TEST_CASE("web-js lists every word it cannot write yet and writes nothing", "[ge
 {
 	const PageFolder folder("xge_test_web_js_gaps");
 	std::string message;
-	try { writePage("klondike", folder.path); }
+	try { writePage("gin", folder.path); }
 	catch (const GenerateError& error) { message = error.what(); }
-	CHECK(message.find("web-js cannot write these parts of klondike.xml yet:") != std::string::npos);
-	CHECK(message.find("<holds> in <object>") != std::string::npos);
+	CHECK(message.find("web-js cannot write these parts of gin.xml yet:") != std::string::npos);
+	CHECK(message.find("<patterns> in <game>") != std::string::npos);
 	CHECK(message.find("<push>") == std::string::npos);
 	CHECK_FALSE(fs::exists(folder.path));
 }

@@ -219,7 +219,7 @@ function play(now) {
   <!-- one that is round whatever it looks like -->
   <xsl:variable name="round-looks" select="$circles[parent::sprite/../sprite[2]][not($mixed-round)]" />
   <!-- the groups of a map are lists that grow and shrink, so a state lists the lists -->
-  <xsl:variable name="flat"><xsl:if test="$maps or $gathered">.flat()</xsl:if></xsl:variable>
+  <xsl:variable name="flat"><xsl:if test="$maps or $gathered or $seen-holders">.flat()</xsl:if></xsl:variable>
 
   <xsl:variable name="drawing-picture">
     <xsl:choose>
@@ -315,7 +315,7 @@ function drawThing(thing) {
           <xsl:otherwise>
             <xsl:if test="//objects//sprite[@name][not(*)] or $kinds[timers][not(sprite or member/sprite or ancestor::group/sprite)]">
               <xsl:text>  if (!(</xsl:text>
-              <xsl:variable name="ways"><xsl:if test="$shapes"> || color</xsl:if><xsl:if test="$bitmaps"> || picture</xsl:if><xsl:if test="$texts"> || words</xsl:if></xsl:variable>
+              <xsl:variable name="ways"><xsl:if test="$shapes"> || color</xsl:if><xsl:if test="$bitmaps"> || picture</xsl:if><xsl:if test="$texts"> || words</xsl:if><xsl:if test="$images"> || image</xsl:if><xsl:if test="$cuts"> || sheet</xsl:if></xsl:variable>
               <xsl:value-of select="substring($ways, 5)" /><xsl:text>)) return;&#10;</xsl:text>
             </xsl:if>
             <xsl:if test="$texts">
