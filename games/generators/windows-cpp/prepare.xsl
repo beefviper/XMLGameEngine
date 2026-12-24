@@ -188,6 +188,18 @@
   <xsl:template match="objects/map/object[not(@char and ../row)][@name = //marks/*/@object]" mode="apart" priority="3">
     <group marks="yes"><xsl:apply-templates select="@*[name() != 'char'] | node()" mode="apart" /></group>
   </xsl:template>
+  <!-- a lone piece of a board is a group of one, as the others are -->
+  <xsl:template match="objects/map/object[moves]" mode="apart" priority="2">
+    <group><xsl:apply-templates select="@* | node()" mode="apart" /></group>
+  </xsl:template>
+  <!-- a number only some of a group have: 0 for the others -->
+  <xsl:template match="objects/group[member/variables][not(variables or group)]" mode="apart" priority="2">
+    <group>
+      <xsl:apply-templates select="@*" mode="apart" />
+      <variables><xsl:for-each select="member/variables/variable[not(@name = ../../preceding-sibling::member/variables/variable/@name)]"><variable name="{@name}">0</variable></xsl:for-each></variables>
+      <xsl:apply-templates select="node()" mode="apart" />
+    </group>
+  </xsl:template>
   <!-- what makes another in its own cell says so -->
   <xsl:key name="in-map" match="map/group" use="@name" />
   <xsl:template match="map//spawn[key('in-map', @object)][not(@into or free or column or row or key('in-map', @object)[shape or group/shape])]" mode="apart">

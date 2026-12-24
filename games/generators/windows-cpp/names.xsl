@@ -88,7 +88,7 @@
   <xsl:template match="group" mode="one-of-them">
     <xsl:choose>
       <!-- wolves are of the class wolf -->
-      <xsl:when test="string-length(@class) &gt; 2 and @class != @name and substring(@name, string-length(@name)) = 's' and starts-with(@name, substring(@class, 1, string-length(@class) - 1))"><xsl:value-of select="@class" /></xsl:when>
+      <xsl:when test="string-length(@class) &gt; 2 and count(../group[@class = current()/@class]) = 1 and @class != @name and substring(@name, string-length(@name)) = 's' and starts-with(@name, substring(@class, 1, string-length(@class) - 1))"><xsl:value-of select="@class" /></xsl:when>
       <xsl:otherwise><xsl:call-template name="singular"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
   </xsl:template>

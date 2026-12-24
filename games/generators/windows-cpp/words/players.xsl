@@ -20,6 +20,7 @@
       <xsl:when test="$alternating">beside players who play a game each</xsl:when>
     </xsl:choose>
   </xsl:template>
+  <xsl:template match="group/member/variables | group/member/variables/variable[not(*)][../../../variables/variable/@name = @name]" mode="knows" />
   <xsl:template match="pass[@object][not(@member)]" mode="knows" priority="2">
     <xsl:if test="not(@object = $players/@name)">of what takes no turns</xsl:if>
   </xsl:template>
@@ -50,6 +51,9 @@
   <xsl:template name="first-turn">
     <xsl:for-each select="$players[1]">
       <xsl:text>&#9;&#9;onTurn = &amp;</xsl:text><xsl:apply-templates select="member[1]" mode="field" /><xsl:text>;&#10;</xsl:text>
+      <xsl:for-each select="member/variables/variable">
+        <xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="../.." mode="field" />.<xsl:call-template name="member-name" /> = <xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
+      </xsl:for-each>
       <xsl:if test="turns/@sprite"><xsl:for-each select="member"><xsl:call-template name="player-looks"><xsl:with-param name="who"><xsl:apply-templates select="." mode="field" /></xsl:with-param><xsl:with-param name="on" select="position() = 1" /></xsl:call-template></xsl:for-each></xsl:if>
     </xsl:for-each>
   </xsl:template>

@@ -22,7 +22,7 @@
   <xsl:variable name="goers" select="$maps/*[self::object or self::group][actions/action//go]" />
   <xsl:variable name="chains" select="$goers/chain" />
   <!-- what steps when told to: hopping, shoved, or sliding with all of its class -->
-  <xsl:variable name="stepped" select="$maps/*[self::object or self::group[not(shape)]][.//hop[@direction][not(onto)] or @class = ../*/collisions/collision[.//shove]/@class or @name = ../*/collisions/collision[.//shove]/@object or @class = //slide/@class or actions/action/hold-step]" />
+  <xsl:variable name="stepped" select="$maps/*[self::object or self::group[not(shape)]][.//hop[@direction][not(onto)] or @class = ../*/collisions/collision[.//shove]/@class or @name = ../*/collisions/collision[.//shove]/@object or @class = //slide[not(parent::moves)]/@class or actions/action/hold-step]" />
   <xsl:variable name="steppers" select="$goers | $stepped" />
   <!-- what leaves the game -->
   <xsl:variable name="leaving" select="//despawn | //merge | $cleared | $shaped | $marked | $checked//clear" />

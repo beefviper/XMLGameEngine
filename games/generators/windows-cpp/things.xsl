@@ -199,9 +199,9 @@
     <xsl:variable name="names" select="@name | parent::group/@name" />
     <xsl:variable name="thing" select=". | parent::group" />
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
-    <xsl:for-each select="$thing/variables/variable[not(.//random)]">
+    <xsl:for-each select="$thing/variables/variable[not(.//random)][not(../parent::group and @name = $here[self::member]/variables/variable/@name)]">
       <xsl:variable name="name" select="@name" />
-      <xsl:if test="//*[self::inc or self::dec or self::set][(substring-after(@variable, '.') = $name and substring-before(@variable, '.') = $names)
+      <xsl:if test="//count/@into[. = concat($names[1], '.', $name) or . = concat($names[2], '.', $name)] or //*[self::inc or self::dec or self::set][(substring-after(@variable, '.') = $name and substring-before(@variable, '.') = $names)
           or (@variable = $name and ancestor::*[generate-id() = generate-id($thing[self::object or self::group])])]">
         <xsl:value-of select="concat('&#9;&#9;', $field, '.')" /><xsl:call-template name="member-name" />
         <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>

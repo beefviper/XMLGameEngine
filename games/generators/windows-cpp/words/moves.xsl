@@ -147,6 +147,8 @@
 		}
 </xsl:text></xsl:template>
 
+  <xsl:template match="map/group[moves]/sprite/@name" mode="knows" />
+
   <!-- the picker's -->
   <xsl:template match="map/object/actions/action/pick | pick/only | map/object/actions/action/place" mode="knows"><xsl:if test="not($moving-pieces) or @class">where no piece goes from cell to cell</xsl:if></xsl:template>
   <xsl:template match="map/object/actions/action/drop" mode="knows" priority="3"><xsl:if test="not($moving-pieces)">by one that carries nothing</xsl:if></xsl:template>
@@ -224,6 +226,7 @@
 
 		bool </xsl:text><xsl:value-of select="concat(substring('has', 1, 3 * not($board-map/cells/gap)), substring('isInside', 1, 8 * boolean($board-map/cells/gap)))" /><xsl:text>(Cell cell) const { return cell.column &gt;= 1 &amp;&amp; cell.column &lt;= columns &amp;&amp; cell.row &gt;= 1 &amp;&amp; cell.row &lt;= rows; }
 </xsl:text><xsl:if test="$board-map/cells/gap">		bool has(Cell cell) const; // a cell, and not a gap
+</xsl:if><xsl:if test="$board-map/cells/edge">		Cell along(Cell from, Cell way) const; // the cell at the end of the line drawn that way
 </xsl:if><xsl:text>		Piece&amp; at(Cell cell) { return cells[static_cast&lt;std::size_t&gt;((cell.row - 1) * columns + cell.column - 1)]; }
 		Piece at(Cell cell) const { return cells[static_cast&lt;std::size_t&gt;((cell.row - 1) * columns + cell.column - 1)]; }
 		bool isFree(Cell cell) const { return has(cell) &amp;&amp; at(cell) == Piece::None; }
@@ -259,6 +262,14 @@
   </xsl:template>
 
   <!-- board.cpp -->
+  <!-- the next cell that way: along the line drawn there, on a board with lines -->
+  <xsl:template name="way-on">
+    <xsl:param name="from" />
+    <xsl:choose>
+      <xsl:when test="$board-map/cells/edge"><xsl:value-of select="concat('along(', $from, ', way)')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat($from, ' + way')" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
   <xsl:template name="moves-rules">
     <xsl:variable name="on" select="$hop-kinds[jump or leap]" />
     <xsl:variable name="second"><xsl:for-each select="$piece-kinds[../@class = $second-side][1]"><xsl:apply-templates select="." mode="piece-kind" /></xsl:for-each></xsl:variable>
@@ -320,6 +331,16 @@
 		return isInside(cell) &amp;&amp; shape[static_cast&lt;std::size_t&gt;(cell.row - 1)][static_cast&lt;std::size_t&gt;(cell.column - 1)] == '.';
 	}
 
+</xsl:if><xsl:if test="$board-map/cells/edge">	Cell Board::along(Cell from, Cell way) const
+	{
+		const char line = way.row == 0 ? '-' : way.column == 0 ? '|' : way.column == way.row ? '\\' : '/';
+		const auto isLine = [&amp;](Cell cell) { return isInside(cell) &amp;&amp; shape[static_cast&lt;std::size_t&gt;(cell.row - 1)][static_cast&lt;std::size_t&gt;(cell.column - 1)] == line; };
+		Cell next = from + way;
+		if (!isLine(next)) { return {}; } // which is no cell
+		while (isLine(next)) { next = next + way; }
+		return next;
+	}
+
 </xsl:if><xsl:text>	std::vector&lt;Hop&gt; Board::hops(Cell from</xsl:text><xsl:if test="$on">, bool goingOn</xsl:if><xsl:text>) const
 	{
 		const Goes&amp; goes = goesOf(at(from));
@@ -329,32 +350,32 @@
 </xsl:text>
     <xsl:if test="$hop-kinds/jump"><xsl:text>		for (const Cell way : goes.jumps)
 		{
-			const Cell over = from + way;
-			if (isOf(other, over) &amp;&amp; isFree(over + way)) { all.push_back({ over + way, over, true }); }
+			const Cell over = </xsl:text><xsl:call-template name="way-on"><xsl:with-param name="from" select="'from'" /></xsl:call-template><xsl:text>;
+			if (isOf(other, over) &amp;&amp; isFree(</xsl:text><xsl:call-template name="way-on"><xsl:with-param name="from" select="'over'" /></xsl:call-template><xsl:text>)) { all.push_back({ </xsl:text><xsl:call-template name="way-on"><xsl:with-param name="from" select="'over'" /></xsl:call-template><xsl:text>, over, true }); }
 		}
 </xsl:text></xsl:if>
     <xsl:if test="$hop-kinds/leap"><xsl:text>		for (const Cell way : goes.leaps)
 		{
-			const Cell over = from + way;
-			if (has(over) &amp;&amp; !isFree(over) &amp;&amp; isFree(over + way)) { all.push_back({ over + way, true }); }
+			const Cell over = </xsl:text><xsl:call-template name="way-on"><xsl:with-param name="from" select="'from'" /></xsl:call-template><xsl:text>;
+			if (has(over) &amp;&amp; !isFree(over) &amp;&amp; isFree(</xsl:text><xsl:call-template name="way-on"><xsl:with-param name="from" select="'over'" /></xsl:call-template><xsl:text>)) { all.push_back({ </xsl:text><xsl:call-template name="way-on"><xsl:with-param name="from" select="'over'" /></xsl:call-template><xsl:text>, true }); }
 		}
 </xsl:text></xsl:if>
     <xsl:if test="$on">&#9;&#9;if (goingOn) { return all; }&#10;</xsl:if>
     <xsl:if test="$hop-kinds/step[not(@class)]"><xsl:text>		for (const Cell way : goes.steps)
 		{
-			if (isFree(from + way)) { all.push_back({ from + way }); }
+			if (isFree(</xsl:text><xsl:call-template name="way-on"><xsl:with-param name="from" select="'from'" /></xsl:call-template><xsl:text>)) { all.push_back({ </xsl:text><xsl:call-template name="way-on"><xsl:with-param name="from" select="'from'" /></xsl:call-template><xsl:text> }); }
 		}
 </xsl:text></xsl:if>
     <xsl:if test="$hop-kinds/step[@class]"><xsl:text>		for (const Cell way : goes.takes)
 		{
-			if (isFree(from + way)) { all.push_back({ from + way }); }
-			if (isOf(other, from + way)) { all.push_back({ from + way, from + way }); }
+			if (isFree(</xsl:text><xsl:call-template name="way-on"><xsl:with-param name="from" select="'from'" /></xsl:call-template><xsl:text>)) { all.push_back({ </xsl:text><xsl:call-template name="way-on"><xsl:with-param name="from" select="'from'" /></xsl:call-template><xsl:text> }); }
+			if (isOf(other, </xsl:text><xsl:call-template name="way-on"><xsl:with-param name="from" select="'from'" /></xsl:call-template><xsl:text>)) { all.push_back({ </xsl:text><xsl:call-template name="way-on"><xsl:with-param name="from" select="'from'" /></xsl:call-template><xsl:text>, </xsl:text><xsl:call-template name="way-on"><xsl:with-param name="from" select="'from'" /></xsl:call-template><xsl:text> }); }
 		}
 </xsl:text></xsl:if>
     <xsl:if test="$hop-kinds/slide"><xsl:text>		for (const Cell way : goes.slides)
 		{
-			Cell to = from + way;
-			for (; isFree(to); to = to + way) { all.push_back({ to }); }
+			Cell to = </xsl:text><xsl:call-template name="way-on"><xsl:with-param name="from" select="'from'" /></xsl:call-template><xsl:text>;
+			for (; isFree(to); to = </xsl:text><xsl:call-template name="way-on"><xsl:with-param name="from" select="'to'" /></xsl:call-template><xsl:text>) { all.push_back({ to }); }
 			if (isOf(other, to)) { all.push_back({ to, to }); }
 		}
 </xsl:text></xsl:if>
@@ -501,14 +522,14 @@
 		// How good it is for a side to move now, the best the other can do after
 		// each of its moves weighed: more than atLeast is worth knowing, and more
 		// than atMost the other side will not let it have.
-		float value(const Board&amp; board, int side, int ahead, float atLeast, float atMost)
+		float value(const Board&amp; board, int side, int ahead, float atLeast, float atMost</xsl:text><xsl:if test="$unlike">, const Skill&amp; skill</xsl:if><xsl:text>)
 		{
-			if (ahead == 0 &amp;&amp; board.canMove(side)) { return worth(board, side); }
+			if (ahead == 0 &amp;&amp; board.canMove(side)) { return worth(board, side</xsl:text><xsl:if test="$unlike">, skill</xsl:if><xsl:text>); }
 			const std::vector&lt;Move&gt; moves = board.moves(side);
 			if (moves.empty()) { return -won - static_cast&lt;float&gt;(ahead); } // it has lost, and the later the better
 			for (const Move&amp; move : moves)
 			{
-				atLeast = std::max(atLeast, </xsl:text><xsl:if test="$goals">hasFilled(move.after, side) ? won + static_cast&lt;float&gt;(ahead) : </xsl:if><xsl:text>-value(move.after, 3 - side, ahead - 1, -atMost, -atLeast));
+				atLeast = std::max(atLeast, </xsl:text><xsl:if test="$goals">hasFilled(move.after, side) ? won + static_cast&lt;float&gt;(ahead) : </xsl:if><xsl:text>-value(move.after, 3 - side, ahead - 1, -atMost, -atLeast</xsl:text><xsl:if test="$unlike">, skill</xsl:if><xsl:text>));
 				if (atLeast &gt;= atMost) { break; }
 			}
 			return atLeast;
@@ -521,7 +542,7 @@
 		float best = -2 * won;
 		for (const Move&amp; move : board.moves(side))
 		{
-			const float good = </xsl:text><xsl:if test="$goals">hasFilled(move.after, side) ? won + static_cast&lt;float&gt;(skill.ahead) : </xsl:if><xsl:text>-value(move.after, 3 - side, skill.ahead - 1, -2 * won, 0.5f - best);
+			const float good = </xsl:text><xsl:if test="$goals">hasFilled(move.after, side) ? won + static_cast&lt;float&gt;(skill.ahead) : </xsl:if><xsl:text>-value(move.after, 3 - side, skill.ahead - 1, -2 * won, 0.5f - best</xsl:text><xsl:if test="$unlike">, skill</xsl:if><xsl:text>);
 			if (good &gt; best) { choices.best.clear(); }
 			if (good &gt;= best) { choices.best.push_back(move.cells); }
 			best = std::max(best, good);

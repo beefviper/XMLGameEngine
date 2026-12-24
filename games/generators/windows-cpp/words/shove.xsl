@@ -56,7 +56,7 @@
     <xsl:apply-templates select="." mode="refusable"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates><xsl:text>;</xsl:text>
   </xsl:template>
 
-  <xsl:variable name="sliding" select="$map-groups[@class = //slide/@class]" />
+  <xsl:variable name="sliding" select="$map-groups[@class = //slide[not(parent::moves)]/@class]" />
   <xsl:variable name="merging" select="$map-groups[collisions/collision/merge]" />
   <xsl:template name="step-names">
     <xsl:for-each select="$sliding"><xsl:text>&#9;&#9;bool slide</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>(Side side);&#10;</xsl:text></xsl:for-each>
@@ -87,7 +87,7 @@
   <!-- in its record -->
   <xsl:template name="merge-field"><xsl:if test="self::group[collisions/collision/merge]">&#9;&#9;bool merged = false; // in this slide&#10;</xsl:if></xsl:template>
 
-  <xsl:template match="slide" mode="verb">
+  <xsl:template match="slide[not(parent::moves)]" mode="verb">
 // In the order of how near they are to that side of their map.
 template &lt;typename Piece&gt;
 void nearestFirst(std::vector&lt;Piece*&gt;&amp; pieces, Side side)

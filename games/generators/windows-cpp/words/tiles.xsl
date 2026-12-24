@@ -28,7 +28,7 @@
     <xsl:text>&#9;&#9;layTiles(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>, </xsl:text>
     <xsl:call-template name="its-map"><xsl:with-param name="name" select="@map" /></xsl:call-template><xsl:text>, </xsl:text><xsl:choose>
       <xsl:when test="string-length(@char) &gt; 1"><xsl:value-of select="concat('&quot;', @char, '&quot;')" /></xsl:when>
-      <xsl:otherwise><xsl:value-of select="concat($quote, @char, $quote)" /></xsl:otherwise>
+      <xsl:otherwise><xsl:value-of select="concat($quote, substring('\', 1, number(@char = '\')), @char, $quote)" /></xsl:otherwise>
     </xsl:choose><xsl:text>);&#10;</xsl:text>
   </xsl:template>
   <xsl:variable name="quote">'</xsl:variable>

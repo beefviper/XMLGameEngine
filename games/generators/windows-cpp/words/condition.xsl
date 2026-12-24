@@ -52,7 +52,7 @@
       <xsl:when test="$picking[count(. | current()) = 1] and (not($grids[@many][@name = current()/@object or @class = current()/@class]) or $kinds[not(@many)][@class = current()/@class] or ../../condition)">for each of a few that differ</xsl:when>
       <xsl:when test="not($tests) and @sprite" />
       <xsl:when test="remaining and (@variable or @sprite or not(@object or @class))">of some that a test picks</xsl:when>
-      <xsl:when test="remaining and not(($kinds[not(parent::map) or self::group and $dying] | $outer-groups)[@name = current()/@object or @class = current()/@class])">of what is not there, or in a map</xsl:when>
+      <xsl:when test="remaining and not(($kinds[not(parent::map) or self::group and ($dying or $moving-pieces)] | $outer-groups)[@name = current()/@object or @class = current()/@class])">of what is not there, or in a map</xsl:when>
       <xsl:when test="remaining" />
       <xsl:when test="@distance and $tests and not(@class or @variable) and (@object = $objects[not(ancestor::map)]/@name or not(@object) and ancestor::*[self::object or self::group][1]) and ($objects | $kinds | $outer-groups)[not(ancestor::map)][@name = current()/@distance]" />
       <xsl:when test="@touching and (equal = 0 or above = 0 or atleast = 1) and @object = $objects[not(ancestor::map)]/@name and not(@variable or @class) and $objects[not(ancestor::map)][@class = current()/@touching]" />

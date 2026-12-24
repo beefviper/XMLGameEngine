@@ -13,20 +13,23 @@
   <xsl:variable name="looking-ahead" select="$states/computer/condition/think[@object = $maps/object/@name]" />
   <xsl:variable name="ahead-players" select="/game/computers/computer[lookahead]" />
   <xsl:variable name="slipping" select="$ahead-players/manner/slip" />
-  <xsl:variable name="weights" select="$ahead-players[1]/strategy/*[not(self::worth)]" />
+  <!-- the sides' computers weigh a board each its own way: a <think> with no computer
+       has the engine's, four ahead for pieces alone -->
+  <xsl:variable name="unlike" select="$moving-pieces and $looking-ahead[not(@by)][string(@computer) != string($looking-ahead[1]/@computer)]" />
+  <xsl:variable name="weights" select="$ahead-players[1]/strategy/*[not(self::worth)] | $ahead-players[$unlike][position() &gt; 1]/strategy/*[not(self::worth)][not(name() = $ahead-players[1]/strategy/*[not(self::worth)]/@*)][not(name(../../preceding-sibling::computer/strategy/*) = name())]" />
 
   <xsl:template match="computer/condition/think[@object = //map[cells]/object/@name]" mode="knows" priority="2">
     <xsl:choose>
       <xsl:when test="not($pieces)">over no board</xsl:when>
       <xsl:when test="@class or @depth or *">of a class or a depth of its own</xsl:when>
       <xsl:when test="not(../@variable = 'turn') or not(../@object = $players/member/@name)">when it is no player's turn</xsl:when>
-      <xsl:when test="not(@by or @computer)">by no computer</xsl:when>
-      <xsl:when test="count($looking-ahead) != 2 or $looking-ahead[1]/@button != $looking-ahead[2]/@button or string($looking-ahead[1]/@computer) != string($looking-ahead[2]/@computer) or $looking-ahead/ancestor::state[2]">unlike the other side's</xsl:when>
+      <xsl:when test="not(@by or @computer) and not($unlike and $ahead-players[1]/strategy/pieces and not($goals))">by no computer</xsl:when>
+      <xsl:when test="count($looking-ahead) != 2 or $looking-ahead[1]/@button != $looking-ahead[2]/@button or not($unlike) and string($looking-ahead[1]/@computer) != string($looking-ahead[2]/@computer) or $unlike and $ahead-players/manner[. != $ahead-players[1]/manner] or $looking-ahead/ancestor::state[2]">unlike the other side's</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="computer/condition/think/@object | computer/condition/think/@button" mode="knows" priority="2" />
   <xsl:template match="computers/computer/strategy[//map/group/moves]" mode="knows" priority="2">
-    <xsl:if test="*[not(self::lines or self::pieces or self::mobility or self::claims or self::worth or self::corners or self::toward or self::hindmost)] or . != ../../computer[1]/strategy">that weighs more than lines, or another way than the first</xsl:if>
+    <xsl:if test="*[not(self::lines or self::pieces or self::mobility or self::claims or self::worth or self::corners or self::toward or self::hindmost)] or . != ../../computer[1]/strategy and not($unlike)">that weighs more than lines, or another way than the first</xsl:if>
   </xsl:template>
   <xsl:template match="computers/computer/lookahead[//map/group/moves][depth] | computers/computer/manner[//map/group/moves][not(*[not(self::slip or self::pause or self::pace or self::beat)])]" mode="knows" priority="2" />
 
@@ -40,14 +43,19 @@
 	{
 		int ahead;
 </xsl:text>
+      <xsl:if test="$unlike"><xsl:text>		// what each thing about a board counts for
+</xsl:text><xsl:for-each select="$weights"><xsl:value-of select="concat('&#9;&#9;float ', name(), ' = 0;&#10;')" /></xsl:for-each></xsl:if>
       <xsl:if test="$slipping">&#9;&#9;float slips = 0;&#10;</xsl:if>
       <xsl:text>	};
 </xsl:text>
       <xsl:for-each select="$ahead-players">
-        <xsl:text>&#9;inline constexpr Skill </xsl:text><xsl:call-template name="skill-name" /><xsl:value-of select="concat('{ ', normalize-space(lookahead/depth))" />
+        <xsl:text>&#9;inline constexpr Skill </xsl:text><xsl:call-template name="skill-name" /><xsl:value-of select="concat('{ ', substring('.ahead = ', 1, 9 * $unlike), normalize-space(lookahead/depth))" />
+        <xsl:variable name="own" select="strategy/*" />
+        <xsl:if test="$unlike"><xsl:for-each select="$weights"><xsl:value-of select="concat(', .', name(), ' = ')" /><xsl:for-each select="$own[name() = name(current())]"><xsl:apply-templates select="." mode="value" /></xsl:for-each><xsl:if test="not($own[name() = name(current())])">0</xsl:if></xsl:for-each></xsl:if>
         <xsl:for-each select="manner/slip"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:for-each>
         <xsl:text> };&#10;</xsl:text>
       </xsl:for-each>
+      <xsl:if test="$looking-ahead[not(@by or @computer)]">&#9;inline constexpr Skill plainSkill{ .ahead = 4, .pieces = 1 };&#10;</xsl:if>
       <xsl:text>
 	// The moves a side finds best, all of them as good</xsl:text><xsl:if test="$slipping">, and those next best</xsl:if><xsl:text>.
 	struct Choices
@@ -72,11 +80,17 @@
 </xsl:text>
       <xsl:apply-templates select="$weights" mode="weighs" />
       <xsl:text>
-		// What the board is worth to that side.
-		float worth(const Board&amp; board, int side)
+		// What the board is worth to that side</xsl:text><xsl:if test="$unlike">, as that computer weighs it</xsl:if><xsl:text>.
+		float worth(const Board&amp; board, int side</xsl:text><xsl:if test="$unlike">, const Skill&amp; skill</xsl:if><xsl:text>)
 		{
-			return </xsl:text>
-      <xsl:for-each select="$weights">
+			</xsl:text>
+      <xsl:if test="$unlike">
+        <xsl:text>float total = 0;&#10;</xsl:text>
+        <xsl:for-each select="$weights"><xsl:value-of select="concat('&#9;&#9;&#9;if (skill.', name(), ' != 0) { total += skill.', name(), ' * ', name(), 'Of(board, side); }&#10;')" /></xsl:for-each>
+        <xsl:text>&#9;&#9;&#9;return total</xsl:text>
+      </xsl:if>
+      <xsl:if test="not($unlike)">return </xsl:if>
+      <xsl:for-each select="$weights[not($unlike)]">
         <xsl:if test="position() &gt; 1"> + </xsl:if>
         <xsl:if test="number(.) != 1"><xsl:apply-templates select="." mode="value" /> * </xsl:if>
         <xsl:value-of select="concat(name(), 'Of(board, side)')" />
@@ -227,6 +241,15 @@
 		}
 </xsl:text>
   </xsl:template>
+  <xsl:template match="strategy/mobility[//map/group/moves[step or jump or leap or slide]]" mode="weighs" priority="1">
+    <xsl:text>
+		// How many more moves it has than the other side.
+		float mobilityOf(const Board&amp; board, int side)
+		{
+			return static_cast&lt;float&gt;(board.moves(side).size()) - static_cast&lt;float&gt;(board.moves(3 - side).size());
+		}
+</xsl:text>
+  </xsl:template>
   <xsl:template match="strategy/mobility" mode="weighs">
     <xsl:text>
 		// How many moves it has more than the other side.
@@ -313,6 +336,18 @@
           <xsl:for-each select="$by/sprite[@name = $ahead-players/@name]">
             <xsl:if test="position() != last()"><xsl:apply-templates select=".." mode="field" /><xsl:text>.look == </xsl:text><xsl:variable name="sprite" select="@name" /><xsl:for-each select=".."><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each> ? </xsl:if>
             <xsl:call-template name="skill-name" />
+            <xsl:if test="position() != last()"> : </xsl:if>
+          </xsl:for-each>
+        </xsl:when>
+        <xsl:when test="$unlike">
+          <xsl:text>&#9;&#9;&#9;const Skill&amp; skill = </xsl:text>
+          <xsl:for-each select="$players/member">
+            <xsl:variable name="think" select="$looking-ahead[../@object = current()/@name]" />
+            <xsl:if test="position() != last()">onTurn == &amp;<xsl:apply-templates select="." mode="field" /> ? </xsl:if>
+            <xsl:choose>
+              <xsl:when test="$think/@computer"><xsl:for-each select="$ahead-players[@name = $think/@computer]"><xsl:call-template name="skill-name" /></xsl:for-each></xsl:when>
+              <xsl:otherwise>plainSkill</xsl:otherwise>
+            </xsl:choose>
             <xsl:if test="position() != last()"> : </xsl:if>
           </xsl:for-each>
         </xsl:when>

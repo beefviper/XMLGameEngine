@@ -336,6 +336,7 @@ set(windows_cpp_games
 	games/descriptions/coralkeep
 	games/descriptions/cornerhop
 	games/descriptions/crates
+	games/descriptions/crownfall
 	games/descriptions/cubehop
 	games/descriptions/cueball
 	games/descriptions/darkmanor
@@ -346,6 +347,7 @@ set(windows_cpp_games
 	games/descriptions/fenceline
 	games/descriptions/flaklanes
 	games/descriptions/fourinarow
+	games/descriptions/foxfold
 	games/descriptions/hailword
 	games/descriptions/hedgehop
 	games/descriptions/hivebreaker

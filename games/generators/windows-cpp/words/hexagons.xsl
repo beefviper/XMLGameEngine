@@ -6,7 +6,8 @@
 
 <!-- <cells><hex /></cells>: each row of the map half a tile further right than the one
      above. <cells><gap char="-" /></cells>: where a map's rows have that letter there is
-     no cell, and what goes from cell to cell goes on over it. -->
+     no cell, and what goes from cell to cell goes on over it. <edge char="-"><across />:
+     letters that are lines drawn from one cell to another, which pieces go along. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
@@ -15,10 +16,12 @@
 
   <xsl:template match="map/cells[hex or gap]" mode="knows" priority="2">
     <xsl:choose>
-      <xsl:when test="*[not(self::hex or self::gap[@char])] or @*">of more kinds than hexagons and gaps</xsl:when>
+      <xsl:when test="edge and (count(.. | $board-map) != 1 or not($moving-pieces) or hex)">with lines between them, of what no piece goes along</xsl:when>
+      <xsl:when test="*[not(self::hex or self::gap[@char] or self::edge)] or @*">of more kinds than hexagons and gaps</xsl:when>
       <xsl:when test="gap and ..//collision[@edge]">with gaps, where something meets the edge</xsl:when>
     </xsl:choose>
   </xsl:template>
+  <xsl:template match="cells/edge | cells/edge/@char | edge/across | edge/down | edge/falling | edge/rising" mode="knows" />
   <xsl:template match="cells/hex | cells/gap | cells/gap/@char" mode="knows" />
 
   <!-- what a map has at the end of its record: its gaps' letter, whether it slants -->
@@ -94,10 +97,11 @@ inline void trackOnto(Thing&amp; thing, const Map&amp; map, sf::Vector2f at, con
   <xsl:template name="board-shape">
     <xsl:if test="$board-map/cells/gap">
       <xsl:text>
-		// The shape of the board: a dot where there is a cell.
+		// The shape of the board: a dot where there is a cell</xsl:text><xsl:if test="$board-map/cells/edge">, and the lines between them</xsl:if><xsl:text>.
 		constexpr std::string_view shape[]{
 </xsl:text>
-      <xsl:for-each select="$board-map/row"><xsl:value-of select="concat('&#9;&#9;&#9;&quot;', translate(translate(., ../cells/gap/@char, ' '), translate(., concat(' .', ../cells/gap/@char), ''), '........................'), '&quot;,&#10;')" /></xsl:for-each>
+      <xsl:for-each select="$board-map[cells/edge]/row"><xsl:value-of select="concat('&#9;&#9;&#9;R&quot;(', translate(translate(., ../cells/gap/@char, ' '), concat(' ', ../cells/edge[across]/@char, ../cells/edge[down]/@char, ../cells/edge[falling]/@char, ../cells/edge[rising]/@char, translate(., concat(' ', ../cells/gap/@char, ../cells/edge[1]/@char, ../cells/edge[2]/@char, ../cells/edge[3]/@char, ../cells/edge[4]/@char), '')), concat(' ', substring('-', 1, count(../cells/edge/across)), substring('|', 1, count(../cells/edge/down)), substring('\', 1, count(../cells/edge/falling)), substring('/', 1, count(../cells/edge/rising)), '........................')), ')&quot;,&#10;')" /></xsl:for-each>
+      <xsl:for-each select="$board-map[not(cells/edge)]/row"><xsl:value-of select="concat('&#9;&#9;&#9;&quot;', translate(translate(., ../cells/gap/@char, ' '), translate(., concat(' .', ../cells/gap/@char), ''), '........................'), '&quot;,&#10;')" /></xsl:for-each>
       <xsl:text>		};
 </xsl:text>
     </xsl:if>
