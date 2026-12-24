@@ -117,12 +117,29 @@
     <xsl:variable name="said" select="scale | $from/scale[not(current()/scale)] | $styles/scale[not(current()/scale or $from/scale)]" />
     <xsl:variable name="scale">
       <xsl:choose>
-        <xsl:when test="$said"><xsl:value-of select="$said" /></xsl:when>
+        <!-- a number of the game's, by its name -->
+        <xsl:when test="$said"><xsl:apply-templates select="$said" mode="worked-out" /></xsl:when>
         <xsl:otherwise>1</xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
     <width><xsl:value-of select="$scale * string-length(normalize-space($rows[1]))" /></width>
     <height><xsl:value-of select="$scale * count($rows)" /></height>
+  </xsl:template>
+
+  <!-- a number, or what a sum of the game's own numbers comes to -->
+  <xsl:template match="*" mode="worked-out"><xsl:value-of select="normalize-space(.)" /></xsl:template>
+  <xsl:template match="*[*]" mode="worked-out"><xsl:apply-templates select="*[1]" mode="worked-out" /></xsl:template>
+  <xsl:template match="*[not(*)][string(number(.)) = 'NaN']" mode="worked-out" priority="2"><xsl:apply-templates select="/game/variables/variable[@name = normalize-space(current())]" mode="worked-out" /></xsl:template>
+  <xsl:template match="add | subtract | multiply | divide" mode="worked-out" priority="1">
+    <xsl:variable name="first"><xsl:apply-templates select="value[1]" mode="worked-out" /></xsl:variable>
+    <xsl:variable name="second"><xsl:apply-templates select="value[2]" mode="worked-out" /></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="value[3]">NaN</xsl:when>
+      <xsl:when test="self::add"><xsl:value-of select="$first + $second" /></xsl:when>
+      <xsl:when test="self::subtract"><xsl:value-of select="$first - $second" /></xsl:when>
+      <xsl:when test="self::multiply"><xsl:value-of select="$first * $second" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="$first div $second" /></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="@* | node()">

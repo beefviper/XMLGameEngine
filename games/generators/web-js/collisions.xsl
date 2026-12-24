@@ -231,11 +231,11 @@ function touchesAny(thing, others) {
   <xsl:variable name="counts"><xsl:for-each select="$grids"><n><xsl:value-of select="sum(columns[not(*)]) * (1 - not(rows)) * sum(rows[not(*)]) + (sum(columns[not(*)]) * not(rows) + sum(rows[not(*)]) * not(columns)) + sum(@many)" /></n></xsl:for-each></xsl:variable>
   <xsl:variable name="crowded" select="$touches and sum(exsl:node-set($counts)/n[string(number(.)) != 'NaN']) &gt; 150" />
 
-  <xsl:key name="verb" match="collision/* | action/* | input/*[not(self::button)] | condition/* | otherwise/* | timer/* | then/*" use="name()" />
+  <xsl:key name="verb" match="collision/* | frame/* | action/* | input/*[not(self::button)] | condition/* | otherwise/* | timer/* | then/*" use="name()" />
 
   <!-- The verbs the game uses, each once, a function each. -->
   <xsl:template name="verbs">
-    <xsl:for-each select="(//collision/* | //action/* | //input/* | //condition/* | //otherwise/* | //timer/* | //then/*)[generate-id() = generate-id(key('verb', name())[1])]">
+    <xsl:for-each select="(//collision/* | //frame/* | //action/* | //input/* | //condition/* | //otherwise/* | //timer/* | //then/*)[generate-id() = generate-id(key('verb', name())[1])]">
       <xsl:sort select="name()" />
       <xsl:apply-templates select="." mode="function-of" />
     </xsl:for-each>
@@ -1008,7 +1008,7 @@ function findTurnedRuns(picture, degrees</xsl:text><xsl:if test="$inked">, solid
     </xsl:if>
     <xsl:if test="$edges">
       <xsl:value-of select="concat($indent, 'for (const thing of ', $list, ') {&#10;',
-          $indent, '  if (!thing.atEdge', substring(' || thing.map', 1, 13 * boolean($edged-cells)), ') continue;&#10;',
+          $indent, '  if (!thing.atEdge', substring(' || thing.map', 1, 13 * boolean($edged-cells)), substring(&quot; || 'stride' in thing&quot;, 1, 21 * boolean($steppers)), ') continue;&#10;',
           $indent, &quot;  for (const side of ['top', 'bottom', 'left', 'right']) pairs.push({ thing, side });&#10;&quot;,
           $indent, '}&#10;')" />
     </xsl:if>
@@ -1076,8 +1076,8 @@ function shallowest(thing, other) {
       <xsl:if test="$surfaces"><xsl:call-template name="surface" /></xsl:if>
       <xsl:if test="$by-parts"><xsl:call-template name="touching" /></xsl:if>
       <xsl:call-template name="touches-any" />
-      <xsl:call-template name="riding" />
     </xsl:if>
+    <xsl:if test="$touches or $stepping"><xsl:call-template name="riding" /></xsl:if>
     <xsl:if test="$edges">
       <xsl:text>
 // When a thing goes past a side of the window within so many seconds.
@@ -1139,7 +1139,10 @@ function firstMeeting(pairs, seconds, met) {
 // Whether two are near enough to meet in the time, with something to spare for what
 // a rule does to them on the way.
 function couldMeet(thing, other, seconds) {
-  const reach = 40 + seconds * (Math.hypot(thing.velocityX, thing.velocityY) + Math.hypot(other.velocityX, other.velocityY));
+  const reach = 40 + seconds * (</xsl:text><xsl:choose>
+      <xsl:when test="$stepping">Math.hypot(goesX(thing), goesY(thing)) + Math.hypot(goesX(other), goesY(other))</xsl:when>
+      <xsl:otherwise>Math.hypot(thing.velocityX, thing.velocityY) + Math.hypot(other.velocityX, other.velocityY)</xsl:otherwise>
+    </xsl:choose><xsl:text>);
   return thing.x &lt; other.x + other.width + reach &amp;&amp; other.x &lt; thing.x + thing.width + reach
     &amp;&amp; thing.y &lt; other.y + other.height + reach &amp;&amp; other.y &lt; thing.y + thing.height + reach;
 }
@@ -1188,7 +1191,7 @@ function moveAll(seconds) {
     <xsl:text>    }
     if (!next) </xsl:text>
     <xsl:choose>
-      <xsl:when test="$newcomers"><xsl:text>break;
+      <xsl:when test="$newcomers or $steppers"><xsl:text>break;
 </xsl:text></xsl:when>
       <xsl:otherwise><xsl:text>return;
 </xsl:text></xsl:otherwise>
@@ -1216,6 +1219,7 @@ function moveAll(seconds) {
     </xsl:choose>
     <xsl:text>  }
 </xsl:text>
+    <xsl:if test="$steppers"><xsl:call-template name="step-past-sides" /></xsl:if>
     <xsl:if test="$pushed-out"><xsl:text>  // what was pushed or taken out past a side is put back against it&#10;</xsl:text></xsl:if>
     <xsl:if test="$pushed-out">
       <xsl:variable name="held-at" select="$pushed-out/ancestor-or-self::*/collisions/collision[stick]/@edge" />

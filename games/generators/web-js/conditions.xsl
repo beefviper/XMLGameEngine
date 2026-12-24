@@ -80,7 +80,7 @@ function speedOf(thing) {
     <xsl:if test="not(. = 'count' or . = 'sum' or (. = 'lowest' or . = 'highest') and ../*[self::atleast or self::atmost or self::above or self::below])"><xsl:value-of select="concat('the ', .)" /></xsl:if>
     <xsl:if test=". = 'count' and (../@variable or ../@distance or not(../@object or ../@class))">of a number</xsl:if>
     <xsl:if test=". = 'sum' and not(../@variable)">of nothing</xsl:if>
-    <xsl:if test="$hides and . != 'count' and not(. = 'lowest' and ../@distance = $objects/@name)">of things that may be out of play</xsl:if>
+    <xsl:if test="$hides and . != 'count' and not(. = 'highest' and ../*[self::atleast or self::above] or . = 'lowest' and ../*[self::atmost or self::below]) and not(. = 'lowest' and ../@distance = $objects/@name)">of things that may be out of play</xsl:if>
   </xsl:template>
   <xsl:template match="condition[@variable or not(@object or @class or @who = 'group')]/remaining" mode="knows" priority="2">of some that a test picks</xsl:template>
   <!-- how far it is from the nearest of some, middle to middle -->
@@ -200,6 +200,8 @@ function speedOf(thing) {
           <xsl:otherwise>.some(</xsl:otherwise>
         </xsl:choose>
         <xsl:value-of select="concat($one, ' =&gt; ')" />
+        <!-- what is out of play is not the highest of them -->
+        <xsl:if test="@total and $matched[count(. | $dying) = count($dying)]"><xsl:value-of select="concat($one, '.visible &amp;&amp; ')" /></xsl:if>
         <xsl:apply-templates select="." mode="test-of"><xsl:with-param name="it" select="$one" /><xsl:with-param name="number" select="$number" /></xsl:apply-templates>
         <xsl:text>)</xsl:text>
       </xsl:otherwise>

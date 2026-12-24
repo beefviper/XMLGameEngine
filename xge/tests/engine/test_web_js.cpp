@@ -83,6 +83,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "mossworm", "Mossworm", "function split(thing) {" },
 		{ "nightwings", "Night Wings", "if (spawn(makeMothling(), moth)) {" },
 		{ "pinball", "Pinball", "swing(leftflipper, down.flip, 30, -60, 0.1, seconds);" },
+		{ "prismfall", "Prism Fall", "if (turnBack(shards, side)) for (const each of shards) each.y += 12;" },
 		{ "puttpark", "Putt Park", "bounceOff(ball, other, side, 0.8);" },
 		{ "ravine", "Ravine", "sway: { from: 0, degrees: 35, seconds: 2.4 }" },
 		{ "robothalls", "Robot Halls", "if (canSee(robot, nearest(robot, [thePlayer]), [...posts, ...acrosses, ...downs, ...doors])) {" },

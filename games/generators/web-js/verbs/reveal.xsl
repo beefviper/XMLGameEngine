@@ -38,7 +38,8 @@ function reveal(things</xsl:text><xsl:if test="//reveal[normalize-space(.) != ''
     thing.reset(thing);
 </xsl:text>
     <xsl:if test="$timed"><xsl:text>    startTimers(thing);&#10;</xsl:text></xsl:if>
-    <xsl:if test="$animations"><xsl:text>    if ('shown' in thing) thing.shown = 0;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$animations"><xsl:text>    </xsl:text><xsl:if test="$marching">if ('waited' in thing) startMarching(thing);
+    else </xsl:if><xsl:text>if ('shown' in thing) thing.shown = 0;&#10;</xsl:text></xsl:if>
     <xsl:text>    thing.visible = true;
   }
 }

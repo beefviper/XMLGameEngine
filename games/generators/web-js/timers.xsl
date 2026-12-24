@@ -165,9 +165,14 @@ function passTime(seconds) {
 </xsl:text>
       <xsl:if test="$animations">
         <xsl:value-of select="concat('  for (const thing of ', $things, ') {&#10;')" />
+        <xsl:if test="$marching">
+          <xsl:text>    if (</xsl:text><xsl:if test="$hides">thing.visible &amp;&amp; </xsl:if><xsl:text>'waited' in thing) march(thing, seconds);&#10;    else </xsl:text>
+        </xsl:if>
+        <xsl:variable name="in"><xsl:if test="not($marching)"><xsl:text>    </xsl:text></xsl:if></xsl:variable>
+        <xsl:value-of select="$in" />
         <xsl:choose>
-          <xsl:when test="$once or $pictured-parts"><xsl:text>    if ('shown' in thing</xsl:text><xsl:if test="$hides"> &amp;&amp; thing.visible</xsl:if><xsl:text>) showFor(thing, seconds);&#10;</xsl:text></xsl:when>
-          <xsl:otherwise><xsl:text>    if ('shown' in thing</xsl:text><xsl:if test="$hides"> &amp;&amp; thing.visible</xsl:if><xsl:text>) thing.shown += seconds;&#10;</xsl:text></xsl:otherwise>
+          <xsl:when test="$once or $pictured-parts"><xsl:text>if ('shown' in thing</xsl:text><xsl:if test="$hides"> &amp;&amp; thing.visible</xsl:if><xsl:text>) showFor(thing, seconds);&#10;</xsl:text></xsl:when>
+          <xsl:otherwise><xsl:text>if ('shown' in thing</xsl:text><xsl:if test="$hides"> &amp;&amp; thing.visible</xsl:if><xsl:text>) thing.shown += seconds;&#10;</xsl:text></xsl:otherwise>
         </xsl:choose>
         <xsl:text>  }&#10;</xsl:text>
       </xsl:if>

@@ -57,6 +57,7 @@
     <xsl:apply-templates select="." mode="look-size" />
     <xsl:text>animation: </xsl:text>
     <xsl:choose>
+      <xsl:when test="count(. | $marching) = count($marching)"><xsl:apply-templates select="." mode="beating"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:when>
       <xsl:when test="@from"><xsl:apply-templates select="/game/pictures/animation[@name = current()/@from]" mode="called" /></xsl:when>
       <xsl:otherwise><xsl:apply-templates select="." mode="frames"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:otherwise>
     </xsl:choose>
@@ -95,6 +96,9 @@
   <xsl:variable name="flips" select="boolean(//bitmap/flip)" />
 
   <xsl:key name="picture" match="pictures/bitmap" use="@name" />
+  <xsl:key name="shown" match="sprite/bitmap | frame/bitmap" use="@from" />
+  <!-- Those of a picture that says no scale itself, but has the same wherever it shows. -->
+  <xsl:variable name="scale-shared" select="//objects//bitmap[@from][scale][not(key('picture', @from)/scale)][count(key('shown', @from)) = count(key('shown', @from)[string(scale) = string(key('shown', @from)[1]/scale)])]" />
 
   <!-- pictures.rocket -->
   <xsl:template match="pictures/bitmap" mode="called">
@@ -166,9 +170,10 @@ const animations = {
     <xsl:param name="indent" />
     <xsl:variable name="line" select="concat('&#10;', $indent, '  ')" />
     <xsl:value-of select="concat('{', $line, 'scale: ')" />
-    <xsl:variable name="scale" select="(scale | /game/styles/style[@name = current()/@style]/scale[not(current()/scale)])[1]" />
+    <xsl:variable name="shared" select="key('shown', self::*[parent::pictures]/@name)[count(. | $scale-shared) = count($scale-shared)]/scale" />
+    <xsl:variable name="scale" select="(scale | /game/styles/style[@name = current()/@style]/scale[not(current()/scale)] | $shared[not(current()/scale)])[1]" />
     <xsl:choose>
-      <xsl:when test="$scale"><xsl:value-of select="number($scale)" /></xsl:when>
+      <xsl:when test="$scale"><xsl:apply-templates select="$scale" mode="value" /></xsl:when>
       <xsl:otherwise>1</xsl:otherwise>
     </xsl:choose>
     <xsl:value-of select="concat(',', $line, 'colors: { ')" /><xsl:apply-templates select="." mode="colors" /><xsl:text> },</xsl:text>
@@ -220,12 +225,12 @@ const animations = {
     <xsl:variable name="from" select="key('picture', @from)" />
     <xsl:choose>
       <xsl:when test="not(@from)"><xsl:apply-templates select="." mode="picture"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:when>
-      <xsl:when test="not(@style or row or scale or color or flip)"><xsl:apply-templates select="$from" mode="called" /></xsl:when>
+      <xsl:when test="not(@style or row or scale[count(.. | $scale-shared) != count($scale-shared)] or color or flip)"><xsl:apply-templates select="$from" mode="called" /></xsl:when>
       <xsl:otherwise>
         <xsl:variable name="name"><xsl:apply-templates select="$from" mode="called" /></xsl:variable>
-        <xsl:variable name="scale" select="(scale | /game/styles/style[@name = current()/@style]/scale[not(current()/scale or $from/scale)])[1]" />
+        <xsl:variable name="scale" select="(scale[count(.. | $scale-shared) != count($scale-shared)] | /game/styles/style[@name = current()/@style]/scale[not(current()/scale or $from/scale)])[1]" />
         <xsl:value-of select="concat('{ ...', $name)" />
-        <xsl:if test="$scale"><xsl:value-of select="concat(', scale: ', number($scale))" /></xsl:if>
+        <xsl:if test="$scale"><xsl:text>, scale: </xsl:text><xsl:apply-templates select="$scale" mode="value" /></xsl:if>
         <xsl:if test="@style or color"><xsl:value-of select="concat(', colors: { ...', $name, '.colors, ')" /><xsl:apply-templates select="." mode="own-colors" /><xsl:text> }</xsl:text></xsl:if>
         <xsl:if test="flip"><xsl:value-of select="concat(&quot;, flip: '&quot;, normalize-space(flip), &quot;'&quot;)" /></xsl:if>
         <xsl:if test="row"><xsl:text>, rows: </xsl:text><xsl:apply-templates select="." mode="rows"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:if>
@@ -254,6 +259,7 @@ function pictureOf(thing) {
   const { picture, animation } = </xsl:text><xsl:if test="//objects//sprite[2]">thing.looks?.[thing.look] ?? </xsl:if><xsl:text>thing;
   if (!animation) return picture;
 </xsl:text>
+        <xsl:if test="$marching"><xsl:text>  if (animation.beat) return animation.frames[thing.shown];&#10;</xsl:text></xsl:if>
         <xsl:choose>
           <xsl:when test="$pictured-parts"><xsl:text>  return animation.frames[frameShown(animation, thing.shown)];
 }
