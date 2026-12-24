@@ -334,6 +334,7 @@ set(windows_cpp_games
 	games/descriptions/checkers
 	games/descriptions/cometrun
 	games/descriptions/coralkeep
+	games/descriptions/cornerhop
 	games/descriptions/crates
 	games/descriptions/cubehop
 	games/descriptions/cueball
@@ -372,6 +373,7 @@ set(windows_cpp_games
 	games/descriptions/snowhouse
 	games/descriptions/sparring
 	games/descriptions/speedway
+	games/descriptions/starleap
 	games/descriptions/subhunt
 	games/descriptions/sunwell
 	games/descriptions/swarmdive

@@ -64,9 +64,9 @@
     <xsl:for-each select="row">
       <xsl:text>&#9;&#9;</xsl:text><xsl:call-template name="cpp-string"><xsl:with-param name="text" select="string(.)" /></xsl:call-template><xsl:text>,&#10;</xsl:text>
     </xsl:for-each>
-    <xsl:text>&#9;} };&#10;</xsl:text>
+    <xsl:text>&#9;}</xsl:text><xsl:call-template name="map-kind" /><xsl:text> };&#10;</xsl:text>
       </xsl:when>
-      <xsl:otherwise><xsl:value-of select="concat('std::vector&lt;std::string_view&gt;(', number(rows), ', &quot;', str:padding(columns, ' '), '&quot;) };&#10;')" /></xsl:otherwise>
+      <xsl:otherwise><xsl:value-of select="concat('std::vector&lt;std::string_view&gt;(', number(rows), ', &quot;', str:padding(columns, ' '), '&quot;)')" /><xsl:call-template name="map-kind" /><xsl:text> };&#10;</xsl:text></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 
@@ -288,7 +288,7 @@
     <xsl:text>&#10;&#9;// that took it away.&#10;&#9;</xsl:text>
     <xsl:apply-templates select="." mode="step-head"><xsl:with-param name="class" select="'Game::'" /></xsl:apply-templates><xsl:text>&#10;&#9;{&#10;</xsl:text>
     <xsl:if test="$goes"><xsl:value-of select="concat('&#9;&#9;const Side side = ', $it, '.way;&#10;')" /></xsl:if>
-    <xsl:value-of select="concat('&#9;&#9;const Cell next = beside(', $it, '.cell, side);&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;const Cell next = beside(', substring(concat($map, ', '), 1, 99 * boolean(../cells/gap)), $it, '.cell, side);&#10;')" />
     <xsl:choose>
       <xsl:when test="collisions/collision[@edge]">
         <xsl:value-of select="concat('&#9;&#9;if (!', $map, '.has(next))&#10;&#9;&#9;{&#10;&#9;&#9;&#9;')" />
@@ -391,13 +391,13 @@ struct Map
 	sf::Vector2f corner;
 	sf::Vector2f tile;
 	std::vector&lt;std::string_view&gt; rows;
-
-	bool has(Cell cell) const
+</xsl:text><xsl:call-template name="map-kind-fields" /><xsl:text>
+	bool </xsl:text><xsl:value-of select="concat(substring('has', 1, 3 * not($gap-maps)), substring('isInside', 1, 8 * boolean($gap-maps)))" /><xsl:text>(Cell cell) const
 	{
 		return cell.row &gt;= 1 &amp;&amp; cell.row &lt;= static_cast&lt;int&gt;(rows.size())
 			&amp;&amp; cell.column &gt;= 1 &amp;&amp; cell.column &lt;= static_cast&lt;int&gt;(rows.front().size());
 	}
-};
+</xsl:text><xsl:call-template name="map-kind-functions" /><xsl:text>};
 
 // Runs `run` with each cell of a map and its letter, a row after the other.
 template &lt;typename Run&gt;
@@ -415,13 +415,13 @@ void eachCell(const Map&amp; map, Run run)
 		}
 	}
 }
-
+</xsl:text><xsl:call-template name="over-gaps" /><xsl:text>
 // Into a cell, its middle on the cell's.
 inline void putInCell(Thing&amp; thing, const Map&amp; map, Cell cell)
 {
-	const sf::Vector2f before{ static_cast&lt;float&gt;(cell.column) - 0.5f, static_cast&lt;float&gt;(cell.row) - 0.5f };
-	thing.cell = cell;
-	thing.position = map.corner + map.tile.componentWiseMul(before) - thing.size / 2.0f;
+</xsl:text><xsl:if test="not($slanted-maps)">	const sf::Vector2f before{ static_cast&lt;float&gt;(cell.column) - 0.5f, static_cast&lt;float&gt;(cell.row) - 0.5f };
+</xsl:if><xsl:text>	thing.cell = cell;
+	thing.position = </xsl:text><xsl:if test="$slanted-maps">map.middleOf(cell)</xsl:if><xsl:if test="not($slanted-maps)">map.corner + map.tile.componentWiseMul(before)</xsl:if><xsl:text> - thing.size / 2.0f;
 }
 
 // Which of them is in that cell, if any.

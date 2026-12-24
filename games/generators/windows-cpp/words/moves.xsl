@@ -32,6 +32,121 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- <toward class="bottom" />: the cells of that class, on a map laid in the same place -->
+  <xsl:variable name="goals" select="$moving-pieces/moves/toward" />
+  <xsl:variable name="goal-map" select="//map[group/@class = $goals[1]/@class]" />
+  <xsl:template match="moves/toward | moves/toward/@class" mode="knows" priority="3" />
+  <xsl:template match="moves/toward" mode="knows" priority="4">
+    <xsl:if test="not($goal-map[group/@class = $second-side-goal]) or string($goal-map/position) != string($board-map/position) or string($goal-map/tile) != string($board-map/tile) or count($goal-map/row) != count($board-map/row)">a class of no other map laid there</xsl:if>
+  </xsl:template>
+  <xsl:variable name="second-side-goal" select="$moving-pieces[@class = $second-side]/moves/toward/@class" />
+  <xsl:variable name="first-goals" select="$goal-map/group[@class = $goals/@class][@class != $second-side-goal]" />
+  <xsl:variable name="second-goals" select="$goal-map/group[@class = $second-side-goal]" />
+
+  <!-- the live numbers: how many of its cells have a piece, how many of its pieces are there -->
+  <xsl:template match="condition[@total = 'sum'][@variable = 'covered'][@class = //moves/toward/@class][atleast]" mode="test" priority="3">
+    <xsl:value-of select="concat('boardNow().covered(', 1 + (@class = $second-side-goal), ') &gt;= ', normalize-space(atleast))" />
+  </xsl:template>
+  <xsl:template match="condition[@total = 'sum'][@variable = 'arrived'][@class = //map/group[moves/toward]/@class][atleast]" mode="test" priority="3">
+    <xsl:value-of select="concat('boardNow().arrived(', 1 + (@class = $second-side), ') &gt;= ', normalize-space(atleast))" />
+  </xsl:template>
+  <xsl:template match="condition[@variable = 'covered' or @variable = 'arrived']/@total" mode="knows" priority="3" />
+
+  <xsl:template name="goals-struct">
+    <xsl:if test="$goals"><xsl:text>		int covered(int side) const; // of the cells that side is going to, those with a piece
+		int arrived(int side) const; // of its pieces, those that are there
+</xsl:text></xsl:if>
+  </xsl:template>
+  <xsl:template name="goals-rows">
+    <xsl:variable name="others"><xsl:for-each select="$goal-map/group[count(. | $first-goals | $second-goals) != count($first-goals | $second-goals)]"><xsl:value-of select="@char" /></xsl:for-each></xsl:variable>
+    <xsl:text>		// Where the sides are going: the cells of each, by its number.
+		constexpr std::string_view goals[]{
+</xsl:text>
+    <xsl:for-each select="$goal-map/row"><xsl:value-of select="concat('&#9;&#9;&#9;&quot;', translate(., concat($first-goals/@char, $second-goals/@char, $others), concat('12', translate($others, $others, '....................'))), '&quot;,&#10;')" /></xsl:for-each>
+    <xsl:text>		};
+
+		bool isGoal(int side, Cell cell)
+		{
+			return goals[static_cast&lt;std::size_t&gt;(cell.row - 1)][static_cast&lt;std::size_t&gt;(cell.column - 1)] == (side == 1 ? '1' : '2');
+		}
+</xsl:text>
+    <xsl:if test="$weights[self::toward or self::hindmost]"><xsl:text>
+		int stepsBetween(Cell from, Cell to)
+		{
+			const int across = std::abs(to.column - from.column);
+			const int down = std::abs(to.row - from.row);
+			return </xsl:text><xsl:choose><xsl:when test="$hexagons">(across + down + std::abs(to.column - from.column + to.row - from.row)) / 2</xsl:when><xsl:otherwise>std::max(across, down)</xsl:otherwise></xsl:choose><xsl:text>;
+		}
+
+		// The goal's cell furthest from the middle of the board.
+		Cell tipOf(int side)
+		{
+			Cell tip;
+			int furthest = -1;
+			for (const Cell cell : allCells)
+			{
+				const int across = std::abs(2 * cell.column - Board::columns - 1);
+				const int down = std::abs(2 * cell.row - Board::rows - 1);
+				const int steps = </xsl:text><xsl:choose><xsl:when test="$hexagons">(across + down + std::abs(2 * (cell.column + cell.row - 1) - Board::columns - Board::rows)) / 2</xsl:when><xsl:otherwise>across + down</xsl:otherwise></xsl:choose><xsl:text>;
+				if (isGoal(side, cell) &amp;&amp; steps / 2 &gt; furthest) { tip = cell; furthest = steps / 2; }
+			}
+			return tip;
+		}
+		const Cell tips[]{ tipOf(1), tipOf(2) };
+</xsl:text></xsl:if>
+  </xsl:template>
+  <xsl:template name="goals-rules">
+    <xsl:text>
+	int Board::covered(int side) const
+	{
+		return static_cast&lt;int&gt;(std::ranges::count_if(allCells, [&amp;](Cell cell) { return isGoal(side, cell) &amp;&amp; at(cell) != Piece::None; }));
+	}
+
+	int Board::arrived(int side) const
+	{
+		return static_cast&lt;int&gt;(std::ranges::count_if(allCells, [&amp;](Cell cell) { return isGoal(side, cell) &amp;&amp; isOf(side, cell); }));
+	}
+</xsl:text>
+  </xsl:template>
+  <xsl:template match="strategy/toward" mode="weighs"><xsl:text>
+		// How many steps nearer its pieces are to the far tip of where they are
+		// going than the other side's to theirs.
+		float towardOf(const Board&amp; board, int side)
+		{
+			const auto far = [&amp;](int one)
+			{
+				int steps = 0;
+				for (const Cell cell : allCells) { if (board.isOf(one, cell)) { steps += stepsBetween(cell, tips[one - 1]); } }
+				return steps;
+			};
+			return static_cast&lt;float&gt;(far(3 - side) - far(side));
+		}
+</xsl:text></xsl:template>
+  <xsl:template match="strategy/hindmost" mode="weighs"><xsl:text>
+		// The same of the piece furthest behind: left there, it is shut in.
+		float hindmostOf(const Board&amp; board, int side)
+		{
+			const auto far = [&amp;](int one)
+			{
+				int steps = 0;
+				for (const Cell cell : allCells) { if (board.isOf(one, cell)) { steps = std::max(steps, stepsBetween(cell, tips[one - 1])); } }
+				return steps;
+			};
+			return static_cast&lt;float&gt;(far(3 - side) - far(side));
+		}
+</xsl:text></xsl:template>
+  <xsl:template name="goals-search"><xsl:text>
+		// Whether a side has filled where it is going: all its pieces there, or
+		// every cell taken and one of them its own.
+		bool hasFilled(const Board&amp; board, int side)
+		{
+			const int there = board.arrived(side);
+			const auto own = std::ranges::count_if(allCells, [&amp;](Cell cell) { return board.isOf(side, cell); });
+			const auto all = std::ranges::count_if(allCells, [&amp;](Cell cell) { return isGoal(side, cell); });
+			return there == own || (there &gt; 0 &amp;&amp; board.covered(side) == all);
+		}
+</xsl:text></xsl:template>
+
   <!-- the picker's -->
   <xsl:template match="map/object/actions/action/pick | pick/only | map/object/actions/action/place" mode="knows"><xsl:if test="not($moving-pieces) or @class">where no piece goes from cell to cell</xsl:if></xsl:template>
   <xsl:template match="map/object/actions/action/drop" mode="knows" priority="3"><xsl:if test="not($moving-pieces)">by one that carries nothing</xsl:if></xsl:template>
@@ -107,8 +222,9 @@
     <xsl:text>
 		std::array&lt;Piece, columns * rows&gt; cells{};
 
-		bool has(Cell cell) const { return cell.column &gt;= 1 &amp;&amp; cell.column &lt;= columns &amp;&amp; cell.row &gt;= 1 &amp;&amp; cell.row &lt;= rows; }
-		Piece&amp; at(Cell cell) { return cells[static_cast&lt;std::size_t&gt;((cell.row - 1) * columns + cell.column - 1)]; }
+		bool </xsl:text><xsl:value-of select="concat(substring('has', 1, 3 * not($board-map/cells/gap)), substring('isInside', 1, 8 * boolean($board-map/cells/gap)))" /><xsl:text>(Cell cell) const { return cell.column &gt;= 1 &amp;&amp; cell.column &lt;= columns &amp;&amp; cell.row &gt;= 1 &amp;&amp; cell.row &lt;= rows; }
+</xsl:text><xsl:if test="$board-map/cells/gap">		bool has(Cell cell) const; // a cell, and not a gap
+</xsl:if><xsl:text>		Piece&amp; at(Cell cell) { return cells[static_cast&lt;std::size_t&gt;((cell.row - 1) * columns + cell.column - 1)]; }
 		Piece at(Cell cell) const { return cells[static_cast&lt;std::size_t&gt;((cell.row - 1) * columns + cell.column - 1)]; }
 		bool isFree(Cell cell) const { return has(cell) &amp;&amp; at(cell) == Piece::None; }
 		bool isOf(int side, Cell cell) const { return has(cell) &amp;&amp; sideOf(at(cell)) == side; }
@@ -124,6 +240,7 @@
 </xsl:text>
     <xsl:if test="//pick/only or $board-marks[self::movable]">&#9;&#9;std::vector&lt;Cell&gt; movable(int side) const; // the cells of the pieces that can move&#10;</xsl:if>
     <xsl:if test="$looking-ahead">&#9;&#9;std::vector&lt;Move&gt; moves(int side) const;&#10;</xsl:if>
+    <xsl:call-template name="goals-struct" />
     <xsl:if test="$counts-turns"><xsl:text>
 		bool operator==(const Board&amp;) const = default;
 </xsl:text></xsl:if>
@@ -149,6 +266,8 @@
 	namespace
 	{
 </xsl:text>
+    <xsl:call-template name="board-shape" />
+    <xsl:if test="$goals"><xsl:call-template name="goals-rows" /><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:call-template name="named-ways" />
     <xsl:text>
 		// The ways a kind of piece goes.
@@ -196,7 +315,12 @@
 		return piece &lt; Piece::</xsl:text><xsl:value-of select="$second" /><xsl:text> ? 1 : 2;
 	}
 
-	std::vector&lt;Hop&gt; Board::hops(Cell from</xsl:text><xsl:if test="$on">, bool goingOn</xsl:if><xsl:text>) const
+</xsl:text><xsl:if test="$board-map/cells/gap">	bool Board::has(Cell cell) const
+	{
+		return isInside(cell) &amp;&amp; shape[static_cast&lt;std::size_t&gt;(cell.row - 1)][static_cast&lt;std::size_t&gt;(cell.column - 1)] == '.';
+	}
+
+</xsl:if><xsl:text>	std::vector&lt;Hop&gt; Board::hops(Cell from</xsl:text><xsl:if test="$on">, bool goingOn</xsl:if><xsl:text>) const
 	{
 		const Goes&amp; goes = goesOf(at(from));
 </xsl:text>
@@ -281,6 +405,7 @@
 		return ends;
 	}
 </xsl:text></xsl:if>
+    <xsl:if test="$goals"><xsl:call-template name="goals-rules" /></xsl:if>
     <xsl:if test="$looking-ahead"><xsl:call-template name="whole-moves" /></xsl:if>
   </xsl:template>
 
@@ -371,6 +496,7 @@
   </xsl:template>
 
   <xsl:template name="moves-search">
+    <xsl:if test="$goals"><xsl:call-template name="goals-search" /></xsl:if>
     <xsl:text>
 		// How good it is for a side to move now, the best the other can do after
 		// each of its moves weighed: more than atLeast is worth knowing, and more
@@ -382,7 +508,7 @@
 			if (moves.empty()) { return -won - static_cast&lt;float&gt;(ahead); } // it has lost, and the later the better
 			for (const Move&amp; move : moves)
 			{
-				atLeast = std::max(atLeast, -value(move.after, 3 - side, ahead - 1, -atMost, -atLeast));
+				atLeast = std::max(atLeast, </xsl:text><xsl:if test="$goals">hasFilled(move.after, side) ? won + static_cast&lt;float&gt;(ahead) : </xsl:if><xsl:text>-value(move.after, 3 - side, ahead - 1, -atMost, -atLeast));
 				if (atLeast &gt;= atMost) { break; }
 			}
 			return atLeast;
@@ -395,7 +521,7 @@
 		float best = -2 * won;
 		for (const Move&amp; move : board.moves(side))
 		{
-			const float good = -value(move.after, 3 - side, skill.ahead - 1, -2 * won, 0.5f - best);
+			const float good = </xsl:text><xsl:if test="$goals">hasFilled(move.after, side) ? won + static_cast&lt;float&gt;(skill.ahead) : </xsl:if><xsl:text>-value(move.after, 3 - side, skill.ahead - 1, -2 * won, 0.5f - best);
 			if (good &gt; best) { choices.best.clear(); }
 			if (good &gt;= best) { choices.best.push_back(move.cells); }
 			best = std::max(best, good);

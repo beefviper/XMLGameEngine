@@ -38,7 +38,7 @@
   </xsl:template>
 
   <xsl:template match="track" mode="verb">
-    <xsl:if test="$maps//track">
+    <xsl:if test="$maps//track[count(. | $onto-tracks) != count($onto-tracks)]">
 // Into the column that far across the window, and the row that far down it, when
 // the map has one there.
 inline void trackColumn(Thing&amp; thing, const Map&amp; map, float x)

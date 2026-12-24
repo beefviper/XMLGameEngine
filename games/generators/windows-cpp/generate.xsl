@@ -109,6 +109,7 @@
   <xsl:include href="words/tether.xsl" />
   <xsl:include href="words/marks.xsl" />
   <xsl:include href="words/claims.xsl" />
+  <xsl:include href="words/hexagons.xsl" />
   <xsl:include href="words/moves.xsl" />
   <xsl:include href="words/onto.xsl" />
   <xsl:include href="words/think.xsl" />

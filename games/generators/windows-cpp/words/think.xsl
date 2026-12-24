@@ -26,7 +26,7 @@
   </xsl:template>
   <xsl:template match="computer/condition/think/@object | computer/condition/think/@button" mode="knows" priority="2" />
   <xsl:template match="computers/computer/strategy[//map/group/moves]" mode="knows" priority="2">
-    <xsl:if test="*[not(self::lines or self::pieces or self::mobility or self::claims or self::worth or self::corners)] or . != ../../computer[1]/strategy">that weighs more than lines, or another way than the first</xsl:if>
+    <xsl:if test="*[not(self::lines or self::pieces or self::mobility or self::claims or self::worth or self::corners or self::toward or self::hindmost)] or . != ../../computer[1]/strategy">that weighs more than lines, or another way than the first</xsl:if>
   </xsl:template>
   <xsl:template match="computers/computer/lookahead[//map/group/moves][depth] | computers/computer/manner[//map/group/moves][not(*[not(self::slip or self::pause or self::pace or self::beat)])]" mode="knows" priority="2" />
 

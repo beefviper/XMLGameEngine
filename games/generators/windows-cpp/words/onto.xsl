@@ -10,7 +10,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:variable name="onto-hops" select="$maps//action/hop[onto]" />
-  <xsl:variable name="onto-tracks" select="$maps//action/track[onto]" />
+  <xsl:variable name="onto-tracks" select="$maps//action/track[onto or ancestor::map/cells/*]" />
 
   <xsl:template match="hop/onto | track/onto | onto/@class" mode="knows" />
   <xsl:template match="hop[onto] | track[onto]" mode="knows" priority="2">
@@ -22,6 +22,7 @@
   </xsl:template>
 
   <!-- cellsOf(hslots, vslots) -->
+  <xsl:template match="track[not(onto)]" mode="onto-cells" priority="1">cellsOf(<xsl:apply-templates select="ancestor::map" mode="field" />)</xsl:template>
   <xsl:template match="hop | track" mode="onto-cells">
     <xsl:text>cellsOf(</xsl:text>
     <xsl:for-each select="$maps/group[@class = current()/onto/@class]"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:apply-templates select="." mode="field" /></xsl:for-each>
@@ -38,7 +39,7 @@
 
   <!-- in verbs.h -->
   <xsl:template name="onto-verbs">
-    <xsl:if test="$onto-hops or $onto-tracks">
+    <xsl:if test="$onto-hops or $onto-tracks/onto">
       <xsl:text>
 // The cells those are in.
 template &lt;typename... Groups&gt;
@@ -87,7 +88,9 @@ inline bool hopOnto(Thing&amp; thing, const Map&amp; map, Side side, const std::
 }
 </xsl:text>
     </xsl:if>
-    <xsl:if test="$onto-tracks">
+    <xsl:call-template name="every-cell" />
+    <xsl:if test="$onto-tracks and $slanted-maps"><xsl:call-template name="track-slanted" /></xsl:if>
+    <xsl:if test="$onto-tracks and not($slanted-maps)">
       <xsl:text>
 // Into the one of those cells whose middle is nearest, while it points over the map.
 inline void trackOnto(Thing&amp; thing, const Map&amp; map, sf::Vector2f at, const std::vector&lt;Cell&gt;&amp; cells)
