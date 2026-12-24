@@ -51,6 +51,7 @@
   <xsl:template name="first-turn">
     <xsl:for-each select="$players[1]">
       <xsl:text>&#9;&#9;onTurn = &amp;</xsl:text><xsl:apply-templates select="member[1]" mode="field" /><xsl:text>;&#10;</xsl:text>
+      <xsl:if test="$supplied"><xsl:for-each select="member"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat('.supply = ', normalize-space($supplied[1]/moves/supply), ';&#10;')" /></xsl:for-each></xsl:if>
       <xsl:for-each select="member/variables/variable">
         <xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="../.." mode="field" />.<xsl:call-template name="member-name" /> = <xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
@@ -79,6 +80,7 @@
       <xsl:for-each select="member[position() != last()]"><xsl:text>onTurn == &amp;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat(' ? ', position(), ' : ')" /></xsl:for-each>
       <xsl:value-of select="concat(count(member), ';&#10;&#9;}&#10;')" />
       <xsl:text>&#10;&#9;// The next one's turn.&#10;&#9;void Game::passTurn()&#10;&#9;{&#10;</xsl:text>
+      <xsl:if test="$mills">&#9;&#9;if (owesTake) { return; }&#10;</xsl:if>
       <xsl:if test="turns/@sprite"><xsl:call-template name="player-looks"><xsl:with-param name="who" select="'*onTurn'" /></xsl:call-template></xsl:if>
       <xsl:choose>
         <xsl:when test="member[3]">

@@ -12,7 +12,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="checked" select="$maps[checks]" />
+  <xsl:variable name="checked" select="$maps[checks/*[not(self::line[take])]]" />
 
   <xsl:template match="map[group/shape]/checks | checks/full | checks/full/@class | full/clear[not(* or @*)] | full/collapse[not(* or @*)]" mode="knows" />
   <xsl:template match="checks/full" mode="knows" priority="2"><xsl:if test="count(ancestor::map/group[not(shape)][not(current()/@class) or @class = current()/@class]) != 1">of several kinds of things</xsl:if></xsl:template>

@@ -379,6 +379,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/steps.xsl"
 	"games/generators/windows-cpp/words/stick.xsl"
 	"games/generators/windows-cpp/words/stop.xsl"
+	"games/generators/windows-cpp/words/supply.xsl"
 	"games/generators/windows-cpp/words/swing.xsl"
 	"games/generators/windows-cpp/words/tether.xsl"
 	"games/generators/windows-cpp/words/text.xsl"

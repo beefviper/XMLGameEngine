@@ -223,7 +223,7 @@
     <xsl:variable name="on" select="$hop-kinds[jump or leap]" />
     <xsl:text>
 		std::array&lt;Piece, columns * rows&gt; cells{};
-
+</xsl:text><xsl:call-template name="supply-fields" /><xsl:text>
 		bool </xsl:text><xsl:value-of select="concat(substring('has', 1, 3 * not($board-map/cells/gap)), substring('isInside', 1, 8 * boolean($board-map/cells/gap)))" /><xsl:text>(Cell cell) const { return cell.column &gt;= 1 &amp;&amp; cell.column &lt;= columns &amp;&amp; cell.row &gt;= 1 &amp;&amp; cell.row &lt;= rows; }
 </xsl:text><xsl:if test="$board-map/cells/gap">		bool has(Cell cell) const; // a cell, and not a gap
 </xsl:if><xsl:if test="$board-map/cells/edge">		Cell along(Cell from, Cell way) const; // the cell at the end of the line drawn that way
@@ -243,6 +243,7 @@
 </xsl:text>
     <xsl:if test="//pick/only or $board-marks[self::movable]">&#9;&#9;std::vector&lt;Cell&gt; movable(int side) const; // the cells of the pieces that can move&#10;</xsl:if>
     <xsl:if test="$looking-ahead">&#9;&#9;std::vector&lt;Move&gt; moves(int side) const;&#10;</xsl:if>
+    <xsl:call-template name="supply-struct" />
     <xsl:call-template name="goals-struct" />
     <xsl:if test="$counts-turns"><xsl:text>
 		bool operator==(const Board&amp;) const = default;
@@ -265,9 +266,10 @@
   <!-- the next cell that way: along the line drawn there, on a board with lines -->
   <xsl:template name="way-on">
     <xsl:param name="from" />
+    <xsl:param name="way" select="'way'" />
     <xsl:choose>
-      <xsl:when test="$board-map/cells/edge"><xsl:value-of select="concat('along(', $from, ', way)')" /></xsl:when>
-      <xsl:otherwise><xsl:value-of select="concat($from, ' + way')" /></xsl:otherwise>
+      <xsl:when test="$board-map/cells/edge"><xsl:value-of select="concat('along(', $from, ', ', $way, ')')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat($from, ' + ', $way)" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
   <xsl:template name="moves-rules">
@@ -379,9 +381,11 @@
 			if (isOf(other, to)) { all.push_back({ to, to }); }
 		}
 </xsl:text></xsl:if>
+    <xsl:call-template name="fly-hops" />
     <xsl:text>		return all;
 	}
 </xsl:text>
+    <xsl:call-template name="supply-rules" />
     <xsl:if test="$hop-kinds/forced"><xsl:text>
 	std::vector&lt;Hop&gt; Board::allowed(Cell from) const
 	{
@@ -407,7 +411,7 @@
 
 	bool Board::canMove(int side) const
 	{
-		return std::ranges::any_of(allCells, [&amp;](Cell cell) { return isOf(side, cell) &amp;&amp; !hops(cell).empty(); });
+		return </xsl:text><xsl:if test="$supplied">supply[static_cast&lt;std::size_t&gt;(side - 1)] &gt; 0 || </xsl:if><xsl:text>std::ranges::any_of(allCells, [&amp;](Cell cell) { return isOf(side, cell) &amp;&amp; !hops(cell).empty(); });
 	}
 </xsl:text>
     <xsl:if test="//pick/only or $board-marks[self::movable]"><xsl:text>
@@ -479,12 +483,15 @@
 </xsl:text>
       </xsl:when>
     </xsl:choose>
+    <xsl:call-template name="take-moves" />
     <xsl:text>
 	std::vector&lt;Move&gt; Board::moves(int side) const
 	{
 		std::vector&lt;Move&gt; all;
 </xsl:text>
-    <xsl:if test="not($hop-kinds[jump or leap])">&#9;&#9;std::vector&lt;Move&gt; others; // those that take nothing are looked at last&#10;</xsl:if>
+    <xsl:call-template name="supply-moves" />
+    <xsl:variable name="plain" select="not($hop-kinds[jump or leap or slide or step/@class])" />
+    <xsl:if test="not($hop-kinds[jump or leap] or $plain)">&#9;&#9;std::vector&lt;Move&gt; others; // those that take nothing are looked at last&#10;</xsl:if>
     <xsl:if test="$hop-kinds[jump or leap]">
       <xsl:text>		for (const Cell from : allCells)
 		{
@@ -504,13 +511,14 @@
 				move.after.make(from, hop);
 </xsl:text>
     <xsl:choose>
-      <xsl:when test="$hop-kinds[jump or leap]">&#9;&#9;&#9;&#9;all.push_back(move);&#10;</xsl:when>
+      <xsl:when test="$mills">&#9;&#9;&#9;&#9;addTakes(move, side, all);&#10;</xsl:when>
+      <xsl:when test="$hop-kinds[jump or leap] or $plain">&#9;&#9;&#9;&#9;all.push_back(move);&#10;</xsl:when>
       <xsl:otherwise>&#9;&#9;&#9;&#9;(hop.taken.column &gt; 0 ? all : others).push_back(move);&#10;</xsl:otherwise>
     </xsl:choose>
     <xsl:text>			}
 		}
 </xsl:text>
-    <xsl:if test="not($hop-kinds[jump or leap])">&#9;&#9;all.insert(all.end(), others.begin(), others.end());&#10;</xsl:if>
+    <xsl:if test="not($hop-kinds[jump or leap] or $plain)">&#9;&#9;all.insert(all.end(), others.begin(), others.end());&#10;</xsl:if>
     <xsl:text>		return all;
 	}
 </xsl:text>
@@ -558,6 +566,7 @@
       <xsl:text>		std::vector&lt;Hop&gt; hopsHeld(const Board&amp; now) const;
 		bool pick(Cell spot);
 </xsl:text>
+      <xsl:call-template name="supply-names" />
       <xsl:if test="$counts-turns">&#9;&#9;int repeats() const;&#10;</xsl:if>
       <xsl:if test="//pick/only">&#9;&#9;bool pickOnly();&#10;</xsl:if>
       <xsl:text>		bool drop();
@@ -576,6 +585,7 @@
 		std::optional&lt;Cell&gt; held; // where the piece picked up stands
 </xsl:text>
       <xsl:if test="$hop-kinds[jump or leap]">&#9;&#9;bool goingOn = false; // it has <xsl:choose><xsl:when test="$hop-kinds/leap">leapt</xsl:when><xsl:otherwise>jumped</xsl:otherwise></xsl:choose>, and its move is not over&#10;</xsl:if>
+      <xsl:call-template name="supply-game-fields" />
       <xsl:if test="$hop-kinds/leap and not($last-marked)">&#9;&#9;Cell setOut; // where the run began&#10;</xsl:if>
     </xsl:if>
     <xsl:if test="$counts-turns">
@@ -590,6 +600,7 @@
   <!-- in newGame() -->
   <xsl:template name="moves-again">
     <xsl:if test="$moving-pieces">&#9;&#9;held.reset();&#10;<xsl:if test="$hop-kinds[jump or leap]">&#9;&#9;goingOn = false;&#10;</xsl:if></xsl:if>
+    <xsl:call-template name="supply-again" />
     <xsl:if test="$counts-turns">&#9;&#9;seen.clear();&#10;&#9;&#9;quiet = 0;&#10;</xsl:if>
   </xsl:template>
 
@@ -610,6 +621,7 @@
       </xsl:for-each>
       <xsl:text>; }&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:call-template name="supply-now" />
     <xsl:text>		return now;
 	}
 </xsl:text>
@@ -627,6 +639,7 @@
     <xsl:variable name="allowed"><xsl:choose><xsl:when test="$hop-kinds/forced">allowed</xsl:when><xsl:otherwise>hops</xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:variable name="map"><xsl:apply-templates select="$board-map" mode="field" /></xsl:variable>
     <xsl:variable name="taking" select="$hop-kinds[jump or step/@class or slide]" />
+    <xsl:call-template name="supply-functions" />
     <xsl:text>
 	// Where the piece held can go now.
 	std::vector&lt;Hop&gt; Game::hopsHeld(const Board&amp; now) const
@@ -702,8 +715,9 @@
     <xsl:value-of select="concat('&#9;&#9;&#9;if (auto* piece = inCell(pieces, *held)) { putInCell(*piece, ', $map, ', spot); }&#10;&#9;&#9;});&#10;')" />
     <xsl:choose>
       <xsl:when test="$on">&#9;&#9;goingOn = now.make(*held, *hop);&#10;</xsl:when>
-      <xsl:when test="$hop-kinds/promote">&#9;&#9;now.make(*held, *hop);&#10;</xsl:when>
+      <xsl:when test="$hop-kinds/promote or $mills">&#9;&#9;now.make(*held, *hop);&#10;</xsl:when>
     </xsl:choose>
+    <xsl:if test="$mills">&#9;&#9;owesTake = now.isInLine(spot);&#10;</xsl:if>
     <xsl:for-each select="$moving-pieces/moves/promote">
       <xsl:variable name="group" select="../.." />
       <xsl:text>&#9;&#9;if (now.at(spot) == Piece::</xsl:text><xsl:apply-templates select="$group/sprite[@name = current()/@sprite]" mode="piece-kind" />

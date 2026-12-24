@@ -354,6 +354,7 @@ set(windows_cpp_games
 	games/descriptions/homefold
 	games/descriptions/junkstorm
 	games/descriptions/lilyrun
+	games/descriptions/millward
 	games/descriptions/minefield
 	games/descriptions/mossworm
 	games/descriptions/mowline

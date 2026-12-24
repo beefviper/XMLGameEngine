@@ -200,6 +200,15 @@
       <xsl:apply-templates select="node()" mode="apart" />
     </group>
   </xsl:template>
+  <!-- the pieces a player has still to put are a number of its own -->
+  <xsl:template match="objects/group[turns][member/owns/@class = //map/group[moves/supply]/@class]" mode="apart" priority="2">
+    <xsl:variable name="supply" select="//map/group[@class = current()/member/owns/@class]/moves/supply" />
+    <group>
+      <xsl:apply-templates select="@*" mode="apart" />
+      <variables><xsl:apply-templates select="variables/variable" mode="apart" /><variable name="supply"><xsl:value-of select="normalize-space($supply[1])" /></variable></variables>
+      <xsl:apply-templates select="node()[not(self::variables)]" mode="apart" />
+    </group>
+  </xsl:template>
   <!-- what makes another in its own cell says so -->
   <xsl:key name="in-map" match="map/group" use="@name" />
   <xsl:template match="map//spawn[key('in-map', @object)][not(@into or free or column or row or key('in-map', @object)[shape or group/shape])]" mode="apart">

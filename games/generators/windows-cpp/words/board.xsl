@@ -16,7 +16,7 @@
   <xsl:variable name="putting" select="$pieces[moves[not(step or jump or leap or slide or route)]]" />
   <xsl:variable name="hexagons" select="$board-map/cells/hex" />
   <!-- its lines and chains, asked after each move -->
-  <xsl:variable name="board-lines" select="$board-map/checks/line" />
+  <xsl:variable name="board-lines" select="$board-map/checks/line[not(take)]" />
   <xsl:variable name="board-chains" select="$board-map/checks/connects" />
 
   <xsl:template match="map/group/moves | member/owns | owns/@class | moves/fall[not(* or @*)] | moves/flank[not(*)] | moves/flank/@class" mode="knows" />
@@ -90,7 +90,7 @@
       <xsl:text>&#9;&#9;return now;&#10;&#9;}&#10;</xsl:text>
     </xsl:if>
     <xsl:if test="$claiming and //action/put"><xsl:call-template name="claims-put" /></xsl:if>
-    <xsl:if test="//action/put and not($claiming)">
+    <xsl:if test="//action/put and not($claiming or $moving-pieces)">
       <xsl:variable name="map"><xsl:apply-templates select="$board-map" mode="field" /></xsl:variable>
       <xsl:text>
 	// A new piece of the player's whose turn it is; false where the rules forbid it.
