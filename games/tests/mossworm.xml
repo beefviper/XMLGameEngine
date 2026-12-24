@@ -1,0 +1,859 @@
+<!-- mossworm.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Mossworm should do.
+
+  The garden is 30 by 32 cells of 16, from y 40; the gardener keeps to the patch under
+  the line, row 26. The worm goes 12 cells a second.
+-->
+<tests game="mossworm" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: the worm goes along the top row, its body behind it</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect class="worm" total="count"><equal>12</equal></expect>
+    <wait>0.5</wait>
+    <expect object="heads" variable="row"><equal>1</equal></expect>
+    <expect object="heads" variable="column"><atleast>17</atleast></expect>
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <!-- the worm -->
+
+  <test name="side">
+    <says>at the side it goes a row down and back</says>
+    <map name="field">
+          <row>.....................ooo@.....</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>------------------------------</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+        </map>
+    <tap button="num1" />
+    <wait>1</wait>
+    <expect object="heads" variable="row"><equal>2</equal></expect>
+    <expect object="heads" variable="column"><above>20</above></expect>
+    <expect object="heads" variable="column"><below>29</below></expect>
+    <remember name="was" object="heads" />
+    <wait>0.3</wait>
+    <expect object="heads" variable="column"><below>was.column</below></expect>
+  </test>
+
+  <test name="stone">
+    <says>and at a stone</says>
+    <map name="field">
+          <row>.ooo@....x....................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>------------------------------</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+        </map>
+    <tap button="num1" />
+    <wait>0.8</wait>
+    <expect object="heads" variable="row"><equal>2</equal></expect>
+    <expect object="heads" variable="column"><below>10</below></expect>
+    <expect class="stone" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="up">
+    <says>it goes down to the bottom, and winds back up to the line, no further</says>
+    <map name="field">
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>------------------------------</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>.ooo@.........................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+        </map>
+    <tap button="num1" />
+    <set variable="gardener.x">300</set> <set variable="gardener.y">250</set>
+    <expect class="worm" variable="row" total="highest"><atleast>32</atleast><within>20</within></expect>
+    <repeat>
+      <for>60</for>
+      <expect class="worm" variable="row" total="lowest"><atleast>27</atleast></expect>
+      <wait>0.05</wait>
+    </repeat>
+    <expect class="worm" total="count"><equal>4</equal></expect>
+  </test>
+
+  <test name="hithead">
+    <says>a seed into its head is 100, and leaves a stone there</says>
+    <map name="field">
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>.ooo@.........................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>------------------------------</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+        </map>
+    <tap button="num1" />
+    <set variable="gardener.x">20</set> <spawn object="seed"><position><x>20</x><y>500</y></position></spawn> <wait>0.02</wait> <remember name="hop" object="heads" /> <expect object="heads" variable="x"><unequal>hop.x</unequal><within>0.2</within></expect> <set variable="seed.1.x"><add><value>heads.x</value><value>6</value></add></set> <set variable="seed.1.y"><add><value>heads.y</value><value>15</value></add></set> <set variable="seed.1.velocity.y">-300</set>
+    <expect class="worm" total="count"><equal>3</equal><within>0.3</within></expect>
+    <expect object="status" variable="score"><equal>100</equal></expect>
+    <expect class="stone" total="count"><equal>1</equal></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="hitbody">
+    <says>into its body 10, and it goes on as two</says>
+    <map name="field">
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>.oooooooooo@..................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>------------------------------</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+        </map>
+    <tap button="num1" />
+    <wait>0.5</wait>
+    <set variable="gardener.x">20</set> <spawn object="seed"><position><x>20</x><y>500</y></position></spawn> <wait>0.02</wait> <remember name="hop" object="bodies.5" /> <expect object="bodies.5" variable="x"><unequal>hop.x</unequal><within>0.2</within></expect> <set variable="seed.1.x"><add><value>bodies.5.x</value><value>6</value></add></set> <set variable="seed.1.y"><add><value>bodies.5.y</value><value>15</value></add></set> <set variable="seed.1.velocity.y">-300</set>
+    <expect class="worm" total="count"><equal>10</equal><within>0.3</within></expect>
+    <expect object="status" variable="score"><equal>10</equal></expect>
+    <expect class="stone" total="count"><equal>1</equal></expect>
+    <wait>0.3</wait>
+    <expect state="playing" />
+  </test>
+
+  <test name="next">
+    <says>when every piece is gone another comes</says>
+    <map name="field">
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>...........@..................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>------------------------------</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+        </map>
+    <tap button="num1" />
+    <set variable="gardener.x">20</set> <spawn object="seed"><position><x>20</x><y>500</y></position></spawn> <wait>0.02</wait> <remember name="hop" object="heads" /> <expect object="heads" variable="x"><unequal>hop.x</unequal><within>0.2</within></expect> <set variable="seed.1.x"><add><value>heads.x</value><value>6</value></add></set> <set variable="seed.1.y"><add><value>heads.y</value><value>15</value></add></set> <set variable="seed.1.velocity.y">-300</set>
+    <expect object="status" variable="score"><equal>100</equal><within>0.3</within></expect>
+    <wait>0.1</wait>
+    <expect class="worm" total="count"><equal>1</equal></expect>
+    <expect object="heads" variable="row"><atmost>21</atmost></expect>
+    <expect object="heads" variable="column"><atmost>14</atmost></expect>
+  </test>
+
+  <!-- the gardener -->
+
+  <test name="seeds">
+    <says>four seeds wear a stone away</says>
+    <map name="field">
+          <row>.@............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............x...............</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>------------------------------</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+        </map>
+    <tap button="num1" />
+    <tap button="space" /> <expect object="stones" sprite="worn"><within>0.5</within></expect> <wait>0.1</wait>
+    <tap button="space" /> <expect object="stones" sprite="half"><within>0.5</within></expect> <wait>0.1</wait>
+    <tap button="space" /> <expect object="stones" sprite="stub"><within>0.5</within></expect> <wait>0.1</wait>
+    <tap button="space" />
+    <expect class="stone" total="count"><equal>0</equal><within>0.5</within></expect>
+    <expect object="status" variable="score"><equal>1</equal></expect>
+  </test>
+
+  <test name="straight">
+    <says>a seed goes straight up whichever way the gardener moved, one at a time</says>
+    <map name="field">
+          <row>.ooo@.........................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>------------------------------</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+        </map>
+    <tap button="num1" />
+    <tap button="d" />
+    <wait>0.02</wait>
+    <tap button="a" />
+    <wait>0.02</wait>
+    <tap button="space" />
+    <expect object="seed"><shown /></expect>
+    <expect object="seed" variable="velocity.x"><equal>0</equal></expect>
+    <expect object="seed" variable="velocity.y"><below>0</below></expect>
+    <wait>0.05</wait>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect class="shot" total="count"><equal>1</equal></expect>
+    <expect class="shot" total="count"><equal>0</equal><within>1</within></expect>
+    <tap button="space" />
+    <expect class="shot" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="patch">
+    <says>the gardener keeps to the patch, and slides along the top of it</says>
+    <map name="field">
+          <row>.ooo@.........................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>------------------------------</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+        </map>
+    <tap button="num1" />
+    <press button="w" /> <wait>1</wait> <release button="w" />
+    <expect object="gardener" variable="y"><atleast>455.4</atleast></expect> <expect object="gardener" variable="y"><atmost>456.6</atmost></expect>
+    <remember name="was" object="gardener" />
+    <press button="w" />
+    <press button="a" /> <wait>0.2</wait> <release button="a" />
+    <expect object="gardener" variable="y"><atleast>455.4</atleast></expect> <expect object="gardener" variable="y"><atmost>456.6</atmost></expect>
+    <expect object="gardener" variable="x"><below>was.x</below></expect>
+    <release button="w" />
+    <press button="a" /> <wait>2.5</wait> <release button="a" />
+    <expect object="gardener" variable="x"><atleast>-1</atleast></expect> <expect object="gardener" variable="x"><atmost>1</atmost></expect>
+    <press button="s" />
+    <wait>0.6</wait>
+    <release button="s" />
+    <expect object="gardener" variable="y"><atleast><subtract><value><subtract><value>552</value><value>gardener.height</value></subtract></value><value>1</value></subtract></atleast></expect> <expect object="gardener" variable="y"><atmost><add><value><subtract><value>552</value><value>gardener.height</value></subtract></value><value>1</value></add></atmost></expect>
+  </test>
+
+  <test name="blocked">
+    <says>and is stopped by a stone</says>
+    <map name="field">
+          <row>.@............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>------------------------------</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>................x.............</row>
+        </map>
+    <tap button="num1" />
+    <set variable="gardener.y">536</set>
+    <press button="d" /> <wait>0.5</wait> <release button="d" />
+    <expect object="gardener" variable="x"><below>250</below></expect>
+  </test>
+
+  <!-- beetles -->
+
+  <test name="comes">
+    <says>a beetle comes every nine seconds</says>
+    <map name="field">
+          <row>.ooo@.........................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>------------------------------</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+        </map>
+    <tap button="num1" />
+    <set variable="gardener.x">300</set> <set variable="gardener.y">250</set>
+    <wait>8.8</wait>
+    <expect class="bug" total="count"><equal>0</equal></expect>
+    <expect class="bug" total="count"><equal>1</equal><within>1.5</within></expect>
+  </test>
+
+  <test name="zigzag">
+    <says>it goes across the patch, bouncing off its top and bottom</says>
+    <map name="field">
+          <row>.ooo@.........................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>------------------------------</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+        </map>
+    <tap button="num1" />
+    <set variable="gardener.x">300</set> <set variable="gardener.y">250</set>
+    <spawn object="beetle" />
+    <wait>0.02</wait>
+    <set variable="beetle.1.velocity.y">-150</set>
+    <repeat>
+      <for>4</for>
+      <expect object="beetle.1" variable="y"><atleast>455</atleast></expect>
+      <expect object="beetle.1" variable="y"><atmost><subtract><value>553</value><value>beetle.1.height</value></subtract></atmost></expect>
+      <wait>0.02</wait>
+    </repeat>
+    <expect object="beetle.1" variable="x"><above>300</above></expect>
+    <expect class="bug" total="count"><equal>0</equal><within>2</within></expect>
+  </test>
+
+  <test name="bounces">
+    <says>as here</says>
+    <map name="field">
+          <row>.ooo@.........................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>------------------------------</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+        </map>
+    <tap button="num1" />
+    <set variable="gardener.x">300</set> <set variable="gardener.y">250</set>
+    <spawn object="beetle" />
+    <wait>0.02</wait>
+    <set variable="beetle.1.velocity.y">-150</set>
+    <expect object="beetle.1" variable="velocity.y"><above>0</above><within>1</within></expect>
+    <expect object="beetle.1" variable="velocity.y"><below>0</below><within>2</within></expect>
+  </test>
+
+  <test name="eats">
+    <says>it eats the stones in its way</says>
+    <map name="field">
+          <row>.@............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>.........x....................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>------------------------------</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>.........x..x.................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+        </map>
+    <tap button="num1" />
+    <set variable="gardener.x">300</set> <set variable="gardener.y">250</set>
+    <spawn object="beetle" />
+    <wait>0.02</wait>
+    <set variable="beetle.1.y">488</set> <set variable="beetle.1.velocity.y">0</set>
+    <expect class="stone" total="count"><equal>1</equal><within>4</within></expect>
+    <wait>0.1</wait>
+    <expect class="bug" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="beetle">
+    <says>a seed into one is 300</says>
+    <map name="field">
+          <row>.ooo@.........................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>------------------------------</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+        </map>
+    <tap button="num1" />
+    <spawn object="beetle" />
+    <wait>0.02</wait>
+    <remember name="at" object="gardener" />
+    <set variable="beetle.1.x">at.x</set> <set variable="beetle.1.y"><subtract><value>at.y</value><value>60</value></subtract></set> <set variable="beetle.1.velocity.x">0</set> <set variable="beetle.1.velocity.y">0</set>
+    <tap button="space" />
+    <expect class="bug" total="count"><equal>0</equal><within>0.3</within></expect>
+    <expect object="status" variable="score"><equal>300</equal></expect>
+    <expect state="playing" />
+  </test>
+
+  <!-- a life -->
+
+  <test name="caught">
+    <says>the worm costs a life, everything standing still</says>
+    <map name="field">
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>------------------------------</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>.ooo@.........................</row>
+        </map>
+    <tap button="num1" />
+    <expect state="caught"><within>3</within></expect>
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+    <expect object="gardener"><hidden /></expect>
+    <expect object="wreck"><shown /></expect>
+    <remember name="was" object="heads" />
+    <wait>0.8</wait>
+    <expect object="heads" variable="x"><equal>was.x</equal></expect>
+    <expect state="playing"><within>1</within></expect>
+    <expect object="status" variable="lives"><equal>2</equal></expect>
+    <expect object="gardener"><shown /></expect>
+    <expect object="heads" variable="column"><below>10</below></expect>
+  </test>
+
+  <test name="bitten">
+    <says>and so does a beetle</says>
+    <map name="field">
+          <row>.ooo@.........................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>------------------------------</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+          <row>..............................</row>
+        </map>
+    <tap button="num1" />
+    <remember name="at" object="gardener" />
+    <spawn object="beetle" />
+    <wait>0.02</wait>
+    <set variable="beetle.1.y">at.y</set> <set variable="beetle.1.velocity.y">0</set>
+    <expect state="caught"><within>3</within></expect>
+    <expect state="playing"><within>1.7</within></expect>
+    <expect object="status" variable="lives"><equal>2</equal></expect>
+    <expect class="bug" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="over" from="caught">
+    <says>the last life is the end</says>
+    <set variable="status.lives">1</set>
+    <expect state="over"><within>6</within></expect>
+    <expect object="status" variable="lives"><equal>0</equal></expect>
+    <expect object="message"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="over">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="pause" from="playing">
+    <says>while it is paused the worm stands still</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <remember name="was" object="heads" />
+    <wait>1</wait>
+    <expect object="heads" variable="x"><equal>was.x</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+    <expect object="heads" variable="x"><unequal>was.x</unequal><within>0.5</within></expect>
+  </test>
+
+</tests>

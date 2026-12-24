@@ -79,13 +79,14 @@ namespace xge
 			}
 		};
 
-		// The game's elements with the rows of some maps other than written.
+		// The game's elements with the rows of some maps other than written. A
+		// map that only counts its <columns> and <rows> has them drawn instead.
 		class WithRows : public XmlNode
 		{
 		public:
 			WithRows(std::unique_ptr<XmlNode> element, const MapRows& all) : WithRows(std::move(element), all, nullptr, 0) {}
 
-			std::string getName() const override { return node->getName(); }
+			std::string getName() const override { return isRow() ? "row" : node->getName(); }
 			std::string getAttribute(const std::string& name) const override { return node->getAttribute(name); }
 			std::vector<std::pair<std::string, std::string>> getAttributes() const override { return node->getAttributes(); }
 			std::string getText() const override { return isRow() ? (*rows)[row] : node->getText(); }
@@ -94,23 +95,29 @@ namespace xge
 				const auto found = node->getName() == "map" ? maps.find(node->getAttribute("name")) : maps.end();
 				return with(node->getFirstChild(), found == maps.end() ? nullptr : &found->second, 0);
 			}
-			std::unique_ptr<XmlNode> getNextSibling() const override { return with(node->getNextSibling(), rows, isRow() ? row + 1 : row); }
+			std::unique_ptr<XmlNode> getNextSibling() const override
+			{
+				if (isRowCount() && row + 1 < rows->size()) { return with(node, rows, row + 1); }
+				return with(node->getNextSibling(), rows, isRow() ? row + 1 : row);
+			}
 			int line() const override { return node->line(); }
 
 		private:
-			std::unique_ptr<XmlNode> node;
+			std::shared_ptr<XmlNode> node;
 			const MapRows& maps;
 			// In a map with other rows: those, and which of them is next.
 			const std::vector<std::string>* rows;
 			std::size_t row;
 
-			WithRows(std::unique_ptr<XmlNode> element, const MapRows& all, const std::vector<std::string>* mapRows, std::size_t nextRow) :
+			WithRows(std::shared_ptr<XmlNode> element, const MapRows& all, const std::vector<std::string>* mapRows, std::size_t nextRow) :
 				node(std::move(element)), maps(all), rows(mapRows), row(nextRow) {}
 
-			bool isRow() const { return rows && node->getName() == "row"; }
+			bool isRowCount() const { return rows && node->getName() == "rows"; }
+			bool isRow() const { return isRowCount() || (rows && node->getName() == "row"); }
 
-			std::unique_ptr<XmlNode> with(std::unique_ptr<XmlNode> element, const std::vector<std::string>* mapRows, std::size_t nextRow) const
+			std::unique_ptr<XmlNode> with(std::shared_ptr<XmlNode> element, const std::vector<std::string>* mapRows, std::size_t nextRow) const
 			{
+				if (mapRows && element && element->getName() == "columns") { element = element->getNextSibling(); }
 				return element ? std::unique_ptr<XmlNode>(new WithRows(std::move(element), maps, mapRows, nextRow)) : nullptr;
 			}
 		};
@@ -135,8 +142,10 @@ namespace xge
 			std::size_t width = 0;
 			for (std::unique_ptr<XmlNode> child = map.getFirstChild(); child; child = child->getNextSibling())
 			{
-				if (child->getName() != "row") { continue; }
 				const std::string written = trim(child->getText());
+				if (child->getName() == "columns") { width = std::stoul(written); }
+				if (child->getName() == "rows") { count = std::stoul(written); }
+				if (child->getName() != "row") { continue; }
 				characters += written;
 				width = written.size();
 				++count;

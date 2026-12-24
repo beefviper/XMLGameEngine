@@ -1,0 +1,293 @@
+<!-- crates.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Crates should do.
+
+  The worker walks a cell a press and shoves the crate before them. Each room is
+  played through by the moves that finish it.
+-->
+<tests game="crates" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game in the first room</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect scene="room1" />
+    <expect object="status" variable="room"><equal>1</equal></expect>
+    <expect object="status" variable="moves"><equal>0</equal></expect>
+    <expect object="bestlabel" sprite="none" />
+    <expect map="board">
+      <row>########</row>
+      <row>#......#</row>
+      <row>#.@$...#</row>
+      <row>#......#</row>
+      <row>########</row>
+    </expect>
+  </test>
+
+  <test name="walks" from="playing">
+    <says>the worker walks a cell a press, and each counts</says>
+    <tap button="w" /> <tap button="d" />
+    <expect map="board">
+      <row>########</row>
+      <row>#..@...#</row>
+      <row>#..$...#</row>
+      <row>#......#</row>
+      <row>########</row>
+    </expect>
+    <expect object="status" variable="moves"><equal>2</equal></expect>
+  </test>
+
+  <test name="wall" from="playing">
+    <says>a wall stops the worker, and does not count</says>
+    <tap button="a" /> <tap button="w" /> <tap button="w" /> <tap button="w" />
+    <expect map="board">
+      <row>########</row>
+      <row>#@.....#</row>
+      <row>#..$...#</row>
+      <row>#......#</row>
+      <row>########</row>
+    </expect>
+    <expect object="status" variable="moves"><equal>2</equal></expect>
+  </test>
+
+  <test name="shoves" from="playing">
+    <says>the worker shoves a crate along</says>
+    <tap button="d" />
+    <expect sound="push" />
+    <expect map="board">
+      <row>########</row>
+      <row>#......#</row>
+      <row>#..@$..#</row>
+      <row>#......#</row>
+      <row>########</row>
+    </expect>
+    <expect object="crates" sprite="crate" />
+    <expect object="status" variable="moves"><equal>1</equal></expect>
+  </test>
+
+  <test name="home" from="shoves">
+    <says>a crate on its spot finishes the room, and its moves are the best</says>
+    <tap button="d" />
+    <expect scene="room1" />
+    <tap button="d" />
+    <expect scene="room2"><within>0.3</within></expect>
+    <expect sound="done" />
+    <expect object="bests" variable="room1"><equal>3</equal></expect>
+    <expect object="status" variable="room"><equal>2</equal></expect>
+    <expect object="status" variable="moves"><equal>0</equal></expect>
+  </test>
+
+  <test name="stuck" from="playing">
+    <says>a crate against a wall stays, and so does the worker</says>
+    <tap button="w" /> <tap button="w" /> <tap button="d" /> <tap button="s" />
+    <tap button="s" /> <tap button="s" /> <tap button="s" />
+    <expect map="board">
+      <row>########</row>
+      <row>#......#</row>
+      <row>#..@...#</row>
+      <row>#..$...#</row>
+      <row>########</row>
+    </expect>
+    <expect object="status" variable="moves"><equal>3</equal></expect>
+  </test>
+
+  <test name="gold">
+    <says>a crate shows when it is home</says>
+    <tap button="num1" />
+    <tap button="d" /> <tap button="d" /> <tap button="d" />
+    <expect scene="room2"><within>0.3</within></expect>
+    <tap button="a" /> <tap button="w" /> <tap button="w" /> <tap button="a" /> <tap button="s" /> <tap button="s" />
+    <wait>0.1</wait>
+    <expect object="crates" sprite="home" />
+    <expect object="crates" sprite="crate" />
+  </test>
+
+  <test name="undo" from="playing">
+    <says>u takes back a move at a time, the crate and the count with it</says>
+    <tap button="d" /> <tap button="d" />
+    <tap button="u" />
+    <expect map="board">
+      <row>########</row>
+      <row>#......#</row>
+      <row>#..@$..#</row>
+      <row>#......#</row>
+      <row>########</row>
+    </expect>
+    <expect object="status" variable="moves"><equal>1</equal></expect>
+    <tap button="backspace" />
+    <expect map="board">
+      <row>########</row>
+      <row>#......#</row>
+      <row>#.@$...#</row>
+      <row>#......#</row>
+      <row>########</row>
+    </expect>
+    <expect object="status" variable="moves"><equal>0</equal></expect>
+    <tap button="u" />
+    <expect map="board">
+      <row>########</row>
+      <row>#......#</row>
+      <row>#.@$...#</row>
+      <row>#......#</row>
+      <row>########</row>
+    </expect>
+    <expect object="status" variable="moves"><equal>0</equal></expect>
+  </test>
+
+  <test name="again" from="playing">
+    <says>r starts the room again</says>
+    <tap button="d" /> <tap button="d" /> <tap button="s" />
+    <tap button="r" />
+    <wait>0.02</wait>
+    <expect map="board">
+      <row>########</row>
+      <row>#......#</row>
+      <row>#.@$...#</row>
+      <row>#......#</row>
+      <row>########</row>
+    </expect>
+    <expect object="status" variable="moves"><equal>0</equal></expect>
+  </test>
+
+  <!-- every room -->
+
+  <test name="room1done" from="playing">
+    <says>room 1 can be finished</says>
+    <expect scene="room1" />
+    <tap button="d" /> <tap button="d" /> <tap button="d" />
+    <expect object="bests" variable="room1"><equal>3</equal><within>0.2</within></expect>
+    <expect scene="room2"><within>0.3</within></expect>
+    <expect object="status" variable="moves"><equal>0</equal></expect>
+    <expect object="status" variable="room"><equal>2</equal></expect>
+  </test>
+
+  <test name="room2done" from="room1done">
+    <says>room 2 can be finished</says>
+    <expect scene="room2" />
+    <tap button="a" /> <tap button="w" /> <tap button="w" /> <tap button="a" /> <tap button="s" /> <tap button="s" /> <tap button="w" /> <tap button="w" />
+    <tap button="d" /> <tap button="d" /> <tap button="d" /> <tap button="d" /> <tap button="s" /> <tap button="s" />
+    <expect object="bests" variable="room2"><equal>14</equal><within>0.2</within></expect>
+    <expect scene="room3"><within>0.3</within></expect>
+    <expect object="status" variable="moves"><equal>0</equal></expect>
+    <expect object="status" variable="room"><equal>3</equal></expect>
+  </test>
+
+  <test name="room3done" from="room2done">
+    <says>room 3 can be finished</says>
+    <expect scene="room3" />
+    <tap button="w" /> <tap button="w" /> <tap button="d" /> <tap button="w" /> <tap button="a" /> <tap button="s" /> <tap button="d" /> <tap button="d" />
+    <tap button="d" /> <tap button="w" /> <tap button="d" /> <tap button="d" /> <tap button="s" /> <tap button="w" /> <tap button="a" /> <tap button="a" />
+    <tap button="s" /> <tap button="d" /> <tap button="d" /> <tap button="s" /> <tap button="d" /> <tap button="w" />
+    <expect object="bests" variable="room3"><equal>22</equal><within>0.2</within></expect>
+    <expect scene="room4"><within>0.3</within></expect>
+    <expect object="status" variable="moves"><equal>0</equal></expect>
+    <expect object="status" variable="room"><equal>4</equal></expect>
+  </test>
+
+  <test name="room4done" from="room3done">
+    <says>room 4 can be finished</says>
+    <expect scene="room4" />
+    <tap button="a" /> <tap button="w" /> <tap button="w" /> <tap button="a" /> <tap button="d" /> <tap button="s" /> <tap button="s" /> <tap button="a" />
+    <tap button="a" /> <tap button="w" /> <tap button="w" /> <tap button="a" /> <tap button="w" /> <tap button="d" /> <tap button="s" /> <tap button="d" />
+    <tap button="d" /> <tap button="d" /> <tap button="d" /> <tap button="d" /> <tap button="w" /> <tap button="d" /> <tap button="s" />
+    <expect object="bests" variable="room4"><equal>23</equal><within>0.2</within></expect>
+    <expect scene="room5"><within>0.3</within></expect>
+    <expect object="status" variable="moves"><equal>0</equal></expect>
+    <expect object="status" variable="room"><equal>5</equal></expect>
+  </test>
+
+  <test name="room5done" from="room4done">
+    <says>room 5 can be finished</says>
+    <expect scene="room5" />
+    <tap button="a" /> <tap button="a" /> <tap button="w" /> <tap button="w" /> <tap button="d" /> <tap button="w" /> <tap button="a" /> <tap button="d" />
+    <tap button="d" /> <tap button="s" /> <tap button="d" /> <tap button="d" /> <tap button="d" /> <tap button="s" /> <tap button="w" /> <tap button="w" />
+    <tap button="d" /> <tap button="s" /> <tap button="s" /> <tap button="s" /> <tap button="a" /> <tap button="a" /> <tap button="d" /> <tap button="w" />
+    <tap button="w" /> <tap button="a" /> <tap button="a" /> <tap button="s" /> <tap button="s" />
+    <expect object="bests" variable="room5"><equal>29</equal><within>0.2</within></expect>
+    <expect scene="room6"><within>0.3</within></expect>
+    <expect object="status" variable="moves"><equal>0</equal></expect>
+    <expect object="status" variable="room"><equal>6</equal></expect>
+  </test>
+
+  <test name="room6done" from="room5done">
+    <says>room 6 can be finished</says>
+    <expect scene="room6" />
+    <tap button="a" /> <tap button="s" /> <tap button="a" /> <tap button="a" /> <tap button="w" /> <tap button="w" /> <tap button="w" /> <tap button="s" />
+    <tap button="s" /> <tap button="s" /> <tap button="d" /> <tap button="d" /> <tap button="w" /> <tap button="w" /> <tap button="w" /> <tap button="a" />
+    <tap button="w" /> <tap button="a" /> <tap button="s" /> <tap button="s" /> <tap button="s" /> <tap button="s" /> <tap button="d" /> <tap button="d" />
+    <tap button="w" /> <tap button="d" /> <tap button="d" /> <tap button="s" /> <tap button="w" /> <tap button="w" /> <tap button="w" /> <tap button="d" />
+    <tap button="d" /> <tap button="s" /> <tap button="d" /> <tap button="w" />
+    <expect object="bests" variable="room6"><equal>36</equal><within>0.2</within></expect>
+    <expect state="over"><within>0.3</within></expect>
+  </test>
+
+  <test name="after" from="room6done">
+    <says>a new game forgets the moves and keeps the bests</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect scene="room1" />
+    <expect object="status" variable="moves"><equal>0</equal></expect>
+    <expect object="status" variable="room"><equal>1</equal></expect>
+    <expect object="bestlabel" sprite="shown" />
+    <expect object="bestlabel"><reads>best 3</reads></expect>
+    <expect object="bests" variable="room1"><equal>3</equal></expect>
+    <expect object="bests" variable="room2"><equal>14</equal></expect>
+    <expect object="bests" variable="room3"><equal>22</equal></expect>
+    <expect object="bests" variable="room4"><equal>23</equal></expect>
+    <expect object="bests" variable="room5"><equal>29</equal></expect>
+    <expect object="bests" variable="room6"><equal>36</equal></expect>
+    <tap button="u" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect scene="room1" />
+    <expect map="board">
+      <row>########</row>
+      <row>#......#</row>
+      <row>#.@$...#</row>
+      <row>#......#</row>
+      <row>########</row>
+    </expect>
+  </test>
+
+  <test name="kept" from="room1done">
+    <says>and so does the game closed and started again</says>
+    <restart />
+    <tap button="num1" />
+    <expect object="bests" variable="room1"><equal>3</equal></expect>
+    <expect object="bestlabel" sprite="shown" />
+    <expect object="bestlabel"><reads>best 3</reads></expect>
+  </test>
+
+  <test name="stillshown" from="kept">
+    <says>the best still shows once the room is started again</says>
+    <tap button="d" />
+    <tap button="r" />
+    <wait>0.02</wait>
+    <expect object="bestlabel" sprite="shown" />
+  </test>
+
+  <test name="better" from="kept">
+    <says>only fewer moves make a new best</says>
+    <tap button="a" /> <tap button="d" /> <tap button="d" /> <tap button="d" /> <tap button="d" />
+    <expect scene="room2"><within>0.3</within></expect>
+    <expect object="bests" variable="room1"><equal>3</equal></expect>
+  </test>
+
+  <test name="pause" from="playing">
+    <says>the pause key holds everything still, and lets it go on</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <remember name="was" object="worker" />
+    <tap button="d" /> <wait>0.5</wait>
+    <expect object="worker" variable="x"><equal>was.x</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+    <tap button="d" /> <expect object="worker" variable="x"><unequal>was.x</unequal></expect>
+  </test>
+
+</tests>

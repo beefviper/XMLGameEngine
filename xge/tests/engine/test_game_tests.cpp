@@ -327,6 +327,17 @@ TEST_CASE("a test's <restart /> keeps only what the game keeps", "[tests]")
 	CHECK(problemPlaying(played + "<expect object=\"cube\" variable=\"value\"><equal>1</equal></expect>", "backgammon").empty());
 }
 
+TEST_CASE("a test's rows may be given to a map that only counts its own", "[tests]")
+{
+	// Quadfall's well is <columns> and <rows> alone.
+	const std::string empty = "<row>............</row>";
+	std::string rows;
+	for (int i = 0; i < 17; ++i) { rows += empty; }
+	const std::string floor = rows + "<row>b..........q</row>";
+	CHECK(problemPlaying("<map name=\"board\">" + floor + "</map><tap button=\"num1\" /><expect object=\"white\" variable=\"row\"><equal>18</equal></expect>", "quadfall").empty());
+	CHECK(problemPlaying("<map name=\"board\">" + rows + "</map><tap button=\"num1\" />", "quadfall").find("has 18 rows of 12") != std::string::npos);
+}
+
 TEST_CASE("a test's rows are not asked about what is no cell", "[tests]")
 {
 	// Foxfold's lines are drawn between its points; Crownfall is all cells.

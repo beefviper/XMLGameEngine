@@ -1,0 +1,195 @@
+<!-- beaddrop.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Bead Drop should do.
+
+  The well is 7 by 12 cells of 40, from x 60. The beads of a rod are colored by chance, so
+  a test that needs one begins games until it is there.
+-->
+<tests game="beaddrop" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: a rod in the well and one waiting</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.05</wait>
+    <expect class="bead" total="count"><equal>6</equal></expect>
+    <expect class="bead" variable="row" total="lowest"><equal>1</equal></expect>
+    <expect class="bead" variable="row" total="highest"><equal>3</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="white" from="playing">
+    <says>with a white bead on top</says>
+    <repeat>
+      <until object="status" variable="next"><equal>7</equal></until>
+      <push state="over" />
+      <tap button="space" />
+      <tap button="num1" />
+      <wait>0.05</wait>
+      <condition object="white" total="count"><equal>1</equal>
+        <condition object="white.1" variable="column"><equal>4</equal>
+          <set variable="status.next">7</set>
+        </condition>
+      </condition>
+    </repeat>
+    <set variable="status.next">8</set>
+    <repeat>
+      <until object="white.1" variable="row"><equal>1</equal><within>1</within></until>
+      <tap button="w" />
+      <wait>0.02</wait>
+    </repeat>
+  </test>
+
+  <test name="cycles" from="white">
+    <says>w turns the beads, the last going to the top</says>
+    <tap button="w" />
+    <expect sound="cycle" />
+    <wait>0.02</wait>
+    <expect object="white.1" variable="row"><equal>2</equal></expect>
+    <tap button="e" />
+    <wait>0.02</wait>
+    <expect object="white.1" variable="row"><equal>3</equal></expect>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="white.1" variable="row"><equal>1</equal></expect>
+  </test>
+
+  <test name="back" from="white">
+    <says>q turns them back</says>
+    <tap button="q" />
+    <wait>0.02</wait>
+    <expect object="white.1" variable="row"><equal>3</equal></expect>
+    <tap button="q" />
+    <wait>0.02</wait>
+    <expect object="white.1" variable="row"><equal>2</equal></expect>
+  </test>
+
+  <test name="across" from="white">
+    <says>a and d move it, up to the side</says>
+    <tap button="a" />
+    <wait>0.02</wait>
+    <expect object="white.1" variable="column"><equal>3</equal></expect>
+    <press button="d" /> <wait>1.2</wait> <release button="d" />
+    <expect object="white.1" variable="column"><equal>7</equal></expect>
+  </test>
+
+  <test name="falls" from="white">
+    <says>it falls a cell every 0.75 seconds</says>
+    <wait>0.8</wait>
+    <expect object="white.1" variable="row"><equal>2</equal></expect>
+  </test>
+
+  <test name="faster" from="white">
+    <says>s makes it fall faster</says>
+    <press button="s" /> <wait>0.3</wait> <release button="s" />
+    <expect object="white.1" variable="row"><atleast>5</atleast></expect>
+  </test>
+
+  <test name="lands" from="white">
+    <says>it lands on the floor, and the next comes in</says>
+    <press button="s" /> <wait>1.2</wait> <release button="s" />
+    <wait>1</wait>
+    <condition object="status" variable="score"><equal>0</equal>
+      <expect class="bead" total="count"><equal>9</equal></expect>
+      <expect object="white.1" variable="row"><equal>10</equal></expect>
+      <otherwise>
+        <expect object="status" variable="score"><atleast>25</atleast></expect>
+      </otherwise>
+    </condition>
+  </test>
+
+  <test name="three" from="white">
+    <says>three alike in a row go, and score 25</says>
+    <spawn object="gold" into="board"><column>1</column><row>12</row></spawn>
+    <spawn object="gold" into="board"><column>2</column><row>12</row></spawn>
+    <spawn object="gold" into="board"><column>3</column><row>12</row></spawn>
+    <press button="d" /> <wait>0.6</wait> <release button="d" /> <press button="s" /> <expect object="white.1" variable="row"><atleast>10</atleast><within>2</within></expect> <release button="s" />
+    <expect object="status" variable="score"><equal>25</equal><within>1</within></expect>
+    <expect object="status" variable="lines"><equal>1</equal></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="slant" from="white">
+    <says>slantwise too, and up and down</says>
+    <spawn object="gold" into="board"><column>1</column><row>12</row></spawn>
+    <spawn object="gold" into="board"><column>2</column><row>11</row></spawn>
+    <spawn object="gold" into="board"><column>3</column><row>10</row></spawn>
+    <press button="d" /> <wait>0.6</wait> <release button="d" /> <press button="s" /> <expect object="white.1" variable="row"><atleast>10</atleast><within>2</within></expect> <release button="s" />
+    <expect object="status" variable="score"><equal>25</equal><within>1</within></expect>
+  </test>
+
+  <test name="column" from="white">
+    <says>up and down too</says>
+    <spawn object="gold" into="board"><column>1</column><row>12</row></spawn>
+    <spawn object="gold" into="board"><column>1</column><row>11</row></spawn>
+    <spawn object="gold" into="board"><column>1</column><row>10</row></spawn>
+    <press button="d" /> <wait>0.6</wait> <release button="d" /> <press button="s" /> <expect object="white.1" variable="row"><atleast>10</atleast><within>2</within></expect> <release button="s" />
+    <expect object="status" variable="score"><equal>25</equal><within>1</within></expect>
+  </test>
+
+  <test name="chain" from="white">
+    <says>what is above falls, and a second match in one drop is 50</says>
+    <spawn object="gold" into="board"><column>1</column><row>12</row></spawn>
+    <spawn object="gold" into="board"><column>2</column><row>12</row></spawn>
+    <spawn object="gold" into="board"><column>3</column><row>12</row></spawn>
+    <spawn object="cyan" into="board"><column>2</column><row>11</row></spawn>
+    <spawn object="cyan" into="board"><column>3</column><row>11</row></spawn>
+    <spawn object="cyan" into="board"><column>4</column><row>12</row></spawn>
+    <press button="d" /> <wait>0.6</wait> <release button="d" /> <press button="s" /> <expect object="white.1" variable="row"><atleast>10</atleast><within>2</within></expect> <release button="s" />
+    <expect object="status" variable="score"><equal>75</equal><within>1</within></expect>
+    <expect object="status" variable="lines"><equal>2</equal></expect>
+  </test>
+
+  <test name="level" from="white">
+    <says>eight matches are a level, and faster</says>
+    <set variable="status.lines">7</set>
+    <spawn object="gold" into="board"><column>1</column><row>12</row></spawn>
+    <spawn object="gold" into="board"><column>2</column><row>12</row></spawn>
+    <spawn object="gold" into="board"><column>3</column><row>12</row></spawn>
+    <press button="d" /> <wait>0.6</wait> <release button="d" /> <press button="s" /> <expect object="white.1" variable="row"><atleast>10</atleast><within>2</within></expect> <release button="s" />
+    <expect object="status" variable="level"><equal>2</equal><within>1</within></expect>
+    <wait>0.1</wait>
+    <expect object="status" variable="gravity"><atleast>0.599</atleast></expect> <expect object="status" variable="gravity"><atmost>0.601</atmost></expect>
+    <expect object="status" variable="next"><equal>16</equal></expect>
+  </test>
+
+  <test name="full" from="playing">
+    <says>no room for the next rod is the end</says>
+    <set variable="status.gravity">0.75</set>
+    <press button="s" />
+    <repeat>
+      <until state="over"><within>200</within></until>
+      <wait>0.1</wait>
+    </repeat>
+    <expect object="message"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="full">
+    <says>space starts over with an empty well</says>
+    <release button="s" />
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <wait>0.05</wait>
+    <expect class="bead" total="count"><equal>6</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="pause" from="white">
+    <says>while it is paused nothing falls or moves</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <tap button="a" />
+    <wait>2</wait>
+    <expect object="white.1" variable="row"><equal>1</equal></expect>
+    <expect object="white.1" variable="column"><equal>4</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+    <expect object="white.1" variable="row"><equal>2</equal><within>1</within></expect>
+  </test>
+
+</tests>

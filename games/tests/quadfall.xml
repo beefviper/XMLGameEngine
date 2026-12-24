@@ -1,0 +1,649 @@
+<!-- quadfall.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Quadfall should do.
+
+  The well is 12 by 18 cells of 32. The shapes are dealt by chance, so a test that needs
+  one begins games until it is in the well: its first copy is tee.1, made of orange.1 to
+  orange.4. The well begins at x 40, the tray right of it at 472.
+-->
+<tests game="quadfall" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: a shape in the well, one in the tray and five in the bag</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.05</wait>
+    <expect class="pebble" total="count"><equal>8</equal></expect>
+    <expect object="ghost" total="count"><equal>4</equal></expect>
+    <expect object="bag" variable="held"><equal>5</equal></expect>
+    <expect object="used" variable="held"><equal>2</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="tee" from="playing">
+    <says>with a tee in the well</says>
+    <repeat>
+      <until object="orange.1" variable="x"><below>400</below></until>
+      <push state="over" />
+      <tap button="space" />
+      <tap button="num1" />
+      <wait>0.05</wait>
+    </repeat>
+    <expect map="board">
+      <row>.....t......</row>
+      <row>....ttt.....</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+    </expect>
+  </test>
+
+  <!-- moving and turning -->
+
+  <test name="across" from="tee">
+    <says>a and d move it a cell</says>
+    <tap button="a" />
+    <wait>0.02</wait>
+    <expect map="board">
+      <row>....t.......</row>
+      <row>...ttt......</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+    </expect>
+    <tap button="d" /> <tap button="d" />
+    <wait>0.02</wait>
+    <expect map="board">
+      <row>......t.....</row>
+      <row>.....ttt....</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+    </expect>
+  </test>
+
+  <test name="held" from="tee">
+    <says>held down, it goes on, up to the side</says>
+    <press button="a" /> <wait>0.9</wait> <release button="a" />
+    <wait>0.05</wait>
+    <expect object="ghost" total="count"><equal>4</equal></expect>
+    <expect object="orange.2" variable="column"><equal>1</equal></expect>
+  </test>
+
+  <test name="turns" from="tee">
+    <says>w turns it clockwise</says>
+    <tap button="w" />
+    <wait>0.02</wait>
+    <expect map="board">
+      <row>.....t......</row>
+      <row>.....tt.....</row>
+      <row>.....t......</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+    </expect>
+    <tap button="up" />
+    <wait>0.02</wait>
+    <expect map="board">
+      <row>............</row>
+      <row>....ttt.....</row>
+      <row>.....t......</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+    </expect>
+    <tap button="e" />
+    <wait>0.02</wait>
+    <expect map="board">
+      <row>.....t......</row>
+      <row>....tt......</row>
+      <row>.....t......</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+    </expect>
+    <tap button="x" />
+    <wait>0.02</wait>
+    <expect map="board">
+      <row>.....t......</row>
+      <row>....ttt.....</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+    </expect>
+  </test>
+
+  <test name="back" from="tee">
+    <says>q turns it back</says>
+    <tap button="q" />
+    <wait>0.02</wait>
+    <expect map="board">
+      <row>.....t......</row>
+      <row>....tt......</row>
+      <row>.....t......</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+    </expect>
+    <tap button="q" />
+    <wait>0.02</wait>
+    <expect map="board">
+      <row>............</row>
+      <row>....ttt.....</row>
+      <row>.....t......</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+    </expect>
+  </test>
+
+  <test name="kick" from="tee">
+    <says>turned at the side, it is moved off it</says>
+    <tap button="w" />
+    <press button="a" /> <wait>1</wait> <release button="a" />
+    <wait>0.05</wait>
+    <tap button="w" />
+    <wait>0.02</wait>
+    <expect object="orange.1" variable="column"><equal>2</equal></expect>
+    <expect class="pebble" total="count"><equal>8</equal></expect>
+  </test>
+
+  <!-- falling and landing -->
+
+  <test name="falls" from="tee">
+    <says>it falls a cell every 0.9 seconds</says>
+    <wait>0.95</wait>
+    <expect map="board">
+      <row>............</row>
+      <row>.....t......</row>
+      <row>....ttt.....</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+    </expect>
+  </test>
+
+  <test name="faster" from="tee">
+    <says>s makes it fall faster</says>
+    <press button="s" /> <wait>0.4</wait> <release button="s" />
+    <expect object="orange.1" variable="row"><atleast>6</atleast></expect>
+  </test>
+
+  <test name="drop" from="tee">
+    <says>space drops it at once, and the next comes in</says>
+    <tap button="space" />
+    <expect sound="land" />
+    <wait>0.02</wait>
+    <expect object="orange.1" variable="row"><equal>17</equal></expect>
+    <expect object="orange.2" variable="row"><equal>18</equal></expect>
+    <expect class="pebble" total="count"><equal>12</equal></expect>
+    <expect object="bag" variable="held"><equal>4</equal></expect>
+    <expect class="pebble" variable="row" total="lowest"><below>3</below></expect>
+  </test>
+
+  <test name="shadow" from="tee">
+    <says>the shadow is where it lands</says>
+    <expect object="ghost" variable="row" total="lowest"><equal>17</equal></expect>
+    <expect object="ghost" variable="row" total="highest"><equal>18</equal></expect>
+    <expect object="ghost" variable="column" total="lowest"><equal>5</equal></expect>
+    <expect object="ghost" variable="column" total="highest"><equal>7</equal></expect>
+    <tap button="a" /> <tap button="a" />
+    <wait>0.02</wait>
+    <expect object="ghost" variable="column" total="lowest"><equal>3</equal></expect>
+    <expect object="ghost" variable="column" total="highest"><equal>5</equal></expect>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="orange.2" variable="column"><equal>3</equal></expect>
+    <expect object="orange.4" variable="column"><equal>5</equal></expect>
+    <expect object="orange.1" variable="row"><equal>17</equal></expect>
+  </test>
+
+  <test name="settles" from="tee">
+    <says>on the floor it settles at the second fall it cannot make</says>
+    <press button="s" />
+    <expect object="orange.1" variable="row"><atleast>14</atleast><within>2</within></expect>
+    <release button="s" />
+    <expect object="orange.1" variable="row"><equal>17</equal><within>4</within></expect>
+    <expect object="tee.1" variable="resting"><equal>1</equal><within>1</within></expect>
+    <expect object="bag" variable="held"><equal>5</equal></expect>
+    <wait>0.7</wait>
+    <expect object="bag" variable="held"><equal>5</equal></expect>
+    <expect object="bag" variable="held"><equal>4</equal><within>0.4</within></expect>
+  </test>
+
+  <test name="moved" from="tee">
+    <says>moved in between, it starts over</says>
+    <press button="s" />
+    <expect object="orange.1" variable="row"><atleast>14</atleast><within>2</within></expect>
+    <release button="s" />
+    <expect object="tee.1" variable="resting"><equal>1</equal><within>5</within></expect>
+    <tap button="a" />
+    <wait>0.02</wait>
+    <expect object="tee.1" variable="resting"><equal>0</equal></expect>
+    <wait>0.4</wait>
+    <expect object="bag" variable="held"><equal>5</equal></expect>
+    <expect object="tee.1" variable="resting"><equal>1</equal><within>1</within></expect>
+    <expect object="bag" variable="held"><equal>5</equal></expect>
+    <expect object="bag" variable="held"><equal>4</equal><within>1</within></expect>
+  </test>
+
+  <!-- the tray and the bag -->
+
+  <test name="tray" from="playing">
+    <says>the next shape waits in the tray, still</says>
+    <repeat>
+      <until object="orange.1" variable="x"><above>400</above></until>
+      <push state="over" />
+      <tap button="space" />
+      <tap button="num1" />
+      <wait>0.05</wait>
+    </repeat>
+    <expect map="next">
+      <row>.t..</row>
+      <row>ttt.</row>
+    </expect>
+    <tap button="d" /> <tap button="w" />
+    <wait>2</wait>
+    <expect map="next">
+      <row>.t..</row>
+      <row>ttt.</row>
+    </expect>
+  </test>
+
+  <test name="comes" from="tray">
+    <says>and comes in when one lands</says>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="orange.1" variable="row"><equal>1</equal></expect>
+    <expect object="orange.1" variable="column"><equal>6</equal></expect>
+    <expect object="orange.2" variable="column"><equal>5</equal></expect>
+  </test>
+
+  <test name="seven" from="playing">
+    <says>each seven shapes are one of every kind</says>
+    <tap button="space" /> <wait>0.1</wait>
+    <tap button="space" /> <wait>0.1</wait>
+    <tap button="space" /> <wait>0.1</wait>
+    <tap button="space" /> <wait>0.1</wait>
+    <tap button="space" /> <wait>0.1</wait>
+    <tap button="space" /> <wait>0.1</wait>
+    <tap button="space" /> <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="green" total="count"><atleast>4</atleast></expect>
+    <expect object="white" total="count"><atleast>4</atleast></expect>
+    <expect object="orange" total="count"><atleast>4</atleast></expect>
+    <expect object="cyan" total="count"><atleast>4</atleast></expect>
+    <expect object="peach" total="count"><atleast>4</atleast></expect>
+    <expect object="gold" total="count"><atleast>4</atleast></expect>
+    <expect object="magenta" total="count"><atleast>4</atleast></expect>
+    <expect class="pebble" total="count"><equal>36</equal></expect>
+    <expect object="bag" variable="held"><equal>5</equal></expect>
+    <expect object="used" variable="held"><equal>2</equal></expect>
+  </test>
+
+  <!-- holding -->
+
+  <test name="holds" from="tee">
+    <says>c holds the shape, and the next comes in</says>
+    <tap button="c" />
+    <wait>0.02</wait>
+    <expect map="hold">
+      <row>.t..</row>
+      <row>ttt.</row>
+      <row>....</row>
+      <row>....</row>
+    </expect>
+    <expect object="bag" variable="held"><equal>4</equal></expect>
+    <expect class="pebble" variable="row" total="lowest"><below>3</below></expect>
+    <expect object="status" variable="swapped"><equal>1</equal></expect>
+  </test>
+
+  <test name="onceashape" from="holds">
+    <says>once a shape</says>
+    <tap button="c" />
+    <wait>0.02</wait>
+    <expect map="hold">
+      <row>.t..</row>
+      <row>ttt.</row>
+      <row>....</row>
+      <row>....</row>
+    </expect>
+    <expect object="bag" variable="held"><equal>4</equal></expect>
+  </test>
+
+  <test name="swaps" from="holds">
+    <says>after the next lands it is swapped back in</says>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="bag" variable="held"><equal>3</equal></expect>
+    <tap button="c" />
+    <wait>0.02</wait>
+    <expect object="orange.1" variable="row"><equal>1</equal></expect>
+    <expect object="orange.1" variable="column"><equal>6</equal></expect>
+    <expect object="orange.1" variable="x"><below>400</below></expect>
+    <expect object="bag" variable="held"><equal>3</equal></expect>
+    <expect state="playing" />
+  </test>
+
+  <!-- rows -->
+
+  <test name="row">
+    <says>a full row goes, and scores 100</says>
+    <map name="board">
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>bbbb..bbbbbb</row>
+        </map>
+    <tap button="num1" />
+    <wait>0.05</wait>
+    <repeat>
+      <until object="white.1" variable="x"><below>400</below></until>
+      <push state="over" />
+      <tap button="space" />
+      <tap button="num1" />
+      <wait>0.05</wait>
+    </repeat>
+    <expect map="board">
+      <row>....qq......</row>
+      <row>....qq......</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>bbbb..bbbbbb</row>
+    </expect>
+    <tap button="space" />
+    <expect sound="row" />
+    <wait>0.02</wait>
+    <expect object="status" variable="lines"><equal>1</equal></expect>
+    <expect object="status" variable="score"><equal>100</equal></expect>
+    <expect object="white" variable="row" total="highest"><equal>18</equal></expect>
+    <expect class="pebble" total="count"><equal>10</equal></expect>
+  </test>
+
+  <test name="tworows">
+    <says>two at once are 300, and what is above comes down</says>
+    <map name="board">
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>s...........</row>
+          <row>bbbb..bbbbbb</row>
+          <row>bbbb..bbbbbb</row>
+        </map>
+    <tap button="num1" />
+    <wait>0.05</wait>
+    <repeat>
+      <until object="white.1" variable="x"><below>400</below></until>
+      <push state="over" />
+      <tap button="space" />
+      <tap button="num1" />
+      <wait>0.05</wait>
+    </repeat>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="status" variable="lines"><equal>2</equal></expect>
+    <expect object="status" variable="score"><equal>300</equal></expect>
+    <expect object="cyan" variable="row" total="highest"><equal>18</equal></expect>
+  </test>
+
+  <test name="level">
+    <says>eight rows are a level, and faster</says>
+    <map name="board">
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>............</row>
+          <row>bbbb..bbbbbb</row>
+        </map>
+    <tap button="num1" />
+    <wait>0.05</wait>
+    <repeat>
+      <until object="white.1" variable="x"><below>400</below></until>
+      <push state="over" />
+      <tap button="space" />
+      <tap button="num1" />
+      <wait>0.05</wait>
+    </repeat>
+    <set variable="status.lines">7</set>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="status" variable="level"><equal>2</equal></expect>
+    <expect object="status" variable="gravity"><atleast>0.764</atleast></expect> <expect object="status" variable="gravity"><atmost>0.766</atmost></expect>
+    <expect object="status" variable="next"><equal>18</equal></expect>
+  </test>
+
+  <!-- the end -->
+
+  <test name="full" from="playing">
+    <says>the well full is the end</says>
+    <repeat>
+      <until state="over"><within>20</within></until>
+      <tap button="space" />
+      <wait>0.05</wait>
+    </repeat>
+    <expect object="message"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="full">
+    <says>space starts over with an empty well</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <wait>0.05</wait>
+    <expect state="playing" />
+    <expect class="pebble" total="count"><equal>8</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="pause" from="tee">
+    <says>while it is paused nothing falls or moves</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <tap button="a" />
+    <wait>2</wait>
+    <expect map="board">
+      <row>.....t......</row>
+      <row>....ttt.....</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+    </expect>
+    <tap button="pause" />
+    <expect state="playing" />
+    <expect object="orange.1" variable="row"><equal>2</equal><within>1</within></expect>
+  </test>
+
+</tests>

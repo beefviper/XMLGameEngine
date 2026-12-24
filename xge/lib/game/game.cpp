@@ -1360,6 +1360,7 @@ namespace xge
 				try
 				{
 					variable->second = std::stof(match[2].str());
+					variableChanged(object->name, variable->first, variable->second);
 				}
 				catch (const std::exception&)
 				{

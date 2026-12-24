@@ -132,7 +132,7 @@ A `<map>` right after `<says>` gives one of the game's [maps](maps.md) other row
 </test>
 ```
 
-There are as many rows as in the game, as wide, and each piece is the character the game writes it with. A cell of several tiles ([`<height>`](maps.md#cells)) is that many rows.
+There are as many rows as in the game, as wide, and each piece is the character the game writes it with. A map that only counts its `<columns>` and `<rows>` takes rows too. A cell of several tiles ([`<height>`](maps.md#cells)) is that many rows.
 
 ## What to expect
 

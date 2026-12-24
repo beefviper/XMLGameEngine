@@ -1,0 +1,258 @@
+<!-- doubles.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Doubles should do.
+
+  The board is 4 by 4. A new number is fresh, the first two of a game fresh.1 and
+  fresh.2. A test that needs a board of its own takes those away and puts its own.
+-->
+<tests game="doubles" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game with two numbers</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.02</wait>
+    <expect object="tiles" total="count"><equal>2</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+    <expect class="tile" variable="value" total="highest"><atmost>4</atmost></expect>
+    <expect class="tile" variable="value" total="lowest"><atleast>2</atleast></expect>
+  </test>
+
+  <test name="mostlytwos" from="playing">
+    <says>a new number is a 2, one time in ten a 4</says>
+    <tries>100</tries>
+    <expect object="fresh.1" variable="value"><equal>4</equal><often><atleast>1</atleast></often></expect>
+    <expect object="fresh.1" variable="value"><equal>4</equal><often><atmost>22</atmost></often></expect>
+  </test>
+
+  <test name="slides" from="playing">
+    <says>every number slides as far as it can, and a new one comes</says>
+    <die object="tiles" /> <spawn object="fresh" into="board"><column>3</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>2</column><row>3</row></spawn> <wait>0.02</wait>
+        <set variable="fresh.3.value">2</set> <set variable="fresh.4.value">4</set>
+    <tap button="a" />
+    <wait>0.02</wait>
+    <expect object="fresh.3" variable="column"><equal>1</equal></expect> <expect object="fresh.3" variable="row"><equal>1</equal></expect>
+    <expect object="fresh.4" variable="column"><equal>1</equal></expect> <expect object="fresh.4" variable="row"><equal>3</equal></expect>
+    <expect object="tiles" total="count"><equal>3</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="right" from="playing">
+    <says>to the right</says>
+    <die object="tiles" /> <spawn object="fresh" into="board"><column>3</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>2</column><row>3</row></spawn> <wait>0.02</wait>
+        <set variable="fresh.3.value">8</set> <set variable="fresh.4.value">16</set>
+    <tap button="d" />
+    <wait>0.02</wait>
+    <expect object="fresh.3" variable="column"><equal>4</equal></expect> <expect object="fresh.3" variable="row"><equal>1</equal></expect>
+    <expect object="fresh.4" variable="column"><equal>4</equal></expect> <expect object="fresh.4" variable="row"><equal>3</equal></expect>
+    <!-- nothing made or lost but the new number -->
+    <expect object="tiles" variable="value" total="sum"><atleast>26</atleast></expect>
+    <expect object="tiles" variable="value" total="sum"><atmost>28</atmost></expect>
+  </test>
+
+  <test name="down" from="playing">
+    <says>down</says>
+    <die object="tiles" /> <spawn object="fresh" into="board"><column>3</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>2</column><row>3</row></spawn> <wait>0.02</wait>
+        <set variable="fresh.3.value">8</set> <set variable="fresh.4.value">16</set>
+    <tap button="s" />
+    <wait>0.02</wait>
+    <expect object="fresh.3" variable="column"><equal>3</equal></expect> <expect object="fresh.3" variable="row"><equal>4</equal></expect>
+    <expect object="fresh.4" variable="column"><equal>2</equal></expect> <expect object="fresh.4" variable="row"><equal>4</equal></expect>
+  </test>
+
+  <test name="up" from="playing">
+    <says>and up</says>
+    <die object="tiles" /> <spawn object="fresh" into="board"><column>3</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>2</column><row>3</row></spawn> <wait>0.02</wait>
+        <set variable="fresh.3.value">8</set> <set variable="fresh.4.value">16</set>
+    <tap button="w" />
+    <wait>0.02</wait>
+    <expect object="fresh.3" variable="column"><equal>3</equal></expect> <expect object="fresh.3" variable="row"><equal>1</equal></expect>
+    <expect object="fresh.4" variable="column"><equal>2</equal></expect> <expect object="fresh.4" variable="row"><equal>1</equal></expect>
+  </test>
+
+  <test name="refused" from="playing">
+    <says>a slide that moves nothing brings no number</says>
+    <die object="tiles" /> <spawn object="fresh" into="board"><column>1</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>1</column><row>3</row></spawn> <wait>0.02</wait>
+        <set variable="fresh.3.value">2</set> <set variable="fresh.4.value">4</set>
+    <tap button="a" />
+    <wait>0.02</wait>
+    <expect object="tiles" total="count"><equal>2</equal></expect>
+    <expect object="fresh.3" variable="column"><equal>1</equal></expect> <expect object="fresh.3" variable="row"><equal>1</equal></expect>
+    <expect object="fresh.4" variable="column"><equal>1</equal></expect> <expect object="fresh.4" variable="row"><equal>3</equal></expect>
+  </test>
+
+  <test name="adds" from="playing">
+    <says>equal numbers that meet add up, and the sum is scored</says>
+    <die object="tiles" /> <spawn object="fresh" into="board"><column>1</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>3</column><row>1</row></spawn> <wait>0.02</wait>
+        <set variable="fresh.3.value">8</set> <set variable="fresh.4.value">8</set>
+    <tap button="a" />
+    <expect sound="merge" />
+    <wait>0.02</wait>
+    <expect object="tiles" total="count"><equal>2</equal></expect>
+    <expect class="tile" variable="value" total="highest"><equal>16</equal></expect>
+    <expect object="status" variable="score"><equal>16</equal></expect>
+  </test>
+
+  <test name="unequal" from="playing">
+    <says>others do not</says>
+    <die object="tiles" /> <spawn object="fresh" into="board"><column>1</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>3</column><row>1</row></spawn> <wait>0.02</wait>
+        <set variable="fresh.3.value">8</set> <set variable="fresh.4.value">16</set>
+    <tap button="a" />
+    <wait>0.02</wait>
+    <expect object="tiles" total="count"><equal>3</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+    <expect object="fresh.3" variable="column"><equal>1</equal></expect> <expect object="fresh.3" variable="row"><equal>1</equal></expect>
+    <expect object="fresh.4" variable="column"><equal>2</equal></expect> <expect object="fresh.4" variable="row"><equal>1</equal></expect>
+  </test>
+
+  <test name="once" from="playing">
+    <says>each adds up once a slide</says>
+    <die object="tiles" /> <spawn object="fresh" into="board"><column>1</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>2</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>3</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>4</column><row>1</row></spawn> <wait>0.02</wait>
+        <set variable="fresh.3.value">8</set> <set variable="fresh.4.value">8</set> <set variable="fresh.5.value">8</set> <set variable="fresh.6.value">8</set>
+    <tap button="a" />
+    <wait>0.02</wait>
+    <expect object="tiles" total="count"><equal>3</equal></expect>
+    <expect class="tile" variable="value" total="highest"><equal>16</equal></expect>
+    <expect object="status" variable="score"><equal>32</equal></expect>
+  </test>
+
+  <test name="oncemore" from="playing">
+    <says>a sum does not add up again in the same slide</says>
+    <die object="tiles" /> <spawn object="fresh" into="board"><column>1</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>2</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>3</column><row>1</row></spawn> <wait>0.02</wait>
+        <set variable="fresh.3.value">8</set> <set variable="fresh.4.value">8</set> <set variable="fresh.5.value">16</set>
+    <tap button="a" />
+    <wait>0.02</wait>
+    <expect object="tiles" total="count"><equal>3</equal></expect>
+    <expect class="tile" variable="value" total="highest"><equal>16</equal></expect>
+    <expect object="status" variable="score"><equal>16</equal></expect>
+    <tap button="a" />
+    <wait>0.02</wait>
+    <expect class="tile" variable="value" total="highest"><equal>32</equal></expect>
+    <expect object="status" variable="score"><equal>48</equal></expect>
+  </test>
+
+  <test name="three" from="playing">
+    <says>of three the two foremost add up</says>
+    <die object="tiles" /> <spawn object="fresh" into="board"><column>1</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>2</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>3</column><row>1</row></spawn> <wait>0.02</wait>
+        <set variable="fresh.3.value">8</set> <set variable="fresh.4.value">8</set> <set variable="fresh.5.value">8</set>
+    <tap button="d" />
+    <wait>0.02</wait>
+    <expect object="status" variable="score"><equal>16</equal></expect>
+    <expect object="tiles" total="count"><equal>3</equal></expect>
+    <expect object="fresh.3" variable="column"><equal>3</equal></expect>
+  </test>
+
+  <test name="reads" from="adds">
+    <says>every number shows its value</says>
+    <expect object="tiles"><reads>16</reads></expect>
+  </test>
+
+  <test name="undo" from="adds">
+    <says>u takes a move back: the numbers added up come back, the new one goes</says>
+    <tap button="u" />
+    <wait>0.02</wait>
+    <expect object="tiles" total="count"><equal>2</equal></expect>
+    <expect object="fresh.3" variable="column"><equal>1</equal></expect> <expect object="fresh.3" variable="row"><equal>1</equal></expect>
+    <expect object="fresh.4" variable="column"><equal>3</equal></expect> <expect object="fresh.4" variable="row"><equal>1</equal></expect>
+    <expect object="fresh.3" variable="value"><equal>8</equal></expect>
+    <expect object="fresh.4" variable="value"><equal>8</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="undotwice" from="playing">
+    <says>as often as there are moves</says>
+    <die object="tiles" /> <spawn object="fresh" into="board"><column>3</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>2</column><row>3</row></spawn> <wait>0.02</wait>
+        <set variable="fresh.3.value">2</set> <set variable="fresh.4.value">4</set>
+    <tap button="a" />
+    <wait>0.02</wait>
+    <tap button="d" />
+    <wait>0.02</wait>
+    <tap button="u" />
+    <wait>0.02</wait>
+    <tap button="backspace" />
+    <wait>0.02</wait>
+    <expect object="fresh.3" variable="column"><equal>3</equal></expect> <expect object="fresh.3" variable="row"><equal>1</equal></expect>
+    <expect object="fresh.4" variable="column"><equal>2</equal></expect> <expect object="fresh.4" variable="row"><equal>3</equal></expect>
+    <expect object="tiles" total="count"><equal>2</equal></expect>
+  </test>
+
+  <test name="wins" from="playing">
+    <says>2048 wins</says>
+    <die object="tiles" /> <spawn object="fresh" into="board"><column>1</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>3</column><row>1</row></spawn> <wait>0.02</wait>
+        <set variable="fresh.3.value">1024</set> <set variable="fresh.4.value">1024</set>
+    <tap button="a" />
+    <expect state="over"><within>0.2</within></expect>
+    <expect object="message" sprite="won" />
+    <expect object="message"><shown /></expect>
+  </test>
+
+  <test name="lost" from="playing">
+    <says>a full board with no pair is lost</says>
+    <die object="tiles" /> <spawn object="fresh" into="board"><column>1</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>2</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>3</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>4</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>1</column><row>2</row></spawn> <spawn object="fresh" into="board"><column>2</column><row>2</row></spawn> <spawn object="fresh" into="board"><column>3</column><row>2</row></spawn> <spawn object="fresh" into="board"><column>4</column><row>2</row></spawn> <spawn object="fresh" into="board"><column>1</column><row>3</row></spawn> <spawn object="fresh" into="board"><column>2</column><row>3</row></spawn> <spawn object="fresh" into="board"><column>3</column><row>3</row></spawn> <spawn object="fresh" into="board"><column>4</column><row>3</row></spawn> <spawn object="fresh" into="board"><column>2</column><row>4</row></spawn> <spawn object="fresh" into="board"><column>3</column><row>4</row></spawn> <spawn object="fresh" into="board"><column>4</column><row>4</row></spawn> <wait>0.02</wait>
+        <set variable="fresh.3.value">8</set> <set variable="fresh.4.value">16</set> <set variable="fresh.5.value">32</set> <set variable="fresh.6.value">64</set> <set variable="fresh.7.value">128</set> <set variable="fresh.8.value">256</set> <set variable="fresh.9.value">512</set> <set variable="fresh.10.value">1024</set> <set variable="fresh.11.value">16</set> <set variable="fresh.12.value">8</set> <set variable="fresh.13.value">64</set> <set variable="fresh.14.value">32</set> <set variable="fresh.15.value">512</set> <set variable="fresh.16.value">128</set> <set variable="fresh.17.value">16</set>
+    <expect object="tiles" total="count"><equal>15</equal></expect>
+    <tap button="a" />
+    <expect state="over"><within>0.2</within></expect>
+    <expect object="message" sprite="lost" />
+    <expect object="tiles" total="count"><equal>16</equal></expect>
+  </test>
+
+  <test name="notlost" from="playing">
+    <says>with a pair the game goes on</says>
+    <die object="tiles" /> <spawn object="fresh" into="board"><column>1</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>2</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>3</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>4</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>1</column><row>2</row></spawn> <spawn object="fresh" into="board"><column>2</column><row>2</row></spawn> <spawn object="fresh" into="board"><column>3</column><row>2</row></spawn> <spawn object="fresh" into="board"><column>4</column><row>2</row></spawn> <spawn object="fresh" into="board"><column>1</column><row>3</row></spawn> <spawn object="fresh" into="board"><column>2</column><row>3</row></spawn> <spawn object="fresh" into="board"><column>3</column><row>3</row></spawn> <spawn object="fresh" into="board"><column>4</column><row>3</row></spawn> <spawn object="fresh" into="board"><column>2</column><row>4</row></spawn> <spawn object="fresh" into="board"><column>3</column><row>4</row></spawn> <spawn object="fresh" into="board"><column>4</column><row>4</row></spawn> <wait>0.02</wait>
+        <set variable="fresh.3.value">8</set> <set variable="fresh.4.value">16</set> <set variable="fresh.5.value">32</set> <set variable="fresh.6.value">64</set> <set variable="fresh.7.value">8</set> <set variable="fresh.8.value">256</set> <set variable="fresh.9.value">512</set> <set variable="fresh.10.value">1024</set> <set variable="fresh.11.value">16</set> <set variable="fresh.12.value">8</set> <set variable="fresh.13.value">64</set> <set variable="fresh.14.value">32</set> <set variable="fresh.15.value">512</set> <set variable="fresh.16.value">128</set> <set variable="fresh.17.value">16</set>
+    <tap button="a" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="tiles" total="count"><equal>16</equal></expect>
+    <tap button="w" />
+    <wait>0.02</wait>
+    <expect object="status" variable="score"><equal>16</equal></expect>
+  </test>
+
+  <test name="played" from="playing">
+    <says>played to its end, some number is made</says>
+    <repeat>
+      <until state="over" />
+      <tap button="a" />
+      <tap button="s" />
+      <tap button="a" />
+      <tap button="d" />
+      <tap button="s" />
+      <tap button="w" />
+    </repeat>
+    <expect class="tile" variable="value" total="highest"><atleast>8</atleast></expect>
+    <expect object="status" variable="score"><above>0</above></expect>
+  </test>
+
+  <test name="newgame" from="lost">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <wait>0.02</wait>
+    <expect object="tiles" total="count"><equal>2</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="pause" from="playing">
+    <says>while it is paused nothing slides</says>
+    <die object="tiles" /> <spawn object="fresh" into="board"><column>3</column><row>1</row></spawn> <spawn object="fresh" into="board"><column>2</column><row>3</row></spawn> <wait>0.02</wait>
+        <set variable="fresh.3.value">2</set> <set variable="fresh.4.value">4</set>
+    <tap button="pause" />
+    <expect state="paused" />
+    <tap button="a" />
+    <wait>0.1</wait>
+    <expect object="fresh.3" variable="column"><equal>3</equal></expect> <expect object="fresh.3" variable="row"><equal>1</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+    <tap button="a" />
+    <wait>0.02</wait>
+    <expect object="fresh.3" variable="column"><equal>1</equal></expect> <expect object="fresh.3" variable="row"><equal>1</equal></expect>
+  </test>
+
+</tests>
