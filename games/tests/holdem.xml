@@ -1,0 +1,335 @@
+<!-- holdem.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Texas Hold'em should do.
+
+  A card is cards.rank.suit: ranks 1 (the ace) to 13, suits 1 spades, 2 hearts, 3 clubs
+  and 4 diamonds, so the nine of hearts is cards.9.2.
+  A deal takes from the top of the stock: yours, the computer's, yours, the computer's,
+  then the board. You begin with 500 chips each.
+-->
+<tests game="holdem" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 sits you down, and space deals</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="hand" sprite="done" />
+    <expect object="stock" variable="held"><equal>52</equal></expect>
+  </test>
+
+  <!-- the best five of seven -->
+
+  <test name="kinds" from="playing">
+    <says>each kind of hand is known, and a straight may begin with an ace</says>
+    <send from="cards" into="stock"><all /></send> <send object="cards.1.2" into="yours" /> <send object="cards.13.3" into="yours" /> <send object="cards.2.1" into="board" /> <send object="cards.7.4" into="board" /> <send object="cards.9.3" into="board" />
+        <send object="cards.11.2" into="board" /> <send object="cards.4.1" into="board" /> <wait>0.02</wait>
+    <expect object="yours" variable="pattern"><equal>0</equal></expect>
+    <send from="cards" into="stock"><all /></send> <send object="cards.1.2" into="yours" /> <send object="cards.1.3" into="yours" /> <send object="cards.2.1" into="board" /> <send object="cards.7.4" into="board" /> <send object="cards.9.3" into="board" />
+        <send object="cards.11.2" into="board" /> <send object="cards.4.1" into="board" /> <wait>0.02</wait>
+    <expect object="yours" variable="pattern"><equal>1</equal></expect>
+    <send from="cards" into="stock"><all /></send> <send object="cards.1.2" into="yours" /> <send object="cards.1.3" into="yours" /> <send object="cards.2.1" into="board" /> <send object="cards.7.4" into="board" /> <send object="cards.9.3" into="board" />
+        <send object="cards.2.2" into="board" /> <send object="cards.4.1" into="board" /> <wait>0.02</wait>
+    <expect object="yours" variable="pattern"><equal>2</equal></expect>
+    <send from="cards" into="stock"><all /></send> <send object="cards.1.2" into="yours" /> <send object="cards.1.3" into="yours" /> <send object="cards.1.1" into="board" /> <send object="cards.7.4" into="board" /> <send object="cards.9.3" into="board" />
+        <send object="cards.11.2" into="board" /> <send object="cards.4.1" into="board" /> <wait>0.02</wait>
+    <expect object="yours" variable="pattern"><equal>3</equal></expect>
+    <send from="cards" into="stock"><all /></send> <send object="cards.1.2" into="yours" /> <send object="cards.2.3" into="yours" /> <send object="cards.3.1" into="board" /> <send object="cards.4.4" into="board" /> <send object="cards.5.3" into="board" />
+        <send object="cards.11.2" into="board" /> <send object="cards.11.1" into="board" /> <wait>0.02</wait>
+    <expect object="yours" variable="pattern"><equal>4</equal></expect>
+    <send from="cards" into="stock"><all /></send> <send object="cards.1.2" into="yours" /> <send object="cards.2.2" into="yours" /> <send object="cards.9.2" into="board" /> <send object="cards.4.2" into="board" /> <send object="cards.5.3" into="board" />
+        <send object="cards.11.2" into="board" /> <send object="cards.11.1" into="board" /> <wait>0.02</wait>
+    <expect object="yours" variable="pattern"><equal>5</equal></expect>
+    <send from="cards" into="stock"><all /></send> <send object="cards.1.2" into="yours" /> <send object="cards.1.3" into="yours" /> <send object="cards.11.4" into="board" /> <send object="cards.4.4" into="board" /> <send object="cards.5.3" into="board" />
+        <send object="cards.11.2" into="board" /> <send object="cards.11.1" into="board" /> <wait>0.02</wait>
+    <expect object="yours" variable="pattern"><equal>6</equal></expect>
+    <send from="cards" into="stock"><all /></send> <send object="cards.11.3" into="yours" /> <send object="cards.1.3" into="yours" /> <send object="cards.11.4" into="board" /> <send object="cards.4.4" into="board" /> <send object="cards.5.3" into="board" />
+        <send object="cards.11.2" into="board" /> <send object="cards.11.1" into="board" /> <wait>0.02</wait>
+    <expect object="yours" variable="pattern"><equal>7</equal></expect>
+    <send from="cards" into="stock"><all /></send> <send object="cards.10.2" into="yours" /> <send object="cards.13.2" into="yours" /> <send object="cards.12.2" into="board" /> <send object="cards.11.2" into="board" /> <send object="cards.1.2" into="board" />
+        <send object="cards.2.3" into="board" /> <send object="cards.3.1" into="board" /> <wait>0.02</wait>
+    <expect object="yours" variable="pattern"><equal>8</equal></expect>
+    <wait>0.02</wait>
+    <expect object="yourchips"><reads>you: 500 chips, a straight flush</reads></expect>
+  </test>
+
+  <test name="order" from="playing">
+    <says>a straight from the ace is the lowest, and a flush beats any</says>
+    <send from="cards" into="stock"><all /></send> <send object="cards.1.2" into="yours" /> <send object="cards.2.3" into="yours" /> <send object="cards.3.1" into="board" /> <send object="cards.4.4" into="board" /> <send object="cards.5.3" into="board" />
+        <send object="cards.13.2" into="board" /> <send object="cards.13.1" into="board" /> <wait>0.02</wait>
+    <remember name="wheel">yours.strength</remember>
+    <send from="cards" into="stock"><all /></send> <send object="cards.6.2" into="yours" /> <send object="cards.2.3" into="yours" /> <send object="cards.3.1" into="board" /> <send object="cards.4.4" into="board" /> <send object="cards.5.3" into="board" />
+        <send object="cards.13.2" into="board" /> <send object="cards.13.1" into="board" /> <wait>0.02</wait>
+    <expect object="yours" variable="strength"><above>wheel</above></expect>
+    <remember name="sixhigh">yours.strength</remember>
+    <send from="cards" into="stock"><all /></send> <send object="cards.2.2" into="yours" /> <send object="cards.7.2" into="yours" /> <send object="cards.3.2" into="board" /> <send object="cards.4.4" into="board" /> <send object="cards.5.3" into="board" />
+        <send object="cards.13.2" into="board" /> <send object="cards.9.2" into="board" /> <wait>0.02</wait>
+    <expect object="yours" variable="strength"><above>sixhigh</above></expect>
+  </test>
+
+  <test name="pairs" from="playing">
+    <says>of two pairs the higher counts first, then the lower, then the fifth card</says>
+    <send from="cards" into="stock"><all /></send> <send object="cards.13.2" into="yours" /> <send object="cards.13.3" into="yours" /> <send object="cards.6.1" into="board" /> <send object="cards.6.4" into="board" /> <send object="cards.1.3" into="board" />
+        <send object="cards.3.2" into="board" /> <send object="cards.4.1" into="board" /> <wait>0.02</wait>
+    <remember name="sixes">yours.strength</remember>
+    <send from="cards" into="stock"><all /></send> <send object="cards.13.2" into="yours" /> <send object="cards.13.3" into="yours" /> <send object="cards.7.1" into="board" /> <send object="cards.7.4" into="board" /> <send object="cards.2.3" into="board" />
+        <send object="cards.3.2" into="board" /> <send object="cards.4.1" into="board" /> <wait>0.02</wait>
+    <expect object="yours" variable="strength"><above>sixes</above></expect>
+    <remember name="sevens">yours.strength</remember>
+    <send from="cards" into="stock"><all /></send> <send object="cards.13.2" into="yours" /> <send object="cards.13.3" into="yours" /> <send object="cards.7.1" into="board" /> <send object="cards.7.4" into="board" /> <send object="cards.1.3" into="board" />
+        <send object="cards.3.2" into="board" /> <send object="cards.4.1" into="board" /> <wait>0.02</wait>
+    <expect object="yours" variable="strength"><above>sevens</above></expect>
+  </test>
+
+  <test name="odds" from="playing">
+    <says>the odds: two aces about 85 in a hundred, a seven and a two about 35, and the same each time</says>
+    <send from="cards" into="stock"><all /></send> <send object="cards.1.2" into="yours" /> <send object="cards.1.3" into="yours" /> <wait>0.02</wait>
+    <wait>0.02</wait>
+    <expect object="yours" variable="odds"><atleast>80</atleast></expect>
+    <expect object="yours" variable="odds"><atmost>90</atmost></expect>
+    <send from="cards" into="stock"><all /></send> <send object="cards.7.2" into="yours" /> <send object="cards.2.3" into="yours" /> <wait>0.02</wait>
+    <wait>0.02</wait>
+    <expect object="yours" variable="odds"><atleast>28</atleast></expect>
+    <expect object="yours" variable="odds"><atmost>40</atmost></expect>
+    <remember name="once">yours.odds</remember>
+    <send from="cards" into="stock"><all /></send> <send object="cards.1.2" into="yours" /> <send object="cards.1.3" into="yours" /> <wait>0.02</wait>
+    <wait>0.02</wait>
+    <send from="cards" into="stock"><all /></send> <send object="cards.7.2" into="yours" /> <send object="cards.2.3" into="yours" /> <wait>0.02</wait>
+    <wait>0.02</wait>
+    <expect object="yours" variable="odds"><equal>once</equal></expect>
+    <send from="cards" into="stock"><all /></send> <send object="cards.10.2" into="yours" /> <send object="cards.13.2" into="yours" /> <send object="cards.12.2" into="board" /> <send object="cards.11.2" into="board" /> <send object="cards.1.2" into="board" />
+        <send object="cards.2.3" into="board" /> <send object="cards.3.1" into="board" /> <wait>0.02</wait>
+    <wait>0.02</wait>
+    <expect object="yours" variable="odds"><equal>100</equal></expect>
+  </test>
+
+  <!-- a hand -->
+
+  <test name="dealt" from="playing">
+    <says>the button puts in five, the other ten, and the computer's cards lie face down</says>
+    <tap button="space" />
+        <send object="cards.4.3" into="stock" /> <send object="cards.3.1" into="stock" /> <send object="cards.10.2" into="stock" />
+        <send object="cards.11.2" into="stock" /> <send object="cards.12.2" into="stock" /> <send object="cards.7.4" into="stock" />
+        <send object="cards.13.2" into="stock" /> <send object="cards.2.3" into="stock" /> <send object="cards.1.2" into="stock" />
+        <expect object="hand" sprite="betting"><within>1</within></expect>
+        <expect object="street" sprite="preflop" />
+    <expect object="table" variable="first"><equal>1</equal></expect>
+    <expect object="table" variable="pot"><equal>15</equal></expect>
+    <expect object="table" variable="owed"><equal>5</equal></expect>
+    <expect object="you" variable="chips"><equal>495</equal></expect>
+    <expect object="cpu" variable="chips"><equal>490</equal></expect>
+    <expect object="yours" variable="held"><equal>2</equal></expect>
+    <expect object="theirs" variable="held"><equal>2</equal></expect>
+    <expect object="theirs" variable="hidden"><equal>2</equal></expect>
+    <expect object="you" variable="turn"><equal>1</equal><within>1</within></expect> <wait>0.05</wait>
+    <expect object="you" sprite="act" />
+  </test>
+
+  <test name="showdown" from="dealt">
+    <says>called and checked through, the better hand takes the pot</says>
+    <repeat>
+      <until object="hand" sprite="done" />
+      <condition object="you" variable="turn"><equal>1</equal>
+        <tap button="space" />
+      </condition>
+    </repeat>
+    <expect object="board" variable="held"><equal>5</equal></expect>
+    <expect object="yours" variable="pattern"><equal>8</equal></expect>
+    <expect object="result" sprite="youwin" />
+    <expect object="you" variable="chips"><equal>510</equal></expect>
+    <expect object="cpu" variable="chips"><equal>490</equal></expect>
+    <expect object="theirs" variable="hidden"><equal>0</equal></expect>
+    <expect object="you" sprite="done"><within>0.1</within></expect>
+  </test>
+
+  <test name="loses" from="playing">
+    <says>or loses it</says>
+    <tap button="space" />
+        <send object="cards.4.3" into="stock" /> <send object="cards.3.1" into="stock" /> <send object="cards.10.2" into="stock" />
+        <send object="cards.11.2" into="stock" /> <send object="cards.12.2" into="stock" /> <send object="cards.13.2" into="stock" />
+        <send object="cards.7.4" into="stock" /> <send object="cards.1.2" into="stock" /> <send object="cards.2.3" into="stock" />
+        <expect object="hand" sprite="betting"><within>1</within></expect>
+        <expect object="street" sprite="preflop" />
+    <repeat>
+      <until object="hand" sprite="done" />
+      <condition object="you" variable="turn"><equal>1</equal>
+        <tap button="space" />
+      </condition>
+    </repeat>
+    <expect object="you" variable="chips"><below>500</below></expect>
+    <expect object="you" variable="chips"><equal><subtract><value>1000</value><value>cpu.chips</value></subtract></equal></expect>
+  </test>
+
+  <test name="split" from="playing">
+    <says>the same best five splits the pot</says>
+    <tap button="space" />
+        <send object="cards.10.1" into="stock" /> <send object="cards.11.1" into="stock" /> <send object="cards.12.1" into="stock" />
+        <send object="cards.13.1" into="stock" /> <send object="cards.1.1" into="stock" /> <send object="cards.3.3" into="stock" />
+        <send object="cards.3.2" into="stock" /> <send object="cards.2.3" into="stock" /> <send object="cards.2.2" into="stock" />
+        <expect object="hand" sprite="betting"><within>1</within></expect>
+        <expect object="street" sprite="preflop" />
+    <repeat>
+      <until object="hand" sprite="done" />
+      <condition object="you" variable="turn"><equal>1</equal>
+        <tap button="space" />
+      </condition>
+    </repeat>
+    <expect object="result" sprite="split" />
+    <expect object="you" variable="chips"><equal>500</equal></expect>
+    <expect object="cpu" variable="chips"><equal>500</equal></expect>
+  </test>
+
+  <test name="bigblind" from="playing">
+    <says>called before the flop, the computer still has its say; after the flop it goes first</says>
+    <tap button="space" />
+        <send object="cards.5.1" into="stock" /> <send object="cards.4.2" into="stock" /> <send object="cards.9.2" into="stock" />
+        <send object="cards.11.1" into="stock" /> <send object="cards.13.3" into="stock" /> <send object="cards.3.4" into="stock" />
+        <send object="cards.8.2" into="stock" /> <send object="cards.2.3" into="stock" /> <send object="cards.7.2" into="stock" />
+        <expect object="hand" sprite="betting"><within>1</within></expect>
+        <expect object="street" sprite="preflop" />
+    <expect object="table" variable="blind"><equal>2</equal></expect>
+    <tap button="space" />
+    <wait>0.05</wait>
+    <expect object="street" sprite="preflop" />
+    <expect object="table" variable="owed"><equal>0</equal></expect>
+    <expect object="cpu" variable="turn"><equal>1</equal></expect>
+    <expect object="street" sprite="flop"><within>20</within></expect>
+    <expect object="cpu" variable="turn"><equal>1</equal></expect>
+  </test>
+
+  <test name="itsturn" from="dealt">
+    <says>on its turn your keys do nothing, and it thinks a moment</says>
+    <tap button="space" />
+    <expect object="cpu" variable="turn"><equal>1</equal></expect>
+    <tap button="w" />
+    <tap button="x" />
+    <expect object="table" variable="raises"><equal>0</equal></expect>
+    <expect object="hand" sprite="betting" />
+    <wait>0.4</wait>
+    <expect object="cpu" variable="turn"><equal>1</equal></expect>
+    <expect object="you" variable="turn"><equal>1</equal><within>20</within></expect> <wait>0.05</wait>
+    <expect object="street" sprite="flop" />
+    <expect object="cpusays" sprite="call" />
+  </test>
+
+  <test name="folds" from="playing">
+    <says>it folds to a bet its odds do not pay for</says>
+    <tap button="space" />
+        <send object="cards.5.1" into="stock" /> <send object="cards.4.2" into="stock" /> <send object="cards.9.2" into="stock" />
+        <send object="cards.13.1" into="stock" /> <send object="cards.1.1" into="stock" /> <send object="cards.2.4" into="stock" />
+        <send object="cards.1.3" into="stock" /> <send object="cards.7.3" into="stock" /> <send object="cards.1.2" into="stock" />
+        <expect object="hand" sprite="betting"><within>1</within></expect>
+        <expect object="street" sprite="preflop" />
+    <tap button="space" />
+    <expect object="you" variable="turn"><equal>1</equal><within>20</within></expect> <wait>0.05</wait>
+    <expect object="street" sprite="flop" />
+    <tap button="w" />
+    <expect object="table" variable="owed"><equal>10</equal></expect>
+    <expect object="hand" sprite="done"><within>20</within></expect>
+    <expect object="cpusays" sprite="fold" />
+    <expect object="result" sprite="cpufolds" />
+    <expect object="you" variable="chips"><above>500</above></expect>
+    <expect object="you" variable="chips"><equal><subtract><value>1000</value><value>cpu.chips</value></subtract></equal></expect>
+  </test>
+
+  <test name="youfold" from="folds">
+    <says>the next hand it is the button; you fold, and it takes the pot</says>
+    <remember name="had">you.chips</remember>
+    <tap button="space" />
+    <expect object="hand" sprite="betting"><within>1</within></expect>
+    <expect object="table" variable="first"><equal>2</equal></expect>
+    <expect object="you" variable="turn"><equal>1</equal><within>20</within></expect> <wait>0.05</wait>
+    <tap button="x" />
+    <expect object="result" sprite="youfold" />
+    <expect object="table" variable="pot"><equal>0</equal></expect>
+    <expect object="you" variable="chips"><equal><subtract><value>had</value><value>10</value></subtract></equal></expect>
+    <expect object="you" variable="chips"><equal><subtract><value>1000</value><value>cpu.chips</value></subtract></equal></expect>
+  </test>
+
+  <test name="next" from="youfold">
+    <says>space after a hand is yours, to deal</says>
+    <expect object="you" variable="turn"><equal>1</equal></expect>
+    <tap button="space" />
+    <expect object="hand" sprite="dealing" />
+  </test>
+
+  <test name="raises" from="playing">
+    <says>three raises a round, no more</says>
+    <tap button="space" />
+        <send object="cards.5.1" into="stock" /> <send object="cards.4.2" into="stock" /> <send object="cards.9.2" into="stock" />
+        <send object="cards.13.2" into="stock" /> <send object="cards.13.1" into="stock" /> <send object="cards.1.1" into="stock" />
+        <send object="cards.1.4" into="stock" /> <send object="cards.1.3" into="stock" /> <send object="cards.1.2" into="stock" />
+        <expect object="hand" sprite="betting"><within>1</within></expect>
+        <expect object="street" sprite="preflop" />
+    <repeat>
+      <until object="street" sprite="flop" />
+      <condition object="you" variable="turn"><equal>1</equal>
+        <tap button="w" />
+        <condition object="you" variable="turn"><equal>1</equal>
+          <tap button="space" />
+        </condition>
+      </condition>
+      <expect object="table" variable="raises"><atmost>3</atmost></expect>
+    </repeat>
+    <expect object="table" variable="pot"><above>20</above></expect>
+  </test>
+
+  <!-- the match -->
+
+  <test name="over" from="showdown">
+    <says>out of chips between hands ends it</says>
+    <set variable="cpu.chips">0</set>
+    <expect state="over"><within>0.2</within></expect>
+    <expect object="winner" sprite="you" />
+  </test>
+
+  <test name="lost" from="showdown">
+    <says>for you too</says>
+    <set variable="you.chips">9</set>
+    <expect state="over"><within>0.2</within></expect>
+    <expect object="winner" sprite="computer" />
+  </test>
+
+  <test name="newgame" from="over">
+    <says>space plays again</says>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+
+  <test name="calling" from="playing">
+    <says>hand after hand, you calling everything: each ends, and no chip is lost</says>
+    <repeat>
+      <for>300</for>
+      <condition state="playing">
+        <tap button="space" />
+        <expect object="hand" sprite="betting"><within>1</within></expect>
+        <repeat>
+          <until object="hand" sprite="done" />
+          <condition object="you" variable="turn"><equal>1</equal>
+            <tap button="space" />
+          </condition>
+        </repeat>
+        <wait>0.05</wait>
+        <expect object="table" variable="pot"><equal>0</equal></expect>
+        <expect object="you" variable="chips"><equal><subtract><value>1000</value><value>cpu.chips</value></subtract></equal></expect>
+      </condition>
+    </repeat>
+  </test>
+
+  <test name="watch">
+    <says>0 on the title plays your seat too, hand after hand</says>
+    <tap button="num0" />
+    <expect state="playing" />
+    <repeat>
+      <for>200</for>
+      <condition state="playing">
+        <expect object="hand" sprite="betting"><within>10</within></expect>
+        <expect object="hand" sprite="done"><within>300</within></expect>
+      </condition>
+    </repeat>
+  </test>
+
+</tests>

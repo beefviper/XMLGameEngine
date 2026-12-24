@@ -165,6 +165,7 @@ namespace xge
 				case TestStep::Kind::Wait: wait(each.seconds); break;
 				case TestStep::Kind::Set: set(each); break;
 				case TestStep::Kind::Die: takeOut(each.object); break;
+				case TestStep::Kind::Lay: lay(each); break;
 				case TestStep::Kind::Verb: doVerb(*each.verb); break;
 				case TestStep::Kind::Remember: remember(each); break;
 				case TestStep::Kind::Restart: restart(); break;
@@ -461,6 +462,23 @@ namespace xge
 				for (const Object* found : objectsNamed(name)) { die(*game().find(found->id), game().parts()); }
 			}
 
+			// A card, a die: laid on a holder from wherever it lies.
+			void lay(const TestStep& each)
+			{
+				Object& item = objectNamed(each.object);
+				Object& into = holderNamed(each.into);
+				if (!game().itemOf(item).is) { throw std::runtime_error("'" + each.object + "' is nothing a holder holds"); }
+				if (!each.name.empty()) { wantLook({ &item }, each.object, each.name); }
+				if (!game().holders().layItem(item, into, Name::of(each.name))) { throw std::runtime_error("the game refuses it"); }
+			}
+
+			Object& holderNamed(const std::string& name)
+			{
+				Object& found = objectNamed(name);
+				if (!game().isHolder(found)) { throw std::runtime_error("'" + name + "' holds nothing"); }
+				return found;
+			}
+
 			void expect(const TestStep& each)
 			{
 				if (!each.often)
@@ -513,6 +531,7 @@ namespace xge
 				case TestStep::Kind::Compared: return each.total == Total::None ? wrongNumber(each) : wrongTotal(each);
 				case TestStep::Kind::Map: return wrongMap(each);
 				case TestStep::Kind::Look: return wrongLook(each);
+				case TestStep::Kind::Held: return wrongHolder(each);
 				case TestStep::Kind::Scene: return wrongScene(each.name);
 				case TestStep::Kind::Reads: return wrongWords(each);
 				case TestStep::Kind::InFront: return wrongOrder(each);
@@ -736,6 +755,15 @@ namespace xge
 				wantLook(objects, each.object, each.name);
 				const std::string found = unlessOne(objects, [](const Object& object) { return object.lookName().str(); }, each.name);
 				return found.empty() ? found : each.object + " shows " + found;
+			}
+
+			std::string wrongHolder(const TestStep& each)
+			{
+				const Object& wanted = objectNamed(each.name);
+				if (!game().isHolder(wanted) && !game().isHand(wanted)) { throw std::runtime_error("'" + each.name + "' holds nothing"); }
+				const auto holderOf = [&](const Object& object) { return game().holders().whereIs(object).str(); };
+				const std::string found = unlessOne(objectsOf(each), holderOf, wanted.name.str());
+				return found.empty() ? found : each.object + " is in " + found;
 			}
 
 			std::string wrongWords(const TestStep& each)

@@ -1,0 +1,292 @@
+<!-- crazyeights.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Crazy Eights should do.
+
+  A card is cards.rank.suit: ranks 1 (the ace) to 13, suits 1 spades, 2 hearts, 3 clubs
+  and 4 diamonds, so the nine of hearts is cards.9.2.
+-->
+<tests game="crazyeights" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 deals seven each, yours face up, one turned up and the rest the stock; you begin</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="mine" variable="held"><equal>7</equal></expect>
+    <expect object="mine" variable="hidden"><equal>0</equal></expect>
+    <expect object="theirs" variable="held"><equal>7</equal></expect>
+    <expect object="theirs" variable="hidden"><equal>7</equal></expect>
+    <expect object="discard" variable="held"><equal>1</equal></expect>
+    <expect object="discard" variable="hidden"><equal>0</equal></expect>
+    <expect object="stock" variable="held"><equal>37</equal></expect>
+    <expect object="you" variable="turn"><equal>1</equal></expect>
+    <expect object="you" sprite="free" />
+    <expect object="computer" sprite="waiting" />
+    <expect object="whoseturn"><reads>your turn: play a card that matches, or draw</reads></expect>
+  </test>
+
+  <test name="order" from="playing">
+    <says>your cards lie by suit, then by rank</says>
+    <send from="cards" into="stock"><all /></send>
+    <send object="cards.2.4" into="mine" /> <send object="cards.9.1" into="mine" /> <send object="cards.13.2" into="mine" />
+        <send object="cards.3.1" into="mine" /> <send object="cards.2.2" into="mine" />
+    <expect object="cards.3.1" variable="x"><below>cards.9.1.x</below></expect>
+    <expect object="cards.9.1" variable="x"><below>cards.2.2.x</below></expect>
+    <expect object="cards.2.2" variable="x"><below>cards.13.2.x</below></expect>
+    <expect object="cards.13.2" variable="x"><below>cards.2.4.x</below></expect>
+  </test>
+
+  <test name="goes" from="playing">
+    <says>a card goes on by rank</says>
+    <send from="cards" into="stock"><all /></send>
+        <send object="cards.13.3" into="mine" /> <send object="cards.5.1" into="mine" /> <send object="cards.9.2" into="mine" />
+        <send object="cards.2.4" into="mine" />
+        <send object="cards.3.3" into="theirs" /> <send object="cards.4.3" into="theirs" />
+        <send object="cards.5.2" into="discard" />
+        <send object="cards.6.3" into="stock" />
+    <point><x><add><value>cards.5.1.x</value><value>20</value></add></x><y><add><value>cards.5.1.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect sound="card" />
+    <expect object="cards.5.1" holder="discard" />
+    <expect object="mine" variable="held"><equal>3</equal></expect>
+    <expect object="you" variable="turn"><equal>0</equal></expect>
+    <expect object="whoseturn"><reads>the computer is playing</reads></expect>
+  </test>
+
+  <test name="bysuit" from="playing">
+    <says>or by suit</says>
+    <send from="cards" into="stock"><all /></send>
+        <send object="cards.13.3" into="mine" /> <send object="cards.5.1" into="mine" /> <send object="cards.9.2" into="mine" />
+        <send object="cards.2.4" into="mine" />
+        <send object="cards.3.3" into="theirs" /> <send object="cards.4.3" into="theirs" />
+        <send object="cards.5.2" into="discard" />
+        <send object="cards.6.3" into="stock" />
+    <point><x><add><value>cards.9.2.x</value><value>20</value></add></x><y><add><value>cards.9.2.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="cards.9.2" holder="discard" />
+    <expect object="you" variable="turn"><equal>0</equal></expect>
+  </test>
+
+  <test name="refused" from="playing">
+    <says>one that does neither goes back into your hand</says>
+    <send from="cards" into="stock"><all /></send>
+        <send object="cards.13.3" into="mine" /> <send object="cards.5.1" into="mine" /> <send object="cards.9.2" into="mine" />
+        <send object="cards.2.4" into="mine" />
+        <send object="cards.3.3" into="theirs" /> <send object="cards.4.3" into="theirs" />
+        <send object="cards.5.2" into="discard" />
+        <send object="cards.6.3" into="stock" />
+    <point><x><add><value>cards.13.3.x</value><value>20</value></add></x><y><add><value>cards.13.3.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="cards.13.3" holder="mine" />
+    <expect object="discard" variable="top.rank"><equal>5</equal></expect> <expect object="discard" variable="top.suit"><equal>2</equal></expect>
+    <expect object="you" sprite="free" />
+    <expect object="you" variable="turn"><equal>1</equal></expect>
+  </test>
+
+  <test name="mouse" from="playing">
+    <says>a click plays too</says>
+    <send from="cards" into="stock"><all /></send>
+        <send object="cards.13.3" into="mine" /> <send object="cards.5.1" into="mine" /> <send object="cards.9.2" into="mine" />
+        <send object="cards.2.4" into="mine" />
+        <send object="cards.3.3" into="theirs" /> <send object="cards.4.3" into="theirs" />
+        <send object="cards.5.2" into="discard" />
+        <send object="cards.6.3" into="stock" />
+    <point><x><add><value>cards.5.1.x</value><value>20</value></add></x><y><add><value>cards.5.1.y</value><value>30</value></add></y></point> <tap button="mouse.left" />
+    <expect object="cards.5.1" holder="discard" />
+  </test>
+
+  <test name="keys" from="playing">
+    <says>and the keys: a and d along your cards, w to the stock</says>
+    <send from="cards" into="stock"><all /></send>
+        <send object="cards.13.3" into="mine" /> <send object="cards.5.1" into="mine" /> <send object="cards.9.2" into="mine" />
+        <send object="cards.2.4" into="mine" />
+        <send object="cards.3.3" into="theirs" /> <send object="cards.4.3" into="theirs" />
+        <send object="cards.5.2" into="discard" />
+        <send object="cards.6.3" into="stock" />
+    <point><x><add><value>cards.5.1.x</value><value>20</value></add></x><y><add><value>cards.5.1.y</value><value>30</value></add></y></point>
+    <tap button="d" />
+    <tap button="space" />
+    <expect object="cards.9.2" holder="discard" />
+  </test>
+
+  <test name="notyours" from="playing">
+    <says>your keys do nothing on the computer's turn</says>
+    <send from="cards" into="stock"><all /></send>
+        <send object="cards.13.3" into="mine" /> <send object="cards.5.1" into="mine" />
+        <send object="cards.3.3" into="theirs" /> <send object="cards.4.3" into="theirs" />
+        <send object="cards.5.2" into="discard" />
+        <send object="cards.6.3" into="stock" />
+    <point><x><add><value>cards.13.3.x</value><value>20</value></add></x><y><add><value>cards.13.3.y</value><value>30</value></add></y></point>
+    <pass object="players" />
+    <expect object="you" variable="turn"><equal>0</equal></expect>
+    <tap button="space" />
+    <tap button="d" />
+    <tap button="space" />
+    <expect object="cards.13.3" holder="mine" />
+    <expect object="cards.5.1" holder="mine" />
+    <expect object="theirs" variable="held"><equal>2</equal></expect>
+  </test>
+
+  <!-- eights -->
+
+  <test name="eight" from="playing">
+    <says>an eight goes on anything, and you name a suit</says>
+    <send from="cards" into="stock"><all /></send>
+        <send object="cards.8.4" into="mine" /> <send object="cards.2.1" into="mine" /> <send object="cards.13.3" into="mine" />
+        <send object="cards.12.2" into="theirs" /> <send object="cards.8.3" into="theirs" /> <send object="cards.3.1" into="theirs" />
+        <send object="cards.11.4" into="theirs" />
+        <send object="cards.5.2" into="discard" />
+        <send object="cards.7.3" into="stock" /> <send object="cards.6.3" into="stock" />
+    <point><x><add><value>cards.8.4.x</value><value>20</value></add></x><y><add><value>cards.8.4.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="cards.8.4" holder="discard" />
+    <wait>0.02</wait>
+    <expect object="discard" variable="calling"><equal>1</equal></expect>
+    <expect object="you" sprite="calling" />
+    <expect object="you" variable="turn"><equal>1</equal></expect>
+  </test>
+
+  <test name="names" from="eight">
+    <says>the suit of the card you point at</says>
+    <point><x><add><value>cards.2.1.x</value><value>20</value></add></x><y><add><value>cards.2.1.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="discard" variable="called"><equal>1</equal></expect>
+    <expect object="discard" variable="calling"><equal>0</equal></expect>
+    <expect object="mine" variable="held"><equal>2</equal></expect>
+    <expect object="you" variable="turn"><equal>0</equal></expect>
+    <wait>0.02</wait>
+    <expect object="called"><reads>spades</reads></expect>
+  </test>
+
+  <test name="follows" from="names">
+    <says>and the computer follows it</says>
+    <expect object="you" variable="turn"><equal>1</equal><within>20</within></expect>
+    <expect object="cards.3.1" holder="discard" />
+    <expect object="theirs" variable="held"><equal>3</equal></expect>
+    <expect object="discard" variable="called"><equal>0</equal></expect>
+    <expect object="you" sprite="free" />
+  </test>
+
+  <test name="itseight" from="playing">
+    <says>the computer draws until it can play, and names the suit it holds most of after its eight</says>
+    <send from="cards" into="stock"><all /></send>
+        <send object="cards.2.1" into="mine" /> <send object="cards.13.3" into="mine" />
+        <send object="cards.12.1" into="theirs" />
+        <send object="cards.5.2" into="discard" />
+        <send object="cards.8.3" into="stock" /> <send object="cards.4.4" into="stock" /> <send object="cards.9.4" into="stock" />
+    <pass object="players" />
+    <expect object="you" variable="turn"><equal>1</equal><within>30</within></expect>
+    <expect object="cards.8.3" holder="discard" />
+    <expect object="theirs" variable="held"><equal>3</equal></expect>
+    <expect object="discard" variable="called"><equal>4</equal></expect>
+  </test>
+
+  <!-- the stock -->
+
+  <test name="draw" from="playing">
+    <says>you draw from the stock, and it is still your turn</says>
+    <send from="cards" into="stock"><all /></send>
+        <send object="cards.3.2" into="mine" />
+        <send object="cards.4.3" into="theirs" />
+        <send object="cards.9.1" into="discard" />
+        <send object="cards.6.3" into="stock" />
+    <point><x><add><value>stock.x</value><value>20</value></add></x><y><add><value>stock.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="cards.6.3" holder="mine" />
+    <expect object="mine" variable="held"><equal>2</equal></expect>
+    <expect object="you" variable="turn"><equal>1</equal></expect>
+  </test>
+
+  <test name="refills" from="playing">
+    <says>drawn from empty, it takes the discards but the top one, face down</says>
+    <send from="cards" into="stock"><all /></send>
+    <send from="stock" into="discard"><all /></send>
+    <send object="cards.2.1" into="mine" />
+    <send object="cards.13.3" into="theirs" />
+    <send object="cards.7.2" into="discard" />
+    <point><x><add><value>stock.x</value><value>20</value></add></x><y><add><value>stock.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="discard" variable="held"><equal>1</equal></expect>
+    <expect object="cards.7.2" holder="discard" />
+    <expect object="stock" variable="held"><equal>49</equal></expect>
+    <expect object="stock" variable="hidden"><equal>49</equal></expect>
+    <tap button="space" />
+    <expect object="mine" variable="held"><equal>2</equal></expect>
+    <expect object="stock" variable="held"><equal>48</equal></expect>
+    <expect object="you" variable="turn"><equal>1</equal></expect>
+    <expect object="count" variable="passes"><equal>0</equal></expect>
+  </test>
+
+  <test name="wins" from="playing">
+    <says>your last card out wins</says>
+    <send from="cards" into="stock"><all /></send>
+        <send object="cards.9.2" into="mine" />
+        <send object="cards.13.3" into="theirs" />
+        <send object="cards.5.2" into="discard" />
+    <point><x><add><value>cards.9.2.x</value><value>20</value></add></x><y><add><value>cards.9.2.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect state="over"><within>0.2</within></expect>
+    <expect object="winner" sprite="you" />
+  </test>
+
+  <test name="loses" from="playing">
+    <says>and the computer's, it</says>
+    <send from="cards" into="stock"><all /></send>
+        <send object="cards.9.2" into="mine" /> <send object="cards.2.3" into="mine" />
+        <send object="cards.5.3" into="theirs" />
+        <send object="cards.5.2" into="discard" />
+    <pass object="players" />
+    <expect state="over"><within>20</within></expect>
+    <expect object="winner" sprite="computer" />
+  </test>
+
+  <test name="squeezes" from="playing">
+    <says>a long hand is squeezed into its width</says>
+    <send from="cards" into="stock"><all /></send>
+    <send object="cards.1.1" into="mine" /> <send object="cards.2.1" into="mine" /> <send object="cards.3.1" into="mine" />
+        <send object="cards.4.1" into="mine" /> <send object="cards.5.1" into="mine" /> <send object="cards.6.1" into="mine" />
+        <send object="cards.7.1" into="mine" /> <send object="cards.9.1" into="mine" /> <send object="cards.10.1" into="mine" />
+        <send object="cards.11.1" into="mine" /> <send object="cards.12.1" into="mine" /> <send object="cards.13.1" into="mine" />
+        <send object="cards.1.3" into="mine" /> <send object="cards.2.3" into="mine" /> <send object="cards.3.3" into="mine" />
+        <send object="cards.4.3" into="mine" /> <send object="cards.5.3" into="mine" /> <send object="cards.6.3" into="mine" />
+        <send object="cards.7.3" into="mine" /> <send object="cards.9.3" into="mine" />
+    <expect object="cards.9.3" variable="x"><atleast>727.4</atleast></expect> <expect object="cards.9.3" variable="x"><atmost>728.6</atmost></expect>
+  </test>
+
+  <test name="passes" from="playing">
+    <says>with the stock empty and one card discarded, a card that does not go is a pass; it stays yours</says>
+    <send from="cards" into="stock"><all /></send>
+    <send object="cards.3.2" into="mine" />
+    <send object="cards.9.1" into="discard" />
+    <send from="stock" into="theirs"><all /></send>
+    <point><x><add><value>cards.3.2.x</value><value>20</value></add></x><y><add><value>cards.3.2.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="cards.3.2" holder="mine" />
+    <expect object="count" variable="passes"><equal>1</equal></expect>
+    <expect object="you" variable="turn"><equal>0</equal></expect>
+  </test>
+
+  <test name="blocked" from="playing">
+    <says>and both passing ends the game, the fewer cards winning</says>
+    <send from="cards" into="stock"><all /></send>
+    <send object="cards.3.2" into="mine" />
+    <send object="cards.9.1" into="discard" />
+    <send from="stock" into="theirs"><all /></send>
+    <set variable="count.passes">1</set>
+    <point><x><add><value>cards.3.2.x</value><value>20</value></add></x><y><add><value>cards.3.2.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect state="over"><within>0.2</within></expect>
+    <expect object="winner" sprite="you" />
+  </test>
+
+  <test name="newgame" from="wins">
+    <says>space deals again</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="mine" variable="held"><equal>7</equal></expect>
+    <expect object="stock" variable="held"><equal>37</equal></expect>
+    <expect object="you" variable="turn"><equal>1</equal></expect>
+  </test>
+
+  <test name="watch">
+    <says>0 on the title plays your cards too, to the end, and no card is lost</says>
+    <tap button="num0" />
+    <expect state="over"><within>600</within></expect>
+    <expect class="place" variable="held" total="sum"><equal>52</equal></expect>
+  </test>
+
+</tests>

@@ -1,6 +1,6 @@
 # A game's tests
 
-**Status:** Built for Volley, Homefold, the board games, the puzzles, the games on cells, the action games and Five Dice. Reference: [a game's tests](../reference/tests.md).
+**Status:** Built for Volley, Homefold, the board games, the puzzles, the games on cells, the action games, Five Dice and the card games. Reference: [a game's tests](../reference/tests.md).
 
 ## What was wanted
 
@@ -23,6 +23,7 @@ A game is one XML file, but what it should do was written in C++, against the en
 - **`total=`, not `<remaining>`,** to count. In a condition `<remaining>8</remaining>` holds for eight or fewer, which would let a test pass with none.
 - **`class=` as well as `object=`,** only to expect: Crownfall's side is six groups, a kind of piece in each, and how many moves it has is one number.
 - **A game's own verbs as steps,** seven of them, each naming its object. They reach into a game as `<set>` does, and a target that writes a game out has the verb already.
+- **Cards are laid by name,** one `<send object=>` each onto a table swept clean. A stacked shuffle was looked at: it needs a word that reaches into how a game deals, and no target would share it. `holder=` asks where a card lies, since no number of a card says so.
 - **`<repeat>` and `<condition>`: a player that answers.** That a computer is never beaten, or that a fox never goes through a bar, cannot be said by steps written before the play. Both are the games' shapes: `<condition>` with `<otherwise>`, and `<until>` asks what an `<expect>` would.
 - **A player that does anything at all** is a `<random>` point and a click, over many `<tries>`. It found more than a list of moves written out would, and needs no board looked at.
 - **`<often>` in a hundred,** not a number of times, so the tries can be more or fewer without the rest being rewritten.

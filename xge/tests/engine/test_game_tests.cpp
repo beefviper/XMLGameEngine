@@ -338,6 +338,20 @@ TEST_CASE("a test's rows may be given to a map that only counts its own", "[test
 	CHECK(problemPlaying("<map name=\"board\">" + rows + "</map><tap button=\"num1\" />", "quadfall").find("has 18 rows of 12") != std::string::npos);
 }
 
+TEST_CASE("a test lays one held thing on a holder from wherever it lies, and asks where it is", "[tests]")
+{
+	const std::string dealt = "<tap button=\"num1\" />";
+	const auto problemIn = [&](const std::string& steps) { return problemPlaying(dealt + steps, "klondike"); };
+	CHECK(problemIn("<send object=\"cards.9.2\" into=\"waste\" /> <expect object=\"cards.9.2\" holder=\"waste\" /> <expect object=\"cards.9.2\" sprite=\"face\" />").empty());
+	// From there to another, the other way up: the pack is still 52.
+	CHECK(problemIn("<send object=\"cards.9.2\" into=\"waste\" /> <send object=\"cards.9.2\" into=\"columns.1.1\" sprite=\"back\" /> <expect object=\"waste\" variable=\"held\"><equal>0</equal></expect> <expect object=\"cards.9.2\" sprite=\"back\" /> <expect class=\"place\" variable=\"held\" total=\"sum\"><equal>52</equal></expect>").empty());
+	CHECK(problemIn("<send object=\"cards.9.2\" into=\"waste\" /> <expect object=\"cards.9.2\" holder=\"stock\" />").find("cards.9.2 is in 'playing.waste'") != std::string::npos);
+	CHECK(problemIn("<send object=\"title\" into=\"waste\" />").find("title") != std::string::npos);
+	CHECK(problemIn("<send object=\"cards.9.2\" into=\"winner\" />").find("winner") != std::string::npos);
+	CHECK(problemReading("<send into=\"waste\" />").find("needs from=") != std::string::npos);
+	CHECK(problemReading("<send object=\"cards.9.2\" into=\"waste\">2</send>").find("nothing is written in it") != std::string::npos);
+}
+
 TEST_CASE("a test's rows are not asked about what is no cell", "[tests]")
 {
 	// Foxfold's lines are drawn between its points; Crownfall is all cells.

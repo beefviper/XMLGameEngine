@@ -103,12 +103,13 @@ namespace xge
 				{ "object distance total compare", TestStep::Kind::Compared },
 				{ "object count compare", TestStep::Kind::Compared },
 				{ "object sprite", TestStep::Kind::Look },
+				{ "object holder", TestStep::Kind::Held },
 				{ "object shown", TestStep::Kind::Shown },
 				{ "object hidden", TestStep::Kind::Hidden } };
 
 			std::string madeOf;
 			const auto note = [&](const std::string& part) { madeOf += (madeOf.empty() ? "" : " ") + part; };
-			for (const char* attribute : { "state", "scene", "sound", "same", "map", "object", "class", "variable", "distance", "total", "sprite" })
+			for (const char* attribute : { "state", "scene", "sound", "same", "map", "object", "class", "variable", "distance", "total", "sprite", "holder" })
 			{
 				const std::string value = node.getAttribute(attribute);
 				if (value.empty()) { continue; }
@@ -151,7 +152,7 @@ namespace xge
 			const auto kind = kinds.find(madeOf);
 			if (kind == kinds.end())
 			{
-				fail(where, "says one thing: state=, scene=, sound= or same=; map= with its <row>s; or object= (or class=) with variable= or distance= and a comparison (or total=, of all of them), with sprite=, or with one of <shown />, <hidden />, <reads>, <infront />, <mirrored /> and <color>");
+				fail(where, "says one thing: state=, scene=, sound= or same=; map= with its <row>s; or object= (or class=) with variable= or distance= and a comparison (or total=, of all of them), with sprite=, with holder=, or with one of <shown />, <hidden />, <reads>, <infront />, <mirrored /> and <color>");
 			}
 			step.kind = kind->second;
 			step.object = node.getAttribute("object");
@@ -160,7 +161,7 @@ namespace xge
 			step.variable = node.getAttribute("variable");
 			step.distance = node.getAttribute("distance");
 			if (const auto total = totals.find(node.getAttribute("total")); total != totals.end()) { step.total = total->second; }
-			for (const char* named : { "state", "scene", "sound", "same", "map", "sprite" })
+			for (const char* named : { "state", "scene", "sound", "same", "map", "sprite", "holder" })
 			{
 				if (const std::string name = node.getAttribute(named); !name.empty()) { step.name = name; }
 			}
@@ -283,6 +284,15 @@ namespace xge
 			{
 				step.kind = TestStep::Kind::Condition;
 				readCondition(node, here, step);
+			}
+			else if (tag == "send" && node.getAttribute("from").empty())
+			{
+				step.kind = TestStep::Kind::Lay;
+				step.object = node.getAttribute("object");
+				if (step.object.empty()) { fail(here, "needs from=, the holder the top ones are taken from, or object=, one held thing wherever it lies"); }
+				step.into = requireAttribute(node, "into", here);
+				step.name = node.getAttribute("sprite");
+				if (node.getFirstChild() || !trim(node.getText()).empty()) { fail(here, "with object= and no from= sends that one thing: nothing is written in it"); }
 			}
 			else if (verbs.contains(tag))
 			{

@@ -53,6 +53,7 @@ FAIL  fourthhit: the fourth hit makes the ball faster
 | `<set group="lambs" variable="y">20</set>` | the same for each member of a group |
 | `<die object="foxes" />` | takes an object, or every member of a group, out of play, as a game's own `<die />` does |
 | `<set variable="stone.1.word">BASIL</set>` | gives an object of [`<words>`](commands.md#typing) that word to hold |
+| `<send object="cards.9.2" into="waste" sprite="face" />` | lays that one card, or any [held thing](cards.md), on a holder from wherever it lies; `sprite=`, which way up |
 | `<become>`, `<spawn>`, `<reveal>`, `<send>`, `<pass>`, `<enter>`, `<push>`, `<trigger>` | the [games' own verbs](#the-games-own-verbs), done from outside |
 | `<restart />` | closes the game and starts it again: only what it [keeps](states.md#keeps) is left |
 | `<repeat>`, `<condition>` | [a player that answers](#a-player-that-answers) |
@@ -143,6 +144,7 @@ There are as many rows as in the game, as wide, and each piece is the character 
 | `<expect object="ball" variable="hits"><equal>4</equal></expect>` | the number compares so: `<atleast>`, `<atmost>`, `<above>`, `<below>`, `<equal>`, `<unequal>`, as in a [condition](states.md#conditions) |
 | `<expect object="fox" distance="rabbit"><below>32</below></expect>` | its middle is so far from that of the nearest `rabbit` on the screen |
 | `<expect object="computer" sprite="smart" />` | it shows that look |
+| `<expect object="cards.9.2" holder="waste" />` | that card lies in that [holder](cards.md), or is held by that hand |
 | `<expect object="offer"><reads>25</reads></expect>` | a text on the screen says just that |
 | `<expect object="meteor"><color>orange</color></expect>` | some of its picture is that [color](pictures.md) |
 | `<expect object="pip"><mirrored /></expect>` | its `<mirror>` has turned its picture round; `<mirrored>false</mirrored>`, it has not |

@@ -40,16 +40,17 @@ namespace xge
 	{
 		enum class Kind
 		{
-			Tap, Press, Release, Point, Wait, Set, Die, Verb, Remember, Restart, Repeat, Condition,
-			State, Scene, Compared, Look, Shown, Hidden, Reads, InFront, Mirrored, Colored, Sound, Map, Same
+			Tap, Press, Release, Point, Wait, Set, Die, Lay, Verb, Remember, Restart, Repeat, Condition,
+			State, Scene, Compared, Look, Held, Shown, Hidden, Reads, InFront, Mirrored, Colored, Sound, Map, Same
 		};
 
 		Kind kind{};
 		int line{};
-		std::string name;      // the button, the state, scene, look, color, sound or test, the words it reads, or what <remember> keeps it under
+		std::string name;      // the button, the state, scene, look, holder, color, sound or test, the words it reads, or what <remember> keeps it under
 		std::string object;    // what it is about; Set: a group, for each of its members
 		bool byClass{ false }; // an <expect>: `object` is a class, not a name
 		std::string variable;
+		std::string into;      // Lay: the holder; `name` is the look it shows there
 		std::string distance;  // Compared, in place of a variable: how far from the nearest of this
 		Total total{};         // Compared: of all of them together
 		int times{ 1 };        // Tap
