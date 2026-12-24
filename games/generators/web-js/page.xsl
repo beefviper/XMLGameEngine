@@ -69,6 +69,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="timers" />
     <xsl:if test="$moving"><xsl:call-template name="moving" /></xsl:if>
     <xsl:call-template name="walking" />
+    <xsl:call-template name="fields" />
     <xsl:call-template name="hopping" />
     <xsl:call-template name="leaping" />
     <xsl:call-template name="gathering" />
@@ -106,6 +107,7 @@ function </xsl:text>
     <xsl:if test="$followers"><xsl:text>  goAlongPaths(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$goes"><xsl:text>  stepAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$walkers"><xsl:text>  walkAll(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$fields"><xsl:text>  rideAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$leaping"><xsl:text>  leapAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:call-template name="climb-on" />
     <xsl:if test="$gripping"><xsl:if test="$grounds"><xsl:text>  findGround();&#10;</xsl:text></xsl:if><xsl:text>  gripAll(seconds);&#10;</xsl:text></xsl:if>
@@ -141,6 +143,7 @@ function </xsl:text>
       </xsl:when>
       <xsl:when test="$moving"><xsl:text>  moveAll(seconds);&#10;</xsl:text></xsl:when>
     </xsl:choose>
+    <xsl:if test="$fields"><xsl:text>  keepIn();&#10;</xsl:text></xsl:if>
     <xsl:if test="$carriers"><xsl:text>  holdAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$live"><xsl:text>  followAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$dark"><xsl:text>  lightAll();&#10;</xsl:text></xsl:if>
@@ -270,6 +273,11 @@ function drawThing(thing) {
 </xsl:text></xsl:if>
         <xsl:if test="$hides"><xsl:text>  if (!thing.visible</xsl:text><xsl:if test="$unseen"> || thing.unseen</xsl:if><xsl:if test="$dark"> || thing.dark &amp;&amp; !thing.lit</xsl:if><xsl:text>) return;&#10;</xsl:text></xsl:if>
         <xsl:if test="$dark and not($hides)"><xsl:text>  if (thing.dark &amp;&amp; !thing.lit) return;&#10;</xsl:text></xsl:if>
+        <xsl:if test="$fields"><xsl:text>  if (thing.riders) {
+    drawField(thing);
+    return;
+  }
+</xsl:text></xsl:if>
         <xsl:if test="$colored">
           <xsl:text>  const { </xsl:text>
           <xsl:variable name="fields">

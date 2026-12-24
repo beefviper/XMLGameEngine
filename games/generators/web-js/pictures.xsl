@@ -21,6 +21,17 @@
   <xsl:variable name="lined" select="$bitmaps[line or key('picture', @from)/line]" />
   <xsl:variable name="squared" select="$bitmaps[not(line or key('picture', @from)/line)]" />
 
+  <!-- One filled in between its corners. -->
+  <xsl:template match="bitmap/polygon | polygon/point | point/x | point/y | polygon/color" mode="knows" />
+  <xsl:template match="bitmap/polygon" mode="knows" priority="2">
+    <xsl:choose>
+      <xsl:when test="point/*[string(number(.)) = 'NaN']">worked out</xsl:when>
+      <xsl:when test="$by-drawing and $cornered[count(ancestor::* | $drawn) &lt; count(ancestor::*) + count($drawn)]">where it is touched as it is drawn</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:variable name="cornered" select="$bitmaps[polygon or key('picture', @from)/polygon]" />
+  <xsl:variable name="in-rows" select="$bitmaps[row or key('picture', @from)/row]" />
+
   <xsl:variable name="bitmaps" select="//objects//sprite/bitmap | //objects//frame/bitmap | /game/pictures/animation[@name = //objects//animation/@from]/frame/bitmap" />
 
   <!-- An animation: so many seconds a picture, round and round. -->
@@ -93,10 +104,11 @@
   <xsl:template name="pictures">
     <xsl:if test="$bitmaps[@from]">
       <xsl:choose>
-        <xsl:when test="$squared[@from]"><xsl:text>
+        <xsl:when test="$in-rows[@from]"><xsl:text>
 // The pictures: a letter a square, `scale` pixels wide and high, and the color
 // of each letter. A dot is clear.
 </xsl:text></xsl:when>
+        <xsl:when test="$cornered[@from]"><xsl:text>&#10;// The pictures, filled in between their corners.&#10;</xsl:text></xsl:when>
         <xsl:otherwise><xsl:text>&#10;// The pictures, drawn with lines.&#10;</xsl:text></xsl:otherwise>
       </xsl:choose>
       <xsl:text>const pictures = {
@@ -130,6 +142,21 @@ const animations = {
       <xsl:value-of select="concat($indent, '    { from: { x: ', number(from/x), ', y: ', number(from/y), ' }, to: { x: ', number(to/x), ', y: ', number(to/y), ' }, thickness: ', number(sum(thickness) + not(thickness)), ', color: ')" />
       <xsl:apply-templates select="color" mode="color" /><xsl:if test="not(color)">'white'</xsl:if>
       <xsl:text> },&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:value-of select="concat($indent, '  ],&#10;', $indent, '}')" />
+  </xsl:template>
+
+  <!-- { width: 12, height: 12, polygons: [{ color: 'yellow', corners: [[6, 0], [12, 12], [0, 12]] }] } -->
+  <xsl:template match="bitmap[polygon]" mode="picture" priority="2">
+    <xsl:param name="indent" />
+    <xsl:variable name="xs"><xsl:for-each select="polygon/point/x"><xsl:sort select="." data-type="number" order="descending" /><xsl:if test="position() = 1"><xsl:value-of select="ceiling(.)" /></xsl:if></xsl:for-each></xsl:variable>
+    <xsl:variable name="ys"><xsl:for-each select="polygon/point/y"><xsl:sort select="." data-type="number" order="descending" /><xsl:if test="position() = 1"><xsl:value-of select="ceiling(.)" /></xsl:if></xsl:for-each></xsl:variable>
+    <xsl:value-of select="concat('{&#10;', $indent, '  width: ', $xs, ', height: ', $ys, ',&#10;', $indent, '  polygons: [&#10;')" />
+    <xsl:for-each select="polygon">
+      <xsl:value-of select="concat($indent, '    { color: ')" /><xsl:apply-templates select="color" mode="color" /><xsl:if test="not(color)">'white'</xsl:if>
+      <xsl:text>, corners: [</xsl:text>
+      <xsl:for-each select="point"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:value-of select="concat('[', number(x), ', ', number(y), ']')" /></xsl:for-each>
+      <xsl:text>] },&#10;</xsl:text>
     </xsl:for-each>
     <xsl:value-of select="concat($indent, '  ],&#10;', $indent, '}')" />
   </xsl:template>
@@ -272,11 +299,30 @@ function picturesShown({ seconds</xsl:text><xsl:if test="$uneven">, times</xsl:i
       <xsl:call-template name="picture-rows" />
       <xsl:if test="$lined"><xsl:call-template name="lines-drawn" /></xsl:if>
     </xsl:if>
-    <xsl:if test="$squared">
+    <xsl:if test="$cornered">
+      <xsl:text>
+// A picture painted once: from then on it is drawn whole.
+function paint</xsl:text><xsl:if test="$in-rows">Polygons</xsl:if><xsl:text>({ width, height, polygons }) {
+  const painted = document.createElement('canvas');
+  painted.width = width;
+  painted.height = height;
+  const brush = painted.getContext('2d');
+  for (const { color, corners } of polygons) {
+    brush.fillStyle = color;
+    brush.beginPath();
+    for (const [x, y] of corners) brush.lineTo(x, y);
+    brush.fill();
+  }
+  return painted;
+}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$in-rows">
       <xsl:text>
 // A picture painted square by square, once: from then on it is drawn whole.
 function paint(picture) {
 </xsl:text>
+      <xsl:if test="$cornered"><xsl:text>  if (picture.polygons) return paintPolygons(picture);&#10;</xsl:text></xsl:if>
       <xsl:call-template name="read-rows"><xsl:with-param name="also" select="', colors'" /></xsl:call-template>
       <xsl:text>  const painted = document.createElement('canvas');
   painted.width = rows[0].length * scale;

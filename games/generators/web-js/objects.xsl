@@ -172,7 +172,7 @@
 
   <!-- The objects and groups that move or can be met. The rest are only seen,
        where they are. -->
-  <xsl:variable name="moving" select="$movable[velocity or member/velocity or places/place/velocity or row/velocity or collisions or maze or .//follow[@path] or ancestor-or-self::*/actions/action/move
+  <xsl:variable name="moving" select="$movable[velocity or member/velocity or places/place/velocity or row/velocity or collisions or maze or rides or .//follow[@path] or ancestor-or-self::*/actions/action/move
       or (. | member)[count(. | $changed-things) = count($changed-things)][key('changed', @name)[contains(@variable, '.velocity') or //collision and (contains(concat(@variable, ' '), '.x ') or contains(concat(@variable, ' '), '.y '))]]]" />
 
   <!-- Those with a function that puts them where they start: every one with a
@@ -426,6 +426,7 @@
     <xsl:apply-templates select="$kind" mode="light-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:if test="$kind/heading"><xsl:value-of select="concat($indent, 'heading: ')" /><xsl:apply-templates select="$kind/heading" mode="value" /><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:apply-templates select="$kind" mode="walk-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:apply-templates select="$kind" mode="line-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:if test="$kind/facing and not($kind/maze) and $kind//fire"><xsl:value-of select="concat($indent, &quot;facing: '&quot;, normalize-space($kind/facing), &quot;',&#10;&quot;)" /></xsl:if>
     <xsl:if test="count(. | $placed-by-size) = count($placed-by-size)"><xsl:apply-templates select="." mode="place-function"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:if>
     <xsl:if test="self::group"><xsl:apply-templates select="." mode="pack-numbers"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates><xsl:call-template name="numbers-by-row"><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:if>
@@ -688,6 +689,7 @@
     <xsl:if test="count((self::object | parent::group) | $footed) = count($footed)"><xsl:value-of select="concat('  ', $it, '.wantedX = 0;&#10;')" /></xsl:if>
     <xsl:if test="count(. | $halted) = count($halted)"><xsl:value-of select="concat('  ', $it, '.stopped = false;&#10;')" /></xsl:if>
     <xsl:apply-templates select="." mode="walk-back"><xsl:with-param name="it" select="$it" /></xsl:apply-templates>
+    <xsl:apply-templates select="." mode="line-back"><xsl:with-param name="it" select="$it" /></xsl:apply-templates>
     <xsl:text>}&#10;</xsl:text>
   </xsl:template>
 

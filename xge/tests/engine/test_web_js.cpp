@@ -71,6 +71,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "doubles", "Doubles", "if (slide(tiles, 'up')) statusNext(status);" },
 		{ "embers", "Embers", "fire(makeEmber(), imp);" },
 		{ "coralkeep", "Coral Keep", "if (fire(makeHarpoon(leftharpoons), leftpost)) playSound('fire');" },
+		{ "fenceline", "Fenceline", "loose: () => [wisp]," },
 		{ "flaklanes", "Flak Lanes", "gun.heading = 315;" },
 		{ "hailword", "Hailword", "if (!type(stones, letter)) return false;" },
 		{ "hedgehop", "Hedgehop", "if (hop(hedgehog, 0, -cell)) playSound('hop');" },

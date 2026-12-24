@@ -31,17 +31,17 @@
   <!-- 'white', or the name of the page's own colour where a browser means
        another by it. -->
   <xsl:variable name="same-in-a-browser" select="' black white red blue yellow magenta cyan grey orange purple darkblue darkgreen forestgreen '" />
-  <xsl:template match="color | background" mode="color">
+  <xsl:template match="color | background | field/claimed | field/lines | field/drawing | field/fuse" mode="color">
     <xsl:variable name="name" select="normalize-space(.)" />
     <xsl:choose>
       <xsl:when test="contains($same-in-a-browser, concat(' ', $name, ' '))"><xsl:value-of select="concat(&quot;'&quot;, $name, &quot;'&quot;)" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="$name" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
-  <xsl:key name="color" match="color | background" use="normalize-space(.)" />
+  <xsl:key name="color" match="color | background | field/claimed | field/lines | field/drawing | field/fuse" use="normalize-space(.)" />
 
   <xsl:template name="styles">
-    <xsl:variable name="own" select="(//color | //background)[generate-id() = generate-id(key('color', normalize-space(.))[1])][not(contains($same-in-a-browser, concat(' ', normalize-space(.), ' ')))]" />
+    <xsl:variable name="own" select="(//color | //background | //field/*)[generate-id() = generate-id(key('color', normalize-space(.))[1])][not(contains($same-in-a-browser, concat(' ', normalize-space(.), ' ')))]" />
     <xsl:if test="$own">
       <xsl:text>&#10;// The colors.&#10;</xsl:text>
       <xsl:for-each select="$own">
