@@ -1,0 +1,350 @@
+<!-- fivedice.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Five Dice should do.
+
+  The boxes are numbered down the card: 1 to 6 for the faces, then three alike,
+  four alike, full house, small run, large run, five alike and chance.
+-->
+<tests game="fivedice" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>2 starts a game for two, with nothing rolled</says>
+    <expect state="title" />
+    <expect object="title.title"><shown /></expect>
+    <tap button="num2" />
+    <expect state="playing" />
+    <expect object="title.title"><hidden /></expect>
+    <expect object="card" variable="rolls"><equal>0</equal></expect>
+    <expect object="card" variable="turn"><equal>1</equal></expect>
+    <expect object="card" variable="player"><equal>1</equal></expect>
+    <expect object="one.13" sprite="waiting" />
+  </test>
+
+  <!-- rolling -->
+
+  <test name="roll" from="playing">
+    <says>a roll gives each die a face, and the cup their sum</says>
+    <tap button="space" /> <wait>0.12</wait>
+    <expect object="card" variable="rolls"><equal>1</equal></expect>
+    <expect object="dice.1" variable="worth"><atleast>1</atleast></expect> <expect object="dice.1" variable="worth"><atmost>6</atmost></expect>
+    <expect object="dice.2" variable="worth"><atleast>1</atleast></expect> <expect object="dice.2" variable="worth"><atmost>6</atmost></expect>
+    <expect object="dice.3" variable="worth"><atleast>1</atleast></expect> <expect object="dice.3" variable="worth"><atmost>6</atmost></expect>
+    <expect object="dice.4" variable="worth"><atleast>1</atleast></expect> <expect object="dice.4" variable="worth"><atmost>6</atmost></expect>
+    <expect object="dice.5" variable="worth"><atleast>1</atleast></expect> <expect object="dice.5" variable="worth"><atmost>6</atmost></expect>
+    <expect object="cup" variable="worth"><equal><add><value>dice.1.worth</value><value>dice.2.worth</value><value>dice.3.worth</value><value>dice.4.worth</value><value>dice.5.worth</value></add></equal></expect>
+  </test>
+
+  <test name="nothing" from="playing">
+    <says>before a roll there is nothing to keep or write</says>
+    <tap button="num2" />
+    <wait>0.12</wait>
+    <expect object="dice.2" variable="kept"><equal>0</equal></expect>
+    <tap button="e" /> <wait>0.12</wait>
+    <expect object="card" variable="player"><equal>1</equal></expect>
+    <expect object="card" variable="turn"><equal>1</equal></expect>
+  </test>
+
+  <test name="keeps" from="roll">
+    <says>a kept die turns gold, and is not rolled again</says>
+    <tap button="num2" />
+    <wait>0.12</wait>
+    <expect object="dice.2" variable="kept"><equal>1</equal></expect>
+    <remember name="two">dice.2.worth</remember>
+    <expect object="dice.2"><color>gold</color></expect>
+    <tap button="space" /> <wait>0.12</wait>
+    <tap button="space" /> <wait>0.12</wait>
+    <expect object="card" variable="rolls"><equal>3</equal></expect>
+    <expect object="dice.2" variable="worth"><equal>two</equal></expect>
+  </test>
+
+  <test name="three" from="keeps">
+    <says>a turn has three rolls</says>
+    <tap button="space" /> <wait>0.12</wait>
+    <expect object="card" variable="rolls"><equal>3</equal></expect>
+  </test>
+
+  <test name="letgo" from="three">
+    <says>pressed again it is let go</says>
+    <tap button="num2" />
+    <wait>0.12</wait>
+    <expect object="dice.2" variable="kept"><equal>0</equal></expect>
+  </test>
+
+  <!-- the boxes -->
+
+  <test name="house" from="roll">
+    <says>three and two of a kind</says>
+    <set variable="dice.1.worth">3</set> <set variable="dice.2.worth">5</set> <set variable="dice.3.worth">3</set> <set variable="dice.4.worth">5</set> <set variable="dice.5.worth">3</set> <wait>0.12</wait>
+    <expect object="one.3" variable="offer"><equal>9</equal></expect> <expect object="one.5" variable="offer"><equal>10</equal></expect> <expect object="one.7" variable="offer"><equal>19</equal></expect> <expect object="one.8" variable="offer"><equal>0</equal></expect> <expect object="one.9" variable="offer"><equal>25</equal></expect> <expect object="one.12" variable="offer"><equal>0</equal></expect> <expect object="one.13" variable="offer"><equal>19</equal></expect>
+  </test>
+
+  <test name="smallrun" from="roll">
+    <says>four in a row</says>
+    <set variable="dice.1.worth">6</set> <set variable="dice.2.worth">1</set> <set variable="dice.3.worth">3</set> <set variable="dice.4.worth">2</set> <set variable="dice.5.worth">4</set> <wait>0.12</wait>
+    <expect object="one.9" variable="offer"><equal>0</equal></expect> <expect object="one.10" variable="offer"><equal>30</equal></expect> <expect object="one.11" variable="offer"><equal>0</equal></expect>
+  </test>
+
+  <test name="largerun" from="roll">
+    <says>five in a row</says>
+    <set variable="dice.1.worth">2</set> <set variable="dice.2.worth">6</set> <set variable="dice.3.worth">4</set> <set variable="dice.4.worth">5</set> <set variable="dice.5.worth">3</set> <wait>0.12</wait>
+    <expect object="one.10" variable="offer"><equal>30</equal></expect> <expect object="one.11" variable="offer"><equal>40</equal></expect>
+  </test>
+
+  <test name="five" from="roll">
+    <says>five of a kind</says>
+    <set variable="dice.1.worth">4</set> <set variable="dice.2.worth">4</set> <set variable="dice.3.worth">4</set> <set variable="dice.4.worth">4</set> <set variable="dice.5.worth">4</set> <wait>0.12</wait>
+    <expect object="one.4" variable="offer"><equal>20</equal></expect> <expect object="one.8" variable="offer"><equal>20</equal></expect> <expect object="one.12" variable="offer"><equal>50</equal></expect>
+  </test>
+
+  <test name="shows" from="roll">
+    <says>an open box shows what the roll would score</says>
+    <set variable="dice.1.worth">1</set> <set variable="dice.2.worth">2</set> <set variable="dice.3.worth">3</set> <set variable="dice.4.worth">4</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <expect object="one.13" sprite="open" />
+    <expect object="one.13"><reads>16</reads></expect>
+    <expect object="two.13" sprite="waiting" />
+    <set variable="dice.1.worth">6</set> <set variable="dice.2.worth">6</set> <set variable="dice.3.worth">6</set> <set variable="dice.4.worth">6</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <expect object="one.13"><reads>30</reads></expect>
+  </test>
+
+  <test name="written" from="shows">
+    <says>and its score once written, the rest waiting again</says>
+    <set variable="card.at">13</set>
+    <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <expect object="one.13" sprite="written" />
+    <expect object="one.13"><reads>30</reads></expect>
+    <expect object="one.1" sprite="waiting" />
+  </test>
+
+  <!-- a game -->
+
+  <test name="turns" from="roll">
+    <says>a box written ends the turn: the dice are let go, and only the one on turn can write</says>
+    <tap button="num1" />
+    <tap button="num4" />
+    <wait>0.12</wait>
+    <expect object="two.1" variable="writable"><equal>0</equal></expect>
+    <tap button="e" /> <wait>0.12</wait>
+    <expect object="one.1" variable="filled"><equal>1</equal></expect>
+    <expect object="card" variable="player"><equal>2</equal></expect>
+    <expect object="card" variable="turn"><equal>1</equal></expect>
+    <expect object="card" variable="rolls"><equal>0</equal></expect>
+    <expect object="dice" variable="kept" total="sum"><equal>0</equal></expect>
+    <tap button="space" /> <wait>0.12</wait>
+    <expect object="one.2" variable="writable"><equal>0</equal></expect>
+    <tap button="e" /> <wait>0.12</wait>
+    <expect object="two.1" variable="filled"><equal>1</equal></expect>
+    <expect object="card" variable="player"><equal>1</equal></expect>
+    <expect object="card" variable="turn"><equal>2</equal></expect>
+  </test>
+
+  <test name="draw" from="playing">
+    <says>thirteen turns each fill the cards, and 63 above is a bonus of 35</says>
+    <set variable="card.at">13</set>
+    <tap button="s" />
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">card.at</set> <set variable="dice.2.worth">card.at</set> <set variable="dice.3.worth">card.at</set> <set variable="dice.4.worth">card.at</set> <set variable="dice.5.worth">1</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">card.at</set> <set variable="dice.2.worth">card.at</set> <set variable="dice.3.worth">card.at</set> <set variable="dice.4.worth">card.at</set> <set variable="dice.5.worth">1</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="s" />
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">card.at</set> <set variable="dice.2.worth">card.at</set> <set variable="dice.3.worth">card.at</set> <set variable="dice.4.worth">card.at</set> <set variable="dice.5.worth">1</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">card.at</set> <set variable="dice.2.worth">card.at</set> <set variable="dice.3.worth">card.at</set> <set variable="dice.4.worth">card.at</set> <set variable="dice.5.worth">1</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="s" />
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">card.at</set> <set variable="dice.2.worth">card.at</set> <set variable="dice.3.worth">card.at</set> <set variable="dice.4.worth">card.at</set> <set variable="dice.5.worth">1</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">card.at</set> <set variable="dice.2.worth">card.at</set> <set variable="dice.3.worth">card.at</set> <set variable="dice.4.worth">card.at</set> <set variable="dice.5.worth">1</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="s" />
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">card.at</set> <set variable="dice.2.worth">card.at</set> <set variable="dice.3.worth">card.at</set> <set variable="dice.4.worth">card.at</set> <set variable="dice.5.worth">1</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">card.at</set> <set variable="dice.2.worth">card.at</set> <set variable="dice.3.worth">card.at</set> <set variable="dice.4.worth">card.at</set> <set variable="dice.5.worth">1</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="s" />
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">card.at</set> <set variable="dice.2.worth">card.at</set> <set variable="dice.3.worth">card.at</set> <set variable="dice.4.worth">card.at</set> <set variable="dice.5.worth">1</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">card.at</set> <set variable="dice.2.worth">card.at</set> <set variable="dice.3.worth">card.at</set> <set variable="dice.4.worth">card.at</set> <set variable="dice.5.worth">1</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="s" />
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">card.at</set> <set variable="dice.2.worth">card.at</set> <set variable="dice.3.worth">card.at</set> <set variable="dice.4.worth">card.at</set> <set variable="dice.5.worth">1</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">card.at</set> <set variable="dice.2.worth">card.at</set> <set variable="dice.3.worth">card.at</set> <set variable="dice.4.worth">card.at</set> <set variable="dice.5.worth">1</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <expect object="onecard" variable="upper"><equal>85</equal></expect>
+    <expect object="onecard" variable="bonus"><equal>35</equal></expect>
+    <tap button="s" />
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">2</set> <set variable="dice.2.worth">3</set> <set variable="dice.3.worth">4</set> <set variable="dice.4.worth">5</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">2</set> <set variable="dice.2.worth">3</set> <set variable="dice.3.worth">4</set> <set variable="dice.4.worth">5</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="s" />
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">2</set> <set variable="dice.2.worth">3</set> <set variable="dice.3.worth">4</set> <set variable="dice.4.worth">5</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">2</set> <set variable="dice.2.worth">3</set> <set variable="dice.3.worth">4</set> <set variable="dice.4.worth">5</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="s" />
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">2</set> <set variable="dice.2.worth">3</set> <set variable="dice.3.worth">4</set> <set variable="dice.4.worth">5</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">2</set> <set variable="dice.2.worth">3</set> <set variable="dice.3.worth">4</set> <set variable="dice.4.worth">5</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="s" />
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">2</set> <set variable="dice.2.worth">3</set> <set variable="dice.3.worth">4</set> <set variable="dice.4.worth">5</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">2</set> <set variable="dice.2.worth">3</set> <set variable="dice.3.worth">4</set> <set variable="dice.4.worth">5</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="s" />
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">2</set> <set variable="dice.2.worth">3</set> <set variable="dice.3.worth">4</set> <set variable="dice.4.worth">5</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">2</set> <set variable="dice.2.worth">3</set> <set variable="dice.3.worth">4</set> <set variable="dice.4.worth">5</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="s" />
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">2</set> <set variable="dice.2.worth">3</set> <set variable="dice.3.worth">4</set> <set variable="dice.4.worth">5</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">2</set> <set variable="dice.2.worth">3</set> <set variable="dice.3.worth">4</set> <set variable="dice.4.worth">5</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="s" />
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">2</set> <set variable="dice.2.worth">3</set> <set variable="dice.3.worth">4</set> <set variable="dice.4.worth">5</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">2</set> <set variable="dice.2.worth">3</set> <set variable="dice.3.worth">4</set> <set variable="dice.4.worth">5</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="onecard" variable="total"><equal>210</equal></expect>
+    <expect object="twocard" variable="total"><equal>210</equal></expect>
+    <expect object="over.over"><reads>a draw</reads></expect>
+  </test>
+
+  <test name="newgame" from="draw">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num2" />
+    <expect object="card" variable="turn"><equal>1</equal></expect>
+    <expect object="onecard" variable="total"><equal>0</equal></expect>
+    <expect object="one" variable="filled" total="sum"><equal>0</equal></expect>
+  </test>
+
+  <!-- the computer -->
+
+  <test name="computer">
+    <says>1 plays against the computer: on its turn a person's keys do nothing</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="card" sprite="person" />
+    <tap button="space" /> <wait>0.12</wait>
+    <expect object="card" variable="rolls"><equal>1</equal></expect>
+    <set variable="card.at">13</set>
+    <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <expect object="card" variable="player"><equal>2</equal></expect>
+    <expect object="card" sprite="computer"><within>0.2</within></expect>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="card" variable="rolls"><equal>0</equal></expect>
+  </test>
+
+  <test name="itsturn" from="computer">
+    <says>it writes one box, and then it is the person's turn</says>
+    <expect object="card" variable="player"><equal>1</equal><within>35</within></expect>
+    <expect object="card" variable="turn"><equal>2</equal></expect>
+    <expect object="two" variable="filled" total="sum"><equal>1</equal></expect>
+    <expect object="card" sprite="person"><within>0.1</within></expect>
+  </test>
+
+  <test name="wants" from="roll">
+    <says>it would keep the number most dice show</says>
+    <set variable="dice.1.worth">4</set> <set variable="dice.2.worth">2</set> <set variable="dice.3.worth">4</set> <set variable="dice.4.worth">6</set> <set variable="dice.5.worth">1</set> <wait>0.12</wait>
+    <wait>0.12</wait>
+    <expect object="dice.1" variable="want"><equal>1</equal></expect> <expect object="dice.2" variable="want"><equal>0</equal></expect> <expect object="dice.3" variable="want"><equal>1</equal></expect> <expect object="dice.4" variable="want"><equal>0</equal></expect> <expect object="dice.5" variable="want"><equal>0</equal></expect>
+  </test>
+
+  <test name="wantsrun" from="roll">
+    <says>or a run of four, a second of a number let go</says>
+    <set variable="dice.1.worth">3</set> <set variable="dice.2.worth">5</set> <set variable="dice.3.worth">3</set> <set variable="dice.4.worth">2</set> <set variable="dice.5.worth">4</set> <wait>0.12</wait>
+    <wait>0.12</wait>
+    <expect object="card" variable="run"><equal>2</equal></expect>
+    <expect object="dice.1" variable="want"><equal>1</equal></expect> <expect object="dice.2" variable="want"><equal>1</equal></expect> <expect object="dice.3" variable="want"><equal>0</equal></expect> <expect object="dice.4" variable="want"><equal>1</equal></expect> <expect object="dice.5" variable="want"><equal>1</equal></expect>
+  </test>
+
+  <test name="poor" from="roll">
+    <says>a poor last roll goes where it loses least</says>
+    <set variable="dice.1.worth">2</set> <set variable="dice.2.worth">2</set> <set variable="dice.3.worth">5</set> <set variable="dice.4.worth">5</set> <set variable="dice.5.worth">3</set> <wait>0.12</wait>
+    <wait>0.12</wait>
+    <expect object="two.2" variable="pick"><equal>-1</equal></expect>
+    <expect object="two.10" variable="pick"><equal>-26</equal></expect>
+    <expect object="two.1" variable="pick"><equal>-2</equal></expect>
+    <expect object="card" variable="best"><equal>-1</equal></expect>
+  </test>
+
+  <test name="whole" from="computer">
+    <says>a whole game against it comes to its end</says>
+    <repeat>
+      <until state="over"><within>500</within></until>
+      <condition object="card" variable="player"><equal>1</equal>
+        <tap button="space" /> <wait>0.12</wait>
+        <set variable="card.at"><subtract><value>card.turn</value><value>1</value></subtract></set>
+        <wait>0.12</wait>
+        <tap button="e" /> <wait>0.12</wait>
+      </condition>
+      <wait>0.02</wait>
+    </repeat>
+    <expect object="two" variable="filled" total="sum"><equal>13</equal></expect>
+    <expect object="twocard" variable="total"><above>0</above></expect>
+  </test>
+
+  <test name="watched">
+    <says>0 is a game to watch: it plays both</says>
+    <expect state="title" />
+    <tap button="num0" />
+    <expect state="playing" />
+    <expect object="card" sprite="computer"><within>0.2</within></expect>
+    <expect object="card" variable="turn"><equal>3</equal><within>80</within></expect>
+    <expect object="one" variable="filled" total="sum"><equal>2</equal></expect>
+    <expect object="two" variable="filled" total="sum"><equal>2</equal></expect>
+  </test>
+
+  <test name="paused" from="watched">
+    <says>pause holds the computer too</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+    <remember name="rolls">card.rolls</remember>
+    <wait>3</wait>
+    <expect object="card" variable="rolls"><equal>rolls</equal></expect>
+    <expect object="one" variable="filled" total="sum"><equal>2</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

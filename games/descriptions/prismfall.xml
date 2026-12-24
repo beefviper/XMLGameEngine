@@ -302,6 +302,10 @@
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
+        <condition object="lens" variable="score">
+          <above>best.score</above>
+          <copy variable="lens.score" into="best.score" />
+        </condition>
         <condition class="shards">
           <remaining>0</remaining>
           <become object="over.message" sprite="won" />
@@ -328,10 +332,6 @@
           <set group="shards" variable="velocity.x"><multiply><value>shards.1.1.velocity.x</value><value>1.25</value></multiply></set>
           <set variable="pace.beat"><divide><value>pace.beat</value><value>1.25</value></divide></set>
           <set variable="pace.next"><divide><value>pace.next</value><value>2</value></divide></set>
-        </condition>
-        <condition object="lens" variable="score">
-          <above>best.score</above>
-          <copy variable="lens.score" into="best.score" />
         </condition>
       </conditions>
       <timers>

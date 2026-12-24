@@ -69,6 +69,13 @@
     <expect object="lens" variable="lives"><equal>2</equal></expect>
   </test>
 
+  <test name="best" from="playing">
+    <says>the last points of a game count for the best score too</says>
+    <set variable="lens.score">90000</set> <set variable="lens.lives">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="best" variable="score"><equal>90000</equal></expect>
+  </test>
+
   <test name="paused" from="playing">
     <says>pause holds it all still, and lets it go on</says>
     <expect object="lens"><shown /></expect>

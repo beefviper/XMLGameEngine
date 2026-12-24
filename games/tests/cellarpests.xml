@@ -276,4 +276,11 @@
     <expect object="tam" variable="score"><equal>0</equal></expect>
   </test>
 
+  <test name="best" from="playing">
+    <says>the last points of a game count for the best score too</says>
+    <set variable="tam.score">90000</set> <set variable="tam.lives">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="best" variable="score"><equal>90000</equal></expect>
+  </test>
+
 </tests>

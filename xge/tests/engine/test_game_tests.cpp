@@ -229,6 +229,8 @@ TEST_CASE("a test asks what scene the game is in, and enters another", "[tests]"
 {
 	CHECK(problemPlaying("<tap button=\"num1\" /><expect scene=\"wave1\" /><enter scene=\"wave2\" /><expect scene=\"wave2\" />", "embers").empty());
 	CHECK(problemPlaying("<tap button=\"num1\" /><expect scene=\"wave2\" />", "embers").find("the scene is 'playing.wave1'") != std::string::npos);
+	CHECK(problemPlaying("<tap button=\"num1\" /><trigger object=\"builder\" action=\"jump\" /><expect object=\"builder\" variable=\"jumped\"><equal>1</equal></expect>", "scaffold").empty());
+	CHECK(problemPlaying("<trigger object=\"builder\" action=\"jmp\" />", "scaffold").find("jmp") != std::string::npos);
 	CHECK(problemPlaying("<enter scene=\"wav2\" />", "embers").find("no scene named 'wav2'") != std::string::npos);
 }
 

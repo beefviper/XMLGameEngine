@@ -200,6 +200,14 @@
     <xs:attribute name="state" type="xs:NMTOKEN" use="required" />
   </xs:complexType>
 
+  <xs:complexType name="triggerType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[Has an object do one of its actions, as a key or a timer of the game would: <trigger object="queen" action="dive" />.]]></xs:documentation>
+    </xs:annotation>
+    <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+    <xs:attribute name="action" type="xs:NMTOKEN" use="required" />
+  </xs:complexType>
+
   <xs:complexType name="rememberType" mixed="true">
     <xs:annotation>
       <xs:documentation><![CDATA[
@@ -402,6 +410,7 @@
       <xs:element name="pass" type="passType" />
       <xs:element name="enter" type="enterType" />
       <xs:element name="push" type="pushType" />
+      <xs:element name="trigger" type="triggerType" />
       <xs:element name="remember" type="rememberType" />
       <xs:element name="restart" type="emptyType" />
       <xs:element name="repeat" type="repeatType" />

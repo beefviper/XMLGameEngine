@@ -435,6 +435,10 @@
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
+        <condition object="ship" variable="score">
+          <above>best.score</above>
+          <copy variable="ship.score" into="best.score" />
+        </condition>
         <condition object="ship" variable="lives">
           <atmost>0</atmost>
           <push state="over" />
@@ -480,10 +484,6 @@
           <inc variable="ship.lives" />
           <inc variable="ship.next">10000</inc>
           <play sound="extra" />
-        </condition>
-        <condition object="ship" variable="score">
-          <above>best.score</above>
-          <copy variable="ship.score" into="best.score" />
         </condition>
       </conditions>
       <timers>

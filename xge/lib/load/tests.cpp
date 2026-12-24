@@ -231,7 +231,7 @@ namespace xge
 
 		TestStep readStep(const XmlNode& node, const std::string& where)
 		{
-			static const std::set<std::string> verbs{ "become", "spawn", "reveal", "send", "pass", "enter", "push" };
+			static const std::set<std::string> verbs{ "become", "spawn", "reveal", "send", "pass", "enter", "push", "trigger" };
 			const std::string tag = node.getName();
 			const std::string here = where + " > <" + tag + ">";
 			TestStep step;

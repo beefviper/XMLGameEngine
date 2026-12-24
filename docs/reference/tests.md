@@ -53,7 +53,7 @@ FAIL  fourthhit: the fourth hit makes the ball faster
 | `<set group="lambs" variable="y">20</set>` | the same for each member of a group |
 | `<die object="foxes" />` | takes an object, or every member of a group, out of play, as a game's own `<die />` does |
 | `<set variable="stone.1.word">BASIL</set>` | gives an object of [`<words>`](commands.md#typing) that word to hold |
-| `<become>`, `<spawn>`, `<reveal>`, `<send>`, `<pass>`, `<enter>`, `<push>` | the [games' own verbs](#the-games-own-verbs), done from outside |
+| `<become>`, `<spawn>`, `<reveal>`, `<send>`, `<pass>`, `<enter>`, `<push>`, `<trigger>` | the [games' own verbs](#the-games-own-verbs), done from outside |
 | `<restart />` | closes the game and starts it again: only what it [keeps](states.md#keeps) is left |
 | `<repeat>`, `<condition>` | [a player that answers](#a-player-that-answers) |
 | `<remember name="before" object="ball" />` | keeps the object's numbers as they are now: `before.x` is one later |
@@ -74,6 +74,7 @@ Each names what it is about, since there is no object running it, and does what 
 <pass object="players" />
 <enter scene="wave3" />
 <push state="over" />
+<trigger object="queen" action="dive" />
 ```
 
 ### A player that answers

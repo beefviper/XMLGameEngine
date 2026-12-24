@@ -614,6 +614,11 @@
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <conditions>
+        <!-- a new best: the score is copied into it as it goes up -->
+        <condition object="dragonfly" variable="score">
+          <above>best.score</above>
+          <copy variable="dragonfly.score" into="best.score" />
+        </condition>
         <condition object="dragonfly" variable="lives">
           <atmost>0</atmost>
           <push state="over" />
@@ -623,11 +628,6 @@
           <atleast>1</atleast>
           <dec variable="dragonfly.lost" />
           <pass />
-        </condition>
-        <!-- a new best: the score is copied into it as it goes up -->
-        <condition object="dragonfly" variable="score">
-          <above>best.score</above>
-          <copy variable="dragonfly.score" into="best.score" />
         </condition>
       </conditions>
     </state>
