@@ -463,6 +463,7 @@
     <xsl:text>: </xsl:text>
     <xsl:choose>
       <xsl:when test=".//random and not(ancestor::group/@copies or ancestor::group/parent::map)">0</xsl:when>
+      <xsl:when test="@update = 'live' and (.//self or .//text()[contains(., '.') and string(number(.)) = 'NaN'])">0</xsl:when>
       <xsl:otherwise><xsl:apply-templates select="." mode="value" /></xsl:otherwise>
     </xsl:choose>
     <xsl:text>,&#10;</xsl:text>
@@ -564,7 +565,10 @@
     </xsl:if>
     <xsl:if test="self::group and $axis = 'x' and columns &gt; 1"><xsl:text>column * </xsl:text><xsl:apply-templates select="." mode="step"><xsl:with-param name="across" select="true()" /></xsl:apply-templates></xsl:if>
     <xsl:if test="self::group and $axis = 'y' and rows &gt; 1"><xsl:text>row * </xsl:text><xsl:apply-templates select="." mode="step"><xsl:with-param name="across" select="false()" /></xsl:apply-templates></xsl:if>
+    <xsl:if test="$axis = 'y' and columns &gt; 1 and slope[not(normalize-space(.) = 0)]"><xsl:text> + column * </xsl:text><xsl:apply-templates select="slope" mode="value"><xsl:with-param name="wrap" select="2" /></xsl:apply-templates></xsl:if>
   </xsl:template>
+  <!-- <slope>: each column that much lower than the one before -->
+  <xsl:template match="group[columns]/slope" mode="knows" />
   <xsl:template match="object | member | group" mode="speed">
     <xsl:param name="axis" />
     <xsl:choose>

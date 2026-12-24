@@ -11,7 +11,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="@update[. = 'once']" mode="knows" />
-  <xsl:template match="object/position/*/@update | group[@copies or @many]/position/*/@update | object/variables/variable/@update | object/heading/@update" mode="knows">
+  <xsl:template match="object/position/*/@update | group[@copies or @many]/position/*/@update | object/variables/variable/@update | group[@copies]/variables/variable/@update | object/heading/@update" mode="knows">
     <xsl:if test=". != 'live' and . != 'once'"><xsl:value-of select="." /></xsl:if>
     <xsl:if test="ancestor::map">of a map's</xsl:if>
   </xsl:template>

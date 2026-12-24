@@ -107,6 +107,7 @@ function </xsl:text>
     <xsl:if test="$goes"><xsl:text>  stepAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$walkers"><xsl:text>  walkAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$leaping"><xsl:text>  leapAll(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:call-template name="climb-on" />
     <xsl:if test="$gripping"><xsl:if test="$grounds"><xsl:text>  findGround();&#10;</xsl:text></xsl:if><xsl:text>  gripAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$driven">
       <xsl:if test="$hummed"><xsl:text>  humming.clear();&#10;</xsl:text></xsl:if>

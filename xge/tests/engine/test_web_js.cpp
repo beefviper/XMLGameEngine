@@ -85,6 +85,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "robothalls", "Robot Halls", "if (canSee(robot, nearest(robot, [thePlayer]), [...posts, ...acrosses, ...downs, ...doors])) {" },
 		{ "rockfall", "Rockfall", "const column = boulders.indexOf(boulder);" },
 		{ "sapper", "Sapper", "hunt(guard, sapper, status.pace, { search: true });" },
+		{ "scaffold", "Scaffold", "tyre.climbs = 90;" },
 		{ "shortorder", "Short Order", "land(slice, other, side);" },
 		{ "skyshield", "Sky Shield", "chase(meteor, nearest(meteor, hamlets), wave.speed, seconds);" },
 		{ "snowhouse", "Snow House", "if (leap(pim, 0, -rowgap, hoptime)) playSound('jump');" },
@@ -103,7 +104,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 	const PageFolder folder("xge_test_web_js_page");
 	const GeneratedProgram program = writePage(game, folder.path);
 	// a font under a licence of its own brings that along
-	const bool pressStart = game == "burrow" || game == "cubehop" || game == "hailword" || game == "sapper" || game == "shortorder" || game == "wicket";
+	const bool pressStart = game == "burrow" || game == "cubehop" || game == "hailword" || game == "sapper" || game == "scaffold" || game == "shortorder" || game == "wicket";
 	REQUIRE(program.files.size() == (pressStart ? 3 : 2));
 	CHECK(program.files[0] == fs::path(game + ".html"));
 	CHECK(program.files[1] == fs::path("LICENSE"));
