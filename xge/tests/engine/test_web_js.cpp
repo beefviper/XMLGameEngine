@@ -103,6 +103,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "shortorder", "Short Order", "land(slice, other, side);" },
 		{ "skyshield", "Sky Shield", "chase(meteor, nearest(meteor, hamlets), wave.speed, seconds);" },
 		{ "snowhouse", "Snow House", "if (leap(pim, 0, -rowgap, hoptime)) playSound('jump');" },
+		{ "spades", "Spades", "function reckon({ has }) {" },
 		{ "sparring", "Sparring", "look === 'jab'" },
 		{ "speedway", "Speedway", "{ every: () => 0.1, run(cpu1) { followPath(cpu1, paths.outer); } }," },
 		{ "subhunt", "Sub Hunt", "music: 'sonar'," },

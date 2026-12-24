@@ -9,14 +9,31 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="thinkers" select="/game/computers/computer[@name = $thinking/think/@computer]" />
+  <xsl:variable name="thinkers" select="/game/computers/computer[@name = $thinking/think/@computer or @name = $objects[@name = $thinking/think/@by]/sprite/@name]" />
+  <!-- what one has of its own, or from the one it is made from -->
+  <xsl:variable name="manners" select="$thinkers/manner | /game/computers/computer[@name = $thinkers[not(manner)]/@from]/manner" />
+  <xsl:variable name="unmannered" select="$thinkers[not(manner or @from = ../computer[manner]/@name)]" />
+  <xsl:template match="computers/computer/@from" mode="knows"><xsl:if test="not($thinking and /game/computers/computer[@name = current()][not(@from)])">of one made from another</xsl:if></xsl:template>
+  <!-- what was played it knows of when it takes tricks -->
+  <xsl:template match="computers/computer/knows | computer/knows/played[not(node())]" mode="knows"><xsl:if test="not($tricks)">where there are no tricks</xsl:if></xsl:template>
+  <xsl:template match="member/team[not(*)]" mode="knows"><xsl:if test="not($tricks)">where there are no tricks</xsl:if></xsl:template>
+  <xsl:template match="member/think/@by" mode="knows" priority="2">
+    <xsl:variable name="by" select="$objects[@name = current()]" />
+    <xsl:choose>
+      <xsl:when test="not($by/sprite)">of what has no looks</xsl:when>
+      <xsl:when test="$by/sprite[not(@name = /game/computers/computer/@name)]">of a look that is no computer</xsl:when>
+      <xsl:when test="not($tricks)">where there are no tricks</xsl:when>
+    </xsl:choose>
+  </xsl:template>
   <xsl:template match="member/think" mode="knows" priority="2">
     <xsl:choose>
       <xsl:when test="not(@button)">with no button</xsl:when>
       <xsl:when test="@button != $thinking[1]/think/@button">of a button of its own</xsl:when>
-      <xsl:when test="not($thinkers/manner/pause and $thinkers/manner/beat) or $thinkers[manner/pause != $thinkers[1]/manner/pause or manner/beat != $thinkers[1]/manner/beat]">at a pace of its own</xsl:when>
+      <xsl:when test="$unmannered or $manners[not(pause and beat) or pause != $manners[1]/pause or beat != $manners[1]/beat]">at a pace of its own</xsl:when>
       <xsl:when test="not(count(.. | $owning) = count($owning))">with no cards of its own</xsl:when>
-      <xsl:when test="$tricks and $thinkers[not(strategy/tricks &lt; 0)]">that would take tricks</xsl:when>
+      <xsl:when test="$tricks and $selecting and $thinkers[not(strategy/tricks &lt; 0)]">that gives cards away to take tricks</xsl:when>
+      <xsl:when test="$tricks and $thinkers[not(strategy/tricks)]">that has no mind about tricks</xsl:when>
+      <xsl:when test="$tricks and $winning[1] and $winning[boolean(knows/played | ../computer[@name = current()/@from]/knows/played) != boolean($winning[1]/knows/played | $winning[1]/../computer[@name = $winning[1]/@from]/knows/played)]">of which some only know what was played</xsl:when>
     </xsl:choose>
   </xsl:template>
 
@@ -37,14 +54,14 @@ function </xsl:text><xsl:value-of select="$computer-steps" /><xsl:text>(seconds)
     untilStep = undefined;
     return;
   }
-  untilStep ??= </xsl:text><xsl:value-of select="number($thinkers[1]/manner/pause)" /><xsl:text>;
+  untilStep ??= </xsl:text><xsl:value-of select="number($manners[1]/pause)" /><xsl:text>;
   if (untilStep > 1e-4) {
     untilStep -= seconds;
     return;
   }
   const choice = choose(</xsl:text><xsl:value-of select="$player" /><xsl:text>);
   if (!choice) return;
-  untilStep = </xsl:text><xsl:value-of select="number($thinkers[1]/manner/beat)" /><xsl:text>;
+  untilStep = </xsl:text><xsl:value-of select="number($manners[1]/beat)" /><xsl:text>;
   if (</xsl:text><xsl:value-of select="concat($player, '.on !== choice.on || ', $player, '.at !== choice.at')" /><xsl:text>) {
     Object.assign(</xsl:text><xsl:value-of select="$player" /><xsl:text>, choice</xsl:text><xsl:if test="$hands//track or $hand-kinds//track">, { byMouse: false }</xsl:if><xsl:text>);
     return;

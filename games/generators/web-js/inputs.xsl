@@ -207,7 +207,8 @@
     <xsl:variable name="one"><xsl:apply-templates select="$object[self::group]" mode="one" /></xsl:variable>
     <!-- of players, the one that answers (turns.xsl) -->
     <xsl:variable name="player" select="ancestor::input and $object/turns" />
-    <xsl:if test="$player and not(@from or $asked or parent::otherwise)"><xsl:value-of select="concat('if (', $one, ') ')" /></xsl:if>
+    <xsl:variable name="answers" select="$player and not(@from or $asked or parent::otherwise)" />
+    <xsl:if test="$answers"><xsl:value-of select="concat('if (', $one, substring(') ', 1, 2 * not(otherwise)))" /></xsl:if>
     <xsl:if test="$object[self::group] and not($player)">
       <xsl:value-of select="concat('for (const ', $one, ' of ')" /><xsl:choose><xsl:when test="$object/shape"><xsl:value-of select="concat($in-play, '()')" /></xsl:when><xsl:otherwise><xsl:apply-templates select="$object" mode="called" /></xsl:otherwise></xsl:choose><xsl:text>) </xsl:text>
     </xsl:if>
@@ -229,7 +230,7 @@
       </xsl:choose>
       <xsl:value-of select="concat(&quot; === '&quot;, @from, &quot;'&quot;, substring(') ', 1, 2 * not(otherwise)))" />
     </xsl:if>
-    <xsl:if test="otherwise"><xsl:choose><xsl:when test="$joined or @from and not($look-asked)"> &amp;&amp; !</xsl:when><xsl:otherwise>if (!</xsl:otherwise></xsl:choose></xsl:if>
+    <xsl:if test="otherwise"><xsl:choose><xsl:when test="$joined or $answers or @from and not($look-asked)"> &amp;&amp; !</xsl:when><xsl:otherwise>if (!</xsl:otherwise></xsl:choose></xsl:if>
     <xsl:apply-templates select="$object/ancestor-or-self::*[self::object or self::group][actions/action[@name = current()/@action]][1]" mode="function-name"><xsl:with-param name="does" select="concat(@action, substring(' pressed', 1, 8 * (not($steering) and @action = $held-and-more/@name)))" /></xsl:apply-templates>
     <xsl:text>(</xsl:text>
     <xsl:choose>

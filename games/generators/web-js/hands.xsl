@@ -48,6 +48,8 @@
           <xsl:otherwise><xsl:value-of select="concat($indent, 'get own() { return ', $pile, '; },&#10;')" /></xsl:otherwise>
         </xsl:choose>
       </xsl:for-each>
+      <xsl:for-each select="team"><xsl:value-of select="concat($indent, 'team: ', number(.), ',&#10;')" /></xsl:for-each>
+      <xsl:for-each select="think/@by"><xsl:value-of select="concat($indent, 'plays: ')" /><xsl:apply-templates select="$objects[@name = current()]" mode="called" /><xsl:text>,&#10;</xsl:text></xsl:for-each>
       <xsl:if test="(. | parent::group)/actions//track"><xsl:value-of select="concat($indent, 'mouse: {}, byMouse: false, over: false, grab: {},&#10;')" /></xsl:if>
       <xsl:value-of select="concat($indent, 'follow: followPile,&#10;')" />
     </xsl:if>

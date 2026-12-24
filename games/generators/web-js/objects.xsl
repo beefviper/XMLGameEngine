@@ -104,7 +104,7 @@
     <xsl:variable name="sprites" select="$self/sprite | $self/parent::group/sprite" />
     <xsl:variable name="sprite" select="$sprites[1][* or not($self/position//on-tile)] | $sprites[*][1][not($sprites[1]/*) and $self/position//on-tile]" />
     <xsl:choose>
-      <xsl:when test="$sprite/text">
+      <xsl:when test="$sprite/text or $sprites/text and not($sprites/*[not(self::text)])">
         <xsl:apply-templates select="$self" mode="called" />
         <xsl:choose>
           <xsl:when test="$across">.width</xsl:when>

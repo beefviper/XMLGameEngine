@@ -108,15 +108,17 @@ function opening() {
   return </xsl:text><xsl:value-of select="concat($players, '.find(({ own }) =&gt; own.has.some(', $trick, '.opens));')" /><xsl:text>
 }
 </xsl:text></xsl:if>
+      <xsl:call-template name="reckoning" />
     </xsl:if>
   </xsl:template>
 
-  <!-- The card a computer lays on it: one whose <tricks> are below 0 keeps out of
-       them. -->
+  <!-- The card a computer lays on it: one whose <tricks> are below 0 keeps out of them,
+       the others win them. -->
+  <xsl:variable name="ducking" select="$thinkers[strategy/tricks &lt; 0]" />
+  <xsl:variable name="winning" select="$thinkers[strategy/tricks &gt; 0]" />
   <xsl:template name="choose-for-trick">
     <xsl:variable name="counts" select="$tricks/holds/counts/@variable[. != 'worth']" />
     <xsl:variable name="points"><xsl:for-each select="$counts"><xsl:call-template name="field-name"><xsl:with-param name="name" select="." /></xsl:call-template></xsl:for-each></xsl:variable>
-    <xsl:variable name="ducks" select="$thinkers[strategy/tricks &lt; 0]" />
     <xsl:text>
 // The card of its own a player lays on the trick.
 function choose(</xsl:text><xsl:value-of select="$player" /><xsl:text>) {
@@ -124,29 +126,120 @@ function choose(</xsl:text><xsl:value-of select="$player" /><xsl:text>) {
 </xsl:text>
     <xsl:if test="$selecting"><xsl:call-template name="choose-to-give" /></xsl:if>
     <xsl:value-of select="concat('  const fits = own.has.filter(card =&gt; mayLay(card, ', $player, '));&#10;')" />
-    <xsl:text>  return fits.length ? { on: own, at: own.has.indexOf(duck(fits)) } : undefined;
+    <xsl:text>  if (!fits.length) return undefined;
+</xsl:text>
+    <xsl:variable name="win" select="concat('win(fits, ', $player, ')')" />
+    <xsl:choose>
+      <xsl:when test="$ducking and $winning">
+        <xsl:value-of select="concat('  const ducks = ', $player, &quot;.plays?.look === '&quot;, $ducking[1]/@name, &quot;';&#10;&quot;)" />
+        <xsl:value-of select="concat('  const card = ducks ? duck(fits) : ', $win, ';&#10;')" />
+      </xsl:when>
+      <xsl:when test="$ducking"><xsl:text>  const card = duck(fits);&#10;</xsl:text></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('  const card = ', $win, ';&#10;')" /></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>  return { on: own, at: own.has.indexOf(card) };
 }
 </xsl:text>
-    <xsl:if test="$ducks">
+    <xsl:if test="$winning"><xsl:call-template name="win" /></xsl:if>
+    <xsl:if test="$ducking">
       <xsl:text>
 // Of some cards the one that best keeps out of the trick: to lead the lowest</xsl:text><xsl:if test="$counts">, one of
-// <xsl:value-of select="$points" /> last</xsl:if><xsl:text>; with none of the </xsl:text><xsl:value-of select="$follows" /><xsl:text> led, the worst to have; else the highest that still
-// loses. Where none does the lowest, or, taking it for certain, the highest.
-function duck(cards) {
+// <xsl:value-of select="$points" /> last</xsl:if><xsl:text>;
+// with none of the </xsl:text><xsl:value-of select="$follows" /><xsl:text> led, the worst to have; else the highest that still loses.
+// Where none does the lowest, or, taking it for certain, the highest.
+function duck(fits) {
 </xsl:text>
       <xsl:value-of select="concat('  const { has } = ', $trick, ';&#10;')" />
       <xsl:choose>
         <xsl:when test="$counts"><xsl:value-of select="concat('  const harm = card =&gt; 100 * card.', $points, ' + card.', $ranks, ';&#10;')" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="concat('  const harm = card =&gt; card.', $ranks, ';&#10;')" /></xsl:otherwise>
       </xsl:choose>
-      <xsl:text>  if (!has.length) return best(cards, card =&gt; -harm(card));
+      <xsl:text>  if (!has.length) return best(fits, card =&gt; -harm(card));
 </xsl:text>
-      <xsl:value-of select="concat('  if (cards[0].', $follows, ' !== has[0].', $follows, ') return best(cards, harm);&#10;')" />
+      <xsl:value-of select="concat('  if (fits[0].', $follows, ' !== has[0].', $follows, ') return best(fits, harm);&#10;')" />
       <xsl:value-of select="concat('  const { ', $ranks, ' } = taking(', $trick, ');&#10;')" />
-      <xsl:value-of select="concat('  const under = cards.filter(card =&gt; card.', $ranks, ' &lt; ', $ranks, ');&#10;')" />
+      <xsl:value-of select="concat('  const under = fits.filter(card =&gt; card.', $ranks, ' &lt; ', $ranks, ');&#10;')" />
       <xsl:value-of select="concat('  const isLast = has.length === ', $players, '.length - 1;&#10;')" />
-      <xsl:value-of select="concat('  if (under.length || isLast) return best(under.length ? under : cards, card =&gt; card.', $ranks, ');&#10;')" />
-      <xsl:value-of select="concat('  return best(cards, card =&gt; -card.', $ranks, ');&#10;}&#10;')" />
+      <xsl:value-of select="concat('  if (under.length || isLast) return best(under.length ? under : fits, card =&gt; card.', $ranks, ');&#10;')" />
+      <xsl:value-of select="concat('  return best(fits, card =&gt; -card.', $ranks, ');&#10;}&#10;')" />
+    </xsl:if>
+  </xsl:template>
+
+  <xsl:template name="win">
+    <xsl:variable name="trumps" select="$tricks/holds/trick/trumps" />
+    <xsl:variable name="teams" select="$turn-takers/member/team" />
+    <xsl:variable name="knowing" select="$winning/knows/played | /game/computers/computer[@name = $winning/@from]/knows/played" />
+    <xsl:text>
+// Of some cards the one to take the trick with: to lead the highest of a </xsl:text><xsl:value-of select="$follows" /><xsl:text>, else the
+// lowest; then the lowest that takes it, or the lowest</xsl:text><xsl:if test="$teams"> where none does or a partner has it</xsl:if><xsl:text>.</xsl:text><xsl:if test="$trumps">
+// Trumps are kept back.</xsl:if><xsl:text>
+function win(fits, </xsl:text><xsl:value-of select="$player" /><xsl:text>) {
+  const { has</xsl:text><xsl:if test="$knowing">, laid</xsl:if><xsl:if test="$trumps">, trumps</xsl:if><xsl:text> } = </xsl:text><xsl:value-of select="$trick" /><xsl:text>;
+</xsl:text>
+    <xsl:choose>
+      <xsl:when test="$knowing"><xsl:value-of select="concat('  // that no other still held beats&#10;  const isHighest = card =&gt; !', $pack-of-trick, '.some(other =&gt; other.', $follows, ' === card.', $follows, ' &amp;&amp; other.', $ranks, ' &gt; card.', $ranks, '&#10;    &amp;&amp; !laid.includes(other) &amp;&amp; !', $player, '.own.has.includes(other));&#10;')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('  const isHighest = card =&gt; !', $pack-of-trick, '.some(other =&gt; other.', $ranks, ' &gt; card.', $ranks, ');&#10;')" /></xsl:otherwise>
+    </xsl:choose>
+    <xsl:choose>
+      <xsl:when test="$trumps"><xsl:value-of select="concat('  const cost = card =&gt; card.', $ranks, ' + (card.', $follows, ' === trumps ? 50 : 0);&#10;')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('  const cost = card =&gt; card.', $ranks, ';&#10;')" /></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>  const lowest = best(fits, card =&gt; -cost(card));
+  if (!has.length) {
+    const sure = fits.filter(isHighest);
+    return sure.length ? best(sure, card =&gt; card.</xsl:text><xsl:value-of select="$ranks" /><xsl:text>) : lowest;
+  }
+  const ahead = taking(</xsl:text><xsl:value-of select="$trick" /><xsl:text>);
+</xsl:text>
+    <xsl:if test="$teams">
+      <xsl:value-of select="concat('  const isLast = has.length === ', $players, '.length - 1;&#10;  if (ahead.by.team === ', $player, '.team &amp;&amp; (isLast || isHighest(ahead)')" />
+      <xsl:if test="$trumps"><xsl:value-of select="concat(' || ahead.', $follows, ' === trumps')" /></xsl:if><xsl:text>)) return lowest;
+</xsl:text>
+    </xsl:if>
+    <xsl:text>  const takers = fits.filter(card =&gt; beats(card, ahead));
+  return takers.length ? best(takers, card =&gt; -card.</xsl:text><xsl:value-of select="$ranks" /><xsl:text>) : lowest;
+}
+</xsl:text>
+  </xsl:template>
+  <xsl:variable name="pack-of-trick"><xsl:apply-templates select="$seen-packs[1]" mode="called" /></xsl:variable>
+
+  <!-- How many tricks a hand should take: westcards.tricks -->
+  <xsl:variable name="reckoned" select="//condition[@variable = 'tricks'][@object = $owning/owns/@object] | $owning/owns[concat(@object, '.tricks') = //text()[contains(., '.tricks')]]" />
+  <xsl:template name="reckoning">
+    <xsl:variable name="trumps" select="$tricks/holds/trick/trumps" />
+    <xsl:variable name="top"><xsl:for-each select="$seen-packs[1]//variables/variable[@name = 'worth'] | $seen-packs[1]/columns"><xsl:sort select="." data-type="number" order="descending" /><xsl:if test="position() = 1"><xsl:value-of select="number(.)" /></xsl:if></xsl:for-each></xsl:variable>
+    <xsl:if test="$reckoned"><xsl:text>
+// How many tricks a hand should take, as a player reckons to bid. Of a side </xsl:text><xsl:value-of select="$follows" /><xsl:text> its ace;
+// its king with another, half of one where there are many; half its queen with two
+// more, one of them higher.</xsl:text><xsl:if test="$trumps"> Of the trumps each high one with as many under it as there
+// are above, and each past three; to spare, one for a </xsl:if><xsl:if test="$trumps"><xsl:value-of select="$follows" /> it has none of, half
+// for one it has one of.</xsl:if><xsl:text>
+function reckon({ has }) {
+</xsl:text>
+      <xsl:if test="$trumps"><xsl:value-of select="concat('  const { trumps } = ', $trick, ';&#10;')" /></xsl:if>
+      <xsl:text>  let total = 0;
+</xsl:text>
+      <xsl:if test="$trumps"><xsl:text>  let short = 0;
+  let spare = 0;
+</xsl:text></xsl:if>
+      <xsl:value-of select="concat('  for (const kind of new Set(', $pack-of-trick, '.map(({ ', $follows, ' }) =&gt; ', $follows, '))) {&#10;')" />
+      <xsl:value-of select="concat('    const held = has.filter(({ ', $follows, ' }) =&gt; ', $follows, ' === kind).map(({ ', $ranks, ' }) =&gt; ', $ranks, ');&#10;')" />
+      <xsl:value-of select="concat('    const [ace, king, queen] = [', $top, ', ', $top - 1, ', ', $top - 2, '].map(high =&gt; held.includes(high));&#10;')" />
+      <xsl:if test="$trumps"><xsl:text>    if (kind === trumps) {
+      const high = Number(ace) + Number(king &amp;&amp; held.length &gt; 1) + Number(queen &amp;&amp; held.length &gt; 2);
+      total += high + Math.max(held.length - 3, 0);
+      spare = held.length - high;
+      continue;
+    }
+    if (held.length &lt; 2) short += held.length ? 0.5 : 1;
+</xsl:text></xsl:if>
+      <xsl:text>    if (ace) total += 1;
+    if (king &amp;&amp; held.length &gt; 1) total += held.length &gt; 5 ? 0.5 : 1;
+    if (queen &amp;&amp; held.length &gt; 2 &amp;&amp; (ace || king)) total += 0.5;
+  }
+  return Math.round(total</xsl:text><xsl:if test="$trumps"> + Math.min(short, spare)</xsl:if><xsl:text>);
+}
+</xsl:text>
     </xsl:if>
   </xsl:template>
 </xsl:stylesheet>

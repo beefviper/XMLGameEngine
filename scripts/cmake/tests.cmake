@@ -418,6 +418,7 @@ set(web_js_games
 	games/descriptions/skyshield
 	games/descriptions/snake
 	games/descriptions/snowhouse
+	games/descriptions/spades
 	games/descriptions/sparring
 	games/descriptions/speedway
 	games/descriptions/subhunt

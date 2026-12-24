@@ -38,7 +38,7 @@
     <xsl:param name="after" />
     <xsl:variable name="moves" select="$there[count(. | $moving) = count($moving)]" />
     <xsl:variable name="touching" select="$moves[collisions]" />
-    <xsl:value-of select="concat($before, 'things', $between, '[')" /><xsl:call-template name="listed"><xsl:with-param name="things" select="$there[count(. | $seen-packs | $hand-kinds) != count($seen-packs | $hand-kinds)]" /><xsl:with-param name="as-lists" select="boolean($maps or $gathered or $seen-holders)" /></xsl:call-template><xsl:call-template name="held-lists"><xsl:with-param name="there" select="$there" /></xsl:call-template><xsl:value-of select="concat(']', $after)" />
+    <xsl:value-of select="concat($before, 'things', $between, '[')" /><xsl:call-template name="listed"><xsl:with-param name="things" select="$there[sprite or member/sprite or timers][count(. | $seen-packs | $hand-kinds) != count($seen-packs | $hand-kinds)]" /><xsl:with-param name="as-lists" select="boolean($maps or $gathered or $seen-holders)" /></xsl:call-template><xsl:call-template name="held-lists"><xsl:with-param name="there" select="$there" /></xsl:call-template><xsl:value-of select="concat(']', $after)" />
     <xsl:if test="$moving and (count($moves) != count($there) or $maps and $there[self::group] and not($gathered))">
       <xsl:value-of select="concat($before, 'moving', $between, '[')" /><xsl:call-template name="listed"><xsl:with-param name="things" select="$moves" /><xsl:with-param name="as-lists" select="boolean($gathered)" /></xsl:call-template><xsl:value-of select="concat(']', $after)" />
     </xsl:if>
@@ -50,7 +50,7 @@
   <xsl:template match="state" mode="record">
     <xsl:text>  </xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>: {&#10;</xsl:text>
     <xsl:call-template name="lists">
-      <xsl:with-param name="there" select="$kinds[ancestor::state[1][generate-id() = generate-id(current())] or ancestor-or-self::*[self::object or self::group]/@name = current()/shows/show/@object][sprite or member/sprite or timers]" />
+      <xsl:with-param name="there" select="$kinds[ancestor::state[1][generate-id() = generate-id(current())] or ancestor-or-self::*[self::object or self::group]/@name = current()/shows/show/@object][sprite or member/sprite or timers or holds and position]" />
       <xsl:with-param name="before" select="'    '" /><xsl:with-param name="between" select="': '" /><xsl:with-param name="after" select="',&#10;'" />
     </xsl:call-template>
     <xsl:if test="shows/show/@state">

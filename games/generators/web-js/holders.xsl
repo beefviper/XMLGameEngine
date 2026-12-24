@@ -17,13 +17,13 @@
   <xsl:variable name="packs" select="$grids[@class = $holders/holds/@class]" />
   <xsl:variable name="dealt" select="$states/starts" />
   <!-- those that are seen, and the packs in them -->
-  <xsl:variable name="seen-holders" select="$holders[sprite]" />
+  <xsl:variable name="seen-holders" select="$holders[sprite or position]" />
   <xsl:variable name="seen-packs" select="$packs[sprite][@class = $seen-holders/holds/@class]" />
 
   <xsl:template match="object/holds | group[columns or rows]/holds" mode="knows">
     <xsl:choose>
-      <xsl:when test="../sprite and $holders[not(sprite)]">of what is seen, beside those no one sees</xsl:when>
-      <xsl:when test="../sprite and not(@class = $seen-packs/@class)">of what is no pack</xsl:when>
+      <xsl:when test="(../sprite or ../position) and $holders[not(sprite or position)]">of what is seen, beside those no one sees</xsl:when>
+      <xsl:when test="(../sprite or ../position) and not(@class = $seen-packs/@class)">of what is no pack</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="holds/@class" mode="knows" />
@@ -145,6 +145,7 @@
       </xsl:when>
       <xsl:when test="$name = 'held' or $name = 'cards'"><xsl:value-of select="concat($it, '.has.length')" /></xsl:when>
       <xsl:when test="$name = 'selected'"><xsl:value-of select="concat('selected(', $it, ').length')" /></xsl:when>
+      <xsl:when test="$name = 'tricks'"><xsl:value-of select="concat('reckon(', $it, ')')" /></xsl:when>
       <xsl:when test="$name = 'winner' or $name = 'opener'"><xsl:call-template name="trick-number"><xsl:with-param name="name" select="$name" /></xsl:call-template></xsl:when>
       <xsl:when test="$name = 'calling'"><xsl:value-of select="concat('Number(isCalling(', $it, '))')" /></xsl:when>
       <xsl:when test="$name = 'called'"><xsl:value-of select="concat($it, '.called')" /></xsl:when>
@@ -160,7 +161,7 @@
   <xsl:template match="starts[send[@from = following-sibling::send/@from]]" mode="knows" priority="2">that send a pack twice</xsl:template>
   <xsl:template name="dealing">
     <xsl:if test="$seen-holders"><xsl:call-template name="dealing-cards" /></xsl:if>
-    <xsl:if test="$holders[not(sprite)]">
+    <xsl:if test="$holders[not(sprite or position)]">
       <xsl:text>&#10;// What each holds as a game begins, the last on top.&#10;function dealOut() {&#10;</xsl:text>
       <xsl:for-each select="$holders">
         <xsl:variable name="it"><xsl:apply-templates select="." mode="called" /></xsl:variable>
