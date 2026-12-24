@@ -90,6 +90,7 @@
         <xsl:if test="$kept">&#9;&#9;}&#10;</xsl:if>
       </xsl:if>
       <xsl:if test="$board-marks[self::put or self::movable]">&#9;&#9;changed = true; // other marks to show&#10;</xsl:if>
+      <xsl:call-template name="turn-noted" />
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:for-each>
   </xsl:template>

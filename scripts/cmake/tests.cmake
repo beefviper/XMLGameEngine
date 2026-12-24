@@ -331,6 +331,7 @@ set(windows_cpp_games
 	games/descriptions/brickbat
 	games/descriptions/burrow
 	games/descriptions/capsules
+	games/descriptions/checkers
 	games/descriptions/cometrun
 	games/descriptions/coralkeep
 	games/descriptions/crates

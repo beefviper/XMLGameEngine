@@ -115,8 +115,8 @@ TEST_CASE("windows-cpp lists each word it cannot write, once, and writes nothing
 		said = error.what();
 	}
 	CHECK(said.find("windows-cpp cannot write these parts of millward.xml yet:") != std::string::npos);
-	const std::string marks = "\n  <marks> in <object>";
-	CHECK(said.find(marks) != std::string::npos);
-	CHECK(said.find(marks) == said.rfind(marks));
+	const std::string fly = "\n  <fly> in <moves>";
+	CHECK(said.find(fly) != std::string::npos);
+	CHECK(said.find(fly) == said.rfind(fly));
 	CHECK_FALSE(fs::exists(folder.path / "out"));
 }

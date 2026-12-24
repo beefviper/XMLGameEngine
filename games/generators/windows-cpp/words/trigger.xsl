@@ -94,6 +94,7 @@
   </xsl:template>
   <xsl:template match="trigger[@from]" mode="statement" priority="1">
     <xsl:variable name="from" select="@from" />
+    <xsl:if test="preceding-sibling::*[1][self::trigger[otherwise][@from][@object = current()/@object]]">else </xsl:if>
     <xsl:text>if (</xsl:text>
     <xsl:for-each select="$objects[@name = current()/@object]"><xsl:apply-templates select="." mode="field" /><xsl:text>.look == </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="$from" /></xsl:call-template></xsl:for-each>
     <xsl:text>) { </xsl:text><xsl:apply-templates select="." mode="does" /><xsl:text> }</xsl:text>
@@ -103,9 +104,12 @@
   <!-- if (!gardenerKey(letter)) { play(Sound::Miss); } -->
   <xsl:template match="trigger/otherwise" mode="knows">
     <xsl:variable name="done" select="$doing[@name = current()/../@action]" />
-    <xsl:if test="not(ancestor::input) or ../@from or count($done) != 1 or $done/*[self::condition or self::collision or self::fire or self::spawn or self::aim]">of an action that chooses, or not by a key</xsl:if>
+    <xsl:if test="not(ancestor::input) or count($done) != 1 or $done/*[self::condition or self::collision or self::fire or self::spawn or self::aim]">of an action that chooses, or not by a key</xsl:if>
   </xsl:template>
-  <xsl:template match="trigger[otherwise]" mode="statement" priority="2">
+  <xsl:template match="trigger[otherwise][@from]" mode="does" priority="2">
+    <xsl:call-template name="done-or" />
+  </xsl:template>
+  <xsl:template match="trigger[otherwise][not(@from)]" mode="statement" priority="2" name="done-or">
     <xsl:variable name="call"><xsl:call-template name="act" /></xsl:variable>
     <xsl:value-of select="concat('if (!', substring-before($call, ';'), ') {')" />
     <xsl:for-each select="otherwise/*"><xsl:text> </xsl:text><xsl:apply-templates select="." mode="statement" /></xsl:for-each>

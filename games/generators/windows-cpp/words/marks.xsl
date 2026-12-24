@@ -39,7 +39,7 @@
 	void Game::showMarks()
 	{
 </xsl:text>
-      <xsl:if test="$board-marks[not(self::last)]">&#9;&#9;const Board now = boardNow();&#10;</xsl:if>
+      <xsl:if test="$board-marks[not(self::last or self::held)]">&#9;&#9;const Board now = boardNow();&#10;</xsl:if>
       <xsl:for-each select="$board-marks">
         <xsl:variable name="mark" select="$map-groups[@name = current()/@object]" />
         <xsl:variable name="on">
@@ -51,8 +51,9 @@
           <xsl:if test="@variable"><xsl:call-template name="number-of-an-object"><xsl:with-param name="name" select="@variable" /></xsl:call-template> != 0</xsl:if>
         </xsl:variable>
         <xsl:text>&#9;&#9;markCells(</xsl:text><xsl:apply-templates select="$mark" mode="field" /><xsl:text>, </xsl:text><xsl:apply-templates select="$mark/.." mode="field" /><xsl:text>, </xsl:text>
-        <xsl:if test="$on != ''"><xsl:value-of select="concat($on, ' ? ')" /></xsl:if>
+        <xsl:if test="$on != ''"><xsl:value-of select="concat($on, ' ? ', substring('(', 1, number(self::held or self::moves)))" /></xsl:if>
         <xsl:apply-templates select="." mode="marked-cells" />
+        <xsl:if test="$on != '' and (self::held or self::moves)">)</xsl:if>
         <xsl:if test="$on != ''"> : std::vector&lt;Cell&gt;{}</xsl:if>
         <xsl:text>, [this] { make</xsl:text><xsl:apply-templates select="$mark" mode="title" /><xsl:text>(); });&#10;</xsl:text>
       </xsl:for-each>

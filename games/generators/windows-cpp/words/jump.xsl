@@ -115,7 +115,7 @@ inline void offFeet(Thing&amp; thing)
 }
 </xsl:if>
   </xsl:template>
-  <xsl:template match="jump" mode="verb">
+  <xsl:template match="jump[not(parent::moves)]" mode="verb">
 // Up off the ground, as fast as takes it that high against what pulls it down;
 // false when it is not on the ground.
 inline bool jump(Thing&amp; thing, float height)

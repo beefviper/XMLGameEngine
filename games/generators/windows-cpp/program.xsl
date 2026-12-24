@@ -361,6 +361,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="scene-fields" />
     <xsl:call-template name="alternate-fields" />
     <xsl:call-template name="player-fields" />
+    <xsl:call-template name="moves-fields" />
     <xsl:call-template name="mark-fields" />
     <xsl:call-template name="onto-fields" />
     <xsl:call-template name="plan-fields" />
@@ -443,6 +444,7 @@ constexpr float slack = 0.0001f;
       <xsl:for-each select="$held-maps[not(@in)]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="start" /></xsl:for-each>
       <xsl:call-template name="first-turn" />
       <xsl:call-template name="marks-again" />
+      <xsl:call-template name="moves-again" />
       <xsl:if test="$maps or $copied or $rooms">&#9;&#9;listThings();&#10;</xsl:if>
       <xsl:call-template name="deal" />
       <xsl:if test="$looking-ahead">&#9;&#9;plan.reset();&#10;</xsl:if>
@@ -515,7 +517,7 @@ constexpr float slack = 0.0001f;
   </xsl:template>
 
   <!-- a key makes something come or go -->
-  <xsl:variable name="keyed-comings" select="$comings and ($copied and ($states//input | ($kinds | $outer-groups)/actions)//*[self::fire or self::spawn] or $maps and ($states//input//undo or $maps/@in and $states//input//reset[@*] or //action[slide or spawn or put or .//hop]))" />
+  <xsl:variable name="keyed-comings" select="$comings and ($copied and ($states//input | ($kinds | $outer-groups)/actions)//*[self::fire or self::spawn] or $maps and ($states//input//undo or $maps/@in and $states//input//reset[@*] or //action[slide or spawn or put or pick or place or .//hop]))" />
 
   <!-- frame(), and with several screens a function for each that does anything -->
   <xsl:template name="frames">

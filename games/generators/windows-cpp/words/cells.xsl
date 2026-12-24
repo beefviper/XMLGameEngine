@@ -27,7 +27,7 @@
   <!-- what leaves the game -->
   <xsl:variable name="leaving" select="//despawn | //merge | $cleared | $shaped | $marked | $checked//clear" />
   <!-- lists that change as the game is played -->
-  <xsl:variable name="comings" select="$copied or $maps and (//spawn or //despawn or //grow or //merge or //undo or //fill or //trail or $maps/@in or $landings or //action/put)" />
+  <xsl:variable name="comings" select="$copied or $maps and (//spawn or //despawn or //grow or //merge or //undo or //fill or //trail or $maps/@in or $landings or //action[put or place])" />
   <!-- something is drawn at random -->
   <xsl:variable name="chances" select="//random | //spawn/free | $looking-ahead | //wander | //words" />
   <!-- rules of what one that steps comes at -->
