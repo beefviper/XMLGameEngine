@@ -94,6 +94,10 @@ function open(file, localStorage = browserStorage()) {
       fonts: { load: () => Promise.resolve() },
       fullscreenElement: null,
       querySelector: () => canvas,
+      getElementById(id) {
+        if (!html.includes(` id="${id}"`)) throw new Error(`no picture ${id} in the page`);
+        return {};
+      },
       createElement: () => ({ getContext: () => pen }),
       exitFullscreen() { page.document.fullscreenElement = null; },
     },
