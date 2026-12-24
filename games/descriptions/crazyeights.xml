@@ -287,7 +287,7 @@
           <play sound="lose" />
           <push state="over" />
         </condition>
-        <!-- both pass: blocked, and the fewer cards wins -->
+        <!-- both pass: blocked, and the fewer cards wins; never as many each, as 51 are in the two hands -->
         <condition object="count" variable="passes"><atleast>2</atleast>
           <condition object="mine" variable="held"><below>theirs.held</below>
             <become object="over.winner" sprite="you" />
@@ -299,10 +299,6 @@
             <play sound="lose" />
             <push state="over" />
           </condition>
-          <otherwise>
-            <become object="over.winner" sprite="even" />
-            <push state="over" />
-          </otherwise>
         </condition>
         <!-- an eight laid: the player on its turn names a suit -->
         <condition object="discard" variable="calling">
@@ -335,7 +331,6 @@
         <object name="winner">
           <sprite name="you"><text style="banner"><content>YOU WIN</content></text></sprite>
           <sprite name="computer"><text style="banner"><content>COMPUTER WINS</content></text></sprite>
-          <sprite name="even"><text style="banner"><content>BLOCKED: A DRAW</content></text></sprite>
           <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
         </object>
         <object name="again">
