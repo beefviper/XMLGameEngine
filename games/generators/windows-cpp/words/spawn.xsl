@@ -11,6 +11,8 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="collision/spawn[free] | action/spawn[free] | timer/spawn[free] | condition/spawn[free] | input/spawn[free] | spawn/free[not(* | @*)] | action//spawn[free] | action//spawn[column and row] | spawn/column | spawn/row" mode="knows" />
+  <xsl:template match="spawn[column]/member" mode="knows"><xsl:if test="not($map-groups[@name = current()/../@object]/@number)">of a group of one kind</xsl:if></xsl:template>
+  <xsl:template match="map/group/@number" mode="knows"><xsl:if test="//spawn[@object = current()/../@name][not(member)]">one of which is made of no kind</xsl:if></xsl:template>
   <xsl:template match="spawn/@object" mode="knows">
     <xsl:if test="not(. = ($map-groups | $copied)/@name)">that is no group of a map and no piece</xsl:if>
   </xsl:template>
@@ -31,6 +33,7 @@
   <!-- the groups more of which come -->
   <xsl:variable name="spawned" select="$map-groups[@name = //spawn/@object]" />
   <xsl:variable name="spawned-free" select="$map-groups[@name = //spawn[free]/@object]" />
+  <xsl:variable name="spawned-in" select="$map-groups[@name = //spawn[column]/@object]" />
   <!-- where a step is answered: not in the cell it goes to -->
   <xsl:variable name="spawned-in-steps" select="$spawned-free[../*[count(. | $steppers) = count($steppers)]/collisions/collision or ../*/collisions/collision]" />
 
@@ -113,16 +116,21 @@ inline bool spawn(Thing* made, const Thing&amp; by)
     <xsl:variable name="group" select="$map-groups[@name = current()/@object]" />
     <xsl:if test="count"><xsl:text>for (int i = 0; i &lt; </xsl:text><xsl:apply-templates select="count" mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates><xsl:text>; ++i) { </xsl:text></xsl:if>
     <xsl:choose>
-      <xsl:when test="column">
-        <xsl:text>putInCell(make</xsl:text><xsl:apply-templates select="$group" mode="title" /><xsl:text>(), </xsl:text><xsl:apply-templates select="$group/.." mode="field" /><xsl:text>, </xsl:text>
+      <xsl:when test="column"><xsl:apply-templates select="." mode="refusable"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates>;</xsl:when>
+      <xsl:otherwise><xsl:text>spawn</xsl:text><xsl:apply-templates select="$group" mode="title" /><xsl:text>();</xsl:text></xsl:otherwise>
+    </xsl:choose>
+    <xsl:if test="count"> }</xsl:if>
+  </xsl:template>
+  <!-- spawnPeg({ 3, status.tries }, dials[2].hue) -->
+  <xsl:template match="spawn[column][not(count)]" mode="refusable" priority="1">
+    <xsl:param name="thing" />
+    <xsl:variable name="group" select="$map-groups[@name = current()/@object]" />
+    <xsl:text>spawn</xsl:text><xsl:apply-templates select="$group" mode="title" /><xsl:text>(</xsl:text>
         <xsl:choose>
           <xsl:when test="normalize-space(column/self) = 'column' and normalize-space(row/self) = 'row'"><xsl:value-of select="concat($thing, '.cell')" /></xsl:when>
           <xsl:otherwise>{ <xsl:apply-templates select="column" mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates>, <xsl:apply-templates select="row" mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates> }</xsl:otherwise>
         </xsl:choose>
-        <xsl:text>);</xsl:text>
-      </xsl:when>
-      <xsl:otherwise><xsl:text>spawn</xsl:text><xsl:apply-templates select="$group" mode="title" /><xsl:text>();</xsl:text></xsl:otherwise>
-    </xsl:choose>
-    <xsl:if test="count"> }</xsl:if>
+    <xsl:if test="member"><xsl:text>, </xsl:text><xsl:apply-templates select="member" mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates></xsl:if>
+    <xsl:text>)</xsl:text>
   </xsl:template>
 </xsl:stylesheet>

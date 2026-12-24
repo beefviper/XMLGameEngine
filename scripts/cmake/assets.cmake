@@ -322,6 +322,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/light.xsl"
 	"games/generators/windows-cpp/words/line.xsl"
 	"games/generators/windows-cpp/words/live.xsl"
+	"games/generators/windows-cpp/words/match.xsl"
 	"games/generators/windows-cpp/words/maze.xsl"
 	"games/generators/windows-cpp/words/move.xsl"
 	"games/generators/windows-cpp/words/pad.xsl"

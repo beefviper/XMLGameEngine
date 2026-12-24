@@ -69,6 +69,7 @@
   <xsl:include href="words/land.xsl" />
   <xsl:include href="words/light.xsl" />
   <xsl:include href="words/line.xsl" />
+  <xsl:include href="words/match.xsl" />
   <xsl:include href="words/maze.xsl" />
   <xsl:include href="words/move.xsl" />
   <xsl:include href="words/pad.xsl" />

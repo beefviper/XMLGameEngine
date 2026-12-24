@@ -114,7 +114,7 @@
     <xsl:param name="one" />
     <xsl:apply-templates select="self::group[words]" mode="word-made"><xsl:with-param name="one" select="$one" /></xsl:apply-templates>
     <xsl:choose>
-      <xsl:when test="sprite[2]"><xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="become-title" /><xsl:value-of select="concat('(', $one, ', ', $one, '.look);&#10;')" /></xsl:when>
+      <xsl:when test="sprite[2]"><xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="become-title" /><xsl:value-of select="concat('(', $one, ', ')" /><xsl:choose><xsl:when test="@number">static_cast&lt;<xsl:apply-templates select="." mode="type" />::Look&gt;(kind - 1)</xsl:when><xsl:otherwise><xsl:value-of select="concat($one, '.look')" /></xsl:otherwise></xsl:choose><xsl:text>);&#10;</xsl:text></xsl:when>
       <xsl:when test="turn/sprite or count(. | $written-cells) = count($written-cells)" />
       <xsl:otherwise><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="$one" /></xsl:apply-templates></xsl:otherwise>
     </xsl:choose>

@@ -38,7 +38,8 @@
         <xsl:apply-templates select="exsl:node-set($prepared)/node()" mode="alike" />
       </xsl:when>
       <xsl:otherwise>
-        <xsl:variable name="told"><xsl:apply-templates select="node()" mode="apart" /></xsl:variable>
+        <xsl:variable name="stated"><xsl:apply-templates select="node()" mode="states" /></xsl:variable>
+        <xsl:variable name="told"><xsl:apply-templates select="exsl:node-set($stated)/node()" mode="apart" /></xsl:variable>
         <xsl:apply-templates select="exsl:node-set($told)"><xsl:with-param name="apart" select="true()" /></xsl:apply-templates>
       </xsl:otherwise>
     </xsl:choose>
@@ -51,6 +52,25 @@
   </xsl:template>
   <xsl:template match="state/objects/*[self::object or self::group][key('state-things', @name)[2]]/@name" mode="apart">
     <xsl:attribute name="name"><xsl:value-of select="concat(ancestor::state/@name, '-', .)" /></xsl:attribute>
+  </xsl:template>
+  <!-- and a map called as an object is, answers-map -->
+  <xsl:key name="thing" match="objects//object | objects//group" use="@name" />
+  <xsl:key name="map" match="objects/map" use="@name" />
+  <xsl:key name="told" match="*[not(*)]" use="normalize-space(.)" />
+  <xsl:key name="told" match="@variable" use="." />
+  <xsl:template match="objects/map/@name[key('thing', .)] | spawn/@into[key('map', .)][key('thing', .)]" mode="apart" priority="2">
+    <xsl:attribute name="{name()}"><xsl:value-of select="concat(., '-map')" /></xsl:attribute>
+  </xsl:template>
+  <!-- <columns name="place">: a number of each, its column, as if it had said so -->
+  <xsl:template match="objects//group[columns/@name or rows/@name][not(columns/* or rows/*)]" mode="apart">
+    <group>
+      <xsl:apply-templates select="@* | *[not(self::variables)]" mode="apart" />
+      <variables>
+        <xsl:apply-templates select="variables/node()" mode="apart" />
+        <xsl:variable name="group" select="." />
+        <xsl:for-each select="(columns | rows)[@name = $group//@variable or @name = $group//self or key('told', concat($group/@name, '.', @name))]"><variable name="{@name}" counts="{name()}">1</variable></xsl:for-each>
+      </variables>
+    </group>
   </xsl:template>
   <xsl:template match="@object | @variable | @into | @distance" mode="apart">
     <xsl:attribute name="{name()}"><xsl:call-template name="told-apart" /></xsl:attribute>

@@ -363,6 +363,7 @@ set(windows_cpp_games
 	games/descriptions/tankduel
 	games/descriptions/threekeys
 	games/descriptions/touchdown
+	games/descriptions/tumblers
 	games/descriptions/vinerun
 	games/descriptions/voiddrift
 	games/descriptions/volley
