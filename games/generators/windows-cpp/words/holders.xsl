@@ -59,10 +59,23 @@
   </xsl:template>
   <xsl:template match="order[random]" mode="statement">
     <xsl:variable name="pile"><xsl:apply-templates select="$holders[@name = current()/@group]" mode="field" /></xsl:variable>
-    <xsl:value-of select="concat('std::shuffle(', $pile, '.has.begin(), ', $pile, '.has.end(), random);')" />
+    <xsl:choose>
+      <xsl:when test="$demo"><xsl:value-of select="concat('shuffle(', $pile, ');')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('std::shuffle(', $pile, '.has.begin(), ', $pile, '.has.end(), random);')" /></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
-  <xsl:template name="deal-name"><xsl:if test="$holders">&#9;&#9;void dealOut();&#10;</xsl:if></xsl:template>
+  <!-- all of a pack that is shuffled then: in its order -->
+  <xsl:template match="starts/send[@into = ../order[random]/@group]" mode="statement" priority="2">
+    <xsl:variable name="pack" select="$packs[@name = current()/@from]" />
+    <xsl:text>for (</xsl:text><xsl:apply-templates select="$pack" mode="type" /><xsl:text>&amp; </xsl:text><xsl:apply-templates select="$pack" mode="one" /><xsl:text> : </xsl:text><xsl:apply-templates select="$pack" mode="field" /><xsl:text>) { </xsl:text><xsl:apply-templates select="$holders[@name = current()/@into]" mode="field" /><xsl:text>.has.push_back(&amp;</xsl:text><xsl:apply-templates select="$pack" mode="one" /><xsl:text>); }</xsl:text>
+  </xsl:template>
+
+  <xsl:variable name="shuffled" select="//order[random]" />
+  <xsl:template name="deal-name">
+    <xsl:if test="$holders">&#9;&#9;void dealOut();&#10;</xsl:if>
+    <xsl:if test="$shuffled and $demo">&#9;&#9;template &lt;typename Held&gt;&#10;&#9;&#9;void shuffle(Pile&lt;Held&gt;&amp; pile);&#10;</xsl:if>
+  </xsl:template>
   <xsl:template name="deal"><xsl:if test="$holders">&#9;&#9;dealOut();&#10;</xsl:if></xsl:template>
   <xsl:template name="deal-function">
     <xsl:if test="$holders">
@@ -70,6 +83,20 @@
       <xsl:for-each select="$holders"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.has.clear();&#10;</xsl:text></xsl:for-each>
       <xsl:for-each select="$dealt/*"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="statement" /><xsl:text>&#10;</xsl:text></xsl:for-each>
       <xsl:text>&#9;}&#10;</xsl:text>
+      <xsl:if test="$shuffled and $demo">
+        <xsl:text>
+	// In any order: drawn as for the recording, whose keys go by what came then.
+	template &lt;typename Held&gt;
+	void Game::shuffle(Pile&lt;Held&gt;&amp; pile)
+	{
+		for (std::size_t i = pile.has.size(); i &gt; 1; --i)
+		{
+			const auto other = static_cast&lt;std::size_t&gt;(between(0, static_cast&lt;float&gt;(i)));
+			std::swap(pile.has[i - 1], pile.has[std::min(i - 1, other)]);
+		}
+	}
+</xsl:text>
+      </xsl:if>
     </xsl:if>
   </xsl:template>
 
@@ -90,7 +117,7 @@ struct Pile
 };
 </xsl:template>
   <xsl:template match="send" mode="verb">
-    <xsl:if test="//send[@from = $packs/@name]">
+    <xsl:if test="//send[@from = $packs/@name][not(parent::starts and @into = ../order[random]/@group)]">
 // All of a pack onto a pile, the first of it on top.
 template &lt;typename Pack, typename Held&gt;
 void takeAll(Pack&amp; pack, Pile&lt;Held&gt;&amp; into)

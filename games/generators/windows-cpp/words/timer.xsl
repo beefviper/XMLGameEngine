@@ -14,7 +14,7 @@
     exclude-result-prefixes="exsl">
 
   <xsl:template match="state/timers | timers/timer | timer/@name | timer/after | timer/every | object/timers | group[not(group)]/timers | timer/@sprite" mode="knows" />
-  <xsl:template match="map//timers | states/objects//timers" mode="knows" priority="2">of what is in a map, or in every state</xsl:template>
+  <xsl:template match="map//timers | states/objects//timers" mode="knows" priority="2"><xsl:if test="not(parent::group/shape)">of what is in a map, or in every state</xsl:if></xsl:template>
   <xsl:template match="object/timers/timer/condition | group/timers/timer/condition" mode="knows" priority="2" />
   <xsl:template match="timer/every[number(.) &lt;= 0]" mode="knows" priority="1">of no time</xsl:template>
 
@@ -96,6 +96,7 @@
     <xsl:text>&#10;&#9;void </xsl:text><xsl:call-template name="clocked-head"><xsl:with-param name="class" select="'Game::'" /></xsl:call-template><xsl:text>&#10;&#9;{&#10;</xsl:text>
     <xsl:if test="hidden or .//die or .//despawn or .//off or descendant-or-self::*[count(. | $dying) = count($dying)]"><xsl:value-of select="concat('&#9;&#9;if (!', $one, '.visible) { return; }&#10;')" /></xsl:if>
     <xsl:if test="count(. | $roomed) = count($roomed) and .//sprite"><xsl:value-of select="concat('&#9;&#9;if (!', $one, '.here) { return; }&#10;')" /></xsl:if>
+    <xsl:if test="shape"><xsl:value-of select="concat('&#9;&#9;if (', $one, '.gone || ', $one, '.map != &amp;')" /><xsl:apply-templates select=".." mode="field" /><xsl:text>) { return; }&#10;</xsl:text><xsl:for-each select="timers/timer[every]"><xsl:variable name="clock"><xsl:value-of select="concat($one, '.')" /><xsl:apply-templates select="." mode="clock" /></xsl:variable><xsl:value-of select="concat('&#9;&#9;if (', $clock, ' &lt;= 0) { ')" /><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing" select="string($one)" /></xsl:apply-templates><xsl:text> } // it has just come&#10;</xsl:text></xsl:for-each></xsl:if>
     <xsl:for-each select="self::*[not(group)]/timers/timer | group[1]/timers/timer">
       <xsl:variable name="sprite" select="@sprite" />
       <xsl:variable name="shows"><xsl:if test="$sprite"><xsl:value-of select="concat($one, '.look == ')" /><xsl:for-each select="$kind"><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each></xsl:if></xsl:variable>
@@ -127,6 +128,7 @@
           <xsl:value-of select="concat(') { ', substring-before($call, '('), '(')" /><xsl:if test="self::member"><xsl:apply-templates select="." mode="field" />, </xsl:if><xsl:text>elapsed); }&#10;</xsl:text>
         </xsl:for-each>
       </xsl:when>
+      <xsl:when test="shape"><xsl:value-of select="concat($indent, 'for (')" /><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; </xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text> : </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat(') { ', $call, ' }&#10;')" /></xsl:when>
       <xsl:when test="self::group[count(member) != 1]">
         <xsl:variable name="loop"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:variable>
         <xsl:value-of select="concat(substring-before($loop, '&#10;'), ' { ', $call, ' }&#10;')" />

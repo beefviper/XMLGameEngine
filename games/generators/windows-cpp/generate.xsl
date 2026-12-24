@@ -37,6 +37,7 @@
   <xsl:include href="words/bounce.xsl" />
   <xsl:include href="words/cells.xsl" />
   <xsl:include href="words/chase.xsl" />
+  <xsl:include href="words/checks.xsl" />
   <xsl:include href="words/carry.xsl" />
   <xsl:include href="words/choose.xsl" />
   <xsl:include href="words/circle.xsl" />
@@ -94,6 +95,7 @@
   <xsl:include href="words/seat.xsl" />
   <xsl:include href="words/sees.xsl" />
   <xsl:include href="words/seek.xsl" />
+  <xsl:include href="words/shape.xsl" />
   <xsl:include href="words/sheet.xsl" />
   <xsl:include href="words/shove.xsl" />
   <xsl:include href="words/spawn.xsl" />

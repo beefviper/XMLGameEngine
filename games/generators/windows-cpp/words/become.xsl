@@ -178,6 +178,16 @@
       <xsl:if test="count(. | $met-anew) = count($met-anew)"><xsl:value-of select="concat('&#9;&#9;if (', $field, '.look != look) { ', $field, '.was = nowhere; } // touched anew&#10;')" /></xsl:if>
       <xsl:value-of select="concat('&#9;&#9;', $field, '.look = look;&#10;')" />
       <xsl:if test="$blanks[count(.. | current()) = 1]"><xsl:value-of select="concat('&#9;&#9;', $field, '.blank = ')" /><xsl:for-each select="$blanks[count(.. | current()) = 1]"><xsl:variable name="sprite" select="@name" /><xsl:if test="position() &gt; 1"> || </xsl:if>look == <xsl:for-each select=".."><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each></xsl:for-each><xsl:text>;&#10;</xsl:text></xsl:if>
+      <!-- of kinds that differ in more or less than their size: what is so of all of them first -->
+      <xsl:variable name="shared">
+        <xsl:if test="@number and not(sprite[not(circle or rectangle)])">
+          <xsl:variable name="looks" select="sprite" />
+          <xsl:variable name="first"><xsl:apply-templates select="sprite[1]" mode="look"><xsl:with-param name="thing" select="$field" /><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates></xsl:variable>
+          <xsl:variable name="size" select="concat(substring-before($first, concat($field, '.color')), '')" />
+          <xsl:if test="not($looks[normalize-space(circle/radius) != normalize-space($looks[1]/circle/radius) or normalize-space(rectangle/width) != normalize-space($looks[1]/rectangle/width) or normalize-space(rectangle/height) != normalize-space($looks[1]/rectangle/height)])"><xsl:value-of select="translate($size, '&#9;', '')" /></xsl:if>
+        </xsl:if>
+      </xsl:variable>
+      <xsl:if test="$shared != ''"><xsl:value-of select="concat('&#9;&#9;', substring-before($shared, '&#10;'), '&#10;')" /><xsl:if test="substring-after($shared, '&#10;') != ''"><xsl:value-of select="concat('&#9;&#9;', substring-after($shared, '&#10;'))" /></xsl:if></xsl:if>
       <xsl:text>&#9;&#9;switch (look)&#10;&#9;&#9;{&#10;</xsl:text>
       <xsl:for-each select="sprite | member[1]/sprite">
         <xsl:variable name="sprite" select="@name" />
@@ -185,7 +195,10 @@
         <xsl:for-each select=".."><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each>
         <xsl:text>:&#10;</xsl:text>
         <xsl:variable name="most"><xsl:apply-templates select="." mode="look"><xsl:with-param name="thing" select="$field" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates></xsl:variable>
-        <xsl:value-of select="$most" />
+        <xsl:choose>
+          <xsl:when test="$shared != ''"><xsl:value-of select="concat('&#9;&#9;&#9;', $field, '.color', substring-after($most, concat($field, '.color')))" /></xsl:when>
+          <xsl:otherwise><xsl:value-of select="$most" /></xsl:otherwise>
+        </xsl:choose>
         <xsl:variable name="before"><xsl:apply-templates select=".." mode="keeps-look-before" /></xsl:variable>
         <xsl:if test="$before != '' and not(animation/once)"><xsl:value-of select="concat('&#9;&#9;&#9;', $field, '.lookBefore = look;&#10;')" /></xsl:if>
         <!-- its timers of that look start over -->

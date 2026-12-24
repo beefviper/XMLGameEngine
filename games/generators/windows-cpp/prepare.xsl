@@ -74,9 +74,40 @@
       <xsl:apply-templates select="group[1]/sprite | *[not(self::group)]" mode="apart" />
     </group>
   </xsl:template>
+  <!-- What goes over a map as one, <shape>: the groups of one, each a shape, are the
+       shapes of that one group, and each letter in them says what of the map it is.
+       A step a key holds and a quarter turn are other things there than elsewhere. -->
+  <xsl:template match="objects/map/group[shape or group/shape][not(group[*[not(self::shape)] or @*[name() != 'name']])]" mode="apart" priority="2">
+    <xsl:variable name="group" select="." />
+    <group>
+      <xsl:copy-of select="@*" />
+      <xsl:apply-templates select="*[not(self::group or self::shape)]" mode="shaped" />
+      <xsl:for-each select="../group[not(shape or group/shape)]//group[@char] | ../group[not(shape or group/shape)][@char] | ../object[@char]">
+        <xsl:if test="$group//shape/row[contains(., current()/@char)]">
+          <xsl:variable name="leaves" select=".//group[not(group)]" />
+          <letter char="{@char}" group="{ancestor-or-self::*[parent::map]/@name}">
+            <xsl:choose>
+              <xsl:when test="$leaves"><xsl:attribute name="kind">any</xsl:attribute><xsl:attribute name="of"><xsl:value-of select="count($leaves)" /></xsl:attribute></xsl:when>
+              <xsl:when test="parent::group"><xsl:attribute name="kind"><xsl:value-of select="count(preceding-sibling::group) + 1" /></xsl:attribute></xsl:when>
+            </xsl:choose>
+          </letter>
+        </xsl:if>
+      </xsl:for-each>
+      <xsl:for-each select="shape | group/shape"><shape><xsl:copy-of select="parent::group[parent::group]/@name | node()" /></shape></xsl:for-each>
+    </group>
+  </xsl:template>
+  <xsl:template match="@* | node()" mode="shaped"><xsl:copy><xsl:apply-templates select="@* | node()" mode="shaped" /></xsl:copy></xsl:template>
+  <xsl:template match="action/move" mode="shaped"><hold-step><xsl:copy-of select="@* | node()" /></hold-step></xsl:template>
+  <xsl:template match="action/turn" mode="shaped"><quarter-turn><xsl:copy-of select="@* | node()" /></quarter-turn></xsl:template>
+  <!-- a letter only a shape has is none of the map's -->
+  <xsl:template match="objects/map[not(row)][group/shape or group/group/shape]//*[self::group or self::object]/@char" mode="apart" priority="3" />
+  <!-- the marks <marks> puts down are a group of the map they are in -->
+  <xsl:template match="objects/map/object[not(@char)][@name = //marks/*/@object]" mode="apart" priority="3">
+    <group marks="yes"><xsl:apply-templates select="@* | node()" mode="apart" /></group>
+  </xsl:template>
   <!-- what makes another in its own cell says so -->
   <xsl:key name="in-map" match="map/group" use="@name" />
-  <xsl:template match="map//spawn[key('in-map', @object)][not(@into or free or column or row)]" mode="apart">
+  <xsl:template match="map//spawn[key('in-map', @object)][not(@into or free or column or row or key('in-map', @object)[shape or group/shape])]" mode="apart">
     <spawn><xsl:apply-templates select="@* | node()" mode="apart" /><column><self>column</self></column><row><self>row</self></row></spawn>
   </xsl:template>
   <!-- and a map called as an object is, answers-map -->

@@ -69,6 +69,7 @@
       <xsl:if test="scenes/@rooms"><xsl:value-of select="concat('&#9;&#9;', $list, ' = now;&#10;')" /></xsl:if>
       <xsl:variable name="its" select="$kinds[not(count(. | $roomed) = count($roomed))][sprite or member/sprite][parent::objects/parent::states or self::object][@name = $shown or not($screens)] | $kinds[not(count(. | $roomed) = count($roomed))][sprite or member/sprite][generate-id(ancestor::state) = generate-id(current())]" />
       <xsl:call-template name="fill-list"><xsl:with-param name="list" select="string($list)" /><xsl:with-param name="its" select="$its" /><xsl:with-param name="under" select="boolean($under or scenes/@rooms)" /></xsl:call-template>
+      <xsl:call-template name="fill-shapes"><xsl:with-param name="list" select="string($list)" /></xsl:call-template>
     </xsl:for-each>
   </xsl:template>
   <xsl:template name="fill-wholes">

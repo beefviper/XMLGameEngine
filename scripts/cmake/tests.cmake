@@ -353,6 +353,7 @@ set(windows_cpp_games
 	games/descriptions/prismfall
 	games/descriptions/prismfall2
 	games/descriptions/puttpark
+	games/descriptions/quadfall
 	games/descriptions/ravine
 	games/descriptions/robothalls
 	games/descriptions/rockfall

@@ -155,7 +155,7 @@
       <xsl:variable name="called"><xsl:choose><xsl:when test="parent::map and string($its-name) = string($thing)">each</xsl:when><xsl:otherwise><xsl:value-of select="$its-name" /></xsl:otherwise></xsl:choose></xsl:variable>
       <xsl:variable name="call">
         <xsl:for-each select="ancestor-or-self::group[actions/action/@name = $does-of][1]"><xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template></xsl:for-each>
-        <xsl:value-of select="concat('(', substring('*', 1, number(boolean(group))), $called)" />
+        <xsl:value-of select="concat('(', substring('*', 1, number(boolean(group | shape))), $called)" />
         <xsl:call-template name="by-elapsed"><xsl:with-param name="action" select="ancestor-or-self::group/actions/action[@name = $does-of]" /><xsl:with-param name="says" select="', elapsed'" /></xsl:call-template>
         <xsl:text>);</xsl:text>
       </xsl:variable>
@@ -326,6 +326,7 @@
     <xsl:if test="$moment-buttons[not(contains(., '.'))]">&#9;&#9;if (pressed) { pressedHere.insert(key); }&#10;&#10;</xsl:if>
     <xsl:call-template name="pressed-by-screen"><xsl:with-param name="its" select="$buttons[not(contains(., '.'))][not($moment-buttons) or count(. | $moment-buttons) != count($moment-buttons)]" /></xsl:call-template>
     <xsl:call-template name="let-go"><xsl:with-param name="its" select="$buttons[not(contains(., '.'))]" /><xsl:with-param name="here" select="'pressedHere.contains(key)'" /></xsl:call-template>
+    <xsl:call-template name="shapes-let-go"><xsl:with-param name="its" select="$buttons[not(contains(., '.'))]" /></xsl:call-template>
     <xsl:if test="$moment-buttons[not(contains(., '.'))]">&#9;&#9;if (!pressed) { pressedHere.erase(key); }&#10;</xsl:if>
     <xsl:if test="$holds">&#9;&#9;steer();&#10;</xsl:if>
     <xsl:text>&#9;}&#10;</xsl:text>
@@ -357,6 +358,7 @@
       <xsl:if test="$moment-pads">&#9;&#9;if (pressed) { padsPressedHere.at(static_cast&lt;std::size_t&gt;(number - 1)).insert(button); }&#10;&#10;</xsl:if>
       <xsl:call-template name="pressed-by-screen"><xsl:with-param name="its" select="$pads[not($moment-buttons) or count(. | $moment-buttons) != count($moment-buttons)]" /></xsl:call-template>
       <xsl:call-template name="let-go"><xsl:with-param name="its" select="$pads" /><xsl:with-param name="here" select="'padsPressedHere.at(static_cast&lt;std::size_t&gt;(number - 1)).contains(button)'" /></xsl:call-template>
+    <xsl:call-template name="shapes-let-go"><xsl:with-param name="its" select="$pads" /></xsl:call-template>
       <xsl:if test="$moment-pads">&#9;&#9;if (!pressed) { padsPressedHere.at(static_cast&lt;std::size_t&gt;(number - 1)).erase(button); }&#10;</xsl:if>
       <xsl:if test="$holds">&#9;&#9;steer();&#10;</xsl:if>
       <xsl:text>&#9;}&#10;</xsl:text>

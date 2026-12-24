@@ -93,6 +93,7 @@ sf::Image drawn(const Drawing&amp; drawing)
   <xsl:template name="drawing-library">
     <xsl:if test="$with-drawings"><xsl:text>
 # LunaSVG for the drawings: as installed (vcpkg install lunasvg), or else built here too.
+find_package(Threads QUIET) # an installed one may ask for it
 find_package(lunasvg 3 QUIET)
 if (NOT lunasvg_FOUND)
 	include(FetchContent)
