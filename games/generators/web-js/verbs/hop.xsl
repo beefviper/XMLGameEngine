@@ -10,7 +10,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="map//action/hop[not(node())] | map//collision/hop[not(node())]" mode="knows" />
+  <xsl:template match="map//action/hop[not(node())] | map//collision/hop[not(node())] | map//timer/hop[not(node())]" mode="knows" />
   <xsl:template match="hop/@direction" mode="knows">
     <xsl:if test="contains(., '-') and not(../node())">to a cell that is slanting</xsl:if>
   </xsl:template>

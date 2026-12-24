@@ -503,6 +503,8 @@
           <xsl:when test="$sprites/../@looks and $sprites/../@copies"><xsl:value-of select="concat($scene-one, '.name')" /></xsl:when>
           <!-- told which as it is made -->
           <xsl:when test="$sprites/../@number"><xsl:text>[</xsl:text><xsl:for-each select="$sprites"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:value-of select="concat(&quot;'&quot;, @name, &quot;'&quot;)" /></xsl:for-each><xsl:text>][number - 1]</xsl:text></xsl:when>
+          <xsl:when test="$sprites/../@told">look</xsl:when>
+          <xsl:when test="$sprites/../@any"><xsl:text>[</xsl:text><xsl:for-each select="$sprites"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:value-of select="concat(&quot;'&quot;, @name, &quot;'&quot;)" /></xsl:for-each><xsl:value-of select="concat('][Math.floor(between(0, ', count($sprites), '))]')" /></xsl:when>
           <xsl:otherwise><xsl:value-of select="concat(&quot;'&quot;, $sprites[1]/@name, &quot;'&quot;)" /></xsl:otherwise>
         </xsl:choose>
         <xsl:value-of select="concat(',&#10;', $indent, 'looks: {&#10;')" />
@@ -542,6 +544,7 @@
   <!-- A variable named as one of a record's own fields. -->
   <xsl:template match="variables/variable[@name = 'under']" mode="knows" priority="2"><xsl:if test="//surface">named as a field of its own</xsl:if></xsl:template>
   <xsl:template match="object[maze]/variables/variable[contains(' map walls walk ladders stands falling ', concat(' ', @name, ' '))] | group[maze]/variables/variable[contains(' map walls walk ladders stands falling ', concat(' ', @name, ' '))]" mode="knows" priority="3">named as a field of its own</xsl:template>
+  <xsl:template match="object[not(sprite)]/variables/variable[@name = 'place']" mode="knows" priority="3" />
   <xsl:template match="object/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture mass drag round mirror toward lift solid place atEdge touches meets drawn reset links growing animation shown waited sinceStep stride steppedFrom facing timers gone kind heading then list reset aim ends thickness number hitbox follow unseen touchable leap mates tile onPath grip ground pivot stroke spin sway swayed held carried dropped friction settled rest ', concat(' ', @name, ' '))] | group/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture mass drag round place atEdge touches meets drawn reset links growing animation shown waited sinceStep stride steppedFrom facing timers gone kind heading then list reset aim ends thickness number hitbox follow unseen touchable leap mates tile onPath grip ground pivot stroke spin sway swayed held carried dropped friction settled rest ', concat(' ', @name, ' '))]" mode="knows" priority="2">named as a field of its own</xsl:template>
 
   <!-- : width, or nothing more when the number is named as the field is. -->

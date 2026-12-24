@@ -373,9 +373,11 @@ set(windows_cpp_games
 
 set(web_js_games
 	games/descriptions/baseline
+	games/descriptions/beaddrop
 	games/descriptions/belfry
 	games/descriptions/brickbat
 	games/descriptions/burrow
+	games/descriptions/capsules
 	games/descriptions/cometrun
 	games/descriptions/coralkeep
 	games/descriptions/crates
@@ -401,6 +403,7 @@ set(web_js_games
 	games/descriptions/prismfall
 	games/descriptions/prismfall2
 	games/descriptions/puttpark
+	games/descriptions/quadfall
 	games/descriptions/ravine
 	games/descriptions/robothalls
 	games/descriptions/rockfall

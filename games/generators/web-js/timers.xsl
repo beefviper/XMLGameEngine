@@ -19,7 +19,7 @@
   <!-- One that counts only while the thing shows a look, from the start each time. -->
   <xsl:template match="object/timers/timer/@sprite | group/timers/timer/@sprite" mode="knows" />
   <xsl:template match="timer/every[number(.) &lt;= 0]" mode="knows" priority="2">of no time</xsl:template>
-  <xsl:template match="map/*/timers" mode="knows" priority="4">of each of several</xsl:template>
+  <xsl:template match="map/*[not(shape)]/timers" mode="knows" priority="4">of each of several</xsl:template>
 
   <xsl:variable name="timed" select="$kinds[timers]" />
   <xsl:variable name="look-timed" select="$timed[timers/timer/@sprite]" />
@@ -79,7 +79,7 @@ function startTimers({ timers = [] }) {
 function countTimers(owner, seconds) {
   for (const timer of owner.timers ?? []) {
 </xsl:text><xsl:if test="$look-timed"><xsl:text>    if (timer.look &amp;&amp; timer.look !== owner.look) continue;&#10;</xsl:text></xsl:if><xsl:text>    let due = seconds;
-    while (due &gt; 1e-4</xsl:text><xsl:if test="$timed and $gathered"> &amp;&amp; !owner.gone</xsl:if><xsl:text>) {
+    while (due &gt; 1e-4</xsl:text><xsl:if test="$timed and $gathered or $pieced"> &amp;&amp; !owner.gone</xsl:if><xsl:text>) {
       timer.left ??= (timer.after ?? timer.every)();
       timer.left -= due;
       if (timer.left &gt; 1e-4) break;
@@ -180,6 +180,7 @@ function passTime(seconds) {
         <xsl:value-of select="concat('  for (const thing of ', $things, ') {&#10;    ')" />
         <!-- what has no picture says nothing of being visible -->
         <xsl:if test="$hides"><xsl:value-of select="concat('if (thing.visible', substring(' !== false', 1, 10 * boolean($timed[self::object][not(sprite)])), ') ')" /></xsl:if>
+        <xsl:if test="$pieced/timers"><xsl:text>if (!thing.home || thing.map === thing.home) </xsl:text></xsl:if>
         <xsl:text>countTimers(thing, seconds);&#10;  }&#10;</xsl:text>
       </xsl:if>
       <xsl:text>}

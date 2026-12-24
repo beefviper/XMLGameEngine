@@ -54,6 +54,8 @@
 
   <!-- What is where as a game begins. -->
   <xsl:template match="state/starts | starts/send | starts/order | order/@group" mode="knows" />
+  <xsl:template match="condition/order[random] | action/order[random] | timer/order[random] | otherwise/order[random]" mode="knows"><xsl:if test="not(@group = $holders/@name)">of what holds nothing</xsl:if></xsl:template>
+  <xsl:template match="order[random]" mode="do"><xsl:text>shuffle(</xsl:text><xsl:apply-templates select="$holders[@name = current()/@group]" mode="called" /><xsl:text>.has);</xsl:text></xsl:template>
   <xsl:template match="starts[send[@from = following-sibling::send/@from]]" mode="knows" priority="2">that send a pack twice</xsl:template>
   <xsl:template name="dealing">
     <xsl:if test="$holders">

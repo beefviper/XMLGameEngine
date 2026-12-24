@@ -95,7 +95,7 @@
   <xsl:variable name="holding" select="//action[move][not(ancestor::map[cells])]" />
   <xsl:variable name="held" select="$inputs/trigger[@action = $holding/@name]" />
   <!-- held, and something else that is done once -->
-  <xsl:variable name="held-and-more" select="//action[move][*[not(self::move)]]" />
+  <xsl:variable name="held-and-more" select="//action[move][*[not(self::move)]][not(ancestor::map[cells])]" />
   <xsl:variable name="pressed" select="$inputs[not(@on = 'hold' or @on = 'release')]/*[not(self::button or self::letters)][count(. | $held) != count($held) or @action = $held-and-more/@name][count(. | $driven) != count($driven)]" />
   <!-- keys that move what a rule puts back, or stops one way of two, while they are down -->
   <xsl:variable name="stopped-one-way" select="$objects[ancestor-or-self::*/collisions/collision[not(@edge)]//stick][ancestor-or-self::*/actions/action/move[@direction = 'left' or @direction = 'right']][ancestor-or-self::*/actions/action/move[@direction = 'up' or @direction = 'down']]" />
@@ -206,7 +206,7 @@
     <xsl:variable name="may-be-out"><xsl:apply-templates select="." mode="may-be-out"><xsl:with-param name="object" select="$object" /></xsl:apply-templates></xsl:variable>
     <xsl:variable name="one"><xsl:apply-templates select="$object[self::group]" mode="one" /></xsl:variable>
     <xsl:if test="$object[self::group]">
-      <xsl:value-of select="concat('for (const ', $one, ' of ')" /><xsl:apply-templates select="$object" mode="called" /><xsl:text>) </xsl:text>
+      <xsl:value-of select="concat('for (const ', $one, ' of ')" /><xsl:choose><xsl:when test="$object/shape"><xsl:value-of select="concat($in-play, '()')" /></xsl:when><xsl:otherwise><xsl:apply-templates select="$object" mode="called" /></xsl:otherwise></xsl:choose><xsl:text>) </xsl:text>
     </xsl:if>
     <xsl:if test="$may-be-out = 'true' and not($asked) and not($steering)">
       <xsl:text>if (</xsl:text>
@@ -485,14 +485,19 @@ addEventListener('blur', () => held.forEach(letGo));
         <xsl:apply-templates select="$ends" mode="press"><xsl:with-param name="let-go" select="true()" /></xsl:apply-templates>
         <xsl:for-each select="$steps">
           <xsl:variable name="object" select="$objects[@name = current()/trigger/@object]" />
-          <xsl:text>  if ((</xsl:text>
+          <xsl:value-of select="concat('  if (', substring('(', 1, boolean($object)))" />
           <xsl:for-each select="@button | button">
             <xsl:if test="position() &gt; 1"> || </xsl:if>
             <xsl:text>key === '</xsl:text><xsl:apply-templates select="." mode="key-code" /><xsl:text>'</xsl:text>
           </xsl:for-each>
-          <xsl:text>) &amp;&amp; </xsl:text><xsl:apply-templates select="$object" mode="called" />
-          <xsl:value-of select="concat(&quot;.direction === '&quot;, $object/actions/action[@name = current()/trigger/@action]/move/@direction, &quot;') &quot;)" />
-          <xsl:apply-templates select="$object" mode="called" /><xsl:text>.direction = undefined;&#10;</xsl:text>
+          <xsl:choose>
+            <xsl:when test="$object">
+              <xsl:text>) &amp;&amp; </xsl:text><xsl:apply-templates select="$object" mode="called" />
+              <xsl:value-of select="concat(&quot;.direction === '&quot;, $object/actions/action[@name = current()/trigger/@action]/move/@direction, &quot;') &quot;)" />
+              <xsl:apply-templates select="$object" mode="called" /><xsl:text>.direction = undefined;&#10;</xsl:text>
+            </xsl:when>
+            <xsl:otherwise><xsl:value-of select="concat(&quot;) endSteps('&quot;, $pieced/actions/action[@name = current()/trigger/@action]/move/@direction, &quot;');&#10;&quot;)" /></xsl:otherwise>
+          </xsl:choose>
         </xsl:for-each>
         <xsl:text>}&#10;</xsl:text>
       </xsl:if>

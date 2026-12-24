@@ -23,7 +23,7 @@
     <xsl:text>)</xsl:text>
   </xsl:template>
   <xsl:template match="send" mode="function-of">
-    <xsl:text>
+    <xsl:if test="//send[not(@object)]"><xsl:text>
 // So many of what one holds, or all of it, onto another, the top one first. Whether
 // there was anything.
 function send(from, into, count = from.has.length) {
@@ -31,6 +31,6 @@ function send(from, into, count = from.has.length) {
   into.has.push(...sent);
   return sent.length > 0;
 }
-</xsl:text>
+</xsl:text></xsl:if>
   </xsl:template>
 </xsl:stylesheet>

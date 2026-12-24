@@ -300,6 +300,7 @@ function speedOf(thing) {
           <xsl:otherwise>
             <xsl:text>{&#10;</xsl:text>
             <xsl:if test="@on"><xsl:value-of select="concat($indent, '  ')" /><xsl:apply-templates select="." mode="watch-name" /><xsl:text>.began = false;&#10;</xsl:text></xsl:if>
+            <xsl:if test="not($runs) and $last = '' and not(@on)"><xsl:value-of select="concat($indent, '  // nothing then&#10;')" /></xsl:if>
             <xsl:choose>
               <xsl:when test="$runs/self::condition"><xsl:call-template name="cases"><xsl:with-param name="things" select="$runs" /><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="concat($indent, '  ')" /><xsl:with-param name="last" select="$last" /></xsl:call-template></xsl:when>
               <xsl:otherwise><xsl:call-template name="commands"><xsl:with-param name="things" select="$runs" /><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:call-template></xsl:otherwise>
