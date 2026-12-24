@@ -22,18 +22,29 @@
     <xsl:param name="text" />
     <xsl:variable name="owner" select="$objects[@name = substring-before($text, '.')]" />
     <xsl:variable name="field" select="substring-after($text, '.')" />
-    <xsl:variable name="own" select="$owner/variables/variable[@name = $field] or $owner/parent::group/variables/variable[@name = $field] or $owner/timers/timer[@name = $field] or $field = 'heading' and ($owner | $owner/parent::group)/heading or ($field = 'altitude' or $field = 'rise') and $owner/altitude
+    <xsl:variable name="own" select="$owner/variables/variable[@name = $field] or $owner/parent::group/variables/variable[@name = $field] or $owner/timers/timer[@name = $field] or $field = 'heading' and ($owner | $owner/parent::group)/heading or ($field = 'altitude' or $field = 'rise') and $owner/altitude or $field = 'light' and $owner/light
         or contains(' x y width height velocity.x velocity.y @scene ', concat(' ', $field, ' '))" />
     <!-- grouper.2.y: of the second of a group -->
     <xsl:variable name="number" select="number(substring-before($field, '.'))" />
+    <!-- dials.3.1.hue: of the third column and the first row -->
+    <xsl:variable name="cell" select="$kinds/self::group[columns or rows][@name = substring-before($text, '.')]" />
+    <xsl:variable name="row" select="number(substring-before(substring-after($field, '.'), '.'))" />
     <xsl:variable name="group" select="$kinds/self::group[@name = substring-before($text, '.')][$number &gt;= 1]" />
     <xsl:choose>
+      <xsl:when test="$cell and $row &gt;= 1 and not(ancestor::variables)">
+        <xsl:apply-templates select="$cell" mode="called" /><xsl:value-of select="concat('[', ($row - 1) * sum($cell/columns) + $number - 1 + ($row - 1) * not($cell/columns), ']')" />
+        <xsl:call-template name="field-of"><xsl:with-param name="name" select="substring-after(substring-after($field, '.'), '.')" /></xsl:call-template>
+      </xsl:when>
       <xsl:when test="$group and not(ancestor::variables)">
         <xsl:choose>
           <xsl:when test="$group/member[$number]/@name"><xsl:apply-templates select="$group/member[$number]" mode="called" /></xsl:when>
           <xsl:otherwise><xsl:apply-templates select="$group" mode="called" /><xsl:value-of select="concat('[', $number - 1, ']')" /></xsl:otherwise>
         </xsl:choose>
         <xsl:call-template name="field-of"><xsl:with-param name="name" select="substring-after($field, '.')" /></xsl:call-template>
+      </xsl:when>
+      <xsl:when test="$owner/holds and ($field = 'held' or $field = 'cards' or starts-with($field, 'top.'))">
+        <xsl:variable name="it"><xsl:apply-templates select="$owner" mode="called" /></xsl:variable>
+        <xsl:call-template name="held-number"><xsl:with-param name="it" select="$it" /><xsl:with-param name="name" select="$field" /></xsl:call-template>
       </xsl:when>
       <xsl:when test="$field = 'speed' and $owner and not($owner[ancestor-or-self::*[count(. | $numbered-speed) = count($numbered-speed)]])">speedOf(<xsl:apply-templates select="$owner" mode="called" />)</xsl:when>
       <xsl:when test="/game/variables/variable[@name = $text]"><xsl:apply-templates select="/game/variables/variable[@name = $text]" mode="called" /></xsl:when>
@@ -51,8 +62,8 @@
   </xsl:template>
 
   <!-- The value of a verb that says how besides: 90 in <hunt>90<search /></hunt>. -->
-  <xsl:variable name="hows" select="//hunt/ahead | //hunt/search | //chase/near | //hop/seconds" />
-  <xsl:template match="hunt | wander | chase | hop" mode="lead-value">
+  <xsl:variable name="hows" select="//hunt/ahead | //hunt/search | //chase/near | //hop/seconds | //light/past" />
+  <xsl:template match="hunt | wander | chase | hop | light" mode="lead-value">
     <xsl:variable name="value" select="*[count(. | $hows) != count($hows)][1]" />
     <xsl:variable name="text" select="normalize-space(text()[normalize-space(.) != ''][1])" />
     <xsl:choose>
@@ -63,9 +74,18 @@
   </xsl:template>
 
   <!-- <self>worth</self>: of the thing whose rule or action it is in -->
-  <xsl:template match="collision/*//self | action/*//self | object/timers//self | group/timers//self" mode="knows">
+  <xsl:template match="map/group/sprite/text/number/self | collision/*//self | action/*//self | object/timers//self | group/timers//self" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
-    <xsl:if test="not($its/descendant-or-self::*/variables/variable[@name = normalize-space(current())])">of a number it does not have</xsl:if>
+    <xsl:if test="not($its/descendant-or-self::*/variables/variable[@name = normalize-space(current())] or contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')) or $its/parent::map and contains(' column row ', concat(' ', normalize-space(.), ' ')))">of a number it does not have</xsl:if>
+  </xsl:template>
+  <!-- <other>worth</other>: of what it touches -->
+  <xsl:template match="collision//other[normalize-space(text()) != '']" mode="knows">
+    <xsl:variable name="rule" select="ancestor::collision[@class or @object][1]" />
+    <xsl:variable name="met" select="$movable[ancestor-or-self::*[@class][1]/@class = $rule/@class or ancestor-or-self::*/@name = $rule/@object]" />
+    <xsl:if test="not($met) or not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' '))) and $met[not((ancestor-or-self::*/variables | row/variables)/variable/@name = normalize-space(current()))]">of a number not all it touches have</xsl:if>
+  </xsl:template>
+  <xsl:template match="other" mode="operation">
+    <xsl:text>other.</xsl:text><xsl:call-template name="field-name"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template>
   </xsl:template>
   <xsl:template match="conditions/condition/*//self | set[@who = 'others']//others" mode="knows">
     <xsl:if test="not(count(ancestor::condition[last()] | $each-found) = count($each-found))">where it is of none</xsl:if>
@@ -82,7 +102,21 @@
     <xsl:call-template name="field-name"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template>
   </xsl:template>
 
-  <xsl:template match="sign | sine | cosine" mode="knows" />
+  <xsl:template match="sign | sine | cosine | floor | ceiling | absolute | squareroot" mode="knows" />
+  <xsl:template match="floor" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.floor(', $of, ')')" /></xsl:template>
+  <xsl:template match="ceiling" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.ceil(', $of, ')')" /></xsl:template>
+  <xsl:template match="absolute" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.abs(', $of, ')')" /></xsl:template>
+  <xsl:template match="squareroot" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.sqrt(', $of, ')')" /></xsl:template>
+  <!-- what is left of one when the other is taken from it as often as can be -->
+  <xsl:template match="remainder | remainder/value" mode="knows" />
+  <xsl:template match="remainder" mode="operation">
+    <xsl:param name="self" select="/.." />
+    <xsl:param name="wrap" select="0" />
+    <xsl:call-template name="chain">
+      <xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="$wrap" />
+      <xsl:with-param name="sign" select="' % '" /><xsl:with-param name="binds" select="3" /><xsl:with-param name="rest" select="4" />
+    </xsl:call-template>
+  </xsl:template>
   <xsl:template match="sign" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.sign(', $of, ')')" /></xsl:template>
   <xsl:template match="sine | cosine" mode="function"><xsl:param name="of" /><xsl:value-of select="concat(name(), '(', $of, ')')" /></xsl:template>
 
@@ -154,7 +188,7 @@ function between(low, high) {
         </xsl:otherwise>
       </xsl:choose>
     </xsl:if>
-    <xsl:if test="//sine | //cosine | //deflect | $kinds[heading]//fire | $drawn/heading or //thrust or $lined[ancestor::*/heading]">
+    <xsl:if test="//sine | //cosine | //deflect | $kinds[heading]//fire | $drawn/heading or $hinged or //thrust or $lined[ancestor::*/heading]">
       <xsl:text>
 // Of an angle in degrees.
 function sine(degrees) {

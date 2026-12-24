@@ -115,7 +115,7 @@ TEST_CASE("windows-cpp lists each word it cannot write, once, and writes nothing
 		said = error.what();
 	}
 	CHECK(said.find("windows-cpp cannot write these parts of burrow.xml yet:") != std::string::npos);
-	const std::string maze = "  <maze> in <object>\n";
+	const std::string maze = "\n  <maze> in <object>";
 	CHECK(said.find(maze) != std::string::npos);
 	CHECK(said.find(maze) == said.rfind(maze));
 	CHECK_FALSE(fs::exists(folder.path / "out"));

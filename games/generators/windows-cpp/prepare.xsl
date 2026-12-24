@@ -24,6 +24,10 @@
   <xsl:import href="../words/prepare.xsl" />
 
   <xsl:variable name="enters-afresh" select="true()" />
+  <xsl:variable name="made-by-turns" select="true()" />
+
+  <!-- a condition says itself what it does first -->
+  <xsl:template match="condition/first" mode="animated"><first><xsl:apply-templates select="node()" mode="animated" /></first></xsl:template>
 
   <!-- twice: first two of a name in different states are told apart -->
   <xsl:template match="/">

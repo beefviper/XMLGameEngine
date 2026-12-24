@@ -61,33 +61,48 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "brickbat", "Brickbat", "const wall = [...magentaWall, ...goldWall, ...cyanWall, ...peachWall];" },
 		{ "burrow", "Burrow", "hunt(bug, mole, status.pace, { search: true });" },
 		{ "baseline", "Baseline", "for (const each of players) each.points = 3;" },
+		{ "belfry", "Belfry", "function shuffle(list) {" },
 		{ "cometrun", "Comet Run", "wrap(comet, side);" },
 		{ "crates", "Crates", "if (shove(other, side)) playSound('push');" },
+		{ "cubehop", "Cube Hop", "if (leap(thePip, across, down, flight, height)) {" },
 		{ "cueball", "Cue Ball", "knock(ball, other, side);" },
+		{ "darkmanor", "Dark Manor", "lightAll();" },
 		{ "dockside", "Dockside", "carry(hook, other);" },
+		{ "doubles", "Doubles", "if (slide(tiles, 'up')) statusNext(status);" },
 		{ "embers", "Embers", "fire(makeEmber(), imp);" },
 		{ "coralkeep", "Coral Keep", "if (fire(makeHarpoon(leftharpoons), leftpost)) playSound('fire');" },
 		{ "flaklanes", "Flak Lanes", "gun.heading = 315;" },
+		{ "hailword", "Hailword", "if (!type(stones, letter)) return false;" },
 		{ "hedgehop", "Hedgehop", "if (hop(hedgehog, 0, -cell)) playSound('hop');" },
 		{ "hivebreaker", "Hive Breaker", "seek(guard, nearest(guard, [wasp]), 120 * seconds);" },
 		{ "homefold", "Homefold", "for (const other of lambs) {" },
 		{ "junkstorm", "Junk Storm", "get level() { return secondsLeft(this.timers[0]); }," },
 		{ "lilyrun", "Lily Run", "if (other === water && !touchesAny(duckling, river)) {" },
+		{ "minefield", "Minefield", "for (const square of squares.filter(square => sameCell(square, theCursor))) squareOpen(square);" },
 		{ "nightwings", "Night Wings", "if (spawn(makeMothling(), moth)) {" },
+		{ "pinball", "Pinball", "swing(leftflipper, down.flip, 30, -60, 0.1, seconds);" },
 		{ "puttpark", "Putt Park", "bounceOff(ball, other, side, 0.8);" },
+		{ "robothalls", "Robot Halls", "if (canSee(robot, nearest(robot, [thePlayer]), [...posts, ...acrosses, ...downs, ...doors])) {" },
 		{ "rockfall", "Rockfall", "const column = boulders.indexOf(boulder);" },
 		{ "sapper", "Sapper", "hunt(guard, sapper, status.pace, { search: true });" },
 		{ "shortorder", "Short Order", "land(slice, other, side);" },
 		{ "skyshield", "Sky Shield", "chase(meteor, nearest(meteor, hamlets), wave.speed, seconds);" },
+		{ "snowhouse", "Snow House", "if (leap(pim, 0, -rowgap, hoptime)) playSound('jump');" },
+		{ "sparring", "Sparring", "look === 'jab'" },
+		{ "speedway", "Speedway", "{ every: () => 0.1, run(cpu1) { followPath(cpu1, paths.outer); } }," },
 		{ "subhunt", "Sub Hunt", "music: 'sonar'," },
 		{ "sunwell", "Sunwell", "pull(ship, star, thePull);" },
 		{ "tankduel", "Tank Duel", "if (down.forward) thrust(tank, drive);" },
+		{ "threekeys", "Three Keys", "putAway(room.things);" },
+		{ "touchdown", "Touchdown", "function burn(thing, fuel, seconds) {" },
+		{ "tumblers", "Tumblers", "status.right = matches(dials, setting, 'hue');" },
+		{ "vinerun", "Vine Run", "function climb(thing, speed, seconds)" },
 		{ "wicket", "Wicket", "hunt(fox, rabbit, status.pace, { ahead: 1 });" } }));
 	INFO(game);
 	const PageFolder folder("xge_test_web_js_page");
 	const GeneratedProgram program = writePage(game, folder.path);
 	// a font under a licence of its own brings that along
-	const bool pressStart = game == "burrow" || game == "sapper" || game == "shortorder" || game == "wicket";
+	const bool pressStart = game == "burrow" || game == "cubehop" || game == "hailword" || game == "sapper" || game == "shortorder" || game == "wicket";
 	REQUIRE(program.files.size() == (pressStart ? 3 : 2));
 	CHECK(program.files[0] == fs::path(game + ".html"));
 	CHECK(program.files[1] == fs::path("LICENSE"));
@@ -110,8 +125,8 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 	CHECK(page.find(line) != std::string::npos);
 	for (const std::string word : { "xge", "XGE", "XML", "xml", "engine", "Engine", "NaN" })
 	{
-		// a tank and a ship have a sound of that name
-		if ((game == "tankduel" || game == "sunwell") && word == "engine") { continue; }
+		// a tank and a ship have a sound of that name, and a pod's help tells of one
+		if ((game == "tankduel" || game == "sunwell" || game == "touchdown") && word == "engine") { continue; }
 		INFO(word);
 		CHECK(page.find(word) == std::string::npos);
 	}

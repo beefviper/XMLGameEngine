@@ -781,7 +781,7 @@ namespace xge
 
 			for (auto& object : objects)
 			{
-				if (object.dark.kind == Object::Darkness::None) { continue; }
+				if (object.dark.kind == Object::Darkness::None || !rules.inPlay(object)) { continue; }
 				const Vector2f size = sizeOf(object);
 				const bool lit = std::any_of(lights.begin(), lights.end(), [&](const Light& light)
 					{

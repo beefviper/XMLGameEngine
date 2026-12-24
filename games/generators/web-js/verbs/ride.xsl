@@ -9,9 +9,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="collision[not(@edge)]/ride" mode="knows">
-    <xsl:if test="$by-drawing or $round">where something round, or drawn, is touched</xsl:if>
-  </xsl:template>
+  <xsl:template match="collision[not(@edge)]/ride" mode="knows" />
   <xsl:variable name="riders" select="//collision/ride | //collision/carry" />
 
   <xsl:template match="ride" mode="do"><xsl:param name="it" /><xsl:value-of select="concat($it, '.riding = other;')" /></xsl:template>

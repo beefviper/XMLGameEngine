@@ -13,7 +13,6 @@
   <xsl:variable name="carriers" select="$movable[ancestor-or-self::*/collisions//carry]" />
   <xsl:template match="collision[not(@edge)]/carry" mode="knows">
     <xsl:choose>
-      <xsl:when test="$by-drawing or $round">where something round, or drawn, is touched</xsl:when>
       <xsl:when test="$carriers/heading">by what is turned</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -26,7 +25,8 @@
   <xsl:template match="drop" mode="do"><xsl:param name="it" /><xsl:value-of select="concat('letDrop(', $it, ');')" /></xsl:template>
 
   <xsl:template name="carrier-list">
-    <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$carriers" /></xsl:call-template>
+    <xsl:param name="outside" select="false()" />
+    <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$carriers[not($outside and ancestor-or-self::*/@in = 'scenes')]" /></xsl:call-template>
   </xsl:template>
 
   <xsl:template match="carry" mode="function-of">

@@ -99,7 +99,7 @@ TEST_CASE("the scout has one shot out at a time, the way it faces, and a robot s
 {
 	Game game;
 	begin(game);
-	Robot& robot = game.quiet.front();
+	Robot& robot = game.room1Robots.front();
 	game.player.position = { robot.position.x - 80, robot.position.y };
 	hold(game, Key::D, 1);
 	tap(game, Key::Space);
@@ -118,7 +118,7 @@ TEST_CASE("a robot comes for the scout, and is wrecked by a wall")
 {
 	Game game;
 	begin(game);
-	Robot& robot = game.quiet.front();
+	Robot& robot = game.room1Robots.front();
 	robot.timer1 = 0.01f;
 	play(game, 1);
 	CHECK(robot.velocity.x < 0);

@@ -12,7 +12,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="objects/map[not(cells)]" mode="knows">
-    <xsl:if test="not(tile and row)">with no &lt;tile&gt; or no rows</xsl:if>
+    <xsl:if test="not(tile and (row or $scenes/map[@name = current()/@name]))">with no &lt;tile&gt; or no rows</xsl:if>
     <xsl:if test="object | group">in every state</xsl:if>
   </xsl:template>
   <xsl:template match="group/@map | group/@char | on-tile | on-tile/@*" mode="knows" />
@@ -55,11 +55,13 @@
   tileWidth: </xsl:text><xsl:apply-templates select="tile/width" mode="value" />
         <xsl:text>, tileHeight: </xsl:text><xsl:apply-templates select="tile/height" mode="value" />
         <xsl:text>,
-  rows: [
 </xsl:text>
-        <xsl:apply-templates select="row" mode="row-of-letters" />
-        <xsl:text>  ],
-};
+        <xsl:if test="row"><xsl:text>  rows: [
+</xsl:text>
+          <xsl:apply-templates select="row" mode="row-of-letters" />
+          <xsl:text>  ],
+</xsl:text></xsl:if>
+        <xsl:text>};
 </xsl:text>
       </xsl:for-each>
       <xsl:text>
@@ -74,6 +76,12 @@ function tilesOf({ x, y, tileWidth, tileHeight, rows }, letter) {
 
 </xsl:text>
     </xsl:if>
+  </xsl:template>
+
+  <!-- maze.rows = room.maze; -->
+  <xsl:template match="map" mode="its-rows">
+    <xsl:variable name="name"><xsl:apply-templates select="." mode="called" /></xsl:variable>
+    <xsl:value-of select="concat($name, '.rows = ', $scene-one, '.')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
   </xsl:template>
 
   <!-- What walks. -->

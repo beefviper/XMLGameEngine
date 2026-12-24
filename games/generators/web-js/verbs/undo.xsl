@@ -21,7 +21,7 @@
   <xsl:variable name="by-press" select="//inputs//* | //action//* | //collision//*" />
   <xsl:variable name="again" select="$undone/inputs//reset[@way or @scene]" />
   <xsl:variable name="changeable" select="($kinds | $objects[self::member])[ancestor::state[count(. | $undone) = count($undone)] or parent::objects/parent::states][
-      parent::map and (.//hop or .//go or @class = $maps//collision[shove]/@class or $maps//collision[shove][not(@class)])
+      parent::map and (.//hop or .//go or @class = //slide/@class or @name = $by-press[self::spawn]/@object or @class = $maps//collision[shove]/@class or $maps//collision[shove][not(@class)])
       or $again and ancestor-or-self::*/@in and (sprite[2] or variables)
       or @name = $by-press[self::become]/@object or .//become[not(@object)] or .//*[@who = 'self']
       or key('changed', @name)[count(. | $by-press) = count($by-press)]]" />
@@ -42,27 +42,27 @@ let undoSteps = [];
 // Does what a press does, so that it can be taken back.
 function undoable(press) {
   const before = undoSteps;
-  const were = changeable.map(list =&gt; list.map(thing =&gt; ({ ...thing })));
+  const lists = changeable.map(list =&gt; list.map(thing =&gt; [thing, { ...thing }]));
   press();
   if (undoSteps !== before) return; // it was the undoing itself, or the start of something new
-  const step = were.map((was, index) =&gt; sameThings(was, changeable[index]) ? undefined : was);
+  const step = lists.map((were, index) =&gt; sameThings(were, changeable[index]) ? undefined : were);
   if (step.some(Boolean)) undoSteps.push(step);
 }
 
-function sameThings(some, others) {
-  return some.length === others.length
-    &amp;&amp; some.every((thing, index) =&gt; Object.keys(thing).every(key =&gt; </xsl:text>
+function sameThings(were, things) {
+  return were.length === things.length
+    &amp;&amp; were.every(([, was], index) =&gt; Object.keys(was).every(key =&gt; </xsl:text>
     <!-- one made again has the same looks, written out again -->
     <xsl:if test="$changeable[self::group and parent::map and sprite[2]]">key === 'looks' || </xsl:if>
-    <xsl:text>thing[key] === others[index][key]));
+    <xsl:text>was[key] === things[index][key]));
 }
 
 // The last press that changed something, taken back.
 function undo() {
   if (!undoSteps.length) return;
-  undoSteps[undoSteps.length - 1].forEach((was, index) =&gt; {
+  undoSteps[undoSteps.length - 1].forEach((were, index) =&gt; {
     const list = changeable[index];
-    if (was) list.splice(0, list.length, ...was.map((thing, at) =&gt; Object.assign(list[at] ?? {}, thing)));
+    if (were) list.splice(0, list.length, ...were.map(([thing, was]) =&gt; Object.assign(thing, was)));
   });
   undoSteps = undoSteps.slice(0, -1);
 }

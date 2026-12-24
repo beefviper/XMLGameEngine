@@ -17,14 +17,16 @@
   <xsl:template match="game/styles | styles/style | style/@name | style/size | style/color | style/font | text/font" mode="knows" />
   <xsl:template match="sprite/text | text/@style | text/size | text/color | text/content | text/number" mode="knows" />
   <xsl:template match="sprite/text[not(@style) and not(size)]" mode="knows" priority="2">with no size and no style</xsl:template>
-  <xsl:template match="text/number[*]" mode="knows" priority="2">worked out in the text</xsl:template>
-  <xsl:template match="*[self::object or self::group][collisions]/sprite/text | *[self::object or self::group][collisions]/member/sprite/text" mode="knows" priority="3">that something can touch</xsl:template>
+  <xsl:template match="text/number[*[not(self::self)]]" mode="knows" priority="2">worked out in the text</xsl:template>
+  <xsl:template match="*[self::object or self::group][collisions]/sprite/text | *[self::object or self::group][collisions]/member/sprite/text" mode="knows" priority="3"><xsl:if test="not(ancestor::group[1]/@copies or ancestor::map/cells)">that something can touch</xsl:if></xsl:template>
+  <!-- one made while the game runs is measured as it is made -->
+  <xsl:variable name="measured" select="$kinds[@copies][collisions or words][sprite/text]" />
   <xsl:template match="rectangle/color | window/background" mode="knows" />
 
   <xsl:variable name="texts" select="//objects//sprite/text" />
 
   <!-- Whether the page has more than plain white rectangles to draw. -->
-  <xsl:variable name="colored" select="//rectangle/color | //circle | //objects//bitmap | //objects//animation | $tethers | /game/window/background | $texts" />
+  <xsl:variable name="colored" select="//rectangle/color | //circle | //objects//bitmap | //objects//animation | $tethers | /game/window/background | $texts | $images | $cuts" />
 
   <!-- 'white', or the name of the page's own colour where a browser means
        another by it. -->
@@ -120,13 +122,14 @@
   <xsl:template match="text" mode="words">
     <xsl:variable name="mark">
       <xsl:choose>
-        <xsl:when test="choose and count(content | number | choose) = 1" />
-        <xsl:when test="number or choose">`</xsl:when>
+        <xsl:when test="choose and count(content | number | choose | word) = 1" />
+        <xsl:when test="word and count(content | number | choose | word) = 1" />
+        <xsl:when test="number or choose or word">`</xsl:when>
         <xsl:otherwise>'</xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
     <xsl:value-of select="$mark" />
-    <xsl:for-each select="content | number | choose">
+    <xsl:for-each select="content | number | choose | word">
       <xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if>
       <xsl:choose>
         <xsl:when test="self::choose">
@@ -134,6 +137,7 @@
           <xsl:for-each select="word"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:text>'</xsl:text><xsl:call-template name="quoted"><xsl:with-param name="text" select="normalize-space(.)" /><xsl:with-param name="marks" select="concat('\', &quot;'&quot;)" /></xsl:call-template><xsl:text>'</xsl:text></xsl:for-each>
           <xsl:text>], </xsl:text><xsl:apply-templates select="by" mode="value" /><xsl:text>)</xsl:text><xsl:if test="$mark != ''">}</xsl:if>
         </xsl:when>
+        <xsl:when test="self::word"><xsl:if test="$mark != ''">${</xsl:if><xsl:apply-templates select="ancestor::*[self::object or self::group][1]" mode="one" />.word<xsl:if test="$mark != ''">}</xsl:if></xsl:when>
         <xsl:when test="self::number"><xsl:text>${</xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>}</xsl:text></xsl:when>
         <xsl:otherwise>
           <xsl:variable name="first" select="substring(normalize-space(.), 1, 1)" />
@@ -172,10 +176,15 @@
     </xsl:if>
   </xsl:template>
 
+  <!-- What stands beside words, by how wide or high those are, goes with them. -->
+  <xsl:variable name="beside-words" select="$objects[count((self::object | parent::group) | $moving) != count($moving)][position//*[not(*)][substring-before(normalize-space(.), '.width') = //object[sprite/text]/@name or substring-before(normalize-space(.), '.height') = //object[sprite/text]/@name]]
+      [not(position//*[not(*)][normalize-space(.) = concat(ancestor::object/@name, '.width') or normalize-space(.) = concat(ancestor::object/@name, '.height')])]" />
+
   <!-- Those placed by the size of their words. -->
   <xsl:variable name="placed-by-size" select="($objects[sprite/text or parent::group/sprite/text])[
       (position | parent::group/position)//*[self::centered or self::right or self::bottom][parent::x or parent::y][not(ancestor::window)]
-      or (position | parent::group/position)//*[not(*)][normalize-space(.) = concat(../ancestor::object/@name, '.width') or normalize-space(.) = concat(../ancestor::object/@name, '.height')]]" />
+      or (position | parent::group/position)//*[not(*)][normalize-space(.) = concat(../ancestor::object/@name, '.width') or normalize-space(.) = concat(../ancestor::object/@name, '.height')]]
+      | $objects[self::object][sprite/text][concat(@name, '.width') = $beside-words/position//*[not(*)]/text() or concat(@name, '.height') = $beside-words/position//*[not(*)]/text()]" />
 
   <xsl:template match="object | member" mode="place-function">
     <xsl:param name="indent" />
@@ -184,7 +193,11 @@
     <xsl:apply-templates select="." mode="where"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
     <xsl:value-of select="concat(';&#10;', $indent, '  ', $it, '.y = ')" />
     <xsl:apply-templates select="." mode="where"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
-    <xsl:value-of select="concat(';&#10;', $indent, '},&#10;')" />
+    <xsl:text>;&#10;</xsl:text>
+    <xsl:for-each select="$beside-words[position//*[not(*)][normalize-space(.) = concat(current()/@name, '.width') or normalize-space(.) = concat(current()/@name, '.height')]]">
+      <xsl:value-of select="concat($indent, '  ')" /><xsl:apply-templates select="." mode="start-name" /><xsl:text>();&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:value-of select="concat($indent, '},&#10;')" />
   </xsl:template>
 
   <xsl:template name="writing">
@@ -202,10 +215,14 @@ function oneOf(words, number) {
       <xsl:if test="$placed-by-size">; a
 // thing placed by its size is placed again when that changes</xsl:if>
       <xsl:text>.
-function write(thing, words, style) {
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$measured">function measure(thing, words = thing.words(), style = thing.style) {</xsl:when>
+        <xsl:otherwise>function write(thing, words, style) {</xsl:otherwise>
+      </xsl:choose><xsl:text>
   pen.font = `${style.size}px </xsl:text><xsl:choose><xsl:when test="count($fonts) &gt; 1">${style.font}</xsl:when><xsl:otherwise>Letters</xsl:otherwise></xsl:choose><xsl:text>`;
-  pen.fillStyle = style.color;
-  const ink = pen.measureText(words);
+</xsl:text><xsl:if test="not($measured)"><xsl:text>  pen.fillStyle = style.color;
+</xsl:text></xsl:if><xsl:text>  const ink = pen.measureText(words);
   const width = ink.actualBoundingBoxLeft + ink.actualBoundingBoxRight;
   const height = ink.actualBoundingBoxAscent + ink.actualBoundingBoxDescent;
   if (width !== thing.width || height !== thing.height) {
@@ -214,7 +231,13 @@ function write(thing, words, style) {
 </xsl:text>
       <xsl:if test="$placed-by-size"><xsl:text>    thing.place?.();&#10;</xsl:text></xsl:if>
       <xsl:text>  }
-  pen.fillText(words, thing.x + ink.actualBoundingBoxLeft, thing.y + ink.actualBoundingBoxAscent);
+</xsl:text><xsl:if test="$measured"><xsl:text>  return ink;
+}
+
+function write(thing, words, style) {
+  const ink = measure(thing, words, style);
+  pen.fillStyle = style.color;
+</xsl:text></xsl:if><xsl:text>  pen.fillText(words, thing.x + ink.actualBoundingBoxLeft, thing.y + ink.actualBoundingBoxAscent);
 }
 </xsl:text>
     </xsl:if>

@@ -11,7 +11,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="driving" select="//actions/action[thrust or turn[node()] or play/@sound = $sounds[loop]/@name][@name = $inputs/trigger/@action]" />
+  <xsl:variable name="driving" select="//actions/action[thrust or swing or climb or turn[node()] or play/@sound = $sounds[loop]/@name][@name = $inputs/trigger/@action]" />
   <xsl:variable name="driven" select="$inputs/trigger[@action = $driving/@name]" />
   <xsl:variable name="thrusting" select="$movable[ancestor-or-self::*[self::object or self::group]/actions/action/thrust]" />
   <xsl:variable name="accelerating" select="$movable[acceleration or ancestor-or-self::*[pull]]" />
@@ -26,7 +26,10 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="turn/@direction | thrust/@direction" mode="knows" />
-  <xsl:template match="input[@on or @axis]/trigger[@action = //action[thrust or turn]/@name]" mode="knows" priority="4">of what goes on while a key is held</xsl:template>
+  <xsl:template match="input[@on or @axis]/trigger[@action = //action[thrust or turn or swing or climb]/@name]" mode="knows" priority="4">of what goes on while a key is held</xsl:template>
+  <xsl:template match="thrust/@burn" mode="knows"><xsl:if test="not(. = ../../../../variables/variable/@name)">of a number it does not have</xsl:if></xsl:template>
+  <!-- pushed always, but not once it has stopped (verbs/stop.xsl) -->
+  <xsl:variable name="halted" select="$objects[acceleration][actions/action/thrust][.//stop]" />
   <xsl:template match="object/acceleration | group/acceleration | acceleration/x | acceleration/y" mode="knows" />
   <xsl:template match="acceleration[.//random]" mode="knows" priority="2">drawn at random</xsl:template>
 
@@ -37,6 +40,7 @@
       <xsl:value-of select="concat($indent, 'accelerationX: ')" /><xsl:apply-templates select="." mode="push"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
       <xsl:text>, accelerationY: </xsl:text><xsl:apply-templates select="." mode="push"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
       <xsl:text>,&#10;</xsl:text>
+      <xsl:if test="count(. | $halted) = count($halted)"><xsl:value-of select="concat($indent, 'stopped: false,&#10;')" /></xsl:if>
     </xsl:if>
   </xsl:template>
   <xsl:template match="object | group" mode="push">
@@ -52,7 +56,9 @@
       <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
       <xsl:text>&#10;// Each frame: what its keys that are down do to it.&#10;function </xsl:text>
       <xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'drive'" /></xsl:apply-templates>
-      <xsl:value-of select="concat('(', $one, ', down', substring(', seconds', 1, 9 * boolean($its/turn)), ') {&#10;')" />
+      <xsl:value-of select="concat('(', $one, ', down', substring(', seconds', 1, 9 * boolean($its/turn or $its/thrust/@burn or $its/swing or $its/climb)), ') {&#10;')" />
+      <xsl:apply-templates select="$its/swing" mode="drive"><xsl:with-param name="it" select="$one" /></xsl:apply-templates>
+      <xsl:call-template name="climb-drive"><xsl:with-param name="its" select="$its" /><xsl:with-param name="one" select="$one" /></xsl:call-template>
       <!-- it turns first, and goes the way it then faces -->
       <xsl:for-each select="$its/turn">
         <xsl:text>  if (down.</xsl:text><xsl:call-template name="drive-key" /><xsl:value-of select="concat(') turn(', $one, ', ', substring('-', 1, 1 * (@direction = 'counterclockwise')))" />
@@ -60,11 +66,14 @@
       </xsl:for-each>
       <xsl:if test="$its/thrust">
         <xsl:variable name="pushed" select="($movable[ancestor-or-self::*[generate-id() = generate-id(current())]])[1]" />
-        <xsl:value-of select="concat('  ', $one, '.accelerationX = ')" /><xsl:apply-templates select="$pushed" mode="push"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
-        <xsl:value-of select="concat(';&#10;  ', $one, '.accelerationY = ')" /><xsl:apply-templates select="$pushed" mode="push"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates><xsl:text>;&#10;</xsl:text>
+        <xsl:variable name="unless"><xsl:if test="count($pushed | $halted) = count($halted)"><xsl:value-of select="concat($one, '.stopped ? 0 : ')" /></xsl:if></xsl:variable>
+        <xsl:value-of select="concat('  ', $one, '.accelerationX = ', substring($unless, 1, 99 * not(number($pushed/acceleration/x) = 0)))" /><xsl:apply-templates select="$pushed" mode="push"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
+        <xsl:value-of select="concat(';&#10;  ', $one, '.accelerationY = ', substring($unless, 1, 99 * not(number($pushed/acceleration/y) = 0)))" /><xsl:apply-templates select="$pushed" mode="push"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates><xsl:text>;&#10;</xsl:text>
       </xsl:if>
       <xsl:for-each select="$its/thrust">
-        <xsl:text>  if (down.</xsl:text><xsl:call-template name="drive-key" /><xsl:value-of select="concat(') thrust(', $one, ', ')" />
+        <xsl:text>  if (down.</xsl:text><xsl:call-template name="drive-key" />
+        <xsl:if test="@burn"><xsl:value-of select="concat(' &amp;&amp; burn(', $one, &quot;, '&quot;)" /><xsl:call-template name="camel"><xsl:with-param name="name" select="@burn" /></xsl:call-template><xsl:text>', seconds)</xsl:text></xsl:if>
+        <xsl:value-of select="concat(') thrust(', $one, ', ')" />
         <xsl:apply-templates select="." mode="value" />
         <xsl:if test="@direction"><xsl:value-of select="concat(', ', 90 * (@direction = 'right') + 180 * (@direction = 'down') + 270 * (@direction = 'left'))" /></xsl:if>
         <xsl:text>);&#10;</xsl:text>
@@ -105,7 +114,7 @@
           <xsl:call-template name="key-list"><xsl:with-param name="triggers" select="$triggers[@object = current()/@object][@action = current()/@action]" /></xsl:call-template>
           <xsl:text>),&#10;</xsl:text>
         </xsl:for-each>
-        <xsl:text>  }</xsl:text><xsl:if test="$whose/actions/action[count(. | $driving) = count($driving)]/turn">, seconds</xsl:if><xsl:text>);&#10;</xsl:text>
+        <xsl:text>  }</xsl:text><xsl:if test="$whose/actions/action[count(. | $driving) = count($driving)][turn or swing or climb or thrust/@burn]">, seconds</xsl:if><xsl:text>);&#10;</xsl:text>
       </xsl:for-each>
       <xsl:text>}&#10;</xsl:text>
     </xsl:if>
@@ -113,7 +122,7 @@
 
   <xsl:template name="driving">
     <xsl:if test="$driven"><xsl:call-template name="drives" /></xsl:if>
-    <xsl:if test="$driven or $facing-ahead">
+    <xsl:if test="$driven">
       <xsl:text>
 function anyDown(...some) {
   return some.some(key => held.has(key));
@@ -135,6 +144,14 @@ function turn(thing, degrees) {
   </xsl:template>
 
   <xsl:template match="thrust" mode="function-of">
+    <xsl:if test="//thrust/@burn"><xsl:text>
+// Takes 60 a second of what a thing burns, or says that it has none left.
+function burn(thing, fuel, seconds) {
+  if (thing[fuel] &lt;= 0) return false;
+  thing[fuel] = Math.max(0, thing[fuel] - 60 * seconds);
+  return true;
+}
+</xsl:text></xsl:if>
     <xsl:text>
 // Pushes a thing the way it is turned</xsl:text><xsl:if test="//thrust/@direction">, or another way</xsl:if><xsl:text>: what it gains in speed each second.
 function thrust(thing, push</xsl:text><xsl:if test="//thrust/@direction">, heading = thing.heading</xsl:if><xsl:text>) {

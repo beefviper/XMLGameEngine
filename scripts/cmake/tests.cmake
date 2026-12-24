@@ -383,30 +383,45 @@ set(windows_cpp_games
 
 set(web_js_games
 	games/descriptions/baseline
+	games/descriptions/belfry
 	games/descriptions/brickbat
 	games/descriptions/burrow
 	games/descriptions/cometrun
 	games/descriptions/coralkeep
 	games/descriptions/crates
+	games/descriptions/cubehop
 	games/descriptions/cueball
+	games/descriptions/darkmanor
 	games/descriptions/dockside
+	games/descriptions/doubles
 	games/descriptions/embers
 	games/descriptions/flaklanes
+	games/descriptions/hailword
 	games/descriptions/hedgehop
 	games/descriptions/hivebreaker
 	games/descriptions/homefold
 	games/descriptions/junkstorm
 	games/descriptions/lilyrun
+	games/descriptions/minefield
 	games/descriptions/nightwings
+	games/descriptions/pinball
 	games/descriptions/puttpark
+	games/descriptions/robothalls
 	games/descriptions/rockfall
 	games/descriptions/sapper
 	games/descriptions/shortorder
 	games/descriptions/skyshield
 	games/descriptions/snake
+	games/descriptions/snowhouse
+	games/descriptions/sparring
+	games/descriptions/speedway
 	games/descriptions/subhunt
 	games/descriptions/sunwell
 	games/descriptions/tankduel
+	games/descriptions/threekeys
+	games/descriptions/touchdown
+	games/descriptions/tumblers
+	games/descriptions/vinerun
 	games/descriptions/volley
 	games/descriptions/volley_min
 	games/descriptions/wicket

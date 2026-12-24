@@ -153,6 +153,18 @@
     <expect object="piece1"><shown /></expect>
   </test>
 
+  <test name="floorabove" from="playing">
+    <says>a light on one floor finds nothing on the floors above it</says>
+    <die object="rat" />
+    <set variable="player.x">491</set> <set variable="player.y">255</set>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <set variable="player.x">91</set> <set variable="player.y">135</set>
+    <enter scene="floor2" />
+    <wait>0.02</wait>
+    <expect object="piece1"><hidden /></expect>
+  </test>
+
   <test name="found" from="finds">
     <says>and then it is seen from anywhere</says>
     <set variable="player.x">91</set> <set variable="player.y">135</set>

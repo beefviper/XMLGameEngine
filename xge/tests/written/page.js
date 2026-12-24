@@ -21,6 +21,7 @@ const pen = {
   fill() {},
   drawImage() {},
   save() {},
+  scale() {},
   translate() {},
   moveTo() {},
   lineTo() {},
@@ -128,6 +129,10 @@ function open(file, localStorage = browserStorage()) {
     },
     // the mouse over a place of the picture, in its own pixels
     point: (x, y) => tell('mousemove', { offsetX: x / 2, offsetY: y / 2 }),
+    click(button) {
+      tell('mousedown', { button });
+      tell('mouseup', { button });
+    },
     blur: () => tell('blur'),
     leave: () => tell('pagehide'),
     draw: () => page.draw(),

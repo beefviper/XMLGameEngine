@@ -21,7 +21,7 @@
 
   <xsl:template match="fire" mode="function-of">
     <xsl:variable name="turned" select="$kinds[.//fire][heading]" />
-    <xsl:variable name="shooters" select="$kinds[.//fire][not(heading)][count(. | $facing-ahead) != count($facing-ahead)]" />
+    <xsl:variable name="shooters" select="$kinds[.//fire][not(heading)]" />
     <xsl:variable name="aimed" select="$kinds[.//fire][.//aim] | $facing-ahead" />
     <xsl:variable name="says"><xsl:if test="//fire[following-sibling::*]"> false</xsl:if></xsl:variable>
     <xsl:text>
@@ -33,6 +33,9 @@
     <xsl:if test="$shooters"> from the middle of </xsl:if>
     <xsl:choose>
       <xsl:when test="not($shooters)" />
+      <xsl:when test="$aimed and $shooters[facing] and $shooters[not(facing)]">the side the
+// thing faces, that way; from one that faces no way, from its top, as the shot goes
+// by itself</xsl:when>
       <xsl:when test="$shooters[facing] and $shooters[not(facing)]">the side the thing faces, that way at its own
 // speed; from one that faces no way, from its top, as the shot goes by itself</xsl:when>
       <xsl:when test="$shooters[facing] and $aimed">the side the
@@ -42,7 +45,7 @@
       <xsl:otherwise>the top of the thing</xsl:otherwise>
     </xsl:choose>
     <xsl:text>.</xsl:text>
-    <xsl:choose><xsl:when test="$aimed or $turned and not($shooters) or ($shooters[facing] and $shooters[not(facing)])"><xsl:text>&#10;// </xsl:text></xsl:when><xsl:otherwise><xsl:text> </xsl:text></xsl:otherwise></xsl:choose>
+    <xsl:choose><xsl:when test="$aimed and $shooters[facing] and $shooters[not(facing)]"><xsl:text> </xsl:text></xsl:when><xsl:when test="$aimed or $turned and not($shooters) or ($shooters[facing] and $shooters[not(facing)])"><xsl:text>&#10;// </xsl:text></xsl:when><xsl:otherwise><xsl:text> </xsl:text></xsl:otherwise></xsl:choose>
     <xsl:text>None may be left to send.
 function fire(shot, thing) {
   if (!shot) return</xsl:text><xsl:value-of select="$says" /><xsl:text>;

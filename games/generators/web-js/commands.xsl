@@ -14,11 +14,13 @@
     <xsl:param name="things" />
     <xsl:param name="it" />
     <xsl:param name="indent" select="'  '" />
-    <xsl:variable name="asked" select="$things[self::hop or self::shove or self::fire or self::spawn[@object = $copied/@name]][not(parent::timer) or ancestor::objects][1]" />
+    <xsl:variable name="asked" select="$things[self::send or self::type or self::hop or self::jump or self::shove or self::fire or self::aim[lined] or self::slide or self::merge or self::spawn[@object = $copied/@name] or self::spawn[free][ancestor::action]][not(parent::timer) or ancestor::objects][1]" />
     <xsl:variable name="after" select="$things[preceding-sibling::*[generate-id() = generate-id($asked)]]" />
     <xsl:for-each select="$things[not($after) or following-sibling::*[generate-id() = generate-id($asked)]]">
       <xsl:choose>
         <xsl:when test="self::condition"><xsl:apply-templates select="." mode="if"><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:when>
+        <!-- entering a scene starts it (verbs/enter.xsl) -->
+        <xsl:when test="self::reset[@way = following-sibling::*[1]/self::enter/@way or @scene = following-sibling::*[1]/self::enter/@scene]" />
         <!-- for each of the others, all that is set of them -->
         <xsl:when test="@who = 'others' and preceding-sibling::*[1]/@who = 'others'" />
         <xsl:when test="@who = 'others'">
@@ -56,7 +58,22 @@
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="hop | shove | fire" mode="do">
+  <!-- What tells whether it was refused: at the first that is, it ends. -->
+  <xsl:template match="action" mode="telling">
+    <xsl:param name="things" />
+    <xsl:param name="it" />
+    <xsl:for-each select="$things">
+      <xsl:choose>
+        <xsl:when test="self::send or self::type or self::hop or self::jump or self::shove or self::fire or self::aim[lined] or self::spawn[@object = $copied/@name]">
+          <xsl:text>  if (!</xsl:text><xsl:apply-templates select="." mode="asked"><xsl:with-param name="it" select="$it" /></xsl:apply-templates><xsl:text>) return false;&#10;</xsl:text>
+        </xsl:when>
+        <xsl:otherwise><xsl:call-template name="commands"><xsl:with-param name="things" select="." /><xsl:with-param name="it" select="$it" /></xsl:call-template></xsl:otherwise>
+      </xsl:choose>
+    </xsl:for-each>
+    <xsl:text>  return true;&#10;</xsl:text>
+  </xsl:template>
+
+  <xsl:template match="send | type | hop | jump | shove | fire | aim[lined]" mode="do" priority="1">
     <xsl:param name="it" />
     <xsl:apply-templates select="." mode="asked"><xsl:with-param name="it" select="$it" /></xsl:apply-templates><xsl:text>;</xsl:text>
   </xsl:template>

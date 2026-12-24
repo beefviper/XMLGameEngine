@@ -25,7 +25,8 @@
   <xsl:template match="/">
     <xsl:choose>
       <xsl:when test="not(/game/@named)">
-        <xsl:variable name="named"><xsl:apply-templates select="node()" mode="named" /></xsl:variable>
+        <xsl:variable name="stated"><xsl:apply-templates select="node()" mode="states" /></xsl:variable>
+        <xsl:variable name="named"><xsl:apply-templates select="exsl:node-set($stated)/node()" mode="named" /></xsl:variable>
         <xsl:apply-templates select="exsl:node-set($named)" />
       </xsl:when>
       <xsl:otherwise>
@@ -39,7 +40,7 @@
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="named" /></xsl:copy>
   </xsl:template>
   <xsl:template match="/game" mode="named"><game named="yes"><xsl:apply-templates select="@* | node()" mode="named" /></game></xsl:template>
-  <xsl:template match="states/state[not(@from or @name = ../state/@from)]//objects//*[self::object or self::group or self::map or self::member]/@name[. = ancestor::state/preceding-sibling::state//objects//*[self::object or self::group or self::map or self::member]/@name]" mode="named" priority="2">
+  <xsl:template match="states/state//objects//*[self::object or self::group or self::map or self::member]/@name[. = ancestor::state/preceding-sibling::state//objects//*[self::object or self::group or self::map or self::member]/@name]" mode="named" priority="2">
     <xsl:attribute name="name"><xsl:value-of select="concat(ancestor::state/@name, '-', .)" /></xsl:attribute>
     <xsl:if test="not(../@from) and /game/objects/*[@name = current()]"><xsl:attribute name="from"><xsl:value-of select="." /></xsl:attribute></xsl:if>
   </xsl:template>
@@ -51,7 +52,7 @@
     <xsl:variable name="state" select="$other | ancestor::state[not($other)]" />
     <xsl:variable name="rest"><xsl:choose><xsl:when test="$other"><xsl:value-of select="substring-after($said, '.')" /></xsl:when><xsl:otherwise><xsl:value-of select="$said" /></xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:variable name="its" select="substring-before(concat($rest, '.'), '.')" />
-    <xsl:variable name="again" select="$state[not(@from or @name = ../state/@from)]//objects//*[self::object or self::group or self::map or self::member][@name = $its] and $state/preceding-sibling::state//objects//*[self::object or self::group or self::map or self::member]/@name = $its" />
+    <xsl:variable name="again" select="$state//objects//*[self::object or self::group or self::map or self::member][@name = $its] and $state/preceding-sibling::state//objects//*[self::object or self::group or self::map or self::member]/@name = $its" />
     <xsl:variable name="now"><xsl:choose><xsl:when test="$again"><xsl:value-of select="concat($state/@name, '-', $rest)" /></xsl:when><xsl:otherwise><xsl:value-of select="." /></xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:choose>
       <xsl:when test="self::text()"><xsl:value-of select="$now" /></xsl:when>

@@ -14,6 +14,11 @@
   <xsl:variable name="dragged" select="$movable[drag]" />
   <xsl:variable name="speeding" select="$dragged | $thrusting | $accelerating" />
 
+  <xsl:template name="lying">
+    <xsl:if test="$rubbed"><xsl:text>    if (thing.settled) thing.settled.ago += seconds;
+    if (isLying(thing)) continue;
+</xsl:text></xsl:if>
+  </xsl:template>
   <xsl:template name="dragging">
     <xsl:if test="$speeding">
       <xsl:text>
@@ -40,18 +45,31 @@ function changeSpeeds(seconds) {</xsl:otherwise>
 </xsl:text>
       <xsl:variable name="all-drag" select="not($speeding[not(drag)])" />
       <xsl:choose>
-        <xsl:when test="not($thrusting | $accelerating)"><xsl:text>    if (thing.drag === undefined) continue;
+        <xsl:when test="not($thrusting | $accelerating)"><xsl:choose>
+          <xsl:when test="$gripping and $grounds"><xsl:text>    const { drag } = thing.under ?? thing;
+    if (drag === undefined) continue;
+    const kept = 0.5 ** (seconds / drag);
+</xsl:text></xsl:when>
+          <xsl:otherwise><xsl:text>    if (thing.drag === undefined) continue;
     const kept = 0.5 ** (seconds / thing.drag);
-    thing.velocityX *= kept;
+</xsl:text></xsl:otherwise>
+        </xsl:choose><xsl:text>    thing.velocityX *= kept;
     thing.velocityY *= kept;
 </xsl:text></xsl:when>
-        <xsl:when test="not($dragged)"><xsl:text>    if (thing.accelerationX === undefined) continue;
-    thing.velocityX += thing.accelerationX * seconds;
+        <xsl:when test="not($dragged)"><xsl:text>    if (thing.accelerationX === undefined</xsl:text><xsl:if test="$footed"> || thing.grounded</xsl:if><xsl:if test="//climb"> || thing.climbing</xsl:if><xsl:text>) continue;
+</xsl:text><xsl:call-template name="lying" /><xsl:text>    thing.velocityX += thing.accelerationX * seconds;
     thing.velocityY += thing.accelerationY * seconds;
 </xsl:text></xsl:when>
         <xsl:otherwise>
-          <xsl:text>    const { drag, accelerationX = 0, accelerationY = 0 } = thing;
-</xsl:text>
+          <xsl:call-template name="lying" />
+          <xsl:if test="$footed"><xsl:text>    if (thing.grounded</xsl:text><xsl:if test="//climb"> || thing.climbing</xsl:if><xsl:text>) continue;&#10;</xsl:text></xsl:if>
+          <xsl:choose>
+            <xsl:when test="$gripping and $grounds"><xsl:text>    const { accelerationX = 0, accelerationY = 0 } = thing;
+    const { drag } = thing.under ?? thing;
+</xsl:text></xsl:when>
+            <xsl:otherwise><xsl:text>    const { drag, accelerationX = 0, accelerationY = 0 } = thing;
+</xsl:text></xsl:otherwise>
+          </xsl:choose>
           <xsl:choose>
             <xsl:when test="$all-drag"><xsl:text>    if (drag === undefined) continue;&#10;</xsl:text></xsl:when>
             <xsl:otherwise><xsl:text>    if (drag === undefined) {

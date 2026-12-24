@@ -5,26 +5,36 @@
 <!-- date: Dec 23, 2026 -->
 
 <!-- <aim>: what a thing fires from now on goes straight at where the nearest of some
-     things is. One with a heading is turned that way. -->
+     things is. One with a heading is turned that way. <lined>: along one of the eight
+     ways only, and refused when the other is off them all. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="action/aim | timer/aim | collision/aim | then/aim | aim/@object" mode="knows">
+  <xsl:template match="action/aim | timer/aim | collision/aim | then/aim | condition/aim | aim/@object" mode="knows">
     <xsl:if test="not(ancestor::*[self::object or self::group])">by nothing that is there</xsl:if>
   </xsl:template>
   <xsl:template match="aim[ancestor::*[self::object or self::group][1][facing and .//fire]]" mode="knows" priority="3">by a thing that fires the way it faces</xsl:template>
 
+  <xsl:template match="aim/lined" mode="knows"><xsl:if test="$aimers/heading">by a thing with a heading</xsl:if></xsl:template>
+
   <xsl:variable name="aimers" select="$kinds[.//aim]" />
   <!-- Those whose heading something changes. -->
-  <xsl:variable name="turned" select="$kinds[heading][ancestor-or-self::*[seek] or .//aim or .//chase or maze or ancestor-or-self::*[self::object or self::group]/actions/action/turn] | $kinds[heading][ancestor-or-self::*[self::object or self::group]//set[@who = 'self']/@variable = 'heading' or concat(descendant-or-self::*/@name, '.heading') = //set/@variable]" />
+  <xsl:variable name="turned" select="$kinds[heading][ancestor-or-self::*[seek] or .//aim or .//chase or .//follow[@path] or maze or ancestor-or-self::*[self::object or self::group]/actions/action/turn] | $kinds[heading][ancestor-or-self::*[self::object or self::group]//set[@who = 'self']/@variable = 'heading' or concat(descendant-or-self::*/@name, '.heading') = //set/@variable]" />
 
   <xsl:template match="aim" mode="do">
     <xsl:param name="it" />
     <xsl:value-of select="concat('aim(', $it, ', ')" /><xsl:apply-templates select="." mode="target"><xsl:with-param name="it" select="$it" /></xsl:apply-templates><xsl:text>);</xsl:text>
   </xsl:template>
 
+  <!-- aimLined(robot, player, 8) -->
+  <xsl:template match="aim[lined]" mode="asked">
+    <xsl:param name="it" />
+    <xsl:value-of select="concat('aimLined(', $it, ', ')" /><xsl:apply-templates select="." mode="target"><xsl:with-param name="it" select="$it" /></xsl:apply-templates>
+    <xsl:text>, </xsl:text><xsl:apply-templates select="lined" mode="value" /><xsl:text>)</xsl:text>
+  </xsl:template>
+
   <!-- sight, or nearest(meteor, hamlets) -->
-  <xsl:template match="aim | chase | hunt | pull | seek" mode="target">
+  <xsl:template match="aim | chase | hunt | pull | seek | sees" mode="target">
     <xsl:param name="it" />
     <xsl:variable name="named" select="$kinds[ancestor-or-self::*[self::object or self::group]/@name = current()/@object] | $objects[self::member][@name = current()/@object]" />
     <xsl:choose>
@@ -38,7 +48,7 @@
   </xsl:template>
 
   <xsl:template match="aim" mode="function-of">
-    <xsl:text>
+<xsl:if test="//aim[not(lined)]">    <xsl:text>
 // Aims a thing at another: what it fires goes that way</xsl:text><xsl:if test="$aimers/heading">, and it is turned that way</xsl:if><xsl:text>.
 function aim(thing, other) {
   if (!other) return;
@@ -48,7 +58,23 @@ function aim(thing, other) {
 </xsl:text>
     <xsl:if test="$aimers/heading"><xsl:value-of select="concat('  ', substring(&quot;if ('heading' in thing) &quot;, 1, 99 * boolean($aimers[not(heading)])), 'thing.heading = headingOf(x, y);&#10;')" /></xsl:if>
     <xsl:text>}
-</xsl:text>
+</xsl:text></xsl:if>
+    <xsl:if test="//aim[lined]"><xsl:text>
+// Aims a thing at another that is straight across from it, straight up or down or on
+// a diagonal, or no more than so many pixels off: whether it is.
+function aimLined(thing, other, off) {
+  if (!other) return false;
+  const across = other.x + other.width / 2 - thing.x - thing.width / 2;
+  const down = other.y + other.height / 2 - thing.y - thing.height / 2;
+  const [far, high] = [Math.abs(across), Math.abs(down)];
+  if (far === 0 &amp;&amp; high === 0) return false;
+  if (high &lt;= off &amp;&amp; far &gt;= high) thing.aim = { x: Math.sign(across), y: 0 };
+  else if (far &lt;= off) thing.aim = { x: 0, y: Math.sign(down) };
+  else if (Math.abs(far - high) &lt;= off) thing.aim = { x: Math.sign(across) * Math.SQRT1_2, y: Math.sign(down) * Math.SQRT1_2 };
+  else return false;
+  return true;
+}
+</xsl:text></xsl:if>
     <xsl:call-template name="aiming" />
   </xsl:template>
 
@@ -77,14 +103,15 @@ function nearest(thing, things) {
   return best;
 }
 </xsl:text>
-    <xsl:if test="$turned">
+    <xsl:if test="$turned"><xsl:call-template name="heading-of" /></xsl:if>
+  </xsl:template>
+  <xsl:template name="heading-of">
       <xsl:text>
 // The heading of something that goes that way, in degrees clockwise from up.
 function headingOf(x, y) {
   return (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
 }
 </xsl:text>
-    </xsl:if>
   </xsl:template>
 
   <!-- As a thing starts it is turned as it was, and aimed at nothing. -->
@@ -93,16 +120,20 @@ function headingOf(x, y) {
     <xsl:param name="indent" select="'  '" />
     <xsl:variable name="kind" select="self::object | self::group | self::member/parent::group" />
     <xsl:if test="count($kind | $turned) = count($turned)"><xsl:value-of select="concat($indent, $it, '.heading = ')" /><xsl:apply-templates select="$kind/heading" mode="value" /><xsl:text>;&#10;</xsl:text></xsl:if>
-    <xsl:if test="count($kind | $aimers) = count($aimers)"><xsl:value-of select="concat($indent, $it, '.aim = undefined;&#10;')" /></xsl:if>
-    <xsl:if test="count($kind | $facing-ahead) = count($facing-ahead)"><xsl:value-of select="concat($indent, $it, '.aim = ')" /><xsl:apply-templates select="$kind/facing" mode="as-aim" /><xsl:text>;&#10;</xsl:text></xsl:if>
+    <xsl:if test="count($kind | $aimers | $facing-ahead) = count($aimers | $facing-ahead)"><xsl:value-of select="concat($indent, $it, '.aim = undefined;&#10;')" /></xsl:if>
     <xsl:if test="count($kind | $leaping) = count($leaping)"><xsl:value-of select="concat($indent, $it, '.leap = undefined;&#10;')" /></xsl:if>
+    <xsl:if test="$kind/mirror"><xsl:value-of select="concat($indent, $it, &quot;.toward = 'right';&#10;&quot;)" /></xsl:if>
+    <xsl:if test="count($kind | $leaping) = count($leaping) and $arched"><xsl:value-of select="concat($indent, $it, '.lift = 0;&#10;')" /></xsl:if>
+    <xsl:apply-templates select="." mode="light-back"><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:if test="count($kind | $followers) = count($followers)"><xsl:value-of select="concat($indent, $it, '.onPath = undefined;&#10;')" /></xsl:if>
   </xsl:template>
-  <!-- Started whole, one that walks a map stands still too, facing as it did, and one
+  <!-- Started whole, one faces as it did, one that walks a map stands still too, and one
        in the air is as high up as at first. -->
   <xsl:template match="object | member | group" mode="walk-back">
     <xsl:param name="it" />
     <xsl:param name="indent" select="'  '" />
     <xsl:variable name="kind" select="self::object | self::group | self::member/parent::group" />
+    <xsl:if test="count($kind | $facing-ahead) = count($facing-ahead)"><xsl:value-of select="concat($indent, $it, &quot;.facing = '&quot;, normalize-space($kind/facing), &quot;';&#10;&quot;)" /></xsl:if>
     <xsl:for-each select="$kind/altitude">
       <xsl:value-of select="concat($indent, $it, '.altitude = ')" /><xsl:call-template name="aloft"><xsl:with-param name="part" select="start" /></xsl:call-template>
       <xsl:value-of select="concat(';&#10;', $indent, $it, '.rise = ')" /><xsl:call-template name="aloft"><xsl:with-param name="part" select="rise" /></xsl:call-template><xsl:text>;&#10;</xsl:text>

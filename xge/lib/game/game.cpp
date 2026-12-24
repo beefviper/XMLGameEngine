@@ -1779,6 +1779,7 @@ namespace xge
 				// A copy did not exist when the game started.
 				if (candidate.isCopy()) { despawn(candidate); continue; }
 				drawStartAgain(candidate);
+				textsResized = true;
 				resetObjectState(candidate, objectParts, expr.resources);
 				shareVariables(candidate);
 				stageChanged();
@@ -1847,6 +1848,7 @@ namespace xge
 			// Back in play is a new start: a <random> in it is drawn again,
 			// and its timers and animation start over.
 			drawStartAgain(object);
+			textsResized = true;
 			object.restartAnimation();
 			if (std::vector<Timer::Clock>* clocks = clocksOf(object))
 			{
@@ -2063,6 +2065,7 @@ namespace xge
 		{
 			if (object.kept) { continue; }
 			drawStartAgain(object);
+			textsResized = true;
 			resetObjectState(object, objectParts, expr.resources);
 			shareVariables(object);
 			stageChanged();
@@ -2249,6 +2252,7 @@ namespace xge
 			if (startOf(object).ownerScene != scene) { continue; }
 			if (object.isCopy()) { despawn(object); continue; }
 			drawStartAgain(object);
+			textsResized = true;
 			resetObjectState(object, objectParts, expr.resources);
 			shareVariables(object);
 			stageChanged();

@@ -10,6 +10,10 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="game/window | game/window/@name | game/window/width | game/window/height" mode="knows" />
+  <!-- the most frames a second: a browser shows as many as the screen does -->
+  <xsl:template match="window/framerate" mode="knows"><xsl:if test="number(.) &lt; 60">below 60</xsl:if></xsl:template>
+  <!-- so many pixels of the screen to one of the game -->
+  <xsl:template match="window/scale" mode="knows"><xsl:if test="string(number(.) * number(../width)) = 'NaN'">worked out</xsl:if></xsl:template>
   <xsl:template match="game/variables | game/variables/variable | variable/@name" mode="knows" />
 
   <xsl:template match="game" mode="page">
@@ -23,7 +27,7 @@
 &lt;title&gt;</xsl:text><xsl:value-of select="$title" /><xsl:text>&lt;/title&gt;
 &lt;style&gt;
   body { margin: 0; height: 100vh; display: flex; background: #222; }
-  canvas { margin: auto; max-width: 100%; max-height: 100%; background: black; }
+  canvas { margin: auto; max-width: 100%; max-height: 100%; background: black; </xsl:text><xsl:if test="window/scale"><xsl:value-of select="concat('width: ', window/scale * window/width, 'px; object-fit: contain; image-rendering: pixelated; ')" /></xsl:if><xsl:text>}
   canvas:fullscreen { width: 100%; height: 100%; object-fit: contain; }
 &lt;/style&gt;
 &lt;/head&gt;
@@ -47,7 +51,9 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="styles" />
     <xsl:call-template name="value-functions" />
     <xsl:call-template name="pictures" />
+    <xsl:call-template name="sheets" />
     <xsl:call-template name="objects" />
+    <xsl:call-template name="paths" />
     <xsl:call-template name="sounds" />
     <xsl:call-template name="verbs" />
     <xsl:call-template name="cells" />
@@ -59,6 +65,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="driving" />
     <xsl:call-template name="facing" />
     <xsl:call-template name="states" />
+    <xsl:call-template name="dealing" />
     <xsl:call-template name="timers" />
     <xsl:if test="$moving"><xsl:call-template name="moving" /></xsl:if>
     <xsl:call-template name="walking" />
@@ -66,10 +73,15 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="leaping" />
     <xsl:call-template name="gathering" />
     <xsl:call-template name="follow-all" />
+    <xsl:call-template name="lighting" />
     <xsl:call-template name="carrying" />
     <xsl:call-template name="pulling" />
     <xsl:call-template name="rising" />
+    <xsl:call-template name="along-paths" />
+    <xsl:call-template name="gripping" />
     <xsl:call-template name="dragging" />
+    <xsl:call-template name="settling" />
+    <xsl:call-template name="swinging" />
     <xsl:call-template name="demo" />
     <xsl:text>
 // One frame: </xsl:text>
@@ -91,9 +103,11 @@ function </xsl:text>
     <xsl:if test="$ticking"><xsl:text>  passTime(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$states/timers"><xsl:text>  countTimers(current(), seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$scenes/timers"><xsl:text>  if (current() === </xsl:text><xsl:apply-templates select="$states[scenes]" mode="called" /><xsl:value-of select="concat(') countTimers(', $scene-one, ', seconds);&#10;')" /></xsl:if>
+    <xsl:if test="$followers"><xsl:text>  goAlongPaths(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$goes"><xsl:text>  stepAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$walkers"><xsl:text>  walkAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$leaping"><xsl:text>  leapAll(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$gripping"><xsl:if test="$grounds"><xsl:text>  findGround();&#10;</xsl:text></xsl:if><xsl:text>  gripAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$driven">
       <xsl:if test="$hummed"><xsl:text>  humming.clear();&#10;</xsl:text></xsl:if>
       <xsl:choose>
@@ -120,12 +134,14 @@ function </xsl:text>
   // far whatever a frame's length
 </xsl:text></xsl:otherwise>
         </xsl:choose>
+        <xsl:call-template name="off-ground" />
         <xsl:value-of select="concat('  ', $speeds, '(seconds / 2);&#10;  moveAll(seconds);&#10;  ', $speeds, '(seconds / 2);&#10;')" />
       </xsl:when>
       <xsl:when test="$moving"><xsl:text>  moveAll(seconds);&#10;</xsl:text></xsl:when>
     </xsl:choose>
     <xsl:if test="$carriers"><xsl:text>  holdAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$live"><xsl:text>  followAll();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$dark"><xsl:text>  lightAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$states/conditions or $scenes/conditions"><xsl:text>  current().conditions?.();&#10;</xsl:text></xsl:if>
     <xsl:if test="//play and $sounds/pan/follow"><xsl:text>  panSounds();&#10;</xsl:text></xsl:if>
     <xsl:if test="$loops"><xsl:text>  loopSounds();&#10;</xsl:text></xsl:if>
@@ -149,6 +165,7 @@ const pen = canvas.getContext('2d');
     <xsl:call-template name="painting" />
     <xsl:call-template name="writing" />
     <xsl:call-template name="drawing" />
+    <xsl:call-template name="mirroring" />
     <xsl:call-template name="pointing" />
     <xsl:text>
 // The browser calls this for each picture it shows. A page left and come back
@@ -173,6 +190,7 @@ function play(now) {
     <xsl:text>
 &lt;/script&gt;</xsl:text>
     <xsl:call-template name="font" />
+    <xsl:call-template name="image-files" />
     <xsl:if test="not($texts)"><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:text>&lt;/body&gt;
 &lt;/html&gt;
@@ -181,6 +199,8 @@ function play(now) {
 
   <xsl:variable name="shapes" select="//objects//rectangle | //objects//circle" />
   <xsl:variable name="circles" select="//objects//circle" />
+  <!-- one that is round whatever it looks like -->
+  <xsl:variable name="round-looks" select="$circles[parent::sprite/../sprite[2]][not($mixed-round)]" />
   <!-- the groups of a map are lists that grow and shrink, so a state lists the lists -->
   <xsl:variable name="flat"><xsl:if test="$maps or $copied">.flat()</xsl:if></xsl:variable>
 
@@ -236,13 +256,26 @@ function drawThing(thing) {
     return;
   }
 </xsl:text></xsl:if>
-        <xsl:if test="$hides"><xsl:text>  if (!thing.visible</xsl:text><xsl:if test="$unseen"> || thing.unseen</xsl:if><xsl:text>) return;&#10;</xsl:text></xsl:if>
+        <xsl:if test="$arched"><xsl:text>  if (thing.lift) {
+    drawThing({ ...thing, y: thing.y - thing.lift, lift: 0 });
+    return;
+  }
+</xsl:text></xsl:if>
+        <xsl:if test="$mirrored"><xsl:text>  if (thing.mirror) {
+    drawMirrored(thing);
+    return;
+  }
+</xsl:text></xsl:if>
+        <xsl:if test="$hides"><xsl:text>  if (!thing.visible</xsl:text><xsl:if test="$unseen"> || thing.unseen</xsl:if><xsl:if test="$dark"> || thing.dark &amp;&amp; !thing.lit</xsl:if><xsl:text>) return;&#10;</xsl:text></xsl:if>
+        <xsl:if test="$dark and not($hides)"><xsl:text>  if (thing.dark &amp;&amp; !thing.lit) return;&#10;</xsl:text></xsl:if>
         <xsl:if test="$colored">
           <xsl:text>  const { </xsl:text>
           <xsl:variable name="fields">
             <xsl:if test="$shapes or $tethers">, color</xsl:if>
-            <xsl:if test="$circles">, round</xsl:if>
+            <xsl:if test="$circles and not($round-looks)">, round</xsl:if>
             <xsl:if test="$bitmaps and not($animations)">, picture</xsl:if>
+            <xsl:if test="$images">, image</xsl:if>
+            <xsl:if test="$cuts">, sheet, cell</xsl:if>
             <xsl:if test="$texts">, words, style</xsl:if>
             <xsl:if test="$tethers">, ends, thickness</xsl:if>
           </xsl:variable>
@@ -256,9 +289,9 @@ function drawThing(thing) {
           <xsl:if test="$animations"><xsl:text>  const picture = pictureOf(thing);&#10;</xsl:text></xsl:if>
         </xsl:if>
         <xsl:choose>
-          <xsl:when test="$texts and not($shapes or $bitmaps or $tethers)"><xsl:text>  write(thing, words(), style);&#10;</xsl:text></xsl:when>
+          <xsl:when test="$texts and not($shapes or $bitmaps or $images or $cuts or $tethers)"><xsl:text>  write(thing, words(), style);&#10;</xsl:text></xsl:when>
           <xsl:otherwise>
-            <xsl:if test="//objects//sprite[@name][not(*)]">
+            <xsl:if test="//objects//sprite[@name][not(*)] or $kinds[timers][not(sprite or member/sprite or ancestor::group/sprite)]">
               <xsl:text>  if (!(</xsl:text>
               <xsl:variable name="ways"><xsl:if test="$shapes"> || color</xsl:if><xsl:if test="$bitmaps"> || picture</xsl:if><xsl:if test="$texts"> || words</xsl:if></xsl:variable>
               <xsl:value-of select="substring($ways, 5)" /><xsl:text>)) return;&#10;</xsl:text>
@@ -270,6 +303,7 @@ function drawThing(thing) {
   }
 </xsl:text>
             </xsl:if>
+            <xsl:call-template name="drawing-images" />
             <xsl:if test="$tethers">
               <xsl:text>  if (ends) {
     drawLine(ends(), thickness, color);
@@ -289,7 +323,7 @@ function drawThing(thing) {
             </xsl:choose>
             <xsl:if test="$colored and $shapes"><xsl:text>  pen.fillStyle = color;&#10;</xsl:text></xsl:if>
             <xsl:if test="$circles">
-              <xsl:text>  if (round) {
+              <xsl:text>  if (</xsl:text><xsl:if test="$round-looks">thing.</xsl:if><xsl:text>round) {
     pen.beginPath();
     pen.arc(thing.x + thing.width / 2, thing.y + thing.height / 2, thing.width / 2, 0, 2 * Math.PI);
     pen.fill();
@@ -302,6 +336,7 @@ function drawThing(thing) {
         </xsl:choose>
         <xsl:text>}&#10;</xsl:text>
         <xsl:call-template name="lines" />
+        <xsl:call-template name="cell-drawing" />
         <xsl:if test="$kinds/heading and $squared">
           <xsl:text>
 // One with a heading is turned about its middle, clockwise.

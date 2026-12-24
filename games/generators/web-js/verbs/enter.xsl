@@ -11,15 +11,22 @@
 
   <!-- The scenes a verb can be run in: that whose condition it is in and those
        like it, or any. -->
+  <!-- A scene started again and then entered: entering starts it. -->
+  <xsl:template match="reset[@way = following-sibling::*[1]/self::enter/@way or @scene = following-sibling::*[1]/self::enter/@scene]" mode="knows" priority="6" />
+  <xsl:template match="enter[@way = preceding-sibling::*[1]/self::reset/@way or @scene = preceding-sibling::*[1]/self::reset/@scene]" mode="knows" priority="6">
+    <xsl:if test="@way and $scenes[not(ways/way/@name = current()/@way)]">by a way that a scene does not have</xsl:if>
+  </xsl:template>
   <xsl:template match="conditions//condition/enter | input/enter | collision/enter | action/enter | timer/enter" mode="knows">
     <xsl:variable name="own" select="ancestor::scene/@name" />
     <xsl:variable name="from" select="$scenes[not($own) or @name = $own or conditions/@like = $own]" />
     <xsl:choose>
+      <xsl:when test="$rooms and @way" />
       <xsl:when test="@way and $from[not(ways/way/@name = current()/@way)]">by a way that a scene does not have</xsl:when>
-      <xsl:when test="$from[not((. | following-sibling::scene)/@name = current()/@scene or (. | following-sibling::scene)/@name = ways/way[@name = current()/@way]/@scene)]">of a scene that may have been left before</xsl:when>
+      <xsl:when test="not($rooms) and $from[not((. | following-sibling::scene)/@name = current()/@scene or (. | following-sibling::scene)/@name = ways/way[@name = current()/@way]/@scene)]">of a scene that may have been left before</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="enter/@way | enter/@scene | reset/@way | reset/@scene" mode="knows" />
+  <xsl:template match="reset[@way or @scene][/game/states/state/scenes/@rooms]" mode="knows" priority="7">of a scene that is gone back to</xsl:template>
   <xsl:template match="input/reset[@way or @scene] | conditions//condition/reset[@way or @scene]" mode="knows">
     <xsl:variable name="own" select="ancestor::scene/@name" />
     <xsl:variable name="from" select="$scenes[not($own) or @name = $own or conditions/@like = $own]" />

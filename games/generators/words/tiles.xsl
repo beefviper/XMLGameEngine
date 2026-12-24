@@ -12,12 +12,15 @@
          <position><x><centered><on-tile axis="x" /></centered></x>...
 
      A group of groups that have nothing of their own but a letter says so:
-     letters="yes". A map of <cells />, which things step about in, is left as it is. What starts
+     letters="yes". In a scene, where another has other rows, how many is not said:
+     copies="any", made again from the rows of the scene that is entered (or, where the target enters each afresh, how many it has). A map of <cells />, which things step about in, is left as it is. What starts
      the map again starts what was in it.
 
      Mode "laid", before the scenes are put together (prepare.xsl). -->
 <xsl:stylesheet version="1.0"
-    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:exsl="http://exslt.org/common"
+    exclude-result-prefixes="exsl">
 
   <xsl:template match="@* | node()" mode="laid">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="laid" /></xsl:copy>
@@ -34,7 +37,10 @@
     <xsl:copy>
       <xsl:copy-of select="@name | @class" />
       <xsl:if test="self::group">
-        <xsl:attribute name="many"><xsl:value-of select="string-length($rows) - string-length(translate($rows, @char, ''))" /></xsl:attribute>
+        <xsl:choose>
+          <xsl:when test="ancestor::scene and not($enters-afresh)"><xsl:attribute name="copies">any</xsl:attribute></xsl:when>
+          <xsl:otherwise><xsl:attribute name="many"><xsl:value-of select="string-length($rows) - string-length(translate($rows, @char, ''))" /></xsl:attribute></xsl:otherwise>
+        </xsl:choose>
         <xsl:attribute name="map"><xsl:value-of select="$map/@name" /></xsl:attribute>
         <xsl:copy-of select="@char" />
       </xsl:if>
@@ -48,6 +54,40 @@
   <xsl:template match="map[row and not(cells)]//group[group[2]][not(group[not(@char) or * or @*[not(name() = 'name' or name() = 'char')]])]" mode="laid">
     <group letters="yes"><xsl:apply-templates select="@* | node()" mode="laid" /></group>
   </xsl:template>
+
+  <!-- A map of <cells /> where all of a group are made as the one group in it says,
+       <group name="fresh">: that group is the outer one, with its own numbers. -->
+  <xsl:template match="map[cells]/group[group[@name][not(@* [name() != 'name'] or *[not(self::variables)])]][not(group[2] or @char)]" mode="laid">
+    <group>
+      <xsl:copy-of select="@*" />
+      <xsl:apply-templates select="group" mode="taken"><xsl:with-param name="outer" select="." /></xsl:apply-templates>
+      <xsl:copy-of select="*[not(self::group or self::variables or self::sprite)]" />
+    </group>
+  </xsl:template>
+  <xsl:template match="spawn/@object[. = //map[cells]/group[not(group[2] or @char)]/group[not(@* [name() != 'name'] or *[not(self::variables)])]/@name]" mode="laid">
+    <xsl:attribute name="object"><xsl:value-of select="//map[cells]/group[group/@name = current()]/@name" /></xsl:attribute>
+  </xsl:template>
+
+  <!-- In one that starts empty, groups in a group that each only look another way are
+       the looks of one group: number="yes", for the number of its look is told as one
+       is made. -->
+  <xsl:template match="map[cells][not(row)]/group[group[2]][not(group[not(@name and sprite) or sprite[2] or sprite/@name or *[not(self::sprite)] or @*[not(name() = 'name' or name() = 'char')]])]" mode="laid">
+    <xsl:variable name="outer" select="." />
+    <group number="yes">
+      <xsl:copy-of select="@*[not(name() = 'char')]" />
+      <xsl:for-each select="group">
+        <xsl:variable name="look"><xsl:call-template name="sprites"><xsl:with-param name="outer" select="$outer" /></xsl:call-template></xsl:variable>
+        <sprite name="{@name}"><xsl:copy-of select="exsl:node-set($look)/sprite/*" /></sprite>
+      </xsl:for-each>
+      <xsl:copy-of select="*[not(self::group or self::sprite)]" />
+    </group>
+  </xsl:template>
+
+  <!-- One of a map that no row has, only ever made while the game runs, is a group. -->
+  <xsl:template match="map[cells]/object[not(@char)][@name = //spawn/@object]" mode="laid">
+    <group><xsl:apply-templates select="@* | node()" mode="laid" /></group>
+  </xsl:template>
+
   <!-- one thing says the letter; of a group each has one of its own -->
   <xsl:template name="which-tile">
     <xsl:param name="map" />

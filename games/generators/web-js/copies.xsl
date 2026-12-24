@@ -16,6 +16,18 @@
     <xsl:if test="$written/*[@name = concat(current()/../@name, 's')]">of a name that something else has</xsl:if>
   </xsl:template>
 
+  <xsl:template match="group[@turns > 1]/@turns" mode="knows" />
+  <xsl:template match="group[@turns]/*/*/each | group[@turns]/*/*/each/value" mode="knows" />
+  <xsl:template match="each" mode="operation">
+    <xsl:text>[</xsl:text>
+    <xsl:for-each select="value"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:apply-templates select="." mode="value" /></xsl:for-each>
+    <xsl:text>][turn]</xsl:text>
+  </xsl:template>
+  <xsl:template match="group[@turns]" mode="turn-name">
+    <xsl:variable name="list"><xsl:apply-templates select="." mode="called" /></xsl:variable>
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="concat($list, ' made')" /></xsl:call-template>
+  </xsl:template>
+
   <xsl:variable name="copied" select="$kinds[@copies]" />
 
   <!-- shots, bosses -->
@@ -27,6 +39,10 @@
     </xsl:call-template>
   </xsl:template>
   <xsl:template match="group[@copies]" mode="one" priority="2"><xsl:call-template name="object-name"><xsl:with-param name="words" select="@name" /></xsl:call-template></xsl:template>
+
+  <!-- those of a map may be called as several: walls, and one of them wall -->
+  <xsl:template match="group[@copies][@map][substring(@name, string-length(@name)) = 's'][substring(@name, string-length(@name) - 1) != 'ss']" mode="called" priority="3"><xsl:call-template name="object-name"><xsl:with-param name="words" select="@name" /></xsl:call-template></xsl:template>
+  <xsl:template match="group[@copies][@map][substring(@name, string-length(@name)) = 's'][substring(@name, string-length(@name) - 1) != 'ss']" mode="one" priority="3"><xsl:call-template name="object-name"><xsl:with-param name="words" select="substring(@name, 1, string-length(@name) - 1)" /></xsl:call-template></xsl:template>
 
   <xsl:template match="group[@copies]" mode="own-one"><xsl:apply-templates select="." mode="one" /></xsl:template>
 
@@ -46,28 +62,49 @@
     <xsl:variable name="list"><xsl:choose><xsl:when test="$alike">list</xsl:when><xsl:otherwise><xsl:value-of select="$its-list" /></xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
     <xsl:if test="not($alike and preceding-sibling::group)"><xsl:text>&#10;</xsl:text></xsl:if>
+    <xsl:apply-templates select="self::group[words]" mode="words-to-hold" />
     <xsl:value-of select="concat('const ', $its-list, ' = [];&#10;')" />
+    <xsl:if test="@turns"><xsl:text>let </xsl:text><xsl:apply-templates select="." mode="turn-name" /><xsl:text> = 0;&#10;</xsl:text></xsl:if>
     <xsl:if test="not($alike and following-sibling::group)">
     <xsl:text>function </xsl:text>
     <xsl:apply-templates select="." mode="maker-name" />
-    <xsl:value-of select="concat('(', substring('list', 1, 4 * $alike), ') {&#10;')" />
+    <xsl:value-of select="concat('(', substring('list', 1, 4 * $alike), substring('at', 1, 2 * boolean(@map)), ') {&#10;')" />
     <xsl:if test="@copies != 'any'"><xsl:value-of select="concat('  if (', $list, '.length &gt;= ', @copies, ') return undefined;&#10;')" /></xsl:if>
+    <xsl:if test="@turns"><xsl:text>  const turn = </xsl:text><xsl:apply-templates select="." mode="turn-name" /><xsl:value-of select="concat('++ % ', @turns, ';&#10;')" /></xsl:if>
     <xsl:value-of select="concat('  const ', $one, ' = {&#10;')" />
     <xsl:if test="//collision[not(@edge)][@object = current()/ancestor-or-self::group/@name or @class = current()/ancestor-or-self::group[@class][1]/@class]"><xsl:value-of select="concat(&quot;    kind: '&quot;, $one, &quot;',&#10;&quot;)" /></xsl:if>
     <xsl:if test="count(. | $numbered) = count($numbered)"><xsl:value-of select="concat('    number: freeNumber(', $list, '),&#10;')" /></xsl:if>
     <xsl:if test="parent::group"><xsl:value-of select="concat('    list', substring(concat(': ', $list), 1, not($alike) * 99), ',&#10;')" /></xsl:if>
     <xsl:apply-templates select="." mode="fields"><xsl:with-param name="indent" select="'    '" /></xsl:apply-templates>
+    <xsl:apply-templates select="self::group[words]" mode="word-fields"><xsl:with-param name="indent" select="'    '" /></xsl:apply-templates>
     <xsl:value-of select="concat('  };&#10;  ', $list, '.push(', $one, ');&#10;')" />
+    <xsl:if test="count(. | $measured) = count($measured)"><xsl:value-of select="concat('  measure(', $one, ');&#10;')" /></xsl:if>
     <xsl:if test="$newcomers and count(. | $put-still) = count($put-still)"><xsl:value-of select="concat('  newcomers.add(', $one, ');&#10;')" /></xsl:if>
     <xsl:value-of select="concat('  changed = true;&#10;  return ', $one, ';&#10;}&#10;')" />
     </xsl:if>
   </xsl:template>
 
-  <!-- Whether there are none of them as the game, or a scene, starts. -->
-  <xsl:template match="group[@copies]" mode="begin"><xsl:text>despawnAll(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>);&#10;</xsl:text></xsl:template>
+  <!-- There are none of them as the game, or a scene, starts, or one on each tile of
+       their letter: tilesOf(maze, '+').forEach(makePost); -->
+  <xsl:template match="group[@copies]" mode="begin">
+    <xsl:text>despawnAll(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>);&#10;</xsl:text>
+    <xsl:if test="@turns"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="turn-name" /><xsl:text> = 0;&#10;</xsl:text></xsl:if>
+    <xsl:if test="@map"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="its-tiles" /><xsl:text>.forEach(</xsl:text><xsl:apply-templates select="." mode="maker-name" /><xsl:text>);&#10;</xsl:text></xsl:if>
+  </xsl:template>
 
   <xsl:template name="gathering">
     <xsl:call-template name="numbering" />
+    <!-- where no verb does it already (verbs/despawn.xsl) -->
+    <xsl:if test="$copied and not(//despawn) and ($scenes or $starts-over or //reset/@object = $copied/ancestor-or-self::group/@name)">
+      <xsl:text>
+// Takes all things out of a list.
+function despawnAll(list) {
+  for (const thing of list) thing.gone = true;
+  list.length = 0;
+  changed = true;
+}
+</xsl:text>
+    </xsl:if>
     <xsl:if test="$copied">
       <xsl:text>
 // What moves in a state and every two of it that can meet, listed again when

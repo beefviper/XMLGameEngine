@@ -237,6 +237,29 @@ TEST_CASE("<centered> puts an object's middle at the window's middle, or at the 
 	CHECK(game.object("row.2").position.y == Approx(300 - 15));
 }
 
+TEST_CASE("Another text shown is centered on its own width", "[text]")
+{
+	const Written file(
+		"<object name=\"says\"><sprite name=\"long\"><text><content>A LONG ONE</content><size>40</size><color>white</color></text></sprite>"
+		"<sprite name=\"short\"><text><content>I</content><size>40</size><color>white</color></text></sprite>"
+		"<position><x><centered /></x><y>10</y></position></object>", "");
+	played::Played play(file.path.string());
+	Object& says = play.get("says");
+	const auto centered = [&] { return says.position.x + says.size.x / 2 == Approx(400).margin(0.6); };
+	const float wide = says.size.x;
+	CHECK(centered());
+
+	play.game.become("says", "short");
+	play.game.updateObjects(1.0f / 60.0f);
+	CHECK(says.size.x < wide);
+	CHECK(centered());
+
+	play.game.resetObject("says");
+	play.game.updateObjects(1.0f / 60.0f);
+	CHECK(says.size.x == wide);
+	CHECK(centered());
+}
+
 TEST_CASE("<centered><offset> puts an object's middle that far from the window's middle", "[text]")
 {
 	auto backend = GENERATE(XmlBackend::Xerces, XmlBackend::TinyXml2);

@@ -10,9 +10,10 @@
 
   <xsl:template match="map/group/collisions/collision/despawn[not(@*)] | map/group/actions/action/despawn[not(@*)]" mode="knows" />
   <xsl:template match="group[@copies or group/@copies]//despawn[not(@*)] | condition/despawn[@object] | collision/despawn[@object] | action/despawn[@object] | timer/despawn[@object] | then/despawn[@object] | input/despawn[@object] | otherwise/despawn[@object]" mode="knows" />
-  <xsl:template match="despawn/@object" mode="knows"><xsl:if test="not(. = $copied/ancestor-or-self::group/@name)">that is not made while the game runs</xsl:if></xsl:template>
+  <xsl:template match="despawn/@object" mode="knows"><xsl:if test="not(. = $copied/ancestor-or-self::group/@name or . = $maps/group/@name)">that is not made while the game runs</xsl:if></xsl:template>
 
   <xsl:template match="despawn[@object]" mode="do" priority="2">
+    <xsl:for-each select="$maps/group[@name = current()/@object]"><xsl:apply-templates select="." mode="called" /><xsl:text>.length = 0;</xsl:text></xsl:for-each>
     <xsl:for-each select="$copied[ancestor-or-self::group/@name = current()/@object]">
       <xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if>
       <xsl:text>despawnAll(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>);</xsl:text>
@@ -29,7 +30,7 @@
   </xsl:template>
 
   <xsl:template match="despawn" mode="function-of">
-    <xsl:text>
+    <xsl:if test="//despawn[not(@object) or @object = $copied/ancestor-or-self::group/@name]"><xsl:text>
 // Takes a thing out of its list.
 function despawn(list, thing) {
   const at = list.indexOf(thing);
@@ -39,7 +40,7 @@ function despawn(list, thing) {
   changed = true;
 </xsl:text></xsl:if>
     <xsl:text>}
-</xsl:text>
+</xsl:text></xsl:if>
     <xsl:if test="$copied"><xsl:text>
 function despawnAll(list) {
   for (const thing of [...list]) despawn(list, thing);

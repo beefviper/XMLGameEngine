@@ -303,6 +303,8 @@ namespace xge
 
 			// A target may first put the game in the shape it writes from
 			// (prepare.xsl): the same game, said more plainly.
+			// Stylesheets run in the output folder, so the games' is named whole.
+			std::filesystem::path dataFolder = request.dataFolder.empty() ? std::filesystem::current_path() : std::filesystem::absolute(request.dataFolder);
 			const std::filesystem::path prepareFile = std::filesystem::absolute(targetFolder / "prepare.xsl");
 			if (std::filesystem::exists(prepareFile))
 			{
@@ -311,8 +313,15 @@ namespace xge
 				{
 					throw GenerateError(withMessages("could not read the stylesheet " + prepareFile.string(), messages));
 				}
-				Document prepared(xsltApplyStylesheet(prepare.get(), game.get(), nullptr));
-				if (!prepared)
+				const Context preparing(xsltNewTransformContext(prepare.get(), game.get()));
+				if (!preparing)
+				{
+					throw GenerateError(withMessages("could not start the stylesheet " + prepareFile.string(), messages));
+				}
+				preparing->_private = &dataFolder;
+				xsltRegisterExtFunction(preparing.get(), xml("base64"), xml(filesNamespace), fileAsBase64);
+				Document prepared(xsltApplyStylesheetUser(prepare.get(), game.get(), nullptr, nullptr, nullptr, preparing.get()));
+				if (!prepared || preparing->state == XSLT_STATE_ERROR || preparing->state == XSLT_STATE_STOPPED)
 				{
 					throw GenerateError(withMessages("could not prepare " + gameFile.filename().string() + " for " + request.target, messages));
 				}
@@ -340,8 +349,6 @@ namespace xge
 				throw GenerateError(withMessages("could not start the stylesheet", messages));
 			}
 
-			// The function runs in the output folder, so the games' is named whole.
-			std::filesystem::path dataFolder = request.dataFolder.empty() ? std::filesystem::current_path() : std::filesystem::absolute(request.dataFolder);
 			context->_private = &dataFolder;
 			xsltRegisterExtFunction(context.get(), xml("base64"), xml(filesNamespace), fileAsBase64);
 

@@ -53,12 +53,16 @@
       <xsl:text>
 // Another of its looks</xsl:text><xsl:if test="$resized">, and as big as that is</xsl:if><xsl:if test="$look-timed"><xsl:value-of select="concat(substring(',&#10;// and', 1, 7 * boolean($resized)), substring(':', 1, not($resized)), ' the timers of that look from the start')" /></xsl:if><xsl:text>.
 function become(thing, look) {
-  thing.look = look;
+</xsl:text>
+      <xsl:if test="$passing"><xsl:text>  if (!thing.looks[thing.look].animation?.once) thing.lookBefore = thing.look;
+</xsl:text></xsl:if>
+      <xsl:text>  thing.look = look;
 </xsl:text>
       <xsl:if test="$resized or not($look-timed)"><xsl:text>  const { width, height } = thing.looks[look];
   thing.width = width ?? thing.width;
   thing.height = height ?? thing.height;
-</xsl:text></xsl:if>
+</xsl:text><xsl:if test="$resized[parent::map]"><xsl:text>  if (thing.map) thing.place();
+</xsl:text></xsl:if></xsl:if>
       <xsl:if test="$look-timed"><xsl:text>  for (const timer of thing.timers ?? []) if (timer.look === look) timer.left = undefined;&#10;</xsl:text></xsl:if>
       <xsl:if test="$animations"><xsl:text>  thing.shown = 0;&#10;</xsl:text></xsl:if>
       <xsl:if test="$newcomers"><xsl:text>  newcomers.add(thing);&#10;</xsl:text></xsl:if>

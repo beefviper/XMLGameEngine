@@ -7,8 +7,8 @@
 <!-- The game said more plainly before it is written: the same game, with what a
      thing takes from around it written out where it is.
 
-     - What takes a piece has all of it (pieces.xsl), and what every scene has is
-       written once (scenes.xsl).
+     - What takes a piece has all of it (pieces.xsl), a state made from another all
+       of that (states.xsl), and what every scene has is written once (scenes.xsl).
      - What stands on the tiles of a map stands beside it (tiles.xsl).
      - An animation is a look (animations.xsl), and a piece only ever spawned or
        fired a group of copies (copies.xsl).
@@ -33,15 +33,19 @@
 
   <xsl:include href="animations.xsl" />
   <xsl:include href="copies.xsl" />
+  <xsl:include href="holders.xsl" />
+  <xsl:include href="images.xsl" />
   <xsl:include href="lines.xsl" />
   <xsl:include href="pieces.xsl" />
   <xsl:include href="scenes.xsl" />
+  <xsl:include href="states.xsl" />
   <xsl:include href="tiles.xsl" />
 
   <!-- The pieces and the scenes first. Then the sizes of the pictures, for places
        are worked out from them, and again of what was put together since. -->
   <xsl:template match="/">
-    <xsl:variable name="whole"><xsl:apply-templates select="node()" mode="pieces" /></xsl:variable>
+    <xsl:variable name="stated"><xsl:apply-templates select="node()" mode="states" /></xsl:variable>
+    <xsl:variable name="whole"><xsl:apply-templates select="exsl:node-set($stated)/node()" mode="pieces" /></xsl:variable>
     <xsl:variable name="animated"><xsl:apply-templates select="exsl:node-set($whole)/node()" mode="animated" /></xsl:variable>
     <xsl:variable name="laid"><xsl:apply-templates select="exsl:node-set($animated)/node()" mode="laid" /></xsl:variable>
     <xsl:variable name="scened"><xsl:apply-templates select="exsl:node-set($laid)/node()" mode="together" /></xsl:variable>
@@ -50,6 +54,10 @@
     <xsl:variable name="prepared"><xsl:apply-templates select="exsl:node-set($sized)/node()" /></xsl:variable>
     <xsl:apply-templates select="exsl:node-set($prepared)/node()" mode="sized" />
   </xsl:template>
+
+  <!-- what a condition does <first>, before it chooses among those it holds, stands
+       before them -->
+  <xsl:template match="condition/first" mode="animated"><xsl:apply-templates select="node()" mode="animated" /></xsl:template>
 
   <xsl:template match="@* | node()" mode="sized">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="sized" /></xsl:copy>
@@ -74,6 +82,16 @@
         </xsl:when>
         <xsl:otherwise><xsl:copy-of select="$size" /></xsl:otherwise>
       </xsl:choose>
+    </xsl:copy>
+  </xsl:template>
+  <!-- a circle beside other looks says how wide it is, as they do -->
+  <xsl:template match="objects//sprite[../sprite[2]]/circle[not(width)]" mode="sized">
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()" mode="sized" />
+      <xsl:if test="../../sprite[not(circle)] or ../../sprite/circle[normalize-space(radius) != normalize-space(current()/radius)]">
+        <width><multiply><value>2</value><value><xsl:copy-of select="radius/node()" /></value></multiply></width>
+        <height><multiply><value>2</value><value><xsl:copy-of select="radius/node()" /></value></multiply></height>
+      </xsl:if>
     </xsl:copy>
   </xsl:template>
   <!-- the first whole number whose square is as much -->
@@ -254,7 +272,7 @@
   <!-- Rows that say something, in a group of rows only: a member each. -->
   <xsl:template match="group" mode="rows-apart">
     <xsl:choose>
-      <xsl:when test="row and not(columns) and not(column or cell or member) and not(row[not(@number)]) and not(row/*[not(self::sprite)]) and not(position//@object) and string(number(rows)) != 'NaN'">
+      <xsl:when test="row and not(columns) and not(column or cell or member) and not(row[not(@number)]) and not(row/*[not(self::sprite or self::padding[y and not(*[2]) and string(number(y)) != 'NaN' and string(number(current()/padding/y)) != 'NaN'])]) and not(position//@object) and string(number(rows)) != 'NaN'">
         <group>
           <xsl:copy-of select="@*" />
           <xsl:copy-of select="*[not(self::row or self::rows or self::padding or self::sprite or self::position)]" />
@@ -320,6 +338,8 @@
     <xsl:variable name="plain" select="not(exsl:node-set($step)/*) and string(number($step)) != 'NaN'" />
     <xsl:variable name="on">
       <xsl:choose>
+        <!-- a row's own padding is the way to it from the one before -->
+        <xsl:when test="$plain and row/padding"><xsl:value-of select="$rows * $step + sum(row[@number &gt; 1 and @number &lt;= $rows + 1]/padding/y) - count(row[@number &gt; 1 and @number &lt;= $rows + 1]/padding/y) * padding/y" /></xsl:when>
         <xsl:when test="$plain"><xsl:value-of select="$rows * $step" /></xsl:when>
         <xsl:when test="$rows = 1"><xsl:copy-of select="$step" /></xsl:when>
         <xsl:otherwise><multiply><value><xsl:value-of select="$rows" /></value><value><xsl:copy-of select="$step" /></value></multiply></xsl:otherwise>
