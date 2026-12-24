@@ -373,6 +373,7 @@ set(windows_cpp_games
 	games/descriptions/swarmdive
 	games/descriptions/tankduel
 	games/descriptions/threekeys
+	games/descriptions/tictactoe
 	games/descriptions/tinrow
 	games/descriptions/touchdown
 	games/descriptions/tumblers

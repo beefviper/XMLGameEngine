@@ -5,7 +5,7 @@
 #
 # A program windows-cpp wrote, built by its own CMakeLists.txt as a person would
 # build it, and a check of what it does: check_<game>, from <game>.cpp here and the
-# program's own <game>.cpp. Configured by scripts/cmake/build_generated.cmake,
+# program's own <game>.cpp (and board.cpp). Configured by scripts/cmake/build_generated.cmake,
 # never by the main build.
 #
 #     GAME      its name
@@ -26,7 +26,9 @@ add_subdirectory("${WRITTEN}" "${GAME}")
 # imported targets are seen only where they are found
 find_package(SFML 3 COMPONENTS Graphics QUIET)
 
-add_executable(check_${GAME} ${GAME}.cpp "${WRITTEN}/source/${GAME}.cpp")
+# a board game has its rules in a file of their own
+file(GLOB BOARD CONFIGURE_DEPENDS "${WRITTEN}/source/board.cpp")
+add_executable(check_${GAME} ${GAME}.cpp "${WRITTEN}/source/${GAME}.cpp" ${BOARD})
 target_compile_features(check_${GAME} PRIVATE cxx_std_20)
 target_include_directories(check_${GAME} PRIVATE "${WRITTEN}/source")
 target_link_libraries(check_${GAME} PRIVATE SFML::Graphics Catch2::Catch2WithMain)

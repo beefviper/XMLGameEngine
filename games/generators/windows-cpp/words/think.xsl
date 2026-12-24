@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- think.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!-- <think object="cursor" button="space">: the computer looks some moves ahead on the
+     board, walks the picker to the cells of the move it likes best and presses the
+     button there. How it weighs a board is its <strategy>. -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:variable name="looking-ahead" select="$states/computer/condition/think[@object = $maps/object/@name]" />
+  <xsl:variable name="ahead-players" select="/game/computers/computer[lookahead]" />
+  <xsl:variable name="slipping" select="$ahead-players/manner/slip" />
+  <xsl:variable name="weights" select="$ahead-players[1]/strategy/*" />
+
+  <xsl:template match="computer/condition/think[@object = //map[cells]/object/@name]" mode="knows" priority="2">
+    <xsl:choose>
+      <xsl:when test="not($pieces)">over no board</xsl:when>
+      <xsl:when test="@class or @depth or *">of a class or a depth of its own</xsl:when>
+      <xsl:when test="not(../@variable = 'turn') or not(../@object = $players/member/@name)">when it is no player's turn</xsl:when>
+      <xsl:when test="not(@by or @computer)">by no computer</xsl:when>
+      <xsl:when test="count($looking-ahead) != 2 or $looking-ahead[1]/@button != $looking-ahead[2]/@button or string($looking-ahead[1]/@computer) != string($looking-ahead[2]/@computer) or $looking-ahead/ancestor::state[2]">unlike the other side's</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="computer/condition/think/@object | computer/condition/think/@button" mode="knows" priority="2" />
+  <xsl:template match="computers/computer/strategy[//map/group/moves]" mode="knows" priority="2">
+    <xsl:if test="*[not(self::lines)] or . != ../../computer[1]/strategy">that weighs more than lines, or another way than the first</xsl:if>
+  </xsl:template>
+  <xsl:template match="computers/computer/lookahead[//map/group/moves][depth] | computers/computer/manner[//map/group/moves][not(*[not(self::slip or self::pause or self::pace or self::beat)])]" mode="knows" priority="2" />
+
+  <!-- board.h: how each computer plays -->
+  <xsl:template name="skill-types">
+    <xsl:if test="$looking-ahead">
+      <xsl:text>
+	// How a computer plays: the moves it looks ahead</xsl:text><xsl:if test="$slipping">, and how often it takes one
+	// that is a step worse than the best</xsl:if><xsl:text>.
+	struct Skill
+	{
+		int ahead;
+</xsl:text>
+      <xsl:if test="$slipping">&#9;&#9;float slips = 0;&#10;</xsl:if>
+      <xsl:text>	};
+</xsl:text>
+      <xsl:for-each select="$ahead-players">
+        <xsl:text>&#9;inline constexpr Skill </xsl:text><xsl:call-template name="skill-name" /><xsl:value-of select="concat('{ ', normalize-space(lookahead/depth))" />
+        <xsl:for-each select="manner/slip"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:for-each>
+        <xsl:text> };&#10;</xsl:text>
+      </xsl:for-each>
+      <xsl:text>
+	// The moves a side finds best, all of them as good</xsl:text><xsl:if test="$slipping">, and those next best</xsl:if><xsl:text>.
+	struct Choices
+	{
+		std::vector&lt;Cell&gt; best;
+</xsl:text>
+      <xsl:if test="$slipping">&#9;&#9;std::vector&lt;Cell&gt; next;&#10;</xsl:if>
+      <xsl:text>	};
+	Choices choose(const Board&amp; board, int side, const Skill&amp; skill);
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template name="skill-name"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' skill')" /></xsl:call-template></xsl:template>
+
+  <!-- board.cpp -->
+  <xsl:template name="looking-ahead">
+    <xsl:if test="$looking-ahead">
+      <xsl:text>
+	namespace
+	{
+		constexpr float won = 1.0e6f; // more than any board is worth
+</xsl:text>
+      <xsl:apply-templates select="$weights" mode="weighs" />
+      <xsl:text>
+		// What the board is worth to that side.
+		float worth(const Board&amp; board, int side)
+		{
+			return </xsl:text>
+      <xsl:for-each select="$weights">
+        <xsl:if test="position() &gt; 1"> + </xsl:if>
+        <xsl:if test="number(.) != 1"><xsl:apply-templates select="." mode="value" /> * </xsl:if>
+        <xsl:value-of select="concat(name(), 'Of(board, side)')" />
+      </xsl:for-each>
+      <xsl:text>;
+		}
+
+		// How good it is for a side to move now, the best the other can do after
+		// each of its moves weighed: more than atLeast is worth knowing, and more
+		// than atMost the other side will not let it have.
+		float value(const Board&amp; board, int side, int ahead, float atLeast, float atMost)
+		{
+			const std::vector&lt;Cell&gt; moves = board.puts(side);
+			if (moves.empty()) { return 0; } // the board is full: a draw
+			if (ahead == 0) { return worth(board, side); }
+			for (const Cell cell : moves)
+			{
+				Board after = board;
+				after.put(side, cell);
+				const float good = after.hasLine(side) ? won + static_cast&lt;float&gt;(ahead) : -value(after, 3 - side, ahead - 1, -atMost, -atLeast);
+				atLeast = std::max(atLeast, good);
+				if (atLeast &gt;= atMost) { break; }
+			}
+			return atLeast;
+		}
+	}
+
+	Choices choose(const Board&amp; board, int side, const Skill&amp; skill)
+	{
+		Choices choices;
+		float best = -2 * won;
+</xsl:text>
+      <xsl:if test="$slipping">&#9;&#9;float next = best;&#10;</xsl:if>
+      <xsl:text>		for (const Cell cell : board.puts(side))
+		{
+			Board after = board;
+			after.put(side, cell);
+</xsl:text>
+      <xsl:if test="$slipping">&#9;&#9;&#9;const float atLeast = skill.slips &gt; 0 ? -2 * won : best - 0.5f; // worse than that is not worth knowing&#10;</xsl:if>
+      <xsl:text>			const float good = after.hasLine(side) ? won + static_cast&lt;float&gt;(skill.ahead) : -value(after, 3 - side, skill.ahead - 1, -2 * won, </xsl:text>
+      <xsl:choose><xsl:when test="$slipping">-atLeast</xsl:when><xsl:otherwise>0.5f - best</xsl:otherwise></xsl:choose><xsl:text>);
+			if (good &gt; best)
+			{
+</xsl:text>
+      <xsl:if test="$slipping">&#9;&#9;&#9;&#9;next = std::exchange(best, good);&#10;&#9;&#9;&#9;&#9;choices.next = std::exchange(choices.best, {});&#10;</xsl:if>
+      <xsl:if test="not($slipping)">&#9;&#9;&#9;&#9;best = good;&#10;&#9;&#9;&#9;&#9;choices.best.clear();&#10;</xsl:if>
+      <xsl:text>			}
+</xsl:text>
+      <xsl:if test="$slipping"><xsl:text>			else if (good &lt; best &amp;&amp; good &gt; next)
+			{
+				next = good;
+				choices.next.clear();
+			}
+</xsl:text></xsl:if>
+      <xsl:text>			if (good == best) { choices.best.push_back(cell); }
+</xsl:text>
+      <xsl:if test="$slipping">&#9;&#9;&#9;else if (good == next) { choices.next.push_back(cell); }&#10;</xsl:if>
+      <xsl:text>		}
+		return choices;
+	}
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+
+  <!-- the runs of cells as long as a line -->
+  <xsl:template match="strategy/lines" mode="weighs">
+    <xsl:text>
+		// How near it is to a line, and the other side to one: each stretch that is
+		// long enough and holds pieces of one side only, the more of them the better.
+		float linesOf(const Board&amp; board, int side)
+		{
+			int total = 0;
+			for (const Cell from : allCells)
+			{
+				for (const Cell way : ways)
+				{
+					if (!board.has(from + way * (longEnough - 1))) { continue; }
+					std::array&lt;int, 3&gt; many{};
+					for (int i = 0; i &lt; longEnough; ++i) { ++many[static_cast&lt;std::size_t&gt;(board.at(from + way * i))]; }
+					if (many[2] == 0) { total += many[1] * many[1]; }
+					if (many[1] == 0) { total -= many[2] * many[2]; }
+				}
+			}
+			return static_cast&lt;float&gt;(side == 1 ? total : -total);
+		}
+</xsl:text>
+  </xsl:template>
+
+  <!-- the hand that plays it -->
+  <xsl:template name="plan-names"><xsl:if test="$looking-ahead">&#9;&#9;void computerPlays(float elapsed);&#10;</xsl:if></xsl:template>
+  <xsl:template name="plan-fields">
+    <xsl:if test="$looking-ahead">
+      <xsl:text>
+		// What the computer is about: the cells to press at, in turn, once it has
+		// made up its mind, and the wait before it does more.
+		struct Plan
+		{
+			std::vector&lt;Cell&gt; cells;
+			std::size_t next = 0;
+			float wait = </xsl:text><xsl:call-template name="manner"><xsl:with-param name="what" select="'pause'" /></xsl:call-template><xsl:text>;
+			bool made = false;
+		};
+		std::optional&lt;Plan&gt; plan;
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+  <!-- as the engine has them where its file says nothing -->
+  <xsl:template name="manner">
+    <xsl:param name="what" />
+    <xsl:variable name="said" select="$ahead-players[1]/manner/*[name() = $what]" />
+    <xsl:choose>
+      <xsl:when test="$said"><xsl:apply-templates select="$said" mode="value" /></xsl:when>
+      <xsl:when test="$what = 'pause'">0.7f</xsl:when>
+      <xsl:when test="$what = 'pace'">0.15f</xsl:when>
+      <xsl:otherwise>0.35f</xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="plan-functions">
+    <xsl:for-each select="$looking-ahead[1]">
+      <xsl:variable name="cursor" select="$maps/object[@name = current()/@object]" />
+      <xsl:variable name="it"><xsl:apply-templates select="$cursor" mode="field" /></xsl:variable>
+      <xsl:variable name="map"><xsl:apply-templates select="$cursor/.." mode="field" /></xsl:variable>
+      <xsl:text>
+	// The computer has the turn of a player nobody is: it waits a little, thinks,
+	// walks the </xsl:text><xsl:value-of select="$it" /><xsl:text> there a cell at a time and presses, as a person would.
+	void Game::computerPlays(float elapsed)
+	{
+		if (screen() != </xsl:text><xsl:apply-templates select="ancestor::state" mode="screen" /><xsl:text> || seat() &lt;= people)
+		{
+			plan.reset();
+			return;
+		}
+		if (!plan)
+		{
+			plan = Plan{};
+			plan-&gt;wait -= elapsed; // that long it has thought
+		}
+		plan-&gt;wait -= elapsed;
+		if (plan-&gt;wait &gt; slack) { return; }
+		if (!plan-&gt;made)
+		{
+			plan-&gt;made = true;
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="@by">
+          <xsl:text>&#9;&#9;&#9;const Skill&amp; skill = </xsl:text>
+          <xsl:variable name="by" select="$objects[@name = current()/@by]" />
+          <xsl:for-each select="$by/sprite[@name = $ahead-players/@name]">
+            <xsl:if test="position() != last()"><xsl:apply-templates select=".." mode="field" /><xsl:text>.look == </xsl:text><xsl:variable name="sprite" select="@name" /><xsl:for-each select=".."><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each> ? </xsl:if>
+            <xsl:call-template name="skill-name" />
+            <xsl:if test="position() != last()"> : </xsl:if>
+          </xsl:for-each>
+        </xsl:when>
+        <xsl:otherwise><xsl:text>&#9;&#9;&#9;const Skill&amp; skill = </xsl:text><xsl:for-each select="$ahead-players[@name = current()/@computer]"><xsl:call-template name="skill-name" /></xsl:for-each></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>;
+			const Choices choices = choose(boardNow(), seat(), skill);
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$slipping"><xsl:text>			const std::vector&lt;Cell&gt;&amp; moves = skill.slips &gt; 0 &amp;&amp; !choices.next.empty() &amp;&amp; between(0, 1) &lt; skill.slips ? choices.next : choices.best;
+</xsl:text></xsl:when>
+        <xsl:otherwise>&#9;&#9;&#9;const std::vector&lt;Cell&gt;&amp; moves = choices.best;&#10;</xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>			if (!moves.empty()) { plan-&gt;cells.push_back(moves[std::min(static_cast&lt;std::size_t&gt;(between(0, static_cast&lt;float&gt;(moves.size()))), moves.size() - 1)]); }
+		}
+		plan-&gt;wait = </xsl:text><xsl:call-template name="manner"><xsl:with-param name="what" select="'pace'" /></xsl:call-template><xsl:text>;
+		if (plan-&gt;next == plan-&gt;cells.size()) // pressed, and still its turn
+		{
+			plan.reset();
+			return;
+		}
+		const Cell to = plan-&gt;cells[plan-&gt;next];
+</xsl:text>
+      <xsl:if test="$putting/moves/fall"><xsl:value-of select="concat('&#9;&#9;const Cell at{ to.column, ', $it, '.cell.row };&#10;')" /></xsl:if>
+      <xsl:variable name="to"><xsl:choose><xsl:when test="$putting/moves/fall">at</xsl:when><xsl:otherwise>to</xsl:otherwise></xsl:choose></xsl:variable>
+      <xsl:value-of select="concat('&#9;&#9;if (', $it, '.cell != ', $to, ')&#10;&#9;&#9;{&#10;&#9;&#9;&#9;putInCell(', $it, ', ', $map, ', stepToward(', $it, '.cell, ', $to, '));&#10;')" />
+      <xsl:value-of select="concat('&#9;&#9;&#9;if (', $it, '.cell == ', $to, ') { plan-&gt;wait = ')" /><xsl:call-template name="manner"><xsl:with-param name="what" select="'beat'" /></xsl:call-template><xsl:text>; }
+			return;
+		}
+		++plan-&gt;next;
+</xsl:text>
+      <xsl:for-each select="ancestor::state/inputs/seat[1]/input[button = current()/@button or @button = current()/@button]/*[not(self::button)]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="statement" /><xsl:text>&#10;</xsl:text></xsl:for-each>
+      <xsl:text>	}
+</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
+  <!-- in verbs.h -->
+  <xsl:template name="plan-verbs">
+    <xsl:if test="$looking-ahead">
+      <xsl:text>
+// The next cell on the way there: along the row first, then the column.
+inline Cell stepToward(Cell cell, Cell to)
+{
+	if (cell.column != to.column) { cell.column += cell.column &lt; to.column ? 1 : -1; }
+	else if (cell.row != to.row) { cell.row += cell.row &lt; to.row ? 1 : -1; }
+	return cell;
+}
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+</xsl:stylesheet>

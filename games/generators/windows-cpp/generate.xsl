@@ -34,6 +34,7 @@
   <xsl:include href="words/animation.xsl" />
   <xsl:include href="words/become.xsl" />
   <xsl:include href="words/bitmap.xsl" />
+  <xsl:include href="words/board.xsl" />
   <xsl:include href="words/bounce.xsl" />
   <xsl:include href="words/cells.xsl" />
   <xsl:include href="words/chase.xsl" />
@@ -82,6 +83,7 @@
   <xsl:include href="words/pad.xsl" />
   <xsl:include href="words/parts.xsl" />
   <xsl:include href="words/play.xsl" />
+  <xsl:include href="words/players.xsl" />
   <xsl:include href="words/polygon.xsl" />
   <xsl:include href="words/poses.xsl" />
   <xsl:include href="words/rectangle.xsl" />
@@ -105,6 +107,7 @@
   <xsl:include href="words/stick.xsl" />
   <xsl:include href="words/swing.xsl" />
   <xsl:include href="words/tether.xsl" />
+  <xsl:include href="words/think.xsl" />
   <xsl:include href="words/text.xsl" />
   <xsl:include href="words/stop.xsl" />
   <xsl:include href="words/thrust.xsl" />
@@ -143,6 +146,10 @@
         <exsl:document href="source/sounds.h" method="text" encoding="UTF-8"><xsl:call-template name="sounds-header" /></exsl:document>
         <exsl:document href="source/sounds.cpp" method="text" encoding="UTF-8"><xsl:call-template name="sounds-file" /></exsl:document>
       </xsl:if>
+      <xsl:if test="$pieces">
+        <exsl:document href="source/board.h" method="text" encoding="UTF-8"><xsl:call-template name="board-header" /></exsl:document>
+        <exsl:document href="source/board.cpp" method="text" encoding="UTF-8"><xsl:call-template name="board-file" /></exsl:document>
+      </xsl:if>
       <xsl:if test="$demo">
         <exsl:document href="source/demo.h" method="text" encoding="UTF-8"><xsl:call-template name="demo-file" /></exsl:document>
       </xsl:if>
@@ -162,6 +169,10 @@ output/
       <xsl:if test="$sounds">
         <file path="source/sounds.h" />
         <file path="source/sounds.cpp" />
+      </xsl:if>
+      <xsl:if test="$pieces">
+        <file path="source/board.h" />
+        <file path="source/board.cpp" />
       </xsl:if>
       <xsl:if test="$demo"><file path="source/demo.h" /></xsl:if>
       <file path="CMakeLists.txt" />

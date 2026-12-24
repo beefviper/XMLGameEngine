@@ -7,7 +7,9 @@
 <!-- <become object="..." sprite="...">: another of its looks. An object with
      several has an enum of them, and one function that puts one on. -->
 <xsl:stylesheet version="1.0"
-    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:str="http://exslt.org/strings"
+    exclude-result-prefixes="str">
 
   <xsl:variable name="with-looks" select="$kinds[self::object][sprite[2]] | $kinds[self::group][@many or not(columns or rows)][sprite[2] or member/sprite[2]]" />
 
@@ -133,7 +135,7 @@
   </xsl:template>
 
   <!-- looks in which nothing is drawn: it is as big as in the others -->
-  <xsl:variable name="blanks" select="$with-looks/sprite[not(*)]" />
+  <xsl:variable name="blanks" select="$with-looks/sprite[not(*)] | $with-looks/member[not(preceding-sibling::member)]/sprite[not(*)]" />
   <xsl:template match="sprite[not(*)]" mode="look">
     <xsl:param name="thing" />
     <xsl:param name="indent" select="'&#9;&#9;'" />
@@ -177,7 +179,7 @@
       <xsl:text>::Look look)&#10;&#9;{&#10;</xsl:text>
       <xsl:if test="count(. | $met-anew) = count($met-anew)"><xsl:value-of select="concat('&#9;&#9;if (', $field, '.look != look) { ', $field, '.was = nowhere; } // touched anew&#10;')" /></xsl:if>
       <xsl:value-of select="concat('&#9;&#9;', $field, '.look = look;&#10;')" />
-      <xsl:if test="$blanks[count(.. | current()) = 1]"><xsl:value-of select="concat('&#9;&#9;', $field, '.blank = ')" /><xsl:for-each select="$blanks[count(.. | current()) = 1]"><xsl:variable name="sprite" select="@name" /><xsl:if test="position() &gt; 1"> || </xsl:if>look == <xsl:for-each select=".."><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each></xsl:for-each><xsl:text>;&#10;</xsl:text></xsl:if>
+      <xsl:if test="$blanks[count(.. | current() | current()/member[1]) = count(current() | current()/member[1])]"><xsl:value-of select="concat('&#9;&#9;', $field, '.blank = ')" /><xsl:for-each select="$blanks[count(.. | current() | current()/member[1]) = count(current() | current()/member[1])]"><xsl:variable name="sprite" select="@name" /><xsl:if test="position() &gt; 1"> || </xsl:if>look == <xsl:for-each select=".."><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each></xsl:for-each><xsl:text>;&#10;</xsl:text></xsl:if>
       <!-- of kinds that differ in more or less than their size: what is so of all of them first -->
       <xsl:variable name="shared">
         <xsl:if test="@number and not(sprite[not(circle or rectangle)])">
@@ -215,6 +217,13 @@
       <xsl:text>&#9;&#9;}&#10;</xsl:text>
       <xsl:variable name="hangs"><xsl:apply-templates select="self::object" mode="hangs-on-size" /></xsl:variable>
       <xsl:if test="$hangs != '' and sprite/text"><xsl:apply-templates select="." mode="put-in-place" /></xsl:if>
+      <!-- words of one of a group, in their place however long they are -->
+      <xsl:for-each select="self::group[count(. | $players) = count($players)]/member[1][sprite/text]">
+        <xsl:variable name="its"><xsl:apply-templates select="." mode="hangs-on-size" /></xsl:variable>
+        <xsl:variable name="place"><xsl:apply-templates select="." mode="put-in-place" /></xsl:variable>
+        <xsl:variable name="named"><xsl:apply-templates select="." mode="field" /></xsl:variable>
+        <xsl:if test="$its != ''"><xsl:value-of select="str:replace(string($place), concat($named, '.'), concat($field, '.'))" /></xsl:if>
+      </xsl:for-each>
       <!-- in the middle of its cell, however big it looks -->
       <xsl:if test="parent::map and sprite[*[not(self::rectangle or self::bitmap[string(width) = string(../../sprite[1]/bitmap/width) and string(height) = string(../../sprite[1]/bitmap/height)])] or string(rectangle/width) != string(../sprite[1]/rectangle/width) or string(rectangle/height) != string(../sprite[1]/rectangle/height)]"><xsl:value-of select="concat('&#9;&#9;putInCell(', $field, ', ')" /><xsl:apply-templates select=".." mode="field" /><xsl:value-of select="concat(', ', $field, '.cell);&#10;')" /></xsl:if>
       <xsl:text>&#9;}&#10;</xsl:text>

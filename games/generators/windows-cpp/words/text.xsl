@@ -28,7 +28,7 @@
       <xsl:when test="ancestor::map and (@style or size) and (count(../../sprite) = 1 or not(number))" />
       <xsl:when test="$written-rows[count(. | current()/../..) = 1]"><xsl:if test="ancestor::group[1]/velocity or ancestor::group[1]/position//centered">numbers of a group that is centered, or moves</xsl:if></xsl:when>
       <xsl:when test="ancestor::group and not(ancestor::member)">words in a group, the same for all of it</xsl:when>
-      <xsl:when test="ancestor::member and ../../sprite[2]">words that one of a group changes</xsl:when>
+      <xsl:when test="ancestor::member and ../../sprite[2] and not(../../../turns)">words that one of a group changes</xsl:when>
       <xsl:when test="ancestor::member and number">a number one of a group shows</xsl:when>
       <xsl:when test="not(@style) and not(size)">words with no size</xsl:when>
       <xsl:when test="number and ../../velocity">a number that moves</xsl:when>

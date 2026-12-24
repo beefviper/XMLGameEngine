@@ -242,11 +242,11 @@
       <!-- number == 1, when they are all of one pad -->
       <xsl:variable name="pad" select="substring-before(normalize-space($mine[1]), '.')" />
       <xsl:variable name="one-pad" select="starts-with($pad, 'pad') and not($mine[substring-before(normalize-space(.), '.') != $pad])" />
-      <xsl:variable name="on-pad"><xsl:value-of select="concat('number == ', substring($pad, 4))" /><xsl:if test="$pad = 'pad'"><xsl:value-of select="ancestor::seat/@number" /></xsl:if></xsl:variable>
+      <xsl:variable name="on-pad"><xsl:value-of select="concat('number == ', substring($pad, 4))" /><xsl:if test="$pad = 'pad'"><xsl:value-of select="ancestor::seat/@number" /></xsl:if><xsl:if test="$pad = 'pad' and ancestor::seat/@turns">seat()</xsl:if></xsl:variable>
       <xsl:variable name="test">
         <!-- a person's seat: the first always is, unless the computer may have both -->
-        <xsl:variable name="sat" select="ancestor::seat[number(@number) &gt; 1 or //people[not(number(.) &gt;= 1)]]" />
-        <xsl:if test="$sat"><xsl:value-of select="concat('people &gt;= ', $sat/@number, ' &amp;&amp; ')" /><xsl:if test="$mine[2] and not($one-pad)">(</xsl:if></xsl:if>
+        <xsl:variable name="sat" select="ancestor::seat[@turns or number(@number) &gt; 1 or //people[not(number(.) &gt;= 1)]]" />
+        <xsl:if test="$sat"><xsl:value-of select="concat(substring('people &gt;= ', 1, 10 * not($sat/@turns)), $sat/@number, substring('seat() &lt;= people', 1, 16 * boolean($sat/@turns)), ' &amp;&amp; ')" /><xsl:if test="$mine[2] and not($one-pad)">(</xsl:if></xsl:if>
         <xsl:if test="$one-pad and $mine[2]"><xsl:value-of select="concat($on-pad, ' &amp;&amp; (')" /></xsl:if>
         <xsl:if test="letters">const char letter = letterOf(key)</xsl:if>
         <xsl:for-each select="$mine[not(self::letters)]">
@@ -255,7 +255,7 @@
           <xsl:choose>
             <xsl:when test="$one-pad"><xsl:if test="not($mine[2])"><xsl:value-of select="concat($on-pad, ' &amp;&amp; ')" /></xsl:if>button == </xsl:when>
             <xsl:when test="starts-with($button, 'mouse.')">button == </xsl:when>
-            <xsl:when test="contains($button, '.')"><xsl:value-of select="concat('(number == ', substring(substring-before($button, '.'), 4), ancestor::seat[starts-with($button, 'pad.')]/@number, ' &amp;&amp; button == ')" /></xsl:when>
+            <xsl:when test="contains($button, '.')"><xsl:value-of select="concat('(number == ', substring(substring-before($button, '.'), 4), ancestor::seat[starts-with($button, 'pad.')]/@number, substring('seat()', 1, 6 * boolean(ancestor::seat/@turns and starts-with($button, 'pad.'))), ' &amp;&amp; button == ')" /></xsl:when>
             <xsl:otherwise>key == </xsl:otherwise>
           </xsl:choose>
           <xsl:call-template name="key"><xsl:with-param name="button" select="$button" /></xsl:call-template>

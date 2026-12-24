@@ -9,13 +9,13 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="mouse" select="$states/inputs/input[starts-with(@axis, 'mouse.')]" />
+  <xsl:variable name="mouse" select="$states/inputs//input[starts-with(@axis, 'mouse.')]" />
   <xsl:variable name="sticks" select="$states/inputs/input[starts-with(@axis, 'pad')]" />
 
   <xsl:template match="input/@axis" mode="knows">
     <xsl:choose>
       <xsl:when test="not(contains(' mouse.x mouse.y pad1.x pad1.y pad2.x pad2.y ', concat(' ', ., ' ')))"><xsl:value-of select="." /></xsl:when>
-      <xsl:when test="ancestor::seat">of a seat</xsl:when>
+      <xsl:when test="ancestor::seat[not(@turns)]">of a seat</xsl:when>
       <xsl:when test="not(ancestor::state)">of every state</xsl:when>
       <xsl:when test="../*[not(self::trigger[@object = $objects[self::object][actions/action[track]/@name = current()/../trigger/@action]/@name])]">that does more than lead one thing</xsl:when>
     </xsl:choose>
@@ -111,6 +111,7 @@ inline void trackY(Thing&amp; thing, float y)
     <xsl:text>&#9;&#9;if (</xsl:text>
     <xsl:if test="$demo">!demoPlaying &amp;&amp; </xsl:if>
     <xsl:if test="$screens"><xsl:text>screen() == </xsl:text><xsl:apply-templates select="ancestor::state" mode="screen" /> &amp;&amp; </xsl:if>
+    <xsl:if test="ancestor::seat/@turns">seat() &lt;= people &amp;&amp; </xsl:if>
     <xsl:value-of select="concat($moved, ') {')" />
     <xsl:for-each select="trigger[@object = $maps/object/@name]">
       <xsl:for-each select="$maps/object[@name = current()/@object]"><xsl:value-of select="concat(' track', substring('Column', 1, 6 * ($axis = 'x')), substring('Row', 1, 3 * ($axis = 'y')), '(')" /><xsl:apply-templates select="." mode="field" /><xsl:text>, </xsl:text><xsl:apply-templates select=".." mode="field" /><xsl:value-of select="concat(', at.', $axis, ');')" /></xsl:for-each>

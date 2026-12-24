@@ -40,7 +40,8 @@
   <xsl:template name="check-functions">
     <xsl:for-each select="$checked">
       <xsl:text>&#10;&#9;void Game::</xsl:text><xsl:apply-templates select="." mode="check-name" /><xsl:text>()&#10;&#9;{&#10;</xsl:text>
-      <xsl:apply-templates select="checks/*" mode="check" />
+      <xsl:apply-templates select="checks[../group/moves]" mode="check-board" />
+      <xsl:apply-templates select="checks[not(../group/moves)]/*" mode="check" />
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:for-each>
     <xsl:for-each select="$fallen">
@@ -142,7 +143,7 @@
   </xsl:template>
 
   <xsl:template name="check-verbs">
-    <xsl:if test="$checked/checks/line"><xsl:text>
+    <xsl:if test="$checked[not(group/moves)]/checks/line"><xsl:text>
 // The cells in a line of so many or more of one kind: across, down and, but for
 // the straight ones, on a slant. The kind in a cell, if any, is what kindAt() says.
 template &lt;typename KindAt&gt;

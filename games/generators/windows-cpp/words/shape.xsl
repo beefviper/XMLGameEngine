@@ -421,10 +421,12 @@
 
   <!-- in verbs.h -->
   <xsl:template name="shape-verbs">
-    <xsl:if test="$shaped">
+    <xsl:if test="$shaped or $pieces">
       <xsl:text>
 inline Cell operator+(Cell one, Cell other) { return { one.column + other.column, one.row + other.row }; }
-inline Cell operator-(Cell one, Cell other) { return { one.column - other.column, one.row - other.row }; }
+</xsl:text></xsl:if>
+    <xsl:if test="$shaped">
+      <xsl:text>inline Cell operator-(Cell one, Cell other) { return { one.column - other.column, one.row - other.row }; }
 
 // What goes over a map as one, made of several parts. Its cell is the top left
 // one of the square it turns in.

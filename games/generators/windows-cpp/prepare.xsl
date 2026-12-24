@@ -101,6 +101,20 @@
   <xsl:template match="action/move" mode="shaped"><hold-step><xsl:copy-of select="@* | node()" /></hold-step></xsl:template>
   <xsl:template match="action/turn" mode="shaped"><quarter-turn><xsl:copy-of select="@* | node()" /></quarter-turn></xsl:template>
   <!-- how many play, where nothing asks -->
+  <!-- players who share one set of keys: those of whoever has the turn -->
+  <xsl:template match="seat[@number = '1'][not(@from)][../seat[@from = '1'][not(*)]][//group[turns]]" mode="apart">
+    <seat turns="yes"><xsl:apply-templates select="node()" mode="apart" /></seat>
+  </xsl:template>
+  <xsl:template match="seat[@from = '1'][not(*)][//group[turns]]" mode="apart" />
+  <!-- a computer that is another but for what it says itself -->
+  <xsl:template match="computers/computer[@from]" mode="apart">
+    <xsl:variable name="own" select="." />
+    <computer>
+      <xsl:copy-of select="@*[name() != 'from']" />
+      <xsl:apply-templates select="*" mode="apart" />
+      <xsl:apply-templates select="../computer[@name = $own/@from]/*[not(name() = name($own/*[1]) or name() = name($own/*[2]) or name() = name($own/*[3]))]" mode="apart" />
+    </computer>
+  </xsl:template>
   <xsl:template match="input/people[not(//seat or //people[not(parent::input)])]" mode="apart" />
   <!-- a number of its own, told by the name of the group it is in -->
   <xsl:template match="objects//group//text/*[self::number or self::letter][not(*)][starts-with(normalize-space(.), concat(ancestor::group[1]/@name, '.'))][not(contains(substring-after(normalize-space(.), '.'), '.'))]" mode="apart">

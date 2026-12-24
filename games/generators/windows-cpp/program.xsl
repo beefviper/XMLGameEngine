@@ -161,6 +161,7 @@ void add(List&amp; list, Groups&amp;... groups)
     <xsl:call-template name="nearness" />
     <xsl:call-template name="speed-of" />
     <xsl:call-template name="map-verbs" />
+    <xsl:call-template name="plan-verbs" />
     <xsl:call-template name="shape-verbs" />
     <xsl:call-template name="check-verbs" />
     <xsl:call-template name="tile-verbs" />
@@ -169,7 +170,7 @@ void add(List&amp; list, Groups&amp;... groups)
     <xsl:call-template name="how-many-verb" />
     <xsl:call-template name="total-verbs" />
     <xsl:call-template name="turn-verb" />
-    <xsl:if test="$timed or $goers or $moving-looks">
+    <xsl:if test="$timed or $looking-ahead or $goers or $moving-looks">
       <xsl:text>
 // A wait this near its end is over: frames do not add up exactly.
 constexpr float slack = 0.0001f;
@@ -190,7 +191,7 @@ constexpr float slack = 0.0001f;
 
 #pragma once
 
-#include "verbs.h"
+</xsl:text><xsl:if test="$pieces">#include "board.h"&#10;</xsl:if><xsl:text>#include "verbs.h"
 
 #include &lt;SFML/Window/Keyboard.hpp&gt;
 </xsl:text><xsl:if test="$clicks">#include &lt;SFML/Window/Mouse.hpp&gt;&#10;</xsl:if><xsl:text>
@@ -198,6 +199,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$grids or $maps/@in or $worded or $scenes/scene/variables or $sticks or ($pads and $holds) or $moment-pads">#include &lt;array&gt;&#10;</xsl:if>
     <xsl:if test="$keeping">#include &lt;iosfwd&gt;&#10;</xsl:if>
     <xsl:if test="$lists">#include &lt;list&gt;&#10;</xsl:if>
+    <xsl:if test="$looking-ahead">#include &lt;optional&gt;&#10;</xsl:if>
     <xsl:if test="$chances">#include &lt;random&gt;&#10;</xsl:if>
     <xsl:if test="$holds or $thinking or $loops or $moment-buttons">#include &lt;set&gt;&#10;</xsl:if>
     <xsl:if test="$worded or $keeping and $demo">#include &lt;string&gt;&#10;</xsl:if><xsl:if test="$worded">#include &lt;string_view&gt;&#10;</xsl:if>
@@ -245,7 +247,7 @@ constexpr float slack = 0.0001f;
       <xsl:text>
 		Screen screen() const { return screens.back(); }
 		const std::vector&lt;Thing*&gt;&amp; things() const;
-</xsl:text>
+</xsl:text><xsl:if test="$players">&#9;&#9;int seat() const; // whose turn it is&#10;</xsl:if><xsl:text></xsl:text>
     </xsl:if>
     <xsl:text>&#10;</xsl:text>
     <xsl:for-each select="$kinds">
@@ -284,6 +286,8 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="deal-name" />
     <xsl:call-template name="undo-names" />
     <xsl:call-template name="alternate-names" />
+    <xsl:call-template name="player-names" />
+    <xsl:call-template name="board-names" />
     <xsl:call-template name="scene-names" />
     <xsl:call-template name="map-names" />
     <xsl:for-each select="$ones-restarted">
@@ -314,6 +318,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="drive-names" />
     <xsl:call-template name="pose-names" />
     <xsl:call-template name="think-names" />
+    <xsl:call-template name="plan-names" />
     <xsl:if test="$demo or $screens or //collision or $steppers"><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:if test="$screens">
       <xsl:if test="$demo">&#9;&#9;void advance(float elapsed);&#10;</xsl:if>
@@ -350,6 +355,8 @@ constexpr float slack = 0.0001f;
     <xsl:for-each select="$copied"><xsl:if test="position() = 1"><xsl:text>&#10;</xsl:text></xsl:if><xsl:text>&#9;&#9;std::list&lt;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>&gt; </xsl:text><xsl:apply-templates select="." mode="coming" /><xsl:text>;</xsl:text><xsl:if test="position() = 1"> // in the game from the next frame</xsl:if><xsl:text>&#10;</xsl:text></xsl:for-each>
     <xsl:call-template name="scene-fields" />
     <xsl:call-template name="alternate-fields" />
+    <xsl:call-template name="player-fields" />
+    <xsl:call-template name="plan-fields" />
     <xsl:call-template name="beginning-fields" />
     <xsl:call-template name="undo-fields" />
     <xsl:call-template name="map-fields" />
@@ -429,6 +436,8 @@ constexpr float slack = 0.0001f;
       <xsl:for-each select="$held-maps[not(@in)]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="start" /></xsl:for-each>
       <xsl:if test="$maps or $copied or $rooms">&#9;&#9;listThings();&#10;</xsl:if>
       <xsl:call-template name="deal" />
+      <xsl:call-template name="first-turn" />
+      <xsl:if test="$looking-ahead">&#9;&#9;plan.reset();&#10;</xsl:if>
       <xsl:for-each select="$states/timers/timer"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off" /><xsl:text>&#10;</xsl:text></xsl:for-each>
       <xsl:if test="$screens"><xsl:text>&#9;&#9;screens = { </xsl:text><xsl:apply-templates select="$states[1]" mode="screen" /><xsl:text> };&#10;</xsl:text><xsl:if test="$states[1]/music"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="$states[1]" mode="music-again" /><xsl:text>&#10;</xsl:text></xsl:if></xsl:if>
       <xsl:if test="$loops-played">&#9;&#9;looping.clear();&#10;</xsl:if>
@@ -462,6 +471,8 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="undo-functions" />
     <xsl:call-template name="scene-functions" />
     <xsl:call-template name="alternate-functions" />
+    <xsl:call-template name="player-functions" />
+    <xsl:call-template name="board-functions" />
     <xsl:call-template name="map-functions" />
     <xsl:call-template name="become-functions" />
     <xsl:call-template name="reveal-functions" />
@@ -483,6 +494,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="drive-functions" />
     <xsl:call-template name="pose-functions" />
     <xsl:call-template name="think-functions" />
+    <xsl:call-template name="plan-functions" />
     <xsl:apply-templates select="$kinds | $outer-groups" mode="rules" />
     <xsl:apply-templates select="$steppers" mode="step" />
     <xsl:call-template name="step-functions" />
@@ -494,7 +506,7 @@ constexpr float slack = 0.0001f;
   </xsl:template>
 
   <!-- a key makes something come or go -->
-  <xsl:variable name="keyed-comings" select="$comings and ($copied and ($states//input | ($kinds | $outer-groups)/actions)//*[self::fire or self::spawn] or $maps and ($states//input//undo or $maps/@in and $states//input//reset[@*] or //action[slide or spawn or .//hop]))" />
+  <xsl:variable name="keyed-comings" select="$comings and ($copied and ($states//input | ($kinds | $outer-groups)/actions)//*[self::fire or self::spawn] or $maps and ($states//input//undo or $maps/@in and $states//input//reset[@*] or //action[slide or spawn or put or .//hop]))" />
 
   <!-- frame(), and with several screens a function for each that does anything -->
   <xsl:template name="frames">
@@ -515,6 +527,7 @@ constexpr float slack = 0.0001f;
         <xsl:text>&#10;&#9;void Game::</xsl:text>
         <xsl:choose><xsl:when test="$demo">advance</xsl:when><xsl:otherwise>frame</xsl:otherwise></xsl:choose>
         <xsl:variable name="body">
+        <xsl:if test="$looking-ahead">&#9;&#9;computerPlays(elapsed);&#10;</xsl:if>
         <xsl:if test="$keyed-comings">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
         <xsl:if test="$ongoing">&#9;&#9;holdKeys(<xsl:if test="$by-time">elapsed</xsl:if>);&#10;</xsl:if>
         <xsl:call-template name="animate" />
