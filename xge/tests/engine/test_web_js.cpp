@@ -90,6 +90,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "prismfall", "Prism Fall", "if (turnBack(shards, side)) for (const each of shards) each.y += 12;" },
 		{ "prismfall2", "Prism Fall 2", "// A part of a drawing painted once, as big as it is shown: from then on it is drawn whole." },
 		{ "puttpark", "Putt Park", "bounceOff(ball, other, side, 0.8);" },
+		{ "pyramid", "Pyramid", "function pick(hand, most = 1) {" },
 		{ "quadfall", "Quadfall", "function takeStep(thing, direction) {" },
 		{ "ravine", "Ravine", "sway: { from: 0, degrees: 35, seconds: 2.4 }" },
 		{ "robothalls", "Robot Halls", "if (canSee(robot, nearest(robot, [thePlayer]), [...posts, ...acrosses, ...downs, ...doors])) {" },

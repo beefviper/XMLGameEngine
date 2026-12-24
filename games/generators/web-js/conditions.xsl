@@ -16,7 +16,7 @@
       | action/condition | timer/condition | collision/condition | collision/any | condition/any" mode="knows" />
   <xsl:template match="condition/@variable" mode="knows">
     <xsl:variable name="of-lines"><xsl:apply-templates select="self::node()[. = 'claimed' or . = 'drawing' or . = 'fused']" mode="of-lines" /></xsl:variable>
-    <xsl:if test="not($of-lines = 'true' or . = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed altitude rise ', concat(' ', ., ' ')) or . = //objects//*[self::columns or self::rows]/@name or . = 'untyped' and $worded or ../@object = $holders/@name and (. = 'held' or . = 'cards' or . = $holders/holds/counts/@variable or starts-with(., 'top.') and (. = 'top.worth' or substring-after(., '.') = $packs/*/variables/variable/@name or substring-after(., '.') = $packs/variables/variable/@name or substring-after(., '.') = $packs/*[self::columns or self::rows]/@name)))">of a number it does not have</xsl:if>
+    <xsl:if test="not($of-lines = 'true' or . = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed altitude rise ', concat(' ', ., ' ')) or . = //objects//*[self::columns or self::rows]/@name or . = 'untyped' and $worded or ../@object = $holders/@name and (. = 'held' or . = 'cards' or . = 'hidden' and $seen-holders or . = $holders/holds/counts/@variable or starts-with(., 'top.') and (. = 'top.worth' or substring-after(., '.') = $packs/*/variables/variable/@name or substring-after(., '.') = $packs/variables/variable/@name or substring-after(., '.') = $packs/*[self::columns or self::rows]/@name)))">of a number it does not have</xsl:if>
   </xsl:template>
   <!-- how fast a thing goes, where it has no number of that name -->
   <xsl:variable name="numbered-speed" select="//*[self::object or self::group or self::member][variables/variable/@name = 'speed']" />
@@ -166,7 +166,11 @@ function speedOf(thing) {
       <xsl:when test="@total = 'sum'">
         <xsl:variable name="one"><xsl:choose><xsl:when test="count($matched) = 1"><xsl:apply-templates select="$matched" mode="one" /></xsl:when><xsl:otherwise>thing</xsl:otherwise></xsl:choose></xsl:variable>
         <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$matched" /></xsl:call-template>
-        <xsl:value-of select="concat('.reduce((sum, ', $one, ') =&gt; sum + ', $one, '.')" /><xsl:call-template name="field-name"><xsl:with-param name="name" select="@variable" /></xsl:call-template>
+        <xsl:value-of select="concat('.reduce((sum, ', $one, ') =&gt; sum + ')" />
+        <xsl:choose>
+          <xsl:when test="@object = $holders/@name"><xsl:call-template name="held-number"><xsl:with-param name="it" select="$one" /><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
+          <xsl:otherwise><xsl:value-of select="concat($one, '.')" /><xsl:call-template name="field-name"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:otherwise>
+        </xsl:choose>
         <xsl:text>, 0) </xsl:text><xsl:apply-templates select="$number" mode="sign" /><xsl:text> </xsl:text><xsl:apply-templates select="$number" mode="value" />
       </xsl:when>
       <xsl:when test="any and not(@object or @class or @variable)"><xsl:apply-templates select="any" mode="test"><xsl:with-param name="it" select="$it" /><xsl:with-param name="among" select="$among" /></xsl:apply-templates></xsl:when>
@@ -259,7 +263,7 @@ function speedOf(thing) {
           </xsl:choose>
         </xsl:when>
         <xsl:when test="@variable = 'untyped'"><xsl:value-of select="concat($it, '.word.length')" /></xsl:when>
-        <xsl:when test="@object = $holders/@name and (@variable = 'held' or @variable = 'cards' or @variable = $holders[@name = current()/@object]/holds/counts/@variable or starts-with(@variable, 'top.'))"><xsl:call-template name="held-number"><xsl:with-param name="it" select="$it" /><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
+        <xsl:when test="@object = $holders/@name and (@variable = 'held' or @variable = 'cards' or @variable = 'hidden' or @variable = $holders[@name = current()/@object]/holds/counts/@variable or starts-with(@variable, 'top.'))"><xsl:call-template name="held-number"><xsl:with-param name="it" select="$it" /><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
         <xsl:otherwise><xsl:value-of select="$it" /><xsl:call-template name="field-of"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:otherwise>
       </xsl:choose>
       <xsl:text> </xsl:text><xsl:apply-templates select="$number" mode="sign" /><xsl:text> </xsl:text>

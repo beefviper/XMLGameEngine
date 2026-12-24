@@ -213,6 +213,7 @@ set(data_generators
 	"games/generators/web-js/friction.xsl"
 	"games/generators/web-js/generate.xsl"
 	"games/generators/web-js/grip.xsl"
+	"games/generators/web-js/hands.xsl"
 	"games/generators/web-js/holders.xsl"
 	"games/generators/web-js/images.xsl"
 	"games/generators/web-js/inputs.xsl"

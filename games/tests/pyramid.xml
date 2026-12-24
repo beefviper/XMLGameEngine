@@ -84,6 +84,17 @@
     <expect object="pairs" variable="held"><equal>0</equal></expect>
   </test>
 
+  <test name="again" from="laid">
+    <says>one put back among others can be taken again at once</says>
+    <send object="cards.2.1" into="waste" /> <send object="cards.3.1" into="waste" />
+    <point><x><add><value>waste.x</value><value>20</value></add></x><y><add><value>waste.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="hand" sprite="held" />
+    <tap button="x" />
+    <expect object="cards.3.1" holder="waste" />
+    <tap button="space" />
+    <expect object="hand" sprite="held" />
+  </test>
+
   <test name="freed" from="pair">
     <says>the two on a card gone, it is free</says>
     <point><x><add><value>cards.11.4.x</value><value>20</value></add></x><y><add><value>cards.11.4.y</value><value>30</value></add></y></point> <tap button="space" />

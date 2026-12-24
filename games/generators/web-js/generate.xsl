@@ -31,6 +31,7 @@
   <xsl:include href="page.xsl" />
   <xsl:include href="objects.xsl" />
   <xsl:include href="holders.xsl" />
+  <xsl:include href="hands.xsl" />
   <xsl:include href="images.xsl" />
   <xsl:include href="inputs.xsl" />
   <xsl:include href="collisions.xsl" />

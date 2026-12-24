@@ -231,11 +231,11 @@ function touchesAny(thing, others) {
   <xsl:variable name="counts"><xsl:for-each select="$grids"><n><xsl:value-of select="sum(columns[not(*)]) * (1 - not(rows)) * sum(rows[not(*)]) + (sum(columns[not(*)]) * not(rows) + sum(rows[not(*)]) * not(columns)) + sum(@many)" /></n></xsl:for-each></xsl:variable>
   <xsl:variable name="crowded" select="$touches and sum(exsl:node-set($counts)/n[string(number(.)) != 'NaN']) &gt; 150" />
 
-  <xsl:key name="verb" match="collision/* | frame/* | full/* | line/* | action/* | input/*[not(self::button)] | condition/* | otherwise/* | timer/* | then/*" use="name()" />
+  <xsl:key name="verb" match="collision/* | frame/* | full/* | line/* | action/* | input/*[not(self::button)] | condition/* | otherwise/* | timer/* | then/* | starts/distribute | picked/send" use="name()" />
 
   <!-- The verbs the game uses, each once, a function each. -->
   <xsl:template name="verbs">
-    <xsl:for-each select="(//collision/* | //frame/* | //checks/*/* | //action/* | //input/* | //condition/* | //otherwise/* | //timer/* | //then/*)[generate-id() = generate-id(key('verb', name())[1])]">
+    <xsl:for-each select="(//collision/* | //frame/* | //checks/*/* | //action/* | //input/* | //condition/* | //otherwise/* | //timer/* | //then/* | //starts/distribute | //picked/send)[generate-id() = generate-id(key('verb', name())[1])]">
       <xsl:sort select="name()" />
       <xsl:apply-templates select="." mode="function-of" />
     </xsl:for-each>

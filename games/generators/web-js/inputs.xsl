@@ -192,7 +192,7 @@
 
   <!-- <trigger>: the action's function, given the object, or each of a group. One
        that is out of play does nothing. -->
-  <xsl:template match="input/trigger/otherwise" mode="knows"><xsl:if test="../@from and ../following-sibling::* | ../preceding-sibling::* or ../../@axis">beside something else</xsl:if></xsl:template>
+  <xsl:template match="input/trigger/otherwise" mode="knows"><xsl:if test="../@from and (../following-sibling::* | ../preceding-sibling::*[not(self::button)])[not(self::trigger[@from != current()/../@from][@object = current()/../@object])] or ../../@axis">beside something else</xsl:if></xsl:template>
   <xsl:template match="trigger" mode="may-be-out">
     <xsl:param name="object" select="//objects//*[self::object or self::member or self::group][@name = current()/@object]" />
     <xsl:value-of select="boolean($object/descendant-or-self::*[count((. | self::member/parent::group) | $dying) = count($dying) or count(. | $dying) = count($dying)])" />
@@ -224,9 +224,9 @@
         <xsl:when test="$one != ''"><xsl:value-of select="concat($one, '.look')" /></xsl:when>
         <xsl:otherwise><xsl:apply-templates select="$object" mode="called" />.look</xsl:otherwise>
       </xsl:choose>
-      <xsl:value-of select="concat(&quot; === '&quot;, @from, &quot;') &quot;)" />
+      <xsl:value-of select="concat(&quot; === '&quot;, @from, &quot;'&quot;, substring(') ', 1, 2 * not(otherwise)))" />
     </xsl:if>
-    <xsl:if test="otherwise"><xsl:choose><xsl:when test="$joined"> &amp;&amp; !</xsl:when><xsl:otherwise>if (!</xsl:otherwise></xsl:choose></xsl:if>
+    <xsl:if test="otherwise"><xsl:choose><xsl:when test="$joined or @from and not($look-asked)"> &amp;&amp; !</xsl:when><xsl:otherwise>if (!</xsl:otherwise></xsl:choose></xsl:if>
     <xsl:apply-templates select="$object/ancestor-or-self::*[self::object or self::group][actions/action[@name = current()/@action]][1]" mode="function-name"><xsl:with-param name="does" select="concat(@action, substring(' pressed', 1, 8 * (not($steering) and @action = $held-and-more/@name)))" /></xsl:apply-templates>
     <xsl:text>(</xsl:text>
     <xsl:choose>

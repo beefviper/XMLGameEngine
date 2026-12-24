@@ -30,15 +30,56 @@
     <xsl:if test="@sprite"><xsl:if test="all">, undefined</xsl:if><xsl:value-of select="concat(&quot;, '&quot;, @sprite, &quot;'&quot;)" /></xsl:if>
     <xsl:text>)</xsl:text>
   </xsl:template>
+  <!-- <distribute from="stock" into="columns">1<more>1</more></distribute>: so many to
+       each in turn, a card a round, as a game begins; several of them as one. -->
+  <xsl:template match="starts/distribute" mode="knows">
+    <xsl:variable name="near" select="preceding-sibling::*[1]/self::distribute | following-sibling::*[1]/self::distribute" />
+    <xsl:choose>
+      <xsl:when test="not(@from = $seen-holders/@name and @into = $seen-holders/@name)">from or into what holds nothing</xsl:when>
+      <xsl:when test="$near[@from != current()/@from or normalize-space(text()) != normalize-space(current()/text())] or $near and more">beside one of another number</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="distribute/@from | distribute/@into | starts/distribute/more" mode="knows" />
+  <xsl:template match="starts/distribute" mode="do">
+    <xsl:text>deal(</xsl:text><xsl:apply-templates select="$holders[@name = current()/@from]" mode="called" /><xsl:text>, </xsl:text>
+    <xsl:variable name="into" select="$seen-holders[@name = (current() | current()/following-sibling::distribute)/@into]" />
+    <xsl:choose>
+      <xsl:when test="$into[2] or $into/self::object">[<xsl:call-template name="listed"><xsl:with-param name="things" select="$into" /></xsl:call-template>]</xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="$into" mode="called" /></xsl:otherwise>
+    </xsl:choose>
+    <xsl:value-of select="concat(', ', number(text()[normalize-space(.) != '']))" /><xsl:for-each select="more"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:for-each><xsl:text>);</xsl:text>
+  </xsl:template>
+  <xsl:template match="distribute" mode="function-of">
+    <xsl:if test="not(key('verb', 'send'))"><xsl:apply-templates select="//send[1]" mode="function-of" /></xsl:if>
+    <xsl:text>
+// So many to each of some in turn, a card a round</xsl:text><xsl:if test="//distribute/more">, and to each that many more than the one before</xsl:if><xsl:text>.
+function deal(from, onto, count</xsl:text><xsl:if test="//distribute/more">, more = 0</xsl:if><xsl:text>) {
+</xsl:text>
+    <xsl:choose>
+      <xsl:when test="//distribute/more"><xsl:text>  const wanted = i =&gt; count + i * more;
+  for (let round = 0; round &lt; wanted(onto.length - 1); ++round) {
+    onto.forEach((pile, i) =&gt; { if (round &lt; wanted(i)) send(from, pile, 1); });
+  }
+</xsl:text></xsl:when>
+      <xsl:otherwise><xsl:text>  for (let round = 0; round &lt; count; ++round) {
+    for (const pile of onto) send(from, pile, 1);
+  }
+</xsl:text></xsl:otherwise>
+    </xsl:choose>
+    <xsl:if test="$holders/holds/top"><xsl:text>  onto.forEach(showTop);&#10;</xsl:text></xsl:if>
+    <xsl:text>}
+</xsl:text>
+  </xsl:template>
+
   <xsl:template match="send" mode="function-of">
-    <xsl:if test="$seen-holders and //send[@from = $holders/@name]"><xsl:text>
+    <xsl:if test="$seen-holders and (//send[@from = $holders/@name] or $holders/holds/picked or //distribute)"><xsl:text>
 // So many of what one holds, or all of it, onto another, the top one first. Whether
 // there was anything.
 function send(from, into, count = from.has.length</xsl:text><xsl:if test="//send/@sprite">, look = undefined</xsl:if><xsl:text>) {
   const sent = from.has.splice(-Math.min(count, from.has.length)).reverse();
   lay(sent, into</xsl:text><xsl:if test="//send/@sprite">, look</xsl:if><xsl:text>);
-  layOut(from);
-  return sent.length &gt; 0;
+</xsl:text><xsl:if test="$holders/holds/top"><xsl:text>  showTop(from);&#10;</xsl:text></xsl:if><xsl:text>  layOut(from);
+</xsl:text><xsl:text>  return sent.length &gt; 0;
 }
 </xsl:text></xsl:if>
     <xsl:if test="not($seen-holders) and //send[not(@object)]"><xsl:text>
