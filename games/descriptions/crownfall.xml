@@ -326,12 +326,9 @@
             <marks>
               <last object="lastmark" />
             </marks>
-            <marks sprite="free">
-              <movable object="movablemark" variable="options.movable" />
-            </marks>
             <marks sprite="held">
               <held object="heldmark" />
-              <moves object="movemark" variable="options.moves" />
+              <moves object="movemark" />
             </marks>
             <actions>
               <action name="up"><hop direction="up" /></action>
