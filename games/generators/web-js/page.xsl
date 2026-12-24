@@ -51,6 +51,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="styles" />
     <xsl:call-template name="value-functions" />
     <xsl:call-template name="pictures" />
+    <xsl:call-template name="sheets" />
     <xsl:call-template name="objects" />
     <xsl:call-template name="paths" />
     <xsl:call-template name="sounds" />
@@ -189,6 +190,7 @@ function play(now) {
     <xsl:text>
 &lt;/script&gt;</xsl:text>
     <xsl:call-template name="font" />
+    <xsl:call-template name="image-files" />
     <xsl:if test="not($texts)"><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:text>&lt;/body&gt;
 &lt;/html&gt;
@@ -272,6 +274,8 @@ function drawThing(thing) {
             <xsl:if test="$shapes or $tethers">, color</xsl:if>
             <xsl:if test="$circles and not($round-looks)">, round</xsl:if>
             <xsl:if test="$bitmaps and not($animations)">, picture</xsl:if>
+            <xsl:if test="$images">, image</xsl:if>
+            <xsl:if test="$cuts">, sheet, cell</xsl:if>
             <xsl:if test="$texts">, words, style</xsl:if>
             <xsl:if test="$tethers">, ends, thickness</xsl:if>
           </xsl:variable>
@@ -285,7 +289,7 @@ function drawThing(thing) {
           <xsl:if test="$animations"><xsl:text>  const picture = pictureOf(thing);&#10;</xsl:text></xsl:if>
         </xsl:if>
         <xsl:choose>
-          <xsl:when test="$texts and not($shapes or $bitmaps or $tethers)"><xsl:text>  write(thing, words(), style);&#10;</xsl:text></xsl:when>
+          <xsl:when test="$texts and not($shapes or $bitmaps or $images or $cuts or $tethers)"><xsl:text>  write(thing, words(), style);&#10;</xsl:text></xsl:when>
           <xsl:otherwise>
             <xsl:if test="//objects//sprite[@name][not(*)] or $kinds[timers][not(sprite or member/sprite or ancestor::group/sprite)]">
               <xsl:text>  if (!(</xsl:text>
@@ -299,6 +303,7 @@ function drawThing(thing) {
   }
 </xsl:text>
             </xsl:if>
+            <xsl:call-template name="drawing-images" />
             <xsl:if test="$tethers">
               <xsl:text>  if (ends) {
     drawLine(ends(), thickness, color);
@@ -331,6 +336,7 @@ function drawThing(thing) {
         </xsl:choose>
         <xsl:text>}&#10;</xsl:text>
         <xsl:call-template name="lines" />
+        <xsl:call-template name="cell-drawing" />
         <xsl:if test="$kinds/heading and $squared">
           <xsl:text>
 // One with a heading is turned about its middle, clockwise.

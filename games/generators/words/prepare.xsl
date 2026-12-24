@@ -34,6 +34,7 @@
   <xsl:include href="animations.xsl" />
   <xsl:include href="copies.xsl" />
   <xsl:include href="holders.xsl" />
+  <xsl:include href="images.xsl" />
   <xsl:include href="lines.xsl" />
   <xsl:include href="pieces.xsl" />
   <xsl:include href="scenes.xsl" />

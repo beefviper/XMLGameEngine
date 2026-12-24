@@ -44,7 +44,7 @@
   <xsl:template match="group/@many | group/@looks | object/@looks | group/@letters" mode="knows" />
 
   <!-- Rows of it that go each at a speed of its own. -->
-  <xsl:template match="group[rows]/row[velocity][not(*[not(self::number or self::odd or self::even or self::velocity)])] | row/@number | row/number | row/odd | row/even" mode="knows" />
+  <xsl:template match="group[rows]/row[velocity or variables][not(*[not(self::number or self::odd or self::even or self::velocity or self::variables)])] | row/variables | row/variables/variable | row/@number | row/number | row/odd | row/even" mode="knows" />
 
   <!-- Rows that look each their own way, as prepare.xsl has made them: every row, or
        the odd and the even. -->
@@ -424,8 +424,8 @@
     <xsl:apply-templates select="$kind" mode="walk-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:if test="$kind/facing and not($kind/maze) and $kind//fire"><xsl:value-of select="concat($indent, &quot;facing: '&quot;, normalize-space($kind/facing), &quot;',&#10;&quot;)" /></xsl:if>
     <xsl:if test="count(. | $placed-by-size) = count($placed-by-size)"><xsl:apply-templates select="." mode="place-function"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:if>
-    <xsl:if test="self::group"><xsl:apply-templates select="." mode="pack-numbers"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:if>
-    <xsl:apply-templates select="variables/variable | parent::group/variables/variable[not(@name = current()/variables/variable/@name)]" mode="number-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:if test="self::group"><xsl:apply-templates select="." mode="pack-numbers"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates><xsl:call-template name="numbers-by-row"><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:if>
+    <xsl:apply-templates select="variables/variable[not(@name = current()/row/variables/variable/@name)] | parent::group/variables/variable[not(@name = current()/variables/variable/@name)]" mode="number-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="push-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="foot-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="pull-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
@@ -443,6 +443,13 @@
     <xsl:apply-templates select="$kind/timers" mode="record"><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="it" select="$one" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="follow"><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="it" select="$one" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="record-rules"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+  </xsl:template>
+
+  <!-- one of a thing that is not seen, worked out from others whenever it is asked for -->
+  <xsl:template match="object[not(sprite)]/variables/variable[@update = 'live']" mode="number-field" priority="2">
+    <xsl:param name="indent" select="'  '" />
+    <xsl:value-of select="concat($indent, 'get ')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
+    <xsl:text>() { return </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>; },&#10;</xsl:text>
   </xsl:template>
 
   <!-- score: 0, one drawn at random being drawn as the thing starts -->
@@ -487,7 +494,7 @@
           <xsl:value-of select="$indent" /><xsl:text>  </xsl:text>
           <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
           <xsl:choose>
-            <xsl:when test="*"><xsl:text>: { </xsl:text><xsl:apply-templates select="text | rectangle | circle | bitmap | animation" mode="looks-like"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates><xsl:apply-templates select="animation/then" mode="after-look"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates><xsl:text> },&#10;</xsl:text></xsl:when>
+            <xsl:when test="*"><xsl:text>: { </xsl:text><xsl:apply-templates select="text | rectangle | circle | bitmap | animation | image | cell" mode="looks-like"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates><xsl:apply-templates select="animation/then" mode="after-look"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates><xsl:text> },&#10;</xsl:text></xsl:when>
             <xsl:otherwise><xsl:text>: {},&#10;</xsl:text></xsl:otherwise>
           </xsl:choose>
         </xsl:for-each>
@@ -567,6 +574,25 @@
         <xsl:call-template name="along"><xsl:with-param name="own" select="velocity/*[name() = $axis]" /><xsl:with-param name="shared" select="parent::group/velocity/*[name() = $axis]" /></xsl:call-template>
       </xsl:otherwise>
     </xsl:choose>
+  </xsl:template>
+  <!-- [10, 20, 30][row]: a number of each row's own -->
+  <xsl:template name="numbers-by-row">
+    <xsl:param name="indent" />
+    <xsl:variable name="group" select="." />
+    <xsl:for-each select="row/variables/variable[not(@name = ../../preceding-sibling::row/variables/variable/@name)]">
+      <xsl:variable name="name" select="@name" />
+      <xsl:value-of select="$indent" /><xsl:call-template name="camel"><xsl:with-param name="name" select="$name" /></xsl:call-template><xsl:text>: [</xsl:text>
+      <xsl:for-each select="$group"><xsl:call-template name="number-by-row"><xsl:with-param name="name" select="$name" /></xsl:call-template></xsl:for-each>
+      <xsl:text>][row],&#10;</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
+  <xsl:template name="number-by-row">
+    <xsl:param name="name" />
+    <xsl:param name="number" select="1" />
+    <xsl:if test="$number &gt; 1">, </xsl:if>
+    <xsl:variable name="own" select="row[@number = $number or number = $number or odd and $number mod 2 = 1 or even and $number mod 2 = 0]/variables/variable[@name = $name] | variables/variable[@name = $name]" />
+    <xsl:apply-templates select="$own[parent::variables/parent::row][last()] | $own[not($own/parent::variables/parent::row)]" mode="value" /><xsl:if test="not($own)">0</xsl:if>
+    <xsl:if test="$number &lt; rows"><xsl:call-template name="number-by-row"><xsl:with-param name="name" select="$name" /><xsl:with-param name="number" select="$number + 1" /></xsl:call-template></xsl:if>
   </xsl:template>
   <!-- 90, -150, 120: that of each row, the last <row> that has it -->
   <xsl:template name="speed-by-row">

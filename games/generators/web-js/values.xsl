@@ -76,7 +76,16 @@
   <!-- <self>worth</self>: of the thing whose rule or action it is in -->
   <xsl:template match="map/group/sprite/text/number/self | collision/*//self | action/*//self | object/timers//self | group/timers//self" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
-    <xsl:if test="not($its/descendant-or-self::*/variables/variable[@name = normalize-space(current())] or $its/parent::map and contains(' column row ', concat(' ', normalize-space(.), ' ')))">of a number it does not have</xsl:if>
+    <xsl:if test="not($its/descendant-or-self::*/variables/variable[@name = normalize-space(current())] or contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')) or $its/parent::map and contains(' column row ', concat(' ', normalize-space(.), ' ')))">of a number it does not have</xsl:if>
+  </xsl:template>
+  <!-- <other>worth</other>: of what it touches -->
+  <xsl:template match="collision//other[normalize-space(text()) != '']" mode="knows">
+    <xsl:variable name="rule" select="ancestor::collision[@class or @object][1]" />
+    <xsl:variable name="met" select="$movable[ancestor-or-self::*[@class][1]/@class = $rule/@class or ancestor-or-self::*/@name = $rule/@object]" />
+    <xsl:if test="not($met) or not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' '))) and $met[not((ancestor-or-self::*/variables | row/variables)/variable/@name = normalize-space(current()))]">of a number not all it touches have</xsl:if>
+  </xsl:template>
+  <xsl:template match="other" mode="operation">
+    <xsl:text>other.</xsl:text><xsl:call-template name="field-name"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template>
   </xsl:template>
   <xsl:template match="conditions/condition/*//self | set[@who = 'others']//others" mode="knows">
     <xsl:if test="not(count(ancestor::condition[last()] | $each-found) = count($each-found))">where it is of none</xsl:if>

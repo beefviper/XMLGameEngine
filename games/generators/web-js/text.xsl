@@ -26,7 +26,7 @@
   <xsl:variable name="texts" select="//objects//sprite/text" />
 
   <!-- Whether the page has more than plain white rectangles to draw. -->
-  <xsl:variable name="colored" select="//rectangle/color | //circle | //objects//bitmap | //objects//animation | $tethers | /game/window/background | $texts" />
+  <xsl:variable name="colored" select="//rectangle/color | //circle | //objects//bitmap | //objects//animation | $tethers | /game/window/background | $texts | $images | $cuts" />
 
   <!-- 'white', or the name of the page's own colour where a browser means
        another by it. -->
