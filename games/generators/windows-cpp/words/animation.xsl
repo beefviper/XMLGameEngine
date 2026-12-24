@@ -87,8 +87,9 @@ struct Animation
 
   <!-- before the waits: each thing of the screen on top on to its next picture -->
   <xsl:template name="animate">
-    <xsl:for-each select="$states[objects//sprite/animation]">
-      <xsl:variable name="its" select="$kinds[generate-id(ancestor::state) = generate-id(current())]" />
+    <xsl:variable name="shared" select="$kinds[not(ancestor::state)][.//sprite/animation]" />
+    <xsl:for-each select="$states[objects//sprite/animation or shows/show/@object = $shared/ancestor-or-self::*/@name]">
+      <xsl:variable name="its" select="$shared[ancestor-or-self::*/@name = current()/shows/show/@object] | $kinds[generate-id(ancestor::state) = generate-id(current())]" />
       <xsl:variable name="indent" select="concat('&#9;&#9;', substring('&#9;', 1, count($screens)))" />
       <xsl:if test="$screens"><xsl:text>&#9;&#9;if (screen() == </xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>)&#10;&#9;&#9;{&#10;</xsl:text></xsl:if>
       <xsl:choose>

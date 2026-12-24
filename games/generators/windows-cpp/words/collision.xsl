@@ -233,7 +233,7 @@
         </xsl:if>
       </xsl:for-each>
     </xsl:for-each>
-    <xsl:for-each select="$among[not(parent::map)][count(. | $striders) != count($striders)][(. | ancestor::group)/collisions/collision[@edge]]">
+    <xsl:for-each select="$among[not(parent::map/cells)][count(. | $striders) != count($striders)][(. | ancestor::group)/collisions/collision[@edge]]">
       <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
       <xsl:call-template name="in-loop">
         <xsl:with-param name="loops" select="self::group[count(member) != 1]" />
@@ -281,7 +281,7 @@
   <xsl:template match="object | member" mode="captured" />
   <xsl:template match="group" mode="captured">, <xsl:apply-templates select="." mode="one" /></xsl:template>
   <xsl:template match="group[count(member) = 1]" mode="captured" priority="1" />
-  <xsl:template match="group[columns | rows] | group[@copies] | map/group" mode="captured">, &amp;<xsl:apply-templates select="." mode="one" /></xsl:template>
+  <xsl:template match="group[columns | rows] | group[@copies] | map[cells or not(row)]/group" mode="captured">, &amp;<xsl:apply-templates select="." mode="one" /></xsl:template>
 
   <!-- touches.between(ball, *paddle, [this, paddle](Side side) { ballMeets(*paddle, side); }); -->
   <xsl:template name="between">

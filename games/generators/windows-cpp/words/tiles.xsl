@@ -13,9 +13,9 @@
        groups of only such -->
   <xsl:variable name="lettered" select="$grids[string-length(@char) &gt; 1]" />
   <xsl:variable name="by-letter" select="$lettered | $outer-groups[not(.//group[not(group)][not(string-length(@char) &gt; 1)])]" />
-  <xsl:variable name="tile-maps" select="$states/objects/map[not(cells)]" />
+  <xsl:variable name="tile-maps" select="/game/states/objects/map[not(cells)] | $states/objects/map[not(cells)]" />
 
-  <xsl:template match="state/objects/map[row] | group/@map | group/@char | group/@most | centered/on-tile | on-tile/@axis | on-tile/@map | on-tile/@char" mode="knows" />
+  <xsl:template match="state/objects/map[row] | states/objects/map[row][not(cells)] | group/@map | group/@char | group/@most | centered/on-tile | on-tile/@axis | on-tile/@map | on-tile/@char" mode="knows" />
 
   <xsl:template match="map[not(cells)]" mode="record">
     <xsl:text>&#10;&#9;// A letter a tile, for what starts there.&#10;</xsl:text>

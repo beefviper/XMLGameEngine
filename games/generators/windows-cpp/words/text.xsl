@@ -12,7 +12,9 @@
     xmlns:exsl="http://exslt.org/common"
     exclude-result-prefixes="exsl">
 
-  <xsl:variable name="written" select="$objects[sprite/text/*[self::number or self::choose]]" />
+  <xsl:variable name="written" select="$objects[sprite/text/*[self::number or self::choose or self::letter]]" />
+  <!-- rows that each show numbers of their own -->
+  <xsl:variable name="written-rows" select="$grids[not(ancestor::map)][count(sprite) = 1]/sprite[text/*[self::number or self::letter]]/.." />
 
   <!-- pieces of a map with a number on them -->
   <xsl:variable name="written-cells" select="$map-groups[sprite/text/number]" />
@@ -24,6 +26,7 @@
     <xsl:choose>
       <xsl:when test="word and count(*) = 1 and @style" />
       <xsl:when test="ancestor::map and (@style or size) and (count(../../sprite) = 1 or not(number))" />
+      <xsl:when test="$written-rows[count(. | current()/../..) = 1]"><xsl:if test="ancestor::group[1]/velocity or ancestor::group[1]/position//centered">numbers of a group that is centered, or moves</xsl:if></xsl:when>
       <xsl:when test="ancestor::group and not(ancestor::member)">words in a group, the same for all of it</xsl:when>
       <xsl:when test="ancestor::member and ../../sprite[2]">words that one of a group changes</xsl:when>
       <xsl:when test="ancestor::member and number">a number one of a group shows</xsl:when>
@@ -36,6 +39,16 @@
     <xsl:variable name="part" select="substring-after(normalize-space(.), '.')" />
     <xsl:if test="$count = '' and not(self) and not($part = '@scene' and $objects[@name = substring-before(normalize-space(current()), '.')]) and not($objects[@name = substring-before(normalize-space(current()), '.')][(. | parent::group)/variables/variable/@name = $part or contains(' x y width height velocity.x velocity.y ', concat(' ', $part, ' '))])">a number nothing here has</xsl:if>
   </xsl:template>
+
+  <!-- <letter>: the letter that number is, A of 0 -->
+  <xsl:template match="text/letter" mode="knows"><xsl:if test="* and not(self)">worked out from others</xsl:if></xsl:template>
+  <xsl:template match="text/letter" mode="verb">
+// The letter that number stands for: A of 0, and round again after Z.
+inline std::string letterOf(int number)
+{
+	return std::string(1, static_cast&lt;char&gt;('A' + (number % 26 + 26) % 26));
+}
+</xsl:template>
 
   <!-- the files of the fonts, each once -->
   <xsl:template match="style/font | text/font" mode="knows" />
@@ -106,13 +119,14 @@
     <xsl:param name="thing" />
     <xsl:param name="indent" select="'&#9;&#9;'" />
     <xsl:value-of select="concat($indent, 'write(', $thing, ', ')" />
-    <xsl:for-each select="text/*[self::content or self::number or self::choose or self::word]">
-      <xsl:if test="position() &gt; 1"> + " " + </xsl:if>
+    <xsl:for-each select="text/*[self::content or self::number or self::choose or self::word or self::letter]">
+      <xsl:if test="position() &gt; 1"><xsl:choose><xsl:when test="self::letter and preceding-sibling::*[1][self::letter]"> + </xsl:when><xsl:otherwise> + " " + </xsl:otherwise></xsl:choose></xsl:if>
       <xsl:choose>
+        <xsl:when test="self::letter"><xsl:text>letterOf(</xsl:text><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates><xsl:text>)</xsl:text></xsl:when>
         <xsl:when test="self::word"><xsl:value-of select="concat($thing, '.word')" /></xsl:when>
         <xsl:when test="self::choose"><xsl:apply-templates select="." mode="written" /></xsl:when>
         <xsl:when test="self::number">
-          <xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable>
+          <xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template><xsl:apply-templates select="self/ancestor::group[1][count(. | $written-rows) = count($written-rows)]/variables/variable[@name = normalize-space(current())]" mode="is-count" /></xsl:variable>
           <xsl:choose><xsl:when test="$count != ''">std::to_string(</xsl:when><xsl:otherwise>shown(</xsl:otherwise></xsl:choose><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates><xsl:text>)</xsl:text>
         </xsl:when>
         <xsl:when test="position() = 1 and last() &gt; 1">
@@ -133,7 +147,7 @@
   </xsl:template>
 
   <xsl:template name="write-numbers">
-    <xsl:if test="$written or $written-cells">
+    <xsl:if test="$written or $written-cells or $written-rows">
       <xsl:text>
 	// The words that show a number, as it is now.
 	void Game::writeNumbers()
@@ -151,6 +165,11 @@
         <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates><xsl:text>&#9;&#9;{&#10;</xsl:text>
         <xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="string($one)" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
         <xsl:value-of select="concat('&#9;&#9;&#9;putInCell(', $one, ', ')" /><xsl:apply-templates select=".." mode="field" /><xsl:value-of select="concat(', ', $one, '.cell);&#10;&#9;&#9;}&#10;')" />
+      </xsl:for-each>
+      <xsl:for-each select="$written-rows">
+        <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+        <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates><xsl:text>&#9;&#9;{&#10;</xsl:text>
+        <xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="string($one)" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates><xsl:text>&#9;&#9;}&#10;</xsl:text>
       </xsl:for-each>
       <!-- what stands beside words that grow -->
       <xsl:apply-templates select="$objects[position//*[not(*)][substring-after(normalize-space(.), '.') = 'width' or substring-after(normalize-space(.), '.') = 'height'][substring-before(normalize-space(.), '.') = $written/@name]][count(. | $written) != count($written)][not(position/*[@update])]" mode="put-in-place" />

@@ -64,6 +64,8 @@
     <xsl:text>);</xsl:text><xsl:if test="$to-the-last"> }</xsl:if>
   </xsl:template>
 
+  <!-- enterWave, or startHive where there is no other to enter -->
+  <xsl:template match="scenes" mode="scene-enter"><xsl:choose><xsl:when test="scene[2]">enter</xsl:when><xsl:otherwise>start</xsl:otherwise></xsl:choose><xsl:apply-templates select="." mode="scene-title" /></xsl:template>
   <!-- Wave, waves, wave(), waveNow -->
   <xsl:template match="scenes" mode="scene-title"><xsl:call-template name="capital"><xsl:with-param name="name" select="@one" /></xsl:call-template></xsl:template>
   <xsl:template match="scenes" mode="scene-type"><xsl:call-template name="free-name"><xsl:with-param name="name"><xsl:apply-templates select="." mode="scene-title" /></xsl:with-param></xsl:call-template></xsl:template>
@@ -157,12 +159,12 @@
   <xsl:template name="scene-names">
     <xsl:for-each select="$scenes">
       <xsl:if test="scene/variables/variable or scene/look"><xsl:text>&#9;&#9;const </xsl:text><xsl:apply-templates select="." mode="scene-type" /><xsl:text>&amp; </xsl:text><xsl:apply-templates select="." mode="scene-one" /><xsl:text>() const { return </xsl:text><xsl:apply-templates select="." mode="scene-all" /><xsl:text>.at(static_cast&lt;std::size_t&gt;(</xsl:text><xsl:apply-templates select="." mode="scene-now" /><xsl:text> - 1)); }&#10;</xsl:text></xsl:if>
-      <xsl:text>&#9;&#9;void enter</xsl:text><xsl:apply-templates select="." mode="scene-title" /><xsl:text>(int number);&#10;</xsl:text>
+      <xsl:text>&#9;&#9;void </xsl:text><xsl:apply-templates select="." mode="scene-enter" /><xsl:text>(</xsl:text><xsl:if test="scene[2]">int number</xsl:if><xsl:text>);&#10;</xsl:text>
       <xsl:for-each select="$rooms-of-maps"><xsl:text>&#9;&#9;const Map&amp; </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text> const { return </xsl:text><xsl:apply-templates select="." mode="of-rooms" /><xsl:text>.at(static_cast&lt;std::size_t&gt;(</xsl:text><xsl:apply-templates select="$scenes" mode="scene-now" /><xsl:text> - 1)); }&#10;</xsl:text></xsl:for-each>
     </xsl:for-each>
   </xsl:template>
   <xsl:template name="scene-fields">
-    <xsl:for-each select="$scenes"><xsl:text>&#9;&#9;int </xsl:text><xsl:apply-templates select="." mode="scene-now" /><xsl:value-of select="concat(' = 1; // of the ', @many, ', counted from 1&#10;')" /></xsl:for-each>
+    <xsl:for-each select="$scenes[scene[2]]"><xsl:text>&#9;&#9;int </xsl:text><xsl:apply-templates select="." mode="scene-now" /><xsl:value-of select="concat(' = 1; // of the ', @many, ', counted from 1&#10;')" /></xsl:for-each>
     <xsl:call-template name="room-fields" />
     <xsl:for-each select="$scene-timers"><xsl:text>&#9;&#9;float </xsl:text><xsl:apply-templates select="." mode="clock" /><xsl:text> = 0;&#10;</xsl:text></xsl:for-each>
   </xsl:template>
@@ -219,8 +221,12 @@
   <xsl:template name="scene-functions">
     <xsl:call-template name="room-functions" />
     <xsl:for-each select="$scenes[not(@rooms)]">
-      <xsl:value-of select="concat('&#10;&#9;// What every ', @one, ' has, as it starts in that one.&#10;&#9;void Game::enter')" /><xsl:apply-templates select="." mode="scene-title" /><xsl:text>(int number)&#10;&#9;{&#10;</xsl:text><xsl:call-template name="undo-forgotten"><xsl:with-param name="entering" select="true()" /></xsl:call-template><xsl:text>&#9;&#9;</xsl:text>
-      <xsl:apply-templates select="." mode="scene-now" /><xsl:text> = number;&#10;</xsl:text>
+      <xsl:choose>
+        <xsl:when test="scene[2]"><xsl:value-of select="concat('&#10;&#9;// What every ', @one, ' has, as it starts in that one.&#10;')" /></xsl:when>
+        <xsl:otherwise><xsl:value-of select="concat('&#10;&#9;// The ', @one, ', as it starts.&#10;')" /></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>&#9;void Game::</xsl:text><xsl:apply-templates select="." mode="scene-enter" /><xsl:text>(</xsl:text><xsl:if test="scene[2]">int number</xsl:if><xsl:text>)&#10;&#9;{&#10;</xsl:text><xsl:call-template name="undo-forgotten"><xsl:with-param name="entering" select="true()" /></xsl:call-template>
+      <xsl:if test="scene[2]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="scene-now" /><xsl:text> = number;&#10;</xsl:text></xsl:if>
       <xsl:call-template name="lay-again" />
       <xsl:call-template name="beginnings-again"><xsl:with-param name="of" select="$beginnings[ancestor::scene]" /></xsl:call-template>
       <xsl:if test="scene/conditions[count(. | $begun) = count($begun)]"><xsl:text>&#9;&#9;</xsl:text><xsl:call-template name="new-name" /><xsl:text> = true;&#10;</xsl:text></xsl:if>

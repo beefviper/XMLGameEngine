@@ -39,8 +39,8 @@
   <xsl:template match="map/row[string-length() != string-length(../row[1])]" mode="knows" priority="2">of another length than the first</xsl:template>
   <xsl:template match="map/@name[. = //objects//*[self::object or self::group or self::member]/@name]" mode="knows" priority="2">that an object has already</xsl:template>
   <xsl:template match="map/object/@char | map/group/@char" mode="knows" />
-  <xsl:template match="map/object[not(@char)] | map/group[not(@char or kind)][not(@name = //spawn/@object or shape or @marks or @name = ../group/letter/@group or @name = ../*/trail/@object)]" mode="knows" priority="2">that stands in no cell</xsl:template>
-  <xsl:template match="map/object[not(sprite)] | map/group[not(sprite or shape)] | map/group[sprite[2]][sprite/animation][not(kinds)]" mode="knows" priority="2">in a map's cells with no look, or with several that move</xsl:template>
+  <xsl:template match="map[cells or not(row)]/object[not(@char)] | map[cells or not(row)]/group[not(@char or kind)][not(@name = //spawn/@object or shape or @marks or @name = ../group/letter/@group or @name = ../*/trail/@object)]" mode="knows" priority="2">that stands in no cell</xsl:template>
+  <xsl:template match="map[cells or not(row)]/object[not(sprite)] | map[cells or not(row)]/group[not(sprite or shape)] | map/group[sprite[2]][sprite/animation][not(kinds)]" mode="knows" priority="2">in a map's cells with no look, or with several that move</xsl:template>
   <xsl:template match="map/*/position | map/*/velocity | map/group/member | map/group/columns | map/group/rows | map/group/padding | map/object/sprite/text | map//move | map//bounce | map//stick | map//deflect | map//reset" mode="knows" priority="4">in a map's cells</xsl:template>
   <xsl:template match="map/object/facing" mode="knows" /><!-- nothing written yet asks which way it looks -->
   <xsl:template match="map/object[actions/action//go]/chain[@object = ../../group/@name] | map/group[actions/action//go]/chain[@object = ../@name] | chain/@object" mode="knows" />
@@ -176,7 +176,10 @@
         <xsl:if test="@copies"><xsl:value-of select="concat('&#9;&#9;', $field, '.splice(', $field, '.end(), ')" /><xsl:apply-templates select="." mode="coming" /><xsl:text>);&#10;</xsl:text></xsl:if>
       </xsl:for-each>
       <xsl:call-template name="who-is-here" />
-      <xsl:for-each select="$states[not(shows/show/@state) and not(scenes/@rooms)][(objects/descendant::*[self::object or self::group][sprite or member/sprite][not(ancestor::object)])[1][columns | rows | self::group[parent::map or @copies]]]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>.clear();&#10;</xsl:text></xsl:for-each>
+      <xsl:for-each select="$states[not(shows/show/@state) and not(scenes/@rooms)]">
+        <xsl:variable name="first" select="($kinds[not(ancestor::state)][ancestor-or-self::*/@name = current()/shows/show/@object] | objects/descendant::*[self::object or self::group])[sprite or member/sprite][not(ancestor::object)][1]" />
+        <xsl:if test="$first[columns | rows | self::group[parent::map or @copies]]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>.clear();&#10;</xsl:text></xsl:if>
+      </xsl:for-each>
       <xsl:for-each select="$listed[.//group/@copies]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>.clear();&#10;</xsl:text></xsl:for-each>
       <xsl:call-template name="fill-wholes"><xsl:with-param name="its" select="$listed[.//group/@copies]" /></xsl:call-template>
       <xsl:call-template name="fill-lists" />
@@ -185,7 +188,7 @@
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="map/group" mode="loop" priority="3">
+  <xsl:template match="map[cells or not(row)]/group" mode="loop" priority="3">
     <xsl:param name="indent" />
     <xsl:param name="called"><xsl:apply-templates select="." mode="one" /></xsl:param>
     <xsl:param name="end" select="'&#10;'" />

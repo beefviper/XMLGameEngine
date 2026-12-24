@@ -100,6 +100,46 @@
   <xsl:template match="@* | node()" mode="shaped"><xsl:copy><xsl:apply-templates select="@* | node()" mode="shaped" /></xsl:copy></xsl:template>
   <xsl:template match="action/move" mode="shaped"><hold-step><xsl:copy-of select="@* | node()" /></hold-step></xsl:template>
   <xsl:template match="action/turn" mode="shaped"><quarter-turn><xsl:copy-of select="@* | node()" /></quarter-turn></xsl:template>
+  <!-- how many play, where nothing asks -->
+  <xsl:template match="input/people[not(//seat or //people[not(parent::input)])]" mode="apart" />
+  <!-- a number of its own, told by the name of the group it is in -->
+  <xsl:template match="objects//group//text/*[self::number or self::letter][not(*)][starts-with(normalize-space(.), concat(ancestor::group[1]/@name, '.'))][not(contains(substring-after(normalize-space(.), '.'), '.'))]" mode="apart">
+    <xsl:copy><self><xsl:value-of select="substring-after(normalize-space(.), '.')" /></self></xsl:copy>
+  </xsl:template>
+  <!-- What a path has one do on the way is an action of who sets off on it: dive-way,
+       told by the number of the step. How far a step goes that hangs on where
+       something is, too. -->
+  <xsl:key name="path-named" match="paths/path[step[*[not(self::x or self::y or self::bend)] or .//self or .//*[not(*)][contains(., '.')][string(number(.)) = 'NaN']]]" use="@name" />
+  <xsl:key name="sets-off" match="objects/*//follow[not(@object)][ancestor::actions]" use="@path" />
+  <xsl:template match="objects//actions[key('path-named', action//follow[not(@object)]/@path)]" mode="apart">
+    <xsl:variable name="its" select="." />
+    <actions>
+      <xsl:apply-templates select="@* | node()" mode="apart" />
+      <xsl:for-each select="key('path-named', action//follow[not(@object)]/@path)[not($its/../ancestor::group/actions/action//follow[not(@object)]/@path = @name)]">
+        <action name="{@name}-way">
+          <xsl:for-each select="step">
+            <xsl:variable name="live" select="(x | y)[descendant-or-self::*[not(*)][self::self or contains(., '.') and string(number(.)) = 'NaN']]" />
+            <xsl:if test="$live or *[not(self::x or self::y or self::bend)]">
+              <condition who="self" variable="step"><equal><xsl:value-of select="count(preceding-sibling::step | preceding-sibling::home)" /></equal>
+                <xsl:if test="$live"><leg><xsl:apply-templates select="$live" mode="apart" /></leg></xsl:if>
+                <xsl:apply-templates select="*[not(self::x or self::y or self::bend)]" mode="apart" />
+              </condition>
+            </xsl:if>
+          </xsl:for-each>
+        </action>
+      </xsl:for-each>
+    </actions>
+  </xsl:template>
+  <xsl:template match="paths/path[key('sets-off', @name)][key('path-named', @name)]" mode="apart">
+    <path way="{@name}-way"><xsl:apply-templates select="@* | node()" mode="apart" /></path>
+  </xsl:template>
+  <xsl:template match="paths/path[key('sets-off', @name)][key('path-named', @name)]/step" mode="apart">
+    <xsl:variable name="live" select="(x | y)[descendant-or-self::*[not(*)][self::self or contains(., '.') and string(number(.)) = 'NaN']]" />
+    <step>
+      <xsl:if test="$live"><xsl:attribute name="live"><xsl:value-of select="name($live[1])" /></xsl:attribute></xsl:if>
+      <xsl:apply-templates select="(x | y)[count(. | $live) != count($live)] | bend" mode="apart" />
+    </step>
+  </xsl:template>
   <!-- a step from cell to cell is not a speed -->
   <xsl:template match="objects/map[cells]/object/actions/action/move | objects/map[cells]/group[not(.//shape)]/actions/action/move" mode="apart"><hold-step><xsl:apply-templates select="@* | node()" mode="apart" /></hold-step></xsl:template>
   <!-- what a line is drawn with -->

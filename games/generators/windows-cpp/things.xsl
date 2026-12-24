@@ -15,7 +15,7 @@
 
   <!-- The objects and groups of the game and its states, those of its maps too, and each thing among
        them: an object, or a group's member (rows of things are an array). -->
-  <xsl:variable name="kinds" select="(/game/states/objects | $states/objects | $states/objects/map)/*[self::object or self::group[not(group)]] | (/game/states/objects | $states/objects)/group//group[not(group)]" />
+  <xsl:variable name="kinds" select="(/game/states/objects | $states/objects | /game/states/objects/map | $states/objects/map)/*[self::object or self::group[not(group)]] | (/game/states/objects | $states/objects | /game/states/objects/map[not(cells)])/group//group[not(group)]" />
   <!-- The groups that hold groups: the rules and the record all of theirs share. -->
   <xsl:variable name="outer-groups" select="(/game/states/objects | $states/objects)//group[group]" />
   <xsl:variable name="objects" select="$kinds[self::object] | $kinds/member" />

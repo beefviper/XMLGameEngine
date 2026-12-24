@@ -73,6 +73,24 @@
       </xsl:when>
     </xsl:choose>
   </xsl:template>
+  <!-- an inner group's animation of looks that the group around it says, or says
+       more of: with those as the inner one has them -->
+  <xsl:template match="objects//group/group/animation[not(@name or @from)][frame[@sprite]][frame/@sprite = ../../sprite/@name][not(../sprite[not(@name = ../animation/frame/@sprite)])]" mode="animated" priority="2">
+    <xsl:variable name="own" select="../sprite" />
+    <xsl:variable name="outer" select="../../sprite" />
+    <sprite>
+      <animation>
+        <xsl:copy-of select="*[not(self::frame)]" />
+        <xsl:for-each select="frame">
+          <frame>
+            <xsl:variable name="as-was" select="$outer[@name = current()/@sprite]" />
+            <xsl:variable name="now"><xsl:apply-templates select="$own[@name = current()/@sprite]" mode="changing"><xsl:with-param name="outer" select="$as-was" /></xsl:apply-templates></xsl:variable>
+            <xsl:copy-of select="exsl:node-set($now)/sprite/* | $as-was[not(@name = $own/@name)]/* | *" />
+          </frame>
+        </xsl:for-each>
+      </animation>
+    </sprite>
+  </xsl:template>
   <!-- a row's own pictures in the group's animation -->
   <xsl:template match="objects//group[animation[not(@name)]]/row[sprite][not(animation)]" mode="animated" priority="1">
     <xsl:variable name="row" select="." />

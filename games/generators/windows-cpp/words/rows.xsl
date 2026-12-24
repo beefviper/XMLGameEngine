@@ -15,8 +15,9 @@
   <!-- that each start at a place among their rows -->
   <xsl:variable name="grids-placed" select="$grids[@placed]" />
   <!-- and those of them that stay there, whatever else they do -->
-  <xsl:variable name="grids-staying" select="$grids-placed[not((. | ancestor::group)/velocity or position//random or position//*[not(*)][key('scene-number', normalize-space(.))]
-      or (. | ancestor::group)/*[self::actions or self::timers or self::collisions]//*[self::move or self::chase or self::hop or self::go or self::hunt or self::wander or self::knock or self::thrust or self::drag or self::track or self::ride or self::swing or self::step or self::carry or self::reset[not(@*)]]
+  <xsl:key name="shifted" match="shift" use="@object" />
+  <xsl:variable name="grids-staying" select="$grids-placed[not((. | ancestor::group)/velocity or key('sent', (. | ancestor::group)/@name) or key('shifted', (. | ancestor::group)/@name) or position//random or position//*[not(*)][key('scene-number', normalize-space(.))]
+      or (. | ancestor::group)/*[self::actions or self::timers or self::collisions]//*[self::move or self::chase or self::hop or self::go or self::hunt or self::wander or self::follow or self::knock or self::thrust or self::drag or self::track or self::ride or self::swing or self::step or self::carry or self::reset[not(@*)]]
       or (. | ancestor::group)//*[self::inc or self::dec or self::set][@variable = 'x' or @variable = 'y' or starts-with(@variable, 'velocity')] or key('changed-by-name', @name)[contains(@variable, '.x') or contains(@variable, '.y')])]" />
 
   <!-- with a place each, and nothing that takes them from it or changes them -->
@@ -71,7 +72,7 @@
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
     <xsl:variable name="body">
     <xsl:if test="@placed and sprite[2]"><xsl:apply-templates select="." mode="first-look"><xsl:with-param name="thing" select="'thing'" /></xsl:apply-templates></xsl:if>
-    <xsl:if test="not(@many and sprite[2] or sprite/bitmap/@scene and count(. | $grids-started) = count($grids-started))"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="'thing'" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates></xsl:if>
+    <xsl:if test="not(count(. | $written-rows) = count($written-rows) or @many and sprite[2] or sprite/bitmap/@scene and count(. | $grids-started) = count($grids-started))"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="'thing'" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates></xsl:if>
     <!-- its own among the groups it is one of -->
     <xsl:if test="parent::group">
       <xsl:for-each select="variables/variable[key('shared-number', concat(@name, ' ', generate-id(ancestor::group[last()])))[2]]">
@@ -287,14 +288,14 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
     <xsl:value-of select="concat($indent, 'for (')" /><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; ', $called)" />
     <xsl:text> : </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat(')', $end)" />
   </xsl:template>
-  <xsl:template match="group[columns | rows] | group[@copies] | map/group" mode="it"><xsl:apply-templates select="." mode="one" /></xsl:template>
+  <xsl:template match="group[columns | rows] | group[@copies] | map[cells or not(row)]/group" mode="it"><xsl:apply-templates select="." mode="one" /></xsl:template>
 
   <!-- Groups of groups that no rule tells apart are gone over as one, from a list
        of all of theirs: trafficThings. -->
   <xsl:variable name="named-in-rules" select="//collision/@object | //collision/@class" />
   <xsl:variable name="wholes" select="$outer-groups[not(ancestor::group)][collisions or not(group[not(collisions)])][not(.//group/collisions/*) and not((.//group/@name | .//group/@class | .//member/@name) = $named-in-rules)]" />
   <!-- and those that something looks for the nearest of, or is on -->
-  <xsl:variable name="listed" select="$wholes | $outer-groups[@name = $near-by-names or @class = //collision/@unless or key('seen-past', @class) or count(. | $whole-triggered) = count($whole-triggered) or (actions | collisions | timers)//@who = 'group' or @name = //become/@object or @name = //condition[@total]/@object or @class = //condition[@total]/@class]" />
+  <xsl:variable name="listed" select="$wholes | $outer-groups[@name = $near-by-names or @class = //collision/@unless or key('seen-past', @class) or count(. | $whole-triggered) = count($whole-triggered) or (actions | collisions | timers)//@who = 'group' or @name = //become/@object or @name = //*[self::follow or self::shift]/@object or $routes and not(ancestor::group) and .//follow or @name = //condition[@total]/@object or @class = //condition[@total]/@class]" />
   <xsl:template match="group[group]" mode="list"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>Things</xsl:template>
   <xsl:template match="group[group]" mode="loop" priority="2">
     <xsl:param name="indent" />

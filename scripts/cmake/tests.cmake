@@ -370,6 +370,7 @@ set(windows_cpp_games
 	games/descriptions/speedway
 	games/descriptions/subhunt
 	games/descriptions/sunwell
+	games/descriptions/swarmdive
 	games/descriptions/tankduel
 	games/descriptions/threekeys
 	games/descriptions/tinrow

@@ -32,7 +32,7 @@
   </xsl:template>
 
   <xsl:template match="push | push/@state | pop | pop/@state" mode="knows" />
-  <xsl:template match="push | pop[@state]" mode="statement">
+  <xsl:template match="push | pop[@state] | alternate/player" mode="statement">
     <xsl:variable name="over" select="boolean(self::pop)" />
     <!-- after the frame has worked out what goes by others -->
     <xsl:variable name="late" select="ancestor::conditions" />
@@ -67,7 +67,7 @@
       </xsl:for-each>
       <xsl:variable name="shown" select="shows/show/@object" />
       <xsl:if test="scenes/@rooms"><xsl:value-of select="concat('&#9;&#9;', $list, ' = now;&#10;')" /></xsl:if>
-      <xsl:variable name="its" select="$kinds[not(count(. | $roomed) = count($roomed))][sprite or member/sprite][parent::objects/parent::states or self::object][@name = $shown or not($screens)] | $kinds[not(count(. | $roomed) = count($roomed))][sprite or member/sprite][generate-id(ancestor::state) = generate-id(current())]" />
+      <xsl:variable name="its" select="$kinds[not(count(. | $roomed) = count($roomed))][sprite or member/sprite][parent::objects/parent::states or self::object][@name = $shown or not($screens)] | $kinds[not(ancestor::state)][sprite][ancestor::map/@name = $shown] | $kinds[not(count(. | $roomed) = count($roomed))][sprite or member/sprite][generate-id(ancestor::state) = generate-id(current())]" />
       <xsl:call-template name="fill-list"><xsl:with-param name="list" select="string($list)" /><xsl:with-param name="its" select="$its" /><xsl:with-param name="under" select="boolean($under or scenes/@rooms)" /></xsl:call-template>
       <xsl:call-template name="fill-shapes"><xsl:with-param name="list" select="string($list)" /></xsl:call-template>
     </xsl:for-each>

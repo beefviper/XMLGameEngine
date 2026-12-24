@@ -26,7 +26,7 @@
   <xsl:variable name="standing" select="$starts-staying[count(. | $dying) != count($dying)] | $grids-staying[not(sprite[2] or sprite/bitmap/@scene or (. | ancestor::group)/*[self::timers or self::variables or self::heading or self::facing or self::altitude or self::actions]
       or key('changed-by-name', @name) or key('become-by-name', @name) or .//become or .//untouchable or collisions/off)]" />
   <!-- groups started again together, and those of rows a new game does -->
-  <xsl:variable name="groups-again" select="($kinds[self::group] | $outer-groups)[$new-game][not(parent::group)][descendant-or-self::group[columns | rows][not(block)][@many and not(count(. | $standing) = count($standing)) or count(. | $dying) = count($dying) and not(@most and count(. | $standing) = count($standing)) or velocity or row/velocity or timers and not(@many) or collisions/collision/hole]]" />
+  <xsl:variable name="groups-again" select="($kinds[self::group] | $outer-groups)[count(. | $kept-rows) != count($kept-rows)][$new-game][not(parent::group)][descendant-or-self::group[columns | rows][not(block)][@many and not(count(. | $standing) = count($standing)) or count(. | $dying) = count($dying) and not(@most and count(. | $standing) = count($standing)) or velocity or row/velocity or timers and not(@many) or collisions/collision/hole]]" />
   <xsl:variable name="groups-restarted" select="($kinds[self::group][not(@copies or parent::map)] | $outer-groups)[@name = //reset/@object] | $groups-again" />
   <!-- those whose look a rule changes -->
   <xsl:key name="changed-by-name" match="inc | dec | set" use="substring-before(@variable, '.')" />
@@ -48,11 +48,11 @@
   <!-- a scene as it started: all it is, where it is entered next, or that of a way back to itself -->
   <xsl:template match="reset/@way | reset/@scene" mode="knows">
     <xsl:variable name="entered" select="../following-sibling::enter[1]/@*[name() = name(current())] = ." />
-    <xsl:if test="$scenes/@rooms or not($entered) and (name() = 'scene' or $scenes/scene[not(ways/way[@name = current()]/@scene = @name)])">of one that is not entered with it</xsl:if>
+    <xsl:if test="$scenes/@rooms or $scenes/scene[2] and not($entered) and (name() = 'scene' or $scenes/scene[not(ways/way[@name = current()]/@scene = @name)])">of one that is not entered with it</xsl:if>
   </xsl:template>
   <xsl:template match="reset[@way or @scene]" mode="statement" priority="1">
     <xsl:if test="not(following-sibling::enter[1][@way = current()/@way or @scene = current()/@scene])">
-      <xsl:text>enter</xsl:text><xsl:apply-templates select="$scenes" mode="scene-title" /><xsl:text>(</xsl:text><xsl:apply-templates select="$scenes" mode="scene-now" /><xsl:text>);</xsl:text>
+      <xsl:apply-templates select="$scenes" mode="scene-enter" /><xsl:text>(</xsl:text><xsl:if test="$scenes/scene[2]"><xsl:apply-templates select="$scenes" mode="scene-now" /></xsl:if><xsl:text>);</xsl:text>
     </xsl:if>
   </xsl:template>
 
