@@ -1058,6 +1058,7 @@ namespace xge
 	void Game::putTurnAway(Turn& into) const
 	{
 		into.objects = objects;
+		into.objects.insert(into.objects.end(), spawned.begin(), spawned.end()); // made this frame
 		into.parts = objectParts;
 		into.stateTimers = stateTimers;
 		into.currentScenes = currentScenes;
@@ -1086,6 +1087,7 @@ namespace xge
 			objects.back().drawn.visualDirty = true;
 		}
 		rosterChanged();
+		for (const Object& object : objects) { shareVariables(object); }
 		stateTimers = from.stateTimers;
 		currentScenes = from.currentScenes;
 		sceneTimers = from.sceneTimers;

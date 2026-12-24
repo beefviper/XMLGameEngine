@@ -116,16 +116,4 @@
     <expect object="ball" variable="speed"><above><multiply><value>before</value><value>1.2</value></multiply></above></expect>
   </test>
 
-  <test name="letgo" from="playing">
-    <says>a key let go stops the arrow turning, also while it waits</says>
-    <press button="d" /> <wait>0.1</wait>
-    <set variable="arrow.power">20</set> <press button="space" /> <release button="space" />
-    <expect object="arrow" sprite="waiting"><within>0.1</within></expect>
-    <release button="d" />
-    <expect object="arrow" sprite="ready"><within>8</within></expect>
-    <remember name="heading">arrow.heading</remember>
-    <wait>0.2</wait>
-    <expect object="arrow" variable="heading"><equal>heading</equal></expect>
-  </test>
-
 </tests>

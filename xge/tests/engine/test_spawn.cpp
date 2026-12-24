@@ -66,6 +66,22 @@ TEST_CASE("a piece is not in play until a copy of it is spawned", "[spawn]")
 	CHECK_FALSE(play.get("shot").exists); // the piece it makes copies of, never in play
 }
 
+TEST_CASE("a copy made in the frame a turn passes is there when the turn comes back", "[spawn][alternate]")
+{
+	const Scratch file(box("ship", 300, 400), "<spawn object=\"shot\"><position><x>ship.x</x><y>ship.y</y></position></spawn>", {}, kShot);
+	Played play(file.path);
+	play.frames(1);
+	play.game.startTurns({ "", "" });
+
+	play.tap(KeyCode::Space);
+	play.game.passTurn(false);
+	play.frames(1);
+	CHECK(play.count("shot") == 0);
+	play.game.passTurn(false);
+	play.frames(1);
+	CHECK(play.count("shot") == 1);
+}
+
 TEST_CASE("a copy's own rules and values are about the copy, not the object it was copied from", "[spawn]")
 {
 	const Scratch file(box("ship", 300, 400), "<spawn object=\"shot\"><position><y>500</y></position></spawn>", {}, kShot);
