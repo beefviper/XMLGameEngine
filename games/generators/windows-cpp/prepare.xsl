@@ -47,6 +47,16 @@
   </xsl:template>
 
   <!-- the message of the state over, when another has one too, is over-message -->
+  <!-- one of every state that does things is of the state whose keys have it do them -->
+  <xsl:key name="told-by-keys" match="states/state[inputs//trigger/@object]" use="inputs//trigger/@object" />
+  <xsl:template match="states/objects/*[velocity or actions or collisions or .//random][key('told-by-keys', @name)]" mode="apart" />
+  <xsl:template match="state[inputs//trigger/@object = ../objects/*[velocity or actions or collisions or .//random]/@name]/objects" mode="apart">
+    <xsl:variable name="state" select=".." />
+    <objects>
+      <xsl:for-each select="../../objects/*[velocity or actions or collisions or .//random][key('told-by-keys', @name)]"><xsl:if test="generate-id(key('told-by-keys', @name)[1]) = generate-id($state)"><xsl:copy><xsl:apply-templates select="@* | node()" mode="apart" /></xsl:copy></xsl:if></xsl:for-each>
+      <xsl:apply-templates select="@* | node()" mode="apart" />
+    </objects>
+  </xsl:template>
   <xsl:key name="state-things" match="state/objects/*[self::object or self::group]" use="@name" />
   <xsl:template match="@* | node()" mode="apart">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="apart" /></xsl:copy>
@@ -131,6 +141,16 @@
       <xsl:apply-templates select="*[not(self::variables)]" mode="alike" />
     </object>
   </xsl:template>
+
+  <!-- a picture says itself how large its squares are when all who show it say the same -->
+  <xsl:key name="shows-picture" match="states//bitmap" use="@from" />
+  <xsl:template match="pictures/bitmap[not(scale)][key('shows-picture', @name)/scale][not(key('shows-picture', @name)[normalize-space(scale) != normalize-space(key('shows-picture', @from)[1]/scale)])]" mode="alike">
+    <bitmap><xsl:apply-templates select="@* | node()" mode="alike" /><scale><xsl:apply-templates select="key('shows-picture', @name)[1]/scale" mode="worked-out" /></scale></bitmap>
+  </xsl:template>
+  <xsl:template match="states//bitmap/scale[key('picture-said', ../@from)[not(scale)]][not(key('shows-picture', ../@from)[normalize-space(scale) != normalize-space(key('shows-picture', @from)[1]/scale)])]" mode="alike" priority="2" />
+  <xsl:key name="picture-said" match="pictures/bitmap" use="@name" />
+  <!-- how large a square is, as a number -->
+  <xsl:template match="bitmap/scale[*] | bitmap/scale[string(number(.)) = 'NaN']" mode="alike"><scale><xsl:apply-templates select="." mode="worked-out" /></scale></xsl:template>
 
   <xsl:key name="named" match="@object | @into | @from" use="." />
   <xsl:key name="named" match="@variable[contains(., '.')] | *[not(*)][contains(., '.')]" use="substring-before(normalize-space(.), '.')" />

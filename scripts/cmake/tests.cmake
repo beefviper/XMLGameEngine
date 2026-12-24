@@ -350,6 +350,7 @@ set(windows_cpp_games
 	games/descriptions/mossworm
 	games/descriptions/nightwings
 	games/descriptions/pinball
+	games/descriptions/prismfall
 	games/descriptions/puttpark
 	games/descriptions/ravine
 	games/descriptions/robothalls

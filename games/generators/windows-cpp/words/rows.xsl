@@ -248,6 +248,7 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
         <xsl:value-of select="concat('&#9;&#9;for (std::size_t i = 0; i &lt; ', $field, '.size(); ++i)&#10;&#9;&#9;{&#10;&#9;&#9;&#9;const std::size_t row = i')" />
         <xsl:if test="columns"><xsl:value-of select="concat(' / ', number(columns))" /></xsl:if><xsl:text> + 1;&#10;</xsl:text>
         <xsl:if test="velocity"><xsl:value-of select="concat('&#9;&#9;&#9;', $field, '[i].velocity = ', $speed, ';&#10;')" /></xsl:if>
+        <xsl:if test="row/sprite and count(. | $marchers) = count($marchers)"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="concat($field, '[i]')" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates></xsl:if>
         <xsl:for-each select="row">
           <xsl:text>&#9;&#9;&#9;if (</xsl:text>
           <xsl:for-each select="@number | number | odd | even">

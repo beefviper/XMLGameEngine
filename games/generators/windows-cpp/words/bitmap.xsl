@@ -217,6 +217,7 @@ struct Picture
         <xsl:when test="not($in-rows)">pixelsOf(lines, sizeOf(lines))</xsl:when>
         <xsl:otherwise>lines.empty() ? solidParts(rows, scale<xsl:if test="$solids">, letters</xsl:if>) : pixelsOf(lines, sizeOf(lines))</xsl:otherwise>
       </xsl:choose>;&#10;</xsl:if>
+      <xsl:if test="$holed">&#9;int holes = 0; // cut in it, and it is painted again with each&#10;</xsl:if>
       <xsl:text>};&#10;</xsl:text>
       <xsl:call-template name="picture-size" />
     </xsl:if>
@@ -259,12 +260,20 @@ inline void show(Thing&amp; thing, const Picture&amp; picture)
   <xsl:template match="bitmap" mode="window">
     <xsl:if test="$painted">
       <xsl:text>
-// A picture painted </xsl:text><xsl:choose><xsl:when test="$in-rows">square by square</xsl:when><xsl:otherwise>row by row</xsl:otherwise></xsl:choose><xsl:text>, once: from then on it is drawn whole.
+// A picture painted </xsl:text><xsl:choose><xsl:when test="$in-rows">square by square</xsl:when><xsl:otherwise>row by row</xsl:otherwise></xsl:choose><xsl:text>, once: from then on it is drawn whole</xsl:text><xsl:if test="$holed">,
+// until a hole is cut in it</xsl:if><xsl:text>.
 const sf::Texture&amp; painted(const Picture&amp; picture)
 {
-	static std::map&lt;const Picture*, sf::Texture&gt; all;
+</xsl:text><xsl:choose><xsl:when test="$holed"><xsl:text>	struct Painting
+	{
+		sf::Texture texture;
+		int holes;
+	};
+	static std::map&lt;const Picture*, Painting&gt; all;
+	if (const auto done = all.find(&amp;picture); done != all.end() &amp;&amp; done->second.holes == picture.holes) { return done->second.texture; }
+</xsl:text></xsl:when><xsl:otherwise><xsl:text>	static std::map&lt;const Picture*, sf::Texture&gt; all;
 	if (const auto done = all.find(&amp;picture); done != all.end()) { return done->second; }
-
+</xsl:text></xsl:otherwise></xsl:choose><xsl:text>
 	const sf::Vector2u size(</xsl:text><xsl:choose><xsl:when test="$with-polygons and $in-rows">picture.polygons.empty() ? sf::Vector2u(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) : sf::Vector2u(sizeOf(picture))</xsl:when><xsl:when test="$with-polygons">sizeOf(picture)</xsl:when><xsl:otherwise>sf::Vector2{ picture.rows.front().size(), picture.rows.size() }</xsl:otherwise></xsl:choose><xsl:text>);
 	sf::Image image(size, sf::Color::Transparent);
 </xsl:text>
@@ -277,9 +286,11 @@ const sf::Texture&amp; painted(const Picture&amp; picture)
 			if (letter != '.') { image.setPixel({ x, y }, picture.colors.at(letter)); }
 		}
 	}
-</xsl:text></xsl:if><xsl:text>	return all.try_emplace(&amp;picture, image).first->second;
+</xsl:text></xsl:if><xsl:choose><xsl:when test="$holed"><xsl:text>	return all.insert_or_assign(&amp;picture, Painting{ sf::Texture(image), picture.holes }).first->second.texture;
 }
-</xsl:text>
+</xsl:text></xsl:when><xsl:otherwise><xsl:text>	return all.try_emplace(&amp;picture, image).first->second;
+}
+</xsl:text></xsl:otherwise></xsl:choose>
     </xsl:if>
   </xsl:template>
 </xsl:stylesheet>

@@ -26,7 +26,7 @@
   <xsl:template match="state/shows | shows/show | show/@object | show/@state" mode="knows" />
   <xsl:template match="show" mode="knows" priority="1">
     <xsl:choose>
-      <xsl:when test="@object"><xsl:if test="not(/game/states/objects/*/@name = @object)">of another state's object</xsl:if></xsl:when>
+      <xsl:when test="@object"><xsl:if test="not(/game/states/objects/*/@name = @object or /game/states/state/objects/object[@name = current()/@object])">of another state's group</xsl:if></xsl:when>
       <xsl:when test="../../objects//*[self::velocity or self::actions or self::timers] or $states[@name = current()/@state]/shows/show/@state">under things that move, or that show another</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -67,7 +67,7 @@
       </xsl:for-each>
       <xsl:variable name="shown" select="shows/show/@object" />
       <xsl:if test="scenes/@rooms"><xsl:value-of select="concat('&#9;&#9;', $list, ' = now;&#10;')" /></xsl:if>
-      <xsl:variable name="its" select="$kinds[not(count(. | $roomed) = count($roomed))][sprite or member/sprite][parent::objects/parent::states][@name = $shown or not($screens)] | $kinds[not(count(. | $roomed) = count($roomed))][sprite or member/sprite][generate-id(ancestor::state) = generate-id(current())]" />
+      <xsl:variable name="its" select="$kinds[not(count(. | $roomed) = count($roomed))][sprite or member/sprite][parent::objects/parent::states or self::object][@name = $shown or not($screens)] | $kinds[not(count(. | $roomed) = count($roomed))][sprite or member/sprite][generate-id(ancestor::state) = generate-id(current())]" />
       <xsl:call-template name="fill-list"><xsl:with-param name="list" select="string($list)" /><xsl:with-param name="its" select="$its" /><xsl:with-param name="under" select="boolean($under or scenes/@rooms)" /></xsl:call-template>
     </xsl:for-each>
   </xsl:template>

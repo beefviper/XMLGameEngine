@@ -42,15 +42,15 @@
   <xsl:template name="motion">
     <xsl:param name="thing" />
     <xsl:choose>
-      <xsl:when test="$riders"><xsl:value-of select="concat('motion(', $thing, ')')" /></xsl:when>
+      <xsl:when test="$riders or $striders"><xsl:value-of select="concat('motion(', $thing, ')')" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat($thing, '.velocity')" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
   <xsl:template name="motion-verb">
     <xsl:call-template name="overlapping-verb" />
-    <xsl:if test="$riders">
-// How fast it goes, what takes it along and all.
-inline sf::Vector2f motion(const Thing&amp; thing) { return thing.velocity + thing.riding; }
+    <xsl:if test="$riders or $striders">
+// How fast it goes<xsl:if test="$striders"> in this frame</xsl:if><xsl:if test="$riders">, what takes it along and all</xsl:if>.
+inline sf::Vector2f motion(const Thing&amp; thing) { return thing.velocity<xsl:if test="$striders"> * thing.stride</xsl:if><xsl:if test="$riders"> + thing.riding</xsl:if>; }
 </xsl:if>
   </xsl:template>
 

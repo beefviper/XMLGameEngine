@@ -64,6 +64,7 @@
           <xsl:choose>
             <xsl:when test="variables/variable/@name = $its"><xsl:for-each select="variables/variable[@name = $its]"><xsl:call-template name="member-name" /></xsl:for-each></xsl:when>
             <xsl:when test="$its = 'x' or $its = 'y'"><xsl:value-of select="concat('position.', $its)" /></xsl:when>
+            <xsl:when test="$its = 'velocity.x' or $its = 'velocity.y'"><xsl:value-of select="$its" /></xsl:when>
             <xsl:otherwise><xsl:message terminate="yes">windows-cpp cannot write the number <xsl:value-of select="$name" /> yet</xsl:message></xsl:otherwise>
           </xsl:choose>
         </xsl:for-each>
@@ -223,11 +224,11 @@
     <xsl:param name="of" />
     <xsl:value-of select="concat(substring('std::abs(', 1, 9 * boolean(self::absolute)), substring('std::sqrt(', 1, 10 * boolean(self::squareroot)), $of, ')')" />
   </xsl:template>
-  <xsl:template match="floor" mode="knows" />
-  <xsl:template match="floor" mode="function">
+  <xsl:template match="floor | ceiling" mode="knows" />
+  <xsl:template match="floor | ceiling" mode="function">
     <xsl:param name="of" />
     <xsl:variable name="whole"><xsl:apply-templates select="ancestor::*[self::inc or self::dec or self::set][1]" mode="whole" /></xsl:variable>
-    <xsl:if test="$whole != ''">static_cast&lt;int&gt;(</xsl:if><xsl:value-of select="concat('std::floor(', $of, ')')" /><xsl:if test="$whole != ''">)</xsl:if>
+    <xsl:if test="$whole != ''">static_cast&lt;int&gt;(</xsl:if><xsl:value-of select="concat('std::', substring('floor', 1, 5 * boolean(self::floor)), substring('ceil', 1, 4 * boolean(self::ceiling)), '(', $of, ')')" /><xsl:if test="$whole != ''">)</xsl:if>
   </xsl:template>
   <!-- gem.hue % 6, and std::fmod(x, 6) of what is no count -->
   <xsl:template match="remainder | remainder/value[1]" mode="knows" />

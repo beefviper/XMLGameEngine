@@ -49,7 +49,7 @@
     <xsl:if test="//sine | //cosine | //deflect | //seek | $headings"><xsl:text>#include &lt;numbers&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touches or $boxed or $surfaces or $walkers or $leaps"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$pixels"><xsl:text>#include &lt;span&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="$wanders or $line-wanderers"><xsl:text>#include &lt;random&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$wanders or $line-wanderers or $rough-holes"><xsl:text>#include &lt;random&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//text or $in-rows"><xsl:text>#include &lt;string&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$maps"><xsl:text>#include &lt;string_view&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$beginning"><xsl:text>#include &lt;utility&gt;&#10;</xsl:text></xsl:if>
@@ -119,6 +119,7 @@ struct Thing
     <xsl:if test="$untouched">&#9;bool touchable = true;&#10;</xsl:if>
     <xsl:if test="$gaining">&#9;sf::Vector2f acceleration; // what it gains in speed, a second&#10;</xsl:if>
     <xsl:if test="$riders">&#9;sf::Vector2f riding; // how fast <xsl:choose><xsl:when test="//ride">what it stands on</xsl:when><xsl:otherwise>what carries it</xsl:otherwise></xsl:choose> takes it along&#10;</xsl:if>
+    <xsl:call-template name="stride-fields" />
     <xsl:call-template name="carry-fields" />
     <xsl:call-template name="altitude-fields" />
     <xsl:call-template name="light-fields" />
@@ -291,6 +292,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="reveal-names" />
     <xsl:call-template name="follow-names" />
     <xsl:call-template name="ending-names" />
+    <xsl:call-template name="came-up-names" />
     <xsl:if test="$written or $written-cells">&#9;&#9;void writeNumbers();&#10;</xsl:if>
     <xsl:if test="$lines">&#9;&#9;void tieLines();&#10;</xsl:if>
     <xsl:call-template name="play-name" />
@@ -453,6 +455,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="reveal-functions" />
     <xsl:call-template name="follow-functions" />
     <xsl:call-template name="ending-functions" />
+    <xsl:call-template name="came-up-functions" />
     <xsl:call-template name="write-numbers" />
     <xsl:call-template name="line-functions" />
     <xsl:call-template name="things-function" />
@@ -575,11 +578,12 @@ constexpr float slack = 0.0001f;
     </xsl:if>
     <xsl:if test="$its/altitude | $its/member/altitude"><xsl:value-of select="concat('&#9;&#9;flyOn(', $list, ', elapsed);&#10;')" /></xsl:if>
     <xsl:variable name="rides" select="$its//ride | $its//carry" />
-    <xsl:variable name="going"><xsl:choose><xsl:when test="$rides">motion(*thing)</xsl:when><xsl:otherwise>thing->velocity</xsl:otherwise></xsl:choose></xsl:variable>
+    <xsl:variable name="going"><xsl:choose><xsl:when test="$rides or $its[count(. | $striders) = count($striders)]">motion(*thing)</xsl:when><xsl:otherwise>thing->velocity</xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:if test="$rides"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { thing->riding = {}; }', substring(' // until it is touched again', 1, 29 * boolean($its//ride)), '&#10;')" /></xsl:if>
     <xsl:if test="$its//carry"><xsl:call-template name="take-along"><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:if>
     <xsl:choose>
       <xsl:when test="$its//collision">
+        <xsl:apply-templates select="$its[count(. | $striders) = count($striders)][collisions/collision/@edge]" mode="past-sides" />
         <xsl:text>		Touches touches;
 		do
 		{

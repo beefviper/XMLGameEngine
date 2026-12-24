@@ -41,7 +41,7 @@ inline void bounceOff(Thing&amp; thing, const Thing&amp; other, Side side<xsl:va
 </xsl:if></xsl:when><xsl:otherwise>	if (speed &lt; 0) { thing.velocity -= way.out * (<xsl:choose><xsl:when test="$shared">(1 + share)</xsl:when><xsl:otherwise>2</xsl:otherwise></xsl:choose> * speed); }
 </xsl:otherwise></xsl:choose>}
 </xsl:if>
-<xsl:if test="not($slanting) or //collision[@edge]//bounce">// Back from the side it reached, <xsl:value-of select="$how-fast" />.
+<xsl:if test="(not($slanting) or //collision[@edge]//bounce) and //bounce[not(ancestor::collisions/lockstep)]">// Back from the side it reached, <xsl:value-of select="$how-fast" />.
 inline void bounce(Thing&amp; thing, Side side<xsl:value-of select="$share" />)
 {
 <xsl:choose><xsl:when test="$shared">	const auto back = [share](float speed) { return speed &lt; 0 ? -speed * share : speed; };

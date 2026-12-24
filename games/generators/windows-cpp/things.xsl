@@ -365,11 +365,16 @@
       </xsl:if>
       <xsl:apply-templates select="." mode="places" />
     </xsl:for-each>
-    <xsl:for-each select="descendant-or-self::group[columns | rows][not(@many)][not(@most)][count(. | $dying) = count($dying) or velocity or row/velocity]">
+    <xsl:for-each select="descendant-or-self::group[columns | rows][not(@many)][not(@most)][count(. | $dying) = count($dying) or velocity or row/velocity or timers or count(. | $holed) = count($holed)]">
       <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
       <xsl:if test="velocity or row/velocity"><xsl:apply-templates select="." mode="arrange" /></xsl:if>
       <xsl:variable name="there"><xsl:apply-templates select="." mode="there" /></xsl:variable>
-      <xsl:if test="count(. | $dying) = count($dying)"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /><xsl:with-param name="end" select="concat(' { ', $one, '.visible = ', $there, '; }&#10;')" /></xsl:apply-templates></xsl:if>
+      <xsl:variable name="body">
+        <xsl:if test="count(. | $dying) = count($dying)"><xsl:value-of select="concat(' ', $one, '.visible = ', $there, ';')" /></xsl:if>
+        <xsl:if test="count(. | $holed) = count($holed) or count(. | $marchers) = count($marchers) and not(row/sprite)"><xsl:variable name="shows"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="$one" /><xsl:with-param name="indent" select="' '" /></xsl:apply-templates></xsl:variable><xsl:value-of select="translate($shows, '&#10;', '')" /></xsl:if>
+        <xsl:for-each select="timers/timer"><xsl:text> </xsl:text><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing" select="$one" /></xsl:apply-templates></xsl:for-each>
+      </xsl:variable>
+      <xsl:if test="$body != ''"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /><xsl:with-param name="end" select="concat(' {', $body, ' }&#10;')" /></xsl:apply-templates></xsl:if>
     </xsl:for-each>
   </xsl:template>
 

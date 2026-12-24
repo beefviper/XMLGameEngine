@@ -80,6 +80,11 @@
     <xsl:variable name="tests" select="(atleast | atmost | above | below | equal | unequal)[current()/remaining]" />
     <xsl:variable name="whole" select="$outer-groups[count(. | $listed) = count($listed)][@name = current()/@object or @class = current()/@class][not(ancestor::group[@class = current()/@class])]" />
     <xsl:variable name="rest" select="$kinds[(. | ancestor::group | member)[@name = current()/@object or @class = current()/@class]][not(ancestor::group[count(. | $whole) = count($whole)])]" />
+    <!-- as many as a number that need not be whole -->
+    <xsl:variable name="against" select="(atleast | atmost | above | below | equal | unequal)[not(current()/@total = 'sum' or current()/remaining)][not(*)][string(number(.)) = 'NaN'][contains(., '.')]" />
+    <xsl:variable name="against-count"><xsl:if test="$against"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space($against)" /></xsl:call-template></xsl:if></xsl:variable>
+    <xsl:variable name="broken" select="$against and $against-count = ''" />
+    <xsl:if test="$broken">static_cast&lt;float&gt;(</xsl:if>
     <xsl:for-each select="$whole | $rest/self::object | $rest[columns or rows or @copies or parent::map] | $rest/member[@name = $asked/@object or ../@name = $asked/@object or ../@class = $asked/@class]">
       <xsl:if test="position() &gt; 1"> + </xsl:if>
       <xsl:variable name="group" select="boolean(self::group)" />
@@ -107,6 +112,7 @@
       </xsl:choose>
       <xsl:if test="$group">; })</xsl:if>
     </xsl:for-each>
+    <xsl:if test="$broken">)</xsl:if>
     <xsl:choose>
       <xsl:when test="remaining"> &lt;= <xsl:apply-templates select="remaining" mode="value" /></xsl:when>
       <xsl:otherwise><xsl:for-each select="atleast | atmost | above | below | equal | unequal"><xsl:text> </xsl:text><xsl:call-template name="weighed" /><xsl:text> </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:for-each></xsl:otherwise>

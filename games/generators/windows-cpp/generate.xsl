@@ -63,6 +63,7 @@
   <xsl:include href="words/hitbox.xsl" />
   <xsl:include href="words/live.xsl" />
   <xsl:include href="words/holders.xsl" />
+  <xsl:include href="words/hole.xsl" />
   <xsl:include href="words/hop.xsl" />
   <xsl:include href="words/inc.xsl" />
   <xsl:include href="words/jump.xsl" />
@@ -71,6 +72,7 @@
   <xsl:include href="words/land.xsl" />
   <xsl:include href="words/light.xsl" />
   <xsl:include href="words/line.xsl" />
+  <xsl:include href="words/march.xsl" />
   <xsl:include href="words/match.xsl" />
   <xsl:include href="words/maze.xsl" />
   <xsl:include href="words/move.xsl" />
