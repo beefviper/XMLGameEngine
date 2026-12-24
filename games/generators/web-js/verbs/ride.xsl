@@ -19,13 +19,13 @@
     <xsl:param name="it" select="'thing'" />
     <xsl:param name="axis" />
     <xsl:choose>
-      <xsl:when test="$riders"><xsl:value-of select="concat('goes', $axis, '(', $it, ')')" /></xsl:when>
+      <xsl:when test="$riders or $stepping"><xsl:value-of select="concat('goes', $axis, '(', $it, ')')" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat($it, '.velocity', $axis)" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 
   <xsl:template name="riding">
-    <xsl:if test="$riders">
+    <xsl:if test="$riders and not($stepping)">
       <xsl:text>
 // How fast a thing goes, with what takes it along.
 function goesX({ velocityX, riding }) {
@@ -34,6 +34,19 @@ function goesX({ velocityX, riding }) {
 
 function goesY({ velocityY, riding }) {
   return velocityY + (riding?.velocityY ?? 0);
+}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$stepping">
+      <xsl:variable name="rides"><xsl:if test="$riders">, riding</xsl:if></xsl:variable>
+      <xsl:text>
+// How fast a thing goes this frame</xsl:text><xsl:if test="$riders">, with what takes it along</xsl:if><xsl:text>: what is stepped, only as it steps.
+function goesX({ velocityX, stride = 1</xsl:text><xsl:value-of select="$rides" /><xsl:text> }) {
+  return velocityX * stride</xsl:text><xsl:if test="$riders"> + (riding?.velocityX ?? 0)</xsl:if><xsl:text>;
+}
+
+function goesY({ velocityY, stride = 1</xsl:text><xsl:value-of select="$rides" /><xsl:text> }) {
+  return velocityY * stride</xsl:text><xsl:if test="$riders"> + (riding?.velocityY ?? 0)</xsl:if><xsl:text>;
 }
 </xsl:text>
     </xsl:if>

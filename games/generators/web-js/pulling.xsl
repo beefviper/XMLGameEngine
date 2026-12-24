@@ -90,7 +90,7 @@ function seek(thing, other, most) {
 function drawAllTo(seconds) {
   for (const thing of </xsl:text>
       <xsl:choose>
-        <xsl:when test="$copied">current().movers</xsl:when>
+        <xsl:when test="$gathered">current().movers</xsl:when>
         <xsl:when test="$staged and $some-still">current().moving ?? current().things</xsl:when>
         <xsl:when test="$staged">current().things</xsl:when>
         <xsl:when test="$some-still">moving</xsl:when>

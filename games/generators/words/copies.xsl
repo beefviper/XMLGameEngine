@@ -60,6 +60,12 @@
     </xsl:copy>
   </xsl:template>
 
+  <!-- What is among the state's own is not shown there besides. -->
+  <xsl:template match="state/shows/show[@object = /game/objects/*/@name]" mode="copied">
+    <xsl:variable name="home"><xsl:apply-templates select="/game/objects/*[@name = current()/@object]" mode="home" /></xsl:variable>
+    <xsl:if test="not(starts-with($home, concat(generate-id(ancestor::state), ' ')))"><xsl:copy-of select="." /></xsl:if>
+  </xsl:template>
+
   <xsl:template match="object" mode="copies">
     <xsl:param name="in" />
     <group>
@@ -163,6 +169,8 @@
         <xsl:value-of select="concat(generate-id($states), ' ')" />
         <xsl:if test="$makers/ancestor::scene or $makers/ancestor::objects/*[@in]/descendant-or-self::*[count(. | $makers) = count($makers)]">scenes</xsl:if>
       </xsl:when>
+      <!-- made by what several states share, but shown in one -->
+      <xsl:when test="not($states) and count(/game/states/state[shows/show/@object = current()/@name]) = 1"><xsl:value-of select="concat(generate-id(/game/states/state[shows/show/@object = current()/@name]), ' ')" /></xsl:when>
       <xsl:when test="not($states) and not(contains($asked, concat(' ', @name, ' ')))">
         <xsl:apply-templates select="($makers/ancestor::*[self::object or self::group][parent::objects/parent::game][@name != current()/@name])[1]" mode="home"><xsl:with-param name="asked" select="concat($asked, @name, ' ')" /></xsl:apply-templates>
       </xsl:when>

@@ -48,6 +48,9 @@
   <!-- whether the target writes <reset way="..." /><enter way="..." /> as one: its own
        stylesheet says true() -->
   <xsl:variable name="enters-afresh" select="false()" />
+  <!-- pieces taken one by one, each with more of its own, are a group each (pieces.xsl);
+       if not, they are one, those that differ in it apart -->
+  <xsl:variable name="groups-of-one" select="false()" />
 
   <xsl:template match="@* | node()" mode="together">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="together" /></xsl:copy>

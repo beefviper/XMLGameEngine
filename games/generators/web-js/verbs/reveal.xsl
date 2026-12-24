@@ -20,7 +20,7 @@
 
   <xsl:template match="reveal" mode="do">
     <xsl:text>reveal(</xsl:text>
-    <xsl:call-template name="list-of"><xsl:with-param name="matched" select="($kinds | $objects/self::member | $families//group[not(group)])[ancestor-or-self::*[@name = current()/@object]][not(self::member and parent::*[ancestor-or-self::*/@name = current()/@object])]" /></xsl:call-template>
+    <xsl:call-template name="list-of"><xsl:with-param name="matched" select="($kinds | $objects/self::member | $families//*[self::group or self::object][not(group or object)])[ancestor-or-self::*[@name = current()/@object]][not(self::member and parent::*[ancestor-or-self::*/@name = current()/@object])]" /></xsl:call-template>
     <xsl:if test="normalize-space(.) != ''"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:if>
     <xsl:text>);</xsl:text>
   </xsl:template>
@@ -38,7 +38,8 @@ function reveal(things</xsl:text><xsl:if test="//reveal[normalize-space(.) != ''
     thing.reset(thing);
 </xsl:text>
     <xsl:if test="$timed"><xsl:text>    startTimers(thing);&#10;</xsl:text></xsl:if>
-    <xsl:if test="$animations"><xsl:text>    if ('shown' in thing) thing.shown = 0;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$animations"><xsl:text>    </xsl:text><xsl:if test="$marching">if ('waited' in thing) startMarching(thing);
+    else </xsl:if><xsl:text>if ('shown' in thing) thing.shown = 0;&#10;</xsl:text></xsl:if>
     <xsl:text>    thing.visible = true;
   }
 }

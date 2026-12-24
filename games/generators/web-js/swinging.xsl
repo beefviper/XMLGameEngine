@@ -30,7 +30,7 @@
       <xsl:when test="count(.. | $driving) != count($driving)">that no key goes on with</xsl:when>
       <xsl:when test="not(ancestor::object/pivot)">of what has no <xsl:text>&lt;pivot&gt;</xsl:text></xsl:when>
       <xsl:when test="../*[2] or ancestor::actions//turn or ancestor::actions/action[swing][2]">beside something else a key does</xsl:when>
-      <xsl:when test="$riders or $copied">where things ride others, or are made while the game runs</xsl:when>
+      <xsl:when test="$riders or $gathered">where things ride others, or are made while the game runs</xsl:when>
       <xsl:when test="not($by-drawing) or $boxed">of what is touched by a box</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -40,7 +40,7 @@
     <xsl:choose>
       <xsl:when test="not(../pivot)">of what has no <xsl:text>&lt;pivot&gt;</xsl:text></xsl:when>
       <xsl:when test="../actions//turn or ../actions//swing">of what is turned by a key</xsl:when>
-      <xsl:when test="$copied">where things are made while the game runs</xsl:when>
+      <xsl:when test="$gathered">where things are made while the game runs</xsl:when>
       <xsl:when test="not($by-drawing) or $boxed">of what is touched by a box</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -83,8 +83,8 @@
   <!-- hang(leftflipper, 141, 539); once it is turned as it starts -->
   <xsl:template match="object | member" mode="hang-again">
     <xsl:param name="it" />
-    <xsl:value-of select="concat('  ', $it, '.heading = ')" /><xsl:apply-templates select="(self::object | parent::group)/heading" mode="value" /><xsl:text>;&#10;</xsl:text>
-    <xsl:if test="(self::object | parent::group)/sway"><xsl:value-of select="concat('  ', $it, '.swayed = 0;&#10;')" /></xsl:if>
+    <xsl:value-of select="concat('  ', $it, '.heading = ')" /><xsl:apply-templates select="(self::object | self::member/parent::group)/heading" mode="value" /><xsl:text>;&#10;</xsl:text>
+    <xsl:if test="(self::object | self::member/parent::group)/sway"><xsl:value-of select="concat('  ', $it, '.swayed = 0;&#10;')" /></xsl:if>
     <xsl:if test="actions/action/swing"><xsl:value-of select="concat('  ', $it, '.stroke = 0;&#10;')" /></xsl:if>
     <xsl:value-of select="concat('  hang(', $it, ', ')" />
     <xsl:apply-templates select="position/x" mode="value" /><xsl:text>, </xsl:text>

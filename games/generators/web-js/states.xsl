@@ -38,12 +38,12 @@
     <xsl:param name="after" />
     <xsl:variable name="moves" select="$there[count(. | $moving) = count($moving)]" />
     <xsl:variable name="touching" select="$moves[collisions]" />
-    <xsl:value-of select="concat($before, 'things', $between, '[')" /><xsl:call-template name="listed"><xsl:with-param name="things" select="$there" /><xsl:with-param name="as-lists" select="boolean($maps or $copied)" /></xsl:call-template><xsl:value-of select="concat(']', $after)" />
-    <xsl:if test="$moving and (count($moves) != count($there) or $maps and $there[self::group] and not($copied))">
-      <xsl:value-of select="concat($before, 'moving', $between, '[')" /><xsl:call-template name="listed"><xsl:with-param name="things" select="$moves" /><xsl:with-param name="as-lists" select="boolean($copied)" /></xsl:call-template><xsl:value-of select="concat(']', $after)" />
+    <xsl:value-of select="concat($before, 'things', $between, '[')" /><xsl:call-template name="listed"><xsl:with-param name="things" select="$there" /><xsl:with-param name="as-lists" select="boolean($maps or $gathered)" /></xsl:call-template><xsl:value-of select="concat(']', $after)" />
+    <xsl:if test="$moving and (count($moves) != count($there) or $maps and $there[self::group] and not($gathered))">
+      <xsl:value-of select="concat($before, 'moving', $between, '[')" /><xsl:call-template name="listed"><xsl:with-param name="things" select="$moves" /><xsl:with-param name="as-lists" select="boolean($gathered)" /></xsl:call-template><xsl:value-of select="concat(']', $after)" />
     </xsl:if>
     <xsl:if test="$touches and count($touching) != count($moves)">
-      <xsl:value-of select="concat($before, 'solid', $between, '[')" /><xsl:call-template name="listed"><xsl:with-param name="things" select="$touching" /><xsl:with-param name="as-lists" select="boolean($copied)" /></xsl:call-template><xsl:value-of select="concat(']', $after)" />
+      <xsl:value-of select="concat($before, 'solid', $between, '[')" /><xsl:call-template name="listed"><xsl:with-param name="things" select="$touching" /><xsl:with-param name="as-lists" select="boolean($gathered)" /></xsl:call-template><xsl:value-of select="concat(']', $after)" />
     </xsl:if>
   </xsl:template>
 

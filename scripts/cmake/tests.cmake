@@ -415,8 +415,10 @@ set(web_js_games
 	games/descriptions/junkstorm
 	games/descriptions/lilyrun
 	games/descriptions/minefield
+	games/descriptions/mossworm
 	games/descriptions/nightwings
 	games/descriptions/pinball
+	games/descriptions/prismfall
 	games/descriptions/puttpark
 	games/descriptions/ravine
 	games/descriptions/robothalls
@@ -437,6 +439,7 @@ set(web_js_games
 	games/descriptions/touchdown
 	games/descriptions/tumblers
 	games/descriptions/vinerun
+	games/descriptions/voiddrift
 	games/descriptions/volley
 	games/descriptions/volley_min
 	games/descriptions/wicket

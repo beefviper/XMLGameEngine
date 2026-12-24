@@ -73,8 +73,37 @@
       </xsl:when>
     </xsl:choose>
   </xsl:template>
+  <!-- a row's own pictures in the group's animation -->
+  <xsl:template match="objects//group[animation[not(@name)]]/row[sprite][not(animation)]" mode="animated" priority="1">
+    <xsl:variable name="row" select="." />
+    <xsl:variable name="animation" select="../animation" />
+    <xsl:copy>
+      <xsl:apply-templates select="@* | *[not(self::sprite or self::variables or self::position or self::velocity)]" mode="animated" />
+      <sprite>
+        <animation>
+          <xsl:copy-of select="$animation/@from | $animation/*[not(self::frame)]" />
+          <xsl:for-each select="$animation/frame">
+            <xsl:variable name="group-s" select="$row/../sprite[@name = current()/@sprite]" />
+            <xsl:variable name="its" select="$row/sprite[@name = current()/@sprite]" />
+            <xsl:variable name="scale" select="($group-s/bitmap/scale | /game/pictures/bitmap[@name = $group-s/bitmap/@from]/scale)[last()]" />
+            <frame>
+              <xsl:choose>
+                <!-- as big a square as the group's, if it says none -->
+                <xsl:when test="$its/bitmap[@from] and $scale and not($its/bitmap/scale or /game/pictures/bitmap[@name = $its/bitmap/@from]/scale)">
+                  <bitmap><xsl:copy-of select="$its/bitmap/@*" /><xsl:copy-of select="$scale" /><xsl:copy-of select="$its/bitmap/*" /></bitmap>
+                </xsl:when>
+                <xsl:otherwise><xsl:apply-templates select="($its | $group-s[not($its)])/*" mode="animated" /></xsl:otherwise>
+              </xsl:choose>
+              <xsl:apply-templates select="*" mode="animated" />
+            </frame>
+          </xsl:for-each>
+        </animation>
+      </sprite>
+      <xsl:apply-templates select="variables | position | velocity" mode="animated" />
+    </xsl:copy>
+  </xsl:template>
   <!-- the looks that were there only for its frames -->
   <xsl:template match="objects//*[animation[not(@name)]]/sprite" mode="animated">
-    <xsl:if test="../sprite[not(@name = ../animation/frame/@sprite)]"><xsl:copy-of select="." /></xsl:if>
+    <xsl:if test="../sprite[not(@name = ../animation/frame/@sprite)]"><xsl:copy><xsl:apply-templates select="@* | node()" mode="animated" /></xsl:copy></xsl:if>
   </xsl:template>
 </xsl:stylesheet>

@@ -29,6 +29,9 @@
   </xsl:template>
 
   <xsl:variable name="copied" select="$kinds[@copies]" />
+  <!-- whether what moves is listed again as things come and go: those made, and those
+       of a map's cells that what moves freely touches -->
+  <xsl:variable name="gathered" select="boolean($copied or $met-in-cells)" />
 
   <!-- shots, bosses -->
   <xsl:template match="group[@copies]" mode="called">
@@ -54,6 +57,20 @@
     <xsl:apply-templates select="." mode="maker-name" /><xsl:text>(</xsl:text>
     <xsl:if test="../@alike"><xsl:apply-templates select="." mode="called" /></xsl:if>
     <xsl:text>)</xsl:text>
+  </xsl:template>
+
+  <!-- made by the name of the group that holds them: each kind in turn, makeShard() -->
+  <xsl:variable name="mixed-makers" select="$families[group/@copies][@name = (//spawn | //fire)/@object]" />
+  <xsl:template match="group[group/@copies]" mode="made"><xsl:apply-templates select="." mode="maker-name" /><xsl:text>()</xsl:text></xsl:template>
+  <xsl:template match="group[group/@copies]" mode="turn-name">
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' made')" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template match="group[group/@copies]" mode="mixed-maker">
+    <xsl:variable name="turn"><xsl:apply-templates select="." mode="turn-name" /></xsl:variable>
+    <xsl:value-of select="concat('&#10;// One of the ', count(group), ' kinds, each in turn.&#10;let ', $turn, ' = 0;&#10;function ')" /><xsl:apply-templates select="." mode="maker-name" /><xsl:text>() {
+  return [</xsl:text>
+    <xsl:for-each select="group"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:apply-templates select="." mode="maker-name" /></xsl:for-each>
+    <xsl:value-of select="concat('][', $turn, '++ % ', count(group), ']();&#10;}&#10;')" />
   </xsl:template>
 
   <xsl:template match="group[@copies]" mode="maker">
@@ -82,6 +99,7 @@
     <xsl:if test="$newcomers and count(. | $put-still) = count($put-still)"><xsl:value-of select="concat('  newcomers.add(', $one, ');&#10;')" /></xsl:if>
     <xsl:value-of select="concat('  changed = true;&#10;  return ', $one, ';&#10;}&#10;')" />
     </xsl:if>
+    <xsl:if test="not(following-sibling::group)"><xsl:apply-templates select="parent::group[count(. | $mixed-makers) = count($mixed-makers)]" mode="mixed-maker" /></xsl:if>
   </xsl:template>
 
   <!-- There are none of them as the game, or a scene, starts, or one on each tile of
@@ -89,13 +107,14 @@
   <xsl:template match="group[@copies]" mode="begin">
     <xsl:text>despawnAll(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>);&#10;</xsl:text>
     <xsl:if test="@turns"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="turn-name" /><xsl:text> = 0;&#10;</xsl:text></xsl:if>
+    <xsl:for-each select="parent::group[count(. | $mixed-makers) = count($mixed-makers)][generate-id(group[last()]) = generate-id(current())]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="turn-name" /><xsl:text> = 0;&#10;</xsl:text></xsl:for-each>
     <xsl:if test="@map"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="its-tiles" /><xsl:text>.forEach(</xsl:text><xsl:apply-templates select="." mode="maker-name" /><xsl:text>);&#10;</xsl:text></xsl:if>
   </xsl:template>
 
   <xsl:template name="gathering">
     <xsl:call-template name="numbering" />
     <!-- where no verb does it already (verbs/despawn.xsl) -->
-    <xsl:if test="$copied and not(//despawn) and ($scenes or $starts-over or //reset/@object = $copied/ancestor-or-self::group/@name)">
+    <xsl:if test="$gathered and not(//despawn) and ($met-in-cells or $scenes or $starts-over or //reset/@object = $copied/ancestor-or-self::group/@name)">
       <xsl:text>
 // Takes all things out of a list.
 function despawnAll(list) {
@@ -105,7 +124,7 @@ function despawnAll(list) {
 }
 </xsl:text>
     </xsl:if>
-    <xsl:if test="$copied">
+    <xsl:if test="$gathered">
       <xsl:text>
 // What moves in a state and every two of it that can meet, listed again when
 // something has come or gone. What comes in a frame moves from the next one on.

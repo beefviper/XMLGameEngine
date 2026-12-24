@@ -35,7 +35,7 @@
     </xsl:variable>
     <xsl:variable name="end" select="exsl:node-set($ends)/end" />
     <xsl:choose>
-      <xsl:when test="parent::sprite/../heading">
+      <xsl:when test="ancestor::sprite/../heading">
         <xsl:variable name="across"><xsl:call-template name="outermost"><xsl:with-param name="numbers" select="$end/@x" /></xsl:call-template></xsl:variable>
         <xsl:variable name="down"><xsl:call-template name="outermost"><xsl:with-param name="numbers" select="$end/@y" /></xsl:call-template></xsl:variable>
         <xsl:variable name="reaches"><xsl:for-each select="$end"><reach square="{(@x - $across) * (@x - $across) + (@y - $down) * (@y - $down)}" /></xsl:for-each></xsl:variable>

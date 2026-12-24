@@ -9,7 +9,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="map/object/actions/action/go | go/@direction" mode="knows" />
+  <xsl:template match="map//action/go | go/@direction" mode="knows" />
   <xsl:template match="object[maze]/actions/action/go | group[.//maze]/actions/action/go" mode="knows" />
   <!-- a turn refused stops the action there -->
   <xsl:template match="action/go[following-sibling::*]" mode="knows" priority="2">with something after it</xsl:template>
@@ -25,14 +25,15 @@
   <xsl:template name="step-go">
     <xsl:text>
 // Goes on a way, so many cells a second</xsl:text>
-    <xsl:if test="$maps/*/chain">, but never straight back into what
+    <xsl:if test="$chains">, but never straight back into what
 // follows it</xsl:if>
     <xsl:text>.
 function go(thing, direction, speed) {
 </xsl:text>
-    <xsl:if test="$maps/*/chain">
+    <xsl:if test="$chains">
+      <xsl:if test="$chains/parent::group"><xsl:text>  thing.links ??= linksOf(thing, </xsl:text><xsl:call-template name="chain-kind" /><xsl:text>);&#10;</xsl:text></xsl:if>
       <xsl:text>  const [across, down] = ways[direction];
-  const first = thing.links?.[0];
+  const first = thing.links</xsl:text><xsl:if test="$chains/parent::object">?.</xsl:if><xsl:text>[0];
   if (first &amp;&amp; first.column === thing.column + across &amp;&amp; first.row === thing.row + down) return;
 </xsl:text>
     </xsl:if>

@@ -17,13 +17,30 @@
 
   <xsl:template match="aim/lined" mode="knows"><xsl:if test="$aimers/heading">by a thing with a heading</xsl:if></xsl:template>
 
+  <!-- <lead>: at where it will be when a shot like that one meets it -->
+  <xsl:template match="aim/lead | lead/@object" mode="knows">
+    <xsl:if test="self::lead"><xsl:choose>
+      <xsl:when test="not(@object = $copied/@name)">for what is not made while the game runs</xsl:when>
+      <xsl:when test="$copied[@name = current()/@object]/velocity//random">for what goes at a speed drawn at random</xsl:when>
+      <xsl:when test="../lined">of one that is lined up</xsl:when>
+    </xsl:choose></xsl:if>
+  </xsl:template>
+
   <xsl:variable name="aimers" select="$kinds[.//aim]" />
   <!-- Those whose heading something changes. -->
   <xsl:variable name="turned" select="$kinds[heading][ancestor-or-self::*[seek] or .//aim or .//chase or .//follow[@path] or maze or ancestor-or-self::*[self::object or self::group]/actions/action/turn] | $kinds[heading][ancestor-or-self::*[self::object or self::group]//set[@who = 'self']/@variable = 'heading' or concat(descendant-or-self::*/@name, '.heading') = //set/@variable]" />
 
   <xsl:template match="aim" mode="do">
     <xsl:param name="it" />
-    <xsl:value-of select="concat('aim(', $it, ', ')" /><xsl:apply-templates select="." mode="target"><xsl:with-param name="it" select="$it" /></xsl:apply-templates><xsl:text>);</xsl:text>
+    <xsl:value-of select="concat('aim(', $it, ', ', substring(concat('whereMet(', $it, ', '), 1, 99 * boolean(lead)))" /><xsl:apply-templates select="." mode="target"><xsl:with-param name="it" select="$it" /></xsl:apply-templates>
+    <xsl:if test="lead">
+      <xsl:variable name="velocity" select="$copied[@name = current()/lead/@object]/velocity" />
+      <xsl:choose>
+        <xsl:when test="$velocity[x][y]"><xsl:text>, Math.hypot(</xsl:text><xsl:apply-templates select="$velocity/x" mode="value" />, <xsl:apply-templates select="$velocity/y" mode="value" /><xsl:text>))</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>, </xsl:text><xsl:apply-templates select="$velocity/*" mode="value" /><xsl:text>)</xsl:text></xsl:otherwise>
+      </xsl:choose>
+    </xsl:if>
+    <xsl:text>);</xsl:text>
   </xsl:template>
 
   <!-- aimLined(robot, player, 8) -->
@@ -38,7 +55,7 @@
     <xsl:param name="it" />
     <xsl:variable name="named" select="$kinds[ancestor-or-self::*[self::object or self::group]/@name = current()/@object] | $objects[self::member][@name = current()/@object]" />
     <xsl:choose>
-      <xsl:when test="count($named) = 1 and $named[self::object or self::member] and count(($named/self::object | $named/parent::group) | $dying) != count($dying)"><xsl:apply-templates select="$named" mode="called" /></xsl:when>
+      <xsl:when test="count($named) = 1 and $named[self::object or self::member] and count(($named/self::object | $named/self::member/parent::group) | $dying) != count($dying)"><xsl:apply-templates select="$named" mode="called" /></xsl:when>
       <xsl:otherwise>
         <xsl:value-of select="concat('nearest(', $it, ', ')" />
         <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$named" /></xsl:call-template>
@@ -73,6 +90,25 @@ function aimLined(thing, other, off) {
   else if (Math.abs(far - high) &lt;= off) thing.aim = { x: Math.sign(across) * Math.SQRT1_2, y: Math.sign(down) * Math.SQRT1_2 };
   else return false;
   return true;
+}
+</xsl:text></xsl:if>
+    <xsl:if test="//aim/lead"><xsl:text>
+// Where another thing will be when a shot of that speed from a thing meets it, if it
+// goes on as it goes; where it is, if it is too fast for the shot.
+function whereMet(thing, other, speed) {
+  if (!other) return undefined;
+  const { velocityX, velocityY, width, height } = other;
+  const across = other.x + width / 2 - thing.x - thing.width / 2;
+  const down = other.y + height / 2 - thing.y - thing.height / 2;
+  // when as far from the thing as the shot: a t&#178; + b t + c = 0
+  const a = velocityX ** 2 + velocityY ** 2 - speed ** 2;
+  const b = 2 * (across * velocityX + down * velocityY);
+  const c = across ** 2 + down ** 2;
+  const root = Math.sqrt(b ** 2 - 4 * a * c);
+  const times = Math.abs(a) &lt; 0.0001 ? [-c / b] : [(-b - root) / (2 * a), (-b + root) / (2 * a)];
+  const ahead = times.filter(time => time > 0);
+  const time = ahead.length ? Math.min(...ahead) : 0;
+  return { x: other.x + velocityX * time, y: other.y + velocityY * time, width, height };
 }
 </xsl:text></xsl:if>
     <xsl:call-template name="aiming" />

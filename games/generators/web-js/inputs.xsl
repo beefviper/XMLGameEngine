@@ -97,8 +97,9 @@
   <!-- held, and something else that is done once -->
   <xsl:variable name="held-and-more" select="//action[move][*[not(self::move)]]" />
   <xsl:variable name="pressed" select="$inputs[not(@on = 'hold' or @on = 'release')]/*[not(self::button or self::letters)][count(. | $held) != count($held) or @action = $held-and-more/@name][count(. | $driven) != count($driven)]" />
-  <!-- keys that move what a rule puts back while they are down -->
-  <xsl:variable name="put-back" select="//reset/@object | $pushed-out/@name" />
+  <!-- keys that move what a rule puts back, or stops one way of two, while they are down -->
+  <xsl:variable name="stopped-one-way" select="$objects[ancestor-or-self::*/collisions/collision[not(@edge)]//stick][ancestor-or-self::*/actions/action/move[@direction = 'left' or @direction = 'right']][ancestor-or-self::*/actions/action/move[@direction = 'up' or @direction = 'down']]" />
+  <xsl:variable name="put-back" select="//reset/@object | $pushed-out/@name | $stopped-one-way/@name" />
   <xsl:variable name="steering-on" select="$held[@object = //*[self::object or self::group or self::member][@name = $put-back]/descendant-or-self::*/@name]" />
   <!-- A way told to what walks a map, told again while its key is down. -->
   <xsl:variable name="going-on" select="$inputs[not(@on = 'hold' or @on = 'release')]/trigger[@action = $walkers/ancestor-or-self::*/actions/action[go]/@name]" />
@@ -148,7 +149,7 @@
     <xsl:param name="it" />
     <xsl:variable name="group" select="ancestor::*[self::object or self::group][1]" />
     <xsl:choose>
-      <xsl:when test="$group/group"><xsl:value-of select="concat($it, '.mates()')" /></xsl:when>
+      <xsl:when test="$group/group or $group/object"><xsl:value-of select="concat($it, '.mates()')" /></xsl:when>
       <xsl:otherwise><xsl:apply-templates select="$group" mode="called" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -194,7 +195,7 @@
   <xsl:template match="input/trigger/otherwise" mode="knows"><xsl:if test="../@from and ../following-sibling::* | ../preceding-sibling::* or ../../@axis">beside something else</xsl:if></xsl:template>
   <xsl:template match="trigger" mode="may-be-out">
     <xsl:param name="object" select="//objects//*[self::object or self::member or self::group][@name = current()/@object]" />
-    <xsl:value-of select="boolean($object/descendant-or-self::*[count((. | parent::group) | $dying) = count($dying) or count(. | $dying) = count($dying)])" />
+    <xsl:value-of select="boolean($object/descendant-or-self::*[count((. | self::member/parent::group) | $dying) = count($dying) or count(. | $dying) = count($dying)])" />
   </xsl:template>
   <xsl:template match="trigger" mode="do">
     <xsl:param name="object" select="//objects//*[self::object or self::member or self::group][@name = current()/@object]" />
@@ -275,9 +276,9 @@
         <xsl:when test="contains($moving, ',')"><xsl:value-of select="concat('[', $moving, '].includes(key)')" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="concat('key === ', $moving)" /></xsl:otherwise>
       </xsl:choose>
-      <xsl:if test="count((. | parent::group) | $dying) = count($dying) or count(. | $dying) = count($dying)"> &amp;&amp; <xsl:apply-templates select="." mode="called" />.visible</xsl:if>
+      <xsl:if test="count((. | self::member/parent::group) | $dying) = count($dying) or count(. | $dying) = count($dying)"> &amp;&amp; <xsl:apply-templates select="." mode="called" />.visible</xsl:if>
       <xsl:text>) {&#10;    </xsl:text>
-      <xsl:variable name="footed" select="$one-way = 'left' and count((self::object | parent::group) | $footed) = count($footed)" />
+      <xsl:variable name="footed" select="$one-way = 'left' and count((self::object | self::member/parent::group) | $footed) = count($footed)" />
       <xsl:apply-templates select="." mode="called" />
       <xsl:choose>
         <xsl:when test="$footed">.wantedX = 0;&#10;</xsl:when>

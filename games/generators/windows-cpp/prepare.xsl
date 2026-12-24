@@ -24,6 +24,7 @@
   <xsl:import href="../words/prepare.xsl" />
 
   <xsl:variable name="enters-afresh" select="true()" />
+  <xsl:variable name="groups-of-one" select="true()" />
   <xsl:variable name="made-by-turns" select="true()" />
 
   <!-- a condition says itself what it does first -->

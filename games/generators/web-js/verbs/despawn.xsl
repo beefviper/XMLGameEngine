@@ -8,12 +8,12 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="map/group/collisions/collision/despawn[not(@*)] | map/group/actions/action/despawn[not(@*)]" mode="knows" />
+  <xsl:template match="map//group//despawn[not(@*)]" mode="knows" />
   <xsl:template match="group[@copies or group/@copies]//despawn[not(@*)] | condition/despawn[@object] | collision/despawn[@object] | action/despawn[@object] | timer/despawn[@object] | then/despawn[@object] | input/despawn[@object] | otherwise/despawn[@object]" mode="knows" />
-  <xsl:template match="despawn/@object" mode="knows"><xsl:if test="not(. = $copied/ancestor-or-self::group/@name or . = $maps/group/@name)">that is not made while the game runs</xsl:if></xsl:template>
+  <xsl:template match="despawn/@object" mode="knows"><xsl:if test="not(. = $copied/ancestor-or-self::group/@name or . = $maps/group[not(group)]/@name)">that is not made while the game runs</xsl:if></xsl:template>
 
   <xsl:template match="despawn[@object]" mode="do" priority="2">
-    <xsl:for-each select="$maps/group[@name = current()/@object]"><xsl:apply-templates select="." mode="called" /><xsl:text>.length = 0;</xsl:text></xsl:for-each>
+    <xsl:for-each select="$maps/group[@name = current()/@object]"><xsl:choose><xsl:when test="$gathered">despawnAll(<xsl:apply-templates select="." mode="called" />);</xsl:when><xsl:otherwise><xsl:apply-templates select="." mode="called" /><xsl:text>.length = 0;</xsl:text></xsl:otherwise></xsl:choose></xsl:for-each>
     <xsl:for-each select="$copied[ancestor-or-self::group/@name = current()/@object]">
       <xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if>
       <xsl:text>despawnAll(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>);</xsl:text>
@@ -36,12 +36,12 @@ function despawn(list, thing) {
   const at = list.indexOf(thing);
   if (at &gt;= 0) list.splice(at, 1);
 </xsl:text>
-    <xsl:if test="$copied"><xsl:text>  thing.gone = true;
+    <xsl:if test="$gathered"><xsl:text>  thing.gone = true;
   changed = true;
 </xsl:text></xsl:if>
     <xsl:text>}
 </xsl:text></xsl:if>
-    <xsl:if test="$copied"><xsl:text>
+    <xsl:if test="$gathered"><xsl:text>
 function despawnAll(list) {
   for (const thing of [...list]) despawn(list, thing);
 }

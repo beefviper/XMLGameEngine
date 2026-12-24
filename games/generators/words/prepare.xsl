@@ -68,7 +68,7 @@
     <xsl:copy>
       <xsl:apply-templates select="@* | node()" mode="sized" />
       <xsl:choose>
-        <xsl:when test="parent::sprite/../heading">
+        <xsl:when test="ancestor::sprite/../heading">
           <xsl:variable name="width" select="exsl:node-set($size)/width" />
           <xsl:variable name="height" select="exsl:node-set($size)/height" />
           <xsl:variable name="side">
@@ -117,12 +117,29 @@
     <xsl:variable name="said" select="scale | $from/scale[not(current()/scale)] | $styles/scale[not(current()/scale or $from/scale)]" />
     <xsl:variable name="scale">
       <xsl:choose>
-        <xsl:when test="$said"><xsl:value-of select="$said" /></xsl:when>
+        <!-- a number of the game's, by its name -->
+        <xsl:when test="$said"><xsl:apply-templates select="$said" mode="worked-out" /></xsl:when>
         <xsl:otherwise>1</xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
     <width><xsl:value-of select="$scale * string-length(normalize-space($rows[1]))" /></width>
     <height><xsl:value-of select="$scale * count($rows)" /></height>
+  </xsl:template>
+
+  <!-- a number, or what a sum of the game's own numbers comes to -->
+  <xsl:template match="*" mode="worked-out"><xsl:value-of select="normalize-space(.)" /></xsl:template>
+  <xsl:template match="*[*]" mode="worked-out"><xsl:apply-templates select="*[1]" mode="worked-out" /></xsl:template>
+  <xsl:template match="*[not(*)][string(number(.)) = 'NaN']" mode="worked-out" priority="2"><xsl:apply-templates select="/game/variables/variable[@name = normalize-space(current())]" mode="worked-out" /></xsl:template>
+  <xsl:template match="add | subtract | multiply | divide" mode="worked-out" priority="1">
+    <xsl:variable name="first"><xsl:apply-templates select="value[1]" mode="worked-out" /></xsl:variable>
+    <xsl:variable name="second"><xsl:apply-templates select="value[2]" mode="worked-out" /></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="value[3]">NaN</xsl:when>
+      <xsl:when test="self::add"><xsl:value-of select="$first + $second" /></xsl:when>
+      <xsl:when test="self::subtract"><xsl:value-of select="$first - $second" /></xsl:when>
+      <xsl:when test="self::multiply"><xsl:value-of select="$first * $second" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="$first div $second" /></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="@* | node()">
@@ -141,7 +158,18 @@
     </xsl:attribute>
   </xsl:template>
 
-  <xsl:template match="objects/group"><xsl:apply-templates select="." mode="whole" /></xsl:template>
+  <xsl:template match="objects/group | map/group[group]"><xsl:apply-templates select="." mode="whole" /></xsl:template>
+
+  <!-- A rule for a look with some of an edge in it: each of those on its own, for that look. -->
+  <xsl:template match="collisions/collision[@sprite][not(@edge or @class or @object)][collision[@edge]]">
+    <xsl:variable name="outer" select="." />
+    <xsl:for-each select="collision[@edge]">
+      <collision><xsl:copy-of select="$outer/@*" /><xsl:apply-templates select="@* | ../condition | ../any | node()" /></collision>
+    </xsl:for-each>
+    <xsl:if test="*[not(self::condition or self::any or self::collision[@edge])]">
+      <collision><xsl:apply-templates select="@* | node()[not(self::collision[@edge])]" /></collision>
+    </xsl:if>
+  </xsl:template>
 
   <!-- A group with all it has taken from those around it. -->
   <xsl:template match="group" mode="whole">
@@ -272,6 +300,7 @@
   <!-- Rows that say something, in a group of rows only: a member each. -->
   <xsl:template match="group" mode="rows-apart">
     <xsl:choose>
+      <xsl:when test="@single"><object><xsl:copy-of select="@*[name() != 'single'] | *" /></object></xsl:when>
       <xsl:when test="row and not(columns) and not(column or cell or member) and not(row[not(@number)]) and not(row/*[not(self::sprite or self::padding[y and not(*[2]) and string(number(y)) != 'NaN' and string(number(current()/padding/y)) != 'NaN'])]) and not(position//@object) and string(number(rows)) != 'NaN'">
         <group>
           <xsl:copy-of select="@*" />

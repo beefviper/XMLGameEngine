@@ -67,6 +67,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="states" />
     <xsl:call-template name="dealing" />
     <xsl:call-template name="timers" />
+    <xsl:call-template name="marching" />
     <xsl:if test="$moving"><xsl:call-template name="moving" /></xsl:if>
     <xsl:call-template name="walking" />
     <xsl:call-template name="fields" />
@@ -75,6 +76,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="gathering" />
     <xsl:call-template name="follow-all" />
     <xsl:call-template name="lighting" />
+    <xsl:call-template name="posing" />
     <xsl:call-template name="carrying" />
     <xsl:call-template name="pulling" />
     <xsl:call-template name="rising" />
@@ -100,7 +102,7 @@ function </xsl:text>
 </xsl:text>
     <xsl:if test="$computers"><xsl:text>  computerPlays();&#10;</xsl:text></xsl:if>
     <xsl:if test="$while-down"><xsl:text>  current().whileDown?.(</xsl:text><xsl:if test="$adding or $while-down[inc or dec]">seconds</xsl:if><xsl:text>);&#10;</xsl:text></xsl:if>
-    <xsl:if test="$copied"><xsl:text>  gather();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$gathered"><xsl:text>  gather();&#10;</xsl:text></xsl:if>
     <xsl:if test="$ticking"><xsl:text>  passTime(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$states/timers"><xsl:text>  countTimers(current(), seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$scenes/timers"><xsl:text>  if (current() === </xsl:text><xsl:apply-templates select="$states[scenes]" mode="called" /><xsl:value-of select="concat(') countTimers(', $scene-one, ', seconds);&#10;')" /></xsl:if>
@@ -147,6 +149,7 @@ function </xsl:text>
     <xsl:if test="$carriers"><xsl:text>  holdAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$live"><xsl:text>  followAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$dark"><xsl:text>  lightAll();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$posed"><xsl:text>  poseAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$states/conditions or $scenes/conditions"><xsl:text>  current().conditions?.();&#10;</xsl:text></xsl:if>
     <xsl:if test="//play and $sounds/pan/follow"><xsl:text>  panSounds();&#10;</xsl:text></xsl:if>
     <xsl:if test="$loops"><xsl:text>  loopSounds();&#10;</xsl:text></xsl:if>
@@ -207,7 +210,7 @@ function play(now) {
   <!-- one that is round whatever it looks like -->
   <xsl:variable name="round-looks" select="$circles[parent::sprite/../sprite[2]][not($mixed-round)]" />
   <!-- the groups of a map are lists that grow and shrink, so a state lists the lists -->
-  <xsl:variable name="flat"><xsl:if test="$maps or $copied">.flat()</xsl:if></xsl:variable>
+  <xsl:variable name="flat"><xsl:if test="$maps or $gathered">.flat()</xsl:if></xsl:variable>
 
   <xsl:variable name="drawing-picture">
     <xsl:choose>
