@@ -771,8 +771,9 @@ namespace xge
 			{
 				// Several sprites and no animation: the object's looks, which
 				// <become> switches between; it starts as the first. Each needs a
-				// name to be asked for by.
-				if (sprites.size() > 1)
+				// name to be asked for by. One alone with a name is a look too: a
+				// <worth> or a rule may ask for it.
+				if (sprites.size() > 1 || (!sprites.empty() && !sprites.front().name.empty()))
 				{
 					for (const WrittenSprite& sprite : sprites)
 					{
