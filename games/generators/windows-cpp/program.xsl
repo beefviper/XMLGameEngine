@@ -42,6 +42,7 @@
     <xsl:if test="$walkers"><xsl:text>#include &lt;array&gt;&#10;</xsl:text></xsl:if>
     <xsl:text>#include &lt;cmath&gt;
 </xsl:text>
+    <xsl:if test="$onto-hops"><xsl:text>#include &lt;cstdlib&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touches or $picking"><xsl:text>#include &lt;functional&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$starting or $blocks or $drawn-with-lines or $kinds[self::group][not(columns or rows)]/@name = $near-by-names"><xsl:text>#include &lt;initializer_list&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$shaped//cycle"><xsl:text>#include &lt;iterator&gt;&#10;</xsl:text></xsl:if>
@@ -54,6 +55,7 @@
     <xsl:if test="$wanders or $line-wanderers or $rough-holes"><xsl:text>#include &lt;random&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//text or $in-rows"><xsl:text>#include &lt;string&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$maps"><xsl:text>#include &lt;string_view&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$onto-hops"><xsl:text>#include &lt;tuple&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$beginning"><xsl:text>#include &lt;utility&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touches or $maps or $bitmaps or $picking or $listed or //drag or $gaining or $flying or $followers or $walkers or $leaps"><xsl:text>#include &lt;vector&gt;&#10;</xsl:text></xsl:if>
     <xsl:text>
@@ -156,13 +158,14 @@ void add(List&amp; list, Groups&amp;... groups)
 </xsl:text></xsl:if>
     <xsl:call-template name="swing-helpers" />
     <xsl:if test="$touches or $steppers"><xsl:call-template name="touching" /></xsl:if>
-    <xsl:if test="$shaped and not($touches or $steppers)"><xsl:call-template name="side-type" /></xsl:if>
+    <xsl:if test="($shaped or $onto-hops) and not($touches or $steppers)"><xsl:call-template name="side-type" /></xsl:if>
     <xsl:call-template name="friction-verbs" />
     <xsl:call-template name="nearness" />
     <xsl:call-template name="speed-of" />
     <xsl:call-template name="map-verbs" />
     <xsl:call-template name="plan-verbs" />
     <xsl:call-template name="mark-verbs" />
+    <xsl:call-template name="onto-verbs" />
     <xsl:call-template name="shape-verbs" />
     <xsl:call-template name="check-verbs" />
     <xsl:call-template name="tile-verbs" />
@@ -359,6 +362,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="alternate-fields" />
     <xsl:call-template name="player-fields" />
     <xsl:call-template name="mark-fields" />
+    <xsl:call-template name="onto-fields" />
     <xsl:call-template name="plan-fields" />
     <xsl:call-template name="beginning-fields" />
     <xsl:call-template name="undo-fields" />

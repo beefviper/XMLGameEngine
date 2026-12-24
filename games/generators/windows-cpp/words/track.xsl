@@ -80,7 +80,13 @@ inline void trackY(Thing&amp; thing, float y)
 </xsl:text>
       <xsl:for-each select="$mouse">
         <xsl:variable name="axis" select="substring-after(@axis, '.')" />
-        <xsl:call-template name="leads"><xsl:with-param name="axis" select="$axis" /><xsl:with-param name="moved" select="concat('at.', $axis, ' != pointer.', $axis)" /></xsl:call-template>
+        <!-- to the nearest of some cells: both ways at once -->
+        <xsl:variable name="onto" select="$onto-tracks[ancestor::object[1]/@name = current()/trigger/@object][../@name = current()/trigger/@action]" />
+        <xsl:choose>
+          <xsl:when test="$onto and $axis = 'y' and ../input[@axis = 'mouse.x']" />
+          <xsl:when test="$onto"><xsl:call-template name="leads"><xsl:with-param name="axis" select="$axis" /><xsl:with-param name="moved" select="'at != pointer'" /><xsl:with-param name="onto" select="$onto[1]" /></xsl:call-template></xsl:when>
+          <xsl:otherwise><xsl:call-template name="leads"><xsl:with-param name="axis" select="$axis" /><xsl:with-param name="moved" select="concat('at.', $axis, ' != pointer.', $axis)" /></xsl:call-template></xsl:otherwise>
+        </xsl:choose>
       </xsl:for-each>
       <xsl:text>		pointer = at;
 	}
@@ -108,12 +114,14 @@ inline void trackY(Thing&amp; thing, float y)
   <xsl:template name="leads">
     <xsl:param name="axis" />
     <xsl:param name="moved" />
+    <xsl:param name="onto" select="/.." />
     <xsl:text>&#9;&#9;if (</xsl:text>
     <xsl:if test="$demo">!demoPlaying &amp;&amp; </xsl:if>
     <xsl:if test="$screens"><xsl:text>screen() == </xsl:text><xsl:apply-templates select="ancestor::state" mode="screen" /> &amp;&amp; </xsl:if>
     <xsl:if test="ancestor::seat/@turns">seat() &lt;= people &amp;&amp; </xsl:if>
     <xsl:value-of select="concat($moved, ') {')" />
-    <xsl:for-each select="trigger[@object = $maps/object/@name]">
+    <xsl:for-each select="$onto"><xsl:text> trackOnto(</xsl:text><xsl:apply-templates select="ancestor::object[1]" mode="field" /><xsl:text>, </xsl:text><xsl:apply-templates select="ancestor::map" mode="field" /><xsl:text>, at, </xsl:text><xsl:apply-templates select="." mode="onto-cells" />);<xsl:text /></xsl:for-each>
+    <xsl:for-each select="trigger[@object = $maps/object/@name][not($onto)]">
       <xsl:for-each select="$maps/object[@name = current()/@object]"><xsl:value-of select="concat(' track', substring('Column', 1, 6 * ($axis = 'x')), substring('Row', 1, 3 * ($axis = 'y')), '(')" /><xsl:apply-templates select="." mode="field" /><xsl:text>, </xsl:text><xsl:apply-templates select=".." mode="field" /><xsl:value-of select="concat(', at.', $axis, ');')" /></xsl:for-each>
     </xsl:for-each>
     <xsl:for-each select="trigger[not(@object = $maps/object/@name)]">

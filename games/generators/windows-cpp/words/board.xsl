@@ -77,7 +77,8 @@
   </xsl:template>
 
   <xsl:template name="board-functions">
-    <xsl:if test="$pieces">
+    <xsl:if test="$claiming"><xsl:call-template name="claims-now" /></xsl:if>
+    <xsl:if test="$pieces and not($claiming)">
       <xsl:text>&#10;&#9;// Whose piece is in each cell.&#10;&#9;Board Game::boardNow() const&#10;&#9;{&#10;&#9;&#9;Board now;&#10;</xsl:text>
       <xsl:for-each select="$pieces">
         <xsl:text>&#9;&#9;for (const </xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; </xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text> : </xsl:text><xsl:apply-templates select="." mode="field" />
@@ -86,7 +87,8 @@
       </xsl:for-each>
       <xsl:text>&#9;&#9;return now;&#10;&#9;}&#10;</xsl:text>
     </xsl:if>
-    <xsl:if test="//action/put">
+    <xsl:if test="$claiming and //action/put"><xsl:call-template name="claims-put" /></xsl:if>
+    <xsl:if test="//action/put and not($claiming)">
       <xsl:variable name="map"><xsl:apply-templates select="$board-map" mode="field" /></xsl:variable>
       <xsl:text>
 	// A new piece of the player's whose turn it is; false where the rules forbid it.
@@ -135,18 +137,20 @@
 
 namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>
 {
-	struct Board
+</xsl:text><xsl:if test="$claiming"><xsl:call-template name="claims-kinds" /></xsl:if><xsl:text>	struct Board
 	{
 		static constexpr int columns = </xsl:text><xsl:value-of select="string-length($board-map/row[1])" /><xsl:text>;
 		static constexpr int rows = </xsl:text><xsl:value-of select="count($board-map/row)" /><xsl:text>;
-
+</xsl:text>
+    <xsl:if test="$claiming"><xsl:call-template name="claims-struct" /></xsl:if>
+    <xsl:if test="not($claiming)"><xsl:text>
 		std::array&lt;int, columns * rows&gt; sides{}; // whose each cell is, 1 or 2; 0 of a free one
 
 		bool has(Cell cell) const { return cell.column &gt;= 1 &amp;&amp; cell.column &lt;= columns &amp;&amp; cell.row &gt;= 1 &amp;&amp; cell.row &lt;= rows; }
 		int&amp; at(Cell cell) { return sides[static_cast&lt;std::size_t&gt;((cell.row - 1) * columns + cell.column - 1)]; }
 		int at(Cell cell) const { return sides[static_cast&lt;std::size_t&gt;((cell.row - 1) * columns + cell.column - 1)]; }
-</xsl:text>
-    <xsl:if test="$putting">
+</xsl:text></xsl:if>
+    <xsl:if test="$putting and not($claiming)">
       <xsl:text>
 		bool canPut(int side, Cell cell) const;
 		std::vector&lt;Cell&gt; puts(int side) const; // each cell it can put a piece in
@@ -180,13 +184,12 @@ namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>
 
 #include &lt;algorithm&gt;
 #include &lt;iterator&gt;
-</xsl:text><xsl:if test="$slipping">#include &lt;utility&gt;&#10;</xsl:if><xsl:text>
+</xsl:text><xsl:if test="$slipping or $claiming">#include &lt;utility&gt;&#10;</xsl:if><xsl:text>
 namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>
 {
 	namespace
 	{
-		constexpr Cell operator*(Cell way, int times) { return { way.column * times, way.row * times }; }
-</xsl:text>
+</xsl:text><xsl:if test="$board-lines">&#9;&#9;constexpr Cell operator*(Cell way, int times) { return { way.column * times, way.row * times }; }&#10;</xsl:if>
     <xsl:if test="$putting/moves/flank or $board-lines">
       <xsl:text>
 		// </xsl:text><xsl:choose><xsl:when test="$putting/moves/flank">All eight ways a line may run.</xsl:when><xsl:otherwise>The ways a line may run.</xsl:otherwise></xsl:choose><xsl:text>
@@ -211,7 +214,8 @@ namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>
 		}();
 	}
 </xsl:text>
-    <xsl:if test="$putting"><xsl:call-template name="put-rules" /></xsl:if>
+    <xsl:if test="$claiming"><xsl:call-template name="claims-rules" /></xsl:if>
+    <xsl:if test="$putting and not($claiming)"><xsl:call-template name="put-rules" /></xsl:if>
     <xsl:if test="$board-lines">
       <xsl:text>
 	bool Board::hasLine(int side) const

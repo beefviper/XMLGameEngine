@@ -180,7 +180,13 @@
       <xsl:if test="count(. | $met-anew) = count($met-anew)"><xsl:value-of select="concat('&#9;&#9;if (', $field, '.look != look) { ', $field, '.was = nowhere; } // touched anew&#10;')" /></xsl:if>
       <xsl:if test="marks[@sprite]"><xsl:value-of select="concat('&#9;&#9;changed = changed || ', $field, '.look != look; // it has other marks then&#10;')" /></xsl:if>
       <xsl:value-of select="concat('&#9;&#9;', $field, '.look = look;&#10;')" />
-      <xsl:if test="$blanks[count(.. | current() | current()/member[1]) = count(current() | current()/member[1])]"><xsl:value-of select="concat('&#9;&#9;', $field, '.blank = ')" /><xsl:for-each select="$blanks[count(.. | current() | current()/member[1]) = count(current() | current()/member[1])]"><xsl:variable name="sprite" select="@name" /><xsl:if test="position() &gt; 1"> || </xsl:if>look == <xsl:for-each select=".."><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each></xsl:for-each><xsl:text>;&#10;</xsl:text></xsl:if>
+      <xsl:if test="$blanks[count(.. | current() | current()/member[1]) = count(current() | current()/member[1])]"><xsl:value-of select="concat('&#9;&#9;', $field, '.blank = ')" /><xsl:for-each select="$blanks[count(.. | current() | current()/member[1]) = count(current() | current()/member[1])]"><xsl:variable name="sprite" select="@name" /><xsl:if test="position() &gt; 1"> || </xsl:if>
+        <!-- of a group, nothing but for one who has something then -->
+        <xsl:variable name="seen" select="parent::member/following-sibling::member[sprite[@name = $sprite]/*]" />
+        <xsl:if test="$seen">(</xsl:if>look == <xsl:for-each select=".."><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each>
+        <xsl:for-each select="$seen"><xsl:value-of select="concat(' &amp;&amp; &amp;', $field, ' != &amp;')" /><xsl:apply-templates select="." mode="field" /></xsl:for-each>
+        <xsl:if test="$seen">)</xsl:if>
+        </xsl:for-each><xsl:text>;&#10;</xsl:text></xsl:if>
       <!-- of kinds that differ in more or less than their size: what is so of all of them first -->
       <xsl:variable name="shared">
         <xsl:if test="@number and not(sprite[not(circle or rectangle)])">
@@ -199,7 +205,7 @@
         <xsl:text>:&#10;</xsl:text>
         <xsl:variable name="most"><xsl:apply-templates select="." mode="look"><xsl:with-param name="thing" select="$field" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates></xsl:variable>
         <!-- of two, the one or the other -->
-        <xsl:variable name="second" select="parent::member[$players][count(../member) = 2]/../member[2]/sprite[@name = $sprite]" />
+        <xsl:variable name="second" select="parent::member[$players][count(../member) = 2]/../member[2]/sprite[@name = $sprite][starts-with(normalize-space($most), 'write(')]" />
         <xsl:choose>
           <xsl:when test="$shared != ''"><xsl:value-of select="concat('&#9;&#9;&#9;', $field, '.color', substring-after($most, concat($field, '.color')))" /></xsl:when>
           <xsl:when test="$second and starts-with(normalize-space($most), 'write(') and not(contains(substring-after($most, ';'), ';'))"><xsl:value-of select="concat('&#9;&#9;&#9;if (&amp;', $field, ' == &amp;')" /><xsl:apply-templates select=".." mode="field" /><xsl:value-of select="concat(') { ', normalize-space($most), ' }&#10;&#9;&#9;&#9;else { ')" /><xsl:variable name="its"><xsl:apply-templates select="$second" mode="look"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates></xsl:variable><xsl:value-of select="concat(normalize-space($its), ' }&#10;')" /></xsl:when>

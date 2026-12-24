@@ -338,6 +338,7 @@ set(windows_cpp_games
 	games/descriptions/cueball
 	games/descriptions/darkmanor
 	games/descriptions/dockside
+	games/descriptions/dotsandboxes
 	games/descriptions/doubles
 	games/descriptions/embers
 	games/descriptions/fenceline

@@ -26,7 +26,7 @@
   </xsl:template>
   <xsl:template match="computer/condition/think/@object | computer/condition/think/@button" mode="knows" priority="2" />
   <xsl:template match="computers/computer/strategy[//map/group/moves]" mode="knows" priority="2">
-    <xsl:if test="*[not(self::lines or self::pieces or self::mobility or self::corners)] or . != ../../computer[1]/strategy">that weighs more than lines, or another way than the first</xsl:if>
+    <xsl:if test="*[not(self::lines or self::pieces or self::mobility or self::claims or self::corners)] or . != ../../computer[1]/strategy">that weighs more than lines, or another way than the first</xsl:if>
   </xsl:template>
   <xsl:template match="computers/computer/lookahead[//map/group/moves][depth] | computers/computer/manner[//map/group/moves][not(*[not(self::slip or self::pause or self::pace or self::beat)])]" mode="knows" priority="2" />
 
@@ -83,7 +83,15 @@
       </xsl:for-each>
       <xsl:text>;
 		}
-
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$claiming"><xsl:call-template name="claims-search" /></xsl:when>
+        <xsl:otherwise><xsl:call-template name="put-search" /></xsl:otherwise>
+      </xsl:choose>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template name="put-search">
+      <xsl:text>
 		// How good it is for a side to move now, the best the other can do after
 		// each of its moves weighed: more than atLeast is worth knowing, and more
 		// than atMost the other side will not let it have.
@@ -153,7 +161,6 @@
 		return choices;
 	}
 </xsl:text>
-    </xsl:if>
   </xsl:template>
 
   <!-- the runs of cells as long as a line -->

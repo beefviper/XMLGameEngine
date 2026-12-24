@@ -33,6 +33,11 @@
     <xsl:if test="above"><xsl:value-of select="concat(' &amp;&amp; people &lt; ', count($member/preceding-sibling::member) + 1)" /></xsl:if>
   </xsl:template>
 
+  <!-- person: whether somebody has the seat; people >= 2 -->
+  <xsl:template match="condition[@variable = 'person'][@object = //group[turns]/member/@name][equal = 0 or equal = 1]" mode="test" priority="3">
+    <xsl:value-of select="concat('people ', substring('&lt;', 1, number(equal = 0)), substring('&gt;=', 1, 2 * (equal = 1)), ' ', count($players/member[@name = current()/@object]/preceding-sibling::member) + 1)" />
+  </xsl:template>
+
   <xsl:template name="player-names">
     <xsl:if test="$players">&#9;&#9;void passTurn();&#10;</xsl:if>
   </xsl:template>
