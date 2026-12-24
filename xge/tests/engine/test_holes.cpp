@@ -7,7 +7,6 @@
 // picture where something hit it, which a pixel collision then lets the next
 // thing through; then the pylons of games/descriptions/prismfall.xml.
 
-#include "copies.h"
 #include "played.h"
 
 #include <catch2/catch_approx.hpp>
@@ -119,38 +118,6 @@ TEST_CASE("a <hole> is cut only in a picture that stays as it is", "[hole]")
 	CHECK_THROWS_WITH(load(wall("<collision object=\"shot\"><hole>3<rough>2</rough></hole></collision>") + box("shot", 300, 300)), ContainsSubstring("<rough> of 2"));
 	CHECK_THROWS_WITH(load(wall("<collision object=\"shot\"><hole>3</hole></collision>", "<heading>0</heading>") + box("shot", 300, 300)),
 		ContainsSubstring("<hole> cuts a picture"));
-}
-
-TEST_CASE("prismfall.xml: beams wear holes in a pylon until they pass through it", "[hole][prismfall]")
-{
-	Played play("descriptions/prismfall.xml");
-	play.tap(KeyCode::Num1);
-	REQUIRE(play.state() == "playing");
-
-	// Three pylons, none of them hit yet; the first stands from x 146.
-	Object& pylon = play.get("pylons.2.1");
-	REQUIRE(play.get("pylons.3.1").isVisible);
-	const auto whole = pylon.drawn.bitmap;
-	CHECK(play.get("pylons.1.1").position.x == Approx(146));
-
-	// Move the lens under the pylon's middle and shine up into it.
-	Object& lens = play.get("lens");
-	lens.position.x = pylon.position.x + pylon.size.x / 2 - lens.size.x / 2;
-	bool through = false;
-	for (int shot = 0; shot < 20 && !through; ++shot)
-	{
-		play.tap(KeyCode::Space);
-		play.frames(1);
-		for (int i = 0; i < 70 && copies::count(play.game, "beam") == 1; ++i)
-		{
-			const Object& beam = play.get("beam.1");
-			through = through || beam.position.y + measureShapeSize(beam.drawn.picture).y < pylon.position.y;
-			play.frames(1);
-		}
-		lens.position.x = pylon.position.x + pylon.size.x / 2 - lens.size.x / 2;
-	}
-	CHECK(play.get("pylons.2.1").drawn.bitmap != whole);
-	CHECK(through);
 }
 
 TEST_CASE("a sprite of <polygon>s is filled, tested by its pixels, and holed where it is struck", "[hole][polygon]")

@@ -21,6 +21,7 @@ set(data_xsd
 # What each game should do (xgecli --test).
 set(data_tests
 	"games/tests/backgammon.xml"
+	"games/tests/baseline.xml"
 	"games/tests/beaddrop.xml"
 	"games/tests/belfry.xml"
 	"games/tests/blackjack.xml"
@@ -39,6 +40,9 @@ set(data_tests
 	"games/tests/crownfall.xml"
 	"games/tests/crumbs.xml"
 	"games/tests/cubehop.xml"
+	"games/tests/cueball.xml"
+	"games/tests/darkmanor.xml"
+	"games/tests/dockside.xml"
 	"games/tests/dotsandboxes.xml"
 	"games/tests/doubles.xml"
 	"games/tests/embers.xml"
@@ -51,6 +55,7 @@ set(data_tests
 	"games/tests/hailword.xml"
 	"games/tests/hearts.xml"
 	"games/tests/hedgehop.xml"
+	"games/tests/hivebreaker.xml"
 	"games/tests/holdem.xml"
 	"games/tests/homefold.xml"
 	"games/tests/junkstorm.xml"
@@ -93,6 +98,7 @@ set(data_tests
 	"games/tests/vinerun.xml"
 	"games/tests/voiddrift.xml"
 	"games/tests/volley.xml"
+	"games/tests/volley_min.xml"
 	"games/tests/wicket.xml")
 
 set(data_xml

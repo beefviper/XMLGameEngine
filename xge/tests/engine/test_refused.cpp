@@ -15,7 +15,6 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <fstream>
-#include <iterator>
 #include <string>
 #include <vector>
 
@@ -56,19 +55,6 @@ TEST_CASE("ravine.xml: a rope let go of does not take up the explorer it still t
 	play.frames(1);
 	CHECK(play.game.carrying(rope).empty());
 	CHECK(explorer.variable.at("hanging") == 0.0f);
-}
-
-TEST_CASE("ravine.xml: a rope that sways stops under a pause", "[sway][pause]")
-{
-	Played play("descriptions/ravine.xml");
-	play.tap(KeyCode::Num1);
-	play.frames(10);
-	const Object& rope = play.get("playing.first.1");
-	play.tap(KeyCode::Pause);
-	REQUIRE(play.state() == "paused");
-	const float heading = rope.heading;
-	play.frames(10);
-	CHECK(rope.heading == heading);
 }
 
 TEST_CASE("cubehop.xml: a key pressed in the air changes neither Pip's look nor makes a sound", "[refused][cubehop]")

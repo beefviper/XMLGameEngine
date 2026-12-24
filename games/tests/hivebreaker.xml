@@ -1,0 +1,227 @@
+<!-- hivebreaker.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Hive Breaker should do.
+-->
+<tests game="hivebreaker" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts: the wasp at the left, the queen in her comb, four wasps in all</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="player" variable="lives"><equal>4</equal></expect>
+    <expect object="lives"><reads>WASPS 4</reads></expect>
+    <expect object="queen"><shown /></expect>
+    <expect object="stinger"><hidden /></expect>
+    <expect object="wasp" distance="queen"><above>500</above></expect>
+  </test>
+
+  <test name="flies" from="playing">
+    <says>the keys fly the wasp</says>
+    <remember name="was" object="wasp" />
+    <press button="d" /> <wait>0.3</wait> <release button="d" />
+    <expect object="wasp" variable="x"><above>was.x</above></expect>
+    <press button="w" /> <wait>0.3</wait> <release button="w" />
+    <expect object="wasp" variable="y"><below>was.y</below></expect>
+  </test>
+
+  <test name="wraps" from="playing">
+    <says>over the top it comes in at the bottom</says>
+    <set variable="wasp.y">5</set>
+    <press button="w" />
+    <expect object="wasp" variable="y"><above>400</above><within>1</within></expect>
+    <release button="w" />
+  </test>
+
+  <!-- the comb -->
+
+  <test name="sways" from="playing">
+    <says>the comb and the queen sway together, down and up again</says>
+    <remember name="q" object="queen" />
+    <wait>1</wait>
+    <expect object="queen" variable="y"><above>q.y</above></expect>
+    <expect class="comb" variable="velocity.y" total="lowest"><equal>60</equal></expect>
+    <expect object="queen" variable="velocity.y"><equal>-60</equal><within>6</within></expect>
+    <expect class="comb" variable="velocity.y" total="highest"><equal>-60</equal><within>0.1</within></expect>
+  </test>
+
+  <test name="dart" from="playing">
+    <says>space fires a dart, one at a time, that takes a cell of the comb away</says>
+    <!-- one at a time -->
+    <set variable="wasp.x">500</set>
+    <set variable="wasp.y">300</set>
+    <tap button="space" />
+    <expect object="dart" total="count"><equal>1</equal></expect>
+    <tap button="space" />
+    <expect object="dart" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="chews" from="playing">
+    <says>the wasp chews a cell for 69 points, and has its stinger</says>
+    <die object="guard" />
+    <set variable="wasp.x">620</set>
+    <set variable="wasp.y">250</set>
+    <press button="d" />
+    <expect object="player" variable="score"><atleast>69</atleast><within>2</within></expect>
+    <release button="d" />
+    <expect object="stinger"><shown /></expect>
+  </test>
+
+  <test name="sound" from="playing">
+    <says>with a sound</says>
+    <die object="guard" />
+    <set variable="wasp.x">620</set>
+    <set variable="wasp.y">250</set>
+    <press button="d" />
+    <expect sound="nibble"><within>2</within></expect>
+    <release button="d" />
+  </test>
+
+  <!-- the stinger -->
+
+  <test name="stinger" from="playing">
+    <says>space fires the stinger then</says>
+    <reveal object="stinger" />
+    <wait>0.02</wait>
+    <expect object="stinger" variable="y"><atleast><subtract><value><add><value>wasp.y</value><value>4</value></add></value><value>1</value></subtract></atleast></expect> <expect object="stinger" variable="y"><atmost><add><value><add><value>wasp.y</value><value>4</value></add></value><value>1</value></add></atmost></expect>
+    <tap button="space" />
+    <expect object="blast" total="count"><equal>1</equal></expect>
+    <expect object="stinger"><hidden /></expect>
+  </test>
+
+  <test name="follows" from="playing">
+    <says>until then it keeps beside the wasp</says>
+    <reveal object="stinger" />
+    <press button="s" />
+    <wait>0.5</wait>
+    <release button="s" />
+    <wait>0.05</wait>
+    <expect object="stinger" variable="y"><atleast><subtract><value><add><value>wasp.y</value><value>4</value></add></value><value>1</value></subtract></atleast></expect> <expect object="stinger" variable="y"><atmost><add><value><add><value>wasp.y</value><value>4</value></add></value><value>1</value></add></atmost></expect>
+  </test>
+
+  <test name="comb" from="playing">
+    <says>it is spent on the comb</says>
+    <die object="guard" />
+    <set variable="wasp.y">500</set>
+    <reveal object="stinger" />
+    <wait>0.02</wait>
+    <tap button="space" />
+    <set variable="blast.1.x">600</set>
+    <set variable="blast.1.y"><add><value>queen.y</value><value>0</value></add></set>
+    <expect object="blast" total="count"><equal>0</equal><within>2</within></expect>
+    <expect object="queen"><shown /></expect>
+  </test>
+
+  <test name="queen" from="playing">
+    <says>in the queen, it wins 1000 and the hive is broken</says>
+    <die object="guard" />
+    <die object="cells" />
+    <reveal object="stinger" />
+    <wait>0.02</wait>
+    <tap button="space" />
+    <set variable="blast.1.x"><subtract><value>queen.x</value><value>60</value></subtract></set> <set variable="blast.1.y"><add><value>queen.y</value><value>4</value></add></set>
+    <expect state="destroyed"><within>1</within></expect>
+    <expect object="player" variable="score"><equal>1000</equal></expect>
+  </test>
+
+  <test name="newhive" from="queen">
+    <says>then comes a new hive</says>
+    <expect state="playing"><within>2.5</within></expect>
+    <expect object="queen"><shown /></expect>
+    <expect object="player" variable="score"><equal>1000</equal></expect>
+    <expect object="player" variable="lives"><equal>4</equal></expect>
+    <expect class="comb" variable="x" total="lowest"><atleast>600</atleast></expect>
+  </test>
+
+  <!-- the dangers -->
+
+  <test name="homes" from="playing">
+    <says>the guard homes on the wasp</says>
+    <set variable="wasp.y">100</set>
+    <remember name="g" object="guard" />
+    <wait>2</wait>
+    <expect object="guard" variable="y"><below>g.y</below></expect>
+    <expect object="guard" variable="x"><below>g.x</below></expect>
+  </test>
+
+  <test name="stung" from="playing">
+    <says>and costs a wasp</says>
+    <set variable="guard.x"><add><value>wasp.x</value><value>20</value></add></set> <set variable="guard.y"><add><value>wasp.y</value><value>10</value></add></set>
+    <expect sound="hit"><within>1</within></expect>
+    <expect state="hit"><within>0.1</within></expect>
+    <expect state="playing"><within>2</within></expect>
+    <expect object="player" variable="lives"><equal>3</equal></expect>
+    <expect object="wasp" variable="x"><atleast>59</atleast></expect> <expect object="wasp" variable="x"><atmost>61</atmost></expect>
+    <expect object="guard" variable="x"><atleast>690</atleast></expect> <expect object="guard" variable="x"><atmost>710</atmost></expect>
+  </test>
+
+  <test name="zone" from="playing">
+    <says>but not inside the zone</says>
+    <set variable="wasp.x"><add><value>zone.1.1.x</value><value>4</value></add></set>
+    <set variable="guard.x"><add><value>zone.1.1.x</value><value>12</value></add></set> <set variable="guard.y"><add><value>wasp.y</value><value>10</value></add></set>
+    <wait>0.3</wait>
+    <expect state="playing" />
+    <expect object="player" variable="lives"><equal>4</equal></expect>
+  </test>
+
+  <test name="fury" from="playing">
+    <says>the queen turns to a fury that goes for the wasp</says>
+    <die object="guard" />
+    <set variable="wasp.x">100</set>
+    <expect object="fury" total="count"><equal>1</equal><within>9.5</within></expect>
+    <wait>1.2</wait>
+    <remember name="far">fury.1.x</remember>
+    <wait>0.5</wait>
+    <expect object="fury.1" variable="x"><below>far</below></expect>
+  </test>
+
+  <test name="furyhit" from="playing">
+    <says>no zone keeps it off</says>
+    <set variable="wasp.x"><add><value>zone.1.1.x</value><value>4</value></add></set>
+    <die object="guard" />
+    <spawn object="fury"><position><x><add><value>wasp.x</value><value>10</value></add></x><y>wasp.y</y></position></spawn>
+    <expect state="hit"><within>0.5</within></expect>
+  </test>
+
+  <test name="furyshot" from="playing">
+    <says>the stinger in it is worth 6000</says>
+    <die object="guard" />
+    <reveal object="stinger" />
+    <wait>0.02</wait>
+    <tap button="space" />
+    <spawn object="fury"><position><x>300</x><y><subtract><value>wasp.y</value><value>4</value></subtract></y></position></spawn>
+    <expect object="player" variable="score"><equal>6000</equal><within>1</within></expect>
+    <expect object="fury" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="over" from="playing">
+    <says>the last wasp gone, the game is over</says>
+    <set variable="player.lives">1</set>
+    <set variable="guard.x"><add><value>wasp.x</value><value>20</value></add></set> <set variable="guard.y"><add><value>wasp.y</value><value>10</value></add></set>
+    <expect state="hit"><within>1</within></expect>
+    <expect state="over"><within>2</within></expect>
+  </test>
+
+  <test name="again" from="over">
+    <says>space plays again</says>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it still</says>
+    <wait>0.1</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <remember name="was" object="guard" />
+    <wait>0.5</wait>
+    <expect object="guard" variable="x"><equal>was.x</equal></expect>
+    <expect object="queen"><shown /></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

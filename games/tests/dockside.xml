@@ -1,0 +1,180 @@
+<!-- dockside.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Dockside should do. hook1 is the left angler's, hook2 the right one's.
+-->
+<tests game="dockside" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>2 is for two players: a hook each, six fish and the shark</says>
+    <tap button="num2" />
+    <expect state="playing" />
+    <expect object="fish" total="count"><equal>6</equal></expect>
+    <expect object="shark"><shown /></expect>
+    <expect object="left" variable="score"><equal>0</equal></expect>
+    <expect object="right" variable="score"><equal>0</equal></expect>
+    <expect object="herring.1" variable="worth"><equal>2</equal></expect>
+    <expect object="bream.1" variable="worth"><equal>4</equal></expect>
+    <expect object="grouper.1" variable="worth"><equal>6</equal></expect>
+  </test>
+
+  <test name="hooks" from="playing">
+    <says>w a s d move the left hook, the arrows the right</says>
+    <remember name="a" object="hook1" />
+    <remember name="b" object="hook2" />
+    <press button="s" />
+    <press button="d" />
+    <press button="down" />
+    <press button="left" />
+    <wait>0.3</wait>
+    <release button="s" />
+    <release button="d" />
+    <release button="down" />
+    <release button="left" />
+    <expect object="hook1" variable="y"><above>a.y</above></expect>
+    <expect object="hook1" variable="x"><above>a.x</above></expect>
+    <expect object="hook2" variable="y"><above>b.y</above></expect>
+    <expect object="hook2" variable="x"><below>b.x</below></expect>
+  </test>
+
+  <test name="swim" from="playing">
+    <says>a fish turns at the side</says>
+    <set variable="shark.x">700</set> <set variable="shark.y">195</set> <set variable="shark.velocity.x">0</set> <set variable="shark.velocity.y">0</set>
+    <set variable="herring.1.x">780</set> <set variable="herring.1.y">300</set> <set variable="herring.1.velocity.x">60</set> <set variable="herring.1.velocity.y">0</set>
+    <expect object="herring.1" variable="velocity.x"><below>0</below><within>2</within></expect>
+    <expect object="herring.1" sprite="left" />
+  </test>
+
+  <!-- a bite -->
+
+  <test name="bites" from="playing">
+    <says>a fish that meets a free hook is on that line</says>
+    <set variable="shark.x">700</set> <set variable="shark.y">195</set> <set variable="shark.velocity.x">0</set> <set variable="shark.velocity.y">0</set>
+    <remember name="row">grouper.1.y</remember>
+    <set variable="hook1.x"><add><value>grouper.1.x</value><value>10</value></add></set> <set variable="hook1.y"><subtract><value>grouper.1.y</value><value>6</value></subtract></set>
+    <expect sound="bite"><within>0.1</within></expect>
+    <wait>0.05</wait>
+    <expect object="hook1" variable="line"><atleast>1</atleast></expect>
+    <expect object="grouper.1" variable="by"><equal>1</equal></expect>
+    <expect object="grouper.1" variable="velocity.x"><equal>0</equal></expect>
+  </test>
+
+  <test name="follows" from="bites">
+    <says>and goes where the hook goes</says>
+    <remember name="gap"><subtract><value>grouper.1.y</value><value>hook1.y</value></subtract></remember>
+    <press button="w" /> <wait>0.5</wait> <release button="w" />
+    <expect object="grouper.1" variable="y"><below><subtract><value>row</value><value>30</value></subtract></below></expect>
+    <expect object="grouper.1" variable="y"><atleast><subtract><value><add><value>hook1.y</value><value>gap</value></add></value><value>3</value></subtract></atleast></expect> <expect object="grouper.1" variable="y"><atmost><add><value><add><value>hook1.y</value><value>gap</value></add></value><value>3</value></add></atmost></expect>
+  </test>
+
+  <test name="one" from="bites">
+    <says>a hook takes no second fish</says>
+    <set variable="bream.2.x"><subtract><value>hook1.x</value><value>10</value></subtract></set> <set variable="bream.2.y"><subtract><value>hook1.y</value><value>30</value></subtract></set> <set variable="bream.2.velocity.x">0</set> <set variable="bream.2.velocity.y">0</set>
+    <press button="w" /> <wait>0.4</wait> <release button="w" />
+    <expect object="bream.2" variable="by"><equal>0</equal></expect>
+    <expect object="grouper.1" variable="by"><equal>1</equal></expect>
+  </test>
+
+  <test name="lands" from="bites">
+    <says>reeled up, it counts for its worth, and there is another in its row</says>
+    <press button="w" />
+    <expect object="left" variable="score"><equal>6</equal><within>6</within></expect>
+    <release button="w" />
+    <expect object="right" variable="score"><equal>0</equal></expect>
+    <wait>0.05</wait>
+    <expect object="hook1" variable="line"><equal>0</equal></expect>
+    <expect object="grouper.1"><shown /></expect>
+    <expect object="grouper.1" variable="by"><equal>0</equal></expect>
+    <expect object="grouper.1" variable="y"><atleast><subtract><value>row</value><value>0.02</value></subtract></atleast></expect> <expect object="grouper.1" variable="y"><atmost><add><value>row</value><value>0.02</value></add></atmost></expect>
+    <expect object="score1"><reads>6</reads></expect>
+  </test>
+
+  <test name="right" from="playing">
+    <says>the right hook's catch counts for the right</says>
+    <set variable="shark.x">700</set> <set variable="shark.y">195</set> <set variable="shark.velocity.x">0</set> <set variable="shark.velocity.y">0</set>
+    <set variable="hook2.x"><add><value>grouper.2.x</value><value>10</value></add></set> <set variable="hook2.y"><subtract><value>grouper.2.y</value><value>6</value></subtract></set>
+    <wait>0.05</wait>
+    <expect object="grouper.2" variable="by"><equal>2</equal></expect>
+    <press button="up" />
+    <expect object="right" variable="score"><equal>6</equal><within>6</within></expect>
+    <release button="up" />
+    <expect object="left" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="shark" from="bites">
+    <says>the shark eats a fish on a line, for no one</says>
+    <set variable="shark.x"><subtract><value>grouper.1.x</value><value>100</value></subtract></set> <set variable="shark.y"><subtract><value>grouper.1.y</value><value>4</value></subtract></set> <set variable="shark.velocity.x">240</set> <set variable="shark.velocity.y">0</set>
+    <expect sound="chomp"><within>1</within></expect>
+    <wait>0.05</wait>
+    <expect object="hook1" variable="line"><equal>0</equal></expect>
+    <expect object="grouper.1" variable="by"><equal>0</equal></expect>
+    <expect object="grouper.1" variable="y"><atleast><subtract><value>row</value><value>2</value></subtract></atleast></expect> <expect object="grouper.1" variable="y"><atmost><add><value>row</value><value>2</value></add></atmost></expect>
+    <expect object="left" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <!-- the end -->
+
+  <test name="won" from="bites">
+    <says>75 pounds win</says>
+    <set variable="left.score">70</set>
+    <press button="w" />
+    <expect state="over"><within>6</within></expect>
+    <release button="w" />
+    <expect object="winner" sprite="you" />
+    <expect object="winner"><reads>PLAYER 1 WINS</reads></expect>
+  </test>
+
+  <test name="lost" from="playing">
+    <says>for either</says>
+    <set variable="right.score">75</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="computer" />
+    <expect object="winner"><reads>PLAYER 2 WINS</reads></expect>
+  </test>
+
+  <test name="again" from="won">
+    <says>space plays again</says>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+
+  <!-- the computer -->
+
+  <test name="fishes">
+    <says>1 plays against a computer that takes its hook down and lands what bites</says>
+    <tap button="num1" />
+    <set variable="shark.x">0</set> <set variable="shark.y">195</set> <set variable="shark.velocity.x">0</set> <set variable="shark.velocity.y">0</set>
+    <remember name="was" object="hook2" />
+    <remember name="mine" object="hook1" />
+    <wait>0.5</wait>
+    <expect object="hook2" variable="y"><above>was.y</above></expect>
+    <expect object="right" variable="score"><atleast>2</atleast><within>50</within></expect>
+    <expect object="left" variable="score"><equal>0</equal></expect>
+    <expect object="hook1" variable="y"><equal>mine.y</equal></expect>
+  </test>
+
+  <test name="watch">
+    <says>0 plays both</says>
+    <tap button="num0" />
+    <remember name="was" object="hook1" />
+    <wait>0.5</wait>
+    <expect object="hook1" variable="y"><above>was.y</above></expect>
+    <expect object="left" variable="score"><atleast>2</atleast><within>300</within></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause holds it all still</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <remember name="was" object="shark" />
+    <wait>0.5</wait>
+    <expect object="shark" variable="x"><equal>was.x</equal></expect>
+    <expect object="shark"><shown /></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

@@ -1,0 +1,170 @@
+<!-- cueball.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Cue Ball should do.
+-->
+<tests game="cueball" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 racks six balls; the white one waits</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="rack" total="count"><equal>6</equal></expect>
+    <expect object="cueball"><shown /></expect>
+    <expect object="score"><reads>0</reads></expect>
+    <expect object="clock"><reads>120</reads></expect>
+  </test>
+
+  <test name="cue" from="playing">
+    <says>the keys move the cue, and it stays on the table</says>
+    <remember name="was" object="cue" />
+    <press button="w" /> <wait>0.5</wait> <release button="w" />
+    <expect object="cue" variable="y"><below>was.y</below></expect>
+    <expect object="cue" variable="x"><equal>was.x</equal></expect>
+    <press button="a" /> <wait>2</wait> <release button="a" />
+    <expect object="cue" variable="x"><atleast>0</atleast></expect>
+    <expect object="cue"><shown /></expect>
+  </test>
+
+  <test name="push" from="playing">
+    <says>the cue sends the white ball off at twice its own speed</says>
+    <press button="d" />
+    <expect object="cueball" variable="velocity.x"><atleast>456</atleast><within>1</within></expect> <expect object="cueball" variable="velocity.x"><atmost>504</atmost><within>1</within></expect>
+    <release button="d" />
+  </test>
+
+  <test name="sound" from="playing">
+    <says>with a click</says>
+    <press button="d" />
+    <expect sound="click"><within>1</within></expect>
+    <release button="d" />
+  </test>
+
+  <test name="slows" from="push">
+    <says>the cloth slows a ball</says>
+    <remember name="fast" object="cueball" />
+    <wait>0.4</wait>
+    <expect object="cueball" variable="velocity.x"><below>fast.velocity.x</below></expect>
+    <expect object="cueball" variable="velocity.x"><above>0</above></expect>
+  </test>
+
+  <test name="knocks" from="playing">
+    <says>a ball met head on takes all the speed of the one that hit it</says>
+    <set variable="cueball.x">300</set> <set variable="cueball.y">288</set> <set variable="cueball.velocity.x">300</set> <set variable="cueball.velocity.y">0</set>
+    <expect object="rack" variable="velocity.x" total="highest"><above>30</above><within>2</within></expect>
+    <expect object="cueball" variable="velocity.x"><below>150</below></expect>
+  </test>
+
+  <test name="straight" from="playing">
+    <says>straight into the rack it stops, and every ball there goes on</says>
+    <remember name="sum">cueball.velocity.x</remember>
+    <set variable="cueball.velocity.x">480</set>
+    <remember name="b1" object="rack.1" />
+    <remember name="b2" object="rack.2" />
+    <remember name="b3" object="rack.3" />
+    <remember name="b4" object="rack.4" />
+    <remember name="b5" object="rack.5" />
+    <remember name="b6" object="rack.6" />
+    <expect object="rack.1" variable="velocity.x"><unequal>0</unequal><within>2</within></expect>
+    <wait>0.1</wait>
+    <expect object="cueball" variable="velocity.x"><below>60</below></expect>
+    <expect object="rack.1" variable="x"><unequal>b1.x</unequal></expect>
+    <expect object="rack.2" variable="x"><unequal>b2.x</unequal></expect>
+    <expect object="rack.3" variable="x"><unequal>b3.x</unequal></expect>
+    <expect object="rack.4" variable="x"><unequal>b4.x</unequal></expect>
+    <expect object="rack.5" variable="x"><unequal>b5.x</unequal></expect>
+    <expect object="rack.6" variable="x"><unequal>b6.x</unequal></expect>
+    <expect class="ball" variable="velocity.x" total="sum"><above>200</above></expect>
+  </test>
+
+  <test name="cushion" from="playing">
+    <says>a cushion sends a ball back</says>
+    <set variable="cueball.x">300</set> <set variable="cueball.y">100</set> <set variable="cueball.velocity.x">-300</set> <set variable="cueball.velocity.y">0</set>
+    <expect object="cueball" variable="velocity.x"><above>0</above><within>2</within></expect>
+    <expect object="cueball" variable="x"><above>19</above></expect>
+  </test>
+
+  <test name="alongcushion" from="playing">
+    <says>without changing how it goes along it</says>
+    <set variable="cueball.x">60</set> <set variable="cueball.y">120</set> <set variable="cueball.velocity.x">-200</set> <set variable="cueball.velocity.y">100</set>
+    <expect object="cueball" variable="velocity.x"><above>0</above><within>2</within></expect>
+    <expect object="cueball" variable="velocity.y"><above>50</above></expect>
+  </test>
+
+  <!-- the pockets -->
+
+  <test name="sinks" from="playing">
+    <says>a ball in a pocket is gone, for a point</says>
+    <set variable="rack.1.x">60</set> <set variable="rack.1.y">60</set> <set variable="rack.1.velocity.x">-200</set> <set variable="rack.1.velocity.y">-200</set>
+    <expect object="rack" total="count"><equal>5</equal><within>2</within></expect>
+    <expect object="player" variable="score"><equal>1</equal></expect>
+    <expect object="score"><reads>1</reads></expect>
+  </test>
+
+  <test name="scratch" from="playing">
+    <says>the white one costs a point, and is back on its spot</says>
+    <set variable="cueball.x">60</set> <set variable="cueball.y">60</set> <set variable="cueball.velocity.x">-200</set> <set variable="cueball.velocity.y">-200</set>
+    <expect object="player" variable="score"><equal>-1</equal><within>2</within></expect>
+    <expect object="cueball" variable="x"><atleast>199</atleast></expect> <expect object="cueball" variable="x"><atmost>201</atmost></expect>
+    <expect object="cueball" variable="y"><atleast>287</atleast></expect> <expect object="cueball" variable="y"><atmost>289</atmost></expect>
+    <expect object="rack" total="count"><equal>6</equal></expect>
+  </test>
+
+  <!-- the end -->
+
+  <test name="won" from="sinks">
+    <says>all six sunk clears the table</says>
+    <die object="rack" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="message" sprite="won" />
+  </test>
+
+  <test name="last" from="playing">
+    <says>a last ball sunk too</says>
+    <die object="rack.2" />
+    <die object="rack.3" />
+    <die object="rack.4" />
+    <die object="rack.5" />
+    <die object="rack.6" />
+    <set variable="rack.1.x">60</set> <set variable="rack.1.y">60</set> <set variable="rack.1.velocity.x">-200</set> <set variable="rack.1.velocity.y">-200</set>
+    <expect state="over"><within>2</within></expect>
+    <expect object="message" sprite="won" />
+    <expect object="player" variable="score"><equal>1</equal></expect>
+  </test>
+
+  <test name="clock" from="playing">
+    <says>the clock counts the seconds</says>
+    <wait>3.05</wait>
+    <expect object="player" variable="time"><equal>117</equal></expect>
+  </test>
+
+  <test name="late" from="playing">
+    <says>and at none the time is up</says>
+    <set variable="player.time">1</set>
+    <expect state="over"><within>1.2</within></expect>
+    <expect object="message" sprite="lost" />
+  </test>
+
+  <test name="again" from="won">
+    <says>space plays again</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect object="rack" total="count"><equal>6</equal></expect>
+    <expect object="player" variable="time"><equal>120</equal></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>pause stops the clock</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <wait>3</wait>
+    <expect object="player" variable="time"><equal>120</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

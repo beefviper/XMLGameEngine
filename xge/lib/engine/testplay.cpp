@@ -22,6 +22,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iomanip>
 #include <memory>
 #include <optional>
 #include <set>
@@ -262,11 +263,35 @@ namespace xge
 				}
 				const Command made = makeCommand(command, [&](const WrittenValue& value)
 				{
-					const bool named = value.kind == WrittenValue::Kind::Expression && isName(value.text, true);
-					return named ? valueNamed(value.text) : game().evaluateNow(value, "<" + command.verb + ">");
+					return game().evaluateNow(withNumbers(value), "<" + command.verb + ">");
 				});
 				if (!machine->executor.run(made, Doer{})) { throw std::runtime_error("the game refuses it"); }
 				game().settleSpawns(); // what it made is there for the next step
+			}
+
+			// Every digit of it, to be read back as the same number.
+			static std::string writtenWhole(float number)
+			{
+				std::ostringstream text;
+				text << std::setprecision(9) << number;
+				return text.str();
+			}
+
+			// The value with each name in it, a remembered one too, as the number it is now.
+			WrittenValue withNumbers(WrittenValue value)
+			{
+				const auto known = [&](std::string& text) { if (isName(text, true)) { text = writtenWhole(valueNamed(text)); } };
+				for (std::string* const text : { &value.text, &value.min, &value.max }) { known(*text); }
+				if (value.operations)
+				{
+					std::vector<WrittenOperation> own = *value.operations;
+					for (WrittenOperation& operation : own)
+					{
+						for (WrittenOperand& operand : operation.operands) { operand.value = withNumbers(operand.value); }
+					}
+					value.operations = std::make_shared<const std::vector<WrittenOperation>>(std::move(own));
+				}
+				return value;
 			}
 
 			void forward(float length)
@@ -623,7 +648,8 @@ namespace xge
 				return each.object + askedName(each) + " is " + found + (each.value.kind == TestNumber::Kind::Number ? std::string{} : ", compared with " + written(against));
 			}
 
-			bool isOnScreen(const Object& object) { return game().isShown(object) || game().isStill(object); }
+			// Something the dark hides is not on the screen.
+			bool isOnScreen(const Object& object) { return (game().isShown(object) || game().isStill(object)) && !object.dark.hidden; }
 
 			// One number over all of them on the screen.
 			std::string wrongTotal(const TestStep& each)

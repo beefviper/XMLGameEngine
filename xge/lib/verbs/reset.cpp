@@ -53,6 +53,7 @@ namespace xge
 		const Moment& start = game.startOf(object);
 		const Drive* drive = game.parts().drives.find(object.id);
 		object.position = start.position;
+		object.riding = {};
 		object.footing.climbing = false;
 		object.footing.jumping = false;
 		object.footing.grounded = false;

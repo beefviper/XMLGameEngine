@@ -48,6 +48,58 @@
     <expect object="shards.9.1" variable="y"><equal><add><value>height</value><value>12</value></add></equal></expect>
   </test>
 
+  <test name="wears" from="playing">
+    <says>beams wear a hole in a pylon, until they pass through it</says>
+    <set variable="lens.score">0</set>
+    <repeat>
+      <until object="lens" variable="score"><above>0</above><within>60</within></until>
+      <set variable="lens.lives">100</set> <set variable="lens.x"><add><value>pylons.2.1.x</value><value><subtract><value><divide><value>pylons.2.1.width</value><value>2</value></divide></value><value><divide><value>lens.width</value><value>2</value></divide></value></subtract></value></add></set>
+      <tap button="space" />
+      <wait>0.1</wait>
+    </repeat>
+  </test>
+
+  <test name="quickens" from="playing">
+    <says>the fewer the shards, the quicker they go</says>
+    <set variable="lens.lives">100</set>
+    <remember name="all">shards.1.1.velocity.x</remember>
+    <die object="shards.1.3" />
+    <die object="shards.1.4" />
+    <die object="shards.2.3" />
+    <die object="shards.2.4" />
+    <die object="shards.3.3" />
+    <die object="shards.3.4" />
+    <die object="shards.4.3" />
+    <die object="shards.4.4" />
+    <die object="shards.5.3" />
+    <die object="shards.5.4" />
+    <die object="shards.6.3" />
+    <die object="shards.6.4" />
+    <die object="shards.7.3" />
+    <die object="shards.7.4" />
+    <die object="shards.8.3" />
+    <die object="shards.8.4" />
+    <die object="shards.9.3" />
+    <die object="shards.9.4" />
+    <wait>1</wait>
+    <expect object="shards.1.1" variable="velocity.x"><above>all</above></expect>
+  </test>
+
+  <test name="sparks" from="playing">
+    <says>the shards shed sparks, four at most at a time, that fall straight down and break no shard</says>
+    <set variable="lens.lives">100</set>
+    <expect class="spark" total="count"><atleast>1</atleast><within>10</within></expect>
+    <repeat>
+      <for>10</for>
+      <expect class="spark" total="count"><atmost>4</atmost></expect>
+      <condition class="spark" total="count"><above>0</above>
+        <expect class="spark" variable="velocity.x" total="highest"><equal>0</equal></expect>
+        <expect class="spark" variable="velocity.y" total="lowest"><above>0</above></expect>
+      </condition>
+    </repeat>
+    <expect class="shards" total="count"><equal>36</equal></expect>
+  </test>
+
   <!-- the lens -->
 
   <test name="beam" from="playing">
@@ -69,11 +121,65 @@
     <expect object="lens" variable="lives"><equal>2</equal></expect>
   </test>
 
+  <test name="lost" from="playing">
+    <says>the third spark on the lens ends the game</says>
+    <set variable="lens.lives">1</set>
+    <spawn object="spark"><position><x><add><value>lens.x</value><value><divide><value>lens.width</value><value>2</value></divide></value></add></x><y><subtract><value>lens.y</value><value>20</value></subtract></y></position></spawn>
+    <expect state="over"><within>3</within></expect>
+    <expect object="over.message" sprite="lost" />
+  </test>
+
   <test name="best" from="playing">
     <says>the last points of a game count for the best score too</says>
     <set variable="lens.score">90000</set> <set variable="lens.lives">0</set>
     <expect state="over"><within>0.1</within></expect>
     <expect object="best" variable="score"><equal>90000</equal></expect>
+  </test>
+
+  <!-- the end -->
+
+  <test name="won" from="playing">
+    <says>every shard broken wins</says>
+    <expect object="lens"><shown /></expect>
+    <die object="shards" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message" sprite="won" />
+    <expect object="continue"><shown /></expect>
+  </test>
+
+  <test name="again" from="won">
+    <says>space plays again, with the lattice whole</says>
+    <tap button="space" />
+    <!--  -->
+    <!--  -->
+    <tap button="num1" />
+    <expect class="shards" total="count"><equal>36</equal></expect>
+  </test>
+
+  <test name="ending" from="playing">
+    <says>the end leaves the lattice standing still under the words</says>
+    <wait>0.1</wait>
+    <set variable="lens.lives">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="shards.1.1"><shown /></expect>
+    <expect object="over.message"><shown /></expect>
+    <remember name="then" object="shards.1.1" />
+    <wait>1</wait>
+    <expect object="shards.1.1" variable="x"><equal>then.x</equal></expect>
+  </test>
+
+  <test name="cracksstill" from="playing">
+    <says>and so does a cracked lens, until it is back</says>
+    <spawn object="spark"><position><x><add><value>lens.x</value><value><divide><value>lens.width</value><value>2</value></divide></value></add></x><y><subtract><value>lens.y</value><value>20</value></subtract></y></position></spawn>
+    <expect state="cracked"><within>1</within></expect>
+    <expect object="lens"><hidden /></expect>
+    <expect object="shatter"><shown /></expect>
+    <remember name="then" object="shards.1.1" />
+    <wait>0.5</wait>
+    <expect object="shards.1.1" variable="x"><equal>then.x</equal></expect>
+    <expect state="playing"><within>1</within></expect>
+    <expect object="lens"><shown /></expect>
+    <expect object="spark" total="count"><equal>0</equal></expect>
   </test>
 
   <test name="paused" from="playing">

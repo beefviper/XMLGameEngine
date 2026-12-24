@@ -1,6 +1,6 @@
 # A game's tests
 
-**Status:** Built for Volley, Homefold, the board games, the puzzles, the games on cells, the action games, Five Dice and the card games. Reference: [a game's tests](../reference/tests.md).
+**Status:** Built, and written for every shipped game. Reference: [a game's tests](../reference/tests.md).
 
 ## What was wanted
 

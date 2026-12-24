@@ -76,6 +76,52 @@
     <expect object="best" variable="score"><equal>90000</equal></expect>
   </test>
 
+  <!-- the end -->
+
+  <test name="won" from="playing">
+    <says>every shard broken wins</says>
+    <expect object="lens"><shown /></expect>
+    <die object="shards" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message" sprite="won" />
+    <expect object="continue"><shown /></expect>
+  </test>
+
+  <test name="again" from="won">
+    <says>space plays again, with the lattice whole</says>
+    <tap button="space" />
+    <!--  -->
+    <!--  -->
+    <tap button="num1" />
+    <expect class="shards" total="count"><equal>36</equal></expect>
+  </test>
+
+  <test name="ending" from="playing">
+    <says>the end leaves the lattice standing still under the words</says>
+    <wait>0.1</wait>
+    <set variable="lens.lives">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="shards.1.1"><shown /></expect>
+    <expect object="over.message"><shown /></expect>
+    <remember name="then" object="shards.1.1" />
+    <wait>1</wait>
+    <expect object="shards.1.1" variable="x"><equal>then.x</equal></expect>
+  </test>
+
+  <test name="cracksstill" from="playing">
+    <says>and so does a cracked lens, until it is back</says>
+    <spawn object="spark"><position><x><add><value>lens.x</value><value><divide><value>lens.width</value><value>2</value></divide></value></add></x><y><subtract><value>lens.y</value><value>20</value></subtract></y></position></spawn>
+    <expect state="cracked"><within>1</within></expect>
+    <expect object="lens"><hidden /></expect>
+    <expect object="shatter"><shown /></expect>
+    <remember name="then" object="shards.1.1" />
+    <wait>0.5</wait>
+    <expect object="shards.1.1" variable="x"><equal>then.x</equal></expect>
+    <expect state="playing"><within>1</within></expect>
+    <expect object="lens"><shown /></expect>
+    <expect object="spark" total="count"><equal>0</equal></expect>
+  </test>
+
   <test name="paused" from="playing">
     <says>pause holds it all still, and lets it go on</says>
     <expect object="lens"><shown /></expect>

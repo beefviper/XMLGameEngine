@@ -149,7 +149,7 @@ There are as many rows as in the game, as wide, and each piece is the character 
 | `<expect object="meteor"><color>orange</color></expect>` | some of its picture is that [color](pictures.md) |
 | `<expect object="pip"><mirrored /></expect>` | its `<mirror>` has turned its picture round; `<mirrored>false</mirrored>`, it has not |
 | `<expect object="mower"><infront class="mown" /></expect>` | it is drawn over all of those |
-| `<expect object="ball"><shown /></expect>` | it is on the screen, moving or held still under a pause |
+| `<expect object="ball"><shown /></expect>` | it is on the screen, moving or held still under a pause, and not hidden by the [dark](pictures.md#light-and-dark) |
 | `<expect object="ball"><hidden /></expect>` | it is not |
 | `<expect object="lambs" total="count"><equal>8</equal></expect>` | so many of them are on the screen |
 | `<expect object="red" variable="moves" total="sum"><equal>7</equal></expect>` | the numbers of all those on the screen make this one: `sum`, `highest` or `lowest` |

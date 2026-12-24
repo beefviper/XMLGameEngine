@@ -269,7 +269,7 @@
         object= and sprite=, the look it shows;
         object= and holder=, the holder it lies in, or the hand it is held by;
         object= and <shown /> or <hidden />, whether it is on the screen, which
-        a game held still under its pause is;
+        a game held still under its pause is, and one hidden by the dark is not;
         object= and <reads>, the words of a text as they show now;
         object= and <infront object="mown" />, drawn over all of those;
         object= and <mirrored /> (or <mirrored>false</mirrored>), whether its
