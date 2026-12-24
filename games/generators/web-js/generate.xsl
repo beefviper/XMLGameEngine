@@ -31,6 +31,9 @@
   <xsl:include href="page.xsl" />
   <xsl:include href="objects.xsl" />
   <xsl:include href="holders.xsl" />
+  <xsl:include href="hands.xsl" />
+  <xsl:include href="turns.xsl" />
+  <xsl:include href="choosing.xsl" />
   <xsl:include href="images.xsl" />
   <xsl:include href="inputs.xsl" />
   <xsl:include href="collisions.xsl" />
@@ -62,6 +65,7 @@
   <xsl:include href="light.xsl" />
   <xsl:include href="live.xsl" />
   <xsl:include href="tethers.xsl" />
+  <xsl:include href="tricks.xsl" />
   <xsl:include href="text.xsl" />
   <xsl:include href="timers.xsl" />
   <xsl:include href="walking.xsl" />
@@ -95,6 +99,7 @@
   <xsl:include href="verbs/reveal.xsl" />
   <xsl:include href="verbs/reverse.xsl" />
   <xsl:include href="verbs/ride.xsl" />
+  <xsl:include href="verbs/select.xsl" />
   <xsl:include href="verbs/send.xsl" />
   <xsl:include href="verbs/set.xsl" />
   <xsl:include href="verbs/settle.xsl" />

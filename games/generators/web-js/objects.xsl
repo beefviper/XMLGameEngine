@@ -104,7 +104,7 @@
     <xsl:variable name="sprites" select="$self/sprite | $self/parent::group/sprite" />
     <xsl:variable name="sprite" select="$sprites[1][* or not($self/position//on-tile)] | $sprites[*][1][not($sprites[1]/*) and $self/position//on-tile]" />
     <xsl:choose>
-      <xsl:when test="$sprite/text">
+      <xsl:when test="$sprite/text or $sprites/text and not($sprites/*[not(self::text)])">
         <xsl:apply-templates select="$self" mode="called" />
         <xsl:choose>
           <xsl:when test="$across">.width</xsl:when>
@@ -127,6 +127,10 @@
       <!-- a size that leaves room for the padding: line - gap, then gap -->
       <xsl:when test="$padding and $size/subtract[count(value) = 2]/value[2][not(*)] = normalize-space($padding)">
         <xsl:apply-templates select="$size/subtract/value[1]" mode="value"><xsl:with-param name="wrap" select="3" /></xsl:apply-templates>
+      </xsl:when>
+      <!-- padding that is what is left of a step: step - cardwidth, after cardwidth -->
+      <xsl:when test="$padding/subtract[count(value) = 2]/value[2][not(*)] = normalize-space($size[not(*)])">
+        <xsl:apply-templates select="$padding/subtract/value[1]" mode="value"><xsl:with-param name="wrap" select="3" /></xsl:apply-templates>
       </xsl:when>
       <xsl:when test="$padding">
         <xsl:text>(</xsl:text>
@@ -255,6 +259,7 @@
       </xsl:for-each>
     </xsl:for-each>
     <xsl:apply-templates select="$maps" mode="record" />
+    <xsl:call-template name="piles" />
     <xsl:if test="not($staged)">
       <xsl:if test="$maps"><xsl:text>&#10;</xsl:text></xsl:if>
       <xsl:call-template name="lists">
@@ -445,7 +450,10 @@
       <xsl:when test="$card"><xsl:apply-templates select="." mode="card-numbers"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:when>
       <xsl:when test="self::group"><xsl:call-template name="numbers-by-row"><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:when>
     </xsl:choose>
-    <xsl:apply-templates select="self::object" mode="holder-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:apply-templates select="self::object | self::group" mode="holder-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:apply-templates select="self::object | self::member" mode="name-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:apply-templates select="self::member" mode="turn-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:apply-templates select="self::object | self::member" mode="hand-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="variables/variable[not($card)][not(@name = current()/row/variables/variable/@name)] | parent::group/variables/variable[not(@name = current()/variables/variable/@name)]" mode="number-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="push-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="foot-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
@@ -552,6 +560,9 @@
   <xsl:template match="object[maze]/variables/variable[contains(' map walls walk ladders stands falling ', concat(' ', @name, ' '))] | group[maze]/variables/variable[contains(' map walls walk ladders stands falling ', concat(' ', @name, ' '))]" mode="knows" priority="3">named as a field of its own</xsl:template>
   <xsl:template match="object[not(sprite)]/variables/variable[@name = 'place']" mode="knows" priority="3" />
   <xsl:template match="object/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture mass drag round mirror toward lift solid place atEdge touches meets drawn reset links growing animation shown waited sinceStep stride steppedFrom facing timers gone kind heading then list reset aim ends thickness number hitbox follow unseen touchable leap mates tile onPath grip ground pivot stroke spin sway swayed held carried dropped friction settled rest ', concat(' ', @name, ' '))] | group/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture mass drag round place atEdge touches meets drawn reset links growing animation shown waited sinceStep stride steppedFrom facing timers gone kind heading then list reset aim ends thickness number hitbox follow unseen touchable leap mates tile onPath grip ground pivot stroke spin sway swayed held carried dropped friction settled rest ', concat(' ', @name, ' '))]" mode="knows" priority="2">named as a field of its own</xsl:template>
+
+  <!-- a card's color is its suit's: what it is drawn in is its looks' -->
+  <xsl:template match="group[@class = //holds/@class][sprite[2]]/variables/variable[@name = 'color']" mode="knows" priority="4" />
 
   <!-- : width, or nothing more when the number is named as the field is. -->
   <xsl:template match="*" mode="field">

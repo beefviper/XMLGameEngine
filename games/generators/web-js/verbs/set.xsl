@@ -25,7 +25,7 @@
   <xsl:template match="inc/@who | dec/@who | set/@who" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
     <xsl:choose>
-      <xsl:when test=". = 'others' and ../self::set and count(ancestor::condition[last()] | $each-found) = count($each-found)"><xsl:if test="not(contains(' x y velocity.x velocity.y ', concat(' ', ../@variable, ' ')))">of a number they do not have</xsl:if></xsl:when>
+      <xsl:when test="(. = 'others' or . = 'self' and not(ancestor::objects)) and count(ancestor::condition[1] | $each-found) = count($each-found)"><xsl:variable name="found" select="$kinds[ancestor-or-self::*[@class][1]/@class = current()/ancestor::condition[1]/@class or ancestor-or-self::*/@name = current()/ancestor::condition[1]/@object]" /><xsl:if test="not(contains(' x y velocity.x velocity.y ', concat(' ', ../@variable, ' ')) or $found and not($found[not(ancestor-or-self::*/variables/variable/@name = current()/../@variable)]))">of a number they do not have</xsl:if></xsl:when>
       <xsl:when test=". = 'other' and ancestor::collision[not(@edge)]">
         <xsl:variable name="met" select="$movable[not(current()/ancestor::collision/@class) or ancestor-or-self::*[@class][1]/@class = current()/ancestor::collision/@class][not(current()/ancestor::collision/@object) or ancestor-or-self::*/@name = current()/ancestor::collision/@object]" />
         <xsl:if test="not(contains(' x y velocity.x velocity.y ', concat(' ', ../@variable, ' '))) and $met[not(ancestor-or-self::*/variables/variable/@name = current()/../@variable)]">of a number not all it touches have</xsl:if>

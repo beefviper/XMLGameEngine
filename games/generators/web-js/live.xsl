@@ -16,7 +16,7 @@
     <xsl:if test="ancestor::map">of a map's</xsl:if>
   </xsl:template>
 
-  <xsl:variable name="live" select="$kinds/position/*[@update = 'live'] | $kinds[sprite or self::group]/variables/variable[@update = 'live'] | $kinds/heading[@update = 'live'] | $kinds/shadow" />
+  <xsl:variable name="live" select="$kinds/position/*[@update = 'live'] | $kinds[sprite or self::group]/variables/variable[@update = 'live'] | $kinds/heading[@update = 'live'] | $kinds/shadow | $hand-kinds" />
 
   <xsl:template match="object | group" mode="follow">
     <xsl:param name="indent" />

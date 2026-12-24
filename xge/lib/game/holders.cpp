@@ -600,11 +600,11 @@ namespace xge
 
 	// <select />: the item the hand points at selected, or let go again;
 	// refused when its holder is not selecting now, or one more would be
-	// more than its <most>.
+	// more than its <most>, or with the mouse over nothing.
 	bool Holders::selectItem(Object& hand)
 	{
 		Object* holder = game.handOf(hand).holder.empty() ? nullptr : holderNamed(game.handOf(hand).holder);
-		if (!holder || !selectingNow(*holder)) { return false; }
+		if (!holder || !selectingNow(*holder) || (game.handOf(hand).mouse && !game.handOf(hand).over)) { return false; }
 		const int at = game.handOf(hand).at;
 		if (at < 0 || static_cast<std::size_t>(at) >= game.holderOf(*holder).items.size()) { return false; }
 		Object* item = itemAt(game.holderOf(*holder).items[static_cast<std::size_t>(at)]);
@@ -1345,6 +1345,8 @@ namespace xge
 			// A hand pointing into its own holder, emptied then dealt to again:
 			// at its first item.
 			if (holder && game.handOf(hand).at < 0 && !game.holderOf(*holder).items.empty() && !game.handOf(hand).own.empty() && holderNamed(game.handOf(hand).own) == holder) { game.handOf(hand).at = 0; }
+			// Past its top one, those on it gone: at the top one left.
+			if (holder) { game.handOf(hand).at = std::min(game.handOf(hand).at, static_cast<int>(game.holderOf(*holder).items.size()) - 1); }
 			Vector2f pointed = holder ? holder->position : hand.position;
 			Vector2f size = holder ? sizeOf(*holder) : Vector2f{};
 			if (holder && game.handOf(hand).at >= 0 && static_cast<std::size_t>(game.handOf(hand).at) < game.holderOf(*holder).items.size())
@@ -1686,9 +1688,12 @@ namespace xge
 		const Name pointed = game.handOf(hand).holder;
 		const int at = game.handOf(hand).at;
 		const int item = game.handOf(hand).held.front();
+		// The item that goes back where the hand is: pointed at again.
+		int here = game.handOf(hand).from == pointed ? item : 0;
 		// Items taken from other holders go back to theirs first.
 		for (const auto& [number, name] : game.handOf(hand).also)
 		{
+			if (name == pointed) { here = number; }
 			game.handOf(hand).held.erase(std::find(game.handOf(hand).held.begin(), game.handOf(hand).held.end(), number));
 			if (Object* back = holderNamed(name)) { putInHolder(*back, number); }
 		}
@@ -1706,7 +1711,13 @@ namespace xge
 		// Put back, the hand stays where it was.
 		game.handOf(hand).holder = pointed;
 		game.handOf(hand).at = at;
-		if (Object* holder = holderNamed(pointed)) { game.handOf(hand).at = std::min(at < 0 ? static_cast<int>(game.holderOf(*holder).items.size()) - 1 : at, static_cast<int>(game.holderOf(*holder).items.size()) - 1); }
+		if (Object* holder = holderNamed(pointed))
+		{
+			const std::vector<int>& items = game.holderOf(*holder).items;
+			const int last = static_cast<int>(items.size()) - 1;
+			const auto found = std::find(items.begin(), items.end(), here);
+			game.handOf(hand).at = found != items.end() ? static_cast<int>(found - items.begin()) : at < 0 ? last : std::min(at, last);
+		}
 		layOutItems();
 		return true;
 	}

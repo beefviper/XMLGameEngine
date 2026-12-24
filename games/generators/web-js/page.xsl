@@ -49,7 +49,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
         <xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
     </xsl:if>
-    <xsl:if test="$people-shown"><xsl:call-template name="people-count" /></xsl:if>
+    <xsl:if test="$people-shown or $thinking"><xsl:call-template name="people-count" /></xsl:if>
     <xsl:call-template name="styles" />
     <xsl:call-template name="value-functions" />
     <xsl:call-template name="pictures" />
@@ -63,6 +63,8 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="actions" />
     <xsl:call-template name="conditions" />
     <xsl:call-template name="seats" />
+    <xsl:call-template name="turns" />
+    <xsl:call-template name="choosing" />
     <xsl:call-template name="keys" />
     <xsl:call-template name="driving" />
     <xsl:call-template name="facing" />
@@ -103,6 +105,7 @@ function </xsl:text>
     <xsl:text>(seconds) {
 </xsl:text>
     <xsl:if test="$computers"><xsl:text>  computerPlays();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$thinking"><xsl:value-of select="concat('  ', $computer-steps, '(seconds);&#10;')" /></xsl:if>
     <xsl:if test="$while-down"><xsl:text>  current().whileDown?.(</xsl:text><xsl:if test="$adding or $while-down[inc or dec]">seconds</xsl:if><xsl:text>);&#10;</xsl:text></xsl:if>
     <xsl:if test="$gathered"><xsl:text>  gather();&#10;</xsl:text></xsl:if>
     <xsl:if test="$ticking"><xsl:text>  passTime(seconds);&#10;</xsl:text></xsl:if>

@@ -20,7 +20,7 @@
   <xsl:template match="action/drop | timer/drop | collision/drop" mode="knows">
     <xsl:if test="not(count(ancestor::*[self::object or self::group][1]/descendant-or-self::* | $carriers) &lt; count(ancestor::*[self::object or self::group][1]/descendant-or-self::*) + count($carriers))">of what carries nothing</xsl:if>
   </xsl:template>
-  <xsl:variable name="drops" select="//drop" />
+  <xsl:variable name="drops" select="//drop[not(ancestor::actions//pick)]" />
 
   <xsl:template match="carry" mode="asked"><xsl:param name="it" /><xsl:value-of select="concat('carry(', $it, ', other)')" /></xsl:template>
   <xsl:template match="drop" mode="do"><xsl:param name="it" /><xsl:value-of select="concat('letDrop(', $it, ');')" /></xsl:template>
@@ -61,13 +61,13 @@ function putDown(thing) {
 </xsl:text>
   </xsl:template>
   <xsl:template match="drop" mode="function-of">
-    <xsl:text>
+    <xsl:if test="$drops"><xsl:text>
 function letDrop(thing) {
   if (!thing.carried) return;
   thing.dropped = thing.carried;
   thing.carried = undefined;
 }
-</xsl:text>
+</xsl:text></xsl:if>
   </xsl:template>
 
   <!-- As a thing starts again it carries nothing, and nothing carries it. -->
