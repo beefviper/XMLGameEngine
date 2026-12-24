@@ -178,6 +178,7 @@
       <xsl:text>&#10;&#9;void Game::become</xsl:text><xsl:apply-templates select="." mode="become-title" /><xsl:text>(</xsl:text><xsl:call-template name="become-thing" /><xsl:apply-templates select="." mode="type" />
       <xsl:text>::Look look)&#10;&#9;{&#10;</xsl:text>
       <xsl:if test="count(. | $met-anew) = count($met-anew)"><xsl:value-of select="concat('&#9;&#9;if (', $field, '.look != look) { ', $field, '.was = nowhere; } // touched anew&#10;')" /></xsl:if>
+      <xsl:if test="marks[@sprite]"><xsl:value-of select="concat('&#9;&#9;changed = changed || ', $field, '.look != look; // it has other marks then&#10;')" /></xsl:if>
       <xsl:value-of select="concat('&#9;&#9;', $field, '.look = look;&#10;')" />
       <xsl:if test="$blanks[count(.. | current() | current()/member[1]) = count(current() | current()/member[1])]"><xsl:value-of select="concat('&#9;&#9;', $field, '.blank = ')" /><xsl:for-each select="$blanks[count(.. | current() | current()/member[1]) = count(current() | current()/member[1])]"><xsl:variable name="sprite" select="@name" /><xsl:if test="position() &gt; 1"> || </xsl:if>look == <xsl:for-each select=".."><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each></xsl:for-each><xsl:text>;&#10;</xsl:text></xsl:if>
       <!-- of kinds that differ in more or less than their size: what is so of all of them first -->
@@ -197,8 +198,11 @@
         <xsl:for-each select=".."><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each>
         <xsl:text>:&#10;</xsl:text>
         <xsl:variable name="most"><xsl:apply-templates select="." mode="look"><xsl:with-param name="thing" select="$field" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates></xsl:variable>
+        <!-- of two, the one or the other -->
+        <xsl:variable name="second" select="parent::member[$players][count(../member) = 2]/../member[2]/sprite[@name = $sprite]" />
         <xsl:choose>
           <xsl:when test="$shared != ''"><xsl:value-of select="concat('&#9;&#9;&#9;', $field, '.color', substring-after($most, concat($field, '.color')))" /></xsl:when>
+          <xsl:when test="$second and starts-with(normalize-space($most), 'write(') and not(contains(substring-after($most, ';'), ';'))"><xsl:value-of select="concat('&#9;&#9;&#9;if (&amp;', $field, ' == &amp;')" /><xsl:apply-templates select=".." mode="field" /><xsl:value-of select="concat(') { ', normalize-space($most), ' }&#10;&#9;&#9;&#9;else { ')" /><xsl:variable name="its"><xsl:apply-templates select="$second" mode="look"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates></xsl:variable><xsl:value-of select="concat(normalize-space($its), ' }&#10;')" /></xsl:when>
           <xsl:otherwise><xsl:value-of select="$most" /></xsl:otherwise>
         </xsl:choose>
         <xsl:variable name="before"><xsl:apply-templates select=".." mode="keeps-look-before" /></xsl:variable>
@@ -206,7 +210,7 @@
         <!-- its timers of that look start over -->
         <xsl:for-each select="../../timers/timer[@sprite = $sprite] | ../timers/timer[@sprite = $sprite]"><xsl:text>&#9;&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing" select="string($field)" /></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:for-each>
         <!-- one of the group that looks another way -->
-        <xsl:for-each select="$members/sprite[@name = $sprite]">
+        <xsl:for-each select="$members/sprite[@name = $sprite][not($second)]">
           <xsl:variable name="own"><xsl:apply-templates select="." mode="look"><xsl:with-param name="thing" select="$field" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;&#9;'" /></xsl:apply-templates></xsl:variable>
           <xsl:if test="translate($own, '&#9;', '') != translate($most, '&#9;', '')">
             <xsl:value-of select="concat('&#9;&#9;&#9;if (&amp;', $field, ' == &amp;')" /><xsl:apply-templates select=".." mode="field" /><xsl:value-of select="concat(')&#10;&#9;&#9;&#9;{&#10;', $own, '&#9;&#9;&#9;}&#10;')" />

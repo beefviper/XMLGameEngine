@@ -32,7 +32,7 @@
   <xsl:template match="map/group[shape]//settle[not(* or @*)] | map/group[shape]//cycle[not(*)] | cycle/@direction" mode="knows" />
   <xsl:template match="map/group[shape]//slide" mode="knows" priority="2"><xsl:if test="@class or not(@direction)">of a class, by one of several parts</xsl:if></xsl:template>
   <xsl:template match="object/marks[landing] | marks/landing[not(*)] | landing/@object | landing/@class | map/group/@marks" mode="knows" />
-  <xsl:template match="marks/*[not(self::landing)]" mode="knows">where nothing comes down</xsl:template>
+  <xsl:template match="marks/*[not(self::landing)]" mode="knows" priority="-1">where nothing comes down</xsl:template>
 
   <xsl:template match="map/group[shape]" mode="type" priority="2"><xsl:call-template name="free-name"><xsl:with-param name="name"><xsl:apply-templates select="." mode="title" /></xsl:with-param></xsl:call-template></xsl:template>
   <xsl:template match="map/group[shape]" mode="part-type"><xsl:apply-templates select="$parts[@name = current()/letter/@group]" mode="type" /></xsl:template>

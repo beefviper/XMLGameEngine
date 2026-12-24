@@ -342,6 +342,7 @@ set(windows_cpp_games
 	games/descriptions/embers
 	games/descriptions/fenceline
 	games/descriptions/flaklanes
+	games/descriptions/fourinarow
 	games/descriptions/hailword
 	games/descriptions/hedgehop
 	games/descriptions/hivebreaker

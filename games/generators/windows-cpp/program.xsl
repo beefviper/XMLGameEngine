@@ -46,7 +46,7 @@
     <xsl:if test="$starting or $blocks or $drawn-with-lines or $kinds[self::group][not(columns or rows)]/@name = $near-by-names"><xsl:text>#include &lt;initializer_list&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$shaped//cycle"><xsl:text>#include &lt;iterator&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touch-rules or $states//timer/after or $clocks-read"><xsl:text>#include &lt;limits&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="$shaped"><xsl:text>#include &lt;list&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$shaped or $board-marks"><xsl:text>#include &lt;list&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$in-rows or $turned-pixels or $pixels and $rounds or $fields"><xsl:text>#include &lt;map&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//sine | //cosine | //deflect | //seek | $headings"><xsl:text>#include &lt;numbers&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touches or $boxed or $surfaces or $walkers or $leaps or $shape-holds or $held-steppers"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>
@@ -162,6 +162,7 @@ void add(List&amp; list, Groups&amp;... groups)
     <xsl:call-template name="speed-of" />
     <xsl:call-template name="map-verbs" />
     <xsl:call-template name="plan-verbs" />
+    <xsl:call-template name="mark-verbs" />
     <xsl:call-template name="shape-verbs" />
     <xsl:call-template name="check-verbs" />
     <xsl:call-template name="tile-verbs" />
@@ -288,6 +289,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="alternate-names" />
     <xsl:call-template name="player-names" />
     <xsl:call-template name="board-names" />
+    <xsl:call-template name="mark-names" />
     <xsl:call-template name="scene-names" />
     <xsl:call-template name="map-names" />
     <xsl:for-each select="$ones-restarted">
@@ -356,6 +358,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="scene-fields" />
     <xsl:call-template name="alternate-fields" />
     <xsl:call-template name="player-fields" />
+    <xsl:call-template name="mark-fields" />
     <xsl:call-template name="plan-fields" />
     <xsl:call-template name="beginning-fields" />
     <xsl:call-template name="undo-fields" />
@@ -434,9 +437,10 @@ constexpr float slack = 0.0001f;
       <xsl:if test="$rooms"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="$rooms" mode="scene-now" /><xsl:text> = 1;&#10;&#9;&#9;fillRooms();&#10;</xsl:text><xsl:for-each select="$tile-maps[@in]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /> = <xsl:apply-templates select="." mode="of-rooms" /><xsl:text>.front();&#10;</xsl:text></xsl:for-each></xsl:if>
       <xsl:for-each select="$scenes[not(@rooms)]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="scene-enter" /><xsl:text>(</xsl:text><xsl:if test="scene[2]">1</xsl:if><xsl:text>);&#10;</xsl:text></xsl:for-each>
       <xsl:for-each select="$held-maps[not(@in)]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="start" /></xsl:for-each>
+      <xsl:call-template name="first-turn" />
+      <xsl:call-template name="marks-again" />
       <xsl:if test="$maps or $copied or $rooms">&#9;&#9;listThings();&#10;</xsl:if>
       <xsl:call-template name="deal" />
-      <xsl:call-template name="first-turn" />
       <xsl:if test="$looking-ahead">&#9;&#9;plan.reset();&#10;</xsl:if>
       <xsl:for-each select="$states/timers/timer"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off" /><xsl:text>&#10;</xsl:text></xsl:for-each>
       <xsl:if test="$screens"><xsl:text>&#9;&#9;screens = { </xsl:text><xsl:apply-templates select="$states[1]" mode="screen" /><xsl:text> };&#10;</xsl:text><xsl:if test="$states[1]/music"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="$states[1]" mode="music-again" /><xsl:text>&#10;</xsl:text></xsl:if></xsl:if>
@@ -473,6 +477,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="alternate-functions" />
     <xsl:call-template name="player-functions" />
     <xsl:call-template name="board-functions" />
+    <xsl:call-template name="mark-functions" />
     <xsl:call-template name="map-functions" />
     <xsl:call-template name="become-functions" />
     <xsl:call-template name="reveal-functions" />

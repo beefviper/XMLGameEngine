@@ -54,9 +54,9 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="map[group/moves]/checks" mode="check-board">
-    <xsl:text>&#9;&#9;const Board board = boardNow();&#10;</xsl:text>
+    <xsl:text>&#9;&#9;const Board now = boardNow();&#10;</xsl:text>
     <xsl:for-each select="line | connects">
-      <xsl:value-of select="concat('&#9;&#9;if (board.has', substring('Line', 1, 4 * boolean(self::line)), substring('Chain', 1, 5 * boolean(self::connects)), '(')" /><xsl:call-template name="whose" /><xsl:text>))&#10;&#9;&#9;{&#10;</xsl:text>
+      <xsl:value-of select="concat('&#9;&#9;if (now.has', substring('Line', 1, 4 * boolean(self::line)), substring('Chain', 1, 5 * boolean(self::connects)), '(')" /><xsl:call-template name="whose" /><xsl:text>))&#10;&#9;&#9;{&#10;</xsl:text>
       <xsl:for-each select="*[not(self::atleast)]"><xsl:text>&#9;&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="statement" /><xsl:text>&#10;</xsl:text></xsl:for-each>
       <xsl:text>&#9;&#9;}&#10;</xsl:text>
     </xsl:for-each>
@@ -69,13 +69,13 @@
 
   <xsl:template name="board-functions">
     <xsl:if test="$pieces">
-      <xsl:text>&#10;&#9;// Whose piece is in each cell.&#10;&#9;Board Game::boardNow() const&#10;&#9;{&#10;&#9;&#9;Board board;&#10;</xsl:text>
+      <xsl:text>&#10;&#9;// Whose piece is in each cell.&#10;&#9;Board Game::boardNow() const&#10;&#9;{&#10;&#9;&#9;Board now;&#10;</xsl:text>
       <xsl:for-each select="$pieces">
         <xsl:text>&#9;&#9;for (const </xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; </xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text> : </xsl:text><xsl:apply-templates select="." mode="field" />
         <xsl:text>) { </xsl:text><xsl:if test="$leaving"><xsl:text>if (!</xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text>.gone) { </xsl:text></xsl:if>
-        <xsl:text>board.at(</xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text>.cell) = </xsl:text><xsl:call-template name="whose" /><xsl:text>; }</xsl:text><xsl:if test="$leaving"> }</xsl:if><xsl:text>&#10;</xsl:text>
+        <xsl:text>now.at(</xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text>.cell) = </xsl:text><xsl:call-template name="whose" /><xsl:text>; }</xsl:text><xsl:if test="$leaving"> }</xsl:if><xsl:text>&#10;</xsl:text>
       </xsl:for-each>
-      <xsl:text>&#9;&#9;return board;&#10;&#9;}&#10;</xsl:text>
+      <xsl:text>&#9;&#9;return now;&#10;&#9;}&#10;</xsl:text>
     </xsl:if>
     <xsl:if test="//action/put">
       <xsl:variable name="map"><xsl:apply-templates select="$board-map" mode="field" /></xsl:variable>
@@ -83,17 +83,18 @@
 	// A new piece of the player's whose turn it is; false where the rules forbid it.
 	bool Game::put(Cell spot)
 	{
-		const Board board = boardNow();
+		const Board now = boardNow();
 </xsl:text>
-      <xsl:if test="$putting/moves/fall">&#9;&#9;spot = board.landing(spot);&#10;</xsl:if>
-      <xsl:text>		if (!board.canPut(seat(), spot)) { return false; }
+      <xsl:if test="$putting/moves/fall">&#9;&#9;spot = now.landing(spot);&#10;</xsl:if>
+      <xsl:text>		if (!now.canPut(seat(), spot)) { return false; }
 </xsl:text>
-      <xsl:if test="$putting/moves/flank">&#9;&#9;for (const Cell turned : board.turned(seat(), spot)) { replace(turned); }&#10;</xsl:if>
+      <xsl:if test="$putting/moves/flank">&#9;&#9;for (const Cell turned : now.turned(seat(), spot)) { replace(turned); }&#10;</xsl:if>
       <xsl:for-each select="$putting">
         <xsl:text>&#9;&#9;</xsl:text><xsl:if test="position() &gt; 1">else </xsl:if>
         <xsl:if test="position() != last()"><xsl:text>if (seat() == </xsl:text><xsl:call-template name="whose" /><xsl:text>) </xsl:text></xsl:if>
         <xsl:text>{ putInCell(make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(), ', $map, ', spot); }&#10;')" />
       </xsl:for-each>
+      <xsl:if test="$last-marked">&#9;&#9;lastMove = { spot };&#10;</xsl:if>
       <xsl:for-each select="$board-map[checks]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="check-name" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
       <xsl:text>		return true;
 	}

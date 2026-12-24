@@ -170,6 +170,7 @@
 	void Game::listThings()
 	{
 </xsl:text>
+      <xsl:if test="$board-marks">&#9;&#9;showMarks();&#10;</xsl:if>
       <xsl:for-each select="$map-groups[.//despawn[not(@object)] or .//merge or @name = //despawn/@object or shape or ../checks//clear and not(@marks)] | $maps/group[shape] | $copied">
         <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
         <xsl:value-of select="concat('&#9;&#9;', $field)" /><xsl:text>.remove_if([](const Thing&amp; thing) { return thing.gone; });&#10;</xsl:text>

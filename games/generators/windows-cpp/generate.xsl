@@ -107,6 +107,7 @@
   <xsl:include href="words/stick.xsl" />
   <xsl:include href="words/swing.xsl" />
   <xsl:include href="words/tether.xsl" />
+  <xsl:include href="words/marks.xsl" />
   <xsl:include href="words/think.xsl" />
   <xsl:include href="words/text.xsl" />
   <xsl:include href="words/stop.xsl" />
