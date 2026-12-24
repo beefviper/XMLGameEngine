@@ -97,8 +97,9 @@
   <!-- held, and something else that is done once -->
   <xsl:variable name="held-and-more" select="//action[move][*[not(self::move)]]" />
   <xsl:variable name="pressed" select="$inputs[not(@on = 'hold' or @on = 'release')]/*[not(self::button or self::letters)][count(. | $held) != count($held) or @action = $held-and-more/@name][count(. | $driven) != count($driven)]" />
-  <!-- keys that move what a rule puts back while they are down -->
-  <xsl:variable name="put-back" select="//reset/@object | $pushed-out/@name" />
+  <!-- keys that move what a rule puts back, or stops one way of two, while they are down -->
+  <xsl:variable name="stopped-one-way" select="$objects[ancestor-or-self::*/collisions/collision[not(@edge)]//stick][ancestor-or-self::*/actions/action/move[@direction = 'left' or @direction = 'right']][ancestor-or-self::*/actions/action/move[@direction = 'up' or @direction = 'down']]" />
+  <xsl:variable name="put-back" select="//reset/@object | $pushed-out/@name | $stopped-one-way/@name" />
   <xsl:variable name="steering-on" select="$held[@object = //*[self::object or self::group or self::member][@name = $put-back]/descendant-or-self::*/@name]" />
   <!-- A way told to what walks a map, told again while its key is down. -->
   <xsl:variable name="going-on" select="$inputs[not(@on = 'hold' or @on = 'release')]/trigger[@action = $walkers/ancestor-or-self::*/actions/action[go]/@name]" />

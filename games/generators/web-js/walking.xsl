@@ -222,7 +222,7 @@ const ways = { up: [0, -1], left: [-1, 0], down: [0, 1], right: [1, 0] };
 function walkAll(seconds) {
   for (const walker of </xsl:text>
       <xsl:choose>
-        <xsl:when test="$copied">current().movers</xsl:when>
+        <xsl:when test="$gathered">current().movers</xsl:when>
         <xsl:when test="$some-still">current().moving ?? current().things</xsl:when>
         <xsl:otherwise>current().things</xsl:otherwise>
       </xsl:choose>

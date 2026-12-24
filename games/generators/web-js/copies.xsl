@@ -29,6 +29,9 @@
   </xsl:template>
 
   <xsl:variable name="copied" select="$kinds[@copies]" />
+  <!-- whether what moves is listed again as things come and go: those made, and those
+       of a map's cells that what moves freely touches -->
+  <xsl:variable name="gathered" select="boolean($copied or $met-in-cells)" />
 
   <!-- shots, bosses -->
   <xsl:template match="group[@copies]" mode="called">
@@ -111,7 +114,7 @@
   <xsl:template name="gathering">
     <xsl:call-template name="numbering" />
     <!-- where no verb does it already (verbs/despawn.xsl) -->
-    <xsl:if test="$copied and not(//despawn) and ($scenes or $starts-over or //reset/@object = $copied/ancestor-or-self::group/@name)">
+    <xsl:if test="$gathered and not(//despawn) and ($met-in-cells or $scenes or $starts-over or //reset/@object = $copied/ancestor-or-self::group/@name)">
       <xsl:text>
 // Takes all things out of a list.
 function despawnAll(list) {
@@ -121,7 +124,7 @@ function despawnAll(list) {
 }
 </xsl:text>
     </xsl:if>
-    <xsl:if test="$copied">
+    <xsl:if test="$gathered">
       <xsl:text>
 // What moves in a state and every two of it that can meet, listed again when
 // something has come or gone. What comes in a frame moves from the next one on.

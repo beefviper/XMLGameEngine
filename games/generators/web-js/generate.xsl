@@ -95,8 +95,10 @@
   <xsl:include href="verbs/shove.xsl" />
   <xsl:include href="verbs/slide.xsl" />
   <xsl:include href="verbs/spawn.xsl" />
+  <xsl:include href="verbs/split.xsl" />
   <xsl:include href="verbs/stick.xsl" />
   <xsl:include href="verbs/stop.xsl" />
+  <xsl:include href="verbs/through.xsl" />
   <xsl:include href="verbs/touchable.xsl" />
   <xsl:include href="verbs/track.xsl" />
   <xsl:include href="verbs/type.xsl" />

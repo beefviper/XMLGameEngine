@@ -80,6 +80,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "junkstorm", "Junk Storm", "get level() { return secondsLeft(this.timers[0]); }," },
 		{ "lilyrun", "Lily Run", "if (other === water && !touchesAny(duckling, river)) {" },
 		{ "minefield", "Minefield", "for (const square of squares.filter(square => sameCell(square, theCursor))) squareOpen(square);" },
+		{ "mossworm", "Mossworm", "function split(thing) {" },
 		{ "nightwings", "Night Wings", "if (spawn(makeMothling(), moth)) {" },
 		{ "pinball", "Pinball", "swing(leftflipper, down.flip, 30, -60, 0.1, seconds);" },
 		{ "puttpark", "Putt Park", "bounceOff(ball, other, side, 0.8);" },

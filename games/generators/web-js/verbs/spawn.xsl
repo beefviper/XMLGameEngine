@@ -14,8 +14,8 @@
   <xsl:template match="spawn[column or row][not(column and row)]" mode="knows" priority="3">into a cell with only its column or its row</xsl:template>
   <xsl:template match="spawn/@object" mode="knows">
     <xsl:if test="$worded and $copied[@name = current()]/../@alike">of several alike, in a game of words</xsl:if>
-    <xsl:if test="not(. = $maps/group/@name or . = ($copied | $mixed-makers)/@name)">that is not made while the game runs</xsl:if>
-    <xsl:if test=". = $maps/group/@name and (//spawn/@object = $copied/@name or not(../free or ../column))">into a map, and no free cell of it</xsl:if>
+    <xsl:if test="not(. = $maps//group[not(group)]/@name or . = ($copied | $mixed-makers)/@name)">that is not made while the game runs</xsl:if>
+    <xsl:if test=". = $maps//group/@name and (//spawn/@object = $copied/@name and (//spawn/free or //spawn/column) or not(../free or ../column or ancestor::map))">into a map, and no free cell of it</xsl:if>
   </xsl:template>
 
   <!-- One not of a map: at the middle of the thing that spawns it, but where and
@@ -70,6 +70,13 @@
     <xsl:apply-templates select="$group/.." mode="called" />
     <xsl:apply-templates select="column" mode="told" /><xsl:apply-templates select="row" mode="told" /><xsl:apply-templates select="member" mode="told" /><xsl:text>)</xsl:text>
   </xsl:template>
+  <!-- in the cell of what spawns it: spawnAt(makeStone, worm.map, worm.column, worm.row) -->
+  <xsl:template match="map//spawn[not(free or column)]" mode="asked" priority="3">
+    <xsl:param name="it" />
+    <xsl:text>spawnAt(</xsl:text><xsl:apply-templates select="$maps//group[@name = current()/@object]" mode="maker-name" />
+    <xsl:value-of select="concat(', ', $it, '.map, ', $it, '.column, ', $it, '.row)')" />
+  </xsl:template>
+  <xsl:template match="map//spawn[not(free or column)]/@object" mode="knows" priority="2"><xsl:if test="not(. = ancestor::map//group[not(group)]/@name)">that is not of its map</xsl:if></xsl:template>
   <xsl:template match="spawn/*" mode="told"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:template>
   <!-- which of its looks one has, by its number -->
   <xsl:template match="spawn[column]/member" mode="knows"><xsl:if test="not($maps/group[@name = current()/../@object]/@number)">of a group of one kind</xsl:if></xsl:template>
@@ -86,7 +93,8 @@
 
   <xsl:template match="spawn[not(//spawn/free or //spawn/column)]" mode="function-of" priority="2">
     <xsl:variable name="says"><xsl:if test="//spawn[following-sibling::*]"> false</xsl:if></xsl:variable>
-    <xsl:if test="//spawn[position or velocity or ancestor::objects]">
+    <xsl:call-template name="spawn-at" />
+    <xsl:if test="//spawn[position or velocity or ancestor::objects and not(ancestor::map)]">
       <xsl:text>
 // Puts what was made at the middle of the thing it comes from, but where and
 // going how it is told otherwise. None may be left to make.
@@ -106,8 +114,8 @@ function spawn(</xsl:text><xsl:choose><xsl:when test="$worded">make, thing, told
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="spawn" mode="function-of">
-    <xsl:if test="//spawn/column"><xsl:text>
+  <xsl:template name="spawn-at">
+    <xsl:if test="//spawn/column or //map//spawn[not(free)]"><xsl:text>
 // Makes one more, in a cell of a map if there is nothing in it</xsl:text><xsl:if test="//spawn[column]/member">, with the look of
 // that number</xsl:if><xsl:text>.
 function spawnAt(make, map, column, row</xsl:text><xsl:if test="//spawn[column]/member">, number</xsl:if><xsl:text>) {
@@ -116,6 +124,9 @@ function spawnAt(make, map, column, row</xsl:text><xsl:if test="//spawn[column]/
   return true;
 }
 </xsl:text></xsl:if>
+  </xsl:template>
+  <xsl:template match="spawn" mode="function-of">
+    <xsl:call-template name="spawn-at" />
     <xsl:if test="//spawn/free"><xsl:text>
 // Makes one more, in a free cell of a map. A full map gets no more.
 function spawn(make, map) {

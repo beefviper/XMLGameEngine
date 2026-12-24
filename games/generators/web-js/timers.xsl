@@ -79,7 +79,7 @@ function startTimers({ timers = [] }) {
 function countTimers(owner, seconds) {
   for (const timer of owner.timers ?? []) {
 </xsl:text><xsl:if test="$look-timed"><xsl:text>    if (timer.look &amp;&amp; timer.look !== owner.look) continue;&#10;</xsl:text></xsl:if><xsl:text>    let due = seconds;
-    while (due &gt; 1e-4</xsl:text><xsl:if test="$timed and $copied"> &amp;&amp; !owner.gone</xsl:if><xsl:text>) {
+    while (due &gt; 1e-4</xsl:text><xsl:if test="$timed and $gathered"> &amp;&amp; !owner.gone</xsl:if><xsl:text>) {
       timer.left ??= (timer.after ?? timer.every)();
       timer.left -= due;
       if (timer.left &gt; 1e-4) break;

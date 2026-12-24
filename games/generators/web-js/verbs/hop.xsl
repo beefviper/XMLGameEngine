@@ -10,7 +10,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="map/object/actions/action/hop[not(node())]" mode="knows" />
+  <xsl:template match="map//action/hop[not(node())] | map//collision/hop[not(node())]" mode="knows" />
   <xsl:template match="hop/@direction" mode="knows">
     <xsl:if test="contains(., '-') and not(../node())">to a cell that is slanting</xsl:if>
   </xsl:template>
@@ -121,7 +121,7 @@ function leapAll(seconds) {
   <!-- What moves in the state that is played. -->
   <xsl:template name="all-there">
     <xsl:choose>
-      <xsl:when test="$copied">current().movers</xsl:when>
+      <xsl:when test="$gathered">current().movers</xsl:when>
       <xsl:when test="$staged"><xsl:text>current().</xsl:text><xsl:if test="$some-still">moving</xsl:if><xsl:if test="not($some-still)">things</xsl:if><xsl:value-of select="$flat" /></xsl:when>
       <xsl:otherwise>things</xsl:otherwise>
     </xsl:choose>

@@ -141,7 +141,18 @@
     </xsl:attribute>
   </xsl:template>
 
-  <xsl:template match="objects/group"><xsl:apply-templates select="." mode="whole" /></xsl:template>
+  <xsl:template match="objects/group | map/group[group]"><xsl:apply-templates select="." mode="whole" /></xsl:template>
+
+  <!-- A rule for a look with some of an edge in it: each of those on its own, for that look. -->
+  <xsl:template match="collisions/collision[@sprite][not(@edge or @class or @object)][collision[@edge]]">
+    <xsl:variable name="outer" select="." />
+    <xsl:for-each select="collision[@edge]">
+      <collision><xsl:copy-of select="$outer/@*" /><xsl:apply-templates select="@* | ../condition | ../any | node()" /></collision>
+    </xsl:for-each>
+    <xsl:if test="*[not(self::condition or self::any or self::collision[@edge])]">
+      <collision><xsl:apply-templates select="@* | node()[not(self::collision[@edge])]" /></collision>
+    </xsl:if>
+  </xsl:template>
 
   <!-- A group with all it has taken from those around it. -->
   <xsl:template match="group" mode="whole">

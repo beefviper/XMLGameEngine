@@ -152,9 +152,13 @@
        members of the groups. A group that holds groups is a family: the groups
        it holds are the kinds. -->
   <xsl:variable name="written" select="/game/states/objects | /game/states/state/objects" />
-  <xsl:variable name="kinds" select="$written/*[not(self::map) and not(group or object)] | $written/group//*[self::group or self::object][not(group or object)] | $maps/*[self::object or self::group]" />
-  <xsl:variable name="families" select="$written/group/descendant-or-self::group[group or object]" />
-  <xsl:variable name="movable" select="$kinds[not(parent::map)]" />
+  <xsl:variable name="kinds" select="$written/*[not(self::map) and not(group or object)] | $written/group//*[self::group or self::object][not(group or object)] | $maps//*[self::object or self::group][not(group or object)]" />
+  <xsl:variable name="families" select="($written | $maps)/group/descendant-or-self::group[group or object]" />
+  <xsl:variable name="movable" select="$kinds[not(ancestor::map)]" />
+  <!-- Those in the cells of a map that something moving freely touches. -->
+  <xsl:variable name="free-rules" select="$movable/ancestor-or-self::*/collisions//collision" />
+  <xsl:variable name="met-in-cells" select="$kinds[ancestor::map][ancestor-or-self::*[self::object or self::group]/collisions][ancestor-or-self::*[@class][1]/@class = $free-rules/@class or ancestor-or-self::*/@name = $free-rules/@object
+      or ancestor-or-self::*/collisions//collision[@class = $movable/ancestor-or-self::*[@class][1]/@class or @object = $movable/ancestor-or-self::*/@name]]" />
   <xsl:variable name="objects" select="$kinds/self::object | $kinds/self::group/member" />
   <xsl:variable name="grids" select="$kinds/self::group[columns or rows or @many]" />
 
@@ -172,12 +176,12 @@
 
   <!-- The objects and groups that move or can be met. The rest are only seen,
        where they are. -->
-  <xsl:variable name="moving" select="$movable[velocity or member/velocity or places/place/velocity or row/velocity or collisions or maze or rides or .//follow[@path] or ancestor-or-self::*/actions/action/move
+  <xsl:variable name="moving" select="$met-in-cells | $movable[velocity or member/velocity or places/place/velocity or row/velocity or collisions or maze or rides or .//follow[@path] or ancestor-or-self::*/actions/action/move
       or (. | member)[count(. | $changed-things) = count($changed-things)][key('changed', @name)[contains(@variable, '.velocity') or //collision and (contains(concat(@variable, ' '), '.x ') or contains(concat(@variable, ' '), '.y '))]]]" />
 
   <!-- Those with a function that puts them where they start: every one with a
        <reset /> of its own, or whose start is worked out from its own numbers. -->
-  <xsl:variable name="placed" select="$objects[not(parent::map)]" />
+  <xsl:variable name="placed" select="$objects[not(ancestor::map)]" />
   <xsl:variable name="revealed" select="($placed | $grids)[ancestor-or-self::*[self::object or self::group or self::member]/@name = //reveal/@object]" />
   <xsl:variable name="reset" select="$placed[(. | ancestor::group)/*[self::collisions or self::actions or self::timers]//reset[not(@*)]] | $placed[count(. | $revealed) = count($revealed)]" />
   <xsl:variable name="each-back" select="$grids[@many][count(. | $revealed) = count($revealed) or (velocity or maze or count(. | $sent) = count($sent)) and not(places) or ancestor-or-self::group/*[self::collisions or self::actions or self::timers]//reset[not(@*)]]
@@ -227,11 +231,11 @@
     <xsl:text>&#10;// The objects: where each is, how big, and how fast it goes in a second.&#10;</xsl:text>
     <xsl:call-template name="tile-maps" />
     <xsl:for-each select="$kinds">
-      <xsl:if test="not(parent::map and self::group) and preceding-sibling::*[1][self::group and parent::map or self::map]"><xsl:text>&#10;</xsl:text></xsl:if>
+      <xsl:if test="not(ancestor::map and self::group) and preceding-sibling::*[1][self::group and ancestor::map or self::map]"><xsl:text>&#10;</xsl:text></xsl:if>
       <xsl:apply-templates select="self::object | member" mode="record" />
       <xsl:choose>
         <xsl:when test="@copies"><xsl:apply-templates select="." mode="maker" /></xsl:when>
-        <xsl:when test="parent::map and self::group"><xsl:apply-templates select="." mode="maker" /></xsl:when>
+        <xsl:when test="ancestor::map and self::group"><xsl:apply-templates select="." mode="maker" /></xsl:when>
         <xsl:when test="columns or rows or @many"><xsl:apply-templates select="." mode="grid" /></xsl:when>
         <xsl:when test="self::group">
           <xsl:text>const </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text> = [</xsl:text>
@@ -243,7 +247,7 @@
         </xsl:when>
       </xsl:choose>
       <!-- the last of a group's groups: all of them, one list -->
-      <xsl:for-each select="ancestor::group[not(.//group/@copies)][generate-id((.//*[self::group or self::object][not(group or object)])[last()]) = generate-id(current())]">
+      <xsl:for-each select="ancestor::group[not(.//group/@copies or ancestor::map)][generate-id((.//*[self::group or self::object][not(group or object)])[last()]) = generate-id(current())]">
         <xsl:sort select="count(ancestor::group)" data-type="number" order="descending" />
         <xsl:text>const </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text> = [</xsl:text>
         <xsl:for-each select="group | object"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:if test="self::group">...</xsl:if><xsl:apply-templates select="." mode="called" /></xsl:for-each>
@@ -270,7 +274,7 @@
     <xsl:param name="as-lists" select="false()" />
     <xsl:variable name="names">
       <xsl:for-each select="$things">
-        <xsl:variable name="whole" select="ancestor::group[group or object][not(group/@copies)][not(.//*[self::group or self::object][not(group or object)][count(. | $things) != count($things)])]" />
+        <xsl:variable name="whole" select="ancestor::group[group or object][not(group/@copies or ancestor::map)][not(.//*[self::group or self::object][not(group or object)][count(. | $things) != count($things)])]" />
         <xsl:if test="not($whole) or generate-id(.) = generate-id(($whole[1]//*[self::group or self::object][not(group or object)])[1])">
           <xsl:text>, </xsl:text>
           <xsl:if test="(self::group or $whole) and not($as-lists)">...</xsl:if>
@@ -363,7 +367,7 @@
     <xsl:variable name="sprites" select="($kind | .)/sprite" />
     <!-- one on a map that shows nothing at first is as big as what it shows next -->
     <xsl:variable name="shape" select="$sprites[1]/* | $sprites[*][1][not($sprites[1]/*) and current()/position//on-tile]/*" />
-    <xsl:variable name="starts" select="parent::map or count(. | $still) != count($still) and count(. | $started | $begun | $begun-going | $placed-by-size) = count($started | $begun | $begun-going | $placed-by-size)" />
+    <xsl:variable name="starts" select="ancestor::map or count(. | $still) != count($still) and count(. | $started | $begun | $begun-going | $placed-by-size) = count($started | $begun | $begun-going | $placed-by-size)" />
     <xsl:variable name="line" select="concat(',&#10;', $indent)" />
     <xsl:value-of select="$indent" />
     <xsl:choose>
@@ -407,7 +411,7 @@
       </xsl:when>
       <xsl:otherwise><xsl:call-template name="look-fields"><xsl:with-param name="sprites" select="$sprites" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
-    <xsl:if test="$sprites[2]/circle[not(width)]"><xsl:value-of select="concat($indent, 'round: true,&#10;')" /></xsl:if>
+    <xsl:if test="$sprites[2]/circle[not(width)] or $sprites[2] and $kind[ancestor::map] and not($sprites[not(circle)])"><xsl:value-of select="concat($indent, 'round: true,&#10;')" /></xsl:if>
     <xsl:if test="count($kind | $untouched) = count($untouched)"><xsl:value-of select="concat($indent, 'touchable: ', not($kind/ancestor-or-self::*/collisions/off), ',&#10;')" /></xsl:if>
     <xsl:if test="$sprites/animation"><xsl:value-of select="concat($indent, 'shown: 0,&#10;')" /></xsl:if>
     <xsl:for-each select="$sprites[last() = 1]/animation/then[*]">
@@ -465,7 +469,7 @@
     <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
     <xsl:text>: </xsl:text>
     <xsl:choose>
-      <xsl:when test=".//random and not(ancestor::group/@copies or ancestor::group/parent::map)">0</xsl:when>
+      <xsl:when test=".//random and not(ancestor::group/@copies or ancestor::map)">0</xsl:when>
       <xsl:when test="@update = 'live' and (.//self or .//text()[contains(., '.') and string(number(.)) = 'NaN'])">0</xsl:when>
       <xsl:otherwise><xsl:apply-templates select="." mode="value" /></xsl:otherwise>
     </xsl:choose>
