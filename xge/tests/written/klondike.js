@@ -24,7 +24,7 @@ const lay = (pile, ...laid) => {
   page.at('layOut')(pile);
 };
 const over = (thing, dy = 5) => { page.point(thing.x + 48, thing.y + dy); page.frame(1 / 60); };
-const button = (which, down) => { page.key(['MouseLeft', 'MouseMiddle', 'MouseRight'][which], down); page.frame(1 / 60); };
+const button = (which, down) => { page.at('keyChanged')(['MouseLeft', 'MouseMiddle', 'MouseRight'][which], down); page.frame(1 / 60); };
 
 page.draw();
 press('KeyD');
