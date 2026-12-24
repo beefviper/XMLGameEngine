@@ -346,6 +346,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/sheet.xsl"
 	"games/generators/windows-cpp/words/shove.xsl"
 	"games/generators/windows-cpp/words/spawn.xsl"
+	"games/generators/windows-cpp/words/split.xsl"
 	"games/generators/windows-cpp/words/stick.xsl"
 	"games/generators/windows-cpp/words/stop.xsl"
 	"games/generators/windows-cpp/words/swing.xsl"

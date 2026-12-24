@@ -25,7 +25,7 @@
       or key('changed-by-name', @name) or key('become-by-name', @name) or .//become or .//untouchable or collisions/off)]" />
   <!-- groups started again together, and those of rows a new game does -->
   <xsl:variable name="groups-again" select="($kinds[self::group] | $outer-groups)[$new-game][not(parent::group)][descendant-or-self::group[columns | rows][not(block)][@many and not(count(. | $standing) = count($standing)) or count(. | $dying) = count($dying) and not(@most and count(. | $standing) = count($standing)) or velocity or row/velocity]]" />
-  <xsl:variable name="groups-restarted" select="($kinds[self::group][not(@copies)] | $outer-groups)[@name = //reset/@object] | $groups-again" />
+  <xsl:variable name="groups-restarted" select="($kinds[self::group][not(@copies or parent::map)] | $outer-groups)[@name = //reset/@object] | $groups-again" />
   <!-- those whose look a rule changes -->
   <xsl:key name="changed-by-name" match="inc | dec | set" use="substring-before(@variable, '.')" />
   <xsl:key name="become-by-name" match="become" use="@object" />
@@ -35,6 +35,7 @@
   <xsl:template match="reset[@object]" mode="knows" priority="1">
     <xsl:choose>
       <xsl:when test="($kinds | $outer-groups)[self::group][@name = current()/@object][not(parent::map)]" />
+      <xsl:when test="@object = $map-groups/@name"><xsl:if test="not(ancestor::timer or ancestor::condition)">of a map's group, as things move</xsl:if></xsl:when>
       <xsl:when test="not(@object = $objects/@name)">of what is in no screen</xsl:when>
       <xsl:when test="@object = $maps/object/@name">of what stands in a map's cells</xsl:when>
       <xsl:when test="@object = $bare-restarted/@name">of an object that also starts again with a bare &lt;reset /&gt;</xsl:when>
@@ -69,6 +70,7 @@ bool among(const Thing&amp; thing, const Things&amp; things)
     <xsl:choose>
       <xsl:when test="@object">
         <xsl:apply-templates select="$objects[@name = current()/@object]" mode="start-one" />
+        <xsl:for-each select="$map-groups[@name = current()/@object]"><xsl:text>start</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>(); listThings();</xsl:text></xsl:for-each>
         <!-- none of what is made while the game runs was there -->
         <xsl:for-each select="$copied[@name = current()/@object]"><xsl:text>despawn</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>();</xsl:text></xsl:for-each>
         <xsl:for-each select="$groups-restarted[@name = current()/@object]"><xsl:text>start</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>();</xsl:text></xsl:for-each>

@@ -12,7 +12,7 @@
   <xsl:template match="sprite/circle | circle/radius | circle[radius]/width | circle[radius]/height" mode="knows" />
   <!-- A round thing touches as one, but what is touched where it is drawn by its pixels. -->
   <xsl:variable name="rounds" select="//sprite/circle" />
-  <xsl:variable name="by-shape" select="$kinds[not(parent::map)][(. | ancestor::group)/collisions][not($pixels and (. | ancestor::group)/collisions/type)]" />
+  <xsl:variable name="by-shape" select="($kinds[not(parent::map)] | $mixed)[(. | ancestor::group)/collisions][not($pixels and (. | ancestor::group)/collisions/type)]" />
   <xsl:variable name="round" select="$touch-rules and (not($pixels) or $by-shape[2]) and $by-shape[sprite/circle or member/sprite/circle]" />
 
   <xsl:template match="sprite[circle]" mode="look">

@@ -69,7 +69,7 @@
     </xsl:for-each>
   </xsl:template>
   <xsl:template match="trigger" mode="knows" priority="1">
-    <xsl:variable name="action" select="($objects[@name = current()/@object] | $objects[@name = current()/@object]/ancestor::group | ($kinds | $outer-groups)[@name = current()/@object]/ancestor-or-self::group | $kinds[@name = current()/@object] | ancestor::*[self::object or self::group][not(current()/@object)])/actions/action[@name = current()/@action]" />
+    <xsl:variable name="action" select="($map-groups[kind/@name = current()/@object] | $objects[@name = current()/@object] | $objects[@name = current()/@object]/ancestor::group | ($kinds | $outer-groups)[@name = current()/@object]/ancestor-or-self::group | $kinds[@name = current()/@object] | ancestor::*[self::object or self::group][not(current()/@object)])/actions/action[@name = current()/@action]" />
     <xsl:choose>
       <xsl:when test="not($action)">of an action or an object that is not there</xsl:when>
       <xsl:when test="not(parent::input) and $action[move or thrust or turn or swing or play/@sound = $loops/@name]">of a move that no key holds</xsl:when>
@@ -140,6 +140,14 @@
       <xsl:text>(</xsl:text><xsl:if test="self::member"><xsl:apply-templates select="." mode="field" /></xsl:if>
       <xsl:call-template name="by-elapsed"><xsl:with-param name="action" select="(. | ancestor::group)/actions/action[@name = $does-of]" /><xsl:with-param name="says" select="concat(substring(', ', 1, 2 * boolean(self::member)), 'elapsed')" /></xsl:call-template>
       <xsl:text>);</xsl:text>
+    </xsl:for-each>
+    <!-- for (Worm& each : worm) { if (each.letter == '@') { wormStart(each); } } -->
+    <xsl:for-each select="$map-groups/kind[@name = current()/@object]">
+      <xsl:variable name="letter" select="@char" />
+      <xsl:for-each select="..">
+        <xsl:apply-templates select="." mode="loop"><xsl:with-param name="called" select="'each'" /><xsl:with-param name="end" select="' { if ('" /></xsl:apply-templates>
+        <xsl:value-of select="concat(&quot;each.letter == '&quot;, $letter, &quot;') { &quot;)" /><xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template><xsl:text>(each); } }</xsl:text>
+      </xsl:for-each>
     </xsl:for-each>
     <!-- for (Gate* gate : northwestThings) { gateSwing(*gate); } -->
     <xsl:for-each select="$whole-triggered[@name = current()/@object]">

@@ -568,7 +568,7 @@ constexpr float slack = 0.0001f;
 		{
 			touches.within(elapsed);
 </xsl:text>
-        <xsl:call-template name="what-touches"><xsl:with-param name="among" select="$its[not(self::group[group]) and not(ancestor::group[count(. | $wholes) = count($wholes)])] | $wholes[count(. | $its) = count($its)]" /></xsl:call-template>
+        <xsl:call-template name="what-touches"><xsl:with-param name="among" select="$its[not(self::group[group]) and not(ancestor::group[count(. | $wholes) = count($wholes)])] | $wholes[count(. | $its) = count($its)] | $mixed[generate-id(ancestor::state) = generate-id(current())]" /></xsl:call-template>
         <xsl:value-of select="concat('&#10;&#9;&#9;&#9;for (Thing* thing : ', $list, ') { ', $if-there)" />
         <xsl:choose>
           <xsl:when test="$swinging">moveOn(*thing, touches.time);</xsl:when>

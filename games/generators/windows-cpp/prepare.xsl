@@ -54,6 +54,20 @@
     <xsl:attribute name="name"><xsl:value-of select="concat(ancestor::state/@name, '-', .)" /></xsl:attribute>
     <xsl:if test="not(../@from) and /game/objects/*/@name = ."><xsl:attribute name="from"><xsl:value-of select="." /></xsl:attribute></xsl:if>
   </xsl:template>
+  <!-- groups of a map's group that differ by their letter and the look they start with
+       are one, each letter a kind of it -->
+  <xsl:template match="objects/map/group[group[@char]][not(group[not(@char) or @*[not(name() = 'name' or name() = 'char')] or *[not(self::sprite[@name])] or count(sprite) != count(../group[1]/sprite) or sprite[not(@name = ../../group[1]/sprite/@name)]])]" mode="apart" priority="1">
+    <group>
+      <xsl:copy-of select="@*" />
+      <xsl:for-each select="group"><kind name="{@name}" char="{@char}" sprite="{sprite[1]/@name}" /></xsl:for-each>
+      <xsl:apply-templates select="group[1]/sprite | *[not(self::group)]" mode="apart" />
+    </group>
+  </xsl:template>
+  <!-- what makes another in its own cell says so -->
+  <xsl:key name="in-map" match="map/group" use="@name" />
+  <xsl:template match="map//spawn[key('in-map', @object)][not(@into or free or column or row)]" mode="apart">
+    <spawn><xsl:apply-templates select="@* | node()" mode="apart" /><column><self>column</self></column><row><self>row</self></row></spawn>
+  </xsl:template>
   <!-- and a map called as an object is, answers-map -->
   <xsl:key name="thing" match="objects//object | objects//group" use="@name" />
   <xsl:key name="map" match="objects/map" use="@name" />

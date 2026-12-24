@@ -10,7 +10,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="map/group/collisions/collision/despawn[not(@*)]" mode="knows">
+  <xsl:template match="map/group/collisions//collision/despawn[not(@*)]" mode="knows">
     <xsl:if test="ancestor::map/object/chain/@object = ancestor::group/@name">of what follows something</xsl:if>
   </xsl:template>
 

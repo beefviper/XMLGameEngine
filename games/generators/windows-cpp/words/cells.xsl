@@ -17,7 +17,7 @@
   <xsl:variable name="maps" select="$states/objects/map[cells]" />
   <xsl:variable name="map-groups" select="$maps/group" />
   <xsl:variable name="lists" select="$map-groups | $copied" />
-  <xsl:variable name="goers" select="$maps/object[actions/action/go]" />
+  <xsl:variable name="goers" select="$maps/*[self::object or self::group][actions/action/go]" />
   <xsl:variable name="chains" select="$goers/chain" />
   <!-- what steps when told to: hopping, shoved, or sliding with all of its class -->
   <xsl:variable name="stepped" select="$maps/*[self::object or self::group][.//hop[@direction] or @class = ../*/collisions/collision[.//shove]/@class or @name = ../*/collisions/collision[.//shove]/@object or @class = //slide/@class]" />
@@ -37,11 +37,11 @@
   <xsl:template match="map/row[string-length() != string-length(../row[1])]" mode="knows" priority="2">of another length than the first</xsl:template>
   <xsl:template match="map/@name[. = //objects//*[self::object or self::group or self::member]/@name]" mode="knows" priority="2">that an object has already</xsl:template>
   <xsl:template match="map/object/@char | map/group/@char" mode="knows" />
-  <xsl:template match="map/object[not(@char)] | map/group[not(@char)][not(@name = //spawn/@object)]" mode="knows" priority="2">that stands in no cell</xsl:template>
+  <xsl:template match="map/object[not(@char)] | map/group[not(@char or kind)][not(@name = //spawn/@object)]" mode="knows" priority="2">that stands in no cell</xsl:template>
   <xsl:template match="map/object[not(sprite)] | map/group[not(sprite)] | map/group[sprite[2]][sprite/animation]" mode="knows" priority="2">in a map's cells with no look, or with several that move</xsl:template>
   <xsl:template match="map/*/position | map/*/velocity | map/group/member | map/group/columns | map/group/rows | map/group/padding | map/object/sprite/text | map//move | map//bounce | map//stick | map//deflect | map//reset" mode="knows" priority="4">in a map's cells</xsl:template>
   <xsl:template match="map/object/facing" mode="knows" /><!-- nothing written yet asks which way it looks -->
-  <xsl:template match="map/object[actions/action/go]/chain[@object = ../../group/@name] | chain/@object" mode="knows" />
+  <xsl:template match="map/object[actions/action/go]/chain[@object = ../../group/@name] | map/group[actions/action/go]/chain[@object = ../@name] | chain/@object" mode="knows" />
 
   <!-- The map as the file draws it. -->
   <xsl:template match="map" mode="record">
@@ -71,6 +71,8 @@
       <xsl:text>&#9;&#9;bool </xsl:text><xsl:apply-templates select="." mode="taken-name" /><xsl:text>(Cell spot) const;&#10;</xsl:text>
     </xsl:for-each>
     <xsl:for-each select="$map-groups"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(', substring('int kind', 1, 8 * boolean(@number)), ');&#10;')" /></xsl:for-each>
+    <xsl:call-template name="map-group-starts-name" />
+    <xsl:call-template name="split-names" />
     <xsl:for-each select="$spawned-in"><xsl:text>&#9;&#9;bool spawn</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(Cell spot', substring(', int kind', 1, 10 * boolean(@number)), ');&#10;')" /></xsl:for-each>
     <xsl:for-each select="$spawned-free"><xsl:text>&#9;&#9;void spawn</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
     <xsl:call-template name="copy-names" />
@@ -81,11 +83,14 @@
   <xsl:template match="map" mode="taken-name"><xsl:text>takenIn</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:template>
   <xsl:template name="map-fields">
     <xsl:if test="$comings">&#10;&#9;&#9;bool changed = false; // something came or went since the lists were made&#10;</xsl:if>
+    <xsl:call-template name="split-fields" />
     <xsl:if test="$spawned-in-steps">&#9;&#9;Cell steppingInto; // while the touch there is answered&#10;</xsl:if>
   </xsl:template>
 
   <xsl:template name="map-functions">
     <xsl:apply-templates select="$maps" mode="functions" />
+    <xsl:call-template name="map-group-starts" />
+    <xsl:call-template name="split-functions" />
     <xsl:for-each select="$map-groups">
       <xsl:text>&#10;&#9;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; Game::make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(', substring('int kind', 1, 8 * boolean(@number)), ')&#10;&#9;{&#10;&#9;&#9;')" />
       <xsl:apply-templates select="." mode="type" /><xsl:text>&amp; thing = </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.emplace_back();&#10;</xsl:text>
@@ -168,15 +173,17 @@
   <xsl:template match="map[@in][cells]" mode="field"><xsl:call-template name="cpp-name" />()</xsl:template>
   <xsl:template match="map" mode="functions">
     <xsl:variable name="map"><xsl:apply-templates select="." mode="field" /></xsl:variable>
-    <xsl:text>&#10;&#9;// </xsl:text><xsl:choose><xsl:when test="*/@char">Everything in it as its rows have it</xsl:when><xsl:otherwise>Nothing in it yet</xsl:otherwise></xsl:choose><xsl:text>.&#10;&#9;void Game::</xsl:text><xsl:apply-templates select="." mode="start-name" /><xsl:text>()&#10;&#9;{&#10;</xsl:text>
-    <xsl:for-each select="group"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.clear();&#10;</xsl:text></xsl:for-each>
-    <xsl:if test="*/@char">
+    <xsl:text>&#10;&#9;// </xsl:text><xsl:choose><xsl:when test="*/@char | */kind">Everything in it as its rows have it</xsl:when><xsl:otherwise>Nothing in it yet</xsl:otherwise></xsl:choose><xsl:text>.&#10;&#9;void Game::</xsl:text><xsl:apply-templates select="." mode="start-name" /><xsl:text>()&#10;&#9;{&#10;</xsl:text>
+    <xsl:for-each select="group[count(. | $map-groups-restarted) != count($map-groups-restarted)]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.clear();&#10;</xsl:text></xsl:for-each>
+    <xsl:variable name="placed" select="*[@char or kind][count(. | $map-groups-restarted) != count($map-groups-restarted)]" />
+    <xsl:if test="$placed">
     <xsl:value-of select="concat('&#9;&#9;eachCell(', $map, ', [this](Cell spot, char letter)&#10;')" />
     <xsl:text>		{
 			switch (letter)
 			{
 </xsl:text>
-    <xsl:for-each select="*[@char]">
+    <xsl:for-each select="$placed[kind]"><xsl:call-template name="map-group-letters" /></xsl:for-each>
+    <xsl:for-each select="$placed[@char]">
       <xsl:text>&#9;&#9;&#9;case '</xsl:text>
       <xsl:if test="@char = '\' or @char = &quot;'&quot;">\</xsl:if>
       <xsl:value-of select="@char" /><xsl:text>': putInCell(</xsl:text>
@@ -191,6 +198,8 @@
 		});
 </xsl:text>
     </xsl:if>
+    <xsl:for-each select="$placed[self::group]"><xsl:call-template name="map-group-links" /></xsl:for-each>
+    <xsl:for-each select="$map-groups-restarted[count(.. | current()) = 1]"><xsl:text>&#9;&#9;start</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>();&#10;</xsl:text></xsl:for-each>
     <xsl:for-each select="object">
       <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
       <xsl:apply-templates select="." mode="variables-again" />
@@ -219,12 +228,17 @@
        of what does not go by itself, true when it is made -->
   <xsl:template match="object | group" mode="step-head">
     <xsl:param name="class" select="''" />
-    <xsl:variable name="goes" select="count(. | $goers) = count($goers)" />
+    <xsl:variable name="goes" select="count(. | $goers) = count($goers) and count(. | $stepped) != count($stepped)" />
     <xsl:value-of select="concat(substring('void ', 1, 5 * $goes), substring('bool ', 1, 5 * not($goes)), $class, 'step')" /><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text>
-    <xsl:if test="self::group"><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; </xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text>, </xsl:text></xsl:if>
+    <xsl:if test="self::group"><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; </xsl:text><xsl:apply-templates select="." mode="one" /><xsl:if test="not($goes)">, </xsl:if></xsl:if>
     <xsl:if test="not($goes)">Side side</xsl:if><xsl:text>)</xsl:text>
   </xsl:template>
   <xsl:template match="object | group" mode="step-name"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="step-head" /><xsl:text>;&#10;</xsl:text></xsl:template>
+  <xsl:template match="group" mode="steps">
+    <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /><xsl:with-param name="called" select="'each'" /></xsl:apply-templates>
+    <xsl:text>&#9;&#9;{&#10;&#9;&#9;&#9;each.wait -= elapsed;&#10;&#9;&#9;&#9;while (due(each)) { step</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(each</xsl:text>
+    <xsl:if test="count(. | $stepped) = count($stepped)">, each.way</xsl:if><xsl:text>); }&#10;&#9;&#9;}&#10;</xsl:text>
+  </xsl:template>
   <xsl:template match="object" mode="steps">
     <xsl:variable name="it"><xsl:apply-templates select="." mode="field" /></xsl:variable>
     <xsl:value-of select="concat('&#9;&#9;', $it, '.wait -= elapsed;&#10;&#9;&#9;while (due(', $it, ')) { step')" />
@@ -232,7 +246,7 @@
   </xsl:template>
   <xsl:template match="object | group" mode="step" priority="1">
     <xsl:variable name="one" select="." />
-    <xsl:variable name="goes" select="count(. | $goers) = count($goers)" />
+    <xsl:variable name="goes" select="count(. | $goers) = count($goers) and count(. | $stepped) != count($stepped)" />
     <xsl:variable name="refused" select="concat('return', substring(' false', 1, 6 * not($goes)), ';')" />
     <xsl:variable name="it"><xsl:apply-templates select="." mode="one" /></xsl:variable>
     <xsl:variable name="map"><xsl:apply-templates select=".." mode="field" /></xsl:variable>
@@ -254,6 +268,10 @@
       </xsl:when>
       <xsl:otherwise><xsl:value-of select="concat('&#9;&#9;if (!', $map, '.has(next)) { ', $refused, ' }&#10;')" /></xsl:otherwise>
     </xsl:choose>
+    <!-- its rules may have it step another way instead -->
+    <xsl:variable name="turns" select="collisions//hop or collisions//trigger[not(@object or @class or @who)]/@action = actions/action[hop]/@name" />
+    <xsl:variable name="lets" select="$throughs[ancestor::map[1][count(. | $one/..) = 1]]" />
+    <xsl:if test="$turns"><xsl:value-of select="concat('&#9;&#9;const Cell from = ', $it, '.cell;&#10;')" /></xsl:if>
     <xsl:variable name="indent"><xsl:text>&#9;&#9;</xsl:text><xsl:if test="chain"><xsl:text>&#9;</xsl:text></xsl:if></xsl:variable>
     <xsl:if test="chain">
       <xsl:text>&#9;&#9;// the last that follows is out of its cell as this comes in</xsl:text><xsl:if test="$grows">, unless one more is to come</xsl:if>
@@ -282,10 +300,14 @@
     <xsl:if test="$touches != ''">
       <xsl:variable name="spawns" select="../*[count(. | $spawned-in-steps) = count($spawned-in-steps)]" />
       <xsl:if test="$spawns"><xsl:value-of select="concat($indent, 'steppingInto = next;&#10;')" /></xsl:if>
+      <xsl:if test="$lets"><xsl:value-of select="concat($indent, 'through = false;&#10;')" /></xsl:if>
       <xsl:value-of select="$touches" />
       <xsl:if test="$spawns"><xsl:value-of select="concat($indent, 'steppingInto = {};&#10;')" /></xsl:if>
     </xsl:if>
-    <xsl:value-of select="concat($indent, 'if (')" /><xsl:apply-templates select=".." mode="taken-name" /><xsl:value-of select="concat('(next)) { ', $refused, ' }&#10;')" />
+    <xsl:value-of select="concat($indent, 'if (')" />
+    <xsl:if test="$turns"><xsl:value-of select="concat($it, '.cell != from || ')" /></xsl:if>
+    <xsl:if test="$lets"><xsl:value-of select="concat(substring('(', 1, number($turns)), '!through &amp;&amp; ')" /></xsl:if>
+    <xsl:apply-templates select=".." mode="taken-name" /><xsl:value-of select="concat('(next)', substring(')', 1, number($turns and boolean($lets))), ') { ', $refused, ' }&#10;')" />
     <xsl:if test="chain">&#9;&#9;}&#10;</xsl:if>
     <xsl:choose>
       <xsl:when test="$grows">

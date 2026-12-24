@@ -92,6 +92,7 @@
   <xsl:include href="words/sheet.xsl" />
   <xsl:include href="words/shove.xsl" />
   <xsl:include href="words/spawn.xsl" />
+  <xsl:include href="words/split.xsl" />
   <xsl:include href="words/stick.xsl" />
   <xsl:include href="words/swing.xsl" />
   <xsl:include href="words/tether.xsl" />

@@ -10,7 +10,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="collision/spawn[free] | action/spawn[free] | timer/spawn[free] | condition/spawn[free] | input/spawn[free] | spawn/free[not(* | @*)] | action//spawn[free] | action//spawn[column and row] | spawn/column | spawn/row" mode="knows" />
+  <xsl:template match="collision/spawn[free] | action/spawn[free] | timer/spawn[free] | condition/spawn[free] | input/spawn[free] | spawn/free[not(* | @*)] | action//spawn[free] | action//spawn[column and row] | map//collision/spawn[column and row] | spawn/column | spawn/row" mode="knows" />
   <xsl:template match="spawn[column]/member" mode="knows"><xsl:if test="not($map-groups[@name = current()/../@object]/@number)">of a group of one kind</xsl:if></xsl:template>
   <xsl:template match="map/group/@number" mode="knows"><xsl:if test="//spawn[@object = current()/../@name][not(member)]">one of which is made of no kind</xsl:if></xsl:template>
   <xsl:template match="spawn/@object" mode="knows">

@@ -18,7 +18,7 @@
   <!-- One in another: when both say so. <collision sprite>: while it looks so, as it did
        when they touched. -->
   <xsl:template match="collision/collision" mode="knows" priority="1"><xsl:if test="@class or @object or @edge">that says of what again</xsl:if></xsl:template>
-  <xsl:template match="collision/@side" mode="knows"><xsl:if test="ancestor::map or ../@edge">in a map, or of an edge</xsl:if></xsl:template>
+  <xsl:template match="collision/@side" mode="knows"><xsl:if test="../@edge">of an edge</xsl:if></xsl:template>
   <xsl:template match="collision/@sprite" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
     <xsl:if test="$its[not(sprite[@name = current()] or member/sprite[@name = current()] or self::*[count(. | $looked-together) = count($looked-together)]/descendant::sprite[@name = current()])]">that it has not</xsl:if>
@@ -27,9 +27,6 @@
   <xsl:template match="collision[@class or @object]" mode="knows">
     <xsl:choose>
       <xsl:when test="@class and @object">an object of a class</xsl:when>
-      <!-- what steps and what moves freely never meet -->
-      <xsl:when test="ancestor::map and ($kinds | $outer-groups)[not(parent::map)][@class = current()/@class or @name = current()/@object]
-          or not(ancestor::map) and $kinds[parent::map][@class = current()/@class or @name = current()/@object]">between a map's cells and what is in none</xsl:when>
       <xsl:when test="../collision[not(@edge) and not(@class or @object)]">a rule about one thing beside one about anything</xsl:when>
       <xsl:when test="@object and not(($kinds | $kinds/member | $outer-groups)/@name = @object)">a rule about a thing of no screen</xsl:when>
       <xsl:when test="@object and ../collision/@class = @object">a rule about an object beside one about a class of its name</xsl:when>
@@ -47,6 +44,9 @@
   <xsl:variable name="turned-pixels" select="$pixels and $headings[(.. | ../ancestor::group)/collisions]" />
   <xsl:variable name="pixels-or-boxes" select="$pixels and ($round or $kinds[.//bitmap or .//sprite/animation][(. | ancestor::group)/collisions][not((. | ancestor::group)/collisions/type)])" />
 
+  <!-- what is in a map's cells, and meets what moves freely -->
+  <xsl:variable name="free" select="($kinds | $outer-groups)[not(ancestor::map)]" />
+  <xsl:variable name="mixed" select="$maps/*[self::object or self::group][collisions][collisions/collision[@class = $free/@class or @object = $free/@name] or @class = $free/collisions/collision/@class or @name = $free/collisions/collision/@object]" />
   <!-- of things that move freely; those of a map's cells step (cells.xsl) -->
   <xsl:variable name="edge-rules" select="($kinds[not(parent::map)] | $outer-groups)/collisions/collision[@edge]" />
   <xsl:variable name="touch-rules" select="($kinds[not(parent::map)] | $outer-groups)/collisions/collision[not(@edge)]" />
@@ -197,7 +197,7 @@
     <xsl:param name="among" />
     <xsl:for-each select="$among[(. | ancestor::group)/collisions or count(. | $wholes) = count($wholes)]">
       <xsl:variable name="one" select="." />
-      <xsl:if test="self::group and (. | ancestor::group)/collisions/collision[not(@edge)][not(@class or @object) or @class = $one/ancestor-or-self::group/@class or @object = $one/ancestor-or-self::group/@name or @object = $one/member/@name]">
+      <xsl:if test="self::group and not(parent::map) and (. | ancestor::group)/collisions/collision[not(@edge)][not(@class or @object) or @class = $one/ancestor-or-self::group/@class or @object = $one/ancestor-or-self::group/@name or @object = $one/member/@name]">
         <xsl:call-template name="among-themselves" />
       </xsl:if>
       <xsl:for-each select="$among[(. | ancestor::group)/collisions or count(. | $wholes) = count($wholes)][preceding::*[generate-id() = generate-id($one)]]">
@@ -207,7 +207,7 @@
         <xsl:variable name="as-one" select="$its/collisions/collision[@object = $one/member/@name]" />
         <xsl:variable name="as-other" select="$ones/collisions/collision[@object = current()/member/@name]" />
         <xsl:variable name="another" select="." />
-        <xsl:if test="$apart = '' and ($ones/collisions/collision[not(@edge)][not(@class or @object) or @class = $its/@class or @object = $its/@name] or $its/collisions/collision[not(@edge)][not(@class or @object) or @class = $ones/@class or @object = $ones/@name])">
+        <xsl:if test="$apart = '' and not(parent::map and $one/parent::map) and ($ones/collisions/collision[not(@edge)][not(@class or @object) or @class = $its/@class or @object = $its/@name] or $its/collisions/collision[not(@edge)][not(@class or @object) or @class = $ones/@class or @object = $ones/@name])">
           <!-- two groups of one group: ball and nextBall -->
           <xsl:variable name="called"><xsl:apply-templates select="." mode="one" /></xsl:variable>
           <xsl:variable name="one-called"><xsl:if test="$one/self::group[count(member) != 1]"><xsl:apply-templates select="$one" mode="one" /></xsl:if></xsl:variable>
@@ -233,7 +233,7 @@
         </xsl:if>
       </xsl:for-each>
     </xsl:for-each>
-    <xsl:for-each select="$among[(. | ancestor::group)/collisions/collision[@edge]]">
+    <xsl:for-each select="$among[not(parent::map)][(. | ancestor::group)/collisions/collision[@edge]]">
       <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
       <xsl:call-template name="in-loop">
         <xsl:with-param name="loops" select="self::group[count(member) != 1]" />
@@ -281,7 +281,7 @@
   <xsl:template match="object | member" mode="captured" />
   <xsl:template match="group" mode="captured">, <xsl:apply-templates select="." mode="one" /></xsl:template>
   <xsl:template match="group[count(member) = 1]" mode="captured" priority="1" />
-  <xsl:template match="group[columns | rows] | group[@copies]" mode="captured">, &amp;<xsl:apply-templates select="." mode="one" /></xsl:template>
+  <xsl:template match="group[columns | rows] | group[@copies] | map/group" mode="captured">, &amp;<xsl:apply-templates select="." mode="one" /></xsl:template>
 
   <!-- touches.between(ball, *paddle, [this, paddle](Side side) { ballMeets(*paddle, side); }); -->
   <xsl:template name="between">
