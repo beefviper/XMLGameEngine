@@ -73,6 +73,7 @@ function </xsl:text><xsl:value-of select="$computer-steps" /><xsl:text>(seconds)
 </xsl:text>
       <xsl:choose>
         <xsl:when test="$tricks"><xsl:call-template name="choose-for-trick" /></xsl:when>
+        <xsl:when test="$melding"><xsl:call-template name="choose-to-meld" /></xsl:when>
         <xsl:otherwise><xsl:call-template name="choose-to-shed" /></xsl:otherwise>
       </xsl:choose>
       <xsl:call-template name="best" />

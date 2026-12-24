@@ -192,7 +192,7 @@
 
   <!-- <trigger>: the action's function, given the object, or each of a group. One
        that is out of play does nothing. -->
-  <xsl:template match="input/trigger/otherwise" mode="knows"><xsl:if test="../@from and (../following-sibling::* | ../preceding-sibling::*[not(self::button)])[not(self::trigger[@from != current()/../@from][@object = current()/../@object])] or ../../@axis">beside something else</xsl:if></xsl:template>
+  <xsl:template match="input/trigger/otherwise" mode="knows"><xsl:if test="../@from and (../following-sibling::* | ../preceding-sibling::*[not(self::button)])[not(self::trigger[@from][not(@object = current()/../@object and @from = current()/../@from)])] or ../../@axis">beside something else</xsl:if></xsl:template>
   <xsl:template match="trigger" mode="may-be-out">
     <xsl:param name="object" select="//objects//*[self::object or self::member or self::group][@name = current()/@object]" />
     <xsl:value-of select="boolean($object/descendant-or-self::*[count((. | self::member/parent::group) | $dying) = count($dying) or count(. | $dying) = count($dying)])" />

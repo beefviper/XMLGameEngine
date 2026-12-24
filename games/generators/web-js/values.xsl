@@ -51,7 +51,7 @@
         </xsl:choose>
         <xsl:call-template name="field-of"><xsl:with-param name="name" select="substring-after($field, '.')" /></xsl:call-template>
       </xsl:when>
-      <xsl:when test="$owner/holds and ($field = 'held' or $field = 'cards' or $field = 'hidden' or $field = 'calling' or $field = 'called' or $field = 'selected' or ($field = 'winner' or $field = 'opener') and $owner/holds/trick or $field = 'tricks' and $tricks and $owner[@name = $owning/owns/@object] or $field = $owner/holds/counts/@variable or starts-with($field, 'top.'))">
+      <xsl:when test="$owner/holds and ($field = 'held' or $field = 'cards' or $field = 'hidden' or $field = 'calling' or $field = 'called' or $field = 'selected' or ($field = 'winner' or $field = 'opener') and $owner/holds/trick or ($field = 'deadwood' or $field = 'laidoff') and $owner/holds/score/melds or $field = 'tricks' and $tricks and $owner[@name = $owning/owns/@object] or $field = $owner/holds/counts/@variable or starts-with($field, 'top.'))">
         <xsl:variable name="it"><xsl:apply-templates select="$owner" mode="called" /></xsl:variable>
         <xsl:call-template name="held-number"><xsl:with-param name="it" select="$it" /><xsl:with-param name="name" select="$field" /></xsl:call-template>
       </xsl:when>

@@ -215,6 +215,7 @@ set(data_generators
 	"games/generators/web-js/grip.xsl"
 	"games/generators/web-js/choosing.xsl"
 	"games/generators/web-js/hands.xsl"
+	"games/generators/web-js/patterns.xsl"
 	"games/generators/web-js/tricks.xsl"
 	"games/generators/web-js/turns.xsl"
 	"games/generators/web-js/holders.xsl"

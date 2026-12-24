@@ -259,6 +259,7 @@
       </xsl:for-each>
     </xsl:for-each>
     <xsl:apply-templates select="$maps" mode="record" />
+    <xsl:call-template name="patterns" />
     <xsl:call-template name="piles" />
     <xsl:if test="not($staged)">
       <xsl:if test="$maps"><xsl:text>&#10;</xsl:text></xsl:if>

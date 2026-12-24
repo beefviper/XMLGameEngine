@@ -67,6 +67,7 @@
       <xsl:apply-templates select="." mode="accept-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
       <xsl:apply-templates select="." mode="trick-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
       <xsl:apply-templates select="." mode="selecting-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+      <xsl:apply-templates select="." mode="meld-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
       <xsl:apply-templates select="." mode="picked-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     </xsl:for-each>
   </xsl:template>
@@ -145,6 +146,15 @@
       </xsl:when>
       <xsl:when test="$name = 'held' or $name = 'cards'"><xsl:value-of select="concat($it, '.has.length')" /></xsl:when>
       <xsl:when test="$name = 'selected'"><xsl:value-of select="concat('selected(', $it, ').length')" /></xsl:when>
+      <xsl:when test="$name = 'deadwood'"><xsl:value-of select="concat($it, '.deadwood')" /></xsl:when>
+      <xsl:when test="$name = 'laidoff'">
+        <xsl:value-of select="concat('laidOff(', $it, ', ')" />
+        <xsl:for-each select="$melding">
+          <xsl:variable name="one"><xsl:apply-templates select="." mode="called" /></xsl:variable>
+          <xsl:if test="$one = $it"><xsl:apply-templates select="$melding[@name = current()/holds/score/onto/@object]" mode="called" /></xsl:if>
+        </xsl:for-each>
+        <xsl:text>)</xsl:text>
+      </xsl:when>
       <xsl:when test="$name = 'tricks'"><xsl:value-of select="concat('reckon(', $it, ')')" /></xsl:when>
       <xsl:when test="$name = 'winner' or $name = 'opener'"><xsl:call-template name="trick-number"><xsl:with-param name="name" select="$name" /></xsl:call-template></xsl:when>
       <xsl:when test="$name = 'calling'"><xsl:value-of select="concat('Number(isCalling(', $it, '))')" /></xsl:when>
@@ -229,6 +239,7 @@ function gather(pack, into) {
       <xsl:when test="$seen-packs[2]">has.splice(0, has.length, ...has.filter(card => !pack.includes(card)));</xsl:when>
       <xsl:otherwise>has.length = 0;</xsl:otherwise>
     </xsl:choose>
+    <xsl:if test="$owning and //action/send[all][@from = $seen-packs/@name]"><xsl:value-of select="concat('&#10;  for (const ', $player, ' of ', $players, ') if (', $player, '.on === ', $player, '.own) ', $player, '.at = 0;')" /></xsl:if>
     <xsl:if test="$tricks"><xsl:value-of select="concat('&#10;  ', $trick, '.laid = [];')" /></xsl:if>
     <xsl:text>
   lay(pack, into);
@@ -243,6 +254,7 @@ function lay(cards, into, look = into.shows) {
     <xsl:if test="$tricks"><xsl:text>  into.laid?.push(...cards);
 </xsl:text></xsl:if>
     <xsl:if test="$holders/holds/order"><xsl:text>  if (into.order) into.has.sort(into.order);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$melding"><xsl:text>  if (into.counts) sortMelds(into);&#10;</xsl:text></xsl:if>
     <xsl:if test="$wild"><xsl:text>  if (into.wild) into.called = 0;&#10;</xsl:text></xsl:if>
     <xsl:text>  layOut(into);
 }
@@ -319,6 +331,7 @@ function shuffle(holder) {
     <xsl:call-template name="hand-functions" />
     <xsl:call-template name="selecting-functions" />
     <xsl:call-template name="trick-functions" />
+    <xsl:call-template name="meld-functions" />
     <xsl:for-each select="$holders/holds/counts[not(@variable = ../../preceding::holds/counts/@variable)]">
       <xsl:variable name="most" select="$holders/holds/counts[@variable = current()/@variable]/atmost" />
       <xsl:variable name="number"><xsl:call-template name="camel"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:variable>

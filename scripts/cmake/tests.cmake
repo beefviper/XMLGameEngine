@@ -391,6 +391,7 @@ set(web_js_games
 	games/descriptions/embers
 	games/descriptions/fenceline
 	games/descriptions/flaklanes
+	games/descriptions/gin
 	games/descriptions/hailword
 	games/descriptions/hearts
 	games/descriptions/hedgehop

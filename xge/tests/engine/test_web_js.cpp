@@ -77,6 +77,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "coralkeep", "Coral Keep", "if (fire(makeHarpoon(leftharpoons), leftpost)) playSound('fire');" },
 		{ "fenceline", "Fenceline", "loose: () => [wisp]," },
 		{ "flaklanes", "Flak Lanes", "gun.heading = 315;" },
+		{ "gin", "Gin Rummy", "  run: { alike: ['suit'], run: 'rank', least: 3 }," },
 		{ "hailword", "Hailword", "if (!type(stones, letter)) return false;" },
 		{ "hearts", "Hearts", "opens: card => card.suit === 3 && card.rank === 2," },
 		{ "hedgehop", "Hedgehop", "if (hop(hedgehog, 0, -cell)) playSound('hop');" },
@@ -158,10 +159,10 @@ TEST_CASE("web-js lists every word it cannot write yet and writes nothing", "[ge
 {
 	const PageFolder folder("xge_test_web_js_gaps");
 	std::string message;
-	try { writePage("gin", folder.path); }
+	try { writePage("backgammon", folder.path); }
 	catch (const GenerateError& error) { message = error.what(); }
-	CHECK(message.find("web-js cannot write these parts of gin.xml yet:") != std::string::npos);
-	CHECK(message.find("<patterns> in <game>") != std::string::npos);
+	CHECK(message.find("web-js cannot write these parts of backgammon.xml yet:") != std::string::npos);
+	CHECK(message.find("<cells> in <map> (3 times)") != std::string::npos);
 	CHECK(message.find("<push>") == std::string::npos);
 	CHECK_FALSE(fs::exists(folder.path));
 }

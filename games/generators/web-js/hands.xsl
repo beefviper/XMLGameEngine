@@ -86,7 +86,7 @@
   </xsl:template>
   <xsl:variable name="wild" select="$seen-holders/holds/accepts/wild" />
   <xsl:template match="holds/carry[not(node())]" mode="knows" />
-  <xsl:template match="holds/lift" mode="knows"><xsl:if test="not(../../@name = //owns/@object)">of what is no player's</xsl:if></xsl:template>
+  <xsl:template match="holds/lift" mode="knows"><xsl:choose><xsl:when test="not(../../@name = //owns/@object)">of what is no player's</xsl:when><xsl:when test="../spread/y">of what is spread downwards</xsl:when></xsl:choose></xsl:template>
   <!-- kept in order, by one number and then another -->
   <xsl:template match="holds/order | holds/order/by" mode="knows" />
   <xsl:template match="holds/order/by/@variable" mode="knows">
@@ -391,7 +391,7 @@ function followPile(hand) {
       <xsl:text>  hand.at = Math.min(hand.at, on.has.length - 1);
 </xsl:text>
       <xsl:if test="$holders/holds/lift">  // the card pointed at lifted, so that all of it shows
-  if (on.lift &amp;&amp; isUp(on.has[hand.at])) on.has[hand.at].y -= on.lift;
+  if (on.lift &amp;&amp; isUp(on.has[hand.at])) on.has[hand.at].y = on.y - on.lift;
 </xsl:if><xsl:text>  const { x, y, width, height } = on.has[hand.at] ?? on;
   hand.x = x + (width - hand.width) / 2;
   hand.y = y + (height - hand.height) / 2;
@@ -448,6 +448,7 @@ function pick(hand) {
   const [card] = own.has.splice(at, 1);
   card.home = own;
 </xsl:text>
+    <xsl:if test="$melding"><xsl:text>  if (own.counts) sortMelds(own);&#10;</xsl:text></xsl:if>
     <xsl:if test="$mouse"><xsl:text>  if (hand.byMouse) hand.grab = { x: mouse.x - card.x, y: mouse.y - card.y };&#10;</xsl:text></xsl:if>
     <xsl:text>  held.push(card);
   layOut(own);

@@ -392,8 +392,8 @@
 
         <!-- a draw: made when the player holds eleven; with two cards left in the stock the hand is void -->
         <condition object="table" sprite="drawing">
-          <condition object="mine" variable="cards"><equal>11</equal><trigger object="players" action="drawn" /></condition>
-          <condition object="northcards" variable="cards"><equal>11</equal><trigger object="players" action="drawn" /></condition>
+          <condition object="mine" variable="cards"><equal>11</equal><trigger object="you" action="drawn" /></condition>
+          <condition object="northcards" variable="cards"><equal>11</equal><trigger object="north" action="drawn" /></condition>
           <condition object="stock" variable="cards"><atmost>2</atmost>
             <become object="northcards" sprite="face" />
             <become object="message" sprite="void" />

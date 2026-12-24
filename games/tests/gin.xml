@@ -132,6 +132,15 @@
     <expect object="northcards" variable="deadwood"><equal>37</equal></expect>
   </test>
 
+  <test name="drawagain" from="north">
+    <says>and on your next turn you draw first again</says>
+    <expect object="you" sprite="draw" />
+    <point><x><add><value>mine.x</value><value>20</value></add></x><y><add><value>mine.y</value><value>30</value></add></y></point> <tap button="space" />
+    <wait>0.02</wait>
+    <expect object="mine" variable="held"><equal>10</equal></expect>
+    <expect object="you" variable="turn"><equal>1</equal></expect>
+  </test>
+
   <!-- knocking -->
 
   <test name="knocks" from="draws">
