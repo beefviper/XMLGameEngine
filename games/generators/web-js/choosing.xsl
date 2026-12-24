@@ -16,9 +16,12 @@
       <xsl:when test="@button != $thinking[1]/think/@button">of a button of its own</xsl:when>
       <xsl:when test="not($thinkers/manner/pause and $thinkers/manner/beat) or $thinkers[manner/pause != $thinkers[1]/manner/pause or manner/beat != $thinkers[1]/manner/beat]">at a pace of its own</xsl:when>
       <xsl:when test="not(count(.. | $owning) = count($owning))">with no cards of its own</xsl:when>
-      <xsl:when test="$playing">beside a computer of the state</xsl:when>
+      <xsl:when test="$tricks and $thinkers[not(strategy/tricks &lt; 0)]">that would take tricks</xsl:when>
     </xsl:choose>
   </xsl:template>
+
+  <!-- where the computer holds a key of a state too, that is computerPlays (seats.xsl) -->
+  <xsl:variable name="computer-steps"><xsl:choose><xsl:when test="$playing">takeStep</xsl:when><xsl:otherwise>computerPlays</xsl:otherwise></xsl:choose></xsl:variable>
 
   <xsl:template name="choosing">
     <xsl:if test="$thinking">
@@ -28,7 +31,7 @@ let untilStep;
 
 // What the computer does on a turn of its own: a moment after that came the hand goes
 // to what it chose, and a moment later it presses.
-function computerPlays(seconds) {
+function </xsl:text><xsl:value-of select="$computer-steps" /><xsl:text>(seconds) {
   const </xsl:text><xsl:value-of select="concat($player, ' = onTurn();&#10;  if (current() !== ')" /><xsl:apply-templates select="$turn-takers/ancestor::state" mode="called" />
       <xsl:value-of select="concat(' || ', $players, '.indexOf(', $player, ') &lt; people) {')" /><xsl:text>
     untilStep = undefined;
@@ -51,14 +54,21 @@ function computerPlays(seconds) {
   computerPresses = false;
 }
 </xsl:text>
-      <xsl:call-template name="choose-to-shed" />
+      <xsl:choose>
+        <xsl:when test="$tricks"><xsl:call-template name="choose-for-trick" /></xsl:when>
+        <xsl:otherwise><xsl:call-template name="choose-to-shed" /></xsl:otherwise>
+      </xsl:choose>
+      <xsl:call-template name="best" />
+    </xsl:if>
+    <xsl:if test="not($thinking) and $each-found[lowest or highest]"><xsl:call-template name="best" /></xsl:if>
+  </xsl:template>
+  <xsl:template name="best">
       <xsl:text>
 // The first of some that scores highest.
 function best(list, score) {
   return list.reduce((found, each) => score(each) > score(found) ? each : found);
 }
 </xsl:text>
-    </xsl:if>
   </xsl:template>
 
   <!-- where cards go on piles, or are drawn -->

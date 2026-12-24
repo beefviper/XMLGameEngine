@@ -451,6 +451,7 @@
       <xsl:when test="self::group"><xsl:call-template name="numbers-by-row"><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:when>
     </xsl:choose>
     <xsl:apply-templates select="self::object | self::group" mode="holder-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:apply-templates select="self::object | self::member" mode="name-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="self::member" mode="turn-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="self::object | self::member" mode="hand-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="variables/variable[not($card)][not(@name = current()/row/variables/variable/@name)] | parent::group/variables/variable[not(@name = current()/variables/variable/@name)]" mode="number-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>

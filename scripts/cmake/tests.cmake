@@ -392,6 +392,7 @@ set(web_js_games
 	games/descriptions/fenceline
 	games/descriptions/flaklanes
 	games/descriptions/hailword
+	games/descriptions/hearts
 	games/descriptions/hedgehop
 	games/descriptions/hivebreaker
 	games/descriptions/homefold

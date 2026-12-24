@@ -65,6 +65,7 @@
   <xsl:include href="light.xsl" />
   <xsl:include href="live.xsl" />
   <xsl:include href="tethers.xsl" />
+  <xsl:include href="tricks.xsl" />
   <xsl:include href="text.xsl" />
   <xsl:include href="timers.xsl" />
   <xsl:include href="walking.xsl" />
@@ -98,6 +99,7 @@
   <xsl:include href="verbs/reveal.xsl" />
   <xsl:include href="verbs/reverse.xsl" />
   <xsl:include href="verbs/ride.xsl" />
+  <xsl:include href="verbs/select.xsl" />
   <xsl:include href="verbs/send.xsl" />
   <xsl:include href="verbs/set.xsl" />
   <xsl:include href="verbs/settle.xsl" />

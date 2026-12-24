@@ -182,7 +182,7 @@ Hearts' passing: each hand chooses three cards, then they all go at once.
 ```
 
 - **`<selecting>`** in a `<holds>` (after `<lift>`): its cards may be selected, while the holder shows the look `from=` names (no `from=`: always), at **`<most>`** that many, a selected card drawn **`<lift>`**ed by that much.
-- **`<select />`** on a [picker](#holders): the card it points at in its own holder is selected, or let go again; refused when the holder is not selecting or already holds its most.
+- **`<select />`** on a [picker](#holders): the card it points at in its own holder is selected, or let go again; refused when the holder is not selecting, already holds its most, or the mouse is over no holder.
 - Live **`selected`** on the holder is how many it holds selected; `<condition class="place" variable="selected" total="sum">` counts every hand's.
 - **`<send from="mine" into="westcards"><selected /></send>`** sends the selected ones, wherever they lie; a card arrives unselected.
 - A computer playing for the member selects too: one whose `<tricks>` is below 0 gives away the cards a trick counts most (the queen of spades, then the highest hearts), one above 0 its lowest, a trump last; any other its highest.

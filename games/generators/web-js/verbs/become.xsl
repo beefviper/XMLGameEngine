@@ -12,6 +12,22 @@
 
   <xsl:template match="input/become[@object] | condition/become[@object] | timer/become | timer//condition/become | then/become[@object] | collision/become | action/become | action//condition/become | become/@object | become/@sprite | become/@from | otherwise/become[@object] | otherwise/become" mode="knows" />
 
+  <!-- as="self": the look named after the one it is about -->
+  <xsl:template match="condition/become/@as[. = 'self']" mode="knows"><xsl:if test="not(count(ancestor::condition[1] | $each-found) = count($each-found)) or not(../@object = $objects/@name)">where it is of none</xsl:if></xsl:template>
+  <xsl:template match="become[@as = 'self']" mode="do" priority="4">
+    <xsl:param name="it" />
+    <xsl:variable name="who"><xsl:apply-templates select="$objects[@name = current()/@object]" mode="called" /></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="$resized or $animations or $look-timed"><xsl:value-of select="concat('become(', $who, ', ', $it, '.name);')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat($who, '.look = ', $it, '.name;')" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="object | member" mode="name-field">
+    <xsl:param name="indent" />
+    <xsl:variable name="own" select="ancestor-or-self::*[@class][1]/@class" />
+    <xsl:if test="@name and //become[@as = 'self']/ancestor::condition[1][@class = $own or @object = current()/ancestor-or-self::*/@name]"><xsl:value-of select="concat($indent, &quot;name: '&quot;, @name, &quot;',&#10;&quot;)" /></xsl:if>
+  </xsl:template>
+
   <!-- all a holder holds, turned to a look of theirs -->
   <xsl:template match="become[@object = //holds/../@name]" mode="do" priority="2">
     <xsl:param name="it" />

@@ -105,7 +105,7 @@ function </xsl:text>
     <xsl:text>(seconds) {
 </xsl:text>
     <xsl:if test="$computers"><xsl:text>  computerPlays();&#10;</xsl:text></xsl:if>
-    <xsl:if test="$thinking"><xsl:text>  computerPlays(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$thinking"><xsl:value-of select="concat('  ', $computer-steps, '(seconds);&#10;')" /></xsl:if>
     <xsl:if test="$while-down"><xsl:text>  current().whileDown?.(</xsl:text><xsl:if test="$adding or $while-down[inc or dec]">seconds</xsl:if><xsl:text>);&#10;</xsl:text></xsl:if>
     <xsl:if test="$gathered"><xsl:text>  gather();&#10;</xsl:text></xsl:if>
     <xsl:if test="$ticking"><xsl:text>  passTime(seconds);&#10;</xsl:text></xsl:if>

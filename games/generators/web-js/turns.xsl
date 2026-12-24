@@ -25,7 +25,6 @@
   </xsl:template>
   <xsl:template match="member/think | member/think/@button | member/think/@computer" mode="knows">
     <xsl:if test="not(count(../ancestor-or-self::member | $owning) = count($owning))">with no cards of its own</xsl:if>
-    <xsl:if test="$playing">beside a computer of the state</xsl:if>
   </xsl:template>
 
   <!-- the turn is a number of each: 1 of the one that has it -->
@@ -39,13 +38,39 @@
     <xsl:if test="not(count(ancestor::group[1] | $turn-takers) = count($turn-takers))">of what takes no turns</xsl:if>
     <xsl:if test="ancestor-or-self::*[ancestor::action]/following-sibling::*[not(self::drop)]">with something after it</xsl:if>
   </xsl:template>
+  <!-- <pass object="players" />, and to one of them: the third, a <trick>'s winner, or
+       with 0 nobody -->
+  <xsl:template match="pass[@object]" mode="knows">
+    <xsl:choose>
+      <xsl:when test="not(@object = $turn-takers/@name)">of what takes no turns</xsl:when>
+      <xsl:when test="not(@member) and following-sibling::*[not(self::pass or self::condition)] and ancestor::action">with something after it</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="pass/@object" mode="knows" />
+  <xsl:template match="pass/@member" mode="knows">
+    <xsl:variable name="thing" select="$objects[@name = substring-before(current(), '.')]" />
+    <xsl:if test="not(. &gt;= 0 and . &lt;= count($turn-takers/member) or . = concat($tricks/@name, '.winner') or . = concat($tricks/@name, '.opener') or $thing/variables/variable/@name = substring-after(., '.'))">as this one is</xsl:if>
+  </xsl:template>
+  <xsl:variable name="nobody" select="//pass[@member]/@member[not(. &gt; 0)]" />
+  <xsl:template match="pass[@object][not(@member)]" mode="asked" priority="2">pass(onTurn())</xsl:template>
+  <xsl:template match="pass[@member]" mode="do" priority="3">
+    <xsl:text>giveTurn(</xsl:text>
+    <xsl:choose>
+      <xsl:when test="@member = 0">undefined</xsl:when>
+      <xsl:when test="@member &gt; 0"><xsl:apply-templates select="$turn-takers/member[position() = current()/@member]" mode="called" /></xsl:when>
+      <xsl:when test="starts-with(@member, concat($tricks/@name, '.'))"><xsl:call-template name="trick-player"><xsl:with-param name="name" select="substring-after(@member, '.')" /></xsl:call-template></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat($players, '[')" /><xsl:call-template name="live"><xsl:with-param name="text" select="@member" /></xsl:call-template><xsl:text> - 1]</xsl:text></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>);</xsl:text>
+  </xsl:template>
   <xsl:template match="pass" mode="asked"><xsl:param name="it" /><xsl:value-of select="concat('pass(', $it, ')')" /></xsl:template>
 
   <xsl:variable name="first-looks" select="$turn-takers/member[not(sprite[1]/@name = $turn-takers/member[1]/sprite[1]/@name)]" />
   <xsl:template match="pass" mode="function-of">
+    <xsl:if test="//pass[not(@member)]">
     <xsl:text>
-// The turn to the next of them</xsl:text><xsl:if test="$wild">, unless a card that is laid waits for its kind to be named</xsl:if><xsl:text>.
-// Whether it went.
+// The turn to the next of them</xsl:text><xsl:if test="$wild">, unless a card that is laid waits for its kind to be named.
+//</xsl:if><xsl:if test="not($wild)">.</xsl:if><xsl:text> Whether it went.
 function pass(</xsl:text><xsl:value-of select="$player" /><xsl:text>) {
 </xsl:text>
     <xsl:if test="$wild"><xsl:text>  if (piles.some(isCalling)) return false;&#10;</xsl:text></xsl:if>
@@ -53,6 +78,7 @@ function pass(</xsl:text><xsl:value-of select="$player" /><xsl:text>) {
     <xsl:text>  return true;
 }
 </xsl:text>
+    </xsl:if>
   </xsl:template>
 
   <xsl:template name="turns">
@@ -63,14 +89,14 @@ function onTurn() {
   return </xsl:text><xsl:value-of select="$players" /><xsl:text>.find(({ turn }) => turn);
 }
 
-// The turn to one of them</xsl:text><xsl:if test="$turn-takers/turns/@sprite">: the one that had it shows that it waits</xsl:if><xsl:text>.
+// The turn to one of them</xsl:text><xsl:if test="$nobody">, or to nobody</xsl:if><xsl:if test="$turn-takers/turns/@sprite">: the one that had it shows that it waits</xsl:if><xsl:text>.
 function giveTurn(next) {
   for (const </xsl:text><xsl:value-of select="concat($player, ' of ', $players)" /><xsl:text>) {
 </xsl:text>
       <xsl:if test="$turn-takers/turns/@sprite"><xsl:value-of select="concat('    if (', $player, '.turn &amp;&amp; ', $player, ' !== next) ')" /><xsl:call-template name="show-look"><xsl:with-param name="it" select="$player" /><xsl:with-param name="look" select="$turn-takers/turns/@sprite" /></xsl:call-template><xsl:text>&#10;</xsl:text></xsl:if>
       <xsl:value-of select="concat('    ', $player, '.turn = Number(', $player, ' === next);&#10;  }&#10;')" />
       <xsl:if test="$turn-takers/turns/@sprite">
-        <xsl:value-of select="concat(&quot;  if (next.look === '&quot;, $turn-takers/turns/@sprite, &quot;') &quot;)" />
+        <xsl:value-of select="concat('  if (next', substring('?', 1, count($nobody)), &quot;.look === '&quot;, $turn-takers/turns/@sprite, &quot;') &quot;)" />
         <xsl:choose>
           <xsl:when test="$first-looks">next.look = Object.keys(next.looks)[0];</xsl:when>
           <xsl:otherwise><xsl:call-template name="show-look"><xsl:with-param name="it" select="'next'" /><xsl:with-param name="look" select="$turn-takers/member[1]/sprite[1]/@name" /></xsl:call-template></xsl:otherwise>

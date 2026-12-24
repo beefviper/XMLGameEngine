@@ -78,6 +78,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "fenceline", "Fenceline", "loose: () => [wisp]," },
 		{ "flaklanes", "Flak Lanes", "gun.heading = 315;" },
 		{ "hailword", "Hailword", "if (!type(stones, letter)) return false;" },
+		{ "hearts", "Hearts", "opens: card => card.suit === 3 && card.rank === 2," },
 		{ "hedgehop", "Hedgehop", "if (hop(hedgehog, 0, -cell)) playSound('hop');" },
 		{ "hivebreaker", "Hive Breaker", "seek(guard, nearest(guard, [wasp]), 120 * seconds);" },
 		{ "homefold", "Homefold", "for (const other of lambs) {" },

@@ -600,11 +600,11 @@ namespace xge
 
 	// <select />: the item the hand points at selected, or let go again;
 	// refused when its holder is not selecting now, or one more would be
-	// more than its <most>.
+	// more than its <most>, or with the mouse over nothing.
 	bool Holders::selectItem(Object& hand)
 	{
 		Object* holder = game.handOf(hand).holder.empty() ? nullptr : holderNamed(game.handOf(hand).holder);
-		if (!holder || !selectingNow(*holder)) { return false; }
+		if (!holder || !selectingNow(*holder) || (game.handOf(hand).mouse && !game.handOf(hand).over)) { return false; }
 		const int at = game.handOf(hand).at;
 		if (at < 0 || static_cast<std::size_t>(at) >= game.holderOf(*holder).items.size()) { return false; }
 		Object* item = itemAt(game.holderOf(*holder).items[static_cast<std::size_t>(at)]);

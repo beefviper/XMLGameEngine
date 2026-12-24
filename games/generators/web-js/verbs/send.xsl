@@ -42,18 +42,20 @@
   </xsl:template>
   <!-- <distribute from="stock" into="columns">1<more>1</more></distribute>: so many to
        each in turn, a card a round, as a game begins; several of them as one. -->
-  <xsl:template match="starts/distribute" mode="knows">
+  <xsl:template match="starts/distribute | action/distribute | condition/distribute | timer/distribute" mode="knows">
     <xsl:variable name="near" select="preceding-sibling::*[1]/self::distribute | following-sibling::*[1]/self::distribute" />
     <xsl:choose>
-      <xsl:when test="not(@from = $seen-holders/@name and @into = $seen-holders/@name)">from or into what holds nothing</xsl:when>
+      <xsl:when test="not(@from = $seen-holders/@name and @into = ($seen-holders/@name | $turn-takers[$owning]/@name))">from or into what holds nothing</xsl:when>
       <xsl:when test="$near[@from != current()/@from or normalize-space(text()) != normalize-space(current()/text())] or $near and more">beside one of another number</xsl:when>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="distribute/@from | distribute/@into | starts/distribute/more" mode="knows" />
-  <xsl:template match="starts/distribute" mode="do">
+  <xsl:template match="distribute/@from | distribute/@into | distribute/more" mode="knows" />
+  <xsl:template match="distribute" mode="do">
     <xsl:text>deal(</xsl:text><xsl:apply-templates select="$holders[@name = current()/@from]" mode="called" /><xsl:text>, </xsl:text>
     <xsl:variable name="into" select="$seen-holders[@name = (current() | current()/following-sibling::distribute)/@into]" />
     <xsl:choose>
+      <!-- each player's own -->
+      <xsl:when test="$turn-takers[@name = current()/@into]"><xsl:value-of select="concat($players, '.map(({ own }) =&gt; own)')" /></xsl:when>
       <xsl:when test="$into[2] or $into/self::object">[<xsl:call-template name="listed"><xsl:with-param name="things" select="$into" /></xsl:call-template>]</xsl:when>
       <xsl:otherwise><xsl:apply-templates select="$into" mode="called" /></xsl:otherwise>
     </xsl:choose>
@@ -92,6 +94,7 @@ function send(from, into, count = from.has.length</xsl:text><xsl:if test="//send
 </xsl:text><xsl:text>  return sent.length &gt; 0;
 }
 </xsl:text></xsl:if>
+    <xsl:call-template name="send-selected" />
     <xsl:if test="$holders/holds/picked/empty/order"><xsl:text>
 // All that one holds but the top few, onto another in any order. Whether there was
 // anything.

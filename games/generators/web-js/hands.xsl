@@ -25,12 +25,13 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="action/pick" mode="knows">
+  <xsl:template match="action/pick | action//condition/pick" mode="knows">
     <xsl:if test="not(count(ancestor::*[self::object or self::group][1] | $hand-kinds) = count($hand-kinds))">of what is no pack</xsl:if>
   </xsl:template>
-  <xsl:template match="action/pick/@class | action/pick/most" mode="knows" />
-  <xsl:template match="action/place" mode="knows"><xsl:if test="not(count(ancestor::*[self::object or self::group][1] | $hand-kinds) = count($hand-kinds))">by what picks nothing up</xsl:if></xsl:template>
-  <xsl:template match="action/place/@into" mode="knows"><xsl:if test="not(. = $seen-holders/@name)">where nothing is held</xsl:if></xsl:template>
+  <xsl:template match="pick/@class[ancestor::action] | pick/most[ancestor::action]" mode="knows" />
+  <xsl:template match="action/place | action//condition/place" mode="knows"><xsl:if test="not(count(ancestor::*[self::object or self::group][1] | $hand-kinds) = count($hand-kinds))">by what picks nothing up</xsl:if></xsl:template>
+  <xsl:template match="action/place/@into | action//condition/place/@into" mode="knows"><xsl:if test="not(. = $seen-holders/@name) or $tricks and not(. = $tricks/@name)">where nothing is held, or it is no trick</xsl:if></xsl:template>
+  <xsl:template match="place[//holds/trick][not(@into)]" mode="knows" priority="2">where there is a trick</xsl:template>
   <xsl:template match="*[actions//pick]/actions/action/drop | *[actions//pick]/actions/action/hop[not(node())]" mode="knows" priority="3">
     <xsl:if test="not(count(ancestor::*[self::object or self::group][1] | $hand-kinds) = count($hand-kinds))">of what is no pack</xsl:if>
   </xsl:template>
@@ -59,7 +60,7 @@
   <xsl:template match="place" mode="asked">
     <xsl:param name="it" />
     <xsl:value-of select="concat('place(', $it)" />
-    <xsl:if test="@into"><xsl:text>, [</xsl:text><xsl:call-template name="listed"><xsl:with-param name="things" select="$seen-holders[@name = current()/@into]" /></xsl:call-template><xsl:text>]</xsl:text></xsl:if>
+    <xsl:if test="@into and not($tricks)"><xsl:text>, [</xsl:text><xsl:call-template name="listed"><xsl:with-param name="things" select="$seen-holders[@name = current()/@into]" /></xsl:call-template><xsl:text>]</xsl:text></xsl:if>
     <xsl:text>)</xsl:text>
   </xsl:template>
   <xsl:template match="*[actions//pick]/actions//drop" mode="asked" priority="2"><xsl:param name="it" /><xsl:value-of select="concat('drop(', $it, ')')" /></xsl:template>
@@ -311,7 +312,22 @@ function isCovered({ x, y, width, height }, pile) {
 function isCalling({ has, wild, called }) {
   return Boolean(wild &amp;&amp; has.length &amp;&amp; !called &amp;&amp; wild(has.at(-1)));
 }
-</xsl:text></xsl:if><xsl:text>
+</xsl:text></xsl:if>
+      <xsl:choose>
+      <xsl:when test="$tricks"><xsl:text>
+// The card the hand holds onto the trick, if it may be laid there. Whether it was.
+function place(hand) {
+  const { held } = hand;
+  const [card] = held;
+  if (!card || !mayLay(card, hand)) return false;
+  card.by = hand;
+  lay(held.splice(0), </xsl:text><xsl:value-of select="$trick" /><xsl:text>);
+  hand.on = hand.own;
+  return true;
+}
+</xsl:text></xsl:when>
+      <xsl:otherwise>
+      <xsl:text>
 // Whether these may be laid on a pile at once: by its rules for one on another, for
 // the first there</xsl:text><xsl:if test="$holders/holds/accepts/condition/@total">, and for all of them together</xsl:if><xsl:text>.
 function takes(</xsl:text><xsl:if test="$wild">pile, cards) {
@@ -337,6 +353,8 @@ function place(hand, onto) {
   return true;
 }
 </xsl:text>
+      </xsl:otherwise>
+      </xsl:choose>
       <xsl:if test="$owning and $hand-kinds//drop"><xsl:text>
 // The card the hand holds back among its own. Whether it held one.
 function drop(hand) {

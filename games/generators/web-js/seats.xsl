@@ -16,7 +16,7 @@
   <xsl:template match="computer/think | rules//condition/think | computer//condition/think | think/@computer | think/@by" mode="knows" />
   <xsl:template match="think[@by][not(//objects/object[@name = current()/@by]/sprite)]" mode="knows" priority="2">by no object</xsl:template>
   <xsl:template match="rules//condition/hold | computer//condition/hold" mode="knows">
-    <xsl:if test="not(//seat/input[@button = current()/@button or button = current()/@button])">of a key in no seat</xsl:if>
+    <xsl:if test="not(//seat/input[@button = current()/@button or button = current()/@button] or $turn-takers and $states/inputs/input[button = current()/@button] and ancestor::computer/@seat = 1)">of a key in no seat</xsl:if>
   </xsl:template>
   <xsl:template match="hold/@button" mode="knows" />
 
@@ -75,12 +75,12 @@ const seats = {
     </xsl:if>
     <xsl:if test="$computers">
       <xsl:text>
-// The keys the computer holds, chosen again each frame. It holds none of a
-// person's.
+// The keys the computer holds, chosen again each frame.</xsl:text><xsl:if test="$seated"> It holds none of a
+// person's.</xsl:if><xsl:text>
 let holding = new Set();
 
 function hold(key) {
-  if (seats[key] &gt; people) holding.add(key);
+</xsl:text><xsl:choose><xsl:when test="$seated">  if (seats[key] &gt; people) holding.add(key);</xsl:when><xsl:otherwise>  holding.add(key);</xsl:otherwise></xsl:choose><xsl:text>
 }
 
 function computerPlays() {
