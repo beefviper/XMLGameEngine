@@ -286,4 +286,25 @@
     <expect object="white" total="count"><equal>score.white</equal></expect>
   </test>
 
+  <!-- the mouse -->
+
+  <!-- the mouse -->
+
+  <!-- the mouse -->
+
+  <!-- the mouse -->
+
+  <test name="mouse" from="twoplayers">
+    <says>the cursor follows the mouse, and a click puts a disc</says>
+    <point><x>430</x><y>290</y></point>
+    <wait>0.05</wait>
+    <expect object="cursor" variable="column"><equal>6</equal></expect> <expect object="cursor" variable="row"><equal>4</equal></expect>
+    <point><x>430</x><y>350</y></point>
+    <tap button="mouse.left" />
+    <expect object="cursor" variable="column"><equal>6</equal></expect> <expect object="cursor" variable="row"><equal>5</equal></expect>
+    <expect class="black" total="count"><equal>4</equal></expect>
+    <expect class="white" total="count"><equal>1</equal></expect>
+    <expect object="whites" sprite="moving" />
+  </test>
+
 </tests>

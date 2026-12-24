@@ -6,8 +6,7 @@
 <!--
   What Hailword should do.
 
-  The words are drawn by chance, so a test cannot type one: what a letter does
-  is not tested here.
+  The words are drawn by chance, so a test gives a stone the one it types.
 -->
 <tests game="hailword" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
 
@@ -52,6 +51,55 @@
     <expect state="over"><within>0.1</within></expect>
     <tap button="space" />
     <expect state="title" />
+  </test>
+
+  <!-- typing: a word given to a stone, and its letters typed -->
+
+  <test name="letter" from="stone">
+    <says>a letter typed right is knocked off the front, the rest staying where it was</says>
+    <set variable="stone.1.word">BASIL</set>
+    <wait>0.05</wait>
+    <expect object="stone.1"><reads>BASIL</reads></expect>
+    <remember name="before" object="stone.1" />
+    <tap button="b" />
+    <expect object="stone.1"><reads>ASIL</reads></expect>
+    <expect object="status" variable="score"><equal>10</equal></expect>
+    <expect object="stone.1" variable="x"><atleast>before.x</atleast></expect>
+  </test>
+
+  <test name="wrongletter" from="letter">
+    <says>a wrong letter takes nothing</says>
+    <tap button="q" />
+    <expect object="stone.1"><reads>ASIL</reads></expect>
+    <expect object="status" variable="score"><equal>10</equal></expect>
+  </test>
+
+  <test name="begun" from="stone">
+    <says>a word begun takes the keys until it is gone, and then melts</says>
+    <set variable="stone.1.word">MINT</set>
+    <expect class="stone" total="count"><equal>2</equal><within>4</within></expect>
+    <set variable="stone.2.word">SAGE</set>
+    <wait>0.05</wait>
+    <tap button="m" /> <tap button="s" />
+    <expect object="stone.2"><reads>SAGE</reads></expect>
+    <tap button="i" /> <tap button="n" /> <tap button="t" />
+    <wait>0.1</wait>
+    <expect object="status" variable="score"><equal>90</equal></expect>
+    <expect object="status" variable="melted"><equal>1</equal></expect>
+    <expect class="stone" total="count"><equal>1</equal></expect>
+    <expect object="stone.2"><reads>SAGE</reads></expect>
+  </test>
+
+  <test name="lowest" from="stone">
+    <says>a fresh letter goes to the lowest stone starting with it</says>
+    <set variable="stone.1.word">LEEK</set>
+    <expect class="stone" total="count"><equal>2</equal><within>4</within></expect>
+    <set variable="stone.2.word">LILY</set>
+    <wait>0.05</wait>
+    <expect object="stone.1" variable="y"><above>stone.2.y</above></expect>
+    <tap button="l" />
+    <expect object="stone.1"><reads>EEK</reads></expect>
+    <expect object="stone.2"><reads>LILY</reads></expect>
   </test>
 
 </tests>

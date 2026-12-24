@@ -123,4 +123,26 @@
     <expect object="status" variable="mown"><equal>108</equal></expect>
   </test>
 
+  <!-- the picture -->
+
+  <!-- the picture -->
+
+  <!-- the picture -->
+
+  <test name="bodies" from="playing">
+    <says>each snake's body goes after its own head, a cell behind the one before</says>
+    <repeat>
+      <for>20</for>
+      <expect object="bodies.5" distance="heads.1"><equal>16</equal></expect> <expect object="bodies.4" distance="bodies.5"><equal>16</equal></expect> <expect object="bodies.3" distance="bodies.4"><equal>16</equal></expect> <expect object="bodies.2" distance="bodies.3"><equal>16</equal></expect> <expect object="bodies.1" distance="bodies.2"><equal>16</equal></expect>
+      <expect object="bodies.6" distance="heads.2"><equal>16</equal></expect> <expect object="bodies.7" distance="bodies.6"><equal>16</equal></expect> <expect object="bodies.8" distance="bodies.7"><equal>16</equal></expect> <expect object="bodies.9" distance="bodies.8"><equal>16</equal></expect>
+    </repeat>
+  </test>
+
+  <!-- the picture -->
+
+  <test name="ontop" from="line">
+    <says>the mower is drawn over the mown grass it stands on, also what was mown since</says>
+    <expect object="mower"><infront class="mown" /></expect>
+  </test>
+
 </tests>

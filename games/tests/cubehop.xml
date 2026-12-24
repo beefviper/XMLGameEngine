@@ -1,0 +1,176 @@
+<!-- cubehop.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Cube Hop should do.
+
+  A hop goes 16 across and 24 down or up, in 0.3 seconds. The blocks of the upper
+  rows are numbered in reading order: 1 the top, 2 and 3 the row below.
+-->
+<tests game="cubehop" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game, Pip on the top block</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="pip" variable="x"><equal>120</equal></expect> <expect object="pip" variable="y"><equal>38</equal></expect>
+    <expect object="player" variable="lives"><equal>3</equal></expect>
+    <expect object="player" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <!-- Pip, with the pebble and the hornet out of play -->
+
+  <test name="hops" from="playing">
+    <says>a hop arcs up off its way, and lands on the next block down</says>
+    <die object="pebble" />
+    <die object="hornet" />
+    <tap button="d" />
+    <expect object="pip" variable="altitude"><atleast>9.4</atleast><within>0.2</within></expect> <expect object="pip" variable="altitude"><atmost>10.6</atmost><within>0.2</within></expect>
+    <expect object="upper.3" sprite="bare" />
+    <expect object="pip" variable="altitude"><equal>0</equal><within>0.2</within></expect>
+    <expect object="pip" variable="x"><equal>136</equal></expect> <expect object="pip" variable="y"><equal>62</equal></expect>
+    <expect object="pip" sprite="front" />
+  </test>
+
+  <test name="moss" from="hops">
+    <says>which grows moss, for 25, and no other</says>
+    <expect object="upper.3" sprite="mossy"><within>0.05</within></expect>
+    <expect object="upper.2" sprite="bare" />
+    <expect object="upper.1" sprite="bare" />
+    <expect object="player" variable="score"><equal>25</equal></expect>
+    <expect object="player" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="mossed" from="moss">
+    <says>a mossy block scores nothing more</says>
+    <tap button="a" /> <wait>0.35</wait>
+    <expect object="pip" variable="x"><equal>120</equal></expect> <expect object="pip" variable="y"><equal>38</equal></expect>
+    <expect object="upper.1" sprite="mossy" />
+    <expect object="player" variable="score"><equal>50</equal></expect>
+    <tap button="d" /> <wait>0.35</wait>
+    <expect object="player" variable="score"><equal>50</equal></expect>
+    <expect object="upper.2" sprite="bare" />
+  </test>
+
+  <test name="diagonal" from="moss">
+    <says>down the other way, only the block landed on is touched</says>
+    <tap button="s" /> <wait>0.35</wait>
+    <expect object="upper.5" sprite="mossy" />
+    <expect object="upper.2" sprite="bare" />
+    <expect object="upper.1" sprite="bare" />
+    <expect object="player" variable="score"><equal>50</equal></expect>
+  </test>
+
+  <test name="turned" from="playing">
+    <says>Pip is drawn the way each hop goes</says>
+    <die object="pebble" />
+    <die object="hornet" />
+    <expect object="pip"><mirrored>false</mirrored></expect>
+    <tap button="s" /> <wait>0.35</wait>
+    <expect object="pip"><mirrored /></expect>
+    <expect object="pip" sprite="front" />
+    <tap button="w" /> <wait>0.35</wait>
+    <expect object="pip"><mirrored>false</mirrored></expect>
+    <expect object="pip" sprite="back" />
+    <tap button="d" /> <wait>0.35</wait>
+    <tap button="a" /> <wait>0.35</wait>
+    <expect object="pip"><mirrored /></expect>
+    <expect object="pip" sprite="back" />
+  </test>
+
+  <test name="fell" from="playing">
+    <says>a hop off the stack is a fall</says>
+    <tap button="a" />
+    <expect state="fell"><within>0.4</within></expect>
+    <expect object="pip"><hidden /></expect>
+    <expect object="player" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="back" from="fell">
+    <says>which costs a life, and Pip is back on the top</says>
+    <expect state="playing"><within>1.4</within></expect>
+    <expect object="player" variable="lives"><equal>2</equal></expect>
+    <expect object="pip" variable="x"><equal>120</equal></expect> <expect object="pip" variable="y"><equal>38</equal></expect>
+  </test>
+
+  <!-- the hornet -->
+
+  <test name="hatches" from="playing">
+    <says>the egg hatches on the bottom row</says>
+    <die object="pebble" />
+    <expect object="hornet" sprite="egg" />
+    <set variable="hornet.x">40</set> <set variable="hornet.y">150</set>
+    <expect object="hornet" sprite="hornet"><within>2.5</within></expect>
+    <expect object="hornet" variable="y"><equal>174</equal></expect>
+    <expect object="hornet" variable="hatched"><equal>1</equal></expect>
+  </test>
+
+  <test name="hunts" from="hatches">
+    <says>and hunts Pip a hop at a time, a row nearer each, turned the way it goes</says>
+    <remember name="there" object="hornet" />
+    <expect object="hornet" variable="y"><equal>150</equal><within>1.5</within></expect>
+    <expect object="hornet" variable="x"><above>there.x</above></expect>
+    <expect object="hornet"><mirrored /></expect>
+    <expect object="hornet" variable="y"><equal>126</equal><within>1.5</within></expect>
+    <expect object="player" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="caught" from="hunts">
+    <says>until it lands on Pip: a yelp, a life, and an egg again</says>
+    <expect state="caught"><within>8</within></expect>
+    <expect sound="yelp" />
+    <expect object="player" variable="lives"><equal>3</equal></expect>
+    <expect state="playing"><within>1.7</within></expect>
+    <expect object="player" variable="lives"><equal>2</equal></expect>
+    <expect object="hornet" sprite="egg" />
+  </test>
+
+  <!-- the balloons -->
+
+  <test name="balloon" from="playing">
+    <says>one lifts Pip back to the top, once, and blows the chasing hornet away for 500</says>
+    <die object="pebble" />
+    <set variable="hornet.hatched">1</set>
+    <set variable="pip.x">40</set> <set variable="pip.y">158</set>
+    <wait>0.02</wait>
+    <remember name="was">player.score</remember>
+    <tap button="a" /> <wait>0.35</wait>
+    <expect object="pip" variable="x"><equal>120</equal></expect> <expect object="pip" variable="y"><equal>38</equal></expect>
+    <expect object="player" variable="lives"><equal>3</equal></expect>
+    <expect object="balloons.1" sprite="used" />
+    <expect object="balloons.2" sprite="ready" />
+    <!-- and 25 for the block Pip is set down on -->
+    <expect object="player" variable="score"><equal><add><value>was</value><value>525</value></add></equal></expect>
+    <expect object="hornet" variable="hatched"><equal>0</equal></expect>
+  </test>
+
+  <test name="used" from="balloon">
+    <says>used, it is a drop like any other</says>
+    <die object="hornet" />
+    <set variable="pip.x">40</set> <set variable="pip.y">158</set>
+    <wait>0.02</wait>
+    <tap button="a" />
+    <expect state="fell"><within>0.4</within></expect>
+  </test>
+
+  <!-- the end -->
+
+  <test name="won" from="playing">
+    <says>every block mossy wins</says>
+    <set variable="player.blocks">28</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message" sprite="won" />
+  </test>
+
+  <test name="lost" from="playing">
+    <says>the last life is the end</says>
+    <set variable="player.lives">1</set>
+    <tap button="a" />
+    <expect state="over"><within>2</within></expect>
+    <expect object="over.message" sprite="lost" />
+  </test>
+
+</tests>

@@ -1,0 +1,432 @@
+<!-- crumbs.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Crumbs should do.
+
+  The maze is tiles of 16, the first row 48 down; column 6 of row 23 has its middle
+  at 104, 424. The mouse starts between columns 13 and 14 of that row, at 224.
+  Most tests go straight to the maze, past the GET READY.
+-->
+<tests game="crumbs" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="ready">
+    <says>1 starts a game with GET READY over the maze, and then the mouse is off to the left</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="ready" />
+    <expect object="mouse"><shown /></expect>
+    <expect state="playing"><within>4.5</within></expect>
+    <wait>0.1</wait>
+    <expect object="mouse" variable="velocity.x"><below>0</below></expect>
+  </test>
+
+  <test name="playing">
+    <says>the maze: 284 to eat, the mouse on its tile, Ginger out and the others in the basket</says>
+    <push state="playing" />
+    <expect state="playing" />
+    <expect class="food" total="count"><equal>284</equal></expect>
+    <expect object="mouse" variable="x"><atleast><subtract><value><subtract><value>224</value><value><divide><value>mouse.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="mouse" variable="x"><atmost><add><value><subtract><value>224</value><value><divide><value>mouse.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect> <expect object="mouse" variable="y"><atleast><subtract><value><subtract><value>424</value><value><divide><value>mouse.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="mouse" variable="y"><atmost><add><value><subtract><value>424</value><value><divide><value>mouse.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="cheese.1" variable="x"><atleast><subtract><value><subtract><value>24</value><value><divide><value>cheese.1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="cheese.1" variable="x"><atmost><add><value><subtract><value>24</value><value><divide><value>cheese.1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect> <expect object="cheese.1" variable="y"><atleast><subtract><value><subtract><value>104</value><value><divide><value>cheese.1.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="cheese.1" variable="y"><atmost><add><value><subtract><value>104</value><value><divide><value>cheese.1.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="ginger.1" variable="x"><atleast><subtract><value><subtract><value>232</value><value><divide><value>ginger.1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="ginger.1" variable="x"><atmost><add><value><subtract><value>232</value><value><divide><value>ginger.1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect> <expect object="ginger.1" variable="y"><atleast><subtract><value><subtract><value>232</value><value><divide><value>ginger.1.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="ginger.1" variable="y"><atmost><add><value><subtract><value>232</value><value><divide><value>ginger.1.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="smoke.1" variable="x"><atleast><subtract><value><subtract><value>232</value><value><divide><value>smoke.1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="smoke.1" variable="x"><atmost><add><value><subtract><value>232</value><value><divide><value>smoke.1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect> <expect object="smoke.1" variable="y"><atleast><subtract><value><subtract><value>280</value><value><divide><value>smoke.1.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="smoke.1" variable="y"><atmost><add><value><subtract><value>280</value><value><divide><value>smoke.1.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="patch.1" variable="x"><atleast><subtract><value><subtract><value>200</value><value><divide><value>patch.1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="patch.1" variable="x"><atmost><add><value><subtract><value>200</value><value><divide><value>patch.1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect> <expect object="patch.1" variable="y"><atleast><subtract><value><subtract><value>280</value><value><divide><value>patch.1.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="patch.1" variable="y"><atmost><add><value><subtract><value>280</value><value><divide><value>patch.1.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="socks.1" variable="x"><atleast><subtract><value><subtract><value>264</value><value><divide><value>socks.1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="socks.1" variable="x"><atmost><add><value><subtract><value>264</value><value><divide><value>socks.1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect> <expect object="socks.1" variable="y"><atleast><subtract><value><subtract><value>280</value><value><divide><value>socks.1.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="socks.1" variable="y"><atmost><add><value><subtract><value>280</value><value><divide><value>socks.1.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="ginger.1" sprite="normal" />
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="alone" from="playing">
+    <says>with the cats out of play</says>
+    <die object="ginger.1" /> <die object="smoke.1" /> <die object="patch.1" /> <die object="socks.1" />
+  </test>
+
+  <!-- the mouse -->
+
+  <test name="waits" from="alone">
+    <says>it waits for a key, then goes that way at its speed</says>
+    <wait>0.1</wait>
+    <expect object="mouse" variable="x"><atleast><subtract><value><subtract><value>224</value><value><divide><value>mouse.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="mouse" variable="x"><atmost><add><value><subtract><value>224</value><value><divide><value>mouse.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect> <expect object="mouse" variable="y"><atleast><subtract><value><subtract><value>424</value><value><divide><value>mouse.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="mouse" variable="y"><atmost><add><value><subtract><value>424</value><value><divide><value>mouse.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <press button="a" />
+    <wait>0.1667</wait>
+    <expect object="mouse" variable="x"><atleast><subtract><value><subtract><value>204</value><value><divide><value>mouse.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="mouse" variable="x"><atmost><add><value><subtract><value>204</value><value><divide><value>mouse.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect> <expect object="mouse" variable="y"><atleast><subtract><value><subtract><value>424</value><value><divide><value>mouse.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="mouse" variable="y"><atmost><add><value><subtract><value>424</value><value><divide><value>mouse.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="mouse" variable="heading"><equal>270</equal></expect>
+    <release button="a" />
+  </test>
+
+  <test name="stops" from="waits">
+    <says>and stops at the wall, having eaten the seven crumbs on the way</says>
+    <expect object="mouse" variable="x"><atleast><subtract><value><subtract><value>104</value><value><divide><value>mouse.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast><within>1.2</within></expect> <expect object="mouse" variable="x"><atmost><add><value><subtract><value>104</value><value><divide><value>mouse.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost><within>1.2</within></expect> <expect object="mouse" variable="y"><atleast><subtract><value><subtract><value>424</value><value><divide><value>mouse.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast><within>1.2</within></expect> <expect object="mouse" variable="y"><atmost><add><value><subtract><value>424</value><value><divide><value>mouse.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost><within>1.2</within></expect>
+    <wait>0.1</wait>
+    <expect object="mouse" variable="velocity.x"><equal>0</equal></expect>
+    <expect object="status" variable="score"><equal>70</equal></expect>
+    <expect class="food" total="count"><equal>277</equal></expect>
+  </test>
+
+  <test name="turns" from="stops">
+    <says>up a gap, and straight back at once</says>
+    <tap button="w" />
+    <wait>0.4</wait>
+    <expect object="mouse" variable="x"><atleast><subtract><value><subtract><value>104</value><value><divide><value>mouse.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="mouse" variable="x"><atmost><add><value><subtract><value>104</value><value><divide><value>mouse.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="mouse" variable="heading"><equal>0</equal></expect>
+    <expect object="mouse" variable="y"><below><subtract><value>410</value><value><divide><value>mouse.height</value><value>2</value></divide></value></subtract></below></expect>
+    <remember name="up">mouse.y</remember>
+    <press button="s" />
+    <wait>0.05</wait>
+    <expect object="mouse" variable="y"><above>up</above></expect>
+    <release button="s" />
+  </test>
+
+  <test name="wished" from="alone">
+    <says>a press for a way not open waits for the first gap</says>
+    <tap button="d" />
+    <wait>0.02</wait>
+    <tap button="s" />
+    <wait>0.35</wait>
+    <expect object="mouse" variable="y"><atleast><subtract><value><subtract><value>424</value><value><divide><value>mouse.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="mouse" variable="y"><atmost><add><value><subtract><value>424</value><value><divide><value>mouse.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="mouse" variable="heading"><equal>90</equal></expect>
+    <expect object="mouse" variable="heading"><equal>180</equal><within>0.4</within></expect>
+    <expect object="mouse" variable="x"><atleast><subtract><value><subtract><value>296</value><value><divide><value>mouse.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="mouse" variable="x"><atmost><add><value><subtract><value>296</value><value><divide><value>mouse.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="mouse" variable="x"><below>300</below></expect>
+  </test>
+
+  <test name="tunnel" from="alone">
+    <says>the tunnel runs off the map and round</says>
+    <set variable="mouse.x"><subtract><value>104</value><value><divide><value>mouse.width</value><value>2</value></divide></value></subtract></set> <set variable="mouse.y"><subtract><value>280</value><value><divide><value>mouse.height</value><value>2</value></divide></value></subtract></set>
+    <tap button="a" />
+    <expect object="mouse" variable="x"><above>330</above><within>1.5</within></expect>
+    <expect object="mouse" variable="y"><atleast><subtract><value><subtract><value>280</value><value><divide><value>mouse.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="mouse" variable="y"><atmost><add><value><subtract><value>280</value><value><divide><value>mouse.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <wait>0.3</wait>
+    <expect object="mouse" variable="heading"><equal>270</equal></expect>
+    <expect object="mouse" variable="x"><above>250</above></expect>
+  </test>
+
+  <!-- the cats -->
+
+  <test name="scatter" from="playing">
+    <says>Ginger is off to the top right corner, keeping to the ways</says>
+    <die object="smoke.1" /> <die object="patch.1" /> <die object="socks.1" />
+    <repeat>
+      <for>6.5</for>
+      <expect object="ginger.1" distance="walls"><atleast>15</atleast></expect>
+    </repeat>
+    <expect object="ginger.1" variable="x"><above>310</above></expect>
+    <expect object="ginger.1" variable="y"><below>160</below></expect>
+  </test>
+
+  <test name="chase" from="scatter">
+    <says>then hunts the mouse, and catches it</says>
+    <expect object="mode" sprite="chase"><within>0.8</within></expect>
+    <repeat>
+      <until state="dying"><within>20</within></until>
+      <expect object="ginger.1" distance="walls"><atleast>15</atleast></expect>
+    </repeat>
+    <expect object="mouse"><hidden /></expect>
+  </test>
+
+  <test name="lifegone" from="chase">
+    <says>a life is gone, and everyone is back where they started, to GET READY</says>
+    <expect state="caught"><within>2</within></expect>
+    <expect object="status" variable="lives"><equal>2</equal></expect>
+    <expect object="ginger.1" variable="x"><atleast><subtract><value><subtract><value>232</value><value><divide><value>ginger.1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="ginger.1" variable="x"><atmost><add><value><subtract><value>232</value><value><divide><value>ginger.1.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect> <expect object="ginger.1" variable="y"><atleast><subtract><value><subtract><value>232</value><value><divide><value>ginger.1.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="ginger.1" variable="y"><atmost><add><value><subtract><value>232</value><value><divide><value>ginger.1.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="mouse" variable="x"><atleast><subtract><value><subtract><value>224</value><value><divide><value>mouse.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="mouse" variable="x"><atmost><add><value><subtract><value>224</value><value><divide><value>mouse.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect> <expect object="mouse" variable="y"><atleast><subtract><value><subtract><value>424</value><value><divide><value>mouse.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="mouse" variable="y"><atmost><add><value><subtract><value>424</value><value><divide><value>mouse.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect state="playing"><within>2.2</within></expect>
+  </test>
+
+  <test name="comesout" from="playing">
+    <says>Smoke comes out of the basket after a second, Patch not yet</says>
+    <die object="ginger.1" /> <die object="socks.1" />
+    <wait>0.8</wait>
+    <expect object="smoke.1" variable="y"><atleast><subtract><value>262</value><value><divide><value>smoke.1.height</value><value>2</value></divide></value></subtract></atleast></expect>
+    <expect object="smoke.1" variable="y"><atleast><subtract><value><subtract><value>232</value><value><divide><value>smoke.1.height</value><value>2</value></divide></value></subtract></value><value>1.2</value></subtract></atleast><within>2</within></expect> <expect object="smoke.1" variable="y"><atmost><add><value><subtract><value>232</value><value><divide><value>smoke.1.height</value><value>2</value></divide></value></subtract></value><value>1.2</value></add></atmost><within>2</within></expect>
+    <expect object="patch.1" variable="y"><atleast><subtract><value>262</value><value><divide><value>patch.1.height</value><value>2</value></divide></value></subtract></atleast></expect>
+  </test>
+
+  <test name="counted" from="playing">
+    <says>Patch after thirty crumbs, and Socks after sixty more</says>
+    <die object="ginger.1" /> <die object="smoke.1" />
+    <set variable="mouse.y">2000</set>
+    <set variable="status.eaten">29</set>
+    <wait>0.05</wait>
+    <expect object="status" variable="released"><equal>1</equal></expect>
+    <set variable="status.eaten">30</set>
+    <expect object="status" variable="released"><equal>2</equal><within>0.1</within></expect>
+    <expect object="patch.1" variable="y"><atleast><subtract><value><subtract><value>232</value><value><divide><value>patch.1.height</value><value>2</value></divide></value></subtract></value><value>1.2</value></subtract></atleast><within>3</within></expect> <expect object="patch.1" variable="y"><atmost><add><value><subtract><value>232</value><value><divide><value>patch.1.height</value><value>2</value></divide></value></subtract></value><value>1.2</value></add></atmost><within>3</within></expect>
+    <expect object="socks.1" variable="y"><atleast><subtract><value>262</value><value><divide><value>socks.1.height</value><value>2</value></divide></value></subtract></atleast></expect>
+    <set variable="status.eaten">89</set>
+    <wait>0.05</wait>
+    <expect object="status" variable="released"><equal>2</equal></expect>
+    <set variable="status.eaten">90</set>
+    <expect object="status" variable="released"><equal>3</equal><within>0.1</within></expect>
+    <expect object="socks.1" variable="y"><atleast><subtract><value><subtract><value>232</value><value><divide><value>socks.1.height</value><value>2</value></divide></value></subtract></value><value>1.2</value></subtract></atleast><within>3</within></expect> <expect object="socks.1" variable="y"><atmost><add><value><subtract><value>232</value><value><divide><value>socks.1.height</value><value>2</value></divide></value></subtract></value><value>1.2</value></add></atmost><within>3</within></expect>
+  </test>
+
+  <test name="idle" from="playing">
+    <says>four seconds with nothing eaten count as thirty</says>
+    <die object="ginger.1" /> <die object="smoke.1" /> <die object="socks.1" />
+    <set variable="mouse.y">2000</set>
+    <wait>3.8</wait>
+    <expect object="status" variable="eaten"><equal>0</equal></expect>
+    <expect object="status" variable="eaten"><equal>30</equal><within>0.3</within></expect>
+    <expect object="status" variable="released"><equal>2</equal><within>0.1</within></expect>
+  </test>
+
+  <test name="modes" from="playing">
+    <says>they scatter and chase in waves, turning round at each change</says>
+    <die object="smoke.1" /> <die object="patch.1" /> <die object="socks.1" />
+    <set variable="mouse.y">2000</set>
+    <expect object="mode" sprite="scatter" />
+    <wait>6.95</wait>
+    <remember name="before" object="ginger.1" />
+    <expect object="mode" sprite="chase"><within>0.2</within></expect>
+    <!-- a cat going one way is not going that way any more -->
+    <expect object="mode" sprite="scatter"><within>20.1</within></expect>
+    <expect object="mode" sprite="chase"><within>7.1</within></expect>
+    <expect object="mode" sprite="scatter"><within>20.1</within></expect>
+    <expect object="mode" sprite="chase"><within>5.1</within></expect>
+    <expect object="mode" sprite="scatter"><within>20.1</within></expect>
+    <wait>4.8</wait>
+    <expect object="mode" sprite="scatter" />
+    <expect object="mode" sprite="chase"><within>0.3</within></expect>
+    <!-- and then chase for good -->
+    <expect object="mode" sprite="chase"><for>40</for></expect>
+  </test>
+
+  <test name="slow" from="playing">
+    <says>one goes at half speed in the tunnel</says>
+    <die object="smoke.1" /> <die object="patch.1" /> <die object="socks.1" />
+    <set variable="mouse.y">2000</set>
+    <wait>0.02</wait>
+    <expect object="ginger.1" variable="speed"><atleast><subtract><value>status.pace</value><value>0.1</value></subtract></atleast></expect> <expect object="ginger.1" variable="speed"><atmost><add><value>status.pace</value><value>0.1</value></add></atmost></expect>
+    <set variable="ginger.1.x"><subtract><value>56</value><value><divide><value>ginger.1.width</value><value>2</value></divide></value></subtract></set> <set variable="ginger.1.y"><subtract><value>280</value><value><divide><value>ginger.1.height</value><value>2</value></divide></value></subtract></set>
+    <expect object="ginger.1" variable="speed"><atleast>56.15</atleast><within>0.2</within></expect> <expect object="ginger.1" variable="speed"><atmost>56.35</atmost><within>0.2</within></expect>
+  </test>
+
+  <!-- the cheese -->
+
+  <test name="scares" from="playing">
+    <says>it scares the cats, who wander at their slow speed</says>
+    <die object="smoke.1" /> <die object="patch.1" /> <die object="socks.1" />
+    <wait>0.1</wait>
+    <set variable="cheese.3.x"><add><value>mouse.x</value><value><subtract><value><divide><value>mouse.width</value><value>2</value></divide></value><value><divide><value>cheese.3.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="cheese.3.y"><add><value>mouse.y</value><value><subtract><value><divide><value>mouse.height</value><value>2</value></divide></value><value><divide><value>cheese.3.height</value><value>2</value></divide></value></subtract></value></add></set>
+    <expect object="ginger.1" sprite="scared"><within>0.1</within></expect>
+    <expect object="cheese.3"><hidden /></expect>
+    <expect object="ginger.1" variable="speed"><atleast>59.9</atleast><within>0.1</within></expect> <expect object="ginger.1" variable="speed"><atmost>60.1</atmost><within>0.1</within></expect>
+    <expect object="status" variable="worth"><equal>200</equal></expect>
+  </test>
+
+  <test name="again" from="scares">
+    <says>a second wedge starts the fright over, and leaves eyes as they are</says>
+    <wait>5</wait>
+    <expect object="ginger.1" sprite="scared" />
+    <reveal object="patch.1" />
+    <become object="patch.1" sprite="eyes" />
+    <set variable="cheese.4.x"><add><value>mouse.x</value><value><subtract><value><divide><value>mouse.width</value><value>2</value></divide></value><value><divide><value>cheese.4.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="cheese.4.y"><add><value>mouse.y</value><value><subtract><value><divide><value>mouse.height</value><value>2</value></divide></value><value><divide><value>cheese.4.height</value><value>2</value></divide></value></subtract></value></add></set>
+    <wait>0.05</wait>
+    <expect object="patch.1" sprite="eyes" />
+    <die object="patch.1" />
+    <expect object="ginger.1" sprite="scared"><for>5.5</for></expect>
+    <expect object="ginger.1" sprite="normal"><within>1</within></expect>
+  </test>
+
+  <test name="chasedoff" from="scares">
+    <says>a scared one touched is chased off, for 200, as eyes</says>
+    <remember name="was">status.score</remember>
+    <set variable="ginger.1.x"><add><value>mouse.x</value><value><subtract><value><divide><value>mouse.width</value><value>2</value></divide></value><value><divide><value>ginger.1.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="ginger.1.y"><add><value>mouse.y</value><value><subtract><value><divide><value>mouse.height</value><value>2</value></divide></value><value><divide><value>ginger.1.height</value><value>2</value></divide></value></subtract></value></add></set>
+    <expect object="ginger.1" sprite="eyes"><within>0.1</within></expect>
+    <expect object="status" variable="score"><equal><add><value>was</value><value>200</value></add></equal></expect>
+    <expect object="status" variable="worth"><equal>400</equal></expect>
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="home" from="chasedoff">
+    <says>the eyes make for the basket, where it is a cat again, and comes back out</says>
+    <expect object="ginger.1" sprite="normal"><within>15</within></expect>
+    <expect object="ginger.1" variable="y"><above>240</above></expect>
+    <expect object="ginger.1" variable="y"><atleast><subtract><value><subtract><value>232</value><value><divide><value>ginger.1.height</value><value>2</value></divide></value></subtract></value><value>1.2</value></subtract></atleast><within>2</within></expect> <expect object="ginger.1" variable="y"><atmost><add><value><subtract><value>232</value><value><divide><value>ginger.1.height</value><value>2</value></divide></value></subtract></value><value>1.2</value></add></atmost><within>2</within></expect>
+  </test>
+
+  <test name="twice" from="playing">
+    <says>each more on one wedge is worth twice the one before, and the next wedge starts again</says>
+    <die object="ginger.1" />
+    <set variable="cheese.1.x"><add><value>mouse.x</value><value><subtract><value><divide><value>mouse.width</value><value>2</value></divide></value><value><divide><value>cheese.1.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="cheese.1.y"><add><value>mouse.y</value><value><subtract><value><divide><value>mouse.height</value><value>2</value></divide></value><value><divide><value>cheese.1.height</value><value>2</value></divide></value></subtract></value></add></set>
+    <expect object="smoke.1" sprite="scared"><within>0.1</within></expect>
+    <remember name="was">status.score</remember>
+    <set variable="smoke.1.x"><add><value>mouse.x</value><value><subtract><value><divide><value>mouse.width</value><value>2</value></divide></value><value><divide><value>smoke.1.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="smoke.1.y"><add><value>mouse.y</value><value><subtract><value><divide><value>mouse.height</value><value>2</value></divide></value><value><divide><value>smoke.1.height</value><value>2</value></divide></value></subtract></value></add></set> <expect object="smoke.1" sprite="eyes"><within>0.1</within></expect>
+    <set variable="patch.1.x"><add><value>mouse.x</value><value><subtract><value><divide><value>mouse.width</value><value>2</value></divide></value><value><divide><value>patch.1.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="patch.1.y"><add><value>mouse.y</value><value><subtract><value><divide><value>mouse.height</value><value>2</value></divide></value><value><divide><value>patch.1.height</value><value>2</value></divide></value></subtract></value></add></set> <expect object="patch.1" sprite="eyes"><within>0.1</within></expect>
+    <set variable="socks.1.x"><add><value>mouse.x</value><value><subtract><value><divide><value>mouse.width</value><value>2</value></divide></value><value><divide><value>socks.1.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="socks.1.y"><add><value>mouse.y</value><value><subtract><value><divide><value>mouse.height</value><value>2</value></divide></value><value><divide><value>socks.1.height</value><value>2</value></divide></value></subtract></value></add></set> <expect object="socks.1" sprite="eyes"><within>0.1</within></expect>
+    <expect object="status" variable="score"><equal><add><value>was</value><value>1400</value></add></equal></expect>
+    <expect object="status" variable="worth"><equal>1600</equal></expect>
+    <set variable="cheese.2.x"><add><value>mouse.x</value><value><subtract><value><divide><value>mouse.width</value><value>2</value></divide></value><value><divide><value>cheese.2.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="cheese.2.y"><add><value>mouse.y</value><value><subtract><value><divide><value>mouse.height</value><value>2</value></divide></value><value><divide><value>cheese.2.height</value><value>2</value></divide></value></subtract></value></add></set>
+    <expect object="status" variable="worth"><equal>200</equal><within>0.1</within></expect>
+  </test>
+
+  <test name="keepson" from="playing">
+    <says>a scared one goes on wandering through a change of mode, and takes up the mode after</says>
+    <die object="smoke.1" /> <die object="patch.1" /> <die object="socks.1" />
+    <set variable="mouse.y">2000</set>
+    <set variable="status.fright">30</set>
+    <wait>0.02</wait>
+    <become object="ginger.1" sprite="scared" />
+    <expect object="mode" sprite="chase"><within>7.2</within></expect>
+    <wait>0.1</wait>
+    <expect object="ginger.1" sprite="scared" />
+    <expect object="ginger.1" variable="speed"><atleast>59.9</atleast></expect> <expect object="ginger.1" variable="speed"><atmost>60.1</atmost></expect>
+    <become object="ginger.1" sprite="normal" />
+    <expect object="ginger.1" variable="speed"><atleast>112.4</atleast><within>0.1</within></expect> <expect object="ginger.1" variable="speed"><atmost>112.6</atmost><within>0.1</within></expect>
+  </test>
+
+  <!-- the treat -->
+
+  <test name="place" from="alone">
+    <says>it shows in the middle under the basket once 80 crumbs are eaten</says>
+    <expect object="treat" sprite="none" />
+    <!-- only 200 crumbs left -->
+    <die object="crumbs" /> <reveal object="crumbs">200</reveal>
+    <expect object="treat" sprite="cookie"><within>0.1</within></expect>
+    <expect object="treat" variable="x"><atleast><subtract><value><subtract><value>224</value><value><divide><value>treat.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="treat" variable="x"><atmost><add><value><subtract><value>224</value><value><divide><value>treat.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect> <expect object="treat" variable="y"><atleast><subtract><value><subtract><value>328</value><value><divide><value>treat.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="treat" variable="y"><atmost><add><value><subtract><value>328</value><value><divide><value>treat.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="treat" sprite="cookie"><for>5</for></expect>
+  </test>
+
+  <test name="second" from="alone">
+    <says>again after 170, and goes by itself</says>
+    <!-- only 110 crumbs left -->
+    <die object="crumbs" /> <reveal object="crumbs">110</reveal>
+    <expect object="treat" sprite="cookie"><within>0.1</within></expect>
+    <wait>9</wait>
+    <expect object="treat" sprite="cookie" />
+    <expect object="treat" sprite="none"><within>0.7</within></expect>
+  </test>
+
+  <test name="cookie" from="alone">
+    <says>round 1 brings a cookie, worth 100</says>
+    <set variable="status.round">1</set>
+    <!-- only 200 crumbs left -->
+    <die object="crumbs" /> <reveal object="crumbs">200</reveal>
+    <expect object="treat" sprite="cookie"><within>0.1</within></expect>
+    <remember name="was">status.score</remember>
+    <set variable="treat.x"><add><value>mouse.x</value><value><subtract><value><divide><value>mouse.width</value><value>2</value></divide></value><value><divide><value>treat.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="treat.y"><add><value>mouse.y</value><value><subtract><value><divide><value>mouse.height</value><value>2</value></divide></value><value><divide><value>treat.height</value><value>2</value></divide></value></subtract></value></add></set>
+    <expect object="status" variable="score"><equal><add><value>was</value><value>100</value></add></equal><within>0.1</within></expect>
+    <expect object="treat" sprite="none" />
+  </test>
+
+  <test name="muffin" from="alone">
+    <says>round 2 brings a muffin, worth 300</says>
+    <set variable="status.round">2</set>
+    <!-- only 200 crumbs left -->
+    <die object="crumbs" /> <reveal object="crumbs">200</reveal>
+    <expect object="treat" sprite="muffin"><within>0.1</within></expect>
+    <remember name="was">status.score</remember>
+    <set variable="treat.x"><add><value>mouse.x</value><value><subtract><value><divide><value>mouse.width</value><value>2</value></divide></value><value><divide><value>treat.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="treat.y"><add><value>mouse.y</value><value><subtract><value><divide><value>mouse.height</value><value>2</value></divide></value><value><divide><value>treat.height</value><value>2</value></divide></value></subtract></value></add></set>
+    <expect object="status" variable="score"><equal><add><value>was</value><value>300</value></add></equal><within>0.1</within></expect>
+    <expect object="treat" sprite="none" />
+  </test>
+
+  <test name="pie" from="alone">
+    <says>round 3 brings a pie, worth 500</says>
+    <set variable="status.round">3</set>
+    <!-- only 200 crumbs left -->
+    <die object="crumbs" /> <reveal object="crumbs">200</reveal>
+    <expect object="treat" sprite="pie"><within>0.1</within></expect>
+    <remember name="was">status.score</remember>
+    <set variable="treat.x"><add><value>mouse.x</value><value><subtract><value><divide><value>mouse.width</value><value>2</value></divide></value><value><divide><value>treat.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="treat.y"><add><value>mouse.y</value><value><subtract><value><divide><value>mouse.height</value><value>2</value></divide></value><value><divide><value>treat.height</value><value>2</value></divide></value></subtract></value></add></set>
+    <expect object="status" variable="score"><equal><add><value>was</value><value>500</value></add></equal><within>0.1</within></expect>
+    <expect object="treat" sprite="none" />
+  </test>
+
+  <test name="cake" from="alone">
+    <says>round 4 brings a cake, worth 700</says>
+    <set variable="status.round">4</set>
+    <!-- only 200 crumbs left -->
+    <die object="crumbs" /> <reveal object="crumbs">200</reveal>
+    <expect object="treat" sprite="cake"><within>0.1</within></expect>
+    <remember name="was">status.score</remember>
+    <set variable="treat.x"><add><value>mouse.x</value><value><subtract><value><divide><value>mouse.width</value><value>2</value></divide></value><value><divide><value>treat.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="treat.y"><add><value>mouse.y</value><value><subtract><value><divide><value>mouse.height</value><value>2</value></divide></value><value><divide><value>treat.height</value><value>2</value></divide></value></subtract></value></add></set>
+    <expect object="status" variable="score"><equal><add><value>was</value><value>700</value></add></equal><within>0.1</within></expect>
+    <expect object="treat" sprite="none" />
+  </test>
+
+  <test name="cakestill" from="alone">
+    <says>round 9 brings a cake, worth 700</says>
+    <set variable="status.round">9</set>
+    <!-- only 200 crumbs left -->
+    <die object="crumbs" /> <reveal object="crumbs">200</reveal>
+    <expect object="treat" sprite="cake"><within>0.1</within></expect>
+    <remember name="was">status.score</remember>
+    <set variable="treat.x"><add><value>mouse.x</value><value><subtract><value><divide><value>mouse.width</value><value>2</value></divide></value><value><divide><value>treat.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="treat.y"><add><value>mouse.y</value><value><subtract><value><divide><value>mouse.height</value><value>2</value></divide></value><value><divide><value>treat.height</value><value>2</value></divide></value></subtract></value></add></set>
+    <expect object="status" variable="score"><equal><add><value>was</value><value>700</value></add></equal><within>0.1</within></expect>
+    <expect object="treat" sprite="none" />
+  </test>
+
+  <!-- rounds and lives -->
+
+  <test name="over" from="playing">
+    <says>caught three times is the end</says>
+    <die object="smoke.1" /> <die object="patch.1" /> <die object="socks.1" />
+    <set variable="ginger.1.x"><add><value>mouse.x</value><value><subtract><value><divide><value>mouse.width</value><value>2</value></divide></value><value><divide><value>ginger.1.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="ginger.1.y"><add><value>mouse.y</value><value><subtract><value><divide><value>mouse.height</value><value>2</value></divide></value><value><divide><value>ginger.1.height</value><value>2</value></divide></value></subtract></value></add></set>
+    <expect state="dying"><within>0.1</within></expect>
+    <expect state="playing"><within>5</within></expect>
+    <set variable="ginger.1.x"><add><value>mouse.x</value><value><subtract><value><divide><value>mouse.width</value><value>2</value></divide></value><value><divide><value>ginger.1.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="ginger.1.y"><add><value>mouse.y</value><value><subtract><value><divide><value>mouse.height</value><value>2</value></divide></value><value><divide><value>ginger.1.height</value><value>2</value></divide></value></subtract></value></add></set>
+    <expect state="dying"><within>0.1</within></expect>
+    <expect state="playing"><within>5</within></expect>
+    <set variable="ginger.1.x"><add><value>mouse.x</value><value><subtract><value><divide><value>mouse.width</value><value>2</value></divide></value><value><divide><value>ginger.1.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="ginger.1.y"><add><value>mouse.y</value><value><subtract><value><divide><value>mouse.height</value><value>2</value></divide></value><value><divide><value>ginger.1.height</value><value>2</value></divide></value></subtract></value></add></set>
+    <expect state="dying"><within>0.1</within></expect>
+    <expect state="over"><within>5</within></expect>
+    <expect object="status" variable="lives"><equal>0</equal></expect>
+  </test>
+
+  <test name="spins" from="alone">
+    <says>caught, the mouse spins where it was</says>
+    <set variable="status.dying">1</set>
+    <expect state="dying"><within>0.1</within></expect>
+    <expect object="spin" variable="x"><atleast><subtract><value><subtract><value>224</value><value><divide><value>spin.width</value><value>2</value></divide></value></subtract></value><value>1</value></subtract></atleast></expect> <expect object="spin" variable="x"><atmost><add><value><subtract><value>224</value><value><divide><value>spin.width</value><value>2</value></divide></value></subtract></value><value>1</value></add></atmost></expect> <expect object="spin" variable="y"><atleast><subtract><value><subtract><value>424</value><value><divide><value>spin.height</value><value>2</value></divide></value></subtract></value><value>1</value></subtract></atleast></expect> <expect object="spin" variable="y"><atmost><add><value><subtract><value>424</value><value><divide><value>spin.height</value><value>2</value></divide></value></subtract></value><value>1</value></add></atmost></expect>
+  </test>
+
+  <test name="cleared" from="playing">
+    <says>a maze eaten bare is the next round: quicker cats, less fright, shorter waves</says>
+    <die object="food" />
+    <expect state="caught"><within>0.1</within></expect>
+    <expect class="food" total="count"><equal>284</equal></expect>
+    <expect object="mouse" variable="x"><atleast><subtract><value><subtract><value>224</value><value><divide><value>mouse.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="mouse" variable="x"><atmost><add><value><subtract><value>224</value><value><divide><value>mouse.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect> <expect object="mouse" variable="y"><atleast><subtract><value><subtract><value>424</value><value><divide><value>mouse.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="mouse" variable="y"><atmost><add><value><subtract><value>424</value><value><divide><value>mouse.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
+    <expect object="status" variable="round"><equal>2</equal></expect>
+    <expect object="status" variable="pace"><equal>116.25</equal></expect>
+    <expect object="status" variable="fright"><equal>5</equal></expect>
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+    <expect object="schedule" variable="held"><equal>5</equal></expect>
+    <expect object="schedule" variable="top.seconds"><equal>5</equal></expect>
+  </test>
+
+  <test name="waves" from="playing">
+    <says>a life lost starts the waves over</says>
+    <die object="smoke.1" /> <die object="patch.1" /> <die object="socks.1" />
+    <expect object="mode" sprite="chase"><within>7.2</within></expect>
+    <expect object="schedule" variable="held"><equal>6</equal></expect>
+    <set variable="ginger.1.x"><add><value>mouse.x</value><value><subtract><value><divide><value>mouse.width</value><value>2</value></divide></value><value><divide><value>ginger.1.width</value><value>2</value></divide></value></subtract></value></add></set> <set variable="ginger.1.y"><add><value>mouse.y</value><value><subtract><value><divide><value>mouse.height</value><value>2</value></divide></value><value><divide><value>ginger.1.height</value><value>2</value></divide></value></subtract></value></add></set>
+    <expect state="dying"><within>0.1</within></expect>
+    <expect state="playing"><within>5</within></expect>
+    <expect object="schedule" variable="held"><equal>7</equal></expect>
+    <expect object="mode" sprite="scatter" />
+  </test>
+
+  <test name="extra" from="alone">
+    <says>10,000 points win a life, once, and are the best score</says>
+    <set variable="status.score">10000</set>
+    <expect object="status" variable="lives"><equal>4</equal><within>0.1</within></expect>
+    <wait>0.1</wait>
+    <expect object="status" variable="lives"><equal>4</equal></expect>
+    <expect object="best" variable="score"><equal>10000</equal></expect>
+  </test>
+
+  <test name="best" from="extra">
+    <says>the best score is kept for the next game</says>
+    <set variable="status.lives">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <tap button="space" />
+    <expect state="title" />
+    <expect object="best" variable="score"><equal>10000</equal></expect>
+  </test>
+
+</tests>

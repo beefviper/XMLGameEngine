@@ -123,4 +123,21 @@
     <expect object="status" variable="pace"><above>72</above></expect>
   </test>
 
+  <test name="roundthebar" from="playing">
+    <says>a fox goes round a bar, never through it</says>
+    <die object="vixen" /> <die object="russet" /> <die object="cub" />
+    <!-- the rabbit west of the south-west gate, whose bar lies across -->
+    <set variable="rabbit.x">32</set> <set variable="rabbit.y">352</set>
+    <repeat>
+      <until state="caught"><within>15</within></until>
+      <condition object="tod" variable="y"><atleast>352</atleast>
+        <condition object="tod" variable="y"><below>384</below>
+          <condition object="tod" variable="x"><below>176</below>
+            <expect object="tod" variable="x"><below>80</below></expect>
+          </condition>
+        </condition>
+      </condition>
+    </repeat>
+  </test>
+
 </tests>

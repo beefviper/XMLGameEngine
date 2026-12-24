@@ -525,4 +525,48 @@
     <expect object="reds" sprite="moving"><within>20</within></expect>
   </test>
 
+  <test name="fly" from="alldown">
+    <says>a side down to three stones flies one to any empty point</says>
+    <!-- with four left, the corner cannot reach the far one -->
+    <die object="red.5" /> <die object="red.6" /> <die object="red.7" /> <die object="red.8" /> <die object="red.9" />
+    <expect object="red" total="count"><equal>4</equal></expect>
+    <point><x>160</x><y>110</y></point>
+    <tap button="mouse.left" />
+    <point><x>640</x><y>590</y></point>
+    <tap button="mouse.left" />
+    <expect object="reds" sprite="moving" />
+    <expect object="red.1" variable="column"><equal>1</equal></expect>
+    <expect object="red.1" variable="row"><equal>1</equal></expect>
+    <!-- with three, it flies there -->
+    <die object="red.4" />
+    <expect object="red" total="count"><equal>3</equal></expect>
+    <point><x>160</x><y>110</y></point>
+    <tap button="mouse.left" />
+    <point><x>640</x><y>590</y></point>
+    <tap button="mouse.left" />
+    <expect object="blues" sprite="moving" />
+    <expect object="red.1" variable="column"><equal>13</equal></expect>
+    <expect object="red.1" variable="row"><equal>13</equal></expect>
+  </test>
+
+  <test name="stilltoput" from="twoplayers">
+    <says>no stone is taken up while its side has some still to put</says>
+    <point><x>160</x><y>110</y></point>
+    <tap button="mouse.left" />
+    <point><x>400</x><y>110</y></point>
+    <tap button="mouse.left" />
+    <become object="cursor" sprite="free" />
+    <point><x>160</x><y>110</y></point>
+    <tap button="mouse.left" />
+    <expect object="cursor" sprite="free" />
+  </test>
+
+  <test name="wholegame" from="watch">
+    <says>the computer against itself puts, mills and takes</says>
+    <repeat>
+      <until object="players" variable="lost" total="sum"><atleast>1</atleast><within>600</within></until>
+      <wait>1</wait>
+    </repeat>
+  </test>
+
 </tests>

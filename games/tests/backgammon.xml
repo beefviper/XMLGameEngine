@@ -254,4 +254,386 @@
     <expect object="whiteside" variable="pips"><unequal>167</unequal></expect>
   </test>
 
+  <!-- the dice and the moves; the dice are made to say what a test needs -->
+
+  <test name="board" from="twoplayers">
+    <says>the board starts as its rows show, a checker each tile of a point</says>
+    <expect map="board">
+      <row>w...r..r....w.</row>
+      <row>w...r..r....w.</row>
+      <row>w...r..r......</row>
+      <row>w......r......</row>
+      <row>w......r......</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>r......w......</row>
+      <row>r......w......</row>
+      <row>r...w..w......</row>
+      <row>r...w..w....r.</row>
+      <row>r...w..w....r.</row>
+    </expect>
+  </test>
+
+  <test name="dice" from="twoplayers">
+    <says>a checker goes as far as a die, which is then played; a closed point stops it</says>
+    <send from="used" into="rolled">2</send> <set variable="dice.3.worth">3</set> <set variable="dice.4.worth">5</set> <become object="table" sprite="moving" /> <wait>0.05</wait>
+    <tap button="space" /> <tap button="a">5</tap> <tap button="space" /> <tap button="x" />
+    <expect map="board">
+      <row>w...r..r....w.</row>
+      <row>w...r..r....w.</row>
+      <row>w...r..r......</row>
+      <row>w......r......</row>
+      <row>w......r......</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>r......w......</row>
+      <row>r......w......</row>
+      <row>r...w..w......</row>
+      <row>r...w..w....r.</row>
+      <row>r...w..w....r.</row>
+    </expect>
+    <tap button="d">5</tap> <tap button="space" /> <tap button="a">3</tap> <tap button="space" />
+    <expect map="board">
+      <row>w...r..r....w.</row>
+      <row>w...r..r....w.</row>
+      <row>w...r..r......</row>
+      <row>w......r......</row>
+      <row>w......r......</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>r......w......</row>
+      <row>r......w......</row>
+      <row>r...w..w......</row>
+      <row>r...w..w......</row>
+      <row>r...w..w.r..r.</row>
+    </expect>
+    <tap button="a">9</tap> <tap button="space" /> <tap button="d">4</tap> <tap button="w" /> <tap button="space" />
+    <expect map="board">
+      <row>w...r..r....w.</row>
+      <row>w...r..r....w.</row>
+      <row>w...r..r......</row>
+      <row>w...r..r......</row>
+      <row>w......r......</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>.......w......</row>
+      <row>r......w......</row>
+      <row>r...w..w......</row>
+      <row>r...w..w......</row>
+      <row>r...w..w.r..r.</row>
+    </expect>
+    <wait>0.05</wait>
+    <expect object="whiteside" sprite="playing" />
+    <expect object="table" sprite="rolling" />
+  </test>
+
+  <test name="hit" from="twoplayers">
+    <says>a lone checker is hit to the bar</says>
+    <send from="used" into="rolled">2</send> <set variable="dice.3.worth">3</set> <set variable="dice.4.worth">1</set> <become object="table" sprite="moving" /> <wait>0.05</wait>
+    <tap button="space" /> <tap button="a">3</tap> <tap button="space" />
+    <tap button="d">3</tap> <tap button="space" /> <tap button="a" /> <tap button="space" />
+    <wait>0.05</wait>
+    <expect object="whiteside" sprite="playing" />
+    <send from="used" into="rolled">2</send> <set variable="dice.3.worth">2</set> <set variable="dice.4.worth">6</set> <become object="table" sprite="moving" /> <wait>0.05</wait>
+    <tap button="a">4</tap> <tap button="space" /> <tap button="d">2</tap> <tap button="space" />
+    <expect map="board">
+      <row>w...r..r....w.</row>
+      <row>w...r..r....w.</row>
+      <row>w...r..r......</row>
+      <row>w......r......</row>
+      <row>w......r......</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>r.............</row>
+      <row>r......w......</row>
+      <row>r...w..w......</row>
+      <row>r...w..w......</row>
+      <row>r...w.rw.w.r..</row>
+    </expect>
+    <tap button="a">9</tap> <tap button="w" /> <tap button="space" /> <tap button="d">5</tap> <tap button="s" /> <tap button="space" />
+    <wait>0.05</wait>
+    <expect object="redside" sprite="playing" />
+  </test>
+
+  <test name="comesin" from="hit">
+    <says>and comes in before anything else moves, hitting on its way</says>
+    <send from="used" into="rolled">2</send> <set variable="dice.3.worth">5</set> <set variable="dice.4.worth">4</set> <become object="table" sprite="moving" /> <wait>0.05</wait>
+    <tap button="a">5</tap> <tap button="space" /> <tap button="d">4</tap> <tap button="w" /> <tap button="space" /> <tap button="x" />
+    <expect map="board">
+      <row>w...r..r....w.</row>
+      <row>w...r..r....w.</row>
+      <row>w...r..r......</row>
+      <row>w......r......</row>
+      <row>.......r......</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>r.............</row>
+      <row>r......w......</row>
+      <row>r...w..w......</row>
+      <row>r...w..w......</row>
+      <row>r...wwrw.w.r..</row>
+    </expect>
+    <tap button="d">2</tap> <tap button="s" /> <tap button="space" /> <tap button="d">3</tap> <tap button="space" />
+    <expect map="board">
+      <row>w...r.wr....w.</row>
+      <row>w...r..r....w.</row>
+      <row>w...r..r......</row>
+      <row>w......r......</row>
+      <row>.......r......</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>r.............</row>
+      <row>r......w......</row>
+      <row>r...w..w......</row>
+      <row>r...w..w......</row>
+      <row>r...ww.w.r.r..</row>
+    </expect>
+  </test>
+
+  <test name="bothdice">
+    <says>a die that leaves the other unplayable is not played while both can be</says>
+    <map name="board">
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>....w....w....</row>
+      <row>....w....w..r.</row>
+    </map>
+    <tap button="num2" />
+    <send from="used" into="rolled">2</send> <set variable="dice.3.worth">3</set> <set variable="dice.4.worth">5</set> <become object="table" sprite="moving" /> <wait>0.05</wait>
+    <tap button="space" /> <tap button="a">5</tap> <tap button="space" />
+    <expect map="board">
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>....w....w....</row>
+      <row>....w..r.w....</row>
+    </expect>
+    <tap button="space" /> <tap button="a">4</tap> <tap button="space" />
+    <expect map="board">
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>....w....w....</row>
+      <row>...rw....w....</row>
+    </expect>
+    <wait>0.05</wait>
+    <expect object="whiteside" sprite="playing" />
+  </test>
+
+  <test name="biggerdie">
+    <says>when only one of them can be played it is the bigger</says>
+    <map name="board">
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>...w....w.....</row>
+      <row>...w....w...r.</row>
+    </map>
+    <tap button="num2" />
+    <send from="used" into="rolled">2</send> <set variable="dice.3.worth">6</set> <set variable="dice.4.worth">2</set> <become object="table" sprite="moving" /> <wait>0.05</wait>
+    <tap button="space" /> <tap button="a">2</tap> <tap button="space" /> <tap button="x" />
+    <expect map="board">
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>...w....w.....</row>
+      <row>...w....w...r.</row>
+    </expect>
+    <tap button="d">2</tap> <tap button="space" /> <tap button="a">7</tap> <tap button="space" />
+    <expect map="board">
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>...w....w.....</row>
+      <row>...w.r..w.....</row>
+    </expect>
+  </test>
+
+  <test name="bearsoff">
+    <says>a checker is borne off once all are home</says>
+    <map name="board">
+      <row>w....r..w.rr..</row>
+      <row>w.............</row>
+      <row>w.............</row>
+      <row>w.............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+    </map>
+    <tap button="num2" />
+    <send from="used" into="rolled">2</send> <set variable="dice.3.worth">2</set> <set variable="dice.4.worth">6</set> <become object="table" sprite="moving" /> <wait>0.05</wait>
+    <tap button="a" /> <tap button="w" /> <tap button="space" /> <tap button="d">2</tap> <tap button="space" /> <tap button="x" />
+    <expect map="board">
+      <row>w....r..w.rr..</row>
+      <row>w.............</row>
+      <row>w.............</row>
+      <row>w.............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+    </expect>
+    <tap button="a">8</tap> <tap button="space" /> <tap button="d">7</tap> <tap button="space" />
+    <tap button="a" /> <tap button="space" /> <tap button="d">2</tap> <tap button="space" />
+    <expect map="board">
+      <row>w.......w.r.rr</row>
+      <row>w.............</row>
+      <row>w.............</row>
+      <row>w.............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+    </expect>
+    <wait>0.05</wait>
+    <expect object="whiteside" sprite="playing" />
+  </test>
+
+  <test name="furthestback" from="bearsoff">
+    <says>past the end, only the one furthest back</says>
+    <send from="used" into="rolled">2</send> <set variable="dice.3.worth">1</set> <set variable="dice.4.worth">2</set> <become object="table" sprite="moving" /> <wait>0.05</wait>
+    <tap button="a">13</tap> <tap button="space" /> <tap button="d" /> <tap button="s" /> <tap button="space" />
+    <tap button="space" /> <tap button="d" /> <tap button="space" />
+    <wait>0.05</wait>
+    <expect object="redside" sprite="playing" />
+    <send from="used" into="rolled">2</send> <set variable="dice.3.worth">6</set> <set variable="dice.4.worth">5</set> <become object="table" sprite="moving" /> <wait>0.05</wait>
+    <tap button="d">10</tap> <tap button="w" /> <tap button="space" /> <tap button="d" /> <tap button="space" /> <tap button="x" />
+    <expect map="board">
+      <row>w.......w.r.rr</row>
+      <row>w.............</row>
+      <row>w.............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..w...........</row>
+    </expect>
+    <tap button="a">3</tap> <tap button="space" /> <tap button="d">3</tap> <tap button="space" />
+    <expect map="board">
+      <row>w.......w...rr</row>
+      <row>w............r</row>
+      <row>w.............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..w...........</row>
+    </expect>
+    <tap button="a" /> <tap button="space" /> <tap button="d" /> <tap button="space" />
+    <wait>0.05</wait>
+    <expect state="over" />
+    <expect object="match" variable="won"><equal>3</equal></expect>
+  </test>
+
+  <test name="pips" from="twoplayers">
+    <says>the pips a side has still to go fall as it moves</says>
+    <send from="used" into="rolled">2</send> <set variable="dice.3.worth">3</set> <set variable="dice.4.worth">1</set> <become object="table" sprite="moving" /> <wait>0.05</wait>
+    <tap button="a">8</tap> <tap button="w" /> <tap button="space" /> <tap button="d">4</tap> <tap button="space" />
+    <tap button="a" /> <tap button="space" /> <tap button="d" /> <tap button="space" />
+    <expect object="whiteside" sprite="playing" />
+    <expect object="redside" variable="pips"><equal>163</equal></expect>
+    <expect object="whiteside" variable="pips"><equal>167</equal></expect>
+  </test>
+
+  <test name="computerhits">
+    <says>the computer hits a lone checker when it can</says>
+    <map name="board">
+      <row>..w.w.........</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>r.............</row>
+    </map>
+    <tap button="num1" />
+    <set variable="cube.owner">1</set>
+    <pass object="players" /> <send from="used" into="rolled">1</send> <set variable="dice.4.worth">3</set> <become object="table" sprite="moving" />
+    <expect class="red" total="count"><equal>1</equal></expect>
+    <expect class="red" variable="column"><equal>7</equal><within>10</within></expect>
+    <expect map="board">
+      <row>....w.........</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>w.....r.......</row>
+    </expect>
+  </test>
+
 </tests>

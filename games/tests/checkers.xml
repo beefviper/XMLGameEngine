@@ -667,4 +667,42 @@
     <expect object="reds" sprite="moving"><within>10</within></expect>
   </test>
 
+  <!-- the mouse -->
+
+  <!-- the mouse -->
+
+  <!-- the mouse -->
+
+  <!-- the mouse -->
+
+  <test name="mouse" from="twoplayers">
+    <says>the cursor follows the mouse, and a click picks up and puts down</says>
+    <point><x>310</x><y>410</y></point>
+    <wait>0.05</wait>
+    <expect object="cursor" variable="column"><equal>3</equal></expect> <expect object="cursor" variable="row"><equal>6</equal></expect>
+    <tap button="mouse.left" />
+    <expect object="cursor" sprite="held" />
+    <point><x>370</x><y>350</y></point>
+    <tap button="mouse.left" />
+    <expect object="cursor" sprite="free" />
+    <expect object="whites" sprite="moving" />
+    <expect map="board">
+      <row>.w.w.w.w</row>
+      <row>w.w.w.w.</row>
+      <row>.w.w.w.w</row>
+      <row>........</row>
+      <row>...r....</row>
+      <row>r...r.r.</row>
+      <row>.r.r.r.r</row>
+      <row>r.r.r.r.</row>
+    </expect>
+  </test>
+
+  <test name="offboard" from="mouse">
+    <says>off the board, the cursor stays where it was</says>
+    <point><x>20</x><y>20</y></point>
+    <wait>0.05</wait>
+    <expect object="cursor" variable="column"><equal>4</equal></expect> <expect object="cursor" variable="row"><equal>5</equal></expect>
+  </test>
+
 </tests>

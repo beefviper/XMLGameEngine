@@ -280,4 +280,26 @@
     <expect object="paddle1" variable="score"><equal>1</equal><within>5</within></expect>
   </test>
 
+  <test name="chase" from="playing">
+    <says>the computer goes up to a ball at the top</says>
+    <set variable="ball.x">300</set> <set variable="ball.y">20</set> <set variable="ball.velocity.x">200</set> <set variable="ball.velocity.y">0</set> <set variable="paddle2.y">400</set>
+    <wait>0.08</wait> <wait>0.08</wait> <wait>0.08</wait> <wait>0.08</wait>
+    <wait>0.08</wait> <wait>0.08</wait> <wait>0.08</wait> <wait>0.08</wait>
+    <expect object="paddle2" variable="y"><below>350</below></expect>
+  </test>
+
+  <test name="yourkeys" from="playing">
+    <says>the other seat's keys, tapped, do not stop the computer's paddle on its way</says>
+    <set variable="ball.x">300</set> <set variable="ball.y">20</set> <set variable="ball.velocity.x">200</set> <set variable="ball.velocity.y">0</set> <set variable="paddle2.y">400</set>
+    <press button="up" /> <release button="up" /> <press button="down" /> <release button="down" /> <wait>0.08</wait>
+    <press button="up" /> <release button="up" /> <press button="down" /> <release button="down" /> <wait>0.08</wait>
+    <press button="up" /> <release button="up" /> <press button="down" /> <release button="down" /> <wait>0.08</wait>
+    <press button="up" /> <release button="up" /> <press button="down" /> <release button="down" /> <wait>0.08</wait>
+    <press button="up" /> <release button="up" /> <press button="down" /> <release button="down" /> <wait>0.08</wait>
+    <press button="up" /> <release button="up" /> <press button="down" /> <release button="down" /> <wait>0.08</wait>
+    <press button="up" /> <release button="up" /> <press button="down" /> <release button="down" /> <wait>0.08</wait>
+    <press button="up" /> <release button="up" /> <press button="down" /> <release button="down" /> <wait>0.08</wait>
+    <expect same="chase" />
+  </test>
+
 </tests>

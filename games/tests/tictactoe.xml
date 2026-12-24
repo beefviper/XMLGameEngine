@@ -144,4 +144,30 @@
     <expect object="options" sprite="easy" />
   </test>
 
+  <test name="unbeaten" from="computer">
+    <says>whatever you do, you do not beat the smart computer</says>
+    <tries>30</tries>
+    <repeat>
+      <until state="over" />
+      <point><x><random><min>220</min><max>580</max></random></x><y><random><min>110</min><max>470</max></random></y></point>
+      <tap button="mouse.left" />
+    </repeat>
+    <expect object="winner" sprite="x"><often><equal>0</equal></often></expect>
+  </test>
+
+  <test name="doesnotblock" from="easy">
+    <says>the easy computer mostly does not see two in a line</says>
+    <tries>40</tries>
+    <point><x>280</x><y>170</y></point>
+    <tap button="mouse.left" />
+    <expect object="crosses" sprite="moving"><within>10</within></expect>
+    <point><x>400</x><y>170</y></point>
+    <tap button="mouse.left" />
+    <expect object="crosses" sprite="moving"><within>10</within></expect>
+    <point><x>520</x><y>170</y></point>
+    <tap button="mouse.left" />
+    <wait>0.1</wait>
+    <expect object="winner" sprite="x"><often><atleast>40</atleast></often></expect>
+  </test>
+
 </tests>

@@ -396,4 +396,22 @@
     <expect object="reds" sprite="moving"><within>20</within></expect>
   </test>
 
+  <!-- the mouse -->
+
+  <!-- the mouse -->
+
+  <!-- the mouse -->
+
+  <!-- the mouse -->
+
+  <test name="mouse" from="twoplayers">
+    <says>the mouse takes the cursor to the cell under it, never a gap</says>
+    <point><x>419</x><y>232</y></point>
+    <wait>0.05</wait>
+    <expect object="cursor" variable="column"><equal>11</equal></expect> <expect object="cursor" variable="row"><equal>6</equal></expect>
+    <point><x>64</x><y>122</y></point>
+    <wait>0.05</wait>
+    <expect object="cursor" variable="column"><equal>11</equal></expect> <expect object="cursor" variable="row"><equal>6</equal></expect>
+  </test>
+
 </tests>
