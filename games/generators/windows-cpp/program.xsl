@@ -275,6 +275,7 @@ constexpr float slack = 0.0001f;
     <xsl:for-each select="$ones-restarted">
       <xsl:text>&#9;&#9;void start</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; </xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text>);&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:for-each select="$put-back"><xsl:text>&#9;&#9;void putBack</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
     <xsl:for-each select="$restarted[self::object or @name = //reset/@object] | $groups-restarted">
       <xsl:text>&#9;&#9;void start</xsl:text><xsl:apply-templates select="self::object" mode="title" />
       <xsl:for-each select="self::group | self::member"><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:for-each>
@@ -421,6 +422,14 @@ constexpr float slack = 0.0001f;
     </xsl:if>
     <xsl:call-template name="deal-function" />
     <xsl:apply-templates select="$ones-restarted" mode="start-any" />
+    <xsl:for-each select="$put-back">
+      <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
+      <xsl:text>&#10;&#9;// Only back where it starts, going as it started.&#10;&#9;void Game::putBack</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>()&#10;&#9;{&#10;</xsl:text>
+      <xsl:apply-templates select="." mode="put-in-place" />
+      <xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$field" /><xsl:with-param name="bare" select="true()" /></xsl:call-template>
+      <xsl:if test="velocity or actions/action/move"><xsl:apply-templates select="." mode="speed-again"><xsl:with-param name="bare" select="true()" /></xsl:apply-templates></xsl:if>
+      <xsl:text>&#9;}&#10;</xsl:text>
+    </xsl:for-each>
     <xsl:for-each select="$restarted[self::object or @name = //reset/@object]">
       <xsl:text>&#10;&#9;void Game::start</xsl:text><xsl:apply-templates select="self::object" mode="title" /><xsl:for-each select="self::member"><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:for-each><xsl:text>()&#10;&#9;{&#10;</xsl:text>
       <xsl:apply-templates select="." mode="start" />
@@ -602,6 +611,8 @@ constexpr float slack = 0.0001f;
     <xsl:text>&#9;}&#10;</xsl:text>
   </xsl:template>
 
+  <!-- shown that many times as big -->
+  <xsl:variable name="larger"><xsl:if test="/game/window/scale != 1"><xsl:value-of select="concat(' * ', /game/window/scale)" /></xsl:if></xsl:variable>
   <xsl:template name="main-file">
     <xsl:variable name="fullscreen" select="$buttons[../fullscreen]" />
     <xsl:variable name="game"><xsl:call-template name="namespace" /></xsl:variable>
@@ -629,7 +640,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$pads"><xsl:value-of select="concat('&#10;using ', $game, '::Pad;&#10;')" /></xsl:if>
     <xsl:text>
 const char* const title = </xsl:text><xsl:call-template name="cpp-string"><xsl:with-param name="text" select="$title" /></xsl:call-template><xsl:text>;
-const sf::VideoMode ownSize({ static_cast&lt;unsigned&gt;(windowWidth), static_cast&lt;unsigned&gt;(windowHeight) });
+const sf::VideoMode ownSize({ static_cast&lt;unsigned&gt;(windowWidth)</xsl:text><xsl:value-of select="$larger" /><xsl:text>, static_cast&lt;unsigned&gt;(windowHeight)</xsl:text><xsl:value-of select="$larger" /><xsl:text> });
 </xsl:text>
     <xsl:if test="$kept"><xsl:value-of select="concat('const char* const keptFile = &quot;', $name, '-kept.txt&quot;;&#10;')" /></xsl:if>
     <xsl:text>
@@ -760,13 +771,15 @@ void prepare(sf::RenderWindow&amp; window)
 void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
 {
 </xsl:text>
-    <xsl:if test="$flying">&#9;const sf::Vector2f position = thing.position - sf::Vector2f{ 0, thing.altitude };&#10;</xsl:if>
+    <xsl:if test="$flying or $arcs">&#9;const sf::Vector2f position = thing.position - sf::Vector2f{ 0, thing.altitude };&#10;</xsl:if>
     <xsl:if test="//text">
       <xsl:text>	if (!thing.text.empty())
 	{
-		sf::Text words(font(</xsl:text><xsl:if test="$fonts[2]">thing.font</xsl:if><xsl:text>), thing.text, thing.textSize);
+		sf::Text words(font(</xsl:text><xsl:if test="$fonts[2]">thing.font</xsl:if><xsl:text>), thing.text, thing.textSize</xsl:text><xsl:value-of select="$larger" /><xsl:text>);
 		words.setFillColor(thing.color);
-		words.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text> - words.getLocalBounds().position);
+</xsl:text>
+      <xsl:if test="$larger != ''"><xsl:value-of select="concat('&#9;&#9;words.setScale({ 1.0f /', substring-after($larger, '*'), ', 1.0f /', substring-after($larger, '*'), ' }); // as sharp as the window is&#10;')" /></xsl:if>
+      <xsl:text>		words.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text> - words.getLocalBounds().position</xsl:text><xsl:if test="$larger != ''"><xsl:value-of select="concat(' /', substring-after($larger, '*'), '.0f')" /></xsl:if><xsl:text>);
 		window.draw(words);
 		return;
 	}
@@ -785,9 +798,15 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
 		sprite.setRotation(sf::degrees(std::round(thing.heading)));
 </xsl:text>
         </xsl:when>
+        <xsl:when test="$mirrors">
+          <xsl:text>		// the other way round while it goes the way its mirror is for
+		const bool turned = thing.mirror == thing.toward;
+		sprite.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text> + sf::Vector2f{ turned ? thing.size.x : 0, 0 });
+</xsl:text>
+        </xsl:when>
         <xsl:otherwise><xsl:value-of select="concat('&#9;&#9;sprite.setPosition(', $drawn-at, ');&#10;')" /></xsl:otherwise>
       </xsl:choose>
-      <xsl:text>		sprite.setScale({ thing.picture->scale, thing.picture->scale });
+      <xsl:text>		sprite.setScale({ </xsl:text><xsl:if test="$mirrors">turned ? -thing.picture->scale : </xsl:if><xsl:text>thing.picture->scale, thing.picture->scale });
 		window.draw(sprite);
 		return;
 	}

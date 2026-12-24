@@ -20,7 +20,7 @@
   <xsl:variable name="outer-groups" select="(/game/states/objects | $states/objects)//group[group]" />
   <xsl:variable name="objects" select="$kinds[self::object] | $kinds/member" />
 
-  <xsl:template match="game/window | game/window/@name | game/window/width | game/window/height | game/window/framerate[number(.) > 0]
+  <xsl:template match="game/window | game/window/scale[number(.) > 0] | game/window/@name | game/window/width | game/window/height | game/window/framerate[number(.) > 0]
       | game/variables | variable/@name
       | states | states/objects | state | state/@name | state/objects
       | object/@name | object/@class | member/@name | object/position | group/position | member/position | position/x | position/y

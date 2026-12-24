@@ -36,6 +36,19 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="hunt/@object | hunt/search | hunt/ahead" mode="knows" />
+  <!-- leapAfter(hornet, pip, { across, down }, bounce, height); -->
+  <xsl:template match="hunt[hop]" mode="knows" priority="2"><xsl:if test="not(@object = $objects/@name) or *[not(self::hop)] or hop[not(seconds)] or //hunt/hop[x] and //hunt/hop[not(x)] or ancestor::map">of a group, at once or in a map</xsl:if></xsl:template>
+  <xsl:template match="hunt[hop]" mode="refusable">
+    <xsl:param name="thing" />
+    <xsl:value-of select="concat('leapAfter(', $thing, ', ')" /><xsl:apply-templates select="$objects[@name = current()/@object]" mode="field" />
+    <xsl:for-each select="hop">
+      <xsl:text>, { </xsl:text><xsl:apply-templates select="(. | x)[last()]" mode="step"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates><xsl:text>, </xsl:text>
+      <xsl:apply-templates select="(. | y)[last()]" mode="step"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates><xsl:text> }</xsl:text>
+      <xsl:for-each select="seconds | arc"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates></xsl:for-each>
+    </xsl:for-each>
+    <xsl:text>)</xsl:text>
+  </xsl:template>
+  <xsl:template match="hunt[hop]" mode="statement" priority="1"><xsl:param name="thing" /><xsl:apply-templates select="." mode="refusable"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates><xsl:text>;</xsl:text></xsl:template>
   <xsl:template match="hunt | wander" mode="knows" priority="1">
     <xsl:choose>
       <xsl:when test="not(ancestor::*[self::object or self::group][descendant-or-self::*[count(. | $walkers) = count($walkers)]])">by what walks no map</xsl:when>
@@ -186,7 +199,7 @@ enum class Side { Left, Right, Top, Bottom };
     <xsl:text> });</xsl:text>
   </xsl:template>
   <xsl:template match="wander" mode="statement"><xsl:param name="thing" /><xsl:value-of select="concat('wander(', $thing, ', ')" /><xsl:call-template name="lead-value"><xsl:with-param name="self" select="$thing" /></xsl:call-template><xsl:text>);</xsl:text></xsl:template>
-  <xsl:template match="hunt" mode="verb">
+  <xsl:template match="hunt[//hunt[not(hop)]]" mode="verb">
 // Goes for something from now on, choosing its way at each tile.
 inline void hunt(Thing&amp; walker, float speed, const Hunt&amp; how)
 {

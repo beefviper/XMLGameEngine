@@ -10,7 +10,9 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="bare-restarted" select="$objects[(. | ancestor::group)/*[self::collisions or self::actions]/*/reset[not(@*)]]" />
+  <xsl:variable name="bare-restarted" select="$objects[(. | ancestor::group)/*[self::collisions or self::actions]/*/reset[not(@*)]][not(self::object and @name = //reset/@object)]" />
+  <!-- and where another starts all of it again, in one beside that -->
+  <xsl:variable name="put-back" select="$objects[self::object][@name = //reset/@object][*[self::collisions or self::actions]/*/reset[not(@*)]]" />
   <!-- the groups whose rules start one of them again, a function for any one -->
   <xsl:variable name="ones-restarted" select="($kinds | $outer-groups)[self::group][*[self::collisions or self::actions]/*/reset[not(@*)]]" />
   <!-- the objects a rule starts again, in a function each -->
@@ -77,7 +79,7 @@ bool among(const Thing&amp; thing, const Things&amp; things)
       </xsl:when>
       <xsl:when test="ancestor::group"><xsl:apply-templates select="ancestor::group[1]" mode="start-one"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:when>
       <xsl:when test="ancestor::object">
-        <xsl:text>start</xsl:text><xsl:apply-templates select="ancestor::object" mode="title" /><xsl:text>();</xsl:text>
+        <xsl:choose><xsl:when test="$put-back[count(. | current()/ancestor::object) = 1]">putBack</xsl:when><xsl:otherwise>start</xsl:otherwise></xsl:choose><xsl:apply-templates select="ancestor::object" mode="title" /><xsl:text>();</xsl:text>
       </xsl:when>
       <xsl:otherwise>newGame();</xsl:otherwise>
     </xsl:choose>
