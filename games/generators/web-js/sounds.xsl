@@ -17,7 +17,7 @@
   <xsl:template match="game/sounds | sounds/sound | sound/@name | sound/@wave | sound/volume | sound/note | note/@pitch | note/@to | note/@wave | sound/rest
       | sound/pan | pan/follow | sound/loop | sound/part | part/@wave | part/note | part/rest
       | sound/attack | sound/decay | sound/sustain | sound/release | sound/curved | part/attack | part/decay | part/sustain | part/release | part/curved" mode="knows" />
-  <xsl:template match="collision/play | animation/frame/play | action/play | input/play | condition/play | timer/play | then/play | play/@sound | otherwise/play" mode="knows">
+  <xsl:template match="collision/play | animation/frame/play | action/play | input/play | condition/play | timer/play | then/play | play/@sound | otherwise/play | full/play | checks/line/play" mode="knows">
     <!-- by a key it goes round only while that is held -->
     <xsl:if test="$sounds[@name = current()/@sound]/loop and (parent::input or parent::action/@name = //input/trigger/@action and parent::action[*[not(self::turn or self::thrust or self::play[@sound = $sounds[loop]/@name])]])">of a sound that goes round while a key is held</xsl:if>
   </xsl:template>

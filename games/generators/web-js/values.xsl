@@ -44,7 +44,7 @@
         </xsl:choose>
         <xsl:call-template name="field-of"><xsl:with-param name="name" select="substring-after($field, '.')" /></xsl:call-template>
       </xsl:when>
-      <xsl:when test="$owner/holds and ($field = 'held' or $field = 'cards' or starts-with($field, 'top.'))">
+      <xsl:when test="$owner/holds and ($field = 'held' or $field = 'cards' or $field = $owner/holds/counts/@variable or starts-with($field, 'top.'))">
         <xsl:variable name="it"><xsl:apply-templates select="$owner" mode="called" /></xsl:variable>
         <xsl:call-template name="held-number"><xsl:with-param name="it" select="$it" /><xsl:with-param name="name" select="$field" /></xsl:call-template>
       </xsl:when>

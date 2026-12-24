@@ -102,6 +102,29 @@
       <xsl:apply-templates select="variables | position | velocity" mode="animated" />
     </xsl:copy>
   </xsl:template>
+  <!-- a group in a group that says more of the pictures the frames name, a color of its
+       own: its animation shows those -->
+  <xsl:template match="objects//group/group[not(animation)][sprite/@name = ../animation[@name]/frame/@sprite]/sprite[1]" mode="animated" priority="2">
+    <xsl:variable name="own" select="../sprite" />
+    <xsl:variable name="group-s" select="../../sprite" />
+    <xsl:for-each select="../../animation[@name][frame/@sprite = $own/@name]">
+      <sprite>
+        <xsl:copy-of select="@name" />
+        <animation>
+          <xsl:copy-of select="@from | *[not(self::frame)]" />
+          <xsl:for-each select="frame">
+            <xsl:variable name="its" select="$own[@name = current()/@sprite]/bitmap" />
+            <xsl:variable name="outer" select="$group-s[@name = current()/@sprite]/bitmap" />
+            <frame>
+              <bitmap><xsl:copy-of select="$outer/@* | $its/@* | $outer/*[not(name() = name($its/*))] | $its/*" /></bitmap>
+              <xsl:apply-templates select="*" mode="animated" />
+            </frame>
+          </xsl:for-each>
+        </animation>
+      </sprite>
+    </xsl:for-each>
+    <xsl:copy><xsl:apply-templates select="@* | node()" mode="animated" /></xsl:copy>
+  </xsl:template>
   <!-- the looks that were there only for its frames -->
   <xsl:template match="objects//*[animation[not(@name)]]/sprite" mode="animated">
     <xsl:if test="../sprite[not(@name = ../animation/frame/@sprite)]"><xsl:copy><xsl:apply-templates select="@* | node()" mode="animated" /></xsl:copy></xsl:if>

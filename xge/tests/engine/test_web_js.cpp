@@ -61,7 +61,10 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "brickbat", "Brickbat", "const wall = [...magentaWall, ...goldWall, ...cyanWall, ...peachWall];" },
 		{ "burrow", "Burrow", "hunt(bug, mole, status.pace, { search: true });" },
 		{ "baseline", "Baseline", "for (const each of players) each.points = 3;" },
+		{ "beaddrop", "Bead Drop", "function linesIn(map, count) {" },
 		{ "belfry", "Belfry", "function shuffle(list) {" },
+		{ "blackjack", "Blackjack", "function worthOf({ has, most = Infinity }) {" },
+		{ "capsules", "Capsules", "function showJoins() {" },
 		{ "cometrun", "Comet Run", "wrap(comet, side);" },
 		{ "crates", "Crates", "if (shove(other, side)) playSound('push');" },
 		{ "cubehop", "Cube Hop", "if (leap(thePip, across, down, flight, height)) {" },
@@ -87,6 +90,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "prismfall", "Prism Fall", "if (turnBack(shards, side)) for (const each of shards) each.y += 12;" },
 		{ "prismfall2", "Prism Fall 2", "// A part of a drawing painted once, as big as it is shown: from then on it is drawn whole." },
 		{ "puttpark", "Putt Park", "bounceOff(ball, other, side, 0.8);" },
+		{ "quadfall", "Quadfall", "function takeStep(thing, direction) {" },
 		{ "ravine", "Ravine", "sway: { from: 0, degrees: 35, seconds: 2.4 }" },
 		{ "robothalls", "Robot Halls", "if (canSee(robot, nearest(robot, [thePlayer]), [...posts, ...acrosses, ...downs, ...doors])) {" },
 		{ "rockfall", "Rockfall", "const column = boulders.indexOf(boulder);" },
@@ -149,10 +153,10 @@ TEST_CASE("web-js lists every word it cannot write yet and writes nothing", "[ge
 {
 	const PageFolder folder("xge_test_web_js_gaps");
 	std::string message;
-	try { writePage("klondike", folder.path); }
+	try { writePage("gin", folder.path); }
 	catch (const GenerateError& error) { message = error.what(); }
-	CHECK(message.find("web-js cannot write these parts of klondike.xml yet:") != std::string::npos);
-	CHECK(message.find("<holds> in <object>") != std::string::npos);
+	CHECK(message.find("web-js cannot write these parts of gin.xml yet:") != std::string::npos);
+	CHECK(message.find("<patterns> in <game>") != std::string::npos);
 	CHECK(message.find("<push>") == std::string::npos);
 	CHECK_FALSE(fs::exists(folder.path));
 }

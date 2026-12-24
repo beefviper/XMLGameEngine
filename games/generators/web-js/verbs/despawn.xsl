@@ -10,10 +10,12 @@
 
   <xsl:template match="map//group//despawn[not(@*)]" mode="knows" />
   <xsl:template match="group[@copies or group/@copies]//despawn[not(@*)] | condition/despawn[@object] | collision/despawn[@object] | action/despawn[@object] | timer/despawn[@object] | then/despawn[@object] | input/despawn[@object] | otherwise/despawn[@object]" mode="knows" />
-  <xsl:template match="despawn/@object" mode="knows"><xsl:if test="not(. = $copied/ancestor-or-self::group/@name or . = $maps/group[not(group)]/@name)">that is not made while the game runs</xsl:if></xsl:template>
+  <xsl:template match="despawn/@object" mode="knows"><xsl:if test="not(. = $copied/ancestor-or-self::group/@name or . = $maps/group[not(group) or not(group/group)]/@name)">that is not made while the game runs</xsl:if></xsl:template>
 
+  <!-- shapes go with their blocks -->
+  <xsl:template match="despawn[@object = //map/group[shape]/@name]/@object" mode="knows" priority="2"><xsl:if test="$piece-blocks[ancestor-or-self::group/@char or sprite/@char][not(ancestor-or-self::group/@name = current()/../../despawn/@object)]">of shapes, and not of all that is there</xsl:if></xsl:template>
   <xsl:template match="despawn[@object]" mode="do" priority="2">
-    <xsl:for-each select="$maps/group[@name = current()/@object]"><xsl:choose><xsl:when test="$gathered">despawnAll(<xsl:apply-templates select="." mode="called" />);</xsl:when><xsl:otherwise><xsl:apply-templates select="." mode="called" /><xsl:text>.length = 0;</xsl:text></xsl:otherwise></xsl:choose></xsl:for-each>
+    <xsl:for-each select="$maps//group[not(group)][ancestor-or-self::group/@name = current()/@object]"><xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if><xsl:choose><xsl:when test="$gathered">despawnAll(<xsl:apply-templates select="." mode="called" />);</xsl:when><xsl:otherwise><xsl:apply-templates select="." mode="called" /><xsl:text>.length = 0;</xsl:text></xsl:otherwise></xsl:choose></xsl:for-each>
     <xsl:for-each select="$copied[ancestor-or-self::group/@name = current()/@object]">
       <xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if>
       <xsl:text>despawnAll(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>);</xsl:text>

@@ -17,7 +17,7 @@
 
   <!-- One drawn with lines instead: from here to there, so thick. -->
   <xsl:template match="bitmap/line | line/from | line/to | from/x | from/y | to/x | to/y | line/color | line/thickness" mode="knows" />
-  <xsl:template match="line//*[not(*)][not(self::color)][string(number(.)) = 'NaN']" mode="knows" priority="2">worked out</xsl:template>
+  <xsl:template match="line[not(parent::checks)]//*[not(*)][not(self::color)][string(number(.)) = 'NaN']" mode="knows" priority="2">worked out</xsl:template>
   <xsl:variable name="lined" select="$bitmaps[line or key('picture', @from)/line]" />
   <xsl:variable name="squared" select="$bitmaps[not(line or key('picture', @from)/line)]" />
 
@@ -78,10 +78,17 @@
     <xsl:text>,&#10;</xsl:text>
     <xsl:if test="once"><xsl:value-of select="concat($indent, '  once: true,&#10;')" /></xsl:if>
     <xsl:value-of select="concat($indent, '  frames: [')" />
+    <!-- a line each where they say more than whose picture it is -->
+    <xsl:variable name="lined" select="frame[2] and frame/bitmap[@from]/color" />
     <xsl:for-each select="frame/bitmap">
-      <xsl:if test="position() &gt; 1">, </xsl:if>
+      <xsl:choose>
+        <xsl:when test="$lined"><xsl:value-of select="concat('&#10;', $indent, '    ')" /></xsl:when>
+        <xsl:when test="position() &gt; 1">, </xsl:when>
+      </xsl:choose>
       <xsl:apply-templates select="." mode="picture-said"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates>
+      <xsl:if test="$lined">,</xsl:if>
     </xsl:for-each>
+    <xsl:if test="$lined"><xsl:value-of select="concat('&#10;', $indent, '  ')" /></xsl:if>
     <xsl:text>],&#10;</xsl:text>
     <xsl:if test="frame/hitbox">
       <xsl:value-of select="concat($indent, '  parts: [')" />

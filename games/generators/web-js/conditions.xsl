@@ -16,7 +16,7 @@
       | action/condition | timer/condition | collision/condition | collision/any | condition/any" mode="knows" />
   <xsl:template match="condition/@variable" mode="knows">
     <xsl:variable name="of-lines"><xsl:apply-templates select="self::node()[. = 'claimed' or . = 'drawing' or . = 'fused']" mode="of-lines" /></xsl:variable>
-    <xsl:if test="not($of-lines = 'true' or . = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed altitude rise ', concat(' ', ., ' ')) or . = //objects//*[self::columns or self::rows]/@name or . = 'untyped' and $worded or ../@object = $holders/@name and (. = 'held' or . = 'cards' or starts-with(., 'top.') and (substring-after(., '.') = $packs/variables/variable/@name or substring-after(., '.') = $packs/*[self::columns or self::rows]/@name)))">of a number it does not have</xsl:if>
+    <xsl:if test="not($of-lines = 'true' or . = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed altitude rise ', concat(' ', ., ' ')) or . = //objects//*[self::columns or self::rows]/@name or . = 'untyped' and $worded or ../@object = $holders/@name and (. = 'held' or . = 'cards' or . = $holders/holds/counts/@variable or starts-with(., 'top.') and (. = 'top.worth' or substring-after(., '.') = $packs/*/variables/variable/@name or substring-after(., '.') = $packs/variables/variable/@name or substring-after(., '.') = $packs/*[self::columns or self::rows]/@name)))">of a number it does not have</xsl:if>
   </xsl:template>
   <!-- how fast a thing goes, where it has no number of that name -->
   <xsl:variable name="numbered-speed" select="//*[self::object or self::group or self::member][variables/variable/@name = 'speed']" />
@@ -259,7 +259,7 @@ function speedOf(thing) {
           </xsl:choose>
         </xsl:when>
         <xsl:when test="@variable = 'untyped'"><xsl:value-of select="concat($it, '.word.length')" /></xsl:when>
-        <xsl:when test="@object = $holders/@name and (@variable = 'held' or @variable = 'cards' or starts-with(@variable, 'top.'))"><xsl:call-template name="held-number"><xsl:with-param name="it" select="$it" /><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
+        <xsl:when test="@object = $holders/@name and (@variable = 'held' or @variable = 'cards' or @variable = $holders[@name = current()/@object]/holds/counts/@variable or starts-with(@variable, 'top.'))"><xsl:call-template name="held-number"><xsl:with-param name="it" select="$it" /><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
         <xsl:otherwise><xsl:value-of select="$it" /><xsl:call-template name="field-of"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:otherwise>
       </xsl:choose>
       <xsl:text> </xsl:text><xsl:apply-templates select="$number" mode="sign" /><xsl:text> </xsl:text>
@@ -300,6 +300,7 @@ function speedOf(thing) {
           <xsl:otherwise>
             <xsl:text>{&#10;</xsl:text>
             <xsl:if test="@on"><xsl:value-of select="concat($indent, '  ')" /><xsl:apply-templates select="." mode="watch-name" /><xsl:text>.began = false;&#10;</xsl:text></xsl:if>
+            <xsl:if test="not($runs) and $last = '' and not(@on)"><xsl:value-of select="concat($indent, '  // nothing then&#10;')" /></xsl:if>
             <xsl:choose>
               <xsl:when test="$runs/self::condition"><xsl:call-template name="cases"><xsl:with-param name="things" select="$runs" /><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="concat($indent, '  ')" /><xsl:with-param name="last" select="$last" /></xsl:call-template></xsl:when>
               <xsl:otherwise><xsl:call-template name="commands"><xsl:with-param name="things" select="$runs" /><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:call-template></xsl:otherwise>
@@ -369,7 +370,7 @@ function speedOf(thing) {
   </xsl:template>
   <xsl:template match="condition/otherwise" mode="knows">
     <xsl:if test="not(../condition)">of one that holds no conditions</xsl:if>
-    <xsl:if test="../condition[condition and not(otherwise)]">where a condition in it may leave it to the next</xsl:if>
+    <xsl:if test="../condition[condition and not(otherwise)] and not(ancestor::conditions)">where a condition in it may leave it to the next</xsl:if>
   </xsl:template>
 
   <!-- One that runs only as it comes to hold, on="start", is watched each frame,
@@ -471,7 +472,7 @@ function watch(name, holds) {
       <xsl:apply-templates select="." mode="conditions-name" /><xsl:text>() {&#10;</xsl:text>
       <xsl:apply-templates select="conditions/condition[@on]" mode="watch" />
       <xsl:for-each select="conditions/condition">
-        <xsl:apply-templates select="." mode="if"><xsl:with-param name="last" select="substring('return;', 1, 7 * (position() != last()))" /></xsl:apply-templates>
+        <xsl:apply-templates select="." mode="if"><xsl:with-param name="last" select="substring('return;', 1, 7 * (position() != last() or boolean(.//otherwise[../condition[condition and not(otherwise)]])))" /></xsl:apply-templates>
       </xsl:for-each>
       <xsl:text>}&#10;</xsl:text>
     </xsl:for-each>
@@ -481,7 +482,7 @@ function watch(name, holds) {
       <xsl:text>() {&#10;</xsl:text>
       <xsl:apply-templates select="conditions/condition[@on]" mode="watch" />
       <xsl:for-each select="conditions/condition">
-        <xsl:apply-templates select="." mode="if"><xsl:with-param name="last" select="substring('return;', 1, 7 * (position() != last() or boolean(../../scenes/scene/conditions)))" /></xsl:apply-templates>
+        <xsl:apply-templates select="." mode="if"><xsl:with-param name="last" select="substring('return;', 1, 7 * (position() != last() or boolean(.//otherwise[../condition[condition and not(otherwise)]] or ../../scenes/scene/conditions)))" /></xsl:apply-templates>
       </xsl:for-each>
       <xsl:if test="scenes/scene/conditions"><xsl:value-of select="concat('  ', $scene-one, '.conditions', substring('?.', 1, 2 * boolean(scenes/scene[not(conditions)])), '();&#10;')" /></xsl:if>
       <xsl:text>}&#10;</xsl:text>

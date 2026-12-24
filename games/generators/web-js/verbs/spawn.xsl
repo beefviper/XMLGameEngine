@@ -8,14 +8,14 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="collision/spawn[free] | action/spawn[free] | timer/spawn[free] | condition/spawn[free] | input/spawn[free] | spawn/free[not(*)] | otherwise/spawn[free]" mode="knows" />
+  <xsl:template match="collision/spawn[free] | action/spawn[free] | timer/spawn[free] | condition/spawn[free] | input/spawn[free] | spawn/free[not(*[not(self::below)])] | free/below | spawn[free]/random[not(*)] | otherwise/spawn[free]" mode="knows" />
   <!-- into a cell of a map, that it says or else that of what spawns it -->
   <xsl:template match="spawn/column | spawn/row | spawn[not(free)]/@into" mode="knows" />
   <xsl:template match="spawn[column or row][not(column and row)]" mode="knows" priority="3">into a cell with only its column or its row</xsl:template>
   <xsl:template match="spawn/@object" mode="knows">
     <xsl:if test="$worded and $copied[@name = current()]/../@alike">of several alike, in a game of words</xsl:if>
-    <xsl:if test="not(. = $maps//group[not(group)]/@name or . = ($copied | $mixed-makers)/@name)">that is not made while the game runs</xsl:if>
-    <xsl:if test=". = $maps//group/@name and (//spawn/@object = $copied/@name and (//spawn/free or //spawn/column) or not(../free or ../column or ancestor::map))">into a map, and no free cell of it</xsl:if>
+    <xsl:if test="not(. = $maps//group[not(group)]/@name or . = ($copied | $mixed-makers)/@name or . = $any-of/@name and ../random and ../free)">that is not made while the game runs</xsl:if>
+    <xsl:if test=". = $maps//group/@name and not($any-of or $pieced) and (//spawn/@object = $copied/@name and (//spawn/free or //spawn/column) or not(../free or ../column or ancestor::map))">into a map, and no free cell of it</xsl:if>
   </xsl:template>
 
   <!-- One not of a map: at the middle of the thing that spawns it, but where and
@@ -88,7 +88,7 @@
   <xsl:template match="spawn" mode="asked">
     <xsl:variable name="group" select="$maps/group[@name = current()/@object]" />
     <xsl:text>spawn(</xsl:text><xsl:apply-templates select="$group" mode="maker-name" /><xsl:text>, </xsl:text>
-    <xsl:apply-templates select="$group/.." mode="called" /><xsl:text>)</xsl:text>
+    <xsl:apply-templates select="$group/.." mode="called" /><xsl:for-each select="free/below"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:for-each><xsl:text>)</xsl:text>
   </xsl:template>
 
   <xsl:template match="spawn[not(//spawn/free or //spawn/column)]" mode="function-of" priority="2">
@@ -115,7 +115,7 @@ function spawn(</xsl:text><xsl:choose><xsl:when test="$worded">make, thing, told
   </xsl:template>
 
   <xsl:template name="spawn-at">
-    <xsl:if test="//spawn/column or //map//spawn[not(free)]"><xsl:text>
+    <xsl:if test="//spawn[not(@object = $pieced/@name)][column or ancestor::map and not(free)]"><xsl:text>
 // Makes one more, in a cell of a map if there is nothing in it</xsl:text><xsl:if test="//spawn[column]/member">, with the look of
 // that number</xsl:if><xsl:text>.
 function spawnAt(make, map, column, row</xsl:text><xsl:if test="//spawn[column]/member">, number</xsl:if><xsl:text>) {
@@ -128,9 +128,9 @@ function spawnAt(make, map, column, row</xsl:text><xsl:if test="//spawn[column]/
   <xsl:template match="spawn" mode="function-of">
     <xsl:call-template name="spawn-at" />
     <xsl:if test="//spawn/free"><xsl:text>
-// Makes one more, in a free cell of a map. A full map gets no more.
-function spawn(make, map) {
-  const free = freeCells(map);
+// Makes one more, in a free cell of a map</xsl:text><xsl:if test="//free/below">, under a row if one is told</xsl:if><xsl:text>. A full map gets no more.
+function spawn(make, map</xsl:text><xsl:if test="//free/below">, below</xsl:if><xsl:text>) {
+  const free = freeCells(map</xsl:text><xsl:if test="//free/below">, below</xsl:if><xsl:text>);
   if (!free.length) return</xsl:text><xsl:if test="//spawn[free][following-sibling::*]"> false</xsl:if><xsl:text>;
   putInCell(make(), map, ...free[Math.floor(between(0, free.length))]);
 </xsl:text><xsl:if test="//spawn[free][following-sibling::*]"><xsl:text>  return true;

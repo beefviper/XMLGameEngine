@@ -54,6 +54,7 @@
   <xsl:include href="rising.xsl" />
   <xsl:include href="pictures.xsl" />
   <xsl:include href="scenes.xsl" />
+  <xsl:include href="shapes.xsl" />
   <xsl:include href="seats.xsl" />
   <xsl:include href="pulling.xsl" />
   <xsl:include href="sounds.xsl" />
@@ -96,6 +97,7 @@
   <xsl:include href="verbs/ride.xsl" />
   <xsl:include href="verbs/send.xsl" />
   <xsl:include href="verbs/set.xsl" />
+  <xsl:include href="verbs/settle.xsl" />
   <xsl:include href="verbs/shove.xsl" />
   <xsl:include href="verbs/slide.xsl" />
   <xsl:include href="verbs/spawn.xsl" />

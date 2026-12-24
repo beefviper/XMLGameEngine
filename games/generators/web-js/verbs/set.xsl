@@ -10,7 +10,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="collision/inc | collision/dec | collision/set | action/inc | action/dec | action/set | input/inc | input/dec | input/set
-      | condition/inc | condition/dec | condition/set | timer/inc | timer/dec | timer/set | then/inc | then/dec | then/set | inc/@variable | dec/@variable | set/@variable | otherwise/inc | otherwise/dec | otherwise/set" mode="knows" />
+      | condition/inc | condition/dec | condition/set | timer/inc | timer/dec | timer/set | then/inc | then/dec | then/set | inc/@variable | dec/@variable | set/@variable | full/inc | full/dec | full/set | checks/line/inc | checks/line/dec | checks/line/set | otherwise/inc | otherwise/dec | otherwise/set" mode="knows" />
 
   <!-- group="dice": of each of them -->
   <xsl:template match="set/@group" mode="knows">
